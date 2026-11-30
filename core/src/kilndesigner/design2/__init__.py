@@ -1,4 +1,4 @@
-"""A kiln design format in which every value carries its source (ADR 0018, proposed).
+"""A kiln design format in which every value carries its source (ADR 0018).
 
 - ``values``: a value and its source (status, page, figure, printed words, spread, reason, the
   owner's answer, a borrowed fact), a band with a source for each end, a derivation, the same as
@@ -17,9 +17,7 @@
 - ``coverage.yaml``: which field carries each Phase 3 requirement (``coverage.py`` reads it).
 
 The package is pure: it imports nothing of the engine, the surfaces or a database (an
-import-linter contract checks it). ``translate`` is the one bridge: it turns a design into today's
-``Kiln`` (model.py) so v1 and v2 keep running meanwhile, recording every approximation, and it is
-the only module here allowed to import model.py.
+import-linter contract checks it).
 """
 
 from kilndesigner.design2.design import Design
