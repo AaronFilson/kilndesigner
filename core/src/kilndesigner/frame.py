@@ -63,10 +63,11 @@ from kilndesigner.frame_checks import (
     steel_heat,
     thrust_through_steel,
 )
-from kilndesigner.heatloss import top_temperature
 from kilndesigner.model import CatenaryArch, Dome, FlatRoof, Kiln, SprungArch, arches_along
 from kilndesigner.shape import Arch, CatenaryCurve, SailDome, chamber_shape
+from kilndesigner.thermal_bridge import outside_face_temperature_k, top_temperature_quantity
 from kilndesigner.units import Q_, parse_quantity, si
+from kilndesigner.v2.heat.constants import kiln_top_in
 from kilndesigner.working import Finding, Step
 
 PITELKA = "Pitelka, sprung-arch frames; kiln-hardware.md §4.2 [S11]"
@@ -799,11 +800,8 @@ HOT_STEEL_WHERE = (
 def hot_steel(kiln: Kiln, faces: tuple[str, ...]) -> HotSteel:
     """The frame steel's temperature, the hottest outside face of ``faces`` from the engine's
     own wall solve, and AISC Table A-4.2.1's factors at it (linear between rows)."""
-    from kilndesigner.heatloss import heat_loss
-
     data = steel_data()["hot_steel"]
-    loss = heat_loss(kiln)
-    kelvin = max(f.layers[-1].cold_side_k for f in loss.faces if f.face in faces)
+    kelvin = outside_face_temperature_k(kiln, faces)
     t = kelvin * 9 / 5 - 459.67
     return HotSteel(
         temperature=t,
@@ -900,8 +898,6 @@ def _dome_steel(
             )
         )
     # The smallest angle, as for an arch frame (Olsen p.139, p.174)
-    from kilndesigner.gas import kiln_top_in
-
     outside_ft3 = o.width * o.depth * (o.bottom + kiln_top_in(kiln)) / 1728
     floor = angle("L3×3×1/4") if outside_ft3 >= OLSEN_FRAME_FT3 else angle("L2×2×3/16")
     w = peak_hot / 12  # lb per in
@@ -2877,7 +2873,7 @@ def _flat_roof(kiln: Kiln, working: list[Step], findings: list[Finding]) -> floa
                 reference="flat-roofs.md §4.1, §4.3",
             )
         )
-    top = si(top_temperature(kiln)[0], "degF")
+    top = si(top_temperature_quantity(kiln)[0], "degF")
     if slab.kind == "insulating_firebrick":
         hottest = flat_ifb_top(slab.name, top, FLAT_IFB_TOP_F, "flat-roofs.md §4.4 [F15]")
         if (check := hottest.check()).status != "pass":

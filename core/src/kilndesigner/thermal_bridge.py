@@ -8,7 +8,7 @@ steady heat-loss seam needed by kept sizing modules without directly importing v
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from kilndesigner import cones
@@ -96,6 +96,28 @@ def steady_heat_loss(
     if loss is not None:
         return loss
     return heat_loss(kiln, ambient=ambient, inside=inside)
+
+
+def outside_face_temperature_k(
+    kiln: Kiln,
+    faces: Iterable[str],
+    *,
+    loss: HeatLoss | None = None,
+) -> float:
+    """Return the hottest outside surface temperature in Kelvin across ``faces``."""
+    face_set = frozenset(faces)
+    if not face_set:
+        raise NotModelledError("faces must contain at least one face name")
+    solved = steady_heat_loss(kiln, loss=loss)
+    cold_temps = [
+        float(face_res.layers[-1].cold_side_k)
+        for face_res in solved.faces
+        if face_res.face in face_set and face_res.layers
+    ]
+    if not cold_temps:
+        requested = ", ".join(sorted(face_set))
+        raise NotModelledError(f"no solved outside face temperatures for {requested}")
+    return max(cold_temps)
 
 
 def hot_face_temperature(kiln: Kiln, face: str = "walls", *, report: Any = None) -> float:
@@ -192,6 +214,7 @@ __all__ = [
     "HeatLoss",
     "hot_face_temperature",
     "input_watts",
+    "outside_face_temperature_k",
     "steady_heat_loss",
     "top_temperature_quantity",
 ]

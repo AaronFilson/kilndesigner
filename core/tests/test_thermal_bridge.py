@@ -17,6 +17,7 @@ from kilndesigner.thermal_bridge import (
     HeatLoss,
     hot_face_temperature,
     input_watts,
+    outside_face_temperature_k,
     steady_heat_loss,
     top_temperature_quantity,
 )
@@ -151,15 +152,19 @@ def test_kept_v1_modules_do_not_import_heatloss_or_gas_directly() -> None:
         "band.py",
         "movement.py",
         "firebox_parts.py",
+        "frame.py",
     ):
         imported = _imported_modules(SRC_ROOT / filename)
         assert "kilndesigner.heatloss" not in imported, f"{filename} imports kilndesigner.heatloss"
         assert all(not mod.startswith("kilndesigner.heatloss.") for mod in imported), (
             f"{filename} imports kilndesigner.heatloss submodule"
         )
-    firebox_imported = _imported_modules(SRC_ROOT / "firebox_parts.py")
-    assert "kilndesigner.gas" not in firebox_imported
-    assert all(not mod.startswith("kilndesigner.gas.") for mod in firebox_imported)
+    for filename in ("firebox_parts.py", "frame.py"):
+        gas_imported = _imported_modules(SRC_ROOT / filename)
+        assert "kilndesigner.gas" not in gas_imported, f"{filename} imports kilndesigner.gas"
+        assert all(not mod.startswith("kilndesigner.gas.") for mod in gas_imported), (
+            f"{filename} imports kilndesigner.gas submodule"
+        )
 
 
 def test_burner_ports_matches_gas_table() -> None:
@@ -328,3 +333,37 @@ def test_steady_heat_loss_delegates_and_reuses_given_loss() -> None:
     custom = steady_heat_loss(kiln, ambient=Q_(25.0, "degC"), inside=Q_(1000.0, "degC"))
     assert isinstance(custom, HeatLoss)
     assert custom.total_watts < solved.total_watts
+
+
+def test_outside_face_temperature_k_solves_reuses_loss_and_refuses_empty() -> None:
+    assert "outside_face_temperature_k" in set(thermal_bridge.__all__)
+    kiln = _electric_kiln(cone="6")
+    solved = steady_heat_loss(kiln)
+    expected = max(
+        f.layers[-1].cold_side_k for f in solved.faces if f.face in ("left", "right") and f.layers
+    )
+    assert outside_face_temperature_k(kiln, ("left", "right")) == pytest.approx(expected)
+
+    synthetic_loss: Any = SimpleNamespace(
+        faces=[
+            SimpleNamespace(face="roof", layers=[SimpleNamespace(cold_side_k=600.0)]),
+            SimpleNamespace(face="left", layers=[]),
+            SimpleNamespace(
+                face="right",
+                layers=[
+                    SimpleNamespace(cold_side_k=500.0),
+                    SimpleNamespace(cold_side_k=395.5),
+                ],
+            ),
+            SimpleNamespace(face="front", layers=[SimpleNamespace(cold_side_k=410.25)]),
+        ]
+    )
+    assert outside_face_temperature_k(
+        kiln, ("left", "right", "front"), loss=synthetic_loss
+    ) == pytest.approx(410.25)
+
+    with pytest.raises(NotModelledError, match="at least one face"):
+        outside_face_temperature_k(kiln, ())
+
+    with pytest.raises(NotModelledError, match="no solved outside face temperatures"):
+        outside_face_temperature_k(kiln, ("left", "unknown"), loss=synthetic_loss)
