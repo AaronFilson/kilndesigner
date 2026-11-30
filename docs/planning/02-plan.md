@@ -306,17 +306,41 @@ references used. The plans print the working, so a builder can check it.
   replaces only the `model.py`-coupled geometry/input adapters (`v2/heat/{kiln,chamber,paths,draft}`
   and `v2/statics/{kiln,section,row,dome,sail,cross_vault,frame,spread}`), leaving the solvers
   intact.
+- **PR #15 CI baseline (run `46351412418`, `b1dafa1`):**
+  - `web` passed (`45 s`), `compose` passed (`8m 15s`), `ruff` / `pyright` / `lint-imports` passed,
+    all `1,039` `test_design2.py` tests passed, and **branch coverage passed at `99.15%`** (over the
+    `98%` gate; `main` was `99.14%`).
+  - All `36` failures in `check` (`36 failed, 5,020 passed, 5 skipped, 3 xfailed`) are
+    **pre-existing on `main`** (identical to run `46344017726` on PR #14), across four `v2/heat`
+    causes:
+    1. `test_heat_reference_rows.py` (32 tests: `suzuki-kyoto` ×28, `tobe` ×2, `kyoto-climbing` ×1,
+       `hotchkiss-raw-clay` ×1) — `row_cases.py:232` refusal after `2026-11-18` stopped counting
+       stoke holes as open air intakes while v1 `examples/olsen/` designs lack side-stoke
+       `air_inlets`.
+    2. `test_heat_reference_rows.py::test_fujiwaras_side_holes_need_the_fire_mouth_open` +
+       `test_heat_stages.py::test_the_fire_mouth_shut_passes_no_stream_through_the_front` (2 tests) —
+       front-mouth-shut stage has no `air_inlets` in the v1 designs.
+    3. `test_heat_reference_single.py::test_t1_reaches_its_target_on_its_own_draft[anagama-hole]`
+       (1 test) — scaled 4–8 in flue starves draft (`inf–inf`) on v1
+       `examples/olsen/anagama-hole.yaml`.
+    4. `test_heat_reference_single.py::test_t3_falcones_fifteen_tons_lie_in_its_band` (1 test) —
+       printed 15 short tons (`13,608 kg`) above v2's `5,964–11,245 kg` band on v1
+       `examples/olsen/falcone-pompeii.yaml`.
+  - Split CI parallelization (`b647a07`) is committed locally on `design2-consolidation`, dividing
+    `check` into `lint`, `test-surfaces`, `test-design2`, 6 `test-core` shards, and `coverage`.
 - **Continuation milestones for v2:**
   - **V2-1 — Direct `design2` adapter & reference-facts harness:** build a read-only `design2` →
     `v2` input adapter (using `design2.derive.Resolver` to preserve `(lo, hi)` bands for dimensions,
     linings, gas type, and unprinted targets) and switch `core/tests/v2/`'s reference-facts loader to
     `design2.reference.facts` over the 52 `examples/design2/` kilns (cross-checked against
     `reference_kilns.yaml`).
-  - **V2-2 — Direct `design2` → `v2/heat` + queued heat physics:** feed `v2/heat` (`ZoneModel`,
-    `Path`, `CellWall`, `Opening`, `Ground`, `Setting`) directly from the `design2` adapter, then
-    land the queued heat items below (fire-mouth open/closed/fraction states per stage + front-chamber
-    cooling, neutral-plane outflow, Tamba's sloped tube & buried walls, Singh's partial shard lid,
-    Kitade's 2nd chamber & sloped floor).
+  - **V2-2 — Direct `design2` → `v2/heat`, queued heat physics & 36 CI failures:** feed `v2/heat`
+    (`ZoneModel`, `Path`, `CellWall`, `Opening`, `Ground`, `Setting`) directly from the `design2`
+    adapter; clear all **36 pre-existing `v2/heat` CI failures** on the verified `examples/design2/`
+    kilns (where the book's actual air inlets, fireboxes, and flues are recorded, rather than
+    patching v1 `examples/olsen/`); and land the queued heat items below (fire-mouth
+    open/closed/fraction states per stage + front-chamber cooling, neutral-plane outflow, Tamba's
+    sloped tube & buried walls, Singh's partial shard lid, Kitade's 2nd chamber & sloped floor).
   - **V2-3 — Direct `design2` → `v2/statics` + full 52-kiln validation bar:** feed `v2/statics`'s pure
     rigid-block/arch/dome solvers directly from `design2`'s explicit frame/part geometry (fixing
     Kitade's across-draft arch direction), then run the full v2 bar on all 52 reference kilns +
@@ -324,6 +348,17 @@ references used. The plans print the working, so a builder can check it.
   - **V2-4 — Surface cutover & v1 retirement:** switch CLI, API, worker, web, and MCP server to
     `design2` + `v2`; retire v1 heat/physics modules and `examples/olsen/`; promote ADR 0018 from
     `proposed` to `accepted` and re-enable coverage on `kilndesigner.design2`.
+- **Swarm execution order:**
+  - **Stage 0 (single owner prerequisite before fan-out):** land **V2-1**'s shared read-only
+    `design2` → `v2` banded data contract (e.g., `core/src/kilndesigner/v2/spec.py` +
+    `reference.facts` loader) so parallel workers target one stable interface.
+  - **Stage 1 (parallel swarm fan-out once V2-1 lands):**
+    - *Slice A:* `v2/heat` `design2` adapter (`kiln.py`, `chamber.py`, `paths.py`, `draft.py`).
+    - *Slice B:* `v2/statics` `design2` adapter (`kiln.py`, `section.py`, `row.py`, `dome.py`,
+      `sail.py`, `cross_vault.py`, `frame.py`, `spread.py`).
+    - *Slice C:* queued heat physics items + clearing the 36 pre-existing `v2/heat` failures.
+    - *Slice D (optional):* clearing the 9 remaining user/template `DESIGN_FAULTS` in
+      `examples/design2/`.
 
 **First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
 2026-11-18). The review of every design found 304 problems (45 critical), so the designs are
