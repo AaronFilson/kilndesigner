@@ -51,6 +51,7 @@ from kilndesigner.geometry import Part, in_a_row, lining_parts, part_solid
 from kilndesigner.model import Kiln, SprungArch
 from kilndesigner.run_parts import RunLayout, chamber_arch, run_layout
 from kilndesigner.units import Q_, si
+from kilndesigner.v2.hot import FaceThermalProfile
 from kilndesigner.v2.statics import sources
 from kilndesigner.v2.statics.blocks import Block, G, Load, contacts_pairwise
 from kilndesigner.v2.statics.rigid import (
@@ -71,6 +72,7 @@ from kilndesigner.v2.statics.section import (
     State,
     Support,
     default_support,
+    hot_crush_for,
 )
 from kilndesigner.v2.statics.solids import above, between, box, courses, fused, voussoirs
 from kilndesigner.working import Step, show
@@ -511,27 +513,35 @@ def _support(tag: str) -> bool:
 
 
 def conditions(
-    rs: RowSection, state: State, support_friction: bool = False, crushing: bool = True
+    rs: RowSection,
+    state: State,
+    support_friction: bool = False,
+    crushing: bool = True,
+    profile: FaceThermalProfile | None = None,
 ) -> Problem:
     """μ cold or hot at the masonry's joints; where masonry meets the ends' supports or the
     earth 0, or with ``support_friction`` the masonry's own (no coefficient is sourced for brick
-    on steel or earth); hot, the crushing stand-in at every joint of a material that has one
-    (without ``crushing``, compression unlimited, Heyman's)."""
+    on steel or earth); hot, the crushing stand-in (or cooler-backing limit from ``profile``) at
+    every joint of a material that has one (without ``crushing``, compression unlimited,
+    Heyman's)."""
     sec = rs.section
     mu = sources.MU_COLD.value if state == "cold" else sources.MU_HOT.value
     mus: list[float] = []
     crush: list[float | None] = []
+    crush_cache: dict[str, float | None] = {}
+    use_crush = state == "hot" and crushing
     for j in sec.joints:
         a, b = sec.bodies[j.a], sec.bodies[j.b]
         at_support = _support(a.tag) or _support(b.tag)
         mus.append(mu if (not at_support or support_friction) else 0.0)
-        stresses = [
-            s.value
-            for m in (a.material, b.material)
-            if m is not None and (s := sources.crushing(m)) is not None
-        ]
-        crush.append(min(stresses) if state == "hot" and stresses else None)
-    return Problem(sec, tuple(mus), tuple(crush) if state == "hot" and crushing else ())
+        if use_crush:
+            stresses = [
+                lim
+                for m in (a.material, b.material)
+                if (lim := hot_crush_for(m, profile, crush_cache)) is not None
+            ]
+            crush.append(min(stresses) if stresses else None)
+    return Problem(sec, tuple(mus), tuple(crush) if use_crush else ())
 
 
 @dataclass(frozen=True)

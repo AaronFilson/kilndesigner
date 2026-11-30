@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from kilndesigner.v2.hot import FaceThermalProfile
 from kilndesigner.v2.spec import (
     DEFAULT_DESIGN2_DIR,
     Band,
@@ -29,6 +30,7 @@ from kilndesigner.v2.spec import (
 )
 from kilndesigner.v2.statics.from_spec import statics_band_from_spec, statics_from_spec
 from kilndesigner.v2.statics.kiln import ON_STAND_IN, STATES, KilnStatics
+from kilndesigner.working import Step
 
 CORE_SRC = Path(__file__).resolve().parents[2] / "src"
 
@@ -2253,3 +2255,234 @@ def test_all_52_reference_specs_sweep(capsys: pytest.CaptureFixture[str]) -> Non
     assert "flat roof" in refused["blakebrough-tasmania"]
     assert "groundhog-basic" in refused
     assert "brick" in refused["groundhog-basic"]
+
+
+def _make_profile(
+    face: str,
+    temps_k: tuple[float, ...],
+    thicknesses: tuple[float, ...] = (0.1143,),
+) -> FaceThermalProfile:
+    t_mean = sum(temps_k) / len(temps_k)
+    return FaceThermalProfile(
+        face=face,
+        t_hot_k=temps_k[0],
+        t_cold_k=temps_k[-1],
+        t_mean_k=t_mean,
+        node_temps_k=temps_k,
+        layer_means_k=(t_mean,),
+        layer_thicknesses_m=thicknesses,
+        peak_time_s=3600.0,
+        steps=(Step(name=f"Through-thickness thermal profile ({face})", value=f"{t_mean:.1f} K"),),
+    )
+
+
+def test_statics_from_spec_with_thermal_profiles() -> None:
+    """Through-thickness thermal profiles wire into every statics_from_spec kiln path."""
+    cool_roof = _make_profile("roof", (1300.0, 900.0, 450.0), (0.04, 0.04, 0.0343))
+    cool_wall = _make_profile("wall", (1250.0, 800.0, 400.0))
+    above_c16_roof = _make_profile("roof", (1650.0, 1550.0))
+
+    # 1. Across-vault frame-held (fast-fire): profile growth < uniform growth & profile steps logged
+    ff = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    ff_unif = statics_from_spec(ff)
+    ff_prof = statics_from_spec(ff, profiles={"roof": cool_roof, "wall": cool_wall})
+    assert ff_prof.all_stand is True
+    assert (
+        0.0
+        < ff_prof.numbers["ring thermal growth, hot"]
+        < ff_unif.numbers["ring thermal growth, hot"]
+    )
+    assert any("Through-thickness thermal profile (roof)" in s.name for s in ff_prof.steps)
+    assert any("Through-thickness thermal profile (wall)" in s.name for s in ff_prof.steps)
+
+    # Unmatched keys fall back cleanly to default behaviour
+    ff_unmatched = statics_from_spec(ff, profiles={"floor": cool_roof})
+    assert ff_unmatched.numbers["ring thermal growth, hot"] == pytest.approx(
+        ff_unif.numbers["ring thermal growth, hot"]
+    )
+
+    # Frame-held castable or mix with profile refuses honestly without crashing
+    wall_lin = _lining("sides", ("left", "right"), (_layer("ifb-k23", 0.2286),))
+    ch = _chamber(width=1.2, length=1.5, walls=(wall_lin,))
+    rf_cast = _roof(
+        springings=(SpringingSpec("l", "left", _band(0.6)),),
+        rise=0.25,
+        linings=(_lining("lin", (), (_layer("kast-o-lite-30-li-plus", 0.1143),)),),
+    )
+    res_cast_prof = statics_from_spec(
+        _spec(chambers=(ch,), roofs=(rf_cast,)), profiles={"roof": cool_roof}
+    )
+    assert res_cast_prof.all_stand is None
+    assert "reversible thermal expansion" in str(res_cast_prof.missing)
+
+    mix_layer = LayerSpec("castable", None, "home-ifb", _band(0.1143), None, None)
+    rf_mix = _roof(
+        springings=(SpringingSpec("l", "left", _band(0.6)),),
+        rise=0.25,
+        linings=(_lining("lin", (), (mix_layer,)),),
+    )
+    sp_mix: KilnSpec = SimpleNamespace(  # type: ignore[assignment]
+        **_spec(chambers=(ch,), roofs=(rf_mix,)).__dict__,
+        castables=(SimpleNamespace(id="home-ifb", fired_density=900.0),),
+    )
+    res_mix_prof = statics_from_spec(sp_mix, profiles={"roof": cool_roof})
+    assert res_mix_prof.all_stand is None
+    assert "thermal growth" in str(res_mix_prof.missing)
+
+    # Mix wall under buttressed brick arch with wall profile skips unmapped mix crushing cleanly
+    sp_mix_wall: KilnSpec = SimpleNamespace(  # type: ignore[assignment]
+        **_spec(
+            chambers=(replace(ch, walls=(_lining("sides", ("left", "right"), (mix_layer,)),)),),
+            roofs=(
+                _roof(
+                    springings=(SpringingSpec("l", "left", _band(0.6)),),
+                    rise=0.25,
+                    linings=(_lining("lin", (), (_layer("ifb-k23", 0.1143),)),),
+                ),
+            ),
+            restraints=(RestraintSpec("b", ("roof",), "buttresses", (), None, ()),),
+        ).__dict__,
+        castables=(SimpleNamespace(id="home-ifb", fired_density=900.0),),
+    )
+    assert statics_from_spec(sp_mix_wall, profiles={"wall": cool_wall}).all_stand is True
+
+    # Over-C16 wall profile drops C16 stand-in on open-top tall IFB wall honestly
+    tall_ch = _chamber(
+        plan="circle",
+        width=None,
+        length=None,
+        diameter=1.5,
+        z_top=20.0,
+        walls=(_lining("wall", ("wall",), (_layer("ifb-jm28", 0.2286),)),),
+    )
+    rf_open = _roof(name="top", form="open", profile=None, spans=None, rise=None)
+    res_open_cool = statics_from_spec(
+        _spec(chambers=(tall_ch,), roofs=(rf_open,)), profiles={"wall": cool_wall}
+    )
+    assert res_open_cool.stands == {"cold": True, "hot": None}
+    res_open_hot = statics_from_spec(
+        _spec(chambers=(tall_ch,), roofs=(rf_open,)), profiles={"wall": above_c16_roof}
+    )
+    assert res_open_hot.stands == {"cold": True, "hot": True}
+
+    # 2. Catenary arch with profile
+    cat = load_spec(DEFAULT_DESIGN2_DIR / "example-catenary-gas-kiln.yaml")
+    res_cat = statics_from_spec(cat, profiles={"roof": cool_roof})
+    assert res_cat.all_stand is True
+    assert any("Through-thickness thermal profile (roof)" in s.name for s in res_cat.steps)
+
+    # 3. Round dome with and without walls
+    ch_d = _chamber(plan="circle", width=None, length=None, diameter=1.6, z_floor=0.0)
+    rf_d = _roof(
+        form="dome",
+        profile="dome-on-round-plan",
+        spans=None,
+        springings=(SpringingSpec("rim", "wall", _band(0.0)),),
+        rise=0.6,
+        linings=(_lining("lin", (), (_layer("ifb-k23", 0.1143),)),),
+    )
+    res_d0 = statics_from_spec(_spec(chambers=(ch_d,), roofs=(rf_d,)), profiles={"roof": cool_roof})
+    assert res_d0.all_stand is True
+    ch_dw = replace(ch_d, walls=(_lining("wall", ("wall",), (_layer("ifb-k23", 0.2286),)),))
+    rf_dw = replace(rf_d, springings=(SpringingSpec("rim", "wall", _band(0.8)),))
+    res_dw = statics_from_spec(
+        _spec(chambers=(ch_dw,), roofs=(rf_dw,)), profiles={"roof": cool_roof, "wall": cool_wall}
+    )
+    assert res_dw.all_stand is True
+    assert any("Through-thickness thermal profile (wall)" in s.name for s in res_dw.steps)
+
+    # 4. Sail dome with profile
+    ch_sail = _chamber(
+        plan="square",
+        width=1.4,
+        length=1.4,
+        walls=(_lining("all", ("all",), (_layer("firebrick-medium-duty-smithfield", 0.3),)),),
+    )
+    rf_sail = _roof(
+        form="dome",
+        profile="sail-dome",
+        spans=None,
+        springings=(SpringingSpec("rim", "all", _band(1.0)),),
+        rise=0.45,
+        linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.1143),)),),
+    )
+    res_sail = statics_from_spec(
+        _spec(chambers=(ch_sail,), roofs=(rf_sail,)),
+        profiles={"roof": cool_roof, "wall": cool_wall},
+    )
+    assert res_sail.all_stand is True
+    assert any("Through-thickness thermal profile (roof)" in s.name for s in res_sail.steps)
+
+    # 5. Single along-draft arch & multi-chamber row & mixed across/along
+    ch_al = _chamber(
+        width=1.2,
+        length=1.0,
+        walls=(_lining("ends", ("front", "back"), (_layer("ifb-k23", 0.2286),)),),
+    )
+    rf_al = _roof(
+        name="along",
+        spans="along",
+        springings=(SpringingSpec("f", "front", _band(0.6)),),
+        rise=0.22,
+        linings=(_lining("lin", (), (_layer("ifb-k23", 0.1143),)),),
+    )
+    res_al_unif = statics_from_spec(_spec(chambers=(ch_al,), roofs=(rf_al,)))
+    res_al_prof = statics_from_spec(
+        _spec(chambers=(ch_al,), roofs=(rf_al,)),
+        profiles={"along": cool_roof, "front": cool_wall, "back": cool_wall},
+    )
+    assert res_al_prof.all_stand is True
+    assert (
+        0.0
+        < res_al_prof.numbers["ring thermal growth, hot"]
+        < res_al_unif.numbers["ring thermal growth, hot"]
+    )
+
+    front_w = _lining("front", ("front",), (_layer("firebrick-medium-duty-smithfield", 0.3),))
+    back_w = _lining("back", ("back",), (_layer("firebrick-medium-duty-smithfield", 0.3),))
+    c1 = _chamber("c1", width=1.4, length=1.2, walls=(front_w,))
+    c2 = _chamber("c2", width=1.4, length=1.2, walls=(back_w,))
+    shared = WallSpec(
+        "w12",
+        ("c1", "c2"),
+        "across",
+        _band(0.3),
+        _lining("w12", (), (_layer("firebrick-medium-duty-smithfield", 0.3),)),
+    )
+    r1 = replace(rf_al, name="r1", over=("c1",))
+    r2 = replace(rf_al, name="r2", over=("c2",))
+    r1_prof = _make_profile("r1", (1300.0, 900.0, 450.0))
+    res_row = statics_from_spec(
+        _spec(chambers=(c1, c2), roofs=(r1, r2), walls=(shared,)),
+        profiles={"r1": r1_prof, "r2": cool_roof, "front": cool_wall, "back": cool_wall},
+    )
+    assert res_row.all_stand is True
+    assert any("Through-thickness thermal profile (r1)" in s.name for s in res_row.steps)
+
+    # 6. Crossing vault with profile
+    ch_x = _chamber("fz", width=1.8, length=1.8, z_floor=0.0)
+    x_lin = _lining("lin", (), (_layer("ifb-k23", 0.2286),))
+    rf_x_ac = _roof(
+        "ac",
+        over=("fz",),
+        spans="across",
+        springings=(SpringingSpec("l", "left", _band(0.6)),),
+        rise=0.5,
+        linings=(x_lin,),
+        crosses="al",
+    )
+    rf_x_al = _roof(
+        "al",
+        over=("fz",),
+        spans="along",
+        springings=(SpringingSpec("f", "front", _band(0.6)),),
+        rise=0.5,
+        linings=(x_lin,),
+    )
+    re_x = RestraintSpec("b", ("ac", "al"), "buttresses", (), None, ())
+    res_x = statics_from_spec(
+        _spec(chambers=(ch_x,), roofs=(rf_x_ac, rf_x_al), restraints=(re_x,)),
+        profiles={"roof": cool_roof},
+    )
+    assert res_x.all_stand is True
+    assert any("Through-thickness thermal profile (roof)" in s.name for s in res_x.steps)
