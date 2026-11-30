@@ -16,6 +16,8 @@ from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.heat import draft as dr
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import gas, gasrad
+from kilndesigner.v2.heat.from_spec import Load as HeatLoad
+from kilndesigner.v2.heat.from_spec import heat_model_from_spec
 from kilndesigner.v2.heat.walls import CellWall, Outside, linear_area
 from kilndesigner.v2.heat.zone import (
     Elements,
@@ -29,8 +31,24 @@ from kilndesigner.v2.heat.zone import (
     line,
 )
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles, profile_for_wall
+from kilndesigner.v2.spec import (
+    Band,
+    ChamberSpec,
+    ElementsSpec,
+    FiringSpec,
+    KilnSpec,
+    LayerSpec,
+    LiningSpec,
+    RoofSpec,
+    SpringingSpec,
+    TargetSpec,
+)
 from kilndesigner.v2.statics import sources
 from kilndesigner.v2.statics.arch import ArchRing, on_walls
+from kilndesigner.v2.statics.from_spec import statics_band_from_spec, statics_from_spec
+from kilndesigner.v2.statics.rigid import Body, Section
+from kilndesigner.v2.statics.row import RowSection
+from kilndesigner.v2.statics.row import conditions as row_conditions
 from kilndesigner.v2.statics.section import CrossSection, analyse, conditions
 
 T_ROOM = 294.15
@@ -347,3 +365,174 @@ def test_existing_sources_and_section_conditions_compatibility() -> None:
     assert len(prob_hot.crush) == len(sec.joints)
     res_cold = analyse(xs, "cold")
     assert res_cold.stands
+
+
+def _material_section(mat_id: str) -> Section:
+    ring = ArchRing.from_span_rise(0.6858, 0.085725, 0.1143, 513.0, 0.3048, voussoirs=8)
+    raw = on_walls(ring, 0.1143, 0.6, 513.0, 6, "frame")
+    bodies = tuple(
+        Body(b.name, b.weight, b.centroid, b.fixed, b.tag, None if b.fixed else mat_id, b.loads)
+        for b in raw.bodies
+    )
+    return Section(bodies, raw.joints, raw.depth)
+
+
+def test_section_and_row_conditions_with_profile() -> None:
+    sec = _material_section("ifb-k23")
+    xs = CrossSection((), sec, "frame", 0.0, 0.6, 8, 6, (), ring_material="ifb-k23")
+    rs = RowSection((), sec, "frame", (-0.1, 0.1), 0.0, 1, (8,), (), (), "ifb-k23")
+
+    cool_back = FaceThermalProfile(
+        face="roof",
+        t_hot_k=1500.0,
+        t_cold_k=400.0,
+        t_mean_k=950.0,
+        node_temps_k=(1500.0, 1100.0, 700.0, 400.0),
+        layer_means_k=(950.0,),
+        layer_thicknesses_m=(0.1143,),
+        peak_time_s=1800.0,
+    )
+    above_c16 = FaceThermalProfile(
+        face="roof",
+        t_hot_k=1600.0,
+        t_cold_k=1520.0,
+        t_mean_k=1560.0,
+        node_temps_k=(1600.0, 1520.0),
+        layer_means_k=(1560.0,),
+        layer_thicknesses_m=(0.05, 0.0643),
+        peak_time_s=1800.0,
+    )
+
+    # Cold state ignores profile crushing
+    assert conditions(xs, "cold", profile=cool_back).crush == ()
+    assert row_conditions(rs, "cold", profile=cool_back).crush == ()
+
+    # Hot state with cooler backing keeps C16 stand-in
+    p_sec_cool = conditions(xs, "hot", profile=cool_back)
+    p_row_cool = row_conditions(rs, "hot", profile=cool_back)
+    assert any(c == pytest.approx(sources.C16_IFB.value) for c in p_sec_cool.crush)
+    assert any(c == pytest.approx(sources.C16_IFB.value) for c in p_row_cool.crush)
+
+    # Hot state with entire wall above C16 ceiling drops C16 stand-in honestly (None)
+    p_sec_hot = conditions(xs, "hot", profile=above_c16)
+    p_row_hot = row_conditions(rs, "hot", profile=above_c16)
+    assert all(c is None for c in p_sec_hot.crush)
+    assert all(c is None for c in p_row_hot.crush)
+
+    # Row crushing=False overrides profile crushing
+    assert row_conditions(rs, "hot", crushing=False, profile=cool_back).crush == ()
+
+
+def test_end_to_end_heat_to_statics_from_spec() -> None:
+    def exact(v: float) -> Band:
+        return Band(v, v, v)
+
+    layer = LayerSpec("ifb-k23", "ifb-k23", None, exact(0.1143), None, None)
+    wall_lin = LiningSpec(
+        "walls", ("all",), exact(0.0), exact(0.6), exact(0.1143), (layer,), None, None
+    )
+    floor_lin = LiningSpec(
+        "floor", ("floor",), exact(0.0), None, exact(0.1143), (layer,), None, None
+    )
+    roof_lin = LiningSpec("roof", ("roof",), exact(0.0), None, exact(0.1143), (layer,), None, None)
+    ch = ChamberSpec(
+        name="chamber",
+        plan="rectangle",
+        length=exact(0.6),
+        width=Band(0.6, 0.7, nominal=0.65),
+        diameter=None,
+        sides=None,
+        x_from=exact(0.0),
+        x_centre=exact(0.3),
+        y_centre=exact(0.0),
+        z_floor=exact(0.0),
+        z_top=exact(0.6),
+        stations=(),
+        floor_surface="flat",
+        floor_thickness=exact(0.1143),
+        floor_below=("legs",),
+        walls=(wall_lin,),
+        within=(),
+        holds="ware",
+        volume=None,
+        floor_lining=floor_lin,
+    )
+    rf = RoofSpec(
+        name="roof",
+        over=("chamber",),
+        form="vault",
+        floor_of=None,
+        profile="circular-segment",
+        spans="across",
+        springings=(SpringingSpec("left", "left", exact(0.6)),),
+        rise=exact(0.12),
+        z_crown=None,
+        x_crown=None,
+        cover_thickness=None,
+        cover_share=None,
+        linings=(roof_lin,),
+        crosses=None,
+    )
+    el = ElementsSpec(
+        "el", (("chamber", "left"), ("chamber", "right")), None, exact(8000.0), exact(240.0), None,
+        None, "kanthal-a1",
+    )  # fmt: skip
+    firing_spec = FiringSpec(
+        ("none",), None, None, None, (TargetSpec("top", "chamber", "6", None, True),), (), (), ()
+    )
+    spec = KilnSpec(
+        id="e2e-electric-vault",
+        name="e2e-electric-vault",
+        mode="user",
+        climb=None,
+        chambers=(ch,),
+        roofs=(rf,),
+        walls=(),
+        fireboxes=(),
+        openings=(),
+        bag_walls=(),
+        flues=(),
+        chimneys=(),
+        dampers=(),
+        restraints=(),
+        fuels=(),
+        burners=(),
+        elements=(el,),
+        oil_drips=(),
+        firing=firing_spec,
+        missing=(),
+    )
+
+    model = heat_model_from_spec(
+        spec,
+        HeatLoad(8.0, (-0.15, -0.15, 0.05), (0.15, 0.15, 0.35), 0.9, "e2e test load"),
+        n_rays=2_000,
+        seed=42,
+    )
+    firing = fi.fire(model, fi.MaxFire(), 1200.0, (), sample=300.0)
+    assert firing.completed
+
+    profiles = hot_profiles(model, firing, at="peak")
+    res_unif = statics_from_spec(spec)
+    res_grad = statics_from_spec(spec, profiles=profiles)
+
+    assert res_unif.all_stand is True
+    assert res_grad.all_stand is True
+    assert (
+        0.0
+        < res_grad.numbers["ring thermal growth, hot"]
+        < res_unif.numbers["ring thermal growth, hot"]
+    )
+
+    step_names = [s.name for s in res_grad.steps]
+    assert "Through-thickness thermal profile (roof)" in step_names
+    assert "Through-thickness thermal growth (ifb-k23)" in step_names
+    assert "Through-thickness crushing limit (ifb-k23)" in step_names
+    assert "Through-thickness thermal profile (left)" in step_names
+
+    band_grad = statics_band_from_spec(spec, profiles=profiles)
+    assert set(band_grad) == {"lo", "point", "hi"}
+    assert (
+        band_grad["lo"].numbers["ring thermal growth, hot"]
+        < band_grad["hi"].numbers["ring thermal growth, hot"]
+    )
