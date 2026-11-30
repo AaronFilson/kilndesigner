@@ -98,6 +98,7 @@ code {
 .topbar {
   display: flex;
   align-items: center;
+  gap: 1rem;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
@@ -107,6 +108,15 @@ code {
   font-weight: 700;
   color: var(--text);
   text-decoration: none;
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 0.95em;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
 }
 
 .appearance {
@@ -1016,4 +1026,28 @@ table.plain .number {
   padding: 0.2rem;
   text-align: center;
   font-size: 0.8em;
+}
+
+.v2-examples {
+  margin-top: 1.25rem;
+}
+
+.v2-examples h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.v2-check-summary h4 {
+  margin: 0.75rem 0 0.35rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.v2-missing {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.v2-missing li {
+  margin-bottom: 0.25rem;
 }
