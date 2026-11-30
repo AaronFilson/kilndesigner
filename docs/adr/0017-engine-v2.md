@@ -178,28 +178,92 @@ as the alternative (`v2/heat/gasrad.py`; `docs/planning/11-17-26-inputs.md` §14
   that matters right now is getting the reference kilns measured and the v2 engine on a good start,
   with the right tools to make the rest of the system work").
 
-**Amended 2026-11-30 (sizing-vs-physics split and leaf-module boundary, module review item 4).**
+**Amended 2026-11-30 (sizing-vs-physics split, leaf-module boundary, and Wave 1–3 architecture).**
 - **Amended leaf-module list:** v2 adapters and core entry points may import `units`, `working`,
   `sheet`, `library`, `cones`, `combustion`, `thermal.*`, `design2.*`, `v2.errors`
-  (`NotModelledError`), `v2.heat.constants` (`CONTINUOUS_FRACTION`, `CONTINUOUS_SOURCE`,
-  `kiln_top_in`), `v2.spec` (`KilnSpec`, `Band`, `MissingField`, `from_design`, `load_spec`), and
-  the approved layout modules (`massing`, `firebox_parts`, `run_parts`, `crossing`, `groin`,
-  `openings`, `geometry`, `form`, `outline`, `common_wall`, `numeric`, `shape`).
-- **Front door (`kilndesigner.v2.report` / `v2.design_spec`):** exposes `design_spec(spec)`,
-  `heat_report_from_spec(spec)`, `V2Report`, `V2StaticsReport`, and `V2HeatReport` (re-exported on
-  `kilndesigner.v2`), catching `NotModelledError` cleanly into `V2Report.missing` without calling v1
-  physics. An import-linter forbidden contract in `pyproject.toml` guards `v2.spec`, `v2.report`,
-  `v2.errors`, `v2.heat.constants`, `v2.heat.from_spec`, and `v2.statics.from_spec` from directly
-  importing `model`, `designfile`, or v1 physics modules (`heatloss`, `simulation`, `target`,
-  `slow`, `gas`, `electric`, `fire`, `hybrid`, `frame`, `vault`, `band`), with
-  `allow_indirect_imports = true` while legacy `v2/statics/kiln.py`, `v2/heat/zone.py`, and
-  `shape.py` retain transitional `model.py` links.
+  (`NotModelledError`, `OutOfRangeError`), `v2.sources` (`Sourced`, `hydraulic`), `v2.heat.constants`
+  (`CONTINUOUS_FRACTION`, `CONTINUOUS_SOURCE`, `kiln_top_in`), `v2.spec` (`KilnSpec`, `Band`,
+  `MissingField`, `from_design`, `load_spec`, `reference_specs`), and the approved layout modules
+  (`massing`, `firebox_parts`, `run_parts`, `crossing`, `groin`, `openings`, `geometry`, `form`,
+  `outline`, `common_wall`, `numeric`, `shape`).
 - **V1 sizing-vs-physics thermal seam (`kilndesigner.thermal_bridge`):** exposes the leaf
-  `BURNER_PORTS` table (matching `gas.BURNER_PORTS`), `hot_face_temperature(kiln, face="walls", *, report=None)` (in K, from `V2Report`/`V2HeatReport`, V1 `Report`/`HeatLoss`, or `kiln.firing` via
-  `cones`), and `input_watts(kiln, *, report=None)` (in W, from V2/V1 reports or explicit
-  electric/gas/oil ratings on `kiln.heat`, raising `NotModelledError` when unrated). Kept sizing
-  and layout modules (`castable`, `movement`, `hardware`, `bom`) can consume this seam without
-  importing `heatloss`, `gas`, `electric`, `fire`, `simulation`, `target`, or `slow`.
+  `BURNER_PORTS` table (matching `gas.BURNER_PORTS`), `OIL_BTU_PER_GAL`,
+  `hot_face_temperature(kiln, face="walls", *, report=None)` (in K, from `V2Report`/`V2HeatReport`,
+  V1 `Report`/`HeatLoss`, or `kiln.firing` via `cones`), and `input_watts(kiln, *, report=None)`
+  (in W, from V2/V1 reports or explicit electric/gas/oil ratings on `kiln.heat`, raising
+  `NotModelledError` when unrated). Kept sizing, layout, and movement modules (`firebox_parts`,
+  `hardware`, `movement`, `castable`, `bom`) consume this seam without importing `heatloss`,
+  `gas`, `electric`, `fire`, `simulation`, `target`, or `slow`. (`movement.py` also shares the HWI
+  2005 Fig. 3.4 `fireclay_growth_in_per_ft` piecewise-linear curve with `v2/statics/sources.py`.)
+
+### Wave 1–3 architecture (2026-11-30)
+
+- **Pure contract (`v2.spec`):** read-only banded SI geometry and firing contract (`KilnSpec`,
+  `Band`, `MissingField`, part dataclasses, `from_design`, `load_spec`, `reference_specs`)
+  resolved directly from `kilndesigner.design2` with zero `model.py` or v1 physics imports. Unknowns
+  (`not_given`, open conflicts, `solve`) stay explicit in `KilnSpec.missing`.
+- **Front door (`v2.report.design_spec`):** unified entry point `design_spec(spec) -> V2Report`
+  (with `heat_report_from_spec`, `V2StaticsReport`, `V2HeatReport`, re-exported on
+  `kilndesigner.v2`). Runs `v2.statics.from_spec` and `v2.heat.from_spec` in factual no-flags mode
+  (decision 3), catching `NotModelledError` cleanly into `V2Report.missing` and serializing via
+  `to_dict()`.
+- **Shared errors and provenance (`v2.errors`, `v2.sources`):** unified `NotModelledError` and
+  `OutOfRangeError` (`v2/errors.py`) across both `v2/heat` and `v2/statics`, and shared `Sourced`
+  and `hydraulic` helpers (`v2/sources.py`).
+- **Heat-to-statics thermal bridge (`v2.hot`):** `FaceThermalProfile`, `profile_for_wall`, and
+  `hot_profiles(model, firing, ...)` extract per-face through-thickness node temperatures, layer
+  thicknesses, and thickness-weighted mean temperatures from a solved `ZoneModel` and `Firing`.
+  Wired into `v2/statics/{from_spec,section,row}.py` and `v2/statics/sources.py`
+  (`profile_growth` and `profile_crushing_limit`) so hot statics uses the firing's real thermal
+  gradient rather than uniform hot-face temperatures.
+- **Direct heat modules (`v2.heat.{constants,setting,from_spec,partial_lid,stacked}`):**
+  - `v2.heat.constants`: decoupled `CONTINUOUS_FRACTION`, `CONTINUOUS_SOURCE`, and `kiln_top_in`
+    with no `kilndesigner.electric`, `gas`, `heatloss`, or `model` imports.
+  - `v2.heat.setting`: sourced setting-band rules (`load_from_spec`, `loads_from_spec`, `MassBand`,
+    `Envelope`, 60–260 kg/m³ EU BREF ware density, Olsen shelves and clearances).
+  - `v2.heat.from_spec`: direct `KilnSpec -> v2/heat` builders (`fuel_from_spec`,
+    `rated_fuel_from_spec`, `target_from_spec`, `geometry_summary_from_spec`, `cavity_from_spec`,
+    `draft_inputs_from_spec`, `draft_path_from_spec`, `ground_from_spec`, `elements_from_spec`,
+    `wall_layers_from_spec`, `heat_model_from_spec`, `series_model_from_spec`,
+    `firing_time_from_spec`), including buried earth-backed walls and multi-chamber/sloped-tube
+    paths.
+  - `v2.heat.partial_lid`: open-top partial ceramic shard cover (`PartialLid`,
+    `ShardOuterSurface`, `LidExchange`, `partial_lid`) splitting open area between a porous
+    fireclay `CellWall` shield and an open exhaust `Opening`.
+  - `v2.heat.stacked`: vertically stratified single-chamber gas zones (`stacked_model_from_spec`,
+    `top_bottom_spread`, `VerticalSpread`) sharing one closed Monte Carlo radiation cavity across
+    `levels >= 2` stacked tiers.
+- **Two-way opening flow and fuel-rich reduction:**
+  - `v2.heat.draft.two_way_flow` (`TwoWayFlow`, re-exported on `kilndesigner.v2`): integrates
+    hydrostatic orifice inflow and outflow across the neutral plane `z_neutral` (Karlsson &
+    Quintiere / Drysdale).
+  - `v2.heat.gas`: extends equilibrium products into fuel-rich reduction down to
+    `LAMBDA_MIN = 0.6` (`0.6 <= λ < 1.0`) using Cantera GRI-Mech 3.0 with continuous transition at
+    `λ = 1.0` and tabulated `x_co`, `x_h2`, `x_o2`, `x_n2` (soot/solid carbon below `0.6` remains
+    out of scope per ADR 0009).
+- **Direct statics (`v2.statics.from_spec`):** `statics_from_spec` and `statics_band_from_spec`
+  support cold and hot states (with optional `FaceThermalProfile`s), sprung and pointed arches,
+  sail domes, crossing vaults, castable mix densities, and must-fail collapse cases N1–N6 without
+  importing `model.py`.
+- **Concrete thermal properties (`thermal.concrete`):** `concrete_cp`, `concrete_cp_step`, and
+  `CONCRETE_CP_SOURCE` implementing BS EN 1992-1-2:2004 §3.3.2(1)–(2) specific heat `c_p(θ)` for
+  dry and moist siliceous/calcareous concrete pads and foundations (`20–1200 °C`, `0–10 %`
+  moisture).
+- **Architectural boundary enforcement (3 import-linter contracts, `3 kept, 0 broken` in `pyproject.toml`):**
+  1. `"The engine never imports a surface (ADR 0002)"` — `kilndesigner` forbids `kilndesigner_cli`,
+     `kilndesigner_api`, `kilndesigner_worker`, `kilndesigner_mcp`, `mcp`, `fastapi`, `sqlalchemy`,
+     `arq`, `typer`.
+  2. `"The design format imports no engine, surface or database (ADR 0018)"` —
+     `kilndesigner.design2` forbids all engine modules except `kilndesigner.units` and all surface
+     packages (`ignore_imports = ["kilndesigner.design2.translate -> kilndesigner.model"]`).
+  3. `"Pure v2 spec/report/from_spec adapters never import v1 model or physics (ADR 0017/0018)"` —
+     `v2.spec`, `v2.report`, `v2.errors`, `v2.sources`, `v2.hot`, `v2.heat.constants`,
+     `v2.heat.setting`, `v2.heat.from_spec`, `v2.heat.stacked`, and `v2.statics.from_spec` forbid
+     direct imports of `model`, `designfile`, `heatloss`, `simulation`, `target`, `slow`, `gas`,
+     `electric`, `fire`, `hybrid`, `frame`, `vault`, and `band` (`allow_indirect_imports = true`
+     while transitional `v2/heat/{chamber,draft,kiln,paths,zone}.py` and
+     `v2/statics/{cross_vault,dome,frame,kiln,row,sail,section,spread}.py` still retain legacy
+     `model.py` links).
 
 **Engine rules that still hold:**
 - the engine stays pure (ADR 0002);
