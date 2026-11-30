@@ -32,7 +32,6 @@ from typing import Any, Literal
 
 import numpy as np
 import yaml
-from pydantic import BaseModel, ConfigDict
 
 from kilndesigner.combustion import (
     OXIDATION_O2,
@@ -80,6 +79,21 @@ from kilndesigner.model import (
 )
 from kilndesigner.shape import chamber_shape
 from kilndesigner.sheet import Check
+from kilndesigner.sizing import (
+    FLUE_SOURCE as FLUE_SOURCE,
+)
+from kilndesigner.sizing import (
+    SLIGHTLY_UNDER as SLIGHTLY_UNDER,
+)
+from kilndesigner.sizing import (
+    BurnerOption as BurnerOption,
+)
+from kilndesigner.sizing import (
+    GasDesign as GasDesign,
+)
+from kilndesigner.sizing import (
+    SupplyCase as SupplyCase,
+)
 from kilndesigner.units import Q_, Quantity, si
 from kilndesigner.working import Finding, Step, show
 
@@ -90,10 +104,6 @@ PA_PER_IN_WC = 249.09
 CHIMNEY_SOURCE = (
     "Olsen, The Kiln Book, 4th ed., p.151: with burners, the chimney as tall as the kiln or level "
     "with its top framework, then a ventilation hood and stack"
-)
-FLUE_SOURCE = (
-    "Olsen, The Kiln Book, 4th ed., p.151 (the exit flue as large as the burner ports, then "
-    "restricted), p.173–174 (updrafts), p.236 (his three methods)"
 )
 OLSEN_INPUT = "Olsen, The Kiln Book, 4th ed., p.226 (Rule 1)"
 DRAFT_SOURCE = "Stack effect, ΔP = 0.0342·a·h·(1/To − 1/Ti); combustion-and-masonry.md §4.2 [S42]"
@@ -107,9 +117,6 @@ GAS_SAFETY = (
 )
 FLUE_PER_BTU = 7000.0  # BTU/hr per in² of exit flue, Olsen's third method (p.236)
 FLUE_PER_FT3 = 2.5  # in² of exit flue per ft³, his second (p.236)
-SLIGHTLY_UNDER = 0.9
-"""An exit flue "slightly under" the inlets, as the Olsen 24 kit's 45 in² against its 50 in² of
-burner ports (p.174)."""
 BIG_UPDRAFT_FT3 = 40.0
 """Up to 40 ft³ an updraft's exit flue equals its inlets; larger ones need more (p.173–174)."""
 BIG_UPDRAFT_EXTRA = 1.2  # "about 20 % more" from 50 ft³ (p.174)
@@ -257,56 +264,6 @@ def line_rating(spec: dict[str, Any], fuel: str, psi: float) -> float | None:
 
 def _pressure_text(psi: float) -> str:
     return f"{psi:.1f} psi" if psi >= 1 else f"{psi * 27.7:.0f} in. w.c."
-
-
-class BurnerOption(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    model: str
-    type: Literal["venturi", "power"]
-    count: int
-    pressure: str
-    each: str
-    total_cost: float
-
-
-class SupplyCase(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    case: str
-    capacity: str
-    capacity_btu_hr: float
-    meets_demand: bool
-    source: str
-
-
-class GasDesign(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    fuel: str
-    construction: str
-    ward_volume: str
-    demand_range: str
-    design_input: str
-    design_input_btu_hr: float
-    full_fire_btu_hr: float
-    """What the burners put in at full fire: the design input, or their own when they differ."""
-    propane_at_full_fire: str
-    """The gas at full fire: gallons of propane, or cubic feet of natural gas, an hour."""
-    burners: BurnerOption | None
-    burner_options: list[BurnerOption]
-    supply_temperature: str
-    supply: list[SupplyCase]
-    tank_suggestion: str | None
-    chimney_height: str | None
-    chimney_height_in: float | None
-    flue_area: str
-    flue_area_in2: float
-    inlet_area_in2: float | None
-    """The burner ports together, when their size is known."""
-    draft: list[str]
-    working: list[Step]
-    findings: list[Finding]
 
 
 @dataclass(frozen=True)
