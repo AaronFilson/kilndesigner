@@ -30,6 +30,9 @@ test("loads a reference kiln, checks it, and analyzes it with Engine v2", async 
   await page.goto("/v2");
   await expect(page.getByRole("heading", { name: "Engine v2" })).toBeVisible();
 
+  const templates = page.locator(".v2-templates");
+  await expect(templates.getByRole("button").first()).toBeVisible();
+
   const examples = page.locator(".v2-examples");
   const fastFireBtn = examples.getByRole("button", { name: "Olsen fast-fire wood kiln" });
   await expect(fastFireBtn).toBeVisible();

@@ -21,7 +21,10 @@ const server = vi.hoisted(() => {
     const request = new PageRequest(input, init);
     const route = `${request.method} ${new URL(request.url).pathname}`;
     log.push(route);
-    if (request.method === "POST") sent[route] = await request.clone().json();
+    if (request.method === "POST") {
+      const text = await request.clone().text();
+      if (text) sent[route] = JSON.parse(text);
+    }
     const answer = routes.get(route);
     return answer ? answer(request) : new Response(null, { status: 404, statusText: "Not Found" });
   });
@@ -270,8 +273,11 @@ describe("V2ReportView", () => {
 });
 
 describe("V2Explorer and navigation", () => {
-  it("navigates to /v2 from the top bar and lists reference kilns", async () => {
+  it("navigates to /v2 from the top bar and lists templates and reference kilns", async () => {
     server.routes.set("GET /api/designs", () => json([]));
+    server.routes.set("GET /api/v2/templates", () =>
+      json([{ id: "template-electric-front-loader", name: "Electric front-loader (template)" }]),
+    );
     server.routes.set("GET /api/v2/examples", () =>
       json([
         { id: "fast-fire", name: "Olsen fast-fire wood kiln" },
@@ -282,21 +288,27 @@ describe("V2Explorer and navigation", () => {
     fireEvent.click(screen.getByRole("link", { name: "Engine v2" }));
     expect(await screen.findByRole("heading", { name: "Engine v2" })).toBeTruthy();
     expect(await screen.findByText("Olsen fast-fire wood kiln")).toBeTruthy();
+    expect(screen.getByText("Electric front-loader (template)")).toBeTruthy();
     expect(screen.getByText("fast-fire")).toBeTruthy();
     expect(screen.getByText("Olsen 24 kit")).toBeTruthy();
   });
 
-  it("shows empty and error states for reference kilns", async () => {
+  it("shows empty and error states for templates and reference kilns", async () => {
+    server.routes.set("GET /api/v2/templates", () => json([]));
     server.routes.set("GET /api/v2/examples", () => json([]));
     await app("/v2");
+    expect(await screen.findByText("No design2 templates available.")).toBeTruthy();
     expect(await screen.findByText("No reference kilns available.")).toBeTruthy();
 
+    server.routes.set("GET /api/v2/templates", () => json({ detail: "Templates unavailable" }, 503));
     server.routes.set("GET /api/v2/examples", () => json({ detail: "Examples unavailable" }, 503));
     await app("/v2");
+    expect(await screen.findByText("Templates unavailable")).toBeTruthy();
     expect(await screen.findByText("Examples unavailable")).toBeTruthy();
   });
 
   it("checks design2 YAML and displays summary and 422 Problems", async () => {
+    server.routes.set("GET /api/v2/templates", () => json([]));
     server.routes.set("GET /api/v2/examples", () => json([]));
     server.routes.set("POST /api/v2/check", () =>
       json({
@@ -353,7 +365,8 @@ describe("V2Explorer and navigation", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("Network down");
   });
 
-  it("analyzes design2 YAML with Engine v2 and renders V2ReportView or errors", async () => {
+  it("analyzes design2 YAML (with optional run_firing) and saves as design", async () => {
+    server.routes.set("GET /api/v2/templates", () => json([]));
     server.routes.set("GET /api/v2/examples", () => json([]));
     server.routes.set("POST /api/v2/design", () => json(fullReport));
 
@@ -368,17 +381,61 @@ describe("V2Explorer and navigation", () => {
     expect(rowValue("Cold state")).toBe("stands");
     expect(rowValue("Volume")).toBe("0.5663 m**3");
 
+    // Toggle transient firing checkbox
+    fireEvent.click(screen.getByRole("checkbox", { name: /Run transient firing/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
+    await waitFor(() =>
+      expect(server.sent["POST /api/v2/design"]).toEqual({ source: yamlText, run_firing: true }),
+    );
+
     // 422 error on Analyze
     server.routes.set("POST /api/v2/design", () =>
       json({ detail: [{ loc: ["schema"], msg: "must be 2" }] }, 422),
     );
     fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
     expect((await screen.findByRole("alert")).textContent).toBe("schema must be 2");
+
+    // Save as design creates design, starts build, and navigates to /designs/:id
+    const savedDesign = {
+      id: "d-v2",
+      name: "Saved v2 kiln",
+      created_at: "2026-11-30T00:00:00Z",
+      updated_at: "2026-11-30T00:00:00Z",
+      versions: [{ number: 1, build_key: "v2key1", created_at: "2026-11-30T00:00:00Z" }],
+      latest: {
+        number: 1,
+        schema_version: 2,
+        build_key: "v2key1",
+        created_at: "2026-11-30T00:00:00Z",
+        document: { schema: 2, name: "Saved v2 kiln" },
+        source: yamlText,
+      },
+    };
+    server.routes.set("POST /api/designs", () => json(savedDesign, 201));
+    server.routes.set("GET /api/designs/d-v2", () => json(savedDesign));
+    server.routes.set("POST /api/builds/v2key1", () =>
+      json({ key: "v2key1", status: "queued", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("GET /api/builds/v2key1", () =>
+      json({ key: "v2key1", status: "queued", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Save as design" }));
+    expect(await screen.findByRole("heading", { name: "Saved v2 kiln" })).toBeTruthy();
+    expect(server.sent["POST /api/designs"]).toEqual({ source: yamlText });
+    expect(server.log).toContain("POST /api/builds/v2key1");
   });
 
-  it("loads a reference kiln into the editor, clears stale results, and handles load errors", async () => {
+  it("loads a template or reference kiln into the editor, clears stale results, and handles errors", async () => {
     const fastYaml = "schema: 2\nname: Olsen fast-fire wood kiln\nmode: reference\n";
+    const tmplYaml = "schema: 2\nname: Electric template\nmode: user\n";
     let resolveExample!: (res: Response) => void;
+    server.routes.set("GET /api/v2/templates", () =>
+      json([{ id: "template-electric-front-loader", name: "Electric template" }]),
+    );
+    server.routes.set("GET /api/v2/templates/template-electric-front-loader", () =>
+      json({ id: "template-electric-front-loader", name: "Electric template", source: tmplYaml }),
+    );
     server.routes.set("GET /api/v2/examples", () =>
       json([
         { id: "fast-fire", name: "Olsen fast-fire wood kiln" },
@@ -410,6 +467,10 @@ describe("V2Explorer and navigation", () => {
     await app("/v2");
     await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" });
 
+    // Load a template first
+    fireEvent.click(screen.getByRole("button", { name: "Electric template" }));
+    await waitFor(() => expect(yamlEditor().state.doc.toString()).toBe(tmplYaml));
+
     // Produce stale check + report results before clicking an example
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
     expect(await screen.findByRole("heading", { name: "Check summary" })).toBeTruthy();
@@ -438,10 +499,257 @@ describe("V2Explorer and navigation", () => {
   });
 });
 
+describe("Schema-2 DesignPage and V2FiringChart", () => {
+  const v2Summary = {
+    completed: true,
+    message: "held 120s",
+    duration_s: 3600,
+    peak_gas_k: 1473.15,
+    peak_setting_k: 1373.15,
+    energy_j: { "fuel heat": 7_200_000 },
+    events: {},
+    gas_names: ["chamber"],
+    step_count: 2,
+  };
+  const v2Points = [
+    { time_s: 0, t_gas_k: 300, t_setting_k: 300, fuel_rate_kg_s: 0.002, air_share: 0.4, lam: 1.2 },
+    { time_s: 3600, t_gas_k: 1473.15, t_setting_k: 1373.15, fuel_rate_kg_s: 0.002, air_share: 0.6, lam: 1.1 },
+  ];
+
+  const makeDesign = (ver = 2) => ({
+    id: "des-2",
+    name: "Saved Schema 2 Kiln",
+    created_at: "2026-11-30T00:00:00Z",
+    updated_at: "2026-11-30T00:00:00Z",
+    versions: [
+      { number: 1, build_key: "bk1", created_at: "2026-11-29T00:00:00Z" },
+      { number: ver, build_key: `bk${ver}`, created_at: "2026-11-30T00:00:00Z" },
+    ],
+    latest: {
+      number: ver,
+      schema_version: 2,
+      build_key: `bk${ver}`,
+      created_at: "2026-11-30T00:00:00Z",
+      document: { schema: 2, name: "Saved Schema 2 Kiln" },
+      source: `schema: 2\nname: Saved Schema 2 Kiln\n# v${ver}\n`,
+    },
+  });
+
+  it("renders V2ReportView, V2FiringChart, version history restore, and save flow", async () => {
+    const d = makeDesign(2);
+    server.routes.set("GET /api/designs/des-2", () => json(d));
+    server.routes.set("GET /api/builds/bk2", () =>
+      json({
+        key: "bk2",
+        status: "done",
+        files: ["v2-report.json"],
+        notes: [],
+        error: null,
+        created_at: "2026-11-30T00:00:00Z",
+        finished_at: "2026-11-30T00:00:01Z",
+      }),
+    );
+    server.routes.set("GET /api/builds/bk2/v2-report", () => json(fullReport));
+    server.routes.set("GET /api/simulations/bk2", () =>
+      json({
+        key: "bk2",
+        status: "done",
+        summary: { engine: "v2", completed: true },
+        error: null,
+        created_at: "2026-11-30T00:00:00Z",
+        finished_at: "2026-11-30T00:00:02Z",
+      }),
+    );
+    server.routes.set("GET /api/simulations/bk2/v2/result", () => json(v2Summary));
+    server.routes.set("GET /api/simulations/bk2/v2/series", () => json(v2Points));
+    server.routes.set("GET /api/designs/des-2/versions/1", () =>
+      json({
+        number: 1,
+        schema_version: 2,
+        build_key: "bk1",
+        created_at: "2026-11-29T00:00:00Z",
+        document: { schema: 2 },
+        source: "schema: 2\nname: Saved Schema 2 Kiln\n# v1\n",
+      }),
+    );
+
+    await app("/designs/des-2");
+    expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Engine v2 transient firing" })).toBeTruthy();
+    expect(rowValue("Status", document.querySelector<HTMLElement>(".v2-firing-report")!)).toBe("complete");
+    expect(rowValue("Duration")).toContain("1 h 00 min");
+    expect(rowValue("Peak gas")).toContain("1200 °C");
+    expect(rowValue("Energy (fuel heat)")).toBe("2.00 kWh");
+    expect(screen.getByRole("img", { name: "Temperatures" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Air and combustion ratio" })).toBeTruthy();
+
+    // Restore v1 from history
+    const select = screen.getByLabelText("Load an earlier version into the editor");
+    fireEvent.change(select, { target: { value: "1" } });
+    await waitFor(() => expect(yamlEditor().state.doc.toString()).toContain("# v1"));
+    expect(screen.getByText(/unsaved changes/)).toBeTruthy();
+
+    // Save v3 triggers saveVersion + startBuild
+    const d3 = makeDesign(3);
+    server.routes.set("POST /api/designs/des-2/versions", () => json(d3));
+    server.routes.set("POST /api/builds/bk3", () =>
+      json({ key: "bk3", status: "queued", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("GET /api/builds/bk3", () =>
+      json({ key: "bk3", status: "queued", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(server.log).toContain("POST /api/builds/bk3"));
+    expect(await screen.findByText("Waiting for the worker…")).toBeTruthy();
+  });
+
+  it("handles build/simulation start, failed, missing, and error states on DesignPage schema 2", async () => {
+    const d = makeDesign(2);
+    server.routes.set("GET /api/designs/des-2", () => json(d));
+    server.routes.set("GET /api/builds/bk2", () =>
+      json({ key: "bk2", status: "failed", files: [], notes: [], error: "Bad geometry", created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("POST /api/builds/bk2", () =>
+      json({ key: "bk2", status: "running", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("POST /api/designs/des-2/versions", () =>
+      json({ detail: [{ loc: ["source"], msg: "invalid YAML" }] }, 422),
+    );
+
+    await app("/designs/des-2");
+    expect(await screen.findByText(/The build failed: Bad geometry/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Build again" }));
+    expect(await screen.findByText("Analyzing with Engine v2…")).toBeTruthy();
+
+    // Save 422 error renders Problems
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("source invalid YAML");
+
+    // Build done without v2-report.json + simulation failed -> Simulate again
+    cleanup();
+    server.routes.set("GET /api/builds/bk2", () =>
+      json({ key: "bk2", status: "done", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("GET /api/simulations/bk2", () =>
+      json({ key: "bk2", status: "failed", summary: null, error: "Unmodelled firing", created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("POST /api/simulations/bk2", () =>
+      json({ key: "bk2", status: "running", summary: null, error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    await app("/designs/des-2");
+    expect(await screen.findByText("This build has no Engine v2 report.")).toBeTruthy();
+    expect(await screen.findByText(/The simulation failed: Unmodelled firing/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Simulate again" }));
+    expect(await screen.findByText("Simulating Engine v2 transient firing…")).toBeTruthy();
+
+    // Queued simulation + unbuilt state
+    cleanup();
+    server.routes.set("GET /api/builds/bk2", () => new Response(null, { status: 404 }));
+    await app("/designs/des-2");
+    expect(await screen.findByRole("button", { name: "Build" })).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/builds/bk2", () =>
+      json({ key: "bk2", status: "done", files: ["v2-report.json"], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("GET /api/builds/bk2/v2-report", () => json({ detail: "missing report" }, 500));
+    server.routes.set("GET /api/simulations/bk2", () => new Response(null, { status: 404 }));
+    await app("/designs/des-2");
+    expect(await screen.findByText("missing report")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Simulate firing (Engine v2)" })).toBeTruthy();
+
+    // Simulation result/series errors and queued state
+    cleanup();
+    server.routes.set("GET /api/builds/bk2/v2-report", () => json(fullReport));
+    server.routes.set("GET /api/simulations/bk2", () =>
+      json({ key: "bk2", status: "queued", summary: null, error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    await app("/designs/des-2");
+    expect(await screen.findByText("Simulation waiting for worker…")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/simulations/bk2", () => json({ detail: "sim err" }, 500));
+    await app("/designs/des-2");
+    expect(await screen.findByText("sim err")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/simulations/bk2", () =>
+      json({ key: "bk2", status: "done", summary: null, error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("GET /api/simulations/bk2/v2/result", () => json({ detail: "result err" }, 500));
+    server.routes.set("GET /api/simulations/bk2/v2/series", () => json([]));
+    await app("/designs/des-2");
+    expect(await screen.findByText("result err")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/simulations/bk2/v2/result", () => json(v2Summary));
+    server.routes.set("GET /api/simulations/bk2/v2/series", () => json({ detail: "series err" }, 500));
+    await app("/designs/des-2");
+    expect(await screen.findByText("series err")).toBeTruthy();
+  });
+
+  it("renders V2FiringChart cleanly with empty series and missing lam", async () => {
+    const { V2FiringChart } = await import("./V2FiringChart");
+    render(
+      <V2FiringChart
+        summary={{
+          completed: false,
+          message: "",
+          duration_s: 600,
+          peak_gas_k: 400,
+          peak_setting_k: 380,
+          energy_j: {},
+          events: {},
+          gas_names: [],
+          step_count: 1,
+        }}
+        points={[{ time_s: 0, t_gas_k: 300, t_setting_k: 300, fuel_rate_kg_s: 0, air_share: Number.NaN, lam: null }]}
+      />,
+    );
+    expect(rowValue("Status")).toBe("incomplete");
+    expect(screen.getByRole("img", { name: "Temperatures" })).toBeTruthy();
+    expect(screen.queryByRole("img", { name: "Air and combustion ratio" })).toBeNull();
+  });
+});
+
 describe("api.ts v2 helpers", () => {
-  it("calls fetchV2Example, checkV2Design, and useV2Design with payloads and surfaces ApiError", async () => {
+  it("calls v2 template, example, check, design, build report, and firing helpers and surfaces ApiError", async () => {
     vi.resetModules();
-    const { ApiError, checkV2Design, fetchV2Example, useV2Design } = await import("../api");
+    const {
+      ApiError,
+      checkV2Design,
+      fetchV2Example,
+      fetchV2Template,
+      hasV2Report,
+      useV2Design,
+    } = await import("../api");
+
+    expect(hasV2Report(null)).toBe(false);
+    expect(
+      hasV2Report({
+        key: "k",
+        status: "done",
+        files: ["v2-report.json"],
+        notes: [],
+        error: null,
+        created_at: "",
+        finished_at: null,
+      }),
+    ).toBe(true);
+
+    server.routes.set("GET /api/v2/templates/template-electric-front-loader", () =>
+      json({ id: "template-electric-front-loader", name: "Electric", source: "schema: 2\n" }),
+    );
+    expect(await fetchV2Template("template-electric-front-loader")).toEqual({
+      id: "template-electric-front-loader",
+      name: "Electric",
+      source: "schema: 2\n",
+    });
+
+    server.routes.set("GET /api/v2/templates/missing", () =>
+      json({ detail: "no such template" }, 404),
+    );
+    await expect(fetchV2Template("missing")).rejects.toBeInstanceOf(ApiError);
 
     server.routes.set("GET /api/v2/examples/fast-fire", () =>
       json({ id: "fast-fire", name: "Olsen fast-fire wood kiln", source: "schema: 2\n" }),
