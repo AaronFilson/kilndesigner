@@ -34,12 +34,21 @@ from skfem import (  # pyright: ignore[reportMissingTypeStubs]
 )
 from skfem.helpers import dot  # pyright: ignore[reportMissingTypeStubs]
 
+from kilndesigner.thermal.surface import Surface
+from kilndesigner.v2.heat.walls import Outside
+from kilndesigner.working import Step
+
 type Vector = NDArray[np.float64]
 
 SOURCE = (
     "scikit-fem 12 (P1, axisymmetric r-weighted forms; thermal-software.md §4.2); Incropera "
     "Table 4.1 case 10 (a disc on an adiabatic half-space, S = 2D) and the semi-infinite solid as "
     "its limits (thermal-properties.md §8)"
+)
+BURIED_WALL_SOURCE = (
+    "Holman, Heat Transfer, Ch. 4 eq. 4-12 (semi-infinite solid step conductance "
+    "k/sqrt(pi*alpha*t), penetration depth sqrt(alpha*t)); Incropera Table 4.1 case 10 steady "
+    "disc bound (thermal-properties.md §8.1–8.5)"
 )
 
 
@@ -186,3 +195,135 @@ def step_response(g: Ground, times: list[float]) -> list[float]:
             todo.pop(0)
         dt = min(dt * 1.25, 1800.0)
     return out
+
+
+def soil_diffusivity(soil: Soil) -> float:
+    """Thermal diffusivity alpha = k / (rho * c) of ``soil`` (m^2/s)."""
+    if soil.k <= 0 or soil.rho <= 0 or soil.c <= 0:
+        raise ValueError("soil k, rho, and c must be positive")
+    return soil.k / (soil.rho * soil.c)
+
+
+def penetration_depth(soil: Soil, duration: float) -> float:
+    """Characteristic thermal penetration depth delta = sqrt(alpha * t_f) (m) over ``duration``
+    (s) (`thermal-properties.md` §8.3)."""
+    if duration <= 0:
+        raise ValueError("firing duration must be positive")
+    return math.sqrt(soil_diffusivity(soil) * duration)
+
+
+def earth_conductance(soil: Soil, duration: float, area: float | None = None) -> float:
+    """Effective semi-infinite soil conductance per unit area (W/(m^2*K)) over ``duration`` (s).
+
+    Uses Holman Ch. 4 eq. 4-12, h_transient = k / sqrt(pi * alpha * t_f). When ``area`` (m^2) is
+    provided, bounds below by the steady-state equivalent-disc conductance 8*k / (pi * D_eq)
+    (Incropera Table 4.1 case 10; `thermal-properties.md` §8.5).
+    """
+    if duration <= 0:
+        raise ValueError("firing duration must be positive")
+    alpha = soil_diffusivity(soil)
+    h_transient = soil.k / math.sqrt(math.pi * alpha * duration)
+    if area is None:
+        return h_transient
+    if area <= 0:
+        raise ValueError("earth contact area must be positive")
+    d_eq = math.sqrt(4.0 * area / math.pi)
+    h_steady = 8.0 * soil.k / (math.pi * d_eq)
+    return max(h_transient, h_steady)
+
+
+def buried_fraction(buried_height: float, wall_height: float) -> float:
+    """Buried share ``buried_height / wall_height`` in [0, 1] for a partially buried wall."""
+    if wall_height <= 0:
+        raise ValueError("wall_height must be positive")
+    if not 0.0 <= buried_height <= wall_height:
+        raise ValueError("buried_height must lie in [0, wall_height]")
+    return buried_height / wall_height
+
+
+@dataclass(frozen=True)
+class EarthSurface:
+    """Semi-infinite earth boundary on a buried wall's outer face (`Surface` protocol)."""
+
+    soil: Soil
+    duration: float
+    area: float | None = None
+    penetration: float = field(init=False)
+    h: float = field(init=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "penetration", penetration_depth(self.soil, self.duration))
+        object.__setattr__(self, "h", earth_conductance(self.soil, self.duration, self.area))
+
+    def coefficient(self, t_surface: float, t_ambient: float) -> float:
+        return self.h
+
+
+@dataclass(frozen=True)
+class BuriedWallSurface:
+    """Area-weighted earth + room-air outer surface for a partially or wholly buried wall."""
+
+    buried_share: float
+    earth: EarthSurface
+    air: Surface | None = None
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.buried_share <= 1.0:
+            raise ValueError("buried_share must lie in [0, 1]")
+        if self.buried_share < 1.0 and self.air is None:
+            raise ValueError("air surface is required when buried_share < 1")
+
+    def coefficient(self, t_surface: float, t_ambient: float) -> float:
+        h_earth = self.earth.coefficient(t_surface, t_ambient)
+        if self.buried_share == 1.0:
+            return h_earth
+        assert self.air is not None
+        h_air = self.air.coefficient(t_surface, t_ambient)
+        return self.buried_share * h_earth + (1.0 - self.buried_share) * h_air
+
+
+def buried_wall_outside(
+    duration: float,
+    buried_share: float = 1.0,
+    soil: Soil = DRY,
+    air_surface: Surface | None = None,
+    t_ambient: float = 294.15,
+    area: float | None = None,
+) -> Outside:
+    """Outer boundary ``Outside`` for a masonry wall buried ``buried_share`` in earth over
+    ``duration`` (s), losing the buried share to semi-infinite ``soil`` and ``1 - buried_share``
+    to room ``air_surface``.
+    """
+    if not 0.0 <= buried_share <= 1.0:
+        raise ValueError("buried_share must lie in [0, 1]")
+    if buried_share < 1.0 and air_surface is None:
+        raise ValueError("air_surface is required when buried_share < 1")
+    earth = EarthSurface(soil, duration, area)
+    inputs: dict[str, str] = {
+        "soil": f"k = {soil.k:g} W/(m·K), ρ = {soil.rho:g} kg/m³, c = {soil.c:g} J/(kg·K)",
+        "duration": f"{duration / 3600:.2f} h ({duration:.0f} s)",
+        "penetration depth δ": f"{earth.penetration:.3f} m",
+        "buried share": f"{buried_share:.1%}",
+        "ambient": f"{t_ambient - 273.15:.1f} °C ({t_ambient:.2f} K)",
+    }
+    if area is not None:
+        inputs["area"] = f"{area:.2f} m²"
+    steady_part = "; h_earth = max(h_transient, 8·k/(π·D_eq))" if area is not None else ""
+    step = Step(
+        name="Earth-backed wall boundary",
+        value=f"{buried_share:.0%} earth ({soil.reference}; δ = {earth.penetration:.3f} m, "
+        f"h_earth = {earth.h:.2f} W/(m²·K)), {1.0 - buried_share:.0%} room air",
+        formula=f"α = k/(ρ·c); δ = √(α·t_f); h_earth = k/√(π·α·t_f){steady_part}; "
+        "h_eff = b·h_earth + (1 − b)·h_air",
+        inputs=inputs,
+        reference=BURIED_WALL_SOURCE,
+        note=(
+            "semi-infinite soil step response over firing duration (overstates early loss during "
+            "a ramp-up; k(T) of heated soil and moisture migration are not modelled, "
+            "thermal-properties.md §8.5)"
+        ),
+    )
+    if buried_share == 0.0:
+        return Outside("air", air_surface, t_ambient, steps=(step,))
+    surface = BuriedWallSurface(buried_share, earth, air_surface)
+    return Outside("earth", surface, t_ambient, steps=(step,))
