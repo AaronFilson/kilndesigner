@@ -59,6 +59,10 @@ def test_lists_the_tools_all_read_only() -> None:
         "simulate_firing",
         "start_design",
         "compare_designs",
+        "list_design2_examples",
+        "get_design2_example",
+        "validate_design2",
+        "analyze_design2",
     }
     assert all(t.annotations and t.annotations.read_only_hint for t in tools)
 
@@ -357,3 +361,77 @@ def test_the_prompts() -> None:
         assert tool in brief
     assert "W1" in explain
     assert "name: x" in explain
+
+
+def test_design2_examples_and_traversal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    examples = ok("list_design2_examples")["examples"]
+    by_name = {e["name"]: e["kiln"] for e in examples}
+    assert by_name["fast-fire"] == "Olsen fast-fire wood kiln"
+    assert by_name["olsen-kit-24"] == "Olsen 24 kit"
+
+    source = ok("get_design2_example", {"name": "fast-fire"})["design"]
+    assert source == (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+
+    # Path traversal outside examples/design2/ is refused
+    assert call("get_design2_example", {"name": "../electric-front-loader"})[0]
+    assert call("get_design2_example", {"name": "nope"})[0]
+
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
+    assert ok("list_design2_examples")["examples"] == []
+    assert call("get_design2_example", {"name": "fast-fire"})[0]
+
+    no_d2 = tmp_path / "nod2"
+    no_d2.mkdir()
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(no_d2))
+    assert ok("list_design2_examples")["examples"] == []
+
+
+def test_validate_design2() -> None:
+    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    res = ok("validate_design2", {"design": fast})
+    assert res["valid"] is True
+    assert res["id"] == "fast-fire"
+    assert res["name"] == "Olsen fast-fire wood kiln"
+    assert res["chambers"] == ["chamber"]
+    assert res["roofs"] == ["arch"]
+    assert res["fuels"] == ["wood"]
+    assert isinstance(res["missing"], list)
+
+    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    res24 = ok("validate_design2", {"design": olsen})
+    assert res24["valid"] is True
+    assert res24["id"] == "olsen-kit-24"
+
+    bad_yaml = ok("validate_design2", {"design": "name: [unclosed"})
+    assert bad_yaml["valid"] is False
+    assert "YAML" in bad_yaml["errors"][0]
+
+    bad_schema = ok("validate_design2", {"design": "schema: 2\nname: x\n"})
+    assert bad_schema["valid"] is False
+    assert bad_schema["errors"]
+
+    dup_key = ok("validate_design2", {"design": "schema: 2\nname: x\nname: y\n"})
+    assert dup_key["valid"] is False
+    assert "twice" in dup_key["errors"][0]
+
+
+def test_analyze_design2() -> None:
+    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    report = ok("analyze_design2", {"design": fast})
+    assert report["id"] == "fast-fire"
+    assert report["statics"]["stands"] == {"cold": True, "hot": True}
+    assert report["heat"]["numbers"]["volume"] > 0
+    assert report["steps"]
+    assert report["units"]["temperature"] == "K"
+
+    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    report24 = ok("analyze_design2", {"design": olsen})
+    assert report24["id"] == "olsen-kit-24"
+    assert report24["statics"]["stands"] == {"cold": None, "hot": None}
+    assert report24["missing"]
+
+    is_err_yaml, msg_yaml = call("analyze_design2", {"design": "name: [unclosed"})
+    assert is_err_yaml
+    assert "YAML" in msg_yaml
+    assert call("analyze_design2", {"design": "schema: 2\nname: x\n"})[0]
+    assert call("analyze_design2", {"design": "schema: 2\nname: x\nname: y\n"})[0]

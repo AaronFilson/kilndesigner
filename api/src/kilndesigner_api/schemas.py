@@ -143,3 +143,32 @@ class Library(BaseModel):
     cones: list[str]
     cone_rates: dict[str, list[int]]
     burners: list[LibraryEntry]
+
+
+class V2ExampleSummary(BaseModel):
+    """A reference kiln example in ``examples/design2/``."""
+
+    id: str
+    name: str
+
+
+class V2MissingField(BaseModel):
+    """A design path whose value is absent or unmodelled."""
+
+    path: str
+    reason: str
+
+
+class V2DesignInput(DesignInput):
+    """An ADR 0018 (design2) design: as YAML (``source``) or a JSON ``document``."""
+
+
+class V2CheckResponse(BaseModel):
+    """Resolved summary of a valid ADR 0018 (design2) design."""
+
+    id: str
+    name: str
+    chambers: list[str]
+    roofs: list[str]
+    fuels: list[str]
+    missing: list[V2MissingField]
