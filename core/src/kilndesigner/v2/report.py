@@ -2,21 +2,26 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from kilndesigner.v2.errors import NotModelledError
+from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat.from_spec import (
     draft_inputs_from_spec,
     draft_path_from_spec,
     firing_time_from_spec,
     fuel_from_spec,
     geometry_summary_from_spec,
+    heat_model_from_spec,
     rated_fuel_from_spec,
     target_from_spec,
 )
 from kilndesigner.v2.heat.setting import load_from_spec
+from kilndesigner.v2.heat.zone import ZoneModel
+from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField
 from kilndesigner.v2.statics.from_spec import statics_from_spec
 from kilndesigner.v2.statics.kiln import KilnStatics
@@ -258,16 +263,105 @@ def _dedupe_missing(items: list[MissingField]) -> tuple[MissingField, ...]:
     return tuple(out)
 
 
+def _resolve_firing_mode(
+    spec: KilnSpec,
+    model: ZoneModel,
+    firing_mode: fi.Mode | None,
+) -> fi.Mode:
+    if firing_mode is not None:
+        return firing_mode
+    if model.elements is not None:
+        return fi.MaxFire()
+    rated = rated_fuel_from_spec(spec, model.products.fuel)
+    if rated is not None and rated > 0.0:
+        return fi.FixedInput(rated)
+    raise NotModelledError(
+        f"{spec.id}: transient firing requires electric elements, rated burners, "
+        "or an explicit firing_mode"
+    )
+
+
+def _resolve_firing_limit(spec: KilnSpec, firing_limit_s: float | None) -> float:
+    limit = firing_limit_s if firing_limit_s is not None else firing_time_from_spec(spec)
+    if limit is None or not math.isfinite(limit) or limit <= 0.0:
+        raise NotModelledError(
+            f"{spec.id}: firing duration is missing or non-positive "
+            "(set firing.time or pass firing_limit_s)"
+        )
+    return float(limit)
+
+
+def _run_transient_firing(
+    spec: KilnSpec,
+    base_heat: V2HeatReport,
+    *,
+    firing_mode: fi.Mode | None,
+    firing_limit_s: float | None,
+    wood: Any,
+    n_rays: int,
+) -> tuple[V2HeatReport, dict[str, FaceThermalProfile]]:
+    load = load_from_spec(spec, end="nominal")
+    model = heat_model_from_spec(spec, load, wood=wood, n_rays=n_rays)
+    mode = _resolve_firing_mode(spec, model, firing_mode)
+    limit = _resolve_firing_limit(spec, firing_limit_s)
+    firing = fi.fire(model, mode, limit, sample=max(60.0, limit / 20.0))
+    profiles = hot_profiles(model, firing, at="peak")
+
+    numbers = dict(base_heat.numbers)
+    numbers["peak_setting_temperature"] = float(firing.t_setting.max())
+    numbers["peak_gas_temperature"] = float(firing.t_gas.max())
+    numbers["firing_duration"] = float(firing.times[-1])
+    numbers["energy_input"] = float(firing.energy["fuel heat"])
+
+    units = dict(base_heat.units)
+    units["peak_setting_temperature"] = "K"
+    units["peak_gas_temperature"] = "K"
+    units["firing_duration"] = "s"
+    units["energy_input"] = "J"
+
+    wall_steps = tuple(
+        Step(
+            name=f"Wall mean temperature ({face_name})",
+            value=f"{prof.t_mean_k:.1f} K ({prof.t_mean_k - 273.15:.1f} °C)",
+            formula="T_mean = Σ(T_cell · Δx) / ΣΔx over CellWall finite-volume cells",
+            inputs={
+                "t_hot": f"{prof.t_hot_k:.1f} K",
+                "t_cold": f"{prof.t_cold_k:.1f} K",
+                "peak_time": f"{prof.peak_time_s:.1f} s",
+            },
+            reference="kilndesigner.v2.hot.hot_profiles (ADR 0017 H8)",
+        )
+        for face_name, prof in profiles.items()
+    )
+    firing_note = firing.message or f"fired {float(firing.times[-1]):.0f} s"
+    updated = replace(
+        base_heat,
+        completed=firing.completed,
+        message=f"{base_heat.message}; {firing_note}",
+        numbers=numbers,
+        units=units,
+        steps=(*base_heat.steps, *firing.steps, *wall_steps),
+    )
+    return updated, profiles
+
+
 def design_spec(
     spec: KilnSpec,
     *,
     statics_fn: Callable[[KilnSpec], KilnStatics] | None = None,
     heat_fn: Callable[[KilnSpec], V2HeatReport] | None = None,
+    run_firing: bool = False,
+    firing_mode: fi.Mode | None = None,
+    firing_limit_s: float | None = None,
+    wood: Any = None,
+    n_rays: int = 2_000,
 ) -> V2Report:
     """Run v2 statics and heat for a ``KilnSpec`` via injected or default ``from_spec`` adapters.
 
-    Any ``NotModelledError`` raised by ``statics_fn`` or ``heat_fn`` is caught and recorded
-    cleanly in ``V2Report.missing``.
+    When ``run_firing=True`` and ``heat_fn`` is ``None``, also executes the transient DAE firing
+    and passes the resulting peak through-thickness ``hot_profiles`` into ``statics_from_spec``
+    (unless ``statics_fn`` is injected). Any ``NotModelledError`` raised by ``statics_fn``,
+    ``heat_fn``, or transient firing is caught and recorded cleanly in ``missing``.
     """
     missing: list[MissingField] = list(spec.missing)
     steps: list[Step] = []
@@ -280,10 +374,41 @@ def design_spec(
         "force_per_length": "N/m",
     }
 
+    profiles: dict[str, FaceThermalProfile] | None = None
+    heat_report: V2HeatReport | None = None
+    heat_exc: NotModelledError | None = None
+
+    if run_firing and heat_fn is None:
+        try:
+            base_heat = heat_report_from_spec(spec)
+        except NotModelledError as exc:
+            heat_exc = exc
+        else:
+            try:
+                heat_report, profiles = _run_transient_firing(
+                    spec,
+                    base_heat,
+                    firing_mode=firing_mode,
+                    firing_limit_s=firing_limit_s,
+                    wood=wood,
+                    n_rays=n_rays,
+                )
+            except (NotModelledError, fi.FiringError) as exc:
+                reason = str(exc)
+                heat_report = replace(
+                    base_heat,
+                    completed=None,
+                    missing=_dedupe_missing(
+                        [*base_heat.missing, MissingField(path="heat.firing", reason=reason)]
+                    ),
+                    steps=(*base_heat.steps, Step(name="Heat firing: not modelled", value=reason)),
+                )
+
     statics_report: V2StaticsReport | None = None
     try:
-        run_statics = statics_from_spec if statics_fn is None else statics_fn
-        raw_statics = run_statics(spec)
+        raw_statics = (
+            statics_from_spec(spec, profiles=profiles) if statics_fn is None else statics_fn(spec)
+        )
     except NotModelledError as exc:
         reason = str(exc)
         missing.append(MissingField(path="statics", reason=reason))
@@ -294,19 +419,22 @@ def design_spec(
         steps.extend(statics_report.steps)
         units.update({f"statics.{k}": u for k, u in statics_report.units.items()})
 
-    heat_report: V2HeatReport | None = None
-    try:
-        run_heat = heat_report_from_spec if heat_fn is None else heat_fn
-        raw_heat = run_heat(spec)
-    except NotModelledError as exc:
-        reason = str(exc)
+    if not (run_firing and heat_fn is None):
+        try:
+            run_heat = heat_report_from_spec if heat_fn is None else heat_fn
+            heat_report = run_heat(spec)
+        except NotModelledError as exc:
+            heat_exc = exc
+
+    if heat_exc is not None:
+        reason = str(heat_exc)
         missing.append(MissingField(path="heat", reason=reason))
         steps.append(Step(name="Heat: not modelled", value=reason))
     else:
-        heat_report = raw_heat
-        missing.extend(raw_heat.missing)
-        steps.extend(raw_heat.steps)
-        units.update({f"heat.{k}": u for k, u in raw_heat.units.items()})
+        assert heat_report is not None
+        missing.extend(heat_report.missing)
+        steps.extend(heat_report.steps)
+        units.update({f"heat.{k}": u for k, u in heat_report.units.items()})
 
     return V2Report(
         id=spec.id,
