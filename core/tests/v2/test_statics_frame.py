@@ -3,12 +3,12 @@ formulas and the probe (scratch/statics-combos/arch-frame/: frameflex.py, compat
 
 import math
 from dataclasses import replace
-from pathlib import Path
 
 import numpy as np
 import pytest
 
-from kilndesigner.designfile import load_design
+# Required by _fast_fire_kiln: v2.statics.frame.{for_kiln, kiln_coupling} take model.Kiln.
+from kilndesigner.model import Kiln
 from kilndesigner.units import Q_, si
 from kilndesigner.v2.statics import sources
 from kilndesigner.v2.statics.frame import (
@@ -25,10 +25,70 @@ from kilndesigner.v2.statics.frame import (
 )
 from kilndesigner.v2.statics.section import analyse, cross_section
 
-ROOT = Path(__file__).resolve().parents[3]
 IN = 0.0254
 LBFT = 4.4482216152605 / 0.3048
 PSI = 6894.757293168361
+
+
+def _fast_fire_kiln() -> Kiln:
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "Olsen fast-fire wood kiln",
+            "units": "us",
+            "firing": {"cone": "10"},
+            "chamber": {"width": "27 in", "depth": "27 in", "height": "36 in"},
+            "roof": {"type": "sprung_arch", "rise": "3.375 in"},
+            "loading": {"type": "door", "face": "front", "door": "bricked"},
+            "lining": {
+                "walls": [{"material": "ifb-k23", "thickness": "4.5 in"}],
+                "floor": [{"material": "hard-firebrick-kx99", "thickness": "4.5 in"}],
+                "roof": [{"material": "ifb-k23", "thickness": "4.5 in"}],
+            },
+            "heat": {
+                "fire": {
+                    "fuel": "wood",
+                    "fireboxes": [
+                        {
+                            "count": 2,
+                            "position": "under",
+                            "runs": "across",
+                            "mouth": ["right", "left"],
+                            "width": "13.5 in",
+                            "length": "40.5 in",
+                            "height": "6 in",
+                            "grate": {"width": "12 in", "length": "24 in", "gap": "0.75 in"},
+                            "ash_pit": "6.5 in",
+                            "inlet": {"width": "13.5 in", "height": "4.5 in"},
+                            "lining": [
+                                {
+                                    "material": "firebrick-medium-duty-smithfield",
+                                    "thickness": "4.5 in",
+                                }
+                            ],
+                        }
+                    ],
+                }
+            },
+            "draft": {
+                "type": "down",
+                "flue_wall": "back",
+                "run_to_chimney": "0 in",
+                "flue_port": {"width": "9 in", "height": "7.5 in"},
+                "chimney": {"height": "14 ft", "inside": {"width": "9 in", "depth": "9 in"}},
+            },
+            "spy_holes": {
+                "holes": [
+                    {
+                        "port": {"width": "2.5 in", "height": "2.5 in"},
+                        "wall": "front",
+                        "up": "38 in",
+                    }
+                ]
+            },
+        }
+    )
+
 
 # Olsen's fast-fire kiln: L2×2×3/16 angle bolted at the corners (p.139), ½-13 rods; the bay its
 # 36 in outside depth, rods across 36 in + both legs, posts from under the 4½ in floor to the
@@ -142,7 +202,7 @@ def test_hot_steel_and_the_tables() -> None:
 def test_the_fast_fire_kilns_frame_from_its_section() -> None:
     """for_kiln lays the frame out round the engine's lining; kiln_coupling takes the section's
     cold least and hot most and the ring's growth: the angle near 12.6 ksi at the cap."""
-    kiln = load_design(ROOT / "examples" / "olsen" / "fast-fire.yaml")
+    kiln = _fast_fire_kiln()
     xs = cross_section(kiln)
     frame = for_kiln(kiln, xs, "L2×2×3/16", "1/2-13", source="Olsen p.139")
     assert frame.bay == pytest.approx(36 * IN)

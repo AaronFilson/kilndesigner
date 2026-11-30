@@ -2,22 +2,97 @@
 arch.catenary_ring)."""
 
 import math
-from pathlib import Path
 
 import pytest
 
-from kilndesigner.designfile import load_design
+# Required by inline Kiln fixtures: v2.statics.kiln.statics takes model.Kiln.
 from kilndesigner.model import Kiln
 from kilndesigner.units import Q_
 from kilndesigner.v2.statics.arch import ArchRing, catenary_ring, ring_section, thrust
 from kilndesigner.v2.statics.kiln import KilnStatics, statics
 from kilndesigner.v2.statics.rigid import Problem, Status, assemble, force_on, solve
 
-ROOT = Path(__file__).resolve().parents[3]
+
+def _olsen_crossdraft_36() -> Kiln:
+    wall = [
+        {"material": "firebrick-medium-duty-smithfield", "thickness": "4.5 in"},
+        {"material": "ifb-k23", "thickness": "4.5 in"},
+    ]
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "Olsen's 36 cu ft dense cross-draft",
+            "units": "us",
+            "firing": {"cone": "10"},
+            "chamber": {"width": "39.6 in", "depth": "39.6 in", "height": "39.6 in"},
+            "roof": {"type": "sprung_arch", "rise": "4.96 in"},
+            "loading": {"type": "door", "face": "front"},
+            "lining": {"walls": wall, "floor": wall, "roof": wall},
+            "heat": {
+                "gas": {
+                    "fuel": "natural_gas",
+                    "burners": {"type": "venturi", "rating": "36000 BTU/hr", "count": 6},
+                    "supply": {"type": "line", "pressure": "8 inch_H2O"},
+                }
+            },
+            "draft": {"type": "cross", "flue_wall": "back"},
+        }
+    )
 
 
-def olsen(name: str) -> Kiln:
-    return load_design(ROOT / "examples" / "olsen" / f"{name}.yaml")
+def _meaders_david() -> Kiln:
+    exits = [
+        {
+            "through": "back",
+            "count": 8,
+            "port": {"width": "4.5 in", "height": "7.5 in"},
+            "places": [
+                {"across": x}
+                for x in (
+                    "-26.5 in",
+                    "-19.5 in",
+                    "-13.5 in",
+                    "-7 in",
+                    "0 in",
+                    "6.5 in",
+                    "13.5 in",
+                    "21.5 in",
+                )
+            ],
+        }
+    ]
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "David Meaders's groundhog",
+            "units": "us",
+            "firing": {"cone": "10"},
+            "chamber": {"width": "5 ft", "depth": "6 ft", "height": "0 in", "on_ground": True},
+            "roof": {"type": "sprung_arch", "rise": "30 in", "buttressed": True},
+            "loading": {"type": "door", "face": "front", "door": "bricked"},
+            "lining": {"walls": [{"material": "ifb-k26", "thickness": "9 in"}]},
+            "heat": {
+                "fire": {
+                    "fuel": "wood",
+                    "fireboxes": [
+                        {
+                            "count": 1,
+                            "position": "front",
+                            "width": "5 ft",
+                            "length": "4 ft",
+                            "inlet": {"width": "4.5 in", "height": "9 in"},
+                        }
+                    ],
+                }
+            },
+            "draft": {
+                "type": "cross",
+                "flue_wall": "back",
+                "exits": exits,
+                "chimney": {"height": "8 ft", "inside": {"width": "5 ft", "depth": "9 in"}},
+            },
+        }
+    )
 
 
 def test_a_ring_of_any_shape_meets_the_circular_one() -> None:
@@ -51,7 +126,7 @@ def test_the_dispatcher_on_its_edge_cases() -> None:
     """A kiln the cross-section refuses (a bonded ring of two materials) is reported not modelled
     with the section's reason; a ring too thin for its span falls, the model's verdict, never a
     flag (ADR 0017); every state is listed."""
-    dense = olsen("olsen-crossdraft-36")
+    dense = _olsen_crossdraft_36()
     mixed = dense.model_copy(
         update={"roof": dense.roof.model_copy(update={"ring": 2, "rings_bonded": True})}
     )
@@ -69,7 +144,7 @@ def test_n1_through_the_engines_own_solids() -> None:
     t/r 0.095 under the semicircle's 0.1075: cut from the engine's solids it can't stand, cold or
     hot; as built (9 in) it stands. (A ¼ in ring on the fast-fire's flat 27 in arch, by contrast,
     stands in its frame: a flat circle is within 0.07 in of its own funicular.)"""
-    md = olsen("meaders-david")
+    md = _meaders_david()
     layer = md.lining.walls[0].model_copy(update={"thickness": Q_(3, "inch")})
     thin = md.model_copy(update={"lining": md.lining.model_copy(update={"roof": [layer]})})
     r = statics(thin)
