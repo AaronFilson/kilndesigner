@@ -55,9 +55,9 @@ def ky(data: dict[str, Any], t_c: float) -> float:
 
 def band_temperature(kiln: Kiln) -> float:
     """The band's temperature, °C: the hottest outside face of the walls and roof (heatloss.py)."""
-    from kilndesigner.heatloss import heat_loss
+    from kilndesigner.thermal_bridge import steady_heat_loss
 
-    faces = [f for f in heat_loss(kiln).faces if f.face != "floor"]
+    faces = [f for f in steady_heat_loss(kiln).faces if f.face != "floor"]
     return max(f.layers[-1].cold_side_k for f in faces) - 273.15
 
 

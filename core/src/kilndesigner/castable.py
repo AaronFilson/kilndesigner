@@ -47,7 +47,7 @@ from kilndesigner.units import Q_, parse_quantity, si
 from kilndesigner.working import Finding, Step, length_text, show
 
 if TYPE_CHECKING:
-    from kilndesigner.heatloss import HeatLoss
+    from kilndesigner.thermal_bridge import HeatLoss
 
 SOURCE = "castables.md"
 WATER_DENSITY = 1000.0  # kg/m³ at room temperature
@@ -312,9 +312,9 @@ def analyse_mix(kiln: Kiln, mix: CastableMix) -> MixAnalysis:
             )
         )
     if measured and measured.fired_to is not None:
-        from kilndesigner.heatloss import top_temperature
+        from kilndesigner.thermal_bridge import top_temperature_quantity
 
-        top = top_temperature(kiln)[0]
+        top = top_temperature_quantity(kiln)[0]
         cool = fired_too_cool(mix.name, measured.fired_to, top).check()
         if cool.status != "pass":
             findings.append(
@@ -487,12 +487,12 @@ def analyse_mix(kiln: Kiln, mix: CastableMix) -> MixAnalysis:
             )
         )
     else:
-        from kilndesigner.heatloss import top_temperature
+        from kilndesigner.thermal_bridge import top_temperature_quantity
 
         check = no_service_limit(
             mix.name,
             [lib[p.ingredient].name for p in mix.ingredients],
-            si(top_temperature(kiln)[0], "degF"),
+            si(top_temperature_quantity(kiln)[0], "degF"),
             f"{SOURCE} §4.1",
         )
         findings.append(
@@ -819,9 +819,9 @@ def _burnout_check(
     kiln: Kiln, mixes: list[tuple[str, float, float, float]], installed_w: float | None
 ) -> tuple[Step, Finding | None]:
     """Every mix's organics together against the heat the kiln needs through the window."""
-    from kilndesigner.heatloss import heat_loss
+    from kilndesigner.thermal_bridge import steady_heat_loss
 
-    need = heat_loss(kiln, inside=Q_(BURNOUT[1], "degC")).total_watts
+    need = steady_heat_loss(kiln, inside=Q_(BURNOUT[1], "degC")).total_watts
     sheet = burnout_heat(
         mixes,
         BURNOUT,
@@ -1050,7 +1050,7 @@ def _first_firing(
 def _schedule(
     kiln: Kiln, thickest: float, roles: set[str]
 ) -> tuple[list[Segment], float | None, list[Finding]]:
-    from kilndesigner.heatloss import top_temperature
+    from kilndesigner.thermal_bridge import top_temperature_quantity
 
     findings: list[Finding] = []
     inches = thickest / 0.0254
@@ -1070,7 +1070,7 @@ def _schedule(
         return [], None, findings
     hold = DRYOUT_HOLD_PER_IN * inches
     ambient = si(kiln.site.ambient, "degF")
-    top = si(top_temperature(kiln)[0], "degF")
+    top = si(top_temperature_quantity(kiln)[0], "degF")
     segments: list[Segment] = []
     t, hours = ambient, 0.0
     whys = {
