@@ -525,6 +525,48 @@
         }
       }
     },
+    "/api/builds/{key}/v2-report": {
+      "get": {
+        "summary": "Build V2 Report",
+        "description": "The v2 build's report, with statics, heat, units, missing fields, and working.",
+        "operationId": "build_v2_report_api_builds__key__v2_report_get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Build V2 Report Api Builds  Key  V2 Report Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/simulations/{key}": {
       "post": {
         "summary": "Start Simulation",
@@ -681,6 +723,102 @@
                     "$ref": "#/components/schemas/FiringPoint"
                   },
                   "title": "Response Simulation Series Api Simulations  Key  Series Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulations/{key}/v2/result": {
+      "get": {
+        "summary": "Simulation V2 Result",
+        "description": "The v2 firing's summary, energy breakdown, events, and step count.",
+        "operationId": "simulation_v2_result_api_simulations__key__v2_result_get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2FiringSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulations/{key}/v2/series": {
+      "get": {
+        "summary": "Simulation V2 Series",
+        "description": "The v2 firing through time, read from Parquet with DuckDB, thinned to ``max_points``.",
+        "operationId": "simulation_v2_series_api_simulations__key__v2_series_get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          },
+          {
+            "name": "max_points",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20000,
+              "minimum": 2,
+              "default": 500,
+              "title": "Max Points"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/V2FiringPoint"
+                  },
+                  "title": "Response Simulation V2 Series Api Simulations  Key  V2 Series Get"
                 }
               }
             }
@@ -958,6 +1096,79 @@
         }
       }
     },
+    "/api/v2/templates": {
+      "get": {
+        "summary": "List V2 Templates",
+        "description": "List user-mode starter template IDs and names in ``examples/design2/``.",
+        "operationId": "list_v2_templates_api_v2_templates_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/V2ExampleSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List V2 Templates Api V2 Templates Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/templates/{template_id}": {
+      "get": {
+        "summary": "Get V2 Template",
+        "description": "Return the YAML source of a user-mode starter template in ``examples/design2/``.",
+        "operationId": "get_v2_template_api_v2_templates__template_id__get",
+        "parameters": [
+          {
+            "name": "template_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Template Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ExampleDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/check": {
       "post": {
         "summary": "Check V2 Design",
@@ -1006,7 +1217,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2DesignInput"
+                "$ref": "#/components/schemas/V2DesignRequest"
               }
             }
           },
@@ -4619,6 +4830,53 @@
         "title": "V2DesignInput",
         "description": "An ADR 0018 (design2) design: as YAML (``source``) or a JSON ``document``."
       },
+      "V2DesignRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "run_firing": {
+            "type": "boolean",
+            "title": "Run Firing",
+            "default": false
+          },
+          "firing_limit_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firing Limit S"
+          }
+        },
+        "type": "object",
+        "title": "V2DesignRequest",
+        "description": "Request body for ``POST /api/v2/design`` with optional transient firing controls."
+      },
       "V2ExampleDetail": {
         "properties": {
           "id": {
@@ -4661,6 +4919,114 @@
         ],
         "title": "V2ExampleSummary",
         "description": "A reference kiln example in ``examples/design2/``."
+      },
+      "V2FiringPoint": {
+        "properties": {
+          "time_s": {
+            "type": "number",
+            "title": "Time S"
+          },
+          "t_gas_k": {
+            "type": "number",
+            "title": "T Gas K"
+          },
+          "t_setting_k": {
+            "type": "number",
+            "title": "T Setting K"
+          },
+          "fuel_rate_kg_s": {
+            "type": "number",
+            "title": "Fuel Rate Kg S"
+          },
+          "air_share": {
+            "type": "number",
+            "title": "Air Share"
+          },
+          "lam": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lam"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_s",
+          "t_gas_k",
+          "t_setting_k",
+          "fuel_rate_kg_s",
+          "air_share"
+        ],
+        "title": "V2FiringPoint",
+        "description": "A v2 firing's state at one output time."
+      },
+      "V2FiringSummary": {
+        "properties": {
+          "completed": {
+            "type": "boolean",
+            "title": "Completed"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "duration_s": {
+            "type": "number",
+            "title": "Duration S"
+          },
+          "peak_gas_k": {
+            "type": "number",
+            "title": "Peak Gas K"
+          },
+          "peak_setting_k": {
+            "type": "number",
+            "title": "Peak Setting K"
+          },
+          "energy_j": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Energy J"
+          },
+          "events": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Events"
+          },
+          "gas_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gas Names"
+          },
+          "step_count": {
+            "type": "integer",
+            "title": "Step Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completed",
+          "message",
+          "duration_s",
+          "peak_gas_k",
+          "peak_setting_k",
+          "energy_j",
+          "events",
+          "gas_names",
+          "step_count"
+        ],
+        "title": "V2FiringSummary",
+        "description": "The persisted summary of one v2 firing."
       },
       "V2MissingField": {
         "properties": {

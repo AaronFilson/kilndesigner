@@ -144,11 +144,13 @@ def test_v2_public_exports_and_shared_error() -> None:
         "NotModelledError",
         "OutOfRangeError",
         "TwoWayFlow",
+        "V2_ENGINE_VERSION",
         "V2HeatReport",
         "V2Report",
         "V2StaticsReport",
         "VerticalSpread",
         "design_spec",
+        "design_spec_with_firing",
         "draft_path_from_spec",
         "from_design",
         "hot_profiles",
@@ -160,6 +162,7 @@ def test_v2_public_exports_and_shared_error() -> None:
         "statics_band_from_spec",
         "top_bottom_spread",
         "two_way_flow",
+        "v2_build_key",
     }
 
 
@@ -733,3 +736,38 @@ def test_design_spec_run_firing_not_modelled_fallbacks() -> None:
     rep_empty = design_spec(empty, run_firing=True)
     assert rep_empty.heat is None
     assert "heat" in {m.path for m in rep_empty.missing}
+
+
+def test_v2_build_key_and_design_spec_with_firing() -> None:
+    from kilndesigner.design2 import load as load_design2
+
+    src_lf = "schema: 2\nmode: user\nname: Test Key\n"
+    src_crlf = "schema: 2\r\nmode: user\r\nname: Test Key\r\n"
+    k1 = v2.v2_build_key(src_lf)
+    k2 = v2.v2_build_key(src_crlf)
+    assert len(k1) == 64
+    assert k1 == k2
+
+    design_obj = load_design2(DESIGN2_DIR / "template-electric-front-loader.yaml")
+    km1 = v2.v2_build_key(design_obj)
+    km2 = v2.v2_build_key(design_obj.model_dump(mode="json"))
+    assert len(km1) == 64
+    assert km1 == km2
+    assert km1 != k1
+
+    spec = _synthetic_vaulted_spec(gas=False, firing_time_s=120.0)
+    rep_no, fire_no = v2.design_spec_with_firing(spec, run_firing=False)
+    assert fire_no is None
+    assert rep_no.heat is not None
+
+    rep_yes, fire_yes = v2.design_spec_with_firing(spec, run_firing=True, n_rays=300)
+    assert fire_yes is not None
+    assert isinstance(fire_yes, fi.Firing)
+    assert rep_yes.heat is not None
+    assert rep_yes.heat.numbers["firing_duration"] == pytest.approx(float(fire_yes.times[-1]))
+
+    unrated = replace(_synthetic_vaulted_spec(gas=True, firing_time_s=120.0), burners=())
+    rep_ref, fire_ref = v2.design_spec_with_firing(unrated, run_firing=True, n_rays=300)
+    assert fire_ref is None
+    assert rep_ref.heat is not None
+    assert any(m.path == "heat.firing" for m in rep_ref.missing)

@@ -53,7 +53,12 @@ refuses what it has not been checked against, with a reason: pass that reason on
 working around it. compare_designs sets designs side by side. The resources hold the design
 file's JSON Schema, the materials library with its sources, and the formula sheet behind each
 warning and error of a template or example. The bill of materials prices only what has a price
-in the library; unpriced lines are not free."""
+in the library; unpriced lines are not free.
+
+For schema: 2 (ADR 0018) designs, use list_design2_templates and get_design2_template for user
+templates, list_design2_examples and get_design2_example for reference examples, validate_design2
+to check a design (resolving follows: inheritance), and analyze_design2 (with optional
+run_firing=True and firing_limit_s) to compute SI statics, heat, and transient firing."""
 
 RESULT_ERRORS = (UnknownEntryError, CastableError, SimulationError, UnitError, ValueError)
 
@@ -156,7 +161,7 @@ def list_examples() -> dict[str, Any]:
     out: list[dict[str, str]] = []
     for path in sorted(folder.rglob("*.yaml")):
         if "design2" in path.relative_to(folder).parts:
-            continue  # the design format of ADR 0018 (proposed), which this server doesn't read
+            continue  # ADR 0018 (accepted); exposed through the *_design2_* tools
         name = path.relative_to(folder).with_suffix("").as_posix()
         out.append({"name": name, "kiln": parse_design(path.read_text(encoding="utf-8")).name})
     return {"examples": out}
@@ -214,31 +219,53 @@ def _design2_folder() -> Path | None:
     return d2 if d2.is_dir() else None
 
 
+def _load_yaml(text: str) -> Any:
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    return yaml.load(text, Loader=loader)
+
+
+def _design2_entries(pattern: str, *, user_only: bool = False) -> list[dict[str, str]] | None:
+    d2 = _design2_folder()
+    if d2 is None:
+        return None
+    out: list[dict[str, str]] = []
+    for path in sorted(d2.glob(pattern)):
+        raw = _load_yaml(path.read_text(encoding="utf-8"))
+        is_dict = isinstance(raw, dict)
+        if user_only and (not is_dict or raw.get("mode") != "user"):
+            continue
+        title = raw.get("name") if is_dict else None
+        out.append({"name": path.stem, "kiln": title if isinstance(title, str) else path.stem})
+    return out
+
+
+def _design2_source(name: str) -> str | None:
+    d2 = _design2_folder()
+    if d2 is None:
+        return None
+    root = d2.resolve()
+    path = (root / f"{name}.yaml").resolve()
+    if path.is_relative_to(root) and path.is_file():
+        return path.read_text(encoding="utf-8")
+    return None
+
+
 @mcp.tool(annotations=READ_ONLY)
 def list_design2_examples() -> dict[str, Any]:
     """The ADR 0018 (design2) example designs in ``examples/design2/``."""
-    d2 = _design2_folder()
-    if d2 is None:
+    entries = _design2_entries("*.yaml")
+    if entries is None:
         return {
             "examples": [],
             "note": "No examples/design2 folder here (set KILNDESIGNER_EXAMPLES).",
         }
-    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-    out: list[dict[str, str]] = []
-    for path in sorted(d2.glob("*.yaml")):
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=loader)
-        title = raw.get("name") if isinstance(raw, dict) else None
-        out.append({"name": path.stem, "kiln": title if isinstance(title, str) else path.stem})
-    return {"examples": out}
+    return {"examples": entries}
 
 
 def _design2_example(name: str) -> str:
-    d2 = _design2_folder()
-    if d2 is not None:
-        root = d2.resolve()
-        path = (root / f"{name}.yaml").resolve()
-        if path.is_relative_to(root) and path.is_file():
-            return path.read_text(encoding="utf-8")
+    text = _design2_source(name)
+    if text is not None:
+        return text
     raise ToolError(f"No design2 example {name!r}; list_design2_examples gives the names.")
 
 
@@ -249,11 +276,39 @@ def get_design2_example(name: str) -> dict[str, Any]:
 
 
 @mcp.tool(annotations=READ_ONLY)
+def list_design2_templates() -> dict[str, Any]:
+    """The ADR 0018 (design2) user-mode templates in ``examples/design2/``."""
+    entries = _design2_entries("template-*.yaml", user_only=True)
+    if entries is None:
+        return {
+            "templates": [],
+            "note": "No examples/design2 folder here (set KILNDESIGNER_EXAMPLES).",
+        }
+    return {"templates": entries}
+
+
+def _design2_template(name: str) -> str:
+    if name.startswith("template-"):
+        text = _design2_source(name)
+        if text is not None:
+            raw = _load_yaml(text)
+            if isinstance(raw, dict) and raw.get("mode") == "user":
+                return text
+    raise ToolError(f"No design2 template {name!r}; list_design2_templates gives the names.")
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_design2_template(name: str) -> dict[str, Any]:
+    """An ADR 0018 (design2) user template's YAML source, by ``list_design2_templates`` name."""
+    return {"name": name, "design": _design2_template(name)}
+
+
+@mcp.tool(annotations=READ_ONLY)
 def validate_design2(design: str) -> dict[str, Any]:
     """Check that an ADR 0018 (design2) YAML file is valid and return its resolved KilnSpec
     summary (id, name, chambers, roofs, fuels, missing) or validation errors."""
     try:
-        spec = from_design(parse_design2(design))
+        spec = from_design(parse_design2(design, folder=_design2_folder()))
     except yaml.YAMLError as e:
         return {"valid": False, "errors": [f"not valid YAML: {e}"]}
     except ValidationError as e:
@@ -277,7 +332,7 @@ def validate_design2(design: str) -> dict[str, Any]:
 
 def _parse_v2(design: str) -> KilnSpec:
     try:
-        return from_design(parse_design2(design))
+        return from_design(parse_design2(design, folder=_design2_folder()))
     except yaml.YAMLError as e:
         raise ToolError(f"The design is not valid YAML: {e}") from e
     except ValidationError as e:
@@ -287,11 +342,18 @@ def _parse_v2(design: str) -> KilnSpec:
 
 
 @mcp.tool(annotations=READ_ONLY)
-def analyze_design2(design: str) -> dict[str, Any]:
-    """Run engine v2 statics and heat on a valid ADR 0018 (design2) YAML file and return the
-    unified V2Report (SI units, provenance steps, and explicit missing items)."""
+def analyze_design2(
+    design: str,
+    run_firing: bool = False,
+    firing_limit_s: float | None = None,
+) -> dict[str, Any]:
+    """Run engine v2 statics and heat (and optional transient firing) on a valid ADR 0018
+    (design2) YAML file and return the unified V2Report (SI units, provenance steps, and
+    explicit missing items)."""
+    if firing_limit_s is not None and (not math.isfinite(firing_limit_s) or firing_limit_s <= 0):
+        raise ToolError("firing_limit_s must be a positive finite number of seconds.")
     spec = _parse_v2(design)
-    return design_spec(spec).to_dict()
+    return design_spec(spec, run_firing=run_firing, firing_limit_s=firing_limit_s).to_dict()
 
 
 @mcp.tool(annotations=READ_ONLY)

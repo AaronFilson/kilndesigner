@@ -349,7 +349,80 @@ export interface V2Report {
 export type V2ExampleSummary = Schemas["V2ExampleSummary"];
 export type V2ExampleDetail = Schemas["V2ExampleDetail"];
 export type V2CheckResponse = Schemas["V2CheckResponse"];
+export type V2FiringSummary = Schemas["V2FiringSummary"];
+export type V2FiringPoint = Schemas["V2FiringPoint"];
 export type V2DesignInput = { source: string } | { document: Record<string, unknown> };
+export type V2DesignRequestInput = V2DesignInput & {
+  run_firing?: boolean;
+  firing_limit_s?: number | null;
+};
+
+/** User-mode kiln templates in ``examples/design2/`` (template-*.yaml). */
+export function useV2Templates() {
+  return useQuery({
+    queryKey: ["v2", "templates"],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error, response } = await api.GET("/api/v2/templates");
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** Fetch a design2 template's YAML source from ``examples/design2/``. */
+export async function fetchV2Template(templateId: string): Promise<V2ExampleDetail> {
+  const { data, error, response } = await api.GET("/api/v2/templates/{template_id}", {
+    params: { path: { template_id: templateId } },
+  });
+  return data ?? fail(response, error);
+}
+
+/** Whether a build has a schema-2 V2Report JSON file ready to load. */
+export function hasV2Report(build: Build | null | undefined): boolean {
+  return build?.status === "done" && build.files.includes("v2-report.json");
+}
+
+/** Load the saved ``v2-report.json`` for a completed schema-2 build. */
+export function useV2BuildReport(build: Build | null | undefined) {
+  return useQuery({
+    queryKey: ["v2", "build-report", build?.key],
+    enabled: hasV2Report(build),
+    staleTime: Infinity,
+    queryFn: async (): Promise<V2Report> => {
+      const { data, error, response } = await api.GET("/api/builds/{key}/v2-report", {
+        params: { path: { key: build?.key ?? "" } },
+      });
+      return data ? (data as unknown as V2Report) : fail(response, error);
+    },
+  });
+}
+
+/** A finished Engine v2 firing's summary and thinned time-series from Parquet. */
+export function useV2Firing(key: string, enabled = true) {
+  const result = useQuery({
+    queryKey: ["v2", "firing", key, "result"],
+    enabled,
+    staleTime: Infinity,
+    queryFn: async (): Promise<V2FiringSummary> => {
+      const { data, error, response } = await api.GET("/api/simulations/{key}/v2/result", {
+        params: { path: { key } },
+      });
+      return data ?? fail(response, error);
+    },
+  });
+  const series = useQuery({
+    queryKey: ["v2", "firing", key, "series"],
+    enabled,
+    staleTime: Infinity,
+    queryFn: async (): Promise<V2FiringPoint[]> => {
+      const { data, error, response } = await api.GET("/api/simulations/{key}/v2/series", {
+        params: { path: { key }, query: { max_points: 400 } },
+      });
+      return data ?? fail(response, error);
+    },
+  });
+  return { result, series };
+}
 
 /** Reference kilns in ``examples/design2/`` (mode: reference). */
 export function useV2Examples() {
@@ -380,8 +453,10 @@ export async function checkV2Design(input: V2DesignInput): Promise<V2CheckRespon
 /** Validate an ADR 0018 (design2) design and run engine v2 statics and heat. */
 export function useV2Design() {
   return useMutation({
-    mutationFn: async (input: V2DesignInput): Promise<V2Report> => {
-      const { data, error, response } = await api.POST("/api/v2/design", { body: input });
+    mutationFn: async (input: V2DesignRequestInput): Promise<V2Report> => {
+      const { data, error, response } = await api.POST("/api/v2/design", {
+        body: input as unknown as Schemas["V2DesignRequest"],
+      });
       return data ? (data as unknown as V2Report) : fail(response, error);
     },
   });

@@ -9,6 +9,7 @@ from typing import Any
 import anyio
 import pytest
 from mcp import Client
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.shared.exceptions import MCPError
 from mcp.types import TextContent, TextResourceContents
 
@@ -61,10 +62,23 @@ def test_lists_the_tools_all_read_only() -> None:
         "compare_designs",
         "list_design2_examples",
         "get_design2_example",
+        "list_design2_templates",
+        "get_design2_template",
         "validate_design2",
         "analyze_design2",
     }
     assert all(t.annotations and t.annotations.read_only_hint for t in tools)
+    assert mcp.instructions is not None
+    for needle in (
+        "schema: 2",
+        "ADR 0018",
+        "list_design2_templates",
+        "get_design2_template",
+        "list_design2_examples",
+        "validate_design2",
+        "analyze_design2",
+    ):
+        assert needle in mcp.instructions
 
 
 def test_templates_and_one_template() -> None:
@@ -435,3 +449,91 @@ def test_analyze_design2() -> None:
     assert "YAML" in msg_yaml
     assert call("analyze_design2", {"design": "schema: 2\nname: x\n"})[0]
     assert call("analyze_design2", {"design": "schema: 2\nname: x\nname: y\n"})[0]
+
+
+def test_design2_templates_and_inheritance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    templates = ok("list_design2_templates")["templates"]
+    by_name = {t["name"]: t["kiln"] for t in templates}
+    assert len(templates) == 20
+    assert by_name["template-electric-front-loader"] == "Electric front-loader, cone 10 (template)"
+    assert all(name.startswith("template-") for name in by_name)
+
+    source = ok("get_design2_template", {"name": "template-electric-front-loader"})["design"]
+    assert source == (EXAMPLES / "design2" / "template-electric-front-loader.yaml").read_text(
+        encoding="utf-8"
+    )
+
+    # Inherited template (follows: example-electric-front-loader) parses via _design2_folder()
+    validated = ok("validate_design2", {"design": source})
+    assert validated["valid"] is True
+    assert validated["chambers"] == ["chamber"]
+    assert validated["roofs"] == ["roof"]
+
+    analyzed = ok("analyze_design2", {"design": source})
+    assert analyzed["mode"] == "user"
+    assert analyzed["heat"]["numbers"]["volume"] > 0
+
+    # Non-template names and traversal attempts are refused
+    assert call("get_design2_template", {"name": "fast-fire"})[0]
+    assert call("get_design2_template", {"name": "template-nope"})[0]
+    assert call("get_design2_template", {"name": "../electric-front-loader"})[0]
+    assert call("get_design2_template", {"name": "template-x/../../pyproject"})[0]
+
+    # Filtering requires mode == "user" and a mapping root
+    d2_dir = tmp_path / "examples" / "design2"
+    d2_dir.mkdir(parents=True)
+    (d2_dir / "template-user.yaml").write_text(
+        "schema: 2\nname: User Template\nmode: user\n", encoding="utf-8"
+    )
+    (d2_dir / "template-research.yaml").write_text(
+        "schema: 2\nname: Research Draft\nmode: research\n", encoding="utf-8"
+    )
+    (d2_dir / "template-nondict.yaml").write_text("- not a mapping\n", encoding="utf-8")
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "examples"))
+    filtered = ok("list_design2_templates")
+    assert filtered["templates"] == [{"name": "template-user", "kiln": "User Template"}]
+    assert call("get_design2_template", {"name": "template-research"})[0]
+    assert call("get_design2_template", {"name": "template-nondict"})[0]
+
+    # Missing folder returns empty list with note and refuses get_design2_template
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
+    missing = ok("list_design2_templates")
+    assert missing["templates"] == []
+    assert "note" in missing
+    assert call("get_design2_template", {"name": "template-electric-front-loader"})[0]
+
+
+def test_analyze_design2_firing_and_limit_validation() -> None:
+    custom = """\
+schema: 2
+name: My electric front-loader
+mode: user
+follows: template-electric-front-loader
+parts:
+  elements:
+    in:
+      - {part: chamber, face: left}
+      - {part: chamber, face: right}
+      - {part: chamber, face: back}
+    power: 11.5 kW
+    alloy: kanthal-a1
+"""
+    fired = ok(
+        "analyze_design2",
+        {"design": custom, "run_firing": True, "firing_limit_s": 120.0},
+    )
+    assert fired["heat"]["completed"] is True
+    assert fired["heat"]["numbers"]["firing_duration"] == pytest.approx(120.0)
+    assert fired["heat"]["numbers"]["energy_input"] > 0
+
+    for bad_limit in (0.0, -10.0):
+        is_err, msg = call(
+            "analyze_design2",
+            {"design": custom, "run_firing": True, "firing_limit_s": bad_limit},
+        )
+        assert is_err
+        assert "firing_limit_s" in msg
+
+    for non_finite in (float("nan"), float("inf")):
+        with pytest.raises(ToolError, match="firing_limit_s"):
+            server.analyze_design2(custom, run_firing=True, firing_limit_s=non_finite)

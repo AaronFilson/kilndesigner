@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from pathlib import Path, PurePath
 from typing import Annotated, Any
 
@@ -23,6 +24,8 @@ from kilndesigner.castable import CastableError, ingredients, mix_analysis
 from kilndesigner.cones import cone_names, cone_rates
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
+from kilndesigner.design2.follows import link, own_paths
+from kilndesigner.design2.loader import worked_in
 from kilndesigner.gas import gas_data, named_model
 from kilndesigner.library import UnknownEntryError, alloys, materials
 from kilndesigner.report import Report
@@ -31,7 +34,7 @@ from kilndesigner.simulation import FiringPoint, FiringResult, SimulationError, 
 from kilndesigner.slow import SlowFiring, slow_firing
 from kilndesigner.templates import templates
 from kilndesigner.units import UnitError, parse_quantity, si
-from kilndesigner.v2 import KilnSpec, design_spec, from_design
+from kilndesigner.v2 import KilnSpec, NotModelledError, design_spec, from_design, v2_build_key
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner_api import db, schemas
 from kilndesigner_api.jobs import JobRunner
@@ -167,14 +170,21 @@ async def _get_build(s: AsyncSession, settings: Settings, key: str) -> db.Build 
     return build
 
 
-def _new_version(design: db.Design, number: int, kiln: Kiln, source: str) -> db.DesignVersion:
+def _new_version(
+    design: db.Design,
+    number: int,
+    schema_version: int,
+    document: dict[str, Any],
+    source: str,
+    key: str,
+) -> db.DesignVersion:
     return db.DesignVersion(
         design=design,
         number=number,
-        schema_version=kiln.schema_version,
-        document=design_document(kiln),
+        schema_version=schema_version,
+        document=document,
         source=source,
-        build_key=build_key(kiln),
+        build_key=key,
     )
 
 
@@ -239,8 +249,8 @@ async def library() -> schemas.Library:
 async def check_design(body: schemas.DesignInput) -> schemas.CheckedDesign:
     """Check a design without saving it, and return it as both a document and YAML: the form and
     the YAML tab trade the design through here."""
-    kiln, source = read_design(body)
-    return schemas.CheckedDesign(document=design_document(kiln), source=source)
+    _, _, document, source, _ = read_any_design(body)
+    return schemas.CheckedDesign(document=document, source=source)
 
 
 @router.get("/designs")
@@ -251,9 +261,9 @@ async def list_designs(s: Session) -> list[schemas.DesignSummary]:
 
 @router.post("/designs", status_code=status.HTTP_201_CREATED)
 async def create_design(body: schemas.DesignInput, s: Session) -> schemas.Design:
-    kiln, source = read_design(body)
-    design = db.Design(name=kiln.name)
-    s.add(_new_version(design, 1, kiln, source))
+    schema_version, name, document, source, key = read_any_design(body)
+    design = db.Design(name=name)
+    s.add(_new_version(design, 1, schema_version, document, source, key))
     await s.commit()
     return _out(await _load(s, design.id))
 
@@ -274,13 +284,13 @@ async def save_version(
     design_id: uuid.UUID, body: schemas.DesignInput, s: Session
 ) -> schemas.Design:
     """Save a new version. Saving the latest version again, unchanged, adds nothing."""
-    kiln, source = read_design(body)
+    schema_version, name, document, source, key = read_any_design(body)
     design = await _load(s, design_id)
     latest = design.versions[-1]
     if source == latest.source:
         return _out(design)
-    design.name, design.updated_at = kiln.name, db.now()
-    s.add(_new_version(design, latest.number + 1, kiln, source))
+    design.name, design.updated_at = name, db.now()
+    s.add(_new_version(design, latest.number + 1, schema_version, document, source, key))
     await s.commit()
     return _out(await _load(s, design_id))
 
@@ -338,11 +348,26 @@ async def build_report(key: str, s: Session, settings: AppSettings) -> Report:
     return Report.model_validate_json(path.read_bytes())
 
 
+@router.get("/builds/{key}/v2-report")
+async def build_v2_report(key: str, s: Session, settings: AppSettings) -> dict[str, Any]:
+    """The v2 build's report, with statics, heat, units, missing fields, and working."""
+    build = await _get_build(s, settings, key)
+    if build is None or build.status != db.BuildStatus.done or "v2-report.json" not in build.files:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no v2 report")
+    path = build_dir(settings.data_dir, key) / "v2-report.json"
+    data: dict[str, Any] = json.loads(path.read_bytes())
+    return data
+
+
+def _has_simulation_files(folder: Path) -> bool:
+    return (folder / results.SUMMARY).is_file() or (folder / results.V2_SUMMARY).is_file()
+
+
 async def _done_simulation(s: AsyncSession, settings: Settings, key: str) -> Path:
     """The folder of a finished simulation, or 404."""
     sim = await s.get(db.Simulation, key)
     folder = simulation_dir(settings.data_dir, key)
-    if sim is None or sim.status != db.BuildStatus.done or not (folder / "firing.json").is_file():
+    if sim is None or sim.status != db.BuildStatus.done or not _has_simulation_files(folder):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no finished simulation")
     return folder
 
@@ -359,7 +384,7 @@ async def start_simulation(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no design version has this build key")
     sim = await s.get(db.Simulation, key)
     if sim is not None and sim.status == db.BuildStatus.done:
-        if (simulation_dir(settings.data_dir, key) / "firing.json").is_file():
+        if _has_simulation_files(simulation_dir(settings.data_dir, key)):
             return schemas.Simulation.model_validate(sim)
         sim.status = db.BuildStatus.failed  # its files have gone: run it again
     if sim is None:
@@ -399,6 +424,31 @@ async def simulation_series(
 ) -> list[FiringPoint]:
     """The firing through time, read from Parquet with DuckDB, thinned to ``max_points``."""
     return results.series(await _done_simulation(s, settings, key), max_points)
+
+
+@router.get("/simulations/{key}/v2/result")
+async def simulation_v2_result(
+    key: str, s: Session, settings: AppSettings
+) -> results.V2FiringSummary:
+    """The v2 firing's summary, energy breakdown, events, and step count."""
+    folder = await _done_simulation(s, settings, key)
+    if not (folder / results.V2_SUMMARY).is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no v2 firing result")
+    return results.read_v2_summary(folder)
+
+
+@router.get("/simulations/{key}/v2/series")
+async def simulation_v2_series(
+    key: str,
+    s: Session,
+    settings: AppSettings,
+    max_points: Annotated[int, Query(ge=2, le=20_000)] = 500,
+) -> list[results.V2FiringPoint]:
+    """The v2 firing through time, read from Parquet with DuckDB, thinned to ``max_points``."""
+    folder = await _done_simulation(s, settings, key)
+    if not (folder / results.V2_SERIES).is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no v2 firing series")
+    return results.read_v2_series(folder, max_points)
 
 
 @router.get("/simulations/{key}/heatmap")
@@ -466,6 +516,11 @@ def _design2_dir() -> Path:
     return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
 
 
+def _design2_folder() -> Path | None:
+    d2 = _design2_dir()
+    return d2 if d2.is_dir() else None
+
+
 def _parse_v2_example_meta(path: Path, text: str) -> tuple[str, str] | None:
     loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     raw = yaml.load(text, Loader=loader)
@@ -477,49 +532,106 @@ def _parse_v2_example_meta(path: Path, text: str) -> tuple[str, str] | None:
     return str(kiln_id), name if isinstance(name, str) else path.stem
 
 
-def _list_v2_examples(folder: Path) -> list[schemas.V2ExampleSummary]:
+def _parse_v2_template_meta(path: Path, text: str) -> tuple[str, str] | None:
+    if not path.name.startswith("template-"):
+        return None
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    raw = yaml.load(text, Loader=loader)
+    if not isinstance(raw, dict) or raw.get("mode") != "user":
+        return None
+    name = raw.get("name")
+    return path.stem, name if isinstance(name, str) else path.stem
+
+
+def _list_v2_files(
+    folder: Path,
+    meta_fn: Callable[[Path, str], tuple[str, str] | None],
+) -> list[schemas.V2ExampleSummary]:
     if not folder.is_dir():
         return []
     out: list[schemas.V2ExampleSummary] = []
     for path in sorted(folder.glob("*.yaml")):
-        meta = _parse_v2_example_meta(path, path.read_text(encoding="utf-8"))
+        meta = meta_fn(path, path.read_text(encoding="utf-8"))
         if meta is None:
             continue
-        kiln_id, name = meta
-        out.append(schemas.V2ExampleSummary(id=kiln_id, name=name))
+        item_id, name = meta
+        out.append(schemas.V2ExampleSummary(id=item_id, name=name))
     return out
 
 
-def _get_v2_example(folder: Path, example_id: str) -> schemas.V2ExampleDetail | None:
+def _get_v2_file(
+    folder: Path,
+    item_id: str,
+    meta_fn: Callable[[Path, str], tuple[str, str] | None],
+) -> schemas.V2ExampleDetail | None:
     if (
-        not example_id
-        or "/" in example_id
-        or "\\" in example_id
-        or ".." in example_id
-        or "\x00" in example_id
+        not item_id
+        or "/" in item_id
+        or "\\" in item_id
+        or ".." in item_id
+        or "\x00" in item_id
         or not folder.is_dir()
     ):
         return None
     base = folder.resolve()
-    candidate = (folder / f"{example_id}.yaml").resolve()
+    candidate = (folder / f"{item_id}.yaml").resolve()
     if not candidate.is_relative_to(base) or candidate.parent != base or not candidate.is_file():
         return None
     source = candidate.read_text(encoding="utf-8")
-    meta = _parse_v2_example_meta(candidate, source)
+    meta = meta_fn(candidate, source)
     if meta is None:
         return None
-    kiln_id, name = meta
-    return schemas.V2ExampleDetail(id=kiln_id, name=name, source=source)
+    parsed_id, name = meta
+    return schemas.V2ExampleDetail(id=parsed_id, name=name, source=source)
 
 
-def read_v2_design(body: schemas.V2DesignInput) -> KilnSpec:
-    """Validate an ADR 0018 (design2) design from YAML or JSON and resolve its ``KilnSpec``."""
+def _list_v2_examples(folder: Path) -> list[schemas.V2ExampleSummary]:
+    return _list_v2_files(folder, _parse_v2_example_meta)
+
+
+def _get_v2_example(folder: Path, example_id: str) -> schemas.V2ExampleDetail | None:
+    return _get_v2_file(folder, example_id, _parse_v2_example_meta)
+
+
+def _list_v2_templates(folder: Path) -> list[schemas.V2ExampleSummary]:
+    return _list_v2_files(folder, _parse_v2_template_meta)
+
+
+def _get_v2_template(folder: Path, template_id: str) -> schemas.V2ExampleDetail | None:
+    if not template_id.startswith("template-"):
+        return None
+    return _get_v2_file(folder, template_id, _parse_v2_template_meta)
+
+
+def _is_v2_input(body: schemas.DesignInput) -> bool:
+    if body.document is not None:
+        return body.document.get("schema") == 2
+    assert body.source is not None
     try:
-        if body.source is not None:
-            design = parse_design2(body.source)
-        else:
-            design = Design2.model_validate(body.document)
-        return from_design(design)
+        raw = yaml.safe_load(body.source)
+    except yaml.YAMLError as e:
+        raise InvalidDesignError([schemas.Problem(loc=[], msg=f"not valid YAML: {e}")]) from e
+    return isinstance(raw, dict) and raw.get("schema") == 2
+
+
+def _parse_v2_input(body: schemas.DesignInput) -> Design2:
+    """Parse and validate an ADR 0018 (design2) input from YAML or a JSON document."""
+    folder = _design2_folder()
+    if body.source is not None:
+        return parse_design2(body.source, folder=folder)
+    assert body.document is not None
+    data = worked_in(body.document, folder)
+    design = Design2.model_validate(data).read_from(folder)
+    if folder is not None and link(body.document) is not None:
+        design.owning(own_paths(body.document, data))
+    return design
+
+
+def _validate_v2_design(body: schemas.DesignInput) -> tuple[Design2, KilnSpec]:
+    """Validate an ADR 0018 design input and resolve its ``KilnSpec``."""
+    try:
+        design = _parse_v2_input(body)
+        spec = from_design(design)
     except yaml.YAMLError as e:
         raise InvalidDesignError([schemas.Problem(loc=[], msg=f"not valid YAML: {e}")]) from e
     except ValidationError as e:
@@ -527,6 +639,28 @@ def read_v2_design(body: schemas.V2DesignInput) -> KilnSpec:
         raise InvalidDesignError(problems) from e
     except ValueError as e:
         raise InvalidDesignError([schemas.Problem(loc=[], msg=str(e))]) from e
+    return design, spec
+
+
+def read_v2_design(body: schemas.V2DesignInput) -> KilnSpec:
+    """Validate an ADR 0018 (design2) design from YAML or JSON and resolve its ``KilnSpec``."""
+    return _validate_v2_design(body)[1]
+
+
+def read_any_design(body: schemas.DesignInput) -> tuple[int, str, dict[str, Any], str, str]:
+    """Validate a schema 1 or schema 2 design, returning
+    ``(schema_version, name, document, source, build_key)``."""
+    if _is_v2_input(body):
+        design, _ = _validate_v2_design(body)
+        document = design.model_dump(
+            mode="json", by_alias=True, exclude_none=True, exclude_unset=True
+        )
+        source = (
+            body.source if body.source is not None else yaml.safe_dump(document, sort_keys=False)
+        )
+        return 2, design.name, document, source, v2_build_key(source)
+    kiln, source = read_design(body)
+    return kiln.schema_version, kiln.name, design_document(kiln), source, build_key(kiln)
 
 
 @router.get("/v2/examples")
@@ -541,6 +675,21 @@ async def get_v2_example(example_id: str) -> schemas.V2ExampleDetail:
     detail = await anyio.to_thread.run_sync(_get_v2_example, _design2_dir(), example_id)
     if detail is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such reference kiln")
+    return detail
+
+
+@router.get("/v2/templates")
+async def list_v2_templates() -> list[schemas.V2ExampleSummary]:
+    """List user-mode starter template IDs and names in ``examples/design2/``."""
+    return await anyio.to_thread.run_sync(_list_v2_templates, _design2_dir())
+
+
+@router.get("/v2/templates/{template_id}")
+async def get_v2_template(template_id: str) -> schemas.V2ExampleDetail:
+    """Return the YAML source of a user-mode starter template in ``examples/design2/``."""
+    detail = await anyio.to_thread.run_sync(_get_v2_template, _design2_dir(), template_id)
+    if detail is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such template")
     return detail
 
 
@@ -559,8 +708,19 @@ async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckRespons
 
 
 @router.post("/v2/design")
-async def design_v2(body: schemas.V2DesignInput) -> dict[str, Any]:
+async def design_v2(body: schemas.V2DesignRequest) -> dict[str, Any]:
     """Validate an ADR 0018 (design2) design and run engine v2 statics and heat."""
     spec = read_v2_design(body)
-    report = await anyio.to_thread.run_sync(design_spec, spec)
-    return report.to_dict()
+
+    def _run() -> dict[str, Any]:
+        try:
+            report = design_spec(
+                spec,
+                run_firing=body.run_firing,
+                firing_limit_s=body.firing_limit_s,
+            )
+        except NotModelledError as e:
+            raise InvalidDesignError([schemas.Problem(loc=[], msg=str(e))]) from e
+        return report.to_dict()
+
+    return await anyio.to_thread.run_sync(_run)

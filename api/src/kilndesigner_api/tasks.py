@@ -6,8 +6,12 @@ returns the first build's files (ADR 0008).
 
 from __future__ import annotations
 
+import json
+import os
 import shutil
 import tempfile
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 import anyio.to_thread
@@ -15,9 +19,38 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from kilndesigner import Kiln
+from kilndesigner import Kiln, results
 from kilndesigner.build import build_design, build_key
+from kilndesigner.design2 import parse as parse_design2
+from kilndesigner.v2 import (
+    NotModelledError,
+    design_spec,
+    design_spec_with_firing,
+    from_design,
+    v2_build_key,
+)
+from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner_api.db import Build, BuildStatus, DesignVersion, Simulation, now
+
+
+def _design2_dir() -> Path:
+    configured = os.environ.get("KILNDESIGNER_EXAMPLES")
+    return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
+
+
+@contextmanager
+def _atomic_dir(target: Path) -> Generator[Path]:
+    """Write into a sibling scratch folder and atomically replace ``target`` on exit."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    scratch = Path(tempfile.mkdtemp(dir=target.parent, prefix=".tmp-"))
+    try:
+        yield scratch
+        if target.exists():
+            shutil.rmtree(target)
+        scratch.rename(target)
+    except BaseException:
+        shutil.rmtree(scratch, ignore_errors=True)
+        raise
 
 
 def build_dir(data_dir: Path, key: str) -> Path:
@@ -30,10 +63,13 @@ async def refresh_build_keys(sessions: async_sessionmaker[AsyncSession]) -> int:
     changed = 0
     async with sessions() as session:
         for version in await session.scalars(select(DesignVersion)):
-            try:
-                key = build_key(Kiln.model_validate(version.document))
-            except ValidationError:
-                continue  # saved under an older schema; it keeps the key it had
+            if version.schema_version == 2:
+                key = v2_build_key(version.source)
+            else:
+                try:
+                    key = build_key(Kiln.model_validate(version.document))
+                except ValidationError:
+                    continue  # saved under an older schema; it keeps the key it had
             if key != version.build_key:
                 version.build_key, changed = key, changed + 1
         await session.commit()
@@ -53,6 +89,18 @@ def _build_files(document: dict[str, object], target: Path) -> tuple[list[str], 
         shutil.rmtree(scratch, ignore_errors=True)
         raise
     return [p.relative_to(scratch).as_posix() for p in result.written], result.notes
+
+
+def _build_v2_files(source: str, target: Path) -> tuple[list[str], list[str]]:
+    """Build a schema 2 design into a temporary folder, then move it into place."""
+    d2 = _design2_dir()
+    design = parse_design2(source, folder=d2 if d2.is_dir() else None)
+    report = design_spec(from_design(design))
+    with _atomic_dir(target) as scratch:
+        (scratch / "v2-report.json").write_text(
+            json.dumps(report.to_dict(), indent=2), encoding="utf-8"
+        )
+    return ["v2-report.json"], []
 
 
 def simulation_dir(data_dir: Path, key: str) -> Path:
@@ -102,6 +150,33 @@ def _simulate_files(document: dict[str, object], target: Path) -> dict[str, obje
     }
 
 
+def _simulate_v2_files(source: str, target: Path) -> dict[str, object]:
+    """Simulate a schema 2 design into a temporary folder, then move it into place."""
+    d2 = _design2_dir()
+    design = parse_design2(source, folder=d2 if d2.is_dir() else None)
+    report, firing = design_spec_with_firing(from_design(design), run_firing=True)
+    if firing is None:
+        reason = next(
+            (m.reason for m in report.missing if m.path == "heat.firing"),
+            "v2 firing is not modelled for this design",
+        )
+        raise NotModelledError(reason)
+    with _atomic_dir(target) as scratch:
+        (scratch / "v2-report.json").write_text(
+            json.dumps(report.to_dict(), indent=2), encoding="utf-8"
+        )
+        results.write_v2_firing(firing, scratch, run_id=target.name)
+        summary = results.read_v2_summary(scratch)
+    return {
+        "engine": "v2",
+        "completed": firing.completed,
+        "duration_s": summary.duration_s,
+        "peak_gas_k": summary.peak_gas_k,
+        "peak_setting_k": summary.peak_setting_k,
+        "energy_j": dict(summary.energy_j),
+    }
+
+
 async def run_simulation(
     sessions: async_sessionmaker[AsyncSession], data_dir: Path, key: str
 ) -> None:
@@ -109,17 +184,24 @@ async def run_simulation(
         sim = await session.get(Simulation, key)
         if sim is None or sim.status == BuildStatus.done:
             return
-        document = await session.scalar(
-            select(DesignVersion.document).where(DesignVersion.build_key == key).limit(1)
-        )
+        row = (
+            await session.execute(
+                select(DesignVersion.schema_version, DesignVersion.document, DesignVersion.source)
+                .where(DesignVersion.build_key == key)
+                .limit(1)
+            )
+        ).first()
         sim.status = BuildStatus.running
         await session.commit()
     try:
-        if document is None:
+        if row is None:
             raise LookupError(f"no design version has the build key {key}")
-        summary = await anyio.to_thread.run_sync(
-            _simulate_files, document, simulation_dir(data_dir, key)
-        )
+        schema_version, document, source = row
+        target = simulation_dir(data_dir, key)
+        if schema_version == 2:
+            summary = await anyio.to_thread.run_sync(_simulate_v2_files, source, target)
+        else:
+            summary = await anyio.to_thread.run_sync(_simulate_files, document, target)
     except Exception as e:  # recorded on the run and shown to the user, as a build's is
         async with sessions() as session:
             sim = await session.get_one(Simulation, key)
@@ -137,18 +219,25 @@ async def run_build(sessions: async_sessionmaker[AsyncSession], data_dir: Path, 
         build = await session.get(Build, key)
         if build is None or build.status == BuildStatus.done:
             return
-        document = await session.scalar(
-            select(DesignVersion.document).where(DesignVersion.build_key == key).limit(1)
-        )
+        row = (
+            await session.execute(
+                select(DesignVersion.schema_version, DesignVersion.document, DesignVersion.source)
+                .where(DesignVersion.build_key == key)
+                .limit(1)
+            )
+        ).first()
         build.status = BuildStatus.running
         await session.commit()
 
     try:
-        if document is None:
+        if row is None:
             raise LookupError(f"no design version has the build key {key}")
-        files, notes = await anyio.to_thread.run_sync(
-            _build_files, document, build_dir(data_dir, key)
-        )
+        schema_version, document, source = row
+        target = build_dir(data_dir, key)
+        if schema_version == 2:
+            files, notes = await anyio.to_thread.run_sync(_build_v2_files, source, target)
+        else:
+            files, notes = await anyio.to_thread.run_sync(_build_files, document, target)
     except Exception as e:  # any failure is recorded on the build and shown to the user
         async with sessions() as session:
             build = await session.get_one(Build, key)

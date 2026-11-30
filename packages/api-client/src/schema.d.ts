@@ -216,6 +216,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/builds/{key}/v2-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Build V2 Report
+         * @description The v2 build's report, with statics, heat, units, missing fields, and working.
+         */
+        get: operations["build_v2_report_api_builds__key__v2_report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/simulations/{key}": {
         parameters: {
             query?: never;
@@ -269,6 +289,46 @@ export interface paths {
          * @description The firing through time, read from Parquet with DuckDB, thinned to ``max_points``.
          */
         get: operations["simulation_series_api_simulations__key__series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/simulations/{key}/v2/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simulation V2 Result
+         * @description The v2 firing's summary, energy breakdown, events, and step count.
+         */
+        get: operations["simulation_v2_result_api_simulations__key__v2_result_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/simulations/{key}/v2/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Simulation V2 Series
+         * @description The v2 firing through time, read from Parquet with DuckDB, thinned to ``max_points``.
+         */
+        get: operations["simulation_v2_series_api_simulations__key__v2_series_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -391,6 +451,46 @@ export interface paths {
          * @description Return the YAML source of a reference kiln in ``examples/design2/``.
          */
         get: operations["get_v2_example_api_v2_examples__example_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List V2 Templates
+         * @description List user-mode starter template IDs and names in ``examples/design2/``.
+         */
+        get: operations["list_v2_templates_api_v2_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Template
+         * @description Return the YAML source of a user-mode starter template in ``examples/design2/``.
+         */
+        get: operations["get_v2_template_api_v2_templates__template_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1644,6 +1744,25 @@ export interface components {
             } | null;
         };
         /**
+         * V2DesignRequest
+         * @description Request body for ``POST /api/v2/design`` with optional transient firing controls.
+         */
+        V2DesignRequest: {
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Run Firing
+             * @default false
+             */
+            run_firing: boolean;
+            /** Firing Limit S */
+            firing_limit_s?: number | null;
+        };
+        /**
          * V2ExampleDetail
          * @description A reference kiln example in ``examples/design2/`` with its YAML source.
          */
@@ -1664,6 +1783,52 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /**
+         * V2FiringPoint
+         * @description A v2 firing's state at one output time.
+         */
+        V2FiringPoint: {
+            /** Time S */
+            time_s: number;
+            /** T Gas K */
+            t_gas_k: number;
+            /** T Setting K */
+            t_setting_k: number;
+            /** Fuel Rate Kg S */
+            fuel_rate_kg_s: number;
+            /** Air Share */
+            air_share: number;
+            /** Lam */
+            lam?: number | null;
+        };
+        /**
+         * V2FiringSummary
+         * @description The persisted summary of one v2 firing.
+         */
+        V2FiringSummary: {
+            /** Completed */
+            completed: boolean;
+            /** Message */
+            message: string;
+            /** Duration S */
+            duration_s: number;
+            /** Peak Gas K */
+            peak_gas_k: number;
+            /** Peak Setting K */
+            peak_setting_k: number;
+            /** Energy J */
+            energy_j: {
+                [key: string]: number;
+            };
+            /** Events */
+            events: {
+                [key: string]: number;
+            };
+            /** Gas Names */
+            gas_names: string[];
+            /** Step Count */
+            step_count: number;
         };
         /**
          * V2MissingField
@@ -2171,6 +2336,39 @@ export interface operations {
             };
         };
     };
+    build_v2_report_api_builds__key__v2_report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
     get_simulation_api_simulations__key__get: {
         parameters: {
             query?: never;
@@ -2284,6 +2482,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FiringPoint"][];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    simulation_v2_result_api_simulations__key__v2_result_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2FiringSummary"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    simulation_v2_series_api_simulations__key__v2_series_get: {
+        parameters: {
+            query?: {
+                max_points?: number;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2FiringPoint"][];
                 };
             };
             /** @description The design is not valid */
@@ -2493,6 +2755,66 @@ export interface operations {
             };
         };
     };
+    list_v2_templates_api_v2_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ExampleSummary"][];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_template_api_v2_templates__template_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ExampleDetail"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
     check_v2_design_api_v2_check_post: {
         parameters: {
             query?: never;
@@ -2535,7 +2857,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["V2DesignInput"];
+                "application/json": components["schemas"]["V2DesignRequest"];
             };
         };
         responses: {
