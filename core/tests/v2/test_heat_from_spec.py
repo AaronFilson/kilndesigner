@@ -3083,3 +3083,201 @@ def test_unlocked_draft_paths_singh_coal_bowen_mountain_and_hotchkiss() -> None:
         prod_w,
     )
     assert d_bidai.air > 0.0
+
+
+def test_crossing_vault_setting_and_edge_cases() -> None:
+    from kilndesigner.v2.errors import NotModelledError as BaseNotModelledError
+    from kilndesigner.v2.heat.setting import load_from_spec
+
+    church = load_spec(DEFAULT_DESIGN2_DIR / "church-skaelskor.yaml")
+    least = load_from_spec(church, end="least")
+    nominal = load_from_spec(church, end="nominal")
+    most = load_from_spec(church, end="most")
+    assert 0.0 < least.mass < nominal.mass < most.mass
+    assert least.hi[2] > 0.65
+    assert nominal.hi[0] == pytest.approx(-nominal.lo[0])
+    narrow = load_from_spec(church, end="nominal", wide=False)
+    assert narrow.hi[2] < nominal.hi[2]
+
+    # Along vault listed first gives identical crossing envelope and volume
+    swapped = replace(church, roofs=(church.roofs[1], church.roofs[0]))
+    assert load_from_spec(swapped).mass == pytest.approx(nominal.mass)
+
+    # Parabolic crossing vaults (rise > 0.5 * span) and zero-rise flat crossing vaults
+    base = _base_box_spec(
+        "cross-para",
+        length=1.0,
+        width=1.0,
+        height=0.5,
+        firing=FiringSpec(("cross",), None, None, None, (), (), (), ()),
+    )
+    r_ac = replace(
+        base.roofs[0],
+        name="vault-ac",
+        spans="across",
+        crosses="vault-al",
+        rise=_exact(0.7),
+        z_crown=_exact(1.2),
+    )
+    r_al = replace(
+        base.roofs[0],
+        name="vault-al",
+        spans="along",
+        crosses=None,
+        rise=_exact(0.7),
+        z_crown=_exact(1.2),
+    )
+    para_spec = replace(base, roofs=(r_ac, r_al))
+    para_ld = load_from_spec(para_spec)
+    assert para_ld.mass > 0.0
+
+    r_ac0 = replace(r_ac, rise=_exact(0.0), z_crown=_exact(0.5))
+    r_al0 = replace(r_al, rise=_exact(0.0), z_crown=_exact(0.5))
+    flat_cross = load_from_spec(replace(base, roofs=(r_ac0, r_al0)))
+    assert flat_cross.hi[2] == pytest.approx(0.5 - 4.5 * 0.0254)
+
+    # Crossing vault height too short for clearances -> BaseNotModelledError mentioning max_h
+    low_ch = replace(base.chambers[0], z_top=_exact(0.05))
+    low_r_ac = replace(r_ac, rise=_exact(0.02), z_crown=_exact(0.07))
+    low_r_al = replace(r_al, rise=_exact(0.02), z_crown=_exact(0.07))
+    with pytest.raises(BaseNotModelledError, match="no setting envelope fits"):
+        load_from_spec(replace(base, chambers=(low_ch,), roofs=(low_r_ac, low_r_al)))
+
+    # Crossing vaults on non-rectangle plan refused
+    circ = _base_box_spec(
+        "cross-circ",
+        plan="circle",
+        diameter=_exact(1.2),
+        firing=FiringSpec(("cross",), None, None, None, (), (), (), ()),
+    )
+    with pytest.raises(BaseNotModelledError, match="rectangle plan"):
+        load_from_spec(replace(circ, roofs=(r_ac, r_al)))
+
+    # Invalid multi-roof combinations remain refused
+    with pytest.raises(BaseNotModelledError, match="crossing roof"):
+        load_from_spec(replace(base, roofs=(r_ac,)))
+    with pytest.raises(BaseNotModelledError, match="crossing or multi-part"):
+        load_from_spec(replace(base, roofs=(replace(r_ac, crosses=None), r_al)))
+    with pytest.raises(BaseNotModelledError, match="crossing or multi-part"):
+        load_from_spec(replace(base, roofs=(r_ac, replace(r_al, spans="across"))))
+    with pytest.raises(BaseNotModelledError, match="crossing or multi-part"):
+        load_from_spec(replace(base, roofs=(r_ac, r_al, replace(r_al, name="vault-3"))))
+
+
+def test_stacked_floor_above_draft_path_miravet_and_edge_cases() -> None:
+    wood_f = gas.wood(0.12, 19e6)
+    prod_w = gas.products(wood_f, 1.1, fs.DEFAULT_AMBIENT_K)
+
+    # 1. Real kiln miravet (vertically stacked sub-chamber -> chamber via floor-flues)
+    miravet = load_spec(DEFAULT_DESIGN2_DIR / "miravet.yaml")
+    p_mir = draft_path_from_spec(miravet)
+    d_mir = dr.draw(p_mir, {"chamber 1": 1173.15, "chamber 2": 1273.15}, prod_w)
+    assert d_mir.air > 0.2
+    gaps_els = [e for e in p_mir.elements if e.kind == "fitting" and e.branches == 35]
+    assert len(gaps_els) == 1
+    up_group = next(e for e in p_mir.elements if e.kind == "parallel")
+    col_by_branch = {b[1].name.split()[0]: b[0].rise for b in up_group.parts if len(b) >= 2}
+    assert col_by_branch["main-flue"] == pytest.approx(2.7432)
+    assert col_by_branch["corner-flues"] == pytest.approx(1.8288)
+    assert isinstance(draft_path_from_spec(miravet, end="lo"), dr.Path)
+    assert isinstance(draft_path_from_spec(miravet, end="hi"), dr.Path)
+
+    # 2. Synthetic stacked kiln edge cases:
+    # 2a. Circular lower chamber + roof lining floor_thickness (when upper.floor_thickness is None)
+    #     + crown exit on domed roof with lining thickness
+    two = _two_chamber_climbing_spec(climb=None)
+    ch_low = replace(
+        two.chambers[0],
+        name="sub",
+        plan="circle",
+        length=None,
+        width=None,
+        diameter=_exact(1.5),
+        z_floor=_exact(-1.5),
+        floor_thickness=None,
+    )
+    ch_up = replace(
+        two.chambers[1],
+        name="upper",
+        z_floor=_exact(0.0),
+        floor_thickness=None,
+        floor_below=("sub",),
+    )
+    rf_floor = replace(
+        two.roofs[0],
+        name="sub-roof",
+        form="floor-above",
+        over=("sub",),
+        floor_of="upper",
+        rise=None,
+        linings=(_brick_lining("sub-floor", ("floor",), thick=0.25),),
+    )
+    rf_dome = replace(two.roofs[1], form="dome", over=("upper",), rise=_exact(0.4))
+    op_in = _opening(
+        "in", "mouth", "sub", "front", ("outside", "sub"), width=0.3, height=0.4, z_foot=-1.2
+    )
+    op_ff = _opening(
+        "ff", "inlet-flue", "upper", "floor", ("sub", "upper"), width=0.1, height=0.1, count=12.0
+    )
+    op_ex = _opening(
+        "ex", "exit-flue", "rf_dome", "crown", ("upper", "outside"), diameter=0.3, count=1.0
+    )
+    op_ex = replace(op_ex, host=rf_dome.name)
+    stk = replace(
+        two,
+        id="synth-stack",
+        name="Synth Stack",
+        chambers=(ch_up, ch_low),
+        roofs=(rf_floor, rf_dome),
+        openings=(op_in, op_ff, op_ex),
+        walls=(),
+        flues=(),
+        chimneys=(),
+        firing=FiringSpec(("up",), None, None, None, (), (), (), ()),
+    )
+    p_stk = draft_path_from_spec(stk)
+    assert any(e.kind == "fitting" and e.branches == 12 for e in p_stk.elements)
+    assert any("ex passage" in (sub.name if hasattr(sub, "name") else "") for sub in p_stk.elements)
+
+    # 2b. Missing floor_thickness & lining (or missing width) falls back cleanly
+    rf_floor_thinless = replace(rf_floor, linings=())
+    p_nol = draft_path_from_spec(replace(stk, roofs=(rf_floor_thinless, rf_dome)))
+    assert any(e.name == "flues 1-2 in" for e in p_nol.elements)
+
+    base_lin = _brick_lining("sub-floor", ("floor",), thick=0.25)
+    rf_floor_no_kt = replace(
+        rf_floor,
+        linings=(replace(base_lin, layers=(replace(base_lin.layers[0], thickness=None),)),),
+    )
+    rf_self_loop = replace(rf_floor, name="ignored-loop", over=("sub",), floor_of="sub")
+    ch_low_no_area = replace(ch_low, plan="rectangle", diameter=None, length=None, width=None)
+    p_no_area = draft_path_from_spec(
+        replace(
+            stk,
+            chambers=(ch_up, ch_low_no_area),
+            roofs=(rf_self_loop, rf_floor_no_kt, rf_dome),
+        )
+    )
+    assert any(e.name == "flues 1-2 in" for e in p_no_area.elements)
+
+    # 2c. Missing z_floor on stacked chamber raises HeatNotModelledError
+    with pytest.raises(HeatNotModelledError, match="z_floor"):
+        draft_path_from_spec(replace(stk, chambers=(ch_up, replace(ch_low, z_floor=None))))
+
+    # 2d. Branching / non-linear / cyclic floor-above stacks raise HeatNotModelledError
+    ch_mid = replace(ch_low, name="mid", z_floor=_exact(-0.7))
+    rf_branch = replace(rf_floor, name="sub-roof-2", over=("mid",))
+    with pytest.raises(HeatNotModelledError, match="branching floor-above"):
+        draft_path_from_spec(
+            replace(stk, chambers=(ch_up, ch_mid, ch_low), roofs=(rf_floor, rf_branch, rf_dome))
+        )
+    with pytest.raises(HeatNotModelledError, match="non-linear or mixed floor-above"):
+        draft_path_from_spec(
+            replace(stk, chambers=(ch_up, ch_mid, ch_low), roofs=(rf_floor, rf_dome))
+        )
+    rf_c1 = replace(rf_floor, name="c1", over=("sub",), floor_of="mid")
+    rf_c2 = replace(rf_floor, name="c2", over=("mid",), floor_of="sub")
+    with pytest.raises(HeatNotModelledError, match="non-linear or mixed floor-above"):
+        draft_path_from_spec(
+            replace(stk, chambers=(ch_up, ch_mid, ch_low), roofs=(rf_c1, rf_c2, rf_dome))
+        )
