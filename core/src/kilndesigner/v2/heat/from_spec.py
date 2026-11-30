@@ -1876,7 +1876,7 @@ def _known_face_thickness(
         return None
     if face == "floor" and ch.floor_thickness is not None:
         return _band_val(ch.floor_thickness, f"{spec.id}.{ch.name}.floor_thickness", end)
-    if face == "roof":
+    if face in ("roof", "crown", "surface"):
         roofs = spec.roofs_over(ch.name)
         if roofs and roofs[0].linings:
             kt = roofs[0].linings[0].known_thickness
@@ -2028,6 +2028,70 @@ def _chimney_dims(
     )
 
 
+def _draft_chamber_chain(spec: KilnSpec) -> tuple[list[ChamberSpec], bool]:
+    """Order chambers in draft flow order; return ``(chambers, vertical_stack)``."""
+    ch_map = {ch.name: ch for ch in spec.chambers}
+    stack_next: dict[str, str] = {}
+    has_below: set[str] = set()
+    for rf in spec.roofs:
+        if rf.form == "floor-above" and rf.floor_of in ch_map and len(rf.over) == 1:
+            low_name = rf.over[0]
+            if low_name in ch_map and low_name != rf.floor_of:
+                if low_name in stack_next or rf.floor_of in has_below:
+                    raise HeatNotModelledError(
+                        f"{spec.id}: branching floor-above chamber stacks are not supported"
+                    )
+                stack_next[low_name] = rf.floor_of
+                has_below.add(rf.floor_of)
+    if not stack_next:
+        return list(spec.chambers), False
+    roots = [ch.name for ch in spec.chambers if ch.name not in has_below]
+    if len(roots) != 1 or len(stack_next) != len(spec.chambers) - 1:
+        raise HeatNotModelledError(
+            f"{spec.id}: non-linear or mixed floor-above chamber stacks are not supported"
+        )
+    ordered: list[ChamberSpec] = []
+    cur: str | None = roots[0]
+    seen: set[str] = set()
+    while cur is not None and cur not in seen:
+        seen.add(cur)
+        ordered.append(ch_map[cur])
+        cur = stack_next.get(cur)
+    if len(ordered) != len(spec.chambers):
+        raise HeatNotModelledError(
+            f"{spec.id}: non-linear or mixed floor-above chamber stacks are not supported"
+        )
+    return ordered, True
+
+
+def _floor_plan_area_and_thickness(
+    spec: KilnSpec, low_ch: ChamberSpec, high_ch: ChamberSpec, end: BandEnd
+) -> tuple[float | None, float | None]:
+    """Return ``(floor_thickness_m, approach_plan_area_m2)`` for a vertically stacked pair."""
+    t_floor: float | None = None
+    if high_ch.floor_thickness is not None:
+        t_floor = _band_val(
+            high_ch.floor_thickness, f"{spec.id}.{high_ch.name}.floor_thickness", end
+        )
+    else:
+        for rf in spec.roofs_over(low_ch.name):
+            if rf.form == "floor-above" and rf.floor_of == high_ch.name and rf.linings:
+                kt = rf.linings[0].known_thickness
+                if kt is not None:
+                    t_floor = _band_val(kt, f"{spec.id}.{rf.name}.thickness", end)
+                    break
+
+    app_area: float | None = None
+    if low_ch.diameter is not None:
+        dia = _band_val(low_ch.diameter, f"{spec.id}.{low_ch.name}.diameter", end)
+        app_area = math.pi * (dia / 2.0) ** 2
+    elif low_ch.width is not None and low_ch.length is not None:
+        app_area = _band_val(low_ch.width, f"{spec.id}.{low_ch.name}.width", end) * _band_val(
+            low_ch.length, f"{spec.id}.{low_ch.name}.length", end
+        )
+    return t_floor, app_area
+
+
 def draft_path_from_spec(
     spec: KilnSpec,
     *,
@@ -2067,7 +2131,7 @@ def draft_path_from_spec(
             f"{spec.id}: segments={segments} only supported for single-chamber kilns"
         )
 
-    chambers = list(spec.chambers)
+    chambers, stacked = _draft_chamber_chain(spec)
     n_ch = len(chambers)
     n_nodes = segments if n_ch == 1 else n_ch
     if stage is not None and not 0 <= stage < n_nodes:
@@ -2112,6 +2176,8 @@ def draft_path_from_spec(
             )
         seg_rise = tube_len * climb_slope / n_nodes
         z_floors = [z_f0 + k * seg_rise for k in range(n_nodes)]
+    elif stacked:
+        z_floors = [_band_val(ch.z_floor, f"{spec.id}.{ch.name}.z_floor", end) for ch in chambers]
     else:
         x_lo, _, _ = _chamber_x_positions(spec, end)
         z_floors = [
@@ -2193,28 +2259,67 @@ def draft_path_from_spec(
             els.append(dr.column(f"{z_name(k)}, climb", z_name(k), seg_rise))
         elif n_ch > 1 and k < n_ch - 1 and (front_active or (stage is not None and k >= stage)):
             nxt = chambers[k + 1]
-            bw = _find_between_wall(spec, ch_k.name, nxt.name)
+            bw = None if stacked else _find_between_wall(spec, ch_k.name, nxt.name)
             fl_info = _inter_chamber_flue_info(spec, ch_k, nxt, bw, end)
             if fl_info is not None:
                 f_cnt, fw, fh, fa, _, z_foot = fl_info
-                z_flue = (z_foot + 0.5 * fh) if z_foot is not None else (z_floors[k + 1] + 0.5 * fh)
-                els.append(dr.column(f"{z_name(k)} to flues", z_name(k), z_flue - z_floors[k]))
-                if bw is not None and ch_k.width is not None and ch_k.z_top is not None:
-                    t_wall = _between_thickness(spec, ch_k, nxt, bw, end)
-                    app_w = _band_val(ch_k.width, f"{spec.id}.{ch_k.name}.width", end)
-                    app_h = _band_val(ch_k.z_top, f"{spec.id}.{ch_k.name}.z_top", end) - z_floors[k]
-                    jet, rub = dr.gaps(
-                        f"flues {k + 1}-{k + 2}", z_name(k), f_cnt, fw, fh, t_wall, app_w * app_h
+                if stacked:
+                    t_floor, app_area = _floor_plan_area_and_thickness(spec, ch_k, nxt, end)
+                    z_flue_bot = (
+                        z_foot if z_foot is not None else (z_floors[k + 1] - (t_floor or 0.0))
                     )
-                    els.extend([jet, rub])
+                    els.append(
+                        dr.column(f"{z_name(k)} to flues", z_name(k), z_flue_bot - z_floors[k])
+                    )
+                    if (
+                        t_floor is not None
+                        and t_floor > 0.0
+                        and app_area is not None
+                        and app_area > 0.0
+                    ):
+                        jet, rub = dr.gaps(
+                            f"flues {k + 1}-{k + 2}", z_name(k), f_cnt, fw, fh, t_floor, app_area
+                        )
+                        els.extend([jet, rub])
+                    else:
+                        els.append(dr.entrance(f"flues {k + 1}-{k + 2} in", z_name(k), fa, f_cnt))
+                        els.append(dr.outlet(f"flues {k + 1}-{k + 2} out", z_name(k), fa, f_cnt))
+                    els.append(
+                        dr.column(
+                            f"flues {k + 1}-{k + 2} rise",
+                            z_name(k),
+                            z_floors[k + 1] - z_flue_bot,
+                        )
+                    )
                 else:
-                    els.append(dr.entrance(f"flues {k + 1}-{k + 2} in", z_name(k), fa, f_cnt))
-                    els.append(dr.outlet(f"flues {k + 1}-{k + 2} out", z_name(k), fa, f_cnt))
-                els.append(
-                    dr.column(
-                        f"{z_name(k + 1)} from flues", z_name(k + 1), z_floors[k + 1] - z_flue
+                    z_flue = (
+                        (z_foot + 0.5 * fh) if z_foot is not None else (z_floors[k + 1] + 0.5 * fh)
                     )
-                )
+                    els.append(dr.column(f"{z_name(k)} to flues", z_name(k), z_flue - z_floors[k]))
+                    if bw is not None and ch_k.width is not None and ch_k.z_top is not None:
+                        t_wall = _between_thickness(spec, ch_k, nxt, bw, end)
+                        app_w = _band_val(ch_k.width, f"{spec.id}.{ch_k.name}.width", end)
+                        app_h = (
+                            _band_val(ch_k.z_top, f"{spec.id}.{ch_k.name}.z_top", end) - z_floors[k]
+                        )
+                        jet, rub = dr.gaps(
+                            f"flues {k + 1}-{k + 2}",
+                            z_name(k),
+                            f_cnt,
+                            fw,
+                            fh,
+                            t_wall,
+                            app_w * app_h,
+                        )
+                        els.extend([jet, rub])
+                    else:
+                        els.append(dr.entrance(f"flues {k + 1}-{k + 2} in", z_name(k), fa, f_cnt))
+                        els.append(dr.outlet(f"flues {k + 1}-{k + 2} out", z_name(k), fa, f_cnt))
+                    els.append(
+                        dr.column(
+                            f"{z_name(k + 1)} from flues", z_name(k + 1), z_floors[k + 1] - z_flue
+                        )
+                    )
             else:
                 els.append(dr.column(f"{z_name(k)} step", z_name(k), z_floors[k + 1] - z_floors[k]))
                 left_out.append(f"flues between {ch_k.name} and {nxt.name}")
@@ -2224,7 +2329,7 @@ def draft_path_from_spec(
     last_ch = chambers[-1]
     last_zone = z_name(last)
     last_z = z_floors[last] + (seg_rise if n_ch == 1 and climb_slope > 0.0 else 0.0)
-    last_rf = spec.roofs_over(last_ch.name)[0] if spec.roofs_over(last_ch.name) else None
+    last_rf_names = {rf.name for rf in spec.roofs_over(last_ch.name)}
 
     exit_roles = {"exit-flue", "flue"}
     last_exits = [
@@ -2233,7 +2338,7 @@ def draft_path_from_spec(
         if (op.role in exit_roles or bool(set(op.also) & exit_roles))
         and (
             op.host == last_ch.name
-            or (last_rf is not None and op.host == last_rf.name)
+            or op.host in last_rf_names
             or last_ch.name in op.joins
             or (op.host is not None and op.host.startswith("wall-") and last_ch.name in op.joins)
         )
@@ -2324,7 +2429,9 @@ def draft_path_from_spec(
                 z_ex = (
                     _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end) + 0.5 * eh
                     if op.z_foot is not None
-                    else last_z + last_geom.height
+                    else last_z
+                    + last_geom.height
+                    + (last_geom.roof_rise if op.face == "crown" else 0.0)
                 )
                 b_up: list[dr.Element] = [
                     dr.column(f"{last_zone} to {op.name}", last_zone, z_ex - last_z),
