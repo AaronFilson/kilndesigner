@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -26,6 +28,22 @@ from kilndesigner.v2.spec import Band, KilnSpec, MissingField
 from kilndesigner.v2.statics.from_spec import statics_from_spec
 from kilndesigner.v2.statics.kiln import KilnStatics
 from kilndesigner.working import Step
+
+V2_ENGINE_VERSION = "2.0.0"
+
+
+def v2_build_key(source_or_design: str | Any) -> str:
+    """Deterministic 64-char SHA-256 build key for an ADR 0018 (schema: 2) design."""
+    if isinstance(source_or_design, str):
+        canonical = source_or_design.replace("\r\n", "\n")
+    else:
+        payload = (
+            source_or_design.model_dump(mode="json")
+            if hasattr(source_or_design, "model_dump")
+            else source_or_design
+        )
+        canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(f"v2:{V2_ENGINE_VERSION}\n{canonical}".encode()).hexdigest()
 
 
 def _band_to_dict(band: Band) -> dict[str, float | None]:
@@ -299,7 +317,7 @@ def _run_transient_firing(
     firing_limit_s: float | None,
     wood: Any,
     n_rays: int,
-) -> tuple[V2HeatReport, dict[str, FaceThermalProfile]]:
+) -> tuple[V2HeatReport, dict[str, FaceThermalProfile], fi.Firing]:
     load = load_from_spec(spec, end="nominal")
     model = heat_model_from_spec(spec, load, wood=wood, n_rays=n_rays)
     mode = _resolve_firing_mode(spec, model, firing_mode)
@@ -342,26 +360,27 @@ def _run_transient_firing(
         units=units,
         steps=(*base_heat.steps, *firing.steps, *wall_steps),
     )
-    return updated, profiles
+    return updated, profiles, firing
 
 
-def design_spec(
+def design_spec_with_firing(
     spec: KilnSpec,
     *,
     statics_fn: Callable[[KilnSpec], KilnStatics] | None = None,
     heat_fn: Callable[[KilnSpec], V2HeatReport] | None = None,
-    run_firing: bool = False,
+    run_firing: bool = True,
     firing_mode: fi.Mode | None = None,
     firing_limit_s: float | None = None,
     wood: Any = None,
     n_rays: int = 2_000,
-) -> V2Report:
-    """Run v2 statics and heat for a ``KilnSpec`` via injected or default ``from_spec`` adapters.
+) -> tuple[V2Report, fi.Firing | None]:
+    """Run v2 statics and heat for a ``KilnSpec``, also returning the transient ``Firing`` record.
 
-    When ``run_firing=True`` and ``heat_fn`` is ``None``, also executes the transient DAE firing
-    and passes the resulting peak through-thickness ``hot_profiles`` into ``statics_from_spec``
-    (unless ``statics_fn`` is injected). Any ``NotModelledError`` raised by ``statics_fn``,
-    ``heat_fn``, or transient firing is caught and recorded cleanly in ``missing``.
+    When ``run_firing=True`` and ``heat_fn`` is ``None``, executes the transient DAE firing once,
+    passes the resulting peak through-thickness ``hot_profiles`` into ``statics_from_spec``
+    (unless ``statics_fn`` is injected), and returns ``(V2Report, Firing)`` so callers can
+    persist time-series Parquet data without solving the firing twice. Any ``NotModelledError`` or
+    ``FiringError`` is caught cleanly into ``missing`` with ``firing=None``.
     """
     missing: list[MissingField] = list(spec.missing)
     steps: list[Step] = []
@@ -377,6 +396,7 @@ def design_spec(
     profiles: dict[str, FaceThermalProfile] | None = None
     heat_report: V2HeatReport | None = None
     heat_exc: NotModelledError | None = None
+    firing_record: fi.Firing | None = None
 
     if run_firing and heat_fn is None:
         try:
@@ -385,7 +405,7 @@ def design_spec(
             heat_exc = exc
         else:
             try:
-                heat_report, profiles = _run_transient_firing(
+                heat_report, profiles, firing_record = _run_transient_firing(
                     spec,
                     base_heat,
                     firing_mode=firing_mode,
@@ -436,7 +456,7 @@ def design_spec(
         steps.extend(heat_report.steps)
         units.update({f"heat.{k}": u for k, u in heat_report.units.items()})
 
-    return V2Report(
+    report = V2Report(
         id=spec.id,
         name=spec.name,
         mode=spec.mode,
@@ -446,12 +466,46 @@ def design_spec(
         units=units,
         steps=tuple(steps),
     )
+    return report, firing_record
+
+
+def design_spec(
+    spec: KilnSpec,
+    *,
+    statics_fn: Callable[[KilnSpec], KilnStatics] | None = None,
+    heat_fn: Callable[[KilnSpec], V2HeatReport] | None = None,
+    run_firing: bool = False,
+    firing_mode: fi.Mode | None = None,
+    firing_limit_s: float | None = None,
+    wood: Any = None,
+    n_rays: int = 2_000,
+) -> V2Report:
+    """Run v2 statics and heat for a ``KilnSpec`` via injected or default ``from_spec`` adapters.
+
+    When ``run_firing=True`` and ``heat_fn`` is ``None``, also executes the transient DAE firing
+    and passes the resulting peak through-thickness ``hot_profiles`` into ``statics_from_spec``
+    (unless ``statics_fn`` is injected). Any ``NotModelledError`` raised by ``statics_fn``,
+    ``heat_fn``, or transient firing is caught and recorded cleanly in ``missing``.
+    """
+    return design_spec_with_firing(
+        spec,
+        statics_fn=statics_fn,
+        heat_fn=heat_fn,
+        run_firing=run_firing,
+        firing_mode=firing_mode,
+        firing_limit_s=firing_limit_s,
+        wood=wood,
+        n_rays=n_rays,
+    )[0]
 
 
 __all__ = [
+    "V2_ENGINE_VERSION",
     "V2HeatReport",
     "V2Report",
     "V2StaticsReport",
     "design_spec",
+    "design_spec_with_firing",
     "heat_report_from_spec",
+    "v2_build_key",
 ]

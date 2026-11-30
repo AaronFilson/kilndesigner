@@ -13,11 +13,20 @@ from kilndesigner.v2.heat.from_spec import draft_path_from_spec, series_model_fr
 from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
 from kilndesigner.v2.heat.stacked import VerticalSpread, stacked_model_from_spec, top_bottom_spread
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
-from kilndesigner.v2.report import V2HeatReport, V2Report, V2StaticsReport, design_spec
+from kilndesigner.v2.report import (
+    V2_ENGINE_VERSION,
+    V2HeatReport,
+    V2Report,
+    V2StaticsReport,
+    design_spec,
+    design_spec_with_firing,
+    v2_build_key,
+)
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField, from_design, load_spec
 from kilndesigner.v2.statics.from_spec import statics_band_from_spec
 
 __all__ = [
+    "V2_ENGINE_VERSION",
     "Band",
     "FaceThermalProfile",
     "KilnSpec",
@@ -30,6 +39,7 @@ __all__ = [
     "V2StaticsReport",
     "VerticalSpread",
     "design_spec",
+    "design_spec_with_firing",
     "draft_path_from_spec",
     "from_design",
     "hot_profiles",
@@ -41,4 +51,5 @@ __all__ = [
     "statics_band_from_spec",
     "top_bottom_spread",
     "two_way_flow",
+    "v2_build_key",
 ]
