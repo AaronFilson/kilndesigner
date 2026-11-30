@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal
 
-from kilndesigner.gas import kiln_top_in
 from kilndesigner.model import Burners, Kiln, PlacedHole
 from kilndesigner.units import si
+from kilndesigner.v2.heat.constants import kiln_top_in
 from kilndesigner.working import Finding
 
 if TYPE_CHECKING:

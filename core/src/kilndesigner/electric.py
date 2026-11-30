@@ -17,8 +17,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
-
 from kilndesigner import electric_checks as sheets
 from kilndesigner.cones import cone_temperature, hotter_than
 from kilndesigner.heatloss import top_temperature
@@ -26,6 +24,12 @@ from kilndesigner.library import Alloy, alloy, awg_diameter
 from kilndesigner.model import Electric, Kiln
 from kilndesigner.shape import chamber_shape
 from kilndesigner.sheet import Sheet
+from kilndesigner.sizing import (
+    ElectricDesign as ElectricDesign,
+)
+from kilndesigner.sizing import (
+    ElementResult as ElementResult,
+)
 from kilndesigner.units import Q_, Quantity, parse_quantity, si
 from kilndesigner.working import Finding, Step, show
 
@@ -136,45 +140,6 @@ class Candidate:
     @property
     def pitch_ratio(self) -> float:
         return self.pitch / self.diameter
-
-
-class ElementResult(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    count: int
-    wiring: str
-    gauge: str
-    wire_diameter: str
-    length_each: str
-    cold_resistance_each: str
-    hot_resistance_each: str
-    power_each: str
-    current_each: str
-    surface_load: str
-    coil_outside_diameter: str
-    coil_outside_diameter_mm: float
-    turns_each: str
-    close_wound_length_each: str
-    stretched_length_each: str
-    pitch: str
-    groove_rows: int
-    groove_length_each: str
-    wire_mass_total: str
-
-
-class ElectricDesign(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    alloy: str
-    supply: str
-    continuous_current_limit: str
-    installed_power: str
-    installed_watts: float
-    line_current: str
-    elements: ElementResult | None
-    power_per_volume: str
-    working: list[Step]
-    findings: list[Finding]
 
 
 def _groove_length(kiln: Kiln, electric: Electric) -> float:

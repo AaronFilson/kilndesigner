@@ -18,12 +18,12 @@ import math
 from typing import TYPE_CHECKING
 
 from kilndesigner.model import Holes, Kiln
+from kilndesigner.sizing import FireDesign, GasDesign
 from kilndesigner.units import si
+from kilndesigner.v2.heat.constants import kiln_top_in
 from kilndesigner.working import Finding, Step
 
 if TYPE_CHECKING:
-    from kilndesigner.fire import FireDesign
-    from kilndesigner.gas import GasDesign
     from kilndesigner.hardware import Faces, Hardware
 
 EXITS_SOURCE = (
@@ -178,8 +178,6 @@ def crown_chimney(
     kiln's (Olsen, The Kiln Book, 4th ed., Figs 5-17, 5-18): the flue is its inside, cut through
     the roof; its walls, one 4½ in layer of hard brick, stand on the roof's outside top."""
     from kilndesigner.allowance import allowance
-    from kilndesigner.fire import FireDesign
-    from kilndesigner.gas import kiln_top_in
     from kilndesigner.hardware import BRICK, CHIMNEY_BRICK, MM, Opening, Piece
 
     draft = kiln.draft
