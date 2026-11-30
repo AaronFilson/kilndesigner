@@ -178,6 +178,29 @@ as the alternative (`v2/heat/gasrad.py`; `docs/planning/11-17-26-inputs.md` §14
   that matters right now is getting the reference kilns measured and the v2 engine on a good start,
   with the right tools to make the rest of the system work").
 
+**Amended 2026-11-30 (sizing-vs-physics split and leaf-module boundary, module review item 4).**
+- **Amended leaf-module list:** v2 adapters and core entry points may import `units`, `working`,
+  `sheet`, `library`, `cones`, `combustion`, `thermal.*`, `design2.*`, `v2.errors`
+  (`NotModelledError`), `v2.heat.constants` (`CONTINUOUS_FRACTION`, `CONTINUOUS_SOURCE`,
+  `kiln_top_in`), `v2.spec` (`KilnSpec`, `Band`, `MissingField`, `from_design`, `load_spec`), and
+  the approved layout modules (`massing`, `firebox_parts`, `run_parts`, `crossing`, `groin`,
+  `openings`, `geometry`, `form`, `outline`, `common_wall`, `numeric`, `shape`).
+- **Front door (`kilndesigner.v2.report` / `v2.design_spec`):** exposes `design_spec(spec)`,
+  `heat_report_from_spec(spec)`, `V2Report`, `V2StaticsReport`, and `V2HeatReport` (re-exported on
+  `kilndesigner.v2`), catching `NotModelledError` cleanly into `V2Report.missing` without calling v1
+  physics. An import-linter forbidden contract in `pyproject.toml` guards `v2.spec`, `v2.report`,
+  `v2.errors`, `v2.heat.constants`, `v2.heat.from_spec`, and `v2.statics.from_spec` from directly
+  importing `model`, `designfile`, or v1 physics modules (`heatloss`, `simulation`, `target`,
+  `slow`, `gas`, `electric`, `fire`, `hybrid`, `frame`, `vault`, `band`), with
+  `allow_indirect_imports = true` while legacy `v2/statics/kiln.py`, `v2/heat/zone.py`, and
+  `shape.py` retain transitional `model.py` links.
+- **V1 sizing-vs-physics thermal seam (`kilndesigner.thermal_bridge`):** exposes the leaf
+  `BURNER_PORTS` table (matching `gas.BURNER_PORTS`), `hot_face_temperature(kiln, face="walls", *, report=None)` (in K, from `V2Report`/`V2HeatReport`, V1 `Report`/`HeatLoss`, or `kiln.firing` via
+  `cones`), and `input_watts(kiln, *, report=None)` (in W, from V2/V1 reports or explicit
+  electric/gas/oil ratings on `kiln.heat`, raising `NotModelledError` when unrated). Kept sizing
+  and layout modules (`castable`, `movement`, `hardware`, `bom`) can consume this seam without
+  importing `heatloss`, `gas`, `electric`, `fire`, `simulation`, `target`, or `slow`.
+
 **Engine rules that still hold:**
 - the engine stays pure (ADR 0002);
 - Pint at the boundary and SI floats in the solvers (ADR 0004);

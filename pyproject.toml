@@ -204,6 +204,7 @@ forbidden_modules = [
     "kilndesigner.target",
     "kilndesigner.templates",
     "kilndesigner.thermal",
+    "kilndesigner.thermal_bridge",
     "kilndesigner.v2",
     "kilndesigner.vault",
     "kilndesigner.wood",
@@ -220,3 +221,34 @@ forbidden_modules = [
     "typer",
 ]
 ignore_imports = ["kilndesigner.design2.translate -> kilndesigner.model"]
+
+# Pure design2 -> v2 surface/adapter modules never import v1 model, designfile, heat, or statics
+# modules directly (ADR 0017 / ADR 0018). Indirect imports through legacy v2/statics or shape
+# helpers remain allowed until model.py and v1 physics are retired.
+[[tool.importlinter.contracts]]
+name = "Pure v2 spec/report/from_spec adapters never import v1 model or physics (ADR 0017/0018)"
+type = "forbidden"
+allow_indirect_imports = true
+source_modules = [
+    "kilndesigner.v2.spec",
+    "kilndesigner.v2.report",
+    "kilndesigner.v2.errors",
+    "kilndesigner.v2.heat.constants",
+    "kilndesigner.v2.heat.from_spec",
+    "kilndesigner.v2.statics.from_spec",
+]
+forbidden_modules = [
+    "kilndesigner.model",
+    "kilndesigner.designfile",
+    "kilndesigner.heatloss",
+    "kilndesigner.simulation",
+    "kilndesigner.target",
+    "kilndesigner.slow",
+    "kilndesigner.gas",
+    "kilndesigner.electric",
+    "kilndesigner.fire",
+    "kilndesigner.hybrid",
+    "kilndesigner.frame",
+    "kilndesigner.vault",
+    "kilndesigner.band",
+]

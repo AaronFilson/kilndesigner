@@ -1153,6 +1153,39 @@ noted. A sweep of every rule citation in the prototypes finds no other value at 
 - **Phase 7:** v2 reads design2 directly, each field one way; v1's surfaces follow; `model.py` and
   the translator go then, not before.
 
+## Implementation notes (V2-1 through V2-3 and surface readiness, 2026-11-30)
+
+- **V2-1 (`kilndesigner.v2.spec`, `core/src/kilndesigner/v2/spec.py`):** read-only banded SI
+  contract (`KilnSpec`, `Band`, `MissingField`, and part specs) built from `design2` via
+  `design2.derive.Resolver` (`load_spec`, `from_design`, `reference_specs`). Unknowns (`not_given`,
+  open conflicts, and `solve` fields) remain recorded in `KilnSpec.missing` rather than filled
+  with unprinted defaults. All 52 reference kilns (`mode: reference`) and all 85
+  `examples/design2/*.yaml` files resolve cleanly (`test_all_52_reference_kilns_resolve_cleanly` in
+  `core/tests/v2/test_spec.py`; `DESIGN_FAULTS = {}`).
+- **V2-2 (`kilndesigner.v2.heat.from_spec`, `core/src/kilndesigner/v2/heat/from_spec.py`):** direct
+  `KilnSpec -> v2/heat` builders (`fuel_from_spec`, `rated_fuel_from_spec`, `target_from_spec`,
+  `geometry_summary_from_spec`, `cavity_from_spec`, `draft_inputs_from_spec`, `ground_from_spec`,
+  `elements_from_spec`, `wall_layers_from_spec`, `heat_model_from_spec`, `firing_time_from_spec`)
+  that do not import `kilndesigner.model` or `kilndesigner.designfile` and raise
+  `HeatNotModelledError` (subclass of `v2.errors.NotModelledError`) when required design data are
+  absent. Verified across all 52 reference kilns (`test_sweep_all_52_reference_specs` in
+  `core/tests/v2/test_heat_from_spec.py`: 52/52 kilns handled cleanly with zero unhandled errors).
+- **V2-3 (`kilndesigner.v2.statics.from_spec`, `core/src/kilndesigner/v2/statics/from_spec.py`):**
+  direct `KilnSpec -> v2/statics` rigid-block limit-analysis adapter (`statics_from_spec`, cold and
+  hot) without importing `kilndesigner.model`. Missing geometry or unmodelled forms (`flat roof`,
+  `crossing vault`, `sail dome`, etc.) return honest `KilnStatics(..., missing=...)` refusals.
+  Verified across all 52 reference kilns (`test_all_52_reference_specs_sweep` in
+  `core/tests/v2/test_statics_from_spec.py`: 52/52 kilns handled with zero crashes and zero
+  false collapses).
+- **Front door and surface cutover status:** `kilndesigner.v2.report` (`design_spec`,
+  `heat_report_from_spec`, `V2Report`, `V2StaticsReport`, `V2HeatReport`, re-exported by
+  `kilndesigner.v2`) provides the JSON-serializable `KilnSpec -> V2Report` entry point (`to_dict()`),
+  and an import-linter contract in `pyproject.toml` prevents `v2.spec`, `v2.report`, `v2.errors`,
+  `v2.heat.constants`, `v2.heat.from_spec`, and `v2.statics.from_spec` from directly importing
+  `model`, `designfile`, or v1 physics modules. CLI, API, worker, and MCP surfaces (`kilndesigner_cli`,
+  `kilndesigner_api`, `kilndesigner_worker`, `kilndesigner_mcp`) remain on v1 `Kiln`/`design_report`
+  pending Wave 2 surface endpoint cutover to `kilndesigner.v2.design_spec`.
+
 ## What it costs
 
 From the requirements analyst's survey of what reads `model.py`
