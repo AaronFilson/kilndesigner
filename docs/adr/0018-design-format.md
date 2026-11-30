@@ -1,6 +1,6 @@
 # 18. A new design format: every value with its source, every part placed in one frame
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-19
 
 ## Context
@@ -1153,38 +1153,56 @@ noted. A sweep of every rule citation in the prototypes finds no other value at 
 - **Phase 7:** v2 reads design2 directly, each field one way; v1's surfaces follow; `model.py` and
   the translator go then, not before.
 
-## Implementation notes (V2-1 through V2-3 and surface readiness, 2026-11-30)
+## Implementation status (accepted, Waves 1–3, 2026-11-30)
 
+- **Format verification and CI coverage gate:** all 52 built reference kilns (`mode: reference`)
+  and all 85 `examples/design2/*.yaml` files resolve and validate with `0` faults
+  (`DESIGN_FAULTS: dict[str, str] = {}` in `core/tests/test_design2.py`, and
+  `test_all_52_reference_kilns_resolve_cleanly` in `core/tests/v2/test_spec.py`).
+  `kilndesigner.design2` has reached **`98.64%`** combined branch+statement coverage across
+  `1,072` tests (`core/tests/test_design2.py` and `core/tests/test_design2_coverage.py`), is no
+  longer omitted in `[tool.coverage.run]` (`pyproject.toml`), and participates directly in the
+  `98%` CI coverage gate (`test-design2` in `.github/workflows/ci.yml`).
 - **V2-1 (`kilndesigner.v2.spec`, `core/src/kilndesigner/v2/spec.py`):** read-only banded SI
   contract (`KilnSpec`, `Band`, `MissingField`, and part specs) built from `design2` via
   `design2.derive.Resolver` (`load_spec`, `from_design`, `reference_specs`). Unknowns (`not_given`,
   open conflicts, and `solve` fields) remain recorded in `KilnSpec.missing` rather than filled
-  with unprinted defaults. All 52 reference kilns (`mode: reference`) and all 85
-  `examples/design2/*.yaml` files resolve cleanly (`test_all_52_reference_kilns_resolve_cleanly` in
-  `core/tests/v2/test_spec.py`; `DESIGN_FAULTS = {}`).
+  with unprinted defaults.
 - **V2-2 (`kilndesigner.v2.heat.from_spec`, `core/src/kilndesigner/v2/heat/from_spec.py`):** direct
   `KilnSpec -> v2/heat` builders (`fuel_from_spec`, `rated_fuel_from_spec`, `target_from_spec`,
-  `geometry_summary_from_spec`, `cavity_from_spec`, `draft_inputs_from_spec`, `ground_from_spec`,
-  `elements_from_spec`, `wall_layers_from_spec`, `heat_model_from_spec`, `firing_time_from_spec`)
-  that do not import `kilndesigner.model` or `kilndesigner.designfile` and raise
-  `HeatNotModelledError` (subclass of `v2.errors.NotModelledError`) when required design data are
-  absent. Verified across all 52 reference kilns (`test_sweep_all_52_reference_specs` in
-  `core/tests/v2/test_heat_from_spec.py`: 52/52 kilns handled cleanly with zero unhandled errors).
+  `geometry_summary_from_spec`, `cavity_from_spec`, `draft_inputs_from_spec`,
+  `draft_path_from_spec`, `ground_from_spec`, `elements_from_spec`, `wall_layers_from_spec`,
+  `heat_model_from_spec`, `series_model_from_spec`, `firing_time_from_spec`) plus
+  `v2/heat/{setting,partial_lid,stacked}.py` that never import `kilndesigner.model` or
+  `kilndesigner.designfile` and raise `NotModelledError` (`HeatNotModelledError`) when required
+  design data are absent. Verified across all 52 reference kilns
+  (`test_sweep_all_52_reference_specs` in `core/tests/v2/test_heat_from_spec.py`: 52/52 kilns
+  handled cleanly with zero unhandled errors).
 - **V2-3 (`kilndesigner.v2.statics.from_spec`, `core/src/kilndesigner/v2/statics/from_spec.py`):**
-  direct `KilnSpec -> v2/statics` rigid-block limit-analysis adapter (`statics_from_spec`, cold and
-  hot) without importing `kilndesigner.model`. Missing geometry or unmodelled forms (`flat roof`,
-  `crossing vault`, `sail dome`, etc.) return honest `KilnStatics(..., missing=...)` refusals.
-  Verified across all 52 reference kilns (`test_all_52_reference_specs_sweep` in
-  `core/tests/v2/test_statics_from_spec.py`: 52/52 kilns handled with zero crashes and zero
-  false collapses).
-- **Front door and surface cutover status:** `kilndesigner.v2.report` (`design_spec`,
-  `heat_report_from_spec`, `V2Report`, `V2StaticsReport`, `V2HeatReport`, re-exported by
-  `kilndesigner.v2`) provides the JSON-serializable `KilnSpec -> V2Report` entry point (`to_dict()`),
-  and an import-linter contract in `pyproject.toml` prevents `v2.spec`, `v2.report`, `v2.errors`,
-  `v2.heat.constants`, `v2.heat.from_spec`, and `v2.statics.from_spec` from directly importing
-  `model`, `designfile`, or v1 physics modules. CLI, API, worker, and MCP surfaces (`kilndesigner_cli`,
-  `kilndesigner_api`, `kilndesigner_worker`, `kilndesigner_mcp`) remain on v1 `Kiln`/`design_report`
-  pending Wave 2 surface endpoint cutover to `kilndesigner.v2.design_spec`.
+  direct `KilnSpec -> v2/statics` rigid-block limit-analysis adapter (`statics_from_spec`,
+  `statics_band_from_spec`, cold and hot with optional `FaceThermalProfile`s from `v2.hot`)
+  without importing `kilndesigner.model`. Missing geometry or unmodelled forms return honest
+  `KilnStatics(..., missing=...)` refusals. Verified across all 52 reference kilns
+  (`test_all_52_reference_specs_sweep` in `core/tests/v2/test_statics_from_spec.py`: 52/52 kilns
+  handled with zero crashes and zero false collapses; `PASS=8 REFUSED=44 FAIL=0`).
+- **Direct consumption across surfaces:** `design2` and `kilndesigner.v2.design_spec` are now
+  consumed directly by:
+  - **Engine front door (`kilndesigner.v2.report`):** `design_spec(spec) -> V2Report`,
+    `heat_report_from_spec`, `V2StaticsReport`, `V2HeatReport` (re-exported on `kilndesigner.v2`),
+    and guarded by the import-linter contracts in `pyproject.toml`.
+  - **CLI (`kilndesigner_cli`):** `v2-check` and `v2-design` (`cli/src/kilndesigner_cli/main.py`).
+  - **API (`kilndesigner_api`):** `GET /api/v2/examples`, `POST /api/v2/check`, and
+    `POST /api/v2/design` (`api/src/kilndesigner_api/routes.py`, with regenerated TypeScript client
+    in `packages/api-client`).
+  - **MCP (`kilndesigner_mcp`):** `list_design2_examples`, `get_design2_example`,
+    `validate_design2`, and `analyze_design2` (`mcp-server/src/kilndesigner_mcp/server.py`).
+  - **Web UI (`@kilndesigner/web`):** `/v2` route (`V2Explorer` in
+    `web/src/pages/V2Explorer.tsx` and factual no-flags `V2ReportView` in
+    `web/src/components/V2ReportView.tsx`).
+- **Transitional `C1` translator status:** `design2.translate` and legacy `model.Kiln` stay in the
+  tree solely for legacy v1 commands/routes/workers (`build`, `simulation`, `bom`, `plans`,
+  `/designs/*`, `/simulations/*`) until Wave 4 completes the remaining cutover and retires v1 heat
+  physics and `examples/olsen/`.
 
 ## What it costs
 
