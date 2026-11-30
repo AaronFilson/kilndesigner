@@ -329,11 +329,11 @@ references used. The plans print the working, so a builder can check it.
   - Split CI parallelization (`b647a07`) is committed locally on `design2-consolidation`, dividing
     `check` into `lint`, `test-surfaces`, `test-design2`, 6 `test-core` shards, and `coverage`.
 - **Continuation milestones for v2:**
-  - **V2-1 — Direct `design2` adapter & reference-facts harness:** build a read-only `design2` →
-    `v2` input adapter (using `design2.derive.Resolver` to preserve `(lo, hi)` bands for dimensions,
-    linings, gas type, and unprinted targets) and switch `core/tests/v2/`'s reference-facts loader to
-    `design2.reference.facts` over the 52 `examples/design2/` kilns (cross-checked against
-    `reference_kilns.yaml`).
+  - **V2-1 — Direct `design2` adapter & reference-facts harness (Stage 0 — DONE):** added the
+    read-only banded SI contract (`core/src/kilndesigner/v2/spec.py`: `KilnSpec`, `Band`,
+    `MissingField`, `from_design`, `reference_specs`, `reference_facts`) using
+    `design2.derive.Resolver` + `design2.reference.facts`, verified across all **52**
+    `examples/design2/` reference kilns (`core/tests/v2/test_spec.py`).
   - **V2-2 — Direct `design2` → `v2/heat`, queued heat physics & 36 CI failures:** feed `v2/heat`
     (`ZoneModel`, `Path`, `CellWall`, `Opening`, `Ground`, `Setting`) directly from the `design2`
     adapter; clear all **36 pre-existing `v2/heat` CI failures** on the verified `examples/design2/`
@@ -349,10 +349,10 @@ references used. The plans print the working, so a builder can check it.
     `design2` + `v2`; retire v1 heat/physics modules and `examples/olsen/`; promote ADR 0018 from
     `proposed` to `accepted` and re-enable coverage on `kilndesigner.design2`.
 - **Swarm execution order:**
-  - **Stage 0 (single owner prerequisite before fan-out):** land **V2-1**'s shared read-only
-    `design2` → `v2` banded data contract (e.g., `core/src/kilndesigner/v2/spec.py` +
-    `reference.facts` loader) so parallel workers target one stable interface.
-  - **Stage 1 (parallel swarm fan-out once V2-1 lands):**
+  - **Stage 0 (prerequisite before fan-out — DONE):** **V2-1**'s shared read-only `design2` → `v2`
+    banded data contract (`core/src/kilndesigner/v2/spec.py` + `core/tests/v2/test_spec.py`) is
+    landed so parallel workers target one stable interface.
+  - **Stage 1 (parallel swarm fan-out — READY):**
     - *Slice A:* `v2/heat` `design2` adapter (`kiln.py`, `chamber.py`, `paths.py`, `draft.py`).
     - *Slice B:* `v2/statics` `design2` adapter (`kiln.py`, `section.py`, `row.py`, `dome.py`,
       `sail.py`, `cross_vault.py`, `frame.py`, `spread.py`).
