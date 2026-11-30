@@ -14,7 +14,8 @@ import pytest
 from kilndesigner import electric as v1_electric
 from kilndesigner import gas as v1_gas
 from kilndesigner import v2
-from kilndesigner.designfile import load_design
+
+# Required by _make_kiln: v1_gas.kiln_top_in checks isinstance(kiln.roof, SprungArch | Dome).
 from kilndesigner.model import Kiln
 from kilndesigner.v2 import (
     Band,
@@ -66,8 +67,40 @@ def _imported_modules(path: Path) -> set[str]:
     return modules
 
 
-def _make_kiln(roof: dict[str, Any], shape: str = "box") -> Kiln:
+def _make_kiln(
+    roof: dict[str, Any],
+    shape: str = "box",
+    roof_layers: list[dict[str, Any]] | None = None,
+) -> Kiln:
     wall = [{"material": "ifb-k26", "thickness": "4.5 in"}]
+    if roof.get("type") == "open":
+        heat: dict[str, Any] = {
+            "fire": {
+                "fuel": "wood",
+                "fireboxes": [{"position": "under", "width": "24 in", "length": "24 in"}],
+            }
+        }
+        lining: dict[str, Any] = {"walls": wall, "floor": wall}
+        extra: dict[str, Any] = {"draft": {"type": "up"}}
+    elif roof.get("type") == "catenary_arch":
+        heat = {
+            "gas": {
+                "fuel": "natural_gas",
+                "burners": {"type": "venturi", "rating": "30000 BTU/hr", "count": 2},
+                "supply": {"type": "line", "pressure": "8 inch_H2O"},
+            }
+        }
+        lining = {"walls": wall, "floor": wall, "roof": roof_layers or wall}
+        extra = {}
+    else:
+        heat = {
+            "electric": {
+                "supply": {"voltage": "240 V", "phase": 1, "breaker": "60 A"},
+                "walls": ["left", "right"],
+            }
+        }
+        lining = {"walls": wall, "floor": wall, "roof": roof_layers or wall}
+        extra = {}
     return Kiln.model_validate(
         {
             "schema": 1,
@@ -81,13 +114,9 @@ def _make_kiln(roof: dict[str, Any], shape: str = "box") -> Kiln:
                 "height": "24 in",
             },
             "roof": roof,
-            "lining": {"walls": wall, "floor": wall, "roof": wall},
-            "heat": {
-                "electric": {
-                    "supply": {"voltage": "240 V", "phase": 1, "breaker": "60 A"},
-                    "walls": ["left", "right"],
-                }
-            },
+            "lining": lining,
+            "heat": heat,
+            **extra,
         }
     )
 
@@ -156,14 +185,21 @@ def test_heat_constants_decoupled_from_v1_heat_and_model() -> None:
     assert "NEC 210.20(A)" in CONTINUOUS_SOURCE
     assert math.isclose(v1_electric.CONTINUOUS_FRACTION, 0.8)
 
-    # Verify kiln_top_in matches v1 gas.kiln_top_in across roof types, including examples/olsen
+    # Verify kiln_top_in matches v1 gas.kiln_top_in across all 5 roof types using inline Kiln
+    # fixtures (v1_gas.kiln_top_in checks isinstance(kiln.roof, SprungArch | Dome) on model.Kiln).
     kilns = [
-        load_design(ROOT / "examples" / "olsen" / "ninodaguia.yaml"),
+        _make_kiln({"type": "open"}, shape="round"),
         _make_kiln({"type": "flat"}),
         _make_kiln({"type": "sprung_arch", "rise": "6 in"}),
+        _make_kiln(
+            {"type": "sprung_arch", "rise": "3.375 in"},
+            roof_layers=[
+                {"material": "ifb-k23", "thickness": "4.5 in"},
+                {"material": "ifb-k23", "thickness": "2.5 in"},
+            ],
+        ),
         _make_kiln({"type": "dome", "rise": "8 in"}, shape="round"),
-        load_design(ROOT / "examples" / "olsen" / "blakebrough-sturt.yaml"),
-        load_design(ROOT / "examples" / "olsen" / "fast-fire.yaml"),
+        _make_kiln({"type": "catenary_arch"}),
     ]
     for kiln in kilns:
         assert kiln_top_in(kiln) == pytest.approx(v1_gas.kiln_top_in(kiln))

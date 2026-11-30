@@ -127,6 +127,8 @@ class _ChamberGeom:
     roof_rise: float
     roof_spans: str | None
     volume: float
+    cross_wall_h: float = 0.0
+    cross_rise: float = 0.0
 
 
 def _finite(band: Band | None, label: str) -> float:
@@ -181,20 +183,9 @@ def _plan_dimensions(
     raise NotModelledError(f"{spec.id}.{ch.name}: unsupported chamber plan {plan!r}")
 
 
-def _roof_and_height(spec: KilnSpec, ch: ChamberSpec) -> tuple[float, str, float, str | None]:
-    roofs = spec.roofs_over(ch.name)
-    if len(roofs) > 1:
-        raise NotModelledError(
-            f"{spec.id}: crossing or multi-part roofs over {ch.name!r} are not supported"
-        )
-    if not roofs:
-        h = _positive(spec.chamber_height(ch.name), f"{spec.id}.{ch.name}.height")
-        return h, "flat", 0.0, None
-    rf: RoofSpec = roofs[0]
-    if rf.crosses is not None:
-        raise NotModelledError(
-            f"{spec.id}: crossing roof {rf.name!r} over {ch.name!r} is not supported"
-        )
+def _single_roof_height(
+    spec: KilnSpec, ch: ChamberSpec, rf: RoofSpec
+) -> tuple[float, str, float, str | None]:
     if rf.form is None:
         raise NotModelledError(f"{spec.id}.{rf.name}.form: roof form is not given")
     form = rf.form
@@ -242,6 +233,36 @@ def _roof_and_height(spec: KilnSpec, ch: ChamberSpec) -> tuple[float, str, float
     return wall_h, form, rise, spans
 
 
+def _roof_and_height(
+    spec: KilnSpec, ch: ChamberSpec
+) -> tuple[float, str, float, str | None, float, float]:
+    roofs = spec.roofs_over(ch.name)
+    if not roofs:
+        h = _positive(spec.chamber_height(ch.name), f"{spec.id}.{ch.name}.height")
+        return h, "flat", 0.0, None, 0.0, 0.0
+    if len(roofs) == 1:
+        rf = roofs[0]
+        if rf.crosses is not None:
+            raise NotModelledError(
+                f"{spec.id}: crossing roof {rf.name!r} over {ch.name!r} is not supported"
+            )
+        wh, form, rise, spans = _single_roof_height(spec, ch, rf)
+        return wh, form, rise, spans, 0.0, 0.0
+    if len(roofs) == 2:
+        r0, r1 = roofs
+        s0, s1 = (r0.spans or "across"), (r1.spans or "across")
+        linked = r0.crosses == r1.name or r1.crosses == r0.name
+        if linked and r0.form == "vault" and r1.form == "vault" and {s0, s1} == {"across", "along"}:
+            wh0, _, rise0, _ = _single_roof_height(spec, ch, r0)
+            wh1, _, rise1, _ = _single_roof_height(spec, ch, r1)
+            if s0 == "across":
+                return wh0, "crossing", rise0, "across", wh1, rise1
+            return wh1, "crossing", rise1, "across", wh0, rise0
+    raise NotModelledError(
+        f"{spec.id}: crossing or multi-part roofs over {ch.name!r} are not supported"
+    )
+
+
 def _arc_segment_area(span: float, rise: float) -> float:
     if rise <= 0.5 * span + 1e-12:
         r = (span * span / 4.0 + rise * rise) / (2.0 * rise)
@@ -254,10 +275,54 @@ def _dome_cap_volume(radius: float, rise: float) -> float:
     return (math.pi * rise / 6.0) * (3.0 * radius * radius + rise * rise)
 
 
+def _vault_z(span: float, wall_h: float, rise: float, u: float) -> float:
+    if rise <= 0.0:
+        return wall_h
+    uc = min(abs(u), span / 2.0)
+    if rise <= 0.5 * span + 1e-12:
+        r = (span * span / 4.0 + rise * rise) / (2.0 * rise)
+        zc = wall_h + rise - r
+        return zc + math.sqrt(max(0.0, r * r - uc * uc))
+    a = 4.0 * rise / (span * span)
+    return wall_h + rise - a * uc * uc
+
+
+def _crossing_vaults_volume(
+    length: float,
+    width: float,
+    wall_h_ac: float,
+    rise_ac: float,
+    wall_h_al: float,
+    rise_al: float,
+    n: int = 32,
+) -> float:
+    """Volume under ``max(z_across(y), z_along(x))`` on a rectangular plan via 2-D Simpson."""
+    hx = 0.5 * length / n
+    hy = 0.5 * width / n
+    zx = [_vault_z(length, wall_h_al, rise_al, i * hx) for i in range(n + 1)]
+    zy = [_vault_z(width, wall_h_ac, rise_ac, j * hy) for j in range(n + 1)]
+    total = 0.0
+    for i in range(n + 1):
+        wx = 1.0 if i in (0, n) else (4.0 if i % 2 else 2.0)
+        z_al = zx[i]
+        row = 0.0
+        for j in range(n + 1):
+            wy = 1.0 if j in (0, n) else (4.0 if j % 2 else 2.0)
+            row += wy * max(zy[j], z_al)
+        total += wx * row
+    return 4.0 * (hx / 3.0) * (hy / 3.0) * total
+
+
 def _chamber_geometry(spec: KilnSpec, ch: ChamberSpec) -> _ChamberGeom:
     plan_kind, length, width, plan_area = _plan_dimensions(spec, ch)
-    wall_h, roof_form, roof_rise, roof_spans = _roof_and_height(spec, ch)
-    if roof_form == "vault" and roof_rise > 0.0:
+    wall_h, roof_form, roof_rise, roof_spans, cross_wall_h, cross_rise = _roof_and_height(spec, ch)
+    if roof_form == "crossing":
+        if plan_kind != "rectangle":
+            raise NotModelledError(
+                f"{spec.id}.{ch.name}: crossing vaults require a rectangle plan, got {plan_kind!r}"
+            )
+        vol = _crossing_vaults_volume(length, width, wall_h, roof_rise, cross_wall_h, cross_rise)
+    elif roof_form == "vault" and roof_rise > 0.0:
         span = width if roof_spans != "along" else length
         run_len = length if roof_spans != "along" else width
         vol = plan_area * wall_h + _arc_segment_area(span, roof_rise) * run_len
@@ -275,20 +340,21 @@ def _chamber_geometry(spec: KilnSpec, ch: ChamberSpec) -> _ChamberGeom:
         roof_rise=roof_rise,
         roof_spans=roof_spans,
         volume=vol,
+        cross_wall_h=cross_wall_h,
+        cross_rise=cross_rise,
     )
 
 
 def _roof_z(geom: _ChamberGeom, x: float, y: float) -> float:
     if geom.roof_form == "vault":
         span = geom.width if geom.roof_spans != "along" else geom.length
-        u = min(abs(y if geom.roof_spans != "along" else x), span / 2.0)
-        rise = geom.roof_rise
-        if rise <= 0.5 * span + 1e-12:
-            r = (span * span / 4.0 + rise * rise) / (2.0 * rise)
-            zc = geom.wall_h + rise - r
-            return zc + math.sqrt(max(0.0, r * r - u * u))
-        a = 4.0 * rise / (span * span)
-        return geom.wall_h + rise - a * u * u
+        u = y if geom.roof_spans != "along" else x
+        return _vault_z(span, geom.wall_h, geom.roof_rise, u)
+    if geom.roof_form == "crossing":
+        return max(
+            _vault_z(geom.width, geom.wall_h, geom.roof_rise, y),
+            _vault_z(geom.length, geom.cross_wall_h, geom.cross_rise, x),
+        )
     # dome
     r_base = min(geom.length, geom.width) / 2.0
     rho = math.hypot(x, y)
@@ -339,7 +405,9 @@ def _envelope(spec: KilnSpec, geom: _ChamberGeom, *, wide: bool) -> Envelope:
         {(a, b) for s in SCALES for a, b in ((s, 1.0), (1.0, s), (s, s))},
         reverse=True,
     )
-    flat_top = geom.roof_form in ("flat", "open", "floor-above") or geom.roof_rise <= 0.0
+    flat_top = geom.roof_form in ("flat", "open", "floor-above") or (
+        geom.roof_rise <= 0.0 and geom.cross_rise <= 0.0
+    )
     best: tuple[float, float, float, float, str] | None = None
     for sx, sy in scales:
         ax, ay = sx * ax_base, sy * ay_base
@@ -358,9 +426,14 @@ def _envelope(spec: KilnSpec, geom: _ChamberGeom, *, wide: bool) -> Envelope:
             best = (vol, ax, ay, top, top_how)
 
     if best is None:
+        max_h = (
+            max(geom.wall_h + geom.roof_rise, geom.cross_wall_h + geom.cross_rise)
+            if geom.roof_form == "crossing"
+            else (geom.wall_h + geom.roof_rise)
+        )
         raise NotModelledError(
             f"{spec.id}: no setting envelope fits inside chamber height "
-            f"({geom.wall_h + geom.roof_rise:.3f} m) with {space / IN:g} in clearances"
+            f"({max_h:.3f} m) with {space / IN:g} in clearances"
         )
 
     _, ax, ay, z1, top_how = best

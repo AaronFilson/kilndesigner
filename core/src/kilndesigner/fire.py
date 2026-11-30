@@ -25,8 +25,6 @@ from __future__ import annotations
 
 import math
 
-from pydantic import BaseModel, ConfigDict
-
 from kilndesigner.corbel import corbel_working
 from kilndesigner.fire_checks import (
     AUXILIARY_AIR,
@@ -44,6 +42,7 @@ from kilndesigner.firebox_parts import COURSE_SOURCE, firebox_corbel
 from kilndesigner.heatloss import top_temperature
 from kilndesigner.model import Dome, Firebox, Kiln, Port, Section, SprungArch
 from kilndesigner.openings import exit_flues_step
+from kilndesigner.sizing import FireDesign as FireDesign
 from kilndesigner.units import Q_, Quantity, si
 from kilndesigner.working import Finding, Step, show
 
@@ -86,27 +85,6 @@ SMOKE = (
     "Olsen, The Kiln Book, 4th ed., p.250, Reduction-kiln adjustments and Fig. 9-25: an outside "
     "wood firebox fills an electric kiln with smoke; 'The intention is not to add heat to the kiln'"
 )
-
-
-class FireDesign(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    fuel: str
-    fireboxes: list[str]
-    grate_area: str | None
-    grate_area_in2: float | None
-    chimney_height: str | None
-    chimney_height_in: float | None
-    chimney_range: str | None
-    chimney_area_in2: float
-    flue_area: str
-    flue_area_in2: float
-    inlet_area_in2: float | None
-    full_fire_btu_hr: float
-    """An oil kiln's burners at full fire; 0 for wood and coal, whose rate is the stoker's."""
-    draft: list[str]
-    working: list[Step]
-    findings: list[Finding]
 
 
 def _port_in2(port: Port) -> float:

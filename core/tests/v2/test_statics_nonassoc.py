@@ -4,20 +4,19 @@
 
 import math
 from dataclasses import replace
-from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from scipy.optimize import milp as real_milp
 
-from kilndesigner.designfile import load_design
+# Required by inline Kiln fixtures: v2.statics.section.cross_section takes model.Kiln.
+from kilndesigner.model import Kiln
 from kilndesigner.v2.statics import nonassoc
 from kilndesigner.v2.statics.nonassoc import Mode, TooLargeError, collapse
 from kilndesigner.v2.statics.rigid import Body, Joint, Problem, Section
 from kilndesigner.v2.statics.section import analyse, cross_section, wall_capacity
 
-ROOT = Path(__file__).resolve().parents[3]
 GAMMA = 20000.0  # N/m³
 B9 = 0.2286
 HEIGHT, AT, V = 1.2, 0.9, 6000.0
@@ -122,14 +121,107 @@ def test_when_highs_doesnt_finish(monkeypatch: pytest.MonkeyPatch) -> None:
     assert raw.least / 1000 == pytest.approx(2.24546, abs=1e-3)
 
 
+def _fast_fire_kiln() -> Kiln:
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "Olsen fast-fire wood kiln",
+            "units": "us",
+            "firing": {"cone": "10"},
+            "chamber": {"width": "27 in", "depth": "27 in", "height": "36 in"},
+            "roof": {"type": "sprung_arch", "rise": "3.375 in"},
+            "loading": {"type": "door", "face": "front", "door": "bricked"},
+            "lining": {
+                "walls": [{"material": "ifb-k23", "thickness": "4.5 in"}],
+                "floor": [{"material": "hard-firebrick-kx99", "thickness": "4.5 in"}],
+                "roof": [{"material": "ifb-k23", "thickness": "4.5 in"}],
+            },
+            "heat": {
+                "fire": {
+                    "fuel": "wood",
+                    "fireboxes": [
+                        {
+                            "count": 2,
+                            "position": "under",
+                            "runs": "across",
+                            "mouth": ["right", "left"],
+                            "width": "13.5 in",
+                            "length": "40.5 in",
+                            "height": "6 in",
+                            "grate": {"width": "12 in", "length": "24 in", "gap": "0.75 in"},
+                            "ash_pit": "6.5 in",
+                            "inlet": {"width": "13.5 in", "height": "4.5 in"},
+                            "lining": [
+                                {
+                                    "material": "firebrick-medium-duty-smithfield",
+                                    "thickness": "4.5 in",
+                                }
+                            ],
+                        }
+                    ],
+                }
+            },
+            "draft": {
+                "type": "down",
+                "flue_wall": "back",
+                "run_to_chimney": "0 in",
+                "flue_port": {"width": "9 in", "height": "7.5 in"},
+                "chimney": {"height": "14 ft", "inside": {"width": "9 in", "depth": "9 in"}},
+            },
+            "spy_holes": {
+                "holes": [
+                    {
+                        "port": {"width": "2.5 in", "height": "2.5 in"},
+                        "wall": "front",
+                        "up": "38 in",
+                    }
+                ]
+            },
+        }
+    )
+
+
+def _meaders_david_kiln() -> Kiln:
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "David Meaders's groundhog",
+            "units": "us",
+            "firing": {"cone": "10"},
+            "chamber": {"width": "5 ft", "depth": "6 ft", "height": "0 in", "on_ground": True},
+            "roof": {"type": "sprung_arch", "rise": "30 in", "buttressed": True},
+            "loading": {"type": "door", "face": "front", "door": "bricked"},
+            "lining": {"walls": [{"material": "ifb-k26", "thickness": "9 in"}]},
+            "heat": {
+                "fire": {
+                    "fuel": "wood",
+                    "fireboxes": [
+                        {
+                            "count": 1,
+                            "position": "front",
+                            "width": "5 ft",
+                            "length": "4 ft",
+                            "inlet": {"width": "4.5 in", "height": "9 in"},
+                        }
+                    ],
+                }
+            },
+            "draft": {
+                "type": "cross",
+                "flue_wall": "back",
+                "chimney": {"height": "8 ft", "inside": {"width": "5 ft", "depth": "9 in"}},
+            },
+        }
+    )
+
+
 @pytest.mark.geometry
 def test_a_kilns_wall_alone_under_the_arch() -> None:
     """The fast-fire kiln's right wall at the least-frame state: the arch pushes 11.6 lbf/ft; the
     wall alone takes 4.3 (one column of courses: the LP and the MILP agree), so the frame must
     give 7.3; the section's joint optimum is 7.08. meaders-david's arch springs from the ground:
     no wall."""
-    olsen = ROOT / "examples" / "olsen"
-    xs = cross_section(load_design(olsen / "fast-fire.yaml"))
+    xs = cross_section(_fast_fire_kiln())
     w = wall_capacity(xs, analyse(xs, "cold"), "right")
     assert w is not None
     assert w.push / LBFT == pytest.approx(11.6, abs=0.1)
@@ -141,5 +233,5 @@ def test_a_kilns_wall_alone_under_the_arch() -> None:
     hot = wall_capacity(xs, analyse(xs, "hot"), "left")
     assert hot is not None
     assert hot.steps[0].note is not None
-    md = cross_section(load_design(olsen / "meaders-david.yaml"))
+    md = cross_section(_meaders_david_kiln())
     assert wall_capacity(md, analyse(md, "cold"), "right") is None

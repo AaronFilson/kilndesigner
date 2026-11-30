@@ -48,6 +48,7 @@ EXPECTED_DRAFT_PATH_PASS: frozenset[str] = frozenset(
         "hotchkiss-raw-clay",
         "kato-coal",
         "meaders-david",
+        "miravet",
         "moveros-umbrella",
         "ninodaguia",
         "singh-coal",
@@ -239,7 +240,8 @@ def test_full_52_setting_load_parity_bar(ref_specs: dict[str, KilnSpec]) -> None
             passed.add(kid)
 
     assert all(why.strip() for why in refused.values())
-    assert len(passed) >= 28
+    assert "church-skaelskor" in passed
+    assert len(passed) >= 29
     assert len(passed) + len(refused) == 52
 
 

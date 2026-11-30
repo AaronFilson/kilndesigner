@@ -12,13 +12,12 @@ from pydantic import BaseModel, ConfigDict
 
 from kilndesigner.allowance import allowance
 from kilndesigner.castable import CastableReport
-from kilndesigner.electric import ElectricDesign
 from kilndesigner.frame import FrameDesign
-from kilndesigner.gas import GasDesign
 from kilndesigner.hardware import CHIMNEY_BRICK
 from kilndesigner.masonry import Masonry
 from kilndesigner.materials_checks import within_budget
 from kilndesigner.model import Kiln
+from kilndesigner.sizing import ElectricDesign, GasDesign
 from kilndesigner.units import Q_, parse_quantity, si
 from kilndesigner.working import Finding
 
