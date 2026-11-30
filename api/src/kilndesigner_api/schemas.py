@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from kilndesigner_api.db import BuildStatus
 
@@ -167,6 +167,13 @@ class V2MissingField(BaseModel):
 
 class V2DesignInput(DesignInput):
     """An ADR 0018 (design2) design: as YAML (``source``) or a JSON ``document``."""
+
+
+class V2DesignRequest(V2DesignInput):
+    """Request body for ``POST /api/v2/design`` with optional transient firing controls."""
+
+    run_firing: bool = False
+    firing_limit_s: float | None = Field(default=None, gt=0)
 
 
 class V2CheckResponse(BaseModel):
