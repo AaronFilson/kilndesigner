@@ -13,7 +13,7 @@ from __future__ import annotations
 import itertools
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 import numpy as np
@@ -25,10 +25,12 @@ from kilndesigner.thermal.surface import StillAirSurface
 from kilndesigner.thermal.transient import HeatCapacity, Layer
 from kilndesigner.units import parse_quantity, si
 from kilndesigner.v2.errors import NotModelledError as _BaseNotModelledError
+from kilndesigner.v2.heat import draft as dr
 from kilndesigner.v2.heat import gas, gasrad, rays
 from kilndesigner.v2.heat import sources as src
-from kilndesigner.v2.heat.ground import DRY, Ground, Soil, ground
-from kilndesigner.v2.heat.walls import CellWall, Outside, face_sides, grown, linear_area
+from kilndesigner.v2.heat.ground import DRY, Ground, Soil, buried_fraction, ground
+from kilndesigner.v2.heat.partial_lid import partial_lid
+from kilndesigner.v2.heat.walls import CellWall, Outside, earth_wall, face_sides, grown, linear_area
 from kilndesigner.v2.heat.zone import (
     CONVECTION,
     CONVECTION_NOTE,
@@ -49,23 +51,28 @@ from kilndesigner.v2.spec import (
     ChimneySectionSpec,
     ChimneySpec,
     ElementsSpec,
+    FlueSpec,
     FuelSpec,
     KilnSpec,
     LayerSpec,
     LiningSpec,
     OpeningSpec,
     RoofSpec,
+    WallSpec,
 )
 from kilndesigner.working import Step
 
 type Emissivity = Literal["nominal", "low", "high"]
 type Point3 = tuple[float, float, float]
 type Tri = list[Point3]
+type BandEnd = Literal["lo", "point", "hi"]
 
 NOMINAL_WSGG_TEMP_K = 1558.15  # cone 10 at 60 C/h, matching v2/heat/kiln.py
 DEFAULT_AMBIENT_K = 294.15  # 21 C, matching walls.Outside.t_ambient default
 CONTINUOUS_FRACTION = 0.8  # NEC 210.20(A) continuous load limit (80% of breaker)
 WALL_FACES = ("left", "right", "front", "back", "floor", "roof")
+EARTH_BACKINGS = ("earth", "ground", "hillside", "soil")
+BIG_REGION = 1e3  # m: gas zone region extent perpendicular to the run axis
 CASTABLES = ("insulating_castable", "dense_castable")
 EMISSIVITY_CLASS: dict[str, tuple[dict[str, str], float]] = {
     "nominal": (
@@ -228,13 +235,17 @@ class DraftInputs:
     missing: tuple[str, ...]
 
 
-def _point(band: Band | None, label: str) -> float:
+def _band_val(band: Band | None, label: str, end: BandEnd = "point") -> float:
     if band is None:
         raise HeatNotModelledError(f"{label}: missing from KilnSpec")
-    val = band.point
+    val = band.lo if end == "lo" else (band.hi if end == "hi" else band.point)
     if not math.isfinite(val):
         raise HeatNotModelledError(f"{label}: unbounded band [{band.lo}, {band.hi}]")
     return float(val)
+
+
+def _point(band: Band | None, label: str) -> float:
+    return _band_val(band, label, "point")
 
 
 def _chamber(spec: KilnSpec, chamber_name: str | None = None) -> ChamberSpec:
@@ -871,8 +882,52 @@ def _arch_profile(
     return [(float(u), wall_h + rise - a * float(u) * float(u)) for u in us]
 
 
-def _box_zones(geom: ChamberGeometry) -> tuple[rays.Zone, ...]:
-    """Watertight, inward-wound triangles for a rectangular box (with optional vault roof)."""
+def _partial_lid_spec(spec: KilnSpec, rf: RoofSpec) -> tuple[float, float, Layer | None] | None:
+    """Resolve ``(cover_share, thickness_m, custom_layer_or_None)`` for a partial open-top lid.
+
+    Returns ``None`` when ``rf.form != 'open'`` or when the open top is bare (no cover fraction or
+    cover thickness).
+    """
+    if rf.form != "open" or (rf.cover_share is None and rf.cover_thickness is None):
+        return None
+    if rf.cover_share is None:
+        raise HeatNotModelledError(f"{spec.id}.{rf.name}.cover_share: missing from open-top cover")
+    share = _point(rf.cover_share, f"{spec.id}.{rf.name}.cover_share")
+    if not 0.0 < share <= 1.0:
+        raise HeatNotModelledError(
+            f"{spec.id}.{rf.name}.cover_share: must lie in (0, 1], got {share}"
+        )
+
+    custom_layer: Layer | None = None
+    for lin in rf.linings:
+        if lin.layers and (lin.layers[0].library or lin.layers[0].material):
+            ly = lin.layers[0]
+            if ly.thickness is None and rf.cover_thickness is not None:
+                from kilndesigner.v2.spec import LayerSpec as _LayerSpec
+
+                ly = _LayerSpec(
+                    ly.material, ly.library, ly.mix, rf.cover_thickness, ly.role, ly.bonded
+                )
+            custom_layer = layer_from_spec(ly)
+            break
+
+    if rf.cover_thickness is not None:
+        thickness = _point(rf.cover_thickness, f"{spec.id}.{rf.name}.cover_thickness")
+    elif custom_layer is not None:
+        thickness = custom_layer.thickness
+    else:
+        raise HeatNotModelledError(
+            f"{spec.id}.{rf.name}.cover_thickness: missing from open-top cover"
+        )
+    if thickness <= 0.0:
+        raise HeatNotModelledError(
+            f"{spec.id}.{rf.name}.cover_thickness: must be > 0, got {thickness}"
+        )
+    return share, thickness, custom_layer
+
+
+def _box_zones(geom: ChamberGeometry, cover_share: float | None = None) -> tuple[rays.Zone, ...]:
+    """Watertight, inward-wound triangles for a rectangular box (with optional vault/shard lid)."""
     hx, hy, h = geom.length / 2.0, geom.width / 2.0, geom.height
     floor = _quad((-hx, -hy, 0.0), (hx, -hy, 0.0), (hx, hy, 0.0), (-hx, hy, 0.0))
     left = _quad((-hx, hy, 0.0), (hx, hy, 0.0), (hx, hy, h), (-hx, hy, h))
@@ -880,8 +935,28 @@ def _box_zones(geom: ChamberGeometry) -> tuple[rays.Zone, ...]:
     front = _quad((-hx, -hy, 0.0), (-hx, hy, 0.0), (-hx, hy, h), (-hx, -hy, h))
     back = _quad((hx, -hy, 0.0), (hx, -hy, h), (hx, hy, h), (hx, hy, 0.0))
     roof: list[Tri] = []
+    extra_top: list[tuple[str, list[Tri]]] = []
 
-    if geom.roof_form == "vault" and geom.roof_rise > 0.0:
+    if geom.roof_form == "open" and cover_share is not None:
+        if cover_share >= 1.0 - 1e-12:
+            extra_top.append(
+                ("shard cover", _quad((-hx, -hy, h), (-hx, hy, h), (hx, hy, h), (hx, -hy, h)))
+            )
+        else:
+            x_split = -hx + cover_share * geom.length
+            extra_top.append(
+                (
+                    "shard cover",
+                    _quad((-hx, -hy, h), (-hx, hy, h), (x_split, hy, h), (x_split, -hy, h)),
+                )
+            )
+            extra_top.append(
+                (
+                    "exhaust port",
+                    _quad((x_split, -hy, h), (x_split, hy, h), (hx, hy, h), (hx, -hy, h)),
+                )
+            )
+    elif geom.roof_form == "vault" and geom.roof_rise > 0.0:
         if geom.roof_spans == "along":
             arc = _arch_profile(geom.length, h, geom.roof_rise)
             for (x0, z0), (x1, z1) in itertools.pairwise(arc):
@@ -899,19 +974,24 @@ def _box_zones(geom: ChamberGeometry) -> tuple[rays.Zone, ...]:
     else:
         roof.extend(_quad((-hx, -hy, h), (-hx, hy, h), (hx, hy, h), (hx, -hy, h)))
 
-    roof_name = "open top" if geom.roof_form == "open" else "roof"
-    raw = [
+    raw: list[tuple[str, list[Tri]]] = [
         ("floor", floor),
         ("left", left),
         ("right", right),
         ("front", front),
         ("back", back),
-        (roof_name, roof),
     ]
+    if extra_top:
+        raw.extend(extra_top)
+    else:
+        roof_name = "open top" if geom.roof_form == "open" else "roof"
+        raw.append((roof_name, roof))
     return tuple(rays.Zone(name, np.asarray(tris, dtype=np.float64)) for name, tris in raw)
 
 
-def _cylinder_zones(geom: ChamberGeometry) -> tuple[rays.Zone, ...]:
+def _cylinder_zones(
+    geom: ChamberGeometry, cover_share: float | None = None
+) -> tuple[rays.Zone, ...]:
     """Watertight, inward-wound triangles for a cylindrical/polygonal chamber."""
     assert geom.diameter is not None
     n_circ = geom.sides if (geom.plan == "polygon" and geom.sides and geom.sides >= 3) else 36
@@ -930,8 +1010,31 @@ def _cylinder_zones(geom: ChamberGeometry) -> tuple[rays.Zone, ...]:
     for (x0, y0), (x1, y1) in itertools.pairwise(ring_xy):
         wall.extend(_quad((x0, y0, 0.0), (x0, y0, h), (x1, y1, h), (x1, y1, 0.0)))
 
-    roof: list[Tri] = []
-    if geom.roof_form == "dome" and geom.roof_rise > 0.0:
+    top_zones: list[rays.Zone] = []
+    if geom.roof_form == "open" and cover_share is not None:
+        if cover_share >= 1.0 - 1e-12:
+            cover_tris: list[Tri] = [
+                [(0.0, 0.0, h), (x1, y1, h), (x0, y0, h)]
+                for (x0, y0), (x1, y1) in itertools.pairwise(ring_xy)
+            ]
+            top_zones.append(rays.Zone("shard cover", np.asarray(cover_tris, dtype=np.float64)))
+        else:
+            scale_in = math.sqrt(1.0 - cover_share)
+            ring_in = [(x * scale_in, y * scale_in) for x, y in ring_xy]
+            exh_tris: list[Tri] = [
+                [(0.0, 0.0, h), (x1, y1, h), (x0, y0, h)]
+                for (x0, y0), (x1, y1) in itertools.pairwise(ring_in)
+            ]
+            cov_tris: list[Tri] = []
+            for (x0_i, y0_i), (x1_i, y1_i), (x0_o, y0_o), (x1_o, y1_o) in zip(
+                ring_in[:-1], ring_in[1:], ring_xy[:-1], ring_xy[1:], strict=True
+            ):
+                cov_tris.extend(
+                    _quad((x0_i, y0_i, h), (x1_i, y1_i, h), (x1_o, y1_o, h), (x0_o, y0_o, h))
+                )
+            top_zones.append(rays.Zone("shard cover", np.asarray(cov_tris, dtype=np.float64)))
+            top_zones.append(rays.Zone("exhaust port", np.asarray(exh_tris, dtype=np.float64)))
+    elif geom.roof_form == "dome" and geom.roof_rise > 0.0:
         r_base = geom.diameter / 2.0
         rise = geom.roof_rise
         r_sph = (r_base * r_base + rise * rise) / (2.0 * rise)
@@ -951,6 +1054,7 @@ def _cylinder_zones(geom: ChamberGeometry) -> tuple[rays.Zone, ...]:
                 rings.append(
                     [(rad * math.cos(float(a)), rad * math.sin(float(a)), zp) for a in angles]
                 )
+        roof: list[Tri] = []
         for r0, r1 in itertools.pairwise(rings[:-1]):
             for k in range(n_circ):
                 roof.extend(_quad(r0[k], r1[k], r1[k + 1], r0[k + 1]))
@@ -958,17 +1062,19 @@ def _cylinder_zones(geom: ChamberGeometry) -> tuple[rays.Zone, ...]:
         top_ring = rings[-2]
         for k in range(n_circ):
             roof.append([top_ring[k], apex, top_ring[k + 1]])
+        top_zones.append(rays.Zone("roof", np.asarray(roof, dtype=np.float64)))
     else:
-        roof = [
+        roof_flat: list[Tri] = [
             [(0.0, 0.0, h), (x1, y1, h), (x0, y0, h)]
             for (x0, y0), (x1, y1) in itertools.pairwise(ring_xy)
         ]
+        roof_name = "open top" if geom.roof_form == "open" else "roof"
+        top_zones.append(rays.Zone(roof_name, np.asarray(roof_flat, dtype=np.float64)))
 
-    roof_name = "open top" if geom.roof_form == "open" else "roof"
     return (
         rays.Zone("floor", np.asarray(floor, dtype=np.float64)),
         rays.Zone("wall", np.asarray(wall, dtype=np.float64)),
-        rays.Zone(roof_name, np.asarray(roof, dtype=np.float64)),
+        *top_zones,
     )
 
 
@@ -1011,15 +1117,19 @@ def _patch_on_box(
 def cavity_from_spec(spec: KilnSpec, chamber_name: str | None = None) -> CavitySpec:
     """Build closed ``rays.Zone`` triangles and ``rays.Patch`` openings from ``KilnSpec``."""
     geom = geometry_summary_from_spec(spec, chamber_name)
+    ch = _chamber(spec, chamber_name)
+    rf = _roof_for_chamber(spec, ch)
+    lid_spec = _partial_lid_spec(spec, rf)
+    cover_share = lid_spec[0] if lid_spec is not None else None
     if geom.plan == "rectangle":
         if geom.roof_form == "dome":
             raise HeatNotModelledError(
                 f"{spec.id}.{geom.chamber_name}: rectangular chamber with dome roof is not "
                 "built in pure cavity"
             )
-        zones = _box_zones(geom)
+        zones = _box_zones(geom, cover_share=cover_share)
     else:
-        zones = _cylinder_zones(geom)
+        zones = _cylinder_zones(geom, cover_share=cover_share)
 
     ch_openings = spec.openings_on(geom.chamber_name)
     summaries = tuple(_opening_summary(spec, op) for op in ch_openings)
@@ -1124,19 +1234,63 @@ def _emissivity_line(material_id: str, cls: Emissivity = "nominal") -> Line:
     return line(keys[kind], factor)
 
 
-def _lining_for_face(spec: KilnSpec, ch: ChamberSpec, rf: RoofSpec, face: str) -> LiningSpec:
+def _face_linings(
+    spec: KilnSpec, ch: ChamberSpec, rf: RoofSpec, face: str
+) -> tuple[LiningSpec, ...]:
     if face == "floor":
         if ch.floor_lining is None:
             raise HeatNotModelledError(f"{spec.id}.{ch.name}.floor.lining: missing from KilnSpec")
-        return ch.floor_lining
+        return (ch.floor_lining,)
     if face == "roof":
         if not rf.linings:
             raise HeatNotModelledError(f"{spec.id}.{rf.name}.lining: missing from KilnSpec")
-        return rf.linings[0]
-    for w in ch.walls:
-        if face in w.faces or "all" in w.faces:
-            return w
-    raise HeatNotModelledError(f"{spec.id}.{ch.name}: no wall lining for face {face!r}")
+        return (rf.linings[0],)
+    matched = tuple(w for w in ch.walls if face in w.faces or "all" in w.faces)
+    if not matched:
+        raise HeatNotModelledError(f"{spec.id}.{ch.name}: no wall lining for face {face!r}")
+    return matched
+
+
+def _earth_backing(
+    spec: KilnSpec,
+    ch: ChamberSpec,
+    geom: ChamberGeometry,
+    face: str,
+    linings: tuple[LiningSpec, ...],
+    earth_duration: float | None,
+) -> tuple[LiningSpec, float, float] | None:
+    """Resolve ``(lining, buried_share, duration)`` when a face has earth/hillside backing."""
+    earth_lin = next(
+        (lin for lin in linings if lin.backing_by and lin.backing_by.lower() in EARTH_BACKINGS),
+        None,
+    )
+    if earth_lin is None:
+        return None
+    dur = earth_duration if earth_duration is not None else firing_time_from_spec(spec)
+    if dur is None:
+        raise HeatNotModelledError(
+            f"{spec.id}.{ch.name}.{face}: earth-backed wall requires firing duration "
+            "(spec.firing.time or target_time)"
+        )
+    if dur <= 0.0:
+        raise HeatNotModelledError(
+            f"{spec.id}.{ch.name}.{face}: firing duration must be > 0, got {dur}"
+        )
+    if (
+        face not in ("floor", "roof")
+        and earth_lin.z_from is not None
+        and earth_lin.z_to is not None
+        and ch.z_floor is not None
+        and geom.height > 0.0
+    ):
+        z0 = _point(ch.z_floor, f"{spec.id}.{ch.name}.z_floor")
+        zf = _point(earth_lin.z_from, f"{spec.id}.{ch.name}.{earth_lin.name}.z_from")
+        zt = _point(earth_lin.z_to, f"{spec.id}.{ch.name}.{earth_lin.name}.z_to")
+        buried_h = max(0.0, min(zt, z0 + geom.height) - max(zf, z0))
+        share = buried_fraction(buried_h, geom.height)
+    else:
+        share = 1.0
+    return earth_lin, share, dur
 
 
 def _face_outside_area(geom: ChamberGeometry, face: str, a_in: float, thickness: float) -> float:
@@ -1202,6 +1356,135 @@ def _patch_opening_kind(op_map: dict[str, OpeningSummary], name: str) -> Opening
     return Opening(name, "room")
 
 
+def _build_face_wall(
+    spec: KilnSpec,
+    ch: ChamberSpec,
+    rf: RoofSpec,
+    geom: ChamberGeometry,
+    base_face: str,
+    surf_name: str,
+    a_in: float,
+    *,
+    zone_idx: int,
+    t_room: float,
+    ground_soil: Soil,
+    emissivity: Emissivity,
+    under_firebox: bool,
+    allow_ground: bool,
+    earth_duration: float | None,
+) -> tuple[Face, Ground | None, tuple[Step, ...]]:
+    """Build a ``Face`` (and optional ``Ground`` + ``Step``s) for one chamber surface."""
+    linings = _face_linings(spec, ch, rf, base_face)
+    earth_info = _earth_backing(spec, ch, geom, base_face, linings, earth_duration)
+    if earth_info is not None:
+        earth_lin, buried_share, dur = earth_info
+        layers = wall_layers_from_spec(earth_lin)
+        t = sum(x.thickness for x in layers)
+        a_out = _face_outside_area(geom, base_face, a_in, t)
+        part_name = rf.name if (base_face == "roof" and spec.shells_covering(rf.name)) else ch.name
+        eps_out = shell_emissivity_from_spec(spec, part_name)
+        air_surf = _still_air_surface(geom, base_face, t, eps_out) if buried_share < 1.0 else None
+        wall = earth_wall(
+            surf_name,
+            layers,
+            linear_area(a_in, a_out, t),
+            duration=dur,
+            buried_share=buried_share,
+            soil=ground_soil,
+            air_surface=air_surf,
+            t_ambient=t_room,
+            earth_area=a_out,
+        )
+        return (
+            Face(surf_name, wall, _emissivity_line(layers[0].name, emissivity), zone_idx),
+            None,
+            wall.steps,
+        )
+
+    layers = wall_layers_from_spec(linings[0])
+    t = sum(x.thickness for x in layers)
+    a_out = _face_outside_area(geom, base_face, a_in, t)
+    soil: Ground | None = None
+    if base_face == "floor" and geom.on_ground and allow_ground:
+        soil = ground(a_out, ground_soil, max(8.0, 4.0 * math.sqrt(a_out / math.pi)))
+        outside = Outside("ground", None, t_room)
+    elif base_face == "floor" and (under_firebox or geom.on_ground):
+        outside = Outside("adiabatic", None, t_room)
+    else:
+        part_name = rf.name if (base_face == "roof" and spec.shells_covering(rf.name)) else ch.name
+        eps_out = shell_emissivity_from_spec(spec, part_name)
+        outside = Outside("air", _still_air_surface(geom, base_face, t, eps_out), t_room)
+    wall = CellWall(surf_name, layers, linear_area(a_in, a_out, t), outside)
+    return Face(surf_name, wall, _emissivity_line(layers[0].name, emissivity), zone_idx), soil, ()
+
+
+def _append_lid_or_wall(
+    spec: KilnSpec,
+    ch: ChamberSpec,
+    rf: RoofSpec,
+    geom: ChamberGeometry,
+    base_face: str,
+    surf_name: str,
+    exhaust_name: str,
+    area_map: dict[str, float],
+    *,
+    zone_idx: int,
+    t_room: float,
+    ground_soil: Soil,
+    emissivity: Emissivity,
+    under_firebox: bool,
+    allow_ground: bool,
+    earth_duration: float | None,
+    faces: list[Face],
+    openings: list[Opening],
+    extra_steps: list[Step],
+) -> Ground | None:
+    if base_face == "open top":
+        openings.append(Opening(surf_name, "room"))
+        return None
+    if base_face == "exhaust port":
+        return None
+    if base_face == "shard cover":
+        lid_info = _partial_lid_spec(spec, rf)
+        assert lid_info is not None
+        share, thickness, custom_layer = lid_info
+        open_area = area_map[surf_name] + area_map.get(exhaust_name, 0.0)
+        lid = partial_lid(
+            open_area,
+            share,
+            thickness,
+            t_ambient=t_room,
+            layer=custom_layer,
+            zone=zone_idx,
+            wall_name=surf_name,
+            exhaust_name=exhaust_name,
+        )
+        faces.append(lid.face)
+        if exhaust_name in area_map:
+            openings.append(lid.exhaust)
+        extra_steps.extend(lid.steps)
+        return None
+    face_obj, soil, wall_steps = _build_face_wall(
+        spec,
+        ch,
+        rf,
+        geom,
+        base_face,
+        surf_name,
+        area_map[surf_name],
+        zone_idx=zone_idx,
+        t_room=t_room,
+        ground_soil=ground_soil,
+        emissivity=emissivity,
+        under_firebox=under_firebox,
+        allow_ground=allow_ground,
+        earth_duration=earth_duration,
+    )
+    faces.append(face_obj)
+    extra_steps.extend(wall_steps)
+    return soil
+
+
 def heat_model_from_spec(
     spec: KilnSpec,
     load: Load | Any,
@@ -1214,6 +1497,7 @@ def heat_model_from_spec(
     emissivity: Emissivity = "nominal",
     wire: tuple[float, float, int] | None = None,
     phases: int = 1,
+    earth_duration: float | None = None,
 ) -> ZoneModel:
     """Build a single-chamber ``v2/heat/zone.ZoneModel`` directly from a ``KilnSpec``."""
     if len(spec.chambers) != 1:
@@ -1276,6 +1560,7 @@ def heat_model_from_spec(
     under_firebox = any(fb.lies == "under" or "under" in (fb.role or "") for fb in spec.fireboxes)
     faces: list[Face] = []
     openings: list[Opening] = []
+    extra_steps: list[Step] = []
     soil: Ground | None = None
 
     op_map = {o.name: o for o in cavity.openings}
@@ -1283,25 +1568,28 @@ def heat_model_from_spec(
         openings.append(_patch_opening_kind(op_map, p.name))
 
     for face in cavity.face_names:
-        if face == "open top":
-            openings.append(Opening("open top", "room"))
-            continue
-        lining = _lining_for_face(spec, ch, rf, face)
-        layers = wall_layers_from_spec(lining)
-        t = sum(x.thickness for x in layers)
-        a_in = area_map[face]
-        a_out = _face_outside_area(geom, face, a_in, t)
-        if face == "floor" and geom.on_ground:
-            soil = ground(a_out, ground_soil, max(8.0, 4.0 * math.sqrt(a_out / math.pi)))
-            outside = Outside("ground", None, t_room)
-        elif face == "floor" and under_firebox:
-            outside = Outside("adiabatic", None, t_room)
-        else:
-            part_name = rf.name if (face == "roof" and spec.shells_covering(rf.name)) else ch.name
-            eps_out = shell_emissivity_from_spec(spec, part_name)
-            outside = Outside("air", _still_air_surface(geom, face, t, eps_out), t_room)
-        wall = CellWall(face, layers, linear_area(a_in, a_out, t), outside)
-        faces.append(Face(face, wall, _emissivity_line(layers[0].name, emissivity), 0))
+        got_soil = _append_lid_or_wall(
+            spec,
+            ch,
+            rf,
+            geom,
+            face,
+            face,
+            "exhaust port",
+            area_map,
+            zone_idx=0,
+            t_room=t_room,
+            ground_soil=ground_soil,
+            emissivity=emissivity,
+            under_firebox=under_firebox,
+            allow_ground=True,
+            earth_duration=earth_duration,
+            faces=faces,
+            openings=openings,
+            extra_steps=extra_steps,
+        )
+        if got_soil is not None:
+            soil = got_soil
 
     across = spec.firing is not None and "cross" in spec.firing.draft_kinds
     if geom.plan != "rectangle":
@@ -1325,6 +1613,7 @@ def heat_model_from_spec(
     steps = (
         *prod.steps,
         *traced.steps,
+        *extra_steps,
         Step(name="Convection inside", value=CONVECTION, note=CONVECTION_NOTE),
     )
     return ZoneModel(
@@ -1338,5 +1627,1439 @@ def heat_model_from_spec(
         t_room=t_room,
         steps=steps,
         ground=soil,
+        elements=elements,
+    )
+
+
+# --- Direct draft Path builder --------------------------------------------------------------------
+
+
+def _opening_dims(
+    spec: KilnSpec, op: OpeningSpec, end: BandEnd
+) -> tuple[int, float, float, float, bool]:
+    """Return ``(count, width_m, height_m, area_each_m2, is_round)`` or raise."""
+    if op.count is not None:
+        count = round(_band_val(op.count, f"{spec.id}.{op.name}.count", end))
+    elif op.members:
+        count = sum(m.n for m in op.members)
+    else:
+        raise HeatNotModelledError(f"{spec.id}.{op.name}.count: missing from KilnSpec")
+    if count <= 0:
+        raise HeatNotModelledError(f"{spec.id}.{op.name}.count: must be >= 1, got {count}")
+
+    if op.diameter is not None:
+        dia = _band_val(op.diameter, f"{spec.id}.{op.name}.diameter", end)
+        area = math.pi * (dia / 2.0) ** 2
+        return count, dia, dia, area, True
+
+    h_band = op.height if op.height is not None else op.length
+    if op.width is not None and h_band is not None:
+        w = _band_val(op.width, f"{spec.id}.{op.name}.width", end)
+        h = _band_val(h_band, f"{spec.id}.{op.name}.height", end)
+        rnd = op.shape in ("circle", "oval")
+        area = (math.pi / 4.0 * w * h) if rnd else (w * h)
+        return count, w, h, area, rnd
+
+    if op.area is not None:
+        area = _band_val(op.area, f"{spec.id}.{op.name}.area", end)
+        side = math.sqrt(area)
+        return count, side, side, area, False
+
+    if op.total_area is not None:
+        area = _band_val(op.total_area, f"{spec.id}.{op.name}.total_area", end) / count
+        side = math.sqrt(area)
+        return count, side, side, area, False
+
+    raise HeatNotModelledError(f"{spec.id}.{op.name}: opening width/height/diameter/area missing")
+
+
+def _flue_dims(spec: KilnSpec, fl: FlueSpec, end: BandEnd) -> tuple[int, float, float, float, bool]:
+    """Return ``(count, width_m, height_m, area_each_m2, is_round)`` for a ``FlueSpec``."""
+    count = (
+        round(_band_val(fl.count, f"{spec.id}.{fl.name}.count", end)) if fl.count is not None else 1
+    )
+    if fl.diameter is not None:
+        dia = _band_val(fl.diameter, f"{spec.id}.{fl.name}.diameter", end)
+        return count, dia, dia, math.pi * (dia / 2.0) ** 2, True
+    if fl.width is not None and fl.height is not None:
+        w = _band_val(fl.width, f"{spec.id}.{fl.name}.width", end)
+        h = _band_val(fl.height, f"{spec.id}.{fl.name}.height", end)
+        return count, w, h, w * h, False
+    if fl.area is not None:
+        area = _band_val(fl.area, f"{spec.id}.{fl.name}.area", end)
+        side = math.sqrt(area)
+        return count, side, side, area, False
+    raise HeatNotModelledError(f"{spec.id}.{fl.name}: flue dimensions missing from KilnSpec")
+
+
+def _merge_columns(els: list[dr.Element]) -> list[dr.Element]:
+    """Combine adjacent column elements in the same zone and drop zero-rise columns."""
+    out: list[dr.Element] = []
+    for e in els:
+        if out and e.kind == "column" and out[-1].kind == "column" and out[-1].zone == e.zone:
+            out[-1] = replace(e, rise=out[-1].rise + e.rise)
+        else:
+            out.append(e)
+        if out[-1].kind == "column" and abs(out[-1].rise) < 1e-12:
+            out.pop()
+    return out
+
+
+def _parallel_group(name: str, branches: Sequence[Sequence[dr.Element]]) -> list[dr.Element]:
+    kept = [_merge_columns(list(b)) for b in branches]
+    if len(kept) == 1:
+        return kept[0]
+    return [dr.Element(name, "parallel", "", parts=tuple(tuple(b) for b in kept))]
+
+
+def _chamber_floor_z(
+    spec: KilnSpec,
+    idx: int,
+    x_lo: float,
+    x_origin: float,
+    climb_slope: float,
+    end: BandEnd,
+) -> float:
+    ch = spec.chambers[idx]
+    if ch.z_floor is not None:
+        return _band_val(ch.z_floor, f"{spec.id}.{ch.name}.z_floor", end)
+    if idx == 0:
+        return 0.0
+    return (x_lo - x_origin) * climb_slope
+
+
+def _chamber_x_positions(
+    spec: KilnSpec, end: BandEnd
+) -> tuple[list[float], list[float], list[float]]:
+    """Return ``(x_lo, x_hi, t_between)`` for all chambers in ``spec``."""
+    n = len(spec.chambers)
+    x_lo: list[float] = []
+    x_hi: list[float] = []
+    t_bw: list[float] = []
+    for k, ch in enumerate(spec.chambers):
+        if ch.plan == "circle" or (ch.plan == "polygon" and ch.diameter is not None):
+            length = _band_val(ch.diameter, f"{spec.id}.{ch.name}.diameter", end)
+        else:
+            length = _band_val(ch.length, f"{spec.id}.{ch.name}.length", end)
+        if k == 0:
+            x0 = _band_val(ch.x_from, f"{spec.id}.{ch.name}.x_from", end) if ch.x_from else 0.0
+        elif ch.x_from is not None:
+            x0 = _band_val(ch.x_from, f"{spec.id}.{ch.name}.x_from", end)
+        else:
+            x0 = x_hi[k - 1] + t_bw[k - 1]
+        x_lo.append(x0)
+        x_hi.append(x0 + length)
+        if k < n - 1:
+            nxt = spec.chambers[k + 1]
+            bw = _find_between_wall(spec, ch.name, nxt.name)
+            t_bw.append(_between_thickness(spec, ch, nxt, bw, end))
+    return x_lo, x_hi, t_bw
+
+
+def _find_between_wall(spec: KilnSpec, a: str, b: str) -> WallSpec | None:
+    pair = {a, b}
+    for w in spec.walls:
+        if pair.issubset(set(w.between)):
+            return w
+    return None
+
+
+def _between_thickness(
+    spec: KilnSpec, ch_a: ChamberSpec, ch_b: ChamberSpec, bw: WallSpec | None, end: BandEnd
+) -> float:
+    if bw is not None:
+        if bw.thickness is not None:
+            return _band_val(bw.thickness, f"{spec.id}.{bw.name}.thickness", end)
+        kt = bw.lining.known_thickness
+        if kt is not None:
+            return _band_val(kt, f"{spec.id}.{bw.name}.lining.thickness", end)
+    if ch_a.x_from is not None and ch_a.length is not None and ch_b.x_from is not None:
+        gap = _band_val(ch_b.x_from, f"{spec.id}.{ch_b.name}.x_from", end) - (
+            _band_val(ch_a.x_from, f"{spec.id}.{ch_a.name}.x_from", end)
+            + _band_val(ch_a.length, f"{spec.id}.{ch_a.name}.length", end)
+        )
+        if gap > 0.0:
+            return gap
+    raise HeatNotModelledError(
+        f"{spec.id}: separating wall thickness between {ch_a.name!r} and {ch_b.name!r} is missing"
+    )
+
+
+def _known_face_thickness(
+    spec: KilnSpec, ch: ChamberSpec, face: str | None, end: BandEnd
+) -> float | None:
+    if face is None:
+        return None
+    if face == "floor" and ch.floor_thickness is not None:
+        return _band_val(ch.floor_thickness, f"{spec.id}.{ch.name}.floor_thickness", end)
+    if face == "roof":
+        roofs = spec.roofs_over(ch.name)
+        if roofs and roofs[0].linings:
+            kt = roofs[0].linings[0].known_thickness
+            if kt is not None:
+                return _band_val(kt, f"{spec.id}.{roofs[0].name}.thickness", end)
+        return None
+    for w in ch.walls:
+        if face in w.faces or "all" in w.faces:
+            kt = w.known_thickness
+            if kt is not None:
+                return _band_val(kt, f"{spec.id}.{ch.name}.{w.name}.thickness", end)
+    return None
+
+
+def _op_chamber_target(spec: KilnSpec, op: OpeningSpec) -> str | None:
+    """Return the chamber name an opening serves, or ``None`` if outside/chimney only."""
+    ch_names = {c.name for c in spec.chambers}
+    fb_map = {fb.name: fb for fb in spec.fireboxes}
+    door_map = {d.name: d for d in spec.openings if d.role == "door"}
+    for cand in (op.host, *op.joins):
+        if cand in ch_names:
+            return cand
+        if cand in fb_map:
+            fb = fb_map[cand]
+            if fb.within in ch_names:
+                return fb.within
+            if fb.fires and fb.fires[0] in ch_names:
+                return fb.fires[0]
+        if cand in door_map:
+            d = door_map[cand]
+            if d.host in ch_names:
+                return d.host
+            if d.host in fb_map:
+                fb = fb_map[d.host]
+                if fb.fires and fb.fires[0] in ch_names:
+                    return fb.fires[0]
+    if len(spec.chambers) == 1 and op.host is None and not op.joins:
+        return spec.chambers[0].name
+    return None
+
+
+def _intake_branches(
+    spec: KilnSpec,
+    ops: Sequence[OpeningSpec],
+    ch: ChamberSpec,
+    zone_name: str,
+    z_floor: float,
+    end: BandEnd,
+    mouth_scale: float = 1.0,
+) -> tuple[list[dr.Element], list[str]]:
+    """Build parallel/single intake elements for openings serving chamber ``ch``."""
+    branches: list[list[dr.Element]] = []
+    errors: list[str] = []
+    for op in ops:
+        try:
+            count, w, h, area, rnd = _opening_dims(spec, op, end)
+        except HeatNotModelledError as exc:
+            errors.append(str(exc))
+            continue
+        inlet_el = dr.inlet(op.name, area, count)
+        if mouth_scale < 1.0:
+            inlet_el = replace(inlet_el, k=inlet_el.k / (mouth_scale**2))
+        branch: list[dr.Element] = [inlet_el]
+        t_wall = _known_face_thickness(spec, ch, op.face, end)
+        if t_wall is not None and t_wall > 0.0:
+            branch.append(dr.duct(f"{op.name} passage", "room", w, h, t_wall, count, rnd=rnd))
+        if op.z_foot is not None:
+            z_in = _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end) + 0.5 * h
+            branch.append(dr.column(f"{op.name} to {zone_name}", zone_name, z_floor - z_in))
+        branches.append(branch)
+    if not branches:
+        return [], errors
+    return _parallel_group(f"{ch.name} air intakes", branches), errors
+
+
+def _inter_chamber_flue_info(
+    spec: KilnSpec,
+    ch_a: ChamberSpec,
+    ch_b: ChamberSpec,
+    bw: WallSpec | None,
+    end: BandEnd,
+) -> tuple[int, float, float, float, bool, float | None] | None:
+    """Return ``(count, w, h, area, rnd, z_foot)`` for sized flues between two chambers."""
+    pair = {ch_a.name, ch_b.name}
+    flue_roles = {"flue", "exit-flue", "inlet-flue"}
+    for op in spec.openings:
+        roles = {op.role, *op.also}
+        if not (roles & flue_roles):
+            continue
+        if set(op.joins) == pair or (bw is not None and op.host == bw.name):
+            count, w, h, area, rnd = _opening_dims(spec, op, end)
+            zf = (
+                _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end)
+                if op.z_foot is not None
+                else None
+            )
+            return count, w, h, area, rnd, zf
+    for fl in spec.flues:
+        if set(fl.joins) == pair:
+            count, w, h, area, rnd = _flue_dims(spec, fl, end)
+            zf = (
+                _band_val(fl.z_floor, f"{spec.id}.{fl.name}.z_floor", end)
+                if fl.z_floor is not None
+                else None
+            )
+            return count, w, h, area, rnd, zf
+    return None
+
+
+def _chimney_dims(
+    spec: KilnSpec, cm: ChimneySpec, z_last_floor: float, end: BandEnd
+) -> tuple[float, float, float, float, float, bool, int]:
+    """Return ``(z_base, z_top, cw, cd, area, rnd, count)`` for a ``ChimneySpec``."""
+    z_base = (
+        _band_val(cm.z_foot, f"{spec.id}.{cm.name}.z_foot", end)
+        if cm.z_foot is not None
+        else z_last_floor
+    )
+    if cm.height is not None:
+        h_cm = _band_val(cm.height, f"{spec.id}.{cm.name}.height", end)
+        z_top = z_base + h_cm
+    elif cm.z_top is not None:
+        z_top = _band_val(cm.z_top, f"{spec.id}.{cm.name}.z_top", end)
+    else:
+        raise HeatNotModelledError(f"{spec.id}.{cm.name}.height: chimney height is missing")
+
+    if not cm.sections:
+        raise HeatNotModelledError(f"{spec.id}.{cm.name}.sections: chimney sections are missing")
+    sec = cm.sections[0]
+    prefix = f"{spec.id}.{cm.name}.{sec.name}"
+    cnt = round(_band_val(sec.count, f"{prefix}.count", end)) if sec.count is not None else 1
+    if sec.diameter is not None:
+        dia = _band_val(sec.diameter, f"{prefix}.diameter", end)
+        return z_base, z_top, dia, dia, math.pi * (dia / 2.0) ** 2, True, cnt
+    if sec.width is not None and sec.depth is not None:
+        cw = _band_val(sec.width, f"{prefix}.width", end)
+        cd = _band_val(sec.depth, f"{prefix}.depth", end)
+        return z_base, z_top, cw, cd, cw * cd, False, cnt
+    if sec.area is not None:
+        area = _band_val(sec.area, f"{prefix}.area", end)
+        side = math.sqrt(area)
+        return z_base, z_top, side, side, area, False, cnt
+    raise HeatNotModelledError(f"{prefix}: chimney section width/depth/diameter/area is missing")
+
+
+def draft_path_from_spec(
+    spec: KilnSpec,
+    *,
+    stage: int | None = None,
+    mouth_open: float = 1.0,
+    end: BandEnd = "point",
+    segments: int = 1,
+) -> dr.Path:
+    """Build a ``v2/heat/draft.Path`` directly from a ``KilnSpec`` without ``kilndesigner.model``.
+
+    Raises :class:`HeatNotModelledError` with an explicit missing reason when required intake
+    areas, chimney geometry, or unbounded bands prevent constructing a complete path.
+    """
+    draft_kinds = spec.firing.draft_kinds if spec.firing is not None else ()
+    if spec.elements and not spec.burners and not spec.fireboxes:
+        raise HeatNotModelledError(f"{spec.id}: an electric kiln draws no air for its heat")
+    if "none" in draft_kinds:
+        raise HeatNotModelledError(f"{spec.id}: no-draft kiln draws no draft path")
+    if not draft_kinds and not spec.chimneys:
+        raise HeatNotModelledError(f"{spec.id}: firing.draft_kinds and chimneys are both missing")
+    if spec.burners and (spec.fireboxes or spec.oil_drips):
+        raise HeatNotModelledError(f"{spec.id}: one kind of heat at a time: burners or fireboxes")
+    if not 0.0 <= mouth_open <= 1.0:
+        raise HeatNotModelledError(f"{spec.id}: mouth_open must lie in [0, 1], got {mouth_open}")
+    if not spec.chambers:
+        raise HeatNotModelledError(f"{spec.id}: spec defines no chambers")
+    if segments < 1 or (segments > 1 and len(spec.chambers) > 1):
+        raise HeatNotModelledError(
+            f"{spec.id}: segments={segments} only supported for single-chamber kilns"
+        )
+
+    chambers = list(spec.chambers)
+    n_ch = len(chambers)
+    n_nodes = segments if n_ch == 1 else n_ch
+    if stage is not None and not 0 <= stage < n_nodes:
+        raise HeatNotModelledError(f"{spec.id}: stage {stage} out of range for {n_nodes} zone(s)")
+
+    t_room = (
+        _band_val(spec.site.ambient, f"{spec.id}.site.ambient", end)
+        if spec.site is not None and spec.site.ambient is not None
+        else DEFAULT_AMBIENT_K
+    )
+    elev = (
+        _band_val(spec.site.elevation, f"{spec.id}.site.elevation", end)
+        if spec.site is not None and spec.site.elevation is not None
+        else None
+    )
+    pressure = float(ATMOSPHERE_1976(elev).P) if elev is not None else gas.ATM
+
+    def z_name(k: int) -> str:
+        return f"chamber {k + 1}" if n_nodes > 1 else "chamber"
+
+    climb_slope = _band_val(spec.climb, f"{spec.id}.climb", end) if spec.climb is not None else 0.0
+    notes: list[str] = []
+    left_out: list[str] = []
+    alias_pairs: list[tuple[str, str]] = []
+    seg_rise = 0.0
+
+    if n_ch == 1:
+        ch0 = chambers[0]
+        z_f0 = (
+            _band_val(ch0.z_floor, f"{spec.id}.{ch0.name}.z_floor", end)
+            if ch0.z_floor is not None
+            else 0.0
+        )
+        tube_len = (
+            _band_val(ch0.length, f"{spec.id}.{ch0.name}.length", end)
+            if ch0.length is not None
+            else 0.0
+        )
+        if climb_slope > 0.0 and ch0.length is None:
+            raise HeatNotModelledError(
+                f"{spec.id}.{ch0.name}.length: sloped tube length is required for climb rise"
+            )
+        seg_rise = tube_len * climb_slope / n_nodes
+        z_floors = [z_f0 + k * seg_rise for k in range(n_nodes)]
+    else:
+        x_lo, _, _ = _chamber_x_positions(spec, end)
+        z_floors = [
+            _chamber_floor_z(spec, k, x_lo[k], x_lo[0], climb_slope, end) for k in range(n_ch)
+        ]
+
+    inlet_roles = {"air-inlet", "mouth", "burner-port"}
+    intake_ops = [
+        op for op in spec.openings if op.role in inlet_roles or bool(set(op.also) & inlet_roles)
+    ]
+    by_ch: dict[str, list[OpeningSpec]] = {c.name: [] for c in chambers}
+    for op in intake_ops:
+        tgt = _op_chamber_target(spec, op)
+        if tgt is not None:
+            by_ch[tgt].append(op)
+
+    front_active = stage is None or mouth_open > 0.0
+    els: list[dr.Element] = []
+    if front_active:
+        front_scale = mouth_open if stage is not None else 1.0
+        front_els, front_errs = _intake_branches(
+            spec,
+            by_ch[chambers[0].name],
+            chambers[0],
+            z_name(0),
+            z_floors[0],
+            end,
+            mouth_scale=front_scale,
+        )
+        if not front_els:
+            detail = f" ({'; '.join(front_errs)})" if front_errs else ""
+            raise HeatNotModelledError(
+                f"{spec.id}: front air intake area/count is missing or unbounded{detail}"
+            )
+        els.extend(front_els)
+        for fb in spec.fireboxes:
+            if chambers[0].name not in fb.fires and fb.within != chambers[0].name:
+                continue
+            z_fb = fb.grate_z if fb.grate_z is not None else fb.z_floor
+            if z_fb is not None and math.isfinite(z_fb.point):
+                dz_fb = z_floors[0] - _band_val(z_fb, f"{spec.id}.{fb.name}.z_floor", end)
+                if abs(dz_fb) > 1e-9:
+                    els.append(dr.column(f"{fb.name} rise", "firebox", dz_fb))
+                    alias_pairs.append(("firebox", z_name(0)))
+                    break
+    else:
+        notes.append("the front's intakes closed for the stage")
+
+    # Series traversal across chambers or segments
+    for k in range(n_nodes):
+        ch_k = chambers[0] if n_ch == 1 else chambers[k]
+        if stage == k and (k > 0 or not front_active):
+            side_ops = by_ch[ch_k.name] if n_ch > 1 else ([] if k > 0 else by_ch[ch_k.name])
+            side_els, side_errs = _intake_branches(
+                spec, side_ops, ch_k, z_name(k), z_floors[k], end, mouth_scale=1.0
+            )
+            if side_els and front_active:
+                els = _parallel_group(
+                    f"chamber {k + 1}'s air inlets beside the front's path",
+                    [els, side_els],
+                )
+            elif side_els:
+                els = list(side_els)
+            elif not front_active:
+                detail = f" ({'; '.join(side_errs)})" if side_errs else ""
+                raise HeatNotModelledError(
+                    f"{spec.id}: chamber {k + 1} has no sized side air inlets with fire mouth "
+                    f"shut{detail}"
+                )
+
+        if n_ch == 1 and climb_slope > 0.0 and (front_active or (stage is not None and k >= stage)):
+            els.append(dr.column(f"{z_name(k)}, climb", z_name(k), seg_rise))
+        elif n_ch > 1 and k < n_ch - 1 and (front_active or (stage is not None and k >= stage)):
+            nxt = chambers[k + 1]
+            bw = _find_between_wall(spec, ch_k.name, nxt.name)
+            fl_info = _inter_chamber_flue_info(spec, ch_k, nxt, bw, end)
+            if fl_info is not None:
+                f_cnt, fw, fh, fa, _, z_foot = fl_info
+                z_flue = (z_foot + 0.5 * fh) if z_foot is not None else (z_floors[k + 1] + 0.5 * fh)
+                els.append(dr.column(f"{z_name(k)} to flues", z_name(k), z_flue - z_floors[k]))
+                if bw is not None and ch_k.width is not None and ch_k.z_top is not None:
+                    t_wall = _between_thickness(spec, ch_k, nxt, bw, end)
+                    app_w = _band_val(ch_k.width, f"{spec.id}.{ch_k.name}.width", end)
+                    app_h = _band_val(ch_k.z_top, f"{spec.id}.{ch_k.name}.z_top", end) - z_floors[k]
+                    jet, rub = dr.gaps(
+                        f"flues {k + 1}-{k + 2}", z_name(k), f_cnt, fw, fh, t_wall, app_w * app_h
+                    )
+                    els.extend([jet, rub])
+                else:
+                    els.append(dr.entrance(f"flues {k + 1}-{k + 2} in", z_name(k), fa, f_cnt))
+                    els.append(dr.outlet(f"flues {k + 1}-{k + 2} out", z_name(k), fa, f_cnt))
+                els.append(
+                    dr.column(
+                        f"{z_name(k + 1)} from flues", z_name(k + 1), z_floors[k + 1] - z_flue
+                    )
+                )
+            else:
+                els.append(dr.column(f"{z_name(k)} step", z_name(k), z_floors[k + 1] - z_floors[k]))
+                left_out.append(f"flues between {ch_k.name} and {nxt.name}")
+
+    # Exits and chimney
+    last = n_nodes - 1
+    last_ch = chambers[-1]
+    last_zone = z_name(last)
+    last_z = z_floors[last] + (seg_rise if n_ch == 1 and climb_slope > 0.0 else 0.0)
+    last_rf = spec.roofs_over(last_ch.name)[0] if spec.roofs_over(last_ch.name) else None
+
+    exit_roles = {"exit-flue", "flue"}
+    last_exits = [
+        op
+        for op in spec.openings
+        if (op.role in exit_roles or bool(set(op.also) & exit_roles))
+        and (
+            op.host == last_ch.name
+            or (last_rf is not None and op.host == last_rf.name)
+            or last_ch.name in op.joins
+            or (op.host is not None and op.host.startswith("wall-") and last_ch.name in op.joins)
+        )
+    ]
+
+    if spec.chimneys:
+        cm = spec.chimneys[0]
+        z_base, z_top, cw, cd, ca, rnd, c_cnt = _chimney_dims(spec, cm, last_z, end)
+        alias_pairs.append(("stack", last_zone))
+        if last_exits:
+            exit_branches: list[list[dr.Element]] = []
+            exit_errs: list[str] = []
+            for op in last_exits:
+                try:
+                    e_cnt, ew, eh, ea, ernd = _opening_dims(spec, op, end)
+                except HeatNotModelledError as exc:
+                    exit_errs.append(str(exc))
+                    continue
+                z_ex = (
+                    _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end) + 0.5 * eh
+                    if op.z_foot is not None
+                    else last_z + 0.5 * eh
+                )
+                b_els: list[dr.Element] = [
+                    dr.column(f"{last_zone} to {op.name}", last_zone, z_ex - last_z),
+                    dr.entrance(f"{op.name} entrance", last_zone, ea, e_cnt),
+                ]
+                t_ex = _known_face_thickness(spec, last_ch, op.face, end)
+                if t_ex is not None and t_ex > 0.0:
+                    b_els.append(
+                        dr.duct(f"{op.name} passage", last_zone, ew, eh, t_ex, e_cnt, rnd=ernd)
+                    )
+                b_els.append(
+                    dr.expansion(f"{op.name} into stack", "stack", ea, ca * c_cnt / e_cnt, e_cnt)
+                )
+                b_els.append(dr.column("to stack base", "stack", z_base - z_ex))
+                exit_branches.append(b_els)
+            if not exit_branches:
+                raise HeatNotModelledError(
+                    f"{spec.id}: exit flue geometry missing ({'; '.join(exit_errs)})"
+                )
+            els.extend(_parallel_group("exit flues", exit_branches))
+        elif cm.rises_from == last_ch.name:
+            els.append(dr.column(f"{last_zone} to {cm.name}", last_zone, z_base - last_z))
+            els.append(dr.entrance(f"{cm.name} base", "stack", ca, c_cnt))
+        else:
+            raise HeatNotModelledError(
+                f"{spec.id}: exit flues from {last_ch.name!r} into {cm.name!r} are missing"
+            )
+        tall = max(z_top - z_base, 0.0)
+        els.append(dr.column(cm.name, "stack", tall))
+        els.append(dr.duct(cm.name, "stack", cw, cd, tall, c_cnt, rnd=rnd))
+        els.append(dr.outlet(f"{cm.name} top", "stack", ca, c_cnt))
+    else:
+        last_rf_req = _roof_for_chamber(spec, last_ch)
+        last_geom = geometry_summary_from_spec(spec, last_ch.name)
+        if last_geom.roof_form == "open":
+            lid_info = _partial_lid_spec(spec, last_rf_req)
+            if lid_info is not None:
+                share, _, _ = lid_info
+                if share >= 1.0 - 1e-12:
+                    raise HeatNotModelledError(
+                        f"{spec.id}.{last_rf_req.name}: cover_share=1.0 leaves no open "
+                        "exhaust aperture"
+                    )
+                exhaust_area = last_geom.floor_area * (1.0 - share)
+                ex_name = "exhaust port"
+            else:
+                exhaust_area = last_geom.floor_area
+                ex_name = "open top"
+            els.append(dr.column(f"{last_zone} to {ex_name}", last_zone, last_geom.height))
+            els.append(dr.outlet(ex_name, last_zone, exhaust_area, 1))
+        elif "up" in draft_kinds:
+            if not last_exits:
+                raise HeatNotModelledError(
+                    f"{spec.id}: updraft exit flues for {last_ch.name!r} are missing"
+                )
+            up_branches: list[list[dr.Element]] = []
+            up_errs: list[str] = []
+            for op in last_exits:
+                try:
+                    e_cnt, ew, eh, ea, ernd = _opening_dims(spec, op, end)
+                except HeatNotModelledError as exc:
+                    up_errs.append(str(exc))
+                    continue
+                z_ex = (
+                    _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end) + 0.5 * eh
+                    if op.z_foot is not None
+                    else last_z + last_geom.height
+                )
+                b_up: list[dr.Element] = [
+                    dr.column(f"{last_zone} to {op.name}", last_zone, z_ex - last_z),
+                    dr.entrance(f"{op.name} entrance", last_zone, ea, e_cnt),
+                ]
+                t_ex = _known_face_thickness(spec, last_ch, op.face or "roof", end)
+                if t_ex is not None and t_ex > 0.0:
+                    b_up.append(
+                        dr.duct(f"{op.name} passage", last_zone, ew, eh, t_ex, e_cnt, rnd=ernd)
+                    )
+                b_up.append(dr.outlet(f"{op.name} to room", last_zone, ea, e_cnt))
+                up_branches.append(b_up)
+            if not up_branches:
+                raise HeatNotModelledError(
+                    f"{spec.id}: updraft exit flue area/count missing ({'; '.join(up_errs)})"
+                )
+            els.extend(_parallel_group("updraft exits", up_branches))
+        else:
+            raise HeatNotModelledError(f"{spec.id}: chimney is missing from KilnSpec")
+
+    merged = tuple(_merge_columns(els))
+    step = Step(
+        name="Direct draft path",
+        value=f"{len(merged)} element(s) across {n_nodes} zone(s)",
+        reference="KilnSpec direct builder; Idelchik hydraulic resistance (draft.py)",
+        note="; ".join(notes) if notes else None,
+    )
+    return dr.Path(
+        elements=merged,
+        t_room=t_room,
+        pressure=pressure,
+        rough=dr.ROUGH,
+        steps=(step,),
+        alias=tuple(dict.fromkeys(alias_pairs)),
+        left_out=tuple(dict.fromkeys(left_out)),
+    )
+
+
+# --- Multi-chamber & sloped-tube ZoneModel builder -----------------------------------------------
+
+
+def _sail_dome_tris(
+    x0: float,
+    x1: float,
+    y0: float,
+    y1: float,
+    z0: float,
+    z1: float,
+    h: float,
+    rise: float,
+    n_grid: int = 8,
+) -> tuple[list[Tri], list[Tri], list[Tri], list[Tri], list[Tri]]:
+    """Watertight sail dome triangles + 4 gable fans over a possibly sloped rectangle."""
+    lx, ly = x1 - x0, y1 - y0
+    hx, hy = 0.5 * lx, 0.5 * ly
+    xm, ym = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+    r_sph = (hx * hx + hy * hy + rise * rise) / (2.0 * rise)
+    zc_off = h + rise - r_sph
+
+    def z_at(x: float, y: float) -> float:
+        t = (x - x0) / lx if lx > 0 else 0.0
+        zb = z0 + (z1 - z0) * t
+        u, v = x - xm, y - ym
+        return zb + zc_off + math.sqrt(max(0.0, r_sph * r_sph - u * u - v * v))
+
+    xs = np.linspace(x0, x1, n_grid + 1)
+    ys = np.linspace(y0, y1, n_grid + 1)
+    roof: list[Tri] = []
+    for i in range(n_grid):
+        for j in range(n_grid):
+            xa, xb = float(xs[i]), float(xs[i + 1])
+            ya, yb = float(ys[j]), float(ys[j + 1])
+            roof.extend(
+                _quad(
+                    (xa, ya, z_at(xa, ya)),
+                    (xa, yb, z_at(xa, yb)),
+                    (xb, yb, z_at(xb, yb)),
+                    (xb, ya, z_at(xb, ya)),
+                )
+            )
+
+    left_g: list[Tri] = []
+    right_g: list[Tri] = []
+    for i in range(n_grid):
+        xa, xb = float(xs[i]), float(xs[i + 1])
+        za_b = z0 + (z1 - z0) * (xa - x0) / lx + h
+        zb_b = z0 + (z1 - z0) * (xb - x0) / lx + h
+        if i == 0:
+            left_g.append([(xa, y1, za_b), (xb, y1, zb_b), (xb, y1, z_at(xb, y1))])
+            right_g.append([(xa, y0, za_b), (xb, y0, z_at(xb, y0)), (xb, y0, zb_b)])
+        elif i == n_grid - 1:
+            left_g.append([(xa, y1, za_b), (xb, y1, zb_b), (xa, y1, z_at(xa, y1))])
+            right_g.append([(xa, y0, za_b), (xa, y0, z_at(xa, y0)), (xb, y0, zb_b)])
+        else:
+            left_g.extend(
+                _quad(
+                    (xa, y1, za_b), (xb, y1, zb_b), (xb, y1, z_at(xb, y1)), (xa, y1, z_at(xa, y1))
+                )
+            )
+            right_g.extend(
+                _quad(
+                    (xa, y0, za_b), (xa, y0, z_at(xa, y0)), (xb, y0, z_at(xb, y0)), (xb, y0, zb_b)
+                )
+            )
+
+    front_g: list[Tri] = []
+    back_g: list[Tri] = []
+    for j in range(n_grid):
+        ya, yb = float(ys[j]), float(ys[j + 1])
+        if j == 0:
+            front_g.append([(x0, ya, z0 + h), (x0, yb, z0 + h), (x0, yb, z_at(x0, yb))])
+            back_g.append([(x1, ya, z1 + h), (x1, yb, z_at(x1, yb)), (x1, yb, z1 + h)])
+        elif j == n_grid - 1:
+            front_g.append([(x0, ya, z0 + h), (x0, yb, z0 + h), (x0, ya, z_at(x0, ya))])
+            back_g.append([(x1, ya, z1 + h), (x1, ya, z_at(x1, ya)), (x1, yb, z1 + h)])
+        else:
+            front_g.extend(
+                _quad(
+                    (x0, ya, z0 + h),
+                    (x0, yb, z0 + h),
+                    (x0, yb, z_at(x0, yb)),
+                    (x0, ya, z_at(x0, ya)),
+                )
+            )
+            back_g.extend(
+                _quad(
+                    (x1, ya, z1 + h),
+                    (x1, ya, z_at(x1, ya)),
+                    (x1, yb, z_at(x1, yb)),
+                    (x1, yb, z1 + h),
+                )
+            )
+
+    return roof, left_g, right_g, front_g, back_g
+
+
+def _carved_wall_quads(
+    x: float,
+    hy: float,
+    z_bot: float,
+    z_top: float,
+    holes: Sequence[tuple[float, float, float, float]],
+    inward_sign: float,
+) -> list[Tri]:
+    """Build planar end wall at ``x`` with rectangular flue holes ``(y_lo, y_hi, z_lo, z_hi)``."""
+
+    def oriented_rect(ya: float, yb: float, za: float, zb: float) -> list[Tri]:
+        if inward_sign > 0:  # +x normal (front wall)
+            return _quad((x, ya, za), (x, yb, za), (x, yb, zb), (x, ya, zb))
+        return _quad((x, ya, za), (x, ya, zb), (x, yb, zb), (x, yb, za))
+
+    if not holes:
+        return oriented_rect(-hy, hy, z_bot, z_top)
+
+    tris: list[Tri] = []
+    zf_lo = holes[0][2]
+    zf_hi = holes[0][3]
+    if zf_lo > z_bot + 1e-9:
+        tris.extend(oriented_rect(-hy, hy, z_bot, zf_lo))
+    if z_top > zf_hi + 1e-9:
+        tris.extend(oriented_rect(-hy, hy, zf_hi, z_top))
+    y_cur = -hy
+    for y_lo, y_hi, _, _ in holes:
+        if y_lo > y_cur + 1e-9:
+            tris.extend(oriented_rect(y_cur, y_lo, zf_lo, zf_hi))
+        y_cur = y_hi
+    if hy > y_cur + 1e-9:
+        tris.extend(oriented_rect(y_cur, hy, zf_lo, zf_hi))
+    return tris
+
+
+def _flue_tunnel_tris(
+    x0: float, x1: float, holes: Sequence[tuple[float, float, float, float]]
+) -> list[Tri]:
+    """Inward-wound tunnel walls for rectangular flues running from ``x0`` to ``x1``."""
+    tris: list[Tri] = []
+    for y0, y1, z0, z1 in holes:
+        tris.extend(_quad((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)))  # bottom (+z)
+        tris.extend(_quad((x0, y0, z1), (x0, y1, z1), (x1, y1, z1), (x1, y0, z1)))  # top (-z)
+        tris.extend(_quad((x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)))  # left (-y)
+        tris.extend(_quad((x0, y0, z0), (x0, y0, z1), (x1, y0, z1), (x1, y0, z0)))  # right (+y)
+    return tris
+
+
+def _resolve_load_bounds(
+    spec: KilnSpec,
+    load: Load,
+    label: str,
+    x_lo: float,
+    x_hi: float,
+    hy: float,
+    z_floor_at_x: Any,
+    z_top_at_x: Any,
+    allow_local_shift: bool,
+) -> tuple[Point3, Point3]:
+    lo = tuple(float(v) for v in load.lo)
+    hi = tuple(float(v) for v in load.hi)
+    if len(lo) != 3 or len(hi) != 3 or any(hi[i] <= lo[i] for i in range(3)):
+        raise HeatNotModelledError(f"{spec.id}: load envelope for {label} must satisfy hi > lo")
+
+    def fits(a: tuple[float, ...], b: tuple[float, ...]) -> bool:
+        z_f = max(z_floor_at_x(a[0]), z_floor_at_x(b[0]))
+        z_t = min(z_top_at_x(a[0]), z_top_at_x(b[0]))
+        return (
+            a[0] >= x_lo - 1e-9
+            and b[0] <= x_hi + 1e-9
+            and a[1] >= -hy - 1e-9
+            and b[1] <= hy + 1e-9
+            and a[2] >= z_f - 1e-9
+            and b[2] <= z_t + 1e-9
+        )
+
+    if fits(lo, hi):
+        return (lo[0], lo[1], lo[2]), (hi[0], hi[1], hi[2])
+
+    if allow_local_shift:
+        xm = 0.5 * (x_lo + x_hi)
+        zf0 = z_floor_at_x(x_lo)
+        shifted_lo = (lo[0] + xm, lo[1], lo[2] + zf0)
+        shifted_hi = (hi[0] + xm, hi[1], hi[2] + zf0)
+        if fits(shifted_lo, shifted_hi):
+            return shifted_lo, shifted_hi
+
+    raise HeatNotModelledError(f"{spec.id}: load envelope {lo}..{hi} lies outside {label}")
+
+
+def _box_chamber_tris(
+    x0: float,
+    x1: float,
+    hy: float,
+    z0: float,
+    z1: float,
+    geom: ChamberGeometry,
+    front_holes: Sequence[tuple[float, float, float, float]] = (),
+    back_holes: Sequence[tuple[float, float, float, float]] = (),
+    *,
+    include_front: bool = True,
+    include_back: bool = True,
+    cover_share: float | None = None,
+) -> dict[str, list[Tri]]:
+    """Build watertight face triangle lists for one box/vault/dome/open chamber or segment."""
+    h = geom.height
+    floor = _quad((x0, -hy, z0), (x1, -hy, z1), (x1, hy, z1), (x0, hy, z0))
+    left = _quad((x0, hy, z0), (x1, hy, z1), (x1, hy, z1 + h), (x0, hy, z0 + h))
+    right = _quad((x0, -hy, z0), (x0, -hy, z0 + h), (x1, -hy, z1 + h), (x1, -hy, z1))
+    front = _carved_wall_quads(x0, hy, z0, z0 + h, front_holes, +1.0) if include_front else []
+    back = _carved_wall_quads(x1, hy, z1, z1 + h, back_holes, -1.0) if include_back else []
+
+    out: dict[str, list[Tri]] = {"floor": floor, "left": left, "right": right}
+    if include_front:
+        out["front"] = front
+    if include_back:
+        out["back"] = back
+
+    lx = x1 - x0
+    if geom.roof_form == "open" and cover_share is not None:
+        if cover_share >= 1.0 - 1e-12:
+            out["shard cover"] = _quad(
+                (x0, -hy, z0 + h), (x0, hy, z0 + h), (x1, hy, z1 + h), (x1, -hy, z1 + h)
+            )
+        else:
+            xs = x0 + cover_share * lx
+            zs = z0 + cover_share * (z1 - z0)
+            out["shard cover"] = _quad(
+                (x0, -hy, z0 + h), (x0, hy, z0 + h), (xs, hy, zs + h), (xs, -hy, zs + h)
+            )
+            out["exhaust port"] = _quad(
+                (xs, -hy, zs + h), (xs, hy, zs + h), (x1, hy, z1 + h), (x1, -hy, z1 + h)
+            )
+        return out
+
+    roof: list[Tri] = []
+    if geom.roof_form == "dome" and geom.roof_rise > 0.0:
+        roof, lg, rg, fg, bg = _sail_dome_tris(x0, x1, -hy, hy, z0, z1, h, geom.roof_rise)
+        left.extend(lg)
+        right.extend(rg)
+        if include_front:
+            front.extend(fg)
+        if include_back:
+            back.extend(bg)
+    elif geom.roof_form == "vault" and geom.roof_rise > 0.0:
+        if geom.roof_spans == "along":
+            arc = _arch_profile(lx, h, geom.roof_rise)
+            xm = 0.5 * (x0 + x1)
+            zm = 0.5 * (z0 + z1) + h
+            for (u0, dz0), (u1, dz1) in itertools.pairwise(arc):
+                xa, xb = xm + u0, xm + u1
+                za_b = z0 + (z1 - z0) * ((xa - x0) / lx)
+                zb_b = z0 + (z1 - z0) * ((xb - x0) / lx)
+                roof.extend(
+                    _quad(
+                        (xa, -hy, za_b + dz0),
+                        (xa, hy, za_b + dz0),
+                        (xb, hy, zb_b + dz1),
+                        (xb, -hy, zb_b + dz1),
+                    )
+                )
+                if dz0 > h + 1e-12 or dz1 > h + 1e-12:
+                    left.append([(xm, hy, zm), (xb, hy, zb_b + dz1), (xa, hy, za_b + dz0)])
+                    right.append([(xm, -hy, zm), (xa, -hy, za_b + dz0), (xb, -hy, zb_b + dz1)])
+        else:
+            arc = _arch_profile(2.0 * hy, h, geom.roof_rise)
+            for (y0, dz0), (y1, dz1) in itertools.pairwise(arc):
+                roof.extend(
+                    _quad(
+                        (x0, y0, z0 + dz0),
+                        (x0, y1, z0 + dz1),
+                        (x1, y1, z1 + dz1),
+                        (x1, y0, z1 + dz0),
+                    )
+                )
+                if dz0 > h + 1e-12 or dz1 > h + 1e-12:
+                    if include_front:
+                        front.append([(x0, 0.0, z0 + h), (x0, y1, z0 + dz1), (x0, y0, z0 + dz0)])
+                    if include_back:
+                        back.append([(x1, 0.0, z1 + h), (x1, y0, z1 + dz0), (x1, y1, z1 + dz1)])
+    else:
+        roof.extend(_quad((x0, -hy, z0 + h), (x0, hy, z0 + h), (x1, hy, z1 + h), (x1, -hy, z1 + h)))
+
+    roof_key = "open top" if geom.roof_form == "open" else "roof"
+    out[roof_key] = roof
+    return out
+
+
+def series_model_from_spec(
+    spec: KilnSpec,
+    loads: Sequence[Load],
+    *,
+    segments: int = 3,
+    air_ratio: float = 1.1,
+    wood: Wood | gas.Fuel | None = None,
+    wsgg: Literal["bordbar2014", "dorigon2013", "transparent"] = "bordbar2014",
+    n_rays: int = 5_000,
+    seed: int = 20261110,
+    ground_soil: Soil = DRY,
+    emissivity: Emissivity = "nominal",
+    wire: tuple[float, float, int] | None = None,
+    phases: int = 1,
+    earth_duration: float | None = None,
+) -> ZoneModel:
+    """Build a multi-zone ``v2/heat/zone.ZoneModel`` from ``KilnSpec`` for multi-chamber rows
+    or sloped/segmented single tubes (matching ``v2/heat/series.py``)."""
+    if not spec.chambers:
+        raise HeatNotModelledError(f"{spec.id}: spec defines no chambers")
+    n_ch = len(spec.chambers)
+    if n_ch == 1:
+        if segments < 1:
+            raise HeatNotModelledError(f"{spec.id}: segments must be >= 1, got {segments}")
+        if segments == 1:
+            if len(loads) != 1:
+                raise HeatNotModelledError(f"{spec.id}: expected 1 load, got {len(loads)}")
+            return heat_model_from_spec(
+                spec,
+                loads[0],
+                air_ratio=air_ratio,
+                wood=wood,
+                wsgg=wsgg,
+                n_rays=n_rays,
+                seed=seed,
+                ground_soil=ground_soil,
+                emissivity=emissivity,
+                wire=wire,
+                phases=phases,
+                earth_duration=earth_duration,
+            )
+
+    n_zones = segments if n_ch == 1 else n_ch
+    if len(loads) != n_zones:
+        raise HeatNotModelledError(
+            f"{spec.id}: expected {n_zones} loads (one per zone), got {len(loads)}"
+        )
+
+    fuel = fuel_from_spec(spec, wood)
+    t_room = ambient_from_spec(spec)
+    electric = fuel is gas.ELECTRIC
+    prod = gas.still_air(t_room) if electric else gas.products(fuel, air_ratio, t_room)
+    if electric:
+        wsgg = "transparent"
+    grey, pwc, _ = _grey(prod, wsgg)
+    ks = gasrad.grey_ks(grey, pwc)
+
+    under_firebox = any(fb.lies == "under" or "under" in (fb.role or "") for fb in spec.fireboxes)
+    across = spec.firing is not None and "cross" in spec.firing.draft_kinds
+    climb_slope = _point(spec.climb, f"{spec.id}.climb") if spec.climb is not None else 0.0
+
+    ray_zones: list[rays.Zone] = []
+    regions: list[rays.Region] = []
+    gas_names = tuple(f"chamber {k + 1}" for k in range(n_zones))
+    zone_bounds: list[tuple[float, float, float, float, float, float]] = []
+    zone_geoms: list[tuple[ChamberSpec, RoofSpec, ChamberGeometry, float, float]] = []
+
+    between_walls: list[WallSpec | None] = []
+    between_holes: list[list[tuple[float, float, float, float]]] = []
+    between_cuts: list[float] = []
+
+    if n_ch == 1:
+        ch0 = spec.chambers[0]
+        rf0 = _roof_for_chamber(spec, ch0)
+        geom0 = geometry_summary_from_spec(spec, ch0.name)
+        if geom0.plan != "rectangle":
+            raise HeatNotModelledError(
+                f"{spec.id}.{ch0.name}: segmented tube requires rectangular plan, "
+                f"got {geom0.plan!r}"
+            )
+        lid0 = _partial_lid_spec(spec, rf0)
+        cov0 = lid0[0] if lid0 is not None else None
+        hx, hy = geom0.length / 2.0, geom0.width / 2.0
+        cuts = [-hx + geom0.length * k / n_zones for k in range(n_zones + 1)]
+        seg_len = geom0.length / n_zones
+        seg_geom = ChamberGeometry(
+            chamber_name=geom0.chamber_name,
+            plan=geom0.plan,
+            length=seg_len,
+            width=geom0.width,
+            diameter=None,
+            sides=None,
+            height=geom0.height,
+            roof_form=geom0.roof_form,
+            roof_rise=geom0.roof_rise,
+            roof_spans=geom0.roof_spans,
+            floor_area=seg_len * geom0.width,
+            volume=geom0.volume / n_zones,
+            on_ground=geom0.on_ground,
+            shell_emissivity=geom0.shell_emissivity,
+            ambient_k=geom0.ambient_k,
+            elevation_m=geom0.elevation_m,
+        )
+        for k in range(n_zones):
+            x0, x1 = cuts[k], cuts[k + 1]
+            # Segment along straight tube frame for exact radiation view factors;
+            # climb slope is honoured on draft column and floor metadata.
+            box_geom = replace(
+                seg_geom,
+                roof_rise=0.0 if geom0.roof_spans == "along" else geom0.roof_rise,
+            )
+            tris_map = _box_chamber_tris(
+                x0,
+                x1,
+                hy,
+                0.0,
+                0.0,
+                box_geom,
+                include_front=(k == 0),
+                include_back=(k == n_zones - 1),
+                cover_share=cov0,
+            )
+            if geom0.roof_form == "vault" and geom0.roof_rise > 0.0 and geom0.roof_spans == "along":
+                full_arc = _arch_profile(
+                    geom0.length, geom0.height, geom0.roof_rise, n_seg=24 * n_zones
+                )
+                sub_arc = full_arc[k * 24 : (k + 1) * 24 + 1]
+                roof_tris: list[Tri] = []
+                for (xa, za), (xb, zb) in itertools.pairwise(sub_arc):
+                    roof_tris.extend(
+                        _quad((xa, -hy, za), (xa, hy, za), (xb, hy, zb), (xb, -hy, zb))
+                    )
+                    if za > geom0.height + 1e-12 or zb > geom0.height + 1e-12:
+                        tris_map["left"].extend(
+                            _quad(
+                                (xa, hy, geom0.height),
+                                (xb, hy, geom0.height),
+                                (xb, hy, zb),
+                                (xa, hy, za),
+                            )
+                        )
+                        tris_map["right"].extend(
+                            _quad(
+                                (xa, -hy, geom0.height),
+                                (xa, -hy, za),
+                                (xb, -hy, zb),
+                                (xb, -hy, geom0.height),
+                            )
+                        )
+                tris_map["roof"] = roof_tris
+            for base_face, tris in tris_map.items():
+                ray_zones.append(
+                    rays.Zone(f"{base_face} {k + 1}", np.asarray(tris, dtype=np.float64))
+                )
+            rx0 = -BIG_REGION if k == 0 else x0
+            rx1 = BIG_REGION if k == n_zones - 1 else x1
+            regions.append(
+                rays.Region(k, (rx0, -BIG_REGION, -BIG_REGION), (rx1, BIG_REGION, BIG_REGION))
+            )
+            zone_bounds.append((x0, x1, hy, 0.0, 0.0, seg_geom.volume))
+            zone_geoms.append((ch0, rf0, seg_geom, 0.0, 0.0))
+    else:
+        for ch in spec.chambers:
+            if ch.within:
+                raise HeatNotModelledError(
+                    f"{spec.id}.{ch.name}: nested chamber within {ch.within} is not a series row"
+                )
+        for ch in spec.chambers:
+            geom = geometry_summary_from_spec(spec, ch.name)
+            if geom.plan != "rectangle":
+                raise HeatNotModelledError(
+                    f"{spec.id}.{ch.name}: multi-chamber series requires rectangular chambers, "
+                    f"got {geom.plan!r}"
+                )
+        x_lo, x_hi, _ = _chamber_x_positions(spec, "point")
+        z_lo: list[float] = []
+        z_hi: list[float] = []
+        geoms: list[ChamberGeometry] = []
+        roofs_list: list[RoofSpec] = []
+        for k, ch in enumerate(spec.chambers):
+            geom = geometry_summary_from_spec(spec, ch.name)
+            rf = _roof_for_chamber(spec, ch)
+            geoms.append(geom)
+            roofs_list.append(rf)
+            zf0 = _chamber_floor_z(spec, k, x_lo[k], x_lo[0], climb_slope, "point")
+            z_lo.append(zf0)
+            if (
+                ch.floor_stretches
+                and ch.floor_stretches[0].z is not None
+                and ch.floor_stretches[0].z_end is not None
+            ):
+                zf_start = _point(ch.floor_stretches[0].z, f"{spec.id}.{ch.name}.floor.z")
+                zf_end = _point(ch.floor_stretches[0].z_end, f"{spec.id}.{ch.name}.floor.z_end")
+                zf1 = zf0 + (zf_end - zf_start)
+            elif ch.floor_surface == "sloped" and climb_slope > 0.0:
+                zf1 = zf0 + geom.length * climb_slope
+            else:
+                zf1 = zf0
+            z_hi.append(zf1)
+
+        for k in range(n_ch - 1):
+            ch_a, ch_b = spec.chambers[k], spec.chambers[k + 1]
+            bw = _find_between_wall(spec, ch_a.name, ch_b.name)
+            between_walls.append(bw)
+            between_cuts.append(0.5 * (x_hi[k] + x_lo[k + 1]))
+            fl_info = _inter_chamber_flue_info(spec, ch_a, ch_b, bw, "point")
+            holes: list[tuple[float, float, float, float]] = []
+            if fl_info is not None:
+                cnt, fw, fh, _, _, z_foot = fl_info
+                w_min = min(geoms[k].width, geoms[k + 1].width)
+                pitch = w_min / cnt
+                if fw > pitch - 1e-6:
+                    raise HeatNotModelledError(
+                        f"{spec.id}: {cnt} flues of width {fw:.3f} m exceed shared width "
+                        f"{w_min:.3f} m"
+                    )
+                z_shared_lo = max(z_hi[k], z_lo[k + 1])
+                z_shared_hi = min(z_hi[k] + geoms[k].height, z_lo[k + 1] + geoms[k + 1].height)
+                if z_shared_hi - z_shared_lo < fh - 1e-9:
+                    raise HeatNotModelledError(
+                        f"{spec.id}: insufficient flue room ({z_shared_hi - z_shared_lo:.3f} m) "
+                        f"between {ch_a.name!r} and {ch_b.name!r}"
+                    )
+                zf_lo = (
+                    max(z_shared_lo, min(z_foot, z_shared_hi - fh))
+                    if z_foot is not None
+                    else z_shared_lo
+                )
+                zf_hi = zf_lo + fh
+                for j in range(cnt):
+                    ym = -0.5 * w_min + (j + 0.5) * pitch
+                    holes.append((ym - 0.5 * fw, ym + 0.5 * fw, zf_lo, zf_hi))
+            between_holes.append(holes)
+
+        for k, (ch, rf, geom) in enumerate(zip(spec.chambers, roofs_list, geoms, strict=True)):
+            hy = 0.5 * geom.width
+            f_holes = between_holes[k - 1] if k > 0 else ()
+            b_holes = between_holes[k] if k < n_ch - 1 else ()
+            lid_k = _partial_lid_spec(spec, rf)
+            cov_k = lid_k[0] if lid_k is not None else None
+            tris_map = _box_chamber_tris(
+                x_lo[k],
+                x_hi[k],
+                hy,
+                z_lo[k],
+                z_hi[k],
+                geom,
+                front_holes=f_holes,
+                back_holes=b_holes,
+                cover_share=cov_k,
+            )
+            for base_face, tris in tris_map.items():
+                ray_zones.append(
+                    rays.Zone(f"{base_face} {k + 1}", np.asarray(tris, dtype=np.float64))
+                )
+            if k > 0 and between_holes[k - 1]:
+                t_in = _flue_tunnel_tris(between_cuts[k - 1], x_lo[k], between_holes[k - 1])
+                ray_zones.append(rays.Zone(f"flues {k + 1} in", np.asarray(t_in, dtype=np.float64)))
+            if k < n_ch - 1 and between_holes[k]:
+                t_out = _flue_tunnel_tris(x_hi[k], between_cuts[k], between_holes[k])
+                ray_zones.append(rays.Zone(f"flues {k + 1}", np.asarray(t_out, dtype=np.float64)))
+            rx0 = -BIG_REGION if k == 0 else between_cuts[k - 1]
+            rx1 = BIG_REGION if k == n_ch - 1 else between_cuts[k]
+            regions.append(
+                rays.Region(k, (rx0, -BIG_REGION, -BIG_REGION), (rx1, BIG_REGION, BIG_REGION))
+            )
+            zone_bounds.append((x_lo[k], x_hi[k], hy, z_lo[k], z_hi[k], geom.volume))
+            zone_geoms.append((ch, rf, geom, z_lo[k], z_hi[k]))
+
+    # Resolve and validate loads
+    settings: list[Setting] = []
+    setting_boxes: list[rays.Zone] = []
+    settings_vol = 0.0
+    for k, load in enumerate(loads):
+        x0, x1, hy, z0, z1, _ = zone_bounds[k]
+        ch, _, geom, _, _ = zone_geoms[k]
+
+        def z_fl(
+            x: float, x0_: float = x0, x1_: float = x1, z0_: float = z0, z1_: float = z1
+        ) -> float:
+            t = (x - x0_) / (x1_ - x0_) if x1_ > x0_ else 0.0
+            return z0_ + (z1_ - z0_) * t
+
+        def z_tp(
+            x: float,
+            x0_: float = x0,
+            x1_: float = x1,
+            z0_: float = z0,
+            z1_: float = z1,
+            h_: float = geom.height + geom.roof_rise,
+        ) -> float:
+            t = (x - x0_) / (x1_ - x0_) if x1_ > x0_ else 0.0
+            return z0_ + (z1_ - z0_) * t + h_
+
+        s_lo, s_hi = _resolve_load_bounds(
+            spec,
+            load,
+            gas_names[k],
+            x0,
+            x1,
+            hy,
+            z_fl,
+            z_tp,
+            allow_local_shift=(n_ch > 1),
+        )
+        s_name = f"setting {k + 1}"
+        gap = float(getattr(load, "gap", src.SETTING_GAP[1]))
+        settings.append(
+            Setting(
+                float(load.mass),
+                float(load.emissivity),
+                s_lo,
+                s_hi,
+                fired_clay(),
+                str(load.reference),
+                s_name,
+                k,
+                gap,
+            )
+        )
+        setting_boxes.append(rays.box_zone(s_name, s_lo, s_hi))
+        settings_vol += rays.box_volume(s_lo, s_hi)
+
+    total_vol = max(sum(b[5] for b in zone_bounds) - settings_vol, 1e-6)
+    traced = rays.trace(
+        [*ray_zones, *setting_boxes],
+        (),
+        rays=n_rays,
+        seed=seed,
+        volume=total_vol,
+        regions=regions,
+        gas=gas_names,
+        ks=ks,
+    )
+    exchange = gasrad.exchange_zones(traced, grey, pwc)
+    area_map = {n: float(a) for n, a in zip(traced.names, traced.areas, strict=True)}
+
+    faces: list[Face] = []
+    openings: list[Opening] = []
+    extra_steps: list[Step] = []
+
+    for k in range(n_zones):
+        ch, rf, geom, _, _ = zone_geoms[k]
+        tag = f" {k + 1}"
+        for base_face in (
+            "floor",
+            "left",
+            "right",
+            "roof",
+            "open top",
+            "shard cover",
+            "exhaust port",
+        ):
+            surf_name = f"{base_face}{tag}"
+            if surf_name not in area_map:
+                continue
+            _append_lid_or_wall(
+                spec,
+                ch,
+                rf,
+                geom,
+                base_face,
+                surf_name,
+                f"exhaust port{tag}",
+                area_map,
+                zone_idx=k,
+                t_room=t_room,
+                ground_soil=ground_soil,
+                emissivity=emissivity,
+                under_firebox=under_firebox,
+                allow_ground=False,
+                earth_duration=earth_duration,
+                faces=faces,
+                openings=openings,
+                extra_steps=extra_steps,
+            )
+        if k == 0:
+            _append_lid_or_wall(
+                spec,
+                ch,
+                rf,
+                geom,
+                "front",
+                "front 1",
+                "exhaust port 1",
+                area_map,
+                zone_idx=0,
+                t_room=t_room,
+                ground_soil=ground_soil,
+                emissivity=emissivity,
+                under_firebox=under_firebox,
+                allow_ground=False,
+                earth_duration=earth_duration,
+                faces=faces,
+                openings=openings,
+                extra_steps=extra_steps,
+            )
+        if k == n_zones - 1:
+            _append_lid_or_wall(
+                spec,
+                ch,
+                rf,
+                geom,
+                "back",
+                f"back {n_zones}",
+                f"exhaust port {n_zones}",
+                area_map,
+                zone_idx=k,
+                t_room=t_room,
+                ground_soil=ground_soil,
+                emissivity=emissivity,
+                under_firebox=under_firebox,
+                allow_ground=False,
+                earth_duration=earth_duration,
+                faces=faces,
+                openings=openings,
+                extra_steps=extra_steps,
+            )
+
+    # Shared inter-chamber walls and flue-hole walls
+    for k in range(n_ch - 1):
+        bw = between_walls[k]
+        if bw is None:
+            raise HeatNotModelledError(
+                f"{spec.id}: no WallSpec separating {spec.chambers[k].name!r} and "
+                f"{spec.chambers[k + 1].name!r}"
+            )
+        bw_layers = wall_layers_from_spec(bw.lining)
+        t_wall = sum(x.thickness for x in bw_layers)
+        back_name = f"back {k + 1}"
+        front_name = f"front {k + 2}"
+        bw_cell = CellWall(
+            back_name,
+            bw_layers,
+            linear_area(area_map[back_name], area_map[front_name], t_wall),
+            Outside("adiabatic", None, t_room),
+        )
+        faces.append(
+            Face(
+                back_name,
+                bw_cell,
+                _emissivity_line(bw_layers[0].name, emissivity),
+                k,
+                back=front_name,
+                back_zone=k + 1,
+                back_emissivity=_emissivity_line(bw_layers[-1].name, emissivity),
+            )
+        )
+        for fl_name, fl_zone in ((f"flues {k + 1}", k), (f"flues {k + 2} in", k + 1)):
+            if fl_name in area_map:
+                a_fl = area_map[fl_name]
+                fl_cell = CellWall(
+                    fl_name,
+                    bw_layers,
+                    linear_area(a_fl, a_fl, t_wall),
+                    Outside("adiabatic", None, t_room),
+                )
+                faces.append(
+                    Face(fl_name, fl_cell, _emissivity_line(bw_layers[0].name, emissivity), fl_zone)
+                )
+
+    gases: list[Gas] = []
+    for k in range(n_zones):
+        _, _, geom, _, _ = zone_geoms[k]
+        st = settings[k]
+        if across:
+            section = geom.volume / geom.length
+            tall = geom.height if geom.height > 0 else section / geom.width
+            flow = Flow(
+                section,
+                st.hi[0] - st.lo[0],
+                _hydraulic(geom.width, section / geom.width),
+                tall,
+            )
+        else:
+            tall = geom.height if geom.height > 0 else geom.volume / (geom.width * geom.length)
+            flow = Flow(
+                geom.width * geom.length,
+                st.hi[2] - st.lo[2],
+                _hydraulic(geom.width, geom.length),
+                tall,
+            )
+        gases.append(Gas(gas_names[k], flow))
+
+    draft_path: dr.Path | None = None
+    draft_table: dr.Table | None = None
+    try:
+        draft_path = draft_path_from_spec(spec, segments=(n_zones if n_ch == 1 else 1))
+        draft_table = dr.table(draft_path, prod, fuel=rated_fuel_from_spec(spec, fuel))
+        extra_steps.extend(draft_table.steps)
+    except HeatNotModelledError as exc:
+        extra_steps.append(Step(name="Draft path omitted", value=str(exc)))
+
+    elements = (
+        elements_from_spec(
+            spec, spec.chambers[0].name, faces=faces, areas=area_map, wire=wire, phases=phases
+        )
+        if electric
+        else None
+    )
+    steps = (
+        *prod.steps,
+        *traced.steps,
+        *extra_steps,
+        Step(name="Convection inside", value=CONVECTION, note=CONVECTION_NOTE),
+    )
+    return ZoneModel(
+        products=prod,
+        exchange=exchange,
+        names=traced.names,
+        faces=tuple(faces),
+        settings=tuple(settings),
+        openings=tuple(openings),
+        gas=tuple(gases),
+        t_room=t_room,
+        draft=draft_table,
+        steps=steps,
+        path=draft_path,
+        path_zones=tuple((gas_names[k], k) for k in range(n_zones)),
         elements=elements,
     )
