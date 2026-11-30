@@ -233,7 +233,10 @@ source_modules = [
     "kilndesigner.v2.spec",
     "kilndesigner.v2.report",
     "kilndesigner.v2.errors",
+    "kilndesigner.v2.sources",
+    "kilndesigner.v2.hot",
     "kilndesigner.v2.heat.constants",
+    "kilndesigner.v2.heat.setting",
     "kilndesigner.v2.heat.from_spec",
     "kilndesigner.v2.statics.from_spec",
 ]

@@ -884,6 +884,119 @@
           }
         }
       }
+    },
+    "/api/v2/examples": {
+      "get": {
+        "summary": "List V2 Examples",
+        "description": "List reference kiln IDs and names in ``examples/design2/``.",
+        "operationId": "list_v2_examples_api_v2_examples_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/V2ExampleSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List V2 Examples Api V2 Examples Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/check": {
+      "post": {
+        "summary": "Check V2 Design",
+        "description": "Validate an ADR 0018 (design2) design and return its resolved summary.",
+        "operationId": "check_v2_design_api_v2_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DesignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2CheckResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/design": {
+      "post": {
+        "summary": "Design V2",
+        "description": "Validate an ADR 0018 (design2) design and run engine v2 statics and heat.",
+        "operationId": "design_v2_api_v2_design_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DesignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Design V2 Api V2 Design Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4384,6 +4497,125 @@
         ],
         "title": "Template",
         "description": "A kind of kiln to start a design from."
+      },
+      "V2CheckResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "chambers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Chambers"
+          },
+          "roofs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roofs"
+          },
+          "fuels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fuels"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/V2MissingField"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "chambers",
+          "roofs",
+          "fuels",
+          "missing"
+        ],
+        "title": "V2CheckResponse",
+        "description": "Resolved summary of a valid ADR 0018 (design2) design."
+      },
+      "V2DesignInput": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          }
+        },
+        "type": "object",
+        "title": "V2DesignInput",
+        "description": "An ADR 0018 (design2) design: as YAML (``source``) or a JSON ``document``."
+      },
+      "V2ExampleSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "V2ExampleSummary",
+        "description": "A reference kiln example in ``examples/design2/``."
+      },
+      "V2MissingField": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "reason"
+        ],
+        "title": "V2MissingField",
+        "description": "A design path whose value is absent or unmodelled."
       },
       "Version": {
         "properties": {

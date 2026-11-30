@@ -9,12 +9,14 @@ from typing import Any
 from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.heat.from_spec import (
     draft_inputs_from_spec,
+    draft_path_from_spec,
     firing_time_from_spec,
     fuel_from_spec,
     geometry_summary_from_spec,
     rated_fuel_from_spec,
     target_from_spec,
 )
+from kilndesigner.v2.heat.setting import load_from_spec
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField
 from kilndesigner.v2.statics.from_spec import statics_from_spec
 from kilndesigner.v2.statics.kiln import KilnStatics
@@ -137,6 +139,7 @@ class V2Report:
 def heat_report_from_spec(spec: KilnSpec) -> V2HeatReport:
     """Summarize resolved ``v2/heat`` properties and missing requirements for one ``KilnSpec``."""
     numbers: dict[str, float] = {}
+    bands: dict[str, Band] = {}
     units: dict[str, str] = {}
     missing: list[MissingField] = []
     steps: list[Step] = []
@@ -175,6 +178,23 @@ def heat_report_from_spec(spec: KilnSpec) -> V2HeatReport:
         )
 
     try:
+        lo_load = load_from_spec(spec, end="least")
+        nom_load = load_from_spec(spec, end="nominal")
+        hi_load = load_from_spec(spec, end="most")
+    except NotModelledError:
+        pass
+    else:
+        bands["setting_mass"] = Band(lo=lo_load.mass, hi=hi_load.mass, nominal=nom_load.mass)
+        units["setting_mass"] = "kg"
+        steps.append(
+            Step(
+                name="Heat setting band",
+                value=f"{lo_load.mass:.1f}–{hi_load.mass:.1f} kg (nominal {nom_load.mass:.1f} kg)",
+                reference=nom_load.reference,
+            )
+        )
+
+    try:
         target_k = target_from_spec(spec)
     except NotModelledError as exc:
         missing.append(MissingField(path="heat.target", reason=str(exc)))
@@ -197,6 +217,15 @@ def heat_report_from_spec(spec: KilnSpec) -> V2HeatReport:
         for item in draft_in.missing:
             missing.append(MissingField(path=f"heat.draft.{item}", reason="missing from KilnSpec"))
 
+    try:
+        path = draft_path_from_spec(spec)
+    except NotModelledError:
+        pass
+    else:
+        numbers["draft_elements"] = float(len(path.elements))
+        units["draft_elements"] = "1"
+        steps.extend(path.steps)
+
     if not numbers and missing:
         raise NotModelledError("; ".join(m.reason for m in missing))
 
@@ -211,6 +240,7 @@ def heat_report_from_spec(spec: KilnSpec) -> V2HeatReport:
         completed=None if deduped else True,
         message=msg,
         numbers=numbers,
+        bands=bands,
         units=units,
         missing=deduped,
         steps=tuple(steps),

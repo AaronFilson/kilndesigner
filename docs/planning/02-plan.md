@@ -370,13 +370,28 @@ references used. The plans print the working, so a builder can check it.
       `v2/heat/constants.py` (dropping `kilndesigner.electric`/`gas` imports from `v2/heat`),
       added shared `v2/errors.py`, and wired `v2.design_spec(spec)` (`v2/report.py`) to
       `statics_from_spec` & `heat_report_from_spec`.
-  - **Stage 2 / Wave 2 (NEXT):**
-    - Expand `v2/statics/from_spec.py` and `v2/heat/from_spec.py` coverage across remaining
-      reference kilns for the full 52-kiln ADR 0017 bar (multi-chamber `v2/heat/series`
-      from `KilnSpec`, variable-width/vaulted/dome acting layers, Kitade 2nd chamber &
-      sloped floor, Tamba sloped/buried tube, Singh partial lid wired from `KilnSpec`).
-    - Cut CLI / API / worker / MCP surfaces over to `V2Report` / `design2` and retire v1
-      heat/physics modules + `examples/olsen/`.
+  - **Stage 2 / Wave 2 (MERGED):**
+    - `v2/heat/setting.py` + `v2/sources.py` + `v2/errors.py` (`OutOfRangeError`, unified
+      `NotModelledError`s across `chamber`/`draft`/`kiln`/`section`) + sourced reference fuel bands
+      in `v2/heat/gas.py` (`100%` branch coverage on new/edited modules).
+    - `v2/hot.py` (`FaceThermalProfile`, `hot_profiles`) + `v2/statics/sources.py`
+      (`profile_growth`, `profile_crushing_limit`) through-thickness masonry thermal bridge
+      (`100%` branch coverage).
+    - `v2/heat/from_spec.py`: wired `partial_lid.py`, buried earth-backed walls, direct
+      `draft_path_from_spec`, and multi-chamber/sloped-tube `series_model_from_spec` (`98%`
+      branch coverage).
+    - `v2/statics/from_spec.py`: pointed arches, sail domes (`hollyweird`), crossing vaults
+      (`church-skaelskor`), castable mix resolution, `statics_band_from_spec`, and must-fail N1–N6
+      (`100%` branch coverage, 52-kiln `PASS=8 REFUSED=44 FAIL=0`).
+    - Surfaces & ADRs: CLI `v2-check`/`v2-design`, API `GET /api/v2/examples`, `POST /api/v2/check`,
+      `POST /api/v2/design` + regenerated TypeScript client, MCP `design2` tools,
+      `kilndesigner.thermal_bridge` seam, 3rd import-linter contract, `design2` branch coverage
+      raised `91% -> 95%`, and ADR 0017 / ADR 0018 updated.
+  - **Stage 3 / Wave 3 (NEXT):**
+    - Wire the React/Web UI to `/api/v2/*`, push `design2` coverage `95% -> >= 98.5%`, wire
+      `thermal_bridge` into kept sizing/BOM/plans modules and `v2/hot.py` into `v2/statics`, add
+      `bands` marker/cache, EN 1992-1-2 concrete `c_p`, and retire legacy v1 heat/physics +
+      `examples/olsen/` once surfaces cut over cleanly.
 
 **First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
 2026-11-18). The review of every design found 304 problems (45 critical), so the designs are

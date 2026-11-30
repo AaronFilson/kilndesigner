@@ -73,7 +73,7 @@ jobs:
       - name: Install
         run: uv sync --locked --python 3.14
       - name: Tests (design2 format & designs)
-        run: uv run pytest core/tests/test_design2.py -n auto --dist worksteal
+        run: uv run pytest core/tests/test_design2.py core/tests/test_design2_coverage.py -n auto --dist worksteal
 
   test-core:
     runs-on: ubuntu-24.04
@@ -82,11 +82,11 @@ jobs:
       matrix:
         include:
           - shard: core-v1
-            args: "core/tests --ignore=core/tests/v2 --ignore=core/tests/test_design2.py -n auto --dist loadfile"
+            args: "core/tests --ignore=core/tests/v2 --ignore=core/tests/test_design2.py --ignore=core/tests/test_design2_coverage.py -n auto --dist loadfile"
           - shard: v2-statics
             args: "core/tests/v2 --ignore-glob='**/test_heat_*.py' -n auto --dist loadfile"
           - shard: v2-heat
-            args: "core/tests/v2 --ignore-glob='**/test_statics_*.py' --ignore=core/tests/v2/test_reference_kilns.py --ignore=core/tests/v2/test_spec.py --ignore=core/tests/v2/test_v2_report.py --ignore=core/tests/v2/test_heat_reference_rows.py --ignore=core/tests/v2/test_heat_reference_firings.py --ignore=core/tests/v2/test_heat_reference_single.py -n auto --dist loadfile"
+            args: "core/tests/v2 --ignore-glob='**/test_statics_*.py' --ignore=core/tests/v2/test_reference_kilns.py --ignore=core/tests/v2/test_spec.py --ignore=core/tests/v2/test_v2_report.py --ignore=core/tests/v2/test_v2_setting_and_errors.py --ignore=core/tests/v2/test_v2_hot_bridge.py --ignore=core/tests/v2/test_heat_reference_rows.py --ignore=core/tests/v2/test_heat_reference_firings.py --ignore=core/tests/v2/test_heat_reference_single.py -n auto --dist loadfile"
           - shard: v2-heat-ref-firings
             args: "core/tests/v2/test_heat_reference_firings.py -n auto --dist loadgroup"
           - shard: v2-heat-ref-single-a

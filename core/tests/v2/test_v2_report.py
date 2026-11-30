@@ -97,15 +97,23 @@ def test_v2_public_exports_and_shared_error() -> None:
     assert issubclass(NotModelledError, ValueError)
     assert set(v2.__all__) == {
         "Band",
+        "FaceThermalProfile",
         "KilnSpec",
         "MissingField",
         "NotModelledError",
+        "OutOfRangeError",
         "V2HeatReport",
         "V2Report",
         "V2StaticsReport",
         "design_spec",
+        "draft_path_from_spec",
         "from_design",
+        "hot_profiles",
+        "load_from_spec",
         "load_spec",
+        "loads_from_spec",
+        "series_model_from_spec",
+        "statics_band_from_spec",
     }
 
 
@@ -202,6 +210,10 @@ def test_design_spec_runs_default_adapters_across_reference_kilns() -> None:
     assert report.heat is not None
     assert report.heat.numbers["volume"] > 0.1
     assert report.heat.numbers["target_temperature"] > 1400.0
+    assert report.heat.bands["setting_mass"].lo < report.heat.bands["setting_mass"].hi
+    assert report.heat.units["setting_mass"] == "kg"
+    assert report.heat.numbers["draft_elements"] >= 1.0
+    assert report.heat.units["draft_elements"] == "1"
     for item in fast.missing:
         assert item in report.missing
 
