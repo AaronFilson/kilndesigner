@@ -53,6 +53,7 @@ from kilndesigner.model import Kiln
 from kilndesigner.numeric import find_root
 from kilndesigner.thermal.air import air
 from kilndesigner.v2.errors import NotModelledError as _BaseNotModelledError
+from kilndesigner.v2.errors import OutOfRangeError
 from kilndesigner.v2.heat.gas import ATM, Products
 from kilndesigner.v2.heat.sources import O2_IN_AIR
 from kilndesigner.v2.sources import hydraulic as hydraulic
@@ -761,6 +762,126 @@ def outflow_openings(
     m_air = abs(m_dot)
     m_gas = _gas_flow(prod, fuel)(m_air)
     return _profile(path, m_air, m_gas, props, z0=z0)[1]
+
+
+@dataclass(frozen=True)
+class TwoWayFlow:
+    """Buoyancy-driven two-way mass exchange through a rectangular vertical opening."""
+
+    inflow_kg_s: float
+    outflow_kg_s: float
+    net_inflow_kg_s: float
+    z_sill: float
+    z_top: float
+    z_neutral: float
+    regime: Literal["inflow", "two-way", "outflow"]
+    steps: tuple[Step, ...] = ()
+
+
+def two_way_flow(
+    width: float,
+    height: float,
+    z_sill: float,
+    z_neutral: float,
+    rho_room: float,
+    rho_gas: float,
+    *,
+    cd: float = 0.61,
+) -> TwoWayFlow:
+    """Buoyancy-driven inflow and outflow (kg/s) across a rectangular opening of ``width`` ×
+    ``height`` (m) with sill at ``z_sill`` (m) and neutral plane at ``z_neutral`` (m).
+
+    Integrates hydrostatic orifice flow below and above ``z_neutral`` (Karlsson & Quintiere,
+    *Enclosure Fire Dynamics*, §5.2; Drysdale, *An Introduction to Fire Dynamics*, §11.2).
+    """
+    if not (math.isfinite(width) and width > 0.0):
+        raise OutOfRangeError(f"opening width {width} m must be positive and finite")
+    if not (math.isfinite(height) and height > 0.0):
+        raise OutOfRangeError(f"opening height {height} m must be positive and finite")
+    if not (math.isfinite(z_sill) and math.isfinite(z_neutral)):
+        raise OutOfRangeError("opening sill and neutral-plane heights must be finite")
+    if not (math.isfinite(rho_room) and rho_room > 0.0):
+        raise OutOfRangeError(f"room density {rho_room} kg/m³ must be positive and finite")
+    if not (math.isfinite(rho_gas) and rho_gas > 0.0):
+        raise OutOfRangeError(f"gas density {rho_gas} kg/m³ must be positive and finite")
+    if not (math.isfinite(cd) and 0.0 < cd <= 1.0):
+        raise OutOfRangeError(f"discharge coefficient cd={cd} must lie in (0, 1]")
+
+    z_top = z_sill + height
+    if z_neutral >= z_top:
+        regime: Literal["inflow", "two-way", "outflow"] = "inflow"
+    elif z_neutral <= z_sill:
+        regime = "outflow"
+    else:
+        regime = "two-way"
+
+    delta_rho = rho_room - rho_gas
+    if delta_rho <= 0.0:
+        inflow = 0.0
+        outflow = 0.0
+        note = "ρ_gas ≥ ρ_room (Δρ ≤ 0): no upward buoyancy to drive opening exchange"
+    else:
+        inflow = 0.0
+        if z_neutral > z_sill:
+            h_in_top = max(0.0, z_neutral - z_top)
+            inflow = (
+                (2.0 / 3.0)
+                * cd
+                * width
+                * rho_room
+                * math.sqrt(2.0 * G * delta_rho / rho_room)
+                * ((z_neutral - z_sill) ** 1.5 - h_in_top**1.5)
+            )
+        outflow = 0.0
+        if z_top > z_neutral:
+            h_out_bot = max(0.0, z_sill - z_neutral)
+            outflow = (
+                (2.0 / 3.0)
+                * cd
+                * width
+                * rho_gas
+                * math.sqrt(2.0 * G * delta_rho / rho_gas)
+                * ((z_top - z_neutral) ** 1.5 - h_out_bot**1.5)
+            )
+        note = (
+            f"C_d = {cd:.2f}; kiln masonry orifice coefficients are 0.65–0.70 (ORIFICE_C) "
+            "or ~0.61–0.68 in compartment-fire correlations"
+        )
+
+    step = Step(
+        name="Two-way opening flow",
+        value=f"{regime}: inflow {inflow:.4f} kg/s, outflow {outflow:.4f} kg/s",
+        formula=(
+            "m_in = (2/3)·C_d·W·ρ_room·√(2g·Δρ/ρ_room)·[(z_N − z_sill)^(3/2) − "
+            "max(0, z_N − z_top)^(3/2)]; "
+            "m_out = (2/3)·C_d·W·ρ_gas·√(2g·Δρ/ρ_gas)·[(z_top − z_N)^(3/2) − "
+            "max(0, z_sill − z_N)^(3/2)]"
+        ),
+        inputs={
+            "width": f"{width:.3f} m",
+            "height": f"{height:.3f} m",
+            "z_sill..z_top": f"{z_sill:.3f}..{z_top:.3f} m",
+            "z_neutral": f"{z_neutral:.3f} m",
+            "ρ_room": f"{rho_room:.4f} kg/m³",
+            "ρ_gas": f"{rho_gas:.4f} kg/m³",
+            "C_d": f"{cd:.2f}",
+        },
+        reference=(
+            "Karlsson & Quintiere, Enclosure Fire Dynamics, §5.2; "
+            "Drysdale, An Introduction to Fire Dynamics, §11.2"
+        ),
+        note=note,
+    )
+    return TwoWayFlow(
+        inflow_kg_s=inflow,
+        outflow_kg_s=outflow,
+        net_inflow_kg_s=inflow - outflow,
+        z_sill=z_sill,
+        z_top=z_top,
+        z_neutral=z_neutral,
+        regime=regime,
+        steps=(step,),
+    )
 
 
 def balance(
