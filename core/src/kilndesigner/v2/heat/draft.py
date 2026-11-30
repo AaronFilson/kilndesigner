@@ -52,8 +52,10 @@ from numpy.typing import NDArray
 from kilndesigner.model import Kiln
 from kilndesigner.numeric import find_root
 from kilndesigner.thermal.air import air
+from kilndesigner.v2.errors import NotModelledError as _BaseNotModelledError
 from kilndesigner.v2.heat.gas import ATM, Products
 from kilndesigner.v2.heat.sources import O2_IN_AIR
+from kilndesigner.v2.sources import hydraulic as hydraulic
 from kilndesigner.working import Step
 
 type Vector = NDArray[np.float64]
@@ -105,10 +107,6 @@ TAU_L = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.4, 2.0, 3.0)
 TAU = (1.35, 1.22, 1.10, 0.84, 0.42, 0.24, 0.10, 0.02, 0.0)
 GRID_FRICTION = 0.02  # 8-4 tabulated at λ = 0.02
 ROUND_BETA = (1.73, 0.74)  # β₁ (case a) and β₂ (case b) for round bars
-
-
-def hydraulic(width: float, height: float) -> float:
-    return 2 * width * height / (width + height)
 
 
 @dataclass(frozen=True)
@@ -1092,7 +1090,7 @@ def gaps(
 # --- a path from a design file -------------------------------------------------------------------
 
 
-class NotModelledError(ValueError):
+class NotModelledError(_BaseNotModelledError):
     """The design doesn't give what the path needs, or v2 doesn't build this path yet."""
 
 

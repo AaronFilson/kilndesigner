@@ -7,4 +7,8 @@ class NotModelledError(ValueError):
     """Raised when a kiln feature, fuel, geometry, or adapter is not modelled in v2."""
 
 
-__all__ = ["NotModelledError"]
+class OutOfRangeError(ValueError):
+    """Raised when a physical input or parameter falls outside a sourced or tabulated range."""
+
+
+__all__ = ["NotModelledError", "OutOfRangeError"]

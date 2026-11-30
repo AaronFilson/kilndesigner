@@ -45,6 +45,7 @@ from kilndesigner.v2.heat.zone import (
     fired_clay,
     line,
 )
+from kilndesigner.v2.sources import hydraulic as hydraulic
 from kilndesigner.working import Step
 
 NOMINAL = 1558.15  # K: the gas composition the grey gases are taken at (cone 10 at 60 °C/h)
@@ -839,8 +840,3 @@ def _gases(
             a, b = si(inside.width, "m"), si(inside.depth, "m")
             out.append(Gas(g.name, Flow(a * b, tall, hydraulic(a, b), tall)))
     return tuple(out)
-
-
-def hydraulic(a: float, b: float) -> float:
-    """A rectangle's hydraulic diameter, 4A/P (Lienhard §7.5)."""
-    return 2 * a * b / (a + b)
