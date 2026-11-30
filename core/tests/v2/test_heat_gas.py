@@ -110,8 +110,8 @@ def test_methanes_radiating_composition() -> None:
 
 
 def test_refusals() -> None:
-    with pytest.raises(gas.RangeError, match=r"below 0\.8"):
-        gas.products(gas.propane(), 0.7, ROOM)
+    with pytest.raises(gas.RangeError, match=r"below 0\.6"):
+        gas.products(gas.propane(), 0.5, ROOM)
     p = gas.products(gas.propane(), 1.0, ROOM)
     p.check(1600.0)
     with pytest.raises(gas.RangeError, match="tables span"):

@@ -387,11 +387,30 @@ references used. The plans print the working, so a builder can check it.
       `POST /api/v2/design` + regenerated TypeScript client, MCP `design2` tools,
       `kilndesigner.thermal_bridge` seam, 3rd import-linter contract, `design2` branch coverage
       raised `91% -> 95%`, and ADR 0017 / ADR 0018 updated.
-  - **Stage 3 / Wave 3 (NEXT):**
-    - Wire the React/Web UI to `/api/v2/*`, push `design2` coverage `95% -> >= 98.5%`, wire
-      `thermal_bridge` into kept sizing/BOM/plans modules and `v2/hot.py` into `v2/statics`, add
-      `bands` marker/cache, EN 1992-1-2 concrete `c_p`, and retire legacy v1 heat/physics +
-      `examples/olsen/` once surfaces cut over cleanly.
+  - **Stage 3 / Wave 3 (MERGED):**
+    - Web UI (`/v2`): added `V2Explorer` (`POST /api/v2/check`, `POST /api/v2/design`,
+      `GET /api/v2/examples`) and factual no-flags `V2ReportView` (`359` Vitest tests passed,
+      `99.44%` line coverage).
+    - `kilndesigner.design2` branch+statement coverage raised from `95%` to **`98.64%`** (`1,072`
+      tests passed), removing `"*/kilndesigner/design2/*"` from `[tool.coverage.run].omit` and
+      enabling coverage collection on `test-design2` in CI.
+    - Hot-state bridge wired: `v2/statics/{from_spec,section,row}.py` now accept `FaceThermalProfile`
+      through-thickness thermal profiles (`v2/hot.py` -> `profile_growth` &
+      `profile_crushing_limit`, `100%` branch coverage on `v2/statics/from_spec.py`).
+    - Two-way opening flow & reduction: `v2/heat/draft.py` `two_way_flow` (Karlsson & Quintiere /
+      Drysdale hydrostatic integral) and `v2/heat/gas.py` fuel-rich reduction down to `λ = 0.6`
+      (`LAMBDA_MIN = 0.6`, Cantera GRI-Mech 3.0 continuity at `λ = 1.0`, `100%` branch coverage on
+      `gas.py`).
+    - Concrete & movement: EN 1992-1-2:2004 §3.3.2 `thermal/concrete.py` (`concrete_cp`, `100%`
+      branch coverage), HWI Fig. 3.4 `fireclay_growth_in_per_ft` in `movement.py` (`100%` branch
+      coverage), and `firebox_parts.py` / `hardware.py` decoupled via `kilndesigner.thermal_bridge`.
+    - Vertical stratification & caching: `v2/heat/stacked.py` (`stacked_model_from_spec`,
+      `top_bottom_spread`, `100%` branch coverage) + `core/tests/v2/band_cache.py` SHA-256 cache +
+      `bands` pytest marker.
+  - **Stage 4 / Wave 4 (NEXT):**
+    - Expand 52-kiln `v2/heat/from_spec.py` & `v2/statics/from_spec.py` coverage where additional
+      design2 facts/geometry permit, cut remaining `report` / `simulation` / `bom` / `plans` /
+      `examples/olsen/` references over, and retire legacy v1 heat physics once parity is signed off.
 
 **First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
 2026-11-18). The review of every design found 304 problems (45 critical), so the designs are

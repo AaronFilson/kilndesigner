@@ -39,6 +39,7 @@ addopts = "-ra --strict-markers --import-mode=importlib"
 markers = [
     "geometry: builds OpenCascade geometry (slower)",
     "slow: a long firing simulation or target-time solve (over about 5 s); -m \"not slow\" skips it",
+    "bands: band-corner reference firing runs",
     "db: needs Postgres (KILNDESIGNER_TEST_DATABASE_URL)",
     "compose: needs a running `docker compose up` (KILNDESIGNER_COMPOSE_URL)",
 ]
@@ -53,10 +54,8 @@ source = [
     "kilndesigner_worker",
     "kilndesigner_mcp",
 ]
-omit = [
-    # ADR 0018 (proposed): pure design format; excluded from the 98% engine gate while v2 is built around it.
-    "*/kilndesigner/design2/*",
-]
+# ADR 0018: design2 reached 98.64% branch coverage and now participates in the 98% gate.
+omit = []
 
 [tool.coverage.report]
 show_missing = true
@@ -238,6 +237,7 @@ source_modules = [
     "kilndesigner.v2.heat.constants",
     "kilndesigner.v2.heat.setting",
     "kilndesigner.v2.heat.from_spec",
+    "kilndesigner.v2.heat.stacked",
     "kilndesigner.v2.statics.from_spec",
 ]
 forbidden_modules = [

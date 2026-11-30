@@ -102,9 +102,11 @@ def test_v2_public_exports_and_shared_error() -> None:
         "MissingField",
         "NotModelledError",
         "OutOfRangeError",
+        "TwoWayFlow",
         "V2HeatReport",
         "V2Report",
         "V2StaticsReport",
+        "VerticalSpread",
         "design_spec",
         "draft_path_from_spec",
         "from_design",
@@ -113,7 +115,10 @@ def test_v2_public_exports_and_shared_error() -> None:
         "load_spec",
         "loads_from_spec",
         "series_model_from_spec",
+        "stacked_model_from_spec",
         "statics_band_from_spec",
+        "top_bottom_spread",
+        "two_way_flow",
     }
 
 

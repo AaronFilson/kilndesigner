@@ -8,8 +8,10 @@ fitted (decision 4).
 from __future__ import annotations
 
 from kilndesigner.v2.errors import NotModelledError, OutOfRangeError
+from kilndesigner.v2.heat.draft import TwoWayFlow, two_way_flow
 from kilndesigner.v2.heat.from_spec import draft_path_from_spec, series_model_from_spec
 from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
+from kilndesigner.v2.heat.stacked import VerticalSpread, stacked_model_from_spec, top_bottom_spread
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
 from kilndesigner.v2.report import V2HeatReport, V2Report, V2StaticsReport, design_spec
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField, from_design, load_spec
@@ -22,9 +24,11 @@ __all__ = [
     "MissingField",
     "NotModelledError",
     "OutOfRangeError",
+    "TwoWayFlow",
     "V2HeatReport",
     "V2Report",
     "V2StaticsReport",
+    "VerticalSpread",
     "design_spec",
     "draft_path_from_spec",
     "from_design",
@@ -33,5 +37,8 @@ __all__ = [
     "load_spec",
     "loads_from_spec",
     "series_model_from_spec",
+    "stacked_model_from_spec",
     "statics_band_from_spec",
+    "top_bottom_spread",
+    "two_way_flow",
 ]
