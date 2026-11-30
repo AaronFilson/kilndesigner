@@ -6,7 +6,6 @@ and `heat_model` builds for every reference kiln at λ 1 with its own load, fuel
 from __future__ import annotations
 
 import math
-from pathlib import Path
 
 import fuel
 import loads
@@ -14,15 +13,16 @@ import numpy as np
 import pytest
 import reference as ref
 
-from kilndesigner.designfile import load_design
 from kilndesigner.library import material
+
+# Required by _round_electric_kiln: v2.heat.{chamber.cavity, kiln.heat_model} take model.Kiln.
+from kilndesigner.model import Kiln
 from kilndesigner.shape import SailDome
 from kilndesigner.units import si
 from kilndesigner.v2.heat import chamber as ch
 from kilndesigner.v2.heat import kiln as hk
 from kilndesigner.v2.heat import sources as src
 
-ROOT = Path(__file__).resolve().parents[3]
 IN = 0.0254
 KILNS = sorted(ref.load()["kilns"])
 pytestmark = pytest.mark.geometry
@@ -61,12 +61,43 @@ def test_a_round_chamber_grows_as_a_cylinder_and_a_dome() -> None:
     assert "round wall" in said  # its wall openings are left out, said
 
 
+def _round_electric_kiln() -> Kiln:
+    layer = [{"material": "ifb-k23", "thickness": "3 in"}]
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "Round electric, 12 sides of 3 in brick",
+            "units": "us",
+            "firing": {"cone": "8"},
+            "chamber": {
+                "shape": "round",
+                "width": "28.075 in",
+                "depth": "28.075 in",
+                "height": "27 in",
+                "rings": "cut",
+            },
+            "roof": {"type": "flat"},
+            "loading": {"type": "lid"},
+            "lining": {"walls": layer, "floor": layer, "roof": layer},
+            "heat": {
+                "electric": {
+                    "supply": {"voltage": "240 V", "phase": 1, "breaker": "60 A"},
+                    "alloy": "kanthal-a1",
+                    "walls": ["left", "right", "back", "front"],
+                    "power": "11520 W",
+                }
+            },
+            "site": {"ambient": "70 degF", "electricity_price": "0.12 USD/kWh"},
+        }
+    )
+
+
 def test_a_flat_floored_round_chamber_and_its_disc() -> None:
     """A round electric kiln under a flat roof (`round-electric`, 12 facets of cut brick): its floor
     and its lid grow as the 12-sided plan moved out by their thickness, ((a + t)/a)², a the
     polygon's apothem when its flats and corners average the width, D/(1 + 1/cos 15°) (Derived by
     hand); the plan's convection a disc's (πD²/4, D_h = D)."""
-    k = load_design(ROOT / "examples" / "round-electric.yaml")
+    k = _round_electric_kiln()
     c = ch.cavity(k)
     r = c.width / 2
     load = hk.Load(20.0, (-0.6 * r, -0.6 * r, 0.06), (0.6 * r, 0.6 * r, c.height - 0.1), 0.75,
