@@ -235,6 +235,27 @@ class DraftInputs:
     missing: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class OpeningTwoWayFlow:
+    """Buoyancy-driven two-way exchange across one rectangular opening on ``spec.openings``."""
+
+    name: str
+    role: str
+    host: str | None
+    face: str | None
+    count: int
+    width: float
+    height: float
+    z_sill: float
+    z_neutral: float
+    inflow_kg_s: float
+    outflow_kg_s: float
+    net_inflow_kg_s: float
+    regime: Literal["inflow", "two-way", "outflow"]
+    flow: dr.TwoWayFlow
+    steps: tuple[Step, ...] = ()
+
+
 def _band_val(band: Band | None, label: str, end: BandEnd = "point") -> float:
     if band is None:
         raise HeatNotModelledError(f"{label}: missing from KilnSpec")
@@ -630,19 +651,37 @@ def _plan_area(
 ) -> tuple[float, tuple[float, float] | None, float | None]:
     """Return ``(floor_area, (width_y, length_x) | None, diameter | None)``."""
     plan = ch.plan
-    if plan == "circle" or (plan == "polygon" and ch.diameter is not None):
-        dia = _point(ch.diameter, f"{spec.id}.{ch.name}.diameter")
-        if plan == "polygon" and ch.sides is not None and ch.sides >= 3:
-            n = ch.sides
-            r = dia / 2.0
-            area = n * r * r * math.tan(math.pi / n)
-        else:
-            area = math.pi * (dia / 2.0) ** 2
-        return area, None, dia
     if plan == "rectangle":
         length = _point(ch.length, f"{spec.id}.{ch.name}.length")
         width = _point(ch.width, f"{spec.id}.{ch.name}.width")
         return length * width, (width, length), None
+    if plan == "oval":
+        if ch.length is not None and ch.width is not None:
+            length = _point(ch.length, f"{spec.id}.{ch.name}.length")
+            width = _point(ch.width, f"{spec.id}.{ch.name}.width")
+        elif ch.diameter is not None:
+            length = width = _point(ch.diameter, f"{spec.id}.{ch.name}.diameter")
+        else:
+            missing = "length" if ch.length is None else "width"
+            raise HeatNotModelledError(f"{spec.id}.{ch.name}.{missing}: missing from KilnSpec")
+        return math.pi * (0.5 * length) * (0.5 * width), (width, length), None
+    if plan in ("circle", "polygon"):
+        dia = (
+            _point(ch.width, f"{spec.id}.{ch.name}.width")
+            if plan == "polygon" and ch.diameter is None and ch.width is not None
+            else _point(ch.diameter, f"{spec.id}.{ch.name}.diameter")
+        )
+        if plan == "polygon" and ch.sides is not None:
+            if ch.sides < 3:
+                raise HeatNotModelledError(
+                    f"{spec.id}.{ch.name}.sides: polygon must have >= 3 sides, got {ch.sides}"
+                )
+            n = ch.sides
+            r = 0.5 * dia
+            area = n * r * r * math.tan(math.pi / n)
+        else:
+            area = math.pi * (0.5 * dia) ** 2
+        return area, None, dia
     raise HeatNotModelledError(f"{spec.id}.{ch.name}: unsupported or unsized chamber plan {plan!r}")
 
 
@@ -658,7 +697,10 @@ def ground_from_spec(spec: KilnSpec, soil: Soil = DRY, chamber_name: str | None 
     a_in, box_sides, dia = _plan_area(spec, ch)
     t = _floor_thickness(ch) or 0.0
     if box_sides is not None:
-        a_out = (box_sides[0] + 2.0 * t) * (box_sides[1] + 2.0 * t)
+        if ch.plan == "oval":
+            a_out = math.pi * (0.5 * box_sides[0] + t) * (0.5 * box_sides[1] + t)
+        else:
+            a_out = (box_sides[0] + 2.0 * t) * (box_sides[1] + 2.0 * t)
     else:
         assert dia is not None
         a_out = a_in * ((dia + 2.0 * t) / dia) ** 2
@@ -764,24 +806,29 @@ def _dome_cap_area_and_volume(radius: float, rise: float) -> tuple[float, float]
     return area, vol
 
 
-def geometry_summary_from_spec(spec: KilnSpec, chamber_name: str | None = None) -> ChamberGeometry:
-    """Resolve a single chamber's SI dimensions, roof rise, floor area, and volume."""
-    ch = _chamber(spec, chamber_name)
+def _single_chamber_geometry(spec: KilnSpec, ch: ChamberSpec) -> ChamberGeometry:
+    """Resolve one chamber's SI dimensions, roof rise, floor area, and volume."""
     floor_area, box_sides, dia = _plan_area(spec, ch)
     rf = _roof_for_chamber(spec, ch)
     wall_h, roof_form, roof_rise = _wall_and_rise(spec, ch, rf)
     if box_sides is not None:
         width, length = box_sides
-        plan = "rectangle"
+        plan = ch.plan or "rectangle"
         if roof_form == "vault":
             spans = rf.spans or "across"
             span = width if spans == "across" else length
             run_len = length if spans == "across" else width
             seg_area, _ = _arc_segment_area_and_length(span, roof_rise)
-            vol = floor_area * wall_h + seg_area * run_len
+            cap = (math.pi / 4.0 * seg_area * run_len) if plan == "oval" else (seg_area * run_len)
+            vol = floor_area * wall_h + cap
         elif roof_form == "dome":
             spans = None
-            _, cap_vol = _dome_cap_area_and_volume(min(width, length) / 2.0, roof_rise)
+            if plan == "oval":
+                cap_vol = (math.pi * roof_rise / 6.0) * (
+                    3.0 * (0.5 * width) * (0.5 * length) + roof_rise * roof_rise
+                )
+            else:
+                _, cap_vol = _dome_cap_area_and_volume(min(width, length) / 2.0, roof_rise)
             vol = floor_area * wall_h + cap_vol
         else:
             spans = None
@@ -812,6 +859,32 @@ def geometry_summary_from_spec(spec: KilnSpec, chamber_name: str | None = None) 
         shell_emissivity=shell_emissivity_from_spec(spec, part_for_shell),
         ambient_k=ambient_from_spec(spec),
         elevation_m=elevation_from_spec(spec),
+    )
+
+
+def geometry_summary_from_spec(spec: KilnSpec, chamber_name: str | None = None) -> ChamberGeometry:
+    """Resolve SI dimensions, roof rise, floor area, and volume for one or all chambers."""
+    if chamber_name is not None or len(spec.chambers) <= 1:
+        return _single_chamber_geometry(spec, _chamber(spec, chamber_name))
+    geoms = tuple(_single_chamber_geometry(spec, ch) for ch in spec.chambers)
+    g0 = geoms[0]
+    return ChamberGeometry(
+        chamber_name=f"{geoms[0].chamber_name}..{geoms[-1].chamber_name}",
+        plan=g0.plan if all(g.plan == g0.plan for g in geoms) else "mixed",
+        length=sum(g.length for g in geoms),
+        width=max(g.width for g in geoms),
+        diameter=g0.diameter if all(g.diameter == g0.diameter for g in geoms) else None,
+        sides=g0.sides if all(g.sides == g0.sides for g in geoms) else None,
+        height=max(g.height for g in geoms),
+        roof_form=g0.roof_form if all(g.roof_form == g0.roof_form for g in geoms) else "mixed",
+        roof_rise=max(g.roof_rise for g in geoms),
+        roof_spans=g0.roof_spans if all(g.roof_spans == g0.roof_spans for g in geoms) else None,
+        floor_area=sum(g.floor_area for g in geoms),
+        volume=sum(g.volume for g in geoms),
+        on_ground=any(g.on_ground for g in geoms),
+        shell_emissivity=g0.shell_emissivity,
+        ambient_k=g0.ambient_k,
+        elevation_m=g0.elevation_m,
     )
 
 
@@ -1116,8 +1189,8 @@ def _patch_on_box(
 
 def cavity_from_spec(spec: KilnSpec, chamber_name: str | None = None) -> CavitySpec:
     """Build closed ``rays.Zone`` triangles and ``rays.Patch`` openings from ``KilnSpec``."""
-    geom = geometry_summary_from_spec(spec, chamber_name)
     ch = _chamber(spec, chamber_name)
+    geom = geometry_summary_from_spec(spec, ch.name)
     rf = _roof_for_chamber(spec, ch)
     lid_spec = _partial_lid_spec(spec, rf)
     cover_share = lid_spec[0] if lid_spec is not None else None
@@ -1128,6 +1201,10 @@ def cavity_from_spec(spec: KilnSpec, chamber_name: str | None = None) -> CavityS
                 "built in pure cavity"
             )
         zones = _box_zones(geom, cover_share=cover_share)
+    elif geom.plan == "oval":
+        raise HeatNotModelledError(
+            f"{spec.id}.{geom.chamber_name}: oval chamber is not built in pure cavity"
+        )
     else:
         zones = _cylinder_zones(geom, cover_share=cover_share)
 
@@ -1186,7 +1263,14 @@ def draft_inputs_from_spec(spec: KilnSpec) -> DraftInputs:
     elev = elevation_from_spec(spec)
     pressure = float(ATMOSPHERE_1976(elev).P) if elev is not None else gas.ATM
 
-    inlet_roles = {"air-inlet", "mouth", "inlet-flue", "burner-port", "stoke-hole"}
+    inlet_roles = {
+        "air-inlet",
+        "mouth",
+        "inlet-flue",
+        "burner-port",
+        "stoke-hole",
+        "ash-pit-mouth",
+    }
     exit_roles = {"exit-flue", "flue"}
     inlets = tuple(
         _opening_summary(spec, op)
@@ -1811,8 +1895,14 @@ def _op_chamber_target(spec: KilnSpec, op: OpeningSpec) -> str | None:
     """Return the chamber name an opening serves, or ``None`` if outside/chimney only."""
     ch_names = {c.name for c in spec.chambers}
     fb_map = {fb.name: fb for fb in spec.fireboxes}
-    door_map = {d.name: d for d in spec.openings if d.role == "door"}
-    for cand in (op.host, *op.joins):
+    op_map = {o.name: o for o in spec.openings}
+    seen: set[str] = set()
+    queue: list[str | None] = [op.host, *op.joins]
+    while queue:
+        cand = queue.pop(0)
+        if cand is None or cand in seen:
+            continue
+        seen.add(cand)
         if cand in ch_names:
             return cand
         if cand in fb_map:
@@ -1821,14 +1911,10 @@ def _op_chamber_target(spec: KilnSpec, op: OpeningSpec) -> str | None:
                 return fb.within
             if fb.fires and fb.fires[0] in ch_names:
                 return fb.fires[0]
-        if cand in door_map:
-            d = door_map[cand]
-            if d.host in ch_names:
-                return d.host
-            if d.host in fb_map:
-                fb = fb_map[d.host]
-                if fb.fires and fb.fires[0] in ch_names:
-                    return fb.fires[0]
+        if cand in op_map:
+            host_op = op_map[cand]
+            queue.append(host_op.host)
+            queue.extend(host_op.joins)
     if len(spec.chambers) == 1 and op.host is None and not op.joins:
         return spec.chambers[0].name
     return None
@@ -1849,19 +1935,19 @@ def _intake_branches(
     for op in ops:
         try:
             count, w, h, area, rnd = _opening_dims(spec, op, end)
+            inlet_el = dr.inlet(op.name, area, count)
+            if mouth_scale < 1.0:
+                inlet_el = replace(inlet_el, k=inlet_el.k / (mouth_scale**2))
+            branch: list[dr.Element] = [inlet_el]
+            t_wall = _known_face_thickness(spec, ch, op.face, end)
+            if t_wall is not None and t_wall > 0.0:
+                branch.append(dr.duct(f"{op.name} passage", "room", w, h, t_wall, count, rnd=rnd))
+            if op.z_foot is not None:
+                z_in = _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end) + 0.5 * h
+                branch.append(dr.column(f"{op.name} to {zone_name}", zone_name, z_floor - z_in))
         except HeatNotModelledError as exc:
             errors.append(str(exc))
             continue
-        inlet_el = dr.inlet(op.name, area, count)
-        if mouth_scale < 1.0:
-            inlet_el = replace(inlet_el, k=inlet_el.k / (mouth_scale**2))
-        branch: list[dr.Element] = [inlet_el]
-        t_wall = _known_face_thickness(spec, ch, op.face, end)
-        if t_wall is not None and t_wall > 0.0:
-            branch.append(dr.duct(f"{op.name} passage", "room", w, h, t_wall, count, rnd=rnd))
-        if op.z_foot is not None:
-            z_in = _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end) + 0.5 * h
-            branch.append(dr.column(f"{op.name} to {zone_name}", zone_name, z_floor - z_in))
         branches.append(branch)
     if not branches:
         return [], errors
@@ -1904,8 +1990,8 @@ def _inter_chamber_flue_info(
 
 def _chimney_dims(
     spec: KilnSpec, cm: ChimneySpec, z_last_floor: float, end: BandEnd
-) -> tuple[float, float, float, float, float, bool, int]:
-    """Return ``(z_base, z_top, cw, cd, area, rnd, count)`` for a ``ChimneySpec``."""
+) -> tuple[float, float, float, float, float, bool, int, str | None]:
+    """Return ``(z_base, z_top, cw, cd, area, rnd, count, left_out)`` for a ``ChimneySpec``."""
     z_base = (
         _band_val(cm.z_foot, f"{spec.id}.{cm.name}.z_foot", end)
         if cm.z_foot is not None
@@ -1921,21 +2007,25 @@ def _chimney_dims(
 
     if not cm.sections:
         raise HeatNotModelledError(f"{spec.id}.{cm.name}.sections: chimney sections are missing")
-    sec = cm.sections[0]
-    prefix = f"{spec.id}.{cm.name}.{sec.name}"
-    cnt = round(_band_val(sec.count, f"{prefix}.count", end)) if sec.count is not None else 1
-    if sec.diameter is not None:
-        dia = _band_val(sec.diameter, f"{prefix}.diameter", end)
-        return z_base, z_top, dia, dia, math.pi * (dia / 2.0) ** 2, True, cnt
-    if sec.width is not None and sec.depth is not None:
-        cw = _band_val(sec.width, f"{prefix}.width", end)
-        cd = _band_val(sec.depth, f"{prefix}.depth", end)
-        return z_base, z_top, cw, cd, cw * cd, False, cnt
-    if sec.area is not None:
-        area = _band_val(sec.area, f"{prefix}.area", end)
-        side = math.sqrt(area)
-        return z_base, z_top, side, side, area, False, cnt
-    raise HeatNotModelledError(f"{prefix}: chimney section width/depth/diameter/area is missing")
+    for idx, sec in enumerate(cm.sections):
+        prefix = f"{spec.id}.{cm.name}.{sec.name}"
+        cnt = round(_band_val(sec.count, f"{prefix}.count", end)) if sec.count is not None else 1
+        note = None if idx == 0 else f"{cm.name}.{cm.sections[0].name} section_area"
+        if sec.diameter is not None:
+            dia = _band_val(sec.diameter, f"{prefix}.diameter", end)
+            return z_base, z_top, dia, dia, math.pi * (dia / 2.0) ** 2, True, cnt, note
+        if sec.width is not None and sec.depth is not None:
+            cw = _band_val(sec.width, f"{prefix}.width", end)
+            cd = _band_val(sec.depth, f"{prefix}.depth", end)
+            return z_base, z_top, cw, cd, cw * cd, False, cnt, note
+        if sec.area is not None:
+            area = _band_val(sec.area, f"{prefix}.area", end)
+            side = math.sqrt(area)
+            return z_base, z_top, side, side, area, False, cnt, note
+    first_prefix = f"{spec.id}.{cm.name}.{cm.sections[0].name}"
+    raise HeatNotModelledError(
+        f"{first_prefix}: chimney section width/depth/diameter/area is missing"
+    )
 
 
 def draft_path_from_spec(
@@ -1958,7 +2048,15 @@ def draft_path_from_spec(
         raise HeatNotModelledError(f"{spec.id}: no-draft kiln draws no draft path")
     if not draft_kinds and not spec.chimneys:
         raise HeatNotModelledError(f"{spec.id}: firing.draft_kinds and chimneys are both missing")
-    if spec.burners and (spec.fireboxes or spec.oil_drips):
+    fb_names = {fb.name for fb in spec.fireboxes}
+    burner_fed_firebox = (
+        bool(spec.burners)
+        and bool(spec.fireboxes)
+        and not spec.oil_drips
+        and all(b.fires in fb_names for b in spec.burners)
+        and not any(f.fuel_kind in ("wood", "coal", "oil") for f in spec.fuels)
+    )
+    if spec.burners and (spec.oil_drips or (spec.fireboxes and not burner_fed_firebox)):
         raise HeatNotModelledError(f"{spec.id}: one kind of heat at a time: burners or fireboxes")
     if not 0.0 <= mouth_open <= 1.0:
         raise HeatNotModelledError(f"{spec.id}: mouth_open must lie in [0, 1], got {mouth_open}")
@@ -2020,9 +2118,14 @@ def draft_path_from_spec(
             _chamber_floor_z(spec, k, x_lo[k], x_lo[0], climb_slope, end) for k in range(n_ch)
         ]
 
-    inlet_roles = {"air-inlet", "mouth", "burner-port"}
+    inlet_roles = {"air-inlet", "mouth", "burner-port", "ash-pit-mouth", "stoke-hole"}
+    port_names = {p for b in spec.burners for p in b.ports}
+    port_hosts = {op.host for op in spec.openings if op.name in port_names and op.host is not None}
     intake_ops = [
-        op for op in spec.openings if op.role in inlet_roles or bool(set(op.also) & inlet_roles)
+        op
+        for op in spec.openings
+        if (op.name in port_names or op.role in inlet_roles or bool(set(op.also) & inlet_roles))
+        and not (port_names and op.name not in port_names and op.name in port_hosts)
     ]
     by_ch: dict[str, list[OpeningSpec]] = {c.name: [] for c in chambers}
     for op in intake_ops:
@@ -2034,9 +2137,10 @@ def draft_path_from_spec(
     els: list[dr.Element] = []
     if front_active:
         front_scale = mouth_open if stage is not None else 1.0
+        front_ops = by_ch[chambers[0].name]
         front_els, front_errs = _intake_branches(
             spec,
-            by_ch[chambers[0].name],
+            front_ops,
             chambers[0],
             z_name(0),
             z_floors[0],
@@ -2049,16 +2153,17 @@ def draft_path_from_spec(
                 f"{spec.id}: front air intake area/count is missing or unbounded{detail}"
             )
         els.extend(front_els)
-        for fb in spec.fireboxes:
-            if chambers[0].name not in fb.fires and fb.within != chambers[0].name:
-                continue
-            z_fb = fb.grate_z if fb.grate_z is not None else fb.z_floor
-            if z_fb is not None and math.isfinite(z_fb.point):
-                dz_fb = z_floors[0] - _band_val(z_fb, f"{spec.id}.{fb.name}.z_floor", end)
-                if abs(dz_fb) > 1e-9:
-                    els.append(dr.column(f"{fb.name} rise", "firebox", dz_fb))
-                    alias_pairs.append(("firebox", z_name(0)))
-                    break
+        if not any(op.z_foot is not None for op in front_ops):
+            for fb in spec.fireboxes:
+                if chambers[0].name not in fb.fires and fb.within != chambers[0].name:
+                    continue
+                z_fb = fb.grate_z if fb.grate_z is not None else fb.z_floor
+                if z_fb is not None and math.isfinite(z_fb.point):
+                    dz_fb = z_floors[0] - _band_val(z_fb, f"{spec.id}.{fb.name}.z_floor", end)
+                    if abs(dz_fb) > 1e-9:
+                        els.append(dr.column(f"{fb.name} rise", "firebox", dz_fb))
+                        alias_pairs.append(("firebox", z_name(0)))
+                        break
     else:
         notes.append("the front's intakes closed for the stage")
 
@@ -2136,7 +2241,9 @@ def draft_path_from_spec(
 
     if spec.chimneys:
         cm = spec.chimneys[0]
-        z_base, z_top, cw, cd, ca, rnd, c_cnt = _chimney_dims(spec, cm, last_z, end)
+        z_base, z_top, cw, cd, ca, rnd, c_cnt, cm_left_out = _chimney_dims(spec, cm, last_z, end)
+        if cm_left_out is not None:
+            left_out.append(cm_left_out)
         alias_pairs.append(("stack", last_zone))
         if last_exits:
             exit_branches: list[list[dr.Element]] = []
@@ -2254,6 +2361,115 @@ def draft_path_from_spec(
         alias=tuple(dict.fromkeys(alias_pairs)),
         left_out=tuple(dict.fromkeys(left_out)),
     )
+
+
+def _is_bounded_band(band: Band | None, end: BandEnd) -> float | None:
+    if band is None:
+        return None
+    val = band.lo if end == "lo" else (band.hi if end == "hi" else band.point)
+    return float(val) if math.isfinite(val) else None
+
+
+def _temps_dict(path: dr.Path, temps: Mapping[str, float] | Sequence[float]) -> Mapping[str, float]:
+    if isinstance(temps, Mapping):
+        return temps
+    zones = path.zones
+    if len(temps) == len(zones):
+        return dict(zip(zones, temps, strict=True))
+    aliased = dict(path.alias)
+    primary = [z for z in zones if z not in aliased]
+    if len(temps) == len(primary):
+        return dict(zip(primary, temps, strict=True))
+    raise HeatNotModelledError(
+        f"expected {len(zones)} temperatures for zones {zones}, got {len(temps)}"
+    )
+
+
+def opening_two_way_flows(
+    spec: KilnSpec,
+    path: dr.Path,
+    temps: Mapping[str, float] | Sequence[float],
+    prod: gas.Products,
+    *,
+    fuel: float | None = None,
+    cd: float = 0.61,
+    z0: float = 0.0,
+    end: BandEnd = "point",
+) -> tuple[OpeningTwoWayFlow, ...]:
+    """Compute buoyancy-driven two-way exchange across sized rectangular openings in ``spec``.
+
+    Combines ``dr.draw``, ``dr.neutral_plane``, and ``dr.two_way_flow`` for every opening on
+    ``spec.openings`` with printed rectangular width, height, and bounded sill elevation
+    ``z_foot``. Returns ``()`` when ``path`` never crosses ambient pressure (no neutral plane).
+    """
+    temp_map = _temps_dict(path, temps)
+    drawn = dr.draw(path, temp_map, prod, fuel)
+    z_neutral = dr.neutral_plane(path, temp_map, drawn.air, prod, fuel, z0=z0)
+    if z_neutral is None:
+        return ()
+
+    n_ch = len(spec.chambers)
+    ch_to_zone = {
+        ch.name: (f"chamber {k + 1}" if n_ch > 1 else "chamber")
+        for k, ch in enumerate(spec.chambers)
+    }
+    fallback_temp = next(iter(temp_map.values()))
+    rho_room = path.room_density
+    results: list[OpeningTwoWayFlow] = []
+
+    for op in spec.openings:
+        if op.shape in ("circle", "oval"):
+            continue
+        w = _is_bounded_band(op.width, end)
+        h = _is_bounded_band(op.height, end)
+        z_sill = _is_bounded_band(op.z_foot, end)
+        if w is None or h is None or z_sill is None or w <= 0.0 or h <= 0.0:
+            continue
+        if op.count is not None:
+            cnt_val = _is_bounded_band(op.count, end)
+            if cnt_val is None:
+                continue
+            cnt = round(cnt_val)
+        elif op.members:
+            cnt = sum(m.n for m in op.members)
+        else:
+            cnt = 1
+        if cnt <= 0:
+            continue
+
+        tgt = _op_chamber_target(spec, op)
+        zone_key = ch_to_zone.get(tgt) if tgt is not None else None
+        t_gas = next(
+            (
+                temp_map[k]
+                for k in (zone_key, op.host, "chamber", path.zones[0] if path.zones else None)
+                if k is not None and k in temp_map
+            ),
+            fallback_temp,
+        )
+
+        rho_gas = prod.props(t_gas)[0] * path.pressure / gas.ATM
+        tw = dr.two_way_flow(w, h, z_sill, z_neutral, rho_room, rho_gas, cd=cd)
+        results.append(
+            OpeningTwoWayFlow(
+                name=op.name,
+                role=op.role or "opening",
+                host=op.host,
+                face=op.face,
+                count=cnt,
+                width=w,
+                height=h,
+                z_sill=z_sill,
+                z_neutral=z_neutral,
+                inflow_kg_s=cnt * tw.inflow_kg_s,
+                outflow_kg_s=cnt * tw.outflow_kg_s,
+                net_inflow_kg_s=cnt * tw.net_inflow_kg_s,
+                regime=tw.regime,
+                flow=tw,
+                steps=tw.steps,
+            )
+        )
+    return tuple(results)
 
 
 # --- Multi-chamber & sloped-tube ZoneModel builder -----------------------------------------------

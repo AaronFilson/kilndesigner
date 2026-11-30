@@ -21,6 +21,7 @@ from kilndesigner.v2.heat.from_spec import (
     HeatNotModelledError,
     Load,
     NotModelledError,
+    OpeningTwoWayFlow,
     Wood,
     ambient_from_spec,
     cavity_from_spec,
@@ -34,6 +35,7 @@ from kilndesigner.v2.heat.from_spec import (
     ground_from_spec,
     heat_model_from_spec,
     layer_from_spec,
+    opening_two_way_flows,
     rated_fuel_from_spec,
     series_model_from_spec,
     shell_emissivity_from_spec,
@@ -316,7 +318,7 @@ def test_sweep_all_52_reference_specs(all_specs: dict[str, KilnSpec]) -> None:
     assert counts["geometry"]["pass"] > 20
     assert counts["target"]["pass"] >= 10
     assert counts["draft_inputs"]["pass"] > 30
-    assert counts["draft_path"]["pass"] >= 1
+    assert counts["draft_path"]["pass"] >= 11
     assert counts["ground"]["pass"] >= 5
 
 
@@ -2666,3 +2668,418 @@ def test_wave2_coverage_edge_branches() -> None:
             loads_2,
             n_rays=500,
         )
+
+
+# --- 6. Wave-4: Multi-chamber geometry, oval/polygon plans, two-way flows, unlocked draft ---
+
+
+def test_geometry_summary_oval_polygon_and_multichamber() -> None:
+    # 1. Oval chamber plans: flat, dome, vault, diameter fallback, ground_from_spec, cavity refusal
+    oval_flat = replace(
+        _base_box_spec(
+            "oval-flat",
+            plan="oval",
+            length=1.4,
+            width=1.0,
+            height=0.8,
+            roof_form="flat",
+            roof_rise=None,
+            on_ground=True,
+        ),
+        chambers=(
+            replace(
+                _base_box_spec(height=0.8, roof_form="flat", roof_rise=None).chambers[0],
+                plan="oval",
+                length=_exact(1.4),
+                width=_exact(1.0),
+            ),
+        ),
+    )
+    g_of = geometry_summary_from_spec(oval_flat)
+    assert g_of.plan == "oval"
+    assert g_of.floor_area == pytest.approx(math.pi * 0.7 * 0.5)
+    assert g_of.volume == pytest.approx(g_of.floor_area * 0.8)
+    assert ground_from_spec(oval_flat).radius > 0.5
+    with pytest.raises(HeatNotModelledError, match="oval chamber"):
+        cavity_from_spec(oval_flat)
+
+    # Oval dome & vault
+    oval_dome = replace(
+        oval_flat,
+        roofs=(
+            replace(
+                oval_flat.roofs[0],
+                form="dome",
+                rise=_exact(0.25),
+                springings=(SpringingSpec("s", "left", _exact(0.8)),),
+            ),
+        ),
+    )
+    g_od = geometry_summary_from_spec(oval_dome)
+    assert g_od.volume == pytest.approx(
+        g_of.floor_area * 0.8 + (math.pi * 0.25 / 6.0) * (3.0 * 0.7 * 0.5 + 0.25**2)
+    )
+
+    oval_vault = replace(
+        oval_flat,
+        roofs=(
+            replace(
+                oval_flat.roofs[0],
+                form="vault",
+                spans="across",
+                rise=_exact(0.25),
+                springings=(SpringingSpec("s", "left", _exact(0.8)),),
+            ),
+        ),
+    )
+    g_ov = geometry_summary_from_spec(oval_vault)
+    assert g_ov.volume > g_of.volume
+
+    # Oval diameter fallback & missing length/width refusal
+    oval_dia = replace(
+        oval_flat,
+        chambers=(replace(oval_flat.chambers[0], length=None, width=None, diameter=_exact(1.2)),),
+    )
+    assert geometry_summary_from_spec(oval_dia).floor_area == pytest.approx(math.pi * 0.6**2)
+    with pytest.raises(HeatNotModelledError, match="length"):
+        geometry_summary_from_spec(
+            replace(oval_flat, chambers=(replace(oval_flat.chambers[0], length=None),))
+        )
+
+    # 2. Polygon plans: octagon with diameter, width fallback, sides=None, invalid sides < 3
+    octa = _base_box_spec(
+        "octa",
+        plan="polygon",
+        diameter=_exact(1.0),
+        sides=8,
+        height=0.9,
+        roof_form="flat",
+        roof_rise=None,
+    )
+    g_oct = geometry_summary_from_spec(octa)
+    assert g_oct.plan == "polygon"
+    assert g_oct.floor_area == pytest.approx(8 * 0.5**2 * math.tan(math.pi / 8))
+
+    poly_w = replace(
+        octa,
+        chambers=(replace(octa.chambers[0], diameter=None, width=_exact(1.0)),),
+    )
+    assert geometry_summary_from_spec(poly_w).floor_area == pytest.approx(g_oct.floor_area)
+
+    poly_no_sides = replace(octa, chambers=(replace(octa.chambers[0], sides=None),))
+    assert geometry_summary_from_spec(poly_no_sides).floor_area == pytest.approx(math.pi * 0.5**2)
+
+    poly_bad_sides = replace(octa, chambers=(replace(octa.chambers[0], sides=2),))
+    with pytest.raises(HeatNotModelledError, match=">= 3 sides"):
+        geometry_summary_from_spec(poly_bad_sides)
+
+    # 3. Multi-chamber total volume and floor_area summation on real and synthetic specs
+    for kid in ("bidai.yaml", "hollyweird.yaml", "kitade-tojilo.yaml", "hotchkiss-raw-clay.yaml"):
+        sp = load_spec(DEFAULT_DESIGN2_DIR / kid)
+        total = geometry_summary_from_spec(sp)
+        parts = [geometry_summary_from_spec(sp, ch.name) for ch in sp.chambers]
+        assert total.floor_area == pytest.approx(sum(p.floor_area for p in parts))
+        assert total.volume == pytest.approx(sum(p.volume for p in parts))
+
+    # Synthetic mixed-plan / mixed-roof multi-chamber summation
+    two_ch = _two_chamber_climbing_spec(climb=0.2, with_flues=False)
+    mixed = replace(
+        two_ch,
+        chambers=(
+            two_ch.chambers[0],
+            replace(
+                two_ch.chambers[1],
+                plan="circle",
+                length=None,
+                width=None,
+                diameter=_exact(1.0),
+                z_top=None,
+            ),
+        ),
+        roofs=(
+            two_ch.roofs[0],
+            replace(two_ch.roofs[1], form="flat", rise=None, spans=None, springings=()),
+        ),
+    )
+    # Give chamber-2 explicit z_top for flat roof height
+    mixed = replace(
+        mixed,
+        chambers=(mixed.chambers[0], replace(mixed.chambers[1], z_top=_exact(1.2))),
+    )
+    g_mix = geometry_summary_from_spec(mixed)
+    g_m1 = geometry_summary_from_spec(mixed, "chamber-1")
+    g_m2 = geometry_summary_from_spec(mixed, "chamber-2")
+    assert g_mix.plan == "mixed"
+    assert g_mix.roof_form == "mixed"
+    assert g_mix.floor_area == pytest.approx(g_m1.floor_area + g_m2.floor_area)
+    assert g_mix.volume == pytest.approx(g_m1.volume + g_m2.volume)
+
+    # Multi-chamber with any unmodelled chamber refuses honestly rather than silently dropping it
+    with pytest.raises(HeatNotModelledError):
+        geometry_summary_from_spec(load_spec(DEFAULT_DESIGN2_DIR / "kenzan-muffle.yaml"))
+    with pytest.raises(HeatNotModelledError):
+        geometry_summary_from_spec(load_spec(DEFAULT_DESIGN2_DIR / "miravet.yaml"))
+
+
+def test_opening_two_way_flows_across_all_regimes() -> None:
+    wood_f = gas.wood(0.12, 19e6)
+    prod = gas.products(wood_f, 1.1, fs.DEFAULT_AMBIENT_K)
+
+    # Build a synthetic kiln with openings strictly below, spanning, and strictly above z_neutral,
+    # plus skipped openings (circular, unbounded z_foot, non-positive/missing count, member count).
+    two_ch = _two_chamber_climbing_spec(climb=None, with_flues=True, with_side_air=True)
+    base = _base_box_spec(
+        "tw-box",
+        length=1.0,
+        width=1.0,
+        height=2.0,
+        roof_form="flat",
+        roof_rise=0.0,
+        openings=(
+            _opening(
+                "low-in",
+                "air-inlet",
+                "chamber",
+                "front",
+                ("outside", "chamber"),
+                width=0.3,
+                height=0.2,
+                count=1.0,
+                z_foot=0.0,
+            ),
+            _opening(
+                "ex",
+                "exit-flue",
+                "chamber",
+                "back",
+                ("chamber", "chimney"),
+                width=0.2,
+                height=0.2,
+                count=1.0,
+                z_foot=0.0,
+            ),
+        ),
+        chimneys=(
+            ChimneySpec(
+                "cm",
+                "chamber",
+                None,
+                "beside",
+                None,
+                _exact(0.0),
+                _exact(4.0),
+                _exact(4.0),
+                (
+                    ChimneySectionSpec(
+                        "foot", None, "rectangle", _exact(0.25), _exact(0.25), None, None, _exact(1)
+                    ),
+                ),
+                (),
+            ),
+        ),
+        firing=FiringSpec(("cross",), None, None, None, (), (), (), ()),
+    )
+    path = draft_path_from_spec(base)
+    temps = {"chamber": 1300.0, "stack": 1100.0}
+    d = dr.draw(path, temps, prod)
+    z_np = dr.neutral_plane(path, temps, d.air, prod)
+    assert z_np is not None
+    assert z_np > 0.25
+
+    rich_ops = (
+        # Below z_neutral -> pure inflow
+        _opening(
+            "low-in",
+            "air-inlet",
+            "chamber",
+            "front",
+            ("outside", "chamber"),
+            width=0.3,
+            height=0.2,
+            count=1.0,
+            z_foot=0.0,
+        ),
+        # Spanning z_neutral -> two-way exchange (with count=2 scaling)
+        _opening(
+            "mid-door",
+            "door",
+            "chamber",
+            "right",
+            ("outside", "chamber"),
+            width=0.4,
+            height=0.6,
+            count=2.0,
+            z_foot=max(0.0, z_np - 0.3),
+        ),
+        # Strictly above z_neutral -> pure outflow (count via members)
+        _opening(
+            "high-spy",
+            "spy-hole",
+            "chamber",
+            "left",
+            ("outside", "chamber"),
+            width=0.1,
+            height=0.1,
+            count=None,
+            z_foot=z_np + 0.5,
+            members=(
+                MemberSpec(2, None, (), None, None, None, None, None, None, None, None, None, ()),
+            ),
+        ),
+        # Skipped cases: circular, missing height, unbounded z_foot, unbounded count, count=0
+        _opening(
+            "round-spy",
+            "spy-hole",
+            "chamber",
+            "left",
+            (),
+            diameter=0.1,
+            z_foot=z_np + 0.5,
+            shape="circle",
+        ),
+        _opening("no-h", "spy-hole", "chamber", "left", (), width=0.1, z_foot=0.5),
+        replace(
+            _opening("unb-z", "spy-hole", "chamber", "left", (), width=0.1, height=0.1, z_foot=0.5),
+            z_foot=Band(0.5, math.inf),
+        ),
+        replace(
+            _opening(
+                "unb-cnt", "spy-hole", "chamber", "left", (), width=0.1, height=0.1, z_foot=0.5
+            ),
+            count=Band(1.0, math.inf),
+        ),
+        _opening(
+            "zero-cnt",
+            "spy-hole",
+            "chamber",
+            "left",
+            (),
+            width=0.1,
+            height=0.1,
+            count=0.0,
+            z_foot=0.5,
+        ),
+        _opening(
+            "default-cnt",
+            "spy-hole",
+            "chamber",
+            "left",
+            (),
+            width=0.05,
+            height=0.05,
+            count=None,
+            z_foot=0.0,
+        ),
+    )
+    sp_rich = replace(base, openings=rich_ops)
+    flows = opening_two_way_flows(sp_rich, path, temps, prod)
+    assert len(flows) == 4
+    assert all(isinstance(f, OpeningTwoWayFlow) for f in flows)
+    by_name = {f.name: f for f in flows}
+    assert by_name["low-in"].regime == "inflow"
+    assert by_name["low-in"].inflow_kg_s > 0.0
+    assert by_name["low-in"].outflow_kg_s == 0.0
+    assert by_name["default-cnt"].count == 1
+    assert by_name["mid-door"].regime == "two-way"
+    assert by_name["mid-door"].count == 2
+    assert by_name["mid-door"].inflow_kg_s == pytest.approx(
+        2.0 * by_name["mid-door"].flow.inflow_kg_s
+    )
+    assert by_name["mid-door"].outflow_kg_s == pytest.approx(
+        2.0 * by_name["mid-door"].flow.outflow_kg_s
+    )
+    assert by_name["high-spy"].regime == "outflow"
+    assert by_name["high-spy"].count == 2
+    assert by_name["high-spy"].inflow_kg_s == 0.0
+    assert by_name["high-spy"].outflow_kg_s > 0.0
+
+    # Sequence[float] temps (primary non-aliased and full zones, plus mismatched length error)
+    flows_uniform = opening_two_way_flows(sp_rich, path, {"chamber": 1300.0, "stack": 1300.0}, prod)
+    flows_seq = opening_two_way_flows(sp_rich, path, [1300.0], prod)
+    assert flows_seq[0].inflow_kg_s == pytest.approx(flows_uniform[0].inflow_kg_s)
+    flows_full = opening_two_way_flows(sp_rich, path, [1300.0, 1300.0], prod)
+    assert flows_full[0].inflow_kg_s == pytest.approx(flows_uniform[0].inflow_kg_s)
+    with pytest.raises(HeatNotModelledError, match="expected"):
+        opening_two_way_flows(sp_rich, path, [1300.0, 1200.0, 1100.0], prod)
+
+    # Multi-chamber zone temperature lookup & fallback branches
+    p_two = draft_path_from_spec(two_ch)
+    t_two = {"chamber 1": 1200.0, "chamber 2": 1350.0, "stack": 1100.0}
+    op_host_fb = _opening(
+        "custom-host", "spy-hole", "nonexistent-host", "left", (), width=0.1, height=0.1, z_foot=0.5
+    )
+    op_in_ch2 = _opening(
+        "ch2-spy", "spy-hole", "chamber-2", "left", (), width=0.1, height=0.1, z_foot=0.8
+    )
+    two_ch_ops = replace(two_ch, openings=(*two_ch.openings, op_host_fb, op_in_ch2))
+    flows_two = opening_two_way_flows(two_ch_ops, p_two, t_two, prod)
+    assert any(f.name == "ch2-spy" for f in flows_two)
+    assert any(f.name == "custom-host" for f in flows_two)
+
+    # Path with host key in temp_map and no "chamber" key
+    host_path = dr.Path(
+        (dr.inlet("in", 0.05), dr.column("c", "firebox", 3.0), dr.outlet("out", "firebox", 0.05)),
+        fs.DEFAULT_AMBIENT_K,
+    )
+    flows_host = opening_two_way_flows(
+        replace(
+            base,
+            openings=(
+                _opening(
+                    "fb-op", "stoke-hole", "firebox", "front", (), width=0.2, height=0.2, z_foot=0.1
+                ),
+                _opening(
+                    "other-op", "spy-hole", "other", "front", (), width=0.1, height=0.1, z_foot=0.1
+                ),
+            ),
+        ),
+        host_path,
+        {"firebox": 1250.0},
+        prod,
+    )
+    assert len(flows_host) == 2
+
+    # No neutral plane (empty path with no buoyancy crossing) -> returns ()
+    empty_path = dr.Path((), fs.DEFAULT_AMBIENT_K)
+    assert opening_two_way_flows(sp_rich, empty_path, {"chamber": 1200.0}, prod) == ()
+
+
+def test_unlocked_draft_paths_singh_coal_bowen_mountain_and_hotchkiss() -> None:
+    wood_f = gas.wood(0.12, 19e6)
+    prod_w = gas.products(wood_f, 1.1, fs.DEFAULT_AMBIENT_K)
+
+    # 1. singh-coal: 4 fireboxes with ash-pit-mouth + stoke-hole openings, exit-flues, and chimney
+    singh_coal = load_spec(DEFAULT_DESIGN2_DIR / "singh-coal.yaml")
+    p_sc = draft_path_from_spec(singh_coal)
+    d_sc = dr.draw(p_sc, {"chamber": 1300.0, "stack": 1100.0}, prod_w)
+    assert d_sc.air > 0.5
+    assert len(d_sc.outflows) == 4  # stoke-holes sit above neutral plane when left open
+    sc_tw = opening_two_way_flows(singh_coal, p_sc, {"chamber": 1300.0, "stack": 1100.0}, prod_w)
+    assert len(sc_tw) >= 8
+
+    # 2. bowen-mountain: 8 venturi burners firing into firebox pit via 8 burner-port holes
+    bowen = load_spec(DEFAULT_DESIGN2_DIR / "bowen-mountain.yaml")
+    p_bm = draft_path_from_spec(bowen)
+    prod_g = gas.products(gas.propane(), 1.1, fs.DEFAULT_AMBIENT_K)
+    d_bm = dr.draw(p_bm, {"firebox": 1350.0, "chamber": 1300.0, "stack": 1100.0}, prod_g)
+    assert d_bm.air > 0.1
+    assert any("firebox" in z for z in p_bm.zones)
+
+    # 3. hotchkiss-raw-clay: 6-chamber climbing kiln with stoke-hole, slots 1..6, pipe chimney
+    hotchkiss = load_spec(DEFAULT_DESIGN2_DIR / "hotchkiss-raw-clay.yaml")
+    p_hk = draft_path_from_spec(hotchkiss)
+    temps_hk = {f"chamber {k}": 1250.0 for k in range(1, 7)}
+    temps_hk["stack"] = 1050.0
+    d_hk = dr.draw(p_hk, temps_hk, prod_w)
+    assert d_hk.air > 0.2
+    assert "chimney.stack section_area" in p_hk.left_out
+
+    # 4. bidai: air-opening succeeds even though stoking has unbounded z_foot
+    bidai = load_spec(DEFAULT_DESIGN2_DIR / "bidai.yaml")
+    p_bidai = draft_path_from_spec(bidai)
+    d_bidai = dr.draw(
+        p_bidai,
+        {"chamber 1": 1200.0, "chamber 2": 1250.0, "chamber 3": 1300.0, "stack": 1100.0},
+        prod_w,
+    )
+    assert d_bidai.air > 0.0
