@@ -180,7 +180,8 @@ def test_t3_bredas_two_tons_lie_in_its_band() -> None:
 def test_t3_falcones_fifteen_tons_lie_in_its_band() -> None:
     """T3: 15 short tons (13.6 t) of long slats a cycle of about 40 hours (p.160), with its printed
     18 t of bricks and tiles: the setting held to a straight rise to 1760 °F over 40 h (whether the
-    cycle counts the cooling isn't said: the 40 h the firing's most) on Rule 6's flues."""
+    cycle counts the cooling isn't said: the 40 h the firing's most) on Rule 6's flues across the
+    draft band (least to most air through Fig 6-34's under-air supply)."""
     tons = _printed("falcone-pompeii", "fuel_per_firing", "kg")
     b = sc.kiln_bands("falcone-pompeii")[sc.FUEL]
     print(f"T3 falcone-pompeii, {tons:.0f} kg printed: {sc.describe(b)}; {b.swings}")

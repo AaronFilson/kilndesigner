@@ -45,12 +45,15 @@ import heat_cases as hc
 import loads
 import path_inputs as pi
 
+from kilndesigner.design2 import load as load_design2
 from kilndesigner.units import Q_, si
+from kilndesigner.v2 import spec as v2spec
 from kilndesigner.v2.heat import air as air_mod
 from kilndesigner.v2.heat import bands
 from kilndesigner.v2.heat import chamber as ch
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import kiln as hk
+from kilndesigner.v2.heat.paths import Band, Stack
 from kilndesigner.v2.heat.zone import ZoneModel
 
 HOUR = 3600.0
@@ -84,6 +87,12 @@ LAMBDA = bands.Input("λ", ("stoker", "draft"), "stoker",
                      "open)")  # fmt: skip
 BED = bands.Input("the coal bed", air_mod.COAL_BED, sum(air_mod.COAL_BED) / 2,
                   air_mod.COAL_BED_REFERENCE)  # fmt: skip
+DRAFT = bands.Input(
+    "the draft",
+    ("least", "most"),
+    "least",
+    "draft.py: brick's roughness, the fittings' two-valued coefficients, and the intakes' bands",
+)
 
 
 @dataclass(frozen=True)
@@ -181,6 +190,21 @@ def cavity(kid: str, segments: int = 1) -> ch.Chamber:
 
 
 @cache
+def _design2_stack(kid: str) -> Stack | None:
+    """Verified chimney section from ``examples/design2/`` where the v1 dataset carried a stale
+    gutter scan (anagama-hole's 1½ ft round flue, read by the owner on Fig 4-5, P5-c1b-07)."""
+    if kid != "anagama-hole":
+        return None
+    spec = v2spec.from_design(load_design2(v2spec.DEFAULT_DESIGN2_DIR / f"{kid}.yaml"))
+    sec = spec.chimneys[0].sections[0]
+    assert sec.width is not None
+    return Stack(
+        width=Band(sec.width.lo, sec.width.hi, "examples/design2/anagama-hole.yaml (P5-c1b-07)"),
+        round=sec.shape == "circle",
+    )
+
+
+@cache
 def model(
     kid: str,
     end: own.End = "mid",
@@ -192,7 +216,9 @@ def model(
     set and emissivity class (its load at its band's middle: the corners set each mass)."""
     c = CASES[kid]
     k = loads.design(kid)
-    inputs = pi.inputs(kid, rule6=kid in pi.RULE_6)
+    stack = _design2_stack(kid)
+    extra = {"stack": stack} if stack is not None else {}
+    inputs = pi.inputs(kid, rule6=kid in pi.RULE_6, **extra)
     bed = BED.nominal if coal(kid) else None
     return hk.heat_model(
         k, loads.loads(kid, "mid", segments), 1.0, own.own_fuels(kid, end)[0], n_rays=BAND_RAYS,
@@ -226,7 +252,13 @@ def inputs(kid: str, fuel_results: bool = False) -> tuple[bands.Input, ...]:
     if top_band(kid) is not None:
         out.append(TOP)
     if fuel_results:
-        out += [LAMBDA, *((WSGG,) if two_wsgg(kid) else ()), EMISSIVITY, GAP]
+        out += [
+            LAMBDA,
+            *((DRAFT,) if CASES[kid].firing is not None else ()),
+            *((WSGG,) if two_wsgg(kid) else ()),
+            EMISSIVITY,
+            GAP,
+        ]
     return tuple(out)
 
 
@@ -309,12 +341,15 @@ def as_fired(m: ZoneModel, dry: float) -> float:
 
 @cache
 def _held(
-    kid: str, key: tuple[Hashable, ...], lam: str, top: float
+    kid: str, key: tuple[Hashable, ...], lam: str, top: float, most_air: bool = False
 ) -> tuple[float | None, float | None, float | None]:
     """The printed firing at a corner, to ``top`` (K): its fuel as fired (kg), its air over the
     draft's most and its last fuel rate (kg/h as fired); Nones where the corner can't follow it
     (no consistent state, the gas past its tables, or IDA's budget spent)."""
     m = variant(kid, dict(zip(KEYS, key, strict=True)))
+    if most_air:
+        assert m.path is not None
+        m = replace(m, path=m.path.most())
     c = CASES[kid]
     assert c.firing is not None
     points = ((0.0, m.t_room), (c.firing * HOUR, top))
@@ -341,7 +376,8 @@ def run(kid: str, s: Mapping[str, Hashable]) -> dict[str, float | None]:
         f = _maxfire(kid, corner(kid, s), CASES[kid].segments, target_at(kid, s))
         out[MAX_FUEL] = as_fired(variant(kid, s), f.fuel_kg)
     if CASES[kid].firing is not None and "λ" in s:
-        fuel, air, rate = _held(kid, corner(kid, s), str(s["λ"]), target_at(kid, s))
+        most_air = s.get("the draft") == "most"
+        fuel, air, rate = _held(kid, corner(kid, s), str(s["λ"]), target_at(kid, s), most_air)
         out |= {FUEL: fuel, AIR: air} | ({RATE: rate} if coal(kid) else {})
     return out
 
