@@ -588,8 +588,8 @@ not_modelled:
     tied to one another have no field'
   limit: format
   probe: values.Reading has no relation field
-  source: {status: scaled, page: p.206, figure: Fig 8-17, against: flue-hole.height, spread: 'the figure''s axes differ
-      about 1.4 times (the blind reader, Phase 1 and the adversary)', findings: [g8-15, g8-14]}
+  source: {status: scaled, page: p.206, figure: Fig 8-17, against: flue-hole.height, spread: 'vertical 14.5 to 14.8 in vs
+      horizontal 18.6 to 21.4 in (axes differ ~1.4x; the blind reader, Phase 1 and the adversary)', findings: [g8-15, g8-14]}
 - fact: a user design's sources are checked (an owner's value has its answer, a proposal its rule or run)
   why: 'a check on the format, not a fact of the kiln: user mode runs A1''s checks on every value that claims a status'
   limit: none

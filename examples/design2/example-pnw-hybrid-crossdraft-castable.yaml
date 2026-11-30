@@ -36,6 +36,7 @@ rules:
     words: 'Arch thickness. The arch thickness depends greatly on the type of brick used – dense or insulating –
       and the span to be covered. You can choose from 4½in. (11.5cm), 6¾in. (17cm) or 9in. (23cm) and over.'
     condition: a brick arch, its thickness chosen by its brick and its span
+    least: 4.5 in
 parts:
   chamber:
     floor:
@@ -141,7 +142,8 @@ parts:
             meets: 'the owner''s door head is an arched brick head (2026-10-30), its ring laid first on a form and
               the dome cast over it, as Olsen lays a door''s ring under his cast domes (Figs 4-135, 4-137,
               7-17, 7-25); the thinnest of the printed choices, the depth the owner''s to confirm'
-          value: 4.5 in
+          least: 4.5 in
+          basis: assumed-range
           ledger: [example-pnw-hybrid-crossdraft-castable#23, example-pnw-hybrid-crossdraft-castable#85,
             example-pnw-hybrid-crossdraft-castable#101]
           question: ring

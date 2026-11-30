@@ -62,8 +62,8 @@ parts:
             why: 'the chamber follows the fast-fire''s, its depth scaled off Fig 5-35 on the 12 × 24 in shelves'}, least: 27
           in, most: 33 in, nominal: 30 in, faces: inside, ledger: [example-corbel-firebox-crossdraft#45]}
       question: depth
-    width: {status: assumed, borrowed: {kiln: fast-fire, path: chamber.width, value: 27 in, why: 'the chamber follows the
-          fast-fire''s: 27" (Fig 5-35)'}, value: 27 in, faces: inside, ledger: [example-corbel-firebox-crossdraft#2]}
+    width: {status: assumed, borrowed: {kiln: fast-fire, path: chamber.width, value: 36 in, why: 'the chamber follows the
+          fast-fire''s: 36" (Fig 5-37''s 45 in less two 4½ in walls)'}, value: 36 in, faces: inside, ledger: [example-corbel-firebox-crossdraft#2]}
     x_from: origin
     y_centre: origin
     floor:
@@ -153,7 +153,7 @@ parts:
     shape: {status: assumed, borrowed: {kiln: fast-fire, path: door.shape, value: segmental-head, why: 'the door follows the
           fast-fire''s, the front open under the arch''s segment'}, value: segmental-head, ledger: [example-corbel-firebox-crossdraft#53]}
     width: {status: assumed, borrowed: {kiln: fast-fire, path: door.width, value: 27 in, why: 'the door follows the
-          fast-fire''s, the whole front, wall to wall'}, same_as: chamber.width, faces: clear, ledger: [example-corbel-firebox-crossdraft#54]}
+          fast-fire''s, 27" in the front'}, value: 27 in, faces: clear, ledger: [example-corbel-firebox-crossdraft#54]}
     height:
       derive:
         expr: c - f

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,9 @@ from kilndesigner.v2.spec import (
     DEFAULT_DESIGN2_DIR,
     Band,
     KilnSpec,
+    LayerSpec,
+    LiningSpec,
+    RoofSpec,
     from_design,
     load_spec,
     reference_facts,
@@ -217,7 +221,11 @@ def test_missing_not_given_and_open_conflict_recorded(tmp_path: Path) -> None:
     assert len(spec.walls) == 1
     assert spec.walls[0].thickness is None
     assert len(spec.chimneys) == 1
-    assert spec.chimneys[0].height is None
+    assert spec.chimneys[0].height is not None
+    assert spec.chimneys[0].height.lo == pytest.approx(8 * 0.3048)
+    assert spec.chimneys[0].height.hi == pytest.approx(10 * 0.3048)
+    assert spec.chimneys[0].height.nominal is None
+    assert spec.chamber_height("chamber") is None
     reasons = " | ".join(m.reason for m in spec.missing)
     assert "not given" in reasons
     assert (
@@ -228,3 +236,124 @@ def test_missing_not_given_and_open_conflict_recorded(tmp_path: Path) -> None:
     # Non-reference file in folder is skipped cleanly by reference_specs
     (tmp_path / "other.yaml").write_text("schema: 2\nname: Skip\nmode: user\n", encoding="utf-8")
     assert reference_specs(tmp_path) == {}
+
+
+def test_conflict_envelopes_and_derived_dimensions() -> None:
+    fast = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    fast_ch = fast.chamber("chamber")
+    assert fast_ch.length is not None
+    assert fast_ch.length.nominal is None
+    assert fast_ch.length.lo < fast_ch.length.hi
+    fast_h = fast.chamber_height("chamber")
+    assert fast_h is not None
+    assert fast_h.lo > 0.5
+    sides = next(w for w in fast_ch.walls if w.name == "sides")
+    assert sides.total_thickness is None
+    assert sides.known_thickness is not None
+    assert sides.known_thickness.point == pytest.approx(0.1143, abs=1e-4)
+
+    anagama = load_spec(DEFAULT_DESIGN2_DIR / "anagama-hole.yaml")
+    assert anagama.chimneys[0].height is not None
+    assert anagama.climb_degrees is not None
+    assert anagama.climb_degrees.point == pytest.approx(25.0, abs=0.2)
+
+    kato = load_spec(DEFAULT_DESIGN2_DIR / "kato-coal.yaml")
+    assert kato.roofs[0].rise is not None
+    assert kato.roofs[0].rise.lo > 0.0
+
+
+def test_derived_property_fallbacks() -> None:
+    lin_total = LiningSpec(
+        name="wall",
+        faces=(),
+        z_from=None,
+        z_to=None,
+        total_thickness=Band(lo=0.2, hi=0.2, nominal=0.2),
+        layers=(),
+        backing_by=None,
+        backing_part=None,
+    )
+    assert lin_total.known_thickness == Band(lo=0.2, hi=0.2, nominal=0.2)
+
+    lin_unknown = LiningSpec(
+        name="wall",
+        faces=(),
+        z_from=None,
+        z_to=None,
+        total_thickness=None,
+        layers=(
+            LayerSpec(
+                material="brick",
+                library=None,
+                mix=None,
+                thickness=None,
+                role=None,
+                bonded=None,
+            ),
+        ),
+        backing_by=None,
+        backing_part=None,
+    )
+    assert lin_unknown.known_thickness is None
+
+    fast = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    assert replace(fast, climb=None).climb_degrees is None
+
+    ch = fast.chambers[0]
+    z0 = Band(lo=0.0, hi=0.0, nominal=0.0)
+
+    no_floor = replace(fast, chambers=(replace(ch, z_floor=None), *fast.chambers[1:]))
+    assert no_floor.chamber_height(ch.name) is None
+
+    with_top = replace(
+        fast,
+        chambers=(
+            replace(ch, z_floor=z0, z_top=Band(lo=1.5, hi=1.5, nominal=1.5)),
+            *fast.chambers[1:],
+        ),
+    )
+    h_top = with_top.chamber_height(ch.name)
+    assert h_top is not None
+    assert h_top.point == pytest.approx(1.5)
+
+    wall_with_z_to = replace(ch.walls[0], z_to=Band(lo=1.2, hi=1.2, nominal=1.2))
+    from_walls = replace(
+        fast,
+        chambers=(replace(ch, z_floor=z0, z_top=None, walls=(wall_with_z_to,)), *fast.chambers[1:]),
+        roofs=(),
+    )
+    h_walls = from_walls.chamber_height(ch.name)
+    assert h_walls is not None
+    assert h_walls.point == pytest.approx(1.2)
+
+    crown_roof = RoofSpec(
+        name="crown",
+        over=(ch.name,),
+        form="catenary",
+        floor_of=None,
+        profile=None,
+        spans=None,
+        springings=(),
+        rise=None,
+        z_crown=Band(lo=1.8, hi=1.8, nominal=1.8),
+        x_crown=None,
+        cover_thickness=None,
+        cover_share=None,
+        linings=(),
+        crosses=None,
+    )
+    from_crown = replace(
+        fast,
+        chambers=(replace(ch, z_floor=z0, z_top=None, walls=()), *fast.chambers[1:]),
+        roofs=(crown_roof,),
+    )
+    h_crown = from_crown.chamber_height(ch.name)
+    assert h_crown is not None
+    assert h_crown.point == pytest.approx(1.8)
+
+    empty_h = replace(
+        fast,
+        chambers=(replace(ch, z_floor=z0, z_top=None, walls=()), *fast.chambers[1:]),
+        roofs=(),
+    )
+    assert empty_h.chamber_height(ch.name) is None

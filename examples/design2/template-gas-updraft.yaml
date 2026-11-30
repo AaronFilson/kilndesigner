@@ -86,7 +86,8 @@ firing:
             key: p171-space
             meets: the test fires burners in the floor round its stacking (p.74); their tips aren't named, so the
               space is the one p.171 bases on the normal tips
-          value: 4.5 in
+          least: 4.5 in
+          basis: assumed-range
           ledger:
           - updraft-test-1#16
         back:
@@ -95,7 +96,8 @@ firing:
             key: p171-space
             meets: the test fires burners in the floor round its stacking (p.74); their tips aren't named, so the
               space is the one p.171 bases on the normal tips
-          value: 4.5 in
+          least: 4.5 in
+          basis: assumed-range
           ledger:
           - updraft-test-1#16
         left:
@@ -104,7 +106,8 @@ firing:
             key: p171-space
             meets: the test fires burners in the floor round its stacking (p.74); their tips aren't named, so the
               space is the one p.171 bases on the normal tips
-          value: 4.5 in
+          least: 4.5 in
+          basis: assumed-range
           ledger:
           - updraft-test-1#16
         right:
@@ -113,7 +116,8 @@ firing:
             key: p171-space
             meets: the test fires burners in the floor round its stacking (p.74); their tips aren't named, so the
               space is the one p.171 bases on the normal tips
-          value: 4.5 in
+          least: 4.5 in
+          basis: assumed-range
           ledger:
           - updraft-test-1#16
       volume:

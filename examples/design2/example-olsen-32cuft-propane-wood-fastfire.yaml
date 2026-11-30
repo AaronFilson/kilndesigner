@@ -96,13 +96,19 @@ parts:
       ledger: [example-olsen-32cuft-propane-wood-fastfire#10]
     width:
       derive:
-        expr: ceil((2 * s + g + 2 * c) / m) * m
+        expr: ceil((2 * s + g + 2 * c) / (f / 5)) * (f / 5)
         inputs:
           s: firing.settings.shelves.shelves.width
           g: {value: 1 in, src: p142-gap}
           c: {value: 4.5 in, src: p142-space}
-          m: {value: 9 in, status: inferred, evidence: ['fast-fire#98'], reason: 'a brick''s length, the module: Fig 5-37''s
-              45 in is 5 bricks (p.140)'}
+          f:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.width.derive.inputs.f
+              value: 45 in
+              why: 'Fig 5-37''s 45 in across 5 bricks (p.140) sets the 9 in brick module'
+            value: 45 in
         rule: 'two 12 in shelves across, 1 in between and 4½ in each side, 34 in, kept to the brick module above it, four
           9 in bricks (p.142: "stay with them anyway")'
       faces: inside

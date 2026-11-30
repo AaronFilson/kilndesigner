@@ -197,25 +197,7 @@ ALL = sorted(p.stem for p in EXAMPLES.glob("*.yaml"))
 """Every design in the folder: the prototypes, the 69 designs Phase 4 entered from their fact
 ledgers, the users' examples and the templates."""
 
-DESIGN_FAULTS: dict[str, str] = {
-    "example-corbel-firebox-crossdraft": (
-        "checks: 1 does not load: chamber.width borrows fast-fire's chamber.width (27 in vs 36 in)"
-    ),
-    "example-gas-crossdraft": ("checks: 1 rules' ranges not given"),
-    "example-olsen-32cuft-propane-wood-fastfire": (
-        "checks: 1 inference on its own part's source or another kiln's row"
-    ),
-    "example-olsen-two-chamber": ("checks: 1 scaled readings with no spread"),
-    "example-pnw-hybrid-crossdraft-castable": ("checks: 1 rules' ranges not given"),
-    "template-gas-crossdraft": ("checks: 1 rules' ranges not given"),
-    "template-gas-updraft": (
-        "checks: 9 rules printing no number or term, 1 rules' ranges not given"
-    ),
-    "template-hybrid-crossdraft": (
-        "checks: 1 does not load: a source borrows a whole variant, no value of it (R5-9)"
-    ),
-    "template-wood-two-chamber": ("checks: 1 scaled readings with no spread"),
-}
+DESIGN_FAULTS: dict[str, str] = {}
 """The designs that don't yet pass their mode's self-contained checks (``reference_problems`` for
 a reference design, ``user_problems`` for a user's design or template), each with its reason. A
 design leaves this list once its checks pass; all 52 reference designs already pass."""

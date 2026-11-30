@@ -28,6 +28,7 @@ rules:
       the catenary or arch should be increased to at least 4½in. (11.5cm) to ensure proper strength and
       structural support.'
     condition: a catenary or sprung arch on a kiln greater than 9 cu ft
+    least: 4.5 in
 datums:
   floor: {axis: z, is: the floor's top, at: origin}
   springline:
@@ -97,7 +98,8 @@ parts:
           rule: {key: p40-cast, meets: 'a cast sprung arch on a kiln of about 33 cu ft, over 9 cu ft'}
           findings: [g8-3]
           ledger: ['example-gas-crossdraft#21']
-          value: 4.5 in
+          least: 4.5 in
+          basis: assumed-range
         construction: cast
       - material: {status: user, value: kaowool-blanket-8pcf, ledger: ['example-gas-crossdraft#22']}
         library: {status: user, value: kaowool-blanket-8pcf, ledger: ['example-gas-crossdraft#22']}

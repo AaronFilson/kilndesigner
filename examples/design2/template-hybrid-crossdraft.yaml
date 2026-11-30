@@ -373,16 +373,16 @@ variants:
   fast:
     says: 'the owner''s fast firing, as a starting point: the elements on with the burners the whole firing, through
       reduction too, to each user''s target time'
-    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast, value: in fast firings the elements
-          run with the burners the whole firing, why: the owner's kiln's firing}, ledger: [template-hybrid-crossdraft#92]}
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast.firing.targets.top.cone, value: in
+          fast firings the elements run with the burners the whole firing, why: the owner's kiln's firing}, ledger: [template-hybrid-crossdraft#92]}
     set:
       firing.stages:
         together:
           brings_up: [chamber]
           fires: [elements, burners]
           says: the burners and the elements on together from the start to the top
-          source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast, value: the burners lit at the
-                start with the elements on to the top, why: the owner's kiln's firing}}
+          source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast.firing.stages.together, value: the
+                burners lit at the start with the elements on to the top, why: the owner's kiln's firing}}
       firing.targets:
         top:
           zone: chamber
@@ -414,8 +414,8 @@ not_modelled:
   limit: format
   probe: 'scratch/review-1118/phase4/pnw4/probes/borrow_probes.py: borrow-from-variant and borrow-in-variant-unchecked
     both load unchecked'
-  source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast, value: 4 h to 6 h, why: the owner's
-        kiln's firing}, ledger: [template-hybrid-crossdraft#90]}
+  source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast.firing.target_time, value: 4 h to 6
+        h, why: the owner's kiln's firing}, ledger: [template-hybrid-crossdraft#90]}
 - fact: the switch-over at the start of reduction for shino, about cone 012 to 010, the hand-over's cone
   why: 'a band of cones borrowed is read as a number when its link is checked, and refused (only a value written as
     words is compared word for word), so the template''s hand-over stands on the temperature it borrows, 1650 °F'

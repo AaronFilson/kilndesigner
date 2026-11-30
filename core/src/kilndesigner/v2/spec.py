@@ -9,7 +9,9 @@ through ``kilndesigner.design2.derive.Resolver``.
 
 from __future__ import annotations
 
+import contextlib
 import math
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -17,7 +19,7 @@ from typing import Any
 import yaml
 
 from kilndesigner.design2 import load
-from kilndesigner.design2.bands import Q
+from kilndesigner.design2.bands import Q, const
 from kilndesigner.design2.derive import NotGivenError, OpenConflictError, Resolver
 from kilndesigner.design2.design import Design
 from kilndesigner.design2.firing import State, end_targets, zone_of
@@ -43,7 +45,7 @@ from kilndesigner.design2.parts import (
 )
 from kilndesigner.design2.reference import facts as _design2_facts
 from kilndesigner.design2.values import Valued
-from kilndesigner.units import si
+from kilndesigner.units import Q_, si
 
 DEFAULT_DESIGN2_DIR = Path(__file__).resolve().parents[4] / "examples" / "design2"
 
@@ -107,6 +109,21 @@ class LiningSpec:
     layers: tuple[LayerSpec, ...]
     backing_by: str | None
     backing_part: str | None
+
+    @property
+    def known_thickness(self) -> Band | None:
+        """Total lining thickness if known, else the sum of layers with known thickness."""
+        if self.total_thickness is not None:
+            return self.total_thickness
+        known = [layer.thickness for layer in self.layers if layer.thickness is not None]
+        if not known:
+            return None
+        nom = (
+            sum(b.nominal for b in known if b.nominal is not None)
+            if all(b.nominal is not None for b in known)
+            else None
+        )
+        return Band(lo=sum(b.lo for b in known), hi=sum(b.hi for b in known), nominal=nom)
 
 
 @dataclass(frozen=True)
@@ -402,7 +419,10 @@ class FiringSpec:
 
 @dataclass(frozen=True)
 class KilnSpec:
-    """Complete read-only SI specification for one ADR 0018 design."""
+    """Complete read-only SI specification for one ADR 0018 design.
+
+    ``climb`` is the dimensionless rise/run slope (``tan θ``); see ``climb_degrees`` for degrees.
+    """
 
     id: str
     name: str
@@ -451,12 +471,90 @@ class KilnSpec:
             if any(h == part or h.startswith(f"{part}.") for h in re.holds)
         )
 
+    @property
+    def climb_degrees(self) -> Band | None:
+        """Kiln climb angle in degrees, converted from the dimensionless ``climb`` slope."""
+        if self.climb is None:
+            return None
+        return Band(
+            lo=math.degrees(math.atan(self.climb.lo)),
+            hi=math.degrees(math.atan(self.climb.hi)),
+            nominal=(
+                None if self.climb.nominal is None else math.degrees(math.atan(self.climb.nominal))
+            ),
+        )
 
-def _as_band(q: Q, unit: str, path: str, missing: list[MissingField]) -> Band | None:
+    def chamber_height(self, name: str) -> Band | None:
+        """Derive wall/springline height above floor (m) for chamber ``name``."""
+        ch = self.chamber(name)
+        z0 = ch.z_floor
+        if z0 is None:
+            return None
+        if ch.z_top is not None:
+            return _diff_band(ch.z_top, z0)
+        roofs = self.roofs_over(name)
+        sp_zs = [sp.z for rf in roofs for sp in rf.springings if sp.z is not None]
+        if sp_zs:
+            return _diff_band(_envelope_bands(sp_zs), z0)
+        w_zs = [w.z_to for w in ch.walls if w.z_to is not None]
+        if w_zs:
+            return _diff_band(_envelope_bands(w_zs), z0)
+        crown_zs = [rf.z_crown for rf in roofs if rf.z_crown is not None]
+        if crown_zs:
+            return _diff_band(_envelope_bands(crown_zs), z0)
+        return None
+
+
+def _diff_band(hi_b: Band, lo_b: Band) -> Band:
+    nom = (
+        None
+        if hi_b.nominal is None or lo_b.nominal is None
+        else max(0.0, hi_b.nominal - lo_b.nominal)
+    )
+    return Band(lo=max(0.0, hi_b.lo - lo_b.hi), hi=max(0.0, hi_b.hi - lo_b.lo), nominal=nom)
+
+
+def _envelope_bands(items: Sequence[Band]) -> Band:
+    noms = [b.nominal for b in items]
+    nom = (
+        sum(n for n in noms if n is not None) / len(noms)
+        if all(n is not None for n in noms)
+        else None
+    )
+    return Band(lo=min(b.lo for b in items), hi=max(b.hi for b in items), nominal=nom)
+
+
+def _resolve_band(
+    r: Resolver,
+    work: Callable[[Resolver], Q],
+    unit: str,
+    path: str,
+    missing: list[MissingField],
+) -> Band | None:
     try:
-        lo, hi, pt = q.span().magnitudes(unit)
+        lo, hi, pt = work(r).span().magnitudes(unit)
         return Band(lo=float(lo), hi=float(hi), nominal=None if pt is None else float(pt))
-    except (NotGivenError, OpenConflictError, ValueError) as exc:
+    except OpenConflictError as exc:
+        missing.append(MissingField(path, str(exc)))
+        spans: list[tuple[float, float]] = []
+
+        def branch(br: Resolver) -> Q:
+            try:
+                q = work(br)
+                lo_b, hi_b, _ = q.span().magnitudes(unit)
+            except OpenConflictError:
+                raise
+            except NotGivenError, ValueError:
+                return const(Q_(0.0, ""))
+            spans.append((float(lo_b), float(hi_b)))
+            return q
+
+        with contextlib.suppress(NotGivenError, ValueError):  # pragma: no cover - empty conflict
+            r.each(branch)
+        if not spans:
+            return None
+        return Band(lo=min(lo for lo, _ in spans), hi=max(hi for _, hi in spans), nominal=None)
+    except (NotGivenError, ValueError) as exc:
         missing.append(MissingField(path, str(exc)))
         return None
 
@@ -470,11 +568,7 @@ def _qty(
 ) -> Band | None:
     if v is None:
         return None
-    try:
-        return _as_band(r.value(v, path), unit, path, missing)
-    except (NotGivenError, OpenConflictError, ValueError) as exc:
-        missing.append(MissingField(path, str(exc)))
-        return None
+    return _resolve_band(r, lambda res: res.value(v, path), unit, path, missing)
 
 
 def _coord(
@@ -486,11 +580,7 @@ def _coord(
 ) -> Band | None:
     if o is None:
         return None
-    try:
-        return _as_band(r.coord(o, axis, path), "meter", path, missing)
-    except (NotGivenError, OpenConflictError, ValueError) as exc:
-        missing.append(MissingField(path, str(exc)))
-        return None
+    return _resolve_band(r, lambda res: res.coord(o, axis, path), "meter", path, missing)
 
 
 def _size(
@@ -501,11 +591,7 @@ def _size(
     missing: list[MissingField],
 ) -> Band | None:
     path = f"{name}.{fieldname}"
-    try:
-        return _as_band(r.size(name, fieldname, axis), "meter", path, missing)
-    except (NotGivenError, OpenConflictError, ValueError) as exc:
-        missing.append(MissingField(path, str(exc)))
-        return None
+    return _resolve_band(r, lambda res: res.size(name, fieldname, axis), "meter", path, missing)
 
 
 def _word_raw(
@@ -583,11 +669,9 @@ def _resolve_lining(
                 bonded=_bool_word(r, layer.bonded, f"{lpath}.bonded", missing),
             )
         )
-    try:
-        total_thickness = _as_band(r.thickness(lining, path), "meter", path, missing)
-    except (NotGivenError, OpenConflictError, ValueError) as exc:
-        missing.append(MissingField(path, str(exc)))
-        total_thickness = None
+    total_thickness = _resolve_band(
+        r, lambda res: res.thickness(lining, path), "meter", path, missing
+    )
     backing_by = (
         None
         if lining.backing is None
@@ -641,17 +725,18 @@ def _chamber_spec(
     z_floor = _coord(
         r, ch.floor.stretches[first_key].z, "z", f"{name}.floor.stretches.{first_key}.z", missing
     )
-    floor_thickness: Band | None = None
-    if ch.floor.lining is not None:
-        try:
-            floor_thickness = _as_band(
-                r.thickness(ch.floor.lining, f"{name}.floor.lining"),
-                "meter",
-                f"{name}.floor.lining",
-                missing,
-            )
-        except (NotGivenError, OpenConflictError, ValueError) as exc:
-            missing.append(MissingField(f"{name}.floor.lining", str(exc)))
+    lining_floor = ch.floor.lining
+    floor_thickness: Band | None = (
+        None
+        if lining_floor is None
+        else _resolve_band(
+            r,
+            lambda res: res.thickness(lining_floor, f"{name}.floor.lining"),
+            "meter",
+            f"{name}.floor.lining",
+            missing,
+        )
+    )
     below_val = ch.floor.below.taken.value if not ch.floor.below.open else ch.floor.below_parts()
     walls = tuple(
         _resolve_lining(r, wk, wv, f"{name}.walls.{wk}", missing)
@@ -705,6 +790,11 @@ def _roof_spec(r: Resolver, name: str, rf: Roof, missing: list[MissingField]) ->
             cov_share = _qty(r, rf.cover.covers_area, f"{name}.cover.covers_area", "", missing)
         elif rf.cover.covers_width is not None:
             cov_share = _qty(r, rf.cover.covers_width, f"{name}.cover.covers_width", "", missing)
+    rise = _qty(r, rf.rise, f"{name}.rise", "meter", missing)
+    z_crown = _coord(r, rf.z_crown, "z", f"{name}.z_crown", missing)
+    sp_zs = [sp.z for sp in springings if sp.z is not None]
+    if rise is None and z_crown is not None and sp_zs:
+        rise = _diff_band(z_crown, _envelope_bands(sp_zs))
     return RoofSpec(
         name=name,
         over=_str_list(rf.over),
@@ -715,8 +805,8 @@ def _roof_spec(r: Resolver, name: str, rf: Roof, missing: list[MissingField]) ->
         else _word(r, rf.profile.name, f"{name}.profile.name", missing),
         spans=_word(r, rf.spans, f"{name}.spans", missing),
         springings=springings,
-        rise=_qty(r, rf.rise, f"{name}.rise", "meter", missing),
-        z_crown=_coord(r, rf.z_crown, "z", f"{name}.z_crown", missing),
+        rise=rise,
+        z_crown=z_crown,
         x_crown=_coord(r, rf.x_crown, "x", f"{name}.x_crown", missing),
         cover_thickness=cov_thick,
         cover_share=cov_share,
@@ -783,12 +873,13 @@ def _firebox_spec(r: Resolver, name: str, fb: Firebox, missing: list[MissingFiel
 
 
 def _opening_spec(r: Resolver, name: str, op: Opening, missing: list[MissingField]) -> OpeningSpec:
-    z_foot: Band | None = None
-    if op.z is not None:
-        try:
-            z_foot = _as_band(r.opening_foot(name), "meter", f"{name}.z_foot", missing)
-        except (NotGivenError, OpenConflictError, ValueError) as exc:
-            missing.append(MissingField(f"{name}.z_foot", str(exc)))
+    z_foot: Band | None = (
+        None
+        if op.z is None
+        else _resolve_band(
+            r, lambda res: res.opening_foot(name), "meter", f"{name}.z_foot", missing
+        )
+    )
     return OpeningSpec(
         name=name,
         role=_word(r, op.role, f"{name}.role", missing),
@@ -969,6 +1060,11 @@ def from_design(design: Design) -> KilnSpec:
             sections = tuple(
                 _section_spec(r, name, sk, sv, missing) for sk, sv in (part.sections or {}).items()
             )
+            z_foot = _coord(r, part.z_foot, "z", f"{name}.z_foot", missing)
+            z_top = _coord(r, part.z_top, "z", f"{name}.z_top", missing)
+            height = _qty(r, part.height, f"{name}.height", "meter", missing)
+            if height is None and z_foot is not None and z_top is not None:
+                height = _diff_band(z_top, z_foot)
             chimneys.append(
                 ChimneySpec(
                     name=name,
@@ -976,9 +1072,9 @@ def from_design(design: Design) -> KilnSpec:
                     stands_over=part.stands_over,
                     stands=_word(r, part.stands, f"{name}.stands", missing),
                     profile=_word(r, part.profile, f"{name}.profile", missing),
-                    z_foot=_coord(r, part.z_foot, "z", f"{name}.z_foot", missing),
-                    z_top=_coord(r, part.z_top, "z", f"{name}.z_top", missing),
-                    height=_qty(r, part.height, f"{name}.height", "meter", missing),
+                    z_foot=z_foot,
+                    z_top=z_top,
+                    height=height,
                     sections=sections,
                     walls=ch_walls,
                 )
