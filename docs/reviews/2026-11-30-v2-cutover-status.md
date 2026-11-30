@@ -22,7 +22,17 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 | `scripts/run_local.py gate` | **`5/5 PASS`** | `ruff-check`, `ruff-format`, `pyright`, `lint-imports` (`3 kept, 0 broken`), `ci-shards` (`0` overlaps) |
 | `scripts/run_local.py failures` | **`4 passed, 32 xfailed`** | All 36 pre-existing `v2/heat` CI failures cleared; 32 honest refusals/xfails remain for unprinted openings/shut-mouth stages/out-of-scope cases |
 | Core Wave-4 integrated suite | **`174` passed** | Covers `test_v2_report.py` (`v2/report.py` `100%`), `test_v2_reference_bar.py`, `test_heat_from_spec.py` (`from_spec.py` `98%`), `test_thermal_bridge.py` (`thermal_bridge.py` `100%`), `shell`, `castable`, `foundation`, `band`, `concrete` |
-| `examples/design2/` reference sweep | **`52/52` reference kilns, `0` faults** | `statics-spec` `PASS=8 REFUSED=44 FAIL=0`, `setting-spec` `PASS=28 REFUSED=24 ERROR=0`, `draft-path-spec` `PASS=11 REFUSED=41 ERROR=0` |
+| `examples/design2/` reference sweep | **`52/52` reference kilns, `0` faults** | `statics-spec` `PASS=8 REFUSED=44 FAIL=0`, `setting-spec` `PASS=29 REFUSED=23 ERROR=0`, `draft-path-spec` `PASS=12 REFUSED=40 ERROR=0` |
+
+### Phase A Integration Updates (`v2-cutover-phase-a`)
+- **Kept `core/` decoupling complete for geometry, BOM, hardware, openings, frame, and plans:**
+  - `thermal_bridge.py` (`100%` branch+statement cov) gained `outside_face_temperature_k` so `frame.py` no longer imports `heatloss` or `gas`.
+  - Pure leaf modules `sizing.py` (`100%`, holding `GasDesign`, `ElectricDesign`, `FireDesign`, `BurnerOption`, `SupplyCase`, `ElementResult`, `FLUE_SOURCE`, `SLIGHTLY_UNDER`) and `hybrid_types.py` (`100%`, holding `CostPoint`, `HybridAnalysis`) were extracted and re-exported cleanly from `gas.py`, `electric.py`, `fire.py`, and `hybrid.py`.
+  - `bom.py` (`100%`), `firing_holes.py` (`99%`), `hardware.py` (`98%`), `openings.py`, `frame.py`, and `plans.py` (`98%`) now have zero direct imports from `v1` heat-physics modules.
+- **`v2` Parquet results persistence (`results.py`):** added `write_v2_firing`, `read_v2_summary`, and `read_v2_series` (`V2FiringPoint`, `V2FiringSummary`, `v2_firing.json`, `v2_series.parquet`).
+- **52-kiln spec adapter expansion (`0` faults):** added crossing barrel-vault setting (`church-skaelskor`, `setting-spec` `28 -> 29/52`) in `v2/heat/setting.py` and vertical `floor-above` chamber stack support (`miravet`, `draft-path-spec` `11 -> 12/52`) in `v2/heat/from_spec.py`.
+- **`scripts/check_v2_contract.py` & Import-Linter:** legacy references in `v2` dropped `127 -> 119` (`examples/olsen` `30 -> 24`, `kilndesigner.designfile` `22 -> 17` across owned `core/tests/v2/` suites); `pyproject.toml` now enforces **4 import-linter contracts (`4 kept, 0 broken`)** including Contract 4 blocking kept `sizing`, `hybrid_types`, `frame`, `bom`, `firing_holes`, `hardware`, `openings`, and `plans` from directly importing `v1` heat physics.
+- **Integrated verification:** `scripts/run_local.py gate` **`5/5 PASS`**; Phase A 26-module core run **`1,492 passed, 1 skipped, 60 deselected`**; non-DB surface tests (`cli`, `mcp-server`, `worker`, `api`) **`64 passed, 107 skipped`**.
 
 ---
 
@@ -59,10 +69,10 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 
 To delete `heatloss`, `simulation`, `target`, `slow`, `fire`, `hybrid` (plus physics halves of `gas`/`electric`, `design2.translate`, and the `53` legacy files in `examples/olsen/`), the following concrete steps remain:
 
-- [ ] **1. Decouple remaining kept `core/` modules from `v1` heat modules:**
-  - `shell.py`, `castable.py`, `foundation.py`, `band.py`, `movement.py`, `firebox_parts.py`, and `hardware.py` (`BURNER_PORTS`/`kiln_top_in`) are now isolated behind `kilndesigner.thermal_bridge` (`100%` branch coverage); only `frame.py` still imports `heatloss` / `kiln_top_in` directly among kept modules.
-  - Migrate `firing_holes.py`, `openings.py`, `frame.py`, `bom.py`, and `hardware.py` off `kilndesigner.gas` / `kilndesigner.electric` / `kilndesigner.fire` (`kiln_top_in` -> `v2.heat.constants`; burner/element sizing metadata separated from `v1` heat physics).
-  - Retire or migrate `plans.py`, `report.py`, and `results.py` off `hybrid`, `simulation`, `target`, `heatloss`, `fire`, `gas`, `electric` onto `V2Report` / `v2.heat.firing.Firing` Parquet serialization.
+- [x] **1. Decouple remaining kept `core/` modules from `v1` heat modules (except `report.py`):**
+  - `shell.py`, `castable.py`, `foundation.py`, `band.py`, `movement.py`, `firebox_parts.py`, and `frame.py` (`outside_face_temperature_k`, `top_temperature_quantity`) are now isolated behind `kilndesigner.thermal_bridge` (`100%` branch coverage); zero kept geometry/frame modules import `heatloss` directly.
+  - Migrated `firing_holes.py`, `openings.py`, `frame.py`, `bom.py`, and `hardware.py` off `kilndesigner.gas` / `kilndesigner.electric` / `kilndesigner.fire` via `v2.heat.constants.kiln_top_in` and `kilndesigner.sizing` (`100%`), and decoupled `plans.py` off `hybrid` via `kilndesigner.hybrid_types` (`100%`), enforced by Contract 4 (`4 kept, 0 broken`).
+  - Added `V2FiringPoint` / `V2FiringSummary` Parquet persistence (`write_v2_firing`, `read_v2_summary`, `read_v2_series`) in `results.py` alongside `v1` until Phase B cuts surfaces & worker off `v1` `report.py` / `simulation`.
 - [ ] **2. Cut remaining legacy surface entry points and worker over to `v2`:**
   - **CLI (`cli/src/kilndesigner_cli/main.py`):** migrate or retire legacy `report`, `simulate`, `slow`, `target` commands that import `simulation`, `slow`, `target`.
   - **API & Worker (`api/src/kilndesigner_api/{routes,tasks}.py`, `worker/src/kilndesigner_worker/main.py`):** migrate `run_build` / `run_simulation` and `/designs/*`, `/simulations/*` off `v1` `Kiln`, `simulation`, `slow`, `gas` onto `design2` + `v2` async execution (including firing-time timeout/progress handling).

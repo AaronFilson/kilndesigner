@@ -180,6 +180,7 @@ forbidden_modules = [
     "kilndesigner.heatloss",
     "kilndesigner.heatloss_checks",
     "kilndesigner.hybrid",
+    "kilndesigner.hybrid_types",
     "kilndesigner.library",
     "kilndesigner.masonry",
     "kilndesigner.massing",
@@ -199,6 +200,7 @@ forbidden_modules = [
     "kilndesigner.sheet",
     "kilndesigner.shell",
     "kilndesigner.simulation",
+    "kilndesigner.sizing",
     "kilndesigner.slow",
     "kilndesigner.target",
     "kilndesigner.templates",
@@ -254,4 +256,35 @@ forbidden_modules = [
     "kilndesigner.frame",
     "kilndesigner.vault",
     "kilndesigner.band",
+]
+
+# Kept geometry/sizing/BOM/hardware/plan modules must never directly import v1 heat-physics solvers.
+[[tool.importlinter.contracts]]
+name = "Kept core sizing, hardware, frame, and plans never directly import v1 heat physics"
+type = "forbidden"
+allow_indirect_imports = true
+source_modules = [
+    "kilndesigner.sizing",
+    "kilndesigner.hybrid_types",
+    "kilndesigner.frame",
+    "kilndesigner.bom",
+    "kilndesigner.firing_holes",
+    "kilndesigner.hardware",
+    "kilndesigner.openings",
+    "kilndesigner.plans",
+]
+forbidden_modules = [
+    "kilndesigner.heatloss",
+    "kilndesigner.heatloss_checks",
+    "kilndesigner.simulation",
+    "kilndesigner.target",
+    "kilndesigner.slow",
+    "kilndesigner.fire",
+    "kilndesigner.fire_checks",
+    "kilndesigner.hybrid",
+    "kilndesigner.wood",
+    "kilndesigner.gas",
+    "kilndesigner.gas_checks",
+    "kilndesigner.electric",
+    "kilndesigner.electric_checks",
 ]
