@@ -72,6 +72,62 @@ def test_all_52_reference_kilns_resolve_cleanly() -> None:
             if math.isfinite(b.lo) and math.isfinite(b.hi):
                 assert b.lo <= b.hi + 1e-12
 
+    fast = specs["fast-fire"]
+    fch = fast.chamber("chamber")
+    assert fch.floor_lining is not None
+    assert len(fch.floor_lining.layers) >= 1
+    assert len(fch.floor_stretches) >= 1
+    assert len(fast.bag_walls) >= 1
+    assert fast.bag_walls[0].plan is not None
+    assert fast.chimneys[0].y_centre is not None
+    assert any(ch.x_centre is not None for sp in specs.values() for ch in sp.chimneys)
+    assert any(re.size is not None for re in fast.restraints)
+
+    church = specs["church-skaelskor"]
+    assert len(church.shells) >= 1
+    assert church.shells[0].finish is not None
+    assert len(church.shells_covering("vault-anagama")) >= 1
+
+    anderson = specs["fast-fire-anderson"]
+    assert anderson.site is not None
+    assert anderson.site.elevation is not None
+    assert anderson.site.elevation.point == pytest.approx(2621.28, abs=1.0)
+
+    conrad = specs["conrad-teardrop"]
+    assert len(conrad.chamber("chamber").outline) >= 1
+    assert len(conrad.roofs[0].stations) >= 1
+    assert any(op.head_ring is not None for op in conrad.openings)
+
+    breda = specs["breda-bottle"]
+    assert any(op.head_rise is not None for op in breda.openings)
+    assert any(op.bearing is not None for op in breda.openings)
+    assert any(op.pattern is not None and op.pattern.kind == "ring" for op in breda.openings)
+
+    bowen = specs["bowen-mountain"]
+    assert any(op.bricking is not None for op in bowen.openings)
+
+    oil = specs["olsen-oil-drip"]
+    assert oil.fuels[0].heating_value_volume is not None
+    assert len(oil.fuels[0].composition) >= 1
+
+    assert any(
+        op.pattern is not None and op.pattern.kind == "evenly" for op in specs["bidai"].openings
+    )
+    assert any(
+        op.pattern is not None and op.pattern.kind == "grid"
+        for op in specs["falcone-pompeii"].openings
+    )
+    assert any(
+        op.pattern is not None and op.pattern.kind == "row"
+        for op in specs["ellington-new-hog"].openings
+    )
+
+    tamba = specs["tamba"]
+    assert tamba.walls[0].z_foot is not None
+    assert any(
+        w.x_face is not None and w.z_top is not None for sp in specs.values() for w in sp.walls
+    )
+
 
 def test_load_spec_and_reference_facts() -> None:
     fast = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
@@ -357,3 +413,71 @@ def test_derived_property_fallbacks() -> None:
         roofs=(),
     )
     assert empty_h.chamber_height(ch.name) is None
+
+
+def test_user_site_target_time_and_patterns() -> None:
+    cat = load_spec(DEFAULT_DESIGN2_DIR / "example-catenary-gas-kiln.yaml")
+    assert cat.site is not None
+    assert cat.site.coldest is not None
+    assert cat.site.coldest.point == pytest.approx(266.48, abs=0.5)
+
+    pw = load_spec(DEFAULT_DESIGN2_DIR / "example-olsen-32cuft-propane-wood-fastfire.yaml")
+    assert pw.firing is not None
+    assert pw.firing.target_time is not None
+    assert pw.site is not None
+    assert pw.site.wood_library is not None
+
+    up = load_spec(DEFAULT_DESIGN2_DIR / "updraft-test-1.yaml")
+    assert any(op.pattern is not None and op.pattern.kind == "loop" for op in up.openings)
+
+    between_yaml = (
+        "schema: 2\n"
+        "name: Between Pattern Test\n"
+        "mode: user\n"
+        "frame: {origin: corner, front: firebox}\n"
+        "datums:\n"
+        "  floor: {axis: z, is: floor, at: origin}\n"
+        "site:\n"
+        "  elevation: 500 m\n"
+        "parts:\n"
+        "  chamber:\n"
+        "    kind: chamber\n"
+        "    plan: rectangle\n"
+        "    length: 36 in\n"
+        "    width: 30 in\n"
+        "    x_from: {from: origin, by: 0 in}\n"
+        "    y_centre: {from: origin, by: 0 in}\n"
+        "    floor:\n"
+        "      stretches:\n"
+        "        main: {z: {from: origin, by: 0 in}, z_end: {from: origin, by: 0 in}}\n"
+        "      below: ground\n"
+        "  ports:\n"
+        "    kind: opening\n"
+        "    role: spy-hole\n"
+        "    in: {part: chamber, face: left}\n"
+        "    width: 2 in\n"
+        "    height: 2 in\n"
+        "    count: 3\n"
+        "    z: {from: origin, by: 12 in}\n"
+        "    z_point: foot\n"
+        "    pattern: {type: row, axis: x, first: {from: chamber.front, by: 6 in}, pitch: 9 in}\n"
+        "    members: [{n: 1}, {n: 2}, {n: 3}]\n"
+        "  gaps-flue:\n"
+        "    kind: flue\n"
+        "    form: channel\n"
+        "    joins: [chamber, outside]\n"
+        "    axis: y\n"
+        "    width: 3 in\n"
+        "    height: 3 in\n"
+        "    count: 2\n"
+        "    pattern: {type: between, of: ports}\n"
+        "    members: [{n: 1}, {n: 2}]\n"
+    )
+    sp = from_design(parse(between_yaml))
+    assert sp.site is not None
+    assert sp.site.elevation is not None
+    assert sp.site.elevation.point == pytest.approx(500.0)
+    assert sp.flues[0].pattern is not None
+    assert sp.flues[0].pattern.kind == "between"
+    assert sp.flues[0].pattern.of == "ports"
+    assert len(sp.flues[0].members) == 2

@@ -27,20 +27,33 @@ from kilndesigner.design2.frame import Axis, Offset
 from kilndesigner.design2.parts import (
     ARCHED,
     BagWall,
+    Between,
     Burners,
     Chamber,
     Chimney,
     ChimneySection,
     Damper,
     Elements,
+    Evenly,
     Firebox,
     Flue,
     Fuel,
+    Grid,
     Lining,
+    Loop,
+    Member,
     OilDrip,
     Opening,
+    Pattern,
     Restraint,
+    Ring,
     Roof,
+    RoofStation,
+    Row,
+    Segment,
+    Shell,
+    Springing,
+    Stretch,
     Wall,
 )
 from kilndesigner.design2.reference import facts as _design2_facts
@@ -142,6 +155,30 @@ class PlanStationSpec:
 
 
 @dataclass(frozen=True)
+class FloorStretchSpec:
+    name: str
+    x_from: Band | None
+    x_to: Band | None
+    z: Band | None
+    z_end: Band | None
+    surface: str | None
+
+
+@dataclass(frozen=True)
+class OutlineSegmentSpec:
+    name: str
+    shape: str | None
+    x_from: Band | None
+    y_from: Band | None
+    z_from: Band | None
+    x_to: Band | None
+    y_to: Band | None
+    z_to: Band | None
+    radius: Band | None
+    bows: str | None
+
+
+@dataclass(frozen=True)
 class ChamberSpec:
     name: str
     plan: str | None
@@ -162,6 +199,10 @@ class ChamberSpec:
     within: tuple[str, ...]
     holds: str | None
     volume: Band | None
+    across: str | None = None
+    outline: tuple[OutlineSegmentSpec, ...] = ()
+    floor_stretches: tuple[FloorStretchSpec, ...] = ()
+    floor_lining: LiningSpec | None = None
 
 
 @dataclass(frozen=True)
@@ -169,6 +210,19 @@ class SpringingSpec:
     name: str
     face: str | None
     z: Band | None
+
+
+@dataclass(frozen=True)
+class RoofStationSpec:
+    name: str
+    x: Band | None
+    profile: str | None
+    springings: tuple[SpringingSpec, ...]
+    rise: Band | None
+    z_crown: Band | None
+    span: Band | None
+    curve: str | None
+    radius: Band | None
 
 
 @dataclass(frozen=True)
@@ -187,6 +241,9 @@ class RoofSpec:
     cover_share: Band | None
     linings: tuple[LiningSpec, ...]
     crosses: str | None
+    rise_from: str | None = None
+    y_crown: Band | None = None
+    stations: tuple[RoofStationSpec, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -196,6 +253,14 @@ class WallSpec:
     runs: str | None
     thickness: Band | None
     lining: LiningSpec
+    x_face: Band | None = None
+    y_face: Band | None = None
+    x_from: Band | None = None
+    x_to: Band | None = None
+    y_from: Band | None = None
+    y_to: Band | None = None
+    z_foot: Band | None = None
+    z_top: Band | None = None
 
 
 @dataclass(frozen=True)
@@ -224,6 +289,50 @@ class FireboxSpec:
 
 
 @dataclass(frozen=True)
+class PatternSpec:
+    kind: str
+    axis: str | None = None
+    first: Band | None = None
+    pitch: Band | None = None
+    follows: str | None = None
+    start: Band | None = None
+    end: Band | None = None
+    radius: Band | None = None
+    radius_to: str | None = None
+    x_centre: Band | None = None
+    y_centre: Band | None = None
+    phase: Band | None = None
+    phase_face: str | None = None
+    first_x: Band | None = None
+    first_y: Band | None = None
+    pitch_x: Band | None = None
+    pitch_y: Band | None = None
+    along_x: Band | None = None
+    along_y: Band | None = None
+    around: str | None = None
+    inset: Band | None = None
+    z: Band | None = None
+    of: str | None = None
+
+
+@dataclass(frozen=True)
+class MemberSpec:
+    n: int
+    name: str | None
+    at: tuple[str, ...]
+    width: Band | None
+    height: Band | None
+    length: Band | None
+    depth: Band | None
+    diameter: Band | None
+    x: Band | None
+    y: Band | None
+    z: Band | None
+    bearing: Band | None
+    states: tuple[StateSpec, ...]
+
+
+@dataclass(frozen=True)
 class OpeningSpec:
     name: str
     role: str | None
@@ -247,6 +356,19 @@ class OpeningSpec:
     behaviour: str | None
     closure: str | None
     states: tuple[StateSpec, ...]
+    serves: tuple[str, ...] = ()
+    depth: Band | None = None
+    run: Band | None = None
+    head_rise: Band | None = None
+    bearing: Band | None = None
+    fill: str | None = None
+    pattern: PatternSpec | None = None
+    members: tuple[MemberSpec, ...] = ()
+    lining: LiningSpec | None = None
+    head_ring: LiningSpec | None = None
+    bricking: LiningSpec | None = None
+    reveals: LiningSpec | None = None
+    leaf: LiningSpec | None = None
 
 
 @dataclass(frozen=True)
@@ -255,6 +377,17 @@ class BagWallSpec:
     in_part: str | None
     thickness: Band | None
     height: Band | None
+    role: str | None = None
+    plan: str | None = None
+    runs: str | None = None
+    radius: Band | None = None
+    x_from: Band | None = None
+    x_to: Band | None = None
+    y_from: Band | None = None
+    y_to: Band | None = None
+    z_foot: Band | None = None
+    z_top: Band | None = None
+    material: str | None = None
 
 
 @dataclass(frozen=True)
@@ -273,6 +406,12 @@ class FlueSpec:
     count: Band | None
     z_floor: Band | None
     z_top: Band | None
+    x_from: Band | None = None
+    x_to: Band | None = None
+    x_centre: Band | None = None
+    y_centre: Band | None = None
+    pattern: PatternSpec | None = None
+    members: tuple[MemberSpec, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -299,6 +438,9 @@ class ChimneySpec:
     height: Band | None
     sections: tuple[ChimneySectionSpec, ...]
     walls: tuple[LiningSpec, ...]
+    x_centre: Band | None = None
+    y_centre: Band | None = None
+    cap: str | None = None
 
 
 @dataclass(frozen=True)
@@ -311,6 +453,8 @@ class DamperSpec:
     height: Band | None
     z: Band | None
     states: tuple[StateSpec, ...]
+    pattern: PatternSpec | None = None
+    members: tuple[MemberSpec, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -321,6 +465,28 @@ class RestraintSpec:
     against: tuple[str, ...]
     count: Band | None
     z_levels: tuple[tuple[str, Band | None], ...]
+    size: str | None = None
+
+
+@dataclass(frozen=True)
+class ShellSpec:
+    name: str
+    covers: tuple[str, ...]
+    finish: str | None
+    casing: str | None
+
+
+@dataclass(frozen=True)
+class SiteSpec:
+    ambient: Band | None
+    coldest: Band | None
+    elevation: Band | None
+    wood_species: str | None
+    wood_moisture: Band | None
+    wood_moisture_basis: str | None
+    wood_heating_value: Band | None
+    wood_heating_value_basis: str | None
+    wood_library: str | None
 
 
 @dataclass(frozen=True)
@@ -332,6 +498,17 @@ class FuelSpec:
     heating_value: Band | None
     unit_mass: Band | None
     form: str | None
+    species: str | None = None
+    grade: str | None = None
+    dryness: str | None = None
+    library: str | None = None
+    moisture_basis: str | None = None
+    heating_value_volume: Band | None = None
+    heating_value_basis: str | None = None
+    heating_value_state: str | None = None
+    density: Band | None = None
+    composition: tuple[tuple[str, Band | None], ...] = ()
+    composition_basis: str | None = None
 
 
 @dataclass(frozen=True)
@@ -415,6 +592,7 @@ class FiringSpec:
     stages: tuple[StageSpec, ...]
     settings: tuple[SettingSpec, ...]
     fuel_uses: tuple[FuelUseSpec, ...]
+    target_time: Band | None = None
 
 
 @dataclass(frozen=True)
@@ -444,6 +622,8 @@ class KilnSpec:
     oil_drips: tuple[OilDripSpec, ...]
     firing: FiringSpec | None
     missing: tuple[MissingField, ...]
+    site: SiteSpec | None = None
+    shells: tuple[ShellSpec, ...] = ()
 
     def chamber(self, name: str) -> ChamberSpec:
         for ch in self.chambers:
@@ -453,6 +633,9 @@ class KilnSpec:
 
     def roofs_over(self, part: str) -> tuple[RoofSpec, ...]:
         return tuple(rf for rf in self.roofs if part in rf.over)
+
+    def shells_covering(self, part: str) -> tuple[ShellSpec, ...]:
+        return tuple(sh for sh in self.shells if part in sh.covers or "all" in sh.covers)
 
     def openings_on(self, part: str, role: str | None = None) -> tuple[OpeningSpec, ...]:
         return tuple(
@@ -690,6 +873,32 @@ def _resolve_lining(
     )
 
 
+def _opt_lining(
+    r: Resolver,
+    name: str,
+    lining: Lining | None,
+    path: str,
+    missing: list[MissingField],
+) -> LiningSpec | None:
+    return None if lining is None else _resolve_lining(r, name, lining, path, missing)
+
+
+def _springings(
+    r: Resolver,
+    springings: dict[str, Springing] | None,
+    prefix: str,
+    missing: list[MissingField],
+) -> tuple[SpringingSpec, ...]:
+    return tuple(
+        SpringingSpec(
+            name=sk,
+            face=None if not hasattr(sv.face, "named") else str(sv.face.named),  # pyright: ignore[reportAttributeAccessIssue]
+            z=_coord(r, sv.z, "z", f"{prefix}.springings.{sk}.z", missing),
+        )
+        for sk, sv in (springings or {}).items()
+    )
+
+
 def _resolve_states(
     r: Resolver,
     states: list[State] | None,
@@ -704,6 +913,124 @@ def _resolve_states(
         open_share = _qty(r, st.open, f"{path}.states[{idx}].open", "", missing)
         out.append(StateSpec(stage=st.when.stage, hours=hours, open_share=open_share, says=st.says))
     return tuple(out)
+
+
+def _resolve_pattern(
+    r: Resolver,
+    pat: Pattern | None,
+    path: str,
+    missing: list[MissingField],
+) -> PatternSpec | None:
+    if pat is None:
+        return None
+    if isinstance(pat, Row):
+        return PatternSpec(
+            kind="row",
+            axis=pat.axis,
+            first=_coord(r, pat.first, pat.axis, f"{path}.first", missing),
+            pitch=_qty(r, pat.pitch, f"{path}.pitch", "meter", missing),
+            follows=pat.follows,
+        )
+    if isinstance(pat, Evenly):
+        return PatternSpec(
+            kind="evenly",
+            axis=pat.axis,
+            start=_coord(r, pat.start, pat.axis, f"{path}.start", missing),
+            end=_coord(r, pat.end, pat.axis, f"{path}.end", missing),
+        )
+    if isinstance(pat, Ring):
+        return PatternSpec(
+            kind="ring",
+            radius=_qty(r, pat.radius, f"{path}.radius", "meter", missing),
+            radius_to=_word(r, pat.radius_to, f"{path}.radius_to", missing),
+            x_centre=_coord(r, pat.x_centre, "x", f"{path}.x_centre", missing),
+            y_centre=_coord(r, pat.y_centre, "y", f"{path}.y_centre", missing),
+            phase=_qty(r, pat.phase, f"{path}.phase", "radian", missing),
+            pitch=_qty(r, pat.pitch, f"{path}.pitch", "meter", missing),
+        )
+    if isinstance(pat, Grid):
+        return PatternSpec(
+            kind="grid",
+            first_x=_coord(r, pat.first_x, "x", f"{path}.first_x", missing),
+            first_y=_coord(r, pat.first_y, "y", f"{path}.first_y", missing),
+            pitch_x=_qty(r, pat.pitch_x, f"{path}.pitch_x", "meter", missing),
+            pitch_y=_qty(r, pat.pitch_y, f"{path}.pitch_y", "meter", missing),
+            along_x=_qty(r, pat.along_x, f"{path}.along_x", "", missing),
+            along_y=_qty(r, pat.along_y, f"{path}.along_y", "", missing),
+        )
+    if isinstance(pat, Loop):
+        return PatternSpec(
+            kind="loop",
+            around=pat.around,
+            inset=_qty(r, pat.inset, f"{path}.inset", "meter", missing),
+            z=_coord(r, pat.z, "z", f"{path}.z", missing),
+            phase_face=None if pat.phase is None else str(pat.phase),
+            first=_qty(r, pat.first, f"{path}.first", "meter", missing),
+            pitch=_qty(r, pat.pitch, f"{path}.pitch", "meter", missing),
+        )
+    assert isinstance(pat, Between)
+    return PatternSpec(kind="between", of=pat.of)
+
+
+def _resolve_members(
+    r: Resolver,
+    mems: list[Member] | None,
+    path: str,
+    missing: list[MissingField],
+) -> tuple[MemberSpec, ...]:
+    out: list[MemberSpec] = []
+    for idx, m in enumerate(mems or ()):
+        mpath = f"{path}.members[{idx}]"
+        out.append(
+            MemberSpec(
+                n=m.n,
+                name=m.name,
+                at=_str_list(m.at),
+                width=_qty(r, m.width, f"{mpath}.width", "meter", missing),
+                height=_qty(r, m.height, f"{mpath}.height", "meter", missing),
+                length=_qty(r, m.length, f"{mpath}.length", "meter", missing),
+                depth=_qty(r, m.depth, f"{mpath}.depth", "meter", missing),
+                diameter=_qty(r, m.diameter, f"{mpath}.diameter", "meter", missing),
+                x=_coord(r, m.x, "x", f"{mpath}.x", missing),
+                y=_coord(r, m.y, "y", f"{mpath}.y", missing),
+                z=_coord(r, m.z, "z", f"{mpath}.z", missing),
+                bearing=_qty(r, m.bearing, f"{mpath}.bearing", "radian", missing),
+                states=_resolve_states(r, m.states, mpath, missing),
+            )
+        )
+    return tuple(out)
+
+
+def _stretch_spec(
+    r: Resolver, ch_name: str, sk: str, st: Stretch, missing: list[MissingField]
+) -> FloorStretchSpec:
+    prefix = f"{ch_name}.floor.stretches.{sk}"
+    return FloorStretchSpec(
+        name=sk,
+        x_from=_coord(r, st.x_from, "x", f"{prefix}.x_from", missing),
+        x_to=_coord(r, st.x_to, "x", f"{prefix}.x_to", missing),
+        z=_coord(r, st.z, "z", f"{prefix}.z", missing),
+        z_end=_coord(r, st.z_end, "z", f"{prefix}.z_end", missing),
+        surface=_word(r, st.surface, f"{prefix}.surface", missing),
+    )
+
+
+def _segment_spec(
+    r: Resolver, ch_name: str, ok: str, seg: Segment, missing: list[MissingField]
+) -> OutlineSegmentSpec:
+    prefix = f"{ch_name}.outline.{ok}"
+    return OutlineSegmentSpec(
+        name=ok,
+        shape=_word(r, seg.shape, f"{prefix}.shape", missing),
+        x_from=_coord(r, seg.x_from, "x", f"{prefix}.x_from", missing),
+        y_from=_coord(r, seg.y_from, "y", f"{prefix}.y_from", missing),
+        z_from=_coord(r, seg.z_from, "z", f"{prefix}.z_from", missing),
+        x_to=_coord(r, seg.x_to, "x", f"{prefix}.x_to", missing),
+        y_to=_coord(r, seg.y_to, "y", f"{prefix}.y_to", missing),
+        z_to=_coord(r, seg.z_to, "z", f"{prefix}.z_to", missing),
+        radius=_qty(r, seg.radius, f"{prefix}.radius", "meter", missing),
+        bows=_word(r, seg.bows, f"{prefix}.bows", missing),
+    )
 
 
 def _chamber_spec(
@@ -721,26 +1048,19 @@ def _chamber_spec(
         )
         for sk, st in (ch.stations or {}).items()
     )
-    first_key = next(iter(ch.floor.stretches))
-    z_floor = _coord(
-        r, ch.floor.stretches[first_key].z, "z", f"{name}.floor.stretches.{first_key}.z", missing
+    floor_stretches = tuple(
+        _stretch_spec(r, name, sk, st, missing) for sk, st in ch.floor.stretches.items()
     )
-    lining_floor = ch.floor.lining
-    floor_thickness: Band | None = (
-        None
-        if lining_floor is None
-        else _resolve_band(
-            r,
-            lambda res: res.thickness(lining_floor, f"{name}.floor.lining"),
-            "meter",
-            f"{name}.floor.lining",
-            missing,
-        )
-    )
+    z_floor = floor_stretches[0].z
+    floor_lining = _opt_lining(r, "floor", ch.floor.lining, f"{name}.floor.lining", missing)
+    floor_thickness = None if floor_lining is None else floor_lining.total_thickness
     below_val = ch.floor.below.taken.value if not ch.floor.below.open else ch.floor.below_parts()
     walls = tuple(
         _resolve_lining(r, wk, wv, f"{name}.walls.{wk}", missing)
         for wk, wv in (ch.walls or {}).items()
+    )
+    outline = tuple(
+        _segment_spec(r, name, ok, seg, missing) for ok, seg in (ch.outline or {}).items()
     )
     return ChamberSpec(
         name=name,
@@ -762,18 +1082,34 @@ def _chamber_spec(
         within=_str_list(ch.within),
         holds=_word(r, ch.holds, f"{name}.holds", missing),
         volume=_qty(r, ch.volume, f"{name}.volume", "m**3", missing),
+        across=_word(r, ch.across, f"{name}.across", missing),
+        outline=outline,
+        floor_stretches=floor_stretches,
+        floor_lining=floor_lining,
+    )
+
+
+def _roof_station_spec(
+    r: Resolver, rf_name: str, sk: str, st: RoofStation, missing: list[MissingField]
+) -> RoofStationSpec:
+    prefix = f"{rf_name}.stations.{sk}"
+    return RoofStationSpec(
+        name=sk,
+        x=_coord(r, st.x, "x", f"{prefix}.x", missing),
+        profile=None
+        if st.profile is None
+        else _word(r, st.profile.name, f"{prefix}.profile.name", missing),
+        springings=_springings(r, st.springings, prefix, missing),
+        rise=_qty(r, st.rise, f"{prefix}.rise", "meter", missing),
+        z_crown=_coord(r, st.z_crown, "z", f"{prefix}.z_crown", missing),
+        span=_qty(r, st.span, f"{prefix}.span", "meter", missing),
+        curve=_word(r, st.curve, f"{prefix}.curve", missing),
+        radius=_qty(r, st.radius, f"{prefix}.radius", "meter", missing),
     )
 
 
 def _roof_spec(r: Resolver, name: str, rf: Roof, missing: list[MissingField]) -> RoofSpec:
-    springings = tuple(
-        SpringingSpec(
-            name=sk,
-            face=None if not hasattr(sv.face, "named") else str(sv.face.named),  # pyright: ignore[reportAttributeAccessIssue]
-            z=_coord(r, sv.z, "z", f"{name}.springings.{sk}.z", missing),
-        )
-        for sk, sv in (rf.springings or {}).items()
-    )
+    springings = _springings(r, rf.springings, name, missing)
     linings: list[LiningSpec] = []
     if rf.lining is not None:
         linings.append(_resolve_lining(r, "lining", rf.lining, f"{name}.lining", missing))
@@ -795,6 +1131,9 @@ def _roof_spec(r: Resolver, name: str, rf: Roof, missing: list[MissingField]) ->
     sp_zs = [sp.z for sp in springings if sp.z is not None]
     if rise is None and z_crown is not None and sp_zs:
         rise = _diff_band(z_crown, _envelope_bands(sp_zs))
+    stations = tuple(
+        _roof_station_spec(r, name, sk, st, missing) for sk, st in (rf.stations or {}).items()
+    )
     return RoofSpec(
         name=name,
         over=_str_list(rf.over),
@@ -812,6 +1151,9 @@ def _roof_spec(r: Resolver, name: str, rf: Roof, missing: list[MissingField]) ->
         cover_share=cov_share,
         linings=tuple(linings),
         crosses=None if rf.crosses is None else rf.crosses.roof,
+        rise_from=rf.rise_from,
+        y_crown=_coord(r, rf.y_crown, "y", f"{name}.y_crown", missing),
+        stations=stations,
     )
 
 
@@ -903,6 +1245,19 @@ def _opening_spec(r: Resolver, name: str, op: Opening, missing: list[MissingFiel
         behaviour=_word(r, op.behaviour, f"{name}.behaviour", missing),
         closure=_word(r, op.closure, f"{name}.closure", missing),
         states=_resolve_states(r, op.states, name, missing),
+        serves=_str_list(op.serves),
+        depth=_qty(r, op.depth, f"{name}.depth", "meter", missing),
+        run=_qty(r, op.run, f"{name}.run", "meter", missing),
+        head_rise=_qty(r, op.head_rise, f"{name}.head_rise", "meter", missing),
+        bearing=_qty(r, op.bearing, f"{name}.bearing", "radian", missing),
+        fill=_word(r, op.fill, f"{name}.fill", missing),
+        pattern=_resolve_pattern(r, op.pattern, f"{name}.pattern", missing),
+        members=_resolve_members(r, op.members, name, missing),
+        lining=_opt_lining(r, "lining", op.lining, f"{name}.lining", missing),
+        head_ring=_opt_lining(r, "head_ring", op.head_ring, f"{name}.head_ring", missing),
+        bricking=_opt_lining(r, "bricking", op.bricking, f"{name}.bricking", missing),
+        reveals=_opt_lining(r, "reveals", op.reveals, f"{name}.reveals", missing),
+        leaf=_opt_lining(r, "leaf", op.leaf, f"{name}.leaf", missing),
     )
 
 
@@ -923,6 +1278,39 @@ def _section_spec(
         diameter=_qty(r, sec.diameter, f"{path}.diameter", "meter", missing),
         area=_qty(r, sec.area, f"{path}.area", "m**2", missing),
         count=_qty(r, sec.count, f"{path}.count", "", missing),
+    )
+
+
+def _site_spec(r: Resolver, design: Design, missing: list[MissingField]) -> SiteSpec | None:
+    site = design.site
+    ref = design.reference
+    if site is None and (ref is None or ref.elevation is None):
+        return None
+    if site is not None and site.elevation is not None:
+        elev_src = site.elevation
+        elev_path = "site.elevation"
+    else:
+        elev_src = None if ref is None else ref.elevation
+        elev_path = "reference.elevation"
+    wood = None if site is None else site.wood
+    return SiteSpec(
+        ambient=None if site is None else _qty(r, site.ambient, "site.ambient", "kelvin", missing),
+        coldest=None if site is None else _qty(r, site.coldest, "site.coldest", "kelvin", missing),
+        elevation=_qty(r, elev_src, elev_path, "meter", missing),
+        wood_species=None if wood is None else _word(r, wood.species, "site.wood.species", missing),
+        wood_moisture=None
+        if wood is None
+        else _qty(r, wood.moisture, "site.wood.moisture", "", missing),
+        wood_moisture_basis=None
+        if wood is None
+        else _word(r, wood.moisture_basis, "site.wood.moisture_basis", missing),
+        wood_heating_value=None
+        if wood is None
+        else _qty(r, wood.heating_value, "site.wood.heating_value", "J/kg", missing),
+        wood_heating_value_basis=None
+        if wood is None
+        else _word(r, wood.heating_value_basis, "site.wood.heating_value_basis", missing),
+        wood_library=None if wood is None else _word(r, wood.library, "site.wood.library", missing),
     )
 
 
@@ -982,6 +1370,7 @@ def _firing_spec(r: Resolver, design: Design, missing: list[MissingField]) -> Fi
         stages=stages,
         settings=settings,
         fuel_uses=fuel_uses,
+        target_time=_qty(r, f.target_time, "firing.target_time", "second", missing),
     )
 
 
@@ -999,6 +1388,7 @@ def from_design(design: Design) -> KilnSpec:
     chimneys: list[ChimneySpec] = []
     dampers: list[DamperSpec] = []
     restraints: list[RestraintSpec] = []
+    shells: list[ShellSpec] = []
     fuels: list[FuelSpec] = []
     burners: list[BurnersSpec] = []
     elements: list[ElementsSpec] = []
@@ -1018,6 +1408,14 @@ def from_design(design: Design) -> KilnSpec:
                     runs=_word(r, part.runs, f"{name}.runs", missing),
                     thickness=lin.total_thickness,
                     lining=lin,
+                    x_face=_coord(r, part.x_face, "x", f"{name}.x_face", missing),
+                    y_face=_coord(r, part.y_face, "y", f"{name}.y_face", missing),
+                    x_from=_coord(r, part.x_from, "x", f"{name}.x_from", missing),
+                    x_to=_coord(r, part.x_to, "x", f"{name}.x_to", missing),
+                    y_from=_coord(r, part.y_from, "y", f"{name}.y_from", missing),
+                    y_to=_coord(r, part.y_to, "y", f"{name}.y_to", missing),
+                    z_foot=_coord(r, part.z_foot, "z", f"{name}.z_foot", missing),
+                    z_top=_coord(r, part.z_top, "z", f"{name}.z_top", missing),
                 )
             )
         elif isinstance(part, Firebox):
@@ -1031,6 +1429,17 @@ def from_design(design: Design) -> KilnSpec:
                     in_part=part.in_ if isinstance(part.in_, str) else None,
                     thickness=_qty(r, part.thickness, f"{name}.thickness", "meter", missing),
                     height=_qty(r, part.height, f"{name}.height", "meter", missing),
+                    role=_word(r, part.role, f"{name}.role", missing),
+                    plan=_word(r, part.plan, f"{name}.plan", missing),
+                    runs=_word(r, part.runs, f"{name}.runs", missing),
+                    radius=_qty(r, part.radius, f"{name}.radius", "meter", missing),
+                    x_from=_coord(r, part.x_from, "x", f"{name}.x_from", missing),
+                    x_to=_coord(r, part.x_to, "x", f"{name}.x_to", missing),
+                    y_from=_coord(r, part.y_from, "y", f"{name}.y_from", missing),
+                    y_to=_coord(r, part.y_to, "y", f"{name}.y_to", missing),
+                    z_foot=_coord(r, part.z_foot, "z", f"{name}.z_foot", missing),
+                    z_top=_coord(r, part.z_top, "z", f"{name}.z_top", missing),
+                    material=_word(r, part.material, f"{name}.material", missing),
                 )
             )
         elif isinstance(part, Flue):
@@ -1050,6 +1459,12 @@ def from_design(design: Design) -> KilnSpec:
                     count=_qty(r, part.count, f"{name}.count", "", missing),
                     z_floor=_coord(r, part.z_floor, "z", f"{name}.z_floor", missing),
                     z_top=_coord(r, part.z_top, "z", f"{name}.z_top", missing),
+                    x_from=_coord(r, part.x_from, "x", f"{name}.x_from", missing),
+                    x_to=_coord(r, part.x_to, "x", f"{name}.x_to", missing),
+                    x_centre=_coord(r, part.x_centre, "x", f"{name}.x_centre", missing),
+                    y_centre=_coord(r, part.y_centre, "y", f"{name}.y_centre", missing),
+                    pattern=_resolve_pattern(r, part.pattern, f"{name}.pattern", missing),
+                    members=_resolve_members(r, part.members, name, missing),
                 )
             )
         elif isinstance(part, Chimney):
@@ -1077,6 +1492,9 @@ def from_design(design: Design) -> KilnSpec:
                     height=height,
                     sections=sections,
                     walls=ch_walls,
+                    x_centre=_coord(r, part.x_centre, "x", f"{name}.x_centre", missing),
+                    y_centre=_coord(r, part.y_centre, "y", f"{name}.y_centre", missing),
+                    cap=_word(r, part.cap, f"{name}.cap", missing),
                 )
             )
         elif isinstance(part, Damper):
@@ -1090,6 +1508,8 @@ def from_design(design: Design) -> KilnSpec:
                     height=_qty(r, part.height, f"{name}.height", "meter", missing),
                     z=_coord(r, part.z, "z", f"{name}.z", missing),
                     states=_resolve_states(r, part.states, name, missing),
+                    pattern=_resolve_pattern(r, part.pattern, f"{name}.pattern", missing),
+                    members=_resolve_members(r, part.members, name, missing),
                 )
             )
         elif isinstance(part, Restraint):
@@ -1105,9 +1525,23 @@ def from_design(design: Design) -> KilnSpec:
                     against=_str_list(part.against),
                     count=_qty(r, part.count, f"{name}.count", "", missing),
                     z_levels=z_levels,
+                    size=_word(r, part.size, f"{name}.size", missing),
+                )
+            )
+        elif isinstance(part, Shell):
+            shells.append(
+                ShellSpec(
+                    name=name,
+                    covers=_str_list(part.covers),
+                    finish=_word(r, part.finish, f"{name}.finish", missing),
+                    casing=_word(r, part.casing, f"{name}.casing", missing),
                 )
             )
         elif isinstance(part, Fuel):
+            composition = tuple(
+                (ck, _qty(r, cv, f"{name}.composition.{ck}", "", missing))
+                for ck, cv in (part.composition or {}).items()
+            )
             fuels.append(
                 FuelSpec(
                     name=name,
@@ -1121,6 +1555,29 @@ def from_design(design: Design) -> KilnSpec:
                     if part.unit is None
                     else _qty(r, part.unit.mass, f"{name}.unit.mass", "kilogram", missing),
                     form=_word(r, part.form, f"{name}.form", missing),
+                    species=_word(r, part.species, f"{name}.species", missing),
+                    grade=_word(r, part.grade, f"{name}.grade", missing),
+                    dryness=_word(r, part.dryness, f"{name}.dryness", missing),
+                    library=_word(r, part.library, f"{name}.library", missing),
+                    moisture_basis=_word(r, part.moisture_basis, f"{name}.moisture_basis", missing),
+                    heating_value_volume=_qty(
+                        r,
+                        part.heating_value_volume,
+                        f"{name}.heating_value_volume",
+                        "J/m**3",
+                        missing,
+                    ),
+                    heating_value_basis=_word(
+                        r, part.heating_value_basis, f"{name}.heating_value_basis", missing
+                    ),
+                    heating_value_state=_word(
+                        r, part.heating_value_state, f"{name}.heating_value_state", missing
+                    ),
+                    density=_qty(r, part.density, f"{name}.density", "kg/m**3", missing),
+                    composition=composition,
+                    composition_basis=_word(
+                        r, part.composition_basis, f"{name}.composition_basis", missing
+                    ),
                 )
             )
         elif isinstance(part, Burners):
@@ -1193,6 +1650,8 @@ def from_design(design: Design) -> KilnSpec:
         oil_drips=tuple(oil_drips),
         firing=_firing_spec(r, design, missing),
         missing=tuple(missing),
+        site=_site_spec(r, design, missing),
+        shells=tuple(shells),
     )
 
 
