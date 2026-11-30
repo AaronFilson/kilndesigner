@@ -1,0 +1,621 @@
+# Olsen's fast-fire downdraft enlarged to about 32 cu ft of stacking, fired with wood or propane
+# (Olsen, The Kiln Book, 4th ed., pp.139–143, 151, 204; Fig 3-8, p.77), in the design format of ADR
+# 0018: a user's design built on the book's plans, its book values sourced as in reference mode, its
+# own choices the user's. Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/example-olsen-32cuft-propane-wood-fastfire.tsv: each value cites its row. Its site is
+# the author's, borrowed (g8-26); its wood a Hawai'i starting point, its library entry cited (c4-4);
+# its cylinders the tool's to find (A5). Comments are pointers only; the record is the data.
+schema: 2
+name: Olsen fast-fire, 32 cu ft stacking, propane or wood
+mode: user
+frame:
+  origin: On the chamber's centre line (y = 0), at its front inside face, the bricked door's inner face (x = 0), at
+    the floor's top over the fireboxes (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The door''s end: the two fireboxes under the floor are stoked from the sides, as the fast-fire''s, so nothing
+    is fired from an end; the gas leaves by the exit flue in the back wall.'
+  front_is: loading-end
+sources:
+  p139-cone: {status: printed, page: p.139, printed: capable of firing to Cone 10 in 3½ hours}
+  f535-shelves: {status: printed, page: p.139, figure: Fig 5-35, printed: 12" X 24" X 1 SHELVES}
+  p142-space: {status: printed, page: p.142, printed: leaving a 4½in (11.5cm) space on both sides of the shelves (this
+      area is for the inlet flues) and in front}
+  p142-gap: {status: printed, page: p.142, printed: Leave a 1in. (2.5cm) gap between them and at the back}
+  p142-module: {status: printed, page: p.142, printed: '"If the dimensions seem big because of the brick module (size of
+      a brick) stay with them anyway."'}
+  p142-gas: {status: printed, page: p.142, printed: 'Gas ports can be built into the side walls at floor level using
+      removable bricks. Gas ports should be 4½ x 4½in. (11.5 x 11.5cm).'}
+  p142-gas-fired: {status: printed, page: p.142, printed: 'If gas is used, the inlet flues must be blocked and the firebox
+      mouth bricked up and sealed with mud.'}
+  p204-boxes: {status: printed, page: p.204, printed: 'The fast-fire kiln uses two fireboxes of equal size directly under
+      the kiln chamber. Basic dimensions for each firebox are 13½ x 40½in. (34 x 102cm), or whatever the width of the
+      kiln is, and the boxes are placed along the front and back wall.'}
+  f537-d: {status: drawing, page: p.140, figure: Fig 5-37, drawn: 'the firebox foundation in plan: the two channels side by
+      side in an S, the front one open at its right end, the back one at its left, each closed at its other end'}
+  p141-inlets: {status: printed, page: p.141, printed: the inlet flues (4½in./11.5cm x the width of the firebox) are built
+      at the end of each firebox}
+  f813-bars: {status: printed, page: p.204, figure: Fig 8-13, printed: ¾" ROD 1½" ON CENTRE}
+  p141-door: {status: printed, page: p.141, printed: The door of the kiln is bricked up using either stretchers (4½in./11.5cm)
+      or rowlocks (2½in./6.3cm).}
+  f38-chimney: {status: printed, page: p.77, figure: Fig 3-8, printed: 1215 ÷ 10 = 121.5 Sq"; 9" x 13½" chimney}
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice. Cite Olsen''s fast-fire kiln, p.139, to cone 10 in 3.5 h',
+    kind: instruction}
+rules:
+  p51-rise:
+    page: 'p.51'
+    words: 'Because a standard featheredge can be used as the skewback, the minimum rise for an arch is usually 1½in. (3.8cm) per foot of span.'
+    condition: 'an arch sprung on standard featheredge skewbacks'
+datums:
+  floor:
+    axis: z
+    is: the floor's top over the fireboxes
+    at: origin
+    source: {status: printed, page: p.204, printed: two fireboxes of equal size directly under the kiln chamber}
+  springline:
+    axis: z
+    is: the arch's springing on the side walls
+    at:
+      from: floor
+      by:
+        derive:
+          expr: s + c
+          inputs:
+            s: {value: 43 in, status: user, reason: 'the example''s stacking height, for about 32 cu ft of stacking (27 ×
+                49 × 43 in), its size within p.142''s 12 to 120 cu ft'}
+            c: {value: 4.5 in, status: printed, page: p.142, figure: Fig 5-47, printed: FLOOR EXIT CHANNEL 4½"}
+          rule: the stack over the 4½ in rowlock floor channel (p.141), 19 courses
+        ledger: [example-olsen-32cuft-propane-wood-fastfire#11]
+    source: {status: printed, page: p.140, printed: Standard featheredge bricks are used for the skewback}
+  firebox-top:
+    axis: z
+    is: the fireboxes' top, the floor's underside
+    at:
+      not_given: {kind: not-printed, says: 'the floor''s underside: the floor''s thickness isn''t given'}
+      source: {status: printed, page: p.204, printed: two fireboxes of equal size directly under the kiln chamber}
+    source: {status: printed, page: p.204, printed: two fireboxes of equal size directly under the kiln chamber}
+parts:
+  chamber:
+    says: the downdraft chamber round about 32 cu ft of stacking, laid out by p.142's clearances and the brick module
+    source: {status: user, reason: 'the fast-fire enlarged as p.142 allows ("between 12 and 120cu. ft"), to the example''s
+        32 cu ft of stacking', ledger: [example-olsen-32cuft-propane-wood-fastfire#77]}
+    kind: chamber
+    plan: {status: printed, page: p.142, printed: 'can be enlarged to almost any size between 12 and 120cu. ft', reason: 'the
+        fast-fire''s box, enlarged', value: rectangle, ledger: [example-olsen-32cuft-propane-wood-fastfire#78]}
+    length:
+      derive:
+        expr: 2 * s + g + f + b
+        inputs:
+          s: firing.settings.shelves.shelves.length
+          g: {value: 1 in, src: p142-gap}
+          f: {value: 4.5 in, src: p142-space}
+          b: {value: 1 in, src: p142-gap}
+        rule: 'p.142''s layout: two 24 in shelves deep, 1 in between them, 4½ in in front and 1 in at the back'
+      faces: inside
+      ledger: [example-olsen-32cuft-propane-wood-fastfire#10]
+    width:
+      derive:
+        expr: ceil((2 * s + g + 2 * c) / m) * m
+        inputs:
+          s: firing.settings.shelves.shelves.width
+          g: {value: 1 in, src: p142-gap}
+          c: {value: 4.5 in, src: p142-space}
+          m: {value: 9 in, status: inferred, evidence: ['fast-fire#98'], reason: 'a brick''s length, the module: Fig 5-37''s
+              45 in is 5 bricks (p.140)'}
+        rule: 'two 12 in shelves across, 1 in between and 4½ in each side, 34 in, kept to the brick module above it, four
+          9 in bricks (p.142: "stay with them anyway")'
+      faces: inside
+      findings: [g8-21]
+      ledger: [example-olsen-32cuft-propane-wood-fastfire#9]
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {status: printed, page: p.204, printed: directly under the kiln chamber}}
+      below: {src: p204-boxes, value: [fb-front, fb-back], ledger: [example-olsen-32cuft-propane-wood-fastfire#79]}
+      lining:
+        not_given: {kind: not-printed, says: 'the fast-fire''s floor is kiln shelves spanning the firebox channels, 18 ×
+            18 in mullite (Fig 5-39), their thickness not printed; the record took 4½ in of super-duty brick, as the
+            fast-fire''s file, on no basis', ledger: [example-olsen-32cuft-propane-wood-fastfire#20, example-olsen-32cuft-propane-wood-fastfire#21]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: floor, source: {status: printed, page: p.140, printed: one brick of IFB}}
+        z_to: {from: springline, source: {status: printed, page: p.140, printed: Standard featheredge bricks are used for
+              the skewback}}
+        layers:
+        - material: {status: user, value: JM-26 insulating firebrick, reason: 'the example''s hot face, 2600 °F, over the
+              fast-fire''s 2300 °F brick: cone 10 runs about 2345 °F'}
+          library: {status: user, value: ifb-jm26, ledger: [example-olsen-32cuft-propane-wood-fastfire#18]}
+          thickness: {status: printed, page: p.140, printed: one brick of IFB, reason: 'one brick, 4½ in, as the fast-fire''s',
+            value: 4.5 in, ledger: [example-olsen-32cuft-propane-wood-fastfire#19]}
+  roof:
+    says: a sprung arch of No. 1 featheredge across the chamber, as the fast-fire's
+    source: {status: printed, page: p.140, printed: A bonded arch is laid on an arch form., ledger: [example-olsen-32cuft-propane-wood-fastfire#80]}
+    kind: roof
+    over: [chamber]
+    form: {status: printed, page: p.140, printed: A bonded arch is laid on an arch form., value: vault, ledger: [example-olsen-32cuft-propane-wood-fastfire#12]}
+    profile:
+      name: {status: printed, page: p.140, printed: 'a standard arch is laid using No.1 arch bricks in combination with
+          straights', reason: 'a sprung arch, a segment of a circle', value: circular-segment, ledger: [example-olsen-32cuft-propane-wood-fastfire#13]}
+    spans: {status: drawing, page: p.139, figure: Fig 5-35, drawn: 'the fast-fire''s arch springing from the side walls''
+        FEATHEREDGE SKEWBACK', value: across, ledger: [example-olsen-32cuft-propane-wood-fastfire#81]}
+    springings:
+      left:
+        face: left
+        z: {from: springline, source: {status: printed, page: p.140, printed: Standard featheredge bricks are used for the
+              skewback}}
+        source: {status: printed, page: p.140, printed: Standard featheredge bricks are used for the skewback}
+      right:
+        face: right
+        z: {from: springline, source: {status: printed, page: p.140, printed: Standard featheredge bricks are used for the
+              skewback}}
+        source: {status: printed, page: p.140, printed: Standard featheredge bricks are used for the skewback}
+    rise:
+      status: derived
+      derive:
+        expr: k * s
+        inputs:
+          k: {value: 1.5 in/ft, status: assumed, rule: {key: p51-rise, meets: 'the arch springs from standard featheredge
+                skewbacks, as the fast-fire''s (p.140)'}}
+          s: chamber.width
+      ledger: [example-olsen-32cuft-propane-wood-fastfire#14]
+    lining:
+      layers:
+      - material: {status: user, value: JM-26 insulating firebrick, reason: as the walls}
+        library: {status: user, value: ifb-jm26, ledger: [example-olsen-32cuft-propane-wood-fastfire#22]}
+        thickness: {status: printed, page: p.139, figure: Fig 5-35, printed: 4½" ARCH, value: 4.5 in, ledger: [example-olsen-32cuft-propane-wood-fastfire#23]}
+  door:
+    says: the front, bricked up for each firing in stretchers or rowlocks
+    source: {src: p141-door, ledger: [example-olsen-32cuft-propane-wood-fastfire#15]}
+    kind: opening
+    role: {src: p141-door, value: door, ledger: [example-olsen-32cuft-propane-wood-fastfire#82]}
+    in: {part: chamber, face: front, source: {src: p141-door, ledger: [example-olsen-32cuft-propane-wood-fastfire#16]}}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-printed, says: the door's shape isn't given for this kiln}
+    width:
+      not_given: {kind: not-printed, says: the door's size isn't given for this kiln}
+    height:
+      not_given: {kind: not-printed, says: the door's size isn't given for this kiln}
+    count: {src: p141-door, value: 1, ledger: [example-olsen-32cuft-propane-wood-fastfire#83]}
+    y:
+      not_given: {kind: not-printed, says: the door's place in the front isn't given}
+      source: {src: p141-door}
+    closure: {src: p141-door, value: bricked, ledger: [example-olsen-32cuft-propane-wood-fastfire#17]}
+    bricking:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: the door's brick isn't named}
+        thickness:
+          readings:
+          - {id: stretchers, status: printed, page: p.141, printed: stretchers (4½in./11.5cm), value: 4.5 in, ledger: [
+              example-olsen-32cuft-propane-wood-fastfire#84]}
+          - {id: rowlocks, status: printed, page: p.141, printed: rowlocks (2½in./6.3cm), value: 2.5 in, ledger: [example-olsen-32cuft-propane-wood-fastfire#85]}
+          question: door-bond
+        construction:
+          readings:
+          - {id: stretchers, src: p141-door, value: stretchers, ledger: [example-olsen-32cuft-propane-wood-fastfire#70]}
+          - {id: rowlocks, src: p141-door, value: rowlocks, ledger: [example-olsen-32cuft-propane-wood-fastfire#71]}
+          question: door-bond
+  fb-front:
+    says: the front firebox, a channel under the floor along the front wall, open at its right end, its inlet flue at its
+      closed left end
+    source: {src: p204-boxes, ledger: [example-olsen-32cuft-propane-wood-fastfire#86, example-olsen-32cuft-propane-wood-fastfire#33,
+        example-olsen-32cuft-propane-wood-fastfire#36]}
+    field_sources:
+      fires: {src: p204-boxes, ledger: [example-olsen-32cuft-propane-wood-fastfire#87]}
+    kind: firebox
+    fires: [chamber]
+    role: {src: p204-boxes, value: main, ledger: [example-olsen-32cuft-propane-wood-fastfire#88]}
+    lies: {src: p204-boxes, value: under-floor, findings: [g8-20], ledger: [example-olsen-32cuft-propane-wood-fastfire#34]}
+    axis: {src: p204-boxes, value: across, findings: [g8-20], ledger: [example-olsen-32cuft-propane-wood-fastfire#35]}
+    stoking:
+      faces: {src: f537-d, value: [right], findings: [g8-20], ledger: [example-olsen-32cuft-propane-wood-fastfire#37]}
+    length: {src: p204-boxes, value: 40.5 in, faces: inside, findings: [g8-20], ledger: [example-olsen-32cuft-propane-wood-fastfire#39]}
+    width: {src: p204-boxes, value: 13.5 in, faces: inside, ledger: [example-olsen-32cuft-propane-wood-fastfire#38]}
+    height: {status: user, value: 15 in, reason: 'the top of Fig 8-13''s printed 12–15 in (p.204), the example''s choice',
+      ledger: [example-olsen-32cuft-propane-wood-fastfire#89]}
+    x_from: {from: chamber.front, source: {src: p204-boxes, findings: [g8-20]}}
+    y_centre:
+      not_given: {kind: not-printed, says: 'where across the 36 in the 40½ in box lies isn''t given: the fast-fire''s 45 in
+          outside width puts its closed end under the far side wall'}
+      source: {src: p204-boxes}
+    grate:
+      z:
+        from: firebox-top
+        by:
+          derive:
+            expr: -h / 2
+            inputs: {h: fb-front.height}
+            rule: the grate bisecting the firebox (p.204)
+          ledger: [example-olsen-32cuft-propane-wood-fastfire#40]
+      z_face:
+        not_given: {kind: not-printed, says: which face of the bars bisects the firebox isn't printed}
+      length: {status: printed, page: p.140, figure: Fig 5-39, printed: FIREBOX GRATE 24-27" LONG, least: 24 in, most: 27 in,
+        basis: printed-range, faces: inside, findings: [g8-20], ledger: [example-olsen-32cuft-propane-wood-fastfire#42]}
+      width: {status: printed, page: p.204, figure: Fig 8-13, printed: 12", reason: 'Fig 5-39 prints 12–13 in wide', value: 12
+          in, faces: inside, ledger: [example-olsen-32cuft-propane-wood-fastfire#41]}
+      bars:
+        gap:
+          derive:
+            expr: p - w
+            inputs:
+              p: {value: 1.5 in, src: f813-bars}
+              w: {value: 0.75 in, src: f813-bars}
+            rule: the clear gap, the centres less a rod
+          faces: clear
+          ledger: [example-olsen-32cuft-propane-wood-fastfire#43]
+    ash_pit:
+      z_floor:
+        from: fb-front.grate.z
+        by:
+          derive:
+            expr: -h / 2
+            inputs: {h: fb-front.height}
+            rule: the grate bisecting the firebox, the ash pit under it (p.204)
+          ledger: [example-olsen-32cuft-propane-wood-fastfire#44]
+    roof:
+      form: {status: printed, page: p.204, printed: directly under the kiln chamber, value: chamber-floor, ledger: [example-olsen-32cuft-propane-wood-fastfire#90]}
+      source: {status: printed, page: p.204, printed: directly under the kiln chamber}
+    walls:
+      all:
+        faces: [all]
+        not_given: {kind: not-printed, says: 'the fireboxes'' walls aren''t given for this kiln'}
+  fb-back:
+    says: the back firebox, a channel under the floor along the back wall, open at its left end, its inlet flue at its
+      closed right end
+    source: {src: p204-boxes, ledger: [example-olsen-32cuft-propane-wood-fastfire#91]}
+    kind: firebox
+    like: fb-front
+    mirror: y
+    stoking:
+      faces: {src: f537-d, value: [left], findings: [g8-20], ledger: [example-olsen-32cuft-propane-wood-fastfire#92]}
+    x_from:
+      from: chamber.back
+      by:
+        derive:
+          expr: -w
+          inputs: {w: fb-back.width}
+          rule: its back face at the chamber's back (p.204 'placed along the front and back wall')
+        measured: level
+  inlet-front:
+    says: the front firebox's inlet flue into the chamber, at the channel's closed end against the left wall
+    source: {src: p141-inlets, ledger: [example-olsen-32cuft-propane-wood-fastfire#93]}
+    field_sources:
+      joins: {src: p141-inlets, ledger: [example-olsen-32cuft-propane-wood-fastfire#94]}
+    kind: opening
+    role: {src: p141-inlets, value: inlet-flue, ledger: [example-olsen-32cuft-propane-wood-fastfire#95]}
+    in: {part: chamber, face: floor, source: {src: p141-inlets}}
+    joins: [fb-front, chamber]
+    shape: {src: p141-inlets, value: rectangle, ledger: [example-olsen-32cuft-propane-wood-fastfire#96]}
+    width: {src: p141-inlets, value: 4.5 in, faces: clear, ledger: [example-olsen-32cuft-propane-wood-fastfire#46]}
+    length: {src: p141-inlets, same_as: fb-front.width, faces: clear, findings: [g8-adv-4], ledger: [example-olsen-32cuft-propane-wood-fastfire#45]}
+    count: {src: p141-inlets, value: 1, ledger: [example-olsen-32cuft-propane-wood-fastfire#97]}
+    x:
+      from: fb-front.front
+      by:
+        derive:
+          expr: c / 2
+          inputs: {c: fb-front.width}
+        measured: level
+    y:
+      from: chamber.left
+      by:
+        derive:
+          expr: -a / 2
+          inputs: {a: inlet-front.width}
+  inlet-back:
+    says: the back firebox's inlet flue into the chamber, at the channel's closed end against the right wall
+    source: {src: p141-inlets, ledger: [example-olsen-32cuft-propane-wood-fastfire#98]}
+    field_sources:
+      joins: {src: p141-inlets, ledger: [example-olsen-32cuft-propane-wood-fastfire#99]}
+    kind: opening
+    role: {src: p141-inlets, value: inlet-flue, ledger: [example-olsen-32cuft-propane-wood-fastfire#95]}
+    in: {part: chamber, face: floor, source: {src: p141-inlets}}
+    joins: [fb-back, chamber]
+    shape: {src: p141-inlets, value: rectangle, ledger: [example-olsen-32cuft-propane-wood-fastfire#96]}
+    width: {src: p141-inlets, value: 4.5 in, faces: clear, ledger: [example-olsen-32cuft-propane-wood-fastfire#46]}
+    length: {src: p141-inlets, same_as: fb-back.width, faces: clear, findings: [g8-adv-4], ledger: [example-olsen-32cuft-propane-wood-fastfire#45]}
+    count: {src: p141-inlets, value: 1, ledger: [example-olsen-32cuft-propane-wood-fastfire#97]}
+    x:
+      from: fb-back.front
+      by:
+        derive:
+          expr: c / 2
+          inputs: {c: fb-back.width}
+        measured: level
+    y:
+      from: chamber.right
+      by:
+        derive:
+          expr: a / 2
+          inputs: {a: inlet-back.width}
+  mouth-front:
+    says: the front firebox's open end, its right end
+    source: {src: f537-d, ledger: [example-olsen-32cuft-propane-wood-fastfire#100]}
+    field_sources:
+      joins: {src: f537-d, ledger: [example-olsen-32cuft-propane-wood-fastfire#101]}
+    kind: opening
+    role: {src: f537-d, value: mouth, ledger: [example-olsen-32cuft-propane-wood-fastfire#102]}
+    in: {part: fb-front, face: right, source: {src: f537-d}}
+    joins: [outside, fb-front]
+    shape:
+      not_given: {kind: not-printed}
+    width: {status: drawing, page: p.140, figure: Fig 5-37, drawn: the channel open across its whole width, same_as: fb-front.width,
+      faces: clear}
+    height:
+      not_given: {kind: not-printed, says: the firebox's open end's height isn't given}
+    count: {src: f537-d, value: 1, ledger: [example-olsen-32cuft-propane-wood-fastfire#103]}
+  mouth-back:
+    says: the back firebox's open end, its left end
+    source: {src: f537-d, ledger: [example-olsen-32cuft-propane-wood-fastfire#104]}
+    field_sources:
+      joins: {src: f537-d, ledger: [example-olsen-32cuft-propane-wood-fastfire#105]}
+    kind: opening
+    role: {src: f537-d, value: mouth, ledger: [example-olsen-32cuft-propane-wood-fastfire#102]}
+    in: {part: fb-back, face: left, source: {src: f537-d}}
+    joins: [outside, fb-back]
+    shape:
+      not_given: {kind: not-printed}
+    width: {status: drawing, page: p.140, figure: Fig 5-37, drawn: the channel open across its whole width, same_as: fb-back.width,
+      faces: clear}
+    height:
+      not_given: {kind: not-printed, says: the firebox's open end's height isn't given}
+    count: {src: f537-d, value: 1, ledger: [example-olsen-32cuft-propane-wood-fastfire#103]}
+  exit:
+    says: the exit flue in the back wall at floor level, the chimney's width
+    source: {status: printed, page: p.141, figure: Fig 5-40, printed: 'Fig. 5-40: The exit flue in the back wall at floor
+        level', ledger: [example-olsen-32cuft-propane-wood-fastfire#106]}
+    field_sources:
+      joins: {status: printed, page: p.140, printed: tied to the chimney to form the exit flue, ledger: [example-olsen-32cuft-propane-wood-fastfire#107]}
+    kind: opening
+    role: {status: printed, page: p.141, figure: Fig 5-40, printed: The exit flue in the back wall, value: exit-flue, ledger: [
+        example-olsen-32cuft-propane-wood-fastfire#108]}
+    in: {part: chamber, face: back, source: {status: printed, page: p.141, figure: Fig 5-40, printed: The exit flue in the
+          back wall at floor level, ledger: [example-olsen-32cuft-propane-wood-fastfire#48]}}
+    joins: [chamber, chimney]
+    shape: {status: printed, page: p.151, printed: For ease in construction the exit-flue width is made the same as the
+        chimney width, reason: 'a flue the chimney''s width, 7½ in tall', value: rectangle, ledger: [example-olsen-32cuft-propane-wood-fastfire#109]}
+    width: {status: printed, page: p.151, printed: 'For ease in construction the exit-flue width is made the same as the
+        chimney width, then restricted by adding a brick.', same_as: chimney.sections.foot.width, faces: clear, findings: [
+        g8-23], ledger: [example-olsen-32cuft-propane-wood-fastfire#50]}
+    height: {status: printed, page: p.139, figure: Fig 5-35, printed: For high altitude increase exit flue to 13½" x 7½",
+      reason: 'the fast-fire''s exit flue''s 7½ in', value: 7.5 in, faces: clear, findings: [g8-23], ledger: [example-olsen-32cuft-propane-wood-fastfire#51]}
+    count: {status: printed, page: p.141, figure: Fig 5-40, printed: The exit flue in the back wall, value: 1, ledger: [example-olsen-32cuft-propane-wood-fastfire#110]}
+    z_point: {status: printed, page: p.141, figure: Fig 5-40, printed: at floor level, value: foot, ledger: [example-olsen-32cuft-propane-wood-fastfire#111]}
+    z: {from: floor, source: {status: printed, page: p.141, figure: Fig 5-40, printed: The exit flue in the back wall at floor
+          level, ledger: [example-olsen-32cuft-propane-wood-fastfire#112]}}
+    y:
+      not_given: {kind: not-printed, says: the exit flue's place across the back wall isn't given}
+      source: {status: printed, page: p.141, figure: Fig 5-40, printed: The exit flue in the back wall}
+  chimney:
+    says: the chimney tied to the back wall, Fig 3-8's 9 × 13½ in section
+    source: {src: f38-chimney, ledger: [example-olsen-32cuft-propane-wood-fastfire#113]}
+    field_sources:
+      rises_from: {status: printed, page: p.140, printed: the kiln walls are laid and tied to the chimney to form the exit
+          flue, ledger: [example-olsen-32cuft-propane-wood-fastfire#114]}
+    kind: chimney
+    rises_from: chamber
+    stands: {status: printed, page: p.140, printed: Then the kiln walls are laid and tied to the chimney to form the exit
+        flue, value: beside, ledger: [example-olsen-32cuft-propane-wood-fastfire#49]}
+    x_centre:
+      not_given: {kind: not-printed, says: "tied to the back wall (p.140); how far behind it the flue's centre stands isn't
+          given"}
+      source: {status: printed, page: p.140, printed: tied to the chimney to form the exit flue}
+    y_centre:
+      not_given: {kind: not-printed, says: the chimney's place across isn't given}
+      source: {status: printed, page: p.140, printed: tied to the chimney to form the exit flue}
+    z_foot:
+      not_given: {kind: not-printed, says: the chimney's foot isn't given}
+      source: {status: printed, page: p.140, printed: tied to the chimney to form the exit flue}
+    height: {status: user, value: 18.5 ft, reason: 'the example''s chimney, between p.130''s least, twice the horizontal pull,
+        and Rule 5''s most (p.80) on its sizes', ledger: [example-olsen-32cuft-propane-wood-fastfire#52]}
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-printed, says: the chimney's foot isn't given}
+          source: {src: f38-chimney}
+        shape: {src: f38-chimney, value: rectangle, ledger: [example-olsen-32cuft-propane-wood-fastfire#115]}
+        width: {src: f38-chimney, value: 13.5 in, faces: inside, findings: [g8-24], ledger: [example-olsen-32cuft-propane-wood-fastfire#53]}
+        depth: {src: f38-chimney, value: 9 in, faces: inside, findings: [g8-24], ledger: [example-olsen-32cuft-propane-wood-fastfire#54]}
+    walls:
+      all:
+        faces: [all]
+        not_given: {kind: not-printed, says: the chimney's walls aren't given}
+  ports-left:
+    says: the gas burner ports along the left side wall at floor level, in removable bricks
+    source: {src: p142-gas, ledger: [example-olsen-32cuft-propane-wood-fastfire#116]}
+    field_sources:
+      joins: {src: p142-gas, ledger: [example-olsen-32cuft-propane-wood-fastfire#117]}
+    kind: opening
+    role: {status: printed, page: p.142, figure: Fig 5-46, printed: GAS BURNER PORTS 4½" x 4½", value: burner-port, ledger: [
+        example-olsen-32cuft-propane-wood-fastfire#118]}
+    in: {part: chamber, face: left, source: {src: p142-gas, ledger: [example-olsen-32cuft-propane-wood-fastfire#28]}}
+    joins: [outside, chamber]
+    shape: {src: p142-gas, value: rectangle, ledger: [example-olsen-32cuft-propane-wood-fastfire#119]}
+    width: {src: p142-gas, value: 4.5 in, faces: clear, findings: [g8-22], ledger: [example-olsen-32cuft-propane-wood-fastfire#62]}
+    height: {src: p142-gas, value: 4.5 in, faces: clear, findings: [g8-22], ledger: [example-olsen-32cuft-propane-wood-fastfire#63]}
+    count:
+      derive:
+        expr: n / 2
+        inputs: {n: burners.count}
+        rule: one port a burner, the example's eight, half in each side wall
+      ledger: [example-olsen-32cuft-propane-wood-fastfire#120]
+    z_point: {src: p142-gas, value: foot, findings: [g8-22], ledger: [example-olsen-32cuft-propane-wood-fastfire#121]}
+    z: {from: floor, by: {src: p142-gas, value: 0 in, findings: [g8-22], ledger: [example-olsen-32cuft-propane-wood-fastfire#64]}}
+    x:
+      not_given: {kind: not-printed, says: "the ports' places along the wall aren't given; Fig 5-46 draws two in the near wall
+          and three, perhaps four, in the far one"}
+      source: {status: printed, page: p.142, figure: Fig 5-46, printed: GAS BURNER PORTS 4½" x 4½", findings: [g8-adv-3]}
+  ports-right:
+    says: the gas burner ports along the right side wall at floor level
+    source: {src: p142-gas, ledger: [example-olsen-32cuft-propane-wood-fastfire#122]}
+    kind: opening
+    like: ports-left
+    mirror: y
+    in: {part: chamber, face: right, source: {src: p142-gas, ledger: [example-olsen-32cuft-propane-wood-fastfire#29]}}
+  burners:
+    says: the example's eight venturi burners, sized for a fast firing, at the ports in the side walls
+    source: {status: user, reason: 'the gas version p.142 allows, the burners by Chapter 8', ledger: [example-olsen-32cuft-propane-wood-fastfire#123]}
+    kind: burners
+    fires: chamber
+    field_sources:
+      fires: {status: user, ledger: [example-olsen-32cuft-propane-wood-fastfire#124]}
+    type: {status: user, value: venturi, ledger: [example-olsen-32cuft-propane-wood-fastfire#26]}
+    count: {status: user, value: 8, findings: [g8-adv-3], ledger: [example-olsen-32cuft-propane-wood-fastfire#27]}
+    ports: [ports-left, ports-right]
+    fuel: propane
+    supply: cylinders
+    sized_for: {status: user, value: fast, reason: 'for the 3½ h target', ledger: [example-olsen-32cuft-propane-wood-fastfire#25]}
+  propane:
+    says: the burners' gas, propane
+    source: {status: user, ledger: [example-olsen-32cuft-propane-wood-fastfire#125]}
+    kind: fuel
+    fuel: {status: user, reason: 'p.142 prints "If gas is used"; propane is the example''s gas', value: propane, ledger: [
+        example-olsen-32cuft-propane-wood-fastfire#24]}
+    burns_in: [chamber]
+  cylinders:
+    says: 100 lb propane cylinders, as many as the tool's supply check finds
+    source: {status: user, ledger: [example-olsen-32cuft-propane-wood-fastfire#126]}
+    kind: gas-supply
+    form: {status: user, value: cylinders, ledger: [example-olsen-32cuft-propane-wood-fastfire#30]}
+    fuel: propane
+    count:
+      solve:
+        rule: 'the tool''s propane supply check: cylinders added until their vaporisation keeps up with the burners'' demand
+          for the 3½ h target on the site''s coldest firing day'
+        on: [site.coldest, firing.target_time]
+        until: the cold-day check passes
+      ledger: [example-olsen-32cuft-propane-wood-fastfire#31]
+  wood:
+    says: wood, burned in the two fireboxes
+    source: {status: printed, page: p.139, printed: using a quarter of a cord of wood of any kind, ledger: [example-olsen-32cuft-propane-wood-fastfire#127]}
+    field_sources:
+      burns_in: {src: p204-boxes, ledger: [example-olsen-32cuft-propane-wood-fastfire#128]}
+    kind: fuel
+    fuel: {status: printed, page: p.139, printed: wood of any kind, value: wood, ledger: [example-olsen-32cuft-propane-wood-fastfire#32]}
+    burns_in: [fb-front, fb-back]
+firing:
+  draft:
+    named: a finely tuned downdraft kiln
+    kinds: [down]
+    source: {status: printed, page: p.139, printed: is an example of a finely tuned downdraft kiln, ledger: [example-olsen-32cuft-propane-wood-fastfire#47]}
+  atmosphere:
+    not_given: {kind: not-printed, says: the example gives no atmosphere}
+  target_time: {src: p139-cone, owner: firing-choice, reason: 'Olsen''s fast-fire, cone 10 in 3½ h: the user''s choice of speed',
+    value: 3.5 h, ledger: [example-olsen-32cuft-propane-wood-fastfire#2]}
+  targets:
+    top:
+      zone: chamber
+      cone: {src: p139-cone, value: '10', series: not-stated, ledger: [example-olsen-32cuft-propane-wood-fastfire#1]}
+  settings:
+    shelves:
+      chamber: chamber
+      shelves:
+        length: {src: f535-shelves, value: 24 in, ledger: [example-olsen-32cuft-propane-wood-fastfire#3]}
+        width: {src: f535-shelves, value: 12 in, ledger: [example-olsen-32cuft-propane-wood-fastfire#4]}
+        thickness: {src: f535-shelves, value: 1 in, ledger: [example-olsen-32cuft-propane-wood-fastfire#5]}
+        material:
+          not_given: {kind: not-printed, says: 'Fig 5-35 prints no material; the record assumed mullite, on no basis'}
+          findings: [g8-25]
+          ledger: [example-olsen-32cuft-propane-wood-fastfire#6]
+        per_layer:
+          derive:
+            expr: 2 * 2
+            rule: 'two shelves across the width and two along the length, p.142''s layout'
+          ledger: [example-olsen-32cuft-propane-wood-fastfire#7]
+        layers:
+          not_given: {kind: not-printed, says: 'the record assumed five layers, about 8½ in apart, on no basis'}
+          ledger: [example-olsen-32cuft-propane-wood-fastfire#8]
+questions:
+  door-bond:
+    ask: 'p.141 bricks the door up in "either stretchers (4½in./11.5cm) or rowlocks (2½in./6.3cm)": which bond does the
+      user lay?'
+    chooses: ['door.bricking.layers[0].construction#stretchers', 'door.bricking.layers[0].construction#rowlocks']
+    meanwhile: none taken
+    record: the user (p.141's two bonds)
+  grate-level:
+    ask: 'Does the firebox''s grate stand at its vertical midpoint (p.199, Fig 8-2), as the example lays it, or with more
+      than half of the firebox below it (p.140, the fast-fire''s principle 2)?'
+    meanwhile: the midpoint
+    record: the owner's copy (oq-89)
+variants:
+  propane:
+    says: 'fired on propane (p.142): the inlet flues blocked and the firebox mouths bricked up and sealed with mud, the
+      burners firing through the ports in the side walls'
+    source: {status: user, reason: 'two firings, wood or propane, not one hybrid', ledger: [example-olsen-32cuft-propane-wood-fastfire#68]}
+    set:
+      inlet-front.states:
+      - open: {src: p142-gas-fired, value: 0 %, ledger: [example-olsen-32cuft-propane-wood-fastfire#72]}
+      inlet-back.states:
+      - open: {src: p142-gas-fired, value: 0 %, ledger: [example-olsen-32cuft-propane-wood-fastfire#72]}
+      mouth-front.states:
+      - open: {src: p142-gas-fired, value: 0 %, ledger: [example-olsen-32cuft-propane-wood-fastfire#73]}
+      mouth-back.states:
+      - open: {src: p142-gas-fired, value: 0 %, ledger: [example-olsen-32cuft-propane-wood-fastfire#73]}
+not_modelled:
+- fact: 'the eight gas ports'' area, 162 in², and the exit flue''s, 101 in²'
+  why: worked from the ports' and the exit flue's sizes, which the design holds; the design stores no worked area
+  limit: none
+  source: {status: inferred, evidence: [ports-left, ports-right, exit], reason: '8 × 4½ × 4½ in; 13½ × 7½ in', findings: [g8-22], ledger: [example-olsen-32cuft-propane-wood-fastfire#65,
+      example-olsen-32cuft-propane-wood-fastfire#66]}
+- fact: 'p.151''s exit flue equal to the inlet burner ports'' area, then restricted: the example''s 162 in² of ports
+    against its 101 in² exit flue'
+  why: 'the difference is said, not fixed: the design holds both sizes as given, and p.151 restricts the exit flue
+    after sizing it'
+  limit: none
+  source: {status: printed, page: p.151, printed: The exit flue is sized to equal the inlet burner ports in area and then
+      adjusted smaller., findings: [g8-22], ledger: [example-olsen-32cuft-propane-wood-fastfire#67]}
+- fact: "Olsen's under ¼ cord for the 12–16 cu ft fast-fire's 3½–4 h firing (p.143), reported to compare"
+  why: "another kiln's firing, the fast-fire's own: the fast-fire design holds it (its firing p143); this design keeps no
+    firing of another kiln"
+  limit: none
+  source: {status: printed, page: p.143, printed: The kiln will use less than a quarter of a cord of wood for a 3½ to
+      4-hour firing., ledger: [example-olsen-32cuft-propane-wood-fastfire#69]}
+- fact: 'p.142: the family enlarges from 12 to 120 cu ft with the inlet flues, exit flue and chimney; no enlarged inlet
+    flue''s size is printed'
+  why: "the design keeps the 13½ in firebox, so p.141's formula gives the same 4½ × 13½ in inlet (g8-adv-4): p.142's
+    enlargement sizes nothing of its own here"
+  limit: none
+  source: {status: printed, page: p.142, printed: can be enlarged to almost any size between 12 and 120cu. ft, findings: [
+      g8-adv-4], ledger: [example-olsen-32cuft-propane-wood-fastfire#74, example-olsen-32cuft-propane-wood-fastfire#75]}
+- fact: "the wood's net heating value 19 MJ/kg (Forest Research), its moisture 12 % wet (FPL-RN-0268's 14.0 % dry) and a
+    cord's 3,450 lb oven-dry (Little & Skolmen): research values for the example's Hawai'i starting wood"
+  why: 'research values are never copied into a design: the wood''s spec cites the library entry they come from
+    (site.wood.library, c4-4)'
+  limit: none
+  source: {status: user, reason: "the example's Hawai'i starting wood (g8-26)", findings: [g8-26], ledger: [example-olsen-32cuft-propane-wood-fastfire#58,
+      example-olsen-32cuft-propane-wood-fastfire#59, example-olsen-32cuft-propane-wood-fastfire#61]}
+- fact: a user design's sources are checked (an owner's value has its answer, a proposal its rule or run)
+  why: 'a check on the format, not a fact of the kiln: user mode runs A1''s checks on every value that claims a status'
+  limit: none
+  source: {status: user, ledger: [example-olsen-32cuft-propane-wood-fastfire#76]}
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'the site''s usual air temperature isn''t recorded: the schema''s 70 °F applies
+        meanwhile'}
+    findings: [g8-26]
+    ledger: [example-olsen-32cuft-propane-wood-fastfire#55]
+  coldest:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.coldest, value: 20 °F, why: 'the author''s site, attributed (g8-26):
+        the owner''s coldest firing day for his own kiln'}
+    findings: [g8-26]
+    ledger: [example-olsen-32cuft-propane-wood-fastfire#56]
+    value: 20 °F
+  propane_price:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.propane_price, value: 3.5 $ / gal, why: 'the author''s site,
+        attributed (g8-26): the owner''s propane price for his own kiln'}
+    findings: [g8-26]
+    ledger: [example-olsen-32cuft-propane-wood-fastfire#57]
+    value: 3.5 $ / gal
+  wood:
+    library: {status: user, value: "wood-fuel.md §6, Hawai'i: kiawe (Prosopis pallida), seasoned a year", reason: "the
+        example's starting wood, not the user's measured wood (g8-26)", findings: [g8-26], ledger: [example-olsen-32cuft-propane-wood-fastfire#129]}
+    firebox_efficiency:
+      not_given: {kind: not-printed, says: 'the record''s 25 % is a placeholder inside firebox-efficiency.md §6''s
+          15–30 %, on no rule: weigh one firing''s wood to give it'}
+      ledger: [example-olsen-32cuft-propane-wood-fastfire#60]

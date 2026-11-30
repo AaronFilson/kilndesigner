@@ -1,0 +1,147 @@
+# The owner's answers of 2026-11-29, asked to settle open questions on reference designs
+# after Phase 5's adjudications and adversary fixes.
+# Each entry: the question as asked, the owner's words verbatim, and what the fix pass does.
+answers:
+  - kiln: meaders-cheever
+    questions: [p112-drawing]
+    asked: >-
+      Should p.112's Fig. 4-89 drawing ("Diagram of Cheever Meaders's kiln") be restored to
+      meaders-cheever while keeping p.113's Fig. 4-89 ("HART SQUARE KILN") on Hart Square?
+    owner: "yes"
+    fix: >-
+      Restore p.112's Fig 4-89 (the 48" crown, 22-26 in springings, 5' width, 12' length, 30"
+      T-post, rubble walls, logs, FLUE HOLES 5" X 9" TOTAL 6, 9" x 5' chimney top, and variant
+      fig-4-86) to meaders-cheever alongside Figs 4-86 to 4-88, keeping p.113's Fig 4-89 on Hart
+      Square.
+  - kiln: meaders-cheever
+    questions: [chimney-top, oq-47]
+    asked: >-
+      With p.112's Fig 4-89 restored, should meaders-cheever use the 9" x 5' chimney top from p.112
+      Fig 4-89 or leave it un-sized as in Fig 4-86?
+    owner: 'Use the 9" x 5'' chimney top from p.112 Fig 4-89 (your earlier reading)'
+    fix: >-
+      chimney.sections.top takes rectangle, width 5 ft, depth 9 in from p.112 Fig 4-89 (status
+      owner/printed).
+  - kiln: fast-fire
+    questions: [upper-exit-label, P5-c2a-18, oq-23]
+    asked: >-
+      Fig 5-47 (p.142): in your copy, what does the EXIT FLUE label under "EXIT FLUE ABOVE SHELF"
+      read? Does it size the upper exit above the first shelf, or the exit at floor level
+      (Fig 5-36's 9" x 7½")?
+    owner: '13½" x 7½", sizing the upper exit above the first shelf'
+    fix: >-
+      parts.upper-exit takes shape rectangle, width 13.5 in, height 7.5 in, status owner, closing
+      questions.upper-exit-label.
+  - kiln: fast-fire
+    questions: [p77-fireboxes, P5-c2a-09]
+    asked: >-
+      p.77 says the fast-fire's two fireboxes equal 810 sq in (Fig 3-8: 9 x 45 in, 4½ x 9 in
+      inlets, the 9 x 9 in chimney at 10:1). pp.140 and 204 and Figs 5-37, 5-39 and 8-13 give
+      13½ in channels. Is p.77's a simplified example, or another build of the kiln?
+    owner: 'Principals are just that, design principals. The actual measurements are what the design system needs.'
+    fix: >-
+      Keep p.77 and Fig 3-8 in not_modelled as a design principle beside the actual 13½" x 40½"
+      measurements, and close questions.p77-fireboxes.
+  - kiln: phoenix-nh
+    questions: [chimney-section, FR-02]
+    asked: >-
+      The chimney's section (p.147): Fig 5-67 draws no brick courses or person, while Figs 5-68
+      and 5-69 on p.147 photograph Michael Salzer's portable rowlock IFB Phoenix kiln. Estimate the
+      chimney section from brick courses / person in Figs 5-68 & 5-69, take 1/4 of chamber width,
+      or leave not given?
+    owner: 'Estimate chimney section from brick courses / person in Figs 5-68 & 5-69 (p.147)'
+    fix: >-
+      chimney.sections.foot takes reading photo (taken: true, status owner) estimated from brick
+      courses and people in Figs 5-68 & 5-69 (width 18-24 in inside, depth 4-6 in inside), with
+      rule-6 kept untaken beside it, closing questions.chimney-section.
+  - kiln: [phoenix-nh, phoenix-wright]
+    questions: [chimney-height, oq-53, P5-c2a-30]
+    asked: >-
+      The Phoenix kilns' chimney height: Principle 5 (p.79-80) crossing-and-chimney vs including
+      under-floor firebox run vs estimating from the p.147 images?
+    owner: 'Use the image.'
+    fix: >-
+      Both phoenix-nh and phoenix-wright take chimney.height#image (taken: true, status owner),
+      derived as 1.5-1.9x chamber height from Figs 5-67, 5-68 and 5-69 on p.147, settling the
+      g5-15/g5-22/oq-53 conflict and closing questions.chimney-height; the Principle 5 readings
+      stay untaken beside it.
+  - kiln: phoenix-nh
+    questions: [draft, P5-c2a-34]
+    asked: >-
+      The Phoenix kilns' draft: Wright's kiln is printed "with a cross-draft chamber above", and the
+      section's heading calls the style "downward draft". Fig 5-67 draws the gases rising at the
+      front and leaving down at the back at floor level. Should phoenix-nh be cross-draft, downdraft,
+      or both?
+    owner: 'It is a downward draft as it says. It is a popular style, allow for it in the design, so the engine can work with it.'
+    fix: >-
+      firing.draft takes reading heading (kinds: [down], taken: true, status owner) with Wright's
+      cross-draft reading untaken beside it, closing questions.draft.
+  - kiln: kato-coal
+    questions: [channel-width, P5-c2c-03]
+    asked: >-
+      Fig 5-4's plan (p.131): the upper 6" on an arrow from the upper bag wall down to the first
+      channel's dashed edge: the clearance from the bag wall to the channel, or the channel's
+      width? (The channels draw about 8 in.)
+    owner: 'Take ~8 in scaled from Fig 5-4 plan (treat upper 6" as bag-wall-to-channel clearance)'
+    fix: >-
+      channels.width takes reading scaled (7-9 in, taken: true), keeping upper-6 untaken beside
+      it, and closing questions.channel-width.
+  - kiln: kato-coal
+    questions: [floor-area, grate-area, P5-c2c-10]
+    asked: >-
+      Fig 8-18 (p.207) prints 30 sq ft floor and "5 SQ FT" per firebox (6 to 1 on 30 sq ft), while
+      the plan is 6'6" x 7' (45.5 sq ft; 32.7 sq ft clear between bag walls) and Fig 8-18 also
+      prints 30" x 22", 660 SQ." per grate. Which floor area and grate area stand?
+    owner: 'Take plan geometry: 45.5 sq ft floor (32.7 sq ft clear between bag walls) and 660 sq in (30" × 22") grate per firebox'
+    fix: >-
+      chamber.floor.area takes reading plan (45.5 sq ft, taken: true) and fb-left/fb-right grate.area
+      take reading box (660 in**2, taken: true), keeping printed/per-firebox untaken beside them,
+      and closing questions.floor-area and questions.grate-area.
+  - kiln: kato-coal
+    questions: [arched-crown, P5-c2c-07]
+    asked: >-
+      The ARCHED firebox's tapering vault: is its crown read over the grate's middle (27½-34½ in)
+      or at the inner end by the chamber (30-38 in over the grate's inner end)?
+    owner: 'Read crown at the inner end by the chamber (30–38 in over grate inner end)'
+    fix: >-
+      fb-right.roof.z_crown.by takes reading over-inner-end (30-38 in over grate-inner-end,
+      taken: true), keeping over-middle untaken beside it, and closing questions.arched-crown.
+  - kiln: singh-coal
+    questions: [grate-level, P5-c2c-31]
+    asked: >-
+      Fig 5-11 (p.134): the grates' level over the pit floor reads 41 in on the middle band's own
+      scale (36" and 5 in) and 34-36 in on the printed 7', 5' and 40". Which?
+    owner: '34–36 in over pit floor (agrees with printed 36" ash-pit label and 7''/5''/40" scales)'
+    fix: >-
+      datums.grate-level.at.by takes reading scales (34-36 in over pit-floor, taken: true), keeping
+      bands and printed-36 untaken beside it, and closing questions.grate-level.
+  - kiln: singh-coal
+    questions: [exit-width, P5-c2c-32]
+    asked: >-
+      Fig 5-10 prints the floor exit flue holes 6" X 6"; the section, Fig 5-11, prints the
+      openings 9" across. Is the 9" the 6" square cut on the section's diagonal, or a larger hole?
+    owner: 'Take 6" x 6" from Fig 5-10 plan (9" in Fig 5-11 is a section discrepancy)'
+    fix: >-
+      parts.column-left.width takes reading plan (6 in, taken: true; column-right inherits via
+      like: column-left), keeping section untaken beside it, and closing questions.exit-width.
+  - kiln: singh-coal
+    questions: [stoke-closure, P5-c2c-40]
+    asked: >-
+      How should the bricking up of the air-inlet / ash-pit openings (and bricked stoke-hole
+      variation) be modelled when no closed share is printed?
+    owner: 'The bricking up is not set as an amount, so take it as a percent closed, and model in 5% increments.'
+    fix: >-
+      Add firing.run_notes.bricking-sweep (status owner, instruction to model bricking up in 5%
+      increments from 0% to 100% closed), keeping stoke-closure variations carried and noting the
+      sweep instruction.
+  - kiln: [olsen-kit-16, olsen-kit-24, olsen-kit-50, olsen-kit-100]
+    questions: [depth, P5-c3a-05]
+    asked: >-
+      Is the Olsen kits' stacking depth equal to its width (cube stacking, e.g. 34.6" on Olsen 24),
+      or left unfixed ("the length can be any dimension", p.170)? And keep brick-module rounding
+      as variant:module?
+    owner: 'Take depth = width (cube stacking, e.g. 34.6" on Olsen 24), keeping brick-module rounding as variant:module'
+    fix: >-
+      Take reading cube (taken: true) on every depth reading across olsen-kit-24, olsen-kit-16,
+      olsen-kit-50, and olsen-kit-100 (including variant:module ware.length), keeping free untaken
+      beside it, closing questions.depth and keeping variants.module as variant:module.

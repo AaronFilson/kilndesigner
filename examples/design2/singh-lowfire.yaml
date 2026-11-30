@@ -1,0 +1,686 @@
+# Mansimran Singh's low-fire glaze kiln, New Delhi (Olsen, The Kiln Book, 4th ed., pp.155–156,
+# Figs 6-9 to 6-13), in the design format of ADR 0018, revision 3. Re-entered (Part C, 2026-11-23)
+# from its fact ledger, ledgers/p1/singh-lowfire.tsv: each value cites its row. Comments are pointers
+# only.
+schema: 2
+name: Singh's low-fire glaze kiln, New Delhi
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.155–156
+  figures: [Fig 6-9, Fig 6-10, Fig 6-11, Fig 6-12, Fig 6-13]
+  kiln: singh-lowfire
+  built: {status: printed, page: p.155, printed: 'The updraft kiln, built by Singh''s father, is a [Mu]slim
+      design dating from antiquity', value: 'built by Mansimran Singh''s father; a Muslim design dating from
+      antiquity', ledger: [singh-lowfire#1]}
+  place: {status: printed, page: p.155, printed: 'Mansimran Singh''s low-fire [gla]ze kiln in New Delhi, India',
+    value: 'New Delhi, India', ledger: [singh-lowfire#3]}
+frame:
+  origin: On the round chamber's axis (x = y = 0), at the floor's top where the setting stands (z = 0);
+    Fig 6-12's 5' runs up from there to the walls' top.
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor-top}
+  front: 'The mouth under the near wall, where the open trench (the book''s FIREBOX) runs in under the
+    chamber: the right of Fig 6-12''s section and of its plan. The draft rises through the floor''s inlet
+    flues and out through the shards.'
+  front_is: stoking-side
+  book_names:
+  - book: the right of Fig 6-12's section (the near wall, the trench and its FIREBOX label)
+    frame: front (−x), the stoking side
+    view: from-left
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the 4'' and FIREBOX stand right of the
+        near wall, outside the kiln; the trench and the mouth under the wall are its stoking side, an
+        updraft''s front', findings: [g4-29], ledger: [singh-lowfire#103, singh-lowfire#105]}
+  - book: the right of Fig 6-12's plan (the mouth through the ring)
+    frame: front (−x)
+    view: plan
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the plan''s mouth through the ring at its
+        right, where the trench passes', findings: [g4-28], ledger: [singh-lowfire#104]}
+  - book: up the page on Fig 6-12's plan (the top pair of inlet flues, 10" apart)
+    frame: right (−y)
+    view: plan
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the plan seen from above with the front
+        (−x) at the page''s right, so +y runs down the page', ledger: ['singh-lowfire#139']}
+answers:
+  mouth-label: {record: 'docs/research/olsen-kilns.md, singh-lowfire, Fig 6-12 plan', date: 2026-10-31, words: 'a
+      side entrance from the firebox 12–15" (read by the user, 2026-10-31)'}
+  top: {record: 11-17-26-inputs.md §4, date: 2026-11-17, words: Singh's top temperature is unknown. Model
+      it as a band below 2100 °F (1149 °C)., kind: instruction}
+  cover-size: {record: 11-17-26-inputs.md §4, date: 2026-11-18, words: 'I estimate the shard layer to be 3"
+      thick and covering 80% of the width, so 20% is the chimney / exhaust port.', kind: estimate}
+  cover-porous: {record: 11-17-26-inputs.md §4, date: 2026-11-17, words: 'The cover is shards of pottery. It
+      is different each firing, but always porous: it holds heat and lets the smoke and flame through.'}
+datums:
+  floor-top:
+    axis: z
+    is: the floor's top, where the setting stands
+    at: origin
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the domed floor drawn flat on top, where the
+        setting stands, and arched below', findings: [g4-31], ledger: ['singh-lowfire#140']}
+  rim:
+    axis: z
+    is: the walls' top, the setting's top, where the shards are piled
+    at:
+      from: floor-top
+      by: {status: printed, page: p.156, figure: Fig 6-12, printed: 5', reason: 'the section''s vertical 5'', the
+          setting''s height from the floor''s top to the walls'' top; its lower tick drawn about 1.2 in under the
+          floor''s top line', value: 5 ft, findings: [g4-31], ledger: [singh-lowfire#11]}
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the 5'' arrow beside the setting, from the
+        floor to the walls'' top', ledger: ['singh-lowfire#141']}
+  floor-under-arrow:
+    axis: z
+    is: the domed floor's underside where the section's 2'6" arrow starts, about 10 in inside the far wall
+    at:
+      from: floor-top
+      by: {status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length], reason: 'about 100 px at
+          zoom 5 from the floor''s drawn top line to its underside at the 2''6" arrow, on the section''s printed
+          5'' and 4''', least: -12 in, most: -10 in, findings: [g4-31], ledger: [singh-lowfire#49]}
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the 2'6" starts at the domed floor's
+        underside, findings: [g4-29], ledger: ['singh-lowfire#142']}
+  pit-floor:
+    axis: z
+    is: the pit's bottom under the 2'6" arrow, the PIT LINE (for coals and embers)
+    at:
+      from: floor-under-arrow
+      by: {status: printed, page: p.156, figure: Fig 6-12, printed: 2'6", value: -30 in, ledger: [singh-lowfire#48]}
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the 2''6" runs from the domed floor''s
+        underside down to the pit''s bottom', findings: [g4-29], ledger: ['singh-lowfire#143']}
+  groundline:
+    axis: z
+    is: the ground line (GROUNDLINE, Fig 6-12; GROUND LINE, Fig 6-9)
+    at:
+      from: floor-top
+      by:
+        not_given: {kind: drawn-unsized, says: drawn a little below the floor's top on the section; the
+            record doesn't scale it, page: p.156, figure: Fig 6-12}
+        ledger: [singh-lowfire#40]
+    source: {status: printed, page: p.156, figure: Fig 6-12, printed: GROUNDLINE, ledger: ['singh-lowfire#144']}
+  trench-floor:
+    axis: z
+    is: the trench's floor at the near wall, the foot of the section's 2' arrow
+    at:
+      from: groundline
+      by: {status: printed, page: p.156, figure: Fig 6-12, printed: 2', value: -2 ft, findings: [g4-29], ledger: [
+          singh-lowfire#38]}
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the 2'' is the trench''s depth at the wall,
+        from the ground line to the trench''s floor', findings: [g4-29], ledger: ['singh-lowfire#145']}
+  trench-rise:
+    axis: x
+    is: where the trench's level floor starts rising to its far end
+    at:
+      from: trench.back
+      by: {status: scaled, page: p.156, figure: Fig 6-12, against: trench.length, reason: 'on the section''s printed 4'',
+          from the near wall''s outer face out to where the level floor starts curving up, about 300 of the 4''s 375 px
+          at zoom 4 (P5-p1-28)', least: -41 in, most: -35 in, measured: level, ledger: [singh-lowfire#162]}
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench''s floor level from the near wall, curving
+        up near its far end', ledger: [singh-lowfire#164]}
+parts:
+  chamber:
+    says: a round chamber, open-topped, its domed floor over the pit the coals are shoved into
+    source: {status: printed, page: p.155, printed: 'An efficient early updraft kiln still in use is Mansimran
+        Singh''s low-fire [gla]ze kiln in New Delhi, India', ledger: [singh-lowfire#2]}
+    kind: chamber
+    plan: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the plan's ring with its printed 5' diameter, value: circle,
+      ledger: [singh-lowfire#9]}
+    diameter:
+      readings:
+      - {id: plan, taken: true, status: printed, page: p.156, figure: Fig 6-12, printed: 5', reason: the plan's arrow
+          across the ring between its inner faces, value: 5 ft, faces: inside, ledger: [singh-lowfire#10]}
+      - {id: section, status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length], reason: 'the
+          section draws the chamber''s inside 503–504 px, 51–52 in on its own printed 5'' and 4'' (which agree
+          within 2–3 %): a disagreement inside the book, every value scaled on the section carrying both scales',
+        least: 51 in, most: 52 in, faces: inside, findings: [g4-30, g4-29], ledger: [singh-lowfire#12]}
+    x_centre: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor-top, z_end: floor-top, says: 'flat on top, where the setting stands', source: {status: drawing,
+            page: p.156, figure: Fig 6-12, drawn: 'the domed floor drawn flat on top, where the setting stands, and
+              arched below', findings: [g4-31], ledger: [singh-lowfire#80]}}
+      surface: {status: printed, page: p.156, figure: Fig 6-12, printed: DOMED FLOOR, value: domed, findings: [g4-31],
+        ledger: [singh-lowfire#79]}
+      face: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the floor''s top drawn level, its underside
+          arched up from the walls to its crown', value: underside, findings: [g4-31], ledger: [singh-lowfire#106]}
+      z_springing:
+        from: floor-top
+        by: {status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length], reason: 'the floor 15–16 in
+            thick where it curves into the walls, on the section''s printed 5'' and 4''', least: -16 in, most: -15
+            in, findings: [g4-31], ledger: [singh-lowfire#83]}
+      z_crown:
+        from: floor-top
+        by: {status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length], reason: '63.5–70 px at zoom
+            5 from the floor''s drawn top line to its underside at the crown: 6.4–7.1 in on the printed 5'', 6.5–7.2
+            in on the 4''', least: -7.2 in, most: -6.4 in, ledger: [singh-lowfire#82]}
+      rise: {derive: {expr: c - s, inputs: {c: chamber.floor.z_crown, s: chamber.floor.z_springing}}, reason: 'the
+          underside''s rise: its depth below the top at the walls less at its crown', ledger: [singh-lowfire#86]}
+      below: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the section draws the pit under the domed floor,
+        value: pit, ledger: [singh-lowfire#88]}
+      lining:
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the floor''s brick isn''t named; the record assumes it as the walls''
+                medium-duty firebrick, on no rule, borrowed value or answer'}
+            ledger: [singh-lowfire#87]
+          thickness:
+            readings:
+            - {id: section-scale, status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length], reason: 'the
+                domed floor, 6½ in at its crown to 15–16 in at the walls, taken flat: 10½ in its flat equal by
+                conductance, 11 in by volume', least: 10.5 in, most: 11 in, nominal: 10.5 in, nominal_why: 'the flat
+                equal by conductance, as decided', findings: [g4-31], ledger: [singh-lowfire#84]}
+            - id: plan-scale
+              derive:
+                expr: t * d / s
+                inputs: {t: 'chamber.floor.lining.layers[0].thickness#section-scale', d: chamber.diameter, s: 'chamber.diameter#section'}
+                rule: the section's flat equal in proportion to the plan's 5 ft against the section's drawn inside
+              reason: 'every value scaled on the section carries both scales'
+              findings: [g4-29]
+              ledger: [singh-lowfire#85]
+            question: section-scale
+    walls:
+      wall:
+        faces: [wall]
+        z_from: {from: floor-top, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the ring wall rises
+              round the setting from the floor''s top to the rim', ledger: [singh-lowfire#129]}}
+        z_to: {from: rim, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the walls'' top, where the
+              shards are piled', ledger: [singh-lowfire#135]}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'the book names no brick for Singh''s kiln; p.18''s intermediate brick is ''For a potter who works in the range of cone 10''; this kiln fires below 2100 °F, low-fire glazes (R4-1: a rule whose condition the kiln doesn''t meet is no basis)'}, ledger: [singh-lowfire#97]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [singh-lowfire#98]}
+          thickness:
+            readings:
+            - {id: assumed, not_given: {kind: not-printed, says: 'not described; p.41 gives a limit, not a value: "three
+                  vital rules in straight-wall construction", an unsupported 9 in wall, its courses tied, stands no higher
+                  than 8 ft; this wall is a ring, which p.41 doesn''t cover, standing 5 ft (the printed 5'') (R5-2, P5-p1-25)'},
+              findings: [g4-30], ledger: [singh-lowfire#89]}
+            - {id: section-scale, status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length], reason: 'the
+                section''s walls on its own printed 5'' and 4''', least: 9.25 in, most: 9.5 in, findings: [g4-30], ledger: [
+                singh-lowfire#90]}
+            - {id: section-p1, status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length], reason: '87.5–89
+                px between the walls'' line centres at zoom 5, on the section''s own printed 4'' and 5''', least: 8.8
+                in, most: 10 in, findings: [g4-30], ledger: [singh-lowfire#91]}
+            - {id: plan-scale, status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter, reason: 'the
+                section''s walls in proportion to the plan''s 5 ft, its drawn inside taken as 60 in', least: 10.4 in,
+              most: 11.8 in, findings: [g4-30], ledger: [singh-lowfire#92]}
+            - {id: plan, status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter, reason: 'the plan''s
+                ring on its printed 5'' inside diameter', least: 10.5 in, most: 14 in, findings: [g4-30], ledger: [singh-lowfire#93]}
+            - id: plan-ring
+              status: scaled
+              page: p.156
+              figure: Fig 6-12
+              against: chamber.diameter
+              reason: 'the plan''s ring, eccentric: measured radially on its printed 5'' inside diameter each way (640 px
+                up, 567 px across)'
+              least: 9.4 in
+              most: 13.7 in
+              findings: [g4-30]
+              varies:
+                along: bearing
+                between: linear
+                stations:
+                  far: {bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the far side, opposite the
+                        mouth', value: 0 deg, ledger: [singh-lowfire#108]}, value: {status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter,
+                      spread: 'one reading: columns at zoom 5', value: 13.7 in, ledger: [singh-lowfire#96]}}
+                  left: {bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the ring''s bottom on the page
+                        (+y)', value: 90 deg, ledger: [singh-lowfire#109]}, value: {status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter,
+                      spread: 'one reading: columns at zoom 5', value: 12 in, ledger: [singh-lowfire#95]}}
+                  mouth: {bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the firebox side, just
+                        outside the mouth', value: 180 deg, ledger: [singh-lowfire#110]}, value: {status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter,
+                      spread: 'rows y 500 and 720 at zoom 5, 87–88 px radially (9.2–9.4 in)', value: 9.4 in, ledger: [
+                        singh-lowfire#94]}}
+                  right: {bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the ring''s top on the page
+                        (−y)', value: 270 deg, ledger: [singh-lowfire#111]}, value: {status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter,
+                      spread: 'one reading: columns at zoom 5', value: 12 in, ledger: [singh-lowfire#95]}}
+              ledger: [singh-lowfire#107]
+            question: section-scale
+    holds: {status: printed, page: p.156, figure: Fig 6-12, printed: SAGGAR AND TILE SETTINGS, value: ware, ledger: [
+        singh-lowfire#8]}
+  shards:
+    says: no built roof; broken shards and saggar pieces piled over the setting each firing
+    source: {status: printed, page: p.156, figure: Fig 6-12, printed: BROKEN BITS AND PIECES OF SHARD AND SAGGARS
+        PILED ON TOP OF SAGGAR AND TILE SETTING TO FORM THE KILN ROOF, ledger: [singh-lowfire#122]}
+    kind: roof
+    over: [chamber]
+    form: {status: printed, page: p.156, printed: 'shards are placed over the top of the kiln in many layers to make
+        the roof', value: open, ledger: [singh-lowfire#13]}
+    springings:
+      rim:
+        face: wall
+        z: {from: rim, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the shards'' foot level with
+              the walls'' top', ledger: [singh-lowfire#135]}}
+        source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the shards piled on the setting''s top, at
+            the walls'' top', ledger: [singh-lowfire#14]}
+    lining:
+      not_given: {kind: none, says: 'no built roof: the shards piled on each firing are the cover'}
+    cover:
+      thickness: {status: owner, owner: cover-size, value: 3 in, findings: [g4-32], ledger: [singh-lowfire#15]}
+      covers_width: {status: owner, owner: cover-size, value: 80 %, findings: [g4-32], ledger: [singh-lowfire#16]}
+      layers:
+      - material: {status: printed, page: p.156, figure: Fig 6-12, printed: BROKEN BITS AND PIECES OF SHARD AND
+            SAGGARS, reason: 'piled on the setting in many layers (p.156)', value: 'broken bits and pieces of shard and
+            saggars, piled in many layers', ledger: [singh-lowfire#20]}
+        thickness: {status: owner, owner: cover-size, same_as: shards.cover.thickness}
+      porous: {status: owner, owner: cover-porous, reason: 'shards of pottery, different each firing but always porous:
+          the cover holds heat and lets the smoke and flame through', value: true, ledger: [singh-lowfire#19]}
+      exhaust:
+        not_given: {kind: not-printed, says: 'the owner''s estimate leaves 20 % of the width open as the exhaust;
+            how it lies isn''t given'}
+        findings: [g4-32]
+        ledger: [singh-lowfire#18]
+  pit:
+    says: the pit beneath the chamber that the coals are shoved into
+    source: {status: printed, page: p.155, figure: Fig 6-9, printed: Diagram showing how the coals from the firebox
+        are shoved into the pit beneath the chamber., ledger: [singh-lowfire#123]}
+    kind: firebox
+    fires: [chamber]
+    fed_from: trench
+    role: {status: printed, page: p.155, figure: Fig 6-9, printed: COALS AND EMBER PIT, value: ember-pit, ledger: [singh-lowfire#112]}
+    lies: {status: printed, page: p.155, figure: Fig 6-9, printed: the pit beneath the chamber, value: under-floor,
+      findings: [g4-29], ledger: [singh-lowfire#47]}
+    axis: {status: drawing, page: p.156, figure: Fig 6-12, drawn: from the mouth under the near wall to the pit's far
+        end, value: along, ledger: [singh-lowfire#113]}
+    stoking:
+      faces: {status: printed, page: p.155, figure: Fig 6-9, printed: the coals from the firebox are shoved into the
+          pit, value: [front], findings: [g4-28], ledger: [singh-lowfire#56]}
+    plan:
+      not_given: {kind: not-drawn, says: the pit is drawn in section only}
+      ledger: [singh-lowfire#53]
+    length:
+      readings:
+      - {id: plan-scale, status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter, spread: 'not measured: the plan''s
+          scale against the section''s own, the other reading', reason: 'from the near wall''s inside face to the
+          pit''s far end, in proportion to the plan''s printed 5 ft (68 in to the near wall''s outside face; the
+          passage through the wall is the mouth''s)', value: 57 in, faces: inside, measured: level, findings: [g4-29],
+        ledger: [singh-lowfire#50]}
+      - {id: section-scale, status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length], reason: 'from
+          the near wall''s inside face to the pit''s far end, on the section''s own printed 4'' and 5''', least: 48
+          in, most: 50 in, faces: inside,
+        measured: level, findings: [g4-29], ledger: [singh-lowfire#51]}
+      question: section-scale
+    width:
+      not_given: {kind: not-drawn, says: 'the plan draws no outline of the pit; the record''s decision takes it
+          under the whole domed floor, 60 in, as Moveros'' and Niñodaguia''s fireboxes take their chambers'' (no
+          rule, borrowed value or answer); phase 1 read it a channel as wide as its mouth, 13½ in', candidates: [
+          60 in, 13.5 in]}
+      question: pit-width
+      findings: [g4-28, g4-29]
+      ledger: [singh-lowfire#52]
+    x_from: {from: chamber.front, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the pit runs back
+          from the near wall''s inside face, where the mouth enters', findings: [g4-29], ledger: [singh-lowfire#133]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench and the mouth
+          on the ring''s diameter, the pit beyond them', findings: [g4-28], ledger: [singh-lowfire#57]}}
+    z_floor: {from: pit-floor, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the pit''s bottom, the
+          PIT LINE', findings: [g4-29], ledger: [singh-lowfire#131]}}
+    roof:
+      form: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the domed floor over the pit, value: chamber-floor,
+        ledger: [singh-lowfire#55]}
+      source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the pit's top is the domed floor's underside, ledger: ['singh-lowfire#146']}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: pit-floor, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the pit's sides from
+              its bottom, ledger: [singh-lowfire#131]}}
+        z_to: {from: chamber.floor.z_springing, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the
+              pit''s sides up to the domed floor''s underside at the walls', ledger: [singh-lowfire#132]}}
+        thickness:
+          not_given: {kind: not-printed, says: the pit is dug; its walls aren't described}
+          ledger: [singh-lowfire#54]
+    field_sources: {"fires": {"status": "printed", "page": "p.155", "figure": "Fig 6-9", "printed": "Diagram showing how the coals from the firebox are shoved into the pit beneath the chamber.", "ledger": ["singh-lowfire#152"]}}
+  trench:
+    says: 'the book''s FIREBOX: an open trench outside the near wall, its floor falling from the ground at its
+      far end to 2 ft at the wall; small amounts of wood are burned in it to warm the kiln and the coals
+      shoved down into the pit'
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the open trench outside the near wall, FIREBOX
+        printed in it', findings: [g4-29], ledger: [singh-lowfire#124]}
+    kind: firebox
+    fires: [chamber]
+    role: {status: printed, page: p.155, printed: 'small amounts of wood are [bur]ned in the firebox', value: main,
+      ledger: [singh-lowfire#36]}
+    lies: {status: printed, page: pp.155–156, figure: 'Figs 6-9, 6-12', printed: FIREBOX, reason: 'printed in the
+        trench, which the 4'' runs from the near wall''s outer face to its far end, outside the kiln', value: outside,
+      findings: [g4-29], ledger: [singh-lowfire#35]}
+    axis: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench runs out from the near wall in line
+        with the mouth and the pit', value: along, ledger: [singh-lowfire#45]}
+    stoking:
+      faces: {status: drawing, page: p.155, figure: Fig 6-10, drawn: 'the photo: the stoker on the ground at the
+          trench''s edge, laying logs into it from above', value: [top], ledger: [singh-lowfire#43]}
+    length: {status: printed, page: p.156, figure: Fig 6-12, printed: 4', reason: 'from the near wall''s outer face to
+        the trench''s far end, where its floor meets the ground line', value: 4 ft, faces: inside, measured: level,
+      findings: [g4-29], ledger: [singh-lowfire#37]}
+    width:
+      not_given: {kind: drawn-unsized, says: 'the plan draws its two sides 11–14 in apart where they meet the ring
+          (the mouth) and cuts them at the page edge beyond', page: p.156, figure: Fig 6-12}
+      ledger: [singh-lowfire#41]
+    x_from:
+      not_given: {kind: not-printed, says: 'its back is the near wall''s outer face and it runs its printed 4 ft out
+          from there (Fig 6-12), but the wall''s thickness isn''t given (R5-2), so its place along x isn''t either'}
+      source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench drawn out from the near wall''s
+          outer face'}
+    y_centre: {from: origin, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench and the
+          mouth on the ring''s diameter, between the trench''s lines', findings: [g4-28], ledger: [singh-lowfire#57]}}
+    floor:
+      stretches:
+        rise: {x_to: trench-rise, z: groundline, z_end: trench-floor, says: 'the far end, curving up to the ground line
+            (Fig 6-9 draws the trench as one slope)', source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the
+              trench''s floor rising from its level at 2 ft down to the ground line at its far end (P5-p1-28)', findings: [
+              g4-29], ledger: [singh-lowfire#39]}}
+        level: {x_from: trench-rise, z: trench-floor, z_end: trench-floor, says: 'level at 2 ft down from the near wall',
+          source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench''s floor level at the 2'' arrow''s
+              foot from the near wall out to where it rises (P5-p1-28)', ledger: [singh-lowfire#163]}}
+      surface: {not_given: {kind: not-printed, says: dug in the ground; not described}}
+      below: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the trench dug below the ground line, value: ground, ledger: [singh-lowfire#114]}
+      lining: {not_given: {kind: not-printed, says: dug in the ground; not described}}
+    roof:
+      form: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'no roof drawn over the trench (Fig 6-9 the same)',
+        value: open, ledger: [singh-lowfire#42]}
+      source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the trench open along its top, ledger: ['singh-lowfire#147']}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: trench-floor, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench''s
+              sides from its floor', ledger: [singh-lowfire#134]}}
+        z_to: {from: groundline, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench''s sides
+              up to the ground line', ledger: [singh-lowfire#134]}}
+        thickness:
+          not_given: {kind: not-printed, says: dug in the ground; not described}
+          ledger: [singh-lowfire#46]
+    field_sources: {"fires": {"status": "drawing", "page": "p.156", "figure": "Fig 6-12", "drawn": "the open trench outside the near wall, FIREBOX printed in it", "ledger": ["singh-lowfire#153"]}}
+  mouth:
+    says: the passage under the near wall from the trench into the pit, the "side entrance from the firebox"
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the plan''s mouth through the ring where the
+        trench passes, between two arrows; the section''s passage under the near wall', findings: [g4-28], ledger: [singh-lowfire#58]}
+    kind: opening
+    role: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the passage under the near wall from the trench into
+        the pit', value: mouth, findings: [g4-28, g4-29], ledger: [singh-lowfire#58]}
+    in: {part: pit, face: front, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'it opens the pit''s
+          front at the near wall', findings: [g4-28], ledger: ['singh-lowfire#148']}}
+    joins: [trench, pit]
+    shape:
+      not_given: {kind: not-drawn, says: the plan draws its sides and the section its height; its outline isn't
+          drawn}
+      ledger: [singh-lowfire#63]
+    width:
+      readings:
+      - {id: owner-label, taken: true, status: owner, owner: mouth-label, page: p.156, figure: Fig 6-12, reason: 'the label
+          beside the plan''s two arrows, washed out in the scan (a 1, a closed loop, a 1 and a 5- or n-like glyph),
+          read in the printed copy as 12–15 in', least: 12 in, most: 15 in, basis: printed-range, faces: clear, findings: [
+            g4-28], ledger: [singh-lowfire#59]}
+      - {id: drawn, status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter, reason: 'the drawn
+          opening, between the arrow tips and between the trench''s lines on the plan''s 5''', least: 11 in, most: 14
+          in, faces: clear, findings: [g4-28], ledger: [singh-lowfire#60]}
+    height: {status: scaled, page: p.156, figure: Fig 6-12, against: [rim, trench.length, chamber.diameter], reason: 'the
+        passage under the near wall, from the wall''s foot down to the trench''s floor: 12½ in on the section''s
+        own scale, 14½ in in proportion to the plan', least: 12 in, most: 15 in, faces: clear, findings: [g4-28], ledger: [singh-lowfire#61]}
+    count: {status: drawing, page: p.156, figure: Fig 6-12, drawn: one passage drawn, value: 1, ledger: [singh-lowfire#65]}
+    z_point: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the passage runs up from the trench''s floor at
+        the wall', value: foot, findings: [g4-28], ledger: [singh-lowfire#62]}
+    y: {from: origin, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the mouth on the ring''s
+          diameter, between the trench''s lines', findings: [g4-28], ledger: [singh-lowfire#57]}}
+    z: {from: trench-floor, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the passage''s foot on the
+          trench''s floor at the wall', findings: [g4-28], ledger: [singh-lowfire#138]}}
+    behaviour: {status: drawing, page: p.155, figure: Fig 6-9, drawn: 'nothing drawn closing it: the coals shoved
+        through it into the pit, the trench''s fire reaching the pit', value: open-while-firing, ledger: [singh-lowfire#64]}
+    field_sources: {"joins": {"status": "drawing", "page": "p.156", "figure": "Fig 6-12", "drawn": "the plan's mouth through the ring where the trench passes, between two arrows; the section's passage under the near wall", "ledger": ["singh-lowfire#154"]}}
+  trench-top:
+    says: the trench's open top, where the wood goes in and the air comes in
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'no roof over the trench; Fig 6-10''s photo shows
+        the stoker at it at ground level', ledger: [singh-lowfire#125]}
+    kind: opening
+    role: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench''s whole top, its stoking face', value: mouth, ledger: [singh-lowfire#115]}
+    in: {part: trench, face: top, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the trench open along
+          its top, ledger: ['singh-lowfire#149']}}
+    joins: [outside, trench]
+    shape:
+      not_given: {kind: not-drawn, says: the plan cuts the trench at the page edge}
+    width:
+      not_given: {kind: drawn-unsized, says: 'the trench''s width isn''t printed'}
+      ledger: [singh-lowfire#41]
+    length: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench open along its whole length', faces: clear,
+      measured: level, same_as: trench.length}
+    count: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the one trench, value: 1, ledger: [singh-lowfire#116]}
+    y: {from: origin, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the trench on the ring''s
+          diameter', ledger: [singh-lowfire#57]}}
+    behaviour: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'no roof or cover drawn over it: the wood''s
+        and the air''s way in', value: open-while-firing, ledger: [singh-lowfire#44]}
+    field_sources: {"joins": {"status": "drawing", "page": "p.156", "figure": "Fig 6-12", "drawn": "no roof over the trench; Fig 6-10's photo shows the stoker at it at ground level", "ledger": ["singh-lowfire#155"]}}
+  inlets:
+    says: six rectangular inlet flues up through the domed floor round its middle
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'six rectangular flues round the floor''s middle
+        in the plan, the far-side one marked 4" × 4"', ledger: [singh-lowfire#126]}
+    kind: opening
+    role: {status: printed, page: p.156, figure: Fig 6-12, printed: INLET FLUES, value: inlet-flue, ledger: [singh-lowfire#117]}
+    in: {part: chamber, face: floor, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'up through the
+          domed floor from the pit, in the section', ledger: [singh-lowfire#78]}}
+    joins: [pit, chamber]
+    field_sources: {joins: {status: drawing, page: p.156, figure: Fig 6-12, drawn: "the section's flues from the pit below
+          the domed floor into the chamber above it", ledger: [singh-lowfire#78]}}
+    shape: {status: drawing, page: p.156, figure: Fig 6-12, drawn: six rectangles in the plan, value: rectangle, ledger: [
+        singh-lowfire#67]}
+    width: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the other five drawn alike to the far-side flue
+        printed 4" × 4"', same_as: 'inlets.members[0].width', faces: clear, ledger: [singh-lowfire#70]}
+    length: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'drawn square, as the far-side flue printed 4"
+        × 4"', same_as: inlets.width, faces: clear, measured: level, ledger: [singh-lowfire#71]}
+    count: {status: drawing, page: p.156, figure: Fig 6-12, drawn: six rectangles round the floor's middle, value: 6,
+      ledger: [singh-lowfire#66]}
+    z_point: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'each flue''s top end, where it opens into the
+        chamber', value: head, ledger: [singh-lowfire#118]}
+    z: {from: floor-top, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the flues open in the floor''s
+          top, where the setting stands', ledger: [singh-lowfire#137]}}
+    pattern:
+      type: ring
+      radius:
+        not_given: {kind: drawn-unsized, says: 'the plan draws them round the floor''s middle; the record doesn''t
+            scale the ring', page: p.156, figure: Fig 6-12}
+        ledger: [singh-lowfire#72]
+      radius_to:
+        not_given: {kind: drawn-unsized, says: the ring isn't scaled}
+      x_centre: {from: origin, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the six drawn round the
+            central round flue at the floor''s middle', ledger: [singh-lowfire#136]}}
+      y_centre: {from: origin, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the six drawn round the
+            central round flue at the floor''s middle', ledger: [singh-lowfire#136]}}
+      phase: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the flue marked 4" × 4" on the far side, opposite
+          the mouth; the others placed as drawn, two pairs and two singles (members 2–6)', value: 0 deg, ledger: [singh-lowfire#74]}
+    members:
+    - n: 1
+      says: the far-side flue, printed 4" × 4"
+      width: {status: printed, page: p.156, figure: Fig 6-12, printed: 4", value: 4 in, faces: clear, ledger: [singh-lowfire#68]}
+      length: {status: printed, page: p.156, figure: Fig 6-12, printed: 4" × 4", reason: 'the far-side flue''s length beside
+          its width', value: 4 in, faces: clear, ledger: [singh-lowfire#69]}
+    - n: 2
+      says: the bottom pair's flue on the far side (the page's lower left)
+      bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'its centre about 66° from the far-side flue''s, toward
+          the page''s bottom (+y), on the blobs'' centroids at zoom 4 (about ±3°; P5-p1-27)', value: 66 deg, ledger: [singh-lowfire#157]}
+    - n: 3
+      says: the bottom pair's flue on the mouth side (the page's lower right)
+      bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'about 118°, the bottom pair about 52° apart, closer
+          than a uniform ring''s 60° (about ±3°; P5-p1-27)', value: 118 deg, ledger: [singh-lowfire#158]}
+    - n: 4
+      says: the single flue on the mouth side, opposite the far-side flue
+      bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'about 179°, across the central flue from the
+          far-side one (about ±3°; P5-p1-27)', value: 179 deg, ledger: [singh-lowfire#159]}
+    - n: 5
+      says: the top pair's flue on the mouth side (the page's upper right)
+      bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'about 243° (about ±3°; P5-p1-27)', value: 243 deg,
+        ledger: [singh-lowfire#160]}
+    - n: 6
+      says: the top pair's flue on the far side (the page's upper left)
+      bearing: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'about 297°, the top pair about 54° apart, the
+          printed 10" between them (about ±3°; P5-p1-27)', value: 297 deg, ledger: [singh-lowfire#161]}
+  inlet-centre:
+    says: the central round flue
+    source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'a dark circle at the floor''s middle, among the
+        inlet flues', ledger: [singh-lowfire#127]}
+    kind: opening
+    role: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'a flue up through the floor''s middle, among the
+        inlet flues', value: inlet-flue, ledger: [singh-lowfire#119]}
+    in: {part: chamber, face: floor, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the circle at the
+          floor's middle, ledger: ['singh-lowfire#150']}}
+    joins: [pit, chamber]
+    shape: {status: drawing, page: p.156, figure: Fig 6-12, drawn: a dark circle, value: circle, ledger: [singh-lowfire#120]}
+    diameter:
+      readings:
+      - {id: drawn, taken: true, status: scaled, page: p.156, figure: Fig 6-12, against: chamber.diameter, reason: the
+          circle across on the plan's printed 5', least: 6.5 in, most: 7.5 in, faces: clear, ledger: [singh-lowfire#76]}
+      - id: printed
+        not_given: {kind: illegible, says: 'the note at the right page edge ("ALL FLUES … ROUND … DIAMETER") is cut
+            off', page: p.156, figure: Fig 6-12}
+        ledger: [singh-lowfire#77]
+      question: round-flues
+    count: {status: drawing, page: p.156, figure: Fig 6-12, drawn: one circle, value: 1, ledger: [singh-lowfire#75]}
+    x: {from: origin, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the circle at the floor's middle, ledger: [singh-lowfire#136]}}
+    y: {from: origin, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the circle at the floor's middle, ledger: [singh-lowfire#136]}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.156", "figure": "Fig 6-12", "drawn": "a dark circle at the floor's middle, among the inlet flues", "ledger": ["singh-lowfire#156"]}}
+  wood:
+    says: hardwood logs, burned in the trench and the pit
+    source: {status: printed, page: p.155, printed: '[Har]dwood logs that are large by stoking standards', ledger: [singh-lowfire#128]}
+    kind: fuel
+    fuel: {status: printed, page: p.155, printed: small amounts of wood, value: wood, ledger: [singh-lowfire#28]}
+    burns_in: [trench, pit]
+    species: {status: printed, page: p.155, printed: '[Har]dwood logs', value: hardwood, ledger: [singh-lowfire#29]}
+    form: {status: printed, page: p.155, printed: that are large by stoking standards, value: large by stoking standards,
+      ledger: [singh-lowfire#31]}
+    unit:
+      diameter: {status: printed, page: pp.155–156, printed: (from 2 to 6in./5 to 15cm diameter), least: 2 in, most: 6
+          in, basis: printed-range, ledger: [singh-lowfire#30]}
+firing:
+  draft:
+    named: The updraft kiln, built by Singh's father
+    kinds: [up]
+    source: {status: printed, page: p.155, printed: The updraft kiln, ledger: [singh-lowfire#4]}
+  atmosphere:
+    not_given: {kind: not-printed, says: 'pp.155–156 don''t say; the hardwood''s short flame is said to bear on
+        the chamber''s atmosphere'}
+  time:
+    derive:
+      expr: a + b
+      inputs: {a: firing.stages.warm.duration, b: firing.stages.fire.duration}
+    reason: about five hours to warm the firebox, then six to seven hours of firing
+    ledger: [singh-lowfire#25]
+  stages:
+    warm:
+      brings_up: [chamber]
+      fires: [trench, pit]
+      duration: {status: printed, page: p.155, printed: The firebox requires about five hours to warm up, approx: true,
+        value: 5 h, ledger: [singh-lowfire#23]}
+      says: small amounts of wood burned in the firebox and the coals shoved down into the pit, the chamber
+        rising gradually to 500 °F
+      source: {status: printed, page: p.155, printed: 'To warm the kiln, small amounts of wood are [bur]ned in the
+          firebox and the coals shoved down into the pit bottom', ledger: [singh-lowfire#26]}
+    fire:
+      after: warm
+      brings_up: [chamber]
+      fires: [trench, pit]
+      duration: {status: printed, page: p.155, printed: 'then the actual firing [tak]es about six to seven hours',
+        approx: true, least: 6 h, most: 7 h, basis: printed-range, ledger: [singh-lowfire#24]}
+      says: the actual firing, on hardwood logs
+      source: {status: printed, page: p.155, printed: 'then the actual firing [tak]es about six to seven hours', ledger: ['singh-lowfire#151']}
+  targets:
+    warm-up:
+      zone: chamber
+      temperature: {status: printed, page: p.155, printed: '[inc]rease gradually to 500°F (260°C)', value: 500 °F, ledger: [
+          singh-lowfire#27]}
+      during: warm
+      purpose: {status: printed, page: p.155, printed: thus ensuring the safety of the wares, value: the wares' safety, ledger: [singh-lowfire#121]}
+    top:
+      zone: chamber
+      temperature:
+        status: owner
+        owner: top
+        most: 2100 °F
+        basis: owner-band
+        most_source: {status: owner, owner: top, ledger: [singh-lowfire#21]}
+        ledger: [singh-lowfire#21]
+  settings:
+    ware:
+      chamber: chamber
+      says: {status: printed, page: pp.155–156, figure: Fig 6-12, printed: 'It is used to fire Delhi Blue [gla]ze
+          decorative tiles and low-fire glazed pottery. … Everything except the tiles is saggared. Pieces are
+          stacked on end in rows separated by wads of clay (Fig. 6-12).', value: 'Delhi Blue glaze decorative tiles
+          and low-fire glazed pottery; everything except the tiles is saggared; pieces stacked on end in rows
+          separated by wads of clay', reason: 'the word cut at the gutter on p.155 shows only "ze", its z partial; read
+          "glaze", as the section title and Fig 6-10''s caption ("low-fire glaze kiln") support, its reading uncertain
+          (B5-26)', ledger: [singh-lowfire#5, singh-lowfire#6, singh-lowfire#7]}
+      mass:
+        not_given: {kind: not-printed, says: the ware and saggar load isn't given}
+        ledger: [singh-lowfire#34]
+      height:
+        reason: the section's 5' setting, floor to rim
+        derive:
+          expr: r - f
+          inputs: {r: rim, f: floor-top}
+      z_from: {from: floor-top, source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: the setting stands on
+            the floor's top, ledger: [singh-lowfire#130]}}
+  observations:
+    flame:
+      about: [trench, pit]
+      says: {status: printed, page: p.156, printed: 'These give a relatively short flame and a long [coal] life',
+        value: a relatively short flame and a long coal life, ledger: [singh-lowfire#32]}
+questions:
+  section-scale: {ask: 'Fig 6-12 (p.156) disagrees with itself: the section''s printed 4'' and 5'' draw the chamber''s
+      inside 51–52 in, the plan prints it 5 ft. For the values scaled on the section, which scale stands: the
+      section''s own (the pit 49 in, the walls about 9 in, the floor 6½ in at its crown to 15–16 in at the walls,
+      the mouth 12½ in tall), the plan''s 5 ft (the pit 57 in, the walls 10½–12 in, the mouth 14½ in), or are both
+      carried as two readings?', read: 'zoom 5 (phase 1 and the adversary)', chooses: [pit.length#plan-scale, pit.length#section-scale,
+      'chamber.floor.lining.layers[0].thickness#section-scale', 'chamber.floor.lining.layers[0].thickness#plan-scale',
+      'chamber.walls.wall.layers[0].thickness#assumed', 'chamber.walls.wall.layers[0].thickness#section-scale',
+      'chamber.walls.wall.layers[0].thickness#section-p1', 'chamber.walls.wall.layers[0].thickness#plan-scale',
+      'chamber.walls.wall.layers[0].thickness#plan', 'chamber.walls.wall.layers[0].thickness#plan-ring'], meanwhile: 'none
+      taken (P5-p1-25, P5-p1-26): each value carries both scales'' readings, the walls'' p.41 reading not given', record: 'the owner''s
+      copy (oq-58)', findings: [g4-28, g4-29, g4-30, g4-31]}
+  pit-width: {ask: 'Fig 6-12 (p.156): how wide is the pit for coals and embers under the chamber, across the kiln
+      (at right angles to the trench): the whole 5 ft inside under the domed floor, or narrower, and is its
+      outline drawn on the plan? And how tall is the mouth where the trench passes under the near wall?', record: 'the
+      owner''s copy (oq-59)', findings: [g4-28, g4-29]}
+  round-flues: {ask: 'Fig 6-12 plan (p.156): can the note on the round flues'' diameter at the right page edge
+      be read in your copy ("ALL FLUES … ROUND … DIAMETER")? The central one scales 6½–7½ in across.', chooses: [
+      'inlet-centre.diameter#drawn', 'inlet-centre.diameter#printed'], record: the owner's copy (singh-lowfire.md
+      question 1), findings: [g4-33]}
+  loading: {ask: 'Is the kiln loaded from the top only, or through a door in the wall (Fig 6-11 shows a man
+      inside)?', meanwhile: 'no door; the kiln is set from the top, over the walls', record: the owner's copy
+      (singh-lowfire.md question 3), findings: [g4-33]}
+gaps:
+- what: a door
+  role: door
+  kind: none-drawn
+  says: none drawn; the kiln is set from the top over the walls (Fig 6-11)
+  source: {status: drawing, page: pp.155–156, figure: 'Figs 6-11, 6-12', drawn: no door in the ring wall, ledger: [
+      singh-lowfire#99]}
+- {what: spy holes, role: spy-hole, kind: none-drawn, source: {status: drawing, page: pp.155–156, figure: Figs 6-9
+      to 6-13, drawn: no spy hole in any figure, ledger: [singh-lowfire#101]}}
+- {what: a chimney or exit flues, role: exit-flue, kind: none-drawn, says: 'an updraft out through the shard
+    cover; the 20 % of the width left open is the exhaust (the owner''s estimate)', source: {status: drawing, page: pp.155–156,
+    figure: Figs 6-9 to 6-13, drawn: 'no chimney or exit flue in any figure: the shards piled on the open top',
+    ledger: [singh-lowfire#102]}}
+- {what: the wood per firing, kind: not-printed, source: {status: printed, page: pp.155–156, printed: (from 2 to
+      6in./5 to 15cm diameter) are used, reason: 'the pages give the wood''s kind and size, not how much', ledger: [
+      singh-lowfire#33]}}
+not_modelled:
+- fact: 'the top band''s least as 800 °C (1472 °F), the lowest firing outside sources give for the frit ware (Delhi
+    and Jaipur Blue pottery)'
+  why: 'the owner models the top as a band below 2100 °F and gives no least; outside sources are no rule this kiln
+    meets (R4-1), so the band''s least is not given'
+  limit: none
+  source: {status: owner, owner: top, ledger: [singh-lowfire#22]}
+- fact: 'the owner''s 20 % of the width left open as the chimney / exhaust port: the rest of the width the cover
+    leaves'
+  why: 'the cover''s 80 % of the width covered carries it; no field holds the open share apart, and where it lies
+    isn''t given (the cover''s exhaust)'
+  limit: none
+  source: {status: owner, owner: cover-size, ledger: [singh-lowfire#17]}
+- fact: the domed floor carried on the inlet flues
+  why: 'the record says it in words only: which parts carry the dome (the piers between the flues, or the flues''
+    walls) isn''t given, and a floor''s supports name ring arches, piers, bars, shelves or a slab'
+  limit: none
+  source: {status: drawing, page: p.156, figure: Fig 6-12, drawn: 'the floor''s top over the inlet flues, the
+      dome under it', ledger: [singh-lowfire#81]}
+- fact: the kiln set from the top, over the walls (Figs 6-11, 6-12)
+  why: 'no field says how a chamber is loaded; the open top (the shards'' roof) and the gap "a door" carry
+    it, and the owner''s copy asks whether a door is used too'
+  limit: none
+  source: {status: drawing, page: pp.155–156, figure: 'Figs 6-11, 6-12', drawn: 'the photo of the kiln being stacked
+      from above; no door drawn', ledger: [singh-lowfire#100]}
+- fact: 'the printed 10" between the top pair of inlet flues, a curved arrow whose heads touch their facing ends: the
+    clear gap along the arc'
+  why: 'a ring''s pitch is one spacing for all its members, and the six aren''t evenly spaced (P5-p1-27); the members
+    carry their drawn bearings, and a member has no field for its gap to the next'
+  limit: format
+  probe: scratch/review-1118/phase3/ledgers/p1/singh-lowfire/s-pair-gap.yaml (REFUSED, a gap on the member)
+  source: {status: printed, page: p.156, figure: Fig 6-12, printed: 10", ledger: [singh-lowfire#73]}

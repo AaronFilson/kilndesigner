@@ -1,0 +1,1128 @@
+# The Kannofen, Art Institute of Ceramics and Glass, Höhr-Grenzhausen (Olsen, The Kiln Book, 4th
+# ed., pp.161–164, Figs 6-36 to 6-46), in the design format of ADR 0018, revision 3: re-entered from
+# its fact ledger (ledgers/p3/kannofen.tsv, Part C), each value citing its row. Comments are pointers
+# only; the record is the data.
+schema: 2
+name: Kannofen, Höhr-Grenzhausen
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.161–164
+  figures: [Fig 6-36, Fig 6-37, Fig 6-38, Fig 6-39, Fig 6-40, Fig 6-41, Fig 6-42, Fig 6-43, Fig 6-44,
+    Fig 6-45, Fig 6-46]
+  kiln: kannofen
+  built: {status: printed, page: p.162, printed: One such kiln is still in operation at the Art Institute of
+      Ceramics and Glass in Höhr-Grenzhausen, value: 'still in operation at the Art Institute of Ceramics and
+      Glass, Höhr-Grenzhausen', ledger: ['kannofen#1']}
+  place: {status: printed, page: p.162, printed: One such kiln is still in operation at the Art Institute of
+      Ceramics and Glass in Höhr-Grenzhausen, value: 'Art Institute of Ceramics and Glass, Höhr-Grenzhausen',
+    ledger: ['kannofen#1']}
+units: metric
+constants:
+  far-end-floor: {least: '1.27', most: '1.42', status: scaled, page: p.163, figure: Fig 6-41, against: vault.stations.s4.span,
+    reason: 'the far end''s floor over its width where the top begins, on the photo (g6-adv-1)', findings: [g6-adv-1]}
+answers:
+  inputs-s3: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each
+      stoking. They aren't left open.}
+frame:
+  origin: On the tunnel's centre line (y = 0), at the inside face of the firebox-end wall, where Fig 6-37's
+    chain of 1.5 m starts at the first arch section (x = 0), on the floor there (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor-1}
+  front: 'The firebox end: the two fireboxes and their arched stoking mouths (Figs 6-37, 6-39); the flames
+    run along the tunnel to the far end, which the book calls the front (p.164).'
+  front_is: firing-end
+  book_names:
+  - book: the back wall (p.162); the firebox end (back) (p.164)
+    frame: 'front: the firebox end, where the fireboxes stand (x = 0)'
+    source: {status: printed, page: pp.162–164, printed: from back wall to front door (p.162); Starting from
+        the firebox end (back) (p.164), reason: 'the floor rises from the back wall to the front door and
+        Fig 6-37''s +38cm RISE stands at the far end, so the book''s back is the firebox end', findings: [g6-4],
+      ledger: ['kannofen#7', 'kannofen#8', 'kannofen#9', 'kannofen#63']}
+  - book: the front door (p.162); the front or door end, the open end or front (p.164)
+    frame: 'back: the far end (x = 4.5 m)'
+    source: {status: printed, page: p.164, printed: The open end or front is bricked up, ledger: ['kannofen#10']}
+  - book: BACK ENTRANCE (Fig 6-37)
+    frame: 'back: the far end, where the text''s front door is'
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: BACK ENTRANCE, reason: 'the figure labels
+        the far end BACK ENTRANCE where the text calls it the front door', ledger: ['kannofen#11']}
+  - book: Fig 6-37's left and right (its fireboxes, ash pits and pairs of flue channels)
+    frame: left, the figure's left; right, its right
+    view: from-front
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the flue channels'' mouths, the fireboxes,
+        the grate bars and the ash pits in the foreground and BACK ENTRANCE at the far end, the arch heights
+        falling and the floor rising toward it: seen from the firebox end along the tunnel (the blind reading
+        B4-74)', findings: [g6-2], ledger: ['kannofen#12']}
+rules:
+  p126-salt:
+    page: 'p.126'
+    words: 'It is not advisable to use high-silica bricks, and never high-silica insulating bricks, when building a salt kiln. High- or medium-high alumina bricks are best, but if these are not available, any dense medium- to high-duty bricks can be used.'
+    condition: 'a salt kiln''s bricks'
+  p128-salt:
+    page: 'p.128'
+    words: 'Salting should begin when maximum temperature (cone 9-10) is reached.'
+    condition: 'a salt kiln, salted at its maximum temperature'
+    least: '9'
+    most: '10'
+datums:
+  floor-1:
+    axis: z
+    is: the floor at the first arch section, at the firebox-end wall
+    at: origin
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the 1.82 crown's arrow runs up from the floor
+        at the firebox-end face, ledger: ['kannofen#178']}
+  floor-2:
+    axis: z
+    is: the floor at the second arch section
+    at: {from: floor-1, by: {status: printed, page: p.163, figure: Fig 6-37, printed: +15cm, findings: [g6-4],
+        value: 15 cm, ledger: ['kannofen#25']}}
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the +15cm leader runs to the chain''s
+        first 1.5 m tick, where the second section stands', findings: [g6-4], ledger: ['kannofen#179']}
+  floor-3:
+    axis: z
+    is: the floor at the third arch section
+    at: {from: floor-1, by: {status: printed, page: p.163, figure: Fig 6-37, printed: +26cm, findings: [g6-4],
+        value: 26 cm, ledger: ['kannofen#26']}}
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the +26cm leader runs to the chain''s
+        second 1.5 m tick, where the third section stands', findings: [g6-4], ledger: ['kannofen#180']}
+  floor-4:
+    axis: z
+    is: the floor at the fourth arch section, at the far end
+    at:
+      from: floor-1
+      by: {status: printed, page: pp.162–163, figure: Fig 6-37, printed: +38cm RISE (Fig 6-37); a rise of 15in.
+          (38cm) over the 15ft (4.5m) length from back wall to front door (p.162), findings: [g6-4], value: 38
+          cm, ledger: ['kannofen#27', 'kannofen#28']}
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: '+38cm RISE stands at the chain''s far end,
+        by the fourth section', findings: [g6-4], ledger: ['kannofen#181']}
+neighbours:
+  shed:
+    says: the shed the kiln is built in, with a large space above the kiln and over the firebox area, a floor
+      above the fireboxes for the man watching the flames; the exit flues vent into its space
+    source: {status: printed, page: p.162, figure: 'Figs 6-36, 6-38', printed: The Kannofen is built inside a special
+        building with a large space above the kiln and over the firebox area, ledger: ['kannofen#3']}
+parts:
+  chamber:
+    says: the tunnel, its floor rising 38 cm to the far end under a level crown, the fireboxes under its floor
+      at the firebox end
+    source: {status: printed, page: p.162, printed: updraught tunnel kiln, ledger: [kannofen#15]}
+    kind: chamber
+    plan: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the tunnel drawn straight-sided through four
+        sections 1.5 m apart', value: rectangle, ledger: ['kannofen#17']}
+    length: {status: printed, page: p.162, printed: the 15ft (4.5m) length from back wall to front door, faces: inside,
+      measured: not-stated, reason: 'from the firebox-end face to the far end; Fig 6-37 prints 1.5M three times
+        and 14''9"; whether level or along the rising floor isn''t said', value: 4.5 m, ledger: ['kannofen#16']}
+    width:
+      readings:
+      - id: drawn
+        status: scaled
+        page: p.163
+        figure: Fig 6-37
+        against: [vault.stations.s1.span]
+        spread: 'Fig 6-37 (NOT TO SCALE) draws section 1''s floor 1.33–1.45 × its printed width, the legs splaying
+          6–12°'
+        reason: 'the floor below the round heads, wider than their printed widths, which are the heads'' diameters
+          (g6-1); the floor as drawn, which both decisions carry beside the label''s readings'
+        findings: [g6-1, g6-adv-1]
+        faces: inside
+        least: 1.4 m
+        most: 1.52 m
+        ledger: ['kannofen#19']
+      - id: parts-64
+        status: derived
+        reading: uncertain
+        reason: 'the firebox end''s printed parts: four flue channels 15CM WIDE, a 25cm pier between the channels
+          of each pair, and the central label beside a dashed line read 64cm, its c closed as in 140cm'
+        findings: [g6-adv-1]
+        faces: inside
+        derive:
+          expr: 4 * c + 2 * p + m
+          inputs:
+            c: channels-right.width
+            p: {value: 25 cm, status: printed, page: p.163, figure: Fig 6-37, printed: 25cm, ledger: ['kannofen#182']}
+            m: {value: 64 cm, status: printed, page: p.163, figure: Fig 6-37, printed: 640m, reading: uncertain,
+              note: 'read 64cm: a 6-like first glyph, a clear 4, a closed c, m', ledger: ['kannofen#97']}
+        ledger: ['kannofen#20']
+      - id: parts-40
+        status: derived
+        reading: flagged
+        reason: 'the same parts with the central label read 40cm, which needs its first glyph to be an arrow and
+          a c to be missing'
+        findings: [g6-1, g6-adv-1]
+        faces: inside
+        derive:
+          expr: 4 * c + 2 * p + m
+          inputs:
+            c: channels-right.width
+            p: {value: 25 cm, status: printed, page: p.163, figure: Fig 6-37, printed: 25cm, ledger: ['kannofen#183']}
+            m: {value: 40 cm, status: printed, page: p.163, figure: Fig 6-37, printed: 640m, reading: flagged, note: read
+                40cm, ledger: ['kannofen#98']}
+        ledger: ['kannofen#21']
+      question: floor-width
+    x_from: origin
+    y_centre: {from: origin, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the dashed line along
+          the floor, the brick wall between the ash pits drawn left of it (g6-adv-2)', findings: [g6-adv-2], ledger: [
+          'kannofen#18']}}
+    floor:
+      stretches:
+        s1: {x_to: vault.stations.s2.x, z: floor-1, z_end: floor-2, source: {status: drawing, page: p.163, figure: Fig
+              6-37, drawn: 'the floor, its edges and the four flue channels drawn unbroken from the first section
+              to the second: a continuous rise, no step', findings: [g6-4], ledger: ['kannofen#24']}}
+        s2: {x_from: vault.stations.s2.x, x_to: vault.stations.s3.x, z: floor-2, z_end: floor-3, source: {status: drawing,
+            page: p.163, figure: Fig 6-37, drawn: 'drawn unbroken from the second section to the third', findings: [
+              g6-4], ledger: ['kannofen#24']}}
+        s3: {x_from: vault.stations.s3.x, z: floor-3, z_end: floor-4, source: {status: drawing, page: p.163, figure: Fig
+              6-37, drawn: 'drawn unbroken from the third section to the far end', findings: [g6-4], ledger: ['kannofen#24']}}
+      surface: {status: printed, page: p.163, printed: the placement of the stoneware setter (post/prop) tiles spanning
+          across the flue channels, value: setter-tiles, ledger: ['kannofen#61']}
+      below: {status: drawing, page: p.163, figure: Fig 6-38, drawn: 'the section draws the chamber''s floor, where
+          the pots stand, as the roof of the firebox, which runs under it from the stoke mouth, its floor rising
+          to meet the chamber floor''s level near the far wall; the floor''s top level with the ground outside
+          on the right (the blind reading B4-77)', value: [firebox-left, firebox-right], ledger: ['kannofen#152']}
+      lining:
+        layers:
+        - material: {status: assumed, rule: {key: p126-salt, meets: 'the Kannofen is a salt kiln: "developed for salt-glazing" (p.162), "The kiln is salted" (p.164)', on: [salt-ports, firing.additions.salt]}, reason: 'the book names no brick for the Kannofen; p.126''s first choice for
+              a salt kiln', findings: [g6-3], value: high- or medium-high alumina brick, ledger: [kannofen#153]}
+          library: {status: assumed, rule: {key: p126-salt, meets: 'JM-28 is a high-alumina insulating brick, 67 % alumina (Table 1-4; 59 % in Table 1-4A), meeting p.126''s first choice, as the book''s other salt kiln is of high-alumina insulating brick (p.136)', on: [salt-ports, firing.additions.salt]}, reason: 'the engine computes with
+              a library brick; the owner may choose dense (p.126''s fallback, p.162''s stoneware clay brick), question
+              brick', findings: [g6-3], value: ifb-jm28, ledger: ['kannofen#59']}
+          thickness:
+            not_given: {kind: not-printed, says: 'the floor''s thickness isn''t printed (Fig 6-37 is NOT TO SCALE)'}
+            ledger: ['kannofen#60']
+    walls:
+      sides:
+        faces: [left, right]
+        z_from:
+          not_given: {kind: not-printed, says: 'the legs stand on the rising floor, their feet not dimensioned'}
+          source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'each section''s legs drawn from the floor
+              up to its round head, splaying out (NOT TO SCALE)'}
+        z_to:
+          not_given: {kind: not-printed, says: 'the legs run up into the round head, where they end isn''t printed'}
+          source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the legs drawn running into each section''s
+              head'}
+        layers:
+        - material: {status: assumed, rule: {key: p126-salt, meets: 'the Kannofen is a salt kiln, developed for salt-glazing (p.162)', on: [salt-ports, firing.additions.salt]}, reason: 'the side walls are the vault''s
+              legs, of the vault''s brick', findings: [g6-3], value: high- or medium-high alumina brick, ledger: [kannofen#153]}
+          library: {status: assumed, rule: {key: p126-salt, meets: 'JM-28, 67 % alumina (Table 1-4), meets p.126''s first choice for the salt kiln''s walls', on: [salt-ports, firing.additions.salt]}, reason: 'the library brick the walls
+              are computed with, standing in for the book''s unnamed alumina brick', findings: [g6-3], value: ifb-jm28,
+            ledger: ['kannofen#56']}
+          thickness: {not_given: {kind: not-printed, says: 'not printed or drawn to scale (Fig 6-37 is NOT TO SCALE);
+                p.41 gives a limit, not a value: an unsupported 9 in wall, its courses tied, stands no higher than 8 ft, and
+                the side walls stand 0.9–1.3 m to the head''s springing; the head''s own thickness isn''t given (R5-2)'},
+            ledger: ['kannofen#57']}
+      firebox-end:
+        faces: [front]
+        z_from:
+          not_given: {kind: not-printed, says: 'the end wall stands over the fireboxes'' trough (Fig 6-38), its foot
+              not dimensioned'}
+          source: {status: drawing, page: p.163, figure: Fig 6-38, drawn: the firebox-end wall drawn thick over the
+              fireboxes' trough}
+        z_to:
+          not_given: {kind: not-printed, says: its top isn't dimensioned}
+          source: {status: drawing, page: p.163, figure: Fig 6-38, drawn: 'the end wall drawn up to the stoker''s
+              floor and above'}
+        thickness:
+          not_given: {kind: drawn-unsized, says: 'drawn thick over the fireboxes (Fig 6-38), not sized'}
+          ledger: ['kannofen#58']
+    holds: {status: printed, page: p.162, printed: a tunnel chamber filled with pots, value: ware, ledger: ['kannofen#15']}
+  vault:
+    says: the tunnel's vault, a round head on legs splaying to the floor, drawn at four sections 1.5 m apart,
+      its crown level
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'four arch sections over the tunnel; Figs 6-41
+        to 6-44 photograph a tall round vault curving up from near the floor', findings: [g6-1], ledger: [kannofen#172]}
+    kind: roof
+    over: [chamber]
+    form: {status: drawing, page: p.163, figure: 'Figs 6-37, 6-41', drawn: 'one tunnel vault drawn through four sections;
+        the photos show a tall round vault', value: vault, ledger: ['kannofen#31']}
+    profile:
+      name: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'each section a round head on straight legs
+          that splay out toward the floor; no flat segmental crown (Figs 6-41 to 6-44)', findings: [g6-1, g6-adv-1],
+        value: round-head-on-legs, ledger: ['kannofen#33']}
+      splay: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'below section 1''s width line the legs lean
+          out about 8.2° each, 6–12° over the sections (NOT TO SCALE)', findings: [g6-adv-1], least: 6 degree, most: 12
+          degree, ledger: ['kannofen#34']}
+    spans: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the heads span the tunnel from side to side, value: across,
+      ledger: ['kannofen#32']}
+    rise: {status: scaled, page: p.163, figure: Fig 6-37, against: [vault.stations.s1.span, vault.stations.s1.z_crown],
+      spread: 'the four heads fit circles of their printed widths'' diameter, radius 0.44–0.58 m on the crowns''
+        and the widths'' scales, which differ 7–31 % (NOT TO SCALE); 0.40–0.60 m on each section''s printed crown',
+      reason: 'each head about a semicircle on its printed width, its rise over the head''s springing', findings: [
+        g6-1], least: 0.44 m, most: 0.58 m, nominal: 0.525 m, nominal_why: 'a semicircle on the first section''s
+        printed 1.05 (g6-1)', basis: scaled-spread, ledger: ['kannofen#35']}
+    stations:
+      s1:
+        x: {from: chamber.front, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the first section
+              drawn at the firebox-end face, where the chain of 1.5 m starts', ledger: ['kannofen#36']}}
+        springings:
+          left:
+            face: left
+            z:
+              from: floor-1
+              by:
+                readings:
+                - id: centre
+                  taken: true
+                  status: derived
+                  reason: the head springs at its centre, the crown less half its printed width (g6-1's knock-on, which
+                    the circle fits bear out)
+                  findings: [g6-1, g6-5]
+                  derive:
+                    expr: c - w / 2
+                    inputs: {c: vault.stations.s1.z_crown.by, w: vault.stations.s1.span}
+                  ledger: ['kannofen#48']
+                - {id: drawn, status: scaled, page: p.163, figure: Fig 6-37, against: vault.stations.s1.z_crown, spread: 'the
+                    printed 1.05 drawn near the round head''s centre, about 1.22 m up on the 1.82, on a figure NOT TO
+                    SCALE', findings: [g6-adv-1], value: 1.22 m, ledger: ['kannofen#52']}
+            source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the left leg meets the round head, which
+                springs there', ledger: ['kannofen#184']}
+          right:
+            face: right
+            z: {from: vault.stations.s1.springings.left.z, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'each
+                  section drawn symmetric, both legs meeting its head at one level', ledger: [kannofen#176]}}
+            source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the right leg meets the round head, ledger: ['kannofen#185']}
+        z_crown: {from: floor-1, by: {status: printed, page: p.163, figure: Fig 6-37, printed: '1.82', reason: 'the arrow
+              from the floor at the front face to the crown', value: 1.82 m, ledger: ['kannofen#44']}}
+        span: {status: printed, page: p.163, figure: Fig 6-37, printed: '1.05', faces: inside, reason: 'the head''s diameter,
+            drawn between dots on the legs just below where the head begins, at its springing; not the floor''s
+            width', findings: [g6-1, g6-adv-1], value: 1.05 m, ledger: ['kannofen#40']}
+      s2:
+        x: {from: vault.stations.s1.x, by: {status: printed, page: p.163, figure: Fig 6-37, printed: 1.5M, measured: not-stated,
+            reason: 'the +15cm leader runs to its tick', value: 1.5 m, ledger: ['kannofen#37']}}
+        profile:
+          name: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the second section, a round head on legs as
+              the others', value: round-head-on-legs, ledger: ['kannofen#33']}
+          foot_width:
+            not_given: {kind: not-printed, says: the printed 1.04 is the head's diameter; the floor's width there isn't
+                printed}
+            ledger: ['kannofen#23']
+        springings:
+          left:
+            face: left
+            z: {from: floor-2, by: {status: derived, reason: 'the second head springs at its centre, the crown less
+                  half its printed width', findings: [g6-1], derive: {expr: c - w / 2, inputs: {c: vault.stations.s2.z_crown.by,
+                    w: vault.stations.s2.span}}, ledger: ['kannofen#49']}}
+            source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the second section's left leg meets its head, ledger: ['kannofen#186']}
+          right:
+            face: right
+            z: {from: vault.stations.s2.springings.left.z, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the
+                  second section drawn symmetric, ledger: [kannofen#176]}}
+            source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the second section's right leg meets its head, ledger: ['kannofen#187']}
+        z_crown: {from: floor-2, by: {status: printed, page: p.163, figure: Fig 6-37, printed: '1.69', value: 1.69 m, ledger: [
+              'kannofen#45']}}
+        span: {status: printed, page: p.163, figure: Fig 6-37, printed: '1.04', faces: inside, reason: the second head's
+            diameter at its springing, findings: [g6-1], value: 1.04 m, ledger: ['kannofen#41']}
+      s3:
+        x:
+          from: vault.stations.s1.x
+          by:
+            status: derived
+            reason: 'the chain''s first two printed 1.5M, the +26cm leader running to its second tick'
+            measured: not-stated
+            derive:
+              expr: 2 * c
+              inputs:
+                c: {value: 1.5 m, status: printed, page: p.163, figure: Fig 6-37, printed: 1.5M, ledger: ['kannofen#188']}
+            ledger: ['kannofen#38']
+        profile:
+          name: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the third section, a round head on legs as
+              the others', value: round-head-on-legs, ledger: ['kannofen#33']}
+          foot_width:
+            not_given: {kind: not-printed, says: the printed 1.07 is the head's diameter; the floor's width there isn't
+                printed}
+            ledger: ['kannofen#23']
+        springings:
+          left:
+            face: left
+            z: {from: floor-3, by: {status: derived, reason: 'the third head springs at its centre, its crown less
+                  half its printed width', findings: [g6-1], derive: {expr: c - w / 2, inputs: {c: vault.stations.s3.z_crown.by,
+                    w: vault.stations.s3.span}}, ledger: ['kannofen#50']}}
+            source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the third section's left leg meets its head, ledger: ['kannofen#189']}
+          right:
+            face: right
+            z: {from: vault.stations.s3.springings.left.z, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the
+                  third section drawn symmetric, ledger: [kannofen#176]}}
+            source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the third section's right leg meets its head, ledger: ['kannofen#190']}
+        z_crown: {from: floor-3, by: {status: printed, page: p.163, figure: Fig 6-37, printed: '1.56', value: 1.56 m, ledger: [
+              'kannofen#46']}}
+        span: {status: printed, page: p.163, figure: Fig 6-37, printed: '1.07', faces: inside, reason: the third head's
+            diameter at its springing, findings: [g6-1], value: 1.07 m, ledger: ['kannofen#42']}
+      s4:
+        x:
+          from: vault.stations.s1.x
+          by:
+            status: derived
+            reason: 'the chain''s three printed 1.5M, to the far end (14''9", p.162''s 15ft (4.5m))'
+            measured: not-stated
+            derive:
+              expr: 3 * c
+              inputs:
+                c: {value: 1.5 m, status: printed, page: p.163, figure: Fig 6-37, printed: 1.5M, ledger: ['kannofen#191']}
+            ledger: ['kannofen#39']
+        profile:
+          name: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the fourth section, at the far end, a round
+              head on legs', value: round-head-on-legs, ledger: ['kannofen#33']}
+          foot_width:
+            status: derived
+            reason: 'Fig 6-41 photographs the far end''s floor 1.27–1.42 × its width where the top begins, the section''s
+              printed 1.05 (g6-adv-1)'
+            findings: [g6-adv-1]
+            derive:
+              expr: r * w
+              inputs:
+                r: constants.far-end-floor
+                w: vault.stations.s4.span
+            ledger: ['kannofen#22']
+        springings:
+          left:
+            face: left
+            z: {from: floor-4, by: {status: derived, reason: 'the fourth head springs at its centre, its crown less
+                  half its printed width', findings: [g6-1], derive: {expr: c - w / 2, inputs: {c: vault.stations.s4.z_crown.by,
+                    w: vault.stations.s4.span}}, ledger: ['kannofen#51']}}
+            source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the fourth section's left leg meets its head, ledger: ['kannofen#192']}
+          right:
+            face: right
+            z: {from: vault.stations.s4.springings.left.z, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the
+                  fourth section drawn symmetric, ledger: [kannofen#176]}}
+            source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the fourth section's right leg meets its head, ledger: ['kannofen#193']}
+        z_crown: {from: floor-4, by: {status: printed, page: p.163, figure: Fig 6-37, printed: '1.43', value: 1.43 m, ledger: [
+              'kannofen#47']}}
+        span: {status: printed, page: p.163, figure: Fig 6-37, printed: '1.05', faces: inside, reason: the fourth head's
+            diameter at its springing, findings: [g6-1], value: 1.05 m, ledger: ['kannofen#43']}
+    lining:
+      layers:
+      - material: {status: assumed, rule: {key: p126-salt, meets: 'the Kannofen is a salt kiln, developed for salt-glazing (p.162) and salted (p.164)', on: [salt-ports, firing.additions.salt]}, reason: the book names no brick
+            for the vault, findings: [g6-3], value: high- or medium-high alumina brick, ledger: [kannofen#153]}
+        library: {status: assumed, rule: {key: p126-salt, meets: 'JM-28, 67 % alumina (Table 1-4), a high-alumina insulating brick, meets p.126''s first choice', on: [salt-ports, firing.additions.salt]}, reason: 'the library brick the vault is
+            computed with, standing in for the book''s unnamed alumina brick', findings: [g6-3], value: ifb-jm28, ledger: [
+            'kannofen#54']}
+        thickness:
+          not_given: {kind: not-printed, says: the vault's thickness isn't printed or drawn to scale}
+          ledger: ['kannofen#53']
+  firebox-right:
+    says: the right of two fireboxes side by side at the firebox end, under the chamber's floor, its ash pit
+      under the grate; the 140cm and six grate bars are drawn on it
+    source: {status: printed, page: pp.162–163, figure: Fig 6-37, printed: GRATE BARS ON BOTH SIDES (Fig 6-37); with
+        the grate bars in the middle and either side of the flue channels (p.162), ledger: ['kannofen#78', 'kannofen#79']}
+    kind: firebox
+    fires: [chamber]
+    role: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'two fireboxes side by side at the firebox end,
+        each feeding its pair of flue channels', value: main, ledger: [kannofen#154]}
+    lies: {status: drawing, page: p.163, figure: 'Figs 6-37, 6-38', drawn: 'the firebox outside the chamber''s walls,
+        under "the floor above the firebox" (the blind reading B3-07)', value: outside, ledger: ['kannofen#64']}
+    axis: {status: drawing, page: p.163, figure: 'Figs 6-37, 6-38', drawn: 'the 140cm runs along the ash pit, parallel
+        to the tunnel; the stoker pushes a long plank in along the kiln', findings: [g6-2], value: along, ledger: [
+        'kannofen#66']}
+    stoking:
+      faces: {status: drawing, page: p.163, figure: 'Figs 6-38, 6-39', drawn: 'the mouths open in the firebox end''s
+          face, the stoker outside pushing a plank in, the wood stacked before them', value: [front], ledger: ['kannofen#67']}
+    length: {status: printed, page: p.163, figure: Fig 6-37, printed: 140cm, faces: inside, measured: not-stated, reason: 'printed
+        along the right ash pit''s edge, from the foot of the firebox-end wall out to the pit''s near corner: the
+        ash pits'', and so the fireboxes'', length', findings: [g6-2], value: 1.4 m, ledger: ['kannofen#69']}
+    width:
+      status: inferred
+      evidence: ['kannofen#77', channels-right.width]
+      reason: 'each firebox lies under its side''s pair of flue channels (Fig 6-37, g6-adv-2): its width the pair''s,
+        two 15 cm channels and the 25 cm pier between; at most about 0.65–0.85 m'
+      findings: [g6-adv-2]
+      faces: inside
+      derive:
+        expr: 2 * c + p
+        inputs:
+          c: channels-right.width
+          p: {value: 25 cm, status: printed, page: p.163, figure: Fig 6-37, printed: 25cm, ledger: ['kannofen#194']}
+      ledger: ['kannofen#70']
+    x_from:
+      not_given: {kind: not-printed, says: 'the 140cm runs from the foot of the firebox-end wall, whose thickness
+          and face aren''t printed'}
+      source: {status: printed, page: p.163, figure: Fig 6-37, printed: 140cm, findings: [g6-2], ledger: ['kannofen#65']}
+    y_centre:
+      not_given: {kind: not-printed, says: 'one either side of the brick wall between the ash pits, under its side''s
+          pair of flue channels (Fig 6-37, NOT TO SCALE); the boxes'' places aren''t printed'}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the brick wall between the ash pits drawn
+          left of the centre line, its right face about on it', findings: [g6-adv-2]}
+    grate:
+      z:
+        not_given: {kind: drawn-unsized, says: 'grate bars drawn below the floor at the firebox end (Figs 6-37, 6-38),
+            not sized'}
+        source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the bars drawn in the right firebox, NOT
+            TO SCALE', ledger: ['kannofen#82']}
+      z_face:
+        not_given: {kind: not-printed, says: the bars' level isn't printed}
+      bars:
+        count: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'six bars drawn in the right firebox, GRATE BARS
+            ON BOTH SIDES (g6-adv-2)', findings: [g6-adv-2], value: 6, ledger: ['kannofen#80']}
+        runs: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the bars drawn horizontal from side to side,
+            stacked one behind another along the tunnel (the blind reading B4-75)', value: across, ledger: ['kannofen#81']}
+    ash_pit:
+      z_floor:
+        not_given: {kind: drawn-unsized, says: 'ASH PIT drawn under each firebox (Fig 6-37), not sized'}
+        source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the ash pit drawn under the right firebox,
+          ledger: ['kannofen#84']}
+      length: {status: printed, page: p.163, figure: Fig 6-37, printed: 140cm, findings: [g6-2], value: 1.4 m, faces: inside,
+        measured: not-stated, ledger: ['kannofen#68']}
+    roof:
+      form: {status: drawing, page: p.163, figure: Fig 6-38, drawn: 'the chamber''s floor drawn as the firebox''s roof,
+          the firebox running under it from the stoke mouth (the blind reading B4-77)', value: chamber-floor, ledger: [kannofen#155]}
+      source: {status: drawing, page: p.163, figure: Fig 6-38, drawn: 'the section draws the firebox under the chamber''s
+          floor, its floor rising to meet the chamber floor''s level near the far wall (the blind reading B4-77)',
+        ledger: ['kannofen#152']}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the firebox's walls aren't dimensioned}
+          source: {status: drawing, page: p.163, figure: 'Figs 6-37, 6-38', drawn: 'the trough drawn under the end
+              wall and the chamber''s floor, NOT TO SCALE'}
+        z_to:
+          not_given: {kind: not-printed, says: 'its walls run up to the chamber''s floor over it, not dimensioned'}
+          source: {status: drawing, page: p.163, figure: Fig 6-38, drawn: the chamber's floor drawn over the firebox}
+        not_given: {kind: not-printed, says: the fireboxes' walls aren't sized}
+    field_sources: {"fires": {"status": "printed", "page": "pp.162\u2013163", "figure": "Fig 6-37", "printed": "GRATE BARS ON BOTH SIDES (Fig 6-37); with the grate bars in the middle and either side of the flue channels (p.162)", "ledger": ["kannofen#206"]}}
+  firebox-left:
+    says: the left of the two fireboxes, across the brick wall from the right one
+    source: {status: drawing, page: p.163, figure: 'Figs 6-37, 6-39', drawn: 'two ash pits with a BRICK WALL between
+        them, the left firebox under the left pair of flue channels as the right one under the right pair (g6-adv-2);
+        Fig 6-39 photographs two arched mouths', findings: [g6-adv-2], ledger: ['kannofen#62', 'kannofen#77']}
+    kind: firebox
+    like: firebox-right
+    mirror: y
+    width:
+      status: inferred
+      evidence: ['kannofen#77', channels-left.width]
+      reason: 'the left firebox lies under the left pair of flue channels as the right under the right (g6-adv-2):
+        its width that pair''s, two 15 cm channels and the 25 cm pier between'
+      findings: [g6-adv-2]
+      faces: inside
+      derive:
+        expr: 2 * c + p
+        inputs:
+          c: channels-left.width
+          p: {value: 25 cm, status: printed, page: p.163, figure: Fig 6-37, printed: 25cm, ledger: ['kannofen#195']}
+      ledger: ['kannofen#70']
+    y_centre:
+      not_given: {kind: not-printed, says: 'left of the brick wall between the ash pits, under the left pair of flue
+          channels (Fig 6-37, NOT TO SCALE); its place isn''t printed'}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the left ash pit drawn left of the brick wall,
+          narrower than the right''s (NOT TO SCALE)', findings: [g6-adv-2]}
+    grate:
+      z:
+        not_given: {kind: drawn-unsized, says: the left firebox's bars aren't drawn}
+        source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'GRATE BARS ON BOTH SIDES labelled; only the
+            right firebox''s bars drawn', ledger: ['kannofen#82']}
+      z_face:
+        not_given: {kind: not-printed, says: the bars' level isn't printed}
+      bars:
+        count:
+          not_given: {kind: not-drawn, says: 'GRATE BARS ON BOTH SIDES, but only the right firebox''s six are drawn'}
+  pit-wall:
+    says: the brick wall between the two ash pits, running front to back
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'BRICK WALL labelled between the ash pits, running
+        front to back', findings: [g6-adv-2], ledger: [kannofen#173]}
+    kind: wall
+    between: [firebox-left, firebox-right]
+    runs: {status: drawing, page: p.163, figure: Fig 6-37, drawn: drawn running front to back between the ash pits,
+      findings: [g6-adv-2], value: along, ledger: [kannofen#156]}
+    y_face: {from: origin, by: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'its solid right edge meets the
+          firebox end''s base 49–50 % across, about on the centre line, its body to the left (NOT TO SCALE)', findings: [
+          g6-adv-2], value: 0 m, ledger: ['kannofen#75']}}
+    x_from:
+      not_given: {kind: not-printed, says: its front end isn't dimensioned}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the wall drawn between the ash pits, NOT TO
+          SCALE'}
+    x_to:
+      not_given: {kind: not-printed, says: its back end isn't dimensioned}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the wall drawn to the firebox-end wall''s foot,
+          NOT TO SCALE'}
+    z_foot:
+      not_given: {kind: not-printed, says: its foot isn't dimensioned}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the wall drawn down to the ash pits' floor}
+    z_top:
+      not_given: {kind: not-printed, says: its top isn't dimensioned}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the wall drawn up between the fireboxes}
+    lining:
+      layers:
+      - material: {status: printed, page: p.163, figure: Fig 6-37, printed: BRICK WALL, value: brick, ledger: ['kannofen#74']}
+        thickness:
+          not_given: {kind: not-printed, says: 'drawn 15–18 % of the end (32–35 % to 49–50 % across), not to scale'}
+          ledger: ['kannofen#76']
+  mouth-right:
+    says: the right firebox's arched stoking mouth, shut by a hinged steel cover
+    source: {status: drawing, page: p.163, figure: 'Figs 6-38, 6-39', drawn: 'two arched stoking mouths in the end
+        wall, each with a steel cover swung aside on its hinges; the stoker pushes a plank in (Fig 6-38)', ledger: [
+        'kannofen#85']}
+    kind: opening
+    role: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'the wood goes in through it, its cover shutting
+        it between stokings', value: stoke-hole, ledger: [kannofen#157]}
+    in: {part: firebox-right, face: front, source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: the mouths
+          open in the firebox end's face, ledger: ['kannofen#196']}}
+    joins: [outside, firebox-right]
+    shape: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'straight upright sides, a flat sill and a shallow
+        segmental head rising about a tenth of the width (the blind reading B4-78)', value: segmental-head, ledger: [
+        'kannofen#86']}
+    width:
+      not_given: {kind: not-scalable, says: 'a photo whose brick format isn''t printed; Fig 6-37 is NOT TO SCALE',
+        page: p.163, figure: Fig 6-39}
+      ledger: ['kannofen#89']
+    height:
+      not_given: {kind: not-scalable, says: 'on German brick courses 28–58 cm, too loose to enter', page: p.163, figure: Fig
+          6-39}
+      ledger: ['kannofen#89']
+    count: {status: drawing, page: p.163, figure: Fig 6-39, drawn: one arched mouth to each firebox, value: 1, ledger: [kannofen#158]}
+    y:
+      not_given: {kind: not-printed, says: 'over the firebox, under its pair of channels; its place across isn''t
+          printed'}
+      source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: the right mouth drawn over the right firebox}
+    behaviour: {status: owner, owner: inputs-s3, reason: its hinged steel cover (Fig 6-39), value: covered-after-stoking,
+      ledger: ['kannofen#88']}
+    closure: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'a steel cover on hinges, swung aside in the photo',
+      value: cover, ledger: ['kannofen#87']}
+    field_sources: {"joins": {"status": "drawing", "page": "p.163", "figure": "Figs 6-38, 6-39", "drawn": "two arched stoking mouths in the end wall, each with a steel cover swung aside on its hinges; the stoker pushes a plank in (Fig 6-38)", "ledger": ["kannofen#207"]}}
+  mouth-left:
+    says: the left firebox's arched stoking mouth, shut by a hinged steel cover
+    source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'the second of the two arched mouths, as the first', ledger: [kannofen#85]}
+    kind: opening
+    like: mouth-right
+    in: {part: firebox-left, face: front, source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: the left
+          mouth in the firebox end's face, ledger: ['kannofen#197']}}
+    joins: [outside, firebox-left]
+    y:
+      not_given: {kind: not-printed, says: 'over the left firebox; its place across isn''t printed'}
+      source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: the left mouth drawn over the left firebox}
+    field_sources: {"joins": {"status": "drawing", "page": "p.163", "figure": "Fig 6-39", "drawn": "the second of the two arched mouths, as the first", "ledger": ["kannofen#208"]}}
+  pit-front-right:
+    says: the right ash pit's front, bricked up under its mouth
+    source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: the ash pits' bricked fronts under the two arched
+        mouths, ledger: [kannofen#83]}
+    kind: opening
+    role: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'the right ash pit''s front, under its firebox''s mouth',
+      value: ash-pit-mouth, ledger: [kannofen#159]}
+    in: {part: firebox-right, face: front, source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'the pit''s
+          front in the firebox end''s face, below the mouth', ledger: ['kannofen#198']}}
+    joins: [outside, firebox-right]
+    shape:
+      not_given: {kind: not-scalable, says: the bricking hides the pit's opening}
+    width:
+      not_given: {kind: not-scalable, says: 'a photo whose brick format isn''t printed'}
+    height:
+      not_given: {kind: not-scalable, says: the pit's depth isn't printed}
+    count: {status: drawing, page: p.163, figure: Fig 6-39, drawn: one front to each ash pit, value: 1, ledger: [kannofen#160]}
+    y:
+      not_given: {kind: not-printed, says: under the right firebox's mouth; its place across isn't printed}
+      source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: the pit's front drawn under the right mouth}
+    closure: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'the photo shows the ash pits'' fronts bricked
+        up under the mouths', value: bricked, ledger: ['kannofen#83']}
+    field_sources: {"joins": {"status": "drawing", "page": "p.163", "figure": "Fig 6-39", "drawn": "the ash pits' bricked fronts under the two arched mouths", "ledger": ["kannofen#209"]}}
+  pit-front-left:
+    says: the left ash pit's front, bricked up under its mouth
+    source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'the second ash pit''s bricked front, as the first', ledger: [kannofen#83]}
+    kind: opening
+    like: pit-front-right
+    mirror: y
+    in: {part: firebox-left, face: front, source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: 'the left
+          pit''s front in the firebox end''s face', ledger: ['kannofen#199']}}
+    joins: [outside, firebox-left]
+    y:
+      not_given: {kind: not-printed, says: under the left firebox's mouth; its place across isn't printed}
+      source: {status: drawing, page: p.163, figure: Fig 6-39, drawn: the left pit's front drawn under the left mouth}
+    field_sources: {"joins": {"status": "drawing", "page": "p.163", "figure": "Fig 6-39", "drawn": "the second ash pit's bricked front, as the first", "ledger": ["kannofen#210"]}}
+  low-right:
+    says: 'two small openings at the right ash pit''s foot, below its mouth; their role isn''t given: ASH PIT and
+      BRICK WALL are the labels beside them'
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'two small dark rectangular openings at the front
+        edge of the ash pit, at ground level (the blind readings B3-07, B4-76)', ledger: [kannofen#90]}
+    kind: opening
+    role:
+      not_given: {kind: not-printed, says: 'no stated purpose: ASH PIT and BRICK WALL are the labels beside them,
+          and the text doesn''t mention them'}
+      ledger: ['kannofen#91']
+    in: {part: firebox-right, face: front, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: drawn at
+          the foot of the ash pit's front, ledger: ['kannofen#200']}}
+    joins: [outside, firebox-right]
+    shape:
+      not_given: {kind: drawn-unsized, says: drawn as small dark rectangles on a figure NOT TO SCALE}
+    width:
+      not_given: {kind: drawn-unsized, says: NOT TO SCALE}
+      ledger: ['kannofen#93']
+    height:
+      not_given: {kind: drawn-unsized, says: not sized on a figure NOT TO SCALE}
+      ledger: ['kannofen#93']
+    count: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'two small openings drawn at the right pit''s
+        front edge (the blind reading B4-76)', value: 2, ledger: ['kannofen#92']}
+    z_point: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'drawn at the pit''s foot, at ground level', value: foot,
+      ledger: ['kannofen#90']}
+    z: {from: firebox-right.ash_pit.z_floor, by: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'their feet
+          on the ash pit''s floor line', value: 0 m, ledger: [kannofen#161]}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.163", "figure": "Fig 6-37", "drawn": "two small dark rectangular openings at the front edge of the ash pit, at ground level (the blind readings B3-07, B4-76)", "ledger": ["kannofen#211"]}}
+  low-left:
+    says: the two small openings at the left ash pit's foot, as the right's
+    source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'two at each pit''s front edge (the blind reading
+        B4-76)', ledger: [kannofen#90]}
+    kind: opening
+    like: low-right
+    in: {part: firebox-left, face: front, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: drawn at
+          the foot of the left pit's front, ledger: ['kannofen#201']}}
+    joins: [outside, firebox-left]
+    z: {from: firebox-left.ash_pit.z_floor, by: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'their feet
+          on the left pit''s floor line', value: 0 m, ledger: [kannofen#161]}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.163", "figure": "Fig 6-37", "drawn": "two at each pit's front edge (the blind reading B4-76)", "ledger": ["kannofen#212"]}}
+  channels-right:
+    says: the right pair of the four flue channels along the floor under the setter tiles, the flame's way from
+      the right firebox into the setting, a 25cm pier between them
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: 4 FLUE CHANNELS 15CM WIDE, findings: [g6-adv-1],
+      ledger: ['kannofen#94']}
+    kind: flue
+    form: {status: drawing, page: p.163, figure: Fig 6-37, drawn: open channels in the floor under the setter tiles,
+      value: channel, ledger: [kannofen#162]}
+    joins: [firebox-right, chamber]
+    count: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'two of the four, the pair over the right firebox',
+      findings: [g6-adv-2], value: 2, ledger: [kannofen#163]}
+    width: {status: printed, page: p.163, figure: Fig 6-37, printed: 15CM WIDE, faces: inside, value: 15 cm, ledger: [
+        'kannofen#95']}
+    height:
+      not_given: {kind: not-printed, says: the channels' depth isn't printed}
+      ledger: ['kannofen#100']
+    x_from: {from: chamber.front, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the channels run
+          the floor from the firebox end, ledger: [kannofen#174]}}
+    x_to: {from: chamber.back, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the channels drawn
+          unbroken end to end, to the far end (g6-4)', findings: [g6-4], ledger: ['kannofen#99']}}
+    y_centre:
+      not_given: {kind: not-printed, says: 'the outer channels against the walls, the 25cm piers and the central
+          64cm (or 40cm) label between them (Fig 6-37, NOT TO SCALE)'}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the right pair drawn right of the central
+          label'}
+    pattern:
+      type: row
+      axis: y
+      first:
+        not_given: {kind: not-printed, says: the pair's place across isn't printed}
+        source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the pair drawn over its firebox, NOT TO
+            SCALE'}
+      pitch: {status: printed, page: p.163, figure: Fig 6-37, printed: 25cm, faces: clear, reason: the pier between the
+          pair's two channels, findings: [g6-adv-1], value: 25 cm, ledger: ['kannofen#96']}
+    field_sources: {"joins": {"status": "printed", "page": "p.163", "figure": "Fig 6-37", "printed": "4 FLUE CHANNELS 15CM WIDE", "ledger": ["kannofen#213"]}}
+  channels-left:
+    says: the left pair of the four flue channels, from the left firebox
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: 4 FLUE CHANNELS 15CM WIDE, reason: 'the left
+        pair of the four, as the right pair', findings: [g6-adv-1], ledger: [kannofen#94]}
+    kind: flue
+    like: channels-right
+    mirror: y
+    joins: [firebox-left, chamber]
+    y_centre:
+      not_given: {kind: not-printed, says: 'left of the central 64cm (or 40cm) label, the outer channel against the
+          left wall (Fig 6-37, NOT TO SCALE)'}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the left pair drawn left of the central label'}
+    pattern:
+      type: row
+      axis: y
+      first:
+        not_given: {kind: not-printed, says: the left pair's place across isn't printed}
+        source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the left pair drawn over the left firebox,
+            NOT TO SCALE'}
+      pitch: {status: printed, page: p.163, figure: Fig 6-37, printed: 25cm, faces: clear, reason: the pier between the
+          left pair's two channels, findings: [g6-adv-1], value: 25 cm, ledger: [kannofen#96]}
+    field_sources: {"joins": {"status": "printed", "page": "p.163", "figure": "Fig 6-37", "printed": "4 FLUE CHANNELS 15CM WIDE", "ledger": ["kannofen#214"]}}
+  door:
+    says: the open far end, bricked up for each firing
+    source: {status: printed, page: p.164, printed: The open end or front is bricked up and the firing is ready to
+        begin, ledger: [kannofen#102]}
+    kind: opening
+    role: {status: printed, page: p.164, printed: The open end or front, reason: 'the open end, bricked up to fire;
+        Fig 6-37 labels it BACK ENTRANCE', value: door, ledger: [kannofen#164]}
+    in: {part: chamber, face: back, source: {status: printed, page: p.163, figure: Fig 6-37, printed: BACK ENTRANCE,
+        ledger: ['kannofen#103']}}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-printed, says: the whole open end under the fourth section's head}
+    width:
+      not_given: {kind: not-printed, says: the whole open end under the fourth section's head}
+      ledger: ['kannofen#104']
+    height:
+      not_given: {kind: not-printed, says: up under the fourth section's head}
+      ledger: ['kannofen#104']
+    count: {status: printed, page: p.164, printed: The open end, value: 1, ledger: [kannofen#165]}
+    z_point: {status: drawing, page: p.163, figure: Fig 6-37, drawn: the open end drawn from the floor up, value: foot, ledger: [kannofen#166]}
+    z: {from: floor-4, source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the open end''s foot on the
+          floor at the far end', ledger: [kannofen#175]}}
+    closure: {status: printed, page: p.164, printed: is bricked up, value: bricked, ledger: ['kannofen#102']}
+    field_sources: {"joins": {"status": "printed", "page": "p.164", "printed": "The open end or front is bricked up and the firing is ready to begin", "ledger": ["kannofen#215"]}}
+  exits-12-crown:
+    says: the two exit-flue rows closest to the firebox, along the top
+    source: {status: printed, page: p.164, printed: 'The two exit-flue rows closest to the firebox are closed off, row
+        three is dampered back, and the last four exit-flue rows are open', reason: 'seven rows: two, one and
+        four', findings: [g6-6], ledger: ['kannofen#105']}
+    kind: opening
+    role: {status: printed, page: p.164, printed: exit-flue rows, value: exit-flue, ledger: [kannofen#167]}
+    in: {part: vault, face: crown, source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides and
+          top, ledger: ['kannofen#106']}}
+    joins: [chamber, outside]
+    shape:
+      not_given: {kind: drawn-unsized, says: 'drawn as small holes, NOT TO SCALE'}
+    width: {status: scaled, page: p.163, figure: Fig 6-37, against: [vault.stations.s1.span, vault.stations.s2.span,
+        vault.stations.s4.span], spread: 'Fig 6-37 (NOT TO SCALE) draws the holes one size while the heads shrink:
+        about 8 cm on the first head''s printed 1.05, 12 cm on the second''s 1.04, 14-16 cm on the last head''s 1.05',
+      reason: 'the round holes scaled on the printed head widths drawn beside them (the owner''s rule, 2026-11-27:
+        a part shown only in an unscaled drawing is estimated from what it shows of known size)', least: 8 cm, most: 15 cm,
+      faces: not-stated, basis: scaled-spread, ledger: ['kannofen#108']}
+    height: {status: scaled, page: p.163, figure: Fig 6-37, against: [vault.stations.s1.span, vault.stations.s2.span,
+        vault.stations.s4.span], spread: 'as the width: the holes are drawn round, 8 cm to 14-16 cm on the three heads''
+        printed widths', reason: 'the round holes'' size along the tunnel, scaled as their width', least: 8 cm, most: 15 cm,
+      faces: not-stated, basis: scaled-spread, ledger: ['kannofen#108']}
+    count:
+      not_given: {kind: not-printed, says: how many holes a row has on each face isn't printed}
+      ledger: ['kannofen#107']
+    y:
+      not_given: {kind: not-printed, says: 'the holes'' places across the top aren''t printed'}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'small holes drawn along the top, NOT TO SCALE'}
+    pattern:
+      type: row
+      axis: x
+      first:
+        not_given: {kind: not-printed, says: the rows' places along the tunnel aren't printed}
+        source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the rows drawn, not dimensioned, NOT TO
+            SCALE'}
+      pitch:
+        not_given: {kind: not-printed, says: 'drawn, not dimensioned'}
+        ledger: ['kannofen#109']
+    behaviour: {status: printed, page: p.164, printed: closed off, reason: 'closed, dampered or open by row as the firing
+        is set', value: set-by-states, ledger: [kannofen#168]}
+    states:
+    - when: {event: firing-begins}
+      open: {status: printed, page: p.164, printed: The two exit-flue rows closest to the firebox are closed off, value: 0
+          %, ledger: ['kannofen#110']}
+    field_sources: {"joins": {"status": "printed", "page": "p.164", "printed": "The two exit-flue rows closest to the firebox are closed off, row three is dampered back, and the last four exit-flue rows are open", "ledger": ["kannofen#216"]}}
+  exits-12-left:
+    says: the two exit-flue rows closest to the firebox, down the left side
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides and top, reason: 'the same rows
+        down the left side, as along the top', ledger: [kannofen#106]}
+    kind: opening
+    like: exits-12-crown
+    in: {part: vault, face: flank-left, source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides
+          and top, reason: the left side's holes, ledger: ['kannofen#202']}}
+  exits-12-right:
+    says: the two exit-flue rows closest to the firebox, down the right side
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides and top, reason: 'the same rows
+        down the right side, as down the left', ledger: [kannofen#106]}
+    kind: opening
+    like: exits-12-left
+    mirror: y
+    y:
+      not_given: {kind: not-printed, says: 'the holes'' places down the right side aren''t printed'}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'small holes drawn down the right side, NOT TO
+          SCALE'}
+  exits-3-crown:
+    says: exit-flue row three, along the top, dampered back
+    source: {status: printed, page: p.164, printed: row three is dampered back, reason: the third row of the seven, ledger: [kannofen#105]}
+    kind: opening
+    like: exits-12-crown
+    states:
+    - when: {event: firing-begins}
+      open:
+        not_given: {kind: not-printed, says: 'dampered back: partly closed, how far isn''t printed'}
+        ledger: ['kannofen#111']
+      says: row three is dampered back
+  exits-3-left:
+    says: exit-flue row three, down the left side
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides and top, reason: row three down the
+        left side, ledger: [kannofen#106]}
+    kind: opening
+    like: exits-3-crown
+    in: {part: vault, face: flank-left, source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides
+          and top, reason: row three's left side, ledger: ['kannofen#203']}}
+  exits-3-right:
+    says: exit-flue row three, down the right side
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides and top, reason: row three down the
+        right side, ledger: [kannofen#106]}
+    kind: opening
+    like: exits-3-left
+    mirror: y
+    y:
+      not_given: {kind: not-printed, says: 'row three''s holes down the right side aren''t placed'}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'row three drawn down the right side, NOT TO
+          SCALE'}
+  exits-47-crown:
+    says: the last four exit-flue rows, along the top, open to pull the flames to the far end
+    source: {status: printed, page: p.164, printed: the last four exit-flue rows are open, reason: rows four to seven, ledger: [kannofen#105]}
+    kind: opening
+    like: exits-12-crown
+    states:
+    - when: {event: firing-begins}
+      open: {status: printed, page: p.164, printed: the last four exit-flue rows are open, value: 100 %, ledger: ['kannofen#112']}
+  exits-47-left:
+    says: the last four exit-flue rows, down the left side
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides and top, reason: the last four rows
+        down the left side, ledger: [kannofen#106]}
+    kind: opening
+    like: exits-47-crown
+    in: {part: vault, face: flank-left, source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides
+          and top, reason: the last four rows' left side, ledger: ['kannofen#204']}}
+  exits-47-right:
+    says: the last four exit-flue rows, down the right side
+    source: {status: printed, page: p.163, figure: Fig 6-37, printed: Down both sides and top, reason: the last four rows
+        down the right side, ledger: [kannofen#106]}
+    kind: opening
+    like: exits-47-left
+    mirror: y
+    y:
+      not_given: {kind: not-printed, says: 'the last four rows'' holes down the right side aren''t placed'}
+      source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the last four rows drawn down the right side,
+          NOT TO SCALE'}
+  salt-ports:
+    says: the side salt ports, which connect into the top exit flue
+    source: {status: printed, page: p.164, figure: Fig 6-46, printed: 'Fig. 6-46 shows the side salt ports, which connect
+        into the top exit flue', findings: [g6-6], ledger: ['kannofen#119']}
+    kind: opening
+    role: {status: printed, page: p.164, printed: the side salt ports, value: salt-port, ledger: ['kannofen#118']}
+    in:
+      part: vault
+      face:
+        not_given: {kind: not-printed, says: 'photographed in one side of the vault; which side, and whether both have
+            them, isn''t said', candidates: [flank-left, flank-right]}
+      source: {status: drawing, page: p.164, figure: Fig 6-46, drawn: the ports photographed in a side of the vault, ledger: ['kannofen#205']}
+    joins: [outside, chamber]
+    serves: [exits-12-crown, exits-3-crown, exits-47-crown]
+    shape:
+      not_given: {kind: not-scalable, says: a photo with no printed size, page: p.164, figure: Fig 6-46}
+    width:
+      not_given: {kind: not-scalable, says: a photo with no printed size, page: p.164, figure: Fig 6-46}
+      ledger: ['kannofen#122']
+    height:
+      not_given: {kind: not-scalable, says: the photo's ports aren't sized, page: p.164, figure: Fig 6-46}
+    count:
+      not_given: {kind: not-printed, says: 'Fig 6-46 shows one side; how many, and whether both sides have them,
+          isn''t printed'}
+      ledger: ['kannofen#122']
+    x:
+      not_given: {kind: not-printed, says: their places along the tunnel aren't printed}
+      source: {status: drawing, page: p.164, figure: Fig 6-46, drawn: 'a photo of the ports, their places not
+          dimensioned'}
+    field_sources: {"joins": {"status": "printed", "page": "p.164", "figure": "Fig 6-46", "printed": "Fig. 6-46 shows the side salt ports, which connect into the top exit flue", "ledger": ["kannofen#217"]}, "serves": {"status": "printed", "page": "p.164", "figure": "Fig 6-46", "printed": "Fig. 6-46 shows the side salt ports, which connect into the top exit flue", "ledger": ["kannofen#218"]}}
+  fuel:
+    source: {status: printed, page: p.162, printed: call out which firebox needs more or less wood, ledger: [kannofen#124]}
+    kind: fuel
+    fuel: {status: printed, page: p.162, figure: Fig 6-39, printed: which firebox needs more or less wood (p.162); Firebox
+        and wood for stoking (Fig 6-39), value: wood, ledger: ['kannofen#124']}
+    burns_in: [firebox-left, firebox-right]
+    form: {status: drawing, page: p.163, figure: 'Figs 6-38, 6-39', drawn: 'the photo captioned Firebox and wood for
+        stoking shows long planks stacked at the mouths; the stoker pushes one in (Fig 6-38)', value: long planks stacked
+        at the mouths, ledger: ['kannofen#125']}
+    species:
+      not_given: {kind: not-printed, says: 'the book prints planks only; the beech the record took from a former
+          Höhr-Grenzhausen salt-glaze pottery''s billets is research, not a rule this kiln meets'}
+      ledger: ['kannofen#126']
+    library:
+      not_given: {kind: not-printed, says: 'the wood''s moisture, heating value and composition, which nobody
+          states for this kiln, come from the engine''s library entry for its wood, never copied into the design;
+          none is named for planks of an unnamed species'}
+      ledger: ['kannofen#127', 'kannofen#128', 'kannofen#129', 'kannofen#130', 'kannofen#131', 'kannofen#132']
+firing:
+  draft:
+    named: updraught tunnel kiln
+    kinds: [up, tunnel]
+    source: {status: printed, page: p.162, printed: 'The Kannofen is a special style of updraught tunnel kiln, developed
+        for salt-glazing', reason: the flame runs along the tunnel to the exit-flue rows, ledger: ['kannofen#4', 'kannofen#5',
+        'kannofen#6']}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.161–164 give no atmosphere for the firing}
+  time:
+    not_given: {kind: not-printed, says: pp.161–164 print no firing time}
+    ledger: ['kannofen#134']
+  events:
+    firing-begins:
+      says: the open end bricked up and the exit-flue rows set, the firing ready to begin
+      source: {status: printed, page: p.164, printed: The open end or front is bricked up and the firing is ready to begin,
+        ledger: ['kannofen#136']}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: assumed, rule: {key: p128-salt, meets: 'the Kannofen is a salt kiln, "developed for salt-glazing" (p.162), and "The kiln is salted from the front to the back" (p.164): its salting begins at its top temperature, cone 9–10 by p.128''s rule', on: [salt-ports, firing.additions.salt]}, reason: 'not printed for the Kannofen; Olsen''s salting rule gives the top temperature
+          a salt kiln is salted at', least: '9', most: '10', basis: type-range, series: not-stated, ledger: ['kannofen#135']}
+  settings:
+    setting:
+      chamber: chamber
+      says: {status: printed, page: p.164, printed: 'The kiln shelves span the channels, and stand on a rowlock brick,
+          off the floor.', value: 'the setter tiles span the flue channels (the shelves below); the kiln shelves span the
+          channels and stand on a rowlock brick, off the floor', ledger: ['kannofen#148']}
+      mass:
+        not_given: {kind: not-printed, says: the ware and its shelves aren't weighed in the book}
+        ledger: ['kannofen#149']
+      shelves:
+        length: {status: printed, page: p.163, printed: by 10in. (25cm) long, value: 10 in, ledger: ['kannofen#140']}
+        width: {status: printed, page: p.163, printed: The greenware tiles (post) are 1¼ x, value: 1.25 in, ledger: ['kannofen#138']}
+        thickness: {status: printed, page: pp.163–164, printed: x in. (3 x 3cm), reading: uncertain, reason: 'the second
+            1¼ in at the line break, its 3 cm printed', value: 1.25 in, ledger: ['kannofen#139']}
+        material: {status: printed, page: p.163, printed: the stoneware setter (post/prop) tiles, reason: 'greenware tiles
+            spanning the flue channels, the setting''s first course', value: greenware setter tiles, ledger: [kannofen#169]}
+        per_layer: {status: printed, page: pp.163–164, printed: approximately 600 are needed to cover the flue channels,
+          approx: true, value: 600, ledger: ['kannofen#141']}
+        layers: {status: inferred, evidence: ['kannofen#141'], reason: 'the tiles lie in one course across the channels,
+            the kiln shelves above them on rowlock brick (pp.163–164)', value: 1, ledger: [kannofen#170]}
+        gap:
+          status: printed
+          page: p.164
+          printed: From then on they are place about in. (1cm) apart for the next 6ft (183cm)
+          reading: flagged
+          reason: 'the main zone''s gap; the fraction before "in." is missing in print. Tight for the first 122 cm from
+            the firebox end, then 1 cm for 183 cm, then ¾ in (2 cm) graduating to 1¼ in (3 cm) toward the far end,
+            the last 20 cm open'
+          value: 1 cm
+          ledger: ['kannofen#143']
+          varies:
+            along: x
+            between: stepped
+            stations:
+              tight:
+                at: {from: chamber.front, source: {status: printed, page: p.164, printed: Starting from the firebox end
+                      (back), ledger: [kannofen#177]}}
+                value: {status: printed, page: p.164, printed: placed tightly together, value: 0 cm, ledger: [kannofen#171]}
+              spaced:
+                at: {from: chamber.front, by: {status: printed, page: p.164, printed: for about the first 4ft (122cm),
+                    approx: true, measured: not-stated, value: 122 cm, ledger: ['kannofen#142']}}
+                value: {status: printed, page: p.164, printed: about in. (1cm) apart, reading: flagged, value: 1 cm, ledger: [
+                    'kannofen#143']}
+              graduated:
+                at: {from: firing.settings.setting.shelves.gap.varies.stations.spaced.at, by: {status: printed, page: p.164,
+                    printed: for the next 6ft (183cm), measured: not-stated, value: 183 cm, ledger: ['kannofen#144']}}
+                value: {status: printed, page: p.164, printed: 'the spacing is opened to ¾in. (2cm), graduating to 1¼in.
+                    (3cm) closer to the front', reason: graduating from 2 cm to 3 cm toward the far end, least: 2 cm, most: 3
+                    cm, ledger: ['kannofen#145']}
+              open:
+                at: {from: chamber.back, by: {status: printed, page: p.164, printed: The last 8in. (20cm) is left completely
+                      open, measured: not-stated, value: -20 cm, ledger: ['kannofen#146']}}
+                value:
+                  not_given: {kind: none, says: 'left completely open: no tiles over the channels there'}
+  additions:
+    salt:
+      what: {status: printed, page: p.164, printed: The kiln is salted, value: salt, ledger: ['kannofen#117']}
+      through: [salt-ports]
+      says: 'salted from the front to the back (the book''s front the far end), through the side salt ports and
+        the top middle exit flue, which of the seven rows not said'
+      amount:
+        not_given: {kind: not-printed, says: the salt per firing isn't printed}
+        ledger: ['kannofen#123']
+      source: {status: printed, page: p.164, printed: The kiln is salted from the front to the back and through the top
+          middle exit flue, ledger: ['kannofen#120', 'kannofen#121']}
+  observations:
+    evenness:
+      about: [firebox-left, firebox-right, channels-left, channels-right]
+      says: {status: printed, page: p.162, printed: 'The firebox and flue chamber channels are spaced apart, allowing
+          for more control on each side of the kiln so as to obtain an even firing', value: 'the fireboxes and flue
+          channels spaced apart for control on each side, so as to fire evenly', ledger: ['kannofen#115']}
+    watching:
+      about: [exits-12-crown, exits-3-crown, exits-47-crown, firebox-left, firebox-right]
+      says: {status: printed, page: p.162, printed: The man standing on the floor above the firebox can watch the exit-flue
+          flames along the top of the kiln and call out which firebox needs more or less wood (see Fig. 6-40)., reason: 'the
+          line ends lost in the gutter on one capture of p.162 are clear on its second capture (B5-28)', value: 'a man on
+          the floor above the fireboxes watches the exit-flue flames along the top and calls which firebox needs more
+          or less wood', ledger: ['kannofen#114']}
+    pull:
+      about: [exits-47-crown, exits-47-left, exits-47-right]
+      says: {status: printed, page: p.164, printed: 'the last four exit-flue rows are open, which will pull the flames
+          to the front or door end', value: the open rows pull the flames to the far end, note: 'the book''s front
+          is the far end, the frame''s back', ledger: ['kannofen#113']}
+    ash:
+      about: [channels-left, channels-right, door, exits-47-crown]
+      says: {status: printed, page: p.164, printed: The ash that is flying up the channels will exit the kiln through
+          the front opening and out of the front exit flues, value: 'the ash flying up the channels leaves through
+          the far end''s opening and its exit flues', note: 'the book''s front is the far end, the frame''s back',
+        ledger: ['kannofen#101']}
+    rise:
+      about: [chamber]
+      says: {status: printed, page: p.164, printed: As the kiln goes up slowly in temperature, value: the kiln rises
+          slowly in temperature, ledger: ['kannofen#137']}
+questions:
+  floor-width:
+    ask: 'Fig 6-37 (p.163): does the label beside the dashed line at the foot of the firebox-end wall read 64cm
+      or 40cm, and what does it span? How wide is the tunnel''s floor at that wall, against the first section''s
+      printed 1.05?'
+    read: 'zoom 16 and 30: a 6-like first glyph, a clear 4, a closed round glyph, m; set against 25cm (an open
+      c), 140cm (a closed c) and +26cm (the hand''s 6)'
+    chooses: ['chamber.width#drawn', 'chamber.width#parts-64', 'chamber.width#parts-40']
+    meanwhile: 'none taken: the record leaves the label and the floor''s width open'
+    record: the owner's copy, oq-33
+    findings: [g6-1, g6-adv-1]
+  mouths:
+    ask: 'Fig 6-39 (p.163): how wide and tall are the two arched stoking mouths, and how big are the small
+      openings at the ash pits'' foot that Fig 6-37 draws?'
+    meanwhile: not sized
+    record: the owner's copy, oq-113
+    findings: [g6-adv-2]
+  brick:
+    ask: 'The book names no brick for the Kannofen: keep a high-alumina insulating brick (p.126''s first choice
+      for a salt kiln, as the Kählers'' salt kiln, p.136), or take dense brick (p.126''s fallback; p.162''s refractory
+      stoneware clay brick, the type''s history)?'
+    meanwhile: 'high- or medium-high alumina brick, computed as JM-28 (assumed on p.126)'
+    record: the owner's copy, oq-112
+    findings: [g6-3]
+gaps:
+- what: a chimney
+  kind: none
+  says: no chimney; the exit flues vent into the shed's large space above the kiln
+  source: {status: drawing, page: p.163, figure: Fig 6-38, drawn: 'the smoke rising from the exit flues into the shed''s
+      roof, no chimney drawn; the building printed on p.162', ledger: ['kannofen#116']}
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: none drawn or printed; Fig 6-39 shows a dark recess high in the end wall over the left mouth, unidentified
+  source: {status: drawing, page: p.163, figure: 'Figs 6-37, 6-39', drawn: no spy hole drawn in the end wall or along
+      the tunnel, ledger: ['kannofen#150']}
+- what: what holds the vault
+  kind: not-printed
+  says: the figures and photos show no earth, buttress or steel holding the vault
+  source: {status: drawing, page: p.163, figure: 'Figs 6-37, 6-38', drawn: 'nothing drawn holding the vault, the shed''s
+      frame standing apart', ledger: ['kannofen#55']}
+- what: the wood per firing
+  kind: not-printed
+  source: {status: inferred, page: pp.161–164, evidence: ['kannofen#133'], reason: the pages give no wood per firing,
+    ledger: ['kannofen#133']}
+not_modelled:
+- fact: the firing under the leadership of Art Institute faculty member Arthur Müller (p.164, Fig 6-45)
+  why: who fires the kiln isn't a value of the kiln
+  limit: none
+  source: {status: printed, page: p.164, figure: Fig 6-45, printed: under the leadership of Art Institute faculty member
+      Arthur Müller, ledger: ['kannofen#2']}
+- fact: Fig 6-37 prints "All measurements metric"
+  why: 'how the figure''s numbers read: each value carries its printed unit, and the design shows its results metric;
+    no field holds a figure''s units'
+  limit: none
+  source: {status: printed, page: p.163, figure: Fig 6-37, printed: All measurements metric, ledger: ['kannofen#13']}
+- fact: Fig 6-37 is marked NOT TO SCALE
+  why: 'each value scaled or drawn off it says so in its spread or what is drawn; no field holds a figure''s scale
+    as none'
+  limit: none
+  source: {status: printed, page: p.163, figure: Fig 6-37, printed: NOT TO SCALE, ledger: ['kannofen#14']}
+- fact: the floor's slope, 4.83° (38 cm over 4.5 m)
+  why: 'worked out from the floor''s stretches and the stations'' places; no field states a floor''s slope apart from
+    its levels'
+  limit: none
+  source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the floor rising +15, +26 and +38 cm along the
+      chain of 1.5 m', ledger: ['kannofen#29']}
+- fact: 'the crown stays level over the rising floor: 1.82, 1.84, 1.82 and 1.81 m over the firebox end''s floor'
+  why: 'worked out from each section''s printed crown over its own floor; the frame gives it, no field states it'
+  limit: none
+  source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the crowns 1.82, 1.69, 1.56 and 1.43 over floors
+      rising 0, 15, 26 and 38 cm', ledger: ['kannofen#30']}
+- fact: 'a bound on each firebox''s width: at most about 0.65–0.85 m, half the end''s 1.4–1.74 m floor less the
+    brick wall'
+  why: 'a bound worked from the floor''s open readings and a wall whose thickness isn''t given; no field holds a
+    value''s bound beside its inferred 0.55 m'
+  limit: none
+  source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the brick wall between the ash pits, the end''s
+      printed parts', findings: [g6-adv-2], ledger: ['kannofen#71']}
+- fact: 'Fig 6-37 draws the ash pits unequal: the brick wall from 32–35 % to 49–50 % across the end'
+  why: 'a proportion drawn on a figure NOT TO SCALE; the record takes the fireboxes equal, each under its pair of
+    channels'
+  limit: none
+  source: {status: drawing, page: p.163, figure: Fig 6-37, drawn: 'the wall''s dashed left edge meets the base 32–35
+      % across, its solid right edge 49–50 % (g6-adv-2)', findings: [g6-adv-2], ledger: ['kannofen#72', 'kannofen#73']}
+- fact: the setter tiles' gaps grow 10 % by the firing's end as the greenware tiles shrink (p.164)
+  why: 'a size that changes over the firing: a value''s variation runs along an axis, and no state carries a size
+    through the firing'
+  limit: format
+  probe: docs/reviews/2026-11-18-designs/ledgers/p3/kannofen/snippets/kno8-tile-gaps.yaml
+  source: {status: printed, page: p.164, printed: by the end of the firing all the spaces will have increased by 10%,
+    ledger: ['kannofen#147']}
+- fact: 1840cm (or 18400m) at the far end of the length's dimension line on Fig 6-37
+  why: it fits no size of the kiln
+  limit: none
+  source: {status: printed, page: p.163, figure: Fig 6-37, printed: 1840cm, reading: flagged, findings: [g6-2], ledger: [
+      'kannofen#151']}

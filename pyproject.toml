@@ -51,6 +51,10 @@ source = [
     "kilndesigner_worker",
     "kilndesigner_mcp",
 ]
+omit = [
+    # ADR 0018 (proposed): pure design format; excluded from the 98% engine gate while v2 is built around it.
+    "*/kilndesigner/design2/*",
+]
 
 [tool.coverage.report]
 show_missing = true
@@ -125,3 +129,92 @@ forbidden_modules = [
     "arq",
     "typer",
 ]
+
+# The design format (ADR 0018) reads and checks a design's own record: no engine module but the
+# units, no surface, no database. Its translator to today's Kiln (C1) alone may import model.py.
+# core/tests/test_design2.py checks that every engine module is listed here.
+[[tool.importlinter.contracts]]
+name = "The design format imports no engine, surface or database (ADR 0018)"
+type = "forbidden"
+source_modules = ["kilndesigner.design2"]
+forbidden_modules = [
+    "kilndesigner.allowance",
+    "kilndesigner.band",
+    "kilndesigner.bend",
+    "kilndesigner.bom",
+    "kilndesigner.build",
+    "kilndesigner.castable",
+    "kilndesigner.castable_checks",
+    "kilndesigner.charts",
+    "kilndesigner.combustion",
+    "kilndesigner.common_wall",
+    "kilndesigner.compare",
+    "kilndesigner.cones",
+    "kilndesigner.conical",
+    "kilndesigner.corbel",
+    "kilndesigner.crossing",
+    "kilndesigner.curve_masonry",
+    "kilndesigner.data",
+    "kilndesigner.designfile",
+    "kilndesigner.dome_brick",
+    "kilndesigner.door",
+    "kilndesigner.drawings",
+    "kilndesigner.electric",
+    "kilndesigner.electric_checks",
+    "kilndesigner.fire",
+    "kilndesigner.fire_checks",
+    "kilndesigner.firebox_parts",
+    "kilndesigner.firing_holes",
+    "kilndesigner.form",
+    "kilndesigner.foundation",
+    "kilndesigner.frame",
+    "kilndesigner.frame_checks",
+    "kilndesigner.furniture",
+    "kilndesigner.gas",
+    "kilndesigner.gas_checks",
+    "kilndesigner.geometry",
+    "kilndesigner.groin",
+    "kilndesigner.hardware",
+    "kilndesigner.hardware_checks",
+    "kilndesigner.heatloss",
+    "kilndesigner.heatloss_checks",
+    "kilndesigner.hybrid",
+    "kilndesigner.library",
+    "kilndesigner.masonry",
+    "kilndesigner.massing",
+    "kilndesigner.materials_checks",
+    "kilndesigner.model",
+    "kilndesigner.movement",
+    "kilndesigner.numeric",
+    "kilndesigner.openings",
+    "kilndesigner.outline",
+    "kilndesigner.plans",
+    "kilndesigner.report",
+    "kilndesigner.results",
+    "kilndesigner.rings",
+    "kilndesigner.round_masonry",
+    "kilndesigner.run_parts",
+    "kilndesigner.shape",
+    "kilndesigner.sheet",
+    "kilndesigner.shell",
+    "kilndesigner.simulation",
+    "kilndesigner.slow",
+    "kilndesigner.target",
+    "kilndesigner.templates",
+    "kilndesigner.thermal",
+    "kilndesigner.v2",
+    "kilndesigner.vault",
+    "kilndesigner.wood",
+    "kilndesigner.workbook",
+    "kilndesigner.working",
+    "kilndesigner_cli",
+    "kilndesigner_api",
+    "kilndesigner_worker",
+    "kilndesigner_mcp",
+    "mcp",
+    "fastapi",
+    "sqlalchemy",
+    "arq",
+    "typer",
+]
+ignore_imports = ["kilndesigner.design2.translate -> kilndesigner.model"]

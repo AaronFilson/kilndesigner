@@ -1,0 +1,142 @@
+# A cone 10 electric front-loader: an example a user starts from, in the design format of ADR 0018
+# (user mode). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/example-electric-front-loader.tsv, each value citing its row. Its sizes, linings and
+# finish are starting values for the user to change, not from a source (g8-36); its supply is the
+# user's 240 V single phase; the elements' power and the breaker are the tool's to find (A5); its
+# electricity price is the author's site's, borrowed (g8-adv-5). Comments are pointers only.
+schema: 2
+name: Electric front-loader, cone 10
+mode: user
+frame:
+  origin: on the centre line, at the inside face of the front wall (the door's), at the floor's top
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: the front door the ware goes in by
+  front_is: loading-end
+sources:
+  start:
+    status: proposed
+    run: 'the example''s starting choice, for each user to change, taken from no source: a box 22½ × 22½ ×
+      24 in inside, about the 7 cu ft of the 48 A cone 10 kilns (electric-and-thermal.md §7: L&L''s E23T-3
+      6.7 cu ft, Skutt''s KM-1027 about 7 cu ft), with linings and a finish to start from'
+    findings: [g8-36]
+datums:
+  floor: {axis: z, is: the floor's top, at: origin}
+parts:
+  chamber:
+    says: the ware chamber, a box behind the front door
+    source: {status: user, ledger: ['example-electric-front-loader#32']}
+    kind: chamber
+    plan: rectangle
+    length: {src: start, value: 22.5 in, faces: inside, ledger: ['example-electric-front-loader#3']}
+    width: {src: start, value: 22.5 in, faces: inside, ledger: ['example-electric-front-loader#2']}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: 'what the front-loader stands on isn''t given'}
+      lining:
+        layers:
+        - material: {src: start, value: ifb-jm26, ledger: ['example-electric-front-loader#12']}
+          library: {src: start, value: ifb-jm26, ledger: ['example-electric-front-loader#12']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-electric-front-loader#13']}
+        - material: {src: start, value: ifb-k23, ledger: ['example-electric-front-loader#14']}
+          library: {src: start, value: ifb-k23, ledger: ['example-electric-front-loader#14']}
+          thickness: {src: start, value: 2.5 in, ledger: ['example-electric-front-loader#15']}
+    walls:
+      all:
+        faces: [all]
+        layers:
+        - material: {src: start, value: ifb-jm26, ledger: ['example-electric-front-loader#8']}
+          library: {src: start, value: ifb-jm26, ledger: ['example-electric-front-loader#8']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-electric-front-loader#9']}
+        - material: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-electric-front-loader#10']}
+          library: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-electric-front-loader#10']}
+          thickness: {src: start, value: 1 in, ledger: ['example-electric-front-loader#11']}
+  roof:
+    says: the flat roof over the chamber
+    source: {status: user, ledger: ['example-electric-front-loader#33']}
+    kind: roof
+    over: [chamber]
+    form: {status: user, value: flat, ledger: ['example-electric-front-loader#5']}
+    z_crown:
+      from: floor
+      by: {src: start, value: 24 in, ledger: ['example-electric-front-loader#4']}
+    lining:
+      layers:
+      - material: {src: start, value: ifb-jm26, ledger: ['example-electric-front-loader#16']}
+        library: {src: start, value: ifb-jm26, ledger: ['example-electric-front-loader#16']}
+        thickness: {src: start, value: 4.5 in, ledger: ['example-electric-front-loader#17']}
+      - material: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-electric-front-loader#18']}
+        library: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-electric-front-loader#18']}
+        thickness: {src: start, value: 1 in, ledger: ['example-electric-front-loader#19']}
+  door:
+    says: the front door the ware goes in by, its size not given
+    source: {status: user, ledger: ['example-electric-front-loader#6']}
+    kind: opening
+    role: {status: user, value: door, ledger: ['example-electric-front-loader#6']}
+    in:
+      part: chamber
+      face: front
+      field_sources:
+        face: {status: user, ledger: ['example-electric-front-loader#7']}
+  elements:
+    says: the heating elements, on the user's 240 V single-phase supply
+    source: {status: user, ledger: ['example-electric-front-loader#34']}
+    kind: elements
+    in:
+      not_given:
+        kind: undecided
+        says: 'the walls they line aren''t given: the tool places them (its own default, the left, right and
+          back walls)'
+        ledger: ['example-electric-front-loader#25', 'example-electric-front-loader#26', 'example-electric-front-loader#27']
+    power:
+      solve:
+        rule: 'Olsen''s methods of sizing an electric kiln''s power, kilowatts per cubic foot of the chamber or
+          watts per square inch of its heated walls (p.256): the example names no power'
+        page: p.256
+    alloy:
+      not_given: {kind: undecided, says: 'the example names no alloy: the tool''s default, Kanthal A-1, applies'}
+      ledger: ['example-electric-front-loader#24']
+    supply:
+      voltage: {status: user, value: 240 V, ledger: ['example-electric-front-loader#21']}
+      phase: 1
+      breaker:
+        solve:
+          rule: 'NEC 210.20(A): a branch circuit''s overcurrent device at least 125 % of its continuous load,
+            the next standard size up (240.6(A)), on the elements'' current at the supply''s voltage
+            (electric-and-thermal.md §3)'
+          on: [elements.power, elements.supply.voltage]
+        ledger: ['example-electric-front-loader#23']
+  shell:
+    says: the kiln's steel shell
+    source: {status: user, ledger: ['example-electric-front-loader#35']}
+    kind: shell
+    covers: [chamber, roof]
+    finish: {src: start, value: oxidised-steel, ledger: ['example-electric-front-loader#20']}
+firing:
+  draft:
+    kinds: [none]
+    source:
+      status: inferred
+      evidence: [elements]
+      reason: 'the front-loader is heated by its elements alone, and nothing burns in it to draw a draft:
+        Olsen defines an electric kiln as a no-draft kiln (p.244)'
+  targets:
+    top:
+      zone: chamber
+      cone: {status: user, value: '10', ledger: ['example-electric-front-loader#1']}
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'the example gives no usual air temperature for its site: the tool''s
+        70 °F default applies'}
+    ledger: ['example-electric-front-loader#28']
+  electricity_price:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.electricity_price, value: 0.12 $ / kWh, why: 'the
+        author''s site, attributed (g8-adv-5): the owner''s electricity price for his own kiln, a price to
+        start from'}
+    findings: [g8-adv-5]
+    ledger: ['example-electric-front-loader#29']
+    value: 0.12 $ / kWh

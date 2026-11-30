@@ -285,6 +285,37 @@ references used. The plans print the working, so a builder can check it.
 
 ### Next, in order
 
+**State (2026-11-29, `design2-consolidation`):**
+- All **52 built reference kilns** are entered, source-tracked, and passing with `0` faults in
+  `examples/design2/` (ADR 0018), consolidated with `core/src/kilndesigner/design2/`,
+  `model.py`'s additive measurement fields, `docs/reviews/2026-11-18-designs/record/`'s owner
+  decisions/questions/disagreements (`owner-answers-2026-11-{27,29}.yaml`, `owner-questions.yaml`,
+  `book-disagreements*`), and this plan. Intermediate review/ledger artifacts were left behind on
+  the historical branches (`worktree-agent-ac5260f17a5e2573c`, `kitade-rows`), and
+  `examples/olsen/` stays untouched from `main` until v1 is retired.
+- **Bridge finding (`design2` → `v2`):** only **5 / 52** reference designs (`fast-fire`,
+  `fast-fire-anderson`, `hollyweird`, `kato-coal`, `singh-coal`) translate into v1 `model.py`
+  (`47 / 52` are refused because `model.py` requires unprinted point values: full lining tuples,
+  target cones, propane-vs-NG, springlines, nested/under-floor spaces). Therefore **v2 will read
+  `design2.Design` + `design2.derive.Resolver` directly** (preserving bands for unknowns), rather
+  than routing through `design2.translate` → `model.py`.
+- **Continuation plan for v2:**
+  1. **Direct `design2` reader in `core/src/kilndesigner/v2/`:** extract chamber, roof, wall,
+     firebox, flue, chimney, and load bands via `design2.derive.Resolver` and
+     `design2.reference.facts` so `v2/heat/` and `v2/statics/` validate directly against the 52
+     `examples/design2/` reference kilns instead of `examples/olsen/` + `reference_kilns.yaml`.
+  2. **Finish the remaining v2 physics and geometry items below:** fire-mouth open/closed states per
+     stage, Kitade's 2nd chamber / sloped step / arch direction, Tamba's sloped tube and buried
+     walls, Singh's partial shard lid, and neutral-plane outflow.
+  3. **Re-run the v2 bar and switch surfaces:** pass all 52 reference kilns and must-fail cases
+     N1–N6, then point CLI/API/web/MCP to `v2` + `design2` and retire v1 physics/heat and
+     `examples/olsen/`.
+
+**First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
+2026-11-18). The review of every design found 304 problems (45 critical), so the designs are
+confirmed on the page, reviewed adversarially, re-represented if need be, and re-entered before any
+engine work. The items below wait for it.
+
 Reordered 2026-11-18 ([the review](../reviews/2026-11-18-review.md)). The owner's answers of
 2026-11-17 overturn rules that the test-side code still carries. So they are applied first, and
 v2 is checked against its bar again, before item 2 folds that code into the engine. Otherwise the
@@ -303,7 +334,8 @@ rest is reworked around v2 (ADR 0017, "Where v2 lives", amended).
        (`paths.rule6`, `RULE_6_NOTE`)~~ (done 2026-11-18);
      - ~~a part drawn to scale is sized from the drawing (the anagama in the hole's flue, about
        6 in)~~ (done 2026-11-18: 4–8 in wide, its undrawn depth ¼ of the width);
-     - Kitade's chimney is 12 in.
+     - ~~Kitade's chimney is 12 in.~~ (in effect since `paths.rule6` took ¼: 48 in ÷ 4 = 12 in;
+       checked 2026-11-18. `row_cases.py`'s comment saying it isn't applied is stale.)
    - **Stoke holes aren't intakes (§3).**
      - A stage's air is the upstream gas, the printed chamber inlets (Hollyweird's tube, the
        two-chamber design's tube), and a side-stoked chamber's own air intake under its stoke hole.
@@ -343,6 +375,21 @@ rest is reworked around v2 (ADR 0017, "Where v2 lives", amended).
      - Tamba's slow corner stops shutting its mouth.
    - **Kitade (§8):** a second chamber, the first one's size (assumed, the book draws one), its
      stage, the 12 in chimney and the mouth closed; then rerun T1.
+     Tried 2026-11-18 (`chambers: 2`, the second chamber's two 12 × 18 in side `air_inlets` 9 in
+     up, a second stage in `row_cases`) and taken back: three engine limits stop it, none a fact
+     about the kiln.
+     - **The sloped row's step.** `run_layout` steps chamber 2's floor a whole chamber up the
+       18.3° slope, 928 mm, over chamber 1's 914 mm springline. `flue_rows` then has no room for a
+       flue in the wall between, so the path refuses: "no flues through the wall after chamber 1".
+       A climbing kiln's floor rises inside each chamber; the engine needs that, or a step that
+       leaves the flues room.
+     - **The arch's direction.** `statics.section.not_modelled` takes every non-tube row's arches
+       as running along the draft. The design spans its arch across the 4 ft width (assumed), so a
+       row of two is refused a cross-section. A row whose arches run across needs a schema field,
+       or the book's direction read from Fig 8-11.
+     - **The setting.** The dataset's setting band has one chamber's entry, so `loads.loads` can't
+       pair two zones with it. The second chamber's band follows from the first (the same size).
+     The mouth's closed state waits on §2's fire-mouth setting.
    - **Tamba (§9):**
      - ~~16 in side holes in the design, the dataset and the `tunnel` template together~~
        (done 2026-11-18, with the round bundle, 15 × 30 in);
@@ -547,6 +594,66 @@ rest is reworked around v2 (ADR 0017, "Where v2 lives", amended).
        firebox's whole width by the pit's depth. Where the book draws a narrower pit (Bidai,
        Kawaii, the multi-directional kilns, Conrad's), the design can't say it except through the
        firebox's `air`.
+   - **The designs carry the measurements** (the owner, 2026-11-18: "make designs and any
+     changes to the designs framework needed to detail all of the measurements. Engine changes
+     come after the designs are set"). Branch `kitade-rows`.
+     - **The sweep:** the dataset's 1,982 facts, 52 marked uncertain and 82 flagged against their
+       designs, then each of the 52 kilns compared fact by fact with its design in four groups (rows;
+       wood singles A and B; gas, electric and coal), the page images read where a figure would
+       settle it.
+     - **The schema** (optional fields; the engine reads none of them yet):
+       - `Port.shape` (triangle, round_head, pointed) with `area_in2()`; `Port.states`
+         (`PortState`: by stage or by `hours`, a state or a band);
+       - `SprungArch.across`, `Chamber.floors`, `ChamberSize.width/widths/step/fall/peak_at`,
+         `BetweenFlues.sill`, `Firebox.chambers`, `Firebox.stoke_holes`, `Chimney.height_most`,
+         `OpenTop.cover/covered`;
+       - a door in the end wall under an arch across may reach the arch's curve at its jambs.
+     - **The designs now carry:**
+       - the fire's way in: Bidai's, Kawaii's, Church's, Fireworks', Conrad's, Falcone's,
+         Ellington's, Kitade's and the oil drip's air openings; Bae's, Moveros', Niñodaguia's,
+         Kenzan's and Fujiwara's mouths and fire hole; Sturt's air under the wood;
+       - openings over a firing: Kitade's mouth (closed after chamber 1 as a band), Miravet's
+         front flues, Singh's stoke holes by the hour;
+       - shapes and rows: Kitade's two chambers (arches across, stepped, assumed: Fig 8-11 can't
+         say), Hollyweird's back chamber's taper and flue sills, Bidai's offset peaks per chamber,
+         Hotchkiss's scaled 13½° slope, main firebox and four flue slots, the himae troughs by
+         chamber (Kyoto, Suzuki, Tobe), Tamba's 14° (the owner);
+       - Kitade's firebox height corrected to 22 in (Fig 8-11's 42 in is at mid-firebox);
+       - Meaders David's door, Conrad's and the anagama's chimney bands, Kato's connection,
+         Singh's low-fire cover;
+       - the dampers by the clock: the fast-fire's from the p.309 log, Anderson's from Table 5-2
+         (`Damper.states`, no size needed); Anderson's fireboxes laid as the fast-fire design's S
+         with its low-duty lining (assumed, as the dataset's "the fast-fire design");
+       - the Kannofen's crowns and floor steps at its four printed sections (`WidthAt.crown`,
+         `floor`); Breda unchanged, every printed value already in.
+     - **For the owner's copy** (the scan can't settle them):
+       - Kitade, Fig 8-11: the arches' direction, stepped or sloped floors, the "2½"" to the first
+         air hole, whether the firebox runs along the 8 ft side;
+       - Ellington: the door's 42–48 in against 41.6 in under the assumed 43 in rise; stoke holes
+         in the left wall too; the front stoke holes' count and heights;
+       - Hollyweird: which way the 18 in and 6 in floor steps go (Fig 4-114 gives only 5–11 in);
+       - Fujiwara: the fire hole's sill;
+       - Meaders David: the openings at the front arch's foot;
+       - Chappell: the arch's direction and the door's height;
+       - La Borne Fig 4-78's openings and its plan's width at the back (faded); the Kannofen's
+         mouths; Kenzan's 15 × 19 in orientation;
+       - Kato's ash pit (27 or 15 in) and 84 in; Singh coal's firebox bands.
+     - **Schema still missing:**
+       - a door in the wall an arch springs from (Chappell); two flue sizes in one wall (Tamba);
+         a step inside one chamber (Hollyweird's at the 9 in grate); heights or floor steps at
+         stations in one chamber (the Kannofen);
+       - a firebox's dome roof (Hotchkiss), its depth below the ware floor (Ellington), where its
+         air holes stand (Kitade), an inlet flue's sill (Singh coal);
+       - bag walls (Kato, Bowen, Singh); flue channels under the floor (Kato, Tasmania); a domed
+         floor (Niñodaguia, Singh, Breda); lining layers by height (Tasmania's lower 15 in);
+       - a box moving over a fixed hearth (Tasmania); a cart's width (Kaneko); a floor slab clear
+         of the walls (Kähler); a damper's states without its size (Anderson); Singh coal's door
+         with no drawn height.
+     - **Engine work, after the designs:** read every new field; Kitade's two chambers (the
+       sloped row's step leaves no flue room; the statics takes a row's arches as along); Bidai's
+       offset peaks on semicircles; Tamba's sloped tube; doors under an arch's curve and
+       Ellington's side holes under an arch from the floor. Tests that pin the changed kilns'
+       results will move (each group's list is in its commit); the full suite wasn't run.
    - **Then rerun the bar**, once the concepts and the measurements are in (tests come second, the
      owner, 2026-11-18): the full suite, and the rows' band corners outside it (Tobe's on its new
      lining among them). Then restate "Where things stand".

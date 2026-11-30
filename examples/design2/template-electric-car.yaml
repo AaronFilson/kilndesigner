@@ -1,0 +1,53 @@
+# The electric car kiln template: Olsen's 45 in wide electric car kiln (pp.244–245) as the reference
+# design electric-car-45 enters it, in the design format of ADR 0018 (user mode). Entered in Phase 4
+# (2026-11-24) from its fact ledger, ledgers/c4/template-electric-car.tsv: it follows the reference
+# (A4, c4-7, c4-8), whose values it takes with their sources and rows, the roof, the walls' layers
+# and the cone not given as the book gives none; the elements' power and the breaker are the tool's
+# to find (A5); it writes what each user sets (A5, c4-9): the supply, the site's electricity price,
+# the setting's ware ratio (the tool accepting it from 0 up) and the firing time, the user's choice.
+# Comments are pointers only.
+schema: 2
+name: Electric car kiln, 45 in wide (template)
+mode: user
+follows: electric-car-45
+answers:
+  firing-time: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not
+      limited by ware (the author, 30 October). Ware''s limits vary and the kiln isn''t designed to them ...
+      report the target as the user''s choice.', kind: instruction}
+parts:
+  elements:
+    supply:
+      voltage:
+        input: required
+        not_given: {kind: undecided, says: 'the voltage of each user''s own supply: the book gives its kiln none'}
+        ledger: ['template-electric-car#14']
+      phase:
+        input: required
+        not_given: {kind: undecided, says: 'single or three phase, as each user''s supply is: the book gives its
+            kiln no phase', candidates: [1, 3]}
+        ledger: ['template-electric-car#15']
+      breaker:
+        solve:
+          rule: 'NEC 210.20(A): a branch circuit''s overcurrent device at least 125 % of its continuous load,
+            the next standard size up (240.6(A)), on the current the elements'' power draws at each user''s
+            supply (electric-and-thermal.md §3)'
+          on: [elements.power, elements.supply.voltage, elements.supply.phase]
+        ledger: ['template-electric-car#16']
+firing:
+  target_time:
+    input: optional
+    not_given: {kind: optional, says: 'each user chooses the car kiln''s firing time, the tool reporting it as the
+        target', owner: firing-time}
+  settings:
+    ware:
+      chamber: chamber
+      ware_ratio:
+        input: optional
+        accepts: {least: 0}
+        not_given: {kind: optional, says: 'each user sets it: the tool takes a ware ratio from 0 up, its own 7 standing
+            where none is set (the author''s typical 6 to 8, 10-30-26.md, round 4 item 6)'}
+site:
+  electricity_price:
+    input: required
+    not_given: {kind: undecided, says: 'each user''s own price for electricity: no default'}
+    ledger: ['template-electric-car#26']

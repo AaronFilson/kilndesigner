@@ -1,0 +1,1056 @@
+# The Breda bottle kiln, Segra Pottery, Breda, near Barcelona (Olsen, The Kiln Book, 4th ed.,
+# pp.166–168, Figs 6-49 to 6-53), in the design format of ADR 0018. Re-entered from its fact ledger
+# (ledgers/p2/breda-bottle.tsv), each value citing its row; the exit ring as the record settles it
+# (the conflicts list: 73 in), the 7' from the floor's edge at the wall (B4-79), the mouth's
+# segmental head (B4-81). Comments are pointers only.
+schema: 2
+name: Breda bottle kiln, Segra Pottery
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.166–168
+  figures: [Fig 6-49, Fig 6-50, Fig 6-51, Fig 6-52, Fig 6-53]
+  kiln: breda-bottle
+  built:
+    status: inferred
+    evidence: [p166-new-kiln, p166-segra]
+    reason: 'p.166 prints that "as recently as August 1979 the local clay supplier built a new bottle kiln" and, as
+      the next sentence, that "The kiln shown in Fig. 6-49 is located at Segra Pottery"; it doesn''t say the Segra
+      kiln is the one built in 1979, so the date and builder are this kiln''s by inference from the adjacent
+      sentences, not printed (B5-40)'
+    value: August 1979, by the local clay supplier
+    question: built
+    ledger: [breda-bottle#1]
+  place:
+    src: p166-segra
+    reason: 'the town from the paragraph''s first sentence, "A number of potteries using the old-style bottle kilns
+      developed in the 17th century are located near Barcelona in the town of Breda." (B5-40)'
+    value: Segra Pottery, Breda, near Barcelona
+    ledger: [breda-bottle#183]
+frame:
+  origin: On the round chamber's axis (x = y = 0), at the domed floor's top at its edge, where it meets
+    the wall and Fig 6-50's 7' arrow starts (z = 0).
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor-top}
+  front: 'The firebox''s mouth: the side its grate runs "8'' INTO FIREBOX" from (Figs 6-50, 6-51). The
+    draft rises: an updraft under a bottle chimney.'
+  front_is: stoking-side
+  book_names:
+  - book: 'the firebox''s arched mouth, stoked over the grate that runs "8'' INTO FIREBOX" from it (Figs
+      6-50, 6-51)'
+    frame: front, the stoking side
+    source:
+      status: drawing
+      page: p.167
+      figure: 'Figs 6-50, 6-51'
+      drawn: the arched mouth at the grate's level at the kiln's front, the grate running in from it
+      findings: [g5-37]
+      ledger: [breda-bottle#3]
+sources:
+  p166-new-kiln:
+    status: printed
+    page: p.166
+    printed: However, as recently as August 1979 the local clay supplier built a new bottle kiln for producing
+      domestic earthenware.
+  p166-segra:
+    status: printed
+    page: p.166
+    printed: The kiln shown in Fig. 6-49 is located at Segra Pottery.
+  f650:
+    status: drawing
+    page: p.167
+    figure: Fig 6-50
+    drawn: 'the exploded drawing of the kiln: the domed floor, the round wall, the dome ceiling with its
+      chimney holes, the bottle'
+  f651:
+    status: drawing
+    page: p.167
+    figure: Fig 6-51
+    drawn: 'the section across the firebox: the floor arch over it, the grate, the ash pit, the inlet
+      flues and the bag wall'
+  f653:
+    status: drawing
+    page: p.168
+    figure: Fig 6-53
+    drawn: 'the dome''s top in perspective: the exit flues, the damper blocks, the cone''s foot and its
+      holes, its door'
+  f650s:
+    status: scaled
+    page: p.167
+    figure: Fig 6-50
+    against: [chamber.diameter, chimney.sections.printed-12.diameter]
+  f651h:
+    status: scaled
+    page: p.167
+    figure: Fig 6-51
+    against: firebox.ash_pit.width
+    reason: 'on its horizontal dimensions, the printed 27", 18" and 2'''
+  f651v:
+    status: scaled
+    page: p.167
+    figure: Fig 6-51
+    against: [grate-top, pit-floor]
+    reason: 'on its vertical dimensions, the printed 3'' and 3½'''
+  f653s:
+    status: scaled
+    page: p.168
+    figure: Fig 6-53
+    against: [chimney.sections.printed-12.diameter, chimney.sections.foot.diameter]
+  dome-share:
+    status: scaled
+    page: p.168
+    figure: Fig 6-53
+    against: perimeter-exits.pattern.radius
+    spread: '0.50–0.70 over the plausible rise; 0.58–0.61 on the fitted ring; the blind reader 0.51–0.64'
+    reason: 'the 4 drawn dome flues on a concentric raised ring, a conic fitted to 31 points of the ring of
+      21 at zoom 4, a perspective sketch read as a parallel view (g5-adv-3)'
+    findings: [g5-adv-3]
+answers:
+  top-estimate: {record: 11-17-26-inputs.md §5, date: 2026-11-18, words: 'Cone 2 is the top of the owner''s
+      estimate, since the book gives no top. 1760 °F is very low for low-fire work and isn''t realistic
+      for earthenware. Cone 01 to cone 2 is a normal earthenware range: use the estimate.', kind: estimate}
+  wood-kg: {record: 11-17-26-inputs.md §5, date: 2026-11-17, words: '(c) The wood is 1800 kg, the metric
+      figure.'}
+rules:
+  p51-dome:
+    page: 'p.51'
+    words: '2½ to 3in. per foot of span'
+    condition: 'a dome''s or a crown''s rise'
+    least: '2.5 in/ft'
+    most: '3 in/ft'
+datums:
+  floor-top:
+    axis: z
+    is: the domed floor's top at its edge, where it meets the wall, the 7' arrow's foot
+    at: origin
+    source:
+      status: drawing
+      page: p.167
+      figure: Fig 6-50
+      drawn: 'the 7'' runs from the domed floor''s front edge, where it meets the wall, to the dome ceiling''s
+        front rim; both ends on the near side, so it is the wall''s height at the front (B4-79)'
+      findings: [g5-35]
+      ledger: [breda-bottle#8]
+  springline:
+    axis: z
+    is: the dome's springing, its rim on the wall's top, where the bottle stands
+    at:
+      from: floor-top
+      by: {status: printed, page: p.167, figure: Fig 6-50, printed: 7', reason: 'from the floor''s edge at
+          the wall to the ring of chimney holes at the dome''s rim (B4-79); taken to the springline: updraft
+          beehive kilns add the dome to the height (p.74, g5-39)', findings: [g5-35, g5-39], value: 7 ft, measured: plumb,
+        ledger: [breda-bottle#7]}
+    source: {src: f650, reason: 'the ring at the dome''s rim where the bottle stands (g5-35)', findings: [g5-35], ledger: ['breda-bottle#213']}
+  bottle-foot:
+    axis: z
+    is: the ring of chimney holes at the bottle's foot, on the dome's rim
+    at:
+      from: springline
+      by: {src: f650, reason: 'the 25'' arrow''s foot and the 7'' arrow''s head both on the dashed ring of chimney
+          holes (g5-35)', findings: [g5-35], value: 0 in, ledger: [breda-bottle#121]}
+    source: {src: f650, reason: the bottle stands on the dome's rim, ledger: ['breda-bottle#214']}
+  floor-crown:
+    axis: z
+    is: the domed floor's top at its crown, over the firebox's centre line
+    at:
+      from: floor-top
+      by:
+        not_given: {kind: not-printed, says: 'the floor''s rise over its edge isn''t printed; Figs 6-50 and
+            6-51 draw it domed and arched, not sized'}
+        ledger: [breda-bottle#28]
+    source: {src: f651, reason: 'the floor drawn as an arch over the firebox, highest on the centre line', ledger: ['breda-bottle#215']}
+  floor-under:
+    axis: z
+    is: the domed floor's underside at the centre line, the firebox's top
+    at:
+      from: floor-crown
+      by:
+        reason: the floor's thickness at the centre line below its top there
+        derive:
+          expr: -t
+          inputs: {t: 'chamber.floor.lining.layers[0].thickness'}
+    source: {src: f651, reason: 'the floor drawn as an arch over the firebox (g5-37)', findings: [g5-37], ledger: ['breda-bottle#216']}
+  grate-top:
+    axis: z
+    is: the grate's top
+    at:
+      from: floor-under
+      by: {status: printed, page: p.167, figure: Fig 6-51, printed: 3', reason: 'the 3'' runs from the floor''s
+          underside down to the grate''s top at the centre line (g5-39''s third reading); p.166, "only 3ft
+          (91cm) or so up to the floor dome"', findings: [g5-39], value: -3 ft, ledger: [breda-bottle#38]}
+    source: {src: f651, reason: 'the metal grate drawn as a lens over the pit, the 3'' ending on its top (g5-39)', ledger: ['breda-bottle#217']}
+  grate-under:
+    axis: z
+    is: the grate's underside
+    at:
+      from: grate-top
+      by: {src: f651v, reason: 'the grate''s top at 1181 px and its underside at 1263 px at zoom 6, on the verticals''
+          9.6–11.2 px/in (g5-39''s third reading): a lens about 7–8½ in deep', findings: [g5-39], least: -8.5 in,
+        most: -7.3 in, ledger: [breda-bottle#59]}
+    source: {src: f651, reason: 'the 3½'' starts at the grate''s underside (g5-39''s third reading)', ledger: ['breda-bottle#218']}
+  pit-floor:
+    axis: z
+    is: the ash pit's floor
+    at:
+      from: grate-under
+      by: {status: printed, page: p.167, figure: Fig 6-51, printed: 3 1/2', reason: 'from the grate''s underside
+          down to the ash pit''s floor (g5-39''s third reading); Fig 6-50 prints ASH PIT 3 1/2''', findings: [
+          g5-39], value: -3.5 ft, ledger: [breda-bottle#61]}
+    source: {src: f651, reason: the ash pit's floor under the grate, ledger: ['breda-bottle#219']}
+  ground-level:
+    axis: z
+    is: GROUND LEVEL (Fig 6-50)
+    at:
+      not_given: {kind: drawn-unsized, says: 'drawn about level with the grate, the ash pit below it; Fig 6-50''s
+          verticals disagree 2×, and the record doesn''t place it'}
+      source: {status: printed, page: p.167, figure: Fig 6-50, printed: GROUND LEVEL, ledger: [breda-bottle#148]}
+    source: {status: printed, page: p.167, figure: Fig 6-50, printed: GROUND LEVEL, ledger: ['breda-bottle#220']}
+parts:
+  chamber:
+    says: a round updraft chamber, its domed floor over the firebox
+    source: {status: printed, page: p.166, printed: CIRCULAR UPDRAFT KILN, ledger: [breda-bottle#201]}
+    kind: chamber
+    plan: {status: printed, page: p.166, printed: CIRCULAR, reason: 'p.166''s CIRCULAR UPDRAFT KILN; Fig 6-50
+        draws a cylinder 15'' across', value: circle, ledger: [breda-bottle#4]}
+    diameter: {status: printed, page: p.167, figure: Fig 6-50, printed: 15', reason: 'its arrowheads on the dashed
+        inner faces, an inside size (g5-36); the dome''s span, which is over the chamber', findings: [g5-36],
+      value: 15 ft, faces: inside, ledger: [breda-bottle#5, breda-bottle#18]}
+    x_centre: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor:
+          z: floor-top
+          z_end: floor-top
+          source: {src: f650, reason: 'the domed floor''s top where it meets the wall all round, the 7'' arrow''s
+              foot (B4-79)', ledger: ['breda-bottle#221']}
+      surface: {status: printed, page: p.167, figure: Fig 6-50, printed: KILN DOMED FLOOR, value: domed, ledger: [
+          breda-bottle#26]}
+      face: {src: f650, reason: 'the 7'' starts on the floor''s top where it meets the wall (B4-79): the springing
+          given is its top''s', value: top, ledger: [breda-bottle#182]}
+      z_springing: {from: floor-top, source: {src: f650, reason: 'the floor''s top meets the wall at the 7''''s
+            foot (B4-79)', ledger: [breda-bottle#8]}}
+      rise:
+        not_given: {kind: not-printed, says: 'the floor dome''s rise isn''t printed; Figs 6-50 and 6-51 draw
+            it domed and arched, not sized'}
+        ledger: [breda-bottle#28]
+      below: {status: printed, page: p.166, printed: up to the floor dome, reason: 'the firebox drawn under
+          the arched kiln floor (Fig 6-51; g5-37)', findings: [g5-37], value: firebox, ledger: [breda-bottle#27]}
+      lining:
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the floor''s brick isn''t named (pp.166–168)'}
+            ledger: [breda-bottle#32]
+          library: {not_given: {kind: not-printed, says: 'the brick isn''t named (pp.166–168), and p.18''s intermediate
+                brick is "For a potter who works in the range of cone 10", which this cone 01–2 kiln isn''t (R4-1): no
+                library brick stands in'}, ledger: [breda-bottle#33]}
+          thickness:
+            readings:
+            - status: assumed
+              reason: 'at the centre line, as Miravet''s floor over its fire (13–15 in, p.158), a Catalan updraft
+                too; it lies inside Fig 6-51''s vertical reading, and the figure''s two axes disagree beyond their
+                spreads, so neither scaled reading stands alone (g5-39''s fix)'
+              findings: [g5-39]
+              borrowed: {kiln: miravet, value: 'its floor 13–15 in thick at its centre (FLOOR 13-15" THICK
+                  AT CENTER, p.158)', path: 'chamber.floor.lining.layers[0].thickness', why: 'a Catalan updraft
+                  kiln of the same kind, its floor an arch over its fire'}
+              least: 13 in
+              most: 15 in
+              id: miravet
+              taken: true
+              ledger: [breda-bottle#31]
+            - {src: f651v, reason: 'drawn 142 px thick at the centre line at zoom 6, on the verticals (g5-39)', findings: [
+                g5-39], least: 11.5 in, most: 16.5 in, nominal: 14 in, nominal_why: 'g5-39''s fix: about 14 in on
+                the verticals', id: verticals, ledger: [breda-bottle#30]}
+            - {src: f651h, reason: 'drawn 142 px thick at the centre line at zoom 6, on the horizontals (g5-39)',
+              findings: [g5-39], least: 8 in, most: 10 in, nominal: 9 in, nominal_why: 'g5-39''s fix: about 9 in on
+                the horizontals', id: horizontals, ledger: [breda-bottle#29]}
+    walls:
+      wall:
+        faces: [wall]
+        z_from: {from: floor-top, source: {src: f650, reason: 'the round wall from the floor''s edge, which meets
+              it', ledger: [breda-bottle#204]}}
+        z_to: {from: springline, source: {src: f650, reason: 'the wall rises to the dome''s rim', ledger: [breda-bottle#205]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'no brick is named for Breda (pp.166–168)'}
+            ledger: [breda-bottle#10]
+          library: {not_given: {kind: not-printed, says: 'the brick isn''t named, and p.18''s intermediate brick is "For a
+                potter who works in the range of cone 10", which this cone 01–2 kiln isn''t (R4-1)'}, ledger: [breda-bottle#11]}
+          thickness: {status: printed, page: p.167, figure: Fig 6-50, printed: KILN WALL - 2' thick, value: 2 ft,
+            ledger: [breda-bottle#9]}
+    holds: {status: printed, page: p.168, printed: Pots must be stacked off the floor, value: ware, ledger: [breda-bottle#6]}
+  dome:
+    says: the dome ceiling with chimney holes, under the bottle
+    source: {src: f650, reason: 'the ceiling drawn domed over the round chamber, under the bottle', ledger: [
+        breda-bottle#16]}
+    kind: roof
+    over: [chamber]
+    field_sources: {over: {src: f650, reason: the dome ceiling drawn over the round chamber, ledger: [breda-bottle#16]}}
+    form: {status: printed, page: p.167, figure: Fig 6-50, printed: DOME CEILING, value: dome, ledger: [breda-bottle#15]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'no curve is named; Fig 6-50 draws the dome under the bottle, Fig
+            6-53 its top in perspective'}
+        ledger: [breda-bottle#22]
+    springings:
+      rim:
+        face: wall
+        z: {from: springline, source: {src: f650, reason: 'the dome''s rim on the wall, the 7'' arrow''s upper
+              tip (g5-35)', ledger: [breda-bottle#205]}}
+        source: {src: f650, reason: 'the dome springs at the springline, the wall''s top (g5-35)', findings: [
+            g5-35], ledger: [breda-bottle#17]}
+    rise:
+      status: derived
+      reason: 'p.51''s 2½–3 in a foot over the 15 ft span, 37½–45 in; nothing picks a point of the band (g5-39)'
+      findings: [g5-39]
+      derive:
+        expr: k * s
+        inputs:
+          k: {least: 2.5 in/ft, most: 3 in/ft, status: assumed, rule: {key: p51-dome, meets: 'Breda''s ceiling is a
+                dome over the round chamber''s 15 ft (Fig 6-50)', on: [dome]}, ledger: ['breda-bottle#222']}
+          s: chamber.diameter
+      ledger: [breda-bottle#19]
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the dome''s brick isn''t named (pp.166–168)'}
+          ledger: [breda-bottle#24]
+        library: {not_given: {kind: not-printed, says: 'the dome''s brick isn''t named, and p.18''s intermediate brick is
+              "For a potter who works in the range of cone 10", which this cone 01–2 kiln isn''t (R4-1)'}, ledger: [
+            breda-bottle#25]}
+        thickness:
+          not_given: {kind: not-printed, says: 'not printed; p.296 gives arches "You can choose from 4½in. (11.5cm),
+              6¾in. (17cm) or 9in. (23cm) and over", a choice no source makes for this dome (R4-1)', candidates: [4.5 in,
+              6.75 in, 9 in]}
+          findings: [g5-39]
+          ledger: [breda-bottle#23]
+  bands:
+    says: the metal banding on the kiln wall
+    source: {src: f650, reason: 'the label''s leader points at the wall''s top by the dome ceiling', ledger: [
+        breda-bottle#13]}
+    kind: restraint
+    holds: [chamber]
+    field_sources: {holds: {src: f650, reason: "the banding round the chamber's wall at its top", ledger: [breda-bottle#13]}}
+    by: {status: printed, page: p.167, figure: Fig 6-50, printed: METAL BANDING, reason: 'the book prints metal and names no
+        metal; the format''s restraints have no metal bands, so its iron-bands stands for them (P5-p2-07)', value: iron-bands,
+      ledger: [breda-bottle#12]}
+    size:
+      not_given: {kind: not-printed, says: their size and count aren't printed}
+      ledger: [breda-bottle#14]
+  firebox:
+    says: a wide, shallow firebox under the arched kiln floor, its sides sloping up sharply
+    source: {src: f651, figure: 'Figs 6-50, 6-51', reason: 'the one firebox drawn, under the domed floor, firing
+        the chamber above it', ledger: [breda-bottle#35]}
+    kind: firebox
+    fires: [chamber]
+    field_sources: {fires: {src: f651, figure: 'Figs 6-50, 6-51', reason: the one firebox drawn under the domed floor fires
+          the chamber above it, ledger: [breda-bottle#35]}}
+    role: {src: f651, figure: 'Figs 6-50, 6-51', reason: 'the kiln''s one firebox (p.166: "Notice how small
+        the firebox is")', value: main, ledger: [breda-bottle#36]}
+    lies: {status: printed, page: p.166, printed: only 3ft (91cm) or so up to the floor dome, reason: 'drawn
+        under the whole domed floor (Figs 6-50, 6-51; g5-37)', findings: [g5-37], value: under-floor, ledger: [
+        breda-bottle#34]}
+    axis: {src: f651, reason: 'the grate runs 8 ft into the firebox from its mouth (the note on Fig 6-51), so
+        its length runs along x', value: along, ledger: [breda-bottle#45]}
+    stoking:
+      faces: [front]
+      source: {src: f650, reason: 'stoked at its arched mouth over the grate, at the front (Fig 6-50; g5-37);
+          its air comes in by the ash pit, which preheats it (p.168)', findings: [g5-37], ledger: [breda-bottle#46]}
+    length:
+      not_given: {kind: not-printed, says: 'the firebox''s length isn''t printed; 8 ft is the grate''s run (g5-37)'}
+      findings: [g5-37]
+      ledger: [breda-bottle#43]
+    width: {src: f651h, reason: 'at the grate''s level: the 2 ft pit, the printed 1'' ledge and the other drawn
+        10–11 in: 24 + 12 + 10–11 (g5-37, P5-p2-06)', findings: [g5-37], least: 46 in, most: 47 in, faces: inside, ledger: [
+        breda-bottle#39]}
+    width_top: {src: f651h, reason: 'under the floor, the sides widening up to it (g5-37); the verticals scale
+        about 1½ times larger', findings: [g5-37], least: 118 in, most: 124 in, faces: inside, ledger: [breda-bottle#40]}
+    plan: {status: printed, page: p.167, figure: Fig 6-51, printed: SLOPES UP SHARPLY, reason: 'p.166, "the sides
+        slope"; a wide shallow dish under the arched floor, flat at the grate''s level (g5-37)', findings: [
+        g5-37], value: sloped-sides, ledger: [breda-bottle#41]}
+    x_from:
+      not_given: {kind: not-printed, says: 'where the firebox''s inside starts under the chamber isn''t printed;
+          the grate runs 8 ft in from the mouth'}
+      source: {src: f651, reason: 'the wall under the floor isn''t dimensioned', ledger: [breda-bottle#48]}
+    y_centre:
+      from: origin
+      source: {src: f651, reason: 'the section''s ℄ centre line runs midway between the firebox''s side walls,
+          over the ash pit''s middle (B4-83)', ledger: [breda-bottle#47]}
+    grate:
+      z: {from: grate-top, source: {src: f651, reason: 'the 3'' ends on the grate''s top (g5-39''s third reading)', ledger: [breda-bottle#208]}}
+      z_face: {src: f651, reason: 'the 3'' arrow ends on the metal grate''s top (g5-39''s third reading)', findings: [
+          g5-39], value: top, ledger: [breda-bottle#52]}
+      length: {status: printed, page: p.167, figure: Fig 6-51, printed: RUN 8' INTO FIREBOX, reason: 'the grate''s
+          own run along the firebox''s axis, its bars spaced along it (g5-adv-6)', findings: [g5-adv-6], value: 8
+          ft, faces: inside, ledger: [breda-bottle#50]}
+      width:
+        not_given: {kind: not-printed, says: 'the bars span 28–30 in over the 2 ft pit, bearing on the ledges
+            each side (g5-adv-6); the record took the grate as the pit''s 24 in, an assumption with no rule'}
+        findings: [g5-adv-6]
+        ledger: [breda-bottle#51]
+      bars:
+        count: {status: printed, page: p.167, figure: Fig 6-51, printed: (37 total grate bars), value: 37, ledger: [
+            breda-bottle#54]}
+        runs: {src: f651, reason: 'the section across the firebox draws the grate as one solid, slightly domed
+            bar spanning the pit and resting on the ledges; 37 bars 1 in apart can''t lie side by side across
+            a 2 ft pit, but spaced along the 8 ft they fit (g5-adv-6)', findings: [g5-adv-6], value: across, ledger: [
+            breda-bottle#55]}
+        pitch:
+          reason: 'the 37 bars spaced along the 8 ft run: 96 in / 37 = 2.6 in centres (g5-adv-6)'
+          findings: [g5-adv-6]
+          faces: centres
+          derive:
+            expr: l / n
+            inputs: {l: firebox.grate.length, n: firebox.grate.bars.count}
+          ledger: [breda-bottle#56]
+        gap: {status: printed, page: p.167, figure: Fig 6-51, printed: GRATE BARS 1" APART, value: 1 in, faces: clear,
+          ledger: [breda-bottle#53]}
+        width:
+          reason: 'the centres less the clear gap: bars about 1½–1.6 in (g5-adv-6)'
+          findings: [g5-adv-6]
+          derive:
+            expr: p - g
+            inputs: {p: firebox.grate.bars.pitch, g: firebox.grate.bars.gap}
+          ledger: [breda-bottle#57]
+        length: {src: f651h, reason: 'the bars'' span over the pit, bearing on the ledges each side (g5-adv-6:
+            220 px over the pit''s 190 px at zoom 3, 28 in; 29–30 in on the printed 2'')', findings: [g5-adv-6],
+          least: 28 in, most: 30 in, ledger: [breda-bottle#58]}
+        material: {status: printed, page: p.167, figure: Fig 6-51, printed: METAL GRATE, value: metal, ledger: [
+            breda-bottle#49]}
+    ash_pit:
+      z_floor: {from: pit-floor, source: {src: f651, reason: the ash pit under the grate, ledger: [breda-bottle#207]}}
+      width: {status: printed, page: p.167, figure: 'Figs 6-50, 6-51', printed: ASH PIT 2' wide, value: 2 ft, faces: inside,
+        ledger: [breda-bottle#60]}
+      length:
+        not_given: {kind: not-printed, says: 'firebox''s ash pit length isn''t printed in the text'}
+        ledger: [breda-bottle#62]
+      ledges:
+        printed:
+          face:
+            not_given: {kind: not-printed, says: 'beside the grate on Fig 6-51''s left; which side of the frame that is
+                isn''t given, the section''s view not stated (g5-37)', candidates: [left, right]}
+          width: {status: printed, page: p.167, figure: Fig 6-51, printed: 1', reason: 'the ledge beside the grate on the
+              figure''s left; it scales 7–11½ in, but is printed (g5-37)', findings: [g5-37], value: 12 in, ledger: [
+              breda-bottle#63]}
+        drawn:
+          face:
+            not_given: {kind: not-printed, says: 'beside the grate on the figure''s right, the other side from the printed
+                1'' (g5-37)', candidates: [left, right]}
+          width: {src: f651h, reason: 'the other ledge beside the grate, drawn 10–11 in (g5-37)', findings: [g5-37], least: 10
+              in, most: 11 in, ledger: [breda-bottle#64]}
+    roof:
+      form: {src: f651, reason: 'the arched kiln floor over the firebox (g5-37)', value: chamber-floor, ledger: [
+          breda-bottle#37]}
+      source: {src: f651, reason: 'the floor''s arch is the firebox''s top, its underside 3 ft over the grate
+          at the centre line', ledger: ['breda-bottle#223']}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: 'firebox''s surrounding walls'' start height (z_from) isn''t printed in the text'}
+          source: {src: f651, reason: the firebox's walls aren't sized}
+        z_to:
+          not_given: {kind: not-printed, says: 'firebox''s surrounding walls'' top height (z_to) isn''t printed in the text'}
+          source: {src: f651, reason: the firebox's walls aren't sized}
+        not_given: {kind: not-printed, says: the firebox's walls aren't sized}
+  mouth:
+    says: the firebox's arched mouth, stoked through
+    source: {src: f650, reason: 'the arched mouth at the firebox''s front (g5-37)', findings: [g5-37], ledger: [breda-bottle#184]}
+    kind: opening
+    role: {src: f650, reason: 'an arched opening at the grate''s level, the firebox''s stoking face (g5-37)',
+      value: mouth, ledger: [breda-bottle#70]}
+    in:
+      part: firebox
+      face: front
+      source: {src: f650, reason: 'under the chamber''s door, in the kiln''s wall below the floor', ledger: [breda-bottle#71]}
+    joins: [outside, firebox]
+    shape: {src: f650, reason: 'straight upright jambs and a shallow segmental head, a fan of radiating bricks
+        over it reaching the floor band (B4-81)', value: segmental-head, ledger: [breda-bottle#74]}
+    width: {src: f650s, spread: 'not recorded: g5-37''s "about 3⅓ ft" on the 15''; Fig 6-50''s verticals and
+        horizontals disagree', value: 40 in, faces: clear, ledger: [breda-bottle#72]}
+    height:
+      not_given: {kind: drawn-unsized, says: Fig 6-50's verticals disagree with its horizontals}
+      ledger: [breda-bottle#73]
+    head_rise:
+      status: drawing
+      page: p.167
+      figure: Fig 6-50
+      drawn: 'the head rises about 1/8 of the mouth''s width, 1/11–1/7 (B4-81)'
+      derive:
+        expr: k * w
+        inputs:
+          k: {least: '1:11', most: '1:7', nominal: '1:8', status: drawing, page: p.167, figure: Fig 6-50, drawn: 'the
+              head''s rise over the mouth''s width, about 1/8, 1/11–1/7 (B4-81)', ledger: [breda-bottle#181]}
+          w: mouth.width
+    count: {src: f650, reason: one mouth drawn, value: 1, ledger: [breda-bottle#184]}
+    y:
+      not_given: {kind: drawn-unsized, says: 'drawn at the grate''s level under the chamber''s door; where it
+          stands across the front isn''t sized'}
+      source: {src: f650, reason: 'the mouth drawn at the front, not placed across it'}
+    behaviour:
+      not_given: {kind: not-printed, says: its state while firing isn't printed}
+      ledger: [breda-bottle#75]
+    field_sources: {"joins": {"src": "f650", "ledger": ["breda-bottle#230"]}}
+  ash-pit-mouth:
+    says: the ash pit's way in for the air it preheats, not drawn
+    source: {status: printed, page: p.168, printed: 'The ash pit collects the coals and ashes, and preheats the
+        air', reason: 'the air comes in by the ash pit; where its mouth is isn''t drawn (B4-80)', ledger: [breda-bottle#185]}
+    kind: opening
+    role: {status: printed, page: p.168, printed: preheats the air, value: ash-pit-mouth, ledger: [breda-bottle#65]}
+    in:
+      part: firebox
+      face:
+        not_given: {kind: not-drawn, says: 'Fig 6-50 draws no ash-pit mouth in the kiln''s wall; the pit, drawn
+            exploded below ground, is reached through its top under the grate (B4-80)', ledger: [breda-bottle#68]}
+      source: {src: f650, reason: 'the pit drawn exploded under the grate (B4-80)', ledger: ['breda-bottle#224']}
+    joins: [outside, firebox]
+    shape:
+      not_given: {kind: not-drawn, says: 'ash pit mouth''s cross-sectional shape isn''t shown in the drawing'}
+    width:
+      not_given: {kind: not-drawn, says: 'not sized apart from the pit''s 2 × 3½ ft'}
+      ledger: [breda-bottle#67]
+    height:
+      not_given: {kind: not-drawn, says: 'not sized apart from the pit''s 2 × 3½ ft'}
+      ledger: [breda-bottle#67]
+    count: {status: printed, page: p.168, printed: The ash pit collects the coals and ashes, reason: 'one ash
+        pit, its air''s way in', value: 1, ledger: [breda-bottle#185]}
+    x:
+      not_given: {kind: not-drawn, says: 'no mouth is drawn in the wall, at the front or elsewhere (B4-80)'}
+      source: {src: f650, reason: 'the striped band under the firebox mouth is the grate drawn out, stopping
+          at the pit''s top edge (B4-80)', ledger: [breda-bottle#68]}
+    field_sources: {"joins": {"status": "printed", "page": "p.168", "printed": "The ash pit collects the coals and ashes, and preheats the air", "ledger": ["breda-bottle#231"]}}
+  inlet-flues:
+    says: the inlet flues up through the domed floor, from the firebox to the chamber
+    source: {status: printed, page: p.167, figure: Fig 6-51, printed: INLET FLUES, ledger: [breda-bottle#186]}
+    kind: opening
+    role: {status: printed, page: p.167, figure: Fig 6-51, printed: INLET FLUES, value: inlet-flue, ledger: [breda-bottle#186]}
+    in: {part: chamber, face: floor, source: {src: f651, reason: slots up through the floor arch, ledger: [breda-bottle#76]}}
+    joins: [firebox, chamber]
+    field_sources: {joins: {src: f651, reason: the slots from the firebox up through the floor arch into the chamber, ledger: [
+          breda-bottle#76]}}
+    shape:
+      not_given: {kind: not-printed, says: 'two sides printed, 4½ × 4½ in; Fig 6-51 is a section, so their
+          plan isn''t drawn'}
+    width: {status: printed, page: p.167, figure: Fig 6-51, printed: 4 1/2", value: 4.5 in, faces: clear, ledger: [
+        breda-bottle#77]}
+    length: {status: printed, page: p.167, figure: Fig 6-51, printed: 4 1/2", value: 4.5 in, faces: clear, ledger: [
+        breda-bottle#78]}
+    count:
+      not_given: {kind: not-printed, says: Fig 6-51 is a section; the count can't be read off it}
+      question: inlets
+      ledger: [breda-bottle#79]
+    x:
+      not_given: {kind: not-printed, says: 'where the flues stand on the floor isn''t read: rings or rows, and
+          which of Fig 6-51''s lines they are'}
+      source: {src: f651, reason: 'the section draws flue lines, not their plan'}
+  bag-wall:
+    says: a low bag wall inside the perimeter inlet flues
+    source: {status: printed, page: p.168, printed: built inside the perimeter inlet flues to baffle the direct
+        flames, ledger: [breda-bottle#187]}
+    kind: bag-wall
+    role: {status: printed, page: p.168, printed: to baffle the direct flames, value: bag-wall, ledger: [breda-bottle#187]}
+    in: chamber
+    plan: {src: f651, figure: Fig 6-51, reason: 'drawn curved; p.168: inside the perimeter inlet flues, round
+        the kiln', value: ring, ledger: [breda-bottle#85]}
+    radius:
+      not_given: {kind: not-printed, says: 'inside the perimeter inlet flues, whose ring isn''t given'}
+      ledger: [breda-bottle#86]
+    height: {status: printed, page: p.168, printed: A 2ft (61cm)-high bagwall, value: 2 ft, ledger: [breda-bottle#84]}
+    thickness:
+      not_given: {kind: not-printed, says: 'bag wall''s thickness isn''t printed in the text'}
+      ledger: [breda-bottle#87]
+  bag-wall-openings:
+    says: the bag wall's openings
+    source: {status: printed, page: p.167, figure: Fig 6-51, printed: openings 9" apart, ledger: [breda-bottle#88]}
+    kind: opening
+    role: {src: f651, reason: openings through the bag wall, value: flue, ledger: [breda-bottle#188]}
+    in: {part: bag-wall, face: wall, source: {src: f651, reason: in the bag wall, ledger: ['breda-bottle#225']}}
+    joins: [chamber, chamber]
+    field_sources:
+      joins: {status: inferred, evidence: [breda-bottle#85], reason: 'the bag wall stands in the chamber, inside the
+          perimeter inlet flues (p.168): its openings join the chamber''s space either side of it', ledger: [breda-bottle#212]}
+    shape:
+      not_given: {kind: not-printed, says: 'bag wall openings'' cross-sectional shape isn''t printed in the text'}
+    width:
+      not_given: {kind: not-printed, says: 'bag wall openings'' width isn''t printed in the text'}
+      ledger: [breda-bottle#89]
+    height:
+      not_given: {kind: not-printed, says: 'bag wall openings'' height isn''t printed in the text'}
+      ledger: [breda-bottle#89]
+    count:
+      not_given: {kind: not-printed, says: 'the count of bag wall openings isn''t printed in the text'}
+      ledger: [breda-bottle#89]
+    z_point:
+      not_given: {kind: not-printed, says: 'whether bag wall openings'' z height reads to the centre, sill or head isn''t printed in the text'}
+    z:
+      not_given: {kind: not-printed, says: their level in the 2 ft bag wall isn't given}
+      source: {src: f651, reason: 'the openings aren''t sized or placed up the wall'}
+    pattern:
+      type: ring
+      radius:
+        not_given: {kind: not-printed, says: the bag wall's ring isn't given}
+      radius_to:
+        not_given: {kind: not-printed, says: the ring isn't read}
+      x_centre:
+        from: origin
+        source: {status: inferred, page: p.168, evidence: [bag-wall.plan], reason: 'in the ring bag wall round the
+            round kiln, inside its perimeter flues', ledger: [breda-bottle#211]}
+      y_centre:
+        from: origin
+        source: {status: inferred, page: p.168, evidence: [bag-wall.plan], reason: 'in the ring bag wall round the
+            round kiln, inside its perimeter flues', ledger: [breda-bottle#211]}
+      phase:
+        not_given: {kind: not-printed, says: 'bag wall openings'' staggered row phase offset isn''t printed in the text'}
+      pitch: {status: printed, page: p.167, figure: Fig 6-51, printed: 9" APART, note: centres or clear isn't printed,
+        value: 9 in, faces: not-stated, ledger: [breda-bottle#88]}
+  perimeter-exits:
+    says: the 21 exit flues round the dome's edge, with damper blocks
+    source: {src: f653, reason: 'the ring of 21 drawn round the dome''s edge at the cone''s foot, opening from
+        the chamber into the bottle; entered, not only noted (n-2)', findings: [n-2], ledger: [breda-bottle#94,
+        breda-bottle#96]}
+    kind: opening
+    role: {status: printed, page: p.168, figure: Fig 6-53, printed: EXIT FLUES, value: exit-flue, ledger: [breda-bottle#189]}
+    in:
+      part: dome
+      face: surface
+      source: {status: printed, page: p.168, figure: Fig 6-53, printed: 21 - 4 1/2 X 5" EXIT FLUES, reason: 'on
+          the dome at its rim, where the cone''s 9" wall rises; p.168, "the exit flues on top of the dome"', findings: [
+          g5-adv-3], ledger: [breda-bottle#93]}
+    joins: [chamber, chimney]
+    field_sources: {joins: {src: f653, reason: the ring opening from the chamber into the bottle, ledger: [breda-bottle#94]}}
+    shape:
+      not_given: {kind: not-printed, says: 'two sides printed, 4½ × 5 in; the shape isn''t named'}
+    width: {status: printed, page: p.168, figure: Fig 6-53, printed: 4 1/2 X 5", note: 'which figure runs round
+        the ring and which out along it isn''t printed', value: 4.5 in, faces: clear, ledger: [breda-bottle#91]}
+    length: {status: printed, page: p.168, figure: Fig 6-53, printed: 4 1/2 X 5", note: 'which figure runs round
+        the ring and which out along it isn''t printed', value: 5 in, faces: clear, ledger: [breda-bottle#92]}
+    count: {status: printed, page: p.168, figure: Fig 6-53, printed: '21', value: 21, ledger: [breda-bottle#90]}
+    z_point: {src: f653, reason: 'holes in the dome''s surface at its rim; which point of them isn''t drawn',
+      value: not-stated, ledger: [breda-bottle#190]}
+    z: {from: springline, source: {src: f653, reason: 'at the dome''s rim, where the bottle stands (g5-adv-3)',
+        findings: [g5-adv-3], ledger: [breda-bottle#206]}}
+    pattern:
+      type: ring
+      radius:
+        readings:
+        - {id: inner-face, status: scaled, page: pp.167–168, figure: 'Figs 6-50, 6-53', against: [chimney.sections.printed-12.diameter,
+            chimney.sections.foot.diameter], reason: 'each flue just inside the cone''s inner face at its foot,
+            behind its 7 × 15 in cone hole: r 72 on the printed 12'', 75–77½ on the scaled foot, less half a flue
+            (g5-36''s adversary at zoom 5 and 8, g5-adv-3''s readers at zoom 6 and 4); the record settles it
+            so', findings: [g5-36, g5-adv-3], least: 69.5 in, most: 75 in, nominal: 73 in, nominal_why: 'the record''s
+            settled ring, about 73 in out', taken: true, ledger: [breda-bottle#99]}
+        - {id: under-wall, src: f650s, reading: flagged, reason: 'Fig 6-50''s chimney holes on a ring about 163 in
+            across on their centres, under the cone''s wall (g5-36''s first adjudication): they are the cone holes
+            through the wall (cone-holes.pattern.radius#drawn), not the flues, as the record''s settlement finds',
+          findings: [g5-36], least: 74.5 in, most: 88.5 in, nominal: 81.5 in, nominal_why: 'half the measured
+            163 in across, 81½ ± 7 in', ledger: [breda-bottle#98]}
+      radius_to: {src: f653, reason: 'the flues'' centres: the inner face less half a flue (g5-36)', findings: [
+          g5-36], value: centre, ledger: [breda-bottle#191]}
+      x_centre: {from: origin, source: {src: f653, reason: 'the ring at the cone''s foot, centred on the kiln''s
+            axis (g5-adv-3: the conic''s fit)', findings: [g5-adv-3], ledger: [breda-bottle#95]}}
+      y_centre: {from: origin, source: {src: f653, reason: 'the ring at the cone''s foot, centred on the kiln''s
+            axis (g5-adv-3: the conic''s fit)', findings: [g5-adv-3], ledger: [breda-bottle#95]}}
+      phase:
+        not_given: {kind: not-printed, says: the first flue's bearing isn't given}
+  centre-exits:
+    says: the 8 dome exit flues in the dome's middle
+    source: {src: f653, reason: 'four drawn in the dome''s middle, on a concentric raised ring, inside the cone
+        (g5-adv-3)', findings: [g5-adv-3], ledger: [breda-bottle#109, breda-bottle#110]}
+    kind: opening
+    role: {status: printed, page: p.168, figure: Fig 6-53, printed: DOME EXIT FLUES, value: exit-flue, ledger: [breda-bottle#192]}
+    in: {part: dome, face: surface, source: {status: printed, page: p.168, figure: Fig 6-53, printed: 8 DOME
+          EXIT FLUES, ledger: [breda-bottle#108]}}
+    joins: [chamber, chimney]
+    field_sources: {joins: {src: f653, reason: 'from the chamber into the cone, inside it', ledger: [breda-bottle#109]}}
+    shape:
+      not_given: {kind: not-printed, says: 'centre exits'' cross-sectional shape isn''t printed in the text'}
+    width:
+      not_given: {kind: not-printed, says: 'not printed for the 8; the record took the 21''s 4½ × 5 in (g5-40),
+          an assumption with no rule'}
+      findings: [g5-40]
+      ledger: [breda-bottle#106]
+    length:
+      not_given: {kind: not-printed, says: 'not printed for the 8; the record took the 21''s 4½ × 5 in (g5-40)'}
+      ledger: [breda-bottle#107]
+    count: {status: printed, page: p.168, figure: Fig 6-53, printed: '8', value: 8, ledger: [breda-bottle#105]}
+    z_point:
+      not_given: {kind: not-printed, says: 'whether centre exits'' z height reads to the centre, sill or head isn''t printed in the text'}
+    z:
+      not_given: {kind: not-printed, says: 'on the dome''s surface in its middle, whose rise isn''t printed'}
+      source: {src: f653, reason: 'drawn on the dome''s top, not sized up it'}
+    pattern:
+      type: ring
+      radius:
+        reason: 'about 0.6 of the 21''s ring, the two rings scaled together (g5-adv-3), on the ring the record
+          settles at 73 in: about 44 in'
+        findings: [g5-adv-3]
+        derive:
+          expr: s * r
+          inputs:
+            s: {least: 50 percent, most: 70 percent, nominal: 60 percent, src: dome-share, ledger: [breda-bottle#111]}
+            r: perimeter-exits.pattern.radius
+        ledger: [breda-bottle#112]
+      radius_to: {src: f653, reason: 'the 4 drawn flues'' centroids (g5-adv-3)', value: centre, ledger: [breda-bottle#193]}
+      x_centre: {from: origin, source: {src: f653, reason: 'on a ring concentric with the 21 (g5-adv-3)', ledger: [breda-bottle#209]}}
+      y_centre: {from: origin, source: {src: f653, reason: 'on a ring concentric with the 21 (g5-adv-3)', ledger: [breda-bottle#209]}}
+      phase:
+        not_given: {kind: not-printed, says: 'centre exits'' staggered row phase offset isn''t printed in the text'}
+  damper-blocks:
+    says: damper blocks over the perimeter exit flues
+    source: {status: printed, page: p.168, figure: Fig 6-53, printed: on all perimeter flues, ledger: [breda-bottle#101]}
+    kind: damper
+    form: {status: printed, page: p.168, figure: Fig 6-53, printed: 'DAMPER BLOCKS (For controlling firing on all
+        perimeter flues)', value: blocks-over-exits, ledger: [breda-bottle#100]}
+    at: [perimeter-exits]
+    reached_through: [cone-holes]
+    field_sources:
+      at: {status: printed, page: p.168, figure: Fig 6-53, printed: For controlling firing on all perimeter flues, ledger: [
+          breda-bottle#101]}
+      reached_through: {src: f653, reason: 'each cone hole behind a perimeter flue and its block (g5-36)', findings: [
+          g5-36], ledger: [breda-bottle#103]}
+    count:
+      not_given: {kind: not-printed, says: 'blocks over all the perimeter flues; how many isn''t said'}
+    width:
+      not_given: {kind: not-printed, says: 'damper blocks'' width isn''t printed in the text'}
+      ledger: [breda-bottle#102]
+  chimney:
+    says: the bottle, a cone frustum standing on the chamber over the dome
+    source: {src: f650, reason: 'the bottle stands on the chamber over the dome, at the dome''s rim (g5-35)',
+      findings: [g5-35], ledger: [breda-bottle#119]}
+    kind: chimney
+    rises_from: chamber
+    field_sources: {rises_from: {src: f650, reason: 'the bottle rising from the chamber through the roof (g5-35)', ledger: [
+          breda-bottle#119]}}
+    stands: {src: f650, reason: 'the bottle stands on the chamber over the dome, rising through the roof (g5-35)',
+      findings: [g5-35], value: on-dome, ledger: [breda-bottle#118]}
+    x_centre: {from: origin, source: {src: f650, reason: 'the 25'' arrow runs down the bottle''s axis (g5-35)',
+        ledger: [breda-bottle#120]}}
+    y_centre: {from: origin, source: {src: f650, reason: 'the 25'' arrow runs down the bottle''s axis (g5-35)',
+        ledger: [breda-bottle#120]}}
+    z_foot: {from: bottle-foot, source: {src: f650, reason: 'the bottle stands on the ring at the dome''s rim
+          (g5-35)', ledger: [breda-bottle#202]}}
+    z_top:
+      from: bottle-foot
+      by: {status: printed, page: p.167, figure: Fig 6-50, printed: 25', reason: 'the 25'' arrow runs down the
+          bottle''s axis to the ring of chimney holes at its foot (g5-35)', findings: [g5-35], value: 25 ft, ledger: [
+          breda-bottle#122]}
+      source: {status: inferred, evidence: [bottle-foot, chimney.z_top.by], reason: '7'' and 25'', the sum of two printed figures: the bottle''s top 32 ft
+          over the floor''s edge (g5-35)', findings: [g5-35], ledger: [breda-bottle#123]}
+    sections:
+      foot:
+        z: {from: bottle-foot, source: {src: f650, reason: the bottle's foot on the dome's rim, ledger: [breda-bottle#202]}}
+        shape: {src: f650, reason: 'round: the bottle''s dashed faces', value: circle, ledger: [breda-bottle#194]}
+        diameter: {src: f650s, reason: 'the cone''s inner faces at its foot, 822–845 px at 65.7–66.8 px/ft (g5-36)',
+          findings: [g5-36], least: 150 in, most: 155 in, nominal: 152 in, nominal_why: 'g5-36''s fix: about 152
+            in', faces: inside, ledger: [breda-bottle#124]}
+      printed-12:
+        z:
+          from: bottle-foot
+          by: {src: f650s, reason: 'the printed 12'' drawn 1½–2½ ft up the cone (g5-36)', findings: [g5-36], least: 1.5
+              ft, most: 2.5 ft, ledger: [breda-bottle#126]}
+        shape: {src: f650, reason: 'round: the bottle''s dashed faces', value: circle, ledger: [breda-bottle#194]}
+        diameter: {status: printed, page: p.167, figure: Fig 6-50, printed: 12', reason: 'the printed 12'' ends on
+            the dashed inner faces (g5-36)', findings: [g5-36], value: 12 ft, faces: inside, ledger: [breda-bottle#125]}
+      top:
+        z: {from: chimney.z_top, source: {src: f650, reason: the bottle's top, ledger: [breda-bottle#203]}}
+        shape:
+          not_given: {kind: not-drawn, says: its top runs off the page}
+        diameter:
+          not_given: {kind: not-drawn, says: 'the bottle''s top isn''t printed; Fig 6-50''s top runs off the page'}
+          ledger: [breda-bottle#130]
+        depth:
+          not_given: {kind: not-drawn, says: 'the depth of chimney''s top section isn''t shown in the drawing'}
+    profile: {status: printed, page: p.168, figure: Fig 6-53, printed: CHIMNEY CONE, reason: 'pp.166–167, "the
+        frustum of a cone was used atop the kiln"; Fig 6-50 draws its sides curving to the neck', value: cone-frustum,
+      ledger: [breda-bottle#117]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: bottle-foot, source: {src: f650, reason: the cone's wall from its foot, ledger: [breda-bottle#202]}}
+        z_to: {from: chimney.z_top, source: {src: f650, reason: the cone's wall to its top, ledger: [breda-bottle#203]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the chimney''s brick isn''t named (pp.166–168)'}
+            ledger: [breda-bottle#129]
+          thickness:
+            readings:
+            - {id: printed, status: printed, page: p.168, figure: Fig 6-53, printed: 9" WALLS IN CHIMNEY CONE, value: 9
+                in, taken: true, ledger: [breda-bottle#128]}
+            - id: at-foot
+              reason: 'Fig 6-50 draws the bottle about 190 in outside at its foot, its inside 150–155 in: a wall
+                about 18–20 in there, against the printed 9 in (g5-36)'
+              findings: [g5-36]
+              derive:
+                expr: (o - i) / 2
+                inputs:
+                  o: {least: 190 in, most: 191 in, src: f650s, reason: 'the outer faces at the foot, 184–187 and
+                      1231–1235 px at zoom 6 (g5-36)', ledger: [breda-bottle#127]}
+                  i: chimney.sections.foot.diameter
+  cone-holes:
+    says: the holes through the cone's foot, one behind each perimeter exit flue
+    source: {src: f653, reason: 'the holes go through the cone''s wall to the outside: the flames come out of
+        them (p.168; g5-36)', findings: [g5-36], ledger: [breda-bottle#136]}
+    kind: opening
+    role: {status: printed, page: p.168, figure: Fig 6-53, printed: CHIMNEY CONE HOLES, value: cone-hole, ledger: [breda-bottle#195]}
+    in: {part: chimney, face: wall, source: {status: printed, page: p.168, figure: Fig 6-53, printed: CHIMNEY
+          CONE HOLES 7" X 15", reason: 'in the cone''s wall at its foot (g5-36)', findings: [g5-36], ledger: [breda-bottle#135]}}
+    joins: [chimney, outside]
+    field_sources: {joins: {src: f653, reason: "through the cone's wall from inside it to the outside", ledger: [breda-bottle#136]}, serves: {"src": "f653", "ledger": ["breda-bottle#232"]}}
+    serves: [perimeter-exits]
+    shape:
+      not_given: {kind: not-printed, says: 'two sides printed, 7 × 15 in; the shape isn''t named'}
+    width: {status: printed, page: p.168, figure: Fig 6-53, printed: 7" X 15", value: 7 in, faces: clear, ledger: [
+        breda-bottle#131]}
+    height: {status: printed, page: p.168, figure: Fig 6-53, printed: 7" X 15", note: which is the height isn't
+        printed, value: 15 in, faces: clear, ledger: [breda-bottle#132]}
+    count: {status: printed, page: p.168, figure: Fig 6-53, printed: Corresponding to exit flues, same_as: perimeter-exits.count,
+      ledger: [breda-bottle#133]}
+    z_point: {src: f653, reason: 'at the cone''s foot; which point of the holes isn''t drawn', value: not-stated, ledger: [breda-bottle#196]}
+    z: {from: bottle-foot, source: {src: f653, reason: 'the holes through the cone''s foot (g5-36)', ledger: [breda-bottle#210]}}
+    behaviour: {status: printed, page: p.168, printed: The stoking interval is determined by the flames coming out
+        of the chimney cone holes, value: open-while-firing, ledger: [breda-bottle#139]}
+    pattern:
+      type: ring
+      radius:
+        readings:
+        - {id: drawn, src: f650s, reason: 'Fig 6-50''s CHIMNEY HOLES 162–163 in across on their centres (g5-36''s
+            readings at zoom 6)', findings: [g5-36], least: 81 in, most: 81.5 in, taken: true, ledger: [breda-bottle#137]}
+        - id: printed-pitch
+          reason: 'Fig 6-53''s 21 holes 7 in wide, 15 in apart (the arrow spans the solid wall between two): a
+            22 in pitch round a 462 in ring, 147 in across, where the 15" is drawn near the cone''s inner face
+            (g5-36)'
+          findings: [g5-36]
+          derive:
+            expr: n * (w + g) / (2 * pi)
+            inputs:
+              n: cone-holes.count
+              w: cone-holes.width
+              g: {value: 15 in, status: printed, page: p.168, figure: Fig 6-53, printed: 15" APART, ledger: [breda-bottle#134]}
+          ledger: [breda-bottle#138]
+      radius_to:
+        readings:
+        - {id: drawn, src: f650, reason: 'measured on their centres (g5-36)', value: centre, taken: true, ledger: [breda-bottle#197]}
+        - {id: printed-pitch, src: f653, reason: 'the 15" drawn near the cone''s inner face (g5-36)', value: inner-face, ledger: [breda-bottle#198]}
+      x_centre: {from: origin, source: {src: f653, reason: 'round the cone''s foot, on the kiln''s axis', ledger: [breda-bottle#209]}}
+      y_centre: {from: origin, source: {src: f653, reason: 'round the cone''s foot, on the kiln''s axis', ledger: [breda-bottle#209]}}
+      phase:
+        not_given: {kind: not-printed, says: 'cone holes'' staggered row phase offset isn''t printed in the text'}
+  cone-door:
+    says: a door in the cone, for cleaning the dome and repair
+    source: {src: f653, reason: a door drawn in the cone, ledger: [breda-bottle#199]}
+    kind: opening
+    role: {status: printed, page: p.168, figure: Fig 6-53, printed: DOOR - For cleaning dome and repair, value: door,
+      ledger: [breda-bottle#140]}
+    in:
+      part: chimney
+      face: wall
+      source: {src: f653, reason: in the cone's wall, ledger: ['breda-bottle#226']}
+    joins: [chimney, outside]
+    shape:
+      not_given: {kind: not-printed, says: 'cone door''s cross-sectional shape isn''t printed in the text'}
+    width:
+      not_given: {kind: not-printed, says: 'cone door''s width isn''t printed in the text'}
+      ledger: [breda-bottle#141]
+    height:
+      not_given: {kind: not-printed, says: 'cone door''s height isn''t printed in the text'}
+      ledger: [breda-bottle#141]
+    count: {src: f653, reason: one drawn, value: 1, ledger: [breda-bottle#199]}
+    bearing:
+      not_given: {kind: not-printed, says: 'its place round the cone isn''t given'}
+    field_sources: {"joins": {"src": "f653", "ledger": ["breda-bottle#233"]}}
+  door:
+    says: a tall door in the chamber wall
+    source: {status: drawing, page: p.167, figure: 'Figs 6-49, 6-50', drawn: 'a tall opening in the wall (the
+        photo and the exploded drawing)', ledger: [breda-bottle#200]}
+    kind: opening
+    role: {src: f650, reason: 'the chamber''s one tall opening, drawn in its wall', value: door, ledger: [breda-bottle#142]}
+    in:
+      part: chamber
+      face: wall
+      source: {src: f650, reason: in the chamber's round wall, ledger: ['breda-bottle#227']}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: drawn-unsized, says: a tall opening; its head isn't read}
+    width: {src: f650s, spread: 'not recorded: about 3½ ft on the 15''', value: 3.5 ft, faces: clear, ledger: [
+        breda-bottle#143]}
+    height: {src: f650s, reason: 'on the drawing''s verticals, which disagree with each other by 2×', least: 6
+        ft, most: 12 ft, faces: clear, question: door-size, ledger: [breda-bottle#144]}
+    count: {src: f650, reason: one door drawn, value: 1, ledger: [breda-bottle#200]}
+    bearing: {src: f650, reason: 'on the front, facing the viewer, directly over the firebox mouth (B4-82); the
+        bearing from +x towards +y', value: 180 degree, ledger: [breda-bottle#145]}
+    behaviour:
+      not_given: {kind: not-printed, says: its state while firing isn't printed}
+      ledger: [breda-bottle#146]
+    field_sources: {"joins": {"status": "drawing", "page": "p.167", "figure": "Figs 6-49, 6-50", "drawn": "a tall opening in the wall (the photo and the exploded drawing)", "ledger": ["breda-bottle#234"]}}
+  fuel:
+    says: chestnut slats
+    source: {status: printed, page: p.168, printed: The firing is done with chestnut slats 3ft (91cm) long, findings: [
+        g5-38], ledger: [breda-bottle#155]}
+    kind: fuel
+    fuel: {status: printed, page: p.168, printed: chestnut slats, value: wood, ledger: [breda-bottle#155]}
+    burns_in: [firebox]
+    form: {status: printed, page: p.168, printed: chestnut slats 3ft (91cm) long, value: chestnut slats 3ft (91cm)
+        long, ledger: [breda-bottle#156]}
+    species: {status: printed, page: p.168, printed: chestnut, note: 'Castanea sativa (kiln-fuelwood-by-region.md
+        [E2])', value: chestnut, ledger: [breda-bottle#158]}
+    unit:
+      length: {status: printed, page: p.168, printed: 3ft (91cm) long, value: 3 ft, ledger: [breda-bottle#157]}
+firing:
+  draft:
+    named: CIRCULAR UPDRAFT KILN
+    kinds: [up]
+    source: {status: printed, page: p.166, printed: CIRCULAR UPDRAFT KILN, ledger: [breda-bottle#2]}
+  atmosphere:
+    not_given: {kind: not-printed, says: 'not printed; p.168 reports overly reduced pots'}
+    ledger: [breda-bottle#172]
+  time: {status: printed, page: p.168, printed: The total earthenware firing takes about 10 hours, approx: true,
+    value: 10 h, ledger: [breda-bottle#149]}
+  stages:
+    preheat:
+      brings_up: [chamber]
+      fires: [firebox]
+      duration: {status: printed, page: p.168, printed: 'a slow preheating period of about 3 [?] hours', reading: uncertain,
+        approx: true, note: the digit is at the gutter, value: 3 h, ledger: [breda-bottle#150]}
+      says: a slow preheat
+      source: {status: printed, page: p.168, printed: a slow preheating period, ledger: ['breda-bottle#228']}
+    firing:
+      after: preheat
+      brings_up: [chamber]
+      fires: [firebox]
+      stoked_through: [mouth]
+      stoking:
+        interval: {status: printed, page: p.168, printed: building to a 4-minute-interval stoking rate at the end
+            of 7 hours, value: 4 min, ledger: [breda-bottle#151]}
+        says: the stoking builds to every 4 minutes by the end
+      says: stoked faster to the end, judged by the flames at the cone holes
+      source: {status: printed, page: p.168, printed: building to a 4-minute-interval stoking rate, ledger: ['breda-bottle#229']}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: owner, owner: top-estimate, least: '01', most: '2', basis: owner-band, series: not-stated,
+        ledger: [breda-bottle#170]}
+      purpose: {status: printed, page: 'pp.166, 168', printed: domestic earthenware, reason: 'p.168: "they use lead
+          glazes"', value: domestic earthenware with lead glazes, ledger: [breda-bottle#169]}
+  settings:
+    pots:
+      chamber: chamber
+      says: {status: printed, page: p.168, figure: Fig 6-52, printed: 'Pots must be stacked off the floor, leaving
+          a dead air space between the flues and the stacking', value: 'Pots must be stacked off the floor, leaving
+          a dead air space between the flues and the stacking', ledger: [breda-bottle#166]}
+      z_from:
+        not_given: {kind: not-printed, says: the setting's height off the floor isn't printed}
+        source: {status: printed, page: p.168, printed: stacked off the floor, reason: 'how far off the floor isn''t
+            printed', ledger: [breda-bottle#167]}
+      mass:
+        not_given: {kind: not-printed, says: 'not given; the record''s 2892–17708 kg was a density band times a
+            volume an engine traced, never a design''s input'}
+        ledger: [breda-bottle#168]
+  fuel:
+    per-firing:
+      fuel: fuel
+      amount: {status: owner, page: p.168, printed: some 2 tons, owner: wood-kg, note: the metric is cut at the
+          gutter; 2 short tons are 1814 kg, value: 1800 kg, ledger: [breda-bottle#159]}
+  observations:
+    cone-flames:
+      about: [cone-holes, firing]
+      says: {status: printed, page: p.168, figure: Fig 6-53, printed: 'When they suck in, stoke.', value: 'the stoking
+          interval is determined by the flames coming out of the chimney cone holes: when they suck in, stoke',
+        ledger: [breda-bottle#153]}
+    evenness:
+      about: [damper-blocks, centre-exits, perimeter-exits]
+      says: {status: printed, page: p.168, printed: Evenness of firing is controlled by damping and opening the exit
+          flues on top of the dome., value: evenness by damping and opening the exit flues on top of the dome,
+        ledger: [breda-bottle#154]}
+    seconds:
+      about: [chamber]
+      says: {status: printed, page: p.168, printed: 'There are a lot of overfired pots, underfired pots, overly reduced
+          pots (they use lead glazes) - in other words, a lot of seconds.', value: a lot of seconds, ledger: [
+          breda-bottle#173]}
+    rebuilt:
+      about: [firebox]
+      says: {status: printed, page: pp.166–167, printed: 'incorporate a grate, with an ash pit below, into the firebox
+          (Fig. 6-51). This improved the firing and the firing time.', value: 'at first no ash pit; the small firebox
+          choked; a cone chimney drew more but ash choked it again; the fix was a grate with an ash pit below',
+        ledger: [breda-bottle#174]}
+    equal-volumes:
+      about: [firebox]
+      says: {status: printed, page: p.167, printed: 'Note that the volume directly above and below the grate is equal,
+          a design factor that is critical', value: 'the volume directly above and below the grate is equal, a
+          design factor that is critical', ledger: [breda-bottle#176]}
+    replaced:
+      about: [chamber]
+      says: {status: printed, page: p.168, printed: Fig. 6-54 shows the new two-pad envelope kiln replacing the bottle
+          kiln., note: 'Fig 6-54 is a two-storey bottle kiln, not an envelope kiln (flagged)', value: replaced
+          by an envelope kiln, ledger: [breda-bottle#175]}
+questions:
+  inlets: {ask: 'Fig 6-51 (p.167): how many 4½ in inlet flues are there, and where? Its 27" runs from the
+      wall''s inner face to a flue line and its 18" on to the next, and it prints 27" APART twice.', record: the
+      owner's copy, findings: [g5-39]}
+  door-size: {ask: 'Fig 6-50 (p.167) draws a tall door in the chamber wall; how wide and how tall is it?',
+    record: the owner's copy}
+  built: {ask: 'p.166 prints "as recently as August 1979 the local clay supplier built a new bottle kiln" and, as a
+      separate sentence, "The kiln shown in Fig. 6-49 is located at Segra Pottery". Is the Segra Pottery kiln of Fig
+      6-49 the one the clay supplier built in 1979?', read: 'p.166 by the blind reader and the adjudicator (B5-40)',
+    meanwhile: 'the date and builder inferred for this kiln, not printed', record: 'the owner''s copy (oq-140)'}
+gaps:
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: none drawn; stoking is judged by the flames at the cone holes (p.168)
+  source: {src: f653, reason: the figures draw none, ledger: [breda-bottle#147]}
+- what: steps down into the ash pit
+  kind: none
+  says: 'none: the striped band running down from the firebox mouth''s foot is the grate drawn out, stopping
+    at the ash pit''s top edge (B4-80)'
+  source: {src: f650, reason: 'the grate''s cross bars continue the bars inside the mouth (B4-80)', ledger: [
+      breda-bottle#66]}
+not_modelled:
+- fact: 'the dome''s rise taken at a point of p.51''s band: its top, 45 in (3 in a foot), or its middle, 41¼ in (2¾
+    in a foot)'
+  why: 'nothing picks a point of the band (g5-39): choosing its top or its middle is no rule (R4-1), so the rise is
+    the band, its nominal not given'
+  limit: none
+  source: {status: assumed, rule: {key: p51-dome, meets: 'a dome over the 15 ft chamber', on: [dome]}, reason: the top or the middle of the band, findings: [g5-39], ledger: [
+      breda-bottle#20, breda-bottle#21]}
+- fact: 'Fig 6-51''s inlet flue lines: 27" from the wall''s inner face to a line, 18" on to the next, 27" APART
+    printed twice, and two 2" marks over the lines'
+  why: 'rings or rows, their count and which lines are the inlet flues aren''t read (the owner''s question,
+    inlets); what the 2" marks measure isn''t said: so no pattern is entered'
+  limit: none
+  source: {status: printed, page: p.167, figure: Fig 6-51, printed: 27" APART, findings: [g5-39], ledger: [breda-bottle#80,
+      breda-bottle#81, breda-bottle#82, breda-bottle#83]}
+- fact: 'the firer damps and opens the exit flues through the firing for evenness (p.168), the perimeter flues''
+    damper blocks "For controlling firing" (Fig 6-53)'
+  why: 'a state says how far an opening stands open; a setting the firer varies is a choice, never a band, and
+    the book gives no setting; which flues p.168 means, the dome''s or the perimeter''s, isn''t said'
+  limit: none
+  source: {status: printed, page: p.168, printed: damping and opening the exit flues on top of the dome, ledger: [
+      breda-bottle#104, breda-bottle#116]}
+- fact: 'the firebox is sealed at the end of the firing, the coals and ashes first cleaned out of the pit, "Otherwise,
+    the metal grate bars will deform and oxidize when the firebox is sealed" (p.168)'
+  why: 'which openings sealing closes (the mouth, the ash pit''s way in) isn''t said, so no opening''s state
+    is entered'
+  limit: none
+  source: {status: printed, page: p.168, printed: when the firebox is sealed, ledger: [breda-bottle#69]}
+- fact: 'the 4-minute stoking is reached "at the end of 7 hours" (p.168)'
+  why: 'whether from the start or from the preheat''s end isn''t said (3 + 7 is the 10 h firing), so no moment
+    is entered; the interval is the stage''s'
+  limit: none
+  source: {status: printed, page: p.168, printed: at the end of 7 hours, ledger: [breda-bottle#152]}
+- fact: 'the wood''s moisture, heating value and composition (carbon, hydrogen, oxygen, ash) as research gives
+    them for deciduous wood'
+  why: 'a fuel''s properties nobody prints come from the fuel library''s entry, cited, never copied into a
+    design (B1); the library holds no wood entry yet'
+  limit: engine
+  source: {status: printed, page: p.168, printed: The firing is done with chestnut slats 3ft (91cm) long, ledger: [
+      breda-bottle#160, breda-bottle#161, breda-bottle#162, breda-bottle#163, breda-bottle#164, breda-bottle#165]}
+- fact: 'the owner''s cone band in degrees, 2046–2088 °F by Orton''s self-supporting cones at 60 °C an hour'
+  why: 'the target is the owner''s cone; its temperature is Orton''s chart read for it, a conversion, not a
+    second target'
+  limit: none
+  source: {status: owner, owner: top-estimate, ledger: [breda-bottle#171]}
+- fact: 'the 8 dome flues'' ring as the record states its spread, 36–59 in'
+  why: 'the design derives the 8''s ring from the share, 0.50–0.70, and the 21''s ring the record settles,
+    69½–75 in: 34¾–52½ in; the record''s 36–59 in is the share on the earlier 72–84 in'
+  limit: none
+  source: {src: dome-share, findings: [g5-adv-3], ledger: [breda-bottle#114]}

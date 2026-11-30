@@ -1,0 +1,79 @@
+# A wood fast-fire downdraft template: Olsen's fast-fire kiln (pp.139–143, 204, 309) as the
+# reference design fast-fire enters it, each value taken from it with its source (follows), and the
+# values each user sets marked as inputs. Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/template-wood-fast-fire.tsv. Comments are pointers only; the record is the data.
+schema: 2
+name: Wood fast-fire downdraft (template)
+mode: user
+follows: fast-fire
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice. Cite Olsen''s fast-fire kiln, p.139, to cone 10 in 3.5 h',
+    kind: instruction}
+firing:
+  target_time: {status: proposed, run: 'the template''s starting value, the user''s to change: Olsen''s fast-fire, cone
+      10 in 3½ h (p.139), cited as the owner asks', owner: firing-choice, value: 3.5 h, input: optional, ledger: [template-wood-fast-fire#61]}
+  settings:
+    ware:
+      chamber: chamber
+      shelves:
+        length: {status: printed, page: p.139, figure: Fig 5-35, printed: 12" X 24" X 1 SHELVES, value: 24 in, ledger: [fast-fire#35]}
+        width: {status: printed, page: p.139, figure: Fig 5-35, printed: 12" X 24" X 1 SHELVES, value: 12 in, ledger: [fast-fire#34]}
+        thickness: {status: printed, page: p.139, figure: Fig 5-35, printed: 12" X 24" X 1 SHELVES, value: 1 in, ledger: [fast-fire#36]}
+        material:
+          not_given: {kind: not-printed}
+          ledger: [fast-fire#227]
+        per_layer:
+          not_given: {kind: not-printed}
+          ledger: [fast-fire#227]
+        layers:
+          not_given: {kind: not-printed}
+          ledger: [fast-fire#227]
+        gap: {status: printed, page: p.142, printed: Leave a 1in. (2.5cm) gap between them and at the back, value: 1 in, ledger: [
+            fast-fire#41]}
+      clearances:
+        left: {status: printed, page: p.142, printed: leaving a 4½in (11.5cm) space on both sides of the shelves, value: 4.5 in,
+          ledger: [fast-fire#37]}
+        right: {status: printed, page: p.142, printed: leaving a 4½in (11.5cm) space on both sides of the shelves, value: 4.5
+            in, ledger: [fast-fire#37]}
+        front:
+          readings:
+          - {id: p142, taken: true, status: printed, page: p.142, printed: (this area is for the inlet flues) and in front, value: 4.5
+              in, ledger: [fast-fire#37]}
+          - {id: fig-5-43, status: drawing, page: p.141, figure: Fig 5-43, drawn: 4½"-5" at the shelves' front, least: 4.5 in,
+            most: 5 in, ledger: [fast-fire#38]}
+          - {id: p151, status: printed, page: p.151, printed: 4in., value: 4 in, ledger: [fast-fire#39]}
+        back: {status: printed, page: p.142, printed: Leave a 1in. (2.5cm) gap between them and at the back, value: 1 in, ledger: [
+            fast-fire#40]}
+      rests_on: [bag-left, bag-right]
+      field_sources:
+        rests_on: {src: p141-bagwall, ledger: [fast-fire#42]}
+      volume: {status: printed, page: p.140, printed: is a 12 to 16cu.ft kiln (0.34 to 0.45m³), least: 12 ft ** 3, most: 16
+          ft ** 3, basis: printed-range, ledger: [fast-fire#51]}
+      volume_is: {status: printed, page: p.140, printed: is a 12 to 16cu.ft kiln, value: not-stated, ledger: [fast-fire#228]}
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and shelf load isn''t given; the tool works the setting''s mass out
+            from its own volume'}
+        ledger: [fast-fire#43, fast-fire#153]
+      ware_ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+          from 0 up, 7 by default from the author''s typical 6–8', value: 7, input: optional, accepts: {least: 0}, ledger: [
+          template-wood-fast-fire#60]}
+site:
+  coldest:
+    input: optional
+    not_given: {kind: undecided, says: 'the coldest day each user fires on, theirs to set'}
+    ledger: [template-wood-fast-fire#62]
+  wood_price:
+    input: required
+    not_given: {kind: undecided, says: 'each user''s own price for wood: no default'}
+    ledger: [template-wood-fast-fire#63]
+  wood:
+    species:
+      input: optional
+      not_given: {kind: undecided, says: 'the user''s own wood: its species, theirs to set; the book''s is "wood of any
+          kind" (p.139)'}
+      ledger: [template-wood-fast-fire#64]
+    moisture:
+      input: optional
+      not_given: {kind: undecided, says: 'the user''s own wood: its moisture, theirs to set'}
+      ledger: [template-wood-fast-fire#65]

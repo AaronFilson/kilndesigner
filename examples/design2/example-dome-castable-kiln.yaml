@@ -1,0 +1,243 @@
+# A cone 10 down-draft under a cast sail dome: an example a user starts from, in the design format of
+# ADR 0018 (user mode). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/example-dome-castable-kiln.tsv, each value citing its row: a sphere through the chamber's
+# top corners, cast in insulating castable under 2 in of blanket (g8-adv-6), on insulating firebrick
+# walls; burners in the left wall, four round spy holes the tool places, the exit flue at the back. Its
+# sizes, walls, floor, burners' wall and spy holes are starting values for the user to change, not from
+# a source (g8-31); the dome's rise is p.51's band on its span, two spans read (g8-32); its cast shell
+# p.59's 4½ in for small domes (g8-3, conflicts.yaml settled; oq-91); its site the author's, borrowed
+# (g8-26); the cylinders and the exit flue are the tool's to find (A5). Comments are pointers only.
+schema: 2
+name: Dome down-draft, cone 10
+mode: user
+frame:
+  origin: on the centre line, at the inside face of the front wall (the door's), at the floor's top
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: the bricked door in the front wall; the burners fire through the left wall
+  front_is: loading-end
+sources:
+  start:
+    status: proposed
+    run: 'the example''s starting values, written for the user to change: a starting size, not from a source'
+    findings: [g8-31]
+answers:
+  flue-ratio: {record: '10-29-26.md, the user''s guidance', date: 2026-10-29, words: 'A gas kiln''s inlet (burner
+      port) and outlet (exit flue) areas are about 1:1 (p.151, p.78, p.236, p.174)', kind: instruction}
+rules:
+  p51-dome:
+    page: p.51
+    words: The rule of thumb for the rise of domes and crowns is 2½ to 3in. per foot of span (6.3 to 7.6cm per 30.5cm
+      of span)
+    condition: a dome's or a crown's rise, over its span
+    least: 2.5 in/ft
+    most: 3 in/ft
+  p59-small:
+    page: p.59
+    words: For small [...], a 11.5cm (4½in.) thickness is adequate.
+    condition: a small cast dome
+constants:
+  p51-rise:
+    least: 2.5 in/ft
+    most: 3 in/ft
+    status: assumed
+    rule: {key: p51-dome, meets: 'a cast sail dome''s rise over its span; the book doesn''t say which span a dome on a
+        rectangle takes (g8-32), so each reading names its own'}
+datums:
+  floor: {axis: z, is: the floor's top, at: origin}
+  springline:
+    axis: z
+    is: the dome's springing on the four walls
+    at: {from: floor, by: {src: start, value: 36 in, ledger: ['example-dome-castable-kiln#4']}}
+parts:
+  chamber:
+    says: the ware chamber under the dome
+    kind: chamber
+    plan: rectangle
+    length: {src: start, value: 36 in, faces: inside, ledger: ['example-dome-castable-kiln#3']}
+    width: {src: start, value: 30 in, faces: inside, ledger: ['example-dome-castable-kiln#2']}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: what the kiln stands on isn't given}
+      lining:
+        layers:
+        - material: {src: start, value: ifb-jm26, ledger: ['example-dome-castable-kiln#18']}
+          library: {src: start, value: ifb-jm26, ledger: ['example-dome-castable-kiln#18']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-dome-castable-kiln#19']}
+        - material: {src: start, value: ifb-k23, ledger: ['example-dome-castable-kiln#20']}
+          library: {src: start, value: ifb-k23, ledger: ['example-dome-castable-kiln#20']}
+          thickness: {src: start, value: 2.5 in, ledger: ['example-dome-castable-kiln#21']}
+    walls:
+      all:
+        faces: [all]
+        layers:
+        - material: {src: start, value: ifb-jm26, ledger: ['example-dome-castable-kiln#12']}
+          library: {src: start, value: ifb-jm26, ledger: ['example-dome-castable-kiln#12']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-dome-castable-kiln#13']}
+        - material: {src: start, value: ifb-k23, ledger: ['example-dome-castable-kiln#14']}
+          library: {src: start, value: ifb-k23, ledger: ['example-dome-castable-kiln#14']}
+          thickness: {src: start, value: 2.5 in, ledger: ['example-dome-castable-kiln#15']}
+        - material: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-dome-castable-kiln#16']}
+          library: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-dome-castable-kiln#16']}
+          thickness: {src: start, value: 1 in, ledger: ['example-dome-castable-kiln#17']}
+  roof:
+    says: the cast sail dome, a sphere through the chamber's top corners
+    kind: roof
+    over: [chamber]
+    form: {status: user, value: dome, ledger: ['example-dome-castable-kiln#5']}
+    profile:
+      name: {status: user, value: sail-dome, ledger: ['example-dome-castable-kiln#6']}
+    springings:
+      front: {face: front, z: springline}
+      back: {face: back, z: springline}
+      left: {face: left, z: springline}
+      right: {face: right, z: springline}
+    rise:
+      readings:
+      - id: depth
+        taken: true
+        status: derived
+        derive:
+          expr: k * l
+          inputs: {k: constants.p51-rise, l: chamber.length}
+          rule: p.51's 2½ to 3 in a foot of span, on the 36 in depth
+        findings: [g8-32]
+        ledger: ['example-dome-castable-kiln#7']
+      - id: diagonal
+        status: derived
+        derive:
+          expr: k * sqrt(w ** 2 + l ** 2)
+          inputs: {k: constants.p51-rise, w: chamber.width, l: chamber.length}
+          rule: p.51's 2½ to 3 in a foot of span, on the chamber's diagonal, the span a sphere through its top corners
+            rises over
+        findings: [g8-32]
+        ledger: ['example-dome-castable-kiln#8']
+    lining:
+      layers:
+      - material: {status: user, value: kast-o-lite-30-li-plus, ledger: ['example-dome-castable-kiln#22']}
+        library: {status: user, value: kast-o-lite-30-li-plus, ledger: ['example-dome-castable-kiln#22']}
+        thickness:
+          status: assumed
+          rule: {key: p59-small, meets: 'a cast dome 30 × 36 in across, far under the 10–12 ft p.59 gives its 6 in for
+              (the owner''s reading of p.59); the ''small'' bound itself is unread (oq-91)'}
+          findings: [g8-3]
+          ledger: ['example-dome-castable-kiln#23']
+          value: 4.5 in
+          question: small-dome
+        construction: cast
+      - material: {status: user, value: kaowool-blanket-8pcf, ledger: ['example-dome-castable-kiln#24']}
+        library: {status: user, value: kaowool-blanket-8pcf, ledger: ['example-dome-castable-kiln#24']}
+        thickness: {status: user, value: 2 in, ledger: ['example-dome-castable-kiln#25']}
+  door:
+    says: the door in the front wall, bricked for each firing
+    kind: opening
+    role: {status: user, value: door, ledger: ['example-dome-castable-kiln#9']}
+    in:
+      part: chamber
+      face: front
+      field_sources:
+        face: {status: user, ledger: ['example-dome-castable-kiln#10']}
+    closure: {status: user, value: bricked, ledger: ['example-dome-castable-kiln#11']}
+  burner-ports:
+    says: the burners' ports in the left wall, not placed along it (the tool places them)
+    kind: opening
+    role: burner-port
+    in:
+      part: chamber
+      face: left
+      field_sources:
+        face: {src: start, ledger: ['example-dome-castable-kiln#28']}
+  burners:
+    says: venturi burners firing through the left wall
+    kind: burners
+    fires: chamber
+    type: {status: user, value: venturi, ledger: ['example-dome-castable-kiln#27']}
+    ports: [burner-ports]
+    fuel: propane
+    supply: cylinders
+  spy-holes:
+    says: four round spy holes, not placed (the tool places them, c4-11)
+    kind: opening
+    role: spy-hole
+    in:
+      not_given: {kind: undecided, says: the example doesn't place them; the tool places them}
+    shape: circle
+    count: {src: start, value: 4, ledger: ['example-dome-castable-kiln#34']}
+    diameter: {src: start, value: 2 in, ledger: ['example-dome-castable-kiln#35']}
+  propane:
+    says: the burners' gas, propane
+    kind: fuel
+    fuel: {status: inferred, evidence: ['example-dome-castable-kiln#29', 'example-dome-castable-kiln#38'], value: propane,
+      ledger: ['example-dome-castable-kiln#41']}
+    burns_in: [chamber]
+  cylinders:
+    says: propane cylinders, as many as the tool's supply check finds
+    kind: gas-supply
+    form: {status: user, value: cylinders, ledger: ['example-dome-castable-kiln#29']}
+    fuel: propane
+    count:
+      solve:
+        rule: 'the tool''s propane supply check: cylinders added until their vaporisation keeps up with the
+          burners'' peak demand on the site''s coldest firing day'
+        on: [site.coldest]
+        until: the cold-day check passes
+      ledger: ['example-dome-castable-kiln#30']
+  exit-flue:
+    says: the exit flue in the back wall, sized by the tool
+    kind: opening
+    role: exit-flue
+    in:
+      part: chamber
+      face: back
+      field_sources:
+        face: {status: user, ledger: ['example-dome-castable-kiln#33']}
+    area:
+      solve:
+        rule: the exit flue's area about 1:1 with the burner ports' (Olsen p.151, p.236)
+        page: p.151, p.236
+        on: [burners.count]
+        owner: flue-ratio
+  shell:
+    kind: shell
+    covers: [chamber, roof]
+    finish: {status: user, value: painted, ledger: ['example-dome-castable-kiln#26']}
+firing:
+  draft:
+    kinds: [down]
+    field_sources:
+      kinds: {status: user, ledger: ['example-dome-castable-kiln#32']}
+  atmosphere: {status: user, value: reduction, ledger: ['example-dome-castable-kiln#31']}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: user, value: '10', ledger: ['example-dome-castable-kiln#1']}
+questions:
+  small-dome:
+    ask: 'p.59, the castable-dome paragraph: what dome size does "For small ..., a 11.5cm (4½in.) thickness is adequate"
+      apply to? The 30 × 36 in dome takes its 4½ in meanwhile; the 6 in is for domes 10 to 12 ft across (the
+      owner''s reading).'
+    record: oq-91
+    findings: [g8-3]
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'the site''s usual air temperature isn''t recorded: the schema''s 70 °F
+        applies meanwhile'}
+    findings: [g8-26]
+    ledger: ['example-dome-castable-kiln#36']
+  coldest:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.coldest, value: 20 °F, why: 'the author''s site, attributed
+        (g8-26): the owner''s coldest firing day for his own kiln'}
+    findings: [g8-26]
+    ledger: ['example-dome-castable-kiln#37']
+    value: 20 °F
+  propane_price:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.propane_price, value: 3.5 $ / gal, why: 'the author''s site,
+        attributed (g8-26): the owner''s propane price for his own kiln'}
+    findings: [g8-26]
+    ledger: ['example-dome-castable-kiln#38']
+    value: 3.5 $ / gal

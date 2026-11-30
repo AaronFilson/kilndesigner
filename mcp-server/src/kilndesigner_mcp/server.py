@@ -153,6 +153,8 @@ def list_examples() -> dict[str, Any]:
         return {"examples": [], "note": "No examples folder here (set KILNDESIGNER_EXAMPLES)."}
     out: list[dict[str, str]] = []
     for path in sorted(folder.rglob("*.yaml")):
+        if "design2" in path.relative_to(folder).parts:
+            continue  # the design format of ADR 0018 (proposed), which this server doesn't read
         name = path.relative_to(folder).with_suffix("").as_posix()
         out.append({"name": name, "kiln": parse_design(path.read_text(encoding="utf-8")).name})
     return {"examples": out}

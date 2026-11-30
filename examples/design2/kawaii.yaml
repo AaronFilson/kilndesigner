@@ -1,0 +1,4440 @@
+# The Kawaii climbing kiln, 1984 (Olsen, The Kiln Book, 4th ed., pp.96–97 and pp.200–201: Figs 4-45 to
+# 4-48, its dogi the Bidai kiln's firebox of Fig 8-7, duplicated), in the design format of ADR 0018.
+# Entered in Phase 4 (2026-11-24) from its fact ledger, ledgers/c1/kawaii.tsv: each value cites its row.
+# Comments are pointers only; the record is the data.
+schema: 2
+name: Kawaii climbing kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.96–97, pp.200–201
+  figures:
+  - Fig 4-36
+  - Fig 4-45
+  - Fig 4-46
+  - Fig 4-47
+  - Fig 4-48
+  - Fig 8-7
+  kiln: kawaii
+  built:
+    status: printed
+    page: p.96
+    printed: In the spring of 1984 Takichi Kawaii (1908–89) built a Kyoto-style four-chamber kiln [...] in the 
+      country outside of Kyoto
+    reason: who built it, when and where, one text
+    value: Takichi Kawaii (1908–89), spring 1984, in the country outside of Kyoto
+    ledger:
+    - kawaii#1
+    - kawaii#2
+    - kawaii#205
+  related:
+  - kiln: bidai
+    how: plan-of
+    source:
+      status: printed
+      page: p.97
+      printed: almost exactly
+      approx: true
+      reason: the Kawaii kiln's floor plan is almost exactly the Bidai kiln's
+      ledger:
+      - kawaii#4
+frame:
+  origin: On the kiln's centre line (y = 0); x = 0 at the first chamber's front inside face, behind the wall it 
+    shares with the dogi; z = 0 at the dogi's foundation, its ash pit's floor, from which Fig 8-7's 20" and 42" 
+    rise (the Bidai firebox, duplicated for this kiln, p.200).
+  zero:
+    x: chamber-1.front
+    y: chamber-1.y_centre
+    z: pit-floor
+  front: The dogi's mouth before the first chamber; the draft runs up through the four chambers to the chimney 
+    behind the fourth.
+  front_is: firing-end
+  book_names:
+  - book: 7ft wide
+    frame: 'y: each chamber''s width, across the kiln'
+    source:
+      status: assumed
+      page: p.97
+      borrowed:
+        kiln: bidai
+        path: chamber-1.width
+        value: 73 in
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s, whose chambers'' 73 in runs across the kiln (Fig
+          4-36)'
+      ledger:
+      - kawaii#6
+  - book: 4ft deep
+    frame: 'x: each chamber''s length, along the draft'
+    source:
+      status: assumed
+      page: p.97
+      borrowed:
+        kiln: bidai
+        path: chamber-1.length
+        value: 42 in
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s, whose chambers'' 36–46 in run along the draft (Fig
+          4-36)'
+      ledger:
+      - kawaii#7
+climb:
+  status: derived
+  derive:
+    expr: s / (l + t)
+    inputs:
+      s: floor-2.at.by
+      l: chamber-1.length
+      t: wall-1-2.lining.thickness
+  reason: 'the floors'' printed 12 to 15 in step over a chamber''s 4 ft and the 12 in wall between two chambers: 20–25
+    %, 11.3–14.0°'
+  findings:
+  - g1-29
+  ledger:
+  - kawaii#29
+sources:
+  four:
+    status: printed
+    page: pp.96–97
+    printed: four chambers
+  duplicated:
+    status: printed
+    page: p.200
+    printed: This firebox was also duplicated in constructing the Kawaii kiln in Chapter 4
+  dogi-tall:
+    status: printed
+    page: p.97
+    printed: The dogi (firebox) is 5ft (152cm) tall
+  tatami:
+    status: printed
+    page: p.97
+    printed: Tatami mat bricks were used in the arches and the firebox
+  plaster:
+    status: printed
+    page: p.97
+    figure: Fig 4-45
+    printed: before earth mix plastering
+  step:
+    status: printed
+    page: p.97
+    printed: 12 to 15in. (30.5 x 38cm)
+  p97-bars:
+    status: printed
+    page: p.97
+    printed: 18 to 24in. (46 to 61cm) [grate]-bar length to span over the ash pit onto the firebox mound
+  side-holes:
+    status: printed
+    page: p.97
+    reading: uncertain
+    printed: two extra stoke holes on the dogi's sides
+  flues-size:
+    status: printed
+    page: p.97
+    printed: 7 x 10
+  exits-size:
+    status: printed
+    page: p.97
+    printed: 9 x 10
+  exits-alike:
+    status: printed
+    page: p.97
+    figure: Fig 4-48
+    printed: exit flues are the same in each chamber
+  door-bricking:
+    status: printed
+    page: p.97
+    figure: Fig 4-46
+    printed: The second chamber, with a stoke hole built into the door bricking
+  bracing:
+    status: printed
+    page: p.97
+    printed: Notice [the] bracing on the dogi and front chamber to support the outward thrust of [the] weight of 
+      the arch. This bracing is a must on all similar chamber kilns.
+  f87-air:
+    status: printed
+    page: p.201
+    figure: Fig 8-7
+    printed: AIR
+  f87-flues:
+    status: printed
+    page: p.201
+    figure: Fig 8-7
+    printed: 6 FLUES
+  f87-wall:
+    status: printed
+    page: p.201
+    figure: Fig 8-7
+    printed: FIREBOX WALL 9½-10" thick
+  f87-plan:
+    status: drawing
+    page: p.201
+    figure: Fig 8-7
+    drawn: 'the duplicated firebox''s plan: the semicircular front, the fanned bars over the ash pit, the shaped ground
+      behind them'
+  f87-side:
+    status: drawing
+    page: p.201
+    figure: Fig 8-7
+    drawn: the duplicated firebox's side view, its heights from the FOUNDATION
+  scale-87:
+    status: scaled
+    page: p.201
+    figure: Fig 8-7
+    against:
+    - firebox.grate.length
+    - firebox.length
+    spread: scaled on the plan's printed 14" and on the 14" and 26" together, which give the plan two scales 
+      (g1-15)
+answers:
+  covered:
+    record: 11-17-26-inputs.md §3
+    date: 2026-11-17
+    words: stoke holes are covered after each stoking. They aren't left open.
+  mouth-states:
+    record: 11-17-26-inputs.md §2
+    date: 2026-11-17
+    words: 'It varies by kiln, so the fire mouth is modelled in all three states: open, partly open and closed.'
+    kind: instruction
+  flues:
+    record: the owner's answers of 2026-11-27 (P5-c1a-03)
+    date: '2026-11-27'
+    words: 7 x 10"; Kawaii and Bidai are the same in floor plan, not all dimensions
+  ash-pit:
+    record: the owner's answers of 2026-11-27 (P5-c1a-05)
+    date: '2026-11-27'
+    words: 37" (read in the printed copy); they are the width, at the inner and outer edge
+  inside-sizes:
+    record: the owner's answers of 2026-11-27 (P5-c1a-06)
+    date: '2026-11-27'
+    words: Inside sizes
+  not-changed:
+    record: the owner's answers of 2026-11-27 (P5-c1a-11)
+    date: '2026-11-27'
+    words: '"had not changed" (read in the printed copy)'
+  rule-6:
+    record: 11-17-26-inputs.md §1
+    date: '2026-11-17'
+    words: "Where the part isn't shown at all, take the large side of Principle 6: ¼ of the chamber's width, not a ¼–⅕
+      band."
+    kind: instruction
+    about: [chimney.sections.foot.width, chimney.sections.foot.depth]
+rules:
+  p296-rise:
+    page: p.296
+    words: I have used, as do most chamber kiln builders, a rise of 4 to 6in. per foot of span (1 in 3 to 1 in 2), 
+      with a span of 4 to 8ft (122 to 244cm).
+    condition: a chamber kiln's arch spanning 4 to 8 ft
+    least: 4 in/ft
+    most: 6 in/ft
+  p99-wall:
+    page: p.99
+    words: The average climbing chamber kiln wall is 9 to 10in. (23 to 25cm) thick
+    condition: a climbing chamber kiln's wall
+    least: 9 in
+    most: 10 in
+  fuel-research:
+    page: kiln-fuels.md §5
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile
+      range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s
+      outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either
+      class; its moisture by its place''s driest month'
+  region-kyoto:
+    page: kiln-fuelwood-by-region.md, [K1] p.17
+    words: 燃料の松割木の準備がおわれば、窯焚き開始である (once the fuel, split pine, is ready, the firing starts)
+    condition: Kyoto's climbing kilns
+datums:
+  pit-floor:
+    axis: z
+    is: the dogi's foundation, its ash pit's floor, from which Fig 8-7's heights rise
+    at: origin
+    source:
+      src: f87-side
+      drawn: the ash pit's floor on the FOUNDATION, the line the side view's heights rise from
+      ledger:
+      - kawaii#54
+  floor-1:
+    axis: z
+    is: the first chamber's floor, the floor of the flues into it
+    at:
+      from: pit-floor
+      by:
+        status: printed
+        page: p.201
+        figure: Fig 8-7
+        printed: 42"
+        reason: from the foundation to the floor of the flues into the first chamber (Fig 4-36 prints the same 42" 
+          for the Bidai kiln)
+        value: 42 in
+        findings:
+        - g1-adv-9
+        ledger:
+        - kawaii#47
+        - kawaii#55
+    source:
+      src: f87-side
+      drawn: the first chamber's floor, level with the flues' bottom
+      ledger: [kawaii#298]
+  floor-2:
+    axis: z
+    is: the second chamber's floor, a step up from the first
+    at:
+      from: floor-1
+      by:
+        src: step
+        least: 12 in
+        most: 15 in
+        basis: printed-range
+        ledger:
+        - kawaii#27
+    source:
+      src: step
+      ledger: [kawaii#299]
+  floor-3:
+    axis: z
+    is: the third chamber's floor, a step up from the second
+    at:
+      from: floor-2
+      by:
+        src: step
+        least: 12 in
+        most: 15 in
+        basis: printed-range
+        ledger:
+        - kawaii#27
+    source:
+      src: step
+      ledger: [kawaii#300]
+  floor-4:
+    axis: z
+    is: the fourth chamber's floor, a step up from the third
+    at:
+      from: floor-3
+      by:
+        src: step
+        least: 12 in
+        most: 15 in
+        basis: printed-range
+        ledger:
+        - kawaii#27
+    source:
+      src: step
+      ledger: [kawaii#301]
+  springline-1:
+    axis: z
+    is: the first chamber's springline, where its arch springs from the front and back walls
+    at:
+      from: floor-1
+      by:
+        derive:
+          expr: c - r
+          inputs:
+            c: roof-1.z_crown.by
+            r: roof-1.rise
+        reason: the printed crown less the arch's rise
+        ledger:
+        - kawaii#13
+    source:
+      status: inferred
+      evidence: [roof-1.z_crown, roof-1.rise]
+      reason: the crown less the rise
+      ledger:
+      - kawaii#305
+  springline-2:
+    axis: z
+    is: the second chamber's springline
+    at:
+      from: floor-2
+      by:
+        derive:
+          expr: c - r
+          inputs:
+            c: roof-2.z_crown.by
+            r: roof-2.rise
+        reason: the printed crown less the arch's rise
+        ledger:
+        - kawaii#13
+    source:
+      status: inferred
+      evidence: [roof-2.z_crown, roof-2.rise]
+      reason: the crown less the rise
+      ledger:
+      - kawaii#305
+  springline-3:
+    axis: z
+    is: the third chamber's springline
+    at:
+      from: floor-3
+      by:
+        derive:
+          expr: c - r
+          inputs:
+            c: roof-3.z_crown.by
+            r: roof-3.rise
+        reason: the printed crown less the arch's rise
+        ledger:
+        - kawaii#13
+    source:
+      status: inferred
+      evidence: [roof-3.z_crown, roof-3.rise]
+      reason: the crown less the rise
+      ledger:
+      - kawaii#305
+  springline-4:
+    axis: z
+    is: the fourth chamber's springline
+    at:
+      from: floor-4
+      by:
+        derive:
+          expr: c - r
+          inputs:
+            c: roof-4.z_crown.by
+            r: roof-4.rise
+        reason: the printed crown less the arch's rise
+        ledger:
+        - kawaii#13
+    source:
+      status: inferred
+      evidence: [roof-4.z_crown, roof-4.rise]
+      reason: the crown less the rise
+      ledger:
+      - kawaii#305
+  fb-back:
+    axis: x
+    is: the dogi's back, the first chamber wall's front face, where the firebox's inside length ends
+    at:
+      from: chamber-1.front
+      by:
+        not_given:
+          kind: not-printed
+          says: the wall between the dogi and the first chamber isn't sized, so where the dogi ends before the 
+            chamber isn't given
+    source:
+      src: f87-plan
+      drawn: the FIRST CHAMBER WALL, where the plan's 26" ends
+      ledger: [kawaii#302]
+  pit-back:
+    axis: x
+    is: the ash pit's back, the retaining wall the grate bars rest on
+    at:
+      from: firebox.front
+      by:
+        derive:
+          expr: l
+          inputs:
+            l: firebox.ash_pit.length
+        reason: the ash pit's length from the front wall's inside face
+        measured: level
+    source:
+      src: f87-side
+      drawn: the hatched retaining wall at the ash pit's back
+      ledger: [kawaii#303]
+  fb-springline:
+    axis: z
+    is: where the dogi's walls arch over
+    at:
+      from: pit-floor
+      by:
+        status: printed
+        page: p.201
+        figure: Fig 8-7
+        printed: 40" of perpendicular wall around before arching over
+        value: 40 in
+        ledger:
+        - kawaii#131
+    source:
+      src: f87-side
+      drawn: the upright wall around the firebox arching over at its top
+      ledger: [kawaii#304]
+parts:
+  chamber-1:
+    says: the first chamber
+    source:
+      src: four
+      ledger:
+      - kawaii#3
+      - kawaii#149
+    kind: chamber
+    plan:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: chamber-1.plan
+        value: rectangle
+        why: 'p.97: the Kawaii kiln''s floor plan almost exactly the Bidai kiln''s, whose chambers have straight side
+          walls between front and back walls'
+      value: rectangle
+      ledger:
+      - kawaii#122
+    length:
+      status: owner
+      owner: inside-sizes
+      reason: p.97's '4ft deep', inside (the owner)
+      value: 4 ft
+      faces: inside
+      measured: level
+      ledger: [kawaii#8]
+    width:
+      status: owner
+      owner: inside-sizes
+      reason: p.97's '7ft wide', inside (the owner)
+      value: 7 ft
+      faces: inside
+      ledger: [kawaii#5]
+    x_from: origin
+    y_centre:
+      from: origin
+      source:
+        ledger: ['kawaii#216']
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: chamber-1.y_centre
+          value: origin
+          why: the floor plan almost exactly the Bidai kiln's, its chambers on one long axis
+    floor:
+      stretches:
+        floor:
+          z: floor-1
+          z_end: floor-1
+          says: level, the next chamber's a step up
+          source:
+            ledger: ['kawaii#217']
+            src: step
+            reason: the floors step from chamber to chamber
+      surface:
+        not_given:
+          kind: not-printed
+          says: the floors' surface isn't described
+      below:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the chambers stepping up the ground
+        value: ground
+        ledger: [kawaii#30]
+      lining:
+        not_given:
+          kind: not-printed
+          says: no floor brick or thickness is given
+    walls:
+      sides:
+        faces:
+        - left
+        - right
+        z_from:
+          from: floor-1
+          source:
+            ledger: ['kawaii#218']
+            status: drawing
+            page: p.97
+            figure: Figs 4-45, 4-46
+            drawn: the side walls from the floor
+        z_to:
+          from: roof-1.z_crown
+          source:
+            ledger: ['kawaii#219']
+            status: drawing
+            page: p.97
+            figure: Figs 4-45, 4-46
+            drawn: the side walls rising under the arch to its crown
+        layers:
+        - material:
+            not_given:
+              kind: not-printed
+              says: no brick is named for the walls; the book names the tatami-mat bricks of the arches and the 
+                dogi
+            ledger:
+            - kawaii#23
+          library:
+            not_given:
+              kind: not-printed
+              says: 'the walls'' brick isn''t named, and p.18''s intermediate brick is for a potter who works at cone
+                10, a cone the book doesn''t give this kiln: no library brick stands in'
+            ledger:
+            - kawaii#24
+          thickness:
+            status: assumed
+            rule:
+              key: p99-wall
+              meets: a climbing chamber kiln of four chambers stepping up the ground (p.97)
+              on: [climb]
+            least: 9 in
+            most: 10 in
+            basis: assumed-range
+            ledger:
+            - kawaii#25
+        - material:
+            src: plaster
+            value: an earth-mix plaster
+            ledger:
+            - kawaii#21
+          thickness:
+            status: assumed
+            borrowed:
+              kiln: bidai
+              path: chamber-1.walls.sides.layers[1].thickness
+              value: 3 in
+              why: Fig 4-45's earth-mix plaster taken as the Bidai kiln's 3 in overcoat (p.95), its thickness not 
+                printed for this kiln
+            value: 3 in
+            findings:
+            - g1-27
+            ledger:
+            - kawaii#22
+    holds:
+      status: inferred
+      evidence: [four]
+      reason: a chamber of the four-chamber kiln (pp.96–97), its ware chamber
+      value: ware
+      ledger:
+      - kawaii#123
+  chamber-2:
+    says: the second chamber, a step up from the first
+    source:
+      src: four
+      ledger:
+      - kawaii#3
+      - kawaii#150
+    kind: chamber
+    plan:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: chamber-2.plan
+        value: rectangle
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s'
+      value: rectangle
+      ledger:
+      - kawaii#122
+    length:
+      status: owner
+      owner: inside-sizes
+      reason: p.97's '4ft deep', inside (the owner)
+      value: 4 ft
+      faces: inside
+      measured: level
+      ledger: [kawaii#8]
+    width:
+      status: owner
+      owner: inside-sizes
+      reason: p.97's '7ft wide', inside (the owner)
+      value: 7 ft
+      faces: inside
+      ledger: [kawaii#5]
+    x_from:
+      from: wall-1-2.back
+      source:
+        ledger: ['kawaii#220']
+        status: inferred
+        evidence:
+        - wall-1-2
+        reason: the chamber behind the wall between it and the first
+    y_centre:
+      from: origin
+      source:
+        ledger: ['kawaii#221']
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: chamber-2.y_centre
+          value: origin
+          why: the chambers on one long axis, as the Bidai kiln's
+    floor:
+      stretches:
+        floor:
+          z: floor-2
+          z_end: floor-2
+          says: level
+          source:
+            ledger: ['kawaii#222']
+            src: step
+            reason: a step up from the first chamber's floor
+      surface:
+        not_given:
+          kind: not-printed
+          says: the floors' surface isn't described
+      below:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the chambers stepping up the ground
+        value: ground
+        ledger: [kawaii#30]
+      lining:
+        not_given:
+          kind: not-printed
+          says: no floor brick or thickness is given
+    walls:
+      sides:
+        faces:
+        - left
+        - right
+        z_from:
+          from: floor-2
+          source:
+            ledger: ['kawaii#223']
+            status: drawing
+            page: p.97
+            figure: Figs 4-45, 4-46
+            drawn: the side walls from the floor
+        z_to:
+          from: roof-2.z_crown
+          source:
+            ledger: ['kawaii#224']
+            status: drawing
+            page: p.97
+            figure: Figs 4-45, 4-46
+            drawn: the side walls rising under the arch
+        layers:
+        - material:
+            not_given:
+              kind: not-printed
+              says: no brick is named for the walls
+            ledger:
+            - kawaii#23
+          library:
+            not_given:
+              kind: not-printed
+              says: 'the brick isn''t named and p.18''s condition isn''t met: no library brick stands in'
+            ledger:
+            - kawaii#24
+          thickness:
+            status: assumed
+            rule:
+              key: p99-wall
+              meets: a chamber of the climbing chamber kiln (p.97)
+              on: [climb]
+            least: 9 in
+            most: 10 in
+            basis: assumed-range
+            ledger:
+            - kawaii#25
+        - material:
+            src: plaster
+            value: an earth-mix plaster
+            ledger:
+            - kawaii#21
+          thickness:
+            status: assumed
+            borrowed:
+              kiln: bidai
+              path: chamber-2.walls.sides.layers[1].thickness
+              value: 3 in
+              why: the earth-mix plaster taken as the Bidai kiln's 3 in overcoat
+            value: 3 in
+            ledger:
+            - kawaii#22
+    holds:
+      status: inferred
+      evidence: [four]
+      reason: a chamber of the four-chamber kiln (pp.96–97), its ware chamber
+      value: ware
+      ledger:
+      - kawaii#123
+  chamber-3:
+    says: the third chamber
+    source:
+      src: four
+      ledger:
+      - kawaii#3
+      - kawaii#151
+    kind: chamber
+    plan:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: chamber-3.plan
+        value: rectangle
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s'
+      value: rectangle
+      ledger:
+      - kawaii#122
+    length:
+      status: owner
+      owner: inside-sizes
+      reason: p.97's '4ft deep', inside (the owner)
+      value: 4 ft
+      faces: inside
+      measured: level
+      ledger: [kawaii#8]
+    width:
+      status: owner
+      owner: inside-sizes
+      reason: p.97's '7ft wide', inside (the owner)
+      value: 7 ft
+      faces: inside
+      ledger: [kawaii#5]
+    x_from:
+      from: wall-2-3.back
+      source:
+        ledger: ['kawaii#225']
+        status: inferred
+        evidence:
+        - wall-2-3
+        reason: the chamber behind the wall between it and the second
+    y_centre:
+      from: origin
+      source:
+        ledger: ['kawaii#226']
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: chamber-3.y_centre
+          value: origin
+          why: the chambers on one long axis, as the Bidai kiln's
+    floor:
+      stretches:
+        floor:
+          z: floor-3
+          z_end: floor-3
+          says: level
+          source:
+            ledger: ['kawaii#227']
+            src: step
+            reason: a step up from the second chamber's floor
+      surface:
+        not_given:
+          kind: not-printed
+          says: the floors' surface isn't described
+      below:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the chambers stepping up the ground
+        value: ground
+        ledger: [kawaii#30]
+      lining:
+        not_given:
+          kind: not-printed
+          says: no floor brick or thickness is given
+    walls:
+      sides:
+        faces:
+        - left
+        - right
+        z_from:
+          from: floor-3
+          source:
+            ledger: ['kawaii#228']
+            status: drawing
+            page: p.97
+            figure: Figs 4-45, 4-46
+            drawn: the side walls from the floor
+        z_to:
+          from: roof-3.z_crown
+          source:
+            ledger: ['kawaii#229']
+            status: drawing
+            page: p.97
+            figure: Figs 4-45, 4-46
+            drawn: the side walls rising under the arch
+        layers:
+        - material:
+            not_given:
+              kind: not-printed
+              says: no brick is named for the walls
+            ledger:
+            - kawaii#23
+          library:
+            not_given:
+              kind: not-printed
+              says: 'the brick isn''t named and p.18''s condition isn''t met: no library brick stands in'
+            ledger:
+            - kawaii#24
+          thickness:
+            status: assumed
+            rule:
+              key: p99-wall
+              meets: a chamber of the climbing chamber kiln (p.97)
+              on: [climb]
+            least: 9 in
+            most: 10 in
+            basis: assumed-range
+            ledger:
+            - kawaii#25
+        - material:
+            src: plaster
+            value: an earth-mix plaster
+            ledger:
+            - kawaii#21
+          thickness:
+            status: assumed
+            borrowed:
+              kiln: bidai
+              path: chamber-3.walls.sides.layers[1].thickness
+              value: 3 in
+              why: the earth-mix plaster taken as the Bidai kiln's 3 in overcoat
+            value: 3 in
+            ledger:
+            - kawaii#22
+    holds:
+      status: inferred
+      evidence: [four]
+      reason: a chamber of the four-chamber kiln (pp.96–97), its ware chamber
+      value: ware
+      ledger:
+      - kawaii#123
+  chamber-4:
+    says: the fourth and last chamber, its exit flues into the chimney behind it
+    source:
+      src: four
+      ledger:
+      - kawaii#3
+      - kawaii#152
+    kind: chamber
+    plan:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: chamber-3.plan
+        value: rectangle
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s, its last chamber''s plan'
+      value: rectangle
+      ledger:
+      - kawaii#122
+    length:
+      status: owner
+      owner: inside-sizes
+      reason: p.97's '4ft deep', inside (the owner)
+      value: 4 ft
+      faces: inside
+      measured: level
+      ledger: [kawaii#8]
+    width:
+      status: owner
+      owner: inside-sizes
+      reason: p.97's '7ft wide', inside (the owner)
+      value: 7 ft
+      faces: inside
+      ledger: [kawaii#5]
+    x_from:
+      from: wall-3-4.back
+      source:
+        ledger: ['kawaii#230']
+        status: inferred
+        evidence:
+        - wall-3-4
+        reason: the chamber behind the wall between it and the third
+    y_centre:
+      from: origin
+      source:
+        ledger: ['kawaii#231']
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: chamber-3.y_centre
+          value: origin
+          why: the chambers on one long axis, as the Bidai kiln's
+    floor:
+      stretches:
+        floor:
+          z: floor-4
+          z_end: floor-4
+          says: level
+          source:
+            ledger: ['kawaii#232']
+            src: step
+            reason: a step up from the third chamber's floor
+      surface:
+        not_given:
+          kind: not-printed
+          says: the floors' surface isn't described
+      below:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the chambers stepping up the ground
+        value: ground
+        ledger: [kawaii#30]
+      lining:
+        not_given:
+          kind: not-printed
+          says: no floor brick or thickness is given
+    walls:
+      sides:
+        faces:
+        - left
+        - right
+        z_from:
+          from: floor-4
+          source:
+            ledger: ['kawaii#233']
+            status: drawing
+            page: p.97
+            figure: Figs 4-45, 4-46
+            drawn: the side walls from the floor
+        z_to:
+          from: roof-4.z_crown
+          source:
+            ledger: ['kawaii#234']
+            status: drawing
+            page: p.97
+            figure: Figs 4-45, 4-46
+            drawn: the side walls rising under the arch
+        layers:
+        - material:
+            not_given:
+              kind: not-printed
+              says: no brick is named for the walls
+            ledger:
+            - kawaii#23
+          library:
+            not_given:
+              kind: not-printed
+              says: 'the brick isn''t named and p.18''s condition isn''t met: no library brick stands in'
+            ledger:
+            - kawaii#24
+          thickness:
+            status: assumed
+            rule:
+              key: p99-wall
+              meets: a chamber of the climbing chamber kiln (p.97)
+              on: [climb]
+            least: 9 in
+            most: 10 in
+            basis: assumed-range
+            ledger:
+            - kawaii#25
+        - material:
+            src: plaster
+            value: an earth-mix plaster
+            ledger:
+            - kawaii#21
+          thickness:
+            status: assumed
+            borrowed:
+              kiln: bidai
+              path: chamber-3.walls.sides.layers[1].thickness
+              value: 3 in
+              why: the earth-mix plaster taken as the Bidai kiln's 3 in overcoat
+            value: 3 in
+            ledger:
+            - kawaii#22
+    holds:
+      status: inferred
+      evidence: [four]
+      reason: a chamber of the four-chamber kiln (pp.96–97), its ware chamber
+      value: ware
+      ledger:
+      - kawaii#123
+  roof-1:
+    says: the first chamber's arch, spanning front to back
+    source:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: an arch over each chamber
+      ledger:
+      - kawaii#153
+    kind: roof
+    over:
+    - chamber-1
+    form:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: the chambers' arches in the photos
+      value: vault
+      ledger:
+      - kawaii#14
+    profile:
+      name:
+        not_given:
+          kind: not-printed
+          says: 'not printed: a semicircle is the top of p.296''s 4–6 in of rise a foot of span on the 4 ft span, and
+            the rule gives the band (R4-1); p.91 gives the Kyoto chambers a double-radius arch, the acute end towards
+            the back, and p.96 calls this kiln Kyoto-style: a profile the format has no name for'
+          candidates:
+          - semicircle
+          - circular-segment
+        ledger:
+        - kawaii#12
+    spans:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: roof-1.spans
+        value: along
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s, whose arches spring from each chamber''s front and
+          back walls'
+      value: along
+      ledger:
+      - kawaii#15
+    springings:
+      front:
+        face: front
+        z:
+          from: springline-1
+          source:
+            ledger: ['kawaii#235']
+            status: inferred
+            evidence:
+            - roof-1.spans
+            reason: a vault spanning along springs from the front and back at its springline
+        source:
+          ledger: ['kawaii#236']
+          status: inferred
+          evidence:
+          - roof-1.spans
+          reason: a vault spanning along springs from the front wall
+      back:
+        face: back
+        z:
+          from: springline-1
+          source:
+            ledger: ['kawaii#237']
+            status: inferred
+            evidence:
+            - roof-1.spans
+            reason: a vault spanning along springs from the front and back at its springline
+        source:
+          ledger: ['kawaii#238']
+          status: inferred
+          evidence:
+          - roof-1.spans
+          reason: a vault spanning along springs from the back wall
+    rise:
+      status: derived
+      reason: 'not printed: p.296''s 4–6 in of rise a foot of span over the arch''s 4 ft span, 16–24 in'
+      derive:
+        expr: k * s
+        inputs:
+          k:
+            least: 4 in/ft
+            most: 6 in/ft
+            status: assumed
+            rule:
+              key: p296-rise
+              meets: a chamber kiln, each arch spanning its chamber's 4 ft (p.97), within the 4 to 8 ft the rule is
+                given for
+              on: [roof-1, chamber-1.length]
+            ledger: [kawaii#293]
+          s: chamber-1.length
+      ledger:
+      - kawaii#11
+    z_crown:
+      from: floor-1
+      by:
+        status: printed
+        page: p.97
+        printed: 5ft 8in. tall
+        reason: 'p.97''s 5ft 8in. tall, inside (the owner): from the floor to the inside crown'
+        value: 68 in
+        ledger:
+        - kawaii#9
+    lining:
+      layers:
+      - material:
+          src: tatami
+          value: tatami-mat bricks
+          ledger:
+          - kawaii#19
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: roof-1.lining.layers[0].thickness
+            value: 6 in
+            why: 'the same tatami arching (p.200): 6 in of tatami brick, as the Bidai kiln''s arch'
+          value: 6 in
+          findings:
+          - g1-27
+          ledger:
+          - kawaii#20
+      - material:
+          src: plaster
+          value: an earth-mix plaster
+          ledger:
+          - kawaii#21
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: roof-1.lining.layers[1].thickness
+            value: 3 in
+            why: Fig 4-45's earth-mix plaster taken as the Bidai kiln's 3 in overcoat (p.95), not printed for this 
+              kiln
+          value: 3 in
+          findings:
+          - g1-27
+          ledger:
+          - kawaii#22
+  roof-2:
+    says: the second chamber's arch
+    source:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: an arch over each chamber
+      ledger:
+      - kawaii#154
+    kind: roof
+    over:
+    - chamber-2
+    form:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: the chambers' arches in the photos
+      value: vault
+      ledger:
+      - kawaii#14
+    profile:
+      name:
+        not_given:
+          kind: not-printed
+          says: 'not printed: a semicircle is the top of p.296''s 4–6 in of rise a foot of span on the 4 ft span, and
+            the rule gives the band (R4-1); p.91 gives the Kyoto chambers a double-radius arch, the acute end towards
+            the back, and p.96 calls this kiln Kyoto-style: a profile the format has no name for'
+          candidates:
+          - semicircle
+          - circular-segment
+        ledger:
+        - kawaii#12
+    spans:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: roof-2.spans
+        value: along
+        why: the floor plan almost exactly the Bidai kiln's
+      value: along
+      ledger:
+      - kawaii#15
+    springings:
+      front:
+        face: front
+        z:
+          from: springline-2
+          source:
+            ledger: ['kawaii#239']
+            status: inferred
+            evidence:
+            - roof-2.spans
+            reason: a vault spanning along springs at its springline
+        source:
+          ledger: ['kawaii#240']
+          status: inferred
+          evidence:
+          - roof-2.spans
+          reason: a vault spanning along springs from the front wall
+      back:
+        face: back
+        z:
+          from: springline-2
+          source:
+            ledger: ['kawaii#241']
+            status: inferred
+            evidence:
+            - roof-2.spans
+            reason: a vault spanning along springs at its springline
+        source:
+          ledger: ['kawaii#242']
+          status: inferred
+          evidence:
+          - roof-2.spans
+          reason: a vault spanning along springs from the back wall
+    rise:
+      status: derived
+      reason: p.296's 4–6 in of rise a foot of span over the 4 ft span
+      derive:
+        expr: k * s
+        inputs:
+          k:
+            least: 4 in/ft
+            most: 6 in/ft
+            status: assumed
+            rule:
+              key: p296-rise
+              meets: a chamber kiln, its arch spanning the chamber's 4 ft (p.97)
+              on: [roof-2, chamber-2.length]
+            ledger: [kawaii#294]
+          s: chamber-2.length
+      ledger:
+      - kawaii#11
+    z_crown:
+      from: floor-2
+      by:
+        status: printed
+        page: p.97
+        printed: 5ft 8in. tall
+        reason: "p.97's 5ft 8in. tall, inside (the owner): from the floor to the inside crown"
+        value: 68 in
+        ledger:
+        - kawaii#9
+    lining:
+      layers:
+      - material:
+          src: tatami
+          value: tatami-mat bricks
+          ledger:
+          - kawaii#19
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: roof-2.lining.layers[0].thickness
+            value: 6 in
+            why: the same tatami arching (p.200)
+          value: 6 in
+          ledger:
+          - kawaii#20
+      - material:
+          src: plaster
+          value: an earth-mix plaster
+          ledger:
+          - kawaii#21
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: roof-2.lining.layers[1].thickness
+            value: 3 in
+            why: the earth-mix plaster taken as the Bidai kiln's 3 in overcoat
+          value: 3 in
+          ledger:
+          - kawaii#22
+  roof-3:
+    says: the third chamber's arch
+    source:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: an arch over each chamber
+      ledger:
+      - kawaii#155
+    kind: roof
+    over:
+    - chamber-3
+    form:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: the chambers' arches in the photos
+      value: vault
+      ledger:
+      - kawaii#14
+    profile:
+      name:
+        not_given:
+          kind: not-printed
+          says: 'not printed: a semicircle is the top of p.296''s 4–6 in of rise a foot of span on the 4 ft span, and
+            the rule gives the band (R4-1); p.91 gives the Kyoto chambers a double-radius arch, the acute end towards
+            the back, and p.96 calls this kiln Kyoto-style: a profile the format has no name for'
+          candidates:
+          - semicircle
+          - circular-segment
+        ledger:
+        - kawaii#12
+    spans:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: roof-3.spans
+        value: along
+        why: the floor plan almost exactly the Bidai kiln's
+      value: along
+      ledger:
+      - kawaii#15
+    springings:
+      front:
+        face: front
+        z:
+          from: springline-3
+          source:
+            ledger: ['kawaii#243']
+            status: inferred
+            evidence:
+            - roof-3.spans
+            reason: a vault spanning along springs at its springline
+        source:
+          ledger: ['kawaii#244']
+          status: inferred
+          evidence:
+          - roof-3.spans
+          reason: a vault spanning along springs from the front wall
+      back:
+        face: back
+        z:
+          from: springline-3
+          source:
+            ledger: ['kawaii#245']
+            status: inferred
+            evidence:
+            - roof-3.spans
+            reason: a vault spanning along springs at its springline
+        source:
+          ledger: ['kawaii#246']
+          status: inferred
+          evidence:
+          - roof-3.spans
+          reason: a vault spanning along springs from the back wall
+    rise:
+      status: derived
+      reason: p.296's 4–6 in of rise a foot of span over the 4 ft span
+      derive:
+        expr: k * s
+        inputs:
+          k:
+            least: 4 in/ft
+            most: 6 in/ft
+            status: assumed
+            rule:
+              key: p296-rise
+              meets: a chamber kiln, its arch spanning the chamber's 4 ft (p.97)
+              on: [roof-3, chamber-3.length]
+            ledger: [kawaii#295]
+          s: chamber-3.length
+      ledger:
+      - kawaii#11
+    z_crown:
+      from: floor-3
+      by:
+        status: printed
+        page: p.97
+        printed: 5ft 8in. tall
+        reason: "p.97's 5ft 8in. tall, inside (the owner): from the floor to the inside crown"
+        value: 68 in
+        ledger:
+        - kawaii#9
+    lining:
+      layers:
+      - material:
+          src: tatami
+          value: tatami-mat bricks
+          ledger:
+          - kawaii#19
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: roof-3.lining.layers[0].thickness
+            value: 6 in
+            why: the same tatami arching (p.200)
+          value: 6 in
+          ledger:
+          - kawaii#20
+      - material:
+          src: plaster
+          value: an earth-mix plaster
+          ledger:
+          - kawaii#21
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: roof-3.lining.layers[1].thickness
+            value: 3 in
+            why: the earth-mix plaster taken as the Bidai kiln's 3 in overcoat
+          value: 3 in
+          ledger:
+          - kawaii#22
+  roof-4:
+    says: the fourth chamber's arch
+    source:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: an arch over each chamber
+      ledger:
+      - kawaii#156
+    kind: roof
+    over:
+    - chamber-4
+    form:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: the chambers' arches in the photos
+      value: vault
+      ledger:
+      - kawaii#14
+    profile:
+      name:
+        not_given:
+          kind: not-printed
+          says: 'not printed: a semicircle is the top of p.296''s 4–6 in of rise a foot of span on the 4 ft span, and
+            the rule gives the band (R4-1); p.91 gives the Kyoto chambers a double-radius arch, the acute end towards
+            the back, and p.96 calls this kiln Kyoto-style: a profile the format has no name for'
+          candidates:
+          - semicircle
+          - circular-segment
+        ledger:
+        - kawaii#12
+    spans:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: roof-3.spans
+        value: along
+        why: the floor plan almost exactly the Bidai kiln's, its last chamber's arch
+      value: along
+      ledger:
+      - kawaii#15
+    springings:
+      front:
+        face: front
+        z:
+          from: springline-4
+          source:
+            ledger: ['kawaii#247']
+            status: inferred
+            evidence:
+            - roof-4.spans
+            reason: a vault spanning along springs at its springline
+        source:
+          ledger: ['kawaii#248']
+          status: inferred
+          evidence:
+          - roof-4.spans
+          reason: a vault spanning along springs from the front wall
+      back:
+        face: back
+        z:
+          from: springline-4
+          source:
+            ledger: ['kawaii#249']
+            status: inferred
+            evidence:
+            - roof-4.spans
+            reason: a vault spanning along springs at its springline
+        source:
+          ledger: ['kawaii#250']
+          status: inferred
+          evidence:
+          - roof-4.spans
+          reason: a vault spanning along springs from the back wall
+    rise:
+      status: derived
+      reason: p.296's 4–6 in of rise a foot of span over the 4 ft span
+      derive:
+        expr: k * s
+        inputs:
+          k:
+            least: 4 in/ft
+            most: 6 in/ft
+            status: assumed
+            rule:
+              key: p296-rise
+              meets: a chamber kiln, its arch spanning the chamber's 4 ft (p.97)
+              on: [roof-4, chamber-4.length]
+            ledger: [kawaii#296]
+          s: chamber-4.length
+      ledger:
+      - kawaii#11
+    z_crown:
+      from: floor-4
+      by:
+        status: printed
+        page: p.97
+        printed: 5ft 8in. tall
+        reason: "p.97's 5ft 8in. tall, inside (the owner): from the floor to the inside crown"
+        value: 68 in
+        ledger:
+        - kawaii#9
+    lining:
+      layers:
+      - material:
+          src: tatami
+          value: tatami-mat bricks
+          ledger:
+          - kawaii#19
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: roof-3.lining.layers[0].thickness
+            value: 6 in
+            why: the same tatami arching (p.200)
+          value: 6 in
+          ledger:
+          - kawaii#20
+      - material:
+          src: plaster
+          value: an earth-mix plaster
+          ledger:
+          - kawaii#21
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: roof-3.lining.layers[1].thickness
+            value: 3 in
+            why: the earth-mix plaster taken as the Bidai kiln's 3 in overcoat
+          value: 3 in
+          ledger:
+          - kawaii#22
+  wall-fb-1:
+    says: the first chamber's front wall, between the dogi and the chamber, the six inlet flues through it at the 
+      floor
+    source:
+      src: f87-plan
+      drawn: the FIRST CHAMBER WALL at the firebox's back
+      ledger:
+      - kawaii#157
+    kind: wall
+    between:
+    - firebox
+    - chamber-1
+    field_sources:
+      between:
+        status: drawing
+        page: p.201
+        figure: Fig 8-7
+        drawn: the FIRST CHAMBER WALL between the firebox and the chamber, its six flues through it
+        ledger:
+        - kawaii#83
+    runs:
+      status: inferred
+      evidence:
+      - roof-1.spans
+      reason: the chamber's arch springs from its front and back walls, so they run across the kiln
+      value: across
+      ledger:
+      - kawaii#124
+    x_face:
+      from: fb-back
+      source:
+        ledger: ['kawaii#251']
+        src: f87-plan
+        drawn: its front face, the dogi's back
+    y_from:
+      from: chamber-1.right
+      source:
+        ledger: ['kawaii#252']
+        src: f87-plan
+        drawn: across the firebox's back
+    y_to:
+      from: chamber-1.left
+      source:
+        ledger: ['kawaii#253']
+        src: f87-plan
+        drawn: across the firebox's back
+    z_foot:
+      not_given:
+        kind: not-printed
+        says: its foot isn't given
+      source:
+        src: f87-side
+        drawn: the wall's foot below the flues
+    z_top:
+      not_given:
+        kind: not-printed
+        says: it rises as the first chamber's arch's front leg; its top isn't given
+      source:
+        src: f87-side
+        drawn: the wall rising into the chamber's arch
+    lining:
+      thickness:
+        not_given:
+          kind: not-printed
+          says: the wall between the dogi and the first chamber isn't sized
+  wall-1-2:
+    says: the wall between the first and second chambers, its six flues
+    source:
+      status: inferred
+      evidence:
+      - chamber-1
+      - chamber-2
+      reason: two chambers in a row, a wall between them
+      ledger:
+      - kawaii#158
+    kind: wall
+    between:
+    - chamber-1
+    - chamber-2
+    runs:
+      status: inferred
+      evidence:
+      - roof-1.spans
+      reason: the arches spring from the walls at the chambers' fronts and backs, so they run across
+      value: across
+      ledger:
+      - kawaii#124
+    x_face:
+      from: chamber-1.back
+      source:
+        ledger: ['kawaii#254']
+        status: inferred
+        evidence:
+        - chamber-1
+        reason: its front face, the first chamber's back
+    y_from:
+      from: chamber-1.right
+      source:
+        ledger: ['kawaii#255']
+        status: inferred
+        evidence:
+        - chamber-1
+        reason: across the chamber
+    y_to:
+      from: chamber-1.left
+      source:
+        ledger: ['kawaii#256']
+        status: inferred
+        evidence:
+        - chamber-1
+        reason: across the chamber
+    z_foot:
+      not_given:
+        kind: not-printed
+        says: its foot isn't given
+      source:
+        status: inferred
+        evidence:
+        - chamber-1
+        reason: the wall's foot under the floors
+    z_top:
+      not_given:
+        kind: not-printed
+        says: it rises as the two arches' common leg; its top isn't given
+      source:
+        status: inferred
+        evidence:
+        - roof-1
+        - roof-2
+        reason: the wall rising into the arches
+    lining:
+      thickness:
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: wall-1-2.lining.layers[0].thickness
+          value: 12 in
+          why: 'p.97: the floor plan almost exactly the Bidai kiln''s, whose walls between chambers are 12 in (the 19''
+            5" less its printed parts, over three walls)'
+        value: 12 in
+        findings:
+        - g1-29
+        ledger:
+        - kawaii#26
+    field_sources:
+      between:
+        status: inferred
+        evidence:
+        - chamber-1
+        - chamber-2
+        reason: two chambers in a row, a wall between them
+        ledger:
+        - kawaii#159
+  wall-2-3:
+    says: the wall between the second and third chambers, its six flues
+    source:
+      status: inferred
+      evidence:
+      - chamber-2
+      - chamber-3
+      reason: two chambers in a row, a wall between them
+      ledger:
+      - kawaii#160
+    kind: wall
+    between:
+    - chamber-2
+    - chamber-3
+    runs:
+      status: inferred
+      evidence:
+      - roof-2.spans
+      reason: the arches spring from the walls at the chambers' fronts and backs, so they run across
+      value: across
+      ledger:
+      - kawaii#124
+    x_face:
+      from: chamber-2.back
+      source:
+        ledger: ['kawaii#257']
+        status: inferred
+        evidence:
+        - chamber-2
+        reason: its front face, the second chamber's back
+    y_from:
+      from: chamber-2.right
+      source:
+        ledger: ['kawaii#258']
+        status: inferred
+        evidence:
+        - chamber-2
+        reason: across the chamber
+    y_to:
+      from: chamber-2.left
+      source:
+        ledger: ['kawaii#259']
+        status: inferred
+        evidence:
+        - chamber-2
+        reason: across the chamber
+    z_foot:
+      not_given:
+        kind: not-printed
+        says: its foot isn't given
+      source:
+        status: inferred
+        evidence:
+        - chamber-2
+        reason: the wall's foot under the floors
+    z_top:
+      not_given:
+        kind: not-printed
+        says: it rises as the two arches' common leg; its top isn't given
+      source:
+        status: inferred
+        evidence:
+        - roof-2
+        - roof-3
+        reason: the wall rising into the arches
+    lining:
+      thickness:
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: wall-2-3.lining.layers[0].thickness
+          value: 12 in
+          why: the floor plan almost exactly the Bidai kiln's, whose walls between chambers are 12 in
+        value: 12 in
+        ledger:
+        - kawaii#26
+    field_sources:
+      between:
+        status: inferred
+        evidence:
+        - chamber-2
+        - chamber-3
+        reason: two chambers in a row, a wall between them
+        ledger:
+        - kawaii#161
+  wall-3-4:
+    says: the wall between the third and fourth chambers, its six flues
+    source:
+      status: inferred
+      evidence:
+      - chamber-3
+      - chamber-4
+      reason: two chambers in a row, a wall between them
+      ledger:
+      - kawaii#162
+    kind: wall
+    between:
+    - chamber-3
+    - chamber-4
+    runs:
+      status: inferred
+      evidence:
+      - roof-3.spans
+      reason: the arches spring from the walls at the chambers' fronts and backs, so they run across
+      value: across
+      ledger:
+      - kawaii#124
+    x_face:
+      from: chamber-3.back
+      source:
+        ledger: ['kawaii#260']
+        status: inferred
+        evidence:
+        - chamber-3
+        reason: its front face, the third chamber's back
+    y_from:
+      from: chamber-3.right
+      source:
+        ledger: ['kawaii#261']
+        status: inferred
+        evidence:
+        - chamber-3
+        reason: across the chamber
+    y_to:
+      from: chamber-3.left
+      source:
+        ledger: ['kawaii#262']
+        status: inferred
+        evidence:
+        - chamber-3
+        reason: across the chamber
+    z_foot:
+      not_given:
+        kind: not-printed
+        says: its foot isn't given
+      source:
+        status: inferred
+        evidence:
+        - chamber-3
+        reason: the wall's foot under the floors
+    z_top:
+      not_given:
+        kind: not-printed
+        says: it rises as the two arches' common leg; its top isn't given
+      source:
+        status: inferred
+        evidence:
+        - roof-3
+        - roof-4
+        reason: the wall rising into the arches
+    lining:
+      thickness:
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: wall-2-3.lining.layers[0].thickness
+          value: 12 in
+          why: the floor plan almost exactly the Bidai kiln's, whose walls between chambers are 12 in
+        value: 12 in
+        ledger:
+        - kawaii#26
+    field_sources:
+      between:
+        status: inferred
+        evidence:
+        - chamber-3
+        - chamber-4
+        reason: two chambers in a row, a wall between them
+        ledger:
+        - kawaii#163
+  firebox:
+    says: 'the dogi: the Bidai kiln''s firebox duplicated, a semicircular front, fanned fireclay bars over an ash pit,
+      the shaped ground rising behind them to the six flues into the first chamber, and two extra stoke holes in its
+      sides'
+    source:
+      src: duplicated
+      ledger:
+      - kawaii#36
+      - kawaii#38
+      - kawaii#164
+    kind: firebox
+    fires:
+    - chamber-1
+    role:
+      src: dogi-tall
+      value: main
+      ledger:
+      - kawaii#125
+    lies:
+      src: duplicated
+      reason: the Bidai firebox, before the first chamber's front wall (Fig 8-7)
+      value: outside
+      ledger:
+      - kawaii#37
+    axis:
+      src: f87-plan
+      drawn: its 14" and 26" along the kiln
+      value: along
+      ledger:
+      - kawaii#42
+    stoking:
+      faces:
+        status: inferred
+        evidence:
+        - mouth
+        - side-stoke-left
+        - side-stoke-right
+        reason: fed through its mouth in the front and the two stoke holes in its sides
+        value:
+        - front
+        - left
+        - right
+        ledger:
+        - kawaii#126
+    plan:
+      src: f87-plan
+      drawn: a semicircular front wall closing on the first chamber wall
+      value: semicircular-front
+      ledger:
+      - kawaii#127
+    length:
+      readings:
+      - id: fig-8-7
+        status: derived
+        reason: the plan's two arrows end to end, from the front wall's inside face to the FIRST CHAMBER WALL
+        faces: inside
+        measured: level
+        findings:
+        - g1-adv-2
+        ledger:
+        - kawaii#39
+        derive:
+          expr: a + b
+          inputs:
+            a:
+              value: 14 in
+              status: printed
+              page: p.201
+              figure: Fig 8-7
+              printed: 14"
+              ledger: [kawaii#57]
+            b:
+              value: 26 in
+              status: printed
+              page: p.201
+              figure: Fig 8-7
+              printed: 26"
+              ledger: [kawaii#208]
+      - id: fig-4-36
+        derive:
+          expr: o - t
+          inputs:
+            o:
+              value: 46 in
+              status: printed
+              page: p.94
+              figure: Fig 4-36
+              printed: 46"
+              ledger: [kawaii#297]
+            t:
+              least: 9.5 in
+              most: 10 in
+              src: f87-wall
+              ledger:
+              - kawaii#132
+        reason: 'Fig 4-36''s 46" runs from the front wall''s outer face: 36–36½ in inside with Fig 8-7''s 9½–10 in wall'
+        faces: inside
+        measured: level
+        ledger:
+        - kawaii#40
+      question: firebox-length
+    width:
+      not_given:
+        kind: not-printed
+        says: 'not printed for this kiln; Fig 8-7 prints 73" at the FIRST CHAMBER WALL, the duplicated Bidai firebox''s
+          back (the chamber''s width, as Fig 4-36''s 73"), and Kawaii''s chambers are 7 ft: the Bidai firebox''s dimensions
+          aren''t borrowed (the owner, P5-c1a-03)'
+      ledger:
+      - kawaii#41
+    x_from:
+      from: fb-back
+      by:
+        derive:
+          expr: -l
+          inputs:
+            l: firebox.length
+        reason: its front inside face, its inside length before the first chamber wall
+        measured: level
+    y_centre:
+      from: origin
+      source:
+        ledger: ['kawaii#263']
+        src: f87-plan
+        drawn: the firebox drawn about the kiln's axis, the mouth and the flues on it
+    floor:
+      stretches:
+        pit:
+          x_to:
+            from: pit-back
+            source:
+              ledger: ['kawaii#264']
+              src: f87-side
+              drawn: the ash pit's back at the retaining wall
+          z: pit-floor
+          z_end: pit-floor
+          says: the ash pit on the foundation, back to the retaining wall
+          source:
+            ledger: ['kawaii#265']
+            src: f87-side
+            drawn: the ash pit's floor on the FOUNDATION, back to the retaining wall
+        mound:
+          x_from:
+            from: pit-back
+            source:
+              ledger: ['kawaii#266']
+              src: f87-side
+              drawn: the shaped ground behind the retaining wall
+          z:
+            from: pit-floor
+            by:
+              status: printed
+              page: p.201
+              figure: Fig 8-7
+              printed: 20"
+              reason: the retaining wall's top, where the ground behind it starts
+              value: 20 in
+              ledger:
+              - kawaii#46
+          z_end: floor-1
+          says: the firebox mound behind the retaining wall, rising to the flues at the first chamber's floor
+          source:
+            src: p97-bars
+            reason: the bars span over the ash pit onto the firebox mound
+            ledger:
+            - kawaii#56
+      surface:
+        not_given:
+          kind: not-printed
+          says: the pit's floor on the foundation and the mound behind the retaining wall
+      below:
+        src: f87-side
+        drawn: the ash pit on the FOUNDATION
+        value: ground
+        ledger:
+        - kawaii#128
+      lining:
+        not_given:
+          kind: not-printed
+          says: the firebox's floor isn't lined in the figures
+    grate:
+      z:
+        from: pit-floor
+        by:
+          readings:
+          - id: fig-8-7
+            status: printed
+            page: p.201
+            figure: Fig 8-7
+            printed: 20"
+            reason: 'the retaining wall the bars'' back ends rest on, from the foundation to its top: the pit 20 in deep
+              to the bars'' seat and 14 in long (B3-03)'
+            value: 20 in
+            findings:
+            - g1-26
+            - g1-adv-9
+            ledger:
+            - kawaii#46
+            - kawaii#49
+            taken: true
+          - id: fig-4-36
+            status: printed
+            page: p.94
+            figure: Fig 4-36
+            printed: 18"
+            reason: from the base line to the top of the slab Fig 4-36 draws for the grate
+            value: 18 in
+            ledger:
+            - kawaii#50
+          question: grate-level
+      z_face:
+        src: f87-side
+        drawn: the bars' back ends resting on the retaining wall's top, which its 20" reaches
+        value: underside
+        ledger:
+        - kawaii#129
+      length:
+        status: printed
+        page: p.201
+        figure: Fig 8-7
+        printed: 14"
+        reason: along the axis, from the front wall's inside face to the curve closing the unbarred strip
+        value: 14 in
+        faces: inside
+        measured: level
+        findings:
+        - g1-adv-12
+        ledger:
+        - kawaii#57
+      width_at:
+        front:
+          src: scale-87
+          reason: across the axis at the bars' outer ends, the unbarred strip included
+          least: 35 in
+          most: 42 in
+          faces: inside
+          findings:
+          - g1-26
+          ledger:
+          - kawaii#63
+        back:
+          src: scale-87
+          reason: across at the bars' inner ends
+          least: 28 in
+          most: 34 in
+          faces: inside
+          ledger:
+          - kawaii#64
+      strip:
+        src: scale-87
+        reason: an unbarred strip in line with the entrance, open to the pit
+        least: 8 in
+        most: 10 in
+        ledger:
+        - kawaii#65
+      strip_at:
+        src: f87-plan
+        drawn: the unbarred strip in line with the entrance, bars each side of it
+        value: centre-line
+        ledger:
+        - kawaii#130
+      x_from:
+        from: firebox.front
+        source:
+          ledger: ['kawaii#267']
+          status: printed
+          page: p.201
+          figure: Fig 8-7
+          printed: 14"
+          reason: the plan's 14" starts at the front wall's inside face
+      bars:
+        count:
+          readings:
+          - id: drawn-8
+            src: f87-plan
+            drawn: eight bars drawn, four each side of the unbarred strip
+            value: 8
+            ledger:
+            - kawaii#66
+          - id: six
+            reading: uncertain
+            value: 6
+            findings:
+            - g1-adv-12
+            ledger:
+            - kawaii#67
+            status: printed
+            page: p.201
+            figure: Fig 8-7
+            printed: 6 FIRECLAY GRATE BARS
+            reason: the label's first mark reads as a 6 or the leader's curl
+          - id: drawn-6
+            status: drawing
+            page: p.201
+            figure: Fig 8-7
+            drawn: three bars a side, as one blind reader counts them
+            value: 6
+            ledger: [kawaii#209]
+          question: grate-bars
+        length:
+          readings:
+          - id: p97
+            taken: true
+            src: p97-bars
+            reading: uncertain
+            reason: Kawaii's own text, the word grate lost in the gutter
+            least: 18 in
+            most: 24 in
+            basis: printed-range
+            ledger:
+            - kawaii#58
+          - id: fig-8-7
+            src: scale-87
+            reason: the bars as Fig 8-7 draws them, their back ends 1–2 in past the pit's edge
+            least: 14 in
+            most: 18.5 in
+            findings:
+            - g1-adv-12
+            ledger:
+            - kawaii#59
+        depth:
+          src: f87-side
+          drawn: the bars' top drawn about 3 in above their seat
+          approx: true
+          value: 3 in
+          findings:
+          - g1-adv-9
+          ledger:
+          - kawaii#52
+        material:
+          status: printed
+          page: p.201
+          figure: Fig 8-7
+          printed: FIRECLAY GRATE BARS
+          value: fireclay
+          ledger:
+          - kawaii#68
+      shape:
+        src: f87-plan
+        drawn: the bars fanned like spokes, each angled toward the axis
+        value: fanned
+        findings:
+        - g1-26
+        ledger:
+        - kawaii#61
+    ash_pit:
+      z_floor:
+        from: pit-floor
+        source:
+          ledger: ['kawaii#268']
+          src: f87-side
+          drawn: the pit's floor on the FOUNDATION
+      length:
+        status: printed
+        page: p.201
+        figure: Fig 8-7
+        printed: ASH PIT 14"
+        reason: front to back, from the front wall's inner face to the retaining wall; not its depth (B3-03)
+        value: 14 in
+        faces: inside
+        measured: level
+        findings:
+        - g1-26
+        ledger:
+        - kawaii#53
+      width:
+        status: printed
+        page: p.201
+        figure: Fig 8-7
+        printed: ASHPIT AREA 26" ... 37"
+        read_by: the owner
+        read_on: '2026-11-27'
+        reason: '26 in at its inner edge and 37 in at its outer edge (the owner: the width at each edge, the 37 read
+          in the printed copy): the pit widens outward; one band, the format taking no width at each edge'
+        least: 26 in
+        most: 37 in
+        faces: inside
+        ledger: [kawaii#210]
+    roof:
+      form:
+        not_given:
+          kind: not-printed
+          says: 'the book names no form: the walls arch over (Fig 8-7), with tatami-mat bricks (pp.97, 200)'
+          candidates:
+          - dome
+          - vault
+      source:
+        ledger: ['kawaii#269']
+        status: printed
+        page: p.200
+        printed: The arching-over was done with handmade tatami-mat bricks, as it was in the Kawaii and Hotchkiss 
+          kilns
+        reason: the walls around the front arching over; the crown's datum isn't printed
+      springings:
+        around:
+          face: wall
+          z:
+            from: fb-springline
+            source:
+              ledger: ['kawaii#270']
+              src: f87-side
+              drawn: the upright wall arching over at its top
+          source:
+            ledger: ['kawaii#271']
+            src: f87-side
+            drawn: the wall around the firebox, rising before arching over
+      points:
+        crown:
+          z:
+            from: pit-floor
+            by:
+              readings:
+              - id: pit-floor
+                src: dogi-tall
+                reason: the 5 ft taken from the ash pit's floor to the inside crown, 40 in over the bars' seat; the
+                  datum isn't printed
+                value: 5 ft
+                findings:
+                - g1-adv-10
+                ledger:
+                - kawaii#43
+              - id: grate
+                from: firebox.grate.z
+                src: dogi-tall
+                reason: the 5 ft taken from the grate to the crown
+                value: 5 ft
+                findings:
+                - g1-adv-10
+                ledger:
+                - kawaii#43
+              question: dogi-height
+          says: the dogi's inside crown, p.97's 5 ft from a datum it doesn't print
+      lining:
+        layers:
+        - material:
+            src: tatami
+            value: tatami-mat bricks
+            ledger:
+            - kawaii#19
+          thickness:
+            not_given:
+              kind: not-printed
+              says: the arching-over's thickness isn't printed
+    walls:
+      round:
+        faces:
+        - front
+        - left
+        - right
+        z_from:
+          from: pit-floor
+          source:
+            ledger: ['kawaii#272']
+            src: f87-side
+            drawn: the wall from the FOUNDATION
+        z_to:
+          from: fb-springline
+          source:
+            ledger: ['kawaii#273']
+            src: f87-side
+            drawn: the upright wall up to where it arches over
+        layers:
+        - material:
+            src: tatami
+            value: tatami-mat bricks
+            ledger:
+            - kawaii#19
+          thickness:
+            src: f87-wall
+            least: 9.5 in
+            most: 10 in
+            basis: printed-range
+            ledger:
+            - kawaii#132
+    field_sources:
+      fires:
+        src: duplicated
+        ledger:
+        - kawaii#165
+  air-opening:
+    says: the AIR opening into the ash pit, under the mouth
+    source:
+      src: f87-air
+      findings:
+      - g1-30
+      ledger:
+      - kawaii#166
+    kind: opening
+    role:
+      src: f87-air
+      value: air-inlet
+      ledger:
+      - kawaii#133
+    in:
+      part: firebox
+      face: front
+      source:
+        ledger: ['kawaii#274']
+        src: f87-side
+        drawn: at the foot of the firebox's front, under STOKING
+    joins:
+    - outside
+    - firebox
+    shape:
+      src: f87-plan
+      drawn: square-cornered in plan and section
+      value: rectangle
+      ledger:
+      - kawaii#134
+    width:
+      status: printed
+      page: p.201
+      figure: Fig 8-7
+      printed: 12-14"
+      reason: the entrance in the plan
+      least: 12 in
+      most: 14 in
+      basis: printed-range
+      faces: clear
+      findings:
+      - g1-26
+      ledger:
+      - kawaii#69
+    height:
+      status: printed
+      page: p.201
+      figure: Fig 8-7
+      printed: 18"
+      reason: from the foundation's face to the underside of the block between AIR and STOKING
+      value: 18 in
+      faces: clear
+      findings:
+      - g1-26
+      ledger:
+      - kawaii#70
+    count:
+      src: f87-plan
+      drawn: one opening
+      value: 1
+      ledger:
+      - kawaii#135
+    z_point:
+      src: f87-side
+      drawn: the opening's foot on the foundation
+      value: foot
+      ledger:
+      - kawaii#136
+    z:
+      from: pit-floor
+      source:
+        src: f87-side
+        drawn: on the foundation, under the grate
+        ledger:
+        - kawaii#71
+    field_sources:
+      joins:
+        src: f87-air
+        ledger:
+        - kawaii#167
+  mouth:
+    says: the dogi's mouth in its front, over the AIR opening, drawn a small arch in the photo; covered after each 
+      stoking
+    source:
+      status: drawing
+      page: p.97
+      figure: Fig 4-45
+      drawn: the dogi's mouth in its front
+      ledger:
+      - kawaii#168
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Fig 4-45
+      drawn: the mouth the dogi is stoked through, the duplicated firebox's STOKING over AIR (Fig 8-7)
+      value: stoke-hole
+      ledger:
+      - kawaii#73
+    in:
+      part: firebox
+      face: front
+      source:
+        ledger: ['kawaii#275']
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: in the dogi's front
+    joins:
+    - outside
+    - firebox
+    shape:
+      status: drawing
+      page: p.97
+      figure: Fig 4-45
+      drawn: a small arch in the photo
+      value: round-head
+      ledger:
+      - kawaii#74
+    width:
+      not_given:
+        kind: not-scalable
+        says: not printed for this kiln, and the photo can't be scaled
+    height:
+      not_given:
+        kind: not-scalable
+        says: not printed for this kiln, and the photo can't be scaled
+    count:
+      status: drawing
+      page: p.97
+      figure: Fig 4-45
+      drawn: one mouth
+      value: 1
+      ledger:
+      - kawaii#137
+    z_point:
+      not_given:
+        kind: not-scalable
+        says: 'whether mouth''s z height reads to the centre, sill or head can''t be scaled reliably from the drawing'
+    z:
+      not_given:
+        kind: not-scalable
+        says: over the AIR opening
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the mouth over the dogi's foot
+    behaviour:
+      status: owner
+      owner: covered
+      value: covered-after-stoking
+      ledger:
+      - kawaii#78
+    field_sources:
+      joins:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the dogi's mouth in its front
+        ledger:
+        - kawaii#169
+  side-stoke-left:
+    says: one of the two extra stoke holes in the dogi's sides, a small square hole low in its side
+    source:
+      src: side-holes
+      ledger:
+      - kawaii#75
+      - kawaii#170
+    kind: opening
+    role:
+      src: side-holes
+      value: stoke-hole
+      ledger:
+      - kawaii#147
+    in:
+      part: firebox
+      face: left
+      source:
+        ledger: ['kawaii#276']
+        src: side-holes
+        reason: which side the photo shows isn't said
+    joins:
+    - outside
+    - firebox
+    shape:
+      status: drawing
+      page: p.97
+      figure: Fig 4-45
+      drawn: one small square hole low on the dogi's side
+      value: rectangle
+      ledger:
+      - kawaii#76
+    width:
+      not_given:
+        kind: not-scalable
+        says: not printed; the photo can't be scaled
+      ledger:
+      - kawaii#77
+    height:
+      not_given:
+        kind: not-scalable
+        says: not printed; the photo can't be scaled
+      ledger:
+      - kawaii#77
+    count:
+      src: side-holes
+      reason: one in each side
+      value: 1
+      ledger:
+      - kawaii#148
+    z_point:
+      not_given:
+        kind: not-scalable
+        says: 'whether side stoke left''s z height reads to the centre, sill or head can''t be scaled reliably from the drawing'
+    z:
+      not_given:
+        kind: not-scalable
+        says: low on its side
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the hole low on the dogi's side
+    behaviour:
+      status: owner
+      owner: covered
+      value: covered-after-stoking
+      ledger:
+      - kawaii#78
+    field_sources:
+      joins:
+        src: side-holes
+        ledger:
+        - kawaii#171
+  side-stoke-right:
+    says: the other of the dogi's two side stoke holes
+    source:
+      src: side-holes
+      ledger:
+      - kawaii#75
+      - kawaii#172
+    kind: opening
+    like: side-stoke-left
+    mirror: y
+  inlets:
+    says: the six flues from the dogi into the first chamber, flush with its floor
+    source:
+      src: f87-flues
+      ledger:
+      - kawaii#173
+    kind: opening
+    role:
+      src: f87-flues
+      value: inlet-flue
+      ledger:
+      - kawaii#138
+    in:
+      part: wall-fb-1
+      face: back
+      source:
+        ledger: ['kawaii#277']
+        src: f87-plan
+        drawn: in the FIRST CHAMBER WALL
+    joins:
+    - firebox
+    - chamber-1
+    shape:
+      status: inferred
+      evidence:
+      - inlets.width
+      - inlets.height
+      reason: a width and a height printed for each flue
+      value: rectangle
+      ledger:
+      - kawaii#139
+    width:
+      status: printed
+      page: p.97
+      printed: chamber inlet and exit flues at 7 x 10in.
+      reason: "the dogi's flues into the first chamber (the owner: 7 x 10 in; the Bidai firebox's sizes aren't borrowed)"
+      value: 7 in
+      faces: clear
+      ledger: [kawaii#80]
+    height:
+      status: printed
+      page: p.97
+      printed: chamber inlet and exit flues at 7 x 10in.
+      reason: the dogi's flues into the first chamber (the owner)
+      value: 10 in
+      faces: clear
+      ledger: [kawaii#81]
+    count:
+      src: f87-flues
+      reason: the duplicated firebox's six flues into the first chamber
+      value: 6
+      findings:
+      - g1-adv-8
+      ledger:
+      - kawaii#79
+    z_point:
+      src: f87-side
+      drawn: the flues' bottom flush with the first chamber's floor
+      value: foot
+      ledger:
+      - kawaii#140
+    z:
+      from: floor-1
+      source:
+        src: f87-side
+        drawn: the flues' bottom flush with the first chamber's floor
+        ledger:
+        - kawaii#82
+    field_sources:
+      joins:
+        src: f87-flues
+        ledger:
+        - kawaii#174
+  flues-1-2:
+    says: the six flues through the wall between the first and second chambers
+    source:
+      src: exits-alike
+      ledger:
+      - kawaii#93
+      - kawaii#175
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Fig 4-48
+      drawn: the flues through a wall between two chambers
+      value: flue
+      ledger:
+      - kawaii#141
+    in:
+      part: wall-1-2
+      face: back
+      source:
+        ledger: ['kawaii#278']
+        status: drawing
+        page: p.97
+        figure: Fig 4-48
+        drawn: the flues in the wall between chambers
+    joins:
+    - chamber-1
+    - chamber-2
+    shape:
+      status: inferred
+      evidence:
+      - flues-1-2.width
+      - flues-1-2.height
+      reason: a width and a height printed for each flue
+      value: rectangle
+      ledger:
+      - kawaii#139
+    width:
+      src: flues-size
+      value: 7 in
+      faces: clear
+      ledger:
+      - kawaii#84
+    height:
+      src: flues-size
+      value: 10 in
+      faces: clear
+      ledger:
+      - kawaii#85
+    count:
+      readings:
+      - id: bidai
+        taken: true
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: flues-1-2.count
+          value: '6'
+          why: 'p.97: the floor plan almost exactly the Bidai kiln''s, whose plan draws six openings and five piers in
+            each wall between chambers'
+        value: 6
+        findings:
+        - g1-adv-8
+        ledger:
+        - kawaii#87
+      - id: fig-4-48
+        status: scaled
+        page: p.97
+        figure: Fig 4-48
+        against: flues-1-2.width
+        spread: five or six across the wall, the piers between the 7 in flues 6–8½ in, ±1½ in
+        least: 5
+        most: 6
+        ledger:
+        - kawaii#88
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether flues 1 2''s z height reads to the centre, sill or head isn''t printed in the text'
+    z:
+      not_given:
+        kind: not-printed
+        says: where the flues stand in the wall isn't printed
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-48
+        drawn: the flues in the wall
+    pattern:
+      type: evenly
+      axis: y
+      start:
+        from: chamber-1.right
+        source:
+          ledger: ['kawaii#279']
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-1-2
+            value: six flues, the end ones against the side walls
+            why: the floor plan almost exactly the Bidai kiln's
+      end:
+        from: chamber-1.left
+        source:
+          ledger: ['kawaii#280']
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-1-2
+            value: six flues, the end ones against the side walls
+            why: the floor plan almost exactly the Bidai kiln's
+      field_sources:
+        type:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-1-2
+            value: six openings and five piers, the end openings against the side walls
+            why: 'p.97: the floor plan almost exactly the Bidai kiln''s (Fig 4-36)'
+          ledger:
+          - kawaii#90
+    field_sources:
+      joins:
+        src: exits-alike
+        ledger:
+        - kawaii#176
+  flues-2-3:
+    says: the six flues through the wall between the second and third chambers
+    source:
+      src: exits-alike
+      ledger:
+      - kawaii#93
+      - kawaii#177
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Fig 4-48
+      drawn: the flues through a wall between two chambers
+      value: flue
+      ledger:
+      - kawaii#141
+    in:
+      part: wall-2-3
+      face: back
+      source:
+        ledger: ['kawaii#281']
+        status: drawing
+        page: p.97
+        figure: Fig 4-48
+        drawn: the flues in the wall between chambers
+    joins:
+    - chamber-2
+    - chamber-3
+    shape:
+      status: inferred
+      evidence:
+      - flues-2-3.width
+      - flues-2-3.height
+      reason: a width and a height printed for each flue
+      value: rectangle
+      ledger:
+      - kawaii#139
+    width:
+      src: flues-size
+      value: 7 in
+      faces: clear
+      ledger:
+      - kawaii#84
+    height:
+      src: flues-size
+      value: 10 in
+      faces: clear
+      ledger:
+      - kawaii#85
+    count:
+      readings:
+      - id: bidai
+        taken: true
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: flues-2-3.count
+          value: '6'
+          why: 'p.97: the floor plan almost exactly the Bidai kiln''s'
+        value: 6
+        ledger:
+        - kawaii#87
+      - id: fig-4-48
+        status: scaled
+        page: p.97
+        figure: Fig 4-48
+        against: flues-2-3.width
+        spread: five or six across the wall, the piers between 6–8½ in
+        least: 5
+        most: 6
+        ledger:
+        - kawaii#88
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether flues 2 3''s z height reads to the centre, sill or head isn''t printed in the text'
+    z:
+      not_given:
+        kind: not-printed
+        says: where the flues stand in the wall isn't printed
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-48
+        drawn: the flues in the wall
+    pattern:
+      type: evenly
+      axis: y
+      start:
+        from: chamber-2.right
+        source:
+          ledger: ['kawaii#282']
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-2-3
+            value: six flues, the end ones against the side walls
+            why: the floor plan almost exactly the Bidai kiln's
+      end:
+        from: chamber-2.left
+        source:
+          ledger: ['kawaii#283']
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-2-3
+            value: six flues, the end ones against the side walls
+            why: the floor plan almost exactly the Bidai kiln's
+      field_sources:
+        type:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-2-3
+            value: six openings and five piers
+            why: 'p.97: the floor plan almost exactly the Bidai kiln''s'
+          ledger:
+          - kawaii#90
+    field_sources:
+      joins:
+        src: exits-alike
+        ledger:
+        - kawaii#178
+  flues-3-4:
+    says: the six flues through the wall between the third and fourth chambers
+    source:
+      src: exits-alike
+      ledger:
+      - kawaii#93
+      - kawaii#179
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Fig 4-48
+      drawn: the flues through a wall between two chambers
+      value: flue
+      ledger:
+      - kawaii#141
+    in:
+      part: wall-3-4
+      face: back
+      source:
+        ledger: ['kawaii#284']
+        status: drawing
+        page: p.97
+        figure: Fig 4-48
+        drawn: the flues in the wall between chambers
+    joins:
+    - chamber-3
+    - chamber-4
+    shape:
+      status: inferred
+      evidence:
+      - flues-3-4.width
+      - flues-3-4.height
+      reason: a width and a height printed for each flue
+      value: rectangle
+      ledger:
+      - kawaii#139
+    width:
+      src: flues-size
+      value: 7 in
+      faces: clear
+      ledger:
+      - kawaii#84
+    height:
+      src: flues-size
+      value: 10 in
+      faces: clear
+      ledger:
+      - kawaii#85
+    count:
+      readings:
+      - id: bidai
+        taken: true
+        status: assumed
+        borrowed:
+          kiln: bidai
+          path: flues-2-3.count
+          value: '6'
+          why: 'p.97: the floor plan almost exactly the Bidai kiln''s'
+        value: 6
+        ledger:
+        - kawaii#87
+      - id: fig-4-48
+        status: scaled
+        page: p.97
+        figure: Fig 4-48
+        against: flues-3-4.width
+        spread: five or six across the wall, the piers between 6–8½ in
+        least: 5
+        most: 6
+        ledger:
+        - kawaii#88
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether flues 3 4''s z height reads to the centre, sill or head isn''t printed in the text'
+    z:
+      not_given:
+        kind: not-printed
+        says: where the flues stand in the wall isn't printed
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-48
+        drawn: the flues in the wall
+    pattern:
+      type: evenly
+      axis: y
+      start:
+        from: chamber-3.right
+        source:
+          ledger: ['kawaii#285']
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-2-3
+            value: six flues, the end ones against the side walls
+            why: the floor plan almost exactly the Bidai kiln's
+      end:
+        from: chamber-3.left
+        source:
+          ledger: ['kawaii#286']
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-2-3
+            value: six flues, the end ones against the side walls
+            why: the floor plan almost exactly the Bidai kiln's
+      field_sources:
+        type:
+          status: assumed
+          borrowed:
+            kiln: bidai
+            path: flues-2-3
+            value: six openings and five piers
+            why: 'p.97: the floor plan almost exactly the Bidai kiln''s'
+          ledger:
+          - kawaii#90
+    field_sources:
+      joins:
+        src: exits-alike
+        ledger:
+        - kawaii#180
+  exits:
+    says: the exit flues out of the fourth chamber into the chimney
+    source:
+      src: exits-alike
+      ledger:
+      - kawaii#93
+      - kawaii#181
+    kind: opening
+    role:
+      src: exits-alike
+      value: exit-flue
+      ledger:
+      - kawaii#142
+    in:
+      part: chamber-4
+      face: back
+      source:
+        ledger: ['kawaii#287']
+        status: drawing
+        page: p.97
+        figure: Fig 4-47
+        drawn: the chimney behind the last chamber
+    joins:
+    - chamber-4
+    - chimney
+    shape:
+      status: inferred
+      evidence:
+      - exits.width
+      - exits.height
+      reason: a width and a height printed for each flue
+      value: rectangle
+      ledger:
+      - kawaii#139
+    width:
+      src: exits-size
+      value: 9 in
+      faces: clear
+      ledger:
+      - kawaii#91
+    height:
+      src: exits-size
+      value: 10 in
+      faces: clear
+      ledger:
+      - kawaii#92
+    count:
+      not_given:
+        kind: not-printed
+        says: not printed; the record's six rested on the Bidai kiln's plan, which draws six slots or eighteen 
+          cells into its chimney and states neither as a count (B4-29)
+      ledger:
+      - kawaii#94
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether exits'' z height reads to the centre, sill or head isn''t printed in the text'
+    z:
+      not_given:
+        kind: not-printed
+        says: where the exit flues stand in the back wall isn't printed
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-47
+        drawn: the chimney behind the last chamber
+    field_sources:
+      joins:
+        src: exits-alike
+        ledger:
+        - kawaii#182
+  chimney:
+    says: the chimney past the fourth chamber, its flues a row of openings between brick piers, not sized
+    source:
+      status: drawing
+      page: p.97
+      figure: Fig 4-47
+      drawn: a row of openings between brick piers
+      ledger:
+      - kawaii#95
+      - kawaii#183
+    kind: chimney
+    rises_from: chamber-4
+    stands:
+      status: drawing
+      page: p.97
+      figure: Fig 4-47
+      drawn: the chimney at the top of the row, past the last chamber
+      value: row-top
+      ledger:
+      - kawaii#146
+    x_centre:
+      not_given:
+        kind: not-printed
+        says: the chimney isn't sized or placed
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-47
+        drawn: the chimney in the photo
+    y_centre:
+      not_given:
+        kind: not-printed
+        says: 'the chimney in the photo; chimney''s y centre line isn''t printed in the text'
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-47
+        drawn: the chimney in the photo
+    z_foot:
+      not_given:
+        kind: not-printed
+        says: 'the chimney in the photo; chimney''s foot level isn''t printed in the text'
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-47
+        drawn: the chimney in the photo
+    height:
+      not_given:
+        kind: not-printed
+        says: the chimney's size isn't printed
+      ledger: [kawaii#214]
+    sections:
+      foot:
+        z:
+          not_given:
+            kind: not-printed
+            says: 'the chimney in the photo; the z elevation of chimney''s foot section isn''t printed in the text'
+          source:
+            status: drawing
+            page: p.97
+            figure: Fig 4-47
+            drawn: the chimney in the photo
+        shape:
+          not_given:
+            kind: not-printed
+            says: 'the cross-sectional shape of chimney''s foot section isn''t printed in the text'
+        width:
+          status: owner
+          owner: rule-6
+          reason: "Fig 4-47 shows the exit flues between brick piers, not the chimney's section: ¼ of the chamber's width,
+            Principle 6's large side (the owner's rule)"
+          derive:
+            expr: w / 4
+            inputs:
+              w: chamber-4.width
+          faces: inside
+          ledger: [kawaii#96]
+        depth:
+          status: owner
+          owner: rule-6
+          reason: "Fig 4-47 shows the exit flues between brick piers, not the chimney's section: ¼ of the chamber's width,
+            Principle 6's large side (the owner's rule)"
+          derive:
+            expr: w / 4
+            inputs:
+              w: chamber-4.width
+          faces: inside
+          ledger: [kawaii#96]
+        count:
+          not_given:
+            kind: not-scalable
+            says: a row of openings between brick piers (Fig 4-47), not counted
+    walls:
+      all:
+        faces:
+        - all
+        z_from:
+          not_given:
+            kind: not-printed
+            says: 'the chimney in the photo; chimney''s surrounding walls'' start height (z_from) isn''t printed in the text'
+          source:
+            status: drawing
+            page: p.97
+            figure: Fig 4-47
+            drawn: the chimney in the photo
+        z_to:
+          not_given:
+            kind: not-printed
+            says: 'the chimney in the photo; chimney''s surrounding walls'' top height (z_to) isn''t printed in the text'
+          source:
+            status: drawing
+            page: p.97
+            figure: Fig 4-47
+            drawn: the chimney in the photo
+        not_given:
+          kind: not-printed
+          says: the chimney's walls aren't sized
+  door-1:
+    says: the first chamber's doorway in its side wall, square-headed under a slab lintel, bricked for the firing
+    source:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: a doorway per chamber in a side wall
+      ledger:
+      - kawaii#184
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: the doorways in the chambers' side walls
+      value: door
+      ledger:
+      - kawaii#143
+    in:
+      part: chamber-1
+      face: left
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the doorways in the side wall the camera sees, the dogi's mouth at the right; the right wall isn't 
+          seen in any photo
+        ledger: [kawaii#98]
+    joins:
+    - outside
+    - chamber-1
+    shape:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      drawn: square-headed under a slab lintel
+      value: rectangle
+      findings:
+      - g1-28
+      ledger:
+      - kawaii#101
+    width:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: door-1.width
+        value: 20 in
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s, whose doorways are printed 20 in'
+      value: 20 in
+      faces: clear
+      ledger:
+      - kawaii#99
+    height:
+      not_given:
+        kind: not-printed
+        says: not printed; Fig 4-46's doorway is about 10 courses (9–11) of a brick the book doesn't size for this 
+          kiln
+      question: door-height
+      findings:
+      - g1-28
+      ledger:
+      - kawaii#103
+    count:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: one doorway a chamber
+      value: 1
+      ledger:
+      - kawaii#97
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether door 1''s z height reads to the centre, sill or head isn''t printed in the text'
+    x:
+      from: chamber-1.front
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: door-1.width
+        reason: 'its jamb at the chamber''s front inside face, as the Bidai kiln''s doorways (the plan almost exactly
+          Bidai''s): its centre half its width in'
+        measured: level
+        ledger:
+        - kawaii#100
+    z:
+      not_given:
+        kind: not-printed
+        says: the sill's level isn't given
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-46
+        drawn: the doorway from its sill to the lintel
+    closure:
+      src: door-bricking
+      value: bricked
+      ledger:
+      - kawaii#102
+    bricking:
+      not_given:
+        kind: not-printed
+        says: the door bricking, a stoke hole built into it; its brick and thickness aren't given
+    field_sources:
+      joins:
+        status: drawing
+        page: p.97
+        figure: Figs 4-45, 4-46
+        drawn: a doorway per chamber in a side wall
+        ledger:
+        - kawaii#185
+  door-2:
+    says: the second chamber's doorway, square-headed under a slab lintel, bricked with a stoke hole in the 
+      bricking (Fig 4-46)
+    source:
+      src: door-bricking
+      ledger:
+      - kawaii#186
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: the doorways in the chambers' side walls
+      value: door
+      ledger:
+      - kawaii#143
+    in:
+      part: chamber-2
+      face: left
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the doorways in the side wall the camera sees, the dogi's mouth at the right; the right wall isn't 
+          seen in any photo
+        ledger: [kawaii#98]
+    joins:
+    - outside
+    - chamber-2
+    shape:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      drawn: square-headed under a slab lintel
+      value: rectangle
+      ledger:
+      - kawaii#101
+    width:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: door-2.width
+        value: 20 in
+        why: the floor plan almost exactly the Bidai kiln's
+      value: 20 in
+      faces: clear
+      ledger:
+      - kawaii#99
+    height:
+      not_given:
+        kind: not-printed
+        says: not printed; about 10 courses (9–11) in the photo
+      question: door-height
+      ledger:
+      - kawaii#103
+    count:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: one doorway a chamber
+      value: 1
+      ledger:
+      - kawaii#97
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether door 2''s z height reads to the centre, sill or head isn''t printed in the text'
+    x:
+      from: chamber-2.front
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: door-2.width
+        reason: its jamb at the chamber's front inside face, as the Bidai kiln's doorways
+        measured: level
+        ledger:
+        - kawaii#100
+    z:
+      not_given:
+        kind: not-printed
+        says: the sill's level isn't given
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-46
+        drawn: the doorway from its sill to the lintel
+    closure:
+      src: door-bricking
+      value: bricked
+      ledger:
+      - kawaii#102
+    bricking:
+      not_given:
+        kind: not-printed
+        says: the door bricking, a stoke hole built into it
+    field_sources:
+      joins:
+        src: door-bricking
+        ledger:
+        - kawaii#187
+  door-3:
+    says: the third chamber's doorway, bricked for the firing
+    source:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: a doorway per chamber in a side wall
+      ledger:
+      - kawaii#188
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: the doorways in the chambers' side walls
+      value: door
+      ledger:
+      - kawaii#143
+    in:
+      part: chamber-3
+      face: left
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the doorways in the side wall the camera sees, the dogi's mouth at the right; the right wall isn't 
+          seen in any photo
+        ledger: [kawaii#98]
+    joins:
+    - outside
+    - chamber-3
+    shape:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      drawn: square-headed under a slab lintel
+      value: rectangle
+      ledger:
+      - kawaii#101
+    width:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: door-3.width
+        value: 20 in
+        why: the floor plan almost exactly the Bidai kiln's
+      value: 20 in
+      faces: clear
+      ledger:
+      - kawaii#99
+    height:
+      not_given:
+        kind: not-printed
+        says: 'door 3''s height isn''t printed in the text'
+      question: door-height
+      ledger:
+      - kawaii#103
+    count:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: one doorway a chamber
+      value: 1
+      ledger:
+      - kawaii#97
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether door 3''s z height reads to the centre, sill or head isn''t printed in the text'
+    x:
+      from: chamber-3.front
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: door-3.width
+        reason: its jamb at the chamber's front inside face, as the Bidai kiln's doorways
+        measured: level
+        ledger:
+        - kawaii#100
+    z:
+      not_given:
+        kind: not-printed
+        says: the sill's level isn't given
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-46
+        drawn: the doorway from its sill to the lintel
+    closure:
+      src: door-bricking
+      value: bricked
+      ledger:
+      - kawaii#102
+    bricking:
+      not_given:
+        kind: not-printed
+        says: the door bricking, a stoke hole built into it
+    field_sources:
+      joins:
+        status: drawing
+        page: p.97
+        figure: Figs 4-45, 4-46
+        drawn: a doorway per chamber in a side wall
+        ledger:
+        - kawaii#189
+  door-4:
+    says: the fourth chamber's doorway, bricked for the firing
+    source:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: a doorway per chamber in a side wall
+      ledger:
+      - kawaii#190
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: the doorways in the chambers' side walls
+      value: door
+      ledger:
+      - kawaii#143
+    in:
+      part: chamber-4
+      face: left
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-45
+        drawn: the doorways in the side wall the camera sees, the dogi's mouth at the right; the right wall isn't 
+          seen in any photo
+        ledger: [kawaii#98]
+    joins:
+    - outside
+    - chamber-4
+    shape:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      drawn: square-headed under a slab lintel
+      value: rectangle
+      ledger:
+      - kawaii#101
+    width:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: door-3.width
+        value: 20 in
+        why: the floor plan almost exactly the Bidai kiln's
+      value: 20 in
+      faces: clear
+      ledger:
+      - kawaii#99
+    height:
+      not_given:
+        kind: not-printed
+        says: 'door 4''s height isn''t printed in the text'
+      question: door-height
+      ledger:
+      - kawaii#103
+    count:
+      status: drawing
+      page: p.97
+      figure: Figs 4-45, 4-46
+      drawn: one doorway a chamber
+      value: 1
+      ledger:
+      - kawaii#97
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether door 4''s z height reads to the centre, sill or head isn''t printed in the text'
+    x:
+      from: chamber-4.front
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: door-4.width
+        reason: its jamb at the chamber's front inside face, as the Bidai kiln's doorways
+        measured: level
+        ledger:
+        - kawaii#100
+    z:
+      not_given:
+        kind: not-printed
+        says: the sill's level isn't given
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-46
+        drawn: the doorway from its sill to the lintel
+    closure:
+      src: door-bricking
+      value: bricked
+      ledger:
+      - kawaii#102
+    bricking:
+      not_given:
+        kind: not-printed
+        says: the door bricking, a stoke hole built into it
+    field_sources:
+      joins:
+        status: drawing
+        page: p.97
+        figure: Figs 4-45, 4-46
+        drawn: a doorway per chamber in a side wall
+        ledger:
+        - kawaii#191
+  door-stoke-1:
+    says: the stoke hole built into the first chamber's door bricking
+    source:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      ledger: [kawaii#192]
+    kind: opening
+    role:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      value: stoke-hole
+      ledger: [kawaii#206]
+    in:
+      part: door-1
+      face: bricking
+      source:
+        ledger: ['kawaii#288']
+        src: door-bricking
+    joins:
+    - outside
+    - chamber-1
+    shape:
+      not_given:
+        kind: not-scalable
+        says: the hole can't be told apart in the scan
+    width:
+      not_given:
+        kind: not-printed
+        says: not printed; it can't be told apart in the scan
+      ledger:
+      - kawaii#106
+    height:
+      not_given:
+        kind: not-printed
+        says: not printed; it can't be told apart in the scan
+      ledger:
+      - kawaii#106
+    count:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      value: 1
+      ledger: [kawaii#207]
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether door stoke 1''s z height reads to the centre, sill or head isn''t printed in the text'
+    z:
+      not_given:
+        kind: not-printed
+        says: its place in the bricking isn't given
+      source:
+        src: door-bricking
+    behaviour:
+      status: owner
+      owner: covered
+      value: covered-after-stoking
+      ledger:
+      - kawaii#78
+    field_sources:
+      joins:
+        src: door-bricking
+        ledger:
+        - kawaii#193
+  door-stoke-2:
+    says: the stoke hole built into the second chamber's door bricking (Fig 4-46)
+    source:
+      src: door-bricking
+      ledger:
+      - kawaii#194
+    kind: opening
+    role:
+      src: door-bricking
+      value: stoke-hole
+      ledger:
+      - kawaii#144
+    in:
+      part: door-2
+      face: bricking
+      source:
+        ledger: ['kawaii#289']
+        src: door-bricking
+    joins:
+    - outside
+    - chamber-2
+    shape:
+      not_given:
+        kind: not-scalable
+        says: the hole can't be told apart in the scan
+    width:
+      not_given:
+        kind: not-printed
+        says: 'door stoke 2''s width isn''t printed in the text'
+      ledger:
+      - kawaii#106
+    height:
+      not_given:
+        kind: not-printed
+        says: 'door stoke 2''s height isn''t printed in the text'
+      ledger:
+      - kawaii#106
+    count:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      drawn: a stoke hole built into the door bricking
+      value: 1
+      ledger:
+      - kawaii#105
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether door stoke 2''s z height reads to the centre, sill or head isn''t printed in the text'
+    z:
+      not_given:
+        kind: not-printed
+        says: its place in the bricking isn't given
+      source:
+        src: door-bricking
+    behaviour:
+      status: owner
+      owner: covered
+      value: covered-after-stoking
+      ledger:
+      - kawaii#78
+    field_sources:
+      joins:
+        src: door-bricking
+        ledger:
+        - kawaii#195
+  door-stoke-3:
+    says: the stoke hole built into the third chamber's door bricking
+    source:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      ledger: [kawaii#196]
+    kind: opening
+    role:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      value: stoke-hole
+      ledger: [kawaii#206]
+    in:
+      part: door-3
+      face: bricking
+      source:
+        ledger: ['kawaii#290']
+        src: door-bricking
+    joins:
+    - outside
+    - chamber-3
+    shape:
+      not_given:
+        kind: not-scalable
+        says: the hole can't be told apart in the scan
+    width:
+      not_given:
+        kind: not-printed
+        says: 'door stoke 3''s width isn''t printed in the text'
+      ledger:
+      - kawaii#106
+    height:
+      not_given:
+        kind: not-printed
+        says: 'door stoke 3''s height isn''t printed in the text'
+      ledger:
+      - kawaii#106
+    count:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      value: 1
+      ledger: [kawaii#207]
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether door stoke 3''s z height reads to the centre, sill or head isn''t printed in the text'
+    z:
+      not_given:
+        kind: not-printed
+        says: its place in the bricking isn't given
+      source:
+        src: door-bricking
+    behaviour:
+      status: owner
+      owner: covered
+      value: covered-after-stoking
+      ledger:
+      - kawaii#78
+    field_sources:
+      joins:
+        src: door-bricking
+        ledger:
+        - kawaii#197
+  door-stoke-4:
+    says: the stoke hole built into the fourth chamber's door bricking
+    source:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      ledger: [kawaii#198]
+    kind: opening
+    role:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      value: stoke-hole
+      ledger: [kawaii#206]
+    in:
+      part: door-4
+      face: bricking
+      source:
+        ledger: ['kawaii#291']
+        src: door-bricking
+    joins:
+    - outside
+    - chamber-4
+    shape:
+      not_given:
+        kind: not-scalable
+        says: the hole can't be told apart in the scan
+    width:
+      not_given:
+        kind: not-printed
+        says: 'door stoke 4''s width isn''t printed in the text'
+      ledger:
+      - kawaii#106
+    height:
+      not_given:
+        kind: not-printed
+        says: 'door stoke 4''s height isn''t printed in the text'
+      ledger:
+      - kawaii#106
+    count:
+      status: inferred
+      evidence: [door-stoke-2]
+      reason: each chamber stoked through its door's bricking, as the second (Fig 4-46)
+      value: 1
+      ledger: [kawaii#207]
+    z_point:
+      not_given:
+        kind: not-printed
+        says: 'whether door stoke 4''s z height reads to the centre, sill or head isn''t printed in the text'
+    z:
+      not_given:
+        kind: not-printed
+        says: its place in the bricking isn't given
+      source:
+        src: door-bricking
+    behaviour:
+      status: owner
+      owner: covered
+      value: covered-after-stoking
+      ledger:
+      - kawaii#78
+    field_sources:
+      joins:
+        src: door-bricking
+        ledger:
+        - kawaii#199
+  spy-2:
+    says: one round hole in the second chamber's arch end, near its far end, read as a spy hole
+    source:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      reading: uncertain
+      drawn: one round hole in the arch's end, near the chamber's far end
+      ledger:
+      - kawaii#200
+    kind: opening
+    role:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      reading: uncertain
+      drawn: a small round hole high in the chamber's end
+      value: spy-hole
+      ledger:
+      - kawaii#145
+    in:
+      part: chamber-2
+      face: right
+      source:
+        ledger: ['kawaii#292']
+        status: drawing
+        page: p.97
+        figure: Fig 4-46
+        drawn: in the arch's end over the doorway
+    joins:
+    - chamber-2
+    - outside
+    shape:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      drawn: a round hole
+      value: circle
+      ledger:
+      - kawaii#108
+    diameter:
+      not_given:
+        kind: not-scalable
+        says: the photo can't be scaled
+    count:
+      status: drawing
+      page: p.97
+      figure: Fig 4-46
+      drawn: one round hole
+      value: 1
+      ledger:
+      - kawaii#107
+    x:
+      not_given:
+        kind: not-scalable
+        says: near the chamber's far end
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-46
+        drawn: the hole near the chamber's far end
+    z_point:
+      not_given:
+        kind: not-scalable
+        says: 'whether spy 2''s z height reads to the centre, sill or head can''t be scaled reliably from the drawing'
+    z:
+      not_given:
+        kind: not-scalable
+        says: high in the arch's end
+      source:
+        status: drawing
+        page: p.97
+        figure: Fig 4-46
+        drawn: the hole high in the arch's end
+    field_sources:
+      joins:
+        status: drawing
+        page: p.97
+        figure: Fig 4-46
+        reading: uncertain
+        drawn: one round hole in the arch's end, near the chamber's far end
+        ledger:
+        - kawaii#201
+  holds-arches:
+    says: each arch's thrust taken onto the common walls and on to the chimney, as the Bidai kiln's
+    source:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: holds-arches
+        value: the arches' thrust onto the common wall and the chimney
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s'
+      ledger:
+      - kawaii#202
+    kind: restraint
+    holds:
+    - roof-1
+    - roof-2
+    - roof-3
+    - roof-4
+    by:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: holds-arches.by
+        value: buttresses
+        why: the floor plan almost exactly the Bidai kiln's, whose arches throw their force onto the common wall 
+          and the chimney (p.95)
+      value: buttresses
+      ledger:
+      - kawaii#16
+    against:
+    - wall-1-2
+    - wall-2-3
+    - wall-3-4
+    - chimney
+  bracing:
+    says: the bracing on the dogi and the front chamber against the arch's thrust
+    source:
+      src: bracing
+      ledger:
+      - kawaii#203
+    kind: restraint
+    holds:
+    - firebox
+    - chamber-1
+    by:
+      src: bracing
+      value: bracing
+      ledger:
+      - kawaii#17
+    size:
+      not_given:
+        kind: not-printed
+        says: the bracing's size isn't printed
+      ledger:
+      - kawaii#18
+  fuel:
+    says: wood, burned in the dogi and through the doors' stoke holes in the chambers
+    source:
+      src: duplicated
+      reason: the Bidai kiln's wood firebox duplicated for this kiln
+      ledger:
+      - kawaii#204
+    kind: fuel
+    fuel:
+      src: duplicated
+      reason: 'the Bidai kiln''s wood firebox (p.95: this wood firebox), duplicated for this kiln'
+      value: wood
+      ledger:
+      - kawaii#110
+    burns_in:
+    - firebox
+    - chamber-1
+    - chamber-2
+    - chamber-3
+    - chamber-4
+    species:
+      status: assumed
+      rule:
+        key: region-kyoto
+        meets: a Kyoto-style kiln in the country outside Kyoto (p.96)
+        on: [fuel]
+      reason: 'the species isn''t named: split pine, as the report gives Kyoto''s climbing kilns'
+      value: pine (split pine)
+      ledger:
+      - kawaii#111
+firing:
+  draft:
+    kinds:
+    - climbing
+    - cross
+    source:
+      status: assumed
+      borrowed:
+        kiln: bidai
+        path: firing.draft
+        value: climbing, cross
+        why: 'p.97: the floor plan almost exactly the Bidai kiln''s, a firebox and chambers up the slope, each fired
+          through its front wall''s flues and out through its back'
+      ledger:
+      - kawaii#120
+      - kawaii#121
+  atmosphere:
+    not_given:
+      kind: not-printed
+      says: pp.96–97 don't say
+  targets:
+    chamber-1:
+      zone: chamber-1
+      cone:
+        not_given:
+          kind: not-printed
+          page: pp.96–97
+          says: no cone or temperature is printed for this kiln; the record borrowed the Suzuki kiln's hottest 
+            chambers' cone 10 (Fig 4-35, p.93), which the book doesn't say is fired alike
+        ledger:
+        - kawaii#109
+    chamber-2:
+      zone: chamber-2
+      cone:
+        not_given:
+          kind: not-printed
+          page: pp.96–97
+          says: no cone or temperature is printed for this kiln
+        ledger:
+        - kawaii#109
+    chamber-3:
+      zone: chamber-3
+      cone:
+        not_given:
+          kind: not-printed
+          page: pp.96–97
+          says: no cone or temperature is printed for this kiln
+        ledger:
+        - kawaii#109
+    chamber-4:
+      zone: chamber-4
+      cone:
+        not_given:
+          kind: not-printed
+          page: pp.96–97
+          says: no cone or temperature is printed for this kiln
+        ledger:
+        - kawaii#109
+  settings:
+    chamber-1:
+      chamber: chamber-1
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's 285–1640 kg rests on a volume an engine traced, never 
+            an input
+        ledger:
+        - kawaii#31
+    chamber-2:
+      chamber: chamber-2
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced
+        ledger:
+        - kawaii#32
+    chamber-3:
+      chamber: chamber-3
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced
+        ledger:
+        - kawaii#32
+    chamber-4:
+      chamber: chamber-4
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced
+        ledger:
+        - kawaii#33
+  run_notes:
+    mouth-states:
+      says: report the result for each state of the dogi's mouth and its air opening, open, partly open and closed,
+        while the chambers are side-stoked, where the book is silent; don't pick one (the owner's instruction for 
+        the run, not a design value)
+      about:
+      - mouth
+      - air-opening
+      source:
+        status: owner
+        owner: mouth-states
+        ledger: [kawaii#215]
+questions:
+  firebox-length:
+    ask: Fig 8-7 (p.201) prints the duplicated firebox 14" + 26" from its front wall's inside face to the first 
+      chamber wall, 40 in; Fig 4-36 (p.94) prints 46" from its front's outer face, 36–36½ in inside with Fig 8-7's 
+      9½–10 in wall. Which is the dogi's?
+    chooses:
+    - firebox.length#fig-8-7
+    - firebox.length#fig-4-36
+    meanwhile: none taken
+    record: the owner's copy (oq-3)
+    findings:
+    - g1-adv-2
+  dogi-height:
+    ask: 'From where to where is p.97''s 5 ft dogi height measured: the ash pit''s floor (or the ground) to the inside
+      crown, the grate to the crown, or outside? The crown over the grate is then 40 in, or 60 in.'
+    chooses:
+    - firebox.roof.points.crown.z#pit-floor
+    - firebox.roof.points.crown.z#grate
+    meanwhile: none taken
+    record: the owner's copy (oq-36)
+    findings:
+    - g1-adv-10
+    - g1-adv-11
+  grate-level:
+    ask: 'The duplicated firebox''s grate: Fig 8-7 (p.201) prints the retaining wall the bars rest on 20" over the pit''s
+      floor and the flue floor 42", so the bars'' seat 22 in under the first chamber''s floor; Fig 4-36 (p.94) prints
+      the grate slab''s top 18" over the base, 24 in under it. Carry Fig 8-7''s, with Fig 4-36''s beside it?'
+    chooses:
+    - firebox.grate.z#fig-8-7
+    - firebox.grate.z#fig-4-36
+    meanwhile: Fig 8-7's 20 in taken, as the record's settled conflict (g1-26) takes it; Fig 4-36's 18 in kept 
+      beside it
+    record: the owner's copy (oq-4)
+    findings:
+    - g1-26
+    - g1-adv-9
+  grate-bars:
+    ask: 'Fig 8-7 (p.201), the plan of the duplicated firebox: how many grate bars are drawn, and does the label print
+      a count?'
+    chooses:
+    - firebox.grate.bars.count#drawn-8
+    - firebox.grate.bars.count#six
+    meanwhile: none taken
+    record: the owner's copy (oq-68)
+    findings:
+    - g1-adv-12
+  door-height:
+    ask: How tall is the Kawaii kiln's second-chamber doorway (Fig 4-46, p.97), from its sill to the lintel's 
+      underside?
+    record: the owner's copy (oq-115)
+    findings:
+    - g1-28
+gaps:
+- what: the firing's time
+  kind: not-printed
+  source:
+    src: dogi-tall
+    reason: the pages give the kiln's building and its sizes, not its firing's time
+    ledger:
+    - kawaii#118
+- what: the wood per firing
+  kind: not-printed
+  source:
+    src: tatami
+    reason: the pages give the kiln's bricks, not the wood a firing takes
+    ledger:
+    - kawaii#119
+- what: the ash pit's width at each edge
+  kind: not-printed
+  says: "Fig 8-7's 26\" (inner) and 37\" (outer) are entered as one band: an ash pit's width at each edge has no field"
+  source:
+    status: printed
+    page: p.201
+    figure: Fig 8-7
+    printed: ASHPIT AREA 26" ... 37"
+    ledger: [kawaii#210]
+not_modelled:
+- fact: p.97's metric for the step printed "(30.5 x 38cm)", a misprint for 30.5 to 38 cm
+  why: the inches are the value entered (12 to 15 in); the misprinted conversion is a fact of the page, not of the 
+    kiln
+  limit: none
+  source:
+    src: step
+    ledger:
+    - kawaii#28
+- fact: 'the chambers'' bounding volume, 7 × 4 × 5⅔ ft: about 159 ft³ a chamber, 635 ft³ for the four'
+  why: worked from the chambers' sizes, all entered; the arches make the volume less
+  limit: none
+  source:
+    status: inferred
+    evidence: [chamber-1, chamber-2, chamber-3, chamber-4]
+    reason: 84 × 48 × 68 in a chamber
+    ledger:
+    - kawaii#34
+    - kawaii#35
+- fact: 'the dogi''s crown over the grate: 40 in if the 5 ft runs from the ash pit''s floor, 60 in if from the grate'
+  why: worked from the crown's two readings and the grate's printed seat, all entered
+  limit: none
+  source:
+    status: inferred
+    evidence: [kawaii#44, kawaii#45]
+    reason: 60 − 20 in; 60 in over the grate
+    findings:
+    - g1-adv-10
+    ledger:
+    - kawaii#44
+    - kawaii#45
+- fact: the grate's seat 22 in under the first chamber's floor on Fig 8-7 (42 − 20), its slab's top 24 in under it 
+    on Fig 4-36 (42 − 18)
+  why: worked from the printed floor and the grate's two readings, all entered
+  limit: none
+  source:
+    status: inferred
+    evidence: [kawaii#48, kawaii#51]
+    reason: 42 − 20 in; 42 − 18 in
+    findings:
+    - g1-adv-9
+    ledger:
+    - kawaii#48
+    - kawaii#51
+- fact: the bars' back ends drawn 1–2 in past the ash pit's edge, onto the mound (Fig 8-7)
+  why: the bars' length is entered (its two readings); where their back ends stand against the pit's edge has no 
+    field of a grate
+  limit: format
+  probe: Bars has a length and no place of its ends against the ash pit
+  source:
+    src: scale-87
+    reason: their back ends 1–2 in past the pit's edge
+    ledger:
+    - kawaii#60
+- fact: the bars fanned like spokes, each at 7–24° to the axis
+  why: the format's angle is the outermost bar's alone; the record gives the spread of the bars' angles, 7° to 24°,
+    not the outermost's
+  limit: format
+  probe: 'Bars.angle: a fanned grate''s outermost bar''s angle to its firebox''s axis'
+  source:
+    src: scale-87
+    ledger:
+    - kawaii#62
+- fact: 'the primary air''s area, 216–252 in²: the AIR opening''s 12–14 × 18 in'
+  why: worked from the AIR opening's width and height, both entered
+  limit: none
+  source:
+    status: inferred
+    evidence: [air-opening]
+    reason: 12–14 × 18 in
+    ledger:
+    - kawaii#72
+- fact: 'Fig 4-48 draws the flues between the chambers taller than wide: of p.97''s 7 × 10 in, the 10 in is their height'
+  why: it decides which of the printed sizes is the height, as entered; nothing else of it is a value
+  limit: none
+  source:
+    status: drawing
+    page: p.97
+    figure: Fig 4-48
+    drawn: the flues taller than wide
+    ledger:
+    - kawaii#86
+- fact: the piers between the flues as Fig 4-48 draws them, 6–8½ in, ±1½ in
+  why: an evenly spread pattern has no field for the gap between its members; the count's Fig 4-48 reading rests on
+    it
+  limit: format
+  probe: 'Evenly: start and end only, no gap between members'
+  source:
+    status: scaled
+    page: p.97
+    figure: Fig 4-48
+    against: flues-1-2.width
+    spread: ±1½ in on the 7 in flues
+    ledger:
+    - kawaii#89
+- fact: Fig 4-46's doorway about 10 courses (9–11) from its sill to the lintel
+  why: the course isn't sized for this kiln, so the count gives no height; an opening has no field for its courses
+  limit: format
+  probe: an opening's height in courses has no field
+  source:
+    status: drawing
+    page: p.97
+    figure: Fig 4-46
+    drawn: the jambs' joints, about 10 courses
+    findings:
+    - g1-28
+    ledger:
+    - kawaii#104
+- fact: 'the wood''s moisture (9.7–25 % wet), net heating value (17.5–19.88 MJ/kg dry), carbon, hydrogen, oxygen and
+    ash: the record''s research values for wood, not the book''s'
+  why: the design holds what the book says of its fuel; the properties nobody states come from a cited library 
+    entry, and the library has no wood entry yet
+  limit: engine
+  source:
+    status: assumed
+    rule:
+      key: fuel-research
+      meets: 'the kiln burns wood (p.200, the duplicated wood firebox), its species not named: the research ranges for
+        wood as fired'
+      on: [fuel]
+    reason: research values for wood
+    ledger:
+    - kawaii#112
+    - kawaii#113
+    - kawaii#114
+    - kawaii#115
+    - kawaii#116
+    - kawaii#117
+- fact: "the three middle piers between the six flues, shaped to deflect the flames: 'Middle 3 deflect the flames to
+    even them out' (Fig 8-7); Fig 4-36 draws three pointed FLAME DIFFUSING BLOCKS"
+  why: a pier's shape between flues has no field (as Bidai's); the firebox duplicated (p.200)
+  limit: format
+  source:
+    status: printed
+    page: p.201
+    figure: Fig 8-7
+    printed: Middle 3 deflect the flames to even them out
+    ledger: [kawaii#211]
+- fact: the firebox floor sloping up from the entrance along the firebox wall to the corner flues (p.200; Fig 8-7's
+    SLOPE UP TO CORNER OF FLUES, SIDE SLOPE LINE)
+  why: a firebox floor's side slope has no field (as Bidai's)
+  limit: format
+  source:
+    status: printed
+    page: p.200
+    printed: Note the slope from the entrance (stoke and air inlets) along the firebox wall
+    ledger: [kawaii#212]
+- fact: I noticed that the construction technique had not changed since the Bidai kiln was constructed in 1962 
+    (p.97, 'not' read by the owner in the printed copy)
+  why: "an observation of the kiln: its construction follows Bidai's, its dimensions are its own (the owner)"
+  limit: none
+  source:
+    status: printed
+    page: p.97
+    printed: I noticed that the construction technique had not changed since the Bidai kiln was constructed in 1962
+    read_by: the owner
+    read_on: '2026-11-27'
+    ledger: [kawaii#213]

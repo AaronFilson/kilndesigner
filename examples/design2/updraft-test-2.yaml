@@ -1,0 +1,226 @@
+# Olsen's second updraft test: test 1's kiln, 'the same kiln 1ft (30.5cm) shorter' (The Kiln Book,
+# 4th ed., p.74: text only), in the design format of ADR 0018. Entered in Phase 4 (2026-11-24) from its
+# fact ledger, ledgers/c3/updraft-test-2.tsv. It follows test 1's design (A4): what it doesn't write
+# here is test 1's, and test 1's values it takes cite this kiln's rows there too. Comments are pointers
+# only; the record is the data.
+schema: 2
+name: Updraft test kiln 2, test 1's kiln 1 ft shorter (2 × 3 × 4 ft)
+mode: reference
+follows:
+  design: updraft-test-1
+  # test 1's stacking 'plus' and its own 76-100 % note: test 2's height is printed 4 ft, and its own note replaces it
+  drop: ['not_modelled[1]', 'not_modelled[6]']
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: p.74
+  figures: []
+  kiln: updraft-test-2
+  built:
+    not_given: {kind: not-printed, says: 'p.74 says only that it is the kiln of the first test cut 1 ft shorter; who
+        built it, where and when isn''t printed'}
+    ledger: [updraft-test-2#2]
+  related:
+  - kiln: updraft-test-1
+    how: variant-of
+    source: {status: printed, page: p.74, printed: 'on the same kiln 1ft (30.5cm) shorter (2 x 3 x 4ft/61 x 91 x 122cm)',
+      ledger: [updraft-test-2#5]}
+sources:
+  p74-test2: {status: printed, page: p.74, printed: 'However, on the same kiln 1ft (30.5cm) shorter (2 x 3 x 4ft/61 x
+      91 x 122cm), it can be perfectly even from top to bottom.'}
+datums:
+  springline:
+    axis: z
+    is: the arch's springing, at the stacking's top
+    at:
+      from: setter
+      by:
+        status: inferred
+        evidence: [p74-principle]
+        reason: 'the arch on top of the cube, for the maximum stacking space: the stacking runs up to the springline'
+        same_as: firing.settings.ware.height
+    source:
+      status: assumed
+      rule: {key: p74-arch, meets: 'an updraft kiln (p.74), its arch springing at the stacking''s top', on: [roof, chamber]}
+      findings: [g7-17]
+      ledger: [updraft-test-2#13]
+parts:
+  chamber:
+    says: test 1's chamber, its stacking 1 ft shorter
+    source: {status: printed, page: p.74, printed: 'However, on the same kiln 1ft (30.5cm) shorter (2 x 3 x 4ft/61 x 91 x
+        122cm)', ledger: [updraft-test-2#1, updraft-test-2#86]}
+    holds: {src: p74-test2, value: ware, ledger: [updraft-test-2#19]}
+  exit:
+    total_area:
+      readings:
+      - id: inlet
+        solve:
+          rule: 'the exit-flue area of an updraft kiln is based on the inlet flues'' total area, the exit slightly smaller
+            or equal up to 36 cu ft of stacking (p.174; p.173: 40 cu ft or less): worked from the ports the tool finds,
+            test 1''s flue on the same kiln'
+          page: 'pp.173–174'
+          on: [ports.count, burners.count]
+        findings: [g7-16]
+        ledger: [updraft-test-2#60]
+      - id: volume
+        status: assumed
+        rule:
+          page: p.173
+          words: 'I would suggest the following approximate starting flue sizes for updraft [kil]ns: [16]cu. ft (0.45cu. m)
+            (stacking space): 40½sq. in. (261sq. cm) [24]cu. ft (0.68cu. m) (stacking space): 45sq. in. (290sq. cm)'
+          condition: an updraft kiln of 24 cu ft of stacking space
+          meets: 'the test''s 2 x 3 x 4 ft of stacking is 24 cu ft (p.74)'
+          on: [firing.settings.ware.volume]
+        value: 45 in**2
+        ledger: [updraft-test-2#61]
+      question: exit-area
+firing:
+  time:
+    not_given: {kind: not-printed, says: p.74 gives no firing time or schedule for test 2}
+    ledger: [updraft-test-2#71]
+  settings:
+    ware:
+      chamber: chamber
+      width: {status: printed, page: p.74, printed: (2 x 3 x 4ft/61 x 91 x 122cm), value: 2 ft, ledger: [updraft-test-2#6]}
+      length: {status: printed, page: p.74, printed: (2 x 3 x 4ft/61 x 91 x 122cm), value: 3 ft, ledger: [updraft-test-2#7]}
+      height: {status: printed, page: p.74, printed: (2 x 3 x 4ft/61 x 91 x 122cm), value: 4 ft, ledger: [updraft-test-2#8]}
+      z_from:
+        from: setter
+        source: {status: owner, owner: setting, ledger: [updraft-test-2#11]}
+      clearances:
+        front:
+          status: assumed
+          rule: {key: p171-space, meets: 'the test fires burners in the floor round its stacking (p.74); their tips
+              aren''t named, so the space is the one p.171 bases on the normal tips', on: [chamber, burners]}
+          least: 4.5 in
+          basis: assumed-range
+          ledger: [updraft-test-2#15]
+        back:
+          status: assumed
+          rule: {key: p171-space, meets: 'the test fires burners in the floor round its stacking (p.74); their tips
+              aren''t named, so the space is the one p.171 bases on the normal tips', on: [chamber, burners]}
+          least: 4.5 in
+          basis: assumed-range
+          ledger: [updraft-test-2#15]
+        left:
+          status: assumed
+          rule: {key: p171-space, meets: 'the test fires burners in the floor round its stacking (p.74); their tips
+              aren''t named, so the space is the one p.171 bases on the normal tips', on: [chamber, burners]}
+          least: 4.5 in
+          basis: assumed-range
+          ledger: [updraft-test-2#15]
+        right:
+          status: assumed
+          rule: {key: p171-space, meets: 'the test fires burners in the floor round its stacking (p.74); their tips
+              aren''t named, so the space is the one p.171 bases on the normal tips', on: [chamber, burners]}
+          least: 4.5 in
+          basis: assumed-range
+          ledger: [updraft-test-2#15]
+      volume:
+        reason: the stacking's base by its height
+        derive:
+          expr: l * w * h
+          inputs: {l: firing.settings.ware.length, w: firing.settings.ware.width, h: firing.settings.ware.height}
+        ledger: [updraft-test-2#10]
+      volume_is: {status: inferred, evidence: [p74-test2], reason: 'test 2 is the same kiln 1 ft shorter, its 2 x 3 x 4ft
+          the stacking space test 1''s sentence names', value: stacking, ledger: [updraft-test-2#87]}
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and its setting aren''t described; the tool works the setting''s
+            mass out from its own volume'}
+        ledger: [updraft-test-2#75]
+  observations:
+    evenness:
+      about: [chamber, burners]
+      says: {src: p74-test2, value: it can be perfectly even from top to bottom, ledger: [updraft-test-2#72]}
+      spread: {src: p74-test2, value: 0, ledger: [updraft-test-2#91]}
+      cones:
+      - cone:
+          not_given: {kind: not-printed, says: the cones aren't named}
+        zone: chamber
+        place: top
+      - cone:
+          not_given: {kind: not-printed, says: 'the top''s cone: the kiln perfectly even'}
+        zone: chamber
+        place: bottom
+questions:
+  setter:
+    ask: 'The owner answered (2026-11-27): ware on the floor is fine; a bottom shelf, raised no more than 0.5 in to
+      help the heat circulate, is more common. Which does a test take, the floor or the shelf? (One choice for all four
+      tests and for test 1''s kiln.)'
+    chooses: ['setter.at.by#floor', 'setter.at.by#shelf']
+    meanwhile: 'none taken: both are the owner''s; the springline 48 in on the floor, up to 48½ in on the shelf'
+    record: the owner's answer of 2026-11-27 (P5-c3a-36; oq-135)
+    findings: [g7-17]
+  spacing:
+    ask: 'Perimeter floor burners: Fig 6-63''s caption (p.172) prints 9-12 in from the corners and 12-24 in apart;
+      p.171''s text prints 6-12 in from the corners and the rest 9-12 in apart. Where a kiln''s burner count isn''t
+      printed (the four updraft tests), which spacing should set the count: the text''s, the caption''s, or both as
+      a band?'
+    chooses: [ports.pattern.pitch#text, ports.pattern.pitch#caption]
+    meanwhile: none taken; the tool's count names both
+    record: the owner's copy (oq-136)
+  exit-area:
+    ask: 'The exit''s area two ways: worked from the inlet flues (pp.173–174), or p.173''s starting flue for 24 cu ft
+      of stacking space, 45 sq in, which test 2''s 2 x 3 x 4 ft meets. Which, or both?'
+    chooses: ['exit.total_area#inlet', 'exit.total_area#volume']
+    meanwhile: none taken (P5-c3a-41)
+    record: the fix pass, 2026-11-28 (P5-c3a-41)
+gaps:
+- what: a door
+  role: door
+  kind: not-printed
+  says: 'p.74 prints no door, nor where or how the test was loaded; a front door, the whole front wall, hinged as
+    Olsen''s kits'' (p.175), was taken with no basis'
+  source: {status: inferred, page: p.74, evidence: ['updraft-test-2#35'], reason: p.74 describes the test by its stacking
+      and its burners only, ledger: [updraft-test-2#35, updraft-test-2#36, updraft-test-2#37, updraft-test-2#38, updraft-test-2#39]}
+- what: a damper
+  kind: not-printed
+  source: {status: inferred, page: p.74, evidence: ['updraft-test-2#73'], reason: p.74 gives no damper, ledger: [updraft-test-2#73]}
+- what: spy holes
+  role: spy-hole
+  kind: not-printed
+  source: {status: inferred, page: p.74, evidence: ['updraft-test-2#74'], reason: p.74 gives no spy hole, ledger: [updraft-test-2#74]}
+not_modelled:
+- fact: 'the ports 11½ in apart round a 138 in loop 2¼ in in from the walls: twelve ports'
+  why: 'the burners'' count is the tool''s to find (A5), so their spacing round the loop is worked from the count
+    it finds; the loop''s length is worked from the chamber''s faces less the inset, which isn''t given'
+  limit: none
+  source: {status: printed, page: p.171, printed: 'the others equally spaced at 9 [to] 12in. (23 to 30.5cm) intervals',
+    ledger: [updraft-test-2#47, updraft-test-2#49]}
+- fact: 'the first ports'' distance from the corners: p.171''s text 6 to 12 in, Fig 6-63''s caption 9 to 12 in'
+  why: 'a loop spaces its members evenly round its path from a face (its phase): no field holds the first member''s
+    distance from a corner'
+  limit: format
+  probe: 'updraft probe-loop-first: a loop''s pattern refuses a first member''s place (extra field)'
+  source: {status: printed, page: 'pp.171–172', printed: 'a minimum of 6in. (15cm) and a maximum of 12in. (30.5cm) from
+      the corners', ledger: [updraft-test-2#51, updraft-test-2#53]}
+- fact: 'the burners'' total input, the count by each one''s rating (twelve by 75,000 BTU/hr)'
+  why: 'the count is the tool''s to find and the rating isn''t given; the design stores no worked value'
+  limit: none
+  source: {status: inferred, evidence: ['updraft-test-2#46', 'updraft-test-2#54'], reason: the count by the rating,
+    ledger: [updraft-test-2#56]}
+- fact: 'the inlet flues'' area, the ports'' count by each port''s area (twelve 2½ in ports, 58.9 sq in)'
+  why: 'the count is the tool''s to find and the ports'' size isn''t given; the design stores no worked value, and
+    the exit''s area is worked from it by the tool'
+  limit: none
+  source: {status: inferred, evidence: ['updraft-test-2#46', 'updraft-test-2#57'], reason: the ports' count by each
+      one's area, ledger: [updraft-test-2#58]}
+- fact: 'p.173''s 45 sq in exit for 24 cu ft, once held as a ten-burner alternative (p.174''s 24 cu ft kit''s ten burners)
+    and drawn 9 x 5 in to carry it'
+  why: 'the 45 sq in is now a reading of the exit''s area on the volume rule, which the test meets with no tie to ten
+    burners (P5-c3a-41); the book gives the area, not its shape, so a 9 x 5 in shape is no fact of the kiln'
+  limit: none
+  source: {status: printed, page: p.173, printed: '[24]cu. ft (0.68cu. m) (stacking space): 45sq. in. (290sq. cm)', ledger: [
+      updraft-test-2#62, updraft-test-2#63, updraft-test-2#64]}
+- fact: 'the exit 76 to 100 % of the inlet: equal to or slightly under it, both tests'' flues following the inlet'
+  why: 'p.174 prints "equal or slightly smaller", no least; the 76 % is the 24 cu ft list''s 45 sq in over twelve
+    assumed ports'' 58.9 sq in. The tool works the exit out from the ports it finds, by the rule''s words, on this
+    kiln as on test 1''s'
+  limit: none
+  source: {status: printed, page: p.174, printed: 'An equal or slightly smaller exit-flue area, in relation to the
+      inlet-port area, works on my kits up to 36cu. ft (1.02cu. m) of stacking space.', ledger: [updraft-test-2#67]}
+- fact: 'the exit rule''s threshold read two ways: p.173''s 40 cu ft or less, p.174''s 36 cu ft of stacking space'
+  why: 'the rule''s conditions, which the exit''s solve names; the test''s 24 cu ft lies under both, so no value
+    differs'
+  limit: none
+  source: {status: printed, page: 'pp.173–174', printed: kilns of 40cu. ft (1.13cu. m) or less in size, ledger: [updraft-test-2#68,
+      updraft-test-2#69]}

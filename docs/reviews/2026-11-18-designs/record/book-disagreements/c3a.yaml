@@ -1,0 +1,15 @@
+# Book disagreements found by the fix pass for kiln group c3a (2026-11-28). Each: the kiln, the
+# values that disagree, where each is printed, and the working. None is resolved here.
+disagreements:
+  - kiln: olsen-kit-24 (and the 16, 50 and 100, which follow it)
+    about: the door's seal distance
+    one: >-
+      p.175: "The door bracing for the Olsen kiln designs has a 30.5cm (12in.) seal distance
+      between the hot face and the metal of the door frame (Fig.6-70)."
+    other: >-
+      Fig 6-70 (p.175), "Proper door-frame construction", the figure the sentence cites: the hot face
+      to the angle iron drawn 4½-6" in one detail and 8-9" in the other, the door 1-2" knotched in
+    working: >-
+      Neither detail draws 12 in; the sentence and its figure disagree. No field holds a door's
+      seal, so both are in not_modelled, none taken (P5-c3a-09).
+    design: not_modelled (the door's seal), ledger olsen-kit-24#157 and #158

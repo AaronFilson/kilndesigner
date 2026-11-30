@@ -74,7 +74,9 @@ def test_an_open_box_has_a_model(tmp_path: Path) -> None:
     assert written["gltf"].stat().st_size > 1000
 
 
-DESIGNS = sorted(EXAMPLES.rglob("*.yaml")) + sorted(TEMPLATES.glob("*.yaml"))
+DESIGNS = sorted(p for p in EXAMPLES.rglob("*.yaml") if "design2" not in p.parts) + sorted(
+    TEMPLATES.glob("*.yaml")
+)
 IN_A_ROW = [p for p in DESIGNS if load_design(p).chamber.chambers > 1]
 
 

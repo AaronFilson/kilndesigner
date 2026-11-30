@@ -1,0 +1,1351 @@
+# Mansimran Singh's coal-fired circular domed downdraft kiln, Delhi blue pottery, New Delhi (Olsen,
+# The Kiln Book, 4th ed., pp.133–135 and p.207, Table 5-1, Figs 5-9 to 5-16 and 8-18), in the design
+# format of ADR 0018: entered in Phase 4 (2026-11-24) from its fact ledger (ledgers/c2/singh-coal.tsv),
+# each value citing its row. The printed words are quoted from the page images. Comments are pointers
+# only.
+schema: 2
+name: Singh coal-fired domed downdraft kiln, New Delhi
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.133–135, p.207
+  figures: [Fig 5-9, Fig 5-10, Fig 5-11, Fig 5-12, Fig 5-13, Fig 5-14, Fig 5-15, Fig 5-16, Fig 8-18]
+  kiln: singh-coal
+  built: {status: printed, page: p.133, printed: '[Mansimran] Singh, Delhi blue pottery, New Delhi, India.', value: 'Mansimran
+      Singh, Delhi Blue Pottery, New Delhi', ledger: [singh-coal#1]}
+frame:
+  origin: On the round chamber's axis (x = y = 0), at the chamber floor's top (z = 0).
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor}
+  front: the arched door at the plan's foot; the chimney at its head
+  front_is: first-of-alike
+  field_sources:
+    front: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the arched door drawn at the foot of the plan, between
+        the two lower fireboxes, the chimney at its head', ledger: [singh-coal#3]}
+    front_is: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'four alike fireboxes on the diagonals, two of them
+        at the plan''s foot, each side of the door', ledger: [singh-coal#4]}
+  book_names:
+  - book: the foot of Fig 5-10's plan (the arched door) and its head (the chimney)
+    frame: front (−x) and back (+x)
+    view: plan
+    source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the door at the plan''s foot, the flue channel and
+        the chimney at its head', ledger: [singh-coal#260]}
+  - book: the left and right of Fig 5-10's plan
+    frame: left (+y) and right (−y)
+    view: plan
+    source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'seen from above with the door at the page''s foot,
+        +y runs to the page''s left', ledger: [singh-coal#261]}
+sources:
+  f510-7: {status: printed, page: p.134, figure: Fig 5-10, printed: 7'}
+  f510-exits: {status: printed, page: p.134, figure: Fig 5-10, printed: FLOOR EXIT FLUE HOLES 6" X 6" EVENLY SPACED}
+  f511-stoke: {status: printed, page: p.134, figure: Fig 5-11, printed: STOKING HOLE}
+  f511-pit: {status: printed, page: p.134, figure: Fig 5-11, printed: AIR SOURCE AND COAL ASH PIT 36" X 24"}
+  f511-vents: {status: printed, page: p.134, figure: Fig 5-11, printed: COOLING & VAPOR HOLES}
+  f511-coll: {status: printed, page: p.134, figure: Fig 5-11, printed: FLUE COLLECTION CHANNEL}
+  f511-arched: {status: printed, page: p.134, figure: Fig 5-11, printed: ARCHED OVER FIRE BOX}
+  p134-entrance: {status: printed, page: p.134, printed: 'with a firebox flue entrance of 15 x 24in. (38 x 61cm) opening
+      into the chamber'}
+  p134-notch: {status: printed, page: p.134, printed: 'The wall is recessed, or notched, 9in. (23cm) deep by 2ft (61cm)
+      wide and 3ft (91cm) in length'}
+  table51: {status: printed, page: p.133, figure: Table 5-1, printed: Stoking for each firebox}
+  f511-bands: {status: scaled, page: p.134, figure: Fig 5-11, against: [springline, pit-floor], spread: 'the bands as
+      read by the set-5 blind readers, Phase 1 and the adversary (zoom 5–10); the figure''s three scales disagree, 2.06–2.61
+      pt/in', findings: [g5-32]}
+  f511-scales: {status: scaled, page: p.134, figure: Fig 5-11, against: [chamber.diameter, springline], spread: 'on the
+      section''s printed 7'', 5'' and 40" (g5-32)', findings: [g5-32]}
+  f510-scaled: {status: scaled, page: p.134, figure: Fig 5-10, against: [chamber.diameter, chimney.sections.foot.width],
+    spread: '±1 in, on the plan''s printed 7'' and the 24" chimney (step A)'}
+answers:
+  volume: {record: 'docs/research/olsen-kilns.md, singh-coal', date: 2026-10-29, words: '"approximately 385 cu. ft (11cu.
+      m)" (p.133; the 385, faded in the scan, read by the user, 2026-10-29)'}
+  stoke-label: {record: 'docs/research/olsen-kilns.md, singh-coal', date: 2026-10-31, words: '"STOKING HOLE 15" X 13"" (read
+      by the user, 2026-10-31)'}
+  chimney: {record: 'docs/research/olsen-kilns.md, singh-coal', date: 2026-10-31, words: 'The chimney is 30'' tall, about
+      25–30'' from the chamber (read by the user, 2026-10-31; the scan washed out at 500 dpi).'}
+  covered: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: 'The owner (2026-11-17): stoke holes are covered after
+      each stoking. They aren''t left open.'}
+  hours-19: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, singh-coal (P5-c2c-24, -29)', date: 2026-11-27, words: '19. The 19-20 hours from the table is
+      what to use'}
+  right-edge: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, singh-coal (P5-c2c-27)', date: 2026-11-27, words: 'Liner wall 29" thick; arched over; stoke hole;
+      ash pit & air supply'}
+  channel-24: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, singh-coal (P5-c2c-26)', date: 2026-11-27, words: '24 in across, 16 in high'}
+  volume-385: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, singh-coal (P5-c2c-28)', date: 2026-11-27, words: '385cu. ft(11cu. m)'}
+  brick-mouth: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, singh-coal (P5-c2c-40)', date: 2026-11-27, words: 'bricks are added to the air inlet and ash pit
+      hole. Unknown if stoke holes are bricked or covered, allow for modeling all variations.'}
+  grate-level: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (singh-coal, P5-c2c-31)', date: 2026-11-29,
+    words: '34–36 in over pit floor (agrees with printed 36" ash-pit label and 7''/5''/40" scales)'}
+  exit-width: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (singh-coal, P5-c2c-32)', date: 2026-11-29,
+    words: 'Take 6" x 6" from Fig 5-10 plan (9" in Fig 5-11 is a section discrepancy)'}
+  bricking-sweep: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (singh-coal, P5-c2c-40)', date: 2026-11-29,
+    kind: instruction, words: 'The bricking up is not set as an amount, so take it as a percent closed, and model in 5% increments.'}
+rules:
+  p18-intermediate:
+    page: 'p.18'
+    words: 'For a potter who works in the range of cone 10, an intermediate brick is well suited'
+    condition: 'a potter who works in the range of cone 10'
+datums:
+  floor:
+    axis: z
+    is: the chamber floor's top
+    at: origin
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the 5'' and the 24" running up from the chamber floor''s
+        top', ledger: [singh-coal#262]}
+  springline:
+    axis: z
+    is: the dome's springing on the round wall, the section's dashed line
+    at:
+      from: floor
+      by: {status: printed, page: p.134, figure: Fig 5-11, printed: 5', value: 5 ft, ledger: [singh-coal#8]}
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the 5'' from the floor to the dashed springline', ledger: [singh-coal#263]}
+  pit-floor:
+    axis: z
+    is: 'the fireboxes'' floor, the ground the section''s outer chain stands on'
+    at:
+      from: floor
+      by:
+        derive:
+          expr: a + b - t - m - p
+          inputs:
+            a: {status: printed, page: p.134, figure: Fig 5-11, printed: 24", value: 24 in, ledger: [singh-coal#38]}
+            b: {status: printed, page: p.134, figure: Fig 5-11, printed: 16", value: 16 in, ledger: [singh-coal#39]}
+            t: {status: printed, page: p.134, figure: Fig 5-11, printed: 15" (top), value: 15 in, ledger: [singh-coal#35]}
+            m: {status: printed, page: p.134, figure: Fig 5-11, printed: 15" (middle), value: 15 in, ledger: [singh-coal#36]}
+            p: {status: printed, page: p.134, figure: Fig 5-11, printed: 36", value: 36 in, ledger: [singh-coal#37]}
+        reason: 'the chamber side''s chain up to the firebox''s top line, 24" and 16", less the outer side''s chain down
+          from it, 15", 15" and 36": both chains from one top line (g5-32)'
+        findings: [g5-32]
+        ledger: [singh-coal#40]
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the outer chain''s foot on the ground line, below the
+        chamber floor', ledger: [singh-coal#264]}
+  entrance-sill:
+    axis: z
+    is: the flue entrances' sill, where each opens into the chamber
+    at:
+      from: floor
+      by: {status: printed, page: p.134, figure: Fig 5-11, printed: 24" (chamber side), value: 24 in, ledger: [singh-coal#68]}
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the 24" from the chamber floor up to the entrance''s
+        foot', ledger: [singh-coal#265]}
+  grate-level:
+    axis: z
+    is: the grates' level, the bars drawn as dots in the section
+    at:
+      from: pit-floor
+      by:
+        readings:
+        - {id: bands, src: f511-bands, reason: '36" and 5 in on the middle band''s own scale', value: 41 in, ledger: [
+            singh-coal#54]}
+        - {id: scales, taken: true, src: f511-scales, reason: 'on the printed 7'', 5'' and 40" (step A 34–35; taken by the owner, 2026-11-29)',
+          least: 34 in, most: 36 in, ledger: [singh-coal#55]}
+        - id: printed-36
+          not_given: {kind: not-printed, says: 'the record took the printed 36", the pit opening''s height, as the depth on
+              no rule, page or answer'}
+          ledger: [singh-coal#56]
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'GRATE BARS, four dots in each firebox over the ash
+        pit', ledger: [singh-coal#266]}
+  setting-top:
+    axis: z
+    is: the saggars' top, just under the dome ceiling
+    at:
+      from: dome.z_crown
+      by: {status: printed, page: p.135, printed: 'The kiln is stacked very tightly, up to within 6 to 8in. (15 x 20cm) of
+          the dome ceiling.', least: -8 in, most: -6 in, basis: printed-range, ledger: [singh-coal#138]}
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the dome over the chamber, its ceiling the setting''s
+        limit', ledger: [singh-coal#267]}
+parts:
+  chamber:
+    says: a round chamber, its main wall the bag wall, under a dome
+    source: {status: printed, page: p.134, printed: Notice that in Mr Singh's kiln design the bagwall is actually the main
+        wall of the chamber, ledger: [singh-coal#69, singh-coal#151]}
+    kind: chamber
+    plan: {status: printed, page: p.133, printed: circular domed downdraft kiln, reason: 'the text''s "circular"; the plan
+        (Fig 5-10) draws the ring, 7'' across inside', value: circle, ledger: [singh-coal#6]}
+    diameter: {src: f510-7, reason: 'the plan''s arrow across the chamber''s inside', faces: inside, value: 84 in, ledger: [
+        singh-coal#7]}
+    x_centre: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the chamber floor''s
+              top drawn level from wall to wall', ledger: [singh-coal#268]}}
+      surface: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the floor drawn flat, 9" thick, the exit flues through
+          it', value: flat, ledger: [singh-coal#197]}
+      below: {src: f511-coll, reason: 'the channel drawn under the floor, the exit flues dropping into it', value: [collection],
+        ledger: [singh-coal#198]}
+      lining:
+        thickness: {status: printed, page: p.134, figure: Fig 5-11, printed: 9" (the floor), value: 9 in, ledger: [singh-coal#15]}
+      area: {status: printed, page: p.207, figure: Fig 8-18, printed: 38sq. ft/5.53sq. m floor area, reading: flagged, reason: 'the
+          metric misprinted (3.53); the 7'' circle gives 38.5 sq ft, which the 38 rounds', value: 38 ft ** 2, ledger: [singh-coal#14]}
+      area_is: {status: printed, page: p.207, figure: Fig 8-18, printed: floor area, value: plan, ledger: [singh-coal#299]}
+    walls:
+      wall:
+        faces: [wall]
+        z_from: {from: floor, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the round wall from the
+              floor', ledger: [singh-coal#251]}}
+        z_to: {from: springline, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the round wall up to the
+              dashed springline', ledger: [singh-coal#252]}}
+        layers:
+        - material: {status: assumed, rule: {key: p18-intermediate, meets: 'a typical firing to Cone 10 oxidation (p.133,
+                Table 5-1): the range of cone 10', on: [firing.targets.top.cone]}, value: intermediate-duty firebrick, ledger: [singh-coal#25]}
+          library: {status: assumed, rule: {key: p18-intermediate, meets: 'fired to Cone 10 oxidation (p.133): the library''s
+                medium-duty firebrick stands in for the intermediate brick', on: [firing.targets.top.cone]}, value: firebrick-medium-duty-smithfield, ledger: [singh-coal#199]}
+          thickness:
+            readings:
+            - {id: plan, src: f510-scaled, reason: 'the plan''s ring wall, 13½–14 in', least: 12.5 in, most: 15 in, findings: [
+                g5-adv-1], ledger: [singh-coal#20]}
+            - {id: liner-29, status: owner, owner: right-edge, page: p.134, figure: Fig 5-10, reason: 'the right-edge label
+                "LINER WALL 29" THICK", read in the printed copy; the plan draws 13½-14 in and 8½ in of bracing
+                (book-disagreements)', value: 29 in, ledger: [singh-coal#287]}
+            question: chamber-wall
+        - material:
+            not_given: {kind: not-printed, says: 'the label "EXTRA BRICK BRACING BETWEEN FIRE BOXES" (Fig 5-10) names the
+                part, not its material'}
+            ledger: [singh-coal#21]
+          thickness:
+            src: f510-scaled
+            reason: 'about 8½ in outside the round wall, between the fireboxes'
+            least: 7.5 in
+            most: 9.5 in
+            ledger: [singh-coal#22]
+            varies:
+              along: bearing
+              stations:
+                back:
+                  bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the sector at the plan''s head, between the
+                      two upper fireboxes', value: 0 degree, ledger: [singh-coal#247]}
+                  value: {src: f510-scaled, reason: 'the bracing''s crescent between the upper fireboxes', least: 7.5 in, most: 9.5
+                      in, ledger: [singh-coal#22]}
+                back-left-fb:
+                  bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the upper-left diagonal, where the firebox
+                      runs in', value: 45 degree, ledger: [singh-coal#209]}
+                  value: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'no bracing drawn where a firebox runs in through
+                      the wall', value: 0 in, ledger: [singh-coal#245]}
+                left:
+                  bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the sector at the plan''s left, between the
+                      two left fireboxes', value: 90 degree, ledger: [singh-coal#248]}
+                  value: {src: f510-scaled, reason: 'the bracing''s crescent between the left fireboxes, EXTRA BRICK BRACING''s
+                      leader on it', least: 7.5 in, most: 9.5 in, ledger: [singh-coal#22]}
+                front-left-fb:
+                  bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the lower-left diagonal, where the firebox
+                      runs in by the door', value: 135 degree, ledger: [singh-coal#207]}
+                  value: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'no bracing drawn where a firebox runs in through
+                      the wall', value: 0 in, ledger: [singh-coal#245]}
+                front:
+                  bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the sector at the plan''s foot, between the
+                      two lower fireboxes, where the door is', value: 180 degree, ledger: [singh-coal#250]}
+                  value: {src: f510-scaled, reason: 'the bracing beside the door, between the lower fireboxes', least: 7.5 in,
+                    most: 9.5 in, ledger: [singh-coal#22]}
+                front-right-fb:
+                  bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the lower-right diagonal, where the firebox
+                      runs in by the door', value: 225 degree, ledger: [singh-coal#208]}
+                  value: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'no bracing drawn where a firebox runs in through
+                      the wall', value: 0 in, ledger: [singh-coal#245]}
+                right:
+                  bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the sector at the plan''s right, between the
+                      two right fireboxes', value: 270 degree, ledger: [singh-coal#249]}
+                  value: {src: f510-scaled, reason: 'the bracing''s crescent between the right fireboxes', least: 7.5 in, most: 9.5
+                      in, ledger: [singh-coal#22]}
+                back-right-fb:
+                  bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the upper-right diagonal, where the firebox
+                      runs in', value: 315 degree, ledger: [singh-coal#210]}
+                  value: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'no bracing drawn where a firebox runs in through
+                      the wall', value: 0 in, ledger: [singh-coal#245]}
+    holds: {status: printed, page: p.135, printed: Mr Singh's downdraft kiln is stacked by using saggars, value: ware, ledger: [
+        singh-coal#195]}
+    volume:
+      readings:
+      - {id: printed, status: owner, owner: volume-385, page: p.133, printed: 'approximately 385cu. ft (11cu. m) in size',
+        approx: true, reading: flagged, reason: 'read in the printed copy (2026-11-27); no space the drawing gives makes
+          385 (the owner''s worked follow-up, 2026-11-27: inside 235, every gas space 351-356, the shell 473-524): book-disagreements',
+        value: 385 ft ** 3, ledger: [singh-coal#12]}
+      - id: drawn
+        status: derived
+        derive:
+          expr: pi * d ** 2 * (s - f) / 4 + pi * r * (3 * d ** 2 / 4 + r ** 2) / 6
+          inputs:
+            d: chamber.diameter
+            s: springline
+            f: floor
+            r: dome.rise
+          rule: 'a cylinder 7'' across to the springline and a spherical cap of the dome''s rise over it'
+        reason: 'the drawing''s 7'' across, 5'' to the springline and 2'' dome: about 235 cu ft'
+        ledger: [singh-coal#13]
+      question: volume-space
+    volume_is: {status: printed, page: p.133, printed: in size, reason: 'the kiln''s "size": which space isn''t said', value: not-stated,
+      ledger: [singh-coal#196]}
+  dome:
+    says: a round dome on the cylindrical wall
+    source: {status: printed, page: p.134, figure: Fig 5-11, printed: DOME, ledger: [singh-coal#9, singh-coal#152]}
+    kind: roof
+    over: [chamber]
+    field_sources:
+      over: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the dome over the chamber from its springline', ledger: [
+          singh-coal#185]}
+    form: {status: printed, page: p.134, figure: Fig 5-11, printed: DOME, reason: 'the section''s label on the roof', value: dome,
+      ledger: [singh-coal#9]}
+    profile:
+      name: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'a dome curved both ways over the round plan, springing
+          from the round wall''s top', value: dome-on-round-plan, ledger: [singh-coal#194]}
+    springings:
+      rim:
+        face: wall
+        z: {from: springline, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the dome''s foot on the dashed
+              springline', ledger: [singh-coal#252]}}
+        source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the dome rising from the round wall''s top all round', ledger: [singh-coal#269]}
+    rise: {status: printed, page: p.134, figure: Fig 5-11, printed: 2', reason: 'from the springline to the crown''s inside;
+        drawn about 15 % tall', value: 2 ft, ledger: [singh-coal#10]}
+    z_crown:
+      from: springline
+      by:
+        derive:
+          expr: r
+          inputs: {r: dome.rise}
+        reason: the crown over the springline by the dome's rise
+        ledger: [singh-coal#11]
+    lining:
+      layers:
+      - material: {status: assumed, rule: {key: p18-intermediate, meets: 'a typical firing to Cone 10 oxidation (p.133): the
+              range of cone 10', on: [firing.targets.top.cone]}, value: intermediate-duty firebrick, ledger: [singh-coal#25]}
+        library: {status: assumed, rule: {key: p18-intermediate, meets: 'fired to Cone 10 oxidation (p.133): the library''s
+              medium-duty firebrick stands in for the intermediate brick', on: [firing.targets.top.cone]}, value: firebrick-medium-duty-smithfield, ledger: [singh-coal#199]}
+        thickness: {status: scaled, page: p.134, figure: Fig 5-11, against: [chamber.diameter, springline], spread: 'beside
+            the crown''s hole, the set-5 blind reader, Phase 1 and the adversary at zoom 6', least: 9 in, most: 11 in, findings: [g5-31], ledger: [singh-coal#24]}
+  bands:
+    says: a smooth band drawn round the wall just over the door's arch, near the springline (Fig 5-9); a strap or a ring
+      course, not said
+    source: {status: drawing, page: p.133, figure: Fig 5-9, drawn: 'a smooth band runs round the wall over the door''s
+        arch, unlike the coursed masonry', ledger: [singh-coal#153]}
+    kind: restraint
+    holds: [dome]
+    field_sources:
+      holds: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the dome springing from the round wall, the band near
+          its springing', ledger: [singh-coal#186]}
+    by:
+      not_given: {kind: not-printed, says: 'Fig 5-9 draws a smooth band round the wall near the springline; whether it is a
+          strap or a ring course isn''t said'}
+      ledger: [singh-coal#26]
+  fb-front-left:
+    says: the firebox on the plan's lower-left diagonal, by the door, ARCHED
+    source: {status: printed, page: p.134, figure: Fig 5-10, printed: ARCHED, ledger: [singh-coal#27, singh-coal#130, singh-coal#154]}
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'each firebox opening into the chamber through its flue
+          entrance in the round wall', ledger: [singh-coal#187]}
+    role: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'one of four alike fireboxes, the kiln''s fire', value: main,
+      ledger: [singh-coal#200]}
+    lies: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'outside the chamber''s main wall, which is its bag wall',
+      value: outside, ledger: [singh-coal#33]}
+    axis: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the section cuts it from its mouth wall to the chamber,
+        its length along its own run', value: along, ledger: [singh-coal#201]}
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'from its mouth at the plan''s lower left in toward
+        the chamber''s axis, on the diagonal', value: 315 degree, ledger: [singh-coal#203]}
+    stoking:
+      faces: {src: f511-stoke, reason: 'the STOKING HOLE in the mouth wall''s top band', value: [front], ledger: [singh-coal#202]}
+    length: {status: printed, page: p.134, figure: Fig 5-11, printed: 24" (the firebox), reason: 'from the mouth wall''s inner
+        face to the bag wall', faces: inside, value: 24 in, findings: [g5-adv-1], ledger: [singh-coal#29]}
+    width: {status: inferred, evidence: ['singh-coal#63', 'singh-coal#66'], reason: 'across the mouth: the ash pit''s
+        36" X 24" (Fig 5-11) and the flue entrance''s 15 x 24 in (p.134), each 24 in across the box', faces: inside, value: 24
+        in, findings: [g5-adv-1], ledger: [singh-coal#30]}
+    x_centre:
+      from: origin
+      by:
+        derive:
+          expr: -(d / 2 + o - m - l / 2) / sqrt(2)
+          inputs:
+            d: chamber.diameter
+            o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+            m: 'fb-front-left.walls.mouth.layers[0].thickness'
+            l: fb-front-left.length
+        reason: 'its centre on the diagonal: the chamber''s radius, the 40" overall less the 9" mouth wall, less half its
+          length'
+    y_centre:
+      from: origin
+      by:
+        derive:
+          expr: (d / 2 + o - m - l / 2) / sqrt(2)
+          inputs:
+            d: chamber.diameter
+            o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+            m: 'fb-front-left.walls.mouth.layers[0].thickness'
+            l: fb-front-left.length
+        reason: 'its centre on the diagonal, to the left'
+    z_floor: {from: pit-floor, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the firebox''s floor at the
+          outer chain''s foot', ledger: [singh-coal#253]}}
+    grate:
+      z: {from: grate-level, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the grate bars drawn across the
+            firebox over the ash pit', ledger: [singh-coal#254]}}
+      z_face: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the bars drawn as dots, a symbol: the grate''s surface
+          lies between their tops and centres', value: not-stated, findings: [g5-30], ledger: [singh-coal#57]}
+      length: {status: printed, page: p.207, figure: Fig 8-18, printed: 24" (one side), faces: inside, value: 24 in, ledger: [
+          singh-coal#49]}
+      width: {status: printed, page: p.207, figure: Fig 8-18, printed: 24" (the other side), faces: inside, value: 24 in, ledger: [
+          singh-coal#50]}
+      area: {status: printed, page: p.207, figure: Fig 8-18, printed: 4 SQ. FT .4 FIREBOXES, reading: flagged, value: 4 ft ** 2,
+        ledger: [singh-coal#51]}
+      area_is: {status: printed, page: p.207, figure: Fig 8-18, printed: 576 SQ.", reason: 'the grate''s plan, 24" × 24"', value: plan,
+        ledger: [singh-coal#212]}
+      bars:
+        count: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'round bars, four dots drawn in each firebox, a symbol',
+          value: 4, findings: [g5-30], ledger: [singh-coal#52]}
+        runs: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'drawn as dots in a section along the firebox: they run
+            across its axis', value: across, ledger: [singh-coal#53]}
+    ash_pit:
+      z_floor: {from: pit-floor, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the ash pit''s opening down
+            to the ground', ledger: [singh-coal#253]}}
+    roof:
+      form: {src: f511-arched, reason: 'the arch over the box, the dotted line its springing', value: vault, ledger: [singh-coal#211]}
+      source: {src: f511-arched, ledger: [singh-coal#43]}
+      springings:
+        left:
+          face: left
+          z:
+            from: entrance-sill
+            by: {status: printed, page: p.135, figure: Fig 5-16, printed: 9" (the arched opening's sides), reason: 'the arched
+                flue entrance''s springing over its sill; the firebox''s arch takes it (P5-c2c-25)', value: 9 in, ledger: [
+                singh-coal#291]}
+          source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the arch springing from the firebox''s side at the
+              dotted line', ledger: [singh-coal#270]}
+        right:
+          face: right
+          z: {from: 'fb-front-left.roof.springings.left.z', source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the
+                arch drawn alike on both sides', ledger: [singh-coal#255]}}
+          source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the arch springing from the firebox''s other side', ledger: [singh-coal#270]}
+      z_crown:
+        from: grate-level
+        by:
+          readings:
+          - {id: bands, src: f511-bands, reason: 'the top line over the grate, band by band', value: 25 in, ledger: [
+              singh-coal#45]}
+          - {id: with-16, src: f511-bands, reason: 'the same with the chamber side''s 16" top band', value: 26 in, ledger: [singh-coal#46]}
+          - {id: step-a, src: f511-scales, reason: 'step A''s reading over the grate', value: 22.5 in, ledger: [singh-coal#47]}
+          - {id: scales, src: f511-scales, reason: 'on the printed 7'', 5'' and 40"', least: 22 in, most: 24 in, ledger: [singh-coal#48]}
+          question: stoke-band
+    walls:
+      mouth:
+        faces: [front]
+        z_from: {from: pit-floor, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the mouth wall from the
+              ground', ledger: [singh-coal#253]}}
+        z_to: {from: 'fb-front-left.roof.z_crown', source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the mouth
+              wall up to the firebox''s top line', ledger: [singh-coal#256]}}
+        layers:
+        - material: {status: assumed, rule: {key: p18-intermediate, meets: 'a typical firing to Cone 10 oxidation (p.133):
+                the range of cone 10', on: [firing.targets.top.cone]}, value: intermediate-duty firebrick, ledger: [singh-coal#25]}
+          thickness: {status: printed, page: p.134, figure: Fig 5-11, printed: 9" (the mouth wall), value: 9 in, ledger: [singh-coal#31]}
+      bag:
+        faces: [back]
+        z_from: {from: pit-floor, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the chamber''s wall beside
+              the firebox, from the ground', ledger: [singh-coal#253]}}
+        z_to: {from: entrance-sill, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the bag wall up to the flue
+              entrance''s sill', ledger: [singh-coal#257]}}
+        layers:
+        - material: {status: assumed, rule: {key: p18-intermediate, meets: 'a typical firing to Cone 10 oxidation (p.133):
+                the range of cone 10', on: [firing.targets.top.cone]}, value: intermediate-duty firebrick, ledger: [singh-coal#25]}
+          thickness:
+            derive:
+              expr: o - l - m
+              inputs:
+                o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+                l: fb-front-left.length
+                m: 'fb-front-left.walls.mouth.layers[0].thickness'
+            reason: 'the chamber''s main wall at the firebox, its bag wall: the 40" overall less the 24" firebox and the 9" mouth
+              wall'
+            question: chamber-wall
+            ledger: [singh-coal#23]
+  fb-front-right:
+    says: the firebox on the plan's lower-right diagonal, by the door
+    source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the four fireboxes drawn alike on the diagonals, each
+        running in to the chamber; this one at the plan''s lower right', ledger: [singh-coal#28, singh-coal#155]}
+    kind: firebox
+    like: fb-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'from its mouth at the plan''s lower right in toward the
+        chamber''s axis', value: 45 degree, ledger: [singh-coal#204]}
+    x_centre:
+      from: origin
+      by:
+        derive:
+          expr: -(d / 2 + o - m - l / 2) / sqrt(2)
+          inputs:
+            d: chamber.diameter
+            o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+            m: 'fb-front-right.walls.mouth.layers[0].thickness'
+            l: fb-front-right.length
+        reason: its centre on the lower-right diagonal, to the front
+    y_centre:
+      from: origin
+      by:
+        derive:
+          expr: -(d / 2 + o - m - l / 2) / sqrt(2)
+          inputs:
+            d: chamber.diameter
+            o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+            m: 'fb-front-right.walls.mouth.layers[0].thickness'
+            l: fb-front-right.length
+        reason: its centre on the lower-right diagonal, to the right
+  fb-back-left:
+    says: the firebox on the plan's upper-left diagonal
+    source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the four fireboxes drawn alike on the diagonals, each
+        running in to the chamber; this one at the plan''s upper left', ledger: [singh-coal#28, singh-coal#156]}
+    kind: firebox
+    like: fb-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'from its mouth at the plan''s upper left in toward the
+        chamber''s axis', value: 225 degree, ledger: [singh-coal#205]}
+    x_centre:
+      from: origin
+      by:
+        derive:
+          expr: (d / 2 + o - m - l / 2) / sqrt(2)
+          inputs:
+            d: chamber.diameter
+            o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+            m: 'fb-back-left.walls.mouth.layers[0].thickness'
+            l: fb-back-left.length
+        reason: its centre on the upper-left diagonal, to the back
+    y_centre:
+      from: origin
+      by:
+        derive:
+          expr: (d / 2 + o - m - l / 2) / sqrt(2)
+          inputs:
+            d: chamber.diameter
+            o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+            m: 'fb-back-left.walls.mouth.layers[0].thickness'
+            l: fb-back-left.length
+        reason: its centre on the upper-left diagonal, to the left
+  fb-back-right:
+    says: the firebox on the plan's upper-right diagonal
+    source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the four fireboxes drawn alike on the diagonals, each
+        running in to the chamber; this one at the plan''s upper right', ledger: [singh-coal#28, singh-coal#157]}
+    kind: firebox
+    like: fb-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'from its mouth at the plan''s upper right in toward the
+        chamber''s axis', value: 135 degree, ledger: [singh-coal#206]}
+    x_centre:
+      from: origin
+      by:
+        derive:
+          expr: (d / 2 + o - m - l / 2) / sqrt(2)
+          inputs:
+            d: chamber.diameter
+            o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+            m: 'fb-back-right.walls.mouth.layers[0].thickness'
+            l: fb-back-right.length
+        reason: its centre on the upper-right diagonal, to the back
+    y_centre:
+      from: origin
+      by:
+        derive:
+          expr: -(d / 2 + o - m - l / 2) / sqrt(2)
+          inputs:
+            d: chamber.diameter
+            o: {status: printed, page: p.134, figure: Fig 5-11, printed: 40", value: 40 in, ledger: [singh-coal#32]}
+            m: 'fb-back-right.walls.mouth.layers[0].thickness'
+            l: fb-back-right.length
+        reason: its centre on the upper-right diagonal, to the right
+  stoke-front-left:
+    says: the STOKING HOLE in the lower-left firebox's mouth wall, its top band
+    source: {src: f511-stoke, ledger: [singh-coal#34, singh-coal#158]}
+    kind: opening
+    role: {src: f511-stoke, reason: 'the hole the coal is shovelled through', value: stoke-hole, ledger: [singh-coal#34]}
+    in: {part: fb-front-left, face: front, source: {status: printed, page: p.134, figure: Fig 5-11, printed: 15" (the outer
+          side's top band), reason: 'open over the mouth wall''s top band', findings: [g5-29], ledger: [singh-coal#60]}}
+    shape: {status: owner, owner: right-edge, page: p.134, figure: Fig 5-10, reason: 'the right-edge labels "ARCHED OVER" and
+        "STOKE HOLE", read in the printed copy: the stoke hole''s head arched', value: arched, ledger: [singh-coal#288]}
+    width: {status: owner, owner: stoke-label, page: p.134, figure: Fig 5-11, reason: 'the label''s second number, as the
+        pit''s "36" X 24""', faces: clear, value: 13 in, findings: [g5-29], ledger: [singh-coal#59]}
+    height:
+      readings:
+      - {id: label, status: owner, owner: stoke-label, page: p.134, figure: Fig 5-11, reason: 'the label''s
+          first number', faces: clear, value: 15 in, findings: [g5-29], ledger: [singh-coal#58]}
+      - {id: outer-band, status: printed, page: p.134, figure: Fig 5-11, printed: '15" (top band, outer side)', reason: 'the
+          mouth wall''s top band, which the hole opens over', faces: clear, value: 15 in, findings: [g5-29], ledger: [singh-coal#41,
+          singh-coal#60]}
+      - {id: chamber-side, status: printed, page: p.134, figure: Fig 5-11, printed: '16" (top band, chamber side)', reason: 'the
+          chamber side prints the same band 16"', faces: clear, value: 16 in, findings: [g5-29], ledger: [singh-coal#42]}
+      question: stoke-band
+    count: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'one stoking hole, one ash pit opening, one flue entrance
+        and one notch at each firebox', value: 1, ledger: [singh-coal#213]}
+    z_point: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the stoking hole''s foot, the solid middle band''s top',
+      value: foot, findings: [g5-30], ledger: [singh-coal#214]}
+    z:
+      from: grate-level
+      by: {src: f511-bands, reason: 'the stoking hole''s foot over the grate, on the bands'' scales', least: 6.8 in, most: 10
+          in, findings: [g5-30], ledger: [singh-coal#61]}
+    behaviour:
+      readings:
+      - {id: covered, status: owner, owner: covered, reason: 'covered after each stoking, not left open (2026-11-17)',
+        value: covered-after-stoking, ledger: [singh-coal#134]}
+      - {id: bricked, status: owner, owner: brick-mouth, reason: '"Unknown if stoke holes are bricked or covered, allow
+          for modeling all variations"', value: bricked-for-firing, ledger: [singh-coal#286]}
+      - {id: open, status: owner, owner: brick-mouth, reason: 'left open, the other variation', value: open-while-firing,
+        ledger: [singh-coal#289]}
+      question: stoke-closure
+  stoke-front-right:
+    says: the stoking hole of the lower-right firebox, as the lower-left one's
+    source: {src: table51, reason: 'Table 5-1''s stoking for each firebox: each one''s stoking hole alike', ledger: [singh-coal#159]}
+    kind: opening
+    like: stoke-front-left
+    in: {part: fb-front-right, face: front, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the stoking hole
+          in the mouth wall''s top band', ledger: [singh-coal#271]}}
+  stoke-back-left:
+    says: the stoking hole of the upper-left firebox, as the lower-left one's
+    source: {src: table51, reason: 'Table 5-1''s stoking for each firebox: each one''s stoking hole alike', ledger: [singh-coal#160]}
+    kind: opening
+    like: stoke-front-left
+    in: {part: fb-back-left, face: front, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the stoking hole in
+          the upper-left firebox''s mouth wall', ledger: [singh-coal#271]}}
+  stoke-back-right:
+    says: the stoking hole of the upper-right firebox, as the lower-left one's
+    source: {src: table51, reason: 'Table 5-1''s stoking for each firebox: each one''s stoking hole alike', ledger: [singh-coal#161]}
+    kind: opening
+    like: stoke-front-left
+    in: {part: fb-back-right, face: front, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the stoking hole in
+          the upper-right firebox''s mouth wall', ledger: [singh-coal#271]}}
+  pit-front-left:
+    says: the AIR SOURCE AND COAL ASH PIT opening, the mouth wall's bottom band open
+    source: {src: f511-pit, ledger: [singh-coal#162]}
+    kind: opening
+    role: {src: f511-pit, reason: 'the air''s way in, under the grate, the ashes out', value: ash-pit-mouth, ledger: [singh-coal#217]}
+    in: {part: fb-front-left, face: front, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'open over the
+          outer chain''s 36" bottom band', findings: [g5-29], ledger: [singh-coal#272]}}
+    shape:
+      not_given: {kind: not-printed, says: 'two sides printed, 36" X 24"; the shape isn''t named'}
+    width: {src: f511-pit, reason: 'the firebox''s 24" across', faces: clear, value: 24 in, findings: [g5-29, g5-adv-1], ledger: [
+        singh-coal#63]}
+    height: {src: f511-pit, reason: 'the bottom band''s 36"', faces: clear, value: 36 in, findings: [g5-29], ledger: [singh-coal#62]}
+    count: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'one stoking hole, one ash pit opening, one flue entrance
+        and one notch at each firebox', value: 1, ledger: [singh-coal#213]}
+    z_point: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the opening''s foot on the ground, the chain''s foot',
+      value: foot, ledger: [singh-coal#218]}
+    z: {from: pit-floor, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the bottom band''s foot on the
+          ground', ledger: [singh-coal#253]}}
+    behaviour: {status: owner, owner: brick-mouth, page: p.133, figure: Table 5-1, reason: '"brick up fire mouth" closes
+        the air inlet and ash pit hole with bricks (the owner): its states say so', value: set-by-states, ledger: [singh-coal#215]}
+    closure: {status: owner, owner: brick-mouth, page: p.133, figure: Table 5-1, reason: '"bricks are added to the air inlet
+        and ash pit hole"', value: bricks, ledger: [singh-coal#121]}
+    states:
+    - when: {hours: [0 h, 3 h]}
+      open: {status: printed, page: p.133, figure: Table 5-1, printed: 1 shovel every 1/2 hr; fire mouth open, value: 100 percent,
+        ledger: [singh-coal#118]}
+    - when: {hours: [3 h, 20 h]}
+      open:
+        not_given: {kind: not-printed, says: 'from hour 4 bricks are added to the air inlet and ash pit hole (the owner);
+            how far it then closes isn''t printed, and the AIR SOURCE still feeds the grate'}
+        ledger: [singh-coal#216]
+      says: bricks added to the air inlet and ash pit hole from hour 4 (the owner)
+  pit-front-right:
+    says: the ash pit opening of the lower-right firebox, as the lower-left one's
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'each firebox''s mouth wall drawn with its open bottom
+        band', ledger: [singh-coal#163]}
+    kind: opening
+    like: pit-front-left
+    in: {part: fb-front-right, face: front, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the open bottom
+          band of the lower-right firebox''s mouth wall', ledger: [singh-coal#272]}}
+  pit-back-left:
+    says: the ash pit opening of the upper-left firebox, as the lower-left one's
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'each firebox''s mouth wall drawn with its open bottom
+        band', ledger: [singh-coal#164]}
+    kind: opening
+    like: pit-front-left
+    in: {part: fb-back-left, face: front, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the open bottom band
+          of the upper-left firebox''s mouth wall', ledger: [singh-coal#272]}}
+  pit-back-right:
+    says: the ash pit opening of the upper-right firebox, as the lower-left one's
+    source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'each firebox''s mouth wall drawn with its open bottom
+        band', ledger: [singh-coal#165]}
+    kind: opening
+    like: pit-front-left
+    in: {part: fb-back-right, face: front, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the open bottom band
+          of the upper-right firebox''s mouth wall', ledger: [singh-coal#272]}}
+  entrance-front-left:
+    says: the lower-left firebox's flue entrance into the chamber, through the main wall at the notch's foot
+    source: {src: p134-entrance, ledger: [singh-coal#166]}
+    kind: opening
+    role: {src: p134-entrance, reason: 'the firebox''s flue into the chamber', value: inlet-flue, ledger: [singh-coal#220]}
+    in: {part: chamber, face: wall, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'through the chamber''s
+          main wall, its bag wall, over the sill', ledger: [singh-coal#273]}}
+    shape: {status: drawing, page: p.135, figure: Fig 5-16, drawn: 'the opening into the chamber drawn arched, its sides 9"
+        and its crown 15"', value: arched, ledger: [singh-coal#290]}
+    head_rise:
+      derive:
+        expr: c - s
+        inputs:
+          c: {status: printed, page: p.135, figure: Fig 5-16, printed: 15" (to the crown), value: 15 in, ledger: [singh-coal#292]}
+          s: {status: printed, page: p.135, figure: Fig 5-16, printed: 9" (the sides), value: 9 in, ledger: [singh-coal#291]}
+      reason: 'the arch''s crown over its sill less its sides: the rise over the springing'
+    width: {src: p134-entrance, reason: 'across: the firebox''s 24 in', faces: clear, value: 24 in, ledger: [singh-coal#66]}
+    height:
+      readings:
+      - {id: text, src: p134-entrance, reason: 'the text''s 15 in', faces: clear, value: 15 in, ledger: [singh-coal#65]}
+      - {id: drawn, status: printed, page: p.134, figure: Fig 5-11, printed: 16" (chamber side), reason: 'the section''s band
+          over the sill', faces: clear, value: 16 in, ledger: [singh-coal#67]}
+      question: stoke-band
+    count: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'one stoking hole, one ash pit opening, one flue entrance
+        and one notch at each firebox', value: 1, ledger: [singh-coal#213]}
+    z_point: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the entrance''s foot, its sill at the bag wall''s top',
+      value: foot, ledger: [singh-coal#221]}
+    z: {from: entrance-sill, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the entrance standing on its
+          sill', ledger: [singh-coal#257]}}
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'where the lower-left firebox meets the round wall, on the
+        diagonal', value: 135 degree, ledger: [singh-coal#207]}
+  entrance-front-right:
+    says: the lower-right firebox's flue entrance, as the lower-left one's
+    source: {src: p134-entrance, reason: 'each firebox''s entrance alike', ledger: [singh-coal#167]}
+    kind: opening
+    like: entrance-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'where the lower-right firebox meets the round wall', value: 225
+        degree, ledger: [singh-coal#208]}
+  entrance-back-left:
+    says: the upper-left firebox's flue entrance, as the lower-left one's
+    source: {src: p134-entrance, reason: 'each firebox''s entrance alike', ledger: [singh-coal#168]}
+    kind: opening
+    like: entrance-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'where the upper-left firebox meets the round wall', value: 45
+        degree, ledger: [singh-coal#209]}
+  entrance-back-right:
+    says: the upper-right firebox's flue entrance, as the lower-left one's
+    source: {src: p134-entrance, reason: 'each firebox''s entrance alike', ledger: [singh-coal#169]}
+    kind: opening
+    like: entrance-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'where the upper-right firebox meets the round wall', value: 315
+        degree, ledger: [singh-coal#210]}
+  notch-front-left:
+    says: the notch in the main wall at the lower-left firebox, over its flue entrance, up to the springline
+    source: {src: p134-notch, ledger: [singh-coal#170]}
+    kind: opening
+    role: {src: p134-notch, reason: 'a recess in the main wall, not through it', value: recess, ledger: [singh-coal#222]}
+    in: {part: chamber, face: wall, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the wall''s inside face
+          cut back over the entrance, the section''s 3'' up to the springline', ledger: [singh-coal#274]}}
+    shape:
+      not_given: {kind: not-printed, says: 'its width and length printed; the shape isn''t named'}
+    width: {src: p134-notch, reason: 'its width round the wall', faces: clear, value: 2 ft, ledger: [singh-coal#71]}
+    height: {src: p134-notch, reason: 'its length, up the wall: the section''s 3'' up to the springline', faces: clear, value: 3
+        ft, ledger: [singh-coal#72]}
+    depth: {src: p134-notch, reason: 'how deep it runs into the main wall', value: 9 in, ledger: [singh-coal#70]}
+    count: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'one stoking hole, one ash pit opening, one flue entrance
+        and one notch at each firebox', value: 1, ledger: [singh-coal#213]}
+    z_point: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the notch''s foot at the entrance''s sill, the 3'' up to
+        the springline', value: foot, ledger: [singh-coal#223]}
+    z: {from: entrance-sill, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the notch rising from the
+          entrance''s sill', ledger: [singh-coal#257]}}
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'where the lower-left firebox meets the round wall, on the
+        diagonal', value: 135 degree, ledger: [singh-coal#207]}
+  notch-front-right:
+    says: the notch at the lower-right firebox, as the lower-left one's
+    source: {src: p134-notch, reason: 'the wall notched at each firebox', ledger: [singh-coal#171]}
+    kind: opening
+    like: notch-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'where the lower-right firebox meets the round wall', value: 225
+        degree, ledger: [singh-coal#208]}
+  notch-back-left:
+    says: the notch at the upper-left firebox, as the lower-left one's
+    source: {src: p134-notch, reason: 'the wall notched at each firebox', ledger: [singh-coal#172]}
+    kind: opening
+    like: notch-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'where the upper-left firebox meets the round wall', value: 45
+        degree, ledger: [singh-coal#209]}
+  notch-back-right:
+    says: the notch at the upper-right firebox, as the lower-left one's
+    source: {src: p134-notch, reason: 'the wall notched at each firebox', ledger: [singh-coal#173]}
+    kind: opening
+    like: notch-front-left
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'where the upper-right firebox meets the round wall', value: 315
+        degree, ledger: [singh-coal#210]}
+  column-left:
+    says: the left column of four floor exit flue holes, 12" apart
+    source: {src: f510-exits, ledger: [singh-coal#77, singh-coal#174]}
+    kind: opening
+    role: {src: f510-exits, reason: 'the floor''s exit flues into the collection channel', value: exit-flue, ledger: [singh-coal#224]}
+    in: {part: chamber, face: floor, source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the holes in the
+          plan''s floor', ledger: [singh-coal#275]}}
+    shape:
+      not_given: {kind: not-printed, says: 'two sides printed, 6" X 6"; the shape isn''t named'}
+    width:
+      readings:
+      - {id: plan, taken: true, src: f510-exits, reason: 'the plan''s printed size (taken by the owner, 2026-11-29; 9" in Fig 5-11 is a section discrepancy)',
+        faces: clear, value: 6 in, ledger: [singh-coal#78, singh-coal#19]}
+      - {id: section, status: printed, page: p.134, figure: Fig 5-11, printed: 9" (the floor flue openings), reason: 'the
+          section draws the openings 9" wide; a 6" square cut on a firebox diagonal would show about 8½ in, which may
+          reconcile the two', faces: clear, value: 9 in, ledger: [singh-coal#18]}
+    length: {src: f510-exits, reason: 'the printed size''s other side', faces: clear, value: 6 in, ledger: [singh-coal#79]}
+    count: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'four holes in each column', value: 4, ledger: [singh-coal#225]}
+    pattern:
+      type: row
+      axis: x
+      first:
+        not_given: {kind: not-printed, says: 'the set''s place in the floor isn''t printed; the record took it centred on no
+            rule, page or answer'}
+        source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the columns drawn about the floor''s middle, not
+            placed', ledger: [singh-coal#83]}
+      pitch: {status: printed, page: p.134, figure: Fig 5-10, printed: 12" (along the columns), reason: 'the arrows between
+          the holes'' facing edges: the clear gap', faces: clear, value: 12 in, ledger: [singh-coal#80]}
+    y:
+      from: chamber.y_centre
+      by:
+        derive:
+          expr: g / 2 + w / 2
+          inputs:
+            g: {status: printed, page: p.134, figure: Fig 5-10, printed: 18", value: 18 in, ledger: [singh-coal#81]}
+            w: column-left.width
+        reason: 'the columns 18" apart, clear: each column''s centre half that and half a hole off the centre line'
+  column-right:
+    says: the right column of four floor exit flue holes, as the left
+    source: {src: f510-exits, reason: 'the second column, alike', ledger: [singh-coal#175]}
+    kind: opening
+    like: column-left
+    y:
+      from: chamber.y_centre
+      by:
+        derive:
+          expr: -(g / 2 + w / 2)
+          inputs:
+            g: {status: printed, page: p.134, figure: Fig 5-10, printed: 18", value: 18 in, ledger: [singh-coal#81]}
+            w: column-right.width
+        reason: 'the right column, 18" clear from the left'
+  outer-left:
+    says: the two holes 10" outside the left column, beside its middle two
+    source: {src: f510-exits, reason: 'the two outer holes on the left', ledger: [singh-coal#176]}
+    kind: opening
+    role: {src: f510-exits, reason: 'the floor''s exit flues into the collection channel', value: exit-flue, ledger: [singh-coal#224]}
+    in: {part: chamber, face: floor, source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the outer holes in the
+          plan''s floor', ledger: [singh-coal#275]}}
+    shape:
+      not_given: {kind: not-printed, says: 'two sides printed, 6" X 6"; the shape isn''t named'}
+    width: {src: f510-exits, reason: 'the plan''s printed size', faces: clear, value: 6 in, ledger: [singh-coal#78]}
+    length: {src: f510-exits, reason: 'the printed size''s other side', faces: clear, value: 6 in, ledger: [singh-coal#79]}
+    count: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'two outer holes each side, beside the column''s middle
+        two', value: 2, ledger: [singh-coal#226]}
+    pattern:
+      type: row
+      axis: x
+      first:
+        from: column-left.pattern.first
+        by:
+          derive:
+            expr: p
+            inputs: {p: column-left.pattern.pitch}
+          reason: beside the column's second hole
+      pitch: {status: printed, page: p.134, figure: Fig 5-10, printed: 12" (between the middle two), reason: 'as the column
+          they stand beside', faces: clear, value: 12 in, ledger: [singh-coal#80]}
+    y:
+      from: column-left.y
+      by:
+        derive:
+          expr: g + w
+          inputs:
+            g: {status: printed, page: p.134, figure: Fig 5-10, printed: 10", value: 10 in, ledger: [singh-coal#82]}
+            w: outer-left.width
+        reason: '10" clear outside the column: half a hole each side of the gap'
+  outer-right:
+    says: the two holes 10" outside the right column, as the left
+    source: {src: f510-exits, reason: 'the two outer holes on the right', ledger: [singh-coal#177]}
+    kind: opening
+    like: outer-left
+    pattern:
+      type: row
+      axis: x
+      first:
+        from: column-right.pattern.first
+        by:
+          derive:
+            expr: p
+            inputs: {p: column-right.pattern.pitch}
+          reason: beside the right column's second hole
+      pitch: {status: printed, page: p.134, figure: Fig 5-10, printed: 12" (beside the right column), reason: 'as the column
+          they stand beside', faces: clear, value: 12 in, ledger: [singh-coal#80]}
+    y:
+      from: column-right.y
+      by:
+        derive:
+          expr: -(g + w)
+          inputs:
+            g: {status: printed, page: p.134, figure: Fig 5-10, printed: 10", value: 10 in, ledger: [singh-coal#82]}
+            w: outer-right.width
+        reason: '10" clear outside the right column'
+  collection:
+    says: the FLUE COLLECTION CHANNEL under most of the floor
+    source: {src: f511-coll, ledger: [singh-coal#16, singh-coal#178]}
+    kind: flue
+    form: {status: printed, page: p.134, figure: Fig 5-11, printed: FLUE COLLECTION CHANNEL (under the floor), reason: 'the
+        exit flues drop into it under the floor', value: collection-box, ledger: [singh-coal#227]}
+    joins: [chamber, channel]
+    field_sources:
+      joins: {status: drawing, page: pp.134–135, figure: 'Figs 5-10, 5-11', drawn: 'the floor''s exit flues dropping into it,
+          the flue channel leaving it for the chimney', ledger: [singh-coal#188]}
+    width:
+      not_given: {kind: drawn-unsized, says: 'not sized: Fig 5-10 draws its outline dashed, two runs under the columns
+          joined at the head, with branches to the outer holes'}
+      ledger: [singh-coal#17]
+    z_floor: {from: pit-floor, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the channel''s bottom drawn
+          on the ground line the fireboxes stand on: 26 in below the floor''s top, where the 9" floor and the 12" channel
+          make 21 in', ledger: [singh-coal#293]}}
+    height: {status: printed, page: p.134, figure: Fig 5-11, printed: 12" (the collection channel), faces: inside, value: 12
+        in, ledger: [singh-coal#16]}
+  channel:
+    says: the FLUE CHANNEL 24" X 16" to the chimney, about 25–30 ft long
+    source: {status: printed, page: p.134, figure: Fig 5-10, printed: FLUE CHANNEL 24" X 16", ledger: [singh-coal#179]}
+    kind: flue
+    form: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the channel from the chamber''s back to the chimney, drawn
+        broken', value: connection, ledger: [singh-coal#228]}
+    joins: [collection, chimney]
+    field_sources:
+      joins: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the channel leaving the chamber''s back for the chimney''s
+          entrance', ledger: [singh-coal#189]}
+    width:
+      readings:
+      - {id: label, taken: true, status: owner, owner: channel-24, page: p.134, figure: Fig 5-10, reason: 'FLUE CHANNEL
+          24" X 16": "24 in across"', faces: inside, value: 24 in, ledger: [singh-coal#85]}
+      - {id: drawn, src: f510-scaled, reason: 'the channel''s dashed sides drawn 17-19 in apart (both reviewers, the
+          recheck 18 in)', faces: inside, least: 17 in, most: 19 in, ledger: [singh-coal#284]}
+    height: {status: owner, owner: channel-24, page: p.134, figure: Fig 5-10, reason: 'FLUE CHANNEL 24" X 16": "16 in
+        high"', faces: inside, value: 16 in, ledger: [singh-coal#86]}
+    length: {status: owner, owner: chimney, reason: 'the channel drawn broken; the chimney about 25–30 ft from the chamber',
+      least: 25 ft, most: 30 ft, measured: level, ledger: [singh-coal#87]}
+  chimney:
+    says: the chimney, 24" × 24" inside, 30 ft tall, about 25–30 ft from the chamber
+    source: {status: printed, page: p.134, figure: Fig 5-10, printed: 24" X 24", ledger: [singh-coal#88, singh-coal#180]}
+    kind: chimney
+    stands: {status: owner, owner: chimney, reason: 'about 25–30 ft from the chamber, at the flue channel''s end', value: away,
+      ledger: [singh-coal#229]}
+    x_centre:
+      not_given: {kind: not-printed, says: 'the chimney about 25–30 ft from the chamber; its centre isn''t placed'}
+      source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the chimney beyond the broken channel', ledger: [singh-coal#92]}
+    y_centre: {from: chamber.y_centre, source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the channel and the
+          chimney on the plan''s centre line', ledger: [singh-coal#258]}}
+    z_foot:
+      not_given: {kind: not-printed, says: 'the chimney''s foot isn''t printed'}
+      source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: the chimney in the plan only, ledger: [singh-coal#91]}
+    height: {status: owner, owner: chimney, page: p.134, figure: Fig 5-10, reading: uncertain, reason: 'the scan reads "29''
+        ..."', value: 30 ft, ledger: [singh-coal#90]}
+    sections:
+      foot:
+        z: {from: chimney.z_foot, source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the plan''s square, the
+              chimney''s inside', ledger: [singh-coal#259]}}
+        shape: {status: printed, page: p.134, figure: Fig 5-10, printed: 24" X 24" (the square), reason: 'two equal sides
+            printed, drawn square with its corners cut (no shape names the cut corners)', value: rectangle, ledger: [singh-coal#230]}
+        width: {status: printed, page: p.134, figure: Fig 5-10, printed: 24" X 24" (across), faces: inside, value: 24 in, ledger: [
+            singh-coal#88]}
+        depth: {status: printed, page: p.134, figure: Fig 5-10, printed: 24" X 24" (along), faces: inside, value: 24 in, ledger: [
+            singh-coal#89]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: chimney.z_foot, source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the chimney''s wall
+              drawn round its square', ledger: [singh-coal#259]}}
+        z_to: {from: chimney.top, source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the chimney''s wall to its
+              top', ledger: [singh-coal#259]}}
+        thickness: {src: f510-scaled, reason: 'the walls drawn round the cut-cornered square, about 4½-5 in', least: 4.5 in,
+          most: 5 in, ledger: [singh-coal#294]}
+  damper:
+    says: the damper in the chimney's entrance
+    source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'Chimney entrance ... with damper, the label partly
+        illegible', ledger: [singh-coal#93, singh-coal#181]}
+    kind: damper
+    form: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'a damper in the chimney''s entrance, the label''s words
+        partly lost', value: flue-damper, ledger: [singh-coal#231]}
+    at: [chimney]
+    field_sources:
+      at: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the label''s leader to the chimney''s entrance', ledger: [
+          singh-coal#190]}
+    width:
+      not_given: {kind: not-printed, says: 'its size isn''t printed'}
+      ledger: [singh-coal#94]
+  door:
+    says: the arched door between the two front fireboxes
+    source: {status: drawing, page: pp.133–134, figure: 'Figs 5-9, 5-10', drawn: 'arched, between the two front fireboxes',
+      ledger: [singh-coal#95, singh-coal#182]}
+    kind: opening
+    role: {status: drawing, page: pp.133–134, figure: 'Figs 5-9, 5-14', drawn: 'the loading door in the round wall, the
+        photo''s tall arched opening', value: door, ledger: [singh-coal#232]}
+    in: {part: chamber, face: wall, source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the doorway through
+          the round wall at the plan''s foot', ledger: [singh-coal#276]}}
+    shape: {status: drawing, page: p.133, figure: Fig 5-9, drawn: 'the photo''s doorway, its head arched', value: arched, ledger: [
+        singh-coal#233]}
+    width:
+      readings:
+      - id: inside
+        taken: true
+        src: f510-scaled
+        reason: 'clear inside, at the wall''s inner face'
+        faces: clear
+        least: 20.6 in
+        most: 22 in
+        findings: [g5-34]
+        ledger: [singh-coal#96]
+        varies:
+          along: through
+          stations:
+            hot-face:
+              depth: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the doorway''s jambs at the round wall''s inner
+                  face', value: 0 in, ledger: [singh-coal#236]}
+              value: {src: f510-scaled, reason: 'the jambs at the wall''s inner face', least: 20.6 in, most: 22 in, ledger: [
+                  singh-coal#96]}
+            cold-face:
+              depth:
+                derive:
+                  expr: t
+                  inputs: {t: 'chamber.walls.wall.layers[0].thickness'}
+                reason: through the round wall
+              value: {src: f510-scaled, reason: 'the jambs splaying to the wall''s outer face', least: 26 in, most: 27.4 in,
+                findings: [g5-34], ledger: [singh-coal#98]}
+      - {id: step-a, src: f510-scaled, reason: 'step A''s clear inside', faces: clear, least: 21.5 in, most: 22.5 in, ledger: [
+          singh-coal#97]}
+    height: {status: scaled, page: p.133, figure: Fig 5-9, against: door.width, spread: 'the photo 2.6–3.1 times its width on
+        Fig 5-10''s door widths (Phase 1 set 6 at zoom 4)', reading: uncertain, least: 58 in, most: 73 in, faces: clear,
+      findings: [g5-34], ledger: [singh-coal#99]}
+    count: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'one doorway, at the plan''s foot', value: 1, ledger: [singh-coal#234]}
+    bearing: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the doorway at the plan''s foot, on the centre line',
+      value: 180 degree, ledger: [singh-coal#235]}
+    closure:
+      not_given: {kind: not-printed, says: 'how the door is closed for the firing isn''t printed'}
+      ledger: [singh-coal#100]
+  vents:
+    says: COOLING & VAPOR HOLES through the dome, three in the section
+    source: {src: f511-vents, ledger: [singh-coal#107, singh-coal#183]}
+    kind: opening
+    role: {src: f511-vents, reason: 'holes through the dome for cooling and the vapour', value: vent, ledger: [singh-coal#107]}
+    in: {part: dome, face: surface, source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'three holes through the
+          dome''s ring in the section', ledger: [singh-coal#277]}}
+    shape:
+      not_given: {kind: not-drawn, says: 'round or square isn''t drawn'}
+      ledger: [singh-coal#106]
+    width: {status: scaled, page: p.134, figure: Fig 5-11, against: [chamber.diameter, springline], spread: '±½ in, step A on
+        the 7'', 5'' and 40"', least: 2.25 in, most: 3.25 in, faces: clear, ledger: [singh-coal#103]}
+    length:
+      not_given: {kind: not-drawn, says: 'the section shows one side only'}
+    count:
+      readings:
+      - {id: section, status: drawing, page: p.134, figure: Fig 5-11, drawn: 'three holes the section cuts, at the crown
+          and either side', value: 3, ledger: [singh-coal#101]}
+      - id: round
+        not_given: {kind: not-drawn, says: 'how many round the dome isn''t drawn: the plan doesn''t draw the dome'}
+        ledger: [singh-coal#105]
+      question: vents
+    x:
+      not_given: {kind: not-printed, says: 'the section''s line isn''t placed in the plan; the record took it side to side on
+          no rule, page or answer'}
+      source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'the section''s line through the dome', ledger: [singh-coal#104]}
+    y:
+      not_given: {kind: not-printed, says: 'at the crown and about 28 in either side along the section''s line'}
+      source: {status: drawing, page: p.134, figure: Fig 5-11, drawn: 'one at the crown and one each side'}
+  coal:
+    says: steam coal, Grade B, usually
+    source: {status: printed, page: p.133, printed: coal-fired circular domed downdraft kiln, ledger: [singh-coal#184]}
+    kind: fuel
+    fuel: {status: printed, page: p.133, printed: Mansimran Singh's coal-fired circular domed downdraft kiln, value: coal,
+      ledger: [singh-coal#237]}
+    burns_in: [fb-front-left, fb-front-right, fb-back-left, fb-back-right]
+    field_sources:
+      burns_in: {src: table51, reason: 'the shovels counted for each firebox', ledger: [singh-coal#191]}
+    grade: {status: printed, page: p.133, printed: 'Steam coal, Grade B, is usually used.', value: 'steam coal, Grade B',
+      ledger: [singh-coal#114]}
+    library:
+      not_given: {kind: not-printed, says: 'nobody states the coal''s heating value or make-up for this kiln; they are a
+          library entry''s, cited where the fuel is worked out, and none is copied into the design'}
+      ledger: [singh-coal#143, singh-coal#144, singh-coal#145, singh-coal#146, singh-coal#147, singh-coal#148]
+firing:
+  draft:
+    named: CIRCULAR DOMED NATURAL DOWNDRAFT KILN
+    kinds: [down]
+    source: {status: printed, page: p.133, printed: CIRCULAR DOMED NATURAL DOWNDRAFT KILN, ledger: [singh-coal#2]}
+  atmosphere: {status: printed, page: p.133, printed: primarily oxidizing to middle-fire, reason: 'oxidation to
+      middle-fire, reduction taking place in some parts; after middle-fire not said (gaps)', value: oxidation, ledger: [singh-coal#110]}
+  time: {status: printed, page: p.133, figure: Table 5-1, printed: 'Total time of firing: 19 to 20 hours', reason: 'p.133''s
+      text: fired "in about 19 hours" (the 19 read by the owner in the printed copy); the table''s 19-20 h is what to use
+      (the owner, hours-19): row 19 runs 19-20 h', least: 19 h, most: 20 h, basis: printed-range, ledger: [singh-coal#112]}
+  stages:
+    h1-3:
+      brings_up: [chamber]
+      fires: [fb-front-left, fb-front-right, fb-back-left, fb-back-right]
+      field_sources:
+        brings_up: {src: table51, ledger: [singh-coal#193]}
+        fires: {src: table51, ledger: [singh-coal#192]}
+      duration: {status: printed, page: p.133, figure: Table 5-1, printed: 1 to 3, value: 3 h, ledger: [singh-coal#240]}
+      says: started by wood and kerosene, adding handfuls of coal; then 1 shovel every ½ hr, the fire mouth open
+      source: {status: printed, page: p.133, figure: Table 5-1, printed: '(Started by wood and kerosene, adding handfuls of
+          coal)', ledger: [singh-coal#115]}
+    h4-6:
+      after: h1-3
+      brings_up: [chamber]
+      fires: [fb-front-left, fb-front-right, fb-back-left, fb-back-right]
+      field_sources:
+        brings_up: {src: table51, ledger: [singh-coal#193]}
+        fires: {src: table51, ledger: [singh-coal#192]}
+      duration: {status: printed, page: p.133, figure: Table 5-1, printed: 4 to 6, value: 3 h, ledger: [singh-coal#241]}
+      says: 2 shovels every ½ hr; the fire mouth bricked up
+      source: {status: printed, page: p.133, figure: Table 5-1, printed: 4 to 6, ledger: [singh-coal#278]}
+    h7-12:
+      after: h4-6
+      brings_up: [chamber]
+      fires: [fb-front-left, fb-front-right, fb-back-left, fb-back-right]
+      field_sources:
+        brings_up: {src: table51, ledger: [singh-coal#193]}
+        fires: {src: table51, ledger: [singh-coal#192]}
+      duration: {status: printed, page: p.133, figure: Table 5-1, printed: 7 to 12, value: 6 h, ledger: [singh-coal#242]}
+      says: 3 shovels every 45 minutes
+      source: {status: printed, page: p.133, figure: Table 5-1, printed: 7 to 12, ledger: [singh-coal#279]}
+    h12-end:
+      after: h7-12
+      brings_up: [chamber]
+      fires: [fb-front-left, fb-front-right, fb-back-left, fb-back-right]
+      field_sources:
+        brings_up: {src: table51, ledger: [singh-coal#193]}
+        fires: {src: table51, ledger: [singh-coal#192]}
+      duration:
+        derive:
+          expr: e - s
+          inputs:
+            e: {status: printed, page: p.133, figure: Table 5-1, printed: '19', value: 19 h, ledger: [singh-coal#280]}
+            s: {status: printed, page: p.133, figure: Table 5-1, printed: 12 to end, value: 12 h, ledger: [singh-coal#281]}
+        reason: from hour 12 to hour 19, the last row's
+        ledger: [singh-coal#243]
+      says: 4 shovels every 50 minutes; the glaze tiles drawn
+      source: {status: printed, page: p.133, figure: Table 5-1, printed: 12 to end, ledger: [singh-coal#282]}
+    h19:
+      after: h12-end
+      brings_up: [chamber]
+      fires: [fb-front-left, fb-front-right, fb-back-left, fb-back-right]
+      field_sources:
+        brings_up: {src: table51, ledger: [singh-coal#193]}
+        fires: {src: table51, ledger: [singh-coal#192]}
+      duration: {status: owner, owner: hours-19, page: p.133, figure: Table 5-1, reason: 'the last row, "19": hour 19 to 20
+        (the owner); the stages total 20 h', value: 1 h,
+        ledger: [singh-coal#244]}
+      says: 5 shovels every 50 minutes; the fireboxes at their hottest
+      source: {status: printed, page: p.133, figure: Table 5-1, printed: '19', ledger: [singh-coal#283]}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: printed, page: p.133, printed: Cone 10 oxidation to middle-fire, reading: uncertain, reason: 'the first
+          word faded in the scan', value: '10', series: not-stated, ledger: [singh-coal#109]}
+  settings:
+    saggars:
+      chamber: chamber
+      says: {status: printed, page: p.135, printed: 'Mr Singh''s downdraft kiln is stacked by using saggars, because when fuels
+          such as coal, coke or oil are used, the pottery must be protected from the residues of the ash produced and the sulphurous
+          gases released.', value: 'saggars, to protect the ware from the coal''s ash and sulphur', ledger: [singh-coal#137]}
+      height:
+        derive:
+          expr: t - f
+          inputs: {t: setting-top, f: floor}
+        reason: from the floor up to within 6 to 8 in of the dome ceiling
+      clearances:
+        wall: {status: printed, page: p.135, printed: there is about 12in. (30.5cm) of space around the saggars up to the skewbacks,
+          approx: true, value: 12 in, ledger: [singh-coal#139]}
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and saggar load isn''t printed; the record''s 422–2159 kg was a density
+            band times a volume an engine traced, never a design''s input'}
+        ledger: [singh-coal#142, singh-coal#150]
+  fuel:
+    h1-3:
+      fuel: coal
+      stage: h1-3
+      count: {status: printed, page: p.133, figure: Table 5-1, printed: 1 shovel, value: 1, ledger: [singh-coal#116]}
+      unit: {src: table51, reason: 'the table counts shovels', value: shovelful, ledger: [singh-coal#246]}
+      unit_mass:
+        not_given: {kind: not-printed, says: 'the shovel isn''t described; research gives a shovelful from under 4 lb to the
+            21 lb best load of a shovel sized to its material, neither a kiln''s'}
+        question: shovel
+        ledger: [singh-coal#141, singh-coal#149]
+      per: {src: table51, reason: 'shovels at each stoking, at its interval', value: stoking, ledger: [singh-coal#239]}
+      each: {src: table51, value: firebox, ledger: [singh-coal#238]}
+      interval: {status: printed, page: p.133, figure: Table 5-1, printed: every 1/2 hr, value: 30 min, ledger: [singh-coal#117]}
+    h4-6:
+      fuel: coal
+      stage: h4-6
+      count: {status: printed, page: p.133, figure: Table 5-1, printed: 2 shovels, value: 2, ledger: [singh-coal#119]}
+      unit: {src: table51, reason: 'the table counts shovels', value: shovelful, ledger: [singh-coal#246]}
+      unit_mass:
+        not_given: {kind: not-printed, says: 'the shovel isn''t described'}
+        question: shovel
+      per: {src: table51, reason: 'shovels at each stoking, at its interval', value: stoking, ledger: [singh-coal#239]}
+      each: {src: table51, value: firebox, ledger: [singh-coal#238]}
+      interval: {status: printed, page: p.133, figure: Table 5-1, printed: every 1/2 hr (hours 4 to 6), value: 30 min, ledger: [
+          singh-coal#120]}
+    h7-12:
+      fuel: coal
+      stage: h7-12
+      count: {status: printed, page: p.133, figure: Table 5-1, printed: 3 shovels, value: 3, ledger: [singh-coal#122]}
+      unit: {src: table51, reason: 'the table counts shovels', value: shovelful, ledger: [singh-coal#246]}
+      unit_mass:
+        not_given: {kind: not-printed, says: 'the shovel isn''t described'}
+        question: shovel
+      per: {src: table51, reason: 'shovels at each stoking, at its interval', value: stoking, ledger: [singh-coal#239]}
+      each: {src: table51, value: firebox, ledger: [singh-coal#238]}
+      interval: {status: printed, page: p.133, figure: Table 5-1, printed: every 45 min., value: 45 min, ledger: [singh-coal#123]}
+    h12-end:
+      fuel: coal
+      stage: h12-end
+      count: {status: printed, page: p.133, figure: Table 5-1, printed: 4 shovels, value: 4, ledger: [singh-coal#124]}
+      unit: {src: table51, reason: 'the table counts shovels', value: shovelful, ledger: [singh-coal#246]}
+      unit_mass:
+        not_given: {kind: not-printed, says: 'the shovel isn''t described'}
+        question: shovel
+      per: {src: table51, reason: 'shovels at each stoking, at its interval', value: stoking, ledger: [singh-coal#239]}
+      each: {src: table51, value: firebox, ledger: [singh-coal#238]}
+      interval: {status: printed, page: p.133, figure: Table 5-1, printed: every 50 min.; glaze tiles drawn, value: 50 min, ledger: [
+          singh-coal#125]}
+    h19:
+      fuel: coal
+      stage: h19
+      count: {status: printed, page: p.133, figure: Table 5-1, printed: 5 shovels, value: 5, ledger: [singh-coal#127]}
+      unit: {src: table51, reason: 'the table counts shovels', value: shovelful, ledger: [singh-coal#246]}
+      unit_mass:
+        not_given: {kind: not-printed, says: 'the shovel isn''t described'}
+        question: shovel
+      per: {src: table51, reason: 'shovels at each stoking, at its interval', value: stoking, ledger: [singh-coal#239]}
+      each: {src: table51, value: firebox, ledger: [singh-coal#238]}
+      interval: {status: printed, page: p.133, figure: Table 5-1, printed: every 50 min.; maximum firebox combustion, value: 50
+          min, ledger: [singh-coal#128]}
+  observations:
+    about-19:
+      about: [chamber]
+      says: {status: owner, owner: hours-19, page: p.133, reason: 'the number read in the printed copy', value: 'fired from
+          four fireboxes in about 19 hours', ledger: [singh-coal#285]}
+    reduction:
+      about: [chamber]
+      says: {status: printed, page: p.133, printed: but reduction takes place in some parts of the kiln, value: reduction takes
+          place in some parts of the kiln, ledger: [singh-coal#111]}
+    evenness:
+      about: [chamber]
+      says: {status: printed, page: p.133, printed: 'There can be 2½ cones temperature variation between the top and the bottom
+          of the firing chamber. The variation depends primarily on weather conditions and the quality of the coal.', value: 'up
+          to 2.5 cones between the top and the bottom, by the weather and the coal', ledger: [singh-coal#135]}
+    glazes:
+      about: [chamber]
+      says: {status: printed, page: p.133, printed: Temperature differences can be accommodated by using glazes that mature
+          earlier., value: temperature differences met with glazes that mature earlier, ledger: [singh-coal#136]}
+    tiles:
+      about: [h12-end]
+      says: {status: printed, page: p.133, figure: Table 5-1, printed: glaze tiles drawn, value: glaze tiles drawn, ledger: [
+          singh-coal#126]}
+    combustion:
+      about: [h19, fb-front-left, fb-front-right, fb-back-left, fb-back-right]
+      says: {status: printed, page: p.133, figure: Table 5-1, printed: maximum firebox combustion, value: maximum firebox combustion,
+        ledger: [singh-coal#129]}
+  run_notes:
+    bricking-sweep:
+      says: 'model the bricking up of the ash-pit / air-inlet mouths (and any bricked stoke-hole variation) as a percent closed in 5 % increments from 0 % to 100 % closed, rather than picking a single share (the owner''s instruction for the run, not a design value)'
+      about: [pit-front-left, pit-front-right, pit-back-left, pit-back-right, stoke-front-left, stoke-front-right, stoke-back-left, stoke-back-right]
+      source: {status: owner, owner: bricking-sweep, ledger: ['singh-coal#300']}
+questions:
+  stoke-band: {ask: 'Fig 5-11 (p.134): the left firebox''s outer side prints its top band 15", where the chamber side prints
+      16" for the same interval (662.8-701.8 pt). Should the stoking hole (and the firebox''s height over its grate) take 15
+      in, as the label "STOKING HOLE 15" X 13"" and the outer band, or 16 in?', read: 'the set-5 blind readers (zoom 3 to 16)
+      and Phase 1 set 5 (zoom 5 and 10); the g5 adversary at zoom 6', chooses: ['stoke-front-left.height#label', 'stoke-front-left.height#chamber-side',
+      'entrance-front-left.height#text', 'entrance-front-left.height#drawn'], meanwhile: 'the label''s 15 in tall by 13 wide,
+      the chamber side''s 16" beside it; the firebox 25 in over its grate band by band (26 with the 16"); the sill 8 in ±2
+      over the grate', record: the owner's copy (oq-128), findings: [g5-29, g5-32, g5-30]}
+  chamber-wall: {ask: 'Singh''s chamber wall: the plan (Fig 5-10) scales it 13½-14 in, with 8½ in of solid "EXTRA BRICK
+      BRACING BETWEEN FIRE BOXES" outside it, while the section (Fig 5-11) draws the firebox''s inner wall about 7 in (40"
+      less 24" less 9"); p.134 notches the wall 9 in deep at each firebox. Which thickness should the chamber wall take?',
+    chooses: ['chamber.walls.wall.layers[0].thickness#plan', 'chamber.walls.wall.layers[0].thickness#liner-29'],
+    meanwhile: 'none taken (Fig 5-10''s "LINER WALL 29" THICK", the owner''s copy, beside the plan''s 12½-15 in); the round wall (the plan scaled), its bracing by sector between the fireboxes; at each firebox the
+      bag wall about 7 in below the flue entrance, and the 9 in notch above it', record: the owner's copy (oq-129), findings: [
+      g5-adv-1]}
+  vents: {ask: 'Singh''s dome "cooling & vapor holes" (Fig 5-11): the section shows three, about 2¾ in across, at the crown
+      and 27-29 in either side. Does your copy (the photo Fig 5-9, or Fig 5-10) show how many there are round the dome, and
+      whether they are round or square?', chooses: ['vents.count#section', 'vents.count#round'], meanwhile: 'the three of
+      the section, their shape not given', record: the owner's copy (oq-130), findings: [g5-31]}
+  volume-space:
+    ask: 'p.133''s 385 cu ft (11 cu m, the owner''s copy): which space does it measure? No space Figs 5-10 and 5-11 give
+      makes it (inside 235 cu ft; every gas space 351-356; the shell 473-524).'
+    chooses: ['chamber.volume#printed', 'chamber.volume#drawn']
+    meanwhile: 'asked 2026-11-27, which space not answered: none taken (book-disagreements)'
+    record: owner-answers-2026-11-27 (P5-c2c-28)
+  stoke-closure:
+    ask: 'Singh''s stoke holes in the firing: covered after each stoking (2026-11-17), bricked, or left open? (2026-11-27:
+      "Unknown if stoke holes are bricked or covered, allow for modeling all variations."; 2026-11-29: bricking up
+      modelled as percent closed in 5% increments via firing.run_notes.bricking-sweep)'
+    chooses: ['stoke-front-left.behaviour#covered', 'stoke-front-left.behaviour#bricked', 'stoke-front-left.behaviour#open']
+    meanwhile: 'none taken: every variation carried (2026-11-27), bricking up swept in 5% increments (2026-11-29 run_notes.bricking-sweep)'
+    record: owner-answers-2026-11-27 & owner-answers-2026-11-29 (P5-c2c-40)
+  shovel: {ask: 'How heavy is a shovelful of the kiln''s coal? Table 5-1 (p.133) counts the stoking in shovels for each
+      firebox, and no shovel is described.', meanwhile: 'the shovelful''s mass not given', record: 'the owner''s copy (kiln-fuels.md
+      §6, question 2: the coal shovel)'}
+variants:
+  poorer-coal:
+    says: coal of poorer quality, the firing lengthened to 30 hours
+    source: {status: printed, page: p.133, printed: Coal of poorer quality can lengthen the firing to 30 hours., ledger: [singh-coal#113]}
+    set:
+      firing.time: {status: printed, page: p.133, printed: can lengthen the firing to 30 hours, value: 30 h, ledger: [singh-coal#113]}
+gaps:
+- what: spy holes
+  role: spy-hole
+  kind: not-printed
+  source: {status: drawing, page: pp.133–135, figure: 'Figs 5-9 to 5-16', drawn: 'no spy hole named; Fig 5-13 shows a
+      square opening lit through, over an arched opening, its use not said', ledger: [singh-coal#108]}
+- what: the atmosphere after middle-fire
+  kind: not-printed
+  source: {status: printed, page: p.133, printed: 'The firing atmosphere is primarily oxidizing to middle-fire, but reduction
+      takes place in some parts of the kiln', reason: 'no field carries an atmosphere up to a temperature; after middle-fire
+      not said', ledger: [singh-coal#298]}
+- what: the coal's heating value
+  kind: not-printed
+  source: {status: printed, page: p.133, printed: 'Steam coal, Grade B, is usually used.', reason: 'the grade, not its heating
+      value', ledger: [singh-coal#140]}
+not_modelled:
+- fact: 'the stoke holes bricked up from hour 4 and kept so to the end, inferred from "brick up fire mouth"; the ash pit
+    opening left open while firing (AIR SOURCE)'
+  why: 'the owner (2026-11-27): "bricks are added to the air inlet and ash pit hole. Unknown if stoke holes are bricked or
+    covered, allow for modeling all variations": the fire mouth is the air inlet and ash pit hole, so the inference to
+    the stoke holes is removed; their every variation is carried, none taken'
+  limit: none
+  source: {status: owner, owner: brick-mouth, reason: 'the fire mouth read', ledger: [singh-coal#133, singh-coal#219]}
+- fact: 'the front rule read as "nothing fired from an end: the loading end", beside "the first of alike"'
+  why: 'front_is names one rule: the format''s order takes the first of alike fireboxes (a round kiln''s ring of fireboxes,
+    the one at the plan''s foot) before the loading end, and both readings give one frame, x from the door to the chimney'
+  limit: none
+  source: {status: drawing, page: p.134, figure: Fig 5-10, drawn: 'the door at the plan''s foot between two of the four
+      fireboxes', ledger: [singh-coal#5]}
+- fact: 'the mouth wall''s middle band, 15", solid, the grate in it'
+  why: 'the band between the stoking hole and the ash pit''s opening is the mouth wall where no opening is: the openings''
+    places carry it'
+  limit: none
+  source: {status: printed, page: p.134, figure: Fig 5-11, printed: 15" (the middle band), ledger: [singh-coal#64]}
+- fact: 'the notched area tapering into the dome (p.135, Fig 5-15); Fig 5-16 prints the recess 2'' wide over the arched
+    entrance (9" sides, 15" crown) 2'' above the floor, and no depth along its height'
+  why: 'no station along the recess''s height is printed, so its taper has nothing to vary its depth by'
+  limit: none
+  source: {status: printed, page: p.135, printed: The notched area tapers into the dome, ledger: [singh-coal#73]}
+- fact: 'the firebox arch''s springing scaled on the section''s dotted line, 16-21 in over the grate'
+  why: 'Fig 5-16 prints the arched entrance''s sides 9" over its sill, which the firebox''s arch takes (P5-c2c-25); the
+    section''s scaled line is kept as the record''s reading'
+  limit: none
+  source: {src: f511-bands, reason: 'the dotted line under the firebox''s top line, 16-21 in over the grate (g5-32)',
+    ledger: [singh-coal#44]}
+- fact: 'the plan draws each firebox as the ARCHED band through the ring and bracing, about 64 in out from the axis, its
+    coal pit from about 59-62 in out (c2c-B-39)'
+  why: 'the section''s printed 40" places the fireboxes; which point of the box the plan''s 64 in measures isn''t said, so it
+    is no reading of the centre beside them'
+  limit: none
+  source: {src: f510-scaled, reason: 'the ARCHED band on the diagonal, about 64 in out', ledger: [singh-coal#295]}
+- fact: 'the 12 in round the saggars runs "up to the skewbacks" (p.135); Fig 5-15''s boxed label at the dome''s foot, probably
+    SKEW BACK, cut by the gutter'
+  why: 'a setting''s clearance has no height it runs to; the dome springs from the round wall at the springline'
+  limit: format
+  source: {status: printed, page: p.135, printed: there is about 12in. (30.5cm) of space around the saggars up to the skewbacks,
+    ledger: [singh-coal#296]}
+- fact: 'the saggars "ensure uniformity among pieces in sets, such as tableware"; Fig 5-12 shows the variations in saggars'
+  why: 'a purpose and a photo of the saggars, no size'
+  limit: none
+  source: {status: printed, page: p.135, printed: 'This is to ensure uniformity among pieces in sets, such as tableware.',
+    ledger: [singh-coal#297]}
+- fact: 'the OUTSIDE COAL PIT AREA (4'' X 2'') at each firebox, the 4'' out from the mouth; its depth not given'
+  why: 'a pit dug outside the kiln, in front of a turned firebox''s mouth, has no part kind, and the mouth isn''t a position
+    to place it from'
+  limit: format
+  source: {status: printed, page: p.134, figure: Fig 5-10, printed: OUTSIDE COAL PIT AREA (4' X 2'), findings: [g5-33], ledger: [
+      singh-coal#74, singh-coal#75, singh-coal#76]}
+- fact: 'the exit flues'' area, 432 sq in, 12 × 6 × 6 in'
+  why: 'it is worked from the holes'' sizes and count, not printed: the format works it out'
+  limit: none
+  source: {src: f510-exits, reason: 'twelve holes of 6 × 6 in', ledger: [singh-coal#84]}
+- fact: 'the three vents at the crown and about 28 in (27–29 in) either side, along the section''s line'
+  why: 'the section''s line isn''t placed in the plan (the record''s side to side has no basis), so no pattern in the frame
+    carries their spacing'
+  limit: none
+  source: {status: scaled, page: p.134, figure: Fig 5-11, against: [chamber.diameter, springline], spread: '±1 in, step A',
+    ledger: [singh-coal#102]}
+- fact: 'the coal per firing, about 82 shovels a firebox and about 330 in all, worked from Table 5-1''s rates and hours'
+  why: 'a firing''s total worked from its stages'' rates and hours isn''t entered beside them: the stages carry it'
+  limit: none
+  source: {status: printed, page: p.133, figure: Table 5-1, printed: Stoking for each firebox, ledger: [singh-coal#131, singh-coal#132]}

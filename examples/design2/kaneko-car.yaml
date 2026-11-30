@@ -1,0 +1,631 @@
+# Jun Kaneko's car kiln (Olsen, The Kiln Book, 4th ed., pp.170–172, Figs 6-60, 6-64), in the design
+# format of ADR 0018, revision 3: re-entered from its fact ledger (ledgers/p3/kaneko-car.tsv, Part C),
+# each value citing its row. Comments are pointers only; the record is the data.
+schema: 2
+name: Jun Kaneko's car kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.170–172
+  figures: [Fig 6-60, Fig 6-64]
+  kiln: kaneko-car
+  built: {status: printed, page: p.170, printed: the 500cu. ft (14.16cu. m) car kiln Jun Kaneko designed,
+    value: designed by Jun Kaneko, ledger: ['kaneko-car#1']}
+frame:
+  origin: On the chamber's centre line (y = 0), at the inside face of the hung door, the chamber's front
+    (x = 0), at the car deck's top, the chamber's floor (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: deck}
+  front: 'The hung door, through which the car rolls out on its rails (Fig 6-60). The kiln is an updraft
+    fired by 32 burners on all four sides, none from an end, so the loading end is the front.'
+  front_is: loading-end
+  book_names:
+  - book: the front and the back (p.172, six burners each)
+    frame: 'front: the hung door''s end, where the car runs out (the loading end); back: the end opposite'
+    source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the hung door slid aside from the front
+        opening and the car pulled out of it on its rails; p.172 sets six burners at the front and six at
+        the back', ledger: ['kaneko-car#3', 'kaneko-car#4']}
+  - book: the sides (p.172, ten burners on each)
+    frame: 'left and right: the side walls, 9 ft deep'
+    source: {status: printed, page: p.172, printed: ten on each side, ledger: ['kaneko-car#5']}
+  - book: 9ft (274cm) deep, 8ft (244cm) wide (p.171)
+    frame: 'x: the depth, front to back; y: the width, across'
+    source: {status: printed, page: p.171, printed: '9ft (274cm) deep, 8ft (244cm) wide', ledger: ['kaneko-car#6']}
+answers:
+  springline: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (kaneko-car; P5-p3-10)', date: 2026-11-27,
+    words: To the springline}
+  gas: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (olsen-kit-16, -50, -100; P5-c3a-20)',
+    date: 2026-11-27, words: 'it does not matter, they work on anything. The customer decides. There is a whole chapter
+      on firing systems, and there is info on butane and producer gas too. Any gas will work.'}
+rules:
+  p170-ifb:
+    page: 'p.170'
+    words: 'the foregoing discussion of updraft kilns assumes the use of lightweight insulation bricks (IFB) and/or fibre products'
+    condition: 'the updraft kilns the discussion names'
+  p176-courses:
+    page: 'p.176'
+    words: '... wall is constructed with a rowlock course of low-duty bricks or a 2… insulation low-duty fibreboard and a hot-face stretcher course of hig… brick'
+    condition: 'a 7 in kiln wall of insulation bricks'
+  p176-wall:
+    page: 'p.176'
+    words: 'When using insulation bricks, a 7in. (18cm) kiln wall is suffic… (the line runs into the page''s curl)'
+    condition: 'a kiln wall of insulation bricks'
+datums:
+  deck:
+    axis: z
+    is: the car deck's top, the chamber's floor
+    at: origin
+    source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the car''s deck pulled out in front of
+        the opening, the arch''s springings and crown scaled above its top (g7-22)', findings: [g7-22], ledger: ['kaneko-car#104']}
+  springline:
+    axis: z
+    is: the arch's springing on the side walls
+    at:
+      from: deck
+      by: {status: owner, owner: springline, reason: 'resting on p.171''s "8ft (244cm) tall", which prints no datum:
+          the owner puts it to the springline (2026-11-27); the crown reading dropped', findings: [g7-22], value: 8 ft,
+        ledger: ['kaneko-car#10']}
+    source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: the arch springing from the side walls'
+        tops at the jambs, findings: [g7-22], ledger: ['kaneko-car#105']}
+parts:
+  chamber:
+    says: a cube-like updraft chamber on a car, its arch on top, 32 atmospheric burners round the floor
+    source: {status: printed, page: p.170, printed: The cube chamber shape holds true for large updraft kilns
+        like the 500cu. ft (14.16cu. m) car kiln Jun Kaneko designed, ledger: [kaneko-car#91]}
+    kind: chamber
+    plan: {status: printed, page: p.170, printed: The cube chamber shape, value: rectangle, ledger: ['kaneko-car#7']}
+    length: {status: printed, page: p.171, printed: 9ft (274cm) deep, faces: not-stated, reason: 'along the
+        car''s run; p.171 doesn''t say inside or outside (g7-25)', findings: [g7-25], value: 9 ft, ledger: [
+        'kaneko-car#9']}
+    width: {status: printed, page: p.171, printed: 8ft (244cm) wide, faces: not-stated, reason: 'p.171 doesn''t
+        say inside or outside (g7-25); the photo''s scalings take it as the front opening''s span (g7-22)',
+      findings: [g7-22, g7-25], value: 8 ft, ledger: ['kaneko-car#8']}
+    x_from: origin
+    y_centre: origin
+    volume:
+      readings:
+      - {id: printed, status: printed, page: p.170, printed: the 500cu. ft (14.16cu. m) car kiln, reason: 'called
+          neither the stacking space nor the chamber (g7-25, g7-adv-5)', findings: [g7-25, g7-adv-5], value: 500
+          ft ** 3, ledger: ['kaneko-car#14']}
+      - id: dimensions
+        status: derived
+        page: p.171
+        reason: 'the printed 8 × 9 × 8 ft, the height to the springline: the book disagrees with its 500 cu ft
+          (g7-25)'
+        findings: [g7-25]
+        derive:
+          expr: l * w * (h - d)
+          inputs: {l: chamber.length.written, w: chamber.width.written, h: springline, d: deck}
+        ledger: ['kaneko-car#15']
+      question: volume
+    volume_is:
+      findings: [g7-adv-5]
+      not_given: {kind: not-printed, says: 'p.170 doesn''t say whether its 500 cu ft is the stacking space or
+          the chamber; p.171 sizes Olsen''s kits "in terms of the amount of stacking space"'}
+      ledger: ['kaneko-car#16']
+    floor:
+      stretches:
+        deck: {z: deck, z_end: deck, source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the car''s
+              deck, a flat slab pulled out before the opening, its top the level the springings and the crown
+              are scaled from (g7-22)', findings: [g7-22], ledger: ['kaneko-car#11']}}
+      surface: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the car''s deck a flat, level, bare
+          slab (the blind reading B4-85)', value: flat, ledger: ['kaneko-car#80']}
+      below: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the car pulled out of the opening on its
+          rails, its deck the chamber''s floor (g7-adv-1)', findings: [g7-adv-1], value: car, ledger: ['kaneko-car#21']}
+      lining:
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the deck''s brick isn''t named; the K-26 the record took for
+                it rests on no rule'}
+            ledger: ['kaneko-car#23']
+          thickness: {status: scaled, page: p.170, figure: Fig 6-60, against: car.width, reason: 'the deck''s
+              light front edge, about 8–10 in to both readers; no frame shows below it, and its layers aren''t
+              shown (g7-adv-1)', findings: [g7-adv-1], least: 7.5 in, most: 10.5 in, nominal: 9 in, nominal_why: 'g7-adv-1''s
+              "about 9 in"', ledger: ['kaneko-car#22']}
+    walls:
+      sides:
+        faces: [left, right, back]
+        z_from:
+          not_given: {kind: not-drawn, says: the walls' foot beside the car isn't shown}
+          source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the walls'' front ends stand above the
+              car''s deck, their foot hidden by the car and its frame'}
+        z_to:
+          not_given: {kind: not-drawn, says: 'the side walls carry the arch''s springings; the back wall closes
+              the vault''s end, its top not shown'}
+          source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the photo shows the front only: the
+              back wall isn''t seen'}
+        thickness: {status: assumed, rule: {key: p176-wall, meets: 'Kaneko''s kiln is one of the large updrafts the discussion names (p.170), and "the foregoing discussion of updraft kilns assumes the use of lightweight insulation bricks (IFB) and/or fibre products" (p.170)', on: [firing.draft]}, reason: 'pending
+            the owner''s answer on the photo''s faces (g7-24), the walls stay as p.176 makes an insulating
+            wall', findings: [g7-24], value: 7 in, question: walls, ledger: ['kaneko-car#36']}
+        layers:
+        - material: {status: assumed, rule: {key: p176-courses, meets: 'the hot face of an insulating 7 in wall (p.176), the kiln of insulating brick as p.170''s updraft discussion assumes', on: [chamber.walls.sides.thickness, firing.draft]}, reason: 'the book names no brick for this kiln;
+              p.176''s 7 in insulating wall faces the fire with a stretcher course, its grade lost in the gutter (g7-12)', value: 'insulating
+              brick, a hot-face stretcher course', ledger: [kaneko-car#84]}
+          library: {status: assumed, rule: {key: p176-courses, meets: 'the library''s K-26 stands in for p.176''s insulating hot face, as the record''s 4½ in K-26 on 2½ in K-23 (p.39)', on: [chamber.walls.sides.thickness, firing.draft]}, reason: 'the
+              engine computes with a library brick: K-26, a 2600 °F insulating firebrick (p.26), for the hot face
+              (p.176''s grade lost in the gutter, g7-12)', value: ifb-k26, ledger: ['kaneko-car#37']}
+          thickness: {status: assumed, rule: {key: p176-courses, meets: 'a hot-face stretcher course of the 7 in wall is one brick''s width, 4½ in, the rest the 2½ in backing', on: [chamber.walls.sides.thickness, firing.draft]}, reason: 'a stretcher course
+              lies a brick''s 4½ in width through the wall', findings: [g7-24], value: 4.5 in, question: walls,
+            ledger: ['kaneko-car#38']}
+        - material: {status: assumed, rule: {key: p176-courses, meets: 'the backing of an insulating 7 in wall (p.176): its rowlock of low-duty brick, the record''s reading of the rule''s two', on: [chamber.walls.sides.thickness, firing.draft]}, reason: 'p.176 backs
+              the hot face with low-duty brick or fibreboard; the record takes the brick', value: 'low-duty insulating
+              brick, a rowlock course', ledger: [kaneko-car#85]}
+          library: {status: assumed, rule: {key: p176-courses, meets: 'the library''s K-23 stands in for p.176''s low-duty backing brick (p.39''s K-23 backing, as the record reads it)', on: [chamber.walls.sides.thickness, firing.draft]}, reason: 'the engine
+              computes with a library brick: K-23, a 2300 °F insulating firebrick (p.26), for the low-duty backing',
+            value: ifb-k23, ledger: ['kaneko-car#39']}
+          thickness: {status: assumed, rule: {key: p176-courses, meets: 'the rowlock backing, 2½ in, with the 4½ in hot face makes p.176''s 7 in', on: [chamber.walls.sides.thickness, firing.draft]}, reason: 'a rowlock course stands a brick''s 2½ in thickness
+              through the wall', findings: [g7-24], value: 2.5 in, question: walls, ledger: ['kaneko-car#40']}
+    holds: {status: inferred, evidence: ['kaneko-car#17', 'kaneko-car#70'], reason: 'a car kiln (p.170), its ware
+        riding in on the cart (p.171), fired by the size of the pieces (p.172)', value: ware, ledger: [kaneko-car#81]}
+  roof:
+    says: a segmental brick arch on top of the cube, spanning the width, the vault running back the depth
+    source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the front opening under a segmental brick
+        arch, the chamber''s full section; the vault''s underside runs back from it (g7-22)', findings: [g7-22], ledger: [kaneko-car#92]}
+    kind: roof
+    over: [chamber]
+    form: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'an arch over the front opening, its underside
+        running back (g7-22)', findings: [g7-22], value: vault, ledger: ['kaneko-car#43']}
+    profile:
+      name: {status: drawing, page: p.170, figure: Fig 6-60, drawn: a segmental brick arch over the opening,
+        findings: [g7-22], value: circular-segment, ledger: ['kaneko-car#44']}
+    spans: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the right side wall''s springing line runs
+        back from the right jamb, the vault''s underside back from the arch (g7-22)', findings: [g7-22], value: across,
+      ledger: ['kaneko-car#45']}
+    springings:
+      left: {face: left, z: {from: springline, source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: the
+              left springing at the left jamb's top, findings: [g7-22], ledger: [kaneko-car#103]}}, source: {status: drawing, page: p.170,
+          figure: Fig 6-60, drawn: 'the arch springs from the side walls'' tops at the jambs, the printed 8 ft
+            apart (p.171): its span 96 in', findings: [g7-22], ledger: ['kaneko-car#46']}}
+      right: {face: right, z: {from: springline, source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: the
+              right springing at the right jamb's top, findings: [g7-22], ledger: [kaneko-car#103]}}, source: {status: drawing, page: p.170,
+          figure: Fig 6-60, drawn: 'the right side wall''s springing line runs back from the right jamb', findings: [
+            g7-22], ledger: ['kaneko-car#106']}}
+    rise: {status: scaled, page: p.170, figure: Fig 6-60, against: chamber.width, reason: '15½–16½ in to the
+        intrados''s end, 18–18½ in to the straight jamb''s top; over p.296''s least of 1¾ in a foot', findings: [
+        g7-23], least: 15 in, most: 18.5 in, nominal: 16 in, nominal_why: 'g7-23''s 16 in, the rise to the intrados''s
+        end, about 2 in a foot', basis: scaled-spread, ledger: ['kaneko-car#47']}
+    z_crown: {from: deck, by: {status: scaled, page: p.170, figure: Fig 6-60, against: chamber.width, reason: 'the
+          crown of the arch''s underside above the deck, both readings with the oblique view (g7-22''s fix)', findings: [
+          g7-22], least: 8.9 ft, most: 9.5 ft, ledger: ['kaneko-car#13']}}
+    lining:
+      layers:
+      - material: {status: assumed, rule: {key: p170-ifb, meets: 'Kaneko''s kiln is one of the large updrafts the discussion names (p.170), and Fig 6-60 shows its arch of brick', on: [firing.draft, roof]},
+          reason: 'the book names no brick for the arch; Fig 6-60 shows radial bricks, of the kind the updraft
+            discussion assumes', value: insulating brick, ledger: [kaneko-car#86]}
+        library:
+          not_given: {kind: not-printed, says: 'the arch''s brick grade isn''t named; the K-26 the record took
+              for it, as the walls'' hot face''s, rests on no rule'}
+          ledger: ['kaneko-car#50']
+        thickness: {status: scaled, page: p.170, figure: Fig 6-60, against: chamber.width, reason: 'one course
+            of radial bricks at the crown, 10½–11 in on the printed 8 ft taken as the opening''s span; about
+            9½ in were the opening only the car''s 7 ft (g7-adv-2)', findings: [g7-adv-2], least: 10.5 in, most: 11
+            in, nominal: 10.5 in, nominal_why: 'g7-adv-2''s 10.5 in, the scaled value over the assumed 9 in',
+          ledger: ['kaneko-car#48']}
+        courses: {status: drawing, page: p.170, figure: Fig 6-60, drawn: one course of radial bricks over the
+            opening, findings: [g7-adv-2], value: 1, ledger: ['kaneko-car#49']}
+  door:
+    says: the front opening, the chamber's full section, closed by the hung door, which spring-tension latches
+      draw into the door jambs
+    source: {status: printed, page: p.172, printed: Using this suspension system allows the door to be sucked
+        into the door jambs using spring-tension latches., ledger: ['kaneko-car#32']}
+    kind: opening
+    role: {status: printed, page: p.172, printed: The suspended door, value: door, ledger: [kaneko-car#87]}
+    in: {part: chamber, face: front, source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the opening
+          is the chamber''s front, its full section: the right side wall''s inner face runs back from the right
+          jamb, the vault from the arch (g7-22)', findings: [g7-22], ledger: ['kaneko-car#24']}}
+    joins: [outside, chamber]
+    shape: {status: drawing, page: p.170, figure: Fig 6-60, drawn: a segmental brick arch over the opening's
+        straight jambs, findings: [g7-22], value: segmental-head, ledger: ['kaneko-car#27']}
+    width: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the opening is the chamber''s full section,
+        so the printed 8 ft spans it (g7-22)', findings: [g7-22], faces: clear, same_as: chamber.width.written,
+      ledger: ['kaneko-car#25']}
+    height:
+      status: derived
+      reason: 'to the arch''s crown, the opening being the chamber''s full section (g7-22): the printed 8 ft
+        springline and the scaled rise (g7-23)'
+      findings: [g7-22, g7-23]
+      faces: clear
+      derive:
+        expr: s - f + r
+        inputs: {s: springline, f: deck, r: roof.rise}
+      ledger: ['kaneko-car#26']
+    count: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'one opening, the chamber''s whole front', value: 1, ledger: [kaneko-car#88]}
+    z_point: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the opening''s bottom edge is the deck''s
+        top, the jambs'' faces and the lit reveal stopping on it (the blind reading B4-86)', value: foot, ledger: [
+        'kaneko-car#82']}
+    z: {from: deck, source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the opening''s foot on the
+          deck; whether it runs on below the deck beside the car is in deep shadow', ledger: [kaneko-car#102]}}
+    closure: {status: printed, page: p.172, printed: The suspended door on the overhead I-beam, value: hung-door,
+      ledger: ['kaneko-car#28']}
+    leaf:
+      not_given: {kind: not-printed, says: the hung door's own layers and thickness aren't printed}
+    field_sources: {"joins": {"status": "printed", "page": "p.172", "printed": "Using this suspension system allows the door to be sucked into the door jambs using spring-tension latches.", "ledger": ["kaneko-car#109"]}}
+  door-marks:
+    says: about five small dark marks in the hung door's brick panel, spy holes or the latches' fittings
+    source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'one high in the middle bay, two at mid-height
+        (the middle one the largest, like a plugged spy hole) and two narrow slots low down; a sixth small square
+        doubtful (the blind reading B4-84)', ledger: [kaneko-car#93]}
+    kind: opening
+    role: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'small dark marks in the door''s panel; whether
+        spy holes or fittings isn''t clear', reading: uncertain, value: unknown, ledger: [kaneko-car#89]}
+    in: {part: door, face: leaf, source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the marks in the hung
+          door''s brick panel, its leaf (the blind reading B4-84)', ledger: ['kaneko-car#107']}}
+    shape:
+      not_given: {kind: not-scalable, says: 'their outlines are a few dark pixels: two read as slots'}
+    width:
+      not_given: {kind: not-scalable, says: no size is printed for them and the photo has no scale for them}
+    height:
+      not_given: {kind: not-scalable, says: 'the door''s brick courses, the only scale, aren''t printed'}
+    count: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'about five marks in the panel, a sixth doubtful
+        (the blind reading B4-84)', reading: uncertain, value: 5, ledger: ['kaneko-car#79']}
+    y:
+      not_given: {kind: not-scalable, says: 'one high in the middle bay, two at mid-height and two low, in the
+          door''s panel'}
+      source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the marks in the slid-aside door''s
+          panel, a photo with no scale for them'}
+  hanger:
+    says: the door hangs from an overhead I-beam on two Yale half-ton trolleys, by U-bolts and eye-bolts
+    source: {status: printed, page: p.172, figure: Fig 6-64, printed: Two Yale half-ton trolleys rode the overhead
+        I-beam using U-bolts and eye-bolts to suspend the door (Fig. 6-64)., note: 'Fig 6-64 shows "a similar
+        suspended kiln door", so its trolleys may be that door''s', ledger: [kaneko-car#94]}
+    kind: moving
+    form: {status: printed, page: p.172, printed: The suspended door on the overhead I-beam uses a trolley., value: hung-door,
+      ledger: ['kaneko-car#28']}
+    moves: [door]
+    runs_on: {status: printed, page: p.172, printed: Two Yale half-ton trolleys rode the overhead I-beam, value: trolleys,
+      ledger: ['kaneko-car#30']}
+    carriers: {status: printed, page: p.172, printed: Two Yale half-ton trolleys, value: 2, ledger: ['kaneko-car#29']}
+    rating: {status: printed, page: p.172, printed: half-ton, reason: 'each trolley half a ton, the ton of the
+        book''s US units: 1000 lb', value: 0.5 ton, ledger: ['kaneko-car#31']}
+  steel-frame:
+    says: a steel frame at the front, uprights beside the opening and steel overhead, its members not sized
+    source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'a steel upright beside each jamb hides part
+        of the left face; steel runs overhead (g7-24)', findings: [g7-24], ledger: [kaneko-car#95]}
+    kind: restraint
+    holds:
+      not_given: {kind: not-drawn, says: 'what the steel holds isn''t shown (g7-24)'}
+    by: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'steel uprights beside the opening and steel
+        overhead', findings: [g7-24], value: steel-frame, ledger: ['kaneko-car#51']}
+    size:
+      not_given: {kind: not-printed, says: 'the frame''s members aren''t sized'}
+      ledger: ['kaneko-car#52']
+  car:
+    says: the car carries the floor (its deck) and the setting; the walls, the arch and the door stay
+    source: {status: printed, page: p.171, printed: with the cart 7ft (213cm) wide, ledger: [kaneko-car#96]}
+    kind: moving
+    form: {status: printed, page: p.170, printed: car kiln, value: car, ledger: ['kaneko-car#17']}
+    moves: [chamber.floor]
+    runs_on: {status: drawing, page: p.170, figure: Fig 6-60, drawn: the car pulled out of the opening on its
+        rails, findings: [g7-adv-1], value: rails, ledger: ['kaneko-car#19']}
+    carriers:
+      not_given: {kind: not-printed, says: 'Fig 6-60 draws the rails; nothing counts or sizes the car''s wheels
+          and rails'}
+      ledger: ['kaneko-car#20']
+    width: {status: printed, page: p.171, printed: with the cart 7ft (213cm) wide, value: 7 ft, ledger: ['kaneko-car#18']}
+  burners:
+    says: 32 atmospheric burners round the floor, ten on each side and six each at the front and the back
+    source: {status: printed, page: p.172, printed: 'Kaneko''s kiln uses 32 atmospheric burners: ten on each
+        side and six each at the front and the back.', ledger: [kaneko-car#97]}
+    kind: burners
+    fires: chamber
+    type: {status: printed, page: p.172, printed: 32 atmospheric burners, value: atmospheric, ledger: ['kaneko-car#54']}
+    count: {status: printed, page: p.172, printed: Kaneko's kiln uses 32 atmospheric burners, value: 32, ledger: [
+        'kaneko-car#53']}
+    model:
+      not_given: {kind: not-printed, says: 'not named for this kiln; the GACO MR-100 the record took is a burner
+          of Olsen''s own updraft kits (p.222), another kiln''s'}
+      ledger: ['kaneko-car#63']
+    rating:
+      findings: [g7-adv-5]
+      not_given: {kind: not-printed, says: 'not printed. Rule 1 counts interior volume, 10,000 BTU/hr per cu
+          ft (p.226): about 180,000 BTU/hr each of the 32 on the 8 × 9 × 8 ft, about 156,000 on the printed 500
+          cu ft (g7-adv-5); a rule, not this kiln''s burners'}
+      ledger: ['kaneko-car#64']
+    ports: [ports-left, ports-right, ports-front, ports-back]
+    fuel: gas
+    supply:
+      not_given: {kind: not-printed, says: 'no supply is given: neither a line nor a tank, nor its pressure'}
+    field_sources: {"fires": {"status": "printed", "page": "p.172", "printed": "Kaneko's kiln uses 32 atmospheric burners: ten on each side and six each at the front and the back.", "ledger": ["kaneko-car#110"]}}
+  ports-left:
+    says: ten burner ports along the left side, in the floor's 9 in combustion width
+    source: {status: printed, page: p.172, printed: ten on each side, findings: [g7-26], ledger: [kaneko-car#98]}
+    kind: opening
+    role: {status: printed, page: p.170, printed: floor inlet burner ports, value: burner-port, ledger: [kaneko-car#90]}
+    in: {part: chamber, face: floor, source: {status: printed, page: pp.170–172, printed: floor inlet burner
+          ports, reason: 'p.170''s third requirement for updrafts; for large updrafts such as Kaneko''s
+          perimeter burners are recommended (pp.171–172), here round the floor', ledger: ['kaneko-car#59']}}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-drawn, says: the ports aren't drawn}
+      ledger: ['kaneko-car#62']
+    diameter:
+      findings: [g7-adv-7]
+      not_given: {kind: not-printed, says: 'the burners aren''t named; ports run a trifle over the burner tip,
+          2 to 3 in for normal tips (p.173); Fig 6-67''s 2½–2¾ in is Olsen''s kits'''}
+      ledger: ['kaneko-car#62']
+    length:
+      not_given: {kind: not-printed, says: the ports aren't sized}
+    count: {status: printed, page: p.172, printed: ten on each side, value: 10, ledger: ['kaneko-car#55']}
+    y:
+      from: chamber.left
+      by:
+        findings: [g7-26]
+        not_given: {kind: not-printed, says: inside the 9 in combustion width; where across it isn't given}
+    pattern:
+      type: row
+      axis: x
+      first:
+        not_given: {kind: not-printed, says: the first port's place isn't printed}
+        source: {status: printed, page: p.172, printed: with standard spacing for the burner ports, reason: 'the
+            standard isn''t given for this kiln, so neither is the first port''s place'}
+      pitch:
+        not_given: {kind: not-printed, says: '"with standard spacing for the burner ports" (p.172): p.171''s
+            text sets perimeter burners 6–12 in from the corners and the others 9–12 in apart, Fig 6-63''s
+            caption 9–12 in from the corners and 12–24 in apart; which is this kiln''s isn''t said'}
+        ledger: ['kaneko-car#61']
+    field_sources: {"joins": {"status": "printed", "page": "p.172", "printed": "ten on each side", "ledger": ["kaneko-car#111"]}}
+  ports-right:
+    says: ten burner ports along the right side, as the left's
+    source: {status: printed, page: p.172, printed: ten on each side, reason: 'the right side''s ten, as the left''s',
+      findings: [g7-26], ledger: [kaneko-car#99]}
+    kind: opening
+    like: ports-left
+    mirror: y
+    count: {status: printed, page: p.172, printed: ten on each side, value: 10, ledger: ['kaneko-car#56']}
+  ports-front:
+    says: six burner ports along the front, inside the door
+    source: {status: printed, page: p.172, printed: six each at the front and the back, findings: [g7-26], ledger: [kaneko-car#100]}
+    kind: opening
+    role: {status: printed, page: p.170, printed: floor inlet burner ports, value: burner-port, ledger: [kaneko-car#90]}
+    in: {part: chamber, face: floor, source: {status: printed, page: pp.170–172, printed: floor inlet burner
+          ports, reason: 'the front''s six, round the floor''s perimeter as the sides'' are (p.172)', ledger: [
+          'kaneko-car#59']}}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-drawn, says: the front's ports aren't drawn}
+    diameter:
+      not_given: {kind: not-printed, says: 'the burners aren''t named; 2 to 3 in for normal tips (p.173)'}
+      ledger: ['kaneko-car#62']
+    length:
+      not_given: {kind: not-printed, says: the front's ports aren't sized}
+    count: {status: printed, page: p.172, printed: six each at the front and the back, value: 6, ledger: ['kaneko-car#57']}
+    x:
+      from: chamber.front
+      by:
+        findings: [g7-26]
+        not_given: {kind: not-printed, says: inside the 9 in combustion width; where along it isn't given}
+    pattern:
+      type: row
+      axis: y
+      first:
+        not_given: {kind: not-printed, says: the front's first port's place isn't printed}
+        source: {status: printed, page: p.172, printed: with standard spacing for the burner ports, reason: 'the
+            standard isn''t given for this kiln, so the front''s first port''s place isn''t either'}
+      pitch:
+        not_given: {kind: not-printed, says: '"with standard spacing for the burner ports" (p.172), which p.171
+            and Fig 6-63 print two ways'}
+        ledger: ['kaneko-car#61']
+    field_sources: {"joins": {"status": "printed", "page": "p.172", "printed": "six each at the front and the back", "ledger": ["kaneko-car#112"]}}
+  ports-back:
+    says: six burner ports along the back, as the front's
+    source: {status: printed, page: p.172, printed: six each at the front and the back, reason: 'the back''s six,
+      as the front''s', findings: [g7-26], ledger: [kaneko-car#101]}
+    kind: opening
+    like: ports-front
+    count: {status: printed, page: p.172, printed: six each at the front and the back, value: 6, ledger: ['kaneko-car#58']}
+    x:
+      from: chamber.back
+      by:
+        findings: [g7-26]
+        not_given: {kind: not-printed, says: inside the back's 9 in combustion width; where along it isn't given}
+  gas:
+    says: the burners' gas, which the book doesn't name
+    source: {status: printed, page: p.170, printed: natural gas or propane as the fuel, reason: 'the 32 burners
+        are atmospheric gas burners (p.172); the updraft discussion assumes natural gas or propane (p.170)',
+      ledger: ['kaneko-car#65']}
+    kind: fuel
+    fuel:
+      input: required
+      not_given: {kind: undecided, says: 'the gas the customer burns, theirs to choose: the book ties this kiln to no gas
+          (p.170 assumes "natural gas or propane as the fuel", its requirement 2 "natural, propane or butane gas delivered
+          under pressure"), and by the owner''s rule of 2026-11-27 ("The customer decides ... Any gas will work") a
+          gas-fired kiln''s gas is the customer''s choice unless the book ties it to one; the record''s natural gas rested
+          on p.227''s normal pressure, not on a reason to choose it; producer gas, which the owner names too, the
+          format''s fuels don''t hold', candidates: [natural-gas, propane, butane]}
+      ledger: ['kaneko-car#66']
+    burns_in: [chamber]
+firing:
+  draft:
+    named: Jun Kaneko's large updraft kiln
+    kinds: [up]
+    source: {status: printed, page: p.170, figure: Fig 6-60, printed: Jun Kaneko's large updraft kiln, ledger: [
+        'kaneko-car#2']}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.170–172 give no atmosphere for this kiln}
+  time:
+    not_given: {kind: not-printed, says: '"fired extremely slowly, allowing for a long soaking rise in temperature
+        over several days" (p.172): no hours'}
+    ledger: ['kaneko-car#71']
+  targets:
+    top:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'not printed for this kiln; the cone 10 the record took is the
+            high fire Olsen''s updraft rules are for (p.173), not a rule this kiln meets (A6)'}
+        ledger: ['kaneko-car#69']
+  settings:
+    ware:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: the ware and its setting aren't described}
+        ledger: ['kaneko-car#73']
+      clearances:
+        front: {status: printed, page: p.172, printed: A 9in. (23cm) burner combustion width was used, reason: 'the
+            combustion width round the stacking space (p.171), on every side as the burners stand on every
+            side', value: 9 in, ledger: ['kaneko-car#60']}
+        back: {status: printed, page: p.172, printed: A 9in. (23cm) burner combustion width was used, reason: the
+            back's six burners stand in it, value: 9 in, ledger: ['kaneko-car#60']}
+        left: {status: printed, page: p.172, printed: A 9in. (23cm) burner combustion width was used, reason: the
+            left's ten burners stand in it, value: 9 in, ledger: ['kaneko-car#60']}
+        right: {status: printed, page: p.172, printed: A 9in. (23cm) burner combustion width was used, reason: the
+            right's ten burners stand in it, value: 9 in, ledger: ['kaneko-car#60']}
+  observations:
+    soaking:
+      about: [chamber, burners]
+      says: {status: printed, page: p.172, printed: 'Kaneko''s kiln is fired extremely slowly, allowing for a long
+          soaking rise in temperature over several days, depending upon the size of the pieces being fired.', value: 'fired
+          extremely slowly, allowing for a long soaking rise in temperature over several days, depending upon
+          the size of the pieces being fired', ledger: ['kaneko-car#70']}
+site:
+  natural_gas_price:
+    input: required
+    input_if: {path: gas.fuel, equals: natural-gas}
+    not_given: {kind: undecided, says: 'the price the customer pays for the natural gas the burners burn, with no default'}
+    ledger: ['kaneko-car#113']
+  propane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: propane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the propane the burners burn, with no default'}
+    ledger: ['kaneko-car#114']
+  butane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: butane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the butane the burners burn, with no default'}
+    ledger: ['kaneko-car#115']
+questions:
+  walls: {ask: 'Fig 6-60 (p.170): either side of the open front a plain brick face stands between the opening''s
+      edge and the steel frame, about 12 in wide on the left (11–12½ in against the printed 8 ft width) and
+      at least 8½–10 in on the right before the slid-aside door. Are these faces the side walls'' front ends
+      (walls about 12 in thick), or door jambs built thicker than the walls behind them? If you know Kaneko''s
+      wall construction from another source, what is it?', read: 'the left face 11–12½ in and the right at least
+      8½–10 in, at zoom 8, by g7-24''s readers', chooses: ['variant:walls-12-in'], meanwhile: 'p.176''s 7 in
+      insulating wall, 4½ in K-26 on 2½ in K-23 (assumed)', record: 'the owner''s copy, oq-110', findings: [g7-24]}
+  burner: {ask: 'Which burners did Kaneko use, at what rating, and fed from what supply at what pressure? The
+      book names none (the gas is the customer''s choice, by your rule of 2026-11-27).', meanwhile: 'not given: the translation is refused', record: 'the owner''s
+      copy, oq-111', findings: [g7-adv-5, g7-adv-7]}
+  volume: {ask: 'p.170 prints a 500 cu ft car kiln; p.171 prints it 8 ft tall, 9 ft deep and 8 ft wide, 576
+      cu ft. Which is the kiln''s volume, and what does the 500 measure: the stacking space or the chamber?',
+    chooses: ['chamber.volume#printed', 'chamber.volume#dimensions'], meanwhile: 'none taken: the book disagrees
+      with itself', record: 'the book''s disagreements (Kaneko''s volume); not on the owner''s list', findings: [
+      g7-25, g7-adv-5]}
+variants:
+  walls-12-in:
+    says: 'Fig 6-60''s brick faces read as the side walls'' front ends: about 12 in on the left, at least 8½–10
+      in on the right, their layers not shown (g7-24)'
+    question: walls
+    source: {status: scaled, page: p.170, figure: Fig 6-60, against: chamber.width, spread: '11–12½ in on the
+        left, at least 8½–10 in on the right where the slid door hides it', findings: [g7-24], ledger: ['kaneko-car#108']}
+    set:
+      chamber.walls:
+        left:
+          faces: [left]
+          z_from:
+            not_given: {kind: not-drawn, says: the wall's foot beside the car isn't shown}
+            source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the left face stands above the car''s
+                deck, its foot hidden'}
+          z_to:
+            not_given: {kind: not-drawn, says: its top under the arch isn't shown}
+            source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the left face rises to the arch''s
+                springing, the wall behind it unseen'}
+          layers:
+          - material:
+              not_given: {kind: not-printed, says: the photo shows the brick face only}
+            thickness: {status: scaled, page: p.170, figure: Fig 6-60, against: chamber.width, findings: [g7-24],
+              least: 11 in, most: 12.5 in, nominal: 12 in, nominal_why: 'g7-24''s "about 12 in", if the faces
+                are the walls', ledger: ['kaneko-car#41']}
+        right:
+          faces: [right]
+          z_from:
+            not_given: {kind: not-drawn, says: the wall's foot beside the car isn't shown}
+            source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the right face stands above the car''s
+                deck, its foot hidden'}
+          z_to:
+            not_given: {kind: not-drawn, says: its top under the arch isn't shown}
+            source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the right face, partly hidden by
+                the slid door, rises to the arch''s springing'}
+          layers:
+          - material:
+              not_given: {kind: not-printed, says: the photo shows the brick face only}
+            thickness: {status: scaled, page: p.170, figure: Fig 6-60, against: chamber.width, reason: partly
+                hidden by the slid-aside door, findings: [g7-24], least: 8.5 in, ledger: ['kaneko-car#42']}
+        back:
+          faces: [back]
+          z_from:
+            not_given: {kind: not-drawn, says: the photo shows the front only}
+            source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the photo shows the front only: the
+                back wall isn''t seen'}
+          z_to:
+            not_given: {kind: not-drawn, says: the photo shows the front only}
+            source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the photo shows the front only: the
+                back wall isn''t seen'}
+          not_given: {kind: not-drawn, says: 'the photo shows the front only: whether the back wall is as thick
+              as the faces isn''t seen'}
+gaps:
+- what: exit flues
+  role: exit-flue
+  kind: not-printed
+  says: none is printed or drawn for this kiln; p.174's rule for updrafts sizes them from the ports
+  source: {status: inferred, page: pp.170–172, evidence: ['kaneko-car#74'], reason: pp.170–172 and Figs 6-60 and 6-64
+      print and draw none for this kiln, ledger: ['kaneko-car#74']}
+- what: a damper
+  kind: not-printed
+  source: {status: inferred, page: pp.170–172, evidence: ['kaneko-car#76'], reason: pp.170–172 and Figs 6-60 and 6-64
+      give no damper, ledger: ['kaneko-car#76']}
+- what: a chimney
+  kind: not-printed
+  source: {status: inferred, page: pp.170–172, evidence: ['kaneko-car#77'], reason: pp.170–172 and Figs 6-60 and 6-64
+      give no chimney, ledger: ['kaneko-car#77']}
+- what: spy holes
+  role: spy-hole
+  kind: not-printed
+  says: none is printed; the hung door's panel shows small marks whose kind isn't clear (door-marks)
+  source: {status: inferred, page: pp.170–172, evidence: ['kaneko-car#78'], reason: the text prints no spy holes for this
+      kiln, ledger: ['kaneko-car#78']}
+- what: the burners' gas supply and its pressure
+  kind: not-printed
+  says: 'neither a line nor a tank is given; the line at 8 in w.c. the record took rests on natural gas, which
+    isn''t given'
+  source: {status: inferred, page: pp.170–172, evidence: ['kaneko-car#67', 'kaneko-car#68'], reason: the pages give no
+      supply for the burners, ledger: ['kaneko-car#67', 'kaneko-car#68']}
+- what: the hung door's own layers and thickness
+  kind: not-printed
+  says: the door closes the whole front; its construction isn't printed
+  source: {status: inferred, page: p.172, evidence: ['kaneko-car#34'], reason: 'p.172 describes the door''s hanging, not
+      its layers', ledger: ['kaneko-car#34']}
+not_modelled:
+- fact: 'p.171''s evenness rule: a forced-draft updraft cube chamber made more
+    than 25 % taller than wide and fired from the floor needs long protracted soaking periods for an even temperature'
+  why: 'a rule for a kind of chamber, not an observation of this kiln: p.170 names Kaneko''s kiln only as a large kiln
+    the cube shape holds for (P5-p3-09, B5-41); no value of the design takes the rule'
+  limit: none
+  source: {status: printed, page: p.171, printed: 'you cannot maintain an even [te]mperature throughout the kiln with just
+      bottom floor-level burners, [un]less long protracted soaking periods are used during the firing', ledger: ['kaneko-car#72']}
+- fact: 'Fig 6-60''s springline scaled 7.4–8.4 ft above the deck against the printed 8 ft width'
+  why: 'the owner (2026-11-27): p.171''s 8 ft is "To the springline"; the springline is the printed 8 ft, and the
+    photo''s scaling, which rested on reading the 8 ft width as the opening''s span, stands only as a check'
+  limit: none
+  source: {status: owner, owner: springline, reason: the photo's reading dropped, findings: [g7-22], ledger: ['kaneko-car#12']}
+- fact: 'two hand-wheel valves on the steel upright left of the opening, one high, one at mid-height (Fig 6-60)'
+  why: 'the gas train isn''t printed or sized; no field holds a valve'
+  limit: none
+  source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'two hand-wheel valves on the left steel upright, one
+      high, one at mid-height', ledger: ['kaneko-car#116']}
+- fact: the overhead I-beam's size, the door's steel frame and the spring-tension latches (p.172)
+  why: 'a moving part holds its form, what it moves, what it runs on, its carriers and their rating; no field holds a
+    hung door''s beam, frame or latches, and the book doesn''t size them'
+  limit: format
+  probe: parts.Moving has no beam, frame or latches
+  source: {status: printed, page: p.172, printed: The suspended door on the overhead I-beam uses a trolley., ledger: [
+      'kaneko-car#33']}
+- fact: the hung door parks slid aside to the right of the opening (Fig 6-60)
+  why: no field holds where a hung door stands when slid aside
+  limit: format
+  probe: parts.Moving has no place for a door moved aside
+  source: {status: drawing, page: p.170, figure: Fig 6-60, drawn: 'the right face runs to the slid door''s frame,
+      the door hung in front of it (g7-24)', findings: [g7-24], ledger: ['kaneko-car#35']}
+- fact: 'p.174''s exit-flue rule for updrafts from 50 cu ft of stacking: the exit 1.2–1.4 × the ports'' area,
+    about 120–320 sq in on p.173''s 2–3 in ports'
+  why: 'a rule''s estimate, not this kiln''s: no exit flue is drawn and the ports aren''t sized, the burners
+    not being named; the record enters it only with the port size stated (g7-adv-7)'
+  limit: none
+  source: {status: printed, page: pp.173–174, printed: '2 to 3in.', reason: p.173's ports for normal tips and p.174's
+      exit rule, findings: [g7-adv-7], ledger: ['kaneko-car#75']}

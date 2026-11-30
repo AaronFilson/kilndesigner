@@ -1,0 +1,567 @@
+# The Falcone Pompeii updraft kiln, Fornace Falcone, near Montecorvino Rovella, Italy (Olsen, The Kiln Book,
+# 4th ed., pp.160–161, Figs 6-28 to 6-35), in the design format of ADR 0018: entered in Phase 4
+# (2026-11-24) from its fact ledger (ledgers/c2/falcone-pompeii.tsv), each value citing its row. The printed
+# words are quoted from the page images (pp.160–161); a word lost at the page's edge is bracketed.
+# Comments are pointers only.
+schema: 2
+name: Falcone Pompeii updraft kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.160–161
+  figures: [Fig 6-28, Fig 6-29, Fig 6-30, Fig 6-31, Fig 6-32, Fig 6-33, Fig 6-34, Fig 6-35]
+  kiln: falcone-pompeii
+  built: {status: printed, page: p.160, printed: 'Fornace Falcone is a ceramic company, located near the town of
+      Montecor[vino] Rovella in Southern Italy, producing replicas of ancient architectur[al] building elements –
+      roof tiles, bricks in all sizes, and other products [used] in the restoration of Pompeii', value: 'Fornace Falcone
+      near Montecorvino Rovella, Southern Italy: replicas of ancient architectural elements (roof tiles, bricks) for
+      restoring Pompeii', ledger: [falcone-pompeii#1]}
+answers:
+  inputs-s3: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking.
+      They aren't left open.}
+  crown: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (falcone-pompeii; P5-c2b-37)', date: 2026-11-27,
+    words: To the crown}
+  chimney-photo: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (the 2026-11-18 extension of
+      the chimney rule; la-borne, falcone-pompeii, kannofen, phoenix-nh, anagama-hole)', date: 2026-11-27, words: Estimate it
+      from the photo}
+rules:
+  p19-standard:
+    page: 'p.19'
+    words: 'The standard size in the US for firebricks and insulating bricks in the 9in. (23cm) series is 9 x 4½ x 2½in.
+      (23 x 11.5 x 6.3cm). In Europe, the standard size in the 9in. (23cm) series is 9 x 4½ x 3in. (23 x 11.5 x 7.5cm).'
+    condition: a standard firebrick, in the US or in Europe
+constants:
+  jamb-brick: {value: 9 in, status: assumed, rule: {key: p19-standard, meets: 'the port''s jambs and the panel under it
+        are modern firebrick (p.160), their stretchers fitting their courses as a standard brick does (the record''s reading
+        of Fig 6-34, g4-34)', on: ['chamber.walls.all.layers[0].material']}, reason: the stretchers' length the photo's
+      scale is set on}
+  brick-end: {value: 4.5 in, status: assumed, rule: {key: p19-standard, meets: 'the vault''s inside is modern firebrick
+        as the walls'' (p.160), its faces in Fig 6-32 read as a standard brick''s 4½ in header ends', on: ['chamber.walls.all.layers[0].material']},
+    reason: 'the header end the photo''s exits are estimated on, by the owner''s rule (2026-11-27): one of two readings of
+      the brick faces'}
+frame:
+  origin: On the ware chamber's centre line (y = 0), at its front inside face, the stoking port's side (x = 0), at the
+    top of its floor platform (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The stoking port''s side (Fig 6-34): the firebox chamber under the floor is stoked there, and the fire rises
+    through the floor''s flue holes into the ware chamber and out through the nine holes in its vault.'
+  front_is: stoking-side
+  book_names:
+  - book: wide (118in.)
+    frame: across (y)
+    source: {status: printed, page: p.160, printed: 118in. (3m) wide, ledger: [falcone-pompeii#116]}
+  - book: deep (157in.)
+    frame: along (x), from the stoking port's side
+    source: {status: printed, page: p.160, printed: 157in. (4m) deep, ledger: [falcone-pompeii#117]}
+datums:
+  floor:
+    axis: z
+    is: the top of the ware chamber's floor platform
+    at: origin
+    source: {status: printed, page: p.161, printed: 'make up the flue holes and floor platform above', ledger: [falcone-pompeii#118]}
+  springline:
+    axis: z
+    is: where the barrel vault springs from the walls
+    at:
+      from: vault.z_crown
+      by:
+        not_given: {kind: not-printed, says: 'below the 79 in crown (the owner, 2026-11-27: "To the crown") by the vault''s
+            rise, which isn''t printed'}
+        ledger: [falcone-pompeii#129]
+    source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'the vault springing from the side walls'' tops', ledger: [
+        falcone-pompeii#119]}
+  air-foot:
+    axis: z
+    is: the under-air opening's foot
+    at:
+      not_given: {kind: not-printed, says: 'the firebox chamber''s floor isn''t seen through either opening; the record
+          took it at the under-air opening''s foot, on no rule, borrowed value or answer', ledger: [falcone-pompeii#56]}
+      source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: the under-air opening's foot under the bricked panel}
+    source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: the under-air opening at the panel's foot, ledger: [falcone-pompeii#120]}
+  front-floor:
+    axis: z
+    is: the floor in front of the firebox, outside the port's plane
+    at:
+      from: port.z
+      by: {status: scaled, page: p.161, figure: Fig 6-34, against: constants.jamb-brick, spread: 'on the jambs'' firebrick
+          at 12.6–15.2 px/in', least: -45 in, most: -37 in, ledger: [falcone-pompeii#57]}
+    source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: the floor the men stand on in front of the firebox,
+      ledger: [falcone-pompeii#121]}
+parts:
+  chamber:
+    says: the upper ware chamber, a box under a barrel vault, its floor carried on ring arches over the firebox chamber
+    source: {status: printed, page: p.160, printed: 'The upper ware chamber of this kiln is 118in. (3m) wide, 157in. ([4m])
+        deep and 79in. (2m) tall', ledger: [falcone-pompeii#98]}
+    kind: chamber
+    plan: {status: inferred, evidence: ['falcone-pompeii#4', 'falcone-pompeii#5', 'falcone-pompeii#7'], reason: 'a box 118
+        in wide, 157 in deep and 79 in tall, whose volume p.160 prints', value: rectangle, ledger: [falcone-pompeii#78]}
+    length: {status: printed, page: p.160, printed: 157in. (4m) deep, faces: inside, value: 157 in, ledger: [falcone-pompeii#5]}
+    width: {status: printed, page: p.160, printed: 118in. (3m) wide, faces: inside, value: 118 in, ledger: [falcone-pompeii#4]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        platform: {z: floor, z_end: floor, source: {status: drawing, page: p.160, figure: Fig 6-30, drawn: 'the floor drawn
+              level, stacked with tiles to the vault', ledger: [falcone-pompeii#122]}}
+      surface: {status: printed, page: p.160, printed: The kiln's firebox used ring arches, value: ring-arches, ledger: [falcone-pompeii#19]}
+      below: {status: printed, page: p.160, printed: The firebox chamber underneath, value: firebox, ledger: [falcone-pompeii#79]}
+      supports:
+        form: {status: printed, page: p.160, printed: ring arches 9in. (23cm) apart, value: ring-arches, ledger: [falcone-pompeii#19]}
+        spans: {status: printed, page: p.160, printed: to span the width of the chamber, value: across, ledger: [falcone-pompeii#82]}
+        count:
+          not_given: {kind: not-printed, says: 'not counted; the arches stand 9 in apart along the 157 in depth'}
+        pattern:
+          type: row
+          axis: x
+          first:
+            not_given: {kind: not-printed, says: where the first arch stands isn't given}
+            source: {status: drawing, page: p.161, figure: Fig 6-31, drawn: 'the arches in the firebox, the first one''s place
+                not measured'}
+          pitch: {status: printed, page: p.160, printed: 9in. (23cm) apart, faces: not-stated, value: 9 in, ledger: [falcone-pompeii#20]}
+      lining:
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the floor''s bricks aren''t named; the record took them as the walls'' on
+                no rule, borrowed value or answer'}
+            ledger: [falcone-pompeii#27]
+          thickness:
+            not_given: {kind: not-printed, says: 'not printed for this kiln; "similar to the Miravet kiln" (p.160) names a
+                style, and its floor is built otherwise (ring arches 9 in apart): Miravet''s FLOOR 13-15" THICK AT CENTER
+                (p.158) is that kiln''s'}
+            ledger: [falcone-pompeii#26]
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: floor, source: {status: drawing, page: p.160, figure: Fig 6-30, drawn: the walls rising from the floor,
+            ledger: [falcone-pompeii#111]}}
+        z_to: {from: springline, source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'the walls up to the
+              vault''s springing', ledger: [falcone-pompeii#112]}}
+        thickness:
+          not_given: {kind: not-printed, says: 'not printed for this kiln; "similar to the Miravet kiln" (p.160) names a style,
+              and Miravet''s walls are buried (KILN WALLS 3-4'' THICK, p.158): that kiln''s, not this one''s'}
+          ledger: [falcone-pompeii#29]
+        layers:
+        - material: {status: printed, page: p.160, printed: The kiln is built with modern firebrick on the inside, value: modern
+              firebrick, findings: [g4-38], ledger: [falcone-pompeii#28]}
+          thickness:
+            not_given: {kind: not-printed, says: the firebrick's own thickness isn't given}
+            ledger: [falcone-pompeii#31]
+        - material: {status: printed, page: p.160, printed: 'the very beautiful façade is lined with the ''ancient'' tiles made
+              in the factory', value: the 'ancient' tiles made in the factory, ledger: [falcone-pompeii#30]}
+          thickness:
+            not_given: {kind: not-printed, says: the tiles' thickness isn't given}
+            ledger: [falcone-pompeii#32]
+    holds: {status: printed, page: p.160, printed: The upper ware chamber of this kiln, value: ware, ledger: [falcone-pompeii#80]}
+    volume: {status: printed, page: p.160, printed: for a total volume of 848cu. ft (24cu. m), value: 848 ft**3, ledger: [
+        falcone-pompeii#7]}
+    volume_is: {status: inferred, evidence: [chamber.length, chamber.width, vault.z_crown], reason: '118 × 157 × 79 in is 847
+        cu ft, and the 79 in is to the crown (the owner): the box round the chamber and its vault', value: bounding-box,
+      ledger: [falcone-pompeii#81]}
+  vault:
+    says: the barrel vault over the ware chamber, nine exit holes in it
+    source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'the photo of the vault from inside, its square holes
+        in rows', ledger: [falcone-pompeii#99]}
+    kind: roof
+    over: [chamber]
+    form: {status: drawing, page: p.161, figure: Fig 6-32, drawn: a barrel vault over the chamber, value: vault, ledger: [
+        falcone-pompeii#33]}
+    spans: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'its holes three across at the back, front and middle,
+        the arch springing from the side walls', value: across, ledger: [falcone-pompeii#88]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'the vault''s curve isn''t shown in the photos (Figs 6-30, 6-32)'}
+        ledger: [falcone-pompeii#36]
+    springings:
+      left: {face: left, z: {from: springline, source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: on the left
+              wall's top, ledger: [falcone-pompeii#112]}}, source: {status: inferred, evidence: [vault.spans, chamber.width], reason: 'the vault springs from the side walls, so its span is the
+            chamber''s 118 in width', ledger: [falcone-pompeii#34]}}
+      right: {face: right, z: {from: springline, source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: on the right
+              wall's top, ledger: [falcone-pompeii#112]}}, source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: the vault springing from the right
+            wall, ledger: [falcone-pompeii#123]}}
+    rise:
+      not_given: {kind: not-printed, says: 'not printed; p.296: "A rise of 2.302in. is obtained when standard 48° side and
+          end skews" of the 2½ and 3 in series are used, and nothing ties this vault to them (B7-31)'}
+      ledger: [falcone-pompeii#35]
+    z_crown:
+      from: floor
+      by: {status: owner, owner: crown, reason: 'p.160''s chamber "79in. (2m) tall", measured to the crown', value: 79 in,
+        ledger: [falcone-pompeii#6]}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the vault''s brick isn''t named; the record took it as the walls'' on no rule,
+              borrowed value or answer'}
+          ledger: [falcone-pompeii#38]
+        thickness:
+          not_given: {kind: not-printed, says: 'not printed; p.296 offers 4½ in, 6¾ in or 9 in and over, and nothing picks
+              one for this vault', candidates: [4.5 in, 6.75 in, 9 in]}
+          ledger: [falcone-pompeii#37]
+  firebox:
+    says: the firebox chamber under the ware chamber's floor, with no grates
+    source: {status: printed, page: p.160, printed: 'The firebox chamber underneath has the same dimensions as the ware chamber,
+        except that it is only 71in. (1.8m) tall.', ledger: [falcone-pompeii#100]}
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires: {status: inferred, evidence: ['falcone-pompeii#14', 'falcone-pompeii#22'], reason: 'the firebox chamber lies
+          under the ware chamber, whose floor''s flue holes the fire passes up through', ledger: [falcone-pompeii#107]}
+    role: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'the kiln''s one firebox chamber, stoked through its port',
+      value: main, ledger: [falcone-pompeii#83]}
+    lies: {status: printed, page: p.160, printed: The firebox chamber underneath, value: under-floor, ledger: [falcone-pompeii#14]}
+    axis: {status: printed, page: p.160, printed: has the same dimensions as the ware chamber, value: along, ledger: [falcone-pompeii#84]}
+    stoking:
+      faces: {status: printed, page: p.161, figure: Fig 6-34, printed: The firebox stoking port, value: [front], ledger: [
+          falcone-pompeii#85]}
+    length: {status: printed, page: p.160, printed: the same dimensions as the ware chamber, same_as: chamber.length, faces: inside,
+      ledger: [falcone-pompeii#15]}
+    width: {status: printed, page: p.160, printed: the same dimensions as the ware chamber, same_as: chamber.width, faces: inside,
+      ledger: [falcone-pompeii#16]}
+    height: {status: printed, page: p.160, printed: except that it is only 71in. (1.8m) tall, value: 71 in, ledger: [falcone-pompeii#17]}
+    volume: {status: printed, page: p.160, printed: The total volume is 763cu. ft (21.6cu. m)., value: 763 ft**3, ledger: [
+        falcone-pompeii#18]}
+    volume_is: {status: inferred, evidence: [chamber.length, chamber.width, firebox.height], reason: '118 × 157 × 71 in is
+        761 cu ft: the box round the firebox chamber, its ring arches 9 in apart (p.160) taking part of it', value: bounding-box,
+      ledger: [falcone-pompeii#87]}
+    x_from: {from: chamber.front, source: {status: printed, page: p.160, printed: 'underneath has the same dimensions as the
+          ware chamber', ledger: [falcone-pompeii#113]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'the port drawn in the firebox''s
+          front, under the ware chamber', ledger: [falcone-pompeii#114]}}
+    z_floor:
+      not_given: {kind: not-printed, says: 'the firebox chamber''s floor isn''t seen; its 71 in runs up to a top the book
+          doesn''t name (the floor''s underside, or the ring arches'' crown or springing)'}
+      source: {status: drawing, page: p.161, figure: Fig 6-35, drawn: the firebox chamber's floor under the arches}
+    roof:
+      form: {status: printed, page: p.161, figure: Fig 6-31, printed: Arches in the firebox beneath the ware chamber, value: chamber-floor,
+        ledger: [falcone-pompeii#86]}
+      source: {status: printed, page: p.160, printed: 'The arches are necessary to support the 20 tons (18 metric tons) of
+          bricks on the floor above.', ledger: [falcone-pompeii#124]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the firebox chamber's walls aren't dimensioned}
+          source: {status: drawing, page: p.161, figure: Fig 6-35, drawn: the firebox chamber's walls under the arches}
+        z_to:
+          not_given: {kind: not-printed, says: their top under the floor isn't dimensioned}
+          source: {status: drawing, page: p.161, figure: Fig 6-35, drawn: 'the walls drawn up to the arches'' springing'}
+        not_given: {kind: not-printed, says: the firebox chamber's walls aren't described apart from the kiln's}
+  front-opening:
+    says: the firebox chamber's front opening under a wide segmental arch, bricked up round the port
+    source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'a wide segmental arch springing from the two jambs over
+        the firebox''s front, the panel bricked round the port', findings: [g4-35], ledger: [falcone-pompeii#101]}
+    kind: opening
+    role: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'the firebox''s front opening as a whole, under its arch',
+      value: mouth, ledger: [falcone-pompeii#91]}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: the opening in the firebox's
+          front, ledger: [falcone-pompeii#125]}}
+    joins: [outside, firebox]
+    field_sources:
+      joins: {status: printed, page: p.161, figure: Fig 6-34, printed: The firebox stoking port and under air supply., reason: 'the
+          front opening, bricked round the port and the under-air, opens the firebox to the outside', ledger: [falcone-pompeii#108]}
+    shape: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'a wide segmental arch springing from the two jambs',
+      value: segmental-head, ledger: [falcone-pompeii#46]}
+    width:
+      not_given: {kind: not-scalable, says: the opening's width between its jambs isn't sized}
+    height:
+      not_given: {kind: not-scalable, says: its height to the arch isn't sized}
+    count: {status: drawing, page: p.161, figure: Fig 6-34, drawn: one front opening under its arch, value: 1, ledger: [
+        falcone-pompeii#92]}
+    y:
+      not_given: {kind: not-scalable, says: its place across the front isn't sized}
+      source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: the opening in the front}
+    closure: {status: drawing, page: p.161, figure: Fig 6-34, drawn: the panel bricked up round the port, value: bricked,
+      ledger: [falcone-pompeii#47]}
+  port:
+    says: the stoking port in the bricked panel, under the arch's soffit
+    source: {status: printed, page: p.161, figure: Fig 6-34, printed: 'Fig. 6-34 The firebox stoking port and under air
+        supply.', findings: [g4-34, g4-36, g4-39], ledger: [falcone-pompeii#102]}
+    kind: opening
+    role: {status: printed, page: p.161, figure: Fig 6-34, printed: stoking port, value: stoke-hole, ledger: [falcone-pompeii#48]}
+    in: {part: front-opening, face: bricking, source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: the port in the
+          bricked panel, ledger: [falcone-pompeii#126]}}
+    joins: [outside, firebox]
+    field_sources:
+      joins: {status: printed, page: p.161, figure: Fig 6-34, printed: 'Fig. 6-34 The firebox stoking port', ledger: [falcone-pompeii#108]}
+    shape: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'its sides straight down to the panel, its top the
+        segmental arch''s soffit', reason: 'g4-35 accepted a rectangle as the nearest shape while no field held an
+        arched head''s rise; head_rise now holds it', value: segmental-head, findings: [g4-35], ledger: [falcone-pompeii#49]}
+    head_rise: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'the soffit of the segmental arch rising across the
+        port', least: 1.5 in, most: 2 in, ledger: [falcone-pompeii#50]}
+    width: {status: scaled, page: p.161, figure: Fig 6-34, against: constants.jamb-brick, spread: 'the visible port 16–20 in
+        on the jambs'' firebrick; its right part runs behind a slab, so this is a least', faces: clear, least: 16 in,
+      findings: [g4-34], ledger: [falcone-pompeii#51]}
+    height: {status: scaled, page: p.161, figure: Fig 6-34, against: constants.jamb-brick, spread: 'where its foot shows,
+        12½–15 in', faces: clear, least: 12.5 in, most: 15 in, findings: [g4-34], ledger: [falcone-pompeii#52]}
+    count: {status: drawing, page: p.161, figure: Fig 6-34, drawn: one port in the bricked panel, value: 1, ledger: [falcone-pompeii#93]}
+    z_point: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'the port''s sill, its foot on the bricked panel', value: foot,
+      ledger: [falcone-pompeii#94]}
+    z: {from: air-foot, by: {status: scaled, page: p.161, figure: Fig 6-34, against: constants.jamb-brick, spread: '30–39
+          in on the 9 in series, to 41 in on a 25 cm brick', least: 30 in, most: 39 in, findings: [g4-36], ledger: [falcone-pompeii#55]}}
+    closure: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'a thick light slab in the port''s right part, its side
+        face showing, probably the door set aside', reading: uncertain, value: cover, ledger: [falcone-pompeii#53]}
+    behaviour: {status: owner, owner: inputs-s3, value: covered-after-stoking, ledger: [falcone-pompeii#58]}
+  under-air:
+    says: the under-air supply below the bricked panel, under the port
+    source: {status: printed, page: p.161, figure: Fig 6-34, printed: under air supply, findings: [g4-34], ledger: [falcone-pompeii#103]}
+    kind: opening
+    role: {status: printed, page: p.161, figure: Fig 6-34, printed: and under air supply, value: air-inlet, ledger: [falcone-pompeii#59]}
+    in: {part: front-opening, face: bricking, source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'below the bricked
+          panel, under the port', ledger: [falcone-pompeii#126]}}
+    joins: [outside, firebox]
+    field_sources:
+      joins: {status: printed, page: p.161, figure: Fig 6-34, printed: stoking port and under air supply, ledger: [falcone-pompeii#108]}
+    shape:
+      not_given: {kind: hidden, says: 'its right edge is hidden and its foot unclear in the photo'}
+    width: {status: scaled, page: p.161, figure: Fig 6-34, against: constants.jamb-brick, spread: 'at least 9–12 in seen; its
+        right edge hidden, so this is a least', faces: clear, least: 9 in, findings: [g4-34], ledger: [falcone-pompeii#60]}
+    height: {status: scaled, page: p.161, figure: Fig 6-34, against: constants.jamb-brick, spread: '10–13 in seen, 9–16 in with
+        its foot unclear', faces: clear, least: 9 in, most: 16 in, findings: [g4-34], ledger: [falcone-pompeii#61]}
+    count: {status: drawing, page: p.161, figure: Fig 6-34, drawn: one opening under the panel, value: 1, ledger: [falcone-pompeii#95]}
+    z_point: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'the opening''s foot, which the port''s sill is scaled
+        from', value: foot, ledger: [falcone-pompeii#96]}
+    z: {from: air-foot, source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: the opening's foot, ledger: [falcone-pompeii#115]}}
+  floor-holes:
+    says: the flue holes over the floor platform, made by the bricks over the ring arches
+    source: {status: printed, page: p.161, printed: '[that sp]an the arches and make up the flue holes and floor platform
+        above', findings: [g4-37], ledger: [falcone-pompeii#104]}
+    kind: opening
+    role: {status: printed, page: p.161, printed: the flue holes, value: inlet-flue, ledger: [falcone-pompeii#22]}
+    in: {part: chamber, face: floor, source: {status: printed, page: p.161, printed: The boards across the floor flue holes, ledger: [falcone-pompeii#127]}}
+    joins: [firebox, chamber]
+    field_sources:
+      joins: {status: inferred, evidence: ['falcone-pompeii#22', 'falcone-pompeii#14'], reason: 'holes through the floor over
+          the firebox chamber, into the ware chamber', ledger: [falcone-pompeii#109]}
+    shape: {status: drawing, page: p.160, figure: Fig 6-30, drawn: 'the foreground row of the floor drawn as slots, foreshortened',
+      value: slot, ledger: [falcone-pompeii#97]}
+    width:
+      not_given: {kind: not-printed, says: no size is printed}
+      ledger: [falcone-pompeii#24]
+    length:
+      not_given: {kind: not-printed, says: 'their length isn''t printed either'}
+    count:
+      not_given: {kind: not-printed, says: 'no count is printed: over the whole floor'}
+      ledger: [falcone-pompeii#24]
+    x:
+      not_given: {kind: not-printed, says: laid over the floor by the grid; none is placed}
+      source: {status: drawing, page: p.160, figure: Fig 6-30, drawn: the holes over the floor}
+    pattern:
+      type: grid
+      field_sources:
+        type: {status: printed, page: p.161, printed: make up the flue holes and floor platform, ledger: [falcone-pompeii#23]}
+      first_x:
+        not_given: {kind: not-printed, says: the first row's place isn't given}
+        source: {status: drawing, page: p.160, figure: Fig 6-30, drawn: 'the floor''s rows of holes, foreshortened'}
+      first_y:
+        not_given: {kind: not-printed, says: the first column's place isn't given}
+        source: {status: drawing, page: p.160, figure: Fig 6-30, drawn: 'the foreground row''s slots, no scale'}
+      pitch_x:
+        not_given: {kind: not-printed, says: 'not printed; the only spacing printed is the ring arches'' 9 in apart'}
+      pitch_y:
+        not_given: {kind: not-printed, says: not printed across}
+      along_x:
+        not_given: {kind: not-printed, says: the rows along the floor aren't counted}
+      along_y:
+        not_given: {kind: not-printed, says: 'Fig 6-30''s foreground row counts about 16 slots, but the photo''s viewpoint
+            isn''t known, so whether that row runs across or along isn''t (not_modelled)'}
+  exits:
+    says: nine square exit holes in the vault, three across at the back, front and middle, evenly spaced
+    source: {status: printed, page: p.161, printed: 'The arch has three exit-flue holes across the back, front and middle,
+        making nine in total, evenly spaced (Fig. 6-32).', ledger: [falcone-pompeii#105]}
+    kind: opening
+    role: {status: printed, page: p.161, figure: Fig 6-32, printed: Nine exhaust/exit flues for the ware chamber., value: exit-flue,
+      ledger: [falcone-pompeii#89]}
+    in: {part: vault, face: surface, source: {status: printed, page: p.161, printed: The arch has three exit-flue holes, ledger: [falcone-pompeii#128]}}
+    joins: [chamber, outside]
+    field_sources:
+      joins: {status: inferred, evidence: ['falcone-pompeii#89', 'falcone-pompeii#45'], reason: 'the ware chamber''s exit flues,
+          open to the air through the vault: no chimney drawn; Fig 6-29 shows a dark mass hung over the top, its use not
+          given (gaps)', ledger: [falcone-pompeii#110]}
+    shape: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'four-sided straight-edged holes, the nearest near square
+        (p.161 and the caption give no shape; blind round 7, B7-20)', value: rectangle, ledger: [falcone-pompeii#41]}
+    width:
+      readings:
+      - {id: header-ends, status: scaled, page: p.161, figure: Fig 6-32, against: constants.brick-end, spread: 'about 2½–3
+          of the vault''s visible brick faces at zoom 8, the faces read as 4½ in header ends (the owner''s rule of 2026-11-27:
+          estimated on the photo''s bricks)', faces: clear, least: 11.25 in, most: 13.5 in, ledger: [falcone-pompeii#43]}
+      - {id: bed-faces, status: scaled, page: p.161, figure: Fig 6-32, against: constants.jamb-brick, spread: 'the same 2½–3
+          brick faces read as 9 in bed faces', faces: clear, least: 22.5 in, most: 27 in, ledger: [falcone-pompeii#44]}
+      question: exit-size
+    length: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'the holes drawn square: as long as wide', faces: clear,
+      same_as: exits.width}
+    count: {status: printed, page: p.161, printed: making nine in total, value: 9, ledger: [falcone-pompeii#40]}
+    x:
+      not_given: {kind: not-printed, says: laid three by three by the grid; none is placed}
+      source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: the holes in rows over the vault}
+    pattern:
+      type: grid
+      first_x:
+        not_given: {kind: not-printed, says: where the front row stands isn't given}
+        source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'the photo''s rows of holes, unscaled'}
+      first_y:
+        not_given: {kind: not-printed, says: where each row's first hole stands isn't given}
+        source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'the holes across the vault, unscaled'}
+      pitch_x:
+        not_given: {kind: not-printed, says: 'evenly spaced, the spacing not printed'}
+      pitch_y:
+        not_given: {kind: not-printed, says: 'evenly spaced across, not printed'}
+      along_x: {status: printed, page: p.161, printed: 'three exit-flue holes across the back, front and middle', value: 3,
+        ledger: [falcone-pompeii#90]}
+      along_y: {status: printed, page: p.161, printed: 'making nine in total, three across', value: 3, ledger: [falcone-pompeii#90]}
+  wood:
+    says: long slat wood
+    source: {status: printed, page: p.161, figure: Fig 6-35, printed: The wood used is long slat wood., ledger: [falcone-pompeii#106]}
+    kind: fuel
+    fuel: {status: printed, page: p.160, printed: consumes 15 tons (13.6 metric tons) of wood, value: wood, ledger: [falcone-pompeii#64]}
+    burns_in: [firebox]
+    form: {status: printed, page: p.161, figure: Fig 6-35, printed: long slat wood, value: long slat wood, ledger: [falcone-pompeii#65]}
+    species:
+      not_given: {kind: not-printed, says: the slats' wood isn't named}
+      ledger: [falcone-pompeii#68]
+    library:
+      not_given: {kind: not-printed, says: 'the slats'' moisture, heating value and make-up aren''t given for this kiln; a
+          cited library entry holds them for whoever works the fire out, and the design copies none'}
+      ledger: [falcone-pompeii#69, falcone-pompeii#70, falcone-pompeii#71, falcone-pompeii#72, falcone-pompeii#73, falcone-pompeii#74]
+firing:
+  draft:
+    named: FALCONE POMPEII UPDRAFT
+    kinds: [up]
+    source: {status: printed, page: p.160, printed: 'The [updraft] kiln they use is a primitive version of the style of kiln
+        used in the time [when] Pompeii was still a flourishing centre, and is similar to the Miravet kiln ([see] p.157).',
+      ledger: [falcone-pompeii#3, falcone-pompeii#2]}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.160–161 give no atmosphere}
+  time: {status: printed, page: p.160, printed: 'The firing schedule is approximately a 40-hour cycle', approx: true, value: 40
+      h, ledger: [falcone-pompeii#67]}
+  time_is:
+    not_given: {kind: not-printed, says: 'p.160 calls it a 40-hour cycle; whether the cycle includes the cooling isn''t said'}
+  targets:
+    top:
+      zone: chamber
+      temperature: {status: printed, page: p.160, printed: but it is usually fired to 1760°F (960°C), value: 1760 °F, ledger: [
+          falcone-pompeii#12]}
+  settings:
+    ware:
+      chamber: chamber
+      says: {status: printed, page: p.160, printed: 'The ware chamber can hold 80,000 bricks of different dimensions', value: 'no
+          shelves: bricks and tiles stacked', ledger: [falcone-pompeii#10]}
+      mass:
+        status: printed
+        page: p.160
+        printed: or about 20 tons (18 metric tons) of work
+        approx: true
+        least: 18000 kg
+        most: 18144 kg
+        least_source: {status: printed, page: p.160, printed: (18 metric tons), ledger: [falcone-pompeii#9]}
+        most_source: {status: printed, page: p.160, printed: about 20 tons, ledger: [falcone-pompeii#9]}
+        ledger: [falcone-pompeii#9]
+      channels: {status: printed, page: p.161, printed: 'The bricks forming the arches from the top and the first layer of tiles
+          set at right angles to the floor bricks allow for circulation through the whole setting.', value: the bricks forming
+          the arches from the top and the first layer of tiles set at right angles to the floor bricks allow for circulation
+          through the whole setting, ledger: [falcone-pompeii#11]}
+  fuel:
+    per-cycle:
+      fuel: wood
+      amount: {status: printed, page: p.160, printed: consumes 15 tons (13.6 metric tons) of wood per cycle, value: 13.6 tonne,
+        ledger: [falcone-pompeii#66]}
+  observations:
+    arches:
+      about: [firebox, chamber]
+      says: {status: printed, page: p.160, printed: 'The arches are necessary to support the 20 tons (18 metric tons) of bricks
+          on the floor above', value: necessary to support the 20 tons (18 metric tons) of bricks on the floor above, ledger: [
+          falcone-pompeii#21]}
+    maximum:
+      about: [chamber]
+      says: {status: printed, page: p.160, printed: 'The maximum temperature of the up[per] chamber is 1922°F (1050°C)', value: 'the
+          upper chamber''s maximum temperature is 1922 °F (1050 °C); it is usually fired to 1760 °F', ledger: [falcone-pompeii#13]}
+questions:
+  exit-size:
+    ask: 'Fig 6-32 (p.161): the nine exit holes are about 2½–3 times the vault''s visible brick faces. Are those faces 4½
+      in header ends (holes about 11¼–13½ in square) or 9 in bed faces (about 22½–27 in)?'
+    chooses: ['exits.width#header-ends', 'exits.width#bed-faces']
+    meanwhile: both readings, none taken
+    record: the book's two readings (P5-c2b-40); for the owner's list
+  door:
+    ask: 'Figs 6-29 (the side view) and 6-30 (pp.160–161): where is the ware chamber''s loading door, and how big is it?'
+    meanwhile: no door entered
+    record: the owner's copy (oq-97)
+    findings: [g4-37]
+gaps:
+- what: what holds the vault's thrust
+  kind: not-printed
+  says: 'the book mentions no steel; the record read the thick masonry walls as holding it (p.45, p.53), quoting no rule
+    with its condition'
+  source: {status: inferred, page: p.160, evidence: ['falcone-pompeii#39'], reason: 'the pages say nothing of what holds the
+      vault', ledger: [falcone-pompeii#39]}
+- what: a chimney
+  role: exit-flue
+  kind: none-drawn
+  says: 'an updraft: the gas leaves through the nine holes in the vault'
+  source: {status: drawing, page: p.161, figure: Fig 6-32, drawn: 'the vault''s exit holes open to the air, no chimney',
+    ledger: [falcone-pompeii#45]}
+- what: a grate
+  kind: none
+  says: There are no grates in the firebox chamber.
+  source: {status: printed, page: p.161, figure: Fig 6-35, printed: There are no grates in the firebox chamber., ledger: [
+      falcone-pompeii#63]}
+- what: the port's true right jamb
+  kind: hidden
+  says: 'hidden behind the slab in the port''s right part, so the port''s width is a least'
+  source: {status: drawing, page: p.161, figure: Fig 6-34, drawn: 'the slab in front of the port''s right part', ledger: [
+      falcone-pompeii#54]}
+- what: the ware chamber's door
+  role: door
+  kind: drawn-unsized
+  says: 'not described; Fig 6-30 shows the setting through an opening, and where it is (Fig 6-29) isn''t given'
+  source: {status: drawing, page: p.160, figure: Fig 6-30, drawn: the setting seen through an opening, ledger: [falcone-pompeii#75]}
+- what: a hood or mass hung over the kiln's top
+  kind: drawn-unsized
+  says: 'Fig 6-29 shows a dark box-shaped mass hung over the kiln''s top, under the shed roof, over the exits the design
+    opens to the air; its use isn''t given'
+  source: {status: drawing, page: p.160, figure: Fig 6-29, drawn: 'a dark box-shaped mass hung over the kiln''s top, under
+      the shed roof', ledger: [falcone-pompeii#130]}
+- what: spy holes
+  role: spy-hole
+  kind: not-drawn
+  source: {status: inferred, page: pp.160–161, evidence: ['falcone-pompeii#76'], reason: 'the pages describe none', ledger: [
+      falcone-pompeii#76]}
+- what: the firing's stages
+  kind: not-printed
+  source: {status: inferred, page: pp.160–161, evidence: ['falcone-pompeii#77'], reason: 'the pages give the cycle''s time
+      and its wood, not its stages', ledger: [falcone-pompeii#77]}
+not_modelled:
+- fact: 'the proportions: "the proportions of the Falcone kiln follow the normal proportions" (p.160)'
+  why: printed without a size or a ratio, so no field holds it
+  limit: none
+  source: {status: printed, page: p.160, printed: the proportions of the Falcone kiln follow the normal proportions, ledger: [
+      falcone-pompeii#131]}
+- fact: 'the boards across the floor''s flue holes, for walking on (p.161)'
+  why: 'loose boards laid for the setters, not a part of the kiln; unsized'
+  limit: none
+  source: {status: printed, page: p.161, printed: The boards across the floor flue holes are for walking on, ledger: [falcone-pompeii#132]}
+- fact: 'the sunk stoking floor beside the firebox, reached by steel stairs with a railing (Fig 6-28)'
+  why: drawn in a photo, unsized; no field holds a stoking pit's floor apart from the front-floor datum
+  limit: none
+  source: {status: drawing, page: p.160, figure: Fig 6-28, drawn: 'steel stairs with a railing down beside the kiln to a lower
+      floor at the firebox; caption "Underneath the firebox side"', ledger: [falcone-pompeii#133]}
+- fact: 'the floor''s holes: Fig 6-30''s foreground row of about 16 slots, the row''s direction not known'
+  why: 'the photo''s viewpoint isn''t known, so the 16 is a count of one row, not of the grid''s rows along x or y'
+  limit: none
+  source: {status: drawing, page: p.160, figure: Fig 6-30, drawn: 'the foreground row, foreshortened, no scale', ledger: [
+      falcone-pompeii#25]}
+- fact: 'the ware chamber holds 80,000 bricks of different dimensions'
+  why: no field counts the pieces a setting holds
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c2/ninodaguia/nd03-pot-count.yaml
+  source: {status: printed, page: p.160, printed: 'can hold 80,000 bricks of different dimensions or about 20 tons', ledger: [
+      falcone-pompeii#8]}
+- fact: the exits evenly spaced both ways, three by three
+  why: 'an evenly pattern runs along one axis, and a grid''s pitches are given or not given: "evenly spaced" both ways has
+    no form, so the grid''s pitches are not given and the words stand here'
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c2/falcone-pompeii/fp03a-exits-evenly-both-ways.yaml
+  source: {status: printed, page: p.161, printed: 'making nine in total, evenly spaced', ledger: [falcone-pompeii#42]}
+- fact: 'the primary air: at least 89–159 in², the visible part of the under-air opening'
+  why: worked out from the under-air opening's two sizes the design holds; no field holds the kiln's air in all
+  limit: none
+  source: {status: inferred, evidence: [under-air], reason: 'the under-air''s width and height as scaled, each a least where its edge is hidden',
+    ledger: [falcone-pompeii#62]}

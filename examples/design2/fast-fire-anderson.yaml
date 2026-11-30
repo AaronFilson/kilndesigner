@@ -1,0 +1,3165 @@
+# The Olsen fast-fire kiln built at the Anderson Ranch, Aspen, Colorado, in 1977 (Olsen, The Kiln
+# Book, 4th ed., pp.141–142, Fig 5-41, Table 5-2; p.82), in the design format of ADR 0018. Entered
+# in Phase 4 (2026-11-24) from its fact ledger, ledgers/c2/fast-fire-anderson.tsv, each value citing
+# its row. It follows the fast-fire design (A4): what its ledger gives is written here, the type's
+# sizes borrowed from the fast-fire design (assumed, by the link); the rest is the fast-fire's own.
+# Comments are pointers only; the record is the data.
+schema: 2
+name: Anderson Ranch fast-fire kiln, Aspen
+mode: reference
+follows:
+  design: fast-fire
+  drop:
+  - angle-frame
+  - passive-air
+  - upper-exit
+  - firing.stages.first
+  - firing.stages.alternating
+  - firing.fuel.stoking
+  - firing.fuel.other-side
+  - cone-holes
+  - end-walls
+  - firing.runs.p139
+  - firing.runs.p143
+  - firing.runs.log-p309
+  - firing.runs.studio-6000ft
+  - firing.events.final-cone
+  - firing.targets.saggared
+  - firing.settings.ware
+  - firing.fuel.p139
+  - firing.options.upper-flue
+  - firing.observations.choking-low
+  - firing.observations.choking-high
+  - firing.observations.spyhole
+  - firing.observations.cooling
+  - firing.observations.two-ways
+  - variants.high-altitude-rule
+  - variants.gas
+  - variants.oil
+  - variants.hard-brick
+  - questions.front-clearance
+  - not_modelled[0]
+  - not_modelled[1]
+  - not_modelled[2]
+  - not_modelled[3]
+  - not_modelled[4]
+  - not_modelled[5]
+  - not_modelled[6]
+  - not_modelled[7]
+  - not_modelled[8]
+  - not_modelled[9]
+  - not_modelled[10]
+  - not_modelled[11]
+  - not_modelled[12]
+  - not_modelled[13]
+  - not_modelled[14]
+  - not_modelled[15]
+  - not_modelled[17]
+  - not_modelled[18]
+  - not_modelled[19]
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.82, 139–142, 204
+  figures:
+  - Fig 5-35
+  - Fig 5-36
+  - Fig 5-37
+  - Fig 5-38
+  - Fig 5-39
+  - Fig 5-40
+  - Fig 5-41
+  - Fig 5-43
+  - Fig 5-44
+  - Fig 5-46
+  - Fig 5-47
+  - Fig 8-13
+  - Table 5-2
+  kiln: fast-fire-anderson
+  built:
+    status: printed
+    page: pp.141–142
+    printed: I gave a kiln-building workshop at the Anderson Ranch at Aspen, Colorado during the summer of 1977
+    value: at a summer workshop, 1977, Anderson Ranch, Aspen, Colorado
+    ledger:
+    - fast-fire-anderson#72
+  elevation:
+    status: printed
+    page: p.82
+    printed: in Aspen, Colorado, the elevation is about 8600ft
+    approx: true
+    read_by: the owner
+    reading: uncertain
+    value: 8600 ft
+    ledger:
+    - fast-fire-anderson#23
+sources:
+  t52:
+    status: printed
+    page: p.142
+    figure: Table 5-2
+    printed: 'Table 5-2: First firing log for 18cu. ft (0.51cu. m) fast-fire kiln.'
+  p142-kiln:
+    status: printed
+    page: p.142
+    printed: where we built an 18 cu. ft (0.51cu. m) Olsen fast-fire wood downdraft with IFB bricks
+  f541-d:
+    status: drawing
+    page: p.141
+    figure: Fig 5-41
+    drawn: 'the photo of the bricked-up door: numbered bricks in rows, 1-3 to 21-24 and the digits of a further row cut at
+      the photo''s top edge, at least eight rows, the door''s top out of the photo; broad faces, no joint showing in the scan'
+answers:
+  five-courses:
+    record: olsen-kilns.md lines 398-400
+    date: 2026-10-29
+    words: the user reads Fig 5-39 as five courses, a sixth at altitude
+    kind: answer
+    about:
+    - firebox-floor.at.by
+    - firebox-front.walls.all.layers[0].courses
+rules:
+  p51-rise:
+    page: p.25, p.51
+    words: for a 4½in. (11.5cm) thick arch with a rise of 1½in. [per foot of span] (p.25); Because a standard featheredge
+      can be used as the skewback, the minimum rise for an arch is usually 1½in. (3.8cm) per foot of span. (p.51)
+    condition: a 4½ in arch on standard featheredge skewbacks, p.25's standard assembly
+  fuel-research:
+    page: kiln-fuels.md §5
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range.
+      The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC
+      at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class;
+      its moisture by its place''s driest month'
+  type-boxes:
+    page: p.204
+    words: The fast-fire kiln uses two fireboxes of equal size directly under the kiln chamber.
+    condition: a fast-fire kiln
+  type-s:
+    page: p.140
+    figure: Fig 5-37
+    words: After the size of the kiln and the thickness of the walls to be used have been decided, the 'S' pattern is laid
+      out and built up six bricks high.
+    condition: a fast-fire kiln's firebox section
+  type-firebrick:
+    page: p.140
+    figure: Fig 5-39
+    words: The bottom firebox section is made with straight, hard refractory bricks (Fig 5-37). [Fig 5-39:] LOW DUTY FIREBRICK
+      90 required
+    condition: a fast-fire kiln's firebox section
+datums:
+  springline:
+    axis: z
+    is: the arch's springing on the side walls' skewbacks
+    at:
+      from: floor
+      by:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: springline.at.by
+          value: 36"-40" (Fig 5-35)
+          why: the Olsen fast-fire design p.142 names, its sizes kept for this 18 cu ft kiln (p.142 enlarges them by no printed
+            amount)
+        least: 36 in
+        most: 40 in
+        ledger:
+        - fast-fire-anderson#34
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: springline.at.by
+        value: 36"-40" (Fig 5-35)
+        why: the type's springline
+      ledger:
+      - fast-fire-anderson#34
+  firebox-floor:
+    axis: z
+    is: the fireboxes' floor, five courses under their top
+    at:
+      from: firebox-top
+      by:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-floor.at.by#five-courses
+          value: 12½ in (p.199)
+          why: the type's five courses
+        value: -12.5 in
+        ledger:
+        - fast-fire-anderson#49
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: firebox-floor.at.by#five-courses
+        value: 12½ in (p.199)
+        why: the type's firebox section
+      ledger:
+      - fast-fire-anderson#49
+  floor:
+    axis: z
+    is: the floor's top, the shelves spanning the firebox channels
+    at: origin
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: floor.source
+        value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the shelves
+          set on the rowlock rows (p.139, Fig 5-35)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#112
+  firebox-top:
+    axis: z
+    is: the fireboxes' top, the floor's underside
+    at:
+      not_given:
+        kind: not-printed
+        says: 'the floor''s underside: the thickness of the shelves spanning the channels isn''t printed'
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: firebox-top.source
+        value: To span the firebox channels kiln shelves can be used (p.140)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#113
+parts:
+  chamber:
+    says: an 18 cu ft Olsen fast-fire wood downdraft of IFB, the fast-fire design's section
+    source:
+      src: p142-kiln
+      ledger:
+      - fast-fire-anderson#102
+    length:
+      readings:
+      - id: channels
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: chamber.length#channels
+          value: 31½ in (Fig 5-37's two 13½ in channels and the brick between)
+          why: the type's depth reading; none is printed for this kiln
+        value: 31.5 in
+        faces: inside
+        ledger:
+        - fast-fire-anderson#109
+      - id: own
+        not_given:
+          kind: not-printed
+          says: this kiln's own depth, which reaches its printed 18 cu ft, isn't printed (p.142 enlarges the cube by no amount)
+        ledger:
+        - fast-fire-anderson#233
+      question: depth
+    width:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: chamber.width
+        value: 36 in (Fig 5-37's 45 in less two 4½ in walls, P5-c2a-01)
+        why: the Olsen fast-fire design p.142 names
+      value: 36 in
+      faces: inside
+      ledger:
+      - fast-fire-anderson#33
+    floor:
+      stretches:
+        floor:
+          z: floor
+          z_end: floor
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.floor.stretches.floor.source
+              value: the chamber's floor level from front to back (p.139, Fig 5-35)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#226
+      surface:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: chamber.floor.surface
+          value: shelves-over-channels
+          why: the type's floor over the firebox channels (p.140)
+        value: shelves-over-channels
+        ledger:
+        - fast-fire-anderson#101
+      below:
+        status: assumed
+        rule:
+          key: type-boxes
+          meets: the Anderson Ranch kiln is an 18 cu. ft Olsen fast-fire wood downdraft (p.142), its front and back fireboxes
+            lit in Table 5-2
+          'on':
+          - firebox-front
+          - firebox-back
+        value:
+        - firebox-front
+        - firebox-back
+        ledger:
+        - fast-fire-anderson#52
+      lining:
+        layers:
+        - material:
+            not_given:
+              kind: not-printed
+              says: the floor's material isn't given for this kiln; the record took 4½ in of super-duty hard firebrick, as
+                the fast-fire design's, on no rule (R4-1)
+            findings:
+            - g5-12
+            ledger:
+            - fast-fire-anderson#39
+          thickness:
+            not_given:
+              kind: not-printed
+              says: 'this lining layer''s thickness on chamber isn''t printed in the text'
+            ledger:
+            - fast-fire-anderson#38
+    walls:
+      sides:
+        faces:
+        - left
+        - right
+        z_from:
+          from: floor
+          source:
+            src: f535-d
+            ledger:
+            - fast-fire#304
+        z_to:
+          from: springline
+          source:
+            status: drawing
+            page: p.139
+            figure: Fig 5-35
+            drawn: the side walls up to the FEATHEREDGE SKEWBACK
+            ledger:
+            - fast-fire#319
+        layers:
+        - material:
+            status: printed
+            page: p.142
+            printed: with IFB bricks
+            value: IFB
+            findings:
+            - g5-9
+            ledger:
+            - fast-fire-anderson#36
+          library:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.sides.layers[0].library
+              value: ifb-k23
+              why: the type's 2300 °F IFB (p.140)
+            value: ifb-k23
+            ledger:
+            - fast-fire-anderson#99
+          thickness:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.sides.layers[0].thickness
+              value: 4½in. (p.140)
+              why: the fast-fire's one course of 2300 °F IFB
+            value: 4.5 in
+            ledger:
+            - fast-fire-anderson#37
+      back:
+        faces:
+        - back
+        z_from:
+          from: floor
+          source:
+            src: f535-d
+            ledger:
+            - fast-fire#304
+        z_to:
+          not_given:
+            kind: not-printed
+            says: the type's back wall is laid up past the arch (p.140); its top isn't sized
+          source:
+            status: printed
+            page: p.140
+            printed: The back wall is laid up past the arch.
+        layers:
+        - material:
+            status: printed
+            page: p.142
+            printed: with IFB bricks
+            value: IFB
+            ledger:
+            - fast-fire-anderson#36
+          library:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.back.layers[0].library
+              value: ifb-k23
+              why: the type's 2300 °F IFB (p.140)
+            value: ifb-k23
+            ledger:
+            - fast-fire-anderson#99
+          thickness:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.back.layers[0].thickness
+              value: 4½in. (p.140)
+              why: the fast-fire's one course of 2300 °F IFB
+            value: 4.5 in
+            ledger:
+            - fast-fire-anderson#37
+      front:
+        field_sources:
+          faces:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.front.field_sources.faces
+              value: 'the two front piers beside the door, 4½ in each: the 36 in width less the door''s 27" (p.139, Fig 5-35)'
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#115
+        z_from:
+          from: floor
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.front.z_from.source
+              value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the
+                shelves set on the rowlock rows (p.139, Fig 5-35)'
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#116
+        z_to:
+          from: springline
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.front.z_to.source
+              value: the piers up to the arch's springing (p.139, Fig 5-35)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#117
+        layers:
+        - material:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.front.layers[0].material
+              value: The actual kiln chamber and arch are laid with 2300°F (1260°C) insulation firebricks 4½in. (11.5cm) thick
+                (p.140)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            value: 2300 °F insulation firebrick
+            ledger:
+            - fast-fire-anderson#118
+          library:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.front.layers[0].library
+              value: ifb-k23
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            value: ifb-k23
+            ledger:
+            - fast-fire-anderson#119
+          thickness:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.front.layers[0].thickness
+              value: The actual kiln chamber and arch are laid with 2300°F (1260°C) insulation firebricks 4½in. (11.5cm) thick
+                (p.140)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            value: 4.5 in
+            ledger:
+            - fast-fire-anderson#120
+        - material:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chamber.walls.front.layers[1].material
+              value: backed by flexboard or a similar rigid board. Sheet metal can also be used if rigid boards cannot be
+                found. (p.140)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            value: flexboard or a similar rigid board; sheet metal if rigid boards can't be found
+            ledger:
+            - fast-fire-anderson#121
+          thickness:
+            not_given:
+              kind: not-printed
+              says: the board's thickness isn't printed
+            ledger:
+            - fast-fire-anderson#122
+    plan:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: chamber.plan
+        value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the shelves
+          set on the rowlock rows (p.139, Fig 5-35)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: rectangle
+      ledger:
+      - fast-fire-anderson#114
+    holds:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: chamber.holds
+        value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the shelves
+          set on the rowlock rows (p.139, Fig 5-35)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: ware
+      ledger:
+      - fast-fire-anderson#123
+  arch:
+    says: the type's sprung arch of No. 1 arch bricks on featheredge skewbacks, in IFB
+    form:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: arch.form
+        value: vault
+        why: the type's sprung No. 1 arch on featheredge skewbacks (p.140)
+      value: vault
+      ledger:
+      - fast-fire-anderson#68
+    rise:
+      status: derived
+      derive:
+        expr: k * s
+        inputs:
+          k:
+            value: 1.5 in/ft
+            status: assumed
+            rule:
+              key: p51-rise
+              meets: the type's 4½ in arch springs from standard featheredge skewbacks (p.140, Fig 5-35)
+              'on':
+              - arch
+            ledger:
+            - fast-fire-anderson#110
+          s: chamber.width
+      ledger:
+      - fast-fire-anderson#70
+    lining:
+      layers:
+      - material:
+          status: printed
+          page: p.142
+          printed: with IFB bricks
+          value: IFB
+          ledger:
+          - fast-fire-anderson#100
+        library:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: arch.lining.layers[0].library
+            value: ifb-k23
+            why: the type's 2300 °F IFB (p.140)
+          value: ifb-k23
+          ledger:
+          - fast-fire-anderson#99
+        thickness:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: arch.lining.layers[0].thickness
+            value: 4½" ARCH (Fig 5-35)
+            why: the type's single-brick arch
+          value: 4.5 in
+          ledger:
+          - fast-fire-anderson#71
+    field_sources:
+      over:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: arch.field_sources.over
+          value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the shelves
+            set on the rowlock rows (p.139, Fig 5-35)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#124
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: arch.source
+        value: 4½" ARCH (p.139, Fig 5-35)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#125
+    profile:
+      name:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: arch.profile.name
+          value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the shelves
+            set on the rowlock rows (p.139, Fig 5-35)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: circular-segment
+        ledger:
+        - fast-fire-anderson#126
+    spans:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: arch.spans
+        value: the arch springing from the side walls' FEATHEREDGE SKEWBACK (p.139, Fig 5-35)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: across
+      ledger:
+      - fast-fire-anderson#127
+    springings:
+      left:
+        face: left
+        z:
+          from: springline
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: arch.springings.left.z.source
+              value: the arch on the left wall's skewback (p.139, Fig 5-35)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#128
+        source:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: arch.springings.left.source
+            value: FEATHEREDGE SKEWBACK on the side wall (p.139, Fig 5-35)
+            why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+          ledger:
+          - fast-fire-anderson#128
+        skewback:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: arch.springings.left.skewback
+            value: Standard featheredge bricks are used for the skewback (p.140)
+            why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+          value: standard featheredge
+          ledger:
+          - fast-fire-anderson#129
+      right:
+        face: right
+        z:
+          from: springline
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: arch.springings.right.z.source
+              value: the arch on the right wall's skewback (p.139, Fig 5-35)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#128
+        source:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: arch.springings.right.source
+            value: the arch's other skewback on the far side wall (p.139, Fig 5-35)
+            why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+          ledger:
+          - fast-fire-anderson#128
+        skewback:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: arch.springings.right.skewback
+            value: Standard featheredge bricks are used for the skewback (p.140)
+            why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+          value: standard featheredge
+          ledger:
+          - fast-fire-anderson#129
+  door:
+    says: the bricked-up door Fig 5-41 photographs, laid in rowlocks
+    source:
+      status: printed
+      page: p.141
+      printed: The Olsen fast-fire kiln at the Anderson Ranch used a bricked-up door as illustrated (see Fig. 5-41)
+      ledger:
+      - fast-fire-anderson#103
+    closure:
+      status: printed
+      page: p.141
+      printed: used a bricked-up door as illustrated
+      value: bricked
+      ledger:
+      - fast-fire-anderson#40
+    bricking:
+      layers:
+      - material:
+          src: p142-kiln
+          value: IFB
+          ledger:
+          - fast-fire-anderson#88
+        thickness:
+          src: f541-d
+          reading: uncertain
+          value: 2.5 in
+          findings:
+          - g5-11
+          ledger:
+          - fast-fire-anderson#41
+        construction:
+          src: f541-d
+          reading: uncertain
+          value: rowlocks
+          ledger:
+          - fast-fire-anderson#42
+        courses:
+          not_given:
+            kind: hidden
+            says: 'at least eight rows: the photo is cut at a further row, the door''s top out of it (P5-c2a-23)'
+          ledger:
+          - fast-fire-anderson#44
+    field_sources:
+      joins:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: door.field_sources.joins
+          value: The door of the kiln is bricked up (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#130
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: door.role
+        value: DOOR LAID IN ROWLOCK (p.139, Fig 5-35)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: door
+      ledger:
+      - fast-fire-anderson#131
+    in:
+      part: chamber
+      face: front
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: door.in.source
+          value: The door of the kiln is bricked up (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#132
+    shape:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: door.shape
+        value: the front open under the arch's segment (p.139, Fig 5-35)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: segmental-head
+      ledger:
+      - fast-fire-anderson#133
+    width:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: door.width
+        value: 27" (p.139, Fig 5-35)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 27 in
+      faces: clear
+      ledger:
+      - fast-fire-anderson#134
+    count:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: door.count
+        value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the shelves
+          set on the rowlock rows (p.139, Fig 5-35)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 1
+      ledger:
+      - fast-fire-anderson#135
+    z_point:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: door.z_point
+        value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the shelves
+          set on the rowlock rows (p.139, Fig 5-35)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: foot
+      ledger:
+      - fast-fire-anderson#136
+    y:
+      from: origin
+      by:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: door.y.by
+          value: the door between the two front piers (p.139, Fig 5-35)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: 0 in
+        ledger:
+        - fast-fire-anderson#137
+    z:
+      from: floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: door.z.source
+          value: 'the cut-away view: the chamber''s box under its arch, the door laid in rowlock across the front, the shelves
+            set on the rowlock rows (p.139, Fig 5-35)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#138
+  top-hole:
+    says: the door blow hole, the type's empty hole at the top centre of the door; reducing flames came out of it at 6.00
+      pm
+    source:
+      src: t52
+      printed: reducing flames coming out of the door blow hole
+      ledger:
+      - fast-fire-anderson#104
+    role:
+      src: t52
+      printed: door blow hole
+      value: spy-hole
+      ledger:
+      - fast-fire-anderson#93
+    width:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: top-hole.width
+        value: about 2½ x 2½in. (p.141)
+        why: the type's hole at the top centre of the door
+      value: 2.5 in
+      faces: clear
+      findings:
+      - g5-13
+      ledger:
+      - fast-fire-anderson#74
+    height:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: top-hole.height
+        value: about 2½ x 2½in. (p.141)
+        why: the type's hole at the top centre of the door
+      value: 2.5 in
+      faces: clear
+      ledger:
+      - fast-fire-anderson#75
+    field_sources:
+      joins:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: top-hole.field_sources.joins
+          value: an empty hole, about 2½ x 2½in. (6.3 x 6.3cm), is left open at the top center of the door (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#130
+    in:
+      part: door
+      face: bricking
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: top-hole.in.source
+          value: an empty hole, about 2½ x 2½in. (6.3 x 6.3cm), is left open at the top center of the door (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#139
+    shape:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: top-hole.shape
+        value: an empty hole, about 2½ x 2½in. (6.3 x 6.3cm), is left open at the top center of the door (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: rectangle
+      ledger:
+      - fast-fire-anderson#140
+    count:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: top-hole.count
+        value: an empty hole, about 2½ x 2½in. (6.3 x 6.3cm), is left open at the top center of the door (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 1
+      ledger:
+      - fast-fire-anderson#141
+    z_point:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: top-hole.z_point
+        value: an empty hole, about 2½ x 2½in. (6.3 x 6.3cm), is left open at the top center of the door (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: head
+      ledger:
+      - fast-fire-anderson#142
+    z:
+      from: arch.crown
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: top-hole.z.source
+          value: "the door's top centre (p.141) at the arch's inside crown"
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#234
+    y:
+      from: origin
+      by:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: top-hole.y.by
+          value: an empty hole, about 2½ x 2½in. (6.3 x 6.3cm), is left open at the top center of the door (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: 0 in
+        ledger:
+        - fast-fire-anderson#143
+    behaviour:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: top-hole.behaviour
+        value: an empty hole, about 2½ x 2½in. (6.3 x 6.3cm), is left open at the top center of the door (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: open-while-firing
+      ledger:
+      - fast-fire-anderson#144
+  firebox-front:
+    says: the front firebox Table 5-2 lights first, the type's channel under the floor along the front wall, open at its right
+      end
+    source:
+      src: t52
+      printed: with a fire under the grate in the front firebox
+      ledger:
+      - fast-fire-anderson#45
+      - fast-fire-anderson#105
+    stoking:
+      faces:
+        status: assumed
+        rule:
+          key: type-s
+          meets: the Anderson Ranch kiln is an Olsen fast-fire wood downdraft (p.142); Table 5-2 lights its front and back
+            fireboxes
+          'on':
+          - firebox-front
+        value:
+        - right
+        ledger:
+        - fast-fire-anderson#53
+    length:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: firebox-front.length
+        value: 40½in. (p.204)
+        why: the type's firebox
+      value: 40.5 in
+      faces: inside
+      ledger:
+      - fast-fire-anderson#47
+    x_from:
+      from: chamber.front
+      by:
+        readings:
+        - id: own
+          not_given:
+            kind: not-printed
+            says: it rests on this kiln's own depth, which isn't printed
+          ledger:
+          - fast-fire-anderson#233
+        - id: channels
+          derive:
+            expr: (d - 2 * c - w) / 2
+            inputs:
+              d: 'chamber.length#channels'
+              c: firebox-front.width
+              w: {value: 4.5 in, status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.length.readings[0].derive.inputs.w',
+                  value: 'one brick between the two channels (p.140, Fig 5-37)', why: "the type's; p.142 names this kiln
+                    an Olsen fast-fire and prints none of its own"}, ledger: [fast-fire-anderson#227]}
+          measured: level
+        question: depth
+    width:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: firebox-front.width
+        value: 13½in. (p.204)
+        why: the type's firebox
+      value: 13.5 in
+      faces: inside
+      ledger:
+      - fast-fire-anderson#46
+    grate:
+      z:
+        from: firebox-floor
+        by:
+          readings:
+          - id: p199
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: firebox-front.grate.z.by#p199
+              value: 6 to 7in. (p.199)
+              why: the type's grate height
+            least: 6 in
+            most: 7 in
+            face: not-stated
+            ledger:
+            - fast-fire-anderson#50
+          - id: legs
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: firebox-front.grate.z.by#legs
+              value: the legs 7-8" to the bars' top (Figs 5-39, 8-13)
+              why: the type's grate height
+            least: 7 in
+            most: 8 in
+            face: top
+            ledger:
+            - fast-fire-anderson#232
+          question: grate-height
+      z_face:
+        not_given:
+          kind: not-printed
+          says: which face of the bars the 6 to 7 in reaches isn't printed
+        ledger:
+        - fast-fire-anderson#154
+      length:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-front.grate.length#fig-8-13
+          value: 24" (Fig 8-13)
+          why: the type's grate
+        value: 24 in
+        faces: inside
+        ledger:
+        - fast-fire-anderson#56
+      width:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-front.grate.width#fig-8-13
+          value: 12" (Fig 8-13)
+          why: the type's grate
+        value: 12 in
+        faces: inside
+        ledger:
+        - fast-fire-anderson#55
+      y_to:
+        from: firebox-front.left
+        by:
+          status: printed
+          page: p.204
+          printed: The grate is placed as far back in the firebox as possible
+          reason: p.204's fast-fire grates, the type p.142 names
+          value: 0 in
+          ledger:
+          - fast-fire-anderson#155
+      bars:
+        runs:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: firebox-front.grate.bars.runs
+            value: a firebox channel with its inlet flue at one end, and the welded grate on its legs, the rods drawn end-on
+              along its 24" (p.204, Fig 8-13)
+            why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+          value: across
+          ledger:
+          - fast-fire-anderson#156
+        pitch:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: firebox-front.grate.bars.pitch
+            value: ¾" ROD 1½" ON CENTRE (p.204, Fig 8-13)
+            why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+          value: 1.5 in
+          faces: centres
+          ledger:
+          - fast-fire-anderson#157
+        gap:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: firebox-front.grate.bars.gap
+            value: ¾" (Fig 8-13)
+            why: the type's grate
+          value: 0.75 in
+          faces: clear
+          ledger:
+          - fast-fire-anderson#57
+        width:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: firebox-front.grate.bars.width
+            value: ¾in. iron rod (p.204)
+            why: the type's grate
+          value: 0.75 in
+          ledger:
+          - fast-fire-anderson#66
+        material:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: firebox-front.grate.bars.material
+            value: The grates are made from ¾in. (2cm) iron rod and welded (p.204)
+            why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+          value: ¾ in iron rod, welded
+          ledger:
+          - fast-fire-anderson#158
+      support:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-front.grate.support
+          value: a firebox channel with its inlet flue at one end, and the welded grate on its legs, the rods drawn end-on
+            along its 24" (p.204, Fig 8-13)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: legs
+        ledger:
+        - fast-fire-anderson#159
+      removable:
+        status: printed
+        page: p.204
+        printed: After the firing, the grates will need to be pulled out of the fireboxes.
+        reason: p.204's fast-fire grates, the type p.142 names
+        value: true
+        ledger:
+        - fast-fire-anderson#160
+    walls:
+      all:
+        faces:
+        - all
+        z_from:
+          from: firebox-floor
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: firebox-front.walls.all.z_from.source
+              value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues
+                at the channels' ends (p.140, Fig 5-39)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#161
+        z_to:
+          from: firebox-top
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: firebox-front.walls.all.z_to.source
+              value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues
+                at the channels' ends (p.140, Fig 5-39)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#161
+        layers:
+        - material:
+            status: assumed
+            rule:
+              key: type-firebrick
+              meets: the Anderson Ranch kiln is an Olsen fast-fire wood downdraft (p.142)
+              'on':
+              - firebox-front
+            value: straight low-duty firebrick
+            ledger:
+            - fast-fire-anderson#67
+          library:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: firebox-front.walls.all.layers[0].library
+              value: firebrick-medium-duty-smithfield
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            value: firebrick-medium-duty-smithfield
+            ledger:
+            - fast-fire-anderson#162
+          thickness:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: firebox-front.walls.all.layers[0].thickness
+              value: 4½ BRICKS (p.140, Fig 5-37)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            value: 4.5 in
+            ledger:
+            - fast-fire-anderson#163
+          courses:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: firebox-front.walls.all.layers[0].courses
+              value: five courses (Fig 5-39)
+              why: the type's firebox section, five courses as the owner reads Fig 5-39
+            value: 5
+            ledger:
+            - fast-fire-anderson#48
+    field_sources:
+      fires:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-front.field_sources.fires
+          value: The fast-fire kiln uses two fireboxes of equal size directly under the kiln chamber. (p.204)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#145
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: firebox-front.role
+        value: The fast-fire kiln uses two fireboxes of equal size directly under the kiln chamber. (p.204)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: main
+      ledger:
+      - fast-fire-anderson#146
+    lies:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: firebox-front.lies
+        value: directly under the kiln chamber (p.204)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: under-floor
+      ledger:
+      - fast-fire-anderson#147
+    axis:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: firebox-front.axis
+        value: the boxes are placed along the front and back wall (p.204)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: across
+      ledger:
+      - fast-fire-anderson#148
+    y_centre:
+      from: chamber.left
+      by:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-front.y_centre.by
+          value: 'the channel''s closed end against the one-brick end wall, its 40½ in run out through the other side wall
+            to the 45 in foundation''s edge: i... (p.140, Fig 5-37)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: -20.25 in
+        ledger:
+        - fast-fire-anderson#149
+    z_floor:
+      from: firebox-floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-front.z_floor.source
+          value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues at
+            the channels' ends (p.140, Fig 5-39)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#150
+    ash_pit:
+      z_floor:
+        from: firebox-floor
+        source:
+          status: assumed
+          borrowed:
+            kiln: fast-fire
+            path: firebox-front.ash_pit.z_floor.source
+            value: This allows the cold air to come in low under the grate (p.204)
+            why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+          ledger:
+          - fast-fire-anderson#151
+    roof:
+      form:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-front.roof.form
+          value: To span the firebox channels kiln shelves can be used (p.140)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: chamber-floor
+        ledger:
+        - fast-fire-anderson#152
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-front.roof.source
+          value: To span the firebox channels kiln shelves can be used (p.140)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#152
+  firebox-back:
+    says: the back firebox Table 5-2 starts at 7.30 pm, the type's channel along the back wall, open at its left end
+    source:
+      src: t52
+      printed: 7.30pm – second firebox started (back firebox).
+      ledger:
+      - fast-fire-anderson#106
+    field_sources:
+      like:
+        status: assumed
+        rule:
+          key: type-boxes
+          meets: Table 5-2 lights a front and a back firebox in the Olsen fast-fire wood downdraft (p.142)
+          'on':
+          - firebox-back
+        ledger:
+        - fast-fire-anderson#51
+    stoking:
+      faces:
+        status: assumed
+        rule:
+          key: type-s
+          meets: the Anderson Ranch kiln is an Olsen fast-fire wood downdraft (p.142); Table 5-2 lights its front and back
+            fireboxes
+          'on':
+          - firebox-back
+        value:
+        - left
+        ledger:
+        - fast-fire-anderson#54
+    x_from:
+      from: firebox-front.back
+      by:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: firebox-back.x_from.by
+          value: one brick between the two channels (p.140, Fig 5-37)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: 4.5 in
+        measured: level
+        ledger:
+        - fast-fire-anderson#153
+  inlet-front:
+    width:
+      not_given:
+        kind: not-printed
+        says: 'at least the 12-16 cu ft kiln''s 4½ in (Fig 5-39): p.142 enlarges the inlet flues with the cube by no printed
+          amount, and over 4000 ft p.140 adds 30 % of inlet area (R5-2)'
+      ledger:
+      - fast-fire-anderson#58
+    y:
+      from: chamber.left
+      by:
+        not_given:
+          kind: not-printed
+          says: against the left wall, its centre half its width out, which isn't given
+    length:
+      not_given:
+        kind: not-printed
+        says: at least the 12-16 cu ft kiln's 13½ in (Fig 5-39), enlarged by no printed amount (p.142)
+      ledger:
+      - fast-fire-anderson#59
+    field_sources:
+      joins:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: inlet-front.field_sources.joins
+          value: are built at the end of each firebox (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#164
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: inlet-front.source
+        value: CHAMBER INLET FLUES 4½" x 13½" (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#165
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: inlet-front.role
+        value: CHAMBER INLET FLUES 4½" x 13½" (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: inlet-flue
+      ledger:
+      - fast-fire-anderson#166
+    in:
+      part: chamber
+      face: floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: inlet-front.in.source
+          value: the inlet flues (4½in./11.5cm x the width of the firebox) are built at the end of each firebox (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#165
+    shape:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: inlet-front.shape
+        value: CHAMBER INLET FLUES 4½" x 13½" (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: rectangle
+      ledger:
+      - fast-fire-anderson#167
+    count:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: inlet-front.count
+        value: are built at the end of each firebox (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 1
+      ledger:
+      - fast-fire-anderson#168
+  inlet-back:
+    width:
+      not_given:
+        kind: not-printed
+        says: as inlet-front's
+      ledger:
+      - fast-fire-anderson#58
+    y:
+      from: chamber.right
+      by:
+        not_given:
+          kind: not-printed
+          says: against the right wall, its centre half its width out, which isn't given
+    length:
+      not_given:
+        kind: not-printed
+        says: as inlet-front's
+      ledger:
+      - fast-fire-anderson#59
+    field_sources:
+      joins:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: inlet-back.field_sources.joins
+          value: are built at the end of each firebox (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#169
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: inlet-back.source
+        value: CHAMBER INLET FLUES 4½" x 13½" (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#170
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: inlet-back.role
+        value: CHAMBER INLET FLUES 4½" x 13½" (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: inlet-flue
+      ledger:
+      - fast-fire-anderson#166
+    in:
+      part: chamber
+      face: floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: inlet-back.in.source
+          value: the inlet flues (4½in./11.5cm x the width of the firebox) are built at the end of each firebox (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#170
+    shape:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: inlet-back.shape
+        value: CHAMBER INLET FLUES 4½" x 13½" (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: rectangle
+      ledger:
+      - fast-fire-anderson#167
+    count:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: inlet-back.count
+        value: are built at the end of each firebox (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 1
+      ledger:
+      - fast-fire-anderson#168
+  bag-left:
+    y_to:
+      from: chamber.left
+      by:
+        not_given:
+          kind: not-printed
+          says: along the inlet flue's edge, the inlet's width from the wall, which isn't given
+        ledger:
+        - fast-fire-anderson#201
+    y_from:
+      from: chamber.left
+      by:
+        not_given:
+          kind: not-printed
+          says: the inlet's width and the row's thickness from the wall; the width isn't given
+        ledger:
+        - fast-fire-anderson#200
+    field_sources:
+      in:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: bag-left.field_sources.in
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#190
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-left.source
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#191
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-left.role
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: bag-wall
+      ledger:
+      - fast-fire-anderson#192
+    plan:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-left.plan
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: straight
+      ledger:
+      - fast-fire-anderson#193
+    runs:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-left.runs
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: along
+      ledger:
+      - fast-fire-anderson#194
+    x_from:
+      from: chamber.front
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: bag-left.x_from.source
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#188
+    x_to:
+      from: chamber.back
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: bag-left.x_to.source
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#188
+    z_foot:
+      from: floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: bag-left.z_foot.source
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#195
+    height:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-left.height
+        value: ROWLOCK BRICK 4½" SOLID (p.141, Fig 5-44)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 4.5 in
+      ledger:
+      - fast-fire-anderson#196
+    thickness:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-left.thickness
+        value: 2.5 in
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 2.5 in
+      ledger:
+      - fast-fire-anderson#197
+  bag-right:
+    y_from:
+      from: chamber.right
+      by:
+        not_given:
+          kind: not-printed
+          says: as bag-left's
+        ledger:
+        - fast-fire-anderson#203
+    y_to:
+      from: chamber.right
+      by:
+        not_given:
+          kind: not-printed
+          says: as bag-left's
+        ledger:
+        - fast-fire-anderson#204
+    field_sources:
+      in:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: bag-right.field_sources.in
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#190
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-right.role
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: bag-wall
+      ledger:
+      - fast-fire-anderson#192
+    plan:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-right.plan
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: straight
+      ledger:
+      - fast-fire-anderson#193
+    runs:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-right.runs
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: along
+      ledger:
+      - fast-fire-anderson#194
+    x_from:
+      from: chamber.front
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: bag-right.x_from.source
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#188
+    x_to:
+      from: chamber.back
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: bag-right.x_to.source
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#188
+    height:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-right.height
+        value: ROWLOCK BRICK 4½" SOLID (p.141, Fig 5-44)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 4.5 in
+      ledger:
+      - fast-fire-anderson#196
+    thickness:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-right.thickness
+        value: 2.5 in
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 2.5 in
+      ledger:
+      - fast-fire-anderson#197
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-right.source
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#205
+    z_foot:
+      from: floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: bag-right.z_foot.source
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#195
+  floor-channel:
+    width:
+      not_given:
+        kind: not-printed
+        says: between the bag-wall rows, whose places rest on the inlets' widths, which aren't given
+    field_sources:
+      joins:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: floor-channel.field_sources.joins
+          value: the FLOOR EXIT CHANNEL under the shelf, running to the exit flue (p.142, Fig 5-47)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#182
+      within:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: floor-channel.field_sources.within
+          value: First row is rowlock to make floor exit channel (p.139, Fig 5-35)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#183
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: floor-channel.source
+        value: First row is rowlock to make floor exit channel (p.139, Fig 5-35)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#184
+    form:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: floor-channel.form
+        value: FLOOR EXIT CHANNEL (p.142, Fig 5-47)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: channel
+      ledger:
+      - fast-fire-anderson#185
+    axis:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: floor-channel.axis
+        value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+          of the channel become the bag... (p.141)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: x
+      ledger:
+      - fast-fire-anderson#186
+    height:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: floor-channel.height
+        value: 4½" (p.142, Fig 5-47)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 4.5 in
+      faces: clear
+      ledger:
+      - fast-fire-anderson#187
+    x_from:
+      from: chamber.front
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: floor-channel.x_from.source
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#188
+    x_to:
+      from: chamber.back
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: floor-channel.x_to.source
+          value: On the kiln floor a row of rowlock bricks from back to front along the edge of the inlet flues on each side
+            of the channel become the bag... (p.141)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#188
+    z_floor:
+      from: floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: floor-channel.z_floor.source
+          value: FLOOR EXIT CHANNEL (p.142, Fig 5-47)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#189
+  exit:
+    width:
+      not_given:
+        kind: not-printed
+        says: 'at least the 12-16 cu ft kiln''s 9 in (Fig 5-36): p.142 enlarges the exit flue with the cube by no printed
+          amount; at altitude Fig 5-35 prints 13½" x 7½", p.140 30 % more area, p.82 (Aspen) the flues +50 %'
+      findings:
+      - g5-10
+      ledger:
+      - fast-fire-anderson#60
+    height:
+      not_given:
+        kind: not-printed
+        says: at least the 12-16 cu ft kiln's 7½ in (Fig 5-36), enlarged by no printed amount
+      ledger:
+      - fast-fire-anderson#61
+    field_sources:
+      joins:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: exit.field_sources.joins
+          value: tied to the chimney to form the exit flue (p.140)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#206
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: exit.source
+        value: EXIT FLUE 9" X 7½" (p.139, Fig 5-36)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#207
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: exit.role
+        value: EXIT FLUE 9" X 7½" (p.139, Fig 5-36)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: exit-flue
+      ledger:
+      - fast-fire-anderson#208
+    in:
+      part: chamber
+      face: back
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: exit.in.source
+          value: 'Fig. 5-40: The exit flue in the back wall at floor level (p.141, Fig 5-40)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#207
+    shape:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: exit.shape
+        value: EXIT FLUE 9" X 7½" (p.139, Fig 5-36)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: rectangle
+      ledger:
+      - fast-fire-anderson#209
+    count:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: exit.count
+        value: The exit flue in the back wall (p.141, Fig 5-40)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 1
+      ledger:
+      - fast-fire-anderson#210
+    z_point:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: exit.z_point
+        value: at floor level (p.141, Fig 5-40)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: foot
+      ledger:
+      - fast-fire-anderson#211
+    y:
+      from: origin
+      by:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: exit.y.by
+          value: EXIT FLUE 9" X 7½" at the back wall's foot on the centre line, under the chimney (p.139, Fig 5-36)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: 0 in
+        ledger:
+        - fast-fire-anderson#212
+    z:
+      from: floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: exit.z.source
+          value: The exit flue in the back wall at floor level (p.141, Fig 5-40)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#213
+  chimney:
+    height:
+      not_given:
+        kind: not-printed
+        says: 'at least the 12-16 cu ft kiln''s 14 ft (Fig 5-37): p.142 enlarges the chimney with the cube by no printed amount;
+          over 4000 ft p.140 adds 3 ft or more, and at Aspen p.82 30 % or more'
+      ledger:
+      - fast-fire-anderson#62
+    sections:
+      foot:
+        z:
+          from: chimney.foot
+          source:
+            src: f537-chimney
+            ledger:
+            - fast-fire#331
+        shape:
+          src: f536-chimney
+          value: rectangle
+          ledger:
+          - fast-fire#225
+        width:
+          not_given:
+            kind: not-printed
+            says: at least the 12-16 cu ft kiln's 9 in (Fig 5-36), enlarged by no printed amount (p.142); 13½ in at altitude
+              (Fig 5-37); p.82 the diameter +50 %
+          ledger:
+          - fast-fire-anderson#63
+        depth:
+          not_given:
+            kind: not-printed
+            says: as the width
+          ledger:
+          - fast-fire-anderson#64
+    field_sources:
+      rises_from:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: chimney.field_sources.rises_from
+          value: the kiln walls are laid and tied to the chimney to form the exit flue (p.140)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#214
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: chimney.source
+        value: CHIMNEY 9" X 9" X 14' (p.139, Fig 5-36)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#215
+    stands:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: chimney.stands
+        value: Then the kiln walls are laid and tied to the chimney to form the exit flue (p.140)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: beside
+      ledger:
+      - fast-fire-anderson#216
+    x_centre:
+      not_given:
+        kind: not-printed
+        says: tied to the back wall (p.140); how far behind it the flue's centre stands isn't printed, the flue liners' wall
+          not given
+      source:
+        status: printed
+        page: p.140
+        printed: tied to the chimney to form the exit flue
+        ledger:
+        - fast-fire-anderson#223
+    y_centre:
+      from: origin
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: chimney.y_centre.source
+          value: the chimney drawn over the kiln's middle (p.139, Fig 5-36)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#217
+    z_foot:
+      from: floor
+      by:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: chimney.z_foot.by
+          value: At the same time the chimney platform is built up to the same level. (p.140)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: 0 in
+        ledger:
+        - fast-fire-anderson#218
+    walls:
+      flues:
+        z_from:
+          from: chimney.foot
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chimney.walls.flues.z_from.source
+              value: 9" x 9" x 14' TALL (p.140, Fig 5-37)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#219
+        z_to:
+          from: chimney.top
+          source:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chimney.walls.flues.z_to.source
+              value: 9" x 9" x 14' TALL (p.140, Fig 5-37)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            ledger:
+            - fast-fire-anderson#219
+        layers:
+        - material:
+            status: assumed
+            borrowed:
+              kiln: fast-fire
+              path: chimney.walls.flues.layers[0].material
+              value: Made from chimney flues (p.140, Fig 5-37)
+              why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+            value: chimney flues
+            ledger:
+            - fast-fire-anderson#220
+          thickness:
+            not_given:
+              kind: not-printed
+              says: the flue liners' wall isn't printed
+            ledger:
+            - fast-fire-anderson#221
+  damper:
+    says: the damper Table 5-2 sets; its kind, place and size aren't printed
+    source:
+      src: t52
+      printed: Damper set at a quarter open.
+      ledger:
+      - fast-fire-anderson#107
+    kind: damper
+    form:
+      not_given:
+        kind: not-printed
+        says: Table 5-2 and p.142 name no kind; Fig 5-36 draws a break
+      findings:
+      - g5-8
+      ledger:
+      - fast-fire-anderson#18
+    at:
+      not_given:
+        kind: not-printed
+        says: the damper's place isn't printed
+        ledger:
+        - fast-fire-anderson#19
+    width:
+      not_given:
+        kind: not-printed
+        says: 'damper''s width isn''t printed in the text'
+    states:
+    - when:
+        hours:
+        - 0 h
+        - 3.5 h
+        run: table-5-2
+      open:
+        not_given:
+          kind: not-printed
+          says: Table 5-2 doesn't set it before 6.00 pm
+        ledger:
+        - fast-fire-anderson#17
+    - when:
+        hours:
+        - 3.5 h
+        - 4.75 h
+        run: table-5-2
+      open:
+        src: t52
+        printed: Damper set at a quarter open.
+        value: 25 %
+        ledger:
+        - fast-fire-anderson#14
+    - when:
+        hours:
+        - 4.75 h
+        - 7 h
+        run: table-5-2
+      open:
+        src: t52
+        printed: damper adjusted to half open.
+        value: 50 %
+        ledger:
+        - fast-fire-anderson#15
+    - when:
+        hours:
+        - 7 h
+        - 10 h
+        run: table-5-2
+      open:
+        src: t52
+        printed: damper adjusted to three quarters open.
+        value: 75 %
+        ledger:
+        - fast-fire-anderson#16
+  wood:
+    says: wood, its kind not printed
+    source:
+      src: p142-kiln
+      ledger:
+      - fast-fire-anderson#108
+    fuel:
+      status: printed
+      page: p.142
+      printed: Olsen fast-fire wood downdraft
+      value: wood
+      ledger:
+      - fast-fire-anderson#98
+    species:
+      not_given:
+        kind: not-printed
+        says: no source names the Anderson Ranch's wood
+      ledger:
+      - fast-fire-anderson#24
+    moisture:
+      not_given:
+        kind: not-printed
+        says: the wood's moisture per firing isn't given
+      ledger:
+      - fast-fire-anderson#87
+    field_sources:
+      burns_in:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: wood.field_sources.burns_in
+          value: While one firebox is being stoked with its four to six pieces (p.142)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#222
+    moisture_basis:
+      not_given:
+        kind: not-printed
+        says: the wood's moisture isn't given, so neither is its basis
+      ledger:
+      - fast-fire-anderson#87
+  mouth-front:
+    field_sources:
+      joins:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: mouth-front.field_sources.joins
+          value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+            them, the chimney platform... (p.140, Fig 5-37)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#171
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-front.source
+        value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+          them, the chimney platform... (p.140, Fig 5-37)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#172
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-front.role
+        value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+          them, the chimney platform... (p.140, Fig 5-37)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: mouth
+      ledger:
+      - fast-fire-anderson#173
+    in:
+      part: firebox-front
+      face: right
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: mouth-front.in.source
+          value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+            them, the chimney platform... (p.140, Fig 5-37)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#172
+    shape:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-front.shape
+        value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues at
+          the channels' ends (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: rectangle
+      ledger:
+      - fast-fire-anderson#174
+    count:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-front.count
+        value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+          them, the chimney platform... (p.140, Fig 5-37)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 1
+      ledger:
+      - fast-fire-anderson#175
+    z_point:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-front.z_point
+        value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues at
+          the channels' ends (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: foot
+      ledger:
+      - fast-fire-anderson#176
+    z:
+      from: firebox-floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: mouth-front.z.source
+          value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues at
+            the channels' ends (p.140, Fig 5-39)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#177
+    behaviour:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-front.behaviour
+        value: open-while-firing
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: open-while-firing
+      ledger:
+      - fast-fire-anderson#178
+    states:
+    - when:
+        event: firing-complete
+      open:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: mouth-front.states[0].open
+          value: The fireboxes should be sealed up when the firing is finished. (p.204)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: 0 %
+        ledger:
+        - fast-fire-anderson#179
+  mouth-back:
+    field_sources:
+      joins:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: mouth-back.field_sources.joins
+          value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+            them, the chimney platform... (p.140, Fig 5-37)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#180
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-back.source
+        value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+          them, the chimney platform... (p.140, Fig 5-37)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#181
+    role:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-back.role
+        value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+          them, the chimney platform... (p.140, Fig 5-37)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: mouth
+      ledger:
+      - fast-fire-anderson#173
+    in:
+      part: firebox-back
+      face: left
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: mouth-back.in.source
+          value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+            them, the chimney platform... (p.140, Fig 5-37)'
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#181
+    shape:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-back.shape
+        value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues at
+          the channels' ends (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: rectangle
+      ledger:
+      - fast-fire-anderson#174
+    count:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-back.count
+        value: 'the firebox foundation in plan: the two channels side by side in an S, each open at one end, one brick between
+          them, the chimney platform... (p.140, Fig 5-37)'
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: 1
+      ledger:
+      - fast-fire-anderson#175
+    z_point:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-back.z_point
+        value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues at
+          the channels' ends (p.140, Fig 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: foot
+      ledger:
+      - fast-fire-anderson#176
+    z:
+      from: firebox-floor
+      source:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: mouth-back.z.source
+          value: the firebox section of straight bricks in five courses, the pull-out grate on its legs, the inlet flues at
+            the channels' ends (p.140, Fig 5-39)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        ledger:
+        - fast-fire-anderson#177
+    behaviour:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: mouth-back.behaviour
+        value: open-while-firing
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      value: open-while-firing
+      ledger:
+      - fast-fire-anderson#178
+    states:
+    - when:
+        event: firing-complete
+      open:
+        status: assumed
+        borrowed:
+          kiln: fast-fire
+          path: mouth-back.states[0].open
+          value: The fireboxes should be sealed up when the firing is finished. (p.204)
+          why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+        value: 0 %
+        ledger:
+        - fast-fire-anderson#179
+  bag-left-2:
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-left-2.source
+        value: The second shelf, also using the rowlock row, acts as a bagwall (p.141, Fig 5-44)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#198
+      - fast-fire-anderson#199
+    z_foot:
+      from: floor
+      by:
+        derive:
+          expr: c + t
+          inputs:
+            c: bag-left.height
+            t:
+              value: 1 in
+              status: assumed
+              borrowed:
+                kiln: fast-fire
+                path: firing.settings.ware.shelves.thickness
+                value: 12" X 24" X 1 SHELVES (p.139, Fig 5-35)
+                why: the type's shelf, which the second row stands on; p.142 prints none of this kiln's
+              ledger:
+              - fast-fire-anderson#224
+        ledger:
+        - fast-fire-anderson#225
+  bag-right-2:
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: bag-right-2.source
+        value: The second shelf, also using the rowlock row, acts as a bagwall (p.141, Fig 5-44)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#202
+      - fast-fire-anderson#199
+    z_foot:
+      from: floor
+      by:
+        derive:
+          expr: c + t
+          inputs:
+            c: bag-right.height
+            t:
+              value: 1 in
+              status: assumed
+              borrowed:
+                kiln: fast-fire
+                path: firing.settings.ware.shelves.thickness
+                value: 12" X 24" X 1 SHELVES (p.139, Fig 5-35)
+                why: the type's shelf, which the second row stands on; p.142 prints none of this kiln's
+              ledger:
+              - fast-fire-anderson#224
+        ledger:
+        - fast-fire-anderson#225
+firing:
+  draft:
+    named: Olsen fast-fire wood downdraft
+    kinds:
+    - down
+    source:
+      src: p142-kiln
+      ledger:
+      - fast-fire-anderson#96
+  atmosphere:
+    not_given:
+      kind: not-printed
+      says: Table 5-2 logs reducing flames out of the blow hole at 6.00 pm; the firing's atmosphere isn't otherwise said
+  time:
+    status: derived
+    derive:
+      expr: b - a
+      inputs:
+        a:
+          value: 14.5 h
+          src: t52
+          printed: Started at approximately 2.30pm
+          approx: true
+          note: the clock as hours from midnight
+          ledger:
+          - fast-fire-anderson#228
+        b:
+          value: 24.5 h
+          src: t52
+          printed: 12.30am – Cone 10 down everywhere.
+          note: the clock as hours from the midnight before
+          ledger:
+          - fast-fire-anderson#229
+    ledger:
+    - fast-fire-anderson#2
+  typical: table-5-2
+  runs:
+    table-5-2:
+      says: 'the kiln''s first firing, Table 5-2''s log: lit about 2.30 pm under the front grate, cone 10 down everywhere
+        at 12.30 am, shut down at 12.45 am'
+      start: approximately 2.30pm
+      log:
+      - when:
+          at: 1.5 h
+          run: table-5-2
+        temperature:
+          src: t52
+          printed: 4.00pm – kiln at 500°F/260°C.
+          value: 500 degF
+          ledger:
+          - fast-fire-anderson#3
+      - when:
+          at: 2.5 h
+          run: table-5-2
+        temperature:
+          src: t52
+          printed: 5.00pm – kiln at about 1000°F/538°C
+          approx: true
+          value: 1000 degF
+          ledger:
+          - fast-fire-anderson#4
+      - when:
+          at: 3.5 h
+          run: table-5-2
+        temperature:
+          src: t52
+          printed: 6.00pm – 1250°F/677°C
+          value: 1250 degF
+          ledger:
+          - fast-fire-anderson#5
+      - when:
+          at: 4.75 h
+          run: table-5-2
+        temperature:
+          src: t52
+          printed: 7.15pm – 1400°F/760°C
+          value: 1400 degF
+          ledger:
+          - fast-fire-anderson#6
+      - when:
+          at: 5 h
+          run: table-5-2
+        source:
+          src: t52
+          printed: 7.30pm – second firebox started (back firebox).
+          ledger:
+          - fast-fire-anderson#11
+      - when:
+          at: 5.75 h
+          run: table-5-2
+        temperature:
+          src: t52
+          printed: 8.15pm – 1600°F/871°C.
+          value: 1600 degF
+          ledger:
+          - fast-fire-anderson#7
+      - when:
+          at: 7 h
+          run: table-5-2
+        temperature:
+          src: t52
+          printed: 9.30pm – 1820°F/993°C
+          value: 1820 degF
+          ledger:
+          - fast-fire-anderson#8
+      - when:
+          at: 7.5 h
+          run: table-5-2
+        cones:
+        - cone:
+            src: t52
+            printed: 10.00pm – Cone 8 down on the bottom.
+            value: '8'
+            series: not-stated
+            ledger:
+            - fast-fire-anderson#20
+          state:
+            src: t52
+            printed: Cone 8 down on the bottom.
+            value: down
+            ledger:
+            - fast-fire-anderson#90
+          place: bottom
+      - when:
+          at: 8 h
+          run: table-5-2
+        cones:
+        - cone:
+            src: t52
+            printed: Cone 10 soft – begin soaking period to even out kiln.
+            value: '10'
+            series: not-stated
+            ledger:
+            - fast-fire-anderson#21
+          state:
+            src: t52
+            printed: Cone 10 soft
+            value: soft
+            ledger:
+            - fast-fire-anderson#91
+      - when:
+          at: 10 h
+          run: table-5-2
+        cones:
+        - cone:
+            src: t52
+            printed: 12.30am – Cone 10 down every-where.
+            value: '10'
+            series: not-stated
+            ledger:
+            - fast-fire-anderson#22
+          state:
+            src: t52
+            printed: Cone 10 down every-where.
+            value: down
+            ledger:
+            - fast-fire-anderson#92
+          place: everywhere
+      - when:
+          at: 10.25 h
+          run: table-5-2
+        source:
+          src: t52
+          printed: 12.45am – kiln shut down and closed up.
+          ledger:
+          - fast-fire-anderson#80
+      source:
+        status: printed
+        page: p.142
+        printed: The firing schedule in Table 5-2 is derived from that kiln.
+        ledger:
+        - fast-fire-anderson#73
+  stages:
+    under-grate:
+      brings_up:
+      - chamber
+      fires:
+      - firebox-front
+      duration:
+        src: t52
+        printed: An hour later, fire on the grate.
+        approx: true
+        value: 1 h
+        ledger:
+        - fast-fire-anderson#89
+      says: a fire under the grate in the front firebox, lit about 2.30 pm
+      source:
+        src: t52
+        printed: Started at approximately 2.30pm with a fire under the grate in the front firebox.
+        ledger:
+        - fast-fire-anderson#10
+    on-grate:
+      after: under-grate
+      brings_up:
+      - chamber
+      fires:
+      - firebox-front
+      until:
+        event: back-started
+      says: the front firebox on its grate alone, until the back firebox is started at 7.30 pm (5 h); the log's last temperature
+        before it, 1400 °F at 7.15 pm, and p.142's about 1100 °F for starting the other side stay as the log's and the text's
+      source:
+        status: printed
+        page: p.142
+        printed: Then start the other side (which will be around 1100°F/590°C)
+        ledger:
+        - fast-fire-anderson#12
+    both:
+      after: on-grate
+      brings_up:
+      - chamber
+      fires:
+      - firebox-front
+      - firebox-back
+      until:
+        event: cone-10-soft
+      says: both fireboxes from 7.30 pm
+      source:
+        src: t52
+        printed: 7.30pm – second firebox started (back firebox).
+        ledger:
+        - fast-fire-anderson#11
+    soak:
+      after: both
+      brings_up:
+      - chamber
+      fires:
+      - firebox-front
+      - firebox-back
+      duration:
+        status: derived
+        derive:
+          expr: b - a
+          inputs:
+            a:
+              value: 22.5 h
+              src: t52
+              printed: 10.30pm
+              note: the clock as hours from midnight
+              ledger:
+              - fast-fire-anderson#230
+            b:
+              value: 24.5 h
+              src: t52
+              printed: 12.30am
+              note: the clock as hours from the midnight before
+              ledger:
+              - fast-fire-anderson#229
+        ledger:
+        - fast-fire-anderson#13
+      until:
+        event: cone-10-down
+      says: a soak from cone 10 soft at 10.30 pm to cone 10 down everywhere at 12.30 am
+      source:
+        src: t52
+        printed: Cone 10 soft – begin soaking period to even out kiln.
+        ledger:
+        - fast-fire-anderson#21
+  events:
+    back-started:
+      says: the back firebox started at 7.30 pm, 5 h into the firing
+      source:
+        src: t52
+        printed: 7.30pm – second firebox started (back firebox).
+        ledger:
+        - fast-fire-anderson#11
+    cone-10-down:
+      says: cone 10 down everywhere at 12.30 am, 10 h into the firing
+      source:
+        src: t52
+        printed: 12.30am – Cone 10 down every-where.
+        ledger:
+        - fast-fire-anderson#22
+    cone-10-soft:
+      says: cone 10 soft at 10.30 pm, the soak begun
+      source:
+        src: t52
+        printed: 10.30pm – large flames at the chimney, glazes melted. Cone 10 soft – begin soaking period to even out kiln.
+        ledger:
+        - fast-fire-anderson#21
+    firing-complete:
+      says: the kiln shut down and closed up at 12.45 am
+      source:
+        src: t52
+        printed: 12.45am – kiln shut down and closed up.
+        ledger:
+        - fast-fire-anderson#80
+  options: {}
+  targets:
+    top:
+      zone: chamber
+      position: everywhere
+      cone:
+        src: t52
+        printed: Cone 10 down every-where.
+        value: '10'
+        series: not-stated
+        ledger:
+        - fast-fire-anderson#1
+  settings:
+    chamber:
+      chamber: chamber
+      volume:
+        src: p142-kiln
+        value: 18 ft ** 3
+        findings:
+        - g5-9
+        ledger:
+        - fast-fire-anderson#32
+      volume_is:
+        src: p142-kiln
+        value: not-stated
+        ledger:
+        - fast-fire-anderson#97
+      mass:
+        not_given:
+          kind: not-printed
+          says: the ware and shelf load isn't given; the tool works the setting's mass out from its own volume
+        ledger:
+        - fast-fire-anderson#31
+        - fast-fire-anderson#85
+  fuel:
+    table-5-2:
+      fuel: wood
+      amount:
+        not_given:
+          kind: not-printed
+          says: the wood burned in the firing isn't given
+        ledger:
+        - fast-fire-anderson#86
+  observations:
+    flames-up:
+      about:
+      - chamber
+      when:
+        at: 2.5 h
+        run: table-5-2
+      says:
+        src: t52
+        printed: kiln at about 1000°F/538°C with flames moving up into the chamber.
+        value: flames moving up into the chamber
+        ledger:
+        - fast-fire-anderson#94
+      temperature:
+        src: t52
+        printed: 5.00pm – kiln at about 1000°F/538°C
+        approx: true
+        value: 1000 degF
+        ledger:
+        - fast-fire-anderson#77
+    blow-hole:
+      about:
+      - top-hole
+      when:
+        at: 3.5 h
+        run: table-5-2
+      says:
+        src: t52
+        printed: 1250°F/677°C reducing flames coming out of the door blow hole.
+        value: reducing flames coming out of the door blow hole
+        ledger:
+        - fast-fire-anderson#95
+      temperature:
+        src: t52
+        printed: 6.00pm – 1250°F/677°C reducing flames
+        value: 1250 degF
+        ledger:
+        - fast-fire-anderson#76
+    chimney-flames:
+      about:
+      - chimney
+      when:
+        at: 8 h
+        run: table-5-2
+      says:
+        src: t52
+        printed: 10.30pm – large flames at the chimney, glazes melted.
+        value: large flames at the chimney, glazes melted
+        ledger:
+        - fast-fire-anderson#78
+    evening:
+      about:
+      - chamber
+      says:
+        status: printed
+        page: p.142
+        printed: This firing took place on a warm, clear evening.
+        value: a warm, clear evening
+        ledger:
+        - fast-fire-anderson#79
+questions:
+  depth:
+    ask: 'The Anderson Ranch kiln''s depth isn''t printed: the type''s two readings (31½ in on Fig 5-37''s channels, 27-33
+      in scaled on Fig 5-35), or another that reaches the printed 18 cu ft (p.142 enlarges "the cube size")?'
+    chooses:
+    - chamber.length#channels
+    - chamber.length#own
+    meanwhile: 'none taken (P5-c2a-20); the type''s scaled 27-33 in is in not_modelled (a format gap)'
+    record: the owner's copy (oq-22)
+    findings:
+    - g5-9
+  grate-height:
+    ask: 'The fast-fire grate''s height (oq-100): p.199''s 6 to 7 in, or the legs'' 7–8 in (Figs 5-39, 8-13)? (p.202''s 9
+      in is the Kitade kiln''s side-firebox grate, not this kiln''s.) This kiln takes the type''s.'
+    meanwhile: none taken (P5-c2a-05)
+    record: the owner's copy (oq-100)
+    chooses:
+    - firebox-front.grate.z.by#p199
+    - firebox-front.grate.z.by#legs
+  cone-holes:
+    ask: 'The type''s door has pull-out cone-hole plugs (p.141): does your copy show how many there are and at what heights?'
+    meanwhile: not given
+    record: the owner's copy (oq-98, the fast-fire's)
+  grades:
+    ask: 'The fireboxes'' grade and the floor''s: Fig 5-39 specifies LOW DUTY FIREBRICK for the type''s firebox, p.18 keeps
+      low-duty brick out of fireboxes; this kiln''s floor isn''t given.'
+    meanwhile: the type's low-duty firebrick for the fireboxes; the floor not given
+    record: the owner's copy (oq-99)
+    findings:
+    - g5-12
+  high-altitude:
+    ask: 'The Anderson Ranch kiln at Aspen, 8600 ft (p.82, read by the owner): was it built with Olsen''s high-altitude sizes,
+      the figures'' (a sixth firebox course, a 13½ × 7½ in exit flue, a 13½ × 13½ in chimney), p.140''s rule (3 ft or more
+      of chimney and 30 % more inlet area), or p.82''s procedure for Aspen itself (the chimney at least 30 % taller, the flues
+      and the chimney''s diameter +50 %)?'
+    chooses:
+    - variant:high-altitude
+    meanwhile: 'not given: the exit, inlets and chimney are at least the 12-16 cu ft kiln''s (P5-c2a-22, -25)'
+    record: the owner's copy (oq-23)
+    findings:
+    - g5-10
+    ledger:
+    - fast-fire-anderson#81
+  door-bond:
+    ask: 'Fig 5-41 (p.141), the bricked-up door: do the joints in your copy show rowlocks (2½ in) or stretchers (4½ in)? p.141
+      allows either.'
+    chooses:
+    - variant:stretchers
+    meanwhile: rowlocks, Fig 5-41's seven rows
+    record: the owner's copy (oq-101)
+    findings:
+    - g5-11
+variants:
+  stretchers:
+    says: 'p.141''s other bond for the bricked door: stretchers, 4½ in'
+    question: door-bond
+    source:
+      status: printed
+      page: p.141
+      printed: The door of the kiln is bricked up using either stretchers (4½in./11.5cm) or rowlocks (2½in./6.3cm).
+      ledger:
+      - fast-fire-anderson#231
+    set:
+      door.bricking.layers[0].construction:
+        status: printed
+        page: p.141
+        printed: using either stretchers (4½in./11.5cm)
+        value: stretchers
+        ledger:
+        - fast-fire#70
+      door.bricking.layers[0].thickness:
+        status: printed
+        page: p.141
+        printed: stretchers (4½in./11.5cm)
+        value: 4.5 in
+        ledger:
+        - fast-fire#71
+  high-altitude:
+    says: 'the type''s high-altitude sizes, which the book doesn''t say this kiln had: a sixth firebox course, a 13½ × 7½
+      in exit flue and a 13½ × 13½ in chimney (Figs 5-35, 5-37, 5-39)'
+    question: high-altitude
+    source:
+      status: printed
+      page: p.140
+      figure: Fig 5-39
+      printed: Add 6th row for high altitude 109 bricks required
+      ledger:
+      - fast-fire-anderson#82
+    set:
+      exit.width:
+        status: printed
+        page: p.139
+        figure: Fig 5-35
+        printed: For high altitude increase exit flue to 13½" x 7½"
+        value: 13.5 in
+        faces: clear
+        ledger:
+        - fast-fire#122
+      chimney.sections.foot.width:
+        status: printed
+        page: p.140
+        figure: Fig 5-37
+        printed: Increase to 13½" x 13½" for high altitude
+        value: 13.5 in
+        faces: inside
+        ledger:
+        - fast-fire#134
+      chimney.sections.foot.depth:
+        status: printed
+        page: p.140
+        figure: Fig 5-37
+        printed: Increase to 13½" x 13½" for high altitude
+        value: 13.5 in
+        faces: inside
+        ledger:
+        - fast-fire#135
+      firebox-front.walls.all.layers[0].courses:
+        status: printed
+        page: p.140
+        figure: Fig 5-39
+        printed: Add 6th row for high altitude
+        value: 6
+        ledger:
+        - fast-fire#273
+      firebox-floor.at.by:
+        status: derived
+        derive:
+          expr: -n * h / 5
+          inputs:
+            n:
+              value: '6'
+              status: printed
+              page: p.140
+              printed: 6 bricks tall
+              ledger:
+              - fast-fire#87
+            h:
+              value: 12.5 in
+              status: printed
+              page: p.199
+              printed: The shortest height possible would be 12½in. (32cm)
+              ledger:
+              - fast-fire#85
+gaps:
+- what: the kiln's frame
+  kind: not-printed
+  says: nothing holding this kiln's arch is described
+  source:
+    status: printed
+    page: pp.141–142
+    printed: we built an 18 cu. ft (0.51cu. m) Olsen fast-fire wood downdraft with IFB bricks
+    ledger:
+    - fast-fire-anderson#84
+not_modelled:
+- fact: "the type's scaled depth, 27-33 in (Fig 5-35, 30 ± 3 in), as a reading of this kiln's depth"
+  why: "borrowing it takes the type's 30 in nominal with the band, and an assumed band's nominal is refused (R4-1): the
+    format can't carry it; the type's channels reading and this kiln's own, not given, stand with the question depth"
+  limit: format
+  source: {status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.length#scaled', value: '27-33 in (Fig 5-35 scaled,
+        30 ± 3 in)', why: "the type's depth reading; none is printed for this kiln"}, ledger: [fast-fire-anderson#35]}
+- fact: 'the wood''s moisture (6.1–25 % wet), net heating value (17.6–19.31 MJ/kg dry), carbon, hydrogen, oxygen and ash:
+    the record''s research values for wood, not the book''s'
+  why: the design holds what the book says of its fuel (wood, its kind not printed); the properties nobody states come from
+    a cited library entry, and the library has no wood entry yet
+  limit: engine
+  source:
+    status: assumed
+    rule:
+      key: fuel-research
+      meets: 'the kiln burns wood, its kind not named, at Aspen (p.142): the research ranges for either class, its moisture
+        from Grand Junction''s driest month'
+      'on':
+      - wood
+    ledger:
+    - fast-fire-anderson#25
+    - fast-fire-anderson#26
+    - fast-fire-anderson#27
+    - fast-fire-anderson#28
+    - fast-fire-anderson#29
+    - fast-fire-anderson#30
+- fact: the front firebox alone for 5 h, from lighting at about 2.30 pm to the back firebox's start at 7.30 pm
+  why: the stages under-grate and on-grate carry it; a total of two stages has no field of its own
+  limit: none
+  source:
+    status: inferred
+    evidence: [firing.stages.under-grate, firing.stages.on-grate]
+    reason: 7.30 pm less about 2.30 pm
+    ledger:
+    - fast-fire-anderson#9
+- fact: Fig 5-41's numbered bricks in the bricked-up door, 24 or more (rows 1-3 to 21-24 and a further row cut at the photo's
+    top edge)
+  why: a count of bricks isn't a size of a part; the bricking's rows (at least eight) and its rowlocks carry the door
+  limit: none
+  source:
+    src: f541-d
+    ledger:
+    - fast-fire-anderson#43
+- fact: 'primary air: 162–216 in², as the fast-fire''s'
+  why: worked from the mouths and the grate's level; the design stores no worked area
+  limit: none
+  source:
+    status: assumed
+    borrowed:
+      kiln: fast-fire
+      path: firebox-front.width
+      value: 13½in. (p.204)
+      why: the type's mouths
+    ledger:
+    - fast-fire-anderson#65
+- fact: the arch's span, 36 in, the chamber's width
+  why: the span is worked from the springings on the chamber's side walls
+  limit: none
+  source:
+    status: assumed
+    borrowed:
+      kiln: fast-fire
+      path: chamber.width
+      value: 36 in (P5-c2a-01)
+      why: the type's width
+    ledger:
+    - fast-fire-anderson#69
+- fact: 'p.142''s enlargement rule: the inlet flues, exit flue and chimney enlarged with the cube, by no printed amount'
+  why: 'the rule gives no amount, so no size can be set by it: the 12–16 cu ft kiln''s sizes are a least (R5-2), and the exit,
+    inlets and chimney are not given (P5-c2a-22)'
+  limit: none
+  source:
+    status: printed
+    page: p.142
+    printed: by increasing the cube size along with the inlet flue size, exit flue size and chimney
+    ledger:
+    - fast-fire-anderson#83
+frame:
+  book_names:
+  - book: FRONT (Figs 5-35, 5-36, 5-39)
+    frame: 'front: the door''s end'
+    source:
+      status: assumed
+      borrowed:
+        kiln: fast-fire
+        path: frame.book_names[0].source
+        value: FRONT (pp.139–140, Figs 5-35, 5-36, 5-39)
+        why: the type's; p.142 names this kiln an Olsen fast-fire and prints none of its own
+      ledger:
+      - fast-fire-anderson#111

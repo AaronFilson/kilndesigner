@@ -29,7 +29,7 @@ from kilndesigner.model import Kiln
 from kilndesigner.report import design_report
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
-ALL = sorted(EXAMPLES.rglob("*.yaml"))
+ALL = sorted(p for p in EXAMPLES.rglob("*.yaml") if "design2" not in p.parts)  # ADR 0018's
 ANAGAMA = (EXAMPLES / "olsen" / "anagama-hole.yaml").read_text(encoding="utf-8")
 KYOTO = (EXAMPLES / "olsen" / "kyoto-climbing.yaml").read_text(encoding="utf-8")
 BOTTLE = (EXAMPLES / "olsen" / "breda-bottle.yaml").read_text(encoding="utf-8")

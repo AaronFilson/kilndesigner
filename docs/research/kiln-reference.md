@@ -168,7 +168,7 @@ The user remembers springs from the 1st or 2nd edition.
     even 5 ft, which carried the dome's thrust with no reinforcing (p.45);
   - buttress masonry goes behind a castable skewback (p.58, Fig. 2-50);
   - buttress the side walls "extremely well" before striking a dome form (p.59), or with dirt
-    reinforced with rocks and concrete (p.186);
+    reinforced with rocks and concrete (p.187; corrected from p.186 by blind round 5, B5-43);
   - on a climbing kiln, brace the first chamber's front wall while arching, and set the arch peak
     back from the chamber centre-line so its thrust goes to the common wall and on to the chimney
     (p.95).
@@ -626,7 +626,7 @@ The user remembers springs from the 1st or 2nd edition.
   of the chamber and heap it over the kiln as insulation.
 - **Before striking the form**, buttress the side walls "extremely well" with masonry: once the
   platform is out, the walls carry the casting's weight (p.59, Read). Dirt reinforced with rocks
-  and concrete also serves (p.186).
+  and concrete also serves (p.187; corrected from p.186 by blind round 5, B5-43).
 - **Weight**: castable weighs about "86lb per cubic foot (39kg per cubic meter)" (p.59, read by
   the user, 2026-10-29). 86 lb is 39 kg, so the metric is per cubic foot; per cubic metre it would
   be 1378 kg (derived) (Flagged).

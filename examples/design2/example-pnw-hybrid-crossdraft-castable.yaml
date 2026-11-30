@@ -1,0 +1,164 @@
+# The owner's kiln, the PNW hybrid cross-draft, in its castable version (2026-10-30): a sail dome
+# cast in Kast-O-Lite 30 LI Plus over walls cast in it, the floor castable on K-23; the same chamber,
+# door, burners, setting and site. A user's design that follows pnw-hybrid-crossdraft (beside it)
+# and writes only what differs. Its firing to the tool's 8 h target is a variant built on the base's
+# fast variant (c4-16). The dome's shell is the tool's to find (A5), its rise and the walls' cast
+# layer the owner's question (g8-8, g8-9). Entered from its ledger
+# (ledgers/c4/example-pnw-hybrid-crossdraft-castable.tsv). Comments are pointers only.
+schema: 2
+name: PNW hybrid cross-draft, cone 10, castable
+mode: user
+follows: pnw-hybrid-crossdraft
+sources:
+  tool-castable:
+    status: proposed
+    owner: castable-version
+    run: 'the tool''s castable version of the owner''s kiln, built 2026-10-30: a sail dome, a sphere through
+      the chamber''s top corners, cast in Kast-O-Lite 30 LI Plus under 3 in of 6 pcf blanket; the walls
+      cast in it as one layer, backed by 6 pcf blanket to the owner''s 8 in; the floor 2½ in of it on 2½ in
+      of K-23, so the ware stands on brick, not on blanket'
+  tool-target:
+    status: proposed
+    run: 'the tool''s target-time run for the castable version, 2026-10-30: 8 h, inside the owner''s 8 to
+      12 h, the elements on with the burners the whole firing and the same full load; the time is the
+      user''s choice'
+answers:
+  castable-version: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'This brick kiln is over it; the author will make a castable version of the kiln once castable
+      linings are worked out, and that version is the one to bring under budget.', kind: instruction}
+  dome-over-door: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'The dome is thick enough to support itself over the door, with steel bracing.'}
+  cast-dome: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'Roof: a cast dome arch
+      of castable refractory, not brick.'}
+rules:
+  arch-thickness:
+    page: p.296
+    words: 'Arch thickness. The arch thickness depends greatly on the type of brick used – dense or insulating –
+      and the span to be covered. You can choose from 4½in. (11.5cm), 6¾in. (17cm) or 9in. (23cm) and over.'
+    condition: a brick arch, its thickness chosen by its brick and its span
+parts:
+  chamber:
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: 'what the castable version stands on, and how high its floor is
+            above the ground, aren''t given: the owner''s to decide (decision 4 for the author)'}
+        ledger: [example-pnw-hybrid-crossdraft-castable#115]
+        question: stand
+      lining:
+        layers:
+        - material: {src: tool-castable, value: Kast-O-Lite 30 LI Plus}
+          library: {src: tool-castable, value: kast-o-lite-30-li-plus, ledger: [example-pnw-hybrid-crossdraft-castable#28]}
+          thickness: {src: tool-castable, value: 2.5 in, ledger: [example-pnw-hybrid-crossdraft-castable#29]}
+          construction: {src: tool-castable, value: cast}
+        - material: {src: tool-castable, value: K-23 insulating firebrick}
+          library: {src: tool-castable, value: ifb-k23, ledger: [example-pnw-hybrid-crossdraft-castable#30]}
+          thickness: {src: tool-castable, value: 2.5 in, ledger: [example-pnw-hybrid-crossdraft-castable#31]}
+    walls:
+      all:
+        faces: [all]
+        thickness: {status: owner, owner: first-estimate, value: 8 in}
+        layers:
+        - material: {src: tool-castable, value: Kast-O-Lite 30 LI Plus}
+          library: {src: tool-castable, value: kast-o-lite-30-li-plus, ledger: [example-pnw-hybrid-crossdraft-castable#24]}
+          thickness:
+            not_given: {kind: undecided, says: 'the cast layer''s depth: its 3¼ in was the least that kept the
+                blanket''s hot face under its 2000 °F rating by the old engine''s steady-state wall temperature,
+                a result to recheck, not a source (g8-9)'}
+            findings: [g8-9]
+            ledger: [example-pnw-hybrid-crossdraft-castable#25]
+          construction: {src: tool-castable, value: cast}
+        - material: {src: tool-castable, value: 6 pcf ceramic fibre blanket}
+          library: {src: tool-castable, value: kaowool-blanket-6pcf, ledger: [example-pnw-hybrid-crossdraft-castable#26]}
+          thickness:
+            not_given: {kind: undecided, says: 'the rest of the owner''s 8 in walls behind the cast layer, whose
+                depth isn''t given'}
+            ledger: [example-pnw-hybrid-crossdraft-castable#27]
+  roof:
+    source: {src: tool-castable, ledger: [example-pnw-hybrid-crossdraft-castable#80]}
+    form: {status: owner, owner: door-head, value: dome, ledger: [example-pnw-hybrid-crossdraft-castable#14]}
+    profile:
+      name: {src: tool-castable, value: sail-dome, ledger: [example-pnw-hybrid-crossdraft-castable#15]}
+    spans:
+      not_given: {kind: none, says: 'a dome spans no one way: it springs from all four walls'}
+    springings:
+      front: {face: front, z: springline}
+      back: {face: back, z: springline}
+      left: {face: left, z: springline}
+      right: {face: right, z: springline}
+    rise:
+      not_given: {kind: undecided, owner: dome-over-door, says: 'its 18 in was the old engine''s slice check''s
+          result at a 2 in shell, not a source''s (g8-8); p.51''s 2½ to 3 in a foot of span gives 13.8 to 16.6 in
+          on the 66.2 in diagonal, 12.5 to 15 in on the 60 in length or 5.8 to 7 in on the 28 in width, the
+          book naming no span for a dome on a rectangle'}
+      findings: [g8-8]
+      ledger: [example-pnw-hybrid-crossdraft-castable#16]
+      question: roof-thickness
+    lining:
+      layers:
+      - material: {src: tool-castable, value: Kast-O-Lite 30 LI Plus}
+        library: {src: tool-castable, value: kast-o-lite-30-li-plus, ledger: [example-pnw-hybrid-crossdraft-castable#32]}
+        thickness:
+          solve:
+            rule: 'the owner''s: the dome thick enough to support itself over the door, with steel bracing; Olsen
+              p.59, 4½ in adequate for small cast domes (the 6 in for domes 10 to 12 ft across, the user''s
+              reading), and p.40''s least of 4½ in for a cast arch on a kiln over 9 cu ft, a dome''s by
+              extension'
+            page: p.59, p.40
+            on: [roof.rise, chamber.width, chamber.length, arch-frame.by]
+            until: the dome supports itself over the door, with the steel bracing
+            owner: dome-over-door
+          findings: [g8-8]
+          ledger: [example-pnw-hybrid-crossdraft-castable#33, example-pnw-hybrid-crossdraft-castable#84]
+          question: roof-thickness
+        construction: {status: owner, owner: cast-dome, value: cast}
+        role: {src: tool-castable, value: ring, ledger: [example-pnw-hybrid-crossdraft-castable#105]}
+      - material: {src: tool-castable, value: 6 pcf ceramic fibre blanket}
+        library: {src: tool-castable, value: kaowool-blanket-6pcf, ledger: [example-pnw-hybrid-crossdraft-castable#34]}
+        thickness: {src: tool-castable, value: 3 in, ledger: [example-pnw-hybrid-crossdraft-castable#35]}
+        role: {src: tool-castable, value: load, ledger: [example-pnw-hybrid-crossdraft-castable#106]}
+  arch-frame:
+    says: the steel bracing the owner names for the dome; its members are the tool's to size from the dome's
+      thrust
+    source: {status: owner, owner: dome-over-door}
+    by: {status: owner, owner: dome-over-door, value: steel-frame, ledger: [example-pnw-hybrid-crossdraft-castable#83]}
+    size:
+      not_given: {kind: undecided, says: the members' sizes are the tool's to work out from the dome's thrust}
+      ledger: [example-pnw-hybrid-crossdraft-castable#117]
+  door:
+    in:
+      part: chamber
+      face: front
+      source: {src: tool-castable, ledger: [example-pnw-hybrid-crossdraft-castable#18]}
+    head_ring:
+      layers:
+      - material: {status: owner, owner: door-head, value: arch brick}
+        thickness:
+          status: assumed
+          rule:
+            key: arch-thickness
+            meets: 'the owner''s door head is an arched brick head (2026-10-30), its ring laid first on a form and
+              the dome cast over it, as Olsen lays a door''s ring under his cast domes (Figs 4-135, 4-137,
+              7-17, 7-25); the thinnest of the printed choices, the depth the owner''s to confirm'
+          value: 4.5 in
+          ledger: [example-pnw-hybrid-crossdraft-castable#23, example-pnw-hybrid-crossdraft-castable#85,
+            example-pnw-hybrid-crossdraft-castable#101]
+          question: ring
+questions:
+  roof-thickness: {ask: 'The cast sail dome''s shell and its rise, and over which span the rise is taken (the
+      66.2 in diagonal, the 60 in length or the 28 in width)? You gave "The dome is thick enough to support
+      itself over the door, with steel bracing", no thickness; Olsen gives 4½ in as adequate for small cast
+      domes (p.59) and at least 4½ in for a cast arch over 9 cu ft (p.40), and 2½ to 3 in of rise a foot of
+      span (p.51).', record: 'the owner (oq-21; the size p.59 prints for "small" is oq-91)', findings: [g8-8]}
+  ring: {ask: 'The door''s brick ring under the cast dome, taken as one 4½ in ring laid first with the dome cast
+      over it; 9 in of wedges is the other standard. Is it the bricked door''s ring, and what is its plug?',
+    record: the owner (oq-95)}
+variants:
+  target:
+    says: the castable fired as the owner's fast firing, the elements on with the burners the whole firing,
+      to the tool's 8 h target
+    source: {status: owner, owner: fast, ledger: [example-pnw-hybrid-crossdraft-castable#82]}
+    on: fast
+    set:
+      firing.target_time: {src: tool-target, value: 8 h, findings: [g8-10], ledger: [example-pnw-hybrid-crossdraft-castable#10]}

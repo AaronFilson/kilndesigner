@@ -1,0 +1,162 @@
+# The gas updraft template: Olsen's first updraft test kiln, a 2 × 3 ft base stacked 5 ft and more, its
+# burners in the floor (Olsen, The Kiln Book, 4th ed., p.74), as the reference design updraft-test-1
+# enters it, each value taken from it with its source (follows), and the values each user sets marked as
+# inputs: the user's own gas on the reference's gas part, the rest as for every template. The burners'
+# count stays the tool's to find, as the reference has it. The setting is written whole, the reference's
+# with its ware ratio added (follows takes the firing field by field). Entered in Phase 4 (2026-11-24)
+# from its fact ledger, ledgers/c4/template-gas-updraft.tsv. Comments are pointers only; the record is
+# the data.
+schema: 2
+name: Gas updraft kiln, burners in the floor (template)
+mode: user
+follows: updraft-test-1
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+sources:
+  ware-ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+      from 0 up, 7 by default from the author''s typical 6–8'}
+rules:
+  p172-clearance:
+    page: p.172
+    figure: Fig 6-66
+    words: 'The way the bottom shelves are supported affects the efficiency of these burners; adequate
+      clearance of 2½in. (6.3cm) must be maintained. (p.172; Fig 6-66 draws the 2½" from the floor to the
+      setter shelf: "[M]inimum distance between setter shelf and floor")'
+    condition: 'a setting on setter shelves over bottom burners, "the bottom burner or burners"'
+parts:
+  gas:
+    fuel:
+      input: required
+      not_given: {kind: undecided, says: 'the gas the user burns, theirs to choose; the test''s gas isn''t named (p.74)',
+        candidates: [natural-gas, propane]}
+      ledger: ['template-gas-updraft#37']
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'how long each user fires the kiln is theirs to choose; the template gives no starting
+        time', owner: firing-choice}
+    ledger: ['template-gas-updraft#35']
+  settings:
+    ware:
+      chamber: chamber
+      width:
+        status: printed
+        page: p.74
+        printed: 2 x 3ft (61 x 91cm) base
+        value: 2 ft
+        ledger:
+        - updraft-test-1#5
+      length:
+        status: printed
+        page: p.74
+        printed: 2 x 3ft (61 x 91cm) base
+        value: 3 ft
+        ledger:
+        - updraft-test-1#6
+      height:
+        status: printed
+        page: p.74
+        printed: 5ft (152cm)-plus-high
+        least: 5 ft
+        basis: printed-range
+        nominal: 5 ft
+        nominal_source:
+          status: printed
+          page: p.74
+          printed: 5ft (152cm)-plus-high
+          reason: the printed 5 ft, its plus not sized
+          ledger:
+          - updraft-test-1#9
+        ledger:
+        - updraft-test-1#8
+      z_from:
+        from: setter
+        source:
+          status: assumed
+          rule:
+            key: p172-clearance
+            meets: the setting over floor-level burners (p.74), its bottom shelves on the setter shelf
+          ledger:
+          - updraft-test-1#12
+      clearances:
+        front:
+          status: assumed
+          rule:
+            key: p171-space
+            meets: the test fires burners in the floor round its stacking (p.74); their tips aren't named, so the
+              space is the one p.171 bases on the normal tips
+          value: 4.5 in
+          ledger:
+          - updraft-test-1#16
+        back:
+          status: assumed
+          rule:
+            key: p171-space
+            meets: the test fires burners in the floor round its stacking (p.74); their tips aren't named, so the
+              space is the one p.171 bases on the normal tips
+          value: 4.5 in
+          ledger:
+          - updraft-test-1#16
+        left:
+          status: assumed
+          rule:
+            key: p171-space
+            meets: the test fires burners in the floor round its stacking (p.74); their tips aren't named, so the
+              space is the one p.171 bases on the normal tips
+          value: 4.5 in
+          ledger:
+          - updraft-test-1#16
+        right:
+          status: assumed
+          rule:
+            key: p171-space
+            meets: the test fires burners in the floor round its stacking (p.74); their tips aren't named, so the
+              space is the one p.171 bases on the normal tips
+          value: 4.5 in
+          ledger:
+          - updraft-test-1#16
+      volume:
+        reason: the stacking's base by its height
+        derive:
+          expr: l * w * h
+          inputs:
+            l: firing.settings.ware.length
+            w: firing.settings.ware.width
+            h: firing.settings.ware.height
+        ledger:
+        - updraft-test-1#11
+      volume_is:
+        status: printed
+        page: p.74
+        printed: stacking space
+        value: stacking
+        ledger:
+        - updraft-test-1#86
+      mass:
+        not_given:
+          kind: not-printed
+          says: the ware and its setting aren't described; the tool works the setting's mass out from its own volume
+        ledger:
+        - updraft-test-1#74
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-gas-updraft#34
+site:
+  coldest:
+    input: optional
+    not_given: {kind: optional, says: 'the coldest day the user fires on, the site''s own'}
+    ledger: ['template-gas-updraft#36']
+  natural_gas_price:
+    input: optional
+    not_given: {kind: optional, says: 'the rate the user pays for natural gas, where natural gas is their gas: no default'}
+    ledger: ['template-gas-updraft#38']
+  propane_price:
+    input: optional
+    not_given: {kind: optional, says: 'the price the user pays for propane, where propane is their gas: no default'}
+    ledger: ['template-gas-updraft#39']

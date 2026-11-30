@@ -1,0 +1,707 @@
+# Olsen's first updraft test kiln (The Kiln Book, 4th ed., p.74: text only, no figure of it), in the
+# design format of ADR 0018. Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c3/updraft-test-1.tsv, each value citing its row. Test 2, 'the same kiln 1ft (30.5cm)
+# shorter', follows this design (A4): the values it takes cite its rows here too, beside this kiln's.
+# Fix pass 2026-11-28 (P5-c3a-36 to -38): the setting on the floor or on a bottom shelf up to 0.5 in
+# (the owner), the combustion space p.171's minimum and more. Comments are pointers only; the record
+# is the data.
+schema: 2
+name: Updraft test kiln 1, a 2 × 3 ft base stacked 5 ft and more
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: p.74
+  figures: []
+  kiln: updraft-test-1
+  built:
+    not_given: {kind: not-printed, says: 'p.74 says only that Olsen fired it ("From experience in firing an
+        updraft kiln"); who built it, where and when isn''t printed'}
+    ledger: [updraft-test-1#2]
+frame:
+  origin: On the chamber's centre line (y = 0), at its front inside face (x = 0), at the floor's top (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'One of the chamber''s two short ends. Nothing is fired from an end (the burners stand in the floor,
+    p.74), so the front is the loading end; p.74 prints no door, so which end that is isn''t given, and the
+    kiln as entered is the same from either. x runs along the base''s 3 ft, y across its 2 ft.'
+  front_is: loading-end
+sources:
+  p74-floor: {status: printed, page: p.74, printed: with burners in the floor}
+  p74-result: {status: printed, page: p.74, printed: 'I have found from a ½ to 1 cone difference between top
+      and bottom, no matter what firing schedule was used.'}
+  p74-test2: {status: printed, page: p.74, printed: 'However, on the same kiln 1ft (30.5cm) shorter (2 x 3 x 4ft/61 x
+      91 x 122cm), it can be perfectly even from top to bottom.'}
+  p74-principle: {status: printed, page: p.74, printed: 'The best design for an updraft kiln has the arch on top of the
+      cube, not contained within (Fig. 3-1). This allows for the maximum amount of stacking space. Also, the volume of the
+      arch serves as a collection area for the flue gases.'}
+  p74-base: {status: printed, page: p.74, printed: 'an updraft kiln 2 x 3ft (61 x 91cm) base x 5ft (152cm)-plus-high
+      stacking space'}
+answers:
+  setting: {record: 'record/owner-answers-2026-11-27.yaml (P5-c3a-36)', date: 2026-11-27, words: 'It is fine to have ware
+      on the floor. It is more common to have a bottom shelf, to help circulate heat. It does not need to be more than
+      0.5".', kind: answer, about: [setter, firing.settings.ware.z_from, not_modelled]}
+rules:
+  p74-arch:
+    page: p.74
+    figure: Fig 3-1
+    words: 'The best design for an updraft kiln has the arch on top of the cube, not contained within (Fig.
+      3-1). This allows for the maximum amount of stacking space. Also, the volume of the arch serves as a
+      collection area for the flue gases.'
+    condition: an updraft kiln
+  p25-rise:
+    page: 'p.25, p.51'
+    words: '[The most commonly] used skewback assemblies for building kilns (from 10 [to 100 cubic] feet in size) are assemblies that give a rise to the arch of 1-½ [inches] per foot of span (p.25); Because a standard featheredge can be used as the skewback, the minimum rise for an arch is usually 1½in. (3.8cm) per foot of span (p.51)'
+    condition: 'a sprung arch on skewbacks, in a kiln of 10 to 100 cubic feet'
+  p171-space:
+    page: 'p.171, p.76'
+    words: 'A minimum [bu]rner or combustion area of 4½in. (11.5cm) around the stacking space [is] normal.
+      (p.171); Gas: 4½in. (11.5cm) minimum channel combustion space between wa[re] and wall, usually the length
+      of the wall. (p.76)'
+    condition: 'a kiln fired by burners round its stacking space, the space based on the normal burner tips
+      (p.171''s next sentence: "This is based on the normal 2½ to 3in. (6.3 to 7.5cm) burner-tip size"); a gas
+      kiln''s channel between ware and wall (p.76)'
+    least: 4.5 in
+  fig667-floor:
+    page: p.173
+    figure: Fig 6-67
+    words: Most floors 4½"-5" thick
+    condition: 'an updraft kiln''s floor, its burners firing up through ports in it (Fig 6-67: "Burner distance
+      from the floor")'
+    least: 4.5 in
+    most: 5 in
+  p173-exit:
+    page: p.173
+    words: The exit-flue area in an updraft kiln is based upon the [tot]al square area of the inlet flues.
+    condition: an updraft kiln
+datums:
+  floor:
+    axis: z
+    is: the chamber's floor, its top, where the burner ports open
+    at: origin
+    source: {src: p74-floor, reason: 'the floor the burners stand in: its level isn''t sized, so it is the frame''s
+        z = 0', ledger: [updraft-test-1#96, updraft-test-2#97]}
+  setter:
+    axis: z
+    is: 'where the stacking stands: the floor, or a bottom shelf raised to help the heat circulate'
+    at:
+      from: floor
+      by:
+        readings:
+        - id: floor
+          status: owner
+          owner: setting
+          value: 0 in
+          ledger: [updraft-test-1#15, updraft-test-2#14]
+        - id: shelf
+          status: owner
+          owner: setting
+          least: 0 in
+          most: 0.5 in
+          basis: owner-band
+          ledger: [updraft-test-1#12, updraft-test-2#11]
+        question: setter
+    source: {status: owner, owner: setting, ledger: [updraft-test-1#12, updraft-test-2#11]}
+  springline:
+    axis: z
+    is: the arch's springing, at the stacking's top
+    at:
+      from: setter
+      by:
+        status: inferred
+        evidence: [p74-principle]
+        reason: 'the arch on top of the cube, for the maximum stacking space: the stacking runs up to the springline'
+        same_as: firing.settings.ware.height
+    source:
+      status: assumed
+      rule: {key: p74-arch, meets: 'an updraft kiln (p.74), its arch springing at the stacking''s top', on: [roof, chamber]}
+      findings: [g7-15]
+      ledger: [updraft-test-1#14]
+parts:
+  chamber:
+    says: the stacking space with its combustion space round it, under the arch
+    source: {status: printed, page: p.74, printed: 'From experience in firing an updraft kiln 2 x 3ft (61 x 91cm)
+        base x 5ft (152cm)-plus-high stacking space with burners in the floor', ledger: [updraft-test-1#1, updraft-test-1#75]}
+    kind: chamber
+    plan:
+      status: inferred
+      evidence: [p74-base]
+      reason: 'the stacking stands on a 2 x 3ft base: the chamber built round it with an even combustion space is a
+        rectangle'
+      value: rectangle
+      ledger: [updraft-test-1#19, updraft-test-2#18]
+    length:
+      status: assumed
+      rule: {key: p171-space, meets: 'the burners in the floor round the stacking (p.74), their tips not named: the
+          combustion space at each end the normal one', on: [chamber, burners]}
+      derive:
+        expr: s + f + b
+        inputs: {s: firing.settings.ware.length, f: firing.settings.ware.clearances.front, b: firing.settings.ware.clearances.back}
+      faces: inside
+      ledger: [updraft-test-1#18, updraft-test-2#17]
+    width:
+      status: assumed
+      rule: {key: p171-space, meets: 'the burners in the floor round the stacking (p.74), their tips not named: the
+          combustion space at each side the normal one', on: [chamber, burners]}
+      derive:
+        expr: s + l + r
+        inputs: {s: firing.settings.ware.width, l: firing.settings.ware.clearances.left, r: firing.settings.ware.clearances.right}
+      faces: inside
+      ledger: [updraft-test-1#17, updraft-test-2#16]
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor:
+          z: floor
+          z_end: floor
+          says: level, as nothing says otherwise
+          source: {src: p74-floor, reason: 'the floor the burners stand in; no slope or step is printed', ledger: [updraft-test-1#96, updraft-test-2#97]}
+      surface:
+        not_given: {kind: not-printed, says: the floor's surface isn't described}
+        ledger: [updraft-test-2#98]
+      below:
+        not_given: {kind: not-printed, says: 'what lies under the floor (the burners and what carries them) isn''t
+            described'}
+        ledger: [updraft-test-2#98]
+      lining:
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the floor''s brick isn''t named; the K-26 taken for it is the brick
+                of Olsen''s kits (Fig 6-67, p.176), not a rule this kiln meets'}
+            ledger: [updraft-test-1#35, updraft-test-2#34]
+          thickness:
+            status: assumed
+            rule: {key: fig667-floor, meets: 'the test''s burners fire up through ports in its floor (p.74)', on: [ports, chamber]}
+            least: 4.5 in
+            most: 5 in
+            basis: assumed-range
+            ledger: [updraft-test-1#34, updraft-test-2#33]
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          from: floor
+          source:
+            status: inferred
+            evidence: [p74-base]
+            reason: the chamber a box round its stacking's base, its walls standing on its floor
+            ledger: [updraft-test-1#87, updraft-test-2#88]
+        z_to:
+          from: springline
+          source:
+            status: inferred
+            evidence: [p74-principle]
+            reason: the arch on top of the cube springs from the walls' tops
+            ledger: [updraft-test-1#88, updraft-test-2#89]
+        not_given: {kind: not-printed, says: 'the walls aren''t described: the 4½ in K-26 stretcher course backed by a
+            2½ in K-23 rowlock course taken for them is p.176''s wall "when using insulation bricks", the wall of
+            Olsen''s kits, and p.74 doesn''t say the tests were built of insulation bricks', ledger: [updraft-test-1#28,
+            updraft-test-1#29, updraft-test-1#30, updraft-test-1#31, updraft-test-1#32, updraft-test-1#33, updraft-test-2#27,
+            updraft-test-2#28, updraft-test-2#29, updraft-test-2#30, updraft-test-2#31, updraft-test-2#32]}
+    holds: {status: printed, page: p.74, printed: 5ft (152cm)-plus-high stacking space, value: ware, ledger: [updraft-test-1#20,
+        updraft-test-2#19]}
+  roof:
+    says: the arch on top of the cube, not contained within
+    source:
+      status: assumed
+      rule: {key: p74-arch, meets: 'the test is an updraft kiln (p.74), given under this principle', on: [roof, chamber]}
+      ledger: [updraft-test-1#76, updraft-test-1#13, updraft-test-2#76, updraft-test-2#12]
+    kind: roof
+    over: [chamber]
+    field_sources:
+      over:
+        status: assumed
+        rule: {key: p74-arch, meets: 'the test is an updraft kiln (p.74): its arch on top of the chamber''s cube', on: [roof, chamber]}
+        ledger: [updraft-test-1#94, updraft-test-2#96]
+    form:
+      status: assumed
+      rule: {key: p74-arch, meets: 'the test is an updraft kiln (p.74): its arch on top of the cube, not contained
+          within', on: [roof, chamber]}
+      value: vault
+      ledger: [updraft-test-1#21, updraft-test-2#20]
+    profile:
+      name:
+        status: assumed
+        rule: {key: p25-rise, meets: 'the arch on top of the cube (p.74) sprung on skewbacks, a circle''s segment, in a
+            kiln of 30 cu ft and more of stacking space, inside p.25''s 10 to 100 cubic feet', on: [roof]}
+        value: circular-segment
+        ledger: [updraft-test-1#22, updraft-test-2#21]
+    spans:
+      not_given: {kind: not-printed, says: 'which way the arch spans isn''t printed: across the 2 ft side (a span of 33
+          in and more) or along the 3 ft (45 in and more); the frame''s x along the 3 ft is the design''s own', candidates: [
+          across, along]}
+      ledger: [updraft-test-1#7, updraft-test-1#23, updraft-test-1#24, updraft-test-2#9, updraft-test-2#22, updraft-test-2#23]
+    springings:
+      side-a:
+        face:
+          not_given: {kind: not-printed, says: 'one of two opposite walls; which pair isn''t given', candidates: [left,
+              front]}
+        z:
+          from: springline
+          source:
+            status: inferred
+            evidence: [p74-principle]
+            reason: the arch on top of the stacking springs at its top
+            ledger: [updraft-test-1#88, updraft-test-2#89]
+        source:
+          status: inferred
+          evidence: [p74-principle]
+          reason: the arch on top of the cube springs from two opposite walls
+          ledger: [updraft-test-1#88, updraft-test-2#89]
+      side-b:
+        face:
+          not_given: {kind: not-printed, says: 'the wall opposite the first; which pair isn''t given', candidates: [right,
+              back]}
+        z:
+          from: springline
+          source:
+            status: inferred
+            evidence: [p74-principle]
+            reason: the arch on top of the stacking springs at its top
+            ledger: [updraft-test-1#88, updraft-test-2#89]
+        source:
+          status: inferred
+          evidence: [p74-principle]
+          reason: the arch on top of the cube springs from two opposite walls
+          ledger: [updraft-test-1#88, updraft-test-2#89]
+    rise:
+      not_given: {kind: not-printed, says: 'the tests'' arch isn''t described (p.74); p.25''s 1½ in a foot of span, or
+          p.51''s 1½ to 3, over a span not given'}
+      ledger: [updraft-test-1#25, updraft-test-2#24]
+    # Both springings stand at the springline. rise_from is named so the level check doesn't difference the
+    # two on the open 5 ft-plus band (∞ − ∞, refused): a format gap reported in Phase 4.
+    rise_from: side-a
+    lining:
+      not_given: {kind: not-printed, says: 'the arch''s brick isn''t named: the 4½ in ring of K-26 No. 1 arch bricks
+          taken for it is p.176''s arch for Olsen''s kits "when using insulation bricks", not a rule this kiln meets',
+        ledger: [updraft-test-1#26, updraft-test-1#27, updraft-test-2#25, updraft-test-2#26]}
+  burners:
+    says: burners in the floor, firing up round the stacking; how many is the tool's to find
+    source: {src: p74-floor, ledger: [updraft-test-1#77, updraft-test-2#77]}
+    kind: burners
+    fires: chamber
+    field_sources:
+      fires:
+        status: inferred
+        evidence: [p74-floor]
+        reason: the burners in the chamber's floor fire up into it
+        ledger: [updraft-test-1#90, updraft-test-2#92]
+    type:
+      not_given: {kind: not-printed, says: 'the burners aren''t named; the venturi type taken for them is the GACO
+          MR-750 of Olsen''s kits (p.222)'}
+      ledger: [updraft-test-1#45, updraft-test-2#44]
+    count:
+      solve:
+        rule: 'the burners stand in the floor round the stacking, spaced as p.171 spaces perimeter burners (ADR 0017
+          decision 13); p.171''s text sets them 6 to 12 in from the corners and 9 to 12 in apart, Fig 6-63''s caption 9
+          to 12 in from the corners and 12 to 24 in apart, and the owner''s question oq-136 asks which'
+        page: 'p.171, p.172'
+        on: [chamber.width, chamber.length]
+      ledger: [updraft-test-1#47, updraft-test-2#46]
+    model:
+      not_given: {kind: not-printed, says: 'not named for the tests; the GACO MR-750 taken for them is the burner of
+          Olsen''s kits (p.222), another kiln''s, whose design isn''t beside this one'}
+      ledger: [updraft-test-1#46, updraft-test-2#45]
+    rating:
+      not_given: {kind: not-printed, says: 'not printed; the 75,000 BTU/hr taken for each is the MR-750''s (p.222),
+          the kits'' burner'}
+      ledger: [updraft-test-1#55, updraft-test-2#54]
+    rated_at:
+      not_given: {kind: not-printed, says: 'the 8 in w.c. taken for the rating is the MR-750''s (p.222)'}
+      ledger: [updraft-test-1#56, updraft-test-2#55]
+    ports: [ports]
+    fuel: gas
+    supply:
+      not_given: {kind: not-printed, says: 'no supply is printed: the meter''s line at 8 in w.c. taken for it rests on
+          natural gas (p.227), which isn''t given', ledger: [updraft-test-1#43, updraft-test-1#44, updraft-test-2#42,
+          updraft-test-2#43]}
+  ports:
+    says: the burner ports in the floor, evenly round a loop in the combustion space round the stacking
+    source:
+      status: inferred
+      evidence: [p74-floor]
+      reason: the burners stand in the floor, so they fire through openings in it
+      ledger: [updraft-test-1#78, updraft-test-2#78]
+    kind: opening
+    role:
+      status: inferred
+      evidence: [p74-floor]
+      reason: the burners stand in the floor, so their openings in it are their ports
+      value: burner-port
+      ledger: [updraft-test-1#79, updraft-test-2#79]
+    in:
+      part: chamber
+      face: floor
+      source: {src: p74-floor, reason: the burners fire up through the floor, ledger: [updraft-test-1#41, updraft-test-2#40]}
+      field_sources:
+        face: {src: p74-floor, ledger: [updraft-test-1#41, updraft-test-2#40]}
+    joins: [outside, chamber]
+    field_sources:
+      joins:
+        status: inferred
+        evidence: [p74-floor]
+        reason: the burners fire from under the floor up through the ports into the chamber
+        ledger: [updraft-test-1#91, updraft-test-2#93]
+    shape:
+      not_given: {kind: not-printed, says: the ports aren't described}
+      ledger: [updraft-test-2#98]
+    diameter:
+      not_given: {kind: not-printed, says: 'the ports run a trifle over the burner tip, in most cases 2 to 3 in (p.173);
+          the 2½ in taken for them is Fig 6-67''s 2½–2¾ in port for a 2½ in tip, the kits'', and the tests'' tips
+          aren''t named'}
+      ledger: [updraft-test-1#58, updraft-test-2#57]
+    count:
+      solve:
+        rule: one port a burner, as many as the burners the tool finds
+        page: p.171
+        on: [burners.count]
+      ledger: [updraft-test-1#47, updraft-test-2#46]
+    z_point:
+      status: inferred
+      evidence: [p74-floor]
+      reason: each port's top, where it opens in the floor's top
+      value: head
+      ledger: [updraft-test-1#89, updraft-test-2#90]
+    z:
+      from: floor
+      source:
+        status: inferred
+        evidence: [p74-floor]
+        reason: the ports open in the floor's top
+        ledger: [updraft-test-1#80, updraft-test-2#80]
+    pattern:
+      type: loop
+      around: chamber
+      inset:
+        not_given: {kind: not-printed, says: 'the ports stand in the combustion space round the stacking; where across
+            it isn''t given (the 2¼ in taken, its middle, is a choice)'}
+        ledger: [updraft-test-1#49, updraft-test-2#48]
+      z:
+        from: floor
+        source:
+          status: inferred
+          evidence: [p74-floor]
+          reason: the ports open in the floor's top
+          ledger: [updraft-test-1#80, updraft-test-2#80]
+      pitch:
+        readings:
+        - id: text
+          status: printed
+          page: p.171
+          printed: 'The perimeter burners should be placed a minimum of 6in. (15cm) and a maximum of 12in. (30.5cm) from
+            the corners and the others equally spaced at 9 [to] 12in. (23 to 30.5cm) intervals (Fig. 6-61).'
+          least: 9 in
+          most: 12 in
+          basis: printed-range
+          faces: not-stated
+          ledger: [updraft-test-1#51, updraft-test-2#50]
+        - id: caption
+          status: printed
+          page: p.172
+          figure: Fig 6-63
+          printed: 'Placement of perimeter burners 9 to 12in. (23 to 30.5cm) from the corners, and 12 to 24in. (30.5 to
+            61cm) apart.'
+          least: 12 in
+          most: 24 in
+          basis: printed-range
+          faces: not-stated
+          ledger: [updraft-test-1#53, updraft-test-2#52]
+        question: spacing
+  exit:
+    says: the exit flue in the arch's crown, its area the tool's to find from the ports
+    source:
+      status: assumed
+      rule: {key: p74-arch, meets: 'an updraft kiln (p.74): the volume of its arch collects the flue gases, which
+          leave through it', on: [roof, chamber]}
+      ledger: [updraft-test-1#81, updraft-test-2#81]
+    kind: opening
+    role:
+      status: assumed
+      rule: {key: p173-exit, meets: 'the test is an updraft kiln (p.74) of 30 cu ft and more of stacking space', on: [exit]}
+      value: exit-flue
+      ledger: [updraft-test-1#82, updraft-test-2#82]
+    in:
+      part: roof
+      face: crown
+      source:
+        status: assumed
+        rule: {key: p74-arch, meets: 'an updraft kiln (p.74): the flue gases collect in its arch', on: [roof, chamber]}
+        ledger: [updraft-test-1#81, updraft-test-2#81]
+      field_sources:
+        face:
+          status: inferred
+          evidence: [p74-principle]
+          reason: the flue gases collect in the arch's volume and leave at its crown
+          ledger: [updraft-test-1#60, updraft-test-2#59]
+    joins: [chamber, outside]
+    field_sources:
+      joins:
+        status: assumed
+        rule: {key: p74-arch, meets: 'an updraft kiln (p.74): the flue gases collect in its arch and leave the kiln
+            through it', on: [roof, chamber]}
+        ledger: [updraft-test-1#92, updraft-test-2#94]
+    shape:
+      not_given: {kind: not-printed, says: 'the book gives the exit''s area, not its shape (pp.173–174)'}
+      ledger: [updraft-test-1#62, updraft-test-2#65]
+    width:
+      not_given: {kind: not-printed, says: its sides aren't given}
+      ledger: [updraft-test-2#98]
+    length:
+      not_given: {kind: not-printed, says: its sides aren't given}
+      ledger: [updraft-test-2#98]
+    count:
+      not_given: {kind: not-printed, says: 'one big exit flue or two or more, as the bricklaying suits (p.173)'}
+      ledger: [updraft-test-1#83, updraft-test-2#83]
+    total_area:
+      solve:
+        rule: 'the exit-flue area of an updraft kiln is based on the inlet flues'' total area, the exit slightly smaller
+          or equal up to 36 cu ft of stacking (p.174; p.173: 40 cu ft or less): worked from the ports the tool finds'
+        page: 'pp.173–174'
+        on: [ports.count, burners.count]
+      findings: [g7-14]
+      ledger: [updraft-test-1#61]
+    area_is:
+      status: assumed
+      rule: {key: p173-exit, meets: 'an updraft kiln (p.74): its exit''s area set against the inlet flues''', on: [exit]}
+      value: clear
+      ledger: [updraft-test-1#84, updraft-test-2#84]
+    x:
+      from: chamber.front
+      by:
+        not_given: {kind: not-printed, says: 'the exit''s place in the arch isn''t given'}
+        ledger: [updraft-test-1#63, updraft-test-2#66]
+    y:
+      from: chamber.y_centre
+      by:
+        not_given: {kind: not-printed, says: 'the exit''s place in the arch isn''t given'}
+        ledger: [updraft-test-1#63, updraft-test-2#66]
+  gas:
+    says: the burners' gas, which p.74 doesn't name
+    source:
+      status: inferred
+      evidence: [p74-floor]
+      reason: 'burners in the floor (p.74): the book''s floor burners burn gas (pp.170–173)'
+      ledger: [updraft-test-1#85, updraft-test-2#85]
+    kind: fuel
+    fuel:
+      input: required
+      not_given: {kind: undecided, says: 'the gas the customer burns, theirs to choose (the owner, 2026-11-27: "The customer
+          decides ... Any gas will work"; 2026-11-28: "any gas kiln can run on any gas"): p.74 names no gas; the natural gas
+          once taken rested on p.227''s normal line pressure, not a reason to choose it; producer gas the format''s fuels
+          don''t hold', candidates: [natural-gas, propane, butane]}
+      ledger: [updraft-test-1#42, updraft-test-2#41]
+    burns_in: [chamber]
+    field_sources:
+      burns_in:
+        status: inferred
+        evidence: [p74-floor]
+        reason: the burners fire their gas up into the chamber
+        ledger: [updraft-test-1#93, updraft-test-2#95]
+firing:
+  draft:
+    named: an updraft kiln
+    kinds: [up]
+    source: {status: printed, page: p.74, printed: From experience in firing an updraft kiln, ledger: [updraft-test-1#3,
+        updraft-test-1#4, updraft-test-2#3, updraft-test-2#4]}
+  atmosphere:
+    not_given: {kind: not-printed, says: p.74 gives no atmosphere for the tests}
+    ledger: [updraft-test-2#98]
+  time:
+    not_given: {kind: not-printed, says: 'several firing schedules, none given (p.74)'}
+    ledger: [updraft-test-1#68, updraft-test-2#71]
+  targets:
+    top:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'not printed for the tests; the cone 10 taken for them is the high fire
+            Olsen''s updraft rules are for (p.173, where he checks the flue at about cone 8), not a rule this kiln
+            meets'}
+        ledger: [updraft-test-1#67, updraft-test-2#70]
+  settings:
+    ware:
+      chamber: chamber
+      width: {status: printed, page: p.74, printed: 2 x 3ft (61 x 91cm) base, value: 2 ft, ledger: [updraft-test-1#5]}
+      length: {status: printed, page: p.74, printed: 2 x 3ft (61 x 91cm) base, value: 3 ft, ledger: [updraft-test-1#6]}
+      height:
+        status: printed
+        page: p.74
+        printed: 5ft (152cm)-plus-high
+        least: 5 ft
+        basis: printed-range
+        nominal: 5 ft
+        nominal_source: {status: inferred, evidence: [p74-test2], reason: 'test 2 is "the same kiln 1ft (30.5cm) shorter
+            (2 x 3 x 4ft": 4 ft and 1 ft, test 1''s stacking 5 ft, its plus not sized', ledger: [updraft-test-1#9]}
+        ledger: [updraft-test-1#8]
+      z_from:
+        from: setter
+        source: {status: owner, owner: setting, ledger: [updraft-test-1#12]}
+      clearances:
+        front:
+          status: assumed
+          rule: {key: p171-space, meets: 'the test fires burners in the floor round its stacking (p.74); their tips
+              aren''t named, so the space is the one p.171 bases on the normal tips', on: [chamber, burners]}
+          least: 4.5 in
+          basis: assumed-range
+          ledger: [updraft-test-1#16]
+        back:
+          status: assumed
+          rule: {key: p171-space, meets: 'the test fires burners in the floor round its stacking (p.74); their tips
+              aren''t named, so the space is the one p.171 bases on the normal tips', on: [chamber, burners]}
+          least: 4.5 in
+          basis: assumed-range
+          ledger: [updraft-test-1#16]
+        left:
+          status: assumed
+          rule: {key: p171-space, meets: 'the test fires burners in the floor round its stacking (p.74); their tips
+              aren''t named, so the space is the one p.171 bases on the normal tips', on: [chamber, burners]}
+          least: 4.5 in
+          basis: assumed-range
+          ledger: [updraft-test-1#16]
+        right:
+          status: assumed
+          rule: {key: p171-space, meets: 'the test fires burners in the floor round its stacking (p.74); their tips
+              aren''t named, so the space is the one p.171 bases on the normal tips', on: [chamber, burners]}
+          least: 4.5 in
+          basis: assumed-range
+          ledger: [updraft-test-1#16]
+      volume:
+        reason: the stacking's base by its height
+        derive:
+          expr: l * w * h
+          inputs: {l: firing.settings.ware.length, w: firing.settings.ware.width, h: firing.settings.ware.height}
+        ledger: [updraft-test-1#11]
+      volume_is: {status: printed, page: p.74, printed: stacking space, value: stacking, ledger: [updraft-test-1#86]}
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and its setting aren''t described; the tool works the setting''s
+            mass out from its own volume'}
+        ledger: [updraft-test-1#74]
+  observations:
+    evenness:
+      about: [chamber, burners]
+      says: {src: p74-result, value: 'a ½ to 1 cone difference between top and bottom, whatever the schedule',
+        ledger: [updraft-test-1#70]}
+      spread:
+        src: p74-result
+        least: 0.5
+        most: 1
+        basis: printed-range
+        least_source: {src: p74-result, ledger: [updraft-test-1#70]}
+        most_source: {src: p74-result, ledger: [updraft-test-1#70]}
+      cones:
+      - cone:
+          not_given: {kind: not-printed, says: the cones aren't named}
+        zone: chamber
+        place: top
+      - cone:
+          not_given: {kind: not-printed, says: '½ to 1 cone from the top''s'}
+        zone: chamber
+        place: bottom
+site:
+  natural_gas_price:
+    input: required
+    input_if: {path: gas.fuel, equals: natural-gas}
+    not_given: {kind: undecided, says: 'the price the customer pays for the natural gas the burners burn, with no default'}
+    ledger: [updraft-test-1#97, updraft-test-2#101]
+  propane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: propane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the propane the burners burn, with no default'}
+    ledger: [updraft-test-1#98, updraft-test-2#102]
+  butane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: butane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the butane the burners burn, with no default'}
+    ledger: [updraft-test-1#99, updraft-test-2#103]
+questions:
+  setter:
+    ask: 'The owner answered (2026-11-27): ware on the floor is fine; a bottom shelf, raised no more than 0.5 in to
+      help the heat circulate, is more common. Which does a test take, the floor or the shelf? (One choice for all four
+      tests.)'
+    chooses: ['setter.at.by#floor', 'setter.at.by#shelf']
+    meanwhile: 'none taken: both are the owner''s; the springline 60 in and up on the floor, up to 60½ in and up on the
+      shelf'
+    record: the owner's answer of 2026-11-27 (P5-c3a-36; oq-135)
+    findings: [g7-15]
+  spacing:
+    ask: 'Perimeter floor burners: Fig 6-63''s caption (p.172) prints 9-12 in from the corners and 12-24 in apart;
+      p.171''s text prints 6-12 in from the corners and the rest 9-12 in apart. Where a kiln''s burner count isn''t
+      printed (the four updraft tests), which spacing should set the count: the text''s, the caption''s, or both as
+      a band?'
+    chooses: [ports.pattern.pitch#text, ports.pattern.pitch#caption]
+    meanwhile: none taken; the tool's count names both
+    record: the owner's copy (oq-136)
+    findings: [g7-14]
+gaps:
+- what: a door
+  role: door
+  kind: not-printed
+  says: 'p.74 prints no door, nor where or how the test was loaded; a front door, the whole front wall, hinged as
+    Olsen''s kits'' (p.175), was taken with no basis'
+  source: {status: inferred, page: p.74, evidence: ['updraft-test-1#36'], reason: p.74 describes the test by its stacking
+      and its burners only, ledger: [updraft-test-1#36, updraft-test-1#37, updraft-test-1#38, updraft-test-1#39, updraft-test-1#40]}
+- what: a damper
+  kind: not-printed
+  source: {status: inferred, page: p.74, evidence: ['updraft-test-1#72'], reason: p.74 gives no damper, ledger: [updraft-test-1#72]}
+- what: spy holes
+  role: spy-hole
+  kind: not-printed
+  source: {status: inferred, page: p.74, evidence: ['updraft-test-1#73'], reason: p.74 gives no spy hole, ledger: [updraft-test-1#73]}
+- what: the firing schedules
+  kind: not-printed
+  says: 'several were used ("no matter what firing schedule was used"); none is given'
+  source: {src: p74-result, ledger: [updraft-test-1#69, updraft-test-2#99]}
+not_modelled:
+- fact: 'p.172''s 2½ in between the setter shelf and the floor, "adequate clearance" for bottom burners firing beneath the
+    setting, beside the owner''s bottom shelf raised no more than 0.5 in'
+  why: 'a book-or-owner note, not a conflict: p.172''s rule is for burners firing beneath the setting (kept on
+    template-gas-updraft); the owner (2026-11-27) gives the tests'' setting, on the floor or on a shelf up to 0.5 in,
+    and the tests'' clearance is no longer taken from p.172'
+  limit: none
+  source: {status: owner, owner: setting, ledger: [updraft-test-1#95, updraft-test-2#100]}
+- fact: how high the stacking's 'plus' is
+  why: 'not printed: the stacking''s height is its printed 5 ft and up, a band with no most'
+  limit: none
+  source: {status: printed, page: p.74, printed: 5ft (152cm)-plus-high, ledger: [updraft-test-1#10]}
+- fact: 'the ports 11½ in apart round a 138 in loop 2¼ in in from the walls: twelve ports'
+  why: 'the burners'' count is the tool''s to find (A5), so their spacing round the loop is worked from the count
+    it finds; the loop''s length is worked from the chamber''s faces less the inset, which isn''t given'
+  limit: none
+  source: {status: printed, page: p.171, printed: 'the others equally spaced at 9 [to] 12in. (23 to 30.5cm) intervals',
+    ledger: [updraft-test-1#48, updraft-test-1#50]}
+- fact: 'the first ports'' distance from the corners: p.171''s text 6 to 12 in, Fig 6-63''s caption 9 to 12 in'
+  why: 'a loop spaces its members evenly round its path from a face (its phase): no field holds the first member''s
+    distance from a corner'
+  limit: format
+  probe: 'updraft probe-loop-first: a loop''s pattern refuses a first member''s place (extra field)'
+  source: {status: printed, page: 'pp.171–172', printed: 'a minimum of 6in. (15cm) and a maximum of 12in. (30.5cm) from
+      the corners', ledger: [updraft-test-1#52, updraft-test-1#54]}
+- fact: 'the burners'' total input, the count by each one''s rating (twelve by 75,000 BTU/hr)'
+  why: 'the count is the tool''s to find and the rating isn''t given; the design stores no worked value'
+  limit: none
+  source: {status: inferred, evidence: ['updraft-test-1#47', 'updraft-test-1#55'], reason: the count by the rating,
+    ledger: [updraft-test-1#57]}
+- fact: 'the inlet flues'' area, the ports'' count by each port''s area (twelve 2½ in ports, 58.9 sq in)'
+  why: 'the count is the tool''s to find and the ports'' size isn''t given; the design stores no worked value, and
+    the exit''s area is worked from it by the tool'
+  limit: none
+  source: {status: inferred, evidence: ['updraft-test-1#47', 'updraft-test-1#58'], reason: the ports' count by each
+      one's area, ledger: [updraft-test-1#59]}
+- fact: 'the exit 76 to 100 % of the inlet: equal to or slightly under it'
+  why: 'p.174 prints "equal or slightly smaller", no least; the 76 % is the 24 cu ft list''s 45 sq in over twelve
+    assumed ports'' 58.9 sq in. The tool works the exit out from the ports it finds, by the rule''s words'
+  limit: none
+  source: {status: printed, page: p.174, printed: 'An equal or slightly smaller exit-flue area, in relation to the
+      inlet-port area, works on my kits up to 36cu. ft (1.02cu. m) of stacking space.', ledger: [updraft-test-1#64]}
+- fact: 'the exit rule''s threshold read two ways: p.173''s 40 cu ft or less, p.174''s 36 cu ft of stacking space'
+  why: 'the rule''s conditions, which the exit''s solve names; the test''s 30 cu ft and more (5 ft-plus, and test 2,
+    1 ft shorter, is printed 4 ft) lies under both, so no value differs'
+  limit: none
+  source: {status: printed, page: 'pp.173–174', printed: kilns of 40cu. ft (1.13cu. m) or less in size, ledger: [updraft-test-1#65,
+      updraft-test-1#66]}
+- fact: 'test 2 is "the same kiln 1ft (30.5cm) shorter"; the springline branch is one choice for all four tests; the
+    burner count moves all four flues'
+  why: 'test 2 follows this design, its own values over these, so the two stay one kiln and share the branch; tests 3
+    and 4 are "a similar kiln", which follows none of these, and no field ties a value across designs that don''t
+    follow one another'
+  limit: format
+  probe: 'updraft probe-cross-design: a derivation naming another design''s value is refused (coverage c3, u2-01)'
+  source: {status: printed, page: p.74, printed: on the same kiln 1ft (30.5cm) shorter, ledger: [updraft-test-1#71, updraft-test-2#5]}

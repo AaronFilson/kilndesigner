@@ -1,0 +1,48 @@
+# The gas cross-draft template: the example gas cross-draft as each user starts from it, in the design
+# format of ADR 0018 (user mode). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/template-gas-crossdraft.tsv: it follows the example (A4, c4-7), its values the example's,
+# each keeping its source and citing the example's rows; it writes only what each user sets (A5, c4-9):
+# the site's coldest firing day and propane price, the burners' count, the setting's ware ratio (the
+# tool accepting from 0 up) and the firing time, the user's choice. Comments are pointers only.
+schema: 2
+name: Gas cross-draft, cone 10 (template)
+mode: user
+follows: example-gas-crossdraft
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+parts:
+  burners:
+    count:
+      input: optional
+      not_given: {kind: optional, says: 'each user''s: the example gives no count; the tool chooses one where none is
+          set'}
+firing:
+  target_time:
+    input: optional
+    not_given: {kind: optional, says: 'the user''s choice: firing time is adjustable, not limited by ware', owner: firing-choice}
+  settings:
+    ware:
+      chamber: chamber
+      ware_ratio:
+        input: optional
+        accepts: {least: 0}
+        not_given: {kind: optional, says: 'each user''s: the tool accepts a ware ratio from 0 up, 7 by default from the
+            author''s typical 6 to 8'}
+site:
+  coldest:
+    input: required
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.coldest, value: 20 °F, why: 'the author''s site, attributed
+        (g8-26): the owner''s coldest firing day for his own kiln, each user''s to set'}
+    findings: [g8-26]
+    ledger: ['template-gas-crossdraft#33']
+    value: 20 °F
+  propane_price:
+    input: required
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.propane_price, value: 3.5 $ / gal, why: 'the author''s site,
+        attributed (g8-26): the owner''s propane price for his own kiln, each user''s to set'}
+    findings: [g8-26]
+    ledger: ['template-gas-crossdraft#34']
+    value: 3.5 $ / gal

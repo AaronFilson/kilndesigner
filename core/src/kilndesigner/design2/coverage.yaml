@@ -1,0 +1,236 @@
+# Which field of the design format (ADR 0018) carries each Phase 3 requirement
+# (scratch/review-1118/phase3/requirements.yaml, 78 requirements, 2026-11-18). Data, read by
+# coverage.py and checked by core/tests/test_design2.py: every id once, every field a field of the
+# format. carried: yes (the format says it, one way), partly (it says part of it; the note says what
+# is missing), no (not yet). prototypes: which prototypes (examples/design2/) use it.
+requirements:
+- {id: R-provenance-source-per-value, carried: 'yes', fields: [Source.status, Source.page, Source.figure,
+    Source.region, Source.printed, Source.against, Source.spread, Source.reading, Source.read_by, Source.read_on,
+    Source.findings, Valued.least, Valued.most, Source.src, Valued.least_source, Valued.most_source, Constant.status],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'one status from a closed list; reference.py
+    requires what each status needs (a page; a figure, the dimension scaled against and a spread; a reason).
+    Revision 1: qualifiers (z_point, z_face, radius_to, volume_is) are sourced values; derivation constants
+    and each band end have sources; sources are cited by key (src) (fa-50)'}
+- {id: R-provenance-one-record, carried: partly, fields: [Source.status, Valued.value], functions: [reference.facts],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'facts() is the dataset''s view of a design
+    (one fact per value and reading); mapping it onto the dataset''s own ''what'' names and generating
+    the kiln docs are Phase 4''s. Revision 1: facts() gives each position its datum and its place in the
+    frame (fa-19); mapping onto the dataset''s ''what'' names and generating the kiln docs are Phase 4''s;
+    the mass and fuel bands stay in the dataset (fa-57)'}
+- {id: R-provenance-owner-answers, carried: 'yes', fields: [Source.owner, OwnerAnswer.record, OwnerAnswer.date,
+    OwnerAnswer.words, OwnerAnswer.kind], prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: an
+    owner's estimate (kind estimate) is kept apart from an assumption; status owner requires the answer}
+- {id: R-provenance-derived, carried: 'yes', fields: [Valued.derive, Derivation.expr, Derivation.inputs,
+    Derivation.rule, Valued.same_as], functions: [derive.Resolver], prototypes: [kitade-tojilo, hollyweird,
+    breda-bottle], note: 'the expression is evaluated over its inputs'' bands; a derived value stores
+    no number of its own, so it can''t drift. Revision 1: a derivation''s rule may carry its own status
+    (assumed, owner); facts() reports the weakest status a value rests on (rests_on); constants are sourced
+    (fa-10, fa-11, fa-50)'}
+- {id: R-provenance-borrowed, carried: partly, fields: [Source.borrowed, Borrowed.kiln, Borrowed.value,
+    Borrowed.why, Borrowed.path], prototypes: [kitade-tojilo, breda-bottle], note: 'the link names the
+    other kiln and its fact; resolving it into that kiln''s design2 file and listing every borrower wait
+    for the other kilns to be entered. Revision 1: Borrowed keeps what was taken (value) and, once the
+    other kiln is entered, the path to its fact (path); until then a correction can''t reach the borrower
+    (fa-57)'}
+- {id: R-provenance-not-given, carried: 'yes', fields: [Sourced.not_given, NotGiven.kind, NotGiven.says,
+    Design.gaps, Missing.kind, Design.not_modelled, NotModelled.why], prototypes: [kitade-tojilo, hollyweird,
+    breda-bottle], note: 'no field has a design default; the audit of the not-modelled list against the
+    ledger is Phase 4''s script. Revision 1: a reading may be not given; not_given never becomes a number:
+    derive.py raises it where a number is needed and the translator leaves the value to v1''s default,
+    said so, or refuses (fa-5, fa-50)'}
+- {id: R-provenance-no-engine-reasons, carried: 'yes', fields: [Source.status, Design.not_modelled], prototypes: [
+    kitade-tojilo, hollyweird, breda-bottle], note: no status for an engine value; the package imports
+    no engine (an import-linter contract) and its validators call none}
+- {id: R-uncertainty-bands, carried: 'yes', fields: [Valued.least, Valued.most, Valued.nominal, Valued.nominal_why,
+    Valued.basis], functions: [derive.Span], prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'a
+    least or a most alone is open-ended; a point is a band of no width. Revision 1: a reference design
+    gives every nominal its reason (nominal_why); bands of words are refused, cones ordered as Orton orders
+    them (fa-42, fa-56)'}
+- {id: R-uncertainty-two-readings, carried: 'yes', fields: [Sourced.readings, Reading.id, Reading.taken,
+    Reading.from_, Reading.point], prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'Revision
+    1: each reading may have its own datum (from), point and not_given (fa-14, fa-55)'}
+- {id: R-uncertainty-open-questions, carried: 'yes', fields: [Design.questions, Question.ask, Question.read,
+    Question.chooses, Question.meanwhile, Question.record, Question.answer, Sourced.question], prototypes: [
+    kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-uncertainty-alternatives, carried: 'yes', fields: [Design.variants, Variant.says, Variant.question,
+    Variant.set], functions: [design.Design.with_variant], prototypes: [kitade-tojilo, hollyweird], note: a
+    variant sets values by path over the design's own; each is runnable}
+- {id: R-frame-kiln-frame, carried: 'yes', fields: [Design.frame, Frame.origin, Frame.front, Frame.book_names,
+    Offset.from_, Offset.by], prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'the axes are
+    the format''s (x along the draft, y left, z up); only the origin is a design''s'}
+- {id: R-frame-height-datums, carried: 'yes', fields: [Design.datums, Datum.axis, Datum.is_, Datum.at,
+    Opening.z_point, Grate.z_face, Offset.at_x], prototypes: [kitade-tojilo, hollyweird, breda-bottle],
+  note: 'Revision 1: an opening''s z_point is required wherever z is given and applied (not-stated: the
+    band between); an Offset may start from any position, a part''s floor at a place (at_x) (fa-6, fa-51)'}
+- {id: R-frame-inside-outside, carried: 'yes', fields: [Valued.faces], prototypes: [kitade-tojilo, breda-bottle],
+  note: 'deriving the inside from the layers is the engine''s, one way (inside = outside less the layers
+    named). Revision 1: faces is applied to a part''s size (outside less both walls, over a wall less
+    one, centres, not stated: the band) and refused where it can''t be (fa-2, fa-51)'}
+- {id: R-frame-sloped-lengths, carried: partly, fields: [Valued.measured, Stretch.z_end, Design.climb],
+  note: 'a length says level or along the floor; converting one into the other is left to the engine,
+    and no prototype has a sloped floor. Revision 1: measured along-slope is converted by the climb; along-floor
+    is refused where the floor isn''t one stretch, never read as level (fa-3, fa-57)'}
+- {id: R-frame-opening-reference, carried: 'yes', fields: [Opening.in_, Opening.x, Opening.y, Opening.z,
+    Opening.z_point], prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'every position is
+    in the frame, so ''the middle'' of a tapered wall never arises. Revision 1: an opening''s place is
+    checked against its face; its size axes on walls, floors, crowns and flanks are defined (fa-30, fa-51)'}
+- {id: R-frame-named-parts, carried: 'yes', fields: [Design.parts], functions: [design.relation_problems],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-chambers-each-its-own, carried: 'yes', fields: [Chamber.length, Chamber.width, Chamber.floor,
+    Chamber.walls, Roof.over], prototypes: [kitade-tojilo, hollyweird], note: 'a chamber taken as another
+    is derived from it, with the assumption''s reason'}
+- {id: R-chambers-floor-profile, carried: 'yes', fields: [Floor.stretches, Stretch.x_from, Stretch.x_to,
+    Stretch.z, Stretch.z_end, Design.climb], prototypes: [kitade-tojilo, hollyweird]}
+- {id: R-chambers-plan-and-shape, carried: partly, fields: [Chamber.plan, Chamber.stations, Station.width],
+  prototypes: [hollyweird, breda-bottle], note: 'rectangle, circle and a plan by its widths at stations;
+    no curved outline (a teardrop''s arcs) or leaning wall yet'}
+- {id: R-chambers-nested, carried: partly, fields: [Chamber.within, Chamber.holds, Floor.below, Opening.joins],
+  note: a space within another is a chamber with within; untried on Kenzan's muffle and Miravet's sub-chamber}
+- {id: R-chambers-setting-envelope, carried: partly, fields: [Setting.length, Setting.width, Setting.height,
+    Setting.z_from, Setting.volume, Setting.volume_is, Setting.clearances], note: 'untried on the kits
+    and tests. Revision 1: the envelope has a foot and clearances from the chamber''s faces, but no place
+    in plan of its own (fa-56)'}
+- {id: R-chambers-tube-and-supports, carried: partly, fields: [Roof.over, Wall.between, Chamber.stations],
+  note: 'a tube is one chamber under one vault with supports as walls and their openings; a support''s
+    narrowing isn''t a field of its own yet. Revision 1: walls run along or across with an extent, but
+    a support across a tube (one space) can''t be a wall between two (fa-57)'}
+- {id: R-chambers-crossing-tubes, carried: partly, fields: [Roof.over, Chimney.rises_from], note: two
+    vaults can cover one chamber and each tube's firebox and chimney are parts; the groin they share isn't
+    described}
+- {id: R-roofs-span-direction, carried: 'yes', fields: [Roof.spans, Roof.springings, Springing.face],
+  prototypes: [kitade-tojilo]}
+- {id: R-roofs-section-profile, carried: partly, fields: [Roof.profile, Roof.rise, Roof.z_crown, Roof.springings],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'the profiles are named; parameters beyond
+    rise, springings and crown (legs'' splay, a pointed arch''s radii) aren''t fields yet'}
+- {id: R-roofs-springings, carried: 'yes', fields: [Roof.springings, Springing.z], prototypes: [kitade-tojilo,
+    hollyweird, breda-bottle]}
+- {id: R-roofs-offset-peak, carried: partly, fields: [Roof.x_crown, Roof.y_crown, Roof.profile], note: the
+    peak's place; each side's own curve isn't a field yet}
+- {id: R-roofs-stations, carried: 'yes', fields: [Roof.stations, RoofStation.x, RoofStation.springings,
+    RoofStation.z_crown, RoofStation.span], note: 'Revision 1: stations carry their own profile, springings,
+    rise, crown and span, each from its stated datum; straight between stations, the nearest one''s beyond
+    (fa-31, fa-54)'}
+- {id: R-roofs-domes, carried: partly, fields: [Roof.form, Roof.profile, Roof.over, Roof.x_crown, Roof.rise],
+  prototypes: [hollyweird, breda-bottle], note: 'the kind of dome and what it covers (Hollyweird''s over
+    a chamber and its firebox); where it meets each wall follows from the profile, not stated'}
+- {id: R-roofs-open-top, carried: partly, fields: [Roof.cover, Cover.thickness, Cover.covers_area, Cover.covers_width,
+    Cover.exhaust], note: 'Revision 1: Cover.exhaust, where the opening left lies, is the book''s words
+    (fa-56)'}
+- {id: R-floors-surface, carried: partly, fields: [Floor.surface, Floor.face, Floor.z_springing, Floor.rise,
+    Floor.z_crown, Floor.lining], prototypes: [breda-bottle], note: 'Revision 3 (c2-9, c2-10): a domed or
+    arched floor''s profile as a roof''s (the surface it describes, its springing, rise and crown), its
+    thickness one field, its lining''s, varying from crown to edge; a slab''s gap isn''t a field yet'}
+- {id: R-floors-what-is-below, carried: 'yes', fields: [Floor.below], prototypes: [kitade-tojilo, hollyweird,
+    breda-bottle]}
+- {id: R-fireboxes-place, carried: 'yes', fields: [Firebox.lies, Firebox.within, Firebox.fires, Firebox.x_from,
+    Firebox.y_centre, Firebox.bearing, Wall.y_face], prototypes: [kitade-tojilo, hollyweird, breda-bottle],
+  note: 'Revision 1: a firebox may stand on a diagonal (bearing, placed by its centre) and walls run along
+    the kiln between fireboxes side by side (fa-7, fa-27, fa-52)'}
+- {id: R-fireboxes-axis, carried: 'yes', fields: [Firebox.axis, Firebox.length, Firebox.width, Firebox.stoking,
+    Stoking.faces, Stoking.source], prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'Revision
+    1: axis has one meaning, the direction of its length; a not-given axis gives no faces (fa-4, fa-5, fa-52).
+    Revision 2: stoking names the faces fuel goes in through, sourced; the air''s way in is the air
+    inlets, never a stoke hole (r1-25)'}
+- {id: R-fireboxes-openings-by-face, carried: 'yes', fields: [Opening.in_, Surface.part, Surface.face],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-fireboxes-own-geometry, carried: 'yes', fields: [Firebox.z_floor, Firebox.roof, FireboxRoof.form,
+    FireboxRoof.slope, FireboxRoof.rises_toward, FireboxRoof.z_back, FireboxRoof.points, FireboxRoof.under],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-fireboxes-grate, carried: 'yes', fields: [Firebox.grate, Grate.z, Grate.z_face, Grate.length,
+    Grate.width, Grate.bars, Bars.pitch, Bars.gap, Bars.runs, Bars.material, Grate.shape, Grate.slope],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-fireboxes-pit-and-step, carried: partly, fields: [Firebox.ash_pit, AshPit.z_floor, AshPit.ledges,
+    AshPit.sides, AshPit.walkway], prototypes: [kitade-tojilo, hollyweird, breda-bottle], note: 'steps
+    are datums; a pit dug outside the kiln (a coal pit, a dug-out) has no part kind yet'}
+- {id: R-fireboxes-main-and-troughs, carried: 'yes', fields: [Firebox.role, Firebox.fires, Firebox.shares],
+  prototypes: [hollyweird], note: 'Revision 1: a firebox inside a chamber names the faces it shares (shares),
+    whose walls are the chamber''s (fa-52)'}
+- {id: R-fireboxes-plan-shape, carried: 'yes', fields: [Firebox.plan, Firebox.width_at, Firebox.width_top],
+  prototypes: [hollyweird, breda-bottle]}
+- {id: R-openings-shapes, carried: 'yes', fields: [Opening.shape], prototypes: [kitade-tojilo, hollyweird,
+    breda-bottle]}
+- {id: R-openings-unsized, carried: 'yes', fields: [Opening.width, Opening.height, Opening.count, Sourced.not_given],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-openings-any-surface, carried: 'yes', fields: [Opening.in_, Surface.face], prototypes: [kitade-tojilo,
+    hollyweird, breda-bottle]}
+- {id: R-openings-patterns, carried: partly, fields: [Opening.pattern, Row.first, Row.pitch, Evenly.start,
+    Ring.radius, Ring.phase, Ring.pitch, Opening.members, PartBase.like, PartBase.mirror], prototypes: [
+    kitade-tojilo, breda-bottle], note: 'expanding a pattern into places is the engine''s, by one rule
+    from its parameters. Revision 1: rows (following a sloping floor), evenly, rings, grids, members with
+    their own sizes, states and sources, and copies (like, mirror); a link from one set to another (Breda''s
+    cone holes ''corresponding to exit flues'') has no field yet (fa-53)'}
+- {id: R-openings-states, carried: 'yes', fields: [Opening.states, Damper.states, State.when, State.open,
+    When.stage, When.hours, When.temperature, When.event], prototypes: [kitade-tojilo, hollyweird]}
+- {id: R-openings-doors, carried: 'yes', fields: [Opening.role, Opening.closure, Opening.lining], prototypes: [
+    kitade-tojilo, hollyweird, breda-bottle], note: a door's bricking is a surface for the holes built
+    into it}
+- {id: R-openings-roles, carried: 'yes', fields: [Opening.role, Opening.behaviour], prototypes: [kitade-tojilo,
+    hollyweird, breda-bottle]}
+- {id: R-flow-inlet-flues, carried: 'yes', fields: [Opening.role, Opening.joins, Opening.count, Opening.z],
+  prototypes: [kitade-tojilo, breda-bottle]}
+- {id: R-flow-bag-walls, carried: partly, fields: [BagWall.in_, BagWall.plan, BagWall.height, BagWall.material],
+  prototypes: [breda-bottle], note: 'Revision 1: the regions a bag wall divides can''t be named (fa-46,
+    fa-56)'}
+- {id: R-flow-between-chambers, carried: 'yes', fields: [Wall.between, Opening.in_, Opening.joins], prototypes: [
+    kitade-tojilo, hollyweird]}
+- {id: R-flow-exit-flues, carried: 'yes', fields: [Opening.joins, Opening.pattern, Damper.at], prototypes: [
+    breda-bottle]}
+- {id: R-flow-exit-path, carried: partly, fields: [Flue.form, Flue.joins, Flue.width, Flue.length], prototypes: [
+    hollyweird], note: the path is the chain of joins; its turns aren't described}
+- {id: R-flow-dampers, carried: 'yes', fields: [Damper.form, Damper.at, Damper.width, Damper.states],
+  prototypes: [breda-bottle]}
+- {id: R-flow-several-paths, carried: 'yes', fields: [Design.parts, Chimney.rises_from, Flue.joins]}
+- {id: R-flow-draft-kind, carried: 'yes', fields: [Firing.draft], prototypes: [kitade-tojilo, hollyweird,
+    breda-bottle]}
+- {id: R-chimney-place, carried: 'yes', fields: [Chimney.rises_from, Chimney.stands, Chimney.x_centre,
+    Chimney.y_centre, Chimney.z_foot], prototypes: [hollyweird, breda-bottle]}
+- {id: R-chimney-base-and-datum, carried: 'yes', fields: [Chimney.z_foot, Chimney.z_top], prototypes: [
+    kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-chimney-partial, carried: 'yes', fields: [Chimney.sections, ChimneySection.width, ChimneySection.depth,
+    ChimneySection.diameter], prototypes: [kitade-tojilo, hollyweird]}
+- {id: R-chimney-height-band, carried: 'yes', fields: [Chimney.z_top, Valued.least, Sourced.readings]}
+- {id: R-chimney-profile, carried: 'yes', fields: [Chimney.sections, ChimneySection.z, Chimney.profile,
+    Chimney.walls], prototypes: [breda-bottle], note: 'Revision 1: a chimney''s walls are linings by face
+    and by height, so pipe over brick is two linings (fa-54)'}
+- {id: R-linings-per-part, carried: 'yes', fields: [Chamber.walls, Roof.lining, Floor.lining, Wall.lining,
+    Firebox.walls, Opening.lining, Chimney.walls], prototypes: [kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-linings-by-height, carried: 'yes', fields: [Lining.z_from, Lining.z_to, Lining.faces], prototypes: [
+    hollyweird]}
+- {id: R-linings-outside-and-earth, carried: partly, fields: [Layer.material, Layer.library, Layer.construction,
+    Restraint.by], note: 'any layer outside the hot face, earth and plaster included; earth against a
+    wall and a hillside as a backing aren''t tried'}
+- {id: R-linings-construction, carried: 'yes', fields: [Layer.construction, Layer.material, Layer.library],
+  prototypes: [hollyweird]}
+- {id: R-heat-burners, carried: 'yes', fields: [Burners.fires, Burners.count, Burners.model, Burners.rating,
+    Burners.ports, Burners.type, Burners.supply, GasSupply.form], note: 'burners in pairs stacked in a
+    block, and which properties the engine chooses, aren''t fields yet. Revision 1: burners'' type, count,
+    model or rating, ports, fuel and supply (cylinders, tank, line), on_from; reduction is the firing''s
+    atmosphere (fa-9, fa-57)'}
+- {id: R-heat-elements, carried: 'yes', fields: [Elements.in_, Elements.power, Elements.count, Elements.supply,
+    Elements.off_above], note: 'the walls'' tie-back to the frame isn''t a field yet. Revision 1: elements
+    in walls and floor, their supply (voltage, phase, breaker) and hand-over (off_above) (fa-9, fa-57)'}
+- {id: R-heat-oil-drip, carried: partly, fields: [OilDrip.in_, OilDrip.count, OilDrip.plates, OilDrip.plate_spacing,
+    OilDrip.slope, OilDrip.feed, OilDrip.overlap, OilDrip.rate], note: 'Revision 3: the plates'' overlap
+    and the feed (its drum, valves and head, OilFeed.z_head) are fields'}
+- {id: R-heat-several-sources, carried: 'yes', fields: [Design.parts, Fuel.burns_in, Stage.fires]}
+- {id: R-firing-stages, carried: 'yes', fields: [Firing.stages, Stage.after, Stage.brings_up, Stage.fires,
+    Stage.stoked_through, Stage.duration], prototypes: [kitade-tojilo, breda-bottle]}
+- {id: R-firing-targets, carried: partly, fields: [Firing.targets, Target.zone, Target.position, Target.cone,
+    Target.temperature, Target.hold, Target.purpose], prototypes: [kitade-tojilo, hollyweird, breda-bottle],
+  note: 'Revision 1: a target''s position (''by the firebox'', ''at the rear'') is the book''s words (fa-56)'}
+- {id: R-firing-logs, carried: partly, fields: [Firing.log, LogEntry.when, LogEntry.temperature, LogEntry.sets],
+  note: reduction and oxidation phases and salt or soda additions are words (says) only}
+- {id: R-firing-fuel, carried: partly, fields: [Firing.fuel, FuelUse.amount, FuelUse.rate, FuelUse.stage,
+    Fuel.form, Fuel.species, Site.wood], prototypes: [breda-bottle], note: 'per side and moisture as printed,
+    and coal grades, aren''t fields yet'}
+- {id: R-firing-setting, carried: 'yes', fields: [Firing.settings, Setting.chamber, Setting.says, Setting.mass],
+  prototypes: [hollyweird, breda-bottle]}
+- {id: R-firing-observations, carried: 'yes', fields: [Firing.observations, Observation.about, Observation.when,
+    Observation.says], prototypes: [kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-other-moving-parts, carried: 'yes', fields: [Moving.moves, Moving.runs_on, Moving.width, Moving.length,
+    Moving.form, Moving.carriers], note: 'untried on Kaneko''s cart and Tasmania''s box. Revision 1: a
+    moving part''s form, carriers and rating; the translator reads cars, hung doors and lids (fa-38, fa-57)'}
+- {id: R-other-what-holds-it, carried: 'yes', fields: [Restraint.holds, Restraint.by, Restraint.size],
+  prototypes: [kitade-tojilo, hollyweird, breda-bottle]}
+- {id: R-other-site-separate, carried: 'yes', fields: [Design.site, Site.ambient, Site.elevation, Site.natural_gas_price,
+    Site.budget]}

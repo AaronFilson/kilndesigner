@@ -1,0 +1,90 @@
+# The owner's kiln, the PNW hybrid cross-draft, loaded on a car that rolls out through the front wall
+# instead of a bricked door, its eight burners moved to the right-hand wall (g8-7): a user's design
+# that follows pnw-hybrid-crossdraft (beside it), drops the door with its ports and spy holes, and
+# writes only what differs. The owner's loading is "a car or a plain door", the tool to price both.
+# Entered from its ledger (ledgers/c4/example-pnw-hybrid-crossdraft-car.tsv). Comments are pointers
+# only.
+schema: 2
+name: PNW hybrid cross-draft, cone 10, car
+mode: user
+follows:
+  design: pnw-hybrid-crossdraft
+  drop: [door, ports-left, ports-right, spy-top, spy-low]
+frame:
+  origin: on the centre line, at the inside face of the front wall (the car's end), at the floor's top
+  front: the car's end, the front wall, which rolls out with the car; the burners fire from the right-hand
+    side, so nothing is fired from an end
+  front_is: loading-end
+sources:
+  tool-car:
+    status: proposed
+    owner: car-or-door
+    run: 'the tool''s car version of the owner''s kiln, priced beside the bricked door, built 2026-10-28
+      and rebuilt 2026-10-30 with the owner''s answers: the car rolls out through the front wall, its end
+      that wall, and the eight burners fire through the right-hand wall'
+  tool-flue:
+    status: proposed
+    run: 'the tool''s cross-draft for the car version, built 2026-10-28 and rebuilt 2026-10-30: the exit
+      flue at the back, the burners firing through the right-hand wall'
+answers:
+  car-or-door: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'Loading: a car or a
+      plain door. This is open and depends on the budget, so the tool has to price both and compare them.',
+    kind: instruction}
+parts:
+  chamber:
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: {src: tool-car, value: car}
+      lining:
+        layers:
+        - material: {src: tool-lining, value: JM 26 insulating firebrick}
+          library: {src: tool-lining, value: ifb-jm26, ledger: [example-pnw-hybrid-crossdraft-car#24]}
+          thickness: {src: tool-lining, value: 4.5 in, ledger: [example-pnw-hybrid-crossdraft-car#25]}
+        - material: {src: tool-lining, value: K-23 insulating firebrick}
+          library: {src: tool-lining, value: ifb-k23, ledger: [example-pnw-hybrid-crossdraft-car#26]}
+          thickness: {src: tool-lining, value: 2.5 in, ledger: [example-pnw-hybrid-crossdraft-car#27]}
+  car:
+    says: the car carries the floor and the setting, and its end is the front wall; the side walls, the
+      back and the arch stay
+    source: {src: tool-car, findings: [g8-7], ledger: [example-pnw-hybrid-crossdraft-car#17, example-pnw-hybrid-crossdraft-car#52]}
+    kind: moving
+    form: {status: owner, owner: car-or-door, value: car, ledger: [example-pnw-hybrid-crossdraft-car#16]}
+    moves: [chamber.floor, chamber.front]
+    runs_on:
+      not_given: {kind: undecided, says: 'the car''s wheels, rails and seal: no source sizes them, and the
+          owner hasn''t given them; nor the deck''s height above the ground'}
+      ledger: [example-pnw-hybrid-crossdraft-car#54, example-pnw-hybrid-crossdraft-car#84]
+      question: stand
+  burners:
+    says: the owner's eight venturi burners, firing through ports in the right-hand wall, the car's end
+      carrying none
+    source: {status: owner, owner: burners-eight}
+    mount:
+      not_given: {kind: undecided, says: 'the owner''s removable rack of welded steel holds the burners at
+          the bricked door''s ports; through the right-hand wall their mounting isn''t said'}
+    ports: [ports-car]
+  ports-car:
+    says: the eight burner ports, spread along the right-hand wall by the tool
+    source: {src: tool-car, findings: [g8-7]}
+    kind: opening
+    role: {src: tool-car, value: burner-port}
+    in:
+      part: chamber
+      face: right
+      source: {src: tool-car, ledger: [example-pnw-hybrid-crossdraft-car#41]}
+    joins: [outside, chamber]
+    count:
+      status: owner
+      owner: burners-eight
+      derive:
+        expr: n
+        inputs: {n: burners.count}
+        rule: one port a burner
+questions:
+  ring: {ask: 'The bricked door''s arched head: its brick ring, taken as one 4½ in ring (9 in of wedges is the
+      other standard). The car version has no door, so the answer is the bricked door''s and the budget''s.',
+    record: the owner (oq-95)}
+  spy-holes: {ask: 'Where do the car version''s spy holes go? The owner''s answer puts them in the bricked
+      door, low between its burner columns and one a course under its head; the car has no door.', record: the
+      owner (the spy holes' answer of 2026-10-30 is for the bricked door)}

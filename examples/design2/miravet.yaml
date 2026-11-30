@@ -1,0 +1,719 @@
+# The Miravet medieval kiln, Catalonia, Spain, and the new one built to its design (Olsen, The Kiln
+# Book, 4th ed., pp.157–160, Figs 6-19 to 6-27), in the design format of ADR 0018, revision 3.
+# Re-entered (Part C, 2026-11-23) from its fact ledger, ledgers/p1/miravet.tsv: each value cites its
+# row. Comments are pointers only; the record is the data.
+schema: 2
+name: Miravet medieval kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.157–160
+  figures: [Fig 6-19, Fig 6-20, Fig 6-21, Fig 6-22, Fig 6-23, Fig 6-24, Fig 6-25, Fig 6-26, Fig 6-27]
+  kiln: miravet
+  built: {status: printed, page: p.158, printed: 'The old-style medieval kiln can be found in a few folk-pottery areas
+      in Spain such as the village of Miravet in Catalonia', value: 'a medieval kiln, Miravet, Catalonia, Spain', ledger: [
+      miravet#1]}
+frame:
+  origin: On the kiln's centre line (y = 0), at the chamber's front inside face, over the sub-chamber's front
+    where the firebox cube joins it (x = 0), at the top of the chamber's raised floor (z = 0), the drawn ground at
+    the far left of Fig 6-19's inset.
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The firebox cube''s mouth (FIREBOX MOUTH): the fire passes from the firebox into the sub-chamber,
+    up through the 35 floor flues into the domed chamber and out through the dome''s flues.'
+  front_is: stoking-side
+  book_names:
+  - book: Fig 6-19's firebox cube, FIREBOX MOUTH on its face at the drawing's front left
+    frame: front (−x), the stoking side
+    source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the FIREBOX MOUTH in the firebox cube''s front face,
+        the cube in front of the sub-chamber', ledger: [miravet#6]}
+datums:
+  floor:
+    axis: z
+    is: the top of the chamber's raised floor
+    at: origin
+    source: {status: printed, page: p.158, figure: Fig 6-19, printed: RAISED FLOOR, ledger: ['miravet#162']}
+  low-floor:
+    axis: z
+    is: the floor of the firebox cube and the sub-chamber
+    at:
+      from: floor
+      by:
+        status: drawing
+        page: p.158
+        figure: Fig 6-19
+        drawn: 'the firebox cube''s top drawn level with the raised floor''s top within the sketch''s precision (the
+          offsets about a pen line wide, in opposite directions), its 8'' (overall, not marked I.D.) down to its floor;
+          the firebox''s and the sub-chamber''s floors meet at one level at the shared corner, whose vertical spans the
+          same height as the printed 8'' (B5-27)'
+        derive:
+          expr: -h
+          inputs:
+            h: {value: 8 ft, status: printed, page: p.158, figure: Fig 6-19, printed: 8', reason: 'the firebox cube''s
+                height: its extension lines meet the cube''s top-left and bottom-left corners', findings: [g4-26], ledger: [
+                miravet#68]}
+        ledger: [miravet#95]
+    source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the firebox cube and the sub-chamber drawn on one
+        floor under the chamber, findings: [g4-26], ledger: ['miravet#163']}
+  springline:
+    axis: z
+    is: where the dome starts, its lower edge at the chamber's corners
+    at: {from: floor, by: {status: printed, page: p.158, figure: Fig 6-19, printed: 6', reason: the 6' arrow ends at the
+          dome's lower edge, value: 6 ft, findings: [g4-26], ledger: [miravet#11]}}
+    source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the 6'' printed inside the chamber, up to the
+        dome''s lower edge', ledger: ['miravet#164']}
+  ground-level:
+    axis: z
+    is: 'the inset''s GROUND LEVEL beside the chamber: at the raised floor''s top at the far left, up to about a fifth of
+      the chamber''s drawn height at its right wall'
+    at:
+      from: floor
+      by:
+        status: drawing
+        page: p.158
+        figure: Fig 6-19
+        drawn: 'the inset''s GROUND LEVEL meets the chamber''s right wall a little above the raised floor''s top, and is
+          drawn near the floor''s top at the far left; the inset prints no dimension'
+        derive:
+          expr: (c - f) * k
+          inputs:
+            c: dome.z_crown
+            f: floor
+            k: {least: '0', most: '0.2', status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the ground line from the
+                raised floor''s top up to about a fifth of the chamber''s drawn height, its crown''s', ledger: ['miravet#165']}
+        ledger: [miravet#22]
+    source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the lower cubes, the sub-chamber and the firebox,
+        below the inset''s ground level', ledger: ['miravet#166']}
+parts:
+  chamber:
+    says: the domed ware chamber, the upper of the three equal cubes, over the sub-chamber
+    source: {status: printed, page: p.158, printed: 'The kiln is based on three equal-sized cubes, joined to form the
+        chamber, sub-chamber and firebox', ledger: [miravet#3]}
+    kind: chamber
+    plan: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the cube''s square plan, 8 ft inside each way', value: rectangle,
+      ledger: [miravet#9]}
+    length: {status: printed, page: p.158, figure: Fig 6-19, printed: 8', reason: 'along the cube''s side; not marked I.D.
+        (the lower cubes are): inside, as theirs, by p.158''s "three equal-sized cubes" (P5-p1-22)', faces: inside, value: 8 ft,
+      ledger: [miravet#7]}
+    width: {status: printed, page: p.158, figure: Fig 6-19, printed: 8', reason: 'along the cube''s front; not marked I.D.
+        (the lower cubes are): inside, as theirs, by p.158''s "three equal-sized cubes" (P5-p1-22)', faces: inside, value: 8 ft,
+      ledger: [miravet#8]}
+    x_from: origin
+    y_centre: {from: origin, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the three cubes drawn in
+          line, ledger: [miravet#10]}}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {status: printed, page: p.158, figure: Fig 6-19, printed: RAISED FLOOR,
+            reason: drawn level on top, ledger: [miravet#27]}}
+      surface: {status: printed, page: p.158, printed: less the thickness of the floor arch, value: arched, findings: [
+          g4-adv-4], ledger: [miravet#28]}
+      face: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the raised floor drawn level on top and arched
+          beneath, value: underside, findings: [g4-adv-4], ledger: [miravet#129]}
+      z_springing:
+        not_given: {kind: not-printed, says: 'the floor arch''s thickness toward the walls isn''t printed, only its
+            13–15 in at the centre'}
+        source: {status: printed, page: p.158, figure: Fig 6-19, printed: FLOOR 13-15" THICK AT CENTER, ledger: [miravet#30]}
+      rise:
+        not_given: {kind: not-printed, says: the floor arch's rise under the raised floor isn't printed}
+        ledger: [miravet#31]
+      z_crown:
+        from: floor
+        by: {status: printed, page: p.158, figure: Fig 6-19, printed: FLOOR 13-15" THICK AT CENTER, reason: 'the arch''s
+            underside at its centre, under the level top', least: -15 in, most: -13 in, ledger: [miravet#29]}
+      below: {status: printed, page: p.158, printed: 'The lower sub-chamber is also a cube', reason: 'the floor an arch
+          over the sub-chamber, which is stacked and fired (pp.158–159)', value: sub-chamber, findings: [g4-adv-4], ledger: [
+          miravet#33]}
+      lining:
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the floor''s brick isn''t named; the record takes it as the walls''
+                medium-duty firebrick, on no rule, borrowed value or answer'}
+            ledger: [miravet#32]
+          thickness: {status: printed, page: p.158, figure: Fig 6-19, printed: FLOOR 13-15" THICK AT CENTER, reason: 'at
+              its centre, the arch''s crown; its thickness toward the walls isn''t printed', least: 13 in, most: 15 in,
+            basis: printed-range, findings: [g4-adv-4], ledger: [miravet#29]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: floor, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the walls rise from the raised
+              floor, ledger: [miravet#154]}}
+        z_to:
+          not_given: {kind: not-printed, says: 'the walls rise to the dome''s edge: at the springline (6 ft) at the corners,
+              nearly to the crown at their middles'}
+          source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the cut walls rising above the dome''s springing
+              nearly to its crown'}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'the book names no brick for Miravet; p.18''s intermediate brick is for kilns of ''a moderate condition of temperature range'', ''For a potter who works in the range of cone 10'', and no cone or top temperature is given for this kiln''s walls to meet it (R4-1: a rule whose condition the kiln doesn''t meet is no basis)'}, ledger: [miravet#25]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [miravet#26]}
+          thickness: {status: printed, page: p.158, figure: Fig 6-19, printed: KILN WALLS 3-4' THICK - PARTIALLY BURIED,
+            least: 36 in, most: 48 in, basis: printed-range, findings: [g4-25], ledger: [miravet#20]}
+    holds: {status: printed, page: p.159, printed: hundreds can be stuffed into the kiln chamber and sub-chamber, value: ware,
+      ledger: [miravet#115]}
+  sub-chamber:
+    says: the lower sub-chamber under the chamber's floor arch, holding the inlet flues, stacked with pots and fired
+    source: {status: printed, page: p.158, printed: 'The lower sub-chamber is also a cube, less the thickness of the
+        floor arch', findings: [g4-adv-4], ledger: [miravet#89]}
+    kind: chamber
+    plan: {status: printed, page: p.158, printed: three equal-sized cubes, value: rectangle, ledger: [miravet#130]}
+    length: {status: printed, page: p.158, printed: 'The kiln is based on three equal-sized cubes', reason: 'one of the
+        three equal cubes: its plan the chamber''s', same_as: chamber.length, faces: inside, ledger: [miravet#93]}
+    width: {status: printed, page: p.158, printed: 'joined to form the chamber, sub-chamber and firebox', reason: 'one of
+        the three equal cubes: its plan the chamber''s', same_as: chamber.width, faces: inside, ledger: [miravet#94]}
+    x_from: {from: chamber.front, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'under the chamber cube,
+          the firebox cube in front of it', ledger: [miravet#158]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the three cubes drawn in line,
+        ledger: [miravet#10]}}
+    floor:
+      stretches:
+        floor: {z: low-floor, z_end: low-floor, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the inset''s
+              one bottom line under FIREBOX and STACKING, under the CHAMBER', ledger: [miravet#73, miravet#90]}}
+      surface: {not_given: {kind: not-printed, says: the sub-chamber's floor isn't described}}
+      below: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'under the inset''s ground level, partly buried',
+        value: ground, ledger: [miravet#98]}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: pp.158–159 don't describe the sub-chamber's floor}
+          ledger: [miravet#97]
+    walls:
+      buried:
+        faces: [all]
+        z_from: {from: low-floor, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the sub-chamber's walls
+              from its floor, ledger: [miravet#155]}}
+        z_to: {from: chamber.floor.z_springing, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+              sub-chamber''s walls up to the floor arch', ledger: [miravet#156]}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'the book names no brick for Miravet; p.18''s intermediate brick is for kilns of ''a moderate condition of temperature range'', ''For a potter who works in the range of cone 10'', and no cone or top temperature is given for this kiln''s walls to meet it (R4-1: a rule whose condition the kiln doesn''t meet is no basis)'}, ledger: [miravet#25]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [miravet#26]}
+          thickness:
+            readings:
+            - {id: note, status: printed, page: p.158, figure: Fig 6-19, printed: KILN WALLS 3-4' THICK - PARTIALLY BURIED,
+              reason: 'the figure''s free-standing note, no leader to any wall, read to cover the lower cubes'' walls,
+                whose buried part lies below the inset''s ground level', least: 36 in, most: 48 in, ledger: [miravet#23]}
+            - id: apart
+              not_given: {kind: not-printed, says: 'the note has no leader; the lower cubes'' walls aren''t sized apart'}
+              ledger: [miravet#127]
+            question: walls-note
+        backing:
+          by: {status: printed, page: p.158, figure: Fig 6-19, printed: PARTIALLY BURIED, value: earth, ledger: [miravet#21]}
+    holds: {status: printed, page: p.158, printed: 'which was used for stacking pots', reason: 'stacked with pots and
+        fired, a target pot on its bagwall (p.159)', value: ware-and-fire, findings: [g4-adv-4], ledger: [miravet#92]}
+  sub-roof:
+    says: the sub-chamber's ceiling, the chamber's floor arch
+    source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the raised floor drawn arched beneath, the inset''s
+        FIREBOX STACKING under the CHAMBER', findings: [g4-adv-4], ledger: [miravet#144]}
+    kind: roof
+    over: [sub-chamber]
+    form: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the raised floor drawn arched beneath, over the
+        sub-chamber', value: floor-above, findings: [g4-adv-4], ledger: [miravet#131]}
+    floor_of: chamber
+    lining:
+      not_given: {kind: not-printed, says: the chamber's floor arch is its lining}
+  bag-wall:
+    says: the sub-chamber's bag wall at the firebox, on which target pots are set
+    source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the inset''s wall between the firebox mouth and the
+        sub-chamber''s stacking', ledger: [miravet#145]}
+    kind: bag-wall
+    in: sub-chamber
+    plan: {status: printed, page: p.158, figure: Fig 6-19, printed: FIREBOX BAGWALL, reason: 'drawn as a straight wall
+        across the inset''s section', value: straight, ledger: [miravet#84]}
+    runs: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the inset''s bag wall drawn across the section,
+        between the firebox mouth and the stacking', value: across, ledger: [miravet#132]}
+    x_from: {from: chamber.front, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the inset''s FIREBOX
+          BAGWALL between FIREBOX MOUTH and FIREBOX STACKING, at the sub-chamber''s front', ledger: [miravet#85]}}
+    height:
+      not_given: {kind: drawn-unsized, says: 'bag wall''s height is drawn without dimensions', page: p.158, figure: Fig 6-19}
+      ledger: [miravet#86]
+    thickness:
+      not_given: {kind: drawn-unsized, says: 'bag wall''s thickness is drawn without dimensions', page: p.158, figure: Fig 6-19}
+      ledger: [miravet#87]
+  dome:
+    says: the dome over the chamber cube, its main flue and four corner flues
+    source: {status: printed, page: p.158, figure: Fig 6-19, printed: DOME, ledger: [miravet#146]}
+    kind: roof
+    over: [chamber]
+    form: {status: printed, page: p.158, printed: A kiln-chamber cube with a domed roof, value: dome, ledger: [miravet#14]}
+    profile:
+      name: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'its lower edge an oval whose four extreme points
+          stand at the chamber''s four corners, where the corner flues are drawn, spanning about the full corner-to-corner
+          width; no squinch, pendentive or corbel; the cut walls rise above the springing nearly to the crown: a dome on
+          the circle through the corners', value: sail-dome, ledger: [miravet#16]}
+    springings:
+      front: {face: front, z: {from: springline, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+              dome''s lower edge at the corners, 6 ft up', ledger: [miravet#159]}}, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+            dome''s lower edge on the four walls', ledger: [miravet#15]}}
+      back: {face: back, z: {from: springline, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+              dome''s lower edge at the corners, 6 ft up', ledger: [miravet#159]}}, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+            dome''s lower edge on the four walls', ledger: [miravet#15]}}
+      left: {face: left, z: {from: springline, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+              dome''s lower edge at the corners, 6 ft up', ledger: [miravet#159]}}, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+            dome''s lower edge on the four walls', ledger: [miravet#15]}}
+      right: {face: right, z: {from: springline, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+              dome''s lower edge at the corners, 6 ft up', ledger: [miravet#159]}}, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+            dome''s lower edge on the four walls', ledger: [miravet#15]}}
+    rise:
+      derive: {expr: c - s, inputs: {c: dome.z_crown, s: springline}}
+      reason: 9 ft to the crown less 6 ft to the dome's start
+      ledger: [miravet#13]
+    z_crown: {from: floor, by: {status: printed, page: p.158, figure: Fig 6-19, printed: 9', reason: to the main flue at
+          the crown, value: 9 ft, findings: [g4-26], ledger: [miravet#12]}}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the dome''s brick isn''t named; the record takes it as the walls'' medium-duty
+              firebrick, on no rule, borrowed value or answer'}
+          ledger: [miravet#18]
+        thickness:
+          not_given: {kind: not-printed, says: 'not printed, and Fig 6-25 doesn''t show the dome''s depth; p.296 prints
+              arch thicknesses of 4½ in, 6¾ in or 9 in and over, and nothing picks one for this dome', candidates: [
+              4.5 in, 6.75 in, 9 in]}
+          ledger: [miravet#17]
+  holds-walls:
+    source: {status: printed, page: p.158, figure: Fig 6-19, printed: KILN WALLS 3-4' THICK, ledger: [miravet#147]}
+    kind: restraint
+    holds: [dome]
+    by:
+      not_given: {kind: not-printed, says: 'what holds the dome''s thrust isn''t printed: the walls are 3–4 ft thick and
+          partly buried (Fig 6-19), and the record''s reading that they hold it, as p.45''s early domes'' thick walls did,
+          quotes no rule of p.45 with its condition (R4-1)'}
+      ledger: [miravet#19]
+  firebox:
+    says: the firebox cube in front of the sub-chamber, the firing chamber and ash pit in one, with no grate
+    source: {status: printed, page: p.158, printed: 'is the firebox cube, which acts as the firing chamber and ash [pit]
+        all in one', findings: [g4-adv-4], ledger: [miravet#63]}
+    kind: firebox
+    fires: [sub-chamber]
+    field_sources: {fires: {status: printed, page: p.158, printed: 'In front of the sub-chamber, which was used for stacking
+          pots, is the firebox cube, which acts as the firing chamber', ledger: [miravet#75]}}
+    role: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the kiln's one firebox, value: main, ledger: [miravet#133]}
+    lies: {status: printed, page: p.158, printed: 'In front of the sub-chamber, which was used for stacking pots, is the
+        firebox cube', value: outside, ledger: [miravet#62]}
+    axis: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the FIREBOX MOUTH in its front face: its length runs
+        back from the mouth, along x', value: along, ledger: [miravet#67]}
+    stoking:
+      faces: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the FIREBOX MOUTH in its front face, value: [front],
+        findings: [g4-adv-1], ledger: [miravet#74]}
+    length: {status: printed, page: p.158, figure: Fig 6-19, printed: 8' I.D., reason: along its side face to the raised
+        floor, faces: inside, value: 8 ft, findings: [g4-22], ledger: [miravet#65]}
+    width: {status: printed, page: p.158, figure: Fig 6-19, printed: 8' I.D., reason: 'along its bottom front edge, the
+        mouth''s face', faces: inside, value: 8 ft, findings: [g4-22], ledger: [miravet#66]}
+    x_from: {from: chamber.front, by: {derive: {expr: -l, inputs: {l: firebox.length}}, reason: 'joined to the sub-chamber''s
+          front, its inside length in front of it'}}
+    y_centre: {from: origin, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the three cubes drawn in line,
+        ledger: [miravet#10]}}
+    z_floor: {from: low-floor, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the inset''s one bottom
+          line under FIREBOX and STACKING', findings: [g4-26], ledger: [miravet#73]}}
+    roof:
+      form: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'an arch drawn across its front face, a hatched band
+          over a curved intrados', value: vault, findings: [g4-24], ledger: [miravet#70]}
+      source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the arch drawn across the cube''s front face, from its
+          left wall to its right', ledger: ['miravet#167']}
+      springings:
+        left:
+          face: left
+          z: {from: low-floor, by: {status: scaled, page: p.158, figure: Fig 6-19, against: low-floor, spread: 'the intrados
+                springs at about 58–62 % of the face''s height', least: 55.7 in, most: 59.5 in, findings: [g4-24], ledger: [
+                miravet#72]}}
+          source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the arch springing from the cube's left and right
+              walls, ledger: [miravet#71]}
+        right:
+          face: right
+          z: {from: firebox.roof.springings.left.z, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the arch
+                drawn symmetric across the face', ledger: [miravet#157]}}
+          source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the arch springing from the cube's left and right
+              walls, ledger: [miravet#71]}
+      z_crown: {from: low-floor, by: {status: printed, page: p.158, figure: Fig 6-19, printed: 6'6", reason: 'from the cube''s
+            floor to the underside of the arch drawn across its front face', value: 6.5 ft, findings: [g4-24], ledger: [
+            miravet#69]}}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: low-floor, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the cube's walls from its
+              floor, ledger: [miravet#155]}}
+        z_to: {from: firebox.roof.springings.left.z, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the
+              cube''s walls up to its arch''s springing', ledger: [miravet#157]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the firebox cube''s walls'' brick isn''t named'}
+          thickness:
+            readings:
+            - {id: note, status: printed, page: p.158, figure: Fig 6-19, printed: KILN WALLS 3-4' THICK, reason: 'the figure''s
+                free-standing note, no leader to any wall, read to cover the lower cubes'' walls', least: 36 in, most: 48
+                in, ledger: [miravet#128]}
+            - id: apart
+              not_given: {kind: not-printed, says: 'the note has no leader; the firebox cube''s walls aren''t sized apart'}
+              ledger: [miravet#24]
+            question: walls-note
+        backing:
+          by: {status: printed, page: p.158, figure: Fig 6-19, printed: PARTIALLY BURIED, value: earth, ledger: [miravet#21]}
+  mouth:
+    says: the firebox mouth, through which the firebox is stoked and takes its air (no grate)
+    source: {status: printed, page: p.158, figure: Fig 6-19, printed: FIREBOX MOUTH, findings: [g4-adv-1], ledger: [miravet#148]}
+    kind: opening
+    role: {status: printed, page: p.158, figure: Fig 6-19, printed: MOUTH, value: mouth, findings: [g4-adv-1], ledger: [
+        miravet#76]}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: on the firebox cube's
+          front face, ledger: ['miravet#168']}}
+    joins: [outside, firebox]
+    shape: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'two straight jambs under a rounded, semicircular-looking
+        head, in oblique projection', value: round-head, findings: [g4-adv-1], ledger: [miravet#77]}
+    width: {status: printed, page: p.158, figure: Fig 6-19, printed: 18", reason: along the sill between the jambs' feet,
+      faces: clear, value: 18 in, findings: [g4-adv-1], ledger: [miravet#78]}
+    height: {status: printed, page: p.158, figure: Fig 6-19, printed: 27", reason: from the sill to the crown of the head,
+      faces: clear, value: 27 in, findings: [g4-adv-1], ledger: [miravet#79]}
+    count: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the one firebox mouth, value: 1, ledger: [miravet#83]}
+    z_point: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the 3'' runs from the mouth''s sill line down to the
+        cube''s floor', value: foot, findings: [g4-24], ledger: [miravet#134]}
+    z: {from: low-floor, by: {status: printed, page: p.158, figure: Fig 6-19, printed: 3', value: 3 ft, findings: [g4-24],
+        ledger: [miravet#80]}}
+    behaviour: {status: inferred, evidence: [mouth.count, firebox.stoking], reason: 'no grate was used (p.158) and no other
+        opening into the firebox is drawn: its mouth takes the wood and the air; the book doesn''t say it is covered',
+      value: open-while-firing, ledger: [miravet#82]}
+    field_sources: {"joins": {"status": "printed", "page": "p.158", "figure": "Fig 6-19", "printed": "FIREBOX MOUTH", "ledger": ["miravet#170"]}}
+  floor-flues:
+    says: the 35 floor flues through the floor arch, from the sub-chamber into the chamber
+    source: {status: printed, page: p.158, figure: Fig 6-19, printed: ALL FLOOR FLUES 6" X 6" (35 Total), ledger: [miravet#149]}
+    kind: opening
+    role: {status: printed, page: p.158, printed: containing the inlet flues, value: inlet-flue, ledger: [miravet#135]}
+    in: {part: chamber, face: floor, source: {status: printed, page: p.158, printed: 'The lower sub-chamber is also a cube,
+          less the thickness of the floor arch, containing the inlet flues', reason: 'drawn as dots over the floor and slots
+          along the walls', ledger: [miravet#39, miravet#91]}}
+    joins: [sub-chamber, chamber]
+    field_sources: {joins: {status: printed, page: p.158, printed: containing the inlet flues, reason: 'the floor flues
+          from the sub-chamber up through the floor arch into the chamber', ledger: [miravet#39]}}
+    shape: {status: printed, page: p.158, figure: Fig 6-19, printed: 6" X 6", value: rectangle, ledger: [miravet#37]}
+    width: {status: printed, page: p.158, figure: Fig 6-19, printed: ALL FLOOR FLUES 6", faces: clear, value: 6 in, ledger: [
+        miravet#35]}
+    length: {status: printed, page: p.158, figure: Fig 6-19, printed: X 6", faces: clear, value: 6 in, ledger: [miravet#36]}
+    count: {status: printed, page: p.158, figure: Fig 6-19, printed: (35 Total), value: 35, ledger: [miravet#34]}
+    x:
+      not_given: {kind: drawn-unsized, says: 'drawn as dots over the floor and slots along the walls, no spacing printed;
+          Fig 6-24 shows flue holes in the old kiln''s chamber'}
+      source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'dots over the floor and slots along the walls',
+        ledger: [miravet#38]}
+  door:
+    says: the arched doorway in the chamber's wall on the firebox side
+    source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the DOOR drawn arched in the chamber cube''s wall, with
+        its inset section', ledger: [miravet#150]}
+    kind: opening
+    role: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'labelled DOOR, in the chamber''s wall on the firebox
+        side (the inset)', value: door, ledger: [miravet#55]}
+    in: {part: chamber, face: front, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'on the firebox side,
+          the inset''s door', ledger: ['miravet#169']}}
+    joins: [outside, chamber]
+    shape: {status: drawing, page: p.158, figure: Fig 6-19, drawn: drawn arched, value: round-head, ledger: [miravet#56]}
+    width: {status: scaled, page: p.158, figure: Fig 6-19, against: chamber.width, spread: ±2½ in on about 33 in, faces: clear,
+      least: 30.5 in, most: 35.5 in, nominal: 33 in, nominal_why: the scaled reading's own centre, question: door, ledger: [
+        miravet#57]}
+    height:
+      readings:
+      - {id: six-ft, status: scaled, page: p.158, figure: Fig 6-19, against: springline, reason: 'the arch''s top to its foot
+          behind the near wall on the printed 6'' arrow, about 72–79 in (the recheck, zoom 5; the adjudicator read 65–75
+          in, P5-p1-20)', least: 72 in, most: 79 in, faces: clear, ledger: [miravet#58]}
+      - {id: nine-ft, status: scaled, page: p.158, figure: Fig 6-19, against: dome.z_crown, reason: 'the same height on the
+          printed 9'' arrow, about 45–50 in (the adjudicator, P5-p1-20): the two scales disagree', least: 45 in, most: 50 in,
+        faces: clear, ledger: [miravet#174]}
+      question: door
+    count: {status: drawing, page: p.158, figure: Fig 6-19, drawn: one door drawn, value: 1, ledger: [miravet#136]}
+    z_point: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the doorway standing on the raised floor', value: foot, ledger: [miravet#137]}
+    y:
+      not_given: {kind: drawn-unsized, says: 'drawn in the wall, not scaled along it'}
+      source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the doorway in the chamber's wall, ledger: [miravet#60]}
+    z: {from: floor, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the doorway on the raised floor; the
+          inset''s door at the chamber''s floor', ledger: [miravet#59]}}
+    closure:
+      not_given: {kind: not-printed, says: how the door is closed for a firing isn't given}
+      ledger: [miravet#61]
+    field_sources: {"joins": {"status": "drawing", "page": "p.158", "figure": "Fig 6-19", "drawn": "the DOOR drawn arched in the chamber cube's wall, with its inset section", "ledger": ["miravet#171"]}}
+  main-flue:
+    says: the dome's main flue at its crown, where target pots are watched
+    source: {status: printed, page: p.158, figure: Fig 6-19, printed: DOME MAIN FLUE 15" DIA., ledger: [miravet#151]}
+    kind: opening
+    role: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the dome's exit at its crown, value: exit-flue, ledger: [
+        miravet#42]}
+    in: {part: dome, face: crown, source: {status: printed, page: p.159, printed: the flue hole at the centre of the dome,
+        ledger: [miravet#41]}}
+    joins: [chamber, outside]
+    shape: {status: printed, page: p.158, figure: Fig 6-19, printed: DIA., value: circle, ledger: [miravet#138]}
+    diameter: {status: printed, page: p.158, figure: Fig 6-19, printed: 15" DIA., faces: clear, value: 15 in, ledger: [
+        miravet#40]}
+    count: {status: drawing, page: p.158, figure: Fig 6-19, drawn: the one main flue at the crown, value: 1, ledger: [miravet#139]}
+    y: {from: origin, source: {status: printed, page: p.159, printed: at the centre of the dome, ledger: [miravet#161]}}
+    behaviour: {status: drawing, page: p.159, figure: Fig 6-25, drawn: 'the caption: Target pots visible in the center dome
+        flue during firing in the new Miravet kiln', value: open-while-firing, ledger: [miravet#43]}
+    field_sources: {"joins": {"status": "printed", "page": "p.158", "figure": "Fig 6-19", "printed": "DOME MAIN FLUE 15\" DIA.", "ledger": ["miravet#172"]}}
+  corner-flues:
+    says: the dome's four corner flue holes, exit and temperature-control flues, damped, closed or unplugged as the
+      firing needs
+    source: {status: printed, page: p.158, figure: Fig 6-19, printed: CORNER FLUES 5", ledger: [miravet#152]}
+    kind: opening
+    role: {status: printed, page: p.158, printed: act as exit flues and as temperature control flues, value: exit-flue,
+      findings: [g4-21], ledger: [miravet#48]}
+    in: {part: dome, face: surface, source: {status: printed, page: p.158, printed: in the chamber dome, reason: 'drawn at
+          the chamber''s corners, where the dome''s edge passes through them', ledger: [miravet#46]}}
+    joins: [chamber, outside]
+    shape: {status: drawing, page: p.158, figure: Fig 6-19, drawn: drawn round, value: circle, ledger: [miravet#140]}
+    diameter: {status: printed, page: p.158, figure: Fig 6-19, printed: CORNER FLUES 5", faces: clear, value: 5 in, ledger: [
+        miravet#45]}
+    count: {status: printed, page: p.158, printed: The four corner flue holes, value: 4, ledger: [miravet#44]}
+    z_point: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the flues drawn rising from the dome''s edge at the
+        corners; which point of the hole is at the springing isn''t said', value: not-stated, ledger: [miravet#141]}
+    z: {from: springline, source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'at the dome''s lower edge,
+          whose four extreme points stand at the chamber''s corners', ledger: [miravet#160]}}
+    behaviour: {status: printed, page: p.158, printed: Damping or closing selected flues during the firing, value: set-by-states,
+      ledger: [miravet#49]}
+    closure: {status: printed, page: p.158, printed: a plug can be pulled out to draw the flames and heat to that section,
+      value: plug, ledger: [miravet#50]}
+    members:
+    - n: 1
+      says: the front right corner, closest to the firebox
+      x: {from: chamber.front, by: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'drawn against both walls at the
+            corner: its centre half its diameter in from each', derive: {expr: d / 2, inputs: {d: corner-flues.diameter}},
+          ledger: [miravet#47]}}
+      y: {from: chamber.right, by: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'drawn against both walls at the
+            corner: its centre half its diameter in from each', derive: {expr: d / 2, inputs: {d: corner-flues.diameter}},
+          ledger: [miravet#47]}}
+      states:
+      - when: {stage: long-wood}
+        open: {status: printed, page: p.159, printed: 'During the initial firing, the two flues at the front of the dome,
+            closest to the firebox, are closed', value: 0 %, findings: [g4-21], ledger: [miravet#51]}
+      - when: {stage: wood-chips}
+        open: {not_given: {kind: not-printed, says: '''heat can be channelled to the flues that are open'' (p.158): when
+            they are opened isn''t printed; the firer''s choice, no share printed (R4-6)', page: p.158},
+            findings: [g4-21], ledger: [miravet#52]}
+    - n: 2
+      says: the front left corner, closest to the firebox
+      x: {from: chamber.front, by: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'drawn against both walls at the
+            corner: its centre half its diameter in from each', derive: {expr: d / 2, inputs: {d: corner-flues.diameter}},
+          ledger: [miravet#47]}}
+      y: {from: chamber.left, by: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'drawn against both walls at the
+            corner: its centre half its diameter in from each', derive: {expr: -d / 2, inputs: {d: corner-flues.diameter}},
+          ledger: [miravet#47]}}
+      states:
+      - when: {stage: long-wood}
+        open: {status: printed, page: p.159, printed: 'During the initial firing, the two flues at the front of the dome,
+            closest to the firebox, are closed', value: 0 %, findings: [g4-21], ledger: [miravet#51]}
+      - when: {stage: wood-chips}
+        open: {not_given: {kind: not-printed, says: '''heat can be channelled to the flues that are open'' (p.158): when
+            they are opened isn''t printed; the firer''s choice, no share printed (R4-6)', page: p.158},
+            findings: [g4-21], ledger: [miravet#52]}
+    - n: 3
+      says: the back right corner
+      x: {from: chamber.back, by: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'drawn against both walls at the
+            corner: its centre half its diameter in from each', derive: {expr: -d / 2, inputs: {d: corner-flues.diameter}},
+          ledger: [miravet#47]}}
+      y: {from: chamber.right, by: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'drawn against both walls at the
+            corner: its centre half its diameter in from each', derive: {expr: d / 2, inputs: {d: corner-flues.diameter}},
+          ledger: [miravet#47]}}
+      states:
+      - when: {stage: long-wood}
+        open: {status: inferred, evidence: [corner-flues.members], reason: 'open in the initial firing, implied: p.159
+            closes only the front two, and p.158 sends the heat to the open flues (a point, R4-6)', value: 100 %,
+          findings: [g4-21], ledger: [miravet#54]}
+      - when: {stage: wood-chips}
+        open: {not_given: {kind: not-printed, says: '''heat can be channelled to the flues that are open''
+            (p.158): nothing says the back pair stays open; the firer''s choice, no share printed (R4-6)', page: p.158},
+            findings: [g4-21], ledger: [miravet#53]}
+    - n: 4
+      says: the back left corner
+      x: {from: chamber.back, by: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'drawn against both walls at the
+            corner: its centre half its diameter in from each', derive: {expr: -d / 2, inputs: {d: corner-flues.diameter}},
+          ledger: [miravet#47]}}
+      y: {from: chamber.left, by: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'drawn against both walls at the
+            corner: its centre half its diameter in from each', derive: {expr: -d / 2, inputs: {d: corner-flues.diameter}},
+          ledger: [miravet#47]}}
+      states:
+      - when: {stage: long-wood}
+        open: {status: inferred, evidence: [corner-flues.members], reason: 'open in the initial firing, implied: p.159
+            closes only the front two, and p.158 sends the heat to the open flues (a point, R4-6)', value: 100 %,
+          findings: [g4-21], ledger: [miravet#54]}
+      - when: {stage: wood-chips}
+        open: {not_given: {kind: not-printed, says: '''heat can be channelled to the flues that are open''
+            (p.158): nothing says the back pair stays open; the firer''s choice, no share printed (R4-6)', page: p.158},
+            findings: [g4-21], ledger: [miravet#53]}
+    field_sources: {"joins": {"status": "printed", "page": "p.158", "figure": "Fig 6-19", "printed": "CORNER FLUES 5\"", "ledger": ["miravet#173"]}}
+  fuel:
+    says: long wood, then wood chips, with bundles, grass, slash and slats
+    source: {status: printed, page: pp.159–160, printed: Then the fuel is changed to wood chips, ledger: [miravet#153]}
+    kind: fuel
+    fuel: {status: printed, page: p.159, printed: Long pieces of wood, value: wood, ledger: [miravet#111]}
+    burns_in: [firebox]
+    form: {status: printed, page: pp.159–160, printed: 'Supplementary fuels include bundles of wood, grass, slash (debris
+        resulting from the fe[lling] of trees) and thin slats of wood', value: 'bundles of wood, grass, slash (debris
+        from the felling of trees) and thin slats of wood', ledger: [miravet#109]}
+    species:
+      not_given: {kind: not-printed, says: pp.157–160 don't name the wood}
+      ledger: [miravet#112]
+firing:
+  draft:
+    named: 'Fig. 6-19: Diagram of the Miravet medieval updraft kiln'
+    kinds: [up]
+    source: {status: printed, page: p.158, figure: Fig 6-19, printed: 'Fig. 6-19: Diagram of the Miravet medieval updraft
+        kiln', note: 'the text calls the domed cube "a perfectly proportioned downdraft chamber" (p.158), of its
+        proportions', ledger: [miravet#4, miravet#5]}
+  atmosphere:
+    not_given: {kind: not-printed, says: 'not said; time between stokings is left for oxidation, the fuel burning down
+        and clearing the atmosphere (p.160)'}
+  time: {status: printed, page: p.160, printed: 'The Miravet kilns fire in about 28 to 32 h[ours]', least: 28 h, most: 32
+      h, basis: printed-range, ledger: [miravet#99]}
+  runs:
+    new-kiln:
+      says: 'the firing of the new kiln of the same style, which pp.159–160 describe'
+      source: {status: printed, page: p.158, printed: In the new version of the same style of kiln, ledger: [miravet#2]}
+  typical: new-kiln
+  stages:
+    long-wood:
+      brings_up: [sub-chamber, chamber]
+      fires: [firebox]
+      stoked_through: [mouth]
+      stoking:
+        interval: {status: printed, page: p.159, printed: are stoked at about 4- to 5-minute intervals, least: 4 min, most: 5
+            min, basis: printed-range, ledger: [miravet#103]}
+      until: {event: sub-pot-darker}
+      says: the initial firing on long wood, until the glazed target pot in the sub-chamber turns darker than the pots
+        next to it
+      source: {status: printed, page: p.159, printed: 'Long pieces of wood, several armfuls at a time, are stoked', ledger: [
+          miravet#101]}
+    wood-chips:
+      after: long-wood
+      brings_up: [sub-chamber, chamber]
+      fires: [firebox]
+      stoked_through: [mouth]
+      until: {event: dome-pots-done}
+      says: wood chips to the end, until the target pots in the dome flues are done
+      source: {status: printed, page: p.159, printed: Then the fuel is changed to wood chips, ledger: [miravet#105]}
+  events:
+    sub-pot-darker:
+      says: the glazed target pot in the sub-chamber turns darker than the pots next to it, ending the long wood
+      source: {status: printed, page: p.159, printed: until the glazed target pot in the sub-chamber turns darker than the
+          pots next to it, ledger: [miravet#104]}
+    dome-pots-done:
+      says: the target pots in the dome flues are done, ending the firing
+      source: {status: printed, page: p.160, printed: The firing lasts until the target pots in the dome flues are 'done',
+        ledger: [miravet#110]}
+  targets:
+    top:
+      zone: chamber
+      temperature:
+        not_given: {kind: not-printed, says: 'pp.157–160 give Miravet no temperature or cone; the record borrowed Falcone''s
+            usual 1760 °F (at most 1922 °F, p.160) on the book''s "similar to the Miravet kiln", which says the kilns are
+            alike, not fired alike, and Falcone''s design isn''t beside this one', candidates: [1760 °F, 1922 °F]}
+        question: top
+        findings: [g4-23]
+        ledger: [miravet#119, miravet#120]
+  settings:
+    chamber:
+      chamber: chamber
+      says: {status: printed, page: pp.158–160, figure: 'Figs 6-25, 6-27', printed: 'In the new version of the same style
+          of kiln, [pots] are stacked one upon the other, until the kiln is plumb full. … Specially glazed pots, called
+          target pots, are placed … in a visible spot near the flue hole at the centre of the dome (Fig. 6-25).', value: 'pots
+          stacked one upon the other until the kiln is plumb full; a target pot in a visible spot near the flue hole at
+          the centre of the dome; setting pot stacks for larger works (the contemporary kiln); the ware named only as
+          pots and glazed target pots', ledger: [miravet#114, miravet#116, miravet#117, miravet#121]}
+      mass:
+        not_given: {kind: not-printed, says: the ware load beyond plumb full isn't given}
+        ledger: [miravet#118]
+    sub-chamber:
+      chamber: sub-chamber
+      says: {status: printed, page: p.159, printed: 'Specially glazed pots, called target pots, are placed on the
+          sub-chamber bagwall', value: a glazed target pot placed on the sub-chamber bagwall, ledger: [miravet#88]}
+  fuel:
+    long-wood:
+      fuel: fuel
+      stage: long-wood
+      rate: {status: printed, page: p.159, printed: several armfuls at a time, value: several armfuls at a time, ledger: [
+          miravet#102]}
+    wood-chips-first:
+      fuel: fuel
+      stage: wood-chips
+      count: {status: printed, page: p.159, printed: Six shovelfuls at a time are stoked, value: 6, ledger: [miravet#106]}
+      unit: {status: printed, page: p.159, printed: shovelfuls, value: shovelful, ledger: [miravet#142]}
+      per: {status: printed, page: p.159, printed: at a time, value: stoking, ledger: [miravet#143]}
+      interval:
+        not_given: {kind: not-printed, says: 'the time between stokings is the fuel''s, burning down and clearing the
+            atmosphere'}
+      rate: {status: printed, page: p.160, printed: 'Sufficient time between stokings m[ust be] allowed for oxidation',
+        value: sufficient time between stokings must be allowed for oxidation, ledger: [miravet#108]}
+    wood-chips-last:
+      fuel: fuel
+      stage: wood-chips
+      count: {status: printed, page: p.159, printed: slowly building up to 30 shovelfuls at the end of the firing, value: 30,
+        ledger: [miravet#107]}
+      unit: {status: printed, page: p.159, printed: 30 shovelfuls, value: shovelful, ledger: [miravet#142]}
+      per: {status: printed, page: p.159, printed: building up to 30 shovelfuls, value: stoking, ledger: [miravet#143]}
+      interval:
+        not_given: {kind: not-printed, says: 'the time between stokings is the fuel''s, burning down and clearing the
+            atmosphere'}
+  observations:
+    potters:
+      about: [long-wood, wood-chips]
+      says: {status: printed, page: p.160, printed: 'Firing times with this type of [kiln] vary from potter to potter',
+        value: firing times with this type of kiln vary from potter to potter, ledger: [miravet#100]}
+questions:
+  top:
+    ask: 'pp.157–160 give Miravet no temperature, cone or ware type; its firing ends on glazed target pots (pp.159–160),
+      the book''s only word on its ware. p.160 calls Falcone''s kiln "a primitive version of the style of kiln used in
+      the time when Pompeii was still a flourishing centre, and is similar to the Miravet kiln (see p.157)", usually
+      fired to 1760 °F, at most 1922 °F. On Breda you said 1760 °F "is very low for low-fire work and isn''t realistic
+      for earthenware" (§5); for Singh''s low-fire kiln a band below 2100 °F replaced Falcone''s 1760 °F (§4). Does
+      either reach Miravet, and with what top or band?'
+    meanwhile: none taken
+    record: 02-plan.md item 1 (g4-13's question, for Moveros, Niñodaguia and Miravet)
+    findings: [g4-23]
+  door:
+    ask: 'Fig 6-19 (p.158): how tall is the doorway? Scaled about 33 in wide (±2½ in on the 8''); its height about 72–79 in
+      on the printed 6'' and about 45–50 in on the 9'', which disagree (P5-p1-20).'
+    chooses: [door.height#six-ft, door.height#nine-ft]
+    meanwhile: none taken (the width's scaled band, 30.5–35.5 in, stands)
+    record: 11-09-26.md, for the user later
+  walls-note:
+    ask: 'Fig 6-19 (p.158) prints "KILN WALLS 3-4'' THICK - PARTIALLY BURIED" as a free-standing note with no leader. Does
+      the note cover the lower cubes'' walls, the firebox''s and the sub-chamber''s, or are they not given apart?'
+    chooses: ['sub-chamber.walls.buried.layers[0].thickness#note', 'sub-chamber.walls.buried.layers[0].thickness#apart',
+      'firebox.walls.all.layers[0].thickness#note', 'firebox.walls.all.layers[0].thickness#apart']
+    meanwhile: none taken
+    record: the owner's copy (oq-139)
+gaps:
+- what: a grate
+  kind: none
+  says: No grates were used in the firebox
+  source: {status: printed, page: p.158, printed: No grates were used in the firebox, ledger: [miravet#64]}
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: none drawn; the firing is judged by the target pots in the dome flues
+  source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: no spy hole in the drawing, ledger: [miravet#122]}
+- what: a chimney
+  role: exit-flue
+  kind: none-drawn
+  says: none drawn; the dome's main and corner flues are the exits
+  source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'no chimney: the dome''s flues open to the air',
+    ledger: [miravet#123]}
+- what: the wood per firing
+  kind: not-printed
+  source: {status: printed, page: pp.159–160, printed: Six shovelfuls at a time, reason: 'the pages give the stokings,
+      not the wood per firing', ledger: [miravet#113]}
+not_modelled:
+- fact: 'the ditch in front of the firebox mouth: the ground drops by a steep, curved bank to a level pit floor on the
+    firebox''s base line, running out about 1.2 times the firebox cube''s drawn width (Fig 6-19''s inset)'
+  why: a dug approach outside the kiln has no part kind
+  limit: format
+  probe: scratch/review-1118/phase3/ledgers/p1/miravet/m03-ditch.yaml (REFUSED, a part of kind ground)
+  source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'the inset''s ground in front of the firebox mouth',
+    ledger: [miravet#124]}
+- fact: 'the mouth''s area, 451 in²: 18 × (27 − 9) + π × 18²/8, a rectangle under a half circle on its width'
+  why: 'the format works an opening''s area from its shape (round-head) and sizes; its area field holds a printed
+    area, and this one is worked'
+  limit: none
+  source: {status: inferred, evidence: [door], reason: 'from the round head and the printed 18" and 27"', findings: [g4-adv-1], ledger: [
+      miravet#81]}
+- fact: 'two unlabelled funnel shapes on a vertical line under the dome''s main flue (Fig 6-19)'
+  why: 'unlabelled and unsized; perhaps target pots (pp.158–160 place one near the flue hole at the dome''s centre), not
+    said'
+  limit: none
+  source: {status: drawing, page: p.158, figure: Fig 6-19, drawn: 'two funnels, unlabelled, on a vertical line under the
+      dome flue (P5-p1-23)', ledger: [miravet#175]}
+- fact: 'the sub-chamber''s inside height at its centre, 81–83 in: 8 ft less the floor arch''s 13–15 in'
+  why: 'a chamber has no height field: it is worked from the cubes'' floor (8 ft down) and the floor arch''s underside at
+    its crown, both given'
+  limit: none
+  source: {status: inferred, evidence: [miravet#96], reason: 'the cubes'' 8 ft less the floor arch''s printed 13–15 in at its centre', ledger: [
+      miravet#96]}

@@ -1,0 +1,476 @@
+# Olsen's 36 cu ft dense cross-draught (Olsen, The Kiln Book, 4th ed., p.226), in the design format of
+# ADR 0018. Entered in Phase 4 (2026-11-24) from its fact ledger, ledgers/c3/olsen-crossdraft-36.tsv,
+# each value citing its row. The book gives this kiln in one sentence, its case that gas kilns are
+# overpowered; the owner reads it as a worked example of a principle (11-17-26-inputs.md §6): the
+# lining an assumption, the 12–15 h a band test over the lining and the gas at cone 10. The chamber is
+# p.74's cube on the printed 36 cu ft, the arch's space within it (the owner, 2026-11-27), its depth a
+# reading; the roof is Olsen's Bowen Mountain cross-draft's sprung arch, borrowed; the chimney, not
+# shown, is the owner's quarter of the width (§1). Fix pass 2026-11-28 (P5-c3a-30 to -35). Comments
+# are pointers only.
+schema: 2
+name: Olsen's 36 cu ft dense cross-draught
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.18, 25, 41, 51, 74, 79–80, 127, 226–227
+  figures: [Fig 3-1, Fig 4-153]
+  kiln: olsen-crossdraft-36
+  built:
+    not_given: {kind: not-printed, says: 'who built it isn''t printed: Olsen says only "I have fired" it (p.226)'}
+    ledger: ['olsen-crossdraft-36#14']
+frame:
+  origin: On the chamber's centre line (y = 0), at the inside face of its front wall, the burners' end (x = 0), at
+    the floor's top (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The burners'' end: a cross-draught kiln is fired from one end, its gas crossing the chamber to the other.
+    Where the six burners stand isn''t printed (p.226), so the front names the end they fire from; nothing else is
+    placed by it.'
+  front_is: firing-end
+sources:
+  p226-kiln: {status: printed, page: p.226, printed: 'I have fired a small cross-draught dense brick kiln of about 36cu.
+      ft (1.02cu. m) on six small venturi air-mixer burners (rated at 36,000BTU/hr each) in about 12 to 15 hours.'}
+  p226-belief: {status: printed, page: p.226, printed: It is my belief that most gas kilns are completely overpowered.}
+  p226-gas: {status: printed, page: p.226, printed: 'An updraught kiln of 36cu. ft (1.02cu. m) using insulation bricks
+      will have a minimum of 10 such burners and will probably fire easily in eight hours using the same gas.'}
+  p226-rule1: {status: printed, page: p.226, printed: 'Rule 1: For an IFB kiln, BTU input capacity for each cubic foot of
+      interior volume is approximately 10,000BTU/CF/hr at peak burner efficiency. For dense firebrick kilns, increase BTU
+      input capacity to 16,000BTU/CF/hr minimum, and 19,000BTU/CF/hr maximum.'}
+  bowen-arch: {status: assumed, borrowed: {kiln: bowen-mountain, path: roof.form, value: vault, why: 'Olsen''s own
+        cross-draft, Bowen Mountain (p.127, Fig 4-153): a normal sprung arch laid on a form, from the front wall, its
+        firebox''s, to the back wall, its flue''s; this kiln''s roof isn''t described (p.226)'}}
+answers:
+  s6: {record: 11-17-26-inputs.md §6, date: 2026-11-17, words: 'It is a worked example of a principle, not a measured
+      kiln. Its walls, gas, pressure and cone are unknown. The design file''s lining (4½ in medium duty over 4½ in K-23)
+      is an assumption, and the 34–39 h result belongs to that assumption. [...] the designed lining reaches cone 10 at
+      λ 1. Bare 9 in dense brick doesn''t, which is a must-fail test. The 12–15 h becomes a band test over the unknowns:
+      the lining from the walls that just reach cone 10 to well-backed dense brick, the gas (propane, natural gas) and
+      the cone.', kind: instruction, about: [chamber.walls, chamber.floor.lining, roof.lining, gas.fuel, variants.bare-dense]}
+  s6-reading: {record: 11-17-26-inputs.md §6, date: 2026-11-17, words: 'No gas and no pressure are given. Olsen''s
+      statement is that most kilns are over-powered. He gives a hard case to show it: a dense-brick kiln of 36 ft³ that
+      fired in 12–15 h on six burners of 36,000 BTU/hr. The kiln isn''t otherwise described. It stands for an idea: in a
+      well-designed kiln, the burners set how fast it fires, not whether it reaches temperature.', kind: answer}
+  s6-cone: {record: 11-17-26-inputs.md §6, date: 2026-11-18, words: 'The cone (the owner, 2026-11-18): cone 10 only. The
+      band test runs over the lining and the gas at cone 10.', kind: answer, about: [firing.targets.top.cone]}
+  rule-6: {record: 11-17-26-inputs.md §1, date: 2026-11-17, words: 'Where the part isn''t shown at all, take the large
+      side of Principle 6: ¼ of the chamber''s width, not a ¼–⅕ band. (2026-11-18:) A part that can''t be scaled is
+      taken as not shown, ¼ of the width, and the working says so.', kind: instruction, about: [chimney]}
+  arch: {record: 'record/owner-answers-2026-11-27.yaml (P5-c3a-30)', date: 2026-11-27, words: Includes the arch, kind: answer,
+    about: [springline, firing.settings.ware.volume_is, not_modelled]}
+  gas: {record: 'record/owner-answers-2026-11-27.yaml (P5-c3a-20)', date: 2026-11-27, words: 'it does not matter, they work
+      on anything. The customer decides. There is a whole chapter on firing systems, and there is info on butane and producer
+      gas too. Any gas will work.', kind: answer, about: [gas, not_modelled]}
+rules:
+  p74-cube:
+    page: 'p.74'
+    figure: 'Fig 3-1'
+    words: 'A cube is the best all-purpose shape for a kiln. The best design for an updraft kiln has the arch on top of the cube, not contained within (Fig. 3-1). [...] My conclusion is that equal height and width is extremely important to even temperature when using floor-level burners. From my experience, the same findings also apply to the downdraft and cross-draft kiln design. [...] Most small downdraft kilns tend to include the dome in the height measurement, while updraft beehive types tend to add the dome to the height measurement.'
+    condition: 'a kiln''s chamber, a cross-draft''s as an updraft''s or a downdraft''s: a cube, its height its width, its arch on top of the cube (an updraft''s) or within it (a small downdraft''s)'
+  p25-rise:
+    page: 'p.25, p.51'
+    words: '[The most commonly] used skewback assemblies for building kilns (from 10 [to 100 cubic] feet in size) are assemblies that give a rise to the arch of 1-½ [inches] per foot of span (p.25); Because a standard featheredge can be used as the skewback, the minimum rise for an arch is usually 1½in. (3.8cm) per foot of span (p.51)'
+    condition: 'a sprung arch on skewbacks, in a kiln of 10 to 100 cubic feet'
+  p18-intermediate:
+    page: 'p.18'
+    words: 'An intermediate-duty brick is suitable for furnaces, boilers, incinerators and kilns where a moderate condition of temperature range and destructive forces is present. For a potter who works in the range of cone 10, an intermediate brick is well suited.'
+    condition: 'a kiln fired in the range of cone 10'
+  p227-meter:
+    page: 'p.227'
+    words: 'Normal natural gas pressure is 8in. WC, with a meter capacity of 175CF/hr of gas for most homes.'
+    condition: 'a kiln on natural gas from the meter'
+datums:
+  floor:
+    axis: z
+    is: the floor's top
+    at: origin
+    source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#66']}
+  springline:
+    axis: z
+    is: the arch's springing on the front and back walls
+    at:
+      from: floor
+      by:
+        readings:
+        - id: free
+          not_given: {kind: not-printed, says: 'the arch''s space is within the 36 cu ft (the owner, 2026-11-27), and the
+              height to the crown is the width (p.74), which rests on the depth, not printed'}
+          ledger: ['olsen-crossdraft-36#63']
+        - id: cube
+          status: owner
+          owner: arch
+          derive:
+            expr: c - r
+            inputs: {c: 'chamber.width#cube', r: 'roof.rise#cube'}
+          findings: [g7-adv-4]
+          ledger: ['olsen-crossdraft-36#21']
+        question: depth
+    source: {status: owner, owner: arch, ledger: ['olsen-crossdraft-36#21']}
+parts:
+  chamber:
+    says: 'the kiln''s chamber, its printed 36 cu ft the whole inside, the arch''s space included (the owner), fired across
+      from the burners'' end: its height to the crown its width (p.74), its depth not printed'
+    source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#45', 'olsen-crossdraft-36#1']}
+    kind: chamber
+    plan: {status: assumed, rule: {key: p74-cube, meets: 'a small cross-draught kiln (p.226): its chamber rectangular in plan',
+        on: [chamber]}, value: rectangle, ledger: ['olsen-crossdraft-36#46']}
+    length:
+      readings:
+      - id: free
+        not_given: {kind: not-printed, says: 'the chamber''s depth isn''t printed: p.74, "Increasing the length of the cube has no
+            effect"'}
+        ledger: ['olsen-crossdraft-36#63']
+      - id: cube
+        status: assumed
+        rule: {key: p74-cube, meets: 'a small cross-draught (p.226), to which p.74 applies the cube: its depth read as its width,
+            one reading of a length p.74 leaves free', on: [chamber]}
+        derive:
+          expr: w
+          inputs: {w: 'chamber.width#cube'}
+        faces: inside
+        ledger: ['olsen-crossdraft-36#19']
+      question: depth
+    width:
+      readings:
+      - id: free
+        not_given: {kind: not-printed, says: 'the width rests on the depth (the printed 36 cu ft over the depth, the height to
+            the crown equal to the width), which isn''t printed'}
+        ledger: ['olsen-crossdraft-36#63']
+      - id: cube
+        status: derived
+        faces: inside
+        derive:
+          expr: cbrt(v / (1 - k / 3))
+          inputs:
+            v: firing.settings.ware.volume
+            k: {least: 1.5 in/ft, most: 3 in/ft, status: assumed, rule: {key: p25-rise, meets: 'a sprung arch (Bowen Mountain''s,
+                  borrowed) over the 36 cu ft chamber, inside p.25''s 10 to 100 cubic feet: p.51''s least for an arch to its
+                  rule for a crown', on: [roof]}, ledger: ['olsen-crossdraft-36#65']}
+          rule: 'the whole inside (the owner: the 36 cu ft includes the arch) a cube to the crown, its depth its width: the
+            arch, spanning the depth, rising k of it, its space under the crown a parabolic segment, two-thirds of span times
+            rise (an approximation of the circular arc), so v = w³ (1 - k/3)'
+        ledger: ['olsen-crossdraft-36#18']
+      question: depth
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        all: {z: floor, z_end: floor, source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#45']}}
+      surface:
+        not_given: {kind: not-printed, says: the floor's surface isn't described}
+      below:
+        not_given: {kind: not-printed, says: what lies under the floor isn't given}
+      lining:
+        layers:
+        - material: {src: p226-kiln, value: dense brick, ledger: ['olsen-crossdraft-36#4']}
+          library: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln fires to cone 10 (the owner, s6-cone): its
+                dense brick taken as intermediate duty', on: [chamber, roof]}, value: firebrick-medium-duty-smithfield, ledger: ['olsen-crossdraft-36#23']}
+          thickness: {status: assumed, owner: s6, value: 4.5 in, ledger: ['olsen-crossdraft-36#22']}
+        - material: {status: assumed, owner: s6, value: K-23 insulating brick, ledger: ['olsen-crossdraft-36#25']}
+          library: {status: assumed, owner: s6, value: ifb-k23, ledger: ['olsen-crossdraft-36#61']}
+          thickness: {status: assumed, owner: s6, value: 4.5 in, ledger: ['olsen-crossdraft-36#24']}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the walls' foot isn't given}
+          source: {src: p226-kiln}
+        z_to:
+          not_given: {kind: not-printed, says: 'the front and back walls carry the arch''s springings at the springline; the side
+              walls'' tops, under the arch''s ends, aren''t given'}
+          source: {src: p226-kiln}
+        layers:
+        - material: {src: p226-kiln, value: dense brick, ledger: ['olsen-crossdraft-36#4']}
+          library: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln fires to cone 10 (the owner, s6-cone): its
+                dense brick taken as intermediate duty', on: [chamber, roof]}, value: firebrick-medium-duty-smithfield, ledger: ['olsen-crossdraft-36#23']}
+          thickness: {status: assumed, owner: s6, value: 4.5 in, ledger: ['olsen-crossdraft-36#22']}
+        - material: {status: assumed, owner: s6, value: K-23 insulating brick, ledger: ['olsen-crossdraft-36#25']}
+          library: {status: assumed, owner: s6, value: ifb-k23, ledger: ['olsen-crossdraft-36#61']}
+          thickness: {status: assumed, owner: s6, value: 4.5 in, ledger: ['olsen-crossdraft-36#24']}
+    holds: {status: inferred, evidence: [p226-kiln], value: ware, ledger: ['olsen-crossdraft-36#47']}
+  roof:
+    says: 'a sprung arch over the chamber, as Olsen''s Bowen Mountain cross-draft has (p.127, Fig 4-153): springing from the
+      front and back walls; its rise isn''t printed, taken from 1½ to 3 in a foot of span (pp.25, 51), not Bowen Mountain''s'
+    source: {src: bowen-arch, ledger: ['olsen-crossdraft-36#48']}
+    field_sources:
+      over: {src: bowen-arch, ledger: ['olsen-crossdraft-36#49']}
+    kind: roof
+    over: [chamber]
+    form: {src: bowen-arch, value: vault, ledger: ['olsen-crossdraft-36#28']}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'the arch''s curve isn''t described for this kiln, nor printed for Bowen
+            Mountain''s'}
+    spans: {status: assumed, borrowed: {kiln: bowen-mountain, path: roof.spans, value: along, why: 'Fig 4-153 draws Bowen
+          Mountain''s arch from the front wall, its firebox''s, to the back wall, its flue''s: the arch borrowed, its span
+          too'}, value: along, ledger: ['olsen-crossdraft-36#29']}
+    springings:
+      front:
+        face: front
+        z: {from: springline, source: {src: bowen-arch, ledger: ['olsen-crossdraft-36#50']}}
+        source: {src: bowen-arch, ledger: ['olsen-crossdraft-36#50']}
+      back:
+        face: back
+        z: {from: springline, source: {src: bowen-arch, ledger: ['olsen-crossdraft-36#50']}}
+        source: {src: bowen-arch, ledger: ['olsen-crossdraft-36#50']}
+    rise:
+      readings:
+      - id: free
+        not_given: {kind: not-printed, says: 'the rise is worked on the span, the chamber''s depth, which isn''t printed'}
+        ledger: ['olsen-crossdraft-36#63']
+      - id: cube
+        status: derived
+        derive:
+          expr: s * k
+          inputs:
+            s: 'chamber.length#cube'
+            k: {least: 1.5 in/ft, most: 3 in/ft, status: assumed, rule: {key: p25-rise, meets: 'a sprung arch (Bowen Mountain''s,
+                  borrowed) over the 36 cu ft chamber, inside p.25''s 10 to 100 cubic feet: p.51''s least for an arch to its
+                  rule for a crown', on: [roof]}, ledger: ['olsen-crossdraft-36#65']}
+        ledger: ['olsen-crossdraft-36#30']
+      question: depth
+    lining:
+      layers:
+      - material: {src: p226-kiln, value: dense brick, ledger: ['olsen-crossdraft-36#4']}
+        library: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln fires to cone 10 (the owner, s6-cone): its
+              dense brick taken as intermediate duty', on: [chamber, roof]}, value: firebrick-medium-duty-smithfield, ledger: ['olsen-crossdraft-36#23']}
+        thickness: {status: assumed, owner: s6, value: 4.5 in, ledger: ['olsen-crossdraft-36#32']}
+      - material: {status: assumed, owner: s6, value: K-23 insulating brick, ledger: ['olsen-crossdraft-36#25']}
+        library: {status: assumed, owner: s6, value: ifb-k23, ledger: ['olsen-crossdraft-36#61']}
+        thickness: {status: assumed, owner: s6, value: 4.5 in, ledger: ['olsen-crossdraft-36#33']}
+  burners:
+    says: six small venturi air-mixer burners, rated at 36,000 BTU/hr each; their places aren't printed
+    source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#51']}
+    field_sources:
+      fires: {src: p226-kiln, ledger: ['olsen-crossdraft-36#52']}
+    kind: burners
+    fires: chamber
+    type: {src: p226-kiln, value: venturi, ledger: ['olsen-crossdraft-36#6']}
+    count: {src: p226-kiln, value: 6, ledger: ['olsen-crossdraft-36#5']}
+    model:
+      not_given: {kind: not-printed, says: 'not named: "small venturi air-mixer burners"'}
+      ledger: ['olsen-crossdraft-36#8']
+    rating: {src: p226-kiln, value: 36000 BTU/hr, ledger: ['olsen-crossdraft-36#7']}
+    fuel: gas
+    supply: supply
+  gas:
+    says: 'the gas, not named ("using the same gas"), the customer''s choice (the owner, 2026-11-27): natural gas or propane
+      (the owner''s band test, §6), butane (the owner''s answer), entered by the customer'
+    source: {src: p226-gas, ledger: ['olsen-crossdraft-36#53']}
+    field_sources:
+      burns_in: {src: p226-gas, ledger: ['olsen-crossdraft-36#54']}
+    kind: fuel
+    fuel:
+      input: required
+      not_given: {kind: undecided, says: 'the gas the customer burns, theirs to choose: p.226 names none ("using the same
+          gas"); the owner, 2026-11-27: "The customer decides ... Any gas will work", 2026-11-28: "any gas kiln can run on any
+          gas"; producer gas the format''s fuels don''t hold', candidates: [natural-gas, propane, butane]}
+      ledger: ['olsen-crossdraft-36#67']
+    burns_in: [chamber]
+  supply:
+    says: 'natural gas from the meter''s line, at its normal 8 in w.c., where natural gas is the gas chosen; neither is printed'
+    source: {status: assumed, rule: {key: p227-meter, meets: 'the kiln on natural gas, one of the customer''s choices (the
+          owner''s band test runs over natural gas and propane, §6)', on: [supply, gas]}, ledger: ['olsen-crossdraft-36#55']}
+    kind: gas-supply
+    form: {status: assumed, rule: {key: p227-meter, meets: 'the kiln on natural gas, from the meter', on: [supply, gas]}, value: line,
+      ledger: ['olsen-crossdraft-36#37']}
+    fuel: gas
+    pressure: {status: assumed, rule: {key: p227-meter, meets: 'the kiln on natural gas, from the meter', on: [supply, gas]}, value: 8 inch_H2O,
+      ledger: ['olsen-crossdraft-36#38']}
+  chimney:
+    says: 'the chimney, not shown or described: its section the owner''s quarter of the chamber''s width, square; its place,
+      foot and height not given'
+    source: {status: assumed, owner: rule-6, ledger: ['olsen-crossdraft-36#56']}
+    kind: chimney
+    stands:
+      not_given: {kind: not-printed, says: 'the chimney isn''t shown: where it stands isn''t given'}
+    x_centre:
+      not_given: {kind: not-printed, says: its place isn't given}
+      source: {status: assumed, owner: rule-6}
+    y_centre:
+      not_given: {kind: not-printed, says: its place isn't given}
+      source: {status: assumed, owner: rule-6}
+    z_foot:
+      not_given: {kind: not-printed, says: its foot isn't given}
+      source: {status: assumed, owner: rule-6}
+    height:
+      not_given: {kind: not-printed, says: its height isn't given}
+    sections:
+      foot:
+        z: {from: chimney.foot, source: {status: assumed, owner: rule-6, ledger: ['olsen-crossdraft-36#59']}}
+        shape: {status: assumed, owner: rule-6, value: rectangle, ledger: ['olsen-crossdraft-36#57']}
+        width:
+          readings:
+          - id: free
+            not_given: {kind: not-printed, says: '¼ of the chamber''s width, which rests on the depth, not printed'}
+            ledger: ['olsen-crossdraft-36#63']
+          - {id: cube, status: assumed, owner: rule-6, derive: {expr: w / 4, inputs: {w: 'chamber.width#cube'}}, faces: inside,
+            ledger: ['olsen-crossdraft-36#58']}
+          question: depth
+        depth:
+          readings:
+          - id: free
+            not_given: {kind: not-printed, says: '¼ of the chamber''s width, which rests on the depth, not printed'}
+            ledger: ['olsen-crossdraft-36#63']
+          - {id: cube, status: assumed, owner: rule-6, derive: {expr: w / 4, inputs: {w: 'chamber.width#cube'}}, faces: inside,
+            ledger: ['olsen-crossdraft-36#58']}
+          question: depth
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's foot isn't given}
+          source: {status: assumed, owner: rule-6}
+        z_to:
+          not_given: {kind: not-printed, says: the chimney's top isn't given}
+          source: {status: assumed, owner: rule-6}
+        not_given: {kind: not-printed, says: the chimney's walls aren't described}
+firing:
+  draft:
+    named: small cross-draught
+    kinds: [cross]
+    source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#1', 'olsen-crossdraft-36#2']}
+  atmosphere:
+    not_given: {kind: not-printed, says: the firing's atmosphere isn't printed}
+  time: {src: p226-kiln, least: 12 h, most: 15 h, basis: printed-range, approx: true, findings: [g7-13], ledger: ['olsen-crossdraft-36#12']}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: owner, owner: s6-cone, value: '10', series: not-stated, findings: [g7-12], ledger: ['olsen-crossdraft-36#16']}
+  settings:
+    ware:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and its setting aren''t described; the tool works the setting''s mass
+            out'}
+        ledger: ['olsen-crossdraft-36#44']
+      volume: {src: p226-kiln, value: 36 ft**3, approx: true, findings: [g7-13], ledger: ['olsen-crossdraft-36#3']}
+      volume_is: {status: owner, owner: arch, value: inside, ledger: ['olsen-crossdraft-36#60']}
+  observations:
+    overpowered:
+      about: [burners, chamber]
+      says: {src: p226-belief, value: It is my belief that most gas kilns are completely overpowered, ledger: ['olsen-crossdraft-36#13']}
+site:
+  natural_gas_price:
+    input: required
+    input_if: {path: gas.fuel, equals: natural-gas}
+    not_given: {kind: undecided, says: 'the price the customer pays for the natural gas the burners burn, with no default'}
+    ledger: ['olsen-crossdraft-36#68']
+  propane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: propane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the propane the burners burn, with no default'}
+    ledger: ['olsen-crossdraft-36#69']
+  butane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: butane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the butane the burners burn, with no default'}
+    ledger: ['olsen-crossdraft-36#70']
+questions:
+  depth:
+    ask: 'The owner answered (2026-11-27) that the 36 cu ft includes the arch; p.74 makes the height to the crown the width.
+      The depth isn''t printed (p.74: "Increasing the length of the cube has no effect"; Bowen Mountain''s chamber, Fig 4-153,
+      is 5 ft long). Is the chamber''s depth its width (a cube to the crown), or another?'
+    chooses: ['chamber.length#cube', 'chamber.length#free']
+    meanwhile: none taken (P5-c3a-31); depth equal to width is kept as a reading
+    record: the fix pass, 2026-11-28 (P5-c3a-31)
+variants:
+  bare-dense:
+    says: 'the band test''s must-fail end (the owner, §6): bare 9 in dense brick, no backing, on the walls, the floor and the
+      arch; v2''s runs show it doesn''t reach cone 10, an engine test, not a fact of the kiln. The band''s other end, the
+      walls that just reach cone 10, is the engine''s to find'
+    source: {status: owner, owner: s6, findings: [g7-12], ledger: ['olsen-crossdraft-36#39', 'olsen-crossdraft-36#15']}
+    set:
+      chamber.walls.all.layers:
+      - material: {src: p226-kiln, value: dense brick, ledger: ['olsen-crossdraft-36#4']}
+        library: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln fires to cone 10 (the owner, s6-cone): its
+              dense brick taken as intermediate duty', on: [chamber, roof]}, value: firebrick-medium-duty-smithfield, ledger: ['olsen-crossdraft-36#23']}
+        thickness: {status: owner, owner: s6, value: 9 in, ledger: ['olsen-crossdraft-36#62']}
+      chamber.floor.lining.layers:
+      - material: {src: p226-kiln, value: dense brick, ledger: ['olsen-crossdraft-36#4']}
+        library: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln fires to cone 10 (the owner, s6-cone): its
+              dense brick taken as intermediate duty', on: [chamber, roof]}, value: firebrick-medium-duty-smithfield, ledger: ['olsen-crossdraft-36#23']}
+        thickness: {status: owner, owner: s6, value: 9 in, ledger: ['olsen-crossdraft-36#62']}
+      roof.lining.layers:
+      - material: {src: p226-kiln, value: dense brick, ledger: ['olsen-crossdraft-36#4']}
+        library: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln fires to cone 10 (the owner, s6-cone): its
+              dense brick taken as intermediate duty', on: [chamber, roof]}, value: firebrick-medium-duty-smithfield, ledger: ['olsen-crossdraft-36#23']}
+        thickness: {status: owner, owner: s6, value: 9 in, ledger: ['olsen-crossdraft-36#62']}
+gaps:
+- what: the exit flue
+  role: exit-flue
+  kind: not-printed
+  says: the gas's way out of the chamber into the chimney isn't printed
+  source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#41']}
+- what: the burners' ports
+  role: burner-port
+  kind: not-printed
+  says: the six burners' places aren't printed
+  source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#40']}
+- what: the door
+  role: door
+  kind: not-printed
+  source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#42']}
+- what: spy holes
+  role: spy-hole
+  kind: not-printed
+  source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#42']}
+- what: the ware load
+  kind: not-printed
+  source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#43']}
+not_modelled:
+- fact: 'the six burners'' input, 216,000 BTU/hr, and 6,000 BTU/hr a cubic foot on the 36 cu ft'
+  why: worked from the burners' count and rating and the printed volume, which the design holds; no number is stored
+  limit: none
+  source: {src: p226-kiln, ledger: ['olsen-crossdraft-36#9', 'olsen-crossdraft-36#10']}
+- fact: 'Rule 1''s figure for dense firebrick kilns, 16,000 to 19,000 BTU/hr a cubic foot of interior volume (p.226), which
+    this kiln''s 6,000 is far under'
+  why: 'the book''s own case against its rule: the kiln is Olsen''s evidence that gas kilns are overpowered (the observation
+    overpowered); Rule 1 sizes burners, the engine''s to apply, not a fact of this kiln'
+  limit: none
+  source: {src: p226-rule1, ledger: ['olsen-crossdraft-36#11']}
+- fact: '"Rule 1 and its dense-brick figure are for Olsen''s high fire", a reason once given for the cone'
+  why: 'no page prints it: Rule 1 gives BTU per cubic foot and no cone; the cone is the owner''s, cone 10 only (s6-cone)'
+  limit: none
+  source: {src: p226-rule1, ledger: ['olsen-crossdraft-36#17']}
+- fact: 'p.41''s limits for an unsupported wall: 4½ in thick no higher than 3 ft; 9 in, tied by alternate header and stretcher
+    courses, no higher than 8 ft'
+  why: 'a limit, not a value (R5-2): the walls'' two 4½ in layers, the owner''s assumed lining (§6), are two untied leaves, a
+    dense course over a K-23 course, not p.41''s 9 in wall tied by alternate header and stretcher courses; whether the walls
+    meet p.41 isn''t settled by the lining, and the walls'' height rests on the depth, not printed'
+  limit: none
+  source: {status: printed, page: p.41, printed: '(1) An unsupported wall 4½in. (11.5cm) thick cannot be higher than 3ft
+      (91.5cm); (2) an unsupported wall 9in. (23cm) thick, tied by alternate header and stretcher courses, cannot be higher
+      than 8ft (2.44m)', ledger: ['olsen-crossdraft-36#26']}
+- fact: 'alike throughout: the floor and the arch of the walls'' two layers, 4½ in of the dense brick over 4½ in of K-23'
+  why: 'the floor''s and the arch''s linings are written out as the walls'' layers, each layer citing its own rows; "the same
+    layers" itself has no field'
+  limit: none
+  source: {status: owner, owner: s6-reading, ledger: ['olsen-crossdraft-36#27']}
+- fact: 'the arch''s span: the chamber''s length'
+  why: 'the roof springs from the chamber''s front and back faces (spans along, as Bowen Mountain''s), so its span is the
+    chamber''s length, not a field of its own; on the depth question''s cube reading it is the width'
+  limit: none
+  source: {status: inferred, evidence: [chamber.length], reason: the chamber's inside length between the front and back springings, ledger: ['olsen-crossdraft-36#31']}
+- fact: 'the gas isn''t named: "using the same gas" (p.226)'
+  why: 'the customer''s choice (the owner, 2026-11-27 and 2026-11-28): the gas an input, natural gas, propane or butane,
+    its price following the gas chosen'
+  limit: none
+  source: {src: p226-gas, ledger: ['olsen-crossdraft-36#34']}
+- fact: 'the gases the customer may choose: natural gas and propane (the owner''s band test, §6), butane (the owner,
+    2026-11-27), producer gas too (the owner)'
+  why: 'carried as the candidates of the gas''s input; the fuel kinds have no producer gas'
+  limit: format
+  probe: FuelKind has no producer gas
+  source: {status: owner, owner: gas, ledger: ['olsen-crossdraft-36#35', 'olsen-crossdraft-36#36', 'olsen-crossdraft-36#64']}
+- fact: 'the springline''s reading on top of the cube (the arch over a cube of 36 cu ft), dropped: the owner, 2026-11-27,
+    "Includes the arch"'
+  why: the owner's answer settles the arch's space within the 36 cu ft
+  limit: none
+  source: {status: owner, owner: arch, ledger: ['olsen-crossdraft-36#20']}
+- fact: 'the band test: the printed 12–15 h checked over the lining, from walls that just reach cone 10 to well-backed dense
+    brick, and over the gas, natural gas and propane, at cone 10'
+  why: 'an instruction for the engine''s runs, held in answers (s6, s6-cone): the walls that just reach cone 10 are the
+    engine''s to find, never a stored value; the variant bare-dense is the band''s must-fail end; a run note names openings
+    and dampers only'
+  limit: format
+  probe: RunNote.about takes an opening or a damper
+  source: {status: owner, owner: s6-reading, ledger: ['olsen-crossdraft-36#39']}

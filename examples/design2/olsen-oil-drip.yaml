@@ -1,0 +1,688 @@
+# Olsen's gravity-drip oil kiln (Olsen, The Kiln Book, 4th ed., pp.207–209, Figs 8-19, 8-20), in the
+# design format of ADR 0018: entered in Phase 4 (2026-11-24) from its fact ledger
+# (ledgers/c3/olsen-oil-drip.tsv), each value citing its row. The book prints the drip system, not
+# the kiln: the chamber is p.74's cube on the printed 45 to 60 cu ft; what rested on the fast-fire's
+# arch (pp.140-142, a kiln the book doesn't link to this one) is not given (R4-1); the arch's span and
+# the door are the record's open conflict (g6-11 against g8-46), two readings, none taken; the chimney
+# is the owner's quarter of the width. The printed words are quoted from the page images (pp.207-209),
+# the letters lost in the gutter in brackets. The fix pass of 2026-11-28 applied Phase 5's findings:
+# the cube's side is the band the printed volume gives, the walls are not given (nothing makes the
+# kiln IFB), the arch's span is read two ways with none taken, and the side view is scaled on its own
+# 9". Comments are pointers only.
+schema: 2
+name: Olsen's gravity-drip oil kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.207–209
+  figures: [Fig 8-19, Fig 8-20]
+  kiln: olsen-oil-drip
+frame:
+  origin: On the chamber's centre line (y = 0), at the inside face of the front inlet-flue wall, the wall the drip
+    ports fire through (x = 0), at the floor (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The front inlet-flue wall (p.208): the three drip ports fire through it into the firebox area along it, inside
+    the chamber; where the door goes is the record''s open conflict.'
+  front_is: firing-end
+  field_sources:
+    front_is: {src: p208-ports, reason: 'the drip ports fire in through the front inlet-flue wall', ledger: [olsen-oil-drip#101]}
+  book_names:
+  - book: the front inlet-flue wall (p.208)
+    frame: front
+    source: {status: printed, page: p.208, printed: the front inlet-flue wall, ledger: [olsen-oil-drip#2]}
+answers:
+  rule-6: {record: 11-17-26-inputs.md §1, date: 2026-11-17, words: 'Where the part isn''t shown at all, take the large
+      side of Principle 6: ¼ of the chamber''s width, not a ¼–⅕ band.', kind: instruction, about: [chimney.source, chimney.sections.foot.shape,
+      chimney.sections.foot.width, chimney.sections.foot.depth]}
+rules:
+  p74-cube:
+    page: 'p.74'
+    figure: 'Fig 3-1'
+    words: 'A cube is the best all-purpose shape for a kiln.'
+    condition: 'a kiln''s chamber: its height, width and depth alike'
+constants:
+  side-9: {value: 9 in, status: printed, page: p.207, figure: Fig 8-20, printed: 9", reason: 'the side view''s 9" beside
+      the KILN WALL, kiln wall to bag wall, the side view''s own scale', ledger: [olsen-oil-drip#132]}
+sources:
+  p208-ports: {status: printed, page: p.208, printed: The placement and number of oil-drip ports is largely determined by
+      the length of the front inlet-flue wall.}
+  p208-drip: {status: printed, page: p.208, printed: 'A 45 to 60cu. ft (1.27 to 1.7cu. m) kiln with three channel ports
+      will, on average, use about 60 to 75 US gallons (227 to 284l) of #2 grade diesel oil to fire to Seger Cone 10'}
+  p208-firebox: {status: printed, page: p.208, printed: 'The firebox area inside the chamber should correspond in size to
+      the firebox channel for side-stoking the wood in the climbing kiln chamber. There should be a 9in. (23cm) minimum distance
+      from the kiln wall to the bagwall, running the length of the chamber and up the kiln wall.'}
+  p207-plates: {status: printed, page: p.207, printed: 'This system, with three inlet port flues, has three plates for each
+      flue [cha]nnel, making a total of nine plate-burning areas. ... The plates are 9 x 5in. (23 x 12.5cm) and are set parallel,
+      with a [3in. (7.5cm)] height difference and a 2in. (5cm) overlap on a slope of about [2:9.]'}
+  p209-diesel: {status: printed, page: p.209, printed: 'Its other characteristics are: 0.85 [speci]fic gravity; 132,000
+      and 140,000BTU per gallon (38.69kW and 41kW per [3.785 ]liters) and 18,610BTU per lb (5.45kW per 0.45kg); 0.3% sulphur
+      content.'}
+  fig-8-20: {status: drawing, page: p.207, figure: Fig 8-20, drawn: 'the drip units in front view (CROSS SECTION OF FIREBOX
+      - FRONT VIEW: three units 6" wide and 16" high) and in side view (AIR, DAMPER BRICKS, the iron burner plates down to
+      the PORT FLUE through the KILN WALL)'}
+  fig-8-19: {status: printed, page: p.207, figure: Fig 8-19, printed: 'GRAVITY-FED DRUM 9'' above gate valve 20 GAL; ¼"
+      BRASS JOINTS; GATE VALVES; DRIP FUNNELS; ¼" BRASS TUBE; IRON BURNER PLATES IN PORT FLUES'}
+datums:
+  floor:
+    axis: z
+    is: the chamber's floor, the drip ports' port flues through the wall's foot
+    at: origin
+    source: {src: fig-8-20, reason: 'the side view draws the port flue through the kiln wall''s foot, at the floor', ledger: [olsen-oil-drip#137]}
+  gate-valve:
+    axis: z
+    is: the gate valves on the main fuel line, which Fig 8-19 measures the drum's head from
+    at:
+      not_given: {kind: not-printed, says: the valves' level isn't printed}
+    source: {src: fig-8-19, reason: the drum drawn 9' above the gate valve, ledger: [olsen-oil-drip#138]}
+parts:
+  chamber:
+    says: 'the kiln the drip system fires, 45 to 60 cu ft: the book prints no chamber for it, taken as p.74''s cube'
+    source: {src: p208-drip, ledger: [olsen-oil-drip#99]}
+    kind: chamber
+    plan:
+      status: assumed
+      rule: {key: p74-cube, meets: 'the 45 to 60 cu ft kiln with three channel ports (p.208) is a kiln; the book prints no
+          plan for it, so its chamber is taken as the cube', on: [chamber]}
+      value: rectangle
+      ledger: [olsen-oil-drip#129]
+    width:
+      status: assumed
+      rule: {key: p74-cube, meets: 'the 45 to 60 cu ft kiln (p.208) taken as the cube: its side the cube root of the printed
+          volume, 42.7-47.0 in (P5-c3b-11)', on: [chamber.volume]}
+      derive: {expr: cbrt(v), inputs: {v: chamber.volume}}
+      faces: inside
+      ledger: [olsen-oil-drip#4]
+    length:
+      status: assumed
+      rule: {key: p74-cube, meets: 'the cube: its depth front to back as its width, the cube root of the printed volume',
+        on: [chamber.volume]}
+      derive: {expr: cbrt(v), inputs: {v: chamber.volume}}
+      faces: inside
+      ledger: [olsen-oil-drip#5]
+    x_from: origin
+    y_centre: origin
+    volume: {src: p208-drip, least: 45 ft ** 3, most: 60 ft ** 3, basis: printed-range, ledger: [olsen-oil-drip#3]}
+    volume_is:
+      not_given: {kind: not-printed, says: 'p.208 doesn''t say whether the 45 to 60 cu ft is the stacking space or the
+          chamber'}
+    floor:
+      stretches:
+        all: {z: floor, z_end: floor, source: {src: fig-8-20, reason: 'the port flues at the floor, the air coming in over
+              the channel''s floor', ledger: [olsen-oil-drip#139]}}
+      surface:
+        not_given: {kind: not-printed, says: the chamber's floor isn't described}
+      below:
+        not_given: {kind: not-printed, says: what lies under the floor isn't printed}
+      lining:
+        not_given: {kind: not-printed, says: the floor isn't described, ledger: [olsen-oil-drip#23]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: floor, source: {status: inferred, evidence: ['olsen-oil-drip#4'], reason: 'the cube''s walls stand
+              on its floor', ledger: [olsen-oil-drip#127]}}
+        z_to:
+          not_given: {kind: not-printed, says: 'the walls'' top, the arch''s springing, isn''t given (row 6)', ledger: [
+              olsen-oil-drip#6]}
+          source: {src: p208-firebox, reason: '"up the kiln wall": the wall''s height isn''t printed'}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'nothing on pp.207-209 makes this kiln IFB: p.26''s K-26 for cone 10 and
+                p.176''s 7 in wall "when using insulation bricks" both presuppose an IFB kiln, so the record''s chain was
+                circular (P5-c3b-12)'}
+            ledger: [olsen-oil-drip#19]
+          thickness:
+            not_given: {kind: not-printed, says: 'the walls aren''t printed for this kiln; p.176''s 7 in is for a wall of
+                insulation bricks, which this kiln isn''t said to be (P5-c3b-12)'}
+            ledger: [olsen-oil-drip#22]
+    holds: {status: inferred, evidence: ['olsen-oil-drip#3'], reason: 'a 45 to 60 cu ft kiln fired to Seger Cone 10, its
+        ware in the chamber', value: ware, ledger: [olsen-oil-drip#126]}
+  roof:
+    says: 'the chamber''s roof: the book prints none; which way it spans against the ports'' wall is the record''s open
+      conflict'
+    source: {status: inferred, evidence: ['olsen-oil-drip#16', 'olsen-oil-drip#17'], reason: 'both decisions put an arch
+        over the chamber, spanning one way or the other', ledger: [olsen-oil-drip#100]}
+    kind: roof
+    over: [chamber]
+    form:
+      not_given: {kind: not-printed, says: 'the book prints no roof for this kiln; the record''s No. 1 sprung arch was the
+          fast-fire kiln''s (p.140), which p.142 says can be fired with drip plates, a kiln the book doesn''t link to this
+          one (R4-1)', candidates: [vault, flat]}
+      ledger: [olsen-oil-drip#8]
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'the record''s circular segment was the fast-fire''s No. 1 arch (p.140)'}
+        ledger: [olsen-oil-drip#9]
+    spans:
+      readings:
+      - id: along
+        status: inferred
+        evidence: ['olsen-oil-drip#2', 'olsen-oil-drip#30']
+        reason: 'g6-11: p.208''s "front inlet-flue wall" is a climbing chamber''s front wall, the one its arch springs from
+          (Fig 4-36), and Les Blakebrough''s drip channels run along his kiln''s long side with the door in the arched end
+          (Fig 8-21): the ports'' wall springs the arch, the door in an arch end'
+        findings: [g6-11]
+        value: along
+        ledger: [olsen-oil-drip#16]
+      - id: across
+        status: inferred
+        evidence: ['olsen-oil-drip#2', 'olsen-oil-drip#30']
+        reason: 'g8-46 (filed on the oil template): the ports in the front wall under the arch''s end, the arch springing
+          from the side walls, the door moved off the front'
+        value: across
+        ledger: [olsen-oil-drip#17]
+      question: arch
+    springings:
+      first:
+        face:
+          not_given: {kind: not-printed, says: 'the front wall with the arch along (g6-11), the left with it across (g8-46)',
+            candidates: [front, left]}
+        z:
+          not_given: {kind: not-printed, says: 'the springline isn''t given: the record''s 45 in put the arch on top of the
+              cube, p.74''s form for an updraft, and the kiln''s draft isn''t printed', ledger: [olsen-oil-drip#6]}
+          source: {src: p208-drip, reason: the book prints no chamber height}
+        source: {status: inferred, evidence: ['olsen-oil-drip#16', 'olsen-oil-drip#17'], reason: 'the arch springs from
+            the ports'' wall and the back (g6-11) or from the left and right walls (g8-46)', ledger: [olsen-oil-drip#140]}
+        skewback:
+          not_given: {kind: not-printed, says: 'the record''s featheredge skewback was the fast-fire''s (p.140)'}
+          ledger: [olsen-oil-drip#11]
+      second:
+        face:
+          not_given: {kind: not-printed, says: 'the back wall with the arch along (g6-11), the right with it across (g8-46)',
+            candidates: [back, right]}
+        z:
+          not_given: {kind: not-printed, says: 'the springline isn''t given (row 6)', ledger: [olsen-oil-drip#6]}
+          source: {src: p208-drip, reason: the book prints no chamber height}
+        source: {status: inferred, evidence: ['olsen-oil-drip#16', 'olsen-oil-drip#17'], reason: 'the arch''s other springing,
+            opposite the first', ledger: [olsen-oil-drip#141]}
+        skewback:
+          not_given: {kind: not-printed, says: 'the record''s featheredge skewback was the fast-fire''s (p.140)'}
+          ledger: [olsen-oil-drip#11]
+    rise:
+      not_given: {kind: not-printed, says: 'p.51''s 1½ in a foot of span is the least on a standard featheredge skewback;
+          this kiln''s arch and skewbacks aren''t given, so its rise isn''t'}
+      ledger: [olsen-oil-drip#12]
+    lining:
+      not_given: {kind: not-printed, says: 'the record''s 4½ in ring of K-26 was the fast-fire''s arch (p.140)', ledger: [
+          olsen-oil-drip#10, olsen-oil-drip#15]}
+  firebox:
+    says: 'the firebox area inside the chamber along the front inlet-flue wall: at least 9 in from the wall to the bag wall,
+      running the chamber''s length and up the wall, the drip ports firing into it'
+    source: {src: p208-firebox, ledger: [olsen-oil-drip#31, olsen-oil-drip#32, olsen-oil-drip#34]}
+    kind: firebox
+    fires: [chamber]
+    within: chamber
+    shares: [front, left, right]
+    field_sources:
+      fires: {status: inferred, evidence: ['olsen-oil-drip#30', 'olsen-oil-drip#41'], reason: 'the firebox area inside
+          the chamber, the drip ports firing into it', ledger: [olsen-oil-drip#104]}
+      within: {src: p208-firebox, ledger: [olsen-oil-drip#103]}
+    role: {src: p208-firebox, value: main, ledger: [olsen-oil-drip#105]}
+    lies: {src: p208-firebox, value: inside, ledger: [olsen-oil-drip#30]}
+    axis: {src: p208-firebox, reason: 'running the length of the chamber along the front inlet-flue wall, across the frame''s
+        x', value: across, ledger: [olsen-oil-drip#106]}
+    stoking:
+      faces: {src: p208-ports, reason: 'the oil goes in through the drip ports in the front wall', value: [front], ledger: [
+          olsen-oil-drip#107]}
+    length: {src: p208-firebox, reason: 'running the length of the chamber: along the front wall, the chamber''s width',
+      same_as: chamber.width, faces: inside, ledger: [olsen-oil-drip#35]}
+    width:
+      src: p208-firebox
+      reason: 'from the kiln wall to the bag wall, at least 9 in'
+      faces: inside
+      least: 9 in
+      basis: printed-range
+      ledger: [olsen-oil-drip#33]
+    x_from: {from: chamber.front, source: {src: p208-firebox, reason: 'from the kiln wall, the front inlet-flue wall''s inside
+          face', ledger: [olsen-oil-drip#102]}}
+    y_centre: {from: chamber.y_centre, source: {src: p208-firebox, reason: running the length of the chamber, ledger: [
+          olsen-oil-drip#108]}}
+    z_floor:
+      not_given: {kind: not-printed, says: the firebox area's floor isn't described, ledger: [olsen-oil-drip#40]}
+      source: {src: p208-firebox, reason: 'the firebox area is described by its width and run only'}
+    roof:
+      form: {src: p208-firebox, reason: 'up the kiln wall, open to the chamber under its roof', value: chamber-roof, ledger: [
+          olsen-oil-drip#36]}
+      under: roof
+      source: {src: p208-firebox, reason: '"up the kiln wall": the firebox area has no roof of its own', ledger: [olsen-oil-drip#142]}
+    walls:
+      back:
+        faces: [back]
+        z_from:
+          not_given: {kind: none, says: its back is the bag wall}
+          source: {src: p208-firebox, reason: the bag wall stands behind the firebox area}
+        z_to:
+          not_given: {kind: none, says: its back is the bag wall}
+          source: {src: p208-firebox, reason: the bag wall stands behind the firebox area}
+        not_given: {kind: none, says: 'its back is the bag wall, a part of its own'}
+  bag-wall:
+    says: the bag wall behind the firebox area, running the length of the chamber
+    source: {src: p208-firebox, ledger: [olsen-oil-drip#37]}
+    kind: bag-wall
+    in: chamber
+    field_sources:
+      in: {src: p208-firebox, ledger: [olsen-oil-drip#109]}
+    plan: {src: p208-firebox, value: straight, ledger: [olsen-oil-drip#110]}
+    runs: {src: p208-firebox, reason: running the length of the chamber along the front wall, value: across, ledger: [
+        olsen-oil-drip#111]}
+    x_from: {from: firebox.back, source: {src: p208-firebox, reason: 'the bag wall stands at the firebox area''s back, the
+          9 in from the kiln wall', ledger: [olsen-oil-drip#112]}}
+    height:
+      not_given: {kind: not-printed, says: the bag wall's height isn't printed}
+      ledger: [olsen-oil-drip#38]
+    thickness:
+      not_given: {kind: not-printed, says: the bag wall's thickness isn't printed}
+      ledger: [olsen-oil-drip#38]
+  drips:
+    says: 'three drip units, three iron plates each, dripping #2 diesel down the port flues into the firebox area'
+    source: {status: printed, page: p.207, printed: '[One] of the cheapest and simplest oil burners is the gravity-drip system',
+      ledger: [olsen-oil-drip#113]}
+    kind: oil-drip
+    in: firebox
+    through: ports
+    fuel: diesel
+    field_sources:
+      in: {status: inferred, evidence: ['olsen-oil-drip#30', 'olsen-oil-drip#41'], reason: 'the port flues lead into the
+          firebox area along the front wall', ledger: [olsen-oil-drip#114]}
+      through: {src: p207-plates, reason: 'the plates in the three inlet port flues', ledger: [olsen-oil-drip#115]}
+    face: {status: printed, page: p.208, printed: the front inlet-flue wall, value: front, ledger: [olsen-oil-drip#2]}
+    count: {src: p207-plates, reason: three inlet port flues, value: 3, ledger: [olsen-oil-drip#41]}
+    plates: {src: p207-plates, reason: three plates for each flue channel, value: 3, ledger: [olsen-oil-drip#42]}
+    plates_total: {src: p207-plates, reason: a total of nine plate-burning areas, value: 9, ledger: [olsen-oil-drip#43]}
+    plate_width: {src: p207-plates, reason: 'the plates are 9 x 5in.: the 5 in across', value: 5 in, ledger: [olsen-oil-drip#44]}
+    plate_length: {src: p207-plates, reason: 'the plates are 9 x 5in.: the 9 in along', value: 9 in, ledger: [olsen-oil-drip#45]}
+    plate_spacing: {src: p207-plates, reason: 'set parallel, with a 3 in height difference: the drop from one plate to the
+        next', value: 3 in, ledger: [olsen-oil-drip#46]}
+    overlap: {src: p207-plates, reason: 'a 2in. (5cm) overlap; Fig 8-20''s 2" OVERLAP', value: 2 in, ledger: [olsen-oil-drip#47]}
+    lip: {status: printed, page: p.207, printed: 'The plates I use have a lip along the side to prevent the fuel from running
+        [off b]efore it reaches the end.', value: a lip along the side, ledger: [olsen-oil-drip#50]}
+    slope:
+      status: printed
+      page: p.207
+      printed: 'The slope angle will either increase or decrease depending upon the [visc]osity of the oil used; a slope
+        of 2:9 to 2.5:9 is excellent for diesel oil.'
+      least: '2:9'
+      most: '2.5:9'
+      nominal: '2:9'
+      nominal_source: {status: printed, page: p.207, figure: Fig 8-20, printed: 'IRON BURNER PLATES Set at 2/9 angle; BASIC
+          SLOPE 2"/9"', ledger: [olsen-oil-drip#48]}
+      basis: printed-range
+      ledger: [olsen-oil-drip#49]
+    z_top:
+      not_given: {kind: not-printed, says: the top plate's level isn't printed}
+      source: {src: fig-8-20, reason: 'the plates drawn stepping down into the port flue, their levels not sized'}
+    rate:
+      not_given: {kind: not-printed, says: 'the drip rate isn''t printed: the oil''s flow is set so it burns on all three plates
+          (p.209)'}
+      ledger: [olsen-oil-drip#76]
+    feed:
+      vessel: {src: fig-8-19, value: a gravity-fed drum, ledger: [olsen-oil-drip#120]}
+      capacity: {src: fig-8-19, value: 20 gal, ledger: [olsen-oil-drip#75]}
+      valves: {src: fig-8-19, value: gate valves, ledger: [olsen-oil-drip#121]}
+      valve_count: {status: printed, page: p.208, printed: The rate of fuel feed is controlled by the three gate valves connected
+          to the main fuel line., value: 3, ledger: [olsen-oil-drip#70]}
+      tubing: {src: fig-8-19, reason: 'p.208: "The gate valves drip into the funnels, which are connected to brass tubing"',
+        value: ¼ in brass tubing, ledger: [olsen-oil-drip#71]}
+      z_head:
+        from: drips.z_top
+        by:
+          readings:
+          - {id: text, taken: true, status: printed, page: p.208, printed: 'Fuel pressure is maintained by gravity feed from
+              the overhead tank, located 10ft (3m) above the plates.', value: 10 ft, ledger: [olsen-oil-drip#73]}
+          - {id: figure, from: gate-valve, src: fig-8-19, reason: 'the drum''s 9 ft above the gate valve', value: 9 ft, ledger: [
+              olsen-oil-drip#74]}
+  ports:
+    says: 'the three channel ports, each a port flue through the front wall''s foot, 6 in wide and 16 in high at the unit''s
+      face, 9 in (one brick) apart'
+    source: {src: p207-plates, reason: 'the ports carry the air with the oil (g6-13: entered as the air, with g6-12''s
+        sizes)', findings: [g6-12, g6-13], ledger: [olsen-oil-drip#41]}
+    kind: opening
+    role: {src: p208-ports, reason: the oil-drip ports, value: burner-port, ledger: [olsen-oil-drip#116]}
+    also: [air-inlet]
+    in: {part: firebox, face: front, source: {status: printed, page: p.208, printed: the front inlet-flue wall, reason: 'the
+          firebox area''s front, the chamber''s front wall it shares', ledger: [olsen-oil-drip#143]}}
+    joins: [outside, firebox]
+    field_sources:
+      joins: {src: fig-8-20, reason: 'the PORT FLUE through the KILN WALL, the unit outside and the firebox area inside', ledger: [
+          olsen-oil-drip#117]}
+    shape: {src: fig-8-20, reason: 'the front view''s units drawn as upright rectangles, 6" by 16"', value: rectangle, ledger: [
+        olsen-oil-drip#119]}
+    width: {status: printed, page: p.207, figure: Fig 8-20, printed: 6", reason: 'each unit''s face across, in the front view',
+      faces: clear, value: 6 in, ledger: [olsen-oil-drip#52]}
+    height: {status: printed, page: p.207, figure: Fig 8-20, printed: 16", reason: 'each unit''s face, in the front view',
+      faces: clear, value: 16 in, ledger: [olsen-oil-drip#53]}
+    count: {src: p207-plates, reason: three inlet port flues, value: 3, ledger: [olsen-oil-drip#41]}
+    z_point: {src: fig-8-20, reason: 'the port flue drawn through the kiln wall''s foot', value: foot, ledger: [olsen-oil-drip#118]}
+    z: {from: floor, source: {src: fig-8-20, reason: 'the port flue through the wall''s foot, at the floor', ledger: [olsen-oil-drip#60]}}
+    run: {status: scaled, page: p.207, figure: Fig 8-20, against: constants.side-9, spread: 'the side view''s port flue
+        through the KILN WALL, 6.6-7.6 in on the side view''s own 9", 3" and 2" (20-24 px/in; P5-c3b-16)', least: 6.6 in,
+      most: 7.6 in, ledger: [olsen-oil-drip#59]}
+    pattern:
+      type: row
+      axis: y
+      first:
+        not_given: {kind: not-printed, says: 'the first port''s place isn''t printed: p.208 starts them 9 in from the corner,
+            or 4½ in to fit one or two more'}
+        source: {src: p208-firebox, reason: the ports' places along the wall aren't printed}
+      pitch:
+        readings:
+        - {id: printed, taken: true, status: printed, page: p.208, printed: The ports are spaced 9in. (23cm) (or one brick)
+            apart., reason: 'the gap between the 6 in ports', faces: clear, value: 9 in, ledger: [olsen-oil-drip#66]}
+        - {id: drawn, status: scaled, page: p.207, figure: Fig 8-20, against: ports.width, spread: '±1 in on the front view''s
+            printed 6"', faces: centres, value: 15 in, ledger: [olsen-oil-drip#61]}
+        - {id: fit, status: scaled, page: p.207, figure: Fig 8-20, against: ports.width, spread: 'the front view''s 6" and
+            16" at 25-26.5 px/in, the unit centres 350-375 px apart, 13.5-15.2 in across both reviewers (P5-c3b-13); no
+            longer a fit into the assumed wall', findings: [g6-12], faces: centres, least: 13.5 in, most: 15.2 in, ledger: [
+            olsen-oil-drip#63]}
+  damper-bricks:
+    says: 'the damper bricks at each unit''s front, narrowing the air''s way in by an amount not drawn'
+    source: {status: printed, page: p.207, figure: Fig 8-20, printed: DAMPER BRICKS, ledger: [olsen-oil-drip#55]}
+    kind: damper
+    form: {status: printed, page: p.207, figure: Fig 8-20, printed: DAMPER BRICKS, value: bricks-in-port, ledger: [olsen-oil-drip#55]}
+    at: [ports]
+    height: {status: scaled, page: p.207, figure: Fig 8-20, against: constants.side-9, spread: 'the side view''s column
+        on its own 9", 20.4-23.5 in across the reviewers (P5-c3b-16)', least: 20 in, most: 23 in, ledger: [olsen-oil-drip#57]}
+    states:
+    - open:
+        not_given: {kind: not-drawn, says: how far the damper bricks close isn't drawn}
+        ledger: [olsen-oil-drip#58]
+  diesel:
+    says: '#2 grade diesel oil, dripped from the overhead drum'
+    source: {src: p208-drip, ledger: [olsen-oil-drip#81]}
+    kind: fuel
+    fuel: {status: printed, page: p.208, printed: The best way to ignite diesel oil, value: oil, ledger: [olsen-oil-drip#81]}
+    burns_in: [firebox]
+    grade: {src: p208-drip, value: '#2 diesel', ledger: [olsen-oil-drip#82]}
+    heating_value_volume: {src: p209-diesel, reason: 'per US gallon (p.208 prints the same)', least: 132000 BTU/gal, most: 140000
+        BTU/gal, basis: printed-range, ledger: [olsen-oil-drip#85]}
+    heating_value: {src: p209-diesel, value: 18610 BTU/lb, ledger: [olsen-oil-drip#86]}
+    heating_value_basis:
+      not_given: {kind: not-printed, says: 'net or gross isn''t printed'}
+    composition:
+      sulphur: {src: p209-diesel, value: 0.3 percent, ledger: [olsen-oil-drip#87]}
+    composition_basis:
+      not_given: {kind: not-printed, says: the sulphur's basis isn't printed}
+    library:
+      not_given: {kind: not-printed, says: 'the diesel''s other properties (its net heating value per mass, its carbon and
+          hydrogen) come from the engine''s library entry for #2 diesel, cited where the fuel is worked out, never copied into
+          the design'}
+      ledger: [olsen-oil-drip#90, olsen-oil-drip#91, olsen-oil-drip#92, olsen-oil-drip#93]
+  chimney:
+    says: 'no chimney is printed: its section by the owner''s rule for a part not shown, ¼ of the chamber''s width'
+    source: {status: assumed, owner: rule-6, reason: 'the book prints no flues or chimney for this kiln', ledger: [olsen-oil-drip#122]}
+    kind: chimney
+    stands:
+      not_given: {kind: not-printed, says: no chimney or exit flue is printed}
+      ledger: [olsen-oil-drip#29]
+    x_centre:
+      not_given: {kind: not-printed, says: no chimney is printed}
+      source: {src: p208-drip, reason: pp.207-209 print no chimney}
+    y_centre:
+      not_given: {kind: not-printed, says: no chimney is printed}
+      source: {src: p208-drip, reason: pp.207-209 print no chimney}
+    z_foot:
+      not_given: {kind: not-printed, says: no chimney is printed}
+      source: {src: p208-drip, reason: pp.207-209 print no chimney}
+    height:
+      not_given: {kind: not-printed, says: no chimney is printed}
+      ledger: [olsen-oil-drip#29]
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-printed, says: no chimney is printed}
+          source: {src: p208-drip, reason: pp.207-209 print no chimney}
+        shape: {status: assumed, owner: rule-6, reason: 'Principle 6 sizes a square flue: ¼ of the width each way', value: rectangle,
+          ledger: [olsen-oil-drip#125]}
+        width: {status: assumed, owner: rule-6, reason: 'Principle 6''s large side, ¼ of the chamber''s width (pp.79–80)',
+          derive: {expr: w / 4, inputs: {w: chamber.width}, rule: '¼ of the chamber''s width'}, faces: inside, ledger: [olsen-oil-drip#123]}
+        depth: {status: assumed, owner: rule-6, reason: 'Principle 6''s large side, a square', derive: {expr: w / 4, inputs: {
+              w: chamber.width}, rule: '¼ of the chamber''s width'}, faces: inside, ledger: [olsen-oil-drip#124]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: 'chimney''s surrounding walls'' start height (z_from) isn''t printed in the text'}
+          source: {src: p208-drip, reason: pp.207-209 print no chimney}
+        z_to:
+          not_given: {kind: not-printed, says: 'chimney''s surrounding walls'' top height (z_to) isn''t printed in the text'}
+          source: {src: p208-drip, reason: pp.207-209 print no chimney}
+        not_given: {kind: not-printed, says: no chimney is printed}
+firing:
+  draft:
+    not_given: {kind: not-printed, says: 'pp.207-209 print no draft for the kiln', ledger: [olsen-oil-drip#28]}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.207-209 give no atmosphere}
+  time:
+    not_given: {kind: not-printed, says: pp.207-209 print no firing time}
+    ledger: [olsen-oil-drip#96]
+  stages:
+    ignite:
+      fires: [drips]
+      says: 'kerosene-soaked rags at the foot of the bottom plate, lit, the diesel dripped off the bottom plate onto them'
+      source: {status: printed, page: p.208, printed: 'The best way to ignite diesel oil is to use kerosene-soaked rags placed
+          at the foot of the bottom plate. Light the rags, then drip the diesel oil off the bottom plate onto the rags.', ledger: [
+          olsen-oil-drip#78]}
+  targets:
+    top:
+      zone: chamber
+      cone: {src: p208-drip, series: seger, value: '10', ledger: [olsen-oil-drip#95]}
+  settings:
+    ware:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and its shelves aren''t weighed in the book; the record''s 113-690
+            kg was a density band times a volume an engine traced, never a design''s input'}
+        ledger: [olsen-oil-drip#94]
+  fuel:
+    diesel:
+      fuel: diesel
+      volume: {src: p208-drip, reason: about 60 to 75 US gallons, approx: true, least: 60 gal, most: 75 gal, basis: printed-range,
+        ledger: [olsen-oil-drip#88]}
+      per: {src: p208-drip, value: firing, ledger: [olsen-oil-drip#128]}
+  observations:
+    faster:
+      about: [ports]
+      says: {status: printed, page: p.208, printed: A greater number of burners fires the kiln faster., value: A greater number
+          of burners fires the kiln faster., ledger: [olsen-oil-drip#69]}
+    flow:
+      about: [drips]
+      says: {status: printed, page: p.209, printed: '[The] flow of oil during the later stages of firing should be fast enough
+          [for b]urning to take place on all three plates. If the oil burns only [on the] top or top two plates, the oil flow
+          rate should be increased.', value: 'must burn on all three plates; if only the top one or two burn, increase the
+          flow', ledger: [olsen-oil-drip#77]}
+    clearing:
+      about: [ports, drips]
+      says: {status: printed, page: pp.208–209, printed: '"Care must be taken to keep the inlet flues and drip channels free
+          of a [carbon o]r clinker build-up during the firing. This is done by breaking up the [...] with an iron rod or poker.
+          I also pour a little water down the funnels [...]our with the diesel fuel. This seems to break up the carbon build-up."',
+        value: 'the build-up broken up with an iron rod or poker; a little water poured down the funnels with the diesel',
+        ledger: [olsen-oil-drip#79]}
+  options:
+    hand-over:
+      says: 'the three-drip system pre-fires to the temperature where a forced-oil single-orifice burner can take over'
+      source: {status: printed, page: p.209, printed: '[The] three-drip system mentioned above is far better, being good for
+          pre-firing [...] to the temperature where a forced-oil single-orifice burner can take over.', ledger: [olsen-oil-drip#80]}
+    other-oils:
+      says: 'kerosene and #1 fuel oil burn clean; Olsen once fired his kiln on free used crankcase oil'
+      source: {status: printed, page: p.209, printed: '[On] a few occasions when money was scarce, I collected free sump oil
+          (used [crankca]se oil) from filling stations and used it to fire my kiln. Kerosene and #1 [...]-fuel oil are clean-burning
+          fuels to use.', ledger: [olsen-oil-drip#83]}
+questions:
+  arch:
+    ask: 'Olsen pp.207-208 (Figs 8-20, 8-21): the oil-drip ports go in "the front inlet-flue wall". This kiln''s chamber, arch
+      and door aren''t printed. Is that wall the kiln''s front, the door''s end (the arch then turned to run from the front
+      to the back wall, the door in a side wall), or the long wall the arch springs from, the door in an arched end as on
+      Les''s kiln (Fig 8-21)?'
+    chooses: ['roof.spans#along', 'roof.spans#across']
+    meanwhile: 'none taken; the variants arch-along and arch-across each take one, with its door'
+    record: the owner's copy, oq-50 and oq-63
+    findings: [g6-11, g8-46, g8-45, g6-12]
+  kiln:
+    ask: 'Which kiln is Olsen''s gravity-drip oil kiln (pp.207-209, Fig 8-20)? Does the book print its chamber (the design
+      takes p.74''s cube for the 45-60 cu ft), its draft, exit flues and chimney anywhere?'
+    meanwhile: 'the cube on the printed volume, its side a band; the walls, the draft and the exit flues not given; the
+      chimney the owner''s quarter'
+    record: the owner's copy, oq-51
+    findings: [g6-11]
+variants:
+  arch-along:
+    says: 'g6-11''s reading: the ports'' wall springs the arch, which spans front to back, and the door is in an arch end,
+      a side wall (which side isn''t given)'
+    question: arch
+    source: {status: inferred, evidence: ['olsen-oil-drip#2', 'olsen-oil-drip#30'], reason: 'g6-11: the front inlet-flue
+        wall is the wall the arch springs from, as a climbing chamber''s (Fig 4-36); the door in an arched end, as on Les''s
+        kiln (Fig 8-21)', findings: [g6-11], ledger: [olsen-oil-drip#16, olsen-oil-drip#25]}
+    takes: {roof.spans: along}
+  arch-across:
+    says: 'g8-46''s reading: the ports'' wall under the arch''s end, the arch spanning across from the side walls, and the
+      door moved off the front to the back'
+    question: arch
+    source: {status: inferred, evidence: ['olsen-oil-drip#2', 'olsen-oil-drip#30'], reason: 'g8-46 (filed on the oil template):
+        the ports in the front wall, the door moved off it to the back', ledger: [olsen-oil-drip#17, olsen-oil-drip#26]}
+    takes: {roof.spans: across}
+gaps:
+- what: which kiln this is, its chamber
+  kind: not-printed
+  says: 'pp.207-209 describe the drip system, not a kiln: the chamber is taken as p.74''s cube on the printed 45 to 60 cu
+    ft; Olsen once fired "my kiln" on free used crankcase oil (p.209)'
+  source: {src: p208-drip, reason: 'a 45 to 60 cu ft kiln, not named', ledger: [olsen-oil-drip#1]}
+- what: a door
+  role: door
+  kind: not-printed
+  says: 'no door is printed; where it goes is the record''s open conflict, in a side wall (g6-11) or the back (g8-46): the
+    variants arch-along and arch-across'
+  source: {src: p208-drip, reason: pp.207-209 print no door, ledger: [olsen-oil-drip#24]}
+- what: spy holes
+  role: spy-hole
+  kind: not-printed
+  source: {src: p208-drip, reason: pp.207-209 print no spy hole, ledger: [olsen-oil-drip#27]}
+- what: the exit flues
+  role: exit-flue
+  kind: not-printed
+  says: no exit flue is printed; the chimney's section is the owner's quarter of the width
+  source: {src: p208-drip, reason: pp.207-209 print no exit flue or chimney, ledger: [olsen-oil-drip#29]}
+- what: the ware load
+  kind: not-printed
+  source: {src: p208-drip, reason: 'the page gives the kiln''s volume and the oil a firing uses, not its load', ledger: [
+      olsen-oil-drip#97]}
+not_modelled:
+- fact: 'the record''s volume check: a 45 in cube with an arch on top came to about 57 cu ft, inside the printed 45 to 60'
+  why: 'a derived number is never stored; the cube''s side is now the band the printed volume gives (P5-c3b-11), and the
+    arch''s share isn''t given'
+  limit: none
+  source: {status: inferred, evidence: [chamber], reason: 'the 45 in cube with the record''s arch on top', ledger: [olsen-oil-drip#7]}
+- fact: 'the record''s 7 in IFB wall: a 4½ in K-26 hot face on a 2½ in K-23 rowlock (p.26, Table 1-3, p.176)'
+  why: 'dropped (P5-c3b-12): the rules presuppose an IFB kiln, which pp.207-209 don''t make this one; p.176 also gives
+    two backings, a low-duty brick rowlock or a 2 in fibreboard, none taken'
+  limit: none
+  source: {status: printed, page: p.176, printed: 'When using insulation bricks, a 7in. (18cm) kiln wall is suffic[ient];
+      ... a rowlock course of low-duty bricks or a 2[in.] insulation low-duty fibreboard and a hot-face stretcher course',
+    reading: uncertain, ledger: [olsen-oil-drip#18, olsen-oil-drip#20, olsen-oil-drip#21, olsen-oil-drip#130, olsen-oil-drip#131]}
+- fact: 'Fig 8-20''s OIL PLATE UNITS FOR SIDE FIRING: "12" x 15" IRON BURNER PLATES Spot-welded to framing", the drip angle
+    controlled by tilting up'
+  why: 'a printed alternative unit; whether it is this kiln''s isn''t said, so no variant is built: the drips carry the
+    9 x 5 in plates of the text (P5-c3b-14)'
+  limit: none
+  source: {src: fig-8-20, reason: 'OIL PLATE UNITS FOR SIDE FIRING; 12" x 15" IRON BURNER PLATES Spot-welded to framing',
+    ledger: [olsen-oil-drip#133]}
+- fact: 'the plates'' WELDED ON PEGS (Fig 8-20)'
+  why: an oil drip has no field for how its plates are held
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/olsen-oil-drip/o03-plates-length-overlap-drum.yaml
+  source: {status: printed, page: p.207, figure: Fig 8-20, printed: WELDED ON PEGS, ledger: [olsen-oil-drip#134]}
+- fact: 'flat plates can be used if they are kept horizontal (p.207); Fig 8-22''s alternate installation, two plates in a
+    6 in channel iron (p.209)'
+  why: printed alternatives to this system, not its own; p.209 calls the channel-iron one worse (P5-c3b-15)
+  limit: none
+  source: {status: printed, page: 'p.207, p.209', figure: Fig 8-22, printed: 'flat plates can be used if they are kept [in
+      a] horizontal position (p.207); Alternate oil-system installation (Fig 8-22)', ledger: [olsen-oil-drip#135]}
+- fact: 'the firebox area should correspond in size to the firebox channel for side-stoking the wood in the climbing kiln
+    chamber (p.208)'
+  why: 'a link to another kiln''s channel, which p.208 doesn''t name; the firebox''s width is the printed 9 in minimum
+    (P5-c3b-18)'
+  limit: none
+  source: {src: p208-firebox, reason: 'the climbing kiln isn''t named', ledger: [olsen-oil-drip#136]}
+- fact: 'p.51''s rule: the least rise for an arch on a standard featheredge skewback is usually 1½ in a foot of span'
+  why: 'the rule as printed; this kiln''s arch and skewbacks aren''t given, so it sizes nothing here'
+  limit: none
+  source: {status: printed, page: p.51, printed: 'Because a standard featheredge can be used as the skewback, the minimum
+      rise for an arch is usually 1½in. (3.8cm) per foot of span.', reason: 'with its "usually" kept (g6-adv-20)', findings: [
+      g6-adv-20], ledger: [olsen-oil-drip#13]}
+- fact: 'the arch''s span: the chamber''s 45 in, whichever way it spans (the cube''s width and depth are alike)'
+  why: the roof springs from the chamber's faces, so its span is the chamber's size between them, not a field of its own
+  limit: none
+  source: {status: assumed, rule: {key: p74-cube, meets: 'the cube''s width and depth alike', on: [chamber.width, chamber.length]},
+    ledger: [olsen-oil-drip#14]}
+- fact: 'no grate: the oil burns on the drip plates in the port flues, the air coming in over the channel''s floor'
+  why: 'a firebox with no grate leaves its grate out; the format has no field saying a firebox has none'
+  limit: none
+  source: {status: printed, page: p.207, printed: 'This system, with three inlet port flues, has three plates for each flue
+      [cha]nnel, making a total of nine plate-burning areas.', ledger: [olsen-oil-drip#39]}
+- fact: 'the units are built into dense or insulating bricks loosely laid, loose firebricks spanning the plate channels,
+    removable for adjusting and cleaning'
+  why: an oil drip has no construction of its own
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/olsen-oil-drip/o03-plates-length-overlap-drum.yaml
+  source: {status: printed, page: pp.207–208, printed: 'The plate system is built into dense or insulating [bric]ks that
+      are loosely laid, with loose firebricks spanning the plate channels [(Fig.] 8-20). In this way, they can be easily removed
+      for adjusting and for cleaning', ledger: [olsen-oil-drip#51]}
+- fact: 'the three ports'' air at the most open, 288 in²: 6 × 16 in × 3'
+  why: worked out from the ports' sizes and count, never stored
+  limit: none
+  source: {status: inferred, evidence: [ports], reason: 'the printed 6" by 16" face times three ports', ledger: [olsen-oil-drip#54]}
+- fact: 'the air comes in at each unit''s front, past the damper bricks, which narrow it by an amount not drawn (Fig 8-20''s
+    AIR)'
+  why: 'the ports carry the air (their role burner-port, also air-inlet); where on the unit it enters has no field of its
+    own'
+  limit: none
+  source: {src: fig-8-20, reason: 'AIR and DAMPER BRICKS at the unit''s front in the side view', ledger: [olsen-oil-drip#56]}
+- fact: 'the units about 13 in wide, on the front view''s 6" and 16"'
+  why: an oil drip unit has no width of its own; the ports' pitch carries the drawn centres
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/olsen-oil-drip/o04a-air-in-the-drip-unit.yaml
+  source: {status: scaled, page: p.207, figure: Fig 8-20, against: ports.width, spread: 'the 6" = 150 px and 16" = 425 px,
+      25-26.5 px/in at zoom 6 (c3b-B-08); no longer a fit into the assumed wall (P5-c3b-13)', findings: [g6-12], ledger: [
+      olsen-oil-drip#62]}
+- fact: 'the units'' jambs: brick columns 3½-4 in wide'
+  why: an oil drip unit has no geometry of its own
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/olsen-oil-drip/o04a-air-in-the-drip-unit.yaml
+  source: {status: scaled, page: p.207, figure: Fig 8-20, against: ports.width, spread: 'each column 90-96 px against the
+      6" opening''s 150 px at zoom 6, 3½-4 in (P5-c3b-17)', ledger: [olsen-oil-drip#64]}
+- fact: 'the units'' jambs: a cap brick over each'
+  why: an oil drip unit has no geometry of its own
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/olsen-oil-drip/o04a-air-in-the-drip-unit.yaml
+  source: {src: fig-8-20, reason: 'a brick drawn across the top of each unit in the front view', ledger: [olsen-oil-drip#65]}
+- fact: 'one or two more ports fit if started 4½ in from the corner rather than 9 in'
+  why: 'a printed rule for the row''s first member; the first port''s place isn''t printed, and no field takes a rule a
+    value must meet'
+  limit: none
+  source: {status: printed, page: p.208, printed: 'Usually, one or two more ports can be put into the wall if they are started
+      4½in. (11.5cm) from the corner, rather than 9in. (23cm).', ledger: [olsen-oil-drip#67]}
+- fact: 'at most one oil-drip port per 9 in of inlet-flue wall; at least one per 18 in'
+  why: 'a printed rule bounding the count; the count (3) is carried, and no field takes a rule a value must meet'
+  limit: none
+  source: {status: printed, page: p.208, printed: 'The maximum needed for any given kiln is one oil drip port per 9in. (23cm)
+      of inlet-flue wall; the minimum needed is one port per 18in. (46cm) of wall.', ledger: [olsen-oil-drip#68]}
+- fact: 'the gate valves drip into funnels on the brass tubing, and from these onto each channel''s top plate'
+  why: 'the feed''s parts are named (the drum, the gate valves, the tubing); the funnels and how the oil runs between them
+    have no field'
+  limit: none
+  source: {status: printed, page: p.208, printed: 'The gate valves drip into the funnels, which are connected to brass tubing;
+      from these fuel drips onto the top plates of each channel.', ledger: [olsen-oil-drip#72]}
+- fact: 'diesel''s specific gravity, 0.85 (p.209)'
+  why: 'the fuel spec''s specific gravity is a plain number, while the ledgers'' grammar writes a plain decimal only as a
+    ratio (0.85:1), which the audit can''t compare with a plain number; held here'
+  limit: format
+  probe: the ledger grammar (ledger.py) has no plain decimal; FuelSpec.specific_gravity is a plain number
+  source: {src: p209-diesel, ledger: [olsen-oil-drip#84]}
+- fact: 'the energy a firing burns: 60-75 gal × 132,000-140,000 BTU/gal, 7.92-10.5 million BTU'
+  why: worked out from the fuel per firing and the heating value per gallon, never stored
+  limit: none
+  source: {status: inferred, evidence: [olsen-oil-drip#86, olsen-oil-drip#88], reason: 'the printed gallons per firing times the printed BTU per gallon', ledger: [olsen-oil-drip#89]}
+- fact: 'Fig 8-20''s caption reads "Layout for firebox of coal kiln", though it draws the oil plates'
+  why: 'the caption''s words; the values read off Fig 8-20 are the oil drip''s, by pp.207-208''s text, which names the figure
+    for the plates'
+  limit: none
+  source: {status: printed, page: p.207, figure: Fig 8-20, printed: 'Fig. 8-20: Layout for firebox of coal kiln.', reading: flagged,
+    ledger: [olsen-oil-drip#98]}

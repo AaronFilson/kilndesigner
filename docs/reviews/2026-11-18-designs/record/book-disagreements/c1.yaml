@@ -1,0 +1,46 @@
+# Book disagreements found by the fix pass for kiln group c1 (2026-11-28). Each: the kiln, the
+# values that disagree, where each is printed, and the working. None is resolved here; where the
+# owner chose, the choice is named.
+disagreements:
+  - kiln: chappell-domura
+    about: the salt kiln's volume against its sizes and its vault
+    one: 'p.126: "a 50cu. ft (1.4cu. m) salt-glaze kiln"'
+    other: >-
+      Fig 4-149: 3' x 5' inside, 3 TALL to the springing (the owner, P5-c1b-18); Fig 4-150 sketches
+      the vault rising about as high again as the walls
+    working: >-
+      The box under the springline is 3 x 5 x 3 ft = 45 cu ft. The 50 cu ft would leave 5 cu ft for
+      the vault: a shallow segment along the 5 ft span holds about 2/3 x span x rise x width, so
+      rise = 3 x 5 / (2 x 5 x 3) ft = 0.5 ft, about 6 in. p.296 gives the least rise as 1½ in per
+      foot of span, 7½ in on 5 ft, and Fig 4-150 draws far more. So the 50 cu ft is not the whole
+      inside on the drawn vault; what it measures isn't said. The design keeps 50 cu ft printed,
+      volume_is not given, the rise not given.
+    design: roof.rise not_given; not_modelled[0] carries the working
+  - kiln: anagama-hole
+    about: the flue's depth front to back
+    one: >-
+      Fig 4-5 (p.84): 1½' printed beside the double-headed arrow across the flue just below the hill
+      line (in the scan's gutter; read by the owner in the printed copy, 2026-11-27)
+    other: >-
+      Fig 4-5 as drawn: the flue 4-8 in front to back (15-25 px on the printed 3½', 5¼', 9-12'),
+      4-5½ in on a recheck at zoom 4
+    working: >-
+      The arrow's heads point at the flue's front and back walls in the side sketch, so the 1½' is
+      the depth; the drawn flue is a third to a quarter of it. The sketch isn't to scale (its floor
+      is drawn at 15-16° against the printed 25°). The design takes the printed 18 in (the owner's
+      reading replaces the estimate), the drawn readings kept beside it.
+    design: chimney.sections.foot.depth readings printed (taken), drawn, recheck
+  - kiln: bae-gilgama
+    about: the slope
+    one: 'p.108: "A 20% slope was used" (11.3°)'
+    other: 'Fig 4-67 (p.107): "20° SLOPE" (36 %)'
+    working: The owner chose the figure's 20° (2026-11-27, oq-1, P5-c1b-10); p.108's 20 % stays a reading.
+    design: climb readings text and figure (taken), question slope
+  - kiln: suzuki-kyoto
+    about: chamber 3's atmosphere
+    one: 'p.93: chambers 1, 2 and 3 side-stoked "for a reduction firing"'
+    other: 'Fig 4-35: chamber 3 labelled "REDUCTION & OXIDATION" (Δ8-9)'
+    working: >-
+      The owner chose the figure (2026-11-27, P5-c1a-43: "Reduction & oxidation (fig)"); p.93's
+      reading stays beside it.
+    design: firing.stages.chamber-3-stage.atmosphere readings p93 and fig-4-35 (taken), question chamber-3

@@ -1,0 +1,707 @@
+# Les Blakebrough's envelope kiln at the Tasmanian School of Art, Hobart (Olsen, The Kiln Book, 4th ed.,
+# pp.148–151, Figs 5-70 to 5-79; p.69), in the design format of ADR 0018: entered in Phase 4
+# (2026-11-24) from its fact ledger (ledgers/c3/blakebrough-tasmania.tsv), each value citing its row.
+# The printed words are quoted from the page images (pp.69, 148–151), the letters lost in the gutter
+# in brackets. What rested on the record's 8 in of blanket, the propane and its tank and the cone 10
+# borrowed from Olsen's fibre kiln is not given (A1, A6). The fix pass of 2026-11-28 applied Phase 5's
+# findings and the owner's answers of 2026-11-27: Fig 5-71's small square hole is one of the opposing
+# burner ports (no spy hole), the back ports are 4½ in wide and 6 in high (Fig 5-78), and the gas is
+# the customer's choice. Comments are pointers only.
+schema: 2
+name: Blakebrough Tasmanian School of Art downdraft
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.148–151
+  figures: [Fig 5-70, Fig 5-71, Fig 5-72, Fig 5-73, Fig 5-74, Fig 5-75, Fig 5-76, Fig 5-77, Fig 5-78, Fig 5-79]
+  kiln: blakebrough-tasmania
+  built: {status: printed, page: pp.148–149, printed: 'BLAKEBROUGH TASMANIAN SCHOOL OF ART DOWNDRAFT (p.148); Photos from
+      Les Blakebrough, Hobart, Australia (p.149)', value: "Les Blakebrough, Tasmanian School of Art, Hobart; photos from Les
+      Blakebrough", ledger: [blakebrough-tasmania#1]}
+frame:
+  origin: On the chamber's centre line (y = 0), at the inside face of the moving box's front wall, the end away from
+    the fixed back wall (x = 0), at the hearth's top, the chamber's floor (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The moving box''s end, where it rolls out on its track off the hearth to load: the fixed back wall and its chimney
+    are the back. The burners fire from both ends.'
+  front_is: loading-end
+  field_sources:
+    front_is: {status: drawing, page: p.148, figure: Fig 5-72, drawn: 'the TRACK running out from the hearth''s front, the
+        fixed back wall and the CHIMNEY at the other end', ledger: [blakebrough-tasmania#101]}
+  book_names:
+  - book: BURNER CHANNEL (Fig 5-72)
+    frame: 'along: the flue channels in the hearth, which the label''s leader ends on, carrying their printed sizes'
+    source: {status: printed, page: p.148, figure: Fig 5-72, printed: BURNER CHANNEL, ledger: [blakebrough-tasmania#78]}
+answers:
+  s7-band: {record: 11-17-26-inputs.md §7, date: 2026-11-17, words: 'Neither kiln gives a burner rating: use a band. (2026-11-18:)
+      Fibre takes IFB''s class, by the book (pp.39, 71).', kind: instruction, about: [burners.rating]}
+  port-hole:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, blakebrough-tasmania (P5-c3b-30)'
+    date: 2026-11-27
+    words: A burner port
+    kind: answer
+  port-size:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, blakebrough-tasmania (P5-c3b-32)'
+    date: 2026-11-27
+    words: 6" high judging from fig 5-78
+    kind: answer
+sources:
+  p148-box: {status: printed, page: p.148, printed: 'A 40 cu. ft (1.13cu. m) stacking envelope-style downdraft fiber box
+      kil[n wa]s a fixed hearth connected to the back wall and chimney (Fig. 5-71). The [box] chamber moves in on a track
+      over the hearth, and is sealed against the [fixed] back wall that is built on the hearth (Fig. 5-70).'}
+  p148-hearth: {status: printed, page: p.148, printed: 'Interior dimensions for the hearth are 42in. (107cm) wide by 54in.
+      (137cm) long and approximately 52in. (132cm) high, which allows for two 24 x 24in. (61 x 61cm) kiln shelves.'}
+  p148-ifb: {status: printed, page: p.148, printed: 'The hearth, flue channels, chimney base and first 15[in.] (38cm) of
+      the kiln chamber were built with 2600 IFB (insulation firebrick) bricks (see Fig.5-70 and 5-73).'}
+  p148-roof: {status: printed, page: p.148, printed: 'Expanded metal mesh placed within the frame was used as a backing for
+      the walls and ceiling. A suspended, flat fiber roof was used, fitting down onto the three side walls, attaching to the
+      corner legs (Fig. 5-75).'}
+  p148-flues: {status: printed, page: p.148, printed: 'Two 4½in. (11.5cm) flue channels, 9in. (23cm) apart and 6in. (15cm)
+      deep, funnel into a chimney flue (9 x 6in./23 x 15cm) leading to a 9 x 9in. (23 x 23cm) [chimney.]'}
+  p149-ports: {status: printed, page: p.149, printed: 'Eight floor exit flues are used (Fig. 5-74). Two 4½ x 6in. (11.5 x
+      [1]5cm) burner ports are built into the back wall, with opposing ports built [i]nto the kiln chamber firing down 9in.
+      (23cm) side-burner channels.'}
+  p149-burners: {status: printed, page: p.149, printed: 'Four Venturi compound injector burners with individual safety and
+      [i]gnition systems are used.'}
+  f572-d: {status: drawing, page: p.148, figure: Fig 5-72, drawn: 'the hearth in an oblique view: the two FLUE CHANNELS
+      4½" WIDE X 6" DEEP along it, dark squares over them, the fixed back wall (9" WALLS) with a BURNER PORT, the CHIMNEY
+      9" X 9" at its corner and the DAMPER slab over it, the hearth''s 15" OR 5 BRICKS on CONCRETE BLOCK, the TRACK beside
+      it'}
+  f572-s: {status: scaled, page: p.148, figure: Fig 5-72, against: chamber.length, spread: 'each square''s place a band
+      of its own (2–8, 18–21, 27–31 and 41–43 in from the back wall), on the printed 54", its tips or the wall''s top taken
+      as its ends (g6-adv-41)'}
+  f571-d: {status: drawing, page: p.148, figure: Fig 5-71, drawn: 'the photo of the inside walls and ceiling, the box off
+      its hearth, seen about 45° off its axis, a small square hole low in the far wall by a corner'}
+  f572-damper: {status: printed, page: p.148, figure: Fig 5-72, printed: DAMPER}
+datums:
+  floor:
+    axis: z
+    is: the hearth's top, the chamber's floor
+    at: origin
+    source: {src: f572-d, reason: 'the hearth''s top, the flue channels set into it', ledger: [blakebrough-tasmania#140]}
+parts:
+  chamber:
+    says: the 40 cu ft stacking space over the fixed hearth, the moving box's fibre walls round it on three sides
+    source: {src: p148-box, reason: 'p.148: a cube the starting point, adjusted for kiln shelves and burner channels', ledger: [
+        blakebrough-tasmania#100, blakebrough-tasmania#12]}
+    kind: chamber
+    plan: {src: f572-d, reason: 'the hearth drawn square-cornered, 42" by 54"', value: rectangle, ledger: [blakebrough-tasmania#129]}
+    width: {src: p148-hearth, reason: the hearth's interior width, faces: inside, value: 42 in, ledger: [blakebrough-tasmania#4]}
+    length: {src: p148-hearth, reason: the hearth's interior length, faces: inside, value: 54 in, ledger: [blakebrough-tasmania#5]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        all: {z: floor, z_end: floor, source: {src: f572-d, reason: the hearth's top, ledger: [blakebrough-tasmania#141]}}
+      surface: {src: f572-d, reason: 'the fixed hearth, the flue channels set into its top', value: hearth-with-channels, ledger: [
+          blakebrough-tasmania#135]}
+      below:
+        not_given: {kind: not-drawn, says: 'what the concrete blocks under the hearth stand on isn''t drawn'}
+      lining:
+        layers:
+        - material: {src: p148-ifb, value: 2600 IFB, ledger: [blakebrough-tasmania#30]}
+          thickness: {status: printed, page: p.148, figure: Fig 5-72, printed: 15" OR 5 BRICKS, reason: 'the hearth''s top
+              to its foot on the concrete blocks', value: 15 in, ledger: [blakebrough-tasmania#28]}
+          courses: {status: printed, page: p.148, figure: Fig 5-72, printed: 15" OR 5 BRICKS, reason: the hearth in bricks laid
+              flat, value: 5, ledger: [blakebrough-tasmania#29]}
+        - material: {status: printed, page: p.148, figure: Fig 5-72, printed: CONCRETE BLOCK, value: concrete block, ledger: [
+              blakebrough-tasmania#31]}
+          thickness:
+            not_given: {kind: drawn-unsized, says: the blocks under the hearth aren't sized}
+            ledger: [blakebrough-tasmania#32]
+    walls:
+      first-15:
+        faces: [left, right, front]
+        z_from:
+          from: floor
+          by: {status: inferred, evidence: ['blakebrough-tasmania#28', 'blakebrough-tasmania#37'], reason: 'the box''s first
+              15 in stand beside the 15 in hearth, below its top, as the box rolls over it (g6-18)', findings: [g6-18], value: -15
+              in, ledger: [blakebrough-tasmania#39]}
+        z_to: {from: floor, source: {status: inferred, evidence: ['blakebrough-tasmania#39'], reason: 'the first 15 in reach
+              up to the hearth''s top', ledger: [blakebrough-tasmania#130]}}
+        layers:
+        - material: {src: p148-ifb, value: 2600 IFB, ledger: [blakebrough-tasmania#38]}
+          thickness:
+            not_given: {kind: not-printed, says: the IFB course's thickness isn't printed}
+            ledger: [blakebrough-tasmania#40]
+      fibre:
+        faces: [left, right, front]
+        z_from: {from: floor, source: {status: inferred, evidence: ['blakebrough-tasmania#39'], reason: 'the folded fibre
+              above the IFB course, from the hearth''s top', ledger: [blakebrough-tasmania#131]}}
+        z_to: {from: roof.z_crown, source: {src: p148-roof, reason: 'the flat roof fits down onto the three side walls', ledger: [
+              blakebrough-tasmania#132]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the blanket isn''t named for this kiln: the record''s Cerachem 8 pcf rests
+                on p.64-65''s hot face for linings above 2200 °F, and no firing temperature is printed for this kiln'}
+            ledger: [blakebrough-tasmania#20]
+          thickness: {status: scaled, page: p.148, figure: Fig 5-71, against: chamber.width, reason: 'the walls'' ends in
+              the photo, the box off its hearth, against the interior''s printed 42" (P5-c3b-31)', spread: 'the ends 120–145
+              px against the interior''s 535 px at zoom 5, 9½–11½ in before perspective: the photo is seen about 45° off its
+              axis, so the band is a photo''s, not a drawing''s', findings: [g6-17], least: 9.5 in, most: 11.5 in,
+            ledger: [blakebrough-tasmania#19]}
+          construction: {status: printed, page: p.149, figure: 'Figs 5-76, 5-77', printed: 'Fiber construction. Notice the
+              compression board with expansion jack to compress the fiber blanket.', value: folded-fibre, ledger: [blakebrough-tasmania#17]}
+        - material: {src: p148-roof, value: expanded metal mesh, ledger: [blakebrough-tasmania#15]}
+          thickness:
+            not_given: {kind: not-printed, says: the mesh's thickness isn't printed}
+            ledger: [blakebrough-tasmania#16]
+    holds: {src: p148-hearth, reason: 'the stacking space, two 24 x 24 in kiln shelves a layer', value: ware, ledger: [
+        blakebrough-tasmania#128]}
+  roof:
+    says: a suspended flat fibre roof, fitting down onto the three side walls, attached to the frame's corner legs
+    source: {src: p148-roof, ledger: [blakebrough-tasmania#102, blakebrough-tasmania#26]}
+    kind: roof
+    over: [chamber]
+    form: {src: p148-roof, reason: 'a suspended, flat fiber roof', value: flat, ledger: [blakebrough-tasmania#25]}
+    z_crown: {from: floor, by: {src: p148-hearth, reason: 'approximately 52in. high: the flat roof''s underside over the
+          hearth', approx: true, value: 52 in, ledger: [blakebrough-tasmania#6]}}
+    lining:
+      not_given: {kind: not-printed, says: 'the roof''s fibre isn''t sized or named: the record''s "as the walls, 8 in"
+          rested on the walls'' assumed 8 in, which has no basis', ledger: [blakebrough-tasmania#27]}
+  back-wall:
+    says: 'the fixed back wall, built on the hearth, the box sealing against it, the chimney on it'
+    source: {src: p148-box, ledger: [blakebrough-tasmania#103]}
+    kind: wall
+    between: [chamber, outside]
+    field_sources:
+      between: {src: p148-box, reason: 'the box seals against it: the chamber on one side', ledger: [blakebrough-tasmania#104]}
+    runs: {src: f572-d, reason: 'drawn across the hearth''s back end', value: across, ledger: [blakebrough-tasmania#105]}
+    x_face: {from: chamber.back, source: {src: p148-hearth, reason: 'the 54 in interior runs to the back wall''s face', ledger: [
+          blakebrough-tasmania#106]}}
+    y_from:
+      not_given: {kind: drawn-unsized, says: 'its extent across isn''t sized'}
+      source: {src: f572-d, reason: the back wall drawn across the hearth's back end}
+    y_to:
+      not_given: {kind: drawn-unsized, says: 'its extent across isn''t sized'}
+      source: {src: f572-d, reason: the back wall drawn across the hearth's back end}
+    z_foot: {from: floor, source: {src: p148-box, reason: 'the back wall that is built on the hearth', ledger: [blakebrough-tasmania#107]}}
+    z_top:
+      not_given: {kind: not-printed, says: the back wall's height isn't printed}
+      source: {src: f572-d, reason: the back wall drawn cut short in the hearth's drawing}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the back wall''s brick isn''t printed: the record''s 2600 IFB was taken by
+              analogy with the hearth and the chimney base, no rule'}
+          ledger: [blakebrough-tasmania#42]
+        thickness: {status: printed, page: p.148, figure: Fig 5-72, printed: 9" WALLS, reading: uncertain, reason: 'the label''s
+            arrow ends on the fixed back wall''s place; the plural may mean the chimney''s walls too (oq-75)', question: back-wall,
+          value: 9 in, ledger: [blakebrough-tasmania#41]}
+  box:
+    says: 'the moving box: the chamber''s fibre walls and roof in a steel frame, run in on a track over the hearth and sealed
+      against the fixed back wall'
+    source: {src: p148-box, ledger: [blakebrough-tasmania#13]}
+    kind: moving
+    form: {src: p148-box, reason: the box chamber moves in on a track over the hearth, value: box, ledger: [blakebrough-tasmania#13]}
+    moves: [chamber.left, chamber.right, chamber.front, roof]
+    runs_on: {status: printed, page: p.148, figure: Fig 5-72, printed: TRACK, value: track, ledger: [blakebrough-tasmania#14]}
+  frame-legs:
+    says: 'the steel frame with corner legs, the fibre on mesh inside it, the roof attached to the legs'
+    source: {status: printed, page: p.148, printed: 'Expanded metal mesh placed within the frame was used as a backing for
+        the walls and ceiling.', ledger: [blakebrough-tasmania#94]}
+    kind: restraint
+    holds: [chamber, roof]
+    by: {status: printed, page: p.148, printed: 'attaching to the corner legs (Fig. 5-75)', reason: 'the frame and its corner
+        legs, of steel in the photos (Figs 5-78, 5-79)', value: steel-frame, ledger: [blakebrough-tasmania#109]}
+    size:
+      not_given: {kind: not-printed, says: the frame's members aren't sized}
+      ledger: [blakebrough-tasmania#95]
+  burners:
+    says: four Venturi compound injector burners with individual safety and ignition systems, firing down the side channels
+      from both ends
+    source: {src: p149-burners, ledger: [blakebrough-tasmania#43]}
+    kind: burners
+    field_sources:
+      fires: {src: p149-burners, ledger: [blakebrough-tasmania#145]}
+    fires: chamber
+    type: {src: p149-burners, value: venturi, ledger: [blakebrough-tasmania#44]}
+    count: {src: p149-burners, value: 4, ledger: [blakebrough-tasmania#43]}
+    model:
+      not_given: {kind: not-printed, says: 'Venturi compound injectors, their make and model not named'}
+      ledger: [blakebrough-tasmania#46]
+    rating:
+      status: owner
+      owner: s7-band
+      solve:
+        rule: 'Olsen''s Rule 1 by the lining, fibre taking IFB''s class: 7,000–10,000 BTU/hr per cu ft (pp.226–228), the
+          kiln''s total over its four burners'
+        page: pp.226–228
+        owner: s7-band
+      ledger: [blakebrough-tasmania#57]
+    ports: [ports-back, ports-front]
+    fuel: gas
+    supply:
+      not_given: {kind: not-printed, says: 'no supply is given: the record''s 500 gallon tank was p.242''s rule for a propane
+          kiln of 24-40 cu ft, which doesn''t make this kiln propane', ledger: [blakebrough-tasmania#56]}
+    pressure:
+      not_given: {kind: not-printed, says: the gas pressure isn't printed}
+      ledger: [blakebrough-tasmania#58]
+  ports-back:
+    says: the two burner ports in the fixed back wall, firing down the side channels
+    source: {src: p149-ports, ledger: [blakebrough-tasmania#47]}
+    kind: opening
+    field_sources:
+      joins: {src: p149-ports, ledger: [blakebrough-tasmania#146]}
+    role: {src: p149-ports, reason: burner ports built into the back wall, value: burner-port, ledger: [blakebrough-tasmania#111]}
+    in: {part: back-wall, face: front, source: {src: p149-ports, reason: built into the back wall, ledger: [blakebrough-tasmania#142]}}
+    joins: [outside, chamber]
+    shape: {src: p149-ports, reason: 'two sides printed, 4½ x 6in.', value: rectangle, ledger: [blakebrough-tasmania#114]}
+    width: {status: owner, owner: port-size, figure: 'p.149; Fig 5-78', reason: 'p.149''s "4½ x 6in.": the 4½ in across,
+        the 6 in being the height judged on Fig 5-78 (P5-c3b-32)', faces: clear, value: 4.5 in, ledger: [blakebrough-tasmania#48]}
+    height: {status: owner, owner: port-size, figure: 'p.149; Fig 5-78', reason: '6" high judging from fig 5-78 (P5-c3b-32)',
+      faces: clear, value: 6 in, ledger: [blakebrough-tasmania#49]}
+    count: {src: p149-ports, value: 2, ledger: [blakebrough-tasmania#47]}
+    z:
+      not_given: {kind: not-printed, says: the ports' height isn't printed, ledger: [blakebrough-tasmania#54]}
+      source: {src: f572-d, reason: 'a BURNER PORT drawn in the back wall, its height not sized'}
+    z_point:
+      not_given: {kind: not-printed, says: the ports' height isn't printed}
+    members:
+    - n: 1
+      y:
+        from: chamber.left
+        by: {status: inferred, evidence: ['blakebrough-tasmania#53', 'blakebrough-tasmania#48'], reason: 'firing down the
+            left side channel: the 4½ in port within the printed 9 in channel, its centre 2¼–6¾ in in from the left wall; nothing
+            places it across (P5-c3b-33)', least: -6.75 in, most: -2.25 in, ledger: [blakebrough-tasmania#52]}
+    - n: 2
+      y:
+        from: chamber.right
+        by: {status: inferred, evidence: ['blakebrough-tasmania#53', 'blakebrough-tasmania#48'], reason: 'firing down the
+            right side channel, its centre 2¼–6¾ in in from the right wall (P5-c3b-33)', least: 2.25 in, most: 6.75 in, ledger: [
+            blakebrough-tasmania#52]}
+  ports-front:
+    says: 'the two opposing ports built into the box''s front wall, firing down the side channels from the other end; Fig
+      5-71''s small square hole, low in the box''s far wall by a corner, is one of them (the owner)'
+    source: {status: printed, page: 'p.149, p.151', printed: 'with opposing ports built [i]nto the kiln chamber (p.149); In longer
+        kilns, burners at both [e]nds of the kiln may be necessary, as illustrated in the Blakebrough kiln. (p.151)', ledger: [
+        blakebrough-tasmania#51]}
+    kind: opening
+    field_sources:
+      joins: {src: p149-ports, reason: 'burner ports firing from outside into the chamber', ledger: [blakebrough-tasmania#147]}
+    role: {src: p149-ports, reason: opposing burner ports in the kiln chamber, value: burner-port, ledger: [blakebrough-tasmania#115]}
+    in: {part: chamber, face: front, source: {status: owner, owner: port-hole, reason: 'opposing the back wall''s, in the box''s
+          front wall: Fig 5-71''s hole low in the box''s far wall is one (P5-c3b-30)', ledger: [blakebrough-tasmania#92, blakebrough-tasmania#126]}}
+    joins: [outside, chamber]
+    shape: {src: f571-d, reason: 'the photo''s hole drawn square, one of the opposing ports (the owner)', value: rectangle,
+      ledger: [blakebrough-tasmania#136]}
+    width:
+      not_given: {kind: not-printed, says: 'the opposing ports aren''t sized: the photo''s hole has no printed size'}
+      ledger: [blakebrough-tasmania#93]
+    height:
+      not_given: {kind: not-printed, says: 'the opposing ports aren''t sized: the photo''s hole has no printed size'}
+      ledger: [blakebrough-tasmania#93]
+    count: {status: printed, page: p.149, printed: 'Two 4½ x 6in. (11.5 x [1]5cm) burner ports are built into the back wall,
+        with opposing ports built [i]nto the kiln chamber', reason: 'opposing the back wall''s two', value: 2, ledger: [blakebrough-tasmania#51]}
+    z:
+      not_given: {kind: not-printed, says: the ports' height isn't printed, ledger: [blakebrough-tasmania#54]}
+      source: {src: p149-ports, reason: 'the opposing ports aren''t drawn or sized'}
+    z_point:
+      not_given: {kind: not-printed, says: the ports' height isn't printed}
+    members:
+    - n: 1
+      y:
+        from: chamber.left
+        by: {status: inferred, evidence: ['blakebrough-tasmania#53'], reason: 'firing down the left side channel: a port
+            within the printed 9 in channel, its own width not printed, so its centre within the channel''s 9 in from the left
+            wall; nothing places it across (P5-c3b-33)', least: -9 in, most: 0 in, ledger: [blakebrough-tasmania#139]}
+    - n: 2
+      y:
+        from: chamber.right
+        by: {status: inferred, evidence: ['blakebrough-tasmania#53'], reason: 'firing down the right side channel, its centre
+            within the channel''s 9 in from the right wall (P5-c3b-33)', least: 0 in, most: 9 in, ledger: [blakebrough-tasmania#139]}
+  gas:
+    says: the burners' gas, which the book doesn't name
+    source: {src: p149-burners, ledger: [blakebrough-tasmania#116]}
+    kind: fuel
+    fuel:
+      input: required
+      not_given: {kind: undecided, says: 'the gas the customer burns, theirs to choose: the book ties this kiln to no gas (the
+          owner''s rule of 2026-11-27); the record''s propane rested on compound injectors being for 1200-3300 BTU/cu ft gas
+          (p.224), which propane and butane both are; 2026-11-28: "any gas kiln can run on any gas"; producer gas the
+          format''s fuels don''t hold', candidates: [natural-gas, propane, butane]}
+      ledger: [blakebrough-tasmania#55]
+    burns_in: [chamber]
+  exits-left:
+    says: 'the four floor exits over the left flue channel, bricks over the channel leaving the holes'
+    source: {src: p149-ports, reason: 'eight through the floor, at g6-16''s places (g6-19)', findings: [g6-16, g6-19], ledger: [
+        blakebrough-tasmania#62]}
+    kind: opening
+    role: {src: p149-ports, reason: Eight floor exit flues are used, value: exit-flue, ledger: [blakebrough-tasmania#117]}
+    in: {part: chamber, face: floor, source: {status: printed, page: p.149, figure: Fig 5-74, printed: 'Bricks over the flue
+          channel create the exit-flue holes.', ledger: [blakebrough-tasmania#143]}}
+    joins: [chamber, flue-left]
+    field_sources:
+      joins: {src: f572-d, reason: 'the holes over the left channel, down into it', ledger: [blakebrough-tasmania#119]}
+    shape: {src: f572-d, reason: drawn as dark squares, value: rectangle, ledger: [blakebrough-tasmania#118]}
+    width: {status: printed, page: p.148, figure: Fig 5-72, printed: 4½", reason: 'across: the channel''s printed 4½', faces: clear,
+      value: 4.5 in, ledger: [blakebrough-tasmania#66]}
+    length: {src: f572-d, reason: 'along: a half-brick gap between the bricks over the channel', faces: clear, value: 4.5 in,
+      ledger: [blakebrough-tasmania#67]}
+    count:
+      status: derived
+      reason: the printed eight, four over each channel
+      derive:
+        expr: round(n / 2)
+        inputs:
+          n: {src: p149-ports, value: '8', reason: Eight floor exit flues are used, ledger: [blakebrough-tasmania#62]}
+    y:
+      from: chamber.y_centre
+      by:
+        status: derived
+        reason: 'over the left channel''s middle: the two channels 9 in apart (the gap), each 4½ in wide, centred'
+        derive:
+          expr: (g + w) / 2
+          inputs:
+            g: {src: p148-flues, value: 9 in, reason: '9in. (23cm) apart: the gap between them', ledger: [blakebrough-tasmania#82]}
+            w: flue-left.width
+        ledger: [blakebrough-tasmania#68]
+    members:
+    - n: 1
+      x: {from: chamber.back, by: {src: f572-s, reason: 'the first square from the back wall, on the 54"''s tips', least: -8
+            in, most: -2 in, ledger: [blakebrough-tasmania#71]}}
+    - n: 2
+      x: {from: chamber.back, by: {src: f572-s, reason: 'the second square from the back wall', least: -21 in, most: -18
+            in, ledger: [blakebrough-tasmania#72]}}
+    - n: 3
+      x: {from: chamber.back, by: {src: f572-s, reason: 'the third square from the back wall', least: -31 in, most: -27 in,
+          ledger: [blakebrough-tasmania#73]}}
+    - n: 4
+      x: {from: chamber.back, by: {src: f572-s, reason: 'the fourth square from the back wall', least: -43 in, most: -41
+            in, ledger: [blakebrough-tasmania#74]}}
+  exits-right:
+    says: the four floor exits over the right flue channel
+    source: {src: p149-ports, reason: 'the other four of the eight, over the right channel (Fig 5-74''s bricks over the
+        flue channel)', ledger: [blakebrough-tasmania#63]}
+    kind: opening
+    role: {src: p149-ports, reason: Eight floor exit flues are used, value: exit-flue, ledger: [blakebrough-tasmania#117]}
+    in: {part: chamber, face: floor, source: {status: printed, page: p.149, figure: Fig 5-74, printed: 'Bricks over the flue
+          channel create the exit-flue holes.', ledger: [blakebrough-tasmania#144]}}
+    joins: [chamber, flue-right]
+    field_sources:
+      joins: {src: f572-d, reason: 'the holes over the right channel, down into it', ledger: [blakebrough-tasmania#120]}
+    shape: {src: f572-d, reason: drawn as dark squares, value: rectangle, ledger: [blakebrough-tasmania#118]}
+    width: {status: printed, page: p.148, figure: Fig 5-72, printed: 4½", reason: 'across: the channel''s printed 4½', faces: clear,
+      value: 4.5 in, ledger: [blakebrough-tasmania#66]}
+    length: {src: f572-d, reason: 'along: a half-brick gap', faces: clear, value: 4.5 in, ledger: [blakebrough-tasmania#67]}
+    count:
+      status: derived
+      reason: the printed eight, four over each channel
+      derive:
+        expr: round(n / 2)
+        inputs:
+          n: {src: p149-ports, value: '8', reason: Eight floor exit flues are used, ledger: [blakebrough-tasmania#62]}
+    y:
+      from: chamber.y_centre
+      by:
+        status: derived
+        reason: 'over the right channel''s middle'
+        derive:
+          expr: -(g + w) / 2
+          inputs:
+            g: {src: p148-flues, value: 9 in, reason: '9in. (23cm) apart: the gap between them', ledger: [blakebrough-tasmania#82]}
+            w: flue-right.width
+        ledger: [blakebrough-tasmania#68]
+    members:
+    - n: 1
+      x: {from: chamber.back, by: {src: f572-s, reason: 'the first square from the back wall, as over the left channel',
+          least: -8 in, most: -2 in, ledger: [blakebrough-tasmania#71]}}
+    - n: 2
+      x: {from: chamber.back, by: {src: f572-s, reason: 'the second square from the back wall', least: -21 in, most: -18
+            in, ledger: [blakebrough-tasmania#72]}}
+    - n: 3
+      x: {from: chamber.back, by: {src: f572-s, reason: 'the third square from the back wall', least: -31 in, most: -27 in,
+          ledger: [blakebrough-tasmania#73]}}
+    - n: 4
+      x: {from: chamber.back, by: {src: f572-s, reason: 'the fourth square from the back wall', least: -43 in, most: -41
+            in, ledger: [blakebrough-tasmania#74]}}
+  flue-left:
+    says: the left of the two flue channels set into the hearth's top, 4½ in wide and 6 in deep, leading to the chimney
+      flue
+    source: {src: p148-flues, ledger: [blakebrough-tasmania#79]}
+    kind: flue
+    form: {src: p148-flues, reason: flue channels in the hearth, value: channel, ledger: [blakebrough-tasmania#121]}
+    joins: [chamber, connection]
+    field_sources:
+      joins: {status: printed, page: p.149, figure: Fig 5-73, printed: 'Building collection flue channels in the hearth, [l]eading
+          to the chimney.', ledger: [blakebrough-tasmania#84]}
+    axis: {src: f572-d, reason: the channels run along the hearth to the back, value: x, ledger: [blakebrough-tasmania#122]}
+    width: {src: p148-flues, reason: 'Two 4½in. (11.5cm) flue channels', faces: inside, value: 4.5 in, ledger: [blakebrough-tasmania#80]}
+    height: {src: p148-flues, reason: 6in. (15cm) deep, faces: inside, value: 6 in, ledger: [blakebrough-tasmania#81]}
+    y_centre:
+      from: chamber.y_centre
+      by:
+        status: derived
+        reason: 'the two channels 9 in apart (the gap), each 4½ in wide, centred'
+        derive:
+          expr: (g + w) / 2
+          inputs:
+            g: {src: p148-flues, value: 9 in, reason: '9in. (23cm) apart: the gap between them', ledger: [blakebrough-tasmania#82]}
+            w: flue-left.width
+    z_floor: {from: floor, by: {src: p148-flues, reason: 'set into the hearth''s top, their floor 6 in under it (Fig 5-73)',
+        value: -6 in, ledger: [blakebrough-tasmania#83]}}
+  flue-right:
+    says: the right of the two flue channels
+    source: {src: p148-flues, ledger: [blakebrough-tasmania#79]}
+    kind: flue
+    form: {src: p148-flues, reason: flue channels in the hearth, value: channel, ledger: [blakebrough-tasmania#121]}
+    joins: [chamber, connection]
+    field_sources:
+      joins: {status: printed, page: p.149, figure: Fig 5-73, printed: 'Building collection flue channels in the hearth, [l]eading
+          to the chimney.', ledger: [blakebrough-tasmania#84]}
+    axis: {src: f572-d, reason: the channels run along the hearth to the back, value: x, ledger: [blakebrough-tasmania#122]}
+    width: {src: p148-flues, reason: 'Two 4½in. (11.5cm) flue channels', faces: inside, value: 4.5 in, ledger: [blakebrough-tasmania#80]}
+    height: {src: p148-flues, reason: 6in. (15cm) deep, faces: inside, value: 6 in, ledger: [blakebrough-tasmania#81]}
+    y_centre:
+      from: chamber.y_centre
+      by:
+        status: derived
+        reason: 'the two channels 9 in apart (the gap), each 4½ in wide, centred'
+        derive:
+          expr: -(g + w) / 2
+          inputs:
+            g: {src: p148-flues, value: 9 in, reason: '9in. (23cm) apart: the gap between them', ledger: [blakebrough-tasmania#82]}
+            w: flue-right.width
+    z_floor: {from: floor, by: {src: p148-flues, reason: 'set into the hearth''s top, their floor 6 in under it (Fig 5-73)',
+        value: -6 in, ledger: [blakebrough-tasmania#83]}}
+  connection:
+    says: 'the chimney flue, 9 x 6 in, the two channels funnelling into it, leading to the chimney'
+    source: {src: p148-flues, ledger: [blakebrough-tasmania#85]}
+    kind: flue
+    form: {src: p148-flues, reason: 'funnel into a chimney flue', value: connection, ledger: [blakebrough-tasmania#123]}
+    joins: [flue-left, flue-right, chimney]
+    field_sources:
+      joins: {src: p148-flues, reason: 'the two channels funnel into it, leading to the chimney', ledger: [blakebrough-tasmania#124]}
+    width: {src: p148-flues, reason: 'a chimney flue (9 x 6in.): the 9 in', faces: inside, value: 9 in, ledger: [blakebrough-tasmania#85]}
+    height: {src: p148-flues, reason: 'the 6 in', faces: inside, value: 6 in, ledger: [blakebrough-tasmania#86]}
+  chimney:
+    says: the 9 × 9 in chimney on the fixed back wall at the hearth's back, a damper slab on top
+    source: {src: p148-flues, ledger: [blakebrough-tasmania#87]}
+    kind: chimney
+    rises_from: connection
+    stands: {src: f572-d, figure: 'Figs 5-70, 5-72', reason: 'the stack over the fixed back wall (Fig 5-70), at the hearth''s
+        back (Fig 5-72)', findings: [g6-adv-40], value: over-back-wall, ledger: [blakebrough-tasmania#89]}
+    x_centre:
+      not_given: {kind: drawn-unsized, says: 'over the back wall, at the hearth''s back corner; its centre isn''t sized'}
+      source: {src: f572-d, reason: the chimney drawn at the back wall's corner}
+    y_centre:
+      not_given: {kind: drawn-unsized, says: 'at a corner of the back wall; its centre across isn''t sized'}
+      source: {src: f572-d, reason: the chimney drawn at the back wall's corner}
+    z_foot:
+      not_given: {kind: not-printed, says: 'the chimney''s foot isn''t given: the connection runs in the hearth'}
+      source: {src: f572-d, reason: the chimney drawn standing on the hearth's back}
+    height:
+      not_given: {kind: not-printed, says: 'p.151: "The height of the chimney equals the height of the kiln or is level with
+          the top kiln framework"; the kiln''s outside height isn''t given (the roof''s thickness isn''t printed), so the
+          record''s 60 in (52 plus the roof''s assumed 8) rests on no basis; the owner''s question oq-8 asks whether a
+          height is printed'}
+      question: chimney-height
+      ledger: [blakebrough-tasmania#90]
+    sections:
+      base:
+        z:
+          not_given: {kind: not-printed, says: the chimney's foot isn't given}
+          source: {src: f572-d, reason: the chimney drawn standing on the hearth's back}
+        shape: {src: p148-flues, reason: 'two sides printed, 9 x 9in.', value: rectangle, ledger: [blakebrough-tasmania#125]}
+        width: {status: printed, page: p.148, figure: Fig 5-72, printed: CHIMNEY 9" X 9", reason: 'a 9 x 9in. (23 x 23cm)
+            [chimney] (p.148)', faces: inside, value: 9 in, ledger: [blakebrough-tasmania#87]}
+        depth: {status: printed, page: p.148, figure: Fig 5-72, printed: CHIMNEY 9" X 9", faces: inside, value: 9 in, ledger: [
+            blakebrough-tasmania#88]}
+    walls:
+      base:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's foot isn't given}
+          source: {src: f572-d, reason: the chimney drawn standing on the hearth's back}
+        z_to:
+          not_given: {kind: not-printed, says: the chimney base's height isn't printed, ledger: [blakebrough-tasmania#36]}
+          source: {src: p148-ifb, reason: 'the chimney base of 2600 IFB, its height not printed'}
+        layers:
+        - material: {src: p148-ifb, value: 2600 IFB, ledger: [blakebrough-tasmania#35]}
+          thickness:
+            not_given: {kind: not-printed, says: 'the chimney''s walls aren''t sized: whether "9" WALLS" gives them is the
+                owner''s question oq-75'}
+  damper:
+    says: the damper, a slab on top of the chimney
+    source: {src: f572-damper, ledger: [blakebrough-tasmania#91]}
+    kind: damper
+    form: {src: f572-damper, reason: 'the slab drawn over the chimney''s top', value: top-slab, ledger: [blakebrough-tasmania#91]}
+    at: [chimney]
+firing:
+  draft:
+    named: stacking envelope-style downdraft
+    kinds: [down]
+    source: {status: printed, page: 'p.148, p.150', printed: 'A 40 cu. ft (1.13cu. m) stacking envelope-style downdraft fiber
+        box kil[n] (p.148); The established definition of the downdraft kiln is that the exit-flue [gases] travel through the
+        floor and into the collection channel, then up the chimney as illustrated in the Tasmanian envelope kiln. (p.150)',
+      ledger: [blakebrough-tasmania#2, blakebrough-tasmania#60]}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.148-151 give no atmosphere}
+  time:
+    not_given: {kind: not-printed, says: pp.148-151 print no firing time}
+    ledger: [blakebrough-tasmania#97]
+  targets:
+    top:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'pp.148-151 give no cone or temperature; the record''s cone 10 was Olsen''s own
+            fibre kiln''s (p.62), another kiln''s, which the book doesn''t say is fired alike (A6)'}
+        ledger: [blakebrough-tasmania#59]
+  settings:
+    ware:
+      chamber: chamber
+      says: {status: printed, page: p.149, printed: 'The [p]hoto shows the kiln shelves elevated off the base floor to expose
+          the exit [f]lues and the 9in. (23cm) burner channel along the side of the shelves (Fig. [5]-70).', value: 'raised off
+          the base floor to expose the exits; the first shelf lifted for access', ledger: [blakebrough-tasmania#64]}
+      volume: {src: p148-box, reason: 'a 40 cu. ft stacking kiln', value: 40 ft ** 3, ledger: [blakebrough-tasmania#3]}
+      volume_is: {src: p148-box, reason: stacking, value: stacking, ledger: [blakebrough-tasmania#127]}
+      shelves:
+        length: {src: p148-hearth, reason: 'two 24 x 24in. kiln shelves: the first side', value: 24 in, ledger: [blakebrough-tasmania#8]}
+        width: {src: p148-hearth, reason: 'the second side', value: 24 in, ledger: [blakebrough-tasmania#9]}
+        per_layer: {src: p148-hearth, reason: which allows for two 24 x 24in. kiln shelves, value: 2, ledger: [blakebrough-tasmania#7]}
+        thickness:
+          not_given: {kind: not-printed, says: the shelves' thickness isn't printed}
+          ledger: [blakebrough-tasmania#10]
+        material:
+          not_given: {kind: not-printed, says: the shelves' material isn't printed}
+          ledger: [blakebrough-tasmania#10]
+        layers:
+          not_given: {kind: not-printed, says: how many layers isn't printed}
+          ledger: [blakebrough-tasmania#10]
+      clearances:
+        left: {src: p149-ports, reason: 'the 9in. side-burner channel along the shelves'' side', value: 9 in, ledger: [blakebrough-tasmania#53]}
+        right: {src: p149-ports, reason: 'the 9in. side-burner channel along the shelves'' other side', value: 9 in, ledger: [
+            blakebrough-tasmania#53]}
+      z_from:
+        not_given: {kind: not-printed, says: how high the shelves are raised off the floor isn't printed, ledger: [blakebrough-tasmania#65]}
+        source: {src: p149-ports, reason: 'the shelves elevated off the base floor (p.149, Fig 5-70)'}
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and its shelves aren''t weighed in the book; the record''s 130-742
+            kg was a density band times a volume an engine traced, never a design''s input'}
+        ledger: [blakebrough-tasmania#96]
+  observations:
+    model:
+      about: [chamber]
+      says: {status: printed, page: p.150, printed: 'The established definition of the downdraft kiln is that the exit-flue
+          [gases] travel through the floor and into the collection channel, then up the chimney as illustrated in the Tasmanian
+          envelope kiln.', value: as illustrated in the Tasmanian envelope kiln, ledger: [blakebrough-tasmania#61]}
+site:
+  natural_gas_price:
+    input: required
+    input_if: {path: gas.fuel, equals: natural-gas}
+    not_given: {kind: undecided, says: 'the price the customer pays for the natural gas the burners burn, with no default'}
+    ledger: [blakebrough-tasmania#137]
+  propane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: propane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the propane the burners burn, with no default'}
+    ledger: [blakebrough-tasmania#138]
+  butane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: butane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the butane the burners burn, with no default'}
+    ledger: [blakebrough-tasmania#148]
+questions:
+  chimney-height:
+    ask: 'Blakebrough''s Tasmanian envelope kiln (pp.148-150, Figs 5-70 to 5-79): is the chimney''s height printed anywhere,
+      in the text, a figure or a caption?'
+    meanwhile: 'not given: p.151''s rule gives the kiln''s height, which isn''t given outside'
+    record: the owner's copy, oq-8
+    findings: [g6-17]
+  back-wall:
+    ask: 'Fig 5-72 (p.148): "9" WALLS" has its arrow ending on the fixed back wall''s place on the hearth. Which walls does
+      it give the thickness of: the fixed back wall only, or the back wall and the chimney''s walls?'
+    meanwhile: the fixed back wall's 9 in; the chimney's walls not sized
+    record: the owner's copy, oq-75
+    findings: [g6-adv-40, g6-18]
+  back-squares:
+    ask: 'Fig 5-72 (p.148): the four dark squares in each flue channel are drawn unevenly. On the printed 54" they stand 2-8,
+      18-21, 27-31 and 41-43 in from the back wall; taking the 54"''s back tip as the wall''s top and the channel floor 6 in
+      down, about 10-20 in further back, the back pair then under the back wall. Are the back-most squares exits in the
+      chamber''s floor, or the channels'' run under the back wall?'
+    meanwhile: 'the squares on the 54"''s tips, the back-most an exit (p.149 prints eight)'
+    record: the owner's copy, oq-76
+    findings: [g6-adv-41, g6-16]
+gaps:
+- what: the ware load
+  kind: not-printed
+  source: {src: p148-hearth, reason: 'the page gives the setting''s shelves, not its load', ledger: [blakebrough-tasmania#98]}
+not_modelled:
+- fact: 'the record''s 8 in of folded blanket in the walls'
+  why: 'an assumption with no basis (Olsen''s layered high-fire walls are 4-6 in, p.65); the walls'' fibre is the photo''s
+    9½-11½ in, scaled on the printed 42"'
+  limit: none
+  source: {src: f571-d, reason: 'the walls'' ends in the photo', findings: [g6-17], ledger: [blakebrough-tasmania#18]}
+- fact: 'the first 15 in of the kiln chamber, of 2600 IFB: its height, 15 in'
+  why: 'carried by the IFB band''s foot and head: from 15 in under the hearth''s top up to it (its place the record''s
+    inference, row 39); a band''s height has no field of its own'
+  limit: none
+  source: {src: p148-ifb, findings: [g6-18], ledger: [blakebrough-tasmania#37]}
+- fact: 'the chamber''s gross volume, 42 × 54 × 52 in: 68 cu ft'
+  why: a derived number is never stored
+  limit: none
+  source: {status: inferred, evidence: [chamber], reason: 'the printed interior width, length and height multiplied', ledger: [blakebrough-tasmania#11]}
+- fact: 'p.69''s folded-fibre kiln, built at the Tasmanian School of Art under Les Blakebrough: the folded blanket stacked
+    to 12 in, then compressed to 8 in, or by one third'
+  why: 'the stack''s height and its compression as the wall is built, not the wall''s thickness (g6-17); a lining''s layer
+    has no field for how it was compressed'
+  limit: none
+  source: {status: printed, page: p.69, printed: 'When a predetermined height is reached, in this case 12in. (30.5cm), [th]e
+      fiber is compressed to 8in. (20cm), or by one third. A specially [de]signed hydraulic ram press applies downward pressure
+      on a full width [an]d length board, with cut-outs for the rods, to evenly compress the fiber.', reading: uncertain,
+    findings: [g6-17], ledger: [blakebrough-tasmania#21, blakebrough-tasmania#22]}
+- fact: 'the anchors: stainless rods tacked back to the metal frame at 12 in intervals up the wall (p.69)'
+  why: a restraint's size is words, and the rods are the fibre's anchors, not what holds a roof or wall from outside
+  limit: none
+  source: {status: printed, page: p.69, printed: 'The vertical rods [we]re tacked back to the metal frame in 12in. (30.5cm)
+      intervals up the [w]all.', reading: uncertain, ledger: [blakebrough-tasmania#23, blakebrough-tasmania#24]}
+- fact: 'the 45 in base step under the 42 in hearth block (Fig 5-72: the 42" on the block''s top, the 45" on the wider
+    step below it)'
+  why: a floor has no plan of its own, and no part holds the hearth block's base; the chamber's width is the hearth's interior
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/fields-fork-a.out.txt
+  source: {status: printed, page: p.148, figure: Fig 5-72, printed: 45", ledger: [blakebrough-tasmania#33]}
+- fact: 'the flue channels built of 2600 IFB, in the hearth'
+  why: 'the channels are set into the hearth, whose 2600 IFB layer is the chamber''s floor lining: a flue''s walls are its
+    host''s here, not a lining of their own'
+  limit: none
+  source: {src: p148-ifb, ledger: [blakebrough-tasmania#34]}
+- fact: 'p.149''s "4½ x 6in." read 4½ wide and 6 high on Fig 5-78, not by the label''s order: no width-first rule'
+  why: 'how the ports'' width and height were read; each "A x B" is read on its drawing (the owner, P5-c3b-32)'
+  limit: none
+  source: {status: owner, owner: port-size, reason: '6" high judging from fig 5-78', ledger: [blakebrough-tasmania#50]}
+- fact: 'the burners'' individual safety and ignition systems'
+  why: burners have no field for their safety and ignition equipment
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/fields-fork-a.out.txt
+  source: {src: p149-burners, ledger: [blakebrough-tasmania#45]}
+- fact: 'the pair of flue channels centred on the kiln''s centre line, as Fig 5-73 shows (within about ½ in)'
+  why: carried by the channels' and the exits' places, each worked out from the centre line
+  limit: none
+  source: {status: drawing, page: p.148, figure: Fig 5-73, drawn: 'the two channels being built in the hearth, either side
+      of its middle', findings: [g6-16], ledger: [blakebrough-tasmania#69]}
+- fact: 'the exits'' spread along the channels taken as even, an assumption with no basis'
+  why: 'each exit''s place is the drawing''s, scaled on the 54"; an even spread rests on no basis'
+  limit: none
+  source: {src: f572-d, reason: the squares drawn unevenly, findings: [g6-adv-41], ledger: [blakebrough-tasmania#70]}
+- fact: 'on the other datum (the 54"''s back tip the wall''s top, the channel floor 6 in down) the squares stand 10-20 in
+    further back, the back pair then under the back wall'
+  why: 'a second reading of every exit''s place on another datum; the exits are entered on the 54"''s tips, and the owner''s
+    question back-squares (oq-76) asks which'
+  limit: none
+  source: {src: f572-s, reason: 'the 54"''s back tip taken as the wall''s top', findings: [g6-adv-41], ledger: [blakebrough-tasmania#75]}
+- fact: 'the back-most squares, reading 1: exits in the chamber''s floor'
+  why: the design's reading meanwhile; the owner's question back-squares (oq-76) asks it
+  limit: none
+  source: {src: f572-d, reason: 'the back-most squares drawn as the others, over the channels', ledger: [blakebrough-tasmania#76]}
+- fact: 'the back-most squares, reading 2: the channels'' run under the back wall'
+  why: 'the other reading, which would leave six floor exits against p.149''s printed eight; the owner''s question
+    back-squares (oq-76) asks it'
+  limit: none
+  source: {src: f572-d, reason: 'the back pair under the back wall on the other datum', ledger: [blakebrough-tasmania#77]}
+- fact: 'the kiln''s front: burners at both ends, the back wall''s named first; the chimney at the back'
+  why: 'the frame takes the box''s end, away from the fixed back wall and its chimney, as its front, the loading end; the
+    book''s back wall is the frame''s back'
+  limit: none
+  source: {status: inferred, evidence: [blakebrough-tasmania#76, blakebrough-tasmania#98], reason: 'p.149 names the back wall''s ports first, the opposing ports in the chamber; p.148 puts
+      the chimney on the back wall', ledger: [blakebrough-tasmania#99]}

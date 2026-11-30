@@ -1,0 +1,420 @@
+# The Olsen 100 cu ft kit (Olsen, The Kiln Book, 4th ed., pp.169–176, 235), in the design format of
+# ADR 0018. Entered in Phase 4 (2026-11-24) from its fact ledger, ledgers/c3/olsen-kit-100.tsv, each
+# value citing its row; fixed by the fix pass (2026-11-28). It follows the Olsen 24 kit (A4): what this
+# kit's ledger gives otherwise is written here (its stacking, its exits in place of the 24's exit, its
+# burners' count, its frame). No figure shows this kit. Comments are pointers only.
+schema: 2
+name: Olsen 100 kit
+mode: reference
+follows:
+  design: olsen-kit-24
+  drop: [bottom-ports, propane, tank, exit, questions.frame, firing.runs.four-hour, firing.observations.fast, firing.observations.propane,
+    'not_modelled[2]', 'not_modelled[3]', 'not_modelled[4]', 'not_modelled[5]', 'not_modelled[6]', 'not_modelled[12]',
+    'not_modelled[14]', 'not_modelled[15]', 'not_modelled[16]', 'not_modelled[17]', 'not_modelled[19]', 'not_modelled[20]']
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.25–26, 32, 51, 74, 81, 142, 169–176, 222, 227, 235
+  figures: [Fig 1-11, Fig 3-1, Fig 6-63, Fig 6-66, Fig 6-67, Fig 6-68, Fig 6-69, Fig 6-70, Fig 6-72, Fig 6-73, Fig 6-76,
+    Fig 8-43]
+  kiln: olsen-kit-100
+  related:
+  - kiln: olsen-kit-24
+    how: variant-of
+    source: {src: p169-family, ledger: ['olsen-kit-100#2']}
+answers:
+  cube100: {record: 'the owner''s answer of 2026-11-27 (P5-c3a-05)', date: 2026-11-27, words: the rule applies to both,
+    kind: answer, about: [firing.settings.ware.height, springline]}
+sources:
+  p174-100: {status: printed, page: p.174, printed: '100cu. ft (2.83cu. m) (stacking space): 120 to 140sq. in. (774 to
+      903sq. cm)'}
+  p174-100-inlet: {status: printed, page: p.174, printed: 'For example, on the 100cu. ft (2.83cu. m) kiln the inlet-flue area
+      is 100sq. in. (645sq. cm). However, the exit-flue area is a minimum of 120sq. in. (774sq. cm) and could be up to
+      140sq. in. (903sq. cm).'}
+  f668-d: {status: drawing, page: p.174, figure: Fig 6-68, drawn: 'Spacing exit flues in the arch: FLUE, whole bricks, FLUE
+      along the key-brick row marked RIGHT; one hole three bricks long, its middle brick free-floating, marked WRONG'}
+  p174-steel: {status: printed, page: p.174, printed: 'Larger kilns may need a thicker-gauge angle iron, especially for the
+      floor and possibly the door components.'}
+  p235-manifold: {status: printed, page: p.235, printed: up to 20 burners tapping off a single manifold}
+  p171-bottom: {status: printed, page: p.171, printed: 'one bottom burner (optional)'}
+rules:
+  p81-flue:
+    page: 'p.81'
+    words: 'Perhaps 80% of the time, normal flue dimensions [will] be one brick standing on end 9 x 4½in. (23 x 11.5cm). These should be [spa]ced 9in. (23cm) apart.'
+    condition: 'a kiln''s flue of normal dimensions'
+datums:
+  springline:
+    axis: z
+    is: the arch's springing on the side walls, the chamber's height equal to its width (the owner)
+    at:
+      from: floor
+      by:
+        readings:
+        - id: free
+          not_given: {kind: not-printed, says: 'the chamber''s width rests on its depth, which isn''t printed'}
+          ledger: ['olsen-kit-100#122']
+        - id: cube
+          taken: true
+          status: owner
+          owner: cube100
+          derive:
+            expr: w
+            inputs: {w: 'chamber.width#cube'}
+          ledger: ['olsen-kit-100#10']
+    source: {status: owner, owner: cube100, ledger: ['olsen-kit-100#132']}
+parts:
+  chamber:
+    says: the kit's chamber, built round its 100 cu ft stacking with the combustion space round it
+    source: {src: p174-100, ledger: ['olsen-kit-100#89', 'olsen-kit-100#1']}
+    length:
+      readings:
+      - id: free
+        not_given: {kind: not-printed, says: 'the chamber''s depth isn''t printed: p.170, "the length can be any dimension"'}
+        ledger: ['olsen-kit-100#122']
+      - id: cube
+        taken: true
+        status: assumed
+        rule: {key: p170-cube, meets: 'the Olsen kits are forced-draft updrafts (pp.169–170): the chamber read square in plan,
+            one reading of a length the rule leaves free', on: [chamber]}
+        derive:
+          expr: w
+          inputs: {w: 'chamber.width#cube'}
+        faces: inside
+        ledger: ['olsen-kit-100#9']
+    width:
+      readings:
+      - id: free
+        not_given: {kind: not-printed, says: 'the stacking''s width rests on its depth, which isn''t printed'}
+        ledger: ['olsen-kit-100#122']
+      - id: cube
+        taken: true
+        status: derived
+        faces: inside
+        derive:
+          expr: s + a + b
+          inputs: {s: 'firing.settings.ware.width#cube', a: firing.settings.ware.clearances.left, b: firing.settings.ware.clearances.right}
+        ledger: ['olsen-kit-100#8']
+  roof:
+    rise:
+      readings:
+      - id: free
+        not_given: {kind: not-printed, says: 'the rise is worked on the span, the chamber''s width, which rests on its depth,
+            not printed'}
+        ledger: ['olsen-kit-100#122']
+      - id: cube
+        taken: true
+        status: derived
+        derive:
+          expr: w * k
+          inputs:
+            w: 'chamber.width#cube'
+            k: {value: 1.5 in/ft, status: assumed, rule: {key: p25-skewback, meets: 'the kits'' arches spring from featheredge
+                  firebricks with No. 1 arches (p.176), the 4½ in assembly p.25 builds', on: [roof]}, ledger: ['olsen-kit-100#123']}
+        ledger: ['olsen-kit-100#19']
+  exits:
+    says: 'the exit flue or flues in the arch''s key-brick row, 120 to 140 sq in in all; one hole or two or more is a matter of
+      bricklaying (p.173), with no free-floating brick in the key-brick row (Fig 6-68)'
+    source: {src: p174-100, findings: [g7-10], ledger: ['olsen-kit-100#90']}
+    field_sources:
+      joins: {status: assumed, rule: {key: p173-keyrow, meets: 'the Olsen kits are updrafts with an arch (p.176): the exits
+            lead out through it', on: [exits, roof]}, ledger: ['olsen-kit-100#91']}
+    kind: opening
+    role: {src: p173-start, value: exit-flue, ledger: ['olsen-kit-100#92']}
+    in: {part: roof, face: crown, source: {status: assumed, rule: {key: p173-keyrow, meets: 'the Olsen kits are updrafts with
+            an arch (p.176)', on: [exits, roof]}, findings: [g7-10], ledger: ['olsen-kit-100#44']}}
+    joins: [chamber, outside]
+    shape: {status: assumed, rule: {key: p81-module, meets: 'the exits are laid in the arch''s brick: a brick''s length by whole
+          courses', on: [exits]}, value: rectangle, ledger: ['olsen-kit-100#93']}
+    width:
+      not_given: {kind: not-printed, says: 'a hole''s sides aren''t printed: only the exits'' area in all (p.174)'}
+      ledger: ['olsen-kit-100#135']
+    length:
+      not_given: {kind: not-printed, says: 'a hole''s sides aren''t printed: only the exits'' area in all (p.174)'}
+      ledger: ['olsen-kit-100#135']
+    total_area: {src: p174-100, least: 120 in**2, most: 140 in**2, basis: printed-range, ledger: ['olsen-kit-100#38']}
+    area_is: {src: p173-start, value: clear, ledger: ['olsen-kit-100#94']}
+    count:
+      readings:
+      - {id: one, src: p173-holes, value: 1, ledger: ['olsen-kit-100#41']}
+      - {id: two-or-more, src: p173-holes, least: 2, ledger: ['olsen-kit-100#134']}
+      question: exit-holes
+    y:
+      not_given: {kind: not-printed, says: the exits' place across the arch isn't printed}
+      source: {src: f668-d, ledger: ['olsen-kit-100#136']}
+  damper:
+    says: 'the damper over the exits, the 24''s kept: p.173 reduces "by partial damping of the exit flues", p.176 lays "a metal
+      damper guide"; its kind isn''t printed'
+    source: {status: assumed, borrowed: {kiln: olsen-kit-24, path: damper, value: the damper over the exit, why: 'the kits''
+          damper (p.173, p.176), printed for the 24 alone (p.174); the 100''s own isn''t printed'}, ledger: ['olsen-kit-100#125']}
+    field_sources:
+      at: {status: assumed, borrowed: {kiln: olsen-kit-24, path: damper.at, value: '[exit]', why: 'the 24''s damper over its
+            exit; the 100''s exits in its place'}, ledger: ['olsen-kit-100#126']}
+    at: [exits]
+  ports-left:
+    count:
+      not_given: {kind: not-printed, says: 'how the 100''s perimeter ports split among the four sides isn''t printed'}
+      ledger: ['olsen-kit-100#130']
+  ports-front:
+    count:
+      not_given: {kind: not-printed, says: 'how the 100''s perimeter ports split among the four sides isn''t printed'}
+      ledger: ['olsen-kit-100#130']
+  burners:
+    count:
+      status: derived
+      reason: 'p.174''s 100 sq in of inlet over the kits'' port, 2.52 in round (the 24''s), the ports read equal: twenty'
+      derive:
+        expr: 4 * a / (pi * d ** 2)
+        inputs:
+          a: {value: 100 in**2, src: p174-100-inlet, ledger: ['olsen-kit-100#37']}
+          d: ports-left.diameter
+      findings: [g7-9]
+      ledger: ['olsen-kit-100#49']
+    orifice:
+      not_given: {kind: not-printed, says: the 100's burners' orifice isn't printed}
+      ledger: ['olsen-kit-100#131']
+    ports: [ports-left, ports-right, ports-front, ports-back]
+  steel-frame:
+    size:
+      not_given: {kind: not-printed, says: 'the 100''s frame isn''t sized: about 6½ ft across outside on the cube reading, it is
+          larger than the 5 × 5 × 6 ft updraft p.174''s sizes are for, and "Larger kilns may need a thicker-gauge angle iron"'}
+      ledger: ['olsen-kit-100#72']
+firing:
+  time:
+    not_given: {kind: not-printed, says: not printed for this kiln}
+    ledger: ['olsen-kit-100#86']
+  targets:
+    top:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'no cone is printed for the 100 (pp.169–176); the 24''s cone 10 is inferred on
+            p.139 for the 24 alone'}
+        ledger: ['olsen-kit-100#82']
+  settings:
+    ware:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and its setting aren''t described; the tool works the setting''s mass
+            out'}
+        ledger: ['olsen-kit-100#85']
+      volume: {src: p174-100, value: 100 ft**3, ledger: ['olsen-kit-100#3']}
+      volume_is: {src: p174-100, value: stacking, ledger: ['olsen-kit-100#95']}
+      width:
+        readings:
+        - id: free
+          not_given: {kind: not-printed, says: 'the width rests on the depth, which isn''t printed'}
+          ledger: ['olsen-kit-100#122']
+        - id: cube
+          taken: true
+          status: derived
+          derive:
+            expr: cbrt(v)
+            inputs: {v: firing.settings.ware.volume}
+            rule: the stacking a cube, its depth read as its width and its height equal to its width (the owner), its side the
+              cube root of its printed volume
+          ledger: ['olsen-kit-100#4']
+      length:
+        readings:
+        - id: free
+          not_given: {kind: not-printed, says: 'the stacking''s depth isn''t printed: p.170, "the length can be any dimension"'}
+          ledger: ['olsen-kit-100#122']
+        - id: cube
+          taken: true
+          status: assumed
+          rule: {key: p170-cube, meets: 'the stacking read square in plan, its length its width: one reading of a length the
+              rule leaves free', on: [chamber]}
+          derive:
+            expr: w
+            inputs: {w: 'firing.settings.ware.width#cube'}
+          ledger: ['olsen-kit-100#124']
+      height:
+        readings:
+        - id: free
+          not_given: {kind: not-printed, says: 'equal to the width (the owner, 2026-11-27), which rests on the depth, not printed'}
+          ledger: ['olsen-kit-100#122']
+        - id: cube
+          taken: true
+          status: owner
+          owner: cube100
+          derive:
+            expr: w
+            inputs: {w: 'firing.settings.ware.width#cube'}
+          ledger: ['olsen-kit-100#133']
+      z_from:
+        from: floor
+        by:
+          status: derived
+          reason: 'the stacking and the chamber each a cube (the owner), the stacking''s top the springline (p.74): the gap
+            under it is the two combustion spaces; the 100 has no bottom burners, so p.172''s 2½ in minimum doesn''t apply'
+          derive:
+            expr: a + b
+            inputs: {a: firing.settings.ware.clearances.left, b: firing.settings.ware.clearances.right}
+          ledger: ['olsen-kit-100#11']
+questions:
+  sizes:
+    ask: 'The Olsen 100''s inside isn''t printed (only its 100 cu ft of stacking, its inlet and its exit): keep the sizes
+      worked from the stacking (on the cube reading: 55.7 in square stacking, 64.7 in chamber and springline), or round them
+      to the brick module as p.142 and Principle 9 (p.81) advise, 67½ × 67½ in and 57½ in (not a cube, against the owner''s
+      answer)?'
+    chooses: ['variant:module']
+    meanwhile: cube stacking taken (2026-11-29), brick-module rounding kept as variant:module
+    record: the owner's copy (oq-125) & owner-answers-2026-11-29 (P5-c3a-05)
+    findings: [g7-11]
+  exit-holes:
+    ask: 'The 100''s 120 to 140 sq in of exit (p.174): one hole or two or more (p.173: "determined by proper bricklaying"; Fig
+      6-68 marks a hole three bricks long with a free-floating brick WRONG)?'
+    chooses: ['exits.count#one', 'exits.count#two-or-more']
+    meanwhile: none taken (P5-c3a-11)
+    record: the fix pass, 2026-11-28 (P5-c3a-11)
+    findings: [g7-10]
+variants:
+  module:
+    says: 'the brick-module option: 67½ × 67½ in (15 headers), 57½ in (23 courses) to the springline, holding the 100 cu ft
+      over a 2½ in setter gap; its chamber is no cube, against the owner''s answer (2026-11-27)'
+    question: sizes
+    source: {src: p142-module, findings: [g7-11], ledger: ['olsen-kit-100#81']}
+    set:
+      chamber.width:
+        status: assumed
+        rule: {key: p81-module, meets: 'the kit is laid in standard 9 × 4½ × 2½ in IFB: fifteen headers across', on: [chamber]}
+        faces: inside
+        derive:
+          expr: n * b
+          inputs:
+            n: {value: '15', status: assumed, rule: {key: p81-module, meets: 'the chamber''s width in whole headers', on: [chamber]},
+              ledger: ['olsen-kit-100#76']}
+            b: {value: 4.5 in, status: assumed, rule: {key: p81-module, meets: 'a header lies a brick''s 4½ in width along the
+                  wall', on: [chamber]}}
+        ledger: ['olsen-kit-100#75']
+      chamber.length: {status: assumed, rule: {key: p81-module, meets: 'the module''s chamber square in plan', on: [chamber]},
+        faces: inside, same_as: chamber.width, ledger: ['olsen-kit-100#75']}
+      springline.at:
+        from: floor
+        by:
+          status: assumed
+          rule: {key: p81-module, meets: 'the kit is laid in standard bricks, 2½ in a course: the springline on whole courses',
+            on: [chamber]}
+          derive:
+            expr: n * h
+            inputs:
+              n: {value: '23', status: assumed, rule: {key: p81-module, meets: 'the walls laid in 2½ in courses', on: [chamber]},
+                ledger: ['olsen-kit-100#78']}
+              h: {value: 2.5 in, status: assumed, rule: {key: p81-module, meets: 'the walls laid in standard bricks, 2½ in a
+                    course', on: [chamber]}}
+          ledger: ['olsen-kit-100#77']
+      firing.settings.ware.z_from: {from: floor, by: {status: assumed, rule: {key: p81-module, meets: 'the module laid in 2½ in
+              courses: the setter gap one course', on: [chamber]}, value: 2.5 in, ledger: ['olsen-kit-100#157']}}
+      firing.settings.ware.width:
+        status: derived
+        derive:
+          expr: sqrt(v / h)
+          inputs: {v: firing.settings.ware.volume, h: firing.settings.ware.height}
+          rule: the stacking that fills the module's chamber to the springline, square in plan
+      firing.settings.ware.length:
+        readings:
+        - id: free
+          not_given: {kind: not-printed, says: 'the stacking''s depth isn''t printed (p.170)'}
+          ledger: ['olsen-kit-100#122']
+        - id: cube
+          taken: true
+          status: assumed
+          rule: {key: p81-module, meets: 'the module''s chamber square in plan: the stacking square in it', on: [chamber]}
+          derive:
+            expr: w
+            inputs: {w: firing.settings.ware.width}
+          ledger: ['olsen-kit-100#158']
+      firing.settings.ware.height:
+        status: derived
+        derive:
+          expr: s - f - z
+          inputs: {s: springline, f: floor, z: firing.settings.ware.z_from.by}
+      firing.settings.ware.clearances.left:
+        status: assumed
+        rule: {key: p81-module, meets: 'the chamber on the brick module: the combustion space what it leaves round the stacking',
+          on: [chamber]}
+        derive:
+          expr: (w - s) / 2
+          inputs: {w: chamber.width, s: firing.settings.ware.width}
+        ledger: ['olsen-kit-100#79']
+      roof.rise:
+        status: derived
+        derive:
+          expr: w * k
+          inputs:
+            w: chamber.width
+            k: {value: 1.5 in/ft, status: assumed, rule: {key: p25-skewback, meets: 'the kits'' arches spring from featheredge
+                  firebricks with No. 1 arches (p.176), the 4½ in assembly p.25 builds', on: [roof]}, ledger: ['olsen-kit-100#123']}
+        ledger: ['olsen-kit-100#80']
+gaps:
+- what: spy holes
+  role: spy-hole
+  kind: not-printed
+  source: {src: p174-100, ledger: ['olsen-kit-100#88']}
+- what: fibre blanket or board
+  kind: none
+  says: the kits use none (p.175)
+  source: {src: p175-fibre, ledger: ['olsen-kit-100#129']}
+- what: the ware load
+  kind: not-printed
+  source: {src: p174-100, ledger: ['olsen-kit-100#87']}
+- what: a chimney
+  kind: none
+  says: the kits' exit flues open on top of the arch, a damper slid over them on its guide (p.176)
+  source: {src: f676-d, ledger: ['olsen-kit-100#128']}
+- what: bottom burners
+  role: burner-port
+  kind: not-printed
+  says: 'optional (p.171: "one bottom burner (optional)"), their count not given; the 24''s two bottom burners (p.174) are
+    dropped here, none printed for the 100; were they fitted, p.172 keeps 2½ in under the setter shelf'
+  source: {src: p171-bottom, ledger: ['olsen-kit-100#127']}
+not_modelled:
+- fact: "the owner's instruction: the engine picks the burner, the MR-750 or the MR-100, that sizes best (2026-11-09)"
+  why: "carried by the model's question, which names its chooser, the engine, and by the owner's words in answers; neither
+    a question nor an answer has a source to cite a row on, and a run note names openings and dampers only"
+  limit: format
+  probe: Question.chooser and OwnerAnswer carry no source; RunNote.about takes an opening or a damper
+  source: {status: owner, owner: engine-sizes, ledger: ['olsen-kit-100#64']}
+- fact: the twenty burners' input, 1,500,000–2,000,000 BTU/hr (twenty × 75,000 or 100,000)
+  why: worked from the count and the rating the design holds; no number is stored
+  limit: none
+  source: {src: p222-kits, ledger: ['olsen-kit-100#65']}
+- fact: the twenty ports' area, the printed 100 sq in
+  why: the count is worked from it on the kits' port, so no number is stored
+  limit: none
+  source: {src: p174-100-inlet, ledger: ['olsen-kit-100#53']}
+- fact: 'the exit against the inlet: from 50 cu ft of stacking on up, the exit-flue area about 20 % over the inlet (p.174);
+    larger kilns "require larger exit flues in order to fire evenly, quickly and efficiently"'
+  why: the rule is the reason for the exits' size, held beside them (the exits' printed 120 to 140 sq in); a rule relating two
+    areas has no field
+  limit: none
+  source: {src: p174-require, ledger: ['olsen-kit-100#39', 'olsen-kit-100#40']}
+- fact: 'the record''s earlier reading of the exits: three normal flues, each a brick on end, 9 × 4½ in, 9 in apart in the
+    key-brick row, 121.5 sq in in all, not one hole three bricks long (Fig 6-68''s WRONG)'
+  why: 'one way to lay the printed 120 to 140 sq in; the holes'' count and sides aren''t printed (P5-c3a-11): the count is
+    readings, none taken, the sides not given'
+  limit: none
+  source: {status: assumed, rule: {key: p81-flue, meets: 'the 100''s exits laid as normal flues, a brick on end each', on: [exits]},
+    findings: [g7-10], ledger: ['olsen-kit-100#42', 'olsen-kit-100#43', 'olsen-kit-100#45', 'olsen-kit-100#46', 'olsen-kit-100#47',
+      'olsen-kit-100#48']}
+- fact: 'the burner manifold: up to 20 burners tapping off a single manifold (p.235); the kits come with their burner manifolds
+    (p.169)'
+  why: the burners are held; a burner manifold has no field
+  limit: format
+  probe: c3-b-12 (b14), Burners has no manifold
+  source: {src: p235-manifold, ledger: ['olsen-kit-100#50', 'olsen-kit-100#51']}
+- fact: 'the chamber''s volume, on the cube reading: about 157 cu ft to the springline'
+  why: worked from the chamber's sizes and its arch, which the design holds; no number is stored
+  limit: none
+  source: {src: p174-100, ledger: ['olsen-kit-100#12', 'olsen-kit-100#13']}
+- fact: 'the arch''s span, the chamber''s width'
+  why: the roof springs from the chamber's left and right faces, so its span is the chamber's width, not a field of its own
+  limit: none
+  source: {status: assumed, rule: {key: p176-arch, meets: 'the arch springs from the skewbacks on the side walls', on: [roof]},
+    ledger: ['olsen-kit-100#18']}
+- fact: 'larger kilns may need a thicker-gauge angle iron, especially for the floor and the door (p.174)'
+  why: the reason the 100's frame isn't sized on p.174's list
+  limit: none
+  source: {src: p174-steel, ledger: ['olsen-kit-100#74']}
+- fact: the 100's setter gap, 9 in on the cube reading, against p.172's 2½ in for bottom burners
+  why: 'the owner''s "both" makes the chamber and the stacking each a cube; with the stacking''s top at the springline the gap
+    follows; p.172''s minimum is for bottom burners, which the 100 doesn''t have'
+  limit: none
+  source: {status: inferred, evidence: [chamber, firing.settings.ware], reason: 'the owner''s answer and p.74 together', ledger: ['olsen-kit-100#11']}

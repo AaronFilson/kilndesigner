@@ -1,0 +1,46 @@
+# A two-chamber wood kiln template: Olsen's two-chamber proposal (pp.202–206, Fig 8-17) as the
+# example example-olsen-two-chamber enters it, each value taken from it with its source
+# (follows), and the values each user sets marked as inputs. Entered in Phase 4 (2026-11-24) from
+# its fact ledger, ledgers/c4/template-wood-two-chamber.tsv. Comments are pointers only; the record
+# is the data.
+schema: 2
+name: Wood two-chamber kiln (template)
+mode: user
+follows: example-olsen-two-chamber
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... Drop the "outruns any sourced schedule" warning and report the target as the user''s choice.', kind: instruction}
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'the firing time is each user''s choice, with no starting value', owner: firing-choice}
+    ledger: [template-wood-two-chamber#71]
+  settings:
+    chamber-1:
+      chamber: chamber-1
+      ware_ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware
+          ratio from 0 up, 7 by default from the author''s typical 6–8', value: 7, input: optional, accepts: {least: 0}, ledger: [
+          template-wood-two-chamber#70]}
+    chamber-2:
+      chamber: chamber-2
+      ware_ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware
+          ratio from 0 up, 7 by default from the author''s typical 6–8', value: 7, input: optional, accepts: {least: 0}, ledger: [
+          template-wood-two-chamber#70]}
+site:
+  coldest:
+    input: optional
+    not_given: {kind: undecided, says: 'the coldest day each user fires on, theirs to set'}
+    ledger: [template-wood-two-chamber#72]
+  wood_price:
+    input: required
+    not_given: {kind: undecided, says: 'each user''s own price for wood: no default'}
+    ledger: [template-wood-two-chamber#73]
+  wood:
+    species:
+      input: optional
+      not_given: {kind: undecided, says: 'the user''s own wood: its species, theirs to set'}
+      ledger: [template-wood-two-chamber#74]
+    moisture:
+      input: optional
+      not_given: {kind: undecided, says: 'the user''s own wood: its moisture, theirs to set'}
+      ledger: [template-wood-two-chamber#75]

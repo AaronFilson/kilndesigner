@@ -1,0 +1,29 @@
+# The owner's kiln, the PNW hybrid cross-draft, in its budget lining: a user's design that follows
+# pnw-hybrid-crossdraft (beside it) and writes only what differs, the walls' build-up. Every other
+# value is the base's, with the base's source: the owner's answers, the tool's proposals, the values
+# the tool solves. Entered from its ledger (ledgers/c4/example-pnw-hybrid-crossdraft-budget.tsv); the
+# version's "slow" firing is the base's target, the owner's 8-12 h (c4-2). Comments are pointers only.
+schema: 2
+name: PNW hybrid cross-draft, cone 10, budget lining
+mode: user
+follows: pnw-hybrid-crossdraft
+sources:
+  tool-budget:
+    status: proposed
+    owner: tool-decides
+    run: 'the tool''s budget lining for the owner''s kiln, built 2026-10-21 with the first estimate and
+      rebuilt 2026-10-30 with the owner''s answers: the K-23 backup and the 1 in of 8 pcf blanket become
+      3½ in of 6 pcf blanket behind the 4½ in JM 26, the wall staying 8 in'
+parts:
+  chamber:
+    walls:
+      all:
+        faces: [all]
+        thickness: {status: owner, owner: first-estimate, value: 8 in}
+        layers:
+        - material: {src: tool-budget, value: JM 26 insulating firebrick}
+          library: {src: tool-budget, value: ifb-jm26, ledger: [example-pnw-hybrid-crossdraft-budget#22]}
+          thickness: {src: tool-budget, value: 4.5 in, ledger: [example-pnw-hybrid-crossdraft-budget#23]}
+        - material: {src: tool-budget, value: 6 pcf ceramic fibre blanket}
+          library: {src: tool-budget, value: kaowool-blanket-6pcf, ledger: [example-pnw-hybrid-crossdraft-budget#24]}
+          thickness: {src: tool-budget, value: 3.5 in, ledger: [example-pnw-hybrid-crossdraft-budget#25]}

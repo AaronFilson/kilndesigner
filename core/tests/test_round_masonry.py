@@ -13,7 +13,9 @@ from kilndesigner.rings import IN, cut_diameter, nominal_diameter
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
 ROUND = sorted(
-    p for p in EXAMPLES.rglob("*.yaml") if "shape: round" in p.read_text(encoding="utf-8")
+    p
+    for p in EXAMPLES.rglob("*.yaml")
+    if "design2" not in p.parts and "shape: round" in p.read_text(encoding="utf-8")
 )
 
 KILN = """

@@ -1,0 +1,1318 @@
+# The Fireworks kiln, Edmonton, Canada, 1998 (Olsen, The Kiln Book, 4th ed., pp.178–183, Figs 7-1 to 7-7; the
+# construction on pp.183–189 "will cover all the cross-directional designs"), in the design format of ADR
+# 0018: entered in Phase 4 (2026-11-24) from its fact ledger (ledgers/c2/fireworks-edmonton.tsv), each value
+# citing its row. It shares the Church kiln's type: the type plan (Fig 7-2), the type's firebox (Figs 7-3,
+# 7-4) and the vertex height (p.183). The printed words are quoted from the page images (pp.178–183); a
+# word lost at the page's edge is bracketed. Comments are pointers only.
+schema: 2
+name: Fireworks multi-directional kiln, Edmonton
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.178–183
+  figures: [Fig 7-1, Fig 7-2, Fig 7-3, Fig 7-4, Fig 7-5, Fig 7-6, Fig 7-7]
+  kiln: fireworks-edmonton
+  built: {status: printed, page: p.181, printed: '[The Fi]reworks'' kiln came about during Fireworks: the Edmonton [Inter]national
+      Ceramics Seminar at the University of Edmonton, Alberta, [Cana]da in 1998. It was built in a pre-conference workshop',
+    value: '1998, at Fireworks, the Edmonton International Ceramics Seminar (''University of Edmonton'' as printed), by 40
+      participants in a pre-conference workshop', ledger: [fireworks-edmonton#1]}
+answers:
+  crowns: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (church-skaelskor, fireworks-edmonton;
+      oq-13, P5-c2b crowns)', date: 2026-11-27, words: 'p.183''s 3½–4½ ft for both'}
+  zone: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (fireworks-edmonton; B7-21, P5-c2b
+      9 ft)', date: 2026-11-27, words: '9 ft across, both directions'}
+  roof-form: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (fireworks-edmonton; P5-c2b roof
+      form)', date: 2026-11-27, words: Two crossing vaults}
+  chimney-photo: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (the 2026-11-18 extension of
+      the chimney rule)', date: 2026-11-27, words: Estimate it from the photo}
+  fig-7-1: {record: curved-kilns.md lines 209-213, date: 2026-10-31, words: 'A concept, not a built kiln: the section shows
+      how the fire and ash travel through the two systems, and gives no height for either arch'}
+  inputs-s3: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking. They
+      aren't left open.}
+rules:
+  p180-start:
+    page: 'p.180'
+    words: 'This would be the starting firebox for taking the kiln up slowly to a soft stoneware temperature.'
+    condition: 'the starting firebox'
+  p187-cast:
+    page: 'p.187'
+    words: 'and the hand slap-[...]lling began along the perimeter, with the thickness being built up to [5] to 6in. (12.5 to 15cm) thick'
+    condition: 'the cross-directional kilns'' cast roofs, built as p.183 says'
+    least: '5 in'
+    most: '6 in'
+  p188-stoke:
+    page: 'p.188'
+    words: 'A 9 x 13in. (23 x 33cm) stoke hole was left in both firebox doors.'
+    condition: 'the fireboxes of the kilns built as p.183 says'
+  p186-walls:
+    page: 'p.186'
+    words: 'The 9in. (23cm) walls'
+    condition: 'the walls of the cross-directional kilns, built as p.183 says'
+  p187-buttress:
+    page: 'pp.186–187'
+    words: 'buttressed with dirt reinforced with rocks and concrete, in order to hold the weight'
+    condition: 'the cast roof of the cross-directional kilns, built as p.183 says'
+frame:
+  origin: On the anagama tube's centre line (y = 0), at the fire zone's front edge where the anagama firebox opens into
+    it (x = 0), at the fire zone's floor, the ware platform (z = 0).
+  zero: {x: fire-zone.front, y: fire-zone.y_centre, z: floor}
+  front: The anagama firebox, the largest and the slow starting firebox (p.180), which faces the single anagama chimney
+    at the back. The groundhog's draft crosses it at right angles, from its firebox on the left (+y) to its three-flue
+    chimney on the right (−y), as built to Fig 7-6.
+  front_is: firing-end
+  book_names:
+  - book: the anagama firebox, the largest, the slow starting firebox (p.180)
+    frame: 'front: the anagama firebox''s end, x running from it across the fire zone to its single chimney'
+    source: {status: assumed, rule: {key: p180-start, meets: 'the fire enters the ware first from the starting firebox,
+          so by the format''s front rule (the firing end) its end is the front', on: [firebox-anagama.role, firing.stages.anagama-start]},
+      ledger: [fireworks-edmonton#43]}
+  - book: 'Fig 7-6 (version 2, the drawing built to): the groundhog firebox and its three-flue chimney'
+    frame: 'left: the groundhog firebox, on the left looking from the anagama firebox to its chimney (+y); its three-flue
+      chimney on the right (−y)'
+    source: {status: printed, page: p.181, figure: Fig 7-6, printed: 'The other drawing (Fig. 7-6) was posted next to the
+        kiln site for all [to] follow during construction.', ledger: [fireworks-edmonton#4]}
+  - book: 'Fig 7-2 (the type plan): its groundhog firebox drawn on the right'
+    frame: 'right: the type plan draws the groundhog firebox on the right, this kiln has it on the left: the type plan is
+      mirrored here'
+    view: plan
+    source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the type plan''s groundhog firebox on the right looking
+        from the anagama firebox to its chimney, as the Church kiln''s plan (Fig 7-9)', findings: [g4-10], ledger: [fireworks-edmonton#45]}
+datums:
+  floor:
+    axis: z
+    is: the fire zone's floor, the ware platform
+    at: origin
+    source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'the ware platform the type''s firebox steps up to', ledger: [
+        fireworks-edmonton#194]}
+  springline:
+    axis: z
+    is: the tops of the walls both vaults spring from
+    at:
+      from: floor
+      by:
+        not_given: {kind: optional, says: 'p.183: "The height of the chamber is optional", and the Fireworks and Church kilns
+            are "only different in size", so the Church kiln''s walls (9 BRICKS TALL 28-30", Fig 7-9) aren''t this kiln''s;
+            candidates: the Church kiln''s 28–30 in, and the Kanayama construction p.183 says covers these kilns, its walls
+            "laid straight up to 1[3] rows high" (p.186)', page: p.183}
+        findings: [g4-8]
+        ledger: [fireworks-edmonton#19]
+    source: {status: assumed, rule: {key: p186-walls, meets: 'the vaults spring from the walls'' tops, as the construction
+          p.183 says covers these kilns builds them', on: [fire-zone.walls]}, ledger: [fireworks-edmonton#195]}
+  groundhog-axis:
+    axis: x
+    is: the groundhog tube's centre line, across the fire zone
+    at:
+      from: fire-zone.front
+      by:
+        status: inferred
+        reason: 'each tube spans the fire zone and the groundhog crosses the anagama at its middle (Fig 7-1: GROUNDHOG
+          BISECTING AN ANAGAMA)'
+        evidence: [fire-zone.length]
+        derive:
+          expr: l / 2
+          inputs: {l: fire-zone.length}
+    source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: the groundhog drawn bisecting the anagama, ledger: [fireworks-edmonton#196]}
+parts:
+  fire-zone:
+    says: the fire zone both cross-draft systems pass through, under the two crossing vaults
+    source: {status: printed, page: p.183, printed: 'The fire zone was approximately 9ft (274cm) in both directions for the
+        fireworks kiln', ledger: [fireworks-edmonton#104]}
+    kind: chamber
+    plan:
+      not_given: {kind: not-printed, says: 'the record took a square crossing of the two straight tubes, on no rule, page
+          or answer; Fig 7-2 draws the walls curving in between the arms, undimensioned, and p.183 says the fire-zone
+          area "can be shaped freely and creatively"', candidates: [rectangle, outline]}
+      ledger: [fireworks-edmonton#13]
+    length: {status: owner, owner: zone, reason: 'resting on p.183''s "approximately 9ft (274cm) in both directions for the
+        fireworks kiln"; Fig 7-2''s "DIAGONAL – 9''" reading dropped by the answer', approx: true, faces: inside, findings: [g4-12], value: 9 ft, ledger: [fireworks-edmonton#10]}
+    width: {same_as: fire-zone.length, status: owner, owner: zone, reason: 'p.183: "in both directions"', faces: inside,
+      ledger: [fireworks-edmonton#10]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'the ware platform drawn
+              level at the top of the step from the grate', ledger: [fireworks-edmonton#197]}}
+      surface:
+        not_given: {kind: not-printed, says: the fire zone's floor isn't described}
+      below: {status: inferred, evidence: ['fireworks-edmonton#52', 'fireworks-edmonton#54', 'fireworks-edmonton#56'], reason: 'the
+          type''s fireboxes dug down below it: the ware platform 12–15 in over the grate, the ash pit 18 in under it, walked
+          into (Fig 7-3)', value: ground, ledger: [fireworks-edmonton#29]}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: the floor's brick and thickness aren't printed}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: floor, source: {status: assumed, rule: {key: p186-walls, meets: 'the walls laid up from the floor, as
+                the construction p.183 says covers these kilns lays them', on: [fire-zone.floor]}, ledger: [fireworks-edmonton#174]}}
+        z_to: {from: springline, source: {status: assumed, rule: {key: p186-walls, meets: 'the walls laid up to where the
+                cast roof springs, as the construction p.183 says covers these kilns', on: [springline]}, ledger: [fireworks-edmonton#198]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'none is named for the walls; the record took the Church kiln''s K-26 insulating
+                brick, which isn''t given there either'}
+            ledger: [fireworks-edmonton#28]
+          library:
+            not_given: {kind: not-printed, says: 'the walls'' brick isn''t given, so no library brick stands in'}
+            ledger: [fireworks-edmonton#28]
+          thickness: {status: assumed, rule: {key: p186-walls, meets: 'p.183: the construction described covers all the cross-directional
+                designs, the Fireworks kiln among them', on: [fire-zone.walls]}, reason: 'no wall is sized for this kiln; the
+              Church kiln''s 9 in (Fig 7-9) agrees', value: 9 in, ledger: [fireworks-edmonton#27]}
+    holds: {status: printed, page: p.183, printed: 'stacking around the fire zone ... slightly different fire-zone shapes, depending
+        upon the kiln shelves used (p.183); "stacked higher in the fire zone" (p.187)', value: ware, ledger: [
+        fireworks-edmonton#113]}
+  stack-anagama:
+    says: 'the anagama firebox''s stacking zone (FIREBOX ZONE, Fig 7-2), between the firebox and the hatched fire zone, the
+      greatest firebox stacking area (p.180)'
+    source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'FIREBOX ZONE labelled between the anagama arm''s FIRE BOX
+        and the hatched fire zone', ledger: [fireworks-edmonton#217]}
+    kind: chamber
+    plan:
+      not_given: {kind: not-printed, says: 'drawn in the type plan between the firebox and the fire zone, unsized; p.183''s
+          stacking zones "can be extended or shortened"'}
+      ledger: [fireworks-edmonton#220]
+    length:
+      not_given: {kind: not-printed, says: 'its run along its arm isn''t sized: "can be extended or shortened" (p.183)'}
+      ledger: [fireworks-edmonton#220]
+    width:
+      not_given: {kind: not-printed, says: its width isn't sized}
+      ledger: [fireworks-edmonton#220]
+    x_from:
+      not_given: {kind: not-printed, says: 'its front, against the firebox, isn''t placed: the firebox''s place along its
+          arm isn''t given'}
+      source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the FIREBOX ZONE before the hatched fire zone, unsized'}
+    y_centre: {from: origin, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'on the anagama tube''s axis, between
+          its firebox and the fire zone', ledger: [fireworks-edmonton#176]}}
+    floor:
+      stretches:
+        floor:
+          z:
+            not_given: {kind: not-printed, says: the stacking zone's floor level isn't given}
+          z_end:
+            not_given: {kind: not-printed, says: the stacking zone's floor level isn't given}
+          source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the zone drawn in plan, no level', ledger: [fireworks-edmonton#217]}
+      surface:
+        not_given: {kind: not-printed, says: the stacking zone's floor isn't described}
+      below:
+        not_given: {kind: not-printed, says: what lies under the stacking zone's floor isn't given}
+        ledger: [fireworks-edmonton#220]
+      lining:
+        not_given: {kind: not-printed, says: the stacking zone's floor isn't described}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the zone's walls aren't dimensioned}
+          source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the zone's walls drawn in plan}
+        z_to:
+          not_given: {kind: not-printed, says: their top isn't dimensioned}
+          source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the zone's walls drawn in plan}
+        not_given: {kind: not-printed, says: the stacking zone's walls aren't sized, ledger: [fireworks-edmonton#220]}
+    holds: {status: printed, page: p.180, printed: 'I made the anagama firebox the largest, with the greatest firebox stacking
+        area', value: ware, ledger: [fireworks-edmonton#219]}
+  stack-groundhog:
+    says: 'the groundhog firebox''s stacking zone (the unhatched FIRE ZONE of Fig 7-2), between the firebox and the hatched
+      fire zone; "there are two such areas" (p.180)'
+    source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'an unhatched zone between the groundhog arm''s FIRE BOX
+        and the hatched fire zone', ledger: [fireworks-edmonton#218]}
+    kind: chamber
+    plan:
+      not_given: {kind: not-printed, says: 'drawn in the type plan, unsized; p.183''s stacking zones "can be extended or shortened"'}
+      ledger: [fireworks-edmonton#221]
+    length:
+      not_given: {kind: not-printed, says: its size along x isn't given}
+      ledger: [fireworks-edmonton#221]
+    width:
+      not_given: {kind: not-printed, says: 'its run across, along its arm, isn''t sized: "can be extended or shortened" (p.183)'}
+      ledger: [fireworks-edmonton#221]
+    x_from:
+      not_given: {kind: not-printed, says: 'on the groundhog tube''s axis, its size along x not given, so its front isn''t
+          placed'}
+      source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the unhatched zone on the groundhog arm, unsized'}
+    y_centre:
+      not_given: {kind: not-printed, says: 'beside the fire zone''s left side, on the groundhog tube''s axis; its place across
+          isn''t sized'}
+      source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the unhatched zone between the groundhog firebox and the
+          hatched fire zone'}
+    floor:
+      stretches:
+        floor:
+          z:
+            not_given: {kind: not-printed, says: the stacking zone's floor level isn't given}
+          z_end:
+            not_given: {kind: not-printed, says: the stacking zone's floor level isn't given}
+          source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the zone drawn in plan, no level', ledger: [fireworks-edmonton#218]}
+      surface:
+        not_given: {kind: not-printed, says: the stacking zone's floor isn't described}
+      below:
+        not_given: {kind: not-printed, says: what lies under the stacking zone's floor isn't given}
+        ledger: [fireworks-edmonton#221]
+      lining:
+        not_given: {kind: not-printed, says: the stacking zone's floor isn't described}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the zone's walls aren't dimensioned}
+          source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the zone's walls drawn in plan}
+        z_to:
+          not_given: {kind: not-printed, says: their top isn't dimensioned}
+          source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the zone's walls drawn in plan}
+        not_given: {kind: not-printed, says: the stacking zone's walls aren't sized, ledger: [fireworks-edmonton#221]}
+    holds: {status: printed, page: p.180, printed: there are two such areas, value: ware, ledger: [
+        fireworks-edmonton#219]}
+  vault-anagama:
+    says: the anagama tube's vault, along the draft from its firebox to the single chimney, crossing the groundhog's in a
+      groin over the fire zone
+    source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'GROUNDHOG BISECTING AN ANAGAMA: the anagama''s arched tube',
+      ledger: [fireworks-edmonton#105]}
+    kind: roof
+    over: [fire-zone]
+    form: {status: owner, owner: roof-form, reason: 'Fig 7-1''s two arched tubes crossing at right angles; pp.186–187''s casting
+        over a dirt form is how they are built (the lining''s construction), no cast-dome variant',
+      value: vault, ledger: [fireworks-edmonton#107]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'a rise under half the span fits any curve, and the cast roof was shaped by hand
+            over dirt ("The irregular dome form is shaped with dirt", p.58; p.186)', candidates: [circular-segment, catenary]}
+        ledger: [fireworks-edmonton#110]
+    spans: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the anagama tube runs along x, its arch spanning it side
+        to side', value: across, ledger: [fireworks-edmonton#108]}
+    springings:
+      left: {face: left, z: {from: springline, source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: on the tube's
+              left wall, ledger: [fireworks-edmonton#175]}}, source: {status: inferred, evidence: [vault-anagama.spans, fire-zone.width], reason: 'the anagama vault springs from the left and right walls, so its
+            span is the fire zone''s width, about 9 ft (p.183)', ledger: [fireworks-edmonton#16]}}
+      right: {face: right, z: {from: springline, source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: on the tube's
+              right wall, ledger: [fireworks-edmonton#175]}}, source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the anagama''s arch springing from
+            its tube''s right side', ledger: [fireworks-edmonton#199]}}
+    rise:
+      not_given: {kind: optional, says: 'the crown is 42–54 in to the vertex (the owner, on p.183), but the walls'' height
+          is optional (p.183), so the rise over them isn''t given'}
+      ledger: [fireworks-edmonton#24]
+    z_crown:
+      from: floor
+      by: {status: owner, owner: crowns, reason: 'resting on p.183 as printed, "Both kilns were approximately 3½ to 4½ft (107
+          to 137cm) tall to the vertex of the ceiling", applied to the Fireworks and Church kilns by the answer; the 2026-10-31
+          starting heights dropped', approx: true, findings: [g4-8], least: 42 in, most: 54 in, ledger: [fireworks-edmonton#23]}
+    crosses:
+      roof: vault-groundhog
+      field_sources:
+        roof: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'GROUNDHOG BISECTING AN ANAGAMA: the groundhog''s tube
+            crossing the anagama''s', ledger: [fireworks-edmonton#209]}
+      meets: {status: drawing, page: p.178, figure: Fig 7-1, drawn: the two vaults meeting in a groin over the fire zone, value: groin,
+        ledger: [fireworks-edmonton#15]}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: '"the mixing castable" (p.187) isn''t named; p.58''s "a castable like Kast-o-lite
+              2600 LI PLUS" names an example'}
+          ledger: [fireworks-edmonton#32]
+        library:
+          not_given: {kind: not-printed, says: 'the castable isn''t named, so no library castable stands in'}
+          ledger: [fireworks-edmonton#111]
+        thickness: {status: assumed, rule: {key: p187-cast, meets: 'p.183: the construction covers the cross-directional designs,
+              the Fireworks kiln among them; p.59''s 6 in is for castings of 10–12 ft', on: ['vault-anagama.lining.layers[0].construction']},
+          least: 5 in, most: 6 in, ledger: [fireworks-edmonton#31]}
+        construction: {status: printed, page: p.183, printed: 'An [e]xplanation and description of construction methods and
+            materials [us]ed for the fireworks kiln, the church kiln and the ICS kiln, which are [sim]ilar in design and only
+            different in size (interior volume), will cover all [the] cross-directional designs.', reason: 'the construction
+            pp.184–188 give is a roof cast over a form', findings: [g4-11], value: cast, ledger: [fireworks-edmonton#30]}
+      - material: {status: drawing, page: p.181, figure: Fig 7-7, drawn: 'the stones or shards over the roof in the photo, down
+            to the ground', value: stones or shards, ledger: [fireworks-edmonton#33]}
+        thickness:
+          not_given: {kind: not-scalable, says: 'Fig 7-7, a photo, gives no thickness'}
+          question: cover
+          ledger: [fireworks-edmonton#35]
+  vault-groundhog:
+    says: the groundhog tube's vault, across the anagama's from its firebox to its three-flue chimney
+    source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the groundhog''s arched tube, at right angles to the anagama''s',
+      ledger: [fireworks-edmonton#106]}
+    kind: roof
+    over: [fire-zone]
+    form: {status: owner, owner: roof-form, reason: 'Fig 7-1''s groundhog tube crossing the anagama''s; cast as pp.186–187
+        say', value: vault, ledger: [fireworks-edmonton#107]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'its rise under half the span fits any curve, and the cast roof was shaped by hand
+            over dirt (p.58, p.186)', candidates: [circular-segment, catenary]}
+        ledger: [fireworks-edmonton#110]
+    spans: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the groundhog tube runs across, so its vault springs from
+        the front and back walls', value: along, ledger: [fireworks-edmonton#109]}
+    springings:
+      front: {face: front, z: {from: springline, source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: on the tube's
+              near wall, ledger: [fireworks-edmonton#175]}}, source: {status: inferred, evidence: [vault-groundhog.spans, fire-zone.length], reason: 'the groundhog vault springs from the front and back walls, so its
+            span is the fire zone''s length', ledger: [fireworks-edmonton#17]}}
+      back: {face: back, z: {from: springline, source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: on the tube's far
+              wall, ledger: [fireworks-edmonton#175]}}, source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the groundhog''s arch springing from its
+            tube''s far side', ledger: [fireworks-edmonton#199]}}
+    rise:
+      not_given: {kind: optional, says: 'the crown is 42–54 in to the vertex (the owner, on p.183); the walls'' height is optional
+          (p.183), so the rise over them isn''t given'}
+      ledger: [fireworks-edmonton#25]
+    z_crown:
+      from: floor
+      by: {status: owner, owner: crowns, reason: 'resting on p.183, "Both kilns were approximately 3½ to 4½ft (107 to 137cm)
+          tall to the vertex of the ceiling"; one vertex over the crossing, both vaults to it; the 2026-10-31 starting heights
+          dropped', approx: true, findings: [g4-8], least: 42 in, most: 54 in, ledger: [fireworks-edmonton#23]}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: '"the mixing castable" (p.187) isn''t named; p.58''s Kast-o-lite 2600 LI PLUS
+              is an example ("a castable like")'}
+          ledger: [fireworks-edmonton#32]
+        library:
+          not_given: {kind: not-printed, says: 'the castable isn''t named, so no library castable stands in'}
+          ledger: [fireworks-edmonton#111]
+        thickness: {status: assumed, rule: {key: p187-cast, meets: 'p.183: the construction covers this kiln''s groundhog vault
+              too', on: ['vault-groundhog.lining.layers[0].construction']}, least: 5 in, most: 6 in, ledger: [fireworks-edmonton#31]}
+        construction: {status: printed, page: p.183, printed: 'will cover all [the] cross-directional designs', reason: 'the groundhog
+            vault cast over a form as the anagama''s', findings: [g4-11], value: cast, ledger: [fireworks-edmonton#30]}
+      - material: {status: drawing, page: p.181, figure: Fig 7-7, drawn: 'the cover of stones or shards over the groundhog''s
+            vault too', value: stones or shards, ledger: [fireworks-edmonton#33]}
+        thickness:
+          not_given: {kind: not-scalable, says: 'the cover over the groundhog''s vault isn''t sized either'}
+          question: cover
+          ledger: [fireworks-edmonton#35]
+  holds-vaults:
+    source: {status: assumed, rule: {key: p187-buttress, meets: 'the vaults are cast (the construction p.183 says covers these
+          kilns), and that construction buttresses the cast roof', on: [vault-anagama, vault-groundhog]}, ledger: [fireworks-edmonton#112]}
+    kind: restraint
+    holds: [vault-anagama, vault-groundhog]
+    by: {status: assumed, rule: {key: p187-buttress, meets: 'the vaults are cast, by the construction p.183 says covers the
+          Fireworks kiln', on: [vault-anagama, vault-groundhog]}, reason: 'the Kanayama kiln''s sides buttressed with dirt,
+        rocks and concrete up to the level of the dome (pp.186–187), the construction p.183 gives these kilns', value: buttresses, ledger: [fireworks-edmonton#36]}
+  firebox-anagama:
+    says: the anagama firebox, the largest and the slow starting firebox, facing the single chimney; it is also a door to
+      the kiln
+    source: {status: printed, page: p.180, printed: 'Since the single chimney was smaller in overall area, I made the anagama
+        firebox the largest, with the greatest firebox stacking area.', ledger: [fireworks-edmonton#114, fireworks-edmonton#41,
+        fireworks-edmonton#37]}
+    kind: firebox
+    fires: [stack-anagama, fire-zone]
+    field_sources:
+      fires: {status: printed, page: p.180, printed: for taking the kiln up slowly, ledger: [fireworks-edmonton#121]}
+    role: {status: printed, page: p.180, printed: This would be the starting firebox, value: main, ledger: [fireworks-edmonton#116]}
+    lies: {status: drawing, page: p.178, figure: Fig 7-2, drawn: in its arm before the fire zone, value: outside, ledger: [
+        fireworks-edmonton#117]}
+    axis: {status: drawing, page: p.178, figure: Fig 7-2, drawn: its arm runs along the anagama tube, value: along, ledger: [
+        fireworks-edmonton#118]}
+    stoking:
+      faces: {status: drawing, page: p.181, figure: Fig 7-6, drawn: 'its entrance with its ramp at the arm''s outer end',
+        value: [front], ledger: [fireworks-edmonton#120]}
+    length: {status: printed, page: p.179, figure: Fig 7-3, printed: 3-4' NORMAL, reason: 'the type''s firebox, from the walkway
+        end to the step wall', faces: inside, least: 3 ft, most: 4 ft, basis: printed-range, ledger: [fireworks-edmonton#48]}
+    width:
+      not_given: {kind: not-printed, says: 'no firebox is sized for this kiln: the Church kiln''s "larger firebox (36in./91cm
+          wide)" (p.182) is that kiln''s, the two "only different in size" (p.183); p.180 makes this one the largest'}
+      ledger: [fireworks-edmonton#46]
+    x_from:
+      not_given: {kind: not-printed, says: 'its place along its arm isn''t given: a firebox stacking zone stands between it
+          and the fire zone (Fig 7-2), the stacking zones "can be extended or shortened" (p.183); P5-c2b-12'}
+      source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'FIRE BOX at the arm''s outer end, the FIREBOX ZONE between
+          it and the hatched fire zone'}
+    y_centre: {from: origin, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'its arm on the anagama tube''s
+          axis, opposite the single chimney', ledger: [fireworks-edmonton#176]}}
+    grate:
+      z: {from: floor, by: {status: printed, page: p.179, figure: Fig 7-3, printed: STEP UP TO WARE PLATFORM 12-15", reason: 'the
+            type''s firebox, from the grate up to the ware platform', least: -15 in, most: -12 in, basis: printed-range, ledger: [
+            fireworks-edmonton#52]}}
+      z_face:
+        not_given: {kind: not-printed, says: which face of the bars the 12–15 in step runs to isn't printed}
+        ledger: [fireworks-edmonton#53]
+      length:
+        not_given: {kind: not-printed, says: 'the record took the firebox''s 3–4 ft, on no rule, page or answer'}
+        ledger: [fireworks-edmonton#50]
+      width: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'the bars drawn across the pit printed 14"', faces: inside, value: 14 in, ledger: [fireworks-edmonton#49]}
+      bars:
+        gap: {status: printed, page: p.179, figure: Fig 7-3, printed: '3/4" THICK SHARDS For spacing', reason: 'the shards
+            between the bars set their clear gap', faces: clear, value: 0.75 in, ledger: [fireworks-edmonton#51]}
+        spacers: {status: printed, page: p.179, figure: Fig 7-3, printed: '3/4" THICK SHARDS For spacing embedded wadding mix',
+          value: ¾ in thick shards embedded in wadding mix, ledger: [fireworks-edmonton#212]}
+    ash_pit:
+      z_floor: {from: firebox-anagama.grate.z, by: {status: printed, page: p.179, figure: Fig 7-3, printed: 18", reason: the
+            pit's depth under the grate, value: -18 in, ledger: [fireworks-edmonton#54]}}
+      width: {status: printed, page: p.179, figure: Fig 7-3, printed: 14", reading: uncertain, reason: faint on the scan, faces: inside,
+        value: 14 in, ledger: [fireworks-edmonton#55]}
+      walkway: {status: printed, page: p.179, figure: Fig 7-3, printed: ASH PIT AND WALKWAY, value: true, ledger: [fireworks-edmonton#56]}
+    roof:
+      form:
+        not_given: {kind: not-printed, says: 'the firebox''s roof isn''t sized: Fig 7-3 draws only the entry door''s dashed
+            arch'}
+        ledger: [fireworks-edmonton#66]
+      source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: only the entry door's dashed arch over the type's firebox,
+        ledger: [fireworks-edmonton#200]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the arm's walls aren't dimensioned}
+          source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the arm's walls drawn in plan}
+        z_to:
+          not_given: {kind: not-printed, says: their top isn't dimensioned}
+          source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: the arm under the roof's flow}
+        not_given: {kind: not-printed, says: the firebox arms' walls aren't sized, ledger: [fireworks-edmonton#67]}
+  firebox-groundhog:
+    says: the groundhog firebox, the smaller entrance leading more directly into the stacking chamber, for blasting; it is
+      also a door to the kiln
+    source: {status: printed, page: p.180, printed: 'The groundhog firebox was made with a smaller entrance, leading more directly
+        into the stacking chamber and capable of blasting through the fire zone quickly.', ledger: [fireworks-edmonton#115,
+        fireworks-edmonton#42]}
+    kind: firebox
+    fires: [stack-groundhog, fire-zone]
+    field_sources:
+      fires: {status: printed, page: p.180, printed: capable of blasting through the fire zone quickly, ledger: [fireworks-edmonton#222]}
+    role: {status: printed, page: p.180, printed: capable of blasting through the fire zone, value: main, ledger: [fireworks-edmonton#116]}
+    lies: {status: drawing, page: p.181, figure: Fig 7-6, drawn: 'in its arm on the left of the fire zone, its entrance and
+        ramp outside', value: outside, ledger: [fireworks-edmonton#117]}
+    axis: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'its arm runs across, along the groundhog tube', value: across,
+      ledger: [fireworks-edmonton#119]}
+    stoking:
+      faces: {status: drawing, page: p.181, figure: Fig 7-6, drawn: 'its entrance on the left, looking from the anagama firebox
+          to its chimney', findings: [g4-10], value: [left], ledger: [fireworks-edmonton#44]}
+    length: {status: printed, page: p.179, figure: Fig 7-3, printed: 3-4' NORMAL, reason: 'the type''s firebox, drawn for both',
+      faces: inside, least: 3 ft, most: 4 ft, basis: printed-range, ledger: [fireworks-edmonton#48]}
+    width:
+      not_given: {kind: not-printed, says: 'not sized for this kiln: the Church kiln''s "smaller firebox (24in./61cm wide)"
+          (p.182) is that kiln''s, the two "only different in size" (p.183)'}
+      ledger: [fireworks-edmonton#47]
+    x_centre: {from: groundhog-axis, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'its arm on the groundhog
+          tube''s axis', ledger: [fireworks-edmonton#177]}}
+    y_centre:
+      not_given: {kind: not-printed, says: 'its place along its arm isn''t given: a stacking zone (FIRE ZONE, Fig 7-2) stands
+          between it and the hatched fire zone, and p.183''s stacking zones "can be extended or shortened"; P5-c2b-12'}
+      source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'FIRE BOX at the groundhog arm''s outer end, an unhatched
+          zone between it and the hatched fire zone'}
+    grate:
+      z: {from: floor, by: {status: printed, page: p.179, figure: Fig 7-3, printed: 'STEP UP TO WARE PLATFORM 12-15"', reason: 'the
+            type''s firebox, drawn for both', least: -15 in, most: -12 in, basis: printed-range, ledger: [fireworks-edmonton#52]}}
+      z_face:
+        not_given: {kind: not-printed, says: the step's face of the bars isn't printed}
+        ledger: [fireworks-edmonton#53]
+      length:
+        not_given: {kind: not-printed, says: the groundhog grate's length isn't given apart from its firebox's}
+        ledger: [fireworks-edmonton#50]
+      width: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'the type''s bars drawn across its 14" pit, drawn for both
+          fireboxes', faces: inside, value: 14 in, ledger: [fireworks-edmonton#49]}
+      bars:
+        gap: {status: printed, page: p.179, figure: Fig 7-3, printed: '3/4" THICK SHARDS For spacing', reason: 'the type''s
+            firebox, drawn for both', faces: clear, value: 0.75 in, ledger: [fireworks-edmonton#51]}
+        spacers: {status: printed, page: p.179, figure: Fig 7-3, printed: '3/4" THICK SHARDS For spacing embedded wadding mix',
+          value: ¾ in thick shards embedded in wadding mix, ledger: [fireworks-edmonton#212]}
+    ash_pit:
+      z_floor: {from: firebox-groundhog.grate.z, by: {status: printed, page: p.179, figure: Fig 7-3, printed: 18" (ASH PIT AND
+            WALKWAY), reason: 'the type''s pit, drawn for both', value: -18 in, ledger: [fireworks-edmonton#54]}}
+      width: {status: printed, page: p.179, figure: Fig 7-3, printed: 14", reading: uncertain, reason: the type's ash pit and
+          walkway, faces: inside, value: 14 in, ledger: [fireworks-edmonton#55]}
+      walkway: {status: printed, page: p.179, figure: Fig 7-3, printed: ASH PIT AND WALKWAY, value: true, ledger: [fireworks-edmonton#56]}
+    roof:
+      form:
+        not_given: {kind: not-printed, says: the groundhog firebox's roof isn't drawn apart or sized}
+        ledger: [fireworks-edmonton#66]
+      source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: the groundhog arm under the roof's flow, ledger: [fireworks-edmonton#200]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the left arm's walls aren't dimensioned}
+          source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the groundhog arm's walls drawn in plan}
+        z_to:
+          not_given: {kind: not-printed, says: the left arm's walls' top isn't dimensioned}
+          source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: the groundhog arm drawn under the roof}
+        not_given: {kind: not-printed, says: the groundhog arm's walls aren't sized, ledger: [fireworks-edmonton#67]}
+  throat-anagama:
+    says: the anagama firebox's opening into the fire zone, over the step up to the ware platform
+    source: {status: printed, page: p.179, figure: Fig 7-3, printed: STEP UP TO WARE PLATFORM, ledger: [fireworks-edmonton#122]}
+    kind: opening
+    role: {status: printed, page: p.179, printed: Step up to the chamber floor, reason: 'the text''s bullet; Fig 7-3 prints
+        STEP UP TO WARE PLATFORM', value: inlet-flue, ledger: [fireworks-edmonton#103]}
+    in: {part: stack-anagama, face: front, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the anagama firebox
+          opening into its FIREBOX ZONE', ledger: [fireworks-edmonton#201]}}
+    joins: [firebox-anagama, stack-anagama]
+    field_sources:
+      joins: {status: printed, page: p.179, figure: Fig 7-3, printed: 'STEP UP TO WARE PLATFORM 12-15"', ledger: [fireworks-edmonton#125]}
+    shape:
+      not_given: {kind: not-drawn, says: the opening's shape isn't drawn}
+    width:
+      not_given: {kind: not-printed, says: the record sizes neither firebox's opening into the fire zone}
+    height:
+      not_given: {kind: not-printed, says: 'its height isn''t given'}
+    count: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'one opening from the anagama arm into the fire zone', value: 1,
+      ledger: [fireworks-edmonton#124]}
+    y: {from: origin, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the arm on the anagama tube's axis,
+        ledger: [fireworks-edmonton#176]}}
+  throat-groundhog:
+    says: the groundhog firebox's smaller entrance into the fire zone, leading more directly into the stacking chamber
+    source: {status: printed, page: p.180, printed: 'a smaller entrance, leading more directly into the stacking chamber',
+      ledger: [fireworks-edmonton#123]}
+    kind: opening
+    role: {status: printed, page: p.180, printed: a smaller entrance, value: inlet-flue, ledger: [fireworks-edmonton#103]}
+    in: {part: stack-groundhog, face: left, source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: 'the groundhog arm
+          on the left, opening into its stacking zone (Fig 7-2)', ledger: [fireworks-edmonton#201]}}
+    joins: [firebox-groundhog, stack-groundhog]
+    field_sources:
+      joins: {status: printed, page: p.180, printed: leading more directly into the stacking chamber, ledger: [fireworks-edmonton#126]}
+    shape:
+      not_given: {kind: not-printed, says: the entrance's shape isn't drawn}
+    width:
+      not_given: {kind: not-printed, says: 'smaller than the anagama''s, not sized'}
+    height:
+      not_given: {kind: not-printed, says: the entrance's height isn't sized}
+    count: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'one opening from the groundhog arm into the fire zone', value: 1,
+      ledger: [fireworks-edmonton#124]}
+    x: {from: groundhog-axis, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the arm on the groundhog tube's
+          axis, ledger: [fireworks-edmonton#177]}}
+  door-anagama:
+    says: the anagama firebox's entry, which is a door to the kiln's chamber, bricked up to fire
+    source: {status: printed, page: p.179, printed: functions as the door to the kiln's chamber, ledger: [fireworks-edmonton#127]}
+    kind: opening
+    role: {status: printed, page: p.179, printed: Each firebox has an opposing chimney and functions as the door to the kiln's
+        chamber., value: door, ledger: [fireworks-edmonton#38]}
+    in: {part: firebox-anagama, face: front, source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: drawn dashed over
+          the type's firebox, ledger: [fireworks-edmonton#202]}}
+    joins: [outside, firebox-anagama]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: Built into door when bricked up, ledger: [fireworks-edmonton#151]}
+    shape: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'the figure''s only dashed outline, straight sides under a rounded
+        head, over the firebox', value: round-head, ledger: [fireworks-edmonton#130]}
+    width:
+      not_given: {kind: optional, says: Entry door size optional as to height and width and pots to be loaded, page: p.179,
+        figure: Fig 7-3}
+      ledger: [fireworks-edmonton#40]
+    height:
+      not_given: {kind: optional, says: 'its height optional, with the pots to be loaded (Fig 7-3)', page: p.179, figure: Fig
+          7-3}
+      ledger: [fireworks-edmonton#40]
+    count: {status: printed, page: p.179, printed: Each firebox, value: 1, ledger: [fireworks-edmonton#129]}
+    y:
+      not_given: {kind: not-printed, says: over the firebox; its place across isn't printed}
+      source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: the door drawn dashed over the type's firebox}
+    closure: {status: printed, page: p.180, figure: Fig 7-4, printed: Built into door when bricked up, value: bricked, ledger: [
+        fireworks-edmonton#39]}
+  door-groundhog:
+    says: the groundhog firebox's entry, the kiln's other door, bricked up to fire
+    source: {status: printed, page: p.179, printed: Each firebox ... functions as the door, ledger: [fireworks-edmonton#128]}
+    kind: opening
+    role: {status: printed, page: p.179, printed: functions as the door, value: door, ledger: [fireworks-edmonton#38]}
+    in: {part: firebox-groundhog, face: left, source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: 'at the groundhog
+          arm''s outer end, on the left', ledger: [fireworks-edmonton#202]}}
+    joins: [outside, firebox-groundhog]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: Built into door, ledger: [fireworks-edmonton#152]}
+    shape: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'the type''s door, dashed and round-headed, drawn for both
+        fireboxes', value: round-head, ledger: [fireworks-edmonton#130]}
+    width:
+      not_given: {kind: optional, says: 'the entry door''s size optional as to height and width (Fig 7-3)', page: p.179, figure: Fig
+          7-3}
+      ledger: [fireworks-edmonton#40]
+    height:
+      not_given: {kind: optional, says: 'its height optional, as the anagama door''s', page: p.179, figure: Fig 7-3}
+      ledger: [fireworks-edmonton#40]
+    count: {status: printed, page: p.179, printed: Each firebox has an opposing chimney, value: 1, ledger: [fireworks-edmonton#129]}
+    x:
+      not_given: {kind: not-printed, says: 'at the groundhog arm''s outer end; its place along isn''t printed'}
+      source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: the groundhog arm's outer end}
+    closure: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked [up]', value: bricked, ledger: [
+        fireworks-edmonton#39]}
+  stoke-anagama:
+    says: the stoke hole built into the anagama firebox's bricked-up door
+    source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the STOKE HOLE of the label STOKE HOLE AIR ABOVE GRATE
+        3, in the type''s bricked-up door', findings: [g4-adv-3], ledger: [fireworks-edmonton#131]}
+    kind: opening
+    role: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s door''s STOKE HOLE', value: stoke-hole, ledger: [
+        fireworks-edmonton#133]}
+    in: {part: door-anagama, face: bricking, source: {status: assumed, rule: {key: p188-stoke, meets: 'p.183: the construction
+            covers the cross-directional kilns, the Fireworks kiln among them', on: [door-anagama]}, ledger: [fireworks-edmonton#203]}}
+    joins: [outside, firebox-anagama]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked up (the stoke hole)', ledger: [
+          fireworks-edmonton#151]}
+    shape:
+      not_given: {kind: not-drawn, says: 'a 9 x 13 in hole, its shape not drawn'}
+    width:
+      not_given: {kind: not-printed, says: 'p.188''s 9 x 13 in hole (the construction p.183 says covers these kilns); which side
+          runs across isn''t printed', candidates: [9 in, 13 in]}
+      findings: [g4-adv-3]
+      ledger: [fireworks-edmonton#63]
+    height:
+      not_given: {kind: not-printed, says: 'the hole''s other side, 13 in or 9 in, which isn''t said', candidates: [13 in, 9 in]}
+      ledger: [fireworks-edmonton#64]
+    count: {status: assumed, rule: {key: p188-stoke, meets: 'p.183: the construction covers these kilns; one hole in each
+          firebox door', on: [door-anagama]}, value: 1, ledger: [fireworks-edmonton#134]}
+    y:
+      not_given: {kind: not-printed, says: its place in the bricking isn't printed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the stoke hole air drawn above the grate, the hole not
+          placed'}
+    behaviour: {status: owner, owner: inputs-s3, value: covered-after-stoking, ledger: [fireworks-edmonton#65]}
+  stoke-groundhog:
+    says: the stoke hole built into the groundhog firebox's bricked-up door
+    source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s door''s STOKE HOLE (STOKE HOLE AIR ABOVE GRATE
+        3), drawn for both fireboxes', findings: [g4-adv-3], ledger: [fireworks-edmonton#132]}
+    kind: opening
+    role: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s door''s STOKE HOLE, in the groundhog''s door
+        too', value: stoke-hole, ledger: [fireworks-edmonton#133]}
+    in: {part: door-groundhog, face: bricking, source: {status: assumed, rule: {key: p188-stoke, meets: 'p.183: the construction
+            covers the Fireworks kiln''s groundhog door too', on: [door-groundhog]}, ledger: [fireworks-edmonton#203]}}
+    joins: [outside, firebox-groundhog]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked up (the groundhog''s stoke
+          hole)', ledger: [fireworks-edmonton#152]}
+    shape:
+      not_given: {kind: not-drawn, says: 'the groundhog''s 9 x 13 in hole, its shape not drawn'}
+    width:
+      not_given: {kind: not-printed, says: 'p.188''s 9 x 13 in hole in both doors; which side runs across isn''t printed', candidates: [
+          9 in, 13 in]}
+      findings: [g4-adv-3]
+      ledger: [fireworks-edmonton#63]
+    height:
+      not_given: {kind: not-printed, says: 'the groundhog hole''s other side, which isn''t said', candidates: [13 in, 9 in]}
+      ledger: [fireworks-edmonton#64]
+    count: {status: assumed, rule: {key: p188-stoke, meets: 'p.183: the construction covers these kilns; one hole in each
+          firebox door', on: [door-groundhog]}, value: 1, ledger: [fireworks-edmonton#134]}
+    y:
+      not_given: {kind: not-printed, says: the groundhog door's stoke hole isn't placed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the type's door with its stoke-level air}
+    behaviour: {status: owner, owner: inputs-s3, value: covered-after-stoking, ledger: [fireworks-edmonton#65]}
+  pit-anagama:
+    says: the ash pit's mouth in the bricked-up door, the air below the grate, opened or closed as needed
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: ASHPIT AIR BELOW GRATE 1, findings: [g4-9], ledger: [fireworks-edmonton#135]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: AIR BELOW GRATE, value: ash-pit-mouth, ledger: [fireworks-edmonton#137]}
+    in: {part: door-anagama, face: bricking, source: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door
+          when bricked up', ledger: [fireworks-edmonton#204]}}
+    joins: [outside, firebox-anagama]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked up (the ash pit''s mouth)',
+        ledger: [fireworks-edmonton#151]}
+    shape: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'one ash-pit opening drawn, rectangular in the oblique view
+        and stippled', value: rectangle, ledger: [fireworks-edmonton#138]}
+    width: {status: printed, page: p.179, figure: Fig 7-3, printed: 14", reason: 'the ash pit and walkway''s width, the opening
+        at its most', faces: clear, findings: [g4-9], value: 14 in, ledger: [fireworks-edmonton#57]}
+    height: {status: printed, page: p.179, figure: Fig 7-3, printed: 18", reason: 'the pit''s depth, the opening at its most',
+      faces: clear, findings: [g4-9], value: 18 in, ledger: [fireworks-edmonton#58]}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the pit's one mouth, value: 1, ledger: [fireworks-edmonton#139]}
+    y:
+      not_given: {kind: not-printed, says: its place across the door isn't printed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the pit's mouth under the grate}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the firer''s
+          choice, no share printed; the Kanayama kiln, whose construction covers these kilns (p.183), prints its ash-pit
+          entrance ''left completely open'' (p.188) and an idle firebox''s ''air supply severely restricted'' (p.189)', page: p.180,
+          figure: Fig 7-4}, findings: [g4-9], ledger: [fireworks-edmonton#59]}
+  pit-groundhog:
+    says: the groundhog ash pit's mouth in its bricked-up door, opened or closed as needed
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: ASHPIT AIR, findings: [g4-9], ledger: [fireworks-edmonton#136]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: ASHPIT AIR BELOW GRATE, value: ash-pit-mouth, ledger: [fireworks-edmonton#137]}
+    in: {part: door-groundhog, face: bricking, source: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into
+          door when bricked up, in the groundhog''s door', ledger: [fireworks-edmonton#204]}}
+    joins: [outside, firebox-groundhog]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked up (the groundhog''s ash pit)',
+        ledger: [fireworks-edmonton#152]}
+    shape: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s one ash-pit opening, rectangular', value: rectangle,
+      ledger: [fireworks-edmonton#138]}
+    width: {status: printed, page: p.179, figure: Fig 7-3, printed: 14" (the ash pit), reason: 'the groundhog''s ash pit and walkway,
+        the opening at its most', faces: clear, findings: [g4-9], value: 14 in, ledger: [fireworks-edmonton#57]}
+    height: {status: printed, page: p.179, figure: Fig 7-3, printed: 18" (its depth), reason: 'the groundhog pit''s depth, the
+        opening at its most', faces: clear, findings: [g4-9], value: 18 in, ledger: [fireworks-edmonton#58]}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the groundhog pit's one mouth, value: 1, ledger: [fireworks-edmonton#139]}
+    y:
+      not_given: {kind: not-printed, says: the groundhog pit mouth's place isn't printed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the type's pit mouth under the grate}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the groundhog
+          pit''s share isn''t printed either; the Kanayama kiln''s pits stood ''left completely open'' (p.188) and an idle
+          one ''severely restricted'' (p.189)', page: p.180, figure: Fig 7-4}, findings: [g4-9], ledger: [fireworks-edmonton#59]}
+  grate-air-anagama:
+    says: the air at grate level, built into the bricked-up door
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: GRATE AREA AIR AT GRATE 2, findings: [g4-9], ledger: [fireworks-edmonton#140]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: GRATE AREA AIR, value: air-inlet, ledger: [fireworks-edmonton#142]}
+    in: {part: door-anagama, face: bricking, source: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door
+          when bricked up, at the grate', ledger: [fireworks-edmonton#204]}}
+    joins: [outside, firebox-anagama]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked up (the grate-level air)', ledger: [
+          fireworks-edmonton#151]}
+    shape:
+      not_given: {kind: drawn-unsized, says: 'grate air anagama''s cross-sectional shape is drawn without dimensions', page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: not sized, page: p.180, figure: Fig 7-4}
+    height:
+      not_given: {kind: drawn-unsized, says: its height isn't sized, page: p.180, figure: Fig 7-4}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'three small ports in a row at grate level, the label''s
+        arrow on one (the 1-2-3 number the levels)', value: 3, ledger: [fireworks-edmonton#211]}
+    z_point: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'labelled AT GRATE, not sized: which point is at the grate
+        isn''t drawn', value: not-stated, ledger: [fireworks-edmonton#150]}
+    z: {from: firebox-anagama.grate.z, source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: drawn at the grate,
+        ledger: [fireworks-edmonton#178]}}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the firer''s
+          choice at the grate, no share printed', page: p.180}, ledger: [fireworks-edmonton#60]}
+  grate-air-groundhog:
+    says: the groundhog firebox's air at grate level, built into its bricked-up door
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: AIR AT GRATE 2, findings: [g4-9], ledger: [fireworks-edmonton#141]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: GRATE AREA AIR AT GRATE, value: air-inlet, ledger: [fireworks-edmonton#142]}
+    in: {part: door-groundhog, face: bricking, source: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door
+          when bricked up, the groundhog''s grate-level air', ledger: [fireworks-edmonton#204]}}
+    joins: [outside, firebox-groundhog]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked up (the groundhog''s grate-level
+          air)', ledger: [fireworks-edmonton#152]}
+    shape:
+      not_given: {kind: drawn-unsized, says: the type's port isn't sized, page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: the groundhog door's grate-level air isn't sized, page: p.180, figure: Fig 7-4}
+    height:
+      not_given: {kind: drawn-unsized, says: not sized in height, page: p.180, figure: Fig 7-4}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s three grate-level ports in a row, in this door
+        too', value: 3, ledger: [fireworks-edmonton#211]}
+    z_point: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'AT GRATE, unsized: its point at the grate isn''t drawn',
+      value: not-stated, ledger: [fireworks-edmonton#150]}
+    z: {from: firebox-groundhog.grate.z, source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'drawn at the type''s
+          grate', ledger: [fireworks-edmonton#178]}}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the groundhog''s
+          grate-level air, no share printed', page: p.180}, ledger: [fireworks-edmonton#60]}
+  stoke-air-anagama:
+    says: the air at stoking level, above the grate, built into the bricked-up door
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: STOKE HOLE AIR ABOVE GRATE 3, findings: [g4-9], ledger: [
+        fireworks-edmonton#143]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: STOKE HOLE AIR, value: air-inlet, ledger: [fireworks-edmonton#145]}
+    in: {part: door-anagama, face: bricking, source: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door
+          when bricked up, above the grate', ledger: [fireworks-edmonton#204]}}
+    joins: [outside, firebox-anagama]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked up (the stoke-level air)', ledger: [
+          fireworks-edmonton#151]}
+    shape:
+      not_given: {kind: drawn-unsized, says: the stoke-level port isn't sized, page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: 'above the grate, not sized', page: p.180, figure: Fig 7-4}
+    height:
+      not_given: {kind: drawn-unsized, says: its height above the grate isn't sized, page: p.180, figure: Fig 7-4}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the third of the three air places, value: 1, ledger: [fireworks-edmonton#149]}
+    y:
+      not_given: {kind: not-printed, says: its place across the door isn't printed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: drawn at the stoke hole's level}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the firer''s
+          choice at stoking level, no share printed', page: p.180}, ledger: [fireworks-edmonton#61]}
+  stoke-air-groundhog:
+    says: the groundhog firebox's air at stoking level, built into its bricked-up door
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: AIR ABOVE GRATE 3, findings: [g4-9], ledger: [fireworks-edmonton#144]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: STOKE HOLE AIR ABOVE GRATE, value: air-inlet, ledger: [fireworks-edmonton#145]}
+    in: {part: door-groundhog, face: bricking, source: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door
+          when bricked up, the groundhog''s stoke-level air', ledger: [fireworks-edmonton#204]}}
+    joins: [outside, firebox-groundhog]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'Built into door when bricked up (the groundhog''s stoke-level
+          air)', ledger: [fireworks-edmonton#152]}
+    shape:
+      not_given: {kind: drawn-unsized, says: the groundhog's stoke-level port isn't sized, page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: the groundhog door's stoke-level air isn't sized, page: p.180, figure: Fig 7-4}
+    height:
+      not_given: {kind: drawn-unsized, says: 'unsized in height, above the grate', page: p.180, figure: Fig 7-4}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s third air place, in this door', value: 1, ledger: [
+        fireworks-edmonton#149]}
+    y:
+      not_given: {kind: not-printed, says: the groundhog's stoke-level air isn't placed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the type's stoke-level air}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the groundhog''s
+          stoke-level air, no share printed', page: p.180}, ledger: [fireworks-edmonton#61]}
+  wall-air-anagama:
+    says: the grate-level air also built into a side wall of the firebox, as a port
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: BUILT-IN WALL 2, findings: [g4-9], ledger: [fireworks-edmonton#146,
+        fireworks-edmonton#62]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: BUILT-IN WALL, value: air-inlet, ledger: [fireworks-edmonton#148]}
+    in:
+      part: firebox-anagama
+      face:
+        not_given: {kind: not-printed, says: 'Fig 7-4 draws the port in a side wall of the type''s firebox; which side isn''t
+            said', candidates: [left, right]}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'a port built into a side wall at the grate''s level', ledger: [fireworks-edmonton#205]}
+    joins: [outside, firebox-anagama]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'BUILT-IN WALL 2 (the anagama firebox''s side wall)', ledger: [
+          fireworks-edmonton#151]}
+    shape:
+      not_given: {kind: drawn-unsized, says: the wall port isn't sized, page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: the side-wall port isn't sized, page: p.180, figure: Fig 7-4}
+    height:
+      not_given: {kind: drawn-unsized, says: the port's height isn't sized, page: p.180, figure: Fig 7-4}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the grate-level air''s port in the side wall', value: 1, ledger: [
+        fireworks-edmonton#149]}
+    z_point: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'its duct drawn to the grate, the port unsized: its point
+        isn''t drawn', value: not-stated, ledger: [fireworks-edmonton#150]}
+    z: {from: firebox-anagama.grate.z, source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: its duct drawn to the grate,
+        ledger: [fireworks-edmonton#178]}}
+  wall-air-groundhog:
+    says: the groundhog firebox's grate-level air built into a side wall
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: WALL 2, findings: [g4-9], ledger: [fireworks-edmonton#147]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: BUILT-IN WALL 2 (the groundhog's), value: air-inlet, ledger: [
+        fireworks-edmonton#148]}
+    in:
+      part: firebox-groundhog
+      face:
+        not_given: {kind: not-printed, says: 'which side wall of the groundhog firebox, which runs across, isn''t said', candidates: [
+            front, back]}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s port built into a side wall', ledger: [fireworks-edmonton#205]}
+    joins: [outside, firebox-groundhog]
+    field_sources:
+      joins: {status: printed, page: p.180, figure: Fig 7-4, printed: 'BUILT-IN WALL 2 (the groundhog firebox''s side wall)', ledger: [
+          fireworks-edmonton#152]}
+    shape:
+      not_given: {kind: drawn-unsized, says: 'the groundhog''s wall port isn''t sized', page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: 'the groundhog''s side-wall port isn''t sized', page: p.180, figure: Fig 7-4}
+    height:
+      not_given: {kind: drawn-unsized, says: 'its height isn''t sized either', page: p.180, figure: Fig 7-4}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s port, in the groundhog firebox''s side wall', value: 1,
+      ledger: [fireworks-edmonton#149]}
+    z_point: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the duct drawn to the grate, its point not drawn', value: not-stated,
+      ledger: [fireworks-edmonton#150]}
+    z: {from: firebox-groundhog.grate.z, source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s duct drawn
+          to the grate', ledger: [fireworks-edmonton#178]}}
+  groundhog-exits:
+    says: 'the openings across the groundhog end, seven openings between six piers and the box''s two side walls, into the
+      groundhog chimney''s box behind them'
+    source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'seven openings between six piers and the box''s two side
+        walls across the groundhog end, a box behind them (the type plan, mirrored here)', findings: [g4-10], ledger: [
+        fireworks-edmonton#153]}
+    kind: opening
+    role: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the groundhog''s exits into the box labelled CHIMNEY', value: exit-flue,
+      ledger: [fireworks-edmonton#154]}
+    in: {part: fire-zone, face: right, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'across the groundhog end,
+          opposite the groundhog firebox: on the right here (Fig 7-2 mirrored)', findings: [g4-10], ledger: [fireworks-edmonton#206]}}
+    joins: [fire-zone, chimney-groundhog]
+    field_sources:
+      joins: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the openings from the fire zone into the box the CHIMNEY
+          label points at (blind round 7, B7-23)', ledger: [fireworks-edmonton#155]}
+    shape:
+      not_given: {kind: not-scalable, says: 'the type plan draws gaps between piers, unsized'}
+    width: {status: scaled, page: p.178, figure: Fig 7-2, against: fire-zone.length, spread: 'openings 28–38 px at zoom 6 at
+        half-intensity edges, against the zone''s axis extent 467–482 px taken as 9 ft across (B7-21, B7-30); the openings
+        and piers drawn about equal', faces: clear, least: 6.3 in, most: 8.8 in, ledger: [fireworks-edmonton#69]}
+    height:
+      not_given: {kind: not-drawn, says: the plan draws no heights}
+      ledger: [fireworks-edmonton#73]
+    count: {status: drawing, page: p.178, figure: Fig 7-2, drawn: seven openings between eight piers, value: 7, ledger: [fireworks-edmonton#68]}
+    y: {from: fire-zone.right, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the openings in the groundhog end's
+          wall, ledger: [fireworks-edmonton#179]}}
+    pattern:
+      type: row
+      axis: x
+      first:
+        not_given: {kind: not-scalable, says: where the first opening stands along the wall isn't sized}
+        source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the end pier, unsized'}
+      pitch: {status: scaled, page: p.178, figure: Fig 7-2, against: fire-zone.length, spread: 'piers 31–41 px at zoom 6 at
+          half-intensity edges, against the axis extent 467–482 px taken as 9 ft (B7-30); centres about 16 in', faces: clear, least: 7 in, most: 9.5 in, ledger: [fireworks-edmonton#71]}
+  chimney-anagama:
+    says: the single (anagama) chimney at the back, with its own passive air and shelf damper
+    source: {status: printed, page: p.179, printed: 'The anagama, or single chimney, also has its own passive air and shelf
+        damper.', ledger: [fireworks-edmonton#158, fireworks-edmonton#75, fireworks-edmonton#76]}
+    kind: chimney
+    rises_from: fire-zone
+    stands: {status: drawing, page: p.181, figure: Fig 7-7, drawn: 'the single tall chimney at the anagama''s far end, behind
+        the kiln', value: beside, ledger: [fireworks-edmonton#160]}
+    x_centre:
+      not_given: {kind: not-scalable, says: behind the fire zone's back wall; its depth isn't printed}
+      source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: the single chimney behind the back}
+    y_centre: {from: origin, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'on the anagama tube''s axis, opposite
+          its firebox', ledger: [fireworks-edmonton#176]}}
+    z_foot:
+      not_given: {kind: not-printed, says: its foot isn't printed}
+      source: {status: drawing, page: p.181, figure: Fig 7-7, drawn: the chimney standing on the ground}
+    z_top:
+      from: floor
+      by:
+        not_given: {kind: not-scalable, says: 'both chimneys are of equal height and slightly tapered (p.179); neither height
+            is printed. By the owner''s rule (2026-11-27, "Estimate it from the photo") the photo was read: Fig 7-7 (p.181,
+            the lower half of the page) shows nothing of known size beside the chimneys, its people standing in the middle
+            distance and stooping in the foreground, at other depths, and no brick course on the covered flues; Fig 7-6 is
+            a freehand sketch. No estimate can be made on them'}
+        question: chimneys
+        ledger: [fireworks-edmonton#80]
+    sections:
+      foot:
+        z: {from: floor, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the box at the anagama arm''s end in
+              the floor plan', ledger: [fireworks-edmonton#186]}}
+        shape: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the box the anagama arm narrows into between two jambs,
+            the CHIMNEY label''s two arrows on the two boxes (B7-22)', value: rectangle, ledger: [fireworks-edmonton#183]}
+        width: {status: scaled, page: p.178, figure: Fig 7-2, against: fire-zone.length, spread: 'the box''s inside 143–159 px
+            across at zoom 6, against the zone''s axis extent 467–482 px taken as 9 ft across (B7-21, B7-25)', reason: 'the
+            owner''s rule: a chimney drawn to a scale is estimated on the drawing''s scale; Fig 7-2 is the type plan, drawn
+            for both kilns', faces: inside, least: 32 in, most: 37 in, ledger: [fireworks-edmonton#81]}
+        depth: {status: scaled, page: p.178, figure: Fig 7-2, against: fire-zone.length, spread: 'the box''s inside 112–116
+            px along, from the stubs'' inner faces to its back wall, at zoom 6 against the axis extent 467–482 px taken as
+            9 ft (B7-26)', faces: inside, least: 24.5 in, most: 27 in, ledger: [fireworks-edmonton#181]}
+    profile: {status: printed, page: p.179, printed: Both chimneys are of equal height and slightly tapered., value: taper,
+      ledger: [fireworks-edmonton#79]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's walls aren't dimensioned}
+          source: {status: drawing, page: p.181, figure: Fig 7-7, drawn: the single chimney in the photo}
+        z_to:
+          not_given: {kind: not-printed, says: its top isn't printed}
+          source: {status: drawing, page: p.181, figure: Fig 7-7, drawn: the chimney's top in the photo}
+        not_given: {kind: not-printed, says: the chimney's walls aren't sized}
+  exit-anagama:
+    says: the opening into the single chimney, between the two jambs where the anagama arm narrows into it
+    source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the anagama arm narrowing between two jambs into the box
+        labelled CHIMNEY: an opening between two stubs (B7-24)', ledger: [fireworks-edmonton#187]}
+    kind: opening
+    role: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the gap between the jambs, the anagama''s way into its chimney',
+      value: exit-flue, ledger: [fireworks-edmonton#188]}
+    in:
+      not_given: {kind: not-printed, says: 'at the end of the anagama arm, between its jambs; the arm past the fire zone isn''t
+          entered (the tubes'' runs aren''t printed), so no face of an entered part holds it'}
+    joins: [fire-zone, chimney-anagama]
+    field_sources:
+      joins: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the right arm running from the fire zone to the jambs
+          and the box', ledger: [fireworks-edmonton#189]}
+    shape:
+      not_given: {kind: not-drawn, says: 'a plan: the gap between the jambs, its shape in elevation not drawn'}
+    width: {status: scaled, page: p.178, figure: Fig 7-2, against: fire-zone.length, spread: 'the gap between the stubs 110–112.5
+        px at zoom 6 against the zone''s axis extent 467–482 px taken as 9 ft (B7-27)', faces: clear, least: 24.5
+        in, most: 26.5 in, ledger: [fireworks-edmonton#190]}
+    height:
+      not_given: {kind: not-drawn, says: 'the plan draws no heights, the opening''s neither'}
+      ledger: [fireworks-edmonton#192]
+    count: {status: drawing, page: p.178, figure: Fig 7-2, drawn: one gap between the two jambs, value: 1, ledger: [fireworks-edmonton#193]}
+    y: {from: origin, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the jambs either side of the anagama
+          tube''s axis', ledger: [fireworks-edmonton#176]}}
+  chimney-groundhog:
+    says: the groundhog chimney on the right, segmented into three flues, each with its own passive air and shelf damper
+    source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: 'the three-flue chimney on the right, opposite the groundhog
+        firebox', findings: [g4-10], ledger: [fireworks-edmonton#159, fireworks-edmonton#77]}
+    kind: chimney
+    rises_from: fire-zone
+    stands: {status: drawing, page: p.181, figure: Fig 7-7, drawn: 'the three flues standing beside the kiln, behind its groundhog
+        end', value: beside, ledger: [fireworks-edmonton#160]}
+    x_centre: {from: groundhog-axis, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'on the groundhog tube''s
+          axis, opposite its firebox', ledger: [fireworks-edmonton#177]}}
+    y_centre:
+      not_given: {kind: not-scalable, says: 'its box behind the fire zone''s right wall, the wall with the openings; the fire
+          zone''s plan isn''t given, so that face isn''t placed'}
+      source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: the box drawn behind the openings}
+    z_foot:
+      not_given: {kind: not-printed, says: the groundhog chimney's foot isn't printed}
+      source: {status: drawing, page: p.181, figure: Fig 7-7, drawn: the three flues photographed}
+    z_top:
+      from: chimney-anagama.top
+      by: {status: printed, page: p.179, printed: Both chimneys are of equal height, reason: 'their tops at one level', value: 0
+          in, ledger: [fireworks-edmonton#78]}
+    sections:
+      foot:
+        z: {from: floor, source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the box behind the openings in the floor
+              plan', ledger: [fireworks-edmonton#186]}}
+        shape: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the box behind the seven openings, the CHIMNEY label''s
+            upper arrow on it (B7-22)', value: rectangle, ledger: [fireworks-edmonton#74]}
+        width: {status: scaled, page: p.178, figure: Fig 7-2, against: fire-zone.length, spread: 'the box''s inside 66–72 px
+            deep at zoom 6 against the zone''s axis extent 467–482 px taken as 9 ft (B7-28)', reason: 'each flue''s width across
+            y is the box''s depth; the owner''s rule: a chimney drawn to a scale is estimated on its scale',
+          faces: inside, least: 14.5 in, most: 16.5 in, ledger: [fireworks-edmonton#156]}
+        depth:
+          status: derived
+          reason: 'a third of the box''s inside length along x, the chimney segmented into thirds (p.179); the partitions
+            between the flues aren''t drawn, so each flue is a third of the box at most'
+          faces: inside
+          derive:
+            expr: l / 3
+            inputs:
+              l: {status: scaled, page: p.178, figure: Fig 7-2, against: fire-zone.length, spread: 'the box''s inside 446–451
+                  px long at zoom 6 against the zone''s axis extent 467–482 px taken as 9 ft (B7-29)', least: 100
+                  in, most: 104.5 in, ledger: [fireworks-edmonton#184]}
+        count: {status: printed, page: p.179, printed: it is segmented into thirds, value: 3, ledger: [fireworks-edmonton#82]}
+        members:
+        - {n: 1, name: flue-right, says: the right flue}
+        - {n: 2, name: flue-centre, says: the centre flue}
+        - {n: 3, name: flue-left, says: the left flue}
+    profile: {status: printed, page: p.179, printed: Both chimneys are ... slightly tapered, value: taper, ledger: [fireworks-edmonton#79]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the groundhog chimney's walls aren't dimensioned}
+          source: {status: drawing, page: p.181, figure: Fig 7-7, drawn: the three flues in the photo}
+        z_to:
+          not_given: {kind: not-printed, says: 'the flues'' top isn''t printed'}
+          source: {status: drawing, page: p.181, figure: Fig 7-7, drawn: 'the flues'' tops in the photo'}
+        not_given: {kind: not-printed, says: the groundhog chimney's walls aren't sized}
+  damper-groundhog:
+    says: a shelf damper on each of the groundhog chimney's three flues
+    source: {status: printed, page: p.179, printed: with each chimney flue having its own passive air and shelf damper, ledger: [
+        fireworks-edmonton#162]}
+    kind: damper
+    form: {status: printed, page: p.179, printed: shelf damper, value: slot-shelf, ledger: [fireworks-edmonton#163]}
+    at: [chimney-groundhog]
+    count: {status: printed, page: p.179, printed: segmented into thirds, value: 3, ledger: [fireworks-edmonton#82]}
+    width:
+      not_given: {kind: not-printed, says: 'damper groundhog''s width isn''t printed in the text'}
+    members:
+    - {n: 1, name: shelf-right, at: [chimney-groundhog.flue-right]}
+    - {n: 2, name: shelf-centre, at: [chimney-groundhog.flue-centre]}
+    - {n: 3, name: shelf-left, at: [chimney-groundhog.flue-left]}
+  damper-anagama:
+    says: the single chimney's shelf damper
+    source: {status: printed, page: p.179, printed: 'The anagama, or single chimney, also has its own', ledger: [fireworks-edmonton#161]}
+    kind: damper
+    form: {status: printed, page: p.179, printed: its own passive air and shelf damper, value: slot-shelf, ledger: [fireworks-edmonton#83]}
+    at: [chimney-anagama]
+    count: {status: printed, page: p.179, printed: also has its own, value: 1, ledger: [fireworks-edmonton#164]}
+    width:
+      not_given: {kind: not-printed, says: 'damper anagama''s width isn''t printed in the text'}
+  passive-groundhog:
+    says: each groundhog flue's own passive air
+    source: {status: printed, page: p.179, printed: each chimney flue having its own passive air, reason: 'what the passive air
+        is isn''t said', ledger: [fireworks-edmonton#166]}
+    kind: opening
+    role: {status: printed, page: p.179, printed: its own passive air, value: passive-air, ledger: [fireworks-edmonton#167]}
+    in: {part: chimney-groundhog, face: wall, source: {status: printed, page: p.179, printed: each chimney flue having, ledger: [fireworks-edmonton#207]}}
+    joins: [outside, chimney-groundhog]
+    field_sources:
+      joins: {status: printed, page: p.179, printed: 'each chimney flue having its own passive air (the groundhog''s)', ledger: [
+          fireworks-edmonton#169]}
+      serves: {status: printed, page: p.179, printed: with each chimney flue having its own passive air, ledger: [fireworks-edmonton#210]}
+    serves: [chimney-groundhog.flue-right, chimney-groundhog.flue-centre, chimney-groundhog.flue-left]
+    shape:
+      not_given: {kind: not-printed, says: 'passive groundhog''s cross-sectional shape isn''t printed in the text'}
+    width:
+      not_given: {kind: not-printed, says: 'passive groundhog''s width isn''t printed in the text'}
+    height:
+      not_given: {kind: not-printed, says: 'passive groundhog''s height isn''t printed in the text'}
+    count: {status: printed, page: p.179, printed: each chimney flue, value: 3, ledger: [fireworks-edmonton#82]}
+    bearing:
+      not_given: {kind: not-printed, says: 'where round the chimney, and at what level, isn''t given'}
+  passive-anagama:
+    says: the single chimney's passive air
+    source: {status: printed, page: p.179, printed: also has its own passive air, ledger: [fireworks-edmonton#165]}
+    kind: opening
+    role: {status: printed, page: p.179, printed: its own passive air and, value: passive-air, ledger: [fireworks-edmonton#167]}
+    in: {part: chimney-anagama, face: wall, source: {status: printed, page: p.179, printed: 'The anagama, or single chimney', ledger: [fireworks-edmonton#207]}}
+    joins: [outside, chimney-anagama]
+    field_sources:
+      joins: {status: printed, page: p.179, printed: 'also has its own passive air (the single chimney''s)', ledger: [fireworks-edmonton#168]}
+    shape:
+      not_given: {kind: not-printed, says: 'passive anagama''s cross-sectional shape isn''t printed in the text'}
+    width:
+      not_given: {kind: not-printed, says: the single chimney's passive air isn't sized}
+    height:
+      not_given: {kind: not-printed, says: its height isn't given}
+    count: {status: printed, page: p.179, printed: 'The anagama, or single chimney, also has its own passive air', value: 1,
+      ledger: [fireworks-edmonton#164]}
+    bearing:
+      not_given: {kind: not-printed, says: 'where round the single chimney, and at what level, isn''t given'}
+  spy:
+    says: a round spy hole in the roof's side
+    source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: a small round hole drawn in the roof's side, ledger: [fireworks-edmonton#170]}
+    kind: opening
+    role: {status: drawing, page: p.181, figure: Fig 7-6, drawn: 'a round hole in the roof, the kind a firer looks in through',
+      value: spy-hole, ledger: [fireworks-edmonton#171]}
+    in:
+      not_given: {kind: not-drawn, says: 'Fig 7-6 draws it in the roof''s side; the roof is two vaults, and which vault and which
+          flank isn''t drawn'}
+    shape: {status: drawing, page: p.181, figure: Fig 7-6, drawn: a small circle, value: circle, ledger: [fireworks-edmonton#86]}
+    diameter:
+      not_given: {kind: drawn-unsized, says: not sized, page: p.181, figure: Fig 7-6}
+      ledger: [fireworks-edmonton#87]
+    count: {status: drawing, page: p.181, figure: Fig 7-6, drawn: one hole drawn, value: 1, ledger: [fireworks-edmonton#172]}
+    x:
+      not_given: {kind: drawn-unsized, says: 'not placed: the drawing is a perspective sketch', ledger: [fireworks-edmonton#88]}
+      source: {status: drawing, page: p.181, figure: Fig 7-6, drawn: the hole in the roof's side}
+  wood:
+    says: the kiln is wood-fired
+    source: {status: printed, page: p.181, printed: wood-fired kiln introduced to the 40 workshop participants, ledger: [fireworks-edmonton#173]}
+    kind: fuel
+    fuel: {status: printed, page: p.181, printed: wood-fired, value: wood, ledger: [fireworks-edmonton#90]}
+    burns_in: [firebox-anagama, firebox-groundhog]
+    species:
+      not_given: {kind: not-printed, says: 'none named; Alberta''s firewoods include birch, maple, poplar, willow, larch, pine
+          and spruce'}
+      ledger: [fireworks-edmonton#91]
+    library:
+      not_given: {kind: not-printed, says: 'the wood''s moisture, heating value and make-up aren''t stated for this kiln; a cited
+          library entry holds them for the fire''s working, and none is copied in'}
+      ledger: [fireworks-edmonton#92, fireworks-edmonton#93, fireworks-edmonton#94, fireworks-edmonton#95, fireworks-edmonton#96,
+        fireworks-edmonton#97]
+firing:
+  draft:
+    named: multi-directional draft
+    kinds: [multi-directional]
+    source: {status: printed, page: p.178, printed: 'Melding these two cross-draft configurations at right angles to each other
+        creates a very large fire zone that both systems must pass through', ledger: [fireworks-edmonton#6]}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.178–183 give no atmosphere for this kiln}
+  time:
+    not_given: {kind: not-printed, says: pp.178–183 print no firing time}
+    ledger: [fireworks-edmonton#99]
+  stages:
+    anagama-start:
+      brings_up: [fire-zone]
+      fires: [firebox-anagama]
+      stoked_through: [stoke-anagama]
+      says: the starting firebox, taking the kiln up slowly to a soft stoneware temperature
+      source: {status: printed, page: p.180, printed: This would be the starting firebox for taking the kiln up slowly to a
+          soft stoneware temperature., ledger: [fireworks-edmonton#89]}
+    groundhog-blast:
+      after: anagama-start
+      brings_up: [fire-zone]
+      fires: [firebox-groundhog]
+      stoked_through: [stoke-groundhog]
+      says: the groundhog firebox, blasting through the fire zone quickly; at which stage isn't said
+      source: {status: printed, page: p.180, printed: and capable of blasting through the fire zone quickly, ledger: [fireworks-edmonton#89]}
+  targets:
+    top:
+      zone: fire-zone
+      cone: {status: printed, page: p.181, printed: to cone 10-plus, least: '10', basis: printed-range, series: not-stated, ledger: [
+          fireworks-edmonton#9]}
+  settings:
+    fire-zone:
+      chamber: fire-zone
+      mass:
+        not_given: {kind: not-printed, says: the ware and its shelves aren't weighed in the book}
+        ledger: [fireworks-edmonton#98]
+  options:
+    blast:
+      says: the groundhog chimney left fully open for blasting quickly to temperature
+      sets:
+        damper-groundhog:
+        - open: {status: printed, page: p.179, printed: The chimney can be left fully open for blasting quickly to temperature,
+            value: 100 %, ledger: [fireworks-edmonton#84]}
+      source: {status: printed, page: p.179, printed: 'The chimney can be left fully open for blasting quickly to temperature,
+          or it can be dampened', ledger: [fireworks-edmonton#208]}
+    steer:
+      says: the groundhog chimney dampened to draw the draft to the right, centre or left flue only, or any combination
+      sets:
+        damper-groundhog.shelf-right:
+        - open: {not_given: {kind: not-printed, says: '''or it can be dampened to draw the draft to the right, center or left
+              flue only, or any combination of flues you want'' (p.179): the firer''s choice, no share printed', page: p.179},
+            ledger: [fireworks-edmonton#85]}
+        damper-groundhog.shelf-centre:
+        - open: {not_given: {kind: not-printed, says: '''to the right, center or left flue only'' (p.179): the centre flue''s
+              shelf, the firer''s choice, no share printed', page: p.179}, ledger: [fireworks-edmonton#85]}
+        damper-groundhog.shelf-left:
+        - open: {not_given: {kind: not-printed, says: '''or any combination of flues you want'' (p.179): the left flue''s shelf,
+              the firer''s choice, no share printed', page: p.179}, ledger: [fireworks-edmonton#85]}
+      source: {status: printed, page: p.179, printed: or any combination of flues you want, ledger: [fireworks-edmonton#208]}
+  observations:
+    patterns:
+      about: [firebox-anagama, firebox-groundhog, chimney-anagama, chimney-groundhog]
+      says: {status: printed, page: pp.178–179, printed: 'Alternating fireboxes and rhythms of stoking, or using one firebox
+          with both chimneys in various combinations, can create innovative results in ash deposits and flashing.', value: 'alternating
+          fireboxes and rhythms of stoking, or one firebox with both chimneys in combinations, give ash deposits and flashing',
+        ledger: [fireworks-edmonton#8]}
+    pull:
+      about: [chimney-anagama, chimney-groundhog]
+      says: {status: printed, page: p.179, printed: The differences in the pulling power provided by these two chimneys are essential
+          to controlling the atmosphere and manipulating both the draft and the overall kiln performance., value: the difference
+          in pull between the two chimneys is the main control of draft and atmosphere, ledger: [fireworks-edmonton#7]}
+questions:
+  chimneys:
+    ask: 'The book prints no chimney heights for the Fireworks kiln: its two chimneys, "equal height, slightly tapered" (p.179),
+      stand only in a photo (Fig 7-7) and a sketch (Fig 7-6). By your rule of 2026-11-27 the photo was read, but it shows
+      nothing of known size at the chimneys'' depth. Can you give their heights, or do they stay not given? Their sections
+      are scaled from the type plan (Fig 7-2) meanwhile.'
+    meanwhile: 'the heights not given; the sections scaled from Fig 7-2'
+    record: the owner's copy (oq-14)
+  cover:
+    ask: 'Fig 7-7 (p.181) shows the Fireworks roof covered in stones or shards down to the ground: how thick is the cover, if
+      you can estimate it?'
+    meanwhile: not given
+    record: the owner's copy (oq-102)
+    findings: [g4-11, g4-8]
+gaps:
+- what: the chamber's height
+  kind: optional
+  says: 'p.183: the height of the chamber is optional, depending on the kiln builder''s needs and the pieces to be fired'
+  source: {status: printed, page: p.183, printed: 'The height of the chamber is optional, and depends upon the kiln builder''s
+      needs and the pieces to be fired.', ledger: [fireworks-edmonton#20]}
+- what: the tubes' runs past the crossing, over the firebox arms and toward the chimneys
+  kind: not-printed
+  says: 'p.183: the stacking areas round the fire zone "can be extended or shortened"; the vaults are entered over the fire
+    zone alone'
+  source: {status: printed, page: p.183, printed: which can be extended or shortened, ledger: [fireworks-edmonton#18]}
+- what: the wood per firing
+  kind: not-printed
+  source: {status: inferred, page: pp.178–183, evidence: ['fireworks-edmonton#100'], reason: the pages give no wood per firing,
+    ledger: [fireworks-edmonton#100]}
+- what: the walls' and the vaults' own thickness for this kiln
+  kind: not-printed
+  says: 'neither is printed for this kiln: the walls'' 9 in is the construction''s (p.186), the vaults'' 5–6 in the construction''s
+    (p.187), which p.183 says covers these kilns'
+  source: {status: inferred, page: pp.178–183, evidence: ['fireworks-edmonton#101', 'fireworks-edmonton#102'], reason: 'the
+      pages size neither for this kiln', ledger: [fireworks-edmonton#101, fireworks-edmonton#102]}
+- what: the chamber's width
+  kind: optional
+  says: 'Fig 7-3: "Width of chamber optional", beside the height p.183 leaves optional'
+  source: {status: printed, page: p.179, figure: Fig 7-3, printed: Width of chamber optional, ledger: [
+      fireworks-edmonton#214]}
+- what: the grate bars' form
+  kind: not-printed
+  says: 'Fig 7-3 draws the bars as TRIANGULAR POST(s); a grate''s bars have no field for their section''s form, so the
+    words stand here'
+  source: {status: printed, page: p.179, figure: Fig 7-3, printed: TRIANGULAR POST, ledger: [fireworks-edmonton#213]}
+not_modelled:
+- fact: 'Fig 7-2''s "DIAGONAL – 9'' (FIREWORKS)" read as the fire zone''s diagonal (a square of 6.36 ft a side), and the
+    groundhog end''s openings and piers, both chimneys'' sections and the opening into the single chimney scaled on it'
+  why: 'the owner (2026-11-27): "9 ft across, both directions": the zone is 9 x 9 ft on p.183''s text and Fig 7-2 is scaled
+    on 9 ft across; the diagonal readings are dropped'
+  limit: none
+  source: {status: owner, owner: zone, page: p.178, figure: Fig 7-2, reason: 'the diagonal readings dropped', ledger: [fireworks-edmonton#11,
+      fireworks-edmonton#12, fireworks-edmonton#70, fireworks-edmonton#72, fireworks-edmonton#157, fireworks-edmonton#180,
+      fireworks-edmonton#182, fireworks-edmonton#185, fireworks-edmonton#191]}
+- fact: 'the owner''s starting heights of 2026-10-31, about 5 ft for the anagama vault and 6 ft for the groundhog''s'
+  why: 'the owner (2026-11-27): "p.183''s 3½–4½ ft for both": the starting heights are dropped'
+  limit: none
+  source: {status: owner, owner: crowns, reason: 'the starting heights dropped', ledger: [fireworks-edmonton#21, fireworks-edmonton#22]}
+- fact: 'the type plan''s values: the kilns'' fire zones differed in shape, "slightly different fire-zone shapes, depending
+    upon the kiln shelves used" (p.183)'
+  why: 'a note qualifying every value scaled off the type plan (Fig 7-2): the plan is the type''s, not this kiln''s fire zone'
+  limit: none
+  source: {status: printed, page: p.183, printed: 'slightly different fire-zone shapes, depending upon the kiln shelves used', ledger: [fireworks-edmonton#215]}
+- fact: 'the event: seven days in total, the kiln built in a pre-conference workshop in four days and opened for the last
+    day of the conference (p.181)'
+  why: a bound on the firing's time with no field; the engine doesn't need it
+  limit: format
+  source: {status: printed, page: p.181, printed: making for a seven-day event in total, ledger: [
+      fireworks-edmonton#216]}
+- fact: 'the build time, read two ways in one paragraph: "in four days" and "the three-day workshop" (p.181)'
+  why: no field holds a build time, and the engine doesn't need one
+  limit: format
+  probe: scratch/review-1118/phase4/c2b-probes/fw-build-time.yaml
+  source: {status: printed, page: p.181, printed: 'It was built in a pre-conference workshop in four days', ledger: [fireworks-edmonton#2,
+      fireworks-edmonton#3]}
+- fact: 'Fig 7-1 is a concept of the type, not this built kiln (the owner, 2026-10-31)'
+  why: 'a note on a figure''s standing, not a value: the vaults read off Fig 7-1 (their form, their groin) are the type''s,
+    kept by the owner''s answer of 2026-11-27 ("Two crossing vaults"); their heights are p.183''s'
+  limit: none
+  source: {status: owner, owner: fig-7-1, ledger: [fireworks-edmonton#5]}
+- fact: 'the walls curving in between the arms round the fire zone (Fig 7-2), the fire zone''s area "shaped freely and creatively"
+    (p.183)'
+  why: 'the curves aren''t dimensioned: an outline needs each segment''s ends placed in the frame and each arc''s radius, and
+    Figs 7-1, 7-2 and 7-6 give neither, so the plan isn''t given and the curves stand here'
+  limit: none
+  source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the walls drawn curving in between the four arms', ledger: [
+      fireworks-edmonton#14]}
+- fact: 'the 9 ft span is past p.296''s 4 to 8 ft (a rise of 4 to 6 in per foot of span, with a span of 4 to 8 ft)'
+  why: 'a note against a rule this kiln''s vaults don''t meet: their crowns rest on p.183''s vertex (the owner''s answer),
+    not on p.296'
+  limit: none
+  source: {status: printed, page: p.296, printed: with a span of 4 to 8ft (122 to 244cm), findings: [g4-11], ledger: [fireworks-edmonton#26]}
+- fact: 'the cover''s outer form: a dome of stones or shards over the crossing, down to the ground (Fig 7-7)'
+  why: the outer form of a roof's outer layer has no field
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c2/fireworks-edmonton/fw11-cover-outer-form.yaml
+  source: {status: drawing, page: p.181, figure: Fig 7-7, drawn: 'the stones or shards domed over the crossing, down to the
+      ground', ledger: [fireworks-edmonton#34]}

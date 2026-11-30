@@ -333,6 +333,15 @@ class Chamber(Spec):
             "an anagama or a tunnel kiln, as an angle (a 20 % slope is atan 0.2 = 11.3 degree)"
         ),
     )
+    floors: Literal["stepped", "sloped"] = Field(
+        default="stepped",
+        description=(
+            "With a slope and chambers in a row: 'stepped', each chamber's floor level, one step "
+            "up from the one before; 'sloped', each floor following the slope, rising inside the "
+            "chamber, as a climbing kiln built on its hillside can be (Kitade's 33 %, Olsen Fig "
+            "8-11)"
+        ),
+    )
     bend: Angle | None = Field(
         default=None,
         description=(
@@ -568,6 +577,15 @@ class SprungArch(Spec):
             "Chambers in a row (chamber.chambers) have their arches along the draft already"
         ),
     )
+    across: bool = Field(
+        default=False,
+        description=(
+            "Chambers in a row, each under its own arch spanning the width, springing from the "
+            "side walls, the walls between the chambers standing to the crown: a row of "
+            "chambers, each a short tube, rather than a climbing kiln's arches along the draft "
+            "or one vault over all (tube). Left out, a row's arches run along the draft"
+        ),
+    )
     front_springline: Length | None = Field(
         default=None,
         description=(
@@ -617,6 +635,8 @@ class SprungArch(Spec):
             raise ValueError("springs on the tie rods need their spring_rate, from the listing")
         if self.along and self.tube:
             raise ValueError("a tube's vault spans the width: leave out along, or tube")
+        if self.across and (self.along or self.tube):
+            raise ValueError("across is a row's own arches over the width: not with along or tube")
         if self.along and self.ties == "springs":
             raise ValueError(
                 "springs on the rods of an arch along the chamber's depth aren't worked out: tie "
@@ -650,7 +670,10 @@ def arches_along(kiln: Kiln) -> bool:
     (``roof.along``, Bowen Mountain, Fig 4-153)."""
     roof = kiln.roof
     return (
-        isinstance(roof, SprungArch) and not roof.tube and (kiln.chamber.chambers > 1 or roof.along)
+        isinstance(roof, SprungArch)
+        and not roof.tube
+        and not roof.across
+        and (kiln.chamber.chambers > 1 or roof.along)
     )
 
 
@@ -708,6 +731,30 @@ class OpenTop(Spec):
     folk updraft kilns (Olsen, 4th ed. p.152–157). Its heat loss isn't worked out."""
 
     type: Literal["open"] = "open"
+    cover: Length | None = Field(
+        default=None,
+        description=(
+            "How thick the shards lie over the setting, where it is known: Singh's low-fire kiln, "
+            "3 in (the owner's estimate, 2026-11-18). Left out: not given"
+        ),
+    )
+    covered: Share | None = Field(
+        default=None,
+        description=(
+            "With a cover: the share of the top it covers, the rest left open as the exhaust "
+            "(Singh's low-fire kiln, 80 %, the owner's estimate). Left out: all of it"
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _a_cover(self) -> OpenTop:
+        if self.covered is not None and self.cover is None:
+            raise ValueError("covered is the cover's share of the top: give the cover")
+        if self.cover is not None and si(self.cover, "in") <= 0:
+            raise ValueError("a cover's thickness must be more than 0")
+        if self.covered is not None and not 0 < si(self.covered, "") <= 1:
+            raise ValueError("a cover covers more than 0 and at most 100 % of the top")
+        return self
 
 
 type Roof = Annotated[
@@ -983,13 +1030,79 @@ class Electric(Spec):
     )
 
 
+class PortState(Spec):
+    """How far open a port stands over part of a firing: the book's state, or a band from the
+    least to the most open where it gives none (the fire mouth, flues closed early, damper
+    bricks; 11-17-26-inputs.md §2)."""
+
+    stage: int | None = Field(
+        default=None,
+        ge=1,
+        description=(
+            "The chamber whose stage this is, from 1 at the front, in a staged firing (the front "
+            "firebox's stage is chamber 1's). Left out: the whole firing"
+        ),
+    )
+    hours: list[Duration] | None = Field(
+        default=None,
+        min_length=2,
+        max_length=2,
+        description=(
+            "Where the book times it by the clock rather than by a stage: from and to, in the "
+            "firing's hours ('0 hour', '3 hour'), as Singh's stoke holes open in hours 1–3 and "
+            "bricked up from hour 4 (Olsen Table 5-1). Left out: the whole stage, or the firing"
+        ),
+    )
+    least: Share = Field(
+        description="The least open, as a share of the port's area: '0 percent' is closed"
+    )
+    most: Share | None = Field(
+        default=None, description="The most open. Left out: the least, a single state"
+    )
+
+    @model_validator(mode="after")
+    def _a_share(self) -> PortState:
+        lo = si(self.least, "")
+        hi = lo if self.most is None else si(self.most, "")
+        if not 0 <= lo <= hi <= 1:
+            raise ValueError("a port's open share runs from 0 to 100 %, the least first")
+        if self.hours is not None:
+            start, end = (si(t, "hour") for t in self.hours)
+            if not 0 <= start < end:
+                raise ValueError("a state's hours run from its start to a later end, from 0")
+            if self.stage is not None:
+                raise ValueError("time a state by its stage or by hours, not both")
+        return self
+
+
 class Port(Spec):
-    """The size of a hole through a wall: round, by its diameter, or a rectangle, by its width
-    (across the wall) and height."""
+    """The size of a hole through a wall: round, by its diameter, or by its width (across the
+    wall) and height, a rectangle unless its shape says otherwise."""
 
     diameter: Length | None = None
     width: Length | None = None
     height: Length | None = None
+    shape: Literal["rectangle", "triangle", "round_head", "pointed"] = Field(
+        default="rectangle",
+        description=(
+            "With a width and height: 'rectangle'; 'triangle', two stones leaning together, the "
+            "width at the base and the height to the apex (Moveros' firebox mouth, Olsen Fig "
+            "6-3); 'round_head', a rectangle under a half circle on the width, the height to the "
+            "top of the curve (Niñodaguia's mouth, Fig 6-14; Bae's, Fig 4-69); 'pointed', two "
+            "circular arcs meeting in a point, an equilateral arch from the sill (Hotchkiss's "
+            "openings, Fig 2-48)"
+        ),
+    )
+    states: list[PortState] | None = Field(
+        default=None,
+        min_length=1,
+        description=(
+            "How far it stands open over the firing, where the book says it changes: Kitade's "
+            "fire mouth closed after the first chamber (p.202), Miravet's two front flues closed "
+            "in the initial firing (p.159), the oil-drip ports' damper bricks (Fig 8-20). Left "
+            "out: open all firing"
+        ),
+    )
 
     @model_validator(mode="after")
     def _one_shape(self) -> Port:
@@ -1000,7 +1113,39 @@ class Port(Spec):
             raise ValueError("give a port a diameter, or both a width and a height")
         if any(si(s, "in") <= 0 for s in sizes):
             raise ValueError("a port's sizes must be more than zero")
+        if self.diameter is not None and self.shape != "rectangle":
+            raise ValueError(
+                "a round port is its diameter: give a shape only with width and height"
+            )
+        if self.diameter is None:
+            w, h = self.size_in()
+            if self.shape == "round_head" and h < w / 2:
+                raise ValueError("a round-headed port is at least half its width tall")
+            if self.shape == "pointed" and h < math.sqrt(3) / 2 * w:
+                raise ValueError("a pointed (equilateral) port is at least √3/2 of its width tall")
+        stages = [
+            (s.stage, None if s.hours is None else tuple(si(t, "hour") for t in s.hours))
+            for s in self.states or []
+        ]
+        if len(stages) != len(set(stages)):
+            raise ValueError("give each stage's state once")
         return self
+
+    def area_in2(self) -> float:
+        """The open area at full open, in² (a pointed arch's as the equilateral arch's, its
+        springing at the height less the arch's rise of √3/2 of the width)."""
+        w, h = self.size_in()
+        if self.diameter is not None:
+            return math.pi * w * w / 4
+        if self.shape == "triangle":
+            return w * h / 2
+        if self.shape == "round_head":
+            return w * (h - w / 2) + math.pi * w * w / 8
+        if self.shape == "pointed":
+            rise = math.sqrt(3) / 2 * w
+            arch = w * w * (2 * math.pi / 6 - math.sqrt(3) / 4)
+            return (h - rise) * w + arch
+        return w * h
 
     @property
     def round(self) -> bool:
@@ -1395,6 +1540,16 @@ class Firebox(Spec):
     """A firebox, where wood, coal or oil burns before the flame enters the chamber."""
 
     count: int = Field(default=1, ge=1, description="How many fireboxes of this size")
+    chambers: list[int] | None = Field(
+        default=None,
+        min_length=1,
+        description=(
+            "In a row, the chambers it fires, from 1 at the front, one firebox of this entry in "
+            "each: the himae troughs across each chamber's front of the Kyoto kilns (Olsen Fig "
+            "4-28), beside a main firebox entered on its own. Left out: the front firebox, "
+            "chamber 1's"
+        ),
+    )
     position: Literal[
         "front",
         "back",
@@ -1439,6 +1594,15 @@ class Firebox(Spec):
     )
     inlets: int = Field(default=1, ge=1, description="How many inlet flues each firebox has")
     stoke_hole: Port | None = None
+    stoke_holes: int = Field(
+        default=1,
+        ge=1,
+        description=(
+            "How many stoke holes of that size each firebox has, side by side across its mouth: "
+            "Ellington's three over its air holes (Olsen Fig 4-97), Hotchkiss's three in its "
+            "front (Fig 2-48)"
+        ),
+    )
     air: Port | None = Field(
         default=None,
         description=(
@@ -1551,6 +1715,10 @@ class Firebox(Spec):
     def _firing_fields_fit(self) -> Firebox:
         """The roof, mouth, inlets, sill and coal pit (B2): each where it can be built."""
         under = self.position == "under"
+        if self.chambers is not None and (
+            len(self.chambers) != self.count or len(set(self.chambers)) != self.count
+        ):
+            raise ValueError(f"give each of the {self.count} fireboxes its own chamber")
         if (self.roof == "sloped") != (self.roof_slope is not None):
             raise ValueError("a sloped firebox roof takes its roof_slope, and only it does")
         if self.roof_slope is not None:
@@ -1591,6 +1759,8 @@ class Firebox(Spec):
                 "air below the grate needs a grate; a floor-fired firebox's air is 'above', over "
                 "its floor"
             )
+        if self.stoke_holes != 1 and self.stoke_hole is None:
+            raise ValueError("stoke_holes counts the stoke_hole: give its size")
         if self.sill is not None:
             if self.stoke_hole is None:
                 raise ValueError("a sill is the stoke hole's: give the stoke_hole")
@@ -1707,7 +1877,19 @@ class Section(Spec):
 class Chimney(Spec):
     """A chimney as built: how tall, and its inside section."""
 
-    height: Length = Field(description="From the chamber floor to the chimney's top")
+    height: Length = Field(
+        description=(
+            "From the chamber floor to the chimney's top; with height_most, the least of a band"
+        )
+    )
+    height_most: Length | None = Field(
+        default=None,
+        description=(
+            "Where the book only bounds the height, the band's most, height its least: Conrad's "
+            "55–119 in, its top cut off in Fig 4-140; the anagama's flue rising 72–145 in to the "
+            "hill (Fig 4-5). Left out: height alone"
+        ),
+    )
     inside: Section | None = Field(
         default=None, description="Inside, at the base. Left out: the size the engine works out"
     )
@@ -1715,6 +1897,12 @@ class Chimney(Spec):
         default=None,
         description="Inside, at the top, for a chimney that tapers. Left out: as at the base",
     )
+
+    @model_validator(mode="after")
+    def _a_band(self) -> Chimney:
+        if self.height_most is not None and si(self.height_most, "in") < si(self.height, "in"):
+            raise ValueError("a chimney's height_most can't be under its height, the band's least")
+        return self
 
 
 # ---- Openings: exit flues, flues between chambers, dampers, chimneys, vents, salt ports ----------
@@ -1787,6 +1975,13 @@ class BetweenFlues(Spec):
 
     count: int = Field(ge=1, le=40, description="How many in each wall between chambers")
     port: Port = Field(description="Each one's width across the kiln and its height")
+    sill: Length | None = Field(
+        default=None,
+        description=(
+            "From the higher chamber's floor up to the flues' foot, where they don't start at "
+            "the floor: Hollyweird's 15½–18 in (Figs 4-113, 4-114). Left out: at the floor"
+        ),
+    )
 
 
 class Damper(Spec):
@@ -1809,11 +2004,27 @@ class Damper(Spec):
             "With a slot: from the chamber floor to its foot. Left out: a foot above the flue"
         ),
     )
+    states: list[PortState] | None = Field(
+        default=None,
+        min_length=1,
+        description=(
+            "How far open it stands over the firing, as a share of the chimney's passage, where "
+            "the book logs it: the fast-fire's ¾ closed at the start, ½, ¾ and fully open by the "
+            "clock (Olsen p.309), Anderson Ranch's ¼, ½ and ¾ open (Table 5-2). Given without "
+            "the damper's size, which the book doesn't print. Left out: not logged"
+        ),
+    )
 
     @model_validator(mode="after")
     def _a_slot_or_a_top(self) -> Damper:
         if self.kind == "top" and (self.port is not None or self.up is not None):
             raise ValueError("a damper on the chimney's top has no slot: leave out its port and up")
+        timed = [
+            (s.stage, None if s.hours is None else tuple(si(t, "hour") for t in s.hours))
+            for s in self.states or []
+        ]
+        if len(timed) != len(set(timed)):
+            raise ValueError("give each of the damper's states once")
         return self
 
 
@@ -2126,11 +2337,52 @@ class ChamberSize(Spec):
         default=None,
         description="Its arch's or dome's rise over the springline, where it isn't the roof's",
     )
+    width: Length | None = Field(
+        default=None, description="Its inside width, where it isn't the chamber's"
+    )
+    widths: list[WidthAt] | None = Field(
+        default=None,
+        min_length=2,
+        description=(
+            "Its plan width at stations from its own front wall, where it changes along its "
+            "depth: Hollyweird's back chamber narrowing into the chimney (Olsen Fig 4-110)"
+        ),
+    )
+    step: Length | None = Field(
+        default=None,
+        description=(
+            "Its floor above the floor of the chamber before it, at the wall between; negative "
+            "where it is lower. Left out: as the slope sets it, else level (Hollyweird's steps, "
+            "Fig 4-110)"
+        ),
+    )
+    fall: Length | None = Field(
+        default=None,
+        description=(
+            "How far its floor drops from its front wall to its back wall (negative: rises), "
+            "where it isn't level: Hollyweird's back chamber falling toward its chimney (the "
+            "owner, 2026-11-18)"
+        ),
+    )
+    peak_at: Share | None = Field(
+        default=None,
+        description=(
+            "Its arch's peak, how far along its span from the front springing, where it isn't the "
+            "roof's (roof.peak_at): Bidai's three arches peaking 49, 62 and 56 % along their "
+            "chambers (Olsen Fig 4-36, scaled)"
+        ),
+    )
 
     @model_validator(mode="after")
     def _positive(self) -> ChamberSize:
+        if self.peak_at is not None and not 0 < si(self.peak_at, "") < 1:
+            raise ValueError("an arch's peak stands between its springings, 0 to 100 % along")
         if si(self.depth, "in") <= 0:
             raise ValueError("a chamber's depth must be more than 0")
+        if self.width is not None and si(self.width, "in") <= 0:
+            raise ValueError("a chamber's width must be more than 0")
+        if self.width is not None and self.widths is not None:
+            raise ValueError("give a chamber one width, or its widths along it, not both")
         if self.height is not None and si(self.height, "in") <= 0:
             raise ValueError("a chamber's height must be more than 0")
         if self.rise is not None and si(self.rise, "in") <= 0:
@@ -2143,6 +2395,27 @@ class WidthAt(Spec):
 
     at: Length = Field(description="From the inside of the front wall, along the chamber")
     width: Length = Field(description="The inside width there")
+    crown: Length | None = Field(
+        default=None,
+        description=(
+            "From the floor there up to the roof's inside crown, where the book prints it: "
+            "Kannofen's 1.82, 1.69, 1.56 and 1.43 m over its four arch sections (Olsen Fig 6-37). "
+            "Left out: the chamber's height and the roof's rise"
+        ),
+    )
+    floor: Length | None = Field(
+        default=None,
+        description=(
+            "The floor there above the floor at the front wall, where it steps: Kannofen's +15, "
+            "+26 and +38 cm (Fig 6-37). Left out: as the chamber's slope sets it"
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _a_crown_above_the_floor(self) -> WidthAt:
+        if self.crown is not None and si(self.crown, "in") <= 0:
+            raise ValueError("a station's crown must stand above its floor")
+        return self
 
 
 class HungDoor(Spec):
@@ -2682,6 +2955,21 @@ class Kiln(Spec):
                     )
             if door.head == "arch":
                 top = math.inf  # the arched head is checked against the vault itself, above
+        elif (
+            isinstance(self.roof, SprungArch)
+            and not arches_along(self)
+            and not self.roof.crossing
+            and face in ("front", "back")
+        ):
+            # The end wall under an arch across the width rises with the arch's own curve, so a
+            # door there may reach up to it at both its jambs: Ellington's 27 in door and Meaders
+            # David's under arches springing from the floor (Olsen Figs 4-97, 4-105). The engine
+            # doesn't cut such a door yet (02-plan.md, the designs round of 2026-11-18)
+            span, rise = si(self.chamber.width, "in"), si(self.roof.rise, "in")
+            radius = (span * span / 4 + rise * rise) / (2 * rise)
+            # the lower jamb is the one farther from the middle
+            jamb = min(max(abs(across - w / 2), abs(across + w / 2)), span / 2)
+            top += math.sqrt(max(radius * radius - jamb * jamb, 0.0)) - (radius - rise)
         elif tube and face in ("left", "right"):
             # The door rises through the vault's springing, the vault turned as an arch over it
             # (Tamba, Figs 4-11, 4-15): its ring, laid as the vault's, stays under the crown

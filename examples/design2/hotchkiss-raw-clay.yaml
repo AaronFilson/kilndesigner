@@ -1,0 +1,1174 @@
+# Richard Hotchkiss's six-chamber raw-clay climbing kiln, 1971 (Olsen, The Kiln Book, 4th ed., p.33,
+# pp.54–57, Figs 2-39 to 2-49), in the design format of ADR 0018, revision 3. Re-entered in Part C
+# (2026-11-23) from its fact ledger, ledgers/p2/hotchkiss-raw-clay.tsv, each value citing its row;
+# with ledger-p2b's corrections (the side-stoking channels of chambers 2 to 6, p.205), conflicts.yaml
+# (g2-34/g2-35 settled: a gable over jambs), blind rounds 3 and 4 (pr-1, B4-01) and A1/A6 (fillers and
+# borrowed cones not given). The printed words are quoted from the page images (p.33, pp.54–57, p.205).
+schema: 2
+name: Hotchkiss six-chamber raw-clay climbing kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: p.33, pp.54–57
+  figures: [Fig 2-39, Fig 2-40, Fig 2-41, Fig 2-42, Fig 2-43, Fig 2-44, Fig 2-45, Fig 2-46, Fig 2-47, Fig 2-48,
+    Fig 2-49]
+  kiln: hotchkiss-raw-clay
+  built: {src: p54-kiln, value: "built in 1971 by Richard Hotchkiss, Rimas VisGirda and a workshop group", ledger: [
+      'hotchkiss-raw-clay#1']}
+frame:
+  origin: On the row's centre line (y = 0); x = 0 at the first chamber's front inside face, against the main
+    firebox; z = 0 at the first chamber's floor, unseen in the photos.
+  zero: {x: chamber-1.front, y: chamber-1.y_centre, z: floor-1}
+  front: The main firebox's front at the row's low end, its three openings under the steel band (Fig 2-48); the
+    draft climbs through the six chambers to the chimney at the upper end (Fig 2-47).
+  front_is: firing-end
+  book_names:
+  - book: Fig 2-45, the 6th chamber at its left and the 4th at its right
+    frame: left side (+y), seen from outside; the photo's left is the frame's back, its right the frame's front
+    view: from-left
+    source: {src: f245, drawn: "the arches seen end-on, the 6th (the uppermost) at the photo's left and the crowns
+        falling to the right: the row's left side seen from outside, if the photo isn't mirrored (pr-1, confirmed in the
+        third blind reading)", ledger: ['hotchkiss-raw-clay#248']}
+climb: {src: s245, reason: "the crowns of the 6th, 5th and 4th chambers fall 15–19 in a chamber on a 61–85 in pitch:
+    12–15°, 11–16° allowing ±10 px at each crown, if the vaults stand alike and the end walls face the camera square",
+  least: 11 degree, most: 16 degree, findings: [g2-33], ledger: ['hotchkiss-raw-clay#7']}
+constants:
+  large-length: {src: p54-blocks, reason: "the large block's 18 in, the arch's and the straight walls' top blocks", value: 18
+      in, ledger: ['hotchkiss-raw-clay#41']}
+  large-height: {src: p54-blocks, reason: "the large block's 10 in", value: 10 in, ledger: ['hotchkiss-raw-clay#42']}
+  large-width: {src: p54-blocks, reason: "the large block's 9 in", value: 9 in, ledger: ['hotchkiss-raw-clay#43']}
+  middle-width: {src: p54-blocks, reason: "the middle block's first 9 in", value: 9 in, ledger: ['hotchkiss-raw-clay#44']}
+  middle-height: {src: p54-blocks, reason: "the middle block's 10 in", value: 10 in, ledger: ['hotchkiss-raw-clay#45']}
+  middle-length: {src: p54-blocks, reason: "the middle block's second 9 in", value: 9 in, ledger: ['hotchkiss-raw-clay#46']}
+  small-length: {src: p54-blocks, reason: "the small block's 9 in", value: 9 in, ledger: ['hotchkiss-raw-clay#47']}
+  small-side: {src: p54-blocks, reason: "the small block's first 5 in", value: 5 in, ledger: ['hotchkiss-raw-clay#48']}
+  small-end: {src: p54-blocks, reason: "the small block's second 5 in", value: 5 in, ledger: ['hotchkiss-raw-clay#49']}
+sources:
+  f240: {status: drawing, page: p.55, figure: Fig 2-40, drawn: "the straight wall's piers and slots at the foot of an
+      arch form, its end board at the photo's left"}
+  f243: {status: drawing, page: p.56, figure: Fig 2-43, drawn: "a side wall of small blocks under an arch, a rope brace
+      across"}
+  f244: {status: drawing, page: p.56, figure: Fig 2-44, drawn: "a side stoke hole built in a wall of small blocks, the
+      entrance door above"}
+  f245: {status: drawing, page: p.56, figure: Fig 2-45, drawn: "the 6th, 5th and 4th chambers' arches end-on from the
+      row's left, building down"}
+  f246: {status: drawing, page: p.57, figure: Fig 2-46, drawn: "the firebox dome with its bracing"}
+  f247: {status: drawing, page: p.57, figure: Fig 2-47, drawn: "the row seen from its low end, the chimney at the far
+      upper end, scaffolds"}
+  f248: {status: drawing, page: p.57, figure: Fig 2-48, drawn: "the firebox's front firing, its band and dome"}
+  f248-bricks: {status: drawing, page: p.57, figure: Fig 2-48, drawn: "even bricks with thin joints, their faces 3.6 to
+      1: commercial firebrick, 9 × 4½ × 2½ in (g2-31)", findings: [g2-31]}
+  f249: {status: drawing, page: p.57, figure: Fig 2-49, drawn: "two stokers at a side-stoked chamber's wall under a shed,
+      split wood heaped behind them"}
+  s240: {status: scaled, page: p.55, figure: Fig 2-40, against: constants.large-length, spread: "17.8–22.5 px/in along the
+      wall, block by block"}
+  s243: {status: scaled, page: p.56, figure: Fig 2-43, against: [constants.small-side, constants.small-length], spread: "the
+      small blocks at 13.7–14.9 px/in"}
+  s244: {status: scaled, page: p.56, figure: Fig 2-44, against: [constants.small-length, constants.small-side], spread: "20–24
+      px/in across, 21.7–24.9 up"}
+  s245: {status: scaled, page: p.56, figure: Fig 2-45, against: [constants.large-width, constants.large-height], spread: "the
+      5th's ring taken as the arch blocks' 9–10 in ends with 0–2 in of mortar: 9.5–11 px/in"}
+  s247: {status: scaled, page: p.57, figure: Fig 2-47, against: chimney.z_top, spread: "not measured: on the printed 18 ft along the pipe"}
+  s248: {status: scaled, page: p.57, figure: Fig 2-48, against: f248-bricks, spread: "18–23.5 px/in near the openings"}
+  s249: {status: scaled, page: p.57, figure: Fig 2-49, against: [constants.small-length, constants.small-side], spread: "8.3–10.2
+      px/in"}
+  p54-kiln: {status: printed, page: p.54, printed: 'In the illustrated six-chamber raw brick kiln built in 1971 by Richard
+      Hotchkiss, Rimas VisGirda and a workshop group'}
+  p54-blocks: {status: printed, page: p.54, printed: 'Three sizes of raw clay blocks were made 9 x 10 x 18in. (23 x 25 x
+      46cm), 9 x 10 x 9in. (23 x 25 x 23cm), and 9 x 5 x 5in. (23 x 12.5 x 12.5cm).'}
+  raw: {status: printed, page: p.54, printed: 'used a Lincoln 60 fireclay base (50%) – a California fireclay from Lincoln,
+      California – and coarse sand (50%) for the brick clay'}
+  p33-mortar: {status: printed, page: p.33, printed: 'used 50% Lincoln fire clay and 50% [s]and or basically made a slip
+      out of his brick body'}
+  p55-walls: {status: printed, page: p.55, printed: 'The kiln was started with the uppermost chamber, chamber 6. Building
+      up the front and back walls to the desired height, an arch form was installed.'}
+  p56-sides: {status: printed, page: p.56, printed: 'The side walls were bricked in, leaving a door on one side and stoke
+      holes and spy holes on both sides.'}
+  p56-size: {status: printed, page: p.56, printed: 'The average chamber size was (5 x 5 x 6ft) 150 x 150 x 180cm tall.'}
+  p56-chimney: {status: printed, page: 'pp.56–57', printed: 'The chimney was built with commercial firebricks to 12ft
+      (3.6m), and then 18ft (5.5m) of a scavenged piece of hydraulic water pipe was placed on the brickwork.'}
+  p99-wall: {status: assumed, reason: "p.99's band for the walls and arches of raw blocks; the blocks' 9 and 10 in faces
+      (p.54) don't pick a point of it", rule: {key: p99-wall, meets: 'a six-chamber climbing kiln (pp.54–57)', on: [climb]}}
+answers:
+  covered: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking. They
+      aren't left open.}
+  six-feet: {record: 'the owner''s answers of 2026-11-27 (six-feet, P5-p2-01)', date: 2026-11-27, words: To the crown (72
+      in)}
+rules:
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month'
+  p99-wall:
+    page: 'p.99'
+    words: 'The average climbing chamber kiln wall is 9 to 10in. (23 to 25cm) thick'
+    condition: 'a climbing chamber kiln''s wall'
+    least: '9 in'
+    most: '10 in'
+datums:
+  floor-1:
+    axis: z
+    is: the first chamber's floor, unseen
+    at: origin
+    source: {src: f248, drawn: "the first chamber behind the main firebox; the floors aren't seen (Figs 2-46, 2-48)", ledger: ['hotchkiss-raw-clay#249']}
+  floor-2:
+    axis: z
+    is: the second chamber's floor
+    at: {from: floor-1, by: {status: inferred, evidence: [floor-5.at.by, floor-6.at.by], reason: "the row built down one
+          slope chamber by chamber (p.55), its chambers alike on average (p.56): the unseen steps taken as the two Fig
+          2-45 measures", least: 15 in, most: 19 in, findings: [g2-33], ledger: ['hotchkiss-raw-clay#12']}}
+    source: {src: f245, drawn: "the crowns stepping up the row, one a chamber", ledger: ['hotchkiss-raw-clay#250']}
+  floor-3: {axis: z, is: the third chamber's floor, at: {from: floor-2, by: {status: inferred, evidence: [floor-2.at.by],
+        reason: "a step up the row as the second's", same_as: floor-2.at.by}}, source: {src: f245, drawn: "the third
+        chamber's step, unseen", ledger: ['hotchkiss-raw-clay#251']}}
+  floor-4: {axis: z, is: the fourth chamber's floor, at: {from: floor-3, by: {status: inferred, evidence: [floor-2.at.by],
+        reason: "the fourth's step up, as the second's", same_as: floor-2.at.by}}, source: {src: f245, drawn: "the fourth
+        chamber at the photo's right, its floor unseen", ledger: ['hotchkiss-raw-clay#252']}}
+  floor-5:
+    axis: z
+    is: the fifth chamber's floor
+    at: {from: floor-4, by: {src: s245, reason: "the 5th's crown over the 4th's, inner crowns 173 px, outer 183 px; the
+          floors stepping as the crowns if the two vaults are alike", least: 15 in, most: 19 in, findings: [g2-33], ledger: [
+          'hotchkiss-raw-clay#9']}}
+    source: {src: f245, drawn: "the 5th chamber's crown above the 4th's", ledger: ['hotchkiss-raw-clay#253']}
+  floor-6:
+    axis: z
+    is: the sixth chamber's floor
+    at: {from: floor-5, by: {src: s245, reason: "the 6th's crown over the 5th's, the floors stepping as the crowns",
+        least: 16 in, most: 19 in, findings: [g2-33], ledger: ['hotchkiss-raw-clay#8']}}
+    source: {src: f245, drawn: "the 6th, the uppermost, at the photo's left", ledger: ['hotchkiss-raw-clay#254']}
+  ground-front:
+    axis: z
+    is: the ground in front of the main firebox, where Fig 2-48's heights stand
+    at: {from: floor-1, by: {not_given: {kind: hidden, says: "the first chamber's floor at the firebox's, no step, as the
+            record takes it, has no basis: neither floor is seen"}, ledger: ['hotchkiss-raw-clay#117']}}
+    source: {src: f248, drawn: "the foot of the loose bricks stacked before the firebox's front", ledger: ['hotchkiss-raw-clay#255']}
+  ground-5:
+    axis: z
+    is: the ground outside the fifth chamber's side wall, where Fig 2-45's heights stand
+    at: {from: floor-5, by: {not_given: {kind: not-scalable, says: "the fifth's floor isn't seen"}, ledger: ['hotchkiss-raw-clay#25']}}
+    source: {src: f245, drawn: "the end wall's foot, a joint at the ground", ledger: ['hotchkiss-raw-clay#256']}
+  ground-6:
+    axis: z
+    is: the ground outside the sixth chamber's side wall (Fig 2-45)
+    at: {from: floor-6, by: {not_given: {kind: not-scalable, says: "the sixth's floor isn't seen"}}}
+    source: {src: f245, drawn: "the side wall's foot at the ground outside", ledger: ['hotchkiss-raw-clay#257']}
+  shed-ground:
+    axis: z
+    is: the ground under the shed outside the side-stoked chamber Fig 2-49 shows (which chamber isn't said)
+    at: {from: floor-1, by: {not_given: {kind: not-scalable, says: "the floors aren't seen; which chamber is stoked isn't
+            said"}, ledger: ['hotchkiss-raw-clay#97']}}
+    source: {src: f249, drawn: "the side wall's foot under the shed", ledger: ['hotchkiss-raw-clay#258']}
+  band:
+    axis: z
+    is: the main firebox's steel band, the dome's springing
+    at: {from: ground-front, by: {src: s248, reason: "about 5½ courses (14½–15½ in) above the openings' sills, 40–46 in
+          above the foot of the loose bricks", least: 36 in, most: 47 in, nominal: 41.5 in, nominal_why: "g2-32's value,
+          41.5 in above the ground in front", findings: [g2-32], ledger: ['hotchkiss-raw-clay#115']}}
+    source: {src: f248, drawn: "the dark steel band round the outside at the dome's base, its tiles starting right above
+        it", findings: [g2-31], ledger: ['hotchkiss-raw-clay#259']}
+  chimney-foot:
+    axis: z
+    is: the chimney's foot at the row's upper end, hidden by the near vault, the people and the scaffold (Fig 2-47)
+    at:
+      from: floor-6
+      by:
+        readings:
+        - {id: sixth-floor, taken: true, status: inferred, evidence: [chimney.stands], reason: "the chimney at the row's
+            upper end, its foot taken at the sixth chamber's floor: 75–95 in over the first's", value: 0 in, findings: [
+            g2-33], ledger: [hotchkiss-raw-clay#209]}
+        - {id: one-higher, status: inferred, evidence: [chimney.stands], reason: "a step higher than the sixth's floor,
+            90–114 in over the first's", same_as: floor-6.at.by, findings: [g2-33]}
+        question: chimney-foot
+    source: {src: f247, drawn: "the chimney at the far, upper end of the six-chamber row (both readers)", findings: [g2-33], ledger: ['hotchkiss-raw-clay#260']}
+  pipe-foot:
+    axis: z
+    is: the top of the chimney's brickwork, where the pipe stands on it
+    at: {from: chimney-foot, by: {src: p56-chimney, reason: "no datum printed: the stack's own height from its foot", value: 144
+          in, ledger: ['hotchkiss-raw-clay#160']}}
+    source: {src: p56-chimney, ledger: ['hotchkiss-raw-clay#261']}
+parts:
+  firebox:
+    says: the domed main firebox before the first chamber at the row's foot, its front commercial firebrick laid as
+      headers, braced and banded at the dome's springing
+    source: {status: drawing, page: p.57, figure: 'Figs 2-46, 2-47, 2-48', drawn: "the domed firebox at the row's low end,
+        before the first chamber, fired (Firebox firing, Fig 2-48's caption)", ledger: ['hotchkiss-raw-clay#6', 'hotchkiss-raw-clay#111',
+        'hotchkiss-raw-clay#112']}
+    kind: firebox
+    fires: [chamber-1]
+    field_sources: {fires: {status: drawing, page: p.57, figure: Fig 2-47, drawn: "the firebox at the row's foot, before
+          chamber 1, which it fires", ledger: ['hotchkiss-raw-clay#112']}}
+    role: {src: f248, drawn: "the row's one firebox, at its low end", value: main, ledger: [hotchkiss-raw-clay#210]}
+    lies: {src: f248, drawn: "a domed structure before the row's low end", value: outside, ledger: ['hotchkiss-raw-clay#113']}
+    axis: {src: f248, drawn: "the front curving away at its ends, the dome on a round base", value: none, findings: [g2-31], ledger: [hotchkiss-raw-clay#211]}
+    stoking:
+      faces: {src: f248, drawn: "the three openings at the top of its front, the fire seen through them", value: [front],
+        findings: [g2-32], ledger: ['hotchkiss-raw-clay#147']}
+    diameter:
+      readings:
+      - id: inside
+        taken: true
+        status: derived
+        reason: "the front's chord, outside, less its walls at the chord's ends; the plan round, so the chord taken across
+          it (g2-31's 46.5 in its middle)"
+        derive:
+          expr: c - 2 * t
+          inputs:
+            c: {src: s248, reason: "the front's width across outside, a chord, its ends turned away", least: 60 in, most: 70
+                in, findings: [g2-31], ledger: ['hotchkiss-raw-clay#121']}
+            t: {status: inferred, evidence: ['firebox.walls.round.layers[0].thickness'], reason: "the walls at the chord's
+                ends, unseen, as thick as the front's 9 in: one round wall", value: 9 in, findings: [g2-31], ledger: [
+                'hotchkiss-raw-clay#125']}
+        faces: inside
+        findings: [g2-31]
+        ledger: ['hotchkiss-raw-clay#126']
+      - {id: dome-base, src: s248, reason: "the dome's base where its tiles meet the band, outside: 1136 px at 18–23.5 px/in",
+        least: 48 in, most: 63 in, faces: outside, findings: [g2-31], ledger: ['hotchkiss-raw-clay#119']}
+      - {id: dome-base-blind, src: s248, reason: "the blind reader's measure of the dome's base, outside", least: 50 in, most: 57
+          in, faces: outside, findings: [g2-31], ledger: ['hotchkiss-raw-clay#120']}
+    plan:
+      readings:
+      - {id: round, taken: true, src: f248, drawn: "the front curving away at its ends, the dome on a round base: likely
+          round under its dome (g2-31)", value: round, findings: [g2-31], ledger: ['hotchkiss-raw-clay#128']}
+      - {id: square, not_given: {kind: not-drawn, says: "the record's square box, 46.5 × 46.5 in, was taken where a round
+            plan couldn't be entered, not read off the photo, whose front curves (g2-31)"}, findings: [g2-31], ledger: [
+          'hotchkiss-raw-clay#127', 'hotchkiss-raw-clay#129']}
+      question: firebox-plan
+    x_from: {from: wall-fb-1.front, by: {status: derived, reason: "its inside diameter before the wall it stands against",
+        derive: {expr: -d, inputs: {d: firebox.diameter}}, measured: level}}
+    y_centre: {not_given: {kind: not-drawn, says: 'the firebox seen from its front alone: its place across the row isn''t shown; firebox''s y centre line isn''t shown in the drawing'}, source: {src: f248, drawn: "the firebox seen from its front alone: its place
+          across the row isn't shown"}}
+    z_floor: {from: ground-front, by: {not_given: {kind: hidden, says: "unseen in Figs 2-46 and 2-48 behind the loose bricks;
+            the record takes it at the ground in front, which no basis gives"}, ledger: ['hotchkiss-raw-clay#116']}}
+    roof:
+      form: {status: printed, page: p.57, figure: Fig 2-46, printed: The firebox dome with bracing., value: dome, ledger: [
+          'hotchkiss-raw-clay#114']}
+      springings:
+        around: {face: wall, z: {from: band, source: {src: f248, drawn: "the dome's tiles start right above the steel band", ledger: [hotchkiss-raw-clay#247]}},
+          source: {src: f248, drawn: "the dome springing all round from the band", ledger: ['hotchkiss-raw-clay#263']}}
+      rise: {src: s248, reason: "as seen: the crown stands behind the front and above the camera, so it shows lower than it
+          is, the true rise perhaps a quarter to a half larger", least: 16 in, most: 23 in, findings: [g2-32], ledger: [
+          'hotchkiss-raw-clay#118']}
+      z_crown: {from: band, by: {status: derived, reason: "the springing at the band and the rise as seen", derive: {expr: r,
+            inputs: {r: firebox.roof.rise}}}}
+      source: {src: f248, drawn: "a dome of tiles over the band (Figs 2-46, 2-48)", ledger: ['hotchkiss-raw-clay#262']}
+      lining:
+        not_given: {kind: not-printed, says: "the dome drawn as tiles, starting right above the band (Figs 2-46, 2-48);
+            their material isn't named, nor their thickness given", ledger: ['hotchkiss-raw-clay#153']}
+    walls:
+      round:
+        faces: [wall]
+        z_from: {from: firebox.floor, source: {src: f248, drawn: "the brick front from the firebox's hidden floor", ledger: [hotchkiss-raw-clay#247]}}
+        z_to: {from: band, source: {src: f248, drawn: "the brick front up to the steel band", ledger: [hotchkiss-raw-clay#247]}}
+        layers:
+        - material: {src: f248-bricks, value: 'commercial firebrick, 9 x 4.5 x 2.5 in', findings: [g2-31], ledger: ['hotchkiss-raw-clay#122']}
+          thickness: {status: derived, reason: "a header bond, the bricks' ends showing: one brick length", derive: {expr: l,
+              inputs: {l: {src: f248-bricks, reason: "the commercial brick's 9 in length", value: 9 in, ledger: ['hotchkiss-raw-clay#264']}}}, findings: [g2-31],
+            ledger: ['hotchkiss-raw-clay#124']}
+          construction: {src: f248, drawn: "the bricks' 4½ × 2½ in ends showing", value: headers, ledger: ['hotchkiss-raw-clay#123']}
+  firebox-front-holes:
+    says: three flat-headed openings at the top of the firebox's front, a course under the band, read as its stoke holes
+    source: {src: f248, drawn: "three openings at the top of the front, flames seen through all three", findings: [g2-32], ledger: [hotchkiss-raw-clay#133]}
+    kind: opening
+    role: {src: f248, reading: uncertain, drawn: "openings at the top of a firebox front, the fire seen through them; whether
+        they also take the air isn't shown", value: stoke-hole, ledger: ['hotchkiss-raw-clay#145']}
+    in: {part: firebox, face: front, source: {src: f248, drawn: "at the top of the firebox's front", ledger: ['hotchkiss-raw-clay#265']}}
+    joins: [outside, firebox]
+    shape: {src: f248, drawn: "flat heads under a continuous course (g2-35)", value: rectangle, findings: [g2-35], ledger: [
+        'hotchkiss-raw-clay#134']}
+    width: {src: s248, reason: "the three 5¾–7½, 7¾–10¼ and 7¾–10 in", least: 5.75 in, most: 10.25 in, faces: clear, ledger: [
+        'hotchkiss-raw-clay#141']}
+    height:
+      readings:
+      - {id: fig-2-48, taken: true, src: s248, reason: "the three 8¾–11¼, 8¾–11¼ and 9¾–12¾ in", least: 8.75 in, most: 12.75
+          in, faces: clear, ledger: ['hotchkiss-raw-clay#142']}
+      - {id: fig-2-46, not_given: {kind: not-scalable, says: "Fig 2-46's three tall openings under the band, about 1 to
+            2½–3 wide to tall; scaled by their spacing its courses would be 4–5 in, so the two photos don't share one
+            layout"}, ledger: ['hotchkiss-raw-clay#148']}
+    count: {src: f248, drawn: three drawn, value: 3, ledger: ['hotchkiss-raw-clay#133']}
+    members:
+    - n: 1
+      width: {src: s248, reason: "opening A; loose bricks may have narrowed it", least: 5.75 in, most: 7.5 in, faces: clear,
+        ledger: ['hotchkiss-raw-clay#135']}
+      height: {src: s248, reason: "opening A's height", least: 8.75 in, most: 11.25 in, faces: clear, ledger: ['hotchkiss-raw-clay#136']}
+      source: {src: f248, drawn: "opening A", ledger: ['hotchkiss-raw-clay#266']}
+    - n: 2
+      width: {src: s248, reason: "opening B", least: 7.75 in, most: 10.25 in, faces: clear, ledger: ['hotchkiss-raw-clay#137']}
+      height: {src: s248, reason: "opening B's height", least: 8.75 in, most: 11.25 in, faces: clear, ledger: ['hotchkiss-raw-clay#138']}
+      source: {src: f248, drawn: "opening B", ledger: ['hotchkiss-raw-clay#267']}
+    - n: 3
+      width: {src: s248, reason: "opening C", least: 7.75 in, most: 10 in, faces: clear, ledger: ['hotchkiss-raw-clay#139']}
+      height: {src: s248, reason: "opening C's height", least: 9.75 in, most: 12.75 in, faces: clear, ledger: ['hotchkiss-raw-clay#140']}
+      source: {src: f248, drawn: "opening C", ledger: ['hotchkiss-raw-clay#268']}
+    z_point: {src: f248, drawn: "their sills, over the foot of the loose bricks stacked in front", value: foot, findings: [
+        g2-32], ledger: [hotchkiss-raw-clay#212]}
+    z: {from: ground-front, by: {src: s248, reason: "10–12 loose courses above the stacks' foot; their tops a course under
+          the band", least: 25 in, most: 33 in, nominal: 29 in, nominal_why: "g2-32's sill, 29 in", findings: [g2-32], ledger: [
+          'hotchkiss-raw-clay#143']}}
+    pattern:
+      type: row
+      axis: y
+      first: {from: origin, by: {not_given: {kind: not-scalable, says: "their place across the front isn't measured"}}}
+      pitch: {src: s248, reason: "the piers between them, one stretcher or two ends", least: 8 in, most: 11.5 in, faces: clear,
+        ledger: ['hotchkiss-raw-clay#144']}
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: ['hotchkiss-raw-clay#146']}
+    field_sources: {"joins": {"src": "f248", "drawn": "three openings at the top of the front, flames seen through all three", "ledger": ["hotchkiss-raw-clay#304"]}}
+  wall-fb-1:
+    says: the wall between the main firebox and the first chamber, unseen
+    source: {status: inferred, evidence: [firebox.lies, chamber-1], reason: "the firebox stands against the first chamber's
+        front, so a wall lies between them; unseen in the photos", ledger: [hotchkiss-raw-clay#213]}
+    kind: wall
+    between: [firebox, chamber-1]
+    runs: {status: inferred, evidence: [firebox.lies], reason: "between the firebox before the row and the first chamber:
+        across the row", value: across, ledger: [hotchkiss-raw-clay#213]}
+    x_face: {from: chamber-1.front, by: {not_given: {kind: hidden, says: "its back face is the first chamber's front; its
+            thickness isn't seen"}}}
+    y_from: {not_given: {kind: hidden, says: 'the firebox''s back, hidden behind its front; wall fb 1''s right end (y_from) across the kiln is hidden in the view shown'}, source: {src: f248, drawn: "the firebox's back, hidden behind its front"}}
+    y_to: {not_given: {kind: hidden, says: 'the wall''s far end, hidden; wall fb 1''s left end (y_to) across the kiln is hidden in the view shown'}, source: {src: f248, drawn: "the wall's far end, hidden"}}
+    z_foot: {not_given: {kind: hidden, says: 'its foot behind the loose bricks; wall fb 1''s foot level is hidden in the view shown'}, source: {src: f248, drawn: "its foot behind the loose bricks"}}
+    z_top: {not_given: {kind: hidden, says: 'its top under the dome, unseen; wall fb 1''s top level is hidden in the view shown'}, source: {src: f248, drawn: "its top under the dome, unseen"}}
+    lining: {thickness: {not_given: {kind: hidden, says: "not seen or described"}, ledger: ['hotchkiss-raw-clay#154']}}
+  chamber-1:
+    says: the first chamber, at the row's low end, fired from the main firebox
+    source: {src: p54-kiln, ledger: ['hotchkiss-raw-clay#4']}
+    kind: chamber
+    plan: {src: f245, drawn: "an arch spanning between the front and back walls, the side walls bricked in under its ends",
+      value: rectangle, ledger: [hotchkiss-raw-clay#214]}
+    length:
+      readings:
+      - {id: inside, taken: true, src: p56-size, reason: "the average chamber along the draft between its front and back
+          walls, read inside; whether inside isn't said, and not stated can't be entered: the front and back walls are
+          Wall parts, the front one's thickness hidden, and an end not stated between its inner face and a named Wall
+          part has no form", value: 60 in, faces: inside, measured: level, ledger: ['hotchkiss-raw-clay#16']}
+      - {id: outside, src: p56-size, reason: "the same 5 ft read over the front and back walls", value: 60 in, faces: outside,
+        measured: level, ledger: ['hotchkiss-raw-clay#16']}
+      question: inside-sizes
+    width:
+      readings:
+      - {id: p56, taken: true, src: p56-size, reason: "the average chamber across the row; whether inside or over the side
+          walls isn't said", value: 60 in, faces: not-stated, ledger: ['hotchkiss-raw-clay#14']}
+      - {id: fig-2-40, src: s240, reason: "the arch form's length across the row, three 18 in top blocks with ½–2 in joints;
+          which chamber isn't said", least: 55 in, most: 58 in, faces: inside, ledger: ['hotchkiss-raw-clay#15']}
+      question: widths
+    x_from: origin
+    y_centre: {from: origin, source: {src: f245, drawn: "the arches seen end-on one behind the other: the chambers in one
+          row", ledger: [hotchkiss-raw-clay#242]}}
+    floor:
+      stretches:
+        floor: {z: floor-1, z_end: floor-1, source: {status: inferred, evidence: [roof-5.stations.fig-2-45.z_crown], reason: "the
+              vaults' crowns level along each chamber (Fig 2-45): each floor level, the floors stepping between chambers", ledger: ['hotchkiss-raw-clay#269']}}
+      surface: {not_given: {kind: hidden, says: "the floors aren't seen"}}
+      below: {src: f245, drawn: "the chambers built on the ground down a slope (Figs 2-45, 2-47)", value: ground, ledger: [
+          'hotchkiss-raw-clay#56']}
+      lining: {thickness: {not_given: {kind: hidden, says: "the floors aren't seen"}, ledger: ['hotchkiss-raw-clay#55']}}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor-1, source: {src: f245, drawn: "the side walls from the floor", ledger: [hotchkiss-raw-clay#241]}}
+        z_to: {from: roof-1.crown, source: {src: f245, drawn: "the side walls bricked in under the arch's ends, to its
+              crown", ledger: [hotchkiss-raw-clay#243]}}
+        layers:
+        - material: {src: raw, value: 'raw (unfired) blocks of 50 % Lincoln 60 fireclay and 50 % coarse sand, cut from a trough mould and dried, fired in place', ledger: ['hotchkiss-raw-clay#40']}
+          library: {not_given: {kind: not-printed, says: 'no library entry stands in for the raw blocks: a porous fireclay
+                brick holds for the fired face alone (masonry-materials §4a.7), and the raw clay behind it has no data
+                above room temperature; taking the whole wall as fired is a choice, no rule (R4-1)'}, ledger: ['hotchkiss-raw-clay#51']}
+          thickness:
+            readings:
+            - {id: p99, taken: true, src: p99-wall, least: 9 in, most: 10 in, ledger: ['hotchkiss-raw-clay#36']}
+            - {id: drawn, status: drawing, page: p.56, figure: 'Figs 2-44, 2-45', drawn: "the small blocks' 9 × 5 in sides
+                and 5 × 5 in ends in the bond: at least 9 in", least: 9 in, ledger: ['hotchkiss-raw-clay#52']}
+          construction: {src: f244, drawn: "the side walls laid of the small 9 × 5 × 5 in blocks (Figs 2-43, 2-44, 2-45,
+              2-49)", value: raw-blocks, ledger: ['hotchkiss-raw-clay#53']}
+          mortar: {src: p33-mortar, value: '50 % Lincoln fireclay and 50 % sand, the consistency of very soft clay, used
+              generously', ledger: ['hotchkiss-raw-clay#50']}
+    holds: {status: inferred, evidence: ['hotchkiss-raw-clay#202', 'hotchkiss-raw-clay#205'], reason: "a climbing chamber
+        kiln's chambers are set with ware: the two upper ones were fired to bisque before the rest was finished (p.56; Fig
+        2-47's 'Bisquing in the upper chambers, building below.')", value: ware, ledger: [hotchkiss-raw-clay#215]}
+  roof-1:
+    says: the first chamber's arch, springing between its front and back walls
+    source: {src: p55-walls, ledger: [hotchkiss-raw-clay#233]}
+    kind: roof
+    over: [chamber-1]
+    form: {status: printed, page: p.55, printed: an arch form was installed, value: vault, ledger: ['hotchkiss-raw-clay#26']}
+    profile:
+      name: {src: f245, drawn: "near semicircles, the 5th a little taller than round, its half-widths 4–7 % inside the
+          circle at mid-height", value: semicircle, ledger: ['hotchkiss-raw-clay#29']}
+    spans: {src: p55-walls, reason: "the front and back walls built up first, then the arch form between them", value: along,
+      ledger: ['hotchkiss-raw-clay#27']}
+    springings:
+      front:
+        face: front
+        z:
+          from: floor-1
+          by:
+            readings:
+            - {id: derived, taken: true, status: derived, reason: "the crown less the rise, the springline over the floor",
+              derive: {expr: c - r, inputs: {c: roof-1.z_crown.by, r: roof-1.rise}}, ledger: ['hotchkiss-raw-clay#21']}
+            - {id: fig-2-40, src: f240, drawn: "the arch form's end board turning vertical about two courses above the floor
+                it stands on; which chamber isn't said", least: 19 in, most: 22 in, ledger: ['hotchkiss-raw-clay#22']}
+            question: springline
+        source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#28']}
+      back:
+        face: back
+        z: {from: floor-1, by: {status: derived, reason: "the arch's back springing, its crown less its rise as at the
+              front", derive: {expr: c - r, inputs: {c: roof-1.z_crown.by, r: roof-1.rise}}}}
+        source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#270']}
+    rise: {status: derived, reason: "a semicircle (Fig 2-45's near semicircles) on its span, the printed 5 ft, whose faces
+        aren't stated", derive: {expr: l / 2, inputs: {l: {src: p56-size, reason: "the average chamber's 5 ft along the
+              draft", value: 60 in, ledger: ['hotchkiss-raw-clay#271']}}}, ledger: ['hotchkiss-raw-clay#31']}
+    z_crown:
+      from: floor-1
+      by: {status: owner, owner: six-feet, reason: "p.56's average chamber's 6 ft ('5 x 5 x 6ft ... 180cm tall'), to the
+          crown (the owner, 2026-11-27)", value: 72 in, ledger: ['hotchkiss-raw-clay#18']}
+    lining:
+      layers:
+      - material: {src: raw, value: 'raw (unfired) blocks of 50 % Lincoln 60 fireclay and 50 % coarse sand, cut from a trough mould and dried, fired in place', ledger: [hotchkiss-raw-clay#40]}
+        library: {not_given: {kind: not-printed, says: 'no library entry stands in for the raw blocks (the fired face
+            alone conducts as a porous fireclay brick; R4-1)'}}
+        thickness: {src: p99-wall, least: 9 in, most: 10 in, ledger: ['hotchkiss-raw-clay#36']}
+        construction: {status: drawing, page: p.55, figure: 'Figs 2-40, 2-41', drawn: "the arch of 18 in blocks laid lengthwise
+            along the vault, the ring showing their 9 × 10 in ends", value: raw-blocks, ledger: ['hotchkiss-raw-clay#37']}
+        mortar: {src: p33-mortar, value: '50 % Lincoln fireclay and 50 % sand, the consistency of very soft clay, used generously', ledger: [hotchkiss-raw-clay#216]}
+  wall-1-2:
+    says: the straight wall between the first and second chambers, its flue slots at the floor; the vaults spring from it
+    source: {status: printed, page: p.55, figure: Fig 2-40, printed: 'Start of the straight wall, with flue holes.', ledger: [hotchkiss-raw-clay#57]}
+    kind: wall
+    between: [chamber-1, chamber-2]
+    runs: {src: p55-walls, reason: "the front and back walls, across the row", value: across, ledger: ['hotchkiss-raw-clay#57']}
+    x_face: {from: chamber-1.back, source: {src: f245, drawn: "the chambers one behind the other, each wall between shared", ledger: [hotchkiss-raw-clay#244]}}
+    y_from: {from: chamber-1.right, source: {src: f240, drawn: "the straight wall from side wall to side wall", ledger: [hotchkiss-raw-clay#245]}}
+    y_to: {from: chamber-1.left, source: {src: f240, drawn: "the straight wall's other end at the far side wall", ledger: [hotchkiss-raw-clay#245]}}
+    z_foot: {from: floor-1, source: {src: f240, drawn: "the wall standing on the lower chamber's floor, its slots at its
+          foot", ledger: [hotchkiss-raw-clay#240]}}
+    z_top: {not_given: {kind: not-scalable, says: 'the wall up to the arches'' springing, not scaled; partition wall 1-2''s top level can''t be scaled reliably from the drawing'}, source: {src: f245, drawn: "the wall up to the arches' springing, not scaled"}}
+    lining:
+      layers:
+      - material: {src: raw, value: 'raw (unfired) blocks of 50 % Lincoln 60 fireclay and 50 % coarse sand, cut from a trough mould and dried, fired in place', ledger: [hotchkiss-raw-clay#40]}
+        library: {not_given: {kind: not-printed, says: 'no library entry stands in for the raw blocks (the fired face
+            alone conducts as a porous fireclay brick; R4-1)'}}
+        thickness:
+          readings:
+          - {id: p99, taken: true, src: p99-wall, least: 9 in, most: 10 in, ledger: [hotchkiss-raw-clay#36]}
+          - {id: fig-2-40, not_given: {kind: not-scalable, says: "the piers' 10 in side runs either up or into the wall"},
+            ledger: ['hotchkiss-raw-clay#58']}
+        construction: {src: f240, drawn: "piers of the blocks' 9 × 10 in faces, a top course of 18 in blocks along the arch
+            form", value: raw-blocks, ledger: ['hotchkiss-raw-clay#54']}
+        mortar: {src: p33-mortar, value: '50 % Lincoln fireclay and 50 % sand, the consistency of very soft clay, used generously', ledger: [hotchkiss-raw-clay#216]}
+  slots-1-2:
+    says: four flue slots between five piers at the straight wall's foot, two courses tall
+    source: {src: f240, drawn: "four slots between five 9 in piers at the straight wall's foot; which wall isn't said, so
+        taken for every wall between", ledger: [hotchkiss-raw-clay#59]}
+    kind: opening
+    role: {status: printed, page: p.55, figure: Fig 2-40, printed: with flue holes, value: flue, ledger: [hotchkiss-raw-clay#217]}
+    in: {part: wall-1-2, face: front, source: {src: f240, drawn: "at the straight wall's foot", ledger: ['hotchkiss-raw-clay#273']}}
+    joins: [chamber-1, chamber-2]
+    shape: {src: f240, drawn: "square heads under the top course", value: rectangle, ledger: ['hotchkiss-raw-clay#69']}
+    width: {status: derived, reason: "the four slots' mean", derive: {expr: (a + b + c + d) / 4, inputs: {a: 'slots-1-2.members[0].width',
+          b: 'slots-1-2.members[1].width', c: 'slots-1-2.members[2].width', d: 'slots-1-2.members[3].width'}}, faces: clear,
+      ledger: ['hotchkiss-raw-clay#66']}
+    height: {src: s240, reason: "two pier courses of 9–10 in with ½–1 in joints", least: 19 in, most: 22 in, faces: clear,
+      ledger: ['hotchkiss-raw-clay#67']}
+    count: {src: f240, drawn: four gaps between five piers, value: 4, ledger: ['hotchkiss-raw-clay#59']}
+    members:
+    - n: 1
+      width: {src: s240, reason: "3½–3¾ in in the lower course, 2¼–2½ in in the upper, a pier's upper block jutting in",
+        least: 2.25 in, most: 3.75 in, faces: clear, ledger: ['hotchkiss-raw-clay#62']}
+      source: {src: f240, drawn: "the slot nearest the form's end board", ledger: ['hotchkiss-raw-clay#274']}
+    - n: 2
+      width: {src: s240, reason: "the second slot from the end board", least: 5 in, most: 5.5 in, faces: clear, ledger: ['hotchkiss-raw-clay#63']}
+      source: {src: f240, drawn: the second slot, ledger: ['hotchkiss-raw-clay#275']}
+    - n: 3
+      width: {src: s240, reason: "the third slot", least: 4.25 in, most: 4.5 in, faces: clear, ledger: ['hotchkiss-raw-clay#64']}
+      source: {src: f240, drawn: the third slot, ledger: ['hotchkiss-raw-clay#276']}
+    - n: 4
+      width: {src: s240, reason: "the slot at the form's far end", least: 5 in, most: 5.5 in, faces: clear, ledger: ['hotchkiss-raw-clay#65']}
+      source: {src: f240, drawn: "the slot at the form's far end", ledger: ['hotchkiss-raw-clay#277']}
+    z_point: {src: f240, drawn: "their sills at the floor the form stands on", value: foot, ledger: [hotchkiss-raw-clay#218]}
+    z: {from: floor-1, source: {src: f240, drawn: "the slots open at the piers' foot, on the floor", ledger: ['hotchkiss-raw-clay#68']}}
+    pattern:
+      type: row
+      axis: y
+      first:
+        from: chamber-1.left
+        by:
+          readings:
+          - {id: board-left, src: s240, reason: "the first slot's centre 10–15 in in from the arch form's end board, the board
+              at the wall's left end", least: -15 in, most: -10 in, ledger: ['hotchkiss-raw-clay#71']}
+          - {id: board-right, from: chamber-1.right, src: s240, reason: "the same, the board at the wall's right end", least: 10 in,
+            most: 15 in, ledger: ['hotchkiss-raw-clay#71']}
+          question: slots-end
+      pitch: {src: s240, reason: "a 9 in pier and a 4–5½ in slot", spread: "not measured: about 14 in", value: 14 in, faces: centres, ledger: [
+          'hotchkiss-raw-clay#70']}
+    field_sources: {"joins": {"src": "f240", "drawn": "four slots between five 9 in piers at the straight wall's foot; which wall isn't said, so taken for every wall between", "ledger": ["hotchkiss-raw-clay#305"]}}
+  chamber-2:
+    kind: chamber
+    like: chamber-1
+    says: the second chamber, side-stoked
+    source: {status: inferred, evidence: [chamber-1.length, chamber-1.width], reason: "the printed average chamber (p.56)
+        taken for each of the six; the fifth measures 49–57 in along the draft (Fig 2-45)", ledger: ['hotchkiss-raw-clay#20']}
+    x_from: {from: wall-1-2.back, source: {src: f245, drawn: "the second chamber behind the first's back wall", ledger: [hotchkiss-raw-clay#244]}}
+    floor:
+      stretches:
+        floor: {z: floor-2, z_end: floor-2, source: {status: inferred, evidence: [roof-5.stations.fig-2-45.z_crown], reason: "a
+              level floor under a level crown, a step above the first", ledger: ['hotchkiss-raw-clay#278']}}
+      surface: {not_given: {kind: hidden, says: 'chamber 2''s floor surface material or finish is hidden in the view shown'}}
+      below: {src: f245, drawn: "the second chamber on the ground of the slope", value: ground, ledger: [hotchkiss-raw-clay#56]}
+      lining: {not_given: {kind: hidden, says: 'chamber 2''s floor lining layers are hidden in the view shown'}}
+  roof-2:
+    says: the second chamber's arch
+    source: {src: p55-walls, ledger: [hotchkiss-raw-clay#233]}
+    kind: roof
+    like: roof-1
+    over: [chamber-2]
+    springings:
+      front: {face: front, z: {from: floor-2, by: {status: derived, reason: "the second arch's crown less its rise", derive: {
+              expr: c - r, inputs: {c: roof-2.z_crown.by, r: roof-2.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#279']}}
+      back: {face: back, z: {from: floor-2, by: {status: derived, reason: "the second arch's back springing", derive: {expr: c
+                - r, inputs: {c: roof-2.z_crown.by, r: roof-2.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#280']}}
+    z_crown: {from: floor-2, by: {status: inferred, evidence: [roof-1.z_crown], reason: "the average chamber's height for
+          each chamber", same_as: roof-1.z_crown.by}}
+  wall-2-3: {kind: wall, like: wall-1-2, source: {status: inferred, evidence: [wall-1-2], reason: "the wall between the
+        second and third chambers, as the first straight wall", ledger: [hotchkiss-raw-clay#234]}, between: [chamber-2, chamber-3], x_face: {from: chamber-2.back,
+      source: {src: f245, drawn: "the walls between shared", ledger: [hotchkiss-raw-clay#244]}}, y_from: {from: chamber-2.right, source: {src: f245, drawn: "from
+          side wall to side wall", ledger: [hotchkiss-raw-clay#245]}}, y_to: {from: chamber-2.left, source: {src: f245, drawn: "to the far side wall", ledger: [hotchkiss-raw-clay#245]}}, z_foot: {
+      from: floor-2, source: {src: f245, drawn: "on the second chamber's floor", ledger: [hotchkiss-raw-clay#240]}}}
+  slots-2-3: {kind: opening, like: slots-1-2, source: {status: inferred, evidence: [slots-1-2], reason: "every wall between
+        slotted alike: the 4th's open side (Fig 2-45) shows a coursed wall with dark slots at its foot, slot to pier 0.6
+        and slot height to pier 2.3, against Fig 2-40's 0.5 and 2.3", ledger: ['hotchkiss-raw-clay#61']}, in: {part: wall-2-3,
+      face: front, source: {src: f240, drawn: "the slots at the wall's foot", ledger: ['hotchkiss-raw-clay#281']}}, joins: [chamber-2, chamber-3], z: {from: floor-2,
+      source: {src: f240, drawn: "the slots on the second chamber's floor", ledger: [hotchkiss-raw-clay#240]}}, field_sources: {"joins": {"status": "inferred", "evidence": ["slots-1-2"], "ledger": ["hotchkiss-raw-clay#306"]}}}
+  chamber-3:
+    kind: chamber
+    like: chamber-1
+    says: the third chamber, side-stoked
+    source: {status: inferred, evidence: [chamber-2], reason: "the third chamber, the printed average as each", ledger: [hotchkiss-raw-clay#236]}
+    x_from: {from: wall-2-3.back, source: {src: f245, drawn: "the third chamber behind the second", ledger: [hotchkiss-raw-clay#244]}}
+    floor:
+      stretches:
+        floor: {z: floor-3, z_end: floor-3, source: {status: inferred, evidence: [floor-3], reason: "the third's level floor", ledger: ['hotchkiss-raw-clay#282']}}
+      surface: {not_given: {kind: hidden, says: 'chamber 3''s floor surface material or finish is hidden in the view shown'}}
+      below: {src: f245, drawn: "the third chamber on the slope's ground", value: ground, ledger: [hotchkiss-raw-clay#56]}
+      lining: {not_given: {kind: hidden, says: 'chamber 3''s floor lining layers are hidden in the view shown'}}
+  roof-3:
+    says: the third chamber's arch
+    source: {src: p55-walls, ledger: [hotchkiss-raw-clay#233]}
+    kind: roof
+    like: roof-1
+    over: [chamber-3]
+    springings:
+      front: {face: front, z: {from: floor-3, by: {status: derived, reason: "the third arch's crown less its rise", derive: {
+              expr: c - r, inputs: {c: roof-3.z_crown.by, r: roof-3.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#283']}}
+      back: {face: back, z: {from: floor-3, by: {status: derived, reason: "the third arch's back springing", derive: {expr: c
+                - r, inputs: {c: roof-3.z_crown.by, r: roof-3.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#284']}}
+    z_crown: {from: floor-3, by: {status: inferred, evidence: [roof-1.z_crown], reason: "the third chamber the average's
+          height", same_as: roof-1.z_crown.by}}
+  wall-3-4: {kind: wall, like: wall-1-2, source: {status: inferred, evidence: [wall-1-2], reason: "the third straight wall", ledger: [hotchkiss-raw-clay#234]},
+    between: [chamber-3, chamber-4], x_face: {from: chamber-3.back, source: {src: f245, drawn: "shared by the third and
+          fourth", ledger: [hotchkiss-raw-clay#244]}}, y_from: {from: chamber-3.right, source: {src: f245, drawn: "across the third", ledger: [hotchkiss-raw-clay#245]}}, y_to: {from: chamber-3.left,
+      source: {src: f245, drawn: "to the third's far side", ledger: [hotchkiss-raw-clay#245]}}, z_foot: {from: floor-3, source: {src: f245, drawn: "on the third
+          chamber's floor", ledger: [hotchkiss-raw-clay#240]}}}
+  slots-3-4: {kind: opening, like: slots-1-2, source: {status: inferred, evidence: [slots-2-3], reason: "the third wall's
+        slots, alike", ledger: [hotchkiss-raw-clay#235]}, in: {part: wall-3-4, face: front, source: {src: f240, drawn: "the third wall's foot", ledger: ['hotchkiss-raw-clay#285']}}, joins: [chamber-3,
+      chamber-4], z: {from: floor-3, source: {src: f240, drawn: "on the third chamber's floor", ledger: [hotchkiss-raw-clay#240]}}, field_sources: {"joins": {"status": "inferred", "evidence": ["slots-2-3"], "ledger": ["hotchkiss-raw-clay#307"]}}}
+  chamber-4:
+    kind: chamber
+    like: chamber-1
+    says: the fourth chamber, side-stoked; its side open in Fig 2-45
+    source: {status: inferred, evidence: [chamber-2], reason: "the fourth chamber, the printed average as each", ledger: [hotchkiss-raw-clay#236]}
+    x_from: {from: wall-3-4.back, source: {src: f245, drawn: "the fourth chamber at the photo's right", ledger: [hotchkiss-raw-clay#244]}}
+    floor:
+      stretches:
+        floor: {z: floor-4, z_end: floor-4, source: {status: inferred, evidence: [floor-4], reason: "the fourth's level floor", ledger: ['hotchkiss-raw-clay#286']}}
+      surface: {not_given: {kind: hidden, says: 'chamber 4''s floor surface material or finish is hidden in the view shown'}}
+      below: {src: f245, drawn: "the fourth chamber on the ground, building down", value: ground, ledger: [hotchkiss-raw-clay#56]}
+      lining: {not_given: {kind: hidden, says: 'chamber 4''s floor lining layers are hidden in the view shown'}}
+  roof-4:
+    says: the fourth chamber's arch
+    source: {src: p55-walls, ledger: [hotchkiss-raw-clay#233]}
+    kind: roof
+    like: roof-1
+    over: [chamber-4]
+    springings:
+      front: {face: front, z: {from: floor-4, by: {status: derived, reason: "the fourth arch's crown less its rise", derive: {
+              expr: c - r, inputs: {c: roof-4.z_crown.by, r: roof-4.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#287']}}
+      back: {face: back, z: {from: floor-4, by: {status: derived, reason: "the fourth arch's back springing", derive: {expr: c
+                - r, inputs: {c: roof-4.z_crown.by, r: roof-4.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#288']}}
+    z_crown: {from: floor-4, by: {status: inferred, evidence: [roof-1.z_crown], reason: "the fourth chamber the average's
+          height", same_as: roof-1.z_crown.by}}
+  wall-4-5: {kind: wall, like: wall-1-2, source: {status: inferred, evidence: [wall-1-2], reason: "the fourth straight wall", ledger: [hotchkiss-raw-clay#234]},
+    between: [chamber-4, chamber-5], x_face: {from: chamber-4.back, source: {src: f245, drawn: "shared by the fourth and
+          fifth", ledger: [hotchkiss-raw-clay#244]}}, y_from: {from: chamber-4.right, source: {src: f245, drawn: "across the fourth", ledger: [hotchkiss-raw-clay#245]}}, y_to: {from: chamber-4.left,
+      source: {src: f245, drawn: "to the fourth's far side", ledger: [hotchkiss-raw-clay#245]}}, z_foot: {from: floor-4, source: {src: f245, drawn: "on the
+          fourth chamber's floor", ledger: [hotchkiss-raw-clay#240]}}}
+  slots-4-5: {kind: opening, like: slots-1-2, source: {status: inferred, evidence: [slots-2-3], reason: "the fourth wall's
+        slots, alike", ledger: [hotchkiss-raw-clay#235]}, in: {part: wall-4-5, face: front, source: {src: f240, drawn: "the fourth wall's foot", ledger: ['hotchkiss-raw-clay#289']}}, joins: [chamber-4,
+      chamber-5], z: {from: floor-4, source: {src: f240, drawn: "on the fourth chamber's floor", ledger: [hotchkiss-raw-clay#240]}}, field_sources: {"joins": {"status": "inferred", "evidence": ["slots-2-3"], "ledger": ["hotchkiss-raw-clay#308"]}}}
+  chamber-5:
+    says: the fifth chamber, side-stoked, the one Fig 2-45 scales
+    source: {status: inferred, evidence: [chamber-2], reason: "the fifth chamber, the printed average beside its own
+        measured span", ledger: [hotchkiss-raw-clay#236]}
+    kind: chamber
+    like: chamber-1
+    length:
+      readings:
+      - {id: p56, taken: true, src: p56-size, reason: "the average chamber along the draft, read inside as the first's",
+        value: 60 in, faces: inside, measured: level, ledger: [hotchkiss-raw-clay#16]}
+      - {id: fig-2-45, src: s245, reason: "the 5th's span along the draft, its inner edge 536–546 px", least: 49 in, most: 57
+          in, faces: inside, measured: level, ledger: ['hotchkiss-raw-clay#17']}
+      question: fifth
+    x_from:
+      from: wall-4-5.back
+      by:
+        readings:
+        - {id: walls, taken: true, src: f245, drawn: "the fifth chamber behind the fourth's back wall", value: 0 in, measured: level, ledger: [hotchkiss-raw-clay#219]}
+        - {id: fig-2-45, from: chamber-4.front, src: s245, reason: "the 5th's crown 61–73 in along the row from the 4th's
+            (674–694 px), the chambers' pitch if their vaults stand alike", least: 61 in, most: 73 in, measured: level, ledger: [
+            'hotchkiss-raw-clay#11']}
+        question: pitch
+    floor:
+      stretches:
+        floor: {z: floor-5, z_end: floor-5, source: {status: inferred, evidence: [roof-5.stations.fig-2-45.z_crown], reason: "the
+              fifth's floor level under its level crown", ledger: ['hotchkiss-raw-clay#290']}}
+      surface: {not_given: {kind: hidden, says: 'chamber 5''s floor surface material or finish is hidden in the view shown'}}
+      below: {src: f245, drawn: "the fifth chamber on the ground", value: ground, ledger: [hotchkiss-raw-clay#56]}
+      lining: {not_given: {kind: hidden, says: 'chamber 5''s floor lining layers are hidden in the view shown'}}
+  roof-5:
+    says: the fifth chamber's arch, a near semicircle a little taller than round (Fig 2-45)
+    source: {src: p55-walls, ledger: [hotchkiss-raw-clay#233]}
+    kind: roof
+    like: roof-1
+    over: [chamber-5]
+    springings:
+      front: {face: front, z: {from: floor-5, by: {status: derived, reason: "the fifth arch's crown less its rise", derive: {
+              expr: c - r, inputs: {c: roof-5.z_crown.by, r: roof-5.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#291']}}
+      back: {face: back, z: {from: floor-5, by: {status: derived, reason: "the fifth arch's back springing", derive: {expr: c
+                - r, inputs: {c: roof-5.z_crown.by, r: roof-5.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#292']}}
+    rise:
+      readings:
+      - {id: semicircle, taken: true, status: derived, reason: "a semicircle on the fifth's span", derive: {expr: l / 2, inputs: {
+              l: chamber-5.length}}}
+      - {id: fig-2-45, src: s245, reason: "the crown at y 523, the springing at y 791: 268 px", least: 24 in, most: 28 in,
+        ledger: ['hotchkiss-raw-clay#32']}
+    z_crown: {from: floor-5, by: {status: inferred, evidence: [roof-1.z_crown], reason: "the fifth chamber the average's
+          height", same_as: roof-1.z_crown.by}}
+    stations:
+      fig-2-45:
+        x: {from: chamber-5.front, by: {status: derived, reason: "the crown at the middle of the span", derive: {expr: l / 2,
+              inputs: {l: chamber-5.length}}, measured: level}}
+        springings:
+          front: {face: front, z: {from: ground-5, by: {src: s245, reason: "above the ground outside its side wall", least: 49
+                  in, most: 57 in, ledger: ['hotchkiss-raw-clay#23']}}, source: {src: f245, drawn: "the 5th's arch springing
+                at its front wall, seen end-on", ledger: ['hotchkiss-raw-clay#293']}}
+          back: {face: back, z: {from: ground-5, by: {src: s245, reason: "the back springing over the ground outside", least: 49
+                  in, most: 57 in, ledger: [hotchkiss-raw-clay#23]}}, source: {src: f245, drawn: "the 5th's arch springing at its back wall", ledger: ['hotchkiss-raw-clay#294']}}
+        z_crown: {from: ground-5, by: {src: s245, reason: "807 px above the end wall's foot; its floor isn't seen", least: 73
+              in, most: 85 in, ledger: ['hotchkiss-raw-clay#24']}}
+    lining:
+      layers:
+      - material: {src: raw, value: 'raw (unfired) blocks of 50 % Lincoln 60 fireclay and 50 % coarse sand, cut from a trough mould and dried, fired in place', ledger: [hotchkiss-raw-clay#40]}
+        library: {not_given: {kind: not-printed, says: 'no library entry stands in for the raw blocks (the fired face
+            alone conducts as a porous fireclay brick; R4-1)'}}
+        thickness:
+          readings:
+          - {id: p99, taken: true, src: p99-wall, least: 9 in, most: 10 in, ledger: [hotchkiss-raw-clay#36]}
+          - {id: fig-2-45, src: s245, reason: "the ring at the 5th's crown with the mortar on its back", least: 10.75 in, most: 12.5
+              in, ledger: ['hotchkiss-raw-clay#33']}
+        construction: {src: f245, drawn: "the ring showing the arch blocks' 9 × 10 in ends", value: raw-blocks, ledger: [hotchkiss-raw-clay#37]}
+        mortar: {src: p33-mortar, value: '50 % Lincoln fireclay and 50 % sand, the consistency of very soft clay, used generously', ledger: [hotchkiss-raw-clay#216]}
+  wall-5-6: {kind: wall, like: wall-1-2, source: {status: inferred, evidence: [wall-1-2], reason: "the fifth straight wall", ledger: [hotchkiss-raw-clay#234]},
+    between: [chamber-5, chamber-6], x_face: {from: chamber-5.back, source: {src: f245, drawn: "shared by the fifth and
+          sixth", ledger: [hotchkiss-raw-clay#244]}}, y_from: {from: chamber-5.right, source: {src: f245, drawn: "across the fifth", ledger: [hotchkiss-raw-clay#245]}}, y_to: {from: chamber-5.left,
+      source: {src: f245, drawn: "to the fifth's far side", ledger: [hotchkiss-raw-clay#245]}}, z_foot: {from: floor-5, source: {src: f245, drawn: "on the fifth
+          chamber's floor", ledger: [hotchkiss-raw-clay#240]}}}
+  slots-5-6: {kind: opening, like: slots-1-2, source: {status: inferred, evidence: [slots-2-3], reason: "the fifth wall's
+        slots, alike", ledger: [hotchkiss-raw-clay#235]}, in: {part: wall-5-6, face: front, source: {src: f240, drawn: "the fifth wall's foot", ledger: ['hotchkiss-raw-clay#295']}}, joins: [chamber-5,
+      chamber-6], z: {from: floor-5, source: {src: f240, drawn: "on the fifth chamber's floor", ledger: [hotchkiss-raw-clay#240]}}, field_sources: {"joins": {"status": "inferred", "evidence": ["slots-2-3"], "ledger": ["hotchkiss-raw-clay#309"]}}}
+  chamber-6:
+    says: the sixth chamber, the uppermost, built first; its left wall with four spy holes and a low stoke hole (Fig 2-45)
+    source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#5']}
+    kind: chamber
+    like: chamber-1
+    x_from:
+      from: wall-5-6.back
+      by:
+        readings:
+        - {id: walls, taken: true, src: f245, drawn: "the sixth chamber behind the fifth's back wall", value: 0 in, measured: level, ledger: [hotchkiss-raw-clay#219]}
+        - {id: fig-2-45, from: chamber-5.front, src: s245, reason: "the 6th's crown 73–85 in along the row from the 5th's
+            (806 px), the chambers' pitch if their vaults stand alike", least: 73 in, most: 85 in, measured: level, ledger: [
+            'hotchkiss-raw-clay#10']}
+        question: pitch
+    floor:
+      stretches:
+        floor: {z: floor-6, z_end: floor-6, source: {status: inferred, evidence: [floor-6], reason: "the sixth's level floor", ledger: ['hotchkiss-raw-clay#296']}}
+      surface: {not_given: {kind: hidden, says: 'chamber 6''s floor surface material or finish is hidden in the view shown'}}
+      below: {src: f245, drawn: "the sixth chamber on the ground at the row's top", value: ground, ledger: [hotchkiss-raw-clay#56]}
+      lining: {not_given: {kind: hidden, says: 'chamber 6''s floor lining layers are hidden in the view shown'}}
+    walls:
+      sides:
+        faces: [left, right, back]
+        z_from: {from: floor-6, source: {src: f245, drawn: "the sixth's side walls from its floor", ledger: [hotchkiss-raw-clay#241]}}
+        z_to: {from: roof-6.crown, source: {src: f245, drawn: "under its arch's ends, to the crown", ledger: [hotchkiss-raw-clay#243]}}
+        layers:
+        - material: {src: raw, value: 'raw (unfired) blocks of 50 % Lincoln 60 fireclay and 50 % coarse sand, cut from a trough mould and dried, fired in place', ledger: [hotchkiss-raw-clay#40]}
+          library: {not_given: {kind: not-printed, says: 'no library entry stands in for the raw blocks (the fired face
+            alone conducts as a porous fireclay brick; R4-1)'}}
+          thickness: {src: p99-wall, least: 9 in, most: 10 in, ledger: [hotchkiss-raw-clay#36]}
+          construction: {src: f245, drawn: "the 6th's side wall of small blocks", value: raw-blocks, ledger: [hotchkiss-raw-clay#220]}
+          mortar: {src: p33-mortar, value: '50 % Lincoln fireclay and 50 % sand, the consistency of very soft clay, used generously', ledger: [hotchkiss-raw-clay#216]}
+  roof-6:
+    says: the sixth chamber's arch
+    source: {src: p55-walls, ledger: [hotchkiss-raw-clay#233]}
+    kind: roof
+    like: roof-1
+    over: [chamber-6]
+    springings:
+      front: {face: front, z: {from: floor-6, by: {status: derived, reason: "the sixth arch's crown less its rise", derive: {
+              expr: c - r, inputs: {c: roof-6.z_crown.by, r: roof-6.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#297']}}
+      back: {face: back, z: {from: floor-6, by: {status: derived, reason: "the sixth arch's back springing", derive: {expr: c
+                - r, inputs: {c: roof-6.z_crown.by, r: roof-6.rise}}}}, source: {src: p55-walls, ledger: ['hotchkiss-raw-clay#298']}}
+    z_crown: {from: floor-6, by: {status: inferred, evidence: [roof-1.z_crown], reason: "the sixth chamber the average's
+          height", same_as: roof-1.z_crown.by}}
+  stoke-2-l:
+    says: a side stoke hole, its head two blocks leaned into a gable on upright jambs; covered after each stoking
+    source: {status: inferred, evidence: [firebox.fires], reason: "the upper chambers side-stoked (Fig 2-49's caption), the
+        first fired from the main firebox: chambers 2 to 6", ledger: ['hotchkiss-raw-clay#86']}
+    kind: opening
+    role: {src: f249, drawn: "the stokers feeding wood through a side stoke hole", value: stoke-hole, ledger: ['hotchkiss-raw-clay#200']}
+    in: {part: chamber-2, face: left, source: {src: p56-sides, ledger: ['hotchkiss-raw-clay#84']}}
+    joins: [outside, chamber-2]
+    shape: {src: f244, drawn: "two blocks leaned together into a straight-sided gable over upright jambs: neither pointed
+        nor a triangle", value: gable, findings: [g2-35], ledger: ['hotchkiss-raw-clay#90']}
+    width:
+      readings:
+      - {id: fig-2-44, taken: true, src: s244, reason: "between its jambs", least: 6.25 in, most: 7.5 in, faces: clear, findings: [
+          g2-34], ledger: ['hotchkiss-raw-clay#87']}
+      - {id: fig-2-49-stoked, src: s249, reason: "the hole being stoked, its lower part hidden", least: 5 in, most: 6 in, faces: clear,
+        findings: [g2-34], ledger: ['hotchkiss-raw-clay#93']}
+      - {id: fig-2-49-square, src: s249, reason: "a second, squarer hole to its right", least: 8.5 in, most: 10 in, faces: clear,
+        findings: [g2-34], ledger: ['hotchkiss-raw-clay#94']}
+      question: side-holes
+    height:
+      readings:
+      - {id: fig-2-44, taken: true, src: s244, reason: "over the sill to its point", least: 12.5 in, most: 14.5 in, faces: clear,
+        findings: [g2-34], ledger: ['hotchkiss-raw-clay#88']}
+      - {id: fig-2-49-square, src: s249, reason: "the squarer hole's height", least: 8 in, most: 9.5 in, faces: clear, findings: [
+          g2-34], ledger: ['hotchkiss-raw-clay#95']}
+      question: side-holes
+    head_rise: {status: derived, reason: "the gable's point over its jambs: the height to the point less the jambs", derive: {
+        expr: h - j, inputs: {h: stoke-2-l.height, j: {src: s244, reason: "each jamb one small block on end", least: 9 in,
+            most: 10 in, ledger: ['hotchkiss-raw-clay#89']}}}}
+    count: {not_given: {kind: not-printed, says: "stoke holes on both sides (p.56); how many a side isn't printed, and Fig
+          2-49 shows a second hole beside the stoked one"}, ledger: ['hotchkiss-raw-clay#85']}
+    z_point: {src: f249, drawn: "their sills over the ground under the shed", value: foot, findings: [g2-34], ledger: [hotchkiss-raw-clay#221]}
+    z: {from: shed-ground, by: {src: s249, reason: "over the ground under the shed; Fig 2-49's chamber isn't said, its holes
+          taken as the second's", least: 21 in, most: 32 in, findings: [g2-34], ledger: ['hotchkiss-raw-clay#96']}}
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: ['hotchkiss-raw-clay#98']}
+    field_sources: {"joins": {"status": "inferred", "evidence": ["firebox.fires"], "ledger": ["hotchkiss-raw-clay#310"]}}
+  stoke-2-r: {kind: opening, like: stoke-2-l, mirror: y, source: {src: p56-sides, reason: "stoke holes on both sides: the
+        right one", ledger: [hotchkiss-raw-clay#84]}}
+  stoke-3-l:
+    kind: opening
+    like: stoke-2-l
+    source: {status: inferred, evidence: [stoke-6-l.width], reason: "the third chamber's side stoke hole, alike: the 6th's
+        low hole is as wide as Fig 2-44's", ledger: [hotchkiss-raw-clay#237]}
+    in: {part: chamber-3, face: left, source: {src: p56-sides, ledger: ['hotchkiss-raw-clay#299']}}
+    joins: [outside, chamber-3]
+    z: {from: floor-3, by: {not_given: {kind: not-scalable, says: "Fig 2-49's sills stand over the ground outside the one
+            chamber it shows"}}}
+    field_sources: {"joins": {"status": "inferred", "evidence": ["stoke-6-l.width"], "ledger": ["hotchkiss-raw-clay#311"]}}
+  stoke-3-r: {kind: opening, like: stoke-3-l, mirror: y, source: {src: p56-sides, reason: "the third's right side", ledger: [hotchkiss-raw-clay#84]}}
+  stoke-4-l:
+    kind: opening
+    like: stoke-2-l
+    source: {status: inferred, evidence: [stoke-6-l.width], reason: "the fourth chamber's side stoke hole, alike", ledger: [hotchkiss-raw-clay#237]}
+    in: {part: chamber-4, face: left, source: {src: p56-sides, ledger: ['hotchkiss-raw-clay#300']}}
+    joins: [outside, chamber-4]
+    z: {from: floor-4, by: {not_given: {kind: not-scalable, says: "the fourth's sill isn't measured"}}}
+    field_sources: {"joins": {"status": "inferred", "evidence": ["stoke-6-l.width"], "ledger": ["hotchkiss-raw-clay#312"]}}
+  stoke-4-r: {kind: opening, like: stoke-4-l, mirror: y, source: {src: p56-sides, reason: "the fourth's right side", ledger: [hotchkiss-raw-clay#84]}}
+  stoke-5-l:
+    kind: opening
+    like: stoke-2-l
+    source: {status: inferred, evidence: [stoke-6-l.width], reason: "the fifth chamber's side stoke hole, alike", ledger: [hotchkiss-raw-clay#237]}
+    in: {part: chamber-5, face: left, source: {src: p56-sides, ledger: ['hotchkiss-raw-clay#301']}}
+    joins: [outside, chamber-5]
+    z: {from: floor-5, by: {not_given: {kind: not-scalable, says: "the fifth's sill isn't measured"}}}
+    field_sources: {"joins": {"status": "inferred", "evidence": ["stoke-6-l.width"], "ledger": ["hotchkiss-raw-clay#313"]}}
+  stoke-5-r: {kind: opening, like: stoke-5-l, mirror: y, source: {src: p56-sides, reason: "the fifth's right side", ledger: [hotchkiss-raw-clay#84]}}
+  stoke-6-l:
+    says: the low round-headed hole in the sixth chamber's left wall, read as its side stoke hole (Fig 2-45)
+    source: {src: f245, drawn: "a round-headed hole at the wall's foot near the 5th", ledger: [hotchkiss-raw-clay#222]}
+    kind: opening
+    role: {src: f245, reading: uncertain, drawn: "low in the side wall under the spy holes, as wide as Fig 2-44's stoke
+        hole: read as a side stoke hole near the floor", value: stoke-hole, ledger: [hotchkiss-raw-clay#222]}
+    in: {part: chamber-6, face: left, source: {src: f245, drawn: "the 6th's side wall, seen from the left", ledger: ['hotchkiss-raw-clay#103']}}
+    joins: [outside, chamber-6]
+    shape: {src: f245, drawn: a round head, value: round-head, ledger: ['hotchkiss-raw-clay#102']}
+    width: {src: s245, reason: "75 px against the 6th's ring taken as the 5th's (10.3–11.9 px/in)", least: 6.25 in, most: 7.25
+        in, faces: clear, ledger: ['hotchkiss-raw-clay#99']}
+    height: {src: s245, reason: "112 px against the 6th's ring taken as the 5th's", least: 9.5 in, most: 11 in, faces: clear,
+      ledger: ['hotchkiss-raw-clay#100']}
+    count: {src: f245, drawn: one drawn in the 6th's side wall, value: 1, ledger: [hotchkiss-raw-clay#223]}
+    z_point: {src: f245, drawn: "its sill over the ground outside", value: foot, ledger: [hotchkiss-raw-clay#224]}
+    z: {from: ground-6, by: {src: s245, reason: "its sill over the ground outside", least: 4 in, most: 10 in, ledger: ['hotchkiss-raw-clay#101']}}
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: [hotchkiss-raw-clay#98]}
+    field_sources: {"joins": {"src": "f245", "drawn": "a round-headed hole at the wall's foot near the 5th", "ledger": ["hotchkiss-raw-clay#314"]}}
+  stoke-6-r:
+    kind: opening
+    like: stoke-2-l
+    mirror: y
+    source: {src: p56-sides, reason: "the sixth's right side, unseen", ledger: [hotchkiss-raw-clay#84]}
+    in: {part: chamber-6, face: right, source: {src: p56-sides, ledger: ['hotchkiss-raw-clay#302']}}
+    joins: [outside, chamber-6]
+    z: {from: floor-6, by: {not_given: {kind: not-scalable, says: "the sixth's right side isn't seen"}}}
+    field_sources: {"joins": {"src": "p56-sides", "ledger": ["hotchkiss-raw-clay#315"]}}
+  spy-6:
+    says: four spy holes in the sixth chamber's left wall, two pairs about five courses apart
+    source: {src: p56-sides, ledger: ['hotchkiss-raw-clay#107']}
+    kind: opening
+    role: {src: f245, drawn: "four small holes high in the 6th's side wall", value: spy-hole, ledger: [hotchkiss-raw-clay#225]}
+    in: {part: chamber-6, face: left, source: {src: f245, drawn: "the 6th's side wall within its arch ring", ledger: ['hotchkiss-raw-clay#103']}}
+    joins: [outside, chamber-6]
+    shape: {src: f245, drawn: drawn round, value: circle, ledger: [hotchkiss-raw-clay#226]}
+    diameter: {src: s245, reason: "2–2½ in in the middle; the spread only the scale's choice", least: 1.5 in, most: 3 in, nominal: 2
+        in, nominal_why: "about 2 in, g2-34's value", faces: clear, findings: [g2-34], ledger: ['hotchkiss-raw-clay#105']}
+    count: {src: f245, drawn: "two at one level and two about five courses lower", value: 4, ledger: ['hotchkiss-raw-clay#104']}
+    z_point: {not_given: {kind: not-scalable, says: 'whether spy 6''s z height reads to the centre, sill or head can''t be scaled reliably from the drawing'}}
+    z: {from: ground-6, by: {not_given: {kind: not-scalable, says: "high in the wall, two pairs about five courses apart;
+            their heights aren't scaled"}}}
+    field_sources: {"joins": {"src": "p56-sides", "ledger": ["hotchkiss-raw-clay#316"]}}
+  holes-49:
+    says: a column of six small holes in a side wall, one a course (Fig 2-49); the book doesn't say what they are
+    source: {src: f249, drawn: "six small holes in a column in the side-stoked chamber's wall", ledger: [hotchkiss-raw-clay#108]}
+    kind: opening
+    role: {src: f249, drawn: "small holes in a column, unnamed", value: unknown, ledger: [hotchkiss-raw-clay#227]}
+    in: {not_given: {kind: not-printed, says: "the wall of the side-stoked chamber Fig 2-49 shows; which chamber and side
+          isn't said"}}
+    shape: {not_given: {kind: not-scalable, says: 'holes 49''s cross-sectional shape can''t be scaled reliably from the drawing'}}
+    width: {src: s249, reason: "each 1½–3 in", least: 1.5 in, most: 3 in, faces: clear, ledger: ['hotchkiss-raw-clay#109']}
+    height: {not_given: {kind: not-scalable, says: 'holes 49''s height can''t be scaled reliably from the drawing'}}
+    count: {src: f249, drawn: six in a column, value: 6, ledger: ['hotchkiss-raw-clay#108']}
+    x: {not_given: {kind: not-printed, says: 'the column''s place along the wall, not measured; holes 49''s x position isn''t printed in the text'}, source: {src: f249, drawn: "the column's place along the wall, not measured"}}
+    z_point: {src: f249, drawn: "the holes' centres, one a course", value: centre, ledger: [hotchkiss-raw-clay#228]}
+    pattern:
+      type: row
+      axis: z
+      first: {from: shed-ground, by: {not_given: {kind: not-scalable, says: 'holes 49''s first opening offset along the pattern can''t be scaled reliably from the drawing'}}}
+      pitch: {src: s249, reason: "one a course, about 50 px apart", least: 5 in, most: 6 in, faces: centres, ledger: ['hotchkiss-raw-clay#110']}
+  door:
+    says: a door on one side, its chamber or chambers and its side not printed
+    source: {src: p56-sides, ledger: ['hotchkiss-raw-clay#78']}
+    kind: opening
+    role: {src: p56-sides, value: door, ledger: [hotchkiss-raw-clay#229]}
+    in: {not_given: {kind: not-printed, says: "a door on one side (p.56): which chamber or chambers, and which side, isn't
+          printed; Fig 2-45's 6th shows no door in its left wall", ledger: ['hotchkiss-raw-clay#79']}}
+    shape: {not_given: {kind: not-scalable, says: "Fig 2-44 builds the entrance door, not scalable; Fig 2-43's arched opening
+          in a side wall, perhaps the door's, is round-headed"}}
+    width:
+      readings:
+      - {id: fig-2-44, taken: true, not_given: {kind: not-scalable, says: "the entrance door in Fig 2-44 isn't scalable"},
+        ledger: ['hotchkiss-raw-clay#81']}
+      - {id: fig-2-43, src: s243, reason: "Fig 2-43's arch across an opening in a side wall, if a semicircle: perhaps the
+          door's", least: 34 in, most: 37 in, faces: clear, ledger: ['hotchkiss-raw-clay#82']}
+    height: {not_given: {kind: not-scalable, says: "not scalable in Fig 2-44"}, ledger: ['hotchkiss-raw-clay#81']}
+    head_ring:
+      layers:
+      - material: {src: f243, drawn: "the arch of raw blocks over the opening", value: raw blocks, ledger: [hotchkiss-raw-clay#230]}
+        thickness:
+          readings:
+          - {id: unseen, taken: true, not_given: {kind: not-scalable, says: "the door's own arch isn't scalable"}}
+          - {id: fig-2-43, src: s243, reason: "Fig 2-43's arch ring over the opening, perhaps the door's", least: 10 in, most: 11
+              in, ledger: ['hotchkiss-raw-clay#35']}
+    count: {not_given: {kind: not-printed, says: "one in all or one a chamber isn't printed"}, ledger: ['hotchkiss-raw-clay#80']}
+    z_point: {not_given: {kind: not-printed, says: 'whether door''s z height reads to the centre, sill or head isn''t printed in the text'}}
+    z: {not_given: {kind: not-printed, says: 'door''s z elevation isn''t printed in the text'}, source: {src: p56-sides, reason: "the door's place in its wall isn't printed"}}
+    closure: {not_given: {kind: not-printed, says: "p.56 leaves the door in the bricked side walls; its closing for firing
+          isn't described"}, ledger: ['hotchkiss-raw-clay#83']}
+  chimney:
+    says: the chimney at the row's upper end, commercial firebrick to 12 ft, then 18 ft of scavenged hydraulic water pipe
+    source: {src: f247, drawn: "the chimney beyond the sixth chamber at the row's upper end", ledger: ['hotchkiss-raw-clay#174']}
+    kind: chimney
+    rises_from: chamber-6
+    field_sources: {rises_from: {src: f247, drawn: "the chimney behind the sixth chamber, the exit at the row's back",
+        ledger: ['hotchkiss-raw-clay#174']}}
+    stands: {src: f247, drawn: "at the far, upper end of the six-chamber row (both readers)", value: row-top, findings: [
+        g2-33], ledger: ['hotchkiss-raw-clay#165']}
+    x_centre: {not_given: {kind: not-scalable, says: 'beyond the sixth chamber, its distance from the row''s end not measured; chimney''s x centre line can''t be scaled reliably from the drawing'}, source: {src: f247, drawn: "beyond the sixth chamber, its distance from the
+          row's end not measured"}}
+    y_centre: {not_given: {kind: not-scalable, says: 'behind the row''s upper end, its place across not measured; chimney''s y centre line can''t be scaled reliably from the drawing'}, source: {src: f247, drawn: "behind the row's upper end, its place across not
+          measured"}}
+    z_foot: {from: chimney-foot, source: {src: f247, drawn: "its foot hidden; the datum's readings", ledger: [hotchkiss-raw-clay#246]}}
+    z_top: {from: pipe-foot, by: {src: p56-chimney, reason: "the pipe's 18 ft on the brickwork", value: 216 in, ledger: ['hotchkiss-raw-clay#161']}}
+    height: {status: derived, reason: "the stack's own 12 ft of brick and 18 ft of pipe, foot to top", derive: {expr: a + b,
+        inputs: {a: pipe-foot.at.by, b: chimney.z_top.by}}, ledger: ['hotchkiss-raw-clay#164']}
+    sections:
+      stack:
+        z: {from: chimney-foot, source: {src: f247, drawn: "the brick stack from its foot", ledger: [hotchkiss-raw-clay#246]}}
+        shape: {not_given: {kind: not-scalable, says: 'the cross-sectional shape of chimney''s stack section can''t be scaled reliably from the drawing'}}
+        width: {src: s247, reason: "the lighter, wider part under the dark pipe, read as the brick; across one face; the
+            flue's inside not seen", least: 34 in, most: 45 in, faces: outside, ledger: ['hotchkiss-raw-clay#171']}
+        depth: {not_given: {kind: not-scalable, says: 'the depth of chimney''s stack section can''t be scaled reliably from the drawing'}}
+      pipe:
+        z: {from: pipe-foot, source: {src: f247, drawn: "the pipe from the brickwork's top", ledger: [hotchkiss-raw-clay#246]}}
+        shape: {src: p56-chimney, reason: "a water pipe", value: circle, ledger: [hotchkiss-raw-clay#231]}
+        diameter: {src: s247, reason: "29–31 in across (26–34 in at the extremes) if the dark upper stack is the pipe; its
+            inside unseen", least: 29 in, most: 31 in, faces: outside, findings: [g2-34], ledger: ['hotchkiss-raw-clay#170']}
+    profile: {src: p56-chimney, value: pipe-on-stack, ledger: ['hotchkiss-raw-clay#173']}
+    walls:
+      stack:
+        faces: [all]
+        z_from: {from: chimney-foot, source: {src: f247, drawn: "the brick stack from its foot", ledger: [hotchkiss-raw-clay#246]}}
+        z_to: {from: pipe-foot, source: {src: f247, drawn: "the brickwork's top, where the pipe stands", ledger: [hotchkiss-raw-clay#246]}}
+        layers:
+        - material: {status: printed, page: p.56, printed: The chimney was built with commercial firebricks, value: commercial
+              firebricks, ledger: ['hotchkiss-raw-clay#162']}
+          thickness: {not_given: {kind: not-printed, says: 'chimney''s thickness isn''t printed in the text'}}
+      pipe:
+        faces: [all]
+        z_from: {from: pipe-foot, source: {src: f247, drawn: "the pipe set on the brickwork", ledger: [hotchkiss-raw-clay#246]}}
+        z_to: {from: chimney.top, source: {src: f247, drawn: "the pipe's top is the chimney's", ledger: [hotchkiss-raw-clay#246]}}
+        layers:
+        - material: {status: printed, page: p.57, printed: a scavenged piece of hydraulic water pipe, value: a scavenged piece of
+              hydraulic water pipe, ledger: ['hotchkiss-raw-clay#163']}
+          thickness: {not_given: {kind: not-printed, says: "the pipe's wall isn't printed or seen, so the flue's inside
+                section isn't given"}, ledger: ['hotchkiss-raw-clay#172']}
+  holds-arches:
+    source: {status: printed, page: 'pp.55–56', printed: 'Each successive arch was strapped with rope to keep it from spreading
+        until the next arch below was finished to buttress the one above.', ledger: [hotchkiss-raw-clay#39]}
+    kind: restraint
+    holds: [roof-1, roof-2, roof-3, roof-4, roof-5, roof-6]
+    by: {status: printed, page: p.56, printed: next arch below was finished to buttress the one above, reason: "each arch
+        buttressed by the one below; rope straps while building only, no frame named", value: buttresses, ledger: ['hotchkiss-raw-clay#39']}
+  band-steel:
+    source: {src: f248, drawn: "a dark steel band wrapping the outside at the dome's base", findings: [g2-31], ledger: [hotchkiss-raw-clay#130]}
+    kind: restraint
+    holds: [firebox]
+    by: {src: f248, drawn: "the band round the dome's springing", value: iron-bands, ledger: ['hotchkiss-raw-clay#130']}
+    size: {src: s248, reason: "the band's height scaled on the bricks (§9.6), in words: a restraint's size is words",
+      value: a steel band 1¼–3¼ in tall, ledger: [hotchkiss-raw-clay#232]}
+  brace:
+    source: {status: printed, page: p.57, figure: Fig 2-46, printed: The firebox dome with bracing., ledger: [hotchkiss-raw-clay#238]}
+    kind: restraint
+    holds: [firebox]
+    by: {src: f246, drawn: "a diagonal brace at the front's right end", value: bracing, ledger: ['hotchkiss-raw-clay#132']}
+  fuel:
+    source: {src: f249, drawn: "split wood piled on the ground before the stokers", ledger: [hotchkiss-raw-clay#239]}
+    kind: fuel
+    fuel: {src: f249, drawn: "a heap of long split sticks on the floor in the foreground, up to the two stokers' feet, behind
+        them as they face the kiln wall; whether the standing stoker holds a stick is uncertain (B4-01)", value: wood,
+      ledger: ['hotchkiss-raw-clay#178', 'hotchkiss-raw-clay#179']}
+    burns_in: [firebox, chamber-2, chamber-3, chamber-4, chamber-5, chamber-6]
+    species: {not_given: {kind: not-printed, says: "the wood isn't named"}, ledger: ['hotchkiss-raw-clay#180']}
+firing:
+  draft:
+    kinds: [cross, climbing]
+    source: {src: f247, drawn: "six chambers built down a slope, the firebox at the foot and the chimney at the upper end:
+        the draft through the row and up it", ledger: ['hotchkiss-raw-clay#201', 'hotchkiss-raw-clay#202']}
+  atmosphere: {not_given: {kind: not-printed, says: "the book says nothing of it"}, ledger: ['hotchkiss-raw-clay#206']}
+  stages:
+    firebox-stage:
+      brings_up: [chamber-1]
+      fires: [firebox]
+      field_sources: {fires: {status: printed, page: p.57, figure: Fig 2-48, printed: Firebox firing, ledger: ['hotchkiss-raw-clay#197']}}
+      stoked_through: [firebox-front-holes]
+      says: the main firebox fired
+      source: {status: printed, page: p.57, figure: Fig 2-48, printed: "Firebox firing, May '97.", ledger: ['hotchkiss-raw-clay#197']}
+    side-stoking:
+      after: firebox-stage
+      brings_up: [chamber-2, chamber-3, chamber-4, chamber-5, chamber-6]
+      fires_one_of: [chamber-2, chamber-3, chamber-4, chamber-5, chamber-6]
+      stoked_through: [stoke-2-l, stoke-2-r, stoke-3-l, stoke-3-r, stoke-4-l, stoke-4-r, stoke-5-l, stoke-5-r, stoke-6-l,
+        stoke-6-r]
+      says: the upper chambers side-stoked, one chamber at a time, in an order not printed
+      source: {status: printed, page: p.57, figure: Fig 2-49, printed: 'Side stoking of the upper chambers, one chamber at a
+          time.', ledger: ['hotchkiss-raw-clay#198']}
+  targets:
+    chamber-1: {zone: chamber-1, cone: {not_given: {kind: not-printed, says: "the book gives no cone or temperature;
+            another kiln's cone isn't borrowed (A6)"}, ledger: ['hotchkiss-raw-clay#194']}}
+  settings:
+    chamber-1: {chamber: chamber-1, mass: {not_given: {kind: not-printed, says: "no ware load is printed"}, ledger: ['hotchkiss-raw-clay#187']}}
+    chamber-2: {chamber: chamber-2, mass: {not_given: {kind: not-printed, says: "the second's load isn't printed"}, ledger: [
+          'hotchkiss-raw-clay#188']}}
+    chamber-3: {chamber: chamber-3, mass: {not_given: {kind: not-printed, says: "the third's load isn't printed"}, ledger: [
+          'hotchkiss-raw-clay#189']}}
+    chamber-4: {chamber: chamber-4, mass: {not_given: {kind: not-printed, says: "the fourth's load isn't printed"}, ledger: [
+          'hotchkiss-raw-clay#190']}}
+    chamber-5: {chamber: chamber-5, mass: {not_given: {kind: not-printed, says: "the fifth's load isn't printed"}, ledger: [
+          'hotchkiss-raw-clay#191']}}
+    chamber-6: {chamber: chamber-6, mass: {not_given: {kind: not-printed, says: "the sixth's load isn't printed"}, ledger: [
+          'hotchkiss-raw-clay#192']}}
+  observations:
+    first-firing:
+      about: [chamber-1, chamber-2, chamber-3, chamber-4, chamber-5, chamber-6]
+      says: {status: printed, page: p.57, printed: 'Caution must be taken in the initial firing so as not to blow out the
+          blocks from a rapid temperature increase.', value: 'Caution must be taken in the initial firing so as not to blow out
+          the blocks from a rapid temperature increase.', ledger: ['hotchkiss-raw-clay#203']}
+    building:
+      about: [chamber-6, chamber-5, roof-6, roof-5]
+      says: {status: printed, page: 'pp.55–56', printed: 'At the same time as the arch in chamber 6 was being laid, the lower
+          5th chamber front wall was begun and so on down to the first chamber.', value: 'chamber 6 first and down to the
+          first; the front and back walls, then the arch form, the side walls bricked in last', ledger: ['hotchkiss-raw-clay#204']}
+    drying:
+      about: [chamber-1, chamber-2, chamber-3, chamber-4, chamber-5, chamber-6]
+      says: {status: printed, page: p.56, printed: 'As each chamber was finished, a fire was started inside to dry it out,
+          while the two upper chambers were fired to bisque temperature before the rest of the kiln was finished.', value: 'as
+          each chamber was finished, a fire was started inside to dry it out, while the two upper chambers were fired to
+          bisque temperature before the rest of the kiln was finished', ledger: ['hotchkiss-raw-clay#205']}
+    still-firing:
+      about: [chamber-1, chamber-6]
+      says: {status: printed, page: p.33, printed: "It's worth noting that [Ri]chard's chamber kiln is still firing after 30
+          years.", value: still firing after 30 years, ledger: ['hotchkiss-raw-clay#2']}
+    still-fired:
+      about: [chamber-1, chamber-6]
+      says: {status: printed, page: p.57, printed: The kiln is still being fired to this day by Richard Hotchkiss and Tom Orr.,
+        value: still being fired to this day by Richard Hotchkiss and Tom Orr, ledger: ['hotchkiss-raw-clay#3']}
+questions:
+  inside-sizes: {ask: "p.56 gives the average chamber as 5 x 5 x 6 ft. Are the 5 ft inside sizes, or over the walls?", chooses: [
+      chamber-1.length#inside, chamber-1.length#outside], meanwhile: "the length read inside; the width not stated, the band
+      from inside to over the side walls", record: the owner's copy}
+  widths: {ask: "Fig 2-40's arch form runs 55–58 in across the row; p.56's average chamber is 5 ft across. Which chamber
+      does Fig 2-40 show, and is the 5 ft inside or over the side walls?", chooses: [chamber-1.width#p56, chamber-1.width#fig-2-40],
+    meanwhile: "the printed average, its faces not stated", record: the owner's copy}
+  fifth: {ask: "Fig 2-45 scales the fifth chamber 49–57 in along the draft; p.56's average is 5 ft. Which is the fifth's?",
+    chooses: [chamber-5.length#p56, chamber-5.length#fig-2-45], meanwhile: the printed average, record: the owner's copy}
+  pitch: {ask: "Fig 2-45's crowns stand 61–73 in (the 5th from the 4th) and 73–85 in (the 6th from the 5th) apart; the 5 ft
+      chambers and their 10 in walls give 70 in. Which places the chambers along the row?", chooses: [chamber-6.x_from.by#walls,
+      chamber-6.x_from.by#fig-2-45], meanwhile: "the chambers one behind the other, their printed sizes and walls", record: the
+      owner's copy}
+  springline: {ask: "The arch's springline: the crown less a semicircle's rise, or Fig 2-40's form turning vertical 19–22 in
+      above its floor (which chamber isn't said)?", chooses: [roof-1.springings.front.z.by#derived, roof-1.springings.front.z.by#fig-2-40],
+    meanwhile: the crown less the rise, record: the owner's copy}
+  side-holes: {ask: "Figs 2-44 and 2-49 (pp.56–57): the side stoke hole is a gable 6¼–7½ × 12½–14½ in (Fig 2-44), 5–6 in
+      wide (Fig 2-49's stoked hole), or 8½–10 × 8–9½ in (its second hole). Which is a chamber's side stoke hole, and how many
+      are there a side?", chooses: [stoke-2-l.width#fig-2-44, stoke-2-l.width#fig-2-49-stoked, stoke-2-l.width#fig-2-49-square],
+    meanwhile: "Fig 2-44's gable; the count not given", record: the owner's copy, findings: [g2-34]}
+  chimney-foot: {ask: "Fig 2-47 hides the chimney's foot. Does it stand at the sixth chamber's floor or a step higher?",
+    chooses: [chimney-foot.at.by#sixth-floor, chimney-foot.at.by#one-higher], meanwhile: "at the sixth chamber's floor, 75–95
+      in over the first chamber's", record: the owner's copy, findings: [g2-33]}
+  firebox-plan: {ask: "Is the main firebox round under its dome, as its curving front suggests, or a square box?", chooses: [
+      firebox.plan#round, firebox.plan#square], meanwhile: "round, its inside 42–52 in", record: the owner's copy, findings: [
+      g2-31]}
+  slots-end: {ask: "Fig 2-40 measures the slots from the arch form's end board: 10–15, 22–30, 36–44 and 50–59 in. At which
+      end of the wall between the chambers does the board stand, the left or the right?", chooses: [slots-1-2.pattern.first#board-left,
+      slots-1-2.pattern.first#board-right], meanwhile: "none taken: the slots' place across the wall stays open", record: the
+      owner's copy}
+gaps:
+- what: the upper chambers' side-stoking channels
+  kind: not-printed
+  says: "p.205 lays channel bricks 9 in from the front wall 'In a chamber without a sunken firebox' of another kiln (Fig
+    8-16); no channel is shown in Hotchkiss's chambers 2 to 6, so the rule's condition isn't shown met (R4-1): the
+    channels aren't given, the wood burning in the side-stoked chambers"
+  source: {status: inferred, page: p.205, evidence: ['hotchkiss-raw-clay#156'], reason: "the rule's condition not shown met
+      for this kiln", ledger: ['hotchkiss-raw-clay#156', 'hotchkiss-raw-clay#157', 'hotchkiss-raw-clay#158', 'hotchkiss-raw-clay#159']}
+- {what: "the main firebox's lower front: its ash pit, fire mouth or air inlet, and a grate", role: air-inlet, kind: hidden,
+  says: "hidden by loose brick in both photos; no ash pit, grate, fire mouth or separate air inlet can be made out", source: {
+    src: f248, drawn: "the lower front behind stacked loose bricks", ledger: ['hotchkiss-raw-clay#149', 'hotchkiss-raw-clay#150',
+      'hotchkiss-raw-clay#151']}}
+- {what: "the first chamber's inlets from the firebox, and the sixth chamber's exit into the chimney", kind: not-drawn, source: {
+    src: f247, drawn: "neither is seen in the photos", ledger: ['hotchkiss-raw-clay#155', 'hotchkiss-raw-clay#175']}}
+- {what: "the firing's time and its wood", kind: not-printed, source: {status: printed, page: p.57, printed: "Firebox firing,
+      May '97", reason: "the firing is shown, not told", ledger: ['hotchkiss-raw-clay#195', 'hotchkiss-raw-clay#196']}}
+- {what: "the spy holes of the chambers but the sixth's four", role: spy-hole, kind: not-printed, says: "stoke holes and spy
+    holes on both sides (p.56); how many and where isn't printed", source: {src: p56-sides, ledger: ['hotchkiss-raw-clay#303']}}
+- {what: a damper, kind: not-printed, says: not described, source: {src: p56-chimney, reason: "the chimney is described, no
+      damper", ledger: ['hotchkiss-raw-clay#176']}}
+- {what: "the setting: its furniture and ware", kind: not-printed, says: "the book describes none", source: {src: p56-size,
+    reason: "only the chambers' average size is printed", ledger: ['hotchkiss-raw-clay#193']}}
+- {what: "the chimney's foot as seen", kind: hidden, says: "hidden by the near vault, the people and the scaffold; its
+    level is the datum's readings", source: {src: f247, drawn: "the chimney's foot behind the row's upper end", ledger: [
+      'hotchkiss-raw-clay#166']}}
+not_modelled:
+- fact: "the average chamber's 6 ft read to the springline, the crown a semicircle's rise above it"
+  why: "the owner (2026-11-27, six-feet, P5-p2-01): the 6 ft is to the crown (72 in)"
+  limit: none
+  source: {src: p56-size, ledger: ['hotchkiss-raw-clay#272']}
+- fact: "the average chamber's box, 5 × 5 × 6 ft, 150 ft³ (p.56)"
+  why: "worked from the three printed sizes, which the design holds; a chamber's volume field holds a printed volume"
+  limit: none
+  source: {src: p56-size, ledger: ['hotchkiss-raw-clay#19']}
+- fact: "each arch's span between the front and back walls, the chamber's 5 ft length"
+  why: "a vault spanning along springs across its chamber's length, which the design holds; no field holds the span apart"
+  limit: none
+  source: {src: p56-size, ledger: ['hotchkiss-raw-clay#30']}
+- fact: "the arch ring 7¾–10 in at the 5th's haunch, against 10¾–12½ in at its crown (Fig 2-45)"
+  why: "a roof's lining thickness may vary along z, but the haunch's height on the arch isn't measured"
+  limit: none
+  source: {src: s245, reason: "the ring at the haunch", ledger: ['hotchkiss-raw-clay#34']}
+- fact: "the arch blocks shaped with an axe to follow the arch form and to make the key-block row (p.55)"
+  why: "the arch's construction is entered as raw blocks; how its blocks were shaped has no field"
+  limit: format
+  probe: parts.Layer.construction is one word of a closed list
+  source: {status: printed, page: p.55, printed: 'they could be readily shaped by an axe to follow the curve of the arch form
+      and to make the key-block row', ledger: ['hotchkiss-raw-clay#38']}
+- fact: "which chamber and which wall Fig 2-40 shows: not said"
+  why: "the figure's wall is taken for every wall between (slots-2-3's inference); which wall a figure shows has no field"
+  limit: none
+  source: {src: f240, ledger: ['hotchkiss-raw-clay#60']}
+- fact: "which end of the wall the arch form's end board stands at, and the second to fourth slots' own places from it:
+    22–30, 36–44 and 50–59 in (Fig 2-40)"
+  why: "which end isn't said: the row's first is entered as two readings, one from each end, none taken (the question
+    slots-end); the row's 14 in pitch places the other three from the first, 24–29, 38–43 and 52–57 in, each within its own
+    scaled place"
+  limit: none
+  source: {src: s240, reason: "the four slots from the end board", ledger: ['hotchkiss-raw-clay#72', 'hotchkiss-raw-clay#73',
+      'hotchkiss-raw-clay#74', 'hotchkiss-raw-clay#75']}
+- fact: "the piers 8.8–9.9 in along the wall (Fig 2-40)"
+  why: "the piers are the gaps between the slots, the pitch less a slot's width, which the design holds"
+  limit: none
+  source: {src: s240, reason: "the piers' front faces", ledger: ['hotchkiss-raw-clay#76']}
+- fact: "the slots' area, 300–420 in² in all (Fig 2-40)"
+  why: "a sum worked from the members' sizes, which the design holds; an opening's total_area holds a printed area"
+  limit: none
+  source: {src: s240, reason: "16½–19½ in of slot width", ledger: ['hotchkiss-raw-clay#77']}
+- fact: "the gable head's lean, about 52° to level (Fig 2-44)"
+  why: "worked from the head's rise and the hole's width, which the design holds; no field holds a head's angle"
+  limit: none
+  source: {src: s244, reason: "the two leaned blocks", ledger: ['hotchkiss-raw-clay#91']}
+- fact: "Fig 2-44's sill, at least 13–15 in above the lowest block seen"
+  why: "the ground isn't shown, so the sill has no datum in the frame"
+  limit: none
+  source: {src: s244, reason: "over the lowest block seen", ledger: ['hotchkiss-raw-clay#92']}
+- fact: "the spy holes' two pairs about five courses apart (Fig 2-45)"
+  why: "a pattern in a side wall's plane (pairs across and courses up) has no field: a grid runs in plan"
+  limit: format
+  probe: parts.Grid lays members along x and y
+  source: {src: f245, ledger: ['hotchkiss-raw-clay#106']}
+- fact: "the steel band 1¼–3¼ in tall (Fig 2-48)"
+  why: "a restraint's size is words, so the band's height is held only in them"
+  limit: format
+  probe: parts.Restraint.size is Txt
+  source: {src: s248, reason: "the band's height", ledger: ['hotchkiss-raw-clay#131']}
+- fact: "the front air while side stoking: the owner's instruction to report the result open, partly open and closed"
+  why: "the firebox's mouth and air inlet are hidden (gaps), so no opening carries the states"
+  limit: none
+  source: {status: owner, owner: {record: 11-17-26-inputs.md §2, date: 2026-11-17, words: "Where the book is silent, report
+        the result for each state", kind: instruction}, ledger: ['hotchkiss-raw-clay#152']}
+- fact: "the chimney's top over the first chamber's floor, 36¼–39½ ft"
+  why: "worked from the stack's printed 30 ft and its foot's two readings, which the design holds"
+  limit: none
+  source: {src: p56-chimney, ledger: ['hotchkiss-raw-clay#168']}
+- fact: "the sixth chamber's floor 75–95 in over the first's, five steps of 15–19 in"
+  why: "worked from the five floors' steps, which the design holds; no field holds their sum"
+  limit: none
+  source: {src: s245, reason: "the crowns' steps", ledger: ['hotchkiss-raw-clay#13']}
+- fact: "the chimney's foot 75–114 in over the first chamber's floor: at the sixth's floor or a step higher"
+  why: "worked from the floors' steps and the foot's two readings, which the design holds; no field holds the sum"
+  limit: none
+  source: {src: f247, drawn: "the chimney at the row's upper end, its foot hidden", ledger: ['hotchkiss-raw-clay#167']}
+- fact: "the fuel isn't named in the text; the captions show firebox firing and side stoking (p.57)"
+  why: "the wood is entered from Fig 2-49's photo; that the text doesn't name it has no field"
+  limit: none
+  source: {status: printed, page: p.57, figure: Fig 2-49, printed: Side stoking of the upper chambers, ledger: ['hotchkiss-raw-clay#177']}
+- fact: "the wood's moisture as fired (8.8–25 %, wet basis), its net heating value oven-dry (17.6–19.31 MJ/kg) and its
+    carbon, hydrogen, oxygen and ash on the dry basis"
+  why: "research values, not the book's: properties nobody states come from a fuel library entry, cited, never copied into
+    the design (B1); no library entry for this wood is cited yet"
+  limit: none
+  source: {status: assumed, rule: {key: fuel-research, meets: 'a wood fired dry to wood stored several years', on: [fuel]},
+    ledger: ['hotchkiss-raw-clay#181', 'hotchkiss-raw-clay#182', 'hotchkiss-raw-clay#183', 'hotchkiss-raw-clay#184', 'hotchkiss-raw-clay#185',
+      'hotchkiss-raw-clay#186']}
+- fact: "the order of the side stoking: not printed (p.57: one chamber at a time)"
+  why: "the stage fires one of the side-stoked chambers at a time, the book not saying which (fires_one_of); the order
+    has no field of its own to be not given"
+  limit: none
+  source: {status: printed, page: p.57, figure: Fig 2-49, printed: one chamber at a time, ledger: ['hotchkiss-raw-clay#199']}

@@ -1,0 +1,195 @@
+# A cone 10 propane cross-draft with a cast sprung arch: an example a user starts from, in the design
+# format of ADR 0018 (user mode). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/example-gas-crossdraft.tsv, each value citing its row: venturi burners firing through
+# ports in the door bricked up in the front wall for each firing; the exit flue at the back. Its sizes,
+# walls and floor are starting values for the user to change, not from a source (g8-37); the arch's
+# cast layer is p.40's least for a kiln over 9 cu ft (g8-3); its site is the author's, borrowed
+# (g8-26); the cylinders and the exit flue are the tool's to find (A5). Comments are pointers only.
+schema: 2
+name: Gas cross-draft, cone 10
+mode: user
+frame:
+  origin: on the centre line, at the inside face of the front wall (the door's), at the floor's top
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: the bricked door, the burners firing through ports in it
+  front_is: firing-end
+sources:
+  start:
+    status: proposed
+    run: 'the example''s starting values, written for the user to change: a starting size, not from a source'
+    findings: [g8-37]
+answers:
+  flue-ratio: {record: '10-29-26.md, the user''s guidance', date: 2026-10-29, words: 'A gas kiln''s inlet (burner
+      port) and outlet (exit flue) areas are about 1:1 (p.151, p.78, p.236, p.174)', kind: instruction}
+rules:
+  p40-cast:
+    page: p.40
+    words: 'If a kiln is greater than 9cu. ft (0.25cu. m), whether catenary arch or sprung arch, the thickness of
+      the catenary or arch should be increased to at least 4½in. (11.5cm) to ensure proper strength and
+      structural support.'
+    condition: a catenary or sprung arch on a kiln greater than 9 cu ft
+datums:
+  floor: {axis: z, is: the floor's top, at: origin}
+  springline:
+    axis: z
+    is: the arch's springing on the side walls
+    at: {from: floor, by: {src: start, value: 40 in, ledger: ['example-gas-crossdraft#4']}}
+parts:
+  chamber:
+    says: the ware chamber, from the burners at the front to the flue at the back
+    kind: chamber
+    plan: rectangle
+    length: {src: start, value: 48 in, faces: inside, ledger: ['example-gas-crossdraft#3']}
+    width: {src: start, value: 28 in, faces: inside, ledger: ['example-gas-crossdraft#2']}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: what the kiln stands on isn't given}
+      lining:
+        layers:
+        - material: {src: start, value: ifb-jm26, ledger: ['example-gas-crossdraft#16']}
+          library: {src: start, value: ifb-jm26, ledger: ['example-gas-crossdraft#16']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-gas-crossdraft#17']}
+        - material: {src: start, value: ifb-k23, ledger: ['example-gas-crossdraft#18']}
+          library: {src: start, value: ifb-k23, ledger: ['example-gas-crossdraft#18']}
+          thickness: {src: start, value: 2.5 in, ledger: ['example-gas-crossdraft#19']}
+    walls:
+      all:
+        faces: [all]
+        layers:
+        - material: {src: start, value: ifb-jm26, ledger: ['example-gas-crossdraft#10']}
+          library: {src: start, value: ifb-jm26, ledger: ['example-gas-crossdraft#10']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-gas-crossdraft#11']}
+        - material: {src: start, value: ifb-k23, ledger: ['example-gas-crossdraft#12']}
+          library: {src: start, value: ifb-k23, ledger: ['example-gas-crossdraft#12']}
+          thickness: {src: start, value: 2.5 in, ledger: ['example-gas-crossdraft#13']}
+        - material: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-gas-crossdraft#14']}
+          library: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-gas-crossdraft#14']}
+          thickness: {src: start, value: 1 in, ledger: ['example-gas-crossdraft#15']}
+  roof:
+    says: the cast sprung arch, springing from the side walls, a 60° arch over the 28 in span
+    kind: roof
+    over: [chamber]
+    form: {status: user, value: vault, ledger: ['example-gas-crossdraft#5']}
+    profile:
+      name: {status: user, value: circular-segment, ledger: ['example-gas-crossdraft#6']}
+      angle: 60 degree
+    spans: across
+    springings:
+      left: {face: left, z: springline}
+      right: {face: right, z: springline}
+    rise:
+      derive:
+        expr: w * (1 - sqrt(3) / 2)
+        inputs: {w: chamber.width}
+        rule: 'a 60° arch''s radius is its span, its rise the span less half the span''s √3: Olsen''s 60° arch,
+          1.608 in a foot of span (p.53, p.296)'
+      ledger: ['example-gas-crossdraft#7']
+    lining:
+      layers:
+      - material: {status: user, value: kast-o-lite-30-li-plus, ledger: ['example-gas-crossdraft#20']}
+        library: {status: user, value: kast-o-lite-30-li-plus, ledger: ['example-gas-crossdraft#20']}
+        thickness:
+          status: assumed
+          rule: {key: p40-cast, meets: 'a cast sprung arch on a kiln of about 33 cu ft, over 9 cu ft'}
+          findings: [g8-3]
+          ledger: ['example-gas-crossdraft#21']
+          value: 4.5 in
+        construction: cast
+      - material: {status: user, value: kaowool-blanket-8pcf, ledger: ['example-gas-crossdraft#22']}
+        library: {status: user, value: kaowool-blanket-8pcf, ledger: ['example-gas-crossdraft#22']}
+        thickness: {status: user, value: 2 in, ledger: ['example-gas-crossdraft#23']}
+  door:
+    says: the door in the front wall, bricked up for each firing
+    kind: opening
+    role: {status: user, value: door, ledger: ['example-gas-crossdraft#8']}
+    in:
+      part: chamber
+      face: front
+      field_sources:
+        face: {status: user, ledger: ['example-gas-crossdraft#9', 'example-gas-crossdraft#26']}
+    closure: bricked
+  burner-ports:
+    says: the burners' ports in the door's bricking, not placed (the tool places them, a course up)
+    source: {status: user, findings: [g8-38]}
+    kind: opening
+    role: burner-port
+    in: {part: door, face: bricking}
+  burners:
+    says: venturi burners firing through the ports in the door
+    kind: burners
+    fires: chamber
+    type: {status: user, value: venturi, ledger: ['example-gas-crossdraft#25']}
+    ports: [burner-ports]
+    fuel: propane
+    supply: cylinders
+  propane:
+    says: the burners' gas, propane
+    kind: fuel
+    fuel: {status: inferred, evidence: ['example-gas-crossdraft#27', 'example-gas-crossdraft#34'], value: propane,
+      ledger: ['example-gas-crossdraft#37']}
+    burns_in: [chamber]
+  cylinders:
+    says: propane cylinders, as many as the tool's supply check finds
+    kind: gas-supply
+    form: {status: user, value: cylinders, ledger: ['example-gas-crossdraft#27']}
+    fuel: propane
+    count:
+      solve:
+        rule: 'the tool''s propane supply check: cylinders added until their vaporisation keeps up with the
+          burners'' peak demand on the site''s coldest firing day'
+        on: [site.coldest]
+        until: the cold-day check passes
+      ledger: ['example-gas-crossdraft#28']
+  exit-flue:
+    says: the exit flue in the back wall, sized by the tool
+    kind: opening
+    role: exit-flue
+    in:
+      part: chamber
+      face: back
+      field_sources:
+        face: {status: user, ledger: ['example-gas-crossdraft#31']}
+    area:
+      solve:
+        rule: the exit flue's area about 1:1 with the burner ports' (Olsen p.151, p.236)
+        page: p.151, p.236
+        on: [burners.count]
+        owner: flue-ratio
+  shell:
+    kind: shell
+    covers: [chamber, roof]
+    finish: {status: user, value: painted, ledger: ['example-gas-crossdraft#24']}
+firing:
+  draft:
+    kinds: [cross]
+    field_sources:
+      kinds: {status: user, ledger: ['example-gas-crossdraft#30']}
+  atmosphere: {status: user, value: reduction, ledger: ['example-gas-crossdraft#29']}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: user, value: '10', ledger: ['example-gas-crossdraft#1']}
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'the site''s usual air temperature isn''t recorded: the schema''s 70 °F
+        applies meanwhile'}
+    findings: [g8-26]
+    ledger: ['example-gas-crossdraft#32']
+  coldest:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.coldest, value: 20 °F, why: 'the author''s site, attributed
+        (g8-26): the owner''s coldest firing day for his own kiln'}
+    findings: [g8-26]
+    ledger: ['example-gas-crossdraft#33']
+    value: 20 °F
+  propane_price:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.propane_price, value: 3.5 $ / gal, why: 'the author''s site,
+        attributed (g8-26): the owner''s propane price for his own kiln'}
+    findings: [g8-26]
+    ledger: ['example-gas-crossdraft#34']
+    value: 3.5 $ / gal

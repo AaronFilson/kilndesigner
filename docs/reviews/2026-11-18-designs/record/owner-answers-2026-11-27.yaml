@@ -1,0 +1,747 @@
+# The owner's answers of 2026-11-27, asked one at a time after Phase 5's adjudications.
+# Each entry: the question as asked, the owner's words verbatim, and what the fix pass does.
+answers:
+  - kiln: bowen-mountain
+    questions: [g6-26, g6-28, g6-29, P5-c3b (critical, the fuel)]
+    asked: >-
+      Which firebox should the reference design be: Fig 4-153's gas firebox (detail 1), the
+      oil drip and wood kiln shown built (p.127, Figs 4-154, 4-155), or both with neither taken?
+    owner: >-
+      It was first built and used as oil drip plus wood side stoked. Olsen says the design
+      works on gas and wood too. Since he has built hundreds of kilns, I will take that as a
+      built design. Use each of the drawings on page 127 as a drop in option for the main kiln,
+      or have them as three kilns, which ever helps the new design system most.
+    fix: >-
+      Each of p.127's firebox drawings (Fig 4-153's details) is a built option of the one
+      kiln, its status resting on this answer. The as-built oil drip with side-stoked wood is
+      the kiln photographed; gas and wood are Olsen's stated alternatives. Whether as variants
+      of one design or as three designs is the fix pass's choice, by what the format serves best.
+  - kiln: [church-skaelskor, fireworks-edmonton]
+    questions: [oq-13, g4-1, g4-8, P5-p3-02, P5-c2b (crowns)]
+    asked: >-
+      Which crown heights stand: p.183's "3½ to 4½ft (107 to 137cm) tall to the vertex of the
+      ceiling" for "both kilns", the owner's 2026-10-31 starting heights (about 5 ft and 6 ft),
+      or both readings with neither taken?
+    owner: "p.183's 3½–4½ ft for both"
+    fix: >-
+      Church and Fireworks take p.183's 42-54 in to the vertex, status owner (resting on p.183
+      as printed, applied to both by this answer). The 2026-10-31 starting heights are dropped.
+  - kiln: hotchkiss-raw-clay
+    questions: [six-feet, P5-p2-01]
+    asked: Is p.56's "5 x 5 x 6ft ... 180cm tall" measured to the arch's crown or its springline?
+    owner: "To the crown (72 in)"
+    fix: >-
+      roof-1.z_crown takes the crown reading, 72 in, status owner; the springline reading
+      is dropped and the question six-feet closed. Chambers 2-6 inherit it as now.
+  - kiln: kahler-salt
+    questions: [P5-p3-04]
+    asked: >-
+      Fig 5-18: in the owner's printed copy, does the clipped label on the bar through the
+      back shell read DAMPER?
+    owner: "Yes, it reads DAMPER (read in the printed copy)"
+    fix: >-
+      A damper at the bar's place, status drawing, its label read by the owner in the printed
+      copy. Ledger row 128 ("a damper, not given") changes accordingly. The right-edge labels
+      (P5-p3-05) were not read; they stay recorded as illegible in the scan.
+  - kiln: kaneko-car
+    questions: [P5-p3-10]
+    asked: Is p.171's "8ft (244cm) tall" measured to the arch's springline or its crown?
+    owner: "To the springline"
+    fix: The springline at 8 ft, status owner (resting on p.171); the crown reading is dropped.
+  - kiln: fireworks-edmonton
+    questions: [B7-21, P5-c2b (9 ft)]
+    asked: >-
+      Is the fire zone 9 ft "in both directions" (p.183) or 9 ft on a diagonal (Fig 7-2's
+      "DIAGONAL 9'")?
+    owner: "9 ft across, both directions"
+    fix: >-
+      The zone is 9 x 9 ft, status owner (resting on p.183's text); Fig 7-2 is scaled on 9 ft
+      across. The diagonal readings (the d/sqrt 2 band and B7-25 to B7-30's on-diagonal values)
+      are dropped; the across values stand.
+  - kiln: fireworks-edmonton
+    questions: [P5-c2b (roof form)]
+    asked: >-
+      Model the roof as Fig 7-1's two crossing vaults, or as the one cast "dome" pp.186-187
+      describe casting over a dirt form?
+    owner: "Two crossing vaults"
+    fix: >-
+      The two crossing vaults stay, status owner on the form; pp.186-187's casting over a dirt
+      form is how they are built, recorded as construction. No cast-dome variant.
+  - kiln: falcone-pompeii
+    questions: [P5-c2b-37]
+    asked: Is p.160's chamber "79in. (2m) tall" measured to the vault's springing or its crown?
+    owner: "To the crown"
+    fix: >-
+      The crown at 79 in, status owner (resting on p.160); datums.springline is no longer 79 in
+      inferred, and the springing falls below by the vault's rise.
+  - kiln: ninodaguia
+    questions: [P5-c2b-29]
+    asked: >-
+      Fig 6-14's "FIREBOX 3'": from the firebox floor to the dome's springing, or to the dome's
+      underside at the crown?
+    owner: "To the crown's underside"
+    fix: >-
+      The pit floor is 3 ft below the dome's underside at the crown, status owner (resting on
+      Fig 6-14); the springing reading is dropped.
+  - kiln: ninodaguia
+    questions: [P5-c2b-32]
+    asked: p.156's "a very shallow rise to a 12in. (30.5cm) keystone" - the keystone's size or the rise?
+    owner: "The keystone is 12 in"
+    fix: >-
+      chamber.floor.keystone 12 in, status owner (resting on p.156). The rise is the scaled band
+      on the inset's 3½' (P5-c2b-30), naming its face; the 12 in is no longer the rise.
+  - kiln: ninodaguia
+    questions: [P5-c2b-35]
+    asked: p.157, "The kiln is fired with pine ..." - the word cut at the gutter?
+    owner: >-
+      Read in the printed copy: "The kiln is fired with pine bark. Needless to say, this kiln is
+      inadequate for a commercial operation; the potter told me he wanted a gas-tunnel kiln like
+      his neighbours."
+    fix: >-
+      fuel.species pine bark, printed (p.157, read by the owner in the printed copy); the flag is
+      cleared. The rest of the passage is an observation of the kiln (not for commercial work),
+      to record as such.
+  - kiln: kato-coal
+    questions: [P5-c2c-04]
+    asked: >-
+      Fig 5-4 section, the faded vertical dimension in the right inlet flue behind the bag wall:
+      what number does it print?
+    owner: '15" (read in the printed copy)'
+    fix: >-
+      The dimension enters as 15 in, printed (Fig 5-4, read by the owner in the printed copy).
+      It scales 17-21 in on the section, which is drawn at disagreeing scales (P5-c2c-17); record
+      that disagreement in book-disagreements.
+  - kiln: kato-coal
+    questions: [P5-c2c-02]
+    asked: >-
+      Fig 5-4 plan's 9" by the lower bag wall's end: the inlet flue's width (bag wall to long
+      wall), or the gap from the bag wall's end to the back wall? (Clarified: the design's 86 in
+      is its own sum, not printed.)
+    owner: >-
+      It is 9" from wall to bagwall. I do not see a figure with 86" but two with 6'6". [Then:]
+      Use the side view: The chamber is 6'6". The inlet comes up from the firebox via 9" gap
+      from wall to bagwall. The inlet is 15" tall at the top of the firebox. The bagwall is 36"
+      down to the floor, and has about 4-6" of height over the inlet, so fire is force straight
+      up along the wall there. The bagwall is most of the 7' side of the chamber. The width of
+      the arched inlet where it comes into the chamber is 4'.
+    fix: >-
+      Reading (a): the inlet flue is the 9 in gap between the chamber wall and the bag wall,
+      read on the side view, status owner. The owner's reading of the section also gives: the
+      inlet 15 in tall at the firebox's top (the faded number, above); the bag wall 36 in down
+      to the floor, rising about 4-6 in above the inlet; the bag wall running most of the 7 ft
+      side; the arched inlet 4 ft wide where it enters the chamber. Each enters with the owner's
+      words as its source. The fix pass checks each against the ledger rows and the 6'6",
+      and records in book-disagreements any that disagree with the plan's scale.
+  - kiln: kato-coal
+    questions: [P5-c2c-07]
+    asked: >-
+      Fig 5-4's "ARCHED" at the lower firebox: is its roof arched across, with the section's line
+      its length?
+    owner: >-
+      Arched is a vaulting from the whole width of the firebox to the inside edge of the chamber,
+      it is cone like.
+    fix: >-
+      Neither reading as asked: the "ARCHED" roof is a tapering vault, spanning the firebox's
+      whole width and narrowing to the inlet at the chamber's inside edge (cone-like), status
+      owner. With P5-c2c-02's answer, it narrows to the 4 ft arched inlet. The format may need a
+      tapering vault; if it has none, the fix pass records the gap.
+  - kiln: kato-coal
+    questions: [P5-c2c-17]
+    asked: >-
+      Fig 5-4's section is drawn at disagreeing scales (the 18" against the 36" and 6'6"); which
+      dimension should set its vertical scale?
+    owner: >-
+      the 18" on that part of the drawing is not to scale. The 18" is for sizing the exit flues.
+      The kiln can be constructed with the exit flues going down to ground level and filled with
+      dirt or ceramic rubble to constrict as needed.
+    fix: >-
+      The 18" is the exit flues' size, printed, and is not used as a scale (the owner). The
+      section is scaled on the 36" and 6'6", which agree; the disagreement is closed. The exit
+      flues may run down to ground level, filled with dirt or ceramic rubble to narrow them as
+      needed: a construction option, status owner.
+  - kiln: singh-coal
+    questions: [P5-c2c-24, P5-c2c-29]
+    asked: >-
+      p.133, "It is fired from four fireboxes in about ... hours": what number does the printed
+      copy print? (Also bears on Table 5-1's row "19": 18-19 h or 19-20 h?)
+    owner: "19. The 19-20 hours from the table is what to use"
+    fix: >-
+      p.133's number is 19, printed (read by the owner in the printed copy). Table 5-1's row
+      "19" runs 19-20 h (the owner), so the stages total 20 h; the 18-19 h reading is dropped.
+  - kiln: singh-coal
+    questions: [P5-c2c-27]
+    asked: Fig 5-10's right-edge labels (p.134), cut at the page edge in the scan?
+    owner: 'Liner wall 29" thick; arched over; stoke hole; ash pit & air supply'
+    fix: >-
+      Printed (Fig 5-10, read by the owner in the printed copy): "LINER WALL 29" THICK",
+      "ARCHED OVER", "STOKE HOLE", "ASH PIT & AIR SUPPLY". The liner wall's 29 in thickness and
+      the stoke hole's arched head enter as printed; the gap entry is cleared. The fix pass checks
+      the 29 in against the walls' present values.
+  - kiln: singh-coal
+    questions: [P5-c2c-26]
+    asked: Fig 5-10's "FLUE CHANNEL 24" X 16"" - which side runs across? (The plan draws about 17-19 in.)
+    owner: "24 in across, 16 in high"
+    fix: >-
+      channel.width 24 in, channel.height 16 in, status owner (resting on Fig 5-10's label).
+      The plan's scaled 17-19 in stays recorded beside it as the drawing's reading.
+  - kiln: singh-coal
+    questions: [P5-c2c-28]
+    asked: >-
+      p.133 gives about 385 cu ft; the drawn 7 ft chamber holds about 235. Which space does the
+      385 measure? (And does the printed copy show the cut digit?)
+    owner: "385cu. ft(11cu. m)"
+    fix: >-
+      The figure is 385 cu ft (11 cu m), printed, read by the owner in the printed copy; the cut
+      digit is settled. Which space it measures was not answered: the adjudicator's fix stands
+      (385 printed and 235 derived, none taken, with a book-disagreements entry).
+    followup: >-
+      The owner then asked for the math: do the drawing's dimensions make 385 as the interior,
+      the exterior, or nothing? Worked by scratch/singh-volume/volume.py on the ledger's sizes
+      (84 in across, 60 in to the springline, 24 in dome rise as a spherical cap; wall 12.5-15
+      in; ring 9-11 in; floor 9 in; collection 12 in; fireboxes 24 x 24 in, pits 36 in).
+      Inside 235.1 cu ft; with the fireboxes above the grate 264-270; with the collection
+      channel too 303-308; with the ash pits as well (every gas space) 351-356. Outside, the
+      whole shell 473-524; the walls alone to the springline 324-354. 11 cu m is 388 cu ft.
+      For 385 inside, the chamber would need about 108 in across (drawn 84) or about 107 in to
+      the springline (drawn 60). The one near value, 386 (the outside cylinder from the
+      floor's underside to the springline on a 13.5 in wall), leaves out the dome and is taken
+      as coincidence.
+    result: >-
+      Nothing: no space the drawing gives makes 385. The volume carries 385 printed (owner's
+      copy) and 235 derived from the drawing as the chamber's inside, none taken; the
+      book-disagreements entry records that p.133's 385 cu ft disagrees with Figs 5-10 and 5-11,
+      with these numbers as its working.
+  - kiln: singh-coal
+    questions: [P5-c2c-40]
+    asked: >-
+      Table 5-1's "brick up fire mouth": a larger mouth bricked down to the 15 x 13 in stoking
+      hole, or the stoking hole itself?
+    owner: >-
+      bricks are added to the air inlet and ash pit hole. Unknown if stoke holes are bricked or
+      covered, allow for modeling all variations.
+    fix: >-
+      "brick up fire mouth" closes the air inlet and ash-pit hole with bricks, status owner. The
+      stoke holes' state is not given: the design carries every variation (open, bricked,
+      covered) as options, none taken, so a user can model each. The inference from "fire mouth"
+      to the stoke holes is removed.
+  - kiln: [olsen-kit-16, olsen-kit-24, olsen-kit-50, olsen-kit-100]
+    questions: [P5-c3a-05]
+    asked: >-
+      Does p.170's cube (height equals width) apply to the stacking space or to the chamber, and
+      is a kit's depth equal to its width?
+    owner: "the rule applies to both"
+    fix: >-
+      Height equals width holds for the stacking space and for the chamber alike, status owner
+      (resting on p.170 and p.171). Depth was not answered: it stays not given (p.170, "the
+      length can be any dimension"), with length = width kept only as a reading, none taken.
+  - kiln: olsen-kit-16
+    questions: [P5-c3a-23]
+    asked: Is p.170's "a 25% height increase over the width" on the chamber, the stacking space, or both?
+    owner: "Both, like the cube"
+    fix: The 16's stacking space and chamber are each 25 % taller than wide, status owner (p.170).
+  - kiln: [olsen-kit-16, olsen-kit-50, olsen-kit-100]
+    questions: [P5-c3a-20]
+    asked: Which gas do the 16, 50 and 100 kits burn, natural gas or propane (p.170 names both)?
+    owner: >-
+      it does not matter, they work on anything. The customer decides. There is a whole chapter
+      on firing systems, and there is info on butane and producer gas too. Any gas will work.
+    fix: >-
+      The gas is the user's choice, not a fact of the kit: an input, with the gases the book's
+      firing-systems chapter covers (natural gas, propane, butane, producer gas) as the
+      choices, each resting on its page. The supply and its price follow the gas chosen
+      (input_if, as template-gas-chambers). No gas is taken in the reference design. General rule
+      from this answer: a gas-fired design's gas is the customer's choice unless the book ties
+      the kiln to one.
+  - kiln: olsen-kit-50
+    questions: [P5-c3a-26]
+    asked: >-
+      Fig 6-61: is the 50's opening a door in a front wall, or the chamber's whole arched end
+      (as Fig 6-62, captioned an Olsen 36, shows)?
+    owner: >-
+      The Olsen 50 car kiln in figure 6-61 has the car inside the kiln. The door swings. 6-62 is
+      a different kiln, with a person loading it. 6-62 is the Olsen 36 car kiln, with door open.
+    fix: >-
+      Fig 6-61 shows the 50 with its car inside and a swinging (hinged) door, status owner. Fig
+      6-62 is the Olsen 36 car kiln, not the 50: it is not evidence for the 50 (no caption
+      conflict to record; at most a note that it shows a sibling kit). The door stays a door,
+      hinged; its size stays as scaled (drawing).
+  - kiln: olsen-crossdraft-36
+    questions: [P5-c3a-30]
+    asked: >-
+      (First asked as "is the arch on top of the cube or within its height"; the owner asked for
+      it with a page.) p.226 gives only "a small cross-draught dense brick kiln of about 36 cu.
+      ft."; the design makes it p.74's cube with Bowen's sprung arch. Does the 36 cu ft include
+      the space under the arch?
+    owner: "Includes the arch"
+    fix: >-
+      The 36 cu ft is the whole inside, the arch's space included, status owner (resting on
+      p.226); the springline falls below the cube's top by what the arch's space takes. The
+      on-top reading is dropped.
+  - kiln: [updraft-test-1, updraft-test-2, updraft-test-3, updraft-test-4]
+    questions: [P5-c3a-36]
+    asked: >-
+      Did the test updrafts (pp.74, 171-172) stand their ware on the floor, or on setters over
+      bottom burners (p.172's 2½ in, a minimum for bottom burners)?
+    owner: >-
+      It is fine to have ware on the floor. It is more common to have a bottom shelf, to help
+      circulate heat. It does not need to be more than 0.5".
+    fix: >-
+      The setting is an option, status owner: on the floor, or (more common) on a bottom shelf
+      raised to help the heat circulate, its gap needing no more than 0.5 in. p.172's 2½ in
+      stays recorded as its own rule, for kilns whose burners fire beneath the setting; the
+      tests' clearance is no longer taken from it. The fix pass records where the owner's 0.5 in
+      and p.172's 2½ in meet (a book-or-owner note, not a conflict to resolve).
+  - kiln: kenzan-muffle
+    questions: [oq-40, P5-c3b-01]
+    asked: Fig 6-47 (p.165): is the kin-gama's top open round the muffle, or covered?
+    owner: "Open round the muffle"
+    fix: >-
+      top.form open round the muffle, status owner (resting on Fig 6-47's outside view); the
+      uncertain mark and the covered reading are dropped; oq-40 closed.
+  - kiln: blakebrough-sturt
+    questions: [P5-c3b-20, oq-73]
+    asked: >-
+      Fig 8-15 (p.205): does the cut-off left label read INLET FLUES (inlets on the left too)?
+      What is the dashed rectangle by the KILN SHELF?
+    owner: "exit flues; dashed rectangle is the side stoke hole that goes with the one labeled stoke hole"
+    fix: >-
+      The left label reads EXIT FLUES (read by the owner in the printed copy), its size the
+      cut "...4½"" as printed so far: exit flues on the left, not inlets. The dashed rectangle is
+      a side stoke hole, the pair of the labelled STOKE HOLE, status owner. Both enter the
+      design; oq-73 gains the answer.
+  - kiln: blakebrough-sturt
+    questions: [P5-c3b-21]
+    asked: Is Fig 8-21's oil-drip kiln (p.208) the Sturt climbing kiln of Fig 8-15, or another of Blakebrough's?
+    owner: "Another of his kilns"
+    fix: >-
+      Fig 8-21 and p.208's six oil-drip channels are not Sturt's: the drips, the oil and Fig
+      8-21's door citation leave the Sturt design. Its fuel rests only on Fig 8-15 and its text;
+      if they name none, the fuel is not given.
+  - kiln: blakebrough-sturt
+    questions: [P5-c3b-22, oq-7]
+    asked: Does the Sturt chamber's arch (Fig 8-15) spring from the floor, or from side walls part way up (about 50 in)?
+    owner: "Side walls ~50 in up"
+    fix: >-
+      Side walls to about 50 in (scaled on Fig 8-15), the arch sprung on them, status owner on
+      the form; the rise follows. The from-the-floor reading is dropped; oq-7 gains the answer.
+  - kiln: blakebrough-tasmania
+    questions: [P5-c3b-30]
+    asked: Is the small square hole low in Fig 5-71's far wall a spy hole or one of p.149's opposing burner ports?
+    owner: "A burner port"
+    fix: The hole is one of p.149's opposing burner ports, status owner; the spy-hole role is dropped.
+  - kiln: blakebrough-tasmania
+    questions: [P5-c3b-32]
+    asked: Are p.149's two back ports "4½ x 6in." 4½ wide by 6 high, or 6 wide by 4½ high?
+    owner: '6" high judging from fig 5-78'
+    fix: >-
+      ports-back 4½ in wide, 6 in high, status owner (read on Fig 5-78). Fig 5-78 joins the
+      ports' sources. No general width-first rule was given: each "A x B" is read on its drawing.
+  - kiln: bowen-mountain
+    questions: [oq-77, P5-c3b-39]
+    asked: >-
+      What brick are the walls and arch: JM 28 high-alumina IFB (assumed), p.126's "best"
+      high-alumina, or the dense fallback (p.127's "hard-brick", the cheap 1963 build)?
+    owner: "dense firebrick, low and medium duty"
+    fix: >-
+      Walls and arch of dense firebrick, low and medium duty, status owner (resting on p.127's
+      "hard-brick salt-glaze kiln" and the 1963 build). The JM 28 IFB is dropped for the walls and
+      arch; the floor's three 2½ in courses of JM 28 IFB (the owner, 10-30-26.md) are unchanged.
+      oq-77 closed.
+  - kiln: bowen-mountain
+    questions: [P5-c3b-40]
+    asked: Fig 4-153's door is labelled "24" (+-) DOOR" but drawn about 31-35 in wide. Which width?
+    owner: "24 in (the label)"
+    fix: >-
+      door.width 24 in, printed (approximate, "(+-)"); the 36 in marked as the owner's is
+      removed (no owner source); the scaled 31-35 in stays recorded as the drawing's reading.
+      door.x follows.
+  - kiln: example-pnw-hybrid-crossdraft-car
+    questions: [P5-c4a (car burners)]
+    asked: In the car version, do the eight burners fire through the car's end wall, or move to a side wall?
+    owner: >-
+      You should not be working on the PNW kilns now, this part of the work is only on getting
+      the designs right from the reference material and then making a v2 engine that gives
+      valid results
+    fix: >-
+      Not answered, by the owner's scope: the owner's own kilns (the PNW versions, the DIY test
+      kiln, the other examples and the templates) are out of this phase. Their findings stay
+      recorded, unasked and unfixed. The fix pass works on the reference designs only.
+  - kiln: kitade-tojilo
+    questions: [P5-p1-15]
+    asked: Fig 8-11's "9" X 12" FLUE INLET" (p.202): is the 9 in its width across the kiln or its run through the wall?
+    owner: >-
+      12" high inlet, wall is 9"; take as multiple 12" high x 9" wide inlets going into main
+      chamber
+    fix: >-
+      Several inlets into the main chamber, each 9 in wide and 12 in high, through the 9 in
+      wall, status owner (resting on Fig 8-11). Their count follows the drawing; if it isn't
+      drawn, the count is not given.
+  - kiln: kitade-tojilo
+    questions: [P5-p1-17]
+    asked: >-
+      Fig 8-11's perspective draws a lower arched outline beside the vault: the second chamber,
+      another part of the kiln, or the far end of the first?
+    owner: >-
+      fig 8-11 has front view straight on for the left side drawing; the right side is a
+      perspective, top down view: the left bottom is the firebox going across the front (10'),
+      then the drawing goes up into a partial outline to give a 3d / interior view. The top line
+      is the firebox top, then the first chamber, then the second chamber, going to the right.
+    fix: >-
+      Fig 8-11 is two views: on the left a straight-on front view; on the right a top-down
+      perspective. In the perspective, the bottom left is the firebox across the front (10 ft);
+      above it a partial outline shows the inside. Its outlines are, in order going right, the
+      firebox's top, the first chamber, then the second chamber, status owner. The lower hump
+      is part of that sequence: the fix pass places it by the owner's order, and chamber 2's
+      shape gains the perspective as a drawn source.
+  - kiln: [la-borne, falcone-pompeii, kannofen, phoenix-nh, anagama-hole]
+    questions: [the 2026-11-18 extension of the chimney rule (11-17-26-inputs.md §1), oq-142]
+    asked: >-
+      The chimney rule covers a part drawn to scale (estimate from the scale) and a part not
+      shown (¼ of the chamber's width). The review treated a part shown only in a photo or a
+      "NOT TO SCALE" drawing as not shown (¼). Does that stand?
+    owner: "Estimate it from the photo"
+    fix: >-
+      The extension is withdrawn. A part shown in a photo or an unscaled drawing is estimated
+      from what the picture shows beside it of known size (a brick course, a person, a printed
+      dimension), the working naming the reference, the page and the spread; status drawing
+      (scaled on a photo), as the scaled drawings are. ¼ of the width stays only for a part not
+      shown at all. La Borne's, Falcone's, the Kannofen's, Phoenix NH's and the anagama's
+      chimneys and exits are re-estimated so; oq-142 is answered by it (La Borne's two chimneys
+      are each estimated on their photo). The same answer settles P5-c1b-08 (the anagama's
+      flue, estimated on Figs 4-4A and 4-4B), P5-c1c-35 (La Borne's two chimneys, estimated on
+      Fig 4-82) and P5-c1c-34 (no ¼ of the width to take, so no station to choose).
+  - kiln: kitade-tojilo
+    questions: [P5-p1-17 (which chamber the labels belong to)]
+    asked: >-
+      2026-11-28, after the fix pass read the owner's order of Fig 8-11's outlines: is the tall
+      labelled vault (4' WIDE, 5' TALL, the doorway and its hole) the second chamber and the
+      lower hump the first?
+    owner: "both are 4 x 5 x 8;"
+    fix: >-
+      Both chambers are 4 ft wide, 5 ft tall and 8 ft long, status owner (resting on Fig 8-11's
+      printed 4' and 5' and the 8'): the printed sizes hold for each chamber, so the frame
+      stays and chamber 2 takes the same size as chamber 1, no longer not given. The lower hump
+      is the other chamber of the same size, drawn lower by the perspective; the labels and
+      the door stand where Fig 8-11 draws them.
+  - kiln: bowen-mountain
+    questions: [after the fix pass, 2026-11-28 - the firebox options and the floor's brick]
+    asked: >-
+      Should Fig 4-153's wood detail be its own option (the fix pass kept gas as the design and
+      one oil-and-wood variant)? Was the JM 28 IFB floor the owner's or the tool's?
+    owner: >-
+      "options are good, the design system should allow either"; on the floor, "what page?"
+    fix: >-
+      Each of Fig 4-153's firebox details (1 gas, 2 oil, 3 wood; p.127) is an option of the one
+      design, any of which may be chosen; the kiln as first built (oil drip, side-stoked wood)
+      is recorded as built. The floor: its three layers rest on Fig 4-154 (p.128's photo); its
+      JM 28 IFB grade was never printed (10-30-26.md set it "as the walls", whose JM 28 was
+      itself assumed, and the owner has since made the walls dense firebrick), so the floor's
+      brick is not given unless p.128 shows it.
+    followup: 'The owner, 2026-11-28: "Bowen is low and medium firebrick".'
+    fix_after_followup: >-
+      The floor is dense firebrick, low and medium duty, status owner, as the walls and arch;
+      its three layers still rest on Fig 4-154 (p.128). The JM 28 IFB and the materials
+      borrowed from chappell-domura are dropped.
+  - kiln: [every gas-fired reference design]
+    questions: [after the fix pass, 2026-11-28 - the gas written two ways]
+    asked: >-
+      The fix pass carried the customer's gas as an input in some designs and as readings with
+      none taken in others; make them agree?
+    owner: >-
+      "it is nice to know what a reference gas kiln used, but any gas kiln can run on any gas"
+    fix: >-
+      Every gas-fired reference design takes the gas as the customer's choice (an input over
+      natural gas, propane and butane; producer gas a format gap), each price applying only if
+      its gas is chosen. Where the book prints the gas a kiln was actually fired with, that is
+      recorded beside the input as a printed fact, not as the value.
+  # ---- the four earlier slots (c1a, c1b, c1c, c2a), asked 2026-11-27
+  - kiln: kawaii
+    questions: [P5-c1a-03]
+    asked: >-
+      The six dogi flues into the first chamber: p.97's "chamber inlet and exit flues at 7 x
+      10in.", or the Bidai firebox's (p.200 says it was duplicated; Fig 4-36's 6" x 12")?
+    owner: '7 x 10"; Kawaii and Bidai are the same in floor plan, not all dimensions'
+    fix: >-
+      The dogi's flues are 7 x 10 in, printed (p.97). General point from the answer: the
+      Kawaii firebox copies Bidai's floor plan, not its dimensions, so no Bidai size is borrowed
+      for Kawaii on p.200's "duplicated" alone.
+  - kiln: kawaii
+    questions: [P5-c1a-05]
+    asked: >-
+      Fig 8-7 (p.201)'s ASHPIT AREA detail: the gutter-cut second figure, and what the 26" and
+      it measure?
+    owner: '37" (read in the printed copy); they are the width, at the inner and outer edge'
+    fix: >-
+      firebox.ash_pit.width 26 in at its inner edge and 37 in at its outer edge, printed (Fig
+      8-7, the 37 read by the owner in the printed copy; what they measure, the owner): the pit
+      widens outward. The format may need a width at each edge; if not, the fix pass records
+      the gap.
+  - kiln: kawaii
+    questions: [P5-c1a-06]
+    asked: p.97's chambers "7ft wide, 4ft deep and 5ft 8in. tall" - inside sizes, or over the walls?
+    owner: "Inside sizes"
+    fix: Each chamber is 7 x 4 ft x 5 ft 8 in inside, faces inside, status owner (p.97); the 12 in walls lie between.
+  - kiln: kawaii
+    questions: [P5-c1a-11]
+    asked: p.97, "the construction technique had [...] changed since the Bidai kiln was constructed in 1962" - a word lost?
+    owner: '"had not changed" (read in the printed copy)'
+    fix: >-
+      Printed: "I noticed that the construction technique had not changed since the Bidai kiln
+      was constructed in 1962" (the "not" read by the owner). Recorded as an observation of
+      the kiln: the construction technique follows Bidai's; its dimensions are its own (the
+      owner's P5-c1a-03 answer).
+  - kiln: kyoto-climbing
+    questions: [P5-c1a-27]
+    asked: >-
+      Is the himae (p.92, "a 9in. trough next to the front wall") level with the chamber floor,
+      or sunk below it (Fig 4-34, about 4 in)?
+    owner: >-
+      The himae is where the side stoke goes in, the 4" lower is where the grate bars are, and
+      there is air inlet and ash pit under the bar. Nothing can stack ware in the area where the
+      wood goes in. There is often a stack of saggars there to shield the chamber from direct
+      ash.
+    fix: >-
+      Each himae is a sunk firebox at the side stoke: grate bars about 4 in below the chamber
+      floor (Fig 4-34, read by the owner), with an air inlet and ash pit under the bars, status
+      owner. No ware stands in the himae. A stack of saggars often stands there to shield the
+      chamber from direct ash: an observation (a practice, often), not a fixed part. Applies to
+      all ten chambers.
+  - kiln: kyoto-climbing
+    questions: [P5-c1a-29]
+    asked: >-
+      The step between chambers' floors: 15 in (the outlets' 15" foot, Fig 4-28, the passage
+      level) or about 10 in (scaled on Fig 4-27)?
+    owner: "use fig 4-28, exit is above floor"
+    fix: >-
+      Fig 4-28 governs: the exits stand 15 in above the chamber floor, and the next floor is
+      read from Fig 4-28 (the passage level through the wall puts it at that 15 in), status
+      owner. The Fig 4-27 scaling (about 10 in) is dropped. If the fix pass finds Fig 4-28 does
+      not draw the passage level, it records the step as Fig 4-28's reading with the owner's
+      words, not as 15 in by assumption.
+  - kiln: suzuki-kyoto
+    questions: [P5-c1a-43]
+    asked: Chamber 3 - p.93's reduction, or Fig 4-35's "REDUCTION & OXIDATION"?
+    owner: "Reduction & oxidation (fig)"
+    fix: >-
+      Chamber 3's stage is reduction then oxidation, printed (Fig 4-35), chosen over p.93 by the
+      owner; book-disagreements records p.93 against Fig 4-35.
+  - kiln: suzuki-kyoto
+    questions: [P5-c1a-46]
+    asked: p.93's chambers "14 x 6½ x 4½ft" - inside sizes, or over the walls?
+    owner: "Inside sizes"
+    fix: >-
+      Each of the seven chambers is 14 x 6½ x 4½ ft inside, faces inside, status owner (p.93).
+      (Asked for this kiln only; no general rule was chosen.)
+  - kiln: tobe
+    questions: [P5-c1a-61]
+    asked: p.90's "40 tons of wood" - short, long or metric tons?
+    owner: "A band over all three"
+    fix: >-
+      firing.fuel.per-firing.amount a band, 80,000-89,600 lb (short tons to long tons, metric
+      tonnes 88,185 lb inside it), none taken, status owner on the band (p.90).
+  - kiln: anagama-hole
+    questions: [P5-c1b-02]
+    asked: >-
+      Fig 4-5's "ENTRANCE & FIREBOX 2' X 2'": the firebox's width and height or its plan; before
+      the 9-12 ft tube, or the tube's own low end?
+    owner: "Tube's low end, 2×2 opening"
+    fix: >-
+      No separate firebox: the fire is built in the tube's own low end. The 2' x 2' is the
+      entrance opening, width x height, status owner (Fig 4-5, p.84). The firebox's own length,
+      width and place leave the design; the chimney's datum against the firebox follows.
+  - kiln: anagama-hole
+    questions: [P5-c1b-07]
+    asked: Fig 4-5 (p.84) - is a size printed beside the double-headed arrow across the flue below the hill line?
+    owner: "1 1/2' (read in the printed copy)"
+    fix: >-
+      The flue measures 1½ ft (18 in) across at the arrow, printed (Fig 4-5, read by the owner
+      in the printed copy). It replaces the estimate for that dimension. Note for the fix pass:
+      the flue was scaled 4-8 in front to back on Fig 4-5's side view, far under 18 in; check
+      which way the arrow runs (front to back, or across the tube) before replacing, and record
+      the disagreement with the scaled value in book-disagreements.
+  - kiln: bae-gilgama
+    questions: [oq-1, P5-c1b-10]
+    asked: p.108's "A 20% slope" or Fig 4-67's "20° SLOPE"?
+    owner: "20° (the figure)"
+    fix: >-
+      climb 20°, printed (Fig 4-67), chosen over p.108's 20 % by the owner; book-disagreements
+      keeps p.108 against Fig 4-67. oq-1 closed.
+  - kiln: bae-gilgama
+    questions: [P5-c1b-11]
+    asked: Fig 4-67's stack EXIT, 9" by 4½" - does the 9 run across the kiln or along it?
+    owner: '4.5" x 9" is the exit; the 4.5" is on the wall facing the inside of the kiln'
+    fix: >-
+      Each stack's exit is 4½ x 9 in; its 4½ in side lies on the wall facing the kiln's inside
+      (status owner, Fig 4-67), the 9 in the other way. The fix pass places the 9 in on the
+      drawing (along the kiln or upward) as Fig 4-67 draws the exit's other side, and says which.
+  - kiln: bae-gilgama
+    questions: [P5-c1b-15]
+    asked: Fig 4-67's round-topped strokes on the floor step behind the mouth - openings, or bricks on end?
+    owner: "Bricks set on end"
+    fix: The step's face is bricks set on end (soldiers), status owner; not openings. Recorded as the step's construction.
+  - kiln: chappell-domura
+    questions: [P5-c1b-18]
+    asked: Fig 4-149's salt chamber "3 TALL" - to the vault's springing or its crown?
+    owner: "To the springing"
+    fix: >-
+      The springline at 3 ft, status owner (Fig 4-149); the vault rises above it as Fig 4-150
+      sketches. p.126's 50 cu ft is then not the whole inside on a 6 in vault: the fix pass
+      records how the 50 cu ft compares with the chamber and its vault (working shown), as
+      Singh's 385 was.
+  - kiln: chappell-domura
+    questions: [P5-c1b-20]
+    asked: Which fuel fired the Domura kiln (pp.126, 243 name none; p.127's copy at Bowen fired oil and wood)?
+    owner: "As Bowen: oil drip + wood"
+    fix: >-
+      Oil drip and wood, status owner, resting on p.127's account of the copy at Bowen Mountain
+      (the owner applies it to the original). The working says the fuel is the copy's, taken
+      for John's kiln by the owner.
+  - kiln: chappell-domura
+    questions: [P5-c1b-26]
+    asked: >-
+      p.126's chambers "40cu. ft" each against Fig 4-149's 4 ft x 31 in, the 2ND 5½ ft tall
+      (about 57). Asked to run the math first (scratch/singh-volume/chappell.py): on the drawn
+      plan the 2ND holds 52.4-55.2 cu ft with 5½ ft to the crown, 60.3-73.1 to the springline,
+      123.5 over the walls; 40 cu ft needs about 46½ in of height. The 1ST's height isn't
+      printed. How should the design carry the volume?
+    owner: "use 40 ft, bring up the lower part to set volume"
+    fix: >-
+      Each chamber holds 40 cu ft, printed (p.126), taken by the owner. The plan (4 ft x 31 in)
+      and the top (the vault, the 2ND's 5½ ft) stand as drawn; the lower part - the floor - is
+      brought up until the inside is 40 cu ft. The floor's level is then derived from the 40 cu
+      ft with the working shown. The fix pass derives it for each chamber on the vault it
+      carries.
+  - kiln: groundhog-basic
+    questions: [P5-c1c-03]
+    asked: The shallow firebox's length - p.112's one third of the plan (4-8 ft), Fig 4-85's 4-6', or both?
+    owner: "average is not a specific kiln. Any of the measurements should work singly"
+    fix: >-
+      The basic groundhog is a type (an average), not a specific kiln: each printed measurement
+      is a valid choice on its own. The firebox length carries one third of the kiln's length
+      (p.112) and Fig 4-85's 4-6 ft as options, either usable singly, status owner; neither is
+      wrong and neither is a disagreement to resolve.
+  - kiln: groundhog-basic
+    questions: [P5-c1c-04]
+    asked: Fig 4-85's "42-48" DEEP DUGOUT FIREBOX" - from the ground line at the arch's feet, or from the ware platform?
+    owner: "From the ground line"
+    fix: >-
+      variants.dug-out: the firebox floor 42-48 in below the ground line at the arch's front
+      feet, status owner (Fig 4-85); about 54-66 in below the ware platform with the 12-18 in
+      rise. The from-the-platform reading is dropped.
+  - kiln: meaders-cheever
+    questions: [P5-c1c-15]
+    asked: Fig 4-89's "FLUE HOLES - 5 x 9 - TOTAL 6" - which is the height?
+    owner: "9 wide × 5 high"
+    fix: exit-flues 9 in wide, 5 in high, six of them, status owner (resting on Fig 4-86's photo of the same holes).
+  - kiln: meaders-cheever
+    questions: [oq-120, P5-c1c-17]
+    asked: >-
+      Fig 4-89: which end of the vault is the back? Does the owner's 9" x 5' (2026-10-31, the
+      chimney's top) belong to a box at the near end (the six flue holes) or at the far end?
+    owner: >-
+      Fig 4-89; left side is firebox with door. Right side has a zig zag to show that part of
+      the thing was not drawn, a very normal thing to do, on the right is the end of the
+      chamber, and the rectangle is the chimney and exit. The low left boxes are air and stoke
+      holes
+    fix: >-
+      Fig 4-89's left is the front: the firebox with its door; the low boxes at the left are
+      the air and stoke holes. Its right is the chamber's end, the zig-zag a break showing a
+      length not drawn; the rectangle at the right is the chimney and exit, its top the owner's
+      9" x 5', status owner. frame.front_is follows (front at the left), and the chimney stands
+      at the right-hand end. For the fix pass: check which end carries the "FLUE HOLES - 5 x 9 -
+      TOTAL 6" label against this, and whether Fig 4-86's six "exit flues" are at the right-hand
+      (chimney) end; if the label sits at the left with the air and stoke holes, record the
+      conflict with Fig 4-86's caption rather than choose. oq-120 answered.
+  - kiln: meaders-cheever
+    questions: [oq-47, P5-c1c-22]
+    asked: The arch - Fig 4-89's segment on walls about 23 in under the 48 in crown, Fig 4-86's half-circle from near the floor, or both?
+    owner: "86 and 89 are different kilns, read the text"
+    read_after: >-
+      p.112 (index 97, zoom 1.5) captions: Fig 4-86 "Exit flues in Cheever Meaders's kiln";
+      4-87 "Cheever Meaders's last kiln"; 4-88 "Looking into Cheever Meaders's kiln"; 4-89
+      "Diagram of Cheever Meaders's kiln"; a second "Fig 4-89" "The Hart Square groundhog".
+      Both 4-86 and 4-89 are captioned Cheever Meaders's; 4-87's "last kiln" shows he had more
+      than one. The owner's word that they are different kilns stands.
+    fix: >-
+      Fig 4-86 (and 4-88's photo) are not evidence for Fig 4-89's kiln. The arch is Fig 4-89's
+      section: a segment on rubble walls about 23 in high (22-26) under the printed 48 in crown
+      on the 5 ft base, status drawing; the half-circle reading and variants.fig-4-86 leave the
+      design. oq-47 closed. Knock-on, the P5-c1c-15 answer above: Fig 4-89's "FLUE HOLES - 5 x 9
+      - TOTAL 6" are the air and stoke holes at the firebox end (the owner, oq-120), 9 in wide x
+      5 in high on the owner's reading; Fig 4-86's photo is no longer their basis, and the
+      design's exit flues are not given by them.
+  - kiln: meaders-cheever
+    questions: [P5-c1c-21, P5-c1c-23, the drawing's identity]
+    asked: >-
+      Fig 4-89's flue-row label (18"-20" or 18"-30") and its two side labels in the gutter.
+      Then, after the owner's "4-89 is Hart Square, read the text on p. 113": which drawing is
+      Cheever Meaders's kiln, (A) p.112's or (B) p.113's "HART SQUARE KILN"?
+    owner: >-
+      "4-89 is Hart Square, read the text on p. 113"; then "4-86 to 4-88 are Meaders".
+    read_after: >-
+      p.113 (index 98, zoom 1.5): its top-left drawing is labelled "HART SQUARE KILN ... NOT TO
+      SCALE"; the text: "the Hart Square dug-out firebox groundhog in Vale, North Carolina (Fig.
+      4-89), and the Meaders's shallow firebox groundhog in Cleveland (Mossy Creek), Georgia
+      (Fig. 4-88)"; "the arch entry into the chimney is a full arc ... (Fig. 4-89)"; two 9 x 9
+      in columns 18 in from the sides, about 66 in apart. p.112: the heading "CHEEVER MEADERS'S
+      KILN" over Fig 4-86, and the caption list "Fig. 4-89: Diagram of Cheever Meaders's kiln",
+      then "Fig. 4-89: The Hart Square groundhog" (the number printed twice).
+    decision: >-
+      The owner's: Figs 4-86 to 4-88 are Cheever Meaders's kiln; Fig 4-89 is Hart Square. The
+      meaders-cheever design rests on the photos (Figs 4-86 to 4-88) and p.112-113's text only.
+      p.112's drawing and its values (48" crown, the T-post's 30", 5' base, 12', rubble walls,
+      the "FLUE HOLES - 5 x 9 - TOTAL 6", the owner's 9" x 5' chimney top, today's oq-120 and
+      oq-47 answers on it) leave meaders-cheever.
+    for_the_record: >-
+      Set beside the decision, not against it: p.112 prints its drawing under "CHEEVER
+      MEADERS'S KILN" with the caption "Diagram of Cheever Meaders's kiln"; the drawing is 5 ft
+      across with one central post, while p.113 gives Hart Square about 10 ft wide at the
+      chimney with two columns. If the drawing goes to a Hart Square design, these disagree and
+      must be recorded in book-disagreements, not resolved by the fix pass. The 18"-20"/30"
+      label and the side labels (P5-c1c-21, -23) are not asked further: they belong to the
+      drawing, no longer to Meaders.
+  - kiln: meaders-david
+    questions: [oq-48, P5-c1c-27]
+    asked: Fig 4-105 (p.115) - five openings along the front arch's foot, or a sixth under the door's left part?
+    owner: "there are 6 - 2 are part of the door"
+    fix: >-
+      Six openings, status owner (Fig 4-105, the printed copy); two of them lie in the door
+      (part of its bricking), four in the fixed front wall. The probable mark is cleared;
+      oq-48 closed. The fix pass places two in the door part and four in the wall, so the air
+      through the door's two goes with the door's state.
+  - kiln: conrad-teardrop
+    questions: [oq-16, P5-c1c-57]
+    asked: Fig 4-140's faint label at the plan's right end, past the "19"" run - what does it read and measure?
+    owner: '12" for width of exit to chimney (read in the printed copy)'
+    fix: >-
+      The faint label reads 12": the width of the exit into the chimney, printed (Fig 4-140, read
+      by the owner). It agrees with the adjudicator's 12" station on the back line (P5-c1c-56,
+      -57); exit.width 12 in printed, the scaled 9.6-11.4 in dropped. oq-16 closed.
+  - kiln: conrad-teardrop
+    questions: [P5-c1c-66, oq-15]
+    asked: >-
+      Fig 4-140's inner column right of the chimney: is the 33" measured from the 16" tick
+      (end to end, the bar 49 in up) or from the floor (the bar drawn about 35-41 in up)?
+    owner: >-
+      Not answered in words; the owner sent a new photo of pp.124-125 (2026-11-28, phone
+      photo, the session's image 1).
+    read_on_the_photo: >-
+      Right of the chimney's foot, 16" at the bottom with 24" directly above it on the same
+      line (chained, 40 in); 33" in its own column beside them, its arrows from the floor
+      line, not from the 16" tick. By the passive damper (2½ x 4): 12" with 13" above; 35" on
+      the chamber side. Read by Claude on a small angled photo: fairly confident, not certain
+      of the 33"'s lower arrowhead.
+    superseded: >-
+      The reading above (33" from the floor, the bar 33 in up) was wrong. The owner sent a
+      second, clear, straight-on photo of p.124 (the session's image 2), read below.
+    read_on_the_second_photo: >-
+      The column outside the chimney, floor up: 16", 24" stacked on it, 33", then the 10'
+      chimney run. On the figure's own scale (its 35" and 12", about 5.6 px an inch on the
+      photo), 16" + 24" = 40 in lands at the dashed damper slot through the chimney wall,
+      which scales about 42 in up; 33" from the floor would fall well under it and 16" + 33"
+      (49 in) well over it.
+    fix: >-
+      The bar (the damper slot) stands 40 in up: 16" + 24" end to end, printed (Fig 4-140, read
+      on the owner's photo), agreeing with the drawn 35-41 in. The 33" is the next measure up,
+      from the bar toward the 10' run, not the bar's height. Both earlier readings (16" + 33",
+      49 in; 33 in from the floor) are dropped.

@@ -1,0 +1,73 @@
+# The round open-top kiln template: the round updraft kiln of Niñodaguia, its top open and covered with
+# shards over the setting (Olsen, The Kiln Book, 4th ed., pp.156–157, Figs 6-14 to 6-18), as the reference
+# design ninodaguia enters it, each value taken from it with its source (follows), and the values each
+# user sets marked as inputs. The setting is written whole, the reference's with its ware ratio added
+# (follows takes the firing field by field). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/template-round-open-top.tsv. Comments are pointers only; the record is the data.
+schema: 2
+name: Round open-top updraft kiln, Niñodaguia (template)
+mode: user
+follows: ninodaguia
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+sources:
+  ware-ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+      from 0 up, 7 by default from the author''s typical 6–8'}
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'how long each user fires the kiln is theirs to choose; the template gives no starting
+        time', owner: firing-choice}
+    ledger: ['template-round-open-top#27']
+  settings:
+    pots:
+      chamber: chamber
+      says:
+        status: printed
+        page: p.157
+        figure: Fig 6-18
+        printed: '[P]ots are stacked on raised round setter tiles, as shown in Fig. 6-18.'
+        value: pots stacked on raised round setter tiles, levelled on the kiln dome
+        ledger:
+        - ninodaguia#53
+      mass:
+        not_given:
+          kind: not-printed
+          says: the ware's load isn't weighed in the book
+        ledger:
+        - ninodaguia#58
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-round-open-top#26
+site:
+  coldest:
+    input: optional
+    not_given: {kind: optional, says: 'the coldest day the user fires on, the site''s own'}
+    ledger: ['template-round-open-top#28']
+  wood_price:
+    input: required
+    not_given: {kind: undecided, says: 'the price the user pays for wood, with no default'}
+    ledger: ['template-round-open-top#29']
+  wood:
+    species:
+      input: optional
+      not_given: {kind: optional, says: 'the wood the user burns; Niñodaguia''s is pine (p.157), its own fuel''s'}
+      ledger: ['template-round-open-top#30']
+    moisture:
+      input: optional
+      not_given: {kind: optional, says: 'how wet the user''s wood is as fired, theirs to give'}
+      ledger: ['template-round-open-top#31']
+    heating_value:
+      input: optional
+      not_given: {kind: optional, says: 'the heating value of the user''s own wood, with no default'}
+      ledger: ['template-round-open-top#32']
+    firebox_efficiency:
+      input: optional
+      not_given: {kind: optional, says: 'the share of the wood''s heat the user''s firebox delivers, with no default'}
+      ledger: ['template-round-open-top#33']

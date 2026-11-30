@@ -49,8 +49,10 @@ lining, door and frame of each kit aren't printed, so the resize is of the chamb
   significant risk that it will fire unevenly. An Olsen 16 kiln kit has a 25% height increase over
   the width deviation and, as the picture illustrates, fires quite evenly (Fig. 6-59)" (p.170, read
   on the page image, 2026-11-10): the 25 % is the kiln's, so the 16's chamber is taken 1.25 times
-  as tall to the springline as it is wide. "For an updraft put the arch on top of the cube (the
-  most stacking space; the arch volume collects the flue gas)" (p.74).
+  as tall to the springline as it is wide. "The best design for an updraft kiln has the arch on top
+  of the cube, not contained within (Fig. 3-1). This allows for the maximum amount of stacking
+  space. Also, the volume of the arch serves as a collection area for the flue gases" (p.74, read
+  on the page image, 2026-11-24; an earlier paraphrase stood here in quotation marks).
 - **The combustion space round the setting.** At least 4½ in (11.5 cm) between ware and wall for
   floor burners or 2½–3 in burner tips, usually the length of the wall (p.76, p.171); a 4 in tip
   needs 6 in; tempered-air burner blocks up to 9 in (p.171). Firing from the side or back may need

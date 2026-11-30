@@ -23,7 +23,7 @@ TEMPLATES = ROOT / "core" / "src" / "kilndesigner" / "data" / "templates"
 ROUND = sorted(
     p
     for p in [*(ROOT / "examples").rglob("*.yaml"), *TEMPLATES.glob("*.yaml")]
-    if "shape: round" in p.read_text(encoding="utf-8")
+    if "design2" not in p.parts and "shape: round" in p.read_text(encoding="utf-8")
 )
 IN = 25.4
 
