@@ -287,6 +287,17 @@ def darcy(re: float, rel_rough: float, k1: float = 1.0) -> float:
 
 
 @dataclass(frozen=True)
+class Outflow:
+    """An intake opening above the neutral plane where internal pressure pushes hot gas out."""
+
+    name: str
+    height: float  # m above the path's datum
+    pressure: float  # Pa above ambient (p_internal - p_ambient > 0)
+    area: float  # m², total opening area (area * branches)
+    element: Element
+
+
+@dataclass(frozen=True)
 class Draft:
     """The air the path draws, the gas it carries, and each element's buoyancy and loss (Pa); for
     each parallel group, the air through each of its branches (kg/s)."""
@@ -295,6 +306,9 @@ class Draft:
     gas: float  # kg/s
     terms: tuple[tuple[str, float, float], ...]
     shares: tuple[tuple[str, tuple[float, ...]], ...] = ()
+    neutral_plane: float | None = None
+    outflows: tuple[Outflow, ...] = ()
+    steps: tuple[Step, ...] = ()
 
 
 def zone_temperature(path: Path, zone: str, temps: Mapping[str, float]) -> float:
@@ -313,16 +327,26 @@ def zone_temperature(path: Path, zone: str, temps: Mapping[str, float]) -> float
 class _Props:
     """ρ and μ of the fluid in each zone at the path's pressure, worked out once a balance."""
 
-    def __init__(self, path: Path, temps: Mapping[str, float], prod: Products) -> None:
+    def __init__(self, path: Path, temps: Mapping[str, float], prod: Products | None) -> None:
         self.path, self.temps, self.prod = path, temps, prod
         self.cache: dict[str, tuple[float, float]] = {
-            "room": (path.room_density, air(path.t_room).viscosity)
+            "room": (path.room_density, air(min(max(path.t_room, 250.0), 1000.0)).viscosity)
         }
 
     def __call__(self, zone: str) -> tuple[float, float]:
         if zone not in self.cache:
-            rho, mu, _, _ = self.prod.props(zone_temperature(self.path, zone, self.temps))
-            self.cache[zone] = (rho * self.path.pressure / ATM, mu)
+            t = zone_temperature(self.path, zone, self.temps)
+            if self.prod is not None:
+                rho, mu, _, _ = self.prod.props(t)
+                self.cache[zone] = (rho * self.path.pressure / ATM, mu)
+            else:
+                rho = self.path.pressure * M_AIR / (R * t)
+                if t <= 1000.0:
+                    mu = air(max(t, 250.0)).viscosity
+                else:
+                    mu0 = air(1000.0).viscosity
+                    mu = mu0 * (t / 1000.0) ** 1.5 * (1000.0 + 110.4) / (t + 110.4)
+                self.cache[zone] = (rho, mu)
         return self.cache[zone]
 
 
@@ -551,6 +575,196 @@ def _balance(
     return Draft(m_air, m_gas, terms, tuple(shares))
 
 
+def _temps_map(path: Path, temps: Mapping[str, float] | Sequence[float]) -> Mapping[str, float]:
+    """Map zone temperatures from a zone mapping or a sequence ordered like ``path.zones``."""
+    if isinstance(temps, Mapping):
+        return temps
+    zones = path.zones
+    if len(temps) == len(zones):
+        return dict(zip(zones, temps, strict=True))
+    aliased = dict(path.alias)
+    primary = [z for z in zones if z not in aliased]
+    if len(temps) == len(primary):
+        return dict(zip(primary, temps, strict=True))
+    raise ValueError(f"expected {len(zones)} temperatures for zones {zones}, got {len(temps)}")
+
+
+def _gas_flow(prod: Products | None, fuel: float | None) -> Callable[[float], float]:
+    def gas_of(m_air: float) -> float:
+        if prod is None:
+            return m_air if fuel is None else m_air + fuel
+        return m_air * prod.mass / prod.air if fuel is None else m_air + fuel
+
+    return gas_of
+
+
+def _has_inlet(els: Sequence[Element]) -> bool:
+    return any(
+        e.kind == "inlet" or (e.kind == "parallel" and any(_has_inlet(b) for b in e.parts))
+        for e in els
+    )
+
+
+def _net_rise(els: Sequence[Element]) -> float:
+    return sum(
+        e.rise
+        if e.kind == "column"
+        else (_net_rise(e.parts[0]) if e.kind == "parallel" and e.parts else 0.0)
+        for e in els
+    )
+
+
+def _reverse_inlets(
+    path: Path,
+    els: Sequence[Element],
+    z_end: float,
+    dp_end: float,
+    props: _Props,
+    outflows: list[Outflow],
+) -> None:
+    """Walk a zero-flow branch backwards from its exit to find inlets above the neutral plane."""
+    z, dp = z_end, dp_end
+    for e in reversed(els):
+        if e.kind == "column":
+            rho, _ = props(e.zone)
+            dp -= (path.room_density - rho) * G * e.rise
+            z -= e.rise
+        elif e.kind == "parallel":
+            for b in e.parts:
+                _reverse_inlets(path, b, z, dp, props, outflows)
+            z -= _net_rise(e.parts[0])
+            dp -= _branch(path, e.parts[0], 0.0, 0.0, props)[0]
+        elif e.kind == "inlet" and dp > 1e-12:
+            outflows.append(Outflow(e.name, z, dp, e.area * e.branches, e))
+
+
+def _walk_profile(
+    path: Path,
+    els: Sequence[Element],
+    m_air: float,
+    m_gas: float,
+    props: _Props,
+    z: float,
+    dp: float,
+    crossings: list[float],
+    outflows: list[Outflow],
+    shares_iter: Any = None,
+) -> tuple[float, float]:
+    ratio = m_gas / m_air if m_air > 0 else 1.0
+    for e in els:
+        if e.kind == "column":
+            rho, _ = props(e.zone)
+            dp_next = dp + (path.room_density - rho) * G * e.rise
+            z_next = z + e.rise
+            if dp_next != dp and ((dp < 0.0 <= dp_next) or (dp_next <= 0.0 < dp) or dp == 0.0):
+                crossings.append(z - dp * (z_next - z) / (dp_next - dp))
+            z, dp = z_next, dp_next
+        elif e.kind == "parallel":
+            if shares_iter is not None:
+                _, each = next(shares_iter)
+            else:
+                local_shares: list[Any] = []
+                _split(path, e, m_air, m_gas, props, local_shares)
+                each = local_shares[0][1]
+            if m_air > 0:
+                main = next(i for i, f in enumerate(each) if f > 0.0)
+                b_lift, b_loss = _branch(path, e.parts[main], each[main], each[main] * ratio, props)
+                d_junc = b_lift - b_loss
+            else:
+                main = max(
+                    range(len(e.parts)),
+                    key=lambda i: _branch(path, e.parts[i], 0.0, 0.0, props)[0],
+                )
+                d_junc = _branch(path, e.parts[main], 0.0, 0.0, props)[0]
+            if any(_has_inlet(b) for b in e.parts):
+                z_junc = z + _net_rise(e.parts[main])
+                dp_junc = dp + d_junc
+                _walk_profile(
+                    path,
+                    e.parts[main],
+                    each[main],
+                    each[main] * ratio,
+                    props,
+                    z,
+                    dp,
+                    crossings,
+                    outflows,
+                )
+                for i, b in enumerate(e.parts):
+                    if i != main and each[i] <= 0.0:
+                        _reverse_inlets(path, b, z_junc, dp_junc, props, outflows)
+                z, dp = z_junc, dp_junc
+            else:
+                z, dp = _walk_profile(
+                    path,
+                    e.parts[main],
+                    each[main],
+                    each[main] * ratio,
+                    props,
+                    z,
+                    dp,
+                    crossings,
+                    outflows,
+                )
+        else:
+            if e.kind == "inlet" and dp > 1e-12:
+                outflows.append(Outflow(e.name, z, dp, e.area * e.branches, e))
+            _, _, loss = _term(path, e, m_air, m_gas, props, [])
+            dp -= loss
+    return z, dp
+
+
+def _profile(
+    path: Path,
+    m_air: float,
+    m_gas: float,
+    props: _Props,
+    shares: tuple[tuple[str, tuple[float, ...]], ...] | None = None,
+    z0: float = 0.0,
+) -> tuple[float | None, tuple[Outflow, ...]]:
+    crossings: list[float] = []
+    outflows: list[Outflow] = []
+    shares_iter = iter(shares) if shares is not None else None
+    _walk_profile(
+        path, path.elements, m_air, m_gas, props, z0, 0.0, crossings, outflows, shares_iter
+    )
+    return (crossings[-1] if crossings else None), tuple(outflows)
+
+
+def neutral_plane(
+    path: Path,
+    temps: Mapping[str, float] | Sequence[float],
+    m_dot: float,
+    prod: Products | None = None,
+    fuel: float | None = None,
+    *,
+    z0: float = 0.0,
+) -> float | None:
+    """Height (m) where internal stack pressure equals ambient room pressure (``p(z) = p_ambient``),
+    or None if the pressure along the path never crosses ambient pressure."""
+    props = _Props(path, _temps_map(path, temps), prod)
+    m_air = abs(m_dot)
+    m_gas = _gas_flow(prod, fuel)(m_air)
+    return _profile(path, m_air, m_gas, props, z0=z0)[0]
+
+
+def outflow_openings(
+    path: Path,
+    temps: Mapping[str, float] | Sequence[float],
+    m_dot: float,
+    prod: Products | None = None,
+    fuel: float | None = None,
+    *,
+    z0: float = 0.0,
+) -> tuple[Outflow, ...]:
+    """Intake openings above the neutral plane where internal pressure pushes hot gas out rather
+    than drawing ambient air in."""
+    props = _Props(path, _temps_map(path, temps), prod)
+    m_air = abs(m_dot)
+    m_gas = _gas_flow(prod, fuel)(m_air)
+    return _profile(path, m_air, m_gas, props, z0=z0)[1]
+
+
 def balance(
     path: Path,
     m_air: float,
@@ -571,11 +785,7 @@ def pressure(
 ) -> float:
     """The path's buoyancy less its losses (Pa) at an air flow (kg/s): zero at the air it draws,
     damper open. Stoked (``fuel`` None) the gas is air × products ÷ air; burners add their fuel."""
-
-    def gas_of(m: float) -> float:
-        return m * prod.mass / prod.air if fuel is None else m + fuel
-
-    d = balance(path, abs(m_air), temps, prod, gas_of)
+    d = balance(path, abs(m_air), temps, prod, _gas_flow(prod, fuel))
     lift = sum(b for _, b, _ in d.terms)
     loss = sum(x for _, _, x in d.terms)
     return lift - math.copysign(loss, m_air)  # a flow pushed backwards is pushed back
@@ -593,18 +803,16 @@ def draw(
     (``fuel`` None): the fuel burns at the products' λ, so the gas is air × products ÷ air.
     Fixed fuel (kg/s): the gas is the air plus the fuel. No net buoyancy: no flow."""
     props = _Props(path, temps, prod)
-
-    def gas_of(m_air: float) -> float:
-        if fuel is None:
-            return m_air * prod.mass / prod.air
-        return m_air + fuel
+    gas_of = _gas_flow(prod, fuel)
 
     def residual(m_air: float) -> float:
         d = _balance(path, m_air, props, gas_of)
         return sum(b for _, b, _ in d.terms) - sum(loss for _, _, loss in d.terms)
 
     if residual(0.0) <= 0:
-        return _balance(path, 0.0, props, gas_of)
+        d0 = _balance(path, 0.0, props, gas_of)
+        z_np, outflows = _profile(path, d0.air, d0.gas, props, d0.shares)
+        return replace(d0, neutral_plane=z_np, outflows=outflows)
     if guess is not None and guess > 0.0:
         r_g = residual(guess)
         if r_g > 0.0:
@@ -622,7 +830,22 @@ def draw(
         while residual(hi) > 0.0:
             lo, hi = hi, hi * 2.0
     m = find_root(residual, lo, hi, xtol=1e-12)
-    return _balance(path, m, props, gas_of)
+    d = _balance(path, m, props, gas_of)
+    z_np, outflows = _profile(path, d.air, d.gas, props, d.shares)
+    steps: tuple[Step, ...] = ()
+    if outflows:
+        where = "; ".join(f"{o.name} ({o.height:.2f} m, +{o.pressure:.1f} Pa)" for o in outflows)
+        steps = (
+            Step(
+                name="Outflow above the neutral plane",
+                value=where,
+                formula="Δp(z) = Δp(z_junc) − Σ (ρ_room − ρ_gas)·g·Δz > 0",
+                inputs={"neutral plane": "none" if z_np is None else f"{z_np:.3f} m"},
+                reference=f"{IDELCHIK}; hydrostatics (p(z) = p_ambient at the neutral plane)",
+                note="no reverse flow is credited as air intake; hot gas outflow is not modelled",
+            ),
+        )
+    return replace(d, neutral_plane=z_np, outflows=outflows, steps=steps)
 
 
 @dataclass(frozen=True)

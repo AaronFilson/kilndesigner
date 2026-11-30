@@ -55,7 +55,7 @@ from numpy.typing import NDArray
 from kilndesigner.thermal.transient import HeatCapacity
 from kilndesigner.v2.heat import sources as src
 from kilndesigner.v2.heat.air import REDUCTION, burnt
-from kilndesigner.v2.heat.draft import Path, Table, draw, pressure
+from kilndesigner.v2.heat.draft import Path, Table, balance, draw, pressure
 from kilndesigner.v2.heat.gas import T_MIN, Products
 from kilndesigner.v2.heat.gasrad import GasExchange, ZonesExchange
 from kilndesigner.v2.heat.ground import Ground
@@ -262,8 +262,11 @@ class ZoneModel:
     # path: the stream splits among them by their shares, the fuel too where it burns in them
     fires: tuple[tuple[int, float], ...] = ()
     enters: int = 0
+    mouth_open: float = 1.0
 
     def __post_init__(self) -> None:
+        if not 0.0 <= self.mouth_open <= 1.0:
+            raise ValueError("the fire mouth's open fraction runs from 0 (shut) to 1 (open)")
         if not self.settings:
             raise ValueError("no heat result without a load (ADR 0017 decision 11)")
         if self.fires and ([k for k, _ in self.fires] != list(range(len(self.fires)))
@@ -443,6 +446,7 @@ class Balance:
         self.path_zone = dict(model.path_zones)
         self.stoked = model.products.fuel.kind in ("wood", "coal")  # oil drips at a set rate
         self._drawn: dict[tuple[float | bool, ...], float] = {}
+        self._front_shares: dict[tuple[float | bool, ...], float] = {}
         self._last_air: dict[bool, float] = {}
         el = model.elements
         self.sources = np.zeros(len(model.faces))  # each face's share of the elements' power
@@ -462,15 +466,50 @@ class Balance:
             return fuel * p.air
         return max(air, REDUCTION[0] / p.air_ratio * fuel * p.air)
 
+    def _front_share(self, t_gas: Vector, fuel: float, air: float | None = None) -> float:
+        """Share of the air stream entering at the front (``enters``) rather than directly at
+        the burning chamber's side inlets, from the stage's parallel draft split when present."""
+        if self.m.enters >= self.m.burns:
+            return 0.0
+        path = self.m.path
+        if (
+            path is None
+            or not path.elements
+            or path.elements[0].kind != "parallel"
+            or "beside the front's path" not in path.elements[0].name
+            or len(path.elements[0].parts) != 2
+        ):
+            return 1.0
+        a = self.air_used(fuel, air)
+        if a <= 0.0:
+            return 0.0
+        key = (path.most_air, *(float(x) for x in t_gas), fuel, a)
+        if key not in self._front_shares:
+            if len(self._front_shares) > 16:
+                self._front_shares.clear()
+            temps = {name: float(t_gas[self.path_zone.get(name, 0)])
+                     for name in ("firebox", "chamber", "chimney", *self.path_zone)}  # fmt: skip
+            p = self.m.products
+            d = balance(path, a, temps, p, lambda m: m + fuel * (p.mass - p.air))
+            self._front_shares[key] = min(max(d.shares[0][1][0] / a, 0.0), 1.0)
+        return self._front_shares[key]
+
     def convection(self, t_gas: Vector, fuel: float, t: Vector, air: float | None = None) -> Vector:
         """h (W/(m²·K)) on each surface (0 on an opening): its zone's duct flow, at least
         Churchill–Chu's natural convection on it; a setting at least its passages' value."""
         p = self.m.products
-        m_gas = max(fuel * (p.mass - p.air) + self.air_used(fuel, air), 1e-9)
+        a = self.air_used(fuel, air)
+        m_gas = max(fuel * (p.mass - p.air) + a, 1e-9)
+        m_front = max(a * self._front_share(t_gas, fuel, air), 0.0)
         forced, speed = np.empty(self.g), np.empty(self.g)
         for z, gz in enumerate(self.m.gas):
             rho, mu, k, cp = p.props(min(max(float(t_gas[z]), 300.0), 3000.0))
-            speed[z] = m_gas / (rho * gz.flow.area) if z >= self.m.enters else 0.0  # still gas
+            if z < self.m.enters:
+                speed[z] = 0.0  # still gas
+            elif z < self.m.burns:
+                speed[z] = m_front / (rho * gz.flow.area)
+            else:
+                speed[z] = m_gas / (rho * gz.flow.area)
             forced[z] = duct_h(rho, mu, k, cp, speed[z], gz.flow.duct, gz.flow.length)
         c = self.conv
         zones = self.zone_of[c]
@@ -531,17 +570,22 @@ class Balance:
         a = self.air_used(fuel, air)
         group = dict(self.m.fires) if e == 0 else {}
         lit = b in group  # the fuel burns in the firebox zones side by side
-        out = np.array([0.0 if z < e else a * p.h_air(float(t)) if z < b and not lit
+        share = 1.0 if (e >= b or lit) else self._front_share(t_gas, fuel, air)
+        a_front = a * share
+        a_side = a - a_front
+        out = np.array([0.0 if z < e else a_front * p.h_air(float(t)) if z < b and not lit
                         else burnt(p, fuel, a, float(t)).flow
                         for z, t in enumerate(t_gas)])  # fmt: skip
         out = out * np.array([group.get(z, 1.0) for z in range(len(t_gas))])
-        room = a * p.h_air(p.t_air)
+        room_front = a_front * p.h_air(p.t_air)
         into = np.concatenate([[0.0], out[:-1]])
-        into[e] += room
+        into[e] += room_front
         if group:  # the path's first zones (`ZoneModel`), a chamber always after them
             n = len(group)
-            into[:n] = [s * room for _, s in self.m.fires]
+            into[:n] = [s * room_front for _, s in self.m.fires]
             into[n] = float(out[:n].sum())
+        if a_side > 0.0 and e < b and not lit:
+            into[b] += a_side * p.h_air(p.t_air)
         if lit:
             into[: len(group)] += [s * fuel * p.fuel_enthalpy for _, s in self.m.fires]
         else:
