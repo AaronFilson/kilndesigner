@@ -1,0 +1,248 @@
+"""Tests for ``kilndesigner.thermal_bridge`` (V1 sizing-vs-physics thermal seam)."""
+
+from __future__ import annotations
+
+import ast
+import math
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+from kilndesigner import cones, gas, thermal_bridge
+from kilndesigner.model import Firing, Kiln
+from kilndesigner.thermal_bridge import BURNER_PORTS, hot_face_temperature, input_watts
+from kilndesigner.units import Q_, si
+from kilndesigner.v2.errors import NotModelledError
+from kilndesigner.v2.report import V2HeatReport, V2Report
+
+SRC_THERMAL_BRIDGE = (
+    Path(__file__).resolve().parents[1] / "src" / "kilndesigner" / "thermal_bridge.py"
+)
+
+
+def _electric_kiln(
+    *,
+    cone: str | None = "10",
+    top_temperature: str | None = None,
+    power: str | None = None,
+    phase: int = 1,
+) -> Kiln:
+    wall = [{"material": "ifb-k26", "thickness": "4.5 in"}]
+    firing: dict[str, Any] = {}
+    if cone is not None:
+        firing["cone"] = cone
+    if top_temperature is not None:
+        firing["top_temperature"] = top_temperature
+    electric: dict[str, Any] = {
+        "supply": {"voltage": "240 V", "phase": phase, "breaker": "50 A"},
+        "walls": ["left", "right"],
+    }
+    if power is not None:
+        electric["power"] = power
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "Bridge electric",
+            "units": "us",
+            "firing": firing,
+            "chamber": {"shape": "box", "width": "18 in", "depth": "18 in", "height": "18 in"},
+            "roof": {"type": "flat"},
+            "lining": {"walls": wall, "floor": wall, "roof": wall},
+            "heat": {"electric": electric},
+        }
+    )
+
+
+def _gas_kiln(*, rating: str | None = None, count: int | None = None) -> Kiln:
+    wall = [{"material": "ifb-k26", "thickness": "4.5 in"}]
+    burners: dict[str, Any] = {}
+    if rating is not None:
+        burners["rating"] = rating
+    if count is not None:
+        burners["count"] = count
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "Bridge gas",
+            "units": "us",
+            "firing": {"cone": "10"},
+            "chamber": {"shape": "box", "width": "24 in", "depth": "24 in", "height": "24 in"},
+            "roof": {"type": "flat"},
+            "lining": {"walls": wall, "floor": wall, "roof": wall},
+            "heat": {
+                "gas": {
+                    "fuel": "propane",
+                    "burners": burners,
+                    "supply": {"type": "line", "pressure": "11 inch_H2O"},
+                }
+            },
+        }
+    )
+
+
+def _fire_kiln(
+    *, fuel: str = "wood", oil_burners: int | None = None, oil_rate: str | None = None
+) -> Kiln:
+    wall = [{"material": "ifb-k26", "thickness": "9 in"}]
+    fire: dict[str, Any] = {
+        "fuel": fuel,
+        "fireboxes": [{"position": "front", "width": "12 in", "length": "18 in"}],
+    }
+    if oil_burners is not None:
+        fire["oil_burners"] = oil_burners
+    if oil_rate is not None:
+        fire["oil_rate"] = oil_rate
+    return Kiln.model_validate(
+        {
+            "schema": 1,
+            "name": "Bridge fire",
+            "units": "us",
+            "firing": {"cone": "10"},
+            "chamber": {"shape": "box", "width": "24 in", "depth": "24 in", "height": "24 in"},
+            "roof": {"type": "flat"},
+            "lining": {"walls": wall, "floor": wall, "roof": wall},
+            "heat": {"fire": fire},
+        }
+    )
+
+
+def test_thermal_bridge_does_not_import_v1_physics() -> None:
+    tree = ast.parse(SRC_THERMAL_BRIDGE.read_text(encoding="utf-8"))
+    imported = {
+        node.module
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module is not None
+    }
+    imported.update(
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    )
+    forbidden = {
+        "kilndesigner.heatloss",
+        "kilndesigner.simulation",
+        "kilndesigner.target",
+        "kilndesigner.slow",
+        "kilndesigner.gas",
+        "kilndesigner.electric",
+        "kilndesigner.fire",
+        "kilndesigner.hybrid",
+        "kilndesigner.report",
+    }
+    assert imported.isdisjoint(forbidden)
+
+
+def test_burner_ports_matches_gas_table() -> None:
+    assert BURNER_PORTS == gas.BURNER_PORTS
+    assert "GACO MR750" in thermal_bridge.__all__ or "BURNER_PORTS" in thermal_bridge.__all__
+    assert "Ransome B5" in BURNER_PORTS
+
+
+def test_hot_face_temperature_from_v2_reports() -> None:
+    kiln = _electric_kiln()
+    v2_face = V2Report(
+        id="k1",
+        name="k1",
+        mode="user",
+        heat=V2HeatReport(
+            numbers={"roof_hot_face_temperature": 1480.0, "target_temperature": 1558.15}
+        ),
+    )
+    assert hot_face_temperature(kiln, "roof", report=v2_face) == pytest.approx(1480.0)
+    assert hot_face_temperature(kiln, "walls", report=v2_face) == pytest.approx(1558.15)
+
+    v2_direct = V2HeatReport(numbers={"hot_face_floor": 1410.5})
+    assert hot_face_temperature(kiln, "floor", report=v2_direct) == pytest.approx(1410.5)
+
+    v2_empty = V2Report(id="k1", name="k1", mode="user", heat=V2HeatReport(numbers={}))
+    expected_cone_10_k = float(si(cones.cone_temperature("10", 60), "K"))
+    assert hot_face_temperature(kiln, "walls", report=v2_empty) == pytest.approx(expected_cone_10_k)
+
+
+def test_hot_face_temperature_from_v1_reports_and_firing_fallback() -> None:
+    kiln_cone = _electric_kiln(cone="10")
+    v1_like = SimpleNamespace(
+        heat_loss=SimpleNamespace(
+            faces=[
+                SimpleNamespace(face="floor", layers=[]),
+                SimpleNamespace(face="walls", layers=[SimpleNamespace(hot_side_k=1520.25)]),
+            ],
+            top_temperature="2300 degF",
+        )
+    )
+    assert hot_face_temperature(kiln_cone, "walls", report=v1_like) == pytest.approx(1520.25)
+    assert hot_face_temperature(kiln_cone, "floor", report=v1_like) == pytest.approx(
+        float(si(Q_(2300.0, "degF"), "K"))
+    )
+
+    v1_no_temp = SimpleNamespace(heat_loss=SimpleNamespace(faces=[], top_temperature="   "))
+    assert hot_face_temperature(kiln_cone, "roof", report=v1_no_temp) == pytest.approx(
+        float(si(cones.cone_temperature("10", 60), "K"))
+    )
+
+    kiln_top = _electric_kiln(cone=None, top_temperature="1200 degC")
+    assert hot_face_temperature(kiln_top) == pytest.approx(1473.15)
+
+    kiln_neither = kiln_top.model_copy(
+        update={"firing": Firing.model_construct(cone=None, final_rate=60, top_temperature=None)}
+    )
+    with pytest.raises(NotModelledError, match="neither top_temperature nor cone"):
+        hot_face_temperature(kiln_neither)
+
+
+def test_input_watts_from_reports_and_kiln_specs() -> None:
+    kiln_el = _electric_kiln(power="9600 W")
+    v2_rep = V2Report(
+        id="k1", name="k1", mode="user", heat=V2HeatReport(numbers={"input_watts": 9100.0})
+    )
+    assert input_watts(kiln_el, report=v2_rep) == pytest.approx(9100.0)
+
+    v2_heat_only = V2HeatReport(numbers={"installed_watts": 8400.0})
+    assert input_watts(kiln_el, report=v2_heat_only) == pytest.approx(8400.0)
+
+    v2_no_watts = V2HeatReport(numbers={"target_temperature": 1500.0})
+    assert input_watts(kiln_el, report=v2_no_watts) == pytest.approx(9600.0)
+
+    v1_el = SimpleNamespace(electric=SimpleNamespace(installed_watts=7777.0), gas=None, fire=None)
+    assert input_watts(kiln_el, report=v1_el) == pytest.approx(7777.0)
+
+    v1_gas = SimpleNamespace(
+        electric=None, gas=SimpleNamespace(design_input_btu_hr=100_000.0), fire=None
+    )
+    assert input_watts(kiln_el, report=v1_gas) == pytest.approx(
+        float(si(Q_(100_000.0, "BTU/hr"), "W"))
+    )
+
+    v1_fire = SimpleNamespace(
+        electric=None, gas=None, fire=SimpleNamespace(full_fire_btu_hr=132_000.0)
+    )
+    assert input_watts(kiln_el, report=v1_fire) == pytest.approx(
+        float(si(Q_(132_000.0, "BTU/hr"), "W"))
+    )
+
+    v1_fire_zero = SimpleNamespace(
+        electric=None, gas=None, fire=SimpleNamespace(full_fire_btu_hr=0.0)
+    )
+    assert input_watts(kiln_el, report=v1_fire_zero) == pytest.approx(9600.0)
+
+    # Fallback: electric explicit power, 1-phase continuous limit, 3-phase continuous limit
+    assert input_watts(kiln_el) == pytest.approx(9600.0)
+    assert input_watts(_electric_kiln(phase=1)) == pytest.approx(240.0 * 0.8 * 50.0)
+    assert input_watts(_electric_kiln(phase=3)) == pytest.approx(math.sqrt(3) * 240.0 * 0.8 * 50.0)
+
+    # Fallback: gas explicit rating * count vs missing
+    assert input_watts(_gas_kiln(rating="50000 BTU/hr", count=2)) == pytest.approx(
+        float(si(Q_(100_000.0, "BTU/hr"), "W"))
+    )
+    with pytest.raises(NotModelledError, match="gas input watts"):
+        input_watts(_gas_kiln())
+
+    # Fallback: oil vs wood
+    oil_w = input_watts(_fire_kiln(fuel="oil", oil_burners=2, oil_rate="1.5 gallon/hour"))
+    assert oil_w == pytest.approx(float(si(Q_(2 * 1.5 * 132_000.0, "BTU/hr"), "W")))
+
+    with pytest.raises(NotModelledError, match="heat input watts is not modelled"):
+        input_watts(_fire_kiln(fuel="wood"))
