@@ -299,17 +299,31 @@ references used. The plans print the working, so a builder can check it.
   target cones, propane-vs-NG, springlines, nested/under-floor spaces). Therefore **v2 will read
   `design2.Design` + `design2.derive.Resolver` directly** (preserving bands for unknowns), rather
   than routing through `design2.translate` → `model.py`.
-- **Continuation plan for v2:**
-  1. **Direct `design2` reader in `core/src/kilndesigner/v2/`:** extract chamber, roof, wall,
-     firebox, flue, chimney, and load bands via `design2.derive.Resolver` and
-     `design2.reference.facts` so `v2/heat/` and `v2/statics/` validate directly against the 52
-     `examples/design2/` reference kilns instead of `examples/olsen/` + `reference_kilns.yaml`.
-  2. **Finish the remaining v2 physics and geometry items below:** fire-mouth open/closed states per
-     stage, Kitade's 2nd chamber / sloped step / arch direction, Tamba's sloped tube and buried
-     walls, Singh's partial shard lid, and neutral-plane outflow.
-  3. **Re-run the v2 bar and switch surfaces:** pass all 52 reference kilns and must-fail cases
-     N1–N6, then point CLI/API/web/MCP to `v2` + `design2` and retire v1 physics/heat and
-     `examples/olsen/`.
+- **Module audit (`v2/`):** **13 of 17 `v2/heat/` modules** (`air`, `bands`, `burners`, `firing`,
+  `gas`, `gasrad`, `ground`, `rays`, `series`, `sources`, `target`, `walls`, `zone`) and **6 of 13
+  `v2/statics/` modules** (`arch`, `blocks`, `nonassoc`, `rigid`, `solids`, `sources`) are already
+  pure physics/mechanics with zero `model.py` imports. Teaching `v2` to read `design2` therefore
+  replaces only the `model.py`-coupled geometry/input adapters (`v2/heat/{kiln,chamber,paths,draft}`
+  and `v2/statics/{kiln,section,row,dome,sail,cross_vault,frame,spread}`), leaving the solvers
+  intact.
+- **Continuation milestones for v2:**
+  - **V2-1 — Direct `design2` adapter & reference-facts harness:** build a read-only `design2` →
+    `v2` input adapter (using `design2.derive.Resolver` to preserve `(lo, hi)` bands for dimensions,
+    linings, gas type, and unprinted targets) and switch `core/tests/v2/`'s reference-facts loader to
+    `design2.reference.facts` over the 52 `examples/design2/` kilns (cross-checked against
+    `reference_kilns.yaml`).
+  - **V2-2 — Direct `design2` → `v2/heat` + queued heat physics:** feed `v2/heat` (`ZoneModel`,
+    `Path`, `CellWall`, `Opening`, `Ground`, `Setting`) directly from the `design2` adapter, then
+    land the queued heat items below (fire-mouth open/closed/fraction states per stage + front-chamber
+    cooling, neutral-plane outflow, Tamba's sloped tube & buried walls, Singh's partial shard lid,
+    Kitade's 2nd chamber & sloped floor).
+  - **V2-3 — Direct `design2` → `v2/statics` + full 52-kiln validation bar:** feed `v2/statics`'s pure
+    rigid-block/arch/dome solvers directly from `design2`'s explicit frame/part geometry (fixing
+    Kitade's across-draft arch direction), then run the full v2 bar on all 52 reference kilns +
+    must-fail cases N1–N6.
+  - **V2-4 — Surface cutover & v1 retirement:** switch CLI, API, worker, web, and MCP server to
+    `design2` + `v2`; retire v1 heat/physics modules and `examples/olsen/`; promote ADR 0018 from
+    `proposed` to `accepted` and re-enable coverage on `kilndesigner.design2`.
 
 **First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
 2026-11-18). The review of every design found 304 problems (45 critical), so the designs are
