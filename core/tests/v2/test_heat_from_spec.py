@@ -10,9 +10,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from kilndesigner.v2.heat import draft as dr
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import from_spec as fs
-from kilndesigner.v2.heat import gas, rays
+from kilndesigner.v2.heat import gas, gasrad, rays
+from kilndesigner.v2.heat import ground as gr
+from kilndesigner.v2.heat import partial_lid as pl
+from kilndesigner.v2.heat import series as se
 from kilndesigner.v2.heat.from_spec import (
     HeatNotModelledError,
     Load,
@@ -21,6 +25,7 @@ from kilndesigner.v2.heat.from_spec import (
     ambient_from_spec,
     cavity_from_spec,
     draft_inputs_from_spec,
+    draft_path_from_spec,
     elements_from_spec,
     elevation_from_spec,
     firing_time_from_spec,
@@ -30,6 +35,7 @@ from kilndesigner.v2.heat.from_spec import (
     heat_model_from_spec,
     layer_from_spec,
     rated_fuel_from_spec,
+    series_model_from_spec,
     shell_emissivity_from_spec,
     target_from_spec,
     wall_layers_from_spec,
@@ -44,10 +50,13 @@ from kilndesigner.v2.spec import (
     ElementsSpec,
     FireboxSpec,
     FiringSpec,
+    FloorStretchSpec,
+    FlueSpec,
     FuelSpec,
     KilnSpec,
     LayerSpec,
     LiningSpec,
+    MemberSpec,
     OilDripSpec,
     OpeningSpec,
     RoofSpec,
@@ -55,6 +64,7 @@ from kilndesigner.v2.spec import (
     SiteSpec,
     SpringingSpec,
     TargetSpec,
+    WallSpec,
     load_spec,
     reference_specs,
 )
@@ -203,10 +213,11 @@ def test_from_spec_has_zero_model_or_designfile_imports() -> None:
         "kilndesigner.designfile",
         "kilndesigner.v2.heat.kiln",
         "kilndesigner.v2.heat.chamber",
-        "kilndesigner.v2.heat.draft",
+        "kilndesigner.v2.heat.draft.kiln_path",
         "kilndesigner.v2.heat.paths",
     }
     imported: set[str] = set()
+    used_kiln_path = False
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             imported.update(alias.name for alias in node.names)
@@ -215,7 +226,12 @@ def test_from_spec_has_zero_model_or_designfile_imports() -> None:
             imported.add(mod)
             for alias in node.names:
                 imported.add(f"{mod}.{alias.name}")
+        elif (isinstance(node, ast.Attribute) and node.attr == "kiln_path") or (
+            isinstance(node, ast.Name) and node.id == "kiln_path"
+        ):
+            used_kiln_path = True
     assert not (imported & forbidden), f"forbidden imports found: {imported & forbidden}"
+    assert not used_kiln_path, "from_spec.py must never reference draft.kiln_path"
     assert issubclass(HeatNotModelledError, ValueError)
     assert NotModelledError is HeatNotModelledError
 
@@ -233,6 +249,7 @@ def test_sweep_all_52_reference_specs(all_specs: dict[str, KilnSpec]) -> None:
             "geometry",
             "cavity",
             "draft_inputs",
+            "draft_path",
             "ground",
             "elements",
             "heat_model",
@@ -249,6 +266,7 @@ def test_sweep_all_52_reference_specs(all_specs: dict[str, KilnSpec]) -> None:
             ("geometry", lambda s=spec: geometry_summary_from_spec(s)),
             ("cavity", lambda s=spec: cavity_from_spec(s)),
             ("draft_inputs", lambda s=spec: draft_inputs_from_spec(s)),
+            ("draft_path", lambda s=spec: draft_path_from_spec(s)),
             ("ground", lambda s=spec: ground_from_spec(s)),
             ("elements", lambda s=spec: elements_from_spec(s)),
         ):
@@ -289,6 +307,7 @@ def test_sweep_all_52_reference_specs(all_specs: dict[str, KilnSpec]) -> None:
         "geometry",
         "cavity",
         "draft_inputs",
+        "draft_path",
         "ground",
         "elements",
         "heat_model",
@@ -297,6 +316,7 @@ def test_sweep_all_52_reference_specs(all_specs: dict[str, KilnSpec]) -> None:
     assert counts["geometry"]["pass"] > 20
     assert counts["target"]["pass"] >= 10
     assert counts["draft_inputs"]["pass"] > 30
+    assert counts["draft_path"]["pass"] >= 1
     assert counts["ground"]["pass"] >= 5
 
 
@@ -1560,3 +1580,1089 @@ def test_coverage_edge_branches(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     with pytest.raises(HeatNotModelledError, match="not among chamber faces"):
         elements_from_spec(el_spec, faces=m_open.faces, areas={f.name: 0.3 for f in m_open.faces})
+
+
+# --- 5. Wave-2: Partial shard lid, earth-backed walls, draft_path_from_spec, series_model ---
+
+
+def _opening(
+    name: str,
+    role: str,
+    host: str | None,
+    face: str | None,
+    joins: tuple[str, ...],
+    *,
+    width: float | None = None,
+    height: float | None = None,
+    diameter: float | None = None,
+    area: float | None = None,
+    total_area: float | None = None,
+    count: float | None = 1.0,
+    z_foot: float | None = None,
+    z: float | None = None,
+    shape: str = "rectangle",
+    also: tuple[str, ...] = (),
+    members: tuple[MemberSpec, ...] = (),
+) -> OpeningSpec:
+    return OpeningSpec(
+        name=name,
+        role=role,
+        also=also,
+        host=host,
+        face=face,
+        joins=joins,
+        shape=shape,
+        width=_exact(width) if width is not None else None,
+        height=_exact(height) if height is not None else None,
+        length=None,
+        diameter=_exact(diameter) if diameter is not None else None,
+        area=_exact(area) if area is not None else None,
+        total_area=_exact(total_area) if total_area is not None else None,
+        count=_exact(count) if count is not None else None,
+        x=None,
+        y=None,
+        z=_exact(z) if z is not None else None,
+        z_point="foot" if z_foot is not None else None,
+        z_foot=_exact(z_foot) if z_foot is not None else None,
+        behaviour=None,
+        closure=None,
+        states=(),
+        members=members,
+    )
+
+
+def _two_chamber_climbing_spec(
+    *,
+    climb: float | None = 0.25,
+    sloped_inside: bool = False,
+    with_flues: bool = True,
+    with_side_air: bool = True,
+    roof_form: str = "vault",
+    roof_rise: float = 0.18,
+    chimney_round: bool = False,
+) -> KilnSpec:
+    wall_lin = _brick_lining("walls", ("all",), mat="ifb-k23", thick=0.1143)
+    floor_lin = _brick_lining("floor", ("floor",), mat="ifb-k23", thick=0.1143)
+    roof_lin = _brick_lining("roof", ("roof",), mat="ifb-k23", thick=0.1143)
+    bw_lin = _brick_lining("between", ("all",), mat="ifb-k23", thick=0.2286)
+
+    len1, len2, w = 1.0, 1.0, 0.9
+    t_bw = 0.2286
+    x2_from = len1 + t_bw
+    z1 = 0.0
+    z2 = x2_from * climb if climb is not None else 0.0
+    z1_end = z1 + len1 * (climb or 0.0) if sloped_inside else z1
+
+    ch1 = ChamberSpec(
+        name="chamber-1",
+        plan="rectangle",
+        length=_exact(len1),
+        width=_exact(w),
+        diameter=None,
+        sides=None,
+        x_from=_exact(0.0),
+        x_centre=_exact(0.5 * len1),
+        y_centre=_exact(0.0),
+        z_floor=_exact(z1),
+        z_top=_exact(z1 + 0.9),
+        stations=(),
+        floor_surface="sloped" if sloped_inside else "flat",
+        floor_thickness=_exact(0.1143),
+        floor_below=("ground",),
+        walls=(wall_lin,),
+        within=(),
+        holds="ware",
+        volume=None,
+        floor_stretches=(
+            FloorStretchSpec(
+                "s1",
+                _exact(0.0),
+                _exact(len1),
+                _exact(z1),
+                _exact(z1_end),
+                "sloped" if sloped_inside else "flat",
+            ),
+        ),
+        floor_lining=floor_lin,
+    )
+    ch2 = ChamberSpec(
+        name="chamber-2",
+        plan="rectangle",
+        length=_exact(len2),
+        width=_exact(w),
+        diameter=None,
+        sides=None,
+        x_from=_exact(x2_from),
+        x_centre=_exact(x2_from + 0.5 * len2),
+        y_centre=_exact(0.0),
+        z_floor=_exact(z2),
+        z_top=_exact(z2 + 0.9),
+        stations=(),
+        floor_surface="flat",
+        floor_thickness=_exact(0.1143),
+        floor_below=("ground",),
+        walls=(wall_lin,),
+        within=(),
+        holds="ware",
+        volume=None,
+        floor_lining=floor_lin,
+    )
+    rf1 = RoofSpec(
+        name="roof-1",
+        over=("chamber-1",),
+        form=roof_form,
+        floor_of=None,
+        profile="circular-segment" if roof_form == "vault" else None,
+        spans="across" if roof_form == "vault" else None,
+        springings=(SpringingSpec("s", "left", _exact(z1 + 0.9)),),
+        rise=_exact(roof_rise),
+        z_crown=None,
+        x_crown=None,
+        cover_thickness=None,
+        cover_share=None,
+        linings=(roof_lin,),
+        crosses=None,
+    )
+    rf2 = RoofSpec(
+        name="roof-2",
+        over=("chamber-2",),
+        form=roof_form,
+        floor_of=None,
+        profile="circular-segment" if roof_form == "vault" else None,
+        spans="across" if roof_form == "vault" else None,
+        springings=(SpringingSpec("s", "left", _exact(z2 + 0.9)),),
+        rise=_exact(roof_rise),
+        z_crown=None,
+        x_crown=None,
+        cover_thickness=None,
+        cover_share=None,
+        linings=(roof_lin,),
+        crosses=None,
+    )
+    ops: list[OpeningSpec] = [
+        _opening(
+            "front-air",
+            "air-inlet",
+            "firebox",
+            "front",
+            ("outside", "firebox"),
+            width=0.25,
+            height=0.25,
+            count=2.0,
+            z_foot=-0.2,
+        ),
+        _opening(
+            "exit-2",
+            "exit-flue",
+            "chamber-2",
+            "back",
+            ("chamber-2", "chimney"),
+            width=0.22,
+            height=0.25,
+            count=1.0,
+            z_foot=z2,
+        ),
+    ]
+    if with_flues:
+        ops.append(
+            _opening(
+                "flues-1-2",
+                "flue",
+                "wall-1-2",
+                "back",
+                ("chamber-1", "chamber-2"),
+                width=0.15,
+                height=0.25,
+                count=3.0,
+                z_foot=max(z1_end, z2) + 0.02,
+            )
+        )
+    if with_side_air:
+        ops.append(
+            _opening(
+                "side-2",
+                "air-inlet",
+                "chamber-2",
+                "left",
+                ("outside", "chamber-2"),
+                width=0.18,
+                height=0.18,
+                count=2.0,
+                z_foot=z2 + 0.1,
+            )
+        )
+    sec = (
+        ChimneySectionSpec("foot", None, "circle", None, None, _exact(0.32), None, _exact(1.0))
+        if chimney_round
+        else ChimneySectionSpec(
+            "foot", None, "rectangle", _exact(0.30), _exact(0.30), None, None, _exact(1.0)
+        )
+    )
+    return KilnSpec(
+        id="synth-two-chamber",
+        name="Synthetic two-chamber",
+        mode="user",
+        climb=_exact(climb) if climb is not None else None,
+        chambers=(ch1, ch2),
+        roofs=(rf1, rf2),
+        walls=(WallSpec("wall-1-2", ("chamber-1", "chamber-2"), "across", _exact(t_bw), bw_lin),),
+        fireboxes=(
+            FireboxSpec(
+                "firebox",
+                ("chamber-1",),
+                "main",
+                "outside",
+                None,
+                (),
+                "along",
+                ("front",),
+                _exact(0.6),
+                _exact(0.5),
+                None,
+                _exact(0.4),
+                None,
+                None,
+                None,
+                _exact(-0.2),
+                _exact(0.3),
+                _exact(-0.15),
+                None,
+                None,
+                (),
+            ),
+        ),
+        openings=tuple(ops),
+        bag_walls=(),
+        flues=(),
+        chimneys=(
+            ChimneySpec(
+                "chimney",
+                "chamber-2",
+                None,
+                "beside",
+                "uniform",
+                _exact(z2),
+                _exact(z2 + 4.0),
+                _exact(4.0),
+                (sec,),
+                (),
+            ),
+        ),
+        dampers=(),
+        restraints=(),
+        fuels=(
+            FuelSpec(
+                "wood", "wood", ("chamber-1", "chamber-2"), _exact(0.12), _exact(19e6), None, None
+            ),
+        ),
+        burners=(),
+        elements=(),
+        oil_drips=(),
+        firing=FiringSpec(
+            ("climbing", "cross"),
+            None,
+            _exact(18000.0),
+            None,
+            (
+                TargetSpec("t1", "chamber-1", "6", None, True),
+                TargetSpec("t2", "chamber-2", "8", None, True),
+            ),
+            (),
+            (),
+            (),
+        ),
+        missing=(),
+    )
+
+
+def test_singh_partial_shard_lid_from_spec() -> None:
+    singh = load_spec(DEFAULT_DESIGN2_DIR / "singh-lowfire.yaml")
+    cav = cavity_from_spec(singh)
+    assert "shard cover" in cav.face_names
+    assert "exhaust port" in cav.face_names
+    assert "open top" not in cav.face_names
+    traced = rays.trace(cav.zones, cav.patches, rays=2_000, seed=11, volume=cav.volume)
+    assert traced.lost == 0
+    area_map = dict(zip(traced.names, traced.areas, strict=True))
+    a_cov = area_map["shard cover"]
+    a_exh = area_map["exhaust port"]
+    assert a_cov / (a_cov + a_exh) == pytest.approx(0.8, rel=1e-3)
+
+    # Synthetic Singh-style circular kiln with complete brick & fuel builds full ZoneModel
+    w_fuel = (FuelSpec("wood", "wood", ("chamber",), _exact(0.12), _exact(19e6), None, None),)
+    base_singh = _base_box_spec(
+        "synth-singh",
+        plan="circle",
+        diameter=_exact(1.5),
+        height=1.5,
+        roof_form="open",
+        roof_rise=None,
+        on_ground=False,
+        fuels=w_fuel,
+        firing=FiringSpec(("up",), None, _exact(7 * 3600.0), None, (), (), (), ()),
+    )
+    rf_singh = replace(
+        base_singh.roofs[0],
+        cover_thickness=_exact(3.0 * IN),
+        cover_share=_exact(0.8),
+        linings=(),
+    )
+    sp_singh = replace(base_singh, roofs=(rf_singh,))
+    load = Load(40.0, (-0.35, -0.35, 0.1), (0.35, 0.35, 1.0), 0.75, "Singh test")
+    m_singh = heat_model_from_spec(sp_singh, load, n_rays=1_500, seed=12)
+    shard_face = next(f for f in m_singh.faces if f.name == "shard cover")
+    assert isinstance(shard_face.wall.outside.surface, pl.ShardOuterSurface)
+    assert any(o.name == "exhaust port" and o.kind == "room" for o in m_singh.openings)
+    assert any("Partial shard lid" in s.name for s in m_singh.steps)
+    res = fi.fire(m_singh, fi.FixedInput(0.01), 600.0, (), sample=300.0)
+    assert res.completed
+
+    # Rectangular open top with 75% cover & custom lining layer (thickness inferred from layer)
+    box_open = _base_box_spec("rect-shard", roof_form="open", roof_rise=0.0, fuels=w_fuel)
+    box_shard_75 = replace(
+        box_open,
+        roofs=(
+            replace(
+                box_open.roofs[0],
+                cover_share=_exact(0.75),
+                cover_thickness=None,
+                linings=(_brick_lining("shards", ("roof",), mat="ifb-k23", thick=0.06),),
+            ),
+        ),
+    )
+    box_load = Load(20.0, (-0.3, -0.3, 0.1), (0.3, 0.3, 0.8), 0.75, "rect shard test")
+    m_rect_75 = heat_model_from_spec(box_shard_75, box_load, n_rays=1_000, seed=13)
+    assert any(f.name == "shard cover" for f in m_rect_75.faces)
+    assert any(o.name == "exhaust port" for o in m_rect_75.openings)
+
+    # Full cover_share=1.0 on both rectangular and circular open tops (no exhaust port zone)
+    rect_full = replace(
+        box_open,
+        roofs=(replace(box_open.roofs[0], cover_share=_exact(1.0), cover_thickness=_exact(0.05)),),
+    )
+    assert "exhaust port" not in cavity_from_spec(rect_full).face_names
+    circ_full = replace(sp_singh, roofs=(replace(rf_singh, cover_share=_exact(1.0)),))
+    assert "exhaust port" not in cavity_from_spec(circ_full).face_names
+
+    # Custom layer without own thickness falls back to rf.cover_thickness
+    no_ly_thick = LiningSpec(
+        "shards",
+        ("roof",),
+        None,
+        None,
+        None,
+        (LayerSpec("ifb-k23", "ifb-k23", None, None, None, None),),
+        None,
+        None,
+    )
+    cov_thick_only = replace(
+        box_open,
+        roofs=(
+            replace(
+                box_open.roofs[0],
+                cover_share=_exact(0.8),
+                cover_thickness=_exact(0.05),
+                linings=(no_ly_thick,),
+            ),
+        ),
+    )
+    assert "shard cover" in cavity_from_spec(cov_thick_only).face_names
+
+    # Partial lid error branches
+    for bad_rf in (
+        replace(rf_singh, cover_share=None),
+        replace(rf_singh, cover_share=_exact(0.0)),
+        replace(rf_singh, cover_thickness=None, linings=()),
+        replace(rf_singh, cover_thickness=_exact(0.0)),
+    ):
+        with pytest.raises(HeatNotModelledError):
+            cavity_from_spec(replace(sp_singh, roofs=(bad_rf,)))
+
+
+def test_earth_backed_walls_from_spec() -> None:
+    w_fuel = (FuelSpec("wood", "wood", ("chamber",), _exact(0.12), _exact(19e6), None, None),)
+    base = _base_box_spec(
+        "synth-earth",
+        length=1.2,
+        width=1.0,
+        height=1.0,
+        roof_form="vault",
+        roof_rise=0.2,
+        on_ground=False,
+        fuels=w_fuel,
+        firing=FiringSpec(("cross",), None, _exact(36 * 3600.0), None, (), (), (), ()),
+    )
+    earth_back = replace(
+        _brick_lining("back", ("back",), mat="firebrick-medium-duty-smithfield", thick=0.1143),
+        backing_by="hillside",
+        z_from=None,
+        z_to=None,
+    )
+    earth_left_half = replace(
+        _brick_lining("left", ("left",), mat="firebrick-medium-duty-smithfield", thick=0.1143),
+        backing_by="earth",
+        z_from=_exact(0.0),
+        z_to=_exact(0.5),
+    )
+    other_walls = _brick_lining("other", ("front", "right"), mat="ifb-k23", thick=0.1143)
+    ch_earth = replace(base.chambers[0], walls=(earth_back, earth_left_half, other_walls))
+    sp_earth = replace(base, chambers=(ch_earth,))
+    load = Load(25.0, (-0.3, -0.25, 0.05), (0.3, 0.25, 0.6), 0.75, "earth test")
+
+    model = heat_model_from_spec(sp_earth, load, n_rays=1_500, seed=21)
+    back_face = next(f for f in model.faces if f.name == "back")
+    left_face = next(f for f in model.faces if f.name == "left")
+    front_face = next(f for f in model.faces if f.name == "front")
+    assert back_face.wall.outside.kind == "earth"
+    assert isinstance(back_face.wall.outside.surface, gr.BuriedWallSurface)
+    assert back_face.wall.outside.surface.buried_share == pytest.approx(1.0)
+    assert left_face.wall.outside.kind == "earth"
+    assert isinstance(left_face.wall.outside.surface, gr.BuriedWallSurface)
+    assert left_face.wall.outside.surface.buried_share == pytest.approx(0.5)
+    assert front_face.wall.outside.kind == "air"
+    assert any("Earth-backed wall" in s.name for s in model.steps)
+
+    # Firing duration override works when firing.time is None; missing duration refuses honestly
+    no_time = replace(sp_earth, firing=FiringSpec(("cross",), None, None, None, (), (), (), ()))
+    with pytest.raises(HeatNotModelledError, match="firing duration"):
+        heat_model_from_spec(no_time, load, n_rays=500)
+    with pytest.raises(HeatNotModelledError, match="must be > 0"):
+        heat_model_from_spec(no_time, load, n_rays=500, earth_duration=0.0)
+    m_override = heat_model_from_spec(no_time, load, n_rays=800, earth_duration=24 * 3600.0)
+    assert next(f for f in m_override.faces if f.name == "back").wall.outside.kind == "earth"
+
+
+def test_draft_path_from_spec_success_and_honest_refusals() -> None:
+    wood_f = gas.wood(0.12, 19e6)
+    prod = gas.products(wood_f, 1.1, fs.DEFAULT_AMBIENT_K)
+
+    # 1. fast-fire.yaml direct draft path
+    ff = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    p_ff = draft_path_from_spec(ff)
+    assert isinstance(p_ff, dr.Path)
+    d_ff = dr.draw(p_ff, {"firebox": 1200.0, "chamber": 1300.0, "stack": 1100.0}, prod)
+    assert d_ff.air > 0.0
+
+    # 2. singh-lowfire.yaml updraft with partial shard lid exhaust
+    singh = load_spec(DEFAULT_DESIGN2_DIR / "singh-lowfire.yaml")
+    p_singh = draft_path_from_spec(singh)
+    d_singh = dr.draw(p_singh, {"firebox": 1150.0, "chamber": 1250.0}, prod)
+    assert d_singh.air > 0.0
+
+    # 3. anagama-hole.yaml sloped tube (end="hi" draws more than end="lo")
+    ana = load_spec(DEFAULT_DESIGN2_DIR / "anagama-hole.yaml")
+    p_ana_lo = draft_path_from_spec(ana, end="lo")
+    p_ana_hi = draft_path_from_spec(ana, end="hi")
+    d_ana_lo = dr.draw(p_ana_lo, {"chamber": 1300.0, "stack": 1100.0}, prod)
+    d_ana_hi = dr.draw(p_ana_hi, {"chamber": 1300.0, "stack": 1100.0}, prod)
+    assert d_ana_hi.air > d_ana_lo.air > 0.0
+
+    # 4. Multi-chamber draft_path_from_spec with stage & mouth_open in {1.0, 0.5, 0.0}
+    two_ch = _two_chamber_climbing_spec(climb=0.25, with_flues=True, with_side_air=True)
+    p_base = draft_path_from_spec(two_ch)
+    p_open = draft_path_from_spec(two_ch, stage=1, mouth_open=1.0)
+    p_half = draft_path_from_spec(two_ch, stage=1, mouth_open=0.5)
+    p_shut = draft_path_from_spec(two_ch, stage=1, mouth_open=0.0)
+    temps_2 = {"firebox": 1000.0, "chamber 1": 1200.0, "chamber 2": 1350.0, "stack": 1100.0}
+    assert dr.draw(p_base, temps_2, prod).air > 0.0
+    assert dr.draw(p_open, temps_2, prod).air > dr.draw(p_half, temps_2, prod).air > 0.0
+    assert dr.draw(p_shut, temps_2, prod).air > 0.0
+    assert any("closed for the stage" in (s.note or "") for s in p_shut.steps)
+
+    # Round chimney, FlueSpec inter-chamber flues, and updraft closed-roof with exit-flue
+    two_ch_flue_spec = replace(
+        _two_chamber_climbing_spec(climb=None, with_flues=False, chimney_round=True),
+        flues=(
+            FlueSpec(
+                "f12",
+                "flue",
+                ("chamber-1", "chamber-2"),
+                (),
+                "along",
+                _exact(0.15),
+                _exact(0.25),
+                None,
+                None,
+                None,
+                None,
+                _exact(3.0),
+                _exact(0.05),
+                _exact(0.30),
+            ),
+        ),
+    )
+    assert dr.draw(draft_path_from_spec(two_ch_flue_spec), temps_2, prod).air > 0.0
+
+    up_box = _base_box_spec(
+        "up-box",
+        roof_form="flat",
+        roof_rise=0.0,
+        openings=(
+            _opening(
+                "in", "air-inlet", "chamber", "front", ("outside", "chamber"), width=0.2, height=0.2
+            ),
+            _opening(
+                "ex", "exit-flue", "roof", "crown", ("chamber", "outside"), area=0.04, count=1.0
+            ),
+        ),
+        firing=FiringSpec(("up",), None, None, None, (), (), (), ()),
+    )
+    assert dr.draw(draft_path_from_spec(up_box), {"chamber": 1200.0}, prod).air > 0.0
+
+    # Honest refusals
+    for bad_spec in (
+        load_spec(DEFAULT_DESIGN2_DIR / "electric-car-45.yaml"),
+        load_spec(DEFAULT_DESIGN2_DIR / "olsen-kit-24.yaml"),
+        replace(up_box, firing=FiringSpec(("none",), None, None, None, (), (), (), ())),
+        replace(up_box, firing=None, chimneys=()),
+        replace(up_box, chambers=()),
+        replace(
+            up_box,
+            burners=(
+                BurnersSpec("b", "chamber", "venturi", _exact(2), None, None, (), None, None),
+            ),
+            fireboxes=two_ch.fireboxes,
+        ),
+        replace(up_box, openings=()),  # missing front intake
+        replace(
+            up_box,
+            openings=(
+                _opening(
+                    "in",
+                    "air-inlet",
+                    "chamber",
+                    "front",
+                    ("outside", "chamber"),
+                    total_area=0.04,
+                    count=2.0,
+                ),
+            ),
+            firing=FiringSpec(("up",), None, None, None, (), (), (), ()),
+        ),  # missing updraft exit flues
+        replace(
+            up_box,
+            openings=(up_box.openings[0],),
+            firing=FiringSpec(("cross",), None, None, None, (), (), (), ()),
+        ),  # missing chimney
+    ):
+        with pytest.raises(HeatNotModelledError):
+            draft_path_from_spec(bad_spec)
+
+    with pytest.raises(HeatNotModelledError, match="mouth_open"):
+        draft_path_from_spec(up_box, mouth_open=1.5)
+    with pytest.raises(HeatNotModelledError, match="segments"):
+        draft_path_from_spec(two_ch, segments=2)
+    with pytest.raises(HeatNotModelledError, match="stage"):
+        draft_path_from_spec(up_box, stage=2)
+    with pytest.raises(HeatNotModelledError, match="no sized side air"):
+        draft_path_from_spec(
+            _two_chamber_climbing_spec(with_side_air=False), stage=1, mouth_open=0.0
+        )
+
+
+def test_series_model_from_spec_sloped_tube_and_multichamber() -> None:
+    # 1. Sloped single tube (Tamba-style 14° tube, segmented into 3 zones along climb)
+    climb_14 = math.tan(math.radians(14.0))
+    tube_len = 3.0
+    tube = replace(
+        _base_box_spec(
+            "tamba-tube",
+            length=tube_len,
+            width=1.2,
+            height=0.9,
+            roof_form="vault",
+            roof_rise=0.3,
+            roof_spans="across",
+            on_ground=True,
+            openings=(
+                _opening(
+                    "mouth",
+                    "mouth",
+                    "chamber",
+                    "front",
+                    ("outside", "chamber"),
+                    width=0.4,
+                    height=0.3,
+                    z_foot=0.0,
+                ),
+                _opening(
+                    "exit",
+                    "exit-flue",
+                    "chamber",
+                    "back",
+                    ("chamber", "chimney"),
+                    width=0.25,
+                    height=0.25,
+                    z_foot=tube_len * climb_14,
+                ),
+            ),
+            chimneys=(
+                ChimneySpec(
+                    "chimney",
+                    "chamber",
+                    None,
+                    "beside",
+                    "uniform",
+                    _exact(tube_len * climb_14),
+                    _exact(tube_len * climb_14 + 3.0),
+                    _exact(3.0),
+                    (
+                        ChimneySectionSpec(
+                            "foot",
+                            None,
+                            "rectangle",
+                            _exact(0.28),
+                            _exact(0.28),
+                            None,
+                            None,
+                            _exact(1.0),
+                        ),
+                    ),
+                    (),
+                ),
+            ),
+            fuels=(FuelSpec("wood", "wood", ("chamber",), _exact(0.12), _exact(19e6), None, None),),
+            firing=FiringSpec(("cross", "climbing"), None, None, None, (), (), (), ()),
+        ),
+        climb=_exact(climb_14),
+    )
+    tube_loads = [
+        Load(15.0, (-1.4, -0.35, 0.05), (-0.6, 0.35, 0.65), 0.75, "seg 1"),
+        Load(15.0, (-0.4, -0.35, 0.05), (0.4, 0.35, 0.65), 0.75, "seg 2"),
+        Load(15.0, (0.6, -0.35, 0.05), (1.4, 0.35, 0.65), 0.75, "seg 3"),
+    ]
+    m_tube = series_model_from_spec(tube, tube_loads, segments=3, n_rays=1_500, seed=31)
+    assert len(m_tube.gas) == 3
+    assert len(m_tube.settings) == 3
+    assert isinstance(m_tube.exchange, gasrad.ZonesExchange)
+    assert m_tube.path is not None
+    assert m_tube.path.zones == ("chamber 1", "chamber 2", "chamber 3", "stack")
+
+    res_tube = fi.fire(m_tube, fi.MaxFire(), 600.0, (), sample=300.0)
+    assert res_tube.completed
+    assert res_tube.t_settings[-1, 0] > m_tube.t_room
+
+    # segments=1 delegates cleanly to single-zone model
+    m_one = series_model_from_spec(
+        tube,
+        [Load(40.0, (-1.0, -0.35, 0.05), (1.0, 0.35, 0.65), 0.75, "whole")],
+        segments=1,
+        n_rays=800,
+    )
+    assert len(m_one.gas) == 1
+
+    # 2. Multi-chamber climbing kiln with sloped chamber 1 floor, flues, and staged firing
+    two_ch = _two_chamber_climbing_spec(
+        climb=0.25, sloped_inside=True, with_flues=True, with_side_air=True
+    )
+    # Pass chamber-local load coordinates to verify automatic local-to-global shift support
+    local_loads = [
+        Load(20.0, (-0.3, -0.25, 0.30), (0.3, 0.25, 0.75), 0.75, "ch1 load"),
+        Load(20.0, (-0.3, -0.25, 0.05), (0.3, 0.25, 0.70), 0.75, "ch2 load"),
+    ]
+    m_row = series_model_from_spec(two_ch, local_loads, n_rays=1_500, seed=32)
+    assert len(m_row.gas) == 2
+    assert isinstance(m_row.exchange, gasrad.ZonesExchange)
+    assert m_row.path is not None
+    shared_back = next(f for f in m_row.faces if f.name == "back 1")
+    assert shared_back.back == "front 2"
+    assert shared_back.zone == 0
+    assert shared_back.back_zone == 1
+    assert shared_back.back_emissivity is not None
+    assert any(f.name == "flues 1" and f.wall.outside.kind == "adiabatic" for f in m_row.faces)
+    assert any(f.name == "flues 2 in" and f.wall.outside.kind == "adiabatic" for f in m_row.faces)
+
+    # Staged firing across both chambers (front MaxFire + chamber 2 with half-open mouth)
+    p_st2 = draft_path_from_spec(two_ch, stage=1, mouth_open=0.5)
+    staged = se.fire_stages(
+        m_row,
+        [
+            se.Stage(0, fi.MaxFire(), 340.0, 600.0, m_row.path, 0, True, "ch1"),
+            se.Stage(
+                1, se.Ramp(600.0, "stoker"), 360.0, 600.0, p_st2, 1, True, "ch2", mouth_open=0.5
+            ),
+        ],
+        sample=300.0,
+        rtol=1e-4,
+    )
+    assert staged.firing.completed
+    assert staged.times[0] is not None
+
+    # 3. Multi-chamber sail-dome row (Hollyweird geometry) + along-vault segmented tube
+    dome_row = _two_chamber_climbing_spec(
+        climb=None, roof_form="dome", roof_rise=0.22, with_flues=False
+    )
+    m_dome_row = series_model_from_spec(dome_row, local_loads, n_rays=1_000, seed=33)
+    assert len(m_dome_row.gas) == 2
+
+    along_tube = replace(
+        tube,
+        roofs=(replace(tube.roofs[0], spans="along"),),
+        climb=None,
+    )
+    m_along = series_model_from_spec(along_tube, tube_loads, segments=3, n_rays=800, seed=34)
+    assert len(m_along.gas) == 3
+
+    # 4. Real multi-chamber reference specs refuse honestly where data are absent
+    for kid in ("kitade-tojilo.yaml", "hollyweird.yaml"):
+        sp = load_spec(DEFAULT_DESIGN2_DIR / kid)
+        with pytest.raises(HeatNotModelledError):
+            series_model_from_spec(sp, local_loads, n_rays=500)
+
+    # Error branches: segments < 1, wrong load count, nested muffle, bad loads, oversized flues
+    with pytest.raises(HeatNotModelledError, match="segments"):
+        series_model_from_spec(tube, tube_loads[:1], segments=0)
+    with pytest.raises(HeatNotModelledError, match="expected 3 loads"):
+        series_model_from_spec(tube, tube_loads[:2], segments=3)
+    with pytest.raises(HeatNotModelledError, match="lies outside"):
+        series_model_from_spec(
+            tube,
+            [
+                Load(10.0, (-1.4, -0.35, 0.05), (1.0, 0.35, 0.65), 0.75, "bad"),
+                tube_loads[1],
+                tube_loads[2],
+            ],
+            segments=3,
+        )
+    with pytest.raises(HeatNotModelledError, match="nested chamber"):
+        series_model_from_spec(
+            load_spec(DEFAULT_DESIGN2_DIR / "kenzan-muffle.yaml"),
+            local_loads,
+            wood=Wood(0.12, 19e6, "test"),
+        )
+    with pytest.raises(HeatNotModelledError, match="no WallSpec"):
+        series_model_from_spec(replace(two_ch, walls=()), local_loads, n_rays=500)
+
+
+def test_wave2_coverage_edge_branches() -> None:
+    wood_f = gas.wood(0.12, 19e6)
+    prod = gas.products(wood_f, 1.1, fs.DEFAULT_AMBIENT_K)
+
+    # 1. Opening & FlueSpec dimension variants + error branches
+    m_op = _opening(
+        "m",
+        "air-inlet",
+        "chamber",
+        "front",
+        ("outside", "chamber"),
+        width=0.2,
+        height=0.2,
+        count=None,
+        members=(
+            MemberSpec(2, None, (), None, None, None, None, None, None, None, None, None, ()),
+        ),
+    )
+    sp_m = _base_box_spec(
+        "mem-op",
+        roof_form="flat",
+        roof_rise=0.0,
+        openings=(
+            m_op,
+            _opening(
+                "ex", "exit-flue", "roof", "crown", ("chamber", "outside"), width=0.2, height=0.2
+            ),
+        ),
+        firing=FiringSpec(("up",), None, None, None, (), (), (), ()),
+    )
+    assert dr.draw(draft_path_from_spec(sp_m), {"chamber": 1200.0}, prod).air > 0.0
+
+    for bad_op in (
+        replace(m_op, count=_exact(0.0), members=()),
+        replace(m_op, width=None, height=None),
+    ):
+        with pytest.raises(HeatNotModelledError):
+            draft_path_from_spec(replace(sp_m, openings=(bad_op, sp_m.openings[1])))
+
+    # FlueSpec with diameter, area, and missing dimensions
+    fl_dia = FlueSpec(
+        "f",
+        "flue",
+        ("chamber-1", "chamber-2"),
+        (),
+        None,
+        None,
+        None,
+        None,
+        _exact(0.2),
+        None,
+        None,
+        None,
+        None,
+        None,
+    )
+    fl_area = replace(fl_dia, diameter=None, area=_exact(0.04))
+    fl_bad = replace(fl_dia, diameter=None, area=None)
+    two_ch = _two_chamber_climbing_spec(climb=None, with_flues=False)
+    for fl in (fl_dia, fl_area):
+        p = draft_path_from_spec(replace(two_ch, flues=(fl,)))
+        assert isinstance(p, dr.Path)
+    with pytest.raises(HeatNotModelledError, match="flue dimensions"):
+        draft_path_from_spec(replace(two_ch, flues=(fl_bad,)))
+
+    # 2. Separating wall thickness from lining.known_thickness and x_from gap, plus missing
+    bw_no_thick = WallSpec(
+        "wall-1-2",
+        ("chamber-1", "chamber-2"),
+        "across",
+        None,
+        _brick_lining("between", ("all",), mat="ifb-k23", thick=0.2286),
+    )
+    assert isinstance(draft_path_from_spec(replace(two_ch, walls=(bw_no_thick,))), dr.Path)
+    assert isinstance(draft_path_from_spec(replace(two_ch, walls=())), dr.Path)
+    with pytest.raises(HeatNotModelledError, match="separating wall thickness"):
+        draft_path_from_spec(
+            replace(
+                two_ch,
+                walls=(),
+                chambers=(two_ch.chambers[0], replace(two_ch.chambers[1], x_from=None)),
+            )
+        )
+
+    # 3. _known_face_thickness on floor/roof/missing, door-hosted intake, and unhosted intake
+    door_hosted = _base_box_spec(
+        "door-host",
+        roof_form="flat",
+        roof_rise=0.0,
+        openings=(
+            _opening(
+                "d1", "door", "chamber", "front", ("outside", "chamber"), width=0.4, height=0.5
+            ),
+            _opening(
+                "in1", "air-inlet", "d1", "roof", ("outside", "chamber"), width=0.2, height=0.2
+            ),
+            _opening(
+                "ex1", "exit-flue", "chamber", "back", ("chamber", "chimney"), width=0.2, height=0.2
+            ),
+        ),
+        chimneys=(
+            ChimneySpec(
+                "cm",
+                "chamber",
+                None,
+                "beside",
+                None,
+                _exact(0.0),
+                _exact(3.0),
+                None,
+                (ChimneySectionSpec("s", None, "rectangle", None, None, None, _exact(0.06), None),),
+                (),
+            ),
+        ),
+        firing=FiringSpec(("cross",), None, None, None, (), (), (), ()),
+    )
+    assert isinstance(draft_path_from_spec(door_hosted), dr.Path)
+
+    # Unhosted intake on single chamber + floor-thickness passage
+    unhosted_in = _opening(
+        "in_u", "burner-port", None, "floor", (), width=0.1, height=0.1, count=4.0
+    )
+    sp_unhosted = replace(
+        door_hosted,
+        openings=(
+            unhosted_in,
+            _opening(
+                "ex_u",
+                "exit-flue",
+                "chamber",
+                "back",
+                ("chamber", "chimney"),
+                width=0.2,
+                height=0.2,
+            ),
+        ),
+    )
+    assert isinstance(draft_path_from_spec(sp_unhosted), dr.Path)
+
+    # Chimney refusals: missing height/z_top, sections, section size, or exit flues
+    cm0 = door_hosted.chimneys[0]
+    for bad_cm in (
+        replace(cm0, height=None, z_top=None),
+        replace(cm0, sections=()),
+        replace(cm0, sections=(ChimneySectionSpec("s", None, None, None, None, None, None, None),)),
+    ):
+        with pytest.raises(HeatNotModelledError):
+            draft_path_from_spec(replace(door_hosted, chimneys=(bad_cm,)))
+
+    # Direct chimney rising from chamber with no explicit exit flues works;
+    # beside/flue-fed chimney without exit flues refuses
+    no_exits = replace(door_hosted, openings=(door_hosted.openings[0], door_hosted.openings[1]))
+    assert isinstance(draft_path_from_spec(no_exits), dr.Path)
+    with pytest.raises(HeatNotModelledError, match="exit flues"):
+        draft_path_from_spec(replace(no_exits, chimneys=(replace(cm0, rises_from="flue"),)))
+    with pytest.raises(HeatNotModelledError, match="exit flue geometry"):
+        draft_path_from_spec(
+            replace(
+                door_hosted,
+                openings=(
+                    door_hosted.openings[0],
+                    door_hosted.openings[1],
+                    replace(door_hosted.openings[2], width=None, height=None),
+                ),
+            )
+        )
+
+    # Open-top cover_share=1.0 refused; bare open-top accepted; updraft bad exit refused
+    open_b = _base_box_spec(
+        "open-d",
+        roof_form="open",
+        roof_rise=0.0,
+        openings=(
+            _opening(
+                "in", "mouth", "chamber", "front", ("outside", "chamber"), width=0.2, height=0.2
+            ),
+        ),
+        firing=FiringSpec(("up",), None, None, None, (), (), (), ()),
+    )
+    assert isinstance(draft_path_from_spec(open_b), dr.Path)
+    with pytest.raises(HeatNotModelledError, match="no open exhaust"):
+        draft_path_from_spec(
+            replace(
+                open_b,
+                roofs=(
+                    replace(open_b.roofs[0], cover_share=_exact(1.0), cover_thickness=_exact(0.05)),
+                ),
+            )
+        )
+    with pytest.raises(HeatNotModelledError, match="updraft exit flue"):
+        draft_path_from_spec(
+            replace(
+                sp_m,
+                openings=(
+                    sp_m.openings[0],
+                    replace(sp_m.openings[1], width=None, height=None),
+                ),
+            )
+        )
+
+    # 4. series_model_from_spec: multi-chamber along-vault, segmented open-top,
+    # updraft flow + omitted draft, non-rect tube, load hi<=lo, and flue room errors
+    along_2ch = _two_chamber_climbing_spec(
+        climb=None, roof_form="vault", roof_rise=0.18, with_flues=False
+    )
+    along_2ch = replace(
+        along_2ch,
+        roofs=(
+            replace(along_2ch.roofs[0], spans="along"),
+            replace(along_2ch.roofs[1], spans="along"),
+        ),
+        openings=(),  # triggers draft_path_from_spec omission note in series_model_from_spec
+        firing=FiringSpec(("up",), None, None, None, (), (), (), ()),
+    )
+    loads_2 = [
+        Load(15.0, (-0.3, -0.25, 0.05), (0.3, 0.25, 0.65), 0.75, "c1"),
+        Load(15.0, (-0.3, -0.25, 0.05), (0.3, 0.25, 0.65), 0.75, "c2"),
+    ]
+    m_along_2 = series_model_from_spec(along_2ch, loads_2, n_rays=800, seed=51)
+    assert m_along_2.path is None
+    assert any(s.name == "Draft path omitted" for s in m_along_2.steps)
+
+    # Segmented open-top with partial shard lid (cover_share=0.8 and cover_share=1.0)
+    w_fuel = (FuelSpec("w", "wood", ("chamber",), _exact(0.12), _exact(19e6), None, None),)
+    seg_open = _base_box_spec(
+        "seg-open", length=2.0, width=0.8, height=0.8, roof_form="open", roof_rise=0.0, fuels=w_fuel
+    )
+    seg_loads = [
+        Load(10.0, (-0.9, -0.25, 0.05), (-0.1, 0.25, 0.5), 0.75, "s1"),
+        Load(10.0, (0.1, -0.25, 0.05), (0.9, 0.25, 0.5), 0.75, "s2"),
+    ]
+    m_seg_cov = series_model_from_spec(
+        replace(
+            seg_open,
+            roofs=(
+                replace(seg_open.roofs[0], cover_share=_exact(0.8), cover_thickness=_exact(0.05)),
+            ),
+        ),
+        seg_loads,
+        segments=2,
+        n_rays=800,
+        seed=52,
+    )
+    assert any(f.name == "shard cover 1" for f in m_seg_cov.faces)
+    assert any(o.name == "exhaust port 1" for o in m_seg_cov.openings)
+
+    m_seg_full = series_model_from_spec(
+        replace(
+            seg_open,
+            roofs=(
+                replace(seg_open.roofs[0], cover_share=_exact(1.0), cover_thickness=_exact(0.05)),
+            ),
+        ),
+        seg_loads,
+        segments=2,
+        n_rays=800,
+        seed=53,
+    )
+    assert not any("exhaust port" in o.name for o in m_seg_full.openings)
+
+    # Electric segmented tube
+    el_tube = _base_box_spec(
+        "el-tube",
+        length=2.0,
+        width=0.8,
+        height=0.8,
+        roof_form="flat",
+        roof_rise=0.0,
+        elements=(
+            ElementsSpec(
+                "el",
+                (("chamber", "left"),),
+                None,
+                _exact(8000.0),
+                _exact(240.0),
+                None,
+                None,
+                "kanthal-a1",
+            ),
+        ),
+        firing=FiringSpec(
+            ("none",), None, None, None, (TargetSpec("t", "chamber", "6", None, True),), (), (), ()
+        ),
+    )
+    m_el_tube = series_model_from_spec(el_tube, seg_loads, segments=2, n_rays=800, seed=54)
+    assert m_el_tube.elements is not None
+
+    # series_model_from_spec error branches
+    with pytest.raises(HeatNotModelledError, match="no chambers"):
+        series_model_from_spec(replace(seg_open, chambers=()), seg_loads)
+    with pytest.raises(HeatNotModelledError, match="expected 1 load"):
+        series_model_from_spec(seg_open, seg_loads, segments=1)
+    with pytest.raises(HeatNotModelledError, match="rectangular plan"):
+        series_model_from_spec(
+            _base_box_spec(
+                plan="circle", diameter=_exact(1.0), roof_form="flat", roof_rise=0.0, fuels=w_fuel
+            ),
+            seg_loads,
+            segments=2,
+        )
+    with pytest.raises(HeatNotModelledError, match="rectangular chambers"):
+        series_model_from_spec(
+            replace(
+                along_2ch,
+                chambers=(
+                    replace(along_2ch.chambers[0], plan="circle", diameter=_exact(1.0)),
+                    along_2ch.chambers[1],
+                ),
+            ),
+            loads_2,
+        )
+    with pytest.raises(HeatNotModelledError, match="hi > lo"):
+        series_model_from_spec(
+            seg_open,
+            [Load(10.0, (-0.1, -0.2, 0.1), (-0.5, 0.2, 0.4), 0.75, "bad"), seg_loads[1]],
+            segments=2,
+        )
+    two_ch_fl = _two_chamber_climbing_spec(climb=None, with_flues=True)
+    bad_fl = replace(two_ch_fl.openings[2], width=_exact(0.45), count=_exact(3.0))
+    with pytest.raises(HeatNotModelledError, match="exceed shared width"):
+        series_model_from_spec(
+            replace(two_ch_fl, openings=(two_ch_fl.openings[0], two_ch_fl.openings[1], bad_fl)),
+            loads_2,
+            n_rays=500,
+        )
+    tall_fl = replace(two_ch_fl.openings[2], height=_exact(1.5))
+    with pytest.raises(HeatNotModelledError, match="insufficient flue room"):
+        series_model_from_spec(
+            replace(two_ch_fl, openings=(two_ch_fl.openings[0], two_ch_fl.openings[1], tall_fl)),
+            loads_2,
+            n_rays=500,
+        )
