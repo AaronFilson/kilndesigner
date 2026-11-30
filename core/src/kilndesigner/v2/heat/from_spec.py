@@ -24,6 +24,7 @@ from kilndesigner.library import UnknownEntryError, alloy, material
 from kilndesigner.thermal.surface import StillAirSurface
 from kilndesigner.thermal.transient import HeatCapacity, Layer
 from kilndesigner.units import parse_quantity, si
+from kilndesigner.v2.errors import NotModelledError as _BaseNotModelledError
 from kilndesigner.v2.heat import gas, gasrad, rays
 from kilndesigner.v2.heat import sources as src
 from kilndesigner.v2.heat.ground import DRY, Ground, Soil, ground
@@ -116,7 +117,7 @@ SHELL_FINISH_EMISSIVITY: dict[str, float] = {
 }
 
 
-class HeatNotModelledError(ValueError):
+class HeatNotModelledError(_BaseNotModelledError):
     """Raised when a ``KilnSpec`` lacks required data or uses geometry/physics not yet modelled."""
 
 

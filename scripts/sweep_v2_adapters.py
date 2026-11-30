@@ -168,6 +168,68 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
                 )
             )
 
+    if "statics-spec" in stages:
+        from kilndesigner.v2.spec import load_spec
+        from kilndesigner.v2.statics.from_spec import statics_from_spec
+
+        t0 = time.perf_counter()
+        try:
+            res = statics_from_spec(load_spec(design2_path))
+            if res.missing:
+                out.append(
+                    Outcome(
+                        kid, "statics-spec", "REFUSED", str(res.missing), time.perf_counter() - t0
+                    )
+                )
+            elif res.all_stand is True:
+                out.append(Outcome(kid, "statics-spec", "PASS", res.kind, time.perf_counter() - t0))
+            else:
+                out.append(
+                    Outcome(
+                        kid,
+                        "statics-spec",
+                        "REFUSED",
+                        f"{res.kind}: stands={res.stands}",
+                        time.perf_counter() - t0,
+                    )
+                )
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid,
+                    "statics-spec",
+                    "ERROR",
+                    f"{type(exc).__name__}: {exc}",
+                    time.perf_counter() - t0,
+                )
+            )
+
+    if "heat-spec" in stages:
+        from kilndesigner.v2.errors import NotModelledError
+        from kilndesigner.v2.report import heat_report_from_spec
+        from kilndesigner.v2.spec import load_spec
+
+        t0 = time.perf_counter()
+        try:
+            hr = heat_report_from_spec(load_spec(design2_path))
+            if hr.missing:
+                first = f"{hr.missing[0].path}: {hr.missing[0].reason}"
+                out.append(Outcome(kid, "heat-spec", "REFUSED", first, time.perf_counter() - t0))
+            else:
+                out.append(Outcome(kid, "heat-spec", "PASS", hr.message, time.perf_counter() - t0))
+        except NotModelledError as exc:
+            out.append(Outcome(kid, "heat-spec", "REFUSED", str(exc), time.perf_counter() - t0))
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid,
+                    "heat-spec",
+                    "ERROR",
+                    f"{type(exc).__name__}: {exc}",
+                    time.perf_counter() - t0,
+                )
+            )
+
     return out
 
 
@@ -228,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--stage",
-        choices=("spec", "statics", "heat-geom", "all"),
+        choices=("spec", "statics", "heat-geom", "statics-spec", "heat-spec", "all"),
         default="all",
         help="Pipeline stage to sweep",
     )
@@ -239,7 +301,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     ns = parser.parse_args(argv)
 
-    stages = ("spec", "statics", "heat-geom") if ns.stage == "all" else (ns.stage,)
+    stages = (
+        ("spec", "statics", "heat-geom", "statics-spec", "heat-spec")
+        if ns.stage == "all"
+        else (ns.stage,)
+    )
     t0 = time.perf_counter()
     outcomes = run_sweep(stages, workers=ns.workers, kilns=tuple(ns.kiln) if ns.kiln else None)
     elapsed = time.perf_counter() - t0

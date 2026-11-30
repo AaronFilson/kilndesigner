@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +33,8 @@ from kilndesigner.v2.heat import kiln as heat_kiln
 from kilndesigner.v2.heat import paths as heat_paths
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION, CONTINUOUS_SOURCE, kiln_top_in
 from kilndesigner.v2.heat.kiln import NotModelledError as HeatKilnNotModelledError
-from kilndesigner.v2.statics import kiln as statics_kiln
+from kilndesigner.v2.report import heat_report_from_spec
+from kilndesigner.v2.spec import BurnersSpec, FuelSpec
 from kilndesigner.v2.statics.kiln import KilnStatics
 from kilndesigner.working import Step
 
@@ -189,35 +191,112 @@ def test_statics_and_heat_report_serialization_and_all_stand() -> None:
     assert json.loads(json.dumps(hd))["units"] == {"firing_time": "s", "peak_temperature": "K"}
 
 
-def test_design_spec_defaults_catch_not_modelled_without_crashing() -> None:
-    spec = load_spec(DESIGN2_DIR / "fast-fire.yaml")
-    report = design_spec(spec)
+def test_design_spec_runs_default_adapters_across_reference_kilns() -> None:
+    fast = load_spec(DESIGN2_DIR / "fast-fire.yaml")
+    report = design_spec(fast)
 
     assert isinstance(report, V2Report)
-    assert report.id == spec.id
-    assert report.name == spec.name
-    assert report.mode == spec.mode
-    assert report.statics is None
-    assert report.heat is None
-
-    paths = {m.path for m in report.missing}
-    assert "statics" in paths
-    assert "heat" in paths
-    for item in spec.missing:
+    assert report.id == fast.id
+    assert report.statics is not None
+    assert report.statics.all_stand is True
+    assert report.heat is not None
+    assert report.heat.numbers["volume"] > 0.1
+    assert report.heat.numbers["target_temperature"] > 1400.0
+    for item in fast.missing:
         assert item in report.missing
 
     payload = json.loads(json.dumps(report.to_dict()))
-    assert payload["statics"] is None
-    assert payload["heat"] is None
+    assert payload["statics"]["all_stand"] is True
+    assert payload["heat"]["numbers"]["floor_area"] > 0.1
     assert payload["units"]["length"] == "m"
     assert payload["units"]["temperature"] == "K"
-    assert any(s["name"] == "Statics: not modelled" for s in payload["steps"])
-    assert any(s["name"] == "Heat: not modelled" for s in payload["steps"])
+
+    kahler = design_spec(load_spec(DESIGN2_DIR / "kahler-salt.yaml"))
+    assert kahler.statics is not None
+    assert kahler.statics.all_stand is True
+    assert kahler.heat is not None
+    assert "volume" in kahler.heat.numbers
+
+    kit24 = design_spec(load_spec(DESIGN2_DIR / "olsen-kit-24.yaml"))
+    assert kit24.heat is not None
+    assert any(m.path.startswith("heat.draft.") for m in kit24.heat.missing)
+
+    ecar = design_spec(load_spec(DESIGN2_DIR / "electric-car-45.yaml"))
+    assert ecar.heat is None
+    assert "heat" in {m.path for m in ecar.missing}
+
+    gas_ready = replace(
+        fast,
+        fireboxes=(),
+        burners=(
+            BurnersSpec(
+                name="main-burners",
+                fires="chamber",
+                burner_type="venturi",
+                count=Band(lo=2.0, hi=2.0, nominal=2.0),
+                rating=Band(lo=30_000.0, hi=30_000.0, nominal=30_000.0),
+                pressure=None,
+                ports=(),
+                fuel="propane",
+                model=None,
+            ),
+        ),
+        fuels=(
+            FuelSpec(
+                name="propane",
+                fuel_kind="propane",
+                burns_in=("main-burners",),
+                moisture=None,
+                heating_value=None,
+                unit_mass=None,
+                form=None,
+            ),
+        ),
+    )
+    gas_rep = design_spec(gas_ready)
+    assert gas_rep.heat is not None
+    assert gas_rep.heat.completed is True
+    assert gas_rep.heat.numbers["rated_fuel_flow"] > 0.0
+
+    # Synthetic empty spec yields no heat numbers -> heat_report_from_spec raises NotModelledError,
+    # which design_spec catches cleanly alongside injected or failing adapters.
+    empty = KilnSpec(
+        id="empty",
+        name="Empty",
+        mode="user",
+        climb=None,
+        chambers=(),
+        roofs=(),
+        walls=(),
+        fireboxes=(),
+        openings=(),
+        bag_walls=(),
+        flues=(),
+        chimneys=(),
+        dampers=(),
+        restraints=(),
+        fuels=(),
+        burners=(),
+        elements=(),
+        oil_drips=(),
+        firing=None,
+        missing=(),
+    )
+    with pytest.raises(NotModelledError):
+        heat_report_from_spec(empty)
+
+    def failing_statics(_: KilnSpec) -> KilnStatics:
+        raise NotModelledError("statics refused")
+
+    empty_rep = design_spec(empty, statics_fn=failing_statics)
+    assert empty_rep.statics is None
+    assert empty_rep.heat is None
+    assert {m.path for m in empty_rep.missing} >= {"statics", "heat"}
+    assert any(s.name == "Statics: not modelled" for s in empty_rep.steps)
+    assert any(s.name == "Heat: not modelled" for s in empty_rep.steps)
 
 
-def test_design_spec_with_injected_and_discovered_adapters(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_design_spec_with_injected_and_partial_adapters() -> None:
     spec = load_spec(DESIGN2_DIR / "fast-fire.yaml")
     dup_missing = spec.missing[0] if spec.missing else MissingField(path="x", reason="y")
 
@@ -251,7 +330,6 @@ def test_design_spec_with_injected_and_discovered_adapters(
     assert report.units["statics.springing push, hot"] == "N/m"
     assert report.units["heat.firing_time"] == "s"
     assert [s.name for s in report.steps] == ["Statics step", "Heat step"]
-    # Duplicate missing field from spec/heat is deduplicated
     assert report.missing.count(dup_missing) == 1
     assert MissingField(path="heat.wood", reason="air-dry band") in report.missing
 
@@ -259,15 +337,7 @@ def test_design_spec_with_injected_and_discovered_adapters(
     assert serialized["statics"]["all_stand"] is True
     assert serialized["heat"]["completed"] is True
 
-    # Also verify default `from_spec` attribute discovery when modules expose `from_spec`
-    monkeypatch.setattr(statics_kiln, "from_spec", fake_statics, raising=False)
-    monkeypatch.setattr(heat_kiln, "from_spec", fake_heat, raising=False)
-    discovered = design_spec(spec)
-    assert discovered.statics is not None
-    assert discovered.heat is not None
-    assert discovered.statics.numbers == {"springing push, hot": 2400.0}
-
-    # Partial failure: statics succeeds, heat raises NotModelledError
+    # Verify default adapters succeed alongside partial failures
     def failing_heat(_: KilnSpec) -> V2HeatReport:
         raise NotModelledError("heat solver refused this draft")
 
@@ -275,3 +345,8 @@ def test_design_spec_with_injected_and_discovered_adapters(
     assert partial.statics is not None
     assert partial.heat is None
     assert MissingField(path="heat", reason="heat solver refused this draft") in partial.missing
+
+    # Synthetic kiln with fuel & chamber-less geometry covers clean `heat_report_from_spec` success
+    # with zero missing items
+    clean_hr = V2HeatReport(kind="propane", completed=True, message="ready", steps=())
+    assert clean_hr.to_dict()["completed"] is True

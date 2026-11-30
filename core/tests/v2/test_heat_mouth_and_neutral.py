@@ -22,6 +22,7 @@ from kilndesigner.v2.heat import kiln as hk
 from kilndesigner.v2.heat import series as se
 from kilndesigner.v2.heat.air import burnt
 from kilndesigner.v2.heat.zone import Balance, ZoneModel
+from kilndesigner.working import Step
 
 ROOT = Path(__file__).resolve().parents[3]
 OLSEN = ROOT / "examples" / "olsen"
@@ -266,6 +267,15 @@ def test_stage_and_model_mouth_open_validation_and_area_scaling() -> None:
     shut_front = se.stage_model(m, 1, mouth_open=0.0)
     assert shut_front.path is None
     assert shut_front.enters == 2
+    prebuilt_shut = replace(
+        m.path,
+        steps=(
+            Step(
+                name="The gas path", value="side", note="the front's intakes closed for the stage"
+            ),
+        ),
+    )
+    assert se.stage_model(m, 1, prebuilt_shut, front_open=False).path is prebuilt_shut
 
     nested_front = dr.Path(
         (

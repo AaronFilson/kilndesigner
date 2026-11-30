@@ -144,6 +144,10 @@ def _mouth_path(path: Path | None, mouth: float) -> Path | None:
     """The stage's draft path with its front fire mouth ``mouth`` open."""
     if path is None or mouth == 1.0:
         return path
+    if mouth == 0.0 and any(
+        "the front's intakes closed for the stage" in (s.note or "") for s in path.steps
+    ):
+        return path
     els = _scale_elements(path.elements, mouth)
     if els is None:
         return None

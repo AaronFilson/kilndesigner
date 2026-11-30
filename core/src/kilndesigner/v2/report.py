@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
-import importlib
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import Any
 
 from kilndesigner.v2.errors import NotModelledError
+from kilndesigner.v2.heat.from_spec import (
+    draft_inputs_from_spec,
+    firing_time_from_spec,
+    fuel_from_spec,
+    geometry_summary_from_spec,
+    rated_fuel_from_spec,
+    target_from_spec,
+)
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField
+from kilndesigner.v2.statics.from_spec import statics_from_spec
 from kilndesigner.v2.statics.kiln import KilnStatics
 from kilndesigner.working import Step
 
@@ -126,12 +134,87 @@ class V2Report:
         }
 
 
-def _default_adapter(module_name: str, label: str) -> Callable[[KilnSpec], Any]:
-    module = importlib.import_module(module_name)
-    fn = getattr(module, "from_spec", None)
-    if callable(fn):
-        return cast("Callable[[KilnSpec], Any]", fn)
-    raise NotModelledError(f"{label} from_spec adapter is not available yet")
+def heat_report_from_spec(spec: KilnSpec) -> V2HeatReport:
+    """Summarize resolved ``v2/heat`` properties and missing requirements for one ``KilnSpec``."""
+    numbers: dict[str, float] = {}
+    units: dict[str, str] = {}
+    missing: list[MissingField] = []
+    steps: list[Step] = []
+    kind = "heat"
+
+    try:
+        fuel = fuel_from_spec(spec)
+    except NotModelledError as exc:
+        missing.append(MissingField(path="heat.fuel", reason=str(exc)))
+        steps.append(Step(name="Heat fuel: not modelled", value=str(exc)))
+    else:
+        kind = fuel.kind
+        rated = rated_fuel_from_spec(spec, fuel)
+        if rated is not None:
+            numbers["rated_fuel_flow"] = rated
+            units["rated_fuel_flow"] = "kg/s"
+        steps.append(Step(name="Heat fuel", value=fuel.name, reference=fuel.reference))
+
+    try:
+        geom = geometry_summary_from_spec(spec)
+    except NotModelledError as exc:
+        missing.append(MissingField(path="heat.geometry", reason=str(exc)))
+        steps.append(Step(name="Heat geometry: not modelled", value=str(exc)))
+    else:
+        numbers["volume"] = geom.volume
+        numbers["floor_area"] = geom.floor_area
+        numbers["ambient_temperature"] = geom.ambient_k
+        units["volume"] = "m**3"
+        units["floor_area"] = "m**2"
+        units["ambient_temperature"] = "K"
+        steps.append(
+            Step(
+                name="Heat cavity",
+                value=f"{geom.chamber_name} ({geom.plan}, {geom.roof_form}), {geom.volume:.3f} m^3",
+            )
+        )
+
+    try:
+        target_k = target_from_spec(spec)
+    except NotModelledError as exc:
+        missing.append(MissingField(path="heat.target", reason=str(exc)))
+    else:
+        numbers["target_temperature"] = target_k
+        units["target_temperature"] = "K"
+
+    duration = firing_time_from_spec(spec)
+    if duration is not None:
+        numbers["firing_time"] = duration
+        units["firing_time"] = "s"
+
+    try:
+        draft_in = draft_inputs_from_spec(spec)
+    except NotModelledError as exc:
+        missing.append(MissingField(path="heat.draft", reason=str(exc)))
+    else:
+        numbers["ambient_pressure"] = draft_in.pressure_pa
+        units["ambient_pressure"] = "Pa"
+        for item in draft_in.missing:
+            missing.append(MissingField(path=f"heat.draft.{item}", reason="missing from KilnSpec"))
+
+    if not numbers and missing:
+        raise NotModelledError("; ".join(m.reason for m in missing))
+
+    deduped = _dedupe_missing(missing)
+    msg = (
+        f"ready ({len(numbers)} SI metrics)"
+        if not deduped
+        else f"partial ({len(numbers)} SI metrics, {len(deduped)} missing)"
+    )
+    return V2HeatReport(
+        kind=kind,
+        completed=None if deduped else True,
+        message=msg,
+        numbers=numbers,
+        units=units,
+        missing=deduped,
+        steps=tuple(steps),
+    )
 
 
 def _dedupe_missing(items: list[MissingField]) -> tuple[MissingField, ...]:
@@ -153,8 +236,8 @@ def design_spec(
 ) -> V2Report:
     """Run v2 statics and heat for a ``KilnSpec`` via injected or default ``from_spec`` adapters.
 
-    Any ``NotModelledError`` raised by ``statics_fn`` or ``heat_fn`` (or missing default
-    adapters) is caught and recorded cleanly in ``V2Report.missing``.
+    Any ``NotModelledError`` raised by ``statics_fn`` or ``heat_fn`` is caught and recorded
+    cleanly in ``V2Report.missing``.
     """
     missing: list[MissingField] = list(spec.missing)
     steps: list[Step] = []
@@ -169,11 +252,7 @@ def design_spec(
 
     statics_report: V2StaticsReport | None = None
     try:
-        run_statics = (
-            statics_fn
-            if statics_fn is not None
-            else _default_adapter("kilndesigner.v2.statics.kiln", "statics")
-        )
+        run_statics = statics_from_spec if statics_fn is None else statics_fn
         raw_statics = run_statics(spec)
     except NotModelledError as exc:
         reason = str(exc)
@@ -187,11 +266,7 @@ def design_spec(
 
     heat_report: V2HeatReport | None = None
     try:
-        run_heat = (
-            heat_fn
-            if heat_fn is not None
-            else _default_adapter("kilndesigner.v2.heat.kiln", "heat")
-        )
+        run_heat = heat_report_from_spec if heat_fn is None else heat_fn
         raw_heat = run_heat(spec)
     except NotModelledError as exc:
         reason = str(exc)
@@ -220,4 +295,5 @@ __all__ = [
     "V2Report",
     "V2StaticsReport",
     "design_spec",
+    "heat_report_from_spec",
 ]

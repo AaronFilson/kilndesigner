@@ -350,15 +350,33 @@ references used. The plans print the working, so a builder can check it.
     `proposed` to `accepted` and re-enable coverage on `kilndesigner.design2`.
 - **Swarm execution order:**
   - **Stage 0 (prerequisite before fan-out — DONE):** **V2-1**'s shared read-only `design2` → `v2`
-    banded data contract (`core/src/kilndesigner/v2/spec.py` + `core/tests/v2/test_spec.py`) is
-    landed so parallel workers target one stable interface.
-  - **Stage 1 (parallel swarm fan-out — READY):**
-    - *Slice A:* `v2/heat` `design2` adapter (`kiln.py`, `chamber.py`, `paths.py`, `draft.py`).
-    - *Slice B:* `v2/statics` `design2` adapter (`kiln.py`, `section.py`, `row.py`, `dome.py`,
-      `sail.py`, `cross_vault.py`, `frame.py`, `spread.py`).
-    - *Slice C:* queued heat physics items + clearing the 36 pre-existing `v2/heat` failures.
-    - *Slice D (optional):* clearing the 9 remaining user/template `DESIGN_FAULTS` in
-      `examples/design2/`.
+    banded data contract (`core/src/kilndesigner/v2/spec.py` + `core/tests/v2/test_spec.py`,
+    plus conflict-envelope `Band`s, derived `ChimneySpec.height`/`RoofSpec.rise`/`chamber_height`,
+    and all 85 `examples/design2/*.yaml` verified cleanly with `DESIGN_FAULTS = {}`) is landed.
+  - **Stage 1 / Wave 1 (6-part parallel swarm — MERGED):**
+    - `v2/statics/from_spec.py`: direct `KilnSpec` -> `v2/statics` (`statics_from_spec`, 0
+      `model.py` imports, `RoofSpec.spans` honoured, 52/52 reference sweep 0 crashes, `100%`
+      branch coverage).
+    - `v2/heat/from_spec.py`: direct `KilnSpec` -> `v2/heat` builders & single-chamber `ZoneModel`
+      (`0` `model.py` imports, 52/52 reference sweep 0 crashes, `99%` branch coverage).
+    - `v2/heat/{draft,zone,series}.py`: hydrostatic `neutral_plane` & `outflow_openings`,
+      per-stage `mouth_open` fraction & upstream chamber cooling (`100%` branch coverage).
+    - `v2/heat/{ground,walls,partial_lid}.py`: buried earth-backed walls & Singh-style open-top
+      partial shard lid (`100%` branch coverage).
+    - **All 36 pre-existing `v2/heat` CI failures cleared** on `run_local.py failures`
+      (`anagama-hole` 18 in flue from `design2`, `falcone-pompeii` draft band, honest
+      stoke-hole / shut-mouth refusals across the 32 refused rows + Fujiwara/two-chamber).
+    - **Front door & decoupling (`V2Report`):** extracted v1 heat constants into
+      `v2/heat/constants.py` (dropping `kilndesigner.electric`/`gas` imports from `v2/heat`),
+      added shared `v2/errors.py`, and wired `v2.design_spec(spec)` (`v2/report.py`) to
+      `statics_from_spec` & `heat_report_from_spec`.
+  - **Stage 2 / Wave 2 (NEXT):**
+    - Expand `v2/statics/from_spec.py` and `v2/heat/from_spec.py` coverage across remaining
+      reference kilns for the full 52-kiln ADR 0017 bar (multi-chamber `v2/heat/series`
+      from `KilnSpec`, variable-width/vaulted/dome acting layers, Kitade 2nd chamber &
+      sloped floor, Tamba sloped/buried tube, Singh partial lid wired from `KilnSpec`).
+    - Cut CLI / API / worker / MCP surfaces over to `V2Report` / `design2` and retire v1
+      heat/physics modules + `examples/olsen/`.
 
 **First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
 2026-11-18). The review of every design found 304 problems (45 critical), so the designs are
