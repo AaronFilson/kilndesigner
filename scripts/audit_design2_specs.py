@@ -170,7 +170,7 @@ def print_kiln_detail(spec: KilnSpec) -> None:
     stages = len(spec.firing.stages) if spec.firing is not None else 0
     print(f"\n=== {spec.id} ({spec.name}) ===")
     print(
-        f"chambers={len(spec.chambers)}, climb={_fmt_band(spec.climb, 1.0, 'deg')}, "
+        f"chambers={len(spec.chambers)}, climb={_fmt_band(spec.climb_degrees, 1.0, 'deg')}, "
         f"stages={stages}, heat={_heat_sources(spec)}, missing={len(spec.missing)}"
     )
     print("  Fireboxes:")

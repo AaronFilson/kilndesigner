@@ -1,0 +1,266 @@
+"""Parallel 52-kiln scoreboard for ``design2`` -> ``v2`` heat & statics adapters."""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import os
+import time
+from collections import Counter
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+DESIGN2_DIR = ROOT / "examples" / "design2"
+OLSEN_DIR = ROOT / "examples" / "olsen"
+
+# Must be set before importing numpy/scipy/trimesh in spawned workers
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+
+
+@dataclass(frozen=True)
+class Outcome:
+    kiln: str
+    stage: str
+    status: str  # PASS | REFUSED | ERROR
+    detail: str
+    elapsed: float
+
+
+def _reference_files() -> list[tuple[str, Path]]:
+    rows: list[tuple[str, Path]] = []
+    for path in sorted(DESIGN2_DIR.glob("*.yaml")):
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict) or raw.get("mode") != "reference":
+            continue
+        ref = raw.get("reference")
+        kid = str(ref.get("kiln")) if isinstance(ref, dict) and ref.get("kiln") else path.stem
+        rows.append((kid, path))
+    return sorted(rows, key=lambda x: x[0])
+
+
+def _normalize_reason(detail: str) -> str:
+    line = detail.strip().splitlines()[0] if detail.strip() else "unknown"
+    return line[:100] + ("..." if len(line) > 100 else "")
+
+
+def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
+    kid, design2_path, stages = task
+    out: list[Outcome] = []
+
+    if "spec" in stages:
+        from kilndesigner.v2.spec import load_spec
+
+        t0 = time.perf_counter()
+        try:
+            spec = load_spec(design2_path)
+            detail = f"chambers={len(spec.chambers)}, missing={len(spec.missing)}"
+            out.append(Outcome(kid, "spec", "PASS", detail, time.perf_counter() - t0))
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid, "spec", "ERROR", f"{type(exc).__name__}: {exc}", time.perf_counter() - t0
+                )
+            )
+
+    v1_path = OLSEN_DIR / f"{kid}.yaml"
+    if "statics" in stages:
+        from kilndesigner.designfile import load_design
+        from kilndesigner.v2 import statics as st_mod
+        from kilndesigner.v2.statics.kiln import statics
+
+        t0 = time.perf_counter()
+        spec_fn = getattr(st_mod.kiln, "statics_spec", None)
+        try:
+            if callable(spec_fn):
+                from kilndesigner.v2.spec import load_spec
+
+                res: Any = spec_fn(load_spec(design2_path))
+            elif not v1_path.exists():
+                out.append(
+                    Outcome(kid, "statics", "REFUSED", "missing v1 file", time.perf_counter() - t0)
+                )
+                res = None
+            else:
+                res = statics(load_design(v1_path))
+            if res is not None:
+                if res.missing:
+                    out.append(
+                        Outcome(
+                            kid, "statics", "REFUSED", str(res.missing), time.perf_counter() - t0
+                        )
+                    )
+                elif res.all_stand is True:
+                    out.append(Outcome(kid, "statics", "PASS", res.kind, time.perf_counter() - t0))
+                else:
+                    out.append(
+                        Outcome(
+                            kid,
+                            "statics",
+                            "REFUSED",
+                            f"{res.kind}: stands={res.stands}",
+                            time.perf_counter() - t0,
+                        )
+                    )
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid,
+                    "statics",
+                    "ERROR",
+                    f"{type(exc).__name__}: {exc}",
+                    time.perf_counter() - t0,
+                )
+            )
+
+    if "heat-geom" in stages:
+        from kilndesigner.designfile import load_design
+        from kilndesigner.v2.heat import chamber as ch_mod
+        from kilndesigner.v2.heat import draft as dr_mod
+
+        t0 = time.perf_counter()
+        try:
+            spec_ch = getattr(ch_mod, "chamber_spec", None)
+            spec_path = getattr(dr_mod, "spec_path", None)
+            if callable(spec_ch) and callable(spec_path):
+                from kilndesigner.v2.spec import load_spec
+
+                sp = load_spec(design2_path)
+                ch = spec_ch(sp, path=True)
+                pth = spec_path(sp)
+            elif not v1_path.exists():
+                out.append(
+                    Outcome(
+                        kid, "heat-geom", "REFUSED", "missing v1 file", time.perf_counter() - t0
+                    )
+                )
+                ch = pth = None
+            else:
+                k = load_design(v1_path)
+                ch = ch_mod.chamber(k, path=True)
+                pth = dr_mod.kiln_path(k)
+            if ch is not None and pth is not None:
+                out.append(
+                    Outcome(
+                        kid,
+                        "heat-geom",
+                        "PASS",
+                        f"zones={len(ch.gas)}, elements={len(pth.elements)}",
+                        time.perf_counter() - t0,
+                    )
+                )
+        except (ch_mod.NotModelledError, dr_mod.NotModelledError, ValueError) as exc:
+            out.append(Outcome(kid, "heat-geom", "REFUSED", str(exc), time.perf_counter() - t0))
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid,
+                    "heat-geom",
+                    "ERROR",
+                    f"{type(exc).__name__}: {exc}",
+                    time.perf_counter() - t0,
+                )
+            )
+
+    return out
+
+
+def run_sweep(
+    stages: tuple[str, ...], workers: int, kilns: tuple[str, ...] | None = None
+) -> list[Outcome]:
+    items = _reference_files()
+    if kilns:
+        wanted = set(kilns)
+        items = [(kid, path) for kid, path in items if kid in wanted]
+    tasks = [(kid, path, stages) for kid, path in items]
+    outcomes: list[Outcome] = []
+    if workers <= 1 or len(tasks) <= 1:
+        for task in tasks:
+            outcomes.extend(_eval_kiln(task))
+    else:
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+            for chunk in pool.map(_eval_kiln, tasks):
+                outcomes.extend(chunk)
+    return outcomes
+
+
+def _print_report(outcomes: list[Outcome], stages: tuple[str, ...], total_s: float) -> None:
+    print(
+        f"Adapter sweep completed in {total_s:.2f}s across {len({o.kiln for o in outcomes})} kilns"
+    )
+    for stage in stages:
+        rows = [o for o in outcomes if o.stage == stage]
+        counts = Counter(o.status for o in rows)
+        print(
+            f"\n[{stage}] PASS={counts['PASS']}  "
+            f"REFUSED={counts['REFUSED']}  ERROR={counts['ERROR']}"
+        )
+        blockers: Counter[str] = Counter(
+            _normalize_reason(o.detail) for o in rows if o.status != "PASS"
+        )
+        if blockers:
+            print("  Top blockers:")
+            for reason, n in blockers.most_common(10):
+                print(f"    {n:2d}x {reason}")
+
+
+def _compare(outcomes: list[Outcome], prev_path: Path) -> None:
+    prev_raw = json.loads(prev_path.read_text(encoding="utf-8"))
+    prev = {(r["stage"], r["kiln"]): r["status"] for r in prev_raw["outcomes"]}
+    now = {(o.stage, o.kiln): o.status for o in outcomes}
+    unblocked = sorted(k for k, st in now.items() if st == "PASS" and prev.get(k) != "PASS")
+    regressed = sorted(k for k, st in now.items() if st != "PASS" and prev.get(k) == "PASS")
+    print(f"\nDiff vs {prev_path}: +{len(unblocked)} unblocked, -{len(regressed)} regressed")
+    for st, kid in unblocked:
+        print(f"  + [{st}] {kid}")
+    for st, kid in regressed:
+        print(f"  - [{st}] {kid}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    default_j = max(1, (os.cpu_count() or 4) // 2)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--stage",
+        choices=("spec", "statics", "heat-geom", "all"),
+        default="all",
+        help="Pipeline stage to sweep",
+    )
+    parser.add_argument("-j", "--workers", type=int, default=default_j, help="Worker processes")
+    parser.add_argument("--kiln", nargs="+", help="Restrict sweep to specific kiln id(s)")
+    parser.add_argument("--save", type=Path, help="Save JSON snapshot for later diffing")
+    parser.add_argument("--compare", type=Path, help="Compare against a saved JSON snapshot")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    ns = parser.parse_args(argv)
+
+    stages = ("spec", "statics", "heat-geom") if ns.stage == "all" else (ns.stage,)
+    t0 = time.perf_counter()
+    outcomes = run_sweep(stages, workers=ns.workers, kilns=tuple(ns.kiln) if ns.kiln else None)
+    elapsed = time.perf_counter() - t0
+    payload = {
+        "elapsed": elapsed,
+        "stages": list(stages),
+        "outcomes": [asdict(o) for o in outcomes],
+    }
+
+    if ns.save:
+        ns.save.parent.mkdir(parents=True, exist_ok=True)
+        ns.save.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    if ns.json:
+        print(json.dumps(payload, indent=2))
+        return 0
+
+    _print_report(outcomes, stages, elapsed)
+    if ns.compare:
+        _compare(outcomes, ns.compare)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
