@@ -6,6 +6,7 @@ import ast
 import math
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,6 +17,7 @@ from kilndesigner.v2.spec import (
     KilnSpec,
     LayerSpec,
     LiningSpec,
+    OutlineSegmentSpec,
     PlanStationSpec,
     RestraintSpec,
     RoofSpec,
@@ -25,7 +27,7 @@ from kilndesigner.v2.spec import (
     load_spec,
     reference_specs,
 )
-from kilndesigner.v2.statics.from_spec import statics_from_spec
+from kilndesigner.v2.statics.from_spec import statics_band_from_spec, statics_from_spec
 from kilndesigner.v2.statics.kiln import ON_STAND_IN, STATES, KilnStatics
 
 CORE_SRC = Path(__file__).resolve().parents[2] / "src"
@@ -348,16 +350,32 @@ def test_round_dome_and_sail_refusal() -> None:
     assert res_g.kind == "dome of revolution"
     assert res_g.all_stand is True
 
-    # Sail dome refusal (hollyweird) and multiple round domes refusal
+    # Sail dome (hollyweird passes!) and multiple round domes refusal
     hw = load_spec(DEFAULT_DESIGN2_DIR / "hollyweird.yaml")
     res_hw = statics_from_spec(hw)
     assert res_hw.kind == "sail dome"
-    assert res_hw.all_stand is None
-    assert "sail dome" in str(res_hw.missing)
+    assert res_hw.stands == {"cold": True, "hot": True}
+    assert res_hw.all_stand is True
+    assert res_hw.numbers["least on the walls' buttress, cold"] > 0.0
+    assert res_hw.numbers["least on the walls' buttress, hot"] > 0.0
 
-    res_sq = statics_from_spec(_spec(chambers=(replace(ch_g, plan="square"),), roofs=(rf_g,)))
+    # Square dome without width/length refuses width, and with width/length passes
+    res_sq_missing = statics_from_spec(
+        _spec(chambers=(replace(ch_g, plan="square"),), roofs=(rf_g,))
+    )
+    assert res_sq_missing.kind == "sail dome"
+    assert "width is not given" in str(res_sq_missing.missing)
+
+    sq_wall = _lining("sides", ("all",), (_layer("firebrick-medium-duty-smithfield", 0.3),))
+    ch_sq = _chamber(
+        plan="square", width=2.0, length=2.0, diameter=None, z_floor=0.0, walls=(sq_wall,)
+    )
+    rf_sq = replace(
+        rf_g, profile="sail-dome", springings=(SpringingSpec("rim", "all", _band(1.0)),)
+    )
+    res_sq = statics_from_spec(_spec(chambers=(ch_sq,), roofs=(rf_sq,)))
     assert res_sq.kind == "sail dome"
-    assert "sail dome" in str(res_sq.missing)
+    assert res_sq.all_stand is True
 
     res_two = statics_from_spec(_spec(chambers=(ch_g,), roofs=(rf_g, replace(rf_g, name="dome-2"))))
     assert res_two.kind == "dome"
@@ -399,6 +417,18 @@ def test_round_dome_and_sail_refusal() -> None:
     assert "no wall lining" in str(
         statics_from_spec(_spec(chambers=(replace(ch_g, walls=()),), roofs=(rf_wall,))).missing
     )
+
+    # Castable round dome (kaolite-2600-li ring + ground-sprung / castable wall -> crushing=None)
+    ch_cast_d = replace(
+        ch_g,
+        walls=(_lining("wall", ("wall",), (_layer("kaolite-2600-li", 0.3),)),),
+    )
+    rf_cast_d = replace(
+        rf_g,
+        springings=(SpringingSpec("rim", "wall", _band(0.8)),),
+        linings=(_lining("lin", (), (_layer("kaolite-2600-li", 0.2),)),),
+    )
+    assert statics_from_spec(_spec(chambers=(ch_cast_d,), roofs=(rf_cast_d,))).all_stand is True
 
     # Hot ON_STAND_IN on huge thin IFB dome
     ch_big = replace(ch_g, diameter=_band(18.0))
@@ -820,7 +850,7 @@ def test_multi_chamber_rows_and_kitade_across_vs_along() -> None:
     )
     assert "not modelled along" in str(
         statics_from_spec(
-            _spec(chambers=(r_ch1, r_ch2), roofs=(replace(r_rf1, profile="pointed"), r_rf2))
+            _spec(chambers=(r_ch1, r_ch2), roofs=(replace(r_rf1, profile="parabolic"), r_rf2))
         ).missing
     )
     assert "length is not given" in str(
@@ -1019,6 +1049,11 @@ def test_missing_dimensions_and_edge_refusals() -> None:
     )
     assert "not modelled as a circular ring" in str(
         statics_from_spec(
+            _spec(chambers=(ch_ok,), roofs=(replace(rf_ok, profile="parabolic"),))
+        ).missing
+    )
+    assert "below half the span" in str(
+        statics_from_spec(
             _spec(chambers=(ch_ok,), roofs=(replace(rf_ok, profile="pointed"),))
         ).missing
     )
@@ -1121,13 +1156,883 @@ def test_missing_dimensions_and_edge_refusals() -> None:
     )
 
 
-def test_must_fail_thin_and_unstable_arches() -> None:
-    """N1/N2 negative cases: thin semicircular arch (t/R < 0.1075) and thin dome collapse cold."""
+def test_pointed_arches_across_and_along() -> None:
+    """Pointed two-centered arches across and along the draft (single and multi-chamber)."""
+    wall_fb = _lining("fb", ("front", "back"), (_layer("firebrick-medium-duty-smithfield", 0.35),))
+    wall_lr = _lining("lr", ("left", "right"), (_layer("firebrick-medium-duty-smithfield", 0.35),))
+    ring_lin = _lining(
+        "lin",
+        (),
+        (
+            _layer("firebrick-medium-duty-smithfield", 0.2286),
+            _layer("ifb-k23", 0.0762),
+        ),
+    )
+
+    # Single chamber pointed arch across the draft on walls (buttressed and framed)
+    ch_ac = _chamber(width=1.4, length=1.6, walls=(wall_lr,))
+    rf_ac = _roof(
+        profile="pointed",
+        spans="across",
+        springings=(SpringingSpec("left", "left", _band(0.8)),),
+        rise=1.2,
+        linings=(ring_lin,),
+    )
+    re_but = RestraintSpec("b", ("roof",), "buttresses", (), None, ())
+    res_ac_but = statics_from_spec(_spec(chambers=(ch_ac,), roofs=(rf_ac,), restraints=(re_but,)))
+    assert res_ac_but.kind == "cross-section"
+    assert res_ac_but.stands == {"cold": True, "hot": True}
+    assert res_ac_but.numbers["least on the buttress, cold"] >= 0.0
+
+    res_ac_frm = statics_from_spec(_spec(chambers=(ch_ac,), roofs=(rf_ac,)))
+    assert res_ac_frm.all_stand is True
+    assert res_ac_frm.numbers["ring thermal growth, hot"] > 0.0
+
+    # Ground-sprung pointed arch (height == 0 -> held="none")
+    rf_g = replace(rf_ac, springings=(SpringingSpec("left", "left", _band(0.0)),))
+    res_g = statics_from_spec(_spec(chambers=(ch_ac,), roofs=(rf_g,)))
+    assert res_g.all_stand is True
+    assert res_g.numbers["least push at the feet, cold"] >= 0.0
+
+    # Single chamber pointed arch along the draft
+    ch_al = _chamber(width=1.8, length=1.5, walls=(wall_fb,))
+    rf_al = replace(
+        rf_ac,
+        spans="along",
+        springings=(SpringingSpec("front", "front", _band(0.6)),),
+        rise=_band(1.3),
+    )
+    res_al = statics_from_spec(_spec(chambers=(ch_al,), roofs=(rf_al,), restraints=(re_but,)))
+    assert res_al.kind == "arches along the draft"
+    assert res_al.all_stand is True
+
+    # Multi-chamber stepped pointed row along the draft (frame and buttress)
+    front_w = _lining("front", ("front",), (_layer("firebrick-medium-duty-smithfield", 0.35),))
+    back_w = _lining("back", ("back",), (_layer("firebrick-medium-duty-smithfield", 0.35),))
+    c1 = _chamber("c1", width=2.0, length=1.4, z_floor=0.0, walls=(front_w,))
+    c2 = _chamber("c2", width=2.0, length=1.4, z_floor=0.4, walls=(back_w,))
+    shared = WallSpec(
+        "w12",
+        ("c1", "c2"),
+        "across",
+        _band(0.35),
+        _lining("w12", (), (_layer("firebrick-medium-duty-smithfield", 0.35),)),
+    )
+    r1 = replace(
+        rf_al,
+        name="r1",
+        over=("c1",),
+        springings=(SpringingSpec("f", "front", _band(0.7)),),
+        rise=_band(1.1),
+        linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.2286),)),),
+    )
+    r2 = replace(
+        r1,
+        name="r2",
+        over=("c2",),
+        springings=(SpringingSpec("f", "front", _band(1.1)),),
+    )
+    res_row = statics_from_spec(_spec(chambers=(c1, c2), roofs=(r1, r2), walls=(shared,)))
+    assert res_row.kind == "arches along the draft"
+    assert res_row.all_stand is True
+
+    # Real Kyoto climbing kilns refuse honestly on missing springing/material (never fabricate)
+    for kid in ("kyoto-climbing", "suzuki-kyoto"):
+        sp = load_spec(DEFAULT_DESIGN2_DIR / f"{kid}.yaml")
+        r = statics_from_spec(sp)
+        assert r.all_stand is None
+        assert r.missing is not None
+        assert "pointed" not in r.missing
+
+    # Pointed arch with rise < span/2 refuses cleanly along the draft too
+    res_shallow = statics_from_spec(
+        _spec(chambers=(ch_al,), roofs=(replace(rf_al, rise=_band(0.3)),))
+    )
+    assert res_shallow.all_stand is None
+    assert "below half the span" in str(res_shallow.missing)
+
+
+def test_sail_domes_polygon_outline_y_walls_and_refusals() -> None:
+    """Sail domes over rectangular (X or Y walls), polygonal, and outline plans."""
+    shell_lin = _lining(
+        "lin",
+        (),
+        (_layer("kaolite-2600-li", 0.1143), _layer("ifb-k23", 0.0508)),
+    )
+    wall_fb = _lining("fb", ("front", "back"), (_layer("firebrick-medium-duty-smithfield", 0.35),))
+    wall_all = _lining("all", ("all",), (_layer("firebrick-medium-duty-smithfield", 0.35),))
+    rf_base = _roof(
+        form="dome",
+        profile="sail-dome",
+        spans=None,
+        springings=(SpringingSpec("rim", "all", _band(0.9)),),
+        rise=0.45,
+        linings=(shell_lin,),
+    )
+
+    # Wide chamber with only front/back walls -> transposes to slice across Y
+    ch_fb = _chamber(width=2.2, length=1.4, walls=(wall_fb,))
+    res_fb = statics_from_spec(_spec(chambers=(ch_fb,), roofs=(rf_base,)))
+    assert res_fb.kind == "sail dome"
+    assert res_fb.all_stand is True
+
+    # Wide chamber with all walls -> takes shorter span (l < w)
+    ch_wide = _chamber(width=2.2, length=1.4, walls=(wall_all,))
+    res_wide = statics_from_spec(_spec(chambers=(ch_wide,), roofs=(rf_base,)))
+    assert res_wide.all_stand is True
+
+    # Ground-sprung sail dome (springline == 0)
+    rf_g = replace(rf_base, springings=(SpringingSpec("rim", "all", _band(0.0)),))
+    res_g = statics_from_spec(_spec(chambers=(ch_wide,), roofs=(rf_g,)))
+    assert res_g.all_stand is True
+
+    # Regular polygon (octagon) sail dome
+    ch_poly = replace(
+        _chamber(plan="polygon", width=None, length=None, diameter=2.0, walls=(wall_all,)),
+        sides=8,
+    )
+    res_poly = statics_from_spec(_spec(chambers=(ch_poly,), roofs=(rf_base,)))
+    assert res_poly.kind == "sail dome"
+    assert res_poly.all_stand is True
+
+    # Outline plan using line + arc segments (bowed out and bowed in)
+    segs_rect = (
+        OutlineSegmentSpec(
+            "s1", "line", _band(-1.0), _band(-1.0), None, _band(1.0), _band(-1.0), None, None, None
+        ),
+        OutlineSegmentSpec(
+            "s2", "line", _band(1.0), _band(-1.0), None, _band(1.0), _band(1.0), None, None, None
+        ),
+        OutlineSegmentSpec(
+            "s3", "line", _band(1.0), _band(1.0), None, _band(-1.0), _band(1.0), None, None, None
+        ),
+        OutlineSegmentSpec(
+            "s4", "line", _band(-1.0), _band(1.0), None, _band(-1.0), _band(-1.0), None, None, None
+        ),
+    )
+    ch_out = replace(
+        _chamber(plan="outline", width=None, length=None, walls=(wall_all,)), outline=segs_rect
+    )
+    res_out = statics_from_spec(_spec(chambers=(ch_out,), roofs=(rf_base,)))
+    assert res_out.kind == "sail dome"
+    assert res_out.all_stand is True
+
+    # Outline with bowed-out and bowed-in arcs (both bows branches) + full circle arc
+    segs_arc = (
+        OutlineSegmentSpec(
+            "a1",
+            "arc",
+            _band(0.0),
+            _band(-1.0),
+            None,
+            _band(0.0),
+            _band(1.0),
+            None,
+            _band(1.2),
+            "out",
+        ),
+        OutlineSegmentSpec(
+            "a2",
+            "arc",
+            _band(0.0),
+            _band(1.0),
+            None,
+            _band(0.0),
+            _band(-1.0),
+            None,
+            _band(1.2),
+            "out",
+        ),
+    )
+    ch_arc = replace(ch_out, outline=segs_arc)
+    res_arc = statics_from_spec(_spec(chambers=(ch_arc,), roofs=(rf_base,)))
+    assert res_arc.all_stand is True
+
+    segs_circle = (
+        OutlineSegmentSpec(
+            "c1",
+            "arc",
+            _band(0.0),
+            _band(0.0),
+            None,
+            _band(0.0),
+            _band(0.0),
+            None,
+            _band(1.0),
+            "out",
+        ),
+    )
+    assert (
+        statics_from_spec(
+            _spec(chambers=(replace(ch_out, outline=segs_circle),), roofs=(rf_base,))
+        ).all_stand
+        is True
+    )
+
+    # Sail dome hot ON_STAND_IN (wide flat dense-brick dome)
+    ch_flat_si = _chamber(
+        width=4.8,
+        length=4.8,
+        walls=(_lining("all", ("all",), (_layer("firebrick-medium-duty-smithfield", 0.9),)),),
+    )
+    rf_flat_si = replace(
+        rf_base,
+        rise=_band(0.3),
+        linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.2286),)),),
+    )
+    res_si = statics_from_spec(_spec(chambers=(ch_flat_si,), roofs=(rf_flat_si,)))
+    assert res_si.stands["cold"] is True
+    assert res_si.stands["hot"] is None
+    assert res_si.missing == ON_STAND_IN
+
+    # Sail dome refusal paths
+    assert "catenary dome" in str(
+        statics_from_spec(
+            _spec(chambers=(ch_wide,), roofs=(replace(rf_base, profile="catenary"),))
+        ).missing
+    )
+    assert "mixed round and sail" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch_wide, _chamber("c2", plan="circle", diameter=2.0)),
+                roofs=(rf_base, replace(rf_base, name="d2", over=("c2",))),
+            )
+        ).missing
+    )
+    assert "unknown chamber" in str(
+        statics_from_spec(
+            _spec(chambers=(ch_wide,), roofs=(replace(rf_base, over=("nope",)),))
+        ).missing
+    )
+    assert "no lining" in str(
+        statics_from_spec(_spec(chambers=(ch_wide,), roofs=(replace(rf_base, linings=()),))).missing
+    )
+    assert "floor level" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_wide, z_floor=None),), roofs=(rf_base,))
+        ).missing
+    )
+    assert "rise is not given" in str(
+        statics_from_spec(_spec(chambers=(ch_wide,), roofs=(replace(rf_base, rise=None),))).missing
+    )
+    assert "length is not given" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_wide, length=None),), roofs=(rf_base,))
+        ).missing
+    )
+    assert "no wall lining" in str(
+        statics_from_spec(_spec(chambers=(replace(ch_wide, walls=()),), roofs=(rf_base,))).missing
+    )
+    multi_w = _lining(
+        "w", ("all",), (_layer("firebrick-medium-duty-smithfield", 0.2), _layer("ifb-k23", 0.1))
+    )
+    assert "several materials" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_wide, walls=(multi_w,)),), roofs=(rf_base,))
+        ).missing
+    )
+    assert "not modelled" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_wide, plan="oval"),), roofs=(rf_base,))
+        ).missing
+    )
+    assert "sides must be >= 3" in str(
+        statics_from_spec(_spec(chambers=(replace(ch_poly, sides=2),), roofs=(rf_base,))).missing
+    )
+    assert "polygon diameter" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_poly, diameter=None),), roofs=(rf_base,))
+        ).missing
+    )
+    assert "no wall lining" in str(
+        statics_from_spec(_spec(chambers=(replace(ch_poly, walls=()),), roofs=(rf_base,))).missing
+    )
+    assert "no outline segments" in str(
+        statics_from_spec(_spec(chambers=(replace(ch_out, outline=()),), roofs=(rf_base,))).missing
+    )
+    assert "no wall lining" in str(
+        statics_from_spec(_spec(chambers=(replace(ch_out, walls=()),), roofs=(rf_base,))).missing
+    )
+    # Rectangular sail dome falling back to secondary walls (w <= length with front/back walls)
+    ch_sec = _chamber(width=1.4, length=2.2, walls=(wall_fb,))
+    assert statics_from_spec(_spec(chambers=(ch_sec,), roofs=(rf_base,))).all_stand is True
+
+    # Ground-sprung polygon and outline sail domes (wall is None branch)
+    assert statics_from_spec(_spec(chambers=(ch_poly,), roofs=(rf_g,))).all_stand is True
+    assert statics_from_spec(_spec(chambers=(ch_out,), roofs=(rf_g,))).all_stand is True
+
+    # Second sail dome referencing unknown chamber (inside _sail_domes)
+    assert "unknown chamber" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch_wide,),
+                roofs=(rf_base, replace(rf_base, name="d2", over=("nope",))),
+            )
+        ).missing
+    )
+
+    # Asymmetric T-rotated outline: all x >= 0 geometry lies within |y| <= 0.01, so all 18
+    # strip samples at |at| >= 0.0625 have half_width == 0 -> no valid strips span the plan
+    h_pts = [
+        (-2.0, -1.0),
+        (-1.0, -1.0),
+        (-1.0, -0.01),
+        (2.0, -0.01),
+        (2.0, 0.01),
+        (-1.0, 0.01),
+        (-1.0, 1.0),
+        (-2.0, 1.0),
+    ]
+    h_shape = tuple(
+        OutlineSegmentSpec(
+            f"h{i}",
+            "line",
+            _band(x0),
+            _band(y0),
+            None,
+            _band(x1),
+            _band(y1),
+            None,
+            None,
+            None,
+        )
+        for i, ((x0, y0), (x1, y1)) in enumerate(zip(h_pts, [*h_pts[1:], h_pts[0]], strict=True))
+    )
+    assert "does not span" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_out, outline=h_shape),), roofs=(rf_base,))
+        ).missing
+    )
+
+    # Missing outline coordinate / arc radius bands
+    for field_name in ("x_from", "y_from", "x_to", "y_to"):
+        bad_seg = replace(segs_rect[0], **{field_name: None})
+        assert field_name in str(
+            statics_from_spec(
+                _spec(chambers=(replace(ch_out, outline=(bad_seg,)),), roofs=(rf_base,))
+            ).missing
+        )
+    bad_arc_rad = replace(segs_arc[0], radius=None)
+    assert "radius" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_out, outline=(bad_arc_rad,)),), roofs=(rf_base,))
+        ).missing
+    )
+
+    bad_arc = (
+        OutlineSegmentSpec(
+            "a1",
+            "arc",
+            _band(0.0),
+            _band(0.0),
+            None,
+            _band(2.0),
+            _band(0.0),
+            None,
+            _band(0.5),
+            "in",
+        ),
+    )
+    assert "under half its chord" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_out, outline=bad_arc),), roofs=(rf_base,))
+        ).missing
+    )
+    bad_shape = (
+        OutlineSegmentSpec(
+            "x", "spline", _band(0.0), _band(0.0), None, _band(1.0), _band(0.0), None, None, None
+        ),
+    )
+    assert "is not modelled" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_out, outline=bad_shape),), roofs=(rf_base,))
+        ).missing
+    )
+    bad_open = (
+        OutlineSegmentSpec(
+            "l1", "line", _band(0.0), _band(0.0), None, _band(1.0), _band(0.0), None, None, None
+        ),
+        OutlineSegmentSpec(
+            "l2", "line", _band(1.0), _band(0.0), None, _band(1.0), _band(1.0), None, None, None
+        ),
+    )
+    assert "outline is invalid" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_out, outline=bad_open),), roofs=(rf_base,))
+        ).missing
+    )
+    bad_inward = (
+        OutlineSegmentSpec(
+            "a1",
+            "arc",
+            _band(0.0),
+            _band(-1.0),
+            None,
+            _band(0.0),
+            _band(1.0),
+            None,
+            _band(1.2),
+            "in",
+        ),
+        OutlineSegmentSpec(
+            "a2",
+            "arc",
+            _band(0.0),
+            _band(1.0),
+            None,
+            _band(0.0),
+            _band(-1.0),
+            None,
+            _band(1.2),
+            "out",
+        ),
+    )
+    assert "outline is invalid" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_out, outline=bad_inward),), roofs=(rf_base,))
+        ).missing
+    )
+    for field in ("x_from", "y_from", "x_to", "y_to"):
+        bad_coord = (replace(segs_rect[0], **{field: None}), *segs_rect[1:])
+        assert field in str(
+            statics_from_spec(
+                _spec(chambers=(replace(ch_out, outline=bad_coord),), roofs=(rf_base,))
+            ).missing
+        )
+    bad_rad = (replace(segs_arc[0], radius=None), segs_arc[1])
+    assert "radius is not given" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch_out, outline=bad_rad),), roofs=(rf_base,))
+        ).missing
+    )
+
+
+def test_crossing_vaults_and_refusals() -> None:
+    """Crossing vaults (Church kiln + overburden, hot stand-in, and honest refusals)."""
+    church = load_spec(DEFAULT_DESIGN2_DIR / "church-skaelskor.yaml")
+    res_church = statics_from_spec(church)
+    assert res_church.kind == "crossing vault"
+    assert res_church.stands == {"cold": True, "hot": True}
+    assert res_church.numbers["least peak push on the walls, cold"] > 0.0
+    assert res_church.numbers["least peak push on the walls, hot"] > 0.0
+    assert res_church.missing is None
+
+    fw = load_spec(DEFAULT_DESIGN2_DIR / "fireworks-edmonton.yaml")
+    res_fw = statics_from_spec(fw)
+    assert res_fw.kind == "crossing vault"
+    assert res_fw.all_stand is None
+    assert res_fw.missing is not None
+
+    # Synthetic crossing vault with overburden + hot ON_STAND_IN
+    ch = _chamber("fz", width=2.7432, length=2.7432, z_floor=0.0)
+    dense_lin = _lining(
+        "lin",
+        (),
+        (_layer("firebrick-medium-duty-smithfield", 0.1524), _layer("ifb-k23", 0.0508)),
+    )
+    rf_ac = _roof(
+        "ac",
+        over=("fz",),
+        spans="across",
+        springings=(SpringingSpec("l", "left", _band(0.7)),),
+        rise=0.35,
+        linings=(dense_lin,),
+        crosses="al",
+    )
+    rf_al = _roof(
+        "al",
+        over=("fz",),
+        spans="along",
+        springings=(SpringingSpec("f", "front", _band(0.7)),),
+        rise=0.45,
+        linings=(dense_lin,),
+    )
+    re_but = RestraintSpec("b", ("ac", "al"), "buttresses", (), None, ())
+    res_si = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_ac, rf_al), restraints=(re_but,)))
+    assert res_si.stands["cold"] is True
+    assert res_si.stands["hot"] is None
+    assert res_si.missing == ON_STAND_IN
+
+    # Crossing vault refusals
+    assert "exactly two" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(rf_ac,), restraints=(re_but,))).missing
+    )
+    assert "exactly one" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(rf_ac, replace(rf_al, crosses="ac")), restraints=(re_but,))
+        ).missing
+    )
+    assert "not found" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,), roofs=(replace(rf_ac, crosses="nope"), rf_al), restraints=(re_but,)
+            )
+        ).missing
+    )
+    assert "form 'vault'" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(rf_ac, replace(rf_al, form="dome")), restraints=(re_but,))
+        ).missing
+    )
+    assert "unknown chamber" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_ac, over=("x",)), rf_al), restraints=(re_but,))
+        ).missing
+    )
+    assert "unknown chamber" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(rf_ac, replace(rf_al, over=("x",))), restraints=(re_but,))
+        ).missing
+    )
+    ch2 = replace(ch, name="fz2")
+    assert "same chamber" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch, ch2),
+                roofs=(rf_ac, replace(rf_al, over=("fz2",))),
+                restraints=(re_but,),
+            )
+        ).missing
+    )
+    assert "plan is not modelled" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(replace(ch, plan="circle"),), roofs=(rf_ac, rf_al), restraints=(re_but,)
+            )
+        ).missing
+    )
+    assert "orthogonally" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,), roofs=(rf_ac, replace(rf_al, spans="across")), restraints=(re_but,)
+            )
+        ).missing
+    )
+    assert "not circular" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,),
+                roofs=(rf_ac, replace(rf_al, profile="pointed")),
+                restraints=(re_but,),
+            )
+        ).missing
+    )
+    assert "width is not given" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch, width=None),), roofs=(rf_ac, rf_al), restraints=(re_but,))
+        ).missing
+    )
+    assert "length is not given" in str(
+        statics_from_spec(
+            _spec(chambers=(replace(ch, length=None),), roofs=(rf_ac, rf_al), restraints=(re_but,))
+        ).missing
+    )
+    assert "springing" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,),
+                roofs=(replace(rf_ac, springings=(SpringingSpec("l", "left", None),)), rf_al),
+                restraints=(re_but,),
+            )
+        ).missing
+    )
+    assert "springing" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,),
+                roofs=(rf_ac, replace(rf_al, springings=(SpringingSpec("f", "front", None),))),
+                restraints=(re_but,),
+            )
+        ).missing
+    )
+    assert "different springlines" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,),
+                roofs=(
+                    rf_ac,
+                    replace(rf_al, springings=(SpringingSpec("f", "front", _band(0.9)),)),
+                ),
+                restraints=(re_but,),
+            )
+        ).missing
+    )
+    assert "frame isn't modelled" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(rf_ac, rf_al))).missing
+    )
+    assert "rise is not given" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_ac, rise=None), rf_al), restraints=(re_but,))
+        ).missing
+    )
+    assert "rise is not given" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(rf_ac, replace(rf_al, rise=None)), restraints=(re_but,))
+        ).missing
+    )
+    assert "exceeds half width" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,), roofs=(replace(rf_ac, rise=_band(2.0)), rf_al), restraints=(re_but,)
+            )
+        ).missing
+    )
+    assert "exceeds half length" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,), roofs=(rf_ac, replace(rf_al, rise=_band(2.0))), restraints=(re_but,)
+            )
+        ).missing
+    )
+    assert "no lining" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_ac, linings=()), rf_al), restraints=(re_but,))
+        ).missing
+    )
+    assert "no lining" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(rf_ac, replace(rf_al, linings=())), restraints=(re_but,))
+        ).missing
+    )
+    thin_lin = _lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.22),))
+    assert "differing shell" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(ch,),
+                roofs=(rf_ac, replace(rf_al, linings=(thin_lin,))),
+                restraints=(re_but,),
+            )
+        ).missing
+    )
+
+
+def test_castable_mix_and_material_resolution() -> None:
+    """Castable mixes on spec.castables resolve density via castable.py; 'brick' stays refused."""
+    from kilndesigner.units import Q_
+
+    # Generic 'brick' in groundhog-basic stays refused honestly
+    gb = load_spec(DEFAULT_DESIGN2_DIR / "groundhog-basic.yaml")
+    res_gb = statics_from_spec(gb)
+    assert res_gb.all_stand is None
+    assert "brick" in str(res_gb.missing)
+
+    mix_layer = LayerSpec("castable", None, "home-ifb", _band(0.1143), None, None)
+    wall_lin = _lining(
+        "sides", ("left", "right"), (_layer("firebrick-medium-duty-smithfield", 0.3),)
+    )
+    ch = _chamber(width=1.4, length=1.6, walls=(wall_lin,))
+    rf = _roof(
+        springings=(SpringingSpec("l", "left", _band(0.8)),),
+        rise=0.3,
+        linings=(_lining("lin", (), (mix_layer,)),),
+    )
+    re_but = RestraintSpec("b", ("roof",), "buttresses", (), None, ())
+
+    # Recipe-based mix via castable.py ingredients + foam + shrinkage
+    recipe_mix = SimpleNamespace(
+        id="home-ifb",
+        ingredients=[
+            SimpleNamespace(ingredient="greenstripe", mass=Q_(20, "lb"), density=None),
+            SimpleNamespace(ingredient="secar-71", mass=Q_(10, "lb"), density=Q_(3000, "kg/m**3")),
+        ],
+        water=Q_(12, "lb"),
+        foam=20.0,
+        measured=SimpleNamespace(fired_density=None, linear_shrinkage=1.0),
+    )
+    sp_recipe: KilnSpec = SimpleNamespace(  # type: ignore[assignment]
+        **_spec(chambers=(ch,), roofs=(rf,), restraints=(re_but,)).__dict__,
+        castables=(recipe_mix,),
+    )
+    res_recipe = statics_from_spec(sp_recipe)
+    assert res_recipe.kind == "cross-section"
+    assert res_recipe.stands == {"cold": True, "hot": True}
+
+    # Same mix in a steel frame refuses thermal growth honestly without UnknownEntryError
+    sp_frame: KilnSpec = SimpleNamespace(  # type: ignore[assignment]
+        **_spec(chambers=(ch,), roofs=(rf,)).__dict__,
+        castables={"home-ifb": recipe_mix},
+    )
+    res_frame = statics_from_spec(sp_frame)
+    assert res_frame.all_stand is None
+    assert "thermal growth" in str(res_frame.missing)
+
+    # Measured fired_density & Band fired_density & float fired_density
+    for mix_obj in (
+        SimpleNamespace(id="home-ifb", measured=SimpleNamespace(fired_density=Q_(900, "kg/m**3"))),
+        SimpleNamespace(id="home-ifb", fired_density=_band(950.0)),
+        SimpleNamespace(id="home-ifb", fired_density=920.0),
+    ):
+        sp_m: KilnSpec = SimpleNamespace(  # type: ignore[assignment]
+            **_spec(chambers=(ch,), roofs=(rf,), restraints=(re_but,)).__dict__,
+            castables=(mix_obj,),
+        )
+        assert statics_from_spec(sp_m).all_stand is True
+
+    # Mix as outer overburden + wall layer
+    rf_ob = replace(
+        rf,
+        linings=(
+            _lining(
+                "lin",
+                (),
+                (_layer("firebrick-medium-duty-smithfield", 0.2286), mix_layer),
+            ),
+        ),
+    )
+    ch_mix_w = replace(ch, walls=(_lining("sides", ("left", "right"), (mix_layer,)),))
+    sp_ob: KilnSpec = SimpleNamespace(  # type: ignore[assignment]
+        **_spec(chambers=(ch_mix_w,), roofs=(rf_ob,), restraints=(re_but,)).__dict__,
+        castables=(recipe_mix,),
+    )
+    assert statics_from_spec(sp_ob).all_stand is True
+
+    # Castable mix error paths
+    assert "not defined on spec.castables" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(rf,), restraints=(re_but,))).missing
+    )
+    bad_over_rf = replace(
+        rf,
+        linings=(
+            _lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.2286), mix_layer)),
+        ),
+    )
+    assert "not defined on spec.castables" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(bad_over_rf,), restraints=(re_but,))).missing
+    )
+    rf_std = replace(
+        rf, linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.2286),)),)
+    )
+    assert "not defined on spec.castables" in str(
+        statics_from_spec(
+            _spec(chambers=(ch_mix_w,), roofs=(rf_std,), restraints=(re_but,))
+        ).missing
+    )
+    for bad_mix, expected in (
+        (SimpleNamespace(id="home-ifb"), "no recipe"),
+        (SimpleNamespace(id="home-ifb", fired_density=0.0), "must be positive"),
+        (
+            SimpleNamespace(
+                id="home-ifb",
+                ingredients=[
+                    SimpleNamespace(ingredient="unknown-stuff", mass=Q_(10, "lb"), density=None)
+                ],
+                water=Q_(5, "lb"),
+            ),
+            "unknown ingredient",
+        ),
+        (
+            SimpleNamespace(
+                id="home-ifb",
+                ingredients=[
+                    SimpleNamespace(ingredient="perlite", mass=Q_(10, "lb"), density=None)
+                ],
+                water=Q_(5, "lb"),
+            ),
+            "no particle density",
+        ),
+        (
+            SimpleNamespace(
+                id="home-ifb",
+                ingredients=[
+                    SimpleNamespace(ingredient="greenstripe", mass=Q_(10, "lb"), density=None)
+                ],
+                water=Q_(5, "lb"),
+                foam=100.0,
+            ),
+            "foam share",
+        ),
+        (
+            SimpleNamespace(
+                id="home-ifb",
+                ingredients=[
+                    SimpleNamespace(ingredient="greenstripe", mass=Q_(10, "lb"), density=None)
+                ],
+                water=Q_(5, "lb"),
+                foam=10.0,
+                measured=SimpleNamespace(fired_density=None, linear_shrinkage=100.0),
+            ),
+            "non-positive fired volume",
+        ),
+    ):
+        sp_bad: KilnSpec = SimpleNamespace(  # type: ignore[assignment]
+            **_spec(chambers=(ch,), roofs=(rf,), restraints=(re_but,)).__dict__,
+            castables=(bad_mix,),
+        )
+        assert expected in str(statics_from_spec(sp_bad).missing)
+    # Non-mapping/non-sequence castables attribute is safely ignored
+    sp_weird: KilnSpec = SimpleNamespace(  # type: ignore[assignment]
+        **_spec(chambers=(ch,), roofs=(rf,), restraints=(re_but,)).__dict__,
+        castables=42,
+    )
+    assert "not defined on spec.castables" in str(statics_from_spec(sp_weird).missing)
+
+
+def test_statics_band_from_spec() -> None:
+    """statics_band_from_spec evaluates 'lo', 'point', 'hi' corners cleanly."""
+    wall_lin = _lining(
+        "sides",
+        ("left", "right"),
+        (_layer("ifb-k23", 0.1143),),
+    )
+    ch = ChamberSpec(
+        name="chamber",
+        plan="rectangle",
+        length=_band(1.5),
+        width=Band(1.6, 2.0, nominal=1.8),
+        diameter=None,
+        sides=None,
+        x_from=_band(0.0),
+        x_centre=None,
+        y_centre=_band(0.0),
+        z_floor=_band(0.0),
+        z_top=_band(1.2),
+        stations=(),
+        floor_surface="flat",
+        floor_thickness=_band(0.1143),
+        floor_below=("ground",),
+        walls=(wall_lin,),
+        within=(),
+        holds="ware",
+        volume=None,
+    )
+    rf = RoofSpec(
+        name="roof",
+        over=("chamber",),
+        form="vault",
+        floor_of=None,
+        profile="circular-segment",
+        spans="across",
+        springings=(),
+        rise=Band(0.20, 0.30, nominal=0.25),
+        z_crown=None,
+        x_crown=None,
+        cover_thickness=None,
+        cover_share=None,
+        linings=(_lining("lin", (), (_layer("ifb-k23", 0.1143),)),),
+        crosses=None,
+    )
+    band_res = statics_band_from_spec(_spec(chambers=(ch,), roofs=(rf,)))
+    assert set(band_res) == {"lo", "point", "hi"}
+    assert all(r.all_stand is True for r in band_res.values())
+    assert (
+        band_res["lo"].numbers["least on the frame, cold"]
+        != band_res["hi"].numbers["least on the frame, cold"]
+    )
+
+    # Unbounded band stays refused across all corners without fabricating numbers
+    ch_inf = replace(ch, width=Band(1.0, math.inf))
+    band_inf = statics_band_from_spec(_spec(chambers=(ch_inf,), roofs=(rf,)))
+    assert all(r.all_stand is None and "unbounded" in str(r.missing) for r in band_inf.values())
+
+
+def test_must_fail_n1_to_n6_from_spec() -> None:
+    """N1–N6 negative cases directly through statics_from_spec."""
     wall_lin = _lining(
         "sides", ("left", "right"), (_layer("firebrick-medium-duty-smithfield", 0.2286),)
     )
     ch = _chamber(width=2.0, walls=(wall_lin,))
-    # t = 0.05 m on R_centre = 1.025 m -> t/R = 0.0488 < 0.1075 (cannot stand cold or hot)
+
+    # N1a: thin semicircular arch (t/R = 0.0488 < 0.1075) collapses cold and hot
     rf_thin = _roof(
         profile="semicircle",
         springings=(SpringingSpec("left", "left", _band(0.0)),),
@@ -1135,11 +2040,20 @@ def test_must_fail_thin_and_unstable_arches() -> None:
         linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.05),)),),
     )
     res_arch = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_thin,)))
-    assert res_arch.stands["cold"] is False
-    assert res_arch.stands["hot"] is False
+    assert res_arch.stands == {"cold": False, "hot": False}
     assert res_arch.all_stand is False
 
-    # Same thin semicircle in a multi-chamber row along the draft
+    # N1b: thin pointed arch (t = 0.02 m on 2.0 m span, 2.0 m rise) collapses cold and hot
+    rf_thin_pt = _roof(
+        profile="pointed",
+        springings=(SpringingSpec("left", "left", _band(0.0)),),
+        rise=2.0,
+        linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.02),)),),
+    )
+    res_pt_thin = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_thin_pt,)))
+    assert res_pt_thin.stands == {"cold": False, "hot": False}
+
+    # N1c: thin semicircle in a multi-chamber row along the draft
     front_wall = _lining("front", ("front",), (_layer("firebrick-medium-duty-smithfield", 0.3),))
     back_wall = _lining("back", ("back",), (_layer("firebrick-medium-duty-smithfield", 0.3),))
     c1 = _chamber("c1", width=2.0, length=2.0, walls=(front_wall,))
@@ -1168,7 +2082,7 @@ def test_must_fail_thin_and_unstable_arches() -> None:
     res_row = statics_from_spec(_spec(chambers=(c1, c2), roofs=(r1, r2), walls=(shared,)))
     assert res_row.stands["cold"] is False
 
-    # Thin hemisphere dome (t/R = 0.02 < 0.0428) collapses cold
+    # N2a: thin hemisphere round dome (t/R = 0.02 < 0.0428) collapses cold
     ch_d = _chamber(plan="circle", width=None, length=None, diameter=2.0, z_floor=0.0)
     rf_d = _roof(
         form="dome",
@@ -1180,6 +2094,116 @@ def test_must_fail_thin_and_unstable_arches() -> None:
     )
     res_dome = statics_from_spec(_spec(chambers=(ch_d,), roofs=(rf_d,)))
     assert res_dome.stands["cold"] is False
+
+    # N2b: thin sail dome (0.005 m shell over 2.4 x 2.4 m) collapses cold and hot
+    ch_sail_thin = _chamber(
+        plan="square",
+        width=2.4384,
+        length=2.4384,
+        walls=(_lining("all", ("all",), (_layer("firebrick-medium-duty-smithfield", 0.4),)),),
+    )
+    rf_sail_thin = _roof(
+        form="dome",
+        profile="sail-dome",
+        spans=None,
+        springings=(SpringingSpec("rim", "all", _band(1.8)),),
+        rise=0.9,
+        linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.005),)),),
+    )
+    res_sail_thin = statics_from_spec(_spec(chambers=(ch_sail_thin,), roofs=(rf_sail_thin,)))
+    assert res_sail_thin.stands == {"cold": False, "hot": False}
+
+    # N3: unbalanced thrust across a thin shared middle wall in a 2-chamber row overturns cold
+    c_heavy = _chamber("c_heavy", width=1.5, length=3.0, walls=(front_wall,))
+    c_light = _chamber("c_light", width=1.5, length=1.0, walls=(back_wall,))
+    thin_shared = WallSpec(
+        "w_thin",
+        ("c_heavy", "c_light"),
+        "across",
+        _band(0.05),
+        _lining("w_thin", (), (_layer("ifb-k23", 0.05),)),
+    )
+    r_heavy = _roof(
+        "rh",
+        over=("c_heavy",),
+        spans="along",
+        springings=(SpringingSpec("f", "front", _band(2.0)),),
+        rise=0.25,
+        linings=(
+            _lining(
+                "lin",
+                (),
+                (_layer("ifb-k23", 0.1143), _layer("firebrick-high-duty-jet-dp", 1.0)),
+            ),
+        ),
+    )
+    r_light = _roof(
+        "rl",
+        over=("c_light",),
+        spans="along",
+        springings=(SpringingSpec("f", "front", _band(2.0)),),
+        rise=0.45,
+        linings=(_lining("lin", (), (_layer("ifb-k23", 0.1143),)),),
+    )
+    res_n3 = statics_from_spec(
+        _spec(chambers=(c_heavy, c_light), roofs=(r_heavy, r_light), walls=(thin_shared,))
+    )
+    assert res_n3.stands["cold"] is False
+
+    # N4: excessive overburden load on thin IFB arch triggers hot crushing stand-in
+    rf_n4 = _roof(
+        springings=(SpringingSpec("left", "left", _band(0.5)),),
+        rise=0.12,
+        linings=(
+            _lining(
+                "lin",
+                (),
+                (_layer("ifb-k23", 0.05), _layer("firebrick-high-duty-jet-dp", 1.5)),
+            ),
+        ),
+    )
+    res_n4 = statics_from_spec(
+        _spec(
+            chambers=(_chamber(width=3.5, walls=(wall_lin,)),),
+            roofs=(rf_n4,),
+            restraints=(RestraintSpec("b", ("roof",), "buttresses", (), None, ()),),
+        )
+    )
+    assert res_n4.stands["cold"] is True
+    assert res_n4.stands["hot"] is None
+    assert res_n4.missing == ON_STAND_IN
+
+    # N5: heated arch held by steel frame reports positive ring thermal growth
+    ff = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    res_n5 = statics_from_spec(ff)
+    assert res_n5.numbers["ring thermal growth, hot"] > 0.0
+
+    # N6: thin crossing vault (1.5 in shell over 7 x 7 ft crossing) collapses cold and hot
+    ch_n6 = _chamber("fz", width=2.1336, length=2.1336, z_floor=0.0)
+    thin_x = _lining("lin", (), (_layer("kast-o-lite-26-li-plus", 0.0381),))
+    rf_n6_ac = _roof(
+        "ac",
+        over=("fz",),
+        spans="across",
+        springings=(SpringingSpec("l", "left", _band(0.7)),),
+        rise=0.78,
+        linings=(thin_x,),
+        crosses="al",
+    )
+    rf_n6_al = _roof(
+        "al",
+        over=("fz",),
+        spans="along",
+        springings=(SpringingSpec("f", "front", _band(0.7)),),
+        rise=0.86,
+        linings=(thin_x,),
+    )
+    re_n6 = RestraintSpec("b", ("ac", "al"), "buttresses", (), None, ())
+    res_n6 = statics_from_spec(
+        _spec(chambers=(ch_n6,), roofs=(rf_n6_ac, rf_n6_al), restraints=(re_n6,))
+    )
+    assert res_n6.stands == {"cold": False, "hot": False}
+    assert math.isnan(res_n6.numbers["least peak push on the walls, cold"])
 
 
 @pytest.mark.slow
@@ -1199,6 +2223,7 @@ def test_all_52_reference_specs_sweep(capsys: pytest.CaptureFixture[str]) -> Non
             assert res.missing is None
         elif res.all_stand is None:
             assert res.missing is not None
+            assert res.missing.strip()
             refused[kid] = f"{res.kind}: {res.missing}"
         else:
             failed[kid] = res.stands
@@ -1212,17 +2237,19 @@ def test_all_52_reference_specs_sweep(capsys: pytest.CaptureFixture[str]) -> Non
         print(f"REFUSED {kid}: {why}")
 
     assert failed == {}
-    assert {
+    expected_pass = {
+        "church-skaelskor",
         "fast-fire",
         "fast-fire-anderson",
+        "hollyweird",
         "kahler-salt",
         "kato-coal",
         "olsen-crossdraft-36",
         "singh-coal",
-    } <= set(passed)
+    }
+    assert set(passed) == expected_pass
+    assert len(refused) == 52 - len(expected_pass)
     assert "blakebrough-tasmania" in refused
     assert "flat roof" in refused["blakebrough-tasmania"]
-    assert "church-skaelskor" in refused
-    assert "crossing vault" in refused["church-skaelskor"]
-    assert "hollyweird" in refused
-    assert "sail dome" in refused["hollyweird"]
+    assert "groundhog-basic" in refused
+    assert "brick" in refused["groundhog-basic"]

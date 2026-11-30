@@ -9,13 +9,23 @@ numbers (ADR 0009, ADR 0017, ADR 0018).
 
 from __future__ import annotations
 
+import bisect
 import itertools
 import math
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, fields, is_dataclass, replace
 from functools import cache
+from typing import Any, Literal
 
+import numpy as np
+from scipy import sparse
+from scipy.optimize import linprog
+
+from kilndesigner.castable import WATER_DENSITY
+from kilndesigner.castable import ingredients as castable_ingredients
 from kilndesigner.library import materials
-from kilndesigner.units import Q_, si
+from kilndesigner.outline import Arc, Line, Outline, half_width, moved, rectangle, regular_polygon
+from kilndesigner.units import Q_, parse_quantity, si
 from kilndesigner.v2.spec import (
     Band,
     ChamberSpec,
@@ -34,6 +44,11 @@ _BUTTRESS_RESTRAINTS = frozenset(
     {"buttresses", "battered-walls", "earth", "hillside", "bracing", "mortared-masonry"}
 )
 _CIRCULAR_PROFILES = frozenset({"circular-segment", "semicircle", "stilted"})
+_SAIL_STRIPS = 16
+_CROSS_SLICES = 9
+_CROSS_CREASE = 1.2
+_CROSS_SAMPLES = 12
+_CROSS_END = "wall"
 
 
 @cache
@@ -91,11 +106,7 @@ def statics_from_spec(spec: KilnSpec) -> KilnStatics:
         )
 
     if any(rf.crosses is not None for rf in roofs):
-        return _refused(
-            "crossing vault",
-            "a crossing vault (groin solid cut two ways) is not modelled from KilnSpec without "
-            "CAD solids",
-        )
+        return _crossing_vault(spec, roofs)
 
     if all(rf.form == "flat" for rf in roofs):
         return _refused(
@@ -138,6 +149,33 @@ def statics_from_spec(spec: KilnSpec) -> KilnStatics:
     return _mixed_vaults(spec, across, along)
 
 
+def _collapse_bands(obj: Any, corner: Literal["lo", "hi"]) -> Any:
+    if isinstance(obj, Band):
+        if math.isfinite(obj.lo) and math.isfinite(obj.hi):
+            val = obj.lo if corner == "lo" else obj.hi
+            return Band(val, val, val)
+        return obj
+    if is_dataclass(obj) and not isinstance(obj, type):
+        return replace(
+            obj,
+            **{
+                f.name: _collapse_bands(getattr(obj, f.name), corner) for f in fields(obj) if f.init
+            },
+        )
+    if isinstance(obj, tuple):
+        return tuple(_collapse_bands(item, corner) for item in obj)
+    return obj
+
+
+def statics_band_from_spec(spec: KilnSpec) -> dict[str, KilnStatics]:
+    """Evaluate ``statics_from_spec`` at the ``"lo"``, ``"point"``, and ``"hi"`` band corners."""
+    return {
+        "lo": statics_from_spec(_collapse_bands(spec, "lo")),
+        "point": statics_from_spec(spec),
+        "hi": statics_from_spec(_collapse_bands(spec, "hi")),
+    }
+
+
 def _refused(kind: str, why: str) -> KilnStatics:
     return KilnStatics(
         kind,
@@ -159,7 +197,7 @@ def _primary_roofs(spec: KilnSpec) -> tuple[list[RoofSpec], str | None]:
 
 
 def _finite_band(
-    band: Band | None, label: str, *, positive: bool = True
+    band: Band | None, label: str, *, positive: bool = True, signed: bool = False
 ) -> tuple[float | None, str | None]:
     if band is None:
         return None, f"{label} is not given"
@@ -167,7 +205,7 @@ def _finite_band(
         return None, f"{label} has an unbounded/open band"
     if positive and (band.lo <= 0.0 or band.point <= 0.0):
         return None, f"{label} must be positive (got lo={band.lo:g})"
-    if not positive and band.point < 0.0:
+    if not positive and not signed and band.point < 0.0:
         return None, f"{label} must be non-negative (got {band.point:g})"
     return band.point, None
 
@@ -179,6 +217,81 @@ def _material_id(layer: LayerSpec) -> str | None:
     if layer.library is None and layer.material in known:
         return layer.material
     return None
+
+
+def _castable_mixes(spec: KilnSpec | None) -> dict[str, Any]:
+    raw = getattr(spec, "castables", None) if spec is not None else None
+    if raw is None:
+        return {}
+    if isinstance(raw, Mapping):
+        return {str(k): v for k, v in raw.items()}
+    if isinstance(raw, Sequence) and not isinstance(raw, (str, bytes)):
+        return {str(m.id): m for m in raw if hasattr(m, "id")}
+    return {}
+
+
+def _resolve_mix_density(mix_obj: Any, mix_id: str) -> tuple[float | None, str | None]:
+    measured = getattr(mix_obj, "measured", None)
+    if measured is not None and getattr(measured, "fired_density", None) is not None:
+        return float(si(measured.fired_density, "kg/m**3")), None
+    direct = getattr(mix_obj, "fired_density", None)
+    if isinstance(direct, Band):
+        return _finite_band(direct, f"castable mix {mix_id!r} fired density")
+    if isinstance(direct, (int, float)):
+        if not math.isfinite(direct) or direct <= 0.0:
+            return None, f"castable mix {mix_id!r} fired density must be positive"
+        return float(direct), None
+    parts = getattr(mix_obj, "ingredients", None)
+    water_q = getattr(mix_obj, "water", None)
+    if not parts or water_q is None:
+        return None, f"castable mix {mix_id!r} has no recipe or measured fired density"
+    lib = castable_ingredients()
+    solid_vol = 0.0
+    fired_mass = 0.0
+    for p in parts:
+        ing_id = p.ingredient
+        if ing_id not in lib:
+            return None, f"castable mix {mix_id!r} references unknown ingredient {ing_id!r}"
+        ing = lib[ing_id]
+        m = float(si(p.mass, "kg"))
+        if p.density is not None:
+            d = float(si(p.density, "kg/m**3"))
+        elif ing.density is not None:
+            d = float(si(parse_quantity(ing.density), "kg/m**3"))
+        else:
+            return None, f"castable mix {mix_id!r} ingredient {ing_id!r} has no particle density"
+        solid_vol += m / d
+        fired_mass += m * (1.0 - ing.loi)
+    water = float(si(water_q, "kg"))
+    air = float(getattr(mix_obj, "foam", None) or 0.0) / 100.0
+    if air < 0.0 or air >= 1.0:
+        return None, f"castable mix {mix_id!r} foam share must be in [0, 100) %"
+    cast_vol = (solid_vol + water / WATER_DENSITY) / (1.0 - air)
+    shrink = (
+        float((getattr(measured, "linear_shrinkage", None) or 0.0) / 100.0) if measured else 0.0
+    )
+    fired_vol = cast_vol * (1.0 - shrink) ** 3
+    if fired_vol <= 0.0:
+        return None, f"castable mix {mix_id!r} produces non-positive fired volume"
+    return fired_mass / fired_vol, None
+
+
+def _resolve_layer_material(
+    layer: LayerSpec, spec: KilnSpec | None, label: str
+) -> tuple[str | None, float | None, str | None]:
+    mat_id = _material_id(layer)
+    if mat_id is not None:
+        return mat_id, sources.density(mat_id), None
+    if layer.mix is not None:
+        mixes = _castable_mixes(spec)
+        if layer.mix not in mixes:
+            return None, None, f"{label} mix ({layer.mix!r}) is not defined on spec.castables"
+        rho, err = _resolve_mix_density(mixes[layer.mix], layer.mix)
+        if err is not None:
+            return None, None, err
+        assert rho is not None
+        return f"mix:{layer.mix}", rho, None
+    return None, None, None
 
 
 def _resolve_chamber(spec: KilnSpec, rf: RoofSpec) -> tuple[ChamberSpec | None, str | None]:
@@ -193,7 +306,9 @@ def _resolve_chamber(spec: KilnSpec, rf: RoofSpec) -> tuple[ChamberSpec | None, 
     return None, f"roof {rf.name!r} references unknown chamber(s): {', '.join(rf.over)}"
 
 
-def _extract_roof_lining(rf: RoofSpec) -> tuple[_RoofLining | None, str | None]:
+def _extract_roof_lining(
+    rf: RoofSpec, spec: KilnSpec | None = None
+) -> tuple[_RoofLining | None, str | None]:
     layers = [la for lin in rf.linings for la in lin.layers]
     if not layers:
         return None, f"roof {rf.name!r} has no lining layers"
@@ -212,19 +327,22 @@ def _extract_roof_lining(rf: RoofSpec) -> tuple[_RoofLining | None, str | None]:
 
     acting_data: list[_LayerData] = []
     for idx, la in enumerate(acting):
-        mat_id = _material_id(la)
+        label = f"roof {rf.name!r} acting layer {idx + 1}"
+        mat_id, rho, mat_err = _resolve_layer_material(la, spec, label)
+        if mat_err is not None:
+            return None, mat_err
         if mat_id is None:
             desc = la.material or "not given"
             return (
                 None,
-                f"roof {rf.name!r} acting layer {idx + 1} material ({desc}) is not mapped to a "
-                "library material",
+                f"{label} material ({desc}) is not mapped to a library material",
             )
+        assert rho is not None
         thick, err = _finite_band(la.thickness, f"roof {rf.name!r} ring thickness")
         if err is not None:
             return None, err
         assert thick is not None
-        acting_data.append(_LayerData(mat_id, thick, sources.density(mat_id)))
+        acting_data.append(_LayerData(mat_id, thick, rho))
 
     if len({d.material_id for d in acting_data}) > 1:
         return None, f"roof {rf.name!r} acting ring has bonded layers of different materials"
@@ -239,14 +357,18 @@ def _extract_roof_lining(rf: RoofSpec) -> tuple[_RoofLining | None, str | None]:
         if err is not None:
             return None, err
         assert thick is not None
-        mat_id = _material_id(la)
+        label = f"roof {rf.name!r} outer layer"
+        mat_id, rho, mat_err = _resolve_layer_material(la, spec, label)
+        if mat_err is not None:
+            return None, mat_err
         if mat_id is None:
             return (
                 None,
-                f"roof {rf.name!r} outer layer material ({la.material or 'not given'}) has "
+                f"{label} material ({la.material or 'not given'}) has "
                 "thickness but is not mapped to a library material",
             )
-        overburden.append(arch.Overburden(thick, sources.density(mat_id)))
+        assert rho is not None
+        overburden.append(arch.Overburden(thick, rho))
 
     ring_mat = acting_data[0].material_id
     return (
@@ -262,14 +384,16 @@ def _extract_roof_lining(rf: RoofSpec) -> tuple[_RoofLining | None, str | None]:
 
 
 def _extract_lining_layers(
-    lining: LiningSpec, label: str
+    lining: LiningSpec, label: str, spec: KilnSpec | None = None
 ) -> tuple[list[_LayerData], list[str], str | None]:
     if not lining.layers:
         return [], [], f"{label} has no layers"
     resolved: list[_LayerData] = []
     notes: list[str] = []
     for idx, la in enumerate(lining.layers):
-        mat_id = _material_id(la)
+        mat_id, rho, mat_err = _resolve_layer_material(la, spec, label)
+        if mat_err is not None:
+            return [], [], mat_err
         if mat_id is None and idx == 0:
             desc = la.material or "not given"
             return (
@@ -280,6 +404,7 @@ def _extract_lining_layers(
         if mat_id is None:
             notes.append(f"{label} outer layer ({la.material or 'unnamed'}) unmapped, left out")
             continue
+        assert rho is not None
         if la.thickness is None:
             if idx == 0:
                 return [], [], f"{label} thickness is not given"
@@ -289,12 +414,12 @@ def _extract_lining_layers(
         if err is not None:
             return [], [], err
         assert thick is not None
-        resolved.append(_LayerData(mat_id, thick, sources.density(mat_id)))
+        resolved.append(_LayerData(mat_id, thick, rho))
     return resolved, notes, None
 
 
 def _extract_wall_lining(
-    ch: ChamberSpec, faces: tuple[str, ...]
+    ch: ChamberSpec, faces: tuple[str, ...], spec: KilnSpec | None = None
 ) -> tuple[_WallLining | None, str | None]:
     matching = [
         w for w in ch.walls if not w.faces or "all" in w.faces or any(f in w.faces for f in faces)
@@ -304,7 +429,9 @@ def _extract_wall_lining(
 
     last_err: str | None = None
     for w in matching:
-        resolved, notes, err = _extract_lining_layers(w, f"chamber {ch.name!r} wall {w.name!r}")
+        resolved, notes, err = _extract_lining_layers(
+            w, f"chamber {ch.name!r} wall {w.name!r}", spec
+        )
         if err is not None:
             last_err = err
             continue
@@ -394,8 +521,20 @@ def _arch_rise(
     return None, f"{prefix} rise is not given"
 
 
+def _crushing_of(material_id: str) -> sources.Sourced | None:
+    if material_id not in _known_materials():
+        return None
+    return sources.crushing(material_id)
+
+
+def _growth_of(material_id: str) -> tuple[float, float, sources.Sourced] | None:
+    if material_id not in _known_materials():
+        return None
+    return sources.growth(material_id)
+
+
 def _wall_crushing(wall_mats: tuple[str, ...]) -> float | None:
-    vals = [c.value for m in wall_mats if (c := sources.crushing(m)) is not None]
+    vals = [c.value for m in wall_mats if (c := _crushing_of(m)) is not None]
     return min(vals) if vals else None
 
 
@@ -404,7 +543,7 @@ def _check_frame_growth(
 ) -> tuple[tuple[float, float, sources.Sourced] | None, str | None]:
     if held != "frame":
         return None, None
-    g = sources.growth(ring_mat)
+    g = _growth_of(ring_mat)
     if g is None:
         return (
             None,
@@ -428,7 +567,7 @@ def _open_top(spec: KilnSpec, rf: RoofSpec) -> KilnStatics:
     assert h is not None
 
     faces = ("wall",) if ch.plan == "circle" else ("left", "right", "front", "back")
-    wl, w_err = _extract_wall_lining(ch, faces)
+    wl, w_err = _extract_wall_lining(ch, faces, spec)
     if w_err is not None:
         return _refused("no roof", w_err)
     assert wl is not None
@@ -469,7 +608,7 @@ def _catenary(spec: KilnSpec, rf: RoofSpec) -> KilnStatics:
         return _refused("catenary arch", err)
     assert ch is not None
 
-    lining, l_err = _extract_roof_lining(rf)
+    lining, l_err = _extract_roof_lining(rf, spec)
     if l_err is not None:
         return _refused("catenary arch", l_err)
     assert lining is not None
@@ -505,7 +644,7 @@ def _catenary(spec: KilnSpec, rf: RoofSpec) -> KilnStatics:
     on_stand_in = False
     for state in STATES:
         mu = (sources.MU_COLD if state == "cold" else sources.MU_HOT).value
-        crush = sources.crushing(lining.ring_material) if state == "hot" else None
+        crush = _crushing_of(lining.ring_material) if state == "hot" else None
         n = len(sec.joints)
         p = rigid.Problem(sec, (mu,) * n, (crush.value,) * n if crush is not None else ())
         sol = rigid.solve(
@@ -549,37 +688,328 @@ def _catenary(spec: KilnSpec, rf: RoofSpec) -> KilnStatics:
     )
 
 
-# ------------------------------------------------------------------------------------ round dome
+# ------------------------------------------------------------------------------ round & sail domes
 
 
-def _sail_refusal(plan: str) -> KilnStatics:
-    article = "an" if plan[0].lower() in "aeiou" else "a"
-    return _refused(
-        "sail dome",
-        f"a dome over {article} {plan} plan (a sail dome) isn't a dome of revolution; 3-D "
-        "sail-dome slicing is not modelled in the spec adapter",
-    )
+@dataclass(frozen=True)
+class _SailShell:
+    name: str
+    plan: Outline
+    radius: float
+    springline: float
+    rise: float
+    lining: _RoofLining
+    wall: _WallLining | None
+
+
+def _build_outline(ch: ChamberSpec) -> tuple[Outline | None, str | None]:
+    if not ch.outline:
+        return None, f"chamber {ch.name!r} has no outline segments"
+    segs: list[Line | Arc] = []
+    for seg in ch.outline:
+        x0, ex0 = _finite_band(
+            seg.x_from, f"outline {seg.name!r} x_from", positive=False, signed=True
+        )
+        if ex0 is not None:
+            return None, ex0
+        y0, ey0 = _finite_band(
+            seg.y_from, f"outline {seg.name!r} y_from", positive=False, signed=True
+        )
+        if ey0 is not None:
+            return None, ey0
+        x1, ex1 = _finite_band(seg.x_to, f"outline {seg.name!r} x_to", positive=False, signed=True)
+        if ex1 is not None:
+            return None, ex1
+        y1, ey1 = _finite_band(seg.y_to, f"outline {seg.name!r} y_to", positive=False, signed=True)
+        if ey1 is not None:
+            return None, ey1
+        assert x0 is not None
+        assert y0 is not None
+        assert x1 is not None
+        assert y1 is not None
+        if seg.shape == "line":
+            segs.append(Line((x0, y0), (x1, y1)))
+        elif seg.shape == "arc":
+            rad, er = _finite_band(seg.radius, f"outline {seg.name!r} radius")
+            if er is not None:
+                return None, er
+            assert rad is not None
+            chord = math.hypot(x1 - x0, y1 - y0)
+            if chord < 1e-9:
+                segs.append(Arc((x0, y0), rad, 0.0, 2.0 * math.pi))
+                continue
+            half_c = chord / 2.0
+            if rad < half_c - 1e-6:
+                return None, f"outline {seg.name!r} radius {rad:.3f} m is under half its chord"
+            h_sag = math.sqrt(max(rad * rad - half_c * half_c, 0.0))
+            mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            nx, ny = -(y1 - y0) / chord, (x1 - x0) / chord
+            inward = seg.bows in ("in", "left")
+            sign = -1.0 if inward else 1.0
+            cx, cy = mx + sign * h_sag * nx, my + sign * h_sag * ny
+            a0 = math.atan2(y0 - cy, x0 - cx)
+            a1 = math.atan2(y1 - cy, x1 - cx)
+            sweep = -((a0 - a1) % (2.0 * math.pi)) if inward else ((a1 - a0) % (2.0 * math.pi))
+            segs.append(Arc((cx, cy), rad, a0, sweep))
+        else:
+            return None, f"outline {seg.name!r} shape {seg.shape!r} is not modelled"
+    try:
+        raw = Outline(tuple(segs))
+    except ValueError as exc:
+        return None, f"chamber {ch.name!r} outline is invalid: {exc}"
+    ox0, ox1, oy0, oy1 = raw.bounds
+    return moved(raw, -(ox0 + ox1) / 2.0, -(oy0 + oy1) / 2.0), None
+
+
+def _sail_plan_and_wall(
+    spec: KilnSpec, ch: ChamberSpec, height: float
+) -> tuple[Outline | None, _WallLining | None, str | None]:
+    if ch.plan in ("rectangle", "square"):
+        w_band = ch.width or (ch.length if ch.plan == "square" else None)
+        l_band = ch.length or (ch.width if ch.plan == "square" else None)
+        w, w_err = _finite_band(w_band, f"chamber {ch.name!r} width")
+        if w_err is not None:
+            return None, None, w_err
+        length, l_err = _finite_band(l_band, f"chamber {ch.name!r} length")
+        if l_err is not None:
+            return None, None, l_err
+        assert w is not None
+        assert length is not None
+        if height <= 1e-6:
+            return rectangle(min(w, length), max(w, length)), None, None
+        primary = (("left", "right"), w, length) if w <= length else (("front", "back"), length, w)
+        secondary = (
+            (("front", "back"), length, w) if w <= length else (("left", "right"), w, length)
+        )
+        wl, err1 = _extract_wall_lining(ch, primary[0], spec)
+        if wl is not None:
+            return rectangle(primary[1], primary[2]), wl, None
+        wl2, _ = _extract_wall_lining(ch, secondary[0], spec)
+        if wl2 is not None:
+            return rectangle(secondary[1], secondary[2]), wl2, None
+        return None, None, err1
+
+    if ch.plan == "polygon":
+        if ch.sides is None or ch.sides < 3:
+            return None, None, f"chamber {ch.name!r} polygon sides must be >= 3"
+        size_band = ch.diameter or ch.width
+        size, s_err = _finite_band(size_band, f"chamber {ch.name!r} polygon diameter/width")
+        if s_err is not None:
+            return None, None, s_err
+        assert size is not None
+        wl: _WallLining | None = None
+        if height > 1e-6:
+            wl, w_err = _extract_wall_lining(ch, ("wall", "left", "right", "front", "back"), spec)
+            if w_err is not None:
+                return None, None, w_err
+        return regular_polygon(ch.sides, size / 2.0), wl, None
+
+    if ch.plan == "outline":
+        plan, o_err = _build_outline(ch)
+        if o_err is not None:
+            return None, None, o_err
+        assert plan is not None
+        wl_out: _WallLining | None = None
+        if height > 1e-6:
+            wl_out, w_err = _extract_wall_lining(ch, ("left", "right", "wall"), spec)
+            if w_err is not None:
+                return None, None, w_err
+        return plan, wl_out, None
+
+    return None, None, f"a dome over a {ch.plan} plan is not modelled"
+
+
+def _sail_strip_sections(shell: _SailShell) -> list[tuple[float, rigid.Section, str]]:
+    _, _, y0, y1 = shell.plan.bounds
+    eps = 1e-4 * (y1 - y0)
+    ats = [
+        y0 + eps,
+        *(y0 + (y1 - y0) * (k + 0.5) / _SAIL_STRIPS for k in range(_SAIL_STRIPS)),
+        y1 - eps,
+    ]
+    r, t = shell.radius, shell.lining.ring_thickness
+    cz = shell.springline + shell.rise - r
+    out: list[tuple[float, rigid.Section, str]] = []
+    for at in ats:
+        hw = half_width(shell.plan, at)
+        r_in = math.sqrt(max(r * r - at * at, 0.0))
+        if hw <= 1e-6 or hw >= r_in:
+            continue
+        r_out = math.sqrt((r + t) ** 2 - at * at)
+        over: list[arch.Overburden] = []
+        rim = r + t
+        for ob in shell.lining.overburden:
+            outer = math.sqrt((rim + ob.thickness) ** 2 - at * at)
+            over.append(arch.Overburden(outer - math.sqrt(rim * rim - at * at), ob.density))
+            rim += ob.thickness
+        phi = math.asin(hw / r_in)
+        ring = arch.ArchRing(
+            r_in, r_out - r_in, phi, shell.lining.ring_density, 1.0, 40, tuple(over)
+        )
+        springing = cz + math.sqrt(r_in * r_in - hw * hw)
+        if springing <= 1e-6 or shell.wall is None:
+            sec = ring.section(
+                centre_z=cz if shell.wall is None else -ring.radius * math.cos(ring.half_angle)
+            )
+            out.append((at, sec, arch.SUPPORT))
+        else:
+            courses = max(1, round(springing / sources.COURSE.value))
+            sec = arch.on_walls(
+                ring, shell.wall.thickness, springing, shell.wall.density, courses, "buttress"
+            )
+            out.append((at, sec, "buttress"))
+    return out
+
+
+def _solve_sail_strip(
+    sec: rigid.Section,
+    sup_tag: str,
+    ring_mat: str,
+    wall_mats: tuple[str, ...],
+    state: str,
+    *,
+    crushing: bool,
+) -> tuple[bool, float]:
+    mu = (sources.MU_COLD if state == "cold" else sources.MU_HOT).value
+    ring_c = _crushing_of(ring_mat) if (state == "hot" and crushing) else None
+    wall_c = _wall_crushing(wall_mats) if (state == "hot" and crushing) else None
+    mus: list[float] = []
+    crushes: list[float | None] = []
+    for j in sec.joints:
+        tags = (sec.bodies[j.a].tag, sec.bodies[j.b].tag)
+        at_sup = any(t.startswith(("buttress", arch.SUPPORT)) for t in tags)
+        mus.append(0.0 if at_sup else mu)
+        limits: list[float] = []
+        if state == "hot" and not at_sup and crushing:
+            for t in tags:
+                if t == arch.VOUSSOIR and ring_c is not None:
+                    limits.append(ring_c.value)
+                elif t.startswith(("wall", "skewback")) and wall_c is not None:
+                    limits.append(wall_c)
+        crushes.append(min(limits) if limits else None)
+    has_crush = state == "hot" and any(c is not None for c in crushes)
+    p = rigid.Problem(sec, tuple(mus), tuple(crushes) if has_crush else ())
+    cost = rigid.force_on(rigid.assemble(p), sec, sup_tag, 0, outward=True)
+    sol = rigid.solve(p, cost, 1)
+    ok = sol.status is rigid.Status.OPTIMAL
+    return ok, (sol.value / 2.0 if ok else math.nan)
+
+
+def _sail_domes(spec: KilnSpec, domes: list[RoofSpec]) -> KilnStatics:
+    kind = "sail dome"
+    shells: list[_SailShell] = []
+    notes: list[str] = []
+    for rf in domes:
+        if rf.profile == "catenary":
+            return _refused(
+                kind, f"catenary dome profile on {rf.name!r} is not modelled as a sail dome"
+            )
+        ch, _ = _resolve_chamber(spec, rf)
+        assert ch is not None
+
+        lining, l_err = _extract_roof_lining(rf, spec)
+        if l_err is not None:
+            return _refused(kind, l_err)
+        assert lining is not None
+
+        z_floor, height, sp_err = _springing_height(spec, rf, ch)
+        if sp_err is not None:
+            return _refused(kind, sp_err)
+        assert z_floor is not None
+        assert height is not None
+
+        rise, r_err = _arch_rise(rf, z_floor, height)
+        if r_err is not None:
+            return _refused(kind, r_err)
+        assert rise is not None
+
+        plan, wall, p_err = _sail_plan_and_wall(spec, ch, height)
+        if p_err is not None:
+            return _refused(kind, p_err)
+        assert plan is not None
+        if wall is not None and len(set(wall.materials)) > 1:
+            return _refused(kind, "walls of several materials under a sail dome aren't built")
+
+        far = plan.farthest((0.0, 0.0))
+        radius = (far * far + rise * rise) / (2.0 * rise)
+        shells.append(_SailShell(rf.name, plan, radius, height, rise, lining, wall))
+        notes.extend(lining.notes)
+        if wall is not None:
+            notes.extend(wall.notes)
+
+    strip_sets = [(sh, _sail_strip_sections(sh)) for sh in shells]
+    if any(not sts for _, sts in strip_sets):
+        return _refused(kind, "dome sphere does not span the chamber plan")
+
+    stands: dict[str, bool | None] = {}
+    numbers: dict[str, float] = {}
+    steps: list[Step] = []
+    any_si = False
+    for state in STATES:
+        state_stands = True
+        rescued = True
+        least = 0.0
+        total_strips = 0
+        for sh, sts in strip_sets:
+            wall_mats = sh.wall.materials if sh.wall is not None else ()
+            for _, sec, sup_tag in sts:
+                total_strips += 1
+                ok, val = _solve_sail_strip(
+                    sec, sup_tag, sh.lining.ring_material, wall_mats, state, crushing=True
+                )
+                if not ok:
+                    state_stands = False
+                    if state == "hot":
+                        free_ok, _ = _solve_sail_strip(
+                            sec, sup_tag, sh.lining.ring_material, wall_mats, state, crushing=False
+                        )
+                        rescued = rescued and free_ok
+                    else:
+                        rescued = False
+                elif val > least:
+                    least = val
+        on_si = state == "hot" and not state_stands and rescued
+        if on_si:
+            any_si = True
+        stands[state] = None if on_si else state_stands
+        numbers[f"least on the walls' buttress, {state}"] = least if state_stands else math.nan
+        steps.append(
+            Step(
+                name=f"The dome in strips ({state})",
+                value=f"{total_strips} strips across the width: "
+                + ("every one stands" if state_stands else "a strip has no admissible state"),
+                formula="each strip between √(R² − v²) and √((R + T)² − v²) about the sphere's "
+                "centre, springing where the sphere meets the walls' inside faces",
+                note="; ".join(dict.fromkeys(notes)) or None,
+            )
+        )
+
+    return KilnStatics(kind, stands, numbers, ON_STAND_IN if any_si else None, tuple(steps))
 
 
 def _dome(spec: KilnSpec, domes: list[RoofSpec]) -> KilnStatics:
+    chambers: list[ChamberSpec] = []
+    for rf in domes:
+        ch, err = _resolve_chamber(spec, rf)
+        if err is not None:
+            return _refused("dome", err)
+        assert ch is not None
+        chambers.append(ch)
+
+    if any(ch.plan is None for ch in chambers):
+        missing_p = next(ch for ch in chambers if ch.plan is None)
+        return _refused("dome", f"chamber {missing_p.name!r} plan is not given")
+
+    all_circle = all(ch.plan == "circle" for ch in chambers)
+    none_circle = all(ch.plan != "circle" for ch in chambers)
+    if none_circle:
+        return _sail_domes(spec, domes)
+    if not all_circle:
+        return _refused("dome", "mixed round and sail domes in one spec are not modelled together")
     if len(domes) > 1:
-        for rf in domes:
-            ch, _ = _resolve_chamber(spec, rf)
-            if ch is not None and ch.plan not in ("circle", None):
-                return _sail_refusal(ch.plan)
         return _refused("dome", "multiple round domes in one spec are not modelled together")
 
-    rf = domes[0]
-    ch, err = _resolve_chamber(spec, rf)
-    if err is not None:
-        return _refused("dome", err)
-    assert ch is not None
-
-    if ch.plan != "circle":
-        if ch.plan is None:
-            return _refused("dome", f"chamber {ch.name!r} plan is not given")
-        return _sail_refusal(ch.plan)
-
+    rf, ch = domes[0], chambers[0]
     span, s_err = _finite_band(ch.diameter, f"chamber {ch.name!r} diameter")
     if s_err is not None:
         return _refused("dome", s_err)
@@ -601,7 +1031,7 @@ def _dome(spec: KilnSpec, domes: list[RoofSpec]) -> KilnStatics:
         )
     rise = min(rise, span / 2)
 
-    lining, l_err = _extract_roof_lining(rf)
+    lining, l_err = _extract_roof_lining(rf, spec)
     if l_err is not None:
         return _refused("dome", l_err)
     assert lining is not None
@@ -610,7 +1040,7 @@ def _dome(spec: KilnSpec, domes: list[RoofSpec]) -> KilnStatics:
     wall_mat_for_crush = lining.ring_material
     wall_notes: tuple[str, ...] = ()
     if height > 1e-6:
-        wl, w_err = _extract_wall_lining(ch, ("wall",))
+        wl, w_err = _extract_wall_lining(ch, ("wall",), spec)
         if w_err is not None:
             return _refused("dome", w_err)
         assert wl is not None
@@ -633,7 +1063,14 @@ def _dome(spec: KilnSpec, domes: list[RoofSpec]) -> KilnStatics:
     any_stand_in = False
     for state in STATES:
         mu = sources.MU_COLD if state == "cold" else sources.MU_HOT
-        crush = dome.stand_ins(lining.ring_material, wall_mat_for_crush) if state == "hot" else None
+        crush_d: dict[str, float] = {}
+        if state == "hot":
+            if (rc := _crushing_of(lining.ring_material)) is not None:
+                crush_d[dome.RING] = rc.value
+            if (wc := _crushing_of(wall_mat_for_crush)) is not None:
+                crush_d[dome.SKEWBACK] = wc.value
+                crush_d[dome.WALL] = wc.value
+        crush = crush_d if state == "hot" else None
         sec = dome.section(shell, True, wall_arg, overburden=over)
         ok = rigid.solve(dome.problem(sec, mu.value, crush)).status is rigid.Status.OPTIMAL
         on_stand_in = (
@@ -733,6 +1170,186 @@ def _resolve_across_stations(
     return [("", base_span, base_rise, base_height, rf.profile)], None
 
 
+def _arc_points(
+    cx: float, radius: float, a0: float, a1: float, steps: int, centre_z: float
+) -> list[tuple[float, float]]:
+    return [
+        (cx + radius * math.cos(a), centre_z + radius * math.sin(a))
+        for a in (a0 + (a1 - a0) * i / steps for i in range(steps + 1))
+    ]
+
+
+def _pointed_ring_section(
+    span: float,
+    rise: float,
+    thickness: float,
+    density: float,
+    overburden: tuple[arch.Overburden, ...] = (),
+    depth: float = 1.0,
+    voussoirs: int = 40,
+    centre_z: float = 0.0,
+) -> rigid.Section:
+    half_n = max(2, voussoirs // 2)
+    n = 2 * half_n
+    half_s = span / 2.0
+    r = span / 4.0 + (rise * rise) / span
+    ro = r + thickness
+    cx_r = half_s - r
+    alpha = math.atan2(rise, r - half_s)
+    alpha_o = math.acos(max(-1.0, min(1.0, (r - half_s) / ro)))
+
+    right_v: list[
+        tuple[float, tuple[float, float], tuple[tuple[float, float, float, float], ...]]
+    ] = []
+    for k in range(half_n):
+        t0 = alpha * k / half_n
+        t1 = alpha * (k + 1) / half_n
+        loads: list[tuple[float, float, float, float]] = []
+        if k < half_n - 1:
+            w, lx, lz = arch.sector(r, ro, t0, t1, density * G * depth)
+            cen = (cx_r + lx, centre_z + lz)
+            inner = ro
+            for ob in overburden:
+                ow, ox, oz = arch.sector(
+                    inner, inner + ob.thickness, t0, t1, ob.density * G * depth
+                )
+                loads.append((cx_r + ox, centre_z + oz, 0.0, -ow))
+                inner += ob.thickness
+        else:
+            poly = _arc_points(cx_r, r, t0, alpha, 12, centre_z) + _arc_points(
+                cx_r, ro, alpha_o, t0, 12, centre_z
+            )
+            area, cx, cz = _polygon_area_centroid(poly)
+            w = density * G * depth * area
+            cen = (cx, cz)
+            inner = ro
+            for ob in overburden:
+                r_out_ob = inner + ob.thickness
+                a_in = math.acos(max(-1.0, min(1.0, (r - half_s) / inner)))
+                a_out = math.acos(max(-1.0, min(1.0, (r - half_s) / r_out_ob)))
+                ob_poly = _arc_points(cx_r, inner, t0, a_in, 12, centre_z) + _arc_points(
+                    cx_r, r_out_ob, a_out, t0, 12, centre_z
+                )
+                oa, ox, oz = _polygon_area_centroid(ob_poly)
+                loads.append((ox, oz, 0.0, -ob.density * G * depth * oa))
+                inner = r_out_ob
+        right_v.append((w, cen, tuple(loads)))
+
+    bodies: list[rigid.Body] = []
+    for k, (w, cen, v_loads) in enumerate(right_v):
+        bodies.append(rigid.Body(f"voussoir {k + 1}", w, cen, False, arch.VOUSSOIR, None, v_loads))
+    for k, (w, cen, v_loads) in enumerate(reversed(right_v)):
+        m_loads = tuple((-lx, lz, -fx, fz) for lx, lz, fx, fz in v_loads)
+        bodies.append(
+            rigid.Body(
+                f"voussoir {half_n + k + 1}",
+                w,
+                (-cen[0], cen[1]),
+                False,
+                arch.VOUSSOIR,
+                None,
+                m_loads,
+            )
+        )
+    bodies.append(rigid.Body("support R", 0.0, (half_s + thickness, centre_z), True, arch.SUPPORT))
+    bodies.append(rigid.Body("support L", 0.0, (-half_s - thickness, centre_z), True, arch.SUPPORT))
+
+    joints: list[rigid.Joint] = [
+        rigid.Joint(
+            n,
+            0,
+            ((half_s, centre_z), (half_s + thickness, centre_z)),
+            ((0.0, 1.0),) * 2,
+            depth,
+        )
+    ]
+    for k in range(1, half_n):
+        th = alpha * k / half_n
+        c, s = math.cos(th), math.sin(th)
+        pts = ((cx_r + r * c, centre_z + r * s), (cx_r + ro * c, centre_z + ro * s))
+        joints.append(rigid.Joint(k - 1, k, pts, ((-s, c),) * 2, depth))
+    joints.append(
+        rigid.Joint(
+            half_n - 1,
+            half_n,
+            ((0.0, centre_z + rise), (0.0, centre_z + ro * math.sin(alpha_o))),
+            ((-1.0, 0.0),) * 2,
+            depth,
+        )
+    )
+    for k in range(half_n + 1, n):
+        m = n - k
+        th = alpha * m / half_n
+        c, s = math.cos(th), math.sin(th)
+        pts = ((-(cx_r + r * c), centre_z + r * s), (-(cx_r + ro * c), centre_z + ro * s))
+        joints.append(rigid.Joint(k - 1, k, pts, ((-s, -c),) * 2, depth))
+    joints.append(
+        rigid.Joint(
+            n - 1,
+            n + 1,
+            ((-half_s, centre_z), (-half_s - thickness, centre_z)),
+            ((0.0, -1.0),) * 2,
+            depth,
+        )
+    )
+    return rigid.Section(tuple(bodies), tuple(joints), depth)
+
+
+def _pointed_on_walls(
+    arch_sec: rigid.Section,
+    span: float,
+    height: float,
+    wall_t: float,
+    wall_rho: float,
+    held: str,
+) -> rigid.Section:
+    n_v = len(arch_sec.bodies) - 2
+    bodies: list[rigid.Body] = list(arch_sec.bodies[:n_v])
+    joints: list[rigid.Joint] = list(arch_sec.joints[1:-1])
+    ground_idx = len(bodies)
+    bodies.append(rigid.Body("ground", 0.0, (0.0, -0.05), True, "ground"))
+
+    half_s = span / 2.0
+    r_recs = _subdivide_wall_courses(
+        half_s, half_s + wall_t, 0.0, height, [], wall_rho, "wall right", bodies, joints, ground_idx
+    )
+    l_recs = _subdivide_wall_courses(
+        -half_s - wall_t,
+        -half_s,
+        0.0,
+        height,
+        [],
+        wall_rho,
+        "wall left",
+        bodies,
+        joints,
+        ground_idx,
+    )
+    j_r = arch_sec.joints[0]
+    joints.append(rigid.Joint(r_recs[-1][2], j_r.b, j_r.points, j_r.normals, arch_sec.depth))
+    j_l = arch_sec.joints[-1]
+    joints.append(rigid.Joint(j_l.a, l_recs[-1][2], j_l.points, j_l.normals, arch_sec.depth))
+
+    for side, sign, recs, x_out in (
+        ("right", 1.0, r_recs, half_s + wall_t),
+        ("left", -1.0, l_recs, -half_s - wall_t),
+    ):
+        sup_idx = len(bodies)
+        bodies.append(rigid.Body(f"{held} {side}", 0.0, (x_out + sign * 0.05, height), True, held))
+        targets = recs if held == "buttress" else [recs[-1]]
+        for za, zb, idx in targets:
+            joints.append(
+                rigid.Joint(
+                    sup_idx,
+                    idx,
+                    ((x_out, za), (x_out, zb)),
+                    ((-sign, 0.0),) * 2,
+                    arch_sec.depth,
+                )
+            )
+    return rigid.Section(tuple(bodies), tuple(joints), arch_sec.depth)
+
+
 def _build_across_section(
     span: float,
     rise: float,
@@ -742,6 +1359,24 @@ def _build_across_section(
     wall: _WallLining | None,
     held: str,
 ) -> tuple[rigid.Section | None, str | None]:
+    if profile == "pointed":
+        if rise < span / 2.0 - 1e-9:
+            return None, f"pointed arch rise {rise:.3f} m is below half the span {span / 2:.3f} m"
+        asec = _pointed_ring_section(
+            span,
+            rise,
+            lining.ring_thickness,
+            lining.ring_density,
+            overburden=lining.overburden,
+            depth=1.0,
+            voussoirs=40,
+            centre_z=height,
+        )
+        if height <= 1e-6:
+            return asec, None
+        assert wall is not None
+        return _pointed_on_walls(asec, span, height, wall.thickness, wall.density, held), None
+
     if profile is not None and profile not in _CIRCULAR_PROFILES:
         return None, f"arch profile {profile!r} is not modelled as a circular ring"
 
@@ -779,7 +1414,7 @@ def _solve_arch_section(
 ) -> tuple[bool, float, float, bool]:
     mu = (sources.MU_COLD if state == "cold" else sources.MU_HOT).value
     wall_crush = _wall_crushing(wall_mats)
-    ring_crush_s = sources.crushing(ring_mat)
+    ring_crush_s = _crushing_of(ring_mat)
     ring_crush = ring_crush_s.value if ring_crush_s is not None else None
 
     mus: list[float] = []
@@ -843,7 +1478,7 @@ def _across_vaults(spec: KilnSpec, roofs: list[RoofSpec]) -> KilnStatics:
                 f"a sprung arch over a {ch.plan} plan isn't cut into a plane section",
             )
 
-        lining, l_err = _extract_roof_lining(rf)
+        lining, l_err = _extract_roof_lining(rf, spec)
         if l_err is not None:
             return _refused("sprung arch", l_err)
         assert lining is not None
@@ -859,11 +1494,12 @@ def _across_vaults(spec: KilnSpec, roofs: list[RoofSpec]) -> KilnStatics:
             return _refused("sprung arch", st_err)
 
         need_walls = any(
-            st_h > 1e-6 or st_rise > st_span / 2 + 1e-9 for _, st_span, st_rise, st_h, _ in stations
+            st_h > 1e-6 or (st_prof != "pointed" and st_rise > st_span / 2 + 1e-9)
+            for _, st_span, st_rise, st_h, st_prof in stations
         )
         wall: _WallLining | None = None
         if need_walls:
-            wall, w_err = _extract_wall_lining(ch, ("left", "right"))
+            wall, w_err = _extract_wall_lining(ch, ("left", "right"), spec)
             if w_err is not None:
                 return _refused("sprung arch", w_err)
 
@@ -912,7 +1548,7 @@ def _across_vaults(spec: KilnSpec, roofs: list[RoofSpec]) -> KilnStatics:
                     name=f"Across-draft arch ({rf.name}{where})",
                     value=f"span {span:.3f} m, rise {rise:.3f} m, springline {st_h:.3f} m, "
                     f"ring {lining.ring_material} {lining.ring_thickness:.4f} m, held by {held}",
-                    formula="rigid-block limit analysis on circular arch ring and coursed walls",
+                    formula="rigid-block limit analysis on arch ring and coursed walls",
                     reference=g_info[2].reference if g_info is not None else None,
                     note="; ".join((*lining.notes, *(wall.notes if wall is not None else ())))
                     or None,
@@ -1034,7 +1670,7 @@ def _row_vaults(spec: KilnSpec, roofs: list[RoofSpec]) -> KilnStatics:
         if err is not None:
             return _refused(kind, err)
         assert ch is not None
-        if rf.profile is not None and rf.profile not in _CIRCULAR_PROFILES:
+        if rf.profile is not None and rf.profile not in (*_CIRCULAR_PROFILES, "pointed"):
             return _refused(kind, f"arch profile {rf.profile!r} is not modelled along the draft")
         span, s_err = _finite_band(ch.length, f"chamber {ch.name!r} length")
         if s_err is not None:
@@ -1049,28 +1685,36 @@ def _row_vaults(spec: KilnSpec, roofs: list[RoofSpec]) -> KilnStatics:
         if r_err is not None:
             return _refused(kind, r_err)
         assert rise is not None
-        if rise > span / 2 + 1e-9:
-            return _refused(kind, f"arch rise {rise:.3f} m exceeds half the span {span / 2:.3f} m")
-        lining, l_err = _extract_roof_lining(rf)
+        if rf.profile == "pointed":
+            if rise < span / 2.0 - 1e-9:
+                return _refused(
+                    kind, f"pointed arch rise {rise:.3f} m is below half the span {span / 2:.3f} m"
+                )
+            eff_rise = rise
+        else:
+            if rise > span / 2 + 1e-9:
+                return _refused(
+                    kind, f"arch rise {rise:.3f} m exceeds half the span {span / 2:.3f} m"
+                )
+            eff_rise = min(rise, span / 2)
+        lining, l_err = _extract_roof_lining(rf, spec)
         if l_err is not None:
             return _refused(kind, l_err)
         assert lining is not None
         held = _restraint_kind(spec, rf, ch, height)
-        items.append(
-            _RowChamber(ch, rf, span, min(rise, span / 2), z_floor, z_floor + height, lining, held)
-        )
+        items.append(_RowChamber(ch, rf, span, eff_rise, z_floor, z_floor + height, lining, held))
 
     if len(items) == 1:
-        return _single_along_chamber(items[0], kind)
+        return _single_along_chamber(spec, items[0], kind)
 
     return _solve_multi_chamber_row(spec, items, kind)
 
 
-def _single_along_chamber(it: _RowChamber, kind: str) -> KilnStatics:
+def _single_along_chamber(spec: KilnSpec, it: _RowChamber, kind: str) -> KilnStatics:
     h = it.z_spring - it.z_floor
     wall: _WallLining | None = None
     if h > 1e-6:
-        wall, w_err = _extract_wall_lining(it.chamber, ("front", "back"))
+        wall, w_err = _extract_wall_lining(it.chamber, ("front", "back"), spec)
         if w_err is not None:
             return _refused(kind, w_err)
     held = "none" if h <= 1e-6 else it.held
@@ -1118,7 +1762,7 @@ def _single_along_chamber(it: _RowChamber, kind: str) -> KilnStatics:
 def _resolve_row_walls(
     spec: KilnSpec, items: list[_RowChamber]
 ) -> tuple[list[_WallLining] | None, str | None]:
-    front_w, f_err = _extract_wall_lining(items[0].chamber, ("front",))
+    front_w, f_err = _extract_wall_lining(items[0].chamber, ("front",), spec)
     if f_err is not None:
         return None, f_err
     assert front_w is not None
@@ -1131,7 +1775,7 @@ def _resolve_row_walls(
                 f"no shared wall defined between {a.chamber.name!r} and {b.chamber.name!r}",
             )
         resolved, notes, w_err = _extract_lining_layers(
-            shared.lining, f"shared wall {shared.name!r}"
+            shared.lining, f"shared wall {shared.name!r}", spec
         )
         if w_err is not None:
             return None, w_err
@@ -1140,7 +1784,7 @@ def _resolve_row_walls(
         walls.append(
             _WallLining(total_t, mean_rho, tuple(d.material_id for d in resolved), tuple(notes))
         )
-    back_w, b_err = _extract_wall_lining(items[-1].chamber, ("back",))
+    back_w, b_err = _extract_wall_lining(items[-1].chamber, ("back",), spec)
     if b_err is not None:
         return None, b_err
     assert back_w is not None
@@ -1197,19 +1841,40 @@ def _solve_multi_chamber_row(spec: KilnSpec, items: list[_RowChamber], kind: str
         "back": [],
     }
     for i, it in enumerate(items):
-        ring = arch.ArchRing.from_span_rise(
-            it.span,
-            it.rise,
-            it.lining.ring_thickness,
-            it.lining.ring_density,
-            depth=1.0,
-            voussoirs=30,
-            overburden=it.lining.overburden,
-        )
-        zc = it.z_spring - ring.radius * math.cos(ring.half_angle)
         s_mid = (wall_s[i][1] - shift) + it.span / 2.0
-        asec = ring.section(centre_z=zc)
-        n_v = ring.voussoirs
+        if it.roof.profile == "pointed":
+            asec = _pointed_ring_section(
+                it.span,
+                it.rise,
+                it.lining.ring_thickness,
+                it.lining.ring_density,
+                overburden=it.lining.overburden,
+                depth=1.0,
+                voussoirs=30,
+                centre_z=it.z_spring,
+            )
+            n_v = len(asec.bodies) - 2
+            skewed = False
+            ro = 0.0
+            zc = it.z_spring
+            half_angle = math.pi / 2.0
+        else:
+            ring = arch.ArchRing.from_span_rise(
+                it.span,
+                it.rise,
+                it.lining.ring_thickness,
+                it.lining.ring_density,
+                depth=1.0,
+                voussoirs=30,
+                overburden=it.lining.overburden,
+            )
+            zc = it.z_spring - ring.radius * math.cos(ring.half_angle)
+            asec = ring.section(centre_z=zc)
+            n_v = ring.voussoirs
+            skewed = ring.half_angle < math.pi / 2 - 1e-9
+            ro = ring.radius + ring.thickness
+            half_angle = ring.half_angle
+
         v_tag = f"voussoir {i}"
         voussoir_materials[v_tag] = it.lining.ring_material
         v_offset = len(bodies)
@@ -1229,16 +1894,13 @@ def _solve_multi_chamber_row(spec: KilnSpec, items: list[_RowChamber], kind: str
             pts = tuple((px + s_mid, pz) for px, pz in j.points)
             joints.append(rigid.Joint(j.a + v_offset, j.b + v_offset, pts, j.normals, 1.0))
 
-        skewed = ring.half_angle < math.pi / 2 - 1e-9
-        ro = ring.radius + ring.thickness
-
         j_front = asec.joints[-1]
         f_pts = tuple((px + s_mid, pz) for px, pz in j_front.points)
         front_holder = _course_at(wall_courses[i], it.z_spring)
         if i == 0 and skewed and abs(it.z_spring - wall_courses[0][-1][1]) < 1e-4:
             s_lo0, s_hi0 = wall_s[0][0] - shift, wall_s[0][1] - shift
-            s_e = max(s_lo0, s_mid - ro * math.sin(ring.half_angle))
-            z_e = zc + ro * math.cos(ring.half_angle)
+            s_e = max(s_lo0, s_mid - ro * math.sin(half_angle))
+            z_e = zc + ro * math.cos(half_angle)
             front_holder, face = _add_end_skewback(
                 "front",
                 s_hi0,
@@ -1260,8 +1922,8 @@ def _solve_multi_chamber_row(spec: KilnSpec, items: list[_RowChamber], kind: str
         back_holder = _course_at(wall_courses[i + 1], it.z_spring)
         if i == len(items) - 1 and skewed and abs(it.z_spring - wall_courses[-1][-1][1]) < 1e-4:
             s_lom, s_him = wall_s[-1][0] - shift, wall_s[-1][1] - shift
-            s_e = min(s_him, s_mid + ro * math.sin(ring.half_angle))
-            z_e = zc + ro * math.cos(ring.half_angle)
+            s_e = min(s_him, s_mid + ro * math.sin(half_angle))
+            z_e = zc + ro * math.cos(half_angle)
             back_holder, face = _add_end_skewback(
                 "back",
                 s_lom,
@@ -1321,7 +1983,7 @@ def _solve_multi_chamber_row(spec: KilnSpec, items: list[_RowChamber], kind: str
                 for t in (ta, tb):
                     if (
                         t in voussoir_materials
-                        and (cs := sources.crushing(voussoir_materials[t])) is not None
+                        and (cs := _crushing_of(voussoir_materials[t])) is not None
                     ):
                         limits.append(cs.value)
                     elif (
@@ -1394,3 +2056,352 @@ def _mixed_vaults(spec: KilnSpec, across: list[RoofSpec], along: list[RoofSpec])
         missing,
         (*r_across.steps, *r_along.steps),
     )
+
+
+# --------------------------------------------------------------------------------- crossing vaults
+
+
+@dataclass(frozen=True)
+class _CrossTube:
+    span: float
+    rise: float
+    springline: float
+
+    @property
+    def radius(self) -> float:
+        return (self.span * self.span / 4.0 + self.rise * self.rise) / (2.0 * self.rise)
+
+    @property
+    def centre_z(self) -> float:
+        return self.springline + self.rise - self.radius
+
+
+@dataclass(frozen=True)
+class _CrossVaults:
+    main: _CrossTube
+    cross: _CrossTube
+    shell: float
+    over: tuple[arch.Overburden, ...]
+    density: float
+    material: str
+
+    @property
+    def crown(self) -> float:
+        return max(t.springline + t.rise for t in (self.main, self.cross)) + self.shell
+
+    def _circle(self, tube: _CrossTube, u: float, out: float) -> float:
+        under = (tube.radius + out) ** 2 - u * u
+        return tube.centre_z + math.sqrt(under) if under > 0.0 else -math.inf
+
+    def top(self, x: float, y: float, out: float = 0.0) -> float:
+        return max(self._circle(self.main, x, out), self._circle(self.cross, y, out))
+
+    def own(self, family: int, x: float, y: float) -> bool:
+        zm = self._circle(self.main, x, 0.0)
+        zc = self._circle(self.cross, y, 0.0)
+        return zm >= zc if family == 0 else zc > zm
+
+
+@dataclass(frozen=True)
+class _CrossSlice:
+    family: int
+    at: float
+    width: float
+    loads: tuple[tuple[float, float], ...]
+    joints: tuple[tuple[tuple[float, float], tuple[float, float]], ...]
+
+
+def _cut_cross_slice(v: _CrossVaults, family: int, at: float, width: float) -> _CrossSlice:
+    tube = v.main if family == 0 else v.cross
+    h, t = v.main.springline, v.shell
+
+    def point(s: float) -> tuple[float, float]:
+        return (s, at) if family == 0 else (at, s)
+
+    def lower(s: float) -> float:
+        return max(v.top(*point(s)), h)
+
+    def upper(s: float, out: float = t) -> float:
+        return v.top(*point(s), out)
+
+    def joint(s: float) -> tuple[tuple[float, float], tuple[float, float]]:
+        z0 = lower(s)
+        if not v.own(family, *point(s)):
+            return (s, z0), (s, upper(s))
+        dx, dz = s, z0 - tube.centre_z
+        n = math.hypot(dx, dz)
+        dx, dz = dx / n, dz / n
+        lo, hi = 0.0, (v.crown - z0) / dz
+        for _ in range(60):
+            mid = (lo + hi) / 2.0
+            lo, hi = (mid, hi) if z0 + mid * dz < upper(s + mid * dx) else (lo, mid)
+        return (s, z0), (s + hi * dx, z0 + hi * dz)
+
+    a, b = -tube.span / 2.0, tube.span / 2.0
+    grid = np.linspace(a, b, 2001)
+    owns = [v.own(family, *point(float(s))) for s in grid]
+    creases = [
+        float(grid[i] + grid[i + 1]) / 2.0 for i in range(len(grid) - 1) if owns[i] != owns[i + 1]
+    ]
+    m = max(2, round((b - a) / sources.COURSE.value))
+    stations = [a + (b - a) * j / m for j in range(m + 1)]
+    keep = [
+        a,
+        *(s for s in stations[1:-1] if all(abs(s - c) > _CROSS_CREASE * t for c in creases)),
+        b,
+    ]
+    joints = tuple(joint(s) for s in keep)
+    loads: list[tuple[float, float]] = []
+    for (lo_a, up_a), (lo_b, up_b) in itertools.pairwise(joints):
+        below = [(float(s), lower(float(s))) for s in np.linspace(lo_a[0], lo_b[0], _CROSS_SAMPLES)]
+        above = [(float(s), upper(float(s))) for s in np.linspace(up_b[0], up_a[0], _CROSS_SAMPLES)]
+        outline = [*below, up_b, *above[1:-1], up_a]
+        area, cs, _ = _polygon_area_centroid(outline)
+        parts = [(v.density * area, cs)]
+        rim = t
+        for ob in v.over:
+            ss = np.linspace(up_a[0], up_b[0], _CROSS_SAMPLES)
+            layer = [
+                *((float(s), upper(float(s), rim)) for s in ss),
+                *((float(s), upper(float(s), rim + ob.thickness)) for s in ss[::-1]),
+            ]
+            o_area, o_cs, _ = _polygon_area_centroid(layer)
+            parts.append((ob.density * o_area, o_cs))
+            rim += ob.thickness
+        mass = sum(p for p, _ in parts)
+        loads.append((mass * G * width / 2.0, sum(p * s for p, s in parts) / mass))
+    return _CrossSlice(family, at, width, tuple(loads), joints)
+
+
+def _cross_slice_problem(
+    sl: _CrossSlice, material: str, state: str, crushing: bool
+) -> rigid.Problem:
+    bodies = [
+        rigid.Body(
+            f"voussoir {k + 1} of the slice at {sl.at:.3f} m", w, (s, 0.0), material=material
+        )
+        for k, (w, s) in enumerate(sl.loads)
+    ]
+    (first, _), (last, _) = sl.joints[0], sl.joints[-1]
+    bodies.append(
+        rigid.Body("the wall at the low end", 0.0, (first[0] - 0.1, first[1]), True, _CROSS_END)
+    )
+    bodies.append(
+        rigid.Body("the wall at the high end", 0.0, (last[0] + 0.1, last[1]), True, _CROSS_END)
+    )
+    nv = len(sl.loads)
+    joints: list[rigid.Joint] = []
+    for j, (lo, up) in enumerate(sl.joints):
+        ln = math.hypot(up[0] - lo[0], up[1] - lo[1])
+        normal = ((up[1] - lo[1]) / ln, (lo[0] - up[0]) / ln)
+        joints.append(
+            rigid.Joint(
+                nv if j == 0 else j - 1,
+                nv + 1 if j == nv else j,
+                (lo, up),
+                (normal, normal),
+                sl.width,
+            )
+        )
+    mu = (sources.MU_COLD if state == "cold" else sources.MU_HOT).value
+    stand_in = _crushing_of(material)
+    crush: tuple[float | None, ...] = ()
+    if state == "hot" and stand_in is not None and crushing:
+        crush = (stand_in.value / 2.0,) * len(joints)
+    return rigid.Problem(
+        rigid.Section(tuple(bodies), tuple(joints), sl.width), (mu,) * len(joints), crush
+    )
+
+
+def _cross_holding(sl: _CrossSlice, s: float) -> int:
+    k = bisect.bisect_right([lo[0] for lo, _ in sl.joints], s) - 1
+    return min(max(k, 0), len(sl.loads) - 1)
+
+
+def _solve_cross_grid(
+    sls: list[_CrossSlice], material: str, state: str, crushing: bool
+) -> tuple[bool, float]:
+    probs = [_cross_slice_problem(sl, material, state, crushing) for sl in sls]
+    asms = [rigid.assemble(p) for p in probs]
+    cols = [0, *itertools.accumulate(a.nvar for a in asms)]
+    rows = [0, *itertools.accumulate(len(a.b_eq) for a in asms)]
+    across = [k for k, sl in enumerate(sls) if sl.family == 0]
+    along = [k for k, sl in enumerate(sls) if sl.family == 1]
+    r: list[int] = []
+    c: list[int] = []
+    v: list[float] = []
+    for k, (i, j) in enumerate(itertools.product(across, along)):
+        x, y = sls[j].at, sls[i].at
+        ri, rj = rows[i] + 3 * _cross_holding(sls[i], x), rows[j] + 3 * _cross_holding(sls[j], y)
+        r += [ri + 1, ri + 2, rj + 1, rj + 2]
+        c += [k] * 4
+        v += [1.0, x, -1.0, -y]
+    nc = len(across) * len(along)
+    extra = nc + 1
+    eq: Any = sparse.block_diag([a.a_eq for a in asms], format="csr")
+    couple = sparse.csr_array((v, (r, c)), shape=(rows[-1], extra))
+    a_eq: Any = sparse.hstack([eq, couple], format="csr")
+    pr: list[int] = []
+    pc: list[int] = []
+    pv: list[float] = []
+    for k, (sl, p, a) in enumerate(zip(sls, probs, asms, strict=True)):
+        push = rigid.force_on(a, p.section, _CROSS_END, 0, outward=True) / sl.width / 2.0
+        for col in np.flatnonzero(push):
+            pr.append(k)
+            pc.append(cols[k] + int(col))
+            pv.append(float(push[col]))
+        pr.append(k)
+        pc.append(cols[-1] + nc)
+        pv.append(-1.0)
+    ub: Any = sparse.block_diag([a.a_ub for a in asms], format="csr")
+    peak = sparse.csr_array((pv, (pr, pc)), shape=(len(sls), cols[-1] + extra))
+    a_ub: Any = sparse.vstack(
+        [sparse.hstack([ub, sparse.csr_array((ub.shape[0], extra))]), peak], format="csr"
+    )
+    b_ub = np.concatenate([*(a.b_ub for a in asms), np.zeros(len(sls))])
+    b_eq = np.concatenate([a.b_eq for a in asms])
+    bounds: list[tuple[float | None, float | None]] = [
+        bound for a in asms for bound in [(0.0, None), (None, None)] * len(a.points)
+    ]
+    bounds += [(None, None)] * nc + [(0.0, None)]
+    cost = np.zeros(cols[-1] + extra)
+    cost[-1] = 1.0
+    res: Any = linprog(
+        cost, A_ub=a_ub, b_ub=b_ub, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method="highs"
+    )
+    ok = int(res.status) == 0
+    return ok, float(res.x[-1]) if ok else math.nan
+
+
+def _crossing_vault(spec: KilnSpec, roofs: list[RoofSpec]) -> KilnStatics:
+    kind = "crossing vault"
+    if len(roofs) != 2:
+        return _refused(kind, "a crossing vault requires exactly two intersecting vaults")
+    cross_refs = [rf for rf in roofs if rf.crosses is not None]
+    if len(cross_refs) != 1:
+        return _refused(kind, "exactly one vault must name the crossing vault via 'crosses'")
+    rf_a = cross_refs[0]
+    rf_b = next((rf for rf in roofs if rf.name == rf_a.crosses), None)
+    if rf_b is None:
+        return _refused(kind, f"crossing target {rf_a.crosses!r} not found among spec roofs")
+    if rf_a.form != "vault" or rf_b.form != "vault":
+        return _refused(kind, "both crossing roofs must have form 'vault'")
+
+    ch_a, err_a = _resolve_chamber(spec, rf_a)
+    if err_a is not None:
+        return _refused(kind, err_a)
+    ch_b, err_b = _resolve_chamber(spec, rf_b)
+    if err_b is not None:
+        return _refused(kind, err_b)
+    assert ch_a is not None
+    assert ch_b is not None
+    if ch_a.name != ch_b.name:
+        return _refused(kind, "crossing vaults must cover the same chamber")
+    if ch_a.plan not in ("rectangle", None):
+        return _refused(kind, f"a crossing vault over a {ch_a.plan} plan is not modelled")
+
+    if {rf_a.spans, rf_b.spans} != {"across", "along"}:
+        return _refused(kind, "crossing vaults must span orthogonally ('across' and 'along')")
+    rf_across, rf_along = (rf_a, rf_b) if rf_a.spans == "across" else (rf_b, rf_a)
+    for rf in (rf_across, rf_along):
+        if rf.profile is not None and rf.profile not in _CIRCULAR_PROFILES:
+            return _refused(kind, f"crossing vault profile {rf.profile!r} is not circular")
+
+    width, w_err = _finite_band(ch_a.width, f"chamber {ch_a.name!r} width")
+    if w_err is not None:
+        return _refused(kind, w_err)
+    length, len_err = _finite_band(ch_a.length, f"chamber {ch_a.name!r} length")
+    if len_err is not None:
+        return _refused(kind, len_err)
+    assert width is not None
+    assert length is not None
+
+    zf_ac, h_ac, sp_err_ac = _springing_height(spec, rf_across, ch_a)
+    if sp_err_ac is not None:
+        return _refused(kind, sp_err_ac)
+    zf_al, h_al, sp_err_al = _springing_height(spec, rf_along, ch_a)
+    if sp_err_al is not None:
+        return _refused(kind, sp_err_al)
+    assert zf_ac is not None
+    assert h_ac is not None
+    assert zf_al is not None
+    assert h_al is not None
+    if abs(h_ac - h_al) > 1e-3:
+        return _refused(kind, "crossing vaults with different springlines are not modelled")
+
+    if h_ac > 1e-6 and _restraint_kind(spec, rf_across, ch_a, h_ac) != "buttress":
+        return _refused(
+            kind, "a crossing vault held by a frame isn't modelled: no frame holds the caps"
+        )
+
+    rise_ac, r_err_ac = _arch_rise(rf_across, zf_ac, h_ac)
+    if r_err_ac is not None:
+        return _refused(kind, r_err_ac)
+    rise_al, r_err_al = _arch_rise(rf_along, zf_al, h_al)
+    if r_err_al is not None:
+        return _refused(kind, r_err_al)
+    assert rise_ac is not None
+    assert rise_al is not None
+    if rise_ac > width / 2.0 + 1e-9:
+        return _refused(kind, f"across rise {rise_ac:.3f} m exceeds half width {width / 2:.3f} m")
+    if rise_al > length / 2.0 + 1e-9:
+        return _refused(kind, f"along rise {rise_al:.3f} m exceeds half length {length / 2:.3f} m")
+
+    lin_ac, l_err_ac = _extract_roof_lining(rf_across, spec)
+    if l_err_ac is not None:
+        return _refused(kind, l_err_ac)
+    lin_al, l_err_al = _extract_roof_lining(rf_along, spec)
+    if l_err_al is not None:
+        return _refused(kind, l_err_al)
+    assert lin_ac is not None
+    assert lin_al is not None
+    if (
+        lin_ac.ring_material != lin_al.ring_material
+        or abs(lin_ac.ring_thickness - lin_al.ring_thickness) > 1e-6
+    ):
+        return _refused(
+            kind, "crossing vaults with differing shell materials or thicknesses are not modelled"
+        )
+
+    vaults = _CrossVaults(
+        _CrossTube(width, min(rise_ac, width / 2.0), h_ac),
+        _CrossTube(length, min(rise_al, length / 2.0), h_ac),
+        lin_ac.ring_thickness,
+        lin_ac.overburden,
+        lin_ac.ring_density,
+        lin_ac.ring_material,
+    )
+    sls: list[_CrossSlice] = []
+    for family, other_span in ((0, length), (1, width)):
+        sw = other_span / _CROSS_SLICES
+        for k in range(_CROSS_SLICES):
+            sls.append(_cut_cross_slice(vaults, family, -other_span / 2.0 + (k + 0.5) * sw, sw))
+
+    stands: dict[str, bool | None] = {}
+    numbers: dict[str, float] = {}
+    steps: list[Step] = []
+    any_si = False
+    notes = "; ".join(dict.fromkeys((*lin_ac.notes, *lin_al.notes)))
+    for state in STATES:
+        ok, peak = _solve_cross_grid(sls, lin_ac.ring_material, state, crushing=True)
+        on_si = (
+            not ok
+            and state == "hot"
+            and _solve_cross_grid(sls, lin_ac.ring_material, state, crushing=False)[0]
+        )
+        if on_si:
+            any_si = True
+        stands[state] = None if on_si else ok
+        numbers[f"least peak push on the walls, {state}"] = peak
+        steps.append(
+            Step(
+                name=f"The crossing vault in slices both ways ({state})",
+                value=f"{_CROSS_SLICES} slices each way, {sum(len(s.loads) for s in sls)} "
+                f"voussoirs: " + ("an admissible state" if ok else "none"),
+                formula="orthogonal groin slices coupled at crossings "
+                "(Heyman 1966; Avelino et al. 2020)",
+                note=notes or None,
+            )
+        )
+
+    return KilnStatics(kind, stands, numbers, ON_STAND_IN if any_si else None, tuple(steps))
