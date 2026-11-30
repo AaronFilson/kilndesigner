@@ -24,7 +24,7 @@ from kilndesigner.drawings import (
     view_svg,
     write_dxf,
 )
-from kilndesigner.hybrid import CostPoint, HybridAnalysis
+from kilndesigner.hybrid_types import CostPoint, HybridAnalysis
 from kilndesigner.masonry import MasonryPlan, plan_masonry
 from kilndesigner.model import Kiln
 from kilndesigner.report import Report
