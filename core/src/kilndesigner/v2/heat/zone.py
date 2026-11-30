@@ -443,6 +443,7 @@ class Balance:
         self.path_zone = dict(model.path_zones)
         self.stoked = model.products.fuel.kind in ("wood", "coal")  # oil drips at a set rate
         self._drawn: dict[tuple[float | bool, ...], float] = {}
+        self._last_air: dict[bool, float] = {}
         el = model.elements
         self.sources = np.zeros(len(model.faces))  # each face's share of the elements' power
         for k, share in el.faces if el is not None else ():
@@ -557,7 +558,11 @@ class Balance:
             temps = {name: float(t_gas[self.path_zone.get(name, 0)])
                      for name in ("firebox", "chamber", "chimney", *self.path_zone)}  # fmt: skip
             p = self.m.products
-            self._drawn[key] = draw(path, temps, p, fuel * (p.mass - p.air)).air
+            air = draw(
+                path, temps, p, fuel * (p.mass - p.air), guess=self._last_air.get(path.most_air)
+            ).air
+            self._last_air[path.most_air] = air
+            self._drawn[key] = air
         return self._drawn[key]
 
     def state(self, y: Vector, t_gas: Vector, fuel: float, air: float | None = None) -> State:

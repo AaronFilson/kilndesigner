@@ -54,11 +54,26 @@ OPEN_T1 = {
 }
 
 
+def _group(kid: str) -> str:
+    return "la-borne" if kid == "moveros-umbrella" else kid
+
+
 @pytest.mark.parametrize(
     "kid",
-    [*T1, *(pytest.param(k, marks=pytest.mark.xfail(strict=True, reason=r))
-            for k, r in OPEN_T1.items())],
-)  # fmt: skip
+    [
+        *(pytest.param(k, marks=pytest.mark.xdist_group(_group(k))) for k in T1),
+        *(
+            pytest.param(
+                k,
+                marks=[
+                    pytest.mark.xfail(strict=True, reason=r),
+                    pytest.mark.xdist_group(_group(k)),
+                ],
+            )
+            for k, r in OPEN_T1.items()
+        ),
+    ],
+)
 def test_t1_reaches_its_target_on_its_own_draft(kid: str) -> None:
     """T1: at every corner of v2's band (the setting's least to most, the fuel's least heat to its
     most, a coal kiln's bed 85–200 kg/(m²·h)) the hardest firing reaches the kiln's target; the
@@ -81,6 +96,7 @@ def test_t1_reaches_its_target_on_its_own_draft(kid: str) -> None:
         assert share <= 1.0
 
 
+@pytest.mark.xdist_group("falcone-pompeii")
 def test_t1_falcone_reaches_its_most_printed_temperature() -> None:
     """Falcone's kiln is usually fired to 1760 °F, at most to 1922 °F (p.160): v2's hardest firing
     reaches the most too, at every corner of its band (on Rule 6's flues)."""
@@ -108,7 +124,10 @@ def _printed(kid: str, what: str, unit: str = "hour", which: int = 0) -> float:
     return sc.heat_fact(kid, what, unit, which)[0]
 
 
-@pytest.mark.parametrize(("kid", "hours"), T2)
+@pytest.mark.parametrize(
+    ("kid", "hours"),
+    [pytest.param(k, h, marks=pytest.mark.xdist_group(_group(k))) for k, h in T2],
+)
 def test_t2_its_printed_time_is_no_faster_than_its_hardest_firing(kid: str, hours: float) -> None:
     """T2: a stoked kiln's time is the stoker's choice within what its draft and grates burn
     (problem set §2.2): v2's hardest firing reaches the target sooner than the printed time at
@@ -118,6 +137,7 @@ def test_t2_its_printed_time_is_no_faster_than_its_hardest_firing(kid: str, hour
     assert b.high < hours, sc.describe(b)
 
 
+@pytest.mark.xdist_group("la-borne")
 def test_t2_the_stage_times_stand() -> None:
     """Stage times (problem set §6), each the printed stage's time against v2's hardest firing from
     cold, so the stage stands from any state the stages before it leave: Moveros' about 6 h
@@ -134,6 +154,7 @@ def test_t2_the_stage_times_stand() -> None:
 # --- T3: printed fuels against the energy balance ------------------------------------------------
 
 
+@pytest.mark.xdist_group("breda-bottle")
 @pytest.mark.xfail(
     strict=True,
     reason="open item: the printed 1,800 kg (the user's reading, 2026-11-17) lies 21 % under v2's "
@@ -155,6 +176,7 @@ def test_t3_bredas_two_tons_lie_in_its_band() -> None:
     assert b.low <= tons <= b.high, sc.describe(b)
 
 
+@pytest.mark.xdist_group("falcone-pompeii")
 def test_t3_falcones_fifteen_tons_lie_in_its_band() -> None:
     """T3: 15 short tons (13.6 t) of long slats a cycle of about 40 hours (p.160), with its printed
     18 t of bricks and tiles: the setting held to a straight rise to 1760 °F over 40 h (whether the
@@ -165,6 +187,7 @@ def test_t3_falcones_fifteen_tons_lie_in_its_band() -> None:
     assert b.low <= tons <= b.high, sc.describe(b)
 
 
+@pytest.mark.xdist_group("singh-coal")
 def test_t3_singhs_coal_lies_in_its_band() -> None:
     """T3: Table 5-1's 82 shovels a firebox, four fireboxes (p.133, derived), at the shovel's band
     (4–21 lb, Taylor's: `single_cases.SHOVEL_LB`, the owner's question A3) against the coal a
@@ -184,6 +207,7 @@ def test_t3_singhs_coal_lies_in_its_band() -> None:
     assert r.low <= rate_hi, sc.describe(r)
 
 
+@pytest.mark.xdist_group("olsen-oil-drip")
 def test_t3_the_oil_drips_gallons_are_no_less_than_its_hardest_firing() -> None:
     """T3: 60–75 gal of #2 diesel to cone 10 (p.208; no time printed): no firing takes less fuel
     than the fastest, so v2's max fire's oil (at its sg 0.85, p.209) is under the printed most at
@@ -194,6 +218,7 @@ def test_t3_the_oil_drips_gallons_are_no_less_than_its_hardest_firing() -> None:
     assert b.high < gallons[1] * sc.DIESEL_KG_PER_GAL, sc.describe(b)
 
 
+@pytest.mark.xdist_group("kato-coal")
 def test_katos_printed_rates_against_its_draft_and_grates() -> None:
     """Kato's coal above 2000 °F (p.131): 3–4 shovels every 20 minutes in oxidation, 10–12 in very
     heavy reduction, over the shovel's band (4–21 lb): at its 2372 °F the draft's air burns the
@@ -214,6 +239,7 @@ def test_katos_printed_rates_against_its_draft_and_grates() -> None:
 # --- T4: Anderson's printed log ------------------------------------------------------------------
 
 
+@pytest.mark.xdist_group("fast-fire-anderson")
 def test_t4_andersons_table_5_2_within_its_drafts_air() -> None:
     """T4: Table 5-2's first firing at 8,600 ft (p.142, p.82), its printed points held by the
     setting from 2.30 pm to 1820 °F at 9.30 pm (its cones, 250–300 °C hotter soon after, are T2's):
@@ -231,6 +257,7 @@ def test_t4_andersons_table_5_2_within_its_drafts_air() -> None:
 # --- T5: evenness front to back -------------------------------------------------------------------
 
 
+@pytest.mark.xdist_group("la-borne")
 def test_t5_la_bornes_tunnel_falls_front_to_back() -> None:
     """T5: the temperature falls along the tunnel, so the ware is graded high-fire, middle-fire and
     earthenware by thirds, about 1300 °C by the firebox, 1200 °C in the middle, about 1100 °C at
@@ -247,6 +274,7 @@ def test_t5_la_bornes_tunnel_falls_front_to_back() -> None:
     assert front > middle > rear
 
 
+@pytest.mark.xdist_group("groundhog-basic")
 def test_t5_the_groundhogs_back_fires_cooler() -> None:
     """T5: a groundhog runs hot along the crown and cool along the bottom of the back side wall
     (p.75, Fig 3-6): its chamber in two segments, the back's setting cooler than the front's when

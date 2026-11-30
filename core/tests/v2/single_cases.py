@@ -55,6 +55,8 @@ from kilndesigner.v2.heat.zone import ZoneModel
 
 HOUR = 3600.0
 BAND_RAYS = 20_000
+# Passing held-schedule corners take well under 300 steps/sample; unfollowable corners stop here
+HELD_STEPS = 1_000
 LB = si(Q_(1, "lb"), "kg")
 # A shovelful of coal (kiln-fuels.md [F8], Taylor 1911): shovels issued to "hold a load of 21
 # pounds of whatever class of material"; one man's own shovel took "about 30 pounds" of ore and
@@ -318,7 +320,7 @@ def _held(
     points = ((0.0, m.t_room), (c.firing * HOUR, top))
     mode = fi.Schedule("setting", points, air=lam)  # pyright: ignore[reportArgumentType]
     try:
-        f = fi.fire(m, mode, c.firing * HOUR, sample=c.sample, max_steps=5_000)
+        f = fi.fire(m, mode, c.firing * HOUR, sample=c.sample, max_steps=HELD_STEPS)
     except fi.FiringError:
         return None, None, None
     if not f.completed:  # IDA's budget spent: the corner can't follow it
@@ -434,7 +436,7 @@ def _log(key: tuple[Hashable, ...], lam: str, stage: bool = False) -> fi.Firing 
         m = replace(m, path=m.path.opened(0.5))
     mode = fi.Schedule("setting", log, air=lam)  # pyright: ignore[reportArgumentType]
     try:
-        f = fi.fire(m, mode, end, sample=300.0, max_steps=5_000)
+        f = fi.fire(m, mode, end, sample=300.0, max_steps=HELD_STEPS)
     except fi.FiringError:
         return None
     return f if f.completed else None

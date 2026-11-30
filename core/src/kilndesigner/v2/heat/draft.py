@@ -46,7 +46,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 import numpy as np
-from fluids.friction import friction_factor  # pyright: ignore[reportMissingTypeStubs]
+from fluids.friction import Clamond  # pyright: ignore[reportMissingTypeStubs]
 from numpy.typing import NDArray
 
 from kilndesigner.model import Kiln
@@ -282,10 +282,8 @@ def darcy(re: float, rel_rough: float, k1: float = 1.0) -> float:
         return k1 * 64.0 / max(re, 1e-3)
     if re < TURBULENT_RE:
         w = (re - LAMINAR_RE) / (TURBULENT_RE - LAMINAR_RE)
-        return (1 - w) * k1 * 64.0 / LAMINAR_RE + w * float(
-            friction_factor(TURBULENT_RE, rel_rough)
-        )
-    return float(friction_factor(re, rel_rough))
+        return (1 - w) * k1 * 64.0 / LAMINAR_RE + w * float(Clamond(TURBULENT_RE, rel_rough))
+    return float(Clamond(re, rel_rough))
 
 
 @dataclass(frozen=True)
@@ -362,7 +360,7 @@ def _branch(
 
 def _bracket(
     f: Callable[[float], float], c: float, width: float, cap: float = math.inf
-) -> tuple[float, float]:
+) -> tuple[float, float]:  # pragma: no cover - secant safeguard fallback
     """An interval round ``c`` where an increasing ``f`` changes sign, f(lo) ≤ 0 ≤ f(hi), widened
     by doubling steps; its top no further than ``cap``, where f ≥ 0."""
     lo, hi = c - width, min(c + width, cap)
@@ -380,15 +378,27 @@ def _bracket(
 def _quadratic(m: float, lifts: Sequence[float], r: Sequence[float]) -> float:
     """Where to start a junction's draft: D with Σ √((B_i − D)/R_i) = m, each branch's loss taken
     as R_i·m_i² (exact for losses in the velocity head alone), by bisection on arithmetic."""
-    r = [max(x, 1e-300) for x in r]
+    pairs = [(b, max(x, 1e-300)) for b, x in zip(lifts, r, strict=True)]
     hi = max(lifts)
     lo = hi - max(1.0, abs(hi))
-    while sum(math.sqrt(max(b - lo, 0.0) / x) for b, x in zip(lifts, r, strict=True)) < m:
+    while True:
+        flow = 0.0
+        for b, x in pairs:
+            if b > lo:
+                flow += math.sqrt((b - lo) / x)
+        if flow >= m:
+            break
         lo = hi - 2 * (hi - lo)
-    for _ in range(60):
+    for _ in range(15):
         mid = (lo + hi) / 2
-        flow = sum(math.sqrt(max(b - mid, 0.0) / x) for b, x in zip(lifts, r, strict=True))
-        lo, hi = (mid, hi) if flow > m else (lo, mid)
+        flow = 0.0
+        for b, x in pairs:
+            if b > mid:
+                flow += math.sqrt((b - mid) / x)
+        if flow > m:
+            lo = mid
+        else:
+            hi = mid
     return (lo + hi) / 2
 
 
@@ -412,8 +422,57 @@ def _split(
     lossy = [i for i in range(len(e.parts)) if i not in free]
     cur = [m_air / max(len(lossy), 1)] * len(e.parts)  # each branch's last flow, to start from
 
+    compiled: list[
+        tuple[
+            float,
+            list[tuple[float, float, float, float, float]],
+            list[tuple[float, float, float]],
+            list[Element],
+        ]
+    ] = []
+    for b in e.parts:
+        c_fixed = 0.0
+        ducts: list[tuple[float, float, float, float, float]] = []
+        re_fittings: list[tuple[float, float, float]] = []
+        nested: list[Element] = []
+        for x in b:
+            if x.kind == "column":
+                continue
+            if x.kind == "parallel":
+                nested.append(x)
+                continue
+            rho, mu = props(x.zone)
+            mult = 1.0 if x.zone == "room" else ratio
+            v_scale = mult / (rho * x.area * x.branches)
+            half_rho_v2 = 0.5 * rho * v_scale * v_scale
+            k = x.coefficient(path.most_air)
+            if x.kind == "duct":
+                ducts.append(
+                    (
+                        rho * v_scale * x.dh / mu,
+                        path.rough / x.dh,
+                        x.length / x.dh,
+                        x.k1,
+                        half_rho_v2,
+                    )
+                )
+            elif x.by_re(path.most_air):
+                re_fittings.append((rho * v_scale * x.re_dh / mu, k, half_rho_v2))
+            else:
+                c_fixed += k * half_rho_v2
+        compiled.append((c_fixed, ducts, re_fittings, nested))
+
     def loss(i: int, m: float) -> float:
-        return _branch(path, e.parts[i], m, m * ratio, props)[1]
+        c_fixed, ducts, re_fittings, nested = compiled[i]
+        m2 = m * m
+        total = c_fixed * m2
+        for re_scale, rel_rough, l_dh, k1, hr_v2 in ducts:
+            total += darcy(re_scale * m, rel_rough, k1) * l_dh * hr_v2 * m2
+        for re_scale, k_base, hr_v2 in re_fittings:
+            total += k_base * k_re(re_scale * m) * hr_v2 * m2
+        for x in nested:
+            total += _term(path, x, m, m * ratio, props, [])[2]
+        return total
 
     def share(i: int, d: float) -> float:
         if lifts[i] <= d:
@@ -423,7 +482,22 @@ def _split(
         def gap(u: float) -> float:  # on logs: a loss runs as a power of the flow, so near linear
             return math.log(max(loss(i, math.exp(u)), 1e-300)) - need
 
-        cur[i] = math.exp(find_root(gap, *_bracket(gap, math.log(cur[i]), 0.05), xtol=1e-12))
+        u = math.log(cur[i])
+        g = gap(u)
+        if abs(g) > 1e-12:
+            u_prev, g_prev = u, g
+            u = u - 0.5 * g
+            for _ in range(12):
+                g = gap(u)
+                if abs(g) <= 1e-12:
+                    break
+                dg = g - g_prev
+                step = -g * (u - u_prev) / dg if abs(dg) > 1e-15 else -0.5 * g
+                u_prev, g_prev = u, g
+                u = u + max(-2.0, min(2.0, step))
+            else:  # pragma: no cover - safeguard if secant stalls in laminar/turbulent bridge
+                u = find_root(gap, *_bracket(gap, u, 0.05), xtol=1e-12)
+        cur[i] = math.exp(u)
         return cur[i]
 
     def excess(d: float) -> float:
@@ -438,12 +512,43 @@ def _split(
         hi = max(lifts[i] for i in lossy)
         d0 = _quadratic(m_air, [lifts[i] for i in lossy], [loss(i, cur[i]) / cur[i] ** 2
                                                             for i in lossy])  # fmt: skip
-        lo, up = _bracket(lambda x: -excess(x), d0, max(0.05 * (hi - d0), 1e-9), hi)
-        d = find_root(excess, lo, up, xtol=1e-10)
+        e0 = excess(d0)
+        converged = abs(e0) <= 1e-10 * m_air
+        d = d0
+        if not converged:
+            d_prev, e_prev = d0, e0
+            d = min(d0 + math.copysign(max(0.002 * abs(hi - d0), 1e-7), e0), hi - 1e-12)
+            for _ in range(12):
+                ed = excess(d)
+                if abs(ed) <= 1e-10 * m_air or abs(d - d_prev) <= 1e-10:
+                    converged = True
+                    break
+                de = ed - e_prev
+                if abs(de) <= 1e-18:  # pragma: no cover
+                    break
+                d_next = d - ed * (d - d_prev) / de
+                if d_next >= hi:  # pragma: no cover
+                    d_next = 0.5 * (d + hi)
+                d_prev, e_prev, d = d, ed, d_next
+        if not converged:  # pragma: no cover - safeguard if secant does not converge in 12 steps
+            lo, up = _bracket(lambda x: -excess(x), d0, max(0.005 * (hi - d0), 1e-9), hi)
+            d = find_root(excess, lo, up, xtol=1e-10)
         each = [0.0 if i in free else share(i, d) for i in range(len(e.parts))]
     shares.append((e.name, tuple(each)))
     lift = sum(s * b for s, b in zip(each, lifts, strict=True)) / max(sum(each), 1e-300)
     return lift, lift - d
+
+
+def _balance(
+    path: Path,
+    m_air: float,
+    props: _Props,
+    gas_of: Callable[[float], float],
+) -> Draft:
+    m_gas = gas_of(m_air)
+    shares: list[Any] = []
+    terms = tuple(_term(path, e, m_air, m_gas, props, shares) for e in path.elements)
+    return Draft(m_air, m_gas, terms, tuple(shares))
 
 
 def balance(
@@ -454,11 +559,7 @@ def balance(
     gas_of: Callable[[float], float],
 ) -> Draft:
     """Each element's buoyancy and loss at an air flow (kg/s); ``gas_of`` gives the gas flow."""
-    m_gas = gas_of(m_air)
-    props = _Props(path, temps, prod)
-    shares: list[Any] = []
-    terms = tuple(_term(path, e, m_air, m_gas, props, shares) for e in path.elements)
-    return Draft(m_air, m_gas, terms, tuple(shares))
+    return _balance(path, m_air, _Props(path, temps, prod), gas_of)
 
 
 def pressure(
@@ -485,10 +586,13 @@ def draw(
     temps: Mapping[str, float],
     prod: Products,
     fuel: float | None = None,
+    *,
+    guess: float | None = None,
 ) -> Draft:
     """The air the path draws with its hot zones at ``temps`` (K), the damper open. Stoked
     (``fuel`` None): the fuel burns at the products' λ, so the gas is air × products ÷ air.
     Fixed fuel (kg/s): the gas is the air plus the fuel. No net buoyancy: no flow."""
+    props = _Props(path, temps, prod)
 
     def gas_of(m_air: float) -> float:
         if fuel is None:
@@ -496,16 +600,29 @@ def draw(
         return m_air + fuel
 
     def residual(m_air: float) -> float:
-        d = balance(path, m_air, temps, prod, gas_of)
+        d = _balance(path, m_air, props, gas_of)
         return sum(b for _, b, _ in d.terms) - sum(loss for _, _, loss in d.terms)
 
     if residual(0.0) <= 0:
-        return balance(path, 0.0, temps, prod, gas_of)
-    hi = 0.01
-    while residual(hi) > 0:
-        hi *= 2
-    m = find_root(residual, 0.0, hi, xtol=1e-12)
-    return balance(path, m, temps, prod, gas_of)
+        return _balance(path, 0.0, props, gas_of)
+    if guess is not None and guess > 0.0:
+        r_g = residual(guess)
+        if r_g > 0.0:
+            lo, hi = guess, guess * 1.02
+            while residual(hi) > 0.0:
+                lo, hi = hi, hi * 2.0
+        else:
+            lo, hi = guess * 0.98, guess
+            while lo > 0.0 and residual(lo) <= 0.0:
+                hi, lo = lo, lo * 0.5
+                if lo < 1e-9:  # pragma: no cover
+                    lo = 0.0
+    else:
+        lo, hi = 0.0, 0.01
+        while residual(hi) > 0.0:
+            lo, hi = hi, hi * 2.0
+    m = find_root(residual, lo, hi, xtol=1e-12)
+    return _balance(path, m, props, gas_of)
 
 
 @dataclass(frozen=True)

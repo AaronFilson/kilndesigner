@@ -122,6 +122,7 @@ def test_the_must_fail_check_is_not_trivially_true() -> None:
 
 @pytest.mark.slow
 @pytest.mark.geometry
+@pytest.mark.xdist_group("fast-fire-log")
 def test_fast_fire_reaches_cone_10_inside_3_5_h_on_its_own_draft() -> None:
     """Olsen p.139: cone 10 in 3½ h. A stoked kiln's time is the stoker's choice within what its
     draft lets it burn (problem set §2.2): the draft-limited fire (the air the chimney draws with
@@ -133,6 +134,7 @@ def test_fast_fire_reaches_cone_10_inside_3_5_h_on_its_own_draft() -> None:
 
 @pytest.mark.slow
 @pytest.mark.geometry
+@pytest.mark.xdist_group("fast-fire-log")
 def test_the_fast_fire_stands_with_four_times_the_load() -> None:
     """The load is a test input (the book prints none): with four times it, 220 kg, the
     draft-limited fire still reaches cone 10 inside 3½ h, so the verdict doesn't hang on it."""
@@ -143,6 +145,7 @@ def test_the_fast_fire_stands_with_four_times_the_load() -> None:
 
 @pytest.mark.slow
 @pytest.mark.geometry
+@pytest.mark.xdist_group("fast-fire-log")
 def test_fast_fire_follows_its_p309_log_within_its_drafts_air() -> None:
     """Olsen p.309's logged firing (4 h 50 min, cone 10 down at 9:00): with the setting held to
     the log's temperatures, the wood it takes never needs more air than the draft draws, damper
@@ -160,6 +163,7 @@ def test_fast_fire_follows_its_p309_log_within_its_drafts_air() -> None:
 
 @pytest.mark.slow
 @pytest.mark.geometry
+@pytest.mark.xdist_group("fast-fire-log")
 def test_fast_fire_burns_under_a_quarter_cord() -> None:
     """Olsen p.143: "less than a quarter of a cord" for a 3½ to 4-hour firing; the logged firing
     held to its temperatures must burn less than a quarter cord of the lightest wood."""
@@ -169,6 +173,7 @@ def test_fast_fire_burns_under_a_quarter_cord() -> None:
 
 @pytest.mark.slow
 @pytest.mark.geometry
+@pytest.mark.xdist_group("fast-fire-log")
 def test_the_logs_wood_on_its_drafts_own_air_is_under_a_quarter_cord() -> None:
     """With all the air the chimney draws through the open intakes burning the wood (λ from the
     draft, ADR 0017 decision 9: 1.1–4.5 through the log), the log takes the most wood a stoker
@@ -181,6 +186,7 @@ def test_the_logs_wood_on_its_drafts_own_air_is_under_a_quarter_cord() -> None:
 
 @pytest.mark.slow
 @pytest.mark.geometry
+@pytest.mark.xdist_group("fast-fire-bands")
 def test_the_fast_fires_printed_figures_lie_inside_its_bands() -> None:
     """ADR 0017 decision 17: each uncertain input's band carried to the results by corner runs
     (`bands.py`; `heat_cases.FAST_FIRE_INPUTS`: the emissivity class, the grey gases, the draft's
