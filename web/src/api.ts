@@ -347,6 +347,7 @@ export interface V2Report {
 }
 
 export type V2ExampleSummary = Schemas["V2ExampleSummary"];
+export type V2ExampleDetail = Schemas["V2ExampleDetail"];
 export type V2CheckResponse = Schemas["V2CheckResponse"];
 export type V2DesignInput = { source: string } | { document: Record<string, unknown> };
 
@@ -360,6 +361,14 @@ export function useV2Examples() {
       return data ?? fail(response, error);
     },
   });
+}
+
+/** Fetch a reference kiln's YAML source from ``examples/design2/``. */
+export async function fetchV2Example(exampleId: string): Promise<V2ExampleDetail> {
+  const { data, error, response } = await api.GET("/api/v2/examples/{example_id}", {
+    params: { path: { example_id: exampleId } },
+  });
+  return data ?? fail(response, error);
 }
 
 /** Validate an ADR 0018 (design2) design and return its resolved summary. */

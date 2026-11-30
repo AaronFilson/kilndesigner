@@ -918,6 +918,46 @@
         }
       }
     },
+    "/api/v2/examples/{example_id}": {
+      "get": {
+        "summary": "Get V2 Example",
+        "description": "Return the YAML source of a reference kiln in ``examples/design2/``.",
+        "operationId": "get_v2_example_api_v2_examples__example_id__get",
+        "parameters": [
+          {
+            "name": "example_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Example Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ExampleDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/check": {
       "post": {
         "summary": "Check V2 Design",
@@ -4578,6 +4618,30 @@
         "type": "object",
         "title": "V2DesignInput",
         "description": "An ADR 0018 (design2) design: as YAML (``source``) or a JSON ``document``."
+      },
+      "V2ExampleDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "source"
+        ],
+        "title": "V2ExampleDetail",
+        "description": "A reference kiln example in ``examples/design2/`` with its YAML source."
       },
       "V2ExampleSummary": {
         "properties": {

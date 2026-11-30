@@ -43,11 +43,14 @@ EXPECTED_DRAFT_PATH_PASS: frozenset[str] = frozenset(
     {
         "anagama-hole",
         "bidai",
+        "bowen-mountain",
         "fast-fire",
+        "hotchkiss-raw-clay",
         "kato-coal",
         "meaders-david",
         "moveros-umbrella",
         "ninodaguia",
+        "singh-coal",
         "singh-lowfire",
     }
 )

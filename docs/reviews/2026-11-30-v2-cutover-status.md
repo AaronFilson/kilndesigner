@@ -1,27 +1,28 @@
 # Engine v2 & ADR 0018 Cutover Status (2026-11-30)
 
-Post-Wave 3 integration snapshot at `388ad90` (`docs/adr/0017-engine-v2.md`, `docs/adr/0018-design-format.md` now **accepted**).
+Post-Wave 4 integration snapshot (`docs/adr/0017-engine-v2.md`, `docs/adr/0018-design-format.md` & `docs/adr/README.md` now **accepted**).
 
 ---
 
 ## Executive Summary
 
-Waves 1–3 established a pure `design2 -> v2.spec -> v2` analysis pipeline (`v2.design_spec`) and wired it directly through the CLI, REST API, OpenAPI TypeScript client, MCP server, and Web UI (`/v2`) without calling legacy `v1` heat physics or fabricating unprinted design inputs. `kilndesigner.design2` has reached **`98.64%`** combined branch+statement coverage and is no longer omitted from the `98%` CI coverage gate.
+Waves 1–4 established a complete, verified pure `design2 -> v2.spec -> v2` analysis pipeline (`v2.design_spec(..., run_firing=True)` closing heat firing -> `hot_profiles` -> through-thickness `statics_from_spec`) and wired it directly through the CLI, REST API (including `GET /api/v2/examples/{example_id}`), OpenAPI TypeScript client, MCP server, and Web UI (`/v2` click-to-load explorer + Playwright E2E `web/e2e/v2.spec.ts`) without calling legacy `v1` heat physics or fabricating unprinted design inputs. `kilndesigner.design2` has reached **`98.64%`** combined branch+statement coverage and participates directly in the `98%` CI coverage gate (Wave 3 `388ad90` passed `15/15` GitHub CI checks on PR #15).
 
-Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `hybrid`), `model.Kiln`, `design2.translate`, and `examples/olsen/` remain in the tree solely to support legacy `build`, `bom`, `plans`, `worker` simulation jobs, and `/designs/*` routes until the Wave 4 cutover checklist below is completed.
+Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `hybrid`), `model.Kiln`, `design2.translate`, and `examples/olsen/` remain in the tree solely to support legacy `build`, `bom`, `plans`, `worker` simulation jobs, and `/designs/*` routes until the final cutover checklist below is executed after owner sign-off.
 
 ---
 
-## Verified Wave 1–3 Metrics
+## Verified Wave 1–4 Metrics
 
 | Check / Suite | Verified Result | Notes / Scope |
 |---|---|---|
 | `kilndesigner.design2` coverage | **`98.64%`** branch+statement (`1,072` tests) | `core/tests/test_design2.py` + `core/tests/test_design2_coverage.py`; `omit = []` in `pyproject.toml`; `test-design2` enforces coverage in CI |
-| Web UI (`@kilndesigner/web`) | **`359` tests passed, `99.44%` line coverage** | Includes `/v2` (`V2Explorer`, `V2ReportView`) and existing views (`web/src/components/v2.test.tsx`) |
-| Surfaces (`api`, `worker`, `cli`, `mcp-server`) | **`170` tests passed** | Covers `api/tests`, `worker/tests`, `cli/tests`, `mcp-server/tests` (`test-surfaces`) |
-| `scripts/run_local.py gate` | **`5/5 PASS`** | `ruff-check`, `ruff-format`, `pyright`, `lint-imports` (`3 kept, 0 broken`), `ci-shards` |
+| Web UI (`@kilndesigner/web`) | **`360` tests passed, `99.44%` line coverage** | Includes `/v2` (`V2Explorer`, `V2ReportView`), clickable `/api/v2/examples/{id}`, and `web/e2e/v2.spec.ts` (`tsc` clean) |
+| Surfaces (`api`, `worker`, `cli`, `mcp-server`) | **`170` passed in CI / `65` passed non-DB locally** | Covers `api/tests` (incl. `test_openapi.py`, `test_v2_api.py`), `worker/tests`, `cli/tests`, `mcp-server/tests` |
+| `scripts/run_local.py gate` | **`5/5 PASS`** | `ruff-check`, `ruff-format`, `pyright`, `lint-imports` (`3 kept, 0 broken`), `ci-shards` (`0` overlaps) |
 | `scripts/run_local.py failures` | **`4 passed, 32 xfailed`** | All 36 pre-existing `v2/heat` CI failures cleared; 32 honest refusals/xfails remain for unprinted openings/shut-mouth stages/out-of-scope cases |
-| `examples/design2/` reference sweep | **`52/52` reference kilns, `0` faults** | `DESIGN_FAULTS = {}` across all `85` `examples/design2/*.yaml` files; `0` crashes in `test_heat_from_spec.py` and `test_statics_from_spec.py` (`PASS=8 REFUSED=44 FAIL=0`) |
+| Core Wave-4 integrated suite | **`174` passed** | Covers `test_v2_report.py` (`v2/report.py` `100%`), `test_v2_reference_bar.py`, `test_heat_from_spec.py` (`from_spec.py` `98%`), `test_thermal_bridge.py` (`thermal_bridge.py` `100%`), `shell`, `castable`, `foundation`, `band`, `concrete` |
+| `examples/design2/` reference sweep | **`52/52` reference kilns, `0` faults** | `statics-spec` `PASS=8 REFUSED=44 FAIL=0`, `setting-spec` `PASS=28 REFUSED=24 ERROR=0`, `draft-path-spec` `PASS=11 REFUSED=41 ERROR=0` |
 
 ---
 
@@ -59,7 +60,7 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 To delete `heatloss`, `simulation`, `target`, `slow`, `fire`, `hybrid` (plus physics halves of `gas`/`electric`, `design2.translate`, and the `53` legacy files in `examples/olsen/`), the following concrete steps remain:
 
 - [ ] **1. Decouple remaining kept `core/` modules from `v1` heat modules:**
-  - Migrate `castable.py`, `foundation.py`, `shell.py`, `band.py`, and `frame.py` from `kilndesigner.heatloss` (`heat_loss`, `top_temperature`, `HeatLoss`) onto `kilndesigner.thermal_bridge` / `V2Report` (or `v2/hot` profiles).
+  - `shell.py`, `castable.py`, `foundation.py`, `band.py`, `movement.py`, `firebox_parts.py`, and `hardware.py` (`BURNER_PORTS`/`kiln_top_in`) are now isolated behind `kilndesigner.thermal_bridge` (`100%` branch coverage); only `frame.py` still imports `heatloss` / `kiln_top_in` directly among kept modules.
   - Migrate `firing_holes.py`, `openings.py`, `frame.py`, `bom.py`, and `hardware.py` off `kilndesigner.gas` / `kilndesigner.electric` / `kilndesigner.fire` (`kiln_top_in` -> `v2.heat.constants`; burner/element sizing metadata separated from `v1` heat physics).
   - Retire or migrate `plans.py`, `report.py`, and `results.py` off `hybrid`, `simulation`, `target`, `heatloss`, `fire`, `gas`, `electric` onto `V2Report` / `v2.heat.firing.Firing` Parquet serialization.
 - [ ] **2. Cut remaining legacy surface entry points and worker over to `v2`:**

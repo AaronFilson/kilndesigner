@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   ApiError,
   checkV2Design,
+  fetchV2Example,
   useV2Design,
   useV2Examples,
   type V2CheckResponse,
@@ -33,13 +34,16 @@ export function V2Explorer() {
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
   const [checkError, setCheckError] = useState<unknown>(null);
+  const [loadingExampleId, setLoadingExampleId] = useState<string | null>(null);
+  const [exampleError, setExampleError] = useState<unknown>(null);
 
-  const busy = checking || design.isPending;
-  const activeError = checkError ?? design.error;
+  const busy = checking || design.isPending || loadingExampleId !== null;
+  const activeError = checkError ?? design.error ?? exampleError;
 
   const onCheck = async () => {
     setChecking(true);
     setCheckError(null);
+    setExampleError(null);
     design.reset();
     try {
       const result = await checkV2Design({ source });
@@ -54,7 +58,24 @@ export function V2Explorer() {
 
   const onAnalyze = () => {
     setCheckError(null);
+    setExampleError(null);
     design.mutate({ source });
+  };
+
+  const onLoadExample = async (exampleId: string) => {
+    setLoadingExampleId(exampleId);
+    setExampleError(null);
+    setCheckError(null);
+    setCheckResult(null);
+    design.reset();
+    try {
+      const detail = await fetchV2Example(exampleId);
+      setSource(detail.source);
+    } catch (err) {
+      setExampleError(err);
+    } finally {
+      setLoadingExampleId(null);
+    }
   };
 
   return (
@@ -89,8 +110,18 @@ export function V2Explorer() {
               <ul className="design-list">
                 {examples.data.map((ex) => (
                   <li key={ex.id}>
-                    <span>{ex.name}</span>
-                    <code>{ex.id}</code>
+                    <button
+                      type="button"
+                      className="link"
+                      disabled={busy}
+                      onClick={() => void onLoadExample(ex.id)}
+                    >
+                      {ex.name}
+                    </button>
+                    <span>
+                      {loadingExampleId === ex.id && <span className="muted">Loading… </span>}
+                      <code>{ex.id}</code>
+                    </span>
                   </li>
                 ))}
               </ul>

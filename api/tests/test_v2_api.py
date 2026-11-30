@@ -51,6 +51,32 @@ async def test_v2_examples_handles_missing_and_custom_folder(
     assert custom_resp.json() == [{"id": "stem-ref", "name": "stem-ref"}]
 
 
+async def test_v2_example_detail_loads_reference_and_rejects_invalid(
+    v2_client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fast = await v2_client.get("/api/v2/examples/fast-fire")
+    assert fast.status_code == 200, fast.text
+    assert fast.json() == {
+        "id": "fast-fire",
+        "name": "Olsen fast-fire wood kiln",
+        "source": FAST_FIRE.read_text(encoding="utf-8"),
+    }
+
+    non_ref = await v2_client.get("/api/v2/examples/template-round-electric")
+    assert non_ref.status_code == 404
+
+    missing = await v2_client.get("/api/v2/examples/does-not-exist")
+    assert missing.status_code == 404
+
+    for bad_id in ("..", "..%2Ffast-fire", "..%5Cfast-fire", "fast-fire%00", "nested/fast-fire"):
+        traversal = await v2_client.get(f"/api/v2/examples/{bad_id}")
+        assert traversal.status_code in (404, 422), (bad_id, traversal.status_code)
+
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
+    no_dir = await v2_client.get("/api/v2/examples/fast-fire")
+    assert no_dir.status_code == 404
+
+
 async def test_v2_check_accepts_yaml_and_document(v2_client: httpx.AsyncClient) -> None:
     fast_src = FAST_FIRE.read_text(encoding="utf-8")
     from_yaml = await v2_client.post("/api/v2/check", json={"source": fast_src})

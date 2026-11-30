@@ -466,25 +466,50 @@ def _design2_dir() -> Path:
     return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
 
 
+def _parse_v2_example_meta(path: Path, text: str) -> tuple[str, str] | None:
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    raw = yaml.load(text, Loader=loader)
+    if not isinstance(raw, dict) or raw.get("mode") != "reference":
+        return None
+    ref = raw.get("reference")
+    kiln_id = ref.get("kiln") if isinstance(ref, dict) and ref.get("kiln") else path.stem
+    name = raw.get("name")
+    return str(kiln_id), name if isinstance(name, str) else path.stem
+
+
 def _list_v2_examples(folder: Path) -> list[schemas.V2ExampleSummary]:
     if not folder.is_dir():
         return []
-    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     out: list[schemas.V2ExampleSummary] = []
     for path in sorted(folder.glob("*.yaml")):
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=loader)
-        if not isinstance(raw, dict) or raw.get("mode") != "reference":
+        meta = _parse_v2_example_meta(path, path.read_text(encoding="utf-8"))
+        if meta is None:
             continue
-        ref = raw.get("reference")
-        kiln_id = ref.get("kiln") if isinstance(ref, dict) and ref.get("kiln") else path.stem
-        name = raw.get("name")
-        out.append(
-            schemas.V2ExampleSummary(
-                id=str(kiln_id),
-                name=name if isinstance(name, str) else path.stem,
-            )
-        )
+        kiln_id, name = meta
+        out.append(schemas.V2ExampleSummary(id=kiln_id, name=name))
     return out
+
+
+def _get_v2_example(folder: Path, example_id: str) -> schemas.V2ExampleDetail | None:
+    if (
+        not example_id
+        or "/" in example_id
+        or "\\" in example_id
+        or ".." in example_id
+        or "\x00" in example_id
+        or not folder.is_dir()
+    ):
+        return None
+    base = folder.resolve()
+    candidate = (folder / f"{example_id}.yaml").resolve()
+    if not candidate.is_relative_to(base) or candidate.parent != base or not candidate.is_file():
+        return None
+    source = candidate.read_text(encoding="utf-8")
+    meta = _parse_v2_example_meta(candidate, source)
+    if meta is None:
+        return None
+    kiln_id, name = meta
+    return schemas.V2ExampleDetail(id=kiln_id, name=name, source=source)
 
 
 def read_v2_design(body: schemas.V2DesignInput) -> KilnSpec:
@@ -508,6 +533,15 @@ def read_v2_design(body: schemas.V2DesignInput) -> KilnSpec:
 async def list_v2_examples() -> list[schemas.V2ExampleSummary]:
     """List reference kiln IDs and names in ``examples/design2/``."""
     return await anyio.to_thread.run_sync(_list_v2_examples, _design2_dir())
+
+
+@router.get("/v2/examples/{example_id}")
+async def get_v2_example(example_id: str) -> schemas.V2ExampleDetail:
+    """Return the YAML source of a reference kiln in ``examples/design2/``."""
+    detail = await anyio.to_thread.run_sync(_get_v2_example, _design2_dir(), example_id)
+    if detail is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such reference kiln")
+    return detail
 
 
 @router.post("/v2/check")

@@ -407,10 +407,27 @@ references used. The plans print the working, so a builder can check it.
     - Vertical stratification & caching: `v2/heat/stacked.py` (`stacked_model_from_spec`,
       `top_bottom_spread`, `100%` branch coverage) + `core/tests/v2/band_cache.py` SHA-256 cache +
       `bands` pytest marker.
-  - **Stage 4 / Wave 4 (NEXT):**
-    - Expand 52-kiln `v2/heat/from_spec.py` & `v2/statics/from_spec.py` coverage where additional
-      design2 facts/geometry permit, cut remaining `report` / `simulation` / `bom` / `plans` /
-      `examples/olsen/` references over, and retire legacy v1 heat physics once parity is signed off.
+  - **Stage 4 / Wave 4 (MERGED):**
+    - End-to-end firing report (`v2/report.py`): `design_spec(run_firing=True)` closes the full
+      heat-firing -> `hot_profiles` -> through-thickness `statics_from_spec` loop (`100%` branch
+      coverage on `v2/report.py`).
+    - `/v2` interactive loader & Playwright E2E: added `GET /api/v2/examples/{example_id}` +
+      clickable reference kiln loader in `V2Explorer` + `web/e2e/v2.spec.ts` and regenerated
+      OpenAPI TypeScript schema.
+    - Kept v1 modules decoupled: `shell.py`, `castable.py`, `foundation.py`, and `band.py` now
+      route all thermal calls through `kilndesigner.thermal_bridge` (`100%` branch coverage),
+      leaving zero direct `heatloss` imports outside `thermal_bridge.py`, `report.py`, and v1
+      physics solvers.
+    - Pure `design2` / `v2.spec` 52-kiln parity bar (`core/tests/v2/test_v2_reference_bar.py` +
+      `scripts/sweep_v2_adapters.py` `setting-spec` / `draft-path-spec`) and `v2/heat/from_spec.py`
+      expansion (`oval`/`polygon`/multi-chamber `geometry_summary_from_spec`,
+      `opening_two_way_flows`, `draft_path_from_spec` unlocked `8 -> 11` kilns including
+      `singh-coal`, `bowen-mountain`, `hotchkiss-raw-clay`, `98%` branch coverage).
+    - ADR 0018 (`docs/adr/0018-design-format.md`) promoted from `proposed` to `accepted` and
+      summarized in `docs/reviews/2026-11-30-v2-cutover-status.md`.
+  - **Next (legacy v1 retirement checklist in `docs/reviews/2026-11-30-v2-cutover-status.md`):**
+    - Once user/owner signs off on surface parity, cut `kilndesigner.report` / `simulation` /
+      `bom` / `plans` / v1 tests off `examples/olsen/` and retire legacy `v1` physics modules.
 
 **First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
 2026-11-18). The review of every design found 304 problems (45 critical), so the designs are

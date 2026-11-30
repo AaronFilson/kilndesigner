@@ -152,6 +152,12 @@ class V2ExampleSummary(BaseModel):
     name: str
 
 
+class V2ExampleDetail(V2ExampleSummary):
+    """A reference kiln example in ``examples/design2/`` with its YAML source."""
+
+    source: str
+
+
 class V2MissingField(BaseModel):
     """A design path whose value is absent or unmodelled."""
 

@@ -375,12 +375,88 @@ describe("V2Explorer and navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
     expect((await screen.findByRole("alert")).textContent).toBe("schema must be 2");
   });
+
+  it("loads a reference kiln into the editor, clears stale results, and handles load errors", async () => {
+    const fastYaml = "schema: 2\nname: Olsen fast-fire wood kiln\nmode: reference\n";
+    let resolveExample!: (res: Response) => void;
+    server.routes.set("GET /api/v2/examples", () =>
+      json([
+        { id: "fast-fire", name: "Olsen fast-fire wood kiln" },
+        { id: "broken-kiln", name: "Broken kiln" },
+      ]),
+    );
+    server.routes.set(
+      "GET /api/v2/examples/fast-fire",
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveExample = resolve;
+        }),
+    );
+    server.routes.set("GET /api/v2/examples/broken-kiln", () =>
+      json({ detail: "no such reference kiln" }, 404),
+    );
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "starter",
+        name: "Starter",
+        chambers: [],
+        roofs: [],
+        fuels: [],
+        missing: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/design", () => json(fullReport));
+
+    await app("/v2");
+    await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" });
+
+    // Produce stale check + report results before clicking an example
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(await screen.findByRole("heading", { name: "Check summary" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
+    expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeTruthy();
+
+    // Click reference kiln: clears stale check/report, shows Loading… while pending
+    const fastBtn = screen.getByRole("button", { name: "Olsen fast-fire wood kiln" });
+    fireEvent.click(fastBtn);
+    expect(await screen.findByText("Loading…")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Check summary" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeNull();
+    expect((fastBtn as HTMLButtonElement).disabled).toBe(true);
+
+    await act(async () => {
+      resolveExample(
+        json({ id: "fast-fire", name: "Olsen fast-fire wood kiln", source: fastYaml }),
+      );
+    });
+    await waitFor(() => expect(yamlEditor().state.doc.toString()).toBe(fastYaml));
+    expect(screen.queryByText("Loading…")).toBeNull();
+
+    // Error when loading another reference kiln
+    fireEvent.click(screen.getByRole("button", { name: "Broken kiln" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("no such reference kiln");
+  });
 });
 
 describe("api.ts v2 helpers", () => {
-  it("calls checkV2Design and useV2Design with document payloads and surfaces ApiError", async () => {
+  it("calls fetchV2Example, checkV2Design, and useV2Design with payloads and surfaces ApiError", async () => {
     vi.resetModules();
-    const { ApiError, checkV2Design, useV2Design } = await import("../api");
+    const { ApiError, checkV2Design, fetchV2Example, useV2Design } = await import("../api");
+
+    server.routes.set("GET /api/v2/examples/fast-fire", () =>
+      json({ id: "fast-fire", name: "Olsen fast-fire wood kiln", source: "schema: 2\n" }),
+    );
+    const detail = await fetchV2Example("fast-fire");
+    expect(detail).toEqual({
+      id: "fast-fire",
+      name: "Olsen fast-fire wood kiln",
+      source: "schema: 2\n",
+    });
+
+    server.routes.set("GET /api/v2/examples/missing", () =>
+      json({ detail: "no such reference kiln" }, 404),
+    );
+    await expect(fetchV2Example("missing")).rejects.toBeInstanceOf(ApiError);
 
     server.routes.set("POST /api/v2/check", () =>
       json({ id: "doc-kiln", name: "Doc kiln", chambers: ["c1"], roofs: [], fuels: [], missing: [] }),

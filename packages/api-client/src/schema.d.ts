@@ -379,6 +379,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/examples/{example_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Example
+         * @description Return the YAML source of a reference kiln in ``examples/design2/``.
+         */
+        get: operations["get_v2_example_api_v2_examples__example_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/check": {
         parameters: {
             query?: never;
@@ -1624,6 +1644,18 @@ export interface components {
             } | null;
         };
         /**
+         * V2ExampleDetail
+         * @description A reference kiln example in ``examples/design2/`` with its YAML source.
+         */
+        V2ExampleDetail: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+        };
+        /**
          * V2ExampleSummary
          * @description A reference kiln example in ``examples/design2/``.
          */
@@ -2417,6 +2449,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V2ExampleSummary"][];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_example_api_v2_examples__example_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                example_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ExampleDetail"];
                 };
             };
             /** @description The design is not valid */
