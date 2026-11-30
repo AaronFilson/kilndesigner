@@ -80,7 +80,7 @@ def _check_hung(kiln: Kiln) -> None:
 
 def _check_cones(kiln: Kiln) -> None:
     from kilndesigner import cones
-    from kilndesigner.heatloss import top_temperature
+    from kilndesigner.thermal_bridge import top_temperature_quantity
 
     given = kiln.firing.chamber_cones
     if given is None:
@@ -90,7 +90,7 @@ def _check_cones(kiln: Kiln) -> None:
         raise ValueError(
             f"give a cone for each of the {n} chambers in a row, front to back, not {len(given)}"
         )
-    top = si(top_temperature(kiln)[0], "degC")
+    top = si(top_temperature_quantity(kiln)[0], "degC")
     for i, cone in enumerate(given):
         if cone is None:
             continue
@@ -375,9 +375,9 @@ CHAMBER_CONES = (
 def chamber_temperatures(kiln: Kiln) -> list[float]:
     """Each chamber's top temperature, K, front to back: its own cone, or the firing's top."""
     from kilndesigner import cones
-    from kilndesigner.heatloss import top_temperature
+    from kilndesigner.thermal_bridge import top_temperature_quantity
 
-    top = si(top_temperature(kiln)[0], "K")
+    top = si(top_temperature_quantity(kiln)[0], "K")
     given = kiln.firing.chamber_cones or [None] * kiln.chamber.chambers
     return [
         top if c is None else si(cones.cone_temperature(c, kiln.firing.final_rate), "K")
@@ -391,7 +391,7 @@ def chamber_cones_loss(kiln: Kiln, at_top: float, air: Quantity) -> tuple[float,
     its side walls, floor and roof along the run, and its end walls; the share takes the end
     walls with the chambers beside them along the run, which errs a little to the hot side for
     the coolest end chamber, the safe side."""
-    from kilndesigner.heatloss import heat_loss
+    from kilndesigner.thermal_bridge import steady_heat_loss
 
     temps = chamber_temperatures(kiln)
     depths = [d for d, _, _ in sizes_of(kiln, "m")]
@@ -400,7 +400,7 @@ def chamber_cones_loss(kiln: Kiln, at_top: float, air: Quantity) -> tuple[float,
     at: dict[float, float] = {top: at_top}
     for t in temps:
         if t not in at:
-            at[t] = heat_loss(kiln, ambient=air, inside=Q_(t, "K")).total_watts
+            at[t] = steady_heat_loss(kiln, ambient=air, inside=Q_(t, "K")).total_watts
     total = sum(d / run * at[t] for d, t in zip(depths, temps, strict=True))
     unit = "degF" if kiln.units == "us" else "degC"
     lines = {

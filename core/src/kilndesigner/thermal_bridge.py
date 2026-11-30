@@ -1,8 +1,8 @@
 """V1 sizing-vs-physics thermal seam (ADR 0017, module review item 4).
 
-Exposes the leaf burner-port table and thin temperature / heat-input accessors needed by kept
-sizing modules without importing v1 thermal physics (``heatloss``, ``simulation``, ``target``,
-``slow``, ``gas``, ``electric``, ``fire``, ``hybrid``, or ``report``).
+Exposes the leaf burner-port table, thin temperature / heat-input accessors, and the isolated
+steady heat-loss seam needed by kept sizing modules without directly importing v1 thermal physics
+(``simulation``, ``target``, ``slow``, ``gas``, ``electric``, ``fire``, ``hybrid``, or ``report``).
 """
 
 from __future__ import annotations
@@ -12,8 +12,9 @@ from collections.abc import Mapping
 from typing import Any
 
 from kilndesigner import cones
+from kilndesigner.heatloss import HeatLoss, heat_loss
 from kilndesigner.model import Kiln
-from kilndesigner.units import Q_, parse_quantity, si
+from kilndesigner.units import Q_, Quantity, parse_quantity, si
 from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION
 
@@ -53,6 +54,50 @@ for _model, (_length, _end) in _RANSOME.items():
     )
 
 
+def _firing_top_temperature(kiln: Kiln) -> tuple[Quantity, str]:
+    firing = kiln.firing
+    if firing.top_temperature is not None:
+        return firing.top_temperature, "kiln.firing.top_temperature"
+    if firing.cone is not None:
+        return cones.cone_temperature(firing.cone, firing.final_rate), cones.CONE_SOURCE
+    raise NotModelledError("kiln.firing has neither top_temperature nor cone")
+
+
+def top_temperature_quantity(kiln: Kiln, *, report: Any = None) -> tuple[Quantity, str]:
+    """Return top firing temperature as a Pint ``Quantity`` and its provenance string.
+
+    Precedence:
+    1. V2 report (``V2Report.heat.numbers`` or ``V2HeatReport.numbers``) ``target_temperature``.
+    2. V1 report (``Report.heat_loss`` or ``HeatLoss``) parsed ``top_temperature``.
+    3. ``kiln.firing.top_temperature`` or ``cones.cone_temperature(cone, final_rate)``.
+    """
+    if report is not None:
+        heat = getattr(report, "heat", None) if hasattr(report, "heat") else report
+        numbers = getattr(heat, "numbers", None)
+        if isinstance(numbers, Mapping) and "target_temperature" in numbers:
+            return Q_(float(numbers["target_temperature"]), "K"), "v2 report target_temperature"
+
+        loss = getattr(report, "heat_loss", None) if hasattr(report, "heat_loss") else report
+        top_text = getattr(loss, "top_temperature", None)
+        if isinstance(top_text, str) and top_text.strip():
+            return parse_quantity(top_text), "v1 report top_temperature"
+
+    return _firing_top_temperature(kiln)
+
+
+def steady_heat_loss(
+    kiln: Kiln,
+    *,
+    loss: HeatLoss | None = None,
+    ambient: Quantity | None = None,
+    inside: Quantity | None = None,
+) -> HeatLoss:
+    """Return steady-state heat loss for ``kiln`` (isolating ``kilndesigner.heatloss``)."""
+    if loss is not None:
+        return loss
+    return heat_loss(kiln, ambient=ambient, inside=inside)
+
+
 def hot_face_temperature(kiln: Kiln, face: str = "walls", *, report: Any = None) -> float:
     """Return hot-face temperature in Kelvin from a V1/V2 report or ``kiln.firing``.
 
@@ -79,12 +124,7 @@ def hot_face_temperature(kiln: Kiln, face: str = "walls", *, report: Any = None)
         if isinstance(top_text, str) and top_text.strip():
             return float(si(parse_quantity(top_text), "K"))
 
-    firing = kiln.firing
-    if firing.top_temperature is not None:
-        return float(si(firing.top_temperature, "K"))
-    if firing.cone is not None:
-        return float(si(cones.cone_temperature(firing.cone, firing.final_rate), "K"))
-    raise NotModelledError("kiln.firing has neither top_temperature nor cone")
+    return float(si(_firing_top_temperature(kiln)[0], "K"))
 
 
 def input_watts(kiln: Kiln, *, report: Any = None) -> float:
@@ -146,4 +186,12 @@ def input_watts(kiln: Kiln, *, report: Any = None) -> float:
     raise NotModelledError("heat input watts is not modelled without a report or explicit rating")
 
 
-__all__ = ["BURNER_PORTS", "OIL_BTU_PER_GAL", "hot_face_temperature", "input_watts"]
+__all__ = [
+    "BURNER_PORTS",
+    "OIL_BTU_PER_GAL",
+    "HeatLoss",
+    "hot_face_temperature",
+    "input_watts",
+    "steady_heat_loss",
+    "top_temperature_quantity",
+]

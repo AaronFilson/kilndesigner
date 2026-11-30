@@ -10,16 +10,22 @@ from typing import Any
 
 import pytest
 
-from kilndesigner import cones, gas, thermal_bridge
+from kilndesigner import cones, gas, heatloss, thermal_bridge
 from kilndesigner.model import Firing, Kiln
-from kilndesigner.thermal_bridge import BURNER_PORTS, hot_face_temperature, input_watts
+from kilndesigner.thermal_bridge import (
+    BURNER_PORTS,
+    HeatLoss,
+    hot_face_temperature,
+    input_watts,
+    steady_heat_loss,
+    top_temperature_quantity,
+)
 from kilndesigner.units import Q_, si
 from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.report import V2HeatReport, V2Report
 
-SRC_THERMAL_BRIDGE = (
-    Path(__file__).resolve().parents[1] / "src" / "kilndesigner" / "thermal_bridge.py"
-)
+SRC_ROOT = Path(__file__).resolve().parents[1] / "src" / "kilndesigner"
+SRC_THERMAL_BRIDGE = SRC_ROOT / "thermal_bridge.py"
 
 
 def _electric_kiln(
@@ -108,21 +114,23 @@ def _fire_kiln(
     )
 
 
+def _imported_modules(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module is not None:
+            imported.add(node.module)
+            for alias in node.names:
+                imported.add(f"{node.module}.{alias.name}")
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                imported.add(alias.name)
+    return imported
+
+
 def test_thermal_bridge_does_not_import_v1_physics() -> None:
-    tree = ast.parse(SRC_THERMAL_BRIDGE.read_text(encoding="utf-8"))
-    imported = {
-        node.module
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom) and node.module is not None
-    }
-    imported.update(
-        alias.name
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Import)
-        for alias in node.names
-    )
+    imported = _imported_modules(SRC_THERMAL_BRIDGE)
     forbidden = {
-        "kilndesigner.heatloss",
         "kilndesigner.simulation",
         "kilndesigner.target",
         "kilndesigner.slow",
@@ -133,6 +141,25 @@ def test_thermal_bridge_does_not_import_v1_physics() -> None:
         "kilndesigner.report",
     }
     assert imported.isdisjoint(forbidden)
+
+
+def test_kept_v1_modules_do_not_import_heatloss_or_gas_directly() -> None:
+    for filename in (
+        "shell.py",
+        "castable.py",
+        "foundation.py",
+        "band.py",
+        "movement.py",
+        "firebox_parts.py",
+    ):
+        imported = _imported_modules(SRC_ROOT / filename)
+        assert "kilndesigner.heatloss" not in imported, f"{filename} imports kilndesigner.heatloss"
+        assert all(not mod.startswith("kilndesigner.heatloss.") for mod in imported), (
+            f"{filename} imports kilndesigner.heatloss submodule"
+        )
+    firebox_imported = _imported_modules(SRC_ROOT / "firebox_parts.py")
+    assert "kilndesigner.gas" not in firebox_imported
+    assert all(not mod.startswith("kilndesigner.gas.") for mod in firebox_imported)
 
 
 def test_burner_ports_matches_gas_table() -> None:
@@ -246,3 +273,58 @@ def test_input_watts_from_reports_and_kiln_specs() -> None:
 
     with pytest.raises(NotModelledError, match="heat input watts is not modelled"):
         input_watts(_fire_kiln(fuel="wood"))
+
+
+def test_top_temperature_quantity_precedence_and_provenance() -> None:
+    kiln_cone = _electric_kiln(cone="10")
+    v2_rep = V2Report(
+        id="k1",
+        name="k1",
+        mode="user",
+        heat=V2HeatReport(numbers={"target_temperature": 1558.15}),
+    )
+    qty, source = top_temperature_quantity(kiln_cone, report=v2_rep)
+    assert si(qty, "K") == pytest.approx(1558.15)
+    assert source == "v2 report target_temperature"
+
+    v2_empty = V2HeatReport(numbers={})
+    qty_empty, source_empty = top_temperature_quantity(kiln_cone, report=v2_empty)
+    assert si(qty_empty, "K") == pytest.approx(float(si(cones.cone_temperature("10", 60), "K")))
+    assert source_empty == cones.CONE_SOURCE
+
+    v1_rep = SimpleNamespace(heat_loss=SimpleNamespace(top_temperature="2300 degF"))
+    qty_v1, source_v1 = top_temperature_quantity(kiln_cone, report=v1_rep)
+    assert si(qty_v1, "degF") == pytest.approx(2300.0)
+    assert source_v1 == "v1 report top_temperature"
+
+    v1_blank = SimpleNamespace(top_temperature="   ")
+    qty_blank, source_blank = top_temperature_quantity(kiln_cone, report=v1_blank)
+    assert si(qty_blank, "K") == pytest.approx(float(si(cones.cone_temperature("10", 60), "K")))
+    assert source_blank == cones.CONE_SOURCE
+
+    kiln_top = _electric_kiln(cone=None, top_temperature="1200 degC")
+    qty_top, source_top = top_temperature_quantity(kiln_top)
+    assert si(qty_top, "degC") == pytest.approx(1200.0)
+    assert source_top == "kiln.firing.top_temperature"
+
+    kiln_neither = kiln_top.model_copy(
+        update={"firing": Firing.model_construct(cone=None, final_rate=60, top_temperature=None)}
+    )
+    with pytest.raises(NotModelledError, match="neither top_temperature nor cone"):
+        top_temperature_quantity(kiln_neither)
+
+
+def test_steady_heat_loss_delegates_and_reuses_given_loss() -> None:
+    assert HeatLoss is heatloss.HeatLoss
+    assert {"HeatLoss", "steady_heat_loss", "top_temperature_quantity"}.issubset(
+        set(thermal_bridge.__all__)
+    )
+
+    kiln = _electric_kiln(cone="6")
+    solved = steady_heat_loss(kiln)
+    assert isinstance(solved, HeatLoss)
+    assert steady_heat_loss(kiln, loss=solved) is solved
+
+    custom = steady_heat_loss(kiln, ambient=Q_(25.0, "degC"), inside=Q_(1000.0, "degC"))
+    assert isinstance(custom, HeatLoss)
+    assert custom.total_watts < solved.total_watts
