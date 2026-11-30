@@ -20,6 +20,8 @@ checked against a kiln or a published method.
 
 from __future__ import annotations
 
+from bisect import bisect_right
+
 from kilndesigner.model import Kiln, SprungArch
 from kilndesigner.sheet import Check, Sheet
 from kilndesigner.units import Q_, si
@@ -29,6 +31,52 @@ GROWTH_IN_PER_FT = 3 / 32
 """in per foot of run, heated to 2400 °F (Brosnan [M1]; Olsen p.51)."""
 GROWTH_TO_F = 2400.0
 """°F: the temperature Brosnan's 3/32 in per foot is to."""
+FIRECLAY_MIN_F = 70.0
+"""°F: ambient reference temperature of HWI 2005 Handbook Fig. 3.4."""
+
+# HWI 2005 Handbook Fig. 3.4 (PR-7, PDF p.39): high-duty and superduty fireclay reversible linear
+# thermal expansion (hwi-figures-properties.md §3.2, §3.4), 70 °F (0) to 2400 °F (3/32 in/ft),
+# matching v2/statics/sources.py._FIRECLAY_CURVE_F.
+_FIRECLAY_CURVE_F: tuple[tuple[float, float], ...] = (
+    (70.0, 0.0),
+    (200.0, 0.0005),
+    (400.0, 0.0013),
+    (600.0, 0.0020),
+    (800.0, 0.0027),
+    (1000.0, 0.0033),
+    (1200.0, 0.0040),
+    (1400.0, 0.0046),
+    (1600.0, 0.0052),
+    (1800.0, 0.0059),
+    (2000.0, 0.0065),
+    (2200.0, 0.0071),
+    (2382.0, 0.0077),
+    (2400.0, GROWTH_IN_PER_FT / 12.0),
+)
+_FIRECLAY_TEMPS_F: tuple[float, ...] = tuple(tf for tf, _ in _FIRECLAY_CURVE_F)
+_FIRECLAY_IN_PER_FT: tuple[float, ...] = tuple(strain * 12.0 for _, strain in _FIRECLAY_CURVE_F)
+
+
+def fireclay_growth_in_per_ft(temp_f: float) -> float:
+    """Reversible linear thermal expansion of fireclay brick (in/ft) from HWI 2005 Fig. 3.4.
+
+    Piecewise-linear interpolation from 70 °F (0 in/ft) to 2400 °F (3/32 = 0.09375 in/ft),
+    matching ``kilndesigner.v2.statics.sources._FIRECLAY_CURVE_F``. Raises ``ValueError`` outside
+    ``[70, 2400]`` °F.
+    """
+    if not (FIRECLAY_MIN_F <= temp_f <= GROWTH_TO_F):
+        raise ValueError(
+            f"temperature {temp_f!r} °F is outside HWI Fig. 3.4 fireclay range "
+            f"[{FIRECLAY_MIN_F:g}, {GROWTH_TO_F:g}] °F"
+        )
+    if temp_f == GROWTH_TO_F:
+        return GROWTH_IN_PER_FT
+    idx = bisect_right(_FIRECLAY_TEMPS_F, temp_f) - 1
+    t0, t1 = _FIRECLAY_TEMPS_F[idx], _FIRECLAY_TEMPS_F[idx + 1]
+    g0, g1 = _FIRECLAY_IN_PER_FT[idx], _FIRECLAY_IN_PER_FT[idx + 1]
+    return g0 + (g1 - g0) * (temp_f - t0) / (t1 - t0)
+
+
 LEFT_OPEN = 0.5
 """Of the growth, the share to leave open: the joints take the rest (Bhatia [M2] p.29)."""
 NO_JOINT_IN = 48.0
@@ -117,11 +165,11 @@ def expansion(kiln: Kiln, frame_kind: str) -> tuple[list[Step], list[Finding]]:
     info findings (refractory-movement-and-mortar.md §4.1). Round kilns and catenaries aren't
     covered: no source here places joints in a ring or along a catenary."""
     from kilndesigner.frame import NO_FRAME
-    from kilndesigner.heatloss import top_temperature
+    from kilndesigner.thermal_bridge import hot_face_temperature
 
     if kiln.chamber.shape != "box" or kiln.roof.type == "catenary_arch":
         return [], []
-    top_f = si(top_temperature(kiln)[0], "degF")
+    top_f = si(Q_(hot_face_temperature(kiln), "K"), "degF")
     framed = frame_kind != NO_FRAME
     steps: list[Step] = []
     findings: list[Finding] = []
@@ -225,9 +273,9 @@ def ifb_notes(kiln: Kiln) -> list[Step]:
     may shrink and open its joints in long service near its rating. No source says how near, so
     the margin is shown, not judged."""
     from kilndesigner.castable import resolve_material
-    from kilndesigner.heatloss import top_temperature
+    from kilndesigner.thermal_bridge import hot_face_temperature
 
-    top_f = si(top_temperature(kiln)[0], "degF")
+    top_f = si(Q_(hot_face_temperature(kiln), "K"), "degF")
     seen: dict[str, list[str]] = {}
     for face in ("floor", "left", "right", "front", "back", "roof"):
         layers = kiln.lining.for_face(face, door_face=kiln.door_face)  # type: ignore[arg-type]
