@@ -9,12 +9,14 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+import yaml
 from pydantic import ValidationError
 
 from kilndesigner import Kiln, load_design
 from kilndesigner.build import DRAWINGS, build_design
 from kilndesigner.castable import CastableError
 from kilndesigner.compare import COMPARED, comparison_rows
+from kilndesigner.design2 import load as load_design2
 from kilndesigner.library import UnknownEntryError
 from kilndesigner.report import Report, design_report
 from kilndesigner.results import write_run
@@ -23,6 +25,7 @@ from kilndesigner.simulation import simulate as simulate_firing
 from kilndesigner.slow import SlowFiring, slow_firing
 from kilndesigner.target import TargetFiring, solve_target
 from kilndesigner.units import UnitError, parse_quantity, si
+from kilndesigner.v2 import KilnSpec, V2Report, design_spec, from_design
 
 app = typer.Typer(no_args_is_help=True, help="Design kilns from YAML design files.")
 
@@ -328,3 +331,101 @@ def build(
     )
     if result.report.errors:
         raise typer.Exit(code=1)
+
+
+def _load_v2(path: Path) -> KilnSpec:
+    try:
+        design = load_design2(path)
+        return from_design(design)
+    except (yaml.YAMLError, ValidationError, ValueError) as e:
+        typer.echo(f"{path}: the design is not valid\n{e}", err=True)
+        raise typer.Exit(code=2) from e
+
+
+def _stand_label(value: bool | None) -> str:
+    if value is None:
+        return "not modelled"
+    return "stands" if value else "fails"
+
+
+def _format_metrics(numbers: dict[str, float], units: dict[str, str]) -> list[str]:
+    lines: list[str] = []
+    for key, value in numbers.items():
+        unit = units.get(key, "")
+        suffix = f" {unit}" if unit else ""
+        lines.append(f"    {key}: {value:.4g}{suffix}")
+    return lines
+
+
+def v2_summary(report: V2Report) -> str:
+    """Format a human-readable summary of a ``V2Report`` (ADR 0009 / ADR 0018)."""
+    lines = [f"{report.name} ({report.id}, mode={report.mode})"]
+    if report.statics is None:
+        lines.append("  Statics:  not modelled")
+    else:
+        stands = (
+            ", ".join(
+                f"{state}: {_stand_label(val)}" for state, val in report.statics.stands.items()
+            )
+            or "none"
+        )
+        lines.append(f"  Statics ({report.statics.kind}): {stands}")
+        lines.extend(_format_metrics(report.statics.numbers, report.statics.units))
+    if report.heat is None:
+        lines.append("  Heat:     not modelled")
+    else:
+        lines.append(f"  Heat ({report.heat.kind}): {report.heat.message}")
+        lines.extend(_format_metrics(report.heat.numbers, report.heat.units))
+    lines.append(f"  Steps (provenance): {len(report.steps)}")
+    if report.missing:
+        lines.append(f"  Missing ({len(report.missing)}):")
+        lines.extend(f"    {item.path}: {item.reason}" for item in report.missing)
+    else:
+        lines.append("  Missing:  none")
+    return "\n".join(lines)
+
+
+@app.command("v2-check")
+def v2_check(design: DesignPath) -> None:
+    """Check an ADR 0018 (design2) YAML file and report its resolved KilnSpec."""
+    spec = _load_v2(design)
+    chambers = ", ".join(c.name for c in spec.chambers) or "none"
+    roofs = ", ".join(r.name for r in spec.roofs) or "none"
+    fuels = ", ".join(f.name for f in spec.fuels) or "none"
+    typer.echo(f"{design}: {spec.name} ({spec.id}) is valid")
+    typer.echo(f"  Chambers: {chambers}")
+    typer.echo(f"  Roofs:    {roofs}")
+    typer.echo(f"  Fuels:    {fuels}")
+    if spec.missing:
+        typer.echo(f"  Missing ({len(spec.missing)}):")
+        for item in spec.missing:
+            typer.echo(f"    {item.path}: {item.reason}")
+    else:
+        typer.echo("  Missing:  none")
+
+
+@app.command("v2-design")
+def v2_design(
+    design: DesignPath,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print the full V2Report as JSON")
+    ] = False,
+    out: Annotated[
+        Path | None, typer.Option(help="Folder in which to write v2-report.json")
+    ] = None,
+) -> None:
+    """Run engine v2 statics and heat on an ADR 0018 (design2) YAML file."""
+    spec = _load_v2(design)
+    report = design_spec(spec)
+    payload = json.dumps(report.to_dict(), indent=2)
+    written_path: Path | None = None
+    if out is not None:
+        out.mkdir(parents=True, exist_ok=True)
+        written_path = out / "v2-report.json"
+        written_path.write_text(payload, encoding="utf-8")
+    if as_json:
+        typer.echo(payload)
+        return
+    typer.echo(v2_summary(report))
+    if written_path is not None:
+        typer.echo(f"Wrote {written_path}")

@@ -25,6 +25,7 @@ from pydantic import ValidationError
 from kilndesigner import Kiln
 from kilndesigner.castable import CastableError
 from kilndesigner.compare import COMPARED, comparison_rows
+from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.designfile import dump_design, parse_design
 from kilndesigner.library import UnknownEntryError, alloys, material, materials
 from kilndesigner.report import ENGINE_VERSION, Report, design_report
@@ -33,6 +34,7 @@ from kilndesigner.simulation import SimulationError
 from kilndesigner.simulation import simulate as simulate_firing_run
 from kilndesigner.templates import Template, templates
 from kilndesigner.units import UnitError, parse_quantity, si
+from kilndesigner.v2 import KilnSpec, design_spec, from_design
 from kilndesigner.working import Step
 
 Fuel = Literal["electric", "gas", "hybrid", "wood", "coal", "oil"]
@@ -202,6 +204,94 @@ def build_design(design: str) -> dict[str, Any]:
     except RESULT_ERRORS as e:
         raise ToolError(str(e)) from e
     return report.model_dump(mode="json", exclude_none=True)
+
+
+def _design2_folder() -> Path | None:
+    folder = _examples_folder()
+    if folder is None:
+        return None
+    d2 = folder / "design2"
+    return d2 if d2.is_dir() else None
+
+
+@mcp.tool(annotations=READ_ONLY)
+def list_design2_examples() -> dict[str, Any]:
+    """The ADR 0018 (design2) example designs in ``examples/design2/``."""
+    d2 = _design2_folder()
+    if d2 is None:
+        return {
+            "examples": [],
+            "note": "No examples/design2 folder here (set KILNDESIGNER_EXAMPLES).",
+        }
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    out: list[dict[str, str]] = []
+    for path in sorted(d2.glob("*.yaml")):
+        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=loader)
+        title = raw.get("name") if isinstance(raw, dict) else None
+        out.append({"name": path.stem, "kiln": title if isinstance(title, str) else path.stem})
+    return {"examples": out}
+
+
+def _design2_example(name: str) -> str:
+    d2 = _design2_folder()
+    if d2 is not None:
+        root = d2.resolve()
+        path = (root / f"{name}.yaml").resolve()
+        if path.is_relative_to(root) and path.is_file():
+            return path.read_text(encoding="utf-8")
+    raise ToolError(f"No design2 example {name!r}; list_design2_examples gives the names.")
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_design2_example(name: str) -> dict[str, Any]:
+    """An ADR 0018 (design2) example's YAML source, by the name ``list_design2_examples`` gives."""
+    return {"name": name, "design": _design2_example(name)}
+
+
+@mcp.tool(annotations=READ_ONLY)
+def validate_design2(design: str) -> dict[str, Any]:
+    """Check that an ADR 0018 (design2) YAML file is valid and return its resolved KilnSpec
+    summary (id, name, chambers, roofs, fuels, missing) or validation errors."""
+    try:
+        spec = from_design(parse_design2(design))
+    except yaml.YAMLError as e:
+        return {"valid": False, "errors": [f"not valid YAML: {e}"]}
+    except ValidationError as e:
+        errors = [
+            f"{'.'.join(str(p) for p in err['loc']) or '(design)'}: {err['msg']}"
+            for err in e.errors()
+        ]
+        return {"valid": False, "errors": errors}
+    except ValueError as e:
+        return {"valid": False, "errors": [str(e)]}
+    return {
+        "valid": True,
+        "id": spec.id,
+        "name": spec.name,
+        "chambers": [c.name for c in spec.chambers],
+        "roofs": [r.name for r in spec.roofs],
+        "fuels": [f.name for f in spec.fuels],
+        "missing": [{"path": m.path, "reason": m.reason} for m in spec.missing],
+    }
+
+
+def _parse_v2(design: str) -> KilnSpec:
+    try:
+        return from_design(parse_design2(design))
+    except yaml.YAMLError as e:
+        raise ToolError(f"The design is not valid YAML: {e}") from e
+    except ValidationError as e:
+        raise ToolError(f"The design is not valid:\n{e}") from e
+    except ValueError as e:
+        raise ToolError(f"The design is not valid: {e}") from e
+
+
+@mcp.tool(annotations=READ_ONLY)
+def analyze_design2(design: str) -> dict[str, Any]:
+    """Run engine v2 statics and heat on a valid ADR 0018 (design2) YAML file and return the
+    unified V2Report (SI units, provenance steps, and explicit missing items)."""
+    spec = _parse_v2(design)
+    return design_spec(spec).to_dict()
 
 
 @mcp.tool(annotations=READ_ONLY)
