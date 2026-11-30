@@ -28,6 +28,7 @@ dev = [
     # A second, independent implementation of the convection correlations, for the tests only
     "httpx>=0.28",
     "pytest-cov>=7",
+    "pytest-xdist>=3.6",
     "formulas[excel]>=1.2",
     "marimo>=0.17",
 ]
@@ -44,6 +45,7 @@ markers = [
 
 [tool.coverage.run]
 branch = true
+relative_files = true
 source = [
     "kilndesigner",
     "kilndesigner_cli",
