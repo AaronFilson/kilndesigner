@@ -40,6 +40,7 @@ import numpy as np
 
 from kilndesigner.model import Dome, Kiln, OpenTop
 from kilndesigner.units import si
+from kilndesigner.v2.errors import NotModelledError as _BaseNotModelledError
 from kilndesigner.v2.heat.rays import Patch, Region, Zone, face_triangles
 
 MM = 1e-3
@@ -51,7 +52,7 @@ WALLS = ("left", "right", "front", "back")
 type Point = tuple[float, float, float]
 
 
-class NotModelledError(ValueError):
+class NotModelledError(_BaseNotModelledError):
     """A chamber or opening the heat model doesn't take yet."""
 
 

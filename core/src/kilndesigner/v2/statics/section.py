@@ -31,6 +31,7 @@ from typing import Any, Literal
 from kilndesigner.geometry import Part, lining_parts, part_solid
 from kilndesigner.model import Kiln, SprungArch
 from kilndesigner.units import Q_, si
+from kilndesigner.v2.errors import NotModelledError as _BaseNotModelledError
 from kilndesigner.v2.statics import sources
 from kilndesigner.v2.statics.arch import sector
 from kilndesigner.v2.statics.blocks import Block, G, Load, contacts_pairwise
@@ -64,7 +65,7 @@ METHOD = (
 )
 
 
-class NotModelledError(Exception):
+class NotModelledError(_BaseNotModelledError):
     """The section can't be built for this kiln yet: the reason says what is missing."""
 
 
