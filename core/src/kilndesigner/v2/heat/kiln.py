@@ -22,6 +22,7 @@ from kilndesigner.shape import FaceShape
 from kilndesigner.thermal.surface import StillAirSurface
 from kilndesigner.thermal.transient import HeatCapacity, Layer
 from kilndesigner.units import si
+from kilndesigner.v2.errors import NotModelledError as NotModelledError
 from kilndesigner.v2.heat import air as air_mod
 from kilndesigner.v2.heat import chamber as ch
 from kilndesigner.v2.heat import draft as dr
@@ -48,10 +49,6 @@ from kilndesigner.working import Step
 
 NOMINAL = 1558.15  # K: the gas composition the grey gases are taken at (cone 10 at 60 °C/h)
 WALL_FACES = ("left", "right", "front", "back", "floor", "roof")
-
-
-class NotModelledError(ValueError):
-    """What the heat model doesn't take yet, or what the design must say first."""
 
 
 @dataclass(frozen=True)
@@ -420,8 +417,8 @@ def elements_of(
     the firing's top temperature (its cone at its final rate), Kanthal's Ct (the library's
     alloy)."""
     from kilndesigner.cones import cone_temperature
-    from kilndesigner.electric import CONTINUOUS_FRACTION
     from kilndesigner.library import alloy
+    from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION
 
     el = kiln.heat.electric
     assert el is not None
