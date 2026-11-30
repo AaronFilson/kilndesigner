@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 import yaml
@@ -19,13 +20,19 @@ from kilndesigner.compare import COMPARED, comparison_rows
 from kilndesigner.design2 import load as load_design2
 from kilndesigner.library import UnknownEntryError
 from kilndesigner.report import Report, design_report
-from kilndesigner.results import write_run
+from kilndesigner.results import write_run, write_v2_firing
 from kilndesigner.simulation import FiringResult, SimulationError, switch_over_chart
 from kilndesigner.simulation import simulate as simulate_firing
 from kilndesigner.slow import SlowFiring, slow_firing
 from kilndesigner.target import TargetFiring, solve_target
-from kilndesigner.units import UnitError, parse_quantity, si
-from kilndesigner.v2 import KilnSpec, V2Report, design_spec, from_design
+from kilndesigner.units import Quantity, UnitError, parse_quantity, si
+from kilndesigner.v2 import (
+    KilnSpec,
+    V2Report,
+    design_spec,
+    design_spec_with_firing,
+    from_design,
+)
 
 app = typer.Typer(no_args_is_help=True, help="Design kilns from YAML design files.")
 
@@ -59,6 +66,14 @@ def _report(kiln: Kiln, path: Path) -> Report:
 @app.command()
 def check(design: DesignPath) -> None:
     """Check that a design file is valid."""
+    try:
+        raw: Any = yaml.safe_load(design.read_text(encoding="utf-8"))
+    except yaml.YAMLError as e:
+        typer.echo(f"{design}: the design is not valid\n{e}", err=True)
+        raise typer.Exit(code=2) from e
+    if isinstance(raw, dict) and raw.get("schema") == 2:
+        v2_check(design)
+        return
     kiln = _load(design)
     typer.echo(f"{design}: {kiln.name} is valid")
 
@@ -213,10 +228,32 @@ def slow_summary(name: str, s: SlowFiring) -> str:
     return "\n".join(lines)
 
 
+def _parse_time(text: str) -> Quantity:
+    short = re.fullmatch(r"\s*([-+]?\d+(?:\.\d+)?)\s*h\s*", text)
+    return parse_quantity(f"{short.group(1)} hour" if short else text, "[time]")
+
+
 def _hours(text: str) -> float:
     """'4h', '6 hour' or '7 day' as hours."""
-    short = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*h\s*", text)
-    return si(parse_quantity(f"{short.group(1)} hour" if short else text, "[time]"), "hour")
+    return si(_parse_time(text), "hour")
+
+
+def _seconds(text: str) -> float:
+    """'4h', '30 min' or '120 s' as positive finite seconds."""
+    seconds = si(_parse_time(text), "second")
+    if not math.isfinite(seconds) or seconds <= 0.0:
+        raise UnitError(f"{text!r} must be a positive duration")
+    return seconds
+
+
+def _firing_limit_seconds(design: Path, firing_limit: str | None) -> float | None:
+    if firing_limit is None:
+        return None
+    try:
+        return _seconds(firing_limit)
+    except UnitError as e:
+        typer.echo(f"{design}: {e}", err=True)
+        raise typer.Exit(code=2) from e
 
 
 @app.command()
@@ -404,6 +441,14 @@ def v2_check(design: DesignPath) -> None:
         typer.echo("  Missing:  none")
 
 
+def _v2_firing_missing_reason(report: V2Report) -> str:
+    for target in ("heat.firing", "heat"):
+        for item in report.missing:
+            if item.path == target:
+                return item.reason
+    return "transient firing is not modelled for this design"
+
+
 @app.command("v2-design")
 def v2_design(
     design: DesignPath,
@@ -413,10 +458,25 @@ def v2_design(
     out: Annotated[
         Path | None, typer.Option(help="Folder in which to write v2-report.json")
     ] = None,
+    run_firing: Annotated[
+        bool,
+        typer.Option(
+            "--run-firing",
+            help="Run transient v2 DAE firing and feed hot profiles into statics",
+        ),
+    ] = False,
+    firing_limit: Annotated[
+        str | None,
+        typer.Option(
+            "--firing-limit",
+            help="Firing duration cap when running transient firing, e.g. '4h' or '30 min'",
+        ),
+    ] = None,
 ) -> None:
     """Run engine v2 statics and heat on an ADR 0018 (design2) YAML file."""
     spec = _load_v2(design)
-    report = design_spec(spec)
+    limit_s = _firing_limit_seconds(design, firing_limit)
+    report = design_spec(spec, run_firing=run_firing, firing_limit_s=limit_s)
     payload = json.dumps(report.to_dict(), indent=2)
     written_path: Path | None = None
     if out is not None:
@@ -429,3 +489,29 @@ def v2_design(
     typer.echo(v2_summary(report))
     if written_path is not None:
         typer.echo(f"Wrote {written_path}")
+
+
+@app.command("v2-simulate")
+def v2_simulate(
+    design: DesignPath,
+    out: Annotated[Path, typer.Option(help="Folder for the v2 firing and Parquet results")] = Path(
+        "out/firing"
+    ),
+    firing_limit: Annotated[
+        str | None,
+        typer.Option("--firing-limit", help="Firing duration cap, e.g. '4h' or '30 min'"),
+    ] = None,
+) -> None:
+    """Run transient v2 DAE firing on an ADR 0018 (design2) YAML file and write Parquet results."""
+    spec = _load_v2(design)
+    limit_s = _firing_limit_seconds(design, firing_limit)
+    report, firing = design_spec_with_firing(spec, run_firing=True, firing_limit_s=limit_s)
+    out.mkdir(parents=True, exist_ok=True)
+    report_path = out / "v2-report.json"
+    report_path.write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
+    if firing is None:
+        typer.echo(f"{design}: {_v2_firing_missing_reason(report)}", err=True)
+        raise typer.Exit(code=2)
+    written = write_v2_firing(firing, out, run_id=design.stem)
+    typer.echo(v2_summary(report))
+    typer.echo("Wrote " + ", ".join(str(p) for p in [report_path, *written]))
