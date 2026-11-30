@@ -16,8 +16,6 @@ reduction starts (about 900 °C; Kanthal allows A-1 and APM 1050 °C in CO- and 
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
-
 from kilndesigner.combustion import (
     OXIDATION_O2,
     PROPANE_HHV_BTU_PER_GAL,
@@ -30,6 +28,7 @@ from kilndesigner.combustion import (
 )
 from kilndesigner.gas_checks import elements_in_reduction
 from kilndesigner.heatloss import heat_loss, top_temperature
+from kilndesigner.hybrid_types import CostPoint, HybridAnalysis
 from kilndesigner.library import alloy
 from kilndesigner.model import Kiln
 from kilndesigner.numeric import find_root
@@ -43,32 +42,6 @@ REDUCTION_SOURCE = (
     "combustion-and-masonry.md §8 [S66]"
 )
 WIRE_IN_REDUCTION = "electric-and-thermal.md §1.4, §1.5 [S9]"
-
-
-class CostPoint(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    temperature_f: float
-    temperature_c: float
-    electric_per_kwh: float
-    propane_per_kwh: float
-    propane_reducing_per_kwh: float | None
-    element_surplus_kw: float
-
-
-class HybridAnalysis(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    element_power: str
-    electric_ceiling: str
-    electric_ceiling_c: float
-    cost_crossover: str | None
-    switch_over: str
-    switch_over_c: float
-    switch_over_reason: str
-    points: list[CostPoint]
-    working: list[Step]
-    findings: list[Finding]
 
 
 def propane_cost_per_kwh(price_per_gal: float, t_flue_k: float, air_ratio: float) -> float:
@@ -292,4 +265,4 @@ def analyse_hybrid(kiln: Kiln, element_watts: float) -> HybridAnalysis:
     )
 
 
-__all__ = ["HybridAnalysis", "Quantity", "analyse_hybrid", "propane_cost_per_kwh"]
+__all__ = ["CostPoint", "HybridAnalysis", "Quantity", "analyse_hybrid", "propane_cost_per_kwh"]
