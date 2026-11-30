@@ -1,14 +1,16 @@
-"""Parallel 52-kiln scoreboard for ``design2`` -> ``v2`` heat & statics adapters."""
+"""Parallel 52-kiln scoreboard for ``design2`` -> ``v2`` adapters."""
 
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
 import json
+import math
 import os
 import time
 from collections import Counter
 from dataclasses import asdict, dataclass
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -18,10 +20,27 @@ ROOT = Path(__file__).resolve().parents[1]
 DESIGN2_DIR = ROOT / "examples" / "design2"
 OLSEN_DIR = ROOT / "examples" / "olsen"
 
+DEFAULT_STAGES: tuple[str, ...] = (
+    "spec",
+    "statics",
+    "heat-geom",
+    "statics-spec",
+    "heat-spec",
+    "setting-spec",
+    "draft-path-spec",
+)
+
 # Must be set before importing numpy/scipy/trimesh in spawned workers
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
+
+
+@cache
+def _wood_products() -> Any:
+    from kilndesigner.v2.heat import gas
+
+    return gas.products(gas.wood(0.12, 19.0e6), 1.0, 293.15)
 
 
 @dataclass(frozen=True)
@@ -72,11 +91,11 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
     v1_path = OLSEN_DIR / f"{kid}.yaml"
     if "statics" in stages:
         from kilndesigner.designfile import load_design
-        from kilndesigner.v2 import statics as st_mod
+        from kilndesigner.v2.statics import kiln as st_kiln
         from kilndesigner.v2.statics.kiln import statics
 
         t0 = time.perf_counter()
-        spec_fn = getattr(st_mod.kiln, "statics_spec", None)
+        spec_fn = getattr(st_kiln, "statics_spec", None)
         try:
             if callable(spec_fn):
                 from kilndesigner.v2.spec import load_spec
@@ -125,6 +144,8 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
         from kilndesigner.v2.heat import draft as dr_mod
 
         t0 = time.perf_counter()
+        ch: Any = None
+        pth: Any = None
         try:
             spec_ch = getattr(ch_mod, "chamber_spec", None)
             spec_path = getattr(dr_mod, "spec_path", None)
@@ -140,7 +161,6 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
                         kid, "heat-geom", "REFUSED", "missing v1 file", time.perf_counter() - t0
                     )
                 )
-                ch = pth = None
             else:
                 k = load_design(v1_path)
                 ch = ch_mod.chamber(k, path=True)
@@ -230,6 +250,85 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
                 )
             )
 
+    if "setting-spec" in stages:
+        from kilndesigner.v2.errors import NotModelledError
+        from kilndesigner.v2.heat.setting import load_from_spec
+        from kilndesigner.v2.spec import load_spec
+
+        t0 = time.perf_counter()
+        try:
+            sp = load_spec(design2_path)
+            lo = load_from_spec(sp, end="least")
+            nom = load_from_spec(sp, end="nominal")
+            hi = load_from_spec(sp, end="most")
+            vol = (nom.hi[0] - nom.lo[0]) * (nom.hi[1] - nom.lo[1]) * (nom.hi[2] - nom.lo[2])
+            if not (0.0 < lo.mass < nom.mass < hi.mass) or vol <= 0.0:
+                detail = (
+                    f"invalid band/volume: {lo.mass:.2f}/{nom.mass:.2f}/{hi.mass:.2f}, "
+                    f"vol={vol:.4f}"
+                )
+                out.append(Outcome(kid, "setting-spec", "ERROR", detail, time.perf_counter() - t0))
+            else:
+                detail = (
+                    f"mass={lo.mass:.1f}-{hi.mass:.1f} kg (nom {nom.mass:.1f}), vol={vol:.2f} m^3"
+                )
+                out.append(Outcome(kid, "setting-spec", "PASS", detail, time.perf_counter() - t0))
+        except NotModelledError as exc:
+            out.append(Outcome(kid, "setting-spec", "REFUSED", str(exc), time.perf_counter() - t0))
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid,
+                    "setting-spec",
+                    "ERROR",
+                    f"{type(exc).__name__}: {exc}",
+                    time.perf_counter() - t0,
+                )
+            )
+
+    if "draft-path-spec" in stages:
+        from kilndesigner.v2.errors import NotModelledError
+        from kilndesigner.v2.heat import draft as dr
+        from kilndesigner.v2.heat.from_spec import draft_path_from_spec
+        from kilndesigner.v2.spec import load_spec
+
+        t0 = time.perf_counter()
+        try:
+            path = draft_path_from_spec(load_spec(design2_path))
+            wood = _wood_products()
+            temps = dict.fromkeys(path.zones, 1200.0)
+            flow = dr.draw(path, temps, wood)
+            np_z = dr.neutral_plane(path, temps, flow.air, wood)
+            if flow.air <= 0.0 or np_z is None or not math.isfinite(np_z):
+                detail = (
+                    f"non-positive flow or missing neutral plane (air={flow.air:.4f}, np={np_z})"
+                )
+                out.append(
+                    Outcome(kid, "draft-path-spec", "REFUSED", detail, time.perf_counter() - t0)
+                )
+            else:
+                detail = (
+                    f"zones={len(path.zones)}, elements={len(path.elements)}, "
+                    f"air={flow.air:.3f} kg/s, np={np_z:.2f} m"
+                )
+                out.append(
+                    Outcome(kid, "draft-path-spec", "PASS", detail, time.perf_counter() - t0)
+                )
+        except NotModelledError as exc:
+            out.append(
+                Outcome(kid, "draft-path-spec", "REFUSED", str(exc), time.perf_counter() - t0)
+            )
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid,
+                    "draft-path-spec",
+                    "ERROR",
+                    f"{type(exc).__name__}: {exc}",
+                    time.perf_counter() - t0,
+                )
+            )
+
     return out
 
 
@@ -290,7 +389,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--stage",
-        choices=("spec", "statics", "heat-geom", "statics-spec", "heat-spec", "all"),
+        choices=(*DEFAULT_STAGES, "all"),
         default="all",
         help="Pipeline stage to sweep",
     )
@@ -301,11 +400,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     ns = parser.parse_args(argv)
 
-    stages = (
-        ("spec", "statics", "heat-geom", "statics-spec", "heat-spec")
-        if ns.stage == "all"
-        else (ns.stage,)
-    )
+    stages = DEFAULT_STAGES if ns.stage == "all" else (ns.stage,)
     t0 = time.perf_counter()
     outcomes = run_sweep(stages, workers=ns.workers, kilns=tuple(ns.kiln) if ns.kiln else None)
     elapsed = time.perf_counter() - t0
