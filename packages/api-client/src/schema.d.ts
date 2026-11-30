@@ -359,6 +359,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List V2 Examples
+         * @description List reference kiln IDs and names in ``examples/design2/``.
+         */
+        get: operations["list_v2_examples_api_v2_examples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/examples/{example_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Example
+         * @description Return the YAML source of a reference kiln in ``examples/design2/``.
+         */
+        get: operations["get_v2_example_api_v2_examples__example_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check V2 Design
+         * @description Validate an ADR 0018 (design2) design and return its resolved summary.
+         */
+        post: operations["check_v2_design_api_v2_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/design": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Design V2
+         * @description Validate an ADR 0018 (design2) design and run engine v2 statics and heat.
+         */
+        post: operations["design_v2_api_v2_design_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1533,6 +1613,68 @@ export interface components {
             /** Source */
             source: string;
         };
+        /**
+         * V2CheckResponse
+         * @description Resolved summary of a valid ADR 0018 (design2) design.
+         */
+        V2CheckResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Chambers */
+            chambers: string[];
+            /** Roofs */
+            roofs: string[];
+            /** Fuels */
+            fuels: string[];
+            /** Missing */
+            missing: components["schemas"]["V2MissingField"][];
+        };
+        /**
+         * V2DesignInput
+         * @description An ADR 0018 (design2) design: as YAML (``source``) or a JSON ``document``.
+         */
+        V2DesignInput: {
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
+         * V2ExampleDetail
+         * @description A reference kiln example in ``examples/design2/`` with its YAML source.
+         */
+        V2ExampleDetail: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+        };
+        /**
+         * V2ExampleSummary
+         * @description A reference kiln example in ``examples/design2/``.
+         */
+        V2ExampleSummary: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * V2MissingField
+         * @description A design path whose value is absent or unmodelled.
+         */
+        V2MissingField: {
+            /** Path */
+            path: string;
+            /** Reason */
+            reason: string;
+        };
         /** Version */
         Version: {
             /** Number */
@@ -2279,6 +2421,134 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    list_v2_examples_api_v2_examples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ExampleSummary"][];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_example_api_v2_examples__example_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                example_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ExampleDetail"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    check_v2_design_api_v2_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DesignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2CheckResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    design_v2_api_v2_design_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DesignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
             };
             /** @description The design is not valid */
             422: {

@@ -1,0 +1,596 @@
+# Olsen's two-chamber wood kiln, his unbuilt proposal (Olsen, The Kiln Book, 4th ed., pp.202–206,
+# Fig 8-17), in the design format of ADR 0018: a user's design built on the book's plans, its book
+# values sourced as in reference mode. Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/example-olsen-two-chamber.tsv: each value cites its row. Comments are pointers only;
+# the record is the data.
+schema: 2
+name: Olsen's two-chamber wood kiln (his proposal)
+mode: user
+frame:
+  origin: On the kiln's centre line (y = 0), at the inside face of chamber 1's front wall (x = 0), at chamber 1's
+    floor (z = 0).
+  zero: {x: chamber-1.front, y: chamber-1.y_centre, z: floor-1}
+  front: 'Chamber 1''s end, where its side-stoked firebox runs across it; the draft runs from chamber 1 through the
+    flue hole in the wall between into chamber 2 (Fig 8-17''s DRAFT arrow).'
+  front_is: firing-end
+sources:
+  f817: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide 48" tall 8'' long'}
+  f817-flue: {status: printed, page: p.206, figure: Fig 8-17, printed: FLUE HOLE 15" wide x 20" tall}
+  f817-stoke: {status: printed, page: p.206, figure: Fig 8-17, printed: STOKE HOLE 7" x 7"}
+  f817-pit: {status: printed, page: p.206, figure: Fig 8-17, printed: ASHPIT 15" deep}
+  p202-side: {status: printed, page: p.202, printed: This side-stoke firebox can use long lengths of slab wood that
+      burn on a full-width grate}
+  p202-grate: {status: printed, page: p.202, printed: 'A fast-fire metal grate, 9in. (23cm) tall and the width and depth
+      of the chamber, is used.'}
+  p206-tube: {status: printed, page: p.206, printed: 'after the front chamber has been closed down, I use an extruded
+      air tube the width of the chamber placed under the grate'}
+  p206-pit: {status: printed, page: p.206, printed: a sunken ash-pit area below the inlet flue with the grate area
+      bisecting the inlet flue}
+answers:
+  rule-6: {record: 11-17-26-inputs.md §1, date: 2026-11-17, words: 'Where the part isn''t shown at all, take the large
+      side of Principle 6: ¼ of the chamber''s width, not a ¼–⅕ band.', kind: instruction, about: [chimney.source,
+      chimney.sections.foot.shape, chimney.sections.foot.width, chimney.sections.foot.depth]}
+  stoke-covered: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking.
+      They aren't left open.}
+datums:
+  floor-1:
+    axis: z
+    is: chamber 1's floor
+    at: origin
+    source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the first chamber''s floor line, under the 9" WALL
+        and the FLUE HOLE'}
+  floor-2:
+    axis: z
+    is: chamber 2's floor, over chamber 1's
+    at:
+      from: floor-1
+      by:
+        readings:
+        - {id: vertical, status: scaled, page: p.206, figure: Fig 8-17, against: flue-hole.height, reason: 'the second
+            floor line over the first on the printed 20" flue hole''s scale; the figure''s vertical scale is about 1.4 times
+            its horizontal', least: 14.5 in, most: 14.8 in, nominal: 14.5 in, nominal_why: 'g8-15''s fix: the step 14.5 in
+            on the printed 20"', findings: [g8-15], ledger: [example-olsen-two-chamber#50]}
+        - {id: horizontal, status: scaled, page: p.206, figure: Fig 8-17, against: ['wall-1-2.lining.layers[0].thickness',
+            firebox-2.width], reason: 'the same floor lines on the 9" WALL''s and the 14" firebox''s scales', least: 18.6
+            in, most: 21.4 in, nominal: 20 in, nominal_why: the reviewer's and Phase 1's reading on the horizontal scales,
+          findings: [g8-15], ledger: [example-olsen-two-chamber#51]}
+        question: scale
+    source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: the second chamber's floor line drawn above the first's,
+      findings: [g8-15]}
+  springline-1:
+    axis: z
+    is: chamber 1's springline
+    at:
+      not_given: {kind: not-printed, says: 'the record took the 48 in crown less a 22.9 in rise, 25.1 in; the rise has no
+          basis (the roof''s form isn''t printed), so the springline isn''t given'}
+      source: {status: printed, page: p.206, figure: Fig 8-17, printed: 48" tall, ledger: [example-olsen-two-chamber#5]}
+    source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide 48" tall 8'' long'}
+parts:
+  chamber-1:
+    says: the first chamber, the one Fig 8-17 sizes
+    source: {src: f817, ledger: [example-olsen-two-chamber#66, example-olsen-two-chamber#6]}
+    kind: chamber
+    plan: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the first chamber''s width, height and length printed
+        as a box''s', value: rectangle, ledger: [example-olsen-two-chamber#92]}
+    length: {src: f817, value: 8 ft, faces: inside, ledger: [example-olsen-two-chamber#3]}
+    width: {src: f817, value: 55 in, faces: inside, ledger: [example-olsen-two-chamber#2]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        main: {z: floor-1, z_end: floor-1, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the first
+              chamber''s floor line, level'}}
+      below: {status: inferred, evidence: ['example-olsen-two-chamber#56', 'example-olsen-two-chamber#31'], reason: 'its
+          firebox sunk 18 in below the floor (p.202) and its ash pit in the chamber: the floor is built on the ground',
+        value: ground, ledger: [example-olsen-two-chamber#7]}
+    walls:
+      outer:
+        faces: [front, left, right]
+        z_from: {from: floor-1, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: the chamber's walls from its
+              floor}}
+        z_to:
+          not_given: {kind: not-printed, says: 'the walls'' top isn''t printed: the roof''s form isn''t given'}
+          source: {status: printed, page: p.206, figure: Fig 8-17, printed: 48" tall}
+        not_given: {kind: not-printed, says: 'the book names no brick and no thickness for the walls; the record took 9
+            in of K-26 IFB, Olsen''s anagama''s hot face (pp.25–26) and the wall between''s 9", on no rule the kiln
+            meets (R4-1)', ledger: [example-olsen-two-chamber#14, example-olsen-two-chamber#15]}
+  chamber-2:
+    says: the second chamber, its floor one step up; its sizes aren't printed
+    source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER', reason: 'the first and the second
+        chambers of the proposal (p.206)', ledger: [example-olsen-two-chamber#67, example-olsen-two-chamber#6]}
+    kind: chamber
+    plan:
+      not_given: {kind: not-printed, says: 'the second chamber''s plan isn''t printed'}
+    length:
+      not_given: {kind: not-printed, says: 'Fig 8-17 prints the first chamber''s 8 ft; the record takes the second as
+          the first''s size, on no rule'}
+      ledger: [example-olsen-two-chamber#69]
+    width:
+      not_given: {kind: not-printed, says: 'Fig 8-17 prints the first chamber''s 55 in; the record takes the second as
+          the first''s size, on no rule; p.206 runs its firebox and air tube "the width of the chamber"'}
+      ledger: [example-olsen-two-chamber#68]
+    x_from: {from: wall-1-2.back, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the second chamber
+          behind the 9" WALL'}}
+    y_centre:
+      not_given: {kind: not-printed, says: the second chamber's width and centre line aren't printed}
+      source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide'}
+    floor:
+      stretches:
+        main: {z: floor-2, z_end: floor-2, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the second
+              chamber''s floor line, above the first''s'}}
+      below: {status: inferred, evidence: ['example-olsen-two-chamber#42', 'example-olsen-two-chamber#43'], reason: 'its
+          firebox''s sunken ash pit (p.206): the floor is built on the ground', value: ground, ledger: [example-olsen-two-chamber#7]}
+    walls:
+      outer:
+        faces: [left, right, back]
+        z_from: {from: floor-2, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: the second chamber's walls
+              from its floor}}
+        z_to:
+          not_given: {kind: not-printed, says: the second chamber's height isn't printed}
+          source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide 48" tall 8'' long'}
+        not_given: {kind: not-printed, says: 'the book names no brick and no thickness for the walls'}
+  roof-1:
+    says: chamber 1's roof, 48 in over its floor; its form isn't printed
+    source: {status: inferred, evidence: ['example-olsen-two-chamber#4'], reason: 'the first chamber is 48 in tall
+        (Fig 8-17): it has a roof, its form not printed', ledger: [example-olsen-two-chamber#71]}
+    kind: roof
+    over: [chamber-1]
+    form:
+      not_given: {kind: not-printed, says: 'the roof isn''t printed; the record assumed a vault, on no basis'}
+      ledger: [example-olsen-two-chamber#8]
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'the roof isn''t printed; the record assumed a circular segment, on no
+            basis'}
+        ledger: [example-olsen-two-chamber#9]
+    rise:
+      not_given: {kind: not-printed, says: 'the record took 5 in a foot of the 55 in span, 22.9 in, from p.296''s 4–6 in
+          a foot for chamber kilns'' arches: the roof''s form isn''t printed, so the rule''s arch isn''t this kiln''s to
+          meet, and 5 in/ft is a point chosen inside the printed range (R4-1)'}
+      findings: [g8-12]
+      ledger: [example-olsen-two-chamber#10]
+    z_crown:
+      from: floor-1
+      by: {src: f817, reason: 'the chamber''s 48" tall, taken to the crown: where it runs to isn''t printed', value: 48 in,
+        ledger: [example-olsen-two-chamber#4]}
+    lining:
+      not_given: {kind: not-printed, says: the roof's brick and thickness aren't printed}
+  roof-2:
+    says: chamber 2's roof; its form and height aren't printed
+    source: {status: inferred, evidence: ['example-olsen-two-chamber#67'], reason: 'the second chamber has a roof, its
+        form not printed', ledger: [example-olsen-two-chamber#72]}
+    kind: roof
+    over: [chamber-2]
+    form:
+      not_given: {kind: not-printed, says: 'the roof isn''t printed; the record assumed a vault, on no basis'}
+      ledger: [example-olsen-two-chamber#8]
+    z_crown:
+      not_given: {kind: not-printed, says: 'the printed 48" tall is the first chamber''s; the record takes the second''s
+          crown as the first''s, on no rule'}
+      source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide 48" tall', ledger: [example-olsen-two-chamber#70]}
+    lining:
+      not_given: {kind: not-printed, says: the roof's brick and thickness aren't printed}
+  roofs-held:
+    says: what holds the roofs isn't shown
+    source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'no buttress, earth or steel drawn against the
+        kiln', ledger: [example-olsen-two-chamber#63]}
+    kind: restraint
+    holds: [roof-1, roof-2]
+    by: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'nothing holding the roofs is drawn', value: not-shown,
+      ledger: [example-olsen-two-chamber#63]}
+  wall-1-2:
+    says: the 9 in wall between the chambers, the flue hole at its foot
+    source: {status: printed, page: p.206, figure: Fig 8-17, printed: 9" WALL, ledger: [example-olsen-two-chamber#73]}
+    kind: wall
+    between: [chamber-1, chamber-2]
+    field_sources:
+      between: {status: printed, page: p.206, figure: Fig 8-17, printed: 9" WALL, ledger: [example-olsen-two-chamber#94]}
+    runs: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the 9" WALL standing across the draft between the
+        first chamber and the second', value: across, ledger: [example-olsen-two-chamber#95]}
+    x_face: {from: chamber-1.back, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the first chamber''s
+          8'' ends at the 9" WALL'}}
+    y_from: {from: chamber-1.right, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: the wall across the
+          first chamber's width}}
+    y_to: {from: chamber-1.left, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: the wall across the first
+          chamber's width}}
+    z_foot: {from: floor-1, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: the wall's foot on the first
+          chamber's floor line}}
+    z_top:
+      not_given: {kind: not-printed, says: the wall's top isn't printed}
+      source: {status: printed, page: p.206, figure: Fig 8-17, printed: 9" WALL}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the wall''s brick isn''t named; the record takes the walls'' K-26 IFB, itself
+              on no rule the kiln meets'}
+          ledger: [example-olsen-two-chamber#16]
+        thickness: {status: printed, page: p.206, figure: Fig 8-17, printed: 9" WALL, value: 9 in, ledger: [example-olsen-two-chamber#17]}
+  firebox-1:
+    says: chamber 1's side-stoked firebox, a trough across the chamber's front, burning long slabs on a full-width grate
+    source: {src: p202-side, ledger: [example-olsen-two-chamber#74, example-olsen-two-chamber#19]}
+    kind: firebox
+    fires: [chamber-1]
+    field_sources:
+      fires: {src: p202-side, ledger: [example-olsen-two-chamber#23]}
+      within: {status: printed, page: p.202, printed: The ash pit in the first chamber is 15in. (38cm) deep., ledger: [example-olsen-two-chamber#89]}
+    role: {src: p202-side, value: trough, findings: [g8-13], ledger: [example-olsen-two-chamber#20]}
+    lies: {status: printed, page: p.202, printed: The ash pit in the first chamber is 15in. (38cm) deep., value: inside,
+      findings: [g8-13], ledger: [example-olsen-two-chamber#21]}
+    within: chamber-1
+    axis: {status: printed, page: p.202, printed: that burn on a full-width grate, reason: 'its full-width grate runs across
+        the chamber', value: across, findings: [g8-13], ledger: [example-olsen-two-chamber#22]}
+    stoking:
+      faces:
+        not_given: {kind: not-printed, says: '"This side-stoke firebox" (p.202): stoked from a side, which side isn''t
+            stated', candidates: [[left], [right]]}
+        ledger: [example-olsen-two-chamber#24]
+    length: {src: p202-grate, same_as: chamber-1.width, faces: inside, findings: [g8-13], ledger: [example-olsen-two-chamber#26]}
+    width:
+      not_given: {kind: not-printed, says: 'p.202 gives its grate "the width and depth of the chamber"; the record takes the
+          second firebox''s 14 in, on no rule (the owner''s question oq-93 (c))', candidates: [14 in, 8 ft]}
+      findings: [g8-13]
+      ledger: [example-olsen-two-chamber#25]
+    x_from: {from: chamber-1.front, source: {status: inferred, evidence: ['example-olsen-two-chamber#57', 'example-olsen-two-chamber#22'],
+        reason: 'its air comes along the front wall (p.202), and it runs across chamber 1''s front', findings: [g8-13]}}
+    y_centre: {from: origin, source: {status: inferred, evidence: [firebox-1.length, chamber-1.width], reason: 'its length the chamber''s width (p.202): it runs wall to wall,
+          on the centre line'}}
+    grate:
+      z:
+        from: floor-1
+        by:
+          not_given: {kind: not-printed, says: 'p.202 puts the side firebox "18in. (46cm) below the floor of the first
+              chamber" without saying whether to its grate or to its floor (oq-93 (a)), and the firebox''s height over its
+              grate isn''t printed'}
+      z_face:
+        not_given: {kind: not-printed, says: which face of the bars the 15 in pit is measured from isn't printed}
+      length: {src: p202-grate, same_as: chamber-1.width, faces: inside, findings: [g8-13], ledger: [example-olsen-two-chamber#28]}
+      width:
+        not_given: {kind: not-printed, says: 'p.202 gives the grate "the width and depth of the chamber"; the record takes
+            the firebox''s 14 in, on no rule (oq-93 (c))', candidates: [14 in, 8 ft]}
+        findings: [g8-13]
+        ledger: [example-olsen-two-chamber#27]
+      bars:
+        gap:
+          readings:
+          - {id: text, taken: true, status: assumed, borrowed: {kiln: fast-fire, path: firebox-front.grate.bars.gap, value: 0.75
+                in, why: 'p.202 uses "A fast-fire metal grate": the fast-fire''s welded bars, ¾ in clear (p.204, Fig 8-13)'},
+            reason: 'the text''s fast-fire metal grate (p.202, p.204)', value: 0.75 in, faces: clear, findings: [g8-adv-1],
+            ledger: [example-olsen-two-chamber#29]}
+          - id: photo
+            not_given: {kind: drawn-unsized, says: 'Fig 8-9''s photo, captioned as this firebox''s bars (p.203), shows
+                refractory-looking bars about a bar''s width apart, not sized'}
+            findings: [g8-adv-1, g8-16]
+            ledger: [example-olsen-two-chamber#30]
+          question: grate-bars
+        material:
+          readings:
+          - {id: text, taken: true, src: p202-grate, value: metal, ledger: [example-olsen-two-chamber#93]}
+          - id: photo
+            not_given: {kind: not-printed, says: 'Fig 8-9''s photo shows refractory-looking bars, their material not
+                printed'}
+          question: grate-bars
+    ash_pit:
+      z_floor:
+        from: firebox-1.grate.z
+        by:
+          readings:
+          - {id: from-grate, taken: true, status: printed, page: p.202, printed: The ash pit in the first chamber is 15in.
+              (38cm) deep., reason: 'taken from the grate down: its datum isn''t printed', value: -15 in, findings: [g8-19],
+            ledger: [example-olsen-two-chamber#31]}
+          - {id: grate-on-floor-text, status: printed, page: p.202, printed: 'A fast-fire metal grate, 9in. (23cm) tall',
+            reason: 'the 15 in measured up from the pit''s floor, the grate standing on it: its floor 9 in under the bars',
+            value: -9 in, findings: [g8-19], ledger: [example-olsen-two-chamber#58]}
+          - {id: grate-on-floor-figure, status: printed, page: p.204, figure: Fig 8-13, printed: 7-8", reason: 'the same,
+              with Fig 8-13''s grate, 7–8 in from the rods'' tops to the legs'' feet', least: -8 in, most: -7 in, basis: printed-range,
+            findings: [g8-19], ledger: [example-olsen-two-chamber#59]}
+          question: first-pit
+    roof:
+      form: {status: printed, page: p.202, printed: The ash pit in the first chamber, reason: 'a trough inside the first
+          chamber, under the chamber''s own roof', value: chamber-roof, ledger: [example-olsen-two-chamber#80]}
+      under: roof-1
+    walls:
+      all:
+        faces: [all]
+        not_given: {kind: not-printed, says: the firebox's walls aren't printed}
+  front-air:
+    says: the first firebox's air, along the front wall, the primary air while the space under the stoke hole is closed
+    source: {status: printed, page: p.202, printed: 'When stoking, the space below the stoke hole is closed, allowing air
+        along the front wall to be the primary air source.', ledger: [example-olsen-two-chamber#79]}
+    kind: opening
+    role: {status: printed, page: p.202, printed: allowing air along the front wall to be the primary air source, value: air-inlet,
+      ledger: [example-olsen-two-chamber#107]}
+    in: {part: chamber-1, face: front, source: {status: printed, page: p.202, printed: air along the front wall, ledger: [
+          example-olsen-two-chamber#57]}}
+    joins: [outside, chamber-1]
+    shape:
+      not_given: {kind: not-printed}
+    width:
+      not_given: {kind: not-printed, says: the front air's openings aren't sized}
+    height:
+      not_given: {kind: not-printed}
+    count:
+      not_given: {kind: not-printed, says: how many openings carry the front air isn't printed}
+  firebox-2:
+    says: chamber 2's firebox, across the chamber behind the wall between, its grate bisecting the flue hole over a sunken
+      ash pit
+    source: {status: printed, page: p.206, printed: a sunken ash-pit area below the inlet flue with the grate area bisecting
+        the inlet flue, ledger: [example-olsen-two-chamber#75, example-olsen-two-chamber#33]}
+    kind: firebox
+    fires: [chamber-2]
+    field_sources:
+      fires: {src: p206-pit, reason: 'the second chamber''s own firebox (p.206, Fig 8-17)', findings: [g8-11], ledger: [
+          example-olsen-two-chamber#34]}
+      within: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the second chamber''s firebox on the far side of the
+          9" WALL', ledger: [example-olsen-two-chamber#90]}
+    role: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the second chamber''s firebox across the chamber behind
+        the 9" WALL, its sunken ash pit under the flue hole', value: trough, findings: [g8-11], ledger: [example-olsen-two-chamber#86]}
+    lies: {src: p206-pit, reason: 'the second chamber''s in-chamber firebox, behind the 9" WALL (Fig 8-17)', value: inside,
+      findings: [g8-11], ledger: [example-olsen-two-chamber#35]}
+    within: chamber-2
+    axis: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'its printed 14" along the draft, across its side mouth;
+        it runs across the chamber', value: across, findings: [g8-11], ledger: [example-olsen-two-chamber#87]}
+    stoking:
+      faces:
+        not_given: {kind: not-printed, says: 'its stoke hole is on a side (p.206, Fig 8-17); which side isn''t stated',
+          candidates: [[left], [right]]}
+        ledger: [example-olsen-two-chamber#36]
+    length:
+      not_given: {kind: not-printed, says: 'the firebox and its air tube run "the width of the chamber" (p.206), the
+          second chamber''s, which isn''t printed; the record took the first''s 55 in'}
+      ledger: [example-olsen-two-chamber#38]
+    width: {status: printed, page: p.206, figure: Fig 8-17, printed: 14", reason: 'along the draft, across its side mouth',
+      value: 14 in, faces: inside, findings: [g8-11], ledger: [example-olsen-two-chamber#37]}
+    x_from: {from: chamber-2.front, source: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the firebox right behind
+          the 9" WALL, the FLUE HOLE opening into it', findings: [g8-14]}}
+    y_centre: {from: chamber-2.y_centre, source: {status: inferred, evidence: [firebox-2.length, chamber-2.width], reason: 'its length the chamber''s width: it runs wall to
+          wall, on the chamber''s centre line'}}
+    grate:
+      z:
+        from: flue-hole.z
+        by:
+          derive:
+            expr: h / 2
+            inputs: {h: flue-hole.height}
+            rule: the grate bisecting the flue hole, half its 20 in over its foot
+          findings: [g8-14]
+          ledger: [example-olsen-two-chamber#54]
+      z_face:
+        not_given: {kind: not-printed, says: 'which face of the bars the dashed line halving the flue hole marks isn''t
+            printed'}
+      length:
+        not_given: {kind: not-printed, says: 'p.206 gives "the grate area"; the record takes the firebox''s 14 × 55 in, on
+            no rule'}
+        ledger: [example-olsen-two-chamber#40]
+      width:
+        not_given: {kind: not-printed, says: 'p.206 gives "the grate area"; the record takes the firebox''s 14 in, on no
+            rule'}
+        ledger: [example-olsen-two-chamber#39]
+      bars:
+        gap: {status: printed, page: p.206, figure: Fig 8-17, printed: GRATE BARS 3/4" apart, value: 0.75 in, faces: clear,
+          ledger: [example-olsen-two-chamber#41]}
+    ash_pit:
+      z_floor:
+        from: firebox-2.grate.z
+        by:
+          readings:
+          - {id: vertical, src: f817-pit, reason: 'from the grate down: the vertical scale''s reading, on which the printed
+              15" from the grate is 15.0 in', value: -15 in, findings: [g8-15, g8-14], ledger: [example-olsen-two-chamber#42]}
+          - {id: horizontal, from: floor-2, src: f817-pit, reason: 'from the second chamber''s floor line: the horizontal
+              scales'' reading', value: -15 in, findings: [g8-15, g8-14], ledger: [example-olsen-two-chamber#43]}
+          question: scale
+    roof:
+      form: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the firebox inside the second chamber, under its roof',
+        value: chamber-roof, ledger: [example-olsen-two-chamber#81]}
+      under: roof-2
+    walls:
+      all:
+        faces: [all]
+        not_given: {kind: not-printed, says: the firebox's walls aren't printed}
+  flue-hole:
+    says: 'the flue hole in the 9 in wall, carrying the first chamber''s gases into the second, its grate halving it'
+    source: {src: f817-flue, ledger: [example-olsen-two-chamber#76]}
+    kind: opening
+    field_sources:
+      joins: {src: f817-flue, findings: [g8-14], ledger: [example-olsen-two-chamber#88]}
+    role: {status: printed, page: p.206, printed: a sunken ash-pit area below the inlet flue, value: inlet-flue, findings: [
+        g8-14], ledger: [example-olsen-two-chamber#91]}
+    in: {part: wall-1-2, face: back, source: {src: f817-flue, findings: [g8-14]}}
+    joins: [chamber-1, chamber-2]
+    shape:
+      not_given: {kind: not-printed}
+    width: {src: f817-flue, value: 15 in, faces: clear, findings: [g8-14], ledger: [example-olsen-two-chamber#44]}
+    height: {src: f817-flue, value: 20 in, faces: clear, findings: [g8-14], ledger: [example-olsen-two-chamber#45]}
+    count: {src: f817-flue, value: 1, ledger: [example-olsen-two-chamber#96]}
+    z_point: {status: drawing, page: p.206, figure: Fig 8-17, drawn: 'the flue hole''s foot, under the second chamber''s
+        floor line', value: foot, ledger: [example-olsen-two-chamber#97]}
+    y:
+      not_given: {kind: not-printed, says: 'where across the wall the hole stands isn''t printed (Fig 8-17 is a section)'}
+      source: {src: f817-flue}
+    z:
+      from: floor-2
+      by:
+        readings:
+        - {id: vertical, status: scaled, page: p.206, figure: Fig 8-17, against: flue-hole.height, spread: '6.7–6.8 in on
+            the printed 20" (the blind reader, Phase 1 and the adversary)', reason: 'the hole''s foot under the second floor
+            on the vertical scale', value: -6.75 in, findings: [g8-14], ledger: [example-olsen-two-chamber#52]}
+        - {id: horizontal, status: scaled, page: p.206, figure: Fig 8-17, against: ['wall-1-2.lining.layers[0].thickness', firebox-2.width],
+          reason: 'the same foot on the 9" and the 14" (Phase 1 read 8.7–10.0 in)', least: -9.7 in, most: -8.7 in, findings: [
+            g8-14], ledger: [example-olsen-two-chamber#53]}
+        question: scale
+  stoke-hole-2:
+    says: the second firebox's stoke hole, in its side
+    source: {src: f817-stoke, ledger: [example-olsen-two-chamber#77]}
+    kind: opening
+    role: {src: f817-stoke, value: stoke-hole, ledger: [example-olsen-two-chamber#98]}
+    in:
+      part: firebox-2
+      face:
+        not_given: {kind: not-printed, says: the stoke hole is in the firebox's side; which side isn't stated, candidates: [
+            left, right], ledger: [example-olsen-two-chamber#36]}
+      source: {src: f817-stoke}
+    joins: [outside, firebox-2]
+    shape: {src: f817-stoke, value: rectangle, ledger: [example-olsen-two-chamber#99]}
+    width: {src: f817-stoke, value: 7 in, faces: clear, ledger: [example-olsen-two-chamber#46]}
+    height: {src: f817-stoke, value: 7 in, faces: clear, ledger: [example-olsen-two-chamber#47]}
+    count: {src: f817-stoke, value: 1, ledger: [example-olsen-two-chamber#100]}
+    behaviour: {status: owner, owner: stoke-covered, value: covered-after-stoking, ledger: [example-olsen-two-chamber#101]}
+  air-tube:
+    says: an extruded air tube the width of the chamber under the second grate, for the second chamber's air once the
+      front chamber is closed down
+    source: {src: p206-tube, ledger: [example-olsen-two-chamber#78]}
+    kind: flue
+    form: {src: p206-tube, value: tube, ledger: [example-olsen-two-chamber#102]}
+    joins: [outside, firebox-2]
+    field_sources:
+      joins: {status: printed, page: p.206, printed: is controlled by a shutter on the tube outside the kiln, ledger: [
+          example-olsen-two-chamber#103]}
+    within: firebox-2
+    axis: {src: p206-tube, reason: 'across the kiln, the width of the chamber', value: y, ledger: [example-olsen-two-chamber#104]}
+    diameter: {status: printed, page: p.206, printed: a 5 in (12.5 cm) extruded square tube, reason: 'its bore or its
+        outside isn''t said', value: 5 in, faces: not-stated, ledger: [example-olsen-two-chamber#55]}
+    length:
+      not_given: {kind: not-printed, says: '"the width of the chamber" (p.206), the second chamber''s, which isn''t
+          printed'}
+      ledger: [example-olsen-two-chamber#105]
+  chimney:
+    says: no chimney is printed; its section by the owner's rule for a part not shown
+    source: {status: assumed, owner: rule-6, reason: 'no chimney or exit flue is given; the owner''s rule for a part not shown
+        sizes its section', ledger: [example-olsen-two-chamber#82]}
+    kind: chimney
+    stands:
+      not_given: {kind: not-printed, says: no chimney or exit flue is given}
+      ledger: [example-olsen-two-chamber#62]
+    x_centre:
+      not_given: {kind: not-printed, says: no chimney is given}
+      source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide'}
+    y_centre:
+      not_given: {kind: not-printed, says: no chimney is given}
+      source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide'}
+    z_foot:
+      not_given: {kind: not-printed, says: no chimney is given}
+      source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide'}
+    height:
+      not_given: {kind: not-printed, says: no chimney is given}
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-printed, says: no chimney is given}
+          source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide'}
+        shape: {status: assumed, owner: rule-6, reason: 'Principle 6 sizes a square flue: ¼ of the width each way', value: rectangle,
+          ledger: [example-olsen-two-chamber#85]}
+        width: {status: assumed, owner: rule-6, reason: 'Principle 6''s large side, ¼ of the chamber''s width (pp.79–80), on
+            the first chamber''s printed 55 in', derive: {expr: w / 4, inputs: {w: chamber-1.width}, rule: '¼ of the chamber''s
+              width'}, faces: inside, ledger: [example-olsen-two-chamber#83]}
+        depth: {status: assumed, owner: rule-6, reason: 'Principle 6''s large side, a square', derive: {expr: w / 4, inputs: {
+              w: chamber-1.width}, rule: '¼ of the chamber''s width'}, faces: inside, ledger: [example-olsen-two-chamber#84]}
+    walls:
+      all:
+        faces: [all]
+        not_given: {kind: not-printed, says: no chimney is given}
+  wood:
+    says: wood, long lengths of slab wood in the first firebox
+    source: {src: p202-side, ledger: [example-olsen-two-chamber#18]}
+    kind: fuel
+    fuel: {src: p202-side, value: wood, ledger: [example-olsen-two-chamber#18]}
+    burns_in: [firebox-1, firebox-2]
+    form: {src: p202-side, value: long lengths of slab wood, ledger: [example-olsen-two-chamber#106]}
+firing:
+  draft:
+    not_given: {kind: not-printed, says: 'the draft isn''t stated (p.202); Fig 8-17''s DRAFT arrow runs from the first
+        chamber through the flue hole into the second; the record assumed a cross-draft, on no basis', ledger: [example-olsen-two-chamber#48]}
+  atmosphere:
+    not_given: {kind: not-printed, says: the pages give no atmosphere}
+  targets:
+    top:
+      zone: kiln
+      cone:
+        not_given: {kind: not-printed, says: 'the book prints no cone for this design; the record borrowed Hollyweird''s
+            cone 11-plus (p.117), which the book doesn''t say is fired alike (A6)'}
+        findings: [g8-17]
+        ledger: [example-olsen-two-chamber#1]
+questions:
+  scale:
+    ask: 'Olsen''s two-chamber design, Fig 8-17 (p.206), is drawn with its vertical scale about 1.4 times its horizontal.
+      Which governs the vertical step between the chambers'' floors: the printed 20" flue hole (step 14½ in, the hole''s
+      foot 6¾ in under the second floor, the 15" ash pit measured from the grate), or the 9" wall and the 14" firebox
+      (step 18½–21½ in, the foot 8¾–10 in under the second floor, the 15" ash pit measured from the second floor)?'
+    chooses: ['floor-2.at#vertical', 'floor-2.at#horizontal', 'flue-hole.z#vertical', 'flue-hole.z#horizontal', 'firebox-2.ash_pit.z_floor#vertical',
+      'firebox-2.ash_pit.z_floor#horizontal']
+    meanwhile: none taken
+    record: the owner's copy (oq-92)
+    findings: [g8-15, g8-14]
+  first-pit:
+    ask: 'p.202''s "The ash pit in the first chamber is 15in. (38cm) deep" gives no datum: is the 15 in measured from the
+      grate down, or from the floor the grate stands on (a grate 9 in tall by the text, 7–8 in by Fig 8-13)? And is p.202''s
+      "18in. (46cm) below the floor of the first chamber" to the grate or to the firebox''s floor?'
+    chooses: ['firebox-1.ash_pit.z_floor#from-grate', 'firebox-1.ash_pit.z_floor#grate-on-floor-text', 'firebox-1.ash_pit.z_floor#grate-on-floor-figure']
+    meanwhile: from the grate down
+    record: the owner's copy (oq-93 (a), (b))
+    findings: [g8-19, g8-13]
+  first-grate:
+    ask: 'p.202 gives the first firebox''s grate "the width and depth of the chamber": is it as deep as the chamber (8 ft
+      along the draft), or a 14 in trough like the second firebox''s, as the record assumed?'
+    meanwhile: not given
+    record: the owner's copy (oq-93 (c))
+    findings: [g8-13]
+  grate-bars:
+    ask: 'The first firebox''s grate: keep p.202''s "fast-fire metal grate" with the fast-fire grate''s ¾ in gaps (p.204),
+      or take the bars Fig 8-9''s photo shows (captioned "Olsen''s first chamber firebox grate bars", p.203):
+      refractory-looking bars about a bar''s width apart, not sized?'
+    chooses: ['firebox-1.grate.bars.gap#text', 'firebox-1.grate.bars.gap#photo']
+    meanwhile: the text's fast-fire metal grate, ¾ in gaps
+    record: the owner's copy (oq-94)
+    findings: [g8-adv-1, g8-16]
+gaps:
+- what: chamber 1's door
+  role: door
+  kind: not-printed
+  says: 'the loading isn''t printed; the record assumed a bricked door in the front wall, on no basis'
+  source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide 48" tall 8'' long', findings: [
+      g8-18], ledger: [example-olsen-two-chamber#11, example-olsen-two-chamber#12, example-olsen-two-chamber#13]}
+- what: chamber 2's door
+  role: door
+  kind: not-printed
+  says: chamber 2's loading isn't given
+  source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide 48" tall 8'' long', findings: [
+      g8-12], ledger: [example-olsen-two-chamber#64]}
+- what: the exit flue
+  role: exit-flue
+  kind: not-printed
+  says: 'no exit flue is given; the record put it in the back wall, the end away from the first firebox, on no basis'
+  source: {status: printed, page: p.206, figure: Fig 8-17, printed: 'FIRST CHAMBER: 55" wide 48" tall 8'' long', ledger: [
+      example-olsen-two-chamber#49, example-olsen-two-chamber#62]}
+not_modelled:
+- fact: 'whose firebox Figs 8-8 to 8-10 show: p.202''s text ties Fig 8-8 to the Kitade kiln and Figs 8-9 and 8-10 to the
+    side firebox; p.203''s captions give all three to Olsen''s two-chamber kiln'
+  why: 'a part''s source holds one source, never two readings of it (c4-23); the owner takes p.202''s kiln as Kitade''s,
+    and the captions move no value here: the first firebox is the text''s side firebox either way'
+  limit: format
+  probe: 'proofs/p22-part-source-readings.yaml: a part''s source taking readings is refused'
+  source: {status: printed, page: 'p.202; captions p.203', printed: 'Figs 8-9 and 8-10 show the side firebox', findings: [
+      g8-16], ledger: [example-olsen-two-chamber#60, example-olsen-two-chamber#61]}
+- fact: 'p.202''s first firebox "18in. (46cm) below the floor of the first chamber": to its grate or to its floor, not said'
+  why: 'no level is set, as the record decides: the grate''s place is left not given and its pit placed from it; the
+    owner''s question first-pit asks which (oq-93 (a))'
+  limit: none
+  source: {status: printed, page: p.202, printed: 'Figs 8-9 and 8-10 show the side firebox, which is 18in. (46cm) below
+      the floor of the first chamber.', findings: [g8-13], ledger: [example-olsen-two-chamber#56]}
+- fact: 'the first pit''s 15 in measured up from its floor with the grate standing in it: 6–8 in, the 15 in less the
+    grate''s 9 in (p.202) or 7–8 in (Fig 8-13)'
+  why: 'the pit''s floor on that reading is held by the readings grate-on-floor-text and grate-on-floor-figure; the 15 in''s
+    top isn''t a level of a part'
+  limit: none
+  source: {status: inferred, evidence: [firebox-1.ash_pit.z_floor], reason: "p.202's 15 in less the grate's 9 in, or Fig 8-13's 7-8 in", findings: [g8-19], ledger: [
+      example-olsen-two-chamber#32]}
+- fact: 'the step between the floors, the flue hole''s foot and the second ash pit''s datum are read on one scale: the
+    vertical readings go together, and so do the horizontal'
+  why: 'each value holds its two readings, none taken, and the question scale chooses them together; readings of values
+    tied to one another have no field'
+  limit: format
+  probe: values.Reading has no relation field
+  source: {status: scaled, page: p.206, figure: Fig 8-17, against: flue-hole.height, spread: 'vertical 14.5 to 14.8 in vs
+      horizontal 18.6 to 21.4 in (axes differ ~1.4x; the blind reader, Phase 1 and the adversary)', findings: [g8-15, g8-14]}
+- fact: a user design's sources are checked (an owner's value has its answer, a proposal its rule or run)
+  why: 'a check on the format, not a fact of the kiln: user mode runs A1''s checks on every value that claims a status'
+  limit: none
+  source: {status: user, ledger: [example-olsen-two-chamber#65]}

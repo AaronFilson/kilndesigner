@@ -1,0 +1,1186 @@
+# Cheever Meaders's last kiln, a shallow-firebox groundhog (Olsen, The Kiln Book, 4th ed., pp.112–113,
+# Figs 4-86 to 4-89), in the design format of ADR 0018, revision 4: entered in Phase 4 from its fact ledger
+# (ledgers/c1/meaders-cheever.tsv), each value citing its row. Comments are pointers only; the record is
+# the data.
+schema: 2
+name: Cheever Meaders's groundhog
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.112–113
+  figures: [Fig 4-85, Fig 4-86, Fig 4-87, Fig 4-88, Fig 4-89]
+  kiln: meaders-cheever
+  built:
+    status: printed
+    page: p.112
+    figure: Fig 4-87
+    printed: Cheever Meaders's last kiln.
+    value: Cheever Meaders's last kiln
+    ledger: ['meaders-cheever#1']
+  place:
+    status: printed
+    page: p.113
+    printed: the Meaders's shallow firebox groundhog in Cleveland (Mossy Creek), Georgia (Fig. 4-88)
+    value: Cleveland (Mossy Creek), Georgia
+    ledger: ['meaders-cheever#73']
+answers:
+  p112-drawing:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (meaders-cheever)'
+    date: '2026-11-29'
+    words: yes (restore p.112's Fig. 4-89 drawing to meaders-cheever while keeping p.113's Fig. 4-89 on Hart Square)
+  chimney-top:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (meaders-cheever, oq-47)'
+    date: '2026-11-29'
+    words: Use the 9" x 5' chimney top from p.112 Fig 4-89 (your earlier reading)
+frame:
+  origin: On the kiln's centre line, the end wall's middle (y = 0), at the chamber's front inside face, the
+    shallow firebox's front, opposite the chimney end Fig 4-89 is drawn from (x = 0), at the floor, the end
+    wall's base line through the flue holes' feet (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The firebox end: the shallow firebox across the chamber''s front, where the kiln is loaded (p.112);
+    the gases run along the arch to the six flue holes in the back wall and the chimney behind it.'
+  front_is: firing-end
+  book_names:
+  - book: 'Fig 4-89, the view from the chimney end: its left wall'
+    frame: 'right (−y): seen from the back, the figure''s left is the frame''s right'
+    view: from-back
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: 'the end wall with the flue holes, the 48" and the 30" drawn nearest, the 12'' running away from it
+        (g3-3)'
+      findings: [g3-3]
+      ledger: ['meaders-cheever#5']
+rules:
+  p112-plan:
+    page: 'p.112'
+    words: 'The basic groundhog-kiln floor plan is a rectangular shape with a full-width chimney at one end and a full-width firebox at the other end.'
+    condition: 'a groundhog kiln''s floor plan'
+  p112-thirds:
+    page: 'p.112'
+    words: 'The chamber proportions range from one third firebox area to two thirds ware platform using the shallow firebox style, to one quarter firebox area to three quarters ware platform using the dug-out firebox style with a full-width chimney attached at the back.'
+    condition: 'a groundhog''s chamber, its firebox in the shallow firebox style'
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month'
+datums:
+  centre-line:
+    axis: y
+    is: the kiln's centre line, the end wall's middle, under the arch's crown
+    at: origin
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: the arch ring drawn symmetric about the end wall's middle, the T-shaped post standing at it
+      ledger: ['meaders-cheever#116']
+  floor:
+    axis: z
+    is: the floor, the end wall's base line that the flue holes' feet and the 30"'s foot sit on
+    at: origin
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: the base line under the end wall, carrying the flue holes' feet and the foot of the 30" arrow
+      findings: [g3-3]
+      ledger: ['meaders-cheever#6']
+  springline:
+    axis: z
+    is: the arch's springing on the side walls' tops
+    at:
+      from: floor
+      by:
+        readings:
+        - id: fig-4-89
+          taken: true
+          status: scaled
+          page: p.112
+          figure: Fig 4-89
+          against: [roof.z_crown, post.head.z_underside]
+          spread: 'the two springings scale 21.9 and 24.0 in; 22–26 in over the printed 48", the 30" and both sides'
+          findings: [g3-3]
+          least: 22 in
+          most: 26 in
+          ledger: ['meaders-cheever#8']
+        - id: fig-4-86
+          not_given:
+            kind: not-scalable
+            says: 'Fig 4-86 photographs the back wall as about a half-circle springing from near the floor; the
+              photo carries no scale for it'
+            page: p.112
+            figure: Fig 4-86
+          ledger: ['meaders-cheever#14']
+        question: arch
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: the arch ring drawn springing from the rubble-brick side walls' tops
+      findings: [g3-3]
+      ledger: ['meaders-cheever#117']
+variants:
+  fig-4-86:
+    says: 'Fig 4-86''s photo of the back wall: about a half-circle springing from near the floor, in place of
+      Fig 4-89''s segment on walls about 23 in high'
+    question: arch
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-86
+      drawn: 'the back wall photographed under an arch of about a half-circle from near the floor (Exit flues in
+        Cheever Meaders''s kiln)'
+      findings: [g3-3]
+      ledger: ['meaders-cheever#123']
+    takes: {springline.at.by: fig-4-86, roof.profile.name: fig-4-86}
+    set:
+      roof.rise:
+        not_given:
+          kind: not-scalable
+          says: 'with the photo''s springline near the floor and unscaled, the rise isn''t worked out; a half-circle
+            can''t hold the printed 48 in on 5 ft'
+parts:
+  chamber:
+    says: the chamber under the one arch, the shallow firebox across its front and the ware platform behind
+      it, the six flue holes in the back wall
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: 'the arch ring over the rubble-brick side walls, seen from the chimney end, its 12'' run drawn along
+        the arch''s top'
+      ledger: ['meaders-cheever#84']
+    kind: chamber
+    plan:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: 'a vault drawn along a straight run, its base lines straight from the 5'' end wall'
+      value: rectangle
+      ledger: ['meaders-cheever#80']
+    length:
+      status: printed
+      page: p.112
+      figure: Fig 4-89
+      printed: 12'
+      faces: not-stated
+      value: 12 ft
+      ledger: ['meaders-cheever#20']
+    width:
+      not_given:
+        kind: not-printed
+        says: 'the 5'' is printed across the base at the chimney end only (its station); p.112 prints the type''s
+          floor plan a rectangular shape, but the record gives no basis for taking the 5 ft all along'
+      ledger: ['meaders-cheever#18']
+    x_from: origin
+    y_centre: origin
+    stations:
+      chimney-end:
+        x:
+          from: chamber.back
+          source:
+            ledger: ['meaders-cheever#102']
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the 5' drawn along the end wall's base, at the chimney end
+        width:
+          status: printed
+          page: p.112
+          figure: Fig 4-89
+          printed: 5'
+          faces: not-stated
+          value: 5 ft
+          ledger: ['meaders-cheever#17']
+        y_centre:
+          from: centre-line
+          source:
+            ledger: ['meaders-cheever#103']
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the 5' arrow drawn across the whole base of the end wall, the arch symmetric over it
+    floor:
+      stretches:
+        ware:
+          x_from: firebox.back
+          z: floor
+          z_end: floor
+          says: the ware platform behind the shallow firebox, at the end wall's base line
+          source:
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the side walls' base lines drawn straight along the run from the end wall's base line
+            ledger: ['meaders-cheever#118']
+      surface:
+        not_given: {kind: not-drawn, says: the ware platform's surface isn't drawn or described}
+      below:
+        status: printed
+        page: p.112
+        printed: or they can be built on the ground and buttressed with rock work or another means of bracing
+        value: ground
+        ledger: ['meaders-cheever#33']
+      lining:
+        not_given:
+          kind: not-printed
+          says: 'the floor''s brick and thickness aren''t printed; the record''s taking of the walls'' brick into
+            the floor has no basis'
+          ledger: ['meaders-cheever#40', 'meaders-cheever#41']
+    walls:
+      sides:
+        faces: [left, right]
+        z_from:
+          from: floor
+          source:
+            ledger: ['meaders-cheever#104']
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the rubble-brick walls drawn up from the base line on both sides
+        z_to:
+          from: springline
+          source:
+            ledger: ['meaders-cheever#105']
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the arch ring drawn springing from the walls' tops
+        layers:
+        - material:
+            status: printed
+            page: p.112
+            figure: Fig 4-89
+            printed: RUBBLE BRICK
+            value: rubble brick
+            ledger: ['meaders-cheever#35']
+          library:
+            not_given:
+              kind: not-printed
+              says: 'the printed RUBBLE BRICK names no brick the library holds; the record''s common clay brick
+                has no basis'
+            ledger: ['meaders-cheever#36']
+          thickness:
+            not_given:
+              kind: not-printed
+              says: 'not printed; p.41''s 9 in is a straight wall''s over the 3 ft a 4½ in wall may stand, and these
+                walls stand about 23 in to the springline; pp.99–100''s 9–10 in is a climbing chamber kiln''s'
+            ledger: ['meaders-cheever#37']
+      front:
+        faces: [front]
+        z_from:
+          not_given: {kind: not-drawn, says: the firebox end isn't drawn (Fig 4-89 is drawn from the chimney end)}
+          source:
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the arch's 12' run drawn away from the chimney end, its far end not drawn
+        z_to:
+          not_given: {kind: not-drawn, says: the front wall's top isn't drawn}
+          source:
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the far end of the run hidden behind the arch
+        not_given:
+          kind: not-drawn
+          says: 'the front wall, through which the kiln is loaded, isn''t drawn or described'
+      back:
+        faces: [back]
+        z_from:
+          from: floor
+          source:
+            ledger: ['meaders-cheever#106']
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the end wall drawn standing on the base line
+        z_to:
+          from: roof.z_crown
+          source:
+            ledger: ['meaders-cheever#107']
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the end wall drawn filling the arch up to its crown
+        not_given:
+          kind: drawn-unsized
+          says: 'the end wall drawn with the six flue holes at its foot and the T-shaped post before it; its brick
+            and thickness aren''t printed'
+    holds:
+      status: printed
+      page: p.112
+      printed: two thirds ware platform using the shallow firebox style
+      value: ware
+      ledger: ['meaders-cheever#81']
+  roof:
+    says: one brick arch ring springing from the side walls, across the 5 ft, along the whole run
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: 'the arch ring drawn in brick over the side walls, its top line running the 12'''
+      ledger: ['meaders-cheever#85']
+    kind: roof
+    over: [chamber]
+    field_sources:
+      over:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the arch ring spanning the chamber from side wall to side wall, along the whole run
+        ledger: ['meaders-cheever#97']
+    form:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: an arch ring run along the kiln from the chimney end
+      value: vault
+      ledger: ['meaders-cheever#15']
+    spans:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: the ring spans from the left side wall to the right
+      value: across
+      ledger: ['meaders-cheever#16']
+    profile:
+      name:
+        readings:
+        - id: fig-4-89
+          taken: true
+          status: drawing
+          page: p.112
+          figure: Fig 4-89
+          drawn: 'the ring drawn as a segment under a half-circle, springing from walls about 23 in high under the
+            48" crown on the 5'' base'
+          findings: [g3-3]
+          value: circular-segment
+          ledger: ['meaders-cheever#12']
+        - id: fig-4-86
+          status: drawing
+          page: p.112
+          figure: Fig 4-86
+          drawn: 'the back wall photographed under about a half-circle from near the floor, which can''t hold the
+            printed 48" on 5 ft'
+          findings: [g3-3]
+          value: semicircle
+          ledger: ['meaders-cheever#13']
+        question: arch
+    springings:
+      left:
+        face: left
+        z:
+          from: springline
+          source:
+            ledger: ['meaders-cheever#108']
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the ring's foot drawn on the wall's top, the arch's one springline
+        source:
+          status: drawing
+          page: p.112
+          figure: Fig 4-89
+          drawn: the ring's left foot on the left rubble-brick wall
+          ledger: ['meaders-cheever#119']
+      right:
+        face: right
+        z:
+          from: springline
+          source:
+            ledger: ['meaders-cheever#109']
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the ring's other foot drawn on its wall's top, behind the log
+        source:
+          status: drawing
+          page: p.112
+          figure: Fig 4-89
+          drawn: the ring's right foot on the right rubble-brick wall, by the log's pier
+          ledger: ['meaders-cheever#120']
+    z_crown:
+      from: floor
+      by:
+        status: printed
+        page: p.112
+        figure: Fig 4-89
+        printed: 48"
+        value: 48 in
+        ledger: ['meaders-cheever#7']
+    rise:
+      derive:
+        expr: c - s
+        inputs: {c: roof.z_crown, s: springline}
+      ledger: ['meaders-cheever#11']
+    lining:
+      not_given:
+        kind: not-printed
+        says: 'the ring is drawn in brick on edge; its brick isn''t named and its thickness isn''t printed, and the
+          record''s taking of the walls'' brick into the arch has no basis'
+        ledger: ['meaders-cheever#38', 'meaders-cheever#39']
+  firebox:
+    says: the shallow firebox across the chamber's front, under the one arch, its depth not printed
+    source:
+      status: printed
+      page: pp.112–113
+      printed: the Meaders's shallow firebox groundhog
+      ledger: ['meaders-cheever#23', 'meaders-cheever#86']
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires:
+        status: printed
+        page: p.112
+        printed: one third firebox area to two thirds ware platform
+        ledger: ['meaders-cheever#93']
+      within:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the one arch run over the firebox end as over the ware platform, no wall drawn between them
+        ledger: ['meaders-cheever#94']
+    role:
+      status: printed
+      page: p.113
+      printed: shallow firebox groundhog
+      value: main
+      ledger: ['meaders-cheever#78']
+    lies:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: the one arch running the kiln's length over the firebox end, no wall drawn under it there
+      value: inside
+      ledger: ['meaders-cheever#25']
+    within: chamber
+    shares: [front, left, right]
+    axis:
+      status: assumed
+      rule:
+        key: p112-plan
+        meets: 'the Meaders''s is a shallow firebox groundhog (p.113), so its firebox runs the chamber''s width
+          at the front'
+        on: [firebox, chamber]
+      value: across
+      ledger: ['meaders-cheever#77']
+    stoking:
+      faces:
+        not_given:
+          kind: not-printed
+          says: 'where the fuel goes in isn''t printed; p.112 says shallow firebox kilns are generally loaded from
+            the front'
+          candidates: [[front], [left], [right], [top]]
+        ledger: ['meaders-cheever#29']
+    length:
+      not_given:
+        kind: not-printed
+        says: 'the chamber''s full width at the front (p.112''s groundhog: a full-width firebox at the other end),
+          which isn''t printed there; the record''s 5 ft takes the chimney end''s 5'' all along, which has no basis'
+      ledger: ['meaders-cheever#26']
+    width:
+      status: assumed
+      derive:
+        expr: l * k
+        inputs:
+          l: chamber.length.written
+          k:
+            value: '1:3'
+            status: assumed
+            rule:
+              key: p112-thirds
+              meets: 'a shallow firebox groundhog (p.113), its firebox the chamber''s full width (p.112), so a third
+                of the area is a third of the 12'' run'
+              on: [firebox, chamber]
+            ledger: ['meaders-cheever#121']
+      faces: inside
+      ledger: ['meaders-cheever#21']
+    x_from:
+      from: chamber.front
+      source:
+        ledger: ['meaders-cheever#110']
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the firebox at the end opposite the chimney end the figure is drawn from
+    y_centre:
+      from: centre-line
+      source:
+        ledger: ['meaders-cheever#111']
+        status: assumed
+        rule:
+          key: p112-plan
+          meets: 'a full-width firebox, centred on the chamber''s centre line'
+          on: [firebox, chamber]
+    z_floor:
+      from: floor
+      by:
+        not_given:
+          kind: not-printed
+          says: the shallow firebox's floor below the ware platform isn't printed
+        ledger: ['meaders-cheever#28']
+    roof:
+      form:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the one arch drawn along the whole run, over the firebox end as over the ware platform
+        value: chamber-roof
+        ledger: ['meaders-cheever#79']
+      under: roof
+      source:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the arch's 12' run reaching the front, opposite the chimney end, over the firebox
+        ledger: ['meaders-cheever#24']
+    walls:
+      back:
+        faces: [back]
+        z_from:
+          not_given: {kind: not-drawn, says: the firebox's floor isn't given}
+          source:
+            status: printed
+            page: p.112
+            printed: the shallow firebox style
+        z_to:
+          not_given: {kind: not-drawn, says: 'what stands between the firebox and the ware platform isn''t drawn'}
+          source:
+            status: printed
+            page: p.112
+            printed: one third firebox area to two thirds ware platform
+        not_given:
+          kind: not-drawn
+          says: 'the firebox''s back, toward the ware platform, isn''t drawn or described'
+  door:
+    says: the loading entrance through the firebox's front; its size isn't printed
+    source:
+      status: printed
+      page: p.112
+      printed: Loading entrances are either through the chimney or the firebox.
+      ledger: ['meaders-cheever#87']
+    kind: opening
+    field_sources:
+      joins:
+        status: printed
+        page: p.112
+        printed: either through the chimney or the firebox
+        ledger: ['meaders-cheever#95']
+    role:
+      status: printed
+      page: p.112
+      printed: Loading entrances
+      value: door
+      ledger: ['meaders-cheever#82']
+    in:
+      part: firebox
+      face: front
+      source:
+        status: printed
+        page: p.112
+        printed: The shallow firebox kilns are generally loaded from the front
+        ledger: ['meaders-cheever#31']
+    joins: [outside, firebox]
+    shape:
+      not_given: {kind: not-drawn, says: the firebox end isn't drawn}
+    width:
+      not_given: {kind: not-printed, says: the loading entrance's size isn't printed}
+    height:
+      not_given: {kind: not-printed, says: its height isn't printed}
+    count:
+      status: printed
+      page: p.112
+      printed: generally loaded from the front
+      value: 1
+      ledger: ['meaders-cheever#83']
+    z_point:
+      not_given: {kind: not-drawn, says: the loading entrance isn't drawn}
+    y:
+      not_given: {kind: not-drawn, says: its place across the front isn't drawn}
+      source:
+        status: printed
+        page: p.112
+        printed: loaded from the front
+    z:
+      not_given: {kind: not-drawn, says: its sill isn't drawn}
+      source:
+        status: printed
+        page: p.112
+        printed: through the chimney or the firebox
+    closure:
+      not_given:
+        kind: not-printed
+        says: 'how the loading entrance is closed for a firing isn''t printed; the record''s bricked has no basis'
+      ledger: ['meaders-cheever#32']
+  exit-flues:
+    says: the six flue holes at the back wall's foot, four drawn, the middle two hidden behind the post
+    source:
+      status: printed
+      page: p.112
+      figure: Fig 4-89
+      printed: FLUE HOLES – 5 x 9 – TOTAL 6
+      ledger: ['meaders-cheever#88']
+    kind: opening
+    field_sources:
+      joins:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the holes at the chimney-end wall's foot, the chimney behind that wall
+        ledger: ['meaders-cheever#96']
+    role:
+      status: printed
+      page: p.112
+      figure: 'Figs 4-86, 4-89'
+      printed: FLUE HOLES (Fig 4-89); Exit flues in Cheever Meaders's kiln. (Fig 4-86)
+      value: exit-flue
+      ledger: ['meaders-cheever#74']
+    in:
+      part: chamber
+      face: back
+      source:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the holes drawn along the foot of the chimney-end wall
+        ledger: ['meaders-cheever#122']
+    joins: [chamber, chimney]
+    shape:
+      not_given:
+        kind: not-printed
+        says: 'drawn as small dark openings taller than wide; their heads aren''t clear at the drawing''s size'
+    width:
+      status: printed
+      page: p.112
+      figure: Fig 4-89
+      printed: 5 x 9
+      faces: clear
+      value: 5 in
+      ledger: ['meaders-cheever#43']
+    height:
+      status: printed
+      page: p.112
+      figure: Fig 4-89
+      printed: '5 x 9 (drawn taller than wide, so 9 high)'
+      faces: clear
+      value: 9 in
+      ledger: ['meaders-cheever#44']
+    count:
+      status: printed
+      page: p.112
+      figure: Fig 4-89
+      printed: TOTAL 6
+      value: 6
+      ledger: ['meaders-cheever#42']
+    z_point:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: the holes' feet drawn on the end wall's base line
+      value: foot
+      ledger: ['meaders-cheever#75']
+    z:
+      from: floor
+      by:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the four drawn holes standing on the base line, the floor
+        value: 0 in
+        ledger: ['meaders-cheever#45']
+    pattern:
+      type: row
+      axis: y
+      first:
+        from: centre-line
+        by:
+          status: scaled
+          page: p.112
+          figure: Fig 4-89
+          against: [roof.z_crown, post.head.z_underside, chamber.stations.chimney-end.width]
+          spread: 'step A ±1 in; rechecked at zoom 9, the four drawn symmetric about the wall''s middle within 1.5 in'
+          least: -23.5 in
+          most: -21 in
+          ledger: ['meaders-cheever#47']
+      pitch:
+        not_given:
+          kind: not-printed
+          says: 'no spacing is printed; the four drawn stand about ±13–15 and ±21–23.5 in from the wall''s middle'
+    members:
+    - n: 1
+      y:
+        from: centre-line
+        by:
+          status: scaled
+          page: p.112
+          figure: Fig 4-89
+          against: [roof.z_crown, post.head.z_underside, chamber.stations.chimney-end.width]
+          spread: 'the outer hole on the frame''s right, step A ±1 in'
+          least: -23.5 in
+          most: -21 in
+          ledger: ['meaders-cheever#47']
+    - n: 2
+      y:
+        from: centre-line
+        by:
+          status: scaled
+          page: p.112
+          figure: Fig 4-89
+          against: [roof.z_crown, post.head.z_underside, chamber.stations.chimney-end.width]
+          spread: 'the inner hole on the frame''s right, step A ±1 in'
+          least: -15 in
+          most: -13 in
+          ledger: ['meaders-cheever#46']
+    - n: 3
+      y:
+        from: centre-line
+        by:
+          not_given:
+            kind: hidden
+            says: 'behind the post; the record''s ±5 in, the even spacing''s 4.7 in rounded, has no basis'
+          ledger: ['meaders-cheever#48']
+      says: hidden behind the central post
+      source:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the post drawn over the middle of the flue row, two of the six not seen
+        ledger: ['meaders-cheever#52']
+    - n: 4
+      y:
+        from: centre-line
+        by:
+          not_given:
+            kind: hidden
+            says: 'behind the post, the second of the two the post hides; its place isn''t drawn'
+          ledger: ['meaders-cheever#48']
+      says: hidden behind the central post
+      source:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the post standing before the second hidden hole
+        ledger: ['meaders-cheever#52']
+    - n: 5
+      y:
+        from: centre-line
+        by:
+          status: scaled
+          page: p.112
+          figure: Fig 4-89
+          against: [roof.z_crown, post.head.z_underside, chamber.stations.chimney-end.width]
+          spread: 'the inner hole on the frame''s left, step A ±1 in'
+          least: 13 in
+          most: 15 in
+          ledger: ['meaders-cheever#46']
+    - n: 6
+      y:
+        from: centre-line
+        by:
+          status: scaled
+          page: p.112
+          figure: Fig 4-89
+          against: [roof.z_crown, post.head.z_underside, chamber.stations.chimney-end.width]
+          spread: 'the outer hole on the frame''s left, step A ±1 in'
+          least: 21 in
+          most: 23.5 in
+          ledger: ['meaders-cheever#47']
+  post:
+    says: the central T-shaped post before the end wall, its bar's underside 30 in over the floor, hiding the
+      two middle flue holes
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: a T-shaped post standing on the base line at the end wall's middle, before the flue row
+      ledger: ['meaders-cheever#89']
+    kind: post
+    field_sources:
+      before:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the post drawn over the middle of the flue row, hiding two holes
+        ledger: ['meaders-cheever#101']
+    in:
+      not_given:
+        kind: not-printed
+        says: 'drawn against the end wall; which side of it the post stands, the chamber''s or the chimney''s, isn''t
+          said (the question back)'
+        candidates: [chamber, chimney]
+    x:
+      not_given: {kind: not-printed, says: 'against the end wall, on a side not said'}
+      source:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the post drawn before the end wall, its bar over the flue row
+    y:
+      from: centre-line
+      source:
+        ledger: ['meaders-cheever#112']
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the post drawn at the end wall's middle
+    width:
+      status: scaled
+      page: p.112
+      figure: Fig 4-89
+      against: [roof.z_crown, post.head.z_underside, chamber.stations.chimney-end.width]
+      spread: ±½ in
+      least: 6.5 in
+      most: 7.5 in
+      ledger: ['meaders-cheever#51']
+    depth:
+      not_given: {kind: not-drawn, says: 'drawn face on: its depth isn''t drawn'}
+    z_foot:
+      from: floor
+      source:
+        ledger: ['meaders-cheever#113']
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the post standing on the base line
+    z_top:
+      not_given: {kind: not-printed, says: 'the T''s top isn''t dimensioned; the 30" runs to its bar''s underside'}
+      source:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the T's bar drawn across the post's top, no dimension to its top
+    head:
+      z_underside:
+        from: floor
+        by:
+          status: printed
+          page: p.112
+          figure: Fig 4-89
+          printed: 30"
+          value: 30 in
+          ledger: ['meaders-cheever#50']
+    before: [exit-flues]
+  chimney:
+    says: the chimney at the chimney end, across the kiln's width, its section at the top 9 in × 5 ft
+    source:
+      status: printed
+      page: p.112
+      printed: a full-width chimney at one end
+      ledger: ['meaders-cheever#90']
+    kind: chimney
+    rises_from: chamber
+    field_sources:
+      rises_from:
+        status: printed
+        page: p.112
+        printed: with the chimney placed at one end and the firebox at the other end
+        ledger: ['meaders-cheever#100']
+    stands:
+      status: printed
+      page: p.112
+      printed: a rectangular shape with a full-width chimney at one end
+      value: full-width-back
+      ledger: ['meaders-cheever#53']
+    x_centre:
+      not_given: {kind: not-printed, says: 'behind the end wall, whose thickness isn''t printed'}
+      source:
+        status: printed
+        page: p.112
+        printed: a full-width chimney at one end
+    y_centre:
+      from: centre-line
+      source:
+        ledger: ['meaders-cheever#114']
+        status: printed
+        page: p.112
+        printed: with a full-width chimney
+    z_foot:
+      from: floor
+      by:
+        not_given: {kind: not-printed, says: 'the chimney''s foot isn''t printed'}
+        ledger: ['meaders-cheever#59']
+    height:
+      status: assumed
+      borrowed:
+        kiln: meaders-david
+        path: chimney.height
+        value: 8 ft
+        why: 'David Meaders''s groundhog is based on and adapted from the kiln design of his grandfather, Cheever
+          Meaders (p.115)'
+      value: 8 ft
+      ledger: ['meaders-cheever#56']
+    sections:
+      top:
+        z:
+          from: chimney.top
+          source:
+            ledger: ['meaders-cheever#115']
+            status: printed
+            page: p.112
+            figure: Fig 4-89
+            printed: 9" x 5' (at the top's box)
+            read_by: the owner
+            read_on: 2026-10-31
+        shape:
+          status: printed
+          page: p.112
+          figure: Fig 4-89
+          printed: 9" x 5'
+          read_by: the owner
+          read_on: 2026-10-31
+          value: rectangle
+          ledger: ['meaders-cheever#76']
+        width:
+          status: printed
+          page: p.112
+          figure: Fig 4-89
+          printed: 5' (across)
+          read_by: the owner
+          read_on: 2026-10-31
+          faces: inside
+          value: 5 ft
+          ledger: ['meaders-cheever#54']
+        depth:
+          status: printed
+          page: p.112
+          figure: Fig 4-89
+          printed: 9" (along the run)
+          read_by: the owner
+          read_on: 2026-10-31
+          faces: inside
+          value: 9 in
+          ledger: ['meaders-cheever#55']
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's walls aren't dimensioned}
+          source:
+            status: printed
+            page: p.112
+            figure: Fig 4-89
+            printed: 9" x 5' (the top's section alone)
+            read_by: the owner
+            read_on: 2026-10-31
+        z_to:
+          not_given: {kind: not-printed, says: their top isn't dimensioned}
+          source:
+            status: drawing
+            page: p.112
+            figure: Fig 4-89
+            drawn: the box at the top drawn in outline, its walls not dimensioned
+        not_given: {kind: not-printed, says: the chimney's walls aren't sized}
+  holds-arch:
+    says: a log along each haunch of the arch, held by an upright post on each side, a small block pier under
+      the right log
+    source:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: logs lying along the arch's haunches, upright posts beside them
+      ledger: ['meaders-cheever#91']
+    kind: restraint
+    holds: [roof]
+    field_sources:
+      holds:
+        status: drawing
+        page: p.112
+        figure: Fig 4-89
+        drawn: the logs drawn bearing on the arch ring's haunches
+        ledger: ['meaders-cheever#98']
+    by:
+      status: drawing
+      page: p.112
+      figure: Fig 4-89
+      drawn: 'a log lying along each haunch, held by an upright post on each side, with a small block pier under
+        the right log; no earth over the arch (B3-08)'
+      value: bracing
+      ledger: ['meaders-cheever#34']
+  wood:
+    says: the wood the shallow firebox burns, its kind not named
+    source:
+      status: inferred
+      evidence: ['meaders-cheever#3', 'meaders-cheever#23']
+      ledger: ['meaders-cheever#92']
+    kind: fuel
+    fuel:
+      status: inferred
+      evidence: ['meaders-cheever#3', 'meaders-cheever#23']
+      reason: 'pp.112–113 name no fuel (p.113 read by the blind reader of B4-40, p.112 on its page image): the
+        kiln is a groundhog with a shallow firebox, the cross-draft type the book describes'
+      value: wood
+      ledger: ['meaders-cheever#61']
+    burns_in: [firebox]
+    field_sources:
+      burns_in:
+        status: inferred
+        evidence: ['meaders-cheever#23']
+        ledger: ['meaders-cheever#99']
+    species:
+      not_given:
+        kind: not-printed
+        says: 'the book names none; southern groundhogs burned pine slabs, by analogy only'
+      ledger: ['meaders-cheever#62']
+firing:
+  draft:
+    named: groundhog
+    kinds: [cross]
+    source:
+      status: printed
+      page: p.112
+      printed: a rectangular cross-draft kiln – the groundhog kiln
+      ledger: ['meaders-cheever#3', 'meaders-cheever#4']
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.112–113 give no atmosphere for this kiln}
+  time:
+    not_given: {kind: not-printed, says: pp.112–113 print no firing time}
+    ledger: ['meaders-cheever#70']
+  targets:
+    chamber:
+      zone: chamber
+      cone:
+        not_given:
+          kind: not-printed
+          says: 'not printed for this kiln: the record''s cone 10 is the Gulgong racer''s (p.119), which the book
+            doesn''t say is fired alike (A6)'
+        ledger: ['meaders-cheever#60']
+  settings:
+    chamber:
+      chamber: chamber
+      length:
+        derive:
+          expr: l - f
+          inputs: {l: chamber.length.written, f: firebox.width}
+        ledger: ['meaders-cheever#22']
+      mass:
+        not_given:
+          kind: not-printed
+          says: the ware and its shelves aren't weighed in the book; the tool works it out
+        ledger: ['meaders-cheever#69']
+questions:
+  arch:
+    ask: 'Cheever Meaders''s arch (p.112): Fig 4-89 draws a segment springing from rubble walls about 23 in high
+      (22–26 in) under the printed 48 in crown on the 5 ft base; Fig 4-86''s photo of the back wall shows about
+      a half-circle from near the floor, which can''t hold the printed 48 in on 5 ft. Carry Fig 4-89''s section,
+      the photo''s, or both as two readings?'
+    chooses: ['variant:fig-4-86', 'springline.at.by#fig-4-89', 'springline.at.by#fig-4-86', 'roof.profile.name#fig-4-89',
+      'roof.profile.name#fig-4-86']
+    meanwhile: Fig 4-89's segment on walls about 23 in high, as the record takes it (g3-3)
+    record: the owner's copy, oq-47
+    findings: [g3-3]
+  back:
+    ask: 'Fig 4-89 (p.112): which end of the vault is the back? The design takes the near end wall, with "FLUE
+      HOLES - 5 x 9 - TOTAL 6", the 48" and the 30", as the back wall. Does the label you read as the chimney''s
+      top, 9" x 5'' (2026-10-31), belong to a box at that near end, or to the box at the vault''s far end?'
+    meanwhile: the near end wall, with the flue holes, taken as the back, the chimney behind it
+    record: the owner's copy, oq-120
+    findings: [g3-3]
+gaps:
+- what: a grate
+  kind: not-printed
+  says: none printed; the wood burns on the firebox's floor
+  source:
+    status: inferred
+    page: pp.112–113
+    evidence: ['meaders-cheever#27']
+    ledger: ['meaders-cheever#27']
+- what: the firebox's air inlets
+  role: air-inlet
+  kind: not-printed
+  says: the firebox's mouth and its air intakes aren't printed or drawn
+  source:
+    status: inferred
+    page: pp.112–113
+    evidence: ['meaders-cheever#30']
+    ledger: ['meaders-cheever#30']
+- what: the wood per firing
+  kind: not-printed
+  source:
+    status: inferred
+    page: pp.112–113
+    evidence: ['meaders-cheever#71']
+    ledger: ['meaders-cheever#71']
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: none drawn in Fig 4-89
+  source:
+    status: drawing
+    page: p.112
+    figure: Fig 4-89
+    drawn: no spy hole drawn in the end wall or along the arch
+    ledger: ['meaders-cheever#72']
+not_modelled:
+- fact: 'its design is the one his grandson David Meaders adapted (p.115: "based on and adapted from the kiln design
+    of his grandfather, Cheever Meaders")'
+  why: 'reference.related says how this kiln is related to another (adapted from it, duplicating it, the plan of
+    it, a variant of it); no word says another kiln was adapted from this one, the reverse of adapted-from. David
+    Meaders''s design carries it as adapted from this one'
+  limit: format
+  probe: scratch/review-1118/phase4/c1-mlcc/probes/related-adapted-by.yaml
+  source:
+    status: printed
+    page: p.115
+    printed: David Meaders's groundhog kiln, based on and adapted from the kiln design of his grandfather, Cheever Meaders.
+    ledger: ['meaders-cheever#2']
+- fact: the two springings scale 21.9 and 24.0 in (Fig 4-89), which side each isn't recorded
+  why: 'the springline is entered as the one band, 22–26 in, which holds both; the record doesn''t say which
+    springing is the left, so neither is entered as a side''s own level'
+  limit: none
+  source:
+    status: scaled
+    page: p.112
+    figure: Fig 4-89
+    against: roof.z_crown
+    spread: the adversary's two readings at zoom 5 and 8 (g3-3)
+    findings: [g3-3]
+    ledger: ['meaders-cheever#9', 'meaders-cheever#10']
+- fact: the arch's span, 60 in, the printed 5 ft taken as the inside span
+  why: 'the span is worked out from the chimney end''s 5'' (its station), whose faces aren''t printed: taken as the
+    inside it is 60 in, which the book doesn''t say; no field holds a roof''s span beside its chamber''s width but
+    a roof station''s'
+  limit: none
+  source:
+    status: printed
+    page: p.112
+    figure: Fig 4-89
+    printed: 5' across the base
+    ledger: ['meaders-cheever#19']
+- fact: '"18"–20"" marked along the flue row (Fig 4-89); what it spans isn''t clear'
+  why: a label whose ends aren't read can only be words; nothing is worked from it
+  limit: none
+  source:
+    status: printed
+    page: p.112
+    figure: Fig 4-89
+    printed: 18"-20"
+    reading: uncertain
+    ledger: ['meaders-cheever#49']
+- fact: 'the book''s two ranges for a groundhog''s chimney: p.112''s 5 to 10 ft and Fig 4-85''s 5–12'''
+  why: 'the type''s ranges, not this kiln''s: the chimney''s height is the 8 ft borrowed from David Meaders''s
+    adaptation, inside both'
+  limit: none
+  source:
+    status: printed
+    page: 'pp.111–112'
+    figure: Fig 4-85
+    printed: The chimney height ranges from 5 to 10ft (152 to 305cm) depending upon the kiln size and length (Fig.
+      4-85); 5-12' (Fig 4-85)
+    ledger: ['meaders-cheever#57', 'meaders-cheever#58']
+- fact: 'the wood''s moisture (10.9–25 % wet), net heating value (17.6–19.31 MJ/kg dry), carbon, hydrogen, oxygen
+    and ash: the record''s research values for wood, not the book''s'
+  why: 'the design holds what the book says of its fuel; the properties nobody states come from a cited library
+    entry, and the library has no wood entry yet'
+  limit: engine
+  source:
+    status: assumed
+    rule:
+      key: fuel-research
+      meets: 'the kiln burns wood (inferred: a shallow firebox groundhog), its species not named; Athens, Georgia
+        the nearest station: the research ranges for wood as fired'
+      on: [wood]
+    ledger: ['meaders-cheever#63', 'meaders-cheever#64', 'meaders-cheever#65', 'meaders-cheever#66', 'meaders-cheever#67',
+      'meaders-cheever#68']

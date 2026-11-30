@@ -124,6 +124,16 @@ def test_the_3_inch_tables_are_all_read() -> None:
     assert (len(A7), A7[0][0], A7[-1][0]) == (49, 36, 84)
 
 
+def test_olsen_a5_at_5ft10_matches_hw_ir29() -> None:
+    """At 5'10" (70 in), HW IR-29 prints 31 No. 2 + 52 No. 1 = 83, matching ``rings.ring``;
+    Olsen's transcribed Table A-5 has 30 + 53 = 83 (hwi-ring-arch-tables.md §0, §3.2)."""
+    got = _counts(70, "arch3")
+    assert sum(got.values()) == 83
+    assert got == {"No. 2 arch, 3 in series": 31, "No. 1 arch, 3 in series": 52}
+    row_70 = next(r for r in A5 if r[0] == 70)
+    assert row_70 == [70, 0, 30, 53, 83]
+
+
 def test_a_circle_tighter_than_the_tightest_shape_is_refused() -> None:
     with pytest.raises(RingError, match=r"tighter than No\. 3 arch bricks turn on their own"):
         ring(5 * IN, "arch")

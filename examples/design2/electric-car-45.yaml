@@ -1,0 +1,416 @@
+# The widest electric car kiln Olsen knows (Olsen, The Kiln Book, 4th ed., pp.244–245; no figure of
+# this kiln), in the design format of ADR 0018. Re-entered from its fact ledger
+# (ledgers/p1/electric-car-45.tsv), each value citing its row. Comments are pointers only.
+schema: 2
+name: Electric car kiln, 45 in wide
+mode: reference
+reference: {book: 'Olsen, The Kiln Book, 4th ed.', pages: 'pp.244–245, 248, 256', kiln: electric-car-45}
+frame:
+  origin: On the chamber's centre line (y = 0), at the inside face of its front end, where the car rolls
+    out (x = 0), at the car deck's top, the chamber's floor (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: deck}
+  front: The end the car rolls out of. An electric kiln has no draft (p.244) and the book gives no figure
+    of this kiln, so the front is the loading end.
+  front_is: loading-end
+  field_sources:
+    front_is:
+      status: inferred
+      ledger: [electric-car-45#3]
+      reason: 'the frame''s own definition of the front where nothing is fired from an end: the loading end. p.244 defines an electric kiln as a no-draft kiln, and this one is an electric car or trolley kiln, its car rolling out of one end'
+      evidence: [firing.draft, car]
+      page: p.244
+  book_names:
+  - book: the end the car rolls out of, the kiln being 'an electric car or trolley kiln' (p.244)
+    frame: front, x = 0
+    source:
+      status: inferred
+      reason: 'the frame''s own definition of the front where nothing is fired from an end, the loading end: the kiln is an electric car or trolley kiln, its car rolling out of one end (p.244)'
+      evidence: [firing.draft, car]
+      page: p.244
+      ledger: ['electric-car-45#64']
+  - book: the printed '106in. (2.69m) long', in the sentence that gives the chamber's 45 in width
+    frame: 'along x: the chamber''s inside length, its heated sides running along it'
+    source:
+      status: inferred
+      page: pp.244–245
+      evidence: [chamber.width, elements]
+      reason: 'one sentence measures the kiln "106in. (2.69m) long by 45in. (114cm) wide and 49in. (124cm)
+        tall"; the length runs between the heated sides, the 45 in being the width across which their
+        heat radiates (p.244)'
+      ledger: [electric-car-45#10]
+sources:
+  silent:
+    status: inferred
+    page: pp.244–245
+    evidence: [chamber.length, chamber.width, height-top, elements]
+    reason: pp.244–245 give this kiln's size and its elements' walls, nothing else
+  methods:
+    status: printed
+    page: p.256
+    printed: for stoneware temperatures, two methods can be used
+    reason: 'Olsen''s two methods of sizing an electric kiln''s power, under the section''s heading: kilowatts per
+      cubic foot, or watts per square inch of heated wall (Fig 9-27, "Kiln wall layout for determining kilowatts",
+      for the second only) (g7-27). Their printed condition, stoneware temperatures, is unmet while this kiln''s
+      cone is not given (P5-p1-31)'
+rules:
+  p248-frame:
+    page: 'p.248'
+    words: 'An angle-iron frame is a basic requirement for electric-kiln construction'
+    condition: 'an electric kiln''s construction'
+datums:
+  deck:
+    axis: z
+    is: the car deck's top, the chamber's floor
+    at: origin
+    source: {status: printed, page: p.244, printed: an electric car or trolley kiln, reason: 'a car kiln''s
+        floor is its car''s deck', ledger: ['electric-car-45#65']}
+  height-top:
+    axis: z
+    is: 'the top of the printed 49 in, the kiln''s height over its deck: what it reaches (the side walls''
+      top, a flat roof''s underside or an arch''s crown) isn''t printed'
+    at:
+      from: deck
+      by: {status: printed, page: p.245, printed: 49in. (124cm) tall, findings: [g7-30], value: 49 in, ledger: [
+          electric-car-45#11]}
+    source: {status: printed, page: p.245, printed: 49in. (124cm) tall, reason: 'the kiln''s height, printed
+        with no datum and no roof (g7-30)', findings: [g7-30], ledger: ['electric-car-45#66']}
+parts:
+  chamber:
+    says: a long electric car kiln, elements in its sides
+    source:
+      status: printed
+      page: p.244
+      printed: The largest width I know of is 45in. (114cm) in an electric car or trolley kiln.
+      reason: 'the chamber''s width is the one across which the walls'' heat radiates toward the centre (SHAPE,
+        p.244): the 45 in runs between the inside faces; the sentence as the blind reading B5-50 reads it'
+      ledger: [electric-car-45#5]
+    kind: chamber
+    plan:
+      status: inferred
+      page: pp.244–245
+      evidence: [chamber.length, chamber.width]
+      reason: the book gives the chamber by a length and a width, no other plan
+      value: rectangle
+      ledger: [electric-car-45#14]
+    length:
+      status: printed
+      page: pp.244–245
+      printed: 106in. (2.69m) long
+      reason: its faces inferred inside, not printed (faces_source)
+      value: 106 in
+      faces: inside
+      faces_source:
+        status: inferred
+        page: pp.244–245
+        evidence: [chamber.width]
+        reason: 'one sentence measures the kiln "106in. (2.69m) long by 45in. (114cm) wide and 49in. (124cm)
+          tall"; p.244 gives the 45 in as the chamber''s width, across which the side walls'' heat radiates
+          to the centre, so the 106 in is measured alike, inside'
+        ledger: [electric-car-45#9]
+      ledger: [electric-car-45#8]
+    width:
+      status: printed
+      page: p.244
+      printed: 45in. (114cm)
+      reason: 'the chamber''s width, across which the heat radiates from the walls toward the centre (p.244)'
+      value: 45 in
+      faces: inside
+      faces_source:
+        status: printed
+        page: p.244
+        printed: The largest width I know of is 45in. (114cm) in an electric car or trolley kiln.
+        reason: 'the chamber''s width is the one across which the walls'' heat radiates toward the centre (SHAPE,
+          p.244): the 45 in runs between the inside faces'
+        ledger: [electric-car-45#7]
+      ledger: [electric-car-45#6]
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        deck:
+          z: deck
+          z_end: deck
+          source:
+            status: inferred
+            page: pp.244–245
+            evidence: [height-top]
+            reason: 'the book gives the kiln one height over its car''s deck (49in. tall): the deck runs level
+              under it'
+            ledger: [electric-car-45#16]
+      surface:
+        not_given: {kind: not-printed, says: the car's deck isn't described}
+        ledger: [electric-car-45#17]
+      below: {status: printed, page: p.244, printed: an electric car or trolley kiln, reason: 'a car kiln: the
+          car carries the floor', value: car, ledger: [electric-car-45#15]}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: the car's deck isn't described}
+          ledger: [electric-car-45#17]
+    walls:
+      sides:
+        faces: [left, right]
+        z_from:
+          not_given: {kind: not-printed, says: 'the side walls stay as the car rolls out; where they stand
+              isn''t described'}
+          source: {src: silent}
+        z_to:
+          not_given: {kind: not-printed, says: 'the kiln is 49 in tall over its deck (p.245); whether the side
+              walls rise to that height, under a flat roof, or spring an arch below it isn''t printed'}
+          source: {status: printed, page: p.245, printed: 49in. (124cm) tall, reason: 'printed with no datum
+              and no roof (g7-30); the record took it to the side walls'' top for its assumed arch (g7-30), an
+              assumption with no basis once the arch isn''t given', findings: [g7-30], ledger: [electric-car-45#12,
+              electric-car-45#13]}
+        thickness:
+          not_given: {kind: not-printed, says: 'not given for this kiln. p.248 prints examples, not a rule this car
+              kiln meets: "Figure 9-16 shows three 7in. (18cm) wall constructions" (Olsen''s), 4½ in for a kiln
+              under 20 × 20 × 20 in, a 2½ in rowlock, Forni''s 6 in (P5-p1-30)', candidates: [7 in, 6 in, 4.5 in,
+              2.5 in]}
+          ledger: [electric-car-45#29]
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'which of p.248''s three 7 in constructions the walls are isn''t
+                said. The record took the third, a K-26 insulating firebrick stretcher course with a K-20 rowlock
+                back-up (Fig 9-16; the library''s K-23 standing in for the K-20), the K-26 for the 2600 °F
+                brick cone 10 elements need (p.246): a cone this kiln isn''t given, so that basis falls'}
+            findings: [g7-28]
+            ledger: [electric-car-45#21, electric-car-45#22, electric-car-45#23, electric-car-45#25, electric-car-45#26,
+              electric-car-45#27]
+          thickness:
+            not_given: {kind: not-printed, says: 'the record''s 4½ in stretcher course and 2½ in back-up rest
+                on the third construction, which isn''t said; p.248 prints no thickness for the K-20 back-up'}
+            ledger: [electric-car-45#24, electric-car-45#28]
+      back:
+        faces: [back]
+        z_from:
+          not_given: {kind: not-printed, says: 'chamber''s back wall''s start height (z_from) isn''t printed in the text'}
+          source: {src: silent}
+        z_to:
+          not_given: {kind: not-printed, says: 'chamber''s back wall''s top height (z_to) isn''t printed in the text'}
+          source: {src: silent}
+        thickness:
+          not_given: {kind: not-printed, says: 'the chamber''s back end isn''t described: a wall, or a second
+              end the car could pass, isn''t said'}
+          ledger: [electric-car-45#30]
+      front:
+        faces: [front]
+        z_from:
+          not_given: {kind: not-printed, says: 'chamber''s front wall''s start height (z_from) isn''t printed in the text'}
+          source: {src: silent}
+        z_to:
+          not_given: {kind: not-printed, says: 'chamber''s front wall''s top height (z_to) isn''t printed in the text'}
+          source: {src: silent}
+        thickness:
+          not_given: {kind: not-printed, says: 'the car''s end, which rolls out with it, isn''t described'}
+          ledger: [electric-car-45#31]
+    holds:
+      status: inferred
+      page: p.244
+      evidence: [car.form]
+      reason: 'a car kiln''s car carries the setting into the chamber (p.244: an electric car or trolley kiln)'
+      value: ware
+      ledger: [electric-car-45#20]
+  roof:
+    says: the roof, which the book doesn't give
+    source: {status: printed, page: p.248, printed: 'A flat roof, rather than an arch, simplifies construction
+        and cuts costs.', reason: 'an electric kiln is closed by a roof, which Olsen would make flat; this
+        kiln''s roof isn''t given (pp.244–245)', findings: [g7-29], ledger: [electric-car-45#37]}
+    kind: roof
+    over: [chamber]
+    form:
+      not_given: {kind: not-printed, says: 'pp.244–245 give no roof and no datum for the 49 in (g7-30). Olsen
+          prefers a flat roof for electric kilns, simpler and cheaper, with Fig 9-17''s top-loader lid sized
+          to any plan (p.248). The record assumed a sprung arch (g7-29: makers arch their front-loaders, flat
+          precedents reaching about 45 in), spanning the 45 in at Olsen''s least rise, 1½ in a foot, 5⅝ in
+          (p.51), of 4½ in K-26, the box then 146 cu ft: no rule and page gives it whose condition this kiln
+          is known to meet, since the car''s end isn''t described as a full-height door'}
+      findings: [g7-29, g7-30]
+      ledger: [electric-car-45#19, electric-car-45#35, electric-car-45#36, electric-car-45#38, electric-car-45#39]
+    lining:
+      thickness:
+        not_given: {kind: not-printed, says: 'the roof isn''t given; the record''s assumed arch was 4½ in of
+            K-26, as the walls'' assumed course'}
+        ledger: [electric-car-45#40, electric-car-45#41]
+  angle-frame:
+    says: the angle-iron frame Olsen requires of an electric kiln
+    source:
+      status: assumed
+      rule: {key: p248-frame, meets: 'this is an electric kiln (p.244)', on: [elements]}
+      reason: 'the book doesn''t describe this kiln''s frame; Olsen requires one of every electric kiln, a rule for
+        electric kilns in general, not a description of this one; p.248 adds that the frame is welded, "Either a
+        miter or butt joint can be used to weld together the angle-iron frame (Fig. 9-18)." (B5-51)'
+      ledger: [electric-car-45#62]
+    kind: restraint
+    holds: [chamber]
+    by:
+      status: assumed
+      rule: {key: p248-frame, meets: 'this is an electric kiln (p.244)', on: [elements]}
+      reason: 'an angle-iron frame, its members welded together at miter or butt joints (p.248): that it is a
+        steel frame round the kiln''s brick stays assumed (B5-51)'
+      value: steel-frame
+      ledger: [electric-car-45#33]
+    size:
+      not_given: {kind: not-printed, says: 'the frame''s members aren''t described. p.248: these walls "should
+          not exceed 48in. (122cm) in height unless tied back to the frame"; whether this kiln''s walls stand
+          over 48 in isn''t given (the 49 in''s top isn''t printed)'}
+      findings: [g7-28]
+      ledger: [electric-car-45#32, electric-car-45#34]
+  car:
+    says: the car carries the floor and the setting; the walls and the roof stay
+    source: {status: printed, page: p.244, printed: an electric car or trolley kiln, reason: 'the kiln is a
+        car kiln, its floor the car''s deck, the walls carrying the elements standing', ledger: [electric-car-45#43]}
+    kind: moving
+    form: {status: printed, page: p.244, printed: an electric car or trolley kiln, value: car, ledger: [electric-car-45#1]}
+    moves: [chamber.floor]
+    runs_on:
+      not_given: {kind: not-printed, says: 'no source sizes the wheels or rails; p.245''s cars on neoprene
+          wheels aren''t said to be this kiln'}
+      ledger: [electric-car-45#44]
+  elements:
+    says: elements in the two sides
+    source: {status: printed, page: p.245, printed: with elements located in the sides, findings: [g7-27], ledger: [electric-car-45#63]}
+    kind: elements
+    in:
+    - part: chamber
+      face: left
+      source: {status: printed, page: p.245, printed: with elements located in the sides, ledger: [electric-car-45#45]}
+    - part: chamber
+      face: right
+      source: {status: printed, page: p.245, printed: with elements located in the sides, ledger: [electric-car-45#45]}
+    count:
+      not_given: {kind: not-printed, says: 'the count of elements isn''t printed in the text'}
+      ledger: [electric-car-45#47]
+    power:
+      solve:
+        rule: Olsen's methods of sizing an electric kiln's power (p.256); the book gives this kiln's
+          power no number
+        src: methods
+        page: p.256
+      findings: [g7-27]
+      ledger: [electric-car-45#50]
+    alloy:
+      not_given: {kind: not-printed, says: 'elements'' heating element alloy isn''t printed in the text'}
+      ledger: [electric-car-45#49]
+    supply:
+      voltage:
+        not_given: {kind: not-printed, says: 'the book gives this kiln no supply: "most kilns need 220-240
+            V" (pp.256–257) is a band at best, not this kiln''s'}
+        ledger: [electric-car-45#52]
+      phase:
+        not_given: {kind: not-printed, says: 'Table 9-6''s one 208/240 V three-phase kiln (p.257) isn''t a
+            rule for this car kiln'}
+        ledger: [electric-car-45#53]
+      breaker:
+        not_given: {kind: not-printed, says: 'it follows the power and the supply, neither of them given
+            for this kiln; g7-27 kept 175 A by the NEC rule on a 240 V three-phase supply the book doesn''t
+            give'}
+        findings: [g7-27]
+        ledger: [electric-car-45#54]
+firing:
+  draft:
+    named: a no-draft kiln
+    kinds: [none]
+    source: {status: printed, page: p.244, printed: An electric kiln can be defined as a no-draft kiln, ledger: [
+        electric-car-45#2]}
+  atmosphere:
+    not_given: {kind: not-printed, says: 'pp.244–245 don''t say what atmosphere it fires in'}
+  time:
+    not_given: {kind: not-printed, says: 'pp.244–245 give no firing time'}
+    ledger: [electric-car-45#56]
+  targets:
+    top:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'not given for this kiln. The record''s cone 10 was the cone of
+            Olsen''s element design example (pp.258–260), another kiln''s; a cone is borrowed only where the
+            book says two kilns are fired alike (A6)'}
+        ledger: [electric-car-45#55]
+  settings:
+    ware:
+      chamber: chamber
+      says:
+        not_given: {kind: not-printed, says: the ware and its setting aren't described}
+        ledger: [electric-car-45#58]
+      mass:
+        not_given: {kind: not-printed, says: 'the ware load isn''t given. The record''s 292–1799 kg was a
+            density band times a volume an engine traced, never a design''s input'}
+        ledger: [electric-car-45#57, electric-car-45#59]
+      volume:
+        page: pp.244–245
+        reason: 'the printed 106 × 45 in plan times the 49 in over the deck, about 135 cu ft to the top of
+          the 49 in, whatever that reaches'
+        findings: [g7-30]
+        derive:
+          expr: l * w * (h - f)
+          inputs: {l: chamber.length, w: chamber.width, h: height-top, f: deck}
+        ledger: [electric-car-45#18]
+questions:
+  floor-elements: {ask: 'p.245, first line: the word before "floor." is cut by the page curve ("with elements
+      located in the sides, [...] floor."). Is it "and", so the kiln has floor elements?', read: 'zoom 8 and
+      10 (g7-27''s adversary), and its first readers: the word in the gutter can''t be read, "and" likely',
+    chooses: ['variant:floor-elements'], meanwhile: elements in the two sides only, record: the owner's copy,
+    findings: [g7-27]}
+  supply: {ask: 'What supply fed the elements: its voltage, its phase and its breaker? The book gives this
+      kiln none; a run needs them.', meanwhile: 'not given: the translation is refused', record: the owner's
+      copy}
+  roof: {ask: 'What roof did the 45 in car kiln have? pp.244–245 give none; p.248 recommends a flat roof
+      for electric kilns.', meanwhile: not given, record: the owner's copy, findings: [g7-29, g7-30]}
+  top: {ask: 'What cone or temperature was the kiln fired to? pp.244–245 give none.', meanwhile: not given,
+    record: the owner's copy}
+variants:
+  floor-elements:
+    says: 'p.245''s clipped word read as ''and'': elements in the floor too, their power found as the
+      sides'' is (g7-27)'
+    question: floor-elements
+    source: {status: printed, page: p.245, printed: '[...] floor.', reading: uncertain, findings: [g7-27], ledger: ['electric-car-45#67']}
+    add:
+      floor-elements:
+        kind: elements
+        says: elements in the car's floor
+        source: {status: printed, page: p.245, printed: '[...] floor.', reading: uncertain, findings: [g7-27]}
+        in:
+        - part: chamber
+          face: floor
+          source: {status: printed, page: p.245, printed: '[...] floor.', reading: uncertain}
+        power:
+          solve:
+            rule: Olsen's methods of sizing an electric kiln's power (p.256), on the floor as on the
+              sides
+            src: methods
+            page: p.256
+          ledger: [electric-car-45#51]
+        supply:
+          voltage:
+            not_given: {kind: not-printed, says: the book gives this kiln no supply}
+gaps:
+- what: the maker
+  kind: not-printed
+  source: {src: silent, evidence: [electric-car-45#60], ledger: [electric-car-45#60]}
+- what: the element layout in each wall
+  kind: not-printed
+  source: {src: silent, evidence: [electric-car-45#48], ledger: [electric-car-45#48]}
+- what: elements in the floor
+  kind: illegible
+  says: 'p.245: "with elements located in the sides, [...] floor.": the word before "floor." is cut at the
+    gutter, "and" likely (g7-27); the variant floor-elements reads it so'
+  source: {status: printed, page: p.245, printed: '[...] floor.', reading: uncertain, findings: [g7-27], ledger: [
+      electric-car-45#46]}
+- what: the car's end (the door) and its seal
+  role: door
+  kind: not-printed
+  source: {src: silent, evidence: [electric-car-45#31], ledger: [electric-car-45#31]}
+- what: spy holes
+  role: spy-hole
+  kind: not-printed
+  source: {src: silent, evidence: [electric-car-45#61], ledger: [electric-car-45#61]}
+- what: venting holes
+  role: vent
+  kind: not-printed
+  says: 'p.248: most electric kilns have a venting-hole arrangement, in the top of a side wall or in the
+    ceiling; p.249 asks a vent hole in the roof of kilns over 8 cu ft; none is given for this kiln (B4-113)'
+  source: {status: printed, page: p.248, printed: 'Most electric kilns have some type of venting-hole arrangement,
+      either in the top of a side wall or in the ceiling', ledger: [electric-car-45#42]}
+not_modelled:
+- fact: 'a figure of this kiln: none; pp.244–245 describe it in words only'
+  why: a fact of the book, not of the kiln; the design cites no figure
+  limit: none
+  source: {src: silent, evidence: [electric-car-45#4], ledger: [electric-car-45#4]}

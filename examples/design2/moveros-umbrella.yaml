@@ -1,0 +1,412 @@
+# The umbrella kiln of Moveros, Spain (Olsen, The Kiln Book, 4th ed., pp.153–154, Figs 6-3 to 6-7), in
+# the design format of ADR 0018: entered in Phase 4 (2026-11-24) from its fact ledger
+# (ledgers/c2/moveros-umbrella.tsv), each value citing its row. The printed words are quoted from the
+# page images (pp.153–154). Comments are pointers only.
+schema: 2
+name: Moveros umbrella kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.153–154
+  figures: [Fig 6-3, Fig 6-4, Fig 6-5, Fig 6-6, Fig 6-7]
+  kiln: moveros-umbrella
+  built: {status: printed, page: p.153, printed: 'The umbrella kiln in the Spanish town of Moveros was still being
+      fired in the mid-70s.', value: 'the umbrella kiln in the Spanish town of Moveros, still being fired in the
+      mid-70s', ledger: [moveros-umbrella#1]}
+answers:
+  breda-top: {record: 11-17-26-inputs.md §5, date: 2026-11-18, words: 'Cone 2 is the top of the owner''s estimate,
+      since the book gives no top. 1760 °F is very low for low-fire work and isn''t realistic for earthenware. Cone
+      01 to cone 2 is a normal earthenware range: use the estimate.', kind: estimate}
+frame:
+  origin: On the round chamber's axis (x = y = 0), at the floor's level, where Fig 6-3's 4' (CHAMBER) and 3½-4'
+    (FIREBOX) arrows meet at the umbrella floor's spokes (z = 0).
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor}
+  front: 'The side of the FIREBOX MOUTH (Fig 6-3), at the wall''s foot: the kiln is stoked there, and the fire rises
+    through the umbrella floor into the chamber and out of its open top.'
+  front_is: stoking-side
+datums:
+  floor:
+    axis: z
+    is: the chamber's floor, at the umbrella floor's spokes
+    at: origin
+    source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the 4'' (CHAMBER) and the 3½-4'' (FIREBOX) meet
+        tip to tip on one extension line, level with the dark hatched spokes where they reach the right wall and with
+        the STEP stone on the left (the blind reading B4-62)', ledger: [moveros-umbrella#6]}
+  rim:
+    axis: z
+    is: the wall's top, the chamber's rim
+    at:
+      from: floor
+      by: {status: printed, page: p.153, figure: Fig 6-3, printed: 4' CHAMBER (Pots never past top of kiln), value: 4
+          ft, ledger: [moveros-umbrella#5]}
+    source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the 4'' arrow from the floor''s level up to the
+        wall''s top', ledger: [moveros-umbrella#80]}
+  firebox-floor:
+    axis: z
+    is: the firebox's floor, on the ground line at the wall's foot
+    at:
+      from: floor
+      by:
+        readings:
+        - {id: printed, taken: true, status: printed, page: p.153, figure: Fig 6-3, printed: 3½-4' FIREBOX, least: -48
+            in, most: -42 in, basis: printed-range, findings: [n-1], ledger: [moveros-umbrella#18]}
+        - {id: scaled, status: scaled, page: p.153, figure: Fig 6-3, against: rim, spread: '168 px against the chamber''s
+            4 ft drawn 188 px, at zoom 4: ±3 in', least: -46 in, most: -40 in, ledger: [moveros-umbrella#19]}
+    source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the 3½-4'' arrow from the floor''s level down to
+        the ground line at the wall''s foot', ledger: [moveros-umbrella#81]}
+parts:
+  chamber:
+    says: a small round chamber, open at its top, over the umbrella floor
+    source: {status: printed, page: p.153, printed: 'The kiln consists of a small chamber, about 5ft (150cm) in diameter,
+        and an umbrella floor supported by a central trunk with the firebox below', ledger: [moveros-umbrella#65]}
+    kind: chamber
+    plan: {status: drawing, page: p.153, figure: Fig 6-3, drawn: the TOP VIEW's round KILN WALL, value: circle, ledger: [
+        moveros-umbrella#3]}
+    diameter: {status: printed, page: p.153, printed: 'a small chamber, about 5ft (150cm) in diameter', approx: true,
+      reason: 'the text''s chamber, and Fig 6-3''s 5'' across the top opening, the rim (the blind reading B4-61)', faces: inside,
+      value: 5 ft, ledger: [moveros-umbrella#4]}
+    x_centre: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the spokes drawn
+              across the kiln at the floor''s level, where the chamber''s 4'' and the firebox''s 3½-4'' meet', ledger: [
+              moveros-umbrella#82]}}
+      surface: {status: printed, page: p.153, printed: an umbrella floor supported by a central trunk, value: umbrella,
+        ledger: [moveros-umbrella#7]}
+      below: {status: printed, page: p.153, printed: an umbrella floor supported by a central trunk with the firebox below,
+        value: firebox, ledger: [moveros-umbrella#55]}
+      lining:
+        not_given: {kind: not-printed, says: 'the trunk and the spokes, which make the umbrella floor, aren''t sized',
+          ledger: [moveros-umbrella#8]}
+    walls:
+      wall:
+        faces: [wall]
+        z_from: {from: floor, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: the chamber's wall rising
+              from the floor's level, ledger: [moveros-umbrella#74]}}
+        z_to: {from: rim, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the wall up to its top, at the
+              4'' arrow''s head', ledger: [moveros-umbrella#75]}}
+        layers:
+        - material: {status: printed, page: p.153, printed: The firebox and chamber interiors are plastered with clay.,
+            value: clay plaster, ledger: [moveros-umbrella#12]}
+          thickness:
+            not_given: {kind: not-printed, says: the plaster's thickness isn't given}
+        - material: {status: printed, page: p.153, printed: Granite rocks are mortared together, value: granite rocks
+            mortared together, ledger: [moveros-umbrella#10]}
+          thickness: {status: printed, page: p.153, printed: 18 to 24in. (46 to 61cm) walls, least: 18 in, most: 24 in,
+            basis: printed-range, ledger: [moveros-umbrella#11]}
+    holds: {status: printed, page: p.154, printed: The kiln is piled full of pots to the top level, value: ware, ledger: [
+        moveros-umbrella#56]}
+  shards:
+    says: no built roof; shards stacked over the pots each firing form the roof
+    source: {status: printed, page: p.154, printed: 'The kiln is piled full of pots to the top level, then shards are
+        stacked over the pots to form the roof (Fig. 6-7).', ledger: [moveros-umbrella#66]}
+    kind: roof
+    over: [chamber]
+    form: {status: printed, page: p.154, printed: then shards are stacked over the pots to form the roof, value: open,
+      ledger: [moveros-umbrella#28]}
+    springings:
+      rim:
+        face: wall
+        z: {from: rim, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the shards'' foot at the wall''s
+              top, the 4'' arrow''s head', ledger: [moveros-umbrella#75]}}
+        source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the shards stacked over the pots, which stand no
+            higher than the wall''s top', ledger: [moveros-umbrella#83]}
+    lining:
+      not_given: {kind: none, says: 'no roof is built: the shards stacked over the pots each firing are its cover'}
+    cover:
+      layers:
+      - material: {status: printed, page: p.154, printed: shards are stacked over the pots, value: pot shards, ledger: [
+            moveros-umbrella#29]}
+        thickness:
+          not_given: {kind: not-printed, says: how deep the shards are stacked isn't given}
+      exhaust:
+        not_given: {kind: not-printed, says: 'how the shards lie, and where the flames come through them, isn''t given'}
+        ledger: [moveros-umbrella#33]
+  firebox:
+    says: the firebox under the umbrella floor, inside the same round wall
+    source: {status: printed, page: p.153, printed: an umbrella floor supported by a central trunk with the firebox below,
+      ledger: [moveros-umbrella#67]}
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires: {status: inferred, evidence: ['moveros-umbrella#15', 'moveros-umbrella#44'], reason: 'it lies under the chamber''s
+          floor, and its flames come out of the top of the kiln', ledger: [moveros-umbrella#71]}
+    role: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the one FIREBOX drawn, under the chamber', value: main,
+      ledger: [moveros-umbrella#57]}
+    lies: {status: printed, page: p.153, printed: with the firebox below, value: under-floor, ledger: [moveros-umbrella#15]}
+    axis: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the firebox inside the round wall, drawn with no long
+        side: sized by its diameter', value: none, findings: [g4-14], ledger: [moveros-umbrella#58]}
+    stoking:
+      faces: {status: printed, page: p.154, printed: 'The firing is started at the firebox mouth, then after two hours
+          brush is pushed further into the firebox', value: [wall], ledger: [moveros-umbrella#59]}
+    plan: {status: inferred, evidence: ['moveros-umbrella#3', 'moveros-umbrella#15'], reason: 'Fig 6-3 draws only the
+        outside wall, unbroken and round from the ground to the rim, the firebox below the floor (p.153) inside it; its
+        own plan isn''t drawn', value: round, findings: [g4-14], ledger: [moveros-umbrella#16]}
+    diameter: {status: inferred, evidence: ['moveros-umbrella#4', 'moveros-umbrella#15'], reason: 'Fig 6-3 draws only the
+        outside wall, unbroken from the ground to the rim, "with the firebox below" (p.153) inside it: taken as the
+        chamber''s circle; the firebox''s inside isn''t drawn', same_as: chamber.diameter, faces: inside, findings: [g4-14],
+      ledger: [moveros-umbrella#17]}
+    x_centre: {from: origin, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the firebox drawn under
+          the chamber, inside the same round wall', ledger: [moveros-umbrella#76]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the firebox''s wall one
+          with the chamber''s, unbroken from the ground to the rim', ledger: [moveros-umbrella#76]}}
+    z_floor: {from: firebox-floor, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the firebox drawn down
+          to the ground line at the wall''s foot', ledger: [moveros-umbrella#77]}}
+    roof:
+      form: {status: printed, page: p.153, printed: an umbrella floor supported by a central trunk with the firebox below,
+        value: chamber-floor, ledger: [moveros-umbrella#60]}
+      source: {status: drawing, page: p.154, figure: Fig 6-5, drawn: 'the caption: View of umbrella floor supports through
+          the firebox', ledger: [moveros-umbrella#84]}
+    walls:
+      wall:
+        faces: [wall]
+        z_from: {from: firebox-floor, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: the wall drawn from
+              the ground line up, ledger: [moveros-umbrella#78]}}
+        z_to: {from: floor, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the firebox''s wall up to the
+              floor''s level, one wall with the chamber''s', ledger: [moveros-umbrella#78]}}
+        layers:
+        - material: {status: printed, page: p.153, printed: The firebox and chamber interiors are plastered with clay.,
+            value: clay plaster, ledger: [moveros-umbrella#12]}
+          thickness:
+            not_given: {kind: not-printed, says: the firebox's plaster isn't sized}
+        - material: {status: printed, page: p.153, printed: Granite rocks are mortared together, value: granite rocks
+            mortared together, ledger: [moveros-umbrella#10]}
+          thickness: {status: inferred, evidence: ['moveros-umbrella#11', 'moveros-umbrella#15'], reason: 'Fig 6-3 draws
+              one outside wall unbroken from the ground to the rim, about as wide at the firebox as at the chamber; its
+              inside at the firebox isn''t drawn', same_as: 'chamber.walls.wall.layers[1].thickness', findings: [g4-14],
+            ledger: [moveros-umbrella#13]}
+  trunk:
+    says: the central trunk that supports the umbrella floor, standing in the firebox below it
+    source: {status: printed, page: p.153, printed: an umbrella floor supported by a central trunk with the firebox below,
+      reason: 'Fig 6-5 (p.154): "View of umbrella floor supports through the firebox"', ledger: [moveros-umbrella#91]}
+    kind: post
+    in: firebox
+    x: {from: origin, source: {status: printed, page: p.153, printed: a central trunk, ledger: [moveros-umbrella#92]}}
+    y: {from: origin, source: {status: printed, page: p.153, printed: a central trunk, ledger: [moveros-umbrella#92]}}
+    width:
+      not_given: {kind: not-printed, says: the trunk isn't sized in the text or on Fig 6-3}
+      ledger: [moveros-umbrella#94]
+    depth:
+      not_given: {kind: not-printed, says: the trunk isn't sized in the text or on Fig 6-3}
+      ledger: [moveros-umbrella#94]
+    z_foot: {from: firebox-floor, source: {status: inferred, evidence: ['moveros-umbrella#7', 'moveros-umbrella#15'],
+        reason: 'a trunk carrying the floor, the firebox below: its foot on the firebox''s floor', ledger: [moveros-umbrella#93]}}
+    z_top: {from: floor, source: {status: inferred, evidence: ['moveros-umbrella#7', 'moveros-umbrella#15'], reason: 'the
+          trunk supports the umbrella floor, so it reaches it', ledger: [moveros-umbrella#93]}}
+  mouth:
+    says: the firebox mouth, two stones leaning together, at the wall's foot
+    source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'FIREBOX MOUTH at the wall''s foot; the inset draws
+        it a triangle, 27" to its apex on 22" across its base', findings: [g4-15], ledger: [moveros-umbrella#68]}
+    kind: opening
+    role: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'FIREBOX MOUTH, at the wall''s foot', value: mouth,
+      findings: [g4-14], ledger: [moveros-umbrella#20]}
+    in: {part: firebox, face: wall, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the mouth in the wall
+          round the firebox, at its foot', ledger: [moveros-umbrella#85]}}
+    joins: [outside, firebox]
+    field_sources:
+      joins: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the FIREBOX MOUTH through the wall''s foot, opening
+          the firebox to the outside', ledger: [moveros-umbrella#72]}
+    shape: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the inset: two stones leaning together, its sides nearly
+        straight', value: triangle, ledger: [moveros-umbrella#21]}
+    width: {status: printed, page: p.153, figure: Fig 6-3, printed: 22", reason: across the triangle's base, faces: clear,
+      value: 22 in, ledger: [moveros-umbrella#22]}
+    height: {status: printed, page: p.153, figure: Fig 6-3, printed: 27", reason: up to the triangle's apex, faces: clear,
+      value: 27 in, ledger: [moveros-umbrella#23]}
+    count: {status: drawing, page: p.153, figure: Fig 6-3, drawn: one FIREBOX MOUTH, value: 1, ledger: [moveros-umbrella#61]}
+    z_point: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the triangle standing on the ground at the wall''s
+        foot', value: foot, ledger: [moveros-umbrella#62]}
+    z: {from: firebox-floor, source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the mouth at the wall''s foot,
+          on the ground line', ledger: [moveros-umbrella#79]}}
+    bearing: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the mouth drawn on the elevation''s near side, the
+        stoking side the frame takes as its front (−x)', value: 180 deg, ledger: [moveros-umbrella#63]}
+  spoke-spaces:
+    says: the spaces between the umbrella floor's spokes, filled with pot shards
+    source: {status: printed, page: pp.153–154, printed: 'Spaces between the spokes of the floor are filled with pot shards
+        to absorb the direct flame shock and to keep the pots from falling through.', ledger: [moveros-umbrella#69]}
+    kind: opening
+    role:
+      not_given: {kind: not-printed, says: the book calls them only the spaces between the spokes of the floor}
+    in: {part: chamber, face: floor, source: {status: printed, page: p.153, printed: Spaces between the spokes of the floor,
+        ledger: [moveros-umbrella#86]}}
+    joins: [firebox, chamber]
+    field_sources:
+      joins: {status: inferred, evidence: ['moveros-umbrella#9', 'moveros-umbrella#55'], reason: 'spaces through the floor,
+          the firebox under it and the chamber over it', ledger: [moveros-umbrella#73]}
+    shape:
+      not_given: {kind: drawn-unsized, says: 'the TOP VIEW draws the spokes round the floor, the spaces between them unsized',
+        page: p.153, figure: Fig 6-3}
+    width:
+      not_given: {kind: drawn-unsized, says: 'their width round the floor isn''t sized', page: p.153, figure: Fig 6-3}
+    length:
+      not_given: {kind: drawn-unsized, says: 'their run out from the centre isn''t sized', page: p.153, figure: Fig 6-3}
+    count: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the TOP VIEW''s KILN SPOKE UMBRELLA FLOOR: 13 spaces
+        between the spokes, counted round the floor', value: 13, ledger: [moveros-umbrella#95]}
+    x:
+      not_given: {kind: drawn-unsized, says: between the spokes round the floor}
+      source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: the TOP VIEW's KILN SPOKE UMBRELLA FLOOR}
+    fill: {status: printed, page: pp.153–154, printed: Spaces between the spokes of the floor are filled with pot shards
+        to absorb the direct flame shock and to keep the pots from falling through., value: filled with pot shards to absorb
+        the direct flame shock and to keep the pots from falling through, ledger: [moveros-umbrella#9]}
+  fuel:
+    says: heather and any available brushwood
+    source: {status: printed, page: p.154, printed: The kiln is fired with heather and any available brushwood., ledger: [
+        moveros-umbrella#70]}
+    kind: fuel
+    fuel: {status: printed, page: p.154, printed: The kiln is fired with heather and any available brushwood., value: wood,
+      ledger: [moveros-umbrella#34]}
+    burns_in: [firebox]
+    form: {status: printed, page: p.154, printed: heather and any available brushwood, value: heather and any available
+        brushwood, ledger: [moveros-umbrella#35]}
+    library:
+      not_given: {kind: not-printed, says: 'nobody states the brushwood''s moisture, heating value or make-up for this kiln;
+          they are a library entry''s, cited where the fuel is worked out, and none is copied into the design'}
+      ledger: [moveros-umbrella#36, moveros-umbrella#37, moveros-umbrella#38, moveros-umbrella#39, moveros-umbrella#40,
+        moveros-umbrella#41]
+firing:
+  draft:
+    kinds: [up]
+    source: {status: printed, page: p.153, printed: Updraft Kilns, reason: the chapter's running head over the umbrella
+        kiln, ledger: [moveros-umbrella#2]}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.153–154 give no atmosphere}
+  time:
+    status: derived
+    derive:
+      expr: a + b
+      inputs: {a: firing.stages.start.duration, b: firing.stages.faster.duration}
+    reason: two hours at the mouth, then about six stoked faster
+    ledger: [moveros-umbrella#45]
+  stages:
+    start:
+      brings_up: [chamber]
+      fires: [firebox]
+      stoked_through: [mouth]
+      duration: {status: printed, page: p.154, printed: 'The firing is started at the firebox mouth, then after two hours',
+        value: 2 h, ledger: [moveros-umbrella#42]}
+      says: the fire started at the firebox mouth
+      source: {status: printed, page: p.154, printed: The firing is started at the firebox mouth, ledger: [moveros-umbrella#87]}
+    faster:
+      after: start
+      brings_up: [chamber]
+      fires: [firebox]
+      stoked_through: [mouth]
+      duration: {status: printed, page: p.154, printed: stoked faster for about six hours, approx: true, value: 6 h, ledger: [
+          moveros-umbrella#43]}
+      until: {event: flames-out}
+      says: brush pushed further into the firebox and stoked faster, until the flames come out of the top
+      source: {status: printed, page: p.154, printed: then after two hours brush is pushed further into the firebox and
+          stoked faster, ledger: [moveros-umbrella#88]}
+  events:
+    flames-out:
+      says: flames come out of the top of the kiln, and the firing is complete
+      source: {status: printed, page: p.154, printed: 'When flames come out of the top of the kiln, the firing is complete.',
+        ledger: [moveros-umbrella#44]}
+  targets:
+    top:
+      zone: chamber
+      temperature:
+        not_given: {kind: not-printed, says: 'pp.153–154 give Moveros no temperature or cone: it is fired until flames
+            come out of the top (p.154). The record took Falcone''s usual 1760 °F (p.160), another kiln''s, which the book
+            doesn''t say is fired alike (A6)'}
+        question: top
+        findings: [g4-13]
+        ledger: [moveros-umbrella#48, moveros-umbrella#49]
+  settings:
+    pots:
+      chamber: chamber
+      says: {status: printed, page: p.153, figure: Fig 6-3, printed: (Pots never past top of kiln), value: 'the pots piled
+          to the top of the chamber, never past it', ledger: [moveros-umbrella#30]}
+      mass:
+        not_given: {kind: not-printed, says: the ware's load isn't printed}
+        ledger: [moveros-umbrella#51, moveros-umbrella#53]
+      height:
+        status: derived
+        derive:
+          expr: r - f
+          inputs: {r: rim, f: floor}
+        reason: the pots piled up to the wall's top, never past it
+  additions:
+    coals:
+      what: {status: printed, page: p.154, printed: Coals from the firebox are put on top of the kiln during the firing,
+        value: coals, ledger: [moveros-umbrella#64]}
+      onto: shards
+      says: coals from the firebox put on top of the kiln during the firing
+      source: {status: printed, page: p.154, printed: Coals from the firebox are put on top of the kiln during the firing,
+        ledger: [moveros-umbrella#46]}
+    flashing:
+      what: {status: printed, page: p.154, printed: 'at the end, ashes and coals are poured into the kiln for flashing
+          effects', value: ash, ledger: [moveros-umbrella#47]}
+      into: chamber
+      when: {event: flames-out}
+      says: at the end, ashes (with coals, flashing-coals) poured into the kiln for flashing effects
+      source: {status: printed, page: p.154, printed: 'and at the end, ashes and coals are poured into the kiln for flashing
+          effects', ledger: [moveros-umbrella#89]}
+    flashing-coals:
+      what: {status: printed, page: p.154, printed: ashes and coals are poured into the kiln, value: coals, ledger: [moveros-umbrella#90]}
+      into: chamber
+      when: {event: flames-out}
+      says: at the end, coals (with the ashes, flashing) poured into the kiln for flashing effects
+      source: {status: printed, page: p.154, printed: 'and at the end, ashes and coals are poured into the kiln for flashing
+          effects', ledger: [moveros-umbrella#89]}
+  observations:
+    exhaust:
+      about: [shards, chamber]
+      says: {status: printed, page: p.154, printed: When flames come out of the top of the kiln, value: 'the flames come
+          out of the top of the kiln, through the shards', ledger: [moveros-umbrella#32]}
+    ware:
+      about: [chamber]
+      says: {status: printed, page: pp.153–154, printed: to keep the pots from falling through, reason: 'the pages name
+          the ware only as pots', value: 'pots only; not named glazed, unglazed or earthenware', ledger: [moveros-umbrella#31]}
+questions:
+  top:
+    ask: 'pp.153–154 give Moveros no temperature, cone or ware type (only pots, fired until flames come out of the top).
+      Falcone''s kiln is usually fired to 1760 °F (p.160). On Breda you said 1760 °F "is very low for low-fire work and
+      isn''t realistic for earthenware" (§5); for Singh''s low-fire kiln a band below 2100 °F replaced Falcone''s
+      1760 °F (§4). Does either reach Moveros, and with what top or band?'
+    meanwhile: none taken
+    record: the owner's copy (oq-122); 02-plan.md item 1
+    findings: [g4-13]
+gaps:
+- what: a door
+  role: door
+  kind: none-drawn
+  says: none drawn
+  source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: no door in the round wall, ledger: [moveros-umbrella#25]}
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  source: {status: drawing, page: pp.153–154, figure: 'Figs 6-3, 6-6', drawn: no spy hole in the wall or the shards,
+    ledger: [moveros-umbrella#26]}
+- what: the fuel per firing
+  kind: not-printed
+  source: {status: printed, page: p.154, printed: The kiln is fired with heather and any available brushwood., reason: 'the
+      page names the fuel and the stages'' times, not how much is burned', ledger: [moveros-umbrella#52]}
+- what: the firebox's own plan
+  kind: not-printed
+  says: 'not drawn: the firebox is taken round, inside the round wall drawn unbroken from the ground to the rim'
+  source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'the wall drawn unbroken round the firebox, its plan not
+      drawn', ledger: [moveros-umbrella#54]}
+not_modelled:
+- fact: the wall's foot splaying into the ground (Fig 6-3)
+  why: 'it isn''t sized: a lining varying along z needs each station''s thickness, and the drawing gives none'
+  limit: none
+  source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: the wall splaying out into the ground at its foot, ledger: [
+      moveros-umbrella#14]}
+- fact: 'STEP: a stone projecting from the wall''s outside at the floor''s level, a matching unlabelled stone on the right'
+  why: a feature outside the kiln's walls has no part kind
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c2/moveros-umbrella/mu04-step-stone.yaml
+  source: {status: drawing, page: p.153, figure: Fig 6-3, drawn: 'STEP''s arrow on a single elongated stone projecting
+      from the left wall''s outside at the floor''s level (the blind reading B4-63)', ledger: [moveros-umbrella#27]}
+- fact: 'the mouth''s area, 297 in²: half of 22 × 27 in, a triangle'
+  why: the format works an opening's area from its shape (triangle) and sizes; its area field holds a printed area, and
+    this one is worked
+  limit: none
+  source: {status: inferred, evidence: [mouth], reason: half the printed 22" base times the printed 27" height, ledger: [moveros-umbrella#24]}
+- fact: 'the owner''s words that bear on the open question top: on Breda, 1760 °F "isn''t realistic for earthenware"
+    (§5); on Singh''s kiln, a low-fire top modelled as a band below 2100 °F (§4)'
+  why: they are answers about two other kilns, which the question top puts to the owner for Moveros; neither is an answer
+    for this kiln
+  limit: none
+  source: {status: owner, owner: breda-top, ledger: [moveros-umbrella#50]}

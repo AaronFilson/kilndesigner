@@ -1,0 +1,1149 @@
+# The Church kiln, Skælskør (Guldagergaard), Denmark, 1998 (Olsen, The Kiln Book, 4th ed., pp.178–183,
+# Figs 7-1 to 7-4, 7-9, 7-10; the construction on pp.183–189 "will cover all the cross-directional
+# designs"), in the design format of ADR 0018, revision 3: re-entered from its fact ledger
+# (ledgers/p3/church-skaelskor.tsv, Part C), each value citing its row. Comments are pointers only.
+schema: 2
+name: Church multi-directional kiln, Skælskør
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.178–183
+  figures: [Fig 7-1, Fig 7-2, Fig 7-3, Fig 7-4, Fig 7-9, Fig 7-10]
+  kiln: church-skaelskor
+  built: {status: printed, page: p.182, printed: 'I was invited by Danish artist Nina Hole to lead a kiln-building
+      workshop for the newly International Ceramic Center in Skælskør, Denmark. The project was to build one Olsen
+      36 gas kiln and one special wood kiln.', value: '1998, by Olsen at a workshop for Nina Hole at the new International
+      Ceramic Center, Skælskør, beside an Olsen 36 gas kiln', ledger: ['church-skaelskor#1']}
+answers:
+  crowns: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (church-skaelskor, fireworks-edmonton;
+      oq-13, P5-p3-02)', date: 2026-11-27, words: 'p.183''s 3½–4½ ft for both'}
+  inputs-s3: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking.
+      They aren't left open.}
+sources:
+  p180-air: {status: printed, page: p.180, printed: should be able to be opened or closed as needed, reason: "the type's
+      three air places, for each of the Church's two fireboxes (Fig 7-4 draws the type's firebox once)"}
+  door-built: {status: printed, page: p.180, figure: Fig 7-4, printed: Built into door when bricked up, reason: "the type's
+      firebox door, drawn once for both of the Church's fireboxes"}
+  wall-2: {status: printed, page: p.180, figure: Fig 7-4, printed: BUILT-IN WALL 2, reason: "the type's grate-level air
+      built into a side wall of its firebox, drawn once for both of the Church's"}
+frame:
+  origin: On the anagama tube's centre line (y = 0), at the fire zone's front edge where the anagama firebox opens
+    into it (x = 0), at the fire zone's floor (z = 0).
+  zero: {x: fire-zone.front, y: fire-zone.y_centre, z: floor}
+  front: The anagama firebox, the larger (36 in), the starting firebox (p.180), which faces the single anagama chimney
+    at the back. The groundhog's draft crosses it at right angles, from its firebox on the right (−y) to its three-flue
+    chimney on the left (+y).
+  front_is: firing-end
+  book_names:
+  - book: the anagama firebox, the larger, the starting firebox (pp.180, 182)
+    frame: 'front: the anagama firebox''s end, x running from it across the fire zone to its chimney'
+    source: {status: assumed, rule: {key: p180-start, meets: 'the fire enters the ware first from the starting firebox, so by the format''s front rule (the firing end) its end is the front', on: [firebox-anagama]}, reason: 'the frame''s front rule
+        applied to the starting firebox; the groundhog''s draft crosses at right angles', ledger: ['church-skaelskor#5']}
+  - book: the single anagama chimney (p.182, Fig 7-9)
+    frame: 'back: the single chimney, facing the anagama firebox across the fire zone'
+    source: {status: printed, page: p.182, figure: Fig 7-9, printed: the larger firebox (36in./91cm wide) facing the
+        single anagama chimney, ledger: ['church-skaelskor#6']}
+  - book: Fig 7-9 (seen from above), the right arm, the 24 in firebox
+    frame: 'right: the groundhog firebox (−y)'
+    view: plan
+    source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'seen from above, the stippled floor visible;
+        standing in the 36 in firebox facing the single chimney, the 24 in firebox is on the right', findings: [g4-2],
+      ledger: ['church-skaelskor#7', 'church-skaelskor#9']}
+  - book: Fig 7-9, the wall with three openings at the upper left
+    frame: 'left: the groundhog chimney''s wall (+y)'
+    view: plan
+    source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the three openings in the wall opposite the 24
+        in firebox, the groundhog''s chimney behind it', findings: [g4-2], ledger: ['church-skaelskor#8']}
+  - book: Fig 7-2 (the type plan)
+    frame: left and right as Fig 7-9's, drawn with the same hand
+    view: plan
+    source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the type plan, its fireboxes and chimneys placed
+        as Fig 7-9''s', findings: [g4-2], ledger: ['church-skaelskor#10']}
+rules:
+  p180-start:
+    page: 'p.180'
+    words: 'This would be the starting firebox for taking the kiln up slowly to a soft stoneware temperature.'
+    condition: 'the starting firebox'
+  p187-cast:
+    page: 'p.187'
+    words: 'and the hand slap-[...]lling began along the perimeter, with the thickness being built up to [5] to 6in. (12.5 to 15cm) thick'
+    condition: 'the cross-directional kilns'' cast roofs, built as p.183 says'
+    least: '5 in'
+    most: '6 in'
+  p188-bars:
+    page: 'p.188'
+    words: 'Grate bars were laid over the ash pit spaced ¾in. (2cm) apart.'
+    condition: 'the fireboxes of the kilns built as p.183 says'
+  p188-cure:
+    page: 'p.188'
+    words: 'When the casting was finished, wet towels were put over the form, which was then covered with plastic to cure for 24 hours.'
+    condition: 'the cast roofs of the kilns built as p.183 says'
+  p188-stoke:
+    page: 'p.188'
+    words: 'A 9 x 13in. (23 x 33cm) stoke hole was left in both firebox doors.'
+    condition: 'the fireboxes of the kilns built as p.183 says'
+  p58-castable:
+    page: 'p.58'
+    words: 'Kast-O-Lite 2600 LI Plus'
+    condition: 'a roof cast of insulating castable'
+  p59-buttress:
+    page: 'p.59'
+    words: 'make sure the side walls are extremely well buttressed with masonry'
+    condition: 'a cast roof''s side walls'
+datums:
+  floor:
+    axis: z
+    is: the fire zone's floor
+    at: origin
+    source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the stippled floor of the fire zone, ledger: ['church-skaelskor#190']}
+  springline:
+    axis: z
+    is: the tops of the walls both vaults spring from
+    at:
+      from: floor
+      by: {status: printed, page: p.182, figure: Fig 7-9, printed: 9 BRICKS TALL 28-30", reason: 'the walls'' height,
+          to both vaults'' springline; its arrow ends on a wall''s top by the three openings', findings: [g4-1, g4-4],
+        least: 28 in, most: 30 in, basis: printed-range, ledger: ['church-skaelskor#19']}
+    source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the label's arrow ends on a wall's top, findings: [
+        g4-4], ledger: ['church-skaelskor#191']}
+  groundhog-axis:
+    axis: x
+    is: the groundhog tube's centre line, across the fire zone
+    at:
+      from: fire-zone.front
+      by:
+        status: inferred
+        reason: 'each tube spans the fire zone and the groundhog crosses the anagama at its middle (Fig 7-1: GROUNDHOG
+          BISECTING AN ANAGAMA)'
+        evidence: [fire-zone.length]
+        derive:
+          expr: l / 2
+          inputs: {l: fire-zone.length}
+    source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: the groundhog drawn bisecting the anagama, ledger: ['church-skaelskor#192']}
+variants:
+  fig-7-2:
+    says: the groundhog end as the type plan draws it, seven openings between eight piers into a box before the chimney
+    question: exits
+    source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the type plan''s seven openings across the groundhog
+        end, a box behind them', ledger: ['church-skaelskor#214']}
+    takes: {groundhog-flues.count: fig-7-2, groundhog-flues.width: across}
+    add:
+      box-groundhog:
+        says: the box behind the groundhog end's openings, before the chimney, as the type plan draws it
+        source: {status: drawing, page: p.178, figure: Fig 7-2, drawn: 'a box drawn behind the seven openings, the
+            chimney beyond it', ledger: ['church-skaelskor#127']}
+        kind: flue
+        form: {status: drawing, page: p.178, figure: Fig 7-2, drawn: a box behind the openings before the chimney, value: collection-box,
+          ledger: ['church-skaelskor#127']}
+        joins: [fire-zone, chimney-groundhog]
+        width:
+          not_given: {kind: not-scalable, says: a type sketch with no sizes}
+        height:
+          not_given: {kind: not-drawn, says: the plan draws no heights}
+  zone-diagonal:
+    says: 'the type plan''s 7 ft read as the fire zone''s diagonal (a square 4.95 ft a side), with its seven openings'
+    on: fig-7-2
+    question: zone
+    source: {status: printed, page: p.178, figure: Fig 7-2, printed: DIAGONAL - 7' (CHURCH), ledger: ['church-skaelskor#215']}
+    takes: {fire-zone.length: diagonal, groundhog-flues.width: diagonal}
+parts:
+  fire-zone:
+    says: the fire zone both cross-draft systems pass through, under the two crossing vaults
+    source: {status: printed, page: p.183, printed: 'The fire zone was approximately 9ft (274cm) in both directions
+        for the fireworks kiln, 7ft (213cm) for the church kiln', ledger: [church-skaelskor#182]}
+    kind: chamber
+    plan: {status: inferred, reason: 'the crossing of the two straight tubes (Fig 7-1), each spanning the fire zone
+        of about 7 ft in both directions (p.183): a square; Fig 7-2''s walls curving in between the arms aren''t dimensioned',
+      evidence: [fire-zone.length, fire-zone.width], value: rectangle, ledger: ['church-skaelskor#14']}
+    length:
+      readings:
+      - {id: fire-zone, taken: true, status: printed, page: p.183, printed: 'approximately 9ft (274cm) in both directions
+          for the fireworks kiln, 7ft (213cm) for the church kiln', approx: true, faces: inside, value: 7 ft, ledger: [
+          'church-skaelskor#11']}
+      - id: diagonal
+        status: derived
+        reason: the type plan calls the Church's 7 ft the fire zone's diagonal
+        faces: inside
+        derive:
+          expr: d / sqrt(2)
+          inputs:
+            d: {value: 7 ft, status: printed, page: p.178, figure: Fig 7-2, printed: DIAGONAL - 7' (CHURCH), ledger: [
+                'church-skaelskor#13']}
+      question: zone
+    width: {same_as: fire-zone.length, status: printed, page: p.183, printed: in both directions, reason: 'p.183''s
+        fire zone about 7 ft in both directions', faces: inside, ledger: ['church-skaelskor#12']}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'nothing marks
+              the floor as sloping or stepped; not labelled level (the blind reading B4-99)', ledger: ['church-skaelskor#155']}}
+      surface: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the FLOOR covered with dense stipple, one continuous
+          plain surface (the blind reading B4-98)', value: flat, ledger: ['church-skaelskor#154']}
+      below: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the walk-in channels below ground beside it (GROUND
+          LEVEL, DOTTED LINE BELOW GROUND AND FLOOR LEVEL)', value: ground, ledger: ['church-skaelskor#21']}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: the floor's brick and thickness aren't printed}
+          ledger: ['church-skaelskor#22']
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: floor, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the walls drawn standing
+              on the floor''s edge', ledger: [church-skaelskor#185]}}
+        z_to: {from: springline, source: {status: printed, page: p.182, figure: Fig 7-9, printed: 9 BRICKS TALL 28-30",
+            reason: 'the walls up to the vaults'' springing', ledger: [church-skaelskor#189]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'none is named for the walls; the record''s 2500–2600 °F brick under a
+                cast roof quotes no words of p.58 with their condition (R4-1), so it is no basis'}
+            ledger: ['church-skaelskor#18']
+          library:
+            not_given: {kind: not-printed, says: 'the walls'' brick isn''t given, and p.26''s "The 26s are excellent for
+                cone 10 kilns" asks a cone 10 kiln, which this kiln isn''t given to be (R4-1)'}
+            ledger: ['church-skaelskor#18']
+          thickness: {status: printed, page: p.182, figure: Fig 7-9, printed: WALL 9" THICK, value: 9 in, ledger: ['church-skaelskor#17']}
+    holds: {status: printed, page: p.183, printed: the areas of stacking around the fire zone, value: ware, ledger: [
+        'church-skaelskor#16']}
+  vault-anagama:
+    says: the anagama tube's vault, along the draft from its firebox to the single chimney, crossing the groundhog's
+      in a groin over the fire zone
+    source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'GROUNDHOG BISECTING AN ANAGAMA: the two arched tubes
+        meeting in a groin; no height printed', ledger: [church-skaelskor#25]}
+    kind: roof
+    over: [fire-zone]
+    form: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the anagama''s arched tube, the groundhog''s crossing
+        it at right angles, their vaults meeting in a groin over the fire zone', value: vault, ledger: ['church-skaelskor#25']}
+    profile:
+      name: {status: inferred, reason: 'it springs from the 28–30 in walls and its crown, 42–54 in to the vertex (p.183,
+          the owner''s answer), rises 12–26 in, less than half its 7 ft span: a circular segment, a sprung arch as Fig
+          7-1''s round tubes', evidence: [
+          springline, vault-anagama.z_crown, fire-zone.width], value: circular-segment, ledger: ['church-skaelskor#34']}
+    spans: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the anagama tube runs along x, its arch spanning
+        it side to side', value: across, ledger: ['church-skaelskor#26']}
+    springings:
+      left: {face: left, z: {from: springline, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: on the
+              left wall's top, ledger: [church-skaelskor#188]}}, source: {status: inferred, evidence: [vault-anagama.spans, fire-zone.width], reason: 'the anagama vault springs from the left and right
+            walls, so its span is the fire zone''s width, about 7 ft (p.183)', ledger: ['church-skaelskor#27']}}
+      right: {face: right, z: {from: springline, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: on the
+              right wall's top, ledger: [church-skaelskor#188]}}, source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the anagama''s arch
+            springs from its tube''s right side', ledger: ['church-skaelskor#193']}}
+    rise:
+      status: derived
+      reason: the crown over the walls' tops
+      derive: {expr: c - s, inputs: {c: vault-anagama.z_crown, s: springline}}
+      ledger: ['church-skaelskor#33']
+    z_crown:
+      from: floor
+      by: {status: owner, owner: crowns, reason: 'resting on p.183 as printed, "Both kilns were approximately 3½ to 4½ft
+          (107 to 137cm) tall to the vertex of the ceiling", applied to the Church and Fireworks kilns by the answer; the
+          2026-10-31 starting heights dropped', approx: true, findings: [g4-1], least: 42 in, most: 54 in, ledger: ['church-skaelskor#31']}
+    crosses:
+      roof: vault-groundhog
+      meets: {status: drawing, page: p.178, figure: Fig 7-1, drawn: the two vaults meeting in a groin over the fire zone,
+        value: groin, ledger: [church-skaelskor#161]}
+      field_sources: {roof: {status: drawing, page: p.178, figure: Fig 7-1, drawn: the two vaults meeting in a groin over the fire zone, ledger: ['church-skaelskor#236']}}
+    lining:
+      layers:
+      - material: {status: assumed, rule: {key: p187-cast, meets: 'p.183: the construction methods of the fireworks, church and ICS kilns, "similar in design and only different in size", cover all the cross-directional designs, the Church among them', on: [vault-anagama, firing.draft]}, reason: 'the vaults cast in castable as the
+            Kanayama kiln''s dome', value: insulating castable, ledger: [church-skaelskor#159]}
+        library: {status: assumed, rule: {key: p58-castable, meets: 'Olsen''s insulating castable for a cast roof (p.58), the vaults cast by the construction p.183 says covers these kilns', on: [vault-anagama]}, reason: the
+            library castable the vaults are computed with, value: kast-o-lite-26-li-plus, ledger: ['church-skaelskor#39']}
+        thickness: {status: assumed, rule: {key: p187-cast, meets: 'p.183: the construction covers the cross-directional designs; p.59''s 6 in is for castings of 10–12 ft, a 7 ft vault being small there, where 4½ in is adequate', on: [vault-anagama, firing.draft]}, reason: 'the Kanayama
+            kiln''s cast dome, which the construction gives these kilns; the inch figure before "to 6in." is lost in the
+            gutter and the clear "(12.5 to 15cm)" gives its 5: 5–6 in, printed by its metric (B5-42)', least: 5 in,
+          most: 6 in, ledger: ['church-skaelskor#40']}
+        construction: {status: assumed, rule: {key: p188-cure, meets: 'p.183: the construction covers these kilns', on: [vault-anagama, firing.draft]}, reason: 'cast over a form, as the Kanayama kiln''s dome', value: cast, ledger: ['church-skaelskor#41']}
+      - material: {status: printed, page: p.188, printed: dig out the dirt inside the chamber and put it over the top of
+            the kiln, value: 'the dirt dug out of the chamber, put over the top and shaped', ledger: [church-skaelskor#160]}
+        thickness:
+          not_given: {kind: not-printed, says: shaped into the final form (Fig 7-10's upturned Viking longboat)}
+        construction: {status: printed, page: p.188, printed: 'This can be done creatively, as in the church kiln, or
+            just for insulation value', reason: 'the dirt put over the top and shaped into the final form (the blind reading
+            B4-100)', value: earth, ledger: ['church-skaelskor#45']}
+  vault-groundhog:
+    says: the groundhog tube's vault, across the anagama's from its firebox to its three-flue chimney
+    source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the groundhog''s arched tube, at right angles to
+        the anagama''s', ledger: [church-skaelskor#25]}
+    kind: roof
+    over: [fire-zone]
+    form: {status: drawing, page: p.178, figure: Fig 7-1, drawn: the groundhog's arched tube, value: vault, ledger: [church-skaelskor#25]}
+    profile:
+      name: {status: inferred, reason: 'p.183''s 42–54 in to the vertex (the owner''s answer) on the 28–30 in walls
+          leaves a rise of 12–26 in on the 7 ft span: a circular segment, not a semicircle', evidence: [springline,
+          vault-groundhog.z_crown, fire-zone.length], findings: [g4-1], value: circular-segment, ledger: ['church-skaelskor#38']}
+    spans: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the groundhog tube runs along y, so its vault springs
+        from the front and back walls', value: along, ledger: ['church-skaelskor#28']}
+    springings:
+      front: {face: front, z: {from: springline, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: on the
+              front wall's top, ledger: [church-skaelskor#188]}}, source: {status: printed, page: p.183, printed: 7ft (213cm) for the church kiln, reason: 'the
+            groundhog vault springs from the front and back walls, so its span is the fire zone''s length', ledger: [
+            'church-skaelskor#29']}}
+      back: {face: back, z: {from: springline, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: on the
+              back wall's top, ledger: [church-skaelskor#188]}}, source: {status: drawing, page: p.178, figure: Fig 7-1, drawn: 'the groundhog''s arch
+            springs from its tube''s far side', ledger: ['church-skaelskor#194']}}
+    rise:
+      status: derived
+      reason: the crown over the walls' tops
+      derive: {expr: c - s, inputs: {c: vault-groundhog.z_crown, s: springline}}
+    z_crown:
+      from: floor
+      by: {status: owner, owner: crowns, reason: 'resting on p.183, "Both kilns were approximately 3½ to 4½ft (107 to 137cm)
+          tall to the vertex of the ceiling"; one vertex over the crossing, both vaults to it; the 2026-10-31 starting heights
+          dropped', approx: true, findings: [g4-1], least: 42 in, most: 54 in, ledger: ['church-skaelskor#31']}
+    lining:
+      layers:
+      - material: {status: assumed, rule: {key: p187-cast, meets: 'p.183: the construction covers the cross-directional designs, the Church among them', on: [vault-groundhog, firing.draft]}, reason: 'the groundhog vault cast as the
+            anagama''s', value: insulating castable, ledger: [church-skaelskor#159]}
+        library: {status: assumed, rule: {key: p58-castable, meets: 'Olsen''s insulating castable for a cast roof (p.58)', on: [vault-groundhog]}, reason: the library castable the groundhog vault is computed with, value: kast-o-lite-26-li-plus,
+          ledger: ['church-skaelskor#39']}
+        thickness: {status: assumed, rule: {key: p187-cast, meets: 'p.183: the construction covers these kilns; p.59''s 6 in is for castings of 10–12 ft', on: [vault-groundhog, firing.draft]}, reason: 'the groundhog vault cast as the anagama''s, 5–6 in by p.187''s metric, its inch 5 lost
+            in the gutter (B5-42)', least: 5 in, most: 6 in, ledger: ['church-skaelskor#40']}
+        construction: {status: assumed, rule: {key: p188-cure, meets: 'p.183: the construction covers these kilns', on: [vault-groundhog, firing.draft]}, reason: cast over a form as the
+            anagama vault, value: cast, ledger: ['church-skaelskor#41']}
+      - material: {status: printed, page: p.188, printed: dig out the dirt inside the chamber and put it over the top of
+            the kiln, value: 'the dirt dug out of the chamber, put over the top and shaped', ledger: [church-skaelskor#160]}
+        thickness:
+          not_given: {kind: not-printed, says: shaped into the final form}
+        construction: {status: printed, page: p.188, printed: shaping the final form, reason: 'the dirt over the groundhog
+            vault as over the anagama''s', value: earth, ledger: ['church-skaelskor#45']}
+  holds-vaults:
+    source: {status: assumed, rule: {key: p59-buttress, meets: 'the vaults are cast (the construction p.183 says covers these kilns), and p.59 buttresses a cast roof''s side walls before its form is removed', on: [vault-anagama, vault-groundhog]}, reason: 'p.187, of the Kanayama kiln: "[Be]fore the casting was begun,
+        the sides of the kiln were buttressed with [...] rocks and concrete up to the level of the dome", the gap at the
+        gutter marked (B5-43)', ledger: [church-skaelskor#42]}
+    kind: restraint
+    holds: [vault-anagama, vault-groundhog]
+    by: {status: assumed, rule: {key: p59-buttress, meets: 'the vaults are cast, by the construction p.183 says covers these kilns', on: [vault-anagama, vault-groundhog]}, reason: 'buttressed as p.59
+        buttresses a cast roof''s side walls, and as the Kanayama kiln''s sides were "buttressed with [...] rocks and
+        concrete" (p.187, which speaks of the sides, not the walls; B5-43)', value: buttresses, ledger: ['church-skaelskor#42']}
+  shell:
+    says: the kiln completely whitewashed, its outside roof shaped like an inverted Viking longboat
+    source: {status: printed, page: p.182, figure: Fig 7-10, printed: 'The kiln was completely whitewashed to give it a
+        stark, bold appearance', ledger: [church-skaelskor#44]}
+    kind: shell
+    covers: [vault-anagama, vault-groundhog, chimney-anagama, chimney-groundhog, firebox-anagama, firebox-groundhog]
+    finish: {status: printed, page: p.182, printed: completely whitewashed, reason: whitewash is a lime paint, value: painted,
+      ledger: ['church-skaelskor#44']}
+  firebox-anagama:
+    says: the anagama firebox, the larger, the starting firebox, facing the single chimney; it is also the kiln's door
+    source: {status: printed, page: p.180, printed: 'Since the single chimney was smaller in overall area, I made the anagama
+        firebox the largest, with the greatest firebox stacking area.', reason: 'p.180''s reason; its 36 in is p.182''s
+        (the blind reading B4-94)', ledger: ['church-skaelskor#115']}
+    kind: firebox
+    fires: [fire-zone]
+    role: {status: printed, page: p.180, printed: This would be the starting firebox, value: main, ledger: [church-skaelskor#162]}
+    lies: {status: drawing, page: p.182, figure: Fig 7-9, drawn: in its arm before the fire zone, value: outside, ledger: [church-skaelskor#164]}
+    axis: {status: drawing, page: p.182, figure: Fig 7-9, drawn: its arm runs along the anagama's draft, value: along,
+      ledger: ['church-skaelskor#49']}
+    stoking:
+      faces: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the stoke hole air and the stoke hole built into
+          the firebox''s door, at its arm''s outer end', findings: [g4-adv-2], value: [front], ledger: [church-skaelskor#165]}
+    length: {status: printed, page: p.179, figure: Fig 7-3, printed: 3-4' NORMAL, reason: 'the type''s firebox and grate,
+        from the walkway end to the step wall', faces: inside, least: 3 ft, most: 4 ft, basis: printed-range, ledger: [
+        'church-skaelskor#51']}
+    width: {status: printed, page: p.182, printed: the larger firebox (36in./91cm wide), reason: 'the firebox''s own
+        width; p.180 prints no size (the blind reading B4-94)', faces: inside, value: 36 in, ledger: ['church-skaelskor#47']}
+    x_from: {from: fire-zone.front, by: {status: derived, reason: its back opens into the fire zone at its front edge,
+        derive: {expr: -l, inputs: {l: firebox-anagama.length}}}}
+    y_centre: {from: origin, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'its arm drawn pointing
+          across the floor to the single chimney: both on the anagama tube''s axis', findings: [g4-2], ledger: [church-skaelskor#186]}}
+    grate:
+      z: {from: floor, by: {status: printed, page: p.179, figure: Fig 7-3, printed: STEP UP TO WARE PLATFORM 12-15", reason: 'the
+            type''s firebox, from the grate up to the ware platform', least: -15 in, most: -12 in, basis: printed-range,
+          ledger: ['church-skaelskor#59']}}
+      z_face:
+        not_given: {kind: not-printed, says: which face of the bars the 12–15 in step runs to isn't printed}
+        ledger: ['church-skaelskor#61']
+      length: {status: printed, page: p.179, figure: Fig 7-3, printed: 3-4' NORMAL, reason: 'the arrow along the grate
+          area', faces: inside, least: 3 ft, most: 4 ft, basis: printed-range, ledger: ['church-skaelskor#55']}
+      width: {status: assumed, rule: {key: p188-bars, meets: 'p.183: the construction covers these kilns; the bars span the ash pit, 14 in wide (Fig 7-3)', on: [firebox-anagama, firing.draft]}, reason: 'the
+          bars laid over the ash pit, so as wide as it', faces: inside, value: 14 in, ledger: ['church-skaelskor#53']}
+      bars:
+        gap: {status: assumed, rule: {key: p188-bars, meets: 'p.183: the construction of the cross-directional designs covers the Church', on: [firebox-anagama, firing.draft]}, reason: the Kanayama
+            kiln's grate spacing, faces: clear, value: 0.75 in, ledger: ['church-skaelskor#57']}
+    ash_pit:
+      z_floor: {from: firebox-anagama.grate.z, by: {status: printed, page: 'pp.179, 182', figure: 'Figs 7-3, 7-9', printed: '18"
+            (ASH PIT AND WALKWAY, Fig 7-3); 18" STEP DOWN (Fig 7-9)', reason: 'the pit''s depth under the grate; Fig 7-9''s
+            step down agrees', value: -18 in, ledger: ['church-skaelskor#62', 'church-skaelskor#68']}}
+      width: {status: printed, page: p.179, figure: Fig 7-3, printed: 14", reading: uncertain, reason: faint on the scan,
+        faces: inside, value: 14 in, ledger: ['church-skaelskor#64']}
+      walkway: {status: printed, page: p.179, figure: Fig 7-3, printed: ASH PIT AND WALKWAY, value: true, ledger: ['church-skaelskor#66']}
+    roof:
+      form:
+        not_given: {kind: not-printed, says: 'the firebox''s roof isn''t sized: Fig 7-3 draws only the entry door''s
+            dashed arch, and the outside roof flows into the fireboxes (p.182)'}
+        ledger: ['church-skaelskor#112']
+      source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: only the entry door's dashed arch over the firebox, ledger: ['church-skaelskor#195']}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the arm's walls aren't dimensioned}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the arm''s walls drawn down into the walk-in
+              channel'}
+        z_to:
+          not_given: {kind: not-printed, says: their top under the outside roof isn't dimensioned}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the arm's walls drawn to the ground line}
+        thickness:
+          not_given: {kind: drawn-unsized, says: 'drawn thinner than the chamber''s 9 in walls; the WALL 9" THICK arrow
+              ends on the chamber''s wall, not the arm''s (the blind reading B4-97)'}
+          ledger: ['church-skaelskor#113']
+    field_sources: {"fires": {"status": "printed", "page": "p.180", "printed": "Since the single chimney was smaller in overall area, I made the anagama firebox the largest, with the greatest firebox stacking area.", "ledger": ["church-skaelskor#217"]}}
+  firebox-groundhog:
+    says: the groundhog firebox, the smaller entrance, leading more directly into the stacking chamber; it is also
+      the kiln's door
+    source: {status: printed, page: p.179, printed: Each firebox has an opposing chimney and functions as the door to
+        the kiln's chamber, ledger: ['church-skaelskor#46']}
+    kind: firebox
+    fires: [fire-zone]
+    role: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the second firebox, drawn in the right arm and opening
+        into the fire zone', value: main, ledger: [church-skaelskor#163]}
+    lies: {status: drawing, page: p.182, figure: Fig 7-9, drawn: in its arm on the right of the fire zone, value: outside, ledger: [church-skaelskor#164]}
+    axis: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'its arm runs across, on the right', findings: [g4-2],
+      value: across, ledger: ['church-skaelskor#50']}
+    stoking:
+      faces: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the right arm''s outer end, where its door and its
+          stoke hole are', findings: [g4-2, g4-adv-2], value: [right], ledger: [church-skaelskor#166]}
+    length: {status: printed, page: p.179, figure: Fig 7-3, printed: 3-4' NORMAL, reason: 'the type''s firebox, drawn
+        for both', faces: inside, least: 3 ft, most: 4 ft, basis: printed-range, ledger: ['church-skaelskor#52']}
+    width: {status: printed, page: p.182, printed: the smaller firebox (24in./61cm wide), reason: the firebox's own width,
+      faces: inside, value: 24 in, ledger: ['church-skaelskor#48']}
+    x_from: {from: groundhog-axis, by: {status: derived, reason: 'on the groundhog tube''s axis, the tube running from
+          its firebox across the fire zone to its chimney (Fig 7-1)', derive: {expr: -w / 2, inputs: {w: firebox-groundhog.width}}}}
+    y_centre: {from: fire-zone.right, by: {status: derived, reason: 'in its arm, its back opening into the fire zone''s
+          right side', findings: [g4-2], derive: {expr: -l / 2, inputs: {l: firebox-groundhog.length}}}}
+    grate:
+      z: {from: floor, by: {status: printed, page: p.179, figure: Fig 7-3, printed: STEP UP TO WARE PLATFORM 12-15", reason: 'the
+            type''s firebox, drawn for both', least: -15 in, most: -12 in, basis: printed-range, ledger: [
+            'church-skaelskor#60']}}
+      z_face:
+        not_given: {kind: not-printed, says: the step's face of the bars isn't printed}
+        ledger: ['church-skaelskor#61']
+      length: {status: printed, page: p.179, figure: Fig 7-3, printed: 3-4' NORMAL, reason: 'the type''s grate area, drawn
+          for both', faces: inside, least: 3 ft, most: 4 ft, basis: printed-range, ledger: ['church-skaelskor#56']}
+      width: {status: assumed, rule: {key: p188-bars, meets: 'p.183: the construction covers these kilns; the bars span the groundhog''s 14 in ash pit (Fig 7-3)', on: [firebox-groundhog, firing.draft]},
+        reason: the bars span the groundhog's ash pit, faces: inside, value: 14 in, ledger: ['church-skaelskor#54']}
+      bars:
+        gap: {status: assumed, rule: {key: p188-bars, meets: 'p.183: the construction covers the Church kiln', on: [firebox-groundhog, firing.draft]}, reason: the Kanayama kiln's spacing in the groundhog's
+            grate, faces: clear, value: 0.75 in, ledger: ['church-skaelskor#58']}
+    ash_pit:
+      z_floor: {from: firebox-groundhog.grate.z, by: {status: printed, page: p.179, figure: Fig 7-3, printed: 18" (ASH
+            PIT AND WALKWAY), reason: 'the type''s pit, drawn for both', value: -18 in, ledger: ['church-skaelskor#63']}}
+      width: {status: printed, page: p.179, figure: Fig 7-3, printed: 14", reading: uncertain, reason: the type's ash pit
+          and walkway, faces: inside, value: 14 in, ledger: ['church-skaelskor#65']}
+      walkway: {status: printed, page: p.182, figure: Fig 7-9, printed: WALK-IN CHANNEL, value: true, ledger: ['church-skaelskor#67']}
+    roof:
+      form:
+        not_given: {kind: not-printed, says: the groundhog firebox's roof isn't drawn apart or sized}
+        ledger: ['church-skaelskor#112']
+      source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the arm drawn open in plan, its roof under the outside
+          roof''s flow', ledger: ['church-skaelskor#196']}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the right arm's walls aren't dimensioned}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the right arm's walls drawn into its channel}
+        z_to:
+          not_given: {kind: not-printed, says: the right arm's walls' top isn't dimensioned}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the right arm drawn to the ground line}
+        thickness:
+          not_given: {kind: drawn-unsized, says: 'the right arm''s walls drawn about half to two-thirds as thick as the
+              chamber''s (the blind reading B4-97)'}
+          ledger: ['church-skaelskor#113']
+    field_sources: {"fires": {"status": "printed", "page": "p.179", "printed": "Each firebox has an opposing chimney and functions as the door to the kiln's chamber", "ledger": ["church-skaelskor#218"]}}
+  throat-groundhog:
+    says: the groundhog firebox's smaller entrance into the fire zone, leading more directly into the stacking chamber
+    source: {status: printed, page: p.180, printed: 'The groundhog firebox was made with a smaller entrance, leading more
+        directly into the stacking chamber and capable of blasting through the fire zone quickly.', ledger: [church-skaelskor#167]}
+    kind: opening
+    role: {status: printed, page: p.180, printed: a smaller entrance, value: inlet-flue, ledger: [church-skaelskor#167]}
+    in: {part: fire-zone, face: right, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the right arm
+          opening into the fire zone''s right side', ledger: ['church-skaelskor#197']}}
+    joins: [firebox-groundhog, fire-zone]
+    shape:
+      not_given: {kind: not-printed, says: the entrance's shape isn't drawn}
+    width:
+      not_given: {kind: not-printed, says: 'smaller than the anagama''s, not sized (the blind reading B4-95)'}
+      ledger: ['church-skaelskor#114']
+    height:
+      not_given: {kind: not-printed, says: not sized}
+    count: {status: drawing, page: p.182, figure: Fig 7-9, drawn: one entrance from the right arm into the fire zone, value: 1, ledger: [church-skaelskor#168]}
+    x: {from: groundhog-axis, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the right arm drawn on the
+          groundhog tube''s axis', ledger: [church-skaelskor#187]}}
+    field_sources: {"joins": {"status": "printed", "page": "p.180", "printed": "The groundhog firebox was made with a smaller entrance, leading more directly into the stacking chamber and capable of blasting through the fire zone quickly.", "ledger": ["church-skaelskor#219"]}}
+  door-anagama:
+    says: the firebox's entry, which is the door to the kiln's chamber, bricked up to fire
+    source: {status: printed, page: p.179, printed: functions as the door to the kiln's chamber, findings: [g4-5], ledger: [church-skaelskor#169]}
+    kind: opening
+    role: {status: printed, page: p.179, printed: Each firebox ... functions as the door to the kiln's chamber, value: door,
+      ledger: ['church-skaelskor#69']}
+    in: {part: firebox-anagama, face: front, source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: drawn dashed
+          over the firebox, findings: [g4-5], ledger: ['church-skaelskor#198']}}
+    joins: [outside, firebox-anagama]
+    shape: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'the figure''s only dashed outline, straight sides
+        and a rounded head about a semicircle, over the firebox (the blind reading B4-93)', value: round-head, ledger: [
+        'church-skaelskor#77']}
+    width:
+      not_given: {kind: optional, says: Entry door size optional as to height and width and pots to be loaded, page: p.179,
+        figure: Fig 7-3}
+      ledger: ['church-skaelskor#71']
+    height:
+      not_given: {kind: optional, says: Entry door size optional as to height and width and pots to be loaded, page: p.179,
+        figure: Fig 7-3}
+      ledger: ['church-skaelskor#72']
+    count: {status: printed, page: p.179, printed: Each firebox, value: 1, ledger: [church-skaelskor#169]}
+    y:
+      not_given: {kind: not-printed, says: over the firebox; its place across isn't printed}
+      source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: the door drawn dashed over the type's firebox}
+    closure: {src: door-built, value: bricked, ledger: ['church-skaelskor#75']}
+    field_sources: {"joins": {"status": "printed", "page": "p.179", "printed": "functions as the door to the kiln's chamber", "ledger": ["church-skaelskor#220"]}}
+  door-groundhog:
+    says: the groundhog firebox's entry, the kiln's other door, bricked up to fire
+    source: {status: printed, page: p.179, printed: Each firebox has an opposing chimney and functions as the door,
+      findings: [g4-5], ledger: [church-skaelskor#169]}
+    kind: opening
+    role: {status: printed, page: p.179, printed: functions as the door, value: door, ledger: ['church-skaelskor#70']}
+    in: {part: firebox-groundhog, face: right, source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: at the
+          arm's outer end, findings: [g4-2, g4-5], ledger: ['church-skaelskor#199']}}
+    joins: [outside, firebox-groundhog]
+    shape: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'the type''s door, dashed and round-headed, drawn
+        for both fireboxes', value: round-head, ledger: ['church-skaelskor#77']}
+    width:
+      not_given: {kind: optional, says: 'the entry door''s size optional as to height and width (Fig 7-3)', page: p.179,
+        figure: Fig 7-3}
+      ledger: ['church-skaelskor#73']
+    height:
+      not_given: {kind: optional, says: 'its height optional, with the pots to be loaded (Fig 7-3)', page: p.179, figure: Fig
+          7-3}
+      ledger: ['church-skaelskor#74']
+    count: {status: printed, page: p.179, printed: Each firebox, value: 1, ledger: [church-skaelskor#169]}
+    x:
+      not_given: {kind: not-printed, says: at the right arm's outer end; its place along isn't printed}
+      source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the right arm's outer end}
+    closure: {src: door-built, value: bricked, ledger: ['church-skaelskor#76']}
+    field_sources: {"joins": {"status": "printed", "page": "p.179", "printed": "Each firebox has an opposing chimney and functions as the door", "ledger": ["church-skaelskor#221"]}}
+  stoke-anagama:
+    says: the stoke hole built into the anagama firebox's bricked-up door
+    source: {src: door-built, findings: [g4-adv-2], ledger: [church-skaelskor#170]}
+    kind: opening
+    role: {status: printed, page: p.188, printed: A 9 x 13in. (23 x 33cm) stoke hole, value: stoke-hole, ledger: [church-skaelskor#170]}
+    in: {part: door-anagama, face: bricking, source: {status: assumed, rule: {key: p188-stoke, meets: 'p.183: the construction covers these kilns', on: [firebox-anagama, firing.draft]}, reason: 'left
+          in the firebox''s door, as the Kanayama kiln''s', ledger: ['church-skaelskor#93']}}
+    joins: [outside, firebox-anagama]
+    shape:
+      not_given: {kind: not-drawn, says: 'a 9 x 13 in hole, its shape not drawn'}
+    width:
+      not_given: {kind: not-printed, says: 'p.188''s 9 x 13 in hole (the construction p.183 says covers these kilns);
+          which side runs across isn''t printed', candidates: [9 in, 13 in]}
+      ledger: ['church-skaelskor#91']
+    height:
+      not_given: {kind: not-printed, says: 'the hole''s other side, 13 in or 9 in, which isn''t said', candidates: [13
+            in, 9 in]}
+      ledger: ['church-skaelskor#92']
+    count: {status: printed, page: p.188, printed: stoke hole was left in both firebox doors, value: 1, ledger: [church-skaelskor#171]}
+    y:
+      not_given: {kind: not-printed, says: its place in the bricking isn't printed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the stoke hole air drawn above the grate, the hole
+          not placed'}
+    behaviour: {status: owner, owner: inputs-s3, value: covered-after-stoking, ledger: ['church-skaelskor#94']}
+    field_sources: {"joins": {"src": "door-built", "ledger": ["church-skaelskor#222"]}}
+  stoke-groundhog:
+    says: the stoke hole built into the groundhog firebox's bricked-up door
+    source: {status: printed, page: p.188, printed: stoke hole was left in both firebox doors, findings: [g4-adv-2], ledger: [church-skaelskor#170]}
+    kind: opening
+    role: {status: printed, page: p.188, printed: stoke hole was left in both firebox doors, value: stoke-hole, ledger: [church-skaelskor#170]}
+    in: {part: door-groundhog, face: bricking, source: {status: assumed, rule: {key: p188-stoke, meets: 'p.183: the construction covers the Church kiln', on: [firebox-groundhog, firing.draft]},
+        reason: 'left in the groundhog firebox''s door, as in both of the Kanayama''s', ledger: ['church-skaelskor#110']}}
+    joins: [outside, firebox-groundhog]
+    shape:
+      not_given: {kind: not-drawn, says: 'the groundhog''s 9 x 13 in hole, its shape not drawn'}
+    width:
+      not_given: {kind: not-printed, says: 'p.188''s 9 x 13 in hole in both doors; which side runs across isn''t printed',
+        candidates: [9 in, 13 in]}
+      ledger: ['church-skaelskor#108']
+    height:
+      not_given: {kind: not-printed, says: 'the hole''s other side, which isn''t said', candidates: [13 in, 9 in]}
+      ledger: ['church-skaelskor#109']
+    count: {status: printed, page: p.188, printed: A 9 x 13in. (23 x 33cm) stoke hole, value: 1, ledger: [church-skaelskor#171]}
+    y:
+      not_given: {kind: not-printed, says: the groundhog door's stoke hole isn't placed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the type's door with its stoke-level air}
+    behaviour: {status: owner, owner: inputs-s3, value: covered-after-stoking, ledger: ['church-skaelskor#111']}
+    field_sources: {"joins": {"status": "printed", "page": "p.188", "printed": "stoke hole was left in both firebox doors", "ledger": ["church-skaelskor#223"]}}
+  pit-anagama:
+    says: the ash pit's mouth in the bricked-up door, the air below the grate, adjustable
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: ASHPIT AIR BELOW GRATE 1, findings: [g4-3, g4-7], ledger: [church-skaelskor#78]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: ASHPIT AIR BELOW GRATE 1, value: ash-pit-mouth, ledger: [
+        'church-skaelskor#78']}
+    in: {part: door-anagama, face: bricking, source: {src: door-built, reason: 'at the pit''s mouth, in the anagama firebox''s
+          door', ledger: ['church-skaelskor#200']}}
+    joins: [outside, firebox-anagama]
+    shape: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'one ash-pit opening drawn, rectangular in the oblique
+        view and stippled (the blind reading B4-96)', value: rectangle, ledger: ['church-skaelskor#157']}
+    width: {status: printed, page: p.179, figure: Fig 7-3, printed: 14", reason: 'the ash pit and walkway''s width, the
+        opening at its most', faces: clear, findings: [g4-3, g4-7], value: 14 in, ledger: ['church-skaelskor#79']}
+    height: {status: printed, page: p.179, figure: Fig 7-3, printed: 18", reason: 'the pit''s depth, the opening at its
+        most', faces: clear, findings: [g4-3, g4-7], value: 18 in, ledger: ['church-skaelskor#80']}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the pit's one mouth, value: 1, ledger: [church-skaelskor#172]}
+    y:
+      not_given: {kind: not-printed, says: its place across the door isn't printed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the pit's mouth under the grate}
+    behaviour: {src: p180-air, reason: set by its states over the firing, value: set-by-states, ledger: [church-skaelskor#173]}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the
+          firer''s choice, no share printed; at stages of its own, the Kanayama kiln, whose construction covers these
+          kilns (p.183), prints ''the ash-pit entrance was left completely open on both fireboxes'' (p.188, its ash pit)
+          and ''air supply severely restricted'' (p.189, its idle firebox) (R4-6)', page: p.180, figure: Fig 7-4},
+          findings: [g4-3], ledger: ['church-skaelskor#81']}
+    field_sources: {"joins": {"status": "printed", "page": "p.180", "figure": "Fig 7-4", "printed": "ASHPIT AIR BELOW GRATE 1", "ledger": ["church-skaelskor#224"]}}
+  pit-groundhog:
+    says: the groundhog ash pit's mouth in its bricked-up door, adjustable
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: ASHPIT AIR BELOW GRATE 1, reason: the type's air below
+        the grate in the groundhog's door, findings: [g4-3, g4-7], ledger: [church-skaelskor#95]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: ASHPIT AIR BELOW GRATE 1, value: ash-pit-mouth, ledger: [
+        'church-skaelskor#95']}
+    in: {part: door-groundhog, face: bricking, source: {src: door-built, reason: 'the type''s pit mouth, in the groundhog
+          firebox''s door', ledger: ['church-skaelskor#201']}}
+    joins: [outside, firebox-groundhog]
+    shape: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s one ash-pit opening, rectangular (the
+        blind reading B4-96)', value: rectangle, ledger: ['church-skaelskor#157']}
+    width: {status: printed, page: p.179, figure: Fig 7-3, printed: 14", reason: 'the groundhog''s ash pit and walkway,
+        the opening at its most', faces: clear, findings: [g4-3, g4-7], value: 14 in, ledger: ['church-skaelskor#96']}
+    height: {status: printed, page: p.179, figure: Fig 7-3, printed: 18", reason: 'the groundhog pit''s depth, the opening
+        at its most', faces: clear, findings: [g4-3, g4-7], value: 18 in, ledger: ['church-skaelskor#97']}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the groundhog pit's one mouth, value: 1, ledger: [church-skaelskor#172]}
+    y:
+      not_given: {kind: not-printed, says: the groundhog pit mouth's place isn't printed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the type's pit mouth under the grate}
+    behaviour: {src: p180-air, reason: set by its states over the firing, value: set-by-states, ledger: [church-skaelskor#173]}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the
+          firer''s choice, no share printed; at stages of its own, the Kanayama kiln, whose construction covers these
+          kilns (p.183), prints ''left completely open on both fireboxes'' (p.188, its ash pits) and ''air supply
+          severely restricted'' (p.189, its idle firebox) (R4-6)', page: p.180, figure: Fig 7-4}, findings: [g4-3],
+          ledger: ['church-skaelskor#98']}
+    field_sources: {"joins": {"status": "printed", "page": "p.180", "figure": "Fig 7-4", "printed": "ASHPIT AIR BELOW GRATE 1", "ledger": ["church-skaelskor#225"]}}
+  grate-air-anagama:
+    says: the air at grate level, built into the bricked-up door
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: GRATE AREA AIR AT GRATE 2, findings: [g4-3], ledger: [church-skaelskor#82]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: GRATE AREA AIR AT GRATE 2, value: air-inlet, ledger: [
+        'church-skaelskor#82']}
+    in: {part: door-anagama, face: bricking, source: {src: door-built, reason: "at the grate, in the anagama firebox's door", ledger: ['church-skaelskor#202']}}
+    joins: [outside, firebox-anagama]
+    shape:
+      not_given: {kind: drawn-unsized, says: 'grate air anagama''s cross-sectional shape is drawn without dimensions', page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: not sized, page: p.180, figure: Fig 7-4}
+      ledger: ['church-skaelskor#83']
+    height:
+      not_given: {kind: drawn-unsized, says: its height isn't sized, page: p.180, figure: Fig 7-4}
+      ledger: ['church-skaelskor#84']
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the second of the three air places, value: 1, ledger: [church-skaelskor#172]}
+    z_point: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'labelled AT GRATE, not sized: which point is at the
+        grate isn''t drawn', value: not-stated, ledger: [church-skaelskor#174]}
+    z: {from: firebox-anagama.grate.z, source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: drawn at the grate, ledger: [church-skaelskor#184]}}
+    behaviour: {src: p180-air, reason: set by its states over the firing, value: set-by-states, ledger: [church-skaelskor#173]}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the
+          firer''s choice, no share printed (R4-6)', page: p.180}, ledger: ['church-skaelskor#85']}
+    field_sources: {"joins": {"status": "printed", "page": "p.180", "figure": "Fig 7-4", "printed": "GRATE AREA AIR AT GRATE 2", "ledger": ["church-skaelskor#226"]}}
+  grate-air-groundhog:
+    says: the groundhog firebox's air at grate level, built into its bricked-up door
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: GRATE AREA AIR AT GRATE 2, reason: the type's grate-level
+        air in the groundhog's door, findings: [g4-3], ledger: [church-skaelskor#99]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: GRATE AREA AIR AT GRATE 2, value: air-inlet, ledger: [
+        'church-skaelskor#99']}
+    in: {part: door-groundhog, face: bricking, source: {src: door-built, reason: "at the grate, in the groundhog firebox's
+          door", ledger: ['church-skaelskor#203']}}
+    joins: [outside, firebox-groundhog]
+    shape:
+      not_given: {kind: drawn-unsized, says: the type's port isn't sized, page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: the groundhog door's grate-level air isn't sized, page: p.180, figure: Fig 7-4}
+      ledger: ['church-skaelskor#100']
+    height:
+      not_given: {kind: drawn-unsized, says: not sized in height, page: p.180, figure: Fig 7-4}
+      ledger: ['church-skaelskor#101']
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s second air place, in this door', value: 1, ledger: [church-skaelskor#172]}
+    z_point: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'AT GRATE, unsized: its point at the grate isn''t
+        drawn', value: not-stated, ledger: [church-skaelskor#174]}
+    z: {from: firebox-groundhog.grate.z, source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'drawn at the
+          type''s grate', ledger: [church-skaelskor#184]}}
+    behaviour: {src: p180-air, reason: set by its states over the firing, value: set-by-states, ledger: [church-skaelskor#173]}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the
+          firer''s choice, no share printed (R4-6)', page: p.180}, ledger: ['church-skaelskor#102']}
+    field_sources: {"joins": {"status": "printed", "page": "p.180", "figure": "Fig 7-4", "printed": "GRATE AREA AIR AT GRATE 2", "ledger": ["church-skaelskor#227"]}}
+  stoke-air-anagama:
+    says: the air at stoking level, above the grate, built into the bricked-up door
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: STOKE HOLE AIR ABOVE GRATE 3, findings: [g4-3], ledger: [church-skaelskor#87]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: STOKE HOLE AIR ABOVE GRATE 3, reason: 'the third air
+        place, at stoking level; the stoke hole itself is covered after each stoking', value: air-inlet, ledger: ['church-skaelskor#87']}
+    in: {part: door-anagama, face: bricking, source: {src: door-built, reason: "above the grate, in the anagama firebox's
+          door", ledger: ['church-skaelskor#204']}}
+    joins: [outside, firebox-anagama]
+    shape:
+      not_given: {kind: drawn-unsized, says: the stoke-level port isn't sized, page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: 'above the grate, not sized', page: p.180, figure: Fig 7-4}
+      ledger: ['church-skaelskor#88']
+    height:
+      not_given: {kind: drawn-unsized, says: its height above the grate isn't sized, page: p.180, figure: Fig 7-4}
+      ledger: ['church-skaelskor#89']
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the third of the three air places, value: 1, ledger: [church-skaelskor#172]}
+    y:
+      not_given: {kind: not-printed, says: its place across the door isn't printed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: drawn at the stoke hole's level}
+    behaviour: {src: p180-air, reason: set by its states over the firing, value: set-by-states, ledger: [church-skaelskor#173]}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the
+          firer''s choice, no share printed (R4-6)', page: p.180}, ledger: ['church-skaelskor#90']}
+    field_sources: {"joins": {"status": "printed", "page": "p.180", "figure": "Fig 7-4", "printed": "STOKE HOLE AIR ABOVE GRATE 3", "ledger": ["church-skaelskor#228"]}}
+  stoke-air-groundhog:
+    says: the groundhog firebox's air at stoking level, built into its bricked-up door
+    source: {status: printed, page: p.180, figure: Fig 7-4, printed: STOKE HOLE AIR ABOVE GRATE 3, reason: 'the type''s
+        stoke-level air in the groundhog''s door', findings: [g4-3], ledger: [church-skaelskor#104]}
+    kind: opening
+    role: {status: printed, page: p.180, figure: Fig 7-4, printed: STOKE HOLE AIR ABOVE GRATE 3, value: air-inlet, ledger: [
+        'church-skaelskor#104']}
+    in: {part: door-groundhog, face: bricking, source: {src: door-built, reason: "above the grate, in the groundhog firebox's
+          door", ledger: ['church-skaelskor#205']}}
+    joins: [outside, firebox-groundhog]
+    shape:
+      not_given: {kind: drawn-unsized, says: the groundhog's stoke-level port isn't sized, page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: the groundhog door's stoke-level air isn't sized, page: p.180, figure: Fig 7-4}
+      ledger: ['church-skaelskor#105']
+    height:
+      not_given: {kind: drawn-unsized, says: 'unsized in height, above the grate', page: p.180, figure: Fig 7-4}
+      ledger: ['church-skaelskor#106']
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s third air place, in this door', value: 1, ledger: [church-skaelskor#172]}
+    y:
+      not_given: {kind: not-printed, says: the groundhog's stoke-level air isn't placed}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: the type's stoke-level air}
+    behaviour: {src: p180-air, reason: set by its states over the firing, value: set-by-states, ledger: [church-skaelskor#173]}
+    states:
+    - open: {not_given: {kind: not-printed, says: '''should be able to be opened or closed as needed'' (p.180): the
+          firer''s choice, no share printed (R4-6)', page: p.180}, ledger: ['church-skaelskor#107']}
+    field_sources: {"joins": {"status": "printed", "page": "p.180", "figure": "Fig 7-4", "printed": "STOKE HOLE AIR ABOVE GRATE 3", "ledger": ["church-skaelskor#229"]}}
+  wall-air-anagama:
+    says: the grate-level air also built into a side wall of the firebox, as a port
+    source: {src: wall-2, reason: 'a grate-level air port built into a side wall of the type''s firebox; which side wall
+        isn''t said', findings: [g4-3], ledger: [church-skaelskor#86]}
+    kind: opening
+    role: {src: wall-2, value: air-inlet, ledger: ['church-skaelskor#86']}
+    in:
+      part: firebox-anagama
+      face:
+        not_given: {kind: not-printed, says: 'Fig 7-4 draws the port in a side wall of the type''s firebox; which side
+            isn''t said', candidates: [left, right]}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'a port built into a side wall at the grate''s
+          level', findings: [g4-3], ledger: ['church-skaelskor#206']}
+    joins: [outside, firebox-anagama]
+    shape:
+      not_given: {kind: drawn-unsized, says: the wall port isn't sized, page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: the side-wall port isn't sized, page: p.180, figure: Fig 7-4}
+    height:
+      not_given: {kind: drawn-unsized, says: the port's height isn't sized, page: p.180, figure: Fig 7-4}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the grate-level air''s port in the side wall', value: 1, ledger: [church-skaelskor#172]}
+    z_point: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'its duct drawn to the grate, the port unsized: its
+        point isn''t drawn', value: not-stated, ledger: [church-skaelskor#174]}
+    z: {from: firebox-anagama.grate.z, source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: its duct drawn to
+          the grate, ledger: [church-skaelskor#184]}}
+    field_sources: {"joins": {"src": "wall-2", "ledger": ["church-skaelskor#230"]}}
+  wall-air-groundhog:
+    says: the groundhog firebox's grate-level air built into a side wall
+    source: {src: wall-2, reason: 'the type''s grate-level side-wall port, in the groundhog firebox', findings: [g4-3], ledger: [church-skaelskor#103]}
+    kind: opening
+    role: {src: wall-2, value: air-inlet, ledger: ['church-skaelskor#103']}
+    in:
+      part: firebox-groundhog
+      face:
+        not_given: {kind: not-printed, says: 'which side wall of the groundhog firebox, which runs across, isn''t said',
+          candidates: [front, back]}
+      source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s port built into a side wall', findings: [
+          g4-3], ledger: ['church-skaelskor#207']}
+    joins: [outside, firebox-groundhog]
+    shape:
+      not_given: {kind: drawn-unsized, says: 'the groundhog''s wall port isn''t sized', page: p.180, figure: Fig 7-4}
+    width:
+      not_given: {kind: drawn-unsized, says: 'the groundhog''s side-wall port isn''t sized', page: p.180, figure: Fig 7-4}
+    height:
+      not_given: {kind: drawn-unsized, says: its height isn't sized, page: p.180, figure: Fig 7-4}
+    count: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s port, in the groundhog firebox''s side
+        wall', value: 1, ledger: [church-skaelskor#172]}
+    z_point: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the duct drawn to the grate, its point not drawn',
+      value: not-stated, ledger: [church-skaelskor#174]}
+    z: {from: firebox-groundhog.grate.z, source: {status: drawing, page: p.180, figure: Fig 7-4, drawn: 'the type''s duct
+          drawn to the grate', ledger: [church-skaelskor#184]}}
+    field_sources: {"joins": {"src": "wall-2", "ledger": ["church-skaelskor#231"]}}
+  groundhog-flues:
+    says: the groundhog chimney's flues in the fire zone's left wall, the chimney segmented into thirds
+    source: {status: printed, page: 'pp.179, 182', figure: Fig 7-9, printed: it is segmented into thirds, reason: 'three
+        openings drawn in the groundhog''s wall (Fig 7-9)', ledger: [church-skaelskor#183]}
+    kind: opening
+    role: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the groundhog's exits into its chimney, value: exit-flue, ledger: [church-skaelskor#175]}
+    in: {part: fire-zone, face: left, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the wall with three
+          openings at the plan''s upper left', findings: [g4-2], ledger: ['church-skaelskor#208']}}
+    joins: [fire-zone, chimney-groundhog]
+    shape:
+      not_given: {kind: not-scalable, says: Fig 7-9 doesn't size them}
+    width:
+      readings:
+      - id: fig-7-9
+        taken: true
+        not_given: {kind: not-scalable, says: 'Fig 7-9, this kiln''s plan, doesn''t size its three openings'}
+        status: drawing
+        page: p.182
+        figure: Fig 7-9
+        drawn: three openings drawn unsized
+        ledger: ['church-skaelskor#126']
+      - {id: across, status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the type plan''s seven openings, gaps 40–51
+          px at zoom 6 against the hatched fire zone''s 490 ± 20 px taken as 7 ft across', faces: clear, least: 7 in, most: 9
+          in, ledger: ['church-skaelskor#123']}
+      - {id: diagonal, status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the same seven gaps with the 7 ft taken as
+          the figure''s diagonal', faces: clear, least: 5 in, most: 6 in, ledger: ['church-skaelskor#124']}
+    height:
+      not_given: {kind: not-drawn, says: their height isn't drawn}
+      ledger: ['church-skaelskor#125']
+    count:
+      readings:
+      - {id: fig-7-9, taken: true, status: drawing, page: p.182, figure: Fig 7-9, drawn: 'three openings in the groundhog''s
+          wall, this kiln''s plan; p.179''s thirds', value: 3, ledger: ['church-skaelskor#121']}
+      - {id: fig-7-2, status: drawing, page: p.178, figure: Fig 7-2, drawn: 'the type plan''s seven openings between
+          eight piers across the groundhog end, drawn for both kilns', value: 7, ledger: ['church-skaelskor#122']}
+    x:
+      not_given: {kind: not-scalable, says: their places along the wall aren't dimensioned}
+      source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the three openings drawn along the left wall}
+    field_sources: {"joins": {"status": "printed", "page": "pp.179, 182", "figure": "Fig 7-9", "printed": "it is segmented into thirds", "ledger": ["church-skaelskor#232"]}}
+  chimney-anagama:
+    says: the single (anagama) chimney at the back, with its own passive air and shelf damper
+    source: {status: printed, page: 'pp.179, 182', figure: Fig 7-9, printed: Each firebox has an opposing chimney (p.179);
+        SINGLE CHIMNEY 13.5 X 13.5" (Fig 7-9), findings: [g4-6], ledger: ['church-skaelskor#116']}
+    kind: chimney
+    rises_from: fire-zone
+    stands: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'at the end of the anagama''s arm, behind the fire
+        zone''s back wall', value: beside, ledger: [church-skaelskor#176]}
+    x_centre:
+      not_given: {kind: not-scalable, says: behind the fire zone's back wall; its depth isn't printed}
+      source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the single chimney behind the back wall}
+    y_centre: {from: origin, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'on the anagama tube''s axis,
+          opposite its firebox', ledger: [church-skaelskor#186]}}
+    z_foot:
+      not_given: {kind: not-printed, says: its foot isn't printed}
+      source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the chimney drawn standing at the ground line}
+    z_top:
+      from: floor
+      by:
+        not_given: {kind: not-printed, says: 'both chimneys are of equal height and slightly tapered (p.179); neither
+            height is printed'}
+        ledger: ['church-skaelskor#119']
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-printed, says: where along its height the 13.5 in is isn't printed}
+          source: {status: printed, page: p.182, figure: Fig 7-9, printed: SINGLE CHIMNEY 13.5 X 13.5"}
+        shape: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'a square section, two equal sides printed', value: rectangle, ledger: [church-skaelskor#177]}
+        width: {status: printed, page: p.182, figure: Fig 7-9, printed: 13.5 X 13.5", faces: not-stated, findings: [g4-6],
+          value: 13.5 in, ledger: ['church-skaelskor#117']}
+        depth: {status: printed, page: p.182, figure: Fig 7-9, printed: 13.5 X 13.5", faces: not-stated, findings: [g4-6],
+          value: 13.5 in, ledger: ['church-skaelskor#118']}
+    profile: {status: printed, page: p.179, printed: Both chimneys are of equal height and slightly tapered., value: taper,
+      ledger: ['church-skaelskor#131']}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's walls aren't dimensioned}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the single chimney drawn in outline}
+        z_to:
+          not_given: {kind: not-printed, says: its top isn't printed}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the chimney cut off in the plan''s drawing'}
+        not_given: {kind: not-printed, says: the chimney's walls aren't sized}
+  chimney-groundhog:
+    says: the groundhog chimney on the left, segmented into three flues, each with its own passive air and shelf damper
+    source: {status: printed, page: p.179, printed: Both chimneys are of equal height and slightly tapered., ledger: ['church-skaelskor#130']}
+    kind: chimney
+    rises_from: fire-zone
+    stands: {status: drawing, page: p.182, figure: Fig 7-9, drawn: behind the fire zone's left wall with the three openings,
+      value: beside, ledger: [church-skaelskor#176]}
+    x_centre: {from: groundhog-axis, source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'on the groundhog
+          tube''s axis, opposite its firebox', ledger: [church-skaelskor#187]}}
+    y_centre:
+      not_given: {kind: not-scalable, says: behind the fire zone's left wall; its depth isn't printed}
+      source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the groundhog chimney behind the left wall}
+    z_foot:
+      not_given: {kind: not-printed, says: the groundhog chimney's foot isn't printed}
+      source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the chimney drawn at the ground line, behind the
+          wall'}
+    z_top:
+      from: chimney-anagama.top
+      by:
+        readings:
+        - {id: equal, taken: true, status: printed, page: p.179, printed: Both chimneys are of equal height, reason: 'read
+            as their tops at one level, both standing at the fire zone''s level', value: 0 in, ledger: [church-skaelskor#178]}
+        - {id: label, from: floor, status: printed, page: p.182, figure: Fig 7-9, printed: 9 BRICKS TALL 28-30", reason: 'the
+            label read as the groundhog chimney''s top, the reading the record leaves beside the walls'' height (g4-4)',
+          findings: [g4-4], least: 28 in, most: 30 in, ledger: ['church-skaelskor#20']}
+    height:
+      not_given: {kind: not-printed, says: neither chimney's height is printed}
+      ledger: ['church-skaelskor#129']
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-printed, says: its section's level isn't printed}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the groundhog chimney drawn unsized}
+        shape:
+          not_given: {kind: drawn-unsized, says: drawn but not sized}
+        width:
+          not_given: {kind: drawn-unsized, says: each flue's size isn't printed, page: p.182, figure: Fig 7-9}
+          ledger: ['church-skaelskor#128']
+        depth:
+          not_given: {kind: drawn-unsized, says: not sized, page: p.182, figure: Fig 7-9}
+        count: {status: printed, page: p.179, printed: it is segmented into thirds, value: 3, ledger: ['church-skaelskor#120']}
+        members:
+        - {n: 1, name: flue-right, says: the right flue}
+        - {n: 2, name: flue-centre, says: the centre flue}
+        - {n: 3, name: flue-left, says: the left flue}
+    profile: {status: printed, page: p.179, printed: Both chimneys are ... slightly tapered, value: taper, ledger: ['church-skaelskor#131']}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the groundhog chimney's walls aren't dimensioned}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the groundhog chimney drawn in outline}
+        z_to:
+          not_given: {kind: not-printed, says: its top isn't printed}
+          source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: the groundhog chimney cut off in the drawing}
+        not_given: {kind: not-printed, says: the groundhog chimney's walls aren't sized}
+  damper-groundhog:
+    says: a shelf damper on each of the groundhog chimney's three flues
+    source: {status: printed, page: p.179, printed: with each chimney flue having its own passive air and shelf damper, ledger: [church-skaelskor#179]}
+    kind: damper
+    form: {status: printed, page: p.179, printed: shelf damper, value: slot-shelf, ledger: [church-skaelskor#179]}
+    at: [chimney-groundhog]
+    count: {status: printed, page: p.179, printed: each chimney flue having its own passive air and shelf damper, value: 3,
+      ledger: ['church-skaelskor#132']}
+    width:
+      not_given: {kind: not-printed, says: 'damper groundhog''s width isn''t printed in the text'}
+    members:
+    - {n: 1, name: shelf-right, at: [chimney-groundhog.flue-right]}
+    - {n: 2, name: shelf-centre, at: [chimney-groundhog.flue-centre]}
+    - {n: 3, name: shelf-left, at: [chimney-groundhog.flue-left]}
+  damper-anagama:
+    says: the single chimney's shelf damper
+    source: {status: printed, page: p.179, printed: 'The anagama, or single chimney, also has its own passive air and
+        shelf damper.', ledger: [church-skaelskor#180]}
+    kind: damper
+    form: {status: printed, page: p.179, printed: its own passive air and shelf damper, value: slot-shelf, ledger: ['church-skaelskor#133']}
+    at: [chimney-anagama]
+    count: {status: printed, page: p.179, printed: also has its own, value: 1, ledger: [church-skaelskor#180]}
+    width:
+      not_given: {kind: not-printed, says: 'damper anagama''s width isn''t printed in the text'}
+  passive-groundhog:
+    says: each groundhog flue's own passive air
+    source: {status: printed, page: p.179, printed: each chimney flue having its own passive air, reason: 'what the passive
+        air is isn''t said (the blind reading B4-89)', ledger: [church-skaelskor#181]}
+    kind: opening
+    role: {status: printed, page: p.179, printed: its own passive air, value: passive-air, ledger: [church-skaelskor#181]}
+    in: {part: chimney-groundhog, face: wall, source: {status: printed, page: p.179, printed: each chimney flue having
+          its own passive air, ledger: ['church-skaelskor#209']}}
+    joins: [outside, chimney-groundhog]
+    serves: [chimney-groundhog.flue-right, chimney-groundhog.flue-centre, chimney-groundhog.flue-left]
+    shape:
+      not_given: {kind: not-printed, says: 'passive groundhog''s cross-sectional shape isn''t printed in the text'}
+    width:
+      not_given: {kind: not-printed, says: 'passive groundhog''s width isn''t printed in the text'}
+    height:
+      not_given: {kind: not-printed, says: 'passive groundhog''s height isn''t printed in the text'}
+    count: {status: printed, page: p.179, printed: each chimney flue having its own passive air, value: 3, ledger: ['church-skaelskor#132']}
+    bearing:
+      not_given: {kind: not-printed, says: 'where round the chimney, and at what level, isn''t given'}
+    field_sources: {"joins": {"status": "printed", "page": "p.179", "printed": "each chimney flue having its own passive air", "ledger": ["church-skaelskor#233"]}, "serves": {"status": "printed", "page": "p.179", "printed": "each chimney flue having its own passive air", "ledger": ["church-skaelskor#234"]}}
+  passive-anagama:
+    says: the single chimney's passive air
+    source: {status: printed, page: p.179, printed: 'The anagama, or single chimney, also has its own passive air', ledger: [
+        'church-skaelskor#133']}
+    kind: opening
+    role: {status: printed, page: p.179, printed: also has its own passive air, value: passive-air, ledger: [church-skaelskor#181]}
+    in: {part: chimney-anagama, face: wall, source: {status: printed, page: p.179, printed: 'The anagama, or single chimney', ledger: ['church-skaelskor#210']}}
+    joins: [outside, chimney-anagama]
+    shape:
+      not_given: {kind: not-printed, says: 'passive anagama''s cross-sectional shape isn''t printed in the text'}
+    width:
+      not_given: {kind: not-printed, says: the single chimney's passive air isn't sized}
+    height:
+      not_given: {kind: not-printed, says: its height isn't given}
+    count: {status: printed, page: p.179, printed: its own, value: 1, ledger: [church-skaelskor#180]}
+    bearing:
+      not_given: {kind: not-printed, says: 'where round the single chimney, and at what level, isn''t given'}
+    field_sources: {"joins": {"status": "printed", "page": "p.179", "printed": "The anagama, or single chimney, also has its own passive air", "ledger": ["church-skaelskor#235"]}}
+  fuel:
+    source: {status: printed, page: p.182, printed: one special wood kiln, ledger: [church-skaelskor#138]}
+    kind: fuel
+    fuel: {status: printed, page: p.182, printed: The project was to build one Olsen 36 gas kiln and one special wood kiln,
+      value: wood, ledger: ['church-skaelskor#138']}
+    burns_in: [firebox-anagama, firebox-groundhog]
+    species:
+      not_given: {kind: not-printed, says: 'none named; the region''s firewoods are beech, oak, ash, spruce and pine'}
+      ledger: ['church-skaelskor#139']
+    library:
+      not_given: {kind: not-printed, says: 'the wood''s moisture, heating value and composition, which nobody states
+          for this kiln, come from the engine''s library entry for its wood, never copied into the design; its species
+          isn''t named'}
+      ledger: ['church-skaelskor#140', 'church-skaelskor#141', 'church-skaelskor#142', 'church-skaelskor#143', 'church-skaelskor#144',
+        'church-skaelskor#145']
+firing:
+  draft:
+    named: two separate cross-draft systems in one kiln, the second multi-directional design
+    kinds: [multi-directional, cross]
+    source: {status: printed, page: 'pp.178, 182', printed: two separate cross-draft systems in one kiln (p.178); The kiln
+        was a second multi-directional design (p.182), ledger: ['church-skaelskor#2', 'church-skaelskor#3', 'church-skaelskor#4']}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.178–183 give no atmosphere for this kiln}
+  time:
+    not_given: {kind: not-printed, says: pp.178–183 print no firing time}
+    ledger: ['church-skaelskor#148']
+  stages:
+    anagama-start:
+      brings_up: [fire-zone]
+      fires: [firebox-anagama]
+      field_sources: {fires: {status: printed, page: p.180, printed: the starting firebox, ledger: ['church-skaelskor#150']}}
+      stoked_through: [stoke-anagama]
+      says: the starting firebox, taking the kiln up slowly to a soft stoneware temperature
+      source: {status: printed, page: p.180, printed: This would be the starting firebox for taking the kiln up slowly
+          to a soft stoneware temperature., ledger: ['church-skaelskor#150']}
+    groundhog-blast:
+      after: anagama-start
+      brings_up: [fire-zone]
+      fires: [firebox-groundhog]
+      field_sources: {fires: {status: printed, page: p.180, printed: blasting through the fire zone, ledger: ['church-skaelskor#151']}}
+      stoked_through: [stoke-groundhog]
+      says: the groundhog firebox, capable of blasting through the fire zone quickly; at which stage isn't said
+      source: {status: printed, page: p.180, printed: capable of blasting through the fire zone quickly, ledger: ['church-skaelskor#151']}
+  targets:
+    top:
+      zone: fire-zone
+      cone:
+        not_given: {kind: not-printed, says: 'not printed for this kiln: the cone 10 the record took is its sisters''
+            (the Fireworks kiln''s cone 10-plus, p.181; the Kanayama''s cone 9/10, p.189), and p.183 makes them similar
+            in design, not fired alike (A6)'}
+        ledger: ['church-skaelskor#137']
+  settings:
+    fire-zone:
+      chamber: fire-zone
+      mass:
+        not_given: {kind: not-printed, says: the ware and its shelves aren't weighed in the book}
+        ledger: ['church-skaelskor#146']
+  options:
+    blast:
+      says: the groundhog chimney left fully open for blasting quickly to temperature
+      sets:
+        damper-groundhog:
+        - open: {status: printed, page: p.179, printed: The chimney can be left fully open for blasting quickly to temperature,
+            value: 100 %, ledger: ['church-skaelskor#134']}
+      source: {status: printed, page: p.179, printed: The chimney can be left fully open for blasting quickly to temperature, ledger: ['church-skaelskor#211']}
+    steer:
+      says: the groundhog chimney dampened to draw the draft to the right, centre or left flue only, or any combination
+      sets:
+        damper-groundhog.shelf-right:
+        - open: {not_given: {kind: not-printed, says: '''or it can be dampened to draw the draft to the right, center or
+              left flue only, or any combination of flues you want'' (p.179): the firer''s choice, no share printed
+              (R4-6)', page: p.179}, ledger: ['church-skaelskor#135']}
+        damper-groundhog.shelf-centre:
+        - open: {not_given: {kind: not-printed, says: '''to the right, center or left flue only'' (p.179): the centre
+              flue''s shelf; the firer''s choice, no share printed (R4-6)', page: p.179},
+              ledger: ['church-skaelskor#135']}
+        damper-groundhog.shelf-left:
+        - open: {not_given: {kind: not-printed, says: '''or any combination of flues you want'' (p.179): the left
+              flue''s shelf; the firer''s choice, no share printed (R4-6)', page: p.179},
+              ledger: ['church-skaelskor#135']}
+      source: {status: printed, page: p.179, printed: or any combination of flues you want, ledger: ['church-skaelskor#212']}
+  observations:
+    patterns:
+      about: [firebox-anagama, firebox-groundhog, chimney-anagama, chimney-groundhog]
+      says: {status: printed, page: pp.178–179, printed: 'Alternating fireboxes and rhythms of stoking, or using one firebox
+          with both chimneys in various combinations, can create innovative results in ash deposits and flashing.', value: 'alternating
+          fireboxes and rhythms of stoking, or one firebox with both chimneys in various combinations, set the ash deposits
+          and flashing; firing one firebox with its opposite chimney, then switching, overlays a second pattern', ledger: [
+          'church-skaelskor#152']}
+    pull:
+      about: [chimney-anagama, chimney-groundhog]
+      says: {status: printed, page: p.179, printed: The differences in the pulling power provided by these two chimneys
+          are essential to controlling the atmosphere and manipulating both the draft and the overall kiln performance.,
+        value: the difference in pull between the two chimneys controls the atmosphere and the draft, ledger: ['church-skaelskor#136']}
+questions:
+  zone:
+    ask: 'Is the Church kiln''s fire zone about 7 ft in both directions (p.183), or is Fig 7-2''s "DIAGONAL - 7''
+      (CHURCH)" its diagonal (a square of about 4.95 ft a side)?'
+    chooses: ['variant:zone-diagonal', 'fire-zone.length#fire-zone', 'fire-zone.length#diagonal']
+    meanwhile: p.183's 7 ft in both directions
+    record: the book's two readings; not on the owner's list
+  exits:
+    ask: 'Fig 7-9, this kiln''s plan, draws three openings into the groundhog chimney; Fig 7-2, the type plan drawn
+      for both kilns, draws seven between eight piers into a box. Which is the Church''s?'
+    chooses: ['variant:fig-7-2', 'groundhog-flues.count#fig-7-9', 'groundhog-flues.count#fig-7-2']
+    meanwhile: Fig 7-9's three, this kiln's own plan
+    record: the book's two readings; not on the owner's list
+gaps:
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: Fig 7-9 draws none
+  source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: no spy hole drawn in the plan, findings: [g4-5], ledger: [
+      'church-skaelskor#153']}
+- what: the anagama chimney's opening from the fire zone
+  role: exit-flue
+  kind: not-drawn
+  says: the single chimney drawn behind the back wall; the opening into it isn't drawn
+  source: {status: drawing, page: p.182, figure: Fig 7-9, drawn: 'the single chimney behind the back wall, no opening
+      drawn', ledger: ['church-skaelskor#216']}
+- what: the chamber's height
+  kind: optional
+  says: 'p.183: the height of the chamber is optional, depending on the kiln builder''s needs and the pieces to be fired'
+  source: {status: printed, page: p.183, printed: 'The height of the chamber is optional, and depends upon the kiln builder''s
+      needs and the pieces to be fired.', ledger: ['church-skaelskor#24']}
+- what: the tubes' runs past the crossing, over the firebox arms and toward the chimneys
+  kind: not-printed
+  says: 'p.183: the stacking areas round the fire zone "can be extended or shortened"; the vaults are entered over the
+    fire zone alone'
+  source: {status: printed, page: p.183, printed: which can be extended or shortened, ledger: ['church-skaelskor#30']}
+- what: the wood per firing
+  kind: not-printed
+  source: {status: inferred, page: pp.178–183, evidence: ['church-skaelskor#149'], reason: the pages give no wood per firing,
+    ledger: ['church-skaelskor#149']}
+not_modelled:
+- fact: 'Fig 7-2''s walls curving in between the arms round an oval fire zone, and p.183''s fire-zone shapes depending
+    on the shelves'
+  why: the curves aren't dimensioned (a type sketch and a freehand plan), and an outline's segments need their ends placed
+  limit: none
+  source: {status: drawing, page: p.178, figure: 'Figs 7-2, 7-9', drawn: 'the walls drawn curving in between the four
+      arms', ledger: ['church-skaelskor#15']}
+- fact: the outside roof shaped like an inverted Viking longboat, flowing into the chimneys and fireboxes (p.182, Fig 7-10)
+  why: the outer form of the earth over the vaults has no field
+  limit: format
+  probe: docs/reviews/2026-11-18-designs/ledgers/p3/church-skaelskor/snippets/s03-outer-form.yaml
+  source: {status: printed, page: p.182, figure: Fig 7-10, printed: the outside roof design was shaped like an inverted Viking
+      longboat, ledger: ['church-skaelskor#43']}
+- fact: 'the owner''s starting heights of 2026-10-31, about 5 ft for the anagama vault and 6 ft for the groundhog''s (a
+    semicircle on the 7 ft span, 71 in over the floor, the nearest a sprung arch came)'
+  why: 'the owner (2026-11-27): "p.183''s 3½–4½ ft for both": the starting heights are dropped (oq-13 closed)'
+  limit: none
+  source: {status: owner, owner: crowns, reason: 'the starting heights dropped', findings: [g4-1, g4-8], ledger: ['church-skaelskor#32',
+      'church-skaelskor#35', 'church-skaelskor#36', 'church-skaelskor#37', 'church-skaelskor#213']}
+- fact: 'Fig 7-3''s setting notes: a triangular post, and ¼ in thick shards for spacing, embedded in wadding mix'
+  why: the setting's posts and spacers have no field
+  limit: none
+  source: {status: drawing, page: p.179, figure: Fig 7-3, drawn: 'labelled TRIANGULAR POST and ¼" THICK SHARDS for spacing
+      embedded wadding mix', ledger: ['church-skaelskor#237']}
+- fact: 'the primary air: the two ash pits'' mouths at their most, 14 × 18 in each, 504 sq in'
+  why: worked out from the two openings the design holds; no field holds the kiln's air in all
+  limit: none
+  source: {status: printed, page: p.179, figure: Fig 7-3, printed: 14" and 18", findings: [g4-3], ledger: ['church-skaelskor#147']}

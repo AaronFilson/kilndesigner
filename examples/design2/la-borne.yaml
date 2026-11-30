@@ -1,0 +1,2113 @@
+# The La Borne tunnel kilns, central France: a typical kiln's layout (Olsen, The Kiln Book, 4th ed.,
+# pp.109–111, Figs 4-75 to 4-84), in the design format of ADR 0018, revision 4: entered in Phase 4 from its
+# fact ledger (ledgers/c1/la-borne.tsv), each value citing its row. Comments are pointers only; the record
+# is the data.
+schema: 2
+name: La Borne tunnel kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.109–111
+  figures: [Fig 4-75, Fig 4-76, Fig 4-77, Fig 4-78, Fig 4-79, Fig 4-80, Fig 4-81, Fig 4-82, Fig 4-83, Fig 4-84]
+  kiln: la-borne
+  is: family
+  place:
+    status: printed
+    page: p.109
+    printed: a major pottery village located in central France
+    value: La Borne, central France (Haut Berry)
+    ledger: [la-borne#174]
+answers:
+  inputs-s3: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking. 
+      They aren't left open.}
+  photo:
+    record: the owner's answers of 2026-11-27 (oq-142)
+    date: '2026-11-27'
+    words: Estimate it from the photo
+volume:
+  status: printed
+  page: p.109
+  printed: The La Borne tunnel kilns ranged in size from 1766 to 2825 cu. ft (50 to 80 cu. m).
+  least: 1766 ft**3
+  most: 2825 ft**3
+  basis: printed-range
+  ledger: ['la-borne#2']
+volume_is:
+  not_given: {kind: not-printed, says: 'the kilns'' size in cubic feet; what it measures isn''t said'}
+climb:
+  status: printed
+  page: p.109
+  figure: Fig 4-78
+  printed: ABOUT 1:9 SLOPE
+  read_by: the owner
+  read_on: 2026-10-29
+  approx: true
+  value: '1:9'
+  ledger: ['la-borne#11']
+frame:
+  origin: On the tunnel's centre line (y = 0), at the chamber's front inside face, the bag wall's face toward the 
+    chamber (x = 0), at the floor there (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor-0}
+  front: 'The firebox at the low end, the only place the kiln is fired from; the gases run up the tunnel to the back
+    entrance, bricked up as the exit flue.'
+  front_is: firing-end
+  book_names:
+  - book: Fig 4-78's plan, its lengths and widths
+    frame: 'x: the plan''s 27'' runs along the kiln, level; its 10'' and 12'' across'
+    view: plan
+    source:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the floor plan drawn from above under the elevation, the 27' along its axis
+      ledger: ['la-borne#10']
+rules:
+  e6-species:
+    page: 'kiln-fuelwood-by-region.md [E6]'
+    words: 'A cooper''s page (charlois.com, now 404) gave the Forêt de Saint-Palais by Henrichemont as 1,929 ha, about
+      86 % oak, mostly sessile; [...] a French forest key lists Betula pendula as common, replaced by B. pubescens on
+      the wettest or most acid soils.'
+    condition: 'the oak and birch of the forest by Henrichemont, beside La Borne'
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile
+      range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s
+      outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either
+      class; its moisture by its place''s driest month'
+  p19-standard:
+    page: 'p.19'
+    words: 'The standard size in the US for firebricks and insulating bricks in the 9in. (23cm) series is 9 x 4½ x 2½in.
+      (23 x 11.5 x 6.3cm). In Europe, the standard size in the 9in. (23cm) series is 9 x 4½ x 3in. (23 x 11.5 x 7.5cm).'
+    condition: a standard firebrick, in the US or in Europe
+constants:
+  brick-course: {value: 3 in, status: assumed, rule: {key: p19-standard, meets: 'the chimneys'' brick isn''t named (p.110);
+        the kiln is in France, so Europe''s 3 in is taken, the US 2½ in and a ⅜ in joint carried in each spread (2½–3⅜
+        in a course)', on: ['chimney-left.walls.all']}, reason: 'the brick course Fig 4-82''s chimneys are estimated on, by
+      the owner''s rule (oq-142, 2026-11-27): the photo prints no size, and its courses are the one thing of known size
+      it shows'}
+sources:
+  p110-floor:
+    status: printed
+    page: p.110
+    printed: The kiln's calcined dirt floor was arranged in tiers for the stacking of saggars
+  p109-back:
+    status: printed
+    page: p.109
+    printed: The pottery was loaded through the back of the kiln (see Fig. 4-77). When this entrance was bricked up
+      it also served as the exit flue for the kiln.
+  p110-gaps:
+    status: printed
+    page: p.110
+    printed: The spaces between bricks acted as inlet flues
+  p111-thirds:
+    status: printed
+    page: p.111
+    printed: 'High-fire pots were placed in the first third of the kiln, middle-fire [wares] were stacked in the next
+      third, and earthenware in the last third.'
+datums:
+  centre-line:
+    axis: y
+    is: the tunnel's centre line
+    at: origin
+    source:
+      ledger: ['la-borne#186']
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the plan drawn symmetric about its long axis, the 10', 12' and 27' along and across it
+  floor-0:
+    axis: z
+    is: the floor at the chamber's front, behind the bag wall
+    at: origin
+    source:
+      ledger: ['la-borne#187']
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the floor line drawn from the bag wall's foot, rising toward the entrance door
+parts:
+  chamber:
+    says: the tunnel, 27 ft from the bag wall to the back entrance, 10 ft wide at the bag wall and 12 ft at its 
+      widest, its calcined dirt floor climbing about 1 in 9
+    source:
+      status: printed
+      page: 'pp.109–111'
+      printed: 'Fig. 4-78 shows a typical La Borne kiln layout. The pottery was loaded through the back of the kiln (see
+        Fig. 4-77).'
+      ledger: ['la-borne#1', 'la-borne#119']
+    kind: chamber
+    plan:
+      not_given:
+        kind: drawn-unsized
+        says: "the plan curves out from the 10' at the bag wall to the 12' and in again to the back door: the stations
+          give it, not a rectangle"
+      ledger: [la-borne#100]
+    length:
+      readings:
+      - id: inner
+        status: printed
+        page: p.109
+        figure: Fig 4-78
+        printed: 27'
+        reason: 'from the bag wall''s face toward the chamber, if the 27'' starts there'
+        ends: {front: inner, back: open}
+        measured: level
+        value: 27 ft
+        ledger: ['la-borne#9']
+      - id: over-wall
+        status: printed
+        page: p.109
+        figure: Fig 4-78
+        printed: 27'
+        reason: 'over the bag wall, from its face toward the firebox, if the 27'' starts there'
+        ends: {front: wall-bag, back: open}
+        measured: level
+        value: 27 ft
+        ledger: ['la-borne#9']
+      question: bag-wall-face
+    width:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the plan's width at its front, the bag wall, its first station (its faces the station's)
+      faces: inside
+      same_as: chamber.stations.bag-wall.width
+    x_from: origin
+    y_centre: origin
+    stations:
+      bag-wall:
+        x:
+          from: chamber.front
+          source:
+            ledger: ['la-borne#148']
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the 10' drawn across the plan at the bag wall
+        width:
+          status: printed
+          page: p.109
+          figure: Fig 4-78
+          printed: 10' (blurred)
+          faces: inside
+          value: 10 ft
+          ledger: ['la-borne#3']
+          faces_source:
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the arrowheads end on the hatched walls' inner faces
+            ledger: [la-borne#175]
+        y_centre:
+          from: centre-line
+          source:
+            ledger: ['la-borne#149']
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the 10' arrow drawn across the plan, symmetric about its axis
+      widest:
+        x:
+          from: chamber.front
+          by:
+            status: scaled
+            page: p.109
+            figure: Fig 4-78
+            against: [chamber.length, chamber.stations.bag-wall.width]
+            spread: '±14 in on the printed lengths, ±1½–2 ft on the plan''s 1.4–2.0 px/in'
+            measured: level
+            least: 11 ft
+            most: 15 ft
+            basis: scaled-spread
+            ledger: ['la-borne#5']
+        width:
+          status: printed
+          page: p.109
+          figure: Fig 4-78
+          printed: 12'
+          faces: inside
+          value: 12 ft
+          ledger: ['la-borne#4']
+          faces_source:
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the arrowheads end on the hatched walls' inner faces
+            ledger: [la-borne#176]
+        y_centre:
+          from: centre-line
+          source:
+            ledger: ['la-borne#150']
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the 12' arrow drawn across the plan at its widest
+      back:
+        x:
+          from: chamber.back
+          source:
+            ledger: ['la-borne#151']
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the plan narrowing to the back door at the 27''s end
+        width:
+          readings:
+          - id: plan
+            not_given:
+              kind: illegible
+              says: 'the plan''s back end, narrowing to the door, fades out of the scan (zoom 6)'
+              page: p.109
+              figure: Fig 4-78
+            ledger: ['la-borne#6']
+          - id: photo
+            taken: true
+            status: scaled
+            page: p.109
+            figure: Fig 4-77
+            against: tunnel-arch.stations.back.z_crown.by#seven
+            spread: 'the back door 1.56–1.73 times as wide as tall on the printed 7'' (g3-adv-1''s adjudicator)'
+            findings: [g3-adv-1]
+            faces: not-stated
+            least: 11 ft
+            most: 12 ft
+            ledger: ['la-borne#7']
+          question: plan
+        y_centre:
+          from: centre-line
+          source:
+            ledger: ['la-borne#152']
+            status: drawing
+            page: p.109
+            figure: Fig 4-77
+            drawn: the back door photographed centred in the kiln's end
+    floor:
+      stretches:
+        tunnel:
+          z: floor-0
+          z_end:
+            from: floor-0
+            by:
+              derive:
+                expr: l * c
+                inputs: {l: chamber.length#inner.written, c: climb}
+          says: the calcined dirt floor, in tiers, climbing about 1 in 9 to the back entrance
+          source:
+            ledger: ['la-borne#188']
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the floor line drawn rising from the bag wall's foot to the ground at the entrance door
+      surface:
+        src: p110-floor
+        value: tiered
+        ledger: ['la-borne#14']
+      below:
+        status: printed
+        page: p.109
+        figure: Fig 4-78
+        printed: GROUND
+        value: ground
+        ledger: ['la-borne#15']
+      lining:
+        layers:
+        - material:
+            src: p110-floor
+            value: calcined dirt
+            ledger: ['la-borne#13']
+          thickness:
+            not_given: {kind: not-printed, says: the floor's depth of calcined dirt isn't printed}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from:
+          from: floor-0
+          source:
+            ledger: ['la-borne#153']
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the side walls drawn standing on the floor
+        z_to:
+          not_given:
+            kind: not-printed
+            says: 'the skewback line, rising with the arch: about 51–54 in by the bag wall, 77–78 in mid-tunnel (the
+              stations'' springings)'
+          source:
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the SKEWBACK LINE drawn rising with the arch
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the walls'' brick isn''t named; Fig 4-78 labels the arch BRICKS'}
+          library:
+            not_given:
+              kind: not-printed
+              says: the brick isn't named; p.26's 'The 26s are excellent for cone 10 kilns' is a builder's rule 
+                this historic kiln doesn't meet (old dense brick in the photos, p.110)
+            ledger: [la-borne#34]
+          thickness:
+            status: scaled
+            page: p.109
+            figure: Fig 4-78
+            against: [chamber.stations.bag-wall.width, chamber.stations.widest.width]
+            spread: the side walls drawn hatched about 3 ft thick at the firebox and 4-5½ ft along the chamber, on 
+              the plan's 10' and 12' (its two scales the spread); p.41's 9 in is a limit, not a value (R5-2)
+            least: 36 in
+            most: 66 in
+            ledger: [la-borne#35]
+    holds:
+      src: p111-thirds
+      value: ware
+      ledger: ['la-borne#101']
+  tunnel-arch:
+    says: the sprung arch along the tunnel, its crown printed at three places and its springline rising with it
+    source:
+      status: drawing
+      page: 'pp.109–110'
+      figure: 'Figs 4-78, 4-83'
+      drawn: the arch drawn along the elevation over the tunnel; the kiln chamber photographed under it
+      ledger: ['la-borne#120']
+    kind: roof
+    over: [chamber]
+    field_sources:
+      over:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the arch drawn over the tunnel from the bag wall to the entrance door
+        ledger: ['la-borne#141']
+    form:
+      status: drawing
+      page: 'pp.109–110'
+      figure: 'Figs 4-78, 4-83'
+      drawn: 'the tunnel''s vault, drawn in the elevation and photographed (Fig. 4-83: Kiln chamber.)'
+      value: vault
+      ledger: ['la-borne#32']
+    profile:
+      name:
+        status: drawing
+        page: p.109
+        figure: Fig 4-77
+        drawn: the back end's arch, a segmental head on vertical jambs (g3-adv-1)
+        findings: [g3-adv-1]
+        value: circular-segment
+        ledger: ['la-borne#33']
+    stations:
+      near:
+        x:
+          from: chamber.front
+          by:
+            status: scaled
+            page: p.109
+            figure: Fig 4-78
+            against: tunnel-arch.stations.mid.z_crown.by
+            spread: 'the stations scaled on the elevation, about 7.1 pt/ft (g3-23)'
+            measured: level
+            value: 1.5 ft
+            ledger: ['la-borne#18']
+        z_crown:
+          from: chamber.floor
+          at_x: {from: tunnel-arch.stations.near.x, source: {ledger: ['la-borne#156'], status: drawing, page: p.109,
+              figure: Fig 4-78, drawn: 'the arrow drawn up from the floor just behind the bag wall'}}
+          by:
+            readings:
+            - id: six
+              status: printed
+              page: p.109
+              figure: Fig 4-78
+              printed: 6'
+              reason: 'the arrow just behind the bag wall, from the floor to the arch''s inside face (g3-23); the arrows''
+                ratio, 0.87–0.90, fits 6/7 (g3-adv-1''s adjudicator)'
+              findings: [g3-23]
+              value: 6 ft
+              ledger: ['la-borne#16']
+            - id: five
+              status: printed
+              page: p.109
+              figure: Fig 4-78
+              printed: 5' (faint)
+              reason: 'g3-adv-1''s blind reader''s reading of the same label, which fits the 7½'' arrow''s scale within
+                2 %'
+              value: 5 ft
+              ledger: ['la-borne#17']
+            question: crowns
+        rise:
+          status: scaled
+          page: p.109
+          figure: Fig 4-78
+          against: tunnel-arch.stations.mid.z_crown.by
+          spread: 'the SKEWBACK LINE under the arch''s inside face by the bag wall, both of g3-adv-1''s readers'
+          findings: [g3-adv-1]
+          least: 18 in
+          most: 21 in
+          ledger: ['la-borne#24']
+        springings:
+          left:
+            face: left
+            z:
+              from: chamber.floor
+              at_x: {from: tunnel-arch.stations.near.x, source: {ledger: ['la-borne#154'], status: drawing, page: 
+                    p.109, figure: Fig 4-78, drawn: 'the springing read at the station''s place, just behind the bag
+                    wall'}}
+              by:
+                derive:
+                  expr: c - r
+                  inputs: {c: tunnel-arch.stations.near.z_crown.by, r: tunnel-arch.stations.near.rise}
+                ledger: ['la-borne#27']
+            source:
+              ledger: ['la-borne#189']
+              status: drawing
+              page: p.109
+              figure: Fig 4-78
+              drawn: the arch springing from the skewback line by the bag wall
+          right:
+            face: right
+            z:
+              from: chamber.floor
+              at_x: {from: tunnel-arch.stations.near.x, source: {ledger: ['la-borne#155'], status: drawing, page: 
+                    p.109, figure: Fig 4-78, drawn: 'the springing read at the station''s place, just behind the bag
+                    wall'}}
+              by:
+                derive:
+                  expr: c - r
+                  inputs: {c: tunnel-arch.stations.near.z_crown.by, r: tunnel-arch.stations.near.rise}
+                ledger: ['la-borne#27']
+            source:
+              ledger: ['la-borne#190']
+              status: drawing
+              page: p.109
+              figure: Fig 4-78
+              drawn: the arch alike on its other side, the elevation drawing one
+      mid:
+        x:
+          from: chamber.front
+          by:
+            status: scaled
+            page: p.109
+            figure: Fig 4-78
+            against: tunnel-arch.stations.mid.z_crown.by
+            spread: 'the 7½'' arrow scaled on the elevation, about 7.1 pt/ft (g3-23)'
+            findings: [g3-23]
+            measured: level
+            value: 14 ft
+            ledger: ['la-borne#20']
+        z_crown:
+          from: chamber.floor
+          at_x: {from: tunnel-arch.stations.mid.x, source: {ledger: ['la-borne#159'], status: drawing, page: p.109, 
+                figure: Fig 4-78, drawn: 'the 7½'' arrow drawn up from the floor mid-tunnel'}}
+          by:
+            status: printed
+            page: p.109
+            figure: Fig 4-78
+            printed: 7½' (set in the break of its shaft between SKEWBACK and LINE)
+            findings: [g3-23]
+            value: 7.5 ft
+            ledger: ['la-borne#19']
+        rise:
+          status: scaled
+          page: p.109
+          figure: Fig 4-78
+          against: tunnel-arch.stations.mid.z_crown.by
+          spread: 'the skewback 12–13 in under the arch''s inside face mid-tunnel, both of g3-adv-1''s readers'
+          findings: [g3-adv-1]
+          least: 12 in
+          most: 13 in
+          ledger: ['la-borne#25']
+        springings:
+          left:
+            face: left
+            z:
+              from: chamber.floor
+              at_x: {from: tunnel-arch.stations.mid.x, source: {ledger: ['la-borne#157'], status: drawing, page: 
+                    p.109, figure: Fig 4-78, drawn: 'the springing read at the mid-tunnel arrow'}}
+              by:
+                derive:
+                  expr: c - r
+                  inputs: {c: tunnel-arch.stations.mid.z_crown.by, r: tunnel-arch.stations.mid.rise}
+                ledger: ['la-borne#28']
+            source:
+              ledger: ['la-borne#191']
+              status: drawing
+              page: p.109
+              figure: Fig 4-78
+              drawn: the arch springing from the skewback line mid-tunnel
+          right:
+            face: right
+            z:
+              from: chamber.floor
+              at_x: {from: tunnel-arch.stations.mid.x, source: {ledger: ['la-borne#158'], status: drawing, page: 
+                    p.109, figure: Fig 4-78, drawn: 'the springing read at the mid-tunnel arrow'}}
+              by:
+                derive:
+                  expr: c - r
+                  inputs: {c: tunnel-arch.stations.mid.z_crown.by, r: tunnel-arch.stations.mid.rise}
+                ledger: ['la-borne#28']
+            source:
+              ledger: ['la-borne#192']
+              status: drawing
+              page: p.109
+              figure: Fig 4-78
+              drawn: its other side alike
+      back:
+        x:
+          from: chamber.back
+          source:
+            ledger: ['la-borne#160']
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the arrow at the entrance door, at the 27''s end
+        z_crown:
+          from: chamber.floor
+          at_x: {from: chamber.back, source: {ledger: ['la-borne#163'], status: drawing, page: p.109, figure: Fig 
+                4-78, drawn: 'the arrow drawn up from the floor by the entrance door'}}
+          by:
+            readings:
+            - id: seven
+              status: printed
+              page: p.109
+              figure: Fig 4-78
+              printed: 7' (a crossed 7, not 3)
+              reason: 'the arrow by the entrance door, from the floor to the arch''s inside (g3-23)'
+              findings: [g3-23]
+              value: 7 ft
+              ledger: ['la-borne#21']
+            - id: arrow
+              status: scaled
+              page: p.109
+              figure: Fig 4-78
+              against: tunnel-arch.stations.mid.z_crown.by
+              spread: 'the label illegible (two short strokes); the arrow scales 5.6–5.9 ft (g3-adv-1''s blind reader)'
+              least: 5.6 ft
+              most: 5.9 ft
+              ledger: ['la-borne#22']
+            question: crowns
+        rise:
+          status: scaled
+          page: p.109
+          figure: Fig 4-77
+          against: tunnel-arch.stations.back.z_crown.by#seven
+          spread: 'Fig 4-77''s head 0.20–0.31 of the opening''s height on the printed 7'' (g3-adv-1''s adjudicator)'
+          findings: [g3-adv-1]
+          least: 17 in
+          most: 26 in
+          ledger: ['la-borne#26']
+        springings:
+          left:
+            face: left
+            z:
+              from: chamber.floor
+              at_x: {from: chamber.back, source: {ledger: ['la-borne#161'], status: drawing, page: p.109, figure: 
+                    Fig 4-77, drawn: 'the jambs'' tops at the back end'}}
+              by:
+                derive:
+                  expr: c - r
+                  inputs: {c: tunnel-arch.stations.back.z_crown.by, r: tunnel-arch.stations.back.rise}
+                ledger: ['la-borne#29']
+            source:
+              ledger: ['la-borne#193']
+              status: drawing
+              page: p.109
+              figure: Fig 4-77
+              drawn: the back door's segmental head on its vertical jambs, the jambs' tops its springing
+          right:
+            face: right
+            z:
+              from: chamber.floor
+              at_x: {from: chamber.back, source: {ledger: ['la-borne#162'], status: drawing, page: p.109, figure: 
+                    Fig 4-77, drawn: 'the jambs'' tops at the back end'}}
+              by:
+                derive:
+                  expr: c - r
+                  inputs: {c: tunnel-arch.stations.back.z_crown.by, r: tunnel-arch.stations.back.rise}
+                ledger: ['la-borne#29']
+            source:
+              ledger: ['la-borne#194']
+              status: drawing
+              page: p.109
+              figure: Fig 4-77
+              drawn: the head's other jamb alike
+    lining:
+      layers:
+      - material:
+          status: printed
+          page: p.109
+          figure: Fig 4-78
+          printed: BRICKS
+          value: bricks
+          ledger: ['la-borne#115']
+        library:
+          not_given:
+            kind: not-printed
+            says: "as the walls': the brick isn't named beyond BRICKS"
+          ledger: [la-borne#34]
+        thickness:
+          status: scaled
+          page: p.109
+          figure: Fig 4-78
+          against: [tunnel-arch.stations.mid.z_crown.by]
+          spread: the BRICKS ring hatched about 90 px deep at mid-tunnel against the 7½' arrow's 395 px (about 20 
+            in); 15-18 in on the 6' and 7½' at zoom 5
+          least: 15 in
+          most: 21 in
+          ledger: [la-borne#177]
+  holds-arch:
+    says: what holds the tunnel's arch isn't drawn or said
+    source:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the arch drawn on the side walls, nothing drawn bearing against it
+      ledger: ['la-borne#121']
+    kind: restraint
+    holds: [tunnel-arch]
+    field_sources:
+      holds:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the tunnel's arch drawn springing from the side walls' skewback line
+        ledger: ['la-borne#142']
+    by:
+      not_given:
+        kind: not-printed
+        says: 'not said: p.45''s thick walls carry a dome''s thrust (curved walls), and p.53''s slanted wall an arch''s;
+          the tunnel is a vault on straight walls, not said to be battered'
+      ledger: ['la-borne#36']
+  wall-bag:
+    says: the bag wall of greenware bricks in a checkerboard, its gaps the inlet flues, leant away from the flame 
+      and rebuilt after each firing; rebuilt after each firing by some potters, not all (p.110); the grate to the 
+      bag wall usually about 2 ft, the pre-heated air's way in
+    source:
+      status: printed
+      page: p.110
+      printed: The bagwall was rebuilt after each firing
+      ledger: ['la-borne#60', 'la-borne#122']
+    kind: wall
+    between: [firebox, chamber]
+    field_sources:
+      between:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: BAGWALL drawn across the plan between the firebox and the tunnel
+        ledger: ['la-borne#136']
+    runs:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: BAGWALL drawn across the plan at the 10'
+      value: across
+      ledger: ['la-borne#113']
+    x_face:
+      from: chamber.front
+      by:
+        not_given: {kind: not-printed, says: 'its front face, toward the firebox: the bag wall''s thickness isn''t printed'}
+        ledger: ['la-borne#61']
+    y_from:
+      from: chamber.right
+      at_x: {from: chamber.front, source: {ledger: ['la-borne#164'], status: drawing, page: p.109, figure: Fig 4-78,
+          drawn: 'the plan''s side faces at the bag wall'}}
+      source:
+        ledger: ['la-borne#165']
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the bag wall drawn across the plan from side wall to side wall
+    y_to:
+      from: chamber.left
+      at_x: {from: chamber.front, source: {ledger: ['la-borne#166'], status: drawing, page: p.109, figure: Fig 4-78,
+          drawn: 'the plan''s side faces at the bag wall'}}
+      source:
+        ledger: ['la-borne#167']
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: to the other side wall
+    z_foot:
+      from: floor-0
+      source:
+        ledger: ['la-borne#168']
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the bag wall drawn standing on the floor
+    z_top:
+      from: floor-0
+      by:
+        status: scaled
+        page: p.109
+        figure: Fig 4-78
+        against: tunnel-arch.stations.mid.z_crown.by
+        spread: 'where the skewback line starts on the bag wall''s top, the readers'' column runs (g3-23)'
+        findings: [g3-23]
+        least: 3.3 ft
+        most: 3.6 ft
+        ledger: ['la-borne#30']
+    lining:
+      layers:
+      - material:
+          status: printed
+          page: p.110
+          printed: greenware bricks arranged in a checkerboard pattern
+          value: greenware brick
+          ledger: ['la-borne#57']
+        thickness:
+          not_given: {kind: not-printed, says: the bag wall's thickness isn't printed}
+          ledger: ['la-borne#61']
+  bag-gaps:
+    says: the spaces between the bag wall's bricks, in a checkerboard, which act as the inlet flues
+    source:
+      src: p110-gaps
+      ledger: ['la-borne#123']
+    kind: opening
+    field_sources:
+      joins:
+        src: p110-gaps
+        ledger: ['la-borne#137']
+    role:
+      src: p110-gaps
+      value: inlet-flue
+      ledger: ['la-borne#58']
+    in:
+      part: wall-bag
+      face: back
+      source:
+        ledger: ['la-borne#195']
+        status: printed
+        page: p.110
+        printed: The spaces between bricks
+    joins: [firebox, chamber]
+    shape:
+      not_given: {kind: not-printed, says: 'the gaps of a checkerboard of greenware bricks; not sized'}
+    width:
+      not_given: {kind: not-printed, says: the gaps aren't sized}
+    height:
+      not_given: {kind: not-printed, says: the gaps aren't sized}
+    count:
+      not_given: {kind: not-printed, says: the gaps aren't counted}
+    y:
+      not_given: {kind: not-printed, says: 'spread over the bag wall in a checkerboard'}
+      source:
+        status: printed
+        page: p.110
+        printed: arranged in a checkerboard pattern
+    z:
+      not_given: {kind: not-printed, says: 'spread over the bag wall in a checkerboard'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-81
+        drawn: 'the chequered bag wall photographed (Fig. 4-81: Firebox and chequered bagwall.)'
+    z_point:
+      not_given: {kind: not-printed, says: the gaps aren't placed}
+  firebox:
+    says: the quite large firebox at the low end, the only place the kiln is fired from, its walls splaying from 
+      the mouth to the bag wall's 10 ft
+    source:
+      status: printed
+      page: 'pp.109–110'
+      printed: 'the La Borne kilns were fired only from the firebox (p.109); The firebox was quite large because the
+        total firing took place there (p.110)'
+      ledger: ['la-borne#37', 'la-borne#38', 'la-borne#124']
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires:
+        status: printed
+        page: p.110
+        printed: because the total firing took place there
+        ledger: ['la-borne#135']
+    role:
+      status: printed
+      page: p.109
+      printed: fired only from the firebox
+      value: main
+      ledger: ['la-borne#105']
+    lies:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the firebox drawn before the bag wall, outside the tunnel
+      value: outside
+      ledger: ['la-borne#106']
+    axis:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the 4' FIREBOX GRATE drawn along the kiln's axis, the stoke opening at the front
+      value: along
+      ledger: ['la-borne#107']
+    plan:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the firebox's walls drawn splaying from the mouth to the bag wall
+      value: tapered
+      ledger: ['la-borne#108']
+    stoking:
+      faces:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: STO[KE] drawn at the firebox's front over the grate
+        value: [front]
+        ledger: ['la-borne#109']
+    length:
+      readings:
+      - id: text
+        taken: true
+        status: derived
+        reason: the 4' grate and p.110's space of usually about 2 ft between the grate and the bag wall (g3-21)
+        findings: [g3-21]
+        derive:
+          expr: g + s
+          inputs:
+            g: firebox.grate.length.written
+            s:
+              value: 2 ft
+              status: printed
+              page: p.110
+              printed: a space, usually about 2ft (61cm) wide, was left between the grate and the bagwall
+              ledger: ['la-borne#41']
+        faces: inside
+        measured: level
+        ledger: ['la-borne#42']
+      - id: plan
+        status: scaled
+        page: p.109
+        figure: Fig 4-78
+        against: [chamber.length, chamber.stations.bag-wall.width]
+        spread: 'the plan isn''t to scale: 5.5–7.5 ft from the front wall''s inside face (g3-21)'
+        findings: [g3-21]
+        faces: inside
+        measured: level
+        least: 5.5 ft
+        most: 7.5 ft
+        ledger: ['la-borne#43']
+    width:
+      status: printed
+      page: p.109
+      figure: Fig 4-78
+      printed: 10' (at the bag wall, where the firebox's walls end)
+      findings: [g3-22]
+      faces: not-stated
+      value: 10 ft
+      ledger: ['la-borne#44']
+    width_at:
+      front:
+        status: scaled
+        page: p.109
+        figure: Fig 4-78
+        against: chamber.stations.bag-wall.width
+        spread: 'the mouth 0.52–0.55 of the 10'' at the bag wall; 4.3–4.8 ft on the 12'' and 27''; the plan isn''t to
+          scale (g3-22)'
+        findings: [g3-22]
+        faces: inside
+        least: 53 in
+        most: 66 in
+        ledger: ['la-borne#45']
+    x_from:
+      from: wall-bag.front
+      by:
+        derive:
+          expr: -l
+          inputs: {l: firebox.length}
+        measured: level
+    y_centre:
+      from: centre-line
+      source:
+        ledger: ['la-borne#169']
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the firebox drawn on the plan's axis
+    grate:
+      z:
+        not_given: {kind: illegible, says: 'the arrows'' numbers at the firebox front are blots (zoom 9)'}
+        source:
+          status: drawing
+          page: p.109
+          figure: Fig 4-78
+          drawn: the GRATE drawn across the firebox over the ash pit
+      z_face:
+        not_given: {kind: not-printed, says: 'the grate''s level isn''t given'}
+      length:
+        status: printed
+        page: p.109
+        figure: Fig 4-78
+        printed: 4' FIREBOX GRATE
+        reason: its extension lines at the first and last bars (g3-21)
+        findings: [g3-21]
+        faces: not-stated
+        measured: level
+        value: 4 ft
+        ledger: ['la-borne#39']
+      width:
+        not_given:
+          kind: not-scalable
+          says: 'it lies in the splaying part of the firebox, so its width varies, and it isn''t scaled'
+        ledger: ['la-borne#46']
+      x_from:
+        from: firebox.front
+        by:
+          status: drawing
+          page: p.109
+          figure: Fig 4-78
+          drawn: the grate's first bar at the front wall's inside face (g3-21)
+          findings: [g3-21]
+          measured: level
+          value: 0 in
+          ledger: ['la-borne#40']
+      shape:
+        readings:
+        - id: brick-arch
+          taken: true
+          status: printed
+          page: p.110
+          figure: Fig 4-80
+          printed: Usually, the grate was a bonded arch with a series of nine holes per row across the top
+          value: brick-arch-with-holes
+          ledger: ['la-borne#47']
+        - id: ring-arches
+          status: printed
+          page: p.110
+          printed: although in some kilns a series of ring arches was spaced 4½in. (11.5cm) apart along the length 
+            of the firebox
+          value: ring-arches
+          ledger: ['la-borne#50']
+    ash_pit:
+      z_floor:
+        not_given: {kind: illegible, says: 'the label under the grate read ASH PIT, its depth not printed (oq-119)'}
+        source:
+          status: drawing
+          page: p.109
+          figure: Fig 4-78
+          drawn: the ash pit drawn under the grate, AIR into it
+    roof:
+      form:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: a hatched flat slab over the firebox, the arch's inner line rising from behind it at the SKEWBACK 
+          LINE
+        value: flat
+        ledger: [la-borne#179]
+      source:
+        ledger: ['la-borne#196']
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: FIREBOX labelled at the low end under the arch's front
+    walls:
+      sides:
+        faces: [front, left, right]
+        z_from:
+          not_given: {kind: not-printed, says: the firebox's walls aren't dimensioned}
+          source:
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the firebox's walls drawn in plan, splaying
+        z_to:
+          not_given: {kind: not-printed, says: their top isn't dimensioned}
+          source:
+            status: drawing
+            page: p.109
+            figure: Fig 4-78
+            drawn: the firebox drawn under the arch's front in the elevation
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: the firebox's brick isn't named}
+          library:
+            not_given:
+              kind: not-printed
+              says: the firebox's brick isn't named; p.26's rule isn't met
+            ledger: [la-borne#34]
+          thickness:
+            status: scaled
+            page: p.109
+            figure: Fig 4-78
+            against: [chamber.stations.bag-wall.width, chamber.stations.widest.width]
+            spread: the firebox's side walls hatched 147-149 px on the plan's 10' and 12'; its front wall drawn 
+              about 1.7 ft deep
+            least: 2.8 ft
+            most: 3.2 ft
+            ledger: [la-borne#178]
+  grate-holes:
+    says: the bonded arch grate's holes, nine a row across its top, each 5 × 5 × 5 × 7 in
+    source:
+      status: printed
+      page: p.110
+      printed: a series of nine holes per row across the top, each measuring 5 x 5 x 5 x 7in. (12.5 x 12.5 x 12.5 x
+        18cm)
+      ledger: ['la-borne#125']
+    kind: opening
+    field_sources:
+      joins:
+        status: drawing
+        page: p.110
+        figure: Fig 4-80
+        drawn: 'the arches spanning the ash pit to form the grate (Fig. 4-80: Firebox arches span the ashpit, to form
+          the grate.)'
+        ledger: ['la-borne#145']
+    role:
+      not_given:
+        kind: not-printed
+        says: 'the grate''s holes, through which the fire draws from the ash pit; the book names no role'
+    in:
+      part: firebox
+      face: grate
+      source:
+        ledger: ['la-borne#197']
+        status: printed
+        page: p.110
+        printed: across the top
+    joins: [firebox]
+    shape:
+      not_given: {kind: not-printed, says: 'four sides of 5, 5, 5 and 7 in: no shape of the format''s'}
+    width:
+      not_given: {kind: not-printed, says: 'the 5 x 5 x 5 x 7 in gives four sides, not a width and a length'}
+    length:
+      not_given: {kind: not-printed, says: 'the 5 x 5 x 5 x 7 in gives four sides, not a width and a length'}
+    count:
+      not_given: {kind: not-printed, says: 'nine a row; the rows aren''t counted'}
+    z:
+      not_given: {kind: illegible, says: 'in the grate''s top, whose level isn''t given'}
+      source:
+        status: printed
+        page: p.110
+        printed: with a series of nine holes per row across the top
+    z_point:
+      not_given: {kind: not-printed, says: the holes' level isn't given}
+    pattern:
+      type: grid
+      first_x:
+        not_given: {kind: not-printed, says: the first row's place isn't given}
+        source:
+          status: printed
+          page: p.110
+          printed: a series of nine holes per row
+      first_y:
+        not_given: {kind: not-printed, says: the first hole's place in its row isn't given}
+        source:
+          status: printed
+          page: p.110
+          printed: nine holes per row across the top
+      pitch_x:
+        not_given: {kind: not-printed, says: the rows' spacing isn't printed}
+      pitch_y:
+        not_given: {kind: not-printed, says: the holes' spacing in a row isn't printed}
+      along_x:
+        not_given: {kind: not-printed, says: the rows aren't counted}
+      along_y:
+        status: printed
+        page: p.110
+        printed: nine holes per row
+        value: 9
+        ledger: ['la-borne#48']
+  stoke:
+    says: the stoke opening in the firebox's front, over the grate
+    source:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: STO[KE] with its arrow at the firebox's front, over the grate (zoom 7)
+      ledger: ['la-borne#126']
+    kind: opening
+    field_sources:
+      joins:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the STO[KE] arrow drawn from outside into the firebox over the grate
+        ledger: ['la-borne#138']
+    role:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the stoke opening labelled STO[KE] above the grate
+      value: stoke-hole
+      ledger: ['la-borne#52']
+    in:
+      part: firebox
+      face: front
+      source:
+        ledger: ['la-borne#198']
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: drawn in the firebox's front over the grate
+    joins: [outside, firebox]
+    shape:
+      status: drawing
+      page: p.109
+      figure: Fig 4-76
+      drawn: "Fig 4-76, 'Front of La Borne kiln.': a round-headed opening mid-front with a smaller square one straight
+        below it"
+      value: round-head
+      ledger: [la-borne#180]
+    width:
+      not_given: {kind: not-printed, says: its width isn't printed}
+    height:
+      not_given: {kind: illegible, says: 'its height arrow''s number is a blot (zoom 9), for the owner''s copy (oq-119)'}
+      ledger: ['la-borne#54']
+    count:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: one stoke opening drawn at the firebox's front
+      value: 1
+      ledger: ['la-borne#110']
+    y:
+      from: centre-line
+      source:
+        status: drawing
+        page: p.109
+        figure: Fig 4-76
+        drawn: on the kiln's centre line, one above the other
+        ledger: [la-borne#181]
+    z:
+      not_given: {kind: illegible, says: its level's number is a blot}
+      source:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: drawn above the grate
+    z_point:
+      not_given: {kind: not-printed, says: the opening isn't placed}
+    behaviour:
+      status: owner
+      owner: inputs-s3
+      value: covered-after-stoking
+      ledger: ['la-borne#56']
+  air-hole:
+    says: the air opening into the ash pit, under the grate
+    source:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: AIR with its arrow under the grate
+      ledger: ['la-borne#127']
+    kind: opening
+    field_sources:
+      joins:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the AIR arrow drawn from outside into the ash pit under the grate
+        ledger: ['la-borne#139']
+    role:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: the opening labelled AIR, into the ash pit below the grate
+      value: air-inlet
+      ledger: ['la-borne#53']
+    in:
+      part: firebox
+      face: front
+      source:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: AIR drawn into the ASH PIT under the grate, the label under it read ASH PIT
+        ledger: ['la-borne#55']
+    joins: [outside, firebox]
+    shape:
+      status: drawing
+      page: p.109
+      figure: Fig 4-76
+      drawn: "Fig 4-76, 'Front of La Borne kiln.': a round-headed opening mid-front with a smaller square one straight
+        below it"
+      value: rectangle
+      ledger: [la-borne#182]
+    width:
+      not_given: {kind: not-printed, says: its width isn't printed}
+    height:
+      not_given: {kind: illegible, says: 'its height arrow''s number is a blot (zoom 9), for the owner''s copy (oq-119)'}
+      ledger: ['la-borne#54']
+    count:
+      status: drawing
+      page: p.109
+      figure: Fig 4-78
+      drawn: one AIR opening drawn under the grate
+      value: 1
+      ledger: ['la-borne#111']
+    y:
+      from: centre-line
+      source:
+        status: drawing
+        page: p.109
+        figure: Fig 4-76
+        drawn: on the kiln's centre line, one above the other
+        ledger: [la-borne#183]
+    z:
+      not_given: {kind: illegible, says: its level's number is a blot}
+      source:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: drawn under the grate
+    z_point:
+      not_given: {kind: not-printed, says: the opening isn't placed}
+  back-door:
+    says: 'the back entrance, the whole end of the kiln, the ware loaded through it; bricked up as a lattice, it is the
+      exit flue'
+    source:
+      status: printed
+      page: p.109
+      figure: Fig 4-77
+      printed: 'Fig. 4-77: Back door before being bricked up to create chimney flues.'
+      ledger: ['la-borne#128']
+    kind: opening
+    field_sources:
+      joins:
+        src: p109-back
+        ledger: ['la-borne#140']
+    role:
+      status: printed
+      page: p.109
+      figure: Fig 4-78
+      printed: ENTRANCE DOOR
+      value: door
+      ledger: ['la-borne#102']
+    also: [exit-flue]
+    in:
+      part: chamber
+      face: back
+      source:
+        status: printed
+        page: p.109
+        printed: The pottery was loaded through the back of the kiln
+        ledger: ['la-borne#62']
+    joins: [chamber, outside]
+    shape:
+      status: drawing
+      page: p.109
+      figure: Fig 4-77
+      drawn: a segmental head on vertical jambs, before being bricked up (g3-adv-1)
+      findings: [g3-adv-1]
+      value: segmental-head
+      ledger: ['la-borne#65']
+    width:
+      status: printed
+      page: p.109
+      figure: Fig 4-78
+      printed: The whole end of the kiln can be left open and closed by bricking
+      faces: not-stated
+      same_as: chamber.stations.back.width
+    height:
+      status: printed
+      page: p.109
+      figure: Fig 4-78
+      printed: The whole end of the kiln can be left open
+      faces: not-stated
+      same_as: tunnel-arch.stations.back.z_crown.by
+    count:
+      status: printed
+      page: p.109
+      printed: When this entrance was bricked up
+      value: 1
+      ledger: ['la-borne#103']
+    z_point:
+      status: drawing
+      page: p.109
+      figure: Fig 4-77
+      drawn: the opening photographed from the ground, its jambs down to the floor
+      value: foot
+      ledger: ['la-borne#116']
+    y:
+      from: centre-line
+      source:
+        ledger: ['la-borne#170']
+        status: drawing
+        page: p.109
+        figure: Fig 4-77
+        drawn: the door the kiln's whole end, centred
+    z:
+      from: chamber.floor
+      at_x: {from: chamber.back, source: {ledger: ['la-borne#171'], status: drawing, page: p.109, figure: Fig 4-77, 
+            drawn: 'the door''s sill at the floor at the back end'}}
+      source:
+        ledger: ['la-borne#172']
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the ENTRANCE DOOR's arrow from the floor at the back
+    closure:
+      status: printed
+      page: p.109
+      figure: Fig 4-78
+      printed: closed by bricking
+      value: bricked
+      ledger: ['la-borne#63']
+    bricking:
+      thickness:
+        readings:
+        - id: wall-depth
+          taken: true
+          status: printed
+          page: p.110
+          figure: Fig 4-79
+          printed: 18"
+          reading: uncertain
+          reason: 'printed beside the lattice along its receding side: the bricked wall''s depth, or a brick''s length,
+            not said'
+          value: 18 in
+          ledger: ['la-borne#71']
+        - id: brick
+          not_given:
+            kind: not-printed
+            says: 'if the 18" is a brick''s length, the bricking''s depth isn''t given'
+  lattice:
+    says: the back entrance bricked up as a lattice, the kiln's exit flue
+    source:
+      status: printed
+      page: p.110
+      figure: Fig 4-79
+      printed: 'Fig. 4-79: Exit flue brick construction.'
+      ledger: ['la-borne#68', 'la-borne#129']
+    kind: opening
+    role:
+      status: printed
+      page: p.109
+      printed: When this entrance was bricked up it also served as the exit flue for the kiln.
+      value: exit-flue
+      ledger: ['la-borne#64']
+    in:
+      part: back-door
+      face: bricking
+      source:
+        ledger: ['la-borne#199']
+        status: drawing
+        page: p.110
+        figure: Fig 4-79
+        drawn: the lattice drawn in the bricked-up door, BACK WALL AND FLUE CONSTRUCTION
+    shape:
+      not_given: {kind: not-printed, says: 'the lattice''s gaps aren''t sized'}
+    width:
+      not_given: {kind: not-printed, says: the lattice's gaps aren't sized}
+    height:
+      not_given: {kind: not-printed, says: the lattice's gaps aren't sized}
+    count:
+      not_given: {kind: not-printed, says: the lattice's gaps aren't counted}
+    y:
+      not_given: {kind: not-printed, says: 'spread over the bricked door as a lattice'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-79
+        drawn: the lattice drawn across the whole door
+    z:
+      not_given: {kind: not-printed, says: 'spread over the bricked door as a lattice'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-79
+        drawn: the lattice drawn up the whole door
+    z_point:
+      not_given: {kind: not-printed, says: the lattice's gaps aren't placed}
+  draw-hole:
+    says: a draw hole or spy hole at the lattice's top
+    source:
+      status: printed
+      page: p.110
+      figure: Fig 4-79
+      printed: DRAW HOLE OR SPY HOLE (its label)
+      ledger: ['la-borne#130']
+    kind: opening
+    role:
+      status: printed
+      page: p.110
+      figure: Fig 4-79
+      printed: DRAW HOLE OR SPY HOLE
+      value: draw-hole
+      ledger: ['la-borne#112']
+    also: [spy-hole]
+    in:
+      part: back-door
+      face: bricking
+      source:
+        ledger: ['la-borne#200']
+        status: drawing
+        page: p.110
+        figure: Fig 4-79
+        drawn: its arrow pointing to the lattice's top
+    shape:
+      not_given: {kind: not-printed, says: its shape isn't drawn}
+    width:
+      not_given: {kind: not-printed, says: its size isn't printed}
+      ledger: ['la-borne#70']
+    height:
+      not_given: {kind: not-printed, says: its height isn't printed}
+      ledger: ['la-borne#70']
+    count:
+      status: drawing
+      page: p.110
+      figure: Fig 4-79
+      drawn: one hole drawn at the door's head; Fig 4-78's SPY HOLES & FLUE CONTROL HOLES, plural, are the other 
+        back end's
+      value: 1
+      ledger: [la-borne#69]
+    y:
+      not_given: {kind: not-printed, says: 'at the lattice''s top, its place across not given'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-79
+        drawn: the arrow at the lattice's top
+    z:
+      not_given: {kind: not-printed, says: 'at the lattice''s top, its level not given'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-79
+        drawn: the arrow at the lattice's top
+    z_point:
+      not_given: {kind: not-printed, says: the hole isn't placed}
+  chimney-left:
+    says: one of the two chimneys built since the kiln's rebirth, beside the back entrance door
+    source:
+      status: printed
+      page: p.110
+      printed: two chimneys, one on each side of the back entrance door, have been built
+      ledger: ['la-borne#72', 'la-borne#131']
+    kind: chimney
+    stands:
+      status: printed
+      page: p.110
+      printed: one on each side of the back entrance door
+      value: beside
+      ledger: ['la-borne#104']
+    x_centre:
+      not_given: {kind: not-scalable, says: 'beside the back door, shown only in a photo (Fig 4-82)'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-82
+        drawn: 'the chimneys photographed beside the door (Fig. 4-82: New-style door and two chimneys.)'
+    y_centre:
+      not_given: {kind: not-scalable, says: 'on one side of the back door, how far isn''t given'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-82
+        drawn: a chimney photographed on each side of the door
+    z_foot:
+      not_given: {kind: not-scalable, says: its foot isn't given}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-82
+        drawn: the chimneys photographed, no dimension
+    height:
+      status: scaled
+      page: p.110
+      figure: Fig 4-82
+      against: constants.brick-course
+      spread: "the left chimney (the photo's left brick stack), its brick courses about 60 px a course at zoom 8 (17.6–24 px/in
+        on a 2½–3⅜ in course): from the door's foot to its highest brick about 107–143 in; its foot is hidden behind the
+        low walls in front and its top may be cut by the photo's edge, so this is a least, rounded down (the owner, oq-142)"
+      least: 105 in
+      ledger: ['la-borne#73']
+    sections:
+      flue:
+        z:
+          not_given: {kind: not-scalable, says: no section is printed}
+          source:
+            status: drawing
+            page: p.110
+            figure: Fig 4-82
+            drawn: the chimneys photographed, no section
+        shape:
+          not_given: {kind: not-scalable, says: no section is printed}
+        width:
+          status: scaled
+          page: p.110
+          figure: Fig 4-82
+          against: constants.brick-course
+          spread: "the left chimney's face seen square-on, across the kiln as the door between them is: about 505 px at zoom
+            8, 8.4 of its courses (about 60 px each), so 21–29 in on a 2½–3⅜ in course; its outside, the flue inside it
+            not seen (the owner, oq-142)"
+          faces: outside
+          least: 21 in
+          most: 29 in
+          ledger: [la-borne#146]
+        depth:
+          not_given:
+            kind: not-scalable
+            says: "its side, along the kiln, is seen edge-on in Fig 4-82's photo, receding into shadow: no course or other
+              size of known length can be laid along it, so the photo doesn't allow an estimate (the owner's rule, oq-142)"
+          ledger: [la-borne#147]
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-scalable, says: the chimney's walls aren't dimensioned}
+          source:
+            status: drawing
+            page: p.110
+            figure: Fig 4-82
+            drawn: the chimneys photographed, their walls brick
+        z_to:
+          not_given: {kind: not-scalable, says: their top isn't given}
+          source:
+            status: drawing
+            page: p.110
+            figure: Fig 4-82
+            drawn: the chimneys' tops photographed
+        not_given: {kind: not-scalable, says: the chimneys' walls aren't sized}
+  chimney-right:
+    says: the other chimney, on the back door's other side
+    source:
+      status: printed
+      page: p.110
+      printed: two chimneys, one on each side of the back entrance door, have been built
+      ledger: ['la-borne#72', 'la-borne#132']
+    kind: chimney
+    stands:
+      status: printed
+      page: p.110
+      printed: one on each side of the back entrance door
+      value: beside
+      ledger: ['la-borne#104']
+    x_centre:
+      not_given: {kind: not-scalable, says: 'beside the back door, shown only in a photo (Fig 4-82)'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-82
+        drawn: the second chimney photographed beside the door
+    y_centre:
+      not_given: {kind: not-scalable, says: 'on the door''s other side, how far isn''t given'}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-82
+        drawn: the second chimney on the door's other side
+    z_foot:
+      not_given: {kind: not-scalable, says: its foot isn't given}
+      source:
+        status: drawing
+        page: p.110
+        figure: Fig 4-82
+        drawn: the second chimney photographed, no dimension
+    height:
+      status: scaled
+      page: p.110
+      figure: Fig 4-82
+      against: constants.brick-course
+      spread: "the right chimney (the photo's right brick stack, set further back), its courses about 45–55 px at zoom 8
+        (13–22 px/in on a 2½–3⅜ in course): from the door's foot to the roof's overhang about 109–180 in; its top is
+        hidden under the overhang and its foot behind the low wall in front, so this is a least, rounded down (the owner,
+        oq-142)"
+      least: 105 in
+      ledger: ['la-borne#73']
+    sections:
+      flue:
+        z:
+          not_given: {kind: not-scalable, says: no section is printed}
+          source:
+            status: drawing
+            page: p.110
+            figure: Fig 4-82
+            drawn: the second chimney photographed, no section
+        shape:
+          not_given: {kind: not-scalable, says: no section is printed}
+        width:
+          status: scaled
+          page: p.110
+          figure: Fig 4-82
+          against: constants.brick-course
+          spread: "the right chimney's face seen square-on (its right face, across the kiln): about 240 px at zoom 8, 4.4–5.3
+            of its courses (45–55 px each), so 11–18 in on a 2½–3⅜ in course; its outside, the flue inside it not seen
+            (the owner, oq-142)"
+          faces: outside
+          least: 11 in
+          most: 18 in
+          ledger: [la-borne#207]
+        depth:
+          not_given:
+            kind: not-scalable
+            says: "its left face, along the kiln, recedes toward the door in Fig 4-82's photo, its courses converging: with no
+              vanishing point or size of known length along it, the photo doesn't allow an estimate (the owner's rule,
+              oq-142)"
+          ledger: [la-borne#147]
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-scalable, says: its walls aren't dimensioned}
+          source:
+            status: drawing
+            page: p.110
+            figure: Fig 4-82
+            drawn: the second chimney's walls photographed
+        z_to:
+          not_given: {kind: not-scalable, says: its top isn't given}
+          source:
+            status: drawing
+            page: p.110
+            figure: Fig 4-82
+            drawn: the second chimney's top photographed
+        not_given: {kind: not-scalable, says: its walls aren't sized}
+  logs:
+    says: the split logs of oak and/or birch of le petit feu
+    source:
+      status: printed
+      page: p.111
+      printed: The next stage of the [firing], called le petit feu, used split logs of oak and/or birch
+      ledger: ['la-borne#133']
+    kind: fuel
+    field_sources:
+      burns_in:
+        status: printed
+        page: p.110
+        printed: The firebox was quite large
+        ledger: ['la-borne#143']
+    fuel:
+      status: printed
+      page: p.111
+      printed: split logs stoked at regular [interv]als
+      value: wood
+      ledger: ['la-borne#117']
+    burns_in: [firebox]
+    species:
+      readings:
+      - id: book
+        taken: true
+        status: printed
+        page: p.111
+        printed: split logs of oak and/or birch
+        value: split oak and birch
+        ledger: ['la-borne#86']
+      - id: research
+        status: assumed
+        rule:
+          key: e6-species
+          meets: 'La Borne''s split logs of oak and/or birch (p.111), La Borne beside Henrichemont'
+          on: [logs]
+        value: Quercus petraea and Betula pendula
+        ledger: ['la-borne#88']
+  bundles:
+    says: the bundles of branches and twigs of le grand feu
+    source:
+      status: printed
+      page: p.111
+      printed: Bundles of branches and twigs were tossed into [the fire]box
+      ledger: ['la-borne#134']
+    kind: fuel
+    field_sources:
+      burns_in:
+        status: printed
+        page: p.111
+        printed: were tossed into [the fire]box, creating intense heat
+        ledger: ['la-borne#144']
+    fuel:
+      status: printed
+      page: p.111
+      printed: Bundles of branches and twigs
+      value: wood
+      ledger: ['la-borne#118']
+    burns_in: [firebox]
+    form:
+      status: printed
+      page: p.111
+      printed: Bundles of branches and twigs were tossed into [the fire]box, creating intense heat with a very long
+        flame
+      value: bundles of branches and twigs
+      ledger: ['la-borne#87']
+firing:
+  draft:
+    named: tunnel kilns
+    kinds: [cross]
+    source:
+      ledger: ['la-borne#201']
+      status: printed
+      page: p.109
+      printed: The La Borne tunnel kilns
+    field_sources:
+      kinds:
+        status: drawing
+        page: p.109
+        figure: Fig 4-78
+        drawn: the gases along the tunnel from the firebox at the low end to the exit flues at the back
+        ledger: ['la-borne#76']
+  atmosphere:
+    not_given: {kind: not-printed, says: 'the firing''s own isn''t given; le grand feu''s is reducing'}
+  time:
+    status: derived
+    reason: "the printed stages summed: le petit feu 'up to four days', so the time's most only (8 d), its least not
+      given"
+    derive:
+      expr: p + f + g
+      inputs: {p: firing.stages.preheat.duration, f: firing.stages.petit-feu.duration, g: 
+          firing.stages.grand-feu.duration}
+    ledger: ['la-borne#85']
+  stages:
+    preheat:
+      fires: [firebox]
+      duration:
+        status: printed
+        page: p.111
+        printed: '[The p]reheating (driving out) of the kiln and the greenware pots would take [t]wo and a half to three
+          days'
+        least: 2.5 d
+        most: 3 d
+        basis: printed-range
+        ledger: ['la-borne#82']
+      says: "the preheating, driving out the kiln and the greenware pots: slow burning and gradual combustion of the
+        ash-pit coals (p.111; Fig 4-84, 'Beginning firing in the ash pit'); the stage's italic name illegible"
+      source:
+        ledger: ['la-borne#202']
+        status: printed
+        page: p.111
+        printed: This period of slow burning
+    petit-feu:
+      after: preheat
+      fires: [firebox]
+      duration:
+        status: printed
+        page: p.111
+        printed: This stage of the firing could last up to four days, depending upon [the kil]n size and weather 
+          conditions
+        most: 4 d
+        ledger: ['la-borne#83']
+      says: le petit feu, split logs of oak and/or birch stoked at regular intervals
+      source:
+        ledger: ['la-borne#203']
+        status: printed
+        page: p.111
+        printed: The next stage of the [firing], called le petit feu
+    grand-feu:
+      after: petit-feu
+      fires: [firebox]
+      duration:
+        status: printed
+        page: p.111
+        printed: The last stage of the firing, called le grand [feu, las]ted about one day
+        approx: true
+        value: 1 d
+        ledger: ['la-borne#84']
+      atmosphere:
+        status: printed
+        page: p.111
+        printed: which gave a good [redu]cing atmosphere and increased the temperature at the back of the kiln
+        value: reduction
+        ledger: ['la-borne#89']
+      says: le grand feu, bundles of branches and twigs tossed into the firebox, a very long flame
+      source:
+        ledger: ['la-borne#204']
+        status: printed
+        page: p.111
+        printed: The last stage of the firing, called le grand [feu]
+  targets:
+    front:
+      zone: chamber
+      position: towards the firebox
+      x:
+        from: chamber.front
+        source:
+          ledger: ['la-borne#173']
+          status: inferred
+          evidence: ['la-borne#77', 'la-borne#80']
+          reason: 'the high-fire pots placed in the first third of the kiln, the temperature about 1300 °C towards the
+            firebox (p.111)'
+      x_to:
+        from: chamber.front
+        by:
+          derive:
+            expr: l / 3
+            inputs: {l: chamber.length#inner.written}
+          measured: level
+      temperature:
+        status: printed
+        page: p.111
+        printed: about 2372°F (1300°C) towards the firebox
+        approx: true
+        value: 1300 degC
+        ledger: ['la-borne#77']
+    middle:
+      zone: chamber
+      position: in the middle
+      x:
+        from: chamber.front
+        by:
+          derive:
+            expr: l / 3
+            inputs: {l: chamber.length#inner.written}
+          measured: level
+      x_to:
+        from: chamber.front
+        by:
+          derive:
+            expr: 2 * l / 3
+            inputs: {l: chamber.length#inner.written}
+          measured: level
+      temperature:
+        status: printed
+        page: p.111
+        printed: '[21]92°F (1200°C) in the middle'
+        value: 1200 degC
+        ledger: ['la-borne#78']
+    rear:
+      zone: chamber
+      position: at the rear
+      x:
+        from: chamber.front
+        by:
+          derive:
+            expr: 2 * l / 3
+            inputs: {l: chamber.length#inner.written}
+          measured: level
+      x_to:
+        from: chamber.front
+        by:
+          derive:
+            expr: l
+            inputs: {l: chamber.length#inner.written}
+          measured: level
+      temperature:
+        status: printed
+        page: p.111
+        printed: about 2012°F (1100°C) at the rear
+        approx: true
+        value: 1100 degC
+        ledger: ['la-borne#79']
+  settings:
+    tunnel:
+      chamber: chamber
+      says:
+        src: p111-thirds
+        value: High-fire pots were placed in the first third of the kiln, middle-fire [wares] were stacked in the 
+          next third, and earthenware in the last third.
+        ledger: ['la-borne#80']
+      mass:
+        not_given:
+          kind: not-printed
+          says: the ware and its saggars aren't weighed in the book; the tool works it out
+        ledger: ['la-borne#97']
+  additions:
+    salt:
+      what:
+        status: printed
+        page: p.111
+        printed: the firebox was given a light salting
+        value: salt
+        ledger: ['la-borne#90']
+      into: firebox
+      when: {stage: grand-feu}
+      says: a light salting of the firebox between the stokings, toward the end of the firing
+      source:
+        ledger: ['la-borne#205']
+        status: printed
+        page: p.111
+        printed: '[Tow]ards the end of the firing, the firebox was given a light salting between the [st]okings'
+  observations:
+    chimneys:
+      about: [chimney-left, chimney-right]
+      says:
+        status: printed
+        page: p.110
+        printed: This helps in the overall firing of the kiln.
+        value: the two chimneys help the overall firing
+        ledger: ['la-borne#74']
+    falls:
+      about: [chamber]
+      says:
+        status: printed
+        page: p.111
+        printed: The [kiln r]anged in temperature from about 2372°F (1300°C) towards the firebox
+        value: the temperature falls along the tunnel
+        ledger: ['la-borne#81']
+questions:
+  crowns:
+    ask: 'Fig 4-78''s elevation (p.109): does the vertical arrow by the bag wall read 6'' or 5'', and the arrow at the
+      entrance door 7''? (The mid-tunnel arrow''s 7½'' is read alike by every reader.)'
+    chooses: ['tunnel-arch.stations.near.z_crown.by#six', 'tunnel-arch.stations.near.z_crown.by#five', 'tunnel-arch.stations.back.z_crown.by#seven',
+      'tunnel-arch.stations.back.z_crown.by#arrow']
+    meanwhile: 'the readings side by side, none taken: the record leaves the conflict open'
+    record: the owner's copy, oq-46
+    findings: [g3-23, g3-adv-1]
+  plan:
+    ask: 'Fig 4-78''s plan (p.109): (a) how far from the bag wall does the plan reach its widest, the printed 12''? (b)
+      How wide is it at the back end, where it narrows to the door (faded out of the scan)?'
+    chooses: ['chamber.stations.back.width#plan', 'chamber.stations.back.width#photo']
+    meanwhile: the widest about 13 ft from the bag wall (11–15 ft); the back end 11–12 ft across Fig 4-77's back 
+      door
+    record: the owner's copy, oq-45
+    findings: [g3-adv-1, g3-22]
+  bag-wall-face:
+    ask: 'Fig 4-78''s plan (p.109) prints 27'' from the bag wall to the back: does it run from the bag wall''s face toward
+      the chamber, or over the bag wall from its face toward the firebox?'
+    chooses: ['chamber.length#inner', 'chamber.length#over-wall']
+    meanwhile: 'the two readings side by side, none taken: the bag wall''s thickness isn''t printed either'
+    record: the book's figure, not on the owner's list
+  firebox-front:
+    ask: 'Fig 4-78 (p.109), the firebox front: what numbers do the arrows at the stoke opening ("STO[KE]") over the grate
+      and the air inlet ("AIR") under it print? And is the label under the grate the words ASH PIT, or a dimension?'
+    meanwhile: the openings' sizes and the ash pit's depth not given
+    record: the owner's copy, oq-119
+    findings: [g3-21]
+variants:
+  ring-arches:
+    says: 'the grate as ring arches spaced 4½ in apart along the firebox''s length, as in some kilns (p.110), in place
+      of the usual bonded arch with holes'
+    source:
+      status: printed
+      page: p.110
+      printed: although in some kilns a series of ring arches was spaced 4½in. (11.5cm) apart along the length of 
+        the firebox
+      ledger: [la-borne#206]
+    takes: {firebox.grate.shape: ring-arches}
+    set:
+      firebox.grate.bars:
+        runs:
+          status: printed
+          page: p.110
+          printed: ring arches [...] along the length of the firebox
+          value: across
+          ledger: ['la-borne#114']
+        pitch:
+          status: printed
+          page: p.110
+          printed: spaced 4½in. (11.5cm) apart
+          faces: not-stated
+          value: 4.5 in
+          ledger: ['la-borne#51']
+    drop: [grate-holes]
+gaps:
+- what: the way from the bricked lattice to the chimneys
+  kind: not-printed
+  says: how the lattice in the back door reaches the two chimneys beside it isn't said
+  source:
+    status: printed
+    page: p.109
+    figure: Fig 4-77
+    printed: Back door before being bricked up to create chimney flues.
+    ledger: ['la-borne#75']
+- what: the wood per firing
+  kind: not-printed
+  source:
+    status: inferred
+    page: 'pp.109–111'
+    evidence: ['la-borne#98']
+    ledger: ['la-borne#98']
+- what: the ware load
+  kind: not-printed
+  source:
+    status: inferred
+    page: 'pp.109–111'
+    evidence: ['la-borne#99']
+    ledger: ['la-borne#99']
+not_modelled:
+- fact: the record's width of 11 ft as a box, the mean of the printed 10 and 12 ft
+  why: 'a point chosen inside the printed widths is no rule (R4-1): the plan is its stations, 10 ft at the bag wall,
+    12 ft at the widest and 11–12 ft at the back; the chamber''s one width is the bag wall''s'
+  limit: none
+  source:
+    status: printed
+    page: p.109
+    figure: Fig 4-78
+    printed: 10' and 12'
+    ledger: ['la-borne#8']
+- fact: the climb's angle, 6.34° (atan 1/9)
+  why: the climb is entered as the ratio printed, ABOUT 1:9; its angle is worked out from it, a view of one value
+  limit: none
+  source:
+    status: printed
+    page: p.109
+    figure: Fig 4-78
+    printed: ABOUT 1:9 SLOPE
+    ledger: ['la-borne#12']
+- fact: the elevation isn't to scale; the mid arrow is drawn 8.3–8.9 ft on the 6' arrow's scale
+  why: the printed crowns stand at their stations; the drawn lengths are a check on the drawing, no value of the 
+    kiln
+  limit: none
+  source:
+    status: drawing
+    page: p.109
+    figure: Fig 4-78
+    drawn: the 7½' arrow drawn longer than the 6' arrow's scale gives (g3-23)
+    findings: [g3-23]
+    ledger: ['la-borne#23']
+- fact: the SKEWBACK LINE label prints no height; the old 7'? springline goes
+  why: 'the springline is worked out at each station, its crown less its rise; the label gives no value'
+  limit: none
+  source:
+    status: printed
+    page: p.109
+    figure: Fig 4-78
+    printed: SKEWBACK LINE
+    findings: [g3-23]
+    ledger: ['la-borne#31']
+- fact: 'the grate''s holes each 5 × 5 × 5 × 7 in (12.5 × 12.5 × 12.5 × 18 cm), four sides'
+  why: 'an opening''s shape is a closed list (rectangle, circle, triangle and the heads); a four-sided hole of three
+    5 in sides and a 7 in side has no shape there, and its width and length can''t be read from four sides'
+  limit: format
+  probe: scratch/review-1118/phase4/c1-mlcc/probes/grate-hole-trapezoid.yaml
+  source:
+    status: printed
+    page: p.110
+    printed: each measuring 5 x 5 x 5 x 7in. (12.5 x 12.5 x 12.5 x 18cm)
+    ledger: ['la-borne#49']
+- fact: the bag wall leant away from the flame (p.110)
+  why: 'no field holds a wall''s lean from plumb: varies through a wall places stations by depth, not a tilt; the lean
+    isn''t sized either'
+  limit: format
+  probe: scratch/review-1118/phase4/c1-mlcc/probes/bagwall-lean.yaml
+  source:
+    status: printed
+    page: p.110
+    printed: the bagwall was always leant away from the flame (Fig. 4-78)
+    ledger: ['la-borne#59']
+- fact: 'the back door before bricking: its head 0.20–0.31 of the opening''s height, the opening 1.56–1.73 times as wide
+    as tall (Fig 4-77)'
+  why: 'the drawn proportions the back end''s 11–12 ft and its rise of 17–26 in are scaled from (rows 7 and 26), which
+    carry them; the head''s rise is the back station''s rise'
+  limit: none
+  source:
+    status: drawing
+    page: p.109
+    figure: Fig 4-77
+    drawn: the back door photographed before being bricked up, its segmental head on vertical jambs (g3-adv-1)
+    findings: [g3-adv-1]
+    ledger: ['la-borne#66', 'la-borne#67']
+- fact: 'the wood''s moisture (10.7–25 % wet), net heating value (17.0–19.06 MJ/kg dry), carbon, hydrogen, oxygen and
+    ash: the record''s research values for the oak, birch and branches, not the book''s'
+  why: 'the design holds what the book says of its fuel; the properties nobody states come from a cited library entry,
+    and the library has no wood entry yet'
+  limit: engine
+  source:
+    status: assumed
+    rule:
+      key: fuel-research
+      meets: 'split oak and birch, then bundles of branches (p.111); Paris the nearest station: the research ranges for
+        oak and birch and deciduous branches as fired'
+      on: [logs]
+    ledger: ['la-borne#91', 'la-borne#92', 'la-borne#93', 'la-borne#94', 'la-borne#95', 'la-borne#96']
+- fact: Fig 4-78's "24'" under ABOUT 1:9 SLOPE, what it spans not drawn (as the sloped floor's run, a climb of 
+    about 2.7 ft)
+  why: no field takes a length whose ends aren't drawn; the floor's rise is worked over the 27'
+  limit: none
+  source:
+    status: printed
+    page: p.109
+    figure: Fig 4-78
+    printed: 24'
+    ledger: [la-borne#184]
+- fact: "Fig 4-78's back end: EXIT FLUES, upright slots along its foot (count and size not printed), and SPY HOLES &
+    FLUE CONTROL HOLES, two arrows; HIGH FIRE POTS 1300°C 1200°C over the front, the low fire over the back"
+  why: which back end they belong to, the old (the bricked door as the exit) or the rebuilt (two chimneys), isn't 
+    settled in the design (P5-c1c-44); the zones' ware has no field beside the targets
+  limit: none
+  source:
+    status: drawing
+    page: p.109
+    figure: Fig 4-78
+    drawn: EXIT FLUES, SPY HOLES & FLUE CONTROL HOLES, HIGH FIRE POTS 1300°C 1200°C
+    ledger: [la-borne#185]

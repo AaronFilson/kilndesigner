@@ -1,0 +1,36 @@
+# The round electric template: the example round electric (the size of Skutt's KM-1227-3) as each
+# user starts from it, in the design format of ADR 0018 (user mode). Entered in Phase 4 (2026-11-24)
+# from its fact ledger, ledgers/c4/template-round-electric.tsv: it follows the example (A4, c4-7),
+# whose values it takes with their sources and rows; it writes only what each user sets (A5, c4-9):
+# the site's electricity price, the setting's ware ratio (the tool accepting it from 0 up) and the
+# firing time, the user's choice. Comments are pointers only.
+schema: 2
+name: Round electric, 12 sides of 3 in brick (template)
+mode: user
+follows: example-round-electric
+answers:
+  firing-time: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not
+      limited by ware (the author, 30 October). Ware''s limits vary and the kiln isn''t designed to them ...
+      report the target as the user''s choice.', kind: instruction}
+firing:
+  target_time:
+    input: optional
+    not_given: {kind: optional, says: 'the round kiln''s firing time is each user''s choice, which the tool reports
+        as the target', owner: firing-time}
+  settings:
+    ware:
+      chamber: chamber
+      ware_ratio:
+        input: optional
+        accepts: {least: 0}
+        not_given: {kind: optional, says: 'each user''s to set: any ware ratio from 0 up is taken, the tool''s own 7
+            where none is (from the author''s typical 6 to 8, 10-30-26.md, round 4 item 6)'}
+site:
+  electricity_price:
+    input: required
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.electricity_price, value: 0.12 $ / kWh, why: 'the
+        author''s site, attributed: the owner''s electricity price for his own kiln, which each user sets to
+        their own'}
+    ledger: ['template-round-electric#25']
+    value: 0.12 $ / kWh

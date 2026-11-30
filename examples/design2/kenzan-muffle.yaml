@@ -1,0 +1,685 @@
+# The Kenzan enamel kiln, the kin-gama (Olsen, The Kiln Book, 4th ed., p.165, Fig 6-47), in the
+# design format of ADR 0018: entered in Phase 4 (2026-11-24) from its fact ledger
+# (ledgers/c3/kenzan-muffle.tsv), each value citing its row. The printed words are quoted from the
+# page image of p.165, the letters lost in the gutter in brackets. The firebox is drawn apart from
+# the kiln: its own geometry stands, its place not given (B0.10). The fix pass of 2026-11-28 applied
+# Phase 5's findings and the owner's answer of 2026-11-27: the top is open round the muffle (oq-40
+# closed); the printed 12' is read 12 in, an inference; the kiln's foot is scaled. Comments are
+# pointers only.
+schema: 2
+name: "Kenzan enamel kiln, the kin-gama ('gold kiln')"
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: p.165
+  figures: [Fig 6-47]
+  kiln: kenzan-muffle
+  built:
+    status: printed
+    page: p.165
+    printed: 'It contained a sketch that he had done in 1915 of an early Japanese [enam]el kiln. This kin-gama,
+      or gold kiln, was probably the type Kenzan [used] in firing his overglaze enamel pottery. ... This enamel
+      kiln design (Fig. 6-47) dates back to the earliest days of the Sung [Dy]nasty (950–1250)'
+    value: "from a 1915 sketch in Bernard Leach's notebook (found in Tomimoto's studio), probably the type Kenzan
+      (1663-1743) fired his overglaze enamels in; the design back to the Sung dynasty (950-1250)"
+    ledger: [kenzan-muffle#2]
+units: us
+answers:
+  top-open:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, kenzan-muffle (oq-40, P5-c3b-01)'
+    date: 2026-11-27
+    words: Open round the muffle
+    kind: answer
+frame:
+  origin: On the round kiln's axis (x = y = 0), at the kiln's floor (z = 0), the level Fig 6-47's 12' arrow runs
+    up from to the muffle's foot; the floor itself isn't drawn.
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor}
+  front: 'The stoking side: the firebox''s open front, where the wood goes in. The box is drawn apart from the
+    kiln, so its bearing against the kiln isn''t drawn; the kiln is round, and nothing else is placed by it.'
+  front_is: stoking-side
+  field_sources:
+    front_is: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'FIREBOX (wood) drawn with its front open between
+        its side walls under the top slab, the grate seen through it', ledger: [kenzan-muffle#4]}
+constants:
+  box-width: {value: 2 ft, status: printed, page: p.165, figure: Fig 6-47, printed: "2'", reason: 'the firebox''s front,
+      its arrow from one side wall''s outer face to the other''s', ledger: [kenzan-muffle#52]}
+datums:
+  floor:
+    axis: z
+    is: the kiln's floor, the level the 12' arrow runs up from (not drawn as a floor)
+    at: origin
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the section''s 12'' arrow runs up from below the
+        pedestal''s foot to the muffle''s underside; no floor line is drawn. The outside view''s dashed foot and the
+        section''s floor may differ by about 5 in (P5-c3b-04)', ledger: [kenzan-muffle#135]}
+  rim:
+    axis: z
+    is: the kiln's top, the wall's open rim round the muffle
+    at:
+      from: floor
+      by: {status: scaled, page: p.165, figure: Fig 6-47, against: chamber.diameter, spread: 'scaled 43½ in, ±3 in on the
+          printed 2½'' across the top (g6-9)', least: 40.5 in, most: 46.5 in, findings: [g6-9], ledger: [kenzan-muffle#11]}
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the kiln drawn in elevation up to its open top, ledger: [kenzan-muffle#136]}
+  muffle-foot:
+    axis: z
+    is: the muffle's foot, the disc it stands on, on the pedestal's top
+    at:
+      from: floor
+      by: {status: inferred, evidence: ['kenzan-muffle#7', 'kenzan-muffle#24'], reason: 'printed 12'' (a single prime,
+          feet): 12 in, the prime taken as a slip, the pedestal scaling 8-10 in on the printed 2½'' and standing inside a
+          kiln 2½'' across; 12 in isn''t printed (P5-c3b-02)', value: 12 in, ledger: [kenzan-muffle#23]}
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the 12'' arrow ends at the underside of the disc
+        the muffle stands on', ledger: [kenzan-muffle#137]}
+  muffle-rim:
+    axis: z
+    is: the muffle's rim, its open top, where the lid sits
+    at:
+      from: muffle-foot
+      by: {status: printed, page: p.165, figure: Fig 6-47, printed: "2½'", reason: 'the arrow beside the muffle from
+          its foot to its rim', value: 2.5 ft, ledger: [kenzan-muffle#18]}
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the 2½'' arrow runs beside the muffle from its
+        foot to its rim', ledger: [kenzan-muffle#138]}
+  fb-foot:
+    axis: z
+    is: the firebox's foot, its side walls' feet
+    at:
+      not_given: {kind: not-drawn, says: 'the box is drawn apart below the kiln, joined to its foot by dashed lines:
+          where its foot stands against the kiln''s floor isn''t drawn', ledger: [kenzan-muffle#51]}
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the box's side walls drawn down to their feet, ledger: [kenzan-muffle#139]}
+  fb-top:
+    axis: z
+    is: the firebox's top, the slab's upper face, 2' over the walls' feet
+    at:
+      from: fb-foot
+      by: {status: printed, page: p.165, figure: Fig 6-47, printed: "2'", reason: 'the box''s height, its arrow from
+          the walls'' feet to the slab''s top', value: 2 ft, ledger: [kenzan-muffle#53]}
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the 2' arrow beside the box from its foot to its
+        top, ledger: [kenzan-muffle#140]}
+parts:
+  chamber:
+    says: the round kiln, the kin-gama, its flame space round the muffle, its top open
+    source: {status: printed, page: p.165, printed: 'This kin-gama, or gold kiln, was probably the type Kenzan [used]
+        in firing his overglaze enamel pottery.', ledger: [kenzan-muffle#99]}
+    kind: chamber
+    plan: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the kiln drawn round, its open top an ellipse', value: circle,
+      ledger: [kenzan-muffle#5]}
+    diameter:
+      status: printed
+      page: p.165
+      figure: Fig 6-47
+      printed: 2½
+      reading: flagged
+      reason: 'the arrow across the kiln''s top, outer face to outer face, printed with no unit: read as feet, as the
+        figure''s 4" wall and 2'' firebox are'
+      faces: outside
+      value: 2.5 ft
+      ledger: [kenzan-muffle#7]
+      varies:
+        along: z
+        stations:
+          top:
+            at: {from: rim, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the 2½ arrow drawn across the
+                  kiln''s open top', ledger: [kenzan-muffle#128]}}
+            value: {status: printed, page: p.165, figure: Fig 6-47, printed: 2½, reading: flagged, faces: outside, value: 2.5
+                ft, ledger: [kenzan-muffle#7]}
+          foot:
+            at: {from: floor, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the outside view''s outline
+                  flaring from the 2½ top to its dashed foot', ledger: [kenzan-muffle#6]}}
+            value: {status: scaled, page: p.165, figure: Fig 6-47, against: chamber.diameter, spread: 'the foot at least
+                265 px against the top''s 2½ (30 in) at about 7 px/in, about 38-42 in (P5-c3b-05)', faces: outside, least: 38
+                in, most: 42 in, ledger: [kenzan-muffle#132]}
+    x_centre: origin
+    y_centre: origin
+    floor:
+      stretches:
+        all: {z: floor, z_end: floor, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'no floor drawn:
+              the level the 12'' arrow runs up from', ledger: [kenzan-muffle#141]}}
+      surface:
+        not_given: {kind: not-drawn, says: the kiln's floor isn't drawn}
+        ledger: [kenzan-muffle#13]
+      below:
+        not_given: {kind: not-drawn, says: 'the firebox is drawn apart below the kiln, joined to its foot by dashed
+            lines: under the kiln or against its foot is the owner''s question (oq-37 b)', candidates: [firebox, ground]}
+        ledger: [kenzan-muffle#49]
+      lining:
+        not_given: {kind: not-drawn, says: the floor and its construction aren't drawn, ledger: [kenzan-muffle#13]}
+    walls:
+      wall:
+        faces: [wall]
+        z_from:
+          not_given: {kind: not-drawn, says: 'the floor isn''t drawn: the section''s walls end short of the 12'' arrow''s
+              foot', ledger: [kenzan-muffle#13]}
+          source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the section''s walls drawn down beside the
+              pedestal, ending short of the 12'' arrow''s foot'}
+        z_to: {from: rim, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the wall drawn up to the
+              kiln''s open top, its 4" THICK ring round the muffle', ledger: [kenzan-muffle#127]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the book names no brick for the kiln; the record''s medium-duty
+                firebrick rests on p.18''s rule for a potter working at cone 10, which an enamel kiln doesn''t meet'}
+            ledger: [kenzan-muffle#10]
+          thickness: {status: printed, page: p.165, figure: Fig 6-47, printed: 4" THICK, value: 4 in, ledger: [kenzan-muffle#8]}
+    holds: {status: inferred, evidence: ['kenzan-muffle#102', 'kenzan-muffle#15'], reason: 'p.165: the ware "must be
+        protected [in] the muffle from direct flame contact and combustion gases", so the flame and its gases fill the kiln
+        round the muffle; not printed (P5-c3b-06)', value: fire, ledger: [kenzan-muffle#14]}
+  top:
+    says: the kiln's top, open round the muffle (the owner, 2026-11-27)
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the kiln''s top drawn as the wall''s 4" THICK ring
+        round the muffle, nothing over it', ledger: [kenzan-muffle#100]}
+    kind: roof
+    over: [chamber]
+    form: {status: owner, owner: top-open, reason: 'open round the muffle, resting on Fig 6-47''s outside view, the wall''s
+        4" THICK ring drawn round the muffle''s top with nothing over it (oq-40, P5-c3b-01)', value: open, ledger: [kenzan-muffle#12]}
+    springings:
+      rim:
+        face: wall
+        z: {from: rim, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the open top at the wall's rim,
+            ledger: [kenzan-muffle#129]}}
+        source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the wall's ring at the kiln's top, ledger: [kenzan-muffle#142]}
+    cover:
+      covers_area:
+        not_given: {kind: none, says: 'nothing covers the top round the muffle: it is open (the owner, oq-40)'}
+  muffle:
+    says: the muffle chamber, a clay lining that fits into the kiln, the ware set in it
+    source: {status: printed, page: p.165, figure: Fig 6-47, printed: 'An [ext]remely interesting feature is the muffle
+        chamber. Muffles can be defined [as] a total kiln saggar, a clay chamber-shaped lining which fits into the kiln.',
+      ledger: [kenzan-muffle#15]}
+    kind: chamber
+    within: chamber
+    field_sources:
+      within: {status: printed, page: p.165, printed: a clay chamber-shaped lining which fits into the kiln, ledger: [kenzan-muffle#101]}
+    plan: {status: drawing, page: p.165, figure: Fig 6-47, drawn: a round muffle drawn as a cylinder, value: circle, ledger: [
+        kenzan-muffle#16]}
+    diameter: {status: printed, page: p.165, figure: Fig 6-47, printed: 16-18", reason: 'the arrow between the muffle''s
+        outer lines', faces: outside, least: 16 in, most: 18 in, basis: printed-range, ledger: [kenzan-muffle#17]}
+    x_centre: {from: origin, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the section draws the muffle
+          centred between the chamber walls, offset 0-0.5 in on its 16-18" (the blind reading B5-32)', ledger: [kenzan-muffle#22]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the muffle drawn on the
+          kiln''s axis (the blind reading B5-32)', ledger: [kenzan-muffle#22]}}
+    floor:
+      stretches:
+        all:
+          z:
+            from: muffle-foot
+            by:
+              not_given: {kind: not-printed, says: the muffle's bottom's thickness over its foot isn't printed}
+              ledger: [kenzan-muffle#21]
+          z_end:
+            from: muffle-foot
+            by:
+              not_given: {kind: not-printed, says: the muffle's bottom's thickness over its foot isn't printed}
+              ledger: [kenzan-muffle#21]
+          source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the muffle''s bottom drawn as a disc over its
+              foot', ledger: [kenzan-muffle#143]}
+      surface:
+        not_given: {kind: not-printed, says: the muffle's bottom isn't described}
+      below: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the muffle''s foot on the pedestal, an unlabelled
+          stack under it (the blind reading B5-31)', value: pedestal, ledger: [kenzan-muffle#103]}
+      lining:
+        not_given: {kind: not-printed, says: the muffle's bottom isn't sized, ledger: [kenzan-muffle#21]}
+    walls:
+      wall:
+        faces: [wall]
+        z_from: {from: muffle-foot, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the muffle''s wall
+              drawn up from its foot', ledger: [kenzan-muffle#130]}}
+        z_to: {from: muffle-rim, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the muffle's wall drawn
+              up to its open rim, ledger: [kenzan-muffle#104]}}
+        layers:
+        - material: {status: printed, page: p.165, printed: a clay chamber-shaped lining, value: clay, ledger: [kenzan-muffle#20]}
+          thickness: {status: printed, page: p.165, figure: Fig 6-47, printed: ½", reason: 'dimensioned at the muffle''s
+              rim', value: 0.5 in, ledger: [kenzan-muffle#19]}
+    holds: {status: printed, page: p.165, printed: 'overglaze enamels, must be protected [in] the muffle from direct
+        flame contact and combustion gases', value: ware, ledger: [kenzan-muffle#102]}
+  pedestal:
+    says: the stand the muffle sits on, drawn as a tapered stack of chevrons, a little wider at its foot
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'under the muffle''s foot an unlabelled post filled
+        with four or five stacked chevrons about a centre line, a little wider at its foot than at its top, its bottom
+        V-shaped (the blind reading B5-31)', ledger: [kenzan-muffle#24]}
+    kind: post
+    in: chamber
+    x: {from: origin, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the stack drawn about a centre
+          line under the muffle''s middle (the blind reading B5-31)', ledger: [kenzan-muffle#105]}}
+    y: {from: origin, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the stack drawn about a centre
+          line under the muffle''s middle (the blind reading B5-31)', ledger: [kenzan-muffle#105]}}
+    width:
+      not_given: {kind: drawn-unsized, says: 'drawn a little wider at its foot than at its top, not sized'}
+      ledger: [kenzan-muffle#25]
+    depth:
+      not_given: {kind: drawn-unsized, says: 'drawn in section only, not sized'}
+      ledger: [kenzan-muffle#25]
+    z_foot: {from: floor, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the 12'' arrow runs up from
+          the stack''s foot', ledger: [kenzan-muffle#106]}}
+    z_top: {from: muffle-foot, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the stack''s top under
+          the disc the muffle stands on, where the 12'' arrow ends', ledger: [kenzan-muffle#131]}}
+  wedges:
+    says: wedge supports between the muffle and the chamber wall, three a side at three levels
+    source: {src: wedge-label, reason: 'drawn between the muffle and the CHAMBER WALL in the section', ledger: [kenzan-muffle#26]}
+    kind: restraint
+    holds: [muffle]
+    against: [chamber]
+    by: {src: wedge-label, value: wedges, ledger: [kenzan-muffle#26]}
+  band-1:
+    says: the lower of the two bands of seven holes round the muffle's wall
+    source: {status: printed, page: p.165, figure: Fig 6-47, printed: 7 HOLES IN EACH BAND, ledger: [kenzan-muffle#28]}
+    kind: opening
+    role:
+      not_given: {kind: not-printed, says: p.165 doesn't say what the holes are for}
+      ledger: [kenzan-muffle#34]
+    in: {part: muffle, face: wall, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the holes drawn through
+          the muffle''s wall in the exploded view', ledger: [kenzan-muffle#144]}}
+    joins: [chamber, muffle]
+    field_sources:
+      joins: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'holes through the muffle''s wall, the kiln''s flame
+          space round it', ledger: [kenzan-muffle#107]}
+    shape: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'each hole a small filled square with slightly
+        rounded corners (the blind reading B5-35)', value: rectangle, ledger: [kenzan-muffle#32]}
+    width:
+      not_given: {kind: drawn-unsized, says: 'drawn as small squares, not sized'}
+      ledger: [kenzan-muffle#33]
+    height:
+      not_given: {kind: drawn-unsized, says: 'drawn as small squares, not sized'}
+      ledger: [kenzan-muffle#33]
+    count: {status: printed, page: p.165, figure: Fig 6-47, printed: 7 HOLES IN EACH BAND, value: 7, ledger: [kenzan-muffle#28]}
+    z_point:
+      not_given: {kind: drawn-unsized, says: the bands' heights aren't sized}
+    z:
+      from: muffle-foot
+      by:
+        not_given: {kind: drawn-unsized, says: 'drawn in the muffle''s lower part in the exploded view only, not
+            sized: the lower band about 0.07-0.18 of its height from the foot (the blind reading B5-34)'}
+        ledger: [kenzan-muffle#30]
+    pattern:
+      type: ring
+      radius:
+        status: derived
+        reason: 'half the muffle''s printed outside diameter, as written: the holes on the wall''s outer face'
+        derive:
+          expr: d / 2
+          inputs: {d: muffle.diameter.written}
+        ledger: [kenzan-muffle#36]
+      radius_to: {status: inferred, evidence: ['kenzan-muffle#36', muffle.diameter], reason: 'the radius is half the
+          outside diameter, so it reaches the wall''s outer face', value: outer-face, ledger: [kenzan-muffle#108]}
+      x_centre: {from: origin, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the holes round the
+            muffle''s axis, the muffle centred in the kiln', ledger: [kenzan-muffle#22]}}
+      y_centre: {from: origin, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the holes round the
+            muffle''s axis, the muffle centred in the kiln', ledger: [kenzan-muffle#22]}}
+      phase:
+        not_given: {kind: not-printed, says: the holes' bearings round the muffle aren't given}
+        ledger: [kenzan-muffle#35]
+  band-2:
+    says: the upper band of seven holes, drawn as the first
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'two bands of seven drawn on the muffle in the
+        exploded view, alike', ledger: [kenzan-muffle#29]}
+    kind: opening
+    like: band-1
+    z:
+      from: muffle-foot
+      by:
+        not_given: {kind: drawn-unsized, says: 'drawn above the lower band, in the muffle''s lower part, not sized:
+            about 0.26-0.36 of its height from the foot (the blind reading B5-34)'}
+        ledger: [kenzan-muffle#30]
+  lid:
+    says: the muffle's lid, a flat drum with a lip turned down over the muffle's rim, the exit flue through its middle
+    source: {status: printed, page: p.165, figure: Fig 6-47, printed: LIP, reason: 'the lid drawn over the muffle in the
+        exploded view, its LIP and EXIT FLUE labelled', ledger: [kenzan-muffle#37]}
+    kind: roof
+    over: [muffle]
+    form: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'a flat, shallow drum with short vertical sides and
+        a small central neck carrying the exit flue and a knob (the blind reading B5-36)', value: flat, ledger: [kenzan-muffle#38]}
+    z_crown: {from: muffle-rim, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the lid''s rim turned
+          down to fit over the body''s open top (the blind reading B5-36)', ledger: [kenzan-muffle#109]}}
+    lining:
+      not_given: {kind: not-printed, says: the lid's thickness isn't printed, ledger: [kenzan-muffle#40]}
+  exit-flue:
+    says: the muffle's exit flue, through the lid's middle, opening into the kiln's space round the muffle
+    source: {status: printed, page: p.165, figure: Fig 6-47, printed: EXIT FLUE (DM 6"), ledger: [kenzan-muffle#110]}
+    kind: opening
+    role: {status: printed, page: p.165, figure: Fig 6-47, printed: EXIT FLUE, value: exit-flue, ledger: [kenzan-muffle#110]}
+    in: {part: lid, face: crown, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the dark oval on the
+          lid''s central neck (the blind reading B5-37)', ledger: [kenzan-muffle#145]}}
+    joins: [muffle, chamber]
+    field_sources:
+      joins: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the flue''s lower end opens into the muffle through
+          the lid, its upper end above the lid under the knob, into the kiln''s space round the muffle (the blind reading
+          B5-39)', ledger: [kenzan-muffle#45]}
+    shape: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the flue drawn as a dark oval on the lid's neck, value: circle,
+      ledger: [kenzan-muffle#42]}
+    diameter: {status: printed, page: p.165, figure: Fig 6-47, printed: (DM 6"), faces: clear, value: 6 in, ledger: [kenzan-muffle#41]}
+    count: {status: drawing, page: p.165, figure: Fig 6-47, drawn: one exit flue drawn on the lid, value: 1, ledger: [kenzan-muffle#111]}
+    x: {from: origin, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the flue centred on the lid''s
+          neck within 0-0.3 in (the blind reading B5-37)', ledger: [kenzan-muffle#43]}}
+    y: {from: origin, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the flue centred on the lid''s
+          neck within 0-0.3 in (the blind reading B5-37)', ledger: [kenzan-muffle#43]}}
+  firebox:
+    says: the wood firebox, drawn apart below the kiln and joined to its foot by dashed lines, its front open
+    source: {status: printed, page: p.165, figure: Fig 6-47, printed: FIREBOX (wood), ledger: [kenzan-muffle#47]}
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires: {status: inferred, evidence: ['kenzan-muffle#47', 'kenzan-muffle#90'], reason: 'the kiln''s one firebox,
+          its flame rising round the muffle in the kiln', ledger: [kenzan-muffle#112]}
+    role: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the one firebox drawn, value: main, ledger: [kenzan-muffle#113]}
+    lies: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'a box drawn apart below the kiln, joined to its foot
+        by dashed lines', value: apart, ledger: [kenzan-muffle#48]}
+    axis: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box''s top drawn receding back from its open
+        front', value: along, ledger: [kenzan-muffle#114]}
+    stoking:
+      faces: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box''s front open above the grate, the wood
+          put in through it', value: [front], ledger: [kenzan-muffle#115]}
+    length:
+      readings:
+      - {id: full-scale, status: scaled, page: p.165, figure: Fig 6-47, against: constants.box-width, spread: 'the
+          receding edges 0.86-0.97 of the 2'', read at full scale (a cavalier oblique)', findings: [g6-8], faces: inner-to-outer,
+        least: 21 in, most: 23 in, ledger: [kenzan-muffle#59]}
+      - {id: half-scale, status: scaled, page: p.165, figure: Fig 6-47, against: constants.box-width, spread: 'the
+          same edges read at half scale (a cabinet oblique)', findings: [g6-8], faces: inner-to-outer, least: 42 in, most: 46
+          in, ledger: [kenzan-muffle#60]}
+      question: depth
+    width:
+      readings:
+      - {id: label, taken: true, src: grate-label, reason: 'the label''s 15 is the box''s inside width on either of its
+          readings: the open front''s width, or the grate''s across', faces: inside, value: 15 in, ledger: [kenzan-muffle#55]}
+      - {id: drawn, status: scaled, page: p.165, figure: Fig 6-47, against: constants.box-width, spread: 'the open front
+          drawn 14.4-16.4 in between the side walls (g6-8)', findings: [g6-8], faces: inside, least: 14.4 in, most: 16.4 in,
+        ledger: [kenzan-muffle#56]}
+    x_from:
+      not_given: {kind: not-drawn, says: 'the box is drawn apart on its own scale: where it stands against the kiln
+          isn''t drawn (B0.10)', ledger: [kenzan-muffle#50]}
+      source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box drawn apart below the kiln, joined to its
+          foot by dashed lines only'}
+    y_centre:
+      not_given: {kind: not-drawn, says: 'the box is drawn apart on its own scale: where it stands across the kiln
+          isn''t drawn (B0.10)', ledger: [kenzan-muffle#50]}
+      source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box drawn apart below the kiln, joined to its
+          foot by dashed lines only'}
+    grate:
+      z:
+        from: fb-foot
+        by: {status: scaled, page: p.165, figure: Fig 6-47, against: fb-top.at.by, spread: 'the grate''s front edge about
+            mid-height in the open front, 10½ in over the walls'' feet on the printed 2'' (7½-10½)', findings: [g6-7, g6-adv-10],
+          least: 7.5 in, most: 10.5 in, ledger: [kenzan-muffle#61]}
+      z_face:
+        not_given: {kind: not-drawn, says: 'which face of the bars the drawn edge is isn''t drawn apart'}
+        ledger: [kenzan-muffle#76]
+      width: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the bars drawn spanning the open front between the
+          side walls', same_as: firebox.width, faces: inside, ledger: [kenzan-muffle#73]}
+      length:
+        readings:
+        - id: front
+          not_given: {kind: not-printed, says: 'on the label''s first reading it is the open front (15 in wide, 19 in tall):
+              the grate''s length, the box''s depth, isn''t printed'}
+          ledger: [kenzan-muffle#75]
+        - {id: grate-plan, src: grate-label, reason: 'on the label''s second reading it is the grate''s plan, 15 in across
+            and 19 in long', faces: inside, value: 19 in, ledger: [kenzan-muffle#74]}
+        question: label
+      shape: {status: drawing, page: p.165, figure: Fig 6-47, drawn: a horizontal grid seen from above through the open
+          front, value: level, ledger: [kenzan-muffle#72]}
+    ash_pit:
+      z_floor: {from: fb-foot, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front below the
+            grate runs down to the walls'' feet', ledger: [kenzan-muffle#71]}}
+    roof:
+      form: {status: drawing, page: p.165, figure: Fig 6-47, drawn: a slab drawn over the side walls, value: flat, ledger: [
+          kenzan-muffle#77]}
+      source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the top slab over the two side walls, the open
+          front under it', ledger: [kenzan-muffle#146]}
+      z:
+        from: firebox.grate.z
+        by: {status: scaled, page: p.165, figure: Fig 6-47, against: fb-top.at.by, spread: 'the open front above the grate
+            to the slab''s underside, 8½ in on the printed 2'' (7-9½)', findings: [g6-7, g6-adv-10], least: 7 in, most: 9.5
+            in, ledger: [kenzan-muffle#62]}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: fb-foot, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the side walls drawn
+              down to their feet, the box''s foot', ledger: [kenzan-muffle#116]}}
+        z_to: {from: firebox.roof.z, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the side walls drawn
+              up under the top slab', ledger: [kenzan-muffle#117]}}
+        thickness:
+          status: derived
+          reason: 'half the box''s printed outside width less its inside, the two side walls drawn alike; the drawing''s
+            walls scale 3.4-3.8 in on the printed 2'' (P5-c3b-07)'
+          derive:
+            expr: (o - w) / 2
+            inputs: {o: constants.box-width, w: firebox.width}
+      front:
+        faces: [front]
+        z_from:
+          not_given: {kind: none, says: no front wall}
+          source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the box drawn open in front}
+        z_to:
+          not_given: {kind: none, says: no front wall}
+          source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the box drawn open in front}
+        not_given: {kind: none, says: 'no front wall: the box is open in front between its side walls under the slab'}
+      back:
+        faces: [back]
+        z_from:
+          not_given: {kind: not-drawn, says: no back wall is drawn}
+          source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box''s top receding over its side walls,
+              no back wall drawn'}
+        z_to:
+          not_given: {kind: not-drawn, says: no back wall is drawn}
+          source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box''s top receding over its side walls,
+              no back wall drawn'}
+        not_given: {kind: not-drawn, says: no back wall is drawn, ledger: [kenzan-muffle#78]}
+  mouth:
+    says: the box's open front above the grate, open all firing (the record's stoke hole)
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box''s front open between its two side walls
+        under the top slab, no front wall drawn', ledger: [kenzan-muffle#54]}
+    kind: opening
+    role: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front above the grate, no door drawn', value: mouth,
+      ledger: [kenzan-muffle#63]}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the box's open front, ledger: [kenzan-muffle#147]}}
+    joins: [outside, firebox]
+    field_sources:
+      joins: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front, the outside before it and the box
+          behind it', ledger: [kenzan-muffle#118]}
+    shape: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front between the side walls, the grate and
+        the slab''s underside', value: rectangle, ledger: [kenzan-muffle#119]}
+    width: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the open front spans the box between its side walls,
+      same_as: firebox.width, faces: clear, ledger: [kenzan-muffle#64]}
+    height: {status: scaled, page: p.165, figure: Fig 6-47, against: fb-top.at.by, spread: 'the open front above the grate,
+        8½ in on the printed 2'' (7-9½)', findings: [g6-adv-10], faces: clear, least: 7 in, most: 9.5 in,
+      ledger: [kenzan-muffle#65]}
+    count: {status: drawing, page: p.165, figure: Fig 6-47, drawn: one open front, value: 1, ledger: [kenzan-muffle#120]}
+    z_point: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front above the grate, its foot the grate''s
+        front edge', value: foot, ledger: [kenzan-muffle#121]}
+    z: {from: firebox.grate.z, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front''s foot at
+          the grate''s front edge', ledger: [kenzan-muffle#122]}}
+    behaviour: {status: drawing, page: p.165, figure: Fig 6-47, drawn: no door drawn over the open front, value: open-while-firing,
+      ledger: [kenzan-muffle#66]}
+  ash-mouth:
+    says: the box's open front below the grate, the ash pit's mouth, open all firing
+    source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front below the grate, down to the walls''
+        feet', ledger: [kenzan-muffle#67]}
+    kind: opening
+    role: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the open front below the grate, value: ash-pit-mouth,
+      ledger: [kenzan-muffle#67]}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the box's open front
+          below the grate, ledger: [kenzan-muffle#148]}}
+    joins: [outside, firebox]
+    field_sources:
+      joins: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front below the grate, the outside before
+          it and the ash pit behind it', ledger: [kenzan-muffle#123]}
+    shape: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front between the side walls, the walls''
+        feet and the grate', value: rectangle, ledger: [kenzan-muffle#124]}
+    width: {status: drawing, page: p.165, figure: Fig 6-47, drawn: the open front spans the box between its side walls,
+      same_as: firebox.width, faces: clear, ledger: [kenzan-muffle#68]}
+    height: {status: scaled, page: p.165, figure: Fig 6-47, against: fb-top.at.by, spread: 'the open front below the grate,
+        10½ in on the printed 2'' (7½-10½)', findings: [g6-7, g6-adv-10], faces: clear, least: 7.5 in, most: 10.5 in,
+      ledger: [kenzan-muffle#69]}
+    count: {status: drawing, page: p.165, figure: Fig 6-47, drawn: one open front below the grate, value: 1, ledger: [kenzan-muffle#125]}
+    z_point: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front below the grate, its foot at the
+        walls'' feet', value: foot, ledger: [kenzan-muffle#126]}
+    z: {from: fb-foot, source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the open front''s foot at the
+          walls'' feet, the ash pit''s floor', ledger: [kenzan-muffle#71]}}
+    behaviour: {status: drawing, page: p.165, figure: Fig 6-47, drawn: nothing drawn closing it, value: open-while-firing,
+      ledger: [kenzan-muffle#70]}
+  wood:
+    says: the firebox's wood, its species not named
+    source: {status: printed, page: p.165, figure: Fig 6-47, printed: FIREBOX (wood), ledger: [kenzan-muffle#82]}
+    kind: fuel
+    fuel: {status: printed, page: p.165, figure: Fig 6-47, printed: FIREBOX (wood), value: wood, ledger: [kenzan-muffle#82]}
+    burns_in: [firebox]
+    species:
+      not_given: {kind: not-printed, says: 'p.165 names no species; that Japanese kilns burn pine is analogy, no rule this
+          kiln meets'}
+      ledger: [kenzan-muffle#83]
+    library:
+      not_given: {kind: not-printed, says: 'the wood''s moisture, heating value and make-up, which nobody states for this
+          kiln, come from the engine''s library entry for wood, never copied into the design; none is named for wood of
+          an unnamed species'}
+      ledger: [kenzan-muffle#84, kenzan-muffle#85, kenzan-muffle#86, kenzan-muffle#87, kenzan-muffle#88, kenzan-muffle#89]
+sources:
+  grate-label: {status: printed, page: p.165, figure: Fig 6-47, printed: IRON GRATE OPENING 15" X 19", reason: 'printed
+      under the firebox sketch with no leader'}
+  wedge-label: {status: printed, page: p.165, figure: Fig 6-47, printed: WEDGE SUPPORTS}
+firing:
+  draft:
+    named: the first use of a muffle kiln
+    kinds: [up, muffle]
+    source: {status: printed, page: p.165, printed: 'Updraft Kilns (the running head); This enamel kiln design (Fig. 6-47)
+        dates back to the earliest days of the Sung [Dy]nasty (950–1250) and could, in fact, be the first use of a muffle
+        kiln.', reason: 'the flame rises round the muffle and out of the open top; "could, in fact, be" is hedged (B5-30)',
+      ledger: [kenzan-muffle#90, kenzan-muffle#91]}
+  atmosphere:
+    not_given: {kind: not-printed, says: 'p.165 gives no atmosphere; the muffle keeps the ware from the combustion gases'}
+  time:
+    not_given: {kind: not-printed, says: p.165 prints no firing time}
+    ledger: [kenzan-muffle#95]
+  targets:
+    top:
+      zone: muffle
+      temperature:
+        not_given: {kind: not-printed, says: 'p.165 gives no temperature or cone. The record took Falcone''s usual
+            1760 °F (p.160), another kiln''s, which the book doesn''t say is fired alike (A6); the heading''s raku
+            is no target either'}
+        ledger: [kenzan-muffle#94]
+  settings:
+    ware:
+      chamber: muffle
+      says: {status: printed, page: p.165, printed: '[Ma]ny kinds of pottery, such as lead-glazed wares, various glaze
+          colorants [th]at are sensitive to reduction, and overglaze enamels, must be protected [in] the muffle',
+        value: 'overglaze enamels and colours that reduction spoils, protected in the muffle', ledger: [kenzan-muffle#92]}
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and its shelves aren''t weighed in the book; the record''s
+            17-83 kg was a density band times a volume an engine traced, never a design''s input'}
+        ledger: [kenzan-muffle#93]
+questions:
+  depth:
+    ask: 'Fig 6-47 (p.165): the firebox sketch prints only its front, 2'' x 2'' outside; its top''s receding edges are
+      drawn parallel (an oblique) at 0.86-0.97 of the 2'', with no back wall, and the box is drawn apart from the kiln,
+      joined to its foot by dashed lines. (a) How deep is the firebox front to back: about 2 ft outside (the receding
+      edges at full scale, 21-23 in) or about 4 ft (at half scale, 42-46 in)? (b) Does it stand under the kiln, or as a
+      box built against its foot?'
+    chooses: ['firebox.length#full-scale', 'firebox.length#half-scale']
+    meanwhile: 'none taken: the record leaves the depth open, and the box''s place not given'
+    record: the owner's copy, oq-37
+    findings: [g6-8]
+  label:
+    ask: 'Fig 6-47 (p.165): is "IRON GRATE OPENING 15" X 19"", printed under the firebox sketch with no leader, the box''s
+      open front (15 in wide, 19 in tall) or the grate''s plan (15 in across, 19 in long)?'
+    chooses: ['firebox.grate.length#front', 'firebox.grate.length#grate-plan']
+    meanwhile: 'none taken: the 15 in is the box''s inside width on either reading; the variants open-front and grate-plan
+      each take one'
+    record: the owner's copy, oq-38
+    findings: [g6-8, g6-10]
+variants:
+  open-front:
+    says: 'the label''s first reading: the box''s open front, 15 in wide and 19 in tall; the grate''s length not printed'
+    question: label
+    source: {src: grate-label, reason: the label read as the open front, ledger: [kenzan-muffle#57]}
+    takes: {firebox.grate.length: front}
+  grate-plan:
+    says: 'the label''s second reading: the grate''s plan, 15 in across and 19 in long'
+    question: label
+    source: {src: grate-label, reason: the label read as the grate's plan, ledger: [kenzan-muffle#58]}
+    takes: {firebox.grate.length: grate-plan}
+gaps:
+- what: the firebox's way into the kiln
+  kind: not-drawn
+  says: how the fire passes from the box into the kiln isn't drawn
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box drawn apart below the kiln, joined to its foot
+      by dashed lines only', ledger: [kenzan-muffle#81]}
+- what: the wood per firing
+  kind: not-printed
+  source: {status: printed, page: p.165, figure: Fig 6-47, printed: FIREBOX (wood), reason: 'the page names the fuel, not
+      how much a firing burns', ledger: [kenzan-muffle#96]}
+- what: a door
+  role: door
+  kind: none-drawn
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: no door drawn in the kiln's wall, ledger: [kenzan-muffle#97]}
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: no spy hole drawn in the kiln or the muffle, ledger: [
+      kenzan-muffle#98]}
+not_modelled:
+- fact: "the kiln's name as Fig 6-47's caption and p.165 give it: Kenzan enamel kiln, the kin-gama ('gold kiln')"
+  why: 'the design''s name holds it; a design''s name is a plain field and takes no source of its own, so its row is
+    cited here'
+  limit: none
+  source: {status: printed, page: p.165, figure: Fig 6-47, printed: 'Fig. 6-47: Classic Kenzan design for an enamel kiln.;
+      This kin-gama, or gold kiln', ledger: [kenzan-muffle#1]}
+- fact: Fig 6-47 is dimensioned in feet and inches
+  why: 'how the figure''s numbers read: each value carries its printed unit, and the design shows its results in US
+    units; no field holds a figure''s units'
+  limit: none
+  source: {status: printed, page: p.165, figure: Fig 6-47, printed: '4" THICK; 2''; 16-18"', ledger: [kenzan-muffle#3]}
+- fact: 'the inner ellipse drawn on the disc under the muffle'
+  why: 'drawn, its purpose not given: a hole through the disc or a raised part isn''t said'
+  limit: none
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'an inner ellipse drawn on the disc the muffle stands
+      on, in the section (P5-c3b-08)', ledger: [kenzan-muffle#133]}
+- fact: 'the page''s heading names the kiln an enamel or raku kiln: "[EN]AMEL OR RAKU KILN"'
+  why: 'the design''s name keeps the caption''s words; the heading''s raku is a use, not a target'
+  limit: none
+  source: {status: printed, page: p.165, printed: '[..]AMEL OR RAKU KILN', reason: 'the heading, cut at the gutter (P5-c3b-09)',
+    ledger: [kenzan-muffle#134]}
+- fact: 'the kiln''s inside diameter, 22 in: the 2½'' outside less two 4 in walls'
+  why: worked out from the outside diameter and the wall (the size's faces outside), not a value of its own
+  limit: none
+  source: {status: inferred, evidence: [chamber.diameter, chamber.walls], reason: 'the printed 2½'' less the printed 4" THICK wall at each side', ledger: [kenzan-muffle#9]}
+- fact: 'six wedge supports, three a side at the same three heights, about 0.9, 0.5 and 0.1 of the muffle''s height from
+    its foot (the blind reading B5-33), drawn as plain bars'
+  why: 'a restraint has no count or levels: the wedges are entered as the restraint holding the muffle, their levels
+    left out'
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/kenzan-muffle/k03b-wedges-printed.yaml
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the section''s wedge supports, three each side between
+      the muffle and the chamber wall', ledger: [kenzan-muffle#27]}
+- fact: 'the two bands are drawn in the muffle''s lower part, in the exploded view only: the upper about 0.26-0.36 of its
+    height from the foot, the lower about 0.07-0.18 (the blind reading B5-34)'
+  why: 'the heights are fractions of an unscaled drawing, the record''s place for them in words: the bands'' heights are
+    entered not given'
+  limit: none
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the two bands drawn low on the muffle in the exploded
+      view', ledger: [kenzan-muffle#31]}
+- fact: 'LIP: the lid''s rim turned down to fit over the muffle''s open top'
+  why: a roof has no field for a lip; the lid's own lining isn't given either
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/kenzan-muffle/k09-lid-lip.yaml
+  source: {status: printed, page: p.165, figure: Fig 6-47, printed: LIP, ledger: [kenzan-muffle#39]}
+- fact: 'a knob over the exit flue, shaped like a bell or an onion with a pointed top, unnamed: a cap, a stopper or a
+    handle isn''t said (the blind reading B5-38)'
+  why: an opening has no field for a cap over it, and what the knob is isn't said
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/kenzan-muffle/k09-lid-lip.yaml
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'a small unshaded outline above the flue''s dark oval
+      (the blind reading B5-38)', ledger: [kenzan-muffle#44]}
+- fact: 'the flame leaves between the kiln''s 22 in inside and the muffle''s 16-18 in: π/4 · (22² − d²), 126-179 in²'
+  why: 'worked out from the two chambers'' sizes; an opening''s area holds a printed area, and the open top''s annulus
+    isn''t an opening of the record'
+  limit: none
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the muffle drawn inside the kiln''s wall, the gap
+      round it open at the top', ledger: [kenzan-muffle#46]}
+- fact: 'the firebox sketch is an oblique projection: its receding edges drawn parallel and equal'
+  why: 'how the figure is drawn: the depth''s two readings (full scale, half scale) rest on it; no field holds a
+    figure''s projection'
+  limit: none
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the box''s top drawn with its receding edges parallel
+      (g6-8)', findings: [g6-8], ledger: [kenzan-muffle#79]}
+- fact: the kiln is drawn at 1.7-1.9 times the firebox's scale
+  why: 'the two are drawn apart, each on its own scale; each value scaled off the figure says what it is scaled against,
+    and nothing places the box against the kiln'
+  limit: none
+  source: {status: drawing, page: p.165, figure: Fig 6-47, drawn: 'the kiln and the box drawn side by side at different
+      scales (g6-8)', findings: [g6-8], ledger: [kenzan-muffle#80]}

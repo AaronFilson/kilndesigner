@@ -1,0 +1,1413 @@
+# Olsen's Hollyweird Tube (Olsen, The Kiln Book, 4th ed., pp.116–117, Figs 4-108 to 4-115), in the
+# design format of ADR 0018, revision 3. Re-entered in Part C (2026-11-23) from its fact ledger,
+# ledgers/p2/hollyweird.tsv, each value citing its row; with ledger-p2c's corrections (r2-f1 to r2-f4),
+# blind round 4's B4-02 and B4-42, conflicts.yaml and the owner's answers (11-17-26-inputs.md §3, §8a;
+# 11-17-26-page-images.md). Figs 4-109 and 4-110 are taken by the labels under them (the owner's own
+# usage). The printed words are quoted from the page images (pp.116–117; p.59 as B4-02 reads it).
+# Comments are pointers only; the record is the data.
+schema: 2
+name: Olsen's Hollyweird Tube
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.116–117
+  figures: [Fig 4-108, Fig 4-109, Fig 4-110, Fig 4-111, Fig 4-112, Fig 4-113, Fig 4-114, Fig 4-115]
+  kiln: hollyweird
+  built: {status: printed, page: p.116, printed: 'In 1985 I built an anagama-derivative kiln, jokingly named the
+      ''Ho[llyweird] Tube'', at my home/pottery.', value: '1985, by Olsen, at his home pottery', ledger: ['hollyweird#1']}
+frame:
+  origin: On the kiln's centre line (y = 0); x = 0 at the inside face of the front door's bricking, where
+    Fig 4-110's printed lengths start (the front firebox's front end); z = 0 at the first chamber's floor,
+    its ware platform.
+  zero: {x: firebox-1.front, y: chamber-1.y_centre, z: floor-1}
+  front: 'The front door, the front firebox''s mouth: the ash pit is the walkway into the kiln (p.117).'
+  front_is: firing-end
+  book_names:
+  - book: Fig 4-111's right
+    frame: 'front: Fig 4-111 is seen from the kiln''s left (+y), the side door''s side'
+    view: from-left
+    source: {src: f4111, drawn: "the caption's air tube is the dark hole at the door's bottom right; p.116 puts the
+        tube under the second grate, at the door's front end", ledger: ['hollyweird#10']}
+  - book: Fig 4-108's right, where the front dome is
+    frame: 'front: Fig 4-108 is drawn from the kiln''s left, as Fig 4-111'
+    view: from-left
+    source: {src: f4108, drawn: "drawn from the side door's side, the front dome on the right", ledger: ['hollyweird#9']}
+  - book: Fig 4-113's left, from the firebox square on to the wall between the chambers
+    frame: 'left: Fig 4-113 is seen from the front, from the firebox looking back'
+    view: from-front
+    source: {src: f4113, drawn: "the first chamber's interior, the wall between the chambers with its three flues seen
+        square on from the firebox", ledger: ['hollyweird#11']}
+  - book: Fig 4-114's left, the wall between the chambers seen from the back chamber's side
+    frame: 'right: Fig 4-114 is seen from the back, from the second chamber looking forward'
+    view: from-back
+    source: {src: f4114, drawn: "the second chamber's side of the wall between the chambers: its flues split by the
+        grate-level slabs p.116's 'bisecting the second chamber firebox grate area' fits (g2-26)", findings: [g2-26],
+      ledger: ['hollyweird#12']}
+constants:
+  brick-face: {value: 9 in, status: owner, owner: brick-scale, reason: "a brick's wide face as 9 in, the owner's
+      scale for the photos"}
+sources:
+  f4108: {status: drawing, page: p.116, figure: Fig 4-108, drawn: "the sketch of the kiln from its left, the front
+      dome on the right"}
+  f4109: {status: drawing, page: p.116, figure: Fig 4-109, drawn: Olsen standing at the kiln's front, note: "Fig 4-109 by
+      the label under the photo; the caption list's bold numbers are smudged, and read by its order from 4-108 it gives
+      'Frederick Olsen in front of his kiln.' as 4-110 (B5-08 to B5-10's page citation)"}
+  f4109s: {status: scaled, page: p.116, figure: Fig 4-109, against: constants.brick-face, owner: brick-scale}
+  f4110: {status: drawing, page: p.116, figure: Fig 4-110, drawn: the kiln's floor plan, note: "Fig 4-110 by the label
+      under the plan; the caption list's bold numbers are smudged, and read by its order from 4-108 it gives 'Hollyweird
+      tube floor plan.' as 4-109 (B5-08 to B5-10's page citation)"}
+  f4110s: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width}
+  f4110l: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-2.length, spread: "the plan's along scale,
+      4.16 px/in at zoom 3, varying 4.8–6.3 px/in past 79 in"}
+  f4111: {status: drawing, page: p.117, figure: Fig 4-111, drawn: the kiln's side photographed from its left}
+  f4112: {status: drawing, page: p.117, figure: Fig 4-112, drawn: the kiln's front photographed}
+  f4113: {status: drawing, page: p.117, figure: Fig 4-113, drawn: "the first chamber's interior, the wall between the
+      chambers"}
+  f4113s: {status: scaled, page: p.117, figure: Fig 4-113, against: constants.brick-face, reason: "on the wall's own
+      stretchers and courses, 9⅛–9¼ in and 2⅝–2¾ in (11.0–11.85 px/in at zoom 5)"}
+  f4114: {status: drawing, page: p.117, figure: Fig 4-114, drawn: "the castable ceiling after 25 years, over the wall
+      between the chambers"}
+  f4114s: {status: scaled, page: p.117, figure: Fig 4-114, against: constants.brick-face, reason: "on the wall's brick
+      courses"}
+  p116-chambers: {status: printed, page: p.116, printed: 'It had a Bizen-style front chamber conne[cted to] a tube-style
+      second chamber.'}
+  p116-brick: {status: printed, page: p.116, printed: 'Hard firebrick was used for the kiln''s [...], flue construction
+      and firebox.'}
+  p116-castable: {status: printed, page: p.116, printed: 'the Thermal Ceramics K-26 IFB castable that was [used to] cast
+      the two large dome-shaped chamber ceilings (Fig. 4-111)'}
+  p116-flues: {status: printed, page: p.116, printed: 'Three large exit flues connect the front chamber to the second
+      cha[mber], bisecting the second chamber firebox grate area, thereby providing air from under and over the grate
+      for efficient burning in the main side-stoke fire[box].'}
+  p116-tube: {status: printed, page: p.116, printed: 'A secondary air supply for this firebox is a 5in. (12.5cm) extruded
+      clay [tube] with graduated air holes placed under the grate vertically along the s[ide]. The air supply is
+      regulated by a shutter or plug on the outside end of the tube, which passes through the ash-pit side wall'}
+  p117-door: {status: printed, page: p.117, printed: 'One large inlet flue (15 x 18in./38 x 46cm) and one stoke hole (9 x
+      13½in./23 x 34.5cm) are built into the door bricking along with air holes at grate level.'}
+  p117-service: {status: printed, page: p.117, printed: 'Over the last 25 years the kiln has been fired twice a year on
+      average, being held at cone 11-plus for 35 to 40 hours in the front chamber and for 10 to 15 hours in the back
+      chamber per firing, representing over 1500 hours at top temperature with over 40 up-and-down cycles.'}
+  p51-rule: {status: assumed, rule: {key: p51-dome, meets: 'a cast dome''s rise over the chamber''s 53 in span', on: [roof-1, roof-2]}}
+  p59-small: {status: assumed, rule: {key: p59-small, meets: 'the front dome spans 53 × 91 in (4.4 × 7.6 ft) and the back 53 in across, under the 10–12 ft p.59 gives the 6 in for (the owner''s reading of p.59, kiln-reference.md:114); the ''small'' bound itself is unread (oq-91)', on: [roof-1, roof-2]}}
+  hard-brick-lib: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln is held at cone 11-plus (p.117), about the range of cone 10 p.18 suits the intermediate brick to', on: [firing.targets.front.cone, firing.targets.back.cone]}}
+  castable-lib: {status: inferred, evidence: ['hollyweird#146'], reason: "the printed Thermal Ceramics K-26 IFB castable
+      (p.116), 'The K-26 LI castable' (p.117), read as Thermal Ceramics' 2600 °F lightweight insulating castable, the
+      Kaolite 2600-LI p.28 lists; no source names the product"}
+answers:
+  side-walls: {record: 11-17-26-inputs.md §8a, date: 2026-11-18, words: Use the drawn side walls of 14-19".,
+    kind: instruction}
+  brick-scale: {record: 11-17-26-inputs.md §8a, date: 2026-11-18, words: Use the wide part of the brick
+      in figure 4-109 as 9" and scale that to check the height., kind: instruction}
+  stoke-covered: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after
+      each stoking. They aren't left open.}
+  air-inlet: {record: 11-17-26-inputs.md §8a, date: 2026-11-18, words: 'Yes, 15" x 18" is an air inlet,
+      also there are air holes at the grate level in addition. The air inlet holes are in the doors.'}
+  side-door-hole: {record: '11-17-26-page-images.md, answered today; 11-17-26-inputs.md §3', date: 2026-11-17,
+    words: 'Hollyweird''s side door: 9 × 13½ in.'}
+  back-lower: {record: 11-17-26-inputs.md §8a, date: 2026-11-18, words: 'The front dome is taller, so the
+      back chamber should be less and go down. It tapers to the chimney as shown.'}
+  front-air-closed: {record: 11-17-26-inputs.md §3, date: 2026-11-18, words: some or all of the front air is closed to
+      prevent cooling too fast, kind: instruction}
+rules:
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month'
+  p18-intermediate:
+    page: 'p.18'
+    words: 'For a potter who works in the range of cone 10, an intermediate brick is well suited'
+    condition: 'a potter who works in the range of cone 10'
+  p51-dome:
+    page: 'p.51'
+    words: '2½ to 3in. per foot of span'
+    condition: 'a dome''s or a crown''s rise'
+    least: '2.5 in/ft'
+    most: '3 in/ft'
+  p59-buttress:
+    page: 'p.59'
+    words: 'make sure the side walls are extremely well buttressed with masonry'
+    condition: 'a cast roof''s side walls'
+  p59-small:
+    page: 'p.59'
+    words: 'For small [diameters?], a 11.5cm (4½in.) thickness is adequate.'
+    condition: 'a small cast dome'
+datums:
+  floor-1:
+    axis: z
+    is: the first chamber's floor, its ware platform
+    at: origin
+    source: {src: f4110, drawn: the first 55 in ware platform, ledger: ['hollyweird#314']}
+  pit-1:
+    axis: z
+    is: the front ash pit's floor, the walkway
+    at:
+      from: floor-1
+      by:
+        readings:
+        - {id: step, taken: true, status: drawing, page: p.116, figure: Fig 4-110, drawn: "the 12\" STEP at the firebox
+            line, read as up from the pit into the first chamber; the photos fit it", value: -12 in, ledger: ['hollyweird#96']}
+        - {id: label, status: printed, page: p.116, figure: Fig 4-110, printed: 36" FIRE BOX / DUG OUT / ASH PIT 15" ...,
+          reading: uncertain, reason: "if the faded last word reads DEEP, from the platform; its datum isn't printed
+            (g2-22)", value: -15 in, findings: [g2-22], ledger: ['hollyweird#97']}
+        question: door-bricking
+    source: {src: f4110, drawn: the ash pit dug out under the front firebox, ledger: ['hollyweird#315']}
+  grate-1:
+    axis: z
+    is: the front grate's level
+    at:
+      from: floor-1
+      by: {status: inferred, evidence: [pit-1], reason: "the grate at the top of the dug-out pit, level with the first
+          platform the 12\" STEP rises to; no photo shows it (g2-21's knock-on, g2-22)", value: 0 in, findings: [g2-22],
+        ledger: ['hollyweird#93']}
+    source: {status: inferred, evidence: [pit-1], reason: the front grate over the dug-out ash pit, ledger: ['hollyweird#316']}
+  springline-1:
+    axis: z
+    is: the front dome's springing, where the castable meets the wall between the chambers
+    at:
+      from: floor-1
+      by:
+        readings:
+        - {id: g2-21, taken: true, src: f4113s, reason: "the castable meets the wall between the chambers 15½ courses
+            above the first chamber's floor (g2-21)", least: 39 in, most: 45 in, findings: [g2-21], ledger: ['hollyweird#150']}
+        - {id: rescan, src: f4113s, reason: "the same photo's 486 px, 15½ courses, on the rescan's spread", least: 41 in,
+          most: 44.5 in, ledger: ['hollyweird#151']}
+        question: dome-height
+    source: {src: f4113, drawn: where the castable meets the wall between the chambers, ledger: ['hollyweird#317']}
+  stoke-sill:
+    axis: z
+    is: the front stoke hole's sill
+    at: {from: springline-1, by: {src: f4109s, reason: "the castable's lower edge, the dome's springing along the side
+          wall (Fig 4-112), 7–9½ in above the stoke hole's sill (g2-21)", least: -9.5 in, most: -7 in, findings: [g2-21], ledger: ['hollyweird#111']}}
+    source: {src: f4109, drawn: the sill of the 9 in high opening by Olsen's hand, ledger: ['hollyweird#318']}
+  dome-top:
+    axis: z
+    is: the front dome's outside top
+    at:
+      from: stoke-sill
+      by: {status: scaled, page: p.116, figure: 'Figs 4-109, 4-112', against: [constants.brick-face, front-stoke.height],
+        reason: "the silhouette 36–48 in above the sill with the crown's setback (Fig 4-109), about 51 in (Fig 4-112)
+          (g2-21)", least: 36 in, most: 51 in, findings: [g2-21], ledger: ['hollyweird#153']}
+    source: {src: f4109, drawn: the dome's silhouette over the front, ledger: ['hollyweird#319']}
+  front-bricking-top:
+    axis: z
+    is: the top of the front door's bricking, where Olsen's arm covers it
+    at: {from: stoke-sill, by: {src: f4109s, reason: "at x 560 the bricking runs 16½–20 in above the sill before Olsen's
+          arm covers it; the arch's crown is hidden", least: 16.5 in, ledger: ['hollyweird#104']}}
+    source: {src: f4109, drawn: "the front door's bricking rising behind Olsen", ledger: ['hollyweird#320']}
+  floor-2:
+    axis: z
+    is: the back chamber's floor at the wall between the chambers
+    at:
+      from: floor-1
+      by:
+        readings:
+        - id: sills
+          taken: true
+          status: derived
+          reading: uncertain
+          reason: "Fig 4-114 shows the wall's back face (g2-26): the flues' sills over the first chamber's floor (Fig
+            4-113) less their bottoms over the back's floor (Fig 4-114), on g2-26's decided sills"
+          findings: [g2-26]
+          derive:
+            expr: a - b
+            inputs: {a: 'flues-1-2.z#courses', b: 'flues-1-2.z#fig-4-114'}
+          ledger: ['hollyweird#219']
+        - {id: upper-scale, src: f4114s, reason: "the same back face on the sills of 15½–18 in, the upper courses' scale
+            g2-26 corrects", least: 5 in, most: 11 in, findings: [g2-26], ledger: ['hollyweird#218']}
+        question: steps
+    source: {src: f4110, drawn: the second platform behind the wall between the chambers, ledger: ['hollyweird#321']}
+  grate-2:
+    axis: z
+    is: the second firebox's grate
+    at:
+      from: floor-1
+      by:
+        readings:
+        - {id: flues-band, taken: true, src: f4113s, reason: "the flues give 'air from under and over the grate' (p.116),
+            so the grate lies within their height: the owner's question's band (g2-25)", least: 15 in, most: 29 in, findings: [
+            g2-25], ledger: ['hollyweird#207']}
+        - {id: slab, from: floor-2, src: f4114s, reading: uncertain, reason: "Fig 4-114's light slab across each flue, its
+            underside 10.0–11.6 in and its top 11.3–13.2 in over the back's floor, probably grate elements (g2-26)", least: 10
+            in, most: 13.2 in, findings: [g2-26], ledger: ['hollyweird#208']}
+        - {id: step, status: printed, page: p.116, figure: Fig 4-110, printed: 18" STEP, reason: "an 18 in step up to the
+            second grate would put it inside the flues' 15–29 in (g2-25)", value: 18 in, findings: [g2-25], ledger: ['hollyweird#209']}
+        question: steps
+    source: {src: p116-flues, reason: "the three flues bisect the second chamber firebox's grate area", ledger: ['hollyweird#322']}
+  springline-2:
+    axis: z
+    is: the back dome's springing
+    at:
+      from: floor-2
+      by: {src: f4114s, reading: uncertain, reason: "the castable over the wall, 13 courses up from the back's floor, on
+          Fig 4-114's back face (g2-26)", least: 34 in, most: 36 in,
+        findings: [g2-26], ledger: ['hollyweird#160']}
+    source: {src: f4114, drawn: "the back dome's castable over the wall between the chambers; lower than the front's, as
+        the owner says", ledger: ['hollyweird#323']}
+  wall-front:
+    axis: x
+    is: the front face of the wall between the chambers, the first platform's end
+    at: {from: firebox-1.back, by: {status: printed, page: p.116, figure: Fig 4-110, printed: 55" WARE PLAT-FORM, value: 55
+          in, measured: level, ledger: ['hollyweird#26']}}
+    source: {status: inferred, evidence: [firebox-1.back, wall-front.at.by], reason: "the plan's printed 36\" firebox and 55\" platform: 91 in from the front", ledger: [
+        'hollyweird#38']}
+  step-18:
+    axis: x
+    is: the 18" STEP's place on the plan
+    at: {from: origin, by: {src: f4110l, reason: "from 2 in before the wall's back face to 6 in behind it", least: 102 in,
+        most: 110 in, measured: level, ledger: ['hollyweird#213']}}
+    source: {src: f4110, drawn: "the 18\" STEP's arrow at the wall between the chambers", ledger: ['hollyweird#324']}
+  grate-9-front:
+    axis: x
+    is: the 9 in grate's front edge, the second platform's end
+    at: {from: firebox-2.back, by: {status: printed, page: p.116, figure: Fig 4-110, printed: 55" WARE PLAT-FORM, value: 55
+          in, measured: level, ledger: ['hollyweird#29']}}
+    source: {src: f4110, drawn: the second platform runs from the 15 in grate to the 9 in grate, ledger: ['hollyweird#325']}
+  grate-9-back:
+    axis: x
+    is: the 9 in grate's back edge, the back platform's start
+    at: {from: grate-9-front, by: {status: printed, page: p.116, figure: Fig 4-110, printed: 9" GRATE, value: 9 in,
+        measured: level, ledger: ['hollyweird#30']}}
+    source: {src: f4110, drawn: the 9 in grate between the second and the back platforms, ledger: ['hollyweird#326']}
+  back-end:
+    axis: x
+    is: the back platform's end, partway down the taper, where the throat begins
+    at: {from: grate-9-back, by: {status: printed, page: p.116, figure: Fig 4-110, printed: 66" BACK WARE PLATFORM, value: 66
+          in, measured: level, ledger: ['hollyweird#31']}}
+    source: {status: inferred, evidence: [grate-9-back, back-end.at.by], reason: "the plan's printed lengths chained from the firebox's front: 36 + 55 + 13 + 15 + 55 +
+        9 + 66 = 249 in", ledger: ['hollyweird#32']}
+  chimney-back:
+    axis: x
+    is: the chimney's back inside face
+    at: {from: origin, by: {src: f4110l, reason: about 25 ft on the plan's along scale, least: 300 in, most: 312 in, measured: level,
+        ledger: ['hollyweird#70']}}
+    source: {src: f4110, drawn: the chimney box at the plan's back end, ledger: ['hollyweird#327']}
+  side-door-front:
+    axis: x
+    is: the side door's front end
+    at: wall-1-2.back
+    source: {status: inferred, evidence: [wall-1-2.back], reason: "the door's gap in the side wall starts at the wall's back face, 36 + 55 + 13 = 104
+        in", ledger: ['hollyweird#221']}
+  side-door-base:
+    axis: z
+    is: the side door's base, its sill in Fig 4-111
+    at: {not_given: {kind: not-scalable, says: 'the side door''s base, at the side wall''s foot, not dimensioned against the floors; datum side door base''s level can''t be scaled reliably from the drawing'}, source: {src: f4111, drawn: "the side door's base, at the side wall's foot, not
+          dimensioned against the floors"}}
+    source: {src: f4111, drawn: the side door's base, ledger: ['hollyweird#328']}
+parts:
+  chamber-1:
+    says: the Bizen-style front chamber, its firebox inside it under the front dome
+    source: {src: p116-chambers, ledger: ['hollyweird#4', 'hollyweird#5']}
+    kind: chamber
+    plan: {src: f4110, drawn: "the side walls straight and parallel from the 13\" wall to about the ware platform's front
+        edge (the 12\" STEP); forward of it, beside the firebox, they curve in through rounded shoulders to a narrower neck
+        at the front, about 50–55 in wide against 68–76 in, the firebox's own plan (tapered): the chamber taken with its
+        firebox isn't a rectangle (B5-09)", value: rectangle, ledger: ['hollyweird#259']}
+    length: {status: derived, reason: "the plan's printed 36\" firebox and 55\" platform, 91 in, under the one front dome;
+        inside, between the front door's bricking and the 13 in wall (g2-27)", findings: [g2-27], faces: inside, measured: level,
+      derive: {expr: w - f, inputs: {w: wall-front, f: chamber-1.front}}, ledger: ['hollyweird#33']}
+    width:
+      readings:
+      - {id: bricks, taken: true, src: f4113s, reason: "600 ±30 px between the corners where the ceiling's side edges meet
+          the top course, inside; the plan, not drawn to one scale, reads 59–63½ in at its shelves", least: 48 in, most: 57.5
+          in, nominal: 53 in, nominal_why: "about 53 in on Fig 4-113's bricks", faces: inside, ledger: ['hollyweird#39']}
+      - {id: sketch, status: printed, page: p.116, figure: Fig 4-108, printed: 55", reading: uncertain, reason: "written
+          across the kiln at the 8' line's front end; its arrow doesn't span the front, so what it measures isn't shown",
+        value: 55 in, faces: not-stated, ledger: ['hollyweird#40']}
+    x_from: {from: origin, source: {src: f4110, drawn: "the front firebox lies inside the front chamber's walls, so the
+          chamber starts at the front door's bricking (g2-27)", ledger: [hollyweird#305]}}
+    y_centre: {from: origin, source: {src: f4110, drawn: the plan drawn about its long axis, ledger: [hollyweird#304]}}
+    floor:
+      stretches:
+        platform:
+          x_from: firebox-1.back
+          z: floor-1
+          z_end: floor-1
+          source: {src: f4110, drawn: "the first ware platform behind the firebox, the 12\" STEP up into it from the ash pit",
+            ledger: ['hollyweird#99']}
+      surface: {not_given: {kind: not-printed, says: 'chamber 1''s floor surface material or finish isn''t printed in the text'}}
+      below: {status: inferred, evidence: [pit-1], reason: "the dug-out ash pit, the walkway into the chamber (p.117), puts
+          the floor on the ground", value: ground, ledger: ['hollyweird#140']}
+      lining: {thickness: {not_given: {kind: not-drawn, says: "no section shows the floor; none is printed or drawn on
+              pp.116–117, its brick not named"}, ledger: ['hollyweird#138', 'hollyweird#139']}}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor-1, source: {src: p116-brick, reason: hard firebrick from the floor up, ledger: [hollyweird#310]}}
+        z_to: {from: floor-1, by: {not_given: {kind: not-printed, says: "where the transition starts isn't given"}}}
+        layers:
+        - material: {src: p116-brick, reading: uncertain, reason: "the word for the walls is cut off at the page's edge",
+            value: hard firebrick, ledger: ['hollyweird#132']}
+          library: {src: hard-brick-lib, reason: "the book gives the hard firebrick no grade", value: firebrick-medium-duty-smithfield,
+            ledger: ['hollyweird#133']}
+          thickness: {status: owner, owner: side-walls, reason: "the plan's drawn walls, 14–16 in on its shelves' scale and
+              17–19½ in along", least: 14 in, most: 19 in, ledger: ['hollyweird#134']}
+      transition:
+        faces: [left, right]
+        z_from: {from: floor-1, by: {not_given: {kind: not-printed, says: "where the transition starts isn't printed"},
+            ledger: ['hollyweird#136']}}
+        z_to: {from: springline-1, source: {status: printed, page: p.116, printed: 'Insulation firebricks were used for
+              the tra[...] from hard bricks to the Thermal Ceramics K-26 IFB castable', reason: the transition up to the dome, ledger: [hollyweird#311]}}
+        layers:
+        - material: {status: printed, page: p.116, printed: 'Insulation firebricks were used for the tra[...]', reading: uncertain,
+            value: insulation firebricks, ledger: ['hollyweird#135']}
+          thickness: {not_given: {kind: not-printed, says: 'chamber 1''s thickness isn''t printed in the text'}, ledger: ['hollyweird#137']}
+    holds: {src: f4110, drawn: the first ware platform with its shelves drawn, value: ware, ledger: [hollyweird#268]}
+  firebox-1:
+    says: the front firebox over its dug-out ash pit, open into the chamber, under the front dome
+    source: {status: printed, page: p.116, figure: Fig 4-110, printed: 36" FIRE BOX / DUG OUT / ASH PIT, ledger: ['hollyweird#72']}
+    kind: firebox
+    fires: [chamber-1]
+    field_sources: {fires: {src: f4110, drawn: "no roof of its own drawn: the front firebox opens into the first chamber",
+        ledger: ['hollyweird#74']}, within: {"status": "printed", "page": "p.116", "figure": "Fig 4-110", "printed": "36\" FIRE BOX / DUG OUT / ASH PIT", "ledger": ["hollyweird#354"]}}
+    role: {src: f4110, drawn: the fire box at the plan's front end, value: main, ledger: ['hollyweird#77']}
+    lies: {src: f4110, drawn: 'inside the same front walls as the first platform, no cross wall between', value: inside,
+      findings: [g2-27], ledger: ['hollyweird#73']}
+    within: chamber-1
+    axis: {src: f4110, drawn: its 36 in runs along the plan from the front door, value: along, ledger: ['hollyweird#75']}
+    stoking:
+      faces: {src: f4109, drawn: "its stoke hole in the front door's bricking (Figs 4-109, 4-112); its air comes in by the
+          15 × 18 in inlet and the grate-level air holes", value: [front], findings: [g2-adv-5], ledger: ['hollyweird#76']}
+    length: {status: printed, page: p.116, figure: Fig 4-110, printed: 36" FIRE BOX, reading: uncertain, reason: "from the
+        firebox line to a faint double line across the front; the label's rest faint", value: 36 in, faces: inside,
+      measured: level, ledger: ['hollyweird#25']}
+    width: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, spread: '402 of 409–412 px at zoom 4',
+      drawn: "as wide as the chamber where it meets the first platform (g2-24)", same_as: chamber-1.width, faces: inside,
+      findings: [g2-24], ledger: ['hollyweird#79']}
+    width_at:
+      front: {src: f4110s, reason: "the short straight neck at its front end, the mouth, where the door's dashed lines are,
+          0.71–0.72 of the chamber's width (g2-24)", least: 37.5 in, most: 38.5 in, nominal: 38.5 in, nominal_why: "g2-24's
+          fix: 38.5 in", faces: inside, findings: [g2-24], ledger: ['hollyweird#78']}
+    plan: {src: f4110, drawn: curving in through rounded shoulders to a short straight neck at the front, value: tapered,
+      findings: [g2-24], ledger: ['hollyweird#80']}
+    x_from: origin
+    y_centre: {from: origin, source: {src: f4110, drawn: "the firebox between the front chamber's side walls", ledger: [hollyweird#304]}}
+    grate:
+      z: {from: grate-1, source: {status: inferred, evidence: [grate-1], reason: the front grate at its datum's level, ledger: [hollyweird#309]}}
+      z_face: {not_given: {kind: not-drawn, says: "no photo or section shows the grate, so which face of its bars the level
+            is isn't read"}, ledger: ['hollyweird#94']}
+      length: {src: f4110l, reason: in the middle of the firebox, value: 33 in, spread: "not measured: the plan's two scales", faces: inside,
+        measured: level, ledger: ['hollyweird#83']}
+      width:
+        readings:
+        - {id: adopted-width, taken: true, src: f4110s, reason: "79 of 307 px, 0.25–0.27 of the adopted 53 in width
+            (g2-23)", least: 13 in, most: 14.5 in, nominal: 14 in, nominal_why: "g2-23's fix: 14 in", faces: inside, findings: [
+            g2-23], ledger: ['hollyweird#84']}
+        - {id: shelves, status: scaled, page: p.116, figure: Fig 4-110, against: firing.settings.chamber-1.shelves.width, reason: "on
+            the drawn shelves' printed 12 in across", least: 15.5 in, most: 16 in, faces: inside, findings: [g2-23], ledger: [
+            'hollyweird#85']}
+      y_from: {from: origin, by: {status: drawing, page: p.116, figure: Fig 4-110, drawn: the grate drawn in the middle of the
+            firebox, derive: {expr: -w / 2, inputs: {w: firebox-1.grate.width}}}}
+      y_to: {from: origin, by: {status: drawing, page: p.116, figure: Fig 4-110, drawn: "the grate's left edge, as far from the
+            centre line", derive: {expr: w / 2, inputs: {w: firebox-1.grate.width}}}}
+      removable: {status: printed, page: p.117, printed: therefore the grate bars are removed after every firing, value: true, ledger: [hollyweird#269]}
+      bars:
+        gap: {not_given: {kind: not-printed, says: "p.117's ¾ in is the side-stoke grate's, as the record reads its
+              paragraph (g2-29); g2-adv-5 reads the paragraph as this firebox's (R5-2)"}, findings: [g2-29], ledger: [
+            'hollyweird#87']}
+    ash_pit:
+      z_floor: {from: pit-1, source: {src: f4110, drawn: "the dug-out ash pit's floor", ledger: [hollyweird#303]}}
+      walkway: {status: printed, page: p.117, printed: Access to the chamber is through the firebox using the ash pit as a
+          walkway, value: true, ledger: ['hollyweird#95']}
+    roof:
+      form: {src: f4108, drawn: "the front dome runs forward to the brick-faced front door arch, the firebox behind that door
+          (Figs 4-108, 4-110)", value: chamber-roof, findings: [g2-27], ledger: ['hollyweird#81']}
+      under: roof-1
+      source: {src: f4110, drawn: "no roof of its own drawn: the firebox fires the first chamber, under its dome", ledger: [
+          'hollyweird#74']}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: pit-1, source: {src: f4110, drawn: the firebox's walls from the pit's floor, ledger: [hollyweird#303]}}
+        z_to: {from: springline-1, source: {src: f4113, drawn: "the firebox's sides under the dome's springing", ledger: [hollyweird#306]}}
+        layers:
+        - material: {src: p116-brick, value: hard firebrick, ledger: ['hollyweird#82']}
+          thickness: {not_given: {kind: not-printed, says: "its curved shoulders and front neck inside the chamber's walls
+                aren't sized"}}
+  front-door:
+    says: the front door, the firebox's mouth; bricked for each firing
+    source: {src: p117-door, ledger: [hollyweird#270]}
+    kind: opening
+    role: {status: printed, page: p.117, printed: Access to the chamber is through the firebox, value: door, ledger: [hollyweird#270]}
+    in:
+      part: firebox-1
+      face: front
+      source: {src: f4108, drawn: "the brick-faced front door arch at the firebox's front, at the kiln's firing end (g2-27)",
+        ledger: ['hollyweird#7', 'hollyweird#100']}
+    joins: [outside, firebox-1]
+    shape: {src: f4108, drawn: "the door's arch (Fig 4-108); the jamb curving into the arch (Fig 4-113); the bricking's
+        edge rising at about 45° (Fig 4-109)", value: arched, ledger: ['hollyweird#102']}
+    width: {not_given: {kind: not-printed, says: "Fig 4-110 draws a faint double line across the front"}, ledger: ['hollyweird#103']}
+    height: {not_given: {kind: not-scalable, says: "the arch's crown, the bricking's top, is hidden behind Olsen (Fig
+          4-109)"}, ledger: ['hollyweird#103']}
+    count: {src: f4108, drawn: one brick-faced door arch at the front, value: 1, ledger: [hollyweird#271]}
+    closure: {status: printed, page: p.117, printed: are built into the door bricking, value: bricked, ledger: ['hollyweird#101']}
+    y: {from: origin, source: {src: f4110, drawn: "the door across the firebox's front neck, on the long axis", ledger: [hollyweird#304]}}
+    field_sources: {"joins": {"src": "p117-door", "ledger": ["hollyweird#355"]}}
+  front-stoke:
+    says: the front stoke hole in the door's bricking, covered after each stoking
+    source: {src: f4109, drawn: the 9 in high opening by Olsen's hand, ledger: [hollyweird#272]}
+    kind: opening
+    role: {src: f4109, drawn: "the framed opening in the front door's bricking (g2-adv-5)", value: stoke-hole, ledger: [hollyweird#272]}
+    in: {part: front-door, face: bricking, source: {src: f4109, drawn: "in the front door's bricking (Figs 4-109, 4-112)",
+        findings: [g2-adv-5], ledger: ['hollyweird#105']}}
+    joins: [outside, firebox-1]
+    shape: {src: f4109, drawn: "a dark opening with a straight, level top (the underside of a pale lintel brick), a straight
+        left side (the ends of the brick courses) and a straight, level bottom (a pale sill brick); Olsen's body hides its
+        right side (B5-08)", value: rectangle, ledger: ['hollyweird#261']}
+    width:
+      readings:
+      - {id: photos, taken: true, status: scaled, page: p.117, figure: Fig 4-112, against: front-stoke.height, reason: "1.3–1.6
+          times as wide as tall in Fig 4-112; Fig 4-109 shows at least 7–8 in (g2-adv-5)", least: 10 in, most: 15 in, nominal: 13.5
+          in, nominal_why: "g2-adv-5's fix: the front's 13.5 × 9 in stays", faces: clear, findings: [g2-adv-5], ledger: ['hollyweird#107']}
+      - {id: p117, src: p117-door, reason: "if p.117's door bricking is the front door's, as the paragraph's context reads
+          (g2-adv-5); the owner read it as the side door's", value: 13.5 in, faces: clear, findings: [g2-adv-5], ledger: [
+          'hollyweird#106']}
+      question: door-bricking
+    height:
+      readings:
+      - {id: photos, taken: true, src: f4109s, reason: "dark from the lintel's underside to the sill's top, 190–213 px
+          (g2-adv-5)", least: 7.75 in, most: 9.5 in, nominal: 9 in, nominal_why: "g2-adv-5's fix: the front's 13.5 × 9 in
+          stays", faces: clear, findings: [g2-adv-5], ledger: ['hollyweird#109']}
+      - {id: p117, src: p117-door, reason: "p.117's 9 x 13½, its first number the height if the hole is the front's", value: 9
+          in, faces: clear, ledger: ['hollyweird#108']}
+      question: door-bricking
+    count: {src: f4109, drawn: "one opening in the front's bricking", value: 1, ledger: [hollyweird#273]}
+    z_point: {src: f4109, drawn: its sill is the scaled line, value: foot, ledger: [hollyweird#274]}
+    z: {from: stoke-sill, source: {src: f4109s, reason: "the stoke hole's sill, 30–38 in over the first chamber's floor
+          (g2-21)", findings: [g2-21], ledger: ['hollyweird#110']}}
+    behaviour: {status: owner, owner: stoke-covered, value: covered-after-stoking, ledger: ['hollyweird#113']}
+    field_sources: {"joins": {"src": "f4109", "drawn": "the 9 in high opening by Olsen's hand", "ledger": ["hollyweird#356"]}}
+  front-air:
+    says: the large 15 × 18 in opening in the door bricking, an air inlet
+    source: {status: owner, owner: air-inlet, ledger: [hollyweird#114]}
+    kind: opening
+    role: {status: owner, owner: air-inlet, value: air-inlet, ledger: ['hollyweird#114']}
+    in:
+      part: front-door
+      face: bricking
+      source: {src: p117-door, reason: "p.117 puts it 'into the door bricking', the door unnamed: the paragraph opens on
+          the front firebox's walkway (g2-adv-5); g2-22's reading (a), the meanwhile; the owner: 'The air inlet holes are in
+          the doors.'", findings: [g2-22, g2-adv-5], ledger: ['hollyweird#89', 'hollyweird#120']}
+    joins: [outside, firebox-1]
+    shape: {not_given: {kind: not-printed, says: 'p.117 prints its two sides, 15 x 18in.'}}
+    width:
+      readings:
+      - {id: fifteen-wide, taken: true, src: p117-door, reason: "15 wide by 18 tall, as Fig 4-112's framed structure low
+          in the front bricking stands taller than wide; p.117 doesn't say which is the height", value: 15 in, faces: clear,
+        findings: [g2-22], ledger: ['hollyweird#115']}
+      - {id: eighteen-wide, src: p117-door, reason: "18 wide by 15 tall, the 15 its height as in a 15 in pit (g2-22)", value: 18
+          in, faces: clear, ledger: ['hollyweird#117']}
+      - {id: frame, src: f4112, drawn: "the framed structure low in the front bricking, 140 × 215 px on the stoke hole's 9
+          in", reading: uncertain, value: 13.5 in, faces: clear, ledger: ['hollyweird#124']}
+      question: door-bricking
+    height:
+      readings:
+      - {id: fifteen-wide, taken: true, src: p117-door, reason: "the 18, as Fig 4-112's frame stands taller than wide",
+        value: 18 in, faces: clear, ledger: ['hollyweird#116']}
+      - {id: eighteen-wide, src: p117-door, reason: "the 15, wholly below the grate in a 15 in pit if Fig 4-110's label
+          reads ASH PIT 15\" DEEP (g2-22)", value: 15 in, faces: clear, ledger: ['hollyweird#118']}
+      - {id: frame, src: f4112, drawn: "the framed structure, its gaps 2–4 in high", reading: uncertain, value: 20.5 in, faces: clear,
+        ledger: ['hollyweird#125']}
+      question: door-bricking
+    count: {status: printed, page: p.117, printed: One large inlet flue (15 x 18in./38 x 46cm), value: 1, ledger: [hollyweird#275]}
+    z_point: {src: f4112, drawn: "the framed structure's top, 17–20 in under the stoke hole's sill (g2-21's knock-on)",
+      value: head, findings: [g2-21], ledger: [hollyweird#276]}
+    z: {from: floor-1, by: {status: drawing, page: p.117, figure: Fig 4-112, drawn: "a framed structure low in the front
+          bricking, about 13½ × 20½ in, its top 17–20 in under the stoke hole's sill: 13–16 in over the first chamber's
+          floor on the 33 in sill; it may be the inlet partly bricked", least: 13 in, most: 16 in, findings: [g2-21], ledger: [
+          'hollyweird#122']}}
+    states:
+    - when: {event: front-done}
+      open: {not_given: {kind: not-printed, says: 'the book gives no share for this state: each state is reported, by
+          the owner''s instruction (the run note front-air-closed, R4-6)'}, ledger: ['hollyweird#130']}
+    field_sources: {"joins": {"status": "owner", "owner": "air-inlet", "ledger": ["hollyweird#357"]}}
+  grate-air:
+    says: air holes at grate level in the door bricking
+    source: {status: printed, page: p.117, printed: along with air holes at grate level, ledger: ['hollyweird#127']}
+    kind: opening
+    role: {status: printed, page: p.117, printed: air holes at grate level, value: air-inlet, ledger: ['hollyweird#126']}
+    in: {part: front-door, face: bricking, source: {src: p117-door, reason: "p.117 puts them 'into the door bricking' with
+          the inlet and the stoke hole", ledger: ['hollyweird#329']}}
+    joins: [outside, firebox-1]
+    shape: {not_given: {kind: not-printed, says: 'grate air''s cross-sectional shape isn''t printed in the text'}}
+    width: {not_given: {kind: not-printed, says: "unsized; Fig 4-112's gaps 2–4 in high may be them"}, ledger: ['hollyweird#128']}
+    height: {not_given: {kind: not-printed, says: 'grate air''s height isn''t printed in the text'}, ledger: ['hollyweird#128']}
+    count: {not_given: {kind: not-printed, says: "p.117's 'air holes', more than one"}, ledger: ['hollyweird#129']}
+    z_point: {status: printed, page: p.117, printed: at grate level, reason: "which point of the holes is at the grate isn't
+        said", value: not-stated, ledger: [hollyweird#277]}
+    z: {from: grate-1, source: {status: printed, page: p.117, printed: air holes at grate level, ledger: [hollyweird#313]}}
+    states:
+    - when: {event: front-done}
+      open: {not_given: {kind: not-printed, says: 'the book gives no share for this state: each state is reported, by
+          the owner''s instruction (the run note front-air-closed, R4-6)'}, ledger: ['hollyweird#130']}
+    field_sources: {"joins": {"status": "printed", "page": "p.117", "printed": "along with air holes at grate level", "ledger": ["hollyweird#358"]}}
+  wall-1-2:
+    says: the 13 in wall between the chambers, its three flues
+    source: {status: printed, page: p.116, figure: Fig 4-110, printed: 13" WALL, ledger: [hollyweird#27]}
+    kind: wall
+    between: [chamber-1, chamber-2]
+    runs: {src: f4110, drawn: the wall crosses the kiln between the two chambers, value: across, ledger: ['hollyweird#142']}
+    x_face: {from: wall-front, source: {src: f4110, drawn: the first platform ends at the wall, ledger: [hollyweird#305]}}
+    y_from: {from: chamber-1.right, source: {src: f4113, drawn: "the wall runs to the side walls, its end flues against
+          them", ledger: [hollyweird#307]}}
+    y_to: {from: chamber-1.left, source: {src: f4113, drawn: "the wall meets the left side wall", ledger: [hollyweird#307]}}
+    z_foot: {from: floor-1, source: {src: f4113, drawn: "the wall's visible foot at the first chamber's floor", ledger: [hollyweird#307]}}
+    z_top: {not_given: {kind: hidden, says: 'the wall''s top under the castable, its own top hidden; partition wall 1-2''s top level is hidden in the view shown'}, source: {src: f4114, drawn: "the wall's top under the castable, its own top
+          hidden"}}
+    lining:
+      layers:
+      - material: {src: p116-brick, reason: "the flue construction's hard firebrick", value: hard firebrick, ledger: ['hollyweird#141']}
+        library: {not_given: {kind: not-printed, says: "the wall's hard firebrick has no printed grade, and the record gives
+              it none: its medium duty (p.18) is the side walls' (ledger row 133)"}}
+        thickness: {status: printed, page: p.116, figure: Fig 4-110, printed: 13" WALL, value: 13 in, ledger: ['hollyweird#27']}
+  flues-1-2:
+    says: three large exit flues from the front chamber into the second, bisecting its firebox's grate area
+    source: {src: p116-flues, ledger: ['hollyweird#178']}
+    kind: opening
+    role: {status: printed, page: p.116, printed: 'Three large exit flues connect the front chamber to the second cha[mber]',
+      value: exit-flue, ledger: ['hollyweird#177']}
+    in: {part: wall-1-2, face: front, source: {src: f4113, drawn: "Fig 4-113 shows them through the wall from the first
+          chamber, the end ones against the side walls (Fig 4-114: the left opening beside a 38 px return at the side
+          wall's corner)", ledger: ['hollyweird#191']}}
+    joins: [chamber-1, chamber-2]
+    shape: {not_given: {kind: not-printed, says: "openings through the wall's courses (Figs 4-113, 4-114); their heads'
+          shape isn't read"}}
+    width:
+      readings:
+      - {id: photo, taken: true, src: f4114s, reason: "about 12 in on Fig 4-114's courses", least: 11 in, most: 13 in, nominal: 12
+          in, nominal_why: about 12 in on the photo, faces: clear, ledger: ['hollyweird#179']}
+      - {id: share, src: f4110s, reason: "Fig 4-110's 59–68 px, a share of the adopted 53 in, the method g2-23 and g2-28
+          keep", least: 10 in, most: 12 in, faces: clear, ledger: ['hollyweird#180']}
+      - {id: across-scale, status: scaled, page: p.116, figure: Fig 4-110, against: firing.settings.chamber-1.shelves.width, reading: flagged,
+        reason: "the plan's across scale on the shelves' 12 in (4.99 px/in), which the record sets aside for widths", least: 11.5
+          in, most: 15 in, faces: clear, ledger: ['hollyweird#181']}
+    height: {src: f4113s, reason: "118–130 px on the wall's bricks: the flues' height, a gap no more (g2-30)", least: 10 in,
+      most: 12 in, faces: clear, findings: [g2-30], ledger: ['hollyweird#182']}
+    count: {status: printed, page: p.116, printed: Three large exit flues, value: 3, ledger: ['hollyweird#176']}
+    pattern:
+      type: row
+      axis: y
+      first: {from: chamber-1.right, by: {derive: {expr: w / 2, inputs: {w: flues-1-2.width}}, status: drawing, page: p.117,
+          figure: Fig 4-114, drawn: "the end flue against the right side wall: its centre half its width in"}}
+      pitch:
+        readings:
+        - {id: plan, src: f4110s, reason: "the plan's hatched piers, about 10–11 in, as the clear between flues", least: 9
+            in, most: 12 in, faces: clear, ledger: ['hollyweird#189']}
+        - {id: photo, src: f4114s, reason: "the photo's piers, narrower than the plan draws them", least: 7 in, most: 8 in,
+          faces: clear, ledger: ['hollyweird#190']}
+        question: piers
+    z_point: {src: f4113, drawn: "their sills read off Fig 4-113's courses (g2-26)", value: foot, ledger: [hollyweird#278]}
+    z:
+      from: floor-1
+      by:
+        readings:
+        - {id: courses, taken: true, src: f4113s, reason: "five courses above the wall's visible foot, 37–38.5 px each: 13–14
+            in (12–15); a least if the first chamber's floor lies below the visible foot (g2-26)", least: 12 in, most: 15 in, findings: [g2-26], ledger: ['hollyweird#183']}
+        - {id: fig-4-114, from: floor-2, src: f4114s, reason: "above the back chamber's floor, about 8 in under the middle
+            flue's slab (g2-26)", least: 7 in, most: 11.5 in, findings: [g2-26], ledger: ['hollyweird#185']}
+        - {id: six-courses, src: f4113s, reason: "about 6 courses, 15–17½ in (16½–18 on the stretchers): the upper courses'
+            scale, too high by g2-26", least: 15 in, most: 18 in, findings: [g2-25], ledger: ['hollyweird#184']}
+        - {id: tops, point: head, src: f4113s, reason: "their tops, 9.3–10.1 courses up (27–29 on the stretchers): g2-25's
+            reading", least: 24.5 in, most: 29 in, findings: [g2-25], ledger: ['hollyweird#186']}
+        - {id: tops-back, point: head, from: floor-2, src: f4114s, reason: "their tops above the back's floor, on Fig 4-114",
+          least: 19 in, most: 24 in, ledger: ['hollyweird#187']}
+        question: steps
+    field_sources: {"joins": {"src": "p116-flues", "ledger": ["hollyweird#359"]}}
+  firebox-2:
+    says: the main side-stoke firebox at the back chamber's front, its grate between the chambers
+    source: {status: printed, page: p.116, printed: 'the main side-stoke fire[box]', ledger: ['hollyweird#195']}
+    kind: firebox
+    fires: [chamber-2]
+    field_sources: {fires: {src: f4110, drawn: "the 15\" grate behind the 13\" wall, in the back chamber, firing it", ledger: [
+          'hollyweird#198']}, within: {"status": "printed", "page": "p.116", "printed": "the main side-stoke fire[box]", "ledger": ["hollyweird#360"]}}
+    role:
+      readings:
+      - {id: side, taken: true, src: f4110, drawn: "stoked through the side DOOR, across the kiln", value: side, ledger: [
+          'hollyweird#196']}
+      - {id: main, status: printed, page: p.116, printed: 'the main side-stoke fire[box]', value: main, ledger: ['hollyweird#197']}
+    lies: {src: f4110, drawn: "its 15 in grate just behind the 13 in wall's back face (g2-25)", value: inside, findings: [
+        g2-25], ledger: ['hollyweird#199']}
+    within: chamber-2
+    shares: [left, right]
+    axis: {src: f4110, drawn: "its grate runs across the kiln, side-stoked through the side door", value: across, ledger: [
+        'hollyweird#200']}
+    stoking:
+      faces: {src: f4110, drawn: "through the side door, Fig 4-110's only DOOR, on the kiln's left; its air comes in by the
+          5 in tube under its grate, the side door's air holes and the flues from the front chamber", value: [left], ledger: [
+          'hollyweird#203']}
+    length: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-2.width, spread: "not measured: across the chamber, the scaled
+        53 in", same_as: chamber-2.width, faces: inside, measured: level, ledger: ['hollyweird#201']}
+    width: {status: printed, page: p.116, figure: Fig 4-110, printed: 15" GRATE, value: 15 in, faces: inside, measured: level,
+      ledger: ['hollyweird#28']}
+    x_from: {from: wall-1-2.back, source: {status: inferred, evidence: [wall-1-2.back], reason: "its grate begins at the 13 in wall's back face, 36 +
+          55 + 13 = 104 in (g2-25)", ledger: ['hollyweird#202']}}
+    y_centre: {from: origin, source: {src: f4110, drawn: the grate across the chamber between its side walls, ledger: [hollyweird#304]}}
+    grate:
+      z: {from: grate-2, source: {src: p116-flues, reason: "the second grate at its datum's level", ledger: [hollyweird#312]}}
+      z_face: {not_given: {kind: not-drawn, says: "no figure shows the second grate's bars"}}
+      length: {status: scaled, page: p.116, figure: Fig 4-110, against: firebox-2.length, spread: "not measured: the chamber's 53 in", same_as: firebox-2.length,
+        faces: inside, measured: level, ledger: ['hollyweird#205']}
+      width: {src: f4110, drawn: the printed 15" grate, same_as: firebox-2.width, faces: inside, measured: level}
+      bars:
+        gap: {status: printed, page: p.117, printed: 'Grate bars are placed [¾]in. (2cm) apart', reading: uncertain, reason: "the
+            paragraph names no firebox; it follows p.116's on the side-stoke firebox, so most likely this grate (g2-29)",
+          value: 0.75 in, faces: clear, findings: [g2-29], ledger: ['hollyweird#206']}
+        spacers: {status: printed, page: p.117, printed: 'using broken kiln shelves as spacers, wedged in tight using [a]
+            wadding to prevent the bars from shifting', reason: "the bars' paragraph, read as this grate's with their
+            spacing (g2-29)", value: 'broken kiln shelves as spacers, wedged in tight with wadding', findings: [g2-29], ledger: [
+            'hollyweird#90']}
+    ash_pit:
+      z_floor: {from: floor-1, by: {not_given: {kind: not-printed, says: "the second firebox's pit isn't sized; its step
+              and pit wait on the owner (g2-25)"}, ledger: ['hollyweird#212']}}
+    roof:
+      form: {src: f4110, drawn: inside the back chamber under its dome, value: chamber-roof, ledger: ['hollyweird#204']}
+      under: roof-2
+      source: {src: f4110, drawn: "the 15\" grate behind the 13\" wall, in the back chamber's 145 in, firing it", ledger: [
+          'hollyweird#198']}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: grate-2, source: {src: f4110, drawn: "the firebox's walls, the back chamber's, from its grate", ledger: [hollyweird#302]}}
+        z_to: {from: springline-2, source: {src: f4114, drawn: "under the back dome's springing", ledger: [hollyweird#308]}}
+        layers:
+        - material: {src: p116-brick, value: hard firebrick, ledger: ['hollyweird#82']}
+          thickness: {not_given: {kind: not-printed, says: "the second firebox's own walls aren't sized"}}
+  side-door:
+    says: the side door at the second firebox, through which it is stoked
+    source: {status: printed, page: p.116, figure: Fig 4-110, printed: DOOR, ledger: [hollyweird#300]}
+    kind: opening
+    role: {src: f4110, drawn: "the plan's DOOR at the second firebox, the side door", value: door, ledger: [hollyweird#279]}
+    in: {part: chamber-2, face: left, source: {src: f4111, drawn: "in the back chamber's side wall at the second firebox,
+          the side Fig 4-111 shows, the kiln's left", ledger: ['hollyweird#8']}}
+    joins: [outside, chamber-2]
+    shape: {src: f4111, drawn: its brick ring arched over the opening, value: arched, ledger: ['hollyweird#223']}
+    width: {src: f4110l, reason: "a gap in the side wall from the wall's back face across the 15 in grate and 22 in into the
+        second platform", least: 36 in, most: 40 in, faces: clear, ledger: ['hollyweird#220']}
+    height: {status: scaled, page: p.117, figure: Fig 4-111, against: side-air-tube.diameter, reason: "the brick ring's top
+        above the door's base, if the dark hole is the 5 in tube's end", least: 48 in, most: 65 in, faces: clear, ledger: [
+        'hollyweird#222']}
+    count: {src: f4110, drawn: one DOOR drawn, value: 1, ledger: [hollyweird#280]}
+    x: {from: side-door-front, by: {derive: {expr: w / 2, inputs: {w: side-door.width}}, status: derived, measured: level}}
+    closure: {src: f4111, drawn: "the stoke hole and the air tube in its bricking", value: bricked, ledger: ['hollyweird#224']}
+    field_sources: {"joins": {"status": "printed", "page": "p.116", "figure": "Fig 4-110", "printed": "DOOR", "ledger": ["hollyweird#361"]}}
+  side-stoke:
+    says: the side door's stoke hole
+    source: {status: owner, owner: side-door-hole, ledger: [hollyweird#281]}
+    kind: opening
+    role: {status: owner, owner: side-door-hole, value: stoke-hole, ledger: [hollyweird#281]}
+    in: {part: side-door, face: bricking, source: {status: owner, owner: side-door-hole, ledger: ['hollyweird#330']}}
+    joins: [outside, firebox-2]
+    shape: {not_given: {kind: not-printed, says: "the owner gives its two sides, 9 × 13½ in"}}
+    width:
+      readings:
+      - {id: upright, taken: true, status: owner, owner: side-door-hole, reason: "9 across, 13½ high: Fig 4-111's white block,
+          if it is this hole, is taller than wide", value: 9 in, faces: clear, ledger: ['hollyweird#225']}
+      - {id: flat, status: owner, owner: side-door-hole, reason: "13½ across, 9 high: the owner's words give no orientation",
+        value: 13.5 in, faces: clear, ledger: [hollyweird#226]}
+      question: side-stoke
+    height:
+      readings:
+      - {id: upright, taken: true, status: owner, owner: side-door-hole, reason: "the 13½ upright", value: 13.5 in, faces: clear,
+        ledger: ['hollyweird#226']}
+      - {id: flat, status: owner, owner: side-door-hole, reason: "the 9 upright", value: 9 in, faces: clear, ledger: [hollyweird#225]}
+      question: side-stoke
+    count: {status: owner, owner: side-door-hole, value: 1, ledger: [hollyweird#282]}
+    z_point: {src: f4111, drawn: "the white block's sill", value: foot, ledger: [hollyweird#283]}
+    z: {from: side-door-base, by: {status: scaled, page: p.117, figure: Fig 4-111, against: side-air-tube.diameter, reason: "Fig 4-111's white block in the side
+          door, 5½–7 × 8–11 in, its sill above the door's base on the tube's scale; it is this hole only if the tube's hole
+          is 6–8½ in across", reading: uncertain, least: 27 in, most: 33 in, ledger: ['hollyweird#228']}}
+    behaviour: {status: owner, owner: stoke-covered, value: covered-after-stoking, ledger: ['hollyweird#227']}
+    field_sources: {"joins": {"status": "owner", "owner": "side-door-hole", "ledger": ["hollyweird#362"]}}
+  side-air-tube:
+    says: secondary air for the second firebox through an extruded clay tube under its grate
+    source: {src: p116-tube, ledger: ['hollyweird#231', 'hollyweird#234']}
+    kind: opening
+    role: {status: printed, page: p.116, printed: A secondary air supply for this firebox, value: air-inlet, ledger: ['hollyweird#229']}
+    in:
+      part: firebox-2
+      face: left
+      source: {status: printed, page: p.116, printed: which passes through the ash-pit side wall, reason: "the dark hole at
+          the side door's bottom right (Fig 4-111's caption: at the bottom right on the door)", ledger: ['hollyweird#211',
+          'hollyweird#232']}
+    joins: [outside, firebox-2]
+    shape: {not_given: {kind: not-printed, says: "an extruded clay tube; its section isn't printed"}}
+    diameter: {status: printed, page: p.116, printed: 5in. (12.5cm), note: "whether the tube's bore or its outside isn't
+        said", value: 5 in, faces: not-stated, ledger: ['hollyweird#230']}
+    count: {status: printed, page: p.116, printed: 'a 5in. (12.5cm) extruded clay [tube]', value: 1, ledger: [hollyweird#284]}
+    z_point: {status: printed, page: p.116, printed: with graduated air holes placed under the grate, reason: its top at or
+        below the grate, value: head, ledger: [hollyweird#285]}
+    z: {from: grate-2, by: {status: printed, page: p.116, printed: placed under the grate, reason: its top at or under the
+          grate, most: 0 in, ledger: [hollyweird#286]}}
+    behaviour: {status: printed, page: p.116, printed: The air supply is regulated, value: set-by-states, ledger: [hollyweird#287]}
+    closure: {status: printed, page: p.116, printed: a shutter or plug on the outside end of the tube, value: plug, ledger: [
+        'hollyweird#233']}
+    field_sources: {"joins": {"src": "p116-tube", "ledger": ["hollyweird#363"]}}
+  side-air-holes:
+    says: the side door's air holes
+    source: {status: owner, owner: air-inlet, ledger: [hollyweird#235]}
+    kind: opening
+    role: {status: owner, owner: air-inlet, value: air-inlet, ledger: ['hollyweird#235']}
+    in: {part: side-door, face: bricking, source: {status: owner, owner: air-inlet, ledger: ['hollyweird#331']}}
+    joins: [outside, firebox-2]
+    shape: {not_given: {kind: not-printed, says: 'side air holes'' cross-sectional shape isn''t printed in the text'}}
+    width: {not_given: {kind: not-printed, says: 'side air holes'' width isn''t printed in the text'}, ledger: ['hollyweird#236']}
+    height: {not_given: {kind: not-printed, says: 'side air holes'' height isn''t printed in the text'}}
+    count: {not_given: {kind: not-printed, says: 'the count of side air holes isn''t printed in the text'}, ledger: ['hollyweird#236']}
+    y: {not_given: {kind: not-printed, says: 'side air holes'' y position isn''t printed in the text'}, source: {status: owner, owner: air-inlet}}
+    field_sources: {"joins": {"status": "owner", "owner": "air-inlet", "ledger": ["hollyweird#364"]}}
+  chamber-2:
+    says: the tube-style back chamber, lower, falling and tapering into the chimney
+    source: {src: p116-chambers, ledger: ['hollyweird#6']}
+    kind: chamber
+    plan: {src: f4110, drawn: "the walls straight and parallel at full width from the 13\" wall to about 110–120 in behind it,
+        then curving in over about 43–47 in into a narrow neck before the chimney, about 30–33 in wide and 10 in long, drawn,
+        not printed: a rectangle narrowing by its stations from about 111 in behind the wall (B5-10)", value: rectangle,
+      ledger: ['hollyweird#260']}
+    length:
+      readings:
+      - {id: plan, taken: true, status: derived, reason: "the plan's printed 15\" grate, 55\" platform, 9\" grate and 66\"
+          platform, inside", faces: inside, measured: level, derive: {expr: e - s, inputs: {e: back-end, s: wall-1-2.back}},
+        ledger: ['hollyweird#37']}
+      - {id: sketch, status: printed, page: p.116, figure: Fig 4-108, printed: 12', reason: "Fig 4-108's 12' from its junction
+          at the side door's front end", value: 144 in, faces: not-stated, measured: level, ledger: ['hollyweird#35']}
+    width: {status: drawing, page: p.116, figure: Fig 4-110, drawn: "the plan draws both chambers the same width within 3 %",
+      same_as: chamber-1.width, faces: inside, ledger: ['hollyweird#41']}
+    x_from: {from: wall-1-2.back, source: {src: f4110, drawn: "the second chamber begins at the 13 in wall's back face", ledger: [hollyweird#305]}}
+    y_centre: {from: origin, source: {src: f4110, drawn: "the side walls run straight and parallel through both
+          chambers", ledger: [hollyweird#304]}}
+    stations:
+      front:
+        x: {from: chamber-2.front, source: {src: f4110, drawn: "the back chamber full width at the wall's back face", ledger: [hollyweird#305]}}
+        width: {status: drawing, page: p.116, figure: Fig 4-110, drawn: "the plan draws both chambers the same width within 3
+            %, the back's from the wall's back face", same_as: chamber-2.width, faces: inside}
+        y_centre: {from: origin, source: {src: f4110, drawn: "the back chamber's front on the long axis", ledger: [hollyweird#304]}}
+      s104:
+        x: {from: wall-1-2.back, by: {src: f4110l, reason: "g2-28's station at 104 in, ±5 in", least: 99 in, most: 109 in,
+            nominal: 104 in, nominal_why: "g2-28's 104 in", measured: level, ledger: ['hollyweird#42']}}
+        width: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: "g2-28's 52½ in, a share of
+            the 53 in: 308 of 308 px", derive: {expr: s * w, inputs: {s: {value: 99.06 percent, status: drawing, page: p.116,
+                figure: Fig 4-110, drawn: "the station's drawn width, 52½ of the full 53 in on 308 px", ledger: ['hollyweird#332']}, w: chamber-1.width}},
+          faces: inside, findings: [g2-28], ledger: ['hollyweird#43']}
+        y_centre: {from: origin, source: {src: f4110, drawn: the station on the long axis, ledger: [hollyweird#304]}}
+      taper-start:
+        x: {from: wall-1-2.back, by: {src: f4110l, reason: "where the walls begin to come in, parallel to about 105–110 in",
+            least: 106 in, most: 116 in, nominal: 111 in, nominal_why: "g2-28's 111 in", measured: level, ledger: ['hollyweird#44']}}
+        width: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: "g2-28's 51.7 in, a share of
+            the 53 in", derive: {expr: s * w, inputs: {s: {value: 97.55 percent, status: drawing, page: p.116, figure: Fig
+                4-110, drawn: "the walls just starting in: 51.7 of the full 53 in", ledger: ['hollyweird#333']}, w: chamber-1.width}}, faces: inside, findings: [
+            g2-28], ledger: ['hollyweird#45']}
+        y_centre: {from: origin, source: {src: f4110, drawn: the taper's start on the long axis, ledger: [hollyweird#304]}}
+      s121:
+        x: {from: wall-1-2.back, by: {src: f4110l, reason: the taper's station about 121 in behind the wall, least: 116 in,
+            most: 126 in, nominal: 121 in, nominal_why: "the station's reading, 121 in behind the wall, its spread ±5
+              in", measured: level, ledger: ['hollyweird#46']}}
+        width: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: a share of the full width,
+          derive: {expr: s * w, inputs: {s: {value: 93.02 percent, status: drawing, page: p.116, figure: Fig 4-110, drawn: "the
+                  station's drawn width over the full width, 286½ of 308 px", ledger: ['hollyweird#334']}, w: chamber-1.width}}, faces: inside, ledger: [
+            'hollyweird#47']}
+        y_centre: {from: origin, source: {src: f4110, drawn: the 121 in station on the long axis, ledger: [hollyweird#304]}}
+      s131:
+        x: {from: wall-1-2.back, by: {src: f4110l, reason: the taper's station about 131 in behind the wall, least: 126 in,
+            most: 136 in, nominal: 131 in, nominal_why: "the station's reading, 131 in behind the wall, its spread ±5
+              in", measured: level, ledger: ['hollyweird#48']}}
+        width: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: a share of the full width,
+          derive: {expr: s * w, inputs: {s: {value: 82.31 percent, status: drawing, page: p.116, figure: Fig 4-110, drawn: "the
+                  station's drawn width, 253½ of 308 px", ledger: ['hollyweird#335']}, w: chamber-1.width}}, faces: inside, ledger: ['hollyweird#49']}
+        y_centre: {from: origin, source: {src: f4110, drawn: the 131 in station on the long axis, ledger: [hollyweird#304]}}
+      s140:
+        x: {from: wall-1-2.back, by: {src: f4110l, reason: the taper's station about 140 in behind the wall, least: 135 in,
+            most: 145 in, nominal: 140 in, nominal_why: "the station's reading, 140 in behind the wall, its spread ±5
+              in", measured: level, ledger: ['hollyweird#50']}}
+        width: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: a share of the full width,
+          derive: {expr: s * w, inputs: {s: {value: 69.97 percent, status: drawing, page: p.116, figure: Fig 4-110, drawn: "the
+                  station's drawn width, 215½ of 308 px", ledger: ['hollyweird#336']}, w: chamber-1.width}}, faces: inside, ledger: ['hollyweird#51']}
+        y_centre: {from: origin, source: {src: f4110, drawn: the 140 in station on the long axis, ledger: [hollyweird#304]}}
+      end:
+        x: {from: wall-1-2.back, by: {src: f4110l, reason: "at the 66\" platform's end, ±2–3 in at 4.16 px/in", least: 142 in,
+            most: 148 in, nominal: 145 in, nominal_why: "the printed lengths' end", measured: level, ledger: ['hollyweird#52']}}
+        width: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: a share of the full width,
+          derive: {expr: s * w, inputs: {s: {value: 62.99 percent, status: drawing, page: p.116, figure: Fig 4-110, drawn: "the
+                  station's drawn width, 194 of 308 px", ledger: ['hollyweird#337']}, w: chamber-1.width}}, faces: inside, ledger: ['hollyweird#53']}
+        y_centre: {from: origin, source: {src: f4110, drawn: the platform's end on the long axis, ledger: [hollyweird#304]}}
+    floor:
+      stretches:
+        platform-2:
+          x_from: firebox-2.back
+          x_to: {from: origin, by: {src: f4110l, reason: "the 6\" STEP, from 2 in before the 9\" grate's front rail to the
+                grate's middle", least: 172 in, most: 179 in, measured: level, ledger: ['hollyweird#215']}}
+          z: floor-2
+          z_end: floor-2
+          source: {src: f4110, drawn: the second 55 in ware platform up to the 6" STEP, ledger: ['hollyweird#338']}
+        back:
+          x_from: chamber-2.floor.stretches.platform-2.x_to
+          z:
+            from: floor-2
+            by:
+              readings:
+              - {id: up, status: printed, page: p.116, figure: Fig 4-110, printed: 6" STEP, reason: "a step up at the 9 in
+                  grate", value: 6 in, ledger: [hollyweird#288]}
+              - {id: down, status: printed, page: p.116, figure: Fig 4-110, printed: 6" STEP, reason: "a step down at the 9 in
+                  grate, as the owner's back chamber goes down", value: -6 in, ledger: [hollyweird#288]}
+              question: steps
+          z_end:
+            from: chamber-2.floor.stretches.back.z
+            by: {not_given: {kind: not-scalable, says: "the owner: the back chamber should be less and go down; Fig 4-111 shows
+                  its top falling toward the chimney, not scalable"}, ledger: ['hollyweird#164']}
+          source: {status: owner, owner: back-lower, reason: "the back platform falls toward the chimney, its fall not
+              scalable", ledger: ['hollyweird#162']}
+      surface: {not_given: {kind: not-printed, says: 'chamber 2''s floor surface material or finish isn''t printed in the text'}}
+      below: {status: inferred, evidence: [pit-1], reason: "the floors stand on the ground the front's ash pit is dug into",
+        value: ground, ledger: ['hollyweird#140']}
+      lining: {thickness: {not_given: {kind: not-drawn, says: no section shows the back floor}, ledger: ['hollyweird#138',
+            'hollyweird#139']}}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor-2, source: {src: p116-brick, reason: "the back chamber's hard firebrick walls from its
+              floor", ledger: [hollyweird#310]}}
+        z_to: {from: springline-2, source: {src: f4114, drawn: "the walls up to the back dome's castable", ledger: [hollyweird#308]}}
+        layers:
+        - material: {src: p116-brick, reading: uncertain, reason: "the walls' word cut off at the page's edge", value: hard
+              firebrick, ledger: ['hollyweird#132']}
+          library: {src: hard-brick-lib, reason: "no grade is printed for the back walls' hard firebrick", value: firebrick-medium-duty-smithfield,
+            ledger: ['hollyweird#133']}
+          thickness: {status: owner, owner: side-walls, reason: "the drawn side walls, the back chamber's as the front's",
+            least: 14 in, most: 19 in, ledger: ['hollyweird#134']}
+    holds: {src: f4110, drawn: the second and the back ware platforms with their shelves drawn, value: ware, ledger: [hollyweird#289]}
+  roof-1:
+    says: the front dome, cast, over the firebox and the first platform
+    source: {src: p116-castable, ledger: [hollyweird#143]}
+    kind: roof
+    over: [chamber-1, firebox-1]
+    field_sources: {over: {src: f4108, drawn: "the front dome over the firebox and the first platform (Figs 4-108, 4-110;
+          g2-27)", findings: [g2-27], ledger: ['hollyweird#144']}}
+    form: {status: printed, page: p.116, printed: dome-shaped chamber ceilings, value: dome, ledger: ['hollyweird#143']}
+    profile:
+      name: {src: f4113, drawn: "the castable meets the far wall's top course in a straight, level line, with sloped haunches
+          to the corners (g2-27)", value: dome-on-level-walls, findings: [g2-27], ledger: ['hollyweird#145']}
+    springings:
+      left:
+        face: left
+        z: {from: springline-1, source: {src: f4112, drawn: "the castable's edge along the side wall's brick base", ledger: [hollyweird#306]}}
+        source: {src: f4108, drawn: "the dome over the firebox and the first platform, springing from the side walls (Figs
+            4-108, 4-110; g2-27)", findings: [g2-27], ledger: ['hollyweird#144']}
+      right:
+        face: right
+        z: {from: springline-1, source: {src: f4112, drawn: "the castable's edge along the right side wall", ledger: [hollyweird#306]}}
+        source: {src: f4112, drawn: "the castable's edge along the side wall at about the stoke hole's head (g2-21)", findings: [
+            g2-21], ledger: ['hollyweird#152']}
+      back:
+        face: back
+        z: {from: springline-1, source: {src: f4113, drawn: "the castable meets the wall between the chambers in a level
+              line", ledger: [hollyweird#306]}}
+        source: {src: f4113, drawn: "the dome springs from the wall between the chambers' top course (g2-27)", ledger: ['hollyweird#339']}
+    rise:
+      readings:
+      - id: photos
+        taken: true
+        status: derived
+        reason: "the dome's outside top over the sill, less the sill's depth under the springing, less the castable, in place
+          of p.51's rule (g2-21)"
+        findings: [g2-21]
+        derive:
+          expr: t + g - c
+          inputs: {t: dome-top.at.by, g: stoke-sill.at.by, c: 'roof-1.lining.layers[0].thickness'}
+        ledger: ['hollyweird#154']
+      - id: p51-rule
+        src: p51-rule
+        reason: "p.51's rule, the reading g2-21 replaces"
+        findings: [g2-21]
+        derive:
+          expr: w * k
+          inputs:
+            w: chamber-1.width
+            k: {least: 2.5 in/ft, most: 3 in/ft, src: p51-rule, reason: "p.51's 2½ to 3 in a foot, the band (R4-1: its
+                middle is no rule)", ledger: ['hollyweird#340']}
+        ledger: ['hollyweird#155']
+      question: dome-height
+    lining:
+      layers:
+      - material: {src: p116-castable, value: Thermal Ceramics K-26 IFB castable, ledger: ['hollyweird#146']}
+        library: {src: castable-lib, reason: "the castable's library entry isn't named in the book", value: kaolite-2600-li,
+          ledger: ['hollyweird#147']}
+        thickness:
+          readings:
+          - {id: small, taken: true, src: p59-small, reason: "p.59's clause for small castings, the front dome being under 10 ft
+              across", value: 4.5 in, ledger: ['hollyweird#149']}
+          - {id: most, not_given: {kind: not-printed, says: "the record's 6 in, which p.59 gives 'For most castings covering
+                  [10?] to 12ft (3 to 3.6m) in diameter' (the owner's reading of p.59): the front dome isn't that size, so
+                  it has no basis here (r2-f3)"}, ledger: ['hollyweird#148']}
+          question: castable
+        construction: {src: p116-castable, value: cast, ledger: [hollyweird#290]}
+  roof-2:
+    says: the back dome, lower than the front
+    source: {src: p116-castable, ledger: [hollyweird#157]}
+    kind: roof
+    over: [chamber-2]
+    form:
+      readings:
+      - {id: printed, taken: true, status: printed, page: p.116, printed: two large dome-shaped chamber ceilings, value: dome,
+        ledger: ['hollyweird#157']}
+      - {id: sketch, src: f4108, drawn: "Fig 4-108 draws the back as a lower vault", value: vault, ledger: ['hollyweird#158']}
+    profile:
+      name: {not_given: {kind: not-scalable, says: "no photo shows the back dome's section"}}
+    springings:
+      left:
+        face: left
+        z: {from: springline-2, source: {src: f4114, drawn: "the back dome's castable over the wall, on its back face", ledger: [hollyweird#308]}}
+        source: {src: f4114, drawn: "the castable springing from the back chamber's walls", ledger: ['hollyweird#341']}
+      right:
+        face: right
+        z: {from: springline-2, source: {src: f4114, drawn: "the castable at the back dome's right", ledger: [hollyweird#308]}}
+        source: {src: f4114, drawn: "the back dome's castable meeting the right wall", ledger: ['hollyweird#342']}
+    rise: {src: p51-rule, reason: "no figure scales the back's height: p.51's rule; Fig 4-108 draws the back's top
+        0.62–0.94 of the front's, allowing the perspective", derive: {expr: w * k, inputs: {w: chamber-2.width, k: {least: 2.5
+              in/ft, most: 3 in/ft, src: p51-rule, reason: "p.51's band for the back dome too: the owner's 'under the same
+                rise'", ledger: ['hollyweird#343']}}},
+      ledger: ['hollyweird#161']}
+    lining:
+      layers:
+      - material: {src: p116-castable, value: Thermal Ceramics K-26 IFB castable, ledger: ['hollyweird#146']}
+        library: {src: castable-lib, reason: "the back ceiling's castable, the same product", value: kaolite-2600-li, ledger: [hollyweird#147]}
+        thickness:
+          readings:
+          - {id: small, taken: true, src: p59-small, reason: "the back dome spans 53 in across, under p.59's 10–12 ft", value: 4.5
+              in, ledger: ['hollyweird#149']}
+          - {id: most, not_given: {kind: not-printed, says: "the record's 6 in as the front's, which p.59 gives for domes 10–12
+                  ft across: no basis for a 53 in span"}, ledger: ['hollyweird#159']}
+          question: castable
+        construction: {src: p116-castable, value: cast, ledger: [hollyweird#290]}
+  spy-front:
+    says: round spy holes in the front dome's side
+    source: {src: f4108, drawn: "three round holes drawn, two in the front dome, one in the back", ledger: [hollyweird#166]}
+    kind: opening
+    role: {src: f4108, drawn: round holes in the domes, value: spy-hole, ledger: [hollyweird#291]}
+    in: {part: roof-1, face: flank-left, source: {src: f4108, drawn: "on the side Fig 4-108 is drawn from, the left", ledger: [
+          'hollyweird#168']}}
+    joins: [outside, chamber-1]
+    shape: {src: f4108, drawn: drawn round, value: circle, ledger: ['hollyweird#169']}
+    diameter: {status: scaled, page: p.117, figure: Fig 4-111, against: side-air-tube.diameter, spread: "5–6 in across or
+        more; a least, the hole farther than the tube", least: 5 in, faces: clear, ledger: ['hollyweird#170']}
+    count: {src: f4108, drawn: two drawn in the front dome, value: 2, ledger: ['hollyweird#166']}
+    z_point: {not_given: {kind: not-scalable, says: 'whether spy front''s z height reads to the centre, sill or head can''t be scaled reliably from the drawing'}}
+    z: {not_given: {kind: not-scalable, says: 'drawn on the dome''s flank, their heights not scalable; spy front''s z elevation can''t be scaled reliably from the drawing'}, source: {src: f4108, drawn: "drawn on the dome's flank, their heights not
+          scalable", ledger: ['hollyweird#172']}}
+    field_sources: {"joins": {"src": "f4108", "drawn": "three round holes drawn, two in the front dome, one in the back", "ledger": ["hollyweird#365"]}}
+  spy-back:
+    says: a round spy hole in the back roof
+    source: {src: f4108, drawn: one round hole drawn in the back roof, ledger: [hollyweird#167]}
+    kind: opening
+    role: {src: f4108, drawn: a round hole in the back roof, value: spy-hole, ledger: [hollyweird#291]}
+    in: {part: roof-2, face: flank-left, source: {src: f4108, drawn: "on the left, the side Fig 4-108 is drawn from",
+        ledger: ['hollyweird#168']}}
+    joins: [outside, chamber-2]
+    shape: {src: f4108, drawn: a round hole, value: circle, ledger: ['hollyweird#169']}
+    diameter: {not_given: {kind: drawn-unsized, says: 'spy back''s diameter is drawn without dimensions'}, ledger: ['hollyweird#171']}
+    height: {not_given: {kind: drawn-unsized, says: drawn round and unsized}}
+    count: {src: f4108, drawn: one drawn in the back roof, value: 1, ledger: ['hollyweird#167']}
+    z_point: {not_given: {kind: not-scalable, says: 'whether spy back''s z height reads to the centre, sill or head can''t be scaled reliably from the drawing'}}
+    z: {not_given: {kind: not-scalable, says: 'the back hole''s height on the flank isn''t scalable; spy back''s z elevation can''t be scaled reliably from the drawing'}, source: {src: f4108, drawn: "the back hole's height on the flank isn't scalable",
+        ledger: ['hollyweird#172']}}
+    field_sources: {"joins": {"src": "f4108", "drawn": "one round hole drawn in the back roof", "ledger": ["hollyweird#366"]}}
+  square-front:
+    says: a small square outline with a dark rounded square inside it, on the front dome's near flank near the front,
+      unlabelled
+    source: {src: f4108, drawn: "a small square outline on the front dome's left flank, beside the larger round hole (B4-42)", ledger: [hollyweird#173]}
+    kind: opening
+    role: {src: f4108, drawn: "unlabelled: its use isn't given", value: unknown, ledger: [hollyweird#292]}
+    in: {part: roof-1, face: flank-left, source: {src: f4108, drawn: "the front dome's near flank, the left", ledger: ['hollyweird#344']}}
+    joins: [outside, chamber-1]
+    shape: {src: f4108, drawn: a square outline, value: rectangle, ledger: [hollyweird#293]}
+    width: {not_given: {kind: drawn-unsized, says: 'square front''s width is drawn without dimensions'}}
+    height: {not_given: {kind: drawn-unsized, says: 'square front''s height is drawn without dimensions'}}
+    count: {src: f4108, drawn: one drawn, value: 1, ledger: ['hollyweird#173']}
+    x: {not_given: {kind: not-scalable, says: 'near the front of the dome''s flank, not scalable; square front''s x position can''t be scaled reliably from the drawing'}, source: {src: f4108, drawn: "near the front of the dome's flank, not scalable"}}
+    field_sources: {"joins": {"src": "f4108", "drawn": "a small square outline on the front dome's left flank, beside the larger round hole (B4-42)", "ledger": ["hollyweird#367"]}}
+  throat:
+    says: the tube narrowing beyond the back platform into the chimney
+    source: {src: f4110, drawn: the plan draws 31–36 in more of neck to the chimney box, ledger: [hollyweird#294]}
+    kind: flue
+    form: {src: f4110, drawn: the tube narrowing into the chimney, value: throat, ledger: [hollyweird#294]}
+    joins: [chamber-2, chimney]
+    axis: {src: f4110, drawn: the throat runs on along the kiln, value: x, ledger: [hollyweird#295]}
+    width:
+      readings:
+      - id: share
+        taken: true
+        status: scaled
+        page: p.116
+        figure: Fig 4-110
+        against: chamber-1.width
+        reason: "the narrowest, 129–132 of 308 px, a share of the 53 in (g2-28: about 22½ in)"
+        derive:
+          expr: s * w
+          inputs:
+            s: {value: 42.37 percent, status: drawing, page: p.116, figure: Fig 4-110, drawn: "the throat's drawn width, 130½
+                of 308 px", ledger: ['hollyweird#345']}
+            w: chamber-1.width
+        faces: inside
+        findings: [g2-28]
+        ledger: ['hollyweird#58']
+        varies:
+          along: x
+          stations:
+            s150:
+              at: {from: wall-1-2.back, by: {src: f4110l, reason: the neck 150 in behind the wall's back face, value: 150 in,
+                  measured: level, ledger: [hollyweird#296]}}
+              value: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: "170 of 308 px, the
+                  last shelf's back line", derive: {expr: s * w, inputs: {s: {value: 55.19 percent, status: drawing, page: p.116,
+                      figure: Fig 4-110, drawn: 170 of 308 px, ledger: ['hollyweird#346']}, w: chamber-1.width}}, ledger: ['hollyweird#54']}
+            s155:
+              at: {from: wall-1-2.back, by: {src: f4110l, reason: the neck 155 in behind the wall's back face, value: 155 in,
+                  measured: level, ledger: [hollyweird#297]}}
+              value: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: 151½ of 308 px, derive: {
+                  expr: s * w, inputs: {s: {value: 49.19 percent, status: drawing, page: p.116, figure: Fig 4-110, drawn: 151½ of
+                        308 px, ledger: ['hollyweird#347']}, w: chamber-1.width}}, ledger: ['hollyweird#55']}
+            s159:
+              at: {from: wall-1-2.back, by: {src: f4110l, reason: the neck 159 in behind the wall's back face, value: 159 in,
+                  measured: level, ledger: [hollyweird#298]}}
+              value: {status: scaled, page: p.116, figure: Fig 4-110, against: chamber-1.width, reason: 137 of 308 px, derive: {
+                  expr: s * w, inputs: {s: {value: 44.48 percent, status: drawing, page: p.116, figure: Fig 4-110, drawn: 137 of
+                        308 px, ledger: ['hollyweird#348']}, w: chamber-1.width}}, ledger: ['hollyweird#56']}
+      - {id: plan-scales, src: f4110l, reading: flagged, reason: "the plan's own absolute scales, which g2-28 rejects", least: 26
+          in, most: 31 in, faces: inside, findings: [g2-28], ledger: ['hollyweird#59']}
+    height: {not_given: {kind: not-scalable, says: "the throat's height isn't drawn"}}
+    length: {src: f4110l, reason: the neck and the throat together to the chimney box, least: 31 in, most: 36 in, measured: level,
+      ledger: ['hollyweird#57']}
+    x_from: {from: back-end, source: {src: f4110, drawn: "the throat begins at the back platform's end", ledger: [hollyweird#305]}}
+    field_sources: {"joins": {"src": "f4110", "drawn": "the plan draws 31\u201336 in more of neck to the chimney box", "ledger": ["hollyweird#368"]}}
+  chimney:
+    says: the chimney at the end of the throat
+    source: {status: printed, page: p.116, figure: Fig 4-110, printed: 15 X 24, ledger: ['hollyweird#66']}
+    kind: chimney
+    rises_from: throat
+    stands: {src: f4110, drawn: the tube narrowing into the chimney, value: neck-end, ledger: ['hollyweird#61']}
+    x_centre: {from: chimney-back, by: {not_given: {kind: not-printed, says: "less half the chimney's depth, which is read
+            two ways"}}}
+    y_centre: {from: origin, source: {src: f4110, drawn: the chimney box on the plan's long axis, ledger: [hollyweird#304]}}
+    z_foot: {not_given: {kind: not-drawn, says: 'the chimney''s two lines rise above the back roof''s end; its foot isn''t drawn; chimney''s foot level isn''t shown in the drawing'}, source: {src: f4108, drawn: "the chimney's two lines rise above the back roof's
+          end; its foot isn't drawn"}}
+    z_top: {from: floor-2, by: {not_given: {kind: not-scalable, says: "its lines run out of the sketch; no photo shows
+            it"}, ledger: ['hollyweird#71']}}
+    sections:
+      inside:
+        z: {not_given: {kind: not-printed, says: 'the plan''s section of the chimney box, its level not given; the z elevation of chimney''s inside section isn''t printed in the text'}, source: {src: f4110, drawn: "the plan's section of the chimney box, its level
+              not given"}}
+        shape: {not_given: {kind: not-printed, says: 'printed 15 X 24, its two sides'}}
+        width:
+          readings:
+          - {id: printed-order, status: printed, page: p.116, figure: Fig 4-110, printed: 15 X 24, reason: "the label's first
+              number across", value: 15 in, faces: not-stated, ledger: ['hollyweird#62']}
+          - {id: drawn-order, status: printed, page: p.116, figure: Fig 4-110, printed: 15 X 24, reason: "the 24 across, as the
+              box and the throat are both drawn wider across than along", value: 24 in, faces: not-stated, ledger: ['hollyweird#64']}
+          - {id: drawn-box, src: f4110l, reason: "the box as drawn, not to its label (206.4 px)", least: 41 in, most: 50 in, faces: inside,
+            ledger: ['hollyweird#69']}
+          question: chimney-section
+        depth:
+          readings:
+          - {id: printed-order, status: printed, page: p.116, figure: Fig 4-110, printed: 15 X 24, reason: "the 24 along x", value: 24
+              in, faces: not-stated, ledger: ['hollyweird#63']}
+          - {id: drawn-order, status: printed, page: p.116, figure: Fig 4-110, printed: 15 X 24, reason: "the 15 along x", value: 15
+              in, faces: not-stated, ledger: ['hollyweird#65']}
+          - {id: drawn-box, src: f4110l, reason: "the box as drawn along x (79.5 px)", least: 16 in, most: 19 in, faces: inside,
+            ledger: ['hollyweird#68']}
+          question: chimney-section
+    walls:
+      all:
+        faces: [all]
+        z_from: {not_given: {kind: not-drawn, says: 'the chimney''s two lines above the back roof; chimney''s surrounding walls'' start height (z_from) isn''t shown in the drawing'}, source: {src: f4108, drawn: "the chimney's two lines above the back roof"}}
+        z_to: {not_given: {kind: not-drawn, says: 'the lines running out of the sketch; chimney''s surrounding walls'' top height (z_to) isn''t shown in the drawing'}, source: {src: f4108, drawn: "the lines running out of the sketch"}}
+        not_given: {kind: not-printed, says: "the chimney's walls aren't described"}
+  holds-domes:
+    source: {src: f4111, drawn: a buttress by the side door, ledger: [hollyweird#301]}
+    kind: restraint
+    holds: [roof-1, roof-2]
+    by: {status: assumed, reason: "the cast domes' walls held by buttresses", rule: {key: p59-buttress, meets: 'Hollyweird''s two domes are cast on its side walls; Fig 4-111 shows a buttress by the side door', on: [roof-1, roof-2]}, value: buttresses, ledger: ['hollyweird#165']}
+  fuel:
+    source: {src: p116-flues, reason: "the side-stoke firebox's efficient burning; the front firebox's grate and ash pit
+        (p.117)", ledger: ['hollyweird#17']}
+    kind: fuel
+    fuel: {status: printed, page: p.117, printed: wood-ash deposits, value: wood, ledger: ['hollyweird#16']}
+    burns_in: [firebox-1, firebox-2]
+    field_sources: {burns_in: {src: p116-flues, reason: "the side-stoke firebox's burning and the front firebox's grate
+          (p.117)", ledger: ['hollyweird#17']}}
+    species: {not_given: {kind: not-printed, says: "Olsen's home pottery; its place isn't printed"}, ledger: ['hollyweird#18']}
+firing:
+  draft:
+    kinds: [cross]
+    source: {src: f4110, drawn: "from the front firebox through the two chambers to the chimney at the back", ledger: [
+        'hollyweird#3']}
+  atmosphere: {not_given: {kind: not-printed, says: no atmosphere is printed for the firing}}
+  time: {status: printed, page: p.117, printed: During a normal 60-hour firing, value: 60 h, ledger: ['hollyweird#237']}
+  events:
+    front-done:
+      says: the front chamber done, the back chamber firing on
+      source: {status: owner, owner: front-air-closed, ledger: ['hollyweird#349']}
+  targets:
+    front:
+      zone: chamber-1
+      cone: {src: p117-service, reason: '11-plus: at least 11', least: '11', basis: printed-range, series: not-stated,
+        ledger: ['hollyweird#238']}
+      hold: {src: p117-service, reason: in the front chamber, least: 35 h, most: 40 h, basis: printed-range, ledger: ['hollyweird#240']}
+    back:
+      zone: chamber-2
+      cone: {src: p117-service, reason: "11-plus in the back chamber too", least: '11', basis: printed-range, series: not-stated,
+        ledger: ['hollyweird#239']}
+      hold: {src: p117-service, reason: in the back chamber, least: 10 h, most: 15 h, basis: printed-range, ledger: ['hollyweird#241']}
+  settings:
+    chamber-1:
+      chamber: chamber-1
+      shelves:
+        length: {status: printed, page: p.116, figure: Fig 4-110, printed: 12X24, reading: uncertain, value: 24 in, ledger: [
+            'hollyweird#248']}
+        width: {status: printed, page: p.116, figure: Fig 4-110, printed: 12X24, reading: uncertain, value: 12 in, ledger: [
+            'hollyweird#247']}
+        thickness: {not_given: {kind: not-printed, says: 'the kiln shelves'' thickness isn''t printed in the text'}, ledger: ['hollyweird#253']}
+        material: {not_given: {kind: not-printed, says: 'the setting''s shelf material isn''t printed in the text'}, ledger: ['hollyweird#253']}
+        per_layer: {src: f4110, drawn: "four rows across, two 24 in shelves along, on the 55 in platform", value: 8, ledger: [
+            'hollyweird#249']}
+        layers: {not_given: {kind: not-printed, says: 'the setting''s number of shelf layers aren''t printed in the text'}, ledger: ['hollyweird#253']}
+        gap: {src: f4110s, reason: "13–17 px at the shelves' scale between the rows", least: 2.5 in, most: 3.5 in, ledger: [
+            'hollyweird#252']}
+      mass: {not_given: {kind: not-printed, says: "no mass of ware or setting is printed"}, ledger: ['hollyweird#254']}
+    chamber-2:
+      chamber: chamber-2
+      says: {src: f4110, drawn: "eight 12 × 24 in shelves on the second platform; five squarish ones, 16–21 in a side, behind
+          the 9 in grate, three across and two in the neck, one labelled 12X18", value: 'shelves on the second platform
+          and behind the 9 in grate', ledger: [hollyweird#299]}
+      shelves:
+        length: {status: printed, page: p.116, figure: Fig 4-110, printed: 12X24, reading: uncertain, value: 24 in, ledger: [
+            'hollyweird#248']}
+        width: {status: printed, page: p.116, figure: Fig 4-110, printed: 12X24, reading: uncertain, value: 12 in, ledger: [
+            'hollyweird#247']}
+        thickness: {not_given: {kind: not-printed, says: 'the kiln shelves'' thickness isn''t printed in the text'}, ledger: ['hollyweird#253']}
+        material: {not_given: {kind: not-printed, says: 'the setting''s shelf material isn''t printed in the text'}, ledger: ['hollyweird#253']}
+        per_layer: {src: f4110, drawn: "four rows across, two 24 in shelves along, on the second 55 in platform", value: 8, ledger: [
+            'hollyweird#249']}
+        layers: {not_given: {kind: not-printed, says: 'the setting''s number of shelf layers aren''t printed in the text'}, ledger: ['hollyweird#253']}
+      mass: {not_given: {kind: not-printed, says: "no mass of ware or setting is printed for the back chamber"}, ledger: [
+          'hollyweird#255']}
+  observations:
+    kind:
+      about: [chamber-1, chamber-2]
+      says: {status: printed, page: p.116, printed: In 1985 I built an anagama-derivative kiln, value: an anagama-derivative
+          kiln, ledger: ['hollyweird#2']}
+    grate-removal:
+      about: [firebox-1]
+      says: {status: printed, page: p.117, printed: 'Access to the chamber is through the firebox using the ash pit as a
+          walkway; therefore the grate bars are removed after every firing.', value: the grate bars are removed after every
+          firing, ledger: ['hollyweird#91']}
+    coals:
+      about: [firebox-1]
+      says: {status: printed, page: p.117, printed: 'During a normal 60-hour firing, the coals never have to be raked out of
+          the ash pit.', value: 'During a normal 60-hour firing, the coals never have to be raked out of the ash pit.', ledger: [
+          'hollyweird#92']}
+    flue-pots:
+      about: [flues-1-2]
+      says: {status: printed, page: p.116, printed: The large flue holes were also a place for stacking pots to obtain special
+          effects., value: The large flue holes were also a place for stacking pots to obtain special effects., ledger: ['hollyweird#192']}
+    service:
+      about: [roof-1, roof-2, wall-1-2]
+      says: {src: p117-service, value: 'over the last 25 years ... fired twice a year on average', ledger: ['hollyweird#242']}
+      duration: {src: p117-service, reason: "the hours at top temperature over the 25 years' firings: over 1500", least: 1500
+          h, ledger: ['hollyweird#243']}
+    cycles:
+      about: [roof-1, roof-2]
+      says: {status: printed, page: p.117, printed: with over 40 up-and-down cycles, value: over 40, ledger: ['hollyweird#244']}
+    condition:
+      about: [roof-1, roof-2, wall-1-2, flues-1-2]
+      says: {status: printed, page: p.117, printed: 'The K-26 LI castable has held up better than I expected with the surface
+          fused from intense heat and wood-ash deposits. The castable ceilings have their expansion cracks but are still
+          intact. The hard bricks have slagged, spalled and melted.', value: 'The K-26 LI castable has held up better than I
+          expected ... The hard bricks have slagged, spalled and melted.', ledger: ['hollyweird#245']}
+    retirement:
+      about: [wall-1-2, flues-1-2]
+      says: {status: printed, page: p.117, printed: 'The kiln''s eventual retirement will be precipitated by hard-brick failure
+          at the flue area and the resulting movement of the wall, which will cause the castable cracks to open wider.',
+        value: hard-brick failure at the flue area and the resulting movement of the wall, ledger: ['hollyweird#246']}
+  run_notes:
+    front-air-closed:
+      says: once the front chamber is done, some or all of the front air is closed to prevent cooling
+        too fast; report the result for each state, closed to open, and don't pick one (the
+        owner's instruction for the run, not a design value)
+      about: [front-air, grate-air]
+      source: {status: owner, owner: front-air-closed, ledger: ['hollyweird#350']}
+questions:
+  door-bricking: {ask: 'p.117 puts "One large inlet flue (15 x 18in.)" and "one stoke hole (9 x 13½in.)" in "the door
+      bricking", with air holes at grate level; the owner says the 15 × 18 in is an air inlet and "The air inlet holes are
+      in the doors." (1) Which door, the front firebox''s or the side door, and does the front door carry p.117''s stoke
+      hole too, or only the side door? (2) Which of 15 and 18 is the inlet''s height, and is it below the grate, across it
+      or above it? (3) Fig 4-110''s label "ASH PIT 15" ...": is the last word DEEP? (4) Is Fig 4-112''s light-framed
+      structure low in the front bricking the 15 × 18 in inlet?', read: "p.117 at native resolution; Fig 4-110's label; Fig
+      4-112 (zoom 4)", chooses: ['front-air.width#fifteen-wide', 'front-air.width#eighteen-wide', 'front-air.width#frame', 'variant:air-in-side-door'],
+    meanwhile: 'the inlet low in the front door, 15 wide and 18 tall, spanning the grate; the front stoke hole as the photos
+      scale it', record: 'oq-28, oq-106', findings: [g2-22, g2-adv-5, g2-29], ledger: ['hollyweird#256']}
+  steps: {ask: "Fig 4-110 prints an 18\" STEP at the wall's back face and a 6\" STEP at the 9 in grate. Which way does each
+      step, where is the second grate, and how high is the back chamber's floor against the front's?", read: 'Figs 4-108,
+      4-110, 4-111, 4-113, 4-114', meanwhile: "the back floor 0.5–8 in up on g2-26's sills; the second grate within 15–29 in
+      of the first chamber's floor; the 6 in step's way not taken", record: 'oq-107; the owner''s copy', findings: [g2-25, g2-26],
+    ledger: ['hollyweird#257']}
+  dome-height: {ask: "Confirm the front dome's springing (39–45 in) and its height (its outside top 36–51 in above the front
+      stoke hole's sill).", read: "Figs 4-109 and 4-112 against a brick's 9 in face; Fig 4-113's courses", meanwhile: 'the
+      rise the photos give, about 29 in', record: the owner's copy, findings: [g2-21], ledger: ['hollyweird#258']}
+  castable: {ask: "p.59 gives a cast dome 6 in 'For most castings covering [10?] to 12ft (3 to 3.6m) in diameter' and
+      4½ in 'For small [diameters?]'. Hollyweird's domes span 53 in across (the front 91 in long, the back 145 in): which
+      clause do they follow, and where does 'small' end?", chooses: ['roof-1.lining.layers[0].thickness#small', 'roof-1.lining.layers[0].thickness#most'],
+    meanwhile: "the small clause's 4½ in, assumed (B4-02; r2-f3)", record: oq-91}
+  chimney-section: {ask: "Fig 4-110 prints 15 X 24 in the throat at the chimney: which side runs across, and is it the
+      chimney's section or the throat's? The box is drawn 41–50 × 16–19 in, not to the label.", chooses: [chimney.sections.inside.width#printed-order,
+      chimney.sections.inside.width#drawn-order, chimney.sections.inside.width#drawn-box], meanwhile: none taken, record: the
+      owner's copy}
+  side-stoke: {ask: "The owner gives the side door's stoke hole as 9 × 13½ in: which side is its height?", chooses: [side-stoke.width#upright,
+      side-stoke.width#flat], meanwhile: "13½ upright, as Fig 4-111's white block stands, if it is this hole", record: the owner}
+  piers: {ask: "The piers between the three flues: about 10–11 in as the plan draws them, or 7–8 in as Fig 4-114 shows
+      them?", chooses: ['flues-1-2.pattern.pitch#plan', 'flues-1-2.pattern.pitch#photo'], meanwhile: none taken, record: the
+      owner's copy}
+variants:
+  air-in-side-door:
+    says: p.117's door bricking read as the side door's, its 15 × 18 in inlet in the side door
+    question: door-bricking
+    source: {src: p117-door, reason: "the paragraph read as the side-stoke firebox's: it follows p.116's on the main
+        side-stoke firebox, and Fig 4-110's only DOOR is that firebox's (g2-29)", findings: [g2-29], ledger: ['hollyweird#88']}
+    set:
+      front-air.in:
+        part: side-door
+        face: bricking
+        source: {src: p117-door, reason: "p.117's paragraph read as the side-stoke firebox's, whose door is the plan's only
+            DOOR (g2-29; g2-22's reading c)", findings: [g2-29], ledger: ['hollyweird#121']}
+      front-air.joins: [outside, firebox-2]
+      front-air.z:
+        from: floor-1
+        by: {not_given: {kind: not-printed, says: 'front air''s elevation offset on z isn''t printed in the text'}}
+  fig-4-114-front:
+    says: "Fig 4-114 read as the wall's front face, with fill on its floor: the back floor level with the front's, the back
+      dome springing 34–36 in over it"
+    question: steps
+    source: {src: f4114, drawn: "the wall between the chambers, if the photo shows its front face (the scaling's
+        alternative, which phase 1's two readers set aside, g2-26)", ledger: ['hollyweird#13']}
+    set:
+      floor-2.at: {from: floor-1, by: {status: drawing, page: p.117, figure: Fig 4-114, drawn: "the floor at the wall's
+            front face, level with the first chamber's", value: 0 in}}
+gaps:
+- what: the firing's stages (whether the two chambers are fired in turn)
+  kind: not-printed
+  source: {status: printed, page: p.117, printed: being held at cone 11-plus for 35 to 40 hours in the front chamber, reason: "the
+      pages give a 60 h firing and the two holds, no stages", ledger: ['hollyweird#351']}
+- what: the wood per firing
+  kind: not-printed
+  source: {status: printed, page: p.117, printed: During a normal 60-hour firing, reason: the pages give no wood, ledger: ['hollyweird#352']}
+- what: what the 9 in grate across the back chamber serves
+  kind: not-printed
+  says: "a 9\" GRATE drawn across the back chamber between the second and the back platforms; no door or text at it"
+  source: {status: printed, page: p.116, figure: Fig 4-110, printed: 9" GRATE, ledger: ['hollyweird#217']}
+not_modelled:
+- fact: "p.116's figure labels disagree: the labels under the figures make Fig 4-109 the photo of Olsen and Fig 4-110 the
+    plan; the caption list names Fig 4-109 the floor plan and Fig 4-110 Olsen in front of his kiln (its bold numbers are
+    smudged, but it runs in order from 4-108: B5-08 to B5-10's page citation)"
+  why: "the design cites the figures by the labels under them, as the owner's own reference to Fig 4-109 as the brick photo
+    does (11-17-26-inputs.md §8a); a figure's name has no field to hold the book's two"
+  limit: none
+  source: {status: printed, page: p.116, printed: 'Fig. 4-109: Hollyweird tube floor plan. Fig. 4-110: Frederick Olsen in
+      front of his kiln.', ledger: ['hollyweird#14', 'hollyweird#15']}
+- fact: "the wood's moisture as fired (12–25 %, wet basis), its net heating value oven-dry (17.6–19.31 MJ/kg) and its carbon,
+    hydrogen, oxygen and ash on the dry basis"
+  why: "research values, not the book's: properties nobody states come from a fuel library entry, cited, never copied into the
+    design (B1); no library entry for this wood is cited yet"
+  limit: none
+  source: {status: assumed, rule: {key: fuel-research, meets: 'a wood fired dry in a kiln shed; the values are the research''s ranges for it', on: [fuel]}, ledger: ['hollyweird#19', 'hollyweird#20', 'hollyweird#21', 'hollyweird#22', 'hollyweird#23',
+      'hollyweird#24']}
+- fact: "Fig 4-108's 8' along the front part, and where it meets the 12': the 8' spans the firebox, the first platform and
+    the 13 in wall (104 in by the printed lengths), its front end about mid-way along the dome's side; the split 102–106 in
+    from the front, at the side door's front end"
+  why: "the sketch's 8' doesn't carry the front chamber's length (g2-27): the design takes the plan's printed lengths, and the
+    split is the sketch's own"
+  limit: none
+  source: {status: printed, page: p.116, figure: Fig 4-108, printed: "8'", ledger: ['hollyweird#34', 'hollyweird#36']}
+- fact: "Fig 4-110's 15 X 24 read as the throat's section, where the label sits; the chimney's own section then not printed"
+  why: "the label's other reading, asked in the question chimney-section; the throat's section has no reading on the label of
+    its own, which side would run across not being printed either"
+  limit: none
+  source: {src: f4110, drawn: "the label sits in the throat, which scales 15–17½ × 26–31 in", ledger: ['hollyweird#67']}
+- fact: "the throat's straight part, 15–17½ in along x (163–179 in behind the wall), and its section 15–17½ × 26–31 in on
+    the plan's scales"
+  why: "the throat is one flue, neck and throat together (31–36 in), its width narrowing by stations; its straight part has
+    no length field of its own"
+  limit: format
+  probe: parts.Flue has one length
+  source: {src: f4110l, ledger: ['hollyweird#60']}
+- fact: "the wadding's two mixes, which wedge the grate bars tight (p.117)"
+  why: "the bars' spacers hold the shelves and the wadding in words (firebox-2.grate.bars.spacers); a wadding's mix has no
+    field"
+  limit: format
+  probe: parts.Bars.spacers is words
+  source: {status: printed, page: p.117, printed: 'wedged in tight using [a] wadding to prevent the bars from shifting', ledger: ['hollyweird#353']}
+- fact: "the 12\" STEP's arrow 40–43 in from the front, the arrowhead in the wall at 40"
+  why: "the design enters the step at the firebox line, the platform's front, where the pit ends; the label's arrow is the
+    drawing's, set beside it"
+  limit: none
+  source: {src: f4110l, ledger: ['hollyweird#98']}
+- fact: "the front stoke hole's frame, a thin light lintel and sill each about ¾–1 in, 10½–11½ in from the lintel's top to
+    the sill's bottom (Fig 4-109)"
+  why: "an opening's frame has no field (proud is how far it stands out)"
+  limit: format
+  probe: parts.Opening has no frame
+  source: {src: f4109s, ledger: ['hollyweird#112']}
+- fact: "the 15 × 18 in inlet's area, 270 in², either way round"
+  why: "worked from its two printed sides, which the design holds; an opening's area field holds a printed area"
+  limit: none
+  source: {src: p117-door, ledger: ['hollyweird#119']}
+- fact: "the inlet's reading (b): wholly below the grate in a 15 in pit, 15 in its height, if Fig 4-110's label reads ASH
+    PIT 15\" DEEP (g2-22)"
+  why: "a relation to the grate with no number of its own: the inlet's height holds the 15 reading (eighteen-wide) and the
+    question door-bricking asks where it sits (2)"
+  limit: none
+  source: {src: p117-door, findings: [g2-22], ledger: ['hollyweird#123']}
+- fact: "a metal hood hung from hooks over the front, its bottom 34–37½ in above the stoke hole's sill (Fig 4-109)"
+  why: "a hood over the front has no part kind"
+  limit: format
+  probe: parts has no hood
+  source: {src: f4109, drawn: the metal hood over the front, ledger: ['hollyweird#131']}
+- fact: "the front dome's inside crown, about 71½ in over the first chamber's floor (g2-21's 42½ + 29)"
+  why: "worked from the springline and the rise, which the design holds as their readings and bands"
+  limit: none
+  source: {status: inferred, evidence: [springline-1, roof-1.rise], reason: "the springline's 42½ in and the rise's 29 in", ledger: ['hollyweird#156']}
+- fact: "the back's top drawn 0.62–0.94 of the front's, allowing the perspective (Fig 4-108)"
+  why: "a relation between two values neither of which is given: kept here (A7)"
+  limit: format
+  probe: no field relates two roofs' crowns
+  source: {src: f4108, drawn: "the back's top lower than the front's", ledger: ['hollyweird#163']}
+- fact: "Fig 4-111's small bricked recess low in the side door's right jamb; Fig 4-115's arched stoking opening with a cast
+    crown block and two horn-like ornaments"
+  why: "neither is identified or sized"
+  limit: none
+  source: {status: drawing, page: p.117, figure: 'Figs 4-111, 4-115', drawn: "a bricked recess; an arched opening with
+      ornaments", ledger: ['hollyweird#174', 'hollyweird#175']}
+- fact: "the brick above the flues to the castable, 14½–15½ in (Fig 4-113) and 14–16 in (Fig 4-114)"
+  why: "a check between the springline and the flues' tops, both held: by the design's own values 12–23 in"
+  limit: none
+  source: {src: f4113s, ledger: ['hollyweird#188']}
+- fact: "what Fig 4-114's light slab across each flue is: a shelf set in the flue, or grate elements (g2-26 P1, 'probably
+    grate elements')"
+  why: "the second grate's slab reading holds its level; whether the slab is a shelf is a setting in a flue, which a setting,
+    a chamber's, can't hold"
+  limit: format
+  probe: firing.Setting is a chamber's
+  source: {src: f4114, drawn: a light slab across each flue, ledger: ['hollyweird#193', 'hollyweird#194']}
+- fact: "the 18\" and the 6\" steps' directions, not printed (Fig 4-110)"
+  why: "each is held as its stretch's or datum's readings, up and down, none taken; a direction not given has no field of its
+    own"
+  limit: format
+  probe: values.Reading has no relation field
+  source: {status: printed, page: p.116, figure: Fig 4-110, printed: 18" STEP; 6" STEP, ledger: ['hollyweird#214', 'hollyweird#216']}
+- fact: "five shelves behind the 9 in grate, three across and two in the neck, drawn about square 16–21 in a side, one
+    labelled 12X18 (faint)"
+  why: "a setting holds one shelf size: the back chamber's setting holds the second platform's 12 × 24 in"
+  limit: format
+  probe: firing.Setting has one shelves
+  source: {status: printed, page: p.116, figure: Fig 4-110, printed: 12X18, reading: uncertain, ledger: ['hollyweird#250',
+      'hollyweird#251']}
+- fact: "the front grate in the middle of the firebox (Fig 4-110)"
+  why: "its edges are entered centred on the firebox's centre line, positions the audit compares by number; the row's word
+    has no field of its own"
+  limit: format
+  probe: parts.Grate has no place word
+  source: {src: f4110, drawn: the grate drawn in the middle of the firebox, ledger: ['hollyweird#86']}

@@ -1,0 +1,488 @@
+# The author's kiln, the PNW hybrid cross-draft with a bricked door, in the design format of ADR
+# 0018: a user's design. Each value says whose it is: the owner's recorded answers (02-plan.md "The
+# first two users"; docs/kilns/pnw-hybrid-crossdraft.md "The author's answers (2026-10-30)";
+# 10-29-26.md, 10-30-26.md), the tool's proposals (status proposed, with the run that proposed them),
+# the tool's to find (solve), or not given. Re-entered from its ledger (ledgers/c4/
+# example-pnw-hybrid-crossdraft.tsv) with the review's g8-1 to g8-6. Comments are pointers only.
+schema: 2
+name: PNW hybrid cross-draft, cone 10, bricked door
+mode: user
+frame:
+  origin: on the centre line, at the inside face of the front wall (the door's), at the floor's top
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: the bricked door, with the burners firing through it
+  front_is: firing-end
+sources:
+  tool-size:
+    status: proposed
+    owner: tool-decides
+    run: 'the tool''s sizing for the owner''s first estimate, built and kept on 2026-10-30 and 2026-10-31:
+      28 × 60 in, 44 in to the springline, 45.2 cu ft'
+    reason: 'inside the owner''s "about 4 ft tall, 5 to 6 ft long" (2026-10-21)'
+  tool-lining:
+    status: proposed
+    owner: tool-decides
+    run: the tool's build-up of the owner's 8 in walls, built 2026-10-30
+  tool-arch:
+    status: proposed
+    run: the tool's 60° sprung arch over the 28 in span, built 2026-10-30
+  tool-layout:
+    status: proposed
+    run: 'the tool''s layout of the owner''s eight burners up the sides of the door, spaced evenly, built
+      2026-10-30: two columns of four, 9 in either side of the middle, the first port''s foot one 2½ in
+      course off the floor, then every three courses, 7½ in apart'
+  tool-setting:
+    status: proposed
+    owner: setting-estimate
+    run: 'the tool''s full stack from Olsen''s stacking guidance, built 2026-10-30: 12 × 24 × 1 in mullite
+      shelves (Olsen''s 20.5 lb shelf, pp.33–35), four a layer, 24 in across the 28 in and 12 in along (4 in
+      in front, 1 in between and at the back fit four in the 60 in: pp.142, 151, Fig 5-82)'
+  tool-electric:
+    status: proposed
+    run: 'the tool''s element design, built 2026-10-30: Kanthal APM wire in the left wall, 16 rows of groove'
+  tool-flue:
+    status: proposed
+    run: 'the tool''s cross-draft, built 2026-10-30: the exit flue at the back, opposite the burners'
+answers:
+  first-estimate: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'a chamber about
+      4 ft tall, 5 to 6 ft long and 28 in. wide inside, with 8 in. walls', kind: estimate}
+  site-width: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'The site limits the
+      outside width (about 44 in. plus the frame at 8 in. walls), so the inside width follows from the wall
+      build-up the tool picks.', kind: estimate}
+  tool-decides: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'The tool decides
+      the final sizes.', kind: instruction}
+  type: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'Type: cross-draft, cone
+      10, about 30 to 40 cu ft of stacking space.'}
+  stacking: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'about 30 to 40 cu ft
+      of stacking space', kind: estimate}
+  hybrid: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'Hybrid firing: 240 V
+      at 48 A (about 11.5 kW) of elements for the slow, sensitive early stages under a digital controller,
+      then propane for the rest.'}
+  costs: {record: '02-plan.md, The first two users §1', date: 2026-10-21, words: 'electricity at about $0.12/kWh,
+      propane at about $3.50/gal, firing down to about 20°F outside, and under $5,000 for materials', kind: estimate}
+  door-head: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'Door head: an arched brick head. The roof stays a cast sprung arch in the brick versions; the
+      dome comes with the castable version.'}
+  door-size: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'Door: 24 in wide × 40 in high, the sill at floor level.'}
+  burners-eight: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'Burners: eight, for slow flame movement at high volume.'}
+  burners-place: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'Burners: up the sides of the door, spaced evenly.'}
+  burner-rack: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'The burners fire through ports in the door, from a removable rack of welded steel.'}
+  spy-holes: {record: '10-30-26.md, round 4 item 6', date: 2026-10-30, words: 'the spy holes low between
+      them, the top one a course under the arched head (the user)'}
+  switch-over: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'Switch-over: at the start of reduction for shino, about cone 012 to 010.'}
+  fast: {record: '10-30-26.md, The author''s answers for the hybrid upgrade', date: 2026-10-30, words: 'in
+      fast firings the elements run with the burners the whole firing, through reduction too'}
+  supply-options: {record: '10-30-26.md, The author''s answers for the hybrid upgrade', date: 2026-10-30,
+    words: 'the gas supply is shown as every solution for the user to pick (cylinders at the coldest day,
+      tank sizes and their least fill, the warmest day the cylinders allow, each with its cost per firing)',
+    kind: instruction}
+  cylinders: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'Propane: more 100 lb cylinders, not a tank. The design adds cylinders to the manifold until the
+      cold-day check passes.', kind: instruction}
+  setting-estimate: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)',
+    date: 2026-10-30, words: 'Ware and shelves: estimate a full stack from Olsen''s stacking guidance, and
+      say so.', kind: instruction, about: [sources.tool-setting, firing.settings]}
+  ware-ratio: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: the ware weighs about 6 to 8 times the setting (shelves and posts), kind: estimate}
+  setting-editable: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: every part of the setting is the user's to change, kind: instruction}
+  budget: {record: 'docs/kilns/pnw-hybrid-crossdraft.md, The author''s answers (2026-10-30)', date: 2026-10-30,
+    words: 'Budget: $5,000 stays.'}
+  firing-time: {record: '02-plan.md, Status (2026-10-30, round 4 done)', date: 2026-10-30, words: 'the author''s
+      8–12 h (4–6 h when needed)'}
+  flue-ratio: {record: '10-29-26.md, the user''s guidance', date: 2026-10-29, words: 'A gas kiln''s inlet (burner
+      port) and outlet (exit flue) areas are about 1:1 (p.151, p.78, p.236, p.174)', kind: instruction}
+  gas-chimney: {record: '10-29-26.md, the user''s guidance', date: 2026-10-29, words: 'Forced draft, or bottled
+      or pressurized gas, needs a chimney only to a height that is safe for people', kind: instruction}
+datums:
+  floor: {axis: z, is: the floor's top, at: origin}
+  springline:
+    axis: z
+    is: the arch's springing on the side walls
+    at:
+      from: floor
+      by: {src: tool-size, reason: 'the tool''s springline: 44 in, the crown at 47¾ in with the 60° arch''s
+          3¾ in rise', value: 44 in}
+parts:
+  chamber:
+    kind: chamber
+    plan: {status: proposed, run: 'the tool''s box for a cross-draft with a sprung arch, built 2026-10-30',
+      value: rectangle}
+    length: {src: tool-size, value: 60 in}
+    width:
+      readings:
+      - {id: site, status: owner, owner: site-width, approx: true, reason: 'the site''s limit on the outside;
+          the inside follows from the wall build-up, 44 less the 8 in walls each side', value: 44 in, faces: outside,
+        taken: true}
+      - {id: inside, status: owner, owner: first-estimate, value: 28 in, faces: inside}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: 'what the kiln stands on, and how high, isn''t given (pnw-hybrid-crossdraft.md,
+            decision 4)'}
+        question: stand
+      lining:
+        layers:
+        - {material: {src: tool-lining, value: JM 26 insulating firebrick}, library: {src: tool-lining, value: ifb-jm26},
+          thickness: {src: tool-lining, value: 4.5 in}}
+        - {material: {src: tool-lining, value: K-23 insulating firebrick}, library: {src: tool-lining, value: ifb-k23},
+          thickness: {src: tool-lining, value: 2.5 in}}
+    walls:
+      all:
+        faces: [all]
+        thickness: {status: owner, owner: first-estimate, value: 8 in}
+        layers:
+        - {material: {src: tool-lining, value: JM 26 insulating firebrick}, library: {src: tool-lining, value: ifb-jm26},
+          thickness: {src: tool-lining, value: 4.5 in}}
+        - {material: {src: tool-lining, value: K-23 insulating firebrick}, library: {src: tool-lining, value: ifb-k23},
+          thickness: {src: tool-lining, value: 2.5 in}}
+        - {material: {src: tool-lining, value: 8 pcf ceramic fibre blanket}, library: {src: tool-lining, value: kaowool-blanket-8pcf},
+          thickness: {src: tool-lining, value: 1 in}}
+  roof:
+    kind: roof
+    over: [chamber]
+    form: {status: owner, owner: door-head, value: vault}
+    profile:
+      name: {status: owner, owner: door-head, reason: 'a cast sprung arch: a segment of a circle on its skewbacks',
+        value: circular-segment}
+      angle: {src: tool-arch, value: 60 degree}
+    spans: {src: tool-arch, reason: 'the arch springs from the side walls and runs front to back, so it puts
+        nothing on the door''s front wall', value: across}
+    springings:
+      left: {face: left, z: springline}
+      right: {face: right, z: springline}
+    rise:
+      src: tool-arch
+      reason: 'the tool''s 60° arch rule: its radius the span, its rise 0.134 × the span'
+      derive:
+        expr: w * (1 - sqrt(3) / 2)
+        inputs: {w: chamber.width}
+        rule: a 60° arch's rise is its span less half its span's √3
+    lining:
+      layers:
+      - material: {src: tool-lining, value: Kast-O-Lite 30 LI Plus}
+        library: {src: tool-lining, value: kast-o-lite-30-li-plus}
+        thickness:
+          not_given:
+            kind: undecided
+            says: 'the owner decided a cast sprung arch, no thickness; the tool''s first 3 in, neither the owner''s
+              nor sourced, is under Olsen''s least for a cast or rammed arch on a kiln over 9 cu ft, 4½ in (p.40,
+              g8-3)'
+            owner: door-head
+          findings: [g8-3]
+          question: roof-thickness
+        construction: {status: owner, owner: door-head, value: cast}
+        role: {src: tool-lining, reason: the cast layer is the arch's ring, value: ring}
+      - material: {src: tool-lining, value: 8 pcf ceramic fibre blanket}
+        library: {src: tool-lining, value: kaowool-blanket-8pcf}
+        thickness: {src: tool-lining, value: 2 in}
+        role: {src: tool-lining, reason: 'the blanket over the cast roof, insulation, is only a load on the ring',
+          value: load}
+  arch-frame:
+    kind: restraint
+    holds: [roof]
+    by: {status: proposed, run: 'the tool''s sprung-arch frame, built 2026-10-30: L4×4×5/16 posts and buttresses,
+        flat bar and two tie rods', value: steel-frame}
+    size:
+      not_given: {kind: undecided, says: 'the members'' sizes are the tool''s to work out from the arch''s thrust'}
+  door:
+    kind: opening
+    role: {status: owner, owner: door-size, value: door}
+    in:
+      part: chamber
+      face: front
+      source: {src: tool-flue, reason: 'the front end wall: the arch springs from the side walls, so the door
+          is in the end wall it puts nothing on'}
+    joins: [outside, chamber]
+    shape: {status: owner, owner: door-head, value: arched}
+    width: {status: owner, owner: door-size, value: 24 in}
+    height: {status: owner, owner: door-size, value: 40 in}
+    z_point: {status: owner, owner: door-size, value: foot}
+    z: {from: floor, by: {status: owner, owner: door-size, value: 0 in}}
+    closure: {status: proposed, run: 'the bricked-door version of the owner''s kiln, built 2026-10-30, beside
+        the car, budget lining and castable versions', reason: '"a car or a plain door" is the owner''s, open
+        on the budget (02-plan.md)', value: bricked}
+    head_ring:
+      layers:
+      - material: {status: owner, owner: door-head, value: arch brick}
+        thickness:
+          status: proposed
+          rule:
+            page: p.296
+            words: 'Arch thickness. The arch thickness depends greatly on the type of brick used – dense or insulating –
+              and the span to be covered. You can choose from 4½in. (11.5cm), 6¾in. (17cm) or 9in. (23cm) and over.'
+            condition: a brick arch, its thickness chosen by its brick and its span
+            meets: 'the owner''s door head is an arched brick head (2026-10-30); the tool proposes the thinnest of the
+              choices, 4½ in, the depth the owner''s to confirm (question ring)'
+            least: 4.5 in
+          reason: 'one 4½ in brick ring, as the castable version''s; the depth the owner''s to confirm (9 in of
+            wedges is the other standard)'
+          findings: [g8-1]
+          value: 4.5 in
+          question: ring
+  burners:
+    says: venturi burners on a removable rack of welded steel, firing through ports in the door
+    source: {status: owner, owner: burner-rack}
+    kind: burners
+    fires: chamber
+    type: {status: proposed, run: 'the library''s pick for the owner''s eight, the Ransome B3, a venturi burner
+        (2026-10-30)', reason: 'g8-2: the model is the library''s, not the owner''s', value: venturi}
+    count: {status: owner, owner: burners-eight, value: 8}
+    mount: {status: owner, owner: burner-rack, value: a removable rack of welded steel}
+    ports: [ports-left, ports-right]
+    fuel: propane
+    supply: cylinders
+  ports-left:
+    says: four ports up the door's left side, one course off the floor, then every three courses
+    source: {status: owner, owner: burners-place}
+    kind: opening
+    role: {status: owner, owner: burner-rack, value: burner-port}
+    in: {part: door, face: bricking}
+    joins: [outside, chamber]
+    count:
+      status: owner
+      owner: burners-place
+      derive:
+        expr: n / 2
+        inputs: {n: burners.count}
+        rule: the owner's eight, up the door's two sides
+    z_point: {src: tool-layout, reason: 'the ports placed by their feet, one course up, so the layout holds
+        whatever port the library picks', value: foot}
+    y: {from: origin, by: {src: tool-layout, value: 9 in}}
+    pattern:
+      type: row
+      axis: z
+      first: {from: floor, by: {src: tool-layout, value: 2.5 in}}
+      pitch: {src: tool-layout, value: 7.5 in}
+  ports-right:
+    says: four ports up the door's right side
+    source: {status: owner, owner: burners-place}
+    kind: opening
+    like: ports-left
+    mirror: y
+  spy-top:
+    says: the top spy hole, between the burner columns, a course under the arched head
+    source: {status: owner, owner: spy-holes, findings: [g8-5]}
+    kind: opening
+    role: {status: owner, owner: spy-holes, value: spy-hole}
+    in: {part: door, face: bricking}
+    joins: [outside, chamber]
+    count: {status: owner, owner: spy-holes, value: 1}
+    z_point: {status: owner, owner: spy-holes, value: head}
+    y: {from: origin, by: {status: owner, owner: spy-holes, value: 0 in}}
+    z:
+      from: floor
+      by:
+        status: owner
+        owner: spy-holes
+        derive:
+          expr: h - c
+          inputs:
+            h: door.height
+            c: {value: 2.5 in, status: proposed, run: 'the tool''s: one course of the door''s bricking, a standard
+                brick''s 2½ in (2026-10-30)'}
+          rule: one course under the head at the middle
+  spy-low:
+    says: the other spy holes, low between the burner columns
+    source: {status: owner, owner: spy-holes, findings: [g8-5]}
+    kind: opening
+    role: {status: owner, owner: spy-holes, value: spy-hole}
+    in: {part: door, face: bricking}
+    joins: [outside, chamber]
+    count:
+      not_given: {kind: undecided, says: '"the spy holes" (the owner): how many isn''t said'}
+      question: spy-holes
+    y: {from: origin, by: {status: owner, owner: spy-holes, value: 0 in}}
+  exit-flue:
+    says: the exit flue at the back, its area 1:1 with the burner ports'
+    kind: opening
+    role: {src: tool-flue, value: exit-flue}
+    in: {part: chamber, face: back, source: {src: tool-flue}}
+    joins: [chamber, chimney]
+    area:
+      solve:
+        rule: 'the exit flue''s area about 1:1 with the burner ports'' (Olsen p.151, p.236), the ports'' the
+          library''s'
+        page: 'p.151, p.236'
+        on: [burners.count]
+        owner: flue-ratio
+  chimney:
+    says: the chimney at the back, to the kiln's top for burners under pressure, then a hood and stack
+    kind: chimney
+    rises_from: exit-flue
+    stands: {src: tool-flue, reason: 'at the back, to the kiln''s top with a hood and stack for burners under
+        pressure (Olsen p.151)', value: beside}
+    height:
+      solve:
+        rule: 'as tall as the kiln or its top framework, then a hood and stack, for burners under pressure (Olsen
+          p.151)'
+        page: p.151
+        owner: gas-chimney
+  elements:
+    kind: elements
+    in:
+    - {part: chamber, face: left, source: {src: tool-electric}}
+    power:
+      status: derived
+      derive:
+        expr: v * i
+        inputs:
+          v: elements.supply.voltage
+          i: {value: 48 A, status: owner, owner: hybrid}
+        rule: the owner's 240 V at 48 A, single phase's V × A (the owner's "about 11.5 kW")
+    alloy: {src: tool-electric, value: kanthal-apm}
+    control: {status: owner, owner: hybrid, value: a digital controller}
+    supply:
+      voltage: {status: owner, owner: hybrid, value: 240 V}
+      phase:
+        status: inferred
+        evidence: [elements.power]
+        reason: 'the owner''s "240 V at 48 A (about 11.5 kW)" is V × A, single phase''s power; three phases
+          would give about 20 kW'
+        value: 1
+      breaker:
+        solve:
+          rule: 'NEC 210.20(A): a branch circuit''s overcurrent device at least 125 % of its continuous
+            load, on the owner''s 48 A (the owner gave 240 V and 48 A, not a breaker)'
+          on: [elements.power, elements.supply.voltage]
+          owner: hybrid
+    off_above: {status: proposed, run: 'the tool''s hand-over, the target''s temperature (2026-10-30)', same_as: firing.targets.hand-over.temperature}
+  propane:
+    says: the burners' gas, propane
+    kind: fuel
+    fuel: {status: owner, owner: hybrid, value: propane}
+    burns_in: [chamber]
+  cylinders:
+    says: 100 lb propane cylinders on a manifold
+    source: {status: owner, owner: cylinders}
+    kind: gas-supply
+    form: {status: owner, owner: cylinders, value: cylinders}
+    fuel: propane
+    count:
+      solve:
+        rule: add 100 lb cylinders until the cold-day check passes
+        until: the cold-day check passes, at the site's coldest
+        on: [site.coldest]
+        owner: cylinders
+    size: {status: owner, owner: cylinders, value: 100 lb}
+  shell:
+    kind: shell
+    covers: [chamber, roof]
+    finish: {status: proposed, run: 'the tool''s first estimate, 2026-10-21, the design''s choice', value: painted}
+firing:
+  draft:
+    kinds: [cross]
+    source: {status: owner, owner: type}
+  target_time: {status: owner, owner: firing-time, least: 8 h, most: 12 h, basis: owner-band}
+  stages:
+    electric:
+      brings_up: [chamber]
+      fires: [elements]
+      says: the elements alone, to the hand-over
+      source: {status: owner, owner: hybrid}
+    gas:
+      after: electric
+      brings_up: [chamber]
+      fires: [burners]
+      atmosphere: {status: owner, owner: switch-over, value: reduction}
+      says: the burners from the hand-over, in shino reduction
+      source: {status: owner, owner: switch-over}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: owner, owner: type, value: '10'}
+    hand-over:
+      zone: chamber
+      cone: {status: owner, owner: switch-over, least: '012', most: '010', basis: owner-band}
+      temperature: {status: proposed, run: 'the tool''s hand-over, set before the answer and kept inside
+          the owner''s cone 012–010 (2026-10-30)', reason: 'reduction from about 900 °C (Finkelnburg [S66]);
+          about 1580–1680 °F by Orton''s cones', value: 1650 °F}
+      during: electric
+      purpose: {status: owner, owner: switch-over, value: the elements off above it; reduction from it}
+  settings:
+    shelves:
+      chamber: chamber
+      says: {src: tool-setting, value: 'shelves only: no posts, as no source gives a post''s size or weight'}
+      shelves:
+        length: {src: tool-setting, value: 24 in}
+        width: {src: tool-setting, value: 12 in}
+        thickness: {src: tool-setting, value: 1 in}
+        material: {src: tool-setting, value: mullite}
+        per_layer: {src: tool-setting, value: 4}
+        layers:
+          status: assumed
+          owner: setting-estimate
+          reason: 'four layers, the tool''s full stack from Olsen''s stacking guidance at the owner''s instruction:
+            an estimate, said so'
+          value: 4
+      ware_ratio:
+        status: owner
+        owner: ware-ratio
+        least: 6
+        most: 8
+        nominal: 7
+        nominal_why: the middle of the owner's 6 to 8, the tool's
+        nominal_source: {status: proposed, run: 'the tool''s setting, 7 by default from the owner''s typical 6
+            to 8 (2026-10-30)'}
+        basis: owner-band
+      volume: {status: owner, owner: stacking, approx: true, least: 30 ft ** 3, most: 40 ft ** 3, basis: owner-band}
+      volume_is: {status: owner, owner: stacking, value: stacking}
+questions:
+  spy-holes: {ask: 'How many spy holes low between the burner columns?', record: the owner (the spy holes' answer
+      of 2026-10-30)}
+  roof-thickness: {ask: 'The cast arch''s thickness: the 2026-10-30 answers decided a cast sprung arch, no thickness;
+      Olsen gives at least 4½ in for a cast arch over 9 cu ft (p.40).', record: the owner (g8-3), findings: [
+      g8-3]}
+  ring: {ask: 'The door head''s brick ring, taken as one 4½ in ring; 9 in of wedges is the other standard.',
+    record: the owner (g8-1), findings: [g8-1]}
+  ambient: {ask: 'The site''s usual air temperature (the coldest, 20 °F, is the owner''s); the schema''s
+      70 °F applies meanwhile.', record: the owner (g8-4), findings: [g8-4]}
+  stand: {ask: 'The floor''s height above the ground, and what the kiln stands on (a stand, a slab, block).',
+    record: 'pnw-hybrid-crossdraft.md, decision 4'}
+variants:
+  fast:
+    says: in fast firings the elements run with the burners the whole firing, through reduction too (the
+      author, 2026-10-30)
+    source: {status: owner, owner: fast}
+    set:
+      firing.stages:
+        together:
+          brings_up: [chamber]
+          fires: [elements, burners]
+          says: the burners lit at the start with the elements on to the top
+          source: {status: owner, owner: fast}
+      firing.targets:
+        top:
+          zone: chamber
+          cone: {status: owner, owner: type, value: '10'}
+      elements.off_above:
+        not_given: {kind: none, says: in fast firings the elements stay on to the top}
+      firing.target_time: {status: owner, owner: firing-time, least: 4 h, most: 6 h, basis: owner-band}
+not_modelled:
+- fact: 'the gas supply shown as every solution for the user to pick: cylinders at the coldest day, tank sizes
+    and their least fill, the warmest day the cylinders allow, each with its cost per firing'
+  why: a report the tool makes beside its cylinder count, not a value of the kiln
+  limit: none
+  source: {status: owner, owner: supply-options}
+- fact: every part of the setting is the user's to change
+  why: 'a user design''s every value is the user''s to change; input marks a template''s, and this is no template'
+  limit: none
+  source: {status: owner, owner: setting-editable}
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'the site''s usual air temperature isn''t recorded; the owner''s to
+        give (the coldest, 20 °F, is the owner''s)', owner: costs}
+    findings: [g8-4]
+    question: ambient
+  coldest: {status: owner, owner: costs, value: 20 °F}
+  propane_price: {status: owner, owner: costs, value: 3.5 $ / gal}
+  electricity_price: {status: owner, owner: costs, value: 0.12 $ / kWh}
+  budget: {status: owner, owner: budget, value: 5000 $}

@@ -3,6 +3,7 @@ import {
   createClient,
   type Build,
   type Problem,
+  type Schemas,
   type Simulation,
   type SwitchOverChart,
 } from "@kilndesigner/api-client";
@@ -288,6 +289,100 @@ export function useReport(build: Build) {
         params: { path: { key: build.key } },
       });
       return data ?? fail(response, error);
+    },
+  });
+}
+
+export interface V2MissingField {
+  path: string;
+  reason: string;
+}
+
+export interface V2Step {
+  name: string;
+  value: string;
+  formula?: string | null;
+  inputs?: Record<string, string>;
+  reference?: string | null;
+  note?: string | null;
+}
+
+export interface V2Band {
+  lo: number | null;
+  hi: number | null;
+  nominal: number | null;
+}
+
+export interface V2StaticsReport {
+  kind: string;
+  stands: Record<string, boolean | null>;
+  all_stand: boolean | null;
+  numbers: Record<string, number>;
+  bands: Record<string, V2Band>;
+  units: Record<string, string>;
+  missing: V2MissingField[];
+  steps: V2Step[];
+}
+
+export interface V2HeatReport {
+  kind: string;
+  completed: boolean | null;
+  message: string;
+  numbers: Record<string, number>;
+  bands: Record<string, V2Band>;
+  units: Record<string, string>;
+  missing: V2MissingField[];
+  steps: V2Step[];
+}
+
+export interface V2Report {
+  id: string;
+  name: string;
+  mode: string;
+  statics: V2StaticsReport | null;
+  heat: V2HeatReport | null;
+  missing: V2MissingField[];
+  units: Record<string, string>;
+  steps: V2Step[];
+}
+
+export type V2ExampleSummary = Schemas["V2ExampleSummary"];
+export type V2ExampleDetail = Schemas["V2ExampleDetail"];
+export type V2CheckResponse = Schemas["V2CheckResponse"];
+export type V2DesignInput = { source: string } | { document: Record<string, unknown> };
+
+/** Reference kilns in ``examples/design2/`` (mode: reference). */
+export function useV2Examples() {
+  return useQuery({
+    queryKey: ["v2", "examples"],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error, response } = await api.GET("/api/v2/examples");
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** Fetch a reference kiln's YAML source from ``examples/design2/``. */
+export async function fetchV2Example(exampleId: string): Promise<V2ExampleDetail> {
+  const { data, error, response } = await api.GET("/api/v2/examples/{example_id}", {
+    params: { path: { example_id: exampleId } },
+  });
+  return data ?? fail(response, error);
+}
+
+/** Validate an ADR 0018 (design2) design and return its resolved summary. */
+export async function checkV2Design(input: V2DesignInput): Promise<V2CheckResponse> {
+  const { data, error, response } = await api.POST("/api/v2/check", { body: input });
+  return data ?? fail(response, error);
+}
+
+/** Validate an ADR 0018 (design2) design and run engine v2 statics and heat. */
+export function useV2Design() {
+  return useMutation({
+    mutationFn: async (input: V2DesignInput): Promise<V2Report> => {
+      const { data, error, response } = await api.POST("/api/v2/design", { body: input });
+      return data ? (data as unknown as V2Report) : fail(response, error);
     },
   });
 }

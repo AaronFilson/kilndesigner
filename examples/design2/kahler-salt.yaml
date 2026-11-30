@@ -1,0 +1,1111 @@
+# Nils and Herman Kähler's salt kiln, Næstved (Olsen, The Kiln Book, 4th ed., pp.136–137, Figs 5-17
+# to 5-21), in the design format of ADR 0018. Re-entered from its fact ledger
+# (ledgers/p3/kahler-salt.tsv), each value citing its row; the record's two conflicts entered as it
+# leaves them (the crown open, the front circles settled as spy holes). Comments are pointers only.
+schema: 2
+name: Kähler salt kiln, Næstved
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.136–137
+  figures: [Fig 5-17, Fig 5-18, Fig 5-19, Fig 5-20, Fig 5-21]
+  kiln: kahler-salt
+  built:
+    status: inferred
+    evidence: [lead-in]
+    reason: 'p.136''s text opens with the italic lead-in "Nils and Herman Kähler, Næstved, Denmark.", the names and
+      place printed letter for letter (Fig 5-21''s caption prints "Næstved, Denmark" too); nothing on p.136 says who
+      built or owns the kiln, so that they built it is inferred, not printed (B5-22)'
+    value: Nils and Herman Kähler, Næstved, Denmark
+    ledger: [kahler-salt#1]
+frame:
+  origin: On the chamber's centre line (y = 0), at the front wall's inside face (x = 0), at the floor
+    slab's top, the foot of Fig 5-18's 48" (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: The door's end (DOOR, Fig 5-18), where the exit flues open at the slab's front gap; nothing is
+    fired from an end (the burners are in the side walls), so the front is the loading end.
+  front_is: loading-end
+  book_names:
+  - book: Fig 5-17's left wall (LEFT BURNER POINTS (front)) and right wall (BURNER PORTS RIGHT BACK)
+    frame: left (+y) and right (−y), the front section seen from the door
+    view: from-front
+    source: {status: printed, page: p.136, figure: Fig 5-17, printed: 'Fig. 5-17 & 5-18: Front and side cross-sections',
+      reason: 'the front section, seen from the front; Fig 5-19 names the FRONT LEFT and RIGHT BACK burners
+        alike (g6-23)', findings: [g6-23], ledger: [kahler-salt#3]}
+  - book: Fig 5-18's left (DOOR, SPY AND DRAW HOLES) and right (the back wall and the channel behind it)
+    frame: front (the door) and back
+    view: from-right
+    source: {status: drawing, page: p.136, figure: Fig 5-18, drawn: 'the DOOR at the figure''s left, the back
+        wall with its collection flue channels at its right (B4-50)', ledger: [kahler-salt#2, kahler-salt#139]}
+sources:
+  lead-in:
+    status: printed
+    page: p.136
+    printed: Nils and Herman Kähler, Næstved, Denmark.
+    reason: the italic lead-in that opens p.136's text, before "The Kähler salt kiln has a 16cu. ft (0.45cu. m)
+      stacking space."
+  fig-5-17-d:
+    status: drawing
+    page: p.136
+    figure: Fig 5-17
+    drawn: 'the front cross-section: the side walls, the arch, the burner ports, the exit flues over the
+      channels'
+  fig-5-18-d:
+    status: drawing
+    page: p.136
+    figure: Fig 5-18
+    drawn: 'the side cross-section: the door, the slab over the channels, the back wall and the flue behind
+      it'
+  fig-5-19-d:
+    status: drawing
+    page: p.136
+    figure: Fig 5-19
+    drawn: the burners' plan and their flame, the exit flue at the front
+  fig-5-20:
+    status: drawing
+    page: p.136
+    figure: Fig 5-20
+    drawn: 'the photo: the kiln stacked, ready to fire, seen through the doorway'
+  fig-5-21:
+    status: drawing
+    page: p.136
+    figure: Fig 5-21
+    drawn: 'the photo: the kiln''s exterior construction, its steel-cased door'
+  fig-5-17-s:
+    status: scaled
+    page: p.136
+    figure: Fig 5-17
+    against: chamber.width
+  fig-5-18-s:
+    status: scaled
+    page: p.136
+    figure: Fig 5-18
+    against: chamber.length
+  behind-back-wall:
+    status: drawing
+    page: p.136
+    figure: Fig 5-18
+    drawn: 'front to back at the top right: the chamber''s back inner face, the hatched back wall, a clear
+      vertical channel, an outer shell; the channel is the flue, rising where the collection channels from
+      under the floor turn up, and the chimney''s walls are drawn as blocks over the back wall and the shell
+      (g6-adv-50)'
+    findings: [g6-adv-50]
+  port-size:
+    status: scaled
+    page: p.136
+    figure: 'Figs 5-17, 5-18'
+    against: [chamber.length, chamber.width]
+    reason: 'Fig 5-18''s back pair 1.8–2.3 in across and 3.1–3.3 in tall (its front pair are labelled SPY
+      HOLES), Fig 5-17''s bands 2.4–3.9 in tall; p.173''s ports are usually 2 to 3 in, a trifle over the
+      burner tip (g6-adv-51)'
+    findings: [g6-adv-51]
+  back-circles:
+    status: scaled
+    page: p.136
+    figure: Fig 5-18
+    against: chamber.length
+    reason: 'the right (back) ports'' place rests on Fig 5-18''s back pair of circles, the right-back burners''
+      (g6-adv-51)'
+    findings: [g6-adv-51]
+  spy-48:
+    status: scaled
+    page: p.136
+    figure: Fig 5-18
+    against: roof.z_crown.by#fig-5-18
+    spread: 'the figure''s own: its burners read 3–7 in off their printed heights; the horizontal 36" and 4½"
+      give 6½–29 in'
+    reason: 'the holes'' centres on the printed 48", floor to crown (g6-24)'
+    findings: [g6-24]
+  spy-step-a:
+    status: scaled
+    page: p.136
+    figure: Fig 5-18
+    against: [roof.z_crown.by#fig-5-18, front-outer]
+    spread: ±1½ in, the figure's spread understated (g6-24)
+    reason: 'the first scaling, on the printed 48" and 4½", which g6-24 keeps with the owner''s question'
+    findings: [g6-24]
+  jm28:
+    status: assumed
+    rule: {key: p136-salt, meets: 'the kiln''s brick is high-alumina insulating brick (p.136); the library''s high-alumina IFB is JM-28', on: [firing.additions.salt]}
+    reason: 'the library material computed with for the book''s high-alumina insulating brick: JM-28 at 59–67 %
+      alumina, the 67 printed (Table 1-4) and the 59.00 JM 28''s only by the title''s order, Table 1-4A heading
+      no columns; the two tables disagree for JM-28 (Al₂O₃ 67 against 59.00, SiO₂ 30.5 against 39.00) (B5-03)'
+  damper-bar:
+    status: drawing
+    page: p.136
+    figure: Fig 5-18
+    drawn: 'a dark bar through the outer back shell into the collection flue channel, low down, its label clipped
+      by the scan''s page curl'
+    reason: 'the label read DAMPER by the owner in the printed copy (2026-11-27, P5-p3-04)'
+answers:
+  s7-band: {record: 11-17-26-inputs.md §7, date: 2026-11-17, words: 'Neither kiln gives a burner rating: use
+      a band.', kind: instruction}
+  damper: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (kahler-salt; P5-p3-04)',
+    date: 2026-11-27, words: 'Yes, it reads DAMPER (read in the printed copy)'}
+  gas: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (olsen-kit-16, -50, -100; P5-c3a-20)',
+    date: 2026-11-27, words: 'it does not matter, they work on anything. The customer decides. There is a whole chapter
+      on firing systems, and there is info on butane and producer gas too. Any gas will work.'}
+rules:
+  p128-salt:
+    page: 'p.128'
+    words: 'Salting should begin when maximum temperature (cone 9-10) is reached.'
+    condition: 'a salt kiln, salted at its maximum temperature'
+    least: '9'
+    most: '10'
+  p136-salt:
+    page: 'p.136'
+    words: 'high-alumina insulation refractories in order to withstand the slagging action of the salt'
+    condition: 'the salt kiln''s refractories, which the salt slags'
+  p173-ports:
+    page: 'p.173'
+    words: 'when using hard bricks or IFBs for side-firing, the portholes should be 4½in. wide by 5in. tall for a single burner'
+    condition: 'a side-fired kiln''s portholes, one burner each'
+  p25-rise:
+    page: 'p.25, p.51'
+    words: '[The most commonly] used skewback assemblies for building kilns (from 10 [to 100 cubic] feet in size) are assemblies that give a rise to the arch of 1-½ [inches] per foot of span (p.25); Because a standard featheredge can be used as the skewback, the minimum rise for an arch is usually 1½in. (3.8cm) per foot of span (p.51)'
+    condition: 'a sprung arch on skewbacks, in a kiln of 10 to 100 cubic feet'
+  p25-skewback:
+    page: 'p.25'
+    figure: 'Fig 1-11'
+    words: 'To make this assembly, a standard featheredge is [used]. [Thus] for a 4[½]in. (11.5cm) thick arch with a rise of 1½in. (3.8cm) per [foot] (30cm) of span, the skewback consists of one 9 x 4½ x 2in. (23 x 11.5 [x 5cm]) [brick] series and one 9in. (23cm) featheredge 2½in. (6.3cm) series ([Fig.] 1-11).'
+    condition: 'a sprung arch on a featheredge skewback, rising 1½ in a foot of span'
+datums:
+  floor:
+    axis: z
+    is: the floor slab's top (FLOOR, Fig 5-18), the 48" arrow's foot
+    at: origin
+    source: {src: fig-5-18-d, reason: the 48" runs up from the floor slab's top (g6-20), findings: [g6-20], ledger: ['kahler-salt#187']}
+  springline:
+    axis: z
+    is: the arch's springing on the side walls (Fig 5-18's dashed ARCH LINE)
+    at:
+      from: floor
+      by:
+        reason: the crown less the arch's rise, on each reading of the crown
+        findings: [g6-20]
+        derive:
+          expr: c - r
+          inputs: {c: roof.z_crown.by, r: roof.rise}
+        ledger: [kahler-salt#55]
+    source: {src: fig-5-18-d, reason: 'the dashed ARCH LINE, drawn 3.7–4.0 in under the roof''s inside line
+        at the 48" arrow (g6-20)', findings: [g6-20], ledger: ['kahler-salt#188']}
+  front-outer:
+    axis: x
+    is: the front wall's outer face, where Fig 5-18's 40½" starts (the door's inner face)
+    at:
+      from: chamber.back
+      by: {status: printed, page: p.136, figure: Fig 5-18, printed: 40½", findings: [g6-22], value: -40.5 in,
+        ledger: [kahler-salt#10]}
+    source: {src: fig-5-18-d, reason: 'the 40½" runs from the front wall''s outer face to the back wall''s
+        inside face: the 36 in plus the 4½ in front wall (g6-22)', findings: [g6-22, g6-25], ledger: ['kahler-salt#189']}
+  slab-front:
+    axis: x
+    is: the floor slab's front end, a printed 4½ in short of the front wall's inside face
+    at:
+      from: chamber.front
+      by: {status: printed, page: p.136, figure: Fig 5-18, printed: 4½", findings: [g6-21], value: 4.5 in,
+        ledger: [kahler-salt#17]}
+    source: {src: fig-5-18-d, reason: the slab stops short of the front wall only; its back end joins the
+        back wall (g6-21), findings: [g6-21], ledger: ['kahler-salt#190']}
+  stack-foot:
+    axis: z
+    is: the chimney stack's foot, its walls drawn as blocks over the back wall and the shell above the roof
+    at:
+      from: floor
+      by:
+        not_given: {kind: not-printed, says: 'drawn above the roof, not sized (g6-adv-50, g6-adv-52)'}
+        findings: [g6-adv-52]
+        ledger: [kahler-salt#48]
+    source: {src: behind-back-wall, reason: 'the chimney''s walls drawn over the back wall and the shell (g6-adv-50)', ledger: ['kahler-salt#191']}
+parts:
+  chamber:
+    says: a small downdraft salt chamber of high-alumina insulating brick, side-fired by four burners
+    source: {status: printed, page: p.136, printed: DOWNDRAFT SALT KILN (SIDE-FIRED GAS), ledger: [kahler-salt#5]}
+    kind: chamber
+    plan: {src: fig-5-17-d, figure: 'Figs 5-17, 5-18', reason: drawn square-cornered in both sections, value: rectangle,
+      ledger: [kahler-salt#6]}
+    length: {status: printed, page: p.136, figure: Fig 5-18, printed: 36", faces: inside, reason: 'wall to
+        wall; the 40½" less the 4½" front wall (g6-22)', findings: [g6-22], value: 36 in, ledger: [kahler-salt#9]}
+    width: {status: printed, page: p.136, figure: Fig 5-17, printed: 30", faces: inside, reason: wall to wall,
+      value: 30 in, ledger: [kahler-salt#7]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        slab:
+          x_from: slab-front
+          z: floor
+          z_end: floor
+          says: the slab, carried on piers between the channels, its back end joined to the back wall
+          source: {src: fig-5-18-d, reason: 'the slab''s top, level from a printed 4½ in short of the front
+              wall to the back wall, its back end joining it (g6-21)', findings: [g6-21], ledger: [kahler-salt#18]}
+      surface: {src: fig-5-18-d, reason: 'the slab stops short of the front wall, the gas passing down round its
+          front edge into the channels (g6-21)', findings: [g6-21], value: slab-clear, ledger: [kahler-salt#151]}
+      below: {src: fig-5-18-d, reason: the collection flue channels run under the slab (g6-21), findings: [
+          g6-21], value: channels, ledger: [kahler-salt#22]}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: 'the slab''s thickness and material aren''t printed: Fig 5-18
+              draws it hatched, unsized'}
+          ledger: [kahler-salt#20, kahler-salt#21]
+      supports:
+        form: {src: fig-5-17-d, reason: 'two piers between the three channels carry the slab (g6-21)', findings: [
+            g6-21], value: piers, ledger: [kahler-salt#150]}
+        spans: {src: fig-5-18-d, reason: 'the piers run front to back between the channels, under the slab
+            (g6-21)', findings: [g6-21], value: along, ledger: [kahler-salt#152]}
+        count: {src: fig-5-17-d, reason: 'two piers 2.3–2.4 in wide, between the three channels (g6-21)', findings: [
+            g6-21], value: 2, ledger: [kahler-salt#149]}
+        width: {src: fig-5-17-s, spread: 'the record''s own: 2.3–2.4 in (g6-21)', findings: [g6-21], least: 2.3
+            in, most: 2.4 in, ledger: [kahler-salt#36]}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor, source: {src: fig-5-17-d, reason: the side walls stand from the floor slab's level, ledger: [kahler-salt#181]}}
+        z_to: {from: springline, source: {src: fig-5-17-d, reason: 'the side walls rise to the arch''s springing,
+              its skewbacks on them', ledger: [kahler-salt#183]}}
+        layers:
+        - material: {status: printed, page: p.136, printed: high-alumina insulation refractories, reason: 'p.136:
+              to withstand the slagging action of the salt; Fig 5-17: All light-weight insulation, High Al2O3
+              bricks', value: high-alumina insulation refractories, ledger: [kahler-salt#13]}
+          library: {src: jm28, value: ifb-jm28, ledger: [kahler-salt#14]}
+          thickness:
+            readings:
+            - {id: note, status: printed, page: p.136, figure: Fig 5-17, printed: All walls 7½" thick, value: 7.5
+                in, taken: true, ledger: [kahler-salt#12]}
+            - id: outside
+              reason: half the printed outside 45" less the printed inside 30" (Fig 5-17)
+              derive:
+                expr: (o - w) / 2
+                inputs:
+                  o: {value: 45 in, status: printed, page: p.136, figure: Fig 5-17, printed: 45", ledger: [kahler-salt#8]}
+                  w: chamber.width
+      back:
+        faces: [back]
+        z_from: {from: floor, source: {src: fig-5-18-d, reason: 'the back wall stands from the slab''s level, the
+              slab joining it', ledger: [kahler-salt#181]}}
+        z_to:
+          not_given: {kind: drawn-unsized, says: 'the back wall rises under the arch''s end; its top isn''t sized'}
+          source: {src: fig-5-18-d}
+        layers:
+        - material: {status: printed, page: p.136, printed: high-alumina insulation refractories, reason: 'p.136:
+              to withstand the slagging action of the salt', value: high-alumina insulation refractories, ledger: [kahler-salt#13]}
+          library: {src: jm28, value: ifb-jm28, ledger: [kahler-salt#14]}
+          thickness: {status: printed, page: p.136, figure: Fig 5-17, printed: All walls 7½" thick, value: 7.5
+              in, ledger: [kahler-salt#12]}
+      front:
+        faces: [front]
+        z_from: {from: floor, source: {src: fig-5-18-d, reason: the front wall stands from the floor round the
+              doorway, ledger: [kahler-salt#181]}}
+        z_to:
+          not_given: {kind: drawn-unsized, says: 'the front wall rises under the arch''s end; its top isn''t sized'}
+          source: {src: fig-5-18-d}
+        layers:
+        - material: {status: printed, page: p.136, printed: high-alumina insulation refractories, reason: 'p.136:
+              to withstand the slagging action of the salt', value: high-alumina insulation refractories, ledger: [kahler-salt#13]}
+          library: {src: jm28, value: ifb-jm28, ledger: [kahler-salt#14]}
+          thickness:
+            reason: '40½" less 36" (Fig 5-18); Fig 5-17''s "All walls 7½" thick" sits on the front section,
+              which shows the side walls (g6-22)'
+            findings: [g6-22]
+            derive:
+              expr: f - o
+              inputs: {f: chamber.front, o: front-outer}
+            ledger: [kahler-salt#11]
+    holds: {status: printed, page: p.136, printed: 16cu. ft (0.45cu. m) stacking space, value: ware, ledger: [
+        kahler-salt#5]}
+  roof:
+    says: a sprung arch across the chamber, closed
+    source: {src: fig-5-17-d, figure: 'Figs 5-17, 5-18', reason: 'the arch band runs unbroken under the chimney:
+        nothing opens through it (g6-adv-50)', findings: [g6-adv-50], ledger: [kahler-salt#42]}
+    kind: roof
+    over: [chamber]
+    form: {src: fig-5-17-d, figure: 'Figs 5-17, 5-18', reason: a sprung arch in both sections, value: vault,
+      ledger: [kahler-salt#49]}
+    profile:
+      name: {src: fig-5-17-d, reason: 'a sprung arch on skewbacks, a segment of a circle', value: circular-segment,
+        ledger: [kahler-salt#51]}
+    spans: {src: fig-5-17-d, reason: the front section draws the arch springing from the side walls, value: across,
+      ledger: [kahler-salt#50]}
+    springings:
+      left:
+        face: left
+        z: {from: springline, source: {src: fig-5-18-d, reason: 'the dashed ARCH LINE (g6-20)', findings: [g6-20], ledger: [kahler-salt#183]}}
+        source: {src: fig-5-17-d, reason: the arch springs from the left side wall, ledger: ['kahler-salt#192']}
+      right:
+        face: right
+        z: {from: springline, source: {src: fig-5-18-d, reason: 'the dashed ARCH LINE (g6-20)', findings: [g6-20], ledger: [kahler-salt#183]}}
+        source: {src: fig-5-17-d, reason: the arch springs from the right side wall, ledger: ['kahler-salt#193']}
+    rise:
+      readings:
+      - id: rule
+        status: assumed
+        rule: {key: p25-rise, meets: 'a sprung arch on skewbacks over the 30 in span (Fig 5-17), the kiln''s 16 cu ft stacking space (p.136) inside p.25''s 10 to 100 cubic feet', on: [roof, firing.settings.ware.volume]}
+        reason: '1½ in a foot over the 30 in span. p.25''s value and every word outside the brackets, and p.51''s
+          sentence, are read on the scan (B5-01, B5-04); the bracketed words lie in the gutter''s smear and rest on
+          the owner''s reading in the book (kiln-reference.md §1, 2026-10-29), which their shapes fit'
+        findings: [g6-20]
+        value: 3.75 in
+        taken: true
+        ledger: [kahler-salt#58]
+      - {id: fig-5-18, status: scaled, page: p.136, figure: Fig 5-18, against: roof.z_crown.by#fig-5-18, reason: 'the
+          dashed ARCH LINE under the roof''s inside line at the 48" arrow: 12.4–13.4 pt (g6-20)', findings: [
+          g6-20], least: 3.7 in, most: 4 in, ledger: [kahler-salt#57]}
+      - id: fig-5-17
+        status: scaled
+        page: p.136
+        figure: Fig 5-17
+        against: chamber.width
+        reason: 'the arch''s rise drawn on Fig 5-17, about 1.4 in per foot over the 30 in span (g6-20)'
+        findings: [g6-20]
+        derive:
+          expr: k * w
+          inputs:
+            k: {value: 1.4 in/ft, src: fig-5-17-s, reason: 'the rise per foot of span as drawn (g6-20)', ledger: [
+                kahler-salt#59]}
+            w: chamber.width
+    z_crown:
+      from: floor
+      by:
+        readings:
+        - {id: fig-5-18, status: printed, page: p.136, figure: Fig 5-18, printed: 48", reason: 'the 48" runs from
+            the slab''s top to the roof''s inside line, the crown in this side section (g6-20); the 16 cu ft
+            stacking then nominal', findings: [g6-20], value: 48 in, ledger: [kahler-salt#53]}
+        - {id: fig-5-17, status: scaled, page: p.136, figure: Fig 5-17, against: [port-left-top.z, port-left-middle.z,
+            port-right-top.z, port-right-bottom.z], reason: 'Fig 5-17''s arch springs about 48–53 in up on its
+            own port heights, its crown 52–58 in; the printed 16 cu ft, 24 × 24 × 48 in, fits only an arch springing
+            at 48 in or more (g6-20)', findings: [g6-20], least: 52 in, most: 58 in, ledger: [kahler-salt#54]}
+        question: crown
+    lining:
+      layers:
+      - material:
+          status: assumed
+          rule: {key: p136-salt, meets: 'the arch lines the salted chamber, as the walls do', on: [firing.additions.salt]}
+          reason: the roof's brick isn't named; the kiln's refractories against the salt are high-alumina
+          value: high-alumina insulation refractories
+          ledger: [kahler-salt#62]
+        library: {src: jm28, value: ifb-jm28, ledger: [kahler-salt#153]}
+        thickness:
+          readings:
+          - id: rule
+            status: assumed
+            rule: {key: p25-skewback, meets: 'a sprung arch on skewbacks (Fig 5-17) rising 1½ in a foot of span, as the rise''s rule takes it: the assembly p.25 gives that arch with', on: [roof, roof.rise]}
+            reason: 'the arch p.25 gives with "this assembly", the 1½ in a foot one, not the commonest skewbacks''
+              arch; the 9in. (23cm) arch takes another assembly, at 2 5/16in. (5.9cm) per foot (Fig 1-12) (B5-02)'
+            value: 4.5 in
+            taken: true
+            ledger: [kahler-salt#60]
+          - {id: drawn, status: scaled, page: p.136, figure: Fig 5-17, against: port-left-top.z, spread: 'about:
+              read off Fig 5-17''s vertical scale, which isn''t one scale', reason: the ring drawn about 5 in at
+              the crown, value: 5 in, ledger: [kahler-salt#61]}
+  holds-arch:
+    says: the steel frame the photo shows round the kiln, holding the arch
+    source: {src: fig-5-21, reason: 'the exterior construction: steel framing round the steel-cased door', ledger: [kahler-salt#63]}
+    kind: restraint
+    holds: [roof]
+    by: {src: fig-5-21, reason: steel framing in the photo, value: steel-frame, ledger: [kahler-salt#63]}
+    size:
+      not_given: {kind: not-printed, says: the frame's members aren't printed}
+      ledger: [kahler-salt#64]
+  door:
+    says: the doorway in the front wall, closed by a steel-cased door standing proud of the wall
+    source: {status: printed, page: p.136, figure: Fig 5-18, printed: DOOR, reason: 'drawn at the front (Fig
+        5-18), its steel casing in the photo (Fig 5-21)', ledger: [kahler-salt#65]}
+    kind: opening
+    role: {status: printed, page: p.136, figure: Fig 5-18, printed: DOOR, value: door, ledger: [kahler-salt#154]}
+    in: {part: chamber, face: front, source: {src: fig-5-18-d, reason: the doorway is drawn through the front
+          wall (g6-22), findings: [g6-22], ledger: ['kahler-salt#194']}}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: drawn-unsized, says: Fig 5-20's photo shows the doorway; no figure draws its outline,
+        page: p.136, figure: Fig 5-20}
+    width:
+      not_given: {kind: drawn-unsized, says: 'its width isn''t drawn (g6-22); Fig 5-20''s photo shows the doorway
+          near the chamber''s width', page: p.136, figure: Fig 5-20}
+      findings: [g6-22]
+      ledger: [kahler-salt#74]
+    height:
+      src: fig-5-18-d
+      reason: 'Fig 5-18 draws the doorway from the floor to about the ARCH LINE (g6-22): its head there'
+      findings: [g6-22]
+      faces: clear
+      derive:
+        expr: s - f
+        inputs: {s: springline, f: floor}
+      ledger: [kahler-salt#73]
+    count: {src: fig-5-18-d, reason: one doorway drawn, value: 1, ledger: [kahler-salt#155]}
+    z_point: {src: fig-5-18-d, reason: Fig 5-18 draws the doorway from the floor, findings: [g6-22], value: foot, ledger: [kahler-salt#156]}
+    y:
+      not_given: {kind: drawn-unsized, says: 'the door''s place across the front isn''t drawn: its width isn''t,
+          and that it is centred on the chamber isn''t given (B4-52)'}
+      source: {src: fig-5-21, reason: 'the photo shows the door, not where it stands across the chamber (B4-52)',
+        ledger: [kahler-salt#144]}
+    z: {from: floor, source: {src: fig-5-18-d, reason: Fig 5-18 draws the doorway from the floor, findings: [g6-22],
+        ledger: [kahler-salt#72]}}
+    proud: {status: printed, page: p.136, figure: Fig 5-18, printed: 4½", reason: 'the 4½" at the figure''s foot
+        runs from the door''s outer face to the front wall''s outer face: the door stands proud of the wall
+        (g6-22)', findings: [g6-22], value: 4.5 in, ledger: [kahler-salt#67]}
+    closure:
+      not_given: {kind: not-drawn, says: 'Fig 5-21''s photo shows a steel-cased door held by four lever clamps,
+          two each side, with two grab handles; no hinge, hanger or track can be seen, and the text and captions
+          say nothing of how it is mounted (B4-53)', page: p.136, figure: Fig 5-21}
+      ledger: [kahler-salt#70, kahler-salt#71]
+    leaf:
+      layers:
+      - material:
+          status: assumed
+          rule: {key: p136-salt, meets: 'the door''s inner face closes the salted chamber, as the walls do', on: [firing.additions.salt]}
+          reason: 'the door''s material isn''t printed (g6-22); the kiln''s refractories against the salt are
+            high-alumina'
+          findings: [g6-22]
+          value: high-alumina insulation refractories
+          ledger: [kahler-salt#68]
+        library: {src: jm28, value: ifb-jm28, ledger: [kahler-salt#157]}
+        thickness: {status: printed, page: p.136, figure: Fig 5-18, printed: 4½", reason: 'the 4½" at the figure''s
+            foot, between the door''s outer face and the front wall''s outer face (g6-22)', findings: [g6-22],
+          value: 4.5 in, ledger: [kahler-salt#66]}
+    field_sources: {"joins": {"status": "printed", "page": "p.136", "figure": "Fig 5-18", "printed": "DOOR", "ledger": ["kahler-salt#202"]}}
+  spy-low:
+    says: the lowest of the three spy and draw holes down the door's centre
+    source: {status: printed, page: p.136, figure: 'Figs 5-18, 5-21', printed: SPY AND DRAW HOLES, reason: 'three
+        leaders in Fig 5-18; three holes down the door in the photo (Fig 5-21)', ledger: [kahler-salt#76]}
+    kind: opening
+    role: {status: printed, page: p.136, figure: Fig 5-18, printed: SPY AND DRAW HOLES, value: spy-hole, ledger: [kahler-salt#158]}
+    in: {part: door, face: leaf, source: {src: fig-5-18-d, reason: drawn through the door in the front wall's
+          doorway, ledger: ['kahler-salt#195']}, field_sources: {face: {src: fig-5-21, reason: 'three holes down the steel-cased door, through its
+            leaf (g6-22)', findings: [g6-22], ledger: [kahler-salt#186]}}}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-drawn, says: Fig 5-18 cuts them in section; their outline isn't drawn}
+    width:
+      not_given: {kind: not-drawn, says: the section shows only their height}
+      ledger: [kahler-salt#85]
+    height: {src: fig-5-18-s, spread: 'drawn 1½ in high, ±½ in', faces: clear, value: 1.5 in, ledger: [kahler-salt#84]}
+    count: {src: fig-5-18-d, reason: the lowest of the three, value: 1, ledger: [kahler-salt#159]}
+    z_point: {src: fig-5-18-d, reason: 'the record reads the holes'' centres over the floor slab''s top (g6-24)',
+      findings: [g6-24], value: centre, ledger: [kahler-salt#77]}
+    y:
+      from: door.y
+      by: {src: fig-5-21, reason: 'three spy holes one above another on the door''s vertical centre line (B4-52)',
+        value: 0 in, ledger: [kahler-salt#140]}
+    z:
+      from: floor
+      by:
+        readings:
+        - {id: on-48, src: spy-48, value: 9.5 in, taken: true, ledger: [kahler-salt#78]}
+        - {id: step-a, src: spy-step-a, value: 11 in, ledger: [kahler-salt#81]}
+        question: spy-heights
+    field_sources: {"joins": {"status": "printed", "page": "p.136", "figure": "Figs 5-18, 5-21", "printed": "SPY AND DRAW HOLES", "ledger": ["kahler-salt#203"]}}
+  spy-middle:
+    says: the middle spy and draw hole
+    source: {src: fig-5-18-d, figure: 'Figs 5-18, 5-21', reason: 'the second of the three holes drawn through
+        the door, alike in the section and the photo', ledger: [kahler-salt#174]}
+    kind: opening
+    like: spy-low
+    z:
+      from: floor
+      by:
+        readings:
+        - {id: on-48, src: spy-48, value: 22.5 in, taken: true, ledger: [kahler-salt#79]}
+        - {id: step-a, src: spy-step-a, value: 22 in, ledger: [kahler-salt#82]}
+        question: spy-heights
+  spy-top:
+    says: the top spy and draw hole
+    source: {src: fig-5-18-d, figure: 'Figs 5-18, 5-21', reason: 'the third of the three holes drawn through
+        the door, alike in the section and the photo', ledger: [kahler-salt#175]}
+    kind: opening
+    like: spy-low
+    z:
+      from: floor
+      by:
+        readings:
+        - {id: on-48, src: spy-48, value: 36 in, taken: true, ledger: [kahler-salt#80]}
+        - {id: step-a, src: spy-step-a, value: 34 in, ledger: [kahler-salt#83]}
+        question: spy-heights
+  side-spy-holes:
+    says: the two circles at Fig 5-18's front, which its SPY HOLES leaders point to
+    source: {src: fig-5-18-d, reason: 'two SPY HOLES leaders end on the two front circles (g6-adv-51)', findings: [
+        g6-adv-51], ledger: [kahler-salt#176]}
+    kind: opening
+    role: {status: printed, page: p.136, figure: Fig 5-18, printed: SPY HOLES, value: spy-hole, ledger: [kahler-salt#160]}
+    in:
+      part: chamber
+      face:
+        not_given: {kind: not-printed, says: 'the side section draws them at the front; which side wall they
+            are in isn''t read (g6-adv-51)', candidates: [left, right]}
+      source: {src: fig-5-18-d, reason: 'drawn in the side section, at the front', ledger: ['kahler-salt#196']}
+    joins: [outside, chamber]
+    shape: {src: fig-5-18-d, reason: drawn as circles (g6-adv-51), findings: [g6-adv-51], value: circle, ledger: [
+        kahler-salt#148]}
+    diameter:
+      not_given: {kind: drawn-unsized, says: 'the record sizes only the back pair of circles, the burner ports'}
+    height:
+      not_given: {kind: drawn-unsized, says: 'round, their diameter not sized'}
+    count: {src: fig-5-18-d, reason: 'two circles at the front end, each with a SPY HOLES leader', value: 2, ledger: [
+        kahler-salt#110]}
+    z_point: {src: fig-5-18-d, reason: their centres' heights (g6-adv-51), value: centre, ledger: [kahler-salt#161]}
+    x:
+      from: chamber.front
+      by: {status: scaled, page: p.136, figure: Fig 5-18, against: chamber.length, reason: 'their centres 2.4–3.0
+          in from the end wall, the first reading 2.3 in (g6-adv-51), on circles the figure labels SPY HOLES',
+        findings: [g6-adv-51], least: 2.3 in, most: 3 in, ledger: [kahler-salt#145]}
+    members:
+    - n: 1
+      z:
+        from: floor
+        by: {status: scaled, page: p.136, figure: Fig 5-18, against: roof.z_crown.by#fig-5-18, spread: 'the figure''s
+            verticals are loose: its back circles read 4–8 in under the burners'' printed 28" and 9" (g6-adv-51)',
+          reason: the upper front circle's centre (g6-adv-51), findings: [g6-adv-51], value: 38.8 in, ledger: [
+            kahler-salt#146]}
+    - n: 2
+      z:
+        from: floor
+        by: {status: scaled, page: p.136, figure: Fig 5-18, against: roof.z_crown.by#fig-5-18, spread: 'the figure''s
+            verticals are loose: its back circles read 4–8 in under the burners'' printed 28" and 9" (g6-adv-51)',
+          reason: the lower front circle's centre (g6-adv-51), findings: [g6-adv-51], value: 11.6 in, ledger: [
+            kahler-salt#147]}
+    field_sources: {"joins": {"src": "fig-5-18-d", "ledger": ["kahler-salt#204"]}}
+  burners:
+    says: four forced air/gas burners, staggered so the flame rolls round the chamber
+    source: {status: printed, page: p.137, printed: The burners used are a forced air/gas type mounted into super-duty
+        port blocks., ledger: [kahler-salt#177]}
+    kind: burners
+    fires: chamber
+    type: {status: printed, page: p.137, printed: a forced air/gas type, value: forced, ledger: [kahler-salt#87]}
+    count: {src: fig-5-17-d, figure: 'Figs 5-17, 5-19', reason: 'two per side wall, staggered', value: 4, ledger: [
+        kahler-salt#86]}
+    model:
+      not_given: {kind: not-printed, says: 'a forced air/gas type (p.137), not named; the record''s Ward MB200
+          was an engine''s default'}
+      ledger: [kahler-salt#88, kahler-salt#89]
+    rating:
+      status: owner
+      owner: s7-band
+      solve:
+        rule: 'Olsen''s Rule 1 by the lining: 7,000–10,000 BTU/hr per cu ft for IFB (pp.226–228), the kiln''s
+          total over its four burners'
+        page: pp.226–228
+        owner: s7-band
+      ledger: [kahler-salt#90]
+    orifice:
+      not_given: {kind: not-printed, says: 'burners'' orifice isn''t printed in the text'}
+      ledger: [kahler-salt#92]
+    ports: [port-left-top, port-left-middle, port-right-top, port-right-bottom]
+    fuel: gas
+    supply:
+      not_given: {kind: not-printed, says: 'no supply is given: neither a tank nor a line (pp.136–137)'}
+    pressure:
+      not_given: {kind: not-printed, says: 'burners'' pressure isn''t printed in the text'}
+      ledger: [kahler-salt#91]
+    field_sources: {"fires": {"status": "printed", "page": "p.137", "printed": "The burners used are a forced air/gas type mounted into super-duty port blocks.", "ledger": ["kahler-salt#205"]}}
+  port-left-top:
+    says: FRONT LEFT TOP, the left wall's upper burner port, toward the front
+    source: {status: printed, page: p.136, figure: 'Figs 5-17, 5-19', printed: LEFT BURNER POINTS (front), ledger: [
+        kahler-salt#95]}
+    kind: opening
+    role: {status: printed, page: p.136, figure: Fig 5-17, printed: BURNER PORTS, value: burner-port, ledger: [kahler-salt#162]}
+    in: {part: chamber, face: left, source: {src: fig-5-17-d, reason: 'Fig 5-17 draws the ports through the side
+          walls; p.137 puts the front burners on the left (g6-23)', findings: [g6-23], ledger: ['kahler-salt#197']}}
+    joins: [outside, chamber]
+    shape: {src: fig-5-18-d, reason: Fig 5-18 draws the ports as circles (g6-adv-51), findings: [g6-adv-51],
+      value: circle, ledger: [kahler-salt#104]}
+    diameter: {src: port-size, faces: clear, least: 2 in, most: 3.25 in, ledger: [kahler-salt#105]}
+    count: {src: fig-5-17-d, reason: one port per burner, value: 1, ledger: [kahler-salt#163]}
+    z_point: {src: fig-5-17-d, reason: the height dimensions run from the floor to extension lines drawn midway
+        between each port's two dashed edges, value: centre, ledger: [kahler-salt#101]}
+    x:
+      from: chamber.front
+      by:
+        not_given: {kind: not-printed, says: 'Fig 5-19 puts the front burners at the front, not how far from
+            the wall; Fig 5-18''s front circles, on which the record placed them 2.3–3.0 in from it, are spy holes
+            (g6-adv-51)'}
+        findings: [g6-adv-51]
+        ledger: [kahler-salt#102]
+    z: {from: floor, by: {status: printed, page: p.136, figure: Fig 5-17, printed: 39", value: 39 in, ledger: [
+          kahler-salt#97]}}
+    lining:
+      layers:
+      - material: {status: printed, page: p.136, figure: Fig 5-17, printed: Burner port blocks K28 dense high
+            Al2O3 block, value: K28 dense high-alumina port block, ledger: [kahler-salt#93]}
+        thickness:
+          not_given: {kind: not-printed, says: through the wall; the block's size isn't printed}
+          ledger: [kahler-salt#94]
+    field_sources: {"joins": {"status": "printed", "page": "p.136", "figure": "Figs 5-17, 5-19", "printed": "LEFT BURNER POINTS (front)", "ledger": ["kahler-salt#206"]}}
+  port-left-middle:
+    says: FRONT LEFT MIDDLE, the left wall's lower burner port
+    source: {status: printed, page: p.136, figure: 'Figs 5-17, 5-19', printed: FRONT LEFT MIDDLE, reason: 'the
+        second left port, drawn as the first (Fig 5-17)', ledger: [kahler-salt#178]}
+    kind: opening
+    like: port-left-top
+    z: {from: floor, by: {status: printed, page: p.136, figure: Fig 5-17, printed: 18", value: 18 in, ledger: [
+          kahler-salt#98]}}
+  port-right-top:
+    says: RIGHT MIDDLE TOP BACK, the right wall's upper burner port, toward the back
+    source: {status: printed, page: p.136, figure: 'Figs 5-17, 5-19', printed: BURNER PORTS RIGHT BACK, reason: 'the
+        right wall''s ports, drawn as the left''s (Fig 5-17)', ledger: [kahler-salt#96]}
+    kind: opening
+    like: port-left-top
+    mirror: y
+    x: {from: chamber.back, by: {src: back-circles, least: -3 in, most: -1.8 in, ledger: [kahler-salt#103]}}
+    z: {from: floor, by: {status: printed, page: p.136, figure: Fig 5-17, printed: 28", value: 28 in, ledger: [
+          kahler-salt#99]}}
+  port-right-bottom:
+    says: RIGHT BTM BACK, the right wall's lower burner port
+    source: {status: printed, page: p.136, figure: 'Figs 5-17, 5-19', printed: RIGHT BTM BACK, reason: 'the second
+        right port, drawn as the first (Fig 5-17)', ledger: [kahler-salt#179]}
+    kind: opening
+    like: port-right-top
+    z: {from: floor, by: {status: printed, page: p.136, figure: Fig 5-17, printed: 9", value: 9 in, ledger: [kahler-salt#100]}}
+  exit-left:
+    says: an exit flue at the slab's front gap, over the left collection channel
+    source: {status: drawing, page: p.136, figure: 'Figs 5-17, 5-18, 5-19', drawn: 'three EXIT FLUES 4½" X 9"
+        leaders in Fig 5-17, one over each collection channel at the slab''s front gap (g6-21)', findings: [
+        g6-21], ledger: [kahler-salt#23]}
+    kind: opening
+    role: {status: printed, page: p.136, figure: Fig 5-17, printed: EXIT FLUES, value: exit-flue, ledger: [kahler-salt#164]}
+    in: {part: chamber, face: floor, source: {src: fig-5-18-d, reason: 'at the slab''s front gap, where the gas
+          passes down into the channels (g6-21)', findings: [g6-21], ledger: ['kahler-salt#198']}}
+    joins: [chamber, channels]
+    shape: {src: fig-5-17-d, reason: 'two sides printed, 4½" X 9"', value: rectangle, ledger: [kahler-salt#24]}
+    width: {status: printed, page: p.136, figure: Fig 5-17, printed: 4½" X 9", reason: 'across the kiln: Fig 5-17
+        draws each about 8½ in across', faces: clear, value: 9 in, ledger: [kahler-salt#25]}
+    length: {status: printed, page: p.136, figure: Fig 5-17, printed: 4½" X 9", reason: 'along the run: the slab''s
+        printed 4½ in gap (g6-21)', findings: [g6-21], faces: clear, value: 4.5 in, ledger: [kahler-salt#26]}
+    count: {src: fig-5-17-d, reason: one over each channel, value: 1, ledger: [kahler-salt#165]}
+    x:
+      from: chamber.front
+      by:
+        reason: the middle of the slab's front gap
+        findings: [g6-21]
+        derive:
+          expr: g / 2
+          inputs: {g: slab-front.at.by}
+        ledger: [kahler-salt#27]
+    y: {from: chamber.y_centre, by: {src: fig-5-17-s, spread: ±½ in, findings: [g6-21], value: 11.5 in, ledger: [
+          kahler-salt#28]}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.136", "figure": "Figs 5-17, 5-18, 5-19", "drawn": "three EXIT FLUES 4\u00bd\" X 9\" leaders in Fig 5-17, one over each collection channel at the slab's front gap (g6-21)", "ledger": ["kahler-salt#207"]}}
+  exit-middle:
+    says: the exit flue over the middle channel
+    source: {status: drawing, page: p.136, figure: Fig 5-17, drawn: 'the second of the three EXIT FLUES leaders,
+        one size printed for all (g6-21)', findings: [g6-21], ledger: [kahler-salt#23]}
+    kind: opening
+    like: exit-left
+    y: {from: chamber.y_centre, by: {src: fig-5-17-s, spread: ±½ in, reason: 'about on the centre line, ¾ in
+          to the left', findings: [g6-21], value: 0.75 in, ledger: [kahler-salt#29]}}
+  exit-right:
+    says: the exit flue over the right channel
+    source: {status: drawing, page: p.136, figure: Fig 5-17, drawn: 'the third of the three EXIT FLUES leaders,
+        one size printed for all (g6-21)', findings: [g6-21], ledger: [kahler-salt#23]}
+    kind: opening
+    like: exit-left
+    y: {from: chamber.y_centre, by: {src: fig-5-17-s, spread: ±½ in, findings: [g6-21], value: -11.5 in, ledger: [
+          kahler-salt#30]}}
+  channels:
+    says: three collection flue channels side by side under the slab, between the piers that carry it, running
+      back under the back wall to where they turn up
+    source: {src: fig-5-17-d, reason: 'Fig 5-17 draws them under the three exits, wall to wall across the kiln;
+        Fig 5-18 labels them COLLECTION FLUE CHANNELS (g6-21)', findings: [g6-21], ledger: [kahler-salt#35]}
+    kind: flue
+    form: {src: fig-5-18-d, reason: channels under the slab, value: channel, ledger: [kahler-salt#166]}
+    joins: [chamber, riser]
+    axis: {src: fig-5-18-d, reason: they run front to back under the slab, value: x, ledger: [kahler-salt#37]}
+    count: {src: fig-5-17-d, reason: 'Fig 5-17''s three EXIT FLUES 4½" X 9" are the channels in section, side
+        by side (g6-21)', findings: [g6-21], value: 3, ledger: [kahler-salt#32]}
+    width: {status: printed, page: p.136, figure: Fig 5-18, printed: 4½" X 9" each, reason: Fig 5-17 draws them
+        in section wider than tall, faces: clear, value: 9 in, ledger: [kahler-salt#33]}
+    height: {status: printed, page: p.136, figure: Fig 5-18, printed: 4½" X 9" each, reason: Fig 5-17 draws them
+        in section wider than tall, faces: clear, value: 4.5 in, ledger: [kahler-salt#34]}
+    x_from: {from: chamber.front, source: {src: fig-5-18-d, reason: 'from under the slab''s front gap (g6-21)',
+        findings: [g6-21], ledger: [kahler-salt#185]}}
+    x_to: {from: riser.front, source: {src: behind-back-wall, reason: they turn up into the riser behind the back
+          wall, ledger: [kahler-salt#185]}}
+    z_floor:
+      from: floor
+      by:
+        not_given: {kind: not-printed, says: 'under the slab, whose thickness isn''t printed'}
+    field_sources: {"joins": {"src": "fig-5-17-d", "ledger": ["kahler-salt#208"]}}
+  riser:
+    says: the collection channels' rise between the back wall and the outer back shell, up to the chimney
+    source: {src: behind-back-wall, reason: the clear vertical channel behind the back wall, ledger: [kahler-salt#38]}
+    kind: flue
+    form: {src: behind-back-wall, reason: a clear channel, value: channel, ledger: [kahler-salt#167]}
+    joins: [channels, chimney]
+    axis: {src: behind-back-wall, reason: it rises behind the back wall, value: z, ledger: [kahler-salt#168]}
+    width:
+      not_given: {kind: drawn-unsized, says: the side section doesn't show its width across the kiln, page: p.136,
+        figure: Fig 5-18}
+      ledger: [kahler-salt#39]
+    depth:
+      not_given: {kind: drawn-unsized, says: 'Fig 5-18 draws a clear vertical channel between the back wall and
+          the shell; the record doesn''t size it', page: p.136, figure: Fig 5-18}
+      ledger: [kahler-salt#39]
+    x_from:
+      from: chamber.back
+      by:
+        reason: 'the back wall''s thickness: the channel stands against its outer face (g6-adv-50)'
+        findings: [g6-adv-50]
+        derive:
+          expr: t
+          inputs: {t: chamber.walls.back.thickness}
+    field_sources: {"joins": {"src": "behind-back-wall", "ledger": ["kahler-salt#209"]}}
+  back-shell:
+    says: the outer back shell, the channels rising between it and the back wall
+    source: {src: behind-back-wall, reason: the hatched shell behind the channel, ledger: [kahler-salt#38]}
+    kind: wall
+    between: [riser, outside]
+    runs: {src: behind-back-wall, reason: across the kiln's back, value: across, ledger: [kahler-salt#169]}
+    x_face: {from: riser.back, source: {src: behind-back-wall, reason: it stands behind the riser, ledger: [kahler-salt#185]}}
+    y_from:
+      not_given: {kind: drawn-unsized, says: the side section doesn't show its extent across}
+      source: {src: behind-back-wall}
+    y_to:
+      not_given: {kind: drawn-unsized, says: the side section doesn't show its extent across}
+      source: {src: behind-back-wall}
+    z_foot:
+      not_given: {kind: drawn-unsized, says: 'drawn wrapping under the channels too; its foot isn''t sized'}
+      source: {src: behind-back-wall}
+    z_top:
+      not_given: {kind: drawn-unsized, says: 'the chimney''s walls stand on it above the roof; its top isn''t
+          sized'}
+      source: {src: behind-back-wall}
+    lining:
+      thickness:
+        not_given: {kind: drawn-unsized, says: 'drawn hatched behind the channel, wrapping under the channels
+            too; its thickness and material aren''t given'}
+        ledger: [kahler-salt#40]
+  damper:
+    says: the damper, a bar slid through the outer back shell into the riser, low down
+    source: {src: damper-bar, ledger: [kahler-salt#128]}
+    kind: damper
+    form: {src: damper-bar, reason: 'a bar through the shell, slid across the channel', value: slot-shelf, ledger: [kahler-salt#128]}
+    at: [riser]
+    width:
+      not_given: {kind: drawn-unsized, says: the side section cuts it; its size isn't printed}
+      ledger: [kahler-salt#214]
+    height:
+      not_given: {kind: drawn-unsized, says: drawn as a bar; its size isn't printed}
+      ledger: [kahler-salt#214]
+  chimney:
+    says: the chimney behind the back wall, its walls over the back wall and the shell, its flue at most 9 × 7 in
+    source: {src: behind-back-wall, reason: 'the chimney''s walls drawn over the back wall and the shell (g6-adv-50);
+        Fig 5-17 prints its flue and height', ledger: [kahler-salt#180]}
+    kind: chimney
+    rises_from: riser
+    stands: {src: behind-back-wall, reason: 'the chimney''s walls drawn as blocks over the back wall and the
+        shell (g6-adv-50)', findings: [g6-adv-50], value: over-back-wall, ledger: [kahler-salt#41]}
+    x_centre:
+      not_given: {kind: drawn-unsized, says: 'behind the back wall, over the riser; its centre isn''t sized'}
+      source: {src: behind-back-wall}
+    y_centre:
+      not_given: {kind: drawn-unsized, says: the side section doesn't show where it stands across}
+      source: {src: behind-back-wall}
+    z_foot: {from: stack-foot, source: {src: behind-back-wall, reason: 'its walls stand on the back wall and the
+          shell above the roof (g6-adv-50)', ledger: [kahler-salt#184]}}
+    z_top:
+      from: floor
+      by:
+        readings:
+        - {id: from-floor, status: printed, page: p.136, figure: Fig 5-17, printed: Chimney height 10-12', reason: 'from
+            the kiln''s floor, as the record enters the band meanwhile (g6-adv-52)', findings: [g6-adv-52], least: 10
+            ft, most: 12 ft, basis: printed-range, ledger: [kahler-salt#47]}
+        - {id: from-foot, from: stack-foot, status: printed, page: p.136, figure: Fig 5-17, printed: Chimney height
+            10-12', reason: 'the stack''s own height over its foot above the roof', findings: [g6-adv-52], least: 10
+            ft, most: 12 ft, basis: printed-range, ledger: [kahler-salt#47]}
+        question: chimney-datum
+    sections:
+      flue:
+        z: {from: stack-foot, source: {src: behind-back-wall, reason: the printed flue is the stack's, ledger: [kahler-salt#184]}}
+        shape: {status: printed, page: p.136, figure: Fig 5-17, printed: 'CHIMNEY FLUE 9" X 7" max', reason: two
+            sides printed, value: rectangle, ledger: [kahler-salt#43]}
+        width: {status: printed, page: p.136, figure: Fig 5-17, printed: 9" X 7" max, reason: 'which side runs across
+            isn''t printed: the 9 in taken across', faces: inside, most: 9 in, ledger: [kahler-salt#44]}
+        depth: {status: printed, page: p.136, figure: Fig 5-17, printed: 9" X 7" max, reason: 'which side runs across
+            isn''t printed: the 7 in taken along', faces: inside, most: 7 in, ledger: [kahler-salt#45]}
+    walls:
+      stack:
+        faces: [all]
+        z_from: {from: stack-foot, source: {src: behind-back-wall, reason: its walls from the stack's foot, ledger: [kahler-salt#184]}}
+        z_to: {from: chimney.z_top, source: {src: fig-5-17-d, reason: its walls to its top, ledger: [kahler-salt#184]}}
+        thickness:
+          not_given: {kind: drawn-unsized, says: the chimney's walls are drawn as blocks; their thickness and material
+              aren't printed}
+  salt-front:
+    says: the front salt port, salting directly into the flame of the left front top burner
+    source: {status: printed, page: p.137, figure: Fig 5-18, printed: the front port salts directly into the flame
+        of the left front top burner, reason: 'Fig 5-18 labels two SALT PORTs; p.137: "The salt ports are on
+        the right side of the kiln"', ledger: [kahler-salt#129, kahler-salt#138]}
+    kind: opening
+    role: {status: printed, page: p.136, figure: Fig 5-18, printed: SALT PORT, value: salt-port, ledger: [kahler-salt#170]}
+    in: {part: roof, face: flank-right, source: {src: fig-5-17-d, figure: 'Figs 5-17, 5-18', reason: 'drawn through
+          the arch at its right springing (Fig 5-17) and at both ends (Fig 5-18); p.137 puts them on the right
+          side', ledger: [kahler-salt#130]}}
+    joins: [outside, chamber]
+    serves: [port-left-top]
+    shape: {src: fig-5-18-d, reason: drawn as circles, value: circle, ledger: [kahler-salt#131]}
+    diameter: {status: scaled, page: p.136, figure: 'Figs 5-17, 5-18', against: [chamber.length, chamber.width],
+      spread: ±1 in, faces: clear, value: 2 in, ledger: [kahler-salt#132]}
+    count: {src: fig-5-18-d, reason: one at each end, value: 1, ledger: [kahler-salt#171]}
+    z_point: {src: fig-5-17-d, reason: 'drawn at the arch''s springing, with no point of it marked there', value: not-stated, ledger: [kahler-salt#172]}
+    x: {from: chamber.front, by: {src: fig-5-18-s, spread: ±½ in, reason: its centre from the end wall, value: 2
+          in, ledger: [kahler-salt#133]}}
+    y: {from: chamber.y_centre, by: {src: fig-5-17-s, spread: ±1 in, reason: 'at the arch''s right springing,
+          16 in right of the middle', value: -16 in, ledger: [kahler-salt#135]}}
+    z: {from: springline, source: {src: fig-5-17-d, reason: Fig 5-17 draws the port through the arch at its
+          right springing, ledger: [kahler-salt#136]}}
+    field_sources: {"joins": {"status": "printed", "page": "p.137", "figure": "Fig 5-18", "printed": "the front port salts directly into the flame of the left front top burner", "ledger": ["kahler-salt#210"]}, "serves": {"status": "printed", "page": "p.137", "figure": "Fig 5-18", "printed": "the front port salts directly into the flame of the left front top burner", "ledger": ["kahler-salt#211"]}}
+  salt-back:
+    says: the back salt port, salting directly above the right middle top burner
+    source: {status: printed, page: p.137, printed: The back port salts directly above the right middle top burner,
+      ledger: [kahler-salt#137]}
+    kind: opening
+    like: salt-front
+    serves: [port-right-top]
+    x: {from: chamber.back, by: {src: fig-5-18-s, spread: ±½ in, reason: its centre from the end wall, value: -2
+          in, ledger: [kahler-salt#134]}}
+    field_sources: {"serves": {"status": "printed", "page": "p.137", "printed": "The back port salts directly above the right middle top burner", "ledger": ["kahler-salt#212"]}}
+  gas:
+    says: the burners' gas, which the book doesn't name
+    source: {status: printed, page: p.136, printed: (SIDE-FIRED GAS), reason: 'the burners are "a forced air/gas
+        type" (p.137); Fig 5-17: "Forced gas burners"', ledger: [kahler-salt#111]}
+    kind: fuel
+    fuel:
+      input: required
+      not_given: {kind: undecided, says: 'the gas the customer burns, theirs to choose: the book ties this kiln to no gas
+          (SIDE-FIRED GAS, p.136; Forced gas burners, Fig 5-17), and by the owner''s rule of 2026-11-27 ("The customer
+          decides ... Any gas will work") a gas-fired kiln''s gas is the customer''s choice unless the book ties it to
+          one; the record''s propane was the library''s rating gas, no book basis; producer gas, which the owner names
+          too, the format''s fuels don''t hold', candidates: [natural-gas, propane, butane]}
+      ledger: [kahler-salt#112, kahler-salt#113]
+    burns_in: [chamber]
+firing:
+  draft:
+    named: DOWNDRAFT SALT KILN
+    kinds: [down]
+    source: {status: printed, page: p.136, printed: DOWNDRAFT SALT KILN, ledger: [kahler-salt#4]}
+  atmosphere:
+    not_given: {kind: not-printed, says: 'a salt firing; its atmosphere isn''t printed'}
+  time:
+    not_given: {kind: not-printed, says: 'the total firing time isn''t printed for this kiln'}
+    ledger: [kahler-salt#127]
+  targets:
+    top:
+      zone: chamber
+      cone:
+        status: assumed
+        rule: {key: p128-salt, meets: 'Kähler''s is a salt kiln (p.136), salted at its top temperature (p.137)', on: [firing.additions.salt]}
+        reason: 'not printed for this kiln; Olsen''s salting rule gives its top as cone 9–10 (p.128, index 114,
+          B5-15), and nothing picks 10 within it'
+        least: '9'
+        most: '10'
+        basis: assumed-range
+        series: not-stated
+        ledger: [kahler-salt#126]
+  settings:
+    ware:
+      chamber: chamber
+      says: {src: fig-5-20, reason: 'the photo, the kiln stacked, ready to fire (B4-51)', value: 'about nine levels
+          of shelves on round posts, carrying plates and shallow bowls', ledger: [kahler-salt#141]}
+      length: {status: printed, page: p.136, figure: Fig 5-18, printed: 24", value: 24 in, ledger: [kahler-salt#119]}
+      width: {status: printed, page: p.136, figure: Fig 5-17, printed: 24", value: 24 in, ledger: [kahler-salt#118]}
+      height: {src: fig-5-18-d, reason: 'Fig 5-18 draws the stacking outline up to the roof''s inside line (g6-20)',
+        findings: [g6-20], same_as: roof.z_crown.by, ledger: [kahler-salt#120]}
+      z_from: {from: floor, source: {src: fig-5-18-d, reason: the stacking outline stands on the slab, ledger: [kahler-salt#182]}}
+      mass:
+        not_given: {kind: not-printed, says: 'not given; the record''s 61–352 kg was a density band times a volume
+            an engine traced, never a design''s input'}
+        ledger: [kahler-salt#121]
+      volume: {status: printed, page: p.136, printed: 16cu. ft (0.45cu. m), reason: 'nominal: under the 48 in crown
+          a 24 in setting''s edges reach only about 45.6 in (g6-20)', findings: [g6-20], value: 16 ft ** 3, ledger: [
+          kahler-salt#117]}
+      volume_is: {status: printed, page: p.136, printed: stacking space, value: stacking, ledger: [kahler-salt#173]}
+  additions:
+    salt:
+      what: {status: printed, page: p.136, printed: the slagging action of the salt, value: salt, ledger: [kahler-salt#122]}
+      through: [salt-front, salt-back]
+      amount:
+        not_given: {kind: not-printed, says: 'pp.136–137 give the salting places, not the salt''s amount'}
+        ledger: [kahler-salt#125]
+      source: {status: printed, page: p.137, printed: The salt ports are on the right side of the kiln., ledger: [
+          kahler-salt#123]}
+  observations:
+    rolling-flame:
+      about: [burners, port-left-top, port-right-top, exit-middle]
+      says:
+        status: printed
+        page: pp.136–137
+        figure: 'Figs 5-18, 5-19'
+        printed: 'The interesting feature of this kiln is the side-firing meth[od ...] [...]t side burners, a
+          clockwise flame movement is developed in the [upp]er hemisphere of the kiln. As the front-burner flames
+          shoot into [the] chamber, they roll down and over toward the centre before being [pu]lled down into the
+          exit flue (Fig. 5-19). The back-burner flames roll [in]to the centre and back down the wall before being
+          pulled towards [th]e exit flue. This rolling action gives even temperature distribution [thr]oughout the
+          kiln.'
+        reason: 'the sentence starts on p.136 and runs onto p.137, the words before "side burners" lost in the
+          gutter on both pages, "upper" read from its "-er" (B5-23); Fig 5-18''s CLOCKWISE arrows over the back
+          ports agree with the text''s "clockwise"'
+        value: 'with the side burners, a clockwise flame movement in the upper hemisphere; the front-burner flames
+          roll down and over toward the centre before being pulled down into the exit flue; the back-burner flames
+          roll into the centre and back down the wall before being pulled towards the exit flue; this rolling action
+          gives even temperature distribution throughout the kiln'
+        ledger: [kahler-salt#109]
+    burner-heights:
+      about: [port-left-top, port-left-middle, port-right-top, port-right-bottom]
+      says: {status: printed, page: p.137, printed: the front burners must be high above the exit flue and the back
+          burners lower, findings: [g6-21], value: 'for the rotating flame pattern to work properly, the front
+          burners must be high above the exit flue and the back burners lower and spaced in the middle of the opposing
+          burner ports', ledger: [kahler-salt#108]}
+    salting:
+      about: [salt-front, salt-back]
+      says:
+        status: printed
+        page: p.137
+        printed: providing an even salting of the kiln
+        reason: 'p.137: "The back port salts directly [ab]ove the right middle top burner and the front port salts
+          directly into the [fl]ame of the left front top burner, providing an even salting of the kiln.", the
+          bracketed letters faint at the gutter (B5-24)'
+        value: 'the back port salts directly above the right middle top burner and the front port directly into
+          the flame of the left front top burner, providing an even salting of the kiln'
+        ledger: [kahler-salt#124]
+site:
+  natural_gas_price:
+    input: required
+    input_if: {path: gas.fuel, equals: natural-gas}
+    not_given: {kind: undecided, says: 'the price the customer pays for the natural gas the burners burn, with no default'}
+    ledger: [kahler-salt#215]
+  propane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: propane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the propane the burners burn, with no default'}
+    ledger: [kahler-salt#216]
+  butane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: butane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the butane the burners burn, with no default'}
+    ledger: [kahler-salt#217]
+questions:
+  crown: {ask: 'Fig 5-18 (p.136) draws the printed 48" from the floor to the roof''s inside line, about 3¾–4
+      in above the dashed ARCH LINE, and its 24 in stacking outline to the same line. Fig 5-17 draws the arch
+      springing as far above the 39" left burner port as Fig 5-18 draws that roof line, so on its own port
+      heights the arch springs at about 48–53 in and peaks at 52–58 in; and the printed 16 cu ft stacking is
+      exactly 24 × 24 × 48 in, which a 24 in setting reaches only under an arch springing at 48 in or more.
+      Is the chamber 48 in to the crown (springline about 44¼ in, the 16 cu ft nominal) or 48 in to the arch
+      line (crown about 51¾ in)? The spy holes scale on the same 48".', read: 'zoom 12 (g6-20''s adversary);
+      the first readers at zoom 5 to 10', chooses: [roof.z_crown.by#fig-5-18, roof.z_crown.by#fig-5-17], meanwhile: 'none
+      taken: the record leaves it open for the owner (oq-32); a reader that needs one crown is refused, and
+      the translator takes the printed 48 in to the crown, the springline 44¼ in', record: 'the owner''s copy,
+      oq-32', findings: [g6-20, g6-24]}
+  spy-heights: {ask: 'Fig 5-18 (p.136): are the three spy and draw holes about 9½, 22½ and 36 in above the
+      floor, or 11, 22 and 34 in?', chooses: [spy-low.z.by#on-48, spy-low.z.by#step-a], meanwhile: the 48" readings
+      (g6-24's fix), record: the owner's copy, findings: [g6-24]}
+  chimney-datum: {ask: 'Fig 5-17 prints "Chimney height 10-12''": from the kiln''s floor, or the stack''s own
+      height over its foot above the roof?', chooses: [chimney.z_top.by#from-floor, chimney.z_top.by#from-foot],
+    meanwhile: 'none taken: the datum isn''t printed (g6-adv-52); the translator takes the height from the floor,
+      as the record enters it', record: the owner's copy, findings: [g6-adv-52]}
+variants:
+  dense-walls:
+    says: 'Fig 5-17''s other wall: dense high-alumina bricks with 8 in walls'
+    source: {status: printed, page: p.136, figure: Fig 5-17, printed: or dense Al2O3 bricks with 8" walls, ledger: ['kahler-salt#199']}
+    set:
+      chamber.walls.sides.layers:
+      - material: {status: printed, page: p.136, figure: Fig 5-17, printed: dense Al2O3 bricks, value: dense high-alumina
+          brick, ledger: [kahler-salt#15]}
+        thickness: {status: printed, page: p.136, figure: Fig 5-17, printed: 8" walls, value: 8 in, ledger: [kahler-salt#16]}
+  bricklaid-ports:
+    says: 'p.173''s bricklaid side port for one burner, 4½ in wide by 5 in tall, the alternative g6-adv-51 keeps'
+    source:
+      status: assumed
+      rule: {key: p173-ports, meets: 'Kähler''s burners side-fire through the walls, one burner a port (Figs 5-17, 5-19)', on: [burners]}
+      reason: 'kept as the bricklaid alternative to the drawn round ports (g6-adv-51)'
+      findings: [g6-adv-51]
+      ledger: ['kahler-salt#200']
+    drop: [port-left-top]
+    add:
+      port-left-top:
+        says: FRONT LEFT TOP, the left wall's upper burner port, toward the front, bricklaid
+        source: {status: printed, page: p.136, figure: 'Figs 5-17, 5-19', printed: LEFT BURNER POINTS (front)}
+        kind: opening
+        role: {status: printed, page: p.136, figure: Fig 5-17, printed: BURNER PORTS, value: burner-port}
+        in: {part: chamber, face: left, source: {src: fig-5-17-d, reason: 'Fig 5-17 draws the ports through the
+              side walls; p.137 puts the front burners on the left (g6-23)', findings: [g6-23]}}
+        joins: [outside, chamber]
+        shape:
+          status: assumed
+          rule: {key: p173-ports, meets: 'a side-fired port through the wall for one burner', on: [burners]}
+          reason: a 4½ by 5 in port, rectangular by its two printed sides
+          value: rectangle
+        width:
+          status: assumed
+          rule: {key: p173-ports, meets: 'side firing through IFBs, one burner a port (Figs 5-17, 5-19)', on: [burners]}
+          reason: the bricklaid side port's width
+          faces: clear
+          value: 4.5 in
+          ledger: [kahler-salt#106]
+        height:
+          status: assumed
+          rule: {key: p173-ports, meets: 'side firing through IFBs, one burner a port (Figs 5-17, 5-19)', on: [burners]}
+          reason: the bricklaid side port's height
+          faces: clear
+          value: 5 in
+          ledger: [kahler-salt#107]
+        count: {src: fig-5-17-d, reason: one port per burner, value: 1}
+        z_point: {src: fig-5-17-d, reason: the height dimensions run to each port's centre line, value: centre}
+        x:
+          from: chamber.front
+          by:
+            not_given: {kind: not-printed, says: 'Fig 5-19 puts the front burners at the front, not how far
+                from the wall (g6-adv-51)'}
+        z: {from: floor, by: {status: printed, page: p.136, figure: Fig 5-17, printed: 39", value: 39 in}}
+        lining:
+          layers:
+          - material: {status: printed, page: p.136, figure: Fig 5-17, printed: Burner port blocks K28 dense high
+                Al2O3 block, value: K28 dense high-alumina port block}
+            thickness:
+              not_given: {kind: not-printed, says: through the wall; the block's size isn't printed}
+gaps:
+- what: 'Fig 5-18''s hand labels at its right edge, with leaders to the back burners and the riser'
+  kind: illegible
+  says: 'cut by the scan''s page curl, first letters only; the owner read only the damper''s (2026-11-27)'
+  source: {src: fig-5-18-d, reason: 'three or four labels at the right edge, clipped (P5-p3-05)', ledger: [kahler-salt#213]}
+- what: the gas supply
+  kind: not-printed
+  says: 'no supply is given, neither a tank nor a line; the record''s 500 gallon tank was p.242''s rule for
+    a propane kiln of 24–40 cu ft, which doesn''t make this kiln propane'
+  source: {src: fig-5-17-d, reason: 'the figures and pp.136–137 give no supply', ledger: [kahler-salt#114, kahler-salt#115,
+      kahler-salt#116]}
+- what: the burners' orifice
+  kind: not-printed
+  source: {src: fig-5-17-d, reason: 'the figures and pp.136–137 give none', ledger: ['kahler-salt#201']}
+not_modelled:
+- fact: an unlabelled dark bar 1¼–2 in behind the door, and the doorway's 4½ in recess (g6-22)
+  why: the bar isn't identified, so it has no material to enter as a layer; the recess is the front wall's
+    thickness at the doorway
+  limit: none
+  source: {src: fig-5-18-d, reason: 'the bar drawn behind the door (g6-22)', findings: [g6-22], ledger: [kahler-salt#75]}
+- fact: 'the slab''s side strips, drawn 1.7–2.4 in inside the side walls: the right open down to the right channel,
+    the left closed by the wall''s foot (g6-21)'
+  why: 'a floor''s stretch has no extent across the kiln (the probe k5-slab-side-strips: y_from refused); the
+    record says they are no side exit'
+  limit: format
+  probe: k5-slab-side-strips
+  source: {src: fig-5-17-d, reason: 'the strips drawn beside the slab (g6-21)', findings: [g6-21], ledger: [kahler-salt#19]}
+- fact: 'the exit as one full-width slot, 30 × 4½ in: g6-21''s adversary''s other reading, not drawn'
+  why: 'Fig 5-17''s three EXIT FLUES leaders give three openings, the record''s reading; the slot has no basis
+    on the page'
+  limit: none
+  source: {src: fig-5-17-d, reason: 'three leaders, one per channel (g6-21)', findings: [g6-21], ledger: [kahler-salt#31]}
+- fact: 'Fig 5-17''s springline on its own port heights, 48–53 in (g6-20), the second reading''s springline'
+  why: 'the design enters Fig 5-17''s reading once, by its crown (52–58 in); its springline then works out
+    as the crown less the rise on that reading'
+  limit: none
+  source: {status: scaled, page: p.136, figure: Fig 5-17, against: [port-left-top.z, port-right-top.z], spread: 48–53
+      in, findings: [g6-20], ledger: [kahler-salt#56]}
+- fact: 'the arch''s span, 30 in, the chamber''s inside width between the springings'
+  why: the roof springs from the chamber's left and right faces, so its span is the chamber's width, not a field
+    of its own
+  limit: none
+  source: {status: printed, page: p.136, figure: Fig 5-17, printed: 30", findings: [g6-20], ledger: [kahler-salt#52]}
+- fact: 'the door is steel-cased, held shut by four lever clamps, two each side, with two grab handles (Fig
+    5-21; B4-53)'
+  why: 'the record enters the door as its 4½ in leaf; its case and its clamps aren''t fields of a leaf, and
+    how the door is mounted (hinged or hung) isn''t shown, so its closure is not_given'
+  limit: none
+  source: {src: fig-5-21, reason: 'the photo of the door (g6-22, B4-53)', findings: [g6-22], ledger: [kahler-salt#69]}

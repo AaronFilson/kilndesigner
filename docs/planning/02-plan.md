@@ -285,6 +285,155 @@ references used. The plans print the working, so a builder can check it.
 
 ### Next, in order
 
+**State (2026-11-29, `design2-consolidation`):**
+- All **52 built reference kilns** are entered, source-tracked, and passing with `0` faults in
+  `examples/design2/` (ADR 0018), consolidated with `core/src/kilndesigner/design2/`,
+  `model.py`'s additive measurement fields, `docs/reviews/2026-11-18-designs/record/`'s owner
+  decisions/questions/disagreements (`owner-answers-2026-11-{27,29}.yaml`, `owner-questions.yaml`,
+  `book-disagreements*`), and this plan. Intermediate review/ledger artifacts were left behind on
+  the historical branches (`worktree-agent-ac5260f17a5e2573c`, `kitade-rows`), and
+  `examples/olsen/` stays untouched from `main` until v1 is retired.
+- **Bridge finding (`design2` → `v2`):** only **5 / 52** reference designs (`fast-fire`,
+  `fast-fire-anderson`, `hollyweird`, `kato-coal`, `singh-coal`) translate into v1 `model.py`
+  (`47 / 52` are refused because `model.py` requires unprinted point values: full lining tuples,
+  target cones, propane-vs-NG, springlines, nested/under-floor spaces). Therefore **v2 will read
+  `design2.Design` + `design2.derive.Resolver` directly** (preserving bands for unknowns), rather
+  than routing through `design2.translate` → `model.py`.
+- **Module audit (`v2/`):** **13 of 17 `v2/heat/` modules** (`air`, `bands`, `burners`, `firing`,
+  `gas`, `gasrad`, `ground`, `rays`, `series`, `sources`, `target`, `walls`, `zone`) and **6 of 13
+  `v2/statics/` modules** (`arch`, `blocks`, `nonassoc`, `rigid`, `solids`, `sources`) are already
+  pure physics/mechanics with zero `model.py` imports. Teaching `v2` to read `design2` therefore
+  replaces only the `model.py`-coupled geometry/input adapters (`v2/heat/{kiln,chamber,paths,draft}`
+  and `v2/statics/{kiln,section,row,dome,sail,cross_vault,frame,spread}`), leaving the solvers
+  intact.
+- **PR #15 CI baseline (run `46351412418`, `b1dafa1`):**
+  - `web` passed (`45 s`), `compose` passed (`8m 15s`), `ruff` / `pyright` / `lint-imports` passed,
+    all `1,039` `test_design2.py` tests passed, and **branch coverage passed at `99.15%`** (over the
+    `98%` gate; `main` was `99.14%`).
+  - All `36` failures in `check` (`36 failed, 5,020 passed, 5 skipped, 3 xfailed`) are
+    **pre-existing on `main`** (identical to run `46344017726` on PR #14), across four `v2/heat`
+    causes:
+    1. `test_heat_reference_rows.py` (32 tests: `suzuki-kyoto` ×28, `tobe` ×2, `kyoto-climbing` ×1,
+       `hotchkiss-raw-clay` ×1) — `row_cases.py:232` refusal after `2026-11-18` stopped counting
+       stoke holes as open air intakes while v1 `examples/olsen/` designs lack side-stoke
+       `air_inlets`.
+    2. `test_heat_reference_rows.py::test_fujiwaras_side_holes_need_the_fire_mouth_open` +
+       `test_heat_stages.py::test_the_fire_mouth_shut_passes_no_stream_through_the_front` (2 tests) —
+       front-mouth-shut stage has no `air_inlets` in the v1 designs.
+    3. `test_heat_reference_single.py::test_t1_reaches_its_target_on_its_own_draft[anagama-hole]`
+       (1 test) — scaled 4–8 in flue starves draft (`inf–inf`) on v1
+       `examples/olsen/anagama-hole.yaml`.
+    4. `test_heat_reference_single.py::test_t3_falcones_fifteen_tons_lie_in_its_band` (1 test) —
+       printed 15 short tons (`13,608 kg`) above v2's `5,964–11,245 kg` band on v1
+       `examples/olsen/falcone-pompeii.yaml`.
+  - Split CI parallelization (`b647a07`) is committed locally on `design2-consolidation`, dividing
+    `check` into `lint`, `test-surfaces`, `test-design2`, 6 `test-core` shards, and `coverage`.
+- **Continuation milestones for v2:**
+  - **V2-1 — Direct `design2` adapter & reference-facts harness (Stage 0 — DONE):** added the
+    read-only banded SI contract (`core/src/kilndesigner/v2/spec.py`: `KilnSpec`, `Band`,
+    `MissingField`, `from_design`, `reference_specs`, `reference_facts`) using
+    `design2.derive.Resolver` + `design2.reference.facts`, verified across all **52**
+    `examples/design2/` reference kilns (`core/tests/v2/test_spec.py`).
+  - **V2-2 — Direct `design2` → `v2/heat`, queued heat physics & 36 CI failures:** feed `v2/heat`
+    (`ZoneModel`, `Path`, `CellWall`, `Opening`, `Ground`, `Setting`) directly from the `design2`
+    adapter; clear all **36 pre-existing `v2/heat` CI failures** on the verified `examples/design2/`
+    kilns (where the book's actual air inlets, fireboxes, and flues are recorded, rather than
+    patching v1 `examples/olsen/`); and land the queued heat items below (fire-mouth
+    open/closed/fraction states per stage + front-chamber cooling, neutral-plane outflow, Tamba's
+    sloped tube & buried walls, Singh's partial shard lid, Kitade's 2nd chamber & sloped floor).
+  - **V2-3 — Direct `design2` → `v2/statics` + full 52-kiln validation bar:** feed `v2/statics`'s pure
+    rigid-block/arch/dome solvers directly from `design2`'s explicit frame/part geometry (fixing
+    Kitade's across-draft arch direction), then run the full v2 bar on all 52 reference kilns +
+    must-fail cases N1–N6.
+  - **V2-4 — Surface cutover & v1 retirement:** switch CLI, API, worker, web, and MCP server to
+    `design2` + `v2`; retire v1 heat/physics modules and `examples/olsen/`; promote ADR 0018 from
+    `proposed` to `accepted` and re-enable coverage on `kilndesigner.design2`.
+- **Swarm execution order:**
+  - **Stage 0 (prerequisite before fan-out — DONE):** **V2-1**'s shared read-only `design2` → `v2`
+    banded data contract (`core/src/kilndesigner/v2/spec.py` + `core/tests/v2/test_spec.py`,
+    plus conflict-envelope `Band`s, derived `ChimneySpec.height`/`RoofSpec.rise`/`chamber_height`,
+    and all 85 `examples/design2/*.yaml` verified cleanly with `DESIGN_FAULTS = {}`) is landed.
+  - **Stage 1 / Wave 1 (6-part parallel swarm — MERGED):**
+    - `v2/statics/from_spec.py`: direct `KilnSpec` -> `v2/statics` (`statics_from_spec`, 0
+      `model.py` imports, `RoofSpec.spans` honoured, 52/52 reference sweep 0 crashes, `100%`
+      branch coverage).
+    - `v2/heat/from_spec.py`: direct `KilnSpec` -> `v2/heat` builders & single-chamber `ZoneModel`
+      (`0` `model.py` imports, 52/52 reference sweep 0 crashes, `99%` branch coverage).
+    - `v2/heat/{draft,zone,series}.py`: hydrostatic `neutral_plane` & `outflow_openings`,
+      per-stage `mouth_open` fraction & upstream chamber cooling (`100%` branch coverage).
+    - `v2/heat/{ground,walls,partial_lid}.py`: buried earth-backed walls & Singh-style open-top
+      partial shard lid (`100%` branch coverage).
+    - **All 36 pre-existing `v2/heat` CI failures cleared** on `run_local.py failures`
+      (`anagama-hole` 18 in flue from `design2`, `falcone-pompeii` draft band, honest
+      stoke-hole / shut-mouth refusals across the 32 refused rows + Fujiwara/two-chamber).
+    - **Front door & decoupling (`V2Report`):** extracted v1 heat constants into
+      `v2/heat/constants.py` (dropping `kilndesigner.electric`/`gas` imports from `v2/heat`),
+      added shared `v2/errors.py`, and wired `v2.design_spec(spec)` (`v2/report.py`) to
+      `statics_from_spec` & `heat_report_from_spec`.
+  - **Stage 2 / Wave 2 (MERGED):**
+    - `v2/heat/setting.py` + `v2/sources.py` + `v2/errors.py` (`OutOfRangeError`, unified
+      `NotModelledError`s across `chamber`/`draft`/`kiln`/`section`) + sourced reference fuel bands
+      in `v2/heat/gas.py` (`100%` branch coverage on new/edited modules).
+    - `v2/hot.py` (`FaceThermalProfile`, `hot_profiles`) + `v2/statics/sources.py`
+      (`profile_growth`, `profile_crushing_limit`) through-thickness masonry thermal bridge
+      (`100%` branch coverage).
+    - `v2/heat/from_spec.py`: wired `partial_lid.py`, buried earth-backed walls, direct
+      `draft_path_from_spec`, and multi-chamber/sloped-tube `series_model_from_spec` (`98%`
+      branch coverage).
+    - `v2/statics/from_spec.py`: pointed arches, sail domes (`hollyweird`), crossing vaults
+      (`church-skaelskor`), castable mix resolution, `statics_band_from_spec`, and must-fail N1–N6
+      (`100%` branch coverage, 52-kiln `PASS=8 REFUSED=44 FAIL=0`).
+    - Surfaces & ADRs: CLI `v2-check`/`v2-design`, API `GET /api/v2/examples`, `POST /api/v2/check`,
+      `POST /api/v2/design` + regenerated TypeScript client, MCP `design2` tools,
+      `kilndesigner.thermal_bridge` seam, 3rd import-linter contract, `design2` branch coverage
+      raised `91% -> 95%`, and ADR 0017 / ADR 0018 updated.
+  - **Stage 3 / Wave 3 (MERGED):**
+    - Web UI (`/v2`): added `V2Explorer` (`POST /api/v2/check`, `POST /api/v2/design`,
+      `GET /api/v2/examples`) and factual no-flags `V2ReportView` (`359` Vitest tests passed,
+      `99.44%` line coverage).
+    - `kilndesigner.design2` branch+statement coverage raised from `95%` to **`98.64%`** (`1,072`
+      tests passed), removing `"*/kilndesigner/design2/*"` from `[tool.coverage.run].omit` and
+      enabling coverage collection on `test-design2` in CI.
+    - Hot-state bridge wired: `v2/statics/{from_spec,section,row}.py` now accept `FaceThermalProfile`
+      through-thickness thermal profiles (`v2/hot.py` -> `profile_growth` &
+      `profile_crushing_limit`, `100%` branch coverage on `v2/statics/from_spec.py`).
+    - Two-way opening flow & reduction: `v2/heat/draft.py` `two_way_flow` (Karlsson & Quintiere /
+      Drysdale hydrostatic integral) and `v2/heat/gas.py` fuel-rich reduction down to `λ = 0.6`
+      (`LAMBDA_MIN = 0.6`, Cantera GRI-Mech 3.0 continuity at `λ = 1.0`, `100%` branch coverage on
+      `gas.py`).
+    - Concrete & movement: EN 1992-1-2:2004 §3.3.2 `thermal/concrete.py` (`concrete_cp`, `100%`
+      branch coverage), HWI Fig. 3.4 `fireclay_growth_in_per_ft` in `movement.py` (`100%` branch
+      coverage), and `firebox_parts.py` / `hardware.py` decoupled via `kilndesigner.thermal_bridge`.
+    - Vertical stratification & caching: `v2/heat/stacked.py` (`stacked_model_from_spec`,
+      `top_bottom_spread`, `100%` branch coverage) + `core/tests/v2/band_cache.py` SHA-256 cache +
+      `bands` pytest marker.
+  - **Stage 4 / Wave 4 (MERGED):**
+    - End-to-end firing report (`v2/report.py`): `design_spec(run_firing=True)` closes the full
+      heat-firing -> `hot_profiles` -> through-thickness `statics_from_spec` loop (`100%` branch
+      coverage on `v2/report.py`).
+    - `/v2` interactive loader & Playwright E2E: added `GET /api/v2/examples/{example_id}` +
+      clickable reference kiln loader in `V2Explorer` + `web/e2e/v2.spec.ts` and regenerated
+      OpenAPI TypeScript schema.
+    - Kept v1 modules decoupled: `shell.py`, `castable.py`, `foundation.py`, and `band.py` now
+      route all thermal calls through `kilndesigner.thermal_bridge` (`100%` branch coverage),
+      leaving zero direct `heatloss` imports outside `thermal_bridge.py`, `report.py`, and v1
+      physics solvers.
+    - Pure `design2` / `v2.spec` 52-kiln parity bar (`core/tests/v2/test_v2_reference_bar.py` +
+      `scripts/sweep_v2_adapters.py` `setting-spec` / `draft-path-spec`) and `v2/heat/from_spec.py`
+      expansion (`oval`/`polygon`/multi-chamber `geometry_summary_from_spec`,
+      `opening_two_way_flows`, `draft_path_from_spec` unlocked `8 -> 11` kilns including
+      `singh-coal`, `bowen-mountain`, `hotchkiss-raw-clay`, `98%` branch coverage).
+    - ADR 0018 (`docs/adr/0018-design-format.md`) promoted from `proposed` to `accepted` and
+      summarized in `docs/reviews/2026-11-30-v2-cutover-status.md`.
+  - **Next (legacy v1 retirement checklist in `docs/reviews/2026-11-30-v2-cutover-status.md`):**
+    - Once user/owner signs off on surface parity, cut `kilndesigner.report` / `simulation` /
+      `bom` / `plans` / v1 tests off `examples/olsen/` and retire legacy `v1` physics modules.
+
+**First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
+2026-11-18). The review of every design found 304 problems (45 critical), so the designs are
+confirmed on the page, reviewed adversarially, re-represented if need be, and re-entered before any
+engine work. The items below wait for it.
+
 Reordered 2026-11-18 ([the review](../reviews/2026-11-18-review.md)). The owner's answers of
 2026-11-17 overturn rules that the test-side code still carries. So they are applied first, and
 v2 is checked against its bar again, before item 2 folds that code into the engine. Otherwise the
@@ -303,7 +452,8 @@ rest is reworked around v2 (ADR 0017, "Where v2 lives", amended).
        (`paths.rule6`, `RULE_6_NOTE`)~~ (done 2026-11-18);
      - ~~a part drawn to scale is sized from the drawing (the anagama in the hole's flue, about
        6 in)~~ (done 2026-11-18: 4–8 in wide, its undrawn depth ¼ of the width);
-     - Kitade's chimney is 12 in.
+     - ~~Kitade's chimney is 12 in.~~ (in effect since `paths.rule6` took ¼: 48 in ÷ 4 = 12 in;
+       checked 2026-11-18. `row_cases.py`'s comment saying it isn't applied is stale.)
    - **Stoke holes aren't intakes (§3).**
      - A stage's air is the upstream gas, the printed chamber inlets (Hollyweird's tube, the
        two-chamber design's tube), and a side-stoked chamber's own air intake under its stoke hole.
@@ -343,6 +493,21 @@ rest is reworked around v2 (ADR 0017, "Where v2 lives", amended).
      - Tamba's slow corner stops shutting its mouth.
    - **Kitade (§8):** a second chamber, the first one's size (assumed, the book draws one), its
      stage, the 12 in chimney and the mouth closed; then rerun T1.
+     Tried 2026-11-18 (`chambers: 2`, the second chamber's two 12 × 18 in side `air_inlets` 9 in
+     up, a second stage in `row_cases`) and taken back: three engine limits stop it, none a fact
+     about the kiln.
+     - **The sloped row's step.** `run_layout` steps chamber 2's floor a whole chamber up the
+       18.3° slope, 928 mm, over chamber 1's 914 mm springline. `flue_rows` then has no room for a
+       flue in the wall between, so the path refuses: "no flues through the wall after chamber 1".
+       A climbing kiln's floor rises inside each chamber; the engine needs that, or a step that
+       leaves the flues room.
+     - **The arch's direction.** `statics.section.not_modelled` takes every non-tube row's arches
+       as running along the draft. The design spans its arch across the 4 ft width (assumed), so a
+       row of two is refused a cross-section. A row whose arches run across needs a schema field,
+       or the book's direction read from Fig 8-11.
+     - **The setting.** The dataset's setting band has one chamber's entry, so `loads.loads` can't
+       pair two zones with it. The second chamber's band follows from the first (the same size).
+     The mouth's closed state waits on §2's fire-mouth setting.
    - **Tamba (§9):**
      - ~~16 in side holes in the design, the dataset and the `tunnel` template together~~
        (done 2026-11-18, with the round bundle, 15 × 30 in);
@@ -547,6 +712,66 @@ rest is reworked around v2 (ADR 0017, "Where v2 lives", amended).
        firebox's whole width by the pit's depth. Where the book draws a narrower pit (Bidai,
        Kawaii, the multi-directional kilns, Conrad's), the design can't say it except through the
        firebox's `air`.
+   - **The designs carry the measurements** (the owner, 2026-11-18: "make designs and any
+     changes to the designs framework needed to detail all of the measurements. Engine changes
+     come after the designs are set"). Branch `kitade-rows`.
+     - **The sweep:** the dataset's 1,982 facts, 52 marked uncertain and 82 flagged against their
+       designs, then each of the 52 kilns compared fact by fact with its design in four groups (rows;
+       wood singles A and B; gas, electric and coal), the page images read where a figure would
+       settle it.
+     - **The schema** (optional fields; the engine reads none of them yet):
+       - `Port.shape` (triangle, round_head, pointed) with `area_in2()`; `Port.states`
+         (`PortState`: by stage or by `hours`, a state or a band);
+       - `SprungArch.across`, `Chamber.floors`, `ChamberSize.width/widths/step/fall/peak_at`,
+         `BetweenFlues.sill`, `Firebox.chambers`, `Firebox.stoke_holes`, `Chimney.height_most`,
+         `OpenTop.cover/covered`;
+       - a door in the end wall under an arch across may reach the arch's curve at its jambs.
+     - **The designs now carry:**
+       - the fire's way in: Bidai's, Kawaii's, Church's, Fireworks', Conrad's, Falcone's,
+         Ellington's, Kitade's and the oil drip's air openings; Bae's, Moveros', Niñodaguia's,
+         Kenzan's and Fujiwara's mouths and fire hole; Sturt's air under the wood;
+       - openings over a firing: Kitade's mouth (closed after chamber 1 as a band), Miravet's
+         front flues, Singh's stoke holes by the hour;
+       - shapes and rows: Kitade's two chambers (arches across, stepped, assumed: Fig 8-11 can't
+         say), Hollyweird's back chamber's taper and flue sills, Bidai's offset peaks per chamber,
+         Hotchkiss's scaled 13½° slope, main firebox and four flue slots, the himae troughs by
+         chamber (Kyoto, Suzuki, Tobe), Tamba's 14° (the owner);
+       - Kitade's firebox height corrected to 22 in (Fig 8-11's 42 in is at mid-firebox);
+       - Meaders David's door, Conrad's and the anagama's chimney bands, Kato's connection,
+         Singh's low-fire cover;
+       - the dampers by the clock: the fast-fire's from the p.309 log, Anderson's from Table 5-2
+         (`Damper.states`, no size needed); Anderson's fireboxes laid as the fast-fire design's S
+         with its low-duty lining (assumed, as the dataset's "the fast-fire design");
+       - the Kannofen's crowns and floor steps at its four printed sections (`WidthAt.crown`,
+         `floor`); Breda unchanged, every printed value already in.
+     - **For the owner's copy** (the scan can't settle them):
+       - Kitade, Fig 8-11: the arches' direction, stepped or sloped floors, the "2½"" to the first
+         air hole, whether the firebox runs along the 8 ft side;
+       - Ellington: the door's 42–48 in against 41.6 in under the assumed 43 in rise; stoke holes
+         in the left wall too; the front stoke holes' count and heights;
+       - Hollyweird: which way the 18 in and 6 in floor steps go (Fig 4-114 gives only 5–11 in);
+       - Fujiwara: the fire hole's sill;
+       - Meaders David: the openings at the front arch's foot;
+       - Chappell: the arch's direction and the door's height;
+       - La Borne Fig 4-78's openings and its plan's width at the back (faded); the Kannofen's
+         mouths; Kenzan's 15 × 19 in orientation;
+       - Kato's ash pit (27 or 15 in) and 84 in; Singh coal's firebox bands.
+     - **Schema still missing:**
+       - a door in the wall an arch springs from (Chappell); two flue sizes in one wall (Tamba);
+         a step inside one chamber (Hollyweird's at the 9 in grate); heights or floor steps at
+         stations in one chamber (the Kannofen);
+       - a firebox's dome roof (Hotchkiss), its depth below the ware floor (Ellington), where its
+         air holes stand (Kitade), an inlet flue's sill (Singh coal);
+       - bag walls (Kato, Bowen, Singh); flue channels under the floor (Kato, Tasmania); a domed
+         floor (Niñodaguia, Singh, Breda); lining layers by height (Tasmania's lower 15 in);
+       - a box moving over a fixed hearth (Tasmania); a cart's width (Kaneko); a floor slab clear
+         of the walls (Kähler); a damper's states without its size (Anderson); Singh coal's door
+         with no drawn height.
+     - **Engine work, after the designs:** read every new field; Kitade's two chambers (the
+       sloped row's step leaves no flue room; the statics takes a row's arches as along); Bidai's
+       offset peaks on semicircles; Tamba's sloped tube; doors under an arch's curve and
+       Ellington's side holes under an arch from the floor. Tests that pin the changed kilns'
+       results will move (each group's list is in its commit); the full suite wasn't run.
    - **Then rerun the bar**, once the concepts and the measurements are in (tests come second, the
      owner, 2026-11-18): the full suite, and the rows' band corners outside it (Tobe's on its new
      lining among them). Then restate "Where things stand".

@@ -1,0 +1,109 @@
+# The coal kiln template: Mr Kato's coal-fired downdraft kiln at Tajimi (Olsen, The Kiln Book, 4th ed.,
+# pp.131–132 and p.207, Figs 5-4 to 5-8 and 8-18), as the reference design kato-coal enters it, each
+# value taken from it with its source (follows), and the values each user sets marked as inputs: the
+# user's own coal on the reference's coal part, the rest as for every template. The setting is written
+# whole, the reference's with its ware ratio added (follows takes the firing field by field). Entered in
+# Phase 4 (2026-11-24) from its fact ledger, ledgers/c4/template-coal.tsv. Comments are pointers only;
+# the record is the data.
+schema: 2
+name: Coal-fired downdraft kiln, Tajimi (template)
+mode: user
+follows: kato-coal
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+sources:
+  ware-ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+      from 0 up, 7 by default from the author''s typical 6–8'}
+parts:
+  coal:
+    grade:
+      input: optional
+      not_given: {kind: optional, says: 'the rank and grade of the coal the user burns; Kato''s kind isn''t printed'}
+      ledger: ['template-coal#84']
+    moisture:
+      input: optional
+      not_given: {kind: optional, says: 'how wet the user''s coal is as fired, theirs to give'}
+      ledger: ['template-coal#85']
+    heating_value:
+      input: optional
+      not_given: {kind: optional, says: 'the heating value of the user''s own coal, with no default'}
+      ledger: ['template-coal#86']
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'how long each user fires the kiln is theirs to choose; the template gives no starting
+        time (Kato''s recorded firing time stays a check)', owner: firing-choice}
+    ledger: ['template-coal#82']
+  settings:
+    ware:
+      chamber: chamber
+      z_from:
+        from: floor
+        by:
+          status: printed
+          page: p.132
+          printed: the bottom shelves should be at least 4½in. (11.5cm) off the floor
+          least: 4.5 in
+          ledger:
+          - kato-coal#128
+      height:
+        derive:
+          expr: t - f
+          inputs:
+            t: setting-top
+            f: firing.settings.ware.z_from
+        reason: from the bottom shelves up to the setting's top, 1' under the crown
+      shelves:
+        length:
+          not_given:
+            kind: not-printed
+        width:
+          not_given:
+            kind: not-printed
+        thickness:
+          not_given:
+            kind: not-printed
+        material:
+          not_given:
+            kind: not-printed
+        per_layer:
+          not_given:
+            kind: not-printed
+        layers:
+          not_given:
+            kind: not-printed
+        gap:
+          status: printed
+          page: p.132
+          figure: Fig 5-7
+          printed: The shelves should be gapped and staggered about 2in. (5cm) apart
+          approx: true
+          value: 2 in
+          ledger:
+          - kato-coal#129
+      mass:
+        not_given:
+          kind: not-printed
+          says: the ware and saggar load isn't printed; the record's 504–2858 kg was a density band times a volume
+            an engine traced, never a design's input
+        ledger:
+        - kato-coal#133
+        - kato-coal#144
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-coal#81
+site:
+  coldest:
+    input: optional
+    not_given: {kind: optional, says: 'the coldest day the user fires on, the site''s own'}
+    ledger: ['template-coal#83']
+  coal_price:
+    input: required
+    not_given: {kind: undecided, says: 'the price the user pays for coal, with no default'}
+    ledger: ['template-coal#87']

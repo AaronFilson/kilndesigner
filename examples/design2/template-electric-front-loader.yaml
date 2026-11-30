@@ -1,0 +1,36 @@
+# The electric front-loader template: the example electric front-loader as each user starts from it,
+# in the design format of ADR 0018 (user mode). Entered in Phase 4 (2026-11-24) from its fact
+# ledger, ledgers/c4/template-electric-front-loader.tsv: it follows the example (A4, c4-7), whose
+# values it takes with their sources and rows, its starting values proposals (g8-36); it writes only
+# what each user sets (A5, c4-9): the site's electricity price, the setting's ware ratio (the tool
+# accepting it from 0 up) and the firing time, the user's choice. Comments are pointers only.
+schema: 2
+name: Electric front-loader, cone 10 (template)
+mode: user
+follows: example-electric-front-loader
+answers:
+  firing-time: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not
+      limited by ware (the author, 30 October). Ware''s limits vary and the kiln isn''t designed to them ...
+      report the target as the user''s choice.', kind: instruction}
+firing:
+  target_time:
+    input: optional
+    not_given: {kind: optional, says: 'the front-loader''s firing time is each user''s choice, which the tool
+        reports as the target', owner: firing-time}
+  settings:
+    ware:
+      chamber: chamber
+      ware_ratio:
+        input: optional
+        accepts: {least: 0}
+        not_given: {kind: optional, says: 'each user''s: the tool takes any ware ratio from 0 up, and its own 7 where
+            none is set, from the author''s typical 6 to 8 (10-30-26.md, round 4 item 6)'}
+site:
+  electricity_price:
+    input: required
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.electricity_price, value: 0.12 $ / kWh, why: 'the
+        author''s site, attributed: the owner''s electricity price for his own kiln, for each user to replace
+        with their own'}
+    ledger: ['template-electric-front-loader#29']
+    value: 0.12 $ / kWh

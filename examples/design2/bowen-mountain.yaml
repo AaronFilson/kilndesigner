@@ -1,0 +1,1368 @@
+# Olsen's Bowen Mountain salt kiln at Col Levy's studio (Olsen, The Kiln Book, 4th ed., pp.126–128, Figs
+# 4-152 to 4-155), in the design format of ADR 0018: entered in Phase 4 (2026-11-24) from its fact
+# ledger (ledgers/c3/bowen-mountain.tsv), each value citing its row. Each of p.127's firebox drawings
+# is a built option of the one kiln (the owner, 2026-11-27 and 28): the design is detail 1's gas firebox, the
+# variants oil-drip (detail 2) and wood (detail 3) the others, any of which may be chosen, and oil-and-wood
+# the kiln as first built and photographed (details 2 and 3 together). The floor's brick is the owner's
+# (2026-11-28); the gas, when gas is chosen, is the customer's. The fix pass of
+# 2026-11-28 applied Phase 5's findings (P5-c3b-35 to -44), the owner's answers and blind round 7.
+# The flues' 9 in stands as the owner read detail 1's 7 (2026-10-31). The words are quoted from the page
+# images (pp.126–128, 221–222). Comments are pointers only.
+schema: 2
+name: Olsen's Bowen Mountain salt kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.126–128
+  figures: [Fig 4-152, Fig 4-153, Fig 4-154, Fig 4-155]
+  kiln: bowen-mountain
+  built: {status: printed, page: 'p.126, p.127', figure: Fig 4-153, printed: 'In November 1963, with this attitude, I
+      built John''s salt kiln at the pottery of Col Levy in Australia. (p.126); Fig. 4-153: Olsen Bowen Mountain kiln at
+      Col Levy''s studio.', value: "Olsen built John Chappell's salt kiln at Col Levy's pottery, November 1963; Fig 4-153
+      a revised design ('Olsen Bowen Mountain kiln at Col Levy's studio')", ledger: [bowen-mountain#1]}
+frame:
+  origin: On the chamber's centre line (y = 0), at the front wall's inside face (x = 0), at the chamber's floor, the
+    top of the slab behind the firebox pit (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The firebox end: the burners (or the drips, or the wood firebox) fire through the front wall into the pit;
+    the exits, the flue collection box and the chimney are at the back.'
+  front_is: firing-end
+  field_sources:
+    front_is: {src: f4153-d, reason: 'the FIRE BOX strip at the plan''s front wall, the FLUE COLLECTION BOX and the chimney
+        at its back', ledger: [bowen-mountain#208]}
+answers:
+  photos: {record: 'docs/research/olsen-kilns.md, bowen-mountain: as built, read by the user from the photos (Figs 4-154,
+      4-155)', date: 2026-10-31, words: 'the arch is a normal sprung arch laid on a form, springing unevenly, spanning from
+      the firebox to the flue (the 5 ft length); the door is in the side wall at the arch''s high point; the arch''s 9 in is
+      two 4½ in rings, one laid on the other; angle steel on the kiln''s corners, with tie bars joining them above, over the
+      arch; the kiln is built into a concrete platform that goes round its whole perimeter (its height and how far it runs
+      out past the walls not read). The concrete''s compressive strength, 1800 psi, is the user''s starting value, not a
+      sourced one.', kind: answer}
+  platform: {record: 'docs/research/olsen-kilns.md, bowen-mountain: the user''s answers on the frame and platform', date: 2026-10-31,
+    words: 'the platform''s extent isn''t visible in the photos: take it as running under the whole kiln and its firebox;
+      the tie bars run about 1½ ft above the crown (the user''s estimate from the photos); the posts'' feet aren''t visible,
+      but aren''t at the bottom of the foundation: they''re in the platform or bolted to it, or similar.', kind: answer}
+  steel: {record: 'docs/research/olsen-kilns.md, bowen-mountain: the user''s readings on the steel and the floor', date: 2026-10-31,
+    words: '"there is probably no need for the steel after construction once the brick is mortared": the kiln is mortared
+      and built into its concrete platform, so in service the masonry holds the arch and the steel is building support,
+      holding the arch while the mortar sets', kind: answer}
+  floor: {record: 'docs/research/olsen-kilns.md, bowen-mountain: the user''s readings on the steel and the floor', date: 2026-10-31,
+    words: 'the construction photo (Fig 4-154, p.128) shows 3 layers of brick off the platform', kind: answer}
+  springing: {record: 'docs/kilns/olsen/bowen-mountain.md, the chamber row (the user''s reading of Fig 4-153)', date: 2026-10-31,
+    words: 'front springline 16 in (the user''s reading)', kind: answer}
+  options:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, bowen-mountain (g6-26, g6-28, g6-29,
+      P5-c3b-35)'
+    date: 2026-11-27
+    words: 'It was first built and used as oil drip plus wood side stoked. Olsen says the design works on gas and wood too.
+      Since he has built hundreds of kilns, I will take that as a built design. Use each of the drawings on page 127 as a
+      drop in option for the main kiln, or have them as three kilns, which ever helps the new design system most.'
+    kind: answer
+  brick:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, bowen-mountain (oq-77, P5-c3b-39)'
+    date: 2026-11-27
+    words: dense firebrick, low and medium duty
+    kind: answer
+  floor-brick:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, bowen-mountain (after the fix pass,
+      2026-11-28: the floor''s brick)'
+    date: 2026-11-28
+    words: Bowen is low and medium firebrick
+    kind: answer
+  door-width:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, bowen-mountain (P5-c3b-40)'
+    date: 2026-11-27
+    words: 24 in (the label)
+    kind: answer
+  misprint: {record: 'docs/research/olsen-kilns.md, bowen-mountain, detail 1', date: 2026-10-31, words: '"4½" X 7" FLUES":
+      4½ × 9 in as drawn, the printed 7 a misprint (read by the user, 2026-10-31)', kind: answer}
+  as-built: {record: 'ADR 0017, decision 17; 11-17-26-inputs.md §8', date: 2026-11-17, words: 'all 52 reference kilns as
+      built stand (the owner took out Olsen''s two-chamber kiln, which the book doesn''t say was built, 2026-11-17); "The
+      page 202 kiln is a two chamber as built. The Olsen suggestions are not built." (2026-11-18)', kind: instruction, about: [
+      variants.oil-and-wood]}
+sources:
+  p126-brick-words: {status: printed, page: p.126, printed: 'It is not advisable to use high-silica bricks, and never high-silica
+      insulating bricks, when building a salt kiln. High- or medium-high alumina bricks are best, but if these are not available,
+      any dense medium- to high-duty bricks can be used.'}
+  p126-head: {status: printed, page: p.126, printed: SALT-GLAZE CROSS-DRAFT KILN}
+  p126-floor: {status: printed, page: p.126, printed: 'The salt-glaze kiln is built upon a concrete-block foundation covered
+      with common red bricks, followed by a layer of medium-duty firebricks (Fig 4-149).'}
+  p127-options: {status: printed, page: p.127, printed: 'Figure 4-153 is a revised design of John''s kiln using optional
+      fireboxes – for gas, oil drip or wood – and with fuel combinations possible.'}
+  built-caption: {status: printed, page: p.128, figure: 'Figs 4-154, 4-155', printed: his oil-drip and wood salt-glaze kiln
+      at Bowen Mountain}
+  p128-salting: {status: printed, page: p.128, printed: Salting should begin when maximum temperature (cone 9-10) is reached.}
+  p128-interval: {status: printed, page: p.128, printed: 'In the kiln illustrated in Fig. 4-154, there are four salt stoke
+      holes. The firebox and first top hole can be salted with an interval of 5-10 minutes before salting the top and back
+      salt stoke holes. If all four are salted at once, allow 15-20 minutes for the temperature to recover.'}
+  p128-bamboo: {status: printed, page: 'pp.127–128', printed: 'The salt is best introduced into the kiln chamber on salt-filled
+      split bamboo poles about 2½in. (6.3cm) in diameter and as long as the kiln is wide. These salt-filled split bamboo halves
+      are inserted through the salt ports and flipped as illustrated in Fig.4-152 over the top of the pots. The bamboo halves
+      can be used for as many as three firings before they completely burn away.'}
+  p128-patterns: {status: printed, page: p.128, printed: 'The firebox salt is always tossed over the bagwall into the chamber,
+      never just dropped in. The solid (dark) arrows in Fig. 4-152 indicate a pattern for the first salting. The next salting
+      is indicated by the lighter arrow pattern, at which time the top and back are salted and the salt is thrown towards the
+      firebox.'}
+  p128-reducing: {status: printed, page: p.128, printed: 'If a reducing salt is desired, the dampers are closed, the kiln is
+      salted, a short time is allowed to pass for the pressure to build up, and then the dampers are opened.'}
+  p128-oxidation: {status: printed, page: p.128, printed: 'If an oxidation atmosphere is desired, the dampers are left open
+      and the fuel is cut back a little before salting.'}
+  p128-ports: {status: printed, page: p.128, printed: 'I consider it bad design and bad practice to salt directly through
+      the burner ports or flues, for the obvious reason of the firebox''s high temperature and its consequent susceptibility
+      to slagging.'}
+  p128-back: {status: printed, page: p.128, printed: 'When this kiln is fired, the back is usually cold, so either a side
+      burner must be lit or wood-stoking has to be done to even out the temperature.'}
+  p127-tiles: {status: printed, page: p.127, printed: '[It] is important to put in draw tiles to check the salt glaze surface
+      during [the] salting.'}
+  p127-maturing: {status: printed, page: p.127, printed: As the kiln matures the salt requirements will diminish.}
+  p222-mr750: {status: printed, page: p.222, printed: 'The Gas Appliance MR-750 and the MR-100 are affordable and efficient
+      venturi burners with flame-retention features. Their BTU ratings at 8in. WC are 75,000 and 100,000, respectively.'}
+  p221-mr750: {status: printed, page: p.221, printed: 'The MR-750 burner has a [rang]e of 17,490 to 78,440BTU while operating
+      on a gas pressure range from [...] to 9.5in. WC.'}
+  f4153-d: {status: drawing, page: p.127, figure: Fig 4-153, drawn: 'the long section and the plan: the chamber, the arch along
+      the 5 ft from the front wall to the back wall, the firebox pit across the front 12" under the floor, the bag wall on the
+      slab behind it, the four inlet flues in the front wall, the four exits in the back wall, the flue collection box and the
+      chimney behind'}
+  f4153-s: {status: scaled, page: p.127, figure: Fig 4-153, against: [chamber.length, roof.z_crown.by]}
+  f4153-chamber: {status: printed, page: p.127, figure: Fig 4-153, printed: CHAMBER}
+  f4153-walls: {status: printed, page: p.127, figure: Fig 4-153, printed: 9" WALLS}
+  f4153-gas-flues: {status: printed, page: p.127, figure: Fig 4-153, printed: 'INLET FLUES (gas) 9" x 4½"'}
+  f4153-d1: {status: printed, page: p.127, figure: Fig 4-153, printed: '1 GAS; 2 GAS BURNERS PER FLUE; MR 750 BURNERS'}
+  f4153-ifb: {status: printed, page: p.127, figure: Fig 4-153, printed: IFB}
+  f4153-holes: {status: printed, page: p.127, figure: Fig 4-153, printed: 2½" HOLES}
+  f4153-exits: {status: printed, page: p.127, figure: Fig 4-153, printed: 9" X 4½" FLUE}
+  f4153-chimney: {status: printed, page: p.127, figure: Fig 4-153, printed: 13½" x 13½" CHIMNEY PAST TOP OF ARCH}
+  f4153-top: {status: printed, page: p.127, figure: Fig 4-153, printed: 9" X 9" SQ}
+  f4153-door: {status: printed, page: p.127, figure: Fig 4-153, printed: 24" (+-) DOOR}
+  f4153-salt-door: {status: printed, page: p.127, figure: Fig 4-153, printed: SALT HOLE built into door}
+  f4153-oil: {status: printed, page: p.127, figure: Fig 4-153, printed: '2 OIL; DRIP PLATES; 13½"X 4½" FLUES'}
+  f4153-wood: {status: printed, page: p.127, figure: Fig 4-153, printed: '3 WOOD; STOKE HOLE 13½"; 4½" X 13½" FLUES'}
+  f4153-grate: {status: printed, page: p.127, figure: Fig 4-153, printed: ¾" ROD GRATE FULL WIDTH OF FIRE BOX}
+  f4153-wider: {status: printed, page: p.127, figure: Fig 4-153, printed: WIDTH CAN EXTEND TO 4 FEET WITH ADDED FLUES - AND
+      ADJUSTMENT TO WOOD FIRE BOX - STOKE BOTH SIDES}
+  f4152-d: {status: drawing, page: p.127, figure: Fig 4-152, drawn: 'the salting pattern: FIRE BOX, FIRST TOP, BACK and the
+      BAGWALL, the arrows from the four holes'}
+  f4154-d: {status: drawing, page: p.128, figure: 'Figs 4-154, 4-155', drawn: 'the photos of the kiln being built: the arch
+      on its form, the steel at the corners'}
+datums:
+  floor:
+    axis: z
+    is: the chamber's floor, the slab's top behind the pit
+    at: origin
+    source: {src: f4153-d, reason: 'the 18" and 36" run up from the floor, the 12" down from it into the pit', ledger: [bowen-mountain#223]}
+parts:
+  chamber:
+    says: the salting chamber, 5 ft by 3 ft inside, under one arch running front to back
+    source: {src: f4153-chamber, reason: 'the 5 ft holds the pit and the bag wall, the arch springing from the front wall over
+        the pit (g6-26)', findings: [g6-26], ledger: [bowen-mountain#172]}
+    kind: chamber
+    plan: {src: f4153-d, reason: the plan drawn square-cornered, value: rectangle, ledger: [bowen-mountain#173]}
+    length: {status: printed, page: p.127, figure: Fig 4-153, printed: 5', faces: inside, reason: 'from the front wall''s inside
+        face to the back wall''s; it holds the pit and the bag wall', value: 5 ft, ledger: [bowen-mountain#9]}
+    width: {status: printed, page: p.127, figure: Fig 4-153, printed: 3', faces: inside, reason: wall to wall on the plan, value: 3
+        ft, ledger: [bowen-mountain#10]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        slab: {x_from: firebox.back, z: floor, z_end: floor, source: {src: f4153-d, reason: 'the slab''s top behind the pit, level
+              to the back wall, the bag wall on it (g6-26)', findings: [g6-26], ledger: [bowen-mountain#224]}}
+      surface: {src: f4153-d, reason: 'the slab drawn level', value: flat, ledger: [bowen-mountain#175]}
+      below:
+        status: inferred
+        evidence: ['bowen-mountain#30', 'bowen-mountain#37']
+        reason: 'the kiln stands on its concrete-block foundation (p.126), built into a concrete platform that runs under the
+          whole kiln and its firebox (the owner): the ground under them'
+        value: ground
+        ledger: [bowen-mountain#176]
+      lining:
+        layers:
+        - material: {status: owner, owner: floor-brick, reason: 'the top of the three courses Fig 4-154 (p.128) shows; the owner''s
+              answer of 2026-11-28, as the walls and arch; no product is named', value: 'dense firebrick, low and medium duty',
+            ledger: [bowen-mountain#28]}
+          thickness: {status: inferred, evidence: ['bowen-mountain#31', 'bowen-mountain#25', 'bowen-mountain#22'], reason: 'one of
+              the owner''s three courses (the count is the owner''s, not the thickness, P5-c3b-37), a brick laid flat: the kiln''s
+              bricks are 9 in by 4½ in (the 9" walls, the arch''s 4½ in rings), the 9 x 4½ x 2½ in straight, 2½ in on its flat',
+            value: 2.5 in, ledger: [bowen-mountain#32]}
+        - material: {status: owner, owner: floor-brick, reason: 'the second of Fig 4-154''s three courses; the owner''s answer
+              of 2026-11-28', value: 'dense firebrick, low and medium duty', ledger: [bowen-mountain#29]}
+          thickness: {status: inferred, evidence: ['bowen-mountain#31', 'bowen-mountain#25', 'bowen-mountain#22'], reason: 'the
+              second of the owner''s three courses, a brick laid flat, as the first (P5-c3b-37)',
+            value: 2.5 in, ledger: [bowen-mountain#32]}
+        - material: {status: owner, owner: floor-brick, reason: 'the third of Fig 4-154''s three courses; the owner''s answer
+              of 2026-11-28', value: 'dense firebrick, low and medium duty', ledger: [bowen-mountain#29]}
+          thickness: {status: inferred, evidence: ['bowen-mountain#31', 'bowen-mountain#25', 'bowen-mountain#22'], reason: 'the
+              third of the owner''s three courses, a brick laid flat, as the first (P5-c3b-37)',
+            value: 2.5 in, ledger: [bowen-mountain#32]}
+        - material:
+            not_given: {kind: not-printed, says: 'the foundation under the three courses: p.126''s concrete-block foundation is
+                printed for Chappell''s kiln (Fig 4-149), and the borrowing is dropped (the owner, 2026-11-28); the owner''s
+                concrete platform runs under the kiln'}
+            ledger: [bowen-mountain#30]
+          thickness:
+            not_given: {kind: not-printed, says: 'the foundation''s thickness isn''t printed or read'}
+            ledger: [bowen-mountain#35]
+    walls:
+      all:
+        faces: [left, right, back]
+        z_from: {from: floor, source: {src: f4153-d, reason: 'the walls drawn up from the floor', ledger: [bowen-mountain#177]}}
+        z_to: {from: roof.z_crown, source: {src: f4153-d, reason: 'the side walls closed up under the arch along their length, to
+              its crown; the end walls carry its springings', ledger: [bowen-mountain#178]}}
+        layers:
+        - material: {status: owner, owner: brick, reason: 'the owner''s answer to oq-77 (p.127''s "hard-brick salt-glaze kiln",
+              the 1963 build); no product is named, so no library brick is computed with (g6-28, P5-c3b-39)', findings: [g6-28],
+            value: 'dense firebrick, low and medium duty', ledger: [bowen-mountain#26]}
+          thickness: {src: f4153-walls, value: 9 in, ledger: [bowen-mountain#25]}
+      front:
+        faces: [front]
+        z_from: {from: firebox.floor, source: {src: f4153-d, reason: 'the pit runs along the front wall''s inside, 12" under the
+              floor, and the inlet flues are cut through the front wall from the pit''s floor up: the front wall stands from the
+              pit''s floor', ledger: [bowen-mountain#216]}}
+        z_to: {from: roof.z_crown, source: {src: f4153-d, reason: 'the end wall carries the arch''s front springing', ledger: [
+              bowen-mountain#178]}}
+        layers:
+        - material: {status: owner, owner: brick, reason: 'the owner''s answer to oq-77, as the other walls (g6-28, P5-c3b-39)',
+            findings: [g6-28], value: 'dense firebrick, low and medium duty', ledger: [bowen-mountain#26]}
+          thickness: {src: f4153-walls, value: 9 in, ledger: [bowen-mountain#25]}
+    holds: {src: f4153-chamber, reason: 'the stacking space, salted (p.127)', value: ware, ledger: [bowen-mountain#174]}
+  roof:
+    says: 'one sprung arch along the 5 ft, from the front wall (16 in up) to the back wall (18 in up), 36 in at the crown, two
+      4½ in rings laid on a form; the side walls filled up under it'
+    source: {src: f4153-d, ledger: [bowen-mountain#179, bowen-mountain#24]}
+    kind: roof
+    over: [chamber]
+    form: {status: owner, owner: photos, reason: 'a normal sprung arch laid on a form (Figs 4-154, 4-155)', value: vault,
+      ledger: [bowen-mountain#15]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'the arch''s curve isn''t printed or named; the circle through both springings has
+            no source in the book'}
+        ledger: [bowen-mountain#16]
+    spans: {src: f4153-d, reason: 'the long section draws one arch from the front wall to the back wall; the owner read the same
+        from the photos', value: along, ledger: [bowen-mountain#14]}
+    springings:
+      front:
+        face: front
+        z: {from: floor, by: {status: owner, owner: springing, reason: 'Fig 4-153''s front springing, drawn lower than the
+              back''s and not printed', value: 16 in, ledger: [bowen-mountain#13]}}
+        source: {src: f4153-d, reason: the arch springs from the front wall's top, ledger: [bowen-mountain#225]}
+      back:
+        face: back
+        z: {from: floor, by: {status: printed, page: p.127, figure: Fig 4-153, printed: 18", reason: 'the arch comes down to the
+              back wall 18" above the floor', value: 18 in, ledger: [bowen-mountain#12]}}
+        source: {src: f4153-d, reason: the arch comes down onto the back wall, ledger: [bowen-mountain#226]}
+    rise:
+      status: derived
+      reason: 'the printed crown over the back springing (rise_from): the section''s 36" less its 18"'
+      derive:
+        expr: c - b
+        inputs: {c: roof.z_crown.by, b: roof.springings.back.z.by}
+      ledger: [bowen-mountain#17]
+    rise_from: back
+    z_crown: {from: floor, by: {status: printed, page: p.127, figure: Fig 4-153, printed: 36", reason: 'the 36" from the floor to
+          the arch''s inside at its crown', value: 36 in, ledger: [bowen-mountain#11]}}
+    lining:
+      thickness: {status: owner, owner: photos, reason: 'the arch''s 9 in, read from the photos', value: 9 in, ledger: [
+          bowen-mountain#20]}
+      layers:
+      - material: {status: owner, owner: brick, reason: 'the owner''s answer to oq-77, as the walls (g6-28, P5-c3b-39)', findings: [
+            g6-28], value: 'dense firebrick, low and medium duty', ledger: [bowen-mountain#26]}
+        thickness: {status: owner, owner: photos, reason: 'the inner of the two 4½ in rings', value: 4.5 in, ledger: [
+            bowen-mountain#22]}
+      - material: {status: owner, owner: brick, reason: 'the owner''s answer to oq-77, as the walls (g6-28, P5-c3b-39)', findings: [
+            g6-28], value: 'dense firebrick, low and medium duty', ledger: [bowen-mountain#26]}
+        thickness: {status: owner, owner: photos, reason: 'the outer of the two 4½ in rings, laid on the inner', value: 4.5 in,
+          ledger: [bowen-mountain#22]}
+        bonded:
+          not_given: {kind: not-printed, says: 'whether the rings are bonded as one isn''t recorded'}
+          ledger: [bowen-mountain#23]
+  corner-steel:
+    says: 'angle steel on the kiln''s corners, for building: it holds the arch while the mortar sets'
+    source: {status: owner, owner: photos, reason: 'angle steel on the corners (Figs 4-154, 4-155)', ledger: [bowen-mountain#40]}
+    kind: restraint
+    holds: [roof]
+    by: {status: owner, owner: photos, reason: angle steel on the kiln's corners, value: steel-frame, ledger: [bowen-mountain#40]}
+    size:
+      not_given: {kind: not-printed, says: the steel's members aren't sized}
+      ledger: [bowen-mountain#171]
+  tie-bars:
+    says: the tie bars joining the corner steel over the arch
+    source: {status: owner, owner: photos, reason: 'tie bars joining the corner angles above, over the arch', ledger: [
+        bowen-mountain#41]}
+    kind: restraint
+    holds: [roof]
+    by: {status: owner, owner: photos, reason: 'tie bars over the arch, joining the corner angles', value: tie-rods, ledger: [
+        bowen-mountain#41]}
+    size:
+      not_given: {kind: not-printed, says: the tie bars aren't sized}
+      ledger: [bowen-mountain#171]
+  masonry:
+    says: 'in service the mortared masonry and the platform hold the arch; the steel is for building'
+    source: {status: owner, owner: steel, ledger: [bowen-mountain#44]}
+    kind: restraint
+    holds: [roof]
+    by: {status: owner, owner: steel, reason: 'the kiln mortared and built into its concrete platform', value: mortared-masonry,
+      ledger: [bowen-mountain#44]}
+  bracing:
+    says: the bracing drawn on the front wall's outside, at the arch's springing
+    source: {status: drawing, page: p.127, figure: Fig 4-153, drawn: 'BRACING, its leader to a plate on the front wall''s outside
+        face at the springing', ledger: [bowen-mountain#45]}
+    kind: restraint
+    holds: [roof]
+    by: {status: drawing, page: p.127, figure: Fig 4-153, drawn: 'the BRACING label at the front wall''s outside', value: bracing,
+      ledger: [bowen-mountain#45]}
+  firebox:
+    says: 'the firebox, a pit across the front inside the 5 ft, its floor 12 in under the chamber''s, open above between the
+      front wall and the bag wall'
+    source: {status: printed, page: p.127, figure: Fig 4-153, printed: BURNER OR STOKE HOLE, reason: 'the label at the pit
+        (g6-26)', findings: [g6-26], ledger: [bowen-mountain#58]}
+    kind: firebox
+    field_sources:
+      within: {src: f4153-d, ledger: [bowen-mountain#245]}
+      fires: {src: f4153-d, ledger: [bowen-mountain#244]}
+    fires: [chamber]
+    role: {src: f4153-d, reason: the kiln's one firebox, value: main, ledger: [bowen-mountain#180]}
+    lies: {src: f4153-d, reason: 'the pit lies inside the 5 ft arrow, behind the front wall (g6-26)', findings: [g6-26], value: inside,
+      ledger: [bowen-mountain#52]}
+    within: chamber
+    shares: [front, left, right]
+    axis: {src: f4153-d, reason: 'the plan''s FIRE BOX strip runs across the front', value: across, ledger: [bowen-mountain#55]}
+    stoking:
+      faces: {src: f4153-d, reason: 'the burners (or the drips, or the wood box) fire in through the front wall''s inlet flues',
+        value: [front], ledger: [bowen-mountain#181]}
+    length: {src: f4153-d, reason: 'the plan''s FIRE BOX strip runs the full 3 ft', faces: inside, same_as: chamber.width, ledger: [
+        bowen-mountain#56]}
+    width: {src: f4153-s, spread: 'the strip 5½-6½ in inside the front wall on the plan (the 5'', 3''; 5.5-6.4 in, the re-read),
+        5-6 in on the section''s 18"; the 7½-11 in on the walls'' 9" rests on the walls'' drawn 9", not a printed span, and the
+        9 in nominal picked one scale by a brick''s length (g6-adv-63, P5-c3b-43, R4-1)', findings: [g6-adv-63], reason: 'front
+        to back, inside', faces: inside, least: 5 in, most: 6.5 in, ledger: [bowen-mountain#57]}
+    x_from: {from: chamber.front, source: {src: f4153-d, reason: 'the pit starts at the front wall, inside the 5 ft', ledger: [
+          bowen-mountain#182]}}
+    y_centre: {from: chamber.y_centre, source: {src: f4153-d, reason: the strip runs the full width, ledger: [bowen-mountain#183]}}
+    z_floor: {from: floor, by: {status: printed, page: p.127, figure: Fig 4-153, printed: 12", reason: 'the pit''s floor 12" under
+          the chamber''s', value: -12 in, ledger: [bowen-mountain#53]}}
+    roof:
+      form: {src: f4153-d, reason: 'open above between the front wall and the bag wall (g6-26)', findings: [g6-26], value: chamber-roof,
+        ledger: [bowen-mountain#54]}
+      under: roof
+      source: {src: f4153-d, reason: the pit drawn open under the chamber's arch, ledger: [bowen-mountain#227]}
+    walls:
+      back:
+        faces: [back]
+        z_from:
+          not_given: {kind: drawn-unsized, says: the pit's floor}
+          source: {src: f4153-d, reason: the slab's front end drawn down to the pit's floor}
+        z_to:
+          not_given: {kind: drawn-unsized, says: the chamber's floor}
+          source: {src: f4153-d, reason: the slab's front end drawn up to the floor}
+        not_given: {kind: drawn-unsized, says: 'the pit''s back is the floor slab''s front end, drawn hatched and unsized'}
+  bag-wall:
+    says: the bag wall on the floor slab just behind the pit
+    source: {status: printed, page: p.127, figure: 'Figs 4-152, 4-153', printed: BAG WALL, ledger: [bowen-mountain#60]}
+    kind: bag-wall
+    in: chamber
+    plan: {src: f4153-d, reason: drawn straight, value: straight, ledger: [bowen-mountain#184]}
+    runs: {src: f4153-d, reason: across the kiln behind the pit, value: across, ledger: [bowen-mountain#185]}
+    x_from: {from: firebox.back, source: {src: f4153-d, reason: 'on the floor slab just behind the pit', ledger: [bowen-mountain#186]}}
+    height: {src: f4153-s, reason: 'BAG WALL drawn three bricks high on the dimensioned section, scaled on its 36", 18" and 5''
+        (P5-c3b-41); not printed', least: 9 in, most: 11 in, ledger: [bowen-mountain#59]}
+    thickness: {src: f4153-s, spread: 'about: one reading on the section by its 36", 18" and 5'' (P5-c3b-41)', reason: 'the drawn
+        wall front to back; not printed', value: 5 in, ledger: [bowen-mountain#61]}
+  flues:
+    says: 'the four "INLET FLUES (gas)" through the front wall: the burners'' openings into the pit, each closed by an IFB block
+      with two 2½ in holes (g6-26)'
+    source: {src: f4153-gas-flues, findings: [g6-26], ledger: [bowen-mountain#62]}
+    kind: opening
+    field_sources:
+      joins: {src: f4153-gas-flues, ledger: [bowen-mountain#246]}
+    role: {src: f4153-d, reason: 'two burners fire through each from outside the wall (detail 1)', value: burner-port, ledger: [
+        bowen-mountain#187]}
+    also: [inlet-flue]
+    in: {part: firebox, face: front, source: {src: f4153-d, reason: drawn through the front wall into the pit, ledger: [bowen-mountain#228]}}
+    joins: [outside, firebox]
+    shape: {src: f4153-d, reason: 'drawn square-cornered, two sides printed', value: rectangle, ledger: [bowen-mountain#188]}
+    width: {src: f4153-gas-flues, reason: '4½ in across (g6-26)', findings: [g6-26], faces: clear, value: 4.5 in, ledger: [
+        bowen-mountain#63]}
+    height: {src: f4153-gas-flues, reason: '9 in tall, the IFB block drawn 9" x 4½" (g6-26; detail 1''s 7 the owner''s misprint)',
+      findings: [g6-26], faces: clear, value: 9 in, ledger: [bowen-mountain#64]}
+    count: {src: f4153-gas-flues, reason: four openings drawn across the front wall, value: 4, ledger: [bowen-mountain#62]}
+    z_point: {src: f4153-d, reason: 'the section cuts the front wall open from the pit''s floor up (g6-26)', value: foot, ledger: [
+        bowen-mountain#189]}
+    z: {from: firebox.floor, source: {src: f4153-d, reason: 'from the pit''s floor up (g6-26)', findings: [g6-26], ledger: [
+          bowen-mountain#66]}}
+    pattern:
+      type: evenly
+      axis: y
+      start: {from: chamber.right, source: {src: f4153-d, reason: 'the four drawn across the front wall, side wall to side wall',
+          ledger: [bowen-mountain#190]}}
+      end: {from: chamber.left, source: {src: f4153-d, reason: 'the four drawn across the front wall, side wall to side wall',
+          ledger: [bowen-mountain#190]}}
+      field_sources:
+        type: {src: f4153-d, reason: 'four drawn across the front wall, piers between them', ledger: [bowen-mountain#67]}
+    bricking:
+      layers:
+      - material: {src: f4153-ifb, reason: 'detail 1: each pair of burners fires through an IFB block in the flue', value: IFB
+          block, ledger: [bowen-mountain#72]}
+        thickness:
+          not_given: {kind: not-printed, says: 'the block''s face is drawn 9" x 4½"; its depth isn''t'}
+  holes:
+    says: the two 2½ in holes in each flue's IFB block, one burner firing through each
+    source: {src: f4153-holes, ledger: [bowen-mountain#73]}
+    kind: opening
+    field_sources:
+      joins: {src: f4153-holes, ledger: [bowen-mountain#247]}
+    role: {src: f4153-d1, reason: 'two gas burners per flue, firing through the block''s two holes', value: burner-port, ledger: [
+        bowen-mountain#191]}
+    in: {part: flues, face: bricking, source: {src: f4153-d, reason: 'detail 1: the holes in the IFB block set in each flue', ledger: [bowen-mountain#229]}}
+    joins: [outside, firebox]
+    shape: {src: f4153-d, reason: 'detail 1 draws them round', value: circle, ledger: [bowen-mountain#192]}
+    diameter: {src: f4153-holes, faces: clear, value: 2.5 in, ledger: [bowen-mountain#74]}
+    count:
+      status: derived
+      reason: two in each flue's block
+      derive:
+        expr: k * n
+        inputs:
+          k: {src: f4153-holes, reason: two holes drawn in each block, value: '2', ledger: [bowen-mountain#73]}
+          n: flues.count
+    y:
+      not_given: {kind: drawn-unsized, says: 'two in each flue''s block, one over the other; their places aren''t sized'}
+      source: {src: f4153-d, reason: 'detail 1: the block''s two holes'}
+    z:
+      not_given: {kind: not-printed, says: 'their heights in the block aren''t printed (oq-79)', ledger: [bowen-mountain#75]}
+      source: {src: f4153-d, reason: 'detail 1 draws the block upright, 9" tall'}
+    z_point:
+      not_given: {kind: not-printed, says: their heights aren't printed}
+  burners:
+    says: 'eight MR 750 venturi burners, two firing into each inlet flue from outside the front wall (detail 1)'
+    source: {src: f4153-d1, ledger: [bowen-mountain#70]}
+    kind: burners
+    field_sources:
+      fires: {src: f4153-d1, ledger: [bowen-mountain#248]}
+    fires: firebox
+    type: {src: p222-mr750, reason: the MR 750 is a venturi burner, value: venturi, ledger: [bowen-mountain#71]}
+    count:
+      status: derived
+      reason: two per flue, in the four
+      derive:
+        expr: k * n
+        inputs:
+          k: {src: f4153-d1, reason: 2 GAS BURNERS PER FLUE, value: '2', ledger: [bowen-mountain#68]}
+          n: flues.count
+      ledger: [bowen-mountain#69]
+    model: {src: f4153-d1, reason: MR 750 BURNERS, value: MR 750, ledger: [bowen-mountain#70]}
+    rating:
+      readings:
+      - {id: p222, taken: true, src: p222-mr750, reason: 'the rating the book calls its BTU rating, at 8 in. w.c.', value: 75000
+          BTU/h, ledger: [bowen-mountain#76]}
+      - {id: p221, src: p221-mr750, reason: 'its range over a range of gas pressures; the page prints "BTU" for it', least: 17490
+          BTU/h, most: 78440 BTU/h, basis: printed-range, ledger: [bowen-mountain#78]}
+    rated_at:
+      readings:
+      - {id: p222, taken: true, src: p222-mr750, reason: 'the pressure the 75,000 is at', value: 8 inch_H2O, ledger: [bowen-mountain#77]}
+      - {id: p221, src: p221-mr750, reason: 'the range''s pressure, up to 9.5 in. w.c.; its low end lies in the gutter', most: 9.5
+          inch_H2O, ledger: [bowen-mountain#79]}
+    ports: [holes]
+    fuel: gas
+    supply:
+      not_given: {kind: not-printed, says: 'no supply is given: the record''s high-pressure regulator at the tank is p.227''s for
+          LP tanks, and the gas isn''t named', ledger: [bowen-mountain#83]}
+    pressure:
+      not_given: {kind: not-printed, says: 'not printed: the record''s 11 in. w.c. is p.227''s low-pressure regulator for LP tanks,
+          and the gas isn''t named'}
+      ledger: [bowen-mountain#82]
+  gas:
+    says: the burners' gas, which the book doesn't name
+    source: {src: f4153-d1, reason: '1 GAS: detail 1''s option, one of p.127''s built options (the owner, 2026-11-27; g6-29)',
+      findings: [g6-29], ledger: [bowen-mountain#5]}
+    kind: fuel
+    fuel:
+      input: required
+      not_given: {kind: undecided, says: 'the gas the customer burns, theirs to choose: the book ties this kiln to no gas (the
+          owner''s rule of 2026-11-27; 2026-11-28: "any gas kiln can run on any gas"); the record''s propane rested on p.215''s
+          and p.227''s pressures, which don''t name it; the book prints no gas this kiln was fired with (as built it was oil
+          drip and wood, p.128); producer gas the format''s fuels don''t hold', candidates: [natural-gas, propane, butane]}
+      ledger: [bowen-mountain#81]
+    burns_in: [firebox]
+  exits:
+    says: 'the four "9" X 4½" FLUE" openings at the back wall''s foot, into the flue collection box'
+    source: {src: f4153-d, reason: 'four drawn in the back wall, the label printed', ledger: [bowen-mountain#96]}
+    kind: opening
+    field_sources:
+      joins: {src: f4153-d, ledger: [bowen-mountain#249]}
+    role: {src: f4153-d, reason: 'the openings out of the chamber into the collection box', value: exit-flue, ledger: [
+        bowen-mountain#193]}
+    in:
+      part: chamber
+      face: back
+      source: {src: f4153-d, reason: 'drawn in the back wall, into the collection box', ledger: [bowen-mountain#230]}
+      field_sources:
+        face: {src: f4153-d, reason: 'the plan''s four openings in the back wall', ledger: [bowen-mountain#97]}
+    joins: [chamber, collection]
+    shape: {src: f4153-d, reason: 'drawn square-cornered, two sides printed', value: rectangle, ledger: [bowen-mountain#188]}
+    width: {src: f4153-exits, reason: '4½ in across', faces: clear, value: 4.5 in, ledger: [bowen-mountain#98]}
+    height:
+      readings:
+      - {id: label, taken: true, src: f4153-exits, reason: '9 in high, the label''s order (the record''s "(?)")', faces: clear,
+        value: 9 in, ledger: [bowen-mountain#99]}
+      - {id: section, src: f4153-s, spread: 'read once, about: the section''s opening at the back wall''s foot, by its 18" and 36"', reason: 'the
+          section''s opening, about 7 in tall by scale', faces: clear, value: 7 in, ledger: [bowen-mountain#100]}
+    count: {src: f4153-d, reason: four drawn in the back wall, value: 4, ledger: [bowen-mountain#96]}
+    y:
+      not_given: {kind: drawn-unsized, says: 'drawn across the back wall, piers between them; their places aren''t printed', ledger: [
+          bowen-mountain#101]}
+      source: {src: f4153-d, reason: the plan's four openings in the back wall}
+    z_point: {src: f4153-d, reason: the section draws the opening from the floor up, value: foot, ledger: [bowen-mountain#189]}
+    z: {from: floor, source: {src: f4153-d, reason: 'the section''s opening at the back wall''s foot, on the floor, under the
+          "9" x 4½" FLUE" label''s arrow; confirmed by blind round 7 (B7-13)', ledger: [bowen-mountain#194]}}
+  collection:
+    says: the flue collection box behind the back wall, 9 in deep, the exits' gas gathered to the chimney
+    source: {status: printed, page: p.127, figure: Fig 4-153, printed: FLUE COLLECTION BOX, reason: 'the plan''s "<-9"->"', ledger: [
+        bowen-mountain#102]}
+    kind: flue
+    field_sources:
+      joins: {src: f4153-d, ledger: [bowen-mountain#250]}
+    form: {status: printed, page: p.127, figure: Fig 4-153, printed: FLUE COLLECTION BOX, value: collection-box, ledger: [
+        bowen-mountain#195]}
+    joins: [chamber, chimney]
+    width:
+      not_given: {kind: drawn-unsized, says: 'drawn across the back, the chamber''s width; not sized'}
+    depth: {status: printed, page: p.127, figure: Fig 4-153, printed: <-9"->, reason: 'the plan''s 9" from the back wall to the
+        box''s far wall', faces: inside, value: 9 in, ledger: [bowen-mountain#102]}
+  chimney:
+    says: 'the chimney behind the collection box: 13½ in square past the top of the arch, tapering in to 9 in square, 10 to 12
+      ft tall'
+    source: {src: f4153-chimney, ledger: [bowen-mountain#103]}
+    kind: chimney
+    rises_from: collection
+    stands: {src: f4153-d, reason: 'drawn standing behind the flue collection box, off the back wall', value: beside, ledger: [
+        bowen-mountain#196]}
+    x_centre:
+      not_given: {kind: drawn-unsized, says: 'behind the collection box; its centre isn''t sized'}
+      source: {src: f4153-d, reason: the chimney drawn behind the collection box}
+    y_centre: {from: chamber.y_centre, source: {src: f4153-d, reason: 'the plan draws the chimney on the kiln''s centre line,
+          behind the collection box (P5-c3b-41)', ledger: [bowen-mountain#218]}}
+    z_foot: {from: floor, source: {src: f4153-d, reason: 'its flue rises from the floor''s level, out of the collection box', ledger: [
+          bowen-mountain#110]}}
+    height: {status: printed, page: p.127, figure: Fig 4-153, printed: CHIMNEY HEIGHT MIN 10' MAX 12', findings: [g6-adv-60],
+      least: 10 ft, most: 12 ft, basis: printed-range, ledger: [bowen-mountain#109]}
+    profile: {status: printed, page: p.127, figure: Fig 4-153, printed: TAPER IN, value: taper, ledger: [bowen-mountain#107]}
+    sections:
+      base:
+        z: {from: chimney.foot, source: {src: f4153-d, reason: the flue's foot, ledger: [bowen-mountain#110]}}
+        shape: {src: f4153-d, reason: 'drawn square, two sides printed', value: rectangle, ledger: [bowen-mountain#188]}
+        width: {src: f4153-chimney, faces: inside, value: 13.5 in, ledger: [bowen-mountain#103]}
+        depth: {src: f4153-chimney, faces: inside, value: 13.5 in, ledger: [bowen-mountain#104]}
+      taper:
+        z:
+          not_given: {kind: not-printed, says: 'past the top of the arch; where the taper begins isn''t sized', ledger: [
+              bowen-mountain#108]}
+          source: {src: f4153-chimney, reason: '13½ in square past the top of the arch, then TAPER IN'}
+        shape: {src: f4153-d, reason: 'drawn square, two sides printed', value: rectangle, ledger: [bowen-mountain#188]}
+        width: {src: f4153-chimney, reason: 'the 13½ in held up to where the taper begins', faces: inside, value: 13.5 in, ledger: [
+            bowen-mountain#103]}
+        depth: {src: f4153-chimney, reason: 'the 13½ in held up to where the taper begins', faces: inside, value: 13.5 in, ledger: [
+            bowen-mountain#104]}
+      top:
+        z: {from: chimney.top, source: {src: f4153-top, reason: 'the 9" X 9" SQ at the top', ledger: [bowen-mountain#197]}}
+        shape: {src: f4153-d, reason: 'drawn square, "SQ"', value: rectangle, ledger: [bowen-mountain#188]}
+        width: {src: f4153-top, faces: inside, value: 9 in, ledger: [bowen-mountain#105]}
+        depth: {src: f4153-top, faces: inside, value: 9 in, ledger: [bowen-mountain#106]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: chimney.foot, source: {src: f4153-d, reason: its walls from its foot, ledger: [bowen-mountain#110]}}
+        z_to: {from: chimney.top, source: {src: f4153-top, reason: 'its walls to its top, the 9" X 9" SQ', ledger: [bowen-mountain#197]}}
+        thickness: {src: f4153-s, spread: 'about: one reading of the hatched walls on the section by its 36", 18" and 5''
+            (P5-c3b-41); their material isn''t printed', value: 7 in, ledger: [bowen-mountain#217]}
+  damper:
+    says: the damper, a slot in the chimney's back wall
+    source: {src: f4153-d, reason: 'DAMPER, its leader to a slot in the chimney''s wall', ledger: [bowen-mountain#111]}
+    kind: damper
+    form: {src: f4153-d, reason: 'a slot through the chimney''s wall, the blade slid across the flue', value: slot-shelf, ledger: [
+        bowen-mountain#111]}
+    at: [chimney]
+    z: {from: floor, by: {src: f4153-s, reason: 'the slot''s foot, on the 5'', 36" and 18"', least: 21 in, most: 27 in, ledger: [bowen-mountain#112]}}
+    z_point: {src: f4153-d, reason: 'its level read at the slot''s foot', value: foot, ledger: [bowen-mountain#189]}
+    height: {src: f4153-s, reason: the slot's height, least: 1.5 in, most: 2 in, ledger: [bowen-mountain#113]}
+    width:
+      not_given: {kind: drawn-unsized, says: 'the section cuts it; its width across isn''t drawn (oq-80)'}
+      ledger: [bowen-mountain#114]
+  air-in:
+    says: the passive air opening at the chimney's foot
+    source: {status: printed, page: p.127, figure: Fig 4-153, printed: PASSIVE AIR, ledger: [bowen-mountain#115]}
+    kind: opening
+    field_sources:
+      joins: {src: f4153-d, ledger: [bowen-mountain#251]}
+    role: {status: printed, page: p.127, figure: Fig 4-153, printed: PASSIVE AIR, value: passive-air, ledger: [bowen-mountain#115]}
+    in: {part: chimney, face: back, source: {src: f4153-d, reason: 'drawn as a gap in the chimney''s back wall at its foot, on the
+          slab; confirmed by blind round 7 (B7-14)', ledger: [bowen-mountain#231]}}
+    joins: [outside, chimney]
+    shape:
+      not_given: {kind: drawn-unsized, says: the section cuts it; its shape isn't drawn}
+    width:
+      not_given: {kind: drawn-unsized, says: 'the section shows its height only (oq-80)'}
+      ledger: [bowen-mountain#117]
+    height: {src: f4153-s, reason: 'the gap''s height on the section', faces: clear, least: 2.5 in, most: 3 in, ledger: [
+        bowen-mountain#116]}
+    count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+    y:
+      not_given: {kind: drawn-unsized, says: the section doesn't show its place across}
+      source: {src: f4153-d, reason: the gap drawn in the chimney's back wall}
+    z_point: {src: f4153-d, reason: 'drawn from the chimney''s foot up', value: foot, ledger: [bowen-mountain#189]}
+    z: {from: chimney.foot, source: {src: f4153-d, reason: 'PASSIVE AIR at the chimney''s foot', ledger: [bowen-mountain#203]}}
+  door:
+    says: 'the door in the right side wall about mid-length, 24 in (about) wide, its jambs about 27-33 in tall up to the
+      vault, its head the vault''s own curve, bricked up for each firing with a salt hole built into it'
+    source: {src: f4153-door, ledger: [bowen-mountain#46]}
+    kind: opening
+    field_sources:
+      joins: {src: f4153-door, ledger: [bowen-mountain#252]}
+    role: {src: f4153-door, value: door, ledger: [bowen-mountain#201]}
+    in:
+      part: chamber
+      face: right
+      source: {src: f4153-d, reason: 'drawn in the plan''s lower side wall, the right looking from the firebox to the chimney', ledger: [bowen-mountain#232]}
+      field_sources:
+        face: {src: f4153-d, reason: 'the plan''s lower side wall: the right, from the firebox end', ledger: [bowen-mountain#47]}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-printed, says: 'the section draws the jambs up to the vault, the head the vault''s own curve (P5-c3b-36);
+          no door shape the format names is drawn or printed, and the arched head turned in the vault''s edge has no source in
+          the book'}
+      ledger: [bowen-mountain#50]
+    width: {src: f4153-door, approx: true, reason: '"24" (+-) DOOR", the label''s width, the owner''s choice (door-width,
+        2026-11-27); the drawn gap scales 31-35 in on the 5'' and 3'' (P5-c3b-40), recorded, not taken', faces: clear, value: 24
+        in, ledger: [bowen-mountain#46]}
+    height: {src: f4153-s, spread: 'the jamb lines on the section scaled on its 18" and 36", 27-33 in (A; the re-read about 28
+        in); no height printed (P5-c3b-36)', reason: 'to the jambs'' top, where they meet the vault; the 36 in once marked the
+        owner''s has no owner source', faces: clear, least: 27 in, most: 33 in, ledger: [bowen-mountain#49]}
+    count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+    x:
+      from: chamber.front
+      by:
+        status: drawing
+        page: p.127
+        figure: Fig 4-153
+        drawn: the door drawn about mid-length
+        reason: half the printed 5 ft
+        derive:
+          expr: l / 2
+          inputs: {l: chamber.length}
+        ledger: [bowen-mountain#48]
+    z_point: {src: f4153-d, reason: 'its jambs drawn from the floor', value: foot, ledger: [bowen-mountain#189]}
+    z: {from: floor, source: {src: f4153-d, reason: 'its jambs drawn from the floor up', ledger: [bowen-mountain#202]}}
+    closure: {src: f4153-salt-door, reason: bricked up for the firing, value: bricked, ledger: [bowen-mountain#51]}
+  salt-firebox:
+    says: 'the firebox''s salt hole, low in the right wall over the pit: the salt tossed over the bag wall'
+    source: {src: f4152-d, reason: 'FIRE BOX, the first of p.128''s four salt stoke holes (g6-adv-61)', findings: [g6-adv-61],
+      ledger: [bowen-mountain#133]}
+    kind: opening
+    field_sources:
+      joins: {src: f4152-d, ledger: [bowen-mountain#253]}
+    role: {src: p128-interval, value: salt-port, ledger: [bowen-mountain#200]}
+    in:
+      part: firebox
+      face: right
+      source: {src: f4153-d, reason: 'in the door''s wall, low over the pit (g6-adv-61)', findings: [g6-adv-61], ledger: [bowen-mountain#233]}
+      field_sources:
+        face: {src: f4153-d, reason: 'the right wall, over the pit (g6-adv-61)', ledger: [bowen-mountain#133]}
+    joins: [outside, firebox]
+    shape: {src: f4153-d, reason: drawn as a dark square, value: rectangle, ledger: [bowen-mountain#188]}
+    width: {src: f4153-s, spread: '±½ in (g6-adv-61)', findings: [g6-adv-61], faces: clear, value: 3 in, ledger: [bowen-mountain#136]}
+    height: {src: f4153-s, spread: '±½ in (g6-adv-61)', findings: [g6-adv-61], faces: clear, value: 5 in, ledger: [bowen-mountain#137]}
+    count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+    x: {from: chamber.front, by: {src: f4153-s, reason: 'its centre 3½-4 in behind the front wall''s inside face (g6-adv-61)',
+        findings: [g6-adv-61], least: 3.5 in, most: 4.3 in, ledger: [bowen-mountain#134]}}
+    z_point: {src: f4153-d, reason: its foot drawn on the floor, value: foot, ledger: [bowen-mountain#189]}
+    z: {from: floor, source: {src: f4153-d, reason: 'its foot drawn on the floor (g6-adv-61)', findings: [g6-adv-61], ledger: [
+          bowen-mountain#135]}}
+  salt-first-top:
+    says: 'FIRST TOP: the salt hole high in the right wall near the front, salted with the firebox''s first'
+    source: {status: printed, page: p.127, figure: Fig 4-152, printed: FIRST TOP, reason: '"TOP" means high, not through the roof
+        (g6-27)', findings: [g6-27], ledger: [bowen-mountain#138]}
+    kind: opening
+    field_sources:
+      joins: {src: f4153-d, ledger: [bowen-mountain#254]}
+    role: {src: p128-interval, value: salt-port, ledger: [bowen-mountain#200]}
+    in:
+      part: chamber
+      face: right
+      source: {src: f4153-d, reason: 'in the right wall (g6-27)', findings: [g6-27], ledger: [bowen-mountain#234]}
+      field_sources:
+        face: {src: f4153-d, reason: 'the right wall (g6-27)', ledger: [bowen-mountain#123]}
+    joins: [outside, chamber]
+    shape: {src: f4153-d, reason: drawn as a dark square, value: rectangle, ledger: [bowen-mountain#188]}
+    width: {src: f4153-s, spread: 'read once, with its place; the record gives the holes'' sizes no spread', faces: clear, value: 3 in,
+      ledger: [bowen-mountain#126]}
+    height: {src: f4153-s, spread: 'read once, with its place; the record gives the holes'' sizes no spread', faces: clear, value: 4.5
+        in, ledger: [bowen-mountain#127]}
+    count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+    x: {from: chamber.front, by: {src: f4153-s, reason: 'its centre behind the front wall''s inside face (g6-27)', findings: [
+          g6-27], least: 10.5 in, most: 14 in, ledger: [bowen-mountain#124]}}
+    z_point: {src: f4153-d, reason: its centre's height read, value: centre, ledger: [bowen-mountain#198]}
+    z: {from: floor, by: {src: f4153-s, reason: 'its centre over the floor (g6-27)', findings: [g6-27], least: 20 in, most: 26 in,
+        ledger: [bowen-mountain#125]}}
+  salt-back:
+    says: 'BACK: the salt hole high in the right wall near the back wall, salted second'
+    source: {src: f4152-d, reason: 'BACK, drawn high near the back wall (g6-27)', findings: [g6-27], ledger: [bowen-mountain#128]}
+    kind: opening
+    field_sources:
+      joins: {src: f4152-d, ledger: [bowen-mountain#255]}
+    role: {src: p128-interval, value: salt-port, ledger: [bowen-mountain#200]}
+    in:
+      part: chamber
+      face: right
+      source: {src: f4153-d, reason: 'in the right wall (g6-27)', findings: [g6-27], ledger: [bowen-mountain#235]}
+      field_sources:
+        face: {src: f4153-d, reason: 'the right wall (g6-27)', ledger: [bowen-mountain#128]}
+    joins: [outside, chamber]
+    shape: {src: f4153-d, reason: drawn as a dark square, value: rectangle, ledger: [bowen-mountain#188]}
+    width: {src: f4153-s, spread: 'read once, with its place; the record gives the holes'' sizes no spread', faces: clear, value: 4 in,
+      ledger: [bowen-mountain#131]}
+    height: {src: f4153-s, spread: 'read once, with its place; the record gives the holes'' sizes no spread', faces: clear, value: 4.5
+        in, ledger: [bowen-mountain#132]}
+    count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+    x: {from: chamber.back, by: {src: f4153-s, reason: 'its centre in front of the back wall''s inside face (g6-27)', findings: [
+          g6-27], least: -10 in, most: -8 in, ledger: [bowen-mountain#129]}}
+    z_point: {src: f4153-d, reason: its centre's height read, value: centre, ledger: [bowen-mountain#198]}
+    z: {from: floor, by: {src: f4153-s, reason: 'its centre over the floor (g6-27)', findings: [g6-27], least: 20 in, most: 26 in,
+        ledger: [bowen-mountain#130]}}
+  salt-top:
+    says: 'the salt hole built into the door''s bricking, the "top" hole salted with the back'
+    source: {src: f4153-salt-door, ledger: [bowen-mountain#119]}
+    kind: opening
+    field_sources:
+      joins: {src: f4153-salt-door, ledger: [bowen-mountain#256]}
+    role: {src: p128-interval, value: salt-port, ledger: [bowen-mountain#200]}
+    in:
+      part: door
+      face: bricking
+      source: {src: f4153-salt-door, reason: built into the door's bricking, ledger: [bowen-mountain#236]}
+      field_sources:
+        face: {src: f4153-salt-door, reason: 'the door''s bricking', ledger: [bowen-mountain#119]}
+    joins: [outside, chamber]
+    shape: {src: f4153-d, reason: drawn as an open square, value: rectangle, ledger: [bowen-mountain#188]}
+    width: {src: f4153-s, spread: ±½ in, faces: clear, value: 3.5 in, ledger: [bowen-mountain#120]}
+    height: {src: f4153-s, spread: ±½ in, faces: clear, value: 5 in, ledger: [bowen-mountain#121]}
+    count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+    y:
+      not_given: {kind: drawn-unsized, says: 'in the door''s bricking in the right wall; its place along the door isn''t sized'}
+      source: {src: f4153-d, reason: the hole drawn in the door}
+    z_point: {src: f4153-d, reason: its centre's height read, value: centre, ledger: [bowen-mountain#198]}
+    z: {from: floor, by: {src: f4153-s, reason: its centre over the floor, least: 23 in, most: 29 in, ledger: [bowen-mountain#122]}}
+  square:
+    says: 'an unlabelled hollow square drawn between the door''s jambs, its centre about 3 in up: what it is is the owner''s question'
+    source: {src: f4153-d, reason: 'drawn between the door''s jambs, unlabelled (g6-adv-62)', findings: [g6-adv-62], ledger: [
+        bowen-mountain#140]}
+    kind: opening
+    field_sources:
+      joins: {src: f4153-d, ledger: [bowen-mountain#257]}
+    role:
+      not_given: {kind: not-printed, says: 'unlabelled: a spy hole in the door''s bricking, or another opening (oq-78)'}
+      ledger: [bowen-mountain#139]
+    in:
+      part: door
+      face: bricking
+      source: {src: f4153-d, reason: 'drawn between the door''s jambs (g6-adv-62)', findings: [g6-adv-62], ledger: [bowen-mountain#237]}
+      field_sources:
+        face: {src: f4153-d, reason: 'between the door''s jambs', ledger: [bowen-mountain#140]}
+    joins: [outside, chamber]
+    shape: {src: f4153-d, reason: drawn as an open square, value: rectangle, ledger: [bowen-mountain#188]}
+    width: {src: f4153-s, spread: 'read once, measured at the floor (g6-adv-62)', findings: [g6-adv-62], faces: clear, value: 3 in, ledger: [
+        bowen-mountain#142]}
+    height: {src: f4153-s, spread: 'read once, measured at the floor (g6-adv-62)', findings: [g6-adv-62], faces: clear, value: 3.5 in, ledger: [
+        bowen-mountain#143]}
+    count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+    y:
+      not_given: {kind: drawn-unsized, says: 'in the door''s bricking in the right wall; its place along the door isn''t sized'}
+      source: {src: f4153-d, reason: the square drawn between the jambs}
+    z_point: {src: f4153-d, reason: its centre's height read, value: centre, ledger: [bowen-mountain#198]}
+    z: {from: floor, by: {src: f4153-s, reason: 'its centre over the floor (g6-adv-62)', findings: [g6-adv-62], least: 2.5 in, most: 3.5
+          in, ledger: [bowen-mountain#141]}}
+firing:
+  draft:
+    named: SALT-GLAZE CROSS-DRAFT KILN
+    kinds: [cross]
+    source: {src: p126-head, ledger: [bowen-mountain#7, bowen-mountain#8]}
+  atmosphere:
+    not_given: {kind: not-printed, says: 'p.128 gives a reducing salt and an oxidation atmosphere as the firer''s options'}
+  time:
+    not_given: {kind: not-printed, says: 'the firing''s time and the gas used aren''t given'}
+    ledger: [bowen-mountain#168]
+  stages:
+    rise:
+      says: brought up to the maximum temperature
+      until:
+        cone: {src: p128-salting, least: '9', most: '10', series: not-stated, ledger: [bowen-mountain#145]}
+      source: {src: p128-salting, ledger: [bowen-mountain#238]}
+    salt-1:
+      after: rise
+      says: the firebox and first top holes salted
+      source: {src: p128-interval, ledger: [bowen-mountain#239]}
+    pause:
+      after: salt-1
+      duration: {src: p128-interval, least: 5 min, most: 10 min, basis: printed-range, ledger: [bowen-mountain#148]}
+      source: {src: p128-interval, ledger: [bowen-mountain#240]}
+    salt-2:
+      after: pause
+      says: the top and back holes salted, the salt thrown towards the firebox
+      source: {src: p128-interval, ledger: [bowen-mountain#241]}
+  events:
+    salting:
+      says: the kiln is salted
+      source: {src: p128-reducing, ledger: [bowen-mountain#242]}
+    pressure-built:
+      says: a short time after salting, for the pressure to build up
+      source: {src: p128-reducing, ledger: [bowen-mountain#243]}
+  targets:
+    top:
+      zone: chamber
+      cone: {src: p128-salting, reason: 'the maximum temperature, at which salting begins: the band as printed', least: '9', most: '10',
+        basis: printed-range, series: not-stated, ledger: [bowen-mountain#146]}
+  settings:
+    ware:
+      chamber: chamber
+      says:
+        not_given: {kind: not-printed, says: the ware and its setting aren't given}
+        ledger: [bowen-mountain#169]
+      mass:
+        not_given: {kind: not-printed, says: 'the ware isn''t weighed in the book; the record''s 78-353 kg was a density band times
+            a volume an engine traced, never a design''s input'}
+        ledger: [bowen-mountain#167]
+  additions:
+    first:
+      what: {src: p128-bamboo, value: salt, ledger: [bowen-mountain#204]}
+      through: [salt-firebox, salt-first-top]
+      field_sources:
+        through: {src: p128-interval, ledger: [bowen-mountain#147]}
+      when: {stage: salt-1}
+      amount:
+        not_given: {kind: not-printed, says: 'the salt per firing isn''t given'}
+        ledger: [bowen-mountain#170]
+      says: 'on salt-filled split bamboo halves about 2½ in across and as long as the kiln is wide, put in through the holes and
+        flipped over the pots, good for up to three firings; the firebox''s salt tossed over the bag wall, never just dropped in;
+        Fig 4-152''s dark arrows'
+      source: {src: p128-bamboo, ledger: [bowen-mountain#152, bowen-mountain#153, bowen-mountain#154, bowen-mountain#151,
+          bowen-mountain#155]}
+    second:
+      what: {src: p128-bamboo, value: salt, ledger: [bowen-mountain#204]}
+      through: [salt-top, salt-back]
+      field_sources:
+        through: {src: p128-interval, ledger: [bowen-mountain#149]}
+      when: {stage: salt-2}
+      amount:
+        not_given: {kind: not-printed, says: 'the salt per firing isn''t given'}
+        ledger: [bowen-mountain#170]
+      says: 'the top and back holes, the salt thrown towards the firebox: Fig 4-152''s lighter arrows'
+      source: {src: p128-patterns, ledger: [bowen-mountain#155]}
+  options:
+    reducing:
+      says: 'a reducing salt: the dampers closed, the kiln salted, a short time for the pressure to build up, then the dampers
+        opened'
+      sets:
+        damper:
+        - when: {event: salting}
+          open: {src: p128-reducing, value: 0 %, ledger: [bowen-mountain#205]}
+        - when: {event: pressure-built}
+          open: {src: p128-reducing, value: 100 %, ledger: [bowen-mountain#206]}
+      source: {src: p128-reducing, ledger: [bowen-mountain#156]}
+    oxidation:
+      says: 'an oxidation atmosphere: the dampers left open, and the fuel cut back a little before salting'
+      sets:
+        damper:
+        - when: {event: salting}
+          open: {src: p128-oxidation, value: 100 %, ledger: [bowen-mountain#207]}
+      source: {src: p128-oxidation, ledger: [bowen-mountain#157]}
+    all-at-once:
+      says: if all four holes are salted at once, 15-20 minutes for the temperature to recover
+      source: {src: p128-interval, ledger: [bowen-mountain#150]}
+  observations:
+    back-cold:
+      about: [chamber]
+      says: {src: p128-back, value: a side burner lit or wood stoked to even it out, ledger: [bowen-mountain#161]}
+    ports:
+      about: [firebox]
+      says: {src: p128-ports, value: bad design and practice to salt through the burner ports or flues, ledger: [bowen-mountain#160]}
+    draw-tiles:
+      about: [salt-1, salt-2]
+      says: {src: p127-tiles, value: '[It] is important to put in draw tiles to check the salt glaze surface during [the] salting.',
+        ledger: [bowen-mountain#165]}
+    maturing:
+      about: [chamber]
+      says: {src: p127-maturing, value: As the kiln matures the salt requirements will diminish., ledger: [bowen-mountain#166]}
+    salting-drop:
+      about: [chamber, salt-1, salt-2]
+      says:
+        status: printed
+        page: p.128
+        printed: 'The temperature drops at least 101°F (56°C) with each salting, so an interval is needed to build up the
+          temperature again.'
+        value: 'temperature drops at least 101 °F (56 °C) with each salting, so an interval is needed to build up the temperature again'
+        ledger: [bowen-mountain#159]
+    longer-chamber:
+      about: [chamber]
+      says:
+        status: printed
+        page: p.128
+        printed: An overall chamber length of at least 48in. (122cm) would help to even up the firing.
+        value: an overall chamber length of at least 48 in (122 cm) would help to even up the firing
+        ledger: [bowen-mountain#162]
+site:
+  natural_gas_price:
+    input: required
+    input_if: {path: gas.fuel, equals: natural-gas}
+    not_given: {kind: undecided, says: 'the price the customer pays for the natural gas the burners burn, with no default'}
+    ledger: [bowen-mountain#219]
+  propane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: propane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the propane the burners burn, with no default'}
+    ledger: [bowen-mountain#220]
+  butane_price:
+    input: required
+    input_if: {path: gas.fuel, equals: butane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the butane the burners burn, with no default'}
+    ledger: [bowen-mountain#258]
+questions:
+  square:
+    ask: 'Fig 4-153''s long section (p.127): what is the unlabelled hollow square drawn between the door''s jambs, its centre about
+      3 in (2½-3 in) above the floor: a spy hole in the door''s bricking, or another opening?'
+    meanwhile: 'its role not given; its place and size as scaled'
+    record: the owner's copy, oq-78
+    findings: [g6-adv-62]
+    ledger: [bowen-mountain#139]
+  holes-height:
+    ask: 'Fig 4-153 detail 1 (p.127): how high above the firebox''s floor are the two 2½ in burner holes in the IFB block, drawn
+      upright and 9 in tall?'
+    meanwhile: 'not given: their heights in the block aren''t printed'
+    record: the owner's copy, oq-79
+    findings: [g6-26]
+    ledger: [bowen-mountain#75]
+  damper:
+    ask: 'Fig 4-153 (p.127): the chimney''s DAMPER and PASSIVE AIR print no size or height. How high is the damper slot, and how
+      large is the passive-air opening at the chimney''s foot?'
+    meanwhile: 'the damper slot''s foot 21-27 in up as scaled; the passive air 2½-3 in tall as scaled, its width not drawn'
+    record: the owner's copy, oq-80
+    findings: [g6-30]
+    ledger: [bowen-mountain#114, bowen-mountain#117]
+variants:
+  oil-and-wood:
+    says: 'the kiln as first built at Bowen Mountain and photographed, oil drip and side-stoked wood: detail 2''s drip plates
+      and detail 3''s wood firebox outside the front wall, both through the 13½ in by 4½ in inlet flues into the pit, in place
+      of the gas burners; one of p.127''s built options'
+    source: {status: owner, owner: options, reason: 'each of p.127''s firebox drawings is a built option of the one kiln; this
+        is the kiln as first built and used (Figs 4-154, 4-155; p.128''s caption), oq-9 closed (g6-29, P5-c3b-35)', findings: [
+        g6-29], ledger: [bowen-mountain#6]}
+    drop: [burners, holes, gas, flues]
+    add:
+      inlets:
+        says: the inlet flues for oil drip or wood, 13½ in tall and 4½ in across, through the front wall into the pit
+        source: {src: f4153-oil, reason: 'INLET FLUES (oil drip or wood) on the plan; detail 2''s and detail 3''s labels', ledger: [
+            bowen-mountain#85]}
+        kind: opening
+        role: {status: printed, page: p.127, figure: Fig 4-153, printed: INLET FLUES (oil drip or wood), value: inlet-flue, ledger: [
+            bowen-mountain#209]}
+        in: {part: firebox, face: front, source: {src: f4153-d, reason: drawn through the front wall into the pit}}
+        joins: [outside, firebox]
+        shape: {src: f4153-d, reason: 'drawn square-cornered, two sides printed', value: rectangle, ledger: [bowen-mountain#188]}
+        width: {src: f4153-oil, reason: '4½ in across, as detail 3''s "4½" X 13½" FLUES" too', faces: clear, value: 4.5 in, ledger: [
+            bowen-mountain#86, bowen-mountain#89]}
+        height: {src: f4153-oil, reason: '13½ in tall, detail 3''s 13½" drawn up from the pit''s floor', faces: clear, value: 13.5 in,
+          ledger: [bowen-mountain#85, bowen-mountain#90]}
+        count:
+          not_given: {kind: not-printed, says: 'the plan''s four openings in the front wall carry both labels; how many the oil-drip
+              or wood version has isn''t printed'}
+        y:
+          not_given: {kind: drawn-unsized, says: across the front wall; their places aren't printed}
+          source: {src: f4153-d, reason: the plan's openings in the front wall}
+        z_point: {src: f4153-d, reason: 'detail 3''s 13½" from the pit''s floor up', value: foot, ledger: [bowen-mountain#189]}
+        z: {from: firebox.floor, source: {src: f4153-d, reason: 'details 2 and 3 draw the flue from the pit''s floor up', ledger: [
+              bowen-mountain#210]}}
+      drips:
+        says: 'the drip plates in a box outside the front wall, dripping oil through the inlet flues into the pit (detail 2)'
+        source: {src: f4153-oil, ledger: [bowen-mountain#84]}
+        kind: oil-drip
+        in: firebox
+        through: inlets
+        fuel: oil
+        count:
+          not_given: {kind: not-printed, says: 'detail 2 draws one unit at a flue; how many isn''t printed'}
+      oil:
+        says: the oil the drips burn, its kind not named for this kiln
+        source: {src: p127-options, ledger: [bowen-mountain#4]}
+        kind: fuel
+        fuel: {src: built-caption, value: oil, ledger: [bowen-mountain#2]}
+        burns_in: [firebox]
+      wood:
+        says: the wood burned in the wood firebox
+        source: {src: p127-options, ledger: [bowen-mountain#4]}
+        kind: fuel
+        fuel: {src: built-caption, value: wood, ledger: [bowen-mountain#2]}
+        burns_in: [wood-box]
+      wood-box:
+        says: 'the wood firebox outside the front wall (detail 3): its ¾ in rod grate across its full width, stoked through a 13½ in
+          hole in its side, its fire through the inlet flues into the pit'
+        source: {status: drawing, page: p.127, figure: Fig 4-153, drawn: 'detail 3: a box left of the front wall, its own outer wall,
+            the rods inside it, the STOKE HOLE dashed in its side, the 4½" x 13½" flue through the wall to the pit (confirmed by
+            blind round 7, B7-15)', ledger: [bowen-mountain#211]}
+        kind: firebox
+        fires: [chamber]
+        role: {src: f4153-d, reason: the wood version's firebox, value: main, ledger: [bowen-mountain#212]}
+        lies: {src: f4153-d, reason: 'drawn outside the front wall, joined to the pit by the inlet flues: every rod beyond the
+            front wall''s outer face (blind round 7, B7-16)', value: outside, ledger: [bowen-mountain#213]}
+        axis: {src: f4153-d, reason: 'its grate the box''s full width across the kiln; a 4 ft kiln''s box stoked from both sides
+            (Fig 4-153''s note)', value: across, ledger: [bowen-mountain#214]}
+        stoking:
+          faces:
+            not_given: {kind: not-printed, says: 'detail 3 draws the stoke hole dashed in a side of the box; which side isn''t
+                said (a 4 ft kiln is stoked from both)', candidates: [left, right]}
+          source: {src: f4153-wood, reason: the STOKE HOLE drawn in a side of the box}
+        length:
+          not_given: {kind: not-printed, says: 'its run across the kiln isn''t printed'}
+        width: {status: printed, page: p.127, figure: Fig 4-153, printed: 13½", reason: 'detail 3''s horizontal 13½" runs wall to
+            wall past the dashed STOKE HOLE: the box''s inside depth front to back, not the hole''s (P5-c3b-42, B7-17)', faces: inside,
+          value: 13.5 in, ledger: [bowen-mountain#87]}
+        x_from:
+          not_given: {kind: drawn-unsized, says: outside the front wall; its place isn't sized}
+          source: {src: f4153-d, reason: 'detail 3: the box against the front wall''s outside'}
+        y_centre:
+          not_given: {kind: not-printed, says: its place across isn't given}
+          source: {src: f4153-d, reason: 'detail 3 is a side view'}
+        grate:
+          z:
+            not_given: {kind: drawn-unsized, says: 'the rods drawn below the flue''s foot; their level isn''t printed'}
+            source: {src: f4153-d, reason: 'detail 3 draws the rods in the box'}
+          z_face:
+            not_given: {kind: not-printed, says: 'whether wood box''s grate height reads to the bar top or centre isn''t printed in the text'}
+          length:
+            not_given: {kind: not-printed, says: 'the rods run the box''s full width (FULL WIDTH OF FIRE BOX), and the box''s run
+                across isn''t printed'}
+          bars:
+            width: {src: f4153-grate, reason: '¾ in rods', value: 0.75 in, ledger: [bowen-mountain#91]}
+        roof:
+          form:
+            not_given: {kind: drawn-unsized, says: 'detail 3 breaks the box off above the stoke hole'}
+          source: {src: f4153-d, reason: 'the box drawn broken off at its top'}
+        walls:
+          all:
+            faces: [all]
+            z_from:
+              not_given: {kind: drawn-unsized, says: the box's floor isn't sized}
+              source: {src: f4153-d, reason: 'detail 3: the box''s walls'}
+            z_to:
+              not_given: {kind: drawn-unsized, says: 'its top is broken off'}
+              source: {src: f4153-d, reason: 'detail 3: the box''s walls'}
+            not_given: {kind: drawn-unsized, says: 'its outer wall drawn hatched, unsized and unnamed'}
+      stoke:
+        says: the wood firebox's stoke hole, in its side
+        source: {src: f4153-wood, ledger: [bowen-mountain#87]}
+        kind: opening
+        role: {src: f4153-wood, value: stoke-hole, ledger: [bowen-mountain#215]}
+        in:
+          part: wood-box
+          face:
+            not_given: {kind: not-printed, says: drawn dashed in a side of the box; which side isn't said, candidates: [left,
+                right]}
+          source: {src: f4153-d, reason: 'detail 3: the STOKE HOLE dashed in a side wall of the wood box, the side not said
+              (blind round 7, B7-17)'}
+        joins: [outside, wood-box]
+        shape: {src: f4153-d, reason: drawn as a dashed square, value: rectangle, ledger: [bowen-mountain#188]}
+        width: {status: scaled, page: p.127, figure: Fig 4-153, against: [f4153-wood], spread: 'the dashed hole scaled on detail
+            3''s horizontal 13½" (the box''s depth); the detail isn''t to one scale (B7-17, P5-c3b-42)', reason: 'not printed: the
+            13½" is the box''s', faces: clear, least: 8 in, most: 8.7 in, ledger: [bowen-mountain#221]}
+        height: {status: scaled, page: p.127, figure: Fig 4-153, against: [f4153-wood], spread: '7.2-7.7 in on the vertical 13½"
+            (the flue''s height, "4½" X 13½" FLUES"), 9.4-9.8 in on the horizontal; neither scale taken, so the band spans both
+            (B7-18)', reason: 'not printed', faces: clear, least: 7 in, most: 10 in, ledger: [bowen-mountain#88]}
+        count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+        x:
+          not_given: {kind: drawn-unsized, says: in the box's side; its place isn't sized}
+          source: {src: f4153-d, reason: 'detail 3: the stoke hole in the box''s side'}
+        z:
+          not_given: {kind: drawn-unsized, says: in the box's side; its height isn't sized}
+          source: {src: f4153-d, reason: 'detail 3: the stoke hole in the box''s side'}
+        z_point:
+          not_given: {kind: not-printed, says: its height isn't sized}
+  oil-drip:
+    says: 'detail 2 of Fig 4-153 alone: the drip plates in a box outside the front wall, dripping oil through the 13½ in by
+      4½ in inlet flues into the pit, in place of the gas burners; one of p.127''s options, any of which may be chosen'
+    source: {src: p127-options, reason: 'detail 2, 2 OIL: each of p.127''s firebox drawings a drop-in option of the one kiln
+        (the owner, 2026-11-27; 2026-11-28: "options are good, the design system should allow either")', ledger: [
+        bowen-mountain#4]}
+    drop: [burners, holes, gas, flues]
+    add:
+      inlets:
+        says: the inlet flues for oil drip or wood, 13½ in tall and 4½ in across, through the front wall into the pit
+        source: {src: f4153-oil, reason: 'INLET FLUES (oil drip or wood) on the plan; detail 2''s and detail 3''s labels', ledger: [
+            bowen-mountain#85]}
+        kind: opening
+        role: {status: printed, page: p.127, figure: Fig 4-153, printed: INLET FLUES (oil drip or wood), value: inlet-flue, ledger: [
+            bowen-mountain#209]}
+        in: {part: firebox, face: front, source: {src: f4153-d, reason: drawn through the front wall into the pit}}
+        joins: [outside, firebox]
+        shape: {src: f4153-d, reason: 'drawn square-cornered, two sides printed', value: rectangle, ledger: [bowen-mountain#188]}
+        width: {src: f4153-oil, reason: '4½ in across, as detail 3''s "4½" X 13½" FLUES" too', faces: clear, value: 4.5 in, ledger: [
+            bowen-mountain#86, bowen-mountain#89]}
+        height: {src: f4153-oil, reason: '13½ in tall, detail 3''s 13½" drawn up from the pit''s floor', faces: clear, value: 13.5 in,
+          ledger: [bowen-mountain#85, bowen-mountain#90]}
+        count:
+          not_given: {kind: not-printed, says: 'the plan''s four openings in the front wall carry both labels; how many the oil-drip
+              or wood version has isn''t printed'}
+        y:
+          not_given: {kind: drawn-unsized, says: across the front wall; their places aren't printed}
+          source: {src: f4153-d, reason: the plan's openings in the front wall}
+        z_point: {src: f4153-d, reason: 'detail 3''s 13½" from the pit''s floor up', value: foot, ledger: [bowen-mountain#189]}
+        z: {from: firebox.floor, source: {src: f4153-d, reason: 'details 2 and 3 draw the flue from the pit''s floor up', ledger: [
+              bowen-mountain#210]}}
+      drips:
+        says: 'the drip plates in a box outside the front wall, dripping oil through the inlet flues into the pit (detail 2)'
+        source: {src: f4153-oil, ledger: [bowen-mountain#84]}
+        kind: oil-drip
+        in: firebox
+        through: inlets
+        fuel: oil
+        count:
+          not_given: {kind: not-printed, says: 'detail 2 draws one unit at a flue; how many isn''t printed'}
+      oil:
+        says: the oil the drips burn, its kind not named for this kiln
+        source: {src: p127-options, ledger: [bowen-mountain#4]}
+        kind: fuel
+        fuel: {src: built-caption, value: oil, ledger: [bowen-mountain#2]}
+        burns_in: [firebox]
+  wood:
+    says: 'detail 3 of Fig 4-153 alone: the wood firebox outside the front wall, its ¾ in rod grate, stoked through the hole
+      in its side, its fire through the 4½ in by 13½ in inlet flues into the pit, in place of the gas burners; one of p.127''s
+      options, any of which may be chosen'
+    source: {src: p127-options, reason: 'detail 3, 3 WOOD: each of p.127''s firebox drawings a drop-in option of the one kiln
+        (the owner, 2026-11-27; 2026-11-28: "options are good, the design system should allow either")', ledger: [
+        bowen-mountain#4]}
+    drop: [burners, holes, gas, flues]
+    add:
+      inlets:
+        says: the inlet flues for oil drip or wood, 13½ in tall and 4½ in across, through the front wall into the pit
+        source: {src: f4153-oil, reason: 'INLET FLUES (oil drip or wood) on the plan; detail 2''s and detail 3''s labels', ledger: [
+            bowen-mountain#85]}
+        kind: opening
+        role: {status: printed, page: p.127, figure: Fig 4-153, printed: INLET FLUES (oil drip or wood), value: inlet-flue, ledger: [
+            bowen-mountain#209]}
+        in: {part: firebox, face: front, source: {src: f4153-d, reason: drawn through the front wall into the pit}}
+        joins: [outside, firebox]
+        shape: {src: f4153-d, reason: 'drawn square-cornered, two sides printed', value: rectangle, ledger: [bowen-mountain#188]}
+        width: {src: f4153-oil, reason: '4½ in across, as detail 3''s "4½" X 13½" FLUES" too', faces: clear, value: 4.5 in, ledger: [
+            bowen-mountain#86, bowen-mountain#89]}
+        height: {src: f4153-oil, reason: '13½ in tall, detail 3''s 13½" drawn up from the pit''s floor', faces: clear, value: 13.5 in,
+          ledger: [bowen-mountain#85, bowen-mountain#90]}
+        count:
+          not_given: {kind: not-printed, says: 'the plan''s four openings in the front wall carry both labels; how many the oil-drip
+              or wood version has isn''t printed'}
+        y:
+          not_given: {kind: drawn-unsized, says: across the front wall; their places aren't printed}
+          source: {src: f4153-d, reason: the plan's openings in the front wall}
+        z_point: {src: f4153-d, reason: 'detail 3''s 13½" from the pit''s floor up', value: foot, ledger: [bowen-mountain#189]}
+        z: {from: firebox.floor, source: {src: f4153-d, reason: 'details 2 and 3 draw the flue from the pit''s floor up', ledger: [
+              bowen-mountain#210]}}
+      wood:
+        says: the wood burned in the wood firebox
+        source: {src: p127-options, ledger: [bowen-mountain#4]}
+        kind: fuel
+        fuel: {src: built-caption, value: wood, ledger: [bowen-mountain#2]}
+        burns_in: [wood-box]
+      wood-box:
+        says: 'the wood firebox outside the front wall (detail 3): its ¾ in rod grate across its full width, stoked through a 13½ in
+          hole in its side, its fire through the inlet flues into the pit'
+        source: {status: drawing, page: p.127, figure: Fig 4-153, drawn: 'detail 3: a box left of the front wall, its own outer wall,
+            the rods inside it, the STOKE HOLE dashed in its side, the 4½" x 13½" flue through the wall to the pit (confirmed by
+            blind round 7, B7-15)', ledger: [bowen-mountain#211]}
+        kind: firebox
+        fires: [chamber]
+        role: {src: f4153-d, reason: the wood version's firebox, value: main, ledger: [bowen-mountain#212]}
+        lies: {src: f4153-d, reason: 'drawn outside the front wall, joined to the pit by the inlet flues: every rod beyond the
+            front wall''s outer face (blind round 7, B7-16)', value: outside, ledger: [bowen-mountain#213]}
+        axis: {src: f4153-d, reason: 'its grate the box''s full width across the kiln; a 4 ft kiln''s box stoked from both sides
+            (Fig 4-153''s note)', value: across, ledger: [bowen-mountain#214]}
+        stoking:
+          faces:
+            not_given: {kind: not-printed, says: 'detail 3 draws the stoke hole dashed in a side of the box; which side isn''t
+                said (a 4 ft kiln is stoked from both)', candidates: [left, right]}
+          source: {src: f4153-wood, reason: the STOKE HOLE drawn in a side of the box}
+        length:
+          not_given: {kind: not-printed, says: 'its run across the kiln isn''t printed'}
+        width: {status: printed, page: p.127, figure: Fig 4-153, printed: 13½", reason: 'detail 3''s horizontal 13½" runs wall to
+            wall past the dashed STOKE HOLE: the box''s inside depth front to back, not the hole''s (P5-c3b-42, B7-17)', faces: inside,
+          value: 13.5 in, ledger: [bowen-mountain#87]}
+        x_from:
+          not_given: {kind: drawn-unsized, says: outside the front wall; its place isn't sized}
+          source: {src: f4153-d, reason: 'detail 3: the box against the front wall''s outside'}
+        y_centre:
+          not_given: {kind: not-printed, says: its place across isn't given}
+          source: {src: f4153-d, reason: 'detail 3 is a side view'}
+        grate:
+          z:
+            not_given: {kind: drawn-unsized, says: 'the rods drawn below the flue''s foot; their level isn''t printed'}
+            source: {src: f4153-d, reason: 'detail 3 draws the rods in the box'}
+          z_face:
+            not_given: {kind: not-printed, says: 'whether wood box''s grate height reads to the bar top or centre isn''t printed in the text'}
+          length:
+            not_given: {kind: not-printed, says: 'the rods run the box''s full width (FULL WIDTH OF FIRE BOX), and the box''s run
+                across isn''t printed'}
+          bars:
+            width: {src: f4153-grate, reason: '¾ in rods', value: 0.75 in, ledger: [bowen-mountain#91]}
+        roof:
+          form:
+            not_given: {kind: drawn-unsized, says: 'detail 3 breaks the box off above the stoke hole'}
+          source: {src: f4153-d, reason: 'the box drawn broken off at its top'}
+        walls:
+          all:
+            faces: [all]
+            z_from:
+              not_given: {kind: drawn-unsized, says: the box's floor isn't sized}
+              source: {src: f4153-d, reason: 'detail 3: the box''s walls'}
+            z_to:
+              not_given: {kind: drawn-unsized, says: 'its top is broken off'}
+              source: {src: f4153-d, reason: 'detail 3: the box''s walls'}
+            not_given: {kind: drawn-unsized, says: 'its outer wall drawn hatched, unsized and unnamed'}
+      stoke:
+        says: the wood firebox's stoke hole, in its side
+        source: {src: f4153-wood, ledger: [bowen-mountain#87]}
+        kind: opening
+        role: {src: f4153-wood, value: stoke-hole, ledger: [bowen-mountain#215]}
+        in:
+          part: wood-box
+          face:
+            not_given: {kind: not-printed, says: drawn dashed in a side of the box; which side isn't said, candidates: [left,
+                right]}
+          source: {src: f4153-d, reason: 'detail 3: the STOKE HOLE dashed in a side wall of the wood box, the side not said
+              (blind round 7, B7-17)'}
+        joins: [outside, wood-box]
+        shape: {src: f4153-d, reason: drawn as a dashed square, value: rectangle, ledger: [bowen-mountain#188]}
+        width: {status: scaled, page: p.127, figure: Fig 4-153, against: [f4153-wood], spread: 'the dashed hole scaled on detail
+            3''s horizontal 13½" (the box''s depth); the detail isn''t to one scale (B7-17, P5-c3b-42)', reason: 'not printed: the
+            13½" is the box''s', faces: clear, least: 8 in, most: 8.7 in, ledger: [bowen-mountain#221]}
+        height: {status: scaled, page: p.127, figure: Fig 4-153, against: [f4153-wood], spread: '7.2-7.7 in on the vertical 13½"
+            (the flue''s height, "4½" X 13½" FLUES"), 9.4-9.8 in on the horizontal; neither scale taken, so the band spans both
+            (B7-18)', reason: 'not printed', faces: clear, least: 7 in, most: 10 in, ledger: [bowen-mountain#88]}
+        count: {src: f4153-d, reason: one drawn, value: 1, ledger: [bowen-mountain#199]}
+        x:
+          not_given: {kind: drawn-unsized, says: in the box's side; its place isn't sized}
+          source: {src: f4153-d, reason: 'detail 3: the stoke hole in the box''s side'}
+        z:
+          not_given: {kind: drawn-unsized, says: in the box's side; its height isn't sized}
+          source: {src: f4153-d, reason: 'detail 3: the stoke hole in the box''s side'}
+        z_point:
+          not_given: {kind: not-printed, says: its height isn't sized}
+  width-4-ft:
+    says: 'Fig 4-153''s note: the width can extend to 4 ft, with added flues and the wood firebox adjusted, stoked from both
+      sides'
+    source: {src: f4153-wider, ledger: [bowen-mountain#94]}
+    set:
+      chamber.width: {src: f4153-wider, reason: WIDTH CAN EXTEND TO 4 FEET, faces: inside, value: 4 ft, ledger: [bowen-mountain#93]}
+      flues.count:
+        not_given: {kind: not-printed, says: 'with added flues: how many isn''t printed'}
+        ledger: [bowen-mountain#95]
+      holes.count:
+        not_given: {kind: not-printed, says: 'two in each flue''s block, and how many flues isn''t printed'}
+      burners.count:
+        not_given: {kind: not-printed, says: 'two per flue, and how many flues isn''t printed'}
+gaps:
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  source: {src: f4153-d, reason: 'none labelled; the unlabelled square in the door is the owner''s question (oq-78)', ledger: [
+      bowen-mountain#144]}
+not_modelled:
+- fact: 'the 1963 kiln Olsen built from John''s design at Col Levy''s pottery: the cheapest new and used bricks, crankcase oil
+    and wood, the firebox made too shallow'
+  why: 'another kiln''s history: Fig 4-153 is its revised design, the kiln this design enters'
+  limit: none
+  source: {status: printed, page: 'p.126, p.127', printed: 'mistakes were made in the depth of the firebox (p.126); The kiln was
+      fired with free crankcase oil, and stoked with wood. (p.127)', ledger: [bowen-mountain#3]}
+- fact: 'the arch''s rise per foot of span, 18 in over the 5 ft: 3.6 in a foot'
+  why: a derived number is never stored
+  limit: none
+  source: {status: inferred, evidence: [roof.rise, chamber.length], reason: 'the rise over the span', ledger: [bowen-mountain#18]}
+- fact: 'the arch in the construction photo (Fig 4-154) rising about 10-13 in by a rough reading, likely the photo''s perspective'
+  why: 'a photo with nothing of known size read against it: no scaled band can be given (P5-c3b-44); the rise is the printed
+    section''s'
+  limit: none
+  source: {status: drawing, page: p.128, figure: Fig 4-154, drawn: 'the arch on its form in the construction photo', ledger: [
+      bowen-mountain#19]}
+- fact: 'p.126''s rule for a salt kiln''s bricks: high- or medium-high alumina best, else dense medium- to high-duty'
+  why: 'the owner chose dense firebrick, low and medium duty, for the walls and arch (oq-77 closed); the rule''s best is not
+    taken'
+  limit: none
+  source: {src: p126-brick-words, ledger: [bowen-mountain#27]}
+- fact: 'the door drawn about 31-35 in wide on the plan (on the 5'' and the 3''), against its label "24" (+-) DOOR"'
+  why: 'the owner took the label''s 24 in (2026-11-27); the drawing''s width is recorded, not taken'
+  limit: none
+  source: {status: drawing, page: p.127, figure: Fig 4-153, drawn: 'the door''s gap on the plan, about 225 px at zoom 2', ledger: [
+      bowen-mountain#222]}
+- fact: 'the arch''s 9 in as two rings, one laid on the other (the owner)'
+  why: 'carried by the roof''s lining: two layers of 4½ in'
+  limit: none
+  source: {status: owner, owner: photos, ledger: [bowen-mountain#21]}
+- fact: 'the floor''s brick: three courses laid flat, 7½ in in all (the owner''s reading of Fig 4-154)'
+  why: 'carried by the floor''s three brick layers of 2½ in each, dense firebrick, low and medium duty (the owner,
+    2026-11-28); the lining runs on to the foundation under them, whose material and thickness aren''t known'
+  limit: none
+  source: {status: owner, owner: floor, ledger: [bowen-mountain#31, bowen-mountain#33]}
+- fact: 'the floor drawn about 6 in thick on Fig 4-153'
+  why: 'a reading of the drawing: the owner''s three courses of the photo (7½ in) stand, and the drawn floor gives the courses
+    no other size'
+  limit: none
+  source: {status: drawing, page: p.127, figure: Fig 4-153, drawn: 'the floor drawn about 6 in thick against the 9" walls',
+    ledger: [bowen-mountain#34]}
+- fact: 'the concrete platform the kiln is built into, round its whole perimeter and under the kiln and its firebox (the owner);
+    its height and overhang not known'
+  why: no part takes a platform; the floor's foundation layer and what lies below carry what is given
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/fields-fork-a.out.txt
+  source: {status: owner, owner: platform, ledger: [bowen-mountain#36, bowen-mountain#37, bowen-mountain#38]}
+- fact: 'the concrete''s compressive strength, 1800 psi: the owner''s starting value, not sourced'
+  why: a layer has no strength
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/fields-fork-a.out.txt
+  source: {status: owner, owner: photos, ledger: [bowen-mountain#39]}
+- fact: 'the tie bars about 1½ ft above the crown (the owner''s estimate from the photos)'
+  why: a restraint's size is words; its level over the crown has no field
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/fields-fork-a.out.txt
+  source: {status: owner, owner: platform, ledger: [bowen-mountain#42]}
+- fact: 'the posts'' feet in the platform or bolted to it, pinned (the owner)'
+  why: a restraint has no field for its posts' feet, and the platform isn't a part
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/fields-fork-a.out.txt
+  source: {status: owner, owner: platform, ledger: [bowen-mountain#43]}
+- fact: 'detail 1''s "4½" X 7" FLUES": the 7 a misprint for 9, as the owner read it, so the flues are 4½ in across and 9 in tall'
+  why: 'carried by the flues'' height, the plan''s printed 9 in; detail 1''s 7 isn''t a second size (g6-26, settled)'
+  limit: none
+  source: {status: owner, owner: misprint, findings: [g6-26], ledger: [bowen-mountain#65]}
+- fact: 'the most the eight burners give: 600,000 BTU/hr'
+  why: a derived number is never stored
+  limit: none
+  source: {status: inferred, evidence: [bowen-mountain#77, bowen-mountain#80], reason: 'eight times the p.222 rating', ledger: [bowen-mountain#80]}
+- fact: 'p.128''s four salt stoke holes: the firebox''s, the first top, the top (the door''s) and the back'
+  why: 'carried by the four openings, each its own part: salt-firebox, salt-first-top, salt-top and salt-back'
+  limit: none
+  source: {src: p128-interval, findings: [g6-adv-61], ledger: [bowen-mountain#118]}
+- fact: 'an oxidation atmosphere: the fuel cut back a little before salting'
+  why: an option sets openings' and dampers' states only, not a heat source's
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/bowen-mountain/b06b-fuel-cut-back.yaml
+  source: {src: p128-oxidation, ledger: [bowen-mountain#158]}
+- fact: 'on average 1 lb (0.45 kg) of salt per cubic foot of stacking space for an excellent salting in a new kiln'
+  why: an addition's amount is a mass, not a rate per volume; this kiln's stacking volume isn't printed
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c3/proofs/bowen-mountain/b03-salt-per-cubic-foot.yaml
+  source: {status: printed, page: p.127, printed: 'On average, 1lb (0.45kg) of salt per cubic [foot] of stacking space is required
+      for an excellent salting in a new kiln.', ledger: [bowen-mountain#163]}
+- fact: 'two to three firings with enormous amounts of salt to break in a hard-brick salt-glaze kiln'
+  why: 'advice on breaking in a hard-brick kiln, not a report of this kiln''s firing; its walls and arch are dense firebrick
+    (the owner, oq-77 closed)'
+  limit: none
+  source: {status: printed, page: p.127, printed: '[It] takes two to three firings with enormous amounts of salt to break [in]
+      a hard-brick salt-glaze kiln.', ledger: [bowen-mountain#164]}
+- fact: '¾ in ROD GRATE FULL WIDTH OF FIRE BOX: the rods run the wood box''s full width'
+  why: 'the grate''s length is the wood box''s run across, which isn''t printed: the grate''s length is entered not given, and
+    a value can''t be the same as one not given'
+  limit: none
+  source: {src: f4153-grate, ledger: [bowen-mountain#92]}

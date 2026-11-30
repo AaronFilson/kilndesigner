@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Literal
 from kilndesigner.allowance import allowance
 from kilndesigner.fire import FireDesign
 from kilndesigner.frame import CASE_T, NO_FRAME, FrameDesign, outside, skewback_top
-from kilndesigner.gas import BURNER_PORTS, FLUE_SOURCE, SLIGHTLY_UNDER, GasDesign, kiln_top_in
+from kilndesigner.gas import FLUE_SOURCE, SLIGHTLY_UNDER, GasDesign
 from kilndesigner.hardware_checks import (
     OLSEN_PORT,
     DoorLayer,
@@ -34,7 +34,9 @@ from kilndesigner.hardware_checks import (
 )
 from kilndesigner.model import CatenaryArch, Dome, Kiln, Port, SprungArch, SpyHoles, WallFace
 from kilndesigner.shape import Arch, chamber_shape
+from kilndesigner.thermal_bridge import BURNER_PORTS
 from kilndesigner.units import Q_, parse_quantity, si
+from kilndesigner.v2.heat.constants import kiln_top_in
 from kilndesigner.working import Finding, show
 
 if TYPE_CHECKING:

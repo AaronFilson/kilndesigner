@@ -366,3 +366,56 @@ def test_one_kind_of_heat_at_a_time() -> None:
             "supply": {"type": "line", "pressure": "8 inch_H2O"}}  # fmt: skip
     with pytest.raises(dr.NotModelledError, match="one kind of heat"):
         dr.kiln_path(_design("fast-fire", {"heat.gas": both}))
+
+
+def test_draw_warm_start_matches_cold_start() -> None:
+    path = _probe_path()
+    temps = {"firebox": 1250.0, "chamber": 1200.0, "chimney": 1200.0}
+    expected = dr.draw(path, temps, WOOD).air
+    assert dr.draw(path, temps, WOOD, guess=0.5 * expected).air == pytest.approx(
+        expected, rel=1e-12
+    )
+    assert dr.draw(path, temps, WOOD, guess=2.0 * expected).air == pytest.approx(
+        expected, rel=1e-12
+    )
+
+
+def test_parallel_branch_with_re_elbow_and_nested_parallel() -> None:
+    """Parallel split handles Re-dependent elbows and nested parallel groups accurately."""
+    inner = dr.Element(
+        "nested",
+        "parallel",
+        "chamber",
+        1.0,
+        parts=(
+            (dr.column("c1", "chamber", 1.0), dr.outlet("o1", "chamber", 0.04)),
+            (dr.column("c2", "chamber", 1.0), dr.outlet("o2", "chamber", 0.06)),
+        ),
+    )
+    outer = dr.Element(
+        "outer",
+        "parallel",
+        "chamber",
+        1.0,
+        parts=(
+            (
+                dr.column("ca", "chamber", 1.5),
+                dr.turn_up("re-turn", "chamber", 0.15, 0.15, 0.25, 0.0225, 0.06),
+                dr.duct("da", "chamber", 0.15, 0.15, 1.0),
+            ),
+            (inner,),
+        ),
+    )
+    path = dr.Path(
+        (
+            dr.Element("in", "inlet", "room", 0.08, k=0.5),
+            outer,
+            dr.column("stack", "chimney", 3.0),
+            dr.outlet("top", "chimney", 0.09),
+        ),
+        ROOM,
+    )
+    temps = {"chamber": 1200.0, "chimney": 1000.0}
+    d = dr.draw(path, temps, WOOD)
+    assert d.air > 0.0
+    assert dr.pressure(path, d.air, temps, WOOD) == pytest.approx(0.0, abs=1e-6)

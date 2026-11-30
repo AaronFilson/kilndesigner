@@ -73,7 +73,7 @@ async def test_a_design_can_be_saved_from_the_forms_as_json(
     assert "chamber:" in from_json["source"]
 
 
-EVERY_EXAMPLE = sorted(EXAMPLES.rglob("*.yaml"))
+EVERY_EXAMPLE = sorted(p for p in EXAMPLES.rglob("*.yaml") if "design2" not in p.parts)
 
 
 @pytest.mark.parametrize("path", EVERY_EXAMPLE, ids=lambda p: f"{p.parent.name}/{p.stem}")

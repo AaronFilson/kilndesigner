@@ -1,0 +1,96 @@
+# The gas chamber kiln template: Olsen's own three-chamber climbing kiln, fired with six compound
+# injector burners (Olsen, The Kiln Book, 4th ed., p.224), as the reference design olsen-three-chamber
+# enters it, each value taken from it with its source (follows), and the values each user sets marked
+# as inputs, the burners' count among them, its starting value the reference's printed six. The three
+# settings are written whole, the reference's with a ware ratio added to each (follows takes the firing
+# field by field). Entered in Phase 4 (2026-11-24) from its fact ledger, ledgers/c4/template-gas-chambers.tsv.
+# Comments are pointers only; the record is the data.
+schema: 2
+name: Gas-fired climbing chamber kiln, three chambers (template)
+mode: user
+follows: olsen-three-chamber
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+sources:
+  ware-ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+      from 0 up, 7 by default from the author''s typical 6–8'}
+parts:
+  burners:
+    count: {src: p224, value: 6, input: optional, ledger: ['olsen-three-chamber#40']}
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'how long each user fires the three chambers is theirs to choose; the template gives
+        no starting time', owner: firing-choice}
+    ledger: ['template-gas-chambers#40']
+  settings:
+    chamber-1:
+      chamber: chamber-1
+      says:
+        not_given:
+          kind: not-printed
+          says: the ware load isn't printed
+        ledger:
+        - olsen-three-chamber#56
+      mass:
+        not_given:
+          kind: not-printed
+          says: the tool works it out from the design's own chamber; no mass is printed
+        ledger:
+        - olsen-three-chamber#58
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-gas-chambers#39
+    chamber-2:
+      chamber: chamber-2
+      mass:
+        not_given:
+          kind: not-printed
+          says: the tool works it out; no mass is printed
+        ledger:
+        - olsen-three-chamber#59
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-gas-chambers#39
+    chamber-3:
+      chamber: chamber-3
+      mass:
+        not_given:
+          kind: not-printed
+          says: the tool works it out; no mass is printed
+        ledger:
+        - olsen-three-chamber#58
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-gas-chambers#39
+site:
+  coldest:
+    input: optional
+    not_given: {kind: optional, says: 'the coldest day the user fires on, the site''s own'}
+    ledger: ['template-gas-chambers#41']
+  propane_price:
+    input: required
+    input_if: {path: lp.fuel, equals: propane}
+    not_given: {kind: undecided, says: 'the price the user pays for the LP gas the injectors burn, with no default'}
+    ledger: ['template-gas-chambers#42']
+  butane_price:
+    input: required
+    input_if: {path: lp.fuel, equals: butane}
+    not_given: {kind: undecided, says: 'the price the user pays for the butane the injectors burn, with no default'}
+    ledger: ['template-gas-chambers#43']

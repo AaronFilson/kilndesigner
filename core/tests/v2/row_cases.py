@@ -226,10 +226,10 @@ def stage_path(
     chamber's side holes beside the front's path, or alone with the fire mouth shut."""
     if stage is None and slope is None:
         p = model(kid).path
-    else:
-        p = dr.kiln_path(design(kid, slope), inputs=path_inputs(kid, stage=stage,
-                                                                front_open=front_open))  # fmt: skip
-    assert p is not None
+        if p is not None:
+            return p.most() if most else p
+    p = dr.kiln_path(design(kid, slope), inputs=path_inputs(kid, stage=stage,
+                                                            front_open=front_open))  # fmt: skip
     return p.most() if most else p
 
 
@@ -284,6 +284,10 @@ def run(kid: str, c: Corner = NOMINAL, held: bool = False) -> se.Staged | None:
     with no way in for its air (the front shut, its stoke holes covered after each stoking, the
     owner, 2026-11-18, and no air inlet of its own)."""
     try:
+        if not PLANS[kid].zoned:
+            # Skip slow ray tracing when the kiln's front path is already refused (e.g. chamber 1's
+            # trough has no sized air inlet or main firebox mouth)
+            dr.kiln_path(design(kid, c.slope), inputs=path_inputs(kid, stage=None, front_open=True))
         return se.fire_stages(variant(kid, c.load, c.wood), stages(kid, c, held), SAMPLE, RTOL)
     except fi.FiringError, dr.NotModelledError:
         return None
@@ -443,7 +447,9 @@ def held_results(kid: str, staged: se.Staged | None) -> dict[str, float | None]:
 
 def _results(kid: str, s: Mapping[str, Hashable]) -> dict[str, float | None]:
     c = corner(s)
-    return results(kid, run(kid, c), variant(kid, c.load, c.wood).products.fuel.moisture)
+    staged = run(kid, c)
+    moisture = 0.0 if staged is None else variant(kid, c.load, c.wood).products.fuel.moisture
+    return results(kid, staged, moisture)
 
 
 @cache

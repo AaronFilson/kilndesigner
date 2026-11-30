@@ -1,0 +1,65 @@
+# The groundhog template: the basic groundhog kiln of the American South (Olsen, The Kiln Book, 4th ed.,
+# pp.111–112, Fig 4-85; Figs 3-6, 3-10), as the reference design groundhog-basic enters it, each value
+# taken from it with its source (follows), and the values each user sets marked as inputs. The setting
+# is written whole, the reference's with its ware ratio added (follows takes the firing field by field).
+# Entered in Phase 4 (2026-11-24) from its fact ledger, ledgers/c4/template-groundhog.tsv. Comments are
+# pointers only; the record is the data.
+schema: 2
+name: Groundhog kiln (template)
+mode: user
+follows: groundhog-basic
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+sources:
+  ware-ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+      from 0 up, 7 by default from the author''s typical 6–8'}
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'how long each user fires the kiln is theirs to choose; the template gives no starting
+        time', owner: firing-choice}
+    ledger: ['template-groundhog#37']
+  settings:
+    chamber:
+      chamber: chamber
+      mass:
+        not_given:
+          kind: not-printed
+          says: the tool works it out from the design's own chamber; no mass is printed
+        ledger:
+        - groundhog-basic#62
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-groundhog#36
+site:
+  coldest:
+    input: optional
+    not_given: {kind: optional, says: 'the coldest day the user fires on, the site''s own'}
+    ledger: ['template-groundhog#38']
+  wood_price:
+    input: required
+    not_given: {kind: undecided, says: 'the price the user pays for wood, with no default'}
+    ledger: ['template-groundhog#39']
+  wood:
+    species:
+      input: optional
+      not_given: {kind: optional, says: 'the wood the user burns; the book names none for the groundhog type'}
+      ledger: ['template-groundhog#40']
+    moisture:
+      input: optional
+      not_given: {kind: optional, says: 'how wet the user''s wood is as fired, theirs to give'}
+      ledger: ['template-groundhog#41']
+    heating_value:
+      input: optional
+      not_given: {kind: optional, says: 'the heating value of the user''s own wood, with no default'}
+      ledger: ['template-groundhog#42']
+    firebox_efficiency:
+      input: optional
+      not_given: {kind: optional, says: 'the share of the wood''s heat the user''s firebox delivers, with no default'}
+      ledger: ['template-groundhog#43']

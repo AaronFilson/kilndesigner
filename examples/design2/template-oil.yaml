@@ -1,0 +1,53 @@
+# The oil kiln template: Olsen's gravity-drip oil kiln, three drip units in the front inlet-flue wall
+# (Olsen, The Kiln Book, 4th ed., pp.207–209, Figs 8-19 and 8-20), as the reference design olsen-oil-drip
+# enters it, each value taken from it with its source (follows), and the values each user sets marked as
+# inputs: the user's own oil by its grade, its starting value the book's #2 diesel, the rest as for
+# every template. The setting is written whole, the reference's with its ware ratio added (follows takes
+# the firing field by field). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/template-oil.tsv. Comments are pointers only; the record is the data.
+schema: 2
+name: Oil-drip kiln (template)
+mode: user
+follows: olsen-oil-drip
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+sources:
+  ware-ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+      from 0 up, 7 by default from the author''s typical 6–8'}
+parts:
+  diesel:
+    grade: {src: p208-drip, value: '#2 diesel', input: optional, ledger: ['olsen-oil-drip#82']}
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'how long each user fires the kiln is theirs to choose; the template gives no starting
+        time', owner: firing-choice}
+    ledger: ['template-oil#33']
+  settings:
+    ware:
+      chamber: chamber
+      mass:
+        not_given:
+          kind: not-printed
+          says: the ware and its shelves aren't weighed in the book; the record's 113-690 kg was a density band times
+            a volume an engine traced, never a design's input
+        ledger:
+        - olsen-oil-drip#94
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-oil#32
+site:
+  coldest:
+    input: optional
+    not_given: {kind: optional, says: 'the coldest day the user fires on, the site''s own'}
+    ledger: ['template-oil#34']
+  oil_price:
+    input: required
+    not_given: {kind: undecided, says: 'the price the user pays for the oil the drip plates burn, with no default'}
+    ledger: ['template-oil#35']

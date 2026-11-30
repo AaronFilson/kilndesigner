@@ -1,0 +1,1204 @@
+# The Tamba tube kiln, Tachikui (Olsen, The Kiln Book, 4th ed., pp.85–88, Figs 4-6 to 4-19), in the
+# design format of ADR 0018, revision 3. Re-entered in Part C (2026-11-23) from its fact ledger,
+# ledgers/p2/tamba.tsv, each value citing its row; with blind round 4's outcomes (B4-03 to B4-13),
+# conflicts.yaml (g2-1/g2-4/g2-adv-4 open; g2-2 settled by the owner) and the owner's answers
+# (11-17-26-inputs.md §2, §3, §9). One half-buried tube cut by arched flue walls into door segments,
+# seven taken of the printed 6–8; each segment's length is printed over its back wall (ends), the end
+# chamber's over the tube's end wall. The printed words are quoted from the page images (pp.85–88).
+schema: 2
+name: Tamba tube kiln, Tachikui
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.85–88
+  figures: [Fig 4-6, Fig 4-7, Fig 4-8, Fig 4-10, Fig 4-11, Fig 4-12, Fig 4-13, Fig 4-14, Fig 4-15, Fig 4-16,
+    Fig 4-17, Fig 4-18, Fig 4-19]
+  kiln: tamba
+  built: {status: printed, page: p.85, printed: 'The Tamba kilns were built during the early Kamakura Period (1185–1392)
+      by migrant Korean potters', reading: flagged, note: the Kamakura period ended in 1333, value: during the early
+      Kamakura Period (1185-1392) by migrant Korean potters, ledger: ['tamba#2']}
+frame:
+  origin: On the tube's centre line (y = 0); x = 0 at the first segment's front inside face, the back face of
+    the wall that holds the firebox flue holes; z = 0 at the first segment's floor there, the first chamber's
+    floor line in Fig 4-16, from which the printed 4' drops to the dogi's mouth.
+  zero: {x: seg-1.front, y: seg-1.y_centre, z: base}
+  front: The dogi's mouth at the tube's low end, STOKING over AIR (Fig 4-16); the draft climbs the tube through
+    its door segments to the end chamber's open chimney holes (Figs 4-18, 4-19).
+  front_is: firing-end
+climb:
+  readings:
+  - {id: owner, taken: true, status: owner, owner: series, reason: "the owner's estimate for the Tamba series, the steep
+      end of the drawn band (Fig 4-7)", value: 14 degree, findings: [g2-7], ledger: ['tamba#20']}
+  - {id: drawn, status: drawing, page: 'pp.85, 87', figure: 'Figs 4-7, 4-17', drawn: "the figures' floor lines: Fig 4-17's
+      about 8¾° (8½–9½°), Fig 4-7's about 13° (12½–14°), the band's ends; neither figure is drawn to scale", least: 8.5 degree,
+    most: 14 degree, findings: [g2-7], ledger: ['tamba#19']}
+sources:
+  f46: {status: drawing, page: p.85, figure: Fig 4-6, drawn: the tube kiln's construction and a tatami brick}
+  f47: {status: drawing, page: p.85, figure: Fig 4-7, drawn: "the tube's cross section along its slope, its doorways
+      and stoke holes"}
+  f410: {status: drawing, page: p.86, figure: Fig 4-10, drawn: the section across the tube with its saggar setters}
+  f412: {status: drawing, page: p.86, figure: Fig 4-12, drawn: "the tube's chamber flues face-on, with its key"}
+  f413: {status: drawing, page: p.86, figure: Fig 4-13, drawn: the firebox flues face-on}
+  f415: {status: drawing, page: p.87, figure: Fig 4-15, drawn: "a doorway's construction, the supporting wall in front"}
+  f416: {status: drawing, page: p.87, figure: Fig 4-16, drawn: "the firebox's cross section with the first chamber"}
+  f417: {status: drawing, page: p.87, figure: Fig 4-17, drawn: the stacking on the sloping floor}
+  f418: {status: drawing, page: p.88, figure: Fig 4-18, drawn: "a photo of the end chamber's exit holes"}
+  f419: {status: drawing, page: p.88, figure: Fig 4-19, drawn: "an overhead view of the end chamber"}
+  s412: {status: scaled, page: p.86, figure: Fig 4-12, against: flues-1-2.height}
+  s416: {status: scaled, page: p.87, figure: Fig 4-16, against: [vault.stations.first.z_crown, dogi.length]}
+  p85-tube: {status: printed, page: p.85, printed: 'The Korean solution was to [e]xtend the anagama to approximately
+      120ft (36.5m) and bring half of the [k]iln out of the ground, creating in principle a chimney full of pots'}
+  p86-dogi: {status: printed, page: p.86, printed: 'The firebox, or dogi, is 6ft (183cm) deep and 5ft (152cm) across at
+      the entrance flues to the chamber (Fig. 4-16).'}
+  p86-flues: {status: printed, page: p.86, printed: 'internal chamber flues before each door are equally spaced with a
+      restriction at the chamber exit (see Fig. 4-11)'}
+  p87-holes: {status: printed, page: p.87, printed: 'These holes are stoked [...]ly on both sides of the kiln'}
+  p87-bundles: {status: printed, page: p.87, printed: 'approximately 200 bundles [of] 15 x 30in (38 x 38 x 76cm) of split
+      kindling and small pieces of [wood]'}
+  tube-floor: {status: drawing, page: p.85, figure: Fig 4-7, drawn: "the tube's floor one straight slope, a line fitted
+      to it (local slopes 0.246–0.256)"}
+  segment: {status: owner, owner: tube}
+  flue-wall: {status: owner, owner: tube}
+  arch-feet: {status: drawing, page: p.86, figure: Fig 4-12, drawn: "the holes' outlines run to the flue wall's floor
+      line (g2-adv-4)"}
+answers:
+  tube: {record: 11-17-26-inputs.md §9, date: 2026-11-17, words: 'Tamba is one tube. Supporting arches inside
+      it narrow the tube into semi-chambers. Each arch stands at the back of a semi-chamber, just before the next
+      side stoke hole up the slope.'}
+  tubes: {record: 11-17-26-inputs.md §9, date: 2026-11-18, words: The classic kilns referenced as Tamba are tubes.
+      They are half buried. They have no closed chambers. They have changes in the shape of the tube where it
+      narrows and has arched supports.}
+  series: {record: 11-17-26-inputs.md §9, date: 2026-11-17, words: 'Tamba is a whole series of kilns, and I do
+      not have firm numbers on the differences. Close enough for modeling: slope 14°, side holes 16 in.', kind: estimate}
+  holes: {record: 11-17-26-inputs.md §9, date: 2026-11-18, words: 'Yes, the 16" holes stand, because that is an
+      estimate, and will be fine for now, as they don''t change the air intake.', kind: estimate}
+  covered: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking.
+      They aren't left open.}
+  bundles: {record: 11-17-26-inputs.md §9, date: 2026-11-18, words: 'The bundles are 15" diameter and longer than
+      that, and are basically kindling. Whole bundles are used at times.'}
+  spacing: {record: 'olsen-kilns.md line 978 (tamba)', date: 2026-10-31, words: 'stoke holes 1½ ft apart (read by the
+      user, 2026-10-31; earlier read 2½'')'}
+rules:
+  masonry-fired:
+    page: masonry-materials.md §4a.7
+    words: 'Conductivity of the fired face: yes, as dense fireclay brick [...] So the defensible statement is "about a
+      porous dense fireclay brick".'
+    condition: a clay body fired in a kiln, at its fired face
+  usu-cord:
+    page: 'wood-fuel.md [W4]: USU Extension, Wood Heating, Table 1'
+    words: 'Table 1, "Firewood Facts": "an evenly-stacked pile containing 128 cubic feet of wood and air space"'
+    condition: a cord of firewood, evenly stacked
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month'
+datums:
+  base:
+    axis: z
+    is: the first segment's floor at its front, the first chamber's floor line in Fig 4-16
+    at: origin
+    source: {src: f416, drawn: "the floor line the printed 4' drops from to the dogi's mouth", ledger: ['tamba#216']}
+  tube-end:
+    axis: x
+    is: the tube's end, the outer face of the end chamber's end wall
+    at:
+      from: origin
+      by:
+        readings:
+        - {id: p85, taken: true, src: p85-tube, approx: true, reason: "taken from the first segment's front to the tube's
+            end; whether it holds the 6 ft dogi and the walls, and whether it runs level or along the slope, isn't
+            printed", value: 1440 in, measured: not-stated, ledger: ['tamba#6']}
+        - {id: fig-4-7, status: printed, page: p.85, figure: Fig 4-7, printed: '6-8 door segments. Kilns are 120-150" long.',
+          reading: flagged, reason: "an inch mark is printed; feet are meant, the series' range", least: 1440 in, most: 1800
+            in, basis: printed-range, measured: not-stated, ledger: ['tamba#7']}
+    source: {src: p85-tube, ledger: ['tamba#217']}
+  tube-floor-end:
+    axis: z
+    is: the tube's floor at its end
+    at: {from: base, by: {src: tube-floor, derive: {expr: (e - s) * c, inputs: {e: tube-end, s: seg-1.front, c: climb}}}}
+    source: {src: tube-floor, ledger: ['tamba#218']}
+  mouth-foot:
+    axis: z
+    is: "the dogi's floor at its mouth, the foot of the stoking mouth, where the printed 4' ends"
+    at: {from: base, by: {status: printed, page: p.87, figure: Fig 4-16, printed: "4'", reason: "from the first chamber's floor
+          line down to the long base line at the stoking mouth's foot", value: -48 in, findings: [g2-5], ledger: ['tamba#54']}}
+    source: {src: f416, drawn: "the 4' from the 1ST CHAMBER's floor line to the base line", findings: [g2-5], ledger: ['tamba#219']}
+parts:
+  dogi:
+    says: the firebox at the tube's low end, its floor falling up to 4 ft to its mouth; the air supply once side
+      stoking begins
+    source: {src: p86-dogi, ledger: ['tamba#48']}
+    kind: firebox
+    fires: [seg-1]
+    role: {src: f416, drawn: "the tube's one firebox, at its foot (FIRE BOX DOGI)", value: main, ledger: [tamba#181]}
+    lies: {src: f416, drawn: drawn below and before the first chamber, value: outside, ledger: ['tamba#49']}
+    axis: {src: f416, drawn: "its 6' runs along the tube", value: along, ledger: ['tamba#50']}
+    stoking:
+      faces: {src: f416, drawn: 'fed at its mouth, STOKING drawn over the AIR at its foot', value: [front], ledger: ['tamba#65']}
+    length: {src: p86-dogi, reason: "Fig 4-16's 3½', 4' and 6' don't share a scale (4.7, 6.5 and 7.5 px/in)", value: 72 in,
+      faces: not-stated, measured: not-stated, ledger: ['tamba#51']}
+    width: {not_given: {kind: not-printed, says: "5 ft across at the entrance flues, its back; its mouth's width isn't printed
+          or drawn (g2-adv-3)"}}
+    width_at:
+      back: {src: p86-dogi, reason: "at its back, the entrance flues to the chamber (g2-adv-3)", value: 60 in, faces: not-stated,
+        findings: [g2-adv-3], ledger: ['tamba#52']}
+      front: {not_given: {kind: not-scalable, says: "the mouth isn't sized; Fig 4-16 is a side section and draws no dimension
+            across the dogi"}, ledger: ['tamba#53']}
+    x_from: {from: origin, by: {not_given: {kind: not-printed, says: "its back at the firebox flue wall's front face, before
+            the first segment: the wall's thickness isn't printed"}, ledger: ['tamba#62']}}
+    y_centre: {not_given: {kind: not-printed, says: 'a side section only: no plan of the dogi is drawn; dogi''s y centre line isn''t printed in the text'}, source: {src: f416, drawn: "a side section only: no plan of the dogi is drawn",
+        ledger: ['tamba#63']}}
+    floor:
+      stretches:
+        fall:
+          z: mouth-foot
+          z_end:
+            from: base
+            by:
+              readings:
+              - {id: curve, taken: true, src: f416, drawn: "the dashed curve under FIRE BOX DOGI falls from just under the
+                  first chamber's floor at the dogi's back, its first dash 3–5½ in down, to the base line at the mouth",
+                least: -5.5 in, most: -3 in, findings: [g2-5], ledger: ['tamba#55']}
+              - {id: level, from: mouth-foot, src: f416, drawn: "the drawing's other reading: the solid base line a level floor
+                  4 ft down", value: 0 in, findings: [g2-5], ledger: ['tamba#56']}
+          source: {src: f416, drawn: "the dogi's floor below the first chamber's, sloped and curved, falling up to 4 ft to its
+              mouth (g2-5)", ledger: ['tamba#57']}
+      surface: {not_given: {kind: not-printed, says: 'dogi''s floor surface material or finish isn''t printed in the text'}}
+      below: {status: printed, page: p.85, printed: 'bring half of the [k]iln out of the ground', value: ground, ledger: ['tamba#58']}
+      lining: {not_given: {kind: not-printed, says: 'dogi''s floor lining layers aren''t printed in the text'}}
+    roof:
+      form: {src: f416, drawn: "a hatched band falling from the 1ST CHAMBER arch's front flank to a tip at about the first
+          chamber's floor level, nearly level at the back and steepening toward the front (B4-04)", value: sloped, ledger: [
+          'tamba#59']}
+      slope: {not_given: {kind: not-scalable, says: "curved: no one slope, and no scale holds"}, ledger: ['tamba#60']}
+      rises_toward: back
+      source: {src: f416, drawn: "the roof rising from the mouth toward the first chamber's vault", ledger: ['tamba#220']}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: mouth-foot, source: {src: f416, drawn: "the dogi's walls drawn from its floor", ledger: [tamba#211]}}
+        z_to: {not_given: {kind: not-scalable, says: 'the walls'' heads under the sloped roof; dogi''s surrounding walls'' top height (z_to) can''t be scaled reliably from the drawing'}, source: {src: f416, drawn: "the walls' heads under the sloped roof"}}
+        thickness: {not_given: {kind: not-printed, says: "the dogi's walls aren't described"}, ledger: ['tamba#61']}
+    field_sources: {"fires": {"src": "p86-dogi", "ledger": ["tamba#241"]}}
+  wall-dogi:
+    says: the wall between the dogi and the tube, its four arched firebox flue holes
+    source: {src: f413, drawn: the firebox flues drawn face-on in their wall, ledger: [tamba#74]}
+    kind: wall
+    between: [dogi, seg-1]
+    runs: {src: f413, drawn: drawn face-on across the tube, value: across, ledger: ['tamba#74']}
+    x_face: {from: seg-1.front, by: {not_given: {kind: not-printed, says: "its back face is the first segment's front; its
+            thickness isn't printed"}}}
+    y_from: {not_given: {kind: not-printed, says: 'the wall fills the vault''s section, its edge on its right flank; wall dogi''s right end (y_from) across the kiln isn''t printed in the text'}, source: {src: f413, drawn: "the wall fills the vault's section, its edge on its
+          right flank"}}
+    y_to: {not_given: {kind: not-printed, says: 'the wall''s left edge on the vault''s left flank; wall dogi''s left end (y_to) across the kiln isn''t printed in the text'}, source: {src: f413, drawn: "the wall's left edge on the vault's left flank"}}
+    z_foot: {from: base, source: {src: f413, drawn: "the wall standing on the first segment's floor line", ledger: [tamba#210]}}
+    z_top: {not_given: {kind: not-printed, says: 'the wall up to the vault''s crown, undimensioned; wall dogi''s top level isn''t printed in the text'}, source: {src: f413, drawn: "the wall up to the vault's crown, undimensioned"}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: "the flue walls' masonry isn't named"}, ledger: ['tamba#75']}
+        thickness: {not_given: {kind: not-printed, says: 'drawn face-on only (Figs 4-12, 4-13)'}, ledger: ['tamba#75']}
+  firebox-flues:
+    says: the four arched flue holes from the dogi into the first segment
+    source: {src: f413, drawn: four tall arched holes in the wall's face, ledger: [tamba#76]}
+    kind: opening
+    role: {status: printed, page: p.86, figure: Fig 4-13, printed: FIREBOX FLUE HOLES, value: inlet-flue, ledger: [tamba#182]}
+    in: {part: wall-dogi, face: back, source: {src: f413, drawn: "the holes drawn through the firebox's flue wall, from the
+          dogi into the first segment", ledger: ['tamba#81']}}
+    joins: [dogi, seg-1]
+    field_sources: {joins: {src: f413, drawn: "the flue holes from the dogi into the first segment", ledger: ['tamba#81']}}
+    shape: {src: f413, drawn: four tall arched holes, value: round-head, ledger: ['tamba#79']}
+    width: {status: printed, page: p.86, figure: Fig 4-13, printed: 9 X 18", reason: "the holes are drawn taller than wide:
+        9 across, 18 high", value: 9 in, faces: clear, ledger: ['tamba#77']}
+    height: {status: printed, page: p.86, figure: Fig 4-13, printed: 9 X 18", reason: drawn about 2.6 times as tall as wide,
+      value: 18 in, faces: clear, ledger: ['tamba#78']}
+    count: {src: f413, drawn: four drawn, value: 4, ledger: ['tamba#76']}
+    z_point: {not_given: {kind: not-drawn, says: 'whether firebox flues'' z height reads to the centre, sill or head isn''t shown in the drawing'}}
+    z: {not_given: {kind: not-drawn, says: 'Fig 4-13 draws no floor line under the holes (g2-1); firebox flues'' z elevation isn''t shown in the drawing'}, source: {src: f413, drawn: "Fig 4-13 draws no floor line under the holes (g2-1)",
+        ledger: ['tamba#80']}}
+  dogi-mouth:
+    says: "the dogi's mouth, its stoking opening at the tube's low end: the air's way in once side stoking begins"
+    source: {src: f416, drawn: "the opening at the dogi's foot, over the AIR", ledger: [tamba#183]}
+    kind: opening
+    role: {status: printed, page: p.87, figure: Fig 4-16, printed: STOKING, value: mouth, ledger: ['tamba#64']}
+    in: {part: dogi, face: front, source: {src: f416, drawn: "the dogi's front end", ledger: ['tamba#221']}}
+    joins: [outside, dogi]
+    shape: {not_given: {kind: not-scalable, says: 'dogi mouth''s cross-sectional shape can''t be scaled reliably from the drawing'}, ledger: ['tamba#71']}
+    width: {not_given: {kind: not-scalable, says: 'no size scales (g2-adv-3)'}, ledger: ['tamba#53', 'tamba#71']}
+    height: {not_given: {kind: not-scalable, says: 'dogi mouth''s height can''t be scaled reliably from the drawing'}, ledger: ['tamba#71']}
+    count: {src: f416, drawn: one drawn, value: 1, ledger: [tamba#183]}
+    y: {not_given: {kind: not-printed, says: 'a side section: the mouth''s place across isn''t drawn; dogi mouth''s y position isn''t printed in the text'}, source: {src: f416, drawn: "a side section: the mouth's place across isn't drawn"}}
+    states:
+    - when: {stage: side-stoking}
+      open: {status: printed, page: p.86, printed: 'Eventually, the firebox becomes the air supply', reason: "Tamba's fire
+          mouth open while side stoking (11-17-26-inputs.md §2)", value: 100 %, ledger: ['tamba#72']}
+    - when: {event: finished}
+      open: {status: printed, page: p.87, printed: the firebox sealed, value: 0 %, ledger: ['tamba#73']}
+    field_sources: {"joins": {"src": "f416", "drawn": "the opening at the dogi's foot, over the AIR", "ledger": ["tamba#242"]}}
+  dogi-air:
+    says: the air opening under the stoking mouth
+    source: {src: f416, drawn: "AIR, a bare word with no arrow, beside the unhatched foot of the block that closes the front
+        (B4-05)", ledger: [tamba#184]}
+    kind: opening
+    role: {status: printed, page: p.87, figure: Fig 4-16, printed: AIR, value: air-inlet, ledger: ['tamba#66']}
+    in: {part: dogi, face: front, source: {src: f416, drawn: "the dogi's front end, under the stoking", ledger: ['tamba#222']}}
+    joins: [outside, dogi]
+    shape: {not_given: {kind: not-scalable, says: 'dogi air''s cross-sectional shape can''t be scaled reliably from the drawing'}}
+    width: {not_given: {kind: not-scalable, says: 'dogi air''s width can''t be scaled reliably from the drawing'}}
+    height: {not_given: {kind: not-scalable, says: 'dogi air''s height can''t be scaled reliably from the drawing'}}
+    count: {src: f416, drawn: one AIR drawn, value: 1, ledger: [tamba#184]}
+    z_point: {src: f416, drawn: drawn at the base line, value: foot, ledger: [tamba#185]}
+    z: {from: mouth-foot, source: {src: f416, drawn: "AIR at the base line, the mouth's foot (B4-05)", ledger: ['tamba#67']}}
+    states:
+    - when: {stage: side-stoking}
+      open: {status: printed, page: p.87, printed: 'The air for combustion is coming [thr]ough the firebox', value: 100 %, ledger: [tamba#72]}
+    field_sources: {"joins": {"src": "f416", "drawn": "AIR, a bare word with no arrow, beside the unhatched foot of the block that closes the front (B4-05)", "ledger": ["tamba#243"]}}
+  dogi-spy:
+    says: the spy and stoke hole above the dogi's mouth, at the roof's front end
+    source: {src: f416, drawn: "a small loop under the hatched roof band, just behind the roof's front tip and above the
+        STOKING gap (B4-06)", ledger: [tamba#186]}
+    kind: opening
+    role: {status: printed, page: p.87, figure: Fig 4-16, printed: SPY & STOKE HOLE, value: spy-hole, ledger: ['tamba#68']}
+    also: [stoke-hole]
+    in:
+      part: dogi
+      face: {not_given: {kind: not-scalable, candidates: [top, front], says: "drawn face-on above the mouth, not cut through
+            the sectioned roof (B4-06)", ledger: ['tamba#69']}}
+      source: {src: f416, drawn: "above the mouth at the roof's front end", ledger: ['tamba#223']}
+    joins: [outside, dogi]
+    shape: {src: f416, drawn: "one small loop, about as tall as it is wide (B4-07)", value: circle, ledger: ['tamba#70']}
+    diameter: {not_given: {kind: not-scalable, says: 'dogi spy''s diameter can''t be scaled reliably from the drawing'}, ledger: ['tamba#71']}
+    height: {not_given: {kind: not-scalable, says: drawn round and unsized}}
+    count: {src: f416, drawn: one drawn, value: 1, ledger: [tamba#186]}
+    x: {not_given: {kind: not-scalable, says: 'just behind the roof''s front tip; dogi spy''s x position can''t be scaled reliably from the drawing'}, source: {src: f416, drawn: "just behind the roof's front tip"}}
+    field_sources: {"joins": {"src": "f416", "drawn": "a small loop under the hatched roof band, just behind the roof's front tip and above the STOKING gap (B4-06)", "ledger": ["tamba#244"]}}
+  seg-1:
+    says: the first door segment, the first chamber of Fig 4-16
+    source: {src: segment, reason: "one door segment of the tube, between two arched flue walls", ledger: [tamba#4]}
+    kind: chamber
+    plan: {src: f419, drawn: "the overhead view draws the tube's straight sides, narrowing only into the end chamber", value: rectangle,
+      ledger: ['tamba#15']}
+    length:
+      readings:
+      - id: least-count
+        taken: true
+        status: derived
+        reason: "the 120 ft over the least of the printed 6–8 door segments, each printed over its back flue
+          wall; the larger counts are the variants seven and eight, none taken (R4-1: a count printed as a
+          range is a band count)"
+        derive:
+          expr: (e - f) / least(c)
+          inputs:
+            e: tube-end
+            f: seg-1.front
+            c: {least: '6', most: '8', status: printed, page: p.85, figure: Fig 4-7, printed: 6-8 door segments,
+              ledger: ['tamba#9']}
+        ends: {front: inner, back: wall-1-2}
+        measured: level
+        ledger: ['tamba#11']
+      - id: series
+        status: derived
+        reason: "Fig 4-7's 120–150 ft, from the first segment's front (the frame's origin), over its 6–8 door segments; the
+          book doesn't say whether the 120–150 ft runs level or along the slope, so the band runs from its least levelled
+          to its most as written"
+        note: "as printed, 120–150 ft over 6–8 segments: the flue walls 15–25 ft apart"
+        derive:
+          expr: e / n
+          inputs:
+            e: 'tube-end.at.by#fig-4-7'
+            n: {least: '6', most: '8', status: printed, page: p.85, figure: Fig 4-7, printed: 6-8 door segments, ledger: ['tamba#224']}
+        ends: {front: inner, back: wall-1-2}
+        measured: level
+        ledger: ['tamba#12']
+    width:
+      readings:
+      - {id: holes, src: s412, reason: "the grey band's inner edge as the inside, on the holes' printed 12 in widths and 20
+          and 24 in heights (±6 in)", least: 73 in, most: 84.5 in, faces: inside, findings: [g2-1], ledger: ['tamba#17']}
+      - {id: inner-edge, src: s412, reason: "the grey band read as the vault, its inner edge the tube's inside: about 76–77
+          in at the floor (g2-1)", least: 67 in, most: 85 in, faces: inside,
+        findings: [g2-1], ledger: ['tamba#18']}
+      - {id: outer-line, src: s412, reason: "the key makes the grey hatch MIDDLE CHAMBER FLUE HOLES, so the grey band is
+          flue wall and the inside the tube's solid outline, the vault the band out to the dashed arc (g2-adv-4)", least: 84
+          in, most: 86 in, faces: inside, findings: [g2-adv-4], ledger: [tamba#187]}
+      question: tube-section
+    x_from: origin
+    y_centre: {from: origin, source: {src: segment, reason: "one tube, its segments on one centre line", ledger: ['tamba#14']}}
+    floor:
+      stretches:
+        floor: {z: base, z_end: {from: base, by: {not_given: {kind: not-printed, says: "the floor climbs at the slope to the
+                  segment's back, whose place rests on the flue wall's thickness, not printed"}}}, source: {src: tube-floor,
+            ledger: ['tamba#21', 'tamba#139']}}
+      surface: {src: f417, drawn: "a straight sloping floor, hatched under the setters; saggar setters level the pots on it",
+        value: flat, ledger: ['tamba#23']}
+      below: {src: p85-tube, value: ground, ledger: ['tamba#22']}
+      lining: {thickness: {not_given: {kind: not-printed, says: "no floor construction is printed (pp.85–88)"}, ledger: [
+            'tamba#24']}}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: base, source: {src: f412, drawn: "the vault's foot on the floor", ledger: [tamba#208]}}
+        z_to: {from: base, source: {src: f412, drawn: "no upright wall: the vault springs from the floor", ledger: [tamba#208]}}
+        not_given: {kind: none, says: "the vault springs from the floor with no upright wall (g2-1): the segment's sides are
+            the vault's flanks"}
+    holds: {src: p85-tube, value: ware, ledger: ['tamba#135']}
+  seg-2:
+    says: the second door segment
+    source: {src: segment, reason: "the second door segment, taken as the first, the flue walls equally spaced (p.86)", ledger: [tamba#4]}
+    kind: chamber
+    like: seg-1
+    length: {src: p86-flues, reason: "the flue walls equally spaced: the first segment's length, to its own flue wall", same_as: seg-1.length.written,
+      ends: {front: inner, back: wall-2-3}, measured: level}
+    x_from: {from: origin, by: {status: derived, reason: "one segment length after the first, the flue walls equally spaced
+          (p.86)", derive: {expr: l, inputs: {l: seg-1.length.written}}, measured: level}}
+    floor:
+      stretches:
+        floor: {z: {from: base, by: {src: tube-floor, derive: {expr: l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+            from: seg-2.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 2''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor, ledger: ['tamba#225']}}
+      surface: {src: f417, drawn: "a straight sloping floor, hatched under the setters; saggar setters level the pots on it",
+        value: flat, ledger: [tamba#23]}
+      below: {src: p85-tube, value: ground, ledger: [tamba#22]}
+      lining: {not_given: {kind: not-printed, says: 'segment 2''s floor lining layers aren''t printed in the text'}}
+  seg-3:
+    says: the third door segment
+    source: {src: segment, reason: "the third door segment, taken as the first", ledger: [tamba#4]}
+    kind: chamber
+    like: seg-1
+    length: {src: p86-flues, reason: "the first segment's length, to its own flue wall", same_as: seg-1.length.written, ends: {front: inner,
+        back: wall-3-4}, measured: level}
+    x_from: {from: origin, by: {status: derived, reason: two segment lengths after the first, derive: {expr: 2 * l, inputs: {
+            l: seg-1.length.written}}, measured: level}}
+    floor:
+      stretches:
+        floor: {z: {from: base, by: {src: tube-floor, derive: {expr: 2 * l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+            from: seg-3.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 3''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor, ledger: ['tamba#226']}}
+      surface: {src: f417, drawn: "a straight sloping floor, hatched under the setters; saggar setters level the pots on it",
+        value: flat, ledger: [tamba#23]}
+      below: {src: p85-tube, value: ground, ledger: [tamba#22]}
+      lining: {not_given: {kind: not-printed, says: 'segment 3''s floor lining layers aren''t printed in the text'}}
+  seg-4:
+    says: the fourth door segment
+    source: {src: segment, reason: "the fourth door segment, taken as the first", ledger: [tamba#4]}
+    kind: chamber
+    like: seg-1
+    length: {src: p86-flues, reason: "the first's length, to the fourth's flue wall", same_as: seg-1.length.written, ends: {front: inner,
+        back: wall-4-5}, measured: level}
+    x_from: {from: origin, by: {status: derived, reason: three segment lengths after the first, derive: {expr: 3 * l, inputs: {
+            l: seg-1.length.written}}, measured: level}}
+    floor:
+      stretches:
+        floor: {z: {from: base, by: {src: tube-floor, derive: {expr: 3 * l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+            from: seg-4.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 4''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor, ledger: ['tamba#227']}}
+      surface: {src: f417, drawn: "a straight sloping floor, hatched under the setters; saggar setters level the pots on it",
+        value: flat, ledger: [tamba#23]}
+      below: {src: p85-tube, value: ground, ledger: [tamba#22]}
+      lining: {not_given: {kind: not-printed, says: 'segment 4''s floor lining layers aren''t printed in the text'}}
+  seg-5:
+    says: the fifth door segment
+    source: {src: segment, reason: "the fifth door segment, taken as the first", ledger: [tamba#4]}
+    kind: chamber
+    like: seg-1
+    length: {src: p86-flues, reason: "the first's length, to the fifth's flue wall", same_as: seg-1.length.written, ends: {front: inner,
+        back: wall-5-6}, measured: level}
+    x_from: {from: origin, by: {status: derived, reason: four segment lengths after the first, derive: {expr: 4 * l, inputs: {
+            l: seg-1.length.written}}, measured: level}}
+    floor:
+      stretches:
+        floor: {z: {from: base, by: {src: tube-floor, derive: {expr: 4 * l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+            from: seg-5.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 5''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor, ledger: ['tamba#228']}}
+      surface: {src: f417, drawn: "a straight sloping floor, hatched under the setters; saggar setters level the pots on it",
+        value: flat, ledger: [tamba#23]}
+      below: {src: p85-tube, value: ground, ledger: [tamba#22]}
+      lining: {not_given: {kind: not-printed, says: 'segment 5''s floor lining layers aren''t printed in the text'}}
+  seg-6:
+    says: the end chamber, for bisque only, narrowing in plan, its end wall pierced with open chimney holes
+    source: {src: f419, drawn: the end chamber of the overhead view, ledger: [tamba#195]}
+    kind: chamber
+    like: seg-1
+    length: {src: p86-flues, reason: "the first's length, to the tube's end wall", same_as: seg-1.length.written, ends: {front: inner,
+        back: wall-end}, measured: level}
+    x_from: {from: origin, by: {status: derived, reason: five segment lengths after the first, derive: {expr: 5 * l, inputs: {
+            l: seg-1.length.written}}, measured: level}}
+    stations:
+      narrowed:
+        x: {from: seg-6.front, by: {not_given: {kind: not-scalable, says: "drawn narrowing toward the end, not dimensioned"},
+            ledger: ['tamba#16']}}
+        width: {not_given: {kind: not-scalable, says: drawn narrowing; no dimension printed}, ledger: ['tamba#16']}
+        y_centre: {from: origin, source: {src: f419, drawn: "the end chamber on the tube's axis", ledger: [tamba#215]}}
+    floor:
+      stretches:
+        floor: {z: {from: base, by: {src: tube-floor, derive: {expr: 5 * l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+            from: seg-6.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 6''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor, ledger: ['tamba#229']}}
+      surface: {src: f417, drawn: "a straight sloping floor, hatched under the setters; saggar setters level the pots on it",
+        value: flat, ledger: [tamba#23]}
+      below: {src: p85-tube, value: ground, ledger: [tamba#22]}
+      lining: {not_given: {kind: not-printed, says: 'segment 6''s floor lining layers aren''t printed in the text'}}
+    holds: {status: printed, page: p.88, figure: Fig 4-19, printed: END CHAMBER for bisque only, value: ware, ledger: [tamba#135]}
+  wall-end:
+    says: "the end chamber's end wall at the tube's upper end, its rounded face pocked with the exit holes (Fig 4-18)"
+    source: {src: f418, drawn: "the end chamber's rounded end face, below and inside the pale crown band (B4-11)", ledger: [tamba#127]}
+    kind: wall
+    between: [seg-6, outside]
+    runs: {src: f419, drawn: "the end drawn across the tube", value: across, ledger: [tamba#188]}
+    x_face: {from: seg-6.back, source: {src: f419, drawn: "the end chamber's back", ledger: [tamba#213]}}
+    y_from: {not_given: {kind: not-scalable, says: 'the end wall''s right edge in the narrowed end; wall end''s right end (y_from) across the kiln can''t be scaled reliably from the drawing'}, source: {src: f419, drawn: "the end wall's right edge in the narrowed end"}}
+    y_to: {not_given: {kind: not-scalable, says: 'its left edge in the narrowed end; wall end''s left end (y_to) across the kiln can''t be scaled reliably from the drawing'}, source: {src: f419, drawn: "its left edge in the narrowed end"}}
+    z_foot: {from: tube-floor-end, source: {src: f418, drawn: "the end wall down to the tube's floor at its end", ledger: [tamba#213]}}
+    z_top: {not_given: {kind: not-scalable, says: 'the end face under the pale crown band; wall end''s top level can''t be scaled reliably from the drawing'}, source: {src: f418, drawn: "the end face under the pale crown band"}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: "the end wall's masonry isn't named"}}
+        thickness: {not_given: {kind: not-printed, says: "the end wall's thickness isn't printed"}}
+  vault:
+    says: one low vault of tatami bricks over the whole tube, springing from the floor with no upright wall; humped
+      at each door segment
+    source: {status: owner, owner: tubes, ledger: ['tamba#4']}
+    kind: roof
+    over: [seg-1, seg-2, seg-3, seg-4, seg-5, seg-6]
+    form: {status: owner, owner: tubes, reason: "the tube under one vault; Figs 4-10 and 4-12 draw it from the floor", value: vault,
+      findings: [g2-1], ledger: ['tamba#25']}
+    profile:
+      name:
+        readings:
+        - {id: curved-kilns, src: f412, drawn: "near-semicircular, slightly pointed, resting on the floor (Figs 4-11, 4-12,
+            4-13)", value: pointed, ledger: ['tamba#29']}
+        - {id: g2-1, src: f412, drawn: "lower and flatter than a semicircle, 35:77 (Figs 4-10, 4-12; g2-1)", value: circular-segment,
+          findings: [g2-1], ledger: ['tamba#30']}
+        question: vault-profile
+    spans: {src: f412, drawn: the sections across the tube draw it from floor to floor, value: across, ledger: ['tamba#28']}
+    rise: {derive: {expr: c, inputs: {c: vault.stations.first.z_crown.by}}, reason: "the vault springs from the floor (g2-1), so
+        its rise is its crown's height over the floor", ledger: ['tamba#34']}
+    stations:
+      first:
+        x: {from: seg-1.front, source: {src: f416, drawn: "the first chamber's front, at the firebox flue wall", ledger: [tamba#212]}}
+        springings:
+          left:
+            face: left
+            z: {from: base, source: {src: f412, drawn: "the vault's foot on the floor (g2-1)", ledger: ['tamba#26']}}
+            source: {src: f412, drawn: "the vault from the floor with no upright wall: the segments' sides are its flanks",
+              ledger: ['tamba#27']}
+          right:
+            face: right
+            z: {from: base, source: {src: f412, drawn: "the vault's right foot on the floor", ledger: [tamba#208]}}
+            source: {src: f410, drawn: "the section draws the vault's right foot on the floor", ledger: ['tamba#230']}
+        z_crown:
+          from: base
+          by:
+            readings:
+            - {id: fig-4-16, taken: true, status: printed, page: p.87, figure: Fig 4-16, printed: 3½', reading: uncertain, reason: "faint;
+                the first chamber's height, taken to its crown", value: 42 in, ledger: ['tamba#31']}
+            - {id: step-a, src: s412, reason: "Fig 4-12 on its holes (±3 in), below the faint 3½ ft by more than its spread",
+              least: 35 in, most: 40.5 in, ledger: ['tamba#32']}
+            - {id: fig-4-12, src: s412, reason: "about 34–35 in on the holes' printed 20 and 24 in heights (g2-1)", least: 30
+                in, most: 39 in, findings: [g2-1], ledger: ['tamba#33']}
+            question: crown
+      end:
+        x: {from: tube-end, source: {src: tube-floor, drawn: "the tube's end", ledger: [tamba#214]}}
+        springings:
+          left:
+            face: left
+            z: {from: tube-floor-end, source: {src: f412, drawn: "the vault's foot on the floor at the end", ledger: [tamba#208]}}
+            source: {src: f412, drawn: the vault springing from the floor all along the tube, ledger: ['tamba#231']}
+          right:
+            face: right
+            z: {from: tube-floor-end, source: {src: f412, drawn: "the vault's right foot on the floor at the end", ledger: [tamba#208]}}
+            source: {src: f410, drawn: "the vault's right foot on the floor", ledger: ['tamba#232']}
+        z_crown: {from: tube-floor-end, by: {not_given: {kind: not-printed, says: "the book sizes only the first chamber's
+                height (Fig 4-16); the humps over each door segment (Fig 4-7) aren't sized"}, ledger: ['tamba#35']}}
+    lining:
+      layers:
+      - material: {status: printed, page: p.85, figure: Fig 4-6, printed: 'TATAMI BRICKS; Hand made by rolling in Tatami
+            mat', value: 'tatami bricks, hand made by rolling in a tatami mat', findings: [g2-3], ledger: ['tamba#37']}
+        library:
+          readings:
+          - {id: fired-clay, status: assumed, reason: "a hand-made clay brick fired in the kiln", rule: {key: masonry-fired,
+              meets: "Tamba's tatami bricks are hand made of clay and fired (p.85)", on: ['vault.lining.layers[0].material']}, value: fireclay-brick-porous-norton,
+            findings: [g2-3], ledger: ['tamba#40']}
+          - id: k26
+            not_given: {kind: not-printed, says: "the stated stand-in of g2-3's second option: p.26's K-26, 'The 26s are
+                excellent for cone 10 kilns', Olsen's own anagama-style kiln's brick; no cone is given for Tamba, so its
+                condition isn't met (R4-1)"}
+            findings: [g2-3]
+            ledger: ['tamba#41']
+          question: brick
+        thickness:
+          readings:
+          - id: assumed
+            not_given: {kind: not-printed, says: "p.99's 'The average climbing chamber kiln wall is 9 to 10in.' is for a
+                climbing chamber kiln's wall; Tamba's is a tube kiln's vault, the climbing kiln's forerunner (p.88), so the
+                rule's condition isn't met (R4-1)"}
+            findings: [g2-adv-4]
+            ledger: ['tamba#42']
+          - {id: drawn, status: scaled, page: p.86, figure: 'Figs 4-10, 4-12', against: [seg-1.width, flues-1-2.height], reason: "Fig
+              4-10's ring 0.055 of its inside span at the crown, about 4¼ in (3–6 round the ring); Fig 4-12's band about 3 in
+              (2½–3½)", least: 2.5 in, most: 4.5 in, findings: [g2-adv-4], ledger: ['tamba#43']}
+          question: vault-thickness
+        unit:
+          shape: {src: f46, drawn: 'a rolled conical brick with a hole along its axis, laid in courses round the arch', value: 'conical,
+              a hole along its axis, laid in courses round the arch', ledger: ['tamba#39']}
+        construction: {status: printed, page: p.85, figure: Fig 4-6, printed: The bricks are made by being rolled in a Tatami
+            mat., value: rolled-tatami, ledger: ['tamba#38']}
+  wall-1-2:
+    says: "an arched flue wall before the door, its four holes supporting the vault: a restriction at the segment's exit"
+    source: {src: p86-flues, ledger: ['tamba#13']}
+    kind: wall
+    between: [seg-1, seg-2]
+    runs: {src: p86-flues, reason: "a flue wall before each door, across the tube (Figs 4-11, 4-12)", value: across, ledger: [
+        'tamba#82']}
+    x_face: {from: seg-2.front, by: {not_given: {kind: not-printed, says: "its back face at the next segment's front; its
+            thickness isn't printed"}}}
+    y_from: {not_given: {kind: not-printed, says: 'the flue wall fills the vault''s section to its right foot; partition wall 1-2''s right end (y_from) across the kiln isn''t printed in the text'}, source: {src: f412, drawn: "the flue wall fills the vault's section to its right
+          foot"}}
+    y_to: {not_given: {kind: not-printed, says: 'the flue wall''s left edge at the vault''s left foot; partition wall 1-2''s left end (y_to) across the kiln isn''t printed in the text'}, source: {src: f412, drawn: "the flue wall's left edge at the vault's left foot"}}
+    z_foot: {from: seg-2.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}
+    z_top: {not_given: {kind: not-printed, says: 'the flue wall up to the vault, undimensioned; partition wall 1-2''s top level isn''t printed in the text'}, source: {src: f412, drawn: "the flue wall up to the vault, undimensioned"}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: "the flue walls' masonry isn't named"}, ledger: ['tamba#84']}
+        thickness: {not_given: {kind: not-printed, says: "drawn face-on only (Figs 4-12, 4-13); its thickness isn't printed or
+              drawn"}, ledger: ['tamba#84']}
+  wall-2-3: {kind: wall, like: wall-1-2, source: {src: flue-wall, ledger: ['tamba#83']}, between: [seg-2, seg-3], x_face: {from: seg-3.front,
+      by: {not_given: {kind: not-printed, says: 'partition wall 2-3''s position along x isn''t printed in the text'}}}, z_foot: {from: seg-3.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}}
+  wall-3-4: {kind: wall, like: wall-1-2, source: {src: flue-wall, ledger: [tamba#196]}, between: [seg-3, seg-4], x_face: {from: seg-4.front, by: {not_given: {
+          kind: not-printed, says: 'partition wall 3-4''s position along x isn''t printed in the text'}}}, z_foot: {from: seg-4.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}}
+  wall-4-5: {kind: wall, like: wall-1-2, source: {src: flue-wall, ledger: [tamba#197]}, between: [seg-4, seg-5], x_face: {from: seg-5.front, by: {not_given: {
+          kind: not-printed, says: 'partition wall 4-5''s position along x isn''t printed in the text'}}}, z_foot: {from: seg-5.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}}
+  wall-5-6: {kind: wall, like: wall-1-2, source: {src: flue-wall, ledger: [tamba#198]}, between: [seg-5, seg-6], x_face: {from: seg-6.front, by: {not_given: {
+          kind: not-printed, says: 'partition wall 5-6''s position along x isn''t printed in the text'}}}, z_foot: {from: seg-6.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}}
+  flues-1-2:
+    says: "the flue wall's four arched holes: two outer against the vault's sides, two inner under its middle"
+    source: {src: f412, drawn: "the flue wall drawn face-on, its four arched holes", findings: [g2-4], ledger: [tamba#85]}
+    kind: opening
+    role: {status: printed, page: p.86, figure: Fig 4-12, printed: MIDDLE CHAMBER FLUE HOLES; LAST CHAMBER FLUE HOLES, value: flue, ledger: [tamba#189]}
+    in: {part: wall-1-2, face: back, source: {src: f412, drawn: the holes drawn in the flue wall, ledger: ['tamba#233']}}
+    joins: [seg-1, seg-2]
+    shape: {src: f412, drawn: arched holes, value: round-head, ledger: ['tamba#93']}
+    width:
+      readings:
+      - {id: printed, taken: true, status: printed, page: p.86, figure: Fig 4-12, printed: 20 x 12"; 24 x 12", reason: "the holes
+          are drawn about 12 in wide, so the labels read height × width", value: 12 in, faces: clear, ledger: ['tamba#86',
+          'tamba#88']}
+      - {id: drawn, src: s412, reason: all four drawn about 12 in wide, least: 11 in, most: 14.5 in, faces: clear, ledger: [
+          'tamba#90']}
+    height:
+      readings:
+      - {id: printed, taken: true, status: printed, page: p.86, figure: Fig 4-12, printed: 20 x 12", reason: "the outer holes'
+          height, hole 1's label", value: 20 in, faces: clear, ledger: ['tamba#87']}
+      - {id: drawn, src: s412, reason: the outer holes drawn 17–19 in high, least: 17 in, most: 19 in, faces: clear, ledger: [
+          'tamba#91']}
+    count: {src: f412, drawn: four arched holes in the flue wall, value: 4, findings: [g2-4], ledger: ['tamba#85']}
+    members:
+    - n: 2
+      height:
+        readings:
+        - {id: printed, taken: true, status: printed, page: p.86, figure: Fig 4-12, printed: 24 x 12", reason: "the inner holes'
+            height, hole 2's label", value: 24 in, faces: clear, ledger: ['tamba#89']}
+        - {id: drawn, src: s412, reason: the inner holes drawn 21–24½ in high, least: 21 in, most: 24.5 in, faces: clear, ledger: [
+            'tamba#92']}
+      source: {src: f412, drawn: an inner hole under the vault's middle, ledger: ['tamba#234']}
+    - n: 3
+      height: {status: printed, page: p.86, figure: Fig 4-12, printed: 24 x 12", reason: "the other inner hole, as hole 2", value: 24
+          in, faces: clear, ledger: [tamba#89]}
+      source: {src: f412, drawn: the other inner hole, ledger: ['tamba#235']}
+    z_point: {src: arch-feet, value: foot, ledger: ['tamba#94']}
+    z: {from: seg-2.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}
+    field_sources: {"joins": {"src": "f412", "drawn": "the flue wall drawn face-on, its four arched holes", "ledger": ["tamba#245"]}}
+  flues-2-3: {kind: opening, like: flues-1-2, source: {status: inferred, evidence: [flues-1-2], reason: "every flue wall taken
+        as the four labelled holes, the key's first reading (g2-4)", findings: [g2-4], ledger: ['tamba#95']}, in: {part: wall-2-3,
+      face: back, source: {src: f412, drawn: the holes drawn in the flue wall, ledger: ['tamba#236']}}, joins: [seg-2, seg-3], z: {from: seg-3.floor.stretches.floor.z,
+      source: {src: arch-feet, ledger: [tamba#209]}}, field_sources: {"joins": {"status": "inferred", "evidence": ["flues-1-2"], "ledger": ["tamba#246"]}}}
+  flues-3-4: {kind: opening, like: flues-1-2, source: {status: inferred, evidence: [flues-1-2], reason: "the third flue wall
+        taken as the first, its four labelled holes", ledger: [tamba#199]}, in: {part: wall-3-4, face: back, source: {src: f412, drawn: the holes
+          in the third flue wall, ledger: ['tamba#237']}}, joins: [seg-3, seg-4], z: {from: seg-4.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}, field_sources: {"joins": {"status": "inferred", "evidence": ["flues-1-2"], "ledger": ["tamba#247"]}}}
+  flues-4-5: {kind: opening, like: flues-1-2, source: {status: inferred, evidence: [flues-1-2], reason: "the fourth flue wall
+        taken as the first", ledger: [tamba#200]}, in: {part: wall-4-5, face: back, source: {src: f412, drawn: the holes in the fourth flue wall, ledger: ['tamba#238']}},
+    joins: [seg-4, seg-5], z: {from: seg-5.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}, field_sources: {"joins": {"status": "inferred", "evidence": ["flues-1-2"], "ledger": ["tamba#248"]}}}
+  flues-5-6: {kind: opening, like: flues-1-2, source: {status: inferred, evidence: [flues-1-2], reason: "the fifth flue wall
+        taken as the first", ledger: [tamba#201]}, in: {part: wall-5-6, face: back, source: {src: f412, drawn: the holes in the fifth flue wall, ledger: ['tamba#239']}},
+    joins: [seg-5, seg-6], z: {from: seg-6.floor.stretches.floor.z, source: {src: arch-feet, ledger: [tamba#209]}}, field_sources: {"joins": {"status": "inferred", "evidence": ["flues-1-2"], "ledger": ["tamba#249"]}}}
+  stoke-1-l:
+    says: four round side stoke holes in the vault's flank; covered after each stoking
+    source: {src: f47, drawn: "four round holes in the tube's side between two doorways, the dimension's extension lines on
+        two holes' centres (g2-2)", findings: [g2-2], ledger: ['tamba#108']}
+    kind: opening
+    role: {src: p87-holes, value: stoke-hole, ledger: [tamba#190]}
+    in: {part: vault, face: flank-left, source: {src: f410, drawn: "Fig 4-10 draws the STOKE HOLE through the vault's flank;
+          Fig 4-7 draws the holes in the tube's side", ledger: ['tamba#100']}}
+    joins: [outside, seg-1]
+    shape: {src: f47, drawn: 'drawn round (Figs 4-7, 4-16, 4-17)', value: circle, ledger: ['tamba#104']}
+    diameter:
+      readings:
+      - {id: owner, taken: true, status: owner, owner: holes, reason: "the owner's estimate stands: 16 in", value: 16 in, faces: clear,
+        ledger: ['tamba#101']}
+      - {id: fig-4-16, src: s416, reason: "drawn about 7 in on the 3½' and the 6'", least: 7 in, most: 7.25 in, faces: clear,
+        ledger: ['tamba#102']}
+      - {id: fig-4-7, status: scaled, page: p.85, figure: Fig 4-7, against: stoke-1-l.pattern.pitch, reason: "on its printed 1½'",
+        least: 6 in, most: 8.5 in, faces: clear, ledger: ['tamba#103']}
+    count: {src: f47, drawn: "four between two doors; a fifth below the lower door, none past the upper", value: 4, findings: [
+        g2-2], ledger: ['tamba#98']}
+    z_point: {src: f416, drawn: "the drawn hole's centre over the chamber floor (g2-6)", value: centre, findings: [g2-6], ledger: [tamba#191]}
+    z: {from: seg-1.floor, by: {src: s416, reason: "the drawn hole's centre over the first chamber's floor line, on the
+          printed 3½' and 6' (B6-01: the blind reader 29.2–30.4 in, the adversary's helper 29.4–30.9 in; the printed 4' is
+          drawn short and isn't the scale); the row follows the floor, each hole's height read off the floor under it", least: 29.2
+          in, most: 30.9 in, findings: [g2-6], ledger: ['tamba#105']}}
+    pattern:
+      type: row
+      axis: x
+      follows: floor
+      first: {from: seg-1.front, by: {not_given: {kind: not-printed, says: "Fig 4-7, not to scale, draws four between two
+              doors and doesn't place them along the segment (g2-2)"}, ledger: ['tamba#109']}}
+      pitch:
+        readings:
+        - {id: one-and-a-half, taken: true, status: owner, owner: spacing, page: p.85, figure: Fig 4-7, printed: 1½' apart,
+          reason: "the owner's reading of the printed label settles it (g2-2): 16 in holes on 18 in leave 2 in between; how it
+            runs, level or along the slope, the record doesn't say (r3-19)", value: 18 in, faces: centres, measured: not-stated,
+          findings: [g2-2], ledger: ['tamba#106']}
+        - {id: two-and-a-half, status: printed, page: p.85, figure: Fig 4-7, printed: 2½' apart, reading: uncertain, reason: "the
+            scan's other reading (the blind reader's), recorded beside the owner's", value: 30 in, faces: centres, measured: not-stated,
+          findings: [g2-2], ledger: ['tamba#107']}
+        question: stoke-spacing
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: ['tamba#110']}
+    field_sources: {"joins": {"src": "f47", "drawn": "four round holes in the tube's side between two doorways, the dimension's extension lines on two holes' centres (g2-2)", "ledger": ["tamba#250"]}}
+  stoke-1-r: {kind: opening, like: stoke-1-l, mirror: y, source: {src: p87-holes, reason: "the holes stoked on both sides: the
+        left row mirrored", findings: [g2-2], ledger: ['tamba#99']}}
+  stoke-2-l:
+    kind: opening
+    like: stoke-1-l
+    source: {src: f47, drawn: "Fig 4-7 draws the same four holes between each pair of doorways", ledger: [tamba#98]}
+    joins: [outside, seg-2]
+    z: {from: seg-2.floor, by: {not_given: {kind: not-printed, says: "only the first chamber's hole is drawn in section (Fig
+            4-16)"}}}
+    pattern:
+      type: row
+      axis: x
+      follows: floor
+      first: {from: seg-2.front, by: {not_given: {kind: not-printed, says: 'segment 2''s left stoke hole''s first opening offset along the pattern isn''t printed in the text'}}}
+      pitch: {same_as: stoke-1-l.pattern.pitch.written, src: f47, drawn: "Fig 4-7 draws one spacing", faces: centres,
+        measured: along-slope}
+    field_sources: {"joins": {"src": "f47", "drawn": "Fig 4-7 draws the same four holes between each pair of doorways", "ledger": ["tamba#251"]}}
+  stoke-2-r: {kind: opening, like: stoke-2-l, mirror: y, source: {src: p87-holes, reason: both sides, ledger: [tamba#99]}}
+  stoke-3-l:
+    kind: opening
+    like: stoke-1-l
+    source: {src: f47, drawn: "the four holes drawn alike between each pair of doorways", ledger: [tamba#98]}
+    joins: [outside, seg-3]
+    z: {from: seg-3.floor, by: {not_given: {kind: not-printed, says: 'segment 3''s left stoke hole''s elevation offset on z isn''t printed in the text'}}}
+    pattern:
+      type: row
+      axis: x
+      follows: floor
+      first: {from: seg-3.front, by: {not_given: {kind: not-printed, says: 'segment 3''s left stoke hole''s first opening offset along the pattern isn''t printed in the text'}}}
+      pitch: {same_as: stoke-1-l.pattern.pitch.written, src: f47, drawn: one spacing drawn, faces: centres, measured: along-slope}
+    field_sources: {"joins": {"src": "f47", "drawn": "the four holes drawn alike between each pair of doorways", "ledger": ["tamba#252"]}}
+  stoke-3-r: {kind: opening, like: stoke-3-l, mirror: y, source: {src: p87-holes, reason: stoked on both sides, ledger: [tamba#99]}}
+  stoke-4-l:
+    kind: opening
+    like: stoke-1-l
+    source: {src: f47, drawn: "the fourth segment's four holes, drawn alike", ledger: [tamba#98]}
+    joins: [outside, seg-4]
+    z: {from: seg-4.floor, by: {not_given: {kind: not-printed, says: 'segment 4''s left stoke hole''s elevation offset on z isn''t printed in the text'}}}
+    pattern:
+      type: row
+      axis: x
+      follows: floor
+      first: {from: seg-4.front, by: {not_given: {kind: not-printed, says: 'segment 4''s left stoke hole''s first opening offset along the pattern isn''t printed in the text'}}}
+      pitch: {same_as: stoke-1-l.pattern.pitch.written, src: f47, drawn: the drawn spacing, faces: centres, measured: along-slope}
+    field_sources: {"joins": {"src": "f47", "drawn": "the fourth segment's four holes, drawn alike", "ledger": ["tamba#253"]}}
+  stoke-4-r: {kind: opening, like: stoke-4-l, mirror: y, source: {src: p87-holes, reason: "the right side's holes", ledger: [tamba#99]}}
+  stoke-5-l:
+    kind: opening
+    like: stoke-1-l
+    source: {src: f47, drawn: "the fifth segment's four holes, drawn alike", ledger: [tamba#98]}
+    joins: [outside, seg-5]
+    z: {from: seg-5.floor, by: {not_given: {kind: not-printed, says: 'segment 5''s left stoke hole''s elevation offset on z isn''t printed in the text'}}}
+    pattern:
+      type: row
+      axis: x
+      follows: floor
+      first: {from: seg-5.front, by: {not_given: {kind: not-printed, says: 'segment 5''s left stoke hole''s first opening offset along the pattern isn''t printed in the text'}}}
+      pitch: {same_as: stoke-1-l.pattern.pitch.written, src: f47, drawn: the spacing drawn once, faces: centres, measured: along-slope}
+    field_sources: {"joins": {"src": "f47", "drawn": "the fifth segment's four holes, drawn alike", "ledger": ["tamba#254"]}}
+  stoke-5-r: {kind: opening, like: stoke-5-l, mirror: y, source: {src: p87-holes, reason: "mirrored, stoked from both sides", ledger: [tamba#99]}}
+  stoke-6-l:
+    kind: opening
+    like: stoke-1-l
+    source: {src: f47, drawn: "the sixth segment's four holes, drawn alike", ledger: [tamba#98]}
+    joins: [outside, seg-6]
+    z: {from: seg-6.floor, by: {not_given: {kind: not-printed, says: 'segment 6''s left stoke hole''s elevation offset on z isn''t printed in the text'}}}
+    pattern:
+      type: row
+      axis: x
+      follows: floor
+      first: {from: seg-6.front, by: {not_given: {kind: not-printed, says: 'segment 6''s left stoke hole''s first opening offset along the pattern isn''t printed in the text'}}}
+      pitch: {same_as: stoke-1-l.pattern.pitch.written, src: f47, drawn: one drawn spacing, faces: centres, measured: along-slope}
+    field_sources: {"joins": {"src": "f47", "drawn": "the sixth segment's four holes, drawn alike", "ledger": ["tamba#255"]}}
+  stoke-6-r: {kind: opening, like: stoke-6-l, mirror: y, source: {src: p87-holes, reason: "the sixth's right row", ledger: [tamba#99]}}
+  door-1:
+    says: "the segment's arched doorway, cut through the vault's springing, bricked up for each firing behind the supporting
+      wall"
+    source: {src: f415, drawn: "a doorway a segment (Fig 4-7: 6–8 door segments); the vault runs on over each as an arch
+        (Figs 4-11, 4-15)", ledger: [tamba#202]}
+    kind: opening
+    role: {status: printed, page: p.85, figure: Fig 4-8, printed: 'Tamba tube kiln, showing a doorway (centre) and stoke holes
+        (right).', value: door, ledger: [tamba#192]}
+    in:
+      part: vault
+      face: {not_given: {kind: not-printed, candidates: [flank-left, flank-right], says: "which side isn't printed; Fig 4-8
+            is a photo of one doorway", ledger: ['tamba#118']}}
+      source: {src: f415, drawn: "the vault running on over the door, the opening cut through its springing", ledger: ['tamba#117']}
+    joins: [outside, seg-1]
+    shape: {src: f415, drawn: an arched doorway, value: round-head, ledger: ['tamba#115']}
+    width: {status: printed, page: p.87, figure: Fig 4-15, printed: "2'", reading: uncertain, reason: faint and cut at the gutter,
+      value: 24 in, faces: clear, ledger: ['tamba#121']}
+    height:
+      readings:
+      - {id: three, taken: true, status: printed, page: p.87, figure: Fig 4-15, printed: "3'", reading: uncertain, reason: faint and
+          cut at the gutter, value: 36 in, faces: clear, ledger: ['tamba#119']}
+      - {id: three-and-a-half, status: printed, page: p.87, figure: Fig 4-15, printed: "3½' (?)", reading: uncertain, reason: "the
+          faint label read as 3½'", value: 42 in, faces: clear, ledger: ['tamba#120']}
+      question: door-height
+    count: {status: printed, page: p.85, figure: Fig 4-7, printed: 6-8 door segments, reason: a doorway to each door segment,
+      value: 1, ledger: ['tamba#114']}
+    z_point: {src: f415, drawn: "the doorway's foot at the floor", value: foot, ledger: ['tamba#122']}
+    x: {not_given: {kind: not-printed, says: 'a doorway in each segment, its place along it not dimensioned; door 1''s x position isn''t printed in the text'}, source: {src: f47, drawn: "a doorway in each segment, its place along it not
+          dimensioned", ledger: ['tamba#123']}}
+    closure: {status: drawing, page: p.87, figure: 'Figs 4-14, 4-15', drawn: "Fig 4-14's photo: the arched doorway closed with
+        a smooth fill, a small round hole at its foot, loose blocks piled beside it; Fig 4-15 draws the doorway's construction",
+      value: bricked, ledger: ['tamba#116']}
+    field_sources: {"joins": {"src": "f415", "drawn": "a doorway a segment (Fig 4-7: 6\u20138 door segments); the vault runs on over each as an arch (Figs 4-11, 4-15)", "ledger": ["tamba#256"]}}
+  door-2: {kind: opening, like: door-1, source: {src: f47, drawn: "a doorway to the second door segment", ledger: [tamba#203]}, joins: [outside, seg-2], field_sources: {"joins": {"src": "f47", "drawn": "a doorway to the second door segment", "ledger": ["tamba#257"]}}}
+  door-3: {kind: opening, like: door-1, source: {src: f47, drawn: "a doorway to the third door segment", ledger: [tamba#204]}, joins: [outside, seg-3], field_sources: {"joins": {"src": "f47", "drawn": "a doorway to the third door segment", "ledger": ["tamba#258"]}}}
+  door-4: {kind: opening, like: door-1, source: {src: f47, drawn: "a doorway to the fourth door segment", ledger: [tamba#205]}, joins: [outside, seg-4], field_sources: {"joins": {"src": "f47", "drawn": "a doorway to the fourth door segment", "ledger": ["tamba#259"]}}}
+  door-5: {kind: opening, like: door-1, source: {src: f47, drawn: "a doorway to the fifth door segment", ledger: [tamba#206]}, joins: [outside, seg-5], field_sources: {"joins": {"src": "f47", "drawn": "a doorway to the fifth door segment", "ledger": ["tamba#260"]}}}
+  door-6: {kind: opening, like: door-1, source: {src: f47, drawn: "a doorway to the sixth door segment", ledger: [tamba#207]}, joins: [outside, seg-6], field_sources: {"joins": {"src": "f47", "drawn": "a doorway to the sixth door segment", "ledger": ["tamba#261"]}}}
+  chimney-holes:
+    says: "the end chamber's open chimney holes in its end wall; no stack"
+    source: {status: printed, page: p.88, figure: Fig 4-19, printed: CHIMNEY OPEN HOLES, ledger: ['tamba#133']}
+    kind: opening
+    role: {status: printed, page: p.88, figure: Fig 4-18, printed: Exit holes of the Tamba end chamber., value: exit-flue, ledger: [
+        'tamba#125']}
+    in: {part: wall-end, face: back, source: {src: f418, drawn: "the exit holes pock the end chamber's rounded end face below
+          and inside the pale crown band, which carries none; Fig 4-19 draws its three slots at that end (B4-11)", ledger: [
+          'tamba#126', 'tamba#127']}}
+    joins: [seg-6, outside]
+    shape: {src: f418, drawn: "round to slightly oval pits in the photo (B4-12)", value: circle, ledger: ['tamba#128']}
+    diameter: {not_given: {kind: not-scalable, says: 'chimney holes'' diameter can''t be scaled reliably from the drawing'}, ledger: ['tamba#130']}
+    height: {not_given: {kind: not-scalable, says: round and unsized}}
+    count: {not_given: {kind: not-printed, says: "Fig 4-18's photo shows about 17–25, a count too uncertain to enter; Fig 4-19
+          draws three slots (B4-12)"}, ledger: ['tamba#129']}
+    y: {not_given: {kind: not-scalable, says: 'spread over the end face; chimney holes'' y position can''t be scaled reliably from the drawing'}, source: {src: f418, drawn: "spread over the end face"}}
+    states:
+    - when: {stage: firebox}
+      open: {status: printed, page: p.88, figure: Fig 4-19, printed: CHIMNEY OPEN HOLES, reason: open while firing, value: 100 %,
+        ledger: ['tamba#131']}
+    - when: {stage: side-stoking}
+      open: {status: printed, page: p.88, figure: Fig 4-19, printed: CHIMNEY OPEN HOLES, reason: "open while the segments are
+          side-stoked", value: 100 %, ledger: ['tamba#131']}
+    - when: {event: finished}
+      open: {status: printed, page: p.87, printed: the exit or chimney flues are plugged, value: 0 %, ledger: ['tamba#132']}
+    field_sources: {"joins": {"status": "printed", "page": "p.88", "figure": "Fig 4-19", "printed": "CHIMNEY OPEN HOLES", "ledger": ["tamba#262"]}}
+  half-buried:
+    source: {src: p85-tube, ledger: ['tamba#5']}
+    kind: restraint
+    holds: [vault]
+    by: {status: inferred, evidence: [p85-tube], reason: "half the kiln brought out of the ground: the earth holds the vault's
+        lower half", value: earth, ledger: ['tamba#45']}
+    size: {src: p85-tube, value: the lower half of the tube in the ground, ledger: ['tamba#44']}
+  supporting-wall:
+    says: a wall drawn in front of all the doors
+    source: {status: printed, page: p.87, figure: Fig 4-15, printed: SUPPORTING WALL IN FRONT OF ALL DOORS, ledger: ['tamba#46']}
+    kind: restraint
+    holds: {not_given: {kind: not-printed, says: "what it supports isn't said (row 46): Fig 4-15 draws it beside the doors,
+          under the vault's band, a reading of the drawing, not a fact (r3-19)"}}
+    by: {not_given: {kind: not-printed, says: "drawn and labelled; what it supports isn't said"}}
+    size: {not_given: {kind: not-printed, says: 'supporting wall''s member size isn''t printed in the text'}, ledger: ['tamba#47']}
+  fuel:
+    source: {src: p87-bundles, ledger: [tamba#155]}
+    kind: fuel
+    fuel: {src: p87-bundles, value: wood, ledger: ['tamba#155']}
+    burns_in: [dogi, seg-1, seg-2, seg-3, seg-4, seg-5, seg-6]
+    form: {src: p87-bundles, value: split kindling and small pieces of wood, ledger: ['tamba#157']}
+    species: {not_given: {kind: not-printed, says: "no source names Tachikui's wood"}, ledger: ['tamba#163']}
+    unit:
+      shape: {status: owner, owner: bundles, value: bundle, ledger: [tamba#193]}
+      diameter: {status: owner, owner: bundles, reason: "the bundle round, 15 in across (p.87 prints 15 x 30in)", value: 15 in,
+        ledger: ['tamba#158']}
+      length: {src: p87-bundles, reason: "the second of p.87's 15 x 30in; the owner's bundles are longer than 15 in", value: 30
+          in, ledger: ['tamba#159']}
+firing:
+  draft:
+    kinds: [cross, climbing]
+    source: {status: printed, page: 'pp.85, 87', printed: Cross-draft kilns, reason: "the chapter's running head; a tube fired
+        end to end, climbing its slope (pp.85–87)", ledger: ['tamba#138']}
+  atmosphere: {not_given: {kind: not-printed, says: 'the firing atmosphere (oxidation or reduction) isn''t stated in the text'}}
+  time: {status: derived, reason: "the firebox's roughly 36 h, then 14–18 h of side stoking", derive: {expr: a + b, inputs: {
+        a: firing.stages.firebox.duration, b: firing.stages.side-stoking.duration}}, ledger: ['tamba#149']}
+  stages:
+    firebox:
+      fires: [dogi]
+      stoked_through: [dogi-mouth]
+      duration: {status: printed, page: p.86, printed: The firebox stoking lasts roughly 36 hours, approx: true, value: 36 h, ledger: [
+          'tamba#140']}
+      says: "a small fire started in the firebox's entrance, increased with larger pieces; the coals raked down with a long iron
+        rod; it dries the kiln and the greenware and starts the draft"
+      source: {status: printed, page: p.86, printed: 'which brings the f[irst] three or four side stoke holes up to about 1832°F
+          (1000°C)', ledger: ['tamba#240']}
+    side-stoking:
+      after: firebox
+      brings_up: [seg-1, seg-2, seg-3, seg-4, seg-5, seg-6]
+      stoked_through: [stoke-1-l, stoke-1-r, stoke-2-l, stoke-2-r, stoke-3-l, stoke-3-r, stoke-4-l, stoke-4-r, stoke-5-l,
+        stoke-5-r, stoke-6-l, stoke-6-r]
+      duration: {status: printed, page: p.87, printed: 'It takes [14] to 18 hours to side-stoke the kiln', note: "the 14 at the
+          gutter, read by the user (2026-10-31)", least: 14 h, most: 18 h, basis: printed-range, ledger: ['tamba#145']}
+      says: the segments side-stoked in turn up the tube, both sides, the firebox now the air supply
+      source: {status: printed, page: 'pp.86, 88', printed: 'Eventually, the firebox becomes the air supply and stoking is done in
+          the upper stoke holes and side stoke holes.', ledger: ['tamba#146']}
+  events:
+    finished:
+      says: the firing finished; the exit or chimney flues plugged and the firebox sealed
+      source: {status: printed, page: p.87, printed: 'When the firing is [finish]ed the exit or chimney flues are plugged and the
+          firebox sealed.', ledger: ['tamba#150']}
+  targets:
+    preheat:
+      zone: seg-1
+      position: the first three or four side stoke holes
+      temperature: {status: printed, page: p.86, printed: about 1832°F (1000°C), approx: true, value: 1832 °F, ledger: ['tamba#141']}
+      during: firebox
+    seg-1: {zone: seg-1, cone: {not_given: {kind: not-printed, says: "no cone or final temperature is printed for any
+            segment: the firebox stage brings the first three or four side stoke holes to about 1832 °F (p.86); another kiln's
+            cone isn't borrowed (A6)"}, ledger: ['tamba#153', 'tamba#154']}}
+    end: {zone: seg-6, purpose: {status: printed, page: p.88, figure: Fig 4-19, printed: for bisque only, value: for bisque only,
+        ledger: ['tamba#134']}}
+  settings:
+    seg-1:
+      chamber: seg-1
+      says: {status: printed, page: p.86, printed: 'Instead, saggar setters (see Fig. 4-10) w[ere used to] level the pots, which
+          were arranged in rows between the side sto[ke holes].', value: 'saggar setters ... level the pots, which were arranged
+          in rows between the side stoke holes', ledger: ['tamba#174']}
+      channels: {status: printed, page: p.87, printed: 'This allows room for the wood to fall and combust [(the himichi or] the
+          side-stoking fire channel).', value: the side-stoking fire channel, ledger: ['tamba#113']}
+      mass: {not_given: {kind: not-printed, says: "no ware load is printed"}, ledger: ['tamba#176']}
+    seg-2:
+      chamber: seg-2
+      says: {status: printed, page: 'pp.85–87', printed: 'which were arranged in rows between the side sto[ke holes]', reason: "the
+          book describes the kiln's setting, not one segment's: the rows run between the side stoke holes of every segment, the
+          second to the sixth set as the first", value: as the first segment, ledger: ['tamba#175']}
+      mass: {not_given: {kind: not-printed, says: "no ware load is printed for the middle segments"}, ledger: ['tamba#177']}
+  fuel:
+    firebox:
+      fuel: fuel
+      stage: firebox
+      rate: {status: printed, page: p.86, printed: 'A small fire is started in the entrance of the fire[box and] gradually increased
+          in intensity as larger pieces of wood are used. W[hen the] coals have accumulated sufficiently, a long iron rod is used to
+          rake th[em] down.', value: a small fire is started in the entrance of the firebox, ledger: ['tamba#143']}
+    side-stoking:
+      fuel: fuel
+      stage: side-stoking
+      count: {src: p87-bundles, approx: true, value: 200, ledger: ['tamba#156']}
+      unit: {src: p87-bundles, value: bundle, ledger: [tamba#194]}
+      rate: {status: printed, page: p.87, printed: 'These holes are stoked [...]ly on both sides of the kiln, until the himichi
+          is filled and a [...] flame is coming out of two or three stoke holes further on.', value: until the himichi is filled,
+        ledger: ['tamba#148']}
+  observations:
+    preheat:
+      about: [firebox, dogi]
+      says: {status: printed, page: p.86, printed: 'The long firing of the firebox thoroughly dries the whole kiln and the
+          greenware, and also starts the draft pulling.', value: 'thoroughly dries the whole kiln and the greenware, and also starts
+          the draft pulling', ledger: ['tamba#144']}
+    front-cools:
+      about: [dogi, seg-1, side-stoking]
+      says: {status: printed, page: p.87, printed: 'The air for combustion is coming [thr]ough the firebox, causing tremendously
+          fast cooling in the first [seg]ment, and the shattering of quite a few pots.', value: 'causing tremendously fast cooling
+          in the first segment, and the shattering of quite a few pots', ledger: ['tamba#151']}
+    unloaded:
+      about: [seg-1]
+      says: {status: printed, page: p.88, printed: 'Even so, within a half day the front part of the kiln is being unloaded.',
+        value: within a half day the front part of the kiln is being unloaded, ledger: ['tamba#152']}
+    flames:
+      about: [seg-1]
+      says: {status: printed, page: p.87, figure: Fig 4-16, printed: RISING UP OF FLAMES due to pots acting as bagwall, value: RISING
+          UP OF FLAMES due to pots acting as bagwall, ledger: ['tamba#178']}
+    burst:
+      about: [side-stoking]
+      says: {status: printed, page: p.87, printed: 'Wood [...] upon entering the kiln and causes a tremendous burst of heat. [If
+          too] much time is allowed between stokings, temperature cannot be [main]tained or increased.', value: causes a tremendous
+          burst of heat, ledger: ['tamba#179']}
+    effects:
+      about: [seg-1, seg-2, seg-3, seg-4, seg-5, seg-6]
+      says: {status: printed, page: p.88, printed: 'The interesting and beautiful effects of flame flashing and wood-ash deposits
+          directly on the pots have long been admired, even though some blotting and glaze defects also occur.', value: flame
+          flashing and wood-ash deposits directly on the pots, ledger: ['tamba#180']}
+    whole-bundles:
+      about: [fuel]
+      says: {status: owner, owner: bundles, value: Whole bundles are used at times, ledger: ['tamba#160']}
+questions:
+  segments:
+    ask: "How many door segments has the kiln drawn: Fig 4-7 prints the series' 6–8? The design runs on the least,
+      six; the variants seven and eight add a segment each."
+    chooses: ['variant:seven', 'variant:eight']
+    meanwhile: "six door segments, the least of the printed 6–8 (R4-1)"
+    ledger: ['tamba#10']
+  tube-section: {ask: "Fig 4-12 (p.86): is the grey-hatched band round the four arched holes the tube's vault, so that its
+      inner edge is the tube's inside (about 76–77 in across at the floor), or the key's MIDDLE CHAMBER FLUE HOLES hatch, so
+      that the inside is the band's outer solid line (about 84–86 in) and the vault the thin band out to the dashed arc? And
+      does the drawing overlay two walls or show one?", chooses: [seg-1.width#holes, seg-1.width#inner-edge, seg-1.width#outer-line],
+    meanwhile: "the width not given: none of the three scalings is taken, an open conflict (oq-60)", record: oq-60, findings: [
+      g2-1, g2-4, g2-adv-4]}
+  stoke-spacing: {ask: "Fig 4-7 (p.85): over the side stoke holes, does the dimension read 1½' apart or 2½' apart?", chooses: [
+      stoke-1-l.pattern.pitch#one-and-a-half, stoke-1-l.pattern.pitch#two-and-a-half], meanwhile: "1½' (18 in), the owner's
+      reading", record: the owner's reading of the printed copy, findings: [g2-2], answer: spacing, took: stoke-1-l.pattern.pitch#one-and-a-half}
+  key: {ask: "Fig 4-12 (p.86): its key marks grey-filled hatch MIDDLE CHAMBER FLUE HOLES and plain hatch LAST CHAMBER FLUE
+      HOLES. Does it show two walls, the middle walls' three openings (unsized) and the last wall's four labelled holes, or one
+      wall of four?", chooses: ['variant:key-two-walls'], meanwhile: "every flue wall the four labelled holes, two 20 × 12 and two
+      24 × 12 in", record: the owner's copy, findings: [g2-4]}
+  crown: {ask: "Fig 4-16 prints the first chamber 3½' tall (faint); Fig 4-12's section scales 30–39 in. Which is the tube's
+      height?", chooses: [vault.stations.first.z_crown.by#fig-4-16, vault.stations.first.z_crown.by#step-a, vault.stations.first.z_crown.by#fig-4-12],
+    meanwhile: the printed 3½ ft, record: the owner's copy, findings: [g2-1]}
+  vault-profile: {ask: "Figs 4-10 to 4-13 (p.86): is the vault near-semicircular and slightly pointed, or lower and flatter
+      than a semicircle (35:77)?", chooses: [vault.profile.name#curved-kilns, vault.profile.name#g2-1], meanwhile: none taken, record: the
+      owner's copy, findings: [g2-1]}
+  brick: {ask: "The tatami bricks' clay, firing and length aren't printed (pp.85–88). Which library brick stands in?", chooses: [
+      'vault.lining.layers[0].library#fired-clay', 'vault.lining.layers[0].library#k26'], meanwhile: "none taken: the owner's
+      choice (g2-3)", record: the owner (the choice of a stand-in), findings: [g2-3]}
+  vault-thickness: {ask: "Is the vault the assumed 9 in, or the 2½–4½ in Figs 4-10 and 4-12 draw?", chooses: ['vault.lining.layers[0].thickness#assumed',
+      'vault.lining.layers[0].thickness#drawn'], meanwhile: "none taken: with the brick's choice and the tube's section (oq-60)",
+    record: the owner, findings: [g2-adv-4]}
+  door-height: {ask: "Fig 4-15 (p.87): is the doorway's faint height 3' or 3½'?", chooses: [door-1.height#three, door-1.height#three-and-a-half],
+    meanwhile: 3 ft, record: the owner's copy}
+variants:
+  seven:
+    says: "seven door segments, inside Fig 4-7's printed 6–8: a sixth segment like the others, the end chamber the
+      seventh"
+    question: segments
+    source: {status: printed, page: p.85, figure: Fig 4-7, printed: 6-8 door segments, ledger: ['tamba#9']}
+    set:
+      seg-1.length.readings[0].derive.expr: (e - f) / (least(c) + 1)
+      wall-end.between: [seg-7, outside]
+      wall-end.x_face: {from: seg-7.back, source: {src: f419, drawn: "the end chamber's back"}}
+      vault.over: [seg-1, seg-2, seg-3, seg-4, seg-5, seg-6, seg-7]
+      chimney-holes.joins: [seg-7, outside]
+      fuel.burns_in: [dogi, seg-1, seg-2, seg-3, seg-4, seg-5, seg-6, seg-7]
+      firing.stages.side-stoking.brings_up: [seg-1, seg-2, seg-3, seg-4, seg-5, seg-6, seg-7]
+      firing.stages.side-stoking.stoked_through: [stoke-1-l, stoke-1-r, stoke-2-l, stoke-2-r, stoke-3-l, stoke-3-r, stoke-4-l, stoke-4-r, stoke-5-l, stoke-5-r, stoke-6-l, stoke-6-r, stoke-7-l, stoke-7-r]
+      firing.targets.end.zone: seg-7
+      seg-1.length.readings[0].ledger: ['tamba#263']
+    drop: [seg-6]
+    add:
+      seg-6:
+          says: the sixth door segment
+          source: {src: segment, reason: "the sixth door segment, taken as the first"}
+          kind: chamber
+          like: seg-1
+          length: {src: p86-flues, reason: "the first's length, to the sixth's flue wall", same_as: seg-1.length.written, ends: {front: inner,
+              back: wall-6-7}, measured: level}
+          x_from: {from: origin, by: {status: derived, reason: five segment lengths after the first, derive: {expr: 5 * l, inputs: {
+                  l: seg-1.length.written}}, measured: level}}
+          floor:
+            stretches:
+              floor: {z: {from: base, by: {src: tube-floor, derive: {expr: 5 * l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+                  from: seg-6.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 6''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor}}
+            surface: {src: tube-floor, value: flat}
+            below: {src: p85-tube, value: ground}
+            lining: {not_given: {kind: not-printed, says: 'segment 6''s floor lining layers aren''t printed in the text'}}
+      seg-7:
+          says: the end chamber, for bisque only, narrowing in plan, its end wall pierced with open chimney holes
+          source: {src: f419, drawn: the end chamber of the overhead view}
+          kind: chamber
+          like: seg-1
+          length: {src: p86-flues, reason: "the first's length, to the tube's end wall", same_as: seg-1.length.written, ends: {front: inner,
+              back: wall-end}, measured: level}
+          x_from: {from: origin, by: {status: derived, reason: six segment lengths after the first, derive: {expr: 6 * l, inputs: {
+                  l: seg-1.length.written}}, measured: level}}
+          stations:
+            narrowed:
+              x: {from: seg-7.front, by: {not_given: {kind: not-scalable, says: "drawn narrowing toward the end, not dimensioned"},
+                  ledger: ['tamba#16']}}
+              width: {not_given: {kind: not-scalable, says: drawn narrowing; no dimension printed}, ledger: ['tamba#16']}
+              y_centre: {from: origin, source: {src: f419, drawn: "the end chamber on the tube's axis"}}
+          floor:
+            stretches:
+              floor: {z: {from: base, by: {src: tube-floor, derive: {expr: 6 * l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+                  from: seg-7.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 7''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor}}
+            surface: {src: tube-floor, value: flat}
+            below: {src: p85-tube, value: ground}
+            lining: {not_given: {kind: not-printed, says: 'segment 7''s floor lining layers aren''t printed in the text'}}
+          holds: {status: printed, page: p.88, figure: Fig 4-19, printed: END CHAMBER for bisque only, value: ware}
+      wall-6-7: {kind: wall, like: wall-1-2, source: {src: flue-wall}, between: [seg-6, seg-7], x_face: {from: seg-7.front, by: {not_given: {
+                kind: not-printed, says: 'partition wall 6-7''s position along x isn''t printed in the text'}}}, z_foot: {from: seg-7.floor.stretches.floor.z, source: {src: arch-feet}}}
+      flues-6-7: {kind: opening, like: flues-1-2, source: {status: inferred, evidence: [flues-1-2], reason: "the last flue wall,
+              the key's LAST CHAMBER FLUE HOLES, its four labelled holes"}, in: {part: wall-6-7, face: back, source: {src: f412, drawn: the
+                holes in the last flue wall}}, joins: [seg-6, seg-7], z: {from: seg-7.floor.stretches.floor.z, source: {src: arch-feet}}}
+      door-7: {kind: opening, like: door-1, source: {src: f47, drawn: "a doorway to the end chamber"}, joins: [outside, seg-7]}
+      stoke-7-l:
+          kind: opening
+          like: stoke-1-l
+          source: {src: f47, drawn: "the end chamber's holes, drawn alike"}
+          joins: [outside, seg-7]
+          z: {from: seg-7.floor, by: {not_given: {kind: not-printed, says: 'segment 7''s left stoke hole''s elevation offset on z isn''t printed in the text'}}}
+          pattern:
+            type: row
+            axis: x
+            follows: floor
+            first: {from: seg-7.front, by: {not_given: {kind: not-printed, says: 'segment 7''s left stoke hole''s first opening offset along the pattern isn''t printed in the text'}}}
+            pitch: {same_as: stoke-1-l.pattern.pitch.written, src: f47, drawn: the spacing as drawn, faces: centres, measured: along-slope}
+      stoke-7-r: {kind: opening, like: stoke-7-l, mirror: y, source: {src: p87-holes, reason: "the end chamber's right row"}}
+  eight:
+    on: seven
+    says: "eight door segments, the top of Fig 4-7's printed 6–8: a seventh segment like the others, the end chamber
+      the eighth"
+    question: segments
+    source: {status: printed, page: p.85, figure: Fig 4-7, printed: 6-8 door segments, ledger: ['tamba#9']}
+    set:
+      seg-1.length.readings[0].derive.expr: (e - f) / most(c)
+      wall-end.between: [seg-8, outside]
+      wall-end.x_face: {from: seg-8.back, source: {src: f419, drawn: "the end chamber's back"}}
+      vault.over: [seg-1, seg-2, seg-3, seg-4, seg-5, seg-6, seg-7, seg-8]
+      chimney-holes.joins: [seg-8, outside]
+      fuel.burns_in: [dogi, seg-1, seg-2, seg-3, seg-4, seg-5, seg-6, seg-7, seg-8]
+      firing.stages.side-stoking.brings_up: [seg-1, seg-2, seg-3, seg-4, seg-5, seg-6, seg-7, seg-8]
+      firing.stages.side-stoking.stoked_through: [stoke-1-l, stoke-1-r, stoke-2-l, stoke-2-r, stoke-3-l, stoke-3-r, stoke-4-l, stoke-4-r, stoke-5-l, stoke-5-r, stoke-6-l, stoke-6-r, stoke-7-l, stoke-7-r, stoke-8-l, stoke-8-r]
+      firing.targets.end.zone: seg-8
+      seg-1.length.readings[0].ledger: ['tamba#264']
+    drop: [seg-7]
+    add:
+      seg-7:
+          says: the seventh door segment
+          source: {src: segment, reason: "the seventh door segment, taken as the first"}
+          kind: chamber
+          like: seg-1
+          length: {src: p86-flues, reason: "the first's length, to the seventh's flue wall", same_as: seg-1.length.written, ends: {front: inner,
+              back: wall-7-8}, measured: level}
+          x_from: {from: origin, by: {status: derived, reason: six segment lengths after the first, derive: {expr: 6 * l, inputs: {
+                  l: seg-1.length.written}}, measured: level}}
+          floor:
+            stretches:
+              floor: {z: {from: base, by: {src: tube-floor, derive: {expr: 6 * l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+                  from: seg-7.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 7''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor}}
+            surface: {src: tube-floor, value: flat}
+            below: {src: p85-tube, value: ground}
+            lining: {not_given: {kind: not-printed, says: 'segment 7''s floor lining layers aren''t printed in the text'}}
+      seg-8:
+          says: the end chamber, for bisque only, narrowing in plan, its end wall pierced with open chimney holes
+          source: {src: f419, drawn: the end chamber of the overhead view}
+          kind: chamber
+          like: seg-1
+          length: {src: p86-flues, reason: "the first's length, to the tube's end wall", same_as: seg-1.length.written, ends: {front: inner,
+              back: wall-end}, measured: level}
+          x_from: {from: origin, by: {status: derived, reason: seven segment lengths after the first, derive: {expr: 7 * l, inputs: {
+                  l: seg-1.length.written}}, measured: level}}
+          stations:
+            narrowed:
+              x: {from: seg-8.front, by: {not_given: {kind: not-scalable, says: "drawn narrowing toward the end, not dimensioned"},
+                  ledger: ['tamba#16']}}
+              width: {not_given: {kind: not-scalable, says: drawn narrowing; no dimension printed}, ledger: ['tamba#16']}
+              y_centre: {from: origin, source: {src: f419, drawn: "the end chamber on the tube's axis"}}
+          floor:
+            stretches:
+              floor: {z: {from: base, by: {src: tube-floor, derive: {expr: 7 * l * c, inputs: {l: seg-1.length.written, c: climb}}}}, z_end: {
+                  from: seg-8.floor.stretches.floor.z, by: {not_given: {kind: not-printed, says: 'segment 8''s floor step height along the climb isn''t printed in the text'}}}, source: {src: tube-floor}}
+            surface: {src: tube-floor, value: flat}
+            below: {src: p85-tube, value: ground}
+            lining: {not_given: {kind: not-printed, says: 'segment 8''s floor lining layers aren''t printed in the text'}}
+          holds: {status: printed, page: p.88, figure: Fig 4-19, printed: END CHAMBER for bisque only, value: ware}
+      wall-7-8: {kind: wall, like: wall-1-2, source: {src: flue-wall}, between: [seg-7, seg-8], x_face: {from: seg-8.front, by: {not_given: {
+                kind: not-printed, says: 'partition wall 7-8''s position along x isn''t printed in the text'}}}, z_foot: {from: seg-8.floor.stretches.floor.z, source: {src: arch-feet}}}
+      flues-7-8: {kind: opening, like: flues-1-2, source: {status: inferred, evidence: [flues-1-2], reason: "the last flue wall,
+              the key's LAST CHAMBER FLUE HOLES, its four labelled holes"}, in: {part: wall-7-8, face: back, source: {src: f412, drawn: the
+                holes in the last flue wall}}, joins: [seg-7, seg-8], z: {from: seg-8.floor.stretches.floor.z, source: {src: arch-feet}}}
+      door-8: {kind: opening, like: door-1, source: {src: f47, drawn: "a doorway to the end chamber"}, joins: [outside, seg-8]}
+      stoke-8-l:
+          kind: opening
+          like: stoke-1-l
+          source: {src: f47, drawn: "the end chamber's holes, drawn alike"}
+          joins: [outside, seg-8]
+          z: {from: seg-8.floor, by: {not_given: {kind: not-printed, says: 'segment 8''s left stoke hole''s elevation offset on z isn''t printed in the text'}}}
+          pattern:
+            type: row
+            axis: x
+            follows: floor
+            first: {from: seg-8.front, by: {not_given: {kind: not-printed, says: 'segment 8''s left stoke hole''s first opening offset along the pattern isn''t printed in the text'}}}
+            pitch: {same_as: stoke-1-l.pattern.pitch.written, src: f47, drawn: the spacing as drawn, faces: centres, measured: along-slope}
+      stoke-8-r: {kind: opening, like: stoke-8-l, mirror: y, source: {src: p87-holes, reason: "the end chamber's right row"}}
+  key-two-walls:
+    says: "Fig 4-12's key read as two walls: the middle flue walls three openings, unsized; the last wall the four labelled
+      holes"
+    question: key
+    source: {src: f412, drawn: "the key's grey-filled MIDDLE CHAMBER FLUE HOLES and plain LAST CHAMBER FLUE HOLES (g2-4,
+        unsettled)", findings: [g2-4], ledger: ['tamba#96']}
+    set:
+      flues-1-2.count: {src: f412, drawn: "three openings in a middle wall, by the key", value: 3, ledger: ['tamba#96']}
+      flues-1-2.width: {not_given: {kind: not-printed, says: "the middle walls' openings aren't sized"}, ledger: ['tamba#97']}
+      flues-1-2.height: {not_given: {kind: not-printed, says: "the middle walls' openings' height isn't printed"}, ledger: [
+          'tamba#97']}
+      flues-1-2.members: []
+gaps:
+- {what: a chimney stack, kind: none-drawn, says: "the end chamber's open holes are the chimney (Figs 4-18, 4-19)", source: {
+    src: f419, drawn: "the end chamber's CHIMNEY OPEN HOLES and no stack", ledger: ['tamba#124']}}
+- {what: "the firebox stage's wood", kind: not-printed, source: {status: printed, page: p.86, printed: as larger pieces of wood
+      are used, reason: "the firebox's wood told only by size", ledger: ['tamba#162']}}
+- {what: "spy holes, but the dogi's spy and stoke hole", role: spy-hole, kind: none-drawn, source: {src: f47, drawn: "the
+      side view draws stoke holes and doorways, no spy holes", ledger: ['tamba#136']}}
+- {what: a damper, kind: not-printed, says: "the exit holes are plugged at the end (p.87); no damper is described", source: {
+    status: printed, page: p.87, printed: the exit or chimney flues are plugged, ledger: ['tamba#137']}}
+not_modelled:
+- fact: "the 23 Tamba kilns protected as cultural properties, and the kilns unchanged for [the last] 650 years (p.85)"
+  why: the kiln's history, not its form
+  limit: none
+  source: {status: printed, page: p.85, printed: the 23 kilns of Tamba are now protected as cultural properties, ledger: [
+      'tamba#1', 'tamba#3']}
+- fact: "what p.85's 120 ft spans, the dogi and the walls or not, level or along the slope"
+  why: "not printed: the tube's end is entered from the first segment's front, its measure not stated"
+  limit: none
+  source: {src: p85-tube, ledger: ['tamba#8']}
+- fact: "the vault stepping up in segments along the slope, humped at each door segment (Figs 4-7, 4-16)"
+  why: drawn, not sized
+  limit: none
+  source: {src: f47, drawn: "the vault's humps over each door segment", ledger: ['tamba#36']}
+- fact: "the earth against the vault's lower half, the kiln half out of the ground (p.85), as a heat path"
+  why: "a roof's linings are banded by absolute height (z), and the tube climbs 14°: its lower half isn't a band of z, so
+    the earth backing below the ground line can't be placed along the slope; held as a restraint"
+  limit: format
+  probe: parts.Lining z_from and z_to are absolute positions
+  source: {src: p85-tube, ledger: ['tamba#44']}
+- fact: "the himichi's 9 in, every second or third stoke hole (p.87)"
+  why: "a setting's channels are words: their size and spacing have no field"
+  limit: format
+  probe: firing.Setting.channels is Sourced[str]
+  source: {status: printed, page: p.87, printed: Between every second or third stoke hole a 9in., ledger: ['tamba#111', 'tamba#112']}
+- fact: "which segments the firebox stage brings up: the first three or four side stoke holes (p.86)"
+  why: "a stage's brings_up names whole chambers; three or four stoke holes aren't a segment, so none is named"
+  limit: format
+  probe: firing.Stage.brings_up takes parts
+  source: {status: printed, page: p.86, printed: 'which brings the f[irst] three or four side stoke holes up', ledger: ['tamba#142']}
+- fact: "the side stoking segment by segment up the tube, each until its temperature (pp.87–88)"
+  why: "a stage's stoking in turn names holes or fireboxes in one order; the segments' holes, both sides at once, each segment
+    in turn, are words"
+  limit: format
+  probe: firing.Stoking.alternates is one order of holes
+  source: {status: printed, page: p.88, printed: The technique of side-stoking segments up the length of the kiln, ledger: ['tamba#147']}
+- fact: "a bundle's mass, 22.5–45.7 kg, from its round volume packed as a cord (research)"
+  why: "an estimate from research, not the book's: a fuel unit's mass holds a sourced mass, and none is printed"
+  limit: none
+  source: {status: assumed, rule: {key: usu-cord, meets: "the round bundle's volume packed as a cord of wood", on: [fuel]}, ledger: [
+      'tamba#161']}
+- fact: "the wood's moisture as fired (9.7–25 %, wet basis), its net heating value oven-dry (17.6–19.31 MJ/kg) and its carbon,
+    hydrogen, oxygen and ash on the dry basis"
+  why: "research values, not the book's: properties nobody states come from a fuel library entry, cited, never copied into the
+    design (B1); no library entry for this wood is cited yet"
+  limit: none
+  source: {status: assumed, rule: {key: fuel-research, meets: 'a wood fired at Kobe''s driest month''s moisture to wood stored several years', on: [fuel]}, ledger: ['tamba#164', 'tamba#165', 'tamba#166', 'tamba#167', 'tamba#168', 'tamba#169']}
+- fact: "today's Tamba kilns: the firebox fired with an oil burner and a blower (p.86)"
+  why: "another version of the kiln; a variant with a burners part burning oil would carry it (t13), not entered here"
+  limit: none
+  source: {status: printed, page: p.86, printed: 'To[day] a majority of the Tamba kilns use an oil burner with a blower to fire
+      the firebox.', ledger: ['tamba#170']}
+- fact: "today's Tamba kilns: Denver-type oil burners (p.210)"
+  why: "another version of the kiln; a variant with a burners part burning oil would carry it (t13), not entered here"
+  limit: none
+  source: {status: printed, page: p.210, printed: preheated and fired with Denver-type oil burners, ledger: ['tamba#171']}
+- fact: "as many as 500 pots at a time, averaging 13 to 24 in in height (p.85)"
+  why: "the 500 are the whole tube's load at a time, its segments together (six to eight, R4-1), and the heights the pots' in all of them;
+    a setting is one segment's (firing.settings, by chamber), so neither has a setting to stand on, and no field holds the
+    kiln's whole load by count"
+  limit: format
+  probe: firing.Setting is one chamber's
+  source: {status: printed, page: p.85, printed: 'the large container pots (averaging between 13 and 24in./33 and 61cm [in]
+      height) in lots of as many as 500 at a time', ledger: ['tamba#172', 'tamba#173']}

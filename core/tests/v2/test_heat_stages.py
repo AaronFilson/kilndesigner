@@ -15,6 +15,8 @@ import numpy as np
 import path_inputs as pi
 import pytest
 
+from kilndesigner.model import PlacedHole, Port
+from kilndesigner.units import Q_
 from kilndesigner.v2.heat import draft as dr
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import kiln as hk
@@ -76,10 +78,25 @@ def test_each_stage_at_max_fire_on_its_own_draft() -> None:
 
 def test_the_fire_mouth_shut_passes_no_stream_through_the_front() -> None:
     """With the fire mouth shut (C1's question 3, the band's other end) the stoked chamber's air
-    comes through its side holes alone: no stream through the zones before it, whose gas is
-    still (their settings' convection Churchill–Chu's alone, no flow in their passages)."""
+    comes through its own air inlets alone: no stream through the zones before it, whose gas is
+    still (their settings' convection Churchill–Chu's alone, no flow in their passages). On the
+    unedited two-chamber design, p.206's 5 in perforated tube has no printed open area and the
+    7 × 7 in stoke hole is covered after stoking (the owner, 2026-11-18), so stage 2 alone is
+    refused; a test inlet representing that 5 in tube exercises the shut-front behaviour."""
+    with pytest.raises(dr.NotModelledError, match="no way in for its air"):
+        _path(1, False)
     m = _model()
-    shut = se.stage_model(m, 1, _path(1, False), front_open=False)
+    with_inlet = loads.design(KID).model_copy(
+        update={
+            "air_inlets": [
+                PlacedHole(
+                    chamber=2, wall="left", port=Port(diameter=Q_(5, "in")), up=Q_(2.5, "in")
+                )
+            ]
+        }
+    )
+    p_shut = dr.kiln_path(with_inlet, inputs=pi.inputs(KID, stage=1, front_open=False))
+    shut = se.stage_model(m, 1, p_shut, front_open=False)
     assert (shut.burns, shut.enters) == (2, 2)
     tg = np.array([900.0, 1200.0, 1400.0])
     released = Balance(shut).released(tg, 0.01)
@@ -92,8 +109,7 @@ def test_the_fire_mouth_shut_passes_no_stream_through_the_front() -> None:
     h_shut = Balance(replace(shut, settings=tight)).convection(tg, 0.01, temps)
     assert h_shut[i] < 0.5 * h_open[i]
     assert h_shut[m.names.index("setting 2")] == pytest.approx(h_open[m.names.index("setting 2")])
-    stages = [_front(), se.Stage(1, fi.MaxFire(), CONE_11, 2 * HOUR, _path(1, False),
-                                 front_open=False)]  # fmt: skip
+    stages = [_front(), se.Stage(1, fi.MaxFire(), CONE_11, 2 * HOUR, p_shut, front_open=False)]
     s = se.fire_stages(m, stages, sample=1800.0)
     assert "the fire mouth shut" in s.steps[0].value
 

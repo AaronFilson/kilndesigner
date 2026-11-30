@@ -1,0 +1,380 @@
+# A small wood cross-draft whose side firebox is roofed with a corbel, in the design format of ADR
+# 0018: a user's example. Its chamber, arch, door, grate, inlet, exit flue and chimney follow
+# Olsen's fast-fire kiln (fast-fire, pp.139–143, 204), each value borrowed from that design by a
+# link that resolves; its firebox is moved from under the floor to the left wall so it has a roof
+# of its own. Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/example-corbel-firebox-crossdraft.tsv: each value cites its row. Comments are pointers
+# only; the record is the data.
+schema: 2
+name: Corbel-roofed firebox, small wood cross-draft
+mode: user
+frame:
+  origin: On the chamber's centre line (y = 0), at its front inside face, the bricked door's inner face (x = 0), at
+    the floor's top (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The door''s end: the firebox fires into the chamber through its left wall, so nothing is fired from an end;
+    the gas leaves by the exit flue in the back wall.'
+  front_is: loading-end
+rules:
+  p51-rise:
+    page: 'p.51'
+    words: 'Because a standard featheredge can be used as the skewback, the minimum rise for an arch is usually 1½in. (3.8cm) per foot of span.'
+    condition: 'an arch sprung on standard featheredge skewbacks'
+  p199-midpoint:
+    page: 'p.199'
+    figure: 'Fig 8-2'
+    words: 'The grate should be placed at the vertical midpoint, with half the space allotted to the ash pit'
+    condition: 'a firebox''s grate'
+  tms402-corbel:
+    page: 'curved-kilns.md, Part B, Corbel overhang per course (BIA, Corbels, p.3, citing TMS 402)'
+    words: 'The maximum projection of the entire corbel beyond the face of the wall must not exceed either: One-half the overall wall thickness for multi-wythe composite solid masonry'
+    condition: 'a corbel stepping out from a wall of solid masonry'
+datums:
+  floor:
+    axis: z
+    is: the chamber floor's top
+    at: origin
+    source: {status: user, reason: 'the example''s floor, its brick the user''s'}
+  springline:
+    axis: z
+    is: the arch's springing on the side walls
+    at:
+      from: floor
+      by: {status: assumed, borrowed: {kiln: fast-fire, path: springline.at.by, value: 36 to 40 in, why: 'the chamber and
+            its arch follow the fast-fire''s: its springline, printed 36"-40" (Fig 5-35)'}, least: 36 in, most: 40 in, ledger: [
+          example-corbel-firebox-crossdraft#4]}
+    source: {status: assumed, borrowed: {kiln: fast-fire, path: springline, value: the arch's springing on the side walls,
+        why: the chamber and its arch follow the fast-fire's}}
+parts:
+  chamber:
+    says: the ware chamber, the fast-fire's, its firebox moved to the left wall
+    source: {status: assumed, borrowed: {kiln: fast-fire, path: chamber, value: the fast-fire's downdraft chamber, why: 'the
+          chamber, arch, grate, inlet, flue and chimney follow Olsen''s fast-fire kiln (pp.139–143)'}, ledger: [example-corbel-firebox-crossdraft#40]}
+    kind: chamber
+    plan: {status: assumed, borrowed: {kiln: fast-fire, path: chamber.plan, value: rectangle, why: the chamber follows the
+          fast-fire's}, value: rectangle, ledger: [example-corbel-firebox-crossdraft#44]}
+    length:
+      readings:
+      - {id: channels, status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.length#channels', value: 31.5 in, why: 'the
+            chamber follows the fast-fire''s, its depth on Fig 5-37''s two 13½ in channels and the brick between'}, value: 31.5
+          in, faces: inside, ledger: [example-corbel-firebox-crossdraft#3]}
+      - {id: scaled, status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.length#scaled', value: 27 to 33 in (30 in),
+            why: 'the chamber follows the fast-fire''s, its depth scaled off Fig 5-35 on the 12 × 24 in shelves'}, least: 27
+          in, most: 33 in, nominal: 30 in, faces: inside, ledger: [example-corbel-firebox-crossdraft#45]}
+      question: depth
+    width: {status: assumed, borrowed: {kiln: fast-fire, path: chamber.width, value: 36 in, why: 'the chamber follows the
+          fast-fire''s: 36" (Fig 5-37''s 45 in less two 4½ in walls)'}, value: 36 in, faces: inside, ledger: [example-corbel-firebox-crossdraft#2]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: 'what the kiln stands on isn''t given: no firebox is under the floor here'}
+        findings: [g8-adv-2]
+      lining:
+        layers:
+        - material: {status: user, value: super-duty hard firebrick, findings: [g8-adv-2], ledger: [example-corbel-firebox-crossdraft#46]}
+          library: {status: user, reason: 'a choice: the fast-fire''s floor spans its fireboxes with shelves (pp.140–141), and
+              here no firebox is under it', value: hard-firebrick-kx99, findings: [g8-adv-2], ledger: [example-corbel-firebox-crossdraft#15]}
+          thickness: {status: user, value: 4.5 in, findings: [g8-adv-2], ledger: [example-corbel-firebox-crossdraft#16]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: floor, source: {status: user, reason: the chamber's walls from its floor}}
+        z_to: {from: springline, source: {status: user, reason: the side walls up to the arch's springing}}
+        layers:
+        - material: {status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.walls.sides.layers[0].material', value: 2300
+                °F insulation firebrick, why: 'the walls follow the fast-fire''s: one brick of 2300 °F IFB (p.140)'}, value: 2300
+              °F insulation firebrick, ledger: [example-corbel-firebox-crossdraft#47]}
+          library: {status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.walls.sides.layers[0].library', value: ifb-k23,
+              why: the walls follow the fast-fire's}, value: ifb-k23, ledger: [example-corbel-firebox-crossdraft#11]}
+          thickness: {status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.walls.sides.layers[0].thickness', value: 4.5
+                in, why: 'the walls follow the fast-fire''s: one brick, 4½ in (p.140)'}, value: 4.5 in, ledger: [example-corbel-firebox-crossdraft#12]}
+        - material: {status: user, value: super-duty hard firebrick, ledger: [example-corbel-firebox-crossdraft#48]}
+          library: {status: user, reason: 'the corbel''s brick backing', value: hard-firebrick-kx99, ledger: [example-corbel-firebox-crossdraft#13]}
+          thickness: {status: assumed, rule: {key: tms402-corbel, meets: 'the firebox''s corbel closes its 13½ in in courses
+                stepped out from the walls: 9 in of brick, the IFB''s 4½ in and this 4½ in, lets the whole corbel project
+                4½ in each side; 4½ in walls alone can''t close 13½ in'}, value: 4.5 in, ledger: [example-corbel-firebox-crossdraft#14]}
+  arch:
+    says: the fast-fire's sprung arch of 2300 °F IFB, on featheredge skewbacks
+    source: {status: assumed, borrowed: {kiln: fast-fire, path: arch, value: 'the fast-fire''s 4½ in arch', why: the arch
+          follows the fast-fire's}, ledger: [example-corbel-firebox-crossdraft#49]}
+    kind: roof
+    over: [chamber]
+    form: {status: assumed, borrowed: {kiln: fast-fire, path: arch.form, value: vault, why: 'the arch follows the
+          fast-fire''s: "A bonded arch is laid on an arch form" (p.140)'}, value: vault, ledger: [example-corbel-firebox-crossdraft#5]}
+    profile:
+      name: {status: assumed, borrowed: {kiln: fast-fire, path: arch.profile.name, value: circular-segment, why: the arch
+            follows the fast-fire's}, value: circular-segment, ledger: [example-corbel-firebox-crossdraft#6]}
+    spans: {status: assumed, borrowed: {kiln: fast-fire, path: arch.spans, value: across, why: 'the arch follows the
+          fast-fire''s, springing from the side walls'}, value: across, ledger: [example-corbel-firebox-crossdraft#50]}
+    springings:
+      left:
+        face: left
+        z: {from: springline, source: {status: assumed, borrowed: {kiln: fast-fire, path: arch.springings.left.z, value: at
+                the springline, why: the arch follows the fast-fire's}}}
+        source: {status: assumed, borrowed: {kiln: fast-fire, path: arch.springings.left, value: the left wall's skewback, why: the
+              arch follows the fast-fire's}}
+      right:
+        face: right
+        z: {from: springline, source: {status: assumed, borrowed: {kiln: fast-fire, path: arch.springings.right.z, value: at
+                the springline, why: the arch follows the fast-fire's}}}
+        source: {status: assumed, borrowed: {kiln: fast-fire, path: arch.springings.right, value: the right wall's skewback,
+            why: the arch follows the fast-fire's}}
+    rise:
+      status: derived
+      derive:
+        expr: k * s
+        inputs:
+          k: {value: 1.5 in/ft, status: assumed, rule: {key: p51-rise, meets: 'the arch springs from standard featheredge
+                skewbacks, as the fast-fire''s (p.140)'}}
+          s: chamber.width
+      ledger: [example-corbel-firebox-crossdraft#7]
+    lining:
+      layers:
+      - material: {status: assumed, borrowed: {kiln: fast-fire, path: 'arch.lining.layers[0].material', value: 2300 °F
+              insulation firebrick, why: 'the arch follows the fast-fire''s: 2300° IFB WALLS AND ARCH (Fig 5-35)'}, value: 2300
+            °F insulation firebrick, ledger: [example-corbel-firebox-crossdraft#51]}
+        library: {status: assumed, borrowed: {kiln: fast-fire, path: 'arch.lining.layers[0].library', value: ifb-k23, why: the
+              arch follows the fast-fire's}, value: ifb-k23, ledger: [example-corbel-firebox-crossdraft#17]}
+        thickness: {status: assumed, borrowed: {kiln: fast-fire, path: 'arch.lining.layers[0].thickness', value: 4.5 in, why: 'the
+              arch follows the fast-fire''s: 4½" ARCH (Fig 5-35)'}, value: 4.5 in, ledger: [example-corbel-firebox-crossdraft#18]}
+  door:
+    says: the whole front, bricked up for each firing in rowlocks, as the fast-fire's
+    source: {status: assumed, borrowed: {kiln: fast-fire, path: door, value: the fast-fire's rowlock door, why: the door
+          follows the fast-fire's}, ledger: [example-corbel-firebox-crossdraft#8]}
+    kind: opening
+    role: {status: assumed, borrowed: {kiln: fast-fire, path: door.role, value: door, why: the door follows the fast-fire's},
+      value: door, ledger: [example-corbel-firebox-crossdraft#52]}
+    in: {part: chamber, face: front, source: {status: assumed, borrowed: {kiln: fast-fire, path: door.in, value: the
+            chamber's front, why: the door follows the fast-fire's}, ledger: [example-corbel-firebox-crossdraft#9]}}
+    joins: [outside, chamber]
+    shape: {status: assumed, borrowed: {kiln: fast-fire, path: door.shape, value: segmental-head, why: 'the door follows the
+          fast-fire''s, the front open under the arch''s segment'}, value: segmental-head, ledger: [example-corbel-firebox-crossdraft#53]}
+    width: {status: assumed, borrowed: {kiln: fast-fire, path: door.width, value: 27 in, why: 'the door follows the
+          fast-fire''s, 27" in the front'}, value: 27 in, faces: clear, ledger: [example-corbel-firebox-crossdraft#54]}
+    height:
+      derive:
+        expr: c - f
+        inputs: {c: arch.crown, f: floor}
+        rule: the whole front, from the floor to the arch's crown, as the fast-fire's door
+      faces: clear
+      ledger: [example-corbel-firebox-crossdraft#55]
+    count: {status: assumed, borrowed: {kiln: fast-fire, path: door.count, value: '1', why: the door follows the fast-fire's},
+      value: 1, ledger: [example-corbel-firebox-crossdraft#56]}
+    z_point: {status: assumed, borrowed: {kiln: fast-fire, path: door.z_point, value: foot, why: the door follows the
+          fast-fire's}, value: foot, ledger: [example-corbel-firebox-crossdraft#57]}
+    z: {from: floor, source: {status: assumed, borrowed: {kiln: fast-fire, path: door.z, value: at the floor, why: the door
+            follows the fast-fire's}, ledger: [example-corbel-firebox-crossdraft#58]}}
+    closure: {status: assumed, borrowed: {kiln: fast-fire, path: door.closure, value: bricked, why: 'the door follows the
+          fast-fire''s: "The door of the kiln is bricked up" (p.141)'}, value: bricked, ledger: [example-corbel-firebox-crossdraft#10]}
+    bricking:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the door''s brick isn''t named, the fast-fire''s neither'}
+        thickness: {status: assumed, borrowed: {kiln: fast-fire, path: 'door.bricking.layers[0].thickness', value: 2.5 in, why: 'the
+              door follows the fast-fire''s: rowlocks (2½in./6.3cm), p.141'}, value: 2.5 in, ledger: [example-corbel-firebox-crossdraft#59]}
+        construction: {status: assumed, borrowed: {kiln: fast-fire, path: 'door.bricking.layers[0].construction', value: rowlocks,
+            why: 'the door follows the fast-fire''s: DOOR LAID IN ROWLOCK (Fig 5-35)'}, value: rowlocks, ledger: [example-corbel-firebox-crossdraft#60]}
+  firebox:
+    says: the side firebox on the left wall, the fast-fire's firebox moved there so it has a roof of its own, a corbel
+    source: {status: user, reason: 'the firebox moved from under the floor to the left wall so it has a roof of its own',
+      ledger: [example-corbel-firebox-crossdraft#20, example-corbel-firebox-crossdraft#21, example-corbel-firebox-crossdraft#41]}
+    field_sources:
+      fires: {status: user, ledger: [example-corbel-firebox-crossdraft#61]}
+    kind: firebox
+    fires: [chamber]
+    role: {status: user, value: main, ledger: [example-corbel-firebox-crossdraft#62]}
+    lies: {status: user, value: outside, ledger: [example-corbel-firebox-crossdraft#63]}
+    axis: {status: user, value: across, ledger: [example-corbel-firebox-crossdraft#64]}
+    stoking:
+      faces: {status: user, value: [left], ledger: [example-corbel-firebox-crossdraft#65]}
+    length:
+      not_given: {kind: not-printed, says: 'the record took 27 in out from the wall, on no basis'}
+      ledger: [example-corbel-firebox-crossdraft#23]
+    width: {status: printed, page: p.204, printed: Basic dimensions for each firebox are 13½ x 40½in., reason: '1½ bricks
+        (p.140), the fast-fire''s firebox''s width', value: 13.5 in, faces: inside, findings: [g8-29], ledger: [example-corbel-firebox-crossdraft#22]}
+    x_from:
+      not_given: {kind: undecided, says: where along the left wall the firebox stands isn't given}
+    y_centre:
+      not_given: {kind: undecided, says: 'its place out from the left wall isn''t given: its length isn''t'}
+    grate:
+      z:
+        from: floor
+        by:
+          not_given: {kind: undecided, says: 'the grate''s level against the chamber''s floor isn''t given; the firebox''s
+              pit and roof are placed from it'}
+      z_face:
+        not_given: {kind: undecided, says: which face of the bars the heights run from isn't given}
+      length: {status: user, reason: 'the top of Fig 5-39''s printed 24–27 in (p.140), the fast-fire''s grate', value: 27 in,
+        faces: inside, findings: [g8-28], ledger: [example-corbel-firebox-crossdraft#26]}
+      width: {status: printed, page: p.204, figure: Fig 8-13, printed: 12", reason: 'the fast-fire''s grate; Fig 5-39 prints
+          12–13 in wide', value: 12 in, faces: inside, ledger: [example-corbel-firebox-crossdraft#25]}
+      bars:
+        gap:
+          derive:
+            expr: p - w
+            inputs:
+              p: {value: 1.5 in, status: printed, page: p.204, figure: Fig 8-13, printed: ¾" ROD 1½" ON CENTRE}
+              w: {value: 0.75 in, status: printed, page: p.204, figure: Fig 8-13, printed: ¾" ROD 1½" ON CENTRE}
+            rule: the clear gap, the centres less a rod, as the fast-fire's bars
+          faces: clear
+          ledger: [example-corbel-firebox-crossdraft#27]
+    ash_pit:
+      z_floor:
+        from: firebox.grate.z
+        by: {status: assumed, rule: {key: p199-midpoint, meets: 'the grate at the firebox''s vertical midpoint: the pit as
+              deep under the grate as the 18 in over it'}, reason: 'p.140''s fast-fire principle 2 asks more than half below
+            the grate, so 18 in is its least: the two pages differ', value: -18 in, findings: [g8-27], ledger: [example-corbel-firebox-crossdraft#28]}
+    roof:
+      form: {status: user, reason: the example's subject, value: corbel, ledger: [example-corbel-firebox-crossdraft#31]}
+      source: {status: user, reason: 'each course stepped in over the firebox''s width until one brick bridges what is left'}
+      z_crown:
+        from: firebox.grate.z
+        by: {status: user, reason: 'room for the corbel''s three 2½ in courses over the fire', value: 18 in, ledger: [example-corbel-firebox-crossdraft#24]}
+    walls:
+      all:
+        faces: [all]
+        layers:
+        - material: {status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.walls.sides.layers[0].material', value: 2300
+                °F insulation firebrick, why: the walls follow the fast-fire's}, value: 2300 °F insulation firebrick, ledger: [
+              example-corbel-firebox-crossdraft#47]}
+          library: {status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.walls.sides.layers[0].library', value: ifb-k23,
+              why: the walls follow the fast-fire's}, value: ifb-k23, ledger: [example-corbel-firebox-crossdraft#11]}
+          thickness: {status: assumed, borrowed: {kiln: fast-fire, path: 'chamber.walls.sides.layers[0].thickness', value: 4.5
+                in, why: the walls follow the fast-fire's}, value: 4.5 in, ledger: [example-corbel-firebox-crossdraft#12]}
+        - material: {status: user, value: super-duty hard firebrick, ledger: [example-corbel-firebox-crossdraft#48]}
+          library: {status: user, reason: 'the corbel''s brick backing', value: hard-firebrick-kx99, ledger: [example-corbel-firebox-crossdraft#13]}
+          thickness: {status: assumed, rule: {key: tms402-corbel, meets: 'the corbel steps out from these walls: 9 in of brick,
+                the IFB''s 4½ in and this 4½ in, lets it project 4½ in each side over the 13½ in'}, value: 4.5 in, ledger: [
+              example-corbel-firebox-crossdraft#14]}
+  inlet:
+    says: the firebox's inlet flue into the chamber through the left wall, 4½ in by the firebox's width, as the fast-fire's
+    source: {status: assumed, borrowed: {kiln: fast-fire, path: inlet-front, value: the fast-fire's inlet flue, why: 'the
+          inlet follows the fast-fire''s (p.141)'}, ledger: [example-corbel-firebox-crossdraft#66]}
+    field_sources:
+      joins: {status: user, ledger: [example-corbel-firebox-crossdraft#67]}
+    kind: opening
+    role: {status: assumed, borrowed: {kiln: fast-fire, path: inlet-front.role, value: inlet-flue, why: the inlet follows the
+          fast-fire's}, value: inlet-flue, ledger: [example-corbel-firebox-crossdraft#68]}
+    in: {part: chamber, face: left, source: {status: user, reason: 'the firebox on the left wall', ledger: [example-corbel-firebox-crossdraft#69]}}
+    joins: [firebox, chamber]
+    shape: {status: assumed, borrowed: {kiln: fast-fire, path: inlet-front.shape, value: rectangle, why: the inlet follows
+          the fast-fire's}, value: rectangle, ledger: [example-corbel-firebox-crossdraft#70]}
+    width: {status: printed, page: p.141, printed: the inlet flues (4½in./11.5cm x the width of the firebox), same_as: firebox.width,
+      faces: clear, ledger: [example-corbel-firebox-crossdraft#29]}
+    height: {status: printed, page: p.141, printed: the inlet flues (4½in./11.5cm x the width of the firebox), value: 4.5
+        in, faces: clear, ledger: [example-corbel-firebox-crossdraft#30]}
+    count: {status: user, value: 1, ledger: [example-corbel-firebox-crossdraft#71]}
+    x:
+      not_given: {kind: undecided, says: 'its place along the wall isn''t given, the firebox''s neither'}
+      source: {status: user, reason: 'the firebox on the left wall'}
+  exit:
+    says: the exit flue in the back wall, the example's cross-draft, the fast-fire's 9 × 7½ in
+    source: {status: user, reason: 'the example''s cross-draft: the exit flue at the back', ledger: [example-corbel-firebox-crossdraft#72]}
+    field_sources:
+      joins: {status: user, ledger: [example-corbel-firebox-crossdraft#73]}
+    kind: opening
+    role: {status: user, value: exit-flue, ledger: [example-corbel-firebox-crossdraft#74]}
+    in: {part: chamber, face: back, source: {status: user, reason: 'the example''s cross-draft', ledger: [example-corbel-firebox-crossdraft#33]}}
+    joins: [chamber, chimney]
+    shape: {status: assumed, borrowed: {kiln: fast-fire, path: exit.shape, value: rectangle, why: 'the flue follows the
+          fast-fire''s'}, value: rectangle, ledger: [example-corbel-firebox-crossdraft#75]}
+    width: {status: assumed, borrowed: {kiln: fast-fire, path: exit.width, value: 9 in, why: 'the flue follows the
+          fast-fire''s: EXIT FLUE 9" X 7½" (Fig 5-36)'}, value: 9 in, faces: clear, ledger: [example-corbel-firebox-crossdraft#34]}
+    height: {status: assumed, borrowed: {kiln: fast-fire, path: exit.height, value: 7.5 in, why: 'the flue follows the
+          fast-fire''s: EXIT FLUE 9" X 7½" (Fig 5-36)'}, value: 7.5 in, faces: clear, ledger: [example-corbel-firebox-crossdraft#35]}
+    count: {status: user, value: 1, ledger: [example-corbel-firebox-crossdraft#76]}
+    y:
+      not_given: {kind: undecided, says: 'its place across the back wall and its height in it aren''t given'}
+      source: {status: user, reason: 'the example''s cross-draft'}
+  chimney:
+    says: the fast-fire's chimney, 9 × 9 in and 14 ft, at the back
+    source: {status: assumed, borrowed: {kiln: fast-fire, path: chimney, value: the fast-fire's chimney, why: the chimney
+          follows the fast-fire's}, ledger: [example-corbel-firebox-crossdraft#77]}
+    field_sources:
+      rises_from: {status: user, ledger: [example-corbel-firebox-crossdraft#78]}
+    kind: chimney
+    rises_from: chamber
+    stands: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.stands, value: beside, why: 'the chimney follows the
+          fast-fire''s, tied to the back wall'}, value: beside, ledger: [example-corbel-firebox-crossdraft#79]}
+    x_centre:
+      not_given: {kind: not-printed, says: "tied to the back wall; how far behind it the flue's centre stands isn't given, the
+          fast-fire's neither"}
+      source: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.x_centre, value: not given, why: the chimney follows
+            the fast-fire's}}
+    y_centre: {from: origin, source: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.y_centre, value: on the
+            centre line, why: 'the chimney follows the fast-fire''s, drawn over the kiln''s middle (Fig 5-36)'}, ledger: [
+          example-corbel-firebox-crossdraft#80]}}
+    z_foot:
+      from: floor
+      by: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.z_foot.by, value: 0 in, why: 'the chimney follows the
+            fast-fire''s, its platform built up to the floor''s level (p.140)'}, value: 0 in, ledger: [example-corbel-firebox-crossdraft#81]}
+    height: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.height, value: 14 ft, why: 'the chimney follows the
+          fast-fire''s: 9" X 9" X 14'' (Fig 5-36)'}, value: 14 ft, ledger: [example-corbel-firebox-crossdraft#36]}
+    sections:
+      foot:
+        z: {from: chimney.foot, source: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.sections.foot.z, value: at
+                the chimney's foot, why: the chimney follows the fast-fire's}}}
+        shape: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.sections.foot.shape, value: rectangle, why: the
+              chimney follows the fast-fire's}, value: rectangle, ledger: [example-corbel-firebox-crossdraft#82]}
+        width: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.sections.foot.width, value: 9 in, why: the chimney
+              follows the fast-fire's}, value: 9 in, faces: inside, ledger: [example-corbel-firebox-crossdraft#37]}
+        depth: {status: assumed, borrowed: {kiln: fast-fire, path: chimney.sections.foot.depth, value: 9 in, why: the chimney
+              follows the fast-fire's}, value: 9 in, faces: inside, ledger: [example-corbel-firebox-crossdraft#38]}
+    walls:
+      all:
+        faces: [all]
+        not_given: {kind: not-printed, says: 'the chimney''s walls aren''t given for this kiln'}
+  wood:
+    says: wood
+    source: {status: user, ledger: [example-corbel-firebox-crossdraft#83]}
+    field_sources:
+      burns_in: {status: user, ledger: [example-corbel-firebox-crossdraft#84]}
+    kind: fuel
+    fuel: {status: user, value: wood, ledger: [example-corbel-firebox-crossdraft#19]}
+    burns_in: [firebox]
+firing:
+  draft:
+    kinds: [cross]
+    field_sources:
+      kinds: {status: user, ledger: [example-corbel-firebox-crossdraft#32]}
+  atmosphere:
+    not_given: {kind: undecided, says: the example gives no atmosphere}
+  targets:
+    top:
+      zone: chamber
+      cone:
+        not_given: {kind: undecided, says: 'the record borrowed the fast-fire''s printed cone 10 (p.139), which the book
+            doesn''t say this kiln is fired alike to (A6): the user''s to set'}
+        ledger: [example-corbel-firebox-crossdraft#1]
+questions:
+  depth:
+    ask: 'The chamber follows the fast-fire''s, whose depth isn''t printed: Fig 5-35 scales 30 ± 3 in on the 12 × 24 in
+      shelves, and Fig 5-37''s two 13½ in channels and the brick between them take 31½ in. Which?'
+    chooses: ['chamber.length#channels', 'chamber.length#scaled']
+    meanwhile: none taken
+    record: the owner's copy (oq-22, the fast-fire's question)
+  grate-level:
+    ask: 'Does the firebox''s grate stand at its vertical midpoint (p.199, Fig 8-2), the pit 18 in under the 18 in over it,
+      or with more than half of the firebox below it (p.140, the fast-fire''s principle 2)?'
+    meanwhile: the midpoint, 18 in
+    record: the owner's copy (oq-89)
+    findings: [g8-27]
+not_modelled:
+- fact: 'a corbel: each course steps in min(h/2, d/3) (TMS 402), 1¼ in, the whole no more than half the wall'
+  why: 'the step is worked from the bricks by the engine''s corbel rule; a firebox roof holds its form and its top, not its
+    courses'' step'
+  limit: engine
+  source: {status: assumed, rule: {key: tms402-corbel, meets: 'the corbel''s courses stepped out from the firebox''s 9 in
+        walls'}, ledger: [example-corbel-firebox-crossdraft#42]}
+- fact: a user design's sources are checked (an owner's value has its answer, a proposal its rule or run)
+  why: 'a check on the format, not a fact of the kiln: user mode runs A1''s checks on every value that claims a status'
+  limit: none
+  source: {status: user, ledger: [example-corbel-firebox-crossdraft#43]}
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'the site''s usual air temperature isn''t given: the schema''s 70 °F applies
+        meanwhile'}
+    ledger: [example-corbel-firebox-crossdraft#39]

@@ -1,0 +1,216 @@
+# Places where Olsen's book disagrees with itself, found by the blind readers (2026-11-18). Each
+# bears on a design rule or value; for the owner's copy and the representation's "two readings".
+disagreements:
+  - topic: the grate's height in a firebox
+    readings:
+      - "p.140, principle 2: the grate above half the firebox's height (more than half the volume below)"
+      - "p.199, guideline 2: the grate at the firebox's vertical midpoint"
+    found_by: blind reader 7
+  - topic: the altitude threshold for a taller chimney and larger flues
+    readings:
+      - "p.140: over 4000 ft, the chimney 3 ft taller or more, inlet areas +30 %"
+      - "p.174: above 5000 ft"
+    found_by: blind reader 7
+  - topic: how much the high-altitude sizes grow
+    readings:
+      - "the text: +30 % (p.140)"
+      - "Fig 5-37's chimney 9 × 9 to 13½ × 13½ in (+125 %); Fig 5-35's exit flue 9 × 7½ to 13½ × 7½ in (+50 %)"
+    found_by: blind reader 7
+  - topic: Kaneko's volume
+    readings:
+      - "8 × 9 × 8 ft printed (576 cu ft)"
+      - "500 cu ft printed"
+    found_by: blind reader 7
+  - topic: the exit flue equal to or slightly smaller than the inlet, up to what size
+    readings:
+      - "p.173: up to 40 cu ft (no stacking-space qualifier)"
+      - "p.174: up to 36 cu ft of stacking space"
+    found_by: blind reader 7
+  - topic: perimeter burner spacing
+    readings:
+      - "Fig 6-63's caption: 9–12 in from the corners, 12–24 in apart"
+      - "p.171's text: 6–12 in from the corners, 9–12 in apart"
+    found_by: blind reader 5
+  - topic: the frame's bracing list
+    readings:
+      - "p.174: for a kiln 5 × 5 × 6 ft outside"
+      - "Fig 6-69's caption: a 4 × 4 ft kiln"
+    found_by: blind reader 5
+  - topic: Bae's slope
+    readings:
+      - "Fig 4-67 prints 20°"
+      - "p.108's text says 20 %"
+    found_by: blind reader 1
+  - topic: whose firebox p.202 describes (Kitade or Olsen's two-chamber design)
+    readings:
+      - "p.202's text cites Figs 8-9 and 8-10 for the side firebox (18 in below the first chamber's floor, a 9 in metal grate, a 15 in ash pit) and Fig 8-8 for the Kitade Tojilo kiln"
+      - "p.203's captions: Figs 8-8 to 8-10 are Olsen's two-chamber kiln and his firebox; only Fig 8-11 is Kitade's (fireclay bars, a 24 in pit, the floor 12 in over the grate)"
+    found_by: blind reader 1 (and reviewers g1, g8)
+  - topic: the fast-fire metal grate's height
+    readings:
+      - "the text: 9 in tall"
+      - "Fig 8-13: about 7–8 in (the second digit smeared)"
+    found_by: blind reader 1
+    amended: >-
+      fix pass c2, 2026-11-28 (P5-c2a-04): not a disagreement about the fast-fire kiln. p.202's
+      9 in "fast-fire metal grate" is the side firebox's grate of p.202's own kiln (Figs 8-9,
+      8-10), "the width and depth of the chamber"; "fast-fire" names its kind. The fast-fire's own
+      grate readings are p.199's 6-7 in up and Figs 5-39 and 8-13's 7-8 in tall, none taken.
+  - topic: the fast-fire's fireboxes on p.77
+    readings:
+      - "p.77 and Fig 3-8: the fast-fire's two fireboxes under the floor equal 810 sq in, two 9 x 45 in boxes with 4½ x 9 in inlet flues, the chimney 9 x 9 in at 10:1 (its other case, 13½ x 45 in boxes, a 9 x 13½ in chimney)"
+      - "pp.140 and 204, Figs 5-37, 5-39 and 8-13: each firebox 13½ x 40½ in, the inlets 4½ x 13½ in"
+    found_by: phase 5 reviewers c2a (P5-c2a-09); the owner's question not yet asked, none taken
+  - topic: Niñodaguia's firebox against its chamber
+    readings:
+      - "p.157's text: about equal in height and width"
+      - "the drawing: the firebox about 71 in wide against the chamber's 84 in"
+    found_by: blind reader 1
+  - topic: Kitade's stoke hole
+    readings:
+      - "printed 9\" × 7\""
+      - "drawn about half that and taller than wide (the flue inlet's 9\" × 12\" label reads width × height)"
+    found_by: blind reader 1
+  - topic: electric kiln power, method 1 and Fig 9-27
+    readings:
+      - "method 1's low end: 1.0 W/cu in is 1.73 kW/cu ft, not the printed 1.5"
+      - "Fig 9-27 draws five squares while the worked example totals four walls"
+    found_by: blind reader 1
+  - topic: Bidai's firebox mouth
+    readings:
+      - "Fig 4-36 prints the mouth 9 × 9 in"
+      - "Fig 8-7 (the same kiln's firebox) prints a 12–14 in wide entrance and a 14 in stoking opening"
+    found_by: blind reader 3
+  - topic: Fujiwara's flues between the himitsu and the first chamber
+    readings:
+      - "p.100's text: 6 × 9 in"
+      - "Fig 4-53 draws them about 12 in wide"
+    found_by: blind reader 3
+  - topic: Fujiwara's draft flue round the himitsu
+    readings:
+      - "p.100's text: 24 in"
+      - "the printed 12 in + 11 in = 23 in"
+    found_by: blind reader 3
+  - topic: Fig 4-36's plan scale (Bidai)
+    readings:
+      - "the 42 in is drawn about 30 % short against the 46 in and 36 in; the walls add up to 19' 5\" only if each is 12 in"
+    found_by: blind reader 3
+  - topic: Fig 2-32's wall height
+    readings:
+      - "the caption: 4in. (10.2cm)"
+      - "its own text and the figure's note: 4 ft / 48 in"
+    found_by: blind reader 6
+  - topic: Kitade's grate (p.202)
+    readings:
+      - "the text: a metal grate"
+      - "Fig 8-11: fireclay grate bars"
+    found_by: blind reader 6 (and reader 1)
+  - topic: the page map
+    readings:
+      - "p.162 is PDF index 150; index 149 is a partial rescan of its right side (olsen-figure-scaling.md's map says 149 or 150)"
+    found_by: blind reader 6
+  - topic: the groundhog's chimney height
+    readings:
+      - "Fig 4-85: 5–12'"
+      - "p.112: 5 to 10 ft"
+    found_by: blind reader 2
+  - topic: Ellington's side stoke-hole spacing
+    readings:
+      - "printed: spaced every 27\" (Fig 4-96)"
+      - "drawn about 32 in apart (30–34)"
+    found_by: blind reader 2 (and reviewer g3)
+  - topic: Ellington's firebox depth drawing
+    readings:
+      - "Fig 4-97 prints 3.5', but its arrow is drawn about 12 in long and reaches no pit floor: it notes the depth, not to scale; the AIR boxes aren't at the STOKE boxes' scale"
+    found_by: blind reader 2
+  - topic: the Kannofen's rise
+    readings:
+      - "Fig 6-37: +15, +26, +38 cm at 1.5, 3.0 and 4.5 m from the firebox end, the floor drawn rising continuously"
+      - "p.162: the 15 in rise runs from back wall to front door"
+    found_by: blind reader 2
+  - topic: the fast-fire's 40½ in
+    readings:
+      - "Fig 5-37 prints 40½\" front to back across both fireboxes"
+      - "the text gives 40½ in as each firebox's length"
+    found_by: blind reader 2
+  - topic: low-duty brick in a firebox
+    readings:
+      - "Fig 5-39 specifies LOW DUTY FIREBRICK for the fast-fire's firebox"
+      - "p.18: low-duty brick shouldn't be used in a firebox"
+    found_by: blind reader 4
+  - topic: the chimney rule's arithmetic (p.80)
+    readings:
+      - "p.80 prints \"(hp + 3)\" where its worked example divides by 3; the example gives 20 ft though its parts add to 20 ft 4 in"
+    found_by: blind reader 4
+  - topic: p.140's chimney principle 3
+    readings:
+      - "no brackets: 3 × chamber + firebox, or 3 × (chamber + firebox)"
+    found_by: blind reader 4
+  - topic: Hollyweird's figure labels (p.116)
+    readings:
+      - "the caption order and the labels printed under Figs 4-109 and 4-110 don't match"
+    found_by: blind reader 4
+  - topic: Bidai's step between chambers 1 and 2
+    readings:
+      - "the 1–2 wall's flues printed 12\" high and drawn from chamber 1's floor to chamber 2's: a 12 in step (band 12–15 in)"
+      - "the printed heights leave only 4 in for it (73 − 12 − 15 − 42)"
+    found_by: round 2 adjudicator, set 9 (g1-adv-4)
+  - topic: Bidai's firebox length
+    readings:
+      - "Fig 4-36: 46\", from the firebox front wall's outer face (side view and plan)"
+      - "Fig 8-7: 14\" + 26\" = 40 in inside; the two disagree by 3½–4 in beyond the wall"
+    found_by: round 2 adjudicator, set 9 (g1-adv-1)
+  - topic: the Kannofen's floor parts at the firebox end
+    readings:
+      - "the central label most likely reads 64cm (zoom 30), not 40cm: the printed parts then add to 1.74 m"
+      - "the drawn floor is 1.40–1.52 m (the figure is NOT TO SCALE)"
+    found_by: round 2 adjudicator, set 9 (g6-adv-1)
+  - topic: Bidai's (and Kawaii's) grate level below chamber 1's floor
+    readings:
+      - "Fig 8-7 (p.201): the bars' underside on the printed 20\" retaining wall, chamber 1's floor at the printed 42\": 22 in"
+      - "Fig 4-36 (p.94): 18 in to the slab's top: 24 in"
+    found_by: adversary out-g1 (g1-14's fix said to add the pair here; added 2026-11-23 from the g1 audit)
+  - topic: Cheever Meaders's arch (p.112)
+    readings:
+      - "Fig 4-89: a segment under a half-circle on walls about 23 in high (22-26 in, scaled on the printed 48\" crown and 5 ft span)"
+      - "Fig 4-86 photographs the back wall as about a half-circle from near the floor, which can't hold the printed 48\" on 5 ft"
+    found_by: adversary out-g3 (g3-3's knock-on, decided accept-changed); added 2026-11-19 from coverage c1's note
+  - topic: Fig 5-11's bands (Singh's coal kiln)
+    readings:
+      - "the outer side prints 15\" for an interval the chamber side prints 16\"; the three bands scale 2.06–2.61 pt/in"
+    found_by: blind reader 5
+  - topic: Kato's inlet height (Fig 5-4 section)
+    readings:
+      - "printed 15\" (the faded number, read by the owner in the printed copy, 2026-11-27)"
+      - "drawn 17-21 in on the section's 36\" and 6'6\""
+    found_by: phase 5 reviewers c2c (P5-c2c-04); fix pass c2 enters the 15 in (the owner)
+  - topic: Kato's bag walls across the chamber (Fig 5-4)
+    readings:
+      - "the owner's reading: a 9\" gap from each long wall to its bag wall, 6\" bag walls, 4'8\" between their inside faces: 9 + 6 + 56 + 6 + 9 = 86 in"
+      - "the printed chamber width, 6'6\" (78 in)"
+    found_by: phase 5 reviewers c2c (P5-c2c-02); fix pass c2 places the bag walls on the 9\" and 6\", the 4'8\" beside them (not_modelled)
+  - topic: Kato's floor area (Fig 8-18)
+    readings:
+      - "Fig 8-18: 30 sq ft of floor"
+      - "Fig 5-4's 6'6\" x 7': 45.5 sq ft (32.7 between the bag walls)"
+    found_by: phase 5 reviewers c2c (P5-c2c-10); none taken
+  - topic: Kato's grate area (Fig 8-18)
+    readings:
+      - "Fig 8-18: \"5 SQ FT\" a firebox (30 sq ft of floor at 6 to 1, over two)"
+      - "Fig 8-18's own 30\" x 22\" box, \"660 SQ.\"\" (4.6 sq ft)"
+    found_by: phase 5 reviewers c2c (P5-c2c-10, -11); none taken
+  - topic: Singh's 385 cu ft (p.133)
+    readings:
+      - "p.133: approximately 385 cu ft (11 cu m), read by the owner in the printed copy (11 cu m is 388 cu ft)"
+      - "Figs 5-10 and 5-11 (84 in across, 60 in to the springline, a 24 in dome): inside 235 cu ft; with the fireboxes above the grate 264-270; with the collection channel 303-308; every gas space 351-356; the whole shell 473-524; the walls alone to the springline 324-354. 385 inside would need about 108 in across or 107 in to the springline"
+    found_by: phase 5 reviewers c2c (P5-c2c-28); the owner's worked follow-up of 2026-11-27; none taken
+  - topic: Singh's chamber wall
+    readings:
+      - "Fig 5-10's right-edge label: LINER WALL 29\" THICK (the owner's printed copy)"
+      - "Fig 5-10's plan: the ring wall 12½-15 in, 8½ in of EXTRA BRICK BRACING BETWEEN FIRE BOXES outside it"
+    found_by: fix pass c2 (P5-c2c-27); none taken (question chamber-wall)
+  - topic: the number of Singh's low-fire kiln's plan and elevation
+    readings:
+      - "p.156's text: \"Fig. 6-13 shows the kiln floor plan and elevation including dimensions\""
+      - "the captions: the drawing is Fig 6-12; Fig 6-13 is the photo of shards placed atop the stacking"
+    found_by: fix pass p1 (P5-p1-29); the design keeps the caption's number, Fig 6-12

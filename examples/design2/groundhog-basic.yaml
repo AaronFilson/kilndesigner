@@ -1,0 +1,569 @@
+# Olsen's basic groundhog, a type (Olsen, The Kiln Book, 4th ed., pp.111–112, Fig 4-85), in the design
+# format of ADR 0018, revision 4. Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c1/groundhog-basic.tsv, each value citing its row; with blind rounds 4 and 5 (B4-38, B4-39,
+# B5-07), conflicts.yaml (g3-1 open, oq-26) and the height question (oq-27). The printed words are quoted
+# from the page images. Comments are pointers only; the record is the data.
+schema: 2
+name: Basic groundhog
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.111–112
+  figures: [Fig 4-85, Fig 3-6, Fig 3-10]
+  kiln: groundhog-basic
+  is: type
+  built: {status: printed, page: p.111, figure: Fig 4-85, printed: 'Fig. 4-85: Basic groundhog dimensions.', value: 'a
+      type, not one built kiln', ledger: ['groundhog-basic#1']}
+frame:
+  origin: On the kiln's centre line (y = 0), at the arch's open front where the shallow firebox lies (x = 0),
+    at the ware platform's top (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: platform}
+  front: The full-width firebox's end; the full-width chimney stands at the other end, the back (p.112).
+  front_is: firing-end
+answers:
+  type-options: {record: owner-answers-2026-11-27.yaml (P5-c1c-03), date: 2026-11-27, words: 'average is not a specific
+      kiln. Any of the measurements should work singly'}
+  dug-out-ground: {record: owner-answers-2026-11-27.yaml (P5-c1c-04), date: 2026-11-27, words: From the ground line}
+sources:
+  p112:
+    status: printed
+    page: p.112
+    printed: 'The basic groundhog-kiln floor plan is a rectangular shape with a full-width chimney at one end and
+      a full-width firebox at the other end. To create the chamber volume of the kiln, imagine a cylinder sliced
+      lengthwise down the centre or slightly off centre, with the smaller half-cylinder laid down with the
+      chimney placed at one end and the firebox at the other end. The average chamber is from 29 to 48in. (73.5 x
+      122cm) high, and 7 to 10ft (213 x 305cm) wide and from 12 to 24ft (3.7 to 7.4m) long. The chamber
+      proportions range from one third firebox area to two thirds ware platform using the shallow firebox style,
+      to one quarter firebox area to three quarters ware platform using the dug-out firebox style with a
+      full-width chimney attached at the back. The chimney height ranges from 5 to 10ft (152 to 305cm) depending
+      upon the kiln size and length (Fig. 4-85).'
+  p112-earth:
+    status: printed
+    page: p.112
+    printed: 'The kilns can be dug down into the ground, utilizing the buttressing effects of the earth and
+      covering the kiln with dirt for added insulation, or they can be built on the ground and buttressed with rock
+      work or another means of bracing. The groundhog kilns with dug-out fireboxes (approximately 48in./122cm deep)
+      can also use shorter chimneys than the shallow firebox-style kilns.'
+  p112-loading:
+    status: printed
+    page: p.112
+    printed: 'Loading entrances are either through the chimney or the firebox. The shallow firebox kilns are
+      generally loaded from the front; the dug-out firebox kilns are usually loaded from the chimney. However, these
+      differences are more due to each potter''s preference than they are a rule.'
+  f485:
+    status: drawing
+    page: p.111
+    figure: Fig 4-85
+    drawn: 'the half-cylinder arch from the floor over the shallow firebox and the ware platform; the full-width
+      chimney at the back, six hatched openings at the foot of its wall'
+  p112-ware:
+    status: printed
+    page: p.112
+    printed: began making stoneware pottery. They used slip glazes and/or salt-glazing methods
+  p77:
+    status: printed
+    page: p.77
+    figure: Fig 3-10
+    printed: 'Fig. 3-10: Wood guideline, groundhog kiln (ratio 4:1).'
+  p178:
+    status: printed
+    page: p.178
+    printed: 'The groundhog kiln fires evenly with good control, unless the kiln is too long [...] tremendous amount
+      of air supply built into the firebox [...] the lack of dampers in a large chimney'
+  silent:
+    status: inferred
+    page: pp.111–112
+    evidence: [p112, f485]
+    reason: pp.111–112 and Fig 4-85 give the type's sizes, its arch and chimney, nothing more
+rules:
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV
+      interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from
+      the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several
+      years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else
+      either class; its moisture by its place''s driest month'
+datums:
+  platform:
+    axis: z
+    is: the ware platform's top, the chamber's floor
+    at: origin
+    source: {src: f485, drawn: 'the 10-20'' WARE PLATFORM, the floor the 29-48" crown and the riser are measured
+        from', ledger: ['groundhog-basic#82']}
+  ground-line:
+    axis: z
+    is: the ground line the arch's front ring stands on, the shallow firebox's floor
+    at:
+      from: platform
+      by: {status: printed, page: p.111, figure: Fig 4-85, printed: 12-18" RISE FROM SHALLOW FIREBOX, reading: uncertain,
+        least: -18 in, most: -12 in, basis: printed-range, measured: plumb, ledger: ['groundhog-basic#23']}
+    source: {src: f485, drawn: 'the front ring''s feet on the ground line, which runs on as the shallow firebox''s floor
+        to the riser''s foot', ledger: ['groundhog-basic#83']}
+parts:
+  chamber:
+    says: the chamber under the half-cylinder arch, the shallow firebox at its front, the ware platform behind
+    source: {src: p112, ledger: ['groundhog-basic#100']}
+    kind: chamber
+    plan: {src: p112, value: rectangle, ledger: ['groundhog-basic#3']}
+    length: {status: printed, page: p.112, printed: from 12 to 24ft (3.7 to 7.4m) long, reading: flagged, least: 12
+        ft, most: 24 ft, basis: printed-range, faces: not-stated, measured: level, ledger: ['groundhog-basic#11']}
+    width:
+      readings:
+      - {id: text, status: printed, page: p.112, printed: 7 to 10ft (213 x 305cm) wide, least: 7 ft, most: 10 ft, basis: printed-range,
+        faces: not-stated, ledger: ['groundhog-basic#9']}
+      - {id: fig-4-85, status: printed, page: p.111, figure: Fig 4-85, printed: 5-10', reason: 'drawn between the
+          arch''s two front feet, the span at the front over the full-width firebox', least: 5 ft, most: 10 ft, basis: printed-range,
+        faces: not-stated, ledger: ['groundhog-basic#20']}
+      question: firebox-width
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        platform:
+          x_from: {from: firebox.back, source: {src: f485, drawn: 'the platform starts at the shallow firebox''s
+                riser', ledger: ['groundhog-basic#87']}}
+          x_to:
+            from: firebox.back
+            by: {status: printed, page: p.111, figure: Fig 4-85, printed: 10-20' WARE PLATFORM, least: 10 ft, most: 20
+                ft, basis: printed-range, measured: level, ledger: ['groundhog-basic#13']}
+          z: platform
+          z_end: platform
+          source: {src: f485, drawn: 'the ware platform drawn level from the riser to the chimney wall', ledger: ['groundhog-basic#88']}
+      surface: {not_given: {kind: not-printed, says: 'chamber''s floor surface material or finish isn''t printed in the text'}}
+      below: {src: p112-earth, value: ground, ledger: ['groundhog-basic#31']}
+      lining: {not_given: {kind: not-printed, says: 'no floor is printed; the record''s K-26 rests on no rule'}}
+    walls:
+      back:
+        faces: [back]
+        z_from: {from: platform, source: {src: f485, drawn: 'the chimney wall stands on the platform''s back end', ledger: ['groundhog-basic#101']}}
+        z_to: {not_given: {kind: not-printed, says: 'the wall up under the arch''s back end; chamber''s back wall''s top height (z_to) isn''t printed in the text'}, source: {src: f485, drawn: 'the wall up under the arch''s back end'}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'the record''s K-26 rests on p.26''s cone 10 kilns, and no
+                cone is printed for the type'}, ledger: ['groundhog-basic#33']}
+          thickness: {not_given: {kind: not-printed, says: 'the record''s 9 in rests on p.99''s climbing chamber
+                kiln wall and p.41''s straight wall, neither a groundhog''s'}, ledger: ['groundhog-basic#34']}
+      front:
+        faces: [front]
+        z_from: {from: ground-line, source: {src: f485, drawn: 'the front ring, open over the shallow firebox, stands
+              on the ground line', ledger: ['groundhog-basic#98']}}
+        z_to: {not_given: {kind: not-drawn, says: 'no front wall drawn; chamber''s front wall''s top height (z_to) isn''t shown in the drawing'}, source: {src: f485, drawn: 'no front wall drawn'}}
+        not_given: {kind: not-drawn, says: 'the arch''s front is drawn open over the shallow firebox; the kiln is
+            loaded through the firebox from the front (p.112)'}
+    holds: {status: printed, page: p.111, figure: Fig 4-85, printed: WARE PLATFORM, value: ware, ledger: ['groundhog-basic#71']}
+  arch:
+    says: the smaller half of a cylinder sliced lengthwise, laid along the kiln, springing from the floor
+    source: {src: p112, ledger: ['groundhog-basic#102']}
+    kind: roof
+    over: [chamber, firebox]
+    form: {src: p112, value: vault, ledger: ['groundhog-basic#72']}
+    profile:
+      name:
+        readings:
+        - {id: centre, src: p112, reason: 'the cylinder sliced lengthwise down the centre: a half circle', value: semicircle, ledger: ['groundhog-basic#89']}
+        - {id: off-centre, src: p112, reason: 'sliced slightly off centre, the smaller part laid down: a segment', value: circular-segment,
+          ledger: ['groundhog-basic#4']}
+        question: arch-profile
+    spans: {src: f485, value: across, ledger: ['groundhog-basic#73']}
+    springings:
+      left:
+        face: left
+        z: {from: platform, by: {src: f485, value: 0 in, ledger: ['groundhog-basic#5']}}
+        source: {src: f485, drawn: 'the arch''s left foot on the floor, no side wall', ledger: ['groundhog-basic#90']}
+      right:
+        face: right
+        z: {from: platform, by: {src: f485, value: 0 in, ledger: ['groundhog-basic#5']}}
+        source: {src: f485, drawn: 'the arch''s right foot on the floor', ledger: ['groundhog-basic#91']}
+    z_crown:
+      from: platform
+      by: {status: printed, page: p.111, figure: Fig 4-85, printed: 29-48", least: 29 in, most: 48 in, basis: printed-range,
+        measured: plumb, ledger: ['groundhog-basic#6']}
+    rise:
+      derive: {expr: c, inputs: {c: arch.z_crown.by}}
+      reason: the arch springs from the floor, so its rise is its crown's height over the floor
+      ledger: ['groundhog-basic#8']
+    lining:
+      layers:
+      - material: {status: printed, page: p.113, printed: a simple matter of laying bricks over an arch form made from
+          arch boards, reason: 'brick, its kind not printed: the record''s K-26 rests on p.26''s cone 10 kilns, and no
+            cone is printed for the type', value: brick, ledger: ['groundhog-basic#92']}
+        thickness: {not_given: {kind: not-printed, says: 'no arch thickness is printed'}, ledger: ['groundhog-basic#34']}
+      - material: {src: p112-earth, value: dirt, ledger: ['groundhog-basic#32']}
+        thickness: {not_given: {kind: not-printed, says: 'the dirt cover''s depth isn''t printed'}}
+  holds-arch:
+    says: the earth the kiln is dug into, or rock work or another bracing on the ground
+    source: {src: p112-earth, ledger: ['groundhog-basic#103']}
+    kind: restraint
+    holds: [arch]
+    by: {src: p112-earth, reason: 'the type''s first way, dug into the ground; the other, built on the ground and
+        buttressed, is the variant on-ground (P5-c1c-08)', value: earth, ledger: ['groundhog-basic#29']}
+  firebox:
+    says: the shallow full-width firebox under the arch's open front, one third of the plan
+    source: {src: p112, ledger: ['groundhog-basic#17']}
+    field_sources:
+      fires: {src: p112, ledger: ['groundhog-basic#116']}
+      within: {src: p112, ledger: ['groundhog-basic#117']}
+    kind: firebox
+    fires: [chamber]
+    role: {src: p112, value: main, ledger: ['groundhog-basic#74']}
+    lies: {status: drawing, page: p.111, figure: Fig 4-85, drawn: 'SHALLOW FIREBOX under the open front arch, inside
+        the shell, its edges running on dashed behind the arch''s leg; nothing but the platform''s riser between it
+        and the WARE PLATFORM (B4-38)', value: inside, ledger: ['groundhog-basic#18']}
+    within: chamber
+    shares: [front, left, right]
+    axis: {status: drawing, page: p.111, figure: Fig 4-85, drawn: 'the shallow firebox''s 4-6'' drawn along the kiln',
+      value: along, ledger: ['groundhog-basic#75']}
+    stoking:
+      faces:
+        not_given: {kind: not-drawn, says: 'the firebox''s mouth isn''t drawn or sized, so where its fuel goes in
+            isn''t given'}
+        ledger: ['groundhog-basic#63']
+    length:
+      readings:
+      - id: one-third
+        status: derived
+        reason: 'one third of the chamber''s printed length, the shallow firebox style''s share (p.112)'
+        derive:
+          expr: l * r
+          inputs:
+            l: chamber.length.written
+            r: {value: '1:3', status: printed, page: p.112, printed: one third firebox area, ledger: ['groundhog-basic#15']}
+        faces: not-stated
+      - {id: fig-4-85, status: printed, page: p.111, figure: Fig 4-85, printed: 4-6', reading: uncertain, least: 4 ft,
+        most: 6 ft, faces: not-stated, ledger: ['groundhog-basic#21']}
+      question: firebox-length
+    width:
+      readings:
+      - {id: full-width, status: printed, page: p.112, printed: a full-width firebox at the other end, reason: 'the
+          chamber''s printed width, its faces not stated as the chamber''s aren''t', same_as: chamber.width.written,
+        faces: not-stated, ledger: ['groundhog-basic#19']}
+      - {id: fig-4-85, status: printed, page: p.111, figure: Fig 4-85, printed: 5-10', least: 5 ft, most: 10 ft, faces: not-stated,
+        ledger: ['groundhog-basic#20']}
+      question: firebox-width
+    x_from: {from: chamber.front, source: {src: f485, drawn: 'the shallow firebox at the arch''s open front', ledger: [
+          'groundhog-basic#93']}}
+    y_centre: {from: origin, source: {src: f485, drawn: 'the full-width firebox across the whole front', ledger: ['groundhog-basic#94']}}
+    z_floor:
+      from: ground-line
+      source: {src: f485, drawn: 'the shallow firebox''s floor on the ground line, 12-18" under the platform', ledger: [
+          'groundhog-basic#95']}
+    roof:
+      form: {status: drawing, page: p.111, figure: Fig 4-85, drawn: 'SHALLOW FIREBOX drawn under the open front arch',
+        value: chamber-roof, ledger: ['groundhog-basic#76']}
+      under: arch
+      source: {src: f485, drawn: 'the one arch over the firebox and the platform', ledger: ['groundhog-basic#104']}
+    walls:
+      back:
+        faces: [back]
+        z_from: {from: firebox.floor, source: {src: f485, drawn: 'the riser from the firebox''s floor', ledger: ['groundhog-basic#105']}}
+        z_to: {from: platform, source: {src: f485, drawn: 'the riser up to the platform''s top front edge', ledger: ['groundhog-basic#106']}}
+        not_given: {kind: none, says: 'no wall: only the platform''s riser stands between the firebox and the ware
+            platform (B4-38)'}
+  door:
+    says: the loading entrance at the front, through the shallow firebox
+    source: {src: p112-loading, ledger: ['groundhog-basic#107']}
+    field_sources:
+      joins: {src: p112-loading, ledger: ['groundhog-basic#118']}
+    kind: opening
+    role: {src: p112-loading, value: door, ledger: ['groundhog-basic#77']}
+    in:
+      part: firebox
+      face: front
+      source: {src: p112-loading, ledger: ['groundhog-basic#108']}
+      field_sources:
+        face: {src: p112-loading, ledger: ['groundhog-basic#27']}
+    joins: [outside, firebox]
+    shape: {not_given: {kind: not-drawn, says: 'door''s cross-sectional shape isn''t shown in the drawing'}}
+    width: {not_given: {kind: not-drawn, says: 'the entrance isn''t drawn or sized'}}
+    height: {not_given: {kind: not-drawn, says: 'door''s height isn''t shown in the drawing'}}
+    count: {not_given: {kind: not-drawn, says: 'loaded from the front; the entrances aren''t drawn or counted'}}
+    z_point: {not_given: {kind: not-drawn, says: 'whether door''s z height reads to the centre, sill or head isn''t shown in the drawing'}}
+    y: {not_given: {kind: not-drawn, says: 'no entrance drawn in the front; door''s y position isn''t shown in the drawing'}, source: {src: f485, drawn: 'no entrance drawn in the front'}}
+    z: {not_given: {kind: not-drawn, says: 'no entrance drawn in the front; door''s z elevation isn''t shown in the drawing'}, source: {src: f485, drawn: 'no entrance drawn in the front'}}
+  exits:
+    says: six exit flues at the foot of the chimney wall, spread evenly across it
+    source: {src: f485, findings: [g3-2], ledger: ['groundhog-basic#43']}
+    field_sources:
+      joins: {src: f485, ledger: ['groundhog-basic#119']}
+    kind: opening
+    role: {src: f485, value: exit-flue, ledger: ['groundhog-basic#78']}
+    in: {part: chamber, face: back, source: {src: f485, drawn: 'the six openings in the chimney wall at the platform''s
+          back end', ledger: ['groundhog-basic#109']}}
+    joins: [chamber, chimney]
+    shape: {src: f485, value: rectangle, ledger: ['groundhog-basic#79']}
+    width: {status: scaled, page: p.111, figure: Fig 4-85, against: arch.z_crown.by, reason: 'scaled on the printed 29-48"
+        crown taken at its middle, ±25 %', least: 5 in, most: 8.5 in, faces: clear, ledger: ['groundhog-basic#44']}
+    height: {status: scaled, page: p.111, figure: Fig 4-85, against: arch.z_crown.by, reason: 'as the width', least: 6
+        in, most: 10 in, faces: clear, ledger: ['groundhog-basic#45']}
+    count: {src: f485, value: 6, ledger: ['groundhog-basic#43']}
+    z_point: {src: f485, value: foot, ledger: ['groundhog-basic#80']}
+    z: {from: platform, source: {src: f485, drawn: 'the openings drawn on the platform at the wall''s foot', ledger: ['groundhog-basic#110']}}
+    pattern:
+      type: evenly
+      axis: y
+      start: {from: chamber.right, source: {src: f485, drawn: 'the row from the wall''s right end', ledger: ['groundhog-basic#111']}}
+      end: {from: chamber.left, source: {src: f485, drawn: 'to its left end', ledger: ['groundhog-basic#112']}}
+      field_sources:
+        type: {src: f485, ledger: ['groundhog-basic#48']}
+  chimney:
+    says: the full-width chimney attached at the back, 5 to 10 ft (p.112) or 5-12' (Fig 4-85)
+    source: {src: p112, ledger: ['groundhog-basic#113']}
+    kind: chimney
+    rises_from: chamber
+    stands: {src: p112, value: full-width-back, ledger: ['groundhog-basic#35']}
+    x_centre: {not_given: {kind: not-printed, says: 'the chimney at the platform''s back end, its depth front to back the 9-30"; chimney''s x centre line isn''t printed in the text'}, source: {src: f485, drawn: 'the chimney at the platform''s back end,
+          its depth front to back the 9-30"'}}
+    y_centre: {from: origin, source: {src: f485, drawn: 'the full-width chimney across the whole back', ledger: ['groundhog-basic#114']}}
+    z_foot: {not_given: {kind: not-printed, says: 'the 5-12'' runs from the drawn base at the back, where the arch''s
+          back leg and the platform end (B4-39); no height is printed for the foot'}, source: {src: f485,
+        drawn: 'the 5-12'' between extension lines from the chimney''s top rim and from the foot of its back edge'}}
+    height:
+      readings:
+      - {id: text, status: printed, page: p.112, printed: The chimney height ranges from 5 to 10ft (152 to
+          305cm), least: 5 ft, most: 10 ft, basis: printed-range, measured: plumb, ledger: ['groundhog-basic#36']}
+      - {id: fig-4-85, status: printed, page: p.111, figure: Fig 4-85, printed: 5-12', least: 5 ft, most: 12 ft, basis: printed-range,
+        measured: plumb, ledger: ['groundhog-basic#37']}
+      question: chimney-height
+    sections:
+      flue:
+        z: {not_given: {kind: not-printed, says: 'the 9-30" across the chimney''s open top; the z elevation of chimney''s flue section isn''t printed in the text'}, source: {src: f485, drawn: 'the 9-30" across the chimney''s open top'}}
+        shape: {src: f485, value: rectangle, ledger: ['groundhog-basic#81']}
+        width: {status: inferred, evidence: [p112], reason: '"a full-width chimney": the chamber''s printed width,
+            its faces not stated as the chamber''s aren''t', same_as: chamber.width.written, faces: not-stated, ledger: ['groundhog-basic#42']}
+        depth:
+          readings:
+          - {id: inside, status: printed, page: p.111, figure: Fig 4-85, printed: 9-30", reason: 'the flue''s inside
+              depth front to back: the range decides, 9 in overall leaving no flue (the Phase 2 adversary, g3-1)', findings: [g3-1], least: 9 in, most: 30 in, basis: printed-range, faces: inside, ledger: ['groundhog-basic#39']}
+          - {id: overall, status: printed, page: p.111, figure: Fig 4-85, printed: 9-30", reason: 'as drawn, each
+              arrowhead''s base on the flue''s edge and its tip on the outer edge: an overall depth (the blind reader,
+              set 2; the adversary at zoom 24)', findings: [g3-1], least: 9 in, most: 30 in, basis: printed-range, faces: outside,
+            ledger: ['groundhog-basic#40']}
+          question: chimney-depth
+    walls:
+      all:
+        faces: [all]
+        z_from: {not_given: {kind: not-printed, says: 'the chimney drawn in outline; chimney''s surrounding walls'' start height (z_from) isn''t printed in the text'}, source: {src: f485, drawn: 'the chimney drawn in outline'}}
+        z_to: {not_given: {kind: not-printed, says: 'its walls'' top undimensioned; chimney''s surrounding walls'' top height (z_to) isn''t printed in the text'}, source: {src: f485, drawn: 'its walls'' top undimensioned'}}
+        not_given: {kind: not-printed, says: 'the chimney''s walls aren''t sized'}
+  wood:
+    says: the groundhog's wood; pp.111–112 name no fuel
+    source: {src: silent, ledger: ['groundhog-basic#115']}
+    kind: fuel
+    fuel:
+      status: inferred
+      evidence: [p77, p178, firebox]
+      reason: 'pp.111–112 name no fuel under GROUNDHOG KILN (blind round 7, B7-07); p.111''s split oak and birch are
+        La Borne''s. Fig 3-10 is captioned a wood guideline for the groundhog kiln (p.77), and p.178 counts a modified
+        groundhog among Olsen''s wood-fired kilns'
+      value: wood
+      ledger: ['groundhog-basic#54']
+    burns_in: [firebox]
+    species:
+      not_given: {kind: not-printed, says: 'the book names none; the research''s pine is the Catawba Valley''s
+          (kiln-fuelwood-by-region [U1], [U2]), one place of a type of the whole US South, not a rule the type meets'}
+      ledger: ['groundhog-basic#55']
+firing:
+  draft:
+    named: a rectangular cross-draft kiln
+    kinds: [cross]
+    source: {status: printed, page: p.112, printed: burned the ware in a rectangular cross-draft kiln – the groundhog
+        kiln, ledger: ['groundhog-basic#49']}
+  atmosphere: {not_given: {kind: not-printed, says: 'the firing atmosphere (oxidation or reduction) isn''t stated in the text'}}
+  time:
+    not_given: {kind: not-printed, says: 'no firing time is printed for the type'}
+    ledger: ['groundhog-basic#69']
+  targets:
+    chamber:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'no cone is printed for the type; the Gulgong racer''s cone 10 (p.119)
+            is another kiln''s, and the book doesn''t say they are fired alike (A6)'}
+        ledger: ['groundhog-basic#50']
+  settings:
+    chamber:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: 'the tool works it out from the design''s own chamber; no mass is
+            printed'}
+        ledger: ['groundhog-basic#62']
+  observations:
+    evenness:
+      about: [chamber, arch]
+      says: {status: printed, page: p.75, figure: Fig 3-6, printed: 'Fig. 3-6 also depicts the basic groundhog kiln
+          design. While this is an effective kiln design (see Chapter 4), nevertheless the fact remains that it
+          produces hot areas along the crown following the directional arrow, which leads to cool areas along the
+          bottom back side wall and refractory failure at the back wall.', value: 'the flame at right angles to the
+          arch, hot along the crown, cool along the bottom of the back side wall, refractory failure at the back wall',
+        ledger: ['groundhog-basic#51']}
+    p178:
+      about: [chamber, firebox, chimney]
+      says: {src: p178, value: 'fires evenly with good control unless the kiln is too long; a tremendous air supply
+          built into the firebox, and no dampers in a large chimney', ledger: ['groundhog-basic#52']}
+questions:
+  firebox-length:
+    ask: 'p.112 makes the shallow firebox one third of the plan, 4–8 ft on the printed 12–24 ft; Fig 4-85 prints 4-6''
+      along it, the 4 faint. Which does the type carry?'
+    meanwhile: 'none taken: the owner (2026-11-27, type-options): the type is an average, and either measurement works
+      singly as an option'
+    record: the owner's answers of 2026-11-27 (P5-c1c-03)
+  arch-profile:
+    ask: 'p.112 slices the cylinder "down the centre or slightly off centre": a half circle or a segment?'
+    chooses: ['arch.profile.name#centre', 'arch.profile.name#off-centre']
+    meanwhile: 'none taken: both are printed for the type, each an option (the owner''s type-options answer)'
+    record: phase5 P5-c1c-13
+  firebox-width:
+    ask: 'Fig 4-85 (p.111) prints 5-10'' between the arch''s front feet, the span over the full-width firebox; p.112
+      gives the chamber 7 to 10 ft wide and the firebox full width. Which does the type carry, for the chamber and its
+      firebox?'
+    chooses: ['chamber.width#text', 'chamber.width#fig-4-85', 'firebox.width#full-width', 'firebox.width#fig-4-85']
+    meanwhile: 'none taken: each printed range an option of the type (the owner''s type-options answer)'
+    record: the owner's copy; P5-c1c-09
+  chimney-height:
+    ask: 'p.112 gives the groundhog''s chimney "5 to 10ft (152 to 305cm)" tall; Fig 4-85 prints 5-12''. Which does
+      the type carry: the text''s 5-10 ft, the drawing''s 5-12 ft, or both as two readings?'
+    chooses: ['chimney.height#text', 'chimney.height#fig-4-85']
+    meanwhile: 'none taken: the book disagrees with itself (P5-c1c-02); each an option of the type (the owner''s
+      type-options answer)'
+    record: oq-27
+  chimney-depth:
+    ask: 'Fig 4-85 (p.111), the "9-30"" across the chimney''s open top: do its two arrowheads end on the flue''s
+      edges (an inside depth) or on the chimney''s outer edges (an overall depth)? If on the outer edges, is 9-30 in
+      still carried as the flue''s depth?'
+    read: 'Fig 4-85 at zoom 4 to 24 (the reviewer, the blind reader of set 2, the Phase 1 adjudicator, the Phase 2
+      adversary)'
+    chooses: ['chimney.sections.flue.depth#inside', 'chimney.sections.flue.depth#overall']
+    meanwhile: 'none taken: an open conflict'
+    record: oq-26
+    findings: [g3-1]
+variants:
+  dug-out:
+    says: 'the dug-out firebox style: one quarter firebox area to three quarters ware platform, the firebox about 48 in
+      deep, loaded from the chimney end; dug-out fireboxes allow shorter chimneys'
+    source: {src: p112-earth, ledger: ['groundhog-basic#26']}
+    set:
+      firebox.length:
+        status: derived
+        reason: 'one quarter of the chamber''s printed length, the dug-out style''s share (p.112)'
+        derive:
+          expr: l * r
+          inputs:
+            l: chamber.length.written
+            r: {value: '1:4', status: printed, page: p.112, printed: one quarter firebox area, ledger: ['groundhog-basic#16']}
+        faces: not-stated
+      firebox.z_floor:
+        from: ground-line
+        by: {status: owner, owner: dug-out-ground, reason: 'Fig 4-85''s "42-48" DEEP DUGOUT FIREBOX" measured from
+            the ground line at the arch''s front feet (the owner); about 54-66 in under the ware platform with the 12-18"
+            rise', least: -48 in, most: -42 in, measured: plumb, ledger: ['groundhog-basic#25']}
+      chamber.walls.front.z_from: {from: firebox.floor, source: {src: f485, drawn: 'the dashed dug-out pit under the
+            front ring, its sides down from the ground line to its floor', ledger: ['groundhog-basic#99']}}
+    drop: [door]
+    add:
+      door-chimney:
+        says: the loading entrance through the chimney
+        source: {src: p112-loading}
+        kind: opening
+        role: {src: p112-loading, value: door, ledger: ['groundhog-basic#77']}
+        in:
+          part: chimney
+          face: {not_given: {kind: not-printed, candidates: [back, left, right], says: 'loaded from the chimney; its
+                face isn''t printed'}}
+          source: {src: p112-loading}
+          field_sources:
+            part: {src: p112-loading, ledger: ['groundhog-basic#28']}
+        joins: [outside, chimney]
+        shape: {not_given: {kind: not-drawn, says: 'door chimney''s cross-sectional shape isn''t shown in the drawing'}}
+        width: {not_given: {kind: not-drawn, says: 'door chimney''s width isn''t shown in the drawing'}}
+        height: {not_given: {kind: not-drawn, says: 'door chimney''s height isn''t shown in the drawing'}}
+        count: {not_given: {kind: not-drawn, says: 'the count of door chimney isn''t shown in the drawing'}}
+        z_point: {not_given: {kind: not-drawn, says: 'whether door chimney''s z height reads to the centre, sill or head isn''t shown in the drawing'}}
+        z: {not_given: {kind: not-drawn, says: 'no entrance drawn in the chimney; door chimney''s z elevation isn''t shown in the drawing'}, source: {src: f485, drawn: 'no entrance drawn in the chimney'}}
+  on-ground:
+    says: 'built on the ground and buttressed with rock work or another bracing (p.112): no dirt cover, which the book
+      ties to the dug-in way'
+    source: {src: p112-earth, ledger: ['groundhog-basic#30']}
+    set:
+      holds-arch.by: {src: p112-earth, value: buttresses, ledger: ['groundhog-basic#30']}
+      arch.lining.layers:
+      - material: {status: printed, page: p.113, printed: a simple matter of laying bricks over an arch form made from
+          arch boards, value: brick, ledger: ['groundhog-basic#92']}
+        thickness: {not_given: {kind: not-printed, says: 'no arch thickness is printed'}, ledger: ['groundhog-basic#34']}
+  salt-glazed:
+    says: 'salt-glazed: p.112''s potters "used slip glazes and/or salt-glazing methods"; the base design the slip
+      glazes'
+    source: {src: p112-ware, ledger: ['groundhog-basic#96']}
+    set:
+      firing.additions:
+        salt:
+          what: {src: p112-ware, value: salt, ledger: ['groundhog-basic#96']}
+          through: {not_given: {kind: not-printed, says: 'how the salt goes in isn''t printed for the type'}}
+          source: {src: p112-ware, ledger: ['groundhog-basic#96']}
+gaps:
+- what: the firebox's air intakes
+  role: air-inlet
+  kind: not-drawn
+  says: p.178 prints a tremendous air supply built into the firebox, unsized and undrawn
+  source: {src: p178, ledger: ['groundhog-basic#64']}
+- what: a grate
+  kind: not-printed
+  says: none is printed for the type
+  source: {src: silent, ledger: ['groundhog-basic#65']}
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  source: {src: f485, ledger: ['groundhog-basic#67']}
+- what: a damper
+  kind: none
+  says: 'p.178: "the lack of dampers in a large chimney"'
+  source: {src: p178, ledger: ['groundhog-basic#68']}
+- what: the wood per firing
+  kind: not-printed
+  source: {src: silent, ledger: ['groundhog-basic#70']}
+not_modelled:
+- fact: 'the type''s ranges are the book''s print and a family''s spread at once'
+  why: 'a band''s basis is one word: the type''s printed ranges are entered printed-range, the design itself a type
+    (reference.is)'
+  limit: format
+  probe: values.Basis is one word
+  source: {src: p112, ledger: ['groundhog-basic#2']}
+- fact: 'the record''s middles: the crown 38½ in, the width 8½ ft, the length 18 ft, the platform 12 ft and the
+    firebox 6 ft (thirds of 18 ft), the riser 15 in, the chimney 7½ ft and its depth 19½ in'
+  why: 'a point chosen inside a printed range (its middle) is no rule (R4-1): each value is its band, its nominal
+    not given'
+  limit: none
+  source: {src: p112, ledger: ['groundhog-basic#7', 'groundhog-basic#10', 'groundhog-basic#12', 'groundhog-basic#14',
+      'groundhog-basic#22', 'groundhog-basic#24', 'groundhog-basic#38', 'groundhog-basic#41']}
+- fact: 'the six exits used at 7 × 7½ in, three courses, the scaled sizes rounded to the brick'
+  why: 'a size chosen inside the scaled band is no rule (R4-1): the exits are their scaled band'
+  limit: none
+  source: {src: f485, ledger: ['groundhog-basic#46', 'groundhog-basic#47']}
+- fact: 'a groundhog''s firebox about 4 to 1 to its chimney: Fig 3-10''s 36 × 60 in firebox (2160 sq in) and 9 × 60
+    in full-width chimney (540 sq in)'
+  why: 'a rule between two areas has no field'
+  limit: format
+  source: {status: printed, page: p.77, figure: Fig 3-10, printed: '(firebox-to-chimney ratio) [...] The groundhog
+      kiln uses, approximately, a 4-to-1 ratio (Fig. 3-10)', ledger: ['groundhog-basic#66']}
+- fact: 'p.119''s steps to reduce (cut the front air, passive air dampers, dampers at the chimney top, air only from
+    under the grate)'
+  why: 'the advice is for Olsen''s Gulgong racer ("As with most kilns I design"), not the traditional type, which
+    draws no passive damper or grate'
+  limit: none
+  source: {status: printed, page: p.119, printed: As with most kilns I design, ledger: ['groundhog-basic#53']}
+- fact: 'the ware stoneware (p.112: "began making stoneware pottery")'
+  why: 'a chamber''s holds names ware, not its body'
+  limit: format
+  source: {src: p112-ware, ledger: ['groundhog-basic#97']}
+- fact: 'the arch''s springings step at the riser: over the shallow firebox they stand on its floor (the ground line),
+    over the platform on the platform (Fig 4-85)'
+  why: 'a roof''s stations run straight between them, so a step at the riser can''t be written; the springings stay
+    on the platform and the arch is open over the firebox''s 12-18 in'
+  limit: format
+  source: {src: f485, ledger: ['groundhog-basic#5']}
+- fact: 'the wood''s moisture as fired (10.2–25 %, wet basis), its net heating value oven-dry (17.5–19.88 MJ/kg) and
+    its carbon, hydrogen, oxygen and ash on the dry basis'
+  why: 'research values, not the book''s: properties nobody states come from a fuel library entry, cited, never
+    copied into the design (B1); no library entry for this wood is cited yet'
+  limit: none
+  source: {status: assumed, rule: {key: fuel-research, meets: 'the groundhog''s wood as fired in the US South''s
+        groundhog country, Georgia and North Carolina', on: [wood]}, ledger: ['groundhog-basic#56', 'groundhog-basic#57', 'groundhog-basic#58',
+      'groundhog-basic#59', 'groundhog-basic#60', 'groundhog-basic#61']}

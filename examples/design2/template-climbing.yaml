@@ -1,0 +1,339 @@
+# The climbing kiln template: the Kyoto climbing chamber kiln, the type (Olsen, The Kiln Book, 4th ed.,
+# pp.89–94, Figs 4-22, 4-27, 4-28, 4-31 to 4-34; p.205, Fig 8-16), as the reference design
+# kyoto-climbing enters it, each value taken from it with its source (follows), and the values each
+# user sets marked as inputs. The ten settings are written whole, the reference's with a ware ratio
+# added to each (follows takes the firing field by field). Entered in Phase 4 (2026-11-24) from its
+# fact ledger, ledgers/c4/template-climbing.tsv. Comments are pointers only; the record is the data.
+schema: 2
+name: Climbing chamber kiln, Kyoto type (template)
+mode: user
+follows: kyoto-climbing
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+sources:
+  ware-ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+      from 0 up, 7 by default from the author''s typical 6–8'}
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'how long each user fires the ten chambers is theirs to choose; the template gives no
+        starting time', owner: firing-choice}
+    ledger: ['template-climbing#44']
+  settings:
+    chamber-1:
+      chamber: chamber-1
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#98
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-2:
+      chamber: chamber-2
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#99
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-3:
+      chamber: chamber-3
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#99
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-4:
+      chamber: chamber-4
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#99
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-5:
+      chamber: chamber-5
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#99
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-6:
+      chamber: chamber-6
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#99
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-7:
+      chamber: chamber-7
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#99
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-8:
+      chamber: chamber-8
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#99
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-9:
+      chamber: chamber-9
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#99
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+    chamber-10:
+      chamber: chamber-10
+      says:
+        src: p93-halves
+        value: the upper half (nibon) the main stacking, also fired by the takaguchi; the lower half (ne) through
+          the stoke hole between the saggar settings
+        ledger:
+        - kyoto-climbing#40
+      clearances:
+        front:
+          src: p205-space
+          reason: between the setting and the front wall, the full height of the stacking
+          least: 9 in
+          ledger:
+          - kyoto-climbing#42
+      mass:
+        not_given:
+          kind: not-printed
+          says: the setting's mass isn't given; the record's band rests on a volume an engine traced, never an input
+        ledger:
+        - kyoto-climbing#100
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-climbing#43
+site:
+  coldest:
+    input: optional
+    not_given: {kind: optional, says: 'the coldest day the user fires on, the site''s own'}
+    ledger: ['template-climbing#45']
+  wood_price:
+    input: required
+    not_given: {kind: undecided, says: 'the price the user pays for wood, with no default'}
+    ledger: ['template-climbing#46']
+  wood:
+    species:
+      input: optional
+      not_given: {kind: optional, says: 'the wood the user burns; the reference''s split pine is Kyoto''s, from its region'}
+      ledger: ['template-climbing#47']
+    moisture:
+      input: optional
+      not_given: {kind: optional, says: 'how wet the user''s wood is as fired, theirs to give'}
+      ledger: ['template-climbing#48']
+    heating_value:
+      input: optional
+      not_given: {kind: optional, says: 'the heating value of the user''s own wood, with no default'}
+      ledger: ['template-climbing#49']
+    firebox_efficiency:
+      input: optional
+      not_given: {kind: optional, says: 'the share of the wood''s heat the user''s fireboxes deliver, with no default'}
+      ledger: ['template-climbing#50']

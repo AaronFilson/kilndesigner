@@ -1,0 +1,1672 @@
+# Conrad Calimpong's teardrop kiln (Olsen, The Kiln Book, 4th ed., pp.124–125, Figs 4-140 to 4-147), in the
+# design format of ADR 0018, revision 4: entered in Phase 4 from its fact ledger (ledgers/c1/conrad-teardrop.tsv),
+# each value citing its row. The plan is an outline of segments (B0.4), the long section the roof's stations.
+# Comments are pointers only; the record is the data.
+schema: 2
+name: Conrad's teardrop kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.124–125
+  figures: [Fig 4-140, Fig 4-141, Fig 4-142, Fig 4-143, Fig 4-144, Fig 4-145, Fig 4-146, Fig 4-147]
+  kiln: conrad-teardrop
+  built:
+    readings:
+    - id: p124
+      status: printed
+      page: p.124
+      printed: Back in 1985 Conrad Colimpong came down to my pottery
+      value: Conrad Colimpong
+      ledger: ['conrad-teardrop#134']
+    - id: p116
+      status: printed
+      page: p.116
+      printed: 'Fig. 4-110: Frederick Olsen in front of his kiln. Photo: Conrad Calimpong.'
+      value: Conrad Calimpong
+      ledger: ['conrad-teardrop#135']
+    question: builder
+answers:
+  inputs-s3: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking. 
+      They aren't left open.}
+  exit-width:
+    record: the owner's answers of 2026-11-27 (oq-16, P5-c1c-57)
+    date: '2026-11-27'
+    words: 12" for width of exit to chimney (read in the printed copy)
+  slot:
+    record: the owner's answers of 2026-11-27, updated 2026-11-28 (oq-15, P5-c1c-66)
+    date: '2026-11-28'
+    words: "the owner's second, straight-on photo of p.124: the column outside the chimney, floor up, 16\", 24\" stacked
+      on it, 33\", then the 10' chimney run"
+frame:
+  origin: On the plan's axis (y = 0), at the front wall's inside face, the stoke hole's wall (x = 0), at the floor 
+    line of the long section (z = 0).
+  zero: {x: front-wall, y: centre-line, z: floor}
+  front: 'The front wall with the stoke hole, the grate area behind it inside the teardrop; the gases run under the dome
+    to the neck and out under the 13" block into the chimney at the neck''s end.'
+  front_is: firing-end
+rules:
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile
+      range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s
+      outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either
+      class; its moisture by its place''s driest month'
+sources:
+  d140:
+    status: printed
+    page: p.124
+    figure: Fig 4-140
+    printed: ALL DIMENSIONS ARE INTERIOR MEASUREMENTS
+  plan:
+    status: drawing
+    page: p.124
+    figure: Fig 4-140
+    drawn: 'the floor plan''s outline: the straight 39" front, the sides bulging out to the widest point and curving
+      in to the 48", a reverse curve through the 16" into the 12" neck, the neck straight to the back line; the plan
+      symmetric about its axis'
+  section:
+    status: drawing
+    page: p.124
+    figure: Fig 4-140
+    drawn: 'the long section: the roof line rising from the 35½" front wall in a convex curve to its crown about a third
+      of the way back, falling through the 35" to the 13" block''s top at the back line'
+  elevation:
+    status: drawing
+    page: p.124
+    figure: Fig 4-140
+    drawn: 'the long section''s openings and the chimney: the KILN DOOR hatched from the floor line, the exit under the
+      13" block at the back line, the chimney behind the 8" block, its walls drawn from the floor line up'
+  photos:
+    status: drawing
+    page: p.125
+    figure: Figs 4-143 to 4-146
+    drawn: 'the walls laid in light, smooth-faced bricks in stretcher courses, the side walls two bricks thick, their
+      top courses stepped and slanted inward to take the cast dome'
+  f147:
+    status: drawing
+    page: p.125
+    figure: Fig 4-147
+    drawn: 'the finished kiln''s front: a framed opening high up, the dark stoke hole in the middle, and at the foot,
+      down a sunken walkway, the ash-pit air supply inside a broad rough arch'
+  p124-stacking:
+    status: printed
+    page: p.124
+    printed: It is side-loaded and has stacking ar[eas on] each side of the firebox grate area.
+  p124-chimney:
+    status: printed
+    page: p.124
+    printed: For me it is an interesting kiln be[cause of] the size of the chimney (only 9 x 9in./23 x 23cm square)
+      and how well it [fires]
+  c144:
+    status: printed
+    page: p.124
+    figure: Fig 4-144
+    printed: Shaping of the dirt for the dome and laying double side walls.
+  c145:
+    status: printed
+    page: p.124
+    figure: Fig 4-145
+    printed: Buttressing of the kiln with stones and concrete.
+  c146:
+    status: printed
+    page: p.124
+    figure: Fig 4-146
+    printed: Casting the dome form. However notice the thickness – it was too thin and had to be thickened by 
+      adding more castable over the top.
+  c147:
+    status: printed
+    page: p.124
+    figure: Fig 4-147
+    printed: Front of kiln showing the stoke hole and the ash-pit air supply.
+datums:
+  front-wall:
+    axis: x
+    is: the front wall's inside face, where the 9'9" starts
+    at: origin
+    source:
+      ledger: ['conrad-teardrop#217']
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the 9'9" drawn from the front wall's inside face in the long section; the plan's straight front
+  back-line:
+    axis: x
+    is: the back line, the neck's end, where the 8" block starts
+    at:
+      from: front-wall
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 9'9"
+        value: 117 in
+        ledger: ['conrad-teardrop#4']
+    source: {src: plan, ledger: [conrad-teardrop#227]}
+  widest:
+    axis: x
+    is: the plan's widest point, the 51½" station
+    at:
+      from: front-wall
+      by:
+        status: scaled
+        page: p.124
+        figure: Fig 4-140
+        against: at-48.at.by
+        spread: 286 px behind the front wall at 7.7 px/in (37.0 in); 38.3 in on the plan's 33" at zoom 4
+        least: 36 in
+        most: 39 in
+        ledger: [conrad-teardrop#7]
+    source: {src: plan, ledger: [conrad-teardrop#228]}
+  at-48:
+    axis: x
+    is: the 48" station, 33 in behind the widest point
+    at:
+      from: widest
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 33" (from the 51½" to the 48")
+        value: 33 in
+        ledger: ['conrad-teardrop#9']
+    source: {src: plan, ledger: [conrad-teardrop#229]}
+  neck:
+    axis: x
+    is: the 12" station, on the section's back line (the plan and section share their x)
+    at:
+      from: back-line
+      by:
+        status: drawing
+        page: p.124
+        figure: Fig 4-140
+        drawn: the plan's 12" station drawn over the section's back line (both on the 33" at 7.7 px/in)
+        value: 0 in
+        ledger: [conrad-teardrop#211]
+    source: {src: plan, ledger: [conrad-teardrop#230]}
+  neck-start:
+    axis: x
+    is: the 16" station, where the neck starts, 12 in before the 12" station
+    at:
+      from: neck
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 12" (from the 16" to the 12")
+        value: -12 in
+        ledger: ['conrad-teardrop#142']
+    source: {src: plan, ledger: [conrad-teardrop#231]}
+  door-jamb:
+    axis: x
+    is: the door's far jamb, the one toward the chimney
+    at:
+      from: back-line
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 48" (from the KILN DOOR to the back line)
+        value: -48 in
+        ledger: ['conrad-teardrop#86']
+    source: {src: elevation, ledger: [conrad-teardrop#232]}
+  chimney-front:
+    axis: x
+    is: the chimney's front inside face, on the block's back, the foot's and the upper flue's
+    at:
+      from: block.back
+      by:
+        status: drawing
+        page: p.124
+        figure: Fig 4-140
+        drawn: the chimney's front wall drawn as one straight line up from the 8" block's back, past the jog
+        value: 0 in
+        ledger: ['conrad-teardrop#103']
+    source: {src: elevation, ledger: [conrad-teardrop#233]}
+  centre-line:
+    axis: y
+    is: the plan's axis, the grate and the chimney on it
+    at: origin
+    source:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the plan drawn symmetric about its long axis, the GRATE on it
+      ledger: ['conrad-teardrop#13']
+  front-left:
+    axis: y
+    is: the front wall's left end, the side wall's inside face there
+    at:
+      from: centre-line
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: {value: 39 in, status: printed, page: p.124, figure: Fig 4-140, printed: '39"', ledger: [
+                  conrad-teardrop#5]}
+        ledger: ['conrad-teardrop#20']
+    source: {src: plan, ledger: [conrad-teardrop#234]}
+  front-right:
+    axis: y
+    is: the front wall's right end, 39 in from its left
+    at:
+      from: front-left
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: '39" (across the front)'
+        value: -39 in
+        ledger: ['conrad-teardrop#5']
+    source: {src: plan, ledger: [conrad-teardrop#235]}
+  widest-left:
+    axis: y
+    is: the left side wall's inside face at the widest point
+    at:
+      from: centre-line
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: {value: 51.5 in, status: printed, page: p.124, figure: Fig 4-140, printed: 51½" (the ½ faint), 
+                reading: uncertain, ledger: [conrad-teardrop#6]}
+        ledger: ['conrad-teardrop#21']
+    source: {src: plan, ledger: [conrad-teardrop#236]}
+  widest-right:
+    axis: y
+    is: the right side wall's inside face at the widest point
+    at:
+      from: widest-left
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 51½" (the ½ faint)
+        reading: uncertain
+        value: -51.5 in
+        ledger: ['conrad-teardrop#6']
+    source: {src: plan, ledger: [conrad-teardrop#237]}
+  s48-left:
+    axis: y
+    is: the left side wall's inside face at the 48" station
+    at:
+      from: centre-line
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: {value: 48 in, status: printed, page: p.124, figure: Fig 4-140, printed: '48"', ledger: [
+                  conrad-teardrop#8]}
+    source: {src: plan, ledger: [conrad-teardrop#238]}
+  s48-right:
+    axis: y
+    is: the right side wall's inside face at the 48" station
+    at:
+      from: s48-left
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: '48" (across the plan)'
+        value: -48 in
+        ledger: ['conrad-teardrop#8']
+    source: {src: plan, ledger: [conrad-teardrop#239]}
+  ns-left:
+    axis: y
+    is: the left side at the neck's start, the 16" station
+    at:
+      from: centre-line
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: {value: 16 in, status: printed, page: p.124, figure: Fig 4-140, printed: '16"', ledger: [
+                  conrad-teardrop#10]}
+    source: {src: plan, ledger: [conrad-teardrop#240]}
+  ns-right:
+    axis: y
+    is: the right side at the neck's start
+    at:
+      from: ns-left
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: '16" (the neck''s start)'
+        value: -16 in
+        ledger: ['conrad-teardrop#10']
+    source: {src: plan, ledger: [conrad-teardrop#241]}
+  neck-left:
+    axis: y
+    is: the neck's left side at the 12" station
+    at:
+      from: centre-line
+      by:
+        derive:
+          expr: w / 2
+          inputs:
+            w: {value: 12 in, status: printed, page: p.124, figure: Fig 4-140, printed: '12"', ledger: [
+                  conrad-teardrop#11]}
+        ledger: ['conrad-teardrop#22']
+    source: {src: plan, ledger: [conrad-teardrop#242]}
+  neck-right:
+    axis: y
+    is: the neck's right side at the 12" station
+    at:
+      from: neck-left
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: '12" (the neck)'
+        value: -12 in
+        ledger: ['conrad-teardrop#11']
+    source: {src: plan, ledger: [conrad-teardrop#243]}
+  floor:
+    axis: z
+    is: the floor line of the long section, the grate's level and the ash pit's top
+    at: origin
+    source:
+      ledger: ['conrad-teardrop#218']
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the floor line drawn level under the long section, the 12" ash pit below it and every height above it
+  exit-head:
+    axis: z
+    is: the exit's head, the 13" block's underside
+    at:
+      from: floor
+      by:
+        derive:
+          expr: h
+          inputs: {h: exit.height}
+          rule: the block's underside is the exit's head, 12" over the floor
+    source: {src: elevation, ledger: [conrad-teardrop#244]}
+  block-top:
+    axis: z
+    is: the 13" block's top, where the roof line comes down at the back line
+    at:
+      from: exit-head
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 13"
+        value: 13 in
+        ledger: ['conrad-teardrop#94']
+    source: {src: elevation, ledger: [conrad-teardrop#245]}
+  jog:
+    axis: z
+    is: the jog in the chimney's back wall, the outer column's tick
+    at:
+      from: floor
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 24" (the outer column, from the floor to the jog)
+        findings: [g3-25]
+        value: 24 in
+        ledger: ['conrad-teardrop#102']
+    source: {src: elevation, ledger: [conrad-teardrop#246]}
+  slot:
+    axis: z
+    is: the damper slot, the bar through the chimney's wall
+    at:
+      from: floor
+      by:
+        derive:
+          expr: a + b
+          inputs:
+            a:
+              value: 16 in
+              status: printed
+              page: p.124
+              figure: Fig 4-140
+              printed: 16" (the column outside the chimney, from the floor)
+              ledger: [conrad-teardrop#213]
+            b:
+              value: 24 in
+              status: printed
+              page: p.124
+              figure: Fig 4-140
+              printed: 24" (stacked on the 16")
+              ledger: [conrad-teardrop#214]
+          rule: "the column's 16\" and 24\" end to end from the floor: 40 in, at the dashed damper slot, which scales
+            about 42 in up; the 33\" is the next measure up, toward the 10' run"
+        ledger: [conrad-teardrop#108]
+    source: {src: elevation, ledger: [conrad-teardrop#247]}
+parts:
+  chamber:
+    says: one chamber in a teardrop plan under one cast dome, the grate area at its front with the ware stacked 
+      each side of it, its neck running to the chimney
+    source:
+      status: printed
+      page: p.124
+      printed: chamber kiln in a teardrop shape
+      ledger: ['conrad-teardrop#143']
+    kind: chamber
+    plan:
+      status: printed
+      page: p.124
+      printed: a teardrop shape
+      value: outline
+      ledger: ['conrad-teardrop#14']
+    outline:
+      front:
+        shape: {src: plan, value: straight, ledger: ['conrad-teardrop#136']}
+        x_from: {from: front-wall, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: front-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: front-wall, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: front-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+      left-bulge:
+        shape: {src: plan, value: arc, ledger: ['conrad-teardrop#137']}
+        x_from: {from: front-wall, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: front-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: widest, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: widest-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        radius:
+          not_given: {kind: not-printed, says: 'no radius is printed; the record''s 145 in is a fit to the printed widths,
+              no rule, and it puts the widest point 17 in back, where the plan draws it about 37'}
+          ledger: ['conrad-teardrop#18']
+        bows: {src: plan, value: out, ledger: ['conrad-teardrop#15']}
+      left-shoulder:
+        shape: {src: plan, value: arc, ledger: ['conrad-teardrop#138']}
+        x_from: {from: widest, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: widest-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: at-48, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: s48-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        radius:
+          not_given: {kind: not-printed, says: no radius is printed for the side's curve in to the 48"}
+          ledger: ['conrad-teardrop#18']
+        bows: {src: plan, value: out, ledger: ['conrad-teardrop#16']}
+      left-reverse:
+        shape: {src: plan, value: arc, ledger: ['conrad-teardrop#139']}
+        x_from: {from: at-48, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: s48-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: neck-start, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: ns-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        radius:
+          not_given: {kind: not-printed, says: 'no radius is printed; the record''s 32 in is a fit to the printed widths,
+              no rule'}
+          ledger: ['conrad-teardrop#19']
+        bows: {src: plan, value: in, ledger: ['conrad-teardrop#17']}
+      left-neck-in:
+        shape: {src: plan, value: arc, ledger: ['conrad-teardrop#139']}
+        x_from: {from: neck-start, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: ns-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: neck, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: neck-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        radius:
+          not_given: {kind: not-printed, says: 'no radius is printed for the reverse curve''s run from the 16" to the
+              12"'}
+          ledger: ['conrad-teardrop#19']
+        bows: {src: plan, value: in, ledger: ['conrad-teardrop#17']}
+      back:
+        shape: {src: plan, value: straight, ledger: ['conrad-teardrop#141']}
+        x_from: {from: back-line, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: neck-left, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: back-line, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: neck-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+      right-neck-in:
+        shape: {src: plan, value: arc, ledger: ['conrad-teardrop#139']}
+        x_from: {from: neck, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: neck-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: neck-start, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: ns-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        radius:
+          not_given: {kind: not-printed, says: no radius is printed for the reverse curve on the right}
+          ledger: ['conrad-teardrop#19']
+        bows: {src: plan, value: in, ledger: ['conrad-teardrop#17']}
+      right-reverse:
+        shape: {src: plan, value: arc, ledger: ['conrad-teardrop#139']}
+        x_from: {from: neck-start, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: ns-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: at-48, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: s48-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        radius:
+          not_given: {kind: not-printed, says: no radius is printed for the right side's reverse curve}
+          ledger: ['conrad-teardrop#19']
+        bows: {src: plan, value: in, ledger: ['conrad-teardrop#17']}
+      right-shoulder:
+        shape: {src: plan, value: arc, ledger: ['conrad-teardrop#138']}
+        x_from: {from: at-48, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: s48-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: widest, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: widest-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        radius:
+          not_given: {kind: not-printed, says: no radius is printed for the right side's curve in to the 48"}
+          ledger: ['conrad-teardrop#18']
+        bows: {src: plan, value: out, ledger: ['conrad-teardrop#16']}
+      right-bulge:
+        shape: {src: plan, value: arc, ledger: ['conrad-teardrop#137']}
+        x_from: {from: widest, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_from: {from: widest-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        x_to: {from: front-wall, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        y_to: {from: front-right, source: {src: plan, ledger: ['conrad-teardrop#190']}}
+        radius:
+          not_given: {kind: not-printed, says: no radius is printed for the right side's bulge}
+          ledger: ['conrad-teardrop#18']
+        bows: {src: plan, value: out, ledger: ['conrad-teardrop#15']}
+    floor:
+      stretches:
+        floor:
+          z: floor
+          z_end: floor
+          says: the floor line, level from the front wall to the back line
+          source: {src: section, ledger: ['conrad-teardrop#24']}
+      surface:
+        not_given: {kind: not-drawn, says: the floor's surface isn't drawn or described}
+      below:
+        not_given: {kind: not-printed, says: 'what lies under the floor isn''t said; Fig 4-141 shows the floor built
+            from the chimney''s foundation'}
+        ledger: ['conrad-teardrop#25']
+      lining:
+        not_given:
+          kind: not-printed
+          says: the floor's brick and thickness aren't printed
+          ledger: ['conrad-teardrop#26']
+    walls:
+      sides:
+        faces: [left, right]
+        field_sources:
+          faces: {src: c144, ledger: ['conrad-teardrop#30']}
+        z_from:
+          from: floor
+          source: {ledger: ['conrad-teardrop#191'], src: photos}
+        z_to:
+          not_given: {kind: not-printed, says: 'the side walls'' height under the dome isn''t printed; the record''s
+              35 in has no basis'}
+          source: {src: photos}
+        layers:
+        - material:
+            status: inferred
+            evidence: [photos]
+            reason: 'no page names the brick: the photos show light, smooth-faced bricks laid in stretcher courses, the
+              look of insulating brick'
+            value: insulating brick
+            ledger: ['conrad-teardrop#28']
+          library:
+            not_given:
+              kind: not-printed
+              says: 'p.58 takes a 2500 or a 2600 IFB for the bricks under a cast dome; which, it doesn''t say, and the
+                record''s K-26 chooses one'
+            ledger: ['conrad-teardrop#31']
+          thickness:
+            not_given:
+              kind: not-printed
+              says: 'not printed; the record''s 4½ in a course has no page for these bricks'' size'
+            ledger: ['conrad-teardrop#32']
+          construction: {src: photos, value: stretchers, ledger: ['conrad-teardrop#29']}
+        - material:
+            status: inferred
+            evidence: [photos]
+            reason: 'the second course of the double side walls, laid as the first'
+            value: insulating brick
+            ledger: ['conrad-teardrop#28']
+          library:
+            not_given:
+              kind: not-printed
+              says: the outer course's brick isn't named either
+            ledger: ['conrad-teardrop#31']
+          thickness:
+            not_given:
+              kind: not-printed
+              says: the outer course's thickness isn't printed
+            ledger: ['conrad-teardrop#32']
+          construction: {src: photos, value: stretchers, ledger: ['conrad-teardrop#29']}
+      ends:
+        faces: [front, back]
+        z_from:
+          not_given: {kind: not-printed, says: the front wall's and the neck's end walls aren't detailed}
+          source: {src: photos}
+        z_to:
+          not_given: {kind: not-printed, says: their tops aren't given apart from the roof line}
+          source: {src: photos}
+        not_given:
+          kind: not-printed
+          says: 'the front wall (with the stoke hole) and the neck''s end are drawn, but their brick and thickness aren''t
+            printed'
+    holds:
+      src: p124-stacking
+      value: ware-and-fire
+      ledger: ['conrad-teardrop#27']
+  roof:
+    says: one cast dome over the whole teardrop and its grate area, its crown about a third of the way back
+    source:
+      src: c146
+      ledger: ['conrad-teardrop#144']
+    kind: roof
+    over: [chamber, firebox]
+    field_sources:
+      over: {src: section, ledger: ['conrad-teardrop#145']}
+    form:
+      status: printed
+      page: p.124
+      figure: Figs 4-144, 4-146
+      printed: 'the dome (Fig 4-144: Shaping of the dirt for the dome; Fig 4-146: Casting the dome form.)'
+      value: dome
+      ledger: ['conrad-teardrop#34']
+    profile:
+      name:
+        not_given: {kind: not-drawn, says: 'only the long section is drawn: the dome''s curve across, from the side walls
+            up to the crown line, isn''t'}
+        ledger: ['conrad-teardrop#44']
+    springings:
+      left:
+        face: left
+        z:
+          not_given:
+            kind: not-printed
+            says: 'where the dome springs from the left wall isn''t printed; the record''s 35 in springline has no basis'
+            ledger: ['conrad-teardrop#38']
+          source: {src: photos}
+        skewback: {src: photos, value: top courses stepped and slanted inward, ledger: ['conrad-teardrop#33']}
+        source: {src: photos, ledger: ['conrad-teardrop#219']}
+      right:
+        face: right
+        z:
+          not_given: {kind: not-printed, says: where the dome springs from the right wall isn't printed}
+          source: {src: photos}
+        skewback: {src: photos, value: top courses stepped and slanted inward, ledger: ['conrad-teardrop#33']}
+        source: {src: photos, ledger: ['conrad-teardrop#220']}
+    stations:
+      front:
+        x: {from: front-wall, source: {ledger: ['conrad-teardrop#192'], src: section}}
+        z_crown:
+          from: floor
+          by:
+            status: printed
+            page: p.124
+            figure: Fig 4-140
+            printed: 35½" (the ½ faint)
+            reading: uncertain
+            value: 35.5 in
+            ledger: ['conrad-teardrop#35']
+        curve: {src: section, value: convex, ledger: ['conrad-teardrop#43']}
+        radius:
+          not_given: {kind: not-printed, says: the crown line's curve to the crown isn't sized}
+      crown:
+        x:
+          from: front-wall
+          by:
+            status: scaled
+            page: p.124
+            figure: Fig 4-140
+            against: back-line
+            spread: '±4 in: the crown line flat within a line''s width from 50 to 58 in on the 9''9" (10.77 px/in)'
+            least: 49 in
+            most: 57 in
+            basis: scaled-spread
+            ledger: ['conrad-teardrop#41']
+        z_crown:
+          from: floor
+          by:
+            status: scaled
+            page: p.124
+            figure: Fig 4-140
+            against: [door.height]
+            spread: 'the three printed heights (the 37" door, the 35" and the 35½") scale it 44.4–46.6 in; ±2 in'
+            least: 43 in
+            most: 47 in
+            basis: scaled-spread
+            ledger: ['conrad-teardrop#39']
+        rise:
+          not_given:
+            kind: not-printed
+            says: 'the rise over a springline: the record''s 35 in springline has no basis, so the rise over it isn''t
+              given; the crown''s own height stands'
+          ledger: ['conrad-teardrop#40']
+        curve: {src: section, value: convex, ledger: ['conrad-teardrop#43']}
+        radius:
+          not_given: {kind: not-printed, says: the crown line's curve down to the 35" isn't sized}
+      near-back:
+        x:
+          from: back-line
+          by:
+            status: printed
+            page: p.124
+            figure: Fig 4-140
+            printed: 24" (from the 35" to the back line)
+            value: -24 in
+            ledger: ['conrad-teardrop#37']
+        z_crown:
+          from: floor
+          by:
+            status: printed
+            page: p.124
+            figure: Fig 4-140
+            printed: 35"
+            value: 35 in
+            ledger: ['conrad-teardrop#36']
+        curve: {src: section, value: convex, ledger: ['conrad-teardrop#43']}
+        radius:
+          not_given: {kind: not-printed, says: the roof line's fall to the block isn't sized}
+      back:
+        x: {from: back-line, source: {ledger: ['conrad-teardrop#193'], src: section}}
+        z_crown:
+          from: block-top
+          source:
+            status: drawing
+            page: p.124
+            figure: Fig 4-140
+            drawn: the roof line drawn down to the 13" block's top at the back line, 12" and 13" over the floor
+            ledger: ['conrad-teardrop#42']
+    lining:
+      layers:
+      - material: {src: c146, value: castable, ledger: ['conrad-teardrop#45']}
+        library:
+          not_given:
+            kind: not-printed
+            says: 'which castable isn''t printed; p.58 names Kast-o-lite 2600 LI PLUS only as an example (a castable
+              like it), no rule for this dome'
+          ledger: ['conrad-teardrop#46', 'conrad-teardrop#47']
+        thickness:
+          not_given:
+            kind: not-scalable
+            says: 'over the crown it can''t be seen; the finished dome shows only at its front edge, after it was thickened'
+          varies:
+            along: x
+            stations:
+              front-edge:
+                at: {from: front-wall, source: {ledger: ['conrad-teardrop#194'], src: f147}}
+                value:
+                  status: scaled
+                  page: p.125
+                  figure: Fig 4-147
+                  against: stoke-hole.height
+                  spread: '±1½ in: the shell''s front edge 70–80 px thick at 13.3 px/in, rough, partly blackened, seen
+                    a little from above'
+                  least: 4 in
+                  most: 7 in
+                  basis: scaled-spread
+                  ledger: ['conrad-teardrop#48']
+        construction: {src: c146, value: cast, ledger: ['conrad-teardrop#146']}
+  firebox:
+    says: the grate area at the front, inside the teardrop's front wall, the ware stacked each side of it; the ash 
+      pit under it, its air supply at the foot of the front
+    source:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: one GRATE drawn at the front of the plan, on its axis, the ASH PIT under it in the long section
+      ledger: ['conrad-teardrop#52', 'conrad-teardrop#147']
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires: {src: p124-stacking, ledger: ['conrad-teardrop#148']}
+      within: {src: plan, ledger: ['conrad-teardrop#149']}
+    role:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the one GRATE the plan draws, the kiln's only fire
+      value: main
+      ledger: ['conrad-teardrop#189']
+    lies:
+      src: p124-stacking
+      findings: [g3-26]
+      value: inside
+      ledger: ['conrad-teardrop#53']
+    within: chamber
+    shares: [front]
+    axis:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the GRATE drawn from the front wall into the chamber, along the plan's axis
+      value: along
+      ledger: ['conrad-teardrop#56']
+    stoking:
+      faces:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: STOKE HOLE (in the front wall, over the ASH PIT)
+        value: [front]
+        ledger: ['conrad-teardrop#150']
+    length:
+      status: scaled
+      page: p.124
+      figure: Fig 4-140
+      against: firebox.ash_pit.length
+      spread: "the plan's GRATE from the front wall to about 24 in, over the section's 24\" ASH PIT: 23.4 in on the 9'9\"\
+        , 23.2 in on the plan's 33\""
+      least: 23 in
+      most: 24.5 in
+      faces: inside
+      ledger: [conrad-teardrop#55]
+    width:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: '15" (the GRATE''s width, the firebox being the grate area)'
+      findings: [g3-26]
+      faces: inside
+      faces_source: {src: d140, ledger: ['conrad-teardrop#3']}
+      value: 15 in
+      ledger: ['conrad-teardrop#54']
+    x_from: {from: front-wall, source: {ledger: ['conrad-teardrop#195'], src: plan}}
+    y_centre:
+      from: centre-line
+      by:
+        status: drawing
+        page: p.124
+        figure: Fig 4-140
+        drawn: the GRATE drawn on the plan's axis, about 12 in clear each side of it across the 39" front
+        findings: [g3-26]
+        value: 0 in
+        ledger: ['conrad-teardrop#57']
+    grate:
+      z:
+        from: floor
+        source:
+          status: drawing
+          page: p.124
+          figure: Fig 4-140
+          drawn: the grate over the ash pit, whose top is the floor line
+          ledger: [conrad-teardrop#61]
+      z_face:
+        not_given: {kind: not-printed, says: 'the grate''s level isn''t given, nor which face of the bars it would be'}
+      width:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: GRATE 15"
+        faces: inside
+        faces_source: {src: d140, ledger: ['conrad-teardrop#3']}
+        value: 15 in
+        ledger: ['conrad-teardrop#59']
+      length:
+        status: scaled
+        page: p.124
+        figure: Fig 4-140
+        against: firebox.ash_pit.length
+        spread: "the plan's GRATE from the front wall to about 24 in, over the section's 24\" ASH PIT: 23.4 in on the
+          9'9\", 23.2 in on the plan's 33\""
+        least: 23 in
+        most: 24.5 in
+        faces: inside
+        ledger: [conrad-teardrop#60]
+      bars:
+        count:
+          not_given:
+            kind: not-printed
+            says: '15 narrow strips drawn, 8 white (both ends among them) and 7 grey; which are bars isn''t said (B4-43)'
+            candidates: [7, 8]
+        runs:
+          status: drawing
+          page: p.124
+          figure: Fig 4-140
+          drawn: the GRATE filled with straight strips running across the kiln's length, parallel to the front wall
+            and the 15" (B4-43)
+          value: across
+          ledger: ['conrad-teardrop#62']
+    ash_pit:
+      z_floor:
+        from: floor
+        by:
+          status: printed
+          page: p.124
+          figure: Fig 4-140
+          printed: 12" (below the floor line, ASH PIT)
+          value: -12 in
+          ledger: ['conrad-teardrop#63']
+      length:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 24" (under the ASH PIT)
+        faces: inside
+        value: 24 in
+        ledger: ['conrad-teardrop#64']
+      width:
+        not_given: {kind: not-printed, says: 'the ash pit''s width isn''t printed; Fig 4-140 prints the grate''s 15"
+            only'}
+        ledger: ['conrad-teardrop#65']
+      walkway:
+        src: f147
+        value: true
+        ledger: ['conrad-teardrop#66']
+    roof:
+      form:
+        src: section
+        value: chamber-roof
+        ledger: ['conrad-teardrop#67']
+      under: roof
+      source: {src: section, ledger: ['conrad-teardrop#221']}
+    walls:
+      open:
+        faces: [left, right, back]
+        field_sources:
+          faces: {src: p124-stacking, ledger: ['conrad-teardrop#58']}
+        z_from:
+          not_given: {kind: not-printed, says: the grate's level isn't given}
+          source: {src: plan}
+        z_to:
+          not_given: {kind: not-printed, says: the grate area runs up under the dome}
+          source: {src: section}
+        not_given:
+          kind: none
+          says: open to the stacking each side and to the chamber behind; no wall is drawn round the grate
+          page: p.124
+          figure: Fig 4-140
+  stoke-hole:
+    says: the stoke hole in the middle of the front wall, its sill 14 in over the floor, covered after each stoking
+    source:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: STOKE HOLE
+      ledger: ['conrad-teardrop#151']
+    kind: opening
+    field_sources:
+      joins: {src: c147, ledger: ['conrad-teardrop#152']}
+    role:
+      status: printed
+      page: p.124
+      figure: Figs 4-140, 4-147
+      printed: STOKE HOLE (Fig 4-140); the stoke hole (Fig 4-147's caption)
+      value: stoke-hole
+      ledger: ['conrad-teardrop#68']
+    in:
+      part: firebox
+      face: front
+      source: {src: c147, ledger: ['conrad-teardrop#222']}
+    joins: [outside, firebox]
+    shape:
+      not_given:
+        kind: not-drawn
+        says: 'Fig 4-143''s caption names a "Firebox stoke-hole arch", but neither it nor p.125''s photos show the head
+          (the openings seen look flat-topped, none labelled) (B4-44)'
+        page: p.124
+        figure: Fig 4-143
+      ledger: ['conrad-teardrop#74']
+    width:
+      status: scaled
+      page: p.125
+      figure: Fig 4-147
+      against: stoke-hole.height
+      spread: '±15 % for the camera''s angle, scaled on the stoke hole''s printed 9" height (Fig 4-140)'
+      least: 9.75 in
+      most: 13 in
+      basis: scaled-spread
+      faces: clear
+      ledger: ['conrad-teardrop#70']
+    height:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: 9" (the STOKE HOLE)
+      faces: clear
+      value: 9 in
+      ledger: ['conrad-teardrop#69']
+    count: {src: c147, value: 1, ledger: ['conrad-teardrop#75']}
+    z_point:
+      src: elevation
+      value: foot
+      ledger: ['conrad-teardrop#153']
+    z:
+      from: floor
+      by:
+        status: printed
+        page: p.124
+        figure: Fig 4-140
+        printed: 14" (from the floor line to the stoke hole)
+        value: 14 in
+        ledger: ['conrad-teardrop#71']
+    y:
+      from: centre-line
+      by:
+        src: f147
+        value: 0 in
+        ledger: ['conrad-teardrop#72']
+    behaviour:
+      status: owner
+      owner: inputs-s3
+      value: covered-after-stoking
+      ledger: ['conrad-teardrop#73']
+  ash-pit-air:
+    says: the ash-pit air supply at the foot of the front, below the grate, upright sides and a flat top, set 
+      inside a broad rough arch about twice its width
+    source: {src: c147, ledger: ['conrad-teardrop#154']}
+    kind: opening
+    field_sources:
+      joins: {src: c147, ledger: ['conrad-teardrop#156']}
+    role: {src: c147, value: ash-pit-mouth, ledger: ['conrad-teardrop#155']}
+    in:
+      part: firebox
+      face: front
+      source: {src: f147, ledger: ['conrad-teardrop#223']}
+    joins: [outside, firebox]
+    shape:
+      status: drawing
+      page: p.125
+      figure: Fig 4-147
+      drawn: upright sides and a flat top, inside a broad rough arch about twice its width
+      findings: [g3-27]
+      value: rectangle
+      ledger: ['conrad-teardrop#79']
+    width:
+      status: scaled
+      page: p.125
+      figure: Fig 4-147
+      against: stoke-hole.height
+      spread: 'scaled on the stoke hole''s printed 9"; the blind reader''s 14–17½ in lies inside it'
+      least: 14 in
+      most: 20 in
+      basis: scaled-spread
+      faces: clear
+      ledger: ['conrad-teardrop#77']
+    height:
+      status: scaled
+      page: p.125
+      figure: Fig 4-147
+      against: stoke-hole.height
+      spread: 'scaled on the stoke hole''s printed 9"; the ash pit''s printed 12" agrees'
+      least: 11 in
+      most: 15 in
+      basis: scaled-spread
+      faces: clear
+      ledger: ['conrad-teardrop#78']
+    count: {src: c147, value: 1, ledger: ['conrad-teardrop#157']}
+    z_point: {src: f147, value: head, ledger: ['conrad-teardrop#158']}
+    z:
+      from: floor
+      by:
+        status: inferred
+        evidence: [f147]
+        reason: into the ash pit drawn 12" under the floor (Fig 4-140) from the sunken walkway (Fig 4-147)
+        most: 0 in
+        ledger: [conrad-teardrop#76]
+    y: {from: centre-line, source: {ledger: ['conrad-teardrop#196'], src: f147}}
+  door:
+    says: the side door, 33 in wide and 37 in high, its far jamb 48 in before the back line; which side wall it is 
+      in isn't printed
+    source:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: KILN DOOR
+      ledger: ['conrad-teardrop#159']
+    kind: opening
+    field_sources:
+      joins: {src: p124-stacking, ledger: ['conrad-teardrop#160']}
+    role:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: KILN DOOR; It is side-loaded
+      value: door
+      ledger: ['conrad-teardrop#82']
+    in:
+      part: chamber
+      face: right
+      source:
+        status: drawing
+        page: p.124
+        figure: Figs 4-140, 4-142
+        drawn: the plan's lower side's hatching breaks over the KILN DOOR; Fig 4-142's jambs rise on the right at 
+          the widest part
+        ledger: [conrad-teardrop#85]
+    joins: [outside, chamber]
+    shape:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the KILN DOOR hatched with upright jambs and a shallow curved head, its corners rounded
+      value: segmental-head
+      ledger: ['conrad-teardrop#87']
+    width:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: 33" (under the KILN DOOR)
+      faces: clear
+      value: 33 in
+      ledger: ['conrad-teardrop#83']
+    height:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: 37" (in the KILN DOOR)
+      faces: clear
+      value: 37 in
+      ledger: ['conrad-teardrop#84']
+    head_rise:
+      status: scaled
+      page: p.124
+      figure: Fig 4-140
+      against: door.width
+      spread: 'the head''s crown over its jambs, 3.3-4.3 in on the printed 35" (blind round 7, B7-10)'
+      read_on: 2026-10-31
+      ledger: ['conrad-teardrop#88']
+      least: 3.3 in
+      most: 4.3 in
+    count:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: KILN DOOR (one drawn)
+      value: 1
+      ledger: ['conrad-teardrop#161']
+    z_point: {src: elevation, value: foot, ledger: ['conrad-teardrop#162']}
+    z: {from: floor, source: {ledger: ['conrad-teardrop#197'], src: elevation}}
+    x:
+      from: door-jamb
+      by:
+        derive:
+          expr: -w / 2
+          inputs: {w: door.width}
+          rule: the door's middle half its width before its far jamb
+    closure:
+      status: drawing
+      page: p.124
+      figure: Figs 4-140, 4-145
+      drawn: the KILN DOOR drawn hatched, as bricked; Fig 4-145 shows the doorway bricked up
+      value: bricked
+      ledger: ['conrad-teardrop#91']
+    head_ring:
+      not_given:
+        kind: not-printed
+        says: what spans the door's head, a ring or a lintel, isn't printed or drawn
+        ledger: ['conrad-teardrop#90']
+  upper-opening:
+    says: a framed opening high in the front, over the stoke hole, not on the elevation and not labelled
+    source: {src: f147, ledger: ['conrad-teardrop#163']}
+    kind: opening
+    role: {src: f147, value: unknown, ledger: ['conrad-teardrop#164']}
+    in:
+      part: chamber
+      face: front
+      source: {src: f147, ledger: ['conrad-teardrop#224']}
+    shape:
+      not_given: {kind: not-printed, says: 'a framed opening, closed in the photo; its shape isn''t clear'}
+    width:
+      status: scaled
+      page: p.125
+      figure: Fig 4-147
+      against: stoke-hole.height
+      spread: 'about, no spread recorded: scaled on the stoke hole''s printed 9" in the kiln check of 2026-11-18'
+      faces: clear
+      value: 14.5 in
+      ledger: ['conrad-teardrop#132']
+    height:
+      status: scaled
+      page: p.125
+      figure: Fig 4-147
+      against: stoke-hole.height
+      spread: 'about, no spread recorded: the kiln check of 2026-11-18'
+      faces: clear
+      value: 11.5 in
+      ledger: ['conrad-teardrop#133']
+    count: {src: f147, value: 1, ledger: ['conrad-teardrop#165']}
+    z_point:
+      not_given: {kind: not-scalable, says: its level isn't given}
+    y:
+      not_given: {kind: not-scalable, says: 'over the stoke hole, about the middle; not scaled'}
+      source: {src: f147}
+    z:
+      not_given: {kind: not-scalable, says: 'high in the front, over the stoke hole; not scaled'}
+      source: {src: f147}
+  exit:
+    says: the exit at the neck's end, under the 13" block, 12 in high, into the chimney
+    source:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the opening under the hatched 13" block at the back line, 12" high, into the chimney's foot
+      ledger: ['conrad-teardrop#166']
+    kind: opening
+    field_sources:
+      joins: {src: elevation, ledger: ['conrad-teardrop#168']}
+    role: {src: elevation, value: exit-flue, ledger: ['conrad-teardrop#167']}
+    in:
+      part: chamber
+      face: back
+      source: {src: elevation, ledger: ['conrad-teardrop#225']}
+    joins: [chamber, chimney]
+    shape:
+      not_given: {kind: not-drawn, says: 'the neck''s end under the block; its section''s shape isn''t drawn'}
+    width:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: 12"
+      read_by: the owner
+      read_on: '2026-11-27'
+      reason: the width at the 12" station on the back line, where the exit opens under the 13" block; the faint 
+        label at the plan's tail reads 12" for the width of the exit to the chimney (the owner)
+      faces: clear
+      value: 12 in
+      ledger: [conrad-teardrop#212]
+    height:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: 12" (under the 13" block)
+      faces: clear
+      value: 12 in
+      ledger: ['conrad-teardrop#93']
+    count: {src: elevation, value: 1, ledger: ['conrad-teardrop#169']}
+    z_point: {src: elevation, value: foot, ledger: ['conrad-teardrop#170']}
+    z: {from: floor, source: {ledger: ['conrad-teardrop#199'], src: elevation}}
+    y: {from: centre-line, source: {ledger: ['conrad-teardrop#198'], src: plan}}
+  block:
+    says: the 13" block over the exit, 8 in front to back, between the neck and the chimney
+    source:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: 13" (the hatched block)
+      ledger: ['conrad-teardrop#171']
+    kind: wall
+    between: [chamber, chimney]
+    field_sources:
+      between: {src: elevation, ledger: ['conrad-teardrop#173']}
+    runs: {src: elevation, value: across, ledger: ['conrad-teardrop#172']}
+    x_face: {from: back-line, source: {ledger: ['conrad-teardrop#200'], src: elevation}}
+    y_from: {from: neck-right, source: {ledger: ['conrad-teardrop#201'], src: plan}}
+    y_to: {from: neck-left, source: {ledger: ['conrad-teardrop#202'], src: plan}}
+    z_foot: {from: exit-head, source: {ledger: ['conrad-teardrop#203'], src: elevation}}
+    z_top: {from: block-top, source: {ledger: ['conrad-teardrop#204'], src: elevation}}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: the block's material isn't printed}
+        thickness:
+          status: printed
+          page: p.124
+          figure: Fig 4-140
+          printed: 8" (the block, front to back)
+          value: 8 in
+          ledger: ['conrad-teardrop#95']
+  chimney:
+    says: the chimney on the axis at the neck's end, 9 x 9 in inside above the jog, its foot 11 in front to back, 
+      its top over the slot's bar, not read
+    source:
+      src: p124-chimney
+      ledger: ['conrad-teardrop#174']
+    kind: chimney
+    rises_from: chamber
+    field_sources:
+      rises_from: {src: elevation, ledger: ['conrad-teardrop#175']}
+    stands: {src: plan, value: neck-end, ledger: ['conrad-teardrop#115']}
+    x_centre: {from: chimney.sections.upper.x_centre, source: {ledger: ['conrad-teardrop#205'], src: elevation}}
+    y_centre: {from: centre-line, source: {ledger: ['conrad-teardrop#206'], src: plan}}
+    z_foot: {from: floor, source: {ledger: ['conrad-teardrop#207'], src: elevation}}
+    z_top:
+      from: slot
+      by:
+        status: drawing
+        page: p.124
+        figure: Fig 4-140
+        drawn: 'the chimney drawn broken above the slot''s bar, its top over it; the outer column''s top dimension illegible,
+          so the drawn height bounds nothing'
+        findings: [g3-25, g3-adv-2]
+        least: 0 in
+        ledger: ['conrad-teardrop#105']
+    profile:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the chimney's back wall stepping in at the 24" jog, the 11" foot below and the 9" flue above
+      findings: [g3-24]
+      value: stepped
+      ledger: ['conrad-teardrop#101']
+    sections:
+      foot:
+        z: {from: floor, source: {ledger: ['conrad-teardrop#208'], src: elevation}}
+        shape:
+          not_given: {kind: not-drawn, says: the foot's width across isn't drawn}
+        width:
+          not_given: {kind: not-drawn, says: 'the foot''s width across isn''t printed or drawn; the plan stops at the
+              neck''s end'}
+        depth:
+          status: printed
+          page: p.124
+          figure: Fig 4-140
+          printed: 11" (behind the 8", the two making the 19")
+          faces: inside
+          value: 11 in
+          ledger: ['conrad-teardrop#100']
+        x_centre:
+          from: chimney.sections.upper.x_centre
+          by:
+            derive:
+              expr: (f - u) / 2
+              inputs: {f: chimney.sections.foot.depth, u: chimney.sections.upper.depth}
+              rule: both on the chimney's front face, so the deeper foot's middle stands half the difference behind
+            ledger: ['conrad-teardrop#104']
+        to_next: {src: elevation, value: holds, ledger: ['conrad-teardrop#177']}
+      upper:
+        z: {from: jog, source: {ledger: ['conrad-teardrop#209'], src: elevation}}
+        shape: {src: p124-chimney, value: rectangle, ledger: ['conrad-teardrop#176']}
+        width:
+          src: p124-chimney
+          faces: inside
+          faces_source: {src: d140, ledger: ['conrad-teardrop#3']}
+          findings: [g3-24]
+          value: 9 in
+          ledger: ['conrad-teardrop#98']
+        depth:
+          src: p124-chimney
+          faces: inside
+          findings: [g3-24]
+          value: 9 in
+          ledger: ['conrad-teardrop#99']
+        x_centre:
+          from: chimney-front
+          by:
+            derive:
+              expr: d / 2
+              inputs: {d: chimney.sections.upper.depth}
+              rule: the upper flue's middle, half its depth behind the chimney's front face
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's walls aren't dimensioned}
+          source: {src: elevation}
+        z_to:
+          not_given: {kind: not-printed, says: its top isn't read}
+          source: {src: elevation}
+        not_given:
+          kind: not-printed
+          says: the chimney's walls aren't sized or named
+          ledger: ['conrad-teardrop#117']
+    cap:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: a cap drawn on the chimney's top, labelled at its top right (illegible)
+      findings: [g3-25]
+      value: cap
+      ledger: ['conrad-teardrop#116']
+  damper:
+    says: the bar through the chimney's wall 40 in up, the damper slot; its label at the curved arrow illegible
+    source:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: a dark bar through the chimney's wall, two dashes inside, a curved arrow pointing at it
+      findings: [g3-25]
+      ledger: ['conrad-teardrop#178']
+    kind: damper
+    form:
+      status: drawing
+      page: p.124
+      figure: Fig 4-140
+      drawn: the bar through the wall with two dashes inside, read as a shelf in a slot
+      findings: [g3-25]
+      value: slot-shelf
+      ledger: ['conrad-teardrop#179']
+    at: [chimney]
+    field_sources:
+      at: {src: elevation, ledger: ['conrad-teardrop#180']}
+    z: {from: slot, source: {ledger: ['conrad-teardrop#210'], src: elevation}}
+    z_point:
+      not_given: {kind: not-printed, says: 'the 16" + 24" run up to the slot; which face of the bar isn''t said'}
+    width:
+      not_given: {kind: not-printed, says: the damper's size isn't printed}
+      ledger: ['conrad-teardrop#109']
+  passive:
+    says: the passive damper at the chimney's foot, 2½ x 4 in, the 4 running up; its side and level not printed
+    source:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: PASSIVE DAMPER
+      ledger: ['conrad-teardrop#181']
+    kind: opening
+    role:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: PASSIVE DAMPER 2½ X 4
+      value: passive-air
+      ledger: ['conrad-teardrop#182']
+    in:
+      part: chimney
+      face:
+        not_given:
+          kind: not-printed
+          says: 'drawn on the side the elevation shows, which isn''t printed either; the record''s right is taken with
+            no basis'
+          candidates: [left, right]
+          ledger: ['conrad-teardrop#113']
+      source: {src: elevation, ledger: ['conrad-teardrop#226']}
+    shape: {src: elevation, value: rectangle, ledger: ['conrad-teardrop#184']}
+    width:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: 2½ (of 2½ X 4)
+      faces: clear
+      value: 2.5 in
+      ledger: ['conrad-teardrop#110']
+    height:
+      status: printed
+      page: p.124
+      figure: Fig 4-140
+      printed: 4 (of 2½ X 4)
+      faces: clear
+      value: 4 in
+      ledger: ['conrad-teardrop#111']
+    count: {src: elevation, value: 1, ledger: ['conrad-teardrop#183']}
+    z_point:
+      not_given: {kind: not-printed, says: its level over the floor isn't printed}
+    x:
+      not_given: {kind: not-printed, says: 'at the chimney''s foot; its place along it isn''t printed'}
+      source: {src: elevation}
+    z:
+      not_given:
+        kind: not-printed
+        says: its level over the floor isn't printed
+        ledger: ['conrad-teardrop#114']
+      source: {src: elevation}
+  buttress:
+    says: stones and concrete buttressing the kiln
+    source: {src: c145, ledger: ['conrad-teardrop#185']}
+    kind: restraint
+    holds: [roof, chamber]
+    field_sources:
+      holds: {src: c145, ledger: ['conrad-teardrop#186']}
+    by: {src: c145, value: buttresses, ledger: ['conrad-teardrop#51']}
+  wood:
+    says: the wood the grate burns, its kind not named
+    source:
+      status: inferred
+      evidence: [p124-stacking, f147]
+      ledger: ['conrad-teardrop#187']
+    kind: fuel
+    fuel:
+      status: inferred
+      evidence: [p124-stacking, f147]
+      reason: 'p.124 says Conrad came to learn wood-firing and fires with Olsen, but names no fuel for his own kiln:
+        wood, by its grate and stoke hole and the wood stacked by the kiln in Fig 4-147'
+      confirm: {pending: blind round 6}
+      value: wood
+      ledger: ['conrad-teardrop#118']
+    burns_in: [firebox]
+    field_sources:
+      burns_in:
+        status: inferred
+        evidence: [p124-stacking]
+        ledger: ['conrad-teardrop#188']
+    species:
+      not_given: {kind: not-printed, says: 'the wood''s kind isn''t printed'}
+      ledger: ['conrad-teardrop#119']
+firing:
+  draft:
+    named: chamber kiln
+    kinds: [cross]
+    source:
+      status: printed
+      page: pp.124–125
+      printed: 'chamber kiln in a teardrop shape (p.124), under Cross-draft kilns (p.125''s running head)'
+      ledger: ['conrad-teardrop#1', 'conrad-teardrop#2']
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.124–125 give no atmosphere}
+  time:
+    not_given: {kind: not-printed, says: pp.124–125 print no firing time}
+    ledger: ['conrad-teardrop#127']
+  targets:
+    chamber:
+      zone: chamber
+      cone:
+        not_given:
+          kind: not-printed
+          says: 'not printed for this kiln: the record''s cone 10 is the Gulgong racer''s (p.119), which the book doesn''t
+            say is fired alike (A6)'
+        ledger: ['conrad-teardrop#126']
+  settings:
+    chamber:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: the ware and its shelves aren't weighed; the tool works it out}
+        ledger: ['conrad-teardrop#129']
+  observations:
+    thin-dome:
+      about: [roof]
+      says:
+        src: c146
+        value: first cast too thin, then thickened by adding more castable over the top
+        ledger: ['conrad-teardrop#49']
+    fires-well:
+      about: [chimney]
+      says:
+        src: p124-chimney
+        value: interesting for its small chimney and how well it fires
+        ledger: ['conrad-teardrop#130']
+questions:
+  chimney-top:
+    ask: 'Fig 4-140''s elevation (p.124): the outer dimension column right of the chimney runs from the 24" tick at the
+      jog in its back wall to just under the cap. What does its label read (the chimney is 24 in plus it)? And what does
+      the faint label at the curved arrow beside the slot''s bar, 49 in up, say?'
+    meanwhile: the chimney's top at or over the slot, 40 in up (the owner's photo); the bar the damper slot
+    record: the owner's copy, oq-15
+    findings: [g3-25, g3-adv-2, g3-24]
+    ledger: ['conrad-teardrop#106', 'conrad-teardrop#107']
+  door-side:
+    ask: p.124 says Conrad's kiln is side-loaded, and Fig 4-140 draws its KILN DOOR 33 x 37 in. Which wall is the 
+      door in, looking from the firebox toward the chimney? Does any photo (Figs 4-141 to 4-147) show it?
+    meanwhile: 'the right, as Figs 4-140 and 4-142 draw it (P5-c1c-58), for the owner to check'
+    record: the owner's copy, oq-84
+    findings: [g3-26]
+    ledger: ['conrad-teardrop#92']
+  builder:
+    ask: 'p.124 prints the builder as Conrad Colimpong, and p.116 (Fig 4-110''s photo credit) as Conrad Calimpong. Which
+      spelling is his?'
+    chooses: ['reference.built#p124', 'reference.built#p116']
+    meanwhile: both spellings side by side, none taken
+    record: the book's two pages, not on the owner's list
+gaps:
+- what: the wood per firing
+  kind: not-printed
+  source:
+    status: inferred
+    page: pp.124–125
+    evidence: ['conrad-teardrop#128']
+    ledger: ['conrad-teardrop#128']
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: none drawn in Fig 4-140 or seen in the photos
+  source:
+    status: drawing
+    page: p.124
+    figure: Fig 4-140
+    drawn: no spy hole drawn in the plan or the long section
+    ledger: ['conrad-teardrop#131']
+not_modelled:
+- fact: 'the stations'' places rest on printed values (19", 12", 33") and the drawn 37 in'
+  why: 'a note on what the plan''s places rest on: each datum gives its own source, printed or drawn, so the outline''s
+    rank follows from them'
+  limit: none
+  source:
+    status: printed
+    page: p.124
+    figure: Fig 4-140
+    printed: 19", 12" and 33"
+    ledger: ['conrad-teardrop#23']
+- fact: the dome shaped in dirt on the plan outline, plastic over it, as its form
+  why: 'no field holds how a roof was formed: a lining''s construction says it is cast, not what it was cast on'
+  limit: format
+  probe: scratch/review-1118/phase4/c1-mlcc/probes/roof-formwork.yaml
+  source:
+    src: c144
+    ledger: ['conrad-teardrop#50']
+- fact: the ash-pit air supply set inside a broad rough arch about twice its width (2.3 times on the blind reader's
+    scan)
+  why: 'what the arch is isn''t said (a bay bricked up round the opening, a relieving arch over it, the ash pit''s own
+    mouth), so no part is made of it; its width is only a ratio to the opening''s, read on the photo. The opening''s
+    own shape, the rectangle, is the settled reading (g3-27)'
+  limit: none
+  source:
+    src: f147
+    findings: [g3-27]
+    ledger: ['conrad-teardrop#80']
+- fact: the ash-pit air's area, its width and height on one camera scale, 156–286 in²
+  why: 'worked out from the width and height (rows 77–78), a view of two values; the two scaled sizes share one scale''s
+    error, which two bands can''t carry (as two bands their product runs 154–300 in²)'
+  limit: none
+  source:
+    src: f147
+    ledger: ['conrad-teardrop#81']
+- fact: the door's corners rounded, ½–1½ in
+  why: 'an opening''s shape names a flat or arched head; no field holds the radius of its corners'
+  limit: format
+  probe: scratch/review-1118/phase4/c1-mlcc/probes/door-corner.yaml
+  source:
+    src: elevation
+    ledger: ['conrad-teardrop#89']
+- fact: 'the passive damper drawn 2.6–3.2 in along the kiln and 4.2–5.6 in high, so the printed 4 runs up'
+  why: 'the drawn proportions settle which way the printed 2½ x 4 runs: the 4 in is its height (row 111); no value of
+    their own'
+  limit: none
+  source:
+    src: elevation
+    ledger: ['conrad-teardrop#112']
+- fact: 'the wood''s moisture (12–25 % wet), net heating value (17.6–19.31 MJ/kg dry), carbon, hydrogen, oxygen and ash:
+    the record''s research values for wood, not the book''s'
+  why: 'the design holds what the book says of its fuel; the properties nobody states come from a cited library entry,
+    and the library has no wood entry yet'
+  limit: engine
+  source:
+    status: assumed
+    rule:
+      key: fuel-research
+      meets: 'the kiln burns wood (inferred), its kind and the kiln''s place not printed: the research ranges for either
+        class, the moisture from air-dried to 25 %'
+      on: [wood]
+    ledger: ['conrad-teardrop#120', 'conrad-teardrop#121', 'conrad-teardrop#122', 'conrad-teardrop#123', 'conrad-teardrop#124',
+      'conrad-teardrop#125']
+- fact: the record's straight neck, 19 in long before the back line, and the plan's 19" read as it
+  why: "the plan's 19\" ends over the section's 8\" block and 11\" chimney foot (P5-c1c-56): the 12\" station is on the
+    back line, and the taper runs from the 48\" to the 16\" and on to the 12\""
+  limit: none
+  source:
+    status: drawing
+    page: p.124
+    figure: Fig 4-140
+    drawn: the plan and the section sharing their x
+    ledger: [conrad-teardrop#12, conrad-teardrop#140, conrad-teardrop#96, conrad-teardrop#97]
+- fact: an unlabelled hatched lens drawn over the roof's front half, about 2½-4 in thick on the 9'9"
+  why: what it is isn't said (perhaps the castable added over the top, Fig 4-146)
+  limit: none
+  source:
+    status: drawing
+    page: p.124
+    figure: Fig 4-140
+    drawn: a hatched lens over the roof line
+    ledger: [conrad-teardrop#215]
+- fact: a wood platform inside the chamber while it was built (Fig 4-143)
+  why: 'building formwork, as the dirt form: no field holds it'
+  limit: format
+  source:
+    status: printed
+    page: p.124
+    printed: Firebox stoke-hole arch and front wall with the wood platform inside the chamber being constructed.
+    ledger: [conrad-teardrop#216]

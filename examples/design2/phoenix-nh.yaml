@@ -1,0 +1,724 @@
+# The Phoenix kiln the Phoenix workshops built in New Hampshire in 1978 (Olsen, The Kiln Book, 4th
+# ed., p.147, Fig 5-67), in the design format of ADR 0018. Entered in Phase 4 (2026-11-24) from its
+# fact ledger, ledgers/c2/phoenix-nh.tsv: each value cites its row. Fig 5-67 is a freehand oblique
+# with nothing sized. The chamber is p.74's cube on the printed 40 cu ft, its arch's rise p.51's band, the
+# chimney's section the owner's quarter of the width, the firebox's levels p.199's band; what rested
+# on the fast-fire's rules alone (pp.139-143, which the book doesn't link to this kiln) is not given
+# (R4-1). Comments are pointers only; the record is the data.
+schema: 2
+name: Phoenix kiln, New Hampshire
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.25, 51, 74, 79–80, 147, 199
+  figures: [Fig 3-1, Fig 5-67, Fig 5-68, Fig 5-69]
+  kiln: phoenix-nh
+  built: {status: printed, page: p.147, printed: 'In 1978 the Phoenix workshops in […]nbarton, New Hampshire built a
+      40 cubic foot variation of this small kiln that was documented by Gerry Williams in Studio Potter magazine (Volume
+      7, No. 2).', reading: uncertain, value: "1978, at the Phoenix workshops, […]nbarton, New Hampshire: 'a 40 cubic foot
+      variation' of Wright's small kiln; documented by Gerry Williams, Studio Potter Vol. 7, No. 2", ledger: [phoenix-nh#1]}
+  related:
+  - kiln: phoenix-wright
+    how: variant-of
+    source: {status: printed, page: p.147, printed: 'a 40 cubic foot variation of this small kiln [...] Thus the name Phoenix
+        Kiln.', ledger: [phoenix-nh#2]}
+frame:
+  origin: On the chamber's centre line (y = 0), at its front inside face, the inlet end (x = 0), at the floor's top
+    (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The inlet end, where the INLET FLUE rises into the chamber (Fig 5-67''s far end); the firebox is stoked from
+    the other end, its arched mouth under the chimney block at the back.'
+  front_is: firing-end
+  field_sources:
+    front_is: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the INLET FLUE rising into the chamber at the far
+        end, the flame arrows from it over the chamber and down to the EXIT FLUE at the chimney', findings: [g5-18], ledger: [
+        phoenix-nh#6]}
+  book_names:
+  - book: the lower end face, the arched FIREBOX mouth under the chimney block
+    frame: back
+    source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the arched FIREBOX mouth in the base''s lower end
+        face, under the CHIMNEY block', findings: [g5-18], ledger: [phoenix-nh#4]}
+  - book: the far end, where the INLET FLUE rises
+    frame: front
+    source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: the INLET FLUE rising at the chamber's far end, findings: [
+        g5-adv-5], ledger: [phoenix-nh#5]}
+sources:
+  f567-d: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the freehand oblique: the chamber''s box under its
+      arch, the CHIMNEY block at one end against it, the FIREBOX under the floor with its arched mouth under the chimney,
+      the INLET FLUE at the far end, the EXIT FLUE at the chimney''s foot, the GRATE BARS'}
+  f567-inlet: {status: printed, page: p.147, figure: Fig 5-67, printed: INLET FLUE}
+  f567-exit: {status: printed, page: p.147, figure: Fig 5-67, printed: EXIT FLUE}
+  f567-chimney: {status: printed, page: p.147, figure: Fig 5-67, printed: CHIMNEY}
+  p147-nh: {status: printed, page: p.147, printed: 'In 1978 the Phoenix workshops in […]nbarton, New Hampshire built a 40
+      cubic foot variation of this small kiln'}
+  p147-wright: {status: printed, page: p.147, printed: 'built a small 8 to 10 cubic foot wood-fired kiln with a Roman
+      arched firebox under the kiln'}
+answers:
+  rule-6: {record: 11-17-26-inputs.md §1, date: 2026-11-17, words: 'Where the part isn''t shown at all, take the large
+      side of Principle 6: ¼ of the chamber''s width, not a ¼–⅕ band.', kind: instruction, about: [chimney.sections.foot.shape,
+      chimney.sections.foot.width, chimney.sections.foot.depth]}
+  chimney-photo: {record: 'record/owner-answers-2026-11-27.yaml (the chimney rule''s 2026-11-18 extension, oq-142)', date: 2026-11-27,
+    words: Estimate it from the photo, kind: instruction, about: [chimney.sections.foot.width, chimney.sections.foot.depth]}
+  chimney-section-photo: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (phoenix-nh, FR-02)',
+    date: 2026-11-29, words: 'Estimate chimney section from brick courses / person in Figs 5-68 & 5-69 (p.147)'}
+  chimney-height-image: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (phoenix-nh, P5-c2a-30, oq-53)',
+    date: 2026-11-29, words: 'Use the image.'}
+  draft: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (phoenix-nh, P5-c2a-34)',
+    date: 2026-11-29, words: 'It is a downward draft as it says. It is a popular style, allow for it in the design, so the engine can work with it.'}
+rules:
+  p74-cube:
+    page: 'p.74'
+    figure: 'Fig 3-1'
+    words: 'A cube is the best all-purpose shape for a kiln. The best design for an updraft kiln has the arch on top of the cube, not contained within (Fig. 3-1). [...] My conclusion is that equal height and width is extremely important to even temperature when using floor-level burners. From my experience, the same findings also apply to the downdraft and cross-draft kiln design. [...] Most small downdraft kilns tend to include the dome in the height measurement [...] (Fig 3-1: BEST FOR DOWNDRAFT)'
+    condition: 'a kiln''s chamber, downdraft or cross-draft: a cube, its height equal to its width'
+  p51-rise:
+    page: 'p.51'
+    words: 'Because a standard featheredge can be used as the skewback, the minimum rise for an arch is usually 1½in. (3.8cm) per foot of span [...] The maximum rise has generally been set at 7.5cm (3in.) per foot of span'
+    condition: 'a sprung arch on skewbacks, its skewbacks and ring not given: the rise within p.51''s usual least and greatest'
+  p79-chimney:
+    page: 'pp.79-80'
+    words: 'For natural-draft kilns there should be 3ft (91cm) of chimney to every 1ft (30.5cm) of downward pull (dp), plus 1ft (30.5cm) of chimney to every 3ft (91.5cm) of horizontal pull (hp). [...] (3 x dp) + (hp + 3) = height of chimney'
+    condition: 'a natural-draft kiln chamber (Principle 5): the downward pull the chamber''s height to the crown, the horizontal pull the chamber''s width, the collection box and the chimney; the + before the 3 read as ÷, as the principle''s worked example divides'
+  p199-split:
+    page: 'p.199'
+    words: 'I have found that for most kilns of moderate size (from 30 to 100 cu. ft/0.85 to 2.83cu. m) with outside fireboxes, from 12 to 18in. (30.5 to 46cm) space below the grate and the same above the grate is more than sufficient.'
+    condition: 'a kiln of 30 to 100 cu ft with its firebox outside the chamber'
+    least: '12 in'
+    most: '18 in'
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...]; where the region''s own advice is shorter seasoning, to that: [...] New Hampshire 30 % ([...] "seasoned around 30%", [N1])'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month and its region''s seasoning'
+constants:
+  rise: {least: 1.5 in/ft, most: 3 in/ft, status: assumed, rule: {key: p51-rise, meets: 'the arch springs from a springer
+        block at each end (Fig 5-67, B4-60); its skewbacks and ring aren''t given, so p.25''s 1½ in a foot (the commonest
+        featheredge assembly''s) isn''t known to hold: p.51''s usual least to greatest', on: [arch]}, ledger: [phoenix-nh#138]}
+  split: {least: 12 in, most: 18 in, status: assumed, rule: {key: p199-split, meets: 'a 40 cu ft kiln (p.147), its firebox
+        under the floor, outside the chamber (Fig 5-67): one band, the same above the grate as below it (guideline 2, the
+        grate at the midpoint)', on: [firebox]}, ledger: [phoenix-nh#139]}
+  basis: {least: '0', most: '1', status: assumed, rule: {key: p74-cube, meets: 'the 40 cu ft''s basis isn''t printed: 0 takes
+        it as the cube''s box (side cubed), 1 as the inside with the arch within the cube (Fig 3-1''s BEST FOR DOWNDRAFT);
+        the band runs over both', on: [chamber]}, ledger: [phoenix-nh#137]}
+datums:
+  floor:
+    axis: z
+    is: the chamber's floor, its top
+    at: origin
+    source: {src: f567-d, ledger: [phoenix-nh#134]}
+  springline:
+    axis: z
+    is: the arch's springing on the front and back walls
+    at:
+      from: floor
+      by:
+        status: derived
+        derive:
+          expr: c - r
+          inputs: {c: arch.z_crown.by, r: arch.rise}
+        ledger: [phoenix-nh#18]
+    source: {status: inferred, evidence: [arch.z_crown.by, arch.rise], reason: 'the cube''s side, to the crown, less the arch''s rise', ledger: [phoenix-nh#142]}
+  floor-under:
+    axis: z
+    is: the floor's underside, the firebox's top, the crown of its Roman arch
+    at:
+      not_given: {kind: not-printed, says: 'the floor''s thickness isn''t given: the record''s 4½ in rested on the fast-fire''s
+          brick (p.140), which the book doesn''t link to this kiln (R4-1)', ledger: [phoenix-nh#27]}
+    source: {src: f567-d, ledger: [phoenix-nh#135]}
+  grate-level:
+    axis: z
+    is: the grate's level in the firebox
+    at:
+      from: floor-under
+      by:
+        status: assumed
+        rule: {key: p199-split, meets: 'the space above the grate: the band split', on: [firebox]}
+        derive:
+          expr: -a
+          inputs: {a: constants.split}
+        findings: [g5-16]
+        ledger: [phoenix-nh#43]
+    source: {status: assumed, rule: {key: p199-split, meets: 'the grate''s level, the split under the floor''s underside
+          (Fig 5-67''s GRATE BARS)', on: [firebox]}, ledger: [phoenix-nh#140]}
+  pit-floor:
+    axis: z
+    is: the ash pit's floor, the firebox's floor
+    at:
+      from: grate-level
+      by:
+        status: assumed
+        rule: {key: p199-split, meets: 'the space below the grate: the same band split as above it', on: [firebox]}
+        derive:
+          expr: -b
+          inputs: {b: constants.split}
+        findings: [g5-16]
+        ledger: [phoenix-nh#44]
+    source: {status: assumed, rule: {key: p199-split, meets: 'the pit floor, the same split under the grate (Fig 5-67''s
+          FIREBOX)', on: [firebox]}, ledger: [phoenix-nh#141]}
+parts:
+  chamber:
+    says: the 40 cu ft chamber, p.74's cube with its arch inside it, fired from the inlet flue at the front, its gas leaving
+      at the back by the exit flue at the floor
+    source: {src: p147-nh, ledger: [phoenix-nh#106]}
+    kind: chamber
+    plan: {src: f567-d, value: rectangle, ledger: [phoenix-nh#12]}
+    width:
+      status: assumed
+      rule: {key: p74-cube, meets: 'the 40 cu ft chamber (p.147) taken as p.74''s cube, which holds for downdraft and
+          cross-draft alike; the volume''s basis not printed, the side runs over the cube''s box (b 0) and the inside with
+          the arch within (b 1)', on: [chamber, arch]}
+      reason: 'the side s solves v = s³ (1 − b (h − A)), A the arch''s segment over the square of its span at the rise h a
+        foot: (R/s)² · 2 atan(2h) − (R/s − h) / 2, R/s = (1 + 4h²) / 8h; the angle 2 atan(2h) is made a number in radians
+        as atan(2h) / atan(1) × π / 2 (atan(1) is π/4)'
+      derive:
+        expr: cbrt(v / (1 - b * (h - (((1 + 4 * h ** 2) / (8 * h)) ** 2 * (atan(2 * h) / atan(1) * pi / 2) - ((1 + 4 * h ** 2) / (8 * h) - h) / 2))))
+        inputs:
+          v: firing.settings.chamber.volume
+          h: constants.rise
+          b: constants.basis
+      faces: inside
+      ledger: [phoenix-nh#9]
+    length: {status: assumed, rule: {key: p74-cube, meets: 'the cube: its depth its width', on: [chamber]}, same_as: chamber.width,
+      faces: inside, ledger: [phoenix-nh#10]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {src: f567-d, ledger: [phoenix-nh#136]}}
+      surface: {status: drawing, page: p.147, figure: Fig 5-67, drawn: the chamber's floor drawn level over the firebox, value: flat,
+        ledger: [phoenix-nh#105]}
+      below: {status: drawing, page: p.147, figure: Fig 5-67, drawn: the FIREBOX under the chamber's floor, value: firebox, ledger: [
+          phoenix-nh#26]}
+      lining:
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the floor''s brick isn''t named: the record''s super-duty hard firebrick
+                rested on the fast-fire''s grades (p.18, p.140), which the book doesn''t link to this kiln (R4-1)'}
+            findings: [g5-17]
+            ledger: [phoenix-nh#25]
+          thickness:
+            not_given: {kind: not-printed, says: 'not given: the record''s 4½ in at the firebox arch''s crown, deeper toward its
+                springings over the haunches, rested on the fast-fire''s brick (R4-1)'}
+            ledger: [phoenix-nh#24, phoenix-nh#28, phoenix-nh#29]
+    walls:
+      front:
+        faces: [front]
+        z_from: {from: floor, source: {src: f567-d, ledger: [phoenix-nh#123]}}
+        z_to: {from: springline, source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the arch springing at the front
+              from the top of the inlet-flue wall', ledger: [phoenix-nh#124]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the walls'' brick isn''t named: the record''s K-26 IFB rested on the fast-fire''s
+                one brick (p.140) and a cone 10 the book doesn''t give this kiln (R4-1)'}
+            ledger: [phoenix-nh#23]
+          thickness:
+            not_given: {kind: not-printed, says: 'not given: the record''s one 4½ in course is the fast-fire''s (p.140)'}
+            ledger: [phoenix-nh#22]
+      sides:
+        faces: [left, right]
+        z_from: {from: floor, source: {src: f567-d, ledger: [phoenix-nh#123]}}
+        z_to: {from: arch.z_crown, source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the side walls closing the
+              arch''s ends, up to its crown', ledger: [phoenix-nh#125]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the walls'' brick isn''t named: the record''s K-26 IFB rested on the fast-fire''s
+                one brick (p.140) and a cone 10 the book doesn''t give this kiln (R4-1)'}
+            ledger: [phoenix-nh#23]
+          thickness:
+            not_given: {kind: not-printed, says: 'not given: the record''s one 4½ in course is the fast-fire''s (p.140)'}
+            ledger: [phoenix-nh#22]
+    holds: {status: inferred, evidence: [firing.settings.chamber.volume], reason: 'the chamber''s printed 40 cu ft is its
+        setting''s', value: ware, ledger: [phoenix-nh#94]}
+  arch:
+    says: a sprung arch over the chamber, springing from the front and back walls, its barrel running side to side
+    source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the arch''s ring on the chamber''s long visible face,
+        a springer block at each end', ledger: [phoenix-nh#107]}
+    field_sources:
+      over: {src: f567-d, ledger: [phoenix-nh#115]}
+    kind: roof
+    over: [chamber]
+    form: {src: f567-d, value: vault, ledger: [phoenix-nh#14]}
+    profile:
+      name: {status: assumed, rule: {key: p51-rise, meets: 'a sprung arch on a springer block at each end (Fig 5-67, B4-60)
+            over the 40 cu ft chamber (p.147)', on: [arch]}, value: circular-segment, ledger: [phoenix-nh#93]}
+    spans: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the ring drawn on the chamber''s long visible face from
+        the chimney block to the INLET FLUE end, its chord along that face, the flame arrow following its underside from
+        inlet to exit', value: along, ledger: [phoenix-nh#15]}
+    springings:
+      front:
+        face: front
+        z: {from: springline, source: {src: f567-d, ledger: [phoenix-nh#126]}}
+        source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: the springer block on the top of the inlet-flue wall,
+          ledger: [phoenix-nh#136]}
+        skewback:
+          not_given: {kind: not-printed, says: 'not named: the record''s featheredge is the fast-fire''s (p.140), which the book
+              doesn''t link to this kiln'}
+          ledger: [phoenix-nh#16]
+      back:
+        face: back
+        z: {from: springline, source: {src: f567-d, ledger: [phoenix-nh#126]}}
+        source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the springer block on the wall shared with the chimney
+            block, the EXIT FLUE at its foot', ledger: [phoenix-nh#136]}
+        skewback:
+          not_given: {kind: not-printed, says: 'not named: the record''s featheredge is the fast-fire''s (p.140), which the book
+              doesn''t link to this kiln'}
+          ledger: [phoenix-nh#16]
+    rise:
+      derive:
+        expr: k * s
+        inputs: {k: constants.rise, s: chamber.length}
+      ledger: [phoenix-nh#17]
+    z_crown:
+      from: floor
+      by: {status: assumed, rule: {key: p74-cube, meets: 'the cube''s height, measured to the crown: its width', on: [chamber, arch]}, same_as: chamber.width,
+        ledger: [phoenix-nh#13]}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the arch''s brick isn''t named: the record''s K-26 IFB rested on a cone 10 the
+              book doesn''t give this kiln (R4-1)'}
+          ledger: [phoenix-nh#21]
+        thickness:
+          not_given: {kind: not-printed, says: 'not given: the record''s 4½ in ring is the fast-fire''s (p.140), which the book
+              doesn''t link to this kiln'}
+          ledger: [phoenix-nh#20]
+  back-wall:
+    says: the wall the chamber shares with the chimney block, at the chamber's back
+    source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the CHIMNEY block built against the chamber''s back end,
+        one wall between them', ledger: [phoenix-nh#108]}
+    field_sources:
+      between: {src: f567-d, ledger: [phoenix-nh#116]}
+    kind: wall
+    between: [chamber, chimney]
+    runs: {src: f567-d, value: across, ledger: [phoenix-nh#104]}
+    x_face:
+      from: chamber.back
+      by: {src: f567-d, value: 0 in, ledger: [phoenix-nh#66]}
+    y_from: {from: chamber.right, source: {src: f567-d, ledger: [phoenix-nh#127]}}
+    y_to: {from: chamber.left, source: {src: f567-d, ledger: [phoenix-nh#127]}}
+    z_foot:
+      not_given: {kind: not-scalable, says: 'its foot isn''t drawn apart from the base'}
+      source: {src: f567-d}
+    z_top:
+      not_given: {kind: not-scalable, says: 'its top isn''t sized'}
+      source: {src: f567-d}
+    lining:
+      not_given: {kind: not-printed, says: 'its brick and thickness aren''t given: the record''s one 4½ in course of K-26 IFB
+          is the fast-fire''s (p.140)', ledger: [phoenix-nh#22, phoenix-nh#23]}
+  firebox:
+    says: the one firebox under the chamber's floor, Roman-arched, stoked at the back through its arched mouth under the
+      chimney block, its fire rising into the chamber through the inlet flue at the front
+    source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'one FIREBOX, drawn under the chamber''s floor', ledger: [
+        phoenix-nh#30, phoenix-nh#109]}
+    field_sources:
+      fires: {src: f567-d, ledger: [phoenix-nh#117]}
+    kind: firebox
+    fires: [chamber]
+    role: {src: f567-d, value: main, ledger: [phoenix-nh#32]}
+    lies: {src: f567-d, value: under-floor, ledger: [phoenix-nh#31]}
+    axis: {src: f567-d, value: along, findings: [g5-18], ledger: [phoenix-nh#34]}
+    stoking:
+      faces: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the arched FIREBOX mouth in the base''s face under the
+          CHIMNEY block', value: [back], findings: [g5-18], ledger: [phoenix-nh#35]}
+    length:
+      not_given: {kind: not-scalable, says: 'Fig 5-67 draws the firebox running on under the chimney block to its mouth,
+          longer than the chamber, unsized; the record''s 41.6 in, the chamber''s depth, rests on no rule'}
+      findings: [g5-adv-5]
+      ledger: [phoenix-nh#39]
+    width:
+      not_given: {kind: not-scalable, says: 'p.199 gives its floor at least ten times the chimney''s section, 1,082 in²
+          on the 10.4 in chimney; how that floor is laid out isn''t given: the record''s 31½ in (27 in without the fast-fire''s
+          20 %, p.140) rested on a 41.6 in length on no rule'}
+      findings: [g5-14]
+      ledger: [phoenix-nh#36, phoenix-nh#37, phoenix-nh#38]
+    x_from:
+      from: chamber.front
+      by:
+        not_given: {kind: not-scalable, says: its place along the kiln isn't sized}
+        ledger: [phoenix-nh#41]
+    y_centre:
+      from: origin
+      by:
+        not_given: {kind: not-scalable, says: its centre line isn't placed across}
+        ledger: [phoenix-nh#42]
+    z_floor: {from: pit-floor, source: {src: f567-d, ledger: [phoenix-nh#128]}}
+    grate:
+      z: {from: grate-level, source: {src: f567-d, ledger: [phoenix-nh#129]}}
+      z_face:
+        not_given: {kind: not-printed, says: which face of the bars p.199's 12 to 18 in reaches isn't printed}
+        ledger: [phoenix-nh#54]
+      width:
+        not_given: {kind: not-scalable, says: 'not given: the record''s 24 in is two of the fast-fire''s 12 in grates side
+            by side (p.204)'}
+        findings: [g5-14]
+        ledger: [phoenix-nh#49]
+      length:
+        not_given: {kind: not-scalable, says: 'not given: the record''s 31½ in rested on its 24 in width'}
+        findings: [g5-14]
+        ledger: [phoenix-nh#50]
+      bars:
+        runs: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the rods drawn through the arched mouth parallel to the
+            end faces'' level edges, their ends a row of small circles along the base''s side face, the GRATE BARS arrows
+            on them', value: across, confirm: {pending: 'blind round 6: the direction of Fig 5-67''s bars, across the firebox
+              (their ends along the base''s side face)'}, findings: [g5-adv-5], ledger: [phoenix-nh#52]}
+        count:
+          not_given: {kind: not-scalable, says: about 8 drawn on the freehand sketch; the kiln's count isn't given}
+          findings: [g5-adv-5]
+          ledger: [phoenix-nh#53]
+        gap:
+          not_given: {kind: not-printed, says: 'not given: the record''s ¾ in is the fast-fire''s (p.204)'}
+          ledger: [phoenix-nh#51]
+    ash_pit:
+      z_floor: {from: pit-floor, source: {src: f567-d, ledger: [phoenix-nh#128]}}
+    roof:
+      form: {status: assumed, borrowed: {kiln: phoenix-wright, path: firebox.roof.form, value: roman, why: 'printed for
+            Wright''s kiln (p.147, "a Roman arched firebox under the kiln"), of which this is "a 40 cubic foot variation";
+            Fig 5-67''s round-headed FIREBOX mouth agrees'}, value: roman, ledger: [phoenix-nh#33]}
+      source: {src: f567-d, ledger: [phoenix-nh#136]}
+      z_crown: {from: floor-under, source: {src: f567-d, ledger: [phoenix-nh#130]}}
+      rise:
+        not_given: {kind: not-printed, says: 'a semicircle on the firebox''s width, which isn''t given: the record''s 15¾ in on
+            31½ in sprang ¾ in below the grate'}
+        findings: [g5-14]
+        ledger: [phoenix-nh#46, phoenix-nh#47]
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: pit-floor, source: {src: f567-d, ledger: [phoenix-nh#131]}}
+        z_to: {from: floor-under, source: {src: f567-d, ledger: [phoenix-nh#131]}}
+        not_given: {kind: not-printed, says: the firebox's walls aren't described, ledger: [phoenix-nh#55]}
+  mouth:
+    says: the firebox's arched mouth in the base's back face, under the chimney block, where it is stoked
+    source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: the arched FIREBOX mouth under the CHIMNEY block, findings: [
+        g5-18], ledger: [phoenix-nh#110]}
+    field_sources:
+      joins: {src: f567-d, ledger: [phoenix-nh#118]}
+    kind: opening
+    role: {src: f567-d, value: mouth, ledger: [phoenix-nh#95]}
+    in: {part: firebox, face: back, source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: 'the mouth in the base''s
+          lower end face, under the CHIMNEY block', findings: [g5-18, g5-adv-5], ledger: [phoenix-nh#56]}}
+    joins: [outside, firebox]
+    shape: {status: drawing, page: p.147, figure: Fig 5-67, drawn: the mouth's arched head, value: arched, ledger: [phoenix-nh#96]}
+    width:
+      not_given: {kind: not-scalable, says: 'drawn, not sized'}
+      ledger: [phoenix-nh#57]
+    height:
+      not_given: {kind: not-scalable, says: 'drawn, not sized'}
+      ledger: [phoenix-nh#57]
+    count: {src: f567-d, value: 1, ledger: [phoenix-nh#97]}
+    y:
+      not_given: {kind: not-scalable, says: its place across the back face isn't sized}
+      source: {src: f567-d}
+    behaviour:
+      not_given: {kind: not-drawn, says: whether the mouth is covered after stoking isn't drawn or printed}
+      ledger: [phoenix-nh#58]
+  inlet:
+    says: the one inlet flue rising into the chamber at its front, at the firebox's far end from its mouth
+    source: {src: f567-inlet, ledger: [phoenix-nh#111]}
+    field_sources:
+      joins: {src: f567-d, ledger: [phoenix-nh#119]}
+    kind: opening
+    role: {src: f567-inlet, value: inlet-flue, ledger: [phoenix-nh#98]}
+    in: {part: chamber, face: floor, source: {src: f567-d, ledger: [phoenix-nh#136]}}
+    joins: [firebox, chamber]
+    shape:
+      not_given: {kind: not-scalable, says: 'drawn, not sized'}
+    width:
+      not_given: {kind: not-scalable, says: 'not given: the record''s 31½ in is the fast-fire''s inlet, the firebox''s width
+          (p.141)'}
+      findings: [g5-14]
+      ledger: [phoenix-nh#61]
+    length:
+      not_given: {kind: not-scalable, says: 'not given: the record''s 4½ in is the fast-fire''s (p.141)'}
+      findings: [g5-14]
+      ledger: [phoenix-nh#62]
+    count: {src: f567-d, value: 1, findings: [g5-adv-5], ledger: [phoenix-nh#60]}
+    x:
+      not_given: {kind: not-scalable, says: 'at the chamber''s front, against its front wall; not sized'}
+      source: {src: f567-d}
+    y:
+      not_given: {kind: not-scalable, says: its place across isn't sized}
+      source: {src: f567-d}
+  exit:
+    says: the exit flue at floor level in the back wall, into the chimney
+    source: {src: f567-exit, ledger: [phoenix-nh#112]}
+    field_sources:
+      joins: {src: f567-d, ledger: [phoenix-nh#120]}
+    kind: opening
+    role: {src: f567-exit, value: exit-flue, ledger: [phoenix-nh#99]}
+    in: {part: chamber, face: back, source: {src: f567-d, ledger: [phoenix-nh#136]}}
+    joins: [chamber, chimney]
+    shape:
+      not_given: {kind: not-scalable, says: 'drawn, not sized'}
+    width:
+      not_given: {kind: not-scalable, says: 'not given: the record''s 9 in is the fast-fire''s printed exit flue (Fig 5-35),
+          borrowed from a kiln the book doesn''t link to this one'}
+      findings: [g5-14]
+      ledger: [phoenix-nh#64]
+    height:
+      not_given: {kind: not-scalable, says: 'not given: the record''s 7½ in is the fast-fire''s (Fig 5-35)'}
+      findings: [g5-14]
+      ledger: [phoenix-nh#65]
+    count: {src: f567-d, value: 1, ledger: [phoenix-nh#100]}
+    z_point: {src: f567-d, value: foot, ledger: [phoenix-nh#101]}
+    z:
+      from: floor
+      by: {src: f567-d, value: 0 in, ledger: [phoenix-nh#63]}
+    y:
+      not_given: {kind: not-scalable, says: its place across the back wall isn't sized}
+      source: {src: f567-d}
+  chimney:
+    says: the chimney block at the back, against the chamber and sharing its back wall, standing over the firebox's mouth
+    source: {src: f567-chimney, ledger: [phoenix-nh#113]}
+    field_sources:
+      rises_from: {src: f567-d, ledger: [phoenix-nh#121]}
+      stands_over: {src: f567-d, findings: [g5-adv-5], ledger: [phoenix-nh#40]}
+    kind: chimney
+    rises_from: chamber
+    stands_over: firebox
+    stands: {src: f567-d, value: beside, ledger: [phoenix-nh#102]}
+    x_centre:
+      not_given: {kind: not-scalable, says: 'beyond the shared back wall, whose thickness isn''t given'}
+      source: {src: f567-d}
+    y_centre:
+      not_given: {kind: not-scalable, says: its place across isn't sized}
+      source: {src: f567-d}
+    z_foot:
+      from: floor
+      by:
+        not_given: {kind: not-scalable, says: 'drawn standing over the firebox''s mouth end, its foot not sized'}
+        ledger: [phoenix-nh#74]
+    height:
+      readings:
+      - id: image
+        taken: true
+        status: owner
+        owner: chimney-height-image
+        page: p.147
+        figure: 'Figs 5-67, 5-68, 5-69'
+        reason: 'chimney height scaled proportionally from p.147 images (Salzer rowlock kiln Figs 5-68 & 5-69 ~48-58 in over chamber floor on ~29 in chamber; Fig 5-67 ~1.4-1.8x chamber height), applied to chamber crown'
+        derive:
+          expr: k * h
+          inputs:
+            k: {least: '1.5', most: '1.9', status: owner, owner: chimney-height-image, page: p.147, figure: 'Figs 5-67, 5-68, 5-69',
+              reason: 'chimney-to-chamber height ratio from p.147 Figs 5-67, 5-68, 5-69', ledger: [phoenix-nh#147]}
+            h: arch.z_crown.by
+        findings: [g5-15, g5-adv-5]
+        ledger: [phoenix-nh#143]
+      - id: crossing-and-chimney
+        status: assumed
+        rule: {key: p79-chimney, meets: 'a natural-draft kiln chamber (Fig 5-67: the flame up from the INLET FLUE at the front,
+            over the arch and down to the EXIT FLUE at the back): the downward pull its height to the crown, the cube''s side;
+            the horizontal pull the crossing from the inlet to the exit plus the chimney', on: [chamber, chimney]}
+        reason: '3 × s + (s + c) / 3, s the cube''s side (its height to the crown and its crossing), c the chimney''s
+          section: a least, since the shared back wall''s thickness, also crossed, isn''t given'
+        derive:
+          expr: 3 * s + (s + c) / 3
+          inputs: {s: chamber.width, c: 'chimney.sections.foot.width#rule-6'}
+        findings: [g5-15]
+        ledger: [phoenix-nh#71]
+      - id: with-run
+        not_given: {kind: not-printed, says: 'the horizontal pull counting the gases'' run along the firebox under the floor:
+            the firebox''s length and place aren''t given, so it can''t be worked'}
+        findings: [g5-15, g5-adv-5]
+        ledger: [phoenix-nh#70]
+    sections:
+      foot:
+        z: {from: chimney.foot, source: {src: f567-d, ledger: [phoenix-nh#132]}}
+        shape: {status: assumed, owner: rule-6, value: rectangle, ledger: [phoenix-nh#103]}
+        width:
+          readings:
+          - id: photo
+            taken: true
+            status: owner
+            owner: chimney-section-photo
+            page: p.147
+            figure: 'Figs 5-68, 5-69'
+            reason: 'Salzer rowlock IFB Phoenix kiln (Figs 5-68, 5-69): 3 brick stretchers (27 in outside, cross-checked against person beside kiln ~62-66 in) minus two 2.5-4.5 in walls gives 18-24 in inside'
+            faces: inside
+            least: 18 in
+            most: 24 in
+            ledger: [phoenix-nh#144]
+          - id: rule-6
+            status: assumed
+            owner: rule-6
+            derive: {expr: w / 4, inputs: {w: chamber.width}}
+            faces: inside
+            reason: 'Principle 6 quarter of chamber width kept beside photo estimate'
+            findings: [g5-14]
+            ledger: [phoenix-nh#67]
+        depth:
+          readings:
+          - id: photo
+            taken: true
+            status: owner
+            owner: chimney-section-photo
+            page: p.147
+            figure: 'Figs 5-68, 5-69'
+            reason: 'Salzer rowlock IFB Phoenix kiln (Fig 5-68): ~9.5-10.7 in outside depth against roof brick bays minus two 2.5 in rowlock walls gives 4-6 in inside'
+            faces: inside
+            least: 4 in
+            most: 6 in
+            ledger: [phoenix-nh#145]
+          - id: rule-6
+            status: assumed
+            owner: rule-6
+            derive: {expr: w / 4, inputs: {w: chamber.width}}
+            faces: inside
+            reason: as the width
+            ledger: [phoenix-nh#68]
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: chimney.foot, source: {src: f567-d, ledger: [phoenix-nh#133]}}
+        z_to: {from: chimney.top, source: {src: f567-d, ledger: [phoenix-nh#133]}}
+        not_given: {kind: not-printed, says: the chimney's walls aren't described}
+  wood:
+    says: wood, its kind not named
+    source: {src: p147-nh, ledger: [phoenix-nh#114]}
+    field_sources:
+      burns_in: {src: p147-wright, ledger: [phoenix-nh#122]}
+    kind: fuel
+    fuel: {status: assumed, borrowed: {kiln: phoenix-wright, path: wood.fuel, value: wood, why: 'Wright''s "small 8 to
+          10 cubic foot wood-fired kiln" (p.147), of which this is "a 40 cubic foot variation"; nothing prints this kiln''s
+          own fuel (the heading''s WOOD KILN is Salzer''s)'}, value: wood, ledger: [phoenix-nh#81]}
+    burns_in: [firebox]
+    species:
+      not_given: {kind: not-printed, says: "no source names the New Hampshire kiln's wood"}
+      ledger: [phoenix-nh#82]
+    moisture:
+      not_given: {kind: not-printed, says: "the wood's moisture as fired isn't given"}
+    moisture_basis:
+      not_given: {kind: not-printed, says: 'whether the wood moisture percentage is wet or dry basis isn''t stated'}
+firing:
+  draft:
+    source: {status: owner, owner: draft, page: p.147, ledger: [phoenix-nh#80]}
+    readings:
+    - id: heading
+      taken: true
+      named: Phoenix-style downward draft
+      kinds: [down]
+      source: {status: owner, owner: draft, page: p.147, figure: Fig 5-67, ledger: [phoenix-nh#80]}
+    - id: wright-text
+      named: a cross-draft chamber above
+      kinds: [cross]
+      source: {status: printed, page: p.147, printed: with a cross-draft chamber above, ledger: [phoenix-nh#146]}
+  atmosphere:
+    not_given: {kind: not-printed, says: the firing's atmosphere isn't given}
+  time:
+    not_given: {kind: not-printed, says: the firing's time isn't given}
+    ledger: [phoenix-nh#90]
+  targets:
+    top:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'no cone is printed for this kiln: the record''s cone 10 is the fast-fire''s
+            (p.139), which the book doesn''t say this kiln is fired alike to'}
+        ledger: [phoenix-nh#89]
+  settings:
+    chamber:
+      chamber: chamber
+      volume: {src: p147-nh, value: 40 ft ** 3, ledger: [phoenix-nh#7]}
+      volume_is: {src: p147-nh, value: not-stated, ledger: [phoenix-nh#8]}
+      mass:
+        not_given: {kind: not-printed, says: "the ware and shelf load isn't given; the tool works the setting's mass out from
+            its own volume"}
+        ledger: [phoenix-nh#92]
+  fuel:
+    firing:
+      fuel: wood
+      amount:
+        not_given: {kind: not-printed, says: the wood burned in a firing isn't given}
+        ledger: [phoenix-nh#91]
+questions:
+  split:
+    ask: 'The firebox under the floor: p.199 gives 12 to 18 in below the grate and the same above for 30–100 cu ft kilns with
+      outside fireboxes, "Use a graduated scale as the kiln size increases", the grate at the midpoint (guideline 2), while
+      p.140''s fast-fire principle 2 puts more than half the firebox below the grate. Keep the band, take the scale''s low
+      end (about 13 in above), or put more than half below?'
+    meanwhile: p.199's 12 to 18 in above the grate and the same below, the band
+    record: the owner's copy (oq-54)
+    findings: [g5-16, g5-15, g5-14]
+  sources:
+    ask: 'Do you have Gerry Williams''s article on the Phoenix kiln (Studio Potter, Vol. 7, No. 2), or any other source on
+      the New Hampshire kiln? Fig 5-67 sizes nothing: the firebox (it runs on under the chimney), its grate, the inlet and
+      exit flues, the walls, the floor and the arch''s ring are not given.'
+    meanwhile: the sizes p.74, p.25, p.199 and the owner's quarter for the chimney give; the rest not given
+    record: the owner's copy (oq-55)
+    findings: [g5-adv-5, g5-14, g5-17]
+  grades:
+    ask: 'The firebox''s and the floor''s brick grades: the book names none for this kiln; p.18 keeps low-duty brick out of
+      fireboxes. Which grade did it use?'
+    meanwhile: not given
+    record: the owner's copy (oq-99)
+    findings: [g5-17]
+gaps:
+- what: the door
+  kind: not-drawn
+  says: 'Fig 5-67 draws no door and p.147 names none; the record''s bricked door in the front wall is the fast-fire''s (p.141),
+    which the book doesn''t link to this kiln'
+  source: {src: f567-d, ledger: [phoenix-nh#77, phoenix-nh#78]}
+- what: what holds the arch
+  kind: not-drawn
+  says: no frame or tie is drawn
+  source: {src: f567-d, ledger: [phoenix-nh#79]}
+- what: a damper
+  kind: none-drawn
+  source: {src: f567-d, ledger: [phoenix-nh#75]}
+- what: spy holes
+  kind: none-drawn
+  source: {src: f567-d, ledger: [phoenix-nh#76]}
+- what: the firebox's air inlet
+  kind: not-drawn
+  says: the air's way into the firebox under the grate isn't drawn
+  source: {src: f567-d, ledger: [phoenix-nh#59]}
+not_modelled:
+- fact: 'the wood''s moisture (10.2–30 % wet), net heating value (17.6–19.31 MJ/kg dry), carbon, hydrogen, oxygen and ash: the
+    record''s research values for wood, not the book''s'
+  why: "the design holds what the book says of its fuel (wood, its kind not named); the properties nobody states come from
+    a cited library entry, and the library has no wood entry yet"
+  limit: engine
+  source: {status: assumed, rule: {key: fuel-research, meets: 'the kiln burns wood (p.147), its kind not named, in New Hampshire:
+        the research ranges for either class, its moisture from Concord''s driest month to the region''s seasoning', on: [
+        wood]}, ledger: [
+      phoenix-nh#83, phoenix-nh#84, phoenix-nh#85, phoenix-nh#86, phoenix-nh#87, phoenix-nh#88]}
+- fact: 'Fig 5-67, a freehand oblique with no dimension and nothing on it sized elsewhere (no brick, shelf or door): it
+    can''t be scaled'
+  why: a fact about the figure, not a value of the kiln; each size it alone could give is not given (not-scalable)
+  limit: none
+  source: {src: f567-d, ledger: [phoenix-nh#3]}
+- fact: "the volume worked back from the cube's side: 41.04 in on the box (41.04³ in³ = 40 ft³), 41.61-42.12 in with the arch
+    within (1½-3 in a foot of rise; at 1½, 41.6² × 36.4 + 145.7 in² × 41.6 = 40.0 ft³)"
+  why: the chamber's width is derived from the printed volume, so the check is the derivation itself; the design stores no
+    worked volume
+  limit: none
+  source: {status: inferred, evidence: [chamber.width, arch.rise], reason: the side's square over the springline and the arch's segment over the depth, ledger: [
+      phoenix-nh#11]}
+- fact: the arch's span, the chamber's depth front to back (41.0-42.1 in, the cube's side)
+  why: the span is worked from the springings on the chamber's front and back walls
+  limit: none
+  source: {status: inferred, evidence: [chamber.length], reason: the chamber's inside depth between the springings, ledger: [phoenix-nh#19]}
+- fact: "the book's two rules beside p.199's band: its graduated scale would put 40 ft³ near the band's low end (none
+    printed; about 13 in read linearly), and p.140's fast-fire principle 2 puts more than half the firebox's volume below
+    the grate"
+  why: the grate's level is p.199's band; the rules themselves are words, and the owner's question split asks which applies
+  limit: none
+  source: {status: printed, page: p.199, printed: Use a graduated scale as the kiln size increases., findings: [g5-16], ledger: [
+      phoenix-nh#45]}
+- fact: the grate starts in the chimney's foot, at the mouth, and runs on under the chamber
+  why: "the firebox's place and length aren't given, so the grate can't be placed along it; its run is in these words"
+  limit: none
+  source: {status: drawing, page: p.147, figure: Fig 5-67, drawn: the GRATE BARS from the arched mouth on under the chamber,
+    findings: [g5-adv-5], ledger: [phoenix-nh#48]}
+- fact: 'the chimney block drawn about as deep as the chamber'
+  why: a ratio on an undimensioned diagram, not a scale; the chimney's section is the owner's quarter of the width
+  limit: none
+  source: {src: f567-d, findings: [g5-14], ledger: [phoenix-nh#69]}
+- fact: "p.140's chimney rule: 'The chimney height should be three times the height of the kiln's chamber plus the height
+    of the firebox, plus an additional 1ft (30.5cm) for every 3ft (91cm) the flue gases travel horizontally', printed with
+    no brackets"
+  why: "a rule printed for the fast-fire (\"when building an effective fast-fire wood kiln\"), beside its principles 1 and
+    2, which the design doesn't apply to this kiln (R4-1); the chimney height rests on p.79's Principle 5 (p79-chimney),
+    and whether p.140's firebox term applies is the owner's question chimney-height"
+  limit: none
+  source: {status: printed, page: p.140, printed: The chimney height should be three times the height of the kiln's chamber
+      plus the height of the firebox, findings: [g5-15], ledger: [phoenix-nh#73, phoenix-nh#72]}

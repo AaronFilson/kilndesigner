@@ -1,0 +1,1336 @@
+# David Meaders's groundhog, adapted from his grandfather Cheever Meaders's design (Olsen, The Kiln Book,
+# 4th ed., p.115, Figs 4-105 to 4-107), in the design format of ADR 0018, revision 4: entered in Phase 4
+# from its fact ledger (ledgers/c1/meaders-david.tsv), each value citing its row. Comments are pointers
+# only; the record is the data.
+schema: 2
+name: David Meaders's groundhog
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: p.115
+  figures: [Fig 4-105, Fig 4-106, Fig 4-107]
+  kiln: meaders-david
+  related:
+  - kiln: meaders-cheever
+    how: adapted-from
+    source:
+      status: printed
+      page: p.115
+      printed: David Meaders's groundhog kiln, based on and adapted from the kiln design of his grandfather, 
+        Cheever Meaders.
+      ledger: ['meaders-david#1']
+frame:
+  origin: On the kiln's centre line under the arches' crowns (y = 0), at the riser, the raised ware floor's front 
+    edge, where Fig 4-105's 6' starts and its 4' ends (x = 0), at the ware floor there (z = 0).
+  zero: {x: riser, y: centre-line, z: floor-0}
+  front: 'The front arch with its door, over the firebox at the kiln''s front; the gases run along the vault to the seven
+    exits at the back wall''s foot and the chimney behind it.'
+  front_is: firing-end
+  book_names:
+  - book: Fig 4-105's left and right, a perspective from in front, the front arch nearest
+    frame: 'left: the figure''s left is the frame''s left (+y), its right the frame''s right (−y)'
+    view: from-front
+    source:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the front arch drawn nearest, with the DOOR, the back arch and the chimney behind it (g3-5, g3-6)
+      findings: [g3-5, g3-6]
+      ledger: ['meaders-david#3']
+answers:
+  six:
+    record: the owner's answers of 2026-11-27 (oq-48, P5-c1c-27)
+    date: '2026-11-27'
+    words: there are 6 - 2 are part of the door
+rules:
+  p112-plan:
+    page: 'p.112'
+    words: 'The basic groundhog-kiln floor plan is a rectangular shape with a full-width chimney at one end and a full-width
+      firebox at the other end.'
+    condition: 'a groundhog kiln''s floor plan'
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile
+      range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s
+      outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either
+      class; its moisture by its place''s driest month'
+datums:
+  centre-line:
+    axis: y
+    is: the kiln's centre line, under the arches' crowns
+    at: origin
+    source:
+      ledger: ['meaders-david#126']
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the front and back arches drawn as round heads about their crowns, the 5' across the floor between 
+        them
+  riser:
+    axis: x
+    is: the riser, the raised ware floor's front edge over the firebox, where the 6' starts and the 4' ends
+    at: origin
+    source:
+      ledger: ['meaders-david#127']
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the 18" riser drawn hatched across the kiln, the 4' arrow ending at it, the 6' starting from it
+      findings: [g3-4]
+  floor-0:
+    axis: z
+    is: the ware floor, the riser's top
+    at: origin
+    source:
+      ledger: ['meaders-david#128']
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the raised ware floor drawn from the riser's top back to the back arch
+      findings: [g3-4]
+  fb-floor:
+    axis: z
+    is: the firebox's floor, the riser's foot
+    at:
+      from: floor-0
+      by:
+        status: printed
+        page: p.115
+        figure: Fig 4-105
+        printed: 18"
+        value: -18 in
+        measured: plumb
+        findings: [g3-4]
+        ledger: ['meaders-david#16']
+    source:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the 18" printed beside the riser, from the firebox's floor up to the ware floor; nothing drawn through
+        it
+      findings: [g3-4]
+      ledger: [meaders-david#135]
+  back-foot:
+    axis: x
+    is: the back wall's foot, the inside of the back arch at the ware floor
+    at:
+      from: riser
+      by:
+        status: printed
+        page: p.115
+        figure: Fig 4-105
+        printed: 6'
+        reading: uncertain
+        value: 6 ft
+        ledger: ['meaders-david#5']
+    source:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the 6' drawn along the ware floor's side from the riser to the back arch's foot
+      findings: [g3-4]
+      ledger: [meaders-david#136]
+  feet-mid:
+    axis: y
+    is: the back arch's feet's midpoint, the exits' places measured from it
+    at:
+      from: centre-line
+      by:
+        status: scaled
+        page: p.115
+        figure: Fig 4-105
+        against: chamber.width
+        spread: 'the back arch drawn lopsided: the middle taken at the crown moves every place about 3.9 in (g3-6)'
+        findings: [g3-6]
+        least: -3.9 in
+        most: 0 in
+        ledger: ['meaders-david#38']
+    source:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the back arch's two feet on the ware floor, the seven exits between them
+      findings: [g3-6]
+      ledger: [meaders-david#137]
+parts:
+  chamber:
+    says: the half-cylinder under the one vault, the firebox at its front and the raised ware floor behind the 18 
+      in riser, the seven exits at the back wall's foot
+    source:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: 'Fig. 4-105: Diagram of the new kiln.'
+      ledger: ['meaders-david#2', 'meaders-david#86']
+    kind: chamber
+    plan:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: 'a straight half-cylinder: the 5'' across the floor, the 4'' firebox and the 6'' ware floor along its run'
+      value: rectangle
+      ledger: ['meaders-david#82']
+    length:
+      not_given:
+        kind: not-printed
+        says: 'the firebox''s 4'' to the riser and the ware floor''s 6'' to the back wall''s foot; the 4'' starts at
+          the front arch''s foot, whose face isn''t said, and the front arch''s thickness isn''t printed'
+    width:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: 5'
+      faces: inside
+      faces_source:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the 5' arrow drawn across the ware floor's top between its two edges (g3-4)
+        findings: [g3-4]
+        ledger: [meaders-david#123]
+      value: 5 ft
+      ledger: ['meaders-david#4']
+    x_from:
+      from: firebox.front
+      source:
+        ledger: ['meaders-david#104']
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the front arch over the firebox, the vault's front end
+    y_centre:
+      from: centre-line
+      source:
+        ledger: ['meaders-david#105']
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the half-cylinder drawn about its crown line, the 5' across its floor
+    floor:
+      stretches:
+        ware:
+          x_from: riser
+          z: floor-0
+          z_end: floor-0
+          says: the raised ware floor, the riser to the back arch
+          source:
+            ledger: ['meaders-david#129']
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the ware floor drawn flat from the riser's top to the back arch's foot
+            findings: [g3-4]
+      surface:
+        not_given: {kind: not-drawn, says: the ware floor's surface isn't drawn or described}
+      below:
+        status: inferred
+        evidence: [feet-mid]
+        reason: a groundhog's floor on or in the ground either way (p.112's two ways); p.115 prints nothing of this
+          floor
+        value: ground
+        ledger: [meaders-david#56]
+      lining:
+        not_given:
+          kind: not-printed
+          says: 'the floor''s brick and thickness aren''t printed; the record''s K-26, 9 in, has no basis'
+          ledger: ['meaders-david#53', 'meaders-david#54']
+    walls:
+      front:
+        faces: [front]
+        z_from:
+          from: fb-floor
+          source:
+            ledger: ['meaders-david#106']
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the front arch drawn standing on the firebox's floor (g3-5)
+            findings: [g3-5]
+        z_to:
+          from: arch.z_crown
+          source:
+            ledger: ['meaders-david#107']
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the end arches drawn up to the vault's crown line
+        not_given:
+          kind: not-printed
+          says: 'the end walls under the front and back arches aren''t sized; the record''s K-26 and 9 in have no basis'
+      back:
+        faces: [back]
+        z_from:
+          from: floor-0
+          source:
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the dashed back arch and its seven exits standing on the ware floor, under the 30"
+            ledger: [meaders-david#115]
+        z_to:
+          from: arch.z_crown
+          source:
+            ledger: [meaders-david#116]
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the end arches drawn up to the vault's crown line
+        not_given:
+          kind: not-printed
+          says: 'the end walls under the front and back arches aren''t sized; the record''s K-26 and 9 in have no basis'
+    holds:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the raised floor behind the riser, the ware floor (row 5)
+      value: ware
+      ledger: ['meaders-david#83']
+  arch:
+    says: one vault over the firebox and the ware floor, a half-cylinder springing from the floor, its top line 
+      straight from the front arch's crown to the back
+    source:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the front and back arches joined by the vault's straight top line (g3-5)
+      findings: [g3-5]
+      ledger: ['meaders-david#87']
+    kind: roof
+    over: [chamber, firebox]
+    field_sources:
+      over:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the vault drawn from the front arch over the firebox to the back arch over the ware floor
+        ledger: ['meaders-david#100']
+    form:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: one vault drawn from the front arch to the back arch (g3-5, route 1)
+      findings: [g3-5]
+      value: vault
+      ledger: ['meaders-david#11']
+    spans:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the arches drawn spanning the 5' across the floor
+      value: across
+      ledger: ['meaders-david#71']
+    profile:
+      name:
+        status: inferred
+        evidence: [arch.z_crown, chamber.width]
+        reason: 'the printed 30" crown on the printed 5'' span is a half-circle springing from the floor'
+        value: semicircle
+        ledger: ['meaders-david#7']
+    springings:
+      left:
+        face: left
+        z:
+          from: floor-0
+          by:
+            derive:
+              expr: c - w / 2
+              inputs: {c: arch.z_crown.by, w: chamber.width}
+            ledger: ['meaders-david#8']
+        source:
+          ledger: ['meaders-david#130']
+          status: drawing
+          page: p.115
+          figure: Fig 4-105
+          drawn: the back arch's left foot drawn on the ware floor
+      right:
+        face: right
+        z:
+          from: floor-0
+          by:
+            derive:
+              expr: c - w / 2
+              inputs: {c: arch.z_crown.by, w: chamber.width}
+            ledger: ['meaders-david#8']
+        source:
+          ledger: ['meaders-david#131']
+          status: drawing
+          page: p.115
+          figure: Fig 4-105
+          drawn: its right foot on the ware floor, under the chimney's side
+    z_crown:
+      from: floor-0
+      by:
+        status: printed
+        page: p.115
+        figure: Fig 4-105
+        printed: 30"
+        findings: [g3-5]
+        value: 30 in
+        ledger: ['meaders-david#6']
+    rise:
+      derive:
+        expr: c - s
+        inputs: {c: arch.z_crown, s: arch.springings.left.z}
+      ledger: ['meaders-david#10']
+    lining:
+      not_given:
+        kind: not-printed
+        says: 'the vault''s brick and its ring''s thickness aren''t printed; the record''s K-26 rests on p.26''s cone
+          10 kilns, and this kiln''s cone isn''t given, and its 9 in on rules for straight walls and climbing kilns'
+        ledger: ['meaders-david#53', 'meaders-david#54']
+  firebox:
+    says: the firebox at the front, under the front arch and the vault, its floor 18 in below the ware floor, open 
+      above the riser
+    source:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the space between the front arch's foot and the riser, its floor 18 in down, under the one vault 
+        (g3-4)
+      findings: [g3-4]
+      ledger: ['meaders-david#15', 'meaders-david#88']
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the firebox open above the riser into the chamber under the vault (g3-4)
+        ledger: ['meaders-david#95']
+      within:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the firebox inside the front arch, under the one vault with the ware floor
+        ledger: ['meaders-david#96']
+    role:
+      status: drawing
+      page: p.115
+      figure: 'Figs 4-105, 4-106'
+      drawn: 'the one firebox drawn at the front (Fig 4-105); Fig. 4-106: Looking into the firebox'
+      value: main
+      ledger: ['meaders-david#73']
+    lies:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: inside the front arch and under the vault, with no wall between it and the ware floor (g3-4)
+      findings: [g3-4]
+      value: inside
+      ledger: ['meaders-david#74']
+    within: chamber
+    shares: [front, left, right]
+    axis:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: its 4' drawn along the kiln, from the front arch's foot to the riser
+      value: along
+      ledger: ['meaders-david#75']
+    stoking:
+      faces:
+        status: inferred
+        evidence: [door]
+        reason: "Fig 4-106 photographs a round-headed mouth with the wood laid into it, and Fig 4-105 draws the firebox
+          at the front arch with no other opening: the front; the mouth's size isn't given"
+        value: [front]
+        ledger: [meaders-david#19]
+    length:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: 4'
+      ends: {front: not-stated, back: step}
+      ends_source:
+        front:
+          status: drawing
+          page: p.115
+          figure: Fig 4-105
+          drawn: the 4' arrow's front end drawn at the front arch's foot, which face of the arch not said
+          ledger: [meaders-david#124]
+        back:
+          status: drawing
+          page: p.115
+          figure: Fig 4-105
+          drawn: the 4' arrow's back end drawn at the riser, a step of the floor (g3-4)
+          findings: [g3-4]
+          ledger: [meaders-david#125]
+      value: 4 ft
+      ledger: ['meaders-david#13']
+    width:
+      status: assumed
+      rule:
+        key: p112-plan
+        meets: 'David Meaders''s groundhog kiln (p.115), its firebox at the front under the vault'
+        on: [firebox, chamber]
+      same_as: chamber.width
+      faces: inside
+      ledger: ['meaders-david#14']
+    x_from:
+      not_given:
+        kind: not-printed
+        says: 'its front inside face, behind the front arch''s foot 4'' ahead of the riser; which face of the arch the
+          4'' runs from isn''t said, and the arch''s thickness isn''t printed'
+      source:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the 4' arrow drawn from the front arch's foot to the riser
+    y_centre:
+      from: centre-line
+      source:
+        ledger: ['meaders-david#108']
+        status: assumed
+        rule:
+          key: p112-plan
+          meets: 'a full-width firebox, centred on the chamber''s centre line'
+          on: [firebox, chamber]
+    z_floor:
+      from: fb-floor
+      source:
+        ledger: ['meaders-david#109']
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the firebox's floor drawn at the 18" riser's foot (g3-4)
+        findings: [g3-4]
+    roof:
+      form:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the vault drawn over the firebox as over the ware floor
+        value: chamber-roof
+        ledger: ['meaders-david#72']
+      under: arch
+      source:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the firebox open above the riser to the vault; nothing drawn through the riser (g3-4)
+        findings: [g3-4]
+        ledger: ['meaders-david#17']
+    walls:
+      pit:
+        faces: [left, right]
+        z_from:
+          from: fb-floor
+          source:
+            ledger: ['meaders-david#110']
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the firebox's sides drawn from its floor up to the ware floor's level
+        z_to:
+          from: floor-0
+          source:
+            ledger: ['meaders-david#111']
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the vault springing from the ware floor's level over them
+        not_given:
+          kind: not-printed
+          says: 'the firebox''s 18 in sides under the vault''s springing aren''t described'
+  door:
+    says: the door in the front arch, drawn dashed, flat-headed, its sill on the firebox floor
+    source:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: DOOR
+      ledger: ['meaders-david#89']
+    kind: opening
+    field_sources:
+      joins:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the DOOR drawn in the front arch, from outside into the firebox
+        ledger: ['meaders-david#97']
+    role:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: DOOR
+      value: door
+      ledger: ['meaders-david#80']
+    in:
+      part: firebox
+      face: front
+      source:
+        ledger: ['meaders-david#132']
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the DOOR drawn dashed in the front arch, over the firebox (g3-5)
+        findings: [g3-5]
+    joins: [outside, firebox]
+    shape:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: its head drawn square, flat and parallel to the base (g3-5)
+      findings: [g3-5]
+      value: rectangle
+      ledger: ['meaders-david#40']
+    width:
+      status: scaled
+      page: p.115
+      figure: Fig 4-105
+      against: chamber.width
+      findings: [g3-5]
+      faces: clear
+      least: 17.5 in
+      most: 18 in
+      basis: scaled-spread
+      ledger: ['meaders-david#41']
+    height:
+      readings:
+      - id: three-routes
+        status: scaled
+        page: p.115
+        figure: Fig 4-105
+        against: [arch.z_crown, fb-floor]
+        spread: 'three proportional routes that agree: the front arch about 48 in over the firebox floor, the drawn vertical
+          stretch of 1.82, and the 59 in over 1.82 (g3-5)'
+        findings: [g3-5, g3-4]
+        faces: clear
+        least: 32 in
+        most: 35 in
+        ledger: ['meaders-david#43']
+      - id: front-crown
+        status: scaled
+        page: p.115
+        figure: Fig 4-105
+        against: arch.z_crown
+        spread: 'the reviewer''s, ±1½ in, on the front arch''s own crown taken as 30 in (g3-5)'
+        findings: [g3-5]
+        faces: clear
+        least: 20.5 in
+        most: 23.5 in
+        ledger: ['meaders-david#44']
+      - id: back-arch
+        status: scaled
+        page: p.115
+        figure: Fig 4-105
+        against: arch.z_crown
+        spread: 'the blind reader''s, on the back arch''s 30" lent to the nearer front arch (g3-5)'
+        findings: [g3-5]
+        faces: clear
+        least: 25 in
+        most: 29 in
+        ledger: ['meaders-david#45']
+      - id: horizontal
+        status: scaled
+        page: p.115
+        figure: Fig 4-105
+        against: chamber.width
+        spread: 'the blind reader''s and Phase 1''s, on the horizontal scales: the vertical has no consistent scale (g3-5)'
+        findings: [g3-5]
+        faces: clear
+        least: 47 in
+        most: 59 in
+        ledger: ['meaders-david#46']
+      question: door-height
+    count:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: one DOOR drawn in the front arch
+      value: 1
+      ledger: ['meaders-david#85']
+    z_point:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the door's dashed left jamb drawn down to the base line, its sill (g3-5)
+      findings: [g3-5]
+      value: foot
+      ledger: ['meaders-david#81']
+    y:
+      from: centre-line
+      by:
+        status: scaled
+        page: p.115
+        figure: Fig 4-105
+        against: chamber.width
+        findings: [g3-5]
+        least: 1.5 in
+        most: 4 in
+        ledger: ['meaders-david#42']
+    z:
+      from: fb-floor
+      by:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the left jamb's dashes reaching the base line, the firebox's floor (g3-5)
+        value: 0 in
+        ledger: ['meaders-david#47']
+    closure:
+      status: inferred
+      evidence: [door]
+      reason: a door drawn dashed in the arch's face, closed for the firing; its bricking isn't drawn
+      value: bricked
+      ledger: [meaders-david#48]
+  air-front:
+    says: the four openings along the front arch's foot in its fixed wall, which bring the air in at the firebox's 
+      floor
+    source:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: inverted-U outlines along the front arch's base line, between its legs (g3-4)
+      findings: [g3-4]
+      ledger: ['meaders-david#90']
+    kind: opening
+    field_sources:
+      joins:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the openings at the front arch's foot, from outside into the firebox at its floor (g3-4)
+        ledger: ['meaders-david#98']
+    role:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the openings at the front arch's foot, from outside into the firebox at its floor, no grate (g3-4)
+      findings: [g3-4]
+      value: air-inlet
+      ledger: ['meaders-david#26']
+    in:
+      part: firebox
+      face: front
+      source:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: along the front arch's base line, between its legs
+        region: page x 49-56, 61-68, 92-100, 108-116 and 122-131 pt; the sixth 73-80 pt (g3-4)
+        findings: [g3-4]
+        ledger: ['meaders-david#22']
+    joins: [outside, firebox]
+    shape:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: drawn as upright inverted-U outlines
+      findings: [g3-4]
+      value: round-head
+      ledger: ['meaders-david#23']
+    width:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: INLET FLUE 9 x 4½ (the 4½ under)
+      reading: uncertain
+      reason: matched to these openings by proportion and place, no leader (g3-4)
+      findings: [g3-4]
+      faces: clear
+      value: 4.5 in
+      ledger: ['meaders-david#24']
+    height:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: INLET FLUE 9 x 4½ (the 9 upright)
+      reading: uncertain
+      findings: [g3-4]
+      faces: clear
+      value: 9 in
+      ledger: ['meaders-david#25']
+    count:
+      status: owner
+      owner: six
+      reason: 'six openings in all, two of them part of the door (the owner): four in the fixed front wall'
+      value: 4
+      ledger: [meaders-david#117]
+    z_point:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the outlines standing on the front arch's base line, at the firebox's floor (g3-4)
+      findings: [g3-4]
+      value: foot
+      ledger: ['meaders-david#76']
+    y:
+      not_given:
+        kind: not-scalable
+        says: 'the record gives the openings'' places in page points (row 22), not in inches'
+      source:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the outlines drawn in perspective along the front arch's base
+    z:
+      from: fb-floor
+      source:
+        ledger: ['meaders-david#112']
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the outlines standing on the base line, the firebox's floor (g3-4)
+        findings: [g3-4]
+  air-door:
+    says: the two openings of the six that are part of the door, in its bricking at the firebox's floor
+    source:
+      status: owner
+      owner: six
+      ledger: [meaders-david#118]
+    kind: opening
+    field_sources:
+      joins:
+        status: owner
+        owner: six
+        ledger: [meaders-david#121]
+    role:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the openings at the front arch's foot, from outside into the firebox at its floor, no grate (g3-4)
+      findings: [g3-4]
+      value: air-inlet
+      ledger: ['meaders-david#26']
+    in:
+      part: door
+      face: bricking
+      source:
+        status: owner
+        owner: six
+        ledger: [meaders-david#119]
+    joins: [outside, firebox]
+    shape:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: drawn as upright inverted-U outlines
+      findings: [g3-4]
+      value: round-head
+      ledger: ['meaders-david#23']
+    width:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: INLET FLUE 9 x 4½ (the 4½ under)
+      reading: uncertain
+      reason: matched to these openings by proportion and place, no leader (g3-4)
+      findings: [g3-4]
+      faces: clear
+      value: 4.5 in
+      ledger: ['meaders-david#24']
+    height:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: INLET FLUE 9 x 4½ (the 9 upright)
+      reading: uncertain
+      findings: [g3-4]
+      faces: clear
+      value: 9 in
+      ledger: ['meaders-david#25']
+    count:
+      status: owner
+      owner: six
+      value: 2
+      ledger: [meaders-david#120]
+    z_point:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the outlines standing on the front arch's base line, at the firebox's floor (g3-4)
+      findings: [g3-4]
+      value: foot
+      ledger: ['meaders-david#76']
+    z:
+      from: fb-floor
+      source:
+        status: owner
+        owner: six
+        ledger: [meaders-david#122]
+  exits:
+    says: the seven exit flues on the back wall's foot line, the EXIT FLUE 7½ x 4½ detail matched to them
+    source:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: EXIT FLUE
+      ledger: ['meaders-david#91']
+    kind: opening
+    field_sources:
+      joins:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the exits at the back wall's foot, the chimney box behind it
+        ledger: ['meaders-david#99']
+    role:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: EXIT- FLUE
+      value: exit-flue
+      ledger: ['meaders-david#77']
+    in:
+      part: chamber
+      face: back
+      source:
+        status: printed
+        page: p.115
+        figure: Fig 4-105
+        printed: EXIT- FLUE 7½ 4½ (the detail beside the back wall's openings)
+        reason: the openings it labels are at the back wall's foot (both readers' inference, g3-4)
+        findings: [g3-4]
+        ledger: ['meaders-david#27']
+    joins: [chamber, chimney]
+    shape:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the EXIT FLUE detail drawn as an upright box, 4½ wide and 7½ high
+      value: rectangle
+      ledger: ['meaders-david#79']
+    width:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: 4½ (under the EXIT FLUE detail)
+      faces: clear
+      value: 4.5 in
+      ledger: ['meaders-david#28']
+    height:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: 7½ (beside the EXIT FLUE detail, faint)
+      reading: uncertain
+      faces: clear
+      value: 7.5 in
+      ledger: ['meaders-david#29']
+    count:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: seven drawn on the back wall's foot line; the eighth mark is the dashed leg's last dash (g3-6)
+      findings: [g3-6]
+      value: 7
+      ledger: ['meaders-david#30']
+    z_point:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the seven drawn standing on the back wall's foot line (g3-6)
+      findings: [g3-6]
+      value: foot
+      ledger: ['meaders-david#78']
+    z:
+      from: floor-0
+      by:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: on the back wall's foot line, the ware floor (g3-6)
+        findings: [g3-6]
+        value: 0 in
+        ledger: ['meaders-david#39']
+    pattern:
+      type: row
+      axis: y
+      first:
+        from: feet-mid
+        by:
+          status: scaled
+          page: p.115
+          figure: Fig 4-105
+          against: chamber.width
+          spread: ±0.5 in, on the back wall's sign (g3-6)
+          findings: [g3-6]
+          least: 24.5 in
+          most: 25.5 in
+          ledger: ['meaders-david#31']
+      pitch:
+        not_given:
+          kind: not-printed
+          says: 'no spacing is printed; the seven stand at their own measured places, about 7½–9 in apart'
+    members:
+    - n: 1
+      y:
+        from: feet-mid
+        by:
+          status: scaled
+          page: p.115
+          figure: Fig 4-105
+          against: chamber.width
+          spread: the first, ±0.5 in (g3-6)
+          findings: [g3-6]
+          least: 24.5 in
+          most: 25.5 in
+          ledger: ['meaders-david#31']
+    - n: 2
+      y:
+        from: feet-mid
+        by:
+          status: scaled
+          page: p.115
+          figure: Fig 4-105
+          against: chamber.width
+          spread: the second, ±0.5 in (g3-6)
+          findings: [g3-6]
+          least: 16 in
+          most: 17 in
+          ledger: ['meaders-david#32']
+    - n: 3
+      y:
+        from: feet-mid
+        by:
+          status: scaled
+          page: p.115
+          figure: Fig 4-105
+          against: chamber.width
+          spread: the third, ±0.5 in (g3-6)
+          findings: [g3-6]
+          least: 7.5 in
+          most: 8.5 in
+          ledger: ['meaders-david#33']
+    - n: 4
+      y:
+        from: feet-mid
+        by:
+          status: scaled
+          page: p.115
+          figure: Fig 4-105
+          against: chamber.width
+          spread: the fourth, ±0.5 in (g3-6)
+          findings: [g3-6]
+          least: 0.5 in
+          most: 1.5 in
+          ledger: ['meaders-david#34']
+    - n: 5
+      y:
+        from: feet-mid
+        by:
+          status: scaled
+          page: p.115
+          figure: Fig 4-105
+          against: chamber.width
+          spread: the fifth, ±0.5 in (g3-6)
+          findings: [g3-6]
+          least: -6.5 in
+          most: -5.5 in
+          ledger: ['meaders-david#35']
+    - n: 6
+      y:
+        from: feet-mid
+        by:
+          status: scaled
+          page: p.115
+          figure: Fig 4-105
+          against: chamber.width
+          spread: the sixth, ±0.5 in (g3-6)
+          findings: [g3-6]
+          least: -15 in
+          most: -14 in
+          ledger: ['meaders-david#36']
+    - n: 7
+      y:
+        from: feet-mid
+        by:
+          status: scaled
+          page: p.115
+          figure: Fig 4-105
+          against: chamber.width
+          spread: the seventh, ±0.5 in (g3-6)
+          findings: [g3-6]
+          least: -23.5 in
+          most: -22.5 in
+          ledger: ['meaders-david#37']
+  chimney:
+    says: the chimney at the back, across the kiln's width, 8 ft tall, its flue 9 in inside front to back
+    source:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: 8'
+      ledger: ['meaders-david#92']
+    kind: chimney
+    rises_from: chamber
+    field_sources:
+      rises_from:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the chimney box drawn on the back of the chamber, behind the back arch
+        ledger: ['meaders-david#103']
+    stands:
+      status: drawing
+      page: p.115
+      figure: Fig 4-105
+      drawn: the chimney box drawn across the back, behind the back arch
+      value: full-width-back
+      ledger: ['meaders-david#52']
+    x_centre:
+      not_given: {kind: not-printed, says: 'behind the back wall, whose thickness isn''t printed'}
+      source:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the chimney box drawn behind the back arch
+    y_centre:
+      from: centre-line
+      source:
+        ledger: ['meaders-david#113']
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the box drawn across the whole back
+    z_foot:
+      not_given: {kind: not-printed, says: 'the 8'' runs from the chimney''s foot, which isn''t printed'}
+      source:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the 8' arrow's foot drawn at the ground line behind the kiln
+    height:
+      status: printed
+      page: p.115
+      figure: Fig 4-105
+      printed: 8'
+      value: 8 ft
+      ledger: ['meaders-david#49']
+    sections:
+      flue:
+        z:
+          from: chimney.top
+          source:
+            ledger: ['meaders-david#114']
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the 9" INSIDE arrows drawn at the box's top
+        shape:
+          status: drawing
+          page: p.115
+          figure: Fig 4-105
+          drawn: the chimney drawn as a box across the back, its flue a slot
+          value: rectangle
+          ledger: ['meaders-david#84']
+        width:
+          status: assumed
+          rule:
+            key: p112-plan
+            meets: 'David Meaders''s groundhog kiln (p.115), its chimney drawn across the back (Fig 4-105)'
+            on: [chimney, chamber]
+          same_as: chamber.width
+          faces: inside
+          ledger: ['meaders-david#51']
+        depth:
+          status: printed
+          page: p.115
+          figure: Fig 4-105
+          printed: 9" INSIDE
+          faces: inside
+          value: 9 in
+          ledger: ['meaders-david#50']
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's walls aren't dimensioned}
+          source:
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the chimney drawn in outline
+        z_to:
+          not_given: {kind: not-printed, says: their top isn't dimensioned}
+          source:
+            status: drawing
+            page: p.115
+            figure: Fig 4-105
+            drawn: the box's top drawn with the 9" INSIDE arrows
+        not_given: {kind: not-printed, says: the chimney's walls aren't sized}
+  holds-arch:
+    says: what holds the vault isn't drawn; the groundhog is dug in under earth or built on the ground and braced 
+      (p.112)
+    source:
+      status: printed
+      page: p.112
+      printed: The kilns can be dug down into the ground, utilizing the buttressing effects of the earth
+      ledger: ['meaders-david#93']
+    kind: restraint
+    holds: [arch]
+    field_sources:
+      holds:
+        status: printed
+        page: p.112
+        printed: or they can be built on the ground and buttressed with rock work or another means of bracing
+        ledger: ['meaders-david#101']
+    by:
+      not_given:
+        kind: not-printed
+        says: 'p.112 gives two ways, dug in under earth or built on the ground and buttressed with rock work or another
+          means of bracing; nothing says which this kiln takes'
+        candidates: [earth, bracing]
+      ledger: ['meaders-david#55']
+  wood:
+    says: the wood the firebox burns, its kind not named
+    source:
+      status: inferred
+      evidence: ['meaders-david#15', 'meaders-david#57']
+      ledger: ['meaders-david#94']
+    kind: fuel
+    fuel:
+      status: inferred
+      evidence: ['meaders-david#15', 'meaders-david#57']
+      reason: 'p.115 names no fuel (B4-40 read pp.113–115): a groundhog whose firebox Fig 4-106 looks into'
+      value: wood
+      ledger: ['meaders-david#58']
+    burns_in: [firebox]
+    field_sources:
+      burns_in:
+        status: inferred
+        evidence: ['meaders-david#15']
+        ledger: ['meaders-david#102']
+    species:
+      not_given:
+        kind: not-printed
+        says: 'the book names none; southern groundhogs burned pine slabs, by analogy only'
+      ledger: ['meaders-david#59']
+firing:
+  draft:
+    named: groundhog kiln
+    kinds: [cross]
+    source:
+      ledger: ['meaders-david#133']
+      status: printed
+      page: p.115
+      printed: David Meaders's groundhog kiln
+    field_sources:
+      kinds:
+        status: drawing
+        page: p.115
+        figure: Fig 4-105
+        drawn: the firebox at the front, the exits and the chimney at the back, the vault between
+        ledger: ['meaders-david#57']
+  atmosphere:
+    not_given: {kind: not-printed, says: p.115 gives no atmosphere for this kiln}
+  time:
+    not_given: {kind: not-printed, says: p.115 prints no firing time}
+    ledger: ['meaders-david#69']
+  targets:
+    chamber:
+      zone: chamber
+      cone:
+        not_given:
+          kind: not-printed
+          says: 'not printed for this kiln: the record''s cone 10 is the Gulgong racer''s (p.119), which the book doesn''t
+            say is fired alike (A6)'
+        ledger: ['meaders-david#67']
+  settings:
+    chamber:
+      chamber: chamber
+      mass:
+        not_given:
+          kind: not-printed
+          says: the ware and its shelves aren't weighed in the book; the tool works it out
+        ledger: ['meaders-david#66']
+questions:
+  air-count:
+    ask: 'Fig 4-105 (p.115): five openings are outlined along the front arch''s foot. Is there a sixth under the door''s
+      left part, between the door''s dashed left jamb and a lone vertical stroke, under the floor-edge line?'
+    meanwhile: 'six, two in the door (the owner, 2026-11-27): air-front four, air-door two'
+    record: the owner's copy, oq-48
+    findings: [g3-4]
+  door-height:
+    ask: 'Fig 4-105 (p.115) prints no height for David Meaders''s front door, and the sketch''s verticals share no scale.
+      Which height, from the firebox floor, does the design carry: about 33 in (the front arch taken 48 in over the firebox
+      floor), 22 in (its crown taken as 30 in), 25-29 in (the back arch''s 30" lent to it), or these side by side?'
+    chooses: ['door.height#three-routes', 'door.height#front-crown', 'door.height#back-arch', 'door.height#horizontal']
+    meanwhile: 'the four readings side by side, none taken: the record leaves the conflict open'
+    record: the owner's copy, oq-121
+    findings: [g3-5, g3-4]
+gaps:
+- what: a grate and an ash pit
+  kind: none-drawn
+  says: none drawn; the wood burns on the firebox floor
+  source:
+    status: drawing
+    page: p.115
+    figure: Fig 4-105
+    drawn: no grate or ash pit drawn under the front arch
+    ledger: ['meaders-david#18']
+- what: openings through the riser
+  kind: none-drawn
+  says: nothing drawn through the 18 in riser between the firebox and the ware floor
+  source:
+    ledger: ['meaders-david#134']
+    status: drawing
+    page: p.115
+    figure: Fig 4-105
+    drawn: the riser drawn hatched, whole
+    findings: [g3-4]
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: none drawn in Fig 4-105
+  source:
+    status: drawing
+    page: p.115
+    figure: Fig 4-105
+    drawn: no spy hole drawn in either arch or the vault
+    ledger: ['meaders-david#68']
+- what: the wood per firing
+  kind: not-printed
+  source:
+    status: inferred
+    page: p.115
+    evidence: ['meaders-david#70']
+    ledger: ['meaders-david#70']
+not_modelled:
+- fact: the vault's span, 60 in, the printed 5' across the floor
+  why: 'the span is the chamber''s own width (its inside, the 5'' arrow between the floor''s edges): no field holds a
+    roof''s span beside its chamber''s width but a roof station''s'
+  limit: none
+  source:
+    status: printed
+    page: p.115
+    figure: Fig 4-105
+    printed: 5' (across the ware floor)
+    ledger: ['meaders-david#9']
+- fact: the front arch's crown about 48 in over the firebox floor (30 + 18), the front arch standing on the firebox
+    floor
+  why: 'worked out from the crown, 30 in over the ware floor, and the firebox floor 18 in under it; no field holds a
+    height over a second datum'
+  limit: none
+  source:
+    status: printed
+    page: p.115
+    figure: Fig 4-105
+    printed: 30" and 18"
+    findings: [g3-5]
+    ledger: ['meaders-david#12']
+- fact: 'the wood''s moisture (10.9–25 % wet), net heating value (17.6–19.31 MJ/kg dry), carbon, hydrogen, oxygen and
+    ash: the record''s research values for wood, not the book''s'
+  why: 'the design holds what the book says of its fuel; the properties nobody states come from a cited library entry,
+    and the library has no wood entry yet'
+  limit: engine
+  source:
+    status: assumed
+    rule:
+      key: fuel-research
+      meets: 'the kiln burns wood (inferred: a groundhog with a firebox), its species not named; Athens, Georgia the
+        nearest station: the research ranges for wood as fired'
+      on: [wood]
+    ledger: ['meaders-david#60', 'meaders-david#61', 'meaders-david#62', 'meaders-david#63', 'meaders-david#64', 'meaders-david#65']
+- fact: "the openings' count read on the scan: five outlined and a sixth probable under the door's left part (g3-4)"
+  why: 'the owner settles it: six, two of them part of the door'
+  limit: none
+  source:
+    status: drawing
+    page: p.115
+    figure: Fig 4-105
+    drawn: five outlined, a sixth probable
+    ledger: [meaders-david#20, meaders-david#21]

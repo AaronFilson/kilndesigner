@@ -25,12 +25,13 @@ source's less the water's evaporation (FAO eq. 3).
 
 The tables span 250–3000 K, inside the NASA polynomials' 200–3500 K (Cantera's transport fits
 start at 300 K, so the room's air below it is extrapolated); a temperature outside is refused
-(ADR 0009), as is λ below 0.8 (the lowest checked: cantera-tespy-review.md §2; richer
-flames make soot, which gas-phase equilibrium doesn't).
+(ADR 0009), as is λ below 0.6 (richer flames deposit heavy soot and solid carbon, which gas-phase
+equilibrium doesn't count; 0.8 was checked in cantera-tespy-review.md §2).
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field, replace
 from functools import cache
 from typing import Any, Literal
@@ -38,6 +39,7 @@ from typing import Any, Literal
 import numpy as np
 from numpy.typing import NDArray
 
+from kilndesigner.v2.errors import OutOfRangeError
 from kilndesigner.v2.heat import sources as src
 from kilndesigner.working import Step
 
@@ -48,7 +50,7 @@ type Vector = NDArray[np.float64]
 # (only the first minutes' convection uses them)
 T_MIN, T_MAX = 250.0, 3000.0
 T_STEP = 10.0
-LAMBDA_MIN = 0.8
+LAMBDA_MIN = 0.6
 T_REF = 298.15
 ATM = 101_325.0
 M_H2O, M_O2, M_N2 = 18.015, 31.998, 28.014  # kg/kmol
@@ -62,10 +64,110 @@ NET_RANGE = {
     "oil": ((40e6, 46e6), "kiln-fuels.md §3: #2 diesel 42.1–43.3 net, 45.4 gross"),
 }
 type Solid = Literal["wood", "coal", "oil"]
+type BandEnd = Literal["least", "mid", "most"]
+
+# Explicit sourced reference fuel-band constants (matching docs/research/wood-fuel.md,
+# kiln-fuels.md, firebox-efficiency.md, and core/tests/v2/fuel.py; never silently substituted).
+WOOD_NET_DRY_MJ_KG = (18.4, 19.2)
+WOOD_NET_SOURCE = "FAO UBET 2004 Table 10; Forest Research (wood-fuel.md §1 [W2], [W3])"
+AIR_DRY_MOISTURE = (0.12, 0.20)
+EVAPORATION_MJ_KG = 2.44  # FAO UBET eq. 3 (wood-fuel.md §2)
+CORD_DRY_LB_ANY = (2070.0, 4200.0)
+CORD_DRY_LB_PINE = (2250.0, 2610.0)
+CORD_SOURCE = "USU Extension, Wood Heating, Table 1 (wood-fuel.md §1 [W4])"
+DIESEL_BTU_GAL = (132_000.0, 140_000.0)
+DIESEL_SOURCE = "Olsen, The Kiln Book, 4th ed., p.209"
+WOOD_ETA_MEASURED = (0.124, 0.216)
+WOOD_ETA_RANGE = (0.15, 0.30)
+WOOD_ETA_SOURCE = "firebox-efficiency.md §2, §6 ([P1] Adubah 2026; [P2] Jongpluempiti 2015)"
+GRADE_B_MOISTURE = (0.02, 0.06)
+GRADE_B_ASH_AND_MOISTURE = (0.196, 0.239)
 
 
-class RangeError(ValueError):
+class RangeError(OutOfRangeError):
     """Outside the range the gas tables were made and checked for (ADR 0009)."""
+
+
+@dataclass(frozen=True)
+class ReferenceFuelBand:
+    """Explicitly sourced reference fuel-property band (ADR 0017 decision 4, kiln-fuels.md).
+
+    Never silently substituted into user specs; callers opt in explicitly via ``reference_fuel``.
+    """
+
+    kind: Solid
+    name: str
+    net_dry_j_kg: tuple[float, float]
+    moisture: tuple[float, float]
+    composition: tuple[float, float, float, float, float, float]
+    reference: str
+    note: str | None = None
+
+
+WOOD_REFERENCE_BAND = ReferenceFuelBand(
+    kind="wood",
+    name="air-dried wood (reference band)",
+    net_dry_j_kg=(WOOD_NET_DRY_MJ_KG[0] * 1e6, WOOD_NET_DRY_MJ_KG[1] * 1e6),
+    moisture=AIR_DRY_MOISTURE,
+    composition=SURROGATE,
+    reference=f"{WOOD_NET_SOURCE}; {src.WOOD_CHO.reference}",
+    note=src.WOOD_CHO.note,
+)
+
+COAL_REFERENCE_BAND = ReferenceFuelBand(
+    kind="coal",
+    name="bituminous steam coal (reference band)",
+    net_dry_j_kg=(22.0e6, 28.0e6),
+    moisture=(0.02, 0.10),
+    composition=(0.715, 0.045, 0.11, 0.013, 0.0047, 0.14),
+    reference=(
+        "kiln-fuels.md §4 ([F2], [F3], [F7]): Grade B 22–28 MJ/kg dry net; "
+        "generic coal 27.9 MJ/kg at 10 % moisture"
+    ),
+)
+
+OIL_REFERENCE_BAND = ReferenceFuelBand(
+    kind="oil",
+    name="#2 diesel (reference band)",
+    net_dry_j_kg=(42.1e6, 43.3e6),
+    moisture=(0.0, 0.0),
+    composition=(0.86, 0.13, 0.0, 0.0, 0.003, 0.0),
+    reference=(
+        f"{DIESEL_SOURCE}; kiln-fuels.md §3 ([F2], [F3], [F6]): #2 diesel 42.1–43.3 MJ/kg net"
+    ),
+)
+
+
+def net_mj_per_kg_dry(moisture: float, dry_mj_kg: float) -> float:
+    """Net heat per kg of oven-dry wood at wet-basis ``moisture`` (FAO UBET eq. 3)."""
+    if not 0.0 <= moisture < 1.0:
+        raise RangeError(f"wet-basis moisture {moisture} must lie in [0, 1)")
+    return dry_mj_kg - EVAPORATION_MJ_KG * moisture / (1.0 - moisture)
+
+
+def net_mj_per_kg_as_fired(moisture: float, dry_mj_kg: float) -> float:
+    """Net heat per kg of wood as fired: H(w) = H_dry·(1 − w) − 2.44·w (FAO UBET eq. 3)."""
+    if not 0.0 <= moisture <= 1.0:
+        raise RangeError(f"wet-basis moisture {moisture} must lie in [0, 1]")
+    return dry_mj_kg * (1.0 - moisture) - EVAPORATION_MJ_KG * moisture
+
+
+def reference_fuel(band: ReferenceFuelBand, end: BandEnd = "mid") -> Fuel:
+    """Build an explicit ``Fuel`` at the ``least``, ``mid``, or ``most`` end of a reference band."""
+    if end == "mid":
+        net = 0.5 * (band.net_dry_j_kg[0] + band.net_dry_j_kg[1])
+        moist = 0.5 * (band.moisture[0] + band.moisture[1])
+    elif end == "least":
+        net = band.net_dry_j_kg[0]
+        moist = band.moisture[1]
+    elif end == "most":
+        net = band.net_dry_j_kg[1]
+        moist = band.moisture[0]
+    else:
+        raise RangeError(f"end must be 'least', 'mid', or 'most', got {end!r}")
+    if band.kind == "wood":
+        return wood(moist, net)
+    return solid(band.name, band.kind, band.composition, moist, net, band.reference)
 
 
 @dataclass(frozen=True)
@@ -205,6 +307,9 @@ class Products:
     x_co: Vector
     steps: tuple[Step, ...] = field(default=())
     air_enthalpy: Vector = field(default_factory=lambda: np.zeros(0))  # J per kg air
+    x_h2: Vector = field(default_factory=lambda: np.zeros(0))
+    x_o2: Vector = field(default_factory=lambda: np.zeros(0))
+    x_n2: Vector = field(default_factory=lambda: np.zeros(0))
 
     def h_air(self, t: float) -> float:
         """The air's enthalpy (J/kg) at t, on GRI-Mech's formation basis: the stream through
@@ -290,10 +395,11 @@ def _reactants_solid(fuel: Fuel, lam: float, t_air: float) -> tuple[dict[str, fl
 @cache
 def products(fuel: Fuel, air_ratio: float, t_air: float) -> Products:
     """The fuel's products at λ = ``air_ratio`` with air at ``t_air`` (K), tabulated 300–3000 K."""
-    if air_ratio < LAMBDA_MIN:
+    if not (math.isfinite(air_ratio) and air_ratio >= LAMBDA_MIN):
         raise RangeError(
-            f"λ {air_ratio:.2f}: below {LAMBDA_MIN}, the lowest checked; a richer flame makes "
-            "soot, which gas-phase equilibrium doesn't count (cantera-tespy-review.md §2)"
+            f"λ {air_ratio:.2f}: below {LAMBDA_MIN}, the rich reduction limit; a richer flame "
+            "deposits heavy soot and solid carbon, which gas-phase equilibrium doesn't count "
+            "(cantera-tespy-review.md §2)"
         )
     g = _gas()
     if fuel.kind == "gas":
@@ -311,8 +417,12 @@ def products(fuel: Fuel, air_ratio: float, t_air: float) -> Products:
         mass = fuel.gas_forming + fuel.water_per_kg + air
     # From 290 K so 25 °C interpolates (the polynomials hold from 200 K); refused below T_MIN
     temps = np.arange(T_MIN - T_STEP, T_MAX + T_STEP / 2, T_STEP)
-    cols: dict[str, list[float]] = {k: [] for k in ("h", "rho", "mu", "k", "cp", "w", "c", "co")}
-    iw, ic, ico = (g.species_index(n) for n in ("H2O", "CO2", "CO"))
+    cols: dict[str, list[float]] = {
+        k: [] for k in ("h", "rho", "mu", "k", "cp", "w", "c", "co", "h2", "o2", "n2")
+    }
+    iw, ic, ico, ih2, io2, in2 = (
+        g.species_index(n) for n in ("H2O", "CO2", "CO", "H2", "O2", "N2")
+    )
     for t in temps:
         g.TPX = float(t), ATM, x0
         g.equilibrate("TP")
@@ -324,6 +434,9 @@ def products(fuel: Fuel, air_ratio: float, t_air: float) -> Products:
         cols["w"].append(float(g.X[iw]))
         cols["c"].append(float(g.X[ic]))
         cols["co"].append(float(g.X[ico]))
+        cols["h2"].append(max(0.0, float(g.X[ih2])))
+        cols["o2"].append(max(0.0, float(g.X[io2])))
+        cols["n2"].append(max(0.0, float(g.X[in2])))
     arr = {k: np.array(v) for k, v in cols.items()}
     air_h = []
     for t in temps:  # the air as it is, unreacted
@@ -332,6 +445,7 @@ def products(fuel: Fuel, air_ratio: float, t_air: float) -> Products:
     p = Products(
         fuel, air_ratio, t_air, air, mass, reactants, temps, arr["h"], arr["rho"], arr["mu"],
         arr["k"], arr["cp"], arr["w"], arr["c"], arr["co"], air_enthalpy=np.array(air_h),
+        x_h2=arr["h2"], x_o2=arr["o2"], x_n2=arr["n2"],
     )  # fmt: skip
     return replace(p, steps=_working(p))
 
@@ -364,7 +478,8 @@ def still_air(t_air: float) -> Products:
     )  # fmt: skip
     return Products(
         ELECTRIC, 1.0, t_air, 0.0, 0.0, 1.0, temps, arr["h"], arr["rho"], arr["mu"], arr["k"],
-        arr["cp"], nil, nil, nil, steps, arr["h"],
+        arr["cp"], nil, nil, nil, steps, arr["h"], nil,
+        np.full(len(temps), src.O2_IN_AIR.value), np.full(len(temps), 1.0 - src.O2_IN_AIR.value),
     )  # fmt: skip
 
 
@@ -385,7 +500,7 @@ def _working(p: Products) -> tuple[Step, ...]:
             "(GRI-Mech has no sulphur; its air under 1 %)"
         )
     hot = p.released(1558.15)
-    return (
+    steps = [
         Step(name="The fuel", value=what, reference=f.reference, note=note),
         Step(
             name="Air and products per kg of fuel",
@@ -404,4 +519,33 @@ def _working(p: Products) -> tuple[Step, ...]:
             note="equilibrium products; below λ 1 the CO and H2 at equilibrium hold heat that "
             "isn't released (ADR 0017 H4); soot not counted",
         ),
-    )
+    ]
+    if p.air_ratio < 1.0:
+        i_hot = int(np.argmin(abs(p.temps - 1558.15)))
+        steps.append(
+            Step(
+                name="Reducing atmosphere (incomplete combustion)",
+                value=(
+                    f"λ = {p.air_ratio:.3f} < 1: incomplete combustion leaves "
+                    f"x_CO = {p.x_co[i_hot]:.4f}, x_H2 = {p.x_h2[i_hot]:.4f} at 1285 °C"
+                ),
+                formula=(
+                    "CO + H₂O ⇌ CO₂ + H₂ (GRI-Mech 3.0 equilibrium); unburned CO and H₂ "
+                    "retain chemical enthalpy in the flue gas"
+                ),
+                inputs={
+                    "λ": f"{p.air_ratio:.3f}",
+                    "heat kept at 25 °C": f"{p.net_heat / 1e6:.3f} MJ/kg",
+                    "heat kept at 1285 °C": f"{hot / 1e6:.3f} MJ/kg",
+                },
+                reference=(
+                    f"{src.GRI30}; cantera-tespy-review.md §2 (ADR 0017 H4: water-gas shift "
+                    "equilibrium in reduction)"
+                ),
+                note=(
+                    "reducing atmosphere (λ < 1) leaves chemical heat unburned as CO and H₂ in "
+                    "the flue gas; solid soot formation is not modelled"
+                ),
+            )
+        )
+    return tuple(steps)

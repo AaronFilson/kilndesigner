@@ -1,0 +1,626 @@
+# Olsen's own three-chamber climbing kiln (Olsen, The Kiln Book, 4th ed., p.224; no figure of this
+# kiln), in the design format of ADR 0018, revision 4. Entered in Phase 4 (2026-11-24) from its fact
+# ledger, ledgers/c1/olsen-three-chamber.tsv, each value citing its row; with conflicts.yaml (g2-39
+# open, oq-52) and decisions.yaml (g2-39 to g2-42). The printed words are quoted from the page images.
+# Comments are pointers only; the record is the data.
+schema: 2
+name: Olsen's three-chamber climbing kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: p.224
+  kiln: olsen-three-chamber
+  built: {src: p224, value: Olsen's own, ledger: ['olsen-three-chamber#1']}
+frame:
+  origin: On the first chamber's centre line (y = 0), at its front inside face (x = 0), at its floor there
+    (z = 0).
+  zero: {x: chamber-1.front, y: chamber-1.y_centre, z: floor-1}
+  front: 'The climbing kiln''s foot, its first chamber: the gas climbs through the three chambers to the
+    last. p.224 prints no figure, and where the six burners fire isn''t printed.'
+  front_is: firing-end
+  field_sources:
+    front_is:
+      status: assumed
+      rule: {key: front-rule, meets: 'p.224 calls it a three-chamber climbing kiln: its gas climbs from the
+          first chamber at its foot through the others, and leaves for the flue at the last', on: [chamber-1, chamber-3]}
+      ledger: ['olsen-three-chamber#5']
+climb:
+  not_given: {kind: not-printed, says: 'p.224 prints no slope; the record''s 22° is Fig 3-15''s chamber kiln
+      (p.81), drawn to show how the slope sets the chimney''s height: not this kiln, and no rule gives its climb
+      (A1)'}
+  ledger: ['olsen-three-chamber#20']
+sources:
+  p224:
+    status: printed
+    page: p.224
+    printed: 'To fire my three-chamber climbing kiln (each chamber is 120 cu. ft/3.4cu. m) I use six Eclipse
+      2in. (5cm) compound injector burners (model TR-80), producing about 214,200BTU/hour for each burner on
+      10in. WC, using a No.18 orifice size, for a total input at peak efficiency of 1,285,200BTU/hour.'
+  injectors:
+    status: printed
+    page: p.224
+    printed: 'The Eclipse Fuel Engineering Company makes a compound injector burner for high-BTU gas from
+      1200–3300 BTU/CF.'
+  silent:
+    status: inferred
+    page: p.224
+    evidence: [p224]
+    reason: 'the book gives this kiln in one sentence of p.224: its three chambers, their volume and its
+      burners, nothing else; no figure of it is printed'
+answers:
+  rule-6: {record: 11-17-26-inputs.md §1, date: 2026-11-17, words: 'Where the part isn''t shown at all, take the large
+      side of Principle 6: ¼ of the chamber''s width, not a ¼–⅕ band.', kind: instruction, about: [chimney.source,
+      chimney.sections.foot.shape, chimney.sections.foot.width, chimney.sections.foot.depth]}
+rules:
+  front-rule:
+    page: 'p.83'
+    figure: 'Fig 4-1'
+    words: 'Fig. 4-1: The four most common cross-draft kilns. (its 2 CHAMBER drawn with the flame entering the lowest
+      chamber and climbing)'
+    condition: 'a kiln whose gas runs through its ware chambers from one end to the other'
+  p83-types:
+    page: 'p.83'
+    figure: 'Fig 4-1'
+    words: 'Fig. 4-1: The four most common cross-draft kilns.'
+    condition: 'a kiln of one of the four kinds Fig 4-1 draws and labels: SINGLE, CHAMBER, CLIMBING TUBE
+      and FLAT TUBE'
+  p296-rise:
+    page: 'p.296'
+    words: 'I have used, as do most chamber kiln builders, a rise of 4 to 6in. per foot of span (1 in 3 to 1
+      in 2), with a span of 4 to 8ft (122 to 244cm).'
+    condition: 'a chamber kiln''s arch spanning 4 to 8 ft'
+    least: '4 in/ft'
+    most: '6 in/ft'
+datums:
+  floor-1:
+    axis: z
+    is: the first chamber's floor at its front
+    at: origin
+    source: {src: silent, reason: 'the frame''s zero; no floor is printed', ledger: ['olsen-three-chamber#65']}
+  floor-2:
+    axis: z
+    is: the second chamber's floor at its front
+    at: {not_given: {kind: not-printed, says: 'the chambers'' floors and the steps between aren''t printed'}}
+    source: {src: silent, reason: 'a climbing kiln''s second chamber, its floor not printed', ledger: ['olsen-three-chamber#66']}
+  floor-3:
+    axis: z
+    is: the third chamber's floor at its front
+    at: {not_given: {kind: not-printed, says: 'the chambers'' floors and the steps between aren''t printed'}}
+    source: {src: silent, reason: 'a climbing kiln''s third chamber, its floor not printed', ledger: ['olsen-three-chamber#67']}
+  springline-1:
+    axis: z
+    is: the first chamber's springline
+    at:
+      from: floor-1
+      by:
+        readings:
+        - id: whole-inside
+          not_given: {kind: not-printed, says: 'on reading (a) the cube holds its arch; its springline worked
+              from the volume rests on a point chosen in p.296''s 4–6 in a foot (R4-1)'}
+        - id: to-springline
+          not_given: {kind: not-printed, says: 'p.224 gives the volume only; p.74''s Principle 1 is a builder''s
+              principle not shown met for this kiln, and even met it leaves the length free, so the volume fixes no
+              side'}
+          ledger: ['olsen-three-chamber#16']
+        - id: stacking
+          not_given: {kind: not-printed, says: 'on reading (c) the 120 cu ft is the stacking space, the chamber
+              larger by an amount the book doesn''t give'}
+        question: volume
+    source: {src: silent, reason: 'where each chamber''s arch springs; no section is printed', ledger: ['olsen-three-chamber#91']}
+  springline-2:
+    axis: z
+    is: the second chamber's springline
+    at:
+      from: floor-2
+      by:
+        readings:
+        - id: whole-inside
+          not_given: {kind: not-printed, says: 'as the first chamber''s, on reading (a)'}
+        - id: to-springline
+          not_given: {kind: not-printed, says: 'as the first chamber''s: the volume fixes no side'}
+          ledger: ['olsen-three-chamber#16']
+        - id: stacking
+          not_given: {kind: not-printed, says: 'as the first chamber''s, on reading (c)'}
+        question: volume
+    source: {src: silent, reason: 'the second chamber''s springline; no section is printed', ledger: ['olsen-three-chamber#92']}
+  springline-3:
+    axis: z
+    is: the third chamber's springline
+    at:
+      from: floor-3
+      by:
+        readings:
+        - id: whole-inside
+          not_given: {kind: not-printed, says: 'as the first chamber''s, on reading (a)'}
+        - id: to-springline
+          not_given: {kind: not-printed, says: 'as the first chamber''s: the volume fixes no side'}
+          ledger: ['olsen-three-chamber#16']
+        - id: stacking
+          not_given: {kind: not-printed, says: 'as the first chamber''s, on reading (c)'}
+        question: volume
+    source: {src: silent, reason: 'the third chamber''s springline; no section is printed', ledger: ['olsen-three-chamber#93']}
+parts:
+  chamber-1:
+    says: the first of the three chambers, 120 cu ft (p.224); what the 120 cu ft measures is open (oq-52)
+    source: {src: p224, ledger: ['olsen-three-chamber#6']}
+    kind: chamber
+    plan: {not_given: {kind: not-printed, says: 'no plan is printed; p.74''s cube is a builder''s principle not shown
+          met for this kiln'}, ledger: ['olsen-three-chamber#60']}
+    length:
+      readings:
+      - id: whole-inside
+        not_given: {kind: not-printed, says: 'reading (a)''s side rests on a point chosen in p.296''s 4–6 in
+            a foot (R4-1)'}
+      - id: to-springline
+        not_given: {kind: not-printed, says: 'p.224 gives the volume only; p.74''s Principle 1 is a builder''s
+            principle not shown met for this kiln, and even met it leaves the length free'}
+        ledger: ['olsen-three-chamber#16']
+      - id: stacking
+        not_given: {kind: not-printed, says: 'on reading (c) the chamber is larger than its 120 cu ft of
+            stacking space by an amount the book doesn''t give'}
+        ledger: ['olsen-three-chamber#18']
+      question: volume
+    width:
+      readings:
+      - id: whole-inside
+        not_given: {kind: not-printed, says: 'reading (a)''s side rests on a point chosen in p.296''s 4–6 in
+            a foot (R4-1)'}
+      - id: to-springline
+        not_given: {kind: not-printed, says: 'p.224 gives the volume only; p.74''s Principle 1 is a builder''s
+            principle not shown met for this kiln, and even met it makes height equal width and leaves the length free,
+            so the volume fixes no side'}
+        ledger: ['olsen-three-chamber#16']
+      - id: stacking
+        not_given: {kind: not-printed, says: 'on reading (c) the chamber is larger than its 120 cu ft of
+            stacking space by an amount the book doesn''t give'}
+        ledger: ['olsen-three-chamber#18']
+      question: volume
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor:
+          z: floor-1
+          z_end:
+            not_given: {kind: not-printed, says: 'the floors and the steps between the chambers aren''t
+                printed', ledger: ['olsen-three-chamber#21']}
+          source: {src: silent, reason: 'the first chamber''s floor; its level along the chamber isn''t printed', ledger: ['olsen-three-chamber#68']}
+      surface: {not_given: {kind: not-printed, says: 'chamber 1''s floor surface material or finish isn''t printed in the text'}}
+      below: {not_given: {kind: not-printed, says: 'no figure: what lies under the floors isn''t printed'}}
+      lining:
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'no brick is printed for the floor; the record''s
+                K-26 is the walls'', with no basis'}, ledger: ['olsen-three-chamber#26']}
+          thickness: {not_given: {kind: not-printed, says: 'the floor''s thickness isn''t printed'}, ledger: [
+              'olsen-three-chamber#27']}
+    walls:
+      all:
+        faces: [all]
+        z_from: {not_given: {kind: not-printed, says: 'chamber 1''s surrounding walls'' start height (z_from) isn''t printed in the text'}, source: {src: silent, reason: 'no wall of the kiln is printed'}}
+        z_to: {not_given: {kind: not-printed, says: 'chamber 1''s surrounding walls'' top height (z_to) isn''t printed in the text'}, source: {src: silent, reason: 'no wall of the kiln is printed'}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'no brick is printed for this kiln (p.224); the
+                record''s K-26 rests on p.26''s cone 10 kilns, and no cone is printed for this one'}, ledger: [
+              'olsen-three-chamber#22']}
+          thickness: {not_given: {kind: not-printed, says: 'the record''s 4½ in course is Table 1-12''s example
+                wall (p.39), no rule for this kiln'}, ledger: ['olsen-three-chamber#23']}
+        - material: {not_given: {kind: not-printed, says: 'the record''s K-23 backing rests on no rule'}, ledger: [
+              'olsen-three-chamber#24']}
+          thickness: {not_given: {kind: not-printed, says: 'the record''s 4½ in backing makes up p.99''s 9 in, a
+                point chosen in its 9 to 10 in (R4-1)'}, ledger: ['olsen-three-chamber#25']}
+    holds: {not_given: {kind: not-printed, says: 'p.224 gives each chamber''s volume, not what it holds'}}
+    volume: {src: p224, value: 120 ft ** 3, ledger: ['olsen-three-chamber#7']}
+    volume_is:
+      readings:
+      - id: whole-inside
+        status: inferred
+        evidence: [chamber-1.volume]
+        reason: 'reading (a), the reviewer''s: the chamber''s whole inside, the space under its arch in it; the
+          book draws the arch within the cube for a downdraft and on top for an updraft (p.74) and says
+          neither for a cross-draft climbing chamber'
+        findings: [g2-39]
+        value: inside
+        ledger: ['olsen-three-chamber#9']
+      - id: to-springline
+        status: inferred
+        evidence: [chamber-1.volume]
+        reason: 'reading (b): the box to the springline, the arch above it'
+        findings: [g2-39]
+        value: to-springline
+        ledger: ['olsen-three-chamber#10']
+      - id: stacking
+        status: inferred
+        evidence: ['olsen-three-chamber#57']
+        reason: 'reading (c), the adversary''s: the stacking space, as p.169 sizes Olsen''s kits in cubic feet
+          of stacking space'
+        findings: [g2-39]
+        value: stacking
+        ledger: ['olsen-three-chamber#11']
+      question: volume
+  chamber-2:
+    says: the second chamber, 120 cu ft as the first (p.224)
+    source: {src: p224, reason: 'each chamber is 120 cu ft: the second taken as the first', ledger: ['olsen-three-chamber#69']}
+    kind: chamber
+    like: chamber-1
+    x_from: {not_given: {kind: not-printed, says: 'after the first chamber and the wall between them, neither
+          printed'}, source: {src: silent, reason: 'the second chamber follows the first up the climb'}}
+    y_centre: {not_given: {kind: not-printed, says: 'no plan of the kiln is printed'}, source: {src: silent,
+        reason: 'no plan of the kiln is printed'}}
+    floor:
+      stretches:
+        floor:
+          z: floor-2
+          z_end:
+            not_given: {kind: not-printed, says: 'the floors aren''t printed', ledger: ['olsen-three-chamber#21']}
+          source: {src: silent, reason: 'the second chamber''s floor, not printed', ledger: ['olsen-three-chamber#70']}
+      surface: {not_given: {kind: not-printed, says: 'chamber 2''s floor surface material or finish isn''t printed in the text'}}
+      below: {not_given: {kind: not-printed, says: 'what sits directly below chamber 2''s floor isn''t printed in the text'}}
+      lining:
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'this lining layer''s brick or material on chamber 2 isn''t printed in the text'}, ledger: ['olsen-three-chamber#26']}
+          thickness: {not_given: {kind: not-printed, says: 'this lining layer''s thickness on chamber 2 isn''t printed in the text'}, ledger: ['olsen-three-chamber#27']}
+  chamber-3:
+    says: the third and last chamber, 120 cu ft as the first (p.224)
+    source: {src: p224, reason: 'each chamber is 120 cu ft: the third taken as the first', ledger: ['olsen-three-chamber#71']}
+    kind: chamber
+    like: chamber-1
+    x_from: {not_given: {kind: not-printed, says: 'after the second chamber and the wall between them, neither
+          printed'}, source: {src: silent, reason: 'the third chamber follows the second up the climb'}}
+    y_centre: {not_given: {kind: not-printed, says: 'no plan of the kiln is printed'}, source: {src: silent,
+        reason: 'no plan of the kiln is printed'}}
+    floor:
+      stretches:
+        floor:
+          z: floor-3
+          z_end:
+            not_given: {kind: not-printed, says: 'the floors aren''t printed', ledger: ['olsen-three-chamber#21']}
+          source: {src: silent, reason: 'the third chamber''s floor, not printed', ledger: ['olsen-three-chamber#72']}
+      surface: {not_given: {kind: not-printed, says: 'chamber 3''s floor surface material or finish isn''t printed in the text'}}
+      below: {not_given: {kind: not-printed, says: 'what sits directly below chamber 3''s floor isn''t printed in the text'}}
+      lining:
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'this lining layer''s brick or material on chamber 3 isn''t printed in the text'}, ledger: ['olsen-three-chamber#26']}
+          thickness: {not_given: {kind: not-printed, says: 'this lining layer''s thickness on chamber 3 isn''t printed in the text'}, ledger: ['olsen-three-chamber#27']}
+  roof-1:
+    says: the first chamber's arch, its rise p.296's 4 to 6 in a foot of span
+    source: {src: silent, reason: 'a chamber kiln''s arch over each chamber', findings: [g2-40], ledger: ['olsen-three-chamber#73']}
+    kind: roof
+    over: [chamber-1]
+    form: {status: assumed, rule: {key: p296-rise, meets: 'Olsen''s own chamber kiln (p.224), as p.296''s "I have used,
+          as do most chamber kiln builders" says of his: each chamber arched', on: [chamber-1]}, value: vault, ledger: [
+        'olsen-three-chamber#61']}
+    profile:
+      name: {not_given: {kind: not-printed, says: 'no section of the arch is printed'}}
+    spans:
+      not_given: {kind: not-printed, candidates: [along, across], says: 'no figure: which way each chamber''s
+          arch spans isn''t printed; p.95''s arch, set to throw its force onto the common wall, is Bidai''s'}
+      ledger: ['olsen-three-chamber#30', 'olsen-three-chamber#33']
+    springings:
+      first:
+        face: {not_given: {kind: not-printed, candidates: [front, right], says: 'its front or its right, as it
+              spans'}}
+        z: {from: springline-1, source: {src: silent, reason: 'the arch springs at the chamber''s springline', ledger: ['olsen-three-chamber#74']}}
+        source: {src: silent, reason: 'the arch springs at the chamber''s springline', ledger: ['olsen-three-chamber#75']}
+      second:
+        face: {not_given: {kind: not-printed, candidates: [back, left], says: 'its back or its left, as it spans'}}
+        z: {from: springline-1, source: {src: silent, reason: 'its other springing, at the same level', ledger: ['olsen-three-chamber#76']}}
+        source: {src: silent, reason: 'the arch''s other springing, at the same level', ledger: ['olsen-three-chamber#77']}
+    rise:
+      readings:
+      - id: whole-inside
+        not_given: {kind: not-printed, says: 'reading (a)''s rise rests on a point chosen in p.296''s 4–6 in a
+            foot (R4-1)'}
+      - id: to-springline
+        not_given: {kind: not-printed, says: 'p.296''s 4 to 6 in a foot over the span, which isn''t given on any
+            reading (the volume fixes no side)'}
+        ledger: ['olsen-three-chamber#17', 'olsen-three-chamber#31']
+      - id: stacking
+        not_given: {kind: not-printed, says: 'on reading (c) the chamber isn''t sized'}
+      question: volume
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: 'no brick is printed for the arches'}, ledger: ['olsen-three-chamber#26']}
+        thickness: {not_given: {kind: not-printed, says: 'the record''s 4½ in ring, the K-26 course, rests on no
+              rule'}, ledger: ['olsen-three-chamber#28']}
+  roof-2:
+    says: the second chamber's arch, as the first's
+    source: {src: silent, reason: 'each chamber''s arch, the second as the first', ledger: ['olsen-three-chamber#78']}
+    kind: roof
+    like: roof-1
+    over: [chamber-2]
+    springings:
+      first:
+        face: {not_given: {kind: not-printed, says: 'which face of the wall chamber 2''s roof''s first springing rests on isn''t printed in the text', candidates: [front, right]}}
+        z: {from: springline-2, source: {src: silent, reason: 'the second arch springs at its chamber''s springline', ledger: ['olsen-three-chamber#79']}}
+        source: {src: silent, reason: 'the second arch springs at its chamber''s springline', ledger: ['olsen-three-chamber#80']}
+      second:
+        face: {not_given: {kind: not-printed, says: 'which face of the wall chamber 2''s roof''s second springing rests on isn''t printed in the text', candidates: [back, left]}}
+        z: {from: springline-2, source: {src: silent, reason: 'its other springing, at the same level', ledger: ['olsen-three-chamber#81']}}
+        source: {src: silent, reason: 'its other springing, at the same level', ledger: ['olsen-three-chamber#82']}
+    rise:
+      readings:
+      - id: whole-inside
+        not_given: {kind: not-printed, says: 'as the first arch''s, on reading (a)'}
+      - id: to-springline
+        not_given: {kind: not-printed, says: 'as the first arch''s: the span isn''t given'}
+        ledger: ['olsen-three-chamber#31']
+      - id: stacking
+        not_given: {kind: not-printed, says: 'as the first arch''s, on reading (c)'}
+      question: volume
+  roof-3:
+    says: the third chamber's arch, as the first's
+    source: {src: silent, reason: 'each chamber''s arch, the third as the first', ledger: ['olsen-three-chamber#83']}
+    kind: roof
+    like: roof-1
+    over: [chamber-3]
+    springings:
+      first:
+        face: {not_given: {kind: not-printed, says: 'which face of the wall chamber 3''s roof''s first springing rests on isn''t printed in the text', candidates: [front, right]}}
+        z: {from: springline-3, source: {src: silent, reason: 'the third arch springs at its chamber''s springline', ledger: ['olsen-three-chamber#84']}}
+        source: {src: silent, reason: 'the third arch springs at its chamber''s springline', ledger: ['olsen-three-chamber#85']}
+      second:
+        face: {not_given: {kind: not-printed, says: 'which face of the wall chamber 3''s roof''s second springing rests on isn''t printed in the text', candidates: [back, left]}}
+        z: {from: springline-3, source: {src: silent, reason: 'its other springing, at the same level', ledger: ['olsen-three-chamber#86']}}
+        source: {src: silent, reason: 'its other springing, at the same level', ledger: ['olsen-three-chamber#87']}
+    rise:
+      readings:
+      - id: whole-inside
+        not_given: {kind: not-printed, says: 'as the first arch''s, on reading (a)'}
+      - id: to-springline
+        not_given: {kind: not-printed, says: 'as the first arch''s: the span isn''t given'}
+        ledger: ['olsen-three-chamber#31']
+      - id: stacking
+        not_given: {kind: not-printed, says: 'as the first arch''s, on reading (c)'}
+      question: volume
+  bracing:
+    says: what holds the arches against their thrust
+    source: {src: silent, reason: 'no restraint is printed for this kiln', findings: [g2-42], ledger: ['olsen-three-chamber#88']}
+    kind: restraint
+    holds: [roof-1, roof-2, roof-3]
+    by:
+      not_given:
+        kind: not-printed
+        candidates: [steel-frame, bracing]
+        says: 'p.97''s bracing (timber posts in Fig 4-45) is a must on chamber kilns like Kawaii''s and Bidai''s, which
+          nothing printed shows this kiln to be; p.97 names no steel; p.47''s ring-arched chamber kiln, perhaps this
+          one (oq-127), wasn''t tied with steel'
+      ledger: ['olsen-three-chamber#34']
+  burners:
+    says: 'six Eclipse 2 in compound injector burners, model TR-80, each about 214,200 BTU/hr on 10 in WC through
+      a No. 18 orifice: 1,285,200 BTU/hr at peak'
+    source: {src: p224, ledger: ['olsen-three-chamber#89']}
+    kind: burners
+    fires:
+      not_given:
+        kind: not-printed
+        candidates: [chamber-1, chamber-2, chamber-3]
+        says: 'where the six burners fire isn''t printed: two to a chamber, or all in the first'
+        ledger: ['olsen-three-chamber#52']
+    type: {status: printed, page: p.224, printed: COMPOUND ATMOSPHERIC INJECTORS, value: atmospheric, ledger: [
+        'olsen-three-chamber#42']}
+    count: {src: p224, value: 6, ledger: ['olsen-three-chamber#40']}
+    model: {src: p224, value: 'Eclipse 2 in compound injectors, TR-80', ledger: ['olsen-three-chamber#41']}
+    rating: {src: p224, approx: true, value: 214200 BTU/hr, ledger: ['olsen-three-chamber#43']}
+    rated_at: {src: p224, value: 10 inch_H2O, ledger: ['olsen-three-chamber#44']}
+    orifice: {src: p224, value: No. 18, ledger: ['olsen-three-chamber#45']}
+    fuel: lp
+    supply:
+      not_given: {kind: not-printed, says: 'the gas''s supply isn''t printed: the record''s line is an assumption
+          with no basis', ledger: ['olsen-three-chamber#50']}
+  lp:
+    says: 'the gas the burners burn, the customer''s choice; p.224 prints the compound injectors for a high-BTU gas (LP:
+      propane or butane, not said), recorded beside it (not_modelled)'
+    source: {src: injectors, ledger: ['olsen-three-chamber#90']}
+    kind: fuel
+    fuel:
+      input: required
+      not_given: {kind: undecided, says: 'the gas the customer burns, theirs to choose (the owner, 2026-11-28: "any gas kiln
+          can run on any gas"); p.224 prints the injectors for a high-BTU gas of 1200–3300 BTU/CF, propane or butane by
+          Table 8-7, not a gas the kiln is tied to; producer gas the format''s fuels don''t hold', candidates: [natural-gas,
+          propane, butane]}
+      ledger: ['olsen-three-chamber#94']
+    burns_in:
+      not_given: {kind: not-printed, candidates: [chamber-1, chamber-2, chamber-3], says: 'the chambers the
+          burners fire aren''t printed'}
+  chimney:
+    says: 'no chimney is printed: its section by the owner''s rule for a part not shown, ¼ of the chamber''s width'
+    source: {status: assumed, owner: rule-6, reason: 'p.224 prints no chimney; the owner''s rule for a part not shown
+        sizes its section', ledger: ['olsen-three-chamber#39']}
+    kind: chimney
+    stands:
+      not_given: {kind: not-printed, says: no chimney is printed}
+    x_centre:
+      not_given: {kind: not-printed, says: no chimney is printed}
+      source: {src: silent, reason: p.224 prints no chimney}
+    y_centre:
+      not_given: {kind: not-printed, says: no chimney is printed}
+      source: {src: silent, reason: p.224 prints no chimney}
+    z_foot:
+      not_given: {kind: not-printed, says: no chimney is printed}
+      source: {src: silent, reason: p.224 prints no chimney}
+    height:
+      not_given: {kind: not-printed, says: no chimney is printed}
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-printed, says: no chimney is printed}
+          source: {src: silent, reason: p.224 prints no chimney}
+        shape: {status: assumed, owner: rule-6, reason: 'Principle 6 sizes a square flue: ¼ of the width each way', value: rectangle,
+          ledger: ['olsen-three-chamber#62']}
+        width:
+          not_given: {kind: not-printed, says: '¼ of the chamber''s width by the owner''s rule (rule-6); the width isn''t
+              given on any reading (oq-52), so neither is this'}
+          ledger: ['olsen-three-chamber#63']
+        depth:
+          not_given: {kind: not-printed, says: '¼ of the chamber''s width, a square (rule-6); not given as the width'}
+          ledger: ['olsen-three-chamber#64']
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: 'chimney''s surrounding walls'' start height (z_from) isn''t printed in the text'}
+          source: {src: silent, reason: p.224 prints no chimney}
+        z_to:
+          not_given: {kind: not-printed, says: 'chimney''s surrounding walls'' top height (z_to) isn''t printed in the text'}
+          source: {src: silent, reason: p.224 prints no chimney}
+        not_given: {kind: not-printed, says: no chimney is printed}
+firing:
+  draft:
+    named: three-chamber climbing kiln
+    kinds: [climbing, cross]
+    source: {src: p224, ledger: ['olsen-three-chamber#3']}
+    field_sources:
+      kinds:
+        status: assumed
+        rule: {key: p83-types, meets: 'a climbing chamber kiln, Fig 4-1''s CHAMBER kind: its chambers
+            cross-draft', on: [chamber-1, chamber-2, chamber-3]}
+        ledger: ['olsen-three-chamber#4']
+  atmosphere: {not_given: {kind: not-printed, says: 'the firing atmosphere (oxidation or reduction) isn''t stated in the text'}}
+  time:
+    not_given: {kind: not-printed, says: 'no firing time is printed for this kiln'}
+    ledger: ['olsen-three-chamber#55']
+  targets:
+    kiln:
+      zone: kiln
+      cone:
+        not_given: {kind: not-printed, says: 'no page prints a cone for this kiln (pp.224–227); Olsen''s usual
+            high fire is no rule whose condition this kiln is shown to meet (A6)'}
+        findings: [g2-41]
+        ledger: ['olsen-three-chamber#54']
+  settings:
+    chamber-1:
+      chamber: chamber-1
+      says:
+        not_given: {kind: not-printed, says: 'the ware load isn''t printed'}
+        ledger: ['olsen-three-chamber#56']
+      mass:
+        not_given: {kind: not-printed, says: 'the tool works it out from the design''s own chamber; no mass is
+            printed'}
+        ledger: ['olsen-three-chamber#58']
+    chamber-2:
+      chamber: chamber-2
+      mass:
+        not_given: {kind: not-printed, says: 'the tool works it out; no mass is printed'}
+        ledger: ['olsen-three-chamber#59']
+    chamber-3:
+      chamber: chamber-3
+      mass:
+        not_given: {kind: not-printed, says: 'the tool works it out; no mass is printed'}
+        ledger: ['olsen-three-chamber#58']
+questions:
+  volume:
+    ask: 'p.224: "each chamber is 120 cu. ft/3.4cu. m". Is that (a) each chamber''s whole inside, the space
+      under its arch included, (b) the box to the springline with the arch above, or (c) its stacking space,
+      as p.169 sizes the kits ("12 to 120cu. ft (0.34 to 3.4cu. m) of stacking space"), the chamber then larger
+      by its combustion space?'
+    read: p.224 at zoom 3.5; p.74 and Fig 3-1 at zoom 1.4 to 4; p.169
+    chooses: ['chamber-1.volume_is#whole-inside', 'chamber-1.volume_is#to-springline', 'chamber-1.volume_is#stacking']
+    meanwhile: 'none taken: an open conflict; on no reading does the volume fix a chamber''s sides (P5-c1b-30)'
+    record: oq-52
+    findings: [g2-39]
+    ledger: ['olsen-three-chamber#12']
+  burners:
+    ask: 'p.224: do the six burners fire one chamber at a time, two to a chamber, or all in the first?'
+    meanwhile: 'not given: the burners fire chambers the book doesn''t name'
+    record: oq-52
+    findings: [g2-39]
+    ledger: ['olsen-three-chamber#53']
+  p47:
+    ask: 'Is the chamber kiln of p.47, whose ring arch opened almost ½ in in firing and wasn''t tied with steel,
+      Olsen''s three-chamber climbing kiln of p.224?'
+    meanwhile: 'not given: what holds the arches isn''t printed for this kiln'
+    record: oq-127
+    findings: [g2-42]
+    ledger: ['olsen-three-chamber#36']
+site:
+  natural_gas_price:
+    input: required
+    input_if: {path: lp.fuel, equals: natural-gas}
+    not_given: {kind: undecided, says: 'the price the customer pays for the natural gas the burners burn, with no default'}
+    ledger: ['olsen-three-chamber#95']
+  propane_price:
+    input: required
+    input_if: {path: lp.fuel, equals: propane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the propane the burners burn, with no default'}
+    ledger: ['olsen-three-chamber#96']
+  butane_price:
+    input: required
+    input_if: {path: lp.fuel, equals: butane}
+    not_given: {kind: undecided, says: 'the price the customer pays for the butane the burners burn, with no default'}
+    ledger: ['olsen-three-chamber#97']
+gaps:
+- what: doors
+  role: door
+  kind: not-printed
+  says: 'no door is printed for any chamber'
+  source: {src: silent, ledger: ['olsen-three-chamber#37']}
+- what: exit flues
+  role: exit-flue
+  kind: not-printed
+  source: {src: silent, ledger: ['olsen-three-chamber#38']}
+- what: the walls between the chambers
+  kind: not-printed
+  says: 'the chambers'' common walls aren''t printed; each chamber''s own walls are not given'
+  source: {src: silent, ledger: ['olsen-three-chamber#29']}
+not_modelled:
+- fact: 'no figure of the kiln is printed: p.224 gives it in words only'
+  why: what the book prints of the kiln, not a part or a value of it
+  limit: none
+  source: {src: p224, ledger: ['olsen-three-chamber#2']}
+- fact: the kiln's 360 cu ft in all, three chambers of 120 cu ft
+  why: 'worked out from the three chambers'' printed volumes, which the design holds; the kiln''s own volume
+    field holds a printed total, and none is printed'
+  limit: none
+  source: {src: p224, ledger: ['olsen-three-chamber#8']}
+- fact: 'reading (a)''s chamber: 61.1 in a side, its springline 40.8 in and its arch''s rise 20.4 in, 120.0 cu ft
+    with the arch inside'
+  why: 'worked with p.296''s 4 in a foot, the low end of its printed 4 to 6 in, a point chosen inside a printed
+    range, which is no rule (R4-1); on the band the sizes would be a band the record doesn''t give'
+  limit: none
+  source:
+    status: printed
+    page: p.296
+    printed: a rise of 4 to 6in. per foot of span
+    ledger: ['olsen-three-chamber#13', 'olsen-three-chamber#14', 'olsen-three-chamber#15', 'olsen-three-chamber#32']
+- fact: 'equal height and width, the cube (Principle 1, p.74), which p.74 applies to cross-draft kilns too'
+  why: 'a builder''s principle, not shown met for this kiln; even met it leaves the length free, so the volume fixes
+    no side and the chambers'' sizes are not given'
+  limit: none
+  source:
+    status: printed
+    page: p.74
+    printed: A cube is the best all-purpose shape for a kiln.
+    ledger: ['olsen-three-chamber#19']
+- fact: 'the arches'' thrust taken onto the common walls between the chambers (p.95, p.46)'
+  why: 'p.95''s arch, its peak set off the centre line to throw its force onto the common wall, is Bidai''s; no
+    rule is printed for this kiln''s walls, which aren''t printed either'
+  limit: none
+  source: {src: silent, ledger: ['olsen-three-chamber#35']}
+- fact: the input at peak, 1,285,200 BTU/hr
+  why: 'the six burners'' printed rating, which the design holds, worked out (6 × 214,200); no field holds the
+    total'
+  limit: none
+  source: {src: p224, ledger: ['olsen-three-chamber#46']}
+- fact: 'the injectors'' gas, 1200–3300 BTU/CF (p.224)'
+  why: 'the range of gas the compound injector is made for, not this kiln''s gas''s own heating value: a
+    burner''s range of gases has no field'
+  limit: none
+  source: {src: injectors, ledger: ['olsen-three-chamber#51']}
+- fact: 'the high-BTU gas p.224 prints the injectors for: LP, propane or butane by Table 8-7 (p.219), a No. 18 orifice at
+    11.0 in WC giving 200,500 BTU/hr of propane, 222,000 of butane (about 191,000 and 211,700 at 10 in WC, the square root
+    of the pressures, against the printed 214,200)'
+  why: 'what the book prints the burners for, beside the gas the customer chooses (the owner, 2026-11-28: "any gas kiln
+    can run on any gas"); not a gas the kiln is tied to'
+  limit: none
+  source: {status: inferred, evidence: [burners.rating, burners.orifice, 'olsen-three-chamber#51'], reason: 'a high-BTU gas
+      of 1200–3300 BTU/CF: LP, by Table 8-7 (p.219)', ledger: ['olsen-three-chamber#47', 'olsen-three-chamber#48']}
+- fact: the record's propane on a line at 10 in WC
+  why: 'no rule, page or answer chooses propane over butane, or a line over cylinders or a tank: an assumption
+    with no basis (A1); the gas is the customer''s input'
+  limit: none
+  source: {src: silent, ledger: ['olsen-three-chamber#49']}
+- fact: 'p.169 sizes Olsen''s kits as 12 to 120 cu ft of stacking space'
+  why: 'the third reading''s evidence, the kits'' sizing; no field of this kiln holds another kiln''s'
+  limit: none
+  source: {status: printed, page: p.169, printed: 12 to 120cu. ft (0.34 to 3.4cu. m) of stacking space, ledger: [
+      'olsen-three-chamber#57']}

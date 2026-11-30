@@ -1,0 +1,161 @@
+# A round electric top-loader the size of Skutt's KM-1227-3: an example a user starts from, in the
+# design format of ADR 0018 (user mode). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/example-round-electric.tsv, each value citing its row. From Skutt's sheet (as
+# electric-kiln-survey.md records it): 27 in deep, cone 8 and 2300 °F, 1 phase, 240 V, 48 A,
+# 11520 W, and no breaker, which the tool finds (A5). From the user's log: twelve sides of 3 in
+# brick in 4½ in courses, laid dry, stacked in line, the rings cut (c4-12), a hinged lid, the
+# peepholes in the front. Skutt's brick grade and the slab's and lid's thickness are unsourced, so
+# not given. Comments are pointers only.
+schema: 2
+name: Round electric, 12 sides of 3 in brick
+mode: user
+frame:
+  origin: on the chamber's axis, at the floor's top
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor}
+  front: the front of the round wall, where the peepholes are
+sources:
+  skutt-sheet:
+    status: printed
+    page: Skutt's specification sheet, as electric-kiln-survey.md records it
+    printed: 'Chamber Depth 27, Opening Width 28.00, Cu.Ft. 9.9; cone 8, 2300 °F; 1 phase, 240 V, 48 A, 11520 W'
+    reason: 'Skutt''s own sheet for the KM-1227, a PDF the user saved on 2026-10-30, read on the sheet
+      itself (Verified): its words as the survey gives them, each value its own'
+answers:
+  cut-rings: {record: '10-30-26.md, The user''s guidance (30 October)', date: 2026-10-30, words: 'Cut rings are
+      built in whole bricks, the full 9 in face outside: electric kilns are named 6, 8, 10, 12 bricks round.'}
+datums:
+  floor: {axis: z, is: the floor slab's top, at: origin}
+parts:
+  chamber:
+    says: the round chamber, twelve sides of 3 in brick in 4½ in courses
+    source: {status: user, ledger: ['example-round-electric#37']}
+    kind: chamber
+    plan: {status: user, value: polygon, ledger: ['example-round-electric#2']}
+    sides: {status: user, value: 12, ledger: ['example-round-electric#26']}
+    across: flats
+    diameter:
+      status: derived
+      derive:
+        expr: b * (2 + sqrt(3)) - 2 * w
+        inputs:
+          b: {value: 9 in, status: owner, owner: cut-rings, ledger: ['example-round-electric#41']}
+          w: chamber.walls.wall.layers[0].thickness
+        rule: 'twelve sides, each one whole brick with its face b outside: the outside apothem is b / (2 tan 15°),
+          b (2 + √3) / 2; the inside across the flats twice that less the wall w each side'
+      ledger: ['example-round-electric#3', 'example-round-electric#4']
+    x_centre: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: 'what the round kiln''s floor slab stands on isn''t given'}
+      lining:
+        thickness:
+          not_given: {kind: undecided, says: 'the floor slab''s brick and thickness aren''t given: no maker''s
+              sheet gives them, and the walls'' 3 in brick is no basis for them (the slab is mortared straights
+              in a steel band, the user)'}
+          ledger: ['example-round-electric#11', 'example-round-electric#12']
+    walls:
+      wall:
+        faces: [wall]
+        layers:
+        - material:
+            not_given: {kind: undecided, says: 'the brick''s grade isn''t given: Skutt''s isn''t found, and
+                L&L''s K23 for its own 3 in walls is another maker''s'}
+            ledger: ['example-round-electric#9']
+          thickness: {status: user, value: 3 in, ledger: ['example-round-electric#10']}
+          unit:
+            height: {status: user, value: 4.5 in, ledger: ['example-round-electric#27']}
+          rings: {status: user, value: cut, ledger: ['example-round-electric#6']}
+          mortar: {status: user, value: dry, ledger: ['example-round-electric#28']}
+          bond: {status: user, value: stacked, ledger: ['example-round-electric#29']}
+  roof:
+    says: the flat lid's slab over the chamber, the kiln's roof
+    source: {status: user, ledger: ['example-round-electric#38']}
+    kind: roof
+    over: [chamber]
+    form: {status: user, value: flat, ledger: ['example-round-electric#7']}
+    z_crown:
+      from: floor
+      by: {src: skutt-sheet, printed: Chamber Depth 27, value: 27 in, ledger: ['example-round-electric#5']}
+    lining:
+      thickness:
+        not_given: {kind: undecided, says: 'the lid''s brick and thickness aren''t given: no maker''s sheet gives
+            them, and the walls'' 3 in brick is no basis for them (the lid is mortared straights in a steel band,
+            the user)'}
+        ledger: ['example-round-electric#13', 'example-round-electric#14']
+  lid:
+    says: the hinged lid the kiln loads under, a slab in a steel band
+    source: {status: user, ledger: ['example-round-electric#8']}
+    kind: moving
+    form: {status: user, value: lid, ledger: ['example-round-electric#8']}
+    moves: [roof]
+    runs_on: {status: user, value: hinge, ledger: ['example-round-electric#31']}
+  peepholes:
+    says: the peepholes in the front of the round wall, how many not given
+    source: {status: user, ledger: ['example-round-electric#34']}
+    kind: opening
+    role: spy-hole
+    in: {part: chamber, face: wall}
+    bearing: 180 degree
+    count:
+      not_given: {kind: undecided, says: how many peepholes isn't given}
+      ledger: ['example-round-electric#35']
+  elements:
+    says: the heating elements, all the way round the wall, on Skutt's 240 V single-phase supply
+    source: {status: user, ledger: ['example-round-electric#39']}
+    kind: elements
+    in:
+    - part: chamber
+      face: wall
+      source: {status: user, ledger: ['example-round-electric#19', 'example-round-electric#20', 'example-round-electric#21',
+          'example-round-electric#22']}
+    power: {src: skutt-sheet, printed: 11520 W, value: 11520 W, ledger: ['example-round-electric#23']}
+    alloy:
+      not_given: {kind: undecided, says: 'Skutt''s sheet names no alloy: the tool''s default, Kanthal A-1, applies'}
+      ledger: ['example-round-electric#18']
+    supply:
+      voltage: {src: skutt-sheet, printed: 240 V, value: 240 V, ledger: ['example-round-electric#15']}
+      phase: {src: skutt-sheet, printed: 1 phase, value: 1}
+      current: {src: skutt-sheet, printed: 48 A, value: 48 A, ledger: ['example-round-electric#40']}
+      breaker:
+        solve:
+          rule: 'NEC 210.20(A): a branch circuit''s overcurrent device at least 125 % of its continuous load,
+            the next standard size up (240.6(A)), on the 48 A the sheet prints with no breaker
+            (electric-and-thermal.md §3)'
+          on: [elements.supply.current]
+        ledger: ['example-round-electric#17']
+firing:
+  draft:
+    kinds: [none]
+    source:
+      status: inferred
+      evidence: [elements]
+      reason: 'the round kiln is heated by its elements all the way round, with nothing burning in it to draw
+        a draft: an electric kiln is "a no-draft kiln" (p.244)'
+  targets:
+    top:
+      zone: chamber
+      cone: {src: skutt-sheet, printed: cone 8, value: '8', ledger: ['example-round-electric#1']}
+      temperature: {src: skutt-sheet, printed: 2300 °F, reason: 'the maker''s rating with its cone 8', value: 2300
+          °F, ledger: ['example-round-electric#30']}
+not_modelled:
+- fact: 'the lid a slab in a steel band that carries its hinge and a handle; the band''s and the handle''s sizes
+    aren''t given'
+  why: 'a moving part has its form, what it moves and what it runs on, but no band or handle of its own, and no
+    restraint is a steel band; nothing sizes them either'
+  limit: format
+  probe: lid-band, a moving part's band and handle refused (extra fields); a restraint by a steel band refused
+  source: {status: user, ledger: ['example-round-electric#32', 'example-round-electric#33']}
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'no usual air temperature is given for the round kiln''s site, so the
+        tool''s default of 70 °F applies'}
+    ledger: ['example-round-electric#24']
+  electricity_price:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.electricity_price, value: 0.12 $ / kWh, why: 'the
+        author''s site, attributed: the owner''s electricity price for his own kiln, a price to start from'}
+    ledger: ['example-round-electric#25']
+    value: 0.12 $ / kWh

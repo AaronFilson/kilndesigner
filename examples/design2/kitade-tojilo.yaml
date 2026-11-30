@@ -1,0 +1,1210 @@
+# Kitade Tojilo chamber kiln, Kutani (Olsen, The Kiln Book, 4th ed., pp.202–203, Fig 8-11), in the
+# design format of ADR 0018, revision 3. Re-entered (Part C, 2026-11-23) from its fact ledger,
+# ledgers/p1/kitade-tojilo.tsv: each value cites its row. Comments are pointers only; the record is
+# the data.
+schema: 2
+name: Kitade Tojilo chamber kiln, Kutani
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.202–203
+  figures: [Fig 8-11]
+  kiln: kitade-tojilo
+  place: {status: printed, page: p.202, printed: the Kitade Tojilo chamber kiln in the Kutani area of Japan, value: 'Kitade
+      Tojilo chamber kiln, Kutani, Japan', ledger: [kitade-tojilo#1]}
+frame:
+  origin: On the kiln's centre line (y = 0), at the inside face of chamber 1's front wall, the wall between
+    the firebox and the chamber (x = 0), at the grate bars' underside, where Fig 8-11's printed 12" and
+    24" meet (z = 0).
+  zero: {x: chamber-1.front, y: chamber-1.y_centre, z: grate}
+  front: The firebox's front wall, Fig 8-11's FRONT, with the two AIR DRAFT & ASH PIT HOLES at its foot;
+    the firebox stands at this end and the draft runs from it through chamber 1 and chamber 2.
+  front_is: firing-end
+  book_names:
+  - book: CHAMBER 4' WIDE
+    frame: 'x: chamber 1''s length, along the draft'
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the arched face carrying the label,
+        the doorway and the 5'' arrow lies in the plane of the box''s short, side-stoke face, so its 4 ft span runs
+        along the draft', findings: [g1-2], ledger: [kitade-tojilo#8]}
+  - book: 8' DEEP
+    frame: 'y: chamber 1''s width, across the kiln'
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: '8'' deep behind the arched face, across
+        the kiln; FRONT, the firebox''s front wall, scales about 8 ft', findings: [g1-2], ledger: [kitade-tojilo#9]}
+  - book: the perspective's arched face with the doorway
+    frame: 'right (−y): chamber 1''s side wall'
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the arched face is the right-hand
+        end seen from the front', findings: [g1-2], ledger: [kitade-tojilo#6]}
+  - book: Fig 8-11's FRONT, the wall with the two AIR DRAFT & ASH PIT HOLES
+    frame: 'front (−x): the firebox''s front wall, the firing end'
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'FRONT draws the firebox''s front
+        wall, the AIR holes at its foot; the section''s AIR at the same wall', findings: [g1-1, g1-2], ledger: [kitade-tojilo#5]}
+climb: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: SLOPE 33%, reason: 'the kiln''s
+    climb, printed with a triangle beside the sketch; the chamber''s floor is stepped, not sloped', value: 33 %, findings: [
+    g1-12], ledger: [kitade-tojilo#14]}
+answers:
+  two-chambers: {record: 11-17-26-inputs.md §8, date: 2026-11-17, words: Two chambers.}
+  rule-6: {record: 11-17-26-inputs.md §1, date: 2026-11-17, words: 'Where the part isn''t shown at all, take the large
+      side of Principle 6: ¼ of the chamber''s width, not a ¼–⅕ band.', kind: instruction, about: [chimney.source, chimney.sections.foot.shape,
+      chimney.sections.foot.width, chimney.sections.foot.depth]}
+  stoke-covered: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking. They
+      aren't left open.}
+  front-closing: {record: 11-17-26-inputs.md §3, date: 2026-11-18, words: 'The part about closing the front is when the
+      front chamber is done and not being stoked, some or all of the front air is closed to prevent cooling too fast
+      and breaking pots.'}
+  side-air: {record: 11-17-26-inputs.md §3, date: 2026-11-18, words: 'The air for the second chamber is from the side
+      stoke, as pictured, and I will interpret as being on both sides of the kiln, so the air on the side is the same
+      as the front (or very close).'}
+  fig-8-10: {record: 11-17-26-inputs.md §3, date: 2026-11-18, words: 'The figure 8-10 shows the side stoke configuration
+      with a smaller hole, the stoke hole, above the air intake and fire pit access.'}
+  flue-inlets: {record: record/owner-answers-2026-11-27.yaml (P5-p1-15), date: 2026-11-27, words: '12" high inlet, wall
+      is 9"; take as multiple 12" high x 9" wide inlets going into main chamber'}
+  fig-8-11-views: {record: record/owner-answers-2026-11-27.yaml (P5-p1-17), date: 2026-11-27, words: 'fig 8-11 has front
+      view straight on for the left side drawing; the right side is a perspective, top down view: the left bottom is the
+      firebox going across the front (10''), then the drawing goes up into a partial outline to give a 3d / interior view.
+      The top line is the firebox top, then the first chamber, then the second chamber, going to the right.'}
+  both-4x5x8: {record: 'record/owner-answers-2026-11-27.yaml (P5-p1-17: which chamber the labels belong to)', date: 2026-11-28,
+    words: 'both are 4 x 5 x 8;'}
+  chimney-12: {record: 11-17-26-inputs.md §8 item 2, date: 2026-11-17, words: 'The chimney follows §1: it isn''t drawn,
+      so it takes Principle 6''s large side, ¼ of the 48 in width, 12 in square.', kind: instruction, about: [chimney.sections.foot.width,
+      chimney.sections.foot.depth]}
+rules:
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month'
+  p296-rise:
+    page: 'p.296'
+    words: 'I have used, as do most chamber kiln builders, a rise of 4 to 6in. per foot of span (1 in 3 to 1 in 2), with a span of 4 to 8ft (122 to 244cm).'
+    condition: 'a chamber kiln''s arch spanning 4 to 8 ft'
+    least: '4 in/ft'
+    most: '6 in/ft'
+  p99-wall:
+    page: 'p.99'
+    words: 'The average climbing chamber kiln wall is 9 to 10in. (23 to 25cm) thick'
+    condition: 'a climbing chamber kiln''s wall'
+    least: '9 in'
+    most: '10 in'
+datums:
+  grate:
+    axis: z
+    is: the grate bars' underside, where Fig 8-11's printed 12" (to the floor) and 24" (to the pit) meet
+    at: origin
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the drawn bar''s underside on its
+        rests, where the printed 12" and 24" meet', findings: [g1-3], ledger: ['kitade-tojilo#221']}
+  pit-floor:
+    axis: z
+    is: the ash pit's floor
+    at: {from: grate, by: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 24", reason: 'from the
+          bars'' underside down to the pit''s floor', value: -24 in, findings: [g1-3], ledger: [kitade-tojilo#76]}}
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the printed 24" runs from the bars''
+        underside down to the pit''s floor', ledger: ['kitade-tojilo#222']}
+  trough-floor:
+    axis: z
+    is: chamber 1's floor at the flue inlet's sill, a trough along the inside of its front wall
+    at: {from: grate, by: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: the middle 12", reason: 'from
+          the grate''s datum up to the line at the FLUE INLET''s foot', value: 12 in, findings: [g1-4], ledger: [kitade-tojilo#26]}}
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the line at the FLUE INLET''s foot
+        runs on into the chamber as its floor', findings: [g1-4], ledger: ['kitade-tojilo#223']}
+  floor-1:
+    axis: z
+    is: chamber 1's main floor, beyond the riser
+    at:
+      from: trough-floor
+      by: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: the riser's 12", value: 12 in, findings: [
+          g1-4], ledger: [kitade-tojilo#28]}
+    source: {status: inferred, evidence: [trough-floor, floor-1.at.by], reason: 'the trough''s 12 in and the riser''s 12 in over the grate''s datum, above the flue
+        inlet''s top', findings: [g1-4], ledger: [kitade-tojilo#29]}
+  wall-out:
+    axis: x
+    is: 'chamber 1''s front wall''s firebox-side face, above the flue inlet: the firebox''s back there'
+    at:
+      from: chamber-1.front
+      by:
+        derive:
+          expr: -t
+          inputs: {t: chamber-1.walls.front.thickness}
+        reason: the chamber's front wall between the firebox and the chamber
+        measured: level
+        findings: [g1-1]
+        ledger: [kitade-tojilo#62]
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the hatched wall over the FLUE INLET,
+        the inlet''s box spanning its whole thickness', findings: [g1-4], ledger: ['kitade-tojilo#224']}
+  back-low:
+    axis: x
+    is: 'the firebox''s back wall''s firebox-side face below the flue inlet: the face above it continued, one straight
+      vertical line from the inlet''s foot to the ground line'
+    at:
+      from: wall-out
+      by:
+        status: drawing
+        page: 'p.202; caption p.203'
+        figure: Fig 8-11
+        drawn: 'the back wall''s firebox-side face drawn as one straight vertical line from the inlet''s foot to the ground
+          line: the drawn lean (1.70° on the scan) is the figure''s own, its printed dimension lines leaning 1.45° and
+          1.92° (B6-02, withdrawing B4-104''s lean)'
+        value: 0 in
+        measured: level
+        ledger: [kitade-tojilo#184]
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the hatched back wall under the FLUE
+        INLET, from the inlet''s sill down to the ground line', ledger: ['kitade-tojilo#225']}
+  low-wall:
+    axis: x
+    is: the firebox's back wall's chamber-side face below the flue inlet, under the inlet's passage
+    at:
+      from: back-low
+      by: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width, reason: 'below the FLUE
+          INLET the back wall is drawn 3.5–3.6 in thick, its extra thickness above the inlet on the chamber side (B6-02,
+          refining B4-104''s 3.4–4.0 in); not 4.7 in, which took in the hatched grate rest', least: 3.5 in, most: 3.6 in,
+        measured: level, ledger: [kitade-tojilo#183]}
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the lower hatched wall''s right face
+        under the inlet''s passage', ledger: ['kitade-tojilo#226']}
+  riser:
+    axis: x
+    is: the riser between the trough and chamber 1's main floor
+    at:
+      from: chamber-1.front
+      by:
+        readings:
+        - {id: wall-face, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [firebox.width, trough-floor,
+            pit-floor], reason: 'the trough''s level runs from the chamber face of the front wall over the inlet to the
+            riser, 172 px at zoom 4: the inlet a passage through the front wall (the adversary)', least: 6.7 in, most: 7.4
+            in, nominal: 7 in, nominal_why: 'g1-4''s fix: the level runs "about 7 in"', measured: level, findings: [g1-4],
+          ledger: [kitade-tojilo#27]}
+        - {id: lower-face, from: low-wall, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width,
+          reason: 'measured from the lower wall''s face under the passage, read as running into the chamber (phase 1''s
+            reading)', least: 13.1 in, most: 13.4 in, measured: level, findings: [g1-12], ledger: [kitade-tojilo#185]}
+        question: floor-run
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the riser printed 12" up from the
+        trough to the main floor, inside chamber 1', findings: [g1-4], ledger: ['kitade-tojilo#227']}
+  base-line:
+    axis: z
+    is: the arched face's base line in Fig 8-11's perspective, the foot of the 5' TALL and of the doorway
+    at:
+      from: floor-1
+      by:
+        readings:
+        - {id: main-floor, status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the arched face''s
+            base line is its own bottom edge, continuing at its left end as the top edge of the narrow end face of the
+            long low block below, the block''s long top line meeting the face''s left side about 7 pt higher (about 6 in
+            on the 5''), within the sketch''s looseness: the face on the box''s top, chamber 1''s main floor; p.202
+            doesn''t say which level it stands for (B5-44, two)', value: 0 in, findings: [g1-7], ledger: [kitade-tojilo#23]}
+        - {id: trough, from: trough-floor, status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the base
+            line at the trough''s level, the floor beside the firebox: any floor datum taken from chamber 1 is 12 in lower
+            at the trough than on the main floor (g1-4''s knock-on)', value: 0 in, ledger: [kitade-tojilo#24]}
+        question: base-line
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the 5' arrow and the doorway's feet stand
+        on it, findings: [g1-7], ledger: ['kitade-tojilo#228']}
+  springline-1:
+    axis: z
+    is: chamber 1's springline, on its front and back walls
+    at:
+      from: base-line
+      by:
+        derive:
+          expr: c - r
+          inputs: {c: roof-1.z_crown.by, r: roof-1.rise}
+          rule: the vault's crown over the base line less its rise
+        ledger: [kitade-tojilo#25]
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the vault springing from the chamber''s
+        front and back walls, its arched face the gable', findings: [g1-2], ledger: ['kitade-tojilo#229']}
+  floor-2:
+    axis: z
+    is: chamber 2's floor
+    at:
+      from: floor-1
+      by:
+        derive:
+          expr: (l + t) * c
+          inputs: {l: chamber-1.length, t: wall-1-2.lining.thickness, c: climb}
+          rule: 'one step up the kiln''s printed climb, over chamber 1''s length and the wall between'
+        findings: [g1-2]
+        ledger: [kitade-tojilo#48]
+    source: {status: owner, owner: two-chambers, reason: 'the row''s second chamber, one step up the climb; its floor
+        isn''t drawn', ledger: ['kitade-tojilo#230']}
+  springline-2:
+    axis: z
+    is: chamber 2's springline, on its front and back walls
+    at:
+      from: floor-2
+      by:
+        derive:
+          expr: c - r
+          inputs: {c: roof-2.z_crown.by, r: roof-2.rise}
+          rule: the vault's crown over chamber 2's floor less its rise
+        ledger: [kitade-tojilo#255]
+    source: {status: owner, owner: both-4x5x8, reason: 'chamber 2''s vault as chamber 1''s, springing from its front and
+        back walls', ledger: [kitade-tojilo#256]}
+parts:
+  chamber-1:
+    says: the chamber Fig 8-11 draws
+    source: {status: printed, page: p.203, printed: 'Fig. 8-11: Modern chamber-kiln firebox, Kitade Tojilo kiln, Kutani,
+        Japan.', ledger: [kitade-tojilo#2]}
+    kind: chamber
+    plan: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the perspective draws a box, value: rectangle,
+      ledger: [kitade-tojilo#20]}
+    length: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: CHAMBER 4' WIDE, reason: 'the arched
+        face''s span, along the draft: the inside, the 5'' arrow ending on the arch outline''s inside, whose base is the 4 ft
+        inside span; level, the floors being stepped, not sloped', value: 4 ft, faces: inside, measured: level, findings: [
+        g1-2, g1-7], ledger: [kitade-tojilo#17]}
+    width: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 8' DEEP, reason: 'across the kiln,
+        behind the arched face; the label''s sizes are the chamber''s inside', value: 8 ft, faces: inside, findings: [g1-2],
+      ledger: [kitade-tojilo#18]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        trough:
+          x_to: riser
+          z: trough-floor
+          z_end: trough-floor
+          says: the trough at the flue inlet's sill
+          source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the line at the FLUE INLET''s foot
+              running into the chamber as its floor, to a riser', findings: [g1-4], ledger: ['kitade-tojilo#231']}
+        main:
+          x_from: riser
+          z: floor-1
+          z_end: floor-1
+          source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the higher level floor beyond the
+              riser, findings: [g1-4], ledger: ['kitade-tojilo#232']}
+      surface: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'level stretches with a riser between:
+          stepped inside the chamber, not sloped', value: flat, findings: [g1-12], ledger: [kitade-tojilo#30]}
+      below: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the sketch draws the kiln on its slope,
+          nothing under the floor', value: ground, ledger: [kitade-tojilo#32]}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: the floor's brick and thickness aren't given}
+          ledger: [kitade-tojilo#31]
+    walls:
+      front:
+        faces: [front]
+        z_from: {from: trough-floor, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the
+              chamber''s front wall over the trough and the inlet''s passage', ledger: [kitade-tojilo#215]}}
+        z_to: {from: springline-1, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the vault
+              springing from the front wall', ledger: [kitade-tojilo#218]}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'the book names no brick for Kitade; p.18''s intermediate brick is for kilns of ''a moderate condition of temperature range'', ''For a potter who works in the range of cone 10'', and no cone or top temperature is given for this kiln''s walls to meet it (R4-1: a rule whose condition the kiln doesn''t meet is no basis)'}, ledger: [kitade-tojilo#35]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [kitade-tojilo#36]}
+          thickness: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [firebox.width, trough-floor, pit-floor],
+            reason: 'the 9" X 12" flue inlet is a passage through the chamber''s front wall, drawn 8.6 in thick above the
+              inlet, 8.3–9.3 in across the printed dimensions (B6-02, in place of g1-4''s 9½–10 in)', least: 8.3 in, most: 9.3
+              in, nominal: 8.6 in, nominal_why: the readers' measure on the section (B6-02), findings: [g1-4], ledger: [kitade-tojilo#33]}
+      sides:
+        faces: [left, right]
+        z_from: {from: trough-floor, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the side
+              walls from the chamber''s floor', ledger: [kitade-tojilo#215]}}
+        z_to: {from: roof-1.z_crown, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the arched
+              face, the gable, rising to the vault''s crown', ledger: [kitade-tojilo#217]}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'the book names no brick for Kitade; p.18''s intermediate brick is for kilns of ''a moderate condition of temperature range'', ''For a potter who works in the range of cone 10'', and no cone or top temperature is given for this kiln''s walls to meet it (R4-1: a rule whose condition the kiln doesn''t meet is no basis)'}, ledger: [kitade-tojilo#35]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [kitade-tojilo#36]}
+          thickness: {status: assumed, rule: {key: p99-wall, meets: 'a chamber kiln climbing at 33 % (Fig 8-11)', on: [climb]}, reason: 'not given for Kitade: the book''s average climbing chamber
+              kiln wall', least: 9 in, most: 10 in, basis: assumed-range, ledger: [kitade-tojilo#34]}
+    holds: {status: inferred, evidence: [firing.draft.named], reason: 'a chamber of the chamber kiln the book names, its ware
+        chamber; nothing drawn shows ware', value: ware, ledger: [kitade-tojilo#21]}
+    volume: {derive: {expr: l * w * h, inputs: {l: chamber-1.length, w: chamber-1.width, h: roof-1.z_crown.by}}, reason: 'its
+        4 × 8 ft inside to the printed 5 ft crown, as a box', ledger: [kitade-tojilo#166]}
+    volume_is: {status: inferred, evidence: [chamber-1.volume], reason: 'the length, width and the crown''s 5 ft multiplied:
+        a box to the crown, not the inside under the vault', value: bounding-box, ledger: [kitade-tojilo#189]}
+  chamber-2:
+    says: 'the second chamber, drawn in Fig 8-11''s perspective by the owner''s order of its outlines (the firebox''s top,
+      the first chamber, the second chamber, going right); 4 x 5 x 8 ft as chamber 1 (the owner, both-4x5x8)'
+    source: {status: owner, owner: two-chambers, note: 'repeated 2026-11-18, "The page 202 kiln is a two chamber as built."
+        (11-17-26-inputs.md §8); drawn in the perspective (the owner, fig-8-11-views, 2026-11-27, row 249)', ledger: [kitade-tojilo#15]}
+    kind: chamber
+    plan: {status: owner, owner: both-4x5x8, reason: 'a 4 x 5 x 8 ft chamber as chamber 1, the box Fig 8-11''s perspective
+        draws', value: rectangle, ledger: [kitade-tojilo#16]}
+    length: {status: owner, owner: both-4x5x8, reason: 'Fig 8-11''s printed 4'' WIDE holds for each chamber: along the
+        draft, inside, as chamber 1''s', value: 4 ft, faces: inside, measured: level, ledger: [kitade-tojilo#45]}
+    width: {status: owner, owner: both-4x5x8, reason: 'Fig 8-11''s 8'' DEEP holds for each chamber: across the kiln, inside,
+        as chamber 1''s', value: 8 ft, faces: inside, ledger: [kitade-tojilo#46]}
+    x_from: {from: wall-1-2.back, source: {status: owner, owner: two-chambers, reason: 'the row''s second chamber, behind the
+          wall between the two', ledger: [kitade-tojilo#220]}}
+    y_centre:
+      not_given: {kind: not-drawn, says: 'not drawn; the record takes it on the kiln''s centre line, as chamber 1'}
+      source: {status: owner, owner: two-chambers, reason: the second chamber isn't drawn}
+    floor:
+      stretches:
+        main: {z: floor-2, z_end: floor-2, says: 'one step up the climb; whether it has a trough as chamber 1''s, which serves
+            the firebox''s flue inlet, isn''t given', source: {status: owner, owner: two-chambers, reason: 'the row''s second
+              chamber, its floor one step up the climb', ledger: ['kitade-tojilo#233']}}
+      surface: {not_given: {kind: not-drawn, says: 'chamber 2''s floor surface material or finish isn''t shown in the drawing'}}
+      below: {not_given: {kind: not-drawn, says: chamber 2 isn't drawn}}
+      lining:
+        not_given: {kind: not-printed, says: chamber 2 isn't printed or drawn}
+    walls:
+      sides:
+        faces: [left, right, back]
+        z_from: {from: floor-2, source: {status: owner, owner: two-chambers, reason: the second chamber's walls from its floor, ledger: [kitade-tojilo#220]}}
+        z_to:
+          not_given: {kind: not-drawn, says: chamber 2 isn't drawn}
+          source: {status: owner, owner: two-chambers, reason: the second chamber isn't drawn}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'the book names no brick for Kitade; p.18''s intermediate brick is for kilns of ''a moderate condition of temperature range'', ''For a potter who works in the range of cone 10'', and no cone or top temperature is given for this kiln''s walls to meet it (R4-1: a rule whose condition the kiln doesn''t meet is no basis)'}, ledger: [kitade-tojilo#35]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [kitade-tojilo#36]}
+          thickness: {status: assumed, rule: {key: p99-wall, meets: 'a chamber of a chamber kiln climbing at 33 % (Fig 8-11)', on: [climb]}, reason: 'not given: the book''s average climbing
+              chamber kiln wall', least: 9 in, most: 10 in, basis: assumed-range, ledger: [kitade-tojilo#50]}
+    holds: {status: inferred, evidence: [firing.draft.named], reason: 'a chamber of the chamber kiln, its ware chamber', value: ware,
+      ledger: [kitade-tojilo#54]}
+    volume: {derive: {expr: l * w * h, inputs: {l: chamber-2.length, w: chamber-2.width, h: roof-2.z_crown.by}}, reason: 'its
+        4 × 8 ft inside to the owner''s 5 ft crown, as a box', ledger: [kitade-tojilo#251]}
+    volume_is: {status: inferred, evidence: [chamber-2.volume], reason: 'the length, width and the crown''s 5 ft multiplied:
+        a box to the crown, not the inside under the vault', value: bounding-box, ledger: [kitade-tojilo#253]}
+  roof-1:
+    says: the vault over chamber 1, its gable the perspective's arched face
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the perspective's arched face, findings: [
+        g1-2], ledger: [kitade-tojilo#199]}
+    kind: roof
+    over: [chamber-1]
+    form: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the arched face is the gable of a vault
+        along the draft', value: vault, findings: [g1-2], ledger: [kitade-tojilo#37]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'the profile isn''t printed: a semicircle is the top of p.296''s 4–6 in of
+            rise a foot of span on the 4 ft span, and the rule gives the band, not its top (R4-1); the perspective draws the
+            face taller than a semicircle, its sides near vertical only low down (P5-p1-16)', candidates: [semicircle,
+            circular-segment, catenary, pointed]}
+        ledger: [kitade-tojilo#41]
+    spans: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the arched face, 4 ft wide, is the box''s
+        short face; the vault''s ridge runs along the long face', value: along, findings: [g1-2], ledger: [kitade-tojilo#38]}
+    springings:
+      front:
+        face: front
+        z: {from: springline-1, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the vault
+              springing from the front wall', ledger: [kitade-tojilo#218]}}
+        source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the vault spanning along the draft
+            springs from the chamber''s front and back walls', ledger: [kitade-tojilo#38]}
+      back:
+        face: back
+        z: {from: springline-1, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the vault
+              springing from the back wall', ledger: [kitade-tojilo#218]}}
+        source: {status: inferred, evidence: [roof-1.spans, chamber-1.length], reason: 'the span is chamber 1''s inside length, between its front and back walls', ledger: [
+            kitade-tojilo#39]}
+    rise:
+      readings:
+      - id: rule
+        status: derived
+        reason: 'not printed: p.296''s 4–6 in of rise a foot of span over the vault''s 4 ft span, 16–24 in'
+        derive:
+          expr: k * s
+          inputs:
+            k: {least: 4 in/ft, most: 6 in/ft, status: assumed, rule: {key: p296-rise, meets: 'a chamber kiln, its vault spanning
+                  chamber 1''s 4 ft (Fig 8-11), within the 4 to 8 ft the rule is given for', on: [roof-1, chamber-1.length]}, ledger: ['kitade-tojilo#234']}
+            s: chamber-1.length
+        findings: [g1-2]
+        ledger: [kitade-tojilo#40]
+      - {id: drawn, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: roof-1.z_crown.by, spread: 'about,
+          the adjudicator''s reading (P5-p1-16)', reason: 'the perspective''s arched face rises to its 5'' crown from sides near
+          vertical only low down, taller than a semicircle on 4 ft: a rise of about 3 ft, outside the rule''s band', value: 36 in,
+        ledger: [kitade-tojilo#247]}
+      question: vault-profile
+    z_crown:
+      from: base-line
+      by: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 5' TALL, reason: 'the 5'' arrow runs from
+          the arched face''s base line up to the inside of its arch outline', value: 5 ft, findings: [g1-7], ledger: [kitade-tojilo#22]}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the roof''s brick isn''t named; the record takes it as the walls'' medium-duty
+              firebrick, on no rule, borrowed value or answer'}
+          ledger: [kitade-tojilo#43]
+        thickness:
+          not_given: {kind: not-printed, says: 'not given for Kitade; p.296 prints arch thicknesses of 4½ in, 6¾ in or 9 in
+              and over, and nothing picks one for this vault', candidates: [4.5 in, 6.75 in, 9 in]}
+          findings: [g1-6]
+          ledger: [kitade-tojilo#42]
+  roof-2:
+    says: 'chamber 2''s vault, the other arched outline of Fig 8-11''s perspective (the owner: both chambers 4 x 5 x 8)'
+    source: {status: owner, owner: both-4x5x8, reason: 'the second chamber''s roof, the same size as chamber 1''s', ledger: [
+        kitade-tojilo#200]}
+    kind: roof
+    over: [chamber-2]
+    form: {status: owner, owner: both-4x5x8, reason: 'the other chamber of the same size, its arched outline drawn lower by
+        the perspective: a vault as chamber 1''s', value: vault, ledger: [kitade-tojilo#49]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'not printed, as chamber 1''s: p.296''s rule gives a band of rise, not a profile
+            (R4-1)', candidates: [semicircle, circular-segment, catenary, pointed]}
+        ledger: [kitade-tojilo#41]
+    spans: {status: drawing, page: p.202, figure: Fig 8-11, drawn: 'the lower hump''s arched outline drawn parallel to chamber
+        1''s arched face in the perspective: the vault spans along the draft, as chamber 1''s', value: along, ledger: [kitade-tojilo#254]}
+    springings:
+      front:
+        face: front
+        z: {from: springline-2, source: {status: owner, owner: both-4x5x8, reason: 'the vault springing from chamber 2''s
+              front wall, as chamber 1''s', ledger: [kitade-tojilo#256]}}
+        source: {status: drawing, page: p.202, figure: Fig 8-11, drawn: 'the arched outline parallel to chamber 1''s: spanning
+            along the draft, the vault springs from the front and back walls', ledger: [kitade-tojilo#254]}
+      back:
+        face: back
+        z: {from: springline-2, source: {status: owner, owner: both-4x5x8, reason: 'the vault springing from chamber 2''s
+              back wall', ledger: [kitade-tojilo#256]}}
+        source: {status: drawing, page: p.202, figure: Fig 8-11, drawn: 'the arched outline parallel to chamber 1''s: the
+            span is chamber 2''s inside length, between its front and back walls', ledger: [kitade-tojilo#254]}
+    rise:
+      derive:
+        expr: k * s
+        inputs:
+          k: {least: 4 in/ft, most: 6 in/ft, status: assumed, rule: {key: p296-rise, meets: 'a chamber kiln, its vault spanning
+                chamber 2''s 4 ft (the owner), within the 4 to 8 ft the rule is given for', on: [roof-2, chamber-2.length]}, ledger: [
+              'kitade-tojilo#234']}
+          s: chamber-2.length
+      reason: 'not printed: p.296''s 4–6 in of rise a foot of span over the vault''s 4 ft span, 16–24 in, as chamber 1''s rule
+        reading; the drawn reading isn''t scaled on chamber 2''s outline'
+      ledger: [kitade-tojilo#252]
+    z_crown:
+      from: floor-2
+      by: {status: owner, owner: both-4x5x8, reason: 'the 5'' TALL holds for each chamber: 5 ft to the crown', value: 5 ft,
+        ledger: [kitade-tojilo#47]}
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the roof''s brick isn''t named, as chamber 1''s'}
+          ledger: [kitade-tojilo#43]
+        thickness:
+          not_given: {kind: not-printed, says: 'not given for Kitade; p.296 prints arch thicknesses of 4½ in, 6¾ in or 9 in
+              and over, and nothing picks one for this vault', candidates: [4.5 in, 6.75 in, 9 in]}
+          ledger: [kitade-tojilo#42]
+  wall-1-2:
+    says: the wall between the two chambers
+    source: {status: owner, owner: two-chambers, reason: 'a row of two chambers has a wall between them; not drawn', ledger: [kitade-tojilo#201]}
+    kind: wall
+    between: [chamber-1, chamber-2]
+    runs: {status: inferred, evidence: [chamber-2.x_from], reason: 'between two chambers in a row along the draft, it runs
+        across', value: across, ledger: [kitade-tojilo#190]}
+    x_face: {from: chamber-1.back, source: {status: owner, owner: two-chambers, reason: at chamber 1's back, ledger: [kitade-tojilo#220]}}
+    y_from: {from: chamber-1.right, source: {status: owner, owner: two-chambers, reason: 'across the chamber''s width, from
+          its right face', ledger: [kitade-tojilo#220]}}
+    y_to:
+      from: chamber-1.right
+      by:
+        derive:
+          expr: w
+          inputs: {w: chamber-1.width}
+        reason: 'the wall between the chambers runs the chamber''s 8 ft width'
+        measured: level
+        findings: [g1-2]
+        ledger: [kitade-tojilo#51]
+    z_foot: {from: floor-1, source: {status: owner, owner: two-chambers, reason: 'from chamber 1''s main floor at its back', ledger: [kitade-tojilo#220]}}
+    z_top:
+      not_given: {kind: not-drawn, says: the wall between the chambers isn't drawn}
+      source: {status: owner, owner: two-chambers, reason: the wall between the chambers isn't drawn}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: 'the book names no brick for Kitade; p.18''s intermediate brick is for kilns of ''a moderate condition of temperature range'', ''For a potter who works in the range of cone 10'', and no cone or top temperature is given for this kiln''s walls to meet it (R4-1: a rule whose condition the kiln doesn''t meet is no basis)'}, ledger: [kitade-tojilo#35]}
+        library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [kitade-tojilo#36]}
+        thickness: {status: assumed, rule: {key: p99-wall, meets: 'a wall between chambers of a chamber kiln climbing at 33 % (Fig 8-11)', on: [climb]}, reason: 'not given: the book''s average
+            climbing chamber kiln wall', least: 9 in, most: 10 in, basis: assumed-range, ledger: [kitade-tojilo#52]}
+  holds-arches:
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the figure draws no earth, masonry or
+        steel against the arches', ledger: [kitade-tojilo#202]}
+    kind: restraint
+    holds: [roof-1, roof-2]
+    by: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'nothing labelled holds the vault; two
+        unlabelled upright marks are drawn, one on the firebox block and one against the vault''s flank, each with a tick,
+        their role unknown (buckstays or other, P5-p1-18)', value: not-shown, ledger: [kitade-tojilo#44]}
+  firebox:
+    says: a modern chamber-kiln firebox, side-stoked from its ends, burning long slabs on a full-width grate
+    source: {status: printed, page: p.202, printed: A modern wood firebox is found in the Kitade Tojilo chamber kiln, ledger: [
+        kitade-tojilo#11, kitade-tojilo#56]}
+    kind: firebox
+    fires: [chamber-1]
+    role: {status: printed, page: p.202, printed: This side-stoke firebox can use long lengths of slab wood, value: main, ledger: [kitade-tojilo#191]}
+    lies: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the section draws it before chamber 1's front
+        wall, value: outside, ledger: [kitade-tojilo#57]}
+    axis: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the section cut front to back across the
+        15 in; FRONT runs the chamber''s width', value: across, findings: [g1-1, g1-2], ledger: [kitade-tojilo#58]}
+    stoking:
+      faces: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'FRONT prints SIDE STOKE HOLE with tick
+          pairs at both end lines, at the section''s stoke-hole height', value: [left, right], findings: [g1-1], ledger: [kitade-tojilo#59]}
+    length:
+      readings:
+      - {id: full-width, taken: true, status: printed, page: p.202, printed: a full-width grate, reason: 'the full-width grate
+          runs the chamber''s width, along y', same_as: chamber-1.width, faces: inside, measured: level, findings: [g1-1], ledger: [
+          kitade-tojilo#60]}
+      - {id: front, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [air-holes.width, air-holes.height],
+        reason: 'FRONT''s length between its end lines: 87–92 in on the holes'' printed 12" widths, 103–106 in on their
+          18" heights', least: 87 in, most: 106 in, faces: not-stated, measured: level, findings: [g1-2], ledger: [kitade-tojilo#19]}
+      - {id: owner-10, status: owner, owner: fig-8-11-views, reason: 'the owner reads the perspective''s bottom-left arrow
+          printed 10 as the firebox across the front, 10 ft; its faces aren''t stated', value: 10 ft, faces: not-stated, measured: level,
+        ledger: [kitade-tojilo#250]}
+    width: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 15", reason: 'level between the inside
+        faces of the front wall and the back wall, chamber 1''s front wall', value: 15 in, faces: inside, measured: level,
+      findings: [g1-1], ledger: [kitade-tojilo#61]}
+    x_from: {from: wall-out, by: {derive: {expr: -w, inputs: {w: firebox.width}}, reason: 'its back face is chamber 1''s front
+          wall''s outside face', measured: level}}
+    y_centre: {from: origin, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'FRONT draws a
+          dash-dot centre line at its middle, the two air holes symmetric about it (B4-111)', ledger: [kitade-tojilo#63]}}
+    grate:
+      z: {from: grate, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the drawn bar's underside
+            on its rests, ledger: [kitade-tojilo#219]}}
+      z_face: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the bar drawn on its rests, where the
+          printed 12" and 24" meet', value: underside, findings: [g1-3], ledger: [kitade-tojilo#10]}
+      length: {status: printed, page: p.202, printed: that burn on a full-width grate, same_as: firebox.length, faces: inside,
+        measured: level, findings: [g1-1], ledger: [kitade-tojilo#65]}
+      width: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the grate fills the firebox''s 15 in
+          in the section', same_as: firebox.width, faces: inside, measured: level, findings: [g1-1], ledger: [kitade-tojilo#66]}
+      bars:
+        count:
+          not_given: {kind: not-printed, says: 'not printed; the inset draws three bars between four spaces, a detail'}
+          ledger: [kitade-tojilo#74]
+        runs: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the bar drawn spanning the firebox
+            from the front wall to the back wall, across the 15": across its firebox''s axis', value: across, ledger: [kitade-tojilo#72]}
+        pitch: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 6" SPACING, reason: 'the brace runs
+            from the middle of one bar to the middle of the next', value: 6 in, faces: centres, measured: level, findings: [
+            g1-5], ledger: [kitade-tojilo#68]}
+        gap: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.grate.bars.pitch, reason: 'the
+            inset, zoom 6 and 7', least: 3.3 in, most: 3.6 in, nominal: 3.5 in, nominal_why: 'g1-5''s fix: gap 3.5 in', faces: clear,
+          measured: level, findings: [g1-5], ledger: [kitade-tojilo#69]}
+        width: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.grate.bars.pitch, reason: 'bars
+            about 2.4 in (phase 1), 2.6 in (the adversary)', least: 2.4 in, most: 2.6 in, findings: [g1-5], ledger: [kitade-tojilo#70]}
+        depth: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [firebox.roof.points.arrow-42.z, pit-floor,
+            trough-floor], reason: 'the bars'' top about 2½–3 in above their underside', least: 2.5 in, most: 3 in, findings: [
+            g1-3], ledger: [kitade-tojilo#71]}
+        material: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: FIRECLAY GRATE, value: fireclay,
+          ledger: [kitade-tojilo#67]}
+      shape: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the bar drawn level on its rests, value: level,
+        ledger: [kitade-tojilo#75]}
+      support: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the bar''s ends rest on two finely
+          hatched blocks set in pockets in the front and back walls (B4-108)', value: ledges, ledger: [kitade-tojilo#73]}
+    ash_pit:
+      z_floor: {from: pit-floor, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the ash
+            pit under the bars, the printed 24"''s foot', ledger: [kitade-tojilo#214]}}
+      ledges:
+        front:
+          face: front
+          width: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width, spread: 'about, read
+              on the section (B4-108)', reason: 'the block in its pocket in the front wall projects about 1 in into the
+              firebox', value: 1 in, ledger: [kitade-tojilo#188]}
+        back:
+          face: back
+          width: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width, spread: 'about, read
+              on the section (B4-108)', reason: 'the block in its pocket in the back wall projects about 1 in into the
+              firebox', value: 1 in, ledger: [kitade-tojilo#188]}
+    roof:
+      form: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the section draws the roof rising from
+          the front wall towards the chamber', value: sloped, findings: [g1-1], ledger: [kitade-tojilo#78]}
+      slope: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 30°, value: 30 degree, findings: [g1-1],
+        ledger: [kitade-tojilo#79]}
+      rises_toward: back
+      source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the roof rising at 30° from the front
+          wall to the chamber''s wall', findings: [g1-1], ledger: [kitade-tojilo#80]}
+      z_front:
+        from: firebox.roof.z_back
+        by:
+          derive:
+            expr: -(w * a)
+            inputs: {w: firebox.width, a: firebox.roof.slope}
+            rule: the roof falling 30° over the 15 in to the front wall
+          note: drawn 14.3 in over the grate's datum (the adversary)
+          findings: [g1-1]
+          ledger: [kitade-tojilo#86]
+      z_back:
+        from: grate
+        by:
+          readings:
+          - {id: arrow, taken: true, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [firebox.roof.points.arrow-42.z,
+              firebox.roof.slope], reason: 'the printed 42" from the pit''s floor, then 30° over its 7.2–7.6 in run to the
+              chamber wall: about 22 in at the chamber end', least: 21.9 in, most: 22.4 in, findings: [g1-1], ledger: [kitade-tojilo#82]}
+          - {id: direct, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [pit-floor, trough-floor, firebox.roof.points.arrow-42.z],
+            reason: 'the roof''s underside to the grate''s tick, at 24.8–25.5 px/in from the printed 12", 24" and 42"', least: 22.6
+              in, most: 23.3 in, ledger: [kitade-tojilo#81]}
+      points:
+        arrow-42:
+          x:
+            from: firebox.back
+            by:
+              readings:
+              - {id: phase-0, taken: true, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width,
+                reason: 'the printed 42" arrow stands short of the chamber wall', least: -7.6 in, most: -7.2 in, measured: level,
+                ledger: [kitade-tojilo#84]}
+              - {id: dataset-scale, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width,
+                spread: 'not measured: 165 px at 23.3 px/in, the 15" width''s scale; no spread recorded', value: -7 in, measured: level,
+                ledger: [kitade-tojilo#85]}
+          z: {from: pit-floor, by: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 42", value: 42 in,
+              ledger: [kitade-tojilo#83]}}
+          says: the printed 42" from the ash pit's floor up to the sloping roof
+    walls:
+      front:
+        faces: [front]
+        z_from: {from: pit-floor, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the front
+              wall from the ground line, the AIR openings at its foot', ledger: [kitade-tojilo#214]}}
+        z_to: {from: firebox.roof.z_front, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the
+              front wall up to the sloping roof', ledger: [kitade-tojilo#216]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: the firebox's front wall's brick isn't named}
+          thickness: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width, reason: 'drawn
+              about 3½ in thick: 3.3–3.6 in on the 15" (the adjudicator and the blind reader), 3.0–3.6 in across the printed
+              dimensions (B4-105)', least: 3 in, most: 3.6 in, ledger: [kitade-tojilo#186]}
+      ends:
+        faces: [left, right]
+        z_from: {from: pit-floor, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'FRONT''s end
+              lines from the ground line', ledger: [kitade-tojilo#214]}}
+        z_to: {from: firebox.roof.z_back, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the
+              ends up to the sloping roof', ledger: [kitade-tojilo#216]}}
+        thickness:
+          not_given: {kind: not-printed, says: 'the firebox''s end walls aren''t sized; its back is chamber 1''s front wall'}
+          ledger: [kitade-tojilo#64]
+    field_sources: {"fires": {"status": "printed", "page": "p.202", "printed": "A modern wood firebox is found in the Kitade Tojilo chamber kiln", "ledger": ["kitade-tojilo#239"]}}
+  air-holes:
+    says: the two AIR DRAFT & ASH PIT HOLES at the foot of the front wall, the firebox's air
+    source: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 'AIR DRAFT & ASH PIT HOLES, EVENLY',
+      reason: 'the label''s last word, SPACED, cut off at the scan''s foot', ledger: [kitade-tojilo#95]}
+    kind: opening
+    role: {status: printed, page: p.202, printed: The air supply is from two sources on the bottom of the front wall, value: air-inlet,
+      ledger: [kitade-tojilo#88]}
+    in: {part: firebox, face: front, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'FRONT,
+          the firebox''s front wall, draws them at its foot', findings: [g1-2], ledger: [kitade-tojilo#92]}}
+    joins: [outside, firebox]
+    shape: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: FRONT draws them as rectangles, value: rectangle,
+      ledger: [kitade-tojilo#94]}
+    width: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 12", value: 12 in, faces: clear, ledger: [
+        kitade-tojilo#89]}
+    height:
+      readings:
+      - {id: front, taken: true, status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 18", reason: FRONT's
+          printed height, value: 18 in, faces: clear, ledger: [kitade-tojilo#90]}
+      - {id: section, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [pit-floor, trough-floor, firebox.width],
+        reason: 'the section draws the AIR opening from the ground line to the front wall''s underside, about 11 in: 10.5–11 in
+          on the 24" (10.7–12.0 in across the printed 12", 24", 42" and 15", B4-106); the section and FRONT''s 18"
+          disagree', least: 10.5 in, most: 11 in, faces: clear, ledger: [kitade-tojilo#91]}
+    count: {status: printed, page: p.202, printed: two sources, value: 2, ledger: [kitade-tojilo#87]}
+    z_point: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the section draws the AIR opening at the
+        front wall''s foot, from the pit''s floor up', value: foot, findings: [g1-1], ledger: [kitade-tojilo#192]}
+    z: {from: pit-floor, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the openings'' foot
+          on the pit''s floor', ledger: [kitade-tojilo#93]}}
+    pattern:
+      type: row
+      axis: y
+      first:
+        from: firebox.left
+        by:
+          readings:
+          - id: evenly
+            status: derived
+            reason: 'two 12 in holes evenly spaced on the 8 ft front: 24 + 12 + 24 + 12 + 24 = 96 in, so 30 in from the end
+              to the first centre, the printed 2½ read as feet'
+            findings: [g1-2]
+            derive:
+              expr: -((l - n * w) / (n + 1) + w / 2)
+              inputs: {l: firebox.length, w: air-holes.width, n: air-holes.count}
+            measured: level
+            ledger: [kitade-tojilo#96]
+          - {id: arrow-front, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [air-holes.width, air-holes.height],
+            reading: flagged, reason: 'the arrow from FRONT''s left end line to the first hole''s middle at its drawn length:
+              21.0 in on the holes'' widths, 25.1 in on their heights; FRONT taken as seen from in front of the kiln, its left
+              end the firebox''s left', least: -25 in, most: -20 in, measured: level, findings: [g1-2], ledger: [kitade-tojilo#97]}
+          - {id: arrow-back, from: firebox.right, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [air-holes.width,
+              air-holes.height], reading: flagged, reason: 'the same arrow, FRONT taken as seen from behind the kiln, its left
+              end the firebox''s right', least: 20 in, most: 25 in, measured: level, findings: [g1-2], ledger: [kitade-tojilo#97]}
+          question: air-holes-place
+      pitch:
+        readings:
+        - id: evenly
+          status: derived
+          reason: centre to centre, the holes evenly spaced
+          derive:
+            expr: -((l - n * w) / (n + 1) + w)
+            inputs: {l: firebox.length, w: air-holes.width, n: air-holes.count}
+          faces: centres
+          measured: level
+          ledger: [kitade-tojilo#100]
+        - {id: arrow-front, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.length, reason: 'on
+            FRONT''s own 8 ft the hole centres fall about 22–23 and 69–70 in from the left end line, about 46–48 in apart
+            (P5-p1-14); FRONT seen from in front, the second hole toward −y', least: -48 in, most: -46 in, faces: centres,
+          measured: level, ledger: [kitade-tojilo#99]}
+        - {id: arrow-back, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.length, reason: 'the
+            same reading, FRONT seen from behind, mirrored (P5-p1-14)', least: 46 in, most: 48 in, faces: centres, measured: level,
+          ledger: [kitade-tojilo#99]}
+        question: air-holes-place
+    behaviour: {status: printed, page: p.202, printed: Closing the front is very important., value: set-by-states, ledger: [
+        kitade-tojilo#174]}
+    states:
+    - when: {stage: chamber-1-stage}
+      open: {status: inferred, evidence: [air-holes.role], reason: 'the firebox''s air supply (p.202) while chamber 1 fires; the
+          owner closes the front only when the front chamber is done', value: 100 %, ledger: [kitade-tojilo#101]}
+    - when: {stage: chamber-2-stage}
+      open: {not_given: {kind: not-printed, says: 'the book gives no share for this state: each state is reported, by
+          the owner''s instruction (the run note front-closing, R4-6)'}, ledger: [kitade-tojilo#102]}
+    field_sources: {"joins": {"status": "printed", "page": "p.202; caption p.203", "figure": "Fig 8-11", "printed": "AIR DRAFT & ASH PIT HOLES, EVENLY", "ledger": ["kitade-tojilo#240"]}}
+  stoke-left:
+    says: the side stoke hole in the firebox's left end
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'FRONT prints SIDE STOKE HOLE with tick
+        pairs at both end lines, a stoke hole at each end', findings: [g1-1], ledger: [kitade-tojilo#203]}
+    kind: opening
+    role: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: SIDE STOKE HOLE, value: stoke-hole, ledger: [
+        kitade-tojilo#106]}
+    in: {part: firebox, face: left, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'an end
+          of the firebox, its tick pair at FRONT''s end line', ledger: ['kitade-tojilo#235']}}
+    joins: [outside, firebox]
+    shape: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the small rectangle drawn as the stoke hole,
+      value: rectangle, ledger: [kitade-tojilo#113]}
+    width:
+      readings:
+      - {id: label, status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: STOKE HOLE 9" X 7",
+        reason: 'read width × height, as the 9" X 12" FLUE INLET''s label reads', value: 9 in, faces: clear, findings: [g1-9],
+        ledger: [kitade-tojilo#107]}
+      - {id: drawn, status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 9" X 7", reason: 'the printed
+          sizes in the drawn proportion, taller than wide', value: 7 in, faces: clear, findings: [g1-9], ledger: [kitade-tojilo#108]}
+      - {id: scaled, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width, reading: flagged,
+        reason: '21.6 pt on the printed 15"; the hole is drawn far smaller than its label, its drawing schematic', spread: one
+          reading at zoom 6, value: 3.7 in, faces: clear, findings: [g1-9], ledger: [kitade-tojilo#111]}
+      question: stoke-hole-size
+    height:
+      readings:
+      - {id: label, status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: STOKE HOLE 9" X
+          7", reason: read width × height, value: 7 in, faces: clear, findings: [g1-9], ledger: [kitade-tojilo#109]}
+      - {id: drawn, status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 9" X 7", reason: the printed
+          sizes in the drawn proportion, value: 9 in, faces: clear, findings: [g1-9], ledger: [kitade-tojilo#110]}
+      - {id: scaled, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [firebox.roof.points.arrow-42.z,
+          pit-floor, trough-floor], reading: flagged, reason: '32.8 pt on the printed 42", 24" and 12"; the drawing
+          schematic', least: 5.1 in, most: 5.3 in, faces: clear, findings: [g1-9], ledger: [kitade-tojilo#112]}
+      question: stoke-hole-size
+    count: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'one at each end, its tick pair', value: 1,
+      ledger: [kitade-tojilo#105]}
+    z_point: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the hole's foot read over the bars' underside,
+      value: foot, findings: [g1-3], ledger: [kitade-tojilo#193]}
+    x: {from: firebox.front, by: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: firebox.width, reason: 'its
+          centre about 11 in from the front wall''s inside face and about 4 in from the back wall''s, about 73 % of the way
+          across (B4-109); the hole drawn far smaller than its label, so its place is schematic', least: 10.8 in, most: 11.2
+          in, measured: level, ledger: [kitade-tojilo#115]}}
+    z: {from: grate, by: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [firebox.roof.points.arrow-42.z,
+          pit-floor, trough-floor], reason: 'the stoke hole''s foot 25.2 pt above the 12"/24" junction', least: 3.8 in, most: 4.3
+          in, nominal: 4 in, nominal_why: 'g1-3''s fix: sill 4 in, 3.9–4.1 in on the three printed scales', findings: [g1-3],
+        ledger: [kitade-tojilo#114]}}
+    behaviour: {status: owner, owner: stoke-covered, value: covered-after-stoking, ledger: [kitade-tojilo#116]}
+    field_sources: {"joins": {"status": "drawing", "page": "p.202; caption p.203", "figure": "Fig 8-11", "drawn": "FRONT prints SIDE STOKE HOLE with tick pairs at both end lines, a stoke hole at each end", "ledger": ["kitade-tojilo#241"]}}
+  stoke-right:
+    says: the side stoke hole in the firebox's right end
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'FRONT prints SIDE STOKE HOLE with tick
+        pairs at both end lines, a stoke hole at each end', findings: [g1-1], ledger: [kitade-tojilo#204]}
+    kind: opening
+    like: stoke-left
+    mirror: y
+  flue-inlet:
+    says: the flue inlet from the firebox into chamber 1, through the chamber's front wall
+    source: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 9" X 12" FLUE INLET, ledger: [kitade-tojilo#205]}
+    kind: opening
+    role: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: FLUE INLET, value: inlet-flue, ledger: [
+        kitade-tojilo#117]}
+    in: {part: chamber-1, face: front, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'a
+          passage through chamber 1''s front wall, its box spanning the wall''s whole thickness (B4-110)', findings: [g1-4],
+        ledger: [kitade-tojilo#122]}}
+    joins: [firebox, chamber-1]
+    shape: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the section draws it as a box through the
+        wall, value: rectangle, ledger: [kitade-tojilo#194]}
+    width: {status: owner, owner: flue-inlets, reason: 'each inlet 9 in wide and 12 in high, through the 9 in wall (Fig
+        8-11''s 9" X 12" FLUE INLET)', value: 9 in, faces: clear, ledger: [kitade-tojilo#187]}
+    height:
+      readings:
+      - {id: printed, taken: true, status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 9" X 12", reason: 'its
+          height, the 9" its run through the wall', value: 12 in, faces: clear, ledger: [kitade-tojilo#119]}
+      - {id: drawn, status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: [firebox.roof.points.arrow-42.z,
+          pit-floor, trough-floor], reason: about 68 pt as drawn, least: 10.6 in, most: 11 in, faces: clear, findings: [g1-9],
+        ledger: [kitade-tojilo#121]}
+    run: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 9" X 12" FLUE INLET, reason: 'its run
+        through chamber 1''s front wall, its box spanning the wall''s whole thickness (B4-110); the owner: "wall is 9""', value: 9 in,
+      ledger: [kitade-tojilo#118]}
+    count:
+      not_given: {kind: not-printed, says: 'several (the owner: "take as multiple 12" high x 9" wide inlets going into main
+          chamber"); their count follows the drawing, and the section draws one with no count along the 8 ft'}
+      ledger: [kitade-tojilo#124]
+    z_point: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'its foot on the line at the FLUE INLET''s
+        foot', value: foot, findings: [g1-4], ledger: [kitade-tojilo#195]}
+    z: {from: trough-floor, source: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 12", reason: 'the
+          middle 12" runs up to the line at the FLUE INLET''s foot, its sill', findings: [g1-4], ledger: [kitade-tojilo#123]}}
+    field_sources: {"joins": {"status": "printed", "page": "p.202; caption p.203", "figure": "Fig 8-11", "printed": "9\" X 12\" FLUE INLET", "ledger": ["kitade-tojilo#242"]}}
+  door-1:
+    says: the doorway in the arched face
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'a second arch outline inside the
+        face''s, its feet on the base line', findings: [g1-7], ledger: [kitade-tojilo#206]}
+    kind: opening
+    role: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'an arched opening in the chamber''s gable,
+        its feet on the base line', value: door, findings: [g1-7], ledger: [kitade-tojilo#126]}
+    in: {part: chamber-1, face: right, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the
+          arched face, the right-hand end seen from the front', findings: [g1-2], ledger: [kitade-tojilo#125]}}
+    joins: [outside, chamber-1]
+    shape: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: an arch outline with its feet on the base
+        line, value: round-head, findings: [g1-7], ledger: [kitade-tojilo#127]}
+    width: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: chamber-1.length, reason: 'its feet
+        0.57–0.60 of the base (the blind reader and phase 1; 0.54 the first reader)', least: 26 in, most: 29 in, faces: clear, findings: [g1-7], ledger: [kitade-tojilo#128]}
+    height: {status: scaled, page: 'p.202; caption p.203', figure: Fig 8-11, against: roof-1.z_crown.by, reason: 'its crown
+        0.69–0.70 of the 5'' arrow', least: 41 in, most: 44 in, nominal: 42 in, nominal_why: 'g1-7''s fix: 42 in, all three
+        readings 41.5–42 in', faces: clear, findings: [g1-7], ledger: [kitade-tojilo#129]}
+    count: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: one doorway in the face, value: 1, findings: [
+        g1-7], ledger: [kitade-tojilo#132]}
+    z_point: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the doorway's feet on the base line, value: foot, ledger: [kitade-tojilo#196]}
+    x:
+      from: chamber-1.front
+      by:
+        status: scaled
+        page: 'p.202; caption p.203'
+        figure: Fig 8-11
+        against: chamber-1.length
+        spread: 'its middle about 0.07 of the base toward the back, centred within the reading'
+        derive:
+          expr: l / 2
+          inputs: {l: chamber-1.length}
+        measured: level
+        findings: [g1-7]
+        ledger: [kitade-tojilo#131]
+    z: {from: base-line, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the doorway''s feet
+          stand on the arched face''s base line', findings: [g1-7], ledger: [kitade-tojilo#130]}}
+    closure:
+      not_given: {kind: not-printed, says: 'how the door is closed for a firing isn''t given; the record takes it bricked, as
+          Kawaii''s (Fig 4-46), whose design isn''t beside this one'}
+      ledger: [kitade-tojilo#133]
+    field_sources: {"joins": {"status": "drawing", "page": "p.202; caption p.203", "figure": "Fig 8-11", "drawn": "a second arch outline inside the face's, its feet on the base line", "ledger": ["kitade-tojilo#243"]}}
+  door-1-hole:
+    says: a small dark hole between the two arch outlines, above the doorway
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'a small dark hole between the two
+        outlines above the doorway', findings: [g1-7], ledger: [kitade-tojilo#207]}
+    kind: opening
+    role: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: drawn but not named, value: unknown, ledger: [kitade-tojilo#197]}
+    in: {part: chamber-1, face: right, source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: in the
+          arched face above the doorway, ledger: ['kitade-tojilo#236']}}
+    joins: [outside, chamber-1]
+    shape:
+      not_given: {kind: drawn-unsized, says: a small dark hole; its outline isn't read}
+    width:
+      not_given: {kind: drawn-unsized, says: 'about 3 × 5 in, the adversary''s rough reading'}
+      ledger: [kitade-tojilo#135]
+    height:
+      not_given: {kind: drawn-unsized, says: 'about 3 × 5 in, the adversary''s rough reading'}
+      ledger: [kitade-tojilo#135]
+    count: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: one hole drawn, value: 1, findings: [g1-7],
+      ledger: [kitade-tojilo#134]}
+    x:
+      not_given: {kind: drawn-unsized, says: 'above the doorway, between the two arch outlines; not scaled'}
+      source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: above the doorway}
+    field_sources: {"joins": {"status": "drawing", "page": "p.202; caption p.203", "figure": "Fig 8-11", "drawn": "a small dark hole between the two outlines above the doorway", "ledger": ["kitade-tojilo#244"]}}
+  air-2-left:
+    says: chamber 2's air intake in its left side, under its stoke hole
+    source: {status: owner, owner: side-air, ledger: [kitade-tojilo#208]}
+    kind: opening
+    role: {status: owner, owner: fig-8-10, value: air-inlet, ledger: [kitade-tojilo#139]}
+    in: {part: chamber-2, face: left, source: {status: owner, owner: side-air, ledger: ['kitade-tojilo#237']}}
+    joins: [outside, chamber-2]
+    shape: {status: owner, owner: side-air, value: rectangle, ledger: [kitade-tojilo#142]}
+    width: {status: owner, owner: side-air, same_as: air-holes.width, faces: clear, ledger: [kitade-tojilo#137]}
+    height: {status: owner, owner: side-air, same_as: air-holes.height, faces: clear, ledger: [kitade-tojilo#138]}
+    count: {status: owner, owner: side-air, value: 1, ledger: [kitade-tojilo#136]}
+    z_point:
+      not_given: {kind: not-drawn, says: its height isn't given}
+    x:
+      not_given: {kind: not-drawn, says: nothing gives its place along the wall}
+      source: {status: owner, owner: side-air, findings: [g1-8], ledger: [kitade-tojilo#141]}
+    z:
+      not_given: {kind: not-drawn, says: 'its foot isn''t given; the record takes it at chamber 2''s floor, as Fig 8-10''s
+          intake under the stoke hole (Olsen''s figure, p.203''s captions)'}
+      source: {status: owner, owner: fig-8-10, ledger: [kitade-tojilo#140]}
+    field_sources: {"joins": {"status": "owner", "owner": "side-air", "ledger": ["kitade-tojilo#245"]}}
+  air-2-right:
+    says: chamber 2's air intake in its right side, under its stoke hole
+    source: {status: owner, owner: side-air, ledger: [kitade-tojilo#209]}
+    kind: opening
+    like: air-2-left
+    mirror: y
+  stoke-2-left:
+    says: chamber 2's side stoke hole in its left side, above its air intake
+    source: {status: owner, owner: fig-8-10, ledger: [kitade-tojilo#210]}
+    kind: opening
+    role: {status: owner, owner: fig-8-10, value: stoke-hole, ledger: [kitade-tojilo#198]}
+    in: {part: chamber-2, face: left, source: {status: owner, owner: fig-8-10, reason: 'the stoke hole above the air intake
+          and fire pit access', ledger: [kitade-tojilo#145]}}
+    joins: [outside, chamber-2]
+    shape:
+      not_given: {kind: not-printed, says: chamber 2's side holes aren't printed or drawn}
+    width:
+      not_given: {kind: not-printed, says: a smaller hole than the intake below it (the owner); unsized}
+      ledger: [kitade-tojilo#144]
+    height:
+      not_given: {kind: not-printed, says: a smaller hole than the intake below it (the owner); unsized}
+      ledger: [kitade-tojilo#144]
+    count: {status: owner, owner: side-air, value: 1, ledger: [kitade-tojilo#143]}
+    x:
+      not_given: {kind: not-drawn, says: 'its place along the wall isn''t given; above its air intake'}
+      source: {status: owner, owner: fig-8-10}
+    behaviour: {status: owner, owner: stoke-covered, value: covered-after-stoking, ledger: [kitade-tojilo#146]}
+    field_sources: {"joins": {"status": "owner", "owner": "fig-8-10", "ledger": ["kitade-tojilo#246"]}}
+  stoke-2-right:
+    says: chamber 2's side stoke hole in its right side, above its air intake
+    source: {status: owner, owner: fig-8-10, ledger: [kitade-tojilo#211]}
+    kind: opening
+    like: stoke-2-left
+    mirror: y
+  chimney:
+    says: no chimney is drawn; its section by the owner's rule for a part not shown
+    source: {status: assumed, owner: rule-6, reason: 'no chimney is drawn; the owner''s rule for a part not shown sizes its
+        section', ledger: [kitade-tojilo#212]}
+    kind: chimney
+    stands:
+      not_given: {kind: not-drawn, page: p.202, figure: Fig 8-11, says: no chimney or exit flue is drawn}
+      ledger: [kitade-tojilo#148]
+    x_centre:
+      not_given: {kind: not-drawn, says: no chimney is drawn}
+      source: {status: drawing, page: p.202, figure: Fig 8-11, drawn: no chimney or exit flue is drawn}
+    y_centre:
+      not_given: {kind: not-drawn, says: no chimney is drawn}
+      source: {status: drawing, page: p.202, figure: Fig 8-11, drawn: no chimney or exit flue is drawn}
+    z_foot:
+      not_given: {kind: not-drawn, says: no chimney is drawn}
+      source: {status: drawing, page: p.202, figure: Fig 8-11, drawn: no chimney or exit flue is drawn}
+    height:
+      not_given: {kind: not-drawn, says: 'no chimney is drawn; the owner: "There''s no information on the chimney."'}
+      ledger: [kitade-tojilo#152]
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-drawn, says: no chimney is drawn}
+          source: {status: drawing, page: p.202, figure: Fig 8-11, drawn: no chimney or exit flue is drawn}
+        shape: {status: assumed, owner: rule-6, reason: 'Principle 6 sizes a square flue: ¼ of the width each way', value: rectangle,
+          ledger: [kitade-tojilo#151]}
+        width: {status: assumed, owner: chimney-12, reason: 'Principle 6''s large side, ¼ of the chamber''s printed 4'' WIDE
+            (pp.79–80), the owner''s own application (11-17-26-inputs.md §8 item 2: "¼ of the 48 in width, 12 in square");
+            ¼ of the 8 ft across, 24 in, is the other reading, not taken (P5-p1-12)', derive: {expr: w / 4, inputs: {w: chamber-1.length},
+            rule: '¼ of the chamber''s printed 4'' WIDE'}, faces: inside, ledger: [kitade-tojilo#149]}
+        depth: {status: assumed, owner: chimney-12, reason: 'Principle 6''s large side, a square on the printed 4'' WIDE (§8 item
+            2: "12 in square")', derive: {expr: w / 4, inputs: {w: chamber-1.length}, rule: '¼ of the chamber''s printed 4''
+              WIDE'}, faces: inside, ledger: [kitade-tojilo#150]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-drawn, says: 'no chimney or exit flue is drawn; chimney''s surrounding walls'' start height (z_from) isn''t shown in the drawing'}
+          source: {status: drawing, page: p.202, figure: Fig 8-11, drawn: no chimney or exit flue is drawn}
+        z_to:
+          not_given: {kind: not-drawn, says: 'no chimney or exit flue is drawn; chimney''s surrounding walls'' top height (z_to) isn''t shown in the drawing'}
+          source: {status: drawing, page: p.202, figure: Fig 8-11, drawn: no chimney or exit flue is drawn}
+        not_given: {kind: not-drawn, says: no chimney is drawn}
+  fuel:
+    says: long lengths of slab wood
+    source: {status: printed, page: p.202, printed: This side-stoke firebox can use long lengths of slab wood that burn on a
+        full-width grate, ledger: [kitade-tojilo#213]}
+    kind: fuel
+    fuel: {status: printed, page: p.202, printed: slab wood, value: wood, ledger: [kitade-tojilo#155]}
+    burns_in: [firebox, chamber-2]
+    field_sources: {burns_in: {status: owner, owner: side-air, ledger: [kitade-tojilo#157]}}
+    form: {status: printed, page: p.202, printed: long lengths of slab wood, value: long lengths of slab wood, ledger: [kitade-tojilo#156]}
+    species:
+      not_given: {kind: not-printed, says: no source names Kutani's wood}
+      ledger: [kitade-tojilo#158]
+firing:
+  draft:
+    named: chamber kiln
+    kinds: [climbing, cross]
+    source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'a chamber kiln on SLOPE 33%, of two
+        chambers (the owner), each fired front to back, the flue inlet at chamber 1''s front', ledger: [kitade-tojilo#12,
+        kitade-tojilo#13]}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.202–203 don't say}
+  stages:
+    chamber-1-stage:
+      brings_up: [chamber-1]
+      fires: [firebox]
+      stoked_through: [stoke-left, stoke-right]
+      says: chamber 1 fired from the side-stoke firebox
+      source: {status: printed, page: p.202, printed: This side-stoke firebox, ledger: [kitade-tojilo#167]}
+    chamber-2-stage:
+      after: chamber-1-stage
+      brings_up: [chamber-2]
+      fires: [chamber-2]
+      stoked_through: [stoke-2-left, stoke-2-right]
+      says: chamber 2 side-stoked once chamber 1 is done, some or all of the front air closed
+      source: {status: owner, owner: side-air, ledger: [kitade-tojilo#168, kitade-tojilo#157]}
+  targets:
+    chamber-1:
+      zone: chamber-1
+      cone:
+        not_given: {kind: not-printed, page: pp.202–203, says: 'no cone is given for Kitade; the record borrowed the Kyoto
+            Suzuki kiln''s cone 10 (Fig 4-35, p.93), which the book doesn''t say is fired alike'}
+        question: target
+        ledger: [kitade-tojilo#169]
+    chamber-2:
+      zone: chamber-2
+      cone:
+        not_given: {kind: not-printed, page: pp.202–203, says: no cone is given for Kitade}
+        question: target
+        ledger: [kitade-tojilo#169]
+  settings:
+    chamber-1:
+      chamber: chamber-1
+      mass:
+        not_given: {kind: not-printed, says: 'the setting''s mass isn''t given; the record''s 287–1606 kg rests on a volume an
+            engine traced, never an input'}
+        ledger: [kitade-tojilo#165]
+  observations:
+    stoking-air:
+      about: [firebox, stoke-left, stoke-right, air-holes]
+      says: {status: printed, page: p.202, printed: 'When stoking, the space below the stoke hole is closed, allowing air along
+          the front wall to be the primary air source.', value: 'When stoking, the space below the stoke hole is closed,
+          allowing air along the front wall to be the primary air source', ledger: [kitade-tojilo#103]}
+    ash-pit:
+      about: [firebox]
+      says: {status: printed, page: p.202, printed: The ash pit is deep to accommodate the larger coals that can fall through
+          the wider grate spacing, value: 'deep, to accommodate the larger coals that can fall through the wider grate spacing',
+        ledger: [kitade-tojilo#77]}
+    single-person:
+      about: [firebox, chamber-1]
+      says: {status: printed, page: p.202, printed: The side-stoke firebox is good for a single person to fire because it can
+          be maintained while the first chamber is stoked from the same position., value: good for a single person to fire
+          because it can be maintained while the first chamber is stoked from the same position, ledger: [kitade-tojilo#173]}
+    olsen-would-change:
+      about: [firebox, air-holes]
+      says: {status: printed, page: p.202, printed: 'If it was a kiln I had built, I would add more smaller-width air holes
+          and spread them out more evenly across the chamber. The grate bars should be spaced to the minimum, and I would
+          also add grate-level mouse holes that could be opened if necessary.', reason: 'Olsen''s changes, never built
+          (11-17-26-inputs.md §8)', value: 'If it was a kiln I had built, I would add more smaller-width air holes and spread
+          them out more evenly across the chamber. The grate bars should be spaced to the minimum, and I would also add grate-level
+          mouse holes that could be opened if necessary.', ledger: [kitade-tojilo#172]}
+  run_notes:
+    front-closing:
+      says: once the front chamber is done, some or all of the front air is closed to prevent cooling
+        too fast; report the result for each state, closed to open, and don't pick one (the
+        owner's instruction for the run, not a design value)
+      about: [air-holes]
+      source: {status: owner, owner: front-closing, ledger: ['kitade-tojilo#238']}
+questions:
+  stoke-hole-size: {ask: 'Fig 8-11 prints STOKE HOLE 9" X 7" and draws the hole about 3.7 in wide by 5.2 in tall, taller
+      than wide. Which of 9 and 7 is its width?', read: 'idx 185 at zoom 6: drawn 21.6 pt by 32.8 pt; the 9" X 12" FLUE INLET
+      is drawn 54.5 × 68 pt, so its label reads width × height', chooses: [stoke-left.width#label, stoke-left.width#drawn],
+    meanwhile: none taken (P5-p1-13), record: the owner's copy, findings: [g1-9]}
+  air-holes-place: {ask: 'Fig 8-11''s FRONT prints 2½ (with a double prime) from the end line to the first AIR DRAFT & ASH
+      PIT HOLE''s middle, and EVENLY. Is it 2½ ft, which puts two evenly spaced 12 in holes on the 8 ft front exactly,
+      while its arrow scales 20–25 in? And from which side is FRONT drawn?', read: zoom 4 and 10, chooses: [air-holes.pattern.first#evenly,
+      air-holes.pattern.first#arrow-front, air-holes.pattern.first#arrow-back], meanwhile: none taken (P5-p1-13), record: the owner's copy, findings: [g1-2]}
+  base-line: {ask: 'Which of chamber 1''s two floor levels does Fig 8-11''s arched face stand on: the main floor (24 in over
+      the grate bars'' underside) or the trough at the flue inlet''s sill (12 in)? The 5'' TALL, the springline and the
+      doorway''s foot are measured from it.', read: 'p.202''s perspective at zoom 5 (the fidelity check): the face''s base on
+      the box''s top line; the blind reading B5-44, by the blind reader and the adjudicator: the base line is the face''s
+      own bottom edge, and nothing on p.202 says which level of the section it stands for', chooses: [base-line.at#main-floor,
+      base-line.at#trough], meanwhile: none taken, record: 'the owner''s copy (oq-141)', findings: [g1-4, g1-7]}
+  floor-run: {ask: 'Fig 8-11 (p.202): does the hatched wall over the FLUE INLET end on the chamber side where the wall under
+      the inlet does, or about 6 in further in, the inlet a passage through it; so does the 12 in floor run about 13 in or
+      about 7 in inside the chamber before the 12" riser?', chooses: [riser.at#wall-face, riser.at#lower-face], meanwhile: none
+      taken, record: 'the owner''s copy (oq-118)', findings: [g1-4, g1-12]}
+  p202-text: {ask: 'p.202''s text gives "the side firebox, which is 18in. (46cm) below the floor of the first chamber", "a
+      fast-fire metal grate, 9in. (23cm) tall" and "the ash pit in the first chamber is 15in. (38cm) deep" under Figs 8-9 and
+      8-10, which p.203 captions as Olsen''s; Fig 8-11, captioned Kitade''s, prints fireclay grate bars, a 12" trough under a
+      12" riser and a 24" pit. Which is Kitade''s?', read: 'p.202 and p.203 on the page images (phase 1, g1-10 and g1-11)',
+    chooses: ['variant:p202-text'], meanwhile: 'Fig 8-11''s, the figure captioned as this kiln''s', record: the book's
+      disagreements (both readings are the book's), findings: [g1-4, g1-10, g1-11]}
+  vault-profile: {ask: 'Fig 8-11''s perspective draws the labelled arched face rising to its 5'' crown from sides near
+      vertical only low down, a rise of about 3 ft on the 4 ft span; p.296''s rule gives 16–24 in. Which is the vault''s
+      rise and profile?', read: 'p.202 perspective (index 185), the adjudication P5-p1-16 and its recheck', chooses: [roof-1.rise#rule,
+      roof-1.rise#drawn], meanwhile: none taken, record: the owner's copy, findings: [g1-2]}
+  target: {ask: 'What cone does the Kitade kiln fire to? The book gives none; the Kyoto Suzuki kiln''s chambers fire to 10,
+      10 and 8–9 (Fig 4-35).', meanwhile: not given, record: the owner's copy}
+variants:
+  p202-text:
+    says: 'p.202''s text for the side firebox in place of Fig 8-11''s where it speaks: one floor 18 in over the grate (no
+      trough or riser), a metal grate 9 in tall and a 15 in pit; the text''s grate "the width and depth of the chamber"
+      isn''t set'
+    question: p202-text
+    source: {status: printed, page: pp.202–203, printed: 'Figs 8-9 and 8-10 show the side firebox, which is 18in. (46cm) below
+        the floor of the first chamber.', reason: 'p.202''s text cites Figs 8-8 to 8-10 for Kitade''s; p.203''s captions give
+        them to Olsen''s own kiln', findings: [g1-11], ledger: [kitade-tojilo#3, kitade-tojilo#4]}
+    set:
+      datums.pit-floor.at:
+        from: grate
+        by: {status: printed, page: p.202, printed: The ash pit in the first chamber is 15in. (38cm) deep., reason: 'its datum
+            isn''t stated; taken from the bars'' underside', value: -15 in, ledger: [kitade-tojilo#179]}
+      datums.floor-1.at:
+        from: grate
+        by: {status: printed, page: p.202, printed: 18in. (46cm) below the floor of the first chamber, reason: 'its datum isn''t
+            stated; taken from the bars'' underside', value: 18 in, ledger: [kitade-tojilo#175]}
+      datums.trough-floor.at:
+        from: floor-1
+        source: {status: printed, page: p.202, printed: which is 18in. (46cm) below the floor of the first chamber, reason: 'the
+            text describes one floor, so the flue inlet''s sill is on it'}
+      chamber-1.floor.stretches:
+        main:
+          z: floor-1
+          z_end: floor-1
+          source: {status: printed, page: p.202, printed: 'the side firebox, which is 18in. (46cm) below the floor', reason: 'one
+              floor 18 in above the side firebox: no trough or riser on this reading', ledger: [kitade-tojilo#180]}
+      firebox.grate.bars.material: {status: printed, page: p.202, printed: A fast-fire metal grate, value: metal, ledger: [
+          kitade-tojilo#176]}
+      firebox.grate.bars.depth: {status: printed, page: p.202, printed: 9in. (23cm) tall, value: 9 in, ledger: [kitade-tojilo#177]}
+gaps:
+- what: exit flues
+  role: exit-flue
+  kind: not-drawn
+  says: 'no exit flue is drawn; the record takes the gases out at the back of the last chamber, as a climbing kiln''s, on
+    no rule'
+  source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: the figure draws no exit flue, ledger: [
+      kitade-tojilo#153, kitade-tojilo#154]}
+- what: the flues between chambers 1 and 2
+  role: flue
+  kind: not-drawn
+  says: 'the gas passes from chamber 1 to chamber 2 through the wall between them; Fig 8-11 draws one chamber'
+  source: {status: owner, owner: two-chambers, reason: 'two chambers in a row, the wall between them not drawn', ledger: [
+      kitade-tojilo#53]}
+- what: chamber 2's door
+  role: door
+  kind: not-drawn
+  says: 'not drawn; the record takes it as chamber 1''s doorway, on no rule or answer'
+  source: {status: owner, owner: two-chambers, reason: the second chamber isn't drawn, ledger: [kitade-tojilo#55]}
+- what: the firing time and the fuel per firing
+  kind: not-printed
+  source: {status: printed, page: pp.202–203, printed: long lengths of slab wood that burn on a full-width grate, reason: 'the
+      pages give the wood, not the firing''s time or its amount', ledger: [kitade-tojilo#170, kitade-tojilo#171]}
+not_modelled:
+- fact: 'from which side Fig 8-11''s FRONT is drawn: its left end line, where the 2½" arrow starts, is the firebox''s left
+    (+y) seen from in front of the kiln, its right seen from behind'
+  why: 'the record doesn''t say, and a book name maps a figure''s sides only by a view it names; the evenly spaced reading
+    of the air holes is the same from either side, and the arrow reading is entered from each end'
+  limit: none
+  source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: FRONT in elevation with no side named,
+    ledger: [kitade-tojilo#7]}
+- fact: 'the printed 2½ with a double prime, from FRONT''s end line to the first air hole''s middle: read literally, 2½ in,
+    it falls inside the hole'
+  why: 'carried by the first hole''s readings, the printed 2½ read as feet (evenly) and the arrow''s drawn length; the
+    literal inches aren''t a place the hole can have'
+  limit: none
+  source: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: 2½", ledger: [kitade-tojilo#98]}
+- fact: 'the front''s air area, 432 in²: two holes 12 × 18 in'
+  why: worked from the air holes' count and sizes; an opening's total area field holds a printed area
+  limit: none
+  source: {status: inferred, evidence: [air-holes], reason: 2 × 12 × 18 in, ledger: [kitade-tojilo#104]}
+- fact: 'chamber 2''s side air area, 432 in²: together the front''s (the owner)'
+  why: worked from the two side intakes' sizes, which the owner gives as the front's
+  limit: none
+  source: {status: owner, owner: side-air, ledger: [kitade-tojilo#147]}
+- fact: 'the flue inlet''s box as drawn across the section, about 9¼ in (54.5 pt): its run through chamber 1''s front
+    wall as drawn, beside the printed 9"'
+  why: 'the run holds the printed 9" (flue-inlet.run); the record gives the drawn 9¼ in without the printed dimension
+    it is scaled on (g1-9), so it isn''t entered as a scaled reading beside it'
+  limit: none
+  source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'the FLUE INLET''s box across the
+      wall in the section (B4-110)', findings: [g1-9], ledger: [kitade-tojilo#120]}
+- fact: 'the wood''s moisture (8.7–25 % wet), net heating value (17.6–19.31 MJ/kg dry), carbon, hydrogen, oxygen and ash: the
+    record''s research values for wood, not the book''s'
+  why: 'the design holds what the book says of its fuel; the properties nobody states come from a cited library entry, and
+    the library has no wood entry yet'
+  limit: engine
+  source: {status: assumed, rule: {key: fuel-research, meets: 'the kiln burns wood (p.202), its species not named: the research ranges for wood as fired', on: [fuel]}, reason: 'research values for wood, the species not named', ledger: [kitade-tojilo#159, kitade-tojilo#160,
+      kitade-tojilo#161, kitade-tojilo#162, kitade-tojilo#163, kitade-tojilo#164]}
+- fact: 'p.202''s grate "the width and depth of the chamber" (the text''s side firebox, Figs 8-9 and 8-10)'
+  why: 'the record carries the text''s 18 in, metal grate and 15 in pit as its reading, not this size: it would put the
+    firebox under the chamber, its grate 4 × 8 ft, against Fig 8-11''s 15 in firebox'
+  limit: none
+  source: {status: printed, page: p.202, printed: 'A fast-fire metal grate, 9in. (23cm) tall and the width and depth of the
+      chamber, is used.', findings: [g1-11], ledger: [kitade-tojilo#178]}
+- fact: the perspective's two arrows printed 10 (Fig 8-11)
+  why: 'printed marks whose unit and span aren''t stated: they fit 8 ft and the walls along the front, and no depth; the
+    owner reads the bottom-left one as the firebox across the front, 10 ft (firebox.length#owner-10); the other isn''t read'
+  limit: none
+  source: {status: printed, page: 'p.202; caption p.203', figure: Fig 8-11, printed: '10', ledger: [kitade-tojilo#181]}
+- fact: 'the perspective''s lower arched outline beside the labelled vault, about three quarters of its height, a valley
+    between: the other chamber of the same size, drawn lower by the perspective (the owner, both-4x5x8)'
+  why: 'both chambers are 4 x 5 x 8 ft (the owner), so the frame stands and chamber 2 takes the printed sizes; the labels
+    and the door stay where Fig 8-11 draws them; the hump''s drawn height is the perspective''s, not a size'
+  limit: none
+  source: {status: owner, owner: both-4x5x8, ledger: [kitade-tojilo#249]}
+- fact: 'two unlabelled upright marks in the perspective: a bar on the firebox block with a tick, one against the vault''s
+    flank with a tick'
+  why: their role isn't given (buckstays or other); holds-arches stays not shown
+  limit: none
+  source: {status: drawing, page: 'p.202; caption p.203', figure: Fig 8-11, drawn: 'two upright marks, each with a tick,
+      unlabelled', ledger: [kitade-tojilo#248]}

@@ -56,9 +56,9 @@ def platform_top(kiln: Kiln) -> float | None:
     found = kiln.chamber.foundation
     if found is None or found.thickness is None:
         return None
-    from kilndesigner.heatloss import heat_loss
+    from kilndesigner.thermal_bridge import steady_heat_loss
 
-    floor = next((f for f in heat_loss(kiln).faces if f.face == "floor"), None)
+    floor = next((f for f in steady_heat_loss(kiln).faces if f.face == "floor"), None)
     return None if floor is None else floor.layers[-1].cold_side_k
 
 

@@ -1,0 +1,1250 @@
+# Mr Kato's coal-fired downdraft kiln, Kato pottery, Tajimi (Olsen, The Kiln Book, 4th ed., pp.131–132
+# and p.207, Figs 5-4 to 5-8 and 8-18), in the design format of ADR 0018: entered in Phase 4
+# (2026-11-24) from its fact ledger (ledgers/c2/kato-coal.tsv), each value citing its row. The printed
+# words are quoted from the page images. Comments are pointers only.
+schema: 2
+name: Kato coal-fired downdraft kiln, Tajimi
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.131–132, p.207
+  figures: [Fig 5-4, Fig 5-5, Fig 5-6, Fig 5-7, Fig 5-8, Fig 8-18]
+  kiln: kato-coal
+  built: {status: printed, page: p.131, printed: 'DOWNDRAFT TAJIMI-STYLE KILN ... Kato pottery, Tajimi, Japan. Mr Kato''s
+      coal-fired downdraft kiln', value: 'Mr Kato, Kato pottery, Tajimi, Japan; a ''Downdraft Tajimi-style kiln''', ledger: [
+      kato-coal#1]}
+frame:
+  origin: On the chamber's centre line (y = 0), at the door end wall's inside face (x = 0), at the chamber
+    floor, the section's GROUND LEVEL (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The door''s end wall (DOOR, at the left of Fig 5-4''s plan); the chimney stands beyond the other end.
+    Nothing is fired from an end: the two fireboxes are stoked through the long side walls.'
+  front_is: loading-end
+  field_sources:
+    front_is: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan''s DOOR in its left end wall and the
+        two firebox mouths in its long walls: no firebox at either end', ledger: [kato-coal#3]}
+  book_names:
+  - book: the left end wall of Fig 5-4's plan (DOOR)
+    frame: front (−x)
+    view: plan
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'DOOR printed at the plan''s left end wall', findings: [
+        g5-adv-2], ledger: [kato-coal#4]}
+  - book: the right end wall of Fig 5-4's plan (by the chimney)
+    frame: back (+x)
+    view: plan
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the chimney drawn beyond the plan''s right end wall',
+      findings: [g5-adv-2], ledger: [kato-coal#5]}
+  - book: the upper long wall of Fig 5-4's plan (REMOVABLE GRATE)
+    frame: left (+y)
+    view: plan
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'seen from above with the door at the page''s left,
+        +y runs up the page: the upper wall''s firebox is the REMOVABLE GRATE''s', findings: [g5-adv-2], ledger: [kato-coal#6]}
+  - book: the lower long wall of Fig 5-4's plan (ARCHED)
+    frame: right (−y)
+    view: plan
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the lower wall''s firebox labelled ARCHED, down the
+        page from the centre line', findings: [g5-adv-2], ledger: [kato-coal#7]}
+sources:
+  f54-66: {status: printed, page: p.131, figure: Fig 5-4, printed: 6'6"}
+  f54-grate: {status: printed, page: p.131, figure: Fig 5-4, printed: REMOVABLE GRATE 1" IRON ROD BUILT INTO WALL}
+  f54-mouth: {status: printed, page: p.131, figure: Fig 5-4, printed: 2'6"}
+  f54-damper: {status: printed, page: p.131, figure: Fig 5-4, printed: DAMPER}
+  f54-atm: {status: printed, page: p.131, figure: Fig 5-4, printed: ATMOSPHERE DAMPER}
+  f54-3ft: {status: printed, page: p.131, figure: Fig 5-4, printed: 3'}
+  grid-line: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the twelve holes drawn in four columns and three rows,
+      each hole in line with its row and its column'}
+  p132-damp: {status: printed, page: p.132, printed: 'but dampening the air supply when firing will equalize inlet and
+      exit flues'}
+  f818-kato: {status: printed, page: p.207, figure: Fig 8-18, printed: '30" 22" 660 SQ."'}
+  p131-stoking: {status: printed, page: p.131, printed: 'After 2000°F (1090°C) is reached, the reduction stoking rate is
+      10 to 12 shovels of coal every 20 minutes, while an oxidation stoking rate is 3 to 4 shovels every 20 minutes.'}
+  p131-slow: {status: printed, page: p.131, printed: 'The firing cycle is quite slow due to the extreme thickness of the
+      kiln walls and the fact that there are only two fireboxes.'}
+  sec-scaled: {status: scaled, page: p.131, figure: Fig 5-4, against: [chamber.width, bag-left.height], spread: 'the
+      section''s verticals disagree (the 36" 10.6–11.1 px/in, the 6''6" 12.6–13.0 at zoom 6), the band as read (g5-adv-7)',
+    findings: [g5-adv-7]}
+  plan-scaled: {status: scaled, page: p.131, figure: Fig 5-4, against: [chamber.width, chamber.length], spread: '±1 in,
+      the plan''s printed 6''6" and 7'' (g5-adv-2)', findings: [g5-adv-2]}
+answers:
+  length: {record: 'docs/research/olsen-kilns.md, kato-coal (Unclear figures read again)', date: 2026-10-31, words: 'the
+      length''s digit reads 7'' (read by the user, 2026-10-31)'}
+  hours: {record: 'docs/research/olsen-kilns.md, kato-coal', date: 2026-10-29, words: 'The kiln is fired in over 50 hours
+      to 2372F (the 50, lost in the margin in the scan, read by the user, 2026-10-29)'}
+  inlet: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, kato-coal (P5-c2c-02)', date: 2026-11-27,
+    words: 'It is 9" from wall to bagwall. [...] Use the side view: The chamber is 6''6". The inlet comes up from the
+      firebox via 9" gap from wall to bagwall. The inlet is 15" tall at the top of the firebox. The bagwall is 36" down
+      to the floor, and has about 4-6" of height over the inlet, so fire is force straight up along the wall there. The
+      bagwall is most of the 7'' side of the chamber. The width of the arched inlet where it comes into the chamber is
+      4''.'}
+  faded-15: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, kato-coal (P5-c2c-04)', date: 2026-11-27,
+    words: '15" (read in the printed copy)'}
+  arched: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, kato-coal (P5-c2c-07)', date: 2026-11-27,
+    words: 'Arched is a vaulting from the whole width of the firebox to the inside edge of the chamber, it is cone
+      like.'}
+  exit-18: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, kato-coal (P5-c2c-17)', date: 2026-11-27,
+    words: 'the 18" on that part of the drawing is not to scale. The 18" is for sizing the exit flues. The kiln can be
+      constructed with the exit flues going down to ground level and filled with dirt or ceramic rubble to constrict as
+      needed.'}
+  channel-width: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (kato-coal, P5-c2c-03)',
+    date: 2026-11-29, words: 'Take ~8 in scaled from Fig 5-4 plan (treat upper 6" as bag-wall-to-channel clearance)'}
+  floor-area: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (kato-coal, P5-c2c-10)',
+    date: 2026-11-29, words: 'Take plan geometry: 45.5 sq ft floor (32.7 sq ft clear between bag walls) and 660 sq in (30" × 22") grate per firebox'}
+  grate-area: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (kato-coal, P5-c2c-10)',
+    date: 2026-11-29, words: 'Take plan geometry: 45.5 sq ft floor (32.7 sq ft clear between bag walls) and 660 sq in (30" × 22") grate per firebox'}
+  arched-crown: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (kato-coal, P5-c2c-07)',
+    date: 2026-11-29, words: 'Read crown at the inner end by the chamber (30–38 in over grate inner end)'}
+rules:
+  p18-intermediate:
+    page: 'p.18'
+    words: 'For a potter who works in the range of cone 10, an intermediate brick is well suited'
+    condition: 'a potter who works in the range of cone 10'
+datums:
+  floor:
+    axis: z
+    is: the chamber floor, at the section's GROUND LEVEL
+    at: origin
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the GROUND LEVEL arrow at the chamber floor''s line
+        in the section', ledger: [kato-coal#12]}
+  mid-x:
+    axis: x
+    is: the chamber's middle along its length, where the plan's flue-hole columns are read from
+    at:
+      from: chamber.front
+      by:
+        derive:
+          expr: l / 2
+          inputs: {l: chamber.length}
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the twelve flue holes drawn in four columns about
+        the plan''s middle', ledger: [kato-coal#239]}
+  channel-floor:
+    axis: z
+    is: the flue channels' floor under the chamber floor
+    at:
+      from: floor
+      by: {status: printed, page: p.131, figure: Fig 5-4, printed: 18", reason: 'the middle channel''s 18" from the floor
+          line down, the exit flues'' size (the owner: the 18" is for sizing the exit flues)', value: -18 in, ledger: [kato-coal#35]}
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: the channels' bottoms under the floor in the section,
+      ledger: [kato-coal#240]}
+  grate-middle:
+    axis: z
+    is: 'the grate''s middle, the bars'' top there, where the section''s heights over the grate are read'
+    at:
+      from: floor
+      by: {src: sec-scaled, reason: 'the bar''s top at the grate''s middle, under the chamber floor (the 18" is no scale,
+          the owner)', least: -7.25 in, most: -5 in, ledger: [kato-coal#86]}
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the grate drawn sloping in each firebox, below the
+        chamber floor''s line', ledger: [kato-coal#241]}
+  grate-inner-end:
+    axis: z
+    is: the grate's inner (low) end, by the chamber
+    at:
+      from: floor
+      by: {src: sec-scaled, reason: 'the bars'' top at the grate''s inner end', least: -9.75 in, most: -7.75 in, ledger: [
+          kato-coal#87]}
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the grate''s low end, where it meets the chamber''s
+        side', ledger: [kato-coal#242]}
+  setting-top:
+    axis: z
+    is: the setting's top, the section's dashed line under the crown
+    at:
+      from: arch.z_crown
+      by: {status: printed, page: p.131, figure: Fig 5-4, printed: 1', value: -1 ft, findings: [g5-26], ledger: [kato-coal#127]}
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the dashed line 1'' under the arch''s inside, the
+        setting''s top', ledger: [kato-coal#243]}
+parts:
+  chamber:
+    says: one rectangular chamber under an arch, the walls bowed, two fireboxes through its long walls
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'one chamber in the plan and the section, between the
+        end walls and the long walls', ledger: [kato-coal#145]}
+    kind: chamber
+    plan: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan''s chamber, square-cornered between the end
+        walls and the long walls', value: rectangle, ledger: [kato-coal#8]}
+    length: {status: owner, owner: length, page: p.131, figure: Fig 5-4, reason: 'the plan''s arrow along the inside, its
+        digit under an arrowhead', faces: inside, value: 84 in, ledger: [kato-coal#10]}
+    width: {src: f54-66, reason: 'wall to wall, the plan''s and the section''s', faces: inside, value: 78 in, ledger: [kato-coal#9]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the chamber floor''s
+              line drawn level from wall to wall', ledger: [kato-coal#244]}}
+      surface: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the floor''s blocks over three open channels, the
+          twelve holes through it', value: hearth-with-channels, findings: [g5-28], ledger: [kato-coal#34]}
+      below: {status: printed, page: p.131, figure: Fig 5-4, printed: FLUE CHANNELS ... GROUND LEVEL, reason: 'the floor
+          over the three channels, sunk in the ground at the section''s GROUND LEVEL', value: [channels, ground], ledger: [
+          kato-coal#15]}
+      lining:
+        thickness: {status: scaled, page: p.131, figure: Fig 5-4, against: [chamber.width, channels.height], reading: uncertain,
+          reason: 'the blocks'' darker top layer over the channels', least: 3 in, most: 7 in, findings: [g5-28], ledger: [
+            kato-coal#37]}
+      area:
+        readings:
+        - {id: printed, status: printed, page: p.207, figure: Fig 8-18, printed: 10 sq. ft per 30 sq. ft floor, reading: flagged,
+          reason: 'printed beside the plan''s 6''6" x 7'' (45.5 sq ft) and 4''8" between the bag walls (32.7 sq ft): the
+            book disagrees with itself (book-disagreements)', value: 30 ft ** 2, ledger: [kato-coal#14]}
+        - {id: plan, taken: true, status: derived, derive: {expr: w * l, inputs: {w: chamber.width, l: chamber.length}},
+          reason: 'the plan''s 6''6" x 7'' (taken by the owner, 2026-11-29)', ledger: [kato-coal#275]}
+      area_is: {status: printed, page: p.207, figure: Fig 8-18, printed: sq. ft floor, value: plan, ledger: [kato-coal#276]}
+    walls:
+      ends:
+        faces: [front, back]
+        z_from: {from: floor, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the end walls from the
+              floor', ledger: [kato-coal#226]}}
+        z_to: {from: arch.z_crown, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the end walls closing
+              the arch''s ends, up to its crown', ledger: [kato-coal#227]}}
+        layers:
+        - material: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln is fired to 2372 °F (1300 °C, p.131),
+                the range of cone 10', on: [firing.targets.top.temperature]}, value: intermediate-duty firebrick, ledger: [
+              kato-coal#33]}
+          library: {status: assumed, rule: {key: p18-intermediate, meets: 'fired to 2372 °F (1300 °C, p.131): the library''s
+                medium-duty firebrick stands in for the intermediate brick', on: [firing.targets.top.temperature]}, value: firebrick-medium-duty-smithfield,
+            ledger: [kato-coal#152]}
+          thickness: {status: printed, page: p.131, figure: Fig 5-4, printed: 10", reason: 'the plan''s 10" at the door end
+              and by the chimney, each arrow onto an outer face', value: 10 in, ledger: [kato-coal#27]}
+      sides:
+        faces: [left, right]
+        z_from: {from: floor, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the long walls from the
+              floor, the fireboxes through their foot', ledger: [kato-coal#228]}}
+        z_to: {from: arch.springings.left.z, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the long walls
+              plumb up to where they bow in, the arch''s springing', ledger: [kato-coal#229]}}
+        layers:
+        - material: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln is fired to 2372 °F (1300 °C, p.131),
+                the range of cone 10', on: [firing.targets.top.temperature]}, value: intermediate-duty firebrick, ledger: [
+              kato-coal#33]}
+          library: {status: assumed, rule: {key: p18-intermediate, meets: 'fired to 2372 °F (1300 °C, p.131): the library''s
+                medium-duty firebrick stands in for the intermediate brick', on: [firing.targets.top.temperature]}, value: firebrick-medium-duty-smithfield,
+            ledger: [kato-coal#152]}
+          thickness:
+            readings:
+            - id: battered
+              status: scaled
+              page: p.131
+              figure: Fig 5-4
+              against: [chamber.width, bag-left.height]
+              reason: 'the long walls battered in the section, thickest at the floor, where the plan prints 30"'
+              least: 11 in
+              most: 30 in
+              findings: [g5-25]
+              ledger: [kato-coal#198]
+              varies:
+                along: z
+                stations:
+                  floor:
+                    at: {from: floor, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the long walls''
+                          foot on the chamber floor''s line, where the fireboxes pass through them', ledger: [kato-coal#228]}}
+                    value: {status: printed, page: p.131, figure: Fig 5-4, printed: 30", reading: uncertain, reason: 'the
+                        plan''s callout, its one leader onto the lower long wall''s outer face by the arched firebox''s
+                        mouth, where the fireboxes pass through the wall', value: 30 in, findings: [g5-25], ledger: [kato-coal#28]}
+                  above-firebox:
+                    at: {from: fb-left.roof.z, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the wall
+                          read just above the firebox''s roof', ledger: [kato-coal#231]}}
+                    value: {src: sec-scaled, reason: 'the battered wall just above the firebox', least: 15 in, most: 17
+                        in, findings: [g5-25], ledger: [kato-coal#30]}
+                  mid-height:
+                    at:
+                      not_given: {kind: not-scalable, says: 'about halfway up the plumb wall, between the firebox''s roof
+                          and the springing; the record doesn''t give the level it read at'}
+                      source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the battered wall''s middle height
+                          in the section'}
+                    value: {src: sec-scaled, reason: the battered wall at about mid-height, least: 11 in, most: 12 in,
+                      findings: [g5-25], ledger: [kato-coal#31]}
+            - {id: plan, src: plan-scaled, reason: 'the long walls on the plan: the upper 27.6–30.4 in, the lower 23.3–25
+                left of the mouth and 18.5–22.5 right of it (the plan not to one scale)', least: 18.5 in, most: 30 in,
+              findings: [g5-25], ledger: [kato-coal#29]}
+            question: side-walls
+    holds: {status: printed, page: p.132, printed: 'When the kiln is stacked, the bottom shelves should be at least 4½in.
+        (11.5cm) off the floor.', value: ware, ledger: [kato-coal#199]}
+    volume: {status: printed, page: p.131, printed: approximately 250cu. ft (7cu. m) in size, approx: true, value: 250 ft
+        ** 3, ledger: [kato-coal#13]}
+    volume_is: {status: printed, page: p.131, printed: in size, reason: 'the kiln''s "size": which space it measures isn''t
+        said', value: not-stated, ledger: [kato-coal#146]}
+  arch:
+    says: an arch drawn thick over the chamber, the long walls bowing in to its crown
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the section''s arch over the chamber, drawn thick,
+        the walls curving in to the crown', ledger: [kato-coal#16, kato-coal#203]}
+    kind: roof
+    over: [chamber]
+    field_sources:
+      over: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the arch drawn over the chamber from wall to wall,
+          the setting''s dashed line under it', ledger: [kato-coal#148]}
+    form: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'an arched roof over the chamber in the section, running
+        the chamber''s length in the plan', value: vault, ledger: [kato-coal#16]}
+    spans: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the section across the 6''6" width draws it springing
+        from the long walls', value: across, ledger: [kato-coal#147]}
+    profile:
+      name: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the walls plumb to about 35 in, then curving in to
+          the crown, taller than a semicircle: the bowed walls (p.132, Fig 5-6)', value: stilted, ledger: [kato-coal#149]}
+    springings:
+      left:
+        face: left
+        z:
+          from: floor
+          by: {src: sec-scaled, reason: 'where the drawn walls stop being plumb, on the section''s 36" and 6''6" (P5-c2c-21)',
+            least: 36 in, most: 43 in, ledger: [kato-coal#19]}
+        source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the arch rising from the left long wall where it
+            bows in', ledger: [kato-coal#245]}
+      right:
+        face: right
+        z: {from: arch.springings.left.z, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the section draws
+              the arch alike on both walls', ledger: [kato-coal#230]}}
+        source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the arch rising from the right long wall where it
+            bows in', ledger: [kato-coal#245]}
+    z_crown:
+      from: floor
+      by: {src: f54-66, reason: 'the vertical 6''6" runs from the floor up to the crown''s inside (it bends at the dashed
+          line, g5-adv-7)', value: 78 in, findings: [g5-adv-7], ledger: [kato-coal#11]}
+    lining:
+      layers:
+      - material: {status: assumed, rule: {key: p18-intermediate, meets: 'the kiln is fired to 2372 °F (1300 °C, p.131),
+              the range of cone 10: the walls'' rule, applied to the arch alike', on: [firing.targets.top.temperature]},
+          value: intermediate-duty firebrick, ledger: [kato-coal#23]}
+        library: {status: assumed, rule: {key: p18-intermediate, meets: 'fired to 2372 °F (1300 °C, p.131): the library''s
+              medium-duty firebrick stands in for the intermediate brick', on: [firing.targets.top.temperature]}, value: firebrick-medium-duty-smithfield,
+          ledger: [kato-coal#152]}
+        thickness: {src: sec-scaled, reason: 'the arch''s ring at the crown, drawn 8½–11 in on the section''s scales (both
+            readers, the adversary, and the recheck''s 9-11 in); no size printed', least: 8.5 in, most: 11 in, findings: [
+            g5-26], ledger: [kato-coal#22]}
+  holds-arch:
+    says: the very thick battered walls, which hold the arch; no steel is drawn or named
+    source: {status: printed, page: p.131, printed: the extreme thickness of the kiln walls, ledger: [kato-coal#26, kato-coal#204]}
+    kind: restraint
+    holds: [arch]
+    field_sources:
+      holds: {status: inferred, evidence: ['kato-coal#26', 'kato-coal#30', 'kato-coal#31'], reason: 'the arch springs from
+          the thick battered walls, and nothing else is drawn to hold its thrust', ledger: [kato-coal#150]}
+    by: {status: inferred, evidence: ['kato-coal#26', 'kato-coal#30', 'kato-coal#31'], reason: 'the walls'' "extreme
+        thickness" (p.131) and their batter in the section; no band, tie or steel drawn or named', value: battered-walls,
+      ledger: [kato-coal#24]}
+  vapour-holes:
+    says: VAPOR HOLES through the arch, two drawn in the section, unsized
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'two holes through the arch in the section, one each
+        side of the crown, VAPOR HOLES''s leader on them', ledger: [kato-coal#25, kato-coal#205]}
+    kind: opening
+    role: {status: printed, page: p.131, figure: Fig 5-4, printed: VAPOR HOLES, value: vent, ledger: [kato-coal#151]}
+    in: {part: arch, face: surface, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'radial holes through
+          the arch''s ring', ledger: [kato-coal#246]}}
+    shape:
+      not_given: {kind: not-drawn, says: the section cuts them; their outline isn't drawn}
+    width:
+      not_given: {kind: drawn-unsized, says: 'drawn through the arch, not sized'}
+    length:
+      not_given: {kind: drawn-unsized, says: 'drawn through the arch, its run not sized'}
+    count: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'two drawn in the section; how many along the arch isn''t
+        drawn', value: 2, ledger: [kato-coal#25]}
+    x:
+      not_given: {kind: not-drawn, says: 'the plan doesn''t draw them; their places along the arch aren''t drawn'}
+      source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan draws no vapour hole'}
+    y:
+      not_given: {kind: drawn-unsized, says: 'one each side of the crown, part way down each flank'}
+      source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the section''s two holes either side of the crown,
+          not sized'}
+  exits:
+    says: twelve 6 × 6 in flue holes through the floor, in three rows of four over the three channels
+    source: {status: printed, page: p.131, figure: Fig 5-4, printed: 12 FLUE HOLES 6" X 6", ledger: [kato-coal#38, kato-coal#206]}
+    kind: opening
+    role: {status: printed, page: p.131, figure: Fig 5-4, printed: EXIT FLUES, value: exit-flue, ledger: [kato-coal#153]}
+    in: {part: chamber, face: floor, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the holes drawn in
+          the floor over the dashed channels', ledger: [kato-coal#247]}}
+    shape: {status: printed, page: p.131, figure: Fig 5-4, printed: 6" X 6", reason: 'two sides printed, square', value: rectangle,
+      ledger: [kato-coal#154]}
+    width: {status: printed, page: p.131, figure: Fig 5-4, printed: 12 FLUE HOLES 6" X 6" (across), faces: clear, value: 6
+        in, ledger: [kato-coal#39]}
+    length: {status: printed, page: p.131, figure: Fig 5-4, printed: 12 FLUE HOLES 6" X 6" (along), faces: clear, value: 6
+        in, ledger: [kato-coal#40]}
+    count: {status: printed, page: p.131, figure: Fig 5-4, printed: 12 FLUE HOLES, value: 12, ledger: [kato-coal#38]}
+    total_area: {status: printed, page: p.131, printed: The floor exit flues equal 432sq. in. (0.28sq. m)., value: 432 in
+        ** 2, ledger: [kato-coal#41]}
+    x:
+      not_given: {kind: not-printed, says: 'the grid places the holes, each member its own column and row'}
+      source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the twelve holes in four columns and three rows, no
+          one place for the set'}
+    area_is: {status: printed, page: p.131, printed: The floor exit flues equal, reason: 'the twelve holes'' openings in
+        all, 12 × 6 × 6 in', value: clear, ledger: [kato-coal#155]}
+    pattern:
+      type: grid
+      first_x:
+        from: mid-x
+        by: {src: plan-scaled, reason: 'the first column, in front of the middle (rechecked −31 in)', least: -33 in, most: -31
+            in, ledger: [kato-coal#47]}
+      first_y:
+        from: chamber.y_centre
+        by: {src: plan-scaled, reason: 'the row toward the REMOVABLE GRATE wall', least: 13 in, most: 15 in,
+          ledger: [kato-coal#44]}
+      pitch_x:
+        not_given: {kind: not-printed, says: 'the columns aren''t evenly spaced: about 19, 19 and 17 in apart; each
+            member gives its own x'}
+      pitch_y:
+        not_given: {kind: not-printed, says: 'the rows about 15 and 14 in apart; each member gives its own y'}
+      along_x: {status: drawing, page: p.131, figure: Fig 5-4, drawn: four holes in each row along the chamber, value: 4,
+        ledger: [kato-coal#43]}
+      along_y: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'three rows across the chamber, one over each channel',
+        value: 3, ledger: [kato-coal#42]}
+    members:
+    - n: 2
+      x:
+        from: mid-x
+        by: {src: plan-scaled, reason: 'the second column (rechecked −12.5 in)', least: -14 in, most: -12 in, ledger: [kato-coal#48]}
+      y: {from: exits.pattern.first_y, source: {src: grid-line, ledger: [kato-coal#232]}}
+    - n: 3
+      x:
+        from: mid-x
+        by: {src: plan-scaled, reason: the third column, least: 5 in, most: 7 in, ledger: [kato-coal#49]}
+      y: {from: exits.pattern.first_y, source: {src: grid-line, ledger: [kato-coal#232]}}
+    - n: 4
+      x:
+        from: mid-x
+        by: {src: plan-scaled, reason: 'the fourth column (rechecked +23.5 in)', least: 22 in, most: 24 in,
+          ledger: [kato-coal#50]}
+      y: {from: exits.pattern.first_y, source: {src: grid-line, ledger: [kato-coal#232]}}
+    - n: 5
+      x: {from: exits.pattern.first_x, source: {src: grid-line, ledger: [kato-coal#232]}}
+      y:
+        from: chamber.y_centre
+        by: {src: plan-scaled, reason: 'the middle row, a little toward the ARCHED side', least: -2 in, most: 0 in, ledger: [kato-coal#45]}
+    - n: 6
+      x: {from: 'exits.members[0].x', source: {src: grid-line, ledger: [kato-coal#232]}}
+      y: {from: 'exits.members[3].y', source: {src: grid-line, ledger: [kato-coal#232]}}
+    - n: 7
+      x: {from: 'exits.members[1].x', source: {src: grid-line, ledger: [kato-coal#232]}}
+      y: {from: 'exits.members[3].y', source: {src: grid-line, ledger: [kato-coal#232]}}
+    - n: 8
+      x: {from: 'exits.members[2].x', source: {src: grid-line, ledger: [kato-coal#232]}}
+      y: {from: 'exits.members[3].y', source: {src: grid-line, ledger: [kato-coal#232]}}
+    - n: 9
+      x: {from: exits.pattern.first_x, source: {src: grid-line, ledger: [kato-coal#232]}}
+      y:
+        from: chamber.y_centre
+        by: {src: plan-scaled, reason: the row toward the ARCHED side, least: -16 in, most: -14 in, ledger: [
+            kato-coal#46]}
+    - n: 10
+      x: {from: 'exits.members[0].x', source: {src: grid-line, ledger: [kato-coal#232]}}
+      y: {from: 'exits.members[7].y', source: {src: grid-line, ledger: [kato-coal#232]}}
+    - n: 11
+      x: {from: 'exits.members[1].x', source: {src: grid-line, ledger: [kato-coal#232]}}
+      y: {from: 'exits.members[7].y', source: {src: grid-line, ledger: [kato-coal#232]}}
+    - n: 12
+      x: {from: 'exits.members[2].x', source: {src: grid-line, ledger: [kato-coal#232]}}
+      y: {from: 'exits.members[7].y', source: {src: grid-line, ledger: [kato-coal#232]}}
+  channels:
+    says: three flue channels under the floor, the twelve exit flues dropping into them
+    source: {status: printed, page: p.131, figure: Fig 5-4, printed: FLUE CHANNELS, ledger: [kato-coal#207]}
+    kind: flue
+    form: {status: printed, page: p.131, figure: Fig 5-4, printed: FLUE CHANNELS, reason: 'the plan''s dashed channels
+        under the floor', value: channel, ledger: [kato-coal#156]}
+    joins: [chamber, collection]
+    field_sources:
+      joins: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the holes drop from the chamber into the channels,
+          which run to the dashed collection area by the back wall', ledger: [kato-coal#157]}
+    axis: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan''s dashed channels running along the chamber
+        toward the chimney''s end', value: x, ledger: [kato-coal#158]}
+    count: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'three channels drawn dashed under the floor (FLUE
+        CHANNELS printed, no number)', value: 3, ledger: [kato-coal#51]}
+    width:
+      readings:
+      - {id: scaled, taken: true, src: plan-scaled, reason: 'the dashed channels drawn about 8 in wide on the plan''s 7''
+          and 6''6" (P5-c2c-16; taken by the owner, 2026-11-29)', faces: inside, least: 7 in, most: 9 in, ledger: [kato-coal#261]}
+      - {id: upper-6, status: printed, page: p.131, figure: Fig 5-4, printed: 6", reason: 'the plan''s upper 6", read as
+          the first channel''s width; its first reading is the clearance from the bag wall to the channel (not_modelled)',
+        faces: inside, value: 6 in, ledger: [kato-coal#53]}
+    height: {status: printed, page: p.131, figure: Fig 5-4, printed: 18", reason: 'the middle channel''s 18" from the
+        floor line down: the exit flues'' size (the owner, exit-18)', faces: inside, value: 18 in, ledger: [kato-coal#52]}
+    z_floor: {from: channel-floor, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the channels'' bottoms', ledger: [kato-coal#233]}}
+  collection:
+    says: the collection area where the three channels meet, before the passage to the chimney
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the dashed channels meeting by the back end wall',
+      ledger: [kato-coal#54, kato-coal#208]}
+    kind: flue
+    form: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the dashed area where the channels meet, before the
+        20" passage', value: collection-box, ledger: [kato-coal#54]}
+    joins: [channels, connection]
+    field_sources:
+      joins: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the channels running into the collection area, the
+          passage leaving it through the back wall', ledger: [kato-coal#159]}
+    width:
+      not_given: {kind: drawn-unsized, says: 'dashed in the plan where the channels meet, not sized'}
+    height:
+      not_given: {kind: not-drawn, says: the section doesn't cut it}
+  connection:
+    says: the 20" passage through the back end wall to the round chimney, its damper across it
+    source: {status: printed, page: p.131, figure: Fig 5-4, printed: 20", ledger: [kato-coal#55, kato-coal#209]}
+    kind: flue
+    form: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'a passage from the collection area through the 10"
+        back wall to the chimney', value: connection, ledger: [kato-coal#160]}
+    joins: [collection, chimney]
+    field_sources:
+      joins: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the passage from the collection area to the chimney''s
+          circle', ledger: [kato-coal#161]}
+    width:
+      readings:
+      - {id: printed, taken: true, status: printed, page: p.131, figure: Fig 5-4, printed: 20", reason: 'a double arrow
+          across the passage between its side walls', faces: inside, value: 20 in, ledger: [kato-coal#55]}
+      - {id: scaled, src: plan-scaled, reason: 'the drawn passage', faces: inside, least: 21 in, most: 23.5 in, ledger: [
+          kato-coal#56]}
+    height:
+      not_given: {kind: not-drawn, says: 'the plan only; the record took the channels'' 18 in on no rule, page or
+          answer'}
+      question: connection
+      ledger: [kato-coal#57]
+    length: {src: plan-scaled, reason: 'the unlabelled arrow from the back wall''s inner face to the chimney (34 pt at
+        1.91 pt/in)', least: 17 in, most: 18 in, findings: [g5-28], measured: level, ledger: [kato-coal#58]}
+    x_from: {from: chamber.back, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the passage drawn dashed
+          through the back wall from its inner face', ledger: [kato-coal#248]}}
+    y_centre: {from: chamber.y_centre, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the passage on the
+          chamber''s centre line', ledger: [kato-coal#234]}}
+  damper:
+    says: the DAMPER, a shelf across the connection
+    source: {src: f54-damper, ledger: [kato-coal#162, kato-coal#210]}
+    kind: damper
+    form: {src: f54-damper, reason: 'a shelf drawn across the passage, slid through its side wall', value: slot-shelf,
+      ledger: [kato-coal#162]}
+    at: [connection]
+    field_sources:
+      at: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the shelf drawn across the 20" passage', ledger: [kato-coal#163]}
+    width: {src: plan-scaled, reason: 'the shelf''s bar, 46-47 pt on the plan, scaled on the 7'' and the 20" passage
+        (both reviewers; the recheck 23-24 in)', least: 22 in, most: 24.5 in, ledger: [kato-coal#59]}
+    height:
+      not_given: {kind: not-drawn, says: 'the plan only'}
+      ledger: [kato-coal#60]
+  atm-damper:
+    says: the ATMOSPHERE DAMPER, a port through the chimney's far wall
+    source: {src: f54-atm, ledger: [kato-coal#61, kato-coal#211]}
+    kind: damper
+    form: {src: f54-atm, reason: 'its leader on the chimney''s far wall', value: atmosphere, ledger: [kato-coal#164]}
+    at: [chimney]
+    field_sources:
+      at: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the label''s leader onto the chimney''s wall, beyond
+          the passage', ledger: [kato-coal#165]}
+  chimney:
+    says: a round chimney beyond the back end wall, 3' inside at its foot, 20' tall, tapering to 15½"
+    source: {status: printed, page: p.131, figure: Fig 5-4, printed: CHIMNEY 20' TALL, ledger: [kato-coal#62, kato-coal#212]}
+    kind: chimney
+    stands: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the chimney''s circle beyond the back end wall, joined
+        by the 20" passage', value: beside, ledger: [kato-coal#166]}
+    x_centre:
+      from: chamber.back
+      by: {src: plan-scaled, reason: 'the circle''s centre 22-24 in beyond the 10" back wall''s outer face (P5-c2c-16)',
+        least: 32 in, most: 34 in, ledger: [kato-coal#67]}
+    y_centre: {from: chamber.y_centre, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the chimney on the
+          passage''s line', ledger: [kato-coal#235]}}
+    z_foot:
+      not_given: {kind: not-drawn, says: 'the chimney is in the plan only; the record took its foot at ground level on no
+          rule, page or answer'}
+      source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: the chimney in the plan only, ledger: [kato-coal#63]}
+    height: {status: printed, page: p.131, figure: Fig 5-4, printed: CHIMNEY 20' TALL, value: 20 ft, ledger: [kato-coal#62]}
+    profile: {status: printed, page: p.131, figure: Fig 5-4, printed: TAPERING TO 15½", value: taper, ledger: [kato-coal#167]}
+    sections:
+      foot:
+        z: {from: chimney.z_foot, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan''s circle, the
+              chimney''s foot', ledger: [kato-coal#236]}}
+        shape: {src: f54-3ft, reason: 'the plan''s circle with its 3'' across', value: circle, ledger: [kato-coal#64]}
+        diameter: {src: f54-3ft, reason: 'drawn to the inner face', faces: inside, value: 3 ft, ledger: [kato-coal#65]}
+      top:
+        z:
+          from: chimney.z_foot
+          by: {status: printed, page: p.131, figure: Fig 5-4, printed: CHIMNEY 20' TALL TAPERING TO 15½", value: 20 ft, ledger: [
+              kato-coal#62]}
+        shape:
+          not_given: {kind: not-printed, says: 'its top''s shape isn''t printed'}
+        diameter: {status: printed, page: p.131, figure: Fig 5-4, printed: TAPERING TO 15½", faces: not-stated, value: 15.5
+            in, ledger: [kato-coal#66]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: chimney.z_foot, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: the chimney's wall from
+              its foot, ledger: [kato-coal#237]}}
+        z_to: {from: chimney.top, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: the chimney's wall to its
+              top, ledger: [kato-coal#237]}}
+        not_given: {kind: not-printed, says: 'the chimney''s wall isn''t sized'}
+  fb-left:
+    says: the firebox through the left long wall, its REMOVABLE GRATE of 1" iron rods built into the wall
+    source: {src: p131-slow, ledger: [kato-coal#68, kato-coal#213]}
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'each firebox opening into the chamber through the long
+          wall, its 4'' opening on the chamber''s side', ledger: [kato-coal#168]}
+    role: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'one of the two fireboxes the kiln is fired from, through
+        the long walls', value: main, ledger: [kato-coal#169]}
+    lies: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'through the long wall''s thickness, under its battered
+        foot', value: in-wall, findings: [g5-25], ledger: [kato-coal#73]}
+    axis: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'from its mouth in the long wall''s outer face in to
+        the chamber', value: across, ledger: [kato-coal#72]}
+    stoking:
+      faces: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'its mouth in the upper long wall''s outer face, the
+          REMOVABLE GRATE', value: [left], ledger: [kato-coal#74]}
+    length:
+      readings:
+      - {id: drawn, taken: true, src: plan-scaled, reason: 'drawn through the wall from its mouth to the chamber (both
+          readers, g5-25)', faces: inside, least: 19 in, most: 31 in, findings: [g5-25], ledger: [kato-coal#79]}
+      - id: grate
+        not_given: {kind: not-printed, says: 'the record took the grate''s printed 22 in (Fig 8-18) for the firebox''s
+            length (g5-25), on no rule, page or answer'}
+        ledger: [kato-coal#78]
+    width: {status: inferred, evidence: ['kato-coal#76', 'kato-coal#265'], reading: flagged, reason: 'the 2''6" is printed at
+        the right (ARCHED) firebox only; this one is drawn alike (its mouth scales about 26-32 in), so taken as the
+        right''s', faces: inside, value: 30 in, ledger: [kato-coal#265]}
+    width_at:
+      left: {status: inferred, evidence: ['kato-coal#76', 'kato-coal#265'], reading: flagged, reason: 'its outer mouth,
+          taken as the right firebox''s printed 2''6"', faces: inside, value: 30 in, ledger: [kato-coal#265]}
+      right: {status: inferred, evidence: ['kato-coal#77', 'kato-coal#266'], reading: flagged, reason: 'its opening into the
+          chamber, taken as the right firebox''s printed 4'' (drawn about 52 in)', faces: inside, value: 48 in, ledger: [kato-coal#266]}
+    plan: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan widening from the mouth to the opening into
+        the chamber, as the right firebox''s', value: tapered, ledger: [kato-coal#170]}
+    x_centre:
+      from: mid-x
+      by: {src: plan-scaled, reason: 'outer mouth spans around mid-x on Fig 5-4 plan (+0.4 in off mid-x, ±1 in)', least: -1 in,
+        most: 2 in, ledger: [kato-coal#80]}
+    y_centre:
+      from: chamber.left
+      by:
+        derive:
+          expr: l / 2
+          inputs: {l: fb-left.length}
+        reason: 'its inner end at the chamber''s side, its mouth at the wall''s outer face'
+    grate:
+      z: {from: grate-middle, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the grate''s middle, the
+            point the section''s heights are read from', ledger: [kato-coal#238]}}
+      z_face: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the heights read to the bar''s top (its top 1133 px,
+          its centre 1142, g5-adv-7)', value: top, findings: [g5-adv-7], ledger: [kato-coal#171]}
+      z_point: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the grate''s level read at its middle, one point for
+          the firebox''s height and its step (g5-adv-7)', value: middle, findings: [g5-adv-7], ledger: [kato-coal#172]}
+      length: {src: f818-kato, reason: 'the other side of the 30" grate', faces: inside, value: 22 in, ledger: [kato-coal#82]}
+      width: {src: f818-kato, reason: 'across the mouth', faces: inside, value: 30 in, ledger: [kato-coal#81]}
+      shape: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the bars drawn at a slope, the grate''s inner end lower',
+        value: sloped, ledger: [kato-coal#84]}
+      slope:
+        not_given: {kind: not-scalable, says: 'its inner end 4.3–4.5 in lower than its outer (on the 36", g5-adv-7); the
+            run that fall is over isn''t read'}
+      falls_toward: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the grate lower at its inner end, by the chamber''s
+          side', value: right, ledger: [kato-coal#173]}
+      removable: {src: f54-grate, reason: 'the plan''s label on the left firebox''s grate', value: true, ledger: [kato-coal#174]}
+      support: {src: f54-grate, reason: 'the 1" iron rods built into the wall, the cross rods the bars lie on (the leader
+          ends on the cross rod, P5-c2c-09)', value: bars-in-walls, ledger: [kato-coal#175, kato-coal#70]}
+      area:
+        readings:
+        - {id: box, taken: true, src: f818-kato, reason: 'the 30" x 22" box''s 660 SQ." (taken by the owner, 2026-11-29)',
+          value: 660 in ** 2, ledger: [kato-coal#267]}
+        - {id: per-firebox, status: printed, page: p.207, figure: Fig 8-18, printed: 5 SQ FT 2 FIREBOXES, reading: flagged,
+          reason: '30 sq ft of floor at 6 to 1, halved: not the 660 sq in (4.6 sq ft) of the box''s sizes', value: 5 ft
+            ** 2, ledger: [kato-coal#83]}
+      area_is: {src: f818-kato, reason: 'the grate''s 30" x 22" plan', value: plan, ledger: [kato-coal#277]}
+      bars:
+        material:
+          not_given: {kind: not-printed, says: 'the 1" IRON ROD''s leader ends on the cross rod built into the wall, the
+              grate''s support: the bars'' own material isn''t printed (P5-c2c-09)'}
+          ledger: [kato-coal#69]
+        width:
+          not_given: {kind: not-printed, says: 'the 1" is the supporting cross rod''s, not a bar''s (P5-c2c-09)'}
+          ledger: [kato-coal#278]
+        runs: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan draws the rods running from the mouth in to
+            the chamber', value: along, ledger: [kato-coal#176]}
+        count: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'eleven bars drawn between the cross rods', value: 11,
+          ledger: [kato-coal#268]}
+    ash_pit:
+      z_floor:
+        from: fb-left.grate.z
+        by:
+          readings:
+          - {id: on-36, src: sec-scaled, reason: 'from the grate''s middle down, on the section''s 36" (P5-c2c-18; the
+              recheck about 30 in)', least: -32 in, most: -30 in, findings: [g5-27], ledger: [kato-coal#269]}
+          - {id: on-66, src: sec-scaled, reason: 'the same on the section''s 6''6" (step A''s 27 in, P5-c2c-18)', least: -28
+              in, most: -26 in, findings: [g5-27], ledger: [kato-coal#96]}
+          - id: gutter
+            not_given: {kind: illegible, says: 'the left margin''s dimension chain beside FIREBOX, GRATE and ASH PIT, its
+                numbers in the gutter''s shadow', page: p.131, figure: Fig 5-4}
+            findings: [g5-27]
+            ledger: [kato-coal#98]
+          question: gutter
+    roof:
+      form: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'over the firebox the hatching''s underside rises from
+          the lintel toward the chamber, about 6-8 in; no level line drawn', value: sloped, findings: [g5-adv-7],
+        ledger: [kato-coal#89]}
+      source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the wall over the firebox, its underside rising
+          from the lintel''s foot toward the chamber', ledger: [kato-coal#270]}
+      slope:
+        not_given: {kind: not-scalable, says: 'a rise of about 6-8 in toward the chamber (P5-c2c-08); the run it rises
+            over isn''t read'}
+      rises_toward: right
+      z_left: {from: mouth-left.z, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the lintel''s underside
+            continues the slope''s low end', ledger: [kato-coal#270]}}
+      z_right:
+        from: grate-inner-end
+        by: {src: sec-scaled, reason: 'to the roof above the grate''s inner end, the slope''s high end', least: 30 in, most: 38
+            in, ledger: [kato-coal#91]}
+      points:
+        over-middle:
+          z:
+            from: grate-middle
+            by: {src: sec-scaled, reason: 'to the roof above the grate''s middle, on the 6''6" and 36"', least: 27.5 in,
+              most: 34.5 in, ledger: [kato-coal#90]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: 'the firebox through the long wall''s foot; fb left''s surrounding walls'' start height (z_from) isn''t printed in the text'}
+          source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the firebox through the long wall''s foot'}
+        z_to:
+          not_given: {kind: not-printed, says: 'the wall''s mass over the firebox; fb left''s surrounding walls'' top height (z_to) isn''t printed in the text'}
+          source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the wall''s mass over the firebox'}
+        not_given: {kind: not-printed, says: 'the firebox runs through the long wall: its walls are the wall''s'}
+  fb-right:
+    says: the ARCHED firebox through the right long wall; its grate's bars aren't labelled
+    source: {src: p131-slow, ledger: [kato-coal#68, kato-coal#214]}
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'each firebox opening into the chamber through the long
+          wall, its 4'' opening on the chamber''s side', ledger: [kato-coal#168]}
+    role: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'one of the two fireboxes the kiln is fired from, through
+        the long walls', value: main, ledger: [kato-coal#169]}
+    lies: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'through the long wall''s thickness, under its battered
+        foot', value: in-wall, findings: [g5-25], ledger: [kato-coal#73]}
+    axis: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'from its mouth in the long wall''s outer face in to
+        the chamber', value: across, ledger: [kato-coal#72]}
+    stoking:
+      faces: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'its mouth in the lower long wall''s outer face,
+          ARCHED', value: [right], ledger: [kato-coal#75]}
+    length:
+      readings:
+      - {id: drawn, taken: true, src: plan-scaled, reason: 'drawn through the wall from its mouth to the chamber (both
+          readers, g5-25)', faces: inside, least: 19 in, most: 31 in, findings: [g5-25], ledger: [kato-coal#79]}
+      - id: grate
+        not_given: {kind: not-printed, says: 'the record took the grate''s printed 22 in (Fig 8-18) for the firebox''s
+            length (g5-25), on no rule, page or answer'}
+        ledger: [kato-coal#78]
+    width: {src: f54-mouth, reason: 'across its outer mouth', faces: inside, value: 30 in, ledger: [kato-coal#76]}
+    width_at:
+      right: {src: f54-mouth, reason: 'its outer mouth', faces: inside, value: 30 in, ledger: [kato-coal#76]}
+      left: {status: printed, page: p.131, figure: Fig 5-4, printed: 4', reason: 'its opening into the chamber, 4'' long
+          ("The width of the arched inlet where it comes into the chamber is 4''", the owner)', faces: inside, value: 48
+          in, ledger: [kato-coal#77, kato-coal#264]}
+    plan: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan widening from the 2''6" mouth to the 4''
+        opening into the chamber', value: tapered, ledger: [kato-coal#170]}
+    x_centre:
+      from: mid-x
+      by: {src: plan-scaled, reason: 'outer mouth spans around mid-x on Fig 5-4 plan (+0.4 in off mid-x, ±1 in)', least: -1 in,
+        most: 2 in, ledger: [kato-coal#80]}
+    y_centre:
+      from: chamber.right
+      by:
+        derive:
+          expr: -l / 2
+          inputs: {l: fb-right.length}
+        reason: 'its inner end at the chamber''s right side, its mouth at the lower wall''s outer face'
+    grate:
+      z: {from: grate-middle, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the right grate drawn as
+            the left, its middle the point the heights are read from', ledger: [kato-coal#238]}}
+      z_face: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the heights read to the bar''s top (its top 1133 px,
+          its centre 1142, g5-adv-7)', value: top, findings: [g5-adv-7], ledger: [kato-coal#171]}
+      z_point: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the grate''s level read at its middle, one point for
+          the firebox''s height and its step (g5-adv-7)', value: middle, findings: [g5-adv-7], ledger: [kato-coal#172]}
+      length: {src: f818-kato, reason: 'the other side of the 30" grate', faces: inside, value: 22 in, ledger: [kato-coal#82]}
+      width: {src: f818-kato, reason: 'across the mouth', faces: inside, value: 30 in, ledger: [kato-coal#81]}
+      shape: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the bars drawn at a slope, the grate''s inner end lower',
+        value: sloped, ledger: [kato-coal#84]}
+      slope:
+        not_given: {kind: not-scalable, says: 'its inner end 4.3–4.5 in lower than its outer (on the 36", g5-adv-7); the
+            run that fall is over isn''t read'}
+      falls_toward: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the right grate lower at its inner end, by
+          the chamber''s right side', value: left, ledger: [kato-coal#201]}
+      area:
+        readings:
+        - {id: box, taken: true, src: f818-kato, reason: 'the 30" x 22" box''s 660 SQ." (taken by the owner, 2026-11-29)',
+          value: 660 in ** 2, ledger: [kato-coal#267]}
+        - {id: per-firebox, status: printed, page: p.207, figure: Fig 8-18, printed: 5 SQ FT 2 FIREBOXES, reading: flagged,
+          reason: '30 sq ft of floor at 6 to 1, halved: not the 660 sq in (4.6 sq ft) of the box''s sizes', value: 5 ft
+            ** 2, ledger: [kato-coal#83]}
+      area_is: {src: f818-kato, reason: 'the grate''s 30" x 22" plan', value: plan, ledger: [kato-coal#277]}
+    ash_pit:
+      z_floor:
+        from: fb-right.grate.z
+        by:
+          readings:
+          - {id: on-36, src: sec-scaled, reason: 'from the grate''s middle down, on the section''s 36" (P5-c2c-18; the
+              recheck about 30 in)', least: -32 in, most: -30 in, findings: [g5-27], ledger: [kato-coal#269]}
+          - {id: on-66, src: sec-scaled, reason: 'the same on the section''s 6''6" (step A''s 27 in, P5-c2c-18)', least: -28
+              in, most: -26 in, findings: [g5-27], ledger: [kato-coal#96]}
+          - id: gutter
+            not_given: {kind: illegible, says: 'the left margin''s dimension chain beside FIREBOX, GRATE and ASH PIT, its
+                numbers in the gutter''s shadow', page: p.131, figure: Fig 5-4}
+            findings: [g5-27]
+            ledger: [kato-coal#98]
+          question: gutter
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: 'the right firebox through the long wall''s foot; fb right''s surrounding walls'' start height (z_from) isn''t printed in the text'}
+          source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the right firebox through the long wall''s foot'}
+        z_to:
+          not_given: {kind: not-printed, says: 'the right wall''s mass over its firebox; fb right''s surrounding walls'' top height (z_to) isn''t printed in the text'}
+          source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the right wall''s mass over its firebox'}
+        not_given: {kind: not-printed, says: 'the firebox runs through the long wall: its walls are the wall''s'}
+    roof:
+      form: {status: owner, owner: arched, page: p.131, figure: Fig 5-4, reason: 'ARCHED by the right firebox: a vault
+          from the firebox''s whole width narrowing to the chamber''s inside edge, cone-like, into the 4'' arched inlet;
+          entered as a vault, its taper a format gap', value: vault, ledger: [kato-coal#71]}
+      source: {status: owner, owner: arched, page: p.131, figure: Fig 5-4, reason: 'the tapering vault the owner reads
+          ARCHED as; the section draws its underside rising toward the chamber, as the left''s', ledger: [kato-coal#249]}
+      z_crown:
+        from: grate-middle
+        by:
+          readings:
+          - {id: over-middle, src: sec-scaled, reason: 'the roof above the grate''s middle, as the left', least: 27.5 in,
+            most: 34.5 in, ledger: [kato-coal#90]}
+          - {id: over-inner-end, taken: true, from: grate-inner-end, src: sec-scaled, reason: 'the roof above the grate''s
+              inner end, as the left: a cone-like vault''s crown rises toward the chamber (taken by the owner, 2026-11-29)',
+            least: 30 in, most: 38 in, ledger: [kato-coal#91]}
+  mouth-left:
+    says: the left firebox's mouth in the long wall's outer face, the block over it its lintel
+    source: {src: f54-mouth, reason: 'the mouth''s 2''6" across, in the plan', ledger: [kato-coal#76, kato-coal#215]}
+    kind: opening
+    role: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the firebox''s opening in the wall''s outer face, its
+        lintel the mouth''s head', value: mouth, ledger: [kato-coal#177]}
+    in: {part: fb-left, face: left, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'at the firebox''s outer
+          end, in the long wall''s outer face', ledger: [kato-coal#250]}}
+    shape:
+      not_given: {kind: not-drawn, says: 'its outline isn''t drawn apart from the wall'}
+    width: {status: inferred, evidence: ['kato-coal#76', 'kato-coal#265'], reading: flagged, reason: 'the right mouth''s
+        printed 2''6", this one drawn alike', faces: clear, value: 30 in, ledger: [kato-coal#265]}
+    height: {src: sec-scaled, reason: 'the stoke opening under the lintel, above the solid piece (P5-c2c-05: lintel,
+        opening, solid piece, opening to the ground)', faces: clear, least: 8 in, most: 11 in, ledger: [kato-coal#95]}
+    count: {status: drawing, page: p.131, figure: Fig 5-4, drawn: one mouth to each firebox, value: 1, ledger: [kato-coal#178]}
+    z_point: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the lintel, the block over the stoke hole, hanging
+        lower than the wall''s mass: the mouth''s head', value: head, findings: [g5-adv-7], ledger: [kato-coal#179]}
+    x:
+      from: mid-x
+      by: {src: plan-scaled, reason: 'outer mouth centre scaled against the 7 ft chamber length on Fig 5-4 plan (+0.4 in off
+          mid-x, ±1 in)', least: -1 in, most: 2 in, ledger: [kato-coal#80]}
+    z:
+      from: grate-middle
+      by:
+        readings:
+        - {id: over-middle, taken: true, src: sec-scaled, reason: 'the lintel above the grate''s middle', least: 17 in,
+          most: 22 in, findings: [g5-adv-7], ledger: [kato-coal#93]}
+        - {id: over-slope, src: sec-scaled, reason: 'the lintel over the grate''s slope', least: 16 in, most: 24.5 in,
+          findings: [g5-adv-7], ledger: [kato-coal#94]}
+  mouth-right:
+    says: the right firebox's mouth, the left one's mirrored
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the right firebox''s mouth in the lower long wall,
+        drawn as the left''s', ledger: [kato-coal#72, kato-coal#216]}
+    kind: opening
+    like: mouth-left
+    mirror: y
+    in: {part: fb-right, face: right, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'at the right firebox''s
+          outer end', ledger: [kato-coal#250]}}
+    width: {src: f54-mouth, reason: 'across the outer mouth, printed at this (ARCHED) firebox', faces: clear, value: 30
+        in, ledger: [kato-coal#76]}
+  pit-left:
+    says: the left firebox's air way in, under the grate into the ash pit, dampened when firing
+    source: {src: p132-damp, ledger: [kato-coal#99, kato-coal#217]}
+    kind: opening
+    role: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the ASH PIT under the grate, open at the firebox''s
+        outer end', value: ash-pit-mouth, ledger: [kato-coal#180]}
+    in: {part: fb-left, face: left, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'below the grate at the
+          firebox''s outer end', ledger: [kato-coal#251]}}
+    shape:
+      not_given: {kind: not-drawn, says: 'pit left''s cross-sectional shape isn''t shown in the drawing'}
+    width:
+      not_given: {kind: not-drawn, says: 'the section only: its width along the wall isn''t drawn'}
+      ledger: [kato-coal#100]
+    height: {src: sec-scaled, reason: 'the lowest opening, under the solid piece, down to the pit''s floor (P5-c2c-05)',
+      faces: clear, least: 22 in, most: 29 in, ledger: [kato-coal#271]}
+    count: {status: drawing, page: p.131, figure: Fig 5-4, drawn: one ash pit under each grate, value: 1, ledger: [kato-coal#178]}
+    x:
+      from: mid-x
+      by: {src: plan-scaled, reason: 'ash pit under its firebox''s outer end on Fig 5-4 plan, centred with the mouth near mid-x',
+        least: -1 in, most: 2 in, ledger: [kato-coal#80]}
+    z:
+      not_given: {kind: not-scalable, says: 'drawn under a solid piece 14-17 in tall below the stoke opening (P5-c2c-05),
+          down to the pit''s floor; its head isn''t placed on a datum apart from those bands'}
+      source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the outer end drawn as lintel, opening, solid piece,
+          opening to the pit floor', ledger: [kato-coal#272]}
+    z_point:
+      not_given: {kind: not-drawn, says: 'whether pit left''s z height reads to the centre, sill or head isn''t shown in the drawing'}
+    behaviour: {src: p132-damp, reason: 'the air supply dampened while firing: its states say so', value: set-by-states,
+      ledger: [kato-coal#202]}
+    states:
+    - open:
+        not_given: {kind: not-printed, says: 'dampened: partly closed; how far isn''t printed'}
+      says: dampened when firing, to equalize the inlet and exit flues
+      source: {src: p132-damp, ledger: [kato-coal#99]}
+  pit-right:
+    says: the right firebox's air way in, the left one's mirrored
+    source: {src: p132-damp, ledger: [kato-coal#99, kato-coal#218]}
+    kind: opening
+    like: pit-left
+    mirror: y
+    in: {part: fb-right, face: right, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'below the right firebox''s
+          grate', ledger: [kato-coal#251]}}
+  bag-left:
+    says: the bag wall in front of the left firebox's opening, the inlet flue behind it
+    source: {status: printed, page: p.132, printed: The bagwalls are just a few feet shorter than the chamber length., ledger: [
+        kato-coal#105, kato-coal#219]}
+    kind: bag-wall
+    role: {status: printed, page: p.132, printed: They act as baffles, value: baffle, ledger: [kato-coal#106]}
+    in: chamber
+    field_sources:
+      in: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'BAGWALL standing on the chamber floor, inside the long
+          wall', ledger: [kato-coal#181]}
+    plan: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'a straight wall in the plan, beside the long wall', value: straight,
+      ledger: [kato-coal#182]}
+    runs: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan''s BAG WALL running along the long wall', value: along,
+      ledger: [kato-coal#183]}
+    x_from:
+      from: chamber.front
+      by: {src: plan-scaled, reason: 'the plan''s BAG WALL starting about 10 in from the front wall (P5-c2c-16); "most of
+          the 7'' side" (the owner) and "a few feet shorter than the chamber length" (p.132)', least: 9 in, most: 11 in,
+        ledger: [kato-coal#259]}
+    x_to:
+      from: chamber.front
+      by: {src: plan-scaled, reason: 'the plan''s BAG WALL ending about 75.4 in from the front wall (P5-c2c-16)', least: 74.5
+          in, most: 76.5 in, ledger: [kato-coal#260]}
+    y_from:
+      from: chamber.left
+      by:
+        derive:
+          expr: -g - t
+          inputs: {g: inlet-left.width, t: bag-left.thickness}
+        reason: 'its chamber-side face: the 9" gap from the long wall (the owner) and its 6" thickness'
+      source: {status: owner, owner: inlet, page: p.131, figure: Fig 5-4, reason: 'the 9" is the gap from the wall to the
+          bag wall', ledger: [kato-coal#107]}
+    height: {status: printed, page: p.131, figure: Fig 5-4, printed: 36", reason: 'from the floor to its top ("36" down to
+        the floor", the owner)', value: 36 in, ledger: [kato-coal#102]}
+    thickness: {status: printed, page: p.131, figure: Fig 5-4, printed: 6", reason: 'the plan''s lower 6" between the
+        bag wall''s faces'' ticks', value: 6 in, ledger: [kato-coal#104]}
+  bag-right:
+    says: 'the bag wall in front of the right firebox''s opening, drawn as the left one (written in full: a mirror
+      reflects no derived distance)'
+    source: {status: printed, page: p.131, figure: Fig 5-4, printed: BAGWALL, ledger: [kato-coal#101, kato-coal#220]}
+    kind: bag-wall
+    role: {status: printed, page: p.132, printed: They act as baffles, value: baffle, ledger: [kato-coal#106]}
+    in: chamber
+    field_sources:
+      in: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'BAGWALL standing on the chamber floor, inside the long
+          wall', ledger: [kato-coal#181]}
+    plan: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'a straight wall in the plan, beside the long wall', value: straight,
+      ledger: [kato-coal#182]}
+    runs: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan''s BAG WALL running along the long wall', value: along,
+      ledger: [kato-coal#183]}
+    x_from: {from: bag-left.x_from, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan draws the bag
+          walls alike along the chamber', ledger: [kato-coal#280]}}
+    x_to: {from: bag-left.x_to, source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the plan draws the bag
+          walls alike along the chamber', ledger: [kato-coal#280]}}
+    height: {status: printed, page: p.131, figure: Fig 5-4, printed: 36", reason: 'from the floor to its top, as the left''s',
+      value: 36 in, ledger: [kato-coal#102]}
+    thickness: {status: printed, page: p.131, figure: Fig 5-4, printed: 6", reason: 'the plan''s lower 6" between this
+        bag wall''s faces'' ticks', value: 6 in, ledger: [kato-coal#104]}
+    y_to:
+      from: chamber.right
+      by:
+        derive:
+          expr: g + t
+          inputs: {g: inlet-right.width, t: bag-left.thickness}
+        reason: 'its chamber-side face: the 9" gap from the long wall (the owner) and its 6" thickness, as the left''s'
+      source: {status: owner, owner: inlet, page: p.131, figure: Fig 5-4, reason: 'the 9" is the gap from the wall to the
+          bag wall', ledger: [kato-coal#279]}
+  inlet-left:
+    says: 'INLET FLUE: the space behind the left bag wall, from the firebox up to the bag wall''s top'
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'INLET FLUE printed in the space between the long wall
+        and the bag wall', ledger: [kato-coal#108, kato-coal#221]}
+    kind: flue
+    form: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the space behind the bag wall, rising from the firebox''s
+        opening to the bag wall''s top', value: duct, ledger: [kato-coal#108]}
+    joins: [fb-left, chamber]
+    within: chamber
+    field_sources:
+      joins: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the left firebox''s opening into the space, which opens
+          into the chamber over the bag wall', ledger: [kato-coal#184]}
+      within: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the space inside the chamber''s walls, behind the
+          bag wall', ledger: [kato-coal#186]}
+    width: {status: owner, owner: inlet, page: p.131, figure: Fig 5-4, reason: 'the plan''s 9", the gap from the long
+        wall to the bag wall', faces: inside, value: 9 in, ledger: [kato-coal#255]}
+    height: {status: printed, page: p.131, figure: Fig 5-4, printed: 15", read_by: the owner, read_on: '2026-11-27', reason: 'the
+        section''s faded vertical dimension behind the bag wall, read in the printed copy (faded-15, P5-c2c-04): "The
+        inlet is 15" tall at the top of the firebox" (drawn 17-21 in, book-disagreements)', faces: inside, value: 15 in,
+      ledger: [kato-coal#256]}
+  inlet-right:
+    says: the inlet flue behind the right bag wall, the left one mirrored
+    source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the section''s space behind the right bag wall, drawn
+        as the left''s', ledger: [kato-coal#108, kato-coal#222]}
+    kind: flue
+    like: inlet-left
+    mirror: y
+    joins: [fb-right, chamber]
+    field_sources:
+      joins: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the right firebox''s opening into the space behind the
+          right bag wall', ledger: [kato-coal#185]}
+  inlet-mouths:
+    says: 'the inlet flues'' openings into the chamber over the bag walls, around 500 sq in in all'
+    source: {status: printed, page: p.132, printed: 'The inlet flues from the firebox are a bit larger, around 500sq. in.
+        (0.32sq. m)', ledger: [kato-coal#109, kato-coal#223]}
+    kind: opening
+    role: {status: printed, page: p.131, figure: Fig 5-4, printed: INLET FLUE, value: inlet-flue, ledger: [kato-coal#187]}
+    in:
+      not_given: {kind: not-drawn, says: 'the spaces behind the bag walls open into the chamber over the bag walls'' tops;
+          no face of a part holds the opening'}
+    shape:
+      not_given: {kind: not-drawn, says: 'inlet mouths'' cross-sectional shape isn''t shown in the drawing'}
+    width:
+      not_given: {kind: not-printed, says: 'printed only as an area'}
+    length:
+      not_given: {kind: not-printed, says: 'printed only as an area'}
+    count: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'two inlet flues, one behind each bag wall', value: 2,
+      ledger: [kato-coal#188]}
+    total_area: {status: printed, page: p.132, printed: around 500sq. in. (0.32sq. m), approx: true, value: 500 in ** 2,
+      ledger: [kato-coal#109]}
+    area_is: {status: printed, page: p.132, printed: The inlet flues from the firebox are a bit larger, reason: 'the
+        inlet flues'' openings in all, beside the exit flues'' 432 sq in', value: clear, ledger: [kato-coal#189]}
+    x:
+      not_given: {kind: not-drawn, says: 'the spaces behind the bag walls, open over their tops; inlet mouths'' x position isn''t shown in the drawing'}
+      source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the spaces behind the bag walls, open over their
+          tops'}
+  door:
+    says: the DOOR in the front end wall
+    source: {status: printed, page: p.131, figure: Fig 5-4, printed: DOOR, ledger: [kato-coal#110, kato-coal#224]}
+    kind: opening
+    role: {status: printed, page: p.131, figure: Fig 5-4, printed: DOOR, reason: 'its leader into the left end wall''s
+        opening', value: door, ledger: [kato-coal#190]}
+    in: {part: chamber, face: front, source: {status: printed, page: p.131, figure: Fig 5-4, printed: DOOR, findings: [
+          g5-adv-4], ledger: [kato-coal#110]}}
+    shape:
+      not_given: {kind: not-drawn, says: 'the plan only: its head isn''t drawn'}
+    width: {src: plan-scaled, reason: 'the doorway in the plan', least: 27.5 in, most: 30.5 in, faces: clear, findings: [
+        g5-28], ledger: [kato-coal#111]}
+    height:
+      not_given: {kind: not-drawn, says: neither printed nor drawn}
+      ledger: [kato-coal#112]
+    count: {status: drawing, page: p.131, figure: Fig 5-4, drawn: one doorway in the left end wall, value: 1, ledger: [kato-coal#191]}
+    y:
+      from: chamber.y_centre
+      by: {src: plan-scaled, reason: 'the doorway drawn about 2½ in toward the ARCHED side (P5-c2c-16)', least: -3.5 in,
+        most: -1.5 in, ledger: [kato-coal#262]}
+    closure:
+      not_given: {kind: not-printed, says: 'not printed; the record''s bricking up for the firing rests on no rule, page or
+          answer'}
+      findings: [g5-adv-4]
+      ledger: [kato-coal#113]
+  coal:
+    says: coal, its kind not printed
+    source: {src: p131-stoking, ledger: [kato-coal#124, kato-coal#225]}
+    kind: fuel
+    fuel: {src: p131-stoking, value: coal, ledger: [kato-coal#124]}
+    burns_in: [fb-left, fb-right]
+    field_sources:
+      burns_in: {status: printed, page: p.131, printed: there are only two fireboxes, reason: 'the coal is shovelled into
+          the two fireboxes', ledger: [kato-coal#192]}
+    grade:
+      not_given: {kind: not-printed, says: 'the coal''s kind isn''t printed for this kiln (p.196 gives bituminous for kilns
+          generally)'}
+      ledger: [kato-coal#125]
+    library:
+      not_given: {kind: not-printed, says: 'nobody states the coal''s moisture, heating value or make-up for this kiln;
+          they are a library entry''s, cited where the fuel is worked out, and none is copied into the design'}
+      ledger: [kato-coal#134, kato-coal#135, kato-coal#136, kato-coal#137, kato-coal#138, kato-coal#139, kato-coal#140, kato-coal#141,
+        kato-coal#142]
+firing:
+  draft:
+    named: Mr Kato's coal-fired downdraft kiln
+    kinds: [down]
+    source: {status: printed, page: p.131, printed: coal-fired downdraft kiln, ledger: [kato-coal#2]}
+  atmosphere: {status: printed, page: p.131, printed: in a very heavy reduction atmosphere, value: reduction, ledger: [kato-coal#117]}
+  time: {status: owner, owner: hours, page: p.131, printed: 'The kiln is fired in over [50] hours', reason: 'the 50 lies in
+      the scan''s margin, read by the user in the book', least: 50 h, ledger: [kato-coal#115]}
+  stages:
+    to-2000:
+      brings_up: [chamber]
+      fires: [fb-left, fb-right]
+      field_sources:
+        brings_up: {src: p131-stoking, ledger: [kato-coal#197]}
+        fires: {src: p131-stoking, ledger: [kato-coal#196]}
+      until:
+        temperature: {src: p131-stoking, value: 2000 degF, ledger: [kato-coal#195]}
+      says: the firing up to 2000 °F, its stoking not printed
+      source: {status: printed, page: p.131, printed: After 2000°F (1090°C) is reached, ledger: [kato-coal#252]}
+    above-2000:
+      after: to-2000
+      brings_up: [chamber]
+      fires: [fb-left, fb-right]
+      field_sources:
+        brings_up: {src: p131-stoking, ledger: [kato-coal#197]}
+        fires: {src: p131-stoking, ledger: [kato-coal#196]}
+      stoking:
+        interval: {src: p131-stoking, value: 20 min, ledger: [kato-coal#121]}
+        says: 10 to 12 shovels every 20 minutes in reduction
+      says: from 2000 °F to the top, stoked every 20 minutes
+      source: {src: p131-stoking, ledger: [kato-coal#253]}
+    cool:
+      after: above-2000
+      duration: {status: printed, page: p.131, printed: allowed to cool for three days or more, least: 3 d, ledger: [kato-coal#118]}
+      says: cooled three days or more
+      source: {status: printed, page: p.131, printed: allowed to cool for three days or more, ledger: [kato-coal#254]}
+  targets:
+    top:
+      zone: chamber
+      temperature: {status: printed, page: p.131, printed: to 2372°F (1300°C), value: 2372 degF, ledger: [kato-coal#116]}
+  settings:
+    ware:
+      chamber: chamber
+      z_from:
+        from: floor
+        by: {status: printed, page: p.132, printed: the bottom shelves should be at least 4½in. (11.5cm) off the floor, least: 4.5
+            in, ledger: [kato-coal#128]}
+      height:
+        derive:
+          expr: t - f
+          inputs: {t: setting-top, f: firing.settings.ware.z_from}
+        reason: from the bottom shelves up to the setting's top, 1' under the crown
+      shelves:
+        length:
+          not_given: {kind: not-printed, says: 'the kiln shelves'' length isn''t printed in the text'}
+        width:
+          not_given: {kind: not-printed, says: 'the kiln shelves'' width isn''t printed in the text'}
+        thickness:
+          not_given: {kind: not-printed, says: 'the kiln shelves'' thickness isn''t printed in the text'}
+        material:
+          not_given: {kind: not-printed, says: 'the setting''s shelf material isn''t printed in the text'}
+        per_layer: {status: drawing, page: p.132, figure: Fig 5-7, drawn: 'TOP draws four shelves a layer, WEDGE SUPPORTS
+            between them', value: 4, ledger: [kato-coal#273]}
+        layers:
+          not_given: {kind: not-printed, says: 'the setting''s number of shelf layers aren''t printed in the text'}
+        gap: {status: printed, page: p.132, figure: Fig 5-7, printed: The shelves should be gapped and staggered about 2in. (5cm)
+            apart, approx: true, value: 2 in, ledger: [kato-coal#129]}
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and saggar load isn''t printed; the record''s 504–2858 kg was a density
+            band times a volume an engine traced, never a design''s input'}
+        ledger: [kato-coal#133, kato-coal#144]
+  fuel:
+    reduction:
+      fuel: coal
+      stage: above-2000
+      count: {src: p131-stoking, least: 10, most: 12, basis: printed-range, ledger: [kato-coal#120]}
+      unit: {src: p131-stoking, value: shovelful, ledger: [kato-coal#193]}
+      unit_mass:
+        not_given: {kind: not-printed, says: 'the kiln''s shovel isn''t described; research gives a shovelful from under
+            4 lb to the 21 lb best load of a shovel sized to its material, neither a kiln''s'}
+        question: shovel
+        ledger: [kato-coal#132, kato-coal#143]
+      per: {src: p131-stoking, value: stoking, ledger: [kato-coal#194]}
+      each:
+        not_given: {kind: not-printed, says: 'per firebox or for the kiln isn''t said'}
+      interval: {src: p131-stoking, value: 20 min, ledger: [kato-coal#121]}
+  observations:
+    slow:
+      about: [chamber, fb-left, fb-right]
+      says: {src: p131-slow, value: the very thick walls and only two fireboxes make the cycle slow, ledger: [kato-coal#119]}
+    bag-over-inlet:
+      about: [bag-left, bag-right, inlet-left, inlet-right]
+      says: {status: owner, owner: inlet, page: p.131, figure: Fig 5-4, reason: 'the owner''s reading of the section', value: 'the
+          bag wall stands about 4-6 in above the inlet, so the fire is forced straight up along the wall there', ledger: [kato-coal#257]}
+    exit-flues-fill:
+      about: [channels]
+      says: {status: owner, owner: exit-18, page: p.131, figure: Fig 5-4, reason: 'a construction option the owner gives
+          with the 18"', value: 'the exit flues may run down to ground level, filled with dirt or ceramic rubble to
+          constrict them as needed', ledger: [kato-coal#258]}
+    wedge-supports:
+      about: [chamber]
+      says: {status: printed, page: p.132, figure: Fig 5-7, printed: 'WEDGE SUPPORTS; The shelves should be gapped and
+          staggered about 2in. (5cm) apart', value: 'the shelves on wedge supports, gapped and staggered about 2 in',
+        ledger: [kato-coal#274]}
+    bowed-walls:
+      about: [arch, chamber]
+      says: {status: printed, page: p.132, figure: Fig 5-6, printed: 'Among the most interesting features of this kiln are
+          the bowed walls. They impart a curl to the circular, downward flame movement sooner than a straight wall (Fig.
+          5-6).', value: Among the most interesting features of this kiln are the bowed walls, ledger: [kato-coal#21]}
+    oil:
+      about: [fb-left, fb-right]
+      says: {status: printed, page: p.131, printed: The kiln was eventually switched over to oil burners to reduce the labor
+          time and ease of firing., value: eventually switched over to oil burners to reduce the labour, ledger: [kato-coal#126]}
+questions:
+  gutter: {ask: 'Fig 5-4''s section (p.131), left margin: the vertical dimension chain beside FIREBOX, GRATE and ASH PIT,
+      its ticks at about the firebox''s top, the ground line, the grate, beside ASH PIT and at the pit''s bottom: what numbers
+      does it carry, and between which ticks?', read: 'zoom 6 and 9, the gutter''s shading divided out (the reviewer, the
+      set-4 and round-2 blind readers)', chooses: ['fb-left.ash_pit.z_floor.by#on-36', 'fb-left.ash_pit.z_floor.by#on-66',
+      'fb-left.ash_pit.z_floor.by#gutter'], meanwhile: 'none taken (P5-c2c-17): the ash pit 30-32 in under the grate''s
+      middle on the 36", 26-28 in on the 6''6"', record: the owner's copy (oq-34), findings: [g5-27, g5-adv-7]}
+  connection: {ask: 'Fig 5-4''s plan (p.131): the 20" connection from the flue channels to the round chimney, with its
+      damper (a shelf drawn about 28 in long): does your copy print the damper''s size or the connection''s height anywhere,
+      and is the connection round or square?', meanwhile: 'the connection 20 in wide, its height not given; the damper''s
+      shelf about 28 in long', record: the owner's copy (oq-35), findings: [g5-28]}
+  side-walls: {ask: 'Fig 5-4''s plan (p.131): the "30"" under the lower long wall, its single leader arrow onto the wall''s
+      outer face left of the arched firebox''s mouth, in the same style as the "10"" at each end wall: is it the side walls''
+      thickness at the floor, where the fireboxes pass through them?', chooses: ['chamber.walls.sides.layers[0].thickness#battered',
+      'chamber.walls.sides.layers[0].thickness#plan'], meanwhile: 'none taken (P5-c2c-17): the battered walls as drawn, 30
+      in at the floor (reading uncertain), 15–17 in above the fireboxes and 11–12 in at mid-height; the plan''s 18½–30 in
+      beside them; the record''s one 18 in has no basis', record: the owner's copy (oq-114), findings: [g5-25]}
+  shovel: {ask: 'How heavy is a shovelful of the kiln''s coal? p.131 counts the stoking in shovels (10 to 12 every 20
+      minutes in reduction, 3 to 4 in oxidation) and describes no shovel.', meanwhile: 'the shovelful''s mass not given',
+    record: 'the owner''s copy (kiln-fuels.md §6, question 2: the coal shovel)'}
+variants:
+  oxidation:
+    says: the oxidation stoking rate p.131 gives beside the reduction one, after 2000 °F
+    source: {src: p131-stoking, ledger: [kato-coal#122]}
+    set:
+      firing.atmosphere: {src: p131-stoking, value: oxidation, ledger: [kato-coal#200]}
+      firing.fuel.reduction.count: {src: p131-stoking, least: 3, most: 4, basis: printed-range, ledger: [kato-coal#122]}
+      firing.fuel.reduction.interval: {src: p131-stoking, value: 20 min, ledger: [kato-coal#123]}
+gaps:
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: no spy hole in the plan or the section, ledger: [kato-coal#114]}
+- what: the coal per firing
+  kind: not-printed
+  source: {src: p131-stoking, reason: 'the page gives the stoking rate after 2000 °F, not the coal per firing', ledger: [
+      kato-coal#131]}
+- what: the ARCHED firebox's roof tapering, cone-like, from the firebox's whole width to the 4 ft inlet
+  kind: none
+  says: 'a format gap. The owner (2026-11-27): "a vaulting from the whole width of the firebox to the inside edge of the chamber, it is
+    cone like"; a firebox roof has one form and no taper: entered as a vault'
+  source: {status: owner, owner: arched, page: p.131, figure: Fig 5-4, reason: 'the tapering vault', ledger: [kato-coal#249]}
+not_modelled:
+- fact: 'the section''s 18" readings: the grate 2½-5½ in under the floor, the firebox 17-21 in tall, the ash pit 15 in
+    under the grate'
+  why: 'the owner (2026-11-27): "the 18" on that part of the drawing is not to scale. The 18" is for sizing the exit
+    flues": the section is read on its 36" and 6''6" alone'
+  limit: none
+  source: {status: owner, owner: exit-18, page: p.131, figure: Fig 5-4, reason: 'the 18" no scale', ledger: [kato-coal#88, kato-coal#92, kato-coal#97]}
+- fact: 'the section''s 4''8" between the bag walls'' inside faces, against 6''6" less two 9 in gaps and two 6 in walls
+    (48 in)'
+  why: 'the owner reads the 9" as the gap from the wall to the bag wall: 9 + 6 + 56 + 6 + 9 is 86 in, not the 6''6"
+    (book-disagreements); the bag walls are placed on the 9" and 6", the 4''8" beside them'
+  limit: none
+  source: {status: printed, page: p.131, figure: Fig 5-4, printed: 4'8", reading: flagged, ledger: [
+      kato-coal#103]}
+- fact: 'the plan''s upper 6", read first as the clearance from the upper bag wall''s inner face to the first channel''s
+    dashed edge'
+  why: 'a channel has no place across the chamber in the format, so the clearance has no field; its other reading, the
+    channel''s width, is channels.width#upper-6'
+  limit: format
+  source: {status: printed, page: p.131, figure: Fig 5-4, printed: 6", ledger: [kato-coal#263]}
+- fact: 'the record''s semicircle under the printed crown, springing at 39 in, its rise 39 in, half the 78 in span'
+  why: 'a circular sprung arch can''t take the drawn shape, and no rule, page or answer gives the semicircle (R4-1): the
+    arch is entered as drawn, plumb to about 35 in and then curving in to the crown'
+  limit: none
+  source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the walls plumb to about 35 in, then curving in, taller
+      than a semicircle', ledger: [kato-coal#17, kato-coal#18, kato-coal#20]}
+- fact: 'the grate''s fall: its inner end 4.3–4.5 in lower than its outer, scaled on the section''s 36" (g5-adv-7)'
+  why: 'a grate''s slope is its fall over its run, and the run the drawn fall is over isn''t read: the slope is not given,
+    the grate''s middle and its inner end entered as datums (5–7¼ in and 7¾–9¾ in under the floor)'
+  limit: none
+  source: {src: sec-scaled, reason: 'the bars'' ends in the section', ledger: [kato-coal#85]}
+- fact: 'the side walls'' one 18 in thickness the record decided (g5-25), about the drawn wall''s average'
+  why: 'no rule, page or answer gives it (R4-1): the walls are entered as drawn, battered, the plan''s reading beside
+    them (the question side-walls)'
+  limit: none
+  source: {status: drawing, page: p.131, figure: Fig 5-4, drawn: 'the long walls battered in the section', findings: [g5-25],
+    ledger: [kato-coal#32]}
+- fact: 'the floor''s 9 in, from Olsen''s redesign of the kiln (Fig 5-5)'
+  why: 'Fig 5-5 is a possible change to the kiln (p.132), not the kiln as built: its 9" floor is no rule the built kiln
+    meets (R4-1); the floor is entered as drawn, its darker top layer 3–7 in'
+  limit: none
+  source: {status: drawing, page: p.132, figure: Fig 5-5, drawn: 'the redesign''s KILN FLOOR with its 9"', findings: [g5-28],
+    ledger: [kato-coal#36]}
+- fact: 'the saggar bungs'' bottom saggars fluted and spaced about an inch or more apart, wedged against one another
+    (p.132, Fig 5-8)'
+  why: 'a setting''s furniture is its shelves and posts: saggars stacked in bungs and the gap between the bungs have no
+    field'
+  limit: format
+  source: {status: printed, page: p.132, figure: Fig 5-8, printed: 'the bottom saggars of each saggar bung should be fluted
+      and spaced about an inch or more apart and wedged against one another', ledger: [kato-coal#130]}

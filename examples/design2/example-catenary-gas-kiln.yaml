@@ -1,0 +1,180 @@
+# A cone 10 catenary-arch kiln on propane: an example a user starts from, in the design format of ADR
+# 0018 (user mode). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/example-catenary-gas-kiln.tsv, each value citing its row: the arch springs from the floor
+# and is both side walls and roof; two venturi burners low in the bricked door; the exit flue at the
+# back. Its sizes and linings are starting values for the user to change, not from a source (g8-30);
+# its site is the author's, borrowed (g8-26); the cylinders and the exit flue are the tool's to find
+# (A5). Comments are pointers only.
+schema: 2
+name: Catenary gas kiln, cone 10
+mode: user
+frame:
+  origin: on the centre line, at the inside face of the front wall (the door's), at the floor's top
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: the bricked door, the two burners low in it
+  front_is: firing-end
+sources:
+  start:
+    status: proposed
+    run: 'the example''s starting values, written for the user to change: a starting size, not from a source'
+    findings: [g8-30]
+answers:
+  flue-ratio: {record: '10-29-26.md, the user''s guidance', date: 2026-10-29, words: 'A gas kiln''s inlet (burner
+      port) and outlet (exit flue) areas are about 1:1 (p.151, p.78, p.236, p.174)', kind: instruction}
+datums:
+  floor: {axis: z, is: the floor's top, at: origin}
+parts:
+  chamber:
+    says: the ware chamber, the catenary arch's span at the floor and its depth front to back
+    kind: chamber
+    plan: rectangle
+    length: {src: start, value: 36 in, faces: inside, ledger: ['example-catenary-gas-kiln#3']}
+    width: {src: start, value: 40 in, faces: inside, ledger: ['example-catenary-gas-kiln#2']}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: what the kiln stands on isn't given}
+      lining:
+        layers:
+        - material: {src: start, value: hard-firebrick-kx99, ledger: ['example-catenary-gas-kiln#13']}
+          library: {src: start, value: hard-firebrick-kx99, ledger: ['example-catenary-gas-kiln#13']}
+          thickness: {src: start, value: 2.5 in, ledger: ['example-catenary-gas-kiln#14']}
+        - material: {src: start, value: ifb-k23, ledger: ['example-catenary-gas-kiln#15']}
+          library: {src: start, value: ifb-k23, ledger: ['example-catenary-gas-kiln#15']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-catenary-gas-kiln#16']}
+    walls:
+      ends:
+        faces: [front, back]
+        layers:
+        - material: {src: start, value: ifb-jm26, ledger: ['example-catenary-gas-kiln#9']}
+          library: {src: start, value: ifb-jm26, ledger: ['example-catenary-gas-kiln#9']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-catenary-gas-kiln#10']}
+        - material: {src: start, value: ifb-k23, ledger: ['example-catenary-gas-kiln#11']}
+          library: {src: start, value: ifb-k23, ledger: ['example-catenary-gas-kiln#11']}
+          thickness: {src: start, value: 4.5 in, ledger: ['example-catenary-gas-kiln#12']}
+  roof:
+    says: the catenary arch, springing from the floor at both sides, both side walls and roof
+    kind: roof
+    over: [chamber]
+    form: {status: user, value: vault, ledger: ['example-catenary-gas-kiln#5']}
+    profile:
+      name: {status: user, value: catenary, ledger: ['example-catenary-gas-kiln#6']}
+    spans: across
+    springings:
+      left: {face: left, z: floor}
+      right: {face: right, z: floor}
+    z_crown: {from: floor, by: {src: start, value: 48 in, ledger: ['example-catenary-gas-kiln#4']}}
+    lining:
+      layers:
+      - material: {src: start, value: ifb-jm26, ledger: ['example-catenary-gas-kiln#17']}
+        library: {src: start, value: ifb-jm26, ledger: ['example-catenary-gas-kiln#17']}
+        thickness: {status: user, value: 4.5 in, ledger: ['example-catenary-gas-kiln#18']}
+      - material: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-catenary-gas-kiln#19']}
+        library: {src: start, value: kaowool-blanket-8pcf, ledger: ['example-catenary-gas-kiln#19']}
+        thickness: {src: start, value: 2 in, ledger: ['example-catenary-gas-kiln#20']}
+  door:
+    says: the door in the front wall, bricked for each firing
+    kind: opening
+    role: {status: user, value: door, ledger: ['example-catenary-gas-kiln#7']}
+    in:
+      part: chamber
+      face: front
+      field_sources:
+        face: {status: user, ledger: ['example-catenary-gas-kiln#8', 'example-catenary-gas-kiln#23', 'example-catenary-gas-kiln#26']}
+    closure: bricked
+  burner-ports:
+    says: the two burners' ports, low in the door's bricking in the front wall, 9 in either side of the middle
+    kind: opening
+    role: burner-port
+    in: {part: door, face: bricking}
+    count: 2
+    z_point: centre
+    z: {from: floor, by: {src: start, value: 6 in, ledger: ['example-catenary-gas-kiln#25', 'example-catenary-gas-kiln#28']}}
+    members:
+    - n: 1
+      y: {from: origin, by: {src: start, value: 9 in, ledger: ['example-catenary-gas-kiln#24']}}
+    - n: 2
+      y: {from: origin, by: {src: start, value: -9 in, ledger: ['example-catenary-gas-kiln#27']}}
+  burners:
+    says: two venturi burners, one a port
+    kind: burners
+    fires: chamber
+    type: {status: user, value: venturi, ledger: ['example-catenary-gas-kiln#22']}
+    count:
+      derive:
+        expr: n
+        inputs: {n: burner-ports.count}
+        rule: one burner a port, the example's two
+    ports: [burner-ports]
+    fuel: propane
+    supply: cylinders
+  propane:
+    says: the burners' gas, propane
+    kind: fuel
+    fuel: {status: inferred, evidence: ['example-catenary-gas-kiln#29', 'example-catenary-gas-kiln#36'], value: propane,
+      ledger: ['example-catenary-gas-kiln#39']}
+    burns_in: [chamber]
+  cylinders:
+    says: propane cylinders, as many as the tool's supply check finds
+    kind: gas-supply
+    form: {status: user, value: cylinders, ledger: ['example-catenary-gas-kiln#29']}
+    fuel: propane
+    count:
+      solve:
+        rule: 'the tool''s propane supply check: cylinders added until their vaporisation keeps up with the
+          burners'' peak demand on the site''s coldest firing day'
+        on: [site.coldest]
+        until: the cold-day check passes
+      ledger: ['example-catenary-gas-kiln#30']
+  exit-flue:
+    says: the exit flue in the back wall, sized by the tool
+    kind: opening
+    role: exit-flue
+    in:
+      part: chamber
+      face: back
+      field_sources:
+        face: {status: user, ledger: ['example-catenary-gas-kiln#33']}
+    area:
+      solve:
+        rule: the exit flue's area about 1:1 with the burner ports' (Olsen p.151, p.236)
+        page: p.151, p.236
+        on: [burners.count]
+        owner: flue-ratio
+  shell:
+    kind: shell
+    covers: [chamber, roof]
+    finish: {status: user, value: painted, ledger: ['example-catenary-gas-kiln#21']}
+firing:
+  draft:
+    kinds: [cross]
+    field_sources:
+      kinds: {status: user, ledger: ['example-catenary-gas-kiln#32']}
+  atmosphere: {status: user, value: reduction, ledger: ['example-catenary-gas-kiln#31']}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: user, value: '10', ledger: ['example-catenary-gas-kiln#1']}
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'the site''s usual air temperature isn''t recorded: the schema''s 70 °F
+        applies meanwhile'}
+    findings: [g8-26]
+    ledger: ['example-catenary-gas-kiln#34']
+  coldest:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.coldest, value: 20 °F, why: 'the author''s site, attributed
+        (g8-26): the owner''s coldest firing day for his own kiln'}
+    findings: [g8-26]
+    ledger: ['example-catenary-gas-kiln#35']
+    value: 20 °F
+  propane_price:
+    status: assumed
+    borrowed: {kiln: pnw-hybrid-crossdraft, path: site.propane_price, value: 3.5 $ / gal, why: 'the author''s site,
+        attributed (g8-26): the owner''s propane price for his own kiln'}
+    findings: [g8-26]
+    ledger: ['example-catenary-gas-kiln#36']
+    value: 3.5 $ / gal

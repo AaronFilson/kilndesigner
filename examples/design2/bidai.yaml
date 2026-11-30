@@ -1,0 +1,1799 @@
+# The Kyoto Bidai climbing kiln, 1962 (Olsen, The Kiln Book, 4th ed., pp.94–97 and pp.200–201: Figs 4-36,
+# 4-37, 4-41 to 4-43 and 8-7), in the design format of ADR 0018, revision 3. Re-entered (Part C,
+# 2026-11-23) from its fact ledger, ledgers/p1/bidai.tsv: each value cites its row. Comments are
+# pointers only; the record is the data.
+schema: 2
+name: Kyoto Bidai climbing kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.94–97, pp.200–201
+  figures: [Fig 4-36, Fig 4-37, Fig 4-41, Fig 4-42, Fig 4-43, Fig 8-4, Fig 8-5, Fig 8-6, Fig 8-7]
+  kiln: bidai
+  built: {status: printed, page: p.97, printed: since the Bidai kiln was constructed in 1962, value: '1962', ledger: [bidai#1]}
+frame:
+  origin: On the kiln's centre line (y = 0); x = 0 at the firebox's back, the front face of the first chamber's front
+    wall, where Fig 4-36's 46" and Fig 8-7's 26" end; z = 0 at the side views' base line, the firebox's foundation and
+    the ash pit's floor, from which Fig 4-36's 18", 40", 42" and 73" and Fig 8-7's 18", 20", 40" and 42" rise.
+  zero: {x: fb-back, y: chamber-1.y_centre, z: base}
+  front: The firebox's mouth in its semicircular front, STOKING over AIR (Fig 8-7); the draft runs through the three
+    chambers to the chimney behind the third (Fig 4-36).
+  front_is: firing-end
+  book_names:
+  - book: Fig 4-36's plan, the firebox at its left and the chimney at its right, the doors at its foot
+    frame: '+x to the figure''s right, seen from above; its foot is the right side (−y)'
+    view: plan
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan drawn with the firebox at the left, the
+        chimney at the right and the doors in its lower wall', ledger: [bidai#5, bidai#6]}
+  - book: Fig 4-36's side view, the firebox at its left and the chimney at its right
+    frame: 'right side (−y), seen from outside; the figure''s left is the frame''s front, its right the frame''s back'
+    view: from-right
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the firebox at the left and the chimney at the right,
+        as in the plan', ledger: [bidai#7]}
+  - book: Fig 8-7's side view, turned 90° on the page, FOUNDATION at the left
+    frame: 'up (+z) is page-right'
+    source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the FOUNDATION strip at the page''s left; the 40"
+        and 18" agree on one scale only so', findings: [g1-13], ledger: [bidai#8]}
+climb: {status: printed, page: p.94, figure: Fig 4-36, printed: 3 TO 1 SLOPE, reason: 'the kiln''s overall rise, 73" over
+    19'' 5" (1 in 3.2), not the floors''; a free-standing symbol on no span', value: '1:3', findings: [g1-adv-4], ledger: [
+    bidai#10]}
+sources:
+  firebox-label: {status: printed, page: p.94, figure: Fig 4-36, printed: FIRE BOX}
+  stoking-label: {status: printed, page: p.201, figure: Fig 8-7, printed: STOKING}
+  air-label: {status: printed, page: p.201, figure: Fig 8-7, printed: AIR}
+  flues-label: {status: printed, page: p.201, figure: Fig 8-7, printed: 6 FLUES}
+  door-label: {status: printed, page: p.94, figure: Fig 4-36, printed: DOOR}
+  vapour-label: {status: printed, page: p.94, figure: Fig 4-36, printed: VAPOR HOLES}
+  aizashiguchi-note: {status: printed, page: p.94, figure: Fig 4-36, printed: '(AIZASHIGUCHI) MIDDLE CHAMBER STOKE HOLE 15"
+      UP FROM FLOOR'}
+  arch-label: {status: printed, page: p.94, figure: Fig 4-37, printed: 'TATAMI ARCH BRICKS 6 x ?'}
+  arch-begins: {status: printed, page: p.94, figure: Fig 4-37, printed: ARCH BEGINS}
+  dirt: {status: printed, page: p.94, figure: Fig 4-36, printed: DIRT}
+  bricks: {status: printed, page: p.94, printed: 'The bricks (6 x 3½ x 9½in./15 x 9 x 24cm to 6 x 6 x 9½in./15 x 15 x 24cm)
+      were laid with a thick fireclay mortar joint.'}
+  overcoat: {status: printed, page: p.95, printed: '[...]ed with a 3in. (7.5cm)-thick mixture of fireclay, dirt and straw',
+    reason: 'the line''s start is lost in the gutter; "the whole kiln was cover[ed]" is a guess, not the page''s words
+      (P5-p1-11)'}
+  overcoat-lib: {status: inferred, evidence: [overcoat], reason: 'the library''s overcoat of fireclay, dirt and straw is
+      the mixture p.95 names; its properties rest on the owner''s rule for it (75 % of the density of clay fired in place)'}
+  fb-wall-drawn: {status: scaled, page: p.94, figure: Fig 4-36, against: [f436-front.at.by, overall-end.at.by], spread: '4½–5¼
+      in drawn in the side view, about 8 in in the plan'}
+  door-2-ext: {status: scaled, page: p.94, figure: Fig 4-36, against: door-2.width, spread: 'the claim 2.5–3 in, the blind
+      reader 2.9–3.3, the adjudicator 3.1–3.5 (B4-24)'}
+  wall-rule: {status: assumed, rule: {key: p99-wall, meets: 'a climbing chamber kiln, a firebox and three chambers up a 3 to 1 slope (Fig 4-36)', on: [climb]}, reason: 'one length of the
+      printed bricks, 9½ in, inside the book''s 9–10 in for the average climbing chamber kiln wall'}
+answers:
+  covered: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking. They aren't
+      left open.}
+  mouth-states: {record: 11-17-26-inputs.md §2, date: 2026-11-17, words: 'It varies by kiln, so the fire mouth is modelled
+      in all three states: open, partly open and closed.', kind: instruction}
+  arch: {record: '02-plan.md, the tatami bricks; kiln-reference.md, Tatami bricks', date: 2026-10-31, words: 'Bidai''s arch
+      is 6 in tatami bricks under a 3 in clay, straw and earth overcoat.'}
+rules:
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month'
+  p99-wall:
+    page: 'p.99'
+    words: 'The average climbing chamber kiln wall is 9 to 10in. (23 to 25cm) thick'
+    condition: 'a climbing chamber kiln''s wall'
+    least: '9 in'
+    most: '10 in'
+  region-kyoto:
+    page: 'kiln-fuelwood-by-region.md, [K1] p.17'
+    words: '燃料の松割木の準備がおわれば、窯焚き開始である (once the fuel, split pine, is ready, the firing starts)'
+    condition: 'Kyoto''s climbing kilns'
+datums:
+  base:
+    axis: z
+    is: the side views' base line, the firebox's foundation and the ash pit's floor
+    at: origin
+    source: {status: drawing, page: 'pp.94, 201', figure: 'Figs 4-36, 8-7', drawn: 'the line both figures'' heights rise
+        from, the FOUNDATION in Fig 8-7', findings: [g1-14], ledger: [bidai#11]}
+  fb-back:
+    axis: x
+    is: the firebox's back, the first chamber's front wall's front face, where Fig 4-36's 46" and Fig 8-7's 26" end
+    at: origin
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the line dropped from the 1ST front wall''s face, where
+        the 46" ends', findings: [g1-adv-1], ledger: ['bidai#275']}
+  f436-front:
+    axis: x
+    is: the firebox's front outer face as Fig 4-36 draws it, where its 46" and 19' 5" start
+    at: {from: fb-back, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 46", reason: 'the side view''s 46",
+          from the firebox''s front outer face to the 1ST front wall''s face', value: -46 in, measured: level, findings: [
+          g1-adv-1], ledger: [bidai#88]}}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the 46" starting on an extension line collinear with
+        the firebox front wall''s outer face', findings: [g1-adv-1], ledger: ['bidai#276']}
+  grate-end:
+    axis: x
+    is: the curve closing the unbarred strip at the bars' inner ends, where Fig 8-7's plan's 14" ends and its 26" starts
+    at: {from: fb-back, by: {status: printed, page: p.201, figure: Fig 8-7, printed: 26", reason: 'from the curve closing
+          the unbarred strip to the FIRST CHAMBER WALL', value: -26 in, measured: level, findings: [g1-15], ledger: [bidai#106]}}
+    source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the solid curve closing the unbarred middle strip, findings: [
+        g1-15], ledger: ['bidai#277']}
+  fb-front-in:
+    axis: x
+    is: the firebox front wall's inside face at the entrance, the dash-dot line Fig 8-7's plan's 14" starts from
+    at:
+      from: fb-back
+      by:
+        readings:
+        - {id: fig-8-7, from: grate-end, status: printed, page: p.201, figure: Fig 8-7, printed: 14", reason: 'the
+            plan''s 14" from the dash-dot line carrying the front wall''s inside face across the entrance to the curve
+            closing the unbarred strip, then its 26" to the FIRST CHAMBER WALL: 40 in inside', value: -14 in, measured: level,
+          findings: [g1-adv-1, g1-15], ledger: [bidai#104]}
+        - id: fig-4-36
+          derive:
+            expr: o + t
+            inputs:
+              o: f436-front.at.by
+              t: {least: 9.5 in, most: 10 in, status: printed, page: p.201, figure: Fig 8-7, printed: FIREBOX WALL 9½-10"
+                  thick, ledger: [bidai#67]}
+          reason: 'Fig 4-36''s 46" runs from the front wall''s outer face: 36–36½ in inside with Fig 8-7''s 9½–10 in wall'
+          measured: level
+          findings: [g1-adv-1]
+          ledger: [bidai#89]
+        - id: fig-4-36-drawn
+          derive:
+            expr: o + t
+            inputs:
+              o: f436-front.at.by
+              t: {least: 4.5 in, most: 8 in, src: fb-wall-drawn, reason: Fig 4-36's own drawn front wall, ledger: ['bidai#278']}
+          reason: 'Fig 4-36''s 46" less its own drawn front wall: 38–41½ in inside'
+          measured: level
+          findings: [g1-adv-1]
+          ledger: [bidai#90]
+        question: firebox-length
+    source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the dash-dot line across the entrance carrying the
+        front wall''s inside face', findings: [g1-adv-1], ledger: ['bidai#279']}
+  pit-back:
+    axis: x
+    is: the ash pit's back, where the retaining wall the grate bars rest on stands
+    at:
+      from: fb-front-in
+      by:
+        readings:
+        - {id: fig-8-7, status: printed, page: p.201, figure: Fig 8-7, printed: ASH PIT 14", reason: 'front to
+            back, the front wall''s inner face to the retaining wall (drawn 15.8 in)', value: 14 in, measured: level, findings: [
+            g1-14], ledger: [bidai#94]}
+        - {id: fig-4-36, from: f436-front, status: printed, page: p.94, figure: Fig 4-36, printed: 18", reason: 'the side
+            view''s 18" under the base line, from the dashed extension of the front wall''s outer face to the solid line
+            closing the ash pit''s back, the 46" sharing its left end (B4-16): outer face to inner', value: 18 in, measured: level,
+          ledger: [bidai#93]}
+        question: firebox-length
+    source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the hatched retaining wall at the ash pit''s back', ledger: ['bidai#280']}
+  ring-in:
+    axis: x
+    is: the inner edge of the slotted ring inside Fig 4-36's firebox wall, where the plan's 18" ends and its 28" starts
+    at: {from: f436-front, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 18", reason: 'the plan''s 18" from
+          the dashed line across the mouth, continuing the firebox wall''s outer face, to the thin solid curve inside the
+          wall (B4-21); 18" + 28" = 46"', value: 18 in, measured: level, ledger: [bidai#91]}}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the thin solid curve inside the firebox wall, ledger: ['bidai#281']}
+  overall-end:
+    axis: x
+    is: the 19' 5"'s right tip, on the 73" extension line behind the chimney
+    at: {from: f436-front, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 19' 5", reason: 'its tips drawn 2½
+          in inside the firebox''s front face and about 7 in past the chimney wall''s outer face', value: 233 in, measured: level,
+        findings: [g1-18], ledger: [bidai#9]}}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the 19'' 5" along the side view''s foot', findings: [
+        g1-18], ledger: ['bidai#282']}
+  floor-1:
+    axis: z
+    is: the first chamber's floor at its front
+    at: {from: base, by: {status: printed, page: 'pp.94, 201', figure: 'Figs 4-36, 8-7', printed: 42", reason: 'from the
+          foundation to the first chamber''s floor in both figures', value: 42 in, findings: [g1-14], ledger: [bidai#12]}}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the 1ST floor line at its front wall', ledger: ['bidai#283']}
+  floor-1-back:
+    axis: z
+    is: the first chamber's floor at its back, at the 1-2 wall
+    at:
+      from: floor-1
+      by: {status: scaled, page: p.94, figure: Fig 4-36, against: [floor-1.at.by, roof-1.z_crown.by, floor-3.at.by], spread: 'about
+          3 in, 2–4 in, most scales giving 2½–3½ in; the view''s own dimensions disagree with one another', reason: 'the side
+          view draws the first chamber''s floor (the top of the DIRT) rising from the front wall to the back wall, steeper
+          near the front (B4-15)', least: 2 in, most: 4 in, nominal: 3 in, nominal_why: about 3 in, ledger: [bidai#13]}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the 1ST floor line meeting the 1-2 wall, ledger: ['bidai#284']}
+  springline-1:
+    axis: z
+    is: the first chamber's springline, where its front wall's lean ends and the arch begins
+    at: {from: floor-1, by: {status: printed, page: p.94, figure: Fig 4-37, printed: 38", reason: 'taken from the chamber''s
+          floor; p.95: a height of 38 in, from which the drastic curve of the arch begins', value: 38 in, ledger: [bidai#25]}}
+    source: {src: arch-begins, ledger: ['bidai#285']}
+  floor-2:
+    axis: z
+    is: the second chamber's floor
+    at:
+      from: floor-1-back
+      by:
+        readings:
+        - {id: drawn, status: inferred, evidence: [flues-1-2.height], reason: 'the 1-2 wall''s 12" flues (the
+            plan''s callout) are drawn spanning the step (if the drawn box is the flue; on the other reading it is the
+            wall''s low block, P5-p1-03) from the first chamber''s floor to the second''s, the step drawn
+            equal to the 2-3 wall''s printed 12" opening and 13–15 in against the printed 15" step; p.97 gives the Kawaii
+            kiln, almost exactly this plan, 12–15 in', least: 12 in, most: 15 in, nominal: 12 in, nominal_why: 'the 12" flues
+            the step is drawn spanning', findings: [g1-adv-4], ledger: [bidai#14]}
+        - {id: printed-sum, from: floor-1, derive: {expr: c - f - b - s, inputs: {c: chimney-base, f: floor-1, b: back-block.at.by,
+              s: floor-3.at.by}, rule: 73 − 42 − 12 − 15}, reason: 'what the printed verticals leave for the first chamber''s
+            floor rise, the 1-2 step and the second chamber''s floor rise together: 4 in, the second chamber''s floor 46 in
+            over the base; a disagreement inside the book', findings: [g1-adv-4], ledger: [bidai#15, bidai#18]}
+        question: step-1-2
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the 2ND floor line, findings: [g1-adv-4], ledger: ['bidai#286']}
+  floor-3:
+    axis: z
+    is: the third chamber's floor
+    at: {from: floor-2, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 15", reason: 'from the 2ND chamber''s
+          floor line to an extension line level with the top of the 2-3 wall''s low block, the 3RD chamber''s floor; drawn
+          13–14 in', value: 15 in, findings: [g1-21], ledger: [bidai#16]}}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the 3RD floor line, findings: [g1-21], ledger: ['bidai#287']}
+  back-block:
+    axis: z
+    is: the top of the low block at the foot of the third chamber's back wall, the exit flues' foot
+    at: {from: floor-3, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 12", reason: 'the arrowed 12" beside
+          the block, from the 3RD floor line to its top', value: 12 in, ledger: [bidai#19]}}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the hatched block's top under the dashed box, ledger: ['bidai#288']}
+  chimney-base:
+    axis: z
+    is: the chimney section's base, where the printed 73" ends, level with the back block's top
+    at: {from: base, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 73", reason: 'from the base line to the
+          chimney''s floor line', value: 73 in, ledger: [bidai#20]}}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the chimney''s floor line, the foot of its back wall', ledger: ['bidai#289']}
+  chimney-41:
+    axis: z
+    is: the top of the chimney's back wall
+    at: {from: chimney-base, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 41", reason: 'from the chimney''s
+          floor line (the foot of its back wall) to the top of the back wall (B4-18)', value: 41 in, ledger: [bidai#21]}}
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the hatched back wall''s top, under the outlet', ledger: ['bidai#290']}
+  fb-springline:
+    axis: z
+    is: where the firebox's walls arch over
+    at: {from: base, by: {status: printed, page: 'pp.94, 201', figure: 'Figs 4-36, 8-7', printed: '40" of perpendicular
+          wall around before arching over', reason: 'from the foundation, the ash pit''s floor; Fig 4-36''s 40" to the
+          front''s top, where its arch starts', value: 40 in, findings: [g1-adv-11], ledger: [bidai#119]}}
+    source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the upright wall around the firebox arching over at its
+        top, ledger: ['bidai#291']}
+parts:
+  firebox:
+    says: 'the firebox: a semicircular front, fanned fireclay bars over an ash pit, the shaped ground sloping up behind
+      them to the six flues into the first chamber'
+    source: {src: firebox-label, ledger: [bidai#259]}
+    kind: firebox
+    fires: [chamber-1]
+    role: {src: firebox-label, value: main, ledger: [bidai#82]}
+    lies: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'before the first chamber''s front wall, outside the perimeter
+        wall', value: outside, ledger: [bidai#81]}
+    axis: {status: drawing, page: p.94, figure: Fig 4-36, drawn: its 46" along the kiln, value: along, ledger: [bidai#83]}
+    stoking:
+      faces: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'STOKING over the AIR in its front; p.200: the entrance
+          (stoke and air inlets)', value: [front], ledger: [bidai#86]}
+    plan: {status: drawing, page: 'pp.94, 201', figure: 'Figs 4-36, 8-7', drawn: a semicircular front wall closing on the
+        first chamber wall, value: semicircular-front, ledger: [bidai#84]}
+    length: {derive: {expr: b - f, inputs: {b: fb-back, f: fb-front-in}}, reason: 'inside, from the front wall''s inside face
+        to the first chamber wall: 40 in on Fig 8-7''s datum (fb-front-in''s readings give the others)', faces: inside, measured: level,
+      findings: [g1-adv-1], ledger: [bidai#87]}
+    width:
+      readings:
+      - {id: fig-4-36, status: inferred, evidence: [chamber-1.width], reason: 'across its back, at the first
+          chamber wall: Fig 4-36''s plan draws the firebox''s inside side faces running flush into the first chamber''s,
+          whose 73" is printed just behind the chamber''s front wall; no width is printed across the firebox (Fig 8-7''s
+          73" covers about 9 in at the figure''s scale)', value: 73 in, faces: inside, measured: level, ledger: [bidai#97]}
+      - {id: fig-8-7, status: scaled, page: p.201, figure: Fig 8-7, against: [grate-end.at.by, firebox.grate.length], spread: '52–62
+          in, central 55, on the 26", the 14" and their sum; the plan isn''t drawn to one scale', reason: 'the firebox''s inside
+          width at the FIRST CHAMBER WALL as Fig 8-7''s plan draws it (B4-101)', least: 50 in, most: 62 in, faces: inside,
+        measured: level, ledger: [bidai#98]}
+      question: firebox-width
+    x_from: {from: fb-front-in, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'its front inside face, the
+          dash-dot line the 14" starts from', findings: [g1-adv-1], ledger: [bidai#272]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan drawn about one long
+          axis, the firebox, the three chambers and the chimney on it', ledger: [bidai#36]}}
+    height:
+      not_given: {kind: not-printed, says: 'p.97 prints the Kawaii kiln''s dogi 5 ft tall, a firebox p.200 says was duplicated
+          from this one; from where it runs isn''t printed (the pit''s floor or the grate to the inside crown, or outside),
+          and the borrowed value''s design isn''t beside this one; p.97 also prints "two extra stoke holes on the sides
+          of the dogi" of the Kawaii kiln, not printed for Bidai (P5-p1-07, row 341)', candidates: [60 in, 80 in]}
+      question: dogi-height
+      findings: [g1-adv-11]
+      ledger: [bidai#120]
+    floor:
+      stretches:
+        pit:
+          x_to: {from: pit-back, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the ash pit's back at the
+                retaining wall, ledger: [bidai#273]}}
+          z: base
+          z_end: base
+          says: the ash pit on the foundation, back to the retaining wall
+          source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the ash pit''s floor on the FOUNDATION, back to
+              the retaining wall', findings: [g1-14], ledger: [bidai#95]}
+        mound:
+          x_from: {from: pit-back, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the shaped ground behind
+                the retaining wall, ledger: [bidai#273]}}
+          z: {from: base, by: {status: printed, page: p.201, figure: Fig 8-7, printed: 20", reason: 'the retaining wall''s
+                top, where the shaped ground behind it starts', value: 20 in, findings: [g1-14], ledger: [bidai#99]}}
+          z_end: floor-1
+          says: the shaped ground behind the retaining wall, sloping up to the flues at the first chamber's floor
+          source: {status: printed, page: p.201, figure: Fig 8-7, printed: SLOPE UP TO CORNER OF FLUES; SHAPED GROUND, reason: 'the
+              shaped ground behind the retaining wall sloping up to the flues at the first chamber''s floor', ledger: [bidai#117]}
+      surface:
+        not_given: {kind: not-printed, says: 'the pit''s floor on the foundation, and the shaped ground behind the retaining
+            wall'}
+      below: {status: printed, page: p.201, figure: Fig 8-7, printed: FOUNDATION, reason: 'the pit on the foundation, dug
+          into a small slope (p.94)', value: ground, ledger: [bidai#234]}
+      lining:
+        not_given: {kind: not-printed, says: the firebox's floor isn't lined in the figures}
+    grate:
+      z:
+        from: base
+        by:
+          readings:
+          - {id: fig-8-7, taken: true, status: printed, page: p.201, figure: Fig 8-7, printed: 20", reason: 'the retaining
+              wall from the foundation (the pit''s floor) to its top, where the grate bars'' back ends rest: their underside
+              (drawn 21.4 in, their top 24.4 in); the pit 20 in deep to the bars'' seat and 14 in long (B3-03)', value: 20 in,
+            findings: [g1-14], ledger: [bidai#99]}
+          - {id: fig-4-36, status: printed, page: p.94, figure: Fig 4-36, printed: 18", reason: 'from the base to the slab''s
+              top over the ash pit: Fig 4-36 draws the grate as a slab', value: 18 in, findings: [g1-14], ledger: [bidai#100]}
+      z_face: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the bars'' back ends resting on the retaining wall''s
+          top, which its 20" reaches', value: underside, findings: [g1-14], ledger: [bidai#102]}
+      length: {status: printed, page: p.201, figure: Fig 8-7, printed: 14", reason: 'along the entrance''s axis, from the front
+          wall''s inside line to the curve closing the unbarred strip: the zone''s depth at the axis', value: 14 in, faces: inside,
+        measured: level, findings: [g1-15], ledger: [bidai#104]}
+      width_at:
+        front: {status: scaled, page: p.201, figure: Fig 8-7, against: [firebox.grate.length, grate-end.at.by], spread: '3.93–4.24
+            pt/in on the 14", 4.60–4.70 pt/in on the 26": the two disagree', reason: 'across the axis at the bars'' outer
+            ends, at the curved firebox wall''s inside face, the unbarred strip included', least: 35 in, most: 42 in, faces: inside, findings: [g1-15], ledger: [bidai#107]}
+        back: {status: scaled, page: p.201, figure: Fig 8-7, against: [firebox.grate.length, grate-end.at.by], spread: '133.5
+            pt across, on the 14" and the 26"', reason: the bars' span across at their inner ends, least: 28 in, most: 34 in,
+          faces: inside, findings: [g1-15], ledger: [bidai#110]}
+      strip: {status: scaled, page: p.201, figure: Fig 8-7, against: [firebox.grate.length, grate-end.at.by], spread: 'about
+          8 in at the bars'' inner ends', reason: 'an unbarred strip in line with the entrance, open to the pit', least: 8 in,
+        most: 10 in, findings: [g1-15], ledger: [bidai#108]}
+      strip_at: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the unbarred strip in line with the entrance, four
+          bars each side', value: centre-line, findings: [g1-15], ledger: [bidai#235]}
+      x_from: {from: fb-front-in, source: {status: printed, page: p.201, figure: Fig 8-7, printed: 14", reason: 'the plan''s
+            14" starts on the dash-dot line carrying the front wall''s inside face', findings: [g1-15], ledger: [bidai#105]}}
+      bars:
+        count:
+          readings:
+          - {id: drawn-8, status: drawing, page: p.201, figure: Fig 8-7, drawn: 'four bars each side of an unbarred strip
+              in line with the entrance, counted by outline and closed inner end', value: 8, findings: [g1-15], ledger: [bidai#111]}
+          - {id: drawn-6, status: drawing, page: p.201, figure: Fig 8-7, drawn: 'three bars above and three below the strip,
+              told from the wedge gaps by their parallel edges, 66–73 pt long', value: 6, ledger: [bidai#229]}
+          - {id: label, status: printed, page: p.201, figure: Fig 8-7, printed: 6 FIRECLAY GRATE BARS, reading: uncertain, reason: 'the
+              label''s first mark, fused to the leader, reads like a 6 or a leader''s curl', value: 6, findings: [g1-15], ledger: [
+              bidai#112]}
+          question: grate-bars
+        length:
+          readings:
+          - {id: on-14, taken: true, status: scaled, page: p.201, figure: Fig 8-7, against: firebox.grate.length, spread: each
+              bar 65–75 pt long, least: 15 in, most: 19 in, findings: [g1-15], ledger: [bidai#113]}
+          - {id: on-26, status: scaled, page: p.201, figure: Fig 8-7, against: grate-end.at.by, spread: each bar 65–75 pt
+              long, least: 14 in, most: 16 in, findings: [g1-15], ledger: [bidai#114]}
+          - {id: side, status: scaled, page: p.201, figure: Fig 8-7, against: [fb-springline.at.by, firebox.ash_pit.length],
+            reason: 'the side view: the retaining-wall post''s top to the dashed inner line (P5-p1-06, 17–20 in; the recheck
+              18–22 in on the across-14" scale); p.97''s Kawaii bars, 18 to 24 in, a note, not this kiln''s', least: 17 in,
+            most: 22 in, ledger: [bidai#337]}
+        depth: {status: scaled, page: p.201, figure: Fig 8-7, against: [fb-springline.at.by, firebox.grate.z.by#fig-8-7], spread: 'the
+            underside drawn 21.3–21.4 in, the top 24.4–24.6 in (both readers)', least: 3 in, most: 3.3 in, findings: [g1-14],
+          ledger: [bidai#103]}
+        material: {status: printed, page: p.201, figure: Fig 8-7, printed: FIRECLAY GRATE BARS, value: fireclay, ledger: [bidai#115]}
+      shape: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'fanned like spokes, each roughly front to back angled
+          toward the axis, their outer ends at the curved firebox wall', value: fanned, findings: [g1-15], ledger: [bidai#116]}
+    ash_pit:
+      z_floor: {from: base, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the pit's floor on the FOUNDATION,
+          findings: [g1-14], ledger: [bidai#95]}}
+      length: {status: printed, page: p.201, figure: Fig 8-7, printed: ASH PIT 14", reason: 'front to back, the front wall''s
+          inner face to the retaining wall (drawn 15.8 in); not its depth (B3-03)', value: 14 in, faces: inside, measured: level,
+        findings: [g1-14], ledger: [bidai#94]}
+      width:
+        status: printed
+        page: p.201
+        figure: Fig 8-7
+        printed: ASHPIT AREA 26" ... 37"
+        read_by: the owner
+        read_on: '2026-11-27'
+        reason: '26 in at its inner edge and 37 in at its outer edge (the owner, for the same inset read for Kawaii: "37"
+          (read in the printed copy); they are the width, at the inner and outer edge"): the pit widens outward; one band,
+          the format taking no width at each edge'
+        least: 26 in
+        most: 37 in
+        faces: inside
+        ledger: [bidai#96]
+    roof:
+      form:
+        not_given: {kind: not-printed, says: 'the book names no form: "40 in of perpendicular wall around before arching
+            over" (Fig 8-7), "the firebox arch" (p.95), the arching-over done with tatami-mat bricks (p.200)', candidates: [
+            dome, vault]}
+        ledger: [bidai#122]
+      source: {status: printed, page: p.200, printed: The arching-over was done with handmade tatami-mat bricks, reason: 'the
+          wall around the semicircular front arching over; its curve and crown aren''t given', ledger: ['bidai#292']}
+      springings:
+        around:
+          face: wall
+          z: {from: fb-springline, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the upright wall arching
+                over at its top, ledger: [bidai#270]}}
+          source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the wall around the firebox, rising before arching
+              over', findings: [g1-adv-11], ledger: ['bidai#293']}
+      rise:
+        not_given: {kind: not-printed, says: 'no crown is printed: the record''s 20 in rested on the 5 ft dogi height
+            borrowed from the Kawaii kiln'}
+        ledger: [bidai#121]
+      points:
+        at-chamber-wall:
+          x: {from: fb-back, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the roof meeting the FIRST CHAMBER
+                WALL, ledger: [bidai#271]}}
+          z:
+            from: floor-1
+            by: {derive: {expr: h, inputs: {h: inlets.height}}, reason: 'Fig 8-7''s roof meets the chamber wall at the 12"
+                flue''s top, 42 + 12 = 54 in over the foundation', findings: [g1-adv-11], ledger: [bidai#123]}
+          says: where the firebox's roof meets the first chamber wall, at the inlet flues' top
+    walls:
+      front:
+        faces: [front, left, right]
+        z_from: {from: base, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the wall from the FOUNDATION', ledger: [bidai#269]}}
+        z_to: {from: fb-springline, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the upright wall up
+              to where it arches over', ledger: [bidai#270]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'its brick isn''t named; the Kawaii kiln''s firebox, which duplicates it,
+                used tatami mat bricks (p.97)'}
+            ledger: [bidai#68]
+          thickness: {status: printed, page: p.201, figure: Fig 8-7, printed: FIREBOX WALL 9½-10" thick, least: 9.5 in, most: 10
+              in, basis: printed-range, ledger: [bidai#67]}
+        - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+          library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+          thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+      arch:
+        faces: [top]
+        z_from: {from: fb-springline, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the wall arching over
+              from its springing', ledger: [bidai#270]}}
+        z_to:
+          not_given: {kind: not-printed, says: the firebox's crown isn't given}
+          source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the arch over the firebox, no crown printed'}
+        layers:
+        - material: {status: printed, page: p.200, printed: 'The arching-over was done with handmade tatami-mat bricks, as
+              it was in the Kawaii and Hotchkiss kilns', value: handmade tatami-mat bricks, ledger: [bidai#69]}
+          thickness:
+            not_given: {kind: not-printed, says: 'the firebox arch''s thickness isn''t printed'}
+        - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+          library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+          thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+    field_sources: {"fires": {"src": "firebox-label", "ledger": ["bidai#320"]}}
+  air-opening:
+    says: the AIR opening into the ash pit, under the stoking opening
+    source: {src: air-label, ledger: [bidai#124]}
+    kind: opening
+    role: {src: air-label, reason: 'p.200: the entrance (stoke and air inlets)', value: air-inlet, ledger: [bidai#124]}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'at the foot of the
+          firebox''s front, under STOKING', ledger: [bidai#125]}}
+    joins: [outside, firebox]
+    shape: {status: drawing, page: p.201, figure: Fig 8-7, drawn: square-cornered in plan and section, value: rectangle, ledger: [
+        bidai#129]}
+    width: {status: printed, page: p.201, figure: Fig 8-7, printed: 12-14", reason: 'the entrance in the plan; Fig 4-36''s
+        9" mouth beside it (stoking.width)', least: 12 in, most: 14 in, basis: printed-range, faces: clear, findings: [g1-13],
+        ledger: [bidai#126]}
+    height: {status: printed, page: p.201, figure: Fig 8-7, printed: 18", reason: 'from the foundation''s face to the underside
+        of the hatched block between AIR and STOKING (drawn 19.1 in)', value: 18 in, faces: clear, findings: [g1-13], ledger: [
+        bidai#127]}
+    count: {status: drawing, page: p.201, figure: Fig 8-7, drawn: one opening, value: 1, ledger: [bidai#130]}
+    z_point: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the opening's foot on the foundation, value: foot, ledger: [bidai#236]}
+    z: {from: base, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: on the foundation, findings: [g1-13],
+        ledger: [bidai#128]}}
+    states:
+    - when: {stage: side-stoking}
+      open: {not_given: {kind: not-printed, says: 'the book gives no share for this state: each state is reported, by
+          the owner''s instruction (the run note mouth-states, R4-6)'}, ledger: [bidai#132]}
+    field_sources: {"joins": {"src": "air-label", "ledger": ["bidai#321"]}}
+  stoking:
+    says: the stoking opening over the AIR, the mouth in the semicircular front; covered after each stoking
+    source: {src: stoking-label, ledger: [bidai#260]}
+    kind: opening
+    role: {src: stoking-label, value: stoke-hole, ledger: [bidai#133]}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'in the firebox''s front,
+          over the AIR', ledger: ['bidai#294']}}
+    joins: [outside, firebox]
+    shape:
+      not_given: {kind: not-drawn, says: its head isn't drawn}
+      ledger: [bidai#141]
+    width:
+      readings:
+      - {id: fig-8-7, taken: true, status: printed, page: p.201, figure: Fig 8-7, printed: 12-14", reason: the entrance's width,
+        least: 12 in, most: 14 in, basis: printed-range, faces: clear, findings: [g1-24], ledger: [bidai#135]}
+      - {id: fig-4-36, status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'the plan''s mouth between extension
+          lines off the firebox wall''s ends; drawn 11.5–13.3 in at the plan''s own 73" scale, nearer Fig 8-7''s', value: 9
+          in, faces: clear, findings: [g1-24], ledger: [bidai#134]}
+      question: mouth
+    height:
+      readings:
+      - {id: fig-8-7, taken: true, status: printed, page: p.201, figure: Fig 8-7, printed: STOKING 14", value: 14 in, faces: clear,
+        findings: [g1-24], ledger: [bidai#137]}
+      - {id: fig-4-36, status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'the side view''s 9" over the grate
+          slab, to the box''s underside at the firebox front''s top', value: 9 in, faces: clear, findings: [g1-24], ledger: [
+          bidai#136]}
+      question: mouth
+    count: {status: drawing, page: p.201, figure: Fig 8-7, drawn: one opening, value: 1, ledger: [bidai#237]}
+    z_point: {status: drawing, page: 'pp.94, 201', figure: 'Figs 4-36, 8-7', drawn: 'its foot over the AIR (Fig 8-7), on
+        the grate slab (Fig 4-36)', value: foot, ledger: [bidai#238]}
+    z:
+      from: base
+      by:
+        readings:
+        - {id: fig-8-7, taken: true, status: printed, page: p.201, figure: Fig 8-7, printed: 18", reason: 'over the AIR''s
+            18" and the hatched block above it, whose thickness isn''t printed (drawn about 5 in)', least: 18 in, findings: [
+            g1-24], ledger: [bidai#139]}
+        - {id: fig-4-36, status: printed, page: p.94, figure: Fig 4-36, printed: 18", reason: 'on the grate slab''s top, the
+            9" over it', value: 18 in, findings: [g1-24], ledger: [bidai#138]}
+        question: mouth
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: [bidai#140]}
+    states:
+    - when: {stage: side-stoking}
+      open: {not_given: {kind: not-printed, says: 'the book gives no share for this state: each state is reported, by
+          the owner''s instruction (the run note mouth-states, R4-6)'}, ledger: [bidai#132]}
+    field_sources: {"joins": {"src": "stoking-label", "ledger": ["bidai#322"]}}
+  wall-fb-1:
+    says: the first chamber's front wall, between the firebox and the chamber, its six flues at the floor
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'six openings and five piers in the plan''s firebox/1ST
+        wall', ledger: [bidai#150]}
+    kind: wall
+    between: [firebox, chamber-1]
+    runs: {status: drawing, page: p.94, figure: Fig 4-36, drawn: drawn across the kiln in the plan, value: across, ledger: [
+        bidai#150]}
+    x_face: {from: fb-back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'its front face, where the 46"
+          ends', ledger: [bidai#267]}}
+    y_from: {from: chamber-1.right, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln between
+          the side walls', ledger: [bidai#268]}}
+    y_to: {from: chamber-1.left, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln between
+          the side walls', ledger: [bidai#268]}}
+    z_foot: {from: floor-1, source: {status: drawing, page: p.94, figure: Fig 4-37, drawn: 'the wall''s blocks on the FOUNDATION
+          BLOCK at the ground line the 38" rises from (schematic, P5-p1-10)', ledger: [bidai#340]}}
+    z_top:
+      not_given: {kind: not-printed, says: 'it rises as the first chamber''s arch''s front leg; its top isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the wall rising into the arch}
+    lining:
+      layers:
+      - material: {src: bricks, value: 'local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in', ledger: [bidai#58]}
+        library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [bidai#60]}
+        thickness:
+          readings:
+          - id: sum
+            taken: true
+            derive:
+              expr: (e - b - a - m - n - c - w) / 3
+              inputs:
+                e: overall-end
+                b: fb-back
+                a: chamber-1.length
+                m: chamber-2.length
+                n: chamber-3.length
+                c: {value: 18 in, status: printed, page: p.94, figure: Fig 4-36, printed: 18", ledger: [bidai#168]}
+                w: {value: 9 in, status: printed, page: p.94, figure: Fig 4-36, printed: 9", ledger: [bidai#170]}
+              rule: the 19' 5" less its printed 46, 42, 46, 36, 18 and 9 in, over the three unprinted walls
+            reason: 'not printed: the 19'' 5" less its printed parts leaves 36 in over three unprinted walls, 12 in each if
+              equal'
+            findings: [g1-18]
+            ledger: [bidai#63]
+          - {id: tips, status: scaled, page: p.94, figure: Fig 4-36, against: overall-end.at.by, spread: 'not measured: the tips 2½ in inside
+              the firebox''s front face and about 7 in past the chimney wall''s outer face', reason: 10½ in taken at the arrow's
+              drawn tips, value: 10.5 in, findings: [g1-18], ledger: [bidai#64]}
+          - {id: drawn, status: scaled, page: p.94, figure: Fig 4-36, against: [overall-end.at.by, chamber-2.length, chamber-3.length,
+              chamber-1.width], spread: '8.0 and 9.4–9.7 in in the side view on the 19'' 5"; 9.0–11.4 in in the plan on the
+              46", 36" and 73" (13–15 in on the 42", drawn about 30 % short)', least: 8 in, most: 11 in, findings: [g1-18],
+            ledger: [bidai#65]}
+        mortar: {src: bricks, value: a thick fireclay mortar joint, ledger: [bidai#59]}
+  inlets:
+    says: the six flues from the firebox into the first chamber, flush with its floor
+    source: {src: flues-label, ledger: [bidai#239]}
+    kind: opening
+    role: {src: flues-label, value: inlet-flue, ledger: [bidai#239]}
+    in: {part: wall-fb-1, face: back, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: in the FIRST CHAMBER
+          WALL, ledger: ['bidai#295']}}
+    joins: [firebox, chamber-1]
+    shape: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan''s callout, a hatched rectangle 6" along its
+        top and 12" along its side, its leader ending in a flue of the firebox/1ST wall', value: rectangle, findings: [g1-adv-3],
+      ledger: [bidai#147]}
+    width: {status: printed, page: p.94, figure: Fig 4-36, printed: 6" / 12", reason: 'the plan''s callout at the firebox/1ST
+        wall''s flues, as the 7"/12" at the 1-2 wall; Fig 8-7 draws them 4–5½ in', value: 6 in, faces: clear, findings: [
+        g1-adv-3], ledger: [bidai#144]}
+    height: {status: printed, page: p.201, figure: Fig 8-7, printed: 12" FLUE, reason: 'from the first chamber''s floor (the
+        42" line) to the underside of the hatched wall above (drawn 10.6–11.3 in)', value: 12 in, faces: clear, findings: [
+        g1-19], ledger: [bidai#145]}
+    count:
+      readings:
+      - {id: fig-8-7, taken: true, src: flues-label, reason: six openings and five piers, value: 6, ledger: [bidai#142]}
+      - {id: photos, status: drawing, page: 'pp.96, 201', figure: 'Figs 4-42, 4-43, 8-5', reading: uncertain, drawn: 'four flue openings
+          at the top of the firebox wall in the photos, perhaps not all in view', value: 4, ledger: [bidai#143]}
+    z_point: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the flue''s bottom flush with the first chamber''s
+        floor', value: foot, findings: [g1-19], ledger: [bidai#240]}
+    z: {from: floor-1, source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the flue''s bottom flush with the
+          first chamber''s floor', findings: [g1-19], ledger: [bidai#146]}}
+    field_sources: {"joins": {"src": "flues-label", "ledger": ["bidai#323"]}}
+  chamber-1:
+    says: the first chamber
+    source: {status: printed, page: p.94, figure: Fig 4-36, printed: 1ST, ledger: [bidai#2]}
+    kind: chamber
+    plan: {status: drawing, page: p.94, figure: Fig 4-36, drawn: straight side walls between the front and back walls, value: rectangle,
+      ledger: [bidai#35]}
+    length: {status: printed, page: p.94, figure: Fig 4-36, printed: 42", reason: 'the arrow''s tips on the dashed lines
+        dropped from the inner faces', value: 42 in, faces: inside, measured: level, findings: [g1-16], ledger: [bidai#29]}
+    width: {status: printed, page: p.94, figure: Fig 4-36, printed: 73", reason: 'inside, every chamber; the only dimension
+        across the kiln', value: 73 in, faces: inside, ledger: [bidai#32]}
+    x_from: {from: wall-fb-1.back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the chamber behind its
+          front wall', ledger: [bidai#267]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan drawn about one long
+          axis', ledger: [bidai#36]}}
+    floor:
+      stretches:
+        floor:
+          z: floor-1
+          z_end: floor-1-back
+          says: the floor rising from the front wall to the back wall, steeper near the front
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the floor, the top of the DIRT, rising from the
+              front wall to the back wall', ledger: ['bidai#296']}
+      surface:
+        not_given: {kind: not-printed, says: the floors' surface isn't described}
+      below: {src: dirt, reason: 'the foundation dug into a small slope (p.94); dirt under the floor', value: ground, ledger: [
+          bidai#55]}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: no floor brick or thickness is given}
+          ledger: [bidai#56]
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor-1, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the side walls from the floor, ledger: [bidai#264]}}
+        z_to: {from: roof-1.z_crown, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the side walls rising
+              under the arch''s curve to its crown', ledger: [bidai#265]}}
+        layers:
+        - material: {src: bricks, value: 'local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in', ledger: [bidai#58]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [bidai#60]}
+          thickness:
+            readings:
+            - {id: brick, taken: true, src: wall-rule, least: 9 in, most: 10 in, nominal: 9.5 in, nominal_source: {status: inferred,
+                evidence: ['bidai#58'], reason: 'one length of the printed bricks, 9½ in (p.94)', ledger: ['bidai#297']}, ledger: [bidai#61]}
+            - {id: drawn, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-1.width, spread: '11.96–12.19 px/in
+                at zoom 6; the plan isn''t to one scale', reason: 'the plan draws the side walls about 7½–9 in', least: 7.5
+                in, most: 9 in, findings: [g1-23], ledger: [bidai#62]}
+          mortar: {src: bricks, value: a thick fireclay mortar joint, ledger: [bidai#59]}
+        - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+          library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+          thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+    holds: {status: inferred, evidence: [firing.draft.kinds], reason: 'a chamber of the climbing kiln the book describes, its
+        ware chamber; the book shows its building, not its setting', value: ware, ledger: [bidai#57]}
+  roof-1:
+    says: 'the first chamber''s arch along the draft, its peak set back to throw the thrust onto the common wall and on
+      to the chimney'
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the first chamber''s arch in the side view', ledger: [bidai#43]}
+    kind: roof
+    over: [chamber-1]
+    form: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'each chamber''s arch drawn in the side view from its front
+        wall to its back', value: vault, ledger: [bidai#43]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'its peak set off the chamber''s centre line (p.95); each side''s curve isn''t
+            printed'}
+        ledger: [bidai#45]
+    spans: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'each chamber''s arch drawn from its front wall to its
+        back', value: along, ledger: [bidai#44]}
+    springings:
+      front:
+        face: front
+        z: {from: springline-1, source: {src: arch-begins, ledger: [bidai#274]}}
+        source: {status: drawing, page: p.94, figure: Fig 4-37, drawn: 'the front wall leaning in to where the arch begins', ledger: ['bidai#298']}
+      back:
+        face: back
+        z:
+          not_given: {kind: not-printed, says: 'the back springing''s level isn''t printed'}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the arch springing from the 1-2 wall', ledger: [
+              bidai#26]}
+        source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the arch''s back leg on the 1-2 wall', ledger: ['bidai#299']}
+    rise: {derive: {expr: c - s, inputs: {c: roof-1.z_crown.by, s: springline-1.at.by}}, reason: 'the printed crown less
+        the printed springline', ledger: [bidai#40]}
+    rise_from: front
+    x_crown: {from: chamber-1.front, by: {status: scaled, page: p.94, figure: Fig 4-36, against: chamber-1.length, spread: '55
+          %, 51–60 %, of the way from the front wall''s inner face to the 1-2 wall''s', least: 21.4 in, most: 25.2 in, nominal: 23.1
+          in, nominal_why: 'g1-16''s 55 %, multiplied out', measured: level, findings: [g1-16], ledger: [bidai#46]}}
+    z_crown:
+      from: floor-1
+      by:
+        readings:
+        - {id: front, status: printed, page: p.94, figure: Fig 4-36, printed: 59", reason: 'from the floor at the front wall',
+          value: 59 in, ledger: [bidai#37]}
+        - {id: arrow-foot, status: scaled, page: p.94, figure: Fig 4-36, against: [floor-1.at.by, floor-1-back.at.by], reason: 'the
+            59" arrow''s foot stands on the rising floor right of the 42" arrow, about 2–2.6 in over floor-1 (P5-p1-02):
+            59 + 2–2.6 in', least: 61 in, most: 61.6 in, ledger: [bidai#335]}
+        question: crown-1
+    lining:
+      thickness: {status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'over each arch: the 6 in of tatami
+          brick and the 3 in overcoat (the owner''s reading)', value: 9 in, ledger: [bidai#72]}
+      layers:
+      - material: {src: arch-label, reading: uncertain, value: 'tatami arch bricks, printed ''6 x ?'', the second figure washed
+            out', ledger: [bidai#70]}
+        thickness: {status: owner, owner: arch, reason: 'the 6 of "6 x ?" read as the brick''s length, the arch''s thickness',
+          value: 6 in, ledger: [bidai#71]}
+        construction: {src: arch-label, reason: 'tatami bricks, rolled in a tatami mat', value: rolled-tatami, ledger: [bidai#73]}
+      - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+        library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+        thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+  holes-1:
+    says: 'the first chamber''s row of four holes through the arch''s back flank: vapour holes as the other chambers'', or
+      spy holes as its label says'
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'four dots across the chamber in the plan; in the side
+        view a stripe through the arch''s back flank with a filled circle at its inner end', ledger: [bidai#184]}
+    kind: opening
+    role:
+      readings:
+      - {id: vent, status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan''s row of four dots and the side view''s
+          stripe drawn as the other chambers'', which VAPOR HOLES labels', value: vent, ledger: [bidai#233]}
+      - {id: spy, status: printed, page: p.94, figure: Fig 4-36, printed: SPYHOLE, reason: 'the side view''s label pointing
+          to the first arch''s stripe, identical to the second''s (B4-17)', value: spy-hole, ledger: [bidai#183]}
+      question: holes-1
+    in: {part: roof-1, face: flank-back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a stripe through
+          the arch''s back flank, behind the crown, at about 72–79 % of the chamber''s length (B4-17)', ledger: [bidai#203, bidai#184]}}
+    joins: [chamber-1, outside]
+    shape: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'round in both views', value: circle, ledger: [bidai#185]}
+    diameter: {status: scaled, page: p.94, figure: Fig 4-36, against: roof-1.z_crown.by, spread: 'about 6 in; 7.1 in measured',
+      reason: the side view's circle at the hole's inner end, least: 5.9 in, most: 7.5 in, faces: clear, ledger: [bidai#186]}
+    count: {status: drawing, page: p.94, figure: Fig 4-36, drawn: four dots across the chamber in the plan, value: 4, ledger: [
+        bidai#202]}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the side view's circle measured at its centre, value: centre, ledger: [bidai#241]}
+    z: {from: floor-1, by: {status: scaled, page: p.94, figure: Fig 4-36, against: roof-1.z_crown.by, spread: 'about 51 in,
+          ±3 in; the method put the second chamber''s centre 2½–7 in low (g1-17)', reason: 'the side view''s circle at the
+          hole''s inner end', least: 48.5 in, most: 54 in, ledger: [bidai#187]}}
+    x:
+      from: chamber-1.front
+      by:
+        readings:
+        - {id: plan, taken: true, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-1.length, spread: '33 in;
+            the blind reader 33–34.5 in, about 80 %', reason: 'the plan''s row of four dots (B4-26)', least: 30 in, most: 36
+            in, measured: level, ledger: [bidai#204]}
+        - {id: side, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-1.length, spread: 'about 33 in, ±2 in', reason: 'the
+            side view''s circle at the hole''s inner end', least: 31 in, most: 35 in, measured: level, ledger: [bidai#188]}
+    pattern: {type: evenly, axis: y, start: {from: chamber-1.right, source: {status: drawing, page: p.94, figure: Fig 4-36,
+          drawn: 'four dots across the chamber', ledger: [bidai#262]}}, end: {from: chamber-1.left, source: {status: drawing, page: p.94, figure: Fig
+            4-36, drawn: 'four dots across the chamber', ledger: [bidai#262]}}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "four dots across the chamber in the plan; in the side view a stripe through the arch's back flank with a filled circle at its inner end", "ledger": ["bidai#324"]}}
+  door-1:
+    says: the first chamber's round-headed side doorway, at its front, all three in one side wall
+    source: {src: door-label, reason: 'the plan labels the first chamber''s doorway DOOR and draws one at the front of each
+        chamber''s lower side wall', ledger: [bidai#173]}
+    kind: opening
+    role: {src: door-label, value: door, ledger: [bidai#242]}
+    in: {part: chamber-1, face: right, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a 20" gap at the front
+          of the plan''s lower wall, the plan''s foot the right side', ledger: ['bidai#300']}}
+    joins: [outside, chamber-1]
+    shape: {status: drawing, page: p.96, figure: Fig 4-41, drawn: round-headed doorways in the photo, value: round-head, findings: [
+        g1-22], ledger: [bidai#176]}
+    width: {status: printed, page: p.94, figure: Fig 4-36, printed: 20", value: 20 in, faces: clear, ledger: [bidai#174]}
+    height:
+      not_given: {kind: not-printed, says: 'photographed about 3½ times its 20 in width (Fig 4-41), roughly 48–69 in for a
+          0–45° oblique view, reaching far above where the arches begin'}
+      question: door-height
+      findings: [g1-22]
+      ledger: [bidai#175]
+    count: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'one gap in the chamber''s side wall', value: 1, ledger: [bidai#244]}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: no doorway's height drawn, value: not-stated, ledger: [bidai#245]}
+    x:
+      from: chamber-1.front
+      by:
+        derive:
+          expr: j + w / 2
+          inputs:
+            j: {value: 0 in, status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the 20" from the chamber''s front inside
+                face, 0–0.75 in on its own 20" (B4-23)', ledger: [bidai#179]}
+            w: door-1.width
+        reason: its front jamb at the chamber's front inside face, its centre half its width in
+        measured: level
+    z:
+      not_given: {kind: not-printed, says: 'the sill''s level isn''t given; the record took it at the chamber''s floor, on
+          no basis'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan''s gap, which gives no height', ledger: [
+          bidai#177]}
+    closure:
+      not_given: {kind: not-printed, says: 'how the doorways are closed for a firing isn''t given; the record took them bricked,
+          as the Kawaii kiln''s (Fig 4-46), whose design isn''t beside this one'}
+      ledger: [bidai#178]
+    field_sources: {"joins": {"src": "door-label", "ledger": ["bidai#325"]}}
+  wall-1-2:
+    says: the wall between the first and second chambers, six flues between five piers
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: six openings and five piers in each wall between chambers,
+      findings: [g1-20], ledger: [bidai#246]}
+    kind: wall
+    between: [chamber-1, chamber-2]
+    runs: {status: drawing, page: p.94, figure: Fig 4-36, drawn: drawn across the kiln in the plan, value: across, ledger: [bidai#246]}
+    x_face: {from: chamber-1.back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'its front face, the first
+          chamber''s back', ledger: [bidai#267]}}
+    y_from: {from: chamber-1.right, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln between
+          the side walls', ledger: [bidai#268]}}
+    y_to: {from: chamber-1.left, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln between
+          the side walls', ledger: [bidai#268]}}
+    z_foot:
+      not_given: {kind: not-printed, says: 'it stands on the foundation blocks (p.94), whose level isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the wall's foot below the floors}
+    z_top:
+      not_given: {kind: not-printed, says: 'it rises as the two arches'' common leg; its top isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the wall rising into the arches}
+    lining:
+      layers:
+      - material: {src: bricks, value: 'local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in', ledger: [bidai#58]}
+        library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [bidai#60]}
+        thickness:
+          readings:
+          - id: sum
+            taken: true
+            derive:
+              expr: (e - b - a - m - n - c - w) / 3
+              inputs:
+                e: overall-end
+                b: fb-back
+                a: chamber-1.length
+                m: chamber-2.length
+                n: chamber-3.length
+                c: {value: 18 in, status: printed, page: p.94, figure: Fig 4-36, printed: 18", ledger: [bidai#168]}
+                w: {value: 9 in, status: printed, page: p.94, figure: Fig 4-36, printed: 9", ledger: [bidai#170]}
+              rule: the 19' 5" less its printed 46, 42, 46, 36, 18 and 9 in, over the three unprinted walls
+            reason: 'not printed: the 19'' 5" less its printed parts leaves 36 in over three unprinted walls, 12 in each if
+              equal'
+            findings: [g1-18]
+            ledger: [bidai#63]
+          - {id: tips, status: scaled, page: p.94, figure: Fig 4-36, against: overall-end.at.by, spread: 'not measured: the tips 2½ in inside
+              the firebox''s front face and about 7 in past the chimney wall''s outer face', reason: 10½ in taken at the arrow's
+              drawn tips, value: 10.5 in, findings: [g1-18], ledger: [bidai#64]}
+          - {id: drawn, status: scaled, page: p.94, figure: Fig 4-36, against: [overall-end.at.by, chamber-2.length, chamber-3.length,
+              chamber-1.width], spread: '8.0 and 9.4–9.7 in in the side view on the 19'' 5"; 9.0–11.4 in in the plan on the
+              46", 36" and 73"', least: 8 in, most: 11 in, findings: [g1-18], ledger: [bidai#65]}
+        mortar: {src: bricks, value: a thick fireclay mortar joint, ledger: [bidai#59]}
+  flues-1-2:
+    says: six flues between five piers, the end ones against the side walls, spanning the step
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'six openings and five piers in the 1-2 wall, the end
+        openings against the side walls', findings: [g1-20], ledger: [bidai#155]}
+    kind: opening
+    role: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the openings through the wall between the chambers, value: flue, ledger: [bidai#247]}
+    in: {part: wall-1-2, face: back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the openings in the 1-2
+          wall, ledger: ['bidai#301']}}
+    joins: [chamber-1, chamber-2]
+    shape: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan''s callout, a hatched rectangle 7" by 12", its
+        leader ending in a flue of the 1-2 wall', value: rectangle, findings: [g1-20], ledger: [bidai#231]}
+    width: {status: printed, page: p.94, figure: Fig 4-36, printed: 7" / 12", reason: 'the callout''s leader ends in a flue
+        of the 1-2 wall, read as the flue''s size; they scale 6.0–6.9 in', value: 7 in, faces: clear, findings: [g1-20], ledger: [
+        bidai#152]}
+    height: {status: printed, page: p.94, figure: Fig 4-36, printed: 7" / 12", reason: 'the callout''s 12, the flue''s height',
+      value: 12 in, faces: clear, findings: [g1-20], ledger: [bidai#153]}
+    count: {status: drawing, page: p.94, figure: Fig 4-36, drawn: six openings and five piers, value: 6, findings: [g1-20],
+      ledger: [bidai#151]}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'their foot at the first chamber''s floor, the flues drawn
+        spanning the step', value: foot, ledger: [bidai#248]}
+    z:
+      from: floor-1-back
+      by:
+        readings:
+        - {id: floor-1, status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the solid box from the first chamber''s floor
+            up to the second''s read as the flue', value: 0 in, findings: [g1-adv-4], ledger: [bidai#154]}
+        - {id: floor-2, from: floor-2, status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the solid box read as the wall''s
+            low block, the flue the dashed part above it (P5-p1-03)', value: 0 in, ledger: [bidai#336]}
+        question: step-1-2
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "six openings and five piers in the 1-2 wall, the end openings against the side walls", "ledger": ["bidai#326"]}}
+  chamber-2:
+    says: the second, middle chamber, its side stoke hole (aizashiguchi) 15 in up
+    source: {status: printed, page: p.94, figure: Fig 4-36, printed: 2ND, ledger: [bidai#2]}
+    kind: chamber
+    plan: {status: drawing, page: p.94, figure: Fig 4-36, drawn: straight side walls between the front and back walls, value: rectangle,
+      ledger: [bidai#35]}
+    length: {status: printed, page: p.94, figure: Fig 4-36, printed: 46", value: 46 in, faces: inside, measured: level, ledger: [
+        bidai#30]}
+    width: {status: printed, page: p.94, figure: Fig 4-36, printed: 73", reason: 'inside, every chamber; the only dimension
+        across the kiln', value: 73 in, faces: inside, ledger: [bidai#32]}
+    x_from: {from: wall-1-2.back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the chamber behind the 1-2
+          wall, ledger: [bidai#267]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan drawn about one long
+          axis', ledger: [bidai#36]}}
+    floor:
+      stretches:
+        floor:
+          z: floor-2
+          z_end:
+            not_given: {kind: drawn-unsized, says: 'whether it rises front to back, as the first chamber''s does, isn''t read:
+                the printed verticals'' 4 in covers the first chamber''s rise, the 1-2 step and this floor''s rise together'}
+            source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the 2ND floor line}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the 2ND floor line, from which the 15" step rises
+              to the 3RD''s', findings: [g1-21], ledger: ['bidai#302']}
+      surface:
+        not_given: {kind: not-printed, says: the floors' surface isn't described}
+      below: {src: dirt, reason: 'the foundation dug into a small slope (p.94)', value: ground, ledger: [bidai#55]}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: no floor brick or thickness is given}
+          ledger: [bidai#56]
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor-2, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the side walls from the floor, ledger: [bidai#264]}}
+        z_to: {from: roof-2.z_crown, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the side walls rising
+              under the arch''s curve to its crown', ledger: [bidai#265]}}
+        layers:
+        - material: {src: bricks, value: 'local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in', ledger: [bidai#58]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [bidai#60]}
+          thickness:
+            readings:
+            - {id: brick, taken: true, src: wall-rule, least: 9 in, most: 10 in, nominal: 9.5 in, nominal_source: {status: inferred,
+                evidence: ['bidai#58'], reason: 'one length of the printed bricks, 9½ in (p.94)', ledger: ['bidai#303']}, ledger: [bidai#61]}
+            - {id: drawn, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-2.width, spread: '11.96–12.19 px/in
+                at zoom 6; the plan isn''t to one scale', reason: 'the plan draws the side walls about 7½–9 in', least: 7.5
+                in, most: 9 in, findings: [g1-23], ledger: [bidai#62]}
+          mortar: {src: bricks, value: a thick fireclay mortar joint, ledger: [bidai#59]}
+        - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+          library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+          thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+    holds: {status: inferred, evidence: [firing.draft.kinds], reason: 'a chamber of the climbing kiln the book describes, its
+        ware chamber', value: ware, ledger: [bidai#57]}
+  roof-2:
+    says: the second chamber's arch, its peak set back toward the back
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the second chamber''s arch in the side view', ledger: [bidai#43]}
+    kind: roof
+    over: [chamber-2]
+    form: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'each chamber''s arch drawn in the side view from its front
+        wall to its back', value: vault, ledger: [bidai#43]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'its peak set off the chamber''s centre line (p.95); each side''s curve isn''t
+            printed'}
+        ledger: [bidai#45]
+    spans: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'each chamber''s arch drawn from its front wall to its
+        back', value: along, ledger: [bidai#44]}
+    springings:
+      front:
+        face: front
+        z:
+          not_given: {kind: not-printed, says: 'the springline isn''t printed; the record took the crown less half the 46
+              in depth, on no rule this kiln meets'}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the arch springing from the 1-2 wall, ledger: [bidai#27]}
+        source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the arch''s front leg on the 1-2 wall', ledger: ['bidai#304']}
+      back:
+        face: back
+        z:
+          not_given: {kind: not-printed, says: the springline isn't printed}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the arch springing from the 2-3 wall}
+        source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the arch''s back leg on the 2-3 wall', ledger: ['bidai#305']}
+    rise:
+      not_given: {kind: not-printed, says: 'the record took a semicircle on the 46 in depth, 23 in; pp.91–92 print no rise
+          rule, and p.296''s 4–6 in a foot of span is given for chamber kilns of 4–8 ft span'}
+      ledger: [bidai#41]
+    x_crown: {from: chamber-2.front, by: {status: scaled, page: p.94, figure: Fig 4-36, against: chamber-2.length, spread: '62
+          %, 60–64.5 %, from the front wall''s inner face', least: 27.6 in, most: 29.7 in, measured: level, findings: [g1-16],
+        ledger: [bidai#47]}}
+    z_crown: {from: floor-2, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 65", value: 65 in, ledger: [bidai#38]}}
+    lining:
+      thickness: {status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'over each arch: the 6 in of tatami
+          brick and the 3 in overcoat (the owner''s reading)', value: 9 in, ledger: [bidai#72]}
+      layers:
+      - material: {src: arch-label, reading: uncertain, value: 'tatami arch bricks, printed ''6 x ?'', the second figure washed
+            out', ledger: [bidai#70]}
+        thickness: {status: owner, owner: arch, reason: 'the 6 of "6 x ?" read as the brick''s length, the arch''s thickness',
+          value: 6 in, ledger: [bidai#71]}
+        construction: {src: arch-label, reason: 'tatami bricks, rolled in a tatami mat', value: rolled-tatami, ledger: [bidai#73]}
+      - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+        library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+        thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+  vapour-2:
+    says: the second chamber's row of four vapour holes through the arch's back flank
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'four dots across the chamber in the plan; in the side
+        view a stripe through the arch''s back flank with a filled circle at its inner end', ledger: [bidai#184]}
+    kind: opening
+    role: {src: vapour-label, reason: 'the plan''s and the side view''s VAPOR HOLES point to this chamber''s row', value: vent,
+      ledger: [bidai#201]}
+    in: {part: roof-2, face: flank-back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a stripe through
+          the arch''s back flank, behind the crown (B4-17)', ledger: [bidai#203, bidai#184]}}
+    joins: [chamber-2, outside]
+    shape: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'round in both views', value: circle, ledger: [bidai#185]}
+    diameter: {status: scaled, page: p.94, figure: Fig 4-36, against: [vapour-2.z.by, roof-2.z_crown.by], spread: 'on the
+        printed 56" and 65"', reason: the side view's circle at the hole's inner end, least: 6.2 in, most: 6.8 in, faces: clear,
+      findings: [g1-17], ledger: [bidai#191]}
+    count: {status: drawing, page: p.94, figure: Fig 4-36, drawn: four dots across the chamber in the plan, value: 4, ledger: [
+        bidai#202]}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the printed 56" ends at the circle''s bottom edge', value: foot,
+      findings: [g1-17], ledger: [bidai#249]}
+    z: {from: floor-2, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 56", reason: 'from the 2ND floor line to
+          the circle''s bottom edge', value: 56 in, findings: [g1-17], ledger: [bidai#189]}}
+    x:
+      from: chamber-2.front
+      by:
+        readings:
+        - {id: plan, taken: true, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-2.length, spread: '39 in;
+            the blind reader 38.7–39.3 in, about 85 %', reason: 'the plan''s row of four dots (B4-27)', least: 36 in, most: 42
+            in, measured: level, ledger: [bidai#205]}
+        - {id: side, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-2.length, spread: 'about 35 in, ±2 in', reason: 'the
+            side view''s circle at the hole''s inner end', least: 33 in, most: 37 in, measured: level, ledger: [bidai#192]}
+    pattern: {type: evenly, axis: y, start: {from: chamber-2.right, source: {status: drawing, page: p.94, figure: Fig 4-36,
+          drawn: 'four dots across the chamber', ledger: [bidai#262]}}, end: {from: chamber-2.left, source: {status: drawing, page: p.94, figure: Fig
+            4-36, drawn: 'four dots across the chamber', ledger: [bidai#262]}}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "four dots across the chamber in the plan; in the side view a stripe through the arch's back flank with a filled circle at its inner end", "ledger": ["bidai#327"]}}
+  door-2:
+    says: the second chamber's round-headed side doorway, at its front
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a gap at the front of the plan''s lower wall, as the
+        first chamber''s DOOR', ledger: [bidai#243]}
+    kind: opening
+    role: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a gap in the side wall drawn as the first chamber''s DOOR',
+      value: door, ledger: [bidai#243]}
+    in: {part: chamber-2, face: right, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a gap at the front
+          of the plan''s lower wall', ledger: ['bidai#306']}}
+    joins: [outside, chamber-2]
+    shape: {status: drawing, page: p.96, figure: Fig 4-41, drawn: round-headed doorways in the photo, value: round-head, findings: [
+        g1-22], ledger: [bidai#176]}
+    width: {status: printed, page: p.94, figure: Fig 4-36, printed: 20", value: 20 in, faces: clear, ledger: [bidai#174]}
+    height:
+      not_given: {kind: not-printed, says: 'not printed; the doorways are photographed about 3½ times their 20 in width
+          (Fig 4-41)'}
+      question: door-height
+      ledger: [bidai#175]
+    count: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'one gap in the chamber''s side wall', value: 1, ledger: [bidai#244]}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: no doorway's height drawn, value: not-stated, ledger: [bidai#245]}
+    x:
+      from: chamber-2.front
+      by:
+        readings:
+        - id: gap
+          derive:
+            expr: j + w / 2
+            inputs:
+              j: {value: 0 in, status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the gap in the hatched side wall starts
+                  at the chamber''s front inside face, drawn about 24 in long against the printed 20" (B4-24)', ledger: [
+                  bidai#232]}
+              w: door-2.width
+          reason: 'its front jamb at the chamber''s front inside face, as the wall gap draws it'
+          measured: level
+        - id: extension
+          derive:
+            expr: j + w / 2
+            inputs:
+              j: {least: 2.5 in, most: 3.5 in, src: door-2-ext, reason: 'the 20"''s front extension line about 3 in behind
+                  the chamber''s front inside face', ledger: [bidai#180]}
+              w: door-2.width
+          reason: 'its front jamb about 3 in behind the face, where its 20"''s front extension line stands'
+          measured: level
+        question: door-2-jamb
+    z:
+      not_given: {kind: not-printed, says: 'the sill''s level isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan''s gap, which gives no height', ledger: [
+          bidai#177]}
+    closure:
+      not_given: {kind: not-printed, says: 'how the doorways are closed for a firing isn''t given'}
+      ledger: [bidai#178]
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "a gap at the front of the plan's lower wall, as the first chamber's DOOR", "ledger": ["bidai#328"]}}
+  aizashiguchi:
+    says: 'the middle chamber''s side stoke hole, its one label; not drawn in either view. Fig 4-34 (p.92) names the aizashiguchi
+      a stoke hole low in a Kyoto chamber, so each chamber may have one; Fig 4-36 labels the middle chamber''s alone'
+    source: {src: aizashiguchi-note, ledger: [bidai#196]}
+    kind: opening
+    role: {src: aizashiguchi-note, value: stoke-hole, ledger: [bidai#250]}
+    in:
+      part: chamber-2
+      face:
+        not_given: {kind: not-printed, says: which side wall it is in isn't printed, candidates: [left, right], ledger: [
+            bidai#199]}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'no hole drawn in either view (B4-14)', ledger: ['bidai#307']}
+    joins: [outside, chamber-2]
+    shape:
+      not_given: {kind: not-drawn, says: the hole isn't drawn}
+      ledger: [bidai#198]
+    width:
+      not_given: {kind: not-drawn, says: the hole isn't drawn or sized}
+      ledger: [bidai#198]
+    height:
+      not_given: {kind: not-drawn, says: the hole isn't drawn or sized}
+      ledger: [bidai#198]
+    count: {src: aizashiguchi-note, reason: 'one note, for the middle chamber', value: 1, ledger: [bidai#196]}
+    z_point: {src: aizashiguchi-note, reason: '15" UP FROM FLOOR; which point of the hole isn''t said', value: not-stated, ledger: [bidai#251]}
+    x:
+      not_given: {kind: not-drawn, says: 'its place along the wall isn''t printed; no hole is drawn'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: no hole drawn}
+    z: {from: floor-2, by: {src: aizashiguchi-note, value: 15 in, ledger: [bidai#197]}}
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: [bidai#200]}
+    field_sources: {"joins": {"src": "aizashiguchi-note", "ledger": ["bidai#329"]}}
+  wall-2-3:
+    says: the wall between the second and third chambers, its low block at the third floor's level and six flues over it
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: six openings and five piers in each wall between chambers,
+      findings: [g1-20], ledger: [bidai#246]}
+    kind: wall
+    between: [chamber-2, chamber-3]
+    runs: {status: drawing, page: p.94, figure: Fig 4-36, drawn: drawn across the kiln in the plan, value: across, ledger: [bidai#246]}
+    x_face: {from: chamber-2.back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'its front face, the second
+          chamber''s back', ledger: [bidai#267]}}
+    y_from: {from: chamber-2.right, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln between
+          the side walls', ledger: [bidai#268]}}
+    y_to: {from: chamber-2.left, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln between
+          the side walls', ledger: [bidai#268]}}
+    z_foot:
+      not_given: {kind: not-printed, says: 'it stands on the foundation blocks (p.94), whose level isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the wall's foot below the floors}
+    z_top:
+      not_given: {kind: not-printed, says: 'it rises as the two arches'' common leg; its top isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the wall rising into the arches}
+    lining:
+      layers:
+      - material: {src: bricks, value: 'local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in', ledger: [bidai#58]}
+        library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [bidai#60]}
+        thickness:
+          readings:
+          - id: sum
+            taken: true
+            derive:
+              expr: (e - b - a - m - n - c - w) / 3
+              inputs:
+                e: overall-end
+                b: fb-back
+                a: chamber-1.length
+                m: chamber-2.length
+                n: chamber-3.length
+                c: {value: 18 in, status: printed, page: p.94, figure: Fig 4-36, printed: 18", ledger: [bidai#168]}
+                w: {value: 9 in, status: printed, page: p.94, figure: Fig 4-36, printed: 9", ledger: [bidai#170]}
+              rule: the 19' 5" less its printed 46, 42, 46, 36, 18 and 9 in, over the three unprinted walls
+            reason: 'not printed: the 19'' 5" less its printed parts leaves 36 in over three unprinted walls, 12 in each if
+              equal'
+            findings: [g1-18]
+            ledger: [bidai#63]
+          - {id: tips, status: scaled, page: p.94, figure: Fig 4-36, against: overall-end.at.by, spread: 'not measured: the tips 2½ in inside
+              the firebox''s front face and about 7 in past the chimney wall''s outer face', reason: 10½ in taken at the arrow's
+              drawn tips, value: 10.5 in, findings: [g1-18], ledger: [bidai#64]}
+          - {id: drawn, status: scaled, page: p.94, figure: Fig 4-36, against: [overall-end.at.by, chamber-2.length, chamber-3.length,
+              chamber-1.width], spread: '8.0 and 9.4–9.7 in in the side view on the 19'' 5"; 9.0–11.4 in in the plan on the
+              46", 36" and 73"', least: 8 in, most: 11 in, findings: [g1-18], ledger: [bidai#65]}
+        mortar: {src: bricks, value: a thick fireclay mortar joint, ledger: [bidai#59]}
+  flues-2-3:
+    says: six flues over the wall's low block, the end ones against the side walls
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'six openings and five piers; the dashed box over the
+        2-3 wall', findings: [g1-20], ledger: [bidai#247]}
+    kind: opening
+    role: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the openings through the wall between the chambers, value: flue, ledger: [bidai#247]}
+    in: {part: wall-2-3, face: back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the openings in the 2-3
+          wall, ledger: ['bidai#308']}}
+    joins: [chamber-2, chamber-3]
+    shape:
+      not_given: {kind: not-printed, says: no callout is printed for this wall's flues}
+    width: {status: scaled, page: p.94, figure: Fig 4-36, against: chamber-3.width, spread: on the plan's 73", reason: 'not
+        printed for this wall; it scales 5.8–7.2 in', least: 5.8 in, most: 7.2 in, faces: clear, findings: [g1-20], ledger: [
+        bidai#157]}
+    height: {status: printed, page: p.94, figure: Fig 4-36, printed: 12", reason: 'the dashed box over the 2-3 wall, from the
+        top of its low block to the 2ND arch''s leg', value: 12 in, faces: clear, findings: [g1-20], ledger: [bidai#158]}
+    count: {status: drawing, page: p.94, figure: Fig 4-36, drawn: six openings and five piers, value: 6, findings: [g1-20],
+      ledger: [bidai#156]}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the top of the wall''s low block, the 3RD floor''s level',
+      value: foot, ledger: [bidai#252]}
+    z: {from: floor-3, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the top of the wall''s low block,
+          the 3RD floor''s level', findings: [g1-20], ledger: [bidai#159]}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "six openings and five piers; the dashed box over the 2-3 wall", "ledger": ["bidai#330"]}}
+  chamber-3:
+    says: the third chamber, its back on the chimney
+    source: {status: printed, page: p.94, figure: Fig 4-36, printed: 3RD, ledger: [bidai#2]}
+    kind: chamber
+    plan: {status: drawing, page: p.94, figure: Fig 4-36, drawn: straight side walls between the front and back walls, value: rectangle,
+      ledger: [bidai#35]}
+    length: {status: printed, page: p.94, figure: Fig 4-36, printed: 36", value: 36 in, faces: inside, measured: level, ledger: [
+        bidai#31]}
+    width: {status: printed, page: p.94, figure: Fig 4-36, printed: 73", reason: 'inside, every chamber; the only dimension
+        across the kiln', value: 73 in, faces: inside, ledger: [bidai#32]}
+    x_from: {from: wall-2-3.back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the chamber behind the 2-3
+          wall, ledger: [bidai#267]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan drawn about one long
+          axis', ledger: [bidai#36]}}
+    floor:
+      stretches:
+        floor:
+          z: floor-3
+          z_end:
+            not_given: {kind: drawn-unsized, says: 'whether it rises front to back isn''t read'}
+            source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the 3RD floor line}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the 3RD floor line, level with the 2-3 wall''s
+              low block', findings: [g1-21], ledger: ['bidai#309']}
+      surface:
+        not_given: {kind: not-printed, says: the floors' surface isn't described}
+      below: {src: dirt, reason: 'the foundation dug into a small slope (p.94)', value: ground, ledger: [bidai#55]}
+      lining:
+        thickness:
+          not_given: {kind: not-printed, says: no floor brick or thickness is given}
+          ledger: [bidai#56]
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor-3, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the side walls from the floor, ledger: [bidai#264]}}
+        z_to: {from: roof-3.z_crown, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the side walls rising
+              under the arch''s curve to its crown', ledger: [bidai#265]}}
+        layers:
+        - material: {src: bricks, value: 'local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in', ledger: [bidai#58]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [bidai#60]}
+          thickness:
+            readings:
+            - {id: brick, taken: true, src: wall-rule, least: 9 in, most: 10 in, nominal: 9.5 in, nominal_source: {status: inferred,
+                evidence: ['bidai#58'], reason: 'one length of the printed bricks, 9½ in (p.94)', ledger: ['bidai#310']}, ledger: [bidai#61]}
+            - {id: drawn, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-3.width, spread: '11.96–12.19 px/in
+                at zoom 6; the plan isn''t to one scale', reason: 'the plan draws the side walls about 7½–9 in', least: 7.5
+                in, most: 9 in, findings: [g1-23], ledger: [bidai#62]}
+          mortar: {src: bricks, value: a thick fireclay mortar joint, ledger: [bidai#59]}
+        - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+          library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+          thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+    holds: {status: inferred, evidence: [firing.draft.kinds], reason: 'a chamber of the climbing kiln the book describes, its
+        ware chamber', value: ware, ledger: [bidai#57]}
+  roof-3:
+    says: the third chamber's arch, its peak set back toward the chimney
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the third chamber''s arch in the side view', ledger: [bidai#43]}
+    kind: roof
+    over: [chamber-3]
+    form: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'each chamber''s arch drawn in the side view from its front
+        wall to its back', value: vault, ledger: [bidai#43]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'its peak set off the chamber''s centre line (p.95); each side''s curve isn''t
+            printed'}
+        ledger: [bidai#45]
+    spans: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'each chamber''s arch drawn from its front wall to its
+        back', value: along, ledger: [bidai#44]}
+    springings:
+      front:
+        face: front
+        z:
+          not_given: {kind: not-printed, says: 'the springline isn''t printed; the record took the crown less half the 36
+              in depth, on no rule this kiln meets'}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the arch springing from the 2-3 wall, ledger: [bidai#28]}
+        source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the arch''s front leg on the 2-3 wall', ledger: ['bidai#311']}
+      back:
+        face: back
+        z:
+          not_given: {kind: not-printed, says: the springline isn't printed}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the arch springing from the third chamber''s back
+              wall'}
+        source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the arch''s back leg on the third chamber''s back
+            wall', ledger: ['bidai#312']}
+    rise:
+      not_given: {kind: not-printed, says: 'the record took a semicircle on the 36 in depth, 18 in; pp.91–92 print no rise
+          rule, and p.296''s 4–6 in a foot of span is given for chamber kilns of 4–8 ft span'}
+      ledger: [bidai#42]
+    x_crown: {from: chamber-3.front, by: {status: scaled, page: p.94, figure: Fig 4-36, against: chamber-3.length, spread: '60
+          %, 58–63 %, from the front leg''s inner face (the 36" brace''s tips on the same faces)', least: 20.9 in, most: 22.7
+          in, nominal: 21.6 in, nominal_why: 'g1-adv-5''s 60 %, multiplied out', measured: level, findings: [g1-adv-5], ledger: [
+          bidai#48]}}
+    z_crown: {from: floor-3, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 59", value: 59 in, ledger: [bidai#39]}}
+    lining:
+      thickness: {status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'over each arch: the 6 in of tatami
+          brick and the 3 in overcoat (the owner''s reading)', value: 9 in, ledger: [bidai#72]}
+      layers:
+      - material: {src: arch-label, reading: uncertain, value: 'tatami arch bricks, printed ''6 x ?'', the second figure washed
+            out', ledger: [bidai#70]}
+        thickness: {status: owner, owner: arch, reason: 'the 6 of "6 x ?" read as the brick''s length, the arch''s thickness',
+          value: 6 in, ledger: [bidai#71]}
+        construction: {src: arch-label, reason: 'tatami bricks, rolled in a tatami mat', value: rolled-tatami, ledger: [bidai#73]}
+      - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+        library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+        thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+  vapour-3:
+    says: the third chamber's row of four vapour holes through the arch's back flank
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'four dots across the chamber in the plan; in the side
+        view a stripe through the arch''s back flank with a filled circle at its inner end', ledger: [bidai#184]}
+    kind: opening
+    role: {src: vapour-label, reason: 'the plan''s VAPOR HOLES over the second and third chambers; this row drawn as the
+        second''s', value: vent, ledger: [bidai#201]}
+    in: {part: roof-3, face: flank-back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a stripe through
+          the arch''s back flank, behind the crown (B4-17)', ledger: [bidai#203, bidai#184]}}
+    joins: [chamber-3, outside]
+    shape: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'round in both views', value: circle, ledger: [bidai#185]}
+    diameter: {status: scaled, page: p.94, figure: Fig 4-36, against: roof-3.z_crown.by, spread: 'about 6 in; 5.7 in measured',
+      reason: the side view's circle at the hole's inner end, least: 5.9 in, most: 7.5 in, faces: clear, ledger: [bidai#193]}
+    count: {status: drawing, page: p.94, figure: Fig 4-36, drawn: four dots across the chamber in the plan, value: 4, ledger: [
+        bidai#202]}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the side view's circle measured at its centre, value: centre, ledger: [bidai#241]}
+    z: {from: floor-3, by: {status: scaled, page: p.94, figure: Fig 4-36, against: roof-3.z_crown.by, spread: 'about 52 in,
+          52.6 measured; the method put the second chamber''s centre 2½–7 in low (g1-17)', reason: 'the side view''s circle
+          at the hole''s inner end', least: 51 in, most: 53 in, ledger: [bidai#194]}}
+    x:
+      from: chamber-3.front
+      by:
+        readings:
+        - {id: plan, taken: true, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-3.length, spread: '30 in;
+            the blind reader 29.5–30.5 in, about 83 %, the back taken at the chimney grid''s dashed face', reason: 'the plan''s
+            row of four dots (B4-28)', least: 27 in, most: 33 in, measured: level, ledger: [bidai#206]}
+        - {id: side, status: scaled, page: p.94, figure: Fig 4-36, against: chamber-3.length, spread: 'about 27 in, ±2 in', reason: 'the
+            side view''s circle at the hole''s inner end', least: 25 in, most: 29 in, measured: level, ledger: [bidai#195]}
+    pattern: {type: evenly, axis: y, start: {from: chamber-3.right, source: {status: drawing, page: p.94, figure: Fig 4-36,
+          drawn: 'four dots across the chamber', ledger: [bidai#262]}}, end: {from: chamber-3.left, source: {status: drawing, page: p.94, figure: Fig
+            4-36, drawn: 'four dots across the chamber', ledger: [bidai#262]}}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "four dots across the chamber in the plan; in the side view a stripe through the arch's back flank with a filled circle at its inner end", "ledger": ["bidai#331"]}}
+  flame-holes:
+    says: flame holes through the arches, left by sticks set in the overcoat and fired out (p.95)
+    source: {status: printed, page: p.95, printed: flame-hole sticks, reason: 'set in the overcoat with the vapour-hole
+        sticks, to be fired out', ledger: [bidai#207]}
+    kind: opening
+    role: {status: printed, page: p.95, printed: flame-hole sticks, value: flame-hole, ledger: [bidai#207]}
+    in:
+      not_given: {kind: not-printed, says: 'through the arches, where the sticks were set in the overcoat; which arches,
+          and where in them, isn''t printed'}
+    shape:
+      not_given: {kind: not-printed, says: 'flame holes'' cross-sectional shape isn''t printed in the text'}
+    width:
+      not_given: {kind: not-printed, says: 'flame holes'' width isn''t printed in the text'}
+    height:
+      not_given: {kind: not-printed, says: 'flame holes'' height isn''t printed in the text'}
+    count:
+      not_given: {kind: not-printed, says: their count isn't printed}
+    z_point:
+      not_given: {kind: not-printed, says: 'whether flame holes'' z height reads to the centre, sill or head isn''t printed in the text'}
+    z:
+      not_given: {kind: not-printed, says: their place isn't printed}
+      source: {status: printed, page: p.95, printed: flame-hole sticks, reason: 'the sticks'' places in the overcoat
+          aren''t printed'}
+  door-3:
+    says: the third chamber's round-headed side doorway, at its front
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a gap at the front of the plan''s lower wall, as the
+        first chamber''s DOOR', ledger: [bidai#243]}
+    kind: opening
+    role: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a gap in the side wall drawn as the first chamber''s DOOR',
+      value: door, ledger: [bidai#243]}
+    in: {part: chamber-3, face: right, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a gap at the front
+          of the plan''s lower wall', ledger: ['bidai#313']}}
+    joins: [outside, chamber-3]
+    shape: {status: drawing, page: p.96, figure: Fig 4-41, drawn: round-headed doorways in the photo, value: round-head, findings: [
+        g1-22], ledger: [bidai#176]}
+    width: {status: printed, page: p.94, figure: Fig 4-36, printed: 20", value: 20 in, faces: clear, ledger: [bidai#174]}
+    height:
+      not_given: {kind: not-printed, says: 'not printed; the doorways are photographed about 3½ times their 20 in width
+          (Fig 4-41)'}
+      question: door-height
+      ledger: [bidai#175]
+    count: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'one gap in the chamber''s side wall', value: 1, ledger: [bidai#244]}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: no doorway's height drawn, value: not-stated, ledger: [bidai#245]}
+    x:
+      from: chamber-3.front
+      by:
+        derive:
+          expr: j + w / 2
+          inputs:
+            j: {value: 0 in, status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the 20" from the chamber''s front inside
+                face, 0–1 in on its own 20" (B4-25)', ledger: [bidai#181]}
+            w: door-3.width
+        reason: its front jamb at the chamber's front inside face, its centre half its width in
+        measured: level
+    z:
+      not_given: {kind: not-printed, says: 'the sill''s level isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan''s gap, which gives no height', ledger: [
+          bidai#177]}
+    closure:
+      not_given: {kind: not-printed, says: 'how the doorways are closed for a firing isn''t given'}
+      ledger: [bidai#178]
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "a gap at the front of the plan's lower wall, as the first chamber's DOOR", "ledger": ["bidai#332"]}}
+  wall-3-c:
+    says: 'the third chamber''s back wall: a low block under the exit flues, the arch''s back leg over them; the chimney''s
+      channel behind it'
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the hatched block and, over the dashed exit flue, the
+        arch''s back leg, within the 18" from the chamber''s back face to the chimney''s back wall', ledger: [bidai#246]}
+    kind: wall
+    between: [chamber-3, chimney]
+    runs: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln at the third chamber''s back', value: across, ledger: [bidai#246]}
+    x_face: {from: chamber-3.back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'its front face, the third
+          chamber''s back', ledger: [bidai#267]}}
+    y_from: {from: chamber-3.right, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln between
+          the side walls', ledger: [bidai#268]}}
+    y_to: {from: chamber-3.left, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'across the kiln between
+          the side walls', ledger: [bidai#268]}}
+    z_foot:
+      not_given: {kind: not-printed, says: 'it stands on the foundation blocks (p.94), whose level isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the block's foot below the floor}
+    z_top:
+      not_given: {kind: not-printed, says: 'it rises as the third arch''s back leg; its top isn''t given'}
+      source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the wall rising into the arch}
+    lining:
+      layers:
+      - material: {src: bricks, value: 'local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in', ledger: [bidai#58]}
+        library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [bidai#60]}
+        thickness: {status: scaled, page: p.94, figure: Fig 4-36, against: chimney.x_centre.by, spread: 'about 8½ in of the
+            printed 18" (the blind reader 8–9 in, B3-05)', reason: 'the hatched back wall''s share of the 18" from the chamber''s
+            back face to the chimney back wall''s inner face', least: 8 in, most: 9 in, ledger: [bidai#66]}
+        mortar: {src: bricks, value: a thick fireclay mortar joint, ledger: [bidai#59]}
+  exit:
+    says: the exit flues over the back block into the chimney's channel
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the dashed box over the back block, ledger: [bidai#253]}
+    kind: opening
+    role: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the flue out of the third chamber into the chimney''s
+        channel', value: exit-flue, ledger: [bidai#253]}
+    in: {part: wall-3-c, face: back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: over the back block, ledger: ['bidai#314']}}
+    joins: [chamber-3, chimney]
+    shape:
+      not_given: {kind: not-printed, says: drawn as a dashed box in the side view}
+    width:
+      not_given: {kind: not-printed, says: the exit flues' width isn't printed}
+      ledger: [bidai#161]
+    height: {status: printed, page: p.94, figure: Fig 4-36, printed: 12", reason: 'the dashed box over the back block', value: 12
+        in, faces: clear, ledger: [bidai#160]}
+    count:
+      not_given: {kind: not-printed, says: 'the plan draws the chimney end as one grid behind the third chamber''s dashed
+          back face, five hatched bars across alternating with six white rows and two thin lines splitting it into three
+          columns: six slots, or 18 cells if the lines are partitions; the page states neither as a count (B4-29)'}
+      ledger: [bidai#162]
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the dashed box standing on the back block', value: foot, ledger: [bidai#254]}
+    z: {from: back-block, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the dashed box stands on the back
+          block, ledger: [bidai#163]}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "the dashed box over the back block", "ledger": ["bidai#333"]}}
+  chimney:
+    says: 'the chimney right behind the third chamber across the kiln''s full width, a channel of 9 × 9 in flues, its outlet
+      under a cover slab'
+    source: {status: printed, page: p.94, figure: Fig 4-36, printed: CHIMNEY, ledger: [bidai#261]}
+    kind: chimney
+    rises_from: chamber-3
+    stands: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan''s CHIMNEY across the 73 in behind the 3RD', value: full-width-back,
+      ledger: [bidai#164]}
+    x_centre:
+      from: chamber-3.back
+      by:
+        derive:
+          expr: c - d / 2
+          inputs:
+            c: {value: 18 in, status: printed, page: p.94, figure: Fig 4-36, printed: 18", reason: 'from the third chamber''s
+                back face (its back wall''s chamber side) to the chimney back wall''s inner face: the back wall and the open
+                flue channel (B3-05)', ledger: [bidai#168]}
+            d: chimney.sections.flue.depth
+        reason: 'the channel''s middle: the 18" less half its 9" flue'
+        measured: level
+        ledger: [bidai#169]
+    y_centre: {from: origin, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan drawn about one long
+          axis, the chimney on it', ledger: [bidai#36]}}
+    z_foot: {from: chimney-base, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the 73" ends at the chimney
+          section''s base', ledger: [bidai#263]}}
+    z_top: {from: chimney-41, by: {status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'from the top of the
+          chimney''s back wall to the underside of the hatched cover slab, the outlet between (B4-19)', value: 9 in, ledger: [
+          bidai#22]}}
+    sections:
+      flue:
+        z: {from: chimney-base, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the chimney section's base, ledger: [bidai#263]}}
+        shape: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the plan''s grid of flue cells behind the third chamber,
+            hatched bars between white rows (B4-29), the label CHIMNEY FLUE 9" x 9"', value: rectangle, ledger: [bidai#255]}
+        width: {status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: one flue of the grid across the 73 in, value: 9
+            in, faces: inside, ledger: [bidai#165]}
+        depth:
+          readings:
+          - {id: printed, taken: true, status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'the CHIMNEY FLUE
+              detail''s 9" x 9"', value: 9 in, faces: inside, ledger: [bidai#166]}
+          - {id: drawn, status: scaled, page: p.94, figure: Fig 4-36, against: chimney.x_centre.by, spread: 'about 10 in (the
+              blind reader), 9¾ in (the adversary''s helper)', reason: 'the open flue channel''s share of the printed 18"
+              behind the back wall (B3-05)', least: 9.75 in, most: 10 in, faces: inside, ledger: [bidai#230]}
+        count:
+          not_given: {kind: not-printed, says: 'a grid of 9 × 9 in flues across the full 73 in; the plan draws five hatched
+              bars across alternating with six white rows, split by two thin lines into three columns: six slots, or 18
+              cells; the page states neither as a count (B4-29)'}
+          ledger: [bidai#167]
+    walls:
+      back:
+        faces: [back]
+        z_from: {from: chimney-base, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the back wall from the
+              chimney''s floor line', ledger: [bidai#263]}}
+        z_to: {from: chimney-41, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the back wall''s top,
+              under the outlet', ledger: [bidai#266]}}
+        layers:
+        - material: {src: bricks, value: 'local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in', ledger: [bidai#58]}
+          library: {not_given: {kind: not-printed, says: 'the walls'' brick isn''t given (p.18''s condition not met), so no library brick stands in'}, ledger: [bidai#60]}
+          thickness: {status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'the 9" in the chimney''s back
+              wall', value: 9 in, ledger: [bidai#170]}
+          mortar: {src: bricks, value: a thick fireclay mortar joint, ledger: [bidai#59]}
+        - material: {src: overcoat, value: 'fireclay, dirt and straw', ledger: [bidai#75]}
+          library: {src: overcoat-lib, value: clay-straw-earth-overcoat, ledger: [bidai#76]}
+          thickness: {src: overcoat, value: 3 in, ledger: [bidai#74]}
+      sides:
+        faces: [left, right]
+        z_from:
+          not_given: {kind: not-printed, says: 'the chimney''s ends at the kiln''s sides; chimney''s sides wall''s start height (z_from) isn''t printed in the text'}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the chimney's ends at the kiln's sides}
+        z_to:
+          not_given: {kind: not-printed, says: 'the chimney''s ends at the kiln''s sides; chimney''s sides wall''s top height (z_to) isn''t printed in the text'}
+          source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the chimney's ends at the kiln's sides}
+        thickness:
+          not_given: {kind: not-printed, says: 'the chimney''s other walls aren''t sized: the 9" is printed for its back wall'}
+          ledger: [bidai#171]
+    cap: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a hatched slab over the flue and the back wall, continuous
+        with the third chamber''s arch band, its right end flush with the wall''s outer face, the outlet under it; nothing
+        drawn above it (B4-20)', value: 'a hatched slab, its thickness not printed', ledger: [bidai#24]}
+  outlet:
+    says: 'the chimney''s outlet, a horizontal slot through the back wall''s top under the cover slab, facing back'
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'an open gap through the wall''s thickness between its
+        top and the slab''s underside (B4-19)', ledger: [bidai#256]}
+    kind: opening
+    role: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the open gap under the cover slab, the chimney''s way out',
+      value: exit-flue, ledger: [bidai#256]}
+    in: {part: chimney, face: back, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'through the back wall''s
+          top, under the slab', ledger: ['bidai#315']}}
+    joins: [chimney, outside]
+    shape: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a horizontal slot facing back', value: slot, ledger: [bidai#257]}
+    width:
+      not_given: {kind: not-printed, says: its width across the kiln isn't printed}
+    height: {status: printed, page: p.94, figure: Fig 4-36, printed: 9", reason: 'from the top of the chimney''s back wall
+        to the underside of the hatched slab (B4-19)', value: 9 in, faces: clear, ledger: [bidai#22]}
+    count:
+      not_given: {kind: not-printed, says: the side view draws one slot; how many across isn't printed}
+    z_point: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the slot''s foot on the back wall''s top', value: foot, ledger: [bidai#258]}
+    z: {from: chimney-41, source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the slot's foot on the back wall's
+          top, ledger: [bidai#266]}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.94", "figure": "Fig 4-36", "drawn": "an open gap through the wall's thickness between its top and the slab's underside (B4-19)", "ledger": ["bidai#334"]}}
+  holds-arches:
+    source: {status: printed, page: p.95, printed: 'The peak of the arch was [...] the chamber center-line in order to
+        throw the force of the [...] the common wall and, in turn, the chimney.', reason: 'words lost in the gutter;
+        "set off" and "arch to" are guesses, not the page''s (P5-p1-11)', ledger: [bidai#49]}
+    kind: restraint
+    holds: [roof-1, roof-2, roof-3]
+    by: {status: printed, page: p.95, printed: 'in order to throw the force of the [...] the common wall and, in turn,
+        the chimney', reason: '"[arch to]" a guess at the lost words (P5-p1-11); each arch''s peak set off the centre line to throw its force onto the common wall and on to
+        the chimney; buttresses the nearest word', value: buttresses, ledger: [bidai#49]}
+    against: [wall-1-2, wall-2-3, chimney]
+  bracing:
+    source: {status: printed, page: p.97, printed: 'Notice [the] bracing on the dogi and front chamber to support the outward
+        thrust of [the] weight of the arch. This bracing is a must on all similar chamber kilns.', ledger: [bidai#52]}
+    kind: restraint
+    holds: [firebox, chamber-1]
+    by: {status: printed, page: p.95, printed: The first chamber wall had to be braced, reason: 'p.97 says it of the Kawaii
+        kiln, whose floor plan is almost exactly Bidai''s, and of all similar chamber kilns', value: bracing, ledger: [bidai#51]}
+  fuel:
+    source: {status: printed, page: p.95, printed: 'A detailed [description] of this wood firebox and others can be found
+        in Chapter 8.', reason: 'the wood burns in the firebox, and in the middle chamber through its side stoke hole (Fig
+        4-36)', ledger: [bidai#209]}
+    kind: fuel
+    fuel: {status: printed, page: p.95, printed: this wood firebox, value: wood, ledger: [bidai#208]}
+    burns_in: [firebox, chamber-2]
+    field_sources: {burns_in: {status: printed, page: p.95, printed: this wood firebox, reason: 'and in the middle chamber
+          through its side stoke hole (Fig 4-36)', ledger: [bidai#209]}}
+    species: {status: assumed, rule: {key: region-kyoto, meets: 'the Bidai kiln is a Kyoto climbing kiln; the report names split pine as the fuel of Kyoto''s climbing kilns', on: [fuel, climb]}, reason: 'the species isn''t named: pine,
+        red pine by analogy ([K2]–[K5])', value: pine (split pine), ledger: [bidai#210]}
+firing:
+  draft:
+    kinds: [climbing, cross]
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'a firebox and three chambers up a 3 to 1 slope, each
+        chamber''s flues at its front wall''s foot and through its back wall', ledger: [bidai#3, bidai#4]}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.94–97 and 200–201 don't say}
+  stages:
+    mouth-stoking:
+      brings_up: [chamber-1]
+      fires: [firebox]
+      stoked_through: [stoking]
+      says: the firebox stoked through its mouth
+      source: {src: stoking-label, ledger: ['bidai#316']}
+    side-stoking:
+      after: mouth-stoking
+      brings_up: [chamber-2]
+      fires: [chamber-2]
+      stoked_through: [aizashiguchi]
+      says: 'the middle chamber side stoked through its aizashiguchi; after the firebox, as the owner''s question about
+        the fire mouth while side stoking frames it'
+      source: {src: aizashiguchi-note, ledger: ['bidai#317']}
+  targets:
+    chamber-1:
+      zone: chamber-1
+      cone:
+        not_given: {kind: not-printed, page: pp.94–97, says: 'no cone or temperature is printed for this kiln; the record
+            borrowed the Suzuki kiln''s hottest chambers'' cone 10 (Fig 4-35, p.93), which the book doesn''t say is fired
+            alike'}
+        question: target
+        ledger: [bidai#220]
+    chamber-2:
+      zone: chamber-2
+      cone:
+        not_given: {kind: not-printed, page: pp.94–97, says: no cone or temperature is printed for this kiln}
+        question: target
+        ledger: [bidai#220]
+    chamber-3:
+      zone: chamber-3
+      cone:
+        not_given: {kind: not-printed, page: pp.94–97, says: no cone or temperature is printed for this kiln}
+        question: target
+        ledger: [bidai#220]
+  settings:
+    chamber-1:
+      chamber: chamber-1
+      mass:
+        not_given: {kind: not-printed, says: 'the setting''s mass isn''t given; the record''s 190–1050 kg rests on a volume
+            an engine traced, never an input'}
+        ledger: [bidai#217]
+    chamber-2:
+      chamber: chamber-2
+      mass:
+        not_given: {kind: not-printed, says: 'the setting''s mass isn''t given; the record''s 229–1321 kg rests on a volume
+            an engine traced'}
+        ledger: [bidai#218]
+    chamber-3:
+      chamber: chamber-3
+      mass:
+        not_given: {kind: not-printed, says: 'the setting''s mass isn''t given; the record''s 165–911 kg rests on a volume
+            an engine traced'}
+        ledger: [bidai#219]
+  observations:
+    middle-piers:
+      about: [inlets, wall-fb-1]
+      says: {status: printed, page: p.201, figure: Fig 8-7, printed: Middle 3 deflect the flames to even them out, reason: 'lettered
+          on the chamber side of the FIRST CHAMBER WALL, its arrows to the outlets of flues 3 and 4: the middle three of
+          the five piers between the six flues, the 2nd to 4th, drawn with pointed noses into the firebox (B4-102)', value: Middle
+          3 deflect the flames to even them out, ledger: [bidai#148]}
+    sticks:
+      about: [roof-1, roof-2, roof-3]
+      says: {status: printed, page: p.95, printed: the vapour and flame-hole sticks in place to be fired out, value: 'the vapour-
+          and flame-hole sticks left in the overcoat, to be fired out', ledger: [bidai#77]}
+    odd-flues:
+      about: [inlets, flues-1-2, flues-2-3]
+      says: {status: printed, page: 'pp.95–96', printed: odd-size bricks and blocks ... explains the odd flue sizes and spacing,
+        reason: 'standard 4½ x 9 in flues can also be used (p.96), an alternative, not this kiln''s', value: 'the local odd-size
+          bricks and blocks explain the odd flue sizes and spacing', findings: [g1-adv-3], ledger: [bidai#228]}
+  run_notes:
+    mouth-states:
+      says: report the result for each state of the fire mouth, open, partly open and closed, where the
+        book is silent; don't pick one (the owner's instruction for the run, not a design value)
+      about: [air-opening, stoking]
+      source: {status: owner, owner: mouth-states, ledger: ['bidai#318']}
+questions:
+  firebox-length: {ask: 'Fig 8-7 (p.201) prints the firebox 14" + 26" from its front wall''s inside face to the first chamber
+      wall, 40 in; Fig 4-36 (p.94) prints 46" from its front''s outer face, 36–36½ in inside with Fig 8-7''s 9½–10 in wall
+      (38–41½ in on its own drawn wall). Which is the kiln''s?', chooses: [fb-front-in.at#fig-8-7, fb-front-in.at#fig-4-36,
+      fb-front-in.at#fig-4-36-drawn], meanwhile: none taken (P5-p1-04), record: the book's disagreements, findings: [g1-adv-1]}
+  firebox-width: {ask: 'How wide is the firebox at the first chamber wall? Fig 4-36''s plan draws its inside side faces
+      running flush into the first chamber''s 73 in; Fig 8-7''s plan draws it about 50–62 in, though that plan isn''t drawn
+      to one scale.', chooses: [firebox.width#fig-4-36, firebox.width#fig-8-7], meanwhile: none taken (P5-p1-04),
+    record: the owner's copy}
+  mouth: {ask: 'Fig 4-36 prints the firebox mouth 9 × 9 in on the grate slab, 18 in over the base; Fig 8-7 prints a 12–14
+      in entrance and a 14 in stoking opening over the AIR and the block above it, its grate 20 in up. Which figure is
+      the kiln''s?', chooses: [stoking.width#fig-8-7, 'variant:mouth-fig-4-36'], meanwhile: 'Fig 8-7''s, the figure the
+      firebox''s heights are read on', record: 'the owner (a better scan won''t settle it)', findings: [g1-24]}
+  step-1-2: {ask: 'Fig 4-36: how far is the second chamber''s floor above the first''s? The 1-2 wall''s 12" flues are drawn
+      spanning the step (12–15 in); the printed verticals leave 4 in (73 − 12 − 15 − 42).', chooses: [floor-2.at#drawn, floor-2.at#printed-sum],
+    meanwhile: none taken (P5-p1-04), record: the owner's copy and the book's disagreements, findings: [g1-adv-4]}
+  door-height: {ask: 'How tall are the Bidai kiln''s side doorways (Fig 4-41), floor to the crown of the round head?', record: the
+      owner's copy, findings: [g1-22]}
+  door-2-jamb: {ask: 'Fig 4-36''s plan (p.94): does the second chamber''s doorway start at the chamber''s front inside face,
+      as the gap in the hatched side wall draws it, or about 3 in behind it, as its 20" does? The first and third doors''
+      extension lines stand within about 1 in of the face, and their gaps match their 20".', chooses: [door-2.x#gap, door-2.x#extension],
+    meanwhile: none taken, record: 'the owner''s copy (oq-137)'}
+  grate-bars: {ask: 'Fig 8-7 (p.201), the plan: how many grate bars are drawn, and does the label print a count?', chooses: [
+      firebox.grate.bars.count#drawn-8, firebox.grate.bars.count#drawn-6, firebox.grate.bars.count#label], meanwhile: none
+      taken, record: 'the owner''s copy (oq-68)', findings: [g1-15, g1-adv-12]}
+  dogi-height: {ask: 'From where to where is p.97''s 5 ft dogi height measured: the pit''s floor or the ground to the inside
+      crown, the grate to the crown, or outside? The Kawaii kiln''s firebox duplicates this one (p.200).', meanwhile: not
+      given, record: 'the owner''s copy (oq-36)', findings: [g1-adv-11]}
+  holes-1: {ask: 'Fig 4-36 (p.94): the side view labels the first arch''s stripe and circle SPYHOLE, and the second''s identical
+      one VAPOR HOLES; the plan draws the same row of four dots in each chamber. Is the first chamber''s row vapour holes,
+      as the others'', or spy holes?', chooses: [holes-1.role#vent, holes-1.role#spy], meanwhile: none taken, record: the
+      owner's copy}
+  crown-1: {ask: 'Fig 4-36 (p.94): does the first chamber''s 59" run from the floor at its front wall, or from the floor
+      at the arrow''s foot, which stands on the rising floor about 2–2.6 in higher?', chooses: [roof-1.z_crown.by#front, roof-1.z_crown.by#arrow-foot],
+    meanwhile: none taken, record: the owner's copy, findings: [g1-adv-4]}
+  target: {ask: 'What cone does the Bidai kiln fire to? The book gives none; the Suzuki kiln''s chambers fire to 10, 10 and
+      8–9 (Fig 4-35).', meanwhile: not given, record: the owner's copy}
+variants:
+  mouth-fig-4-36:
+    says: 'Fig 4-36''s mouth: the stoking opening 9 × 9 in on the grate slab, 18 in over the base, the grate its slab''s
+      top; the firebox''s heights then on Fig 4-36''s datum'
+    question: mouth
+    source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the mouth over the hatched slab in the side view and
+        between the extension lines in the plan', findings: [g1-24], ledger: ['bidai#319']}
+    takes: {stoking.width: fig-4-36, stoking.height: fig-4-36, stoking.z.by: fig-4-36, firebox.grate.z.by: fig-4-36}
+gaps:
+- what: the firing's time and schedule
+  kind: not-printed
+  says: 'the stages entered are the openings stoked, the firebox''s mouth and the middle chamber''s side hole; their times
+    aren''t printed'
+  source: {status: printed, page: pp.94–97, printed: The first chamber wall had to be braced while arching, reason: 'the
+      kiln''s building is told, not its firing', ledger: [bidai#221]}
+- what: the wood per firing
+  kind: not-printed
+  source: {status: printed, page: p.95, printed: 'this wood firebox and others', reason: 'the pages name the wood, not its
+      amount', ledger: [bidai#222]}
+- what: a damper
+  kind: not-drawn
+  says: no damper is drawn or named
+  source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: the chimney drawn with no damper, ledger: [bidai#172]}
+- what: whether any bracing stays on after building
+  kind: not-printed
+  source: {status: printed, page: p.97, printed: This bracing is a must on all similar chamber kilns., reason: 'the bracing
+      is told of the building; whether it stays isn''t said', ledger: [bidai#53]}
+- what: the ash pit's width at each edge
+  kind: not-printed
+  says: 'Fig 8-7''s inset ASHPIT AREA 26" (inner edge) and 37" (outer edge, read by the owner in the printed copy) are
+    entered as one band: an ash pit''s width at each edge has no field (P5-p1-01, as Kawaii''s)'
+  source: {status: printed, page: p.201, figure: Fig 8-7, printed: ASHPIT AREA 26" ... 37", reason: 'the inset at the
+      left edge (P5-p1-01)', ledger: [bidai#338]}
+not_modelled:
+- fact: 'a dark round hole high in Fig 4-41''s side wall at the right, beside the arched doorways'
+  why: uncaptioned; its role, size and place aren't given
+  limit: none
+  source: {status: drawing, page: p.96, figure: Fig 4-41, drawn: a dark round hole high in the side wall, ledger: [bidai#339]}
+- fact: 'the Kawaii dogi''s two extra side stoke holes (p.97), a firebox p.200 says duplicated this one'
+  why: printed for the Kawaii kiln, not for Bidai; a note, not a part
+  limit: none
+  source: {status: printed, page: p.97, printed: There are two extra stoke holes on the sides of the dogi, ledger: [bidai#341]}
+- fact: 'the firebox''s three flame-diffusing blocks: the middle three of the five piers between the six inlet flues, drawn
+    with pointed noses into the firebox (Figs 4-36, 4-37; Fig 8-7''s Middle 3)'
+  why: 'a post (a pier) carries its section, place and head, but no plan shape for a pointed nose, and these piers'' sizes
+    and places aren''t printed'
+  limit: format
+  probe: b02-flame-blocks, a bag wall's plan pointed and its count refused; a post has no plan shape
+  source: {status: printed, page: p.94, figure: Fig 4-36, printed: FLAME BLOCKS DIFFUSING, ledger: [bidai#149]}
+- fact: 'the first chamber''s front wall leaning slightly in, about 1½–2 in over its 38 in, up to where the arch begins'
+  why: 'the whole wall leans (Fig 4-37 draws its blocks off the perpendicular), and no field holds a wall''s lean: a lining''s
+    faces are plumb, and varies tapers a thickness, not a leaning wall'
+  limit: format
+  probe: b05-front-wall-lean, walls.front.lean refused
+  source: {status: scaled, page: p.94, figure: Fig 4-37, against: springline-1.at.by, spread: about 1½–2 in over the 38",
+    findings: [g1-16], ledger: [bidai#54]}
+- fact: 'the wall foundation''s blocks, 7 in deep × 11 in long × 9 in wide (p.94)'
+  why: 'a lining band under the walls could carry them, but their level under the floors isn''t given'
+  limit: none
+  source: {status: printed, page: p.94, printed: 7in. (18cm) deep x 11in. (28cm) long x 9in. (23cm) wide, ledger: [bidai#78]}
+- fact: 'the whole perimeter wall, the chimney included and the firebox not, built up to the start of the arch curve; the
+    chambers built first, then the firebox without an arch-forming support'
+  why: the order of building, not a part or a size of the kiln
+  limit: none
+  source: {status: printed, page: 'pp.94–95', printed: up to the start of the arch curve, ledger: [bidai#79, bidai#80]}
+- fact: the arches properly wedged from the bottom to the top centre on both sides (p.95)
+  why: how the arches were laid; a layer's construction names its bricks' kind (rolled-tatami)
+  limit: none
+  source: {status: printed, page: p.95, printed: properly wedged from the bottom to the top centre on both sides, ledger: [
+      bidai#50]}
+- fact: 'Fig 4-36''s plan draws the firebox''s front as a slotted ring: the curved front wall a hatched band taking about
+    the outer half of the 18"; between its inner edge and the thin solid curve where the 18" ends, six solid radial bars,
+    three each side of the 9" opening, filled flat grey (not hatched), white gaps between them, the bars next to the opening
+    lining its edges'
+  why: 'no label in Fig 4-36 and no sentence on pp.94–97 names the bars; Fig 8-7 (p.201) labels the same zone "6 FIRECLAY
+    GRATE BARS" and Fig 4-36 draws six, but neither page says they are those bars: a relation between two readings not
+    given'
+  limit: none
+  source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'six solid radial bars, three each side of the mouth, inside
+      the hatched wall (B5-05)', ledger: [bidai#85]}
+- fact: 'Fig 4-36''s plan 28", from the slotted ring''s inner edge to the firebox/1ST wall: 18" + 28" = 46"'
+  why: the design places the ring's inner edge by the 18" and the firebox's front by the 46"; the 28" is their difference
+  limit: none
+  source: {status: printed, page: p.94, figure: Fig 4-36, printed: 28", ledger: [bidai#92]}
+- fact: 'Fig 8-7''s 20" read as a horizontal length under the slab, not a pit depth (a reading on the Kawaii kiln''s record)'
+  why: 'the side view is turned a quarter turn, so the 20" runs kiln-vertical, the retaining wall''s height (B3-03); the
+    reading isn''t entered'
+  limit: none
+  source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: 'the 20" along the hatched retaining wall in the turned
+      view', ledger: [bidai#101]}
+- fact: 'the grate''s barred width at the bars'' outer ends, about 27–34 in'
+  why: 'the width at the outer ends (35–42 in) includes the unbarred strip (8–10 in), both entered; the barred width is
+    their difference'
+  limit: none
+  source: {status: scaled, page: p.201, figure: Fig 8-7, against: firebox.grate.length, spread: 'not measured: on the 14" and the 26"',
+    findings: [g1-15], ledger: [bidai#109]}
+- fact: 'the side slope line: the shaped ground rising along the firebox wall up the side to the corner flues'
+  why: 'its level across isn''t given at any place but its ends (the retaining wall''s 20" and the first chamber''s 42"):
+    varies could carry stations across, none is given'
+  limit: none
+  source: {status: printed, page: p.201, figure: Fig 8-7, printed: SIDE SLOPE LINE, ledger: [bidai#118]}
+- fact: 'the hatched block between AIR and STOKING (Fig 8-7), its thickness not printed (drawn about 5 in)'
+  why: 'no part for a lintel between two openings in a firebox''s front; it is why the stoking opening''s foot stands at
+    least 18 in up'
+  limit: none
+  source: {status: drawing, page: p.201, figure: Fig 8-7, drawn: the hatched block between AIR and STOKING, ledger: [bidai#131]}
+- fact: 'Fig 4-36''s plan draws one stretch of the far side wall opposite each door with its face lines dashed and no
+    hatching, closed by the square ends of hatched blocks, the way the doors are drawn; each stands directly opposite its
+    door''s gap and is as long as it, scaled about 18–19 in (chamber 1), 24–25 in (chamber 2, like door 2''s own drawn gap)
+    and 19.5–21.5 in (chamber 3); unlabelled'
+  why: 'what the dashing shows isn''t said on pp.94–97 (a second opening, or hidden lines), so no opening is entered for it'
+  limit: none
+  source: {status: drawing, page: p.94, figure: Fig 4-36, drawn: 'the far side wall dashed opposite each doorway, as long
+      as its gap (B5-06)', ledger: [bidai#182]}
+- fact: 'the wood''s moisture (9.7–25 % wet), net heating value (17.5–19.88 MJ/kg dry), carbon, hydrogen, oxygen and ash:
+    the record''s research values for wood, not the book''s'
+  why: 'the design holds what the book says of its fuel; the properties nobody states come from a cited library entry,
+    and the library has no wood entry yet'
+  limit: engine
+  source: {status: assumed, rule: {key: fuel-research, meets: 'the kiln burns wood (p.95), its species not named: the research ranges for wood as fired', on: [fuel]}, reason: 'research values for wood', ledger: [bidai#211, bidai#212, bidai#213,
+      bidai#214, bidai#215, bidai#216]}
+- fact: 'the chambers'' bounding volumes, the 73 in width by each depth by each crown: about 105, 126 and 90 ft³, 321 ft³
+    in all'
+  why: worked from the chambers' sizes, all entered; the arches make the volume less
+  limit: none
+  source: {status: inferred, evidence: [chamber-1, chamber-2, chamber-3], reason: '73 in × 42, 46 and 36 in × 59, 65 and 59 in', ledger: [bidai#223]}
+- fact: 'Fig 4-36''s plan draws its 42" about 30 % short against the 46" and 36", and the first chamber about 20 % smaller
+    vertically than the others for its printed size'
+  why: facts of the figure's drawing, carried in the scaled values' spreads; not sizes of the kiln
+  limit: none
+  source: {status: scaled, page: p.94, figure: Fig 4-36, against: [chamber-1.length, chamber-2.length, chamber-3.length],
+    spread: '8.4 px/in on the 42" against 11.3–11.7 on the 46" and 36"; 4.0 px/in vertically against 5.0–5.5', findings: [
+      g1-18], ledger: [bidai#33, bidai#34]}
+- fact: 'the third chamber''s floor 61 in over the base, and the chimney''s top 123 in: worked from the printed 73" less
+    the 12" block, and the 73", 41" and 9" stacked'
+  why: places worked out from printed values the design carries (floor-3 on the printed-sum reading of floor-2; the chimney's
+    foot, back wall and outlet)
+  limit: none
+  source: {status: inferred, evidence: [chamber-1, chamber-2, chamber-3], reason: 73 − 12; 73 + 41 + 9, ledger: [bidai#17, bidai#23]}
+- fact: the second chamber's hole's centre 58½–59½ in over its floor, the printed 56" to its foot plus half its diameter
+  why: worked from the printed foot and the scaled diameter, both entered
+  limit: none
+  source: {status: inferred, evidence: [bidai#188, bidai#189], reason: 56 + 3 in, findings: [g1-17], ledger: [bidai#190]}

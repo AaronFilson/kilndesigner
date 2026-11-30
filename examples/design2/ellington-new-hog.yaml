@@ -1,0 +1,906 @@
+# Kim Ellington's new hog (Olsen, The Kiln Book, 4th ed., pp.113–115, Figs 4-95 to 4-104), in the design
+# format of ADR 0018, revision 3: re-entered from its fact ledger (ledgers/p3/ellington-new-hog.tsv, Part C),
+# each value citing its row. Comments are pointers only; the record is the data.
+schema: 2
+name: Kim Ellington's new hog
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.113–115
+  figures: [Fig 4-95, Fig 4-96, Fig 4-97, Fig 4-98, Fig 4-99, Fig 4-100, Fig 4-101, Fig 4-102, Fig 4-103,
+    Fig 4-104]
+  kiln: ellington-new-hog
+  built: {status: printed, page: p.114, printed: KIM ELLINGTON'S NEW GROUNDHOG KILN, value: Kim Ellington's new groundhog
+      kiln, ledger: ['ellington-new-hog#1']}
+answers:
+  inputs-s3: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking.
+      They aren't left open.}
+  inputs-s3-air: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: 'The air a stage draws comes from the main
+      chamber, along the gas path from the chambers before it, or from separate side air inlets built for it.', kind: instruction,
+    about: [air-front]}
+frame:
+  origin: On the kiln's centre line (y = 0), at the dug-out firebox's back wall, the ware floor's front edge, where
+    Fig 4-95's 10' L and Fig 4-96's side stoke holes are measured from (x = 0), at the ware floor there, Fig 4-96's
+    GROUND LEVEL (z = 0).
+  zero: {x: firebox.back, y: chamber.y_centre, z: floor-0}
+  front: 'The arched front (Fig 4-97): the three front stoke holes over their air holes and the central door, across
+    the 3½ ft firebox moat; the draft runs along the chamber to the chimney at the back.'
+  front_is: firing-end
+  book_names:
+  - book: Fig 4-95, the plan, FIRE BOX at its foot
+    frame: 'front: the firing end, the arched front over the firebox moat; the chimney at the back'
+    view: plan
+    source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-97', drawn: 'the FIRE BOX drawn across the plan''s
+        foot, the chimney at its head; the arched front over the moat (Fig 4-97)', ledger: ['ellington-new-hog#2']}
+  - book: 'Fig 4-96, SIDE VIEW: its left end and its right end'
+    frame: 'right flank seen from outside (−y): its left end is the frame''s front, its right end the back'
+    view: from-right
+    source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'STOKE and FLUE at the drawing''s left end, CHIMNEY
+        14''h at its right: drawn from the kiln''s right (the blind reading B3-02)', ledger: ['ellington-new-hog#3']}
+  - book: 'Fig 4-97, the front view: its left and its right'
+    frame: 'front seen from outside (−x), looking along +x: its left is the frame''s left (+y), its right the frame''s
+      right (−y)'
+    view: from-front
+    source: {status: drawing, page: p.114, figure: 'Figs 4-97, 4-103', drawn: 'the arched front drawn as seen from across
+        the moat, outside the kiln', ledger: ['ellington-new-hog#4']}
+  - book: the firebox's 4' (Fig 4-95) and 4' wide (Fig 4-96)
+    frame: 'x: the firebox''s width, along the draft; its length runs across, the front''s 10 ft'
+    source: {status: printed, page: p.114, figure: 'Figs 4-95, 4-96', printed: 4' wide, findings: [g3-10], ledger: ['ellington-new-hog#7']}
+  - book: the 10' L and the side holes' columns (Figs 4-95, 4-96)
+    frame: 'x: measured from the pit''s back wall, the ware floor''s front edge (the step), x = 0'
+    source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the 10'' L and the columns drawn from the pit''s
+        back wall; the 18 ft runs from that step to the roof''s step down (g3-12)', findings: [g3-12], ledger: ['ellington-new-hog#5']}
+  - book: GROUND LEVEL (Fig 4-96)
+    frame: 'z: the ware floor at the pit''s back wall, z = 0, from which Fig 4-96''s heights run'
+    source: {status: printed, page: p.114, figure: Fig 4-96, printed: GROUND LEVEL, findings: [g3-19], ledger: ['ellington-new-hog#169']}
+  - book: Fig 4-97's arch, drawn symmetric about its crown
+    frame: 'y: the kiln''s centre line, under the arch''s crown, y = 0'
+    source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the arched front drawn symmetric about its crown,
+      ledger: ['ellington-new-hog#170']}
+rules:
+  p126-salt:
+    page: 'p.126'
+    words: 'It is not advisable to use high-silica bricks, and never high-silica insulating bricks, when building a salt kiln. High- or medium-high alumina bricks are best, but if these are not available, any dense medium- to high-duty bricks can be used.'
+    condition: 'a salt kiln''s bricks'
+  p128-salt:
+    page: 'p.128'
+    words: 'Salting should begin when maximum temperature (cone 9-10) is reached.'
+    condition: 'a salt kiln, salted at its maximum temperature'
+    least: '9'
+    most: '10'
+datums:
+  pit-wall:
+    axis: x
+    is: the dug-out firebox's back wall, the ware floor's front edge
+    at: origin
+    source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the 10'' L and the side holes'' columns measured
+        from it', findings: [g3-12], ledger: ['ellington-new-hog#199']}
+  centre-line:
+    axis: y
+    is: the kiln's centre line, under the arch's crown
+    at: origin
+    source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the arched front drawn symmetric about its crown, ledger: ['ellington-new-hog#200']}
+  floor-0:
+    axis: z
+    is: the ware floor at the firebox's back wall, the ground line
+    at: origin
+    source: {status: printed, page: p.114, figure: Fig 4-96, printed: GROUND LEVEL, reason: the floor line it labels,
+      findings: [g3-19], ledger: ['ellington-new-hog#201']}
+  pit-floor:
+    axis: z
+    is: the dug-out firebox's floor
+    at: {from: floor-0, by: {status: printed, page: p.114, figure: Fig 4-96, printed: 3.5' deep, reason: 'beside the
+          pit''s back wall, from the floor line down to the pit''s floor', note: 'Fig 4-97 prints 3.5'' too, as a note
+          whose arrow, about 12 in as drawn, reaches no pit floor', findings: [g3-10], value: -3.5 ft, measured: plumb,
+        ledger: ['ellington-new-hog#24']}}
+    source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the pit''s back wall drops from the floor line
+        to the pit''s floor', findings: [g3-10], ledger: ['ellington-new-hog#202']}
+  taper-start:
+    axis: x
+    is: the end of the straight section, where the plan starts to narrow and the roof peaks
+    at: {from: pit-wall, by: {status: printed, page: p.114, figure: Fig 4-95, printed: 10' L, findings: [g3-12], value: 10
+          ft, measured: level, ledger: ['ellington-new-hog#10']}}
+    source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96', drawn: 'the 10'' straight ends at the roof''s peak,
+        where the plan narrows', findings: [g3-12], ledger: ['ellington-new-hog#203']}
+  taper-end:
+    axis: x
+    is: the taper's 4 ft end, where the roof steps down over the neck
+    at: {from: taper-start, by: {status: printed, page: p.114, figure: Fig 4-95, printed: 8' L, findings: [g3-12], value: 8
+          ft, measured: level, ledger: ['ellington-new-hog#12']}}
+    source: {status: inferred, evidence: [taper-start, taper-end.at.by], reason: 'the ware chamber''s depth, 10'' L and 8'' L (Fig 4-95), ends at the roof''s step
+        down at the taper''s end, not at the chimney wall (g3-12)', findings: [g3-12], ledger: ['ellington-new-hog#18']}
+  chimney-front:
+    axis: x
+    is: the chimney's front, the neck's end
+    at: {from: firebox.front, by: {status: printed, page: p.114, figure: Fig 4-95, printed: 24', reason: 'the plan''s
+          overall, the firebox''s front to the chimney', value: 24 ft, measured: level, ledger: ['ellington-new-hog#6']}}
+    source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96', drawn: 'the 3'' W neck, about 2 ft long, between
+        the roof''s step and the chimney', findings: [g3-12], ledger: ['ellington-new-hog#204']}
+variants:
+  label-neck:
+    says: Fig 4-96's 29" h is the neck's height, not the taper end's
+    question: crown-29
+    source: {status: printed, page: p.114, figure: Fig 4-96, printed: 29" h, reason: 'the label is written from the
+        roof''s step into the neck, under the lowered roof: read as the neck''s, the neck is drawn 24 % low and the taper
+        end''s crown is scaled', findings: [g3-8], ledger: ['ellington-new-hog#215']}
+    takes: {arch.stations.taper-end.z_crown.by: neck, throat.height: neck}
+  drawn-spacing:
+    says: 'the side stoke holes at their drawn places, about 32 in apart, against the printed 27 in'
+    question: side-spacing
+    source: {status: scaled, page: p.114, figure: Fig 4-96, against: taper-end, spread: 'the readers within 1–2 in on
+        every column on the 18 ft (4.34–4.35 px/in); 45–52 to 194–223 in over the 4'', 18'', 24'' and 3.5'' scales', findings: [
+        g3-12], ledger: ['ellington-new-hog#216']}
+    takes: {side-r-lower.pattern.pitch: drawn}
+    set:
+      side-r-lower.members:
+      - {n: 1, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both
+              readers within ½ in, findings: [g3-13], value: 13 in, ledger: ['ellington-new-hog#109']}}}
+      - n: 2
+        x: {from: pit-wall, by: {status: scaled, page: p.114, figure: Fig 4-96, against: taper-end, spread: 'on the 18
+              ft, the readers within 1–2 in', findings: [g3-12], value: 82 in, measured: level, ledger: ['ellington-new-hog#104']}}
+        z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+              within ½ in, findings: [g3-13], value: 13 in, ledger: ['ellington-new-hog#110']}}
+      - n: 3
+        x: {from: pit-wall, by: {status: scaled, page: p.114, figure: Fig 4-96, against: taper-end, spread: 'on the 18
+              ft, the readers within 1–2 in', findings: [g3-12], value: 114 in, measured: level, ledger: ['ellington-new-hog#105']}}
+        z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, findings: [g3-13], least: 10.5
+              in, most: 11 in, ledger: ['ellington-new-hog#111']}}
+      - n: 4
+        x: {from: pit-wall, by: {status: scaled, page: p.114, figure: Fig 4-96, against: taper-end, findings: [g3-12], least: 147
+              in, most: 148 in, measured: level, ledger: ['ellington-new-hog#106']}}
+        z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+              within ½ in, findings: [g3-13], value: 11 in, ledger: ['ellington-new-hog#112']}}
+      - n: 5
+        x: {from: pit-wall, by: {status: scaled, page: p.114, figure: Fig 4-96, against: taper-end, spread: 'on the 18
+              ft, the readers within 1–2 in', findings: [g3-12], value: 181 in, measured: level, ledger: ['ellington-new-hog#107']}}
+        z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, findings: [g3-13], least: 8
+              in, most: 8.5 in, ledger: ['ellington-new-hog#113']}}
+      - n: 6
+        x: {from: pit-wall, by: {status: scaled, page: p.114, figure: Fig 4-96, against: taper-end, findings: [g3-12], least: 209
+              in, most: 210 in, measured: level, ledger: ['ellington-new-hog#108']}}
+        z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+              within ½ in, findings: [g3-13], value: 8 in, ledger: ['ellington-new-hog#114']}}
+parts:
+  chamber:
+    says: the ware chamber under one arch from the floor, a straight 10 ft then 8 ft tapering to 4 ft, the firebox
+      moat at its front
+    source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96, 4-97', drawn: 'the ware chamber under the one arch,
+        10'' W for 10'' L, then 8'' L narrowing to 4'' W, the firebox moat across its front', ledger: [ellington-new-hog#184]}
+    kind: chamber
+    plan: {status: drawing, page: p.114, figure: Fig 4-95, drawn: '10 ft wide for 10 ft, then narrowing straight to
+        4 ft over 8 ft: its stations', value: rectangle, ledger: [ellington-new-hog#171]}
+    length:
+      status: derived
+      reason: the firebox's 4 ft, the straight 10 ft and the taper's 8 ft under the one arch; the neck beyond is the
+        throat
+      faces: inside
+      measured: level
+      derive: {expr: e - s, inputs: {e: taper-end, s: firebox.front}}
+      ledger: ['ellington-new-hog#19']
+    width: {status: printed, page: p.114, figure: Fig 4-95, printed: 10' W, faces: inside, reason: 'the arch''s span
+        at the floor (Fig 4-97); Fig 4-96 prints inside dimensions', findings: [g3-15, g3-18], value: 10 ft, ledger: [
+        'ellington-new-hog#9']}
+    x_from: {from: firebox.front, source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96', drawn: 'the arched
+          front wall at the moat''s front, the arch over both', ledger: [ellington-new-hog#197]}}
+    y_centre: origin
+    stations:
+      taper-start:
+        x: {from: taper-start, source: {status: drawing, page: p.114, figure: Fig 4-95, drawn: where the plan starts
+              to narrow, ledger: [ellington-new-hog#191]}}
+        width: {status: printed, page: p.114, figure: Fig 4-95, printed: 10' W, reason: the straight section's width
+            up to the taper's start, faces: inside, value: 10 ft, ledger: ['ellington-new-hog#11']}
+        y_centre: {from: centre-line, by: {status: drawing, page: p.114, figure: Fig 4-95, drawn: 'the taper drawn alike
+              on both sides, about the centre line', value: 0 in, ledger: ['ellington-new-hog#15']}}
+        curve: {status: drawing, page: p.114, figure: Fig 4-95, drawn: 'the sides run straight from 10 ft at the taper''s
+            start to 4 ft at its end', value: straight, ledger: ['ellington-new-hog#14']}
+      taper-end:
+        x: {from: taper-end, source: {status: drawing, page: p.114, figure: Fig 4-95, drawn: the taper's 4 ft end, ledger: [ellington-new-hog#191]}}
+        width: {status: printed, page: p.114, figure: Fig 4-95, printed: 4' W, faces: inside, reason: 'the arch''s span
+            there, on which the record works its crown', findings: [g3-8], value: 4 ft, ledger: ['ellington-new-hog#13']}
+        y_centre: {from: centre-line, by: {status: drawing, page: p.114, figure: Fig 4-95, drawn: 'the 4 ft end drawn
+              about the centre line, the taper alike on both sides', value: 0 in, ledger: ['ellington-new-hog#15']}}
+    floor:
+      stretches:
+        ware:
+          x_from: firebox.back
+          z: floor-0
+          z_end: floor-0
+          says: taken level meanwhile; its drawn rise is for the owner's copy (oq-87)
+          source: {status: inferred, reason: 'the floor line slopes on the page as much as the pit''s own floor (3–4°),
+              so the drawn rise may be the sketch''s tilt (g3-19); the record enters it level until the owner answers,
+              the rise and its two steps not modelled', evidence: [pit-floor], findings: [g3-19], ledger: ['ellington-new-hog#89']}
+      surface: {status: drawing, page: p.114, figure: Fig 4-96, drawn: the ware floor drawn as a line, value: flat, ledger: [ellington-new-hog#172]}
+      below: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the ware floor drawn on the ground line, the firebox
+          a pit dug below it', findings: [g3-10], value: ground, ledger: ['ellington-new-hog#88']}
+      lining:
+        layers:
+        - material: {status: assumed, rule: {key: p126-salt, meets: 'the kiln is salted: its side stokes add the ability to salt the back portion of the ware stacking (p.114)', on: [firing.additions.salt]},
+            reason: the book names no brick for the floor, value: high- or medium-high alumina brick, ledger: [ellington-new-hog#173]}
+          library: {status: assumed, rule: {key: p126-salt, meets: 'JM-28, 67 % alumina (Table 1-4), a high-alumina insulating brick, meets p.126''s first choice', on: [firing.additions.salt]}, reason: 'the library brick the floor is
+              computed with, as the walls and the arch', value: ifb-jm28, ledger: ['ellington-new-hog#97']}
+          thickness:
+            not_given: {kind: not-printed, says: 'the floor''s thickness isn''t printed (pp.113–115)'}
+    walls:
+      front:
+        faces: [front]
+        z_from: {from: pit-floor, source: {status: drawing, page: p.114, figure: 'Figs 4-96, 4-97', drawn: 'the arched
+              front wall stands over the moat, from the pit''s floor', ledger: [ellington-new-hog#193]}}
+        z_to:
+          not_given: {kind: not-printed, says: 'the front wall rises to the arch, its top not dimensioned'}
+          source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the front wall drawn up to the arch line}
+        layers:
+        - material: {status: assumed, rule: {key: p126-salt, meets: 'the kiln is salted through its side stokes (p.114; Fig 4-102, side stoke and salt ports)', on: [firing.additions.salt]}, reason: the book names
+              no brick for the walls, value: high- or medium-high alumina brick, ledger: [ellington-new-hog#173]}
+          library: {status: assumed, rule: {key: p126-salt, meets: 'JM-28, 67 % alumina, a high-alumina insulating brick, meets p.126''s first choice; the book''s other salt kiln, the Kählers'', is of high-alumina insulating brick (p.136)', on: [firing.additions.salt]}, reason: the library brick the walls are computed with, value: ifb-jm28,
+            ledger: ['ellington-new-hog#145']}
+          thickness: {not_given: {kind: not-printed, says: 'not printed (pp.113–115); p.41 gives a limit, not a value: an
+                unsupported 9 in wall, its courses tied, stands no higher than 8 ft, and the arched front wall stands about
+                7½ ft, from the pit''s floor to the arch''s crown (R5-2)'}, ledger: ['ellington-new-hog#146']}
+    holds: {status: printed, page: p.114, printed: having front entry to the ware platform, value: ware, ledger: ['ellington-new-hog#165']}
+  firebox:
+    says: the dug-out firebox, a 3½ ft moat across the front under the arch, floor-fired, open into the chamber
+    source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96, 4-99', drawn: 'one firebox across the plan''s
+        front, 3.5'' deep below the ware floor (Fig 4-96), its vertical air channels (Fig 4-99)', findings: [g3-10],
+      ledger: ['ellington-new-hog#20']}
+    kind: firebox
+    fires: [chamber]
+    role: {status: drawing, page: p.114, figure: Fig 4-95, drawn: the one firebox at the front, value: main, ledger: [
+        'ellington-new-hog#21']}
+    lies: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96, 4-99', drawn: 'dug into the floor inside the arched
+        front and under the arch, before the ware floor, with no wall between', value: inside, ledger: ['ellington-new-hog#22']}
+    within: chamber
+    shares: [front]
+    axis: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-97', drawn: 'its 10 ft runs across the front, its 4 ft
+        along the draft', value: across, ledger: ['ellington-new-hog#23']}
+    stoking:
+      faces: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'three STOKE holes across the arched front, the
+          middle one in the door''s bricking', findings: [g3-17], value: [front], ledger: ['ellington-new-hog#26']}
+    length: {status: printed, page: p.114, figure: 'Figs 4-95, 4-97', printed: 10' W (Fig 4-95); 10' (Fig 4-97), reason: 'the
+        moat across the whole front', faces: inside, value: 10 ft, ledger: ['ellington-new-hog#8']}
+    width: {status: printed, page: p.114, figure: 'Figs 4-95, 4-96', printed: 4'; 4' wide, faces: inside, reason: 'from
+        the front wall''s inside face to the pit''s back wall (Fig 4-96 prints inside dimensions)', value: 4 ft, ledger: [
+        'ellington-new-hog#7']}
+    x_from: {from: pit-wall, by: {status: derived, reason: its back face is the pit's back wall, measured: level, derive: {
+          expr: -w, inputs: {w: firebox.width}}}}
+    y_centre: {from: centre-line, source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-97', drawn: 'the moat across
+          the whole front, under the arch''s crown', ledger: [ellington-new-hog#198]}}
+    z_floor: {from: pit-floor, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the pit''s floor, 3.5''
+          under the ware floor', findings: [g3-10], ledger: [ellington-new-hog#193]}}
+    roof:
+      form: {status: drawing, page: p.114, figure: Fig 4-96, drawn: the arch runs over the moat from the front wall, value: chamber-roof, ledger: [ellington-new-hog#174]}
+      under: arch
+      source: {status: drawing, page: p.114, figure: 'Figs 4-96, 4-97', drawn: the one arch over the moat and the ware
+          chamber, ledger: ['ellington-new-hog#205']}
+    walls:
+      sides:
+        faces: [left, right, back]
+        z_from: {from: pit-floor, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the pit''s sides from
+              its floor', ledger: [ellington-new-hog#193]}}
+        z_to: {from: floor-0, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the pit''s back wall up
+              to the ware floor''s front edge', ledger: [ellington-new-hog#194]}}
+        not_given: {kind: not-printed, says: 'the pit''s sides and back wall, and the piers between the air channels
+            (Fig 4-99), aren''t sized'}
+    field_sources: {"fires": {"status": "drawing", "page": "p.114", "figure": "Figs 4-95, 4-96, 4-99", "drawn": "one firebox across the plan's front, 3.5' deep below the ware floor (Fig 4-96), its vertical air channels (Fig 4-99)", "ledger": ["ellington-new-hog#217"]}, "within": {"status": "drawing", "page": "p.114", "figure": "Figs 4-95, 4-96, 4-99", "drawn": "one firebox across the plan's front, 3.5' deep below the ware floor (Fig 4-96), its vertical air channels (Fig 4-99)", "ledger": ["ellington-new-hog#218"]}}
+  arch:
+    says: one arch springing from the floor over the firebox and the chamber, its crown falling along the taper
+    source: {status: drawing, page: p.114, figure: 'Figs 4-96, 4-97, 4-100, 4-101', drawn: 'one arch over the moat and
+        the ware chamber, laid on a timber form (Figs 4-100, 4-101)', ledger: [ellington-new-hog#185]}
+    kind: roof
+    over: [chamber, firebox]
+    form: {status: drawing, page: p.114, figure: 'Figs 4-96, 4-97', drawn: 'one arch from the floor, run along the draft',
+      value: vault, ledger: ['ellington-new-hog#69']}
+    profile:
+      name: {status: inferred, reason: 'it springs from the floor and rises 45–48 in on the 10 ft span, less than half
+          the span: a circular segment in the straight section (g3-15 and g3-18 work it so)', evidence: [arch.rise, chamber.width],
+        findings: [g3-15, g3-18], value: circular-segment, ledger: ['ellington-new-hog#72']}
+    spans: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the arch spans the 10 ft front from side to side, value: across,
+      ledger: ['ellington-new-hog#70']}
+    springings:
+      left: {face: left, z: {from: floor-0, source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'the arch''s
+              left foot on the base line: it springs from the floor, the side wall 0 in tall', findings: [g3-18], ledger: [
+              'ellington-new-hog#71']}}, source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the arch springing
+            from the floor at the left, ledger: ['ellington-new-hog#206']}}
+      right: {face: right, z: {from: floor-0, source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'the arch''s
+              right foot on the base line', findings: [g3-18], ledger: ['ellington-new-hog#71']}}, source: {status: drawing,
+          page: p.114, figure: Fig 4-97, drawn: the arch springing from the floor at the right, ledger: ['ellington-new-hog#207']}}
+    rise:
+      readings:
+      - {id: decided, taken: true, status: scaled, page: p.114, figure: 'Figs 4-96, 4-97', against: [pit-floor, stoke-front.height],
+        spread: 'the two views'' common 45–48 in', reason: 'in the straight section; scaled, not assumed; 43 in, which
+          neither view reaches, isn''t kept (g3-16)', findings: [g3-16, n-5], least: 45 in, most: 48 in, basis: scaled-spread, ledger: ['ellington-new-hog#73']}
+      - {id: front-view, status: scaled, page: p.114, figure: Fig 4-97, against: stoke-front.height, spread: '44–49½ in
+          over the outer and clear lines, at the STOKE box''s 13.2 px/in', findings: [g3-16], value: 46.5 in, ledger: ['ellington-new-hog#74']}
+      - {id: side-view, status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, reason: over the straight's
+          front 7 ft, findings: [g3-16], least: 47.5 in, most: 48 in, ledger: ['ellington-new-hog#75']}
+      - {id: behind-step, status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: 'not measured: at 4.48 px/in,
+          behind the floor''s first step on the drawn (rising) floor', findings: [g3-16], value: 45 in, ledger: ['ellington-new-hog#76']}
+    stations:
+      taper-start:
+        x: {from: taper-start, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: the roof's peak at the
+              straight section's end, ledger: [ellington-new-hog#191]}}
+        springings:
+          left: {face: left, z: {from: floor-0, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the
+                  arch from the floor at the taper''s start', ledger: [ellington-new-hog#196]}}, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the
+                arch springing from the floor along the run', ledger: ['ellington-new-hog#208']}}
+          right: {face: right, z: {from: floor-0, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'its
+                  right foot on the floor there', ledger: [ellington-new-hog#196]}}, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the
+                arch''s right side springing from the floor', ledger: ['ellington-new-hog#209']}}
+        z_crown: {from: floor-0, by: {status: derived, reason: 'the straight section''s crown, the arch''s rise from the
+              floor, carried to the taper''s start (g3-8''s knock-on, with g3-16''s rise)', findings: [g3-8, g3-16], derive: {
+              expr: r, inputs: {r: arch.rise}}, ledger: ['ellington-new-hog#77']}}
+        curve: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the crown drawn falling straight from the taper''s
+            start to its end', findings: [g3-8], value: straight, ledger: ['ellington-new-hog#80']}
+      taper-end:
+        x: {from: taper-end, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: the roof's step at the taper's
+              end, ledger: [ellington-new-hog#191]}}
+        profile:
+          name: {status: drawing, page: p.115, figure: Fig 4-101, reading: uncertain, drawn: 'the narrow end''s ring
+              rising about 0.6–0.65 of its span over its timber form, above a semicircle (both readers): a pointed ring',
+            findings: [g3-8], value: pointed, ledger: ['ellington-new-hog#81']}
+        springings:
+          left: {face: left, z: {from: floor-0, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the
+                  arch from the floor at the taper''s end', ledger: [ellington-new-hog#196]}}, source: {status: drawing, page: p.115, figure: Fig 4-101, drawn: 'the
+                narrow end''s ring springing from the floor', ledger: ['ellington-new-hog#210']}}
+          right: {face: right, z: {from: floor-0, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'its
+                  right foot on the floor at the 4 ft end', ledger: [ellington-new-hog#196]}}, source: {status: drawing, page: p.115, figure: Fig 4-101,
+              drawn: 'the ring''s right foot on the floor', ledger: ['ellington-new-hog#211']}}
+        z_crown:
+          from: floor-0
+          by:
+            readings:
+            - {id: taper-end, taken: true, status: printed, page: p.114, figure: Fig 4-96, printed: 29" h, reason: 'the
+                label read as the taper end''s height, where the drawing''s own scale puts the roof 133.5 px over the floor
+                (29.8 in; 28.6–31)', note: 'for the engine: a circular arch springing from the floor rises at most
+                half its span, 24 in on 4 ft, so 29 in isn''t one; Fig 4-101 shows a pointed ring', findings: [g3-8, g3-9],
+              value: 29 in, ledger: ['ellington-new-hog#78']}
+            - {id: neck, status: scaled, page: p.114, figure: Fig 4-96, against: [pit-floor, chimney.z_top], reason: 'if
+                the label is the neck''s (written from the roof''s step into the neck), the 4 ft end''s crown is scaled',
+              findings: [g3-8], least: 29 in, most: 31 in, ledger: ['ellington-new-hog#79']}
+            question: crown-29
+    lining:
+      layers:
+      - material: {status: assumed, rule: {key: p126-salt, meets: 'the kiln is salted through its side stokes (p.114)', on: [firing.additions.salt]}, reason: the book names no brick for the arch, value: high- or medium-high
+          alumina brick, ledger: [ellington-new-hog#173]}
+        library: {status: assumed, rule: {key: p126-salt, meets: 'JM-28, 67 % alumina, a high-alumina insulating brick, meets p.126''s first choice', on: [firing.additions.salt]}, reason: 'the library brick the arch is computed with, as
+            the walls', value: ifb-jm28, ledger: ['ellington-new-hog#147']}
+        thickness:
+          not_given: {kind: not-printed, says: 'no wall or arch thickness is printed (pp.113–115)'}
+          ledger: ['ellington-new-hog#148']
+  holds-arch:
+    source: {status: printed, page: p.114, figure: Fig 4-100, printed: Arch form and buttressing form for concrete, ledger: [ellington-new-hog#186]}
+    kind: restraint
+    holds: [arch]
+    by:
+      readings:
+      - {id: buttresses, taken: true, status: printed, page: p.114, figure: Fig 4-100, printed: buttressing form for concrete,
+        reason: concrete buttressing cast along the arch's feet, value: buttresses, ledger: ['ellington-new-hog#85']}
+      - id: earth
+        not_given: {kind: not-printed, says: 'earth over the arch, the groundhog type''s way (p.112), beside this kiln''s
+            printed buttressing: no words of p.112 are quoted for it with their condition (R4-1), so it is no basis'}
+        ledger: ['ellington-new-hog#86']
+  door:
+    says: the central door in the arched front, across the moat; the middle stoke hole is in its bricking
+    source: {status: printed, page: p.114, printed: having front entry to the ware platform (Figs 4-96 and 97), findings: [
+        g3-15], ledger: [ellington-new-hog#187]}
+    kind: opening
+    role: {status: printed, page: p.114, figure: Fig 4-97, printed: DOOR, value: door, ledger: ['ellington-new-hog#55']}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.114, figure: 'Figs 4-97, 4-103', drawn: 'the
+          DOOR drawn in the arched front, the firebox''s front wall across the moat, which is the kiln''s front wall',
+        findings: [g3-15], ledger: ['ellington-new-hog#56', 'ellington-new-hog#149']}}
+    joins: [outside, firebox]
+    shape:
+      readings:
+      - {id: chord, taken: true, status: drawing, page: p.114, figure: Fig 4-97, drawn: its head drawn as a straight
+          chord with both top corners on the arch line, findings: [g3-15], value: rectangle, ledger: ['ellington-new-hog#63']}
+      - {id: photo, status: drawing, page: p.115, figure: Fig 4-103, drawn: a shallow segmental brick head, findings: [
+          g3-15], value: segmental-head, ledger: ['ellington-new-hog#64']}
+    width:
+      readings:
+      - {id: front-view, taken: true, status: scaled, page: p.114, figure: Fig 4-97, against: [stoke-front.width, chamber.width],
+        spread: '30.8 in between the lines'' centres, 30–32 over outer and clear lines, 30–33 from the 10'' span', findings: [
+          g3-15], faces: not-stated, least: 30 in, most: 33 in, nominal: 31 in, nominal_why: 'the curl-corrected 30.8 in
+          between the lines'' centres, which the record takes as 31 in (g3-15)', ledger: ['ellington-new-hog#58']}
+      - {id: photo, status: scaled, page: p.115, figure: Fig 4-103, against: stoke-front.width, spread: 'not to scale:
+          a perspective with lens curvature, its two stoke holes disagreeing in proportion', reading: flagged, findings: [
+          g3-15], faces: not-stated, value: 35 in, ledger: ['ellington-new-hog#59']}
+    height:
+      readings:
+      - id: jambs
+        taken: true
+        status: derived
+        reason: 'the arch''s height at the jambs of a centred door, the arch a circular segment on the 10 ft span'
+        findings: [g3-15, g3-16, n-5]
+        faces: clear
+        derive:
+          expr: sqrt((s * s / 4 + r * r) / (2 * r) * ((s * s / 4 + r * r) / (2 * r)) - w * w / 4) + r - (s * s / 4
+            + r * r) / (2 * r)
+          inputs: {s: chamber.width, r: arch.rise, w: door.width}
+          rule: the arch's height over its springing at the jambs of a centred door, the arch a circular segment on
+            the 10 ft span
+        ledger: ['ellington-new-hog#60']
+      - {id: drawn, status: scaled, page: p.114, figure: Fig 4-97, against: stoke-front.height, reason: drawn over the
+          base line at both jambs, findings: [g3-15], faces: not-stated, least: 43 in, most: 44 in, ledger: ['ellington-new-hog#61']}
+      - {id: photo, status: scaled, page: p.115, figure: Fig 4-103, against: stoke-front.height, spread: 'not to scale;
+          49 in to its head''s springing is more than the arch reaches at the jambs', reading: flagged, findings: [g3-15],
+        faces: not-stated, value: 49 in, ledger: ['ellington-new-hog#62']}
+    count: {status: drawing, page: p.114, figure: Fig 4-97, drawn: one door in the arched front, value: 1, ledger: ['ellington-new-hog#57']}
+    z_point: {status: drawing, page: p.114, figure: Fig 4-97, drawn: its height runs from the base line up under the
+        arch, value: foot, ledger: [ellington-new-hog#175]}
+    y: {from: centre-line, by: {status: scaled, page: p.114, figure: Fig 4-97, against: centre-line, spread: 'centred
+          under the crown within about 2 in, the base line''s sag taken out', findings: [g3-15], value: 0 in, ledger: [
+          'ellington-new-hog#65']}}
+    z: {from: floor-0, by: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'the door''s bottom line, the base
+          line the arch springs from', value: 0 in, ledger: ['ellington-new-hog#66']}}
+    closure: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the middle STOKE box drawn in the door's bricking,
+      findings: [g3-15], value: bricked, ledger: ['ellington-new-hog#67']}
+    field_sources: {"joins": {"status": "printed", "page": "p.114", "printed": "having front entry to the ware platform (Figs 4-96 and 97)", "ledger": ["ellington-new-hog#219"]}}
+  stoke-front:
+    says: the two front stoke holes in the arched front, left of the door and at the right (half cut off), each over
+      its air hole
+    source: {status: drawing, page: p.114, figure: 'Figs 4-97, 4-103', drawn: 'three STOKE boxes, the third half cut
+        off, the middle one in the door; the photo shows a mouth each side of the conveyor', findings: [g3-17], ledger: [
+        'ellington-new-hog#30']}
+    kind: opening
+    role: {status: printed, page: p.114, figure: Fig 4-97, printed: STOKE, value: stoke-hole, ledger: ['ellington-new-hog#27']}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: drawn in the arched
+          front either side of the door, ledger: ['ellington-new-hog#212']}}
+    joins: [outside, firebox]
+    shape: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the STOKE boxes drawn as rectangles, value: rectangle,
+      ledger: ['ellington-new-hog#31']}
+    width: {status: printed, page: p.114, figure: Fig 4-97, printed: 13.5", faces: not-stated, value: 13.5 in, ledger: [
+        'ellington-new-hog#28']}
+    height: {status: printed, page: p.114, figure: Fig 4-97, printed: 16", faces: not-stated, value: 16 in, ledger: [
+        'ellington-new-hog#29']}
+    count: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'one left of the door and a third, half cut off, at
+        the right', findings: [g3-17], value: 2, ledger: [ellington-new-hog#176]}
+    z_point: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'the readings place the STOKE boxes'' bottom line,
+        their sill', findings: [g3-11], value: foot, ledger: [ellington-new-hog#178]}
+    y:
+      from: centre-line
+      by:
+        not_given: {kind: not-printed, says: either side of the door; their places across the front aren't printed}
+        ledger: ['ellington-new-hog#33']
+    z:
+      from: floor-0
+      by:
+        readings:
+        - {id: fig-4-97, taken: true, status: scaled, page: p.114, figure: 'Figs 4-97, 4-103', against: stoke-front.height,
+          spread: '2.75–3.0 in between the lines'' centres, about 2 in clear; the photo''s framed sill stands clear of
+            the ground', reason: 'about 3 in above the line the arch springs from, 45 in over the pit''s floor', findings: [
+            g3-11], value: 3 in, ledger: ['ellington-new-hog#34']}
+        - {id: fig-4-96, status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the front wall''s line breaks at the ground
+            line, so the opening''s foot is at the ground, 42 in over the pit''s floor (drawn 20 in tall against the
+            printed 16")', findings: [g3-11], value: 0 in, ledger: ['ellington-new-hog#35']}
+        question: sill
+    behaviour: {status: owner, owner: inputs-s3, value: covered-after-stoking, ledger: ['ellington-new-hog#53']}
+    field_sources: {"joins": {"status": "drawing", "page": "p.114", "figure": "Figs 4-97, 4-103", "drawn": "three STOKE boxes, the third half cut off, the middle one in the door; the photo shows a mouth each side of the conveyor", "ledger": ["ellington-new-hog#220"]}}
+  stoke-door:
+    says: the middle front stoke hole, in the door's bricking
+    source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'the middle STOKE box drawn inside the DOOR, as the
+        others', findings: [g3-15, g3-17], ledger: [ellington-new-hog#188]}
+    kind: opening
+    like: stoke-front
+    in: {part: door, face: bricking, source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the middle STOKE
+          box drawn inside the DOOR, findings: [g3-15], ledger: ['ellington-new-hog#32']}}
+    count: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the middle STOKE box inside the DOOR, findings: [g3-17],
+      value: 1, ledger: [ellington-new-hog#177]}
+    y: {from: centre-line, by: {status: drawing, page: p.114, figure: Fig 4-97, drawn: in the centred door, findings: [
+          g3-15], value: 0 in, ledger: [ellington-new-hog#179]}}
+    z:
+      from: floor-0
+      by:
+        readings:
+        - {id: fig-4-97, taken: true, status: scaled, page: p.114, figure: Fig 4-97, against: stoke-front.height, spread: '36–36.5
+            px at 13.2 px/in, inside the front holes'' 2.75–3.0 in', reason: the middle hole's foot over the door's bottom
+            line, findings: [g3-11], value: 2.75 in, ledger: ['ellington-new-hog#39']}
+        - {id: fig-4-96, status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the front opening drawn from the ground
+            line, as the front holes''', findings: [g3-11], value: 0 in, ledger: ['ellington-new-hog#35']}
+        question: sill
+  air-front:
+    says: an air hole under each front stoke hole, the mouth of a vertical air channel down into the firebox
+    source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'an AIR box drawn under each STOKE box, of the same
+        width', ledger: ['ellington-new-hog#45']}
+    kind: opening
+    role: {status: printed, page: p.114, figure: Fig 4-97, printed: AIR, value: air-inlet, ledger: ['ellington-new-hog#40']}
+    in: {part: firebox, face: front, source: {status: drawing, page: p.114, figure: Fig 4-97, drawn: 'drawn in the arched
+          front, under the stoke holes', ledger: ['ellington-new-hog#213']}}
+    joins: [outside, firebox]
+    shape: {status: drawing, page: p.114, figure: Fig 4-97, drawn: the AIR boxes drawn as rectangles, value: rectangle,
+      ledger: ['ellington-new-hog#44']}
+    width: {status: printed, page: 'p.114', figure: 'Figs 4-95, 4-97', printed: (3) INLET FLUE 13.5 X 9" (Fig 4-95), reason: 'the
+        arrow under the AIR box (Fig 4-97)', faces: not-stated, value: 13.5 in, ledger: ['ellington-new-hog#41']}
+    height: {status: printed, page: p.114, figure: Fig 4-97, printed: 9", faces: not-stated, value: 9 in, ledger: ['ellington-new-hog#42']}
+    count: {status: printed, page: p.114, figure: Fig 4-95, printed: (3), value: 3, ledger: ['ellington-new-hog#43']}
+    total_area:
+      status: derived
+      reason: the three air holes' clear area, the front's intake
+      derive: {expr: n * w * h, inputs: {n: air-front.count, w: air-front.width, h: air-front.height}}
+      ledger: ['ellington-new-hog#52']
+    area_is: {status: inferred, reason: 'the holes'' clear area, as their printed sizes give it', evidence: [air-front.width,
+        air-front.height], value: clear, ledger: [ellington-new-hog#180]}
+    z_point: {status: drawing, page: p.114, figure: 'Figs 4-97, 4-103', drawn: 'the AIR boxes hang below the line the
+        arch springs from; the photo shows a dark slot at the ground under the stoke hole, the top of its air hole',
+      value: head, ledger: [ellington-new-hog#181]}
+    y:
+      from: centre-line
+      by:
+        not_given: {kind: not-printed, says: 'one under each stoke hole, whose places aren''t printed'}
+    z: {from: floor-0, by: {status: drawing, page: p.114, figure: 'Figs 4-97, 4-103', drawn: their tops at the line the
+          arch springs from, value: 0 in, ledger: ['ellington-new-hog#46']}}
+    behaviour: {status: assumed, owner: inputs-s3-air, reason: 'the firebox''s air comes in by them, the separate air
+        inlets built for it, the stoke holes being covered after each stoking (the owner, 11-17-26-inputs.md §3); the
+        book doesn''t say whether they are shut at any stage', value: open-while-firing, ledger: ['ellington-new-hog#54']}
+    field_sources: {"joins": {"status": "drawing", "page": "p.114", "figure": "Fig 4-97", "drawn": "an AIR box drawn under each STOKE box, of the same width", "ledger": ["ellington-new-hog#221"]}}
+  air-channels:
+    says: three vertical air channels between brick piers in the firebox's front wall, each from its air hole down
+      into the firebox
+    source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-99', drawn: 'drawn as notches in the firebox''s front
+        wall (Fig 4-95), the dug-out firebox''s vertical air channels (Fig 4-99), bringing the air down to the pit''s
+        floor', findings: [g3-20], ledger: ['ellington-new-hog#51']}
+    kind: flue
+    form: {status: drawing, page: p.114, figure: Fig 4-99, drawn: 'channels down the firebox''s front wall between brick
+        piers', value: duct, ledger: ['ellington-new-hog#47']}
+    joins: [air-front, firebox]
+    axis: {status: drawing, page: p.114, figure: Fig 4-99, drawn: vertical air channels, value: z, ledger: [ellington-new-hog#182]}
+    count: {status: printed, page: p.114, figure: Fig 4-95, printed: (3) INLET FLUE, value: 3, ledger: ['ellington-new-hog#48']}
+    width: {status: printed, page: p.114, figure: Fig 4-95, printed: 13.5 X 9", faces: not-stated, reason: across the
+        front, value: 13.5 in, ledger: ['ellington-new-hog#49']}
+    depth: {status: printed, page: p.114, figure: Fig 4-95, printed: 13.5 X 9", faces: not-stated, reason: the 9 in runs
+        front to back in the plan, value: 9 in, ledger: ['ellington-new-hog#50']}
+    z_floor: {from: pit-floor, source: {status: drawing, page: p.114, figure: Fig 4-99, drawn: 'the channels bring the
+          air down to the pit''s floor', ledger: [ellington-new-hog#193]}}
+    field_sources: {"joins": {"status": "drawing", "page": "p.114", "figure": "Figs 4-95, 4-99", "drawn": "drawn as notches in the firebox's front wall (Fig 4-95), the dug-out firebox's vertical air channels (Fig 4-99), bringing the air down to the pit's floor", "ledger": ["ellington-new-hog#222"]}}
+  side-r-lower:
+    says: the right flank's lower row of six side stoke holes, which serve for salting the back too
+    source: {status: printed, page: p.114, figure: 'Figs 4-96, 4-102', printed: 'The side stokes make the extended length
+        of the new hog feasible, and also add the ability to salt the back portion of the ware stacking', findings: [
+        g3-12, g3-13, g3-18], ledger: ['ellington-new-hog#130']}
+    kind: opening
+    role: {status: printed, page: p.114, figure: Fig 4-96, printed: SIDE STOKE HOLES, value: stoke-hole, ledger: ['ellington-new-hog#99']}
+    also: [salt-port]
+    in: {part: arch, face: flank-right, source: {status: drawing, page: p.114, figure: 'Figs 4-96, 4-102', drawn: 'under
+          an arch springing from the floor the side wall is 0 in tall, so each hole goes through the arch''s flank at its
+          height', findings: [g3-18], ledger: ['ellington-new-hog#87']}}
+    joins: [outside, chamber]
+    shape: {status: drawing, page: p.114, figure: Fig 4-96, drawn: drawn as upright rectangles, value: rectangle, ledger: [
+        'ellington-new-hog#129']}
+    width:
+      readings:
+      - {id: brick, taken: true, status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: 'between
+          3.7–4.1 in inside the drawn lines and 5.3–5.8 in between their centres, at 4.34 px/in: a brick on edge', faces: clear,
+        value: 4.5 in, ledger: ['ellington-new-hog#123']}
+      - {id: centres, status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, reason: 'between the outlines''
+          centre-lines, which an opening''s clear size doesn''t run between', findings: [g3-13], faces: not-stated, least: 5
+          in, most: 5.5 in, ledger: ['ellington-new-hog#124']}
+      - {id: clear, status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, reason: inside the drawn lines,
+        faces: clear, least: 3.7 in, most: 4.1 in, ledger: ['ellington-new-hog#125']}
+    height:
+      readings:
+      - {id: brick, taken: true, status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: '7.2–8.3
+          in between the outline''s centre-lines at 4.45–4.6 px/in, scaled plumb on the side elevation', faces: clear, value: 7.5
+          in, ledger: ['ellington-new-hog#126']}
+      - {id: centres, status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, reason: 'between the outlines''
+          centre-lines, plumb on the elevation', findings: [g3-13], faces: not-stated, least: 7.5 in, most: 8 in, ledger: [
+          'ellington-new-hog#127']}
+    count: {status: drawing, page: p.114, figure: Fig 4-96, drawn: six drawn in the row, findings: [g3-12], value: 6, ledger: [
+        'ellington-new-hog#100']}
+    z_point: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the holes'' centres read over the floor line drawn
+        under each', findings: [g3-13], value: centre, ledger: ['ellington-new-hog#122']}
+    y:
+      not_given: {kind: not-printed, says: 'through the arch''s right flank at each hole''s height; their place across
+          the kiln isn''t printed'}
+      source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: the row drawn on the right flank of the side view}
+    pattern:
+      type: row
+      axis: x
+      first: {from: pit-wall, by: {status: scaled, page: p.114, figure: Fig 4-96, against: taper-end, spread: '45–52 in
+            over the 4'', 18'', 24'' and 3.5'' scales', findings: [g3-12], value: 49 in, measured: level, ledger: ['ellington-new-hog#103']}}
+      pitch:
+        readings:
+        - {id: printed, taken: true, status: printed, page: p.114, figure: Fig 4-96, printed: SIDE STOKE HOLES spaced
+            every 27", findings: [g3-12], faces: not-stated, measured: level, value: 27 in, note: "the book doesn't say
+              whether the 27 in runs between the holes' centres or is the clear gap between them; drawn about 32 in apart
+              (30–34), it fits 27 in clear plus a hole", ledger: ['ellington-new-hog#101']}
+        - {id: drawn, status: scaled, page: p.114, figure: Fig 4-96, against: taper-end, spread: 'the columns drawn 49,
+            82, 114, 147–148, 181 and 209–210 in from the pit''s back wall on the 18 ft scale', findings: [g3-12], faces: centres,
+          measured: level,
+          least: 30 in, most: 34 in, ledger: ['ellington-new-hog#102']}
+        question: side-spacing
+    members:
+    - {n: 1, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+            within ½ in, findings: [g3-13], value: 13 in, ledger: ['ellington-new-hog#109']}}}
+    - {n: 2, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+            within ½ in, findings: [g3-13], value: 13 in, ledger: ['ellington-new-hog#110']}}}
+    - {n: 3, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, findings: [g3-13],
+          least: 10.5 in, most: 11 in, ledger: ['ellington-new-hog#111']}}}
+    - {n: 4, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+            within ½ in, findings: [g3-13], value: 11 in, ledger: ['ellington-new-hog#112']}}}
+    - {n: 5, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, findings: [g3-13],
+          least: 8 in, most: 8.5 in, ledger: ['ellington-new-hog#113']}}}
+    - {n: 6, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+            within ½ in, findings: [g3-13], value: 8 in, ledger: ['ellington-new-hog#114']}}}
+    behaviour: {status: owner, owner: inputs-s3, value: covered-after-stoking, ledger: ['ellington-new-hog#131']}
+    field_sources: {"joins": {"status": "printed", "page": "p.114", "figure": "Figs 4-96, 4-102", "printed": "The side stokes make the extended length of the new hog feasible, and also add the ability to salt the back portion of the ware stacking", "ledger": ["ellington-new-hog#223"]}}
+  side-r-upper:
+    says: the right flank's upper row of six side stoke holes, over the lower row's columns; its last under the taper's
+      falling crown
+    source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'a second row of six over the lower row''s columns,
+        each hole''s height read over the floor drawn under it (g3-13)', findings: [g3-12, g3-13], ledger: ['ellington-new-hog#98',
+        'ellington-new-hog#121']}
+    kind: opening
+    like: side-r-lower
+    y:
+      not_given: {kind: not-printed, says: 'through the arch''s right flank, higher up; their place across the kiln
+          isn''t printed'}
+      source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: the upper row drawn on the right flank of the side
+          view}
+    members:
+    - {n: 1, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+            within ½ in, findings: [g3-13], value: 34 in, ledger: ['ellington-new-hog#115']}}}
+    - {n: 2, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+            within ½ in, findings: [g3-13], value: 34 in, ledger: ['ellington-new-hog#116']}}}
+    - {n: 3, z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers
+            within ½ in, findings: [g3-13], value: 32 in, ledger: ['ellington-new-hog#117']}}}
+    - n: 4
+      height: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, reason: 'the back three upper holes are
+          drawn 5–5½ in tall', findings: [g3-13], faces: not-stated, least: 5 in, most: 5.5 in, ledger: ['ellington-new-hog#128']}
+      z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, findings: [g3-13], least: 29.5
+            in, most: 30 in, ledger: ['ellington-new-hog#118']}}
+    - n: 5
+      height: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, reason: 'the fifth, drawn as short as
+          the fourth', findings: [g3-13], faces: not-stated, least: 5 in, most: 5.5 in, ledger: ['ellington-new-hog#128']}
+      z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, spread: both readers within
+            ½ in, findings: [g3-13], value: 25.5 in, ledger: ['ellington-new-hog#119']}}
+    - n: 6
+      height: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, reason: 'the last, under the taper''s
+          falling crown', findings: [g3-13], faces: not-stated, least: 5 in, most: 5.5 in, ledger: ['ellington-new-hog#128']}
+      z: {from: floor-0, by: {status: scaled, page: p.114, figure: Fig 4-96, against: pit-floor, findings: [g3-9, g3-13],
+          least: 22.5 in, most: 23 in, ledger: ['ellington-new-hog#120']}}
+  side-left:
+    says: the left flank's two rows of side stoke holes, mirroring the right's
+    source: {status: drawing, page: p.115, figure: Fig 4-104, drawn: 'slits of daylight through both flanks, two rows
+        on each, the rows mirroring each other (left: three lower and one upper visible)', findings: [g3-14], ledger: [
+        'ellington-new-hog#132']}
+    kind: opening
+    role: {status: drawing, page: p.115, figure: Fig 4-104, drawn: the right's rows mirrored, value: stoke-hole, ledger: [ellington-new-hog#183]}
+    in: {part: arch, face: flank-left, source: {status: drawing, page: p.115, figure: Fig 4-104, drawn: daylight through
+          the left flank, findings: [g3-14], ledger: ['ellington-new-hog#214']}}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-scalable, says: 'a photo from inside, its slits'' shapes not read', page: p.115, figure: Fig
+          4-104}
+      ledger: ['ellington-new-hog#134']
+    width:
+      not_given: {kind: not-scalable, says: 'the left flank''s slits aren''t sized', page: p.115, figure: Fig 4-104}
+      ledger: ['ellington-new-hog#134']
+    height:
+      not_given: {kind: not-scalable, says: 'a photo from inside with no scale for them', page: p.115, figure: Fig 4-104}
+      ledger: ['ellington-new-hog#134']
+    count:
+      not_given: {kind: not-scalable, says: 'a photo from inside: three lower and one upper visible; the left''s count
+          and places can''t be counted', page: p.115, figure: Fig 4-104}
+      ledger: ['ellington-new-hog#133']
+    x:
+      not_given: {kind: not-scalable, says: the left's places along the flank can't be counted}
+      source: {status: drawing, page: p.115, figure: Fig 4-104, drawn: 'the slits seen from inside, not countable'}
+    behaviour: {status: owner, owner: inputs-s3, value: covered-after-stoking, ledger: ['ellington-new-hog#131']}
+    field_sources: {"joins": {"status": "drawing", "page": "p.115", "figure": "Fig 4-104", "drawn": "slits of daylight through both flanks, two rows on each, the rows mirroring each other (left: three lower and one upper visible)", "ledger": ["ellington-new-hog#224"]}}
+  throat:
+    says: the neck from the taper's 4 ft end into the chimney, under the lowered roof
+    source: {status: printed, page: p.114, figure: 'Figs 4-95, 4-96', printed: 3' W, findings: [g3-12], ledger: [ellington-new-hog#189]}
+    kind: flue
+    form: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96', drawn: 'the narrow neck between the chamber and the
+        chimney, under the roof''s step', findings: [g3-12], value: throat, ledger: ['ellington-new-hog#135']}
+    joins: [chamber, chimney]
+    width: {status: printed, page: p.114, figure: Fig 4-95, printed: 3' W, reading: uncertain, faces: not-stated, value: 3
+        ft, ledger: ['ellington-new-hog#16']}
+    height:
+      readings:
+      - {id: taper-end, taken: true, status: scaled, page: p.114, figure: Fig 4-96, against: [pit-floor, chimney.z_top],
+        faces: inside, reason: 'the roof over the neck, 105 px over the floor line, if the 29" h is the taper end''s',
+        findings: [g3-8], least: 23.4 in, most: 24.1 in, ledger: ['ellington-new-hog#136']}
+      - {id: neck, status: printed, page: p.114, figure: Fig 4-96, printed: 29" h, faces: inside, reason: 'if the label
+          is the neck''s, which is then drawn 24 % low', findings: [g3-8], value: 29 in, ledger: ['ellington-new-hog#137']}
+      question: crown-29
+    length:
+      status: derived
+      reason: from the roof's step to the chimney, about 2 ft as drawn
+      derive: {expr: c - e, inputs: {c: chimney-front, e: taper-end}}
+      ledger: ['ellington-new-hog#17']
+    x_from: {from: taper-end, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the neck starts at the
+          roof''s step down', findings: [g3-12], ledger: [ellington-new-hog#195]}}
+    x_to: {from: chimney-front, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: and runs to the chimney, ledger: [ellington-new-hog#195]}}
+    z_floor: {from: floor-0, source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'on the ware floor, taken
+          level', findings: [g3-19], ledger: [ellington-new-hog#192]}}
+    field_sources: {"joins": {"status": "printed", "page": "p.114", "figure": "Figs 4-95, 4-96", "printed": "3' W", "ledger": ["ellington-new-hog#225"]}}
+  chimney:
+    says: the chimney at the end of the neck, 14 ft inside
+    source: {status: printed, page: p.114, figure: Fig 4-96, printed: CHIMNEY 14'h, ledger: [ellington-new-hog#190]}
+    kind: chimney
+    rises_from: throat
+    stands: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96', drawn: at the end of the neck, value: neck-end,
+      ledger: ['ellington-new-hog#139']}
+    x_centre:
+      from: chimney-front
+      by:
+        not_given: {kind: not-scalable, says: the plan isn't to one scale; its depth isn't printed}
+        ledger: ['ellington-new-hog#142']
+    y_centre:
+      not_given: {kind: not-printed, says: its place across the back isn't printed}
+      source: {status: drawing, page: p.114, figure: Fig 4-95, drawn: 'the chimney drawn at the neck''s end, not dimensioned
+          across'}
+    z_foot: {from: floor-0, by: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'drawn standing on the ground
+          line at the back', findings: [g3-19], value: 0 in, ledger: ['ellington-new-hog#140']}}
+    z_top: {from: floor-0, by: {status: printed, page: p.114, figure: Fig 4-96, printed: CHIMNEY 14'h, reason: 'Fig 4-96''s
+          inside dimensions; drawn 722 px from the floor at the chimney, 13.5–14 ft at 4.34–4.45 px/in', value: 14 ft, measured: plumb,
+        ledger: ['ellington-new-hog#138']}}
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-printed, says: 'the plan''s label, if it is the section, gives no level'}
+          source: {status: drawing, page: p.114, figure: Fig 4-95, drawn: the chimney's label on the plan}
+        shape:
+          not_given: {kind: illegible, says: 'a label read as 4''5" 3'' (unclear)'}
+        width:
+          not_given: {kind: illegible, says: 'a label read as 4''5" 3'' (unclear)', page: p.114, figure: Fig 4-95}
+          ledger: ['ellington-new-hog#141']
+        depth:
+          not_given: {kind: illegible, says: 'the plan''s label can''t be read', page: p.114, figure: Fig 4-95}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's walls aren't dimensioned}
+          source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: the chimney drawn in outline}
+        z_to:
+          not_given: {kind: not-printed, says: its walls' top isn't dimensioned}
+          source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the chimney''s outline up to 14''h'}
+        not_given: {kind: not-printed, says: the chimney's walls aren't sized}
+  fuel:
+    source: {status: printed, page: p.114, printed: The side stokes make the extended length of the new hog feasible,
+      ledger: ['ellington-new-hog#151']}
+    kind: fuel
+    fuel: {status: inferred, reason: 'pp.113–115 name no fuel (the blind reading B4-40): the kiln is stoked through STOKE
+        and SIDE STOKE HOLES (Figs 4-96, 4-97), a groundhog', evidence: [stoke-front.role, side-r-lower.role], value: wood,
+      ledger: ['ellington-new-hog#150']}
+    burns_in: [firebox, chamber]
+    species:
+      not_given: {kind: not-printed, says: 'the book names none; the pine slabs the record took are research (his Hart
+          Square groundhog), not a rule this kiln meets'}
+      ledger: ['ellington-new-hog#152']
+    library:
+      not_given: {kind: not-printed, says: 'the wood''s moisture, heating value and composition, which nobody states
+          for this kiln, come from the engine''s library entry for its wood, never copied into the design; its species
+          isn''t named'}
+      ledger: ['ellington-new-hog#153', 'ellington-new-hog#154', 'ellington-new-hog#155', 'ellington-new-hog#156',
+        'ellington-new-hog#157', 'ellington-new-hog#158']
+firing:
+  draft:
+    kinds: [cross]
+    source: {status: printed, page: p.113, printed: Cross-draft kilns, reason: 'p.113''s running head (the blind reading
+        B4-41); a groundhog from the front firebox along the chamber to the chimney at the back', ledger: ['ellington-new-hog#163']}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.113–115 give no atmosphere for this kiln}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: assumed, rule: {key: p128-salt, meets: 'the kiln is salted: its side stokes "add the ability to salt the back portion of the ware stacking" (p.114; Fig 4-102, side stoke and salt ports)', on: [firing.additions.salt]}, reason: 'not printed for this kiln; Olsen''s salting rule gives
+          the top temperature a salt kiln is salted at', least: '9', most: '10', basis: type-range, series: not-stated,
+        ledger: ['ellington-new-hog#160']}
+  settings:
+    ware:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: the ware and its shelves aren't weighed in the book}
+        ledger: ['ellington-new-hog#159']
+  additions:
+    salt:
+      what: {status: printed, page: p.114, figure: Fig 4-102, printed: to salt the back portion of the ware stacking, value: salt,
+        ledger: ['ellington-new-hog#161']}
+      through: [side-r-lower, side-r-upper, side-left]
+      says: the back portion of the ware stacking salted through the side stoke holes
+      source: {status: printed, page: p.114, printed: and also add the ability to salt the back portion of the ware stacking,
+        ledger: ['ellington-new-hog#162']}
+  observations:
+    side-stokes:
+      about: [side-r-lower, side-r-upper, side-left, chamber]
+      says: {status: printed, page: p.114, printed: 'The side stokes make the extended length of the new hog feasible,
+          and also add the ability to salt the back portion of the ware stacking', value: 'The side stokes make the extended
+          length of the new hog feasible, and also add the ability to salt the back portion of the ware stacking', ledger: [
+          'ellington-new-hog#164']}
+questions:
+  crown-29:
+    ask: 'In Fig 4-96 (p.114), is "29" h" the height at the end of the tapering section, or under the neck''s lowered
+      roof?'
+    read: 'zoom 6, column profiles: the label spans past the chimney''s front wall line, with no leader; the roof steps
+      down there'
+    chooses: ['variant:label-neck', 'arch.stations.taper-end.z_crown.by#taper-end', 'arch.stations.taper-end.z_crown.by#neck',
+      'throat.height#taper-end', 'throat.height#neck']
+    meanwhile: 'the taper end''s 29 in printed, the neck''s roof scaled 23½–24 in; either way the 4 ft end''s crown is
+      about 29–30 in'
+    record: the owner's copy, oq-18
+    findings: [g3-8]
+  side-spacing:
+    ask: 'Fig 4-96 prints the side stoke holes "spaced every 27"" but draws them about 32 in apart (30–34). Which is
+      built?'
+    read: zoom 6, row scans, both readers within 1–2 in on every column
+    chooses: ['variant:drawn-spacing', 'side-r-lower.pattern.pitch#printed', 'side-r-lower.pattern.pitch#drawn']
+    meanwhile: the printed 27 in from the first column's drawn 49 in; the drawn places in the variant
+    record: the owner's copy, oq-86
+    findings: [g3-12]
+  floor-rise:
+    ask: 'In Fig 4-96 (p.114), is the ware floor meant to rise about 1½ ft from the firebox pit to the chimney, or only
+      by its two small steps, or is the drawn slope the sketch''s tilt, given that the pit floor slopes as much?'
+    meanwhile: 'the floor level, the side holes'' heights over the floor drawn under each'
+    record: the owner's copy, oq-87
+    findings: [g3-19, g3-13]
+  sill:
+    ask: 'The three front stoke holes'' sill (p.114): Fig 4-97 draws the STOKE boxes about 3 in above the base line;
+      Fig 4-96 draws the front opening from the ground line. Which is built?'
+    chooses: ['stoke-front.z.by#fig-4-97', 'stoke-front.z.by#fig-4-96']
+    meanwhile: 'Fig 4-97''s 3 in (45 in over the pit''s floor), as the record takes it; both readings are the book''s'
+    record: the owner's copy, oq-88
+    findings: [g3-11, g3-10]
+gaps:
+- what: a grate
+  kind: none-drawn
+  says: none drawn; the firebox is floor-fired, the air coming in over its floor from the vertical channels
+  source: {status: drawing, page: p.114, figure: 'Figs 4-96, 4-99', drawn: 'no grate drawn in the pit, the channels
+      bringing the air down to its floor', ledger: ['ellington-new-hog#25']}
+- what: exit flues apart from the neck
+  role: exit-flue
+  kind: none-drawn
+  says: the chamber narrows through the neck into the chimney
+  source: {status: drawing, page: p.114, figure: 'Figs 4-95, 4-96', drawn: 'the neck the only way into the chimney',
+    ledger: ['ellington-new-hog#143']}
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: none drawn in the front or side views
+  source: {status: drawing, page: p.114, figure: 'Figs 4-96, 4-97', drawn: no spy hole in the front or side views,
+    ledger: ['ellington-new-hog#144']}
+- what: the firing's stages and time, and the wood and salt per firing
+  kind: not-printed
+  source: {status: inferred, page: pp.113–115, evidence: ['ellington-new-hog#166', 'ellington-new-hog#167',
+      'ellington-new-hog#168'], reason: the pages print none of them, ledger: ['ellington-new-hog#166', 'ellington-new-hog#167',
+      'ellington-new-hog#168']}
+not_modelled:
+- fact: the front stoke holes' sill 45 in over the pit's floor, their tops 61 in over it and 19 in over the ware floor
+  why: 'worked out from the sill''s reading over the ware floor and the pit''s 3.5 ft depth; no field holds a height
+    over a second datum'
+  limit: none
+  source: {status: drawing, page: p.114, figure: 'Figs 4-96, 4-97', drawn: 'the STOKE boxes about 3 in over the base
+      line, the pit 3.5'' deep', findings: [g3-11], ledger: ['ellington-new-hog#36', 'ellington-new-hog#37', 'ellington-new-hog#38']}
+- fact: the roller conveyor bridging the firebox moat for loading (p.114, Figs 4-103, 4-104)
+  why: loading gear, not a part of the kiln
+  limit: none
+  source: {status: printed, page: p.114, figure: 'Figs 4-103, 4-104', printed: Notice the roller conveyor to bridge the
+      firebox moat, ledger: ['ellington-new-hog#68']}
+- fact: 'the narrow end''s rise, 0.6–0.65 of its span, drawn on Fig 4-101'
+  why: 'the station''s printed 29 in crown over its 4 ft span holds it (60 %, inside the drawn 60–65 %): a share of the
+    span is worked from the two, as a derivation would carry it, so it has no field of its own'
+  limit: none
+  source: {status: drawing, page: p.115, figure: Fig 4-101, drawn: 'the narrow end''s ring over its timber form', findings: [
+      g3-8], ledger: ['ellington-new-hog#82']}
+- fact: 'a circular arch springing from the floor rises at most half its span, 24 in on 4 ft, so the 29 in crown isn''t
+    one (the record''s note for the engine, g3-8)'
+  why: a note on the geometry, not a value of the kiln; the taper end's crown and its pointed profile carry it
+  limit: none
+  source: {status: drawing, page: p.115, figure: Fig 4-101, drawn: the pointed ring at the narrow end, findings: [g3-8],
+    ledger: ['ellington-new-hog#83']}
+- fact: 'the arch''s section between the taper''s start (a circular segment) and its end (a pointed ring)'
+  why: 'a roof station''s fields run straight between stations, and a profile''s name can''t: the shape between two
+    stations of different names is undefined; only the ends are drawn'
+  limit: format
+  probe: docs/reviews/2026-11-18-designs/ledgers/p3/ellington-new-hog/snippets/e4-profile-between-stations.yaml
+  source: {status: drawing, page: p.115, figure: Fig 4-101, drawn: 'the taper''s brickwork, not measured', findings: [
+      g3-8], ledger: ['ellington-new-hog#84']}
+- fact: 'the ware floor drawn rising about 1½ ft, 17½ in to the taper''s end and 19 in to the chimney''s back wall,
+    with two steps of about 3 in at about 87 and 152 in from the pit''s back wall, its line sloping 3–4° as the pit''s
+    own (Fig 4-96, drawn, not printed)'
+  why: 'the record keeps it for the owner''s copy (g3-19, oq-87): the pit''s floor line slopes as much, so the drawn
+    rise may be the sketch''s tilt; the floor is entered level until then'
+  limit: none
+  source: {status: drawing, page: p.114, figure: Fig 4-96, drawn: 'the floor line rising to the chimney with two small
+      steps', findings: [g3-19], ledger: ['ellington-new-hog#90', 'ellington-new-hog#91', 'ellington-new-hog#92', 'ellington-new-hog#93',
+      'ellington-new-hog#94', 'ellington-new-hog#95', 'ellington-new-hog#96']}

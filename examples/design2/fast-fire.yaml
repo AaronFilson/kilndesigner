@@ -1,0 +1,1418 @@
+# Olsen's fast-fire wood downdraft kiln (Olsen, The Kiln Book, 4th ed., pp.139–143, 199, 204, 309), in
+# the design format of ADR 0018. Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c2/fast-fire.tsv: each value cites its row. The book's firings are named (runs): p.139's
+# 3½ h, p.143's 3½–4 h, the p.309 log and the 6000 ft studio firing. Comments are pointers only; the
+# record is the data.
+schema: 2
+name: Olsen fast-fire wood kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.139–143, 199, 204, 309
+  figures: [Fig 5-35, Fig 5-36, Fig 5-37, Fig 5-38, Fig 5-39, Fig 5-40, Fig 5-43, Fig 5-44, Fig 5-46, Fig 5-47,
+    Fig 8-13, Table A-1]
+  kiln: fast-fire
+  is: type
+  built: {status: printed, page: 'pp.139–145', printed: 'The illustrated Olsen fast-fire wood kiln, built with IFB, is
+      an example of a finely tuned downdraft kiln', value: "Olsen's design, built and fired at many workshops; a logged
+      firing on p.309", ledger: [fast-fire#152]}
+frame:
+  origin: On the chamber's centre line (y = 0), at its front inside face, the bricked door's inner face (x = 0), at
+    the floor's top, the shelves spanning the firebox channels (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The door''s end, FRONT in Figs 5-35, 5-36 and 5-39: the two fireboxes under the floor are stoked from the
+    sides, so nothing is fired from an end; the gas leaves by the exit flue in the back wall.'
+  front_is: loading-end
+  book_names:
+  - book: FRONT (Figs 5-35, 5-36, 5-39)
+    frame: 'front: the door''s end'
+    source: {status: printed, page: 'pp.139–140', figure: 'Figs 5-35, 5-36, 5-39', printed: FRONT, ledger: [fast-fire#353]}
+sources:
+  f535-d: {status: drawing, page: p.139, figure: Fig 5-35, drawn: 'the cut-away view: the chamber''s box under its arch,
+      the door laid in rowlock across the front, the shelves set on the rowlock rows'}
+  f535-door: {status: printed, page: p.139, figure: Fig 5-35, printed: DOOR LAID IN ROWLOCK}
+  f536-exit: {status: printed, page: p.139, figure: Fig 5-36, printed: EXIT FLUE 9" X 7½"}
+  f536-chimney: {status: printed, page: p.139, figure: Fig 5-36, printed: CHIMNEY 9" X 9" X 14'}
+  f537-chimney: {status: printed, page: p.140, figure: Fig 5-37, printed: 9" x 9" x 14' TALL}
+  f537-d: {status: drawing, page: p.140, figure: Fig 5-37, drawn: 'the firebox foundation in plan: the two channels side by
+      side in an S, each open at one end, one brick between them, the chimney platform behind'}
+  f539-inlets: {status: printed, page: p.140, figure: Fig 5-39, printed: CHAMBER INLET FLUES 4½" x 13½"}
+  f539-firebrick: {status: printed, page: p.140, figure: Fig 5-39, printed: LOW DUTY FIREBRICK 90 required}
+  f539-grate: {status: printed, page: p.140, figure: Fig 5-39, printed: FIREBOX GRATE 24-27" LONG 12-13" WIDE 7-8" TALL}
+  f539-d: {status: drawing, page: p.140, figure: Fig 5-39, drawn: 'the firebox section of straight bricks in five courses,
+      the pull-out grate on its legs, the inlet flues at the channels'' ends'}
+  f813-bars: {status: printed, page: p.204, figure: Fig 8-13, printed: ¾" ROD 1½" ON CENTRE}
+  f813-d: {status: drawing, page: p.204, figure: Fig 8-13, drawn: 'a firebox channel with its inlet flue at one end, and
+      the welded grate on its legs, the rods drawn end-on along its 24"'}
+  p140-ifb: {status: printed, page: p.140, printed: The actual kiln chamber and arch are laid with 2300°F (1260°C)
+      insulation firebricks 4½in. (11.5cm) thick}
+  p141-tophole: {status: printed, page: p.141, printed: 'an empty hole, about 2½ x 2½in. (6.3 x 6.3cm), is left open at
+      the top center of the door'}
+  p141-bagwall: {status: printed, page: p.141, printed: On the kiln floor a row of rowlock bricks from back to front along
+      the edge of the inlet flues on each side of the channel become the bagwall and supports for the first shelf}
+  p142-stoking: {status: printed, page: p.142, printed: After an hour or so the fireboxes will take only four to six
+      kindling-size pieces roughly every three minutes.}
+  p142-gas: {status: printed, page: p.142, printed: Gas ports can be built into the side walls at floor level using
+      removable bricks. Gas ports should be 4½ x 4½in. (11.5 x 11.5cm).}
+  p140-span: {status: printed, page: p.140, printed: To span the firebox channels kiln shelves can be used}
+  p143-critical: {status: printed, page: p.143, printed: 'Critical temperatures are around 1100°F (590°C) and 1994°F
+      (1090°C), where care must be taken not to choke the kiln.'}
+  p204-boxes: {status: printed, page: p.204, printed: The fast-fire kiln uses two fireboxes of equal size directly under
+      the kiln chamber.}
+  t-a1: {status: printed, page: p.309, figure: Table A-1, printed: 'Table A-1: Fast-fire wood firing schedule.'}
+answers:
+  open-firing: {record: 11-17-26-inputs.md §3, date: 2026-11-18, words: The fast-fire's firebox mouths stay open while
+      firing}
+  five-courses: {record: olsen-kilns.md lines 398-400, date: 2026-10-29, words: 'the user reads Fig 5-39 as five courses, a
+      sixth at altitude', kind: answer, about: [firebox-floor.at.by, 'firebox-front.walls.all.layers[0].courses']}
+  upper-exit-label: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (fast-fire, P5-c2a-18, oq-23)',
+    date: 2026-11-29, words: '13½" x 7½", sizing the upper exit above the first shelf'}
+  p77-fireboxes: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-29.yaml (fast-fire, P5-c2a-09)',
+    date: 2026-11-29, words: 'Principals are just that, design principals. The actual measurements are what the design system needs.'}
+rules:
+  p51-rise:
+    page: 'p.25, p.51'
+    words: 'for a 4½in. (11.5cm) thick arch with a rise of 1½in. [per foot of span] (p.25); Because a standard featheredge can be used as the skewback, the minimum rise for an arch is usually 1½in. (3.8cm) per foot of span. (p.51)'
+    condition: 'a 4½ in arch on standard featheredge skewbacks, p.25''s standard assembly'
+  p26-ifb:
+    page: 'p.26'
+    figure: 'Table 1-3'
+    words: 'Insulating firebrick is classified by temperature and number (Table 1-3) [p.25]; Table 1-3: 2300 °F, 1260 °C, group 23'
+    condition: 'an insulating firebrick rated 2300 °F'
+  smithfield:
+    page: 'masonry-materials.md §2.2 [M9]'
+    words: 'Alsey Smithfield Unbranded, dry press (rev. 13 Aug 2012) | Medium duty; also certified to low duty'
+    condition: 'a low-duty firebrick wanted from the library'
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...]; With no place printed, from FAO UBET''s 12 % air-dried.'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month, or with no place printed from air-dried wood'
+datums:
+  floor:
+    axis: z
+    is: the floor's top, the shelves spanning the firebox channels
+    at: origin
+    source: {src: f535-d, ledger: [fast-fire#354]}
+  springline:
+    axis: z
+    is: the arch's springing on the side walls' featheredge skewbacks
+    at:
+      from: floor
+      by: {status: printed, page: p.139, figure: Fig 5-35, printed: 36"-40", least: 36 in, most: 40 in, basis: printed-range,
+        ledger: [fast-fire#53]}
+    source: {status: printed, page: p.139, figure: Fig 5-35, printed: 36"-40", ledger: [fast-fire#53]}
+  firebox-top:
+    axis: z
+    is: the fireboxes' top, the floor's underside
+    at:
+      not_given: {kind: not-printed, says: "the floor's underside: the thickness of the shelves spanning the channels isn't
+          printed"}
+    source: {src: p140-span, ledger: [fast-fire#355]}
+  firebox-floor:
+    axis: z
+    is: the fireboxes' floor, the foundation's top
+    at:
+      from: firebox-top
+      by:
+        readings:
+        - {id: five-courses, taken: true, status: printed, page: p.199, printed: The shortest height possible would be
+            12½in. (32cm), value: -12.5 in, ledger: [fast-fire#85], note: "taken on the owner's answer five-courses (Fig 5-39
+            read as five courses, olsen-kilns.md lines 398-400, 2026-10-29; P5-c2a-03)"}
+        - id: six-bricks
+          status: derived
+          derive:
+            expr: n * h / 5
+            inputs:
+              n: {value: '6', status: printed, page: p.140, printed: 6 bricks tall, ledger: [fast-fire#87]}
+              h: 'firebox-floor.at.by#five-courses'
+        - {id: fig-8-13, status: printed, page: p.204, figure: Fig 8-13, printed: 12-15", least: -15 in, most: -12 in,
+          basis: printed-range, ledger: [fast-fire#88]}
+    source: {src: f539-d, ledger: [fast-fire#361]}
+parts:
+  chamber:
+    says: the downdraft chamber, one brick of 2300 °F IFB under a 4½ in arch, its door the whole front
+    source: {status: printed, page: p.140, printed: 'illustrated uses single brick wall thickness, rowlock built-up door,
+        single-brick arch and is a 12 to 16cu.ft kiln (0.34 to 0.45m³)', ledger: [fast-fire#218]}
+    kind: chamber
+    plan: {src: f535-d, value: rectangle, ledger: [fast-fire#169]}
+    length:
+      readings:
+      - {id: channels, status: derived, faces: inside, derive: {expr: 2 * c + w, inputs: {c: firebox-front.width, w: {value: 4.5
+                in, status: drawing, page: p.140, figure: Fig 5-37, drawn: one brick between the two channels, ledger: [fast-fire#81]}}},
+        ledger: [fast-fire#56]}
+      - {id: scaled, status: scaled, page: p.139, figure: Fig 5-35, against: firing.settings.ware.shelves.length, least: 27
+          in, most: 33 in, nominal: 30 in, faces: inside, ledger: [fast-fire#55]}
+      question: depth
+    width:
+      status: derived
+      derive:
+        expr: f - 2 * t
+        inputs:
+          f: {value: 45 in, status: printed, page: p.140, figure: Fig 5-37, printed: (5 BRICKS), ledger: [fast-fire#98]}
+          t: {src: p140-ifb, value: 4.5 in, ledger: [fast-fire#59]}
+      note: "Fig 5-37's 45 in foundation less two single-brick walls (p.140); p.142's setting, 4½ + 12 + 1 + 12 + 4½ = 34
+        in, and p.204's 40½ in = 36 + 4½ agree; Fig 5-35's 27\" is the door's clear width (P5-c2a-01)"
+      faces: inside
+      ledger: [fast-fire#334]
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor, source: {src: f535-d, ledger: [fast-fire#356]}}
+      surface: {src: p140-span, value: shelves-over-channels, ledger: [fast-fire#62]}
+      below: {status: printed, page: p.204, printed: two fireboxes of equal size directly under the kiln chamber, value: [firebox-front,
+          firebox-back], ledger: [fast-fire#82]}
+      lining:
+        layers:
+        - material: {status: printed, page: p.140, figure: Fig 5-39, printed: 18" X 18" MULLITE SHELVES, value: 18 × 18 in
+              mullite shelves, ledger: [fast-fire#171]}
+          library:
+            not_given: {kind: not-printed, says: 'the library has no mullite slab; the record''s stand-in, super-duty hard
+                firebrick, rests on no rule (no grade is printed for the floor)'}
+            ledger: [fast-fire#64]
+          thickness:
+            not_given: {kind: not-printed, says: 'the shelves'' thickness isn''t printed; the record took 4½ in of brick, on
+                no rule'}
+            ledger: [fast-fire#63]
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor, source: {src: f535-d, ledger: [fast-fire#304]}}
+        z_to: {from: springline, source: {status: drawing, page: p.139, figure: Fig 5-35, drawn: the side walls up to the
+              FEATHEREDGE SKEWBACK, ledger: [fast-fire#319]}}
+        layers:
+        - material: {src: p140-ifb, value: 2300 °F insulation firebrick, ledger: [fast-fire#58]}
+          library: {status: assumed, rule: {key: p26-ifb, meets: 'the walls are 2300°F (1260°C) insulation firebricks (p.140)',
+              on: [chamber]}, value: ifb-k23, ledger: [fast-fire#167]}
+          thickness: {src: p140-ifb, value: 4.5 in, ledger: [fast-fire#59]}
+        - material: {status: printed, page: p.140, printed: 'backed by flexboard or a similar rigid board. Sheet metal can
+                also be used if rigid boards cannot be found.', value: "flexboard or a similar rigid board; sheet metal if
+              rigid boards can't be found", ledger: [fast-fire#60]}
+          thickness:
+            not_given: {kind: not-printed, says: the board's thickness isn't printed}
+            ledger: [fast-fire#168]
+      front:
+        faces: [front]
+        field_sources:
+          faces: {status: drawing, page: p.139, figure: Fig 5-35, drawn: "the two front piers beside the door, 4½ in each: the
+              36 in width less the door's 27\"", ledger: [fast-fire#335]}
+        z_from: {from: floor, source: {src: f535-d, ledger: [fast-fire#304]}}
+        z_to: {from: springline, source: {status: drawing, page: p.139, figure: Fig 5-35, drawn: the piers up to the arch's
+              springing, ledger: [fast-fire#319]}}
+        layers:
+        - material: {src: p140-ifb, value: 2300 °F insulation firebrick, ledger: [fast-fire#58]}
+          library: {status: assumed, rule: {key: p26-ifb, meets: 'the walls are 2300°F (1260°C) insulation firebricks (p.140)',
+              on: [chamber]}, value: ifb-k23, ledger: [fast-fire#167]}
+          thickness: {src: p140-ifb, value: 4.5 in, ledger: [fast-fire#59]}
+        - material: {status: printed, page: p.140, printed: 'backed by flexboard or a similar rigid board. Sheet metal can
+                also be used if rigid boards cannot be found.', value: "flexboard or a similar rigid board; sheet metal if
+              rigid boards can't be found", ledger: [fast-fire#60]}
+          thickness:
+            not_given: {kind: not-printed, says: the board's thickness isn't printed}
+            ledger: [fast-fire#168]
+      back:
+        faces: [back]
+        z_from: {from: floor, source: {src: f535-d, ledger: [fast-fire#304]}}
+        z_to:
+          not_given: {kind: not-printed, says: 'the back wall is laid up past the arch (p.140); its top isn''t sized'}
+          source: {status: printed, page: p.140, printed: The back wall is laid up past the arch.}
+        layers:
+        - material: {src: p140-ifb, value: 2300 °F insulation firebrick, ledger: [fast-fire#58]}
+          library: {status: assumed, rule: {key: p26-ifb, meets: 'the walls are 2300°F (1260°C) insulation firebricks (p.140)',
+              on: [chamber]}, value: ifb-k23, ledger: [fast-fire#167]}
+          thickness: {src: p140-ifb, value: 4.5 in, ledger: [fast-fire#59]}
+        - material: {status: printed, page: p.140, printed: 'backed by flexboard or a similar rigid board. Sheet metal can
+                also be used if rigid boards cannot be found.', value: "flexboard or a similar rigid board; sheet metal if
+              rigid boards can't be found", ledger: [fast-fire#60]}
+          thickness:
+            not_given: {kind: not-printed, says: the board's thickness isn't printed}
+            ledger: [fast-fire#168]
+    holds: {src: f535-d, value: ware, ledger: [fast-fire#170]}
+  arch:
+    says: a sprung arch of No. 1 arch bricks and straights in 2300 °F IFB, on featheredge skewbacks, butting the back
+      wall
+    source: {status: printed, page: p.139, figure: Fig 5-35, printed: 4½" ARCH, ledger: [fast-fire#223]}
+    field_sources:
+      over: {src: f535-d, ledger: [fast-fire#301]}
+    kind: roof
+    over: [chamber]
+    form: {status: printed, page: p.140, printed: A bonded arch is laid on an arch form., value: vault, ledger: [fast-fire#147]}
+    profile:
+      name: {src: f535-d, value: circular-segment, ledger: [fast-fire#173]}
+    spans: {status: drawing, page: p.139, figure: Fig 5-35, drawn: the arch springing from the side walls' FEATHEREDGE SKEWBACK,
+      value: across, ledger: [fast-fire#174]}
+    springings:
+      left:
+        face: left
+        z: {from: springline, source: {status: drawing, page: p.139, figure: Fig 5-35, drawn: the arch on the left wall's
+              skewback, ledger: [fast-fire#320]}}
+        source: {status: drawing, page: p.139, figure: Fig 5-35, drawn: FEATHEREDGE SKEWBACK on the side wall, ledger: [fast-fire#320]}
+        skewback: {status: printed, page: p.140, printed: Standard featheredge bricks are used for the skewback, value: standard
+            featheredge, ledger: [fast-fire#149]}
+      right:
+        face: right
+        z: {from: springline, source: {status: drawing, page: p.139, figure: Fig 5-35, drawn: the arch on the right wall's
+              skewback, ledger: [fast-fire#320]}}
+        source: {status: drawing, page: p.139, figure: Fig 5-35, drawn: the arch's other skewback on the far side wall, ledger: [
+            fast-fire#320]}
+        skewback: {status: printed, page: p.140, printed: Standard featheredge bricks are used for the skewback, value: standard
+            featheredge, ledger: [fast-fire#149]}
+    rise:
+      status: derived
+      derive:
+        expr: k * s
+        inputs:
+          k: {value: 1.5 in/ft, status: assumed, rule: {key: p51-rise, meets: 'a 4½ in arch (Fig 5-35 4½" ARCH) on standard
+                featheredge skewbacks (p.140; Fig 5-35 FEATHEREDGE SKEWBACK)', on: [arch]}, ledger: [fast-fire#357]}
+          s: chamber.width
+      ledger: [fast-fire#150]
+    lining:
+      layers:
+      - material: {status: printed, page: p.139, figure: Fig 5-35, printed: 2300° IFB WALLS AND ARCH, value: 2300 °F insulation
+            firebrick, ledger: [fast-fire#172]}
+        library: {status: assumed, rule: {key: p26-ifb, meets: 'the arch is laid with 2300°F (1260°C) insulation firebricks
+              (p.140)', on: [arch]}, value: ifb-k23, ledger: [fast-fire#167]}
+        thickness: {status: printed, page: p.139, figure: Fig 5-35, printed: 4½" ARCH, value: 4.5 in, ledger: [fast-fire#61]}
+        unit:
+          shape: {status: printed, page: p.140, printed: a standard arch is laid using No.1 arch bricks in combination with
+              straights, value: No. 1 arch bricks in combination with straights, ledger: [fast-fire#175]}
+      - material: {status: printed, page: p.140, printed: 'The actual kiln chamber and arch are laid with 2300°F (1260°C) insulation
+              firebricks 4½in. (11.5cm) thick, backed by flexboard or a similar rigid board. Sheet metal can also be used if
+              rigid boards cannot be found.', value: "flexboard or a similar rigid board; sheet metal if rigid boards can't
+            be found", ledger: [fast-fire#60]}
+        thickness:
+          not_given: {kind: not-printed, says: the board's thickness isn't printed}
+          ledger: [fast-fire#168]
+  angle-frame:
+    says: an angle-iron frame bolted together round the kiln, flexboard inside it
+    source: {status: printed, page: p.139, figure: Fig 5-36, printed: ANGLE IRON FRAME BOLTED TOGETHER, ledger: [fast-fire#281]}
+    field_sources:
+      holds: {status: printed, page: p.139, figure: Fig 5-36, printed: Angle-iron frame supports, ledger: [fast-fire#302]}
+    kind: restraint
+    holds: [chamber, arch]
+    by: {status: printed, page: p.139, figure: Fig 5-36, printed: 'Fig. 5-36: Angle-iron frame supports', value: steel-frame,
+      ledger: [fast-fire#176]}
+    size: {status: printed, page: p.139, figure: Fig 5-36, printed: Angle-iron frame supports using 2 x 2 x 3/16 in. (5 x
+        5 x 4.8mm) material bolted together., value: 'angle iron 2 × 2 × 3/16 in, bolted; flexboard inside it', ledger: [
+        fast-fire#151]}
+  end-walls:
+    says: the arch butts against the back wall, and the back wall and the door's rowlocks rise past it
+    source: {status: printed, page: p.140, printed: The arch butts against the back wall and the door rowlock bricks will
+        go up past the arch also., ledger: [fast-fire#282]}
+    field_sources:
+      holds: {status: printed, page: p.140, printed: The arch butts against the back wall, ledger: [fast-fire#303]}
+    kind: restraint
+    holds: [arch]
+    by: {status: printed, page: p.140, printed: The arch butts against the back wall, value: end-wall, ledger: [fast-fire#72]}
+    against: [chamber.back, chamber.front]
+  door:
+    says: the front between its two piers, 27 in clear, bricked up for each firing in rowlocks
+    source: {status: printed, page: p.140, printed: rowlock built-up door, ledger: [fast-fire#224]}
+    field_sources:
+      joins: {status: printed, page: p.141, printed: The door of the kiln is bricked up, ledger: [fast-fire#305]}
+    kind: opening
+    role: {src: f535-door, value: door, ledger: [fast-fire#177]}
+    in: {part: chamber, face: front, source: {status: printed, page: p.141, printed: The door of the kiln is bricked up,
+        ledger: [fast-fire#65]}}
+    joins: [outside, chamber]
+    shape: {status: drawing, page: p.139, figure: Fig 5-35, drawn: the front open under the arch's segment, value: segmental-head,
+      ledger: [fast-fire#178]}
+    width: {status: printed, page: p.139, figure: Fig 5-35, printed: 27", value: 27 in, faces: clear, ledger: [fast-fire#52]}
+    y: {from: origin, by: {status: drawing, page: p.139, figure: Fig 5-35, drawn: the door between the two front piers, value: 0
+          in, ledger: [fast-fire#336]}}
+    height:
+      derive:
+        expr: c - f
+        inputs: {c: arch.crown, f: floor}
+      faces: clear
+    count: {src: f535-d, value: 1, ledger: [fast-fire#179]}
+    z_point: {src: f535-d, value: foot, ledger: [fast-fire#180]}
+    z: {from: floor, source: {src: f535-d, ledger: [fast-fire#321]}}
+    closure: {status: printed, page: p.141, printed: The door of the kiln is bricked up, value: bricked, ledger: [fast-fire#67]}
+    bricking:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the door''s brick isn''t named; the record takes the walls'' IFB, on no rule'}
+          ledger: [fast-fire#69]
+        thickness: {status: printed, page: p.141, printed: rowlocks (2½in./6.3cm), value: 2.5 in, findings: [g5-2], ledger: [
+            fast-fire#68]}
+        construction: {src: f535-door, value: rowlocks, ledger: [fast-fire#66]}
+  top-hole:
+    says: the empty hole left open at the top centre of the door, the spy hole kept open while firing
+    source: {src: p141-tophole, ledger: [fast-fire#280]}
+    field_sources:
+      joins: {src: p141-tophole, ledger: [fast-fire#305]}
+    kind: opening
+    role: {status: printed, page: p.142, printed: 'Have a spyhole open at all times, preferably at the top.', value: spy-hole,
+      ledger: [fast-fire#181]}
+    in: {part: door, face: bricking, source: {src: p141-tophole, ledger: [fast-fire#280]}}
+    joins: [outside, chamber]
+    shape: {src: p141-tophole, value: rectangle, ledger: [fast-fire#182]}
+    width: {src: p141-tophole, approx: true, value: 2.5 in, faces: clear, ledger: [fast-fire#137]}
+    height: {src: p141-tophole, approx: true, value: 2.5 in, faces: clear, ledger: [fast-fire#138]}
+    count: {src: p141-tophole, value: 1, ledger: [fast-fire#183]}
+    y: {from: origin, by: {src: p141-tophole, value: 0 in, ledger: [fast-fire#186]}}
+    z_point: {src: p141-tophole, value: head, ledger: [fast-fire#185]}
+    z: {from: arch.crown, source: {status: inferred, evidence: [door, arch], reason: "the door's top centre (p.141): the door rises to the arch, its
+          rowlocks past it (p.140), so its top is the arch's inside at the crown", ledger: [fast-fire#139]}}
+    behaviour: {src: p141-tophole, value: open-while-firing, ledger: [fast-fire#184]}
+  cone-holes:
+    says: the cone holes' pull-out plugs built into the door
+    source: {status: printed, page: p.141, printed: Cone hole pull-out plugs are built in, ledger: [fast-fire#140, fast-fire#283]}
+    field_sources:
+      joins: {status: printed, page: p.141, printed: Cone hole pull-out plugs are built in, ledger: [fast-fire#305]}
+    kind: opening
+    role: {status: printed, page: p.141, printed: Cone hole pull-out plugs are built in, value: cone-hole, ledger: [fast-fire#187]}
+    in: {part: door, face: bricking, source: {status: printed, page: p.141, printed: 'Cone hole pull-out plugs are built
+          in, and an empty hole', ledger: [fast-fire#283]}}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-printed, says: 'cone holes'' cross-sectional shape isn''t printed in the text'}
+      ledger: [fast-fire#141]
+    width:
+      not_given: {kind: not-printed, says: 'cone holes'' width isn''t printed in the text'}
+      ledger: [fast-fire#141]
+    height:
+      not_given: {kind: not-printed, says: 'cone holes'' height isn''t printed in the text'}
+      ledger: [fast-fire#141]
+    count:
+      not_given: {kind: not-printed, says: their number and places aren't given}
+      ledger: [fast-fire#141]
+    y:
+      not_given: {kind: not-printed, says: their places in the door aren't given}
+      source: {status: printed, page: p.141, printed: Cone hole pull-out plugs are built in}
+    closure: {status: printed, page: p.141, printed: pull-out plugs, value: plug, ledger: [fast-fire#188]}
+  passive-air:
+    says: an optional passive damper air hole in the back of the chimney
+    source: {status: printed, page: p.141, printed: A passive damper air hole can be built into the back of the chimney.,
+      ledger: [fast-fire#284]}
+    field_sources:
+      joins: {status: printed, page: p.141, printed: can be built into the back of the chimney, ledger: [fast-fire#306]}
+    kind: opening
+    role: {status: printed, page: p.141, printed: A passive damper air hole, value: passive-air, ledger: [fast-fire#33]}
+    in: {part: chimney, face: back, source: {status: printed, page: p.141, printed: can be built into the back of the chimney,
+        ledger: [fast-fire#284]}}
+    joins: [outside, chimney]
+    shape:
+      not_given: {kind: not-printed, says: 'passive air''s cross-sectional shape isn''t printed in the text'}
+      ledger: [fast-fire#190]
+    width:
+      not_given: {kind: not-printed, says: 'passive air''s width isn''t printed in the text'}
+      ledger: [fast-fire#190]
+    height:
+      not_given: {kind: not-printed, says: 'passive air''s height isn''t printed in the text'}
+      ledger: [fast-fire#190]
+    count:
+      not_given: {kind: optional, says: '"can be built" (p.141): optional, and not sized'}
+      findings: [g5-5]
+      ledger: [fast-fire#189]
+    y:
+      not_given: {kind: not-printed, says: its place in the chimney's back isn't given}
+      source: {status: printed, page: p.141, printed: can be built into the back of the chimney}
+  firebox-front:
+    says: the front firebox, a channel under the floor along the front wall, open at its right end, its inlet flue at its
+      closed left end
+    source: {src: p204-boxes, ledger: [fast-fire#73, fast-fire#285]}
+    field_sources:
+      fires: {src: p204-boxes, ledger: [fast-fire#307]}
+    kind: firebox
+    fires: [chamber]
+    role: {src: p204-boxes, value: main, ledger: [fast-fire#209]}
+    lies: {status: printed, page: p.204, printed: directly under the kiln chamber, value: under-floor, ledger: [fast-fire#78]}
+    axis: {status: printed, page: p.204, printed: the boxes are placed along the front and back wall, value: across, ledger: [
+        fast-fire#210]}
+    stoking:
+      faces: {status: drawing, page: p.140, figure: Fig 5-37, drawn: 'the S: the front channel open at its right end, its
+          other end closed', value: [right], ledger: [fast-fire#79]}
+    length: {status: printed, page: p.204, printed: Basic dimensions for each firebox are 13½ x 40½in., value: 40.5 in, faces: inside,
+      ledger: [fast-fire#76]}
+    width: {status: printed, page: p.204, printed: Basic dimensions for each firebox are 13½ x 40½in., value: 13.5 in, faces: inside,
+      ledger: [fast-fire#75]}
+    x_from:
+      from: chamber.front
+      by:
+        derive:
+          expr: (d - 2 * c - w) / 2
+          inputs:
+            d: chamber.length
+            c: firebox-front.width
+            w: {value: 4.5 in, status: drawing, page: p.140, figure: Fig 5-37, drawn: one brick between the two channels, ledger: [
+                fast-fire#81]}
+        measured: level
+        ledger: [fast-fire#83]
+    y_centre:
+      from: chamber.left
+      by: {status: drawing, page: p.140, figure: Fig 5-37, drawn: "the channel's closed end against the one-brick end wall,
+          its 40½ in run out through the other side wall to the 45 in foundation's edge: its centre half the 40½ in in from
+          the wall's inner face", value: -20.25 in, ledger: [fast-fire#84]}
+    z_floor: {from: firebox-floor, source: {src: f539-d, ledger: [fast-fire#322]}}
+    grate:
+      z:
+        from: firebox-floor
+        by:
+          readings:
+          - {id: p199, status: printed, page: p.199, printed: with the grate height placed at 6 to 7in. (15 to 18cm) to fit
+              the 12 to 16cu. ft (0.34 to 0.45cu. m) fast-fire kiln, least: 6 in, most: 7 in, basis: printed-range, face: not-stated,
+            ledger: [fast-fire#115]}
+          - {id: legs, src: f539-grate, least: 7 in, most: 8 in, basis: printed-range, face: top, ledger: [fast-fire#107]}
+          question: grate-height
+      z_face:
+        not_given: {kind: not-printed, says: which face of the bars p.199's 6 to 7 in reaches isn't printed}
+      length:
+        readings:
+        - {id: fig-8-13, taken: true, status: printed, page: p.204, figure: Fig 8-13, printed: 24", value: 24 in, faces: inside,
+          ledger: [fast-fire#106]}
+        - {id: fig-5-39, src: f539-grate, least: 24 in, most: 27 in, basis: printed-range, faces: inside, ledger: [fast-fire#103]}
+      width:
+        readings:
+        - {id: fig-8-13, taken: true, status: printed, page: p.204, figure: Fig 8-13, printed: 12", value: 12 in, faces: inside,
+          ledger: [fast-fire#105]}
+        - {id: fig-5-39, src: f539-grate, least: 12 in, most: 13 in, basis: printed-range, faces: inside, ledger: [fast-fire#104]}
+      y_to:
+        from: firebox-front.left
+        by: {status: printed, page: p.204, printed: The grate is placed as far back in the firebox as possible, value: 0 in,
+          ledger: [fast-fire#113]}
+      bars:
+        runs: {src: f813-d, value: across, ledger: [fast-fire#211]}
+        pitch: {src: f813-bars, value: 1.5 in, faces: centres, ledger: [fast-fire#110]}
+        gap:
+          status: derived
+          derive:
+            expr: p - w
+            inputs: {p: firebox-front.grate.bars.pitch, w: firebox-front.grate.bars.width}
+          faces: clear
+          ledger: [fast-fire#111]
+        width: {src: f813-bars, value: 0.75 in, ledger: [fast-fire#109]}
+        material: {status: printed, page: p.204, printed: The grates are made from ¾in. (2cm) iron rod and welded, value: '¾
+            in iron rod, welded', ledger: [fast-fire#112]}
+      support: {src: f813-d, value: legs, ledger: [fast-fire#212]}
+      removable: {status: printed, page: p.204, printed: 'After the firing, the grates will need to be pulled out of the
+          fireboxes.', value: true, ledger: [fast-fire#102]}
+    ash_pit:
+      z_floor: {from: firebox-floor, source: {status: printed, page: p.204, printed: This allows the cold air to come in low
+            under the grate, ledger: [fast-fire#323]}}
+    roof:
+      form: {src: p140-span, value: chamber-floor, ledger: [fast-fire#213]}
+      source: {src: p140-span, ledger: [fast-fire#213]}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: firebox-floor, source: {src: f539-d, ledger: [fast-fire#324]}}
+        z_to: {from: firebox-top, source: {src: f539-d, ledger: [fast-fire#324]}}
+        layers:
+        - material: {src: f539-firebrick, value: LOW DUTY FIREBRICK, ledger: [fast-fire#90]}
+          library: {status: assumed, rule: {key: smithfield, meets: 'Fig 5-39 specifies LOW DUTY FIREBRICK for the firebox
+                section', on: [firebox-front, firebox-back]}, value: firebrick-medium-duty-smithfield, ledger: [fast-fire#93]}
+          thickness: {status: drawing, page: p.140, figure: Fig 5-37, drawn: the channel walls one brick wide in plan, value: 4.5
+              in, ledger: [fast-fire#94]}
+          courses: {status: printed, page: p.140, figure: Fig 5-39, printed: Add 6th row for high altitude, value: 5, ledger: [
+              fast-fire#86]}
+  firebox-back:
+    says: the back firebox, a channel under the floor along the back wall, open at its left end, its inlet flue at its
+      closed right end
+    source: {status: printed, page: p.204, printed: two fireboxes of equal size, ledger: [fast-fire#74, fast-fire#286]}
+    kind: firebox
+    like: firebox-front
+    mirror: y
+    stoking:
+      faces: {status: drawing, page: p.140, figure: Fig 5-37, drawn: 'the S: the back channel open at its left end, its other
+          end closed', value: [left], ledger: [fast-fire#80]}
+    x_from:
+      from: firebox-front.back
+      by: {status: drawing, page: p.140, figure: Fig 5-37, drawn: one brick between the two channels, value: 4.5 in, measured: level,
+        ledger: [fast-fire#81]}
+  inlet-front:
+    says: the front firebox's inlet flue into the chamber, at the channel's closed end against the left wall
+    source: {src: f539-inlets, ledger: [fast-fire#287]}
+    field_sources:
+      joins: {status: printed, page: p.141, printed: are built at the end of each firebox, ledger: [fast-fire#308]}
+    kind: opening
+    role: {src: f539-inlets, value: inlet-flue, ledger: [fast-fire#220]}
+    in: {part: chamber, face: floor, source: {status: printed, page: p.141, printed: the inlet flues (4½in./11.5cm x the
+          width of the firebox) are built at the end of each firebox, ledger: [fast-fire#287]}}
+    joins: [firebox-front, chamber]
+    shape: {src: f539-inlets, value: rectangle, ledger: [fast-fire#221]}
+    width: {src: f539-inlets, value: 4.5 in, faces: clear, ledger: [fast-fire#117]}
+    length: {status: printed, page: p.141, printed: 4½in./11.5cm x the width of the firebox, same_as: firebox-front.width,
+      faces: clear, ledger: [fast-fire#118]}
+    count: {status: printed, page: p.141, printed: are built at the end of each firebox, value: 1, ledger: [fast-fire#222]}
+    x:
+      from: firebox-front.front
+      by:
+        derive:
+          expr: c / 2
+          inputs: {c: firebox-front.width}
+        measured: level
+    y:
+      from: chamber.left
+      by:
+        derive:
+          expr: -a / 2
+          inputs: {a: inlet-front.width}
+        ledger: [fast-fire#119]
+  inlet-back:
+    says: the back firebox's inlet flue into the chamber, at the channel's closed end against the right wall
+    source: {src: f539-inlets, ledger: [fast-fire#288]}
+    field_sources:
+      joins: {status: printed, page: p.141, printed: are built at the end of each firebox, ledger: [fast-fire#309]}
+    kind: opening
+    role: {src: f539-inlets, value: inlet-flue, ledger: [fast-fire#220]}
+    in: {part: chamber, face: floor, source: {status: printed, page: p.141, printed: the inlet flues (4½in./11.5cm x the
+          width of the firebox) are built at the end of each firebox, ledger: [fast-fire#288]}}
+    joins: [firebox-back, chamber]
+    shape: {src: f539-inlets, value: rectangle, ledger: [fast-fire#221]}
+    width: {src: f539-inlets, value: 4.5 in, faces: clear, ledger: [fast-fire#117]}
+    length: {status: printed, page: p.141, printed: 4½in./11.5cm x the width of the firebox, same_as: firebox-back.width,
+      faces: clear, ledger: [fast-fire#118]}
+    count: {status: printed, page: p.141, printed: are built at the end of each firebox, value: 1, ledger: [fast-fire#222]}
+    x:
+      from: firebox-back.front
+      by:
+        derive:
+          expr: c / 2
+          inputs: {c: firebox-back.width}
+        measured: level
+    y:
+      from: chamber.right
+      by:
+        derive:
+          expr: a / 2
+          inputs: {a: inlet-back.width}
+  mouth-front:
+    says: the front firebox's open end, stoked over the grate, its air coming in low under it; sealed when the firing is
+      finished
+    source: {src: f537-d, ledger: [fast-fire#289]}
+    field_sources:
+      joins: {src: f537-d, ledger: [fast-fire#310]}
+    kind: opening
+    role: {src: f537-d, value: mouth, ledger: [fast-fire#214]}
+    in: {part: firebox-front, face: right, source: {src: f537-d, ledger: [fast-fire#289]}}
+    joins: [outside, firebox-front]
+    shape: {src: f539-d, value: rectangle, ledger: [fast-fire#215]}
+    width: {status: drawing, page: p.140, figure: Fig 5-37, drawn: the channel open across its whole width, same_as: firebox-front.width,
+      faces: clear}
+    height:
+      derive:
+        expr: t - f
+        inputs: {t: firebox-top, f: firebox-floor}
+      faces: clear
+    count: {src: f537-d, value: 1, ledger: [fast-fire#216]}
+    z_point: {src: f539-d, value: foot, ledger: [fast-fire#217]}
+    z: {from: firebox-floor, source: {src: f539-d, ledger: [fast-fire#325]}}
+    behaviour: {status: owner, owner: open-firing, value: open-while-firing, ledger: [fast-fire#146]}
+    states:
+    - when: {event: firing-complete}
+      open: {status: printed, page: p.204, printed: The fireboxes should be sealed up when the firing is finished., value: 0
+          %, ledger: [fast-fire#219]}
+  mouth-back:
+    says: the back firebox's open end, stoked over the grate, its air coming in low under it; sealed when the firing is
+      finished
+    source: {src: f537-d, ledger: [fast-fire#290]}
+    field_sources:
+      joins: {src: f537-d, ledger: [fast-fire#311]}
+    kind: opening
+    role: {src: f537-d, value: mouth, ledger: [fast-fire#214]}
+    in: {part: firebox-back, face: left, source: {src: f537-d, ledger: [fast-fire#290]}}
+    joins: [outside, firebox-back]
+    shape: {src: f539-d, value: rectangle, ledger: [fast-fire#215]}
+    width: {status: drawing, page: p.140, figure: Fig 5-37, drawn: the channel open across its whole width, same_as: firebox-back.width,
+      faces: clear}
+    height:
+      derive:
+        expr: t - f
+        inputs: {t: firebox-top, f: firebox-floor}
+      faces: clear
+    count: {src: f537-d, value: 1, ledger: [fast-fire#216]}
+    z_point: {src: f539-d, value: foot, ledger: [fast-fire#217]}
+    z: {from: firebox-floor, source: {src: f539-d, ledger: [fast-fire#325]}}
+    behaviour: {status: owner, owner: open-firing, value: open-while-firing, ledger: [fast-fire#146]}
+    states:
+    - when: {event: firing-complete}
+      open: {status: printed, page: p.204, printed: The fireboxes should be sealed up when the firing is finished., value: 0
+          %, ledger: [fast-fire#219]}
+  floor-channel:
+    says: the floor exit channel under the first shelf, between the rowlock rows, leading to the exit flue
+    source: {status: printed, page: p.139, figure: Fig 5-35, printed: First row is rowlock to make floor exit channel, ledger: [
+        fast-fire#291]}
+    field_sources:
+      joins: {status: drawing, page: p.142, figure: Fig 5-47, drawn: 'the FLOOR EXIT CHANNEL under the shelf, running to the
+          exit flue', ledger: [fast-fire#318]}
+      within: {status: printed, page: p.139, figure: Fig 5-35, printed: First row is rowlock to make floor exit channel, ledger: [
+          fast-fire#313]}
+    kind: flue
+    form: {status: printed, page: p.142, figure: Fig 5-47, printed: FLOOR EXIT CHANNEL, value: channel, ledger: [fast-fire#203]}
+    joins: [chamber, chimney]
+    within: chamber
+    axis: {src: p141-bagwall, value: x, ledger: [fast-fire#204]}
+    width:
+      derive:
+        expr: l - r
+        inputs: {l: bag-left.right, r: bag-right.left}
+      faces: clear
+    height: {status: printed, page: p.142, figure: Fig 5-47, printed: 4½", value: 4.5 in, faces: clear, ledger: [fast-fire#128]}
+    x_from: {from: chamber.front, source: {src: p141-bagwall, ledger: [fast-fire#326]}}
+    x_to: {from: chamber.back, source: {src: p141-bagwall, ledger: [fast-fire#326]}}
+    z_floor: {from: floor, source: {status: printed, page: p.142, figure: Fig 5-47, printed: FLOOR EXIT CHANNEL, ledger: [
+          fast-fire#327]}}
+  bag-left:
+    says: the rowlock row along the left inlet flue's edge, the first of two, the first shelf's support
+    source: {src: p141-bagwall, ledger: [fast-fire#292]}
+    field_sources:
+      in: {src: p141-bagwall, ledger: [fast-fire#317]}
+    kind: bag-wall
+    role: {src: p141-bagwall, value: bag-wall, ledger: [fast-fire#205]}
+    in: chamber
+    plan: {src: p141-bagwall, value: straight, ledger: [fast-fire#206]}
+    runs: {src: p141-bagwall, value: along, ledger: [fast-fire#207]}
+    x_from: {from: chamber.front, source: {src: p141-bagwall, ledger: [fast-fire#326]}}
+    x_to: {from: chamber.back, source: {src: p141-bagwall, ledger: [fast-fire#326]}}
+    y_to:
+      from: chamber.left
+      by:
+        derive:
+          expr: -w
+          inputs: {w: inlet-front.width}
+    y_from:
+      from: chamber.left
+      by:
+        derive:
+          expr: -(w + t)
+          inputs: {w: inlet-front.width, t: bag-left.thickness}
+    z_foot: {from: floor, source: {src: p141-bagwall, ledger: [fast-fire#328]}}
+    height: {status: printed, page: p.141, figure: Fig 5-44, printed: ROWLOCK BRICK 4½" SOLID, value: 4.5 in, ledger: [fast-fire#143]}
+    thickness: {status: inferred, evidence: ['fast-fire#68'], value: 2.5 in, ledger: [fast-fire#208]}
+  bag-left-2:
+    says: the left bag wall's second rowlock row, on the first shelf, the second shelf's support (two rows high, p.141)
+    source: {status: printed, page: p.141, figure: Fig 5-44, printed: 'The second shelf, also using the rowlock row, acts
+        as a bagwall', ledger: [fast-fire#338, fast-fire#142]}
+    kind: bag-wall
+    like: bag-left
+    z_foot:
+      from: floor
+      by:
+        derive:
+          expr: c + t
+          inputs: {c: bag-left.height, t: firing.settings.ware.shelves.thickness}
+        ledger: [fast-fire#337]
+  bag-right-2:
+    says: the right bag wall's second rowlock row, on the first shelf, the second shelf's support (two rows high, p.141)
+    source: {status: printed, page: p.141, figure: Fig 5-44, printed: 'The second shelf, also using the rowlock row, acts
+        as a bagwall', ledger: [fast-fire#339, fast-fire#142]}
+    kind: bag-wall
+    like: bag-right
+    z_foot:
+      from: floor
+      by:
+        derive:
+          expr: c + t
+          inputs: {c: bag-right.height, t: firing.settings.ware.shelves.thickness}
+        ledger: [fast-fire#337]
+  bag-right:
+    says: the rowlock row along the right inlet flue's edge, the first of two, the first shelf's support
+    source: {src: p141-bagwall, ledger: [fast-fire#293]}
+    field_sources:
+      in: {src: p141-bagwall, ledger: [fast-fire#317]}
+    kind: bag-wall
+    role: {src: p141-bagwall, value: bag-wall, ledger: [fast-fire#205]}
+    in: chamber
+    plan: {src: p141-bagwall, value: straight, ledger: [fast-fire#206]}
+    runs: {src: p141-bagwall, value: along, ledger: [fast-fire#207]}
+    x_from: {from: chamber.front, source: {src: p141-bagwall, ledger: [fast-fire#326]}}
+    x_to: {from: chamber.back, source: {src: p141-bagwall, ledger: [fast-fire#326]}}
+    y_from:
+      from: chamber.right
+      by:
+        derive:
+          expr: w
+          inputs: {w: inlet-back.width}
+    y_to:
+      from: chamber.right
+      by:
+        derive:
+          expr: w + t
+          inputs: {w: inlet-back.width, t: bag-right.thickness}
+    z_foot: {from: floor, source: {src: p141-bagwall, ledger: [fast-fire#328]}}
+    height: {status: printed, page: p.141, figure: Fig 5-44, printed: ROWLOCK BRICK 4½" SOLID, value: 4.5 in, ledger: [fast-fire#143]}
+    thickness: {status: inferred, evidence: ['fast-fire#68'], value: 2.5 in, ledger: [fast-fire#208]}
+  exit:
+    says: the exit flue in the back wall at floor level, over the floor exit channel
+    source: {src: f536-exit, ledger: [fast-fire#294]}
+    field_sources:
+      joins: {status: printed, page: p.140, printed: tied to the chimney to form the exit flue, ledger: [fast-fire#312]}
+    kind: opening
+    role: {src: f536-exit, value: exit-flue, ledger: [fast-fire#191]}
+    in: {part: chamber, face: back, source: {status: printed, page: p.141, figure: Fig 5-40, printed: 'Fig. 5-40: The exit
+          flue in the back wall at floor level', ledger: [fast-fire#294]}}
+    joins: [chamber, chimney]
+    shape: {src: f536-exit, value: rectangle, ledger: [fast-fire#192]}
+    width: {src: f536-exit, value: 9 in, faces: clear, ledger: [fast-fire#120]}
+    height: {src: f536-exit, value: 7.5 in, faces: clear, ledger: [fast-fire#121]}
+    count: {status: printed, page: p.141, figure: Fig 5-40, printed: The exit flue in the back wall, value: 1, ledger: [fast-fire#193]}
+    y: {from: origin, by: {status: drawing, page: p.139, figure: Fig 5-36, drawn: 'EXIT FLUE 9" X 7½" at the back wall''s foot
+          on the centre line, under the chimney', value: 0 in, ledger: [fast-fire#351]}}
+    z_point: {status: printed, page: p.141, figure: Fig 5-40, printed: at floor level, value: foot, ledger: [fast-fire#194]}
+    z: {from: floor, source: {status: printed, page: p.141, figure: Fig 5-40, printed: The exit flue in the back wall at floor
+          level, ledger: [fast-fire#329]}}
+  upper-exit:
+    says: an upper exit flue above the first shelf, its trick brick blocked with soap in the first part of the firing and
+      opened if needed
+    source: {status: printed, page: p.142, figure: Fig 5-47, printed: 'Fig. 5-47: Trick brick to open upper flue area on
+        first shelf if needed.', ledger: [fast-fire#129, fast-fire#295]}
+    field_sources:
+      joins: {status: printed, page: p.142, figure: Fig 5-47, printed: EXIT FLUE ABOVE SHELF, ledger: [fast-fire#312]}
+    kind: opening
+    role: {status: printed, page: p.142, figure: Fig 5-47, printed: EXIT FLUE ABOVE SHELF, value: exit-flue, ledger: [fast-fire#195]}
+    in: {part: chamber, face: back, source: {status: printed, page: p.142, figure: Fig 5-47, printed: EXIT FLUE ABOVE SHELF,
+        ledger: [fast-fire#295]}}
+    joins: [chamber, chimney]
+    shape: {status: owner, owner: upper-exit-label, page: p.142, figure: Fig 5-47, reason: '13½" x 7½" rectangular opening
+        above the first shelf (owner reading of Fig 5-47)', value: rectangle, ledger: [fast-fire#196]}
+    width: {status: owner, owner: upper-exit-label, page: p.142, figure: Fig 5-47, faces: clear, reason: 'Fig 5-47 EXIT FLUE
+        ABOVE SHELF label read 13½" x 7½" by the owner', value: 13.5 in, ledger: [fast-fire#363]}
+    y: {from: origin, by: {status: drawing, page: p.142, figure: Fig 5-47, drawn: the exit flue above the shelf over the floor
+          exit channel, value: 0 in, ledger: [fast-fire#352]}}
+    height: {status: owner, owner: upper-exit-label, page: p.142, figure: Fig 5-47, faces: clear, reason: 'Fig 5-47 EXIT FLUE
+        ABOVE SHELF label read 13½" x 7½" by the owner', value: 7.5 in, ledger: [fast-fire#364]}
+    count: {status: printed, page: p.142, figure: Fig 5-47, printed: Trick brick to open upper flue area on first shelf, value: 1,
+      ledger: [fast-fire#197]}
+    z_point: {status: drawing, page: p.142, figure: Fig 5-47, drawn: the flue's foot on the first shelf, value: foot, ledger: [
+        fast-fire#200]}
+    z:
+      from: floor
+      by:
+        derive:
+          expr: c + t
+          inputs: {c: floor-channel.height, t: firing.settings.ware.shelves.thickness}
+        ledger: [fast-fire#201]
+    closure: {status: printed, page: p.142, figure: Fig 5-47, printed: SOAP TRICK BRICK, value: bricks, ledger: [fast-fire#198]}
+    behaviour: {status: printed, page: p.142, figure: Fig 5-47, printed: if needed, value: set-by-states, ledger: [fast-fire#199]}
+    states:
+    - when: {stage: first}
+      open: {status: printed, page: p.142, figure: Fig 5-47, printed: Use soap to block gap during first part of firing, reading: uncertain,
+        value: 0 %, ledger: [fast-fire#161]}
+    - when: {at: 245 min, run: log-p309}
+      open:
+        not_given: {kind: not-printed, says: 'the log''s "push trick brick in" (p.309, 9:00): whether pushing it in opens
+            or closes the flue isn''t said (B4-114)', candidates: [0 %, 100 %]}
+        ledger: [fast-fire#202]
+  chimney:
+    says: the chimney, 9 × 9 in and 14 ft, made from chimney flues, tied to the back wall
+    source: {src: f536-chimney, ledger: [fast-fire#296]}
+    field_sources:
+      rises_from: {status: printed, page: p.140, printed: the kiln walls are laid and tied to the chimney to form the exit flue,
+        ledger: [fast-fire#314]}
+    kind: chimney
+    rises_from: chamber
+    stands: {status: printed, page: p.140, printed: Then the kiln walls are laid and tied to the chimney to form the exit
+        flue, value: beside, ledger: [fast-fire#136]}
+    x_centre:
+      not_given: {kind: not-printed, says: "tied to the back wall (p.140); how far behind it the flue's centre stands isn't
+          printed, the flue liners' wall not given"}
+      source: {status: printed, page: p.140, printed: tied to the chimney to form the exit flue}
+    y_centre: {from: origin, source: {status: drawing, page: p.139, figure: Fig 5-36, drawn: the chimney drawn over the kiln's
+          middle, ledger: [fast-fire#330]}}
+    z_foot:
+      from: floor
+      by: {status: printed, page: p.140, printed: At the same time the chimney platform is built up to the same level., value: 0
+          in, ledger: [fast-fire#101]}
+    height: {src: f537-chimney, value: 14 ft, ledger: [fast-fire#131]}
+    sections:
+      foot:
+        z: {from: chimney.foot, source: {src: f537-chimney, ledger: [fast-fire#331]}}
+        shape: {src: f536-chimney, value: rectangle, ledger: [fast-fire#225]}
+        width: {src: f536-chimney, value: 9 in, faces: inside, ledger: [fast-fire#132]}
+        depth: {src: f536-chimney, value: 9 in, faces: inside, ledger: [fast-fire#133]}
+    walls:
+      flues:
+        faces: [all]
+        z_from: {from: chimney.foot, source: {src: f537-chimney, ledger: [fast-fire#332]}}
+        z_to: {from: chimney.top, source: {src: f537-chimney, ledger: [fast-fire#332]}}
+        layers:
+        - material: {status: printed, page: p.140, figure: Fig 5-37, printed: Made from chimney flues, value: chimney flues,
+            ledger: [fast-fire#159]}
+          thickness:
+            not_given: {kind: not-printed, says: the flue liners' wall isn't printed}
+            ledger: [fast-fire#226]
+  damper:
+    says: the damper the p.309 log sets; its kind, place and size aren't printed
+    source: {status: printed, page: p.309, figure: Table A-1, printed: Start with ¾-closed damper, ledger: [fast-fire#297]}
+    kind: damper
+    form:
+      not_given: {kind: not-printed, says: "not printed; Fig 5-36's mark across the chimney is the drawing's break"}
+      findings: [g5-1]
+      ledger: [fast-fire#30]
+    at:
+      not_given: {kind: not-printed, says: the damper's place isn't printed, ledger: [fast-fire#31]}
+    width:
+      not_given: {kind: not-printed, says: 'damper''s width isn''t printed in the text'}
+      ledger: [fast-fire#32]
+    states:
+    - when: {hours: [0 min, 80 min], run: log-p309}
+      open: {status: printed, page: p.309, figure: Table A-1, printed: Start with ¾-closed damper, value: 25 %, ledger: [fast-fire#25]}
+    - when: {hours: [80 min, 200 min], run: log-p309}
+      open: {status: printed, page: p.309, figure: Table A-1, printed: Damper ½ open., value: 50 %, ledger: [fast-fire#26]}
+    - when: {hours: [200 min, 260 min], run: log-p309}
+      open: {status: printed, page: p.309, figure: Table A-1, printed: Damper ¾ open., value: 75 %, ledger: [fast-fire#27]}
+    - when: {hours: [260 min, 290 min], run: log-p309}
+      open: {status: printed, page: p.309, figure: Table A-1, printed: Damper fully open., value: 100 %, ledger: [fast-fire#28]}
+    - when: {at: 290 min, run: log-p309}
+      open: {status: printed, page: p.309, figure: Table A-1, printed: 'Firing complete, close damper and fireboxes.', value: 0
+          %, ledger: [fast-fire#29]}
+  wood:
+    says: wood of any kind
+    source: {status: printed, page: p.139, printed: using a quarter of a cord of wood of any kind, ledger: [fast-fire#298]}
+    field_sources:
+      burns_in: {status: printed, page: p.142, printed: While one firebox is being stoked with its four to six pieces, ledger: [
+          fast-fire#315]}
+    kind: fuel
+    fuel: {status: printed, page: p.139, printed: wood of any kind, value: wood, ledger: [fast-fire#9]}
+    burns_in: [firebox-front, firebox-back]
+    species: {status: printed, page: p.139, printed: of any kind, value: wood of any kind, ledger: [fast-fire#44]}
+    moisture:
+      not_given: {kind: not-printed, says: "the wood's moisture isn't given"}
+      ledger: [fast-fire#156]
+    moisture_basis:
+      not_given: {kind: not-printed, says: 'whether the wood moisture percentage is wet or dry basis isn''t stated'}
+firing:
+  draft:
+    named: a finely tuned downdraft kiln
+    kinds: [down]
+    source: {status: printed, page: p.139, printed: is an example of a finely tuned downdraft kiln, ledger: [fast-fire#229]}
+  atmosphere: {status: printed, page: p.139, printed: alternating atmosphere of oxidation and reduction, value: varied, ledger: [
+      fast-fire#230]}
+  time: {status: printed, page: p.139, printed: capable of firing to Cone 10 in 3½ hours, value: 3.5 h, ledger: [fast-fire#2]}
+  typical: p139
+  runs:
+    p139:
+      says: "p.139's firing: to cone 10 in 3½ hours on a quarter of a cord of wood of any kind"
+      source: {status: printed, page: p.139, printed: capable of firing to Cone 10 in 3½ hours using a quarter of a cord of
+          wood of any kind, ledger: [fast-fire#2]}
+    p143:
+      says: "p.143's firing: 3½ to 4 hours on less than a quarter of a cord"
+      time: {status: printed, page: p.143, printed: for a 3½ to 4-hour firing, least: 3.5 h, most: 4 h, basis: printed-range,
+        ledger: [fast-fire#3]}
+      fuel:
+        wood:
+          fuel: wood
+          volume: {status: printed, page: p.143, printed: The kiln will use less than a quarter of a cord of wood, most: 0.25
+              cord, ledger: [fast-fire#8]}
+      source: {status: printed, page: p.143, printed: The kiln will use less than a quarter of a cord of wood for a 3½ to
+          4-hour firing., ledger: [fast-fire#3]}
+    log-p309:
+      says: 'Table A-1''s logged firing: one firebox on kindling from 4:55, the other from 5:45, cone 10 down at 9:00, held
+        to 9:45; "This time is slow."'
+      start: '4:55'
+      time:
+        readings:
+        - {id: printed, taken: true, src: t-a1, printed: 'Total Time: 4 hours and 45 minutes', value: 285 min, ledger: [fast-fire#4]}
+        - id: clock
+          status: derived
+          derive:
+            expr: b - a
+            inputs:
+              a: {value: 295 min, src: t-a1, printed: '4:55', note: the clock as minutes from midnight, ledger: [fast-fire#359]}
+              b: {value: 585 min, src: t-a1, printed: '9:45', note: the clock as minutes from midnight, ledger: [fast-fire#360]}
+          ledger: [fast-fire#5]
+      log:
+      - when: {at: 0 min, run: log-p309}
+        source: {src: t-a1, printed: Start with ¾-closed damper; stoking one firebox with kindling., ledger: [fast-fire#23]}
+      - when: {at: 5 min, run: log-p309}
+        temperature: {src: t-a1, printed: '190', value: 190 degC, ledger: [fast-fire#237]}
+      - when: {at: 20 min, run: log-p309}
+        temperature: {src: t-a1, printed: '315', value: 315 degC, ledger: [fast-fire#238]}
+      - when: {at: 35 min, run: log-p309}
+        temperature: {src: t-a1, printed: '455', value: 455 degC, ledger: [fast-fire#239]}
+      - when: {at: 50 min, run: log-p309}
+        temperature: {src: t-a1, printed: '580', value: 580 degC, ledger: [fast-fire#240]}
+        source: {src: t-a1, printed: 'Start other firebox. Keep stoking rhythm going: stoke, let burn down, stoke, let burn
+            down, etc.', ledger: [fast-fire#23]}
+      - when: {at: 65 min, run: log-p309}
+        temperature: {src: t-a1, printed: '720', value: 720 degC, ledger: [fast-fire#241]}
+      - when: {at: 80 min, run: log-p309}
+        temperature: {src: t-a1, printed: '790', value: 790 degC, ledger: [fast-fire#242]}
+      - when: {at: 95 min, run: log-p309}
+        temperature: {src: t-a1, printed: '900', value: 900 degC, ledger: [fast-fire#243]}
+      - when: {at: 110 min, run: log-p309}
+        temperature: {src: t-a1, printed: '955', value: 955 degC, ledger: [fast-fire#244]}
+      - when: {at: 125 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1016', value: 1016 degC, ledger: [fast-fire#245]}
+        source: {src: t-a1, printed: Cone 6 down., ledger: [fast-fire#24]}
+        cones:
+        - cone:
+            readings:
+            - {id: printed, src: t-a1, printed: Cone 6 down., value: '6', series: not-stated, ledger: [fast-fire#257]}
+            - {id: flagged, taken: true, status: inferred, evidence: ['fast-fire#245'], value: '06', series: not-stated, ledger: [
+                fast-fire#258]}
+          state: {src: t-a1, printed: Cone 6 down., value: down, ledger: [fast-fire#259]}
+      - when: {at: 140 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1050', value: 1050 degC, ledger: [fast-fire#246]}
+      - when: {at: 155 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1095', value: 1095 degC, ledger: [fast-fire#247]}
+      - when: {at: 170 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1105', value: 1105 degC, ledger: [fast-fire#248]}
+      - when: {at: 185 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1180', value: 1180 degC, ledger: [fast-fire#249]}
+        cones:
+        - cone: {src: t-a1, printed: Cone 5 down., value: '5', series: not-stated, ledger: [fast-fire#260]}
+          state: {src: t-a1, printed: Cone 5 down., value: down, ledger: [fast-fire#261]}
+      - when: {at: 200 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1205', value: 1205 degC, ledger: [fast-fire#250]}
+      - when: {at: 215 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1235', value: 1235 degC, ledger: [fast-fire#251]}
+        cones:
+        - cone: {src: t-a1, printed: Cone 9 bending., value: '9', series: not-stated, ledger: [fast-fire#262]}
+          state: {src: t-a1, printed: Cone 9 bending., value: bending, ledger: [fast-fire#263]}
+      - when: {at: 230 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1260', value: 1260 degC, ledger: [fast-fire#252]}
+        cones:
+        - cone: {src: t-a1, printed: Cone 9 flat., value: '9', series: not-stated, ledger: [fast-fire#264]}
+          state: {src: t-a1, printed: Cone 9 flat., value: flat, ledger: [fast-fire#265]}
+      - when: {at: 245 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1285', value: 1285 degC, ledger: [fast-fire#253]}
+        cones:
+        - cone: {src: t-a1, printed: 'Cone 10 down, push trick brick in.', value: '10', series: not-stated, ledger: [fast-fire#266]}
+          state: {src: t-a1, printed: 'Cone 10 down, push trick brick in.', value: down, ledger: [fast-fire#267]}
+        says: {src: t-a1, printed: 'Cone 10 down, push trick brick in.', value: 'Cone 10 down, push trick brick in.', ledger: [
+            fast-fire#158]}
+      - when: {at: 260 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1285', value: 1285 degC, ledger: [fast-fire#254]}
+      - when: {at: 275 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1285', value: 1285 degC, ledger: [fast-fire#255]}
+        source: {src: t-a1, printed: Stoking to hold temperature to even out kiln., ledger: [fast-fire#23]}
+      - when: {at: 290 min, run: log-p309}
+        temperature: {src: t-a1, printed: '1285', value: 1285 degC, ledger: [fast-fire#256]}
+        source: {src: t-a1, printed: 'Firing complete, close damper and fireboxes.', ledger: [fast-fire#29]}
+      source: {src: t-a1, ledger: [fast-fire#22]}
+    studio-6000ft:
+      says: the same design fired at Olsen's studio with Les Blakebrough, to cone 10 flat in 1 hour and 55 minutes
+      time: {status: printed, page: p.309, figure: Table A-1, printed: in 1 hour and 55 minutes to Cone 10 flat, value: 115 min,
+        ledger: [fast-fire#6]}
+      elevation: {status: printed, page: p.309, figure: Table A-1, printed: (elevation equals 6000 ft), value: 6000 ft, ledger: [
+          fast-fire#268]}
+      place: {status: printed, page: p.309, figure: Table A-1, printed: at my studio, value: Olsen's studio, ledger: [fast-fire#269]}
+      observations:
+        flat:
+          about: [chamber]
+          says: {status: printed, page: p.309, figure: Table A-1, printed: to Cone 10 flat, value: cone 10 flat, ledger: [fast-fire#270]}
+          cones:
+          - cone: {status: printed, page: p.309, figure: Table A-1, printed: to Cone 10 flat, value: '10', series: not-stated,
+              ledger: [fast-fire#271]}
+            state: {status: printed, page: p.309, figure: Table A-1, printed: Cone 10 flat, value: flat, ledger: [fast-fire#272]}
+      source: {status: printed, page: p.309, figure: Table A-1, printed: This time is slow. Les Blakebrough and I fired the
+          same kiln design at my studio (elevation equals 6000 ft) in 1 hour and 55 minutes to Cone 10 flat., ledger: [fast-fire#6]}
+  stages:
+    first:
+      brings_up: [chamber]
+      fires_one_of: [firebox-front, firebox-back]
+      until:
+        temperature: {status: printed, page: p.142, printed: Then start the other side (which will be around 1100°F/590°C),
+          approx: true, value: 1100 degF, ledger: [fast-fire#11]}
+      says: one firebox fired until a bed of coals has accumulated; which one isn't said
+      field_sources:
+        fires_one_of: {status: printed, page: p.142, printed: Start one firebox and fire until a bed of coals has accumulated.,
+          ledger: [fast-fire#10]}
+      source: {status: printed, page: p.142, printed: 'FIRING: Start one firebox and fire until a bed of coals has accumulated.',
+        ledger: [fast-fire#10]}
+    alternating:
+      after: first
+      brings_up: [chamber]
+      fires: [firebox-front, firebox-back]
+      stoking:
+        interval: {src: p142-stoking, approx: true, value: 3 min, ledger: [fast-fire#14]}
+        says: an alternating stoking pattern, never both sides full-stoked at once
+      until: {event: final-cone}
+      says: both fireboxes, stoked in turn
+      source: {status: printed, page: p.142, printed: begin an alternating stoking pattern. Never full-stoke both sides at
+          once., ledger: [fast-fire#358]}
+    soak:
+      after: alternating
+      brings_up: [chamber]
+      fires: [firebox-front, firebox-back]
+      until: {event: firing-complete}
+      says: a soaking period at the final cone
+      source: {status: printed, page: p.143, printed: 'Once the kiln reaches the final cone, a soaking period is advisable to
+          even out the kiln''s temperature.', ledger: [fast-fire#20]}
+  events:
+    final-cone:
+      says: the kiln reaches the final cone
+      source: {status: printed, page: p.143, printed: Once the kiln reaches the final cone, ledger: [fast-fire#20]}
+    firing-complete:
+      says: the firing is finished, and the fireboxes are sealed up
+      source: {status: printed, page: p.204, printed: The fireboxes should be sealed up when the firing is finished., ledger: [
+          fast-fire#219]}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: printed, page: p.139, printed: capable of firing to Cone 10 in 3½ hours, value: '10', series: not-stated,
+        ledger: [fast-fire#1]}
+    saggared:
+      zone: chamber
+      hold: {status: printed, page: p.139, printed: a half hour of soaking time would be beneficial, value: 0.5 h, ledger: [
+          fast-fire#19]}
+      condition: {status: printed, page: p.139, printed: the pots are saggared or tightly packed, value: the pots saggared or
+          tightly packed, ledger: [fast-fire#231]}
+  settings:
+    ware:
+      chamber: chamber
+      shelves:
+        length: {status: printed, page: p.139, figure: Fig 5-35, printed: 12" X 24" X 1 SHELVES, value: 24 in, ledger: [fast-fire#35]}
+        width: {status: printed, page: p.139, figure: Fig 5-35, printed: 12" X 24" X 1 SHELVES, value: 12 in, ledger: [fast-fire#34]}
+        thickness: {status: printed, page: p.139, figure: Fig 5-35, printed: 12" X 24" X 1 SHELVES, value: 1 in, ledger: [fast-fire#36]}
+        material:
+          not_given: {kind: not-printed, says: 'the setting''s shelf material isn''t printed in the text'}
+          ledger: [fast-fire#227]
+        per_layer:
+          not_given: {kind: not-printed, says: 'the setting''s shelves per layer isn''t printed in the text'}
+          ledger: [fast-fire#227]
+        layers:
+          not_given: {kind: not-printed, says: 'the setting''s number of shelf layers aren''t printed in the text'}
+          ledger: [fast-fire#227]
+        gap: {status: printed, page: p.142, printed: Leave a 1in. (2.5cm) gap between them and at the back, value: 1 in, ledger: [
+            fast-fire#41]}
+      clearances:
+        left: {status: printed, page: p.142, printed: leaving a 4½in (11.5cm) space on both sides of the shelves, value: 4.5 in,
+          ledger: [fast-fire#37]}
+        right: {status: printed, page: p.142, printed: leaving a 4½in (11.5cm) space on both sides of the shelves, value: 4.5
+            in, ledger: [fast-fire#37]}
+        front:
+          readings:
+          - {id: p142, status: printed, page: p.142, printed: (this area is for the inlet flues) and in front, value: 4.5
+              in, ledger: [fast-fire#37]}
+          - {id: fig-5-43, status: drawing, page: p.141, figure: Fig 5-43, drawn: 4½"-5" at the shelves' front, least: 4.5 in,
+            most: 5 in, ledger: [fast-fire#38]}
+          - {id: p151, status: printed, page: p.151, printed: 4in., value: 4 in, ledger: [fast-fire#39]}
+          question: front-clearance
+        back: {status: printed, page: p.142, printed: Leave a 1in. (2.5cm) gap between them and at the back, value: 1 in, ledger: [
+            fast-fire#40]}
+      rests_on: [bag-left, bag-right]
+      field_sources:
+        rests_on: {src: p141-bagwall, ledger: [fast-fire#42]}
+      volume: {status: printed, page: p.140, printed: is a 12 to 16cu.ft kiln (0.34 to 0.45m³), least: 12 ft ** 3, most: 16
+          ft ** 3, basis: printed-range, ledger: [fast-fire#51]}
+      volume_is: {status: printed, page: p.140, printed: is a 12 to 16cu.ft kiln, value: not-stated, ledger: [fast-fire#228]}
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and shelf load isn''t given; the tool works the setting''s mass out
+            from its own volume'}
+        ledger: [fast-fire#43, fast-fire#153]
+  fuel:
+    p139:
+      fuel: wood
+      volume: {status: printed, page: p.139, printed: using a quarter of a cord of wood of any kind, approx: true, value: 0.25
+          cord, ledger: [fast-fire#7]}
+      amount:
+        not_given: {kind: not-printed, says: 'the wood''s weight per firing isn''t given: only "a quarter of a cord of wood
+            of any kind"'}
+        ledger: [fast-fire#154]
+    stoking:
+      fuel: wood
+      stage: alternating
+      count: {src: p142-stoking, least: 4, most: 6, basis: printed-range, ledger: [fast-fire#13]}
+      unit: {src: p142-stoking, value: kindling-size piece, ledger: [fast-fire#232]}
+      per: {src: p142-stoking, value: stoking, ledger: [fast-fire#233]}
+      each: {status: printed, page: p.142, printed: While one firebox is being stoked with its four to six pieces, value: firebox,
+        ledger: [fast-fire#234]}
+      interval: {src: p142-stoking, approx: true, value: 3 min, ledger: [fast-fire#14]}
+    other-side:
+      fuel: wood
+      stage: alternating
+      count: {status: printed, page: p.142, printed: the other side may need one or two to keep it going until it is time to
+          stoke that side, least: 1, most: 2, basis: printed-range, ledger: [fast-fire#15]}
+      unit: {src: p142-stoking, value: kindling-size piece, ledger: [fast-fire#232]}
+      per: {src: p142-stoking, value: stoking, ledger: [fast-fire#233]}
+      each: {status: printed, page: p.142, printed: While one firebox is being stoked with its four to six pieces, value: firebox,
+        ledger: [fast-fire#234]}
+      interval:
+        not_given: {kind: not-printed, says: '"until it is time to stoke that side" (p.142)'}
+        ledger: [fast-fire#235]
+  options:
+    upper-flue:
+      says: a trick brick opens the upper exit flue above the first shelf, if needed
+      source: {status: printed, page: p.142, figure: Fig 5-47, printed: Trick brick to open upper flue area on first shelf if
+          needed., ledger: [fast-fire#129]}
+  observations:
+    choking-low:
+      about: [firebox-front, firebox-back]
+      says: {src: p143-critical, value: care must be taken not to choke the kiln, ledger: [fast-fire#236]}
+      temperature: {src: p143-critical, approx: true, value: 1100 degF, ledger: [fast-fire#16]}
+    choking-high:
+      about: [firebox-front, firebox-back]
+      says: {src: p143-critical, value: care must be taken not to choke the kiln, ledger: [fast-fire#236]}
+      temperature: {src: p143-critical, value: 1994 degF, ledger: [fast-fire#17]}
+    spyhole:
+      about: [top-hole]
+      says: {status: printed, page: 'pp.142–143', printed: 'Have a spyhole open at all times, preferably at the top. Watch the
+          flame that emerges from this spyhole, and also watch the chimney smoke. When the flame sucks back into the kiln and
+          the chimney has cleared, it is time to stoke.', value: 'a spy hole open at all times, preferably at the top; stoke
+          when its flame sucks back and the chimney has cleared', ledger: [fast-fire#18]}
+    cooling:
+      about: [chamber]
+      says: {status: printed, page: p.139, printed: 'A slow cooling cycle is best, especially from 1100°F/590°C down to 200°F/90°C.',
+        value: 'cool slowly, especially from 1100 °F down to 200 °F', ledger: [fast-fire#21]}
+    two-ways:
+      about: [firebox-front, firebox-back]
+      says: {status: printed, page: p.204, figure: Fig 8-13, printed: 'the flames and hot gases will roll in two directions:
+          into the chamber through its inlet flue, and from one half to two thirds down the grate, against the top of the
+          firebox and down, around and back toward the firebox inlet flue', value: 'the flames roll two ways, into the inlet
+          flue and back along the firebox''s top; cold air low under the grate; coals kept off the grate, raked, never
+          removed', ledger: [fast-fire#166]}
+questions:
+  depth:
+    ask: 'How deep is the fast-fire''s chamber? It isn''t printed: Fig 5-35 scales 30 ± 3 in on the 12 × 24 in shelves;
+      Fig 5-37''s two 13½ in channels and the brick between them take 31½ in; the record''s 27 in, at the top of p.140''s
+      12 to 16 cu ft on the retired 27 in width, rests on no rule (R4-1), so it isn''t a reading.'
+    chooses: ['chamber.length#channels', 'chamber.length#scaled']
+    meanwhile: none taken
+    record: the owner's copy (oq-22)
+    findings: [g5-4]
+    ledger: [fast-fire#54]
+  grate-height:
+    ask: 'The fast-fire''s grate height: p.199 puts it at 6 to 7 in for the 12–16 cu ft kiln (to a face it doesn''t name);
+      Fig 5-39 and Fig 8-13 print the grate 7–8 in tall on its legs. Which?'
+    chooses: ['firebox-front.grate.z.by#p199', 'firebox-front.grate.z.by#legs']
+    meanwhile: none taken
+    record: the owner's copy (oq-100)
+    findings: [g5-6]
+  cone-holes:
+    ask: 'The door''s pull-out cone-hole plugs (p.141): does your copy show how many there are and at what heights?'
+    meanwhile: not given
+    record: the owner's copy (oq-98)
+    findings: [g5-7]
+  grades:
+    ask: 'Fig 5-39 specifies LOW DUTY FIREBRICK for the firebox, while p.18 keeps low-duty brick out of fireboxes. Which
+      grade should the fireboxes'' lining carry, and the floor over them?'
+    meanwhile: Fig 5-39's low-duty firebrick for the fireboxes; the floor's grade not given
+    record: the owner's copy (oq-99)
+    findings: [g5-3]
+  front-clearance:
+    ask: 'The setting''s front clearance: p.142 gives 4½ in, Fig 5-43 4½–5 in, p.151 4 in for the same arrangement. Which?'
+    chooses: ['firing.settings.ware.clearances.front#p142', 'firing.settings.ware.clearances.front#fig-5-43', 'firing.settings.ware.clearances.front#p151']
+    meanwhile: none taken
+    record: olsen-kilns.md line 394; fix pass c2 (P5-c2a-07), optional for a ½ in spread
+variants:
+  stretchers:
+    says: "p.141's other bond for the bricked door: stretchers, 4½ in"
+    source: {status: printed, page: p.141, printed: The door of the kiln is bricked up using either stretchers (4½in./11.5cm)
+        or rowlocks (2½in./6.3cm)., ledger: [fast-fire#70]}
+    set:
+      door.bricking.layers[0].construction: {status: printed, page: p.141, printed: using either stretchers (4½in./11.5cm),
+        value: stretchers, ledger: [fast-fire#70]}
+      door.bricking.layers[0].thickness: {status: printed, page: p.141, printed: stretchers (4½in./11.5cm), value: 4.5 in,
+        ledger: [fast-fire#71]}
+  high-altitude:
+    says: "the figures' high-altitude kiln: a sixth firebox course, a 13½ × 7½ in exit flue and a 13½ × 13½ in chimney"
+    source: {status: printed, page: p.140, figure: Fig 5-39, printed: Add 6th row for high altitude 109 bricks required, ledger: [
+        fast-fire#89]}
+    applies:
+      says: over 4000 ft (p.140); p.174 says above 5000 ft for its own rule on flue areas
+      elevation:
+        readings:
+        - {id: p140, taken: true, status: printed, page: p.140, printed: For altitudes over 4000ft (1220m), least: 4000 ft, ledger: [
+            fast-fire#124]}
+        - {id: p174, status: printed, page: p.174, printed: 'If the kiln is located at high altitude – say, at above 5000 ft
+            (1500m) above sea level', least: 5000 ft, ledger: [fast-fire#125]}
+      source: {status: printed, page: p.140, printed: 'For altitudes over 4000ft (1220m), an additional 3ft (91cm) of chimney,
+          or more, may be needed', ledger: [fast-fire#124]}
+    takes:
+      firebox-floor.at.by: six-bricks
+    set:
+      exit.width: {status: printed, page: p.139, figure: Fig 5-35, printed: For high altitude increase exit flue to 13½" x 7½",
+        value: 13.5 in, faces: clear, ledger: [fast-fire#122]}
+      exit.height: {status: printed, page: p.139, figure: Fig 5-35, printed: For high altitude increase exit flue to 13½" x 7½",
+        value: 7.5 in, faces: clear, ledger: [fast-fire#123]}
+      chimney.sections.foot.width: {status: printed, page: p.140, figure: Fig 5-37, printed: Increase to 13½" x 13½" for high
+          altitude, value: 13.5 in, faces: inside, ledger: [fast-fire#134]}
+      chimney.sections.foot.depth: {status: printed, page: p.140, figure: Fig 5-37, printed: Increase to 13½" x 13½" for high
+          altitude, value: 13.5 in, faces: inside, ledger: [fast-fire#135]}
+      firebox-front.walls.all.layers[0].courses: {status: printed, page: p.140, figure: Fig 5-39, printed: Add 6th row for high
+          altitude, value: 6, ledger: [fast-fire#273]}
+  high-altitude-rule:
+    says: "p.140's rule over 4000 ft: an additional 3 ft of chimney, or more"
+    source: {status: printed, page: p.140, printed: 'For altitudes over 4000ft (1220m), an additional 3ft (91cm) of chimney,
+        or more, may be needed', ledger: [fast-fire#126]}
+    applies:
+      says: over 4000 ft (p.140)
+      elevation: {status: printed, page: p.140, printed: For altitudes over 4000ft (1220m), least: 4000 ft, ledger: [fast-fire#124]}
+      source: {status: printed, page: p.140, printed: For altitudes over 4000ft (1220m), ledger: [fast-fire#124]}
+    set:
+      chimney.height:
+        derive:
+          expr: h + a
+          inputs:
+            h: {value: 14 ft, src: f537-chimney}
+            a: {least: 3 ft, status: printed, page: p.140, printed: 'an additional 3ft (91cm) of chimney, or more, may be needed',
+              ledger: [fast-fire#126]}
+  gas:
+    says: "p.142's gas version: ports 4½ × 4½ in in the side walls at floor level, the inlet flues blocked and the firebox
+      mouth bricked up and sealed with mud; the stacking the bag wall"
+    source: {status: printed, page: p.142, printed: 'If gas is used, the inlet flues must be blocked and the firebox mouth bricked
+        up and sealed with mud. The kiln stacking arrangement acts as the bagwall and flame deflector for the gas burners.',
+      ledger: [fast-fire#165]}
+    add:
+      gas-left:
+        says: the gas burner ports along the left side wall at floor level
+        source: {src: p142-gas, ledger: [fast-fire#299]}
+        field_sources:
+          joins: {src: p142-gas, ledger: [fast-fire#316]}
+        kind: opening
+        role: {status: printed, page: p.142, figure: Fig 5-46, printed: GAS BURNER PORTS 4½" x 4½", value: burner-port, ledger: [
+            fast-fire#274]}
+        in: {part: chamber, face: left, source: {src: p142-gas, ledger: [fast-fire#299]}}
+        joins: [outside, chamber]
+        shape: {src: p142-gas, value: rectangle, ledger: [fast-fire#275]}
+        width: {src: p142-gas, value: 4.5 in, faces: clear, ledger: [fast-fire#163]}
+        height: {src: p142-gas, value: 4.5 in, faces: clear, ledger: [fast-fire#164]}
+        count:
+          not_given: {kind: drawn-unsized, says: "Fig 5-46 draws ports along each side; their number isn't printed: 'To determine
+              the proper size and number of burners, refer to Chapter 8'"}
+          ledger: [fast-fire#276]
+        z_point: {src: p142-gas, value: foot, ledger: [fast-fire#277]}
+        z: {from: floor, source: {src: p142-gas, ledger: [fast-fire#333]}}
+      gas-right:
+        says: the gas burner ports along the right side wall at floor level
+        source: {src: p142-gas, ledger: [fast-fire#300]}
+        kind: opening
+        like: gas-left
+        mirror: y
+    set:
+      mouth-front.closure: {status: printed, page: p.142, printed: the firebox mouth bricked up and sealed with mud, value: bricked,
+        ledger: [fast-fire#278]}
+      mouth-back.closure: {status: printed, page: p.142, printed: the firebox mouth bricked up and sealed with mud, value: bricked,
+        ledger: [fast-fire#278]}
+      inlet-front.states:
+      - open: {status: printed, page: p.142, printed: the inlet flues must be blocked, value: 0 %, ledger: [fast-fire#279]}
+      inlet-back.states:
+      - open: {status: printed, page: p.142, printed: the inlet flues must be blocked, value: 0 %, ledger: [fast-fire#279]}
+  oil:
+    says: "p.142's oil version: oil drip plates or forced oil burners mounted in the firebox area; their sizes, count and place
+      not given; the wood part stays, since the firing's wood uses name it (dropping it refuses the variant)"
+    source: {status: printed, page: p.142, printed: 'The kiln can be designed to use wood, gas or oil. Oil drip plates or forced
+        oil burners can be mounted in the firebox area.', ledger: [fast-fire#342]}
+    add:
+      oil:
+        says: fuel oil, burned on drip plates or by forced burners in the firebox area
+        source: {status: printed, page: p.142, printed: 'The kiln can be designed to use wood, gas or oil.', ledger: [fast-fire#342]}
+        kind: fuel
+        fuel: {status: printed, page: p.142, printed: 'use wood, gas or oil', value: oil, ledger: [fast-fire#342]}
+        burns_in: [firebox-front, firebox-back]
+        form: {status: printed, page: p.142, printed: Oil drip plates or forced oil burners can be mounted in the firebox area.,
+          value: drip plates or forced oil burners in the firebox area, ledger: [fast-fire#362]}
+  hard-brick:
+    says: "p.142's hard-brick version: the chamber and the arch of hard bricks; their grade not given"
+    source: {status: printed, page: p.142, printed: It can be built with Insulation bricks or hard bricks., ledger: [fast-fire#343]}
+    set:
+      chamber.walls.sides.layers[0].material: {status: printed, page: p.142, printed: hard bricks, value: hard bricks, ledger: [
+          fast-fire#343]}
+      chamber.walls.back.layers[0].material: {status: printed, page: p.142, printed: hard bricks, value: hard bricks, ledger: [
+          fast-fire#343]}
+      chamber.walls.front.layers[0].material: {status: printed, page: p.142, printed: hard bricks, value: hard bricks, ledger: [
+          fast-fire#343]}
+      arch.lining.layers[0].material: {status: printed, page: p.142, printed: hard bricks, value: hard bricks, ledger: [fast-fire#343]}
+not_modelled:
+- fact: 'the wood''s moisture (12–25 % wet), net heating value (17.6–19.31 MJ/kg dry), carbon, hydrogen, oxygen and ash: the
+    record''s research values for wood, not the book''s'
+  why: 'the design holds what the book says of its fuel ("wood of any kind", p.139); the properties nobody states come
+    from a cited library entry, and the library has no wood entry yet'
+  limit: engine
+  source: {status: assumed, rule: {key: fuel-research, meets: 'the kiln burns wood of any kind (p.139), no place printed:
+        the research ranges for either class, its moisture from air-dried wood', on: [wood]}, ledger: [fast-fire#45, fast-fire#46, fast-fire#47,
+      fast-fire#48, fast-fire#49, fast-fire#50]}
+- fact: 'the brick counts: 90 for the firebox section, 109 with the sixth course, 40 for the chimney''s foundation (Figs
+    5-37, 5-39)'
+  why: a count of bricks to buy isn't a size of a part; the parts' sizes carry the kiln
+  limit: none
+  source: {status: printed, page: p.140, figure: 'Figs 5-37, 5-39', printed: LOW DUTY FIREBRICK 90 required, ledger: [fast-fire#91,
+      fast-fire#95, fast-fire#96, fast-fire#97]}
+- fact: the grate filled half full and let burn down (p.142)
+  why: 'a fuel load as a share of its grate has no field (a fuel use is a mass, a volume or a count); the stoking''s
+    counts carry the rest'
+  limit: format
+  source: {status: printed, page: p.142, printed: Fill the grate half full and let it burn down., ledger: [fast-fire#12]}
+- fact: "the record's depth cap, near 26¾ in, worked from the printed 16 cu ft on the retired 27 in width"
+  why: "void: the chamber is 36 in wide (P5-c2a-01), and on it the 12-16 cu ft fits the setting, not the chamber; kept only
+    because its ledger row stands as the record's history"
+  limit: none
+  source: {status: inferred, evidence: [fast-fire#57], reason: '16 cu ft over the 27 in section with the arch (retired)', ledger: [fast-fire#57]}
+- fact: "p.202's 'fast-fire metal grate, 9in. (23cm) tall'"
+  why: "it is the side firebox's grate of p.202's own kiln (Figs 8-9, 8-10), 'the width and depth of the chamber': 'fast-fire'
+    names its kind, not this kiln (P5-c2a-04)"
+  limit: none
+  source: {status: printed, page: p.202, printed: 'A fast-fire metal grate, 9in. (23cm) tall', ledger: [fast-fire#108]}
+- fact: "p.77 and Fig 3-8: the fast-fire's two fireboxes under the floor equal 810 sq in, two 9 × 45 in boxes with 4½ × 9 in
+    inlet flues and the 9 × 9 in chimney at 10:1; Fig 3-8's other case, 13½ × 45 in boxes, gives a 9 × 13½ in chimney"
+  why: "a design principle beside the actual measurements (owner, 2026-11-29: 'Principals are just that, design
+    principals. The actual measurements are what the design system needs.'): the kiln's own chapter prints or draws
+    13½ × 40½ in five times (Figs 5-37, 5-39, 8-13, pp.140, 204)"
+  limit: none
+  source: {status: printed, page: p.77, figure: Fig 3-8, printed: The fast-fire kiln has two fireboxes under the floor equalling
+      810sq. in., ledger: [fast-fire#340, fast-fire#341]}
+- fact: "the type's range: enlarged to almost any size between 12 and 120 cu ft, the cube, flues and chimney together (p.142);
+    p.143's 40 cu ft kiln's average firing time of 12 to 14 hours"
+  why: other sizes of the type; no size of this kiln
+  limit: none
+  source: {status: printed, page: 'pp.142–143', printed: enlarged to almost any size between 12 and 120cu. ft, ledger: [fast-fire#344,
+      fast-fire#345]}
+- fact: "the type's smaller printed facts: a loose stacking as well as a tight one (p.142); the channels spanned by shelves,
+    bricks or a castable (pp.140–141); the inlet's surround shimmed up with shelf pieces (p.140); Fig 5-45's separate
+    stretcher bag wall; p.139's 12 to 45 cu ft fast-firing downdrafts"
+  why: printed facts with no size
+  limit: none
+  source: {status: printed, page: 'pp.139–142', printed: can fire with a loose stacking as well as a tight one, ledger: [fast-fire#346,
+      fast-fire#347, fast-fire#348, fast-fire#349, fast-fire#350]}
+- fact: "p.204's size rule: each firebox 13½ × 40½ in, 'or whatever the width of the kiln is'"
+  why: the rule sizes another kiln's fireboxes; this design holds the printed 40½ in
+  limit: none
+  source: {status: printed, page: p.204, printed: or whatever the width of the kiln is, ledger: [fast-fire#77]}
+- fact: "the book's two statements on low-duty brick in a firebox: Fig 5-39 specifies it; p.18 keeps it out ('it would
+    not be wise to use it in a firebox')"
+  why: two statements of different scope, not two readings of one value; the design carries Fig 5-39's printed brick,
+    and the owner's question grades asks which grade
+  limit: none
+  source: {status: printed, page: p.140, figure: Fig 5-39, printed: LOW DUTY FIREBRICK 90 required, ledger: [fast-fire#92]}
+- fact: "the firebox foundation, 45 × 40½ in (5 by 4½ bricks), with the chimney platform (Fig 5-37); its 40½ in runs front
+    to back across both fireboxes, the text's 40½ in each firebox's length"
+  why: "a block of positions with no part of its own: its 40½ in front to back is the two channels and the bricks between
+    and beside them (3 × 4½ + 2 × 13½), and each firebox's 40½ in length is carried"
+  limit: none
+  source: {status: printed, page: p.140, figure: Fig 5-37, printed: (5 BRICKS), ledger: [fast-fire#98, fast-fire#99, fast-fire#100]}
+- fact: 'the grate area, 576–702 in² for the two grates (Fig 5-39)'
+  why: worked from the grates' printed sizes; the design stores no worked area
+  limit: none
+  source: {status: inferred, evidence: [firebox-front.grate, firebox-back.grate], reason: 'two grates of 24–27 by 12–13 in', ledger: [fast-fire#114]}
+- fact: "the book's rules for the grate's level: the vertical midpoint (p.199), more than half the firebox below the grate
+    (p.140 principle 2), the grate bisecting the firebox (p.204)"
+  why: the grate level's readings and its question carry the printed heights; the rules themselves are words
+  limit: none
+  source: {status: printed, page: p.199, printed: The grate should be placed at the vertical midpoint, ledger: [fast-fire#116]}
+- fact: "p.140's high-altitude rule's 30 % more inlet area of the chimney and flues"
+  why: how the 30 % is taken on each opening's sides isn't printed, so no size can be set; the variant high-altitude-rule
+    carries its 3 ft of chimney
+  limit: none
+  source: {status: printed, page: p.140, printed: as well as an increase of the inlet area of the chimney and flues by 30%,
+    ledger: [fast-fire#127]}
+- fact: the exit flue's area, 67.5 in²
+  why: worked from the exit's width and height; the design stores no worked area
+  limit: none
+  source: {status: inferred, evidence: [exit], reason: 9 × 7½ in, ledger: [fast-fire#130]}
+- fact: 'the air: primary 162–216 in² (the mouths below the grate), secondary 121.5–175.5 in² (above it)'
+  why: worked from the mouths, the grate's level and the firebox's height; the design stores no worked area
+  limit: none
+  source: {status: inferred, evidence: [firebox-front, firebox-back], reason: the mouths' 13½ in width over and under the grate's level, ledger: [fast-fire#144, fast-fire#145]}
+- fact: the arch's span, 36 in, the chamber's width
+  why: the span is worked from the springings on the chamber's side walls
+  limit: none
+  source: {status: inferred, evidence: [chamber.width], reason: the chamber's inside width between the springings, ledger: [fast-fire#148]}
+- fact: "the wood's species in a recorded firing (only 'a quarter cord of any kind'), and the fireboxes' efficiency or the
+    flue gas's temperature"
+  why: none is given; the fuel's species is the book's 'wood of any kind'
+  limit: none
+  source: {status: printed, page: p.139, printed: a quarter of a cord of wood of any kind, ledger: [fast-fire#155, fast-fire#157]}
+- fact: the bag wall tight along the inlet flue, with more open spacing between its bricks away from it (pp.141–142)
+  why: "no gap's size, count or place is printed, so no opening is placed in the bag wall; an opening with nothing given
+    would carry only these words"
+  limit: none
+  source: {status: printed, page: 'pp.141–142', printed: The bagwall should be tight along the inlet flue area with more open
+      spacing between bricks away from the flue., ledger: [fast-fire#160]}
+- fact: "p.140's exit flue '(1 brick square)': no inch size; 9 × 9 in would disagree with Fig 5-35's 9 × 7½ in"
+  why: the words give no size to set beside the figure's; for the owner's copy
+  limit: none
+  source: {status: printed, page: p.140, printed: tied to the chimney to form the exit flue (1 brick square), ledger: [fast-fire#162]}

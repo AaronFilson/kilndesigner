@@ -22,16 +22,20 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 from numpy.typing import NDArray
 
 from kilndesigner.thermal.surface import Surface
 from kilndesigner.thermal.transient import Layer
+from kilndesigner.working import Step
+
+if TYPE_CHECKING:
+    from kilndesigner.v2.heat.ground import Soil
 
 type Vector = NDArray[np.float64]
-type Kind = Literal["air", "adiabatic", "ground"]
+type Kind = Literal["air", "adiabatic", "ground", "earth"]
 
 
 @dataclass(frozen=True)
@@ -41,6 +45,7 @@ class Outside:
     kind: Kind
     surface: Surface | None = None
     t_ambient: float = 294.15
+    steps: tuple[Step, ...] = field(default=())
 
 
 def linear_area(a_in: float, a_out: float, thickness: float) -> Callable[[float], float]:
@@ -62,6 +67,7 @@ class CellWall:
     outside: Outside
     max_cell: float = 0.005
     min_cells: int = 4
+    steps: tuple[Step, ...] = field(default=())
     dx: Vector = field(init=False)
     owner: NDArray[np.int_] = field(init=False)
     face_area: Vector = field(init=False)
@@ -131,7 +137,7 @@ class CellWall:
     def outer_loss(self, t_out: float) -> float:
         """What the outer face gives the outside (W); a ground's flow is the caller's."""
         o = self.outside
-        if o.kind == "air":
+        if o.kind in ("air", "earth"):
             assert o.surface is not None
             h = o.surface.coefficient(t_out, o.t_ambient)
             return h * self.area_out * (t_out - o.t_ambient)
@@ -170,3 +176,127 @@ def face_sides(
 
 def layers_total(layers: Sequence[Layer]) -> float:
     return sum(x.thickness for x in layers)
+
+
+def earth_wall(
+    name: str,
+    layers: Sequence[Layer],
+    area: Callable[[float], float],
+    duration: float,
+    buried_share: float = 1.0,
+    soil: Soil | None = None,
+    air_surface: Surface | None = None,
+    t_ambient: float = 294.15,
+    earth_area: float | None = None,
+    max_cell: float = 0.005,
+    min_cells: int = 4,
+) -> CellWall:
+    """Build a ``CellWall`` backed partly or wholly by semi-infinite earth (`ground.py`).
+
+    Uses a single blended outer boundary coefficient ``b * h_earth + (1 - b) * h_air`` so the wall
+    keeps one hot-face surface in a `ZoneModel` enclosure; use :func:`split_buried_wall` when the
+    buried and exposed portions should hold independent outer-face temperatures.
+    """
+    from kilndesigner.v2.heat.ground import DRY, buried_wall_outside
+
+    soil_used = DRY if soil is None else soil
+    outside = buried_wall_outside(
+        duration=duration,
+        buried_share=buried_share,
+        soil=soil_used,
+        air_surface=air_surface,
+        t_ambient=t_ambient,
+        area=earth_area,
+    )
+    thickness_mm = layers_total(layers) * 1e3
+    layer_desc = " + ".join(f"{x.thickness * 1e3:.0f} mm {x.name}" for x in layers)
+    wall_step = Step(
+        name=f"Earth-backed wall ({name})",
+        value=f"{layer_desc} ({thickness_mm:.0f} mm total), {buried_share:.0%} buried in soil",
+        formula="CellWall 1-D finite volumes with blended earth/air outer boundary",
+        inputs={
+            "inside area": f"{area(0.0):.3f} m²",
+            "outside area": f"{area(layers_total(layers)):.3f} m²",
+            "buried share": f"{buried_share:.1%}",
+        },
+        reference="thermal-properties.md §8.3–8.5; ADR 0017 H8",
+    )
+    return CellWall(
+        name=name,
+        layers=tuple(layers),
+        area=area,
+        outside=outside,
+        max_cell=max_cell,
+        min_cells=min_cells,
+        steps=(*outside.steps, wall_step),
+    )
+
+
+def split_buried_wall(
+    name: str,
+    layers: Sequence[Layer],
+    area: Callable[[float], float],
+    duration: float,
+    buried_share: float,
+    soil: Soil | None = None,
+    air_surface: Surface | None = None,
+    t_ambient: float = 294.15,
+    earth_area: float | None = None,
+    max_cell: float = 0.005,
+    min_cells: int = 4,
+) -> tuple[CellWall, ...]:
+    """Split a partially buried masonry wall into parallel buried (earth) and exposed (air)
+    ``CellWall`` components whose areas sum to ``area(x)`` at every depth.
+
+    Returns 1 wall when ``buried_share`` is 0 or 1, and 2 walls ``(earth, air)`` when strictly
+    between 0 and 1.
+    """
+    from kilndesigner.v2.heat.ground import DRY, buried_wall_outside
+
+    if not 0.0 <= buried_share <= 1.0:
+        raise ValueError("buried_share must lie in [0, 1]")
+    if buried_share < 1.0 and air_surface is None:
+        raise ValueError("air_surface is required when buried_share < 1")
+    soil_used = DRY if soil is None else soil
+    out: list[CellWall] = []
+    if buried_share > 0.0:
+
+        def area_earth(x: float) -> float:
+            return buried_share * area(x)
+
+        earth_out = buried_wall_outside(
+            duration=duration,
+            buried_share=1.0,
+            soil=soil_used,
+            air_surface=None,
+            t_ambient=t_ambient,
+            area=earth_area,
+        )
+        out.append(
+            CellWall(
+                name=f"{name} (earth)",
+                layers=tuple(layers),
+                area=area_earth,
+                outside=earth_out,
+                max_cell=max_cell,
+                min_cells=min_cells,
+                steps=earth_out.steps,
+            )
+        )
+    if buried_share < 1.0:
+
+        def area_air(x: float) -> float:
+            return (1.0 - buried_share) * area(x)
+
+        air_out = Outside("air", air_surface, t_ambient)
+        out.append(
+            CellWall(
+                name=f"{name} (air)",
+                layers=tuple(layers),
+                area=area_air,
+                outside=air_out,
+                max_cell=max_cell,
+                min_cells=min_cells,
+            )
+        )
+    return tuple(out)

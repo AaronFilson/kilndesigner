@@ -780,8 +780,8 @@ def _under_inlets(
 
 def burner_port_in(kiln: Kiln) -> tuple[float, float, bool] | None:
     """The gas burners' port (width, height in inches, round): the design's, or the one its
-    model's sources give (gas.BURNER_PORTS); None when neither is known."""
-    from kilndesigner.gas import BURNER_PORTS
+    model's sources give (thermal_bridge.BURNER_PORTS); None when neither is known."""
+    from kilndesigner.thermal_bridge import BURNER_PORTS
 
     gas = kiln.heat.gas
     assert gas is not None

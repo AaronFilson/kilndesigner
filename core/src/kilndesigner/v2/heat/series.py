@@ -42,7 +42,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from kilndesigner.v2.heat import firing as fi
-from kilndesigner.v2.heat.draft import Path
+from kilndesigner.v2.heat.draft import Element, Path
 from kilndesigner.v2.heat.zone import Balance, Layout, ZoneModel, layout
 from kilndesigner.working import Step
 
@@ -71,7 +71,8 @@ class Stage:
     setting temperature (K) that ends it, and the longest it may run (s); the stage's own draft
     path (None: the model's), the gas zone its fuel burns in (None: the chamber's own; the
     firebox's for the stage the front fire takes), whether the fire mouth is open (the stream
-    through the front's zones) and its name."""
+    through the front's zones), its name, and the fire mouth's open fraction ``mouth_open`` in
+    [0.0, 1.0]."""
 
     chamber: int
     mode: StageMode
@@ -81,6 +82,17 @@ class Stage:
     burns: int | None = None
     front_open: bool = True
     name: str = ""
+    mouth_open: float = 1.0
+
+    def __post_init__(self) -> None:
+        if not self.front_open and self.mouth_open == 1.0:
+            object.__setattr__(self, "mouth_open", 0.0)
+            return
+        if not 0.0 <= self.mouth_open <= 1.0:
+            raise fi.FiringError("the fire mouth's open fraction runs from 0 (shut) to 1 (open)")
+        if not self.front_open and self.mouth_open > 0.0:
+            raise fi.FiringError("front_open=False conflicts with mouth_open > 0")
+        object.__setattr__(self, "front_open", self.mouth_open > 0.0)
 
 
 @dataclass(frozen=True)
@@ -101,23 +113,78 @@ class Staged:
         return None if None in self.times else float(sum(t or 0.0 for t in self.times))
 
 
+def _scale_inlet(e: Element, share: float) -> Element:
+    """Scale effective intake opening area by ``share`` in (0, 1]."""
+    if e.kind == "parallel":
+        return replace(e, parts=tuple(tuple(_scale_inlet(x, share) for x in b) for b in e.parts))
+    if e.kind != "inlet":
+        return e
+    return replace(e, k=e.k / share**2, k_lo=None if e.k_lo is None else e.k_lo / share**2)
+
+
+def _scale_elements(els: tuple[Element, ...], mouth: float) -> tuple[Element, ...] | None:
+    """Apply ``mouth`` in [0, 1) to the front intake elements of ``els``; return None if shut
+    with no side inlets."""
+    has_side = (
+        bool(els)
+        and els[0].kind == "parallel"
+        and "beside the front's path" in els[0].name
+        and len(els[0].parts) == 2
+    )
+    if mouth == 0.0:
+        return (*els[0].parts[1], *els[1:]) if has_side else None
+    if has_side:
+        front = tuple(_scale_inlet(e, mouth) for e in els[0].parts[0])
+        group = replace(els[0], parts=(front, els[0].parts[1]))
+        return (group, *els[1:])
+    return tuple(_scale_inlet(e, mouth) for e in els)
+
+
+def _mouth_path(path: Path | None, mouth: float) -> Path | None:
+    """The stage's draft path with its front fire mouth ``mouth`` open."""
+    if path is None or mouth == 1.0:
+        return path
+    if mouth == 0.0 and any(
+        "the front's intakes closed for the stage" in (s.note or "") for s in path.steps
+    ):
+        return path
+    els = _scale_elements(path.elements, mouth)
+    if els is None:
+        return None
+    alt = None if path.alt is None else _scale_elements(path.alt, mouth)
+    return replace(path, elements=els, alt=alt)
+
+
 def stage_model(
     model: ZoneModel,
     chamber: int,
     path: Path | None = None,
     burns: int | None = None,
     front_open: bool = True,
+    mouth_open: float | None = None,
 ) -> ZoneModel:
     """The model with the fuel burning in a chamber's zone (the zone of its setting) or in
-    ``burns``, on the stage's draft ``path``; with the fire mouth shut the stream enters at that
-    zone."""
+    ``burns``, on the stage's draft ``path``; ``mouth_open`` (or ``front_open``) sets the fire
+    mouth's open fraction in [0, 1], with no stream through the front zones when shut."""
     if not 0 <= chamber < len(model.settings):
         raise fi.FiringError(f"no chamber {chamber + 1}: the model has {len(model.settings)}")
     zone = model.settings[chamber].zone if burns is None else burns
     if not 0 <= zone < len(model.gas):
         raise fi.FiringError(f"no gas zone {zone + 1} to burn in: the model has {len(model.gas)}")
-    return replace(model, burns=zone, path=model.path if path is None else path,
-                   enters=0 if front_open else zone)  # fmt: skip
+    mouth = (1.0 if front_open else 0.0) if mouth_open is None else mouth_open
+    if not 0.0 <= mouth <= 1.0:
+        raise fi.FiringError("the fire mouth's open fraction runs from 0 (shut) to 1 (open)")
+    if not front_open and mouth > 0.0:
+        raise fi.FiringError("front_open=False conflicts with mouth_open > 0")
+    base = model.path if path is None else path
+    adj = _mouth_path(base, mouth)
+    return replace(
+        model,
+        burns=zone,
+        path=adj,
+        enters=0 if mouth > 0.0 else zone,
+        mouth_open=mouth,
+    )
 
 
 def _carried(m: ZoneModel, state: Vector, had_air: bool, air_row: bool) -> Vector:
@@ -178,7 +245,7 @@ def fire_stages(
     had_air = False
     offset, burnt = 0.0, 0.0
     for st in stages:
-        m = stage_model(model, st.chamber, st.path, st.burns, st.front_open)
+        m = stage_model(model, st.chamber, st.path, st.burns, st.front_open, st.mouth_open)
         air_row = isinstance(st.mode, fi.MaxFire) and m.path is not None  # else refused there
         start = None if state is None else _carried(m, state, had_air, air_row)
         lay = layout(m, air_row)
@@ -241,7 +308,13 @@ def _how(st: Stage) -> str:
         what = f"{mode.fuel * 3600:.0f} kg/h"
     else:
         what = "a schedule"
-    return what + ("" if st.front_open else ", the fire mouth shut")
+    if st.mouth_open == 0.0:
+        mouth = ", the fire mouth shut"
+    elif st.mouth_open < 1.0:
+        mouth = f", the fire mouth {st.mouth_open:.0%} open"
+    else:
+        mouth = ""
+    return what + mouth
 
 
 def _working(

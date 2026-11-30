@@ -1,0 +1,441 @@
+# The hybrid cross-draft template: the owner's PNW kiln as a starting point for every user. It
+# follows pnw-hybrid-crossdraft (beside it) and takes every value it holds from there as borrowed
+# (assumed, its link resolving), never as the owner's answer or the tool's proposal for the owner's
+# kiln, so no user's design made from it claims the owner answered for it (c4-6). The values each
+# user sets are inputs (the site's prices, the coldest day, the burners' count, the firing time,
+# every part of the setting), the ware ratio with the range the tool accepts (A5). Values worked out
+# from others are worked out here, from the template's own. Entered from its ledger
+# (ledgers/c4/template-hybrid-crossdraft.tsv). Comments are pointers only.
+schema: 2
+name: Hybrid cross-draft, cone 10, from the PNW kiln (template)
+mode: user
+follows: pnw-hybrid-crossdraft
+datums:
+  springline:
+    axis: z
+    is: the arch's springing on the side walls
+    at:
+      from: floor
+      by: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: springline.at.by, value: 44 in, why: the
+            owner's kiln's size for each user to change}, value: 44 in, ledger: [template-hybrid-crossdraft#12]}
+parts:
+  chamber:
+    plan: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: chamber.plan, value: rectangle, why: the
+          owner's kiln's size for each user to change}, value: rectangle}
+    length: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: chamber.length, value: 60 in, why: the
+          owner's kiln's size for each user to change}, value: 60 in, ledger: [template-hybrid-crossdraft#11]}
+    width: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: chamber.width, value: 28 in inside, why: the
+          owner's kiln's size for each user to change}, value: 28 in, faces: inside, ledger: [template-hybrid-crossdraft#10]}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below:
+        not_given: {kind: undecided, says: 'what the kiln stands on, and how high its floor is above the ground'}
+        ledger: [template-hybrid-crossdraft#109]
+        question: stand
+      lining:
+        layers:
+        - material: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.floor.lining.layers[0].material',
+              value: JM 26 insulating firebrick, why: the owner's kiln's lining}, value: JM 26 insulating firebrick}
+          library: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.floor.lining.layers[0].library',
+              value: ifb-jm26, why: the owner's kiln's lining}, value: ifb-jm26, ledger: [template-hybrid-crossdraft#28]}
+          thickness: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.floor.lining.layers[0].thickness',
+              value: 4.5 in, why: the owner's kiln's lining}, value: 4.5 in, ledger: [template-hybrid-crossdraft#29]}
+        - material: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.floor.lining.layers[1].material',
+              value: K-23 insulating firebrick, why: the owner's kiln's lining}, value: K-23 insulating firebrick}
+          library: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.floor.lining.layers[1].library',
+              value: ifb-k23, why: the owner's kiln's lining}, value: ifb-k23, ledger: [template-hybrid-crossdraft#30]}
+          thickness: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.floor.lining.layers[1].thickness',
+              value: 2.5 in, why: the owner's kiln's lining}, value: 2.5 in, ledger: [template-hybrid-crossdraft#31]}
+    walls:
+      all:
+        faces: [all]
+        thickness: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: chamber.walls.all.thickness, value: 8 in,
+            why: the owner's kiln's lining}, value: 8 in}
+        layers:
+        - material: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[0].material',
+              value: JM 26 insulating firebrick, why: the owner's kiln's lining}, value: JM 26 insulating firebrick}
+          library: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[0].library',
+              value: ifb-jm26, why: the owner's kiln's lining}, value: ifb-jm26, ledger: [template-hybrid-crossdraft#22]}
+          thickness: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[0].thickness',
+              value: 4.5 in, why: the owner's kiln's lining}, value: 4.5 in, ledger: [template-hybrid-crossdraft#23]}
+        - material: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[1].material',
+              value: K-23 insulating firebrick, why: the owner's kiln's lining}, value: K-23 insulating firebrick}
+          library: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[1].library',
+              value: ifb-k23, why: the owner's kiln's lining}, value: ifb-k23, ledger: [template-hybrid-crossdraft#24]}
+          thickness: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[1].thickness',
+              value: 2.5 in, why: the owner's kiln's lining}, value: 2.5 in, ledger: [template-hybrid-crossdraft#25]}
+        - material: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[2].material',
+              value: 8 pcf ceramic fibre blanket, why: the owner's kiln's lining}, value: 8 pcf ceramic fibre blanket}
+          library: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[2].library',
+              value: kaowool-blanket-8pcf, why: the owner's kiln's lining}, value: kaowool-blanket-8pcf, ledger: [template-hybrid-crossdraft#26]}
+          thickness: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.walls.all.layers[2].thickness',
+              value: 1 in, why: the owner's kiln's lining}, value: 1 in, ledger: [template-hybrid-crossdraft#27]}
+  roof:
+    form: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: roof.form, value: vault, why: the owner's
+          kiln's arch}, value: vault, ledger: [template-hybrid-crossdraft#13]}
+    profile:
+      name: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: roof.profile.name, value: circular-segment,
+          why: the owner's kiln's arch}, value: circular-segment, ledger: [template-hybrid-crossdraft#14]}
+      angle: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: roof.profile.angle, value: 60 degree, why: the
+            owner's kiln's arch}, value: 60 degree}
+    spans: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: roof.spans, value: across, why: the owner's
+          kiln's arch}, value: across}
+    rise:
+      derive:
+        expr: w / 2 * (sqrt(1 + ((sqrt(1 + tan(a) ** 2) - 1) / tan(a)) ** 2) - 1) / ((sqrt(1 + tan(a) ** 2) - 1) / tan(a))
+        inputs: {w: chamber.width, a: roof.profile.angle}
+        rule: 'a circular segment''s rise: half its chord times the tangent of a quarter of the angle it subtends, the
+          tangent halved twice from the angle''s, tan(x/2) = (√(1 + tan² x) − 1) / tan x, for an angle under 90°'
+      ledger: [template-hybrid-crossdraft#15]
+    lining:
+      layers:
+      - material: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'roof.lining.layers[0].material', value: Kast-O-Lite
+              30 LI Plus, why: the owner's kiln's arch}, value: Kast-O-Lite 30 LI Plus}
+        library: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'roof.lining.layers[0].library', value: kast-o-lite-30-li-plus,
+            why: the owner's kiln's arch}, value: kast-o-lite-30-li-plus, ledger: [template-hybrid-crossdraft#32]}
+        thickness:
+          not_given: {kind: undecided, says: 'the cast arch''s depth: the owner''s kiln leaves it to its owner, and the first
+              3 in, neither the owner''s nor sourced, is under Olsen''s least for a cast arch on a kiln over 9 cu ft, 4½ in
+              (p.40)'}
+          findings: [g8-3]
+          ledger: [template-hybrid-crossdraft#33]
+          question: roof-thickness
+        construction: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'roof.lining.layers[0].construction',
+            value: cast, why: the owner's kiln's arch}, value: cast}
+        role: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'roof.lining.layers[0].role', value: ring, why: the
+              owner's kiln's arch}, value: ring, ledger: [template-hybrid-crossdraft#99]}
+      - material: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'roof.lining.layers[1].material', value: 8 pcf
+              ceramic fibre blanket, why: the owner's kiln's arch}, value: 8 pcf ceramic fibre blanket}
+        library: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'roof.lining.layers[1].library', value: kaowool-blanket-8pcf,
+            why: the owner's kiln's arch}, value: kaowool-blanket-8pcf, ledger: [template-hybrid-crossdraft#34]}
+        thickness: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'roof.lining.layers[1].thickness', value: 2 in,
+            why: the owner's kiln's arch}, value: 2 in, ledger: [template-hybrid-crossdraft#35]}
+        role: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'roof.lining.layers[1].role', value: load, why: the
+              owner's kiln's arch}, value: load, ledger: [template-hybrid-crossdraft#100]}
+  arch-frame:
+    by: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: arch-frame.by, value: steel-frame, why: the owner's
+          kiln's arch}, value: steel-frame, ledger: [template-hybrid-crossdraft#110]}
+    size:
+      not_given: {kind: undecided, says: the members' sizes are the tool's to work out from the arch's thrust on each run}
+      ledger: [template-hybrid-crossdraft#111]
+  door:
+    role: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: door.role, value: door, why: the owner's kiln's
+          door}, value: door, ledger: [template-hybrid-crossdraft#16]}
+    in:
+      part: chamber
+      face: front
+      source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: door.in, value: the front end wall, why: the
+            owner's kiln's door}, ledger: [template-hybrid-crossdraft#17]}
+    shape: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: door.shape, value: arched, why: the owner's kiln's
+          door}, value: arched, ledger: [template-hybrid-crossdraft#21]}
+    width: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: door.width, value: 24 in, why: the owner's kiln's
+          door}, value: 24 in, ledger: [template-hybrid-crossdraft#18]}
+    height: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: door.height, value: 40 in, why: the owner's
+          kiln's door}, value: 40 in, ledger: [template-hybrid-crossdraft#19]}
+    z_point: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: door.z_point, value: foot, why: the owner's
+          kiln's door}, value: foot}
+    z:
+      from: floor
+      by: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: door.z.by, value: 0 in, why: the owner's kiln's
+            door}, value: 0 in, ledger: [template-hybrid-crossdraft#20]}
+    closure: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: door.closure, value: bricked, why: the owner's
+          kiln's door}, value: bricked}
+    head_ring:
+      layers:
+      - material: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'door.head_ring.layers[0].material', value: arch
+              brick, why: the owner's kiln's door}, value: arch brick}
+        thickness: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'door.head_ring.layers[0].thickness', value: 4.5
+              in, why: the owner's kiln's door}, value: 4.5 in, findings: [g8-1], ledger: [template-hybrid-crossdraft#95],
+          question: ring}
+  burners:
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: burners, value: venturi burners on a removable
+          rack firing through ports in the door, why: the owner's kiln's burners}, ledger: [template-hybrid-crossdraft#45]}
+    type: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: burners.type, value: venturi, why: the owner's
+          kiln's burners}, value: venturi, ledger: [template-hybrid-crossdraft#43]}
+    count: {input: required, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: burners.count, value: '8', why: the
+          owner's kiln's burners}, value: 8, ledger: [template-hybrid-crossdraft#44]}
+    mount: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: burners.mount, value: a removable rack of welded
+          steel, why: the owner's kiln's burners}, value: a removable rack of welded steel}
+  ports-left:
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: ports-left, value: the burner ports up the door's
+          left side, why: the owner's kiln's burners}, ledger: [template-hybrid-crossdraft#93]}
+    role: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: ports-left.role, value: burner-port, why: the
+          owner's kiln's burners}, value: burner-port}
+    in:
+      part: door
+      face: bricking
+      source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: ports-left.in, value: the door's bricking, why: the
+            owner's kiln's burners}, ledger: [template-hybrid-crossdraft#46, template-hybrid-crossdraft#49, template-hybrid-crossdraft#52,
+          template-hybrid-crossdraft#55, template-hybrid-crossdraft#58, template-hybrid-crossdraft#61, template-hybrid-crossdraft#64,
+          template-hybrid-crossdraft#67]}
+    count:
+      derive:
+        expr: n / 2
+        inputs: {n: burners.count}
+        rule: half the burners up each side of the door
+    z_point: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: ports-left.z_point, value: foot, why: the owner's
+          kiln's burners}, value: foot}
+    y:
+      from: origin
+      by: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: ports-left.y.by, value: 9 in off the centre line,
+          why: the owner's kiln's burners}, value: 9 in}
+    pattern:
+      type: row
+      axis: z
+      first:
+        from: floor
+        by: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: ports-left.pattern.first.by, value: 2.5 in, why: the
+              owner's kiln's burners}, value: 2.5 in, ledger: [template-hybrid-crossdraft#48]}
+      pitch: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: ports-left.pattern.pitch, value: 7.5 in, why: the
+            owner's kiln's burners}, value: 7.5 in}
+  ports-right:
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: ports-right, value: the burner ports up the door's
+          right side, why: the owner's kiln's burners}}
+  spy-top:
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-top, value: the top spy hole a course under
+          the arched head, why: the owner's kiln's door}, findings: [g8-5], ledger: [template-hybrid-crossdraft#97]}
+    role: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-top.role, value: spy-hole, why: the owner's
+          kiln's door}, value: spy-hole}
+    count: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-top.count, value: '1', why: the owner's kiln's
+          door}, value: 1}
+    z_point: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-top.z_point, value: head, why: the owner's
+          kiln's door}, value: head}
+    y:
+      from: origin
+      by: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-top.y.by, value: 0 in, why: the owner's kiln's
+            door}, value: 0 in}
+    z:
+      from: floor
+      by:
+        derive:
+          expr: h - c
+          inputs:
+            h: door.height
+            c: {value: 2.5 in, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-top.z.by.derive.inputs.c,
+                value: 2.5 in, why: the owner's kiln's door}}
+          rule: a course under the door's head, at its middle
+  spy-low:
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-low, value: the spy holes low between the burner
+          columns, why: the owner's kiln's door}, findings: [g8-5], ledger: [template-hybrid-crossdraft#96]}
+    role: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-low.role, value: spy-hole, why: the owner's
+          kiln's door}, value: spy-hole}
+    count:
+      not_given: {kind: undecided, says: how many the low spy holes are isn't said}
+      ledger: [template-hybrid-crossdraft#98]
+      question: spy-holes
+    y:
+      from: origin
+      by: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: spy-low.y.by, value: 0 in, why: the owner's kiln's
+            door}, value: 0 in}
+  exit-flue:
+    role: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: exit-flue.role, value: exit-flue, why: the owner's
+          kiln's draft}, value: exit-flue}
+    in:
+      part: chamber
+      face: back
+      source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: exit-flue.in, value: the back wall, why: the
+            owner's kiln's draft}, ledger: [template-hybrid-crossdraft#74]}
+  chimney:
+    stands: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: chimney.stands, value: beside, why: the owner's
+          kiln's draft}, value: beside}
+  elements:
+    in:
+    - part: chamber
+      face: left
+      source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'elements.in[0]', value: the left wall, why: the
+            owner's kiln's elements}, ledger: [template-hybrid-crossdraft#41]}
+    power:
+      derive:
+        expr: v * i
+        inputs:
+          v: elements.supply.voltage
+          i: {value: 48 A, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: elements.power.derive.inputs.i, value: 48 A,
+              why: the owner's kiln's elements}}
+        rule: single phase's V × A
+    alloy: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: elements.alloy, value: kanthal-apm, why: the owner's
+          kiln's elements}, value: kanthal-apm, ledger: [template-hybrid-crossdraft#40]}
+    control: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: elements.control, value: a digital controller, why: the
+          owner's kiln's elements}, value: a digital controller}
+    supply:
+      voltage: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: elements.supply.voltage, value: 240 V, why: the
+            owner's kiln's elements}, value: 240 V, ledger: [template-hybrid-crossdraft#37]}
+      phase: {status: inferred, evidence: [elements.power], reason: 'the elements'' power is the supply''s volts times its amps,
+          single phase''s', value: 1}
+      breaker:
+        solve:
+          rule: 'NEC 210.20(A): a branch circuit''s overcurrent device at least 125 % of its continuous load'
+          on: [elements.power, elements.supply.voltage]
+        ledger: [template-hybrid-crossdraft#39]
+    off_above: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: elements.off_above, value: the hand-over's temperature,
+          why: the owner's kiln's elements}, same_as: firing.targets.hand-over.temperature, ledger: [template-hybrid-crossdraft#42]}
+  propane:
+    fuel: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: propane.fuel, value: propane, why: the owner's kiln's
+          gas}, value: propane}
+  cylinders:
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: cylinders, value: 100 lb propane cylinders on a
+          manifold, why: the owner's kiln's gas}}
+    form: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: cylinders.form, value: cylinders, why: the owner's
+          kiln's gas}, value: cylinders, ledger: [template-hybrid-crossdraft#70]}
+    count:
+      solve:
+        rule: add 100 lb cylinders to the manifold until the cold-day check passes
+        until: the cold-day check passes at the site's coldest
+        on: [site.coldest]
+      ledger: [template-hybrid-crossdraft#71]
+    size: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: cylinders.size, value: 100 lb, why: the owner's kiln's
+          gas}, value: 100 lb}
+  shell:
+    finish: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: shell.finish, value: painted, why: the owner's kiln's
+          shell}, value: painted, ledger: [template-hybrid-crossdraft#36]}
+firing:
+  draft:
+    kinds: [cross]
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.draft, value: cross-draft, why: the owner's
+          kiln's firing}, ledger: [template-hybrid-crossdraft#73]}
+  target_time: {input: required, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.target_time, value: 8 h
+        to 12 h, why: 'the owner''s kiln''s firing time; the firing time is each user''s choice'}, least: 8 h, most: 12 h,
+    basis: owner-band, ledger: [template-hybrid-crossdraft#89]}
+  stages:
+    electric:
+      brings_up: [chamber]
+      fires: [elements]
+      says: the elements alone, to the hand-over
+      source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.stages.electric, value: the elements for
+            the early stages, why: the owner's kiln's firing}, ledger: [template-hybrid-crossdraft#87]}
+    gas:
+      after: electric
+      brings_up: [chamber]
+      fires: [burners]
+      atmosphere: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.stages.gas.atmosphere, value: reduction,
+          why: the owner's kiln's firing}, value: reduction, ledger: [template-hybrid-crossdraft#72]}
+      says: the burners from the hand-over, in reduction
+      source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.stages.gas, value: propane for the rest,
+            why: the owner's kiln's firing}}
+  targets:
+    top:
+      zone: chamber
+      cone: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.targets.top.cone, value: cone 10, why: the
+            owner's kiln's firing}, value: '10', ledger: [template-hybrid-crossdraft#1]}
+    hand-over:
+      zone: chamber
+      cone:
+        not_given: {kind: undecided, says: 'the owner''s kiln hands over at about cone 012 to 010, the start of its shino
+            reduction, which a band of cones can''t be borrowed as (see not_modelled); the hand-over stands on its
+            temperature'}
+      temperature: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.targets.hand-over.temperature,
+          value: 1650 °F, why: the owner's kiln's firing}, value: 1650 °F}
+      during: electric
+      purpose: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.targets.hand-over.purpose, value: the
+            elements off above it and reduction from it, why: the owner's kiln's firing}, value: the elements off above it; reduction
+          from it}
+  settings:
+    shelves:
+      chamber: chamber
+      says: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.says, value: shelves only,
+          why: the owner's kiln's setting}, value: 'shelves only: no posts, as no source gives a post''s size or weight'}
+      shelves:
+        length: {input: optional, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.shelves.length,
+            value: 24 in, why: 'the owner''s kiln''s setting, every part of it the user''s to change'}, value: 24 in, ledger: [
+            template-hybrid-crossdraft#2]}
+        width: {input: optional, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.shelves.width,
+            value: 12 in, why: 'the owner''s kiln''s setting, every part of it the user''s to change'}, value: 12 in, ledger: [
+            template-hybrid-crossdraft#3]}
+        thickness: {input: optional, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.shelves.thickness,
+            value: 1 in, why: 'the owner''s kiln''s setting, every part of it the user''s to change'}, value: 1 in, ledger: [
+            template-hybrid-crossdraft#4]}
+        material: {input: optional, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.shelves.material,
+            value: mullite, why: 'the owner''s kiln''s setting, every part of it the user''s to change'}, value: mullite, ledger: [
+            template-hybrid-crossdraft#5]}
+        per_layer: {input: optional, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.shelves.per_layer,
+            value: '4', why: 'the owner''s kiln''s setting, every part of it the user''s to change'}, value: 4, ledger: [template-hybrid-crossdraft#6]}
+        layers: {input: optional, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.shelves.layers,
+            value: '4', why: 'the owner''s kiln''s setting, every part of it the user''s to change'}, value: 4, ledger: [template-hybrid-crossdraft#7]}
+      ware_ratio:
+        input: optional
+        accepts: {least: 0}
+        status: assumed
+        borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.ware_ratio, value: 6 to 8, why: 'the owner''s
+            kiln''s setting, every part of it the user''s to change'}
+        least: 6
+        most: 8
+        nominal: 7
+        nominal_source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.ware_ratio.nominal,
+            value: '7', why: the owner's kiln's setting}, ledger: [template-hybrid-crossdraft#9]}
+        basis: owner-band
+        ledger: [template-hybrid-crossdraft#8]
+      volume: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.volume, value: 30 to 40 cu
+          ft, why: the owner's kiln's setting}, approx: true, least: 30 ft ** 3, most: 40 ft ** 3, basis: owner-band, ledger: [
+          template-hybrid-crossdraft#80]}
+      volume_is: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.settings.shelves.volume_is, value: stacking,
+          why: the owner's kiln's setting}, value: stacking}
+variants:
+  fast:
+    says: 'the owner''s fast firing, as a starting point: the elements on with the burners the whole firing, through
+      reduction too, to each user''s target time'
+    source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast.firing.targets.top.cone, value: in
+          fast firings the elements run with the burners the whole firing, why: the owner's kiln's firing}, ledger: [template-hybrid-crossdraft#92]}
+    set:
+      firing.stages:
+        together:
+          brings_up: [chamber]
+          fires: [elements, burners]
+          says: the burners and the elements on together from the start to the top
+          source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast.firing.stages.together, value: the
+                burners lit at the start with the elements on to the top, why: the owner's kiln's firing}}
+      firing.targets:
+        top:
+          zone: chamber
+          cone: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.targets.top.cone, value: cone 10, why: the
+                owner's kiln's firing}, value: '10'}
+      elements.off_above:
+        not_given: {kind: none, says: 'no hand-over in a fast firing: the elements stay on to the top'}
+not_modelled:
+- fact: 'the gas supply shown as every solution for the user to pick: cylinders at the coldest day, tank sizes and
+    their least fill, the warmest day the cylinders allow, each with its cost per firing'
+  why: a report the tool makes beside its cylinder count, not a value of the kiln
+  limit: none
+  source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'not_modelled[0]', value: the gas supply shown
+        as every solution, why: the owner's kiln's report}, ledger: [template-hybrid-crossdraft#101]}
+- fact: 'the owner''s site''s limit on the outside width: about 44 in, plus the frame, at 8 in walls, the inside
+    following from the build-up'
+  why: 'the limit is the owner''s site''s, not each user''s; and a reading borrowed with its faces outside is compared
+    as written here against its resolved inside there (44 in here, 28 in there), so the template borrows the width
+    whole, 28 in inside, as it resolves on the owner''s kiln'
+  limit: format
+  probe: 'scratch/review-1118/phase4/pnw4/probes/borrow_probes.py: borrow-outside-reading refused, the value differs:
+    44 in here, 28 in there'
+  source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: 'chamber.width#site', value: about 44 in outside,
+        why: the owner's site's}, ledger: [template-hybrid-crossdraft#81]}
+- fact: the owner's firing time when needed, 4 to 6 h, the fast firing's target
+  why: 'the owner''s kiln gives it only in its fast variant; a variant''s set is no path a borrowed value resolves at, and
+    nothing checks a variant''s borrowed values (a 99 h borrowed from an 8 to 12 h loads), so the template''s fast firing
+    takes each user''s target time, an input'
+  limit: format
+  probe: 'scratch/review-1118/phase4/pnw4/probes/borrow_probes.py: borrow-from-variant and borrow-in-variant-unchecked
+    both load unchecked'
+  source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: variants.fast.firing.target_time, value: 4 h to 6
+        h, why: the owner's kiln's firing}, ledger: [template-hybrid-crossdraft#90]}
+- fact: the switch-over at the start of reduction for shino, about cone 012 to 010, the hand-over's cone
+  why: 'a band of cones borrowed is read as a number when its link is checked, and refused (only a value written as
+    words is compared word for word), so the template''s hand-over stands on the temperature it borrows, 1650 °F'
+  limit: format
+  probe: 'scratch/review-1118/phase4/pnw4/probes/borrow_probes.py: borrow-cone-band refused, the hand-over''s cone is
+    ''012'', not a number'
+  source: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: firing.targets.hand-over.cone, value: cone 012
+        to 010, why: the owner's kiln's firing}, ledger: [template-hybrid-crossdraft#91]}
+site:
+  ambient:
+    not_given: {kind: undecided, says: 'the site''s usual air temperature isn''t recorded for the owner''s kiln, and the
+        schema''s 70 °F applies meanwhile; each user''s site has its own'}
+    findings: [g8-4]
+    ledger: [template-hybrid-crossdraft#75]
+    question: ambient
+  coldest: {input: required, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: site.coldest, value: 20 °F, why: the
+        owner's site's; each user's own to give}, value: 20 °F, ledger: [template-hybrid-crossdraft#76]}
+  propane_price: {input: required, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: site.propane_price, value: 3.5
+        $ / gal, why: the owner's site's; each user's own to give}, value: 3.5 $ / gal, ledger: [template-hybrid-crossdraft#78]}
+  electricity_price: {input: required, status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: site.electricity_price,
+      value: 0.12 $ / kWh, why: the owner's site's; each user's own to give}, value: 0.12 $ / kWh, ledger: [template-hybrid-crossdraft#77]}
+  budget: {status: assumed, borrowed: {kiln: pnw-hybrid-crossdraft, path: site.budget, value: 5000 $, why: the owner's site's},
+    value: 5000 $, ledger: [template-hybrid-crossdraft#79]}

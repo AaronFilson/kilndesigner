@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 from collections.abc import AsyncIterator
 from pathlib import Path, PurePath
@@ -20,6 +21,8 @@ from kilndesigner import Kiln, dump_design, parse_design, results
 from kilndesigner.build import build_key, design_document
 from kilndesigner.castable import CastableError, ingredients, mix_analysis
 from kilndesigner.cones import cone_names, cone_rates
+from kilndesigner.design2 import Design as Design2
+from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.gas import gas_data, named_model
 from kilndesigner.library import UnknownEntryError, alloys, materials
 from kilndesigner.report import Report
@@ -28,6 +31,8 @@ from kilndesigner.simulation import FiringPoint, FiringResult, SimulationError, 
 from kilndesigner.slow import SlowFiring, slow_firing
 from kilndesigner.templates import templates
 from kilndesigner.units import UnitError, parse_quantity, si
+from kilndesigner.v2 import KilnSpec, design_spec, from_design
+from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner_api import db, schemas
 from kilndesigner_api.jobs import JobRunner
 from kilndesigner_api.settings import Settings
@@ -454,3 +459,108 @@ async def build_file(key: str, name: str, s: Session, settings: AppSettings) -> 
     if build is None or build.status != db.BuildStatus.done or name not in build.files:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such file")
     return FileResponse(build_dir(settings.data_dir, key) / name, filename=PurePath(name).name)
+
+
+def _design2_dir() -> Path:
+    configured = os.environ.get("KILNDESIGNER_EXAMPLES")
+    return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
+
+
+def _parse_v2_example_meta(path: Path, text: str) -> tuple[str, str] | None:
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    raw = yaml.load(text, Loader=loader)
+    if not isinstance(raw, dict) or raw.get("mode") != "reference":
+        return None
+    ref = raw.get("reference")
+    kiln_id = ref.get("kiln") if isinstance(ref, dict) and ref.get("kiln") else path.stem
+    name = raw.get("name")
+    return str(kiln_id), name if isinstance(name, str) else path.stem
+
+
+def _list_v2_examples(folder: Path) -> list[schemas.V2ExampleSummary]:
+    if not folder.is_dir():
+        return []
+    out: list[schemas.V2ExampleSummary] = []
+    for path in sorted(folder.glob("*.yaml")):
+        meta = _parse_v2_example_meta(path, path.read_text(encoding="utf-8"))
+        if meta is None:
+            continue
+        kiln_id, name = meta
+        out.append(schemas.V2ExampleSummary(id=kiln_id, name=name))
+    return out
+
+
+def _get_v2_example(folder: Path, example_id: str) -> schemas.V2ExampleDetail | None:
+    if (
+        not example_id
+        or "/" in example_id
+        or "\\" in example_id
+        or ".." in example_id
+        or "\x00" in example_id
+        or not folder.is_dir()
+    ):
+        return None
+    base = folder.resolve()
+    candidate = (folder / f"{example_id}.yaml").resolve()
+    if not candidate.is_relative_to(base) or candidate.parent != base or not candidate.is_file():
+        return None
+    source = candidate.read_text(encoding="utf-8")
+    meta = _parse_v2_example_meta(candidate, source)
+    if meta is None:
+        return None
+    kiln_id, name = meta
+    return schemas.V2ExampleDetail(id=kiln_id, name=name, source=source)
+
+
+def read_v2_design(body: schemas.V2DesignInput) -> KilnSpec:
+    """Validate an ADR 0018 (design2) design from YAML or JSON and resolve its ``KilnSpec``."""
+    try:
+        if body.source is not None:
+            design = parse_design2(body.source)
+        else:
+            design = Design2.model_validate(body.document)
+        return from_design(design)
+    except yaml.YAMLError as e:
+        raise InvalidDesignError([schemas.Problem(loc=[], msg=f"not valid YAML: {e}")]) from e
+    except ValidationError as e:
+        problems = [schemas.Problem(loc=list(p["loc"]), msg=p["msg"]) for p in e.errors()]
+        raise InvalidDesignError(problems) from e
+    except ValueError as e:
+        raise InvalidDesignError([schemas.Problem(loc=[], msg=str(e))]) from e
+
+
+@router.get("/v2/examples")
+async def list_v2_examples() -> list[schemas.V2ExampleSummary]:
+    """List reference kiln IDs and names in ``examples/design2/``."""
+    return await anyio.to_thread.run_sync(_list_v2_examples, _design2_dir())
+
+
+@router.get("/v2/examples/{example_id}")
+async def get_v2_example(example_id: str) -> schemas.V2ExampleDetail:
+    """Return the YAML source of a reference kiln in ``examples/design2/``."""
+    detail = await anyio.to_thread.run_sync(_get_v2_example, _design2_dir(), example_id)
+    if detail is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such reference kiln")
+    return detail
+
+
+@router.post("/v2/check")
+async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckResponse:
+    """Validate an ADR 0018 (design2) design and return its resolved summary."""
+    spec = read_v2_design(body)
+    return schemas.V2CheckResponse(
+        id=spec.id,
+        name=spec.name,
+        chambers=[c.name for c in spec.chambers],
+        roofs=[r.name for r in spec.roofs],
+        fuels=[f.name for f in spec.fuels],
+        missing=[schemas.V2MissingField(path=m.path, reason=m.reason) for m in spec.missing],
+    )
+
+
+@router.post("/v2/design")
+async def design_v2(body: schemas.V2DesignInput) -> dict[str, Any]:
+    """Validate an ADR 0018 (design2) design and run engine v2 statics and heat."""
+    spec = read_v2_design(body)
+    report = await anyio.to_thread.run_sync(design_spec, spec)
+    return report.to_dict()

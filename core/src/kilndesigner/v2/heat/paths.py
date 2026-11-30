@@ -1354,7 +1354,7 @@ class _Build:
         one, said)."""
         if top is None:
             return [dr.duct("chimney", zone, cw, cd, tall, n, rnd=rnd)]
-        from kilndesigner.gas import kiln_top_in
+        from kilndesigner.v2.heat.constants import kiln_top_in
 
         start = min(max(kiln_top_in(self.kiln) * IN - base, 0.0), tall)
         els = [dr.duct("chimney, straight to the kiln's top", zone, cw, cd, start, n, rnd=rnd)]

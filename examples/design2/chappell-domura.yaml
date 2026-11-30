@@ -1,0 +1,1283 @@
+# John Chappell's salt-glaze cross-draft kiln at Domura, Japan (Olsen, The Kiln Book, 4th ed., pp.33, 126, 243,
+# Figs 4-148 to 4-151), in the design format of ADR 0018, revision 4: entered in Phase 4 from its fact ledger
+# (ledgers/c1/chappell-domura.tsv), each value citing its row. The design is the salt kiln; the two-chamber kiln
+# beside it, behind the common wall, is a neighbour (B0.15), its parts context, fired apart. Comments are pointers
+# only; the record is the data.
+schema: 2
+name: Chappell's Domura salt kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.33, 126, 243
+  figures: [Fig 4-148, Fig 4-149, Fig 4-150, Fig 4-151]
+  kiln: chappell-domura
+  built:
+    status: printed
+    page: p.126
+    printed: The basic plan for this cross-draft salt-glaze kiln was designed by John Chappell at Domura, Japan in 1962.
+    value: 'John Chappell''s, at Domura, Japan: designed in 1962 (p.126), fired in 1963 (p.243); the year built isn''t
+      printed'
+    ledger: ['chappell-domura#2']
+  place:
+    status: printed
+    page: p.126
+    printed: at Domura, Japan
+    value: Domura, Japan
+    ledger: ['chappell-domura#95']
+frame:
+  origin: On the salt chamber's centre line (y = 0), at its front inside face, the front wall's, the firebox strip's
+    front (x = 0), at the salt chamber's floor (z = 0).
+  zero: {x: salt.front, y: salt.y_centre, z: floor}
+  front: 'The front wall, its three openings at the foot into the firebox strip; the gases run along the chamber to
+    the three exits in the back wall, the collection box behind it and the shared chimney.'
+  front_is: firing-end
+  book_names:
+  - book: 'Fig 4-150''s long side face of the salt kiln, with the door'
+    frame: 'left (+y): the sketch is drawn mirrored against Fig 4-149, whose 3'' gap is in the left wall'
+    source:
+      status: drawing
+      page: p.126
+      figure: Fig 4-150
+      drawn: the salt kiln's long side face with the large door opening, its narrow front face with the three dark
+        holes at its foot
+      findings: [g3-29]
+      ledger: ['chappell-domura#46']
+answers:
+  three-tall: {record: the owner's answers of 2026-11-27 (P5-c1b-18), date: 2026-11-27, words: To the springing}
+  fuel: {record: the owner's answers of 2026-11-27 (P5-c1b-20), date: 2026-11-27, words: 'As Bowen: oil drip + wood'}
+  forty: {record: the owner's answers of 2026-11-27 (P5-c1b-26), date: 2026-11-27, words: 'use 40 ft, bring up the lower
+      part to set volume'}
+rules:
+  p128-salting:
+    page: 'p.128'
+    words: 'Salting should begin when maximum temperature (cone 9–10) is reached.'
+    condition: 'a salt-glaze firing'
+    least: '9'
+    most: '10'
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month'
+sources:
+  plan:
+    status: drawing
+    page: p.126
+    figure: Fig 4-149
+    drawn: 'the floor plan: the salt kiln 3'' x 5'' inside its 9" walls, the firebox strip across its front behind the
+      three openings, the three exits in its back wall, the collection box behind, the 2ND and the 1ST beyond the
+      common wall'
+  sketch:
+    status: drawing
+    page: p.126
+    figure: Fig 4-150
+    drawn: 'the kilns sketched on their concrete-block base: the salt kiln''s vault rising along its long side face,
+      its front face straight-topped with three dark holes at its foot, the door in the long side; the two chambers''
+      humps beside it'
+  p126-tandem:
+    status: printed
+    page: p.126
+    printed: it is a tandem kiln with a common wall separating a two-chamber kiln, each of whose chambers are 40cu. ft
+      (1.13cu. m), and a 50cu. ft (1.4cu. m) salt-glaze kiln. The two share a common chimney.
+  p126-foundation:
+    status: printed
+    page: p.126
+    printed: The salt-glaze kiln is built upon a concrete-block foundation covered with common red bricks, followed
+      by a layer of medium-duty firebricks (Fig. 4-149).
+  p33-mortar:
+    status: printed
+    page: p.33
+    printed: in Domura, Japan, John Chappell used two parts sand, two parts [gr]og (stoneware), and one part stoneware
+      clay for a mortar when building [hi]s kilns out of an intermediate-duty fire-clay brick.
+  p243-salting:
+    status: printed
+    page: p.243
+    printed: Halfway through the salting – with flames leaking through the arch door and bursting out of the salt ports
+      – the plastic roof began to melt and sag closer and closer to the kiln arch.
+  f149-chimney:
+    status: printed
+    page: p.126
+    figure: Fig 4-149
+    printed: CHIMNEY 12 X 12" tapering to 9 X 9" 25' TALL
+neighbours:
+  tandem:
+    says: 'the two-chamber kiln beside the salt kiln, its chambers 40 cu ft each, behind the common wall: it shares
+      the wall and the chimney and is fired apart'
+    source:
+      src: p126-tandem
+      ledger: ['chappell-domura#1']
+datums:
+  centre-line:
+    axis: y
+    is: the salt chamber's centre line
+    at: origin
+    source:
+      ledger: ['chappell-domura#174']
+      status: drawing
+      page: p.126
+      figure: Fig 4-149
+      drawn: the salt kiln's 3' drawn across between its side walls' inside faces
+  floor:
+    axis: z
+    is: the salt chamber's floor, the medium-duty firebrick over the red bricks and the blocks
+    at: origin
+    source:
+      ledger: ['chappell-domura#175']
+      status: drawing
+      page: p.126
+      figure: Fig 4-148
+      drawn: the SALT-GLAZE FLOOR drawn on the foundation's courses
+  springline:
+    axis: z
+    is: the vault's springing on the front and back walls, the printed 3' TALL to it
+    at:
+      from: floor
+      by:
+        status: owner
+        owner: three-tall
+        reason: 'Fig 4-149''s 3 TALL is to the springing (the owner); the vault rises above it as Fig 4-150 sketches'
+        value: 36 in
+        ledger: ['chappell-domura#7']
+    source: {src: sketch, ledger: ['chappell-domura#161']}
+  floor-2:
+    axis: z
+    is: the two-chamber kiln's STONEWARE FLOOR as drawn, below the salt kiln's, the 2ND's 5½' measured from it
+    at:
+      not_given:
+        kind: drawn-unsized
+        says: 'Fig 4-148 draws the STONEWARE FLOOR below the SALT-GLAZE FLOOR, about one foundation course, unsized'
+        ledger: ['chappell-domura#80']
+    source: {status: drawing, page: p.126, figure: Fig 4-148, drawn: 'SALT-GLAZE FLOOR on the left build-up, STONEWARE
+        FLOOR on the right, about one foundation course lower', ledger: ['chappell-domura#162']}
+  floor-2nd:
+    axis: z
+    is: 'the 2ND''s floor brought up until its inside holds the printed 40 cu ft under the 5½'' (the owner)'
+    at:
+      from: second-tall
+      by:
+        status: owner
+        owner: forty
+        derive:
+          expr: -v / (w * l)
+          inputs: {v: second.volume, w: second.width, l: second.length}
+        reason: 'the plan and the top stand as drawn and the floor is brought up to set the volume (the owner): taken
+          as the box under the 5½'', the vault''s space not given (its rise isn''t printed and the 5½'' isn''t said to
+          be the springing''s or the crown''s): 40 cu ft over 4 ft x 31 in, 46.5 in under the 5½'''
+        ledger: ['chappell-domura#163']
+    source: {status: owner, owner: forty, ledger: ['chappell-domura#164']}
+  second-tall:
+    axis: z
+    is: 'the 2ND chamber''s printed 5½'' TALL: to its springline or to its crown, not said'
+    at:
+      from: floor-2
+      by:
+        status: printed
+        page: p.126
+        figure: Fig 4-149
+        printed: 5½' TALL (the first digit partly cut)
+        read_by: the owner
+        read_on: 2026-10-31
+        reading: uncertain
+        value: 5.5 ft
+        ledger: ['chappell-domura#70']
+    source: {src: plan, ledger: ['chappell-domura#191']}
+parts:
+  salt:
+    says: the salt kiln's one chamber, 3 ft x 5 ft inside, its firebox strip across the front, a vault along it
+    source:
+      status: printed
+      page: p.126
+      printed: a 50cu. ft (1.4cu. m) salt-glaze kiln
+      ledger: ['chappell-domura#96']
+    kind: chamber
+    plan: {src: plan, value: rectangle, ledger: ['chappell-domura#97']}
+    length:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 5' (its tips on both inside faces)
+      findings: [g3-30]
+      faces: inside
+      value: 60 in
+      ledger: ['chappell-domura#6']
+    width:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 3' (across the salt kiln)
+      faces: inside
+      value: 36 in
+      ledger: ['chappell-domura#5']
+    x_from: origin
+    y_centre: origin
+    volume:
+      status: printed
+      page: p.126
+      printed: a 50cu. ft (1.4cu. m) salt-glaze kiln
+      reading: flagged
+      value: 50 ft**3
+      ledger: ['chappell-domura#8']
+    volume_is:
+      not_given: {kind: not-printed, says: 'what the 50 cu ft measures isn''t said; it is more than the box to the 3 ft,
+          so it takes in some of the vault'}
+    floor:
+      stretches:
+        ware:
+          x_from: firebox.back
+          z: floor
+          z_end: floor
+          says: the floor behind the firebox strip's thin line
+          source: {src: plan, findings: [g3-30], ledger: ['chappell-domura#176']}
+      surface:
+        not_given: {kind: not-printed, says: the floor's surface isn't described}
+      below:
+        src: p126-foundation
+        value: ground
+        ledger: ['chappell-domura#10']
+      lining:
+        layers:
+        - material: {src: p126-foundation, value: medium-duty firebrick, ledger: ['chappell-domura#11']}
+          thickness:
+            not_given:
+              kind: not-printed
+              says: 'one layer, its thickness not printed; p.173''s 4½–5 in floors are an updraft kiln''s over its burners'
+            ledger: ['chappell-domura#12']
+        - material: {src: p126-foundation, value: common red brick, ledger: ['chappell-domura#13']}
+          thickness:
+            not_given: {kind: not-printed, says: the red bricks' course isn't sized}
+            ledger: ['chappell-domura#14']
+        - material: {src: p126-foundation, value: concrete block, ledger: ['chappell-domura#15']}
+          thickness:
+            not_given: {kind: not-printed, says: the foundation blocks' thickness isn't printed}
+            ledger: ['chappell-domura#16']
+    walls:
+      sides:
+        faces: [left, back]
+        z_from: {from: floor, source: {ledger: ['chappell-domura#146'], src: sketch}}
+        z_to: {from: springline, source: {ledger: ['chappell-domura#147'], src: sketch}}
+        layers:
+        - material: {src: p33-mortar, value: intermediate-duty fire-clay brick, ledger: ['chappell-domura#18']}
+          library:
+            not_given: {kind: not-printed, says: 'the brick''s maker isn''t named; the library''s medium-duty brick would
+                stand in by no rule'}
+          thickness:
+            status: printed
+            page: p.126
+            figure: Fig 4-149
+            printed: (9" WALLS)
+            value: 9 in
+            ledger: ['chappell-domura#17']
+          mortar:
+            src: p33-mortar
+            reading: uncertain
+            value: 2 parts sand, 2 parts grog (stoneware), 1 part stoneware clay
+            ledger: ['chappell-domura#19']
+      front:
+        faces: [front]
+        z_from:
+          from: firebox.floor
+          source: {status: drawing, page: p.126, figure: 'Figs 4-149, 4-150', drawn: 'the firebox strip runs along the
+              inside of the front wall, 30 in below the floor, and the three mouths through that wall open into it at
+              the front face''s foot: the front wall stands from the strip''s floor', ledger: ['chappell-domura#165']}
+        z_to: {from: springline, source: {ledger: ['chappell-domura#147'], src: sketch}}
+        layers:
+        - material: {src: p33-mortar, value: intermediate-duty fire-clay brick, ledger: ['chappell-domura#18']}
+          library:
+            not_given: {kind: not-printed, says: 'the brick''s maker isn''t named; the library''s medium-duty brick would
+                stand in by no rule'}
+          thickness:
+            status: printed
+            page: p.126
+            figure: Fig 4-149
+            printed: (9" WALLS)
+            value: 9 in
+            ledger: ['chappell-domura#17']
+          mortar:
+            src: p33-mortar
+            reading: uncertain
+            value: 2 parts sand, 2 parts grog (stoneware), 1 part stoneware clay
+            ledger: ['chappell-domura#19']
+    holds:
+      status: printed
+      page: p.126
+      printed: A long, low chamber is excellent for salt glaze as it allows direct salting into the chamber abo[ve] the
+        pottery.
+      value: ware
+      ledger: ['chappell-domura#20']
+  roof:
+    says: a vault along the salt kiln's 5 ft, springing from its front and back walls
+    source: {src: sketch, findings: [g3-29], ledger: ['chappell-domura#98']}
+    kind: roof
+    over: [salt, firebox]
+    field_sources:
+      over: {src: sketch, ledger: ['chappell-domura#100']}
+    form: {src: sketch, value: vault, ledger: ['chappell-domura#99']}
+    spans: {src: sketch, findings: [g3-29], value: along, ledger: ['chappell-domura#21']}
+    profile:
+      name:
+        not_given: {kind: not-drawn, says: 'the vault''s curve is a sketch''s: not drawn to be read'}
+        ledger: ['chappell-domura#23']
+    springings:
+      front:
+        face: front
+        z: {from: springline, source: {ledger: ['chappell-domura#148'], src: sketch}}
+        source: {src: sketch, ledger: ['chappell-domura#177']}
+      back:
+        face: back
+        z: {from: springline, source: {ledger: ['chappell-domura#149'], src: sketch}}
+        source: {src: sketch, ledger: ['chappell-domura#178']}
+    rise:
+      not_given:
+        kind: not-printed
+        says: 'not printed; Fig 4-150 sketches the vault rising about as high again as the walls. The 50 cu ft, if the
+          whole inside, would leave a vault about 6 in high on the 5 ft span, under p.296''s least rise of 1½ in a
+          foot (7½ in): what the 50 measures isn''t said (not_modelled, book-disagreements)'
+      ledger: ['chappell-domura#22']
+    lining:
+      layers:
+      - material: {src: p33-mortar, value: intermediate-duty fire-clay brick, ledger: ['chappell-domura#25']}
+        thickness:
+          not_given: {kind: not-printed, says: 'the vault''s ring isn''t sized; the record''s 9 in takes the walls'', no
+              basis'}
+          ledger: ['chappell-domura#24']
+  firebox:
+    says: the salt firebox, the strip across the front between the floor's thin line and the front wall, 30 in below
+      the floor, open to the chamber above its drop
+    source:
+      src: plan
+      findings: [g3-30]
+      ledger: ['chappell-domura#32', 'chappell-domura#101']
+    kind: firebox
+    fires: [salt]
+    field_sources:
+      fires: {src: plan, ledger: ['chappell-domura#103']}
+      within: {src: plan, ledger: ['chappell-domura#104']}
+    role: {src: plan, value: main, ledger: ['chappell-domura#102']}
+    lies: {src: plan, findings: [g3-30], value: inside, ledger: ['chappell-domura#27']}
+    within: salt
+    shares: [front, left, right]
+    axis: {src: plan, findings: [g3-30], value: across, ledger: ['chappell-domura#105']}
+    stoking:
+      faces: {src: plan, findings: [g3-31], value: [front], ledger: ['chappell-domura#106']}
+    length:
+      same_as: salt.width
+      status: drawing
+      page: p.126
+      figure: Fig 4-149
+      drawn: the strip drawn wall to wall across the front; the 3' is printed for the chamber, near its back wall
+      findings: [g3-30]
+      faces: inside
+      ledger: ['chappell-domura#28']
+    width:
+      status: scaled
+      page: p.126
+      figure: Fig 4-149
+      against: [salt.width, salt.length]
+      spread: 'the strip 56–60 px at zoom 5: 5.5–6.0 in on the 3'', 4.6–5.0 in on the 5'', 4.9–5.5 in on the two-chamber
+        kiln''s 9"; the figure isn''t to one scale'
+      findings: [g3-30]
+      least: 4.6 in
+      most: 6 in
+      basis: scaled-spread
+      faces: inside
+      ledger: ['chappell-domura#29']
+    x_from: {from: salt.front, source: {ledger: ['chappell-domura#150'], src: plan}}
+    y_centre: {from: centre-line, source: {ledger: ['chappell-domura#151'], src: plan}}
+    z_floor:
+      from: floor
+      by:
+        status: printed
+        page: p.126
+        figure: Fig 4-149
+        printed: FIRE BOX 30" below floor
+        value: -30 in
+        ledger: ['chappell-domura#30']
+    roof:
+      form: {src: plan, findings: [g3-31], value: chamber-roof, ledger: ['chappell-domura#107']}
+      under: roof
+      source: {src: sketch, ledger: ['chappell-domura#179']}
+    walls:
+      open:
+        faces: [back]
+        field_sources:
+          faces: {src: plan, findings: [g3-31], ledger: ['chappell-domura#31']}
+        z_from: {from: firebox.floor, source: {ledger: ['chappell-domura#152'], src: plan}}
+        z_to: {from: floor, source: {ledger: ['chappell-domura#153'], src: plan}}
+        not_given:
+          kind: none
+          says: 'only a thin line, no wall, between the strip and the chamber: the firebox opens to the chamber above
+            its 30 in drop'
+          page: p.126
+          figure: Fig 4-149
+  mouths:
+    says: three openings through the front wall from outside into the firebox strip, dark holes at the foot of the
+      front face
+    source: {src: plan, findings: [g3-31], ledger: ['chappell-domura#108']}
+    kind: opening
+    field_sources:
+      joins: {src: plan, findings: [g3-31], ledger: ['chappell-domura#109']}
+    role:
+      status: drawing
+      page: p.126
+      figure: Figs 4-149, 4-150
+      drawn: the firebox's only openings to the outside, so its fuel and its air by that reading; the page names
+        neither
+      findings: [g3-31]
+      value: unknown
+      ledger: ['chappell-domura#37']
+    in:
+      part: firebox
+      face: front
+      source: {src: plan, findings: [g3-31], ledger: ['chappell-domura#180']}
+    joins: [outside, firebox]
+    shape:
+      not_given: {kind: not-drawn, says: 'drawn only in plan, and as dark holes on the unscaled sketch'}
+    width:
+      status: scaled
+      page: p.126
+      figure: Fig 4-149
+      against: [salt.width, salt.length]
+      spread: '3.4–3.7 in on the 3'', 2.8–3.1 on the 5'', 3.0–3.4 on the 9"'
+      findings: [g3-31]
+      least: 3 in
+      most: 4 in
+      basis: scaled-spread
+      faces: clear
+      ledger: ['chappell-domura#35']
+    height:
+      not_given: {kind: not-drawn, says: 'not in a plan; the sketch isn''t to scale'}
+      ledger: ['chappell-domura#36']
+    count: {src: plan, findings: [g3-31], value: 3, ledger: ['chappell-domura#34']}
+    z_point:
+      not_given: {kind: not-drawn, says: their levels aren't drawn}
+    y:
+      not_given:
+        kind: not-printed
+        says: their places along the front aren't given
+        ledger: ['chappell-domura#38']
+      source: {src: plan}
+    z:
+      not_given: {kind: not-drawn, says: at the foot of the front face; their level isn't given}
+      source: {src: sketch}
+  door:
+    says: the door in the outer (left) side wall, the 3' gap of Fig 4-149, about 4 in behind mid-length
+    source: {src: plan, findings: [g3-29, g3-32], ledger: ['chappell-domura#110']}
+    kind: opening
+    field_sources:
+      joins: {src: plan, ledger: ['chappell-domura#114']}
+    role: {src: plan, findings: [g3-32], value: door, ledger: ['chappell-domura#111']}
+    in:
+      part: salt
+      face: left
+      source:
+        status: printed
+        page: p.126
+        figure: Figs 4-149, 4-150
+        printed: 3' (laid in the gap of the salt kiln's left wall)
+        findings: [g3-29, g3-32]
+        ledger: ['chappell-domura#39']
+    joins: [outside, salt]
+    shape: {src: sketch, findings: [g3-29], value: rectangle, ledger: ['chappell-domura#42']}
+    width:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 3' (its ends at the gap's ends)
+      findings: [g3-32]
+      faces: clear
+      value: 36 in
+      ledger: ['chappell-domura#40']
+    height:
+      not_given:
+        kind: not-printed
+        says: 'Fig 4-150 draws the door''s flat head about a quarter of the vault''s rise above the springline; the rise
+          isn''t given, so neither is the height'
+      ledger: ['chappell-domura#41']
+    count: {src: plan, value: 1, ledger: ['chappell-domura#112']}
+    z_point: {src: sketch, value: foot, ledger: ['chappell-domura#113']}
+    z:
+      from: floor
+      by: {src: sketch, findings: [g3-29], value: 0 in, ledger: ['chappell-domura#43']}
+    x:
+      from: salt.front
+      by:
+        status: scaled
+        page: p.126
+        figure: Fig 4-149
+        against: salt.length
+        spread: 'none measured: one reading of the gap''s middle, about 4 in behind mid-length on the 5'' (the plan isn''t
+        to one scale)'
+        findings: [g3-29]
+        value: 34 in
+        ledger: ['chappell-domura#44']
+    closure:
+      not_given:
+        kind: not-printed
+        says: 'closed for the firing, flames leaking through it (p.243); how, bricked or a door, isn''t said'
+      ledger: ['chappell-domura#45']
+  exits:
+    says: three exits through the back wall into the collection box
+    source: {src: plan, ledger: ['chappell-domura#115']}
+    kind: opening
+    field_sources:
+      joins: {src: plan, ledger: ['chappell-domura#117']}
+    role: {src: plan, value: exit-flue, ledger: ['chappell-domura#116']}
+    in:
+      part: salt
+      face: back
+      source: {src: plan, ledger: ['chappell-domura#181']}
+    joins: [salt, collection-box]
+    shape:
+      not_given: {kind: not-drawn, says: drawn only in plan}
+    width:
+      status: scaled
+      page: p.126
+      figure: Fig 4-149
+      against: [salt.width, salt.length]
+      spread: 'scaled on the plan''s 3'' and 5'' (step A, 2026-11-09)'
+      least: 2.5 in
+      most: 3.5 in
+      basis: scaled-spread
+      faces: clear
+      ledger: ['chappell-domura#48']
+    height:
+      not_given: {kind: not-drawn, says: not in a plan}
+      ledger: ['chappell-domura#49']
+    count: {src: plan, value: 3, ledger: ['chappell-domura#47']}
+    z_point:
+      not_given: {kind: not-drawn, says: their level isn't drawn}
+    y:
+      not_given: {kind: not-printed, says: their places along the back wall aren't given}
+      source: {src: plan}
+    z:
+      not_given: {kind: not-drawn, says: their level isn't drawn}
+      source: {src: plan}
+  collection-box:
+    says: the collection box behind the back wall, running behind both kilns to the chimney; 9 in deep behind the 2ND
+    source: {src: plan, ledger: ['chappell-domura#118']}
+    kind: flue
+    form:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: COLLECTION BOX (two leaders)
+      value: collection-box
+      ledger: ['chappell-domura#50']
+    joins: [salt, second, chimney]
+    field_sources:
+      joins: {src: plan, ledger: ['chappell-domura#119']}
+    axis: {src: plan, value: y, ledger: ['chappell-domura#120']}
+    width:
+      not_given:
+        kind: not-printed
+        says: 'its depth front to back is printed behind the 2ND alone; behind the salt kiln nothing is printed (B4-46)'
+      varies:
+        along: y
+        stations:
+          behind-2nd:
+            at: {from: second.y_centre, source: {ledger: ['chappell-domura#154'], src: plan}}
+            value:
+              status: printed
+              page: p.126
+              figure: Fig 4-149
+              printed: 9" (behind the 2nd chamber's exit pillars, under CHIMNEY)
+              faces: inside
+              value: 9 in
+              ledger: ['chappell-domura#51']
+    height:
+      not_given: {kind: not-drawn, says: not in a plan}
+  chimney:
+    says: one chimney shared by the salt kiln and the two-chamber kiln, 25 ft tall, 12 x 12 in tapering to 9 x 9
+    source: {src: f149-chimney, ledger: ['chappell-domura#121']}
+    kind: chimney
+    rises_from: collection-box
+    field_sources:
+      rises_from: {src: plan, ledger: ['chappell-domura#122']}
+    stands: {src: p126-tandem, value: shared, ledger: ['chappell-domura#58']}
+    x_centre:
+      not_given: {kind: not-printed, says: behind the collection box; its place isn't printed}
+      source: {src: plan}
+    y_centre:
+      not_given: {kind: not-printed, says: 'between the kilns, near the common wall''s line; not printed'}
+      source: {src: plan}
+    z_foot:
+      not_given:
+        kind: not-printed
+        says: what the 25 ft is measured from isn't printed
+        ledger: ['chappell-domura#53']
+      source: {src: f149-chimney}
+    height: {src: f149-chimney, value: 25 ft, ledger: ['chappell-domura#52']}
+    profile: {src: f149-chimney, value: taper, ledger: ['chappell-domura#123']}
+    sections:
+      foot:
+        z:
+          not_given: {kind: not-printed, says: 'at the chimney''s foot, which isn''t given'}
+          source: {src: f149-chimney}
+        shape: {src: f149-chimney, value: rectangle, ledger: ['chappell-domura#124']}
+        width:
+          src: f149-chimney
+          faces: not-stated
+          reason: inside or outside isn't said
+          value: 12 in
+          ledger: ['chappell-domura#54']
+        depth:
+          src: f149-chimney
+          faces: not-stated
+          value: 12 in
+          ledger: ['chappell-domura#55']
+      top:
+        z: {from: chimney.top, source: {ledger: ['chappell-domura#155'], src: f149-chimney}}
+        shape: {src: f149-chimney, value: rectangle, ledger: ['chappell-domura#124']}
+        width:
+          src: f149-chimney
+          faces: not-stated
+          value: 9 in
+          ledger: ['chappell-domura#56']
+        depth:
+          src: f149-chimney
+          faces: not-stated
+          value: 9 in
+          ledger: ['chappell-domura#57']
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: the chimney's walls aren't dimensioned}
+          source: {src: plan}
+        z_to:
+          not_given: {kind: not-printed, says: their top isn't dimensioned}
+          source: {src: plan}
+        not_given: {kind: not-printed, says: the chimney's walls aren't sized or named}
+  draft-hole:
+    says: the DRAFT HOLE in the chimney's outer wall on the plan
+    source:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: DRAFT HOLE
+      ledger: ['chappell-domura#59', 'chappell-domura#125']
+    kind: opening
+    role:
+      not_given: {kind: not-printed, says: 'DRAFT HOLE names no role the format has (not a draw hole, not a damper
+          slot by the book''s words)'}
+    in:
+      part: chimney
+      face: back
+      source: {src: plan, ledger: ['chappell-domura#182']}
+    shape:
+      not_given: {kind: not-printed, says: its shape isn't drawn to be read}
+    width:
+      not_given: {kind: not-printed, says: the draft hole's size isn't printed}
+      ledger: ['chappell-domura#60']
+    height:
+      not_given: {kind: not-printed, says: its size isn't printed}
+    count: {src: plan, value: 1, ledger: ['chappell-domura#126']}
+    z_point:
+      not_given: {kind: not-printed, says: its level isn't printed}
+    y:
+      not_given: {kind: not-printed, says: its place in the wall isn't printed}
+      source: {src: plan}
+    z:
+      not_given: {kind: not-printed, says: its level isn't printed}
+      source: {src: plan}
+  salt-ports:
+    says: the salt ports flames burst out of while salting; not drawn, placed, counted or sized
+    source: {src: p243-salting, ledger: ['chappell-domura#127']}
+    kind: opening
+    role: {src: p243-salting, value: salt-port, ledger: ['chappell-domura#62']}
+    in:
+      not_given: {kind: not-drawn, says: 'the salt ports aren''t drawn: which wall or the vault they pierce isn''t said'}
+    shape:
+      not_given: {kind: not-drawn, says: 'salt ports'' cross-sectional shape isn''t shown in the drawing'}
+    width:
+      not_given: {kind: not-drawn, says: not drawn or sized}
+    height:
+      not_given: {kind: not-drawn, says: not drawn or sized}
+    count:
+      not_given: {kind: not-drawn, says: not counted}
+    z_point:
+      not_given: {kind: not-drawn, says: 'whether salt ports'' z height reads to the centre, sill or head isn''t shown in the drawing'}
+    z:
+      not_given: {kind: not-drawn, says: 'the salt ports aren''t placed: their level isn''t given'}
+      source: {src: p243-salting}
+  common:
+    says: the common wall, 9 in, between the salt kiln and the two-chamber kiln's 1ST and 2ND
+    source: {src: p126-tandem, ledger: ['chappell-domura#130']}
+    kind: wall
+    between: [salt, first, second]
+    field_sources:
+      between: {src: p126-tandem, ledger: ['chappell-domura#131']}
+    runs: {src: plan, value: along, ledger: ['chappell-domura#132']}
+    y_face:
+      from: salt.right
+      by:
+        derive:
+          expr: -t
+          inputs: {t: common.lining.thickness}
+          rule: the wall's right face its thickness beyond the salt chamber's right inside face
+    x_from: {from: salt.front, source: {ledger: ['chappell-domura#156'], src: plan}}
+    x_to: {from: salt.back, source: {ledger: ['chappell-domura#157'], src: plan}}
+    z_foot: {from: floor-2, source: {status: drawing, page: p.126, figure: Fig 4-148, drawn: 'the wall''s bricks running
+          down beside the salt floor''s build-up to the stoneware floor', ledger: ['chappell-domura#158']}}
+    z_top:
+      not_given: {kind: not-printed, says: its top under the vaults isn't given}
+      source: {src: sketch}
+    lining:
+      thickness:
+        status: printed
+        page: p.126
+        figure: Fig 4-149
+        printed: 9" (the arrows from both sides; (9" WALLS))
+        value: 9 in
+        ledger: ['chappell-domura#78']
+  wood:
+    says: the wood the salt firebox burns beside the oil drips, its kind not named
+    source:
+      status: owner
+      owner: fuel
+      ledger: ['chappell-domura#128']
+    kind: fuel
+    fuel:
+      status: owner
+      owner: fuel
+      reason: 'pp.126 and 243 name no fuel; the copy Olsen built at Col Levy''s was fired with free crankcase oil and
+        wood (p.127), and the owner applies it to John''s kiln'
+      value: wood
+      ledger: ['chappell-domura#83']
+    burns_in: [firebox]
+    field_sources:
+      burns_in:
+        status: inferred
+        evidence: [firebox]
+        ledger: ['chappell-domura#129']
+    species:
+      not_given: {kind: not-printed, says: 'the wood''s kind isn''t printed'}
+      ledger: ['chappell-domura#84']
+  oil:
+    says: the oil the salt firebox's drips burn, as at the copy at Bowen Mountain (p.127)
+    source:
+      status: owner
+      owner: fuel
+      ledger: ['chappell-domura#166']
+    kind: fuel
+    fuel:
+      status: owner
+      owner: fuel
+      reason: 'p.127: the copy "was fired with free crankcase oil" and wood; taken for John''s kiln by the owner'
+      value: oil
+      ledger: ['chappell-domura#167']
+    burns_in: [firebox]
+    field_sources:
+      burns_in:
+        status: inferred
+        evidence: [firebox]
+        ledger: ['chappell-domura#168']
+  first:
+    says: the two-chamber kiln's 1ST chamber, 4 ft wide and 31 in long, its firebox 12 in below its floor
+    source: {src: plan, ledger: ['chappell-domura#133']}
+    kind: chamber
+    of: tandem
+    plan: {src: plan, value: rectangle, ledger: ['chappell-domura#135']}
+    length:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 31" (the 1ST)
+      faces: inside
+      value: 31 in
+      ledger: ['chappell-domura#69']
+    width:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 4' (the 1ST, reading uncertain)
+      faces: inside
+      value: 48 in
+      ledger: ['chappell-domura#68']
+    x_from:
+      not_given:
+        kind: not-printed
+        says: 'its place along the run isn''t given: its front drawn ahead of the salt kiln''s, Fig 4-149 not to one scale'
+        ledger: ['chappell-domura#79']
+      source: {src: plan}
+    y_centre:
+      from: common.right
+      by:
+        derive:
+          expr: -w / 2
+          inputs: {w: first.width}
+          rule: the chamber's centre half its width beyond the common wall's right face
+    volume:
+      readings:
+      - id: text
+        taken: true
+        src: p126-tandem
+        reading: flagged
+        value: 40 ft**3
+        ledger: ['chappell-domura#71']
+      - id: drawing
+        derive:
+          expr: w * l * h
+          inputs:
+            w: first.width
+            l: first.length
+            h: {value: 5.5 ft, status: printed, page: p.126, figure: Fig 4-149, printed: 5½' TALL (the 2ND's), reading: uncertain, ledger: ['chappell-domura#70']}
+          rule: the drawn 4 ft x 31 in by the 2ND's 5½ ft
+        ledger: ['chappell-domura#72']
+      question: chamber-volume
+    volume_is: {status: owner, owner: forty, value: inside, ledger: ['chappell-domura#169']}
+    floor:
+      stretches:
+        floor:
+          z: floor-2
+          z_end: floor-2
+          says: the 1ST's floor, its level not given
+          source: {src: plan, ledger: ['chappell-domura#183']}
+      surface:
+        not_given: {kind: not-printed, says: the neighbour's floor isn't described}
+      below:
+        not_given: {kind: not-printed, says: what lies under the neighbour's floor isn't said}
+      lining:
+        not_given: {kind: not-printed, says: the neighbour's floor isn't described}
+    walls:
+      outer:
+        faces: [front, back, right]
+        z_from:
+          not_given: {kind: not-printed, says: the neighbour's walls aren't detailed}
+          source: {src: plan}
+        z_to:
+          not_given: {kind: not-printed, says: their tops aren't given}
+          source: {src: plan}
+        not_given: {kind: not-printed, says: 'drawn hatched like the salt kiln''s; its walls'' brick isn''t named'}
+    holds:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 18-12" SHELVES used in chamber kiln
+      value: ware
+      ledger: ['chappell-domura#134']
+  second:
+    says: the two-chamber kiln's 2ND chamber, behind the 1ST, 4 ft wide and 31 in long, 5½ ft tall
+    source: {src: plan, ledger: ['chappell-domura#136']}
+    kind: chamber
+    of: tandem
+    plan: {src: plan, value: rectangle, ledger: ['chappell-domura#135']}
+    length:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 31" (the 2ND)
+      faces: inside
+      value: 31 in
+      ledger: ['chappell-domura#69']
+    width:
+      same_as: first.width
+      status: drawing
+      page: p.126
+      figure: Fig 4-149
+      drawn: the 4' printed across the 1ST only; the 2ND's side walls drawn in line with the 1ST's
+      faces: inside
+      ledger: ['chappell-domura#170']
+    x_from:
+      not_given:
+        kind: not-printed
+        says: its place along the run isn't given
+        ledger: ['chappell-domura#79']
+      source: {src: plan}
+    y_centre:
+      from: common.right
+      by:
+        derive:
+          expr: -w / 2
+          inputs: {w: second.width}
+          rule: the chamber's centre half its width beyond the common wall's right face
+    volume:
+      readings:
+      - id: text
+        taken: true
+        src: p126-tandem
+        reading: flagged
+        value: 40 ft**3
+        ledger: ['chappell-domura#71']
+      - id: drawing
+        derive:
+          expr: w * l * h
+          inputs:
+            w: second.width
+            l: second.length
+            h: {value: 5.5 ft, status: printed, page: p.126, figure: Fig 4-149, printed: 5½' TALL, reading: uncertain, ledger: ['chappell-domura#70']}
+          rule: the drawn 4 ft x 31 in by its printed 5½ ft
+        ledger: ['chappell-domura#72']
+      question: chamber-volume
+    volume_is: {status: owner, owner: forty, value: inside, ledger: ['chappell-domura#169']}
+    floor:
+      stretches:
+        floor:
+          z: floor-2nd
+          z_end: floor-2nd
+          says: the 2ND's floor, brought up to set its 40 cu ft (the owner)
+          source: {status: owner, owner: forty, ledger: ['chappell-domura#171']}
+      surface:
+        not_given: {kind: not-printed, says: the neighbour's floor isn't described}
+      below:
+        not_given: {kind: not-printed, says: what lies under the neighbour's floor isn't said}
+      lining:
+        not_given: {kind: not-printed, says: the neighbour's floor isn't described}
+    walls:
+      outer:
+        faces: [front, back, right]
+        z_from:
+          not_given: {kind: not-printed, says: the neighbour's walls aren't detailed}
+          source: {src: plan}
+        z_to:
+          not_given: {kind: not-printed, says: their tops aren't given}
+          source: {src: plan}
+        not_given: {kind: not-printed, says: 'drawn hatched like the salt kiln''s; its walls'' brick isn''t named'}
+    holds:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 18-12" SHELVES used in chamber kiln (the 2ND as the 1ST)
+      value: ware
+      ledger: ['chappell-domura#134']
+  roof-1st:
+    says: the 1ST's vault along its length, as the salt kiln's
+    source: {src: sketch, findings: [g3-29], ledger: ['chappell-domura#137']}
+    kind: roof
+    of: tandem
+    over: [first]
+    field_sources:
+      over: {src: sketch, ledger: ['chappell-domura#138']}
+    form: {src: sketch, findings: [g3-29], value: vault, ledger: ['chappell-domura#81']}
+    spans: {src: sketch, findings: [g3-29], value: along, ledger: ['chappell-domura#82']}
+    profile:
+      name:
+        not_given: {kind: not-drawn, says: a sketch's hump}
+    springings:
+      front:
+        face: front
+        z:
+          not_given: {kind: not-printed, says: the 1ST's springline isn't printed}
+          source: {src: sketch}
+        source: {src: sketch, ledger: ['chappell-domura#184']}
+      back:
+        face: back
+        z:
+          not_given: {kind: not-printed, says: the 1ST's springline isn't printed}
+          source: {src: sketch}
+        source: {src: sketch, ledger: ['chappell-domura#185']}
+    rise:
+      not_given: {kind: not-printed, says: 'roof 1st''s arch rise isn''t printed in the text'}
+    lining:
+      not_given: {kind: not-printed, says: the neighbour's vault isn't described}
+  roof-2nd:
+    says: the 2ND's vault along its length, as the salt kiln's; its 5½' TALL to the springline or the crown
+    source: {src: sketch, findings: [g3-29], ledger: ['chappell-domura#139']}
+    kind: roof
+    of: tandem
+    over: [second]
+    field_sources:
+      over: {src: sketch, ledger: ['chappell-domura#140']}
+    form: {src: sketch, findings: [g3-29], value: vault, ledger: ['chappell-domura#81']}
+    spans: {src: sketch, findings: [g3-29], value: along, ledger: ['chappell-domura#82']}
+    profile:
+      name:
+        not_given: {kind: not-drawn, says: a sketch's hump}
+    springings:
+      front:
+        face: front
+        z:
+          not_given: {kind: not-printed, says: 'the 2ND''s springline, or its crown, is the printed 5½'' (second-tall)'}
+          source: {src: sketch}
+        source: {src: sketch, ledger: ['chappell-domura#186']}
+      back:
+        face: back
+        z:
+          not_given: {kind: not-printed, says: 'the 2ND''s springline, or its crown, is the printed 5½'''}
+          source: {src: sketch}
+        source: {src: sketch, ledger: ['chappell-domura#187']}
+    rise:
+      not_given: {kind: not-printed, says: 'roof 2nd''s arch rise isn''t printed in the text'}
+    lining:
+      not_given: {kind: not-printed, says: the neighbour's vault isn't described}
+  firebox-2:
+    says: the two-chamber kiln's firebox, 12 in below its floor, 9 in front to back, at the 1ST's front
+    source:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: FIRE BOX 12" below floor
+      ledger: ['chappell-domura#141']
+    kind: firebox
+    of: tandem
+    fires: [first]
+    field_sources:
+      fires: {src: plan, ledger: ['chappell-domura#142']}
+    role:
+      not_given: {kind: not-printed, says: the neighbour's firebox's role isn't said}
+    lies:
+      not_given: {kind: not-printed, says: 'where it lies against the 1ST isn''t said'}
+    axis: {src: plan, findings: [g3-30], value: across, ledger: ['chappell-domura#143']}
+    stoking:
+      faces:
+        not_given: {kind: not-printed, says: 'the neighbour''s stoking isn''t said'}
+    length:
+      not_given: {kind: not-printed, says: its run across isn't printed}
+    width:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 9" (on its firebox, front to back)
+      findings: [g3-30]
+      faces: inside
+      value: 9 in
+      ledger: ['chappell-domura#74']
+    x_from: {from: first.front, source: {ledger: ['chappell-domura#159'], src: plan}}
+    y_centre: {from: first.y_centre, source: {ledger: ['chappell-domura#160'], src: plan}}
+    z_floor:
+      from: floor-2
+      by:
+        status: printed
+        page: p.126
+        figure: Fig 4-149
+        printed: FIRE BOX 12" below floor (the two-chamber kiln's)
+        value: -12 in
+        ledger: ['chappell-domura#73']
+    roof:
+      form:
+        not_given: {kind: not-printed, says: what covers it isn't said}
+      source: {src: plan, ledger: ['chappell-domura#188']}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: not-printed, says: not detailed}
+          source: {src: plan}
+        z_to:
+          not_given: {kind: not-printed, says: not detailed}
+          source: {src: plan}
+        not_given: {kind: not-printed, says: the neighbour's firebox walls aren't detailed}
+  side-opening:
+    says: an 18 in opening in the two-chamber kiln's outer side wall by the 1ST, its use not printed
+    source:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 18" (in the outer wall by the 1ST)
+      ledger: ['chappell-domura#144']
+    kind: opening
+    of: tandem
+    role:
+      not_given: {kind: not-printed, says: its use isn't printed}
+    in:
+      part: first
+      face: right
+      source: {src: plan, ledger: ['chappell-domura#189']}
+    shape:
+      not_given: {kind: not-drawn, says: drawn only in plan}
+    width:
+      status: printed
+      page: p.126
+      figure: Fig 4-149
+      printed: 18"
+      faces: clear
+      value: 18 in
+      ledger: ['chappell-domura#75']
+    height:
+      not_given: {kind: not-drawn, says: not in a plan}
+    count: {src: plan, value: 1, ledger: ['chappell-domura#145']}
+    z_point:
+      not_given: {kind: not-drawn, says: its level isn't drawn}
+    x:
+      not_given: {kind: not-printed, says: by the 1ST; its place along isn't printed}
+      source: {src: plan}
+    z:
+      not_given: {kind: not-drawn, says: its level isn't drawn}
+      source: {src: plan}
+firing:
+  draft:
+    named: cross-draft salt-glaze kiln
+    kinds: [cross]
+    source:
+      status: printed
+      page: p.126
+      printed: SALT-GLAZE CROSS-DRAFT KILN
+      ledger: ['chappell-domura#4']
+  atmosphere:
+    not_given: {kind: not-printed, says: the firing's atmosphere isn't printed}
+  time:
+    not_given: {kind: not-printed, says: no firing time is printed}
+    ledger: ['chappell-domura#92']
+  targets:
+    salt:
+      zone: salt
+      cone:
+        status: assumed
+        rule:
+          key: p128-salting
+          meets: 'a salt-glaze kiln, salted (pp.126, 243): salting begins at its top temperature, cone 9–10'
+          on: [salt-ports]
+        least: '9'
+        most: '10'
+        basis: assumed-range
+        series: not-stated
+        ledger: ['chappell-domura#67']
+  settings:
+    salt:
+      chamber: salt
+      mass:
+        not_given: {kind: not-printed, says: the ware and its shelves aren't weighed; the tool works it out}
+        ledger: ['chappell-domura#91']
+  additions:
+    salt:
+      what: {src: p243-salting, value: salt, ledger: ['chappell-domura#63']}
+      through: [salt-ports]
+      says: salt put in through the salt ports
+      source: {src: p243-salting, ledger: ['chappell-domura#190']}
+  observations:
+    fired-1963:
+      about: [salt]
+      says:
+        status: printed
+        page: p.243
+        printed: In 1963, John Chappell and I were firing his salt-glaze kiln in Domura, Japan.
+        value: Olsen and Chappell fired and salted it in Domura in 1963
+        ledger: ['chappell-domura#3']
+    long-low:
+      about: [salt]
+      says:
+        status: printed
+        page: p.126
+        printed: 'A long, low chamber is excellent for salt glaze as it allows direct salting into the chamber abo[ve]
+          the pottery. (B4-45)'
+        value: A long, low chamber is excellent for salt glaze as it allows direct salting into the chamber above the
+          pottery
+        ledger: ['chappell-domura#64']
+    flames:
+      about: [door, roof, salt-ports]
+      says:
+        src: p243-salting
+        findings: [g3-33]
+        value: leaking through the arch door and bursting out of the salt ports
+        ledger: ['chappell-domura#65']
+    shed:
+      about: [roof]
+      says:
+        status: printed
+        page: p.243
+        printed: The roof over the shed was made of corrugated plastic sheeting. [...] The roof caught fire
+        value: the shed's corrugated plastic roof melted, sagged toward the arch and caught fire halfway through salting
+        ledger: ['chappell-domura#66']
+questions:
+  sizes:
+    ask: Fig 4-149 (p.126) draws the salt chamber's three exits into the collection box (each about 2½–3½ in wide) and
+      its firebox's three mouths in the front wall (3–4 in wide) only in plan; no figure prints or scales their
+      heights (Fig 4-150, a sketch, draws the mouths about 4½–5 x 8–10 in, not to scale). Can you estimate their sizes,
+      or do they stay not given?
+    meanwhile: their widths scaled, their heights not given
+    record: the owner's copy, oq-12
+    findings: [g3-31, g3-30]
+  spy-holes:
+    ask: Does any page or figure of Chappell's Domura kiln (pp.33, 126, 243; Figs 4-148 to 4-151) show where its spy
+      holes were?
+    meanwhile: none drawn in Fig 4-149
+    record: the owner's copy, oq-82
+    findings: [g3-29]
+  chamber-volume:
+    ask: 'p.126 prints each of the two-chamber kiln''s chambers 40 cu ft; Fig 4-149 draws them 4 ft x 31 in, and the 2ND
+      5½'' tall, about 57 cu ft. Which holds?'
+    chooses: ['first.volume#text', 'first.volume#drawing', 'second.volume#text', 'second.volume#drawing']
+    meanwhile: 'the text''s 40 cu ft, taken by the owner (2026-11-27, forty): the plan and the top as drawn, the floor
+      brought up to set the volume (the 2ND''s floor-2nd; the 1ST''s top isn''t printed, so its floor isn''t worked)'
+    record: the owner's answers of 2026-11-27 (P5-c1b-26)
+  second-tall:
+    ask: 'Fig 4-149 prints the 2ND chamber 5½'' TALL (the first digit partly cut): to its springline, or to its crown?'
+    meanwhile: the 2ND's springline and crown not given; the 5½ ft a datum of its own
+    record: the book's figure, not on the owner's list
+gaps:
+- what: the salt firebox's grate
+  kind: not-printed
+  says: none drawn or printed; the firebox's floor is given, 30 in below the chamber's
+  source:
+    status: inferred
+    page: p.126
+    evidence: ['chappell-domura#33']
+    ledger: ['chappell-domura#33']
+- what: what holds the vault
+  kind: not-drawn
+  says: no restraint is drawn or said
+  source:
+    status: inferred
+    page: p.126
+    evidence: ['chappell-domura#26']
+    ledger: ['chappell-domura#26']
+- what: the fuel per firing
+  kind: not-printed
+  source:
+    status: inferred
+    page: pp.126, 243
+    evidence: ['chappell-domura#93']
+    ledger: ['chappell-domura#93']
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  says: none drawn in Fig 4-149 (the question spy-holes)
+  source:
+    status: drawing
+    page: p.126
+    figure: Fig 4-149
+    drawn: no spy hole drawn in the plan
+    ledger: ['chappell-domura#94']
+not_modelled:
+- fact: 'the box under the springline, 3 x 5 x 3 ft, 45 cu ft; the printed 50 cu ft would leave the vault 5 cu ft, a
+    segment along the 5 ft span about 6 in high (3 x 5 cu ft / (2 x 5 ft x 3 ft)), under p.296''s least rise of 1½ in a
+    foot (7½ in on 5 ft), where Fig 4-150 sketches the vault about as high again as the walls'
+  why: 'worked out from the printed sizes and the springline (rows 5-7), to compare the 50 cu ft with the chamber and
+    its vault (the owner, P5-c1b-18): it isn''t the whole inside on the sketched vault; what it measures isn''t said,
+    so neither value is entered from it'
+  limit: none
+  source:
+    src: plan
+    ledger: ['chappell-domura#9']
+- fact: which kiln the shared chimney was sized for
+  why: 'the book doesn''t say; nothing to enter beyond the chimney shared (stands: shared)'
+  limit: none
+  source:
+    src: p126-tandem
+    ledger: ['chappell-domura#61']
+- fact: the 18 x 12 in shelves used in the chamber kiln
+  why: 'the neighbour''s setting: a setting is this kiln''s firing''s, and the two-chamber kiln is fired apart'
+  limit: none
+  source:
+    status: printed
+    page: p.126
+    figure: Fig 4-149
+    printed: 18-12" SHELVES used in chamber kiln (the shelves' size)
+    ledger: ['chappell-domura#76', 'chappell-domura#77']
+- fact: 'the wood''s moisture (8.7–25 % wet), net heating value (17.6–19.31 MJ/kg dry), carbon, hydrogen, oxygen and
+    ash: the record''s research values for wood, not the book''s'
+  why: 'the design holds what the book says of its fuel; the properties nobody states come from a cited library
+    entry, and the library has no wood entry yet'
+  limit: engine
+  source:
+    status: assumed
+    rule:
+      key: fuel-research
+      meets: 'the kiln burns wood with its oil (the owner), its kind not printed; Domura, Japan: the research ranges
+        for either class, the moisture by the nearest Japanese stations'' driest month'
+      on: [wood]
+    ledger: ['chappell-domura#85', 'chappell-domura#86', 'chappell-domura#87', 'chappell-domura#88',
+      'chappell-domura#89', 'chappell-domura#90']
+- fact: John felt if his kiln reached 50 firings, it was well worth it
+  why: the builder's view of its worth, not its form or a firing
+  limit: none
+  source: {status: printed, page: p.126, printed: 'John felt if his kiln reached 50 firings, it was well worth it.',
+    ledger: ['chappell-domura#172']}
+- fact: 'the two-chamber kiln''s other openings: three in the 1ST''s front wall and three in the wall between the 1ST and
+    the 2ND (Fig 4-149), openings between pillars at the 2ND''s back into the collection box; Fig 4-150 sketches four
+    dark holes at the foot of its front face, against the plan''s three'
+  why: 'the neighbour''s, fired apart: counted as drawn, none sized; the front''s three in plan against four in the
+    sketch is the figures'', not settled'
+  limit: none
+  source: {status: drawing, page: p.126, figure: 'Figs 4-149, 4-150', drawn: 'three openings in the 1ST''s front wall,
+      three in its back wall to the 2ND, openings between pillars at the 2ND''s back; four holes at the sketch''s front
+      foot', ledger: ['chappell-domura#173']}

@@ -1,0 +1,654 @@
+# The first chamber of Les Blakebrough's kiln, Sturt Pottery, Mittagong (Olsen, The Kiln Book, 4th
+# ed., p.205, Fig 8-15), in the design format of ADR 0018: entered in Phase 4 (2026-11-24) from its
+# fact ledger (ledgers/c3/blakebrough-sturt.tsv), each value citing its row. The printed words are
+# quoted from the page image (p.205), the letters lost in the gutter in brackets. The fix pass of
+# 2026-11-28 applied Phase 5's findings and the owner's answers of 2026-11-27: the left label reads
+# EXIT FLUES, the dashed rectangle is a side stoke hole, the arch springs on side walls about 50 in
+# up, and Fig 8-21's oil-drip kiln is another of Les Blakebrough's (the oil left the design). The
+# inlet count is read three ways, none taken (oq-74); the chimney, not shown, is the owner's quarter
+# of the width. Comments are pointers only.
+schema: 2
+name: Les Blakebrough's chamber kiln, Sturt Pottery
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: p.205
+  figures: [Fig 8-15]
+  kiln: blakebrough-sturt
+  built: {src: p205-first, value: "Les Blakebrough's kiln, Sturt Pottery, Mittagong, Australia: its first chamber", ledger: [
+      blakebrough-sturt#1]}
+frame:
+  origin: On the chamber's centre line (y = 0), at the inside face of its arched front, the door's end (x = 0), at
+    the chamber's floor (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: 'The arched front, where the door is (Fig 8-15): the firebox channel runs along the right side wall, stoked from
+    that side, so no end is the firing end.'
+  front_is: loading-end
+  field_sources:
+    front_is: {status: drawing, page: p.205, figure: Fig 8-15, drawn: 'the arched front drawn with the chamber behind it,
+        the firebox channel along the right side under STOKE HOLE SIDE', ledger: [blakebrough-sturt#86]}
+  book_names:
+  - book: the entire width of the 6ft chamber (p.205)
+    frame: 'x: the chamber''s 6 ft depth, front to back, which the text calls its width'
+    source: {status: printed, page: p.205, printed: 'The firebox channel runs the entire width of the 6ft [(1.8]cm) chamber.',
+      ledger: [blakebrough-sturt#9]}
+answers:
+  rule-6: {record: 11-17-26-inputs.md §1, date: 2026-11-17, words: 'Where the part isn''t shown at all, take the large
+      side of Principle 6: ¼ of the chamber''s width, not a ¼–⅕ band.', kind: instruction, about: [chimney.source, chimney.sections.foot.shape,
+      chimney.sections.foot.width, chimney.sections.foot.depth]}
+  labels:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, blakebrough-sturt (P5-c3b-20, oq-73)'
+    date: 2026-11-27
+    words: exit flues; dashed rectangle is the side stoke hole that goes with the one labeled stoke hole
+    kind: answer
+  other-kiln:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, blakebrough-sturt (P5-c3b-21)'
+    date: 2026-11-27
+    words: Another of his kilns
+    kind: answer
+  side-walls:
+    record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml, blakebrough-sturt (P5-c3b-22, oq-7)'
+    date: 2026-11-27
+    words: Side walls ~50 in up
+    kind: answer
+rules:
+  p99-wall:
+    page: 'p.99'
+    words: 'The average climbing chamber kiln wall is 9 to 10in. (23 to 25cm) thick'
+    condition: 'a climbing chamber kiln''s wall'
+    least: '9 in'
+    most: '10 in'
+sources:
+  p205-first: {status: printed, page: p.205, printed: 'The first chamber of [Les Bl]akebrough''s legendary kiln at Sturt
+      Pottery in Mittagong, Australia, [is sh]own in Fig. 8-15.'}
+  f815-d: {status: drawing, page: p.205, figure: Fig 8-15, drawn: 'the chamber in an oblique sketch: its arched front,
+      the arch drawn pointed, its legs near vertical well up before curving, the firebox channel sunk along the right side,
+      INLET FLUES along its right base, STOKE HOLE SIDE above it, a spy hole high in the front, a 12" X 19" KILN SHELF on
+      the floor, a dashed rectangle by it, a cut-off "...FLUES 4½"" at the left edge'}
+  f815-chamber: {status: printed, page: p.205, figure: Fig 8-15, printed: "CHAMBER: 6' tall 45\" wide 6' deep"}
+  f815-firebox: {status: printed, page: p.205, figure: Fig 8-15, printed: "FIREBOX: 12\" tall 9\" wide 6' deep"}
+  f815-inlets: {status: printed, page: p.205, figure: Fig 8-15, printed: INLET FLUES 9" X 4½"}
+  p205-firebox: {status: printed, page: p.205, printed: 'The firebox channel runs the entire width of the 6ft [(1.8]cm)
+      chamber. Grate bars or long soaps are wedged along the kiln wall [and] floor, on 9in. (23cm) centers. The grate holds
+      the wood above the air [suppl]y at the inlet flues.'}
+  p205-wood: {status: printed, page: p.205, printed: '[The cl]imbing-kiln chamber firebox is small; only pieces of wood
+      of about [1 x 1]in. (2.5 x 2.5cm) to 2 x 2in. (5 x 5cm) thickness and between 18 and [24in.] (46 and 61cm) long can
+      be used in the stoking.'}
+  p208-drips: {status: printed, page: p.208, printed: The oil-drip system on Les Blakebrough's kiln is similar to the system
+      illustrated except that Les's kiln has six oil-drip channels (Fig. 8-21).}
+  f815-s: {status: scaled, page: p.205, figure: Fig 8-15, against: [chamber.width, roof.z_crown.by], spread: 'the sketch''s
+      printed arrows differ by 55 % (4.0-6.3 px/in): the band holds it'}
+datums:
+  floor:
+    axis: z
+    is: the chamber's floor, the shelf's level, the firebox channel sunk below it
+    at: origin
+    source: {src: f815-d, reason: 'the 6'' arrow runs up from the floor, the KILN SHELF on it', ledger: [blakebrough-sturt#129]}
+  springline:
+    axis: z
+    is: the side walls' tops, where the arch springs
+    at:
+      from: floor
+      by: {status: owner, owner: side-walls, reason: 'the arch sprung on side walls about 50 in up (oq-7, P5-c3b-22); the
+          sketch''s legs run near vertical well up before curving', approx: true, value: 50 in, ledger: [blakebrough-sturt#116]}
+    source: {status: owner, owner: side-walls, reason: 'side walls to about 50 in, the arch sprung on them', ledger: [blakebrough-sturt#116]}
+parts:
+  chamber:
+    says: 'the first chamber: 45 in wide, 6 ft deep, 6 ft to the crown of an arch sprung on side walls about 50 in up'
+    source: {src: f815-chamber, ledger: [blakebrough-sturt#85]}
+    kind: chamber
+    plan: {src: f815-d, reason: 'drawn square-cornered in plan, 45" across and 6'' deep', value: rectangle, ledger: [blakebrough-sturt#115]}
+    width:
+      src: f815-chamber
+      reason: 'printed on an arrow drawn about a third of the arch''s height up, across the arched front'
+      faces: inside
+      value: 45 in
+      ledger: [blakebrough-sturt#5]
+      varies:
+        along: z
+        stations:
+          third-up:
+            at:
+              from: floor
+              by:
+                status: drawing
+                page: p.205
+                figure: Fig 8-15
+                drawn: the 45" arrow drawn about a third of the arch's height up
+                derive:
+                  expr: f * h
+                  inputs:
+                    f: {value: 33 percent, status: drawing, page: p.205, figure: Fig 8-15, drawn: 'the 45" arrow about a
+                        third of the way up the arch, on a sketch whose arrows differ by 55 %', ledger: [blakebrough-sturt#6]}
+                    h: roof.z_crown.by
+            value: {src: f815-chamber, faces: inside, value: 45 in, ledger: [blakebrough-sturt#5]}
+    length: {src: f815-chamber, reason: 'front to back; inside or outside isn''t said, and p.205 calls it the width of the 6ft
+        chamber', faces: not-stated, value: 6 ft, ledger: [blakebrough-sturt#8]}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        all: {z: floor, z_end: floor, source: {src: f815-d, reason: 'the floor drawn level, the KILN SHELF on it, the
+              channel sunk below it', ledger: [blakebrough-sturt#130]}}
+      surface:
+        not_given: {kind: not-printed, says: the chamber's floor isn't described}
+      below:
+        not_given: {kind: not-printed, says: 'whether the chamber stands on the ground isn''t given: the record''s
+            ground rested on no basis'}
+        ledger: [blakebrough-sturt#19]
+      lining:
+        not_given: {kind: not-printed, says: 'the floor''s brick isn''t named: the record''s "the same as the walls" rested
+            on no basis', ledger: [blakebrough-sturt#18]}
+    walls:
+      ends:
+        faces: [front, back]
+        z_from: {from: floor, source: {src: f815-d, reason: 'the front wall drawn up from the floor, round the arched
+              front', ledger: [blakebrough-sturt#92]}}
+        z_to: {from: roof.z_crown, source: {src: f815-d, reason: 'the ends closed under the arch, up to its crown', ledger: [
+              blakebrough-sturt#93]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the walls'' brick isn''t named: the record''s K-26 rests on p.26''s "excellent
+                for cone 10 kilns", and no cone is printed for this kiln'}
+            ledger: [blakebrough-sturt#17]
+          thickness: {status: assumed, rule: {key: p99-wall, meets: 'the first chamber of Les Blakebrough''s climbing
+                kiln (p.205: "The climbing-kiln chamber firebox ... The first chamber of [Les Bl]akebrough''s legendary kiln")', on: [chamber]},
+            least: 9 in, most: 10 in, basis: type-range, ledger: [blakebrough-sturt#16]}
+      left:
+        faces: [left]
+        z_from: {from: floor, source: {status: owner, owner: side-walls, reason: 'the left side wall from the floor', ledger: [
+              blakebrough-sturt#117]}}
+        z_to: {from: springline, source: {status: owner, owner: side-walls, reason: 'up to about 50 in, the arch sprung on
+              it', ledger: [blakebrough-sturt#116]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the walls'' brick isn''t named: the record''s K-26 rests on p.26''s "excellent
+                for cone 10 kilns", and no cone is printed for this kiln'}
+            ledger: [blakebrough-sturt#17]
+          thickness: {status: assumed, rule: {key: p99-wall, meets: 'the first chamber of Les Blakebrough''s climbing
+                kiln (p.205: "The climbing-kiln chamber firebox ... The first chamber of [Les Bl]akebrough''s legendary kiln")', on: [chamber]},
+            least: 9 in, most: 10 in, basis: type-range, ledger: [blakebrough-sturt#16]}
+      right:
+        faces: [right]
+        z_from: {from: firebox.floor, source: {src: f815-d, reason: 'the channel sunk along the right wall''s foot, the INLET
+              FLUES cut through its base beside the channel: the right wall stands from the channel''s floor', ledger: [
+              blakebrough-sturt#124]}}
+        z_to: {from: springline, source: {status: owner, owner: side-walls, reason: 'up to about 50 in, the arch sprung on
+              it', ledger: [blakebrough-sturt#116]}}
+        layers:
+        - material:
+            not_given: {kind: not-printed, says: 'the walls'' brick isn''t named: the record''s K-26 rests on p.26''s "excellent
+                for cone 10 kilns", and no cone is printed for this kiln'}
+            ledger: [blakebrough-sturt#17]
+          thickness: {status: assumed, rule: {key: p99-wall, meets: 'the first chamber of Les Blakebrough''s climbing
+                kiln (p.205: "The climbing-kiln chamber firebox ... The first chamber of [Les Bl]akebrough''s legendary kiln")', on: [chamber]},
+            least: 9 in, most: 10 in, basis: type-range, ledger: [blakebrough-sturt#16]}
+    holds: {src: f815-d, reason: 'the 12" X 19" KILN SHELF drawn on the floor', value: ware, ledger: [blakebrough-sturt#91]}
+  roof:
+    says: 'the chamber''s arch over its 45 in, drawn pointed, sprung on side walls about 50 in up (the owner)'
+    source: {src: f815-d, ledger: [blakebrough-sturt#87]}
+    kind: roof
+    over: [chamber]
+    form: {src: f815-d, reason: 'an arch over the chamber''s width, running front to back', value: vault, ledger: [blakebrough-sturt#88]}
+    profile:
+      name: {src: f815-d, reason: 'drawn pointed over its springings', value: pointed, ledger: [blakebrough-sturt#11]}
+    spans: {src: f815-d, reason: 'the arch springs at both sides, spanning the 45"', value: across, ledger: [
+        blakebrough-sturt#89]}
+    springings:
+      left:
+        face: left
+        z: {from: springline, source: {status: owner, owner: side-walls, reason: 'sprung on the left side wall about 50 in up
+              (oq-7)', ledger: [blakebrough-sturt#90]}}
+        source: {status: owner, owner: side-walls, reason: 'the arch sprung on the left side wall', ledger: [blakebrough-sturt#90]}
+      right:
+        face: right
+        z: {from: springline, source: {status: owner, owner: side-walls, reason: 'sprung on the right side wall about 50 in
+              up, over the channel (oq-7)', ledger: [blakebrough-sturt#90]}}
+        source: {status: owner, owner: side-walls, reason: 'the arch sprung on the right side wall', ledger: [blakebrough-sturt#90]}
+    z_crown: {from: floor, by: {src: f815-chamber, reason: 'the 6'' arrow from the floor to the crown', value: 6 ft, ledger: [
+          blakebrough-sturt#4]}}
+    rise:
+      status: derived
+      reason: 'the printed crown over the owner''s springline, about 50 in up'
+      derive:
+        expr: c - s
+        inputs: {c: roof.z_crown, s: roof.springings.left.z}
+      ledger: [blakebrough-sturt#13]
+    lining:
+      layers:
+      - material:
+          not_given: {kind: not-printed, says: 'the arch''s brick isn''t named: the record''s K-26 rests on p.26''s cone 10,
+              which isn''t printed for this kiln'}
+          ledger: [blakebrough-sturt#17]
+        thickness: {status: assumed, rule: {key: p99-wall, meets: 'the arch closes the first chamber of Les Blakebrough''s
+              climbing kiln (p.205), as its walls', on: [roof, chamber]}, reason: 'p.99''s band; the sketch''s front ring scales 10-19 in (reviewer
+              A), about 18-22 in (the re-read) on a loose perspective (P5-c3b-26), noted, not taken', least: 9 in, most: 10 in,
+          basis: type-range, ledger: [blakebrough-sturt#15]}
+  holds-arch:
+    says: nothing is drawn holding the arch
+    source: {src: f815-d, reason: no buttress or frame drawn, ledger: [blakebrough-sturt#20]}
+    kind: restraint
+    holds: [roof]
+    by: {src: f815-d, reason: no buttress or frame drawn, value: not-shown, ledger: [blakebrough-sturt#20]}
+  firebox:
+    says: 'the chamber''s firebox, a channel 12 in deep and 9 in wide sunk along the right side the chamber''s whole 6 ft,
+      grate bars or long soaps on 9 in centres over its ash'
+    source: {src: f815-firebox, reason: 'the channel, its grate bars or long soaps wedged along the kiln wall and floor (p.205)',
+      ledger: [blakebrough-sturt#25, blakebrough-sturt#32]}
+    kind: firebox
+    fires: [chamber]
+    within: chamber
+    shares: [front, back, right]
+    field_sources:
+      fires: {status: inferred, evidence: ['blakebrough-sturt#25', 'blakebrough-sturt#30'], reason: 'the channel inside
+          the chamber, open to it above the grate', ledger: [blakebrough-sturt#94]}
+      within: {src: f815-d, reason: 'the channel drawn inside the 45" chamber', ledger: [blakebrough-sturt#95]}
+    role: {src: p205-wood, reason: the climbing-kiln chamber's own firebox, value: side, ledger: [blakebrough-sturt#96]}
+    lies: {src: f815-d, reason: 'inside the 45 in, sunk along the wall''s foot', value: inside, ledger: [blakebrough-sturt#30]}
+    axis: {src: p205-firebox, reason: 'the channel runs the chamber''s 6 ft along the side wall, g6-14''s axes', findings: [
+        g6-14, g6-15], value: along, ledger: [blakebrough-sturt#27]}
+    stoking:
+      faces: {src: f815-d, reason: 'STOKE HOLE SIDE, the stoke hole above the channel on the right side', value: [right],
+        ledger: [blakebrough-sturt#97]}
+    length: {src: f815-firebox, reason: 'the channel''s run, the entire 6 ft (p.205); inside or outside isn''t said', faces: not-stated,
+      value: 6 ft, ledger: [blakebrough-sturt#26]}
+    width: {src: f815-firebox, reason: '9" from the side wall inward', faces: inside, value: 9 in, ledger: [blakebrough-sturt#28]}
+    x_from: {from: chamber.front, source: {src: p205-firebox, reason: 'the channel runs the chamber''s entire 6 ft, from
+          its front', ledger: [blakebrough-sturt#98]}}
+    y_centre:
+      from: chamber.right
+      by:
+        status: derived
+        reason: 'the channel''s 9 in from the right side wall inward: its centre line half of it in'
+        derive:
+          expr: w / 2
+          inputs: {w: firebox.width}
+    z_floor: {from: floor, by: {src: f815-firebox, reason: 'the channel''s 12" depth, its floor under the chamber''s', value: -12
+          in, ledger: [blakebrough-sturt#29]}}
+    grate:
+      z: {from: floor, by: {status: scaled, page: p.205, figure: Fig 8-15, against: firebox.z_floor.by, spread: 'drawn with
+            the bars'' tops 10.9-12.7 in over the channel''s bottom (the blind reader), 8-12 in (the reviewer): within about 1
+            in of the floor', findings: [g6-adv-30], reason: 'the band from the readings, no point (P5-c3b-28)', least: -4
+            in, most: 0.7 in, ledger: [blakebrough-sturt#34]}}
+      z_face: {src: f815-d, reason: 'the bars'' tops drawn at about the floor''s level', value: top, ledger: [blakebrough-sturt#99]}
+      bars:
+        pitch: {src: p205-firebox, reason: on 9in. (23cm) centers, faces: centres, value: 9 in, ledger: [blakebrough-sturt#33]}
+        material: {src: p205-firebox, reason: grate bars or long soaps, value: grate bars or long soaps, ledger: [blakebrough-sturt#100]}
+    ash_pit:
+      z_floor: {from: floor, by: {src: f815-firebox, reason: 'the channel under the bars, its bottom 12 in under the chamber''s
+            floor', value: -12 in, ledger: [blakebrough-sturt#35]}}
+    roof:
+      form: {src: f815-d, reason: 'the fire on the bars open to the chamber, no roof of its own', value: chamber-roof, ledger: [
+          blakebrough-sturt#37]}
+      under: roof
+      source: {src: f815-d, reason: 'the channel drawn open to the chamber above it', ledger: [blakebrough-sturt#131]}
+    walls:
+      inner:
+        faces: [left]
+        z_from:
+          not_given: {kind: not-drawn, says: the channel's inner side isn't drawn apart}
+          source: {src: f815-d, reason: 'the channel''s inner edge drawn as the floor''s edge'}
+        z_to:
+          not_given: {kind: not-drawn, says: the channel's inner side isn't drawn apart}
+          source: {src: f815-d, reason: 'the channel''s inner edge drawn as the floor''s edge'}
+        not_given: {kind: not-drawn, says: 'the channel''s inner side under the floor''s edge isn''t described'}
+  door:
+    says: the door in the arched front
+    source: {src: f815-d, reason: 'the arched front (Fig 8-21''s door is another of Les''s kilns, the owner)', ledger: [
+        blakebrough-sturt#21]}
+    kind: opening
+    field_sources:
+      joins: {src: f815-d, ledger: [blakebrough-sturt#136]}
+    role: {status: printed, page: p.205, printed: 'In stoking the chamber, a few [piece]s always drop inside the door.', value: door,
+      ledger: [blakebrough-sturt#102]}
+    in:
+      part: chamber
+      face: front
+      source: {src: f815-d, reason: the arched front, ledger: [blakebrough-sturt#132]}
+      field_sources:
+        face: {src: f815-d, reason: the arched front, ledger: [blakebrough-sturt#21]}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-printed, says: the door's outline isn't drawn apart from the arched front}
+    width:
+      not_given: {kind: not-printed, says: the door isn't sized}
+      ledger: [blakebrough-sturt#23]
+    height:
+      not_given: {kind: not-printed, says: the door isn't sized}
+      ledger: [blakebrough-sturt#23]
+    count: {src: f815-d, reason: one door in the arched front, value: 1, ledger: [blakebrough-sturt#103]}
+    y:
+      not_given: {kind: not-drawn, says: the door's place across the front isn't drawn}
+      source: {src: f815-d, reason: the arched front drawn without the door's outline}
+    closure:
+      not_given: {kind: not-printed, says: 'how the door is closed isn''t printed: the record''s bricked rested on no basis'}
+      ledger: [blakebrough-sturt#24]
+  stoke:
+    says: the stoke hole in the right side wall above the channel, the poker raking down the coals through it
+    source: {status: printed, page: p.205, figure: Fig 8-15, printed: STOKE HOLE SIDE, ledger: [blakebrough-sturt#44]}
+    kind: opening
+    field_sources:
+      joins: {src: f815-d, ledger: [blakebrough-sturt#137]}
+    role: {status: printed, page: p.205, figure: Fig 8-15, printed: STOKE HOLE SIDE, value: stoke-hole, ledger: [blakebrough-sturt#44]}
+    in:
+      part: chamber
+      face: right
+      source: {src: f815-d, reason: 'drawn in the right side above the channel, under the springline (the owner''s side walls)', ledger: [blakebrough-sturt#133]}
+      field_sources:
+        face: {src: f815-d, reason: 'the stoke hole drawn in the right side above the channel', ledger: [blakebrough-sturt#45]}
+    joins: [outside, chamber]
+    shape:
+      not_given: {kind: not-scalable, says: 'drawn foreshortened on the sketch''s side'}
+    width:
+      not_given: {kind: not-scalable, says: 'drawn foreshortened on the sketch''s side'}
+      ledger: [blakebrough-sturt#47]
+    height: {src: f815-s, faces: clear, least: 10 in, most: 15 in, ledger: [blakebrough-sturt#46]}
+    count: {src: f815-d, reason: one stoke hole drawn, value: 1, ledger: [blakebrough-sturt#104]}
+    x:
+      not_given: {kind: not-scalable, says: its place along the side isn't scalable on the sketch}
+      source: {src: f815-d, reason: the stoke hole drawn on the right side above the channel}
+  stoke-side:
+    says: 'the side stoke hole drawn as a dashed rectangle low by the KILN SHELF, the pair of the labelled STOKE HOLE SIDE
+      (the owner)'
+    source: {status: owner, owner: labels, reason: 'the dashed rectangle by the KILN SHELF (P5-c3b-20, oq-73)', ledger: [
+        blakebrough-sturt#118]}
+    kind: opening
+    role: {status: owner, owner: labels, reason: 'the side stoke hole that goes with the one labelled', value: stoke-hole,
+      ledger: [blakebrough-sturt#118]}
+    in:
+      part: chamber
+      face:
+        not_given: {kind: not-printed, says: 'drawn dashed, as if seen through; which side wall it is in isn''t said: a side,
+            the pair of the labelled one', candidates: [left, right]}
+      source: {src: f815-d, reason: 'the dashed rectangle drawn low by the KILN SHELF', ledger: [blakebrough-sturt#119]}
+    joins: [outside, chamber]
+    field_sources:
+      joins: {status: owner, owner: labels, reason: 'a stoke hole, from outside into the chamber', ledger: [blakebrough-sturt#127]}
+    shape: {src: f815-d, reason: drawn as a dashed rectangle, value: rectangle, ledger: [blakebrough-sturt#119]}
+    width:
+      not_given: {kind: not-scalable, says: 'drawn dashed on the sketch''s oblique; not sized'}
+      ledger: [blakebrough-sturt#126]
+    height:
+      not_given: {kind: not-scalable, says: 'drawn dashed on the sketch''s oblique; not sized'}
+      ledger: [blakebrough-sturt#126]
+    count: {src: f815-d, reason: one dashed rectangle drawn, value: 1, ledger: [blakebrough-sturt#125]}
+    x:
+      not_given: {kind: not-scalable, says: its place along the side isn't scalable on the sketch}
+      source: {src: f815-d, reason: the dashed rectangle drawn near the front by the shelf}
+  exits:
+    says: 'the exit flues at the chamber''s left: the label cut off at the figure''s left edge reads EXIT FLUES (the owner,
+      in the printed copy), its size cut to "...4½""; nothing more of them is drawn in the scan'
+    source: {status: owner, owner: labels, reason: 'the left label read EXIT FLUES, not inlets (P5-c3b-20, oq-73)', ledger: [
+        blakebrough-sturt#120]}
+    kind: opening
+    role: {status: owner, owner: labels, reason: EXIT FLUES, value: exit-flue, ledger: [blakebrough-sturt#120]}
+    in:
+      part: chamber
+      face: left
+      source: {status: owner, owner: labels, reason: 'the label at the figure''s left edge, by the floor: the left side',
+        ledger: [blakebrough-sturt#121]}
+    joins: [chamber]
+    field_sources:
+      joins: {status: owner, owner: labels, reason: 'exit flues out of the chamber, joining it; they lead to the next
+          chamber, which isn''t drawn and isn''t a part of this design, so the far side is not given (not the outside)',
+        ledger: [blakebrough-sturt#128]}
+    shape:
+      not_given: {kind: not-printed, says: 'the flues aren''t drawn apart from the label'}
+    width:
+      not_given: {kind: not-printed, says: 'the label''s size is cut to "...4½"": one side 4½ in, which side and the other
+          size lost in the gutter'}
+      ledger: [blakebrough-sturt#122]
+    height:
+      not_given: {kind: not-printed, says: 'the label''s size is cut to "...4½"": one side 4½ in, which side and the other
+          size lost in the gutter'}
+      ledger: [blakebrough-sturt#122]
+    count:
+      not_given: {kind: not-printed, says: how many exit flues isn't printed or drawn}
+      ledger: [blakebrough-sturt#122]
+    x:
+      not_given: {kind: not-printed, says: 'their place along the left side isn''t drawn: only the label is'}
+      source: {status: owner, owner: labels, reason: 'the label at the left edge; the flues aren''t drawn', ledger: [
+          blakebrough-sturt#122]}
+  inlets:
+    says: 'the inlet flues along the right wall''s base beside the channel, under the wood on the grate: six, seven or eight
+      read on the sketch, none taken'
+    source: {src: f815-inlets, ledger: [blakebrough-sturt#48]}
+    kind: opening
+    field_sources:
+      joins: {src: f815-inlets, ledger: [blakebrough-sturt#138]}
+    role: {src: p205-firebox, reason: 'the air supply at the inlet flues, under the wood on the grate', value: air-inlet,
+      ledger: [blakebrough-sturt#53]}
+    in:
+      part: firebox
+      face: right
+      source: {src: f815-d, reason: 'the slots drawn along the right wall''s base beside the channel', ledger: [blakebrough-sturt#134]}
+      field_sources:
+        face: {src: f815-d, reason: 'the slots drawn along the right wall''s base beside the channel', ledger: [blakebrough-sturt#52]}
+    joins: [outside, firebox]
+    shape: {src: f815-d, reason: 'drawn upright, a brick on end', value: rectangle, ledger: [blakebrough-sturt#105]}
+    width: {src: f815-inlets, reason: 'the 4½" across: drawn upright, a brick on end (p.81)', faces: clear, value: 4.5 in,
+      ledger: [blakebrough-sturt#48]}
+    height: {src: f815-inlets, reason: 'the 9" tall', faces: clear, value: 9 in, ledger: [blakebrough-sturt#49]}
+    count:
+      readings:
+      - {id: six, status: drawing, page: p.205, figure: Fig 8-15, drawn: 'six slots counted on the zoom-9 and zoom-12 crops
+          (the g6 adversary)', findings: [g6-14], value: 6, ledger: [blakebrough-sturt#50]}
+      - {id: seven, status: drawing, page: p.205, figure: Fig 8-15, drawn: 'a seventh short mark at the far corner, cut at
+          the gutter (the g6 adversary; P5-c3b-19)', findings: [g6-14], value: 7, ledger: [blakebrough-sturt#123]}
+      - {id: eight, status: drawing, page: p.205, figure: Fig 8-15, drawn: 'a row of 8 vertical slots along the base beside
+          the channel, shortening as they recede (Phase 1''s blind reader)', findings: [g6-14], value: 8, ledger: [blakebrough-sturt#51]}
+      question: inlets
+    z_point: {src: p205-firebox, reason: 'the grate holds the wood above the air at the inlets: their heads under it', value: head,
+      ledger: [blakebrough-sturt#107]}
+    z: {from: firebox.grate.z, by: {src: p205-firebox, reason: 'the wood held above the air at the inlet flues: their heads
+          at the grate''s level at most', most: 0 in, ledger: [blakebrough-sturt#106]}}
+    x:
+      not_given: {kind: not-scalable, says: 'the slots'' places along the channel aren''t printed; the sketch isn''t one
+          projection'}
+      source: {src: f815-d, reason: the slots drawn along the right wall's base}
+  spy:
+    says: one round spy hole high in the arched front, left of the crown
+    source: {src: f815-d, reason: a round hole drawn high in the front, ledger: [blakebrough-sturt#55]}
+    kind: opening
+    field_sources:
+      joins: {src: f815-d, ledger: [blakebrough-sturt#139]}
+    role: {src: f815-d, reason: 'a small round hole high in the front, as a spy hole is', value: spy-hole, ledger: [blakebrough-sturt#108]}
+    in:
+      part: chamber
+      face: front
+      source: {src: f815-d, reason: drawn high in the arched front, ledger: [blakebrough-sturt#135]}
+      field_sources:
+        face: {src: f815-d, reason: drawn high in the arched front, ledger: [blakebrough-sturt#57]}
+    joins: [outside, chamber]
+    shape: {src: f815-d, reason: 'drawn an upright oval, taller than wide (P5-c3b-25)', value: oval, ledger: [blakebrough-sturt#56]}
+    width: {src: f815-s, faces: clear, least: 3 in, most: 5 in, ledger: [blakebrough-sturt#59]}
+    height: {src: f815-s, faces: clear, least: 7 in, most: 11 in, ledger: [blakebrough-sturt#60]}
+    count: {src: f815-d, reason: one spy hole drawn, value: 1, ledger: [blakebrough-sturt#55]}
+    z_point: {src: f815-d, reason: 'its height scaled to its centre', value: centre, ledger: [blakebrough-sturt#109]}
+    z: {from: floor, by: {src: f815-s, reason: 'its centre over the floor: both reviewers scale about 61-64 in on the printed
+          6''; the band 58-68 in, capped below the 72 in crown (P5-c3b-24)', least: 58 in, most: 68 in, ledger: [blakebrough-sturt#61]}}
+    y: {from: chamber.y_centre, by: {src: f815-d, reason: 'drawn left of the crown, by an amount not scalable', least: 0 in,
+        ledger: [blakebrough-sturt#58]}}
+  wood:
+    says: 'wood pieces about 1 x 1 to 2 x 2 in thick and 18 to 24 in long, the species not named'
+    source: {src: p205-wood, ledger: [blakebrough-sturt#40]}
+    kind: fuel
+    fuel: {src: p205-wood, reason: pieces of wood, value: wood, ledger: [blakebrough-sturt#40]}
+    burns_in: [firebox]
+    unit:
+      thickness: {src: p205-wood, reason: 'about 1 x 1 to 2 x 2 in thick', approx: true, least: 1 in, most: 2 in, ledger: [
+          blakebrough-sturt#41]}
+      length: {src: p205-wood, reason: between 18 and 24 in long, least: 18 in, most: 24 in, ledger: [blakebrough-sturt#42]}
+    species:
+      not_given: {kind: not-printed, says: p.205 names no species}
+      ledger: [blakebrough-sturt#43]
+    library:
+      not_given: {kind: not-printed, says: 'the wood''s moisture, heating value and make-up, which nobody states for this
+          kiln, come from the engine''s library entry for wood, never copied into the design'}
+      ledger: [blakebrough-sturt#70, blakebrough-sturt#71, blakebrough-sturt#72, blakebrough-sturt#73, blakebrough-sturt#74,
+        blakebrough-sturt#75]
+  chimney:
+    says: 'no chimney is shown: its section by the owner''s rule for a part not shown, ¼ of the chamber''s width'
+    source: {status: assumed, owner: rule-6, reason: 'no flue or chimney is shown for the chamber', ledger: [blakebrough-sturt#111]}
+    kind: chimney
+    stands:
+      not_given: {kind: none-drawn, says: no flue or chimney is shown}
+      ledger: [blakebrough-sturt#83]
+    x_centre:
+      not_given: {kind: none-drawn, says: no chimney is shown}
+      source: {src: f815-d, reason: the sketch shows the first chamber only}
+    y_centre:
+      not_given: {kind: none-drawn, says: no chimney is shown}
+      source: {src: f815-d, reason: the sketch shows the first chamber only}
+    z_foot:
+      not_given: {kind: none-drawn, says: no chimney is shown}
+      source: {src: f815-d, reason: the sketch shows the first chamber only}
+    height:
+      not_given: {kind: none-drawn, says: no chimney is shown}
+      ledger: [blakebrough-sturt#83]
+    sections:
+      foot:
+        z:
+          not_given: {kind: none-drawn, says: no chimney is shown}
+          source: {src: f815-d, reason: the sketch shows the first chamber only}
+        shape: {status: assumed, owner: rule-6, reason: 'Principle 6 sizes a square flue: ¼ of the width each way', value: rectangle,
+          ledger: [blakebrough-sturt#114]}
+        width: {status: assumed, owner: rule-6, reason: 'Principle 6''s large side, ¼ of the chamber''s width (pp.79–80)',
+          derive: {expr: w / 4, inputs: {w: chamber.width}, rule: '¼ of the chamber''s width'}, faces: inside, ledger: [blakebrough-sturt#112]}
+        depth: {status: assumed, owner: rule-6, reason: 'Principle 6''s large side, a square', derive: {expr: w / 4, inputs: {
+              w: chamber.width}, rule: '¼ of the chamber''s width'}, faces: inside, ledger: [blakebrough-sturt#113]}
+    walls:
+      all:
+        faces: [all]
+        z_from:
+          not_given: {kind: none-drawn, says: 'chimney''s surrounding walls'' start height (z_from) isn''t drawn in the figure'}
+          source: {src: f815-d, reason: the sketch shows the first chamber only}
+        z_to:
+          not_given: {kind: none-drawn, says: 'chimney''s surrounding walls'' top height (z_to) isn''t drawn in the figure'}
+          source: {src: f815-d, reason: the sketch shows the first chamber only}
+        not_given: {kind: none-drawn, says: no chimney is shown}
+firing:
+  draft:
+    named: Chamber kiln firebox and chamber
+    kinds: [climbing]
+    source: {status: printed, page: p.205, figure: Fig 8-15, printed: 'Fig. 8-15: Chamber kiln firebox and chamber, Sturt
+        pottery in Mittagong, Australia.', reason: 'p.205''s "[The cl]imbing-kiln chamber firebox": the first chamber of a
+        climbing kiln', ledger: [blakebrough-sturt#2]}
+  atmosphere:
+    not_given: {kind: not-printed, says: p.205 gives no atmosphere}
+  time:
+    not_given: {kind: not-printed, says: 'p.205 gives no firing time, and no wood per firing'}
+    ledger: [blakebrough-sturt#84]
+  stages:
+    stoking:
+      fires: [firebox]
+      says: 'a few pieces drop inside the door, then the long stoking, working back to the door'
+      source: {status: printed, page: p.205, printed: 'In stoking the chamber, a few [piece]s always drop inside the door. Then
+          the long stoking – working back [to th]e door – is done.', ledger: [blakebrough-sturt#22, blakebrough-sturt#39]}
+  targets:
+    top:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'p.205 gives no cone or temperature for Les''s kiln; the record''s cone
+            10 was the Suzuki kiln''s (p.93, Fig 4-35), another kiln''s, which the book doesn''t say is fired alike (A6)'}
+        ledger: [blakebrough-sturt#65]
+  settings:
+    ware:
+      chamber: chamber
+      shelves:
+        length: {status: printed, page: p.205, figure: Fig 8-15, printed: 12" X 19" KILN SHELF, reason: the shelf's long side,
+          value: 19 in, ledger: [blakebrough-sturt#63]}
+        width: {status: printed, page: p.205, figure: Fig 8-15, printed: 12" X 19" KILN SHELF, reason: the shelf's short side,
+          value: 12 in, ledger: [blakebrough-sturt#62]}
+        thickness:
+          not_given: {kind: not-printed, says: the shelf's thickness isn't printed}
+          ledger: [blakebrough-sturt#64]
+        material:
+          not_given: {kind: not-printed, says: the shelf's material isn't printed}
+          ledger: [blakebrough-sturt#64]
+        per_layer:
+          not_given: {kind: not-printed, says: 'one shelf is drawn; how many a layer isn''t printed'}
+          ledger: [blakebrough-sturt#64]
+        layers:
+          not_given: {kind: not-printed, says: how many layers isn't printed}
+          ledger: [blakebrough-sturt#64]
+      mass:
+        not_given: {kind: not-printed, says: 'the ware and its shelves aren''t weighed in the book; the record''s 167-858
+            kg was a density band times a volume an engine traced, never a design''s input'}
+        ledger: [blakebrough-sturt#80]
+  observations:
+    ash:
+      about: [firebox]
+      says: {status: printed, page: p.205, printed: 'As the wood burns, the ashes drop to the bottom [of th]e channel.', value: 'the
+          ashes drop to the bottom [of the] channel', ledger: [blakebrough-sturt#36]}
+    raking:
+      about: [firebox, stoke]
+      says: {status: printed, page: p.205, printed: 'Occasionally, a long iron poker with a hooked end must be [inser]ted through
+          the stoke hole to rake down the coals; otherwise, they can [bloc]k the stoke hole and retard the firing.', value: 'a
+          long iron poker with a hooked end through the stoke hole rakes down the coals, lest they block it', ledger: [blakebrough-sturt#38]}
+questions:
+  inlets:
+    ask: 'Fig 8-15 (p.205): how many "INLET FLUES 9" X 4½"" slots are drawn along the right wall''s foot beside the firebox
+      channel: six (a seventh short mark possible at the far corner) or eight?'
+    chooses: ['inlets.count#six', 'inlets.count#seven', 'inlets.count#eight']
+    meanwhile: 'none taken: six, seven or eight as read'
+    record: the owner's copy, oq-74
+    findings: [g6-14, g6-adv-31]
+  labels:
+    ask: 'Fig 8-15 (p.205): the left label reads EXIT FLUES (the owner, 2026-11-27). What are the cut-off size of the exit
+      flues ("...4½""), the rest of "[..] GRATE BARS [we]dged against kiln [...] and floor", and the cut-off "...OLE" at the
+      top-left whose leader runs to the round hole (P5-c3b-23)?'
+    meanwhile: 'the exit flues on the left, unsized; the grate as p.205 prints it; the round hole a spy hole'
+    record: the owner's copy, oq-73
+    findings: [g6-adv-30, g6-14]
+    ledger: [blakebrough-sturt#54]
+gaps:
+- what: the other chambers and any main firebox
+  kind: not-printed
+  says: the book shows the first chamber only
+  source: {src: p205-first, reason: 'the first chamber only', ledger: [blakebrough-sturt#3]}
+- what: the wood per firing
+  kind: not-printed
+  source: {src: p205-wood, reason: 'the page sizes the pieces of wood, not how much a firing burns', ledger: [blakebrough-sturt#84]}
+not_modelled:
+- fact: 'the record took the 45" as the arch''s span at the floor (the catenary''s), 0 in up'
+  why: 'it rests on no basis: the 45" is printed about a third of the arch''s height up (the width''s station there, B0.2);
+    the floor''s span isn''t printed'
+  limit: none
+  source: {src: f815-d, reason: 'the 45" arrow drawn a third of the way up the arch', ledger: [blakebrough-sturt#7]}
+- fact: 'the chamber as a box: 6 ft × 45 in × 6 ft, 135 cu ft'
+  why: a derived number is never stored; the arch takes the corners off the box
+  limit: none
+  source: {status: inferred, evidence: [chamber], reason: 'the printed depth, width and height multiplied', ledger: [blakebrough-sturt#10]}
+- fact: 'the arch''s span: the printed 45 in'
+  why: the roof springs from the chamber's faces, so its span is the chamber's width between them, not a field of its own
+  limit: none
+  source: {src: f815-chamber, ledger: [blakebrough-sturt#14]}
+- fact: 'p.208: "Les''s kiln has six oil-drip channels (Fig. 8-21)", oil their fuel'
+  why: 'Fig 8-21''s oil-drip kiln is another of Les Blakebrough''s kilns, not the Sturt chamber (the owner, 2026-11-27,
+    P5-c3b-21): the drips and the oil left the design; its fuel rests on Fig 8-15 and p.205, wood'
+  limit: none
+  source: {src: p208-drips, reason: 'the drips, their oil, and the oil''s grade and properties once carried (rows 69, 76-79)',
+    ledger: [blakebrough-sturt#66, blakebrough-sturt#110, blakebrough-sturt#69, blakebrough-sturt#76, blakebrough-sturt#77,
+      blakebrough-sturt#78, blakebrough-sturt#79]}
+- fact: 'Fig 8-21''s photo: the drip channels'' pipes along the kiln''s long side, its door in the arched end'
+  why: 'another of Les Blakebrough''s kilns (the owner, 2026-11-27): neither the drips'' place nor its door is this kiln''s'
+  limit: none
+  source: {status: drawing, page: p.208, figure: Fig 8-21, drawn: 'the photo: the drip channels'' pipes along the kiln''s
+      long side, the arched end at the left', ledger: [blakebrough-sturt#67, blakebrough-sturt#68]}
+- fact: 'the arch springing from the floor, the record''s other reading of the sketch'
+  why: 'the owner: side walls about 50 in up, the arch sprung on them (oq-7, P5-c3b-22); the reading from the floor is
+    dropped'
+  limit: none
+  source: {status: owner, owner: side-walls, reason: 'the owner''s answer drops the record''s catenary from the floor (row 12)',
+    ledger: [blakebrough-sturt#116, blakebrough-sturt#12]}
+- fact: 'the firebox drawn on the chamber''s right side, seen from the front (the reading uncertain)'
+  why: 'carried by its place: its centre line measured from the chamber''s right face, the right face shared with the
+    chamber, the stoke hole on that side; a side as a word has no field of its own'
+  limit: none
+  source: {src: f815-d, reason: 'the channel drawn along the right side, under STOKE HOLE SIDE', ledger: [blakebrough-sturt#31]}
+- fact: 'the record''s draft: a cross draft, no flue or chimney drawn'
+  why: 'it rests on no basis named; the draft is the climbing kiln''s, its chamber''s exits not drawn'
+  limit: none
+  source: {src: f815-d, reason: 'no chimney drawn; the record''s back flue wall rested on no basis, and the owner reads
+      the exit flues on the left', ledger: [blakebrough-sturt#81, blakebrough-sturt#82]}

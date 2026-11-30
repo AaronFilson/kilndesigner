@@ -1,0 +1,106 @@
+# The tunnel kiln template: the Tamba (Tachikui) climbing tube kiln, one tube under one vault, its dogi
+# below and before it (Olsen, The Kiln Book, 4th ed., pp.85–88, Figs 4-6 to 4-19), as the reference design
+# tamba enters it, each value taken from it with its source (follows), and the values each user sets
+# marked as inputs. The two settings the reference gives are written whole, each with a ware ratio added
+# (follows takes the firing field by field). Entered in Phase 4 (2026-11-24) from its fact ledger,
+# ledgers/c4/template-tunnel.tsv. Comments are pointers only; the record is the data.
+schema: 2
+name: Tunnel kiln, Tamba type (template)
+mode: user
+follows: tamba
+answers:
+  firing-choice: {record: '10-30-26.md, Round 5 item 5', date: 2026-10-30, words: 'Firing time is adjustable, not limited
+      by ware ... report the target as the user''s choice', kind: instruction}
+sources:
+  ware-ratio: {status: proposed, run: 'the tool''s editable setting, built 2026-10-30 (10-30-26.md, item 6): the ware ratio
+      from 0 up, 7 by default from the author''s typical 6–8'}
+firing:
+  target_time:
+    input: required
+    not_given: {kind: undecided, says: 'how long each user fires the tube is theirs to choose; the template gives no starting
+        time (Tamba''s recorded firing time stays a check)', owner: firing-choice}
+    ledger: ['template-tunnel#93']
+  settings:
+    seg-1:
+      chamber: seg-1
+      says:
+        status: printed
+        page: p.86
+        printed: Instead, saggar setters (see Fig. 4-10) w[ere used to] level the pots, which were arranged in rows
+          between the side sto[ke holes].
+        value: saggar setters ... level the pots, which were arranged in rows between the side stoke holes
+        ledger:
+        - tamba#174
+      channels:
+        status: printed
+        page: p.87
+        printed: This allows room for the wood to fall and combust [(the himichi or] the side-stoking fire channel).
+        value: the side-stoking fire channel
+        ledger:
+        - tamba#113
+      mass:
+        not_given:
+          kind: not-printed
+          says: no ware load is printed
+        ledger:
+        - tamba#176
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-tunnel#92
+    seg-2:
+      chamber: seg-2
+      says:
+        status: printed
+        page: pp.85–87
+        printed: which were arranged in rows between the side sto[ke holes]
+        reason: 'the book describes the kiln''s setting, not one segment''s: the rows run between the side stoke holes
+          of every segment, the second to the sixth set as the first'
+        value: as the first segment
+        ledger:
+        - tamba#175
+      mass:
+        not_given:
+          kind: not-printed
+          says: no ware load is printed for the middle segments
+        ledger:
+        - tamba#177
+      ware_ratio:
+        src: ware-ratio
+        value: 7
+        input: optional
+        accepts:
+          least: 0
+        ledger:
+        - template-tunnel#92
+site:
+  coldest:
+    input: optional
+    not_given: {kind: optional, says: 'the coldest day the user fires on, the site''s own'}
+    ledger: ['template-tunnel#94']
+  wood_price:
+    input: required
+    not_given: {kind: undecided, says: 'the price the user pays for wood, with no default'}
+    ledger: ['template-tunnel#95']
+  wood:
+    species:
+      input: optional
+      not_given: {kind: optional, says: 'the wood the user burns; no source names the wood Tachikui burns'}
+      ledger: ['template-tunnel#96']
+    moisture:
+      input: optional
+      not_given: {kind: optional, says: 'how wet the user''s wood is as fired, theirs to give'}
+      ledger: ['template-tunnel#97']
+    heating_value:
+      input: optional
+      not_given: {kind: optional, says: 'the heating value of the user''s own wood, with no default'}
+      ledger: ['template-tunnel#98']
+    firebox_efficiency:
+      input: optional
+      not_given: {kind: optional, says: 'the share of the wood''s heat the user''s dogi and stoke holes deliver, with no
+          default'}
+      ledger: ['template-tunnel#99']

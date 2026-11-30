@@ -1,0 +1,531 @@
+# Mr Bae's gilgama, a Korean climbing tube kiln of the Silla type (Olsen, The Kiln Book, 4th ed.,
+# pp.107–108, Figs 4-67 to 4-74), in the design format of ADR 0018, revision 4. Entered in Phase 4
+# (2026-11-24) from its fact ledger, ledgers/c1/bae-gilgama.tsv, each value citing its row; with
+# decisions.yaml (g2-38, g2-adv-2) and the owner's questions oq-1, oq-2, oq-66 and oq-67. The printed
+# words are quoted from the page images. Comments are pointers only; the record is the data.
+schema: 2
+name: Mr Bae's gilgama
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.107–108
+  figures: [Fig 4-67, Fig 4-68, Fig 4-69, Fig 4-71, Fig 4-72, Fig 4-73, Fig 4-74, Fig 4-1]
+  kiln: bae-gilgama
+  built: {status: printed, page: p.107, printed: 'third generation Onggi potter, built for the [...] NCECA conference',
+    value: 'Mr Bae, a third-generation Onggi potter, for an NCECA conference (year not printed)', ledger: ['bae-gilgama#1']}
+frame:
+  origin: On the chamber's centre line (y = 0), at the chamber floor's front, the top of the floor step over the 
+    combustion area (x = 0, z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor-1}
+  front: 'The combustion area at the kiln''s low end, fed through the arched mouth (Fig 4-69); the gas climbs the chamber
+    to the two exit flues in the back wall and the stacks behind it.'
+  front_is: firing-end
+  field_sources:
+    front_is: {src: f467, drawn: 'the [COMBU]STION AREA at the kiln''s low end, the chamber up its slope, the stacks
+        at the back', ledger: ['bae-gilgama#5']}
+climb:
+  readings:
+  - {id: text, src: p108, reason: 'the text''s 20 %, 11.3°', value: 20 percent, ledger: ['bae-gilgama#6']}
+  - {id: figure, taken: true, status: printed, page: p.107, figure: Fig 4-67, printed: 20° SLOPE, reading: flagged, 
+      reason: 'the drawing''s 20°, 36 %, chosen over p.108''s 20 % by the owner (2026-11-27)', value: 20 degree, 
+      ledger: ['bae-gilgama#7']}
+  question: slope
+answers:
+  slope: {record: 'the owner''s answers of 2026-11-27 (oq-1, P5-c1b-10)', date: 2026-11-27, words: 20° (the figure)}
+  exit: {record: the owner's answers of 2026-11-27 (P5-c1b-11), date: 2026-11-27, words: '4.5" x 9" is the exit; the
+      4.5" is on the wall facing the inside of the kiln'}
+  step-face: {record: the owner's answers of 2026-11-27 (P5-c1b-15), date: 2026-11-27, words: Bricks set on end}
+sources:
+  p108:
+    status: printed
+    page: p.108
+    printed: 'which contains two 4½ x 9in. (11.5 x 23cm) exit flues (Fig. 4-72). The firebox was built spaciously to
+      handle the longer 3 to 5ft (91 to 152cm) lengths of slab wood. A 20% slope was used, which is standard for most
+      kilns of this style. After the kiln was bricked, the floor step (18in./46cm) was built and the chamber floor sloped
+      up.'
+  p108-seal:
+    status: printed
+    page: p.108
+    printed: 'Once the firebox was totally stuffed with wood, the door was completely bricked up and then sealed, using
+      a wooden form around the door which was filled with dirt. At the same time the chimney flues were closed and covered
+      with dirt (Figs 4-73 and 4-74).'
+  f467:
+    status: drawing
+    page: p.107
+    figure: Fig 4-67
+    drawn: 'a perspective sketch: the [COMBU]STION AREA at the low end, the oval chamber under one shell, two dashed
+      stacks behind the back wall with EXIT 9" x 4½" and DAMPER ON TOP, 8'' to the stacks'' tops, 16'' along the base,
+      20° SLOPE'
+  f469:
+    status: drawing
+    page: p.107
+    figure: Fig 4-69
+    drawn: 'the front view, firing in oxidation: an arched opening in the brick front, taller than wide'
+  silent:
+    status: inferred
+    page: pp.107–108
+    evidence: [p108, f467]
+    reason: pp.107–108 and Figs 4-67 to 4-74 give the kiln's sizes, its exits, stacks and its firing, nothing more
+rules:
+  p83-types:
+    page: 'p.83'
+    figure: 'Fig 4-1'
+    words: 'Fig. 4-1: The four most common cross-draft kilns.'
+    condition: 'a kiln of one of the four kinds Fig 4-1 draws and labels: SINGLE, CHAMBER, CLIMBING TUBE and FLAT TUBE'
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'A wood no source names takes "either": the two classes'' interquartile ranges joined. [...] The moisture:
+      from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years"
+      ([F2] Table 12) [...] With no place printed, from FAO UBET''s 12 % air-dried.'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either
+      class; its moisture by its place''s driest month, or from 12 % where no place is printed'
+datums:
+  floor-1:
+    axis: z
+    is: the chamber floor's front, the top of the floor step
+    at: origin
+    source: {src: p108, reason: 'the floor step built up from the combustion area, the chamber floor sloping up from
+        it', ledger: ['bae-gilgama#100']}
+  combustion-floor:
+    axis: z
+    is: the combustion area's floor
+    at: {from: floor-1, by: {src: p108, reason: 'the floor step built up from it', value: -18 in, measured: plumb, 
+          ledger: ['bae-gilgama#24', 'bae-gilgama#26']}}
+    source: {src: p108, reason: 'the step''s foot', ledger: [bae-gilgama#121]}
+  front-foot:
+    axis: z
+    is: 'the level line through the kiln''s front base corner, the 8'' drawn up from it to the stacks'' tops'
+    at:
+      from: combustion-floor
+      by:
+        not_given: {kind: not-printed, says: 'whether the combustion area''s floor lies on that line isn''t printed'}
+        ledger: ['bae-gilgama#57']
+    source: {src: f467, drawn: 'the 8'' from the level line through the front base corner to the stacks'' tops', 
+        findings: [g2-38], ledger: [bae-gilgama#122]}
+  front-end:
+    axis: x
+    is: the kiln's front, where the printed 16' along the base starts
+    at: {not_given: {kind: not-printed, says: 'the front wall''s thickness isn''t printed'}}
+    source: {src: f467, drawn: 'the 16'' along the base from the front', ledger: ['bae-gilgama#101']}
+  back-end:
+    axis: x
+    is: the kiln's back, where the printed 16' along the base ends
+    at:
+      from: front-end
+      by: {status: printed, page: p.107, figure: Fig 4-67, printed: 16', value: 16 ft, measured: not-stated, ledger: [
+          'bae-gilgama#12']}
+    source: {src: f467, drawn: 'the 16'' along the base to the back', ledger: [bae-gilgama#123]}
+parts:
+  chamber:
+    says: the stacking chamber, 4 ft across its floor and 6 ft from its front to the back wall, under one shell
+    source: {src: f467, ledger: ['bae-gilgama#102']}
+    kind: chamber
+    plan: {not_given: {kind: drawn-unsized, says: 'a teardrop or oval, butting into the back wall (p.107): only the 4''
+          across and the 6'' along are printed, in a perspective sketch'}}
+    length: {status: printed, page: p.107, figure: Fig 4-67, printed: 6', faces: inside, measured: not-stated, 
+        value: 6 ft, ledger: ['bae-gilgama#10']}
+    width: {status: printed, page: p.107, figure: Fig 4-67, printed: 4', faces: inside, value: 4 ft, ledger: ['bae-gilgama#9']}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor:
+          z: floor-1
+          z_end: {from: floor-1, by: {derive: {expr: (b - f) * c, inputs: {b: chamber.back, f: chamber.front, c: 
+                    climb}}, reason: 'the chamber floor sloped up from the step at the kiln''s slope'}}
+          source: {src: p108, ledger: ['bae-gilgama#25']}
+      surface: {not_given: {kind: not-printed, says: 'chamber''s floor surface material or finish isn''t printed in the text'}}
+      below: {status: drawing, page: p.107, figure: Fig 4-67, drawn: 'the kiln drawn on the ground up its slope', 
+          value: ground, ledger: ['bae-gilgama#67']}
+      lining:
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'no brick is named; the record''s K-26 rests on p.26''s cone
+                10 kilns, and no cone is printed for this kiln'}, ledger: ['bae-gilgama#70']}
+          thickness: {not_given: {kind: not-printed, says: 'this lining layer''s thickness on chamber isn''t printed in the text'}}
+    walls:
+      back:
+        faces: [back]
+        z_from: {from: chamber.floor, at_x: {from: chamber.back, source: {src: f467, drawn: 'the back wall at the chamber''s
+                back end', ledger: ['bae-gilgama#92']}}, source: {src: f467, drawn: 'the back wall standing on the chamber
+              floor''s back end', ledger: ['bae-gilgama#93']}}
+        z_to: {not_given: {kind: not-printed, says: 'the shell butting into the back wall; chamber''s back wall''s top height (z_to) isn''t printed in the text'}, source: {src: f467, drawn: 'the shell butting into the back wall'}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: 'no brick is named for the walls'}, ledger: ['bae-gilgama#70']}
+          thickness: {not_given: {kind: not-printed, says: 'the record''s 9 in rests on p.99''s climbing chamber kiln
+                wall, not a tube kiln''s'}, ledger: ['bae-gilgama#71']}
+    holds: {status: printed, page: p.108, figure: Fig 4-71, printed: 'Fig. 4-71: Stacking chamber.', value: ware, 
+        ledger: ['bae-gilgama#82']}
+  shell:
+    says: one continuous shell over the oval plan, the walls curving straight into it with no springing line
+    source: {src: f467, ledger: ['bae-gilgama#103']}
+    kind: roof
+    over: [chamber, firebox]
+    form: {not_given: {kind: drawn-unsized, says: 'one shell over an oval plan, curving both ways at its ends and rising
+          from the floor: no form or section is printed'}}
+    z_crown:
+      from: chamber.floor
+      at_x: {not_given: {kind: not-printed, says: 'where along the sloping floor the tallest point stands isn''t printed'},
+        source: {src: f467, drawn: 'the 4½'' arrow inside the shell, its foot not placed along the floor'}}
+      by: {status: printed, page: p.107, figure: Fig 4-67, printed: '4½'' [TAL]LEST POINT', reading: uncertain, 
+          value: 54 in, measured: plumb, ledger: ['bae-gilgama#14']}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: 'no brick is named for the shell'}, ledger: ['bae-gilgama#70']}
+        thickness: {not_given: {kind: not-printed, says: 'this lining layer''s thickness on shell isn''t printed in the text'}, ledger: ['bae-gilgama#71']}
+        construction: {not_given: {kind: illegible, says: 'a bricklaying technique whose name is unreadable (p.107, Fig
+              4-74)'}, ledger: ['bae-gilgama#19']}
+  held:
+    says: what holds the shell; nothing is drawn or printed
+    source: {src: silent, ledger: ['bae-gilgama#104']}
+    kind: restraint
+    holds: [shell]
+    by:
+      not_given: {kind: not-printed, candidates: [earth, battered-walls], says: 'the record''s readings, the book''s
+          tube kilns dug into a bank (pp.83–85, p.112) and p.53''s battered wall, are other kilns'' ways: neither is
+          shown for this kiln, built on the ground'}
+      ledger: ['bae-gilgama#68', 'bae-gilgama#69']
+  firebox:
+    says: the combustion area at the front, built spaciously for 3 to 5 ft slab wood, with no grates
+    source: {src: p108, ledger: ['bae-gilgama#20']}
+    field_sources:
+      fires: {src: p108, ledger: ['bae-gilgama#118']}
+    kind: firebox
+    fires: [chamber]
+    role: {src: f467, value: main, ledger: ['bae-gilgama#84']}
+    lies: {src: f467, value: outside, ledger: ['bae-gilgama#85']}
+    axis: {src: f467, value: along, ledger: ['bae-gilgama#86']}
+    stoking:
+      faces: {src: f469, value: [front], ledger: ['bae-gilgama#45']}
+    length: {status: printed, page: p.107, figure: Fig 4-67, printed: 4', reading: uncertain, reason: 'the dotted 4''
+        from the front face''s base line inside the arched mouth (its outer sill) to the foot of the step: the inside
+        length is 4 ft less the front wall, whose thickness isn''t printed', ends: {front: outer, back: step}, 
+        measured: not-stated, value: 4 ft, ledger: ['bae-gilgama#21']}
+    width:
+      not_given: {kind: not-printed, says: 'the record''s chamber''s width is an assumption with no basis'}
+      ledger: ['bae-gilgama#22']
+    x_from: {from: chamber.front, by: {not_given: {kind: not-printed, says: 'the combustion area before the chamber,
+            its inside length not given: the 4'' runs to the front face''s outer sill and the front wall isn''t sized'}},
+      source: {src: f467, drawn: 'the combustion area before the step', ledger: ['bae-gilgama#99']}}
+    y_centre: {from: origin, source: {src: f469, drawn: 'the mouth on the kiln''s centre line', ledger: ['bae-gilgama#105']}}
+    z_floor: {from: combustion-floor, source: {src: p108, reason: 'the combustion area''s floor, the step''s foot', 
+          ledger: ['bae-gilgama#106']}}
+    roof:
+      form: {src: f467, value: chamber-roof, ledger: ['bae-gilgama#87']}
+      under: shell
+      source: {src: f467, drawn: 'the one shell over the combustion area and the chamber', ledger: ['bae-gilgama#107']}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: combustion-floor, source: {src: f467, drawn: 'the combustion area''s walls from its floor', 
+              ledger: ['bae-gilgama#108']}}
+        z_to: {not_given: {kind: not-printed, says: 'its walls under the shell; firebox''s surrounding walls'' top height (z_to) isn''t printed in the text'}, source: {src: f467, drawn: 'its walls under the shell'}}
+        not_given: {kind: not-printed, says: 'the combustion area''s walls aren''t sized'}
+  mouth:
+    says: the arched mouth at the front, the only way in for the fuel and all the air; bricked up and sealed with 
+      dirt at the end
+    source: {src: f469, ledger: ['bae-gilgama#109']}
+    field_sources:
+      joins: {src: f469, ledger: ['bae-gilgama#119']}
+    kind: opening
+    role: {src: f469, value: mouth, ledger: ['bae-gilgama#88']}
+    also: [door]
+    in: {part: firebox, face: front, source: {src: f469, drawn: 'the arched opening in the brick front', ledger: ['bae-gilgama#110']}}
+    joins: [outside, firebox]
+    shape: {src: f469, value: round-head, ledger: ['bae-gilgama#42']}
+    width:
+      not_given: {kind: not-scalable, says: 'about 16 in (13–19) if the bricks round it are standard 9 × 4½ × 2½ in,
+          which the book doesn''t say (oq-67)'}
+      ledger: ['bae-gilgama#43']
+    height:
+      not_given: {kind: not-scalable, says: 'at least 15 in (12½–17½) over the coals, its sill hidden, if the bricks
+          are standard (oq-67)'}
+      ledger: ['bae-gilgama#44']
+    count: {src: f469, value: 1, ledger: ['bae-gilgama#89']}
+    y: {from: origin, source: {src: f469, drawn: 'the mouth centred in the front', ledger: ['bae-gilgama#111']}}
+    closure: {src: p108-seal, value: bricked, ledger: ['bae-gilgama#37']}
+    states:
+    - when: {stage: firing}
+      open: {src: f469, value: 100 percent, ledger: ['bae-gilgama#46']}
+  exits:
+    says: the two exit flues in the back wall, each into its own stack
+    source: {src: p108, ledger: ['bae-gilgama#48']}
+    field_sources:
+      joins: {src: p108, ledger: ['bae-gilgama#120']}
+    kind: opening
+    role: {src: p108, value: exit-flue, ledger: ['bae-gilgama#90']}
+    in: {part: chamber, face: back, source: {src: p108, reason: 'the back wall, which contains two exit flues', 
+          ledger: ['bae-gilgama#112']}}
+    joins: [chamber, chimney-left, chimney-right]
+    shape: {not_given: {kind: not-drawn, says: 'exits'' cross-sectional shape isn''t shown in the drawing'}}
+    width: {src: p108, reason: 'the drawing draws them taller than wide (Fig 4-67)', faces: clear, value: 4.5 in, 
+        ledger: ['bae-gilgama#49']}
+    height: {src: p108, reason: 'the drawing draws them taller than wide (Fig 4-67)', faces: clear, value: 9 in, 
+        ledger: ['bae-gilgama#50']}
+    count: {src: p108, value: 2, ledger: ['bae-gilgama#48']}
+    y:
+      not_given: {kind: not-printed, says: 'their places along the back wall aren''t printed', ledger: ['bae-gilgama#52']}
+      source: {src: p108, reason: 'two exit flues in the back wall, not placed'}
+    z: {not_given: {kind: not-printed, says: 'exits'' z elevation isn''t printed in the text'}, source: {src: p108, reason: 'their level isn''t printed'}}
+    z_point: {not_given: {kind: not-printed, says: 'whether exits'' z height reads to the centre, sill or head isn''t printed in the text'}}
+    states:
+    - when: {stage: sealed}
+      open: {src: p108-seal, value: 0 percent, ledger: ['bae-gilgama#39']}
+  chimney-left:
+    says: the left of the two stacks behind the back wall, each its own exit flue's
+    source: {src: f467, ledger: ['bae-gilgama#53']}
+    kind: chimney
+    rises_from: chamber
+    stands: {src: f467, value: beside, ledger: ['bae-gilgama#91']}
+    x_centre: {not_given: {kind: not-scalable, says: 'the stacks behind the back wall, not dimensioned; chimney left''s x centre line can''t be scaled reliably from the drawing'}, source: {src: f467, drawn: 'the stacks behind the back wall, not dimensioned'}}
+    y_centre: {not_given: {kind: not-scalable, says: 'two stacks side by side, not dimensioned; chimney left''s y centre line can''t be scaled reliably from the drawing'}, source: {src: f467, drawn: 'two stacks side by side, not dimensioned'}}
+    z_foot: {not_given: {kind: not-printed, says: 'the stacks drawn dashed down to the base; chimney left''s foot level isn''t printed in the text'}, source: {src: f467, drawn: 'the stacks drawn dashed down to the base'}}
+    z_top:
+      from: front-foot
+      by: {status: printed, page: p.107, figure: Fig 4-67, printed: 8', findings: [g2-38], value: 8 ft, measured: 
+          plumb, ledger: ['bae-gilgama#56']}
+    sections:
+      exit:
+        z: {from: chimney-left.top, source: {src: f467, drawn: 'EXIT at the stacks'' tops', ledger: ['bae-gilgama#113']}}
+        shape: {not_given: {kind: not-drawn, says: 'the cross-sectional shape of chimney left''s exit section isn''t shown in the drawing'}}
+        width:
+          readings:
+          - {id: nine-across, status: printed, page: p.107, figure: Fig 4-67, printed: EXIT 9" 4½", findings: [
+                g2-adv-2], faces: inside, value: 9 in, ledger: ['bae-gilgama#59']}
+          - {id: nine-along, taken: true, status: owner, owner: exit, reason: 'the 4½ in side on the wall facing the
+              kiln''s inside, across the kiln (the owner); the 9 in along the kiln, as the stacks'' tops are drawn about
+              twice as long along as across', findings: [g2-adv-2], faces: inside, value: 4.5 in, ledger: ['bae-gilgama#97']}
+          question: exit-orientation
+        depth:
+          readings:
+          - {id: nine-across, status: printed, page: p.107, figure: Fig 4-67, printed: EXIT 9" 4½", findings: [
+                g2-adv-2], faces: inside, value: 4.5 in, ledger: ['bae-gilgama#60']}
+          - {id: nine-along, taken: true, status: owner, owner: exit, reason: 'the 9 in along the kiln, the 4½ in on
+              the wall facing the inside (the owner)', findings: [g2-adv-2], faces: inside, value: 9 in, ledger: ['bae-gilgama#98']}
+          question: exit-orientation
+    walls:
+      all:
+        faces: [all]
+        z_from: {not_given: {kind: not-printed, says: 'the stacks drawn dashed; chimney left''s surrounding walls'' start height (z_from) isn''t printed in the text'}, source: {src: f467, drawn: 'the stacks drawn dashed'}}
+        z_to: {not_given: {kind: not-printed, says: 'their tops under the damper; chimney left''s surrounding walls'' top height (z_to) isn''t printed in the text'}, source: {src: f467, drawn: 'their tops under the damper'}}
+        not_given: {kind: not-printed, says: 'the stacks'' walls aren''t sized'}
+  chimney-right:
+    says: the right stack, as the left
+    source: {src: f467, reason: 'two dashed stacks drawn alike', ledger: ['bae-gilgama#114']}
+    kind: chimney
+    like: chimney-left
+  damper:
+    says: the damper on top of the stacks
+    source: {status: printed, page: p.107, figure: Fig 4-67, printed: DAMPER ON TOP, ledger: ['bae-gilgama#115']}
+    kind: damper
+    form: {status: printed, page: p.107, figure: Fig 4-67, printed: DAMPER ON TOP, value: stack-top, ledger: ['bae-gilgama#63']}
+    at: [chimney-left, chimney-right]
+    count:
+      not_given: {kind: not-printed, says: 'one label over the two stacks: one damper, or one a stack, isn''t printed'}
+      ledger: ['bae-gilgama#64']
+  wood:
+    says: slab wood 3 to 5 ft long, burnt on the combustion area's floor
+    source: {src: p108, ledger: ['bae-gilgama#116']}
+    kind: fuel
+    fuel: {src: p108, value: wood, ledger: ['bae-gilgama#83']}
+    burns_in: [firebox]
+    form: {src: p108, value: slab wood, ledger: ['bae-gilgama#28']}
+    unit:
+      length: {src: p108, least: 3 ft, most: 5 ft, ledger: ['bae-gilgama#29']}
+    species:
+      not_given: {kind: not-printed, says: 'Korean kilns burn pine, a tradition, not this kiln''s wood, built in the
+          USA'}
+      ledger: ['bae-gilgama#31']
+    field_sources:
+      burns_in: {status: printed, page: p.107, figure: Fig 4-67, printed: NO GRATES, ledger: ['bae-gilgama#30']}
+firing:
+  draft:
+    named: Gilgama - Silla Dynasty kiln
+    kinds: [climbing, cross]
+    source: {status: printed, page: p.107, figure: Fig 4-67, printed: 'Fig. 4-67: Gilgama – Silla Dynasty kiln.', 
+        ledger: ['bae-gilgama#3']}
+    field_sources:
+      named: {status: printed, page: p.107, figure: Fig 4-67, printed: 'Fig. 4-67: Gilgama – Silla Dynasty kiln.', 
+          ledger: ['bae-gilgama#2']}
+      kinds:
+        status: assumed
+        rule: {key: p83-types, meets: 'a bricked version of the hole kiln (p.107) up its slope: Fig 4-1''s CLIMBING TUBE',
+          on: [chamber, climb]}
+        ledger: ['bae-gilgama#4']
+  atmosphere: {not_given: {kind: not-printed, says: 'oxidation firing, reduced cooling: each stage''s'}}
+  time:
+    not_given: {kind: not-printed, says: 'the total firing time isn''t printed for this kiln'}
+    ledger: ['bae-gilgama#73']
+  stages:
+    firing:
+      atmosphere: {status: printed, page: p.107, figure: Fig 4-67, printed: '[OXI]DATION FIRING – Reduced cooling', 
+          value: oxidation, ledger: ['bae-gilgama#33']}
+      says: fired to temperature in oxidation through the mouth, the wood criss-crossed in stoking
+      source: {status: printed, page: p.108, printed: 'When the kiln reached temperature and the fire colour was c[lear]
+          throughout, Mr Bae began to brick up the firebox door', ledger: ['bae-gilgama#117']}
+    final-stoking:
+      after: firing
+      says: the firebox door bricked up, leaving room for the final stoking; the firebox stuffed with wood
+      source: {status: printed, page: p.108, printed: 'began to brick up the firebox door, leaving enough room to do
+          the final stoking', ledger: ['bae-gilgama#94']}
+    sealed:
+      after: final-stoking
+      atmosphere: {status: printed, page: p.107, figure: Fig 4-67, printed: '[OXI]DATION FIRING – Reduced cooling', 
+          value: reduction, ledger: ['bae-gilgama#34']}
+      says: the firebox stuffed with wood, the door bricked up and sealed with dirt, the flues closed and covered
+      source: {src: p108-seal, ledger: ['bae-gilgama#35']}
+  events:
+    colour-clear:
+      says: the kiln at temperature, the fire colour clear throughout
+      source: {status: printed, page: p.108, printed: When the kiln reached temperature and the fire colour was 
+          clear throughout, ledger: ['bae-gilgama#95']}
+    dirt-sealed:
+      says: the bricked door sealed with dirt in a wooden form round it
+      source: {src: p108-seal, ledger: ['bae-gilgama#38']}
+  targets:
+    chamber:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'no cone is printed; the Höhr-Grenzhausen kiln''s cone 10 (p.122) is another
+            kiln''s, and the book doesn''t say they are fired alike (A6)'}
+        ledger: ['bae-gilgama#72']
+      purpose: {status: printed, page: p.108, printed: 'In order to achieve the desired black ware', value: 'black, carbonized
+          ware', ledger: ['bae-gilgama#41']}
+  settings:
+    chamber:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: 'the tool works it out from the design''s own chamber; no mass is printed'}
+        ledger: ['bae-gilgama#81']
+  fuel:
+    sealing:
+      fuel: wood
+      stage: final-stoking
+      rate: {src: p108-seal, value: stuffed with wood, ledger: ['bae-gilgama#36']}
+  observations:
+    stoking:
+      about: [firebox]
+      says: {status: printed, page: p.107, figure: Fig 4-67, printed: '[...] built at 2[0 or 2]° + — criss-crossing wood
+          in stoking', reading: uncertain, value: '[...] built at 20° or 22° + — criss-crossing wood in stoking', 
+          ledger: ['bae-gilgama#32']}
+    leaks:
+      about: [chamber, sealed]
+      says: {status: printed, page: p.108, printed: 'To check for methane gas leaks, Mr Bae took a burning newspaper
+          [to] ignite the gas where it was leaking. Once found, the leak was plugged with mud.', value: 'with burning
+          newspaper, then mudded', ledger: ['bae-gilgama#40']}
+questions:
+  slope:
+    ask: 'Bae''s gilgama: is the slope 20 % (11.3°), as p.108''s text says ("A 20% slope was used, which is standard
+      for most kilns of this style"), or 20°, as Fig 4-67 (p.107) prints ("20° SLOPE")?'
+    chooses: ['climb#text', 'climb#figure']
+    meanwhile: 'the figure''s 20°, taken by the owner (2026-11-27); p.108''s 20 % kept beside it (book-disagreements)'
+    record: oq-1
+  base-16:
+    ask: 'Fig 4-67 (p.107): the chamber reads 4'' across and 6'' deep and the combustion area 4'', but the base is marked
+      16''. What makes up the other 6 ft: the walls, the stacks behind the back wall, or a longer chamber than the 6''
+      arrow shows?'
+    meanwhile: 'the 16'' along the base from the kiln''s front to its back, what fills it not given'
+    record: oq-2
+    ledger: ['bae-gilgama#13']
+  label-18:
+    ask: 'Fig 4-67 (p.107): is the 18" at the front the floor step (p.108''s 18 in) or the firebox mouth''s height?'
+    chooses: ['variant:label-mouth']
+    meanwhile: the floor step, p.108's 18 in
+    record: oq-66
+  door-size:
+    ask: 'Fig 4-69 (p.107): are the bricks round Bae''s arched firebox door standard 9 x 4½ x 2½ in, so that the mouth
+      scales about 16 in wide and at least 15 in tall? Or do you know the door''s size?'
+    meanwhile: 'the mouth''s width and height not given'
+    record: oq-67
+  exit-orientation:
+    ask: 'Fig 4-67 (p.107): the stacks'' EXIT is 9" by 4½"; which way does the 9 run, across the kiln or along it?'
+    chooses: ['chimney-left.sections.exit.width#nine-across', 'chimney-left.sections.exit.width#nine-along']
+    meanwhile: 'the 9 along the kiln, the 4½ on the wall facing the kiln''s inside (the owner, 2026-11-27)'
+    record: the owner's answers of 2026-11-27 (P5-c1b-11)
+    findings: [g2-adv-2]
+variants:
+  label-mouth:
+    says: 'Fig 4-67''s 18" read as the mouth''s height'
+    question: label-18
+    source: {status: printed, page: p.107, figure: Fig 4-67, printed: 18", ledger: ['bae-gilgama#27']}
+    set:
+      mouth.height: {status: printed, page: p.107, figure: Fig 4-67, printed: 18", reason: 'the 18" beside the arched
+          opening, read as its height', faces: clear, value: 18 in, ledger: ['bae-gilgama#27']}
+gaps:
+- what: a grate
+  kind: none
+  says: NO GRATES
+  source: {status: printed, page: p.107, figure: Fig 4-67, printed: NO GRATES, ledger: ['bae-gilgama#23']}
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  source: {src: f467, ledger: ['bae-gilgama#65']}
+- what: a door for loading the chamber
+  role: door
+  kind: not-printed
+  says: the mouth is the combustion area's
+  source: {src: silent, ledger: ['bae-gilgama#66']}
+- what: the wood per firing
+  kind: not-printed
+  source: {src: silent, ledger: ['bae-gilgama#74']}
+not_modelled:
+- fact: 'the floor step''s face behind the mouth, drawn as a row of about twelve narrow upright strokes, round-topped:
+    bricks set on end (soldiers), the owner'
+  why: 'a step''s face construction has no field'
+  limit: format
+  source: {status: owner, owner: step-face, ledger: ['bae-gilgama#96']}
+- fact: 'the text followed, 11.3°, the arctangent of 20 %'
+  why: 'the owner took the figure''s 20° (oq-1); the text''s 20 % stays a reading, its angle 11.3°'
+  limit: none
+  source: {src: p108, ledger: ['bae-gilgama#8']}
+- fact: 'the marks drawn in perspective: the 4'' and 6'' as diagonals, the 8'' and 16'' in depth'
+  why: 'nothing is scaled off the sketch; the printed marks are entered as printed'
+  limit: none
+  source: {src: f467, ledger: ['bae-gilgama#11']}
+- fact: 'the record''s half-circle on the 4 ft width, springing 30 in up, crowning at 4½ ft'
+  why: 'a stand-in on a groundhog''s half-cylinder (p.112), whose condition, a groundhog, this kiln doesn''t meet (R4-1);
+    the shell''s section isn''t printed'
+  limit: none
+  source: {src: f467, ledger: ['bae-gilgama#15', 'bae-gilgama#16']}
+- fact: 'the shell: one continuous shell over the oval plan, the walls curving straight into it, no springing line'
+  why: 'a section outline needs its segments'' ends and radii, and the perspective sketch sizes none; the shell is entered
+    by its 4½ ft tallest point'
+  limit: none
+  source: {src: f467, ledger: ['bae-gilgama#17']}
+- fact: 'the plan: a teardrop or oval, butting into the back wall'
+  why: 'a plan outline needs its segments, and only the 4'' across and the 6'' along are printed: the plan is not given,
+    the chamber''s two printed sizes entered'
+  limit: none
+  source: {status: printed, page: p.107, printed: 'The kiln was bricked up in a teardrop form', ledger: ['bae-gilgama#18']}
+- fact: 'the primary air, 147–288 in², about 212 at 16 × 15 in'
+  why: 'worked from the mouth''s sizes scaled on bricks taken as standard, which the book doesn''t say (oq-67): the mouth''s
+    sizes are not given'
+  limit: none
+  source: {src: f469, ledger: ['bae-gilgama#47']}
+- fact: 'two chimneys, or one split into two flues'
+  why: 'the record takes two stacks, each its own exit flue''s (g2-adv-2); the book doesn''t print which'
+  limit: none
+  source: {src: f467, findings: [g2-adv-2], ledger: ['bae-gilgama#54']}
+- fact: 'one or two stacks open: an upward arrowhead over the left stack, the EXIT''s leader on the right''s'
+  why: 'the drawing''s marks, both stacks entered open in firing'
+  limit: none
+  source: {src: f467, ledger: ['bae-gilgama#55']}
+- fact: the chimney's top 78 in over the chamber floor (8 ft less the 18 in step)
+  why: worked out from the stacks' 8 ft and the step, which the design holds; never entered
+  limit: none
+  source: {src: f467, findings: [g2-38], ledger: ['bae-gilgama#58']}
+- fact: 'the exit flues drawn taller than wide, 4½ wide and 9 high: the 9 in is their height'
+  why: 'held by their printed width and height, the drawing saying which is which'
+  limit: none
+  source: {src: f467, ledger: ['bae-gilgama#51']}
+- fact: 'which way the stacks'' 9 in runs: across (taken) or along'
+  why: 'the section''s width and depth readings, nine-across and nine-along, carry it'
+  limit: none
+  source: {src: f467, findings: [g2-adv-2], ledger: ['bae-gilgama#61', 'bae-gilgama#62']}
+- fact: 'the wood''s moisture as fired (12–25 %, wet basis), its net heating value oven-dry (17.6–19.31 MJ/kg) and its
+    carbon, hydrogen, oxygen and ash on the dry basis'
+  why: 'research values, not the book''s: properties nobody states come from a fuel library entry, cited, never copied
+    into the design (B1); no library entry for this wood is cited yet'
+  limit: none
+  source: {status: assumed, rule: {key: fuel-research, meets: 'the wood isn''t named and the kiln''s place isn''t printed
+        (an NCECA conference): either class, its moisture from 12 %', on: [wood]}, ledger: ['bae-gilgama#75', 'bae-gilgama#76',
+      'bae-gilgama#77', 'bae-gilgama#78', 'bae-gilgama#79', 'bae-gilgama#80']}

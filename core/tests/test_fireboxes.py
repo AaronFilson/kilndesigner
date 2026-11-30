@@ -20,7 +20,8 @@ IN = 25.4
 FIRED = [
     p
     for p in sorted(EXAMPLES.rglob("*.yaml")) + sorted(TEMPLATES.glob("*.yaml"))
-    if load_design(p).heat.fire is not None
+    if "design2" not in p.parts  # the format of ADR 0018, not model.py's
+    and load_design(p).heat.fire is not None
 ]
 
 

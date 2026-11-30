@@ -21,27 +21,46 @@ is left).
 
 | Book pages | PDF index | Note |
 |---|---|---|
-| 33 | 20 | by the first 41 indexes' backward run (below) |
+| 15–25 | 39–29 | index = 54 − page (the backward run, below) |
+| 26 | 27 and 28 | scanned twice |
+| 27–51 | 26–2 | index = 53 − page (p.33 is 20, p.41 is 12) |
+| 52 | 0 | |
+| 53 | 1 and 40 | scanned twice |
 | 54 | 41 | |
 | 55 | 42 and 43 | scanned twice, 43 the clear one |
 | 56 | 44 | |
 | 57 | 45 | read for §9 (2026-11-18) |
+| 58–59 | 46–47 | read off the printed page numbers by Phase 5's readers (2026-11-24) |
 | 69 | 55 | |
 | 71–73 | 58–60 | |
 | 74–75 | — | not in this scan: the second scan's (below) |
 | 76–77 | 61–62 | |
+| 80 | 65 | page − 15 (read by a Phase 3 adversary, 2026-11-24) |
 | 83–117 | 68–102 | index = page − 15 (pp.83–97, 100–104, 107–112 and 114–117 checked) |
 | 123–159 | 109–145 | page − 14 (pp.124–128, 131–137, 139–143, 146–150 and 153–159 checked) |
 | 160–161 | 147–148 | page − 13; 146 is another scan of p.160 |
 | 162 | 149 or 150 | one of the two is a narrow partial scan; not checked |
 | 163–176 | 151–164 | page − 12 (pp.163–174 checked) |
 | 178–183 | 166–171 | page − 12 (pp.178, 181 checked) |
+| 185–186 | 173–174 | page − 12 (read by a Phase 5 reviewer, 2026-11-24) |
 | 199–209 | 182–192 | page − 17 (pp.190–193 and 195 are not in the scan); all checked |
 | 222–228 | 206–212 | page − 16 (pp.224, 226 checked) |
+| 230 | 214 and 215 | scanned twice (read by a Phase 5 reviewer, 2026-11-24) |
+| 236 | 220 | page − 16 (read by a Phase 5 reviewer, 2026-11-24) |
 | 244–245 | 228–229 | page − 16 |
+| 256 | 240 | page − 16 (read by a Phase 5 reviewer, 2026-11-24) |
+| 296 | 248 | read by the Phase 3 adversaries (2026-11-19 and 2026-11-24) |
 
-The scan's first 41 indexes run backwards from p.53 (kiln-reference.md). Indexes from p.69 on
-were read off each page's printed number during the kiln-by-kiln check (2026-11-18).
+The scan's first 40 indexes run backwards, with two pages scanned twice:
+- index 0 is p.52 and index 1 is p.53;
+- indexes 2–27 are pp.51–26;
+- index 28 is p.26 again;
+- indexes 29–39 are pp.25–15;
+- index 40 is p.53 again, and index 41 is p.54.
+
+These were read off each index's printed page number on 2026-11-19, after a Phase 3 adversary found
+the earlier rule (index = 53 − page throughout) one page off below p.26. Indexes from p.69 on were read
+off each page's printed number during the kiln-by-kiln check (2026-11-18).
 
 **The second scan**, `docs/research/Scanned_20261025-1022.pdf` (git-ignored): index 0 = p.64,
 1 = p.65, 2 = p.74, 3 = p.75, and 4 and 5 = p.233, scanned twice.
@@ -54,7 +73,7 @@ were read off each page's printed number during the kiln-by-kiln check (2026-11-
 | `anagama-hole` | p.84, Fig 4-5 | The flue's height above the tube's back, to the hill line | as above | about 165–175 px, so 3½–4½ ft | drawing only, rough (perspective); not asked for |
 | `falcone-pompeii` | p.161, Figs 6-32, 6-34 (photos) | Fig 6-32: the barrel vault's top with square exit holes (p.161: nine, three across at the back, front and middle). Fig 6-34: the stoking port. No chimney: an updraft that exits through the holes in the vault. | Nothing is printed in either photo, and the bricks' size isn't printed. | — | exit holes **not scalable**; chimney **none** |
 | `fireworks-edmonton` | p.178, Fig 7-2 (plan, drawn for both kilns: "DIAGONAL – 7' (CHURCH); DIAGONAL – 9' (FIREWORKS)"); p.181, Fig 7-7 (photo) | Fig 7-2: at the groundhog end, a row of openings between piers into a collection box behind. At zoom 6 (crop of the page from x 0.10 to 0.33, y 0.68 to 0.80), the row y = 150 px crosses eight dark runs (76–135, 174–207, 245–276, 317–342, 387–417, 455–493, 523–557, 590–630 px), leaving **seven gaps** of 30–45 px (?). Fig 7-7: a single tall chimney and a three-flue groundhog chimney (p.179: the groundhog chimney split into thirds). | The printed 9 ft diagonal: its pixel length isn't measured yet. | — | **not yet measured**. Left to do: measure the fore-zone diagonal on Fig 7-2, then scale the gaps and the box against 9 ft. It is a type drawing for two kilns, so widen the spread. |
-| `kannofen` | pp.162–164, Fig 6-37 (marked NOT TO SCALE); Fig 6-39 (photo of the firebox end) | Exit flues in seven rows, down both sides and along the top, drawn without sizes (p.164: the two nearest the firebox closed, row three dampered, the last four open). No chimney: the flues vent into the shed (p.162). | Fig 6-37 is marked not to scale; Fig 6-39 prints nothing. | — | **not scalable** as drawn. **Not yet measured:** Fig 6-37 against its printed 1.04–1.07 m section widths (a result would carry the not-to-scale spread), and Fig 6-38 (p.163, the kiln in its shed), whose top flues were probed at zoom 8 without a clear result. |
+| `kannofen` | pp.162–164, Fig 6-37 (marked NOT TO SCALE); Fig 6-39 (photo of the firebox end) | Exit flues in seven rows, down both sides and along the top, drawn without sizes (p.164: the two nearest the firebox closed, row three dampered, the last four open). No chimney: the flues vent into the shed (p.162). | Fig 6-37 is marked not to scale; Fig 6-39 prints nothing. | Fig 6-37's printed head widths (1.05, 1.04, 1.05 m), beside which the holes are drawn | **exit holes about 8–15 cm across** (the fix pass, 2026-11-28, on the owner's rule of 2026-11-27): at zoom 8 the round holes measure about 55 px on the first head's 1.05 (720 px), 75 px on the second's 1.04 (645 px) and 70–80 px on the last head's 1.05 (510 px), so 8, 12 and 14–16 cm; the spread is the figure's own, the holes drawn one size while the heads shrink. Their places along the tunnel aren't scaled. **Not yet measured:** Fig 6-38 (p.163, the kiln in its shed), whose top flues were probed at zoom 8 without a clear result. |
 | `la-borne` | p.109, Fig 4-78 (plan and elevation, blurred); p.110, Fig 4-79 (sketch of the back wall's flue lattice), Fig 4-82 (photo of the back) | The exit is the back door, bricked up as a lattice with a draw or spy hole at the top (Fig 4-79; pp.109–110). The two chimneys either side of the back door (p.110) show in Fig 4-82 only. Fig 4-79 prints "18"" beside the lattice, along its receding side; whether that is the wall's depth or a brick's length isn't said. | The plan's printed 27' (662 px at zoom 3.5: 2.04 px/in), 12' (275 px: 1.91), 10' (204 px: 1.70) and 4' (68 px: 1.42). **The plan is not to scale.** | — | Chimney sections **not shown**. The back door's width is **not yet measured**: a vertical arrow beside "BACK DOOR" at the plan's far end, its number illegible. Left to do: measure that arrow at 1.4–2.0 px/in and see whether the elevation gives the exit's height. |
 | `kitade-tojilo` | p.202, Fig 8-11 (firebox section; front plan; perspective of one chamber, "CHAMBER: 4' WIDE 5' TALL 8' DEEP", "SLOPE 33%") | No chimney, no exit flues, and only one chamber anywhere in the figure. | — | — | **not shown**, so Principle 6's large side applies (inputs §1, §8) |
 

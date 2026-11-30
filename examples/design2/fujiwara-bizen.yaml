@@ -1,0 +1,1478 @@
+# Kei Fujiwara's Bizen kiln (Olsen, The Kiln Book, 4th ed., pp.99–105, Figs 4-51 to 4-59), in the
+# design format of ADR 0018, revision 3. Re-entered in Part C (2026-11-23) from its fact ledger,
+# ledgers/p2/fujiwara-bizen.tsv, each value citing its row; with blind rounds 3 and 4's outcomes
+# (pr-4, pr-7; B4-30 to B4-37), ledger-p2b's corrections and conflicts.yaml. The printed words are
+# quoted from the page images (pp.99–105). Comments are pointers only; the record is the data.
+schema: 2
+name: Kei Fujiwara's Bizen kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.99–105
+  figures: [Fig 4-51, Fig 4-52, Fig 4-53, Fig 4-54, Fig 4-55, Fig 4-56, Fig 4-57, Fig 4-58, Fig 4-59]
+  kiln: fujiwara-bizen
+  built: {status: inferred, evidence: ['fujiwara-bizen#1'], reason: 'the place from p.98, of the Bizen kiln type, not of his
+      kiln: it "is only indigenous to the Imbe region of Okayama prefecture"; the visit printed on p.105: "During the
+      1984 trip to Japan, I visited Kei Fujiwara on a Friday." (P5-p2-03, the owner 2026-11-27)', value: 'Kei Fujiwara,
+      Imbe, Okayama; Olsen visited in 1984', ledger: ['fujiwara-bizen#1']}
+frame:
+  origin: On the kiln's centre line (y = 0); x = 0 at the outer face of the dogi's front wall, where Fig
+    4-53's printed 8' starts; z = 0 at the first chamber's floor, the sill line of its DOOR TO CHAMBER in
+    Fig 4-55's side elevation, taken as the floor (g2-15).
+  zero: {x: dogi-front-out, y: chamber-1.y_centre, z: floor-1}
+  front: The dogi's front, its door with the fire hole over the fire-mouth air duct (Fig 4-55's front
+    elevation); the draft runs from the dogi through the himitsu, the first chamber and the kedo to the
+    flue stack and the chimney (Fig 4-53).
+  front_is: firing-end
+  book_names:
+  - book: Fig 4-55's side elevation, the DOGI at its left and the chimney at its right
+    frame: right side (−y), seen from outside; the figure's left is the frame's front, its right the frame's
+      back
+    view: from-right
+    source: {src: f455, drawn: "an outside view, the dogi at the left and the chimney at the right: the right
+        side looking from the firing end, if the view isn't mirrored (the book doesn't say)", findings: [g2-18],
+      ledger: ['fujiwara-bizen#8']}
+climb: {src: climb-text, reason: "between all the chambers before the kedo, none between the kedo and the
+    chimney (p.101); Fig 4-55 draws the 5\" over 12\" triangle", value: '5:12', ledger: ['fujiwara-bizen#10']}
+sources:
+  f451: {status: drawing, page: p.100, figure: Fig 4-51, drawn: "Olsen's sketch of the ordinary chamber kiln's
+      dogi beside the Bizen kiln's dogi, in section"}
+  f452: {status: drawing, page: p.100, figure: Fig 4-52, drawn: "the himitsu's section, HIMITSU DETAIL"}
+  f453: {status: drawing, page: p.100, figure: Fig 4-53, drawn: "the kiln's floor plan"}
+  f455: {status: drawing, page: p.101, figure: Fig 4-55, drawn: "the kiln's side elevation and its front
+      elevation"}
+  s452: {status: scaled, page: p.100, figure: Fig 4-52, against: himitsu-top}
+  s453: {status: scaled, page: p.100, figure: Fig 4-53, against: dogi.width}
+  s455: {status: scaled, page: p.101, figure: Fig 4-55, against: [roof-1.z_crown, roof-kedo.z_crown]}
+  axis: {status: drawing, page: p.100, figure: Fig 4-53, drawn: 'the plan drawn about one long axis, the dogi,
+      the himitsu, both chambers and the stack on it'}
+  climb-text: {status: printed, page: p.101, printed: '[I]n all previous chambers, there is a step or rise of
+      5in. (12.5cm) for [ev]ery 12in. (30.5cm) between each chamber'}
+  p100-flue: {status: printed, page: p.100, printed: 'Between the fire mouth and the first chamber there is a
+      24in. (61cm) draft flue that contains a small chamber called the himitsu, or secret chamber (Fig. 4-52).'}
+  dogi-chamber: {status: printed, page: p.99, printed: the fire mouth itself is the first and most important
+      chamber}
+  walls: {status: printed, page: p.100, printed: 'the Bizen kiln walls average from 10 to 13in. (25 to 33cm)
+      thick'}
+  overcoat: {status: printed, page: p.100, printed: 'insulated with overcoats of fireclay, straw and earth mixture'}
+  arch-rule: {status: drawing, page: p.101, figure: Fig 4-55, drawn: "the side elevation draws each chamber's arch in
+      profile, sprung along the draft from the walls between the chambers"}
+  species-rule: {status: assumed, rule: {key: region-bizen, meets: 'Fujiwara''s is a Bizen kiln (pp.99–105), fired with split logs, sticks, fireplace logs and pine needles', on: [air-duct-wood, fire-mouth-wood, chamber-wood]}}
+answers:
+  covered: {record: 11-17-26-inputs.md §3, date: 2026-11-17, words: stoke holes are covered after each stoking.
+      They aren't left open.}
+  mouth-states: {record: 11-17-26-inputs.md §2, date: 2026-11-17, words: 'It varies by kiln, so the fire mouth
+      is modelled in all three states: open, partly open and closed.', kind: instruction}
+rules:
+  p101-climb:
+    page: p.101
+    figure: Fig 4-55
+    words: '[I]n all previous chambers, there is a step or rise of 5in. (12.5cm) for [ev]ery 12in. (30.5cm) between each
+      chamber'
+    condition: the chambers before the kedo, each a step up from the one before
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'The heating value: the genus''s own LHV range where [F1] has one [...], else the class''s LHV interquartile range. The composition: the class''s interquartile ranges (C, H, O, ash). The moisture: from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several years" ([F2] Table 12)'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either class; its moisture by its place''s driest month'
+  p296-rise:
+    page: 'p.296'
+    words: 'I have used, as do most chamber kiln builders, a rise of 4 to 6in. per foot of span (1 in 3 to 1 in 2), with a span of 4 to 8ft (122 to 244cm).'
+    condition: 'a chamber kiln''s arch spanning 4 to 8 ft'
+    least: '4 in/ft'
+    most: '6 in/ft'
+  region-bizen:
+    page: 'kiln-fuelwood-by-region.md, [K2]–[K4]'
+    words: 'Bizen: red pine'
+    condition: 'a Bizen kiln'
+datums:
+  dogi-front-out:
+    axis: x
+    is: the outer face of the dogi's front wall, where Fig 4-53's 8' starts
+    at: origin
+    source: {src: f453, drawn: "the 8' starts on the outer face of the dogi's front wall, its extension line
+        from the wall's outer bottom corner", findings: [g2-12], ledger: ['fujiwara-bizen#7']}
+  end-8ft:
+    axis: x
+    is: the solid line the printed 8' ends on, through the dogi/himitsu wall's piers, where the printed 12"
+      starts
+    at: {from: origin, by: {status: printed, page: p.100, figure: Fig 4-53, printed: "8'", value: 96 in, measured: level,
+        findings: [g2-12], ledger: ['fujiwara-bizen#13']}}
+    source: {src: f453, drawn: "the solid line the 8' ends on and the 12\" starts on", findings: [g2-12], ledger: ['fujiwara-bizen#270']}
+  himitsu-front:
+    axis: x
+    is: the himitsu's front face, the dogi/himitsu wall's himitsu side, where the printed 12" ends
+    at: {from: end-8ft, by: {status: printed, page: p.100, figure: Fig 4-53, printed: 12", value: 12 in, measured: level,
+        findings: [g2-12], ledger: ['fujiwara-bizen#51']}}
+    source: {src: f453, drawn: "the 12\" from the solid line to the wall's himitsu face", findings: [g2-12], ledger: ['fujiwara-bizen#271']}
+  stack-end:
+    axis: x
+    is: where the flue stack rises into the chimney, at the end of the printed 3'6"
+    at: {from: wall-k-stack.back, by: {status: printed, page: p.101, printed: '[sin]gle stack that runs for 3½ft
+          (107cm) before rising into the chimney', value: 42 in, measured: level, ledger: ['fujiwara-bizen#117']}}
+    source: {src: f453, drawn: "the plan's 3'6\" from the kedo's back wall to the chimney stack", ledger: ['fujiwara-bizen#272']}
+  floor-1:
+    axis: z
+    is: the first chamber's floor, the sill line of its DOOR TO CHAMBER (Fig 4-55)
+    at: origin
+    source: {status: inferred, evidence: [f455], reason: "the side elevation draws the DOOR TO CHAMBER's sill
+        on the line its printed heights stand on, and draws no floor: the sill line is taken as the first
+        chamber's floor; the sloping ground line is the other datum (g2-15)", findings: [g2-15], ledger: ['fujiwara-bizen#9']}
+  ground-line-1:
+    axis: z
+    is: the sloping ground line drawn under the first chamber in Fig 4-55's side elevation
+    at: {not_given: {kind: not-scalable, says: "drawn sloping under the kiln; the takiguchi's centre stands about
+          22 in over it where it stands 13 in over the sill line (g2-15)"}}
+    source: {src: f455, drawn: the side elevation's sloping ground line, ledger: ['fujiwara-bizen#273']}
+  springline-1:
+    axis: z
+    is: the first chamber's springline, on its front and back walls
+    at: {from: floor-1, by: {status: derived, reason: "the printed 5' crown less the arch's rise", derive: {expr: c - r,
+          inputs: {c: roof-1.z_crown.by, r: roof-1.rise}}, ledger: ['fujiwara-bizen#77']}}
+    source: {src: arch-rule, ledger: ['fujiwara-bizen#274']}
+  floor-kedo:
+    axis: z
+    is: the kedo's floor, the sill line of its DOOR TO CHAMBER (Fig 4-55)
+    at:
+      from: floor-1
+      by:
+        readings:
+        - {id: drawn, taken: true, src: s455, reason: "the kedo door's sill drawn 12.7–14.3 in over the first
+            chamber's (sills at 617.0–617.7 and 602.6 pt on 1.058–1.067 pt/in, g2-15's third reading); the two
+            crowns drawn level within about 1½ in", least: 12.7 in, most: 14.3 in, findings: [g2-15], ledger: [
+            'fujiwara-bizen#97']}
+        - id: climb
+          status: assumed
+          reason: "p.101's rise between the chambers, worked over the first chamber's length and the wall after it"
+          rule: {key: p101-climb, meets: "the kedo follows the first chamber: the rise taken up across the first chamber's 54
+              in and the wall between it and the kedo, the floors level within each chamber and the wall at p.100's 10–13
+              in", on: [chamber-1, kedo]}
+          derive:
+            expr: (l + t) * c
+            inputs:
+              l: chamber-1.length
+              t: {least: 10 in, most: 13 in, src: walls, ledger: ['fujiwara-bizen#275']}
+              c: climb
+          ledger: ['fujiwara-bizen#96']
+        question: kedo-floor
+    source: {src: f455, drawn: "the kedo's DOOR TO CHAMBER drawn with its sill on a line of its own", ledger: ['fujiwara-bizen#276']}
+  springline-kedo:
+    axis: z
+    is: the kedo's springline, on its front and back walls
+    at: {from: floor-kedo, by: {not_given: {kind: not-printed, says: "the kedo's crown is printed 4'; its rise
+            isn't, and p.296's 4–6 in a foot is for chamber kilns of 4–8 ft span, where the kedo's arch spans 34
+            in"}, ledger: ['fujiwara-bizen#95']}}
+    source: {src: arch-rule, ledger: ['fujiwara-bizen#277']}
+  himitsu-floor:
+    axis: z
+    is: the himitsu's floor, the foot of its entrance flue
+    at:
+      from: floor-1
+      by:
+        readings:
+        - {id: text, taken: true, status: printed, page: p.100, printed: 'Also, there is no rise in the entrance
+            and exit flue levels to reduce the cross-draft.', reason: "the entrance flues level with the exit
+            flues, which open at the first chamber's floor", value: 0 in, ledger: ['fujiwara-bizen#57']}
+        - {id: fig-4-52, status: drawing, page: p.100, figure: Fig 4-52, drawn: "the exit flue's foot on the line
+            that carries on as the 1ST CHAMBER's floor, 8–10 in (about 9) above the himitsu's floor on the
+            vertical 2'; the entrance flue's foot level with the himitsu's floor (B4-32)", reading: uncertain,
+            least: -9.5 in, most: -8 in, ledger: ['fujiwara-bizen#196']}
+        question: himitsu-levels
+    source: {src: f452, drawn: "the himitsu's floor, the entrance flue's foot level with it", ledger: ['fujiwara-bizen#278']}
+  himitsu-top:
+    axis: z
+    is: the underside of the himitsu's flat top
+    at: {from: himitsu-floor, by: {status: printed, page: p.100, figure: Fig 4-52, printed: "2'", reason: "the
+          himitsu's height, from its floor to the slab's underside in its section; Fig 4-55 prints HIMITSU 2' too",
+        value: 24 in, ledger: ['fujiwara-bizen#55']}}
+    source: {src: f452, drawn: "the vertical 2' from the floor to the slab's underside", ledger: ['fujiwara-bizen#279']}
+  dogi-floor:
+    axis: z
+    is: the dogi's floor at its mouth, the foot of its door (the front elevation's base line)
+    at: {from: floor-1, by: {not_given: {kind: not-scalable, says: "the front elevation prints no dimension and
+            draws the GROUND LINE OF 1ST CHAMBER above the dogi's base by about 0.6 of the dogi arch's drawn height;
+            the side elevation's spot heights disagree (about 50 in on the 5', 66 in on the 9'); p.101's 5 in in 12
+            between each chamber would put it about 50 in down; the dogi's base is drawn lower (B4-34)"}, ledger: [
+          'fujiwara-bizen#28']}}
+    source: {src: f455, drawn: "the front elevation draws the dogi door on the dogi's base line, the GROUND LINE
+        OF 1ST CHAMBER above it", ledger: ['fujiwara-bizen#280']}
+  chimney-foot:
+    axis: z
+    is: the chimney's foot, level with the kedo's floor
+    at: {from: floor-kedo, by: {status: printed, page: p.101, printed: 'between the [la]st chamber (the kedo) and
+          the chimney there is no rise (Fig. 4-55)', value: 0 in, ledger: ['fujiwara-bizen#12']}}
+    source: {src: f455, drawn: "the chimney drawn standing at the kedo's level", ledger: ['fujiwara-bizen#281']}
+parts:
+  dogi:
+    says: 'the fire mouth, the first and most important chamber: the fire on its floor, ware on shelves set on
+      its three step levels'
+    source: {src: f453, drawn: "the plan's DOGI at the kiln's front, where it is fired; bullet-nosed: a flat
+        front, its sides flaring in a curve to the 10' toward the himitsu", findings: [g2-13], ledger: ['fujiwara-bizen#6',
+        'fujiwara-bizen#19']}
+    kind: chamber
+    plan: {src: f453, drawn: "a flat front wall, the sides flaring out to the 10' width: a rectangle narrowing
+        to its mouth by its stations", value: rectangle, ledger: [fujiwara-bizen#198]}
+    length:
+      readings:
+      - {id: solid-line, taken: true, src: s453, against: end-8ft, reason: "inside, to the solid line the printed
+          8' ends on, through the dogi/himitsu wall's piers", least: 85 in, most: 88 in, nominal: 87 in, nominal_why: g2-12's
+          87 in, faces: inside, measured: level, findings: [g2-12], ledger: ['fujiwara-bizen#15']}
+      - {id: dashed-line, src: s453, against: end-8ft, reason: "inside, to the dashed line where the wall's hatched
+          piers begin on the dogi side, 4–6 in before the solid line", least: 80 in, most: 82 in, nominal: 81 in,
+        nominal_why: g2-12's 81 in, faces: inside, measured: level, findings: [g2-12], ledger: ['fujiwara-bizen#16']}
+      question: dogi-length
+    width: {status: printed, page: p.100, figure: Fig 4-53, printed: "10'", reason: "its widest, the 10' arrow
+        toward the himitsu (117–121 in face to face as drawn)", value: 120 in, faces: inside, findings: [g2-13],
+      ledger: ['fujiwara-bizen#17']}
+    x_from: {from: origin, by: {src: s453, against: end-8ft, reason: "the front wall drawn 8.4–10.4 in on the 8'
+          scale", least: 8.4 in, most: 10.4 in, measured: level, findings: [g2-12], ledger: ['fujiwara-bizen#14']}}
+    y_centre: {from: origin, source: {src: axis, ledger: [fujiwara-bizen#261]}}
+    stations:
+      mouth:
+        x: {from: dogi.front, source: {src: f453, drawn: "the flat front wall's inside face", ledger: [fujiwara-bizen#262]}}
+        width: {src: s453, reason: "the flat front wall's inside, almost all of it the fire-mouth hole (p.102)",
+          least: 41 in, most: 43 in, faces: inside, findings: [g2-13],
+          ledger: ['fujiwara-bizen#18']}
+        y_centre: {from: origin, source: {src: axis, ledger: [fujiwara-bizen#261]}}
+        curve: {src: f453, drawn: the sides flare out in a curve from the flat front toward the widest, value: convex, ledger: [fujiwara-bizen#199]}
+        radius: {not_given: {kind: not-scalable, says: "the curve isn't dimensioned, nor where it meets the 10'"}}
+      widest:
+        x: {from: dogi.front, by: {not_given: {kind: not-printed, says: "the 10' arrow stands toward the himitsu;
+                the sides curve out from the front's corners"}, ledger: ['fujiwara-bizen#20']}}
+        width: {src: f453, drawn: "the 10' arrow, the dogi's widest", same_as: dogi.width, faces: inside}
+        y_centre: {from: origin, source: {src: axis, ledger: [fujiwara-bizen#261]}}
+    floor:
+      stretches:
+        level:
+          x_to: {from: dogi.front, by: {not_given: {kind: not-scalable, says: 'about the front third of the dogi,
+                  as Fig 4-51 draws it; no dimension'}}}
+          z: dogi-floor
+          z_end: dogi-floor
+          source: {src: f451, drawn: "the Bizen dogi's floor line level over about the front third, then a gradual
+              incline toward the himitsu; the two small risers further on are the steps of the shelves set across
+              the dogi (B4-30)", ledger: ['fujiwara-bizen#26']}
+        incline:
+          x_from: dogi.floor.stretches.level.x_to
+          z: dogi-floor
+          z_end: {from: dogi-floor, by: {not_given: {kind: not-printed, says: "a gradual incline up to the flue
+                  holes of the next chamber (p.99), the floor rising to the himitsu flue (p.102); its rise isn't
+                  printed"}}}
+          source: {src: f455, drawn: "the side elevation draws the dogi's floor as one straight slope with no steps",
+            ledger: ['fujiwara-bizen#25']}
+      surface: {not_given: {kind: not-printed, says: "the steps of p.99's 'stepped halfway' are shelves set on the
+            floor (B4-30), not built floor"}}
+      below: {src: f451, drawn: "the level front stretch drawn on the ground line; the incline drawn over a thin
+          stippled wedge labelled GROUND FILLER M[OUND] (B4-30)", reason: "p.99 prints no filler mound from the
+          fire hole to the next chamber's flue holes: the dogi stands on the ground, the incline on a low fill",
+        value: ground, ledger: ['fujiwara-bizen#27']}
+      lining: {not_given: {kind: not-printed, says: 'dogi''s floor lining layers aren''t printed in the text'}}
+    walls:
+      front:
+        faces: [front]
+        z_from: {from: dogi-floor, source: {src: f455, drawn: the front wall drawn from the dogi's base line, ledger: [fujiwara-bizen#266]}}
+        z_to: {not_given: {kind: not-printed, says: 'the front wall rises under the dogi''s arch, its head undimensioned; dogi''s front wall''s top height (z_to) isn''t printed in the text'}, source: {src: f455, drawn: "the front wall rises under the dogi's arch,
+            its head undimensioned"}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: "no brick is named for the Bizen kiln's walls"}, ledger: [
+              'fujiwara-bizen#104']}
+          library: {not_given: {kind: not-printed, says: "no stand-in has a basis: p.18's intermediate brick is
+                for work at cone 10, and no cone is printed for this kiln"}, ledger: ['fujiwara-bizen#105']}
+          thickness: {derive: {expr: f - o, inputs: {f: dogi.front, o: dogi-front-out}}, reason: "the front wall
+              as drawn, from the 8''s start to its inner face"}
+    holds: {src: dogi-chamber, value: ware-and-fire, ledger: ['fujiwara-bizen#3']}
+  roof-dogi:
+    says: the dogi's roof, one large arch springing from the ground across its width
+    source: {src: f455, drawn: the front elevation draws the dogi as one large arch across its width, findings: [
+        g2-14], ledger: [fujiwara-bizen#23]}
+    kind: roof
+    over: [dogi]
+    form: {src: f455, drawn: "an arch springing from the ground line, its section run along the dogi", value: vault,
+      findings: [g2-14], ledger: ['fujiwara-bizen#23']}
+    profile:
+      name: {not_given: {kind: not-printed, says: "drawn taller than a semicircle with no walls under it; no curve
+            is named (g2-14)"}}
+    spans: {src: f455, drawn: "the front elevation's arch spans the dogi's widest 10', its feet on the ground line",
+      value: across, ledger: [fujiwara-bizen#200]}
+    springings:
+      left:
+        face: left
+        z: {from: dogi-floor, source: {src: f455, drawn: "the arch's left foot on the ground line", ledger: [fujiwara-bizen#266]}}
+        source: {src: f455, drawn: "the arch springs from the ground at the dogi's sides", ledger: ['fujiwara-bizen#282']}
+      right:
+        face: right
+        z: {from: dogi-floor, source: {src: f455, drawn: "the arch's right foot on the ground line", ledger: [fujiwara-bizen#266]}}
+        source: {src: f455, drawn: "no wall drawn under the arch's feet", ledger: ['fujiwara-bizen#283']}
+    z_crown:
+      from: dogi-floor
+      by:
+        readings:
+        - {id: printed, taken: true, status: printed, page: p.101, figure: Fig 4-55, printed: "9'", reason: "the
+            DOGI 9' arrow's tip on its crown; its foot isn't drawn, taken from the dogi's floor as the 5' and 4'
+            are from the chambers'", value: 108 in, findings: [g2-14], ledger: ['fujiwara-bizen#21']}
+        - {id: drawn, src: s455, reason: "the crown as drawn at the chambers' 5' and 4' scale: only 6–7 ft", least: 72
+            in, most: 84 in, findings: [g2-14], ledger: ['fujiwara-bizen#22']}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: no brick is named for the walls or the arches}, ledger: [
+            'fujiwara-bizen#104']}
+        library: {not_given: {kind: not-printed, says: "no library brick stands in: p.18's condition, work at cone
+              10, isn't known to hold here"}, ledger: ['fujiwara-bizen#105']}
+        thickness: {src: walls, reason: "the arch is the kiln wall: Fig 4-51 labels the hatched arch over the Bizen
+            dogi KILN WALL (g2-adv-1)", least: 10 in, most: 13 in, basis: printed-range, findings: [g2-adv-1], ledger: [
+            'fujiwara-bizen#103']}
+      - material: {src: overcoat, value: 'an overcoat of fireclay, straw and earth', ledger: ['fujiwara-bizen#101']}
+        thickness: {not_given: {kind: not-printed, says: the overcoat's thickness isn't printed}, ledger: ['fujiwara-bizen#102']}
+  wall-d-h:
+    says: the wall between the dogi and the himitsu, its piers and the himitsu's entrance flues
+    source: {src: f453, drawn: hatched piers between dashed faces across the kiln, findings: [g2-12], ledger: [fujiwara-bizen#201]}
+    kind: wall
+    between: [dogi, himitsu]
+    runs: {src: f453, drawn: 'drawn across the kiln, its piers between dashed faces', value: across, ledger: [fujiwara-bizen#201]}
+    x_face: {from: dogi.back, source: {src: f453, drawn: "the wall's dogi face, the dogi's back", ledger: [fujiwara-bizen#263]}}
+    y_from: {not_given: {kind: not-printed, says: 'drawn across the kiln to its right side, its end not dimensioned; wall d h''s right end (y_from) across the kiln isn''t printed in the text'}, source: {src: f453, drawn: "drawn across the kiln to its right side, its end
+          not dimensioned"}}
+    y_to: {not_given: {kind: not-printed, says: 'drawn across the kiln to its left side, undimensioned; wall d h''s left end (y_to) across the kiln isn''t printed in the text'}, source: {src: f453, drawn: "drawn across the kiln to its left side, undimensioned"}}
+    z_foot: {not_given: {kind: not-printed, says: 'the section draws the wall''s foot below the entrance flue, undimensioned; wall d h''s foot level isn''t printed in the text'}, source: {src: f452, drawn: "the section draws the wall's foot below the
+          entrance flue, undimensioned"}}
+    z_top: {not_given: {kind: not-printed, says: 'the wall''s top under the arches isn''t dimensioned; wall d h''s top level isn''t printed in the text'}, source: {src: f455, drawn: "the wall's top under the arches isn't
+          dimensioned"}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: no brick is named for the wall}, ledger: ['fujiwara-bizen#104']}
+        library: {not_given: {kind: not-printed, says: "no library brick: no basis for one is printed"}, ledger: [
+            'fujiwara-bizen#105']}
+        thickness: {derive: {expr: h - b, inputs: {h: himitsu-front, b: dogi.back}}, reason: "from the dogi's back to
+            the himitsu's front: the printed 12\" on the solid-line reading, 16–18 in on the dashed", findings: [g2-12]}
+  draft-flue:
+    says: the draft flue between the fire mouth and the first chamber that holds the himitsu
+    source: {src: p100-flue, ledger: [fujiwara-bizen#202]}
+    kind: flue
+    form: {src: p100-flue, value: duct, ledger: [fujiwara-bizen#202]}
+    joins: [dogi, chamber-1]
+    axis: {src: f453, drawn: the draft runs along the kiln through the himitsu between the dogi and the first chamber,
+      value: x, ledger: [fujiwara-bizen#204]}
+    width: {not_given: {kind: not-printed, says: "its section is the himitsu's, between its walls"}}
+    height: {not_given: {kind: not-printed, says: "the himitsu's 2' height, the flue's section not printed apart"}}
+    length:
+      readings:
+      - {id: plan, taken: true, status: printed, page: p.100, figure: Fig 4-53, printed: 12" and 11", reason: "the
+          plan's printed 12\" from the solid line to the wall's himitsu face and 11\" across the himitsu: 23 in",
+        value: 23 in, measured: level, findings: [g2-12], ledger: ['fujiwara-bizen#50']}
+      - {id: text, src: p100-flue, reason: p.100's draft flue that contains the himitsu, value: 24 in, measured: level,
+        ledger: ['fujiwara-bizen#49']}
+      question: draft-flue-length
+    x_from: {from: end-8ft, source: {src: f453, drawn: "the solid line the 8' ends on, the wall's dogi side", ledger: [fujiwara-bizen#263]}}
+    field_sources: {"joins": {"src": "p100-flue", "ledger": ["fujiwara-bizen#313"]}}
+  entrance-flues:
+    says: the flue holes into the himitsu, very small, which raise the draft rate
+    source: {status: printed, page: p.100, printed: 'The flue holes leading into the himitsu are very small 3 x 6in.
+        (7.5 x 15cm), which increases the draft rate through it and into the first chamber.', ledger: [fujiwara-bizen#205]}
+    kind: opening
+    role: {status: printed, page: p.100, figure: Fig 4-52, printed: HIMITSU ENTRANCE FLUE, value: inlet-flue, ledger: [fujiwara-bizen#205]}
+    in: {part: wall-d-h, face: back, source: {src: f452, drawn: the entrance flue drawn through the wall from the dogi
+          into the himitsu, ledger: ['fujiwara-bizen#284']}}
+    joins: [dogi, himitsu]
+    shape: {not_given: {kind: not-printed, says: 'p.100 prints its two sides, 3 x 6in.'}}
+    width: {status: printed, page: p.100, printed: 3 x 6in. (7.5 x 15cm), reason: 'width × height, as p.100 and p.101
+        print their flue holes (g2-8, g2-10)', value: 3 in, faces: clear, ledger: ['fujiwara-bizen#58']}
+    height: {status: printed, page: p.100, printed: 3 x 6in. (7.5 x 15cm), value: 6 in, faces: clear, ledger: ['fujiwara-bizen#59']}
+    count: {not_given: {kind: not-printed, says: "the plan draws hatched piers across the wall; the openings among
+          them aren't counted"}, ledger: ['fujiwara-bizen#60']}
+    z_point: {src: f452, drawn: "drawn at the himitsu's floor", value: foot, ledger: [fujiwara-bizen#206]}
+    z: {from: himitsu-floor, source: {src: f452, drawn: "the entrance flue's foot level with the himitsu's floor", ledger: [fujiwara-bizen#260]}}
+    field_sources: {"joins": {"status": "printed", "page": "p.100", "printed": "The flue holes leading into the himitsu are very small 3 x 6in. (7.5 x 15cm), which increases the draft rate through it and into the first chamber.", "ledger": ["fujiwara-bizen#314"]}}
+  himitsu:
+    says: the secret chamber in the draft flue between the fire mouth and the first chamber; not stoked
+    source: {src: p100-flue, ledger: ['fujiwara-bizen#2']}
+    kind: chamber
+    plan: {src: f453, drawn: "a box between the dogi/himitsu wall and its exit wall", value: rectangle, ledger: [fujiwara-bizen#207]}
+    within: draft-flue
+    length:
+      status: printed
+      page: p.100
+      figure: Fig 4-53
+      printed: 11"
+      reason: across the himitsu from the wall's himitsu face, in plan
+      value: 11 in
+      faces: inside
+      measured: level
+      findings: [g2-12]
+      ledger: ['fujiwara-bizen#52']
+      varies:
+        along: z
+        stations:
+          flue-top:
+            at: {from: floor-1, by: {status: drawing, page: p.100, figure: Fig 4-52, drawn: "the 14\" drawn level
+                  with the exit flue's top", same_as: exit-flues-himitsu.height}}
+            value: {status: printed, page: p.100, figure: Fig 4-52, printed: 14", reason: "between the himitsu's
+                dogi-side inner face and its 1st-chamber side, level with the exit flue's top (pr-7)", value: 14 in,
+              ledger: ['fujiwara-bizen#53']}
+          flue-middle:
+            at: {from: floor-1, by: {status: drawing, page: p.100, figure: Fig 4-52, drawn: "the 10\" drawn at about
+                  the exit flue's middle", derive: {expr: h / 2, inputs: {h: exit-flues-himitsu.height}}}}
+            value: {status: printed, page: p.100, figure: Fig 4-52, printed: 10", reason: "between the same two faces
+                at about the exit flue's middle (pr-7)", value: 10 in, ledger: ['fujiwara-bizen#54']}
+    width: {src: f453, drawn: "drawn within the same outline as the dogi's back", same_as: dogi.width, faces: inside}
+    x_from: {from: himitsu-front, source: {src: f453, drawn: "the wall's himitsu face", ledger: [fujiwara-bizen#263]}}
+    y_centre: {from: origin, source: {src: axis, ledger: [fujiwara-bizen#261]}}
+    floor:
+      stretches:
+        floor: {z: himitsu-floor, z_end: himitsu-floor, source: {src: f452, drawn: a level floor in its section, ledger: ['fujiwara-bizen#285']}}
+      surface: {not_given: {kind: not-printed, says: 'himitsu''s floor surface material or finish isn''t printed in the text'}}
+      below: {src: f455, drawn: the side elevation draws the kiln on its sloping ground line, value: ground, ledger: [fujiwara-bizen#208]}
+      lining: {not_given: {kind: not-drawn, says: 'himitsu''s floor lining layers aren''t shown in the drawing'}}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: himitsu-floor, source: {src: f452, drawn: the walls drawn from the himitsu's floor, ledger: [fujiwara-bizen#259]}}
+        z_to: {from: himitsu-top, source: {src: f452, drawn: the walls drawn up to the slab, ledger: [fujiwara-bizen#259]}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: "no brick is named for the himitsu's walls"}, ledger: [
+              'fujiwara-bizen#104']}
+          library: {not_given: {kind: not-printed, says: no stand-in brick has a printed basis}, ledger: ['fujiwara-bizen#105']}
+          thickness: {src: walls, least: 10 in, most: 13 in, basis: printed-range, ledger: ['fujiwara-bizen#99']}
+        - material: {src: overcoat, value: 'an overcoat of fireclay, straw and earth', ledger: ['fujiwara-bizen#101']}
+          thickness: {not_given: {kind: not-printed, says: 'himitsu''s thickness isn''t printed in the text'}, ledger: ['fujiwara-bizen#102']}
+    holds: {status: printed, page: p.100, printed: Small pieces such as tea bowls and sake bottles are stacked in the
+        himitsu., value: ware, ledger: ['fujiwara-bizen#4']}
+    field_sources: {"within": {"src": "p100-flue", "ledger": ["fujiwara-bizen#315"]}}
+  roof-himitsu:
+    says: the himitsu's flat top
+    source: {src: f452, drawn: "a hatched slab over the 2' box", ledger: [fujiwara-bizen#56]}
+    kind: roof
+    over: [himitsu]
+    form: {src: f452, drawn: "drawn level, one solid hatched piece with no courses or rings, continuous with the
+        walls; the vertical 2' runs from the floor to its underside (B4-31)", value: flat, ledger: ['fujiwara-bizen#56']}
+    z_crown: {from: himitsu-top, source: {src: f452, drawn: "the slab's underside at the box's top", ledger: [fujiwara-bizen#259]}}
+    lining: {not_given: {kind: not-printed, says: 'roof-himitsu lining isn''t printed in the text'}}
+  wall-h-1:
+    says: the himitsu's exit wall, its five flues into the first chamber
+    source: {src: f453, drawn: four piers and five openings drawn across the kiln, findings: [g2-10], ledger: [fujiwara-bizen#201]}
+    kind: wall
+    between: [himitsu, chamber-1]
+    runs: {src: f453, drawn: the wall drawn across the kiln, value: across, ledger: [fujiwara-bizen#201]}
+    x_face: {from: himitsu.back, source: {src: f453, drawn: "the himitsu's back face", ledger: [fujiwara-bizen#263]}}
+    y_from: {not_given: {kind: not-printed, says: 'the exit wall''s right end at the kiln''s right side, undimensioned; wall h 1''s right end (y_from) across the kiln isn''t printed in the text'}, source: {src: f453, drawn: "the exit wall's right end at the kiln's right
+          side, undimensioned"}}
+    y_to: {not_given: {kind: not-printed, says: 'its left end at the kiln''s left side, undimensioned; wall h 1''s left end (y_to) across the kiln isn''t printed in the text'}, source: {src: f453, drawn: "its left end at the kiln's left side,
+          undimensioned"}}
+    z_foot: {not_given: {kind: not-printed, says: 'the exit wall drawn from below the himitsu''s floor line, its foot undimensioned; wall h 1''s foot level isn''t printed in the text'}, source: {src: f452, drawn: "the exit wall drawn from below the himitsu's floor
+          line, its foot undimensioned"}}
+    z_top: {not_given: {kind: not-printed, says: 'the exit wall drawn up past the slab, undimensioned; wall h 1''s top level isn''t printed in the text'}, source: {src: f452, drawn: "the exit wall drawn up past the slab,
+          undimensioned"}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: "no brick is named for the himitsu's exit wall"}, ledger: [
+            'fujiwara-bizen#104']}
+        library: {not_given: {kind: not-printed, says: "no stand-in for the exit wall's brick has a basis"}, ledger: [
+            'fujiwara-bizen#105']}
+        thickness: {not_given: {kind: not-printed, says: "p.100 prints 'the Bizen kiln walls' 10 to 13 in, not
+              which walls: the walls between the spaces aren't sized"}, ledger: ['fujiwara-bizen#106']}
+  exit-flues-himitsu:
+    says: the himitsu's flue holes into the first chamber
+    source: {status: printed, page: p.100, printed: 'The flue holes leading from the himitsu to the first chamber are
+        average size 6 x 9in. (15 x 23cm).', ledger: [fujiwara-bizen#209]}
+    kind: opening
+    role: {status: printed, page: p.100, figure: Fig 4-52, printed: HIMITSU EXIT FLUE, value: flue, ledger: [fujiwara-bizen#209]}
+    in: {part: wall-h-1, face: back, source: {src: f452, drawn: the exit flue drawn through the wall into the 1ST
+          CHAMBER, ledger: ['fujiwara-bizen#286']}}
+    joins: [himitsu, chamber-1]
+    shape: {not_given: {kind: not-printed, says: 'p.100 prints its two sides, 6 x 9in.'}}
+    width:
+      readings:
+      - {id: text, status: printed, page: p.100, printed: average size 6 x 9in. (15 x 23cm), reason: "width × height,
+          as p.101's 6 x 10 is printed: Fig 4-52 draws the exit flue 8–9 in tall on its 2'", value: 6 in, faces: clear,
+        findings: [g2-10], ledger: ['fujiwara-bizen#63']}
+      - {id: plan, src: s453, reason: "the plan draws the five 8–13½ in wide, the middle three 12–13, the end two 8–9",
+        least: 8 in, most: 13.5 in, faces: clear, findings: [g2-10], ledger: ['fujiwara-bizen#65']}
+      question: himitsu-flues
+    height: {status: printed, page: p.100, printed: average size 6 x 9in. (15 x 23cm), reason: "the text's second
+        number, as p.101's 6 x 10 prints its height second", value: 9 in, faces: clear, findings: [g2-10], ledger: [
+        'fujiwara-bizen#64']}
+    count: {src: f453, drawn: 'four piers and five openings, one against each side wall', value: 5, findings: [g2-10],
+      ledger: ['fujiwara-bizen#62']}
+    z_point: {src: f452, drawn: the opening drawn at the 1ST CHAMBER floor line, value: foot, ledger: [fujiwara-bizen#206]}
+    z: {from: floor-1, source: {src: f452, drawn: "the exit flue's foot on the 1ST CHAMBER's floor line", ledger: [fujiwara-bizen#260]}}
+    field_sources: {"joins": {"status": "printed", "page": "p.100", "printed": "The flue holes leading from the himitsu to the first chamber are average size 6 x 9in. (15 x 23cm).", "ledger": ["fujiwara-bizen#316"]}}
+  himitsu-hatch:
+    says: an opening in the side of the himitsu a person could crawl through, to stack it
+    source: {status: printed, page: p.103, printed: 'There is also an opening in the side of the himitsu, which
+        [...]al person could crawl through.', ledger: [fujiwara-bizen#66]}
+    kind: opening
+    role: {status: inferred, evidence: [himitsu], reason: "p.103: 'Both methods of stacking are used', through the
+        flues and through this opening a person crawls through: its door", value: door, ledger: [fujiwara-bizen#210]}
+    in:
+      part: himitsu
+      face: {not_given: {kind: not-printed, candidates: [left, right], says: "p.103 puts it in the himitsu's side, not
+            which side", ledger: ['fujiwara-bizen#67']}}
+      source: {status: printed, page: p.103, printed: an opening in the side of the himitsu, ledger: ['fujiwara-bizen#287']}
+    joins: [outside, himitsu]
+    shape: {not_given: {kind: not-printed, says: 'himitsu hatch''s cross-sectional shape isn''t printed in the text'}}
+    width: {not_given: {kind: not-printed, says: 'big enough for a person to crawl through (p.103)'}, ledger: ['fujiwara-bizen#68']}
+    height: {not_given: {kind: not-printed, says: 'himitsu hatch''s height isn''t printed in the text'}, ledger: ['fujiwara-bizen#68']}
+    count: {status: printed, page: p.103, printed: 'Both methods of stacking are used.', reason: 'one opening, in the
+        side of the himitsu (B4-36)', value: 1, ledger: ['fujiwara-bizen#66']}
+    x: {not_given: {kind: not-printed, says: 'himitsu hatch''s x position isn''t printed in the text'}, source: {status: printed, page: p.103, printed: 'There is also an opening in the
+          side of the himitsu', reason: "its place along the side isn't printed"}}
+    field_sources: {"joins": {"status": "printed", "page": "p.103", "printed": "There is also an opening in the side of the himitsu, which [...]al person could crawl through.", "ledger": ["fujiwara-bizen#317"]}}
+  chamber-1:
+    says: the first chamber, ichi no ma, the largest of the chambers
+    source: {status: printed, page: p.100, printed: 'The first chamber, the ichi no ma, is the largest of the chambers
+        (Fig. 4-53).', ledger: [fujiwara-bizen#2]}
+    kind: chamber
+    plan: {src: f453, drawn: straight side walls between its front and back walls, value: rectangle, ledger: [fujiwara-bizen#207]}
+    length: {status: printed, page: p.100, figure: Fig 4-53, printed: 4'6", reason: 'between the inner faces of the
+        walls before and after it (g2-12)', value: 54 in, faces: inside, measured: level, findings: [g2-12], ledger: [
+        'fujiwara-bizen#70']}
+    width: {src: s453, reason: 'the unlabelled arrow across it, its tips on both inner faces', least: 136 in, most: 140
+        in, nominal: 137 in, nominal_why: g2-11's 137 in, faces: inside, findings: [g2-11], ledger: ['fujiwara-bizen#71']}
+    x_from: {from: wall-h-1.back, source: {src: f453, drawn: "the himitsu's exit wall's back face", ledger: [fujiwara-bizen#263]}}
+    y_centre: {from: origin, source: {src: axis, ledger: [fujiwara-bizen#261]}}
+    floor:
+      stretches:
+        floor: {z: floor-1, z_end: floor-1, source: {status: inferred, evidence: [climb-text], reason: "level within the
+              chamber: p.101's rise is between the chambers", ledger: ['fujiwara-bizen#288']}}
+      surface: {not_given: {kind: not-printed, says: 'chamber 1''s floor surface material or finish isn''t printed in the text'}}
+      below: {src: f455, drawn: the kiln drawn on its sloping ground line, value: ground, ledger: [fujiwara-bizen#208]}
+      lining: {not_given: {kind: not-printed, says: 'chamber 1''s floor lining layers aren''t printed in the text'}}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor-1, source: {src: f455, drawn: the side walls drawn from the chamber's sill line, ledger: [fujiwara-bizen#267]}}
+        z_to: {not_given: {kind: not-printed, says: 'the side walls close the arch''s ends, up to its profile, undimensioned; chamber 1''s sides wall''s top height (z_to) isn''t printed in the text'}, source: {src: f455, drawn: "the side walls close the arch's ends, up to its
+            profile, undimensioned"}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: "no brick is named for the Bizen kiln's walls"}, ledger: [
+              'fujiwara-bizen#104']}
+          library: {not_given: {kind: not-printed, says: "no library brick stands in on a printed basis"}, ledger: [
+              'fujiwara-bizen#105']}
+          thickness: {src: walls, least: 10 in, most: 13 in, basis: printed-range, ledger: ['fujiwara-bizen#99']}
+        - material: {src: overcoat, value: 'an overcoat of fireclay, straw and earth', ledger: ['fujiwara-bizen#101']}
+          thickness: {not_given: {kind: not-printed, says: 'chamber 1''s thickness isn''t printed in the text'}, ledger: ['fujiwara-bizen#102']}
+    holds: {status: printed, page: p.103, printed: is also stacked by using posts and shelves, value: ware, ledger: [fujiwara-bizen#211]}
+  himichi:
+    says: the firing trough in front of the stacking, across the first chamber, fed by the takiguchi
+    source: {status: printed, page: p.103, printed: 'There is a 9 to 10in. [...] space, or himichi, in front of the
+        stacking, running the length [of the] chamber.', findings: [g2-16], ledger: ['fujiwara-bizen#83']}
+    kind: firebox
+    fires: [chamber-1]
+    role: {status: printed, page: p.103, printed: 'This is the firing trough for the side fire hole, or takiguchi.',
+      value: trough, ledger: ['fujiwara-bizen#79']}
+    lies: {status: inferred, evidence: [chamber-1], reason: 'a space in front of the stacking, inside the chamber',
+      value: inside, ledger: [fujiwara-bizen#212]}
+    within: chamber-1
+    shares: [front, left, right]
+    axis: {status: inferred, evidence: [chamber-1.width], reason: "'running the length [of the] chamber' (p.103), fed
+        from the side fire hole: across the kiln, the chamber's long side, as the book's other troughs run (g2-16)",
+      value: across, findings: [g2-16], ledger: ['fujiwara-bizen#81']}
+    stoking:
+      faces: {status: drawing, page: p.101, figure: Fig 4-55, drawn: "the takiguchi drawn in the side elevation's right
+          side (g2-18), at the trough's right end; p.104 prints only that it is 'only on one side of the kiln'",
+        findings: [g2-18], value: [right], ledger: [fujiwara-bizen#213]}
+    length: {status: inferred, evidence: [himichi.axis, chamber-1.width], reason: "it runs the chamber's width
+        (g2-16)", same_as: chamber-1.width, faces: inside, measured: level, findings: [g2-16], ledger: ['fujiwara-bizen#82']}
+    width: {status: printed, page: p.103, printed: 'a 9 to 10in. [...] space', least: 9 in, most: 10 in, basis: printed-range,
+      faces: inside, measured: level, findings: [g2-16], ledger: ['fujiwara-bizen#80']}
+    x_from: {from: chamber-1.front, source: {status: inferred, evidence: [himichi.lies], reason: "in front of the
+          stacking: against the chamber's front wall", ledger: [fujiwara-bizen#269]}}
+    y_centre: {from: origin, source: {status: inferred, evidence: [himichi.length], reason: "it runs the chamber's
+          whole width, so its centre line is the chamber's", ledger: [fujiwara-bizen#269]}}
+    z_floor: {from: floor-1, source: {status: inferred, evidence: [himichi.lies], reason: "a space on the chamber's
+          floor", ledger: [fujiwara-bizen#269]}}
+    roof:
+      form: {status: inferred, evidence: [himichi.lies], reason: an open space in the chamber under its arch, value: chamber-roof, ledger: [fujiwara-bizen#214]}
+      under: roof-1
+      source: {status: inferred, evidence: [roof-1], reason: "the trough's top is the chamber's arch over it", ledger: ['fujiwara-bizen#289']}
+    walls:
+      back:
+        faces: [back]
+        z_from: {from: floor-1, source: {status: inferred, evidence: [himichi.z_floor], reason: "the trough's side
+              open to the setting, from the floor", ledger: [fujiwara-bizen#269]}}
+        z_to: {not_given: {kind: none, says: 'himichi''s back wall''s top height (z_to) isn''t given in the book'}, source: {status: inferred, evidence: [himichi.lies], reason: "open to the chamber
+            above the trough's floor"}}
+        not_given: {kind: none, says: 'open to the setting: the space left in front of the stacking (p.103)'}
+    field_sources: {"fires": {"status": "printed", "page": "p.103", "printed": "There is a 9 to 10in. [...] space, or himichi, in front of the stacking, running the length [of the] chamber.", "ledger": ["fujiwara-bizen#318"]}, "within": {"status": "printed", "page": "p.103", "printed": "There is a 9 to 10in. [...] space, or himichi, in front of the stacking, running the length [of the] chamber.", "ledger": ["fujiwara-bizen#319"]}}
+  exit-flues-1:
+    says: the flue holes out of the first chamber into the kedo
+    source: {status: printed, page: p.101, printed: 'Flue holes of [6 x 9]in. (15 x 23cm) lead out of the first chamber
+        and into the second.', findings: [g2-9], ledger: [fujiwara-bizen#110]}
+    kind: opening
+    role: {src: f453, drawn: six openings between five piers in the wall between the chambers, value: flue, ledger: [fujiwara-bizen#215]}
+    in: {part: wall-1-kedo, face: front, source: {src: f453, drawn: drawn in the wall between the first chamber and the
+          kedo, ledger: ['fujiwara-bizen#290']}}
+    joins: [chamber-1, kedo]
+    shape: {not_given: {kind: not-printed, says: 'p.101 prints its two sides, [6 x 9]in.'}}
+    width: {status: printed, page: p.101, printed: '[6 x 9]in. (15 x 23cm)', reading: uncertain, reason: 'the "6 x"
+        lost at the gutter; the metric 15 x 23 cm gives it', value: 6 in, faces: clear, findings: [g2-9], ledger: [
+        'fujiwara-bizen#109']}
+    height: {status: printed, page: p.101, printed: '[6 x 9]in. (15 x 23cm)', value: 9 in, faces: clear, ledger: ['fujiwara-bizen#110']}
+    count: {src: f453, drawn: 'six openings between five piers, one against each side wall', value: 6, findings: [
+        g2-9], ledger: ['fujiwara-bizen#108']}
+    y: {not_given: {kind: not-printed, says: 'spread across the wall between its five piers, their places undimensioned; exit flues 1''s y position isn''t printed in the text'}, source: {src: f453, drawn: "spread across the wall between its five piers, their
+          places undimensioned"}}
+    field_sources: {"joins": {"status": "printed", "page": "p.101", "printed": "Flue holes of [6 x 9]in. (15 x 23cm) lead out of the first chamber and into the second.", "ledger": ["fujiwara-bizen#320"]}}
+  wall-1-kedo:
+    says: the wall between the first chamber and the kedo
+    source: {src: f453, drawn: five piers drawn across the kiln between the two chambers, ledger: [fujiwara-bizen#201]}
+    kind: wall
+    between: [chamber-1, kedo]
+    runs: {src: f453, drawn: the wall between the chambers drawn across the kiln, value: across, ledger: [fujiwara-bizen#201]}
+    x_face: {from: chamber-1.back, source: {src: f453, drawn: "the first chamber's back face", ledger: [fujiwara-bizen#263]}}
+    y_from: {not_given: {kind: not-printed, says: 'the wall between the chambers'' right end, undimensioned; wall 1 kedo''s right end (y_from) across the kiln isn''t printed in the text'}, source: {src: f453, drawn: "the wall between the chambers' right end,
+          undimensioned"}}
+    y_to: {not_given: {kind: not-printed, says: 'the wall between the chambers'' left end, undimensioned; wall 1 kedo''s left end (y_to) across the kiln isn''t printed in the text'}, source: {src: f453, drawn: "the wall between the chambers' left end,
+          undimensioned"}}
+    z_foot: {not_given: {kind: not-printed, says: 'its foot between the two floors isn''t drawn; wall 1 kedo''s foot level isn''t printed in the text'}, source: {src: f455, drawn: "its foot between the two floors isn't drawn"}}
+    z_top: {not_given: {kind: not-printed, says: 'its top under the two arches isn''t dimensioned; wall 1 kedo''s top level isn''t printed in the text'}, source: {src: f455, drawn: "its top under the two arches isn't
+          dimensioned"}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: "no brick is named for the wall between the chambers"}, ledger: [
+            'fujiwara-bizen#104']}
+        library: {not_given: {kind: not-printed, says: "no stand-in brick for it has a printed basis"}, ledger: ['fujiwara-bizen#105']}
+        thickness: {not_given: {kind: not-printed, says: "p.100's 10 to 13 in is 'the Bizen kiln walls', not said of
+              this one"}, ledger: ['fujiwara-bizen#106']}
+  door-1:
+    says: the arched door to the first chamber, in its side
+    source: {src: f455, drawn: "the side elevation's arch under the first chamber; Fig 4-54 photographs it", ledger: [fujiwara-bizen#218]}
+    kind: opening
+    role: {status: printed, page: p.101, figure: Fig 4-55, printed: DOOR TO CHAMBER, value: door, ledger: [fujiwara-bizen#216]}
+    in: {part: chamber-1, face: right, source: {src: f455, drawn: "drawn in the side elevation, the kiln's right side
+          (g2-18)", ledger: ['fujiwara-bizen#129']}}
+    joins: [outside, chamber-1]
+    shape: {status: drawing, page: p.101, figure: 'Figs 4-54, 4-55', drawn: an arched head over upright jambs, value: round-head,
+      ledger: ['fujiwara-bizen#128']}
+    width: {src: s455, reason: "the door's outline on the 5' and 4'", least: 23 in, most: 29 in, faces: clear, ledger: [
+        'fujiwara-bizen#130']}
+    height: {src: s455, reason: "from its sill to its arch's top", least: 37 in, most: 38 in, faces: clear, ledger: [
+        'fujiwara-bizen#131']}
+    count: {src: f455, drawn: one door drawn to each chamber, value: 1, ledger: [fujiwara-bizen#218]}
+    z_point: {src: f455, drawn: its outline stands on the sill line, value: foot, ledger: [fujiwara-bizen#219]}
+    z: {from: floor-1, source: {status: inferred, evidence: [floor-1], reason: "its sill line is the line taken as
+          the chamber's floor (g2-15)", findings: [g2-15], ledger: ['fujiwara-bizen#134']}}
+    x: {from: chamber-1.front, by: {not_given: {kind: not-printed, says: "drawn in the side, the takiguchi at its
+            front jamb; its place along the side isn't dimensioned"}, ledger: ['fujiwara-bizen#135']}}
+    closure: {src: f455, drawn: "the takiguchi drawn inside the door's outline, in its bricking (g2-18)", value: bricked,
+      ledger: ['fujiwara-bizen#136']}
+    field_sources: {"joins": {"src": "f455", "drawn": "the side elevation's arch under the first chamber; Fig 4-54 photographs it", "ledger": ["fujiwara-bizen#321"]}}
+  takiguchi-1:
+    says: the side fire hole the first chamber is fired through into the himichi; covered after each stoking
+    source: {status: printed, page: p.101, figure: Fig 4-55, printed: TAKIGUCHI, ledger: [fujiwara-bizen#137]}
+    kind: opening
+    role: {status: printed, page: p.104, printed: 'The first chamber is fired through the fire hole, or takiguchi',
+      value: stoke-hole, ledger: [fujiwara-bizen#220]}
+    in: {part: door-1, face: bricking, source: {src: f455, drawn: "drawn inside the DOOR TO CHAMBER outline at its
+          dogi-side jamb near the sill (g2-18)", ledger: ['fujiwara-bizen#138']}}
+    joins: [outside, himichi]
+    shape: {src: f455, drawn: drawn round, value: circle, ledger: ['fujiwara-bizen#139']}
+    diameter: {src: s455, reason: "scaled at zoom 8; g2-15 reads it 5½ in across", least: 5.5 in, most: 6.6 in, faces: clear,
+      findings: [g2-15], ledger: ['fujiwara-bizen#140']}
+    count: {status: printed, page: p.104, printed: which is only on one side of the kiln, value: 1, ledger: ['fujiwara-bizen#137']}
+    z_point: {src: f455, drawn: 'its centre measured, as g2-15 reads it', value: centre, findings: [g2-15], ledger: [fujiwara-bizen#221]}
+    x: {from: chamber-1.front, by: {src: s455, against: chamber-1.length, spread: "the side elevation's horizontal
+          scale runs about 25 % off its vertical: about ±3 in", reason: "about 14 in before the chamber's middle
+          (g2-18)", value: 13 in, measured: level, findings: [g2-18], ledger: ['fujiwara-bizen#143']}}
+    z:
+      from: floor-1
+      by:
+        readings:
+        - {id: sill, taken: true, src: s455, reason: about 13 in over the sill line under it, least: 12 in, most: 14 in,
+          nominal: 13 in, nominal_why: g2-15's about 13 in, findings: [g2-15], ledger: ['fujiwara-bizen#141']}
+        - {id: ground-line, from: ground-line-1, src: s455, spread: "read once, on the printed 5'", reason: "over the
+            sloping ground line, the floor's other datum (g2-15)", value: 22 in, findings: [g2-15], ledger: ['fujiwara-bizen#142']}
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: ['fujiwara-bizen#144']}
+    field_sources: {"joins": {"status": "printed", "page": "p.101", "figure": "Fig 4-55", "printed": "TAKIGUCHI", "ledger": ["fujiwara-bizen#322"]}}
+  spy-1:
+    says: the first chamber's spy hole, the mempo ana; a 12 in flame out of it while stoking
+    source: {status: printed, page: p.101, figure: Fig 4-55, printed: MEMPO ANA, ledger: [fujiwara-bizen#222]}
+    kind: opening
+    role: {status: printed, page: p.104, printed: 'until a 12in. (30.5cm) flame is coming out of the spyhole, or mempo
+        ana', value: spy-hole, ledger: [fujiwara-bizen#222]}
+    in: {part: chamber-1, face: right, source: {src: f455, drawn: "drawn in the side elevation, the kiln's right side
+          (g2-18)", ledger: ['fujiwara-bizen#291']}}
+    joins: [outside, chamber-1]
+    shape: {src: f455, drawn: drawn square-cornered, value: rectangle, ledger: ['fujiwara-bizen#149']}
+    width: {src: s455, reason: on the horizontal scale, least: 9 in, most: 12 in, faces: clear, ledger: ['fujiwara-bizen#150']}
+    height: {src: s455, reason: on the printed 5', least: 7.2 in, most: 7.6 in, faces: clear, ledger: ['fujiwara-bizen#151']}
+    count: {src: f455, drawn: "one drawn in the chamber's side", value: 1, ledger: [fujiwara-bizen#224]}
+    z_point: {src: f455, drawn: 'its centre, as g2-15 reads it', value: centre, findings: [g2-15], ledger: [fujiwara-bizen#221]}
+    x: {from: chamber-1.front, by: {src: s455, against: chamber-1.length, spread: "the horizontal scale's ±3 in",
+        reason: "about 17 in behind the chamber's middle (g2-18)", value: 44 in, measured: level, findings: [g2-18],
+        ledger: ['fujiwara-bizen#154']}}
+    z:
+      from: floor-1
+      by:
+        readings:
+        - {id: centre, taken: true, src: s455, reason: its centre over the sill line, least: 31 in, most: 33 in, nominal: 32
+            in, nominal_why: "g2-15's value, to the centre", findings: [g2-15], ledger: ['fujiwara-bizen#152']}
+        - {id: foot, point: foot, src: s455, reason: "its foot over the sill line, g2-15's 28½–29½ in", least: 28.5 in,
+          most: 29.5 in, findings: [g2-15], ledger: ['fujiwara-bizen#153']}
+    states:
+    - when: {event: finished}
+      open: {status: printed, page: p.105, printed: 'all spy [hole]s and dampers are tightly closed', value: 0 %, ledger: [
+          'fujiwara-bizen#127']}
+    field_sources: {"joins": {"status": "printed", "page": "p.101", "figure": "Fig 4-55", "printed": "MEMPO ANA", "ledger": ["fujiwara-bizen#323"]}}
+  roof-1:
+    says: the first chamber's arch, along the draft onto the walls before and after it
+    source: {src: f455, drawn: "the side elevation draws each chamber's top as an arch", ledger: [fujiwara-bizen#225]}
+    kind: roof
+    over: [chamber-1]
+    form: {src: f455, drawn: 'an arch over the chamber, its section run across the kiln', value: vault, ledger: [fujiwara-bizen#225]}
+    profile:
+      name:
+        not_given: {kind: not-printed, says: 'the profile isn''t printed: a half circle is the top of p.296''s 4–6 in of
+            rise a foot of span, and the rule gives the band, not its top (R4-1)', candidates: [semicircle, circular-segment]}
+        ledger: ['fujiwara-bizen#74']
+    spans: {src: arch-rule, reason: "the first chamber's arch sprung from its front and back walls", value: along, ledger: [
+        'fujiwara-bizen#73']}
+    springings:
+      front:
+        face: front
+        z: {from: springline-1, source: {src: arch-rule, ledger: [fujiwara-bizen#268]}}
+        source: {src: arch-rule, ledger: ['fujiwara-bizen#292']}
+      back:
+        face: back
+        z: {from: springline-1, source: {src: arch-rule, ledger: [fujiwara-bizen#268]}}
+        source: {src: arch-rule, ledger: ['fujiwara-bizen#293']}
+    rise: {status: derived, reason: "p.296's 4–6 in of rise a foot of span over the chamber's 54 in span, 18–27 in", derive: {
+        expr: k * s, inputs: {s: chamber-1.length, k: {least: 4 in/ft, most: 6 in/ft, status: assumed, rule: {key: p296-rise,
+              meets: "a chamber kiln (pp.99–105), the first chamber's arch spanning its 54 in (4½ ft), within the 4 to 8 ft
+                the rule is given for", on: [roof-1, chamber-1.length]}, ledger: ['fujiwara-bizen#294']}}}, ledger: ['fujiwara-bizen#76']}
+    z_crown: {from: floor-1, by: {status: printed, page: p.101, figure: Fig 4-55, printed: "5'", reason: "the arrow's tip
+          on the crown; its foot isn't drawn, taken from the floor", value: 60 in, ledger: ['fujiwara-bizen#72']}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: "no brick is named for the first chamber's arch"}, ledger: [
+            'fujiwara-bizen#104']}
+        library: {not_given: {kind: not-printed, says: "the arch's brick has no stand-in on a printed basis"}, ledger: [
+            'fujiwara-bizen#105']}
+        thickness: {src: walls, reason: "the arch is the kiln wall (Fig 4-51's KILN WALL, g2-adv-1)", least: 10 in, most: 13
+            in, basis: printed-range, findings: [g2-adv-1], ledger: ['fujiwara-bizen#103']}
+      - material: {src: overcoat, value: 'an overcoat of fireclay, straw and earth', ledger: ['fujiwara-bizen#101']}
+        thickness: {not_given: {kind: not-printed, says: 'this lining layer''s thickness on chamber 1''s roof isn''t printed in the text'}, ledger: ['fujiwara-bizen#102']}
+  kedo:
+    says: the second chamber, the kedo, lower and narrower, its pots stacked on the floor
+    source: {status: printed, page: p.101, figure: Fig 4-55, printed: KEDO CHAMBER, ledger: [fujiwara-bizen#2]}
+    kind: chamber
+    plan: {src: f453, drawn: "straight side walls between the wall after the first chamber and the stack's wall",
+      value: rectangle, ledger: [fujiwara-bizen#207]}
+    length: {status: printed, page: p.100, figure: Fig 4-53, printed: 2'10", reason: 'between the inner faces (g2-12)',
+      value: 34 in, faces: inside, measured: level, findings: [g2-12], ledger: ['fujiwara-bizen#90']}
+    width: {src: s453, reason: 'the unlabelled arrow across it, its tips at or just past the inner faces; p.101: "[sm]aller
+        in width"', least: 117 in, most: 122 in, nominal: 119 in, nominal_why: g2-11's 119 in, faces: inside, findings: [
+        g2-11], ledger: ['fujiwara-bizen#91']}
+    x_from: {from: wall-1-kedo.back, source: {src: f453, drawn: "the wall between the chambers' back face", ledger: [fujiwara-bizen#263]}}
+    y_centre: {from: origin, source: {src: axis, ledger: [fujiwara-bizen#261]}}
+    floor:
+      stretches:
+        floor: {z: floor-kedo, z_end: floor-kedo, source: {status: inferred, evidence: [climb-text], reason: "level
+              within the kedo: p.101's rise is between the chambers", ledger: ['fujiwara-bizen#295']}}
+      surface: {not_given: {kind: not-printed, says: 'kedo''s floor surface material or finish isn''t printed in the text'}}
+      below: {src: f455, drawn: the kedo drawn on the sloping ground line, value: ground, ledger: [fujiwara-bizen#208]}
+      lining: {not_given: {kind: not-printed, says: 'kedo''s floor lining layers aren''t printed in the text'}}
+    walls:
+      sides:
+        faces: [left, right]
+        z_from: {from: floor-kedo, source: {src: f455, drawn: "the kedo's walls drawn from its sill line", ledger: [fujiwara-bizen#267]}}
+        z_to: {not_given: {kind: not-printed, says: 'the kedo''s side walls close its arch''s ends, undimensioned; kedo''s sides wall''s top height (z_to) isn''t printed in the text'}, source: {src: f455, drawn: "the kedo's side walls close its arch's ends,
+            undimensioned"}}
+        layers:
+        - material: {not_given: {kind: not-printed, says: "no brick is named for the kedo's walls"}, ledger: ['fujiwara-bizen#104']}
+          library: {not_given: {kind: not-printed, says: "the kedo's brick has no printed stand-in"}, ledger: ['fujiwara-bizen#105']}
+          thickness: {src: walls, least: 10 in, most: 13 in, basis: printed-range, ledger: ['fujiwara-bizen#99']}
+        - material: {src: overcoat, value: 'an overcoat of fireclay, straw and earth', ledger: ['fujiwara-bizen#101']}
+          thickness: {not_given: {kind: not-printed, says: 'kedo''s thickness isn''t printed in the text'}, ledger: ['fujiwara-bizen#102']}
+    holds: {status: printed, page: p.101, printed: 'No shelvings are used in this chamber; all wares are [stack]ed on
+        the floor and upon one another.', value: ware, ledger: ['fujiwara-bizen#5']}
+  door-kedo:
+    says: the kedo's arched door, in its side
+    source: {src: f455, drawn: "the side elevation's arch under the kedo", ledger: [fujiwara-bizen#218]}
+    kind: opening
+    role: {src: f455, drawn: "an arched door drawn in the kedo's side, as the first chamber's DOOR TO CHAMBER", value: door, ledger: [fujiwara-bizen#217]}
+    in: {part: kedo, face: right, source: {src: f455, drawn: "drawn in the side elevation, the kiln's right side", ledger: [
+          'fujiwara-bizen#129']}}
+    joins: [outside, kedo]
+    shape: {src: f455, drawn: "an arched head, as the first chamber's door", value: round-head, ledger: ['fujiwara-bizen#128']}
+    width: {src: s455, reason: "the kedo door's outline", least: 12 in, most: 20 in, faces: clear, ledger: ['fujiwara-bizen#132']}
+    height: {src: s455, reason: from its sill to its head, least: 26 in, most: 27 in, faces: clear, ledger: ['fujiwara-bizen#133']}
+    count: {src: f455, drawn: one door drawn in the kedo's side, value: 1, ledger: [fujiwara-bizen#218]}
+    z_point: {src: f455, drawn: its outline stands on its own sill line, value: foot, ledger: [fujiwara-bizen#219]}
+    z: {from: floor-kedo, source: {status: inferred, evidence: [floor-kedo], reason: "its sill line is the line taken as
+          the kedo's floor (g2-15)", findings: [g2-15], ledger: ['fujiwara-bizen#134']}}
+    x: {from: kedo.front, by: {not_given: {kind: not-printed, says: "the kedo door's place along the side isn't
+            dimensioned"}, ledger: ['fujiwara-bizen#135']}}
+    closure: {src: f455, drawn: "the kedo's takiguchi drawn at the door's jamb, in its bricking", value: bricked, ledger: [
+        'fujiwara-bizen#136']}
+    field_sources: {"joins": {"src": "f455", "drawn": "the side elevation's arch under the kedo", "ledger": ["fujiwara-bizen#324"]}}
+  takiguchi-kedo:
+    says: the kedo's built-in fire hole, sometimes used for fire flashing or to raise the temperature
+    source: {status: printed, page: p.101, printed: 'There is a built-in fire hole [th]at is sometimes used to add extra
+        fire flashing for effect and also [to r]aise the temperature if need be.', ledger: [fujiwara-bizen#227]}
+    kind: opening
+    role: {status: printed, page: p.101, printed: a built-in fire hole, value: stoke-hole, ledger: ['fujiwara-bizen#145']}
+    in: {part: door-kedo, face: bricking, source: {src: f455, drawn: "drawn at the kedo door's front jamb", ledger: ['fujiwara-bizen#296']}}
+    joins: [outside, kedo]
+    shape: {src: f455, drawn: a small circle labelled TAKIGUCHI, value: circle, ledger: [fujiwara-bizen#226]}
+    diameter: {src: s455, reason: 'scaled about 4–5½ in', least: 4 in, most: 5.5 in, faces: clear, ledger: ['fujiwara-bizen#146']}
+    count: {status: printed, page: p.101, printed: There is a built-in fire hole, value: 1, ledger: [fujiwara-bizen#227]}
+    z_point: {src: f455, drawn: its centre measured, value: centre, ledger: [fujiwara-bizen#221]}
+    x: {from: kedo.front, by: {src: s455, against: kedo.length, spread: "the horizontal scale's ±3 in", reason: "drawn at
+          the door's front jamb, about 10 in before the kedo's middle (g2-18)", value: 7 in, measured: level, findings: [
+          g2-18], ledger: ['fujiwara-bizen#148']}}
+    z: {from: floor-kedo, by: {src: s455, spread: 'scaled once at zoom 8', reason: "its centre over the kedo's sill line",
+        value: 9.1 in, ledger: ['fujiwara-bizen#147']}}
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: [fujiwara-bizen#144]}
+    field_sources: {"joins": {"status": "printed", "page": "p.101", "printed": "There is a built-in fire hole [th]at is sometimes used to add extra fire flashing for effect and also [to r]aise the temperature if need be.", "ledger": ["fujiwara-bizen#325"]}}
+  spy-kedo:
+    says: the kedo's spy hole
+    source: {src: f455, drawn: "a small square drawn in the kedo's side", ledger: [fujiwara-bizen#224]}
+    kind: opening
+    role: {src: f455, drawn: "a small square in the chamber's side, as the first chamber's MEMPO ANA", value: spy-hole, ledger: [fujiwara-bizen#223]}
+    in: {part: kedo, face: right, source: {src: f455, drawn: "drawn in the side elevation, on the kiln's right", ledger: ['fujiwara-bizen#297']}}
+    joins: [outside, kedo]
+    shape: {src: f455, drawn: drawn square, value: rectangle, ledger: ['fujiwara-bizen#155']}
+    width: {src: s455, reason: about 5–6 in square, least: 5 in, most: 6 in, faces: clear, ledger: ['fujiwara-bizen#156']}
+    height: {src: s455, reason: as wide as it is tall, least: 5 in, most: 6 in, faces: clear, ledger: ['fujiwara-bizen#156']}
+    count: {src: f455, drawn: one drawn in the kedo's side, value: 1, ledger: [fujiwara-bizen#224]}
+    z_point: {src: f455, drawn: its centre measured, value: centre, ledger: [fujiwara-bizen#221]}
+    x: {from: kedo.front, by: {src: s455, against: kedo.length, spread: "the horizontal scale's ±3 in", reason: "about 12 in
+          behind the kedo's middle (g2-18)", value: 29 in, measured: level, findings: [g2-18], ledger: ['fujiwara-bizen#158']}}
+    z: {from: floor-kedo, by: {src: s455, spread: 'scaled once; its foot 20.8 in', reason: "its centre over the kedo's
+          sill line", value: 23.4 in, ledger: ['fujiwara-bizen#157']}}
+    states:
+    - when: {event: finished}
+      open: {status: printed, page: p.105, printed: 'all spy [hole]s and dampers are tightly closed', value: 0 %, ledger: [
+          'fujiwara-bizen#127']}
+    field_sources: {"joins": {"src": "f455", "drawn": "a small square drawn in the kedo's side", "ledger": ["fujiwara-bizen#326"]}}
+  roof-kedo:
+    says: the kedo's arch, along the draft
+    source: {src: f455, drawn: "the side elevation draws the kedo's top as an arch", ledger: [fujiwara-bizen#225]}
+    kind: roof
+    over: [kedo]
+    form: {src: f455, drawn: an arch over the kedo, value: vault, ledger: [fujiwara-bizen#225]}
+    profile:
+      name: {not_given: {kind: not-printed, says: "drawn as an arch; p.296's rule is for spans of 4–8 ft, and the kedo
+            spans 34 in"}}
+    spans: {src: arch-rule, reason: "the kedo's arch sprung from the wall after the first chamber and its back wall", value: along,
+      ledger: ['fujiwara-bizen#73']}
+    springings:
+      front:
+        face: front
+        z: {from: springline-kedo, source: {src: arch-rule, ledger: [fujiwara-bizen#268]}}
+        source: {src: arch-rule, ledger: ['fujiwara-bizen#298']}
+      back:
+        face: back
+        z: {from: springline-kedo, source: {src: arch-rule, ledger: [fujiwara-bizen#268]}}
+        source: {src: arch-rule, ledger: ['fujiwara-bizen#299']}
+    rise: {not_given: {kind: not-printed, says: "not printed; p.296's 4–6 in a foot is for chamber kilns of 4–8 ft span,
+          and the kedo's arch spans 34 in"}, ledger: ['fujiwara-bizen#94']}
+    z_crown: {from: floor-kedo, by: {status: printed, page: p.101, figure: Fig 4-55, printed: "4'", reason: "the arrow's tip
+          on the crown; its foot isn't drawn, taken from the floor", value: 48 in, ledger: ['fujiwara-bizen#92']}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: "no brick is named for the kedo's arch"}, ledger: ['fujiwara-bizen#104']}
+        library: {not_given: {kind: not-printed, says: "the kedo's arch has no printed stand-in brick"}, ledger: ['fujiwara-bizen#105']}
+        thickness: {src: walls, reason: "the arch is the kiln wall (g2-adv-1)", least: 10 in, most: 13 in, basis: printed-range,
+          findings: [g2-adv-1], ledger: ['fujiwara-bizen#103']}
+      - material: {src: overcoat, value: 'an overcoat of fireclay, straw and earth', ledger: ['fujiwara-bizen#101']}
+        thickness: {not_given: {kind: not-printed, says: 'this lining layer''s thickness on roof kedo isn''t printed in the text'}, ledger: ['fujiwara-bizen#102']}
+  wall-k-stack:
+    says: the kedo's back wall, its exit flues into the flue stack
+    source: {src: f453, drawn: "five openings drawn in the kedo's back wall", ledger: [fujiwara-bizen#201]}
+    kind: wall
+    between: [kedo, stack]
+    runs: {src: f453, drawn: "the kedo's back wall drawn across the kiln", value: across, ledger: [fujiwara-bizen#201]}
+    x_face: {from: kedo.back, source: {src: f453, drawn: "the kedo's back face", ledger: [fujiwara-bizen#263]}}
+    y_from: {not_given: {kind: not-printed, says: 'the kedo''s back wall''s right end, undimensioned; wall k stack''s right end (y_from) across the kiln isn''t printed in the text'}, source: {src: f453, drawn: "the kedo's back wall's right end,
+          undimensioned"}}
+    y_to: {not_given: {kind: not-printed, says: 'the kedo''s back wall''s left end, undimensioned; wall k stack''s left end (y_to) across the kiln isn''t printed in the text'}, source: {src: f453, drawn: "the kedo's back wall's left end, undimensioned"}}
+    z_foot: {not_given: {kind: not-printed, says: 'the back wall''s foot, at the kedo''s and the stack''s level, undimensioned; wall k stack''s foot level isn''t printed in the text'}, source: {src: f455, drawn: "the back wall's foot, at the kedo's and the
+          stack's level, undimensioned"}}
+    z_top: {not_given: {kind: not-printed, says: 'the back wall''s top under the kedo''s arch, undimensioned; wall k stack''s top level isn''t printed in the text'}, source: {src: f455, drawn: "the back wall's top under the kedo's arch,
+          undimensioned"}}
+    lining:
+      layers:
+      - material: {not_given: {kind: not-printed, says: "no brick is named for the kedo's back wall"}, ledger: ['fujiwara-bizen#104']}
+        library: {not_given: {kind: not-printed, says: "the back wall's brick has no printed stand-in"}, ledger: ['fujiwara-bizen#105']}
+        thickness: {not_given: {kind: not-printed, says: "the back wall's thickness isn't printed apart from 'the Bizen
+              kiln walls'"}, ledger: ['fujiwara-bizen#106']}
+  exit-flues-kedo:
+    says: the kedo's flue holes into the single flue stack
+    source: {status: printed, page: p.101, printed: 'The flue holes leading out of the [sec]ond chamber are a bit bigger,
+        6 x 10in. (15 x 25cm), and lead into a [sin]gle stack', findings: [g2-8], ledger: [fujiwara-bizen#114]}
+    kind: opening
+    role: {src: f453, drawn: "five openings in the kedo's back wall, the last chamber's exits into the stack", value: exit-flue, ledger: [fujiwara-bizen#228]}
+    in: {part: wall-k-stack, face: front, source: {src: f453, drawn: "five openings drawn in the kedo's back wall", ledger: ['fujiwara-bizen#300']}}
+    joins: [kedo, stack]
+    shape: {not_given: {kind: not-printed, says: 'p.101 prints its two sides, 6 x 10in.'}}
+    width:
+      readings:
+      - {id: text, taken: true, status: printed, page: p.101, printed: 6 x 10in. (15 x 25cm), reason: 'p.101: the 10 in chimney
+          opening "is the same size as the height of the exit [flu]es of the kedo chamber", so 10 is the height', value: 6
+          in, faces: clear, findings: [g2-8], ledger: ['fujiwara-bizen#114']}
+      - {id: plan, src: s453, reason: "the plan draws the five about 9–10 in across (the lowest 7–8 in), against the text:
+          the book disagrees with itself", least: 9 in, most: 10 in, faces: clear, findings: [g2-8], ledger: ['fujiwara-bizen#116']}
+      question: kedo-flues
+    height: {status: printed, page: p.101, printed: 6 x 10in. (15 x 25cm), reason: "the exit flues' height, the chimney
+        opening's 10 in (p.101)", value: 10 in, faces: clear, findings: [g2-8, g2-20], ledger: ['fujiwara-bizen#115']}
+    count: {src: f453, drawn: "five openings in the kedo's back wall", value: 5, ledger: ['fujiwara-bizen#113']}
+    y: {not_given: {kind: not-printed, says: 'the five spread across the kedo''s back wall, their places undimensioned; exit flues kedo''s y position isn''t printed in the text'}, source: {src: f453, drawn: "the five spread across the kedo's back wall, their
+          places undimensioned"}}
+    field_sources: {"joins": {"status": "printed", "page": "p.101", "printed": "The flue holes leading out of the [sec]ond chamber are a bit bigger, 6 x 10in. (15 x 25cm), and lead into a [sin]gle stack", "ledger": ["fujiwara-bizen#327"]}}
+  stack:
+    says: the single flue stack that runs 3½ ft from the kedo's back wall before rising into the chimney
+    source: {status: printed, page: p.100, figure: Fig 4-53, printed: CHIMNEY STACK, ledger: [fujiwara-bizen#203]}
+    kind: flue
+    form: {status: printed, page: p.101, printed: '[sin]gle stack', value: duct, ledger: [fujiwara-bizen#203]}
+    joins: [kedo, chimney]
+    axis: {src: f453, drawn: the stack drawn running back from the kedo into the chimney, value: x, ledger: [fujiwara-bizen#204]}
+    width: {not_given: {kind: not-printed, says: "drawn narrowing from the kedo's width into the round chimney stack"}}
+    height: {not_given: {kind: not-printed, says: 'stack''s height isn''t printed in the text'}}
+    x_from: {from: wall-k-stack.back, source: {src: f453, drawn: "the kedo's back wall's back face", ledger: [fujiwara-bizen#263]}}
+    x_to: {from: stack-end, source: {src: f453, drawn: "the end of the printed 3'6\"", ledger: [fujiwara-bizen#264]}}
+    z_floor: {from: chimney-foot, source: {status: printed, page: p.101, printed: 'there is no rise (Fig. 4-55)', ledger: [fujiwara-bizen#12]}}
+    field_sources: {"joins": {"status": "printed", "page": "p.100", "figure": "Fig 4-53", "printed": "CHIMNEY STACK", "ledger": ["fujiwara-bizen#328"]}}
+  chimney-entry:
+    says: the 10 in round opening from the flue stack into the chimney, as high as the kedo's exit flues
+    source: {status: printed, page: p.101, printed: 'The flue stack leading into the chimney is a 10in. (25cm)-diameter
+        opening, which is the same size as the height of the exit [flu]es of the kedo chamber.', ledger: [fujiwara-bizen#231]}
+    kind: opening
+    role: {status: inferred, evidence: [stack, chimney], reason: "the flue stack's way into the chimney (p.101)", value: flue, ledger: [fujiwara-bizen#229]}
+    in: {part: chimney, face: foot, source: {status: inferred, evidence: [stack], reason: where the stack rises into the
+          chimney, ledger: ['fujiwara-bizen#301']}}
+    joins: [stack, chimney]
+    shape: {status: printed, page: p.101, printed: 10in. (25cm)-diameter opening, value: circle, ledger: [fujiwara-bizen#230]}
+    diameter: {status: printed, page: p.101, printed: 10in. (25cm)-diameter, value: 10 in, faces: clear, ledger: ['fujiwara-bizen#118']}
+    count: {status: printed, page: p.101, printed: The flue stack leading into the chimney is a 10in., value: 1, ledger: [fujiwara-bizen#231]}
+    x: {not_given: {kind: not-printed, says: 'chimney entry''s x position isn''t printed in the text'}, source: {status: printed, page: p.101, printed: The flue stack leading into the
+          chimney, reason: "at the stack's end, where it rises; its own place isn't dimensioned"}}
+    field_sources: {"joins": {"status": "printed", "page": "p.101", "printed": "The flue stack leading into the chimney is a 10in. (25cm)-diameter opening, which is the same size as the height of the exit [flu]es of the kedo chamber.", "ledger": ["fujiwara-bizen#329"]}}
+  damper:
+    says: the flue damper at the flue's entrance to the chimney
+    source: {status: printed, page: p.101, printed: 'There is a damper located at the flue entrance to the chimney, which
+        is used to control draft rate and atmosphere conditions [i]n the first and kedo chambers.', ledger: [fujiwara-bizen#124]}
+    kind: damper
+    form: {status: printed, page: p.101, figure: Fig 4-55, printed: FLUE DAMPER, value: flue-damper, ledger: ['fujiwara-bizen#124']}
+    at: [chimney-entry]
+    width: {not_given: {kind: not-printed, says: "the damper's size isn't printed"}, ledger: ['fujiwara-bizen#125']}
+    states:
+    - when: {stage: chambers}
+      open: {not_given: {kind: not-printed, says: '''By closing the damper at the firing of the first or second chamber,
+          you can back up the draft rate, creating a reduction atmosphere; opening it up allows an oxidation atmosphere.''
+          (p.102): the firer''s choice, no share printed (R4-6)', page: p.102}, ledger: ['fujiwara-bizen#126']}
+    - when: {event: finished}
+      open: {status: printed, page: p.102, printed: 'At the end of the firing the flue damper is closed to ensure slow,
+          even cooling.', value: 0 %, ledger: ['fujiwara-bizen#127']}
+  chimney:
+    says: the round chimney at the end of the flue stack, about three times the kiln's whole rise
+    source: {status: printed, page: p.101, printed: 'The chimney for this kiln is approximately three times the total rise
+        of the kiln, or 25ft (7.6m).', ledger: ['fujiwara-bizen#121']}
+    kind: chimney
+    rises_from: stack
+    stands: {src: f453, drawn: "the plan narrows from the kedo's back into the round chimney stack", value: neck-end, ledger: [fujiwara-bizen#232]}
+    x_centre: {from: stack-end, source: {src: f453, drawn: "the stack rises into the chimney at the end of its 3'6\"", ledger: [fujiwara-bizen#264]}}
+    y_centre: {from: origin, source: {src: axis, ledger: [fujiwara-bizen#261]}}
+    z_foot: {from: chimney-foot, source: {status: printed, page: p.101, printed: 'between the [la]st chamber (the kedo)
+          and the chimney there is no rise', ledger: [fujiwara-bizen#12]}}
+    z_top:
+      from: floor-1
+      by:
+        readings:
+        - {id: first-floor, taken: true, status: printed, page: p.101, printed: or 25ft (7.6m), approx: true, reason: "no
+            datum is printed: taken from the first chamber's floor meanwhile, the owner to say (g2-17)", value: 300 in,
+          findings: [g2-17], ledger: [fujiwara-bizen#121]}
+        - {id: kiln-foot, from: dogi-floor, status: printed, page: p.101, printed: CHIMNEY 25', approx: true, reason: "as
+            Fig 3-15 (p.81) measures a chimney's height, from the ground line at the kiln's foot: the dogi's base", value: 300
+            in, findings: [g2-17], ledger: [fujiwara-bizen#121]}
+        - {id: stack-foot, from: chimney-foot, status: printed, page: p.101, printed: three times the total rise of the kiln,
+          approx: true, reason: "the stack's own height, from its foot at the kedo's level (g2-17's other datum)", value: 300
+            in, findings: [g2-17], ledger: [fujiwara-bizen#121]}
+        question: chimney-datum
+    sections:
+      foot:
+        z: {from: chimney-foot, source: {src: f453, drawn: the stack drawn round in plan at its foot, ledger: [fujiwara-bizen#265]}}
+        shape: {src: f453, drawn: the chimney stack drawn round in plan, value: circle, ledger: ['fujiwara-bizen#119']}
+        diameter: {not_given: {kind: not-printed, says: only its 10 in round entry is printed}, ledger: ['fujiwara-bizen#120']}
+        depth: {not_given: {kind: not-printed, says: "round, its section's size not printed"}}
+    walls:
+      all:
+        faces: [all]
+        z_from: {not_given: {kind: not-printed, says: 'the chimney drawn in outline, its lining not drawn; chimney''s surrounding walls'' start height (z_from) isn''t printed in the text'}, source: {src: f455, drawn: "the chimney drawn in outline, its lining not
+            drawn"}}
+        z_to: {not_given: {kind: not-printed, says: 'the chimney''s top drawn broken; chimney''s surrounding walls'' top height (z_to) isn''t printed in the text'}, source: {src: f455, drawn: "the chimney's top drawn broken"}}
+        not_given: {kind: not-printed, says: "the chimney's walls aren't described"}
+  holds-arches:
+    says: what holds the arches against their thrust
+    source: {src: f455, drawn: 'no earth, buttress or steel drawn; the walls overcoated with fireclay, straw and earth
+        (p.100)', ledger: [fujiwara-bizen#78]}
+    kind: restraint
+    holds: [roof-dogi, roof-1, roof-kedo]
+    by: {src: f455, drawn: 'no steel, buttress or earth is drawn holding the arches, which spring from the walls between
+        the chambers', value: not-shown, ledger: ['fujiwara-bizen#78']}
+  air-duct-wood:
+    says: the sticks burned in the fire-mouth air duct for the first two and a half days
+    source: {status: printed, page: p.103, printed: 'more sticks (about 12 to 15in./30.5 to 38cm long and 1 to 3in./2.5
+        to 7.6cm thick) are [a]dded', ledger: [fujiwara-bizen#233]}
+    kind: fuel
+    fuel: {status: printed, page: p.103, printed: more sticks, value: wood, ledger: ['fujiwara-bizen#161']}
+    burns_in: [dogi]
+    species: {src: species-rule, reason: "the book names the wood's sizes only, not its species", value: red pine (akamatsu),
+      ledger: ['fujiwara-bizen#170']}
+    unit:
+      shape: {status: printed, page: p.103, printed: sticks, value: sticks, ledger: [fujiwara-bizen#233]}
+      length: {status: printed, page: p.103, printed: about 12 to 15in./30.5 to 38cm long, approx: true, least: 12 in,
+        most: 15 in, ledger: ['fujiwara-bizen#162']}
+      thickness: {status: printed, page: p.103, printed: 1 to 3in./2.5 to 7.6cm thick, least: 1 in, most: 3 in, ledger: [
+          'fujiwara-bizen#163']}
+  fire-mouth-wood:
+    says: the split logs and fireplace logs burned in the fire mouth, with pine needles
+    source: {status: printed, page: p.103, printed: 'the stoking is done with huge pieces of wood/split logs', ledger: [fujiwara-bizen#234]}
+    kind: fuel
+    fuel: {status: printed, page: p.103, printed: huge pieces of wood/split logs, value: wood, ledger: ['fujiwara-bizen#161']}
+    burns_in: [dogi]
+    species: {src: species-rule, reason: "the split logs' species isn't printed", value: red pine (akamatsu), ledger: [
+        'fujiwara-bizen#170']}
+    form: {status: printed, page: 'pp.103–104', printed: 'After approximately two days of this, quarter and half-size
+        fireplace logs are used to stoke. ... pine needles can be thrown in, which explode and splash the pots with
+        their ash.', value: quarter- and half-size fireplace logs ... pine needles, ledger: ['fujiwara-bizen#168']}
+    unit:
+      shape: {status: printed, page: p.103, printed: split logs, value: split logs, ledger: [fujiwara-bizen#234]}
+      length: {status: printed, page: p.103, printed: ranging in size from 3 to 4ft (91 to 122cm) long, least: 36 in, most: 48
+          in, ledger: ['fujiwara-bizen#164']}
+      thickness: {status: printed, page: p.103, printed: from 2 to 5in. (5 to 12.5cm) thick, least: 2 in, most: 5 in, ledger: [
+          'fujiwara-bizen#165']}
+  chamber-wood:
+    says: the small pieces thrown into the first chamber through its takiguchi, and into the kedo
+    source: {status: printed, page: p.104, printed: 'Stoking here is done with the same-size wood as used in the first
+        chamber.', ledger: [fujiwara-bizen#235]}
+    kind: fuel
+    fuel: {status: printed, page: p.104, printed: 'The wood, small pieces', value: wood, ledger: ['fujiwara-bizen#161']}
+    burns_in: [himichi, kedo]
+    species: {src: species-rule, reason: "the small pieces' species isn't printed", value: red pine (akamatsu), ledger: [
+        'fujiwara-bizen#170']}
+    unit:
+      shape: {status: printed, page: p.104, printed: small pieces, value: pieces, ledger: [fujiwara-bizen#235]}
+      length: {status: printed, page: p.104, printed: ranging in size from 12 to 15in. (30.5 to 38cm) long, least: 12 in,
+        most: 15 in, ledger: ['fujiwara-bizen#166']}
+      thickness: {status: printed, page: p.104, printed: 1 to 2in. (2.5 to 5cm) thick, least: 1 in, most: 2 in, ledger: [
+          'fujiwara-bizen#167']}
+  dogi-door:
+    says: the fire-mouth hole the dogi is loaded through, bricked up for firing with the fire hole and the air duct in it
+    source: {status: printed, page: p.102, printed: 'The fire mouth, or dogi, is loaded from the front through the fire-mouth
+        hole, which is quite large, 3½ x 2ft (107 x 61cm), when open.', ledger: [fujiwara-bizen#237]}
+    kind: opening
+    role: {status: printed, page: p.101, figure: Fig 4-55, printed: DOGI DOOR, value: door, ledger: [fujiwara-bizen#236]}
+    in: {part: dogi, face: front, source: {src: f455, drawn: "the front elevation's DOGI DOOR in the dogi's front", ledger: ['fujiwara-bizen#302']}}
+    joins: [outside, dogi]
+    shape: {status: drawing, page: p.101, figure: Fig 4-55, drawn: "one continuous curve from the base line, its sides rising
+        almost upright and curving in to a rounded crown with no straight jambs, about 0.8 of its base width high:
+        catenary-like (B4-33)", value: arched, ledger: ['fujiwara-bizen#32']}
+    width: {status: printed, page: p.102, printed: 3½ x 2ft (107 x 61cm), reason: "the front's width, almost all mouth: the
+        front wall 41–43 in inside (g2-13); Fig 4-55's front elevation draws the door about 0.39 of the dogi's 10' (about
+        46 in)", value: 42 in, faces: clear, findings: [g2-13], ledger: ['fujiwara-bizen#30']}
+    height: {status: printed, page: p.102, printed: 3½ x 2ft (107 x 61cm), reason: "when open, as printed. Fig 4-55's front
+        elevation draws the door about 0.8 as high as it is wide, which 24/42 (0.57) does not match: the elevation's
+        verticals are off scale, its dogi arch drawn 0.65 of its span against 0.9 printed (P5-p2-04)", value: 24 in, faces: clear,
+      ledger: ['fujiwara-bizen#31']}
+    count: {status: printed, page: p.102, printed: through the fire-mouth hole, value: 1, ledger: [fujiwara-bizen#237]}
+    z_point: {src: f455, drawn: its outline stands on the base line, value: foot, ledger: [fujiwara-bizen#238]}
+    z: {from: dogi-floor, source: {src: f455, drawn: "the door's outline stands on the dogi's base line", ledger: [fujiwara-bizen#266]}}
+    closure: {src: f455, drawn: "the front elevation draws the fire hole and the air duct in its bricking; p.103 stokes
+        through them", value: bricked, ledger: ['fujiwara-bizen#29']}
+    field_sources: {"joins": {"status": "printed", "page": "p.102", "printed": "The fire mouth, or dogi, is loaded from the front through the fire-mouth hole, which is quite large, 3\u00bd x 2ft (107 x 61cm), when open.", "ledger": ["fujiwara-bizen#330"]}}
+  fire-hole:
+    says: the dogi door's fire hole, the fire mouth stoked through it for four days; covered after each stoking
+    source: {status: printed, page: p.101, figure: Fig 4-55, printed: FIRE HOLE, ledger: [fujiwara-bizen#240]}
+    kind: opening
+    role: {status: printed, page: p.103, printed: 'The second phase is stoking the fire mouth [fr]om the fire hole', value: stoke-hole, ledger: [fujiwara-bizen#239]}
+    in: {part: dogi-door, face: bricking, source: {src: f455, drawn: "drawn in the DOGI DOOR's bricking over the air duct", ledger: ['fujiwara-bizen#303']}}
+    joins: [outside, dogi]
+    shape: {src: f455, drawn: drawn square, value: rectangle, ledger: ['fujiwara-bizen#35']}
+    width: {status: scaled, page: p.101, figure: Fig 4-55, against: [dogi.width, dogi-door.width], reason: "on the printed
+        10' and 3½ ft (g2-19)", least: 10 in, most: 11 in, faces: clear, findings: [g2-19], ledger: ['fujiwara-bizen#33']}
+    height: {status: scaled, page: p.101, figure: Fig 4-55, against: [dogi.width, dogi-door.width], reason: drawn 6–12 in on
+        the page's scales, least: 6 in, most: 12 in, faces: clear, findings: [g2-19], ledger: ['fujiwara-bizen#34']}
+    count: {status: printed, page: p.103, printed: from the fire hole, value: 1, ledger: [fujiwara-bizen#240]}
+    z_point: {src: f455, drawn: "its foot is what the page's scales read", value: foot, findings: [g2-19], ledger: [fujiwara-bizen#238]}
+    z: {from: dogi-floor, by: {status: scaled, page: p.101, figure: Fig 4-55, against: [dogi.width, dogi-door.width, roof-dogi.z_crown],
+        reason: "its foot over the ground line on the four scales the page allows (g2-19)", least: 14 in, most: 30 in, findings: [
+          g2-19], ledger: ['fujiwara-bizen#36']}}
+    behaviour: {status: owner, owner: covered, value: covered-after-stoking, ledger: ['fujiwara-bizen#38']}
+    field_sources: {"joins": {"status": "printed", "page": "p.101", "figure": "Fig 4-55", "printed": "FIRE HOLE", "ledger": ["fujiwara-bizen#331"]}}
+  air-duct:
+    says: 'the fire-mouth air duct under the fire hole, at the floor: for the first 2½ days a fire is built half in it and
+      half out, its embers pushed into the fire mouth; the fire mouth''s air after that'
+    source: {status: printed, page: p.103, printed: 'The stoking of the fire-mouth air duct is a very simple procedure.', ledger: [fujiwara-bizen#242]}
+    kind: opening
+    role: {status: printed, page: p.103, printed: the fire-mouth air duct, value: air-inlet, ledger: ['fujiwara-bizen#42']}
+    in: {part: dogi-door, face: bricking, source: {src: f455, drawn: "the rectangle drawn at the base line under the FIRE
+          HOLE in the DOGI DOOR's bricking", ledger: ['fujiwara-bizen#304']}}
+    joins: [outside, dogi]
+    shape: {src: f455, drawn: drawn as a rectangle, value: rectangle, ledger: [fujiwara-bizen#241]}
+    width: {status: scaled, page: p.101, figure: Fig 4-55, against: [dogi.width, dogi-door.width], reason: "on the printed
+        10' and 3½ ft", least: 9.5 in, most: 11.5 in, faces: clear, ledger: ['fujiwara-bizen#39']}
+    height: {status: scaled, page: p.101, figure: Fig 4-55, against: [dogi.width, dogi-door.width], reason: drawn 8–16½ in on
+        the page's scales, least: 8 in, most: 16.5 in, faces: clear, ledger: ['fujiwara-bizen#40']}
+    count: {status: printed, page: p.103, printed: the fire-mouth air duct, value: 1, ledger: [fujiwara-bizen#242]}
+    z_point: {src: f455, drawn: drawn on the base line, value: foot, ledger: [fujiwara-bizen#238]}
+    z: {from: dogi-floor, source: {src: f455, drawn: "the duct drawn on the dogi's base line, at its floor", ledger: [fujiwara-bizen#266]}}
+    states:
+    - when: {stage: chambers}
+      open: {not_given: {kind: not-printed, says: 'the book gives no share for this state: each state is reported, by
+          the owner''s instruction (the run note mouth-states, R4-6)'}, ledger: ['fujiwara-bizen#44']}
+    field_sources: {"joins": {"status": "printed", "page": "p.103", "printed": "The stoking of the fire-mouth air duct is a very simple procedure.", "ledger": ["fujiwara-bizen#332"]}}
+  mempo-ana-dogi:
+    says: two squares in the dogi's side, labelled MEMPO and ANA, the second near the himitsu
+    source: {status: printed, page: p.101, figure: Fig 4-55, printed: MEMPO; ANA, ledger: [fujiwara-bizen#46]}
+    kind: opening
+    role:
+      readings:
+      - {id: p104, status: printed, page: p.104, printed: 'the spyhole, or mempo ana', reason: "p.104's naming, printed of the
+          first chamber's mempo ana, read for the dogi's two squares Fig 4-55 labels MEMPO ANA (B4-37)", value: spy-hole,
+        ledger: ['fujiwara-bizen#46']}
+      - {id: labelled-apart, not_given: {kind: not-printed, says: "Fig 4-55 labels the dogi's SPY HOLE circles apart from
+              these squares, and p.104 names only the first chamber's mempo ana: what the dogi's are for isn't given
+              (B4-37)"}, ledger: ['fujiwara-bizen#197']}
+      question: mempo-ana
+    in: {part: dogi, face: right, source: {src: f455, drawn: "drawn in the side elevation, on the kiln's right", ledger: ['fujiwara-bizen#305']}}
+    joins: [outside, dogi]
+    shape: {src: f455, drawn: drawn square, value: rectangle, ledger: [fujiwara-bizen#243]}
+    width: {not_given: {kind: drawn-unsized, says: 'mempo ana dogi''s width is drawn without dimensions'}, ledger: ['fujiwara-bizen#48']}
+    height: {not_given: {kind: drawn-unsized, says: 'mempo ana dogi''s height is drawn without dimensions'}, ledger: ['fujiwara-bizen#48']}
+    count: {src: f455, drawn: two squares drawn, value: 2, ledger: ['fujiwara-bizen#45']}
+    x: {not_given: {kind: not-scalable, says: 'drawn along the dogi''s side, the ANA square near the himitsu; mempo ana dogi''s x position can''t be scaled reliably from the drawing'}, source: {src: f455, drawn: "drawn along the dogi's side, the ANA square near the
+          himitsu"}}
+    field_sources: {"joins": {"status": "printed", "page": "p.101", "figure": "Fig 4-55", "printed": "MEMPO; ANA", "ledger": ["fujiwara-bizen#333"]}}
+  spy-holes-low:
+    says: two round spy holes low by the ground line, under the dogi's squares
+    source: {src: f455, drawn: "two small circles by the ground line under the dogi's squares", ledger: [fujiwara-bizen#47]}
+    kind: opening
+    role: {status: printed, page: p.101, figure: Fig 4-55, printed: SPY HOLE, value: spy-hole, ledger: [fujiwara-bizen#244]}
+    in: {part: dogi, face: right, source: {src: f455, drawn: "drawn in the side elevation, the right side", ledger: ['fujiwara-bizen#306']}}
+    joins: [outside, dogi]
+    shape: {src: f455, drawn: drawn round, value: circle, ledger: [fujiwara-bizen#245]}
+    diameter: {not_given: {kind: drawn-unsized, says: 'spy holes low''s diameter is drawn without dimensions'}, ledger: ['fujiwara-bizen#48']}
+    height: {not_given: {kind: drawn-unsized, says: drawn round and unsized}}
+    count: {src: f455, drawn: two circles drawn, value: 2, ledger: ['fujiwara-bizen#47']}
+    x: {not_given: {kind: not-scalable, says: 'drawn low in the dogi''s side by the ground line; spy holes low''s x position can''t be scaled reliably from the drawing'}, source: {src: f455, drawn: "drawn low in the dogi's side by the ground line"}}
+    states:
+    - when: {event: finished}
+      open: {status: printed, page: p.105, printed: 'all spy [hole]s and dampers are tightly closed', value: 0 %, ledger: [fujiwara-bizen#127]}
+    field_sources: {"joins": {"src": "f455", "drawn": "two small circles by the ground line under the dogi's squares", "ledger": ["fujiwara-bizen#334"]}}
+  spy-himitsu:
+    says: "a spy hole drawn on the himitsu: the front elevation's two shapes at the sides labelled HIMITSU, not identified or sized"
+    source: {src: f455, drawn: the front elevation's two shapes at the sides labelled HIMITSU, ledger: [fujiwara-bizen#159]}
+    kind: opening
+    role: {src: f455, drawn: "shapes drawn on the himitsu, read as its spy holes", value: spy-hole, ledger: ['fujiwara-bizen#159']}
+    in:
+      part: himitsu
+      face: {not_given: {kind: not-scalable, candidates: [left, right], says: "drawn at both sides of the front elevation"}}
+      source: {src: f455, drawn: the front elevation's HIMITSU labels at its sides, ledger: ['fujiwara-bizen#307']}
+    joins: [outside, himitsu]
+    shape: {not_given: {kind: not-scalable, says: drawn as small slanted shapes}}
+    width: {not_given: {kind: drawn-unsized, says: 'spy himitsu''s width is drawn without dimensions'}}
+    height: {not_given: {kind: drawn-unsized, says: 'spy himitsu''s height is drawn without dimensions'}}
+    count: {not_given: {kind: not-scalable, says: 'two shapes drawn, one at each side; not identified'}}
+    x: {not_given: {kind: not-scalable, says: 'the front elevation doesn''t place it along the kiln; spy himitsu''s x position can''t be scaled reliably from the drawing'}, source: {src: f455, drawn: "the front elevation doesn't place it along the
+          kiln"}}
+    field_sources: {"joins": {"src": "f455", "drawn": "the front elevation's two shapes at the sides labelled HIMITSU", "ledger": ["fujiwara-bizen#335"]}}
+firing:
+  draft:
+    named: Cross-draft kilns (the chapter's running head)
+    kinds: [cross, climbing]
+    source: {status: printed, page: 'pp.99–103', printed: Cross-draft kilns, reason: "the chapter's running head on pp.99,
+        101 and 103; p.100: 'a fast cross-draft rate' through the himitsu; p.101: a rise of 5 in in 12 between each chamber",
+      ledger: ['fujiwara-bizen#190', 'fujiwara-bizen#191']}
+  atmosphere: {not_given: {kind: not-printed, says: "the first chamber usually at a middle-fire atmosphere, halfway between
+        oxidation and reduction, damped for reduction if wanted; the kedo kept oxidising (p.104)"}}
+  time: {status: printed, page: p.103, printed: The total kiln firing takes exactly seven days, value: 7 d, ledger: ['fujiwara-bizen#181']}
+  stages:
+    air-duct-stage:
+      brings_up: [dogi]
+      fires: [dogi]
+      stoked_through: [air-duct]
+      duration: {status: printed, page: p.103, printed: 'The first phase, which lasts two and a half days, is [s]toking the
+          fire-mouth air duct.', value: 2.5 d, ledger: ['fujiwara-bizen#182']}
+      says: the pre-heating, a small fire built half in the air duct and half out, its embers pushed into the fire mouth
+      source: {status: printed, page: p.103, printed: 'This phase may be called the pre-heating period, since none of the ware
+          is bisqued.', ledger: ['fujiwara-bizen#308']}
+    fire-mouth:
+      after: air-duct-stage
+      brings_up: [dogi, himitsu]
+      fires: [dogi]
+      stoked_through: [fire-hole]
+      duration: {status: printed, page: p.103, printed: 'The second phase is stoking the fire mouth [fr]om the fire hole; this
+          lasts four days.', value: 4 d, ledger: ['fujiwara-bizen#183']}
+      says: split logs pushed in diagonally along the fire mouth's inside curve on both sides; the himitsu isn't stoked
+      source: {status: printed, page: p.104, printed: 'The himitsu is not stoked, but relies totally on the firing of the fire
+          mouth for its effects and temperature.', ledger: ['fujiwara-bizen#309']}
+    chambers:
+      after: fire-mouth
+      brings_up: [chamber-1, kedo]
+      fires: [himichi, kedo]
+      stoked_through: [takiguchi-1, takiguchi-kedo]
+      duration: {status: printed, page: p.103, printed: 'The last phase, lasting 12 hours, is [s]toking the chambers.', value: 12
+          h, ledger: ['fujiwara-bizen#184']}
+      says: the first chamber stoked through its takiguchi; the kedo only if the fire colour and the cones call for it
+      source: {status: printed, page: 'pp.103–104', printed: 'The total kiln firing takes exactly seven days, and is divided
+          into three [main] firing phases.', ledger: ['fujiwara-bizen#185']}
+  events:
+    finished:
+      says: the desired temperature reached in the last chamber; every spy hole and damper tightly closed
+      source: {status: printed, page: p.105, printed: 'When the desired temperature is reached in the last chamber, all spy
+          [hole]s and dampers are tightly closed.', ledger: ['fujiwara-bizen#310']}
+  targets:
+    dogi: {zone: dogi, cone: {not_given: {kind: not-printed, says: "no cone or temperature is printed for the fire mouth"},
+        ledger: ['fujiwara-bizen#188']}}
+    chamber-1: {zone: chamber-1, cone: {not_given: {kind: not-printed, says: "no cone or temperature printed: finished by
+            fire colour and the saggar cones seen through the spy hole (p.104); no other kiln's cone is borrowed (A6)"},
+        ledger: ['fujiwara-bizen#188', 'fujiwara-bizen#189']}}
+    kedo: {zone: kedo, cone: {not_given: {kind: not-printed, says: "the kedo, stoked only if the fire colour and the saggar
+            cones call for it, has no printed cone"}, ledger: ['fujiwara-bizen#188']}}
+  settings:
+    dogi:
+      chamber: dogi
+      says: {status: printed, page: 'pp.99, 102', printed: 'It is stacked on the three step levels with posts and shelves that
+          reach across the width and to the top of the chamber (Fig. 4-57). ... The stepped portion of the fire mouth is
+          actually made of shelves that stretch across the width of the fire mouth on which pots are stacked.', value: 'stacked
+          on three step levels, the steps shelves set across the width on the floor, with posts and shelves to the top; the
+          first step''s stacking the most pieces, fewer each step up the incline of the floor to the himitsu flue', ledger: [fujiwara-bizen#246]}
+      channels: {status: printed, page: p.102, printed: 'Under each step''s stacking, there are small air spaces 3 x 5in. (7.5
+          x 12.5cm) across the floor.', value: small air spaces across the floor under each step's stacking, ledger: [fujiwara-bizen#247]}
+      clearances:
+        top: {status: printed, page: p.102, printed: There is also a 15cm (6in.) space between the top setter and the chamber
+            roof, value: 6 in, ledger: ['fujiwara-bizen#85']}
+    himitsu:
+      chamber: himitsu
+      says: {status: printed, page: 'pp.102–103', printed: 'The himitsu is stacked by laying the pots on the ground and upon
+          one another (Fig. 4-58). This small chamber is stacked until the level of the pots reaches the middle of the himitsu
+          entrance and exit flue-hole levels.', value: 'pots laid on the ground and upon one another to the middle of the flue
+          holes'' levels; loaded before the fire mouth and the first chamber are stacked', ledger: ['fujiwara-bizen#69']}
+    chamber-1:
+      chamber: chamber-1
+      says: {status: printed, page: p.103, printed: 'chamber is also stacked by using posts and shelves that run [the] width
+          of the chamber', value: 'posts and shelves across the width, the highest within 6 in of the top; draft spaces under
+          the first shelf for an under-draft; the 9–10 in himichi in front of the stacking', ledger: [fujiwara-bizen#248]}
+      clearances:
+        top: {status: printed, page: p.103, printed: the highest within 6in. (15cm) of the top, value: 6 in, ledger: ['fujiwara-bizen#84']}
+    kedo:
+      chamber: kedo
+      says: {status: printed, page: p.103, printed: 'The piling of pots fills about two thirds of the chamber.', value: 'no
+          shelves: pots laid upon one another on the floor, filling about two thirds of the chamber, space left in front of
+          them for stoking', ledger: [fujiwara-bizen#249]}
+      fill: {status: printed, page: p.103, printed: fills about two thirds of the chamber, approx: true, value: 66.7 %, ledger: [
+          'fujiwara-bizen#89']}
+  fuel:
+    air-duct:
+      fuel: air-duct-wood
+      stage: air-duct-stage
+      rate: {status: printed, page: p.103, printed: 'As it burns to embers, more sticks ... are [a]dded. When the embers become
+          sufficiently large, they are pushed into the fire mouth and more wood is added to the original embers.', value: 'sticks
+          added as the fire burns to embers, the embers pushed into the fire mouth', ledger: [fujiwara-bizen#250]}
+    fire-mouth:
+      fuel: fire-mouth-wood
+      stage: fire-mouth
+      rate: {status: printed, page: p.103, printed: 'When they have burned down completely, the process is repeated.', value: the
+          fire mouth loaded full and reloaded when burned down, ledger: [fujiwara-bizen#251]}
+    chambers:
+      fuel: chamber-wood
+      stage: chambers
+      rate: {status: printed, page: p.104, printed: 'The fire is allowed to burn down and is then rebuilt.', value: 'thrown in
+          liberally, let burn down and rebuilt until the finishing temperature', ledger: [fujiwara-bizen#252]}
+  observations:
+    soak:
+      about: [chamber-1, kedo]
+      when: {at: 6.5 d, field_sources: {at: {status: printed, page: p.104, printed: at the end of six and a half days,
+            ledger: ['fujiwara-bizen#186']}}}
+      says: {status: printed, page: p.104, printed: 'When the proper temperature is reached at the end of six and a half days,
+          a soaking fire is maintained to finish off the first and kedo chambers.', value: a soaking fire keeps the first and
+          kedo chambers at temperature to finish them, ledger: [fujiwara-bizen#253]}
+    cooling:
+      about: [damper, spy-1, spy-kedo]
+      says: {status: printed, page: p.105, printed: The kiln cools very slowly, value: the kiln cools very slowly with every spy
+          hole and damper closed, ledger: [fujiwara-bizen#254]}
+    himitsu-draft:
+      about: [himitsu, entrance-flues, exit-flues-himitsu]
+      says: {status: printed, page: p.100, printed: 'It is very good for intense flame and ash flashing, due to the small flues
+          and chamber size, which forces the fire to pass through the ware at a fast cross-draft rate.', value: very good for
+          intense flame and ash flashing ... at a fast cross-draft rate, ledger: ['fujiwara-bizen#61']}
+    dogi-draft:
+      about: [dogi]
+      says: {status: printed, page: p.102, printed: 'Because of the tapering effect of the back of the chamber and the small
+          himitsu flue holes, the draft is forced to move down and through the ware from the top, in order to enter the
+          himitsu flue holes.', value: the draft forced down through the dogi's ware to the himitsu flue holes, ledger: [fujiwara-bizen#255]}
+    chimney:
+      about: [chimney, damper]
+      says: {status: printed, page: 'pp.101–102', printed: 'The main function of the chimney is to create a greater pull at the
+          start of the firing in the fire mouth and to slow down the overall draft rate later in the firing.', value: the
+          chimney pulls hard at the start and slows the draft later, ledger: [fujiwara-bizen#256]}
+    tight-walls:
+      about: [dogi, chamber-1, kedo]
+      says: {status: printed, page: p.100, printed: are tightly constructed with no vapor holes, value: tightly constructed with
+          no vapor holes, ledger: ['fujiwara-bizen#98']}
+    soaking-walls:
+      about: [chamber-1, kedo]
+      says: {status: printed, page: p.100, printed: 'The thick, tight construction reduces heat loss and makes for more intense
+          soaking over a gradual temperature rise with minimum fuel consumption.', value: the thick tight walls keep the heat
+          in for a slow soaking rise on little fuel, ledger: [fujiwara-bizen#257]}
+    expansion:
+      about: [chamber-1, kedo]
+      says: {status: printed, page: p.100, printed: Kiln expansion and contraction are accommodated by an unusually long and
+          gradual firing and cooling cycle., value: 'expansion and contraction are taken by the long, gradual firing and cooling',
+        ledger: ['fujiwara-bizen#107']}
+    atmosphere:
+      about: [chamber-1, kedo]
+      says: {status: printed, page: p.104, printed: This chamber is usually fired at a middle-fire atmosphere (halfway between
+          oxidation and reduction)., value: 'the first chamber fired at a middle-fire atmosphere, damped and stoked for a
+          continuous flame from the spy hole if reduction is wanted; the kedo kept oxidising', ledger: [fujiwara-bizen#258]}
+    aims:
+      about: [dogi, chamber-1, kedo]
+      says: {status: printed, page: p.99, printed: 'a large chamber area to allow direct fire flashing; low chamber draft, allowing
+          for the maximum amount of wood-ash deposit; variation in the chamber design to give atmosphere variation', value: a
+          deliberately low chamber draft for the most ash; a large chamber area for direct flashing; varied chambers for varied
+          atmosphere, ledger: ['fujiwara-bizen#192']}
+    evenness:
+      about: [dogi]
+      says: {src: dogi-chamber, value: 'the firebox (dogi) is very large and holds ware, and the long firing evens things out',
+        ledger: ['fujiwara-bizen#193']}
+    saggar-cones:
+      about: [spy-1, spy-kedo]
+      says: {status: printed, page: p.104, printed: 'To determine the temperature, there are spy holes at the top and bottom,
+          and on the side at the rear of the chamber, to view saggar cones.', value: 'there are spy holes at the top and bottom,
+          and on the side at the rear of the chamber, to view saggar cones', ledger: ['fujiwara-bizen#160']}
+  run_notes:
+    mouth-states:
+      says: report the result for each state of the fire mouth, open, partly open and closed, where the
+        book is silent; don't pick one (the owner's instruction for the run, not a design value)
+      about: [air-duct]
+      source: {status: owner, owner: mouth-states, ledger: ['fujiwara-bizen#311']}
+questions:
+  dogi-length: {ask: "Fig 4-53 (p.100): the printed 8' runs from the dogi's front wall's outer face to a solid line through
+      the dogi/himitsu wall's piers, 4–6 in behind the dashed line where the piers begin. Is the dogi's back face the solid
+      line (inside about 87 in) or the dashed line (about 81 in)?", read: zoom 8, chooses: [dogi.length#solid-line, dogi.length#dashed-line],
+    meanwhile: 'the solid line, 87 in inside, the wall 12 in', record: the owner's copy, findings: [g2-12]}
+  himitsu-flues: {ask: 'Figs 4-52 and 4-53 (p.100): p.100 prints the flue holes from the himitsu into the first chamber as
+      "average size 6 x 9in.". Do they stand 9 in tall and 6 in across, as Fig 4-52''s section draws the exit flue about
+      8–9 in tall on its 2'', or 9 in across and 6 in tall, as Fig 4-53''s plan draws the five 8–13½ in wide?', chooses: [
+      exit-flues-himitsu.width#text, exit-flues-himitsu.width#plan], meanwhile: 'none taken: an open conflict (g2-10)',
+    record: oq-103, findings: [g2-10]}
+  himitsu-levels: {ask: "p.100 says 'there is no rise in the entrance and exit flue levels'; Fig 4-52 draws the exit flue's
+      foot on the first chamber's floor line about 8–10 in above the himitsu's floor and its entrance flue (B4-32). Which is
+      the kiln's?", read: 'Fig 4-52, read blind (B4-32)', chooses: [himitsu-floor.at.by#text, himitsu-floor.at.by#fig-4-52],
+    meanwhile: "the text's: the himitsu's floor and both flues at the first chamber's floor", record: "the book disagrees
+      with itself: the owner's copy"}
+  himitsu-length: {ask: "Fig 4-53's plan prints the himitsu 11\" along the kiln; Fig 4-52's section prints 14\" level with
+      the exit flue's top and 10\" at about its middle, between the same two faces (pr-7). At what height is the plan's
+      11\"?", meanwhile: "the plan's 11 in, the section's 14 and 10 in as its variation with height", record: the owner's copy}
+  kedo-floor: {ask: "Fig 4-55 draws the kedo door's sill about 13–14 in over the first chamber's, the two crowns level within
+      about 1½ in; p.101's 5 in in 12 between each chamber, taken up over the first chamber and the wall, gives about 27 in.
+      Which is the kedo's floor?", chooses: [floor-kedo.at.by#drawn, floor-kedo.at.by#climb], meanwhile: "the drawn 13–14 in,
+      on g2-15's sills", record: the owner's copy, findings: [g2-15]}
+  chimney-datum: {ask: "p.101 prints the chimney 25 ft, about three times the kiln's whole rise, with no datum. Is it
+      measured from the first chamber's floor, from the chimney's own foot at the kedo's level, or, as Fig 3-15 (p.81)
+      measures a chimney, from the ground line at the kiln's foot?", chooses: [chimney.z_top.by#first-floor, chimney.z_top.by#kiln-foot,
+      chimney.z_top.by#stack-foot], meanwhile: "the first chamber's floor (g2-17)", record: "the owner (the book prints no
+      datum)", findings: [g2-17]}
+  mempo-ana: {ask: "p.104 calls the first chamber's spy hole 'the spyhole, or mempo ana'; Fig 4-55 labels the dogi's MEMPO
+      ANA squares apart from its SPY HOLE circles. Are the dogi's mempo ana spy holes, or something else (and what)?", chooses: [
+      mempo-ana-dogi.role#p104, mempo-ana-dogi.role#labelled-apart], meanwhile: 'none taken (B4-37)', record: oq-138}
+  draft-flue-length: {ask: "p.100 prints a 24 in draft flue holding the himitsu; Fig 4-53's plan prints 12\" from the solid
+      line to the wall's himitsu face and 11\" across the himitsu, 23 in. Which is the flue's length?", chooses: [draft-flue.length#plan,
+      draft-flue.length#text], meanwhile: "the plan's 23 in, which the himitsu and the wall before it are placed by", record: the
+      book disagrees with itself}
+  kedo-flues: {ask: "p.101 prints the kedo's exit flues 6 x 10 in, the 10 in their height; Fig 4-53's plan draws the five about
+      9–10 in across. Which runs across?", chooses: [exit-flues-kedo.width#text, exit-flues-kedo.width#plan], meanwhile: the text's
+      6 in across, record: the book disagrees with itself, findings: [g2-8]}
+gaps:
+- {what: the wood per firing, kind: not-printed, source: {status: printed, page: 'pp.103–105', printed: 'The total kiln firing
+      takes exactly seven days', reason: "the firing is told stage by stage, its wood by size only", ledger: ['fujiwara-bizen#177']}}
+- {what: the ware load, kind: not-printed, says: "no mass of ware or setting is printed; the settings are in words", source: {
+    status: printed, page: 'pp.102–103', printed: 'STACKING OF A BIZEN KILN', ledger: ['fujiwara-bizen#178', 'fujiwara-bizen#179',
+      'fujiwara-bizen#180']}}
+- {what: a grate in the dogi, kind: none-drawn, says: "the dogi is fired on its floor, the air duct at the floor: no grate is
+    drawn", source: {status: drawing, page: p.101, figure: Fig 4-55, drawn: "the front elevation draws the air duct on the
+      dogi's base line and no grate", ledger: ['fujiwara-bizen#43']}}
+not_modelled:
+- fact: the slope 22.6°, the arctangent of the printed 5 in in 12
+  why: the design holds the climb as its printed ratio, 5:12; the angle is worked from it wherever it is needed
+  limit: none
+  source: {status: printed, page: p.101, printed: '5in. (12.5cm) for [ev]ery 12in. (30.5cm)', ledger: ['fujiwara-bizen#11']}
+- fact: "the dogi's arch as drawn about 0.65 of its span high (Fig 4-55's front elevation), against 0.9 by the printed 9' on
+    the 10'"
+  why: "the roof's height is its printed crown, with the crown as drawn beside it; the drawn proportion is a second reading of
+    the arch's shape, whose curve the book doesn't name (g2-14)"
+  limit: none
+  source: {src: s455, reason: 137 pt high on a 206–214 pt span (g2-14), ledger: ['fujiwara-bizen#24']}
+- fact: the bricking between the fire hole and the air duct, 6–13 in on the page's four scales (g2-19)
+  why: "a distance between two openings in the door's bricking: the air duct's height and the fire hole's foot, both held, give
+    it"
+  limit: none
+  source: {status: scaled, page: p.101, figure: Fig 4-55, against: [dogi.width, dogi-door.width], spread: the page's four
+      scales (g2-19), ledger: ['fujiwara-bizen#37']}
+- fact: the air duct's area, 75–189 in² (9½–11½ × 8–16½ in)
+  why: worked from its two scaled sizes, which the design holds; an opening's area field holds a printed area
+  limit: none
+  source: {status: scaled, page: p.101, figure: Fig 4-55, against: [dogi.width, dogi-door.width], reason: its width by its
+      height, ledger: ['fujiwara-bizen#41']}
+- fact: "each chamber's arch span: the first chamber's 54 in and the kedo's 34 in, their printed lengths"
+  why: "a vault spanning along springs across its chamber's length, which the design holds; no field holds the span apart"
+  limit: none
+  source: {status: printed, page: p.100, figure: Fig 4-53, printed: 4'6" and 2'10", ledger: ['fujiwara-bizen#75', 'fujiwara-bizen#93']}
+- fact: the dogi stacked on three step levels (p.102)
+  why: "the steps are shelves stretched across the fire mouth's width (p.102), with posts and shelves above them to the top:
+    three counts the steps, not the setting's layers of shelves, and a setting's shelves have no field for steps; the count
+    stands in the setting's words"
+  limit: format
+  probe: firing.Shelves counts layers of shelves (layers), not steps
+  source: {status: printed, page: p.102, printed: It is stacked on the three step levels, ledger: ['fujiwara-bizen#86']}
+- fact: the air spaces under each step's stacking in the dogi, 3 x 5 in across the floor (p.102)
+  why: "a setting's channels are words: their sizes have no field"
+  limit: format
+  probe: firing.Setting.channels is Sourced[str]
+  source: {status: printed, page: p.102, printed: small air spaces 3 x 5in. (7.5 x 12.5cm) across the floor, ledger: ['fujiwara-bizen#87',
+      'fujiwara-bizen#88']}
+- fact: "the walls taken at 11½ in, the middle of p.100's 10–13 in (the record's single number)"
+  why: "the printed band stands as the walls' thickness; a reader that needs one number takes its middle by its own recorded
+    rule, and a middle is no basis of its own (A1)"
+  limit: none
+  source: {src: walls, ledger: ['fujiwara-bizen#100']}
+- fact: "the drawn widths of the six flues out of the first chamber: the middle four 5–6 in, the two against the side walls
+    7–8½ in (Fig 4-53 on the 10')"
+  why: "g2-9 enters one width, the text's 6 in, the drawn widths in words; they are members that differ, kept here beside it"
+  limit: none
+  source: {src: s453, ledger: ['fujiwara-bizen#111', 'fujiwara-bizen#112']}
+- fact: "the 25 ft's datum read two ways: the first chamber's floor meanwhile (g2-17) and the kiln's foot, as Fig 3-15
+    measures"
+  why: "each is a reading's datum (its from), a name with no source of its own; the readings of the chimney's top hold them, so
+    the rows are cited here"
+  limit: format
+  probe: values.Reading.from_ is a str
+  source: {status: printed, page: p.101, printed: or 25ft (7.6m), findings: [g2-17], ledger: ['fujiwara-bizen#122', 'fujiwara-bizen#123']}
+- fact: the chambers stoked until a 12 in flame comes out of the mempo ana, let burn down and rebuilt (p.104)
+  why: "a stoking's end by a flame's length: a stage ends by an event, a cone or a temperature, and a flame's length is none
+    of them"
+  limit: format
+  probe: firing.Until takes an event, a cone or a temperature
+  source: {status: printed, page: p.104, printed: until a 12in. (30.5cm) flame is coming out of the spyhole, ledger: ['fujiwara-bizen#169']}
+- fact: "the wood's moisture as fired (9.7–25 %, wet basis), its net heating value oven-dry (17.5–19.88 MJ/kg), and its carbon,
+    hydrogen, oxygen and ash on the dry basis"
+  why: "research values, not the book's: properties nobody states come from a fuel library entry, cited, never copied into the
+    design (B1); no library entry for this wood is cited yet"
+  limit: none
+  source: {status: assumed, rule: {key: fuel-research, meets: 'the wood burned is pine at its regional moisture; the values are the research''s ranges for it', on: [air-duct-wood, fire-mouth-wood, chamber-wood]}, ledger: ['fujiwara-bizen#171', 'fujiwara-bizen#172', 'fujiwara-bizen#173',
+      'fujiwara-bizen#174', 'fujiwara-bizen#175', 'fujiwara-bizen#176']}
+- fact: the kiln cooling about three days with every spy hole and damper closed (p.105)
+  why: "the cooling isn't a stage of the seven days' firing; its three days stand in the observation's words"
+  limit: none
+  source: {status: printed, page: p.105, printed: 'The kiln cools very slowly [ab]out three days.', ledger: ['fujiwara-bizen#187']}
+- fact: "the ware lost, about 50 % with the artist's own clay and 20 % with commercial Bizen clay (p.99); the clay body and the
+    decorative techniques (Figs 4-60, 4-61)"
+  why: the ware, not the kiln
+  limit: none
+  source: {status: printed, page: p.99, printed: 'the normal loss of ware due to these [faults] averages 50%. ... a smaller loss
+      (20%)', ledger: ['fujiwara-bizen#194', 'fujiwara-bizen#195']}
+- fact: "the dogi is stoked through its front: the air duct for the first 2½ days, then the fire hole (p.103)"
+  why: "a chamber that holds the fire has no stoking faces (a firebox's field); its fire hole and air duct are openings in its
+    door, the stages naming what each stage stokes through"
+  limit: format
+  probe: parts.Chamber has no stoking
+  source: {status: printed, page: p.103, printed: 'The first phase ... is [s]toking the fire-mouth air duct.', ledger: ['fujiwara-bizen#312']}

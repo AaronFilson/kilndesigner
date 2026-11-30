@@ -1,0 +1,426 @@
+# The original anagama, a hole kiln dug into a clay bank, a type (Olsen, The Kiln Book, 4th ed., pp.83–84,
+# Figs 4-3 to 4-5), in the design format of ADR 0018, revision 4. Entered in Phase 4 (2026-11-24) from its
+# fact ledger, ledgers/c1/anagama-hole.tsv, each value citing its row; with decisions.yaml (g2-36, g2-37,
+# g2-adv-6) and conflicts.yaml (the width, open, oq-65). The printed words are quoted from the page
+# images. Comments are pointers only; the record is the data.
+schema: 2
+name: The original anagama
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.83–84
+  figures: [Fig 4-3, Fig 4-4A, Fig 4-4B, Fig 4-5, Fig 4-1]
+  kiln: anagama-hole
+  is: type
+  built: {status: printed, page: p.84, figure: Fig 4-5, printed: 'Fig. 4-5: Drawing of the anagama.', value: 'a type:
+      the original anagama', ledger: ['anagama-hole#1']}
+frame:
+  origin: On the tube's centre line (y = 0), at the chamber's front just inside the entrance (x = 0), at its floor
+    there (z = 0).
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor-front}
+  front: 'The ENTRANCE & FIREBOX at the tube''s low end; the tube climbs the bank to the flue at its back, which
+    rises to the hill''s surface (Fig 4-5).'
+  front_is: firing-end
+climb: {status: printed, page: p.84, figure: Fig 4-5, printed: SLOPE ANGLE 25, reason: 'read as degrees', value: 25
+    degree, ledger: ['anagama-hole#5']}
+sources:
+  p83-bank:
+    status: printed
+    page: 'pp.83–84'
+    printed: 'Utilizing the banks and hills of clay, they hollowed out holes large enough for a man to crawl into (Figs
+      4-3 and 4-4). The main cavity was widened and then tapered back into a chimney flue leading up to the surface
+      (Fig. 4-5). After the hole and cavity were hollowed out, the firebox, floor, and walls were shaped in the clay
+      and allowed to dry. A small fire of increasing intensity was built in the entrance or firebox and allowed to
+      burn for weeks until the inside[s] were bisqued.'
+  f45:
+    status: drawing
+    page: p.84
+    figure: Fig 4-5
+    drawn: 'the side sketch: the tube dug under the HILL LINE, the ENTRANCE & FIREBOX at its low end, the 9-12'' along
+      its floor, the dashed teardrop section with its 3½'' and 5¼'', the flue rising at the back to the hill''s
+      surface, GROUND CLAY BISQUE, SLOPE ANGLE 25'
+  label-45:
+    status: printed
+    page: p.84
+    figure: Fig 4-5
+    printed: ENTRANCE & FIREBOX 2' X 2'
+  silent:
+    status: inferred
+    page: pp.83–84
+    evidence: [p83-bank, f45]
+    reason: pp.83–84 and Fig 4-5 give the type's tube, its firebox and flue and how it was made, nothing more
+  p83-hole:
+    status: printed
+    page: p.83
+    printed: developed similar cross-draft kilns known as bank or hole kilns
+  photos:
+    status: drawing
+    page: p.84
+    figure: Figs 4-4A, 4-4B
+    drawn: 'Fig 4-4A "Looking into the anagama chimney": a dark roughly round hole in the ground; Fig 4-4B "Inside the
+      anagama, looking out through the chimney": a large round bright opening'
+rules:
+  masonry-fired:
+    page: masonry-materials.md §4a.7
+    words: 'Conductivity of the fired face: yes, as dense fireclay brick [...] So the defensible statement is "about a
+      porous dense fireclay brick".'
+    condition: a clay body fired in a kiln, at its fired face
+  fuel-research:
+    page: 'kiln-fuels.md §5'
+    words: 'A wood no source names takes "either": the two classes'' interquartile ranges joined. [...] The moisture:
+      from the driest month''s outdoor EMC at the nearest station of [S1] [...], to 25 %, firewood "stored several
+      years" ([F2] Table 12) [...] With no place printed, from FAO UBET''s 12 % air-dried.'
+    condition: 'a kiln''s wood as fired: its class by the wood the book or a source for its place names, else either
+      class; its moisture by its place''s driest month, or from 12 % where no place is printed'
+answers:
+  low-end: {record: the owner's answers of 2026-11-27 (P5-c1b-02), date: 2026-11-27, words: 'Tube''s low end, 2×2
+      opening'}
+  flue-arrow: {record: the owner's answers of 2026-11-27 (P5-c1b-07), date: 2026-11-27, words: 1 1/2' (read in the printed
+      copy)}
+datums:
+  floor-front:
+    axis: z
+    is: the tube's floor at its front, just inside the entrance
+    at: origin
+    source: {src: f45, drawn: 'the floor line rising from the entrance up the bank', ledger: ['anagama-hole#90']}
+parts:
+  chamber:
+    says: the tube dug into the clay bank, 9 to 12 ft along its floor, widened and tapered back into the flue
+    source: {src: p83-bank, ledger: ['anagama-hole#91']}
+    kind: chamber
+    plan: {not_given: {kind: drawn-unsized, says: 'a cavity widened and tapered back into a chimney flue (p.83): drawn
+          in side view, its plan not drawn'}}
+    length: {status: printed, page: p.84, figure: Fig 4-5, printed: 9-12', least: 9 ft, most: 12 ft, basis: printed-range,
+      faces: inside, measured: along-slope, findings: [g2-adv-6], ledger: ['anagama-hole#7']}
+    width:
+      readings:
+      - {id: five-quarter, status: printed, page: p.84, figure: Fig 4-5, printed: 5¼', reason: 'the section''s widest span,
+          drawn about a third of the way up the 3½''; the outline closes to about half to two thirds of it at the floor',
+        findings: [g2-36], faces: inside, value: 63 in, ledger: ['anagama-hole#10']}
+      - {id: five-half, status: printed, page: p.84, figure: Fig 4-5, printed: 5½', reason: 'the cross-section''s arrow read
+          5½'' by a blind reader, in a note; the widest span, as the 5¼''', findings: [g2-adv-6], faces: inside, value: 66
+          in, ledger: ['anagama-hole#11']}
+      question: width
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor:
+          z: floor-front
+          z_end:
+            from: floor-front
+            by:
+              derive: {expr: (b - f) * c, inputs: {b: chamber.back, f: chamber.front, c: climb}}
+              reason: the floor rises at the printed slope over the tube's length along it
+              ledger: ['anagama-hole#56']
+          source: {src: f45, drawn: 'the floor drawn as one slope up the bank, curving at the back into the flue', ledger: ['anagama-hole#92']}
+      surface: {not_given: {kind: not-printed, says: 'chamber''s floor surface material or finish isn''t printed in the text'}}
+      below: {status: inferred, evidence: [p83-bank, f45], reason: 'a hole hollowed out of a clay bank stands on the
+          bank', value: ground, ledger: ['anagama-hole#20']}
+      lining: {not_given: {kind: not-printed, says: 'the floor shaped in the clay and bisqued; its fired depth isn''t
+            printed'}}
+    walls:
+      back:
+        faces: [back]
+        z_from: {from: chamber.floor, at_x: {from: chamber.back, source: {src: f45, drawn: 'the back wall at the tube''s
+                back end', ledger: ['anagama-hole#93']}}, source: {src: f45, drawn: 'the back wall down to the floor, the flue''s back wall', ledger: ['anagama-hole#94']}}
+        z_to: {not_given: {kind: not-printed, says: 'the back wall up to the hill line; chamber''s back wall''s top height (z_to) isn''t printed in the text'}, source: {src: f45, drawn: 'the back wall up to the hill line'}}
+        layers:
+        - material: {status: printed, page: p.84, figure: Fig 4-5, printed: GROUND CLAY BISQUE, value: ground clay bisque,
+            ledger: ['anagama-hole#23']}
+          library: {status: assumed, rule: {key: masonry-fired, meets: 'the walls are the clay bank shaped and bisqued in
+                place by weeks of fire (pp.83–84)', on: [chamber]}, value: fireclay-brick-porous-norton, ledger: ['anagama-hole#24']}
+          thickness:
+            not_given: {kind: not-printed, says: 'the fired skin''s depth isn''t printed; the record''s 9 in rests on
+                p.99''s climbing chamber kiln wall, which a hole kiln dug into a bank isn''t (R4-1)'}
+            ledger: ['anagama-hole#25', 'anagama-hole#26']
+        backing: {by: {status: inferred, evidence: [p83-bank, f45], reason: 'a hole hollowed out of a clay bank
+            has the bank round it', value: hillside, ledger: ['anagama-hole#22']}}
+    holds: {status: printed, page: p.84, printed: the accumulated wood-ash slag dripped onto the pots, value: ware, ledger: [
+        'anagama-hole#76']}
+  roof:
+    says: the tube's roof, a rounded teardrop rising from the floor, the clay bank fired in place
+    source: {src: p83-bank, ledger: ['anagama-hole#95']}
+    kind: roof
+    over: [chamber]
+    form: {src: f45, value: vault, ledger: ['anagama-hole#82']}
+    profile:
+      name: {src: f45, value: teardrop, ledger: ['anagama-hole#15']}
+    spans: {src: f45, value: across, ledger: ['anagama-hole#83']}
+    springings:
+      left:
+        face: left
+        z: {from: chamber.floor, by: {src: f45, value: 0 in, ledger: ['anagama-hole#19']}}
+        source: {src: f45, drawn: 'the teardrop''s left foot on the floor', ledger: ['anagama-hole#96']}
+      right:
+        face: right
+        z: {from: chamber.floor, by: {src: f45, value: 0 in, ledger: ['anagama-hole#19']}}
+        source: {src: f45, drawn: 'the teardrop''s right foot on the floor', ledger: ['anagama-hole#97']}
+    z_crown:
+      from: chamber.floor
+      at_x: {not_given: {kind: not-printed, says: 'the section''s place along the sloping floor isn''t printed'}, source: {
+          src: f45, drawn: 'the dashed section drawn about the tube''s middle'}}
+      by: {status: printed, page: p.84, figure: Fig 4-5, printed: 3½', reading: uncertain, reason: 'the fraction faint',
+        value: 42 in, measured: plumb, ledger: ['anagama-hole#12']}
+    lining:
+      layers:
+      - material: {status: printed, page: p.84, figure: Fig 4-5, printed: GROUND CLAY BISQUE, value: ground clay bisque, ledger: [
+            'anagama-hole#23']}
+        library: {status: assumed, rule: {key: masonry-fired, meets: 'the roof is the clay bank bisqued in place by weeks
+              of fire (pp.83–84)', on: [roof]}, value: fireclay-brick-porous-norton, ledger: ['anagama-hole#24']}
+        thickness:
+          not_given: {kind: not-printed, says: 'the fired skin''s depth isn''t printed (R4-1: the record''s 9 in is p.99''s
+              climbing chamber kiln wall)'}
+          ledger: ['anagama-hole#25', 'anagama-hole#26']
+      backing: {by: {status: inferred, evidence: [p83-bank, f45], reason: 'a hole hollowed out of a clay bank
+            has the bank round it', value: hillside, ledger: ['anagama-hole#22']}}
+  held-by-hill:
+    says: the hill the tube is dug into holds its roof
+    source: {src: p83-bank, ledger: ['anagama-hole#98']}
+    kind: restraint
+    holds: [roof]
+    by: {status: inferred, evidence: [p83-bank, f45], reason: 'a hole hollowed out of a clay bank has the bank over it',
+      value: hillside, ledger: ['anagama-hole#21']}
+  entrance:
+    says: 'the opening at the tube''s low end, where the fire is built: 2 × 2 ft (ENTRANCE & FIREBOX 2'' X 2''), no
+      separate firebox (the owner)'
+    source: {src: label-45, findings: [g2-adv-6], ledger: ['anagama-hole#37']}
+    field_sources:
+      joins: {status: owner, owner: low-end, ledger: ['anagama-hole#104']}
+    kind: opening
+    role: {src: label-45, value: mouth, ledger: ['anagama-hole#80']}
+    in: {part: chamber, face: front, source: {status: owner, owner: low-end, reason: 'the fire is built in the tube''s own
+          low end; the entrance opens into it', ledger: ['anagama-hole#84']}}
+    joins: [outside, chamber]
+    shape: {status: drawing, page: p.84, figure: Fig 4-5, drawn: the entrance drawn as an oval, value: oval, ledger: [
+        'anagama-hole#34']}
+    width:
+      readings:
+      - {id: printed, taken: true, status: owner, owner: low-end, reason: 'the 2'' X 2'' is the entrance''s width by
+          height (the owner, on Fig 4-5''s label)', faces: clear, value: 2 ft, ledger: ['anagama-hole#32']}
+      - {id: drawn, status: scaled, page: p.84, figure: Fig 4-5, against: [chamber.width, roof.z_crown.by, chamber.length],
+        spread: 'the oval''s clear width 253 px at zoom 8 on the 5¼'', the 3½'' and the 9-12''', reason: 'the oval
+          as drawn, about 24 in each way on the section''s own across and plumb scales', faces: clear, least: 19 in, most: 30
+          in, ledger: ['anagama-hole#35']}
+    height:
+      readings:
+      - {id: printed, taken: true, status: owner, owner: low-end, reason: 'the 2'' X 2'' is the entrance''s width by
+          height (the owner, on Fig 4-5''s label)', faces: clear, value: 2 ft, ledger: ['anagama-hole#33']}
+      - {id: drawn, status: scaled, page: p.84, figure: Fig 4-5, against: [chamber.width, roof.z_crown.by, chamber.length],
+        spread: 'the oval''s clear height about 327 px at zoom 8 on the 5¼'', the 3½'' and the 9-12''', reason: 'the oval
+          as drawn, agreeing with the printed 2 ft', faces: clear, least: 22 in, most: 40 in, ledger: ['anagama-hole#36']}
+    count: {src: f45, value: 1, ledger: ['anagama-hole#81']}
+    y: {from: origin, source: {src: f45, drawn: 'the entrance on the centre line', ledger: ['anagama-hole#99']}}
+    z: {not_given: {kind: not-printed, says: 'the entrance at the floor''s low end, its sill not dimensioned; entrance''s z elevation isn''t printed in the text'}, source: {src: f45, drawn: 'the entrance at the floor''s low end, its sill not
+          dimensioned'}}
+    z_point: {not_given: {kind: not-printed, says: 'whether entrance''s z height reads to the centre, sill or head isn''t printed in the text'}}
+    behaviour: {status: inferred, evidence: [f45, p83-bank], reason: 'no door is drawn and the fire was built in the
+        entrance', value: open-while-firing, ledger: ['anagama-hole#39']}
+  chimney:
+    says: the flue up the back to the hill's surface, the tube tapering into it
+    source: {src: p83-bank, findings: [g2-37], ledger: ['anagama-hole#100']}
+    kind: chimney
+    rises_from: chamber
+    stands: {src: f45, value: hill-flue, ledger: ['anagama-hole#42']}
+    x_centre:
+      from: chamber.back
+      by: {derive: {expr: -d / 2, inputs: {d: chimney.sections.foot.depth}}, reason: 'the flue''s back wall the chamber''s
+          back wall', measured: level}
+    y_centre: {not_given: {kind: not-printed, says: 'a side sketch: the flue''s place across isn''t drawn; chimney''s y centre line isn''t printed in the text'}, source: {src: f45, drawn: 'a side sketch: the flue''s place across isn''t
+          drawn'}}
+    z_foot:
+      from: floor-front
+      by: {derive: {expr: (b - f) * c, inputs: {b: chamber.back, f: chamber.front, c: climb}}, reason: 'the flue''s foot on
+          the floor at the tube''s back'}
+    z_top:
+      from: chimney.foot
+      by:
+        readings:
+        - {id: floor-back, taken: true, status: scaled, page: p.84, figure: Fig 4-5, against: [roof.z_crown.by, chamber.length,
+            entrance.height], reason: 'about; from the floor at the back to the hill line', findings: [g2-36], least: 50 in,
+          most: 120 in, ledger: ['anagama-hole#47']}
+        - {id: roof-end, from: roof.crown, status: scaled, page: p.84, figure: Fig 4-5, against: [roof.z_crown.by, chamber.length],
+          reason: 'from the roof band''s back end, where the flue''s front wall springs', findings: [g2-36], least: 40 in,
+          most: 70 in, ledger: ['anagama-hole#50']}
+    sections:
+      foot:
+        z: {from: chimney.foot, source: {src: f45, drawn: 'the flue drawn one width up from its foot', ledger: ['anagama-hole#101']}}
+        shape: {src: photos, reason: 'the chimney''s opening photographed roughly round from above and from inside', value: circle,
+          ledger: ['anagama-hole#85']}
+        width: {same_as: chimney.sections.foot.depth, src: photos, reason: 'the flue''s side across the tube, not drawn in
+            the side sketch: estimated on the photos (the owner''s rule for a part shown only in a photo), the opening
+            roughly round, so about as wide as it is deep', faces: inside, ledger: ['anagama-hole#62']}
+        depth:
+          readings:
+          - {id: printed, taken: true, status: printed, page: p.84, figure: Fig 4-5, printed: 1 1/2', read_by: the owner,
+            read_on: 2026-11-27, reason: 'the size beside the double-headed arrow across the flue just below the hill line,
+              in the gutter of the scan; the arrow runs between the flue''s front and back walls in the side sketch', faces: inside,
+            value: 18 in, ledger: ['anagama-hole#86']}
+          - {id: drawn, status: scaled, page: p.84, figure: Fig 4-5, against: [roof.z_crown.by, chamber.width, chamber.length],
+            reason: '15-25 px on the printed sizes, front to back', faces: inside, least: 4 in, most: 8 in, ledger: ['anagama-hole#59']}
+          - {id: recheck, status: scaled, page: p.84, figure: Fig 4-5, against: [roof.z_crown.by, chamber.width], reason: '25-30
+              px at zoom 4', faces: inside, least: 4 in, most: 5.5 in, ledger: ['anagama-hole#60']}
+    walls:
+      all:
+        faces: [all]
+        z_from: {from: chimney.foot, source: {src: f45, drawn: 'the flue cut in the clay', ledger: ['anagama-hole#102']}}
+        z_to: {not_given: {kind: not-printed, says: 'the flue to the hill''s surface; chimney''s surrounding walls'' top height (z_to) isn''t printed in the text'}, source: {src: f45, drawn: 'the flue to the hill''s surface'}}
+        not_given: {kind: not-printed, says: 'the flue is cut in the clay bank, its walls the bank'}
+  wood:
+    says: the anagama's wood, not named
+    source: {src: p83-bank, ledger: ['anagama-hole#103']}
+    kind: fuel
+    fuel: {status: printed, page: p.84, printed: 'When the anagamas were fired, glaze deposits (wood-ash slag) [formed] on
+        the chamber walls and roof.', value: wood, ledger: ['anagama-hole#3']}
+    burns_in: [chamber]
+    field_sources:
+      burns_in: {status: owner, owner: low-end, ledger: ['anagama-hole#87']}
+    species:
+      not_given: {kind: not-printed, says: 'no wood or place is named'}
+      ledger: ['anagama-hole#4']
+firing:
+  draft:
+    kinds: [cross]
+    source: {src: p83-hole, ledger: ['anagama-hole#41']}
+  atmosphere: {not_given: {kind: not-printed, says: 'the firing atmosphere (oxidation or reduction) isn''t stated in the text'}}
+  time:
+    not_given: {kind: not-printed, says: 'the weeks of fire are the making''s, not a firing''s'}
+    ledger: ['anagama-hole#64']
+  targets:
+    chamber:
+      zone: chamber
+      cone:
+        not_given: {kind: not-printed, says: 'no cone is printed; the Höhr-Grenzhausen kiln''s cone 10 (p.122) is another
+            kiln''s, and the book doesn''t say they are fired alike (A6)'}
+        ledger: ['anagama-hole#63']
+  settings:
+    chamber:
+      chamber: chamber
+      mass:
+        not_given: {kind: not-printed, says: 'the tool works it out from the design''s own chamber; no mass is printed'}
+        ledger: ['anagama-hole#75']
+  observations:
+    slag:
+      about: [chamber, roof]
+      says: {status: printed, page: p.84, printed: glaze deposits (wood-ash slag) formed on the chamber walls and roof,
+        value: 'wood-ash slag on the walls and roof, dripping onto the pots', ledger: ['anagama-hole#88']}
+questions:
+  width:
+    ask: 'Fig 4-5 (p.84): does the cross-section''s width read 5¼'' or 5½'', and is its height''s faint fraction 3½''?'
+    chooses: ['chamber.width#five-quarter', 'chamber.width#five-half']
+    meanwhile: 'none taken: an open conflict'
+    record: oq-65
+    findings: [g2-36, g2-adv-6]
+gaps:
+- what: a grate
+  kind: none-drawn
+  says: the entrance takes the fuel and all the air
+  source: {src: f45, ledger: ['anagama-hole#38']}
+- what: exit flues apart from the flue
+  role: exit-flue
+  kind: none-drawn
+  says: the tube tapers into the flue
+  source: {src: f45, ledger: ['anagama-hole#44']}
+- what: a door
+  role: door
+  kind: none-drawn
+  source: {src: f45, ledger: ['anagama-hole#66']}
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  source: {src: f45, ledger: ['anagama-hole#67']}
+- what: a damper
+  kind: none-drawn
+  source: {src: f45, ledger: ['anagama-hole#68']}
+- what: the wood per firing
+  kind: not-printed
+  source: {src: silent, ledger: ['anagama-hole#65']}
+not_modelled:
+- fact: 'no firebox apart from the tube: the fire is built in the tube''s own low end, the 2'' X 2'' the entrance''s
+    width by height (the owner); the record''s firebox, its 2 ft length, width and height, its place before the tube,
+    its axis and its stoking, leave the design'
+  why: the owner's answer (P5-c1b-02) withdraws the part
+  limit: none
+  source: {status: owner, owner: low-end, ledger: ['anagama-hole#27', 'anagama-hole#28', 'anagama-hole#29', 'anagama-hole#30', 'anagama-hole#31',
+      'anagama-hole#77', 'anagama-hole#78', 'anagama-hole#79']}
+- fact: 'the section''s span at the floor, drawn about half to two thirds of the widest 5¼'', which is drawn about a third
+    of the way (10-18 in) up the 3½'''
+  why: 'the width is entered at its widest; a width varying with height in a vault''s section has no field the
+    chamber''s width can take beside its two readings'
+  limit: format
+  source: {src: f45, ledger: ['anagama-hole#89']}
+- fact: 'how it was made: a cavity dug into a clay bank, widened, tapered back into a chimney flue to the surface; the
+    firebox, floor and walls shaped in the clay and bisqued into a monolith by a fire of rising intensity kept up for
+    weeks'
+  why: the kiln's making, not its form or a firing of it
+  limit: none
+  source: {src: p83-bank, ledger: ['anagama-hole#2']}
+- fact: 'the floor drawn at about 15–16° against the printed 25°: not to scale'
+  why: evidence about the figure, not a value of the kiln
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#6']}
+- fact: 'the 9–12'' runs along the floor, from just inside the entrance to the back wall''s inner face'
+  why: 'held by the length''s measured (along-slope); a length''s measured has no source of its own to cite the row
+    on'
+  limit: format
+  probe: values.Valued.measured has no source of its own
+  source: {src: f45, findings: [g2-adv-6], ledger: ['anagama-hole#8']}
+- fact: 'the record''s middles: the 10½ ft length used and the floor''s rise worked on it, 126 in × sin 25° = 53 in'
+  why: 'a point chosen inside a printed range (its middle) is no rule (R4-1): the length is its band, the rise worked
+    over it'
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#9', 'anagama-hole#55']}
+- fact: 'the 3½'' plumb, the one vertical dimension in the side plane'
+  why: 'held by the crown''s measured (plumb), which has no source of its own'
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#13']}
+- fact: 'one height all along the tube: the roof band drawn parallel to the floor'
+  why: 'an assumption with no rule (A1): the crown is entered at the printed section, its place along the floor not
+    given'
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#14']}
+- fact: 'the section''s crown over its width, 0.67'
+  why: 'worked from the printed 3½'' and 5¼'', which the design holds'
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#16']}
+- fact: 'the record''s half-circle on the 5¼ ft width, springing 10½ in up, crowning at 3½ ft'
+  why: 'a stand-in for the teardrop with no rule, page or answer (A1); the teardrop is the profile'
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#17', 'anagama-hole#18']}
+- fact: the primary air, 576 in², the 2 × 2 ft entrance
+  why: worked out from the entrance's printed width and height, which the design holds
+  limit: none
+  source: {src: label-45, ledger: ['anagama-hole#40']}
+- fact: 'the tube tapers into the flue, drawn and not sized; the flue''s back wall the chamber''s back wall, its front
+    wall springing from the roof band''s back end'
+  why: 'the plan isn''t drawn, so the taper has no stations to stand at; the flue is placed by the chamber''s back and
+    its top read from its foot and from the roof band''s end'
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#43', 'anagama-hole#45', 'anagama-hole#46']}
+- fact: 'the rise''s readings on the drawn floor, 66–119 in from where its slope ends and 51–96 in from the foot of the
+    vertical back wall; the adversary''s 66–114 in; the rise from the roof''s back end drawn 3½–4½ ft'
+  why: 'the floor band curves into the back wall with no corner, and a floor stretch is straight; the flue''s top is
+    entered by its two readings from its foot and from the roof''s end'
+  limit: format
+  probe: parts.Stretch is straight
+  source: {src: f45, findings: [g2-36], ledger: ['anagama-hole#48', 'anagama-hole#49', 'anagama-hole#51', 'anagama-hole#52']}
+- fact: 'the flue''s top over the firing end''s floor: 103–173 in along the floor, 109–179 in read level'
+  why: 'worked out from the floor''s rise and the flue''s height from its foot, never entered (g2-36)'
+  limit: none
+  source: {src: f45, findings: [g2-36], ledger: ['anagama-hole#53', 'anagama-hole#54']}
+- fact: 'the drawn floor''s rise: 14–34 in to its slope''s end, 28–59 in to the wall''s foot (drawn at about 15°)'
+  why: 'the floor is entered on the printed slope; the drawn one is the sketch''s'
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#57', 'anagama-hole#58']}
+- fact: 'the flue''s far line in the page''s gutter, widening downward'
+  why: one section is entered; the widening isn't read in two
+  limit: none
+  source: {src: f45, ledger: ['anagama-hole#61']}
+- fact: 'the wood''s moisture as fired (12–25 %, wet basis), its net heating value oven-dry (17.6–19.31 MJ/kg) and its
+    carbon, hydrogen, oxygen and ash on the dry basis'
+  why: 'research values, not the book''s: properties nobody states come from a fuel library entry, cited, never copied
+    into the design (B1); no library entry for this wood is cited yet'
+  limit: none
+  source: {status: assumed, rule: {key: fuel-research, meets: 'no wood or place is named: either class, its moisture
+        from 12 %', on: [wood]}, ledger: ['anagama-hole#69', 'anagama-hole#70', 'anagama-hole#71', 'anagama-hole#72', 'anagama-hole#73',
+      'anagama-hole#74']}

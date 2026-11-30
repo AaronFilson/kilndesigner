@@ -1,0 +1,405 @@
+# The Niñodaguia primitive kiln, northwest Spain (Olsen, The Kiln Book, 4th ed., pp.156–157, Figs 6-14 to
+# 6-18), in the design format of ADR 0018: entered in Phase 4 (2026-11-24) from its fact ledger
+# (ledgers/c2/ninodaguia.tsv), each value citing its row. The printed words are quoted from the page
+# images (pp.156–157); a word lost in the gutter is bracketed. Comments are pointers only.
+schema: 2
+name: Niñodaguia primitive kiln
+mode: reference
+reference:
+  book: Olsen, The Kiln Book, 4th ed.
+  pages: pp.156–157
+  figures: [Fig 6-14, Fig 6-15, Fig 6-16, Fig 6-17, Fig 6-18]
+  kiln: ninodaguia
+  built: {status: printed, page: p.156, printed: 'The Niñodaguia kiln, located in northwest Spain, is an interesting
+      example of a primitive updraft kiln still in use in a commercial pottery', value: 'a primitive updraft kiln still
+      in use in a commercial pottery, northwest Spain', ledger: [ninodaguia#1]}
+answers:
+  breda-top: {record: 11-17-26-inputs.md §5, date: 2026-11-18, words: 'Cone 2 is the top of the owner''s estimate,
+      since the book gives no top. 1760 °F is very low for low-fire work and isn''t realistic for earthenware. Cone
+      01 to cone 2 is a normal earthenware range: use the estimate.', kind: estimate}
+  firebox-3ft: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (ninodaguia; P5-c2b-29)',
+    date: 2026-11-27, words: To the crown's underside}
+  keystone: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (ninodaguia; P5-c2b-32)',
+    date: 2026-11-27, words: The keystone is 12 in}
+  pine-bark: {record: 'docs/reviews/2026-11-18-designs/record/owner-answers-2026-11-27.yaml (ninodaguia; P5-c2b-35)',
+    date: 2026-11-27, words: 'Read in the printed copy: "The kiln is fired with pine bark. Needless to say, this kiln is
+      inadequate for a commercial operation; the potter told me he wanted a gas-tunnel kiln like his neighbours."'}
+rules:
+  region-ourense:
+    page: 'kiln-fuelwood-by-region.md, [E3]'
+    words: 'Ourense''s only named pine is P. pinaster (77 % of its conifer area, D), so Niñodaguia''s "pine" is most likely
+      maritime pine.'
+    condition: a kiln in Ourense fired with pine
+frame:
+  origin: On the round chamber's axis (x = y = 0), at the floor dome's top at its crown (z = 0), where Fig 6-14's
+    3½' TALL is measured from.
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: crown-top}
+  front: 'The FIREBOX MOUTH''s side (Fig 6-14): the firebox under the floor dome is stoked there, and the fire rises
+    through the dome''s holes into the chamber and out through the shards over the pots.'
+  front_is: stoking-side
+datums:
+  crown-top:
+    axis: z
+    is: the floor dome's top at its crown
+    at: origin
+    source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the section''s 3½'' TALL arrow from the dome''s top
+        at its crown up to the walls'' top', findings: [g4-19], ledger: [ninodaguia#90]}
+  crown-underside:
+    axis: z
+    is: the floor dome's underside at its crown, where the inset's FIREBOX 3' is measured to (the owner)
+    at:
+      from: crown-top
+      by: {status: scaled, page: p.157, figure: Fig 6-14, against: [rim], spread: 'the crown''s thickness read on the
+          inset, 9½–9¾ in', least: -9.75 in, most: -9.5 in, ledger: [ninodaguia#99]}
+    source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the inset''s 3'' arrow''s upper tip at the dome''s
+        underside at the crown', ledger: [ninodaguia#100]}
+  rim:
+    axis: z
+    is: the walls' top, the chamber's rim
+    at:
+      from: crown-top
+      by: {status: printed, page: p.157, figure: Fig 6-14, printed: 3½' TALL, value: 3.5 ft, findings: [g4-19], ledger: [
+          ninodaguia#7]}
+    source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the 3½' arrow's head at the walls' top, ledger: [ninodaguia#91]}
+  springing:
+    axis: z
+    is: 'the floor dome''s springing, on the ledge the dome''s first bricks are set on'
+    at:
+      from: rim
+      by: {status: scaled, page: p.157, figure: Fig 6-14, against: [chamber.diameter, rim], spread: 'the section''s 7'',
+          3½'' and 3'' scale it alike within 52–60 in', least: -60 in, most: -52 in, ledger: [ninodaguia#8]}
+    source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the section''s wall drawn down from its top to the
+        dome''s first bricks, [..]P FOR DOME FIRST BRICKS', ledger: [ninodaguia#92]}
+  pit-floor:
+    axis: z
+    is: the firebox's floor
+    at:
+      from: crown-underside
+      by: {status: owner, owner: firebox-3ft, page: p.157, figure: Fig 6-14, reason: 'the inset''s FIREBOX 3'' from the
+          firebox''s floor up to the dome''s underside at the crown', value: -3 ft, ledger: [ninodaguia#27]}
+    source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the inset's 3' arrow down to the firebox's floor, ledger: [
+        ninodaguia#93]}
+  ground-line:
+    axis: z
+    is: 'the GROUND LINE: the top edge of the earth bank, level with the chamber''s base, the top of the firebox'
+    at: {from: springing, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'GROUND LINE drawn level with
+          the chamber''s base, the top of the firebox, the firebox below it (the blind reading B4-68)', ledger: [ninodaguia#83]}}
+    source: {status: printed, page: p.157, figure: Fig 6-14, printed: GROUND LINE, ledger: [ninodaguia#94]}
+parts:
+  chamber:
+    says: the round chamber, open at its top, over the floor dome
+    source: {status: printed, page: p.157, figure: Fig 6-14, printed: CHAMBER, ledger: [ninodaguia#74]}
+    kind: chamber
+    plan: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the chamber drawn as a round drum, value: circle, ledger: [
+        ninodaguia#5]}
+    diameter: {status: printed, page: p.157, figure: Fig 6-14, printed: 7', reason: 'the arrow across the drum''s top, as
+        the inset''s scale takes it', faces: inside, value: 7 ft, ledger: [ninodaguia#6]}
+    x_centre: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: crown-top, z_end: crown-top, says: 'taken at the dome''s crown, where the chamber''s 3½'' is measured
+            from', source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the inset''s 3½'' TALL from the dome''s
+              top at its crown; the dome taken flat at its crown for the chamber''s height', findings: [g4-19], ledger: [
+              ninodaguia#95]}}
+      surface: {status: printed, page: p.156, printed: The floor is a dome of bricks, value: domed, ledger: [ninodaguia#11]}
+      face: {status: scaled, page: p.157, figure: Fig 6-14, against: [rim], spread: 'the rise measured on the dome''s top
+          line, at the crown and at its ends; the underside''s line read apart (4–6 in)', value: top, ledger: [ninodaguia#102]}
+      z_springing: {from: springing, source: {status: printed, page: p.157, figure: Fig 6-14, printed: '[..]P FOR DOME
+            FIRST BRICKS', reason: the label cut at the page's edge, ledger: [ninodaguia#84]}}
+      rise: {status: scaled, page: p.157, figure: Fig 6-14, against: [rim], spread: 'the section inset on its 3½'' (287 px,
+          6.8 px/in): the crown''s top about 65 ±10 px over the dome''s top at its ends, about 9½ in; the underside rises
+          about 4–6 in', least: 8 in, most: 11 in, ledger: [ninodaguia#14]}
+      keystone: {status: owner, owner: keystone, page: p.156, reason: 'p.156''s "a very shallow rise to a 12in. (30.5cm)
+          keystone": the 12 in is the keystone, not the rise', value: 12 in, ledger: [ninodaguia#13]}
+      below: {status: printed, page: p.157, figure: Fig 6-17, printed: The dome over the firebox, value: firebox, ledger: [
+          ninodaguia#66]}
+      lining:
+        layers:
+        - material: {status: printed, page: p.156, printed: The kiln is made with common building bricks used throughout
+              Spain., value: common building bricks used throughout Spain, findings: [g4-16], ledger: [ninodaguia#4]}
+          construction: {status: printed, page: p.156, printed: laid in circular soldier courses, value: soldiers, ledger: [
+              ninodaguia#12]}
+          unit:
+            length: {status: printed, page: p.157, figure: Fig 6-14, printed: 9", reason: the DOME BRICK's long side, value: 9
+                in, ledger: [ninodaguia#18]}
+            width: {status: printed, page: p.157, figure: Fig 6-14, printed: 4½", reason: the DOME BRICK's width, value: 4.5
+                in, ledger: [ninodaguia#19]}
+            height: {status: printed, page: p.157, figure: Fig 6-14, printed: 2½", reason: the DOME BRICK's thickness, value: 2.5
+                in, ledger: [ninodaguia#20]}
+          thickness:
+            readings:
+            - {id: scaled, status: scaled, page: p.157, figure: Fig 6-14, against: [chamber.diameter, rim], spread: about 8
+                in ±1 in on the section, least: 7 in, most: 9 in, ledger: [ninodaguia#15]}
+            - id: brick
+              taken: true
+              status: derived
+              reason: a 9 in dome brick on end in a soldier course
+              derive:
+                expr: b
+                inputs: {b: 'chamber.floor.lining.layers[0].unit.length'}
+              ledger: [ninodaguia#16]
+            - {id: crown, status: scaled, page: p.157, figure: Fig 6-14, against: [chamber.diameter, rim], spread: 'read on the
+                inset, at the crown', least: 9.5 in, most: 9.75 in, ledger: [ninodaguia#17]}
+    walls:
+      wall:
+        faces: [wall]
+        z_from: {from: springing, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the chamber''s wall drawn
+              from the dome''s first bricks up', ledger: [ninodaguia#85]}}
+        z_to: {from: rim, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the wall up to the 3½' arrow's head,
+            ledger: [ninodaguia#86]}}
+        layers:
+        - material: {status: printed, page: p.156, printed: The kiln is made with common building bricks, value: common building
+              bricks used throughout Spain, findings: [g4-16], ledger: [ninodaguia#4]}
+          thickness: {status: printed, page: p.157, figure: Fig 6-14, printed: CHAMBER WALLS 15½", value: 15.5 in, ledger: [
+              ninodaguia#9]}
+          courses: {status: printed, page: p.157, figure: Fig 6-14, printed: 9 ROWS OF BRICKS UP, value: 9, ledger: [ninodaguia#10]}
+    holds: {status: printed, page: p.157, printed: holds 2000 to 3000 small pots, value: ware, ledger: [ninodaguia#67]}
+  shards:
+    says: no built roof; shards stacked over the top of the pots enclose the chamber
+    source: {status: printed, page: p.157, printed: 'Shards stacked [over] the top of the pots enclose the chamber.', ledger: [
+        ninodaguia#75]}
+    kind: roof
+    over: [chamber]
+    form: {status: printed, page: p.157, printed: 'Shards stacked [over] the top of the pots', value: open,
+      ledger: [ninodaguia#40]}
+    springings:
+      rim:
+        face: wall
+        z: {from: rim, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the drum''s open top, its walls''
+              top', ledger: [ninodaguia#86]}}
+        source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the chamber drawn open at its top, ledger: [ninodaguia#96]}
+    lining:
+      not_given: {kind: none, says: 'no roof is built: the shards over the pots enclose the chamber each firing'}
+    cover:
+      layers:
+      - material: {status: printed, page: p.157, printed: Shards stacked, value: shards, ledger: [ninodaguia#41]}
+        thickness:
+          not_given: {kind: not-printed, says: the shards' depth over the pots isn't given}
+  firebox:
+    says: the round firebox under the floor dome, below the ground line
+    source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the FIREBOX below the GROUND LINE, the top edge of the
+        earth bank level with the chamber''s base (the blind reading B4-68)', ledger: [ninodaguia#65, ninodaguia#76]}
+    kind: firebox
+    fires: [chamber]
+    field_sources:
+      fires: {status: inferred, evidence: ['ninodaguia#26', 'ninodaguia#23'], reason: 'it lies under the floor dome, whose
+          holes act as inlet flues for the chamber above', ledger: [ninodaguia#80]}
+    role: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'one FIREBOX drawn, below the floor dome', value: main,
+      ledger: [ninodaguia#68]}
+    lies: {status: printed, page: p.157, figure: Fig 6-17, printed: 'Fig. 6-17: The dome over the firebox, which forms the
+        chamber floor.', value: under-floor, ledger: [ninodaguia#26]}
+    axis: {status: drawing, page: p.157, figure: Fig 6-17, drawn: 'the dome over the firebox laid in circular soldier courses:
+        a round box with no long side, sized by its diameter', value: none, findings: [g4-17], ledger: [ninodaguia#69]}
+    stoking:
+      faces: {status: printed, page: p.157, printed: 'Fig. 6-17 shows stoking [the] firebox through the entrance door.', value: [
+          wall], ledger: [ninodaguia#39]}
+    plan: {status: drawing, page: p.157, figure: Fig 6-17, drawn: 'the dome over the firebox in circular soldier courses (the
+        photo)', value: round, findings: [g4-17], ledger: [ninodaguia#28]}
+    diameter:
+      readings:
+      - {id: section, status: scaled, page: p.157, figure: Fig 6-14, against: [chamber.diameter, rim], spread: '65–72
+          in on the section''s 7'', 3½'' and 3''', least: 65 in, most: 72 in, faces: inside, findings: [g4-17], ledger: [
+          ninodaguia#29]}
+      - {id: text, status: printed, page: p.157, printed: '[fire]box and the chamber are approximately equal in height and
+          width', approx: true, same_as: chamber.diameter, faces: inside, ledger: [ninodaguia#30]}
+      question: firebox-width
+    x_centre: {from: origin, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the firebox drawn under the
+          chamber's drum, ledger: [ninodaguia#87]}}
+    y_centre: {from: origin, source: {status: drawing, page: p.157, figure: Fig 6-17, drawn: 'the dome''s circular courses
+          centred over the firebox', ledger: [ninodaguia#87]}}
+    z_floor: {from: pit-floor, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the firebox's floor at the
+          3' arrow's foot, ledger: [ninodaguia#88]}}
+    roof:
+      form: {status: printed, page: p.157, figure: Fig 6-17, printed: which forms the chamber floor, value: chamber-floor,
+        ledger: [ninodaguia#70]}
+      source: {status: printed, page: p.157, figure: Fig 6-14, printed: '[..]P FOR DOME FIRST BRICKS', reason: 'the floor dome
+          over the firebox springs from a ledge, its first bricks set on it', ledger: [ninodaguia#21]}
+    walls:
+      wall:
+        faces: [wall]
+        z_from: {from: pit-floor, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the firebox's wall from its
+              floor, ledger: [ninodaguia#89]}}
+        z_to: {from: springing, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the firebox''s wall up to the
+              dome''s springing line', ledger: [ninodaguia#89]}}
+        not_given: {kind: not-printed, says: 'the firebox''s walls aren''t sized apart from the chamber''s', ledger: [ninodaguia#63]}
+  mouth:
+    says: the firebox's round-headed mouth, through which it is stoked
+    source: {status: printed, page: p.157, figure: Fig 6-14, printed: FIREBOX MOUTH, ledger: [ninodaguia#77]}
+    kind: opening
+    role: {status: printed, page: p.157, figure: Fig 6-14, printed: FIREBOX MOUTH, value: mouth, ledger: [ninodaguia#71]}
+    in: {part: firebox, face: wall, source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the mouth in the firebox's
+          wall, ledger: [ninodaguia#97]}}
+    joins: [outside, firebox]
+    field_sources:
+      joins: {status: printed, page: p.157, printed: '[the] firebox through the entrance door', ledger: [ninodaguia#81]}
+    shape: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'straight jambs under a rounded head, read at zoom 8;
+        Fig 6-15''s photo shows it arched', value: round-head, findings: [g4-20], ledger: [ninodaguia#35]}
+    width: {status: printed, page: p.157, figure: Fig 6-14, printed: 18", reason: across its base, faces: clear, value: 18
+        in, ledger: [ninodaguia#34]}
+    height: {status: printed, page: p.157, figure: Fig 6-14, printed: 27", reason: from the sill to the top of the curve, faces: clear,
+      value: 27 in, ledger: [ninodaguia#33]}
+    head_rise: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the head rising about 8 in over the jambs, on the 18"
+        width', approx: true, value: 8 in, ledger: [ninodaguia#37]}
+    count: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the one mouth drawn and labelled, in the firebox''s
+        wall', value: 1, ledger: [ninodaguia#72]}
+    bearing: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the mouth drawn on the drum''s near side, the stoking
+        side the frame takes as its front (−x)', value: 180 deg, ledger: [ninodaguia#73]}
+  inlets:
+    says: the holes through the floor dome's bricks, the chamber's inlet flues
+    source: {status: printed, page: p.157, printed: 'act as inlet flues for the chamber above', ledger: [ninodaguia#78]}
+    kind: opening
+    role: {status: printed, page: p.157, printed: act as inlet flues, value: inlet-flue, ledger: [ninodaguia#23]}
+    in: {part: chamber, face: floor, source: {status: printed, page: p.157, printed: '[in th]e bricks', reason: 'the holes
+          are in the floor dome''s bricks (DOME BRICK, HOLES)', ledger: [ninodaguia#98]}}
+    joins: [firebox, chamber]
+    field_sources:
+      joins: {status: inferred, evidence: ['ninodaguia#23', 'ninodaguia#26'], reason: 'holes through the dome over the
+          firebox, acting as inlet flues for the chamber above', ledger: [ninodaguia#82]}
+    shape: {status: drawing, page: p.157, figure: Fig 6-14, drawn: DOME BRICK drawn with two round HOLES, value: circle,
+      ledger: [ninodaguia#101]}
+    diameter: {status: printed, page: p.157, printed: The 1½in. (3.8cm) holes, faces: clear, value: 1.5 in, ledger: [ninodaguia#22]}
+    count:
+      not_given: {kind: not-printed, says: 'about twenty dots in the perspective sketch, not countable'}
+      question: inlet-count
+      ledger: [ninodaguia#24]
+    x:
+      not_given: {kind: drawn-unsized, says: 'drawn as dots over the DOMED KILN FLOOR, not placed'}
+      source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: the dots over the DOMED KILN FLOOR}
+  fuel:
+    says: pine bark
+    source: {status: printed, page: p.157, printed: The kiln is fired with pine bark., reason: 'read by the owner in the
+        printed copy; the scan cuts "bark" at the gutter', ledger: [ninodaguia#79]}
+    kind: fuel
+    fuel: {status: printed, page: p.157, printed: fired with pine bark, value: wood, ledger: [ninodaguia#42]}
+    burns_in: [firebox]
+    species:
+      readings:
+      - {id: printed, taken: true, status: printed, page: p.157, printed: pine bark, reason: 'read
+          by the owner in the printed copy (the scan cuts the word at the gutter)', value: pine bark, ledger: [ninodaguia#43]}
+      - {id: region, status: assumed, rule: {key: region-ourense, meets: 'the book fires the kiln with pine bark (p.157);
+            the research file places Niñodaguia in Ourense, Galicia', on: [fuel.fuel]}, value: Pinus pinaster, ledger: [
+          ninodaguia#44]}
+    library:
+      not_given: {kind: not-printed, says: 'the pine''s moisture, heating value and make-up aren''t stated for this kiln:
+          a cited library entry gives them where the fuel is worked out, never a copy in the design'}
+      ledger: [ninodaguia#45, ninodaguia#46, ninodaguia#47, ninodaguia#48, ninodaguia#49, ninodaguia#50]
+firing:
+  draft:
+    kinds: [up]
+    source: {status: printed, page: p.156, printed: 'a primitive updraft kiln still in use in a commercial pottery (Figs 6-14
+        and 6-15), which still follows the same basic design as the early Muslim low-fire kilns', ledger: [ninodaguia#3,
+        ninodaguia#2]}
+  atmosphere:
+    not_given: {kind: not-printed, says: pp.156–157 give no atmosphere}
+  targets:
+    top:
+      zone: chamber
+      temperature:
+        not_given: {kind: not-printed, says: 'pp.156–157 give no temperature or cone and don''t name the ware. The record
+            took Falcone''s usual 1760 °F (p.160), another kiln''s, which the book doesn''t say is fired alike (A6)'}
+        question: top
+        findings: [g4-18]
+        ledger: [ninodaguia#56, ninodaguia#57]
+  settings:
+    pots:
+      chamber: chamber
+      says: {status: printed, page: p.157, figure: Fig 6-18, printed: '[P]ots are stacked on raised round setter tiles, as
+          shown in Fig. 6-18.', value: 'pots stacked on raised round setter tiles, levelled on the kiln dome', ledger: [ninodaguia#53]}
+      mass:
+        not_given: {kind: not-printed, says: the ware's load isn't weighed in the book}
+        ledger: [ninodaguia#58]
+  observations:
+    dome:
+      about: [chamber, firebox]
+      says: {status: printed, page: pp.156–157, printed: which is a big problem once the bricks start to fracture, value: a
+          very shallow brick floor dome becomes a problem once its bricks start to fracture, ledger: [ninodaguia#25]}
+    commercial:
+      about: [chamber]
+      says: {status: printed, page: p.157, printed: 'Needless to say, this kiln is inadequate for a commercial operation;
+          the potter told me he wanted a gas-tunnel kiln like his neighbours.', reason: read by the owner in the printed
+          copy, value: 'the kiln is inadequate for a commercial operation; its potter wanted a gas-tunnel kiln like his
+          neighbours''', ledger: [ninodaguia#103]}
+questions:
+  top:
+    ask: 'pp.156–157 give Niñodaguia no temperature or cone and don''t name the ware (2000 to 3000 small pots). p.156 says
+      it "still follows the same basic design as the early Muslim low-fire kilns", whose top you set for Singh''s kiln as
+      a band below 2100 °F (§4). Falcone''s kiln is usually fired to 1760 °F (p.160); on Breda you said 1760 °F "is very
+      low for low-fire work and isn''t realistic for earthenware" (§5). Does either reach Niñodaguia, and with what top or
+      band?'
+    meanwhile: none taken
+    record: the owner's copy (oq-122); 02-plan.md item 1
+    findings: [g4-18]
+  firebox-width:
+    ask: p.157 says the firebox and the chamber are "approximately equal in height and width"; Fig 6-14's section draws
+      the firebox about 71 in wide inside (65–72 in) against the chamber's printed 7 ft, and prints it 3 ft tall against
+      the chamber's 3½ ft (the same 85 %). Take the drawn 71 in, the text's equal width (84 in), or carry both?
+    chooses: ['firebox.diameter#section', 'firebox.diameter#text']
+    meanwhile: none taken
+    record: the owner's copy (oq-124)
+    findings: [g4-17]
+  mark-18:
+    ask: 'Fig 6-14''s section (p.157): what does the "18"" beside the hatched block at the lower right (the wall under the
+      chamber wall) measure? Its arrows run outward from the block''s faces, as a thickness, but the block is drawn about
+      29 in on the section''s scale.'
+    meanwhile: not entered
+    record: the owner's copy (oq-123)
+    findings: [g4-17]
+  inlet-count:
+    ask: 'Fig 6-14 (p.157): how many 1½ in flue holes pass through the floor dome into the chamber? The count isn''t
+      printed; the perspective draws about twenty dots.'
+    meanwhile: the count not given
+    record: the owner's copy (oq-49)
+    findings: [g4-19]
+gaps:
+- what: spy holes
+  role: spy-hole
+  kind: none-drawn
+  source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: no spy hole in the drum or the firebox, ledger: [ninodaguia#61]}
+- what: a door
+  role: door
+  kind: none-drawn
+  says: none drawn in the chamber's wall
+  source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the drum drawn whole, no door in its wall', ledger: [
+      ninodaguia#62]}
+- what: the firing time
+  kind: not-printed
+  source: {status: inferred, page: pp.156–157, evidence: ['ninodaguia#59'], reason: 'the pages name the fuel, not how
+      long a firing takes', ledger: [ninodaguia#59]}
+- what: the wood per firing
+  kind: not-printed
+  source: {status: inferred, page: pp.156–157, evidence: ['ninodaguia#60'], reason: 'nor how much wood a firing burns',
+    ledger: [ninodaguia#60]}
+not_modelled:
+- fact: 'the "18"" printed beside the hatched block at the firebox''s lower right, which is drawn about 29 in'
+  why: 'what it measures isn''t known (the question mark-18): the block''s thickness as printed, or something else'
+  limit: none
+  source: {status: printed, page: p.157, figure: Fig 6-14, printed: 18", ledger: [ninodaguia#31, ninodaguia#32]}
+- fact: 'the mouth''s straight jambs, about 18½ in up to the head'
+  why: 'an opening''s jambs are worked from its height and its head''s rise (27 − 8 = 19 in); no field holds them apart'
+  limit: none
+  source: {status: drawing, page: p.157, figure: Fig 6-14, drawn: 'the jambs drawn straight up to the rounded head, read
+      at zoom 8', ledger: [ninodaguia#36]}
+- fact: 'the mouth''s area, 451–486 in²: the round head up to the full rectangle on 18 × 27 in'
+  why: the format works an opening's area from its shape and sizes; its area field holds a printed area, and this one is
+    worked
+  limit: none
+  source: {status: inferred, evidence: [mouth], reason: 'from the printed 18" and 27" and the drawn head', ledger: [ninodaguia#38]}
+- fact: 'the ware: 2000 to 3000 small pots, or about 1000 large pots'
+  why: a setting has no count of pieces
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c2/ninodaguia/nd03-pot-count.yaml
+  source: {status: printed, page: p.157, printed: '[the kiln] holds 2000 to 3000 small pots, or about 1000 large pots.',
+    ledger: [ninodaguia#51, ninodaguia#52]}
+- fact: 'the pots stacked 8 or 9 high on their setter tiles, 5 or 6 tiers making it'
+  why: a setting has no count of tiers
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c2/ninodaguia/nd03-pot-count.yaml
+  source: {status: printed, page: p.157, figure: Fig 6-18, printed: STACKED 8 OR 9 HIGH (5-6 make it), ledger: [ninodaguia#54,
+      ninodaguia#55]}
+- fact: 'the firebox pit: a pit dug in front of the FIREBOX MOUTH, below the GROUND LINE, a ladder lying down into it
+    from the rim (Fig 6-14); "The firebox stoke door and firebox pit." (Fig 6-15)'
+  why: a pit dug outside the kiln has no part kind
+  limit: format
+  probe: scratch/review-1118/phase3/coverage/c2/ninodaguia/nd04-firebox-pit.yaml
+  source: {status: printed, page: p.157, figure: Fig 6-15, printed: The firebox stoke door and firebox pit., ledger: [ninodaguia#64]}

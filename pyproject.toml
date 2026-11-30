@@ -28,6 +28,7 @@ dev = [
     # A second, independent implementation of the convection correlations, for the tests only
     "httpx>=0.28",
     "pytest-cov>=7",
+    "pytest-xdist>=3.6",
     "formulas[excel]>=1.2",
     "marimo>=0.17",
 ]
@@ -38,12 +39,14 @@ addopts = "-ra --strict-markers --import-mode=importlib"
 markers = [
     "geometry: builds OpenCascade geometry (slower)",
     "slow: a long firing simulation or target-time solve (over about 5 s); -m \"not slow\" skips it",
+    "bands: band-corner reference firing runs",
     "db: needs Postgres (KILNDESIGNER_TEST_DATABASE_URL)",
     "compose: needs a running `docker compose up` (KILNDESIGNER_COMPOSE_URL)",
 ]
 
 [tool.coverage.run]
 branch = true
+relative_files = true
 source = [
     "kilndesigner",
     "kilndesigner_cli",
@@ -51,6 +54,8 @@ source = [
     "kilndesigner_worker",
     "kilndesigner_mcp",
 ]
+# ADR 0018: design2 reached 98.64% branch coverage and now participates in the 98% gate.
+omit = []
 
 [tool.coverage.report]
 show_missing = true
@@ -124,4 +129,129 @@ forbidden_modules = [
     "sqlalchemy",
     "arq",
     "typer",
+]
+
+# The design format (ADR 0018) reads and checks a design's own record: no engine module but the
+# units, no surface, no database. Its translator to today's Kiln (C1) alone may import model.py.
+# core/tests/test_design2.py checks that every engine module is listed here.
+[[tool.importlinter.contracts]]
+name = "The design format imports no engine, surface or database (ADR 0018)"
+type = "forbidden"
+source_modules = ["kilndesigner.design2"]
+forbidden_modules = [
+    "kilndesigner.allowance",
+    "kilndesigner.band",
+    "kilndesigner.bend",
+    "kilndesigner.bom",
+    "kilndesigner.build",
+    "kilndesigner.castable",
+    "kilndesigner.castable_checks",
+    "kilndesigner.charts",
+    "kilndesigner.combustion",
+    "kilndesigner.common_wall",
+    "kilndesigner.compare",
+    "kilndesigner.cones",
+    "kilndesigner.conical",
+    "kilndesigner.corbel",
+    "kilndesigner.crossing",
+    "kilndesigner.curve_masonry",
+    "kilndesigner.data",
+    "kilndesigner.designfile",
+    "kilndesigner.dome_brick",
+    "kilndesigner.door",
+    "kilndesigner.drawings",
+    "kilndesigner.electric",
+    "kilndesigner.electric_checks",
+    "kilndesigner.fire",
+    "kilndesigner.fire_checks",
+    "kilndesigner.firebox_parts",
+    "kilndesigner.firing_holes",
+    "kilndesigner.form",
+    "kilndesigner.foundation",
+    "kilndesigner.frame",
+    "kilndesigner.frame_checks",
+    "kilndesigner.furniture",
+    "kilndesigner.gas",
+    "kilndesigner.gas_checks",
+    "kilndesigner.geometry",
+    "kilndesigner.groin",
+    "kilndesigner.hardware",
+    "kilndesigner.hardware_checks",
+    "kilndesigner.heatloss",
+    "kilndesigner.heatloss_checks",
+    "kilndesigner.hybrid",
+    "kilndesigner.library",
+    "kilndesigner.masonry",
+    "kilndesigner.massing",
+    "kilndesigner.materials_checks",
+    "kilndesigner.model",
+    "kilndesigner.movement",
+    "kilndesigner.numeric",
+    "kilndesigner.openings",
+    "kilndesigner.outline",
+    "kilndesigner.plans",
+    "kilndesigner.report",
+    "kilndesigner.results",
+    "kilndesigner.rings",
+    "kilndesigner.round_masonry",
+    "kilndesigner.run_parts",
+    "kilndesigner.shape",
+    "kilndesigner.sheet",
+    "kilndesigner.shell",
+    "kilndesigner.simulation",
+    "kilndesigner.slow",
+    "kilndesigner.target",
+    "kilndesigner.templates",
+    "kilndesigner.thermal",
+    "kilndesigner.thermal_bridge",
+    "kilndesigner.v2",
+    "kilndesigner.vault",
+    "kilndesigner.wood",
+    "kilndesigner.workbook",
+    "kilndesigner.working",
+    "kilndesigner_cli",
+    "kilndesigner_api",
+    "kilndesigner_worker",
+    "kilndesigner_mcp",
+    "mcp",
+    "fastapi",
+    "sqlalchemy",
+    "arq",
+    "typer",
+]
+ignore_imports = ["kilndesigner.design2.translate -> kilndesigner.model"]
+
+# Pure design2 -> v2 surface/adapter modules never import v1 model, designfile, heat, or statics
+# modules directly (ADR 0017 / ADR 0018). Indirect imports through legacy v2/statics or shape
+# helpers remain allowed until model.py and v1 physics are retired.
+[[tool.importlinter.contracts]]
+name = "Pure v2 spec/report/from_spec adapters never import v1 model or physics (ADR 0017/0018)"
+type = "forbidden"
+allow_indirect_imports = true
+source_modules = [
+    "kilndesigner.v2.spec",
+    "kilndesigner.v2.report",
+    "kilndesigner.v2.errors",
+    "kilndesigner.v2.sources",
+    "kilndesigner.v2.hot",
+    "kilndesigner.v2.heat.constants",
+    "kilndesigner.v2.heat.setting",
+    "kilndesigner.v2.heat.from_spec",
+    "kilndesigner.v2.heat.stacked",
+    "kilndesigner.v2.statics.from_spec",
+]
+forbidden_modules = [
+    "kilndesigner.model",
+    "kilndesigner.designfile",
+    "kilndesigner.heatloss",
+    "kilndesigner.simulation",
+    "kilndesigner.target",
+    "kilndesigner.slow",
+    "kilndesigner.gas",
+    "kilndesigner.electric",
+    "kilndesigner.fire",
+    "kilndesigner.hybrid",
+    "kilndesigner.frame",
+    "kilndesigner.vault",
+    "kilndesigner.band",
 ]
