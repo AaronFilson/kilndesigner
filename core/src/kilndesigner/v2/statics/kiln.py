@@ -23,39 +23,26 @@ missing physics, and `missing` names it.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
 
 from kilndesigner.model import CatenaryArch, Dome, FlatRoof, Kiln, OpenTop, SprungArch
 from kilndesigner.units import Q_, si
 from kilndesigner.v2.statics import cross_vault, sail, sources
 from kilndesigner.v2.statics.arch import SUPPORT, catenary_ring
-from kilndesigner.v2.statics.dome import kiln_dome, kiln_not_modelled
+from kilndesigner.v2.statics.dome_kiln import kiln_dome, kiln_not_modelled
 from kilndesigner.v2.statics.rigid import Problem, Status, assemble, force_on, solve
 from kilndesigner.v2.statics.row import analyse as analyse_row
 from kilndesigner.v2.statics.row import row_section
 from kilndesigner.v2.statics.section import NotModelledError, analyse, cross_section, stations
+from kilndesigner.v2.statics.types import (
+    ON_STAND_IN as ON_STAND_IN,
+)
+from kilndesigner.v2.statics.types import (
+    STATES as STATES,
+)
+from kilndesigner.v2.statics.types import (
+    KilnStatics as KilnStatics,
+)
 from kilndesigner.working import Step
-
-STATES = ("cold", "hot")
-
-
-@dataclass(frozen=True)
-class KilnStatics:
-    """Whether the kiln stands in each state (None: not modelled), the numbers that matter
-    (N/m, per metre run or of circumference), what is missing, and the working."""
-
-    kind: str
-    stands: dict[str, bool | None]
-    numbers: dict[str, float] = field(default_factory=dict[str, float])
-    missing: str | None = None
-    steps: tuple[Step, ...] = ()
-
-    @property
-    def all_stand(self) -> bool | None:
-        """True when every state stands, False when one doesn't, None when not modelled."""
-        if any(v is None for v in self.stands.values()):
-            return None
-        return all(bool(v) for v in self.stands.values())
 
 
 def statics(kiln: Kiln) -> KilnStatics:
@@ -103,7 +90,6 @@ def _refused(kind: str, why: str) -> KilnStatics:
 ROW = "arches along the draft"
 SAIL = "sail dome"
 CROSSING = "crossing vault"
-ON_STAND_IN = sources.ON_STAND_IN
 
 
 def _sail(kiln: Kiln) -> KilnStatics:

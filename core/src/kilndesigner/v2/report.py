@@ -26,7 +26,7 @@ from kilndesigner.v2.heat.zone import ZoneModel
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField
 from kilndesigner.v2.statics.from_spec import statics_from_spec
-from kilndesigner.v2.statics.kiln import KilnStatics
+from kilndesigner.v2.statics.types import KilnStatics
 from kilndesigner.working import Step
 
 V2_ENGINE_VERSION = "2.0.0"
