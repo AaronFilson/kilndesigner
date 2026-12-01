@@ -22,7 +22,6 @@ OLSEN_DIR = ROOT / "examples" / "olsen"
 
 DEFAULT_STAGES: tuple[str, ...] = (
     "spec",
-    "statics",
     "heat-geom",
     "statics-spec",
     "heat-spec",
@@ -109,55 +108,6 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
             )
 
     v1_path = OLSEN_DIR / f"{kid}.yaml"
-    if "statics" in stages:
-        from kilndesigner.designfile import load_design
-        from kilndesigner.v2.statics import kiln as st_kiln
-        from kilndesigner.v2.statics.kiln import statics
-
-        t0 = time.perf_counter()
-        spec_fn = getattr(st_kiln, "statics_spec", None)
-        try:
-            if callable(spec_fn):
-                from kilndesigner.v2.spec import load_spec
-
-                res: Any = spec_fn(load_spec(design2_path))
-            elif not v1_path.exists():
-                out.append(
-                    Outcome(kid, "statics", "REFUSED", "missing v1 file", time.perf_counter() - t0)
-                )
-                res = None
-            else:
-                res = statics(load_design(v1_path))
-            if res is not None:
-                if res.missing:
-                    out.append(
-                        Outcome(
-                            kid, "statics", "REFUSED", str(res.missing), time.perf_counter() - t0
-                        )
-                    )
-                elif res.all_stand is True:
-                    out.append(Outcome(kid, "statics", "PASS", res.kind, time.perf_counter() - t0))
-                else:
-                    out.append(
-                        Outcome(
-                            kid,
-                            "statics",
-                            "REFUSED",
-                            f"{res.kind}: stands={res.stands}",
-                            time.perf_counter() - t0,
-                        )
-                    )
-        except Exception as exc:
-            out.append(
-                Outcome(
-                    kid,
-                    "statics",
-                    "ERROR",
-                    f"{type(exc).__name__}: {exc}",
-                    time.perf_counter() - t0,
-                )
-            )
-
     if "heat-geom" in stages:
         from kilndesigner.designfile import load_design
         from kilndesigner.v2.heat import chamber as ch_mod
