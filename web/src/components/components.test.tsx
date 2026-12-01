@@ -38,17 +38,6 @@ const report: Report = {
   name: "Test kiln",
   engine_version: "0.1.0",
   chamber_volume: "7.0 ft³",
-  heat_loss: {
-    top_temperature: "2345 °F",
-    ambient: "70 °F",
-    total: "5.1 kW",
-    total_watts: 5100,
-    faces: [],
-    working: [{ name: "Q", value: "5.1 kW", formula: "Q = ΣUAΔT", inputs: {} }],
-    findings: [],
-  },
-  electric: null,
-  gas: null,
   frame: {
     kind: "welded case",
     angle: null,

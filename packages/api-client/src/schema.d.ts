@@ -509,24 +509,6 @@ export interface components {
          * @enum {string}
          */
         BuildStatus: "queued" | "running" | "done" | "failed";
-        /** BurnerOption */
-        BurnerOption: {
-            /** Model */
-            model: string;
-            /**
-             * Type
-             * @enum {string}
-             */
-            type: "venturi" | "power";
-            /** Count */
-            count: number;
-            /** Pressure */
-            pressure: string;
-            /** Each */
-            each: string;
-            /** Total Cost */
-            total_cost: number;
-        };
         /** CastableReport */
         CastableReport: {
             mix: components["schemas"]["MixAnalysis"];
@@ -708,85 +690,6 @@ export interface components {
              */
             updated_at: string;
         };
-        /** ElectricDesign */
-        ElectricDesign: {
-            /** Alloy */
-            alloy: string;
-            /** Supply */
-            supply: string;
-            /** Continuous Current Limit */
-            continuous_current_limit: string;
-            /** Installed Power */
-            installed_power: string;
-            /** Installed Watts */
-            installed_watts: number;
-            /** Line Current */
-            line_current: string;
-            elements: components["schemas"]["ElementResult"] | null;
-            /** Power Per Volume */
-            power_per_volume: string;
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /** ElementResult */
-        ElementResult: {
-            /** Count */
-            count: number;
-            /** Wiring */
-            wiring: string;
-            /** Gauge */
-            gauge: string;
-            /** Wire Diameter */
-            wire_diameter: string;
-            /** Length Each */
-            length_each: string;
-            /** Cold Resistance Each */
-            cold_resistance_each: string;
-            /** Hot Resistance Each */
-            hot_resistance_each: string;
-            /** Power Each */
-            power_each: string;
-            /** Current Each */
-            current_each: string;
-            /** Surface Load */
-            surface_load: string;
-            /** Coil Outside Diameter */
-            coil_outside_diameter: string;
-            /** Coil Outside Diameter Mm */
-            coil_outside_diameter_mm: number;
-            /** Turns Each */
-            turns_each: string;
-            /** Close Wound Length Each */
-            close_wound_length_each: string;
-            /** Stretched Length Each */
-            stretched_length_each: string;
-            /** Pitch */
-            pitch: string;
-            /** Groove Rows */
-            groove_rows: number;
-            /** Groove Length Each */
-            groove_length_each: string;
-            /** Wire Mass Total */
-            wire_mass_total: string;
-        };
-        /** @enum {string} */
-        Face: "left" | "right" | "back" | "front" | "floor" | "roof";
-        /** FaceResult */
-        FaceResult: {
-            face: components["schemas"]["Face"];
-            /** Inside Area */
-            inside_area: string;
-            /** Outside Area */
-            outside_area: string;
-            /** Heat Loss */
-            heat_loss: string;
-            /** Surface Temperature */
-            surface_temperature: string;
-            /** Layers */
-            layers: components["schemas"]["LayerResult"][];
-        };
         /**
          * Finding
          * @description Something the builder must know: a limit exceeded, an assumption, a safety note. A warning
@@ -803,39 +706,6 @@ export interface components {
             /** Reference */
             reference?: string | null;
             check?: components["schemas"]["Check"] | null;
-        };
-        /** FireDesign */
-        FireDesign: {
-            /** Fuel */
-            fuel: string;
-            /** Fireboxes */
-            fireboxes: string[];
-            /** Grate Area */
-            grate_area: string | null;
-            /** Grate Area In2 */
-            grate_area_in2: number | null;
-            /** Chimney Height */
-            chimney_height: string | null;
-            /** Chimney Height In */
-            chimney_height_in: number | null;
-            /** Chimney Range */
-            chimney_range: string | null;
-            /** Chimney Area In2 */
-            chimney_area_in2: number;
-            /** Flue Area */
-            flue_area: string;
-            /** Flue Area In2 */
-            flue_area_in2: number;
-            /** Inlet Area In2 */
-            inlet_area_in2: number | null;
-            /** Full Fire Btu Hr */
-            full_fire_btu_hr: number;
-            /** Draft */
-            draft: string[];
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
         };
         /** FrameDesign */
         FrameDesign: {
@@ -865,67 +735,6 @@ export interface components {
              */
             posts: number;
         };
-        /** GasDesign */
-        GasDesign: {
-            /** Fuel */
-            fuel: string;
-            /** Construction */
-            construction: string;
-            /** Ward Volume */
-            ward_volume: string;
-            /** Demand Range */
-            demand_range: string;
-            /** Design Input */
-            design_input: string;
-            /** Design Input Btu Hr */
-            design_input_btu_hr: number;
-            /** Full Fire Btu Hr */
-            full_fire_btu_hr: number;
-            /** Propane At Full Fire */
-            propane_at_full_fire: string;
-            burners: components["schemas"]["BurnerOption"] | null;
-            /** Burner Options */
-            burner_options: components["schemas"]["BurnerOption"][];
-            /** Supply Temperature */
-            supply_temperature: string;
-            /** Supply */
-            supply: components["schemas"]["SupplyCase"][];
-            /** Tank Suggestion */
-            tank_suggestion: string | null;
-            /** Chimney Height */
-            chimney_height: string | null;
-            /** Chimney Height In */
-            chimney_height_in: number | null;
-            /** Flue Area */
-            flue_area: string;
-            /** Flue Area In2 */
-            flue_area_in2: number;
-            /** Inlet Area In2 */
-            inlet_area_in2: number | null;
-            /** Draft */
-            draft: string[];
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /** HeatLoss */
-        HeatLoss: {
-            /** Top Temperature */
-            top_temperature: string;
-            /** Ambient */
-            ambient: string;
-            /** Total */
-            total: string;
-            /** Total Watts */
-            total_watts: number;
-            /** Faces */
-            faces: components["schemas"]["FaceResult"][];
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
         /** IngredientTotal */
         IngredientTotal: {
             /** Ingredient */
@@ -943,21 +752,6 @@ export interface components {
         InvalidDesign: {
             /** Detail */
             detail: components["schemas"]["Problem"][];
-        };
-        /** LayerResult */
-        LayerResult: {
-            /** Material */
-            material: string;
-            /** Thickness */
-            thickness: string;
-            /** Hot Side */
-            hot_side: string;
-            /** Cold Side */
-            cold_side: string;
-            /** Hot Side K */
-            hot_side_k: number;
-            /** Cold Side K */
-            cold_side_k: number;
         };
         /** LayerUse */
         LayerUse: {
@@ -1159,10 +953,6 @@ export interface components {
             engine_version: string;
             /** Chamber Volume */
             chamber_volume: string;
-            heat_loss: components["schemas"]["HeatLoss"];
-            electric: components["schemas"]["ElectricDesign"] | null;
-            gas: components["schemas"]["GasDesign"] | null;
-            fire?: components["schemas"]["FireDesign"] | null;
             frame: components["schemas"]["FrameDesign"];
             /** Castables */
             castables: components["schemas"]["CastableReport"][];
@@ -1241,19 +1031,6 @@ export interface components {
             reference?: string | null;
             /** Note */
             note?: string | null;
-        };
-        /** SupplyCase */
-        SupplyCase: {
-            /** Case */
-            case: string;
-            /** Capacity */
-            capacity: string;
-            /** Capacity Btu Hr */
-            capacity_btu_hr: number;
-            /** Meets Demand */
-            meets_demand: boolean;
-            /** Source */
-            source: string;
         };
         /**
          * Template

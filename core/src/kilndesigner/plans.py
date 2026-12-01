@@ -172,9 +172,7 @@ def build_plans(
     from kilndesigner.hardware import build_hardware, floor_and_roof_holes
 
     holes = (
-        floor_and_roof_holes(build_hardware(kiln, report.frame))
-        if not_drawn(kiln) is None
-        else []
+        floor_and_roof_holes(build_hardware(kiln, report.frame)) if not_drawn(kiln) is None else []
     )
     masonry = plan_masonry(kiln, holes)
     bom = report.bom or bill_of_materials(kiln, masonry.result, report.frame)

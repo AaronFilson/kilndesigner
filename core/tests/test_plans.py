@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from kilndesigner import load_design, parse_design
+from kilndesigner import load_design
 from kilndesigner.drawings import course_plan_svg, section_views, view_svg
 from kilndesigner.masonry import plan_masonry
 from kilndesigner.model import Kiln
@@ -59,14 +59,6 @@ def test_dxf_has_a_layer_per_part(kiln, tmp_path: Path) -> None:  # type: ignore
     names = {layer.dxf.name for layer in doc.layers}
     assert "left_1-ifb-jm26" in names
     assert "dimensions" in names
-
-
-def _variant(name: str, *changes: tuple[str, str]) -> Kiln:
-    text = (EXAMPLES / f"{name}.yaml").read_text(encoding="utf-8")
-    for old, new in changes:
-        assert old in text
-        text = text.replace(old, new)
-    return parse_design(text)
 
 
 def _data(kiln: Kiln, report: Report) -> dict[str, Any]:
@@ -183,3 +175,10 @@ def test_a_gas_kiln_compiles_with_its_castables_and_no_elements(tmp_path: Path) 
     assert "<circle" not in "".join(d.svg for d in sections)  # no elements to draw
     assert not [d for d in plans.drawings if d.kind == "chart"]
     assert (tmp_path / "s.dxf").exists()
+
+
+def test_round_kiln_builds_ring_course_plans() -> None:
+    kiln = load_design(EXAMPLES / "round-electric.yaml")
+    plans = build_plans(kiln, design_report(kiln))
+    assert plans.pdf.startswith(b"%PDF")
+    assert any(d.kind == "course plan" for d in plans.drawings)

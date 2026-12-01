@@ -156,12 +156,12 @@ def test_compare_refuses_a_design_naming_a_material_the_library_lacks(tmp_path: 
     assert result.stdout == ""  # no half-made table
 
 
-def test_build_refuses_a_design_naming_an_alloy_the_library_lacks(tmp_path: Path) -> None:
-    bad = _design(tmp_path, "alloy: kanthal-a1", "alloy: unobtainium")
+def test_build_refuses_a_design_naming_a_material_the_library_lacks(tmp_path: Path) -> None:
+    bad = _design(tmp_path, "material: ifb-k23", "material: unobtainium")
     out = tmp_path / "out"
     result = runner.invoke(app, ["build", str(bad), "--out", str(out), "--no-model", "--no-plans"])
     assert result.exit_code == 2
-    assert result.stderr.startswith(f"{bad}: no alloy 'unobtainium'; the library has: ")
+    assert result.stderr.startswith(f"{bad}: no material 'unobtainium'; the library has: ")
     assert not out.exists()
 
 
@@ -185,17 +185,18 @@ def test_build_of_a_gas_kiln_shows_no_thermal_lines(tmp_path: Path) -> None:
 
 
 def test_build_exits_1_when_the_design_has_errors(tmp_path: Path) -> None:
-    # One element can't carry the circuit's power in any standard wire: no elements are chosen.
-    walls = "    walls: [left, right, back]\n"
-    design = _design(tmp_path, walls, walls + "    elements: 1\n")
+    # A peephole placed past the edge of a wall leaves design_report with an [E1 error].
+    design = _design(
+        tmp_path,
+        "site:\n",
+        "spy_holes:\n  places:\n    - wall: left\n      across: 50 in\n      up: 5 in\nsite:\n",
+    )
     out = tmp_path / "out"
     result = runner.invoke(
         app, ["build", str(design), "--out", str(out), "--no-model", "--no-plans"]
     )
     assert result.exit_code == 1
-    assert "Installed power" not in result.stdout
-    assert "Elements:" not in result.stdout
-    assert "  [E1 error] No standard wire gauge gives elements that fit" in result.stdout
+    assert "  [E1 error] Peephole 1 " in result.stdout
     assert (out / "report.json").is_file()  # the report is still written, to see why
 
 

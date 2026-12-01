@@ -232,6 +232,20 @@ def test_a_chimney_through_the_crown() -> None:
     assert not any(p.name == "chimney/duct" for p in hw.pieces)
 
 
+def test_crown_chimney_round_inside_and_missing_inside() -> None:
+    base = load_design(EXAMPLES / "olsen" / "kahler-salt.yaml")
+    round_chim = _with(base, chimney={"height": "11 ft", "inside": {"diameter": "9 in"}})
+    hw_round = _hardware(round_chim)
+    flue = next(o for o in hw_round.openings if o.name == "port/flue")
+    (x0, y0, _), (x1, y1, _) = flue.box
+    assert ((x1 - x0) / MM, (y1 - y0) / MM) == pytest.approx((9, 9))
+
+    no_inside = _with(base, chimney={"height": "11 ft"})
+    hw_empty = _hardware(no_inside)
+    assert not any(o.name == "port/flue" for o in hw_empty.openings)
+    assert not any(p.name == "chimney/stack" for p in hw_empty.pieces)
+
+
 def test_vents_salt_ports_and_vapour_holes_are_cut() -> None:
     kiln = _with(
         _template("wood-fast-fire"),
