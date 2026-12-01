@@ -1310,8 +1310,6 @@ def _sail_domes(
         if p_err is not None:
             return _refused(kind, p_err)
         assert plan is not None
-        if wall is not None and len(set(wall.materials)) > 1:
-            return _refused(kind, "walls of several materials under a sail dome aren't built")
 
         roof_prof = _match_profile(profiles, (rf.name, "roof"))
         ring_crush, ring_crush_step = _profile_crushing_of(lining.ring_material, roof_prof)
