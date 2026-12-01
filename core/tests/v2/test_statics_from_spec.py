@@ -2486,3 +2486,707 @@ def test_statics_from_spec_with_thermal_profiles() -> None:
     )
     assert res_x.all_stand is True
     assert any("Through-thickness thermal profile (roof)" in s.name for s in res_x.steps)
+
+
+def test_vault_span_direction_inference_and_la_borne() -> None:
+    """Vault span direction is inferred from left/right or front/back springings or stations."""
+    lr_wall = _lining("sides", ("left", "right"), (_layer("ifb-k23", 0.2286),))
+    fb_wall = _lining("ends", ("front", "back"), (_layer("ifb-k23", 0.2286),))
+    roof_lin = _lining("lin", (), (_layer("ifb-k23", 0.1143),))
+    ch = _chamber(width=1.4, length=1.6, walls=(lr_wall, fb_wall))
+
+    # Infer "across" from SpringingSpec.name == left/right and from .face == left/right
+    rf_lr_name = _roof(
+        spans=None,
+        springings=(
+            SpringingSpec("left", None, _band(0.8)),
+            SpringingSpec("right", None, _band(0.8)),
+        ),
+        rise=0.3,
+        linings=(roof_lin,),
+    )
+    res_lr = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_lr_name,)))
+    assert res_lr.kind == "cross-section"
+    assert res_lr.all_stand is True
+
+    rf_lr_face = replace(
+        rf_lr_name,
+        springings=(
+            SpringingSpec("side-1", "left", _band(0.8)),
+            SpringingSpec("side-2", "right", _band(0.8)),
+        ),
+    )
+    res_lr_face = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_lr_face,)))
+    assert res_lr_face.kind == "cross-section"
+    assert res_lr_face.all_stand is True
+
+    # Infer "along" from SpringingSpec front/back
+    rf_fb = replace(
+        rf_lr_name,
+        springings=(
+            SpringingSpec("front", "front", _band(0.8)),
+            SpringingSpec("back", "back", _band(0.8)),
+        ),
+    )
+    res_fb = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_fb,)))
+    assert res_fb.kind == "arches along the draft"
+    assert res_fb.all_stand is True
+
+    # Infer "across" from RoofSpec.stations along x with left/right springings
+    sts = (
+        RoofStationSpec(
+            "s1",
+            _band(0.0),
+            None,
+            (SpringingSpec("left", None, _band(0.8)), SpringingSpec("right", None, _band(0.8))),
+            _band(0.3),
+            None,
+            _band(1.2),
+            None,
+            None,
+        ),
+        RoofStationSpec(
+            "s2",
+            _band(1.5),
+            None,
+            (SpringingSpec("left", None, _band(0.9)), SpringingSpec("right", None, _band(0.9))),
+            _band(0.3),
+            None,
+            _band(1.4),
+            None,
+            None,
+        ),
+    )
+    rf_sts = _roof(spans=None, springings=(), rise=None, stations=sts, linings=(roof_lin,))
+    res_sts = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_sts,)))
+    assert res_sts.kind == "cross-section"
+    assert res_sts.all_stand is True
+
+    # Ambiguous or incomplete cues stay honestly refused
+    rf_both = replace(
+        rf_lr_name,
+        springings=(
+            SpringingSpec("left", None, _band(0.8)),
+            SpringingSpec("right", None, _band(0.8)),
+            SpringingSpec("front", None, _band(0.8)),
+            SpringingSpec("back", None, _band(0.8)),
+        ),
+    )
+    assert "span direction" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(rf_both,))).missing
+    )
+
+    rf_side_ab = replace(
+        rf_lr_name,
+        springings=(
+            SpringingSpec("side-a", None, _band(0.8)),
+            SpringingSpec("side-b", None, _band(0.8)),
+        ),
+    )
+    assert "span direction" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(rf_side_ab,))).missing
+    )
+
+    rf_st_nox = replace(rf_sts, stations=(replace(sts[0], x=None), sts[1]))
+    assert "span direction" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(rf_st_nox,))).missing
+    )
+
+    rf_bad_span = replace(rf_lr_name, spans="diagonal")
+    assert "span direction" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(rf_bad_span,))).missing
+    )
+
+    # Real design2 reference kilns: la-borne infers across (refuses on 'bricks' without
+    # material_map); olsen-three-chamber and updraft-test-2 keep ambiguous span refusal
+    lb = load_spec(DEFAULT_DESIGN2_DIR / "la-borne.yaml")
+    lb_default = statics_from_spec(lb)
+    assert lb_default.all_stand is None
+    assert "bricks" in str(lb_default.missing)
+    assert "span direction" not in str(lb_default.missing)
+
+    lb_mapped = statics_from_spec(
+        lb,
+        material_map={
+            "bricks": "firebrick-medium-duty-smithfield",
+            "chamber.sides.0": "firebrick-medium-duty-smithfield",
+        },
+    )
+    assert lb_mapped.kind == "cross-section"
+    assert lb_mapped.stands == {"cold": True, "hot": True}
+    assert lb_mapped.missing is None
+    assert "least on the frame at mid, hot" in lb_mapped.numbers
+
+    for kid in ("olsen-three-chamber", "updraft-test-2"):
+        r = statics_from_spec(load_spec(DEFAULT_DESIGN2_DIR / f"{kid}.yaml"))
+        assert "span direction" in str(r.missing)
+
+
+def test_uneven_springing_circular_arches_and_bowen_mountain() -> None:
+    """Uneven-springing circular arches match symmetric limit < 1e-9 and solve bowen-mountain."""
+    from kilndesigner.v2.statics.from_spec import (
+        _build_across_section,
+        _build_uneven_circular_section,
+        _RoofLining,
+        _solve_arch_section,
+        _WallLining,
+    )
+
+    # 1. Exact symmetric-limit equivalence (< 1e-9) for frame, buttress, and ground-sprung
+    lin_data = _RoofLining("ifb-k23", 0.1143, 500.0, (), ())
+    wl_data = _WallLining(0.2286, 500.0, ("ifb-k23",), ())
+    for held, h in (("frame", 0.8), ("buttress", 0.8), ("none", 0.0)):
+        sec_sym, err_sym = _build_across_section(
+            1.6, 0.3, h, "circular-segment", lin_data, None if h == 0 else wl_data, held
+        )
+        sec_unv, u_crown, err_unv = _build_uneven_circular_section(
+            1.6,
+            h,
+            h,
+            h + 0.3,
+            "circular-segment",
+            lin_data,
+            None if h == 0 else wl_data,
+            None if h == 0 else wl_data,
+            held,
+        )
+        assert err_sym is None
+        assert err_unv is None
+        assert sec_sym is not None
+        assert sec_unv is not None
+        assert abs(u_crown or 0.0) < 1e-12
+        sup = "support" if held == "none" else held
+        for st in STATES:
+            ok1, l1, m1, si1 = _solve_arch_section(sec_sym, sup, None, None, st)
+            ok2, l2, m2, si2 = _solve_arch_section(sec_unv, sup, None, None, st)
+            assert ok1 is ok2
+            assert si1 is si2
+            assert abs(l1 - l2) < 1e-9
+            if math.isfinite(m1) or math.isfinite(m2):
+                assert abs(m1 - m2) < 1e-9
+
+    # Direct builder refusal for non-circular profile with uneven springings
+    _, _, bad_prof_err = _build_uneven_circular_section(
+        1.6, 0.6, 0.8, 1.1, "pointed", lin_data, wl_data, wl_data, "frame"
+    )
+    assert "not modelled" in str(bad_prof_err)
+
+    # 2. Real bowen-mountain reference kiln (default refuses on material; mapped passes cold & hot)
+    bm = load_spec(DEFAULT_DESIGN2_DIR / "bowen-mountain.yaml")
+    bm_default = statics_from_spec(bm)
+    assert bm_default.kind == "arches along the draft"
+    assert bm_default.all_stand is None
+    assert "dense firebrick, low and medium duty" in str(bm_default.missing)
+
+    bm_mapped = statics_from_spec(
+        bm,
+        material_map={"dense firebrick, low and medium duty": "firebrick-medium-duty-smithfield"},
+    )
+    assert bm_mapped.kind == "arches along the draft"
+    assert bm_mapped.stands == {"cold": True, "hot": True}
+    assert bm_mapped.missing is None
+    assert bm_mapped.numbers["least on the buttress, hot"] > 0.0
+    assert (
+        bm_mapped.numbers["most on the buttress, hot"]
+        > bm_mapped.numbers["least on the buttress, hot"]
+    )
+
+    # 3. Synthetic uneven across-draft arch (left=0.6, right=0.8, z_crown=1.2) on frame & buttress
+    wall_lr = _lining(
+        "sides", ("left", "right"), (_layer("firebrick-medium-duty-smithfield", 0.25),)
+    )
+    ch = _chamber(width=1.6, length=1.8, z_floor=0.0, walls=(wall_lr,))
+    rf_unv = _roof(
+        profile="circular-segment",
+        spans="across",
+        springings=(
+            SpringingSpec("left", "left", _band(0.6)),
+            SpringingSpec("right", "right", _band(0.8)),
+        ),
+        rise=None,
+        z_crown=1.2,
+        linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.1143),)),),
+    )
+    res_frm = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_unv,)))
+    assert res_frm.kind == "cross-section"
+    assert res_frm.all_stand is True
+    assert res_frm.numbers["ring thermal growth, hot"] > 0.0
+
+    re_but = RestraintSpec("b", ("roof",), "buttresses", (), None, ())
+    res_but = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_unv,), restraints=(re_but,)))
+    assert res_but.all_stand is True
+
+    # Uneven across arch with rise + rise_from, one ground-sprung end (h_left=0), thin wall
+    # skewback, distinct left/right walls with thermal profiles, RoofSpec/ChamberSpec stations
+    rf_rise_from = replace(rf_unv, z_crown=None, rise=_band(0.4), rise_from="right")
+    assert statics_from_spec(_spec(chambers=(ch,), roofs=(rf_rise_from,))).all_stand is True
+
+    rf_one_ground = replace(
+        rf_unv,
+        springings=(
+            SpringingSpec("left", "left", _band(0.0)),
+            SpringingSpec("right", "right", _band(0.4)),
+        ),
+        z_crown=_band(0.75),
+    )
+    res_one_g = statics_from_spec(_spec(chambers=(ch,), roofs=(rf_one_ground,)))
+    assert res_one_g.all_stand is True
+
+    # Thin wall (t_wall < T * sin(psi)) + R == r_min exact equator springing (s_min == span)
+    thin_w = _lining(
+        "sides", ("left", "right"), (_layer("firebrick-medium-duty-smithfield", 0.05),)
+    )
+    rf_thin_w = replace(
+        rf_unv,
+        springings=(
+            SpringingSpec("l", "left", _band(0.5)),
+            SpringingSpec("r", "right", _band(0.7)),
+        ),
+        z_crown=_band(1.0),
+        linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.2),)),),
+    )
+    assert (
+        statics_from_spec(
+            _spec(
+                chambers=(replace(ch, walls=(thin_w,)),), roofs=(rf_thin_w,), restraints=(re_but,)
+            )
+        ).all_stand
+        is not None
+    )
+
+    # Exact s_min == span case: a = 0.6, b = 0.3 -> s_min = 0.6 + sqrt(0.3 * 0.9)
+    a_ex, b_ex = 0.6, 0.3
+    s_exact = a_ex + math.sqrt(b_ex * (2.0 * a_ex - b_ex))
+    rf_rmin = replace(
+        rf_unv,
+        springings=(
+            SpringingSpec("left", "left", _band(0.4)),
+            SpringingSpec("right", "right", _band(0.7)),
+        ),
+        z_crown=_band(1.0),
+    )
+    assert (
+        statics_from_spec(
+            _spec(
+                chambers=(replace(ch, width=_band(s_exact)),),
+                roofs=(rf_rmin,),
+                restraints=(re_but,),
+            )
+        ).all_stand
+        is True
+    )
+
+    # Distinct left & right walls with thermal profiles
+    w_l = _lining("w_left", ("left",), (_layer("firebrick-medium-duty-smithfield", 0.30),))
+    w_r = _lining("w_right", ("right",), (_layer("ifb-k23", 0.25),))
+    prof_l = _make_profile("left", (1200.0, 700.0))
+    res_lr_profs = statics_from_spec(
+        _spec(chambers=(replace(ch, walls=(w_l, w_r)),), roofs=(rf_unv,), restraints=(re_but,)),
+        profiles={"left": prof_l},
+    )
+    assert res_lr_profs.all_stand is True
+
+    # Uneven RoofSpec.stations + ChamberSpec.stations
+    sts_unv = (
+        RoofStationSpec(
+            "st1",
+            _band(0.0),
+            None,
+            (SpringingSpec("l", "left", _band(0.6)), SpringingSpec("r", "right", _band(0.8))),
+            None,
+            _band(1.2),
+            _band(1.5),
+            None,
+            None,
+        ),
+    )
+    assert (
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_unv, stations=sts_unv),))
+        ).all_stand
+        is True
+    )
+    ch_psts = replace(
+        ch,
+        stations=(
+            PlanStationSpec("p1", _band(0.0), _band(1.4)),
+            PlanStationSpec("p2", _band(1.0), _band(1.8)),
+        ),
+    )
+    assert statics_from_spec(_spec(chambers=(ch_psts,), roofs=(rf_unv,))).all_stand is True
+
+    # y_crown / x_crown interactions (matching passes, mismatched or unbounded refuses)
+    ch_xc = replace(ch, x_from=None, x_centre=_band(0.8))
+    rf_along_xc = replace(
+        rf_unv,
+        spans="along",
+        springings=(
+            SpringingSpec("f", "front", _band(0.6)),
+            SpringingSpec("b", "back", _band(0.8)),
+        ),
+        x_crown=_band(0.8),
+    )
+    fb_w = _lining("fb", ("front", "back"), (_layer("firebrick-medium-duty-smithfield", 0.3),))
+    assert "does not match circular arc" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(replace(ch_xc, length=_band(1.6), walls=(fb_w,)),), roofs=(rf_along_xc,)
+            )
+        ).missing
+    )
+    # Matching x_crown on uneven along-arch succeeds; x_from=None & x_centre=None skips check
+    _, u_bm, _ = _build_uneven_circular_section(
+        1.524, 0.4064, 0.4572, 0.9144, None, lin_data, wl_data, wl_data, "buttress"
+    )
+    assert u_bm is not None
+    bm_xc_ok = replace(bm, roofs=(replace(bm.roofs[0], x_crown=_band(1.524 / 2.0 + u_bm)),))
+    assert (
+        statics_from_spec(
+            bm_xc_ok,
+            material_map={
+                "dense firebrick, low and medium duty": "firebrick-medium-duty-smithfield"
+            },
+        ).all_stand
+        is True
+    )
+    ch_nomid = replace(ch, x_from=None, x_centre=None, length=_band(1.6), walls=(fb_w,))
+    assert statics_from_spec(_spec(chambers=(ch_nomid,), roofs=(rf_along_xc,))).all_stand is True
+
+    assert "does not match circular arc" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_unv, y_crown=_band(0.3)),))
+        ).missing
+    )
+    assert "unbounded" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_unv, y_crown=Band(0.0, math.inf)),))
+        ).missing
+    )
+    rf_sym_yc = replace(
+        _roof(
+            springings=(SpringingSpec("left", "left", _band(0.8)),),
+            rise=0.3,
+            linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.1143),)),),
+        ),
+        y_crown=_band(0.25),
+    )
+    assert "does not match circular arc" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(rf_sym_yc,))).missing
+    )
+
+    # Honest refusals for uneven arches
+    assert "not above both springings" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_unv, z_crown=_band(0.8)),))
+        ).missing
+    )
+    assert "crown level is not given" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(replace(rf_unv, z_crown=None),))).missing
+    )
+    assert "crown level" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_unv, z_crown=Band(1.0, math.inf)),))
+        ).missing
+    )
+    assert "rise" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_rise_from, rise=Band(0.1, math.inf)),))
+        ).missing
+    )
+    assert "exceeds span" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_unv, z_crown=_band(3.0)),))
+        ).missing
+    )
+    assert "with uneven springings is not modelled" in str(
+        statics_from_spec(
+            _spec(chambers=(ch,), roofs=(replace(rf_unv, profile="pointed"),))
+        ).missing
+    )
+    assert "with uneven springings is not modelled" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(replace(ch, walls=(fb_w,)),),
+                roofs=(replace(rf_along_xc, profile="pointed"),),
+            )
+        ).missing
+    )
+    assert "not above both springings" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(replace(ch, walls=(fb_w,)),),
+                roofs=(replace(rf_along_xc, z_crown=_band(0.7)),),
+            )
+        ).missing
+    )
+    assert "below chamber" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(replace(ch, z_floor=_band(0.7)),),
+                roofs=(rf_unv,),
+            )
+        ).missing
+    )
+    assert "no wall lining" in str(
+        statics_from_spec(_spec(chambers=(replace(ch, walls=(w_l,)),), roofs=(rf_unv,))).missing
+    )
+    # Uneven single-along arch with missing back wall lining
+    assert "no wall lining" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(
+                    replace(
+                        ch,
+                        walls=(
+                            _lining(
+                                "f", ("front",), (_layer("firebrick-medium-duty-smithfield", 0.3),)
+                            ),
+                        ),
+                    ),
+                ),
+                roofs=(
+                    replace(
+                        rf_unv,
+                        spans="along",
+                        springings=(
+                            SpringingSpec("f", "front", _band(0.6)),
+                            SpringingSpec("b", "back", _band(0.8)),
+                        ),
+                    ),
+                ),
+            )
+        ).missing
+    )
+    # Multi-chamber row with uneven springings stays refused honestly
+    c1 = _chamber("c1", width=1.4, length=1.2, walls=(fb_w,))
+    c2 = _chamber("c2", width=1.4, length=1.2, walls=(fb_w,))
+    r1 = replace(rf_along_xc, name="r1", over=("c1",), x_crown=None)
+    r2 = replace(rf_along_xc, name="r2", over=("c2",), x_crown=None)
+    assert "uneven springings" in str(
+        statics_from_spec(_spec(chambers=(c1, c2), roofs=(r1, r2))).missing
+    )
+    # Single-chamber along-draft refusals (unknown chamber, profile, length, floor, height, rise)
+    assert "unknown chamber" in str(
+        statics_from_spec(_spec(chambers=(ch,), roofs=(replace(r1, over=("nope",)),))).missing
+    )
+    assert "not modelled along" in str(
+        statics_from_spec(_spec(chambers=(c1,), roofs=(replace(r1, profile="parabolic"),))).missing
+    )
+    assert "length is not given" in str(
+        statics_from_spec(_spec(chambers=(replace(c1, length=None),), roofs=(r1,))).missing
+    )
+    assert "floor level" in str(
+        statics_from_spec(_spec(chambers=(replace(c1, z_floor=None),), roofs=(r1,))).missing
+    )
+    rf_sym_al = replace(r1, springings=(), rise=_band(0.3), z_crown=None)
+    assert "wall height" in str(
+        statics_from_spec(_spec(chambers=(replace(c1, z_top=None),), roofs=(rf_sym_al,))).missing
+    )
+    assert "rise is not given" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(replace(c1, z_top=_band(0.8)),),
+                roofs=(replace(rf_sym_al, rise=None),),
+            )
+        ).missing
+    )
+    assert "exceeds half" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(replace(c1, z_top=_band(0.8)),),
+                roofs=(replace(rf_sym_al, rise=_band(1.0)),),
+            )
+        ).missing
+    )
+    assert "no lining" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(replace(c1, z_top=_band(0.8)),),
+                roofs=(replace(rf_sym_al, linings=()),),
+            )
+        ).missing
+    )
+    # Uneven PlanStationSpec error path
+    assert "plan station 'p1'" in str(
+        statics_from_spec(
+            _spec(
+                chambers=(
+                    replace(
+                        ch,
+                        stations=(
+                            PlanStationSpec("p1", _band(0.0), _band(0.0)),
+                            PlanStationSpec("p2", _band(1.0), _band(1.2)),
+                        ),
+                    ),
+                ),
+                roofs=(rf_unv,),
+            )
+        ).missing
+    )
+    # Unnamed small tolerance (< 1e-3) stays symmetric
+    rf_tol = replace(
+        rf_unv,
+        springings=(
+            SpringingSpec("side-a", None, _band(0.8)),
+            SpringingSpec("side-b", None, _band(0.8004)),
+        ),
+        rise=_band(0.3),
+        z_crown=None,
+    )
+    assert statics_from_spec(_spec(chambers=(ch,), roofs=(rf_tol,))).all_stand is True
+
+
+def test_material_map_opt_in_and_strict_default() -> None:
+    """Opt-in material_map resolves unmapped layers cleanly and validates library IDs."""
+    from kilndesigner.v2.statics.from_spec import _material_id
+
+    unmapped_roof = _lining(
+        "lining",
+        (),
+        (LayerSpec("  Dense Firebrick  ", None, None, _band(0.1143), None, None),),
+    )
+    unmapped_wall = _lining(
+        "sides",
+        ("left", "right"),
+        (LayerSpec("", None, None, _band(0.2286), None, None),),
+    )
+    ch = _chamber(width=1.4, length=1.6, z_floor=0.0, walls=(unmapped_wall,))
+    rf = _roof(
+        springings=(SpringingSpec("left", "left", _band(0.8)),),
+        rise=0.3,
+        linings=(unmapped_roof,),
+    )
+    sp = _spec(chambers=(ch,), roofs=(rf,))
+
+    # Strict default (material_map=None): refuses honestly without guessing
+    res_default = statics_from_spec(sp)
+    assert res_default.all_stand is None
+    assert "Dense Firebrick" in str(res_default.missing)
+
+    # Exact + normalized description & "<part>.<lining>.<idx>" path matching
+    res_mapped = statics_from_spec(
+        sp,
+        material_map={
+            "dense firebrick": "firebrick-medium-duty-smithfield",
+            "CHAMBER.SIDES.0": "firebrick-medium-duty-smithfield",
+        },
+    )
+    assert res_mapped.all_stand is True
+
+    # Path key overrides generic description key; explicit layer.library is never overridden
+    res_override = statics_from_spec(
+        sp,
+        material_map={
+            "dense firebrick": "ifb-k23",
+            "roof.lining.0": "firebrick-medium-duty-smithfield",
+            "chamber.sides.0": "firebrick-medium-duty-smithfield",
+        },
+    )
+    assert res_override.all_stand is True
+    assert "firebrick-medium-duty-smithfield" in res_override.steps[0].value
+
+    explicit_lib = LayerSpec("anything", "ifb-k23", None, _band(0.1143), None, None)
+    assert _material_id(explicit_lib, {"anything": "bogus"}) == "ifb-k23"
+    bad_lib = LayerSpec("anything", "not-in-library", None, _band(0.1143), None, None)
+    assert _material_id(bad_lib, {"anything": "ifb-k23"}) is None
+    empty_desc = LayerSpec("", None, None, _band(0.1143), None, None)
+    assert _material_id(empty_desc, {"other": "ifb-k23"}) is None
+
+    # Invalid mapped ID returns honest refusal on acting/primary and outer layers
+    res_bad_act = statics_from_spec(
+        sp,
+        material_map={"dense firebrick": "nonexistent-brick", "chamber.sides.0": "ifb-k23"},
+    )
+    assert res_bad_act.all_stand is None
+    assert "not a known library material" in str(res_bad_act.missing)
+
+    rf_bad_outer = replace(
+        rf,
+        linings=(
+            _lining(
+                "lining",
+                (),
+                (
+                    _layer("ifb-k23", 0.1143),
+                    LayerSpec("outer mystery", None, None, _band(0.05), None, None),
+                ),
+            ),
+        ),
+    )
+    ch_ok_w = replace(
+        ch,
+        walls=(_lining("sides", ("left", "right"), (_layer("ifb-k23", 0.2286),)),),
+    )
+    res_bad_outer = statics_from_spec(
+        _spec(chambers=(ch_ok_w,), roofs=(rf_bad_outer,)),
+        material_map={"outer mystery": "nonexistent-outer"},
+    )
+    assert res_bad_outer.all_stand is None
+    assert "not a known library material" in str(res_bad_outer.missing)
+
+    ch_bad_outer_w = replace(
+        ch,
+        walls=(
+            _lining(
+                "sides",
+                ("left", "right"),
+                (
+                    _layer("ifb-k23", 0.2286),
+                    LayerSpec("outer mystery", None, None, _band(0.05), None, None),
+                ),
+            ),
+        ),
+    )
+    res_bad_wall_outer = statics_from_spec(
+        _spec(
+            chambers=(ch_bad_outer_w,),
+            roofs=(replace(rf, linings=(_lining("l", (), (_layer("ifb-k23", 0.1143),)),)),),
+        ),
+        material_map={"outer mystery": "nonexistent-wall-outer"},
+    )
+    assert res_bad_wall_outer.all_stand is None
+    assert "not a known library material" in str(res_bad_wall_outer.missing)
+
+    # statics_band_from_spec forwards material_map to lo, point, hi corners
+    ch_band = replace(ch, width=Band(1.3, 1.5, nominal=1.4))
+    band_mapped = statics_band_from_spec(
+        _spec(chambers=(ch_band,), roofs=(rf,)),
+        material_map={
+            "dense firebrick": "ifb-k23",
+            "chamber.sides.0": "ifb-k23",
+        },
+    )
+    assert set(band_mapped) == {"lo", "point", "hi"}
+    assert all(r.all_stand is True for r in band_mapped.values())
+
+    # Also verify material_map on multi-chamber row shared WallSpec
+    fb_unmapped = _lining(
+        "fb", ("front", "back"), (LayerSpec("old brick", None, None, _band(0.3), None, None),)
+    )
+    c1 = _chamber("c1", width=1.4, length=1.2, walls=(fb_unmapped,))
+    c2 = _chamber("c2", width=1.4, length=1.2, walls=(fb_unmapped,))
+    shared = WallSpec(
+        "w12",
+        ("c1", "c2"),
+        "across",
+        _band(0.3),
+        _lining("shared", (), (LayerSpec("old brick", None, None, _band(0.3), None, None),)),
+    )
+    r_al = _roof(
+        "r1",
+        over=("c1",),
+        spans="along",
+        springings=(SpringingSpec("f", "front", _band(0.6)),),
+        rise=0.3,
+        linings=(unmapped_roof,),
+    )
+    res_row_map = statics_from_spec(
+        _spec(
+            chambers=(c1, c2), roofs=(r_al, replace(r_al, name="r2", over=("c2",))), walls=(shared,)
+        ),
+        material_map={
+            "dense firebrick": "firebrick-medium-duty-smithfield",
+            "old brick": "firebrick-medium-duty-smithfield",
+        },
+    )
+    assert res_row_map.all_stand is True
