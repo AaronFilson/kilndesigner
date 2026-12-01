@@ -24,7 +24,7 @@ from kilndesigner.v2.spec import (
     reference_specs,
 )
 from kilndesigner.v2.statics.from_spec import statics_band_from_spec, statics_from_spec
-from kilndesigner.v2.statics.kiln import STATES, KilnStatics
+from kilndesigner.v2.statics.types import STATES, KilnStatics
 
 EXPECTED_STATICS_PASS: frozenset[str] = frozenset(
     {

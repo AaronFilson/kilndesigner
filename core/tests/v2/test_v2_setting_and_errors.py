@@ -37,7 +37,6 @@ from kilndesigner.v2.spec import (
     SpringingSpec,
     load_spec,
 )
-from kilndesigner.v2.statics import section as sec_mod
 from kilndesigner.v2.statics import sources as statics_sources
 
 SETTING_PATH = (
@@ -523,7 +522,7 @@ def test_setting_refusals_and_out_of_range() -> None:
 
 def test_unified_errors_and_sources() -> None:
     # Unified NotModelledError hierarchy
-    for mod in (ch_mod, dr_mod, hk_mod, fs_mod, sec_mod):
+    for mod in (ch_mod, dr_mod, hk_mod, fs_mod):
         assert issubclass(mod.NotModelledError, NotModelledError)
         assert issubclass(mod.NotModelledError, ValueError)
     assert hk_mod.NotModelledError is NotModelledError
@@ -535,8 +534,6 @@ def test_unified_errors_and_sources() -> None:
         raise ch_mod.NotModelledError("chamber")
     with pytest.raises(NotModelledError):
         raise dr_mod.NotModelledError("draft")
-    with pytest.raises(NotModelledError):
-        raise sec_mod.NotModelledError("section")
 
     # Shared Sourced & hydraulic helper
     s = Sourced(1.0, "ref", "note")

@@ -44,12 +44,7 @@ from kilndesigner.v2.spec import (
     TargetSpec,
 )
 from kilndesigner.v2.statics import sources
-from kilndesigner.v2.statics.arch import ArchRing, on_walls
 from kilndesigner.v2.statics.from_spec import statics_band_from_spec, statics_from_spec
-from kilndesigner.v2.statics.rigid import Body, Section
-from kilndesigner.v2.statics.row import RowSection
-from kilndesigner.v2.statics.row import conditions as row_conditions
-from kilndesigner.v2.statics.section import CrossSection, analyse, conditions
 
 T_ROOM = 294.15
 
@@ -337,7 +332,7 @@ def test_profile_crushing_limit_ur19_and_honest_none() -> None:
         assert "None rather than guessed" in (step_none.note or "")
 
 
-def test_existing_sources_and_section_conditions_compatibility() -> None:
+def test_existing_sources_growth_and_crushing_compatibility() -> None:
     assert sources.growth("ifb-k23") == (
         sources.IFB_GROWTH_LOW,
         sources.IFB_GROWTH.value,
@@ -354,73 +349,6 @@ def test_existing_sources_and_section_conditions_compatibility() -> None:
     assert sources.crushing("ifb-k23") is sources.C16_IFB
     assert sources.crushing("firebrick-high-duty-jet-dp") is sources.C16_DENSE
     assert sources.crushing("granite") is None
-
-    # Verify section.conditions(...) remains 100% compatible
-    ring = ArchRing.from_span_rise(0.6858, 0.085725, 0.1143, 513.0, 0.3048, voussoirs=8)
-    sec = on_walls(ring, 0.1143, 0.6, 513.0, 6, "frame")
-    xs = CrossSection((), sec, "frame", 0.25, 0.6, 8, 6, ())
-    prob_cold = conditions(xs, "cold")
-    prob_hot = conditions(xs, "hot")
-    assert prob_cold.crush == ()
-    assert len(prob_hot.crush) == len(sec.joints)
-    res_cold = analyse(xs, "cold")
-    assert res_cold.stands
-
-
-def _material_section(mat_id: str) -> Section:
-    ring = ArchRing.from_span_rise(0.6858, 0.085725, 0.1143, 513.0, 0.3048, voussoirs=8)
-    raw = on_walls(ring, 0.1143, 0.6, 513.0, 6, "frame")
-    bodies = tuple(
-        Body(b.name, b.weight, b.centroid, b.fixed, b.tag, None if b.fixed else mat_id, b.loads)
-        for b in raw.bodies
-    )
-    return Section(bodies, raw.joints, raw.depth)
-
-
-def test_section_and_row_conditions_with_profile() -> None:
-    sec = _material_section("ifb-k23")
-    xs = CrossSection((), sec, "frame", 0.0, 0.6, 8, 6, (), ring_material="ifb-k23")
-    rs = RowSection((), sec, "frame", (-0.1, 0.1), 0.0, 1, (8,), (), (), "ifb-k23")
-
-    cool_back = FaceThermalProfile(
-        face="roof",
-        t_hot_k=1500.0,
-        t_cold_k=400.0,
-        t_mean_k=950.0,
-        node_temps_k=(1500.0, 1100.0, 700.0, 400.0),
-        layer_means_k=(950.0,),
-        layer_thicknesses_m=(0.1143,),
-        peak_time_s=1800.0,
-    )
-    above_c16 = FaceThermalProfile(
-        face="roof",
-        t_hot_k=1600.0,
-        t_cold_k=1520.0,
-        t_mean_k=1560.0,
-        node_temps_k=(1600.0, 1520.0),
-        layer_means_k=(1560.0,),
-        layer_thicknesses_m=(0.05, 0.0643),
-        peak_time_s=1800.0,
-    )
-
-    # Cold state ignores profile crushing
-    assert conditions(xs, "cold", profile=cool_back).crush == ()
-    assert row_conditions(rs, "cold", profile=cool_back).crush == ()
-
-    # Hot state with cooler backing keeps C16 stand-in
-    p_sec_cool = conditions(xs, "hot", profile=cool_back)
-    p_row_cool = row_conditions(rs, "hot", profile=cool_back)
-    assert any(c == pytest.approx(sources.C16_IFB.value) for c in p_sec_cool.crush)
-    assert any(c == pytest.approx(sources.C16_IFB.value) for c in p_row_cool.crush)
-
-    # Hot state with entire wall above C16 ceiling drops C16 stand-in honestly (None)
-    p_sec_hot = conditions(xs, "hot", profile=above_c16)
-    p_row_hot = row_conditions(rs, "hot", profile=above_c16)
-    assert all(c is None for c in p_sec_hot.crush)
-    assert all(c is None for c in p_row_hot.crush)
-
-    # Row crushing=False overrides profile crushing
-    assert row_conditions(rs, "hot", crushing=False, profile=cool_back).crush == ()
 
 
 def test_end_to_end_heat_to_statics_from_spec() -> None:
