@@ -39,7 +39,7 @@ from kilndesigner.v2.spec import (
 )
 from kilndesigner.v2.statics import arch, dome, rigid, sources
 from kilndesigner.v2.statics.blocks import G
-from kilndesigner.v2.statics.kiln import ON_STAND_IN, STATES, KilnStatics
+from kilndesigner.v2.statics.types import ON_STAND_IN, STATES, KilnStatics
 from kilndesigner.working import Step
 
 _BUTTRESS_RESTRAINTS = frozenset(

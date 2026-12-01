@@ -142,6 +142,7 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
         from kilndesigner.designfile import load_design
         from kilndesigner.v2.heat import chamber as ch_mod
         from kilndesigner.v2.heat import draft as dr_mod
+        from kilndesigner.v2.heat import draft_kiln as dk_mod
 
         t0 = time.perf_counter()
         ch: Any = None
@@ -164,7 +165,7 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
             else:
                 k = load_design(v1_path)
                 ch = ch_mod.chamber(k, path=True)
-                pth = dr_mod.kiln_path(k)
+                pth = dk_mod.kiln_path(k)
             if ch is not None and pth is not None:
                 out.append(
                     Outcome(

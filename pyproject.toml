@@ -146,6 +146,7 @@ forbidden_modules = [
     "kilndesigner.build",
     "kilndesigner.castable",
     "kilndesigner.castable_checks",
+    "kilndesigner.catenary",
     "kilndesigner.charts",
     "kilndesigner.combustion",
     "kilndesigner.common_wall",
@@ -179,6 +180,7 @@ forbidden_modules = [
     "kilndesigner.hardware_checks",
     "kilndesigner.heatloss",
     "kilndesigner.heatloss_checks",
+    "kilndesigner.ingredients",
     "kilndesigner.library",
     "kilndesigner.masonry",
     "kilndesigner.massing",
@@ -217,12 +219,12 @@ forbidden_modules = [
 ]
 
 # Pure design2 -> v2 surface/adapter modules never import v1 model, designfile, heat, or statics
-# modules directly (ADR 0017 / ADR 0018). Indirect imports through legacy v2/statics or shape
-# helpers remain allowed until model.py and v1 physics are retired.
+# modules, directly or transitively (ADR 0017 / ADR 0018). Legacy model.Kiln wrappers live in
+# separate adapter modules (e.g. draft_kiln, dome_kiln, statics.kiln) outside this contract.
 [[tool.importlinter.contracts]]
 name = "Pure v2 spec/report/from_spec adapters never import v1 model or physics (ADR 0017/0018)"
 type = "forbidden"
-allow_indirect_imports = true
+allow_indirect_imports = false
 source_modules = [
     "kilndesigner.v2.spec",
     "kilndesigner.v2.report",
@@ -233,7 +235,13 @@ source_modules = [
     "kilndesigner.v2.heat.setting",
     "kilndesigner.v2.heat.from_spec",
     "kilndesigner.v2.heat.stacked",
+    "kilndesigner.v2.heat.firing",
+    "kilndesigner.v2.heat.zone",
+    "kilndesigner.v2.heat.draft",
     "kilndesigner.v2.statics.from_spec",
+    "kilndesigner.v2.statics.arch",
+    "kilndesigner.v2.statics.dome",
+    "kilndesigner.v2.statics.types",
 ]
 forbidden_modules = [
     "kilndesigner.model",
