@@ -28,7 +28,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from kilndesigner.shape import CatenaryCurve
+from kilndesigner.catenary import CatenaryCurve
 from kilndesigner.v2.statics.blocks import G
 from kilndesigner.v2.statics.rigid import (
     Body,

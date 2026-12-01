@@ -21,8 +21,8 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import linprog
 
-from kilndesigner.castable import WATER_DENSITY
-from kilndesigner.castable import ingredients as castable_ingredients
+from kilndesigner.ingredients import WATER_DENSITY
+from kilndesigner.ingredients import ingredients as castable_ingredients
 from kilndesigner.library import materials
 from kilndesigner.outline import Arc, Line, Outline, half_width, moved, rectangle, regular_polygon
 from kilndesigner.units import Q_, parse_quantity, si
