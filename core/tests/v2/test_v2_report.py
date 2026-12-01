@@ -7,12 +7,12 @@ import json
 import math
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from types import SimpleNamespace
 
 import pytest
 
 from kilndesigner import v2
-from kilndesigner.model import Kiln
+from kilndesigner.units import parse_quantity
 from kilndesigner.v2 import (
     Band,
     KilnSpec,
@@ -27,10 +27,7 @@ from kilndesigner.v2 import (
 )
 from kilndesigner.v2.errors import NotModelledError as ErrorsNotModelledError
 from kilndesigner.v2.heat import firing as fi
-from kilndesigner.v2.heat import kiln as heat_kiln
-from kilndesigner.v2.heat import paths as heat_paths
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION, CONTINUOUS_SOURCE, kiln_top_in
-from kilndesigner.v2.heat.kiln import NotModelledError as HeatKilnNotModelledError
 from kilndesigner.v2.report import heat_report_from_spec
 from kilndesigner.v2.spec import (
     BurnersSpec,
@@ -63,58 +60,24 @@ def _imported_modules(path: Path) -> set[str]:
     return modules
 
 
-def _make_kiln(
-    roof: dict[str, Any],
-    shape: str = "box",
-    roof_layers: list[dict[str, Any]] | None = None,
-) -> Kiln:
-    wall = [{"material": "ifb-k26", "thickness": "4.5 in"}]
-    if roof.get("type") == "open":
-        heat: dict[str, Any] = {
-            "fire": {
-                "fuel": "wood",
-                "fireboxes": [{"position": "under", "width": "24 in", "length": "24 in"}],
-            }
-        }
-        lining: dict[str, Any] = {"walls": wall, "floor": wall}
-        extra: dict[str, Any] = {"draft": {"type": "up"}}
-    elif roof.get("type") == "catenary_arch":
-        heat = {
-            "gas": {
-                "fuel": "natural_gas",
-                "burners": {"type": "venturi", "rating": "30000 BTU/hr", "count": 2},
-                "supply": {"type": "line", "pressure": "8 inch_H2O"},
-            }
-        }
-        lining = {"walls": wall, "floor": wall, "roof": roof_layers or wall}
-        extra = {}
-    else:
-        heat = {
-            "electric": {
-                "supply": {"voltage": "240 V", "phase": 1, "breaker": "60 A"},
-                "walls": ["left", "right"],
-            }
-        }
-        lining = {"walls": wall, "floor": wall, "roof": roof_layers or wall}
-        extra = {}
-    return Kiln.model_validate(
-        {
-            "schema": 1,
-            "name": "Constants check kiln",
-            "units": "us",
-            "firing": {"cone": "10"},
-            "chamber": {
-                "shape": shape,
-                "width": "24 in",
-                "depth": "24 in",
-                "height": "24 in",
-            },
-            "roof": roof,
-            "lining": lining,
-            "heat": heat,
-            **extra,
-        }
+def _duck_kiln(
+    roof_type: str,
+    *,
+    rise: str | None = None,
+    roof_thicknesses: tuple[str, ...] = ("4.5 in",),
+) -> SimpleNamespace:
+    roof = SimpleNamespace(
+        type=roof_type,
+        rise=parse_quantity(rise) if rise is not None else None,
     )
+    layers = [SimpleNamespace(thickness=parse_quantity(t)) for t in roof_thicknesses]
+
+    def _for_face(face: str) -> list[SimpleNamespace]:
+        return layers if face == "roof" else []
+
+    lining = SimpleNamespace(for_face=_for_face)
+    chamber = SimpleNamespace(height=parse_quantity("24 in"))
+    return SimpleNamespace(roof=roof, lining=lining, chamber=chamber)
 
 
 def test_v2_public_exports_and_shared_error() -> None:
@@ -130,7 +93,6 @@ def test_v2_public_exports_and_shared_error() -> None:
     assert v2.load_spec is load_spec
 
     assert NotModelledError is ErrorsNotModelledError
-    assert HeatKilnNotModelledError is NotModelledError
     assert issubclass(NotModelledError, ValueError)
     assert set(v2.__all__) == {
         "Band",
@@ -172,33 +134,18 @@ def test_heat_constants_decoupled_from_v1_heat_and_model() -> None:
     const_imports = _imported_modules(SRC_V2 / "heat" / "constants.py")
     assert const_imports.isdisjoint(forbidden)
 
-    kiln_imports = _imported_modules(Path(heat_kiln.__file__))
-    assert "kilndesigner.electric" not in kiln_imports
-    assert "kilndesigner.gas" not in kiln_imports
-
-    paths_imports = _imported_modules(Path(heat_paths.__file__))
-    assert "kilndesigner.gas" not in paths_imports
-    assert "kilndesigner.electric" not in paths_imports
-
     assert math.isclose(CONTINUOUS_FRACTION, 0.8)
     assert "NEC 210.20(A)" in CONTINUOUS_SOURCE
 
-    # Verify kiln_top_in across all roof types using inline Kiln fixtures (24 in walls + roof).
-    assert kiln_top_in(_make_kiln({"type": "open"}, shape="round")) == pytest.approx(24.0)
-    assert kiln_top_in(_make_kiln({"type": "flat"})) == pytest.approx(28.5)
-    assert kiln_top_in(_make_kiln({"type": "sprung_arch", "rise": "6 in"})) == pytest.approx(34.5)
+    # Verify kiln_top_in across all roof types using duck-typed fixtures (24 in walls + roof).
+    assert kiln_top_in(_duck_kiln("open")) == pytest.approx(24.0)
+    assert kiln_top_in(_duck_kiln("flat")) == pytest.approx(28.5)
+    assert kiln_top_in(_duck_kiln("sprung_arch", rise="6 in")) == pytest.approx(34.5)
     assert kiln_top_in(
-        _make_kiln(
-            {"type": "sprung_arch", "rise": "3.375 in"},
-            roof_layers=[
-                {"material": "ifb-k23", "thickness": "4.5 in"},
-                {"material": "ifb-k23", "thickness": "2.5 in"},
-            ],
-        )
+        _duck_kiln("sprung_arch", rise="3.375 in", roof_thicknesses=("4.5 in", "2.5 in"))
     ) == pytest.approx(34.375)
-    dome_kiln = _make_kiln({"type": "dome", "rise": "8 in"}, shape="round")
-    assert kiln_top_in(dome_kiln) == pytest.approx(36.5)
-    assert kiln_top_in(_make_kiln({"type": "catenary_arch"})) == pytest.approx(28.5)
+    assert kiln_top_in(_duck_kiln("dome", rise="8 in")) == pytest.approx(36.5)
+    assert kiln_top_in(_duck_kiln("catenary_arch")) == pytest.approx(28.5)
 
 
 def test_statics_and_heat_report_serialization_and_all_stand() -> None:
