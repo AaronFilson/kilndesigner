@@ -22,6 +22,7 @@ import pytest
 
 from kilndesigner.v2.heat import chamber as ch
 from kilndesigner.v2.heat import draft as dr
+from kilndesigner.v2.heat import draft_kiln as dk
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import kiln as hk
 from kilndesigner.v2.heat import series
@@ -252,8 +253,8 @@ def test_rule_6_seeds_p78_where_nothing_on_the_path_is_sized() -> None:
     says so, naming that answer."""
     k = loads.design("la-borne")
     with pytest.raises(dr.NotModelledError, match=r"p\.78"):
-        dr.kiln_path(k, inputs=pi.inputs("la-borne"))
-    path = dr.kiln_path(k, inputs=pi.inputs("la-borne", rule6=True))
+        dk.kiln_path(k, inputs=pi.inputs("la-borne"))
+    path = dk.kiln_path(k, inputs=pi.inputs("la-borne", rule6=True))
     note = path.steps[0].note or ""
     assert "Rule 6" in note
     assert "11-17-26-inputs.md §1" in note
@@ -268,11 +269,11 @@ def test_rule_6_is_never_under_nine_inches() -> None:
     """The Kannofen's 1.05 m (41.3 in) tunnel: a quarter of it is 10.3 in. A kiln under 36 in wide
     would get the 9 × 9 in a chimney is seldom under (p.80); an updraft, its exit flue p.78's of
     that section."""
-    path = dr.kiln_path(loads.design("kannofen"), inputs=pi.inputs("kannofen", rule6=True))
+    path = dk.kiln_path(loads.design("kannofen"), inputs=pi.inputs("kannofen", rule6=True))
     assert _named(path, "exit flue, sharp entrance").area == pytest.approx((1.05 / 4) ** 2)
     narrow = loads.design("kannofen")
     narrow = narrow.model_copy(update={"chamber": narrow.chamber.model_copy(
         update={"width": narrow.chamber.width * 30 / 41.3})})  # fmt: skip
-    small = dr.kiln_path(narrow, inputs=pi.inputs("kannofen", rule6=True))
+    small = dk.kiln_path(narrow, inputs=pi.inputs("kannofen", rule6=True))
     assert _named(small, "exit flue, sharp entrance").area == pytest.approx((9 * IN) ** 2)
     assert {"la-borne", "kannofen"} <= pi.RULE_6

@@ -21,8 +21,8 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import linprog
 
-from kilndesigner.castable import WATER_DENSITY
-from kilndesigner.castable import ingredients as castable_ingredients
+from kilndesigner.ingredients import WATER_DENSITY
+from kilndesigner.ingredients import ingredients as castable_ingredients
 from kilndesigner.library import materials
 from kilndesigner.outline import Arc, Line, Outline, half_width, moved, rectangle, regular_polygon
 from kilndesigner.units import Q_, parse_quantity, si
@@ -39,7 +39,7 @@ from kilndesigner.v2.spec import (
 )
 from kilndesigner.v2.statics import arch, dome, rigid, sources
 from kilndesigner.v2.statics.blocks import G
-from kilndesigner.v2.statics.kiln import ON_STAND_IN, STATES, KilnStatics
+from kilndesigner.v2.statics.types import ON_STAND_IN, STATES, KilnStatics
 from kilndesigner.working import Step
 
 _BUTTRESS_RESTRAINTS = frozenset(

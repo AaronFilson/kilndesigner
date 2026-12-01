@@ -20,6 +20,7 @@ from kilndesigner.designfile import load_design
 from kilndesigner.model import Kiln
 from kilndesigner.numeric import find_root
 from kilndesigner.v2.heat import draft as dr
+from kilndesigner.v2.heat import draft_kiln as dk
 from kilndesigner.v2.heat import gas
 from kilndesigner.v2.heat import paths as pa
 
@@ -243,7 +244,7 @@ def test_an_updraft_kit_whose_chamber_is_its_stack() -> None:
     column to the 9 × 4½ in flue in its crown (43.7 + 4.37 in), up through the 4½ in arch and out
     to the room: no chimney (p.80). Written out by hand from its design file."""
     k = load_design(OLSEN / "olsen-kit-16.yaml")
-    built = dr.kiln_path(k)
+    built = dk.kiln_path(k)
     pa_ = math.pi * (1.25 * IN) ** 2
     hand = dr.Path((
         dr.inlet("ports", pa_, 8),
@@ -267,7 +268,7 @@ def test_an_updraft_kit_whose_chamber_is_its_stack() -> None:
 
 def _family(kid: str) -> float:
     k = load_design(ROOT / DATA[kid]["design"])
-    path = dr.kiln_path(k, inputs=pi.inputs(kid))
+    path = dk.kiln_path(k, inputs=pi.inputs(kid))
     return dr.draw(path, _hot(path), WOOD).air
 
 
@@ -302,7 +303,7 @@ def test_a_gas_updraft_with_no_flue_takes_p78s_to_the_kits_20_percent() -> None:
     """Updraft test kiln 4 (4 × 4 × 5 ft of stacking): no exit flue given, so p.78's inlet =
     exit, the 18 burner ports' area, to the kits' 20 % more (pp.173–174): the band's two ends in
     the crown, the larger at the most-air end."""
-    built = dr.kiln_path(load_design(OLSEN / "updraft-test-4.yaml"))
+    built = dk.kiln_path(load_design(OLSEN / "updraft-test-4.yaml"))
     ports = 18 * math.pi * (1.25 * IN) ** 2
     els = {e.name: e for e in built.elements}
     assert els["exit flue, sharp entrance"].area == pytest.approx(ports)
@@ -321,7 +322,7 @@ def test_a_wall_firebox_and_two_sets_of_roof_exits() -> None:
     chamber's column to each set of exits in the dome (a 15 in main flue at the crown, four 5 in
     flues at the corners, lower on the sail dome), the two sets in parallel to the room."""
     k = load_design(OLSEN / "miravet.yaml")
-    built = dr.kiln_path(k, inputs=pi.inputs("miravet"))
+    built = dk.kiln_path(k, inputs=pi.inputs("miravet"))
     els = {e.name: e for e in built.elements}
     flues = els["firebox's inlet flues, through the front wall"]
     assert flues.branches == 35
@@ -351,7 +352,7 @@ def test_a_climbing_row_in_series_through_its_walls() -> None:
 
     k = load_design(OLSEN / "kawaii.yaml")
     run = run_layout(k)
-    built = dr.kiln_path(k)
+    built = dk.kiln_path(k)
     cols = {e.zone: e.rise for e in built.elements if e.kind == "column"}
     step = run.floor(1) * 1e-3
     for c in (1, 2, 3):
@@ -379,7 +380,7 @@ def test_a_downdraft_through_its_floor_and_a_long_connection() -> None:
     connection 27½ ft to the 24 × 24 in chimney, 30 ft. The connection's run is the holes' mean
     distance to the flue wall, the wall and the run."""
     k = load_design(OLSEN / "singh-coal.yaml")
-    built = dr.kiln_path(k, inputs=pi.inputs("singh-coal"))
+    built = dk.kiln_path(k, inputs=pi.inputs("singh-coal"))
     els = {e.name: e for e in built.elements}
     assert els["exit flues, through the floor"].branches == 12
     conn = els["the channels and connection to the chimney"]
@@ -410,13 +411,13 @@ def test_a_row_fired_in_stages_takes_its_air_from_its_own_inlets() -> None:
     hole drawing nothing), so the chamber is under suction at the hole's 10 in and it draws a
     share; the front closed, the hole alone draws the chimney's air, less than both together."""
     k = load_design(OLSEN / "fujiwara-bizen.yaml")
-    built = dr.kiln_path(k, inputs=pi.inputs("fujiwara-bizen", stage=1))
+    built = dk.kiln_path(k, inputs=pi.inputs("fujiwara-bizen", stage=1))
     assert not any(e.kind == "parallel" for e in built.elements)
     assert "chamber 2's stoke holes covered after each stoking" in (built.steps[0].note or "")
     with pytest.raises(dr.NotModelledError, match="chamber 2's stage has no way in for its air"):
-        dr.kiln_path(k, inputs=pi.inputs("fujiwara-bizen", stage=1, front_open=False))
+        dk.kiln_path(k, inputs=pi.inputs("fujiwara-bizen", stage=1, front_open=False))
     v = _kiln("fujiwara-bizen", FUJIWARA_INLET)
-    staged = dr.kiln_path(v, inputs=pi.inputs("fujiwara-bizen", stage=1))
+    staged = dk.kiln_path(v, inputs=pi.inputs("fujiwara-bizen", stage=1))
     group = next(e for e in staged.elements if e.kind == "parallel")
     assert group.name == "chamber 2's air inlets beside the front's path"
     side = group.parts[1]
@@ -426,14 +427,14 @@ def test_a_row_fired_in_stages_takes_its_air_from_its_own_inlets() -> None:
     front, hole = d.shares[0][1]
     assert front + hole == pytest.approx(d.air)
     assert 0 < hole < front
-    alone = dr.kiln_path(v, inputs=pi.inputs("fujiwara-bizen", stage=1, front_open=False))
+    alone = dk.kiln_path(v, inputs=pi.inputs("fujiwara-bizen", stage=1, front_open=False))
     assert alone.zones[0] == "chamber 2"
     assert "the front's intakes closed for the stage" in (alone.steps[0].note or "")
     through = dr.draw(alone, _hot(alone), WOOD).air
     assert 0 < through < d.air
     assert dr.draw(alone.opened(0.5), _hot(alone), WOOD).air < through  # the stoker's bricks
     with pytest.raises(dr.NotModelledError, match="no chamber 3"):
-        dr.kiln_path(k, inputs=pi.inputs("fujiwara-bizen", stage=2))
+        dk.kiln_path(k, inputs=pi.inputs("fujiwara-bizen", stage=2))
 
 
 def test_an_inlet_above_the_neutral_plane_draws_nothing() -> None:
@@ -444,13 +445,13 @@ def test_an_inlet_above_the_neutral_plane_draws_nothing() -> None:
     flow backwards counted, said in the draft's docstring; two-way flow is the plan's next
     part)."""
     k = load_design(OLSEN / "tamba.yaml")
-    staged = dr.kiln_path(k, inputs=pi.inputs("tamba", stage=2))
+    staged = dk.kiln_path(k, inputs=pi.inputs("tamba", stage=2))
     assert "stack" not in staged.zones
     assert "no stack" in (staged.steps[0].note or "")
     assert not any(e.kind == "parallel" for e in staged.elements)
     holes = [h for h in (k.stoke_holes or []) if h.chamber == 3]
     v = k.model_copy(update={"air_inlets": holes})
-    opened = dr.kiln_path(v, inputs=pi.inputs("tamba", stage=2))
+    opened = dk.kiln_path(v, inputs=pi.inputs("tamba", stage=2))
     d = dr.draw(opened, _hot(opened), WOOD)
     assert d.shares[0][1][1] == 0.0
 
@@ -463,8 +464,8 @@ def test_one_firebox_to_a_chamber_as_the_book_draws_them() -> None:
     check's, 2026-11-18). Laid side by side at the front they take their ash pits' air."""
     k = load_design(OLSEN / "suzuki-kyoto.yaml")
     with pytest.raises(dr.NotModelledError, match="the main firebox and its mouth"):
-        dr.kiln_path(k, inputs=pi.inputs("suzuki-kyoto"))
-    engine = dr.kiln_path(k, inputs=pi.inputs("suzuki-kyoto", one_per_chamber=False))
+        dk.kiln_path(k, inputs=pi.inputs("suzuki-kyoto"))
+    engine = dk.kiln_path(k, inputs=pi.inputs("suzuki-kyoto", one_per_chamber=False))
     assert engine.zones[0] == "firebox"
 
 
@@ -472,13 +473,13 @@ def test_a_chimney_through_the_crown_and_a_tapered_one() -> None:
     """Kähler's (Figs 5-17, 5-18): three floor flues, the chimney through the crown from the
     channels to 10–12 ft (printed, the band); Bowen Mountain's 13½ in chimney tapering to 9 in
     from the kiln's top (p.127, p.80), its friction in slices, its top's exit on the 9 × 9 in."""
-    kahler = dr.kiln_path(load_design(OLSEN / "kahler-salt.yaml"), inputs=pi.inputs("kahler-salt"))
+    kahler = dk.kiln_path(load_design(OLSEN / "kahler-salt.yaml"), inputs=pi.inputs("kahler-salt"))
     assert "through the crown" in (kahler.steps[0].note or "")
     assert "10.0–12.0 ft" in (kahler.steps[0].note or "")
     tall = next(e.rise for e in kahler.most().elements if e.name == "chimney")
     short = next(e.rise for e in kahler.elements if e.name == "chimney")
     assert tall - short == pytest.approx(2 * FT)
-    bowen = dr.kiln_path(load_design(OLSEN / "bowen-mountain.yaml"),
+    bowen = dk.kiln_path(load_design(OLSEN / "bowen-mountain.yaml"),
                          inputs=pi.inputs("bowen-mountain"))  # fmt: skip
     slices = [e for e in bowen.elements if e.name.startswith("chimney, tapering")]
     assert len(slices) == pa.TAPER_STEPS
@@ -491,7 +492,7 @@ def test_p78_carries_the_inlets_to_the_exit_and_the_chimney() -> None:
     """Bidai (Figs 4-36, 8-7): six 4½ × 9 in inlet flues, 243 in²; its exit flue 12 in tall,
     width and count not printed: one, 243 ÷ 12 = 20.25 in wide (p.78); its chimney's section not
     printed either: 243 in², square (p.78)."""
-    built = dr.kiln_path(load_design(OLSEN / "bidai.yaml"), inputs=pi.inputs("bidai"))
+    built = dk.kiln_path(load_design(OLSEN / "bidai.yaml"), inputs=pi.inputs("bidai"))
     els = {e.name: e for e in built.elements}
     exit_ = els["exit flues, through the flue wall"]
     assert exit_.sides == pytest.approx((20.25 * IN, 12 * IN))
@@ -507,7 +508,7 @@ def test_the_height_band_by_rule_5_and_fig_5_2() -> None:
     from kilndesigner.run_parts import run_layout
 
     k = load_design(OLSEN / "hollyweird.yaml")
-    built = dr.kiln_path(k, inputs=pi.inputs("hollyweird"))
+    built = dk.kiln_path(k, inputs=pi.inputs("hollyweird"))
     run = run_layout(k)
     down = (42.5 + 12) * IN
     wall = sum(x.thickness.to("m").magnitude for x in k.lining.for_face("back"))
@@ -524,11 +525,11 @@ def test_the_height_band_by_rule_5_and_fig_5_2() -> None:
 def test_several_identical_chimneys_and_the_floor_holes_by_p78() -> None:
     """Bae's two exits into two chimneys (Fig 4-67), the flow shared; Breda's floor holes, 4½ in
     square (p.167), as many as p.78 takes on its 29 exits' 652½ in²: 32."""
-    bae = dr.kiln_path(load_design(OLSEN / "bae-gilgama.yaml"), inputs=pi.inputs("bae-gilgama"))
+    bae = dk.kiln_path(load_design(OLSEN / "bae-gilgama.yaml"), inputs=pi.inputs("bae-gilgama"))
     top = next(e for e in bae.elements if e.name == "chimney top")
     assert top.branches == 2
     assert "2 chimneys side by side" in (bae.steps[0].note or "")
-    breda = dr.kiln_path(load_design(OLSEN / "breda-bottle.yaml"), inputs=pi.inputs("breda-bottle"))
+    breda = dk.kiln_path(load_design(OLSEN / "breda-bottle.yaml"), inputs=pi.inputs("breda-bottle"))
     holes = next(e for e in breda.elements if e.name == "the floor's holes, through the floor")
     assert holes.branches == 32
     assert "stack" in breda.zones  # the bottle, its gas the chamber's
@@ -540,8 +541,8 @@ def test_a_tube_cut_into_segments() -> None:
     cut at the tube's mid-height, each segment its own climb, the columns summing to the
     inlet-to-exit climb; the middle one the slope's rise over its third of the run."""
     k = load_design(OLSEN / "bae-gilgama.yaml")
-    whole = dr.kiln_path(k)
-    cut = dr.kiln_path(k, segments=3)
+    whole = dk.kiln_path(k)
+    cut = dk.kiln_path(k, segments=3)
     assert cut.zones == ("firebox", "chamber 1", "chamber 2", "chamber 3", "stack")
     rise = sum(e.rise for e in whole.elements if e.kind == "column" and e.zone == "chamber")
     cols = [e for e in cut.elements if e.kind == "column" and e.zone.startswith("cham")]
@@ -552,7 +553,7 @@ def test_a_tube_cut_into_segments() -> None:
     temps = {"firebox": 1500.0, "chamber 1": 1400.0, "chamber 2": 1300.0, "chamber 3": 1200.0,
              "stack": 1000.0}  # fmt: skip
     assert dr.draw(cut, temps, WOOD).air > 0
-    level = dr.kiln_path(load_design(OLSEN / "fast-fire.yaml"), segments=3)
+    level = dk.kiln_path(load_design(OLSEN / "fast-fire.yaml"), segments=3)
     assert "chamber 2" not in level.zones  # a level tube's middle third has no climb
 
 
@@ -562,32 +563,32 @@ def test_the_design_alone_and_its_variations() -> None:
     past the chamber, a chimney the design leaves out (its band counting the fireboxes under the
     floor, p.140), several of one size, a flat, open or catenary roof over an updraft, exits at
     two heights in one set, a connection with no run."""
-    moveros = dr.kiln_path(load_design(OLSEN / "moveros-umbrella.yaml"))
+    moveros = dk.kiln_path(load_design(OLSEN / "moveros-umbrella.yaml"))
     assert moveros.elements[0].name == "the firebox's mouth (its stoke hole)"
     assert moveros.elements[0].area == pytest.approx(22 * 27 * IN**2)
-    church = dr.kiln_path(load_design(OLSEN / "church-skaelskor.yaml"), inputs=pi.inputs(
+    church = dk.kiln_path(load_design(OLSEN / "church-skaelskor.yaml"), inputs=pi.inputs(
         "church-skaelskor", intake=(dr.Intakes((0.1, 0.1)),), grate_bar=0.75 * IN))  # fmt: skip
     group = church.elements[0]
     assert group.parts[0][0].name.startswith(dr.INTAKE)
     assert "the air intakes: the design's, fully open" in (church.steps[0].note or "")
     assert group.parts[0][0].k > dr.intakes(dr.Intakes((0.1, 0.1)), 0.0, None, 1).k  # the bars
-    hotch = dr.kiln_path(load_design(OLSEN / "hotchkiss-raw-clay.yaml"),
+    hotch = dk.kiln_path(load_design(OLSEN / "hotchkiss-raw-clay.yaml"),
                          inputs=pi.inputs("hotchkiss-raw-clay", one_per_chamber=False))  # fmt: skip
     assert "stand past the chamber's width" in (hotch.steps[0].note or "")
-    bare = dr.kiln_path(_kiln("fast-fire", {"draft.chimney": None}), grate_bar=0.75 * IN)
+    bare = dk.kiln_path(_kiln("fast-fire", {"draft.chimney": None}), grate_bar=0.75 * IN)
     col = next(e for e in bare.elements if e.name == "chimney" and e.kind == "column")
     down = (36 + 3.375 + 6 + 6.5) * IN  # the chamber to its crown, the fireboxes and ash pits
     assert col.rise + 3.75 * IN == pytest.approx(2 * down)
-    two = dr.kiln_path(load_design(OLSEN / "kawaii.yaml"),
+    two = dk.kiln_path(load_design(OLSEN / "kawaii.yaml"),
                        inputs=pa.Inputs(stack=pa.Stack(count=2)))  # fmt: skip
     assert "2 chimneys side by side" in (two.steps[0].note or "")
     for roof, top in (({"type": "flat"}, 43.7), ({"type": "catenary_arch"}, 43.7)):
-        kit = dr.kiln_path(_kiln("olsen-kit-16", {"roof": roof}))
+        kit = dk.kiln_path(_kiln("olsen-kit-16", {"roof": roof}))
         els = {e.name: e for e in kit.elements}
         assert els["chamber, inlet to the exit flue's middle"].rise == pytest.approx(top * IN)
-    opened = dr.kiln_path(_kiln("miravet", {"roof": {"type": "open"}, "draft.exits": None}))
+    opened = dk.kiln_path(_kiln("miravet", {"roof": {"type": "open"}, "draft.exits": None}))
     assert opened.elements[-1].area == pytest.approx((96 * IN) ** 2)
-    kenzan = dr.kiln_path(load_design(OLSEN / "kenzan-muffle.yaml"),
+    kenzan = dk.kiln_path(load_design(OLSEN / "kenzan-muffle.yaml"),
                           inputs=pi.inputs("kenzan-muffle"))  # fmt: skip
     top = kenzan.elements[-1]  # the annulus round the muffle (p.165), π/4·(22² − 18² … 16²) in²
     assert top.area == pytest.approx(math.pi / 4 * (22**2 - 18**2) * IN**2, rel=5e-3)
@@ -597,12 +598,12 @@ def test_the_design_alone_and_its_variations() -> None:
     places = [{"across": "0 in", "along": "0 in"}, {"across": "40 in", "along": "40 in"}]
     mixed = _kiln("miravet", {"draft.exits": [{"through": "roof", "port": {"diameter": "6 in"},
                                                "places": places}]})  # fmt: skip
-    assert "at their mean height" in (dr.kiln_path(mixed).steps[0].note or "")
+    assert "at their mean height" in (dk.kiln_path(mixed).steps[0].note or "")
     flush = _kiln("fujiwara-bizen", {"draft.run_to_chimney": "0 in"})
-    names = [e.name for e in dr.kiln_path(flush).elements]
+    names = [e.name for e in dk.kiln_path(flush).elements]
     assert "exit flues into the connection" in names
     assert "the connection to the chimney" not in names
-    kato = dr.kiln_path(load_design(OLSEN / "kato-coal.yaml"), inputs=pi.inputs("kato-coal"))
+    kato = dk.kiln_path(load_design(OLSEN / "kato-coal.yaml"), inputs=pi.inputs("kato-coal"))
     conn = next(e for e in kato.elements if e.name == "the channels and connection to the chimney")
     assert conn.sides == pytest.approx((20 * IN, 18 * IN))
     assert kato.left_out == ()
@@ -631,7 +632,7 @@ def test_forms_the_book_doesnt_draw_are_refused(
     name: str, change: dict[str, Any], inputs: pa.Inputs | None, words: str
 ) -> None:
     with pytest.raises(dr.NotModelledError, match=words):
-        dr.kiln_path(_kiln(name, change), inputs=inputs)
+        dk.kiln_path(_kiln(name, change), inputs=inputs)
 
 
 @pytest.mark.parametrize(
@@ -649,7 +650,7 @@ def test_paths_that_cant_be_bounded_are_refused(
     name: str, change: dict[str, Any], segments: int, words: str
 ) -> None:
     with pytest.raises(dr.NotModelledError, match=words):
-        dr.kiln_path(_kiln(name, change), segments=segments)
+        dk.kiln_path(_kiln(name, change), segments=segments)
 
 
 # --- every reference kiln ------------------------------------------------------------------------
@@ -685,9 +686,9 @@ def test_every_reference_kiln_has_its_path_or_says_what_it_lacks(kid: str) -> No
     k = load_design(ROOT / DATA[kid]["design"])
     if kid in REFUSED:
         with pytest.raises(dr.NotModelledError, match=REFUSED[kid]):
-            dr.kiln_path(k, inputs=pi.inputs(kid))
+            dk.kiln_path(k, inputs=pi.inputs(kid))
         return
-    path = dr.kiln_path(k, inputs=pi.inputs(kid))
+    path = dk.kiln_path(k, inputs=pi.inputs(kid))
     temps = _hot(path)
     least = dr.draw(path, temps, WOOD).air
     most = dr.draw(path.most(), temps, WOOD).air

@@ -52,6 +52,12 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
   - **API & Worker:** switched `routes.py` `gas_data`/`named_model` to `kilndesigner.sizing`, removed `/simulations/{key}/{result,series,heatmap,switchover,slow}`, `SlowFiringRequest`, and `_simulate_files`, and regenerated `packages/api-client` (`openapi.json` & `schema.d.ts`, `test_openapi.py` **`2 passed`**).
   - **Web UI:** deleted `FiringPanel.tsx`, `SlowFiringPanel.tsx`, `WallHeatmap.tsx`, `heatmap.fixture.ts`, `firing.test.tsx`, `slow.test.tsx`, `heatmap.test.tsx`, and `web/e2e/firing.spec.ts`; removed v1 `firing` tab & `hybrid` card from `BuildPanel.tsx`, `ReportView.tsx`, and `api.ts` (**`347` Vitest tests passed, `99.49%` line coverage**, `tsc --noEmit` + `e2e` clean).
 
+### Phase C2-A Integration Updates (`v2-cutover-phase-c2`, Hermetic `v2` Runtime Isolation)
+- **Pure leaf extractions (`core/src/kilndesigner/`):** extracted `ingredients.py` (`WATER_DENSITY`, `Ingredient`, `ingredients()`) from `castable.py` and `catenary.py` (`CatenaryCurve`) from `shape.py` (re-exported cleanly in `castable.py` and `shape.py`, and added to Contract 2's forbidden list), decoupling `v2/statics/from_spec.py` and `v2/statics/arch.py`.
+- **`v2` pure solver/types vs `model.Kiln` adapter splits:** moved `STATES`/`ON_STAND_IN`/`KilnStatics` to `v2/statics/types.py`, moved `kiln_not_modelled`/`DomeResult`/`kiln_dome` from `v2/statics/dome.py` to `v2/statics/dome_kiln.py`, and moved `kiln_path` from `v2/heat/draft.py` to `v2/heat/draft_kiln.py` (updating callers including `scripts/sweep_v2_adapters.py`).
+- **Strict Contract 3 (`pyproject.toml`):** tightened **`allow_indirect_imports = false`** across all **16** pure `v2` modules (`v2.{spec,report,errors,sources,hot}`, `v2.heat.{constants,setting,from_spec,stacked,firing,zone,draft}`, `v2.statics.{from_spec,arch,dome,types}`), leaving all 52 `examples/olsen/` reference tests intact.
+- **Verified metrics:** `scripts/run_local.py gate` **`5/5 PASS`** (`lint-imports` `4 kept, 0 broken`, **`0` ignored imports**); targeted 15-file core run **`286 passed`**; branch-coverage run **`140 passed`** (**`100%`** branch+statement coverage on `ingredients.py`, `catenary.py`, `v2/statics/{types,dome,dome_kiln}.py`, `v2/heat/draft_kiln.py`, and `v2/report.py`, **`99%`** across the 8 measured files); non-DB surface tests **`66 passed, 102 skipped, 2 deselected`**.
+
 ---
 
 ## What Has Already Cut Over (Waves 1–3)
@@ -70,10 +76,11 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 
 ### 3. Decoupling Seam & Architectural Contracts
 - **`kilndesigner.thermal_bridge`:** exposes `BURNER_PORTS`, `OIL_BTU_PER_GAL`, `hot_face_temperature`, and `input_watts`; consumed by `firebox_parts.py`, `hardware.py`, and `movement.py` (alongside HWI Fig. 3.4 `fireclay_growth_in_per_ft`).
-- **3 import-linter contracts (`3 kept, 0 broken` in `pyproject.toml`):**
+- **4 import-linter contracts (`4 kept, 0 broken`, `0` ignored imports in `pyproject.toml`):**
   1. Engine never imports a surface (ADR 0002).
-  2. `kilndesigner.design2` never imports engine (save `units` and `design2.translate -> model`), surface, or DB modules (ADR 0018).
-  3. Pure `v2` contract/adapter modules (`v2.spec`, `v2.report`, `v2.errors`, `v2.sources`, `v2.hot`, `v2.heat.{constants,setting,from_spec,stacked}`, `v2.statics.from_spec`) never directly import `model`, `designfile`, or `v1` physics modules (`heatloss`, `simulation`, `target`, `slow`, `gas`, `electric`, `fire`, `hybrid`, `frame`, `vault`, `band`).
+  2. `kilndesigner.design2` never imports engine (save `units`), surface, or DB modules (ADR 0018).
+  3. Pure `v2` runtime/adapter modules (`v2.{spec,report,errors,sources,hot}`, `v2.heat.{constants,setting,from_spec,stacked,firing,zone,draft}`, `v2.statics.{from_spec,arch,dome,types}`) never directly or transitively (`allow_indirect_imports = false`) import `model`, `designfile`, or `v1` physics modules (`heatloss`, `gas`, `electric`, `fire`, `frame`, `vault`, `band`).
+  4. Kept geometry/sizing/BOM/hardware/plan modules (`sizing`, `frame`, `bom`, `firing_holes`, `hardware`, `openings`, `plans`) never directly import `v1` heat-physics solvers.
 
 ### 4. Surfaces Consuming `design2` & `v2.design_spec`
 - **CLI (`kilndesigner_cli`):** `v2-check` and `v2-design` (`cli/src/kilndesigner_cli/main.py`).
@@ -96,8 +103,7 @@ To delete `heatloss`, `simulation`, `target`, `slow`, `fire`, `hybrid` (plus phy
   - **API & Worker (`api/src/kilndesigner_api/{routes,tasks}.py`, `worker/src/kilndesigner_worker/main.py`):** ~~retire `/simulations/*` v1 simulation & `/slow` routes~~ **DONE in C1** (all transient firing now runs `design2` + Engine v2); `run_build` & `/designs/*` keep `schema: 1` CAD/plans/BOM alongside `schema: 2` until Phase C2.
   - **MCP (`mcp-server/src/kilndesigner_mcp/server.py`):** ~~retire `simulate_firing`~~ **DONE in C1**; `build_design`/`compare_designs` remain for `schema: 1` CAD/BOM until Phase C2.
   - **Web UI:** ~~retire `FiringPanel.tsx`, `SlowFiringPanel.tsx`, `WallHeatmap.tsx`~~ **DONE in C1**; `DesignForm.tsx` & `ReportView.tsx` remain for `schema: 1` builds until Phase C2.
-- [ ] **3. Remove transitional `model.py` links inside `v2/`:**
-  - Port remaining legacy callers/tests of `v2/heat/{chamber,draft,kiln,paths,zone}.py` and `v2/statics/{cross_vault,dome,frame,kiln,row,sail,section,spread}.py` to `KilnSpec`, remove `kilndesigner.model` imports from `v2/`, and tighten Contract 3 in `pyproject.toml` to `allow_indirect_imports = false`.
+- [~] **3. Isolate pure `v2/` runtime from transitional `model.py` adapters:** *(Hermetic runtime isolation complete in Phase C2-A under strict `allow_indirect_imports = false` for Contract 3; remaining `model.py` imports live strictly in explicit legacy adapter modules `v2/heat/{chamber,draft_kiln,kiln,paths}` and `v2/statics/{cross_vault,dome_kiln,frame,kiln,row,sail,section,spread}` supporting `core/tests/v2/` 52-kiln `model.Kiln` tests until remaining tests port to `KilnSpec`.)*
 - [ ] **4. Expand 52-kiln `from_spec` coverage & complete parity sign-off:**
   - Resolve remaining `from_spec` `REFUSED` cases across the 52 reference kilns where `examples/design2/` facts and geometry already support modelling (without fabricating unprinted inputs), and sign off `v2` vs `v1` parity on all active user workflows.
 - [ ] **5. Delete `v1` heat physics, `design2.translate`, and `examples/olsen/`:**

@@ -26,7 +26,7 @@ import math
 from dataclasses import dataclass
 from functools import cache
 from importlib import resources
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import yaml
@@ -41,6 +41,15 @@ from kilndesigner.castable_checks import (
     no_service_limit,
     no_shrinkage,
 )
+from kilndesigner.ingredients import (
+    WATER_DENSITY as WATER_DENSITY,
+)
+from kilndesigner.ingredients import (
+    Ingredient as Ingredient,
+)
+from kilndesigner.ingredients import (
+    ingredients as ingredients,
+)
 from kilndesigner.library import ConductivityData, Material, material
 from kilndesigner.model import CastableMix, Kiln
 from kilndesigner.units import Q_, parse_quantity, si
@@ -50,7 +59,6 @@ if TYPE_CHECKING:
     from kilndesigner.thermal_bridge import HeatLoss
 
 SOURCE = "castables.md"
-WATER_DENSITY = 1000.0  # kg/m³ at room temperature
 O2_IN_AIR = 0.2095  # by volume (combustion-and-masonry.md §1.1 [S1])
 GAS_CONSTANT = 8.314462618  # J/(mol·K)
 GLUCAN_MOLAR_MASS = 0.16214  # kg/mol, the (C6H10O5) unit of starch, dextrin and cellulose
@@ -87,30 +95,6 @@ def amount(value: Any, unit: str) -> str:
 class CastableError(ValueError):
     """A mix the engine can't work out: an unknown ingredient, a missing density, a density
     outside the range its conductivity was checked over."""
-
-
-class Ingredient(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    id: str
-    name: str
-    role: Literal["aggregate", "clay", "cement", "organic", "kyanite", "quartz", "lightweight"]
-    density: str | None = None
-    fired_density: str | None = None
-    loi: float
-    quartz: str | None = None  # free quartz in an ingredient that isn't itself quartz, e.g. a clay
-    limit: str | None = None
-    limit_note: str | None = None
-    note: str | None = None
-    source: str
-    status: Literal["verified", "secondary", "excerpt"]
-
-
-@cache
-def ingredients() -> dict[str, Ingredient]:
-    text = resources.files("kilndesigner.data").joinpath("ingredients.yaml").read_text("utf-8")
-    data: list[Any] = yaml.safe_load(text)
-    return {i.id: i for i in (Ingredient.model_validate(e) for e in data)}
 
 
 # The conductivity law

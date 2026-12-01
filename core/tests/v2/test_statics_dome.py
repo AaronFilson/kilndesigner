@@ -10,10 +10,9 @@ import pytest
 from kilndesigner.designfile import load_design
 from kilndesigner.model import Dome
 from kilndesigner.units import Q_
+from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.statics.dome import (
     DomeShell,
-    kiln_dome,
-    kiln_not_modelled,
     least_thickness,
     problem,
     section,
@@ -21,9 +20,9 @@ from kilndesigner.v2.statics.dome import (
     stand_ins,
     stands,
 )
+from kilndesigner.v2.statics.dome_kiln import kiln_dome, kiln_not_modelled
 from kilndesigner.v2.statics.kiln import statics
 from kilndesigner.v2.statics.rigid import Status, assemble, force_on, solve
-from kilndesigner.v2.statics.section import NotModelledError
 from kilndesigner.v2.statics.sources import PSI
 
 ROOT = Path(__file__).resolve().parents[3]
