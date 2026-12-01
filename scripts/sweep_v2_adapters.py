@@ -64,7 +64,7 @@ def _wood_products() -> Any:
 class Outcome:
     kiln: str
     stage: str
-    status: str  # PASS | REFUSED | ERROR
+    status: str  # PASS | REFUSED | FAIL | ERROR
     detail: str
     elapsed: float
 
@@ -86,50 +86,54 @@ def _normalize_reason(detail: str) -> str:
     return line[:100] + ("..." if len(line) > 100 else "")
 
 
+def _statics_outcome(kid: str, stage: str, res: Any, elapsed: float) -> Outcome:
+    if res.all_stand is False:
+        return Outcome(kid, stage, "FAIL", f"{res.kind}: stands={res.stands}", elapsed)
+    if res.missing is not None:
+        return Outcome(kid, stage, "REFUSED", str(res.missing), elapsed)
+    if res.all_stand is True:
+        return Outcome(kid, stage, "PASS", res.kind, elapsed)
+    return Outcome(kid, stage, "REFUSED", f"{res.kind}: stands={res.stands}", elapsed)
+
+
 def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
+    from kilndesigner.v2.spec import load_spec
+
     kid, design2_path, stages = task
     out: list[Outcome] = []
 
-    if "spec" in stages:
-        from kilndesigner.v2.spec import load_spec
+    t0 = time.perf_counter()
+    spec = None
+    spec_err: str | None = None
+    try:
+        spec = load_spec(design2_path)
+    except Exception as exc:
+        spec_err = f"{type(exc).__name__}: {exc}"
+    spec_elapsed = time.perf_counter() - t0
 
-        t0 = time.perf_counter()
-        try:
-            spec = load_spec(design2_path)
+    if "spec" in stages:
+        if spec_err is not None:
+            out.append(Outcome(kid, "spec", "ERROR", spec_err, spec_elapsed))
+        else:
+            assert spec is not None
             detail = f"chambers={len(spec.chambers)}, missing={len(spec.missing)}"
-            out.append(Outcome(kid, "spec", "PASS", detail, time.perf_counter() - t0))
-        except Exception as exc:
-            out.append(
-                Outcome(
-                    kid, "spec", "ERROR", f"{type(exc).__name__}: {exc}", time.perf_counter() - t0
-                )
-            )
+            out.append(Outcome(kid, "spec", "PASS", detail, spec_elapsed))
+
+    if spec_err is not None:
+        for stage in stages:
+            if stage != "spec":
+                out.append(Outcome(kid, stage, "ERROR", spec_err, 0.0))
+        return out
+
+    assert spec is not None
 
     if "statics-spec" in stages:
-        from kilndesigner.v2.spec import load_spec
         from kilndesigner.v2.statics.from_spec import statics_from_spec
 
         t0 = time.perf_counter()
         try:
-            res = statics_from_spec(load_spec(design2_path))
-            if res.missing:
-                out.append(
-                    Outcome(
-                        kid, "statics-spec", "REFUSED", str(res.missing), time.perf_counter() - t0
-                    )
-                )
-            elif res.all_stand is True:
-                out.append(Outcome(kid, "statics-spec", "PASS", res.kind, time.perf_counter() - t0))
-            else:
-                out.append(
-                    Outcome(
-                        kid,
-                        "statics-spec",
-                        "REFUSED",
-                        f"{res.kind}: stands={res.stands}",
-                        time.perf_counter() - t0,
-                    )
-                )
+            res = statics_from_spec(spec)
+            out.append(_statics_outcome(kid, "statics-spec", res, time.perf_counter() - t0))
         except Exception as exc:
             out.append(
                 Outcome(
@@ -144,11 +148,10 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
     if "heat-spec" in stages:
         from kilndesigner.v2.errors import NotModelledError
         from kilndesigner.v2.report import heat_report_from_spec
-        from kilndesigner.v2.spec import load_spec
 
         t0 = time.perf_counter()
         try:
-            hr = heat_report_from_spec(load_spec(design2_path))
+            hr = heat_report_from_spec(spec)
             if hr.missing:
                 first = f"{hr.missing[0].path}: {hr.missing[0].reason}"
                 out.append(Outcome(kid, "heat-spec", "REFUSED", first, time.perf_counter() - t0))
@@ -170,14 +173,12 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
     if "setting-spec" in stages:
         from kilndesigner.v2.errors import NotModelledError
         from kilndesigner.v2.heat.setting import load_from_spec
-        from kilndesigner.v2.spec import load_spec
 
         t0 = time.perf_counter()
         try:
-            sp = load_spec(design2_path)
-            lo = load_from_spec(sp, end="least")
-            nom = load_from_spec(sp, end="nominal")
-            hi = load_from_spec(sp, end="most")
+            lo = load_from_spec(spec, end="least")
+            nom = load_from_spec(spec, end="nominal")
+            hi = load_from_spec(spec, end="most")
             vol = (nom.hi[0] - nom.lo[0]) * (nom.hi[1] - nom.lo[1]) * (nom.hi[2] - nom.lo[2])
             if not (0.0 < lo.mass < nom.mass < hi.mass) or vol <= 0.0:
                 detail = (
@@ -207,11 +208,10 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
         from kilndesigner.v2.errors import NotModelledError
         from kilndesigner.v2.heat import draft as dr
         from kilndesigner.v2.heat.from_spec import draft_path_from_spec
-        from kilndesigner.v2.spec import load_spec
 
         t0 = time.perf_counter()
         try:
-            path = draft_path_from_spec(load_spec(design2_path))
+            path = draft_path_from_spec(spec)
             wood = _wood_products()
             temps = dict.fromkeys(path.zones, 1200.0)
             flow = dr.draw(path, temps, wood)
@@ -247,36 +247,12 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
             )
 
     if "statics-spec-bench" in stages:
-        from kilndesigner.v2.spec import load_spec
         from kilndesigner.v2.statics.from_spec import statics_from_spec
 
         t0 = time.perf_counter()
         try:
-            res = statics_from_spec(load_spec(design2_path), material_map=BENCH_MATERIAL_MAP)
-            if res.missing:
-                out.append(
-                    Outcome(
-                        kid,
-                        "statics-spec-bench",
-                        "REFUSED",
-                        str(res.missing),
-                        time.perf_counter() - t0,
-                    )
-                )
-            elif res.all_stand is True:
-                out.append(
-                    Outcome(kid, "statics-spec-bench", "PASS", res.kind, time.perf_counter() - t0)
-                )
-            else:
-                out.append(
-                    Outcome(
-                        kid,
-                        "statics-spec-bench",
-                        "REFUSED",
-                        f"{res.kind}: stands={res.stands}",
-                        time.perf_counter() - t0,
-                    )
-                )
+            res = statics_from_spec(spec, material_map=BENCH_MATERIAL_MAP)
+            out.append(_statics_outcome(kid, "statics-spec-bench", res, time.perf_counter() - t0))
         except Exception as exc:
             out.append(
                 Outcome(
@@ -292,18 +268,16 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
         from kilndesigner.v2.errors import NotModelledError
         from kilndesigner.v2.heat import gas
         from kilndesigner.v2.report import heat_report_from_spec
-        from kilndesigner.v2.spec import load_spec
 
         t0 = time.perf_counter()
         try:
-            sp = load_spec(design2_path)
-            kinds = {f.fuel_kind for f in sp.fuels if f.fuel_kind}
+            kinds = {f.fuel_kind for f in spec.fuels if f.fuel_kind}
             fuel_override: Any = None
-            if sp.burners and not kinds:
+            if spec.burners and not kinds:
                 fuel_override = gas.propane()
             elif "wood" in kinds:
                 fuel_override = gas.wood(0.12, 19.0e6)
-            hr = heat_report_from_spec(sp, wood=fuel_override)
+            hr = heat_report_from_spec(spec, wood=fuel_override)
             if hr.missing:
                 first = f"{hr.missing[0].path}: {hr.missing[0].reason}"
                 out.append(
@@ -359,8 +333,13 @@ def _print_report(outcomes: list[Outcome], stages: tuple[str, ...], total_s: flo
         counts = Counter(o.status for o in rows)
         print(
             f"\n[{stage}] PASS={counts['PASS']}  "
-            f"REFUSED={counts['REFUSED']}  ERROR={counts['ERROR']}"
+            f"REFUSED={counts['REFUSED']}  FAIL={counts['FAIL']}  ERROR={counts['ERROR']}"
         )
+        bad = [o for o in rows if o.status in ("FAIL", "ERROR")]
+        if bad:
+            print("  FAIL/ERROR:")
+            for o in bad:
+                print(f"    {o.status:5s} {o.kiln}: {_normalize_reason(o.detail)}")
         blockers: Counter[str] = Counter(
             _normalize_reason(o.detail) for o in rows if o.status != "PASS"
         )
@@ -421,14 +400,15 @@ def main(argv: list[str] | None = None) -> int:
     if ns.save:
         ns.save.parent.mkdir(parents=True, exist_ok=True)
         ns.save.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    exit_code = 1 if any(o.status in ("FAIL", "ERROR") for o in outcomes) else 0
     if ns.json:
         print(json.dumps(payload, indent=2))
-        return 0
+        return exit_code
 
     _print_report(outcomes, stages, elapsed)
     if ns.compare:
         _compare(outcomes, ns.compare)
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":
