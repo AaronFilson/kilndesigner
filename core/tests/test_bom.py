@@ -1,6 +1,5 @@
 """The bill of materials, priced from prices.yaml (combustion-and-masonry.md §9)."""
 
-import math
 from pathlib import Path
 
 import pytest
@@ -9,11 +8,9 @@ from kilndesigner import bom as bom_module
 from kilndesigner import load_design, parse_design
 from kilndesigner.bom import PriceList, bill_of_materials, price_list
 from kilndesigner.castable import analyse_mix, castable_reports
-from kilndesigner.electric import design_elements
-from kilndesigner.heatloss import heat_loss
 from kilndesigner.masonry import Masonry, Quantity
 from kilndesigner.model import Kiln
-from kilndesigner.units import parse_quantity, si
+from kilndesigner.thermal_bridge import steady_heat_loss
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
 FRONT_LOADER = load_design(EXAMPLES / "electric-front-loader.yaml")
@@ -69,21 +66,6 @@ def test_masonry_is_bought_in_the_units_it_is_sold_in() -> None:
                                None)  # fmt: skip
     assert priced.left_out() == []
     assert priced.total_text() == "$62"
-
-
-def test_wire_is_bought_to_the_next_half_pound_with_a_tenth_spare() -> None:
-    """Kanthal A-1 at $55.65/lb, derived from TEMCo's 16 AWG price (prices.yaml [S77])."""
-    electric = design_elements(FRONT_LOADER)
-    assert electric.elements is not None
-    bom = bill_of_materials(FRONT_LOADER, NO_MASONRY, electric)
-    [wire] = bom.lines
-    mass_lb = si(parse_quantity(electric.elements.wire_mass_total), "lb")
-    buy_lb = math.ceil(mass_lb * 1.1 * 2) / 2
-    assert wire.item == "Kanthal A-1 wire"
-    assert wire.buy == f"{buy_lb:g} lb"
-    assert wire.unit_price == "$55.65/lb"
-    assert wire.cost == pytest.approx(buy_lb * 55.65)
-    assert bom.total == pytest.approx(buy_lb * 55.65)
 
 
 def test_a_car_kiln_is_priced_from_the_designs_own_estimate() -> None:
@@ -145,7 +127,7 @@ def test_castables_are_bought_by_the_pound_only_for_mixes_the_lining_uses() -> N
     mix = kiln.castable("foamed-mulcoa")
     assert mix is not None
     placed = 2 * analyse_mix(kiln, mix).cast_volume_m3  # 2 batches, 3 with 5 % for waste
-    reports = castable_reports(kiln, heat_loss(kiln), None, {"foamed-mulcoa": placed})
+    reports = castable_reports(kiln, steady_heat_loss(kiln), None, {"foamed-mulcoa": placed})
     bom = bill_of_materials(kiln, NO_MASONRY, None, castables=reports)
     assert [(line.item, line.buy, line.cost) for line in bom.lines] == [
         ('Mulcoa 70 calcined mullite grog (Clay Art Center\'s "CE70"), for Foamed Mulcoa and '

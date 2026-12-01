@@ -6,17 +6,15 @@ from pydantic import BaseModel, ConfigDict
 
 from kilndesigner.bom import Bom, bill_of_materials
 from kilndesigner.castable import CastableReport, castable_reports
-from kilndesigner.electric import ElectricDesign, design_elements
-from kilndesigner.fire import FireDesign, design_fire
 from kilndesigner.frame import FrameDesign, design_frame
-from kilndesigner.gas import GasDesign, design_gas
 from kilndesigner.geometry import GeometryNotSupportedError, lining_parts, not_drawn
 from kilndesigner.hardware import build_hardware, floor_and_roof_holes
-from kilndesigner.heatloss import HeatLoss, heat_loss
 from kilndesigner.masonry import Masonry, plan_masonry
 from kilndesigner.model import Kiln
 from kilndesigner.shape import chamber_shape
-from kilndesigner.units import Q_, si
+from kilndesigner.thermal_bridge import input_watts, steady_heat_loss
+from kilndesigner.units import Q_
+from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.working import Finding, show
 
 ENGINE_VERSION = "0.1.0"
@@ -28,10 +26,6 @@ class Report(BaseModel):
     name: str
     engine_version: str
     chamber_volume: str
-    heat_loss: HeatLoss
-    electric: ElectricDesign | None
-    gas: GasDesign | None
-    fire: FireDesign | None = None
     frame: FrameDesign
     castables: list[CastableReport]
     masonry: Masonry | None
@@ -63,34 +57,27 @@ def _unique_checks(findings: list[Finding]) -> list[Finding]:
 
 
 def design_report(kiln: Kiln) -> Report:
-    loss = heat_loss(kiln)
-    electric = design_elements(kiln, loss.total_watts) if kiln.heat.electric is not None else None
-    gas = design_gas(kiln, loss.total_watts) if kiln.heat.gas is not None else None
-    fire = design_fire(kiln) if kiln.heat.fire is not None else None
-    findings = [*loss.findings, *(electric.findings if electric else [])]
-    findings += gas.findings if gas else []
-    findings += fire.findings if fire else []
     frame = design_frame(kiln)
     drawn = not_drawn(kiln) is None
-    hardware = build_hardware(kiln, frame, gas, fire) if drawn else None
-    findings += [*frame.findings, *(hardware.findings if hardware is not None else [])]
-    # The heat the kiln puts in while its castables burn out: the elements, or else the burners
-    heat_watts = (
-        electric.installed_watts
-        if electric is not None
-        else si(Q_(gas.design_input_btu_hr, "BTU/hr"), "W")
-        if gas is not None
-        else si(Q_(fire.full_fire_btu_hr, "BTU/hr"), "W")
-        if fire is not None and fire.full_fire_btu_hr > 0
-        else None
-    )
-    placed: dict[str, float] = {}
-    for part in lining_parts(kiln) if drawn else []:
-        if kiln.castable(part.material) is not None:
-            placed[part.material] = placed.get(part.material, 0.0) + part.volume * 1e-9
-    castables = castable_reports(kiln, loss, heat_watts, placed)
-    for c in castables:
-        findings += c.findings
+    hardware = build_hardware(kiln, frame) if drawn else None
+    findings: list[Finding] = [
+        *frame.findings,
+        *(hardware.findings if hardware is not None else []),
+    ]
+    castables: list[CastableReport] = []
+    if kiln.castables:
+        loss = steady_heat_loss(kiln)
+        try:
+            heat_watts: float | None = input_watts(kiln)
+        except NotModelledError:
+            heat_watts = None
+        placed: dict[str, float] = {}
+        for part in lining_parts(kiln) if drawn else []:
+            if kiln.castable(part.material) is not None:
+                placed[part.material] = placed.get(part.material, 0.0) + part.volume * 1e-9
+        castables = castable_reports(kiln, loss, heat_watts, placed)
+        for c in castables:
+            findings += c.findings
     masonry: Masonry | None = None
     bom: Bom | None = None
     try:
@@ -100,7 +87,7 @@ def design_report(kiln: Kiln) -> Report:
         findings.append(Finding(level="info", message=f"No masonry plan or bill of materials: {e}"))
     if masonry is not None:
         bricks = hardware.chimney_bricks if hardware is not None else 0
-        bom = bill_of_materials(kiln, masonry, electric, gas, frame, bricks, castables)
+        bom = bill_of_materials(kiln, masonry, frame, bricks, castables)
         findings += [*masonry.findings, *bom.findings]
     order = {"error": 0, "warning": 1, "info": 2}
     findings = list({(f.level, f.message): f for f in findings}.values())  # once each
@@ -111,10 +98,6 @@ def design_report(kiln: Kiln) -> Report:
         name=kiln.name,
         engine_version=ENGINE_VERSION,
         chamber_volume=show(volume, "ft**3" if kiln.units == "us" else "m**3", 3),
-        heat_loss=loss,
-        electric=electric,
-        gas=gas,
-        fire=fire,
         frame=frame,
         castables=castables,
         masonry=masonry,

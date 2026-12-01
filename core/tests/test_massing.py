@@ -163,7 +163,7 @@ def test_ports_on_a_box_go_through_their_wall(wall: str) -> None:
 def test_the_layout_says_how_the_run_bends_climbs_and_curves() -> None:
     kiln = parse_design(BOTTLE)
     report = design_report(kiln)
-    hw = build_hardware(kiln, report.frame, report.gas, report.fire)
+    hw = build_hardware(kiln, report.frame)
     run = cast("dict[str, object]", massing_layout(kiln, hw)["run"])
     assert run["round"] is True
     assert run["radius"] == pytest.approx(si_mm(kiln.chamber.width) / 2)

@@ -109,7 +109,10 @@ async def test_a_build_writes_the_report_and_is_reused(
     assert build["status"] == "done", build["error"]
     assert "report.json" in build["files"]
     report = (await client.get(f"/api/builds/{key}/report")).json()
-    assert report["electric"]["elements"]["groove_rows"] >= 3  # an element may run several
+    assert report["chamber_volume"]
+    assert report["frame"]["members"]
+    assert report["masonry"]["quantities"]
+    assert report["bom"]["lines"]
     file = await client.get(f"/api/builds/{key}/files/kiln.glb")
     assert file.content[:4] == b"glTF"
 

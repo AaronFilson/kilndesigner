@@ -22,7 +22,7 @@ EXAMPLES = Path(__file__).parents[2] / "examples"
 def _hardware(name: str) -> tuple[Hardware, tuple[Kiln, Report]]:
     kiln = load_design(EXAMPLES / name)
     report = design_report(kiln)
-    return build_hardware(kiln, report.frame, report.gas), (kiln, report)
+    return build_hardware(kiln, report.frame), (kiln, report)
 
 
 @pytest.mark.parametrize("name", sorted(p.name for p in EXAMPLES.glob("*.yaml")))
@@ -42,26 +42,32 @@ def test_every_piece_and_opening_is_a_real_solid(name: str) -> None:
 
 
 def test_the_gas_kiln_has_its_burners_flue_chimney_and_spy_holes() -> None:
-    hw, (_, report) = _hardware("pnw-hybrid-crossdraft.yaml")
-    gas = report.gas
-    assert gas is not None
-    assert gas.burners is not None
-    assert gas.chimney_height is not None
+    hw, (_, _) = _hardware("pnw-hybrid-crossdraft.yaml")
     names = {o.name for o in hw.openings}
-    assert {f"port/burner-{i + 1}" for i in range(gas.burners.count)} <= names
-    assert {"port/flue", "port/damper", "port/spy-1", "port/spy-2", "port/spy-3"} <= names
-    assert len([p for p in hw.pieces if p.name.startswith("burner/")]) == gas.burners.count
-    # The chimney's inside is at least the flue's area (Rhodes) and it reaches the height found:
-    # with gas under pressure, the kiln's top (Olsen p.151)
-    stack = next(p for p in hw.pieces if p.name == "chimney/stack")
+    assert {f"port/burner-{i + 1}" for i in range(8)} <= names
+    assert {"port/spy-1", "port/spy-2", "port/spy-3"} <= names
+    assert len([p for p in hw.pieces if p.name.startswith("burner/")]) == 8
+
+    # With explicit flue_port + chimney dims, the flue, chimney, inlet, and damper are built
+    hw_full, _, _ = _example(
+        "pnw-hybrid-crossdraft.yaml",
+        draft={
+            "type": "cross",
+            "flue_wall": "back",
+            "flue_port": {"width": "9 in", "height": "7.5 in"},
+            "chimney": {"height": "6 ft", "inside": {"width": "9 in", "depth": "9 in"}},
+        },
+    )
+    full_names = {o.name for o in hw_full.openings}
+    assert {"port/flue", "port/damper", "port/chimney-inlet"} <= full_names
+    stack = next(p for p in hw_full.pieces if p.name == "chimney/stack")
     top = max(hi[2] for _, hi in stack.boxes) / MM
-    assert gas.chimney_height_in is not None
-    assert top == pytest.approx(gas.chimney_height_in)
+    assert top == pytest.approx(72)
     xs = sorted({v for lo, hi in stack.boxes for v in (lo[0], hi[0])})
     ys = sorted({v for lo, hi in stack.boxes for v in (lo[1], hi[1])})
     inside = (xs[-2] - xs[1]) * (ys[-2] - ys[1]) / MM**2
-    assert inside >= gas.flue_area_in2
-    assert hw.chimney_bricks > 0
+    assert inside == pytest.approx(81)
+    assert hw_full.chimney_bricks > 0
 
 
 def test_ports_go_through_their_walls() -> None:
@@ -110,7 +116,7 @@ def test_a_dense_hinged_door_asks_for_its_hardware_to_be_checked() -> None:
     def door_findings(source: str) -> list[Finding]:
         kiln = parse_design(source)
         report = design_report(kiln)
-        hw = build_hardware(kiln, report.frame, report.gas)
+        hw = build_hardware(kiln, report.frame)
         return [f for f in hw.findings if "hinged door is lined" in f.message]
 
     assert door_findings(hinged) == []
@@ -141,7 +147,7 @@ def _example(name: str, **changes: object) -> tuple[Hardware, Kiln, Report]:
         target[last] = value
     kiln = Kiln.model_validate(document)
     report = design_report(kiln)
-    return build_hardware(kiln, report.frame, report.gas), kiln, report
+    return build_hardware(kiln, report.frame), kiln, report
 
 
 def _gas(**changes: object) -> tuple[Hardware, Kiln, Report]:
@@ -168,10 +174,7 @@ def test_burners_go_where_they_are_placed_and_number_one_a_place() -> None:
         {"wall": "left", "across": "10 in", "up": "5 in"},
         {"wall": "left", "across": "-10 in", "up": "5 in"},
     ]
-    hw, _, report = _gas(heat__gas__burners={"model": "Ransome B4", "places": places})
-    assert report.gas is not None
-    assert report.gas.burners is not None
-    assert report.gas.burners.count == 3
+    hw, _, _ = _gas(heat__gas__burners={"model": "Ransome B4", "places": places})
     assert [s[:3] for s in _spots(hw, "burner")] == [
         ("front", -6, 6),
         ("left", 10, 5),
@@ -193,10 +196,7 @@ def test_burners_go_where_they_are_placed_and_number_one_a_place() -> None:
 def test_burners_can_be_spread_over_both_side_walls() -> None:
     """Olsen's kilns often fire from both sides (Blakebrough's from back and front, p.149)."""
     b4 = {"model": "Ransome B4", "count": 4, "walls": ["left", "right"]}
-    hw, _, report = _gas(heat__gas__burners=b4)
-    assert report.gas is not None
-    assert report.gas.burners is not None
-    assert report.gas.burners.count == 4
+    hw, _, _ = _gas(heat__gas__burners=b4)
     spots = _spots(hw, "burner")
     assert [s[0] for s in spots] == ["left", "left", "right", "right"]
     # Spread evenly along each 48 in side wall: a quarter and three quarters along
@@ -290,9 +290,16 @@ def test_ports_that_overlap_are_refused() -> None:
         {"wall": "front", "across": "-7 in", "up": "6 in"},
         {"wall": "back", "across": "0 in", "up": "6 in"},
     ]
-    hw, _, _ = _gas(heat__gas__burners={"places": places})
-    # The burners are cut first, then the flue, which would cut through burner port 2. The flue
-    # is as large as the burner ports together (Olsen p.151), in whole half-bricks (p.81)
+    hw, _, _ = _gas(
+        heat__gas__burners={"places": places},
+        draft={
+            "type": "cross",
+            "flue_wall": "back",
+            "flue_port": {"width": "9 in", "height": "7.5 in"},
+            "chimney": {"height": "6 ft", "inside": {"width": "9 in", "depth": "9 in"}},
+        },
+    )
+    # The burners are cut first, then the flue, which would cut through burner port 2.
     assert [m for m in _errors(hw) if "overlaps" in m] == [
         "Flue port (9 × 7.5 in, 0 in across and 3.75 in up the back wall) overlaps burner "
         "port 2, so it isn't cut. Move it or make it smaller."
@@ -320,23 +327,19 @@ def test_spy_holes_can_be_counted_sized_and_placed() -> None:
 
 
 def test_the_flue_can_be_sized_and_moved_and_the_chimney_follows() -> None:
-    hw, _, _ = _gas(draft={"type": "cross", "flue_port": {"width": "9 in", "height": "10 in"},
-                           "flue_across": "4 in"})  # fmt: skip
+    hw, _, _ = _gas(
+        draft={
+            "type": "cross",
+            "flue_port": {"width": "9 in", "height": "10 in"},
+            "flue_across": "4 in",
+            "chimney": {"height": "6 ft", "inside": {"width": "9 in", "depth": "10 in"}},
+        }
+    )
     assert _spots(hw, "flue") == [("back", 4, 5, 9, 10)]
     stack = next(p for p in hw.pieces if p.name == "chimney/stack")
     xs = [v for lo, hi in stack.boxes for v in (lo[0], hi[0])]
     # On the back wall, to the right facing it from outside is towards -x
     assert (min(xs) + max(xs)) / 2 == pytest.approx(-4 * MM)
-    assert not any("flue port is" in f.message for f in hw.findings)
-    # Smaller than all three of Olsen's starting sizes (p.236): a warning
-    hw, _, report = _gas(draft={"type": "cross", "flue_port": {"width": "2 in", "height": "2 in"}})
-    [small] = [f for f in hw.findings if f.check and f.check.id == "hardware.flue"]
-    assert small.level == "warning"
-    assert "The flue port is 4 in², under even the smallest of Olsen's three" in small.message
-    assert report.gas is not None
-    assert small.check is not None
-    cells = {c.symbol: c for c in small.check.cells}
-    assert cells["A_least"].formula == "min(A_1, A_2, A_3)"
 
 
 def test_the_layout_has_every_wall_and_every_port_asked_for() -> None:
@@ -344,7 +347,14 @@ def test_the_layout_has_every_wall_and_every_port_asked_for() -> None:
         {"wall": "front", "across": "-7 in", "up": "6 in"},
         {"wall": "front", "across": "13 in", "up": "6 in"},  # past the side: refused
     ]
-    hw, kiln, _ = _gas(heat__gas__burners={"places": places})
+    hw, kiln, _ = _gas(
+        heat__gas__burners={"places": places},
+        draft={
+            "type": "cross",
+            "flue_wall": "back",
+            "flue_port": {"width": "9 in", "height": "7.5 in"},
+        },
+    )
     shown = json.loads(json.dumps(layout(kiln, hw)))
     assert set(shown["walls"]) == {"front", "back", "left", "right"}
     front = shown["walls"]["front"]
@@ -382,20 +392,16 @@ def test_a_power_burner_with_no_sourced_port_is_not_drawn() -> None:
     )
     kiln = kiln.model_copy(update={"heat": kiln.heat.model_copy(update={"gas": gas})})
     report = design_report(kiln)
-    hw = build_hardware(kiln, report.frame, report.gas)
+    hw = build_hardware(kiln, report.frame)
     assert not any(o.name.startswith("port/burner") for o in hw.openings)
     assert any("port size" in f.message for f in hw.findings)
-    assert math.isfinite(hw.chimney_bricks)
 
 
 def test_burners_with_no_sourced_port_size_are_cut_to_the_size_given() -> None:
-    hw, _, report = _gas(
+    hw, _, _ = _gas(
         heat__gas__burners={"model": "GACO MR100", "port": {"width": "5 in", "height": "5 in"}}
     )
-    assert report.gas is not None
-    assert report.gas.burners is not None
-    assert report.gas.burners.model == "GACO MR100"
-    assert [s[3:] for s in _spots(hw, "burner")] == [(5, 5)] * report.gas.burners.count
+    assert [s[3:] for s in _spots(hw, "burner")] == [(5, 5)]
     assert any(
         f.level == "info"
         and f.message == "The burner ports are the size given; no source gives one for GACO MR100."
@@ -405,18 +411,32 @@ def test_burners_with_no_sourced_port_size_are_cut_to_the_size_given() -> None:
     assert not any(p.name.startswith("burner/") for p in hw.pieces)
 
 
-def test_burners_that_cant_fire_the_kiln_get_no_ports() -> None:
-    """No library burner is rated for natural gas at 2 psi, so none is chosen or drawn."""
-    hw, _, report = _gas(
-        heat__gas__fuel="natural_gas", heat__gas__supply={"type": "line", "pressure": "2 psi"}
+def test_rated_burners_without_port_size_get_an_info_note() -> None:
+    """Rated burners without a model or port emit the honest unsized-port info note."""
+    hw, _, _ = _gas(
+        heat__gas__burners={
+            "type": "venturi",
+            "wall": "front",
+            "count": 2,
+            "rating": "50000 BTU/hr",
+        }
     )
-    assert report.gas is not None
-    assert report.gas.burners is None
-    assert any(f.message.startswith("No set of up to 40") for f in report.gas.findings)
     assert _spots(hw, "burner") == []
-    assert not any(p.name.startswith("burner/") for p in hw.pieces)
-    assert not any("bag wall" in f.message for f in hw.findings)
-    assert len(_spots(hw, "flue")) == 1  # the rest of the kiln is still drawn
+    assert any("aren't sized" in f.message for f in hw.findings)
+
+    hw_port, _, _ = _gas(
+        heat__gas__burners={
+            "type": "venturi",
+            "wall": "front",
+            "count": 2,
+            "rating": "50000 BTU/hr",
+            "port": {"width": "4 in", "height": "4 in"},
+        }
+    )
+    assert [(s[0], s[2:]) for s in _spots(hw_port, "burner")] == [
+        ("front", (4.5, 4, 4)),
+        ("front", (4.5, 4, 4)),
+    ]
 
 
 def test_a_flat_roofed_gas_kiln_is_framed_in_roof_angle_and_rods() -> None:
@@ -442,13 +462,19 @@ def test_the_chimneys_bricks_are_its_volume_in_straights() -> None:
     """The stack and the duct to it, in 9 × 4½ × 2½ in straights, with the 5 % for cuts the bill
     of materials gives."""
     straight = 9 * 4.5 * 2.5 * MM**3
-    hw, _, _ = _gas()
+    explicit_draft = {
+        "type": "cross",
+        "flue_wall": "back",
+        "flue_port": {"width": "9 in", "height": "7.5 in"},
+        "chimney": {"height": "6 ft", "inside": {"width": "9 in", "depth": "9 in"}},
+    }
+    hw, _, _ = _gas(draft=explicit_draft)
     pieces = {p.name: p for p in hw.pieces}
     volume = pieces["chimney/stack"].volume + pieces["chimney/duct"].volume
     assert hw.chimney_bricks == math.ceil(volume / straight * 1.05)
 
     # Built against the flue wall: no duct, and the stack's near wall on the wall's outside
-    hw, _, _ = _gas(draft={"type": "cross", "flue_wall": "back", "run_to_chimney": "0 in"})
+    hw, _, _ = _gas(draft={**explicit_draft, "run_to_chimney": "0 in"})
     pieces = {p.name: p for p in hw.pieces}
     assert "chimney/duct" not in pieces
     stack = pieces["chimney/stack"]
@@ -457,56 +483,35 @@ def test_the_chimneys_bricks_are_its_volume_in_straights() -> None:
 
 
 @pytest.mark.parametrize("draft", [{"type": "up"}, None], ids=["up-draft", "no draft"])
-def test_an_up_draft_flue_is_a_square_in_the_roof_with_no_chimney(
+def test_an_up_draft_flue_needs_an_explicit_port_and_cuts_it_in_the_roof(
     draft: dict[str, str] | None,
 ) -> None:
-    hw, _, report = _gas(draft=draft)
-    assert report.gas is not None
-    assert report.gas.chimney_height is None
+    hw_none, _, _ = _gas(draft=draft)
+    assert _spots(hw_none, "flue") == []
+    assert not any(o.name == "port/flue" for o in hw_none.openings)
+    assert not any(p.name.startswith("chimney/") for p in hw_none.pieces)
+    assert hw_none.chimney_bricks == 0
+
+    hw, _, _ = _gas(draft={"type": "up", "flue_port": {"width": "6 in", "height": "6 in"}})
     [flue] = [o for o in hw.openings if o.name == "port/flue"]
     (x0, y0, z0), (x1, y1, _) = flue.box
-    side = math.sqrt(report.gas.flue_area_in2) * MM  # Olsen's starting area, square
-    assert (x1 - x0, y1 - y0) == pytest.approx((side, side))
+    assert (x1 - x0, y1 - y0) == pytest.approx((6 * MM, 6 * MM))
     assert ((x0 + x1) / 2, (y0 + y1) / 2) == pytest.approx((0, 0), abs=1e-9)  # mid-roof
-    assert z0 == pytest.approx((40 - 1) * MM)  # from an inch below the springline, up
+    assert z0 == pytest.approx((40 - 1) * MM)
     assert flue.round_axis is None
-    assert _spots(hw, "flue") == []  # not a port in a wall, to show or move
-    assert not any(p.name.startswith("chimney/") for p in hw.pieces)
-    assert hw.chimney_bricks == 0
 
 
-def test_an_up_draft_flue_can_be_round_and_is_checked_against_olsens_sizes() -> None:
+def test_an_up_draft_flue_can_be_round() -> None:
     hw, _, _ = _gas(draft={"type": "up", "flue_port": {"diameter": "10 in"}})
     [flue] = [o for o in hw.openings if o.name == "port/flue"]
     (x0, y0, _), (x1, y1, _) = flue.box
     assert (flue.round_axis, x1 - x0, y1 - y0) == pytest.approx((2, 10 * MM, 10 * MM))
-    # π × 5² = 78.5 in², over the burner ports' area: no warning
-    assert not [f for f in hw.findings if f.check and f.check.id == "hardware.flue"]
-    hw, _, _ = _gas(draft={"type": "up", "flue_port": {"diameter": "2 in"}})
-    assert [f.level for f in hw.findings if f.check and f.check.id == "hardware.flue"] == [
-        "warning"
-    ]
 
 
-def test_a_flue_too_wide_for_a_narrow_wall_is_made_taller() -> None:
-    """A kiln 12 in wide with its flue in the back wall and six burners: three 2½ in courses
-    would make the flue wider than the 10 in the wall leaves, so it goes up a course at a time
-    until it fits; its width is whole half-bricks, or what the wall leaves."""
-    hw, _, report = _gas(
-        chamber={"width": "12 in", "depth": "100 in", "height": "48 in"},
-        heat__gas__burners={"wall": "left", "model": "Ransome B5", "count": 6},  # 6 in ports
-    )
-    assert report.gas is not None
-    area = report.gas.flue_area_in2
-    courses = next(n for n in range(3, 9) if area / (2.5 * n) <= 12 - 2)
-    assert courses > 3
-    [(wall, across, up, width, height)] = _spots(hw, "flue")
-    assert (wall, across) == ("back", 0)
-    assert height == pytest.approx(courses * 2.5)
-    assert up == pytest.approx(height / 2)  # at the foot of the wall
-    assert width == pytest.approx(min(4.5 * math.ceil(area / height / 4.5), 10))
-    assert width * height >= area
-    assert not _errors(hw)
+def test_a_cross_draft_without_chimney_specs_cuts_no_chimney() -> None:
+    hw, _, _ = _gas()
+    assert not any(p.name.startswith("chimney/") for p in hw.pieces)
+    assert hw.chimney_bricks == 0
 
 
 def test_a_car_rolls_out_of_its_end_on_rails_a_kiln_long() -> None:

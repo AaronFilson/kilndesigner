@@ -12,7 +12,6 @@ import pytest
 from kilndesigner import load_design
 from kilndesigner.drawings import section_views
 from kilndesigner.frame import NO_FRAME, design_frame, dome_slices
-from kilndesigner.gas import ward_volume
 from kilndesigner.geometry import build_model, inside_top, lining_parts
 from kilndesigner.hardware import build_hardware, layout
 from kilndesigner.library import material
@@ -213,7 +212,7 @@ def test_a_steep_dome_caps_only_the_wall_layers_under_its_sphere() -> None:
 # The chamber, heat loss and burners
 
 
-def test_a_catenary_has_four_faces_and_wards_volume() -> None:
+def test_a_catenary_has_four_faces() -> None:
     kiln = _catenary()
     shape = chamber_shape(kiln)
     assert [f.face for f in shape.faces()] == ["back", "front", "floor", "roof"]
@@ -223,15 +222,8 @@ def test_a_catenary_has_four_faces_and_wards_volume() -> None:
     assert roof.orientation == "vertical"
     assert roof.area_at(0.0) == pytest.approx(curve.length(0) * si(kiln.chamber.depth, "m"))
     assert roof.area_at(0.1) > roof.area_at(0.0)
-    volume, formula = ward_volume(kiln)
-    assert volume == pytest.approx(
-        si(kiln.chamber.depth, "m") * 4 / 3 * si(kiln.chamber.height, "m")
-        * si(kiln.chamber.width, "m") / 2
-    )  # fmt: skip
-    assert "4/3" in formula
     report = design_report(kiln)
-    assert len(report.heat_loss.faces) == 4
-    assert any("upright wall" in f.message for f in report.findings)
+    assert report.frame.thrust is not None
 
 
 def test_a_domes_walls_rise_under_it_and_its_volume_counts_it() -> None:
@@ -242,12 +234,6 @@ def test_a_domes_walls_rise_under_it_and_its_volume_counts_it() -> None:
     assert faces["left"].inside_area > d * h
     assert faces["front"].inside_area > w * h
     assert shape.volume == pytest.approx(w * d * h + SailDome(w, d, 8 * IN / 1000).volume)
-    _, formula = ward_volume(kiln)
-    assert "Ward gives no formula for a dome" in formula
-    gas = design_report(kiln).gas
-    assert gas is not None
-    assert gas.chimney_height is not None
-    assert "(" in gas.chimney_height  # the rise counts in the inside height
 
 
 # What holds them
@@ -280,7 +266,7 @@ def test_a_catenarys_feet_push_out_with_the_chains_tension() -> None:
     old = (rho * 4.5 / 12 + 8 * 2 / 12) * curve.a
     assert push / old == pytest.approx(1.07, abs=0.01)
     assert any(f.level == "warning" and "pushes out" in f.message for f in frame.findings)
-    hw = build_hardware(kiln, frame, design_report(kiln).gas)
+    hw = build_hardware(kiln, frame)
     assert not any(p.name.startswith("frame/") for p in hw.pieces)
 
 
@@ -301,7 +287,7 @@ def test_a_domes_steel_is_sized_hot_by_aisc() -> None:
     names = [s.name for s in frame.working]
     assert "Frame steel's temperature" in names
     assert "Buttress angle along the bearing walls, hot" in names
-    hw = build_hardware(kiln, frame, design_report(kiln).gas)
+    hw = build_hardware(kiln, frame)
     tops = {p.name: p for p in hw.pieces if p.name.endswith("-top")}
     assert "angle" in tops["frame/front-top"].detail
     assert "dome's thrust at the springline" in tops["frame/left-top"].detail
@@ -441,7 +427,7 @@ def test_ports_fit_under_the_curves() -> None:
     assert inside_top(kiln, "front", 19 * IN) < 10 * IN
     assert inside_top(kiln, "left", 0) == 0
     report = design_report(kiln)
-    hw = build_hardware(kiln, report.frame, report.gas)
+    hw = build_hardware(kiln, report.frame)
     assert {p.name for p in hw.ports if p.kind == "burner"} == {"port/burner-1", "port/burner-2"}
     shown = layout(kiln, hw)
     assert shown["walls"]["left"]["top"][12][1] == 0  # type: ignore[index]
@@ -456,7 +442,7 @@ def test_ports_fit_under_the_curves() -> None:
         },
     )
     report = design_report(high)
-    hw = build_hardware(high, report.frame, report.gas)
+    hw = build_hardware(high, report.frame)
     assert any("goes above the top of the front wall's inside" in f.message for f in hw.findings)
 
     dome = _dome()

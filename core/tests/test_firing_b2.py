@@ -53,7 +53,7 @@ def _groundhog(**firebox: Any) -> Kiln:
 
 def _hardware(kiln: Kiln) -> Hardware:
     report = design_report(kiln)
-    return build_hardware(kiln, report.frame, report.gas, report.fire)
+    return build_hardware(kiln, report.frame)
 
 
 # --- Fireboxes on the diagonals -----------------------------------------------------------------

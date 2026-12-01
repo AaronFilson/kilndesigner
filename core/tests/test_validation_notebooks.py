@@ -31,13 +31,10 @@ def test_there_is_a_notebook_per_solver() -> None:
     assert {p.stem for p in PATHS} == {
         "wall_heat_loss",
         "surface",
-        "elements",
         "transient_wall",
         "combustion",
-        "chimney_draft",
         "arch_thrust",
         "castable_conductivity",
-        "propane_supply",
     }
 
 

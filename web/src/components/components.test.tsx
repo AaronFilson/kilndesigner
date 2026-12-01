@@ -38,17 +38,6 @@ const report: Report = {
   name: "Test kiln",
   engine_version: "0.1.0",
   chamber_volume: "7.0 ft³",
-  heat_loss: {
-    top_temperature: "2345 °F",
-    ambient: "70 °F",
-    total: "5.1 kW",
-    total_watts: 5100,
-    faces: [],
-    working: [{ name: "Q", value: "5.1 kW", formula: "Q = ΣUAΔT", inputs: {} }],
-    findings: [],
-  },
-  electric: null,
-  gas: null,
   frame: {
     kind: "welded case",
     angle: null,
@@ -176,12 +165,15 @@ describe("Materials", () => {
 });
 
 describe("ReportView", () => {
-  it("shows the headline numbers, the findings and the working", () => {
+  it("shows the frame summary and findings without retired heat sections", () => {
     render(<ReportView report={report} />);
-    expect(screen.getByText("5.1 kW", { selector: "dd" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Case" })).toBeTruthy();
     expect(screen.getByText(/Surface load is high/)).toBeTruthy();
-    expect(screen.getByText("Working (1 step)")).toBeTruthy();
-    expect(screen.queryByText("Elements")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Heat loss" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Elements" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Burners and propane" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Materials" })).toBeNull();
+    expect(screen.queryByText(/^Working/)).toBeNull();
   });
 
   it("puts notes in their own section, not among the warnings", () => {
@@ -212,80 +204,7 @@ describe("ReportView", () => {
     expect(within(note!).getByText("ASTM C201").tagName).toBe("CITE");
   });
 
-  it("shows an electric kiln's elements, with the working's formulas and sources", () => {
-    const electric = {
-      ...report,
-      electric: {
-        alloy: "Kanthal A1",
-        installed_power: "11.5 kW",
-        power_per_volume: "1.6 kW/ft³",
-        line_current: "48 A",
-        elements: {
-          count: 6,
-          gauge: "14 AWG",
-          wiring: "in parallel",
-          length_each: "60 ft",
-          surface_load: "2.1 W/cm²",
-          pitch: "0.5 in",
-        },
-        working: [
-          { name: "P", value: "11.5 kW", formula: "P = V²/R", reference: "Kanthal handbook" },
-          { name: "I", value: "48 A" },
-        ],
-        findings: [],
-      },
-    } as unknown as Report;
-    render(<ReportView report={electric} />);
-    const section = screen.getByRole("heading", { name: "Elements" }).closest("section")!;
-    expect(row("Installed power", section)).toBe("11.5 kW (1.6 kW/ft³)");
-    expect(row("Elements", section)).toBe("6 × 14 AWG Kanthal A1, in parallel");
-    expect(row("Coil pitch", section)).toBe("0.5 in");
-    expect(within(section).getByText("Working (2 steps)")).toBeTruthy();
-    expect(within(section).getByText("P = V²/R").tagName).toBe("CODE");
-    expect(within(section).getByText("Kanthal handbook").tagName).toBe("CITE");
-  });
-
-  it("leaves out the elements' rows when none were designed", () => {
-    const supplyOnly = {
-      ...report,
-      electric: {
-        alloy: "Kanthal A1",
-        installed_power: "0 kW",
-        power_per_volume: "0 kW/ft³",
-        line_current: "0 A",
-        elements: null,
-        working: [],
-        findings: [],
-      },
-    } as unknown as Report;
-    render(<ReportView report={supplyOnly} />);
-    const section = screen.getByRole("heading", { name: "Elements" }).closest("section")!;
-    expect(row("Line current", section)).toBe("0 A");
-    expect(row("Elements", section)).toBeUndefined();
-    expect(row("Surface load", section)).toBeUndefined();
-    expect(within(section).queryByText(/^Working/)).toBeNull();
-  });
-
-  it("shows a gas kiln's burners and propane", () => {
-    const gasReport = {
-      ...report,
-      gas: {
-        design_input: "300,000 BTU/h",
-        propane_at_full_fire: "3.3 gal/h",
-        tank_suggestion: null,
-        chimney_height: "12 ft",
-        flue_area: "40 in²",
-        working: [],
-      },
-    } as unknown as Report;
-    render(<ReportView report={gasReport} />);
-    const gas = screen.getByRole("heading", { name: "Burners and propane" }).closest("section")!;
-    expect(row("Burner input", gas)).toBe("300,000 BTU/h");
-    expect(row("Chimney height", gas)).toBe("12 ft");
-    expect(row("Tank", gas)).toBeUndefined();
-  });
-
-  it("calls a frame of angle and rods a steel frame, and totals the priced materials", () => {
+  it("calls a frame of angle and rods a steel frame, shows its working, and totals the priced materials", () => {
     const framed = {
       ...report,
       frame: {
@@ -294,6 +213,10 @@ describe("ReportView", () => {
         angle: "2 × 2 × 3/16 in",
         rod: "1/2 in",
         thrust: "350 lbf",
+        working: [
+          { name: "Thrust", value: "350 lbf", formula: "H = wL²/(8h)", reference: "HarbisonWalker" },
+          { name: "Tie rod", value: "1/2 in" },
+        ],
       },
       bom: { lines: [], total: 1234.4, prices_checked: "2026-10-21", findings: [] },
     } as Report;
@@ -302,8 +225,28 @@ describe("ReportView", () => {
     expect(row("Angle", frame)).toBe("2 × 2 × 3/16 in");
     expect(row("Tie rods", frame)).toBe("1/2 in");
     expect(row("Arch thrust", frame)).toBe("350 lbf");
+    expect(within(frame).getByText("Working (2 steps)")).toBeTruthy();
+    expect(within(frame).getByText("H = wL²/(8h)").tagName).toBe("CODE");
+    expect(within(frame).getByText("HarbisonWalker").tagName).toBe("CITE");
     expect(row("Priced items")).toBe("$1,234");
     expect(screen.queryByRole("heading", { name: "Case" })).toBeNull();
+  });
+
+  it("shows a single working step on a welded case and omits empty findings and notes", () => {
+    const singleStep = {
+      ...report,
+      frame: {
+        ...report.frame,
+        working: [{ name: "Case wall", value: "0.125 in" }],
+      },
+      findings: [],
+    } as Report;
+    const { container } = render(<ReportView report={singleStep} />);
+    const caseSection = screen.getByRole("heading", { name: "Case" }).closest("section")!;
+    expect(within(caseSection).getByText("Working (1 step)")).toBeTruthy();
+    expect(within(caseSection).getByText(/0\.125 in/)).toBeTruthy();
+    expect(container.querySelector(".findings")).toBeNull();
+    expect(container.querySelector(".notes")).toBeNull();
   });
 });
 

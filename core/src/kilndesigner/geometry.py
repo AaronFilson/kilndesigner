@@ -1404,19 +1404,6 @@ def part_index(
 
         for g in grates(kiln):
             index[g.name] = entry(g.title, g.detail, "steel")
-    electric = report.electric
-    if grooves_drawn(kiln) and electric is not None and electric.elements is not None:
-        el = electric.elements
-        # The model draws one coil a groove; an element may run several grooves, in turn
-        per = max(1, el.groove_rows // max(1, el.count))
-        for row in range(max(el.groove_rows, el.count)):
-            i, groove = divmod(row, per)
-            index[f"element/{row + 1}"] = entry(
-                f"Element {min(i, el.count - 1) + 1} of {el.count}"
-                + (f", groove {groove + 1} of {per}" if per > 1 else ""),
-                f"{el.gauge} {electric.alloy}, {el.length_each} of wire, {el.power_each}",
-                "element",
-            )
     for piece in hardware.pieces if hardware else []:
         if not on_a_stand(kiln) and not piece.name.startswith(("chimney/", "burner/")):
             continue  # not drawn on a round kiln (build_model)
@@ -1425,19 +1412,15 @@ def part_index(
 
 
 def write_model(kiln: Kiln, report: Report, out_dir: Path) -> dict[str, Path]:
-    """Build the kiln with its elements, frame, door, ports and chimney, export it, and write
+    """Build the kiln with its frame, door, ports and chimney, export it, and write
     what each part is and where its ports are."""
     from kilndesigner.hardware import build_hardware, layout
 
     if not_drawn(kiln) is not None:
         return _write_massing(kiln, report, out_dir)
     runs: list[ElementRun] = []
-    # Element grooves along chambers in a row or up a slope aren't laid out yet
     round_ = not on_a_stand(kiln)
-    if grooves_drawn(kiln) and report.electric is not None and report.electric.elements is not None:
-        el = report.electric.elements
-        runs = element_runs(kiln, el.groove_rows, el.coil_outside_diameter_mm)
-    hardware = build_hardware(kiln, report.frame, report.gas, report.fire)
+    hardware = build_hardware(kiln, report.frame)
     written = export_model(build_model(kiln, runs, hardware), out_dir)
     parts = out_dir / "parts.json"
     index = part_index(kiln, report, hardware)
@@ -1471,7 +1454,7 @@ def _write_massing(kiln: Kiln, report: Report, out_dir: Path) -> dict[str, Path]
     from kilndesigner.hardware import build_hardware
     from kilndesigner.massing import MassingError, build_massing, massing_index, massing_layout
 
-    hardware = build_hardware(kiln, report.frame, report.gas, report.fire)
+    hardware = build_hardware(kiln, report.frame)
     try:
         model = build_massing(kiln, hardware)
     except MassingError as e:

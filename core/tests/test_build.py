@@ -139,8 +139,3 @@ def test_a_model_build_writes_the_model_and_what_each_part_is(tmp_path: Path) ->
     assert (tmp_path / "kiln.step").read_text(encoding="utf-8").startswith("ISO-10303-21;")
     parts = json.loads((tmp_path / "parts.json").read_text(encoding="utf-8"))
     assert {p.name for p in lining_parts(kiln)} <= set(parts)
-    electric = result.report.electric
-    assert electric is not None
-    assert electric.elements is not None
-    count = electric.elements.count
-    assert {f"element/{i + 1}" for i in range(count)} <= set(parts)

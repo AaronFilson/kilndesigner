@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 from kilndesigner.designfile import load_design, parse_design
-from kilndesigner.electric import design_elements
 from kilndesigner.frame import design_frame
 from kilndesigner.masonry import plan_masonry
 from kilndesigner.rings import IN, inside_apothem
@@ -46,8 +45,6 @@ def test_a_wall_that_isnt_whole_bricks_is_a_circle() -> None:
     k = kiln(**{"28.075 in": "30 in"})
     assert facets(k) is None
     assert chamber_shape(k).perimeter() == pytest.approx(math.pi * 30 * IN / 1000)
-    step = next(s for s in design_elements(k).working if s.name.startswith("Groove round"))
-    assert "round the circle" in (step.note or "")
 
 
 def test_only_a_brick_ring_cut_to_the_angle_has_facets() -> None:
@@ -60,25 +57,6 @@ def test_only_a_brick_ring_cut_to_the_angle_has_facets() -> None:
     assert facets(box) is None
     thick = parse_design(SOURCE.replace("thickness: 3 in", "thickness: 5 in", 1))
     assert facets(thick) is None
-
-
-def test_elements_in_grooves_round_the_facets() -> None:
-    k = kiln()
-    e = design_elements(k)
-    assert e.elements is not None
-    assert not [f for f in e.findings if f.level == "error"]
-    step = next(s for s in e.working if s.name.startswith("Groove round"))
-    assert step.inputs["N, facets"] == "12"
-    assert step.inputs["courses"] == "6"
-    assert "No source gives a groove pitch" in (step.note or "")
-    loading = next(s for s in e.working if s.name == "Wall loading")
-    assert "left, right, back, front" in loading.inputs["element walls"]
-
-
-def test_a_shallow_ring_has_too_few_grooves_for_the_power() -> None:
-    e = design_elements(kiln(**{"height: 27 in": "height: 9 in"}))
-    assert e.elements is None
-    assert any(f.level == "error" and "No standard wire gauge" in f.message for f in e.findings)
 
 
 def test_slabs_of_3_in_brick_out_to_the_corners() -> None:
@@ -151,7 +129,7 @@ def test_the_lids_hardware_and_peepholes_in_the_wall() -> None:
     from kilndesigner.hardware import build_hardware
 
     k = kiln()
-    hw = build_hardware(k, design_frame(k), None)
+    hw = build_hardware(k, design_frame(k))
     text = " ".join(f.message for f in hw.findings)
     assert "loads from the top" in text
     assert "hinge" in text
@@ -182,10 +160,10 @@ def test_peepholes_placed_by_hand_on_a_top_loader() -> None:
         SOURCE + "spy_holes:\n  places:\n    - wall: back\n      across: 0 in\n      up: 10 in\n"
     )
     k = parse_design(placed)
-    hw = build_hardware(k, design_frame(k), None)
+    hw = build_hardware(k, design_frame(k))
     assert any("where the design places them" in f.message for f in hw.findings)
     square = parse_design(SOURCE + "spy_holes:\n  port:\n    width: 1 in\n    height: 2 in\n")
-    hw = build_hardware(square, design_frame(square), None)
+    hw = build_hardware(square, design_frame(square))
     assert any("1 × 2 in, through the wall" in f.message for f in hw.findings)
 
 
@@ -300,13 +278,6 @@ def test_a_floor_inside_a_ring_with_a_closer_is_the_inside_circle() -> None:
     assert slab.circle == pytest.approx(15 * IN)
 
 
-def test_a_floor_inside_the_walls_leaves_its_course_without_grooves() -> None:
-    e = design_elements(kiln(**INSIDE))
-    step = next(s for s in e.working if s.name.startswith("Groove round"))
-    assert step.inputs["courses"] == "5"
-    assert step.inputs["the wall's lowest course"] == "holds the floor slab, no groove"
-
-
 def test_a_floor_inside_the_walls_bands_and_peepholes() -> None:
     from kilndesigner.hardware import build_hardware, lid_peephole_heights
 
@@ -314,7 +285,7 @@ def test_a_floor_inside_the_walls_bands_and_peepholes() -> None:
     (band,) = design_frame(k).findings
     assert "3 round the wall" in band.message
     assert "the floor slab, inside the wall's lowest course" in band.message
-    hw = build_hardware(k, design_frame(k), None)
+    hw = build_hardware(k, design_frame(k))
     spies = sorted(p.up for p in hw.ports if p.kind == "spy")
     # The sections count from the wall's foot, 4½ in under the floor: each hole in the middle of
     # its section's part above the floor
@@ -323,15 +294,14 @@ def test_a_floor_inside_the_walls_bands_and_peepholes() -> None:
 
 
 def test_a_floor_inside_the_walls_loses_less_through_the_floor() -> None:
-    from kilndesigner.heatloss import heat_loss
+    from kilndesigner.thermal_bridge import steady_heat_loss
 
     under, inside = (
-        heat_loss(kiln(**{"height: 27 in": "height: 22.5 in"})),
-        heat_loss(kiln(**INSIDE)),
+        steady_heat_loss(kiln(**{"height: 27 in": "height: 22.5 in"})),
+        steady_heat_loss(kiln(**INSIDE)),
     )
     assert inside.total_watts < under.total_watts  # the same walls, a floor that doesn't spread
-    assert any(s.name == "Floor inside the walls" for s in inside.working)
-    assert not any(s.name == "Floor inside the walls" for s in under.working)
+    assert kiln(**INSIDE).chamber.floor_inside is True
 
 
 @pytest.mark.parametrize(

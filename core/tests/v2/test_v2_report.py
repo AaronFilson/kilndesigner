@@ -11,11 +11,7 @@ from typing import Any
 
 import pytest
 
-from kilndesigner import electric as v1_electric
-from kilndesigner import gas as v1_gas
 from kilndesigner import v2
-
-# Required by _make_kiln: v1_gas.kiln_top_in checks isinstance(kiln.roof, SprungArch | Dome).
 from kilndesigner.model import Kiln
 from kilndesigner.v2 import (
     Band,
@@ -184,28 +180,25 @@ def test_heat_constants_decoupled_from_v1_heat_and_model() -> None:
     assert "kilndesigner.gas" not in paths_imports
     assert "kilndesigner.electric" not in paths_imports
 
-    assert math.isclose(CONTINUOUS_FRACTION, v1_electric.CONTINUOUS_FRACTION)
+    assert math.isclose(CONTINUOUS_FRACTION, 0.8)
     assert "NEC 210.20(A)" in CONTINUOUS_SOURCE
-    assert math.isclose(v1_electric.CONTINUOUS_FRACTION, 0.8)
 
-    # Verify kiln_top_in matches v1 gas.kiln_top_in across all 5 roof types using inline Kiln
-    # fixtures (v1_gas.kiln_top_in checks isinstance(kiln.roof, SprungArch | Dome) on model.Kiln).
-    kilns = [
-        _make_kiln({"type": "open"}, shape="round"),
-        _make_kiln({"type": "flat"}),
-        _make_kiln({"type": "sprung_arch", "rise": "6 in"}),
+    # Verify kiln_top_in across all roof types using inline Kiln fixtures (24 in walls + roof).
+    assert kiln_top_in(_make_kiln({"type": "open"}, shape="round")) == pytest.approx(24.0)
+    assert kiln_top_in(_make_kiln({"type": "flat"})) == pytest.approx(28.5)
+    assert kiln_top_in(_make_kiln({"type": "sprung_arch", "rise": "6 in"})) == pytest.approx(34.5)
+    assert kiln_top_in(
         _make_kiln(
             {"type": "sprung_arch", "rise": "3.375 in"},
             roof_layers=[
                 {"material": "ifb-k23", "thickness": "4.5 in"},
                 {"material": "ifb-k23", "thickness": "2.5 in"},
             ],
-        ),
-        _make_kiln({"type": "dome", "rise": "8 in"}, shape="round"),
-        _make_kiln({"type": "catenary_arch"}),
-    ]
-    for kiln in kilns:
-        assert kiln_top_in(kiln) == pytest.approx(v1_gas.kiln_top_in(kiln))
+        )
+    ) == pytest.approx(34.375)
+    dome_kiln = _make_kiln({"type": "dome", "rise": "8 in"}, shape="round")
+    assert kiln_top_in(dome_kiln) == pytest.approx(36.5)
+    assert kiln_top_in(_make_kiln({"type": "catenary_arch"})) == pytest.approx(28.5)
 
 
 def test_statics_and_heat_report_serialization_and_all_stand() -> None:

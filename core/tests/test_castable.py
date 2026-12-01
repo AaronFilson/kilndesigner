@@ -21,9 +21,9 @@ from kilndesigner.castable import (
     mix_material,
 )
 from kilndesigner.castable_checks import dryout_reach
-from kilndesigner.heatloss import HeatLoss, heat_loss
 from kilndesigner.model import CastableMix, Kiln
 from kilndesigner.report import design_report
+from kilndesigner.thermal_bridge import HeatLoss, steady_heat_loss
 from kilndesigner.units import Q_, parse_quantity, si
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
@@ -416,7 +416,7 @@ def foamed_kiln() -> tuple[Kiln, HeatLoss]:
     kiln = _front_loader_with(
         [FOAMED, STARCH], walls=[_layer("ifb-jm26", "4.5 in"), _layer("foamed-mulcoa", "2 in")]
     )
-    return kiln, heat_loss(kiln)
+    return kiln, steady_heat_loss(kiln)
 
 
 def test_a_mix_with_nothing_that_changes_in_the_wall(foamed_kiln: tuple[Kiln, HeatLoss]) -> None:
@@ -484,7 +484,7 @@ def starch_kiln() -> tuple[Kiln, HeatLoss, float]:
     )
     mix = kiln.castable("starch-mix")
     assert mix is not None
-    return kiln, heat_loss(kiln), analyse_mix(kiln, mix).cast_volume_m3
+    return kiln, steady_heat_loss(kiln), analyse_mix(kiln, mix).cast_volume_m3
 
 
 def test_organics_that_never_reach_240_c_never_burn_out(
@@ -531,7 +531,7 @@ def test_burning_out_more_than_the_kiln_loses_is_a_warning(
     assert 0 < burned_lb < 50  # less than the 5 batches' 50 lb: the roof's share doesn't burn
     window_h = (550 - 240) * 1.8 / 75
     rate = burned_lb * LB * 4.16 * 4184e3 / (window_h * 3600)
-    need = heat_loss(kiln, inside=Q_(550, "degC")).total_watts
+    need = steady_heat_loss(kiln, inside=Q_(550, "degC")).total_watts
     assert need < 11_520
     step = next(s for s in report.first_firing if s.name == BURNOUT_STEP)
     assert step.inputs["the kiln's installed heat"] == "11.5 kW"
@@ -573,7 +573,7 @@ def test_organics_only_in_layers_that_stay_cool_give_no_heat() -> None:
     mix = kiln.castable("starch-mix")
     assert mix is not None
     cast = analyse_mix(kiln, mix).cast_volume_m3
-    [report] = castable_reports(kiln, heat_loss(kiln), 11_520, {"starch-mix": cast})
+    [report] = castable_reports(kiln, steady_heat_loss(kiln), 11_520, {"starch-mix": cast})
     assert not any(s.name.startswith("Organics to burn out") for s in report.first_firing)
     assert not any(s.name == BURNOUT_STEP for s in report.first_firing)
     assert any("never burn out and give no heat" in f.message for f in report.findings)

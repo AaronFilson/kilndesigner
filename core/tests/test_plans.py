@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from kilndesigner import load_design, parse_design
+from kilndesigner import load_design
 from kilndesigner.drawings import course_plan_svg, section_views, view_svg
 from kilndesigner.masonry import plan_masonry
 from kilndesigner.model import Kiln
@@ -61,14 +61,6 @@ def test_dxf_has_a_layer_per_part(kiln, tmp_path: Path) -> None:  # type: ignore
     assert "dimensions" in names
 
 
-def _variant(name: str, *changes: tuple[str, str]) -> Kiln:
-    text = (EXAMPLES / f"{name}.yaml").read_text(encoding="utf-8")
-    for old, new in changes:
-        assert old in text
-        text = text.replace(old, new)
-    return parse_design(text)
-
-
 def _data(kiln: Kiln, report: Report) -> dict[str, Any]:
     assert report.bom is not None
     return plan_data(kiln, report, plan_masonry(kiln), report.bom)
@@ -98,114 +90,31 @@ def hybrid_plans(hybrid: tuple[Kiln, Report]) -> Plans:
     return build_plans(*hybrid, preview_ppi=10)
 
 
-def test_an_electric_kilns_plans_list_its_elements(kiln) -> None:  # type: ignore[no-untyped-def]
+def test_an_electric_kilns_plans_carry_its_summary_and_case(kiln) -> None:  # type: ignore[no-untyped-def]
     report = design_report(kiln)
     data = _data(kiln, report)
-    e = report.electric
-    assert e is not None
-    assert e.elements is not None
     summary = data["summary"]
     assert _labels(summary) == [
         "Chamber volume",
-        "Top temperature",
-        "Air around the kiln",
-        "Heat loss at top temperature",
-        "Supply",
-        "Installed power",
-        "Line current",
         "Materials (priced items)",
     ]
     assert _row(summary, "Chamber volume") == "7.03 ft³"  # 22.5 × 22.5 × 24 in
-    assert _row(summary, "Installed power") == f"{e.installed_power} ({e.power_per_volume})"
     assert report.bom is not None
     assert _row(summary, "Materials (priced items)") == report.bom.total_text()
     assert report.bom.total_text().startswith(f"${report.bom.total:,.0f}")
-    assert _row(data["elements"], "Elements") == (
-        f"{e.elements.count}, wired as {e.elements.wiring}"
-    )
-    assert data["gas"] is None
+    assert {"faces", "elements", "gas"} & set(data) == set()
     assert data["paper"] == "us-letter"
     # A welded case, not a frame
-    assert _titles(data) == ["Heat loss", "Elements and circuit", "Case"]
+    assert _titles(data) == ["Case"]
 
 
-def test_an_electric_kiln_whose_elements_dont_fit_has_no_element_table() -> None:
-    # 40 elements is more rows than the 24 in walls hold
-    walls = "walls: [left, right, back]"
-    kiln = _variant("electric-front-loader", (walls, f"{walls}\n    elements: 40"))
-    report = design_report(kiln)
-    assert report.electric is not None
-    assert report.electric.elements is None
-    data = _data(kiln, report)
-    assert data["elements"] is None
-    assert {"Supply", "Installed power", "Line current"} <= set(_labels(data["summary"]))
-    assert "Elements and circuit" in _titles(data)
-
-
-def test_a_dual_heat_kilns_plans_have_elements_and_burners(
+def test_a_dual_heat_kilns_plans_carry_its_frame_and_drawings(
     hybrid: tuple[Kiln, Report],
 ) -> None:
     kiln, report = hybrid
     data = _data(kiln, report)
-    g = report.gas
-    assert g is not None
-    gas = data["gas"]
-    assert isinstance(gas, dict)
-    assert _labels(gas["rows"]) == [
-        "Construction (Ward's classes)",
-        "Chamber volume, Ward's way",
-        "Burner input, Ward's range",
-        "Design burner input",
-        "Propane at full fire",
-        "Burners",
-        "Exit flue area",
-        "Chimney height",
-        "Draft",
-        "Draft",
-        "A tank that would keep up",
-    ]
-    assert g.burners is not None
-    b = g.burners
-    assert _row(gas["rows"], "Burners") == f"{b.count} × {b.model} at {b.pressure} ({b.each} each)"
-    assert len(gas["options"]) == len(g.burner_options)
-    assert _row(data["summary"], "Burner input") == g.design_input
-    assert _titles(data) == [
-        "Heat loss",
-        "Elements and circuit",
-        "Burners, propane and chimney",
-        "Steel frame",
-    ]
-
-
-def test_a_gas_kiln_without_burners_chimney_or_tank() -> None:
-    # No library burner is rated for natural gas at 2 psi, an up-draft has no chimney sized here,
-    # and a line needs no tank
-    kiln = _variant(
-        "gas-crossdraft",
-        ("depth: 48 in", "depth: 60 in"),
-        ("height: 40 in", "height: 44 in"),
-        ("  gas:\n", "  gas:\n    fuel: natural_gas\n"),
-        ("type: cylinders\n      count: 4", "type: line\n      pressure: 2 psi"),
-        ("  type: cross\n", "  type: up\n"),
-    )
-    report = design_report(kiln)
-    g = report.gas
-    assert g is not None
-    assert (g.burners, g.chimney_height, g.tank_suggestion, g.draft) == (None, None, None, [])
-    data = _data(kiln, report)
-    gas = data["gas"]
-    assert isinstance(gas, dict)
-    assert _labels(gas["rows"]) == [
-        "Construction (Ward's classes)",
-        "Chamber volume, Ward's way",
-        "Burner input, Ward's range",
-        "Design burner input",
-        "Natural gas at full fire",
-        "Exit flue area",
-    ]
-    assert data["elements"] is None
-    assert "Supply" not in _labels(data["summary"])
-    assert _titles(data) == ["Heat loss", "Burners, propane and chimney", "Steel frame"]
+    assert _titles(data) == ["Steel frame"]
+    assert data["frame"]["rows"]
 
 
 def test_castables_get_their_batches_schedule_and_working() -> None:
@@ -266,3 +175,10 @@ def test_a_gas_kiln_compiles_with_its_castables_and_no_elements(tmp_path: Path) 
     assert "<circle" not in "".join(d.svg for d in sections)  # no elements to draw
     assert not [d for d in plans.drawings if d.kind == "chart"]
     assert (tmp_path / "s.dxf").exists()
+
+
+def test_round_kiln_builds_ring_course_plans() -> None:
+    kiln = load_design(EXAMPLES / "round-electric.yaml")
+    plans = build_plans(kiln, design_report(kiln))
+    assert plans.pdf.startswith(b"%PDF")
+    assert any(d.kind == "course plan" for d in plans.drawings)

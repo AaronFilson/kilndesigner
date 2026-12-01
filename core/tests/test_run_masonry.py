@@ -261,7 +261,7 @@ def test_the_layout_tells_the_viewer_the_run_steps() -> None:
     ):
         kiln = load_design(path)
         report = design_report(kiln)
-        hardware = build_hardware(kiln, report.frame, report.gas, report.fire)
+        hardware = build_hardware(kiln, report.frame)
         run = brick_layout(kiln, hardware)["run"]
         assert isinstance(run, dict)
         assert run["step"] == pytest.approx(run_layout(kiln).step)  # pyright: ignore[reportUnknownArgumentType]

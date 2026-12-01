@@ -161,10 +161,6 @@ forbidden_modules = [
     "kilndesigner.dome_brick",
     "kilndesigner.door",
     "kilndesigner.drawings",
-    "kilndesigner.electric",
-    "kilndesigner.electric_checks",
-    "kilndesigner.fire",
-    "kilndesigner.fire_checks",
     "kilndesigner.firebox_parts",
     "kilndesigner.firing_holes",
     "kilndesigner.form",
@@ -172,14 +168,10 @@ forbidden_modules = [
     "kilndesigner.frame",
     "kilndesigner.frame_checks",
     "kilndesigner.furniture",
-    "kilndesigner.gas",
-    "kilndesigner.gas_checks",
     "kilndesigner.geometry",
     "kilndesigner.groin",
     "kilndesigner.hardware",
     "kilndesigner.hardware_checks",
-    "kilndesigner.heatloss",
-    "kilndesigner.heatloss_checks",
     "kilndesigner.ingredients",
     "kilndesigner.library",
     "kilndesigner.masonry",
@@ -246,36 +238,7 @@ source_modules = [
 forbidden_modules = [
     "kilndesigner.model",
     "kilndesigner.designfile",
-    "kilndesigner.heatloss",
-    "kilndesigner.gas",
-    "kilndesigner.electric",
-    "kilndesigner.fire",
     "kilndesigner.frame",
     "kilndesigner.vault",
     "kilndesigner.band",
-]
-
-# Kept geometry/sizing/BOM/hardware/plan modules must never directly import v1 heat-physics solvers.
-[[tool.importlinter.contracts]]
-name = "Kept core sizing, hardware, frame, and plans never directly import v1 heat physics"
-type = "forbidden"
-allow_indirect_imports = true
-source_modules = [
-    "kilndesigner.sizing",
-    "kilndesigner.frame",
-    "kilndesigner.bom",
-    "kilndesigner.firing_holes",
-    "kilndesigner.hardware",
-    "kilndesigner.openings",
-    "kilndesigner.plans",
-]
-forbidden_modules = [
-    "kilndesigner.heatloss",
-    "kilndesigner.heatloss_checks",
-    "kilndesigner.fire",
-    "kilndesigner.fire_checks",
-    "kilndesigner.gas",
-    "kilndesigner.gas_checks",
-    "kilndesigner.electric",
-    "kilndesigner.electric_checks",
 ]

@@ -17,7 +17,7 @@ def _():
 @app.cell
 def _(mo):
     mo.md(r"""
-    # Combustion and available heat (`kilndesigner.combustion`, `kilndesigner.gas`)
+    # Combustion and available heat (`kilndesigner.combustion`, `kilndesigner.sizing`)
 
     - **Propane's flame temperature in air**: 3,595 °F (Propane Warehouse/Pro Tank Supply,
       `combustion-and-masonry.md` §1.1 [S1]). The engine's is Cantera's equilibrium adiabatic
@@ -39,7 +39,7 @@ def _(mo):
 @app.cell
 def _(compare):
     from kilndesigner.combustion import adiabatic_flame_temperature, available_heat
-    from kilndesigner.gas import gas_data
+    from kilndesigner.sizing import gas_data
 
     aft_f = adiabatic_flame_temperature() * 9 / 5 - 459.67
     lhv = available_heat(298.15) / 1e6

@@ -8,9 +8,8 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from kilndesigner.corbel import TMS
+from kilndesigner.corbel import TMS, corbel_working
 from kilndesigner.designfile import load_design
-from kilndesigner.fire import design_fire
 from kilndesigner.firebox_parts import (
     brick_wall_in,
     corbel_refusal,
@@ -63,14 +62,18 @@ def test_the_example_corbels_its_firebox_in_three_courses() -> None:
     assert corbel_refusal(kiln, box) is None
 
 
-def test_the_report_carries_the_corbels_working() -> None:
-    fire = design_fire(load_design(EXAMPLE))
-    (step,) = [s for s in fire.working if "Corbel" in s.name]
+def test_the_corbel_working_carries_the_tms_reference() -> None:
+    kiln = load_design(EXAMPLE)
+    assert kiln.heat.fire is not None
+    c = firebox_corbel(kiln, kiln.heat.fire.fireboxes[0])
+    assert c is not None
+    working, findings = corbel_working(c)
+    (step,) = [s for s in working if "Corbel" in s.name]
     assert "3 course(s) a side" in step.value
     assert step.reference is not None
     assert TMS in step.reference
-    assert "combustion-and-masonry.md §5" in step.reference
-    assert not [f for f in fire.findings if f.check is not None and f.check.id == "corbel"]
+    assert "curved-kilns.md" in step.reference
+    assert not [f for f in findings if f.check is not None and f.check.id == "corbel"]
 
 
 def test_a_front_firebox_corbels_across_x() -> None:
@@ -84,15 +87,22 @@ def test_a_wall_too_thin_fails_the_tms_check() -> None:
     doc = _doc()
     doc["lining"]["walls"] = doc["lining"]["walls"][:1]  # 4½ in alone
     kiln = Kiln.model_validate(doc)
-    fire = design_fire(kiln)
-    failed = [f for f in fire.findings if f.check is not None and f.check.id == "corbel"]
+    assert kiln.heat.fire is not None
+    c = firebox_corbel(kiln, kiln.heat.fire.fireboxes[0])
+    assert c is not None
+    _, findings = corbel_working(c)
+    failed = [f for f in findings if f.check is not None and f.check.id == "corbel"]
     assert failed
     assert failed[0].level in ("warning", "error")
 
 
 def test_a_wide_corbel_is_noted_past_rhodes() -> None:
-    fire = design_fire(_kiln(width="20 in", height="30 in"))
-    assert any("Rhodes finds corbels impractical" in f.message for f in fire.findings)
+    kiln = _kiln(width="20 in", height="30 in")
+    assert kiln.heat.fire is not None
+    c = firebox_corbel(kiln, kiln.heat.fire.fireboxes[0])
+    assert c is not None
+    _, findings = corbel_working(c)
+    assert any("Rhodes finds corbels impractical" in f.message for f in findings)
 
 
 def test_a_corbel_too_tall_for_its_firebox_is_drawn_flat_and_said() -> None:

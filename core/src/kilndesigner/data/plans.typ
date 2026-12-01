@@ -58,52 +58,9 @@
     #if f.reference != none [ #text(size: 8pt, fill: luma(110))[(#f.reference)] ]
 ]
 
-= Lining
-#table(
-  columns: (auto, 1fr, auto, auto, auto),
-  [Face], [Layers, hot face first], [Hot side], [Outside], [Heat loss],
-  ..d.faces.map(f => (
-    f.face,
-    f.layers.map(l => l.material + " " + l.thickness).join(", "),
-    f.layers.first().hot_side,
-    f.surface_temperature,
-    f.heat_loss,
-  )).flatten()
-)
-
 = Drawings
 #for v in d.views [
   #figure(image(v.file, height: 9.5cm), caption: v.title)
-]
-
-#if d.elements != none [
-  = Elements
-  #table(
-    columns: (auto, 1fr),
-    [Item], [Value],
-    ..d.elements.map(row => (row.at(0), row.at(1))).flatten()
-  )
-]
-
-#if d.gas != none [
-  = Burners, propane and chimney
-  #table(
-    columns: (auto, 1fr),
-    [Item], [Value],
-    ..d.gas.rows.map(row => (row.at(0), row.at(1))).flatten()
-  )
-  == Propane supply at #d.gas.supply_temperature
-  #table(
-    columns: (1fr, auto, auto),
-    [Supply], [Capacity], [Meets the design input?],
-    ..d.gas.supply.map(s => (s.case, s.capacity, if s.meets_demand [yes] else [*no*])).flatten()
-  )
-  == Other burner choices
-  #table(
-    columns: (1fr, auto, auto, auto, auto),
-    [Burner], [Count], [Pressure], [Each], [Cost],
-    ..d.gas.options.map(o => (o.model, str(o.count), o.pressure, o.each, "$" + str(calc.round(o.total_cost, digits: 2)))).flatten()
-  )
 ]
 
 = #d.frame.title

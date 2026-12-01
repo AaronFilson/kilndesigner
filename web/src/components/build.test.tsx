@@ -69,17 +69,6 @@ const report = {
   name: "Test kiln",
   engine_version: "0.1.0",
   chamber_volume: "7.0 ft³",
-  heat_loss: {
-    top_temperature: "2345 °F",
-    ambient: "70 °F",
-    total: "5.1 kW",
-    total_watts: 5100,
-    faces: [],
-    working: [],
-    findings: [],
-  },
-  electric: null,
-  gas: null,
   frame: { kind: "welded case", angle: null, rod: null, thrust: null, working: [], findings: [] },
   castables: [],
   masonry: null,
@@ -173,7 +162,7 @@ describe("BuildPanel", () => {
     expect(screen.getByRole("tab", { name: "Drawings" }).getAttribute("aria-selected")).toBe("true");
     fireEvent.click(screen.getByRole("tab", { name: "Report (1 warning)" }));
     const panel = screen.getByRole("tabpanel", { name: "Report (1 warning)" });
-    expect(within(panel).getByRole("heading", { name: "Heat loss" })).toBeTruthy();
+    expect(within(panel).getByRole("heading", { name: "Case" })).toBeTruthy();
     expect(screen.queryByRole("tab", { name: "Castables" })).toBeNull();
   });
 

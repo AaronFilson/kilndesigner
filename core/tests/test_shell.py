@@ -12,7 +12,6 @@ from kilndesigner.drawings import section_views
 from kilndesigner.frame import cold_thrust_factor, design_frame
 from kilndesigner.geometry import lining_parts, not_drawn, write_model
 from kilndesigner.hardware import build_hardware
-from kilndesigner.heatloss import heat_loss
 from kilndesigner.massing import cells, run_of
 from kilndesigner.report import design_report
 from kilndesigner.run_parts import run_layout
@@ -26,6 +25,7 @@ from kilndesigner.shell import (
     width_at,
     widths_of,
 )
+from kilndesigner.thermal_bridge import steady_heat_loss
 from kilndesigner.units import si
 
 OLSEN = Path(__file__).parents[2] / "examples" / "olsen"
@@ -58,7 +58,7 @@ def test_the_back_wall_takes_its_own_layers() -> None:
     thick = parse_design(
         _edit("kato-coal", ('thickness: 10 in # "10"" by', "thickness: 18 in # by"))
     )
-    assert heat_loss(kato).total_watts > heat_loss(thick).total_watts
+    assert steady_heat_loss(kato).total_watts > steady_heat_loss(thick).total_watts
 
 
 # --- No door ----------------------------------------------------------------------------------
@@ -68,7 +68,7 @@ def test_a_kiln_set_over_its_walls_has_no_door() -> None:
     singh = parse_design(_text("singh-lowfire"))
     assert singh.door_wall is None
     assert singh.door_kind is None
-    hw = build_hardware(singh, design_frame(singh), None, None)
+    hw = build_hardware(singh, design_frame(singh))
     assert any("has no door" in f.message for f in hw.findings)
     assert not any(p.face == "front" and "door" in p.name for p in lining_parts(singh))
 
@@ -119,7 +119,7 @@ def test_a_hung_door_in_part_of_a_wall_weighs_the_opening() -> None:
     assert area == pytest.approx(600 / 144)
     density = parse_quantity(resolve_material(kato, kato.lining.walls[0].material).density)
     assert weight == pytest.approx(si(density, "lb/ft**3") * 18 / 12 * 600 / 144)
-    hw = build_hardware(kato, design_frame(kato), None, None)
+    hw = build_hardware(kato, design_frame(kato))
     assert any("hung on its own frame" in f.message for f in hw.findings)
 
 
@@ -152,12 +152,12 @@ def test_each_chamber_loses_heat_at_its_own_cone() -> None:
     hot = parse_design(
         _edit("suzuki-kyoto", ('  chamber_cones: ["10", "10", "9", "9", "9", "9", "1"]', ""))
     )
-    each, top = heat_loss(suzuki), heat_loss(hot)
+    each, top = steady_heat_loss(suzuki), steady_heat_loss(hot)
     assert each.total_watts < top.total_watts
     step = next(s for s in each.working if s.name.startswith("Heat loss, each chamber"))
     assert len(step.inputs) == 7
     # Each chamber the same size: the loss is the mean of the run's at each temperature
-    ones = [heat_loss(hot, inside=si_k(t)).total_watts for t in temps]
+    ones = [steady_heat_loss(hot, inside=si_k(t)).total_watts for t in temps]
     assert each.total_watts == pytest.approx(sum(ones) / 7)
     # None takes the firing's top
     some = parse_design(

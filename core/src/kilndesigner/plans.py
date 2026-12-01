@@ -101,75 +101,16 @@ def plan_data(kiln: Kiln, report: Report, masonry: MasonryPlan, bom: Bom) -> dic
     us = kiln.units == "us"
     summary = [
         ["Chamber volume", report.chamber_volume],
-        ["Top temperature", report.heat_loss.top_temperature],
-        ["Air around the kiln", report.heat_loss.ambient],
-        ["Heat loss at top temperature", report.heat_loss.total],
+        ["Materials (priced items)", bom.total_text()],
     ]
-    elements: list[list[str]] | None = None
-    if report.electric is not None:
-        e = report.electric
-        summary += [
-            ["Supply", e.supply],
-            ["Installed power", f"{e.installed_power} ({e.power_per_volume})"],
-            ["Line current", e.line_current],
-        ]
-        if e.elements is not None:
-            el = e.elements
-            elements = [
-                ["Alloy", e.alloy],
-                ["Elements", f"{el.count}, wired as {el.wiring}"],
-                ["Wire", f"{el.gauge} ({el.wire_diameter})"],
-                ["Wire length, each", el.length_each],
-                ["Resistance, each", f"{el.cold_resistance_each} cold, "
-                 f"{el.hot_resistance_each} hot"],
-                ["Power and current, each", f"{el.power_each}, {el.current_each}"],
-                ["Surface load", el.surface_load],
-                ["Coil", f"{el.turns_each} turns, {el.coil_outside_diameter} outside diameter"],
-                ["Coil length", f"{el.close_wound_length_each} close-wound, "
-                 f"stretched to {el.stretched_length_each}"],
-                ["Pitch", el.pitch],
-                ["Grooves", f"{el.groove_rows} rows, evenly spaced up the walls"],
-                ["Wire, total", el.wire_mass_total],
-            ]  # fmt: skip
-    summary.append(["Materials (priced items)", bom.total_text()])
     findings: list[Finding] = report.findings
-    working = [{"title": "Heat loss", "steps": _steps(report.heat_loss.working)}]
-    if report.electric is not None:
-        working.append({"title": "Elements and circuit", "steps": _steps(report.electric.working)})
-    gas: dict[str, Any] | None = None
-    if report.gas is not None:
-        g = report.gas
-        working.append({"title": "Burners, propane and chimney", "steps": _steps(g.working)})
-        rows = [
-            ["Construction (Ward's classes)", g.construction],
-            ["Chamber volume, Ward's way", g.ward_volume],
-            ["Burner input, Ward's range", g.demand_range],
-            ["Design burner input", g.design_input],
-            [f"{g.fuel.capitalize()} at full fire", g.propane_at_full_fire],
-        ]
-        if g.burners is not None:
-            b = g.burners
-            rows.append(["Burners", f"{b.count} × {b.model} at {b.pressure} ({b.each} each)"])
-        rows += [["Exit flue area", g.flue_area]]
-        if g.chimney_height is not None:
-            rows.append(["Chimney height", g.chimney_height])
-        rows += [["Draft", line] for line in g.draft]
-        if g.tank_suggestion is not None:
-            rows.append(["A tank that would keep up", g.tank_suggestion])
-        gas = {
-            "rows": rows,
-            "supply_temperature": g.supply_temperature,
-            "supply": [s.model_dump(mode="json") for s in g.supply],
-            "options": [o.model_dump(mode="json") for o in g.burner_options],
-        }
-        summary.append(["Burner input", g.design_input])
     f = report.frame
     frame: dict[str, Any] = {
         "title": "Case" if f.kind == "welded case" else "Steel frame",
         "rows": [[m.part, m.steel, str(m.count), f"{m.length_in:.1f} in"] for m in f.members],
         "thrust": f.thrust,
     }
-    working.append({"title": frame["title"], "steps": _steps(f.working)})
+    working = [{"title": frame["title"], "steps": _steps(f.working)}]
     castables = [
         {
             "name": c.mix.name,
@@ -207,9 +148,6 @@ def plan_data(kiln: Kiln, report: Report, masonry: MasonryPlan, bom: Bom) -> dic
         "summary": summary,
         "findings": [_finding(f) for f in findings],
         "checks": [_check(f.check) for f in findings if f.check is not None],
-        "faces": [f.model_dump(mode="json") for f in report.heat_loss.faces],
-        "elements": elements,
-        "gas": gas,
         "cut_list": [c.model_dump(mode="json") for c in masonry.result.cut_list],
         "bom": {
             "lines": [
@@ -234,18 +172,12 @@ def build_plans(
     from kilndesigner.hardware import build_hardware, floor_and_roof_holes
 
     holes = (
-        floor_and_roof_holes(build_hardware(kiln, report.frame, report.gas, report.fire))
-        if not_drawn(kiln) is None
-        else []
+        floor_and_roof_holes(build_hardware(kiln, report.frame)) if not_drawn(kiln) is None else []
     )
     masonry = plan_masonry(kiln, holes)
-    bom = report.bom or bill_of_materials(kiln, masonry.result, report.electric)
+    bom = report.bom or bill_of_materials(kiln, masonry.result, report.frame)
     data = plan_data(kiln, report, masonry, bom)
-    rows, coil = 0, 0.0
-    if report.electric is not None and report.electric.elements is not None:
-        rows = report.electric.elements.groove_rows
-        coil = report.electric.elements.coil_outside_diameter_mm
-    views = section_views(kiln, rows, coil)
+    views = section_views(kiln)
     drawings: list[Drawing] = []
     with tempfile.TemporaryDirectory(prefix="kilndesigner-") as tmp:
         root = Path(tmp)

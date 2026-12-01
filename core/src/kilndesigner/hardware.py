@@ -22,17 +22,15 @@ from kilndesigner.frame import CASE_T, NO_FRAME, FrameDesign, outside, skewback_
 from kilndesigner.hardware_checks import (
     OLSEN_PORT,
     DoorLayer,
-    FlueNeed,
     Spot,
     burner_in_port,
     door_lining,
-    flue_area,
     port_fits,
     unsized_burner_port,
 )
 from kilndesigner.model import CatenaryArch, Dome, Kiln, Port, SprungArch, SpyHoles, WallFace
-from kilndesigner.shape import Arch, chamber_shape
-from kilndesigner.sizing import FLUE_SOURCE, SLIGHTLY_UNDER, FireDesign, GasDesign
+from kilndesigner.shape import Arch
+from kilndesigner.sizing import named_model
 from kilndesigner.thermal_bridge import BURNER_PORTS
 from kilndesigner.units import Q_, parse_quantity, si
 from kilndesigner.v2.heat.constants import kiln_top_in
@@ -308,20 +306,16 @@ def floor_and_roof_holes(hw: Hardware) -> list[Hole]:
     ]
 
 
-def build_hardware(
-    kiln: Kiln, frame: FrameDesign, gas: GasDesign | None, fire: FireDesign | None = None
-) -> Hardware:
+def build_hardware(kiln: Kiln, frame: FrameDesign) -> Hardware:
     hw = Hardware()
     f = Faces(kiln)
     _frame(kiln, frame, f, hw)
     _door_or_car(kiln, frame, f, hw)
-    if gas is not None:
-        _burners(kiln, gas, f, hw)
-    # With gas and a fire, the chimney must draw the fire (Olsen p.79), so it is the fire's
-    chimney = fire if fire is not None else gas
-    if chimney is not None:
-        _flue_and_chimney(kiln, chimney, f, hw)
-    _spy_holes(kiln, f, hw, electric=gas is None and fire is None)
+    if kiln.heat.gas is not None:
+        _burners(kiln, f, hw)
+    if kiln.heat.gas is not None or kiln.heat.fire is not None:
+        _flue_and_chimney(kiln, f, hw)
+    _spy_holes(kiln, f, hw, electric=kiln.heat.gas is None and kiln.heat.fire is None)
     _placed_holes(kiln, f, hw)
     from kilndesigner.openings import cut_openings
 
@@ -846,31 +840,31 @@ def _check_burner_port(
         )
 
 
-def _burners(kiln: Kiln, gas: GasDesign, f: Faces, hw: Hardware) -> None:
-    b = gas.burners
+def _burners(kiln: Kiln, f: Faces, hw: Hardware) -> None:
     if kiln.heat.gas is None:
         return
     asked = kiln.heat.gas.burners
-    if b is None and asked.rating is None:
-        return
-    count = b.count if b is not None else asked.wanted or 0
-    name = b.model if b is not None else "burner"
-    model = name.removeprefix("Ward ")
-    detail = (
-        f"{model} at {b.pressure}, {b.each}"
-        if b is not None
-        else f"rated {show(asked.rating, 'BTU/hr')} each"
-        if asked.rating is not None
-        else model
+    count = (
+        asked.wanted
+        if asked.wanted is not None
+        else len(asked.places)
+        if asked.places is not None
+        else max(len(asked.spread_over), 1)
     )
-    spec = PORTS.get(name)
-    body = spec[1] if spec is not None else None
-    if asked.port is not None:
-        pw, ph = asked.port.size_in()
-        shape = "round" if asked.port.round else "rect"
-        why = f"{pw:g} in round, as given" if shape == "round" else f"{pw:g} × {ph:g} in, as given"
-        _check_burner_port(model, asked.port, body, hw, spec[2] if spec is not None else "")
-    elif spec is None and b is None:
+    if asked.model is not None:
+        name = named_model(asked.type, asked.model) or asked.model
+        spec = PORTS.get(name)
+        model = name.removeprefix("Ward ")
+        detail = (
+            f"{model}, rated {show(asked.rating, 'BTU/hr')} each"
+            if asked.rating is not None
+            else model
+        )
+    elif asked.port is not None:
+        name = "burner"
+        spec = None
+        detail = f"rated {show(asked.rating, 'BTU/hr')} each" if asked.rating is not None else name
+    elif asked.rating is not None:
         hw.findings.append(
             Finding(
                 level="info",
@@ -882,6 +876,21 @@ def _burners(kiln: Kiln, gas: GasDesign, f: Faces, hw: Hardware) -> None:
             )
         )
         return
+    elif asked.type == "power":
+        name = "power"
+        spec = None
+        detail = "power burner"
+    else:
+        name = "Ransome B3"
+        spec = PORTS[name]
+        detail = "burner port"
+    model = name.removeprefix("Ward ")
+    body = spec[1] if spec is not None else None
+    if asked.port is not None:
+        pw, ph = asked.port.size_in()
+        shape = "round" if asked.port.round else "rect"
+        why = f"{pw:g} in round, as given" if shape == "round" else f"{pw:g} × {ph:g} in, as given"
+        _check_burner_port(model, asked.port, body, hw, spec[2] if spec is not None else "")
     elif spec is None:
         hw.findings.append(
             Finding.failed(
@@ -1044,61 +1053,22 @@ def _floor_burners(
     )
 
 
-def _check_flue(kiln: Kiln, gas: GasDesign, port: Port | None, hw: Hardware) -> None:
-    """A flue the design sizes (one port, or the exit flues added up), against the smallest of
-    Olsen's three starting sizes."""
-    draft = kiln.draft
-    assert draft is not None
-    given = draft.exit_area_in2()
-    assert given is not None
-    exits = (
-        [(h.wanted, h.area_in2(), f"exit flues in the {h.through}") for h in draft.exits]
-        if draft.exits is not None
-        else None
-    )
-    w, h = port.size_in() if port is not None else (0.0, 0.0)
-    volume = si(Q_(chamber_shape(kiln).volume, "m**3"), "ft**3")
-    need = FlueNeed(gas.inlet_area_in2, volume, gas.full_fire_btu_hr, FLUE_SOURCE)
-    sheet = flue_area(need, w, h, port is not None and port.round, SLIGHTLY_UNDER, exits)
-    sheet.agrees("A_p", Q_(given, "in**2"))
-    if (check := sheet.check()).status != "pass":
-        least = min(
-            [2.5 * volume, gas.full_fire_btu_hr / 7000]
-            + ([gas.inlet_area_in2] if gas.inlet_area_in2 is not None else [])
-        )
-        hw.findings.append(
-            Finding.failed(
-                check,
-                message=(
-                    f"The {'exit flues together are' if exits else 'flue port is'} {given:.0f} "
-                    f"in², under even the smallest of Olsen's three "
-                    f"starting sizes ({least:.0f} in²): the gases may back up, out of the spy "
-                    "holes and burner ports. Build it larger and brick it down to tune."
-                ),
-            )
-        )
-
-
-def _flue_and_chimney(kiln: Kiln, gas: GasDesign | FireDesign, f: Faces, hw: Hardware) -> None:
-    area = gas.flue_area_in2
+def _flue_and_chimney(kiln: Kiln, f: Faces, hw: Hardware) -> None:
     draft = kiln.draft
     port = draft.flue_port if draft is not None else None
     exits = draft is not None and draft.exits is not None
-    if exits:
-        assert draft is not None
-        area = draft.exit_area_in2() or area
-    if (port is not None or exits) and isinstance(gas, GasDesign):
-        _check_flue(kiln, gas, port, hw)
     if draft is not None and draft.chimney_through == "crown":
         from kilndesigner.openings import crown_chimney
 
-        crown_chimney(kiln, gas, f, hw, area)
+        crown_chimney(kiln, f, hw)
         return
     if exits and (draft is None or draft.type == "up"):
         return  # the exit flues are cut as the design places them (openings.cut_openings)
     if draft is None or draft.type == "up":
+        if port is None:
+            return
         # A flue port in the roof's centre (Pitelka's updrafts [S11]); no chimney is drawn.
-        sx, sy = port.size_in() if port is not None else (math.sqrt(area), math.sqrt(area))
+        sx, sy = port.size_in()
         roof_top = 1e4
         box = _mm(
             (
@@ -1106,33 +1076,32 @@ def _flue_and_chimney(kiln: Kiln, gas: GasDesign | FireDesign, f: Faces, hw: Har
                 (sx / 2, sy / 2, roof_top),
             )
         )
-        hw.openings.append(
-            Opening("port/flue", "Flue port", box, 2 if port is not None and port.round else None)
-        )
+        hw.openings.append(Opening("port/flue", "Flue port", box, 2 if port.round else None))
         return
     face = draft.flue_wall
-    if port is not None:
+    if not exits and port is not None:
         fw, fh = port.size_in()
-    else:
-        span = f.inside[face]
-        courses = 3
-        while area / (courses * COURSE) > span - 2 and courses < 8:
-            courses += 1
-        fh = courses * COURSE
-        # Whole half-bricks across, built big and bricked down to tune (Olsen p.81, Principle 9)
-        fw = min(HALF_BRICK * math.ceil(area / fh / HALF_BRICK - 1e-9), span - 2)
-    offset = si(draft.flue_across, "in") if draft.flue_across is not None else 0.0
-    if not exits:
-        flue = PortSpot(
-            "port/flue", "Flue port", "flue", face, offset, fh / 2, fw, fh,
-            port is not None and port.round,
-        )  # fmt: skip
+        offset = si(draft.flue_across, "in") if draft.flue_across is not None else 0.0
+        flue = PortSpot("port/flue", "Flue port", "flue", face, offset, fh / 2, fw, fh, port.round)
         if not f.place(kiln, hw, flue):
             return
-    if gas.chimney_height_in is None:
+    chim = draft.chimney
+    if chim is None or chim.inside is None:
         return
+    height_in = si(chim.height, "in")
+    built = chim.inside
+    if built.diameter is not None:
+        across = along = si(built.diameter, "in")
+    else:
+        assert built.width is not None
+        assert built.depth is not None
+        across, along = si(built.width, "in"), si(built.depth, "in")
     if draft.connection is not None:  # the flue into the chimney, as built
         fw, fh = draft.connection.size_in()
+    elif port is not None:
+        fw, fh = port.size_in()
+    else:
+        fw, fh = across, along
     from kilndesigner.openings import chimney_centres
 
     centres = chimney_centres(kiln, f.inside[face])
@@ -1140,55 +1109,39 @@ def _flue_and_chimney(kiln: Kiln, gas: GasDesign | FireDesign, f: Faces, hw: Har
     for k, across_k in enumerate(centres, 1):
         tag = "" if len(centres) == 1 else f"-{k}"
         volume += _chimney(
-            kiln, gas, f, hw, (face, Faces.u_of(face, across_k)), (fw, fh), area, tag
-        )
+            kiln, f, hw, (face, Faces.u_of(face, across_k)), (fw, fh), (across, along),
+            height_in, tag,
+        )  # fmt: skip
     # Counted by volume, so it is a straight-run count; the brick allowance covers the cuts
     hw.chimney_bricks = allowance(kiln, "brick").buy(volume / math.prod(BRICK))
 
 
 def _chimney(
     kiln: Kiln,
-    gas: GasDesign | FireDesign,
     f: Faces,
     hw: Hardware,
     where: tuple[WallFace, float],
     flue: tuple[float, float],
-    area: float,
+    inside: tuple[float, float],
+    height_in: float,
     tag: str,
 ) -> float:
     """One chimney, its duct from the flue wall, its inlet and damper, centred at ``uc`` along
     the flue wall's face; the volume of its brick (in³)."""
     draft = kiln.draft
     assert draft is not None
-    assert gas.chimney_height_in is not None
     face, uc = where
     fw, fh = flue
+    across, along = inside
+    area = across * along
     n = draft.chimneys
 
     def at(u: tuple[float, float]) -> tuple[float, float]:
         return uc + u[0], uc + u[1]
 
-    # The chimney: inside at least the flue's area (Rhodes [S34]), whole half-bricks, hard brick
-    # 4½ in thick (Pitelka [S4]), its base `run_to_chimney` out from the flue wall; or as built.
-    built = draft.chimney.inside if draft.chimney is not None else None
-    if built is not None and built.diameter is not None:
-        across = along = si(built.diameter, "in")
-    elif built is not None:
-        assert built.width is not None
-        assert built.depth is not None
-        across, along = si(built.width, "in"), si(built.depth, "in")
-    else:
-        need = (gas.chimney_area_in2 if isinstance(gas, FireDesign) else area) / n
-        sizes = [4.5 * n for n in range(1, 2 + math.ceil(math.sqrt(need) / 4.5))]
-        a, b = min(
-            ((p, q) for p in sizes for q in sizes if p <= q <= 2 * p and p * q >= need),
-            key=lambda pq: (pq[0] * pq[1], pq[1]),
-        )
-        across, along = b, a  # across the flue wall, and outwards from it
     wall = 4.5
     run = si(draft.run_to_chimney, "in")
-    height = gas.chimney_height_in
-    z0, z1 = f.bottom, height
+    z0, z1 = f.bottom, height_in
     c0 = run  # the chimney's outside face nearest the kiln, w out from the flue wall
     walls = [
         ("near", at((-across / 2 - wall, across / 2 + wall)), (c0, c0 + wall)),
@@ -1206,15 +1159,15 @@ def _chimney(
         boxes.append(f.box(face, u, (z0, z1), w))
         volume += (u[1] - u[0]) * (z1 - z0) * (w[1] - w[0])
     title_size = f"{across:g} × {along:g} in inside"
-    share = f"its share of the flues' {area:.0f} in²" if n > 1 else f"flue's {area:.0f} in²"
+    share = f"its share of the section's {area:.0f} in²" if n > 1 else f"section {area:.0f} in²"
     hw.pieces.append(
         Piece(
             f"chimney/stack{tag}",
             "dense_firebrick",
             "Chimney" if n == 1 else f"Chimney {tag[1:]} of {n}",
-            f"{title_size}, {height / 12:.1f} ft above the chamber floor, one 4½ in layer of hard "
-            "brick laid in fireclay mortar (kiln-hardware.md §3.2 [S4]); inside at least the "
-            f"{share} (Rhodes, §3.1 [S34]). Height: {gas.chimney_height}.",
+            f"{title_size}, {height_in / 12:.1f} ft above the chamber floor, one 4½ in layer of "
+            f"hard brick laid in fireclay mortar (kiln-hardware.md §3.2 [S4]); {share}. "
+            f"Height: {height_in / 12:.1f} ft.",
             boxes=tuple(boxes),
             material=CHIMNEY_BRICK,
         )

@@ -18,7 +18,6 @@ import math
 from typing import TYPE_CHECKING
 
 from kilndesigner.model import Holes, Kiln
-from kilndesigner.sizing import FireDesign, GasDesign
 from kilndesigner.units import si
 from kilndesigner.v2.heat.constants import kiln_top_in
 from kilndesigner.working import Finding, Step
@@ -171,9 +170,7 @@ def chimney_centres(kiln: Kiln, inside: float) -> list[float]:
     return [-inside / 2 + (k + 0.5) * inside / n for k in range(n)]
 
 
-def crown_chimney(
-    kiln: Kiln, gas: GasDesign | FireDesign, f: Faces, hw: Hardware, area: float
-) -> None:
+def crown_chimney(kiln: Kiln, f: Faces, hw: Hardware) -> None:
     """A chimney rising through the roof's crown, in the middle of the chamber, as Kähler's salt
     kiln's (Olsen, The Kiln Book, 4th ed., Figs 5-17, 5-18): the flue is its inside, cut through
     the roof; its walls, one 4½ in layer of hard brick, stand on the roof's outside top."""
@@ -182,30 +179,28 @@ def crown_chimney(
 
     draft = kiln.draft
     assert draft is not None
-    built = draft.chimney.inside if draft.chimney is not None else None
-    if built is not None and built.diameter is not None:
+    chim = draft.chimney
+    if chim is None or chim.inside is None:
+        return
+    built = chim.inside
+    if built.diameter is not None:
         a = b = si(built.diameter, "in")
-    elif built is not None:
+    else:
         assert built.width is not None
         assert built.depth is not None
         a, b = si(built.width, "in"), si(built.depth, "in")
-    else:
-        need = gas.chimney_area_in2 if isinstance(gas, FireDesign) else area
-        side = 4.5 * math.ceil(math.sqrt(need) / 4.5 - 1e-9)
-        a = b = side
     h = si(kiln.chamber.height, "in")
     hw.openings.append(
         Opening(
             "port/flue",
             "Flue through the crown",
             ((-a / 2 * MM, -b / 2 * MM, (h - 1) * MM), (a / 2 * MM, b / 2 * MM, 1e4 * MM)),
-            2 if built is not None and built.diameter is not None else None,
+            2 if built.diameter is not None else None,
         )
     )
-    if gas.chimney_height_in is None:
-        return
+    height_in = si(chim.height, "in")
     wall = 4.5
-    z0, z1 = kiln_top_in(kiln), max(gas.chimney_height_in, kiln_top_in(kiln) + 1)
+    z0, z1 = kiln_top_in(kiln), max(height_in, kiln_top_in(kiln) + 1)
     outer = ((-a / 2 - wall, -b / 2 - wall), (a / 2 + wall, b / 2 + wall))
     rings = [
         ((outer[0][0], outer[0][1]), (outer[1][0], -b / 2)),  # front
@@ -223,8 +218,8 @@ def crown_chimney(
             "dense_firebrick",
             "Chimney through the crown",
             f"{a:g} × {b:g} in inside, rising through the crown to {z1 / 12:.1f} ft above the "
-            "chamber floor, one 4½ in layer of hard brick (kiln-hardware.md §3.2 [S4]). Height: "
-            f"{gas.chimney_height}.",
+            f"chamber floor, one 4½ in layer of hard brick (kiln-hardware.md §3.2 [S4]). Height: "
+            f"{height_in / 12:.1f} ft.",
             boxes=boxes,
             material=CHIMNEY_BRICK,
         )

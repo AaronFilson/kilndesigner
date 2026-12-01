@@ -58,6 +58,16 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 - **Strict Contract 3 (`pyproject.toml`):** tightened **`allow_indirect_imports = false`** across all **16** pure `v2` modules (`v2.{spec,report,errors,sources,hot}`, `v2.heat.{constants,setting,from_spec,stacked,firing,zone,draft}`, `v2.statics.{from_spec,arch,dome,types}`), leaving all 52 `examples/olsen/` reference tests intact.
 - **Verified metrics:** `scripts/run_local.py gate` **`5/5 PASS`** (`lint-imports` `4 kept, 0 broken`, **`0` ignored imports**); targeted 15-file core run **`286 passed`**; branch-coverage run **`140 passed`** (**`100%`** branch+statement coverage on `ingredients.py`, `catenary.py`, `v2/statics/{types,dome,dome_kiln}.py`, `v2/heat/draft_kiln.py`, and `v2/report.py`, **`99%`** across the 8 measured files); non-DB surface tests **`66 passed, 102 skipped, 2 deselected`**.
 
+### Phase C2-B Integration Updates (`v2-cutover-phase-c2b`, Retire Remaining `v1` Heat Physics)
+- **Deleted remaining `v1` heat-physics modules:** removed `core/src/kilndesigner/{heatloss,heatloss_checks,gas,gas_checks,electric,electric_checks,fire,fire_checks}.py`, `core/tests/test_{heatloss,gas,electric,fire}.py`, and `notebooks/validation/{chimney_draft,elements,propane_supply}.py` (switching `notebooks/validation/combustion.py` to `kilndesigner.sizing.gas_data`).
+- **Self-contained steady solve & slimmed CAD/plans pipeline:** migrated `thermal_bridge.py` (`steady_heat_loss`, `input_watts`) onto self-contained `thermal.wall`/`surface` steady solves (`< 1e-9` numerical equivalence across 65 `examples/`, `138 passed`); kept explicit user-entered burner/chimney CAD placement in `hardware.py` & `openings.py` directly from `kiln.heat`/`kiln.draft`; slimmed `sizing.py`, `hardware_checks.py`, `bom.py`, `report.py`, `geometry.py`, `plans.py`, `data/plans.typ`, and `compare.py`; and regenerated all 13 `core/tests/golden/*.report.json` snapshots (`-12,672` lines).
+- **Updated CLI, MCP, API, OpenAPI client, Web UI & contracts:** removed `heat_loss`/`electric`/`gas`/`fire` cards and summary lines from `cli/src/kilndesigner_cli/main.py`, `mcp-server/src/kilndesigner_mcp/server.py`, and `web/src/components/ReportView.tsx`; updated API/CLI/Web test suites; regenerated `packages/api-client/{openapi.json,src/schema.d.ts}`; and simplified `pyproject.toml` to **3 import-linter contracts (`3 kept, 0 broken`, `0` ignored imports)**.
+- **Verified metrics:**
+  - `core-v1` full shard: **`3,019 passed, 2 skipped`** (`0` failures) prior to adding 2 unit coverage tests in `test_openings.py` & `test_plans.py`, followed by **`scripts/run_local.py gate` (`5/5 PASS`)** (`ruff-check`, `ruff-format`, `lint-imports`, `ci-shards`, `pyright`).
+  - Non-DB surface suite (`api/tests`, `worker/tests`, `cli/tests`, `mcp-server/tests`): **`66 passed, 102 skipped, 2 deselected`** (`test_openapi.py` **`2 passed`**).
+  - Python branch+statement coverage: **`100%`** on `thermal_bridge.py`, `report.py`, `bom.py`, `compare.py`, `hardware_checks.py`, `openings.py`, `plans.py`, `sizing.py`, `cli/main.py`, and `mcp-server/server.py`; **`99%`** on `hardware.py` (`98%` across the 10 measured core files, `2,239` statements / `688` branches; **`100%`** across CLI + MCP, `508` statements / `118` branches).
+  - Web checks (`npm -w web run check && npm -w web run coverage`): **`0` TS errors**, **`15/15` Vitest files (`345/345` tests) passed**, **`99.49%` line coverage** (`ReportView.tsx` **`100%`**).
+
 ---
 
 ## What Has Already Cut Over (Waves 1–3)
@@ -75,12 +85,11 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 - **Concrete & test acceleration:** `thermal.concrete` (EN 1992-1-2:2004 §3.3.2 `concrete_cp`), `core/tests/v2/band_cache.py` SHA-256 disk cache, and `bands` pytest marker.
 
 ### 3. Decoupling Seam & Architectural Contracts
-- **`kilndesigner.thermal_bridge`:** exposes `BURNER_PORTS`, `OIL_BTU_PER_GAL`, `hot_face_temperature`, and `input_watts`; consumed by `firebox_parts.py`, `hardware.py`, and `movement.py` (alongside HWI Fig. 3.4 `fireclay_growth_in_per_ft`).
-- **4 import-linter contracts (`4 kept, 0 broken`, `0` ignored imports in `pyproject.toml`):**
+- **`kilndesigner.thermal_bridge`:** exposes `BURNER_PORTS`, `steady_heat_loss`, `hot_face_temperature`, `outside_face_temperature_k`, `top_temperature_quantity`, and `input_watts`; consumed by `firebox_parts.py`, `hardware.py`, `report.py`, and `movement.py` (alongside HWI Fig. 3.4 `fireclay_growth_in_per_ft`).
+- **3 import-linter contracts (`3 kept, 0 broken`, `0` ignored imports in `pyproject.toml`):**
   1. Engine never imports a surface (ADR 0002).
   2. `kilndesigner.design2` never imports engine (save `units`), surface, or DB modules (ADR 0018).
-  3. Pure `v2` runtime/adapter modules (`v2.{spec,report,errors,sources,hot}`, `v2.heat.{constants,setting,from_spec,stacked,firing,zone,draft}`, `v2.statics.{from_spec,arch,dome,types}`) never directly or transitively (`allow_indirect_imports = false`) import `model`, `designfile`, or `v1` physics modules (`heatloss`, `gas`, `electric`, `fire`, `frame`, `vault`, `band`).
-  4. Kept geometry/sizing/BOM/hardware/plan modules (`sizing`, `frame`, `bom`, `firing_holes`, `hardware`, `openings`, `plans`) never directly import `v1` heat-physics solvers.
+  3. Pure `v2` runtime/adapter modules (`v2.{spec,report,errors,sources,hot}`, `v2.heat.{constants,setting,from_spec,stacked,firing,zone,draft}`, `v2.statics.{from_spec,arch,dome,types}`) never directly or transitively (`allow_indirect_imports = false`) import `model`, `designfile`, or `v1` structural modules (`frame`, `vault`, `band`).
 
 ### 4. Surfaces Consuming `design2` & `v2.design_spec`
 - **CLI (`kilndesigner_cli`):** `v2-check` and `v2-design` (`cli/src/kilndesigner_cli/main.py`).
@@ -90,23 +99,21 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 
 ---
 
-## Remaining Cutover Checklist (Retiring `v1` Heat Physics & `examples/olsen/`)
+## Remaining Cutover Checklist (Expanding `design2` / `v2` Coverage & CAD Migration)
 
-To delete `heatloss`, `simulation`, `target`, `slow`, `fire`, `hybrid` (plus physics halves of `gas`/`electric`, `design2.translate`, and the `53` legacy files in `examples/olsen/`), the following concrete steps remain:
+All `v1` heat-physics solvers (`heatloss*`, `simulation`, `target`, `slow`, `fire*`, `gas*`, `electric*`, `hybrid`, `wood`) and `design2.translate` have now been deleted (`examples/olsen/` remains frozen as reference fixtures while `design2` coverage expands):
 
-- [x] **1. Decouple remaining kept `core/` modules from `v1` heat modules (except `report.py`):**
-  - `shell.py`, `castable.py`, `foundation.py`, `band.py`, `movement.py`, `firebox_parts.py`, and `frame.py` (`outside_face_temperature_k`, `top_temperature_quantity`) are now isolated behind `kilndesigner.thermal_bridge` (`100%` branch coverage); zero kept geometry/frame modules import `heatloss` directly.
-  - Migrated `firing_holes.py`, `openings.py`, `frame.py`, `bom.py`, and `hardware.py` off `kilndesigner.gas` / `kilndesigner.electric` / `kilndesigner.fire` via `v2.heat.constants.kiln_top_in` and `kilndesigner.sizing` (`100%`), and decoupled `plans.py` off `hybrid` via `kilndesigner.hybrid_types` (`100%`), enforced by Contract 4 (`4 kept, 0 broken`).
-  - Added `V2FiringPoint` / `V2FiringSummary` Parquet persistence (`write_v2_firing`, `read_v2_summary`, `read_v2_series`) in `results.py` alongside `v1` until Phase B cuts surfaces & worker off `v1` `report.py` / `simulation`.
-- [ ] **2. Cut remaining legacy surface entry points and worker over to `v2`** *(Phase B additive `schema: 2` parity + Phase C1 firing retirement complete; only `schema: 1` 3D CAD/plans/BOM `build` & `ReportView` endpoints remain until `heatloss`/`gas`/`electric`/`fire` move off v1)*:
-  - **CLI (`cli/src/kilndesigner_cli/main.py`):** ~~retire `simulate`, `slow`, `target`~~ **DONE in C1**; `compare`/`build` remain for `schema: 1` CAD/plans/BOM.
-  - **API & Worker (`api/src/kilndesigner_api/{routes,tasks}.py`, `worker/src/kilndesigner_worker/main.py`):** ~~retire `/simulations/*` v1 simulation & `/slow` routes~~ **DONE in C1** (all transient firing now runs `design2` + Engine v2); `run_build` & `/designs/*` keep `schema: 1` CAD/plans/BOM alongside `schema: 2` until Phase C2.
-  - **MCP (`mcp-server/src/kilndesigner_mcp/server.py`):** ~~retire `simulate_firing`~~ **DONE in C1**; `build_design`/`compare_designs` remain for `schema: 1` CAD/BOM until Phase C2.
-  - **Web UI:** ~~retire `FiringPanel.tsx`, `SlowFiringPanel.tsx`, `WallHeatmap.tsx`~~ **DONE in C1**; `DesignForm.tsx` & `ReportView.tsx` remain for `schema: 1` builds until Phase C2.
+- [x] **1. Decouple and retire remaining `v1` heat solvers:**
+  - `heatloss*`, `gas*`, `electric*`, and `fire*` deleted in Phase C2-B (`thermal_bridge.py` steady solve migrated onto `thermal.wall`/`surface` at `100%` branch coverage); `Report`, `plans.py`, `data/plans.typ`, `compare.py`, CLI, MCP, OpenAPI client, and Web `ReportView.tsx` now emit structural/BOM/CAD/castable results only.
+- [~] **2. Legacy `schema: 1` CAD / plans / BOM entry points:** *(Phase B additive `schema: 2` parity, Phase C1 firing retirement, and Phase C2-B heat-physics retirement complete; `schema: 1` remains strictly for 3D CAD, drawings, plans, and BOM.)*
+  - **CLI (`cli/src/kilndesigner_cli/main.py`):** `compare`/`build` remain for `schema: 1` CAD/plans/BOM alongside `v2-check`, `v2-design`, `v2-simulate`.
+  - **API & Worker (`api/src/kilndesigner_api/{routes,tasks}.py`, `worker/src/kilndesigner_worker/main.py`):** all transient firing runs `design2` + Engine v2; `run_build` & `/designs/*` retain `schema: 1` CAD/plans/BOM.
+  - **MCP (`mcp-server/src/kilndesigner_mcp/server.py`):** `build_design`/`compare_designs` remain for `schema: 1` CAD/BOM alongside `v2` tools.
+  - **Web UI:** `DesignForm.tsx` & `ReportView.tsx` show CAD/plans/BOM/castable results for `schema: 1` builds alongside `/v2`.
 - [~] **3. Isolate pure `v2/` runtime from transitional `model.py` adapters:** *(Hermetic runtime isolation complete in Phase C2-A under strict `allow_indirect_imports = false` for Contract 3; remaining `model.py` imports live strictly in explicit legacy adapter modules `v2/heat/{chamber,draft_kiln,kiln,paths}` and `v2/statics/{cross_vault,dome_kiln,frame,kiln,row,sail,section,spread}` supporting `core/tests/v2/` 52-kiln `model.Kiln` tests until remaining tests port to `KilnSpec`.)*
-- [ ] **4. Expand 52-kiln `from_spec` coverage & complete parity sign-off:**
-  - Resolve remaining `from_spec` `REFUSED` cases across the 52 reference kilns where `examples/design2/` facts and geometry already support modelling (without fabricating unprinted inputs), and sign off `v2` vs `v1` parity on all active user workflows.
-- [ ] **5. Delete `v1` heat physics, `design2.translate`, and `examples/olsen/`:**
-  - Migrate all remaining test/fixture dependencies off the `53` files in `examples/olsen/` onto `examples/design2/` (`85` files).
-  - ~~Remove `kilndesigner.design2.translate` (and the `ignore_imports` exception in Contract 2 of `pyproject.toml`)~~ **DONE in C1 (`0` ignored imports)**.
-  - ~~Delete `simulation.py`, `target.py`, `slow.py`, `hybrid.py`, `wood.py`~~ **DONE in C1**; remaining for Phase C2 once `build`/`Report` cut over: `heatloss.py`, `heatloss_checks.py`, `fire.py`, `fire_checks.py`, physics halves of `gas.py`/`electric.py` (`gas_checks.py`/`electric_checks.py`), and corresponding `core-v1` tests.
+- [ ] **4. Expand 52-kiln `from_spec` coverage & complete parity sign-off (Phase C3):**
+  - Resolve remaining `from_spec` `REFUSED` cases across the 52 reference kilns in `examples/design2/` where facts and geometry already support modelling (without fabricating unprinted inputs), while keeping `examples/olsen/` (`52` built kilns) intact as frozen reference fixtures.
+- [x] **5. Delete `v1` heat physics & `design2.translate`:**
+  - ~~Remove `kilndesigner.design2.translate` (and `Contract 2` exception)~~ **DONE in C1 (`0` ignored imports)**.
+  - ~~Delete `simulation.py`, `target.py`, `slow.py`, `hybrid.py`, `wood.py`~~ **DONE in C1**.
+  - ~~Delete `heatloss*`, `fire*`, `gas*`, `electric*` and obsolete tests/notebooks~~ **DONE in C2-B**.
