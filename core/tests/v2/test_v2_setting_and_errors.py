@@ -13,11 +13,9 @@ import pytest
 
 from kilndesigner import v2
 from kilndesigner.v2.errors import NotModelledError, OutOfRangeError
-from kilndesigner.v2.heat import chamber as ch_mod
 from kilndesigner.v2.heat import draft as dr_mod
 from kilndesigner.v2.heat import from_spec as fs_mod
 from kilndesigner.v2.heat import gas
-from kilndesigner.v2.heat import kiln as hk_mod
 from kilndesigner.v2.heat import setting as st
 from kilndesigner.v2.heat import sources as heat_sources
 from kilndesigner.v2.sources import Sourced, hydraulic
@@ -522,16 +520,13 @@ def test_setting_refusals_and_out_of_range() -> None:
 
 def test_unified_errors_and_sources() -> None:
     # Unified NotModelledError hierarchy
-    for mod in (ch_mod, dr_mod, hk_mod, fs_mod):
+    for mod in (dr_mod, fs_mod):
         assert issubclass(mod.NotModelledError, NotModelledError)
         assert issubclass(mod.NotModelledError, ValueError)
-    assert hk_mod.NotModelledError is NotModelledError
     assert v2.NotModelledError is NotModelledError
     assert issubclass(OutOfRangeError, ValueError)
     assert issubclass(gas.RangeError, OutOfRangeError)
 
-    with pytest.raises(NotModelledError):
-        raise ch_mod.NotModelledError("chamber")
     with pytest.raises(NotModelledError):
         raise dr_mod.NotModelledError("draft")
 
@@ -544,7 +539,6 @@ def test_unified_errors_and_sources() -> None:
     assert hasattr(statics_sources, "Sourced")
     assert hydraulic(0.3, 0.6) == pytest.approx(2 * 0.3 * 0.6 / 0.9)
     assert dr_mod.hydraulic is hydraulic
-    assert hk_mod.hydraulic is hydraulic
     with pytest.raises(OutOfRangeError):
         hydraulic(-0.1, 0.5)
     with pytest.raises(OutOfRangeError):

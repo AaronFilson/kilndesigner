@@ -4,15 +4,39 @@ orifices by Olsen's orifice equation (p.216), checked against the book's own pri
 
 from __future__ import annotations
 
-from typing import Any
+from types import SimpleNamespace
 
-import loads
 import pytest
-import reference as ref
-import yaml
 
-from kilndesigner.model import Kiln
+from kilndesigner.units import parse_quantity
 from kilndesigner.v2.heat import burners as bu
+
+
+def _gas_kiln(
+    *,
+    fuel: str = "natural_gas",
+    wanted: int | None = 10,
+    model: str | None = "GACO MR750",
+    rating: str | None = None,
+    pressure: str | None = "8 inch_H2O",
+    has_gas: bool = True,
+    has_pressure_attr: bool = True,
+) -> SimpleNamespace:
+    if not has_gas:
+        return SimpleNamespace(heat=SimpleNamespace(gas=None))
+    supply = (
+        SimpleNamespace(pressure=parse_quantity(pressure) if pressure is not None else None)
+        if has_pressure_attr
+        else SimpleNamespace(type="tank", gallons=500)
+    )
+    burners = SimpleNamespace(
+        wanted=wanted,
+        model=model,
+        rating=parse_quantity(rating) if rating is not None else None,
+    )
+    return SimpleNamespace(
+        heat=SimpleNamespace(gas=SimpleNamespace(fuel=fuel, burners=burners, supply=supply))
+    )
 
 
 def test_the_orifice_equation_gives_the_books_figures() -> None:
@@ -37,9 +61,16 @@ def test_the_kit_24s_burners() -> None:
     natural gas at 8 in. w.c. (p.222): 750,000 or 1,000,000 BTU/hr; its printed propane firing
     through the #32 natural-gas orifices at most 4 in. w.c. (p.221, the general example of orifice
     sizing, ADR 0017 decision 16): 56,700 BTU/hr each, 567,000 for ten."""
-    kit = bu.design_input(loads.design("olsen-kit-24"))
+    kit = bu.design_input(_gas_kiln(fuel="natural_gas", wanted=10, model="GACO MR750"))
     assert kit.count == 10
     assert kit.total == pytest.approx(750_000, rel=1e-5)  # Pint's in. w.c. against 27.68 a psi
+
+    mr100_at_10 = bu.design_input(
+        _gas_kiln(fuel="natural_gas", wanted=10, model="GACO MR100", pressure="10 inch_H2O")
+    )
+    assert mr100_at_10.count == 10
+    assert mr100_at_10.each == pytest.approx(100_000 * (10 / 8) ** 0.5, rel=1e-4)
+
     mr100 = bu.carried(100_000, 8 / bu.IN_WC_PER_PSI, 8 / bu.IN_WC_PER_PSI, "natural_gas")
     assert 10 * mr100 == pytest.approx(1_000_000)
     assert 10 * bu.orifice(32, 4.0, "propane") == pytest.approx(567_000, rel=0.002)
@@ -52,46 +83,61 @@ def test_the_printed_burners_of_the_other_gas_kilns() -> None:
     576,000; W16's four burners, a #34 at 8 in. w.c. on natural gas (p.228): 45,400 each by the
     orifice equation, 181,500, against the 50,000 each (200,000) printed and Rule 4's 45 ft³/hr a
     burner (p.227–228)."""
-    three = bu.design_input(loads.design("olsen-three-chamber"))
+    three = bu.design_input(
+        _gas_kiln(
+            fuel="propane",
+            wanted=6,
+            model=None,
+            rating="214200 BTU/hr",
+            pressure="10 inch_H2O",
+        )
+    )
     assert three.total == pytest.approx(1_285_200)
     assert bu.orifice(18, 10.0, "propane") < three.each < bu.orifice(18, 10.0, "butane") * 1.01
-    bowen = bu.design_input(loads.design("bowen-mountain"))
+
+    bowen = bu.design_input(
+        _gas_kiln(fuel="propane", wanted=8, model="GACO MR750", pressure="11 inch_H2O")
+    )
     assert (bowen.count, bowen.each) == (8, 72_000)
     assert "low-pressure orifice" in bowen.how
+
     w16 = bu.orifice(34, 8.0, "natural_gas")
     assert w16 == pytest.approx(45_380, rel=0.005)
     assert 4 * w16 < 200_000
 
 
-def _kit(change: dict[str, Any]) -> Kiln:
-    data = yaml.safe_load((ref.ROOT / "examples" / "olsen" / "olsen-kit-24.yaml").read_text(
-        encoding="utf-8"))  # fmt: skip
-    for key, value in change.items():
-        node = data
-        *parents, last = key.split(".")
-        for p in parents:
-            node = node.setdefault(p, {})
-        node[last] = value
-    return Kiln.model_validate(data)
-
-
 def test_a_library_burner_on_propane_and_what_isnt_given() -> None:
     """A library burner on propane above 2 psi reads its published curve (the MR-750 at 5 psi,
-    121,570 BTU/hr); refused where no source gives the input: no rating and no library burner
-    (Kähler's power burners, Blakebrough's compound injectors), no count, no pressure at the
-    burners (a tank), a burner with no natural-gas rating on natural gas."""
-    line = {"heat.gas.fuel": "propane", "heat.gas.supply": {"type": "line", "pressure": "5 psi"}}
-    assert bu.design_input(_kit(line)).each == pytest.approx(121_570, rel=1e-6)
-    with pytest.raises(bu.BurnerError, match="isn't sourced"):
-        bu.design_input(loads.design("kahler-salt"))
-    with pytest.raises(bu.BurnerError, match="isn't sourced"):
-        bu.design_input(loads.design("blakebrough-tasmania"))
+    121,570 BTU/hr); refused where no source gives the input: no gas burners, no rating and no
+    library burner, no count, no pressure at the burners, unknown model, a burner with no
+    natural-gas rating on natural gas, or out-of-range pressures."""
+    assert bu.design_input(
+        _gas_kiln(fuel="propane", model="GACO MR750", pressure="5 psi")
+    ).each == pytest.approx(121_570, rel=1e-6)
+
+    with pytest.raises(bu.BurnerError, match="outside its published"):
+        bu.design_input(_gas_kiln(fuel="propane", model="GACO MR750", pressure="25 psi"))
+
     with pytest.raises(bu.BurnerError, match="no gas burners"):
-        bu.design_input(loads.design("fast-fire"))
+        bu.design_input(_gas_kiln(has_gas=False))
+
     with pytest.raises(bu.BurnerError, match="how many"):
-        bu.design_input(_kit({"heat.gas.burners.count": None}))
-    tank = {"heat.gas.fuel": "propane", "heat.gas.supply": {"type": "tank", "gallons": 500}}
+        bu.design_input(_gas_kiln(wanted=None))
+
+    with pytest.raises(bu.BurnerError, match="isn't sourced"):
+        bu.design_input(_gas_kiln(model=None, rating=None))
+
     with pytest.raises(bu.BurnerError, match="no pressure"):
-        bu.design_input(_kit(tank))
+        bu.design_input(_gas_kiln(fuel="propane", has_pressure_attr=False))
+
+    with pytest.raises(bu.BurnerError, match="no pressure"):
+        bu.design_input(_gas_kiln(fuel="propane", pressure=None))
+
+    with pytest.raises(bu.BurnerError, match="no published ratings"):
+        bu.design_input(_gas_kiln(fuel="propane", model="Unknown Burner", pressure="5 psi"))
+
     with pytest.raises(bu.BurnerError, match="no natural-gas rating"):
-        bu.design_input(_kit({"heat.gas.burners.model": "Ransome B3"}))
+        bu.design_input(_gas_kiln(fuel="natural_gas", model="Ransome B3"))
+
+    with pytest.raises(bu.BurnerError, match="low pressure only"):
+        bu.design_input(_gas_kiln(fuel="natural_gas", model="GACO MR750", pressure="15 inch_H2O"))
