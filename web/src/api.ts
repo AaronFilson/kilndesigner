@@ -2,9 +2,18 @@
 import {
   createClient,
   type Build,
+  type Design,
   type Problem,
   type Schemas,
   type Simulation,
+  type V2CatalogDetail,
+  type V2CatalogEntry,
+  type V2CheckResponse,
+  type V2ExampleDetail,
+  type V2ExampleSummary,
+  type V2FiringPoint,
+  type V2FiringSummary,
+  type V2GeometryPreview,
 } from "@kilndesigner/api-client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -241,16 +250,81 @@ export interface V2Report {
   steps: V2Step[];
 }
 
-export type V2ExampleSummary = Schemas["V2ExampleSummary"];
-export type V2ExampleDetail = Schemas["V2ExampleDetail"];
-export type V2CheckResponse = Schemas["V2CheckResponse"];
-export type V2FiringSummary = Schemas["V2FiringSummary"];
-export type V2FiringPoint = Schemas["V2FiringPoint"];
+export type {
+  V2CatalogDetail,
+  V2CatalogEntry,
+  V2CheckResponse,
+  V2ExampleDetail,
+  V2ExampleSummary,
+  V2FiringPoint,
+  V2FiringSummary,
+  V2GeometryPreview,
+};
 export type V2DesignInput = { source: string } | { document: Record<string, unknown> };
 export type V2DesignRequestInput = V2DesignInput & {
   run_firing?: boolean;
   firing_limit_s?: number | null;
 };
+
+/** Fetch a single saved design by ID (used when duplicating or inspecting versions). */
+export async function fetchDesign(id: string): Promise<Design> {
+  const { data, error, response } = await api.GET("/api/designs/{design_id}", {
+    params: { path: { design_id: id } },
+  });
+  return data ?? fail(response, error);
+}
+
+/** Trigger a client-side file download for YAML or v2 report JSON exports. */
+export function downloadTextFile(
+  filename: string,
+  content: string,
+  mimeType = "text/plain;charset=utf-8",
+): void {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Unified catalog across all reference kilns, templates, and user examples. */
+export function useV2Catalog() {
+  return useQuery({
+    queryKey: ["v2", "catalog"],
+    staleTime: Infinity,
+    queryFn: async (): Promise<V2CatalogEntry[]> => {
+      const { data, error, response } = await api.GET("/api/v2/catalog");
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** Fetch one catalog item with its YAML source from ``examples/design2/``. */
+export async function fetchV2CatalogItem(itemId: string): Promise<V2CatalogDetail> {
+  const { data, error, response } = await api.GET("/api/v2/catalog/{item_id}", {
+    params: { path: { item_id: itemId } },
+  });
+  return data ?? fail(response, error);
+}
+
+/** Compute 2D plan and cross-section geometry preview from a schema-2 design. */
+export async function fetchV2Geometry(input: V2DesignInput): Promise<V2GeometryPreview> {
+  const { data, error, response } = await api.POST("/api/v2/geometry", { body: input });
+  return data ?? fail(response, error);
+}
+
+/** Live query for 2D plan & section geometry preview from YAML source. */
+export function useV2Geometry(source: string | null | undefined, enabled = true) {
+  const trimmed = source?.trim() ?? "";
+  return useQuery({
+    queryKey: ["v2", "geometry", source],
+    enabled: enabled && trimmed.length > 0,
+    retry: false,
+    queryFn: async (): Promise<V2GeometryPreview> => fetchV2Geometry({ source: source ?? "" }),
+  });
+}
 
 /** User-mode kiln templates in ``examples/design2/`` (template-*.yaml). */
 export function useV2Templates() {
@@ -279,13 +353,18 @@ export function hasV2Report(build: Build | null | undefined): boolean {
 
 /** Load the saved ``v2-report.json`` for a completed schema-2 build. */
 export function useV2BuildReport(build: Build | null | undefined) {
+  return useV2BuildReportByKey(build?.key, hasV2Report(build));
+}
+
+/** Load the saved ``v2-report.json`` directly by build key. */
+export function useV2BuildReportByKey(key: string | null | undefined, enabled = true) {
   return useQuery({
-    queryKey: ["v2", "build-report", build?.key],
-    enabled: hasV2Report(build),
+    queryKey: ["v2", "build-report", key],
+    enabled: enabled && Boolean(key),
     staleTime: Infinity,
     queryFn: async (): Promise<V2Report> => {
       const { data, error, response } = await api.GET("/api/builds/{key}/v2-report", {
-        params: { path: { key: build?.key ?? "" } },
+        params: { path: { key: key ?? "" } },
       });
       return data ? (data as unknown as V2Report) : fail(response, error);
     },

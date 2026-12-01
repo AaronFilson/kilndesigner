@@ -113,7 +113,9 @@ function resolveSectionBounds(preview: V2GeometryPreview): SectionBounds2D {
       maxZ = Math.max(maxZ, r.z_crown + r.thickness_m);
     }
   }
-  for (const fb of preview.fireboxes) include(fb.x_min, fb.x_max, fb.z_floor, fb.z_top ?? 0.3);
+  for (const fb of preview.fireboxes) {
+    include(fb.x_min, fb.x_max, fb.z_floor ?? 0, fb.z_top ?? 0.3);
+  }
   for (const bw of preview.bag_walls) include(bw.x_min, bw.x_max, bw.z_foot ?? 0, bw.z_top ?? 0.5);
   for (const ch of preview.chimneys) {
     const xc = ch.x_centre ?? 0;
@@ -502,6 +504,7 @@ export function KilnDrawing2D({
                 );
               })}
               {preview.fireboxes.map((fb) => {
+                const zFloor = fb.z_floor ?? 0;
                 const zTop = fb.z_top ?? 0.3;
                 return (
                   <rect
@@ -509,7 +512,7 @@ export function KilnDrawing2D({
                     x={sec.px(fb.x_min)}
                     y={sec.pv(zTop)}
                     width={Math.max((fb.x_max - fb.x_min) * sec.scale, 2)}
-                    height={Math.max((zTop - fb.z_floor) * sec.scale, 2)}
+                    height={Math.max((zTop - zFloor) * sec.scale, 2)}
                     fill="#d96b27"
                     fillOpacity={0.22}
                     stroke="#b44323"
