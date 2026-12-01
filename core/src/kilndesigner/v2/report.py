@@ -225,10 +225,14 @@ def heat_report_from_spec(spec: KilnSpec, *, wood: Any = None) -> V2HeatReport:
         numbers["target_temperature"] = target_k
         units["target_temperature"] = "K"
 
-    duration = firing_time_from_spec(spec)
-    if duration is not None:
-        numbers["firing_time"] = duration
-        units["firing_time"] = "s"
+    try:
+        duration = firing_time_from_spec(spec)
+    except NotModelledError as exc:
+        missing.append(MissingField(path="heat.firing_time", reason=str(exc)))
+    else:
+        if duration is not None:
+            numbers["firing_time"] = duration
+            units["firing_time"] = "s"
 
     try:
         draft_in = draft_inputs_from_spec(spec)

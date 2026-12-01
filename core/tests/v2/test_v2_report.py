@@ -762,3 +762,28 @@ def test_design_spec_forwards_wood_and_material_map() -> None:
     assert mapped.statics.all_stand is True
     assert mapped.heat is not None
     assert not any(m.path == "heat.fuel" for m in mapped.heat.missing)
+
+
+def test_heat_report_from_spec_unbounded_firing_time_partial() -> None:
+    for kid in ("kato-coal.yaml", "template-coal.yaml"):
+        spec = load_spec(DESIGN2_DIR / kid)
+        report = heat_report_from_spec(spec)
+        assert report.completed is None
+        assert report.numbers["volume"] > 1.0
+        assert report.numbers["floor_area"] > 1.0
+        assert report.numbers["target_temperature"] > 1400.0
+        assert report.numbers["draft_elements"] >= 1.0
+        assert report.bands["setting_mass"].lo < report.bands["setting_mass"].hi
+        assert "firing_time" not in report.numbers
+        assert any(m.path == "heat.firing_time" and "unbounded" in m.reason for m in report.missing)
+
+    base = _synthetic_vaulted_spec(gas=True, firing_time_s=1200.0)
+    assert base.firing is not None
+    unbounded_time = replace(base, firing=replace(base.firing, time=Band(10_000.0, math.inf)))
+    partial = heat_report_from_spec(unbounded_time)
+    assert partial.completed is None
+    assert partial.numbers["rated_fuel_flow"] > 0.0
+    assert partial.numbers["volume"] > 0.1
+    assert partial.numbers["target_temperature"] > 1400.0
+    assert "firing_time" not in partial.numbers
+    assert {m.path for m in partial.missing} == {"heat.firing_time", "heat.draft"}

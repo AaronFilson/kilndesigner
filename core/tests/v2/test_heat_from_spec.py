@@ -62,7 +62,9 @@ from kilndesigner.v2.spec import (
     MemberSpec,
     OilDripSpec,
     OpeningSpec,
+    OutlineSegmentSpec,
     RoofSpec,
+    RoofStationSpec,
     ShellSpec,
     SiteSpec,
     SpringingSpec,
@@ -447,8 +449,13 @@ def test_kitade_tamba_anagama_hollyweird_and_church() -> None:
     assert shell_emissivity_from_spec(church, "vault-anagama") == pytest.approx(0.95)
     assert shell_emissivity_from_spec(church) == pytest.approx(0.95)
     assert ground_from_spec(church).radius > 1.0
+    church_geom = geometry_summary_from_spec(church)
+    assert church_geom.roof_form == "crossing"
+    assert church_geom.floor_area > 4.0
+    assert church_geom.volume > 5.0
+    assert church_geom.roof_rise > 0.0
     with pytest.raises(HeatNotModelledError, match="crossing"):
-        geometry_summary_from_spec(church)
+        cavity_from_spec(church)
 
 
 # --- 4. Comprehensive unit & branch coverage tests on synthetic KilnSpecs ----------------------
@@ -3508,9 +3515,10 @@ def test_c3_burner_port_aggregation_and_gas_override() -> None:
             assert els[1].length == pytest.approx(
                 {"point": 4.75 * IN, "lo": 4.5 * IN, "hi": 5.0 * IN}[end]
             )
-        # draft_path_from_spec advances past intakes and stops honestly at unbounded exit.count
-        with pytest.raises(HeatNotModelledError, match=r"exits?\.count: unbounded band"):
-            draft_path_from_spec(sp)
+        # draft_path_from_spec resolves total_area exit cleanly and draws positive buoyancy
+        p_kit = draft_path_from_spec(sp)
+        prod_kit = gas.products(gas.propane(), 1.1, fs.DEFAULT_AMBIENT_K)
+        assert dr.draw(p_kit, {"chamber": 1350.0}, prod_kit).air > 0.0
 
     # 2. End-to-end draft_path_from_spec when exit count is bounded (olsen-kit-100 with 2 exits)
     o100 = load_spec(DEFAULT_DESIGN2_DIR / "olsen-kit-100.yaml")
@@ -3663,4 +3671,463 @@ def test_c3_burner_port_aggregation_and_gas_override() -> None:
                 climb=_exact(0.2),
                 chambers=(replace(sp_single.chambers[0], length=None),),
             )
+        )
+
+
+def _line_seg(name: str, x0: float, y0: float, x1: float, y1: float) -> OutlineSegmentSpec:
+    return OutlineSegmentSpec(
+        name, "line", _exact(x0), _exact(y0), None, _exact(x1), _exact(y1), None, None, None
+    )
+
+
+def test_d1_geometry_summary_parity_and_branches() -> None:
+    # 1. Real reference kilns: church-skaelskor, la-borne, kannofen, fujiwara-bizen succeed;
+    #    conrad-teardrop still refuses honestly.
+    for kid in ("church-skaelskor.yaml", "la-borne.yaml", "kannofen.yaml", "fujiwara-bizen.yaml"):
+        sp = load_spec(DEFAULT_DESIGN2_DIR / kid)
+        geom = geometry_summary_from_spec(sp)
+        assert geom.floor_area > 0.0
+        assert math.isfinite(geom.floor_area)
+        assert geom.volume > 0.0
+        assert math.isfinite(geom.volume)
+        assert geom.height > 0.0
+        assert math.isfinite(geom.height)
+        assert geom.roof_rise > 0.0
+        assert math.isfinite(geom.roof_rise)
+
+    fuji = load_spec(DEFAULT_DESIGN2_DIR / "fujiwara-bizen.yaml")
+    assert geometry_summary_from_spec(fuji) == geometry_summary_from_spec(fuji, "chamber-1")
+
+    conrad = load_spec(DEFAULT_DESIGN2_DIR / "conrad-teardrop.yaml")
+    with pytest.raises(HeatNotModelledError, match="radius: missing"):
+        geometry_summary_from_spec(conrad)
+
+    # 2. Outline plans: rectangle, lens (outward arcs), concave (inward arc), single full circle,
+    #    plan=None with outline present, cavity refusal, and outline error branches.
+    base = _base_box_spec("outline-box", roof_form="flat", roof_rise=None, height=1.0)
+    rect_segs = (
+        _line_seg("front", -1.0, -0.5, 1.0, -0.5),
+        _line_seg("right", 1.0, -0.5, 1.0, 0.5),
+        _line_seg("back", 1.0, 0.5, -1.0, 0.5),
+        _line_seg("left", -1.0, 0.5, -1.0, -0.5),
+    )
+    out_none_plan = replace(
+        base,
+        chambers=(
+            replace(base.chambers[0], plan=None, length=None, width=None, outline=rect_segs),
+        ),
+    )
+    g_out = geometry_summary_from_spec(out_none_plan)
+    assert g_out.plan == "outline"
+    assert g_out.floor_area == pytest.approx(2.0)
+    assert g_out.volume == pytest.approx(2.0)
+    with pytest.raises(HeatNotModelledError, match="outline chamber is not built"):
+        cavity_from_spec(out_none_plan)
+
+    concave_segs = (
+        _line_seg("bottom", -1.0, -1.0, 1.0, -1.0),
+        _line_seg("right", 1.0, -1.0, 1.0, 1.0),
+        OutlineSegmentSpec(
+            "top",
+            "arc",
+            _exact(1.0),
+            _exact(1.0),
+            None,
+            _exact(-1.0),
+            _exact(1.0),
+            None,
+            _exact(1.5),
+            "in",
+        ),
+        _line_seg("left", -1.0, 1.0, -1.0, -1.0),
+    )
+    g_conc = geometry_summary_from_spec(
+        replace(base, chambers=(replace(base.chambers[0], plan="outline", outline=concave_segs),))
+    )
+    assert g_conc.floor_area < 4.0
+
+    circle_seg = (
+        OutlineSegmentSpec(
+            "c1",
+            "arc",
+            _exact(0.0),
+            _exact(0.0),
+            None,
+            _exact(0.0),
+            _exact(0.0),
+            None,
+            _exact(1.0),
+            "out",
+        ),
+    )
+    g_circ = geometry_summary_from_spec(
+        replace(base, chambers=(replace(base.chambers[0], plan="outline", outline=circle_seg),))
+    )
+    assert g_circ.floor_area == pytest.approx(math.pi, rel=1e-6)
+
+    with pytest.raises(HeatNotModelledError, match="outline is missing"):
+        geometry_summary_from_spec(
+            replace(base, chambers=(replace(base.chambers[0], plan="outline", outline=()),))
+        )
+    with pytest.raises(HeatNotModelledError, match="must be positive"):
+        geometry_summary_from_spec(
+            replace(
+                base,
+                chambers=(
+                    replace(
+                        base.chambers[0],
+                        plan="outline",
+                        outline=(replace(circle_seg[0], radius=_exact(0.0)),),
+                    ),
+                ),
+            )
+        )
+    small_arc = OutlineSegmentSpec(
+        "bad",
+        "arc",
+        _exact(0.0),
+        _exact(0.0),
+        None,
+        _exact(2.0),
+        _exact(0.0),
+        None,
+        _exact(0.5),
+        "out",
+    )
+    with pytest.raises(HeatNotModelledError, match="under half its chord"):
+        geometry_summary_from_spec(
+            replace(
+                base,
+                chambers=(replace(base.chambers[0], plan="outline", outline=(small_arc,)),),
+            )
+        )
+    with pytest.raises(HeatNotModelledError, match="unsupported outline segment shape"):
+        geometry_summary_from_spec(
+            replace(
+                base,
+                chambers=(
+                    replace(
+                        base.chambers[0],
+                        plan="outline",
+                        outline=(replace(rect_segs[0], shape="spline"),),
+                    ),
+                ),
+            )
+        )
+    with pytest.raises(HeatNotModelledError, match="invalid outline"):
+        geometry_summary_from_spec(
+            replace(
+                base,
+                chambers=(
+                    replace(
+                        base.chambers[0],
+                        plan="outline",
+                        outline=(rect_segs[0], rect_segs[1]),
+                    ),
+                ),
+            )
+        )
+
+    # 3. Station-defined roofs: arithmetic mean (no x), skipped incomplete/unbounded stations,
+    #    top-level z_top + station z_crown, and negative height/rise refusal.
+    mixed_stations = (
+        RoofStationSpec(
+            "ok",
+            None,
+            None,
+            (SpringingSpec("l", "left", None), SpringingSpec("r", "right", _exact(0.9))),
+            _exact(0.2),
+            None,
+            None,
+            None,
+            None,
+        ),
+        RoofStationSpec(
+            "unbounded-sp",
+            _exact(1.0),
+            None,
+            (SpringingSpec("l", "left", Band(0.5, math.inf, None)),),
+            _exact(0.2),
+            None,
+            None,
+            None,
+            None,
+        ),
+        RoofStationSpec(
+            "no-crown-or-rise",
+            _exact(2.0),
+            None,
+            (SpringingSpec("l", "left", _exact(0.9)),),
+            None,
+            None,
+            None,
+            None,
+            None,
+        ),
+    )
+    vault_b = _base_box_spec("st-box", roof_form="vault", roof_rise=0.2)
+    rf_mixed = replace(
+        vault_b.roofs[0], springings=(), rise=None, z_crown=None, stations=mixed_stations
+    )
+    g_st = geometry_summary_from_spec(replace(vault_b, roofs=(rf_mixed,)))
+    assert g_st.height == pytest.approx(0.9)
+    assert g_st.roof_rise == pytest.approx(0.2)
+
+    rf_st_rise = replace(
+        vault_b.roofs[0],
+        springings=(),
+        rise=None,
+        z_crown=None,
+        stations=(
+            RoofStationSpec("a", None, None, (), None, _exact(1.1), None, None, None),
+            RoofStationSpec("b", None, None, (), None, _exact(1.3), None, None, None),
+        ),
+    )
+    g_st_rise = geometry_summary_from_spec(
+        replace(
+            vault_b,
+            chambers=(replace(vault_b.chambers[0], z_top=_exact(0.9)),),
+            roofs=(rf_st_rise,),
+        )
+    )
+    assert g_st_rise.roof_rise == pytest.approx(0.3)
+
+    rf_neg_st = replace(
+        vault_b.roofs[0],
+        springings=(),
+        rise=None,
+        z_crown=None,
+        stations=(
+            RoofStationSpec(
+                "neg",
+                _exact(0.0),
+                None,
+                (SpringingSpec("l", "left", _exact(1.0)),),
+                None,
+                _exact(0.8),
+                None,
+                None,
+                None,
+            ),
+        ),
+    )
+    with pytest.raises(HeatNotModelledError, match="non-negative"):
+        geometry_summary_from_spec(replace(vault_b, roofs=(rf_neg_st,)))
+
+    rf_unusable_st = replace(
+        vault_b.roofs[0],
+        springings=(),
+        rise=None,
+        z_crown=None,
+        stations=(mixed_stations[2],),
+    )
+    with pytest.raises(HeatNotModelledError, match="roof rise is not given"):
+        geometry_summary_from_spec(replace(vault_b, roofs=(rf_unusable_st,)))
+
+    # 4. Crossing vaults: parabolic & zero-rise, reverse order, and error branches.
+    rf_ac = replace(vault_b.roofs[0], name="r_ac", spans="across", crosses="r_al", rise=_exact(0.6))
+    rf_al = replace(vault_b.roofs[0], name="r_al", spans="along", crosses=None, rise=_exact(0.0))
+    g_cross_rev = geometry_summary_from_spec(replace(vault_b, roofs=(rf_al, rf_ac)))
+    assert g_cross_rev.roof_form == "crossing"
+    assert g_cross_rev.roof_rise == pytest.approx(0.6)
+
+    with pytest.raises(HeatNotModelledError, match="crossing or multi-part roofs"):
+        geometry_summary_from_spec(replace(vault_b, roofs=(rf_ac, replace(rf_al, form="dome"))))
+    with pytest.raises(HeatNotModelledError, match="crossing vaults require a rectangle plan"):
+        geometry_summary_from_spec(
+            replace(
+                vault_b,
+                chambers=(
+                    replace(
+                        vault_b.chambers[0],
+                        plan="oval",
+                        length=_exact(1.0),
+                        width=_exact(0.8),
+                    ),
+                ),
+                roofs=(rf_ac, rf_al),
+            )
+        )
+
+    # 5. _default_ware_chamber fallbacks
+    default_ware = getattr(fs, "_default_ware_chamber")  # noqa: B009
+    with pytest.raises(HeatNotModelledError, match="no chambers"):
+        default_ware(replace(vault_b, chambers=()))
+    assert default_ware(vault_b) is vault_b.chambers[0]
+    ch0_none = replace(vault_b.chambers[0], name="fb", holds="ware-and-fire", z_floor=None)
+    ch1_nested = replace(vault_b.chambers[0], name="nested", holds="ware", within=("flue",))
+    nested_sp = replace(
+        vault_b,
+        chambers=(ch0_none, ch1_nested),
+        roofs=(replace(vault_b.roofs[0], over=("nested",)),),
+    )
+    assert geometry_summary_from_spec(nested_sp).chamber_name == "nested"
+
+    ch1_fire = replace(vault_b.chambers[0], name="aux", holds="fire", z_floor=_exact(0.0))
+    no_ware_sp = replace(
+        vault_b,
+        chambers=(ch0_none, ch1_fire),
+        roofs=(replace(vault_b.roofs[0], over=("fb",)),),
+    )
+    with pytest.raises(HeatNotModelledError, match=r"fb\.z_floor"):
+        geometry_summary_from_spec(no_ware_sp)
+
+    ch0_fire = replace(vault_b.chambers[0], name="f0", holds="fire", z_floor=None)
+    all_fire = replace(vault_b, chambers=(ch0_fire, ch1_fire))
+    assert default_ware(all_fire).name == "f0"
+
+
+def test_d1_dual_fuel_rated_burner_library_and_total_area_openings() -> None:
+    from kilndesigner.units import Q_, si
+
+    # 1. Dual-fuel bowen-mountain opt-in selection
+    bowen = load_spec(DEFAULT_DESIGN2_DIR / "bowen-mountain.yaml")
+    with pytest.raises(HeatNotModelledError, match="one kind of heat"):
+        fuel_from_spec(bowen)
+    assert fuel_from_spec(bowen, gas.propane()).species == "C3H8"
+    assert fuel_from_spec(bowen, gas.natural_gas()).species == "CH4"
+    assert fuel_from_spec(bowen, gas.wood(0.12, 19.0e6)).kind == "wood"
+    assert fuel_from_spec(bowen, Wood(0.12, 19.0e6, "test")).moisture == pytest.approx(0.12)
+    with pytest.raises(HeatNotModelledError, match="dual-fuel fire cannot use"):
+        fuel_from_spec(bowen, gas.ELECTRIC)
+    with pytest.raises(HeatNotModelledError, match="one kind of heat"):
+        fuel_from_spec(bowen, "not-a-fuel")
+
+    # Constrained dual-fuel spec: burners + firebox + explicit wood/propane fuels
+    dual_base = _base_box_spec(
+        "dual",
+        fuels=(
+            FuelSpec("g", "propane", ("chamber",), None, None, None, None),
+            FuelSpec("w", "wood", ("chamber",), None, None, None, None),
+        ),
+        burners=(BurnersSpec("b", "chamber", "venturi", _exact(2.0), None, None, (), "g", None),),
+        fireboxes=(
+            FireboxSpec(
+                "fb",
+                ("chamber",),
+                "main",
+                "outside",
+                None,
+                (),
+                "along",
+                ("front",),
+                _exact(0.4),
+                _exact(0.4),
+                None,
+                _exact(0.4),
+                None,
+                None,
+                None,
+                _exact(0.0),
+                _exact(0.4),
+                None,
+                None,
+                None,
+                (),
+            ),
+        ),
+    )
+    coal_f = gas.solid("coal", "coal", (0.72, 0.05, 0.12, 0.01, 0.01, 0.09), 0.05, 25e6, "t")
+    assert fuel_from_spec(dual_base, gas.propane()).species == "C3H8"
+    assert fuel_from_spec(dual_base, gas.wood(0.12, 19.0e6)).kind == "wood"
+    with pytest.raises(HeatNotModelledError, match="spec burns wood"):
+        fuel_from_spec(dual_base, coal_f)
+    dual_coal = replace(
+        dual_base, fuels=(FuelSpec("c", "coal", ("chamber",), None, None, None, None),)
+    )
+    with pytest.raises(HeatNotModelledError, match="spec burns coal"):
+        fuel_from_spec(dual_coal, Wood(0.12, 19.0e6, "test"))
+
+    # 2. rated_fuel_from_spec library burner lookup (GACO MR750 & Ransome B1)
+    def make_burner_spec(
+        model: str | None, pressure_pa: float | None, count: float | None = 2.0
+    ) -> KilnSpec:
+        return _base_box_spec(
+            "lib-burner",
+            burners=(
+                BurnersSpec(
+                    "b",
+                    "chamber",
+                    "venturi",
+                    _exact(count) if count is not None else None,
+                    None,
+                    _exact(pressure_pa) if pressure_pa is not None else None,
+                    (),
+                    "g",
+                    model,
+                ),
+            ),
+        )
+
+    p_8wc = float(si(Q_(8.0, "inch_H2O"), "Pa"))
+    p_12wc = float(si(Q_(12.0, "inch_H2O"), "Pa"))
+    p_5psi = float(si(Q_(5.0, "psi"), "Pa"))
+    p_30psi = float(si(Q_(30.0, "psi"), "Pa"))
+
+    ng = gas.natural_gas()
+    pr = gas.propane()
+    sp_ng_8 = make_burner_spec("GACO MR750", p_8wc)
+    expected_ng = 2.0 * float(si(Q_(75_000.0, "BTU/hr"), "W")) / ng.hhv
+    assert rated_fuel_from_spec(sp_ng_8, ng) == pytest.approx(expected_ng, rel=1e-5)
+
+    sp_pr_5 = make_burner_spec("GACO MR750", p_5psi)
+    expected_pr = 2.0 * float(si(Q_(121_570.0, "BTU/hr"), "W")) / pr.hhv
+    assert rated_fuel_from_spec(sp_pr_5, pr) == pytest.approx(expected_pr)
+
+    # Honest None returns: unknown model, out-of-range pressure, NG > 11 in. w.c.,
+    # burner without NG rating, missing pressure/model/count, non-gas / unknown gas species
+    assert rated_fuel_from_spec(make_burner_spec("NO-SUCH-MODEL", p_8wc), ng) is None
+    assert rated_fuel_from_spec(make_burner_spec("GACO MR750", p_8wc), pr) is None
+    assert rated_fuel_from_spec(make_burner_spec("GACO MR750", p_30psi), pr) is None
+    assert rated_fuel_from_spec(make_burner_spec("GACO MR750", p_12wc), ng) is None
+    assert rated_fuel_from_spec(make_burner_spec("Ransome B1", p_8wc), ng) is None
+    assert rated_fuel_from_spec(make_burner_spec("GACO MR750", None), ng) is None
+    assert rated_fuel_from_spec(make_burner_spec(None, p_8wc), ng) is None
+    assert rated_fuel_from_spec(make_burner_spec("GACO MR750", p_8wc, count=None), ng) is None
+    assert rated_fuel_from_spec(sp_ng_8, gas.wood(0.12, 19.0e6)) is None
+    assert rated_fuel_from_spec(sp_ng_8, replace(pr, species="C4H10")) is None
+
+    # 3. _opening_dims count=None + total_area > 0 & <= 0 refusal
+    op_ta = OpeningSpec(
+        "ex",
+        "exit-flue",
+        (),
+        "roof",
+        "crown",
+        ("chamber", "outside"),
+        "rectangle",
+        None,
+        None,
+        None,
+        None,
+        None,
+        _exact(0.04),
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        (),
+    )
+    sp_ta = _base_box_spec(
+        "ta-box",
+        roof_form="vault",
+        roof_rise=0.15,
+        openings=(
+            _opening(
+                "in", "air-inlet", "chamber", "front", ("outside", "chamber"), area=0.04, count=1.0
+            ),
+            op_ta,
+        ),
+        firing=FiringSpec(("up",), None, None, None, (), (), (), ()),
+    )
+    p_ta = draft_path_from_spec(sp_ta)
+    assert dr.draw(p_ta, {"chamber": 1300.0}, gas.products(pr, 1.1, fs.DEFAULT_AMBIENT_K)).air > 0.0
+
+    with pytest.raises(HeatNotModelledError, match="must be positive"):
+        fs._opening_dims(  # pyright: ignore[reportPrivateUsage]
+            sp_ta, replace(op_ta, total_area=_exact(0.0)), "point"
         )
