@@ -68,6 +68,23 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
   - Python branch+statement coverage: **`100%`** on `thermal_bridge.py`, `report.py`, `bom.py`, `compare.py`, `hardware_checks.py`, `openings.py`, `plans.py`, `sizing.py`, `cli/main.py`, and `mcp-server/server.py`; **`99%`** on `hardware.py` (`98%` across the 10 measured core files, `2,239` statements / `688` branches; **`100%`** across CLI + MCP, `508` statements / `118` branches).
   - Web checks (`npm -w web run check && npm -w web run coverage`): **`0` TS errors**, **`15/15` Vitest files (`345/345` tests) passed**, **`99.49%` line coverage** (`ReportView.tsx` **`100%`**).
 
+### Phase C3 Integration Updates (`v2-cutover-phase-c3`, Direct `KilnSpec` Adapter Coverage & Benchmark Sweep)
+- **Strict ADR 0018 & surface isolation preserved:** made **`0` edits** to `examples/design2/*.yaml` (reference YAMLs remain strictly faithful to book-printed facts) and left surfaces (`cli/`, `api/`, `worker/`, `mcp-server/`, `web/`) untouched.
+- **Direct `v2/statics/from_spec.py` enhancements:**
+  - Inferred missing vault `spans` direction (`"across"` / `"along"`) from `springings` or `rf.stations` along `x` (`la-borne` `tunnel-arch`), preserving honest refusal on ambiguous springing names.
+  - Added exact uneven-springing circular arch rigid-block limit analysis (`z_left != z_right`, `bowen-mountain`), matching the symmetric limit within `< 5e-12` across `frame`, `buttress`, and `none`.
+  - Added opt-in `material_map: Mapping[str, str] | None = None` on `statics_from_spec` and `statics_band_from_spec` (default `None` preserves strict `library`-only ADR 0018 refusals).
+- **Direct `v2/heat/setting.py` enhancements:**
+  - Added `plan == "outline"` bounding/area support via `kilndesigner.outline`, station-defined roof height aggregation (`la-borne`, `kannofen`, preserving honest refusal on unprinted `conrad-teardrop` wall/dome springings), and multi-chamber ware-chamber default selection (`fujiwara-bizen`).
+- **Direct `v2/heat/from_spec.py` & `v2/report.py` enhancements:**
+  - Added nested-chamber (`within`) separating-wall thickness derivation (`kenzan-muffle`), explicit face-lining fallback, identical `burner-port` total-count aggregation from `spec.burners` (`olsen-kit-16/50/100`), `gas.Fuel` burner override support in `fuel_from_spec`, and default-`None` `wood` + `material_map` forwarding in `v2/report.py` (`heat_report_from_spec`, `design_spec_with_firing`, `design_spec`).
+- **Opt-in benchmark sweep (`scripts/sweep_v2_adapters.py --benchmark-assumptions`):** added `statics-spec-bench` & `heat-spec-bench` stages (keeping `DEFAULT_STAGES` strictly ADR 0018) and updated `core/tests/v2/test_v2_reference_bar.py` (`setting-spec >= 32`).
+- **Verified metrics across 52 reference specs (`0` errors across all 9 stages):**
+  - Strict `DEFAULT_STAGES`: `[spec] 52/52`, `[statics] 51/52`, `[heat-geom] 39/52`, `[statics-spec] 8/52`, `[heat-spec] 0/52`, `[setting-spec] 32/52` (up from `29`), `[draft-path-spec] 12/52`.
+  - Opt-in `--benchmark-assumptions`: `[statics-spec-bench] 11/52` (`+bowen-mountain`, `+kaneko-car`, `+ninodaguia`), `[heat-spec-bench] 1/52` (`fast-fire` ready; `47` partial, `4` refused).
+  - Python branch+statement coverage (11-file sequential run, **`231 passed`**): **`100%`** on `v2/heat/setting.py` (`448` stmts, `174` branches) and `v2/report.py` (`233` stmts, `30` branches); **`99%`** on `v2/statics/from_spec.py` (`1,987` stmts, `868` branches) and `v2/heat/from_spec.py` (`1,911` stmts, `888` branches) — **`99%` combined** (`4,579` stmts, `1,960` branches).
+  - Full `core/tests/v2` non-reference-heavy suite: **`730 passed`** (`0` failures); `test_v2_reference_bar.py`: **`7 passed`** (`0` failures); local CI gate (`scripts/run_local.py gate`: `ruff-check`, `ruff-format`, `lint-imports` `3 kept, 0 broken`, `ci-shards`, `pyright`).
+
 ---
 
 ## What Has Already Cut Over (Waves 1–3)
@@ -110,9 +127,10 @@ All `v1` heat-physics solvers (`heatloss*`, `simulation`, `target`, `slow`, `fir
   - **API & Worker (`api/src/kilndesigner_api/{routes,tasks}.py`, `worker/src/kilndesigner_worker/main.py`):** all transient firing runs `design2` + Engine v2; `run_build` & `/designs/*` retain `schema: 1` CAD/plans/BOM.
   - **MCP (`mcp-server/src/kilndesigner_mcp/server.py`):** `build_design`/`compare_designs` remain for `schema: 1` CAD/BOM alongside `v2` tools.
   - **Web UI:** `DesignForm.tsx` & `ReportView.tsx` show CAD/plans/BOM/castable results for `schema: 1` builds alongside `/v2`.
-- [~] **3. Isolate pure `v2/` runtime from transitional `model.py` adapters:** *(Hermetic runtime isolation complete in Phase C2-A under strict `allow_indirect_imports = false` for Contract 3; remaining `model.py` imports live strictly in explicit legacy adapter modules `v2/heat/{chamber,draft_kiln,kiln,paths}` and `v2/statics/{cross_vault,dome_kiln,frame,kiln,row,sail,section,spread}` supporting `core/tests/v2/` 52-kiln `model.Kiln` tests until remaining tests port to `KilnSpec`.)*
-- [ ] **4. Expand 52-kiln `from_spec` coverage & complete parity sign-off (Phase C3):**
-  - Resolve remaining `from_spec` `REFUSED` cases across the 52 reference kilns in `examples/design2/` where facts and geometry already support modelling (without fabricating unprinted inputs), while keeping `examples/olsen/` (`52` built kilns) intact as frozen reference fixtures.
+- [~] **3. Isolate pure `v2/` runtime from transitional `model.py` adapters:** *(Hermetic runtime isolation complete in Phase C2-A under strict `allow_indirect_imports = false` for Contract 3; remaining `12` legacy `model.py` adapter modules live in `v2/heat/{chamber,draft_kiln,kiln,paths}` and `v2/statics/{cross_vault,dome_kiln,frame,kiln,row,sail,section,spread}` supporting `core/tests/v2/` until remaining tests migrate to `KilnSpec`.)*
+- [~] **4. Expand 52-kiln `from_spec` coverage & complete parity sign-off (Phase C3 DONE):**
+  - Expanded direct `statics_from_spec` (span inference, uneven springings, opt-in `material_map`), `load_from_spec` (`29 -> 32 / 52`, `outline`, station roofs, multi-chamber ware selection), `draft_path_from_spec` (nested `within` walls, burner-port total-count aggregation), and opt-in `--benchmark-assumptions` sweep (`statics-spec-bench 11/52`, `heat-spec-bench 1/52 ready / 47 partial`), while keeping `examples/design2/*.yaml` strictly to book-printed facts and `examples/olsen/` (`52` built kilns) intact as frozen reference fixtures.
+  - Remaining direct `KilnSpec` refusals across the 52 reference specs reflect genuinely unprinted book measurements (`brick` grade descriptions, wood moisture/HHV, inlet/chimney/rise dimensions); next cutover candidates are migrating the `47` `core/tests/v2/` files off the `12` legacy `model.Kiln` adapters and retiring those adapters once parity tests run natively on `KilnSpec`.
 - [x] **5. Delete `v1` heat physics & `design2.translate`:**
   - ~~Remove `kilndesigner.design2.translate` (and `Contract 2` exception)~~ **DONE in C1 (`0` ignored imports)**.
   - ~~Delete `simulation.py`, `target.py`, `slow.py`, `hybrid.py`, `wood.py`~~ **DONE in C1**.

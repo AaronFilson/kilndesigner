@@ -6,10 +6,12 @@ into pure engine code operating directly on ``KilnSpec`` without importing ``kil
 
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass
 from typing import Literal
 
+from kilndesigner.outline import Arc, Line, Outline
 from kilndesigner.units import Q_, si
 from kilndesigner.v2.errors import NotModelledError, OutOfRangeError
 from kilndesigner.v2.heat import sources as src
@@ -116,9 +118,12 @@ class Load:
     steps: tuple[Step, ...] = ()
 
 
+_WARE_HOLDS = frozenset({"ware", "ware-and-fire"})
+
+
 @dataclass(frozen=True)
 class _ChamberGeom:
-    plan_kind: Literal["rectangle", "circle", "oval"]
+    plan_kind: Literal["rectangle", "circle", "oval", "outline"]
     length: float
     width: float
     plan_area: float
@@ -131,12 +136,21 @@ class _ChamberGeom:
     cross_rise: float = 0.0
 
 
+def _band_finite(band: Band | None) -> float | None:
+    if band is None:
+        return None
+    if not (math.isfinite(band.lo) and math.isfinite(band.hi) and math.isfinite(band.point)):
+        return None
+    return float(band.point)
+
+
 def _finite(band: Band | None, label: str) -> float:
     if band is None:
         raise NotModelledError(f"{label}: missing from KilnSpec")
-    if not (math.isfinite(band.lo) and math.isfinite(band.hi) and math.isfinite(band.point)):
+    val = _band_finite(band)
+    if val is None:
         raise NotModelledError(f"{label}: unbounded band [{band.lo}, {band.hi}]")
-    return float(band.point)
+    return val
 
 
 def _positive(band: Band | None, label: str) -> float:
@@ -146,20 +160,76 @@ def _positive(band: Band | None, label: str) -> float:
     return val
 
 
+def _is_ware_chamber(ch: ChamberSpec) -> bool:
+    return (ch.holds is None or ch.holds in _WARE_HOLDS) and _band_finite(ch.z_floor) is not None
+
+
 def _select_chamber(spec: KilnSpec, chamber_name: str | None) -> ChamberSpec:
     if not spec.chambers:
         raise NotModelledError(f"{spec.id}: spec defines no chambers")
     if chamber_name is None:
-        return spec.chambers[0]
+        first = spec.chambers[0]
+        if _band_finite(first.z_floor) is not None:
+            return first
+        for ch in spec.chambers[1:]:
+            if not ch.within and _is_ware_chamber(ch):
+                return ch
+        for ch in spec.chambers[1:]:
+            if _is_ware_chamber(ch):
+                return ch
+        return first
     try:
         return spec.chamber(chamber_name)
     except KeyError as exc:
         raise NotModelledError(str(exc)) from None
 
 
+def _build_outline(spec: KilnSpec, ch: ChamberSpec) -> Outline:
+    if not ch.outline:
+        raise NotModelledError(f"{spec.id}.{ch.name}.outline: chamber outline is missing")
+    segs: list[Line | Arc] = []
+    prefix = f"{spec.id}.{ch.name}.outline"
+    for seg in ch.outline:
+        x0 = _finite(seg.x_from, f"{prefix}.{seg.name}.x_from")
+        y0 = _finite(seg.y_from, f"{prefix}.{seg.name}.y_from")
+        x1 = _finite(seg.x_to, f"{prefix}.{seg.name}.x_to")
+        y1 = _finite(seg.y_to, f"{prefix}.{seg.name}.y_to")
+        if seg.shape in ("line", "straight"):
+            segs.append(Line((x0, y0), (x1, y1)))
+        elif seg.shape == "arc":
+            rad = _positive(seg.radius, f"{prefix}.{seg.name}.radius")
+            chord = math.hypot(x1 - x0, y1 - y0)
+            if chord < 1e-9:
+                segs.append(Arc((x0, y0), rad, 0.0, 2.0 * math.pi))
+                continue
+            half_c = chord / 2.0
+            if rad < half_c - 1e-6:
+                raise NotModelledError(
+                    f"{prefix}.{seg.name}: arc radius {rad:.3f} m is under half its chord"
+                )
+            h_sag = math.sqrt(max(rad * rad - half_c * half_c, 0.0))
+            mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            nx, ny = -(y1 - y0) / chord, (x1 - x0) / chord
+            inward = seg.bows in ("in", "left")
+            sign = -1.0 if inward else 1.0
+            cx, cy = mx + sign * h_sag * nx, my + sign * h_sag * ny
+            a0 = math.atan2(y0 - cy, x0 - cx)
+            a1 = math.atan2(y1 - cy, x1 - cx)
+            sweep = -((a0 - a1) % (2.0 * math.pi)) if inward else ((a1 - a0) % (2.0 * math.pi))
+            segs.append(Arc((cx, cy), rad, a0, sweep))
+        else:
+            raise NotModelledError(
+                f"{prefix}.{seg.name}: unsupported outline segment shape {seg.shape!r}"
+            )
+    try:
+        return Outline(tuple(segs))
+    except ValueError as exc:
+        raise NotModelledError(f"{prefix}: invalid outline: {exc}") from None
+
+
 def _plan_dimensions(
     spec: KilnSpec, ch: ChamberSpec
-) -> tuple[Literal["rectangle", "circle", "oval"], float, float, float]:
+) -> tuple[Literal["rectangle", "circle", "oval", "outline"], float, float, float]:
     plan = ch.plan
     if plan in ("rectangle", None):
         length = _positive(ch.length, f"{spec.id}.{ch.name}.length")
@@ -180,7 +250,62 @@ def _plan_dimensions(
         else:
             area = math.pi * (dia / 2.0) ** 2
         return "circle", dia, dia, area
+    if plan == "outline":
+        outline = _build_outline(spec, ch)
+        x0, x1, y0, y1 = outline.bounds
+        return "outline", x1 - x0, y1 - y0, outline.area
     raise NotModelledError(f"{spec.id}.{ch.name}: unsupported chamber plan {plan!r}")
+
+
+def _station_average(samples: list[tuple[float | None, float]]) -> float:
+    with_x = sorted((x, val) for x, val in samples if x is not None)
+    if len(with_x) == len(samples) and len(with_x) >= 2 and with_x[-1][0] > with_x[0][0] + 1e-12:
+        total_x = with_x[-1][0] - with_x[0][0]
+        integral = sum(
+            0.5 * (v0 + v1) * (x1 - x0) for (x0, v0), (x1, v1) in itertools.pairwise(with_x)
+        )
+        return integral / total_x
+    return sum(val for _, val in samples) / len(samples)
+
+
+def _station_roof_height(
+    spec: KilnSpec,
+    ch: ChamberSpec,
+    rf: RoofSpec,
+    z0: float,
+    fallback_wall_h: float | None,
+) -> tuple[float | None, float | None]:
+    wall_samples: list[tuple[float | None, float]] = []
+    rise_samples: list[tuple[float | None, float]] = []
+    for st in rf.stations:
+        sp_vals: list[float] = []
+        for sp in st.springings:
+            if sp.z is not None:
+                val = _band_finite(sp.z)
+                if val is None:
+                    sp_vals = []
+                    break
+                sp_vals.append(val)
+        st_wall_h = (sum(sp_vals) / len(sp_vals) - z0) if sp_vals else fallback_wall_h
+        if st_wall_h is None:
+            continue
+        st_rise = _band_finite(st.rise)
+        if st_rise is None:
+            z_crown = _band_finite(st.z_crown)
+            if z_crown is None:
+                continue
+            st_rise = z_crown - z0 - st_wall_h
+        if st_wall_h < 0.0 or st_rise < 0.0:
+            raise NotModelledError(
+                f"{spec.id}.{ch.name}: station {st.name!r} height/rise must be non-negative "
+                f"(wall_h={st_wall_h:g}, rise={st_rise:g})"
+            )
+        x_val = _band_finite(st.x)
+        wall_samples.append((x_val, st_wall_h))
+        rise_samples.append((x_val, st_rise))
+    if not wall_samples:
+        return None, None
+    return _station_average(wall_samples), _station_average(rise_samples)
 
 
 def _single_roof_height(
@@ -215,14 +340,25 @@ def _single_roof_height(
         ]
         wall_h = sum(w_vals) / len(w_vals) - z0
 
+    rise: float | None = None
     if rf.rise is not None:
         rise = _finite(rf.rise, f"{spec.id}.{rf.name}.rise")
-        if wall_h is None:
+        if wall_h is None and rf.z_crown is not None:
             wall_h = _finite(rf.z_crown, f"{spec.id}.{rf.name}.z_crown") - z0 - rise
     elif rf.z_crown is not None and wall_h is not None:
         rise = max(_finite(rf.z_crown, f"{spec.id}.{rf.name}.z_crown") - z0 - wall_h, 0.0)
-    else:
+
+    if (wall_h is None or rise is None) and rf.stations:
+        st_wall_h, st_rise = _station_roof_height(spec, ch, rf, z0, wall_h)
+        if wall_h is None:
+            wall_h = st_wall_h
+        if rise is None:
+            rise = st_rise
+
+    if rise is None:
         raise NotModelledError(f"{spec.id}.{rf.name}.rise: roof rise is not given")
+    if wall_h is None:
+        raise NotModelledError(f"{spec.id}.{ch.name}: wall/springline height is not given")
 
     if wall_h < 0.0 or rise < 0.0:
         raise NotModelledError(

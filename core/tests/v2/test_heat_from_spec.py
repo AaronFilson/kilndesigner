@@ -6,6 +6,7 @@ import ast
 import math
 from dataclasses import replace
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import pytest
@@ -3281,4 +3282,385 @@ def test_stacked_floor_above_draft_path_miravet_and_edge_cases() -> None:
     with pytest.raises(HeatNotModelledError, match="non-linear or mixed floor-above"):
         draft_path_from_spec(
             replace(stk, chambers=(ch_up, ch_mid, ch_low), roofs=(rf_c1, rf_c2, rf_dome))
+        )
+
+
+def test_c3_separating_wall_nested_and_explicit_faces() -> None:
+    wood_f = gas.wood(0.12, 19e6)
+    prod_w = gas.products(wood_f, 1.1, fs.DEFAULT_AMBIENT_K)
+
+    # 1. Real kenzan-muffle derives 0.0127 m separating wall from muffle.walls, then refuses
+    #    honestly on muffle.z_floor (not on separating wall thickness).
+    kenzan = load_spec(DEFAULT_DESIGN2_DIR / "kenzan-muffle.yaml")
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        kenzan, kenzan.chambers[0], kenzan.chambers[1], None, "point"
+    ) == pytest.approx(0.0127)
+    with pytest.raises(HeatNotModelledError, match=r"muffle\.z_floor"):
+        draft_path_from_spec(kenzan)
+
+    # 2. Honest refusals stay intact on fireworks-edmonton ("all" wall), fujiwara-bizen,
+    #    kyoto-climbing, suzuki-kyoto, and kahler-salt (unbounded [-inf, 0.2286] flue width).
+    for kid, pattern in (
+        ("fireworks-edmonton.yaml", "separating wall thickness"),
+        ("fujiwara-bizen.yaml", "separating wall thickness"),
+        ("kyoto-climbing.yaml", "separating wall thickness"),
+        ("suzuki-kyoto.yaml", "separating wall thickness"),
+        ("kahler-salt.yaml", r"unbounded band \[-inf, 0\.2286\]"),
+    ):
+        sp = load_spec(DEFAULT_DESIGN2_DIR / kid)
+        with pytest.raises(HeatNotModelledError, match=pattern):
+            draft_path_from_spec(sp)
+
+    # 3. Synthetic nested muffle kiln (both circular "wall" and rectangular "sides" fallback, plus
+    #    reversed chamber order ch_a within ch_b, and missing inner wall thickness refusal).
+    outer = ChamberSpec(
+        name="outer",
+        plan="circle",
+        length=None,
+        width=None,
+        diameter=_exact(0.9),
+        sides=None,
+        x_from=None,
+        x_centre=_exact(0.0),
+        y_centre=_exact(0.0),
+        z_floor=_exact(0.0),
+        z_top=_exact(1.0),
+        stations=(),
+        floor_surface="flat",
+        floor_thickness=_exact(0.1),
+        floor_below=("ground",),
+        walls=(_brick_lining("wall", ("wall",), thick=0.1143),),
+        within=(),
+        holds="fire",
+        volume=None,
+        floor_lining=_brick_lining("floor", ("floor",), thick=0.1),
+    )
+    muffle_circ = ChamberSpec(
+        name="muffle",
+        plan="circle",
+        length=None,
+        width=None,
+        diameter=_exact(0.5),
+        sides=None,
+        x_from=None,
+        x_centre=_exact(0.0),
+        y_centre=_exact(0.0),
+        z_floor=_exact(0.2),
+        z_top=_exact(0.9),
+        stations=(),
+        floor_surface="flat",
+        floor_thickness=None,
+        floor_below=(),
+        walls=(_brick_lining("wall", ("wall",), thick=0.0127),),
+        within=("outer",),
+        holds="ware",
+        volume=None,
+    )
+    rf_outer = RoofSpec(
+        "top",
+        ("outer",),
+        "open",
+        None,
+        None,
+        None,
+        (),
+        None,
+        None,
+        None,
+        None,
+        None,
+        (),
+        None,
+    )
+    rf_muffle = replace(rf_outer, name="lid", over=("muffle",), form="flat")
+    muffle_spec = KilnSpec(
+        id="synth-muffle",
+        name="Synthetic Muffle",
+        mode="user",
+        climb=None,
+        chambers=(outer, muffle_circ),
+        roofs=(rf_outer, rf_muffle),
+        walls=(),
+        fireboxes=(),
+        openings=(
+            _opening("in", "mouth", "outer", "front", ("outside", "outer"), width=0.2, height=0.2),
+            _opening(
+                "ex", "exit-flue", "muffle", "roof", ("muffle", "outside"), diameter=0.15, count=1.0
+            ),
+        ),
+        bag_walls=(),
+        flues=(),
+        chimneys=(),
+        dampers=(),
+        restraints=(),
+        fuels=(FuelSpec("w", "wood", ("outer",), _exact(0.12), _exact(19e6), None, None),),
+        burners=(),
+        elements=(),
+        oil_drips=(),
+        firing=FiringSpec(("up", "muffle"), None, None, None, (), (), (), ()),
+        missing=(),
+    )
+    p_muf = draft_path_from_spec(muffle_spec)
+    assert dr.draw(p_muf, {"chamber 1": 1200.0, "chamber 2": 1100.0}, prod_w).air > 0.0
+
+    # Rectangular nested muffle ("sides" faces -> fallback loop over inner.walls) and reverse order
+    muffle_rect = replace(
+        muffle_circ,
+        plan="rectangle",
+        diameter=None,
+        length=_exact(0.5),
+        width=_exact(0.5),
+        walls=(_brick_lining("sides", ("left", "right"), thick=0.0254),),
+    )
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        muffle_spec, outer, muffle_rect, None, "point"
+    ) == pytest.approx(0.0254)
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        muffle_spec, muffle_rect, outer, None, "point"
+    ) == pytest.approx(0.0254)
+    muffle_no_thick = replace(
+        muffle_rect,
+        walls=(
+            replace(
+                muffle_rect.walls[0],
+                total_thickness=None,
+                layers=(replace(muffle_rect.walls[0].layers[0], thickness=None),),
+            ),
+        ),
+    )
+    with pytest.raises(HeatNotModelledError, match="separating wall thickness"):
+        fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+            muffle_spec, outer, muffle_no_thick, None, "point"
+        )
+
+    # 4. Explicit "back" / "front" wall face thicknesses (without guessing "all")
+    two = _two_chamber_climbing_spec(climb=None, with_flues=True)
+    ch1_back = replace(
+        two.chambers[0],
+        walls=(_brick_lining("back-w", ("back",), thick=0.1143),),
+    )
+    ch2_no_x = replace(
+        two.chambers[1],
+        x_from=None,
+        walls=(_brick_lining("sides-w", ("left", "right"), thick=0.2),),
+    )
+    ch2_front = replace(ch2_no_x, walls=(_brick_lining("front-w", ("front",), thick=0.15),))
+    sp_back_only = replace(two, chambers=(ch1_back, ch2_no_x), walls=())
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        sp_back_only, ch1_back, ch2_no_x, None, "point"
+    ) == pytest.approx(0.1143)
+    assert (
+        dr.draw(
+            draft_path_from_spec(sp_back_only),
+            {"firebox": 1000.0, "chamber 1": 1200.0, "chamber 2": 1300.0, "stack": 1100.0},
+            prod_w,
+        ).air
+        > 0.0
+    )
+
+    sp_front_only = replace(two, chambers=(two.chambers[0], ch2_front), walls=())
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        sp_front_only, two.chambers[0], ch2_front, None, "point"
+    ) == pytest.approx(0.15)
+
+    # Both explicit back and front: summed when bw is None, single shared wall when bw is present
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        sp_back_only, ch1_back, ch2_front, None, "point"
+    ) == pytest.approx(0.1143 + 0.15)
+    bw_empty = replace(
+        two.walls[0],
+        thickness=None,
+        lining=replace(
+            two.walls[0].lining,
+            total_thickness=None,
+            layers=(replace(two.walls[0].lining.layers[0], thickness=None),),
+        ),
+    )
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        sp_back_only, ch1_back, ch2_front, bw_empty, "point"
+    ) == pytest.approx(0.1143)
+
+
+def test_c3_burner_port_aggregation_and_gas_override() -> None:
+    # 1. Real olsen-kit-16, olsen-kit-50, olsen-kit-100 derive parallel burner-port intake counts
+    for kid, exp_point, exp_lo, exp_hi in (
+        ("olsen-kit-16.yaml", 8, 8, 9),
+        ("olsen-kit-50.yaml", 16, 15, 18),
+        ("olsen-kit-100.yaml", 20, 20, 20),
+    ):
+        sp = load_spec(DEFAULT_DESIGN2_DIR / kid)
+        ports = [op for op in sp.openings if op.role == "burner-port"]
+        ends: tuple[tuple[Literal["lo", "point", "hi"], int], ...] = (
+            ("point", exp_point),
+            ("lo", exp_lo),
+            ("hi", exp_hi),
+        )
+        for end, exp_n in ends:
+            els, errs = fs._intake_branches(  # pyright: ignore[reportPrivateUsage]
+                sp, ports, sp.chambers[0], "chamber", 0.0, end
+            )
+            assert errs == []
+            assert len(els) == 2
+            assert els[0].kind == "inlet"
+            assert els[0].branches == exp_n
+            assert els[1].kind == "duct"
+            assert els[1].branches == exp_n
+            assert els[1].length == pytest.approx(
+                {"point": 4.75 * IN, "lo": 4.5 * IN, "hi": 5.0 * IN}[end]
+            )
+        # draft_path_from_spec advances past intakes and stops honestly at unbounded exit.count
+        with pytest.raises(HeatNotModelledError, match=r"exits?\.count: unbounded band"):
+            draft_path_from_spec(sp)
+
+    # 2. End-to-end draft_path_from_spec when exit count is bounded (olsen-kit-100 with 2 exits)
+    o100 = load_spec(DEFAULT_DESIGN2_DIR / "olsen-kit-100.yaml")
+    fixed_exits = tuple(
+        replace(op, count=_exact(2.0)) if op.role == "exit-flue" else op for op in o100.openings
+    )
+    p100 = draft_path_from_spec(replace(o100, openings=fixed_exits))
+    prod_g = gas.products(gas.propane(), 1.1, fs.DEFAULT_AMBIENT_K)
+    assert dr.draw(p100, {"chamber": 1350.0}, prod_g).air > 0.1
+
+    # 3. Edge cases for _aggregate_burner_ports:
+    #    - single port opening, BurnersSpec.fires=None matched via b.ports, z_foot column,
+    #      and mouth_scale < 1.0
+    p_single = _opening(
+        "bp1",
+        "burner-port",
+        "chamber",
+        "floor",
+        ("outside", "chamber"),
+        diameter=0.06,
+        count=None,
+        z_foot=-0.1,
+        shape="circle",
+    )
+    sp_single = _base_box_spec(
+        "synth-bp",
+        roof_form="flat",
+        roof_rise=0.0,
+        burners=(BurnersSpec("b", None, "venturi", _exact(6.0), None, None, ("bp1",), "g", None),),
+        fuels=(FuelSpec("g", "propane", ("chamber",), None, None, None, None),),
+        openings=(
+            p_single,
+            _opening(
+                "ex", "exit-flue", "roof", "crown", ("chamber", "outside"), area=0.04, count=1.0
+            ),
+        ),
+        firing=FiringSpec(("up",), None, None, None, (), (), (), ()),
+    )
+    p_scaled = draft_path_from_spec(sp_single, stage=0, mouth_open=0.5)
+    assert p_scaled.elements[0].branches == 6
+    assert p_scaled.elements[0].k > 0.5
+    raw_els, raw_errs = fs._intake_branches(  # pyright: ignore[reportPrivateUsage]
+        sp_single, [p_single], sp_single.chambers[0], "chamber", 0.0, "point"
+    )
+    assert raw_errs == []
+    assert any(e.kind == "column" and "bp1 to chamber" in e.name for e in raw_els)
+    assert sum(e.rise for e in p_scaled.elements if e.kind == "column") == pytest.approx(0.97)
+
+    #    - Differing port dimensions across walls -> honest refusal
+    p_diff = _opening(
+        "bp2",
+        "burner-port",
+        "chamber",
+        "floor",
+        ("outside", "chamber"),
+        diameter=0.09,
+        count=None,
+        shape="circle",
+    )
+    with pytest.raises(HeatNotModelledError, match="differ across openings"):
+        draft_path_from_spec(replace(sp_single, openings=(p_single, p_diff, sp_single.openings[1])))
+
+    #    - Unsized port -> honest refusal
+    p_unsized = replace(p_single, diameter=None, width=None, height=None, area=None)
+    with pytest.raises(HeatNotModelledError, match="width/height/diameter/area missing"):
+        draft_path_from_spec(replace(sp_single, openings=(p_unsized, sp_single.openings[1])))
+
+    #    - Missing, unbounded, or <= 0 BurnersSpec.count -> honest refusal
+    for bad_cnt in (None, Band(4.0, math.inf), _exact(0.0)):
+        bad_b = (replace(sp_single.burners[0], count=bad_cnt),)
+        with pytest.raises(HeatNotModelledError, match="count"):
+            draft_path_from_spec(replace(sp_single, burners=bad_b))
+
+    #    - BurnersSpec not targeting chamber, host mismatch, mixed counted/uncounted, unbounded z
+    no_target_b = (replace(sp_single.burners[0], fires="other", ports=()),)
+    with pytest.raises(HeatNotModelledError, match="front air intake"):
+        draft_path_from_spec(replace(sp_single, burners=no_target_b))
+
+    bad_host_op = replace(p_single, host="other-part", joins=("other-part", "chamber"))
+    els_h, errs_h = fs._intake_branches(  # pyright: ignore[reportPrivateUsage]
+        sp_single, [bad_host_op], sp_single.chambers[0], "chamber", 0.0, "point"
+    )
+    assert els_h == []
+    assert errs_h
+
+    p_counted = replace(p_single, name="bp_cnt", count=_exact(2.0))
+    els_mix, errs_mix = fs._intake_branches(  # pyright: ignore[reportPrivateUsage]
+        sp_single, [p_single, p_counted], sp_single.chambers[0], "chamber", 0.0, "point"
+    )
+    assert len(els_mix) == 3
+    assert errs_mix  # counted succeeds, uncounted refuses
+
+    p_unb_z = replace(p_single, z_foot=Band(0.0, math.inf))
+    with pytest.raises(HeatNotModelledError, match="unbounded band"):
+        draft_path_from_spec(replace(sp_single, openings=(p_unb_z, sp_single.openings[1])))
+
+    # 4. fuel_from_spec explicit gas.Fuel override on open-gas burner kilns & mismatch refusals
+    kahler = load_spec(DEFAULT_DESIGN2_DIR / "kahler-salt.yaml")
+    with pytest.raises(HeatNotModelledError, match="gas fuel kind"):
+        fuel_from_spec(kahler)
+    assert fuel_from_spec(kahler, gas.propane()).species == "C3H8"
+    assert fuel_from_spec(kahler, gas.natural_gas()).species == "CH4"
+    with pytest.raises(HeatNotModelledError, match="spec burns gas, the fuel given is wood"):
+        fuel_from_spec(kahler, gas.wood(0.12, 19e6))
+
+    assert fuel_from_spec(sp_single, gas.propane()).species == "C3H8"
+    with pytest.raises(HeatNotModelledError, match="spec burns propane"):
+        fuel_from_spec(sp_single, gas.natural_gas())
+    with pytest.raises(HeatNotModelledError, match="spec burns propane, the fuel given is wood"):
+        fuel_from_spec(sp_single, gas.wood(0.12, 19e6))
+
+    # 5. Additional branch coverage: op.area summary, unplaced patches missing z_foot,
+    #    multi-chamber z_floor=None fallback, op.face=None thickness, sloped length missing
+    op_area = _opening(
+        "a_op", "air-inlet", "chamber", "front", ("outside", "chamber"), area=0.04, count=1.0
+    )
+    op_no_z_front = _opening(
+        "nz_f", "door", "chamber", "front", ("outside", "chamber"), width=0.2, height=0.2, count=1.0
+    )
+    op_no_z_left = _opening(
+        "nz_l", "door", "chamber", "left", ("outside", "chamber"), width=0.2, height=0.2, count=1.0
+    )
+    cav_extra = cavity_from_spec(
+        replace(sp_single, openings=(op_area, op_no_z_front, op_no_z_left))
+    )
+    assert cav_extra.openings[0].area_each == pytest.approx(0.04)
+    assert "nz_f" in cav_extra.unplaced_openings
+    assert "nz_l" in cav_extra.unplaced_openings
+    assert (
+        fs._known_face_thickness(  # pyright: ignore[reportPrivateUsage]
+            sp_single, sp_single.chambers[0], None, "point"
+        )
+        is None
+    )
+    assert (
+        fs._chamber_floor_z(  # pyright: ignore[reportPrivateUsage]
+            replace(sp_single, chambers=(replace(sp_single.chambers[0], z_floor=None),)),
+            0,
+            0.0,
+            0.0,
+            0.0,
+            "point",
+        )
+        == 0.0
+    )
+    with pytest.raises(HeatNotModelledError, match="sloped tube length"):
+        draft_path_from_spec(
+            replace(
+                sp_single,
+                climb=_exact(0.2),
+                chambers=(replace(sp_single.chambers[0], length=None),),
+            )
         )
