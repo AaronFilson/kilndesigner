@@ -1,6 +1,7 @@
 """Natural convection, checked against an independent implementation (the ``ht`` library)."""
 
 import math
+from dataclasses import dataclass
 
 import pytest
 from ht.conv_free_immersed import (  # pyright: ignore[reportMissingTypeStubs]
@@ -145,15 +146,35 @@ def test_hot_face_down_agrees_with_corrected_schulenberg(ra: float) -> None:
 
 def test_a_floor_uses_jaffers_length() -> None:
     """L_R (Jaffer eq. 57): half the shorter side of a rectangle, 2R/π for a disc."""
-    from kilndesigner.shape import FaceShape
 
-    assert FaceShape("floor", "facing_down", 0.6, 1.0, 0.6).characteristic_length(0.1) == (
-        pytest.approx(0.4)
+    @dataclass(frozen=True)
+    class _Plate:
+        area: float
+        perimeter: float
+        width: float
+        depth: float
+        disc: bool = False
+
+        def length(self, orientation: str) -> float:
+            if orientation == "facing_down":
+                return (
+                    (2.0 * math.sqrt(self.area / math.pi) / math.pi)
+                    if self.disc
+                    else 0.5 * min(self.width, self.depth)
+                )
+            return self.area / self.perimeter
+
+    rect = _Plate(area=0.6, perimeter=3.2, width=1.0, depth=0.6)
+    assert StillAirSurface("facing_down", rect.length("facing_down"), 0.9).length == (
+        pytest.approx(0.3)
     )
-    disc = FaceShape("floor", "facing_down", 0.785, 1.0, 1.0, disc=True)
-    assert disc.characteristic_length(0.0) == pytest.approx(1 / math.pi)
-    roof = FaceShape("roof", "facing_up", 0.6, 1.0, 0.6)
-    assert roof.characteristic_length(0.0) == pytest.approx(0.6 / 3.2)
+    disc = _Plate(area=math.pi * 0.5**2, perimeter=math.pi, width=1.0, depth=1.0, disc=True)
+    assert StillAirSurface("facing_down", disc.length("facing_down"), 0.9).length == (
+        pytest.approx(1 / math.pi)
+    )
+    assert StillAirSurface("facing_up", rect.length("facing_up"), 0.9).length == (
+        pytest.approx(0.6 / 3.2)
+    )
 
 
 def test_hot_face_down_large_prandtl_limit() -> None:

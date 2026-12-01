@@ -32,9 +32,6 @@ def test_there_is_a_notebook_per_solver() -> None:
         "wall_heat_loss",
         "surface",
         "transient_wall",
-        "combustion",
-        "arch_thrust",
-        "castable_conductivity",
     }
 
 

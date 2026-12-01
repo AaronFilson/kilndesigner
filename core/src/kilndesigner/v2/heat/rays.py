@@ -61,7 +61,6 @@ type Matrix = NDArray[np.float64]
 CHUNK = 100_000  # rays in flight: the memory the trace takes
 ZONED_CHUNK = 500_000  # with gas zones, ray-regions in flight: a ray carries one interval a region
 COVER_TOL = 1e-6  # m: a ray's path not covered by the regions to this is a gap in the tiling
-ANGULAR = 0.05  # rad: OCCT's angular deflection for curved faces
 QUANTILES = np.linspace(0.0025, 0.9975, 200)
 # Embree works in float32: an origin moved less than its spacing (6e-8 at 0.5 m) is lost and the
 # ray hits its own triangle (seen in the survey: half the rays), so 1e-6 m
@@ -534,35 +533,7 @@ def _working(r: Rays, triangles: int) -> Step:
     )
 
 
-# --- zones from the engine's own solids ----------------------------------------------------------
-
-
-def solid_zones(solid: Any, classify: Any, tol: float = 0.5, scale: float = 1e-3) -> list[Zone]:
-    """The faces of a build123d solid (the gas volume) as named zones: OCCT's triangulation of
-    each face (``tol`` its linear deflection in the solid's units), flipped so the normals point
-    into the gas (a solid's faces point out), scaled to metres. ``classify`` names each face, or
-    returns None to leave it out."""
-    groups: dict[str, list[Any]] = {}
-    for face in solid.faces():
-        name = classify(face)
-        if name is not None:
-            groups.setdefault(name, []).append(face)
-    return [Zone(name, face_triangles(faces, tol, scale)) for name, faces in groups.items()]
-
-
-def face_triangles(faces: Sequence[Any], tol: float = 0.5, scale: float = 1e-3) -> Matrix:
-    """The faces of a solid tessellated by OCCT (``tol`` the linear deflection in the solid's
-    units, and 0.05 rad the angular: facets of 0.2 rad left a dome's area 0.37 % short), each
-    triangle wound so its normal points into the gas (a solid's faces point out), scaled to
-    metres; triangles with no area dropped."""
-    ts: list[Matrix] = []
-    for face in faces:
-        verts, idx = face.tessellate(tol, ANGULAR)
-        v = np.array([[p.X, p.Y, p.Z] for p in verts], dtype=np.float64) * scale
-        ts.append(np.array([v[[a, c, b]] for a, b, c in idx]))
-    t = np.concatenate(ts)
-    area, _ = _geometry(t)
-    return t[area > 1e-14]
+# --- box zones for internal envelopes -------------------------------------------------------------
 
 
 def box_zone(name: str, lo: Sequence[float], hi: Sequence[float]) -> Zone:

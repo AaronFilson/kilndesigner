@@ -13,7 +13,6 @@ import numpy as np
 import pytest
 import trimesh  # pyright: ignore[reportMissingTypeStubs]
 
-from kilndesigner.shape import Arch
 from kilndesigner.thermal.radiation import BOX_FACES, box, covered
 from kilndesigner.v2.heat import rays
 from kilndesigner.v2.heat.from_spec import cavity_from_spec
@@ -23,20 +22,33 @@ IN = 0.0254
 N = 100_000
 
 
+def _arch_arc_and_area(span: float, rise: float) -> tuple[float, float]:
+    """Arc length and segment area of a circular-segment arch."""
+    r = (span**2 / 4.0 + rise**2) / (2.0 * rise)
+    half = math.asin(span / (2.0 * r))
+    return 2.0 * r * half, r * r * half - 0.5 * span * (r - rise)
+
+
+def _quad(
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    p2: tuple[float, float, float],
+    p3: tuple[float, float, float],
+) -> np.ndarray[Any, np.dtype[np.float64]]:
+    return np.array([[p0, p1, p2], [p0, p2, p3]], dtype=np.float64)
+
+
 def _cube_zones() -> list[rays.Zone]:
-    """A unit cube from build123d, its faces named as `radiation.box` names them."""
-    from build123d import Box, Pos
-
-    def name(face: Any) -> str:
-        c = face.center()
-        for axis, (lo, hi) in (("X", ("left", "right")), ("Y", ("front", "back")),
-                               ("Z", ("floor", "roof"))):  # fmt: skip
-            v = getattr(c, axis) - (0.5 if axis == "Z" else 0.0)
-            if abs(abs(v) - 0.5) < 1e-9:
-                return lo if v < 0 else hi
-        raise AssertionError(c)
-
-    return rays.solid_zones(Pos(0, 0, 0.5) * Box(1, 1, 1), name, tol=0.01, scale=1.0)
+    """A unit cube [-0.5, 0.5]^2 x [0, 1] with inward normals, named like `radiation.box`."""
+    faces = {
+        "left": _quad((-0.5, -0.5, 0.0), (-0.5, 0.5, 0.0), (-0.5, 0.5, 1.0), (-0.5, -0.5, 1.0)),
+        "right": _quad((0.5, -0.5, 0.0), (0.5, -0.5, 1.0), (0.5, 0.5, 1.0), (0.5, 0.5, 0.0)),
+        "front": _quad((-0.5, -0.5, 0.0), (-0.5, -0.5, 1.0), (0.5, -0.5, 1.0), (0.5, -0.5, 0.0)),
+        "back": _quad((-0.5, 0.5, 0.0), (0.5, 0.5, 0.0), (0.5, 0.5, 1.0), (-0.5, 0.5, 1.0)),
+        "floor": _quad((-0.5, -0.5, 0.0), (0.5, -0.5, 0.0), (0.5, 0.5, 0.0), (-0.5, 0.5, 0.0)),
+        "roof": _quad((-0.5, -0.5, 1.0), (-0.5, 0.5, 1.0), (0.5, 0.5, 1.0), (0.5, -0.5, 1.0)),
+    }
+    return [rays.Zone(name, faces[name]) for name in BOX_FACES]
 
 
 @pytest.fixture(scope="module")
@@ -115,13 +127,13 @@ def test_the_engines_sprung_arch_against_the_covered_formula() -> None:
     areas, closed-form volume, and Cauchy's mean-chord volume from the traced rays."""
     c = cavity_from_spec(load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml"))
     w, d, h, rise = c.chamber.width, c.chamber.length, c.chamber.height, c.chamber.roof_rise
-    arch = Arch(w, rise)
+    arc_length, segment_area = _arch_arc_and_area(w, rise)
     r = rays.trace(list(c.zones), rays=N)
     assert r.lost == 0
     a = dict(zip(r.names, r.areas, strict=True))
-    assert a["roof"] == pytest.approx(arch.arc_length * d, rel=2e-3)
-    assert a["back"] == pytest.approx(w * h + arch.segment_area, rel=2e-3)
-    assert c.volume == pytest.approx(w * d * h + arch.segment_area * d, rel=1e-6)
+    assert a["roof"] == pytest.approx(arc_length * d, rel=2e-3)
+    assert a["back"] == pytest.approx(w * h + segment_area, rel=2e-3)
+    assert c.volume == pytest.approx(w * d * h + segment_area * d, rel=1e-6)
     assert r.volume == pytest.approx(c.volume, rel=5e-3)
 
 
@@ -140,7 +152,8 @@ def test_the_fast_fires_own_chamber_with_its_openings_and_setting() -> None:
     assert a["exit"] == pytest.approx(67.5 * IN**2)
     assert a["upper-exit"] == pytest.approx(101.25 * IN**2)
     w, h, rise = c.chamber.width, c.chamber.height, c.chamber.roof_rise
-    wall = w * h + Arch(w, rise).segment_area
+    _, segment_area = _arch_arc_and_area(w, rise)
+    wall = w * h + segment_area
     assert a["back"] == pytest.approx(wall - 67.5 * IN**2 - 101.25 * IN**2, rel=2e-3)
     left, right = e.factor("left", "setting"), e.factor("right", "setting")
     assert left == pytest.approx(right, abs=0.01)

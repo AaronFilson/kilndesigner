@@ -124,17 +124,36 @@ def test_gas_zones_conserve_energy_and_at_one_temperature_are_one_zone() -> None
     """The unit cube traced as two gas zones (its halves): at one gas temperature the surfaces
     get what one zone gives them; with the zones at two temperatures the hotter loses more; the
     enclosure conserves energy to round-off either way."""
-    from build123d import Box, Pos
-
     from kilndesigner.v2.heat import rays
 
-    def name(face: Any) -> str:
-        c = face.center()
-        n = round(c.X, 3), round(c.Y, 3), round(c.Z - 0.5, 3)
-        return {(-0.5, 0, 0): "left", (0.5, 0, 0): "right", (0, -0.5, 0): "front",
-                (0, 0.5, 0): "back", (0, 0, -0.5): "floor"}.get(n, "roof")  # fmt: skip
+    def quad(
+        p0: tuple[float, float, float],
+        p1: tuple[float, float, float],
+        p2: tuple[float, float, float],
+        p3: tuple[float, float, float],
+    ) -> np.ndarray[Any, np.dtype[np.float64]]:
+        return np.array([[p0, p1, p2], [p0, p2, p3]], dtype=np.float64)
 
-    zones = rays.solid_zones(Pos(0, 0, 0.5) * Box(1, 1, 1), name, tol=0.01, scale=1.0)
+    zones = [
+        rays.Zone(
+            "left", quad((-0.5, -0.5, 0.0), (-0.5, 0.5, 0.0), (-0.5, 0.5, 1.0), (-0.5, -0.5, 1.0))
+        ),
+        rays.Zone(
+            "right", quad((0.5, -0.5, 0.0), (0.5, -0.5, 1.0), (0.5, 0.5, 1.0), (0.5, 0.5, 0.0))
+        ),
+        rays.Zone(
+            "front", quad((-0.5, -0.5, 0.0), (-0.5, -0.5, 1.0), (0.5, -0.5, 1.0), (0.5, -0.5, 0.0))
+        ),
+        rays.Zone(
+            "back", quad((-0.5, 0.5, 0.0), (0.5, 0.5, 0.0), (0.5, 0.5, 1.0), (-0.5, 0.5, 1.0))
+        ),
+        rays.Zone(
+            "floor", quad((-0.5, -0.5, 0.0), (0.5, -0.5, 0.0), (0.5, 0.5, 0.0), (-0.5, 0.5, 0.0))
+        ),
+        rays.Zone(
+            "roof", quad((-0.5, -0.5, 1.0), (-0.5, 0.5, 1.0), (0.5, 0.5, 1.0), (0.5, -0.5, 1.0))
+        ),
+    ]
     big = 10.0
     regions = (rays.Region(0, (-big, -big, -big), (0.0, big, big)),
                rays.Region(1, (0.0, -big, -big), (big, big, big)))  # fmt: skip

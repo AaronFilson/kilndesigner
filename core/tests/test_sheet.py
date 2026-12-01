@@ -5,7 +5,6 @@ from typing import Any
 
 import pytest
 
-from kilndesigner.report import _unique_checks  # pyright: ignore[reportPrivateUsage]
 from kilndesigner.sheet import (
     Check,
     ExpressionError,
@@ -216,17 +215,6 @@ def test_the_sheet_must_reproduce_the_engines_number() -> None:
     s.agrees("σ", Q_(1781.7, "psi"), rel=1e-3)
     with pytest.raises(SheetMismatchError, match="the engine"):
         s.agrees("σ", 1.0)
-
-
-def test_a_check_that_fires_twice_gets_two_ids() -> None:
-    c = rod(3000).check()
-    findings = [
-        Finding.failed(c, "one"),
-        Finding.failed(c, "two"),
-        Finding(level="info", message="x"),
-    ]
-    ids = [(f.check.id, f.check.label) for f in _unique_checks(findings) if f.check]
-    assert ids == [("test.rod", "E1"), ("test.rod-2", "E2")]
 
 
 def coldest_air() -> Sheet:

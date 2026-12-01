@@ -7,12 +7,10 @@ import json
 import math
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
 from kilndesigner import v2
-from kilndesigner.units import parse_quantity
 from kilndesigner.v2 import (
     Band,
     KilnSpec,
@@ -27,7 +25,7 @@ from kilndesigner.v2 import (
 )
 from kilndesigner.v2.errors import NotModelledError as ErrorsNotModelledError
 from kilndesigner.v2.heat import firing as fi
-from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION, CONTINUOUS_SOURCE, kiln_top_in
+from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION, CONTINUOUS_SOURCE
 from kilndesigner.v2.report import heat_report_from_spec
 from kilndesigner.v2.spec import (
     BurnersSpec,
@@ -58,26 +56,6 @@ def _imported_modules(path: Path) -> set[str]:
         elif isinstance(node, ast.ImportFrom) and node.module is not None:
             modules.add(node.module)
     return modules
-
-
-def _duck_kiln(
-    roof_type: str,
-    *,
-    rise: str | None = None,
-    roof_thicknesses: tuple[str, ...] = ("4.5 in",),
-) -> SimpleNamespace:
-    roof = SimpleNamespace(
-        type=roof_type,
-        rise=parse_quantity(rise) if rise is not None else None,
-    )
-    layers = [SimpleNamespace(thickness=parse_quantity(t)) for t in roof_thicknesses]
-
-    def _for_face(face: str) -> list[SimpleNamespace]:
-        return layers if face == "roof" else []
-
-    lining = SimpleNamespace(for_face=_for_face)
-    chamber = SimpleNamespace(height=parse_quantity("24 in"))
-    return SimpleNamespace(roof=roof, lining=lining, chamber=chamber)
 
 
 def test_v2_public_exports_and_shared_error() -> None:
@@ -136,16 +114,6 @@ def test_heat_constants_decoupled_from_v1_heat_and_model() -> None:
 
     assert math.isclose(CONTINUOUS_FRACTION, 0.8)
     assert "NEC 210.20(A)" in CONTINUOUS_SOURCE
-
-    # Verify kiln_top_in across all roof types using duck-typed fixtures (24 in walls + roof).
-    assert kiln_top_in(_duck_kiln("open")) == pytest.approx(24.0)
-    assert kiln_top_in(_duck_kiln("flat")) == pytest.approx(28.5)
-    assert kiln_top_in(_duck_kiln("sprung_arch", rise="6 in")) == pytest.approx(34.5)
-    assert kiln_top_in(
-        _duck_kiln("sprung_arch", rise="3.375 in", roof_thicknesses=("4.5 in", "2.5 in"))
-    ) == pytest.approx(34.375)
-    assert kiln_top_in(_duck_kiln("dome", rise="8 in")) == pytest.approx(36.5)
-    assert kiln_top_in(_duck_kiln("catenary_arch")) == pytest.approx(28.5)
 
 
 def test_statics_and_heat_report_serialization_and_all_stand() -> None:

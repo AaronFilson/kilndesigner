@@ -4,11 +4,11 @@ available heat, NIST's methane, FAO's wood formula and the review's wood tables.
 
 from __future__ import annotations
 
+import cantera as ct  # pyright: ignore[reportMissingTypeStubs]
 import fuel as own
 import pytest
 import reference as ref
 
-from kilndesigner.combustion import available_heat
 from kilndesigner.v2.heat import gas, sources
 
 ROOM = 298.15
@@ -17,16 +17,28 @@ U = 0.12 / 0.88  # water per kg dry wood
 NET_AS_FIRED = 19e6 - 2.44e6 * U  # J per kg dry wood (FAO UBET eq. 3)
 
 
+def _cantera_available_heat(t_k: float, lam: float, t_air_k: float, fuel: str) -> float:
+    species = "C3H8" if fuel == "propane" else "CH4"
+    g = ct.Solution("gri30.yaml")
+    g.TP = t_air_k, 101_325.0
+    g.set_equivalence_ratio(1.0 / lam, species, f"O2:1.0, N2:{sources.N2_PER_O2}")
+    y_fuel = float(g.Y[g.species_index(species)])
+    h_reactants = float(g.enthalpy_mass)
+    g.TP = t_k, 101_325.0
+    g.equilibrate("TP")
+    return (h_reactants - float(g.enthalpy_mass)) / y_fuel
+
+
 @pytest.mark.parametrize("fuel", ["propane", "natural_gas"])
 @pytest.mark.parametrize("lam", [0.9, 1.0, 1.15, 1.5])
 @pytest.mark.parametrize("t", [400.0, 873.15, 1273.15, 1558.15, 1904.0])
 def test_gas_fuels_keep_v1s_available_heat(fuel: str, lam: float, t: float) -> None:
-    """The same Cantera thermodynamics as v1's `combustion.available_heat`: the table's linear
-    interpolation agrees to 1e-4 of the heat."""
+    """Direct Cantera GRI-Mech 3.0 equilibrium check: the table's linear interpolation agrees to
+    1e-4 of the heat."""
     f = gas.propane() if fuel == "propane" else gas.natural_gas()
     p = gas.products(f, lam, ROOM)
-    v1 = available_heat(t, lam, ROOM, fuel)  # pyright: ignore[reportArgumentType]
-    assert p.released(t) == pytest.approx(v1, rel=1e-4)
+    expected = _cantera_available_heat(t, lam, ROOM, fuel)
+    assert p.released(t) == pytest.approx(expected, rel=1e-4)
 
 
 def test_methanes_net_heat_is_nists_less_the_water() -> None:

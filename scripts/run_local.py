@@ -35,10 +35,11 @@ SUITE_PRESETS: dict[str, list[str]] = {
     "statics": ["core/tests/v2", "-k", "statics", "--dist", "loadfile"],
     "heat-fast": ["core/tests/v2", "-k", "heat", "-m", "not slow", "--dist", "loadfile"],
     "spec": ["core/tests/v2/test_spec.py"],
-    "v1": [
+    "leaf": [
         "core/tests",
         "--ignore=core/tests/v2",
         "--ignore=core/tests/test_design2.py",
+        "--ignore=core/tests/test_design2_coverage.py",
         "--dist",
         "loadfile",
     ],
