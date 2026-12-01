@@ -8,6 +8,7 @@ fitted (decision 4).
 from __future__ import annotations
 
 from kilndesigner.v2.errors import NotModelledError, OutOfRangeError
+from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.heat.draft import TwoWayFlow, two_way_flow
 from kilndesigner.v2.heat.from_spec import draft_path_from_spec, series_model_from_spec
 from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
@@ -29,6 +30,7 @@ __all__ = [
     "V2_ENGINE_VERSION",
     "Band",
     "FaceThermalProfile",
+    "GeometryPreview",
     "KilnSpec",
     "MissingField",
     "NotModelledError",
@@ -42,6 +44,7 @@ __all__ = [
     "design_spec_with_firing",
     "draft_path_from_spec",
     "from_design",
+    "geometry_preview_from_spec",
     "hot_profiles",
     "load_from_spec",
     "load_spec",

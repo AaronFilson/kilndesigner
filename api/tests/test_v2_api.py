@@ -327,6 +327,8 @@ async def test_v2_check_accepts_yaml_and_document(v2_client: httpx.AsyncClient) 
     body = from_yaml.json()
     assert body["id"] == "fast-fire"
     assert body["name"] == "Olsen fast-fire wood kiln"
+    assert body["mode"] == "reference"
+    assert body["target_cone"] == "10"
     assert body["chambers"] == ["chamber"]
     assert body["roofs"] == ["arch"]
     assert body["fuels"] == ["wood"]
@@ -336,13 +338,22 @@ async def test_v2_check_accepts_yaml_and_document(v2_client: httpx.AsyncClient) 
     from_doc = await v2_client.post("/api/v2/check", json={"document": doc})
     assert from_doc.status_code == 200, from_doc.text
     assert from_doc.json()["id"] == "fast-fire"
+    assert from_doc.json()["mode"] == "reference"
+    assert from_doc.json()["target_cone"] == "10"
     assert from_doc.json()["chambers"] == body["chambers"]
 
     # Document with follows: also resolves via worked_in(document, folder)
     tmpl_doc = read_yaml(TEMPLATE_ELECTRIC.read_text(encoding="utf-8"))
     tmpl_from_doc = await v2_client.post("/api/v2/check", json={"document": tmpl_doc})
     assert tmpl_from_doc.status_code == 200, tmpl_from_doc.text
+    assert tmpl_from_doc.json()["mode"] == "user"
+    assert tmpl_from_doc.json()["target_cone"] == "8"
     assert tmpl_from_doc.json()["chambers"] == ["chamber"]
+
+    singh_src = (DESIGN2 / "singh-lowfire.yaml").read_text(encoding="utf-8")
+    singh = await v2_client.post("/api/v2/check", json={"source": singh_src})
+    assert singh.status_code == 200, singh.text
+    assert singh.json()["target_cone"] is None
 
     olsen_src = OLSEN_24.read_text(encoding="utf-8")
     olsen = await v2_client.post("/api/v2/check", json={"source": olsen_src})
@@ -796,3 +807,151 @@ async def test_schema_library_and_health_offline(
     checked = await v2_client.post("/api/designs/check", json={"document": doc})
     assert checked.status_code == 200
     assert checked.json()["document"]["schema"] == 2
+
+
+async def test_v2_catalog_list_and_detail(
+    v2_client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    response = await v2_client.get("/api/v2/catalog")
+    assert response.status_code == 200, response.text
+    items = response.json()
+    assert len(items) == 85
+    by_id = {item["id"]: item for item in items}
+
+    assert sum(1 for item in items if item["category"] == "reference") == 52
+    assert sum(1 for item in items if item["category"] == "template") == 20
+    assert sum(1 for item in items if item["category"] == "user") == 13
+
+    assert by_id["fast-fire"]["category"] == "reference"
+    assert by_id["fast-fire"]["fuels"] == ["wood"]
+    assert by_id["fast-fire"]["roof_forms"] == ["vault"]
+    assert by_id["fast-fire"]["chamber_count"] == 1
+    assert by_id["fast-fire"]["target_cone"] == "10"
+
+    assert by_id["template-round-electric"]["category"] == "template"
+    assert by_id["template-round-electric"]["fuels"] == ["electric"]
+    assert by_id["template-round-electric"]["roof_forms"] == ["flat"]
+    assert by_id["template-round-electric"]["target_cone"] == "8"
+
+    assert by_id["example-olsen-two-chamber"]["category"] == "user"
+    assert by_id["example-olsen-two-chamber"]["chamber_count"] == 2
+
+    for item_id, expected_path in (
+        ("fast-fire", FAST_FIRE),
+        ("template-round-electric", TEMPLATE_ELECTRIC),
+        ("example-olsen-two-chamber", DESIGN2 / "example-olsen-two-chamber.yaml"),
+    ):
+        detail = await v2_client.get(f"/api/v2/catalog/{item_id}")
+        assert detail.status_code == 200, detail.text
+        body = detail.json()
+        assert body["id"] == item_id
+        assert body["source"] == expected_path.read_text(encoding="utf-8")
+
+    assert (await v2_client.get("/api/v2/catalog/does-not-exist")).status_code == 404
+    for bad_id in (
+        "..",
+        "..%2Ffast-fire",
+        "..%5Cfast-fire",
+        "fast-fire%00",
+        "nested/fast-fire",
+    ):
+        traversal = await v2_client.get(f"/api/v2/catalog/{bad_id}")
+        assert traversal.status_code in (404, 422), (bad_id, traversal.status_code)
+
+    # Custom directory edge cases: non-dict YAML, cycles, readings, during-stage fallback cone
+    d2 = tmp_path / "custom" / "design2"
+    d2.mkdir(parents=True)
+    (d2 / "not-a-dict.yaml").write_text("- just\n- a list\n", encoding="utf-8")
+    (d2 / "cycle-a.yaml").write_text("schema: 2\nmode: user\nfollows: cycle-b\n", encoding="utf-8")
+    (d2 / "cycle-b.yaml").write_text("schema: 2\nmode: user\nfollows: cycle-a\n", encoding="utf-8")
+    (d2 / "missing-parent.yaml").write_text(
+        "schema: 2\nmode: user\nfollows: nope\n", encoding="utf-8"
+    )
+    (d2 / "bad-parent-follow.yaml").write_text(
+        "schema: 2\nmode: user\nfollows: not-a-dict\nfiring: {draft: {kinds: [down]}}\n",
+        encoding="utf-8",
+    )
+    (d2 / "readings-item.yaml").write_text(
+        """schema: 2
+mode: user
+parts:
+  ignored: not-a-dict
+  c1: {kind: chamber}
+  f1:
+    kind: fuel
+    fuel:
+      readings:
+      - {id: r1, value: coal}
+      - {id: r2, taken: true, value: wood}
+  f2:
+    kind: fuel
+    fuel:
+      readings:
+      - {id: r0}
+      - {id: r1, value: gas}
+  f3:
+    kind: fuel
+    fuel:
+      readings: not-a-list
+  r1:
+    kind: roof
+    form: vault
+firing:
+  targets:
+    ignored: not-a-dict
+    stage1:
+      during: warm
+      cone:
+        readings:
+        - {id: a, value: "06"}
+    stage2:
+      during: soak
+      cone: "04"
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "custom"))
+    custom_list = await v2_client.get("/api/v2/catalog")
+    assert custom_list.status_code == 200
+    custom_by_id = {entry["id"]: entry for entry in custom_list.json()}
+    assert "not-a-dict" not in custom_by_id
+    assert custom_by_id["bad-parent-follow"]["target_cone"] is None
+    assert custom_by_id["readings-item"]["fuels"] == ["wood", "gas", "f3"]
+    assert custom_by_id["readings-item"]["roof_forms"] == ["vault"]
+    assert custom_by_id["readings-item"]["target_cone"] == "06"
+    assert (await v2_client.get("/api/v2/catalog/not-a-dict")).status_code == 404
+
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
+    assert (await v2_client.get("/api/v2/catalog")).json() == []
+    assert (await v2_client.get("/api/v2/catalog/fast-fire")).status_code == 404
+
+
+async def test_v2_geometry_returns_preview_and_rejects_invalid(
+    v2_client: httpx.AsyncClient,
+) -> None:
+    fast_src = FAST_FIRE.read_text(encoding="utf-8")
+    resp = await v2_client.post("/api/v2/geometry", json={"source": fast_src})
+    assert resp.status_code == 200, resp.text
+    preview = schemas.V2GeometryPreview.model_validate(resp.json())
+    assert preview.id == "fast-fire"
+    assert preview.units == "m"
+    assert preview.plan_bounds is not None
+    assert preview.section_bounds is not None
+    assert len(preview.chambers) == 1
+    assert len(preview.roofs) == 1
+    assert len(preview.fireboxes) == 2
+    assert len(preview.bag_walls) == 4
+    assert len(preview.chimneys) == 1
+    assert preview.dimensions
+
+    # JSON document input with follows:
+    tmpl_doc = read_yaml(TEMPLATE_ELECTRIC.read_text(encoding="utf-8"))
+    tmpl_resp = await v2_client.post("/api/v2/geometry", json={"document": tmpl_doc})
+    assert tmpl_resp.status_code == 200, tmpl_resp.text
+    tmpl_preview = schemas.V2GeometryPreview.model_validate(tmpl_resp.json())
+    assert tmpl_preview.chambers[0].plan == "polygon"
+    assert tmpl_preview.chambers[0].sides == 12
+
+    bad_schema = await v2_client.post("/api/v2/geometry", json={"source": "schema: 2\nname: bad\n"})
+    assert bad_schema.status_code == 422
+    assert bad_schema.json()["detail"]

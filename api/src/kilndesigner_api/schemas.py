@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -163,7 +163,155 @@ class V2CheckResponse(BaseModel):
 
     id: str
     name: str
+    mode: str = "user"
+    target_cone: str | None = None
     chambers: list[str]
     roofs: list[str]
     fuels: list[str]
+    missing: list[V2MissingField]
+
+
+class V2CatalogEntry(BaseModel):
+    """Summary metadata for a design in ``examples/design2/`` (reference, template, or user)."""
+
+    id: str
+    name: str
+    category: Literal["reference", "template", "user"]
+    fuels: list[str]
+    roof_forms: list[str]
+    chamber_count: int
+    target_cone: str | None = None
+
+
+class V2CatalogDetail(V2CatalogEntry):
+    """Full catalog entry with YAML source for a design in ``examples/design2/``."""
+
+    source: str
+
+
+class GeometryBounds2D(BaseModel):
+    """2D x-y bounding box in SI meters."""
+
+    min_x: float
+    max_x: float
+    min_y: float
+    max_y: float
+
+
+class SectionBounds2D(BaseModel):
+    """2D x-z cross-section bounding box in SI meters."""
+
+    min_x: float
+    max_x: float
+    min_z: float
+    max_z: float
+
+
+class WallLayer2D(BaseModel):
+    """One lining layer in a chamber wall or roof section."""
+
+    material: str
+    role: str | None = None
+    thickness_m: float
+
+
+class PlanChamber2D(BaseModel):
+    """Resolved 2D plan footprint and elevation summary for one chamber."""
+
+    name: str
+    plan: str | None = None
+    x_min: float
+    x_max: float
+    y_min: float
+    y_max: float
+    z_floor: float
+    z_top: float | None = None
+    width_m: float | None = None
+    length_m: float | None = None
+    diameter_m: float | None = None
+    sides: int | None = None
+    polygon: list[list[float]]
+    wall_layers: list[WallLayer2D]
+
+
+class SectionRoof2D(BaseModel):
+    """Resolved x-z cross-section intrados/extrados curves for one roof."""
+
+    name: str
+    form: str | None = None
+    profile: str | None = None
+    over: list[str]
+    span_m: float | None = None
+    rise_m: float | None = None
+    z_springing: float | None = None
+    z_crown: float | None = None
+    thickness_m: float
+    intrados: list[list[float]]
+    extrados: list[list[float]]
+    layers: list[WallLayer2D]
+
+
+class Firebox2D(BaseModel):
+    """Resolved 2D bounding box for a firebox."""
+
+    name: str
+    role: str | None = None
+    x_min: float
+    x_max: float
+    y_min: float
+    y_max: float
+    z_floor: float | None = None
+    z_top: float | None = None
+
+
+class BagWall2D(BaseModel):
+    """Resolved 2D bounding box for a bag wall or baffle."""
+
+    name: str
+    x_min: float
+    x_max: float
+    y_min: float
+    y_max: float
+    z_foot: float | None = None
+    z_top: float | None = None
+    thickness_m: float | None = None
+
+
+class Chimney2D(BaseModel):
+    """Resolved 2D plan and vertical extent for a chimney."""
+
+    name: str
+    shape: str | None = None
+    x_centre: float | None = None
+    y_centre: float | None = None
+    width_m: float | None = None
+    depth_m: float | None = None
+    diameter_m: float | None = None
+    z_foot: float | None = None
+    z_top: float | None = None
+    height_m: float | None = None
+
+
+class DimensionCallout2D(BaseModel):
+    """A labeled SI-meter dimension callout for plan or section views."""
+
+    label: str
+    value_m: float
+    view: Literal["plan", "section"]
+
+
+class V2GeometryPreview(BaseModel):
+    """Pure-KilnSpec 2D plan (x-y) and cross-section (x-z) preview in SI meters."""
+
+    id: str
+    name: str
+    units: Literal["m"] = "m"
+    plan_bounds: GeometryBounds2D | None = None
+    section_bounds: SectionBounds2D | None = None
+    chambers: list[PlanChamber2D]
+    roofs: list[SectionRoof2D]
+    fireboxes: list[Firebox2D]
+    bag_walls: list[BagWall2D]
+    chimneys: list[Chimney2D]
+    dimensions: list[DimensionCallout2D]
     missing: list[V2MissingField]

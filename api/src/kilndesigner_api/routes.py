@@ -9,7 +9,7 @@ from collections.abc import AsyncIterator, Callable
 from functools import cache
 from importlib import resources
 from pathlib import Path, PurePath
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import anyio.to_thread
 import yaml
@@ -24,11 +24,18 @@ from kilndesigner import results
 from kilndesigner.cones import cone_names, cone_rates
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
-from kilndesigner.design2.follows import link, own_paths
+from kilndesigner.design2.follows import link, merged, own_paths
 from kilndesigner.design2.loader import worked_in
 from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
-from kilndesigner.v2 import KilnSpec, NotModelledError, design_spec, from_design, v2_build_key
+from kilndesigner.v2 import (
+    KilnSpec,
+    NotModelledError,
+    design_spec,
+    from_design,
+    geometry_preview_from_spec,
+    v2_build_key,
+)
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner_api import db, schemas
 from kilndesigner_api.jobs import JobRunner
@@ -444,6 +451,177 @@ def _get_v2_template(folder: Path, template_id: str) -> schemas.V2ExampleDetail 
     return _get_v2_file(folder, template_id, _parse_v2_template_meta)
 
 
+def _taken_word(value: Any) -> str | None:
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        if "value" in value and value["value"] is not None:
+            return str(value["value"])
+        readings = value.get("readings")
+        if isinstance(readings, list):
+            for reading in readings:
+                if isinstance(reading, dict) and reading.get("taken") and "value" in reading:
+                    return str(reading["value"])
+            for reading in readings:
+                if (
+                    isinstance(reading, dict)
+                    and "value" in reading
+                    and reading["value"] is not None
+                ):
+                    return str(reading["value"])
+    return None
+
+
+def _load_raw_yaml(path: Path, raw_cache: dict[Path, Any]) -> Any:
+    if path not in raw_cache:
+        loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+        raw_cache[path] = yaml.load(path.read_text(encoding="utf-8"), Loader=loader)
+    return raw_cache[path]
+
+
+def _resolve_raw_follows(
+    data: dict[str, Any],
+    folder: Path,
+    raw_cache: dict[Path, Any],
+    busy: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    found = link(data)
+    if found is None:
+        return data
+    name, drop = found
+    if name in busy:
+        return data
+    parent = folder / f"{name}.yaml"
+    if not parent.is_file():
+        return data
+    parent_raw = _load_raw_yaml(parent, raw_cache)
+    if not isinstance(parent_raw, dict):
+        return data
+    base = _resolve_raw_follows(parent_raw, folder, raw_cache, (*busy, name))
+    return merged(base, data, name, drop)
+
+
+def _catalog_entry_from_path(
+    path: Path,
+    folder: Path,
+    raw_cache: dict[Path, Any],
+    *,
+    source: str | None = None,
+) -> schemas.V2CatalogEntry | None:
+    text = source if source is not None else path.read_text(encoding="utf-8")
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    raw = yaml.load(text, Loader=loader)
+    raw_cache[path] = raw
+    if not isinstance(raw, dict):
+        return None
+    resolved = _resolve_raw_follows(raw, folder, raw_cache)
+
+    mode = resolved.get("mode")
+    category: Literal["reference", "template", "user"]
+    if mode == "reference":
+        category = "reference"
+    elif path.name.startswith("template-"):
+        category = "template"
+    else:
+        category = "user"
+
+    name = resolved.get("name")
+    title = name if isinstance(name, str) else path.stem
+
+    parts = resolved.get("parts")
+    fuels: list[str] = []
+    roof_forms: list[str] = []
+    chamber_count = 0
+    if isinstance(parts, dict):
+        for part_name, part in parts.items():
+            if not isinstance(part, dict):
+                continue
+            kind = part.get("kind")
+            if kind == "chamber":
+                chamber_count += 1
+            elif kind == "fuel":
+                fuel_label = _taken_word(part.get("fuel")) or str(part_name)
+                if fuel_label not in fuels:
+                    fuels.append(fuel_label)
+            elif kind == "elements" and "electric" not in fuels:
+                fuels.append("electric")
+            elif kind == "roof":
+                form_label = _taken_word(part.get("form"))
+                if form_label and form_label not in roof_forms:
+                    roof_forms.append(form_label)
+
+    target_cone: str | None = None
+    firing = resolved.get("firing")
+    if isinstance(firing, dict):
+        targets = firing.get("targets")
+        if isinstance(targets, dict):
+            fallback_cone: str | None = None
+            for target in targets.values():
+                if not isinstance(target, dict):
+                    continue
+                cone = _taken_word(target.get("cone"))
+                if cone is None:
+                    continue
+                if target.get("during") is None:
+                    target_cone = cone
+                    break
+                if fallback_cone is None:
+                    fallback_cone = cone
+            if target_cone is None:
+                target_cone = fallback_cone
+
+    return schemas.V2CatalogEntry(
+        id=path.stem,
+        name=title,
+        category=category,
+        fuels=fuels,
+        roof_forms=roof_forms,
+        chamber_count=chamber_count,
+        target_cone=target_cone,
+    )
+
+
+def _list_v2_catalog(folder: Path) -> list[schemas.V2CatalogEntry]:
+    if not folder.is_dir():
+        return []
+    raw_cache: dict[Path, Any] = {}
+    out: list[schemas.V2CatalogEntry] = []
+    for path in sorted(folder.glob("*.yaml")):
+        entry = _catalog_entry_from_path(path, folder, raw_cache)
+        if entry is not None:
+            out.append(entry)
+    return out
+
+
+def _get_v2_catalog_entry(folder: Path, item_id: str) -> schemas.V2CatalogDetail | None:
+    if (
+        not item_id
+        or "/" in item_id
+        or "\\" in item_id
+        or ".." in item_id
+        or "\x00" in item_id
+        or not folder.is_dir()
+    ):
+        return None
+    base = folder.resolve()
+    candidate = (folder / f"{item_id}.yaml").resolve()
+    if not candidate.is_relative_to(base) or candidate.parent != base or not candidate.is_file():
+        return None
+    source = candidate.read_text(encoding="utf-8")
+    entry = _catalog_entry_from_path(candidate, folder, {}, source=source)
+    if entry is None:
+        return None
+    return schemas.V2CatalogDetail(**entry.model_dump(), source=source)
+
+
+def _target_cone_from_spec(spec: KilnSpec) -> str | None:
+    targets = spec.firing.targets if spec.firing is not None else ()
+    return next(
+        (t.cone for t in targets if t.is_end and t.cone is not None),
+        next((t.cone for t in targets if t.cone is not None), None),
+    )
+
+
 def _is_v2_input(body: schemas.DesignInput) -> bool:
     if body.document is not None:
         return body.document.get("schema") == 2
@@ -537,6 +715,21 @@ async def get_v2_template(template_id: str) -> schemas.V2ExampleDetail:
     return detail
 
 
+@router.get("/v2/catalog")
+async def list_v2_catalog() -> list[schemas.V2CatalogEntry]:
+    """List all ADR 0018 (design2) catalog entries across reference, template, and user kilns."""
+    return await anyio.to_thread.run_sync(_list_v2_catalog, _design2_dir())
+
+
+@router.get("/v2/catalog/{item_id}")
+async def get_v2_catalog_entry(item_id: str) -> schemas.V2CatalogDetail:
+    """Return metadata and YAML source for any design2 catalog item by its file stem."""
+    detail = await anyio.to_thread.run_sync(_get_v2_catalog_entry, _design2_dir(), item_id)
+    if detail is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such catalog design")
+    return detail
+
+
 @router.post("/v2/check")
 async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckResponse:
     """Validate an ADR 0018 (design2) design and return its resolved summary."""
@@ -544,11 +737,21 @@ async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckRespons
     return schemas.V2CheckResponse(
         id=spec.id,
         name=spec.name,
+        mode=spec.mode,
+        target_cone=_target_cone_from_spec(spec),
         chambers=[c.name for c in spec.chambers],
         roofs=[r.name for r in spec.roofs],
         fuels=[f.name for f in spec.fuels],
         missing=[schemas.V2MissingField(path=m.path, reason=m.reason) for m in spec.missing],
     )
+
+
+@router.post("/v2/geometry")
+async def geometry_v2(body: schemas.V2DesignInput) -> schemas.V2GeometryPreview:
+    """Validate an ADR 0018 (design2) design and extract its 2D plan and section geometry."""
+    spec = read_v2_design(body)
+    preview = await anyio.to_thread.run_sync(geometry_preview_from_spec, spec)
+    return schemas.V2GeometryPreview.model_validate(preview.to_dict())
 
 
 @router.post("/v2/design")
