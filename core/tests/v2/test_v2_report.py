@@ -44,7 +44,7 @@ from kilndesigner.v2.spec import (
     SpringingSpec,
     TargetSpec,
 )
-from kilndesigner.v2.statics.kiln import KilnStatics
+from kilndesigner.v2.statics.types import KilnStatics
 from kilndesigner.working import Step
 
 ROOT = Path(__file__).resolve().parents[3]

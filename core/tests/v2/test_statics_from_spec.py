@@ -29,7 +29,7 @@ from kilndesigner.v2.spec import (
     reference_specs,
 )
 from kilndesigner.v2.statics.from_spec import statics_band_from_spec, statics_from_spec
-from kilndesigner.v2.statics.kiln import ON_STAND_IN, STATES, KilnStatics
+from kilndesigner.v2.statics.types import ON_STAND_IN, STATES, KilnStatics
 from kilndesigner.working import Step
 
 CORE_SRC = Path(__file__).resolve().parents[2] / "src"

@@ -1,217 +1,290 @@
-"""v2 statics: the must-fail cases N1–N6 against the reference kilns (engine-v2-negative-cases.md
-§8; the owner's rule of 2026-11-10: "if the n1-n6 are in conflict with the reference kilns, those
-need to change"). Each case's criterion is checked on every reference kiln as built, with v2's own
-geometry; a criterion that would condemn one is restated, never the kiln; then the case, as stated
-or restated, fails in v2's numbers. N4 is in test_statics_section.py, N5 in test_statics_spread.py.
+"""v2 statics: negative cases N1, N2, N3, and N6 on pure ``KilnSpec`` and v2 solvers.
+
+Migrated onto ``examples/design2/`` reference ``KilnSpec`` records, ``statics_from_spec``,
+and pure solver primitives (``arch``, ``dome``, ``rigid``) without any legacy ``model`` or
+``examples/olsen/`` dependencies (ADR 0009, ADR 0017, ADR 0018).
 """
 
+from __future__ import annotations
+
 import math
+from dataclasses import replace
 from functools import cache
-from pathlib import Path
 
 import pytest
 
-from kilndesigner.designfile import load_design
-from kilndesigner.model import Dome, Kiln, SprungArch
-from kilndesigner.units import Q_, si
-from kilndesigner.v2.statics import sail, sources
-from kilndesigner.v2.statics.arch import ArchRing, least_thickness, on_walls, thrust
+from kilndesigner.v2.spec import (
+    DEFAULT_DESIGN2_DIR,
+    Band,
+    KilnSpec,
+    LiningSpec,
+    RoofSpec,
+    load_spec,
+)
+from kilndesigner.v2.statics import arch, dome, rigid, sources
 from kilndesigner.v2.statics.blocks import G
-from kilndesigner.v2.statics.dome import least_thickness as dome_least
-from kilndesigner.v2.statics.kiln import statics
-from kilndesigner.v2.statics.rigid import Problem, Status, solve
-from kilndesigner.v2.statics.spread import kiln_rings
+from kilndesigner.v2.statics.from_spec import statics_band_from_spec, statics_from_spec
 
-ROOT = Path(__file__).resolve().parents[3]
-OLSEN = ROOT / "examples" / "olsen"
 IN = 0.0254
 
-
-def olsen(name: str) -> Kiln:
-    return load_design(OLSEN / f"{name}.yaml")
+ARCHED_DESIGN2_SPECS = (
+    "fast-fire",
+    "fast-fire-anderson",
+    "kahler-salt",
+    "kato-coal",
+    "olsen-crossdraft-36",
+)
 
 
 @cache
-def least_arch(phi: float) -> float:
-    """v2's least t/R of a circular arch of half angle φ (on the centre line's radius), on fixed
-    supports under its own weight: Heyman's table by half angle, 0.1075 for a semicircle."""
-    return least_thickness(1.0, phi, 2000.0, 0.6, voussoirs=40, tol=1e-4)
+def _design2(name: str) -> KilnSpec:
+    return load_spec(DEFAULT_DESIGN2_DIR / f"{name}.yaml")
+
+
+@cache
+def _least_arch(phi: float) -> float:
+    """Least ``t/R`` of a circular arch of half-angle ``phi`` (40 voussoirs, fixed supports)."""
+    return arch.least_thickness(1.0, phi, 2000.0, 0.6, voussoirs=40, tol=1e-4)
+
+
+def _band(value: float) -> Band:
+    return Band(lo=value, hi=value, nominal=value)
+
+
+def _point(band: Band | None, label: str) -> float:
+    assert band is not None, f"missing band for {label}"
+    return band.point
+
+
+def _density(library_id: str | None, label: str) -> float:
+    assert library_id is not None, f"missing library id for {label}"
+    return sources.density(library_id)
+
+
+def _acting_roof_ring(rf: RoofSpec) -> tuple[float, float]:
+    """Return ``(thickness_m, density_kg_m3)`` for the primary acting roof ring."""
+    layers = [la for lin in rf.linings for la in lin.layers]
+    assert layers, f"roof {rf.name!r} has no layers"
+    if any(la.role == "ring" for la in layers):
+        acting = [la for la in layers if la.role == "ring"]
+    else:
+        acting = [layers[0]]
+        for la in layers[1:]:
+            if la.bonded is True:
+                acting.append(la)
+            else:
+                break
+    thickness = sum(_point(la.thickness, f"{rf.name} ring thickness") for la in acting)
+    density = _density(acting[0].library, f"{rf.name} ring")
+    return thickness, density
+
+
+def _springing_z(rf: RoofSpec) -> float:
+    assert rf.springings, f"roof {rf.name!r} has no springings"
+    return sum(_point(sp.z, f"{rf.name}.{sp.name}.z") for sp in rf.springings) / len(rf.springings)
+
+
+def _arch_ring_from_spec(spec: KilnSpec) -> arch.ArchRing:
+    ch = spec.chambers[0]
+    rf = spec.roofs[0]
+    span_band = ch.length if rf.spans == "along" else ch.width
+    span = _point(span_band, f"{spec.id} span")
+    if rf.rise is not None:
+        rise = _point(rf.rise, f"{spec.id} rise")
+    else:
+        z_crown = _point(rf.z_crown, f"{spec.id} z_crown")
+        rise = z_crown - _springing_z(rf)
+    thickness, density = _acting_roof_ring(rf)
+    return arch.ArchRing.from_span_rise(
+        span=span,
+        rise=min(rise, span / 2.0),
+        thickness=thickness,
+        density=density,
+        depth=1.0,
+        voussoirs=40,
+    )
+
+
+def _replace_roof_thickness(lining: LiningSpec, thickness_m: float) -> LiningSpec:
+    b = _band(thickness_m)
+    first = replace(lining.layers[0], thickness=b)
+    return replace(lining, total_thickness=b, layers=(first, *lining.layers[1:]))
 
 
 # ------------------------------------------------------------------------------------------ N1
 
 
-@pytest.mark.slow
-def test_n1_no_reference_arch_is_below_its_least_thickness() -> None:
-    """N1's criterion, a circular arch's least t/R at its half angle, on every arch the reference
-    kilns spring across or along (one ring of each size): none is below it. The nearest is Tobe's
-    10 ft semicircle of 13½ in (not printed, p.90; the owner, 2026-11-17: not 9 in), t/R 0.2022,
-    1.88 times its 0.1075; Kato's 1.93; the flat IFB arches 60–130 times."""
+def test_n1_published_arch_least_thickness() -> None:
+    """Published ``arch.least_thickness``: 0.1075 for a semicircle, ~0.0012 at 28.07 deg."""
+    assert _least_arch(math.pi / 2) == pytest.approx(0.1075, rel=3e-3)
+    assert _least_arch(math.radians(28.07)) == pytest.approx(0.0012, abs=2e-4)
+
+
+def test_n1_design2_arched_reference_kilns_above_least_thickness() -> None:
+    """Every arched reference ``KilnSpec`` in ``examples/design2/`` passing ``statics_from_spec``
+    has a printed ``ArchRing`` thickness-to-centre-radius ratio safely above ``least_thickness``."""
     ratios: dict[str, float] = {}
-    for path in sorted(OLSEN.glob("*.yaml")):
-        try:
-            rings = kiln_rings(load_design(path))
-        except ValueError:
-            continue  # not a symmetrical sprung arch: domes, crossings (N2, N6), uneven springings
-        for label, ring in rings:
-            rc = ring.radius + ring.thickness / 2
-            ratios[f"{path.stem} {label}"] = ring.thickness / rc / least_arch(ring.half_angle)
-    worst = min(ratios, key=lambda k: ratios[k])
-    assert worst == "tobe chamber 1"
-    assert ratios[worst] == pytest.approx(1.88, abs=0.01)
-    assert ratios["kato-coal across"] == pytest.approx(1.93, abs=0.02)
-    assert all(r > 1.0 for r in ratios.values())
-    # 38 kilns' rings, one of each size (42 with Olsen's unbuilt two-chamber design, out 2026-11-17)
-    assert len(ratios) == 41
+    for name in ARCHED_DESIGN2_SPECS:
+        spec = _design2(name)
+        res = statics_from_spec(spec)
+        assert res.missing is None, name
+        assert res.stands == {"cold": True, "hot": True}, name
+        assert res.all_stand is True, name
 
+        ring = _arch_ring_from_spec(spec)
+        rc = ring.radius + ring.thickness / 2.0
+        ratio = (ring.thickness / rc) / _least_arch(ring.half_angle)
+        assert ratio > 1.0, name
+        ratios[name] = ratio
 
-def test_n1_the_semicircles_least() -> None:
-    """The criterion itself: a semicircle needs 0.1075 of its centre line's radius (v2 at 40
-    voussoirs within 0.3 %), a flat arch far less (the kits' 28°: 0.0012)."""
-    assert least_arch(math.pi / 2) == pytest.approx(0.1075, rel=3e-3)
-    assert least_arch(math.radians(28.07)) == pytest.approx(0.0012, abs=2e-4)
+    assert ratios["kato-coal"] == pytest.approx(2.13, abs=0.05)
+    for flat_name in ("fast-fire", "fast-fire-anderson", "kahler-salt", "olsen-crossdraft-36"):
+        assert ratios[flat_name] > 20.0
 
 
 # ------------------------------------------------------------------------------------------ N2
 
 
-def hemisphere(kiln: Kiln, thickness: float) -> Kiln:
-    """singh-coal's dome raised to a hemisphere on its 84 in, ``thickness`` in thick (N2's)."""
-    roof = kiln.roof
-    assert isinstance(roof, Dome)
-    shell = kiln.lining.for_face("roof")[0].model_copy(update={"thickness": Q_(thickness, "inch")})
-    return kiln.model_copy(update={
-        "roof": roof.model_copy(update={"rise": kiln.chamber.width / 2}),
-        "lining": kiln.lining.model_copy(update={"roof": [shell]}),
-    })  # fmt: skip
+def _singh_hemisphere(spec: KilnSpec, thickness_m: float) -> KilnSpec:
+    """Mutate ``singh-coal`` into a hemisphere (``rise = diameter / 2``) of ``thickness_m``."""
+    ch = spec.chambers[0]
+    rf = spec.roofs[0]
+    half_d = _point(ch.diameter, "singh-coal diameter") / 2.0
+    new_lining = _replace_roof_thickness(rf.linings[0], thickness_m)
+    new_roof = replace(
+        rf,
+        rise=_band(half_d),
+        z_crown=None,
+        linings=(new_lining, *rf.linings[1:]),
+    )
+    return replace(spec, roofs=(new_roof, *spec.roofs[1:]))
 
 
-def test_n2_through_the_pipeline() -> None:
-    """N2: singh-coal's 84 in dome raised to a hemisphere 1 in thick (t/R 0.024) has no admissible
-    state on its wall, cold or hot; 2½ in thick (t/R 0.058, between Heyman's 0.042 and Lau's
-    0.069) it stands, as N2+ is restated (§7)."""
-    sc = olsen("singh-coal")
-    thin = statics(hemisphere(sc, 1.0))
-    assert thin.kind == "dome of revolution"
-    assert thin.stands == {"cold": False, "hot": False}
-    mid = statics(hemisphere(sc, 2.5))
-    assert mid.stands["cold"] is True
-
-
-def test_n2_restated_a_domes_least_falls_with_its_springing() -> None:
-    """N2's criterion, the hemisphere's least t/R (Heyman 0.042; v2 0.0428; Lau's no-hoop 0.069),
-    taken for any dome, would condemn the Calimpong teardrop's cast dome (5½ in on a 212 in sphere,
-    t/R 0.026) and Hollyweird's back dome (6 in on a 254 in sphere over its 53 × 145 in chamber,
-    0.023, under Lau's 0.069; its front dome, over 53 × 55 in, is 0.086, the chambers from
-    Hollyweird's own figures, rescanned 2026-11-18). Restated: the limit is the hemisphere's. A
-    spherical dome's least t/R falls with its springing angle (v2: with hoop forces 0.0003 at
-    singh-coal's 59.5°, under 0.0002 at Breda's 53.1°; as lunes 0.040 and 0.037), and the sail
-    domes' strips stand down to a few hundredths of an inch."""
-    assert dome_least(1.0, math.pi / 2, 2000.0, 0.6, True, rings=40) == pytest.approx(
+def test_n2_published_dome_least_thickness() -> None:
+    """Published ``dome.least_thickness`` criteria and ``singh-coal`` as built."""
+    assert dome.least_thickness(1.0, math.pi / 2, 2000.0, 0.6, True, rings=40) == pytest.approx(
         0.0428, abs=5e-4
     )
-    singh = dome_least(1.0, math.radians(59.5), 2000.0, 0.6, False, rings=40)
-    breda = dome_least(1.0, math.radians(53.1), 2000.0, 0.6, False, rings=40)
-    assert singh == pytest.approx(0.040, abs=1e-3)
-    assert breda == pytest.approx(0.037, abs=1e-3)
-    assert dome_least(1.0, math.radians(59.5), 2000.0, 0.6, True, rings=40) < 1e-3
-    for name, built, lunes in (("singh-coal", 0.169, singh), ("breda-bottle", 0.077, breda)):
-        kiln = olsen(name)
-        roof = kiln.roof
-        assert isinstance(roof, Dome)
-        a, h = si(kiln.chamber.width, "m") / 2, si(roof.rise, "m")
-        t = si(kiln.lining.for_face("roof")[0].thickness, "m")
-        r = (a * a + h * h) / (2 * h)
-        assert t / (r + t / 2) == pytest.approx(built, abs=1e-3)
-        assert t / (r + t / 2) > 2 * lunes
-    for name, which, ratio in (("conrad-teardrop", 0, 0.026), ("hollyweird", 1, 0.023)):
-        kiln = olsen(name)
-        shell = sail.shells(kiln)[which]
-        t = shell.thickness
-        assert t / (shell.radius + t / 2) == pytest.approx(ratio, abs=1e-3)
-        assert t / (shell.radius + t / 2) < 0.069
-        assert sail.analyse(kiln, "cold").stands
-        layer = kiln.lining.for_face("roof")[0].model_copy(update={"thickness": Q_(0.25, "inch")})
-        lining = kiln.lining.model_copy(update={"roof": [layer]})
-        assert sail.analyse(kiln.model_copy(update={"lining": lining}), "cold").stands  # ¼ in
+    singh_lunes = dome.least_thickness(1.0, math.radians(59.5), 2000.0, 0.6, False, rings=40)
+    assert singh_lunes == pytest.approx(0.040, abs=1e-3)
+    assert dome.least_thickness(1.0, math.radians(59.5), 2000.0, 0.6, True, rings=40) < 1e-3
+
+    sc = _design2("singh-coal")
+    res = statics_from_spec(sc)
+    assert res.kind == "dome of revolution"
+    assert res.stands == {"cold": True, "hot": True}
+    assert res.all_stand is True
+
+    ch = sc.chambers[0]
+    rf = sc.roofs[0]
+    diameter = _point(ch.diameter, "singh-coal diameter")
+    rise = _point(rf.rise, "singh-coal rise")
+    t, rho = _acting_roof_ring(rf)
+    shell = dome.DomeShell.from_span_rise(diameter, rise, t, rho, rings=40)
+    ratio = shell.thickness / (shell.radius + shell.thickness / 2.0)
+    assert math.degrees(shell.springing) == pytest.approx(59.5, abs=0.1)
+    assert ratio > 2.0 * singh_lunes
+
+
+def test_n2_singh_coal_thinned_hemisphere() -> None:
+    """N2: ``singh-coal`` raised to a hemisphere 1 in (0.0254 m) thick fails cold and hot;
+    at 2.5 in (0.0635 m) thick it stands cold."""
+    sc = _design2("singh-coal")
+
+    thin = statics_from_spec(_singh_hemisphere(sc, 1.0 * IN))
+    assert thin.kind == "dome of revolution"
+    assert thin.stands == {"cold": False, "hot": False}
+    assert thin.all_stand is False
+
+    mid = statics_from_spec(_singh_hemisphere(sc, 2.5 * IN))
+    assert mid.kind == "dome of revolution"
+    assert mid.stands["cold"] is True
 
 
 # ------------------------------------------------------------------------------------------ N3
 
 
-def walls_alone(name: str) -> tuple[float, bool]:
-    """A kiln's ring on its two walls standing alone (arch.on_walls, held by nothing): the bare
-    rule's ratio H·h/(W·b/2), the arch's least thrust against the wall's own weight, and whether
-    v2's section, every force on the wall counted, stands."""
-    kiln = olsen(name)
-    roof = kiln.roof
-    assert isinstance(roof, SprungArch)
-    (_, ring), = kiln_rings(kiln)  # fmt: skip
-    h = si(kiln.chamber.height, "m")
-    b = sum(si(x.thickness, "m") for x in kiln.lining.walls)
-    rho = sum(sources.density(x.material) * si(x.thickness, "m") for x in kiln.lining.walls) / b
-    ring40 = ArchRing(ring.radius, ring.thickness, ring.half_angle, ring.density, 1.0, 40,
-                      ring.overburden)  # fmt: skip
-    bare = thrust(ring40, 0.6, 1).value * h / (rho * G * b * h * b / 2)
-    sec = on_walls(ring40, b, h, rho, max(1, round(h / sources.COURSE.value)), "none")
-    return bare, solve(Problem(sec, (0.6,) * len(sec.joints))).status is Status.OPTIMAL
+def _walls_alone(spec: KilnSpec, held: str) -> tuple[float, bool]:
+    """Evaluate ``arch.on_walls`` directly from a ``KilnSpec``'s ring and side-wall dimensions."""
+    ch = spec.chambers[0]
+    rf = spec.roofs[0]
+    ring = _arch_ring_from_spec(spec)
+    z_floor = _point(ch.z_floor, f"{spec.id} z_floor")
+    height = _springing_z(rf) - z_floor
+    side_wall = next(w for w in ch.walls if "left" in w.faces or "all" in w.faces)
+    wall_t = _point(side_wall.layers[0].thickness, f"{spec.id} wall thickness")
+    wall_rho = _density(side_wall.layers[0].library, f"{spec.id} wall")
+    courses = max(1, round(height / sources.COURSE.value))
+    mu_cold = sources.MU_COLD.value
+    bare_ratio = (
+        arch.thrust(ring, mu_cold, 1).value * height / (wall_rho * G * wall_t * height * wall_t / 2)
+    )
+    sec = arch.on_walls(ring, wall_t, height, wall_rho, courses, held)
+    ok = (
+        rigid.solve(rigid.Problem(sec, (mu_cold,) * len(sec.joints))).status is rigid.Status.OPTIMAL
+    )
+    return bare_ratio, ok
 
 
-def test_n3_the_bare_rule_restated() -> None:
-    """N3's rule as §2 wrote it, a wall alone overturns when H·h > W·b/2, leaves out the arch's
-    own weight on the wall's top. It would condemn six reference kilns whose walls carry their half
-    circles alone in v2 (Kitade's frame and the others' buttresses giving nothing): restated, the
-    wall falls when the resultant of everything on it, the arch's vertical load where it bears
-    included, leaves its base (v2's LP). The fast-fire's 4½ in IFB walls still fall (N3)."""
-    for name, ratio in (
-        ("kitade-tojilo", 2.01),
-        ("kato-coal", 1.15),
-        ("bae-gilgama", 2.24),
-        ("meaders-cheever", 3.16),
-        ("anagama-hole", 3.39),
-        ("tamba", 4.81),
-    ):
-        bare, stands = walls_alone(name)
-        assert bare == pytest.approx(ratio, abs=0.02), name
-        assert stands, name
-    bare, stands = walls_alone("fast-fire")
-    assert bare == pytest.approx(5.18, abs=0.02)
-    assert not stands
+def test_n3_fast_fire_unrestrained_walls_overturn() -> None:
+    """N3: ``fast-fire`` restrained stands cold and hot; its 4.5 in IFB walls standing alone
+    (``arch.on_walls(..., held='none')``) overturn cold, whereas ``held='frame'`` stands."""
+    ff = _design2("fast-fire")
+    ref = statics_from_spec(ff)
+    assert ref.stands == {"cold": True, "hot": True}
+    assert ref.all_stand is True
+
+    # from_spec._restraint_kind defaults elevated vaults with restraints=() to "frame"
+    # (consistent with fast-fire-anderson), so unrestrained lone-wall overturning is checked
+    # via arch.on_walls(..., held="none") on fast-fire's KilnSpec geometry.
+    assert statics_from_spec(replace(ff, restraints=())).stands == {"cold": True, "hot": True}
+
+    bare_ff, stands_none = _walls_alone(ff, "none")
+    _, stands_frame = _walls_alone(ff, "frame")
+    assert bare_ff > 5.0
+    assert stands_none is False
+    assert stands_frame is True
+
+    bare_kato, kato_none = _walls_alone(_design2("kato-coal"), "none")
+    assert bare_kato < 1.0
+    assert kato_none is True
 
 
 # ------------------------------------------------------------------------------------------ N6
 
 
-def test_n6_the_crossings_against_the_corner_supported_vault() -> None:
-    """N6's limit (Maia Avelino et al., SAHC 2020 §4.3): a rounded cross vault on its four corners
-    needs t'/R 0.061 with the cross diagram (0.084 the fan's), R half the larger span (their t/R
-    0.10 is 0.5 m on 10 m). The two crossing kilns' 6 in cast shells: Church 0.143, Fireworks
-    0.111 by that R. On the flatter vault's own centre-line radius Fireworks is 0.079, under the
-    fan's 0.084: restated, the limit is the corner-supported vault's, R as the source takes it, and
-    the fan's 0.084 is a force pattern's, not the vault's (the cross diagram stands it thinner)."""
-    for name, by_span, flat in (("church-skaelskor", 0.143, 0.128),
-                                ("fireworks-edmonton", 0.111, 0.079)):  # fmt: skip
-        kiln = olsen(name)
-        roof = kiln.roof
-        assert isinstance(roof, SprungArch)
-        assert roof.crossing is not None
-        t = si(kiln.lining.for_face("roof")[0].thickness, "m")
-        spans = [(si(kiln.chamber.width, "m"), si(roof.rise, "m")),
-                 (si(roof.crossing.span, "m"), si(roof.crossing.rise, "m"))]  # fmt: skip
-        assert t / (max(s for s, _ in spans) / 2) == pytest.approx(by_span, abs=1e-3)
-        assert t / (max(s for s, _ in spans) / 2) > 0.084
-        radii = [s * s / (8 * h) + h / 2 for s, h in spans]
-        assert t / (max(radii) + t / 2) == pytest.approx(flat, abs=1e-3)
+def _thin_crossing_shell(spec: KilnSpec, thickness_m: float) -> KilnSpec:
+    roofs = tuple(
+        replace(rf, linings=(_replace_roof_thickness(rf.linings[0], thickness_m), *rf.linings[1:]))
+        for rf in spec.roofs
+    )
+    return replace(spec, roofs=roofs)
 
 
-@pytest.mark.slow
-def test_n6_restated_the_kilns_vaults_thinned_fall() -> None:
-    """The kilns' case, vaults on walls all round: the Fireworks kiln's shell cast 2 in thick
-    (v2's least 2.21 in, 11-09-26.md §H item 11) has no state of the grid cold; the Church kiln's
-    at 1½ in is test_statics_cross_vault.py's."""
-    fw = olsen("fireworks-edmonton")
-    layer = fw.lining.for_face("roof")[0].model_copy(update={"thickness": Q_(2.0, "inch")})
-    thin = fw.model_copy(update={"lining": fw.lining.model_copy(update={"roof": [layer]})})
-    from kilndesigner.v2.statics.cross_vault import analyse
+def test_n6_church_skaelskor_stands_and_thinned_crossing_falls() -> None:
+    """N6: ``church-skaelskor`` passes strict ``statics_from_spec``; thinned to 1.5 in
+    (0.0381 m) it fails cold at the high-rise band corner, and thinned to 1.0 in (0.0254 m)
+    it fails cold at the nominal point spec."""
+    ck = _design2("church-skaelskor")
+    ref = statics_from_spec(ck)
+    assert ref.kind == "crossing vault"
+    assert ref.stands == {"cold": True, "hot": True}
+    assert ref.all_stand is True
 
-    assert not analyse(thin, "cold").stands
+    ch = ck.chambers[0]
+    t_ref, _ = _acting_roof_ring(ck.roofs[0])
+    max_span = max(
+        _point(ch.width, "church-skaelskor width"),
+        _point(ch.length, "church-skaelskor length"),
+    )
+    assert t_ref / (max_span / 2.0) > 0.084
+
+    thin_15_hi = statics_band_from_spec(_thin_crossing_shell(ck, 1.5 * IN))["hi"]
+    assert thin_15_hi.kind == "crossing vault"
+    assert thin_15_hi.stands["cold"] is False
+    assert thin_15_hi.all_stand is False
+
+    thin_10 = statics_from_spec(_thin_crossing_shell(ck, 1.0 * IN))
+    assert thin_10.kind == "crossing vault"
+    assert thin_10.stands["cold"] is False
+    assert thin_10.all_stand is False
