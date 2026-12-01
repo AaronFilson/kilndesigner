@@ -19,16 +19,19 @@ from typing import Any
 import numpy as np
 import yaml
 
-from kilndesigner.units import si
+from kilndesigner.units import Q_, si
+from kilndesigner.v2.spec import BurnersSpec, KilnSpec
 from kilndesigner.working import Step
 
 IN_WC_PER_PSI = 27.68  # in. w.c. per psi (water at 4 °C; the engine's gas module's)
 LOW_PRESSURE_PSI = 11 / IN_WC_PER_PSI  # Olsen p.215: low pressure, 11 in. w.c. or less
+_LOW_PRESSURE_LIMIT_PSI = max(LOW_PRESSURE_PSI, si(Q_(11.0, "inch_H2O"), "psi")) * (1 + 1e-9)
 SOURCE = (
     "Olsen, The Kiln Book, 4th ed., p.216 (output ∝ √pressure through one orifice), p.215 (low "
     "pressure, 11 in. w.c.), p.222 (MR-750, MR-100); Ward and GACO ratings, "
     "combustion-and-masonry.md §3.2 [S27]"
 )
+_NATURAL_GAS_KINDS = frozenset({"natural-gas", "natural_gas", "methane"})
 
 
 class BurnerError(ValueError):
@@ -93,7 +96,7 @@ def curve(model: str) -> Curve:
 def carried(rating: float, rated_psi: float, psi: float, fuel: str) -> float:
     """A rating given at ``rated_psi`` carried to ``psi`` through the same orifice, by
     √(p/p_rated) (Olsen p.216); natural gas only within low pressure (p.215)."""
-    if fuel == "natural_gas" and max(rated_psi, psi) > LOW_PRESSURE_PSI * (1 + 1e-9):
+    if fuel == "natural_gas" and max(rated_psi, psi) > _LOW_PRESSURE_LIMIT_PSI:
         raise BurnerError(
             f"natural gas at {max(rated_psi, psi) * IN_WC_PER_PSI:.0f} in. w.c.: the √pressure "
             "carry is cited for low pressure only, 11 in. w.c. or less (Olsen p.215–216)"
@@ -116,42 +119,89 @@ class Input:
         return self.count * self.each
 
 
-def design_input(kiln: Any) -> Input:
-    """The design's burners at its supply's pressure (ADR 0017 decision 13): a rating the design
-    gives is each burner's input at that pressure (model.Burners.rating); a library burner on
-    natural gas is its published rating at 8 in. w.c. carried by √(p/p_rated) within low pressure
-    (Olsen p.215–216); on propane its published curve at the pressure (2–20 psi, one orifice),
-    or its own published low-pressure rating at 11 in. w.c. (another orifice). Refused where no
-    source gives it: no rating and no library burner, or no pressure (a tank or cylinders)."""
-    g = kiln.heat.gas
-    if g is None:
-        raise BurnerError("the design has no gas burners")
-    b = g.burners
-    count = b.wanted
-    if count is None:
-        raise BurnerError("the design doesn't say how many burners")
-    if b.rating is not None:
-        each = si_btu(b.rating)
+def _normalize_gas_fuel(kind: str, where: str) -> str:
+    """Normalize a gas fuel kind to ``'natural_gas'`` or ``'propane'``."""
+    if kind in _NATURAL_GAS_KINDS:
+        return "natural_gas"
+    if kind == "propane":
+        return "propane"
+    raise BurnerError(f"{where}: gas fuel {kind!r} is not modelled (only propane and natural-gas)")
+
+
+def _resolve_gas_fuel(spec: KilnSpec, b: BurnersSpec, fuel_kind: str | None) -> str:
+    """Resolve a burner group's gas fuel kind from an explicit override or ``spec.fuels``."""
+    where = f"{spec.id}.{b.name}"
+    if fuel_kind is not None:
+        return _normalize_gas_fuel(fuel_kind, where)
+    matched = (
+        [f for f in spec.fuels if f.name == b.fuel] if b.fuel is not None else list(spec.fuels)
+    )
+    kinds = {f.fuel_kind for f in matched if f.fuel_kind is not None}
+    if len(kinds) != 1:
+        raise BurnerError(
+            f"{where}: gas fuel kind (propane or natural-gas) cannot be resolved from spec.fuels"
+        )
+    return _normalize_gas_fuel(next(iter(kinds)), where)
+
+
+def _resolve_pressure_psi(spec: KilnSpec, b: BurnersSpec, pressure_pa: float | None) -> float:
+    """Resolve supply pressure in psi from ``pressure_pa`` or finite ``b.pressure`` (Pa)."""
+    where = f"{spec.id}.{b.name}"
+    if pressure_pa is not None:
+        p_pa = float(pressure_pa)
+    elif b.pressure is not None and math.isfinite(b.pressure.point):
+        p_pa = float(b.pressure.point)
+    else:
+        raise BurnerError(f"{where}: the supply gives no finite pressure at the burners")
+    if not math.isfinite(p_pa) or p_pa <= 0:
+        raise BurnerError(f"{where}: supply pressure must be finite and > 0 Pa, got {p_pa!r}")
+    return si(Q_(p_pa, "Pa"), "psi")
+
+
+def _group_input(
+    spec: KilnSpec,
+    b: BurnersSpec,
+    *,
+    fuel_kind: str | None,
+    pressure_pa: float | None,
+) -> tuple[int, float, str, Step]:
+    """Resolve one ``BurnersSpec`` group into ``(count, each_btu_hr, how, step)``."""
+    where = f"{spec.id}.{b.name}"
+    gas_fuel = _resolve_gas_fuel(spec, b, fuel_kind)
+    if b.count is None or not math.isfinite(b.count.point):
+        raise BurnerError(f"{where}: the design doesn't say how many burners")
+    count = round(b.count.point)
+    if count <= 0:
+        raise BurnerError(f"{where}: burner count must be > 0, got {b.count.point:g}")
+
+    if b.rating is not None and math.isfinite(b.rating.point):
+        each = si(Q_(b.rating.point, "W"), "BTU/hr")
         how = f"the design's rating, {each:,.0f} BTU/hr each at its supply's pressure"
-        return Input(count, each, how, (_step(count, each, how),))
+        return count, each, how, _step(count, each, how)
+
     if b.model is None:
-        raise BurnerError("no burner rating and no library burner: its input isn't sourced")
-    if getattr(g.supply, "pressure", None) is None:
-        raise BurnerError("the supply (a tank or cylinders) gives no pressure at the burners")
-    psi = si(g.supply.pressure, "psi")
+        raise BurnerError(
+            f"{where}: no burner rating and no library burner: its input isn't sourced"
+        )
+    psi = _resolve_pressure_psi(spec, b, pressure_pa)
     c = curve(b.model)
-    if g.fuel == "natural_gas":
+    if gas_fuel == "natural_gas":
         if c.natural_gas is None:
             raise BurnerError(f"{b.model}: no natural-gas rating published")
         in_wc, rating = c.natural_gas
         each = carried(rating, in_wc / IN_WC_PER_PSI, psi, "natural_gas")
-        how = (f"{b.model}: {rating:,.0f} BTU/hr at {in_wc:g} in. w.c. on natural gas (Olsen "
-               f"p.222), × √({psi * IN_WC_PER_PSI:.1f}/{in_wc:g})")  # fmt: skip
-        return Input(count, each, how, (working(count, rating, in_wc / IN_WC_PER_PSI, psi,
-                                                "natural_gas"),))  # fmt: skip
-    spec = _library()[b.model]
-    low = [(p, r) for p, r in zip(spec["psi"], spec["btu_hr"], strict=True)
-           if p < spec["curve_from_psi"] and abs(p - psi) <= 0.01 * p]  # fmt: skip
+        how = (
+            f"{b.model}: {rating:,.0f} BTU/hr at {in_wc:g} in. w.c. on natural gas (Olsen "
+            f"p.222), × √({psi * IN_WC_PER_PSI:.1f}/{in_wc:g})"
+        )
+        return count, each, how, working(count, rating, in_wc / IN_WC_PER_PSI, psi, "natural_gas")
+
+    lib_spec = _library()[b.model]
+    low = [
+        (p, r)
+        for p, r in zip(lib_spec["psi"], lib_spec["btu_hr"], strict=True)
+        if p < lib_spec["curve_from_psi"] and abs(p - psi) <= 0.01 * p
+    ]
     if low:
         each = float(low[0][1])
         how = (
@@ -161,12 +211,39 @@ def design_input(kiln: Any) -> Input:
     else:
         each = c.at(psi)
         how = f"{b.model}: {each:,.0f} BTU/hr at {psi:.2f} psi on its published propane curve"
-    return Input(count, each, how, (_step(count, each, how),))
+    return count, each, how, _step(count, each, how)
 
 
-def si_btu(q: Any) -> float:
-    """A power as BTU/hr."""
-    return si(q, "BTU/hr")
+def burners_input_from_spec(
+    spec: KilnSpec,
+    *,
+    fuel_kind: str | None = None,
+    pressure_pa: float | None = None,
+) -> Input:
+    """The design's burners at their supply's pressure (ADR 0017 decision 13): a finite rating
+    in ``BurnersSpec.rating`` is each burner's input at that pressure (converted W -> BTU/hr);
+    a library ``BurnersSpec.model`` on natural gas is its published rating at 8 in. w.c. carried
+    by √(p/p_rated) within low pressure (Olsen p.215–216); on propane its published curve at the
+    pressure (2–20 psi, one orifice), or its own published low-pressure rating at 11 in. w.c.
+    (another orifice). Refused where no source gives it: no gas burners, no count, no rating and
+    no library burner, unresolved fuel kind, or no supply pressure."""
+    if not spec.burners:
+        raise BurnerError(f"{spec.id}: the design has no gas burners")
+    groups = [
+        _group_input(spec, b, fuel_kind=fuel_kind, pressure_pa=pressure_pa) for b in spec.burners
+    ]
+    if len(groups) == 1:
+        count, each, how, step = groups[0]
+        return Input(count, each, how, (step,))
+    total_count = sum(c for c, _, _, _ in groups)
+    total_btu_hr = sum(c * e for c, e, _, _ in groups)
+    each = total_btu_hr / total_count
+    how = "; ".join(
+        f"{b.name}: {c} × {e:,.0f} BTU/hr ({h})"
+        for b, (c, e, h, _) in zip(spec.burners, groups, strict=True)
+    )
+    steps = tuple(step for _, _, _, step in groups)
+    return Input(total_count, each, how, steps)
 
 
 def _step(count: int, each: float, how: str) -> Step:

@@ -5,7 +5,7 @@
 # Olsen's suggestions are not built (the owner, 2026-11-17 and 2026-11-18). So it is out of the
 # reference set, its facts in design_kilns.yaml (inputs §8). Read from the page-cited notes
 # (docs/research/olsen-kilns.md, kiln-reference.md), the kilns' docs (docs/kilns/olsen/) and
-# design files (examples/olsen/), 2026-11-09; a few pages were checked on the scan, as each fact's
+# design files (examples/design2/), 2026-11-09; a few pages were checked on the scan, as each fact's
 # note says.
 #
 # kilns: the 52 kilns with a design file. extras: kilns and worked examples with no design file
@@ -43,7 +43,7 @@ book: Frederick L. Olsen, The Kiln Book, 4th ed.
 kilns:
   anagama-hole:
     name: Anagama dug into a clay hill (type)
-    design: examples/olsen/anagama-hole.yaml
+    design: examples/design2/anagama-hole.yaml
     doc: docs/kilns/olsen/anagama-hole.md
     fuel: wood
     draft: cross
@@ -278,7 +278,7 @@ kilns:
 
   bae-gilgama:
     name: Mr Bae's Korean gilgama (Silla Dynasty type), NCECA
-    design: examples/olsen/bae-gilgama.yaml
+    design: examples/design2/bae-gilgama.yaml
     doc: docs/kilns/olsen/bae-gilgama.md
     fuel: wood
     draft: climbing
@@ -546,7 +546,7 @@ kilns:
 
   bidai:
     name: Kyoto Bidai climbing kiln, 1962
-    design: examples/olsen/bidai.yaml
+    design: examples/design2/bidai.yaml
     doc: docs/kilns/olsen/bidai.md
     fuel: wood
     draft: climbing
@@ -1054,7 +1054,7 @@ kilns:
 
   blakebrough-sturt:
     name: Les Blakebrough's chamber kiln, Sturt Pottery, Mittagong
-    design: examples/olsen/blakebrough-sturt.yaml
+    design: examples/design2/blakebrough-sturt.yaml
     doc: docs/kilns/olsen/blakebrough-sturt.md
     fuel: wood+oil
     draft: cross
@@ -1295,7 +1295,7 @@ kilns:
 
   blakebrough-tasmania:
     name: Blakebrough's fibre envelope kiln, Hobart
-    design: examples/olsen/blakebrough-tasmania.yaml
+    design: examples/design2/blakebrough-tasmania.yaml
     doc: docs/kilns/olsen/blakebrough-tasmania.md
     fuel: gas
     draft: down
@@ -1512,7 +1512,7 @@ kilns:
 
   bowen-mountain:
     name: Bowen Mountain salt kiln, Col Levy's studio, Australia
-    design: examples/olsen/bowen-mountain.yaml
+    design: examples/design2/bowen-mountain.yaml
     doc: docs/kilns/olsen/bowen-mountain.md
     fuel: gas
     draft: cross
@@ -1812,7 +1812,7 @@ kilns:
         new finding, the design unchanged
   breda-bottle:
     name: Breda bottle kiln, Segra Pottery, Breda, Spain
-    design: examples/olsen/breda-bottle.yaml
+    design: examples/design2/breda-bottle.yaml
     doc: docs/kilns/olsen/breda-bottle.md
     fuel: wood
     draft: up
@@ -2093,7 +2093,7 @@ kilns:
         mouth isn't sized apart from the pit's 2 × 3½ ft
   chappell-domura:
     name: John Chappell's Domura tandem kiln, its salt chamber
-    design: examples/olsen/chappell-domura.yaml
+    design: examples/design2/chappell-domura.yaml
     doc: docs/kilns/olsen/chappell-domura.md
     fuel: wood
     draft: cross
@@ -2386,7 +2386,7 @@ kilns:
 
   church-skaelskor:
     name: Church multi-directional kiln, Skælskør (Guldagergaard), 1998
-    design: examples/olsen/church-skaelskor.yaml
+    design: examples/design2/church-skaelskor.yaml
     doc: docs/kilns/olsen/church-skaelskor.md
     fuel: wood
     draft: multi
@@ -2649,7 +2649,7 @@ kilns:
 
   conrad-teardrop:
     name: Conrad Calimpong's teardrop kiln
-    design: examples/olsen/conrad-teardrop.yaml
+    design: examples/design2/conrad-teardrop.yaml
     doc: docs/kilns/olsen/conrad-teardrop.md
     fuel: wood
     draft: cross
@@ -2990,7 +2990,7 @@ kilns:
 
   electric-car-45:
     name: Electric car kiln, 45 in wide
-    design: examples/olsen/electric-car-45.yaml
+    design: examples/design2/electric-car-45.yaml
     doc: docs/kilns/olsen/electric-car-45.md
     fuel: electric
     draft: none
@@ -3093,7 +3093,7 @@ kilns:
 
   ellington-new-hog:
     name: Kim Ellington's new hog
-    design: examples/olsen/ellington-new-hog.yaml
+    design: examples/design2/ellington-new-hog.yaml
     doc: docs/kilns/olsen/ellington-new-hog.md
     fuel: wood
     draft: cross
@@ -3375,7 +3375,7 @@ kilns:
 
   falcone-pompeii:
     name: Falcone Pompeii updraft, Fornace Falcone, near Montecorvino Rovella, Italy
-    design: examples/olsen/falcone-pompeii.yaml
+    design: examples/design2/falcone-pompeii.yaml
     doc: docs/kilns/olsen/falcone-pompeii.md
     fuel: wood
     draft: up
@@ -3613,7 +3613,7 @@ kilns:
         6-32 and 6-34 scaled on their bricks; the design is unchanged
   fast-fire:
     name: Olsen fast-fire wood kiln
-    design: examples/olsen/fast-fire.yaml
+    design: examples/design2/fast-fire.yaml
     doc: docs/kilns/olsen/fast-fire.md
     fuel: wood
     draft: down
@@ -4066,7 +4066,7 @@ kilns:
         design is unchanged; the top spyhole's flame added (fuel_rate), for two-way flow
   fast-fire-anderson:
     name: Fast-fire wood kiln, Anderson Ranch, Aspen, Colorado, 1977
-    design: examples/olsen/fast-fire-anderson.yaml
+    design: examples/design2/fast-fire-anderson.yaml
     doc: docs/kilns/olsen/fast-fire-anderson.md
     fuel: wood
     draft: down
@@ -4196,7 +4196,7 @@ kilns:
         value: 27
         unit: inch
         status: assumed
-        reason: the fast-fire design the caption names (examples/olsen/fast-fire.yaml; p.139)
+        reason: the fast-fire design the caption names (examples/design2/fast-fire.yaml; p.139)
       - what: springline_height
         value: 36
         unit: inch
@@ -4319,7 +4319,7 @@ kilns:
 
   fireworks-edmonton:
     name: Fireworks multi-directional kiln, Edmonton, 1998
-    design: examples/olsen/fireworks-edmonton.yaml
+    design: examples/design2/fireworks-edmonton.yaml
     doc: docs/kilns/olsen/fireworks-edmonton.md
     fuel: wood
     draft: multi
@@ -4585,7 +4585,7 @@ kilns:
 
   fujiwara-bizen:
     name: Kei Fujiwara's Bizen kiln, Imbe, Okayama
-    design: examples/olsen/fujiwara-bizen.yaml
+    design: examples/design2/fujiwara-bizen.yaml
     doc: docs/kilns/olsen/fujiwara-bizen.md
     fuel: wood
     draft: climbing
@@ -5049,7 +5049,7 @@ kilns:
 
   groundhog-basic:
     name: Groundhog, Olsen's basic dimensions (type)
-    design: examples/olsen/groundhog-basic.yaml
+    design: examples/design2/groundhog-basic.yaml
     doc: docs/kilns/olsen/groundhog-basic.md
     fuel: wood
     draft: cross
@@ -5317,7 +5317,7 @@ kilns:
 
   hollyweird:
     name: Olsen's Hollyweird Tube
-    design: examples/olsen/hollyweird.yaml
+    design: examples/design2/hollyweird.yaml
     doc: docs/kilns/olsen/hollyweird.md
     fuel: wood
     draft: cross
@@ -5787,7 +5787,7 @@ kilns:
 
   hotchkiss-raw-clay:
     name: Hotchkiss six-chamber raw-clay climbing kiln, 1971
-    design: examples/olsen/hotchkiss-raw-clay.yaml
+    design: examples/design2/hotchkiss-raw-clay.yaml
     doc: docs/kilns/olsen/hotchkiss-raw-clay.md
     fuel: wood
     draft: climbing
@@ -6188,7 +6188,7 @@ kilns:
 
   kahler-salt:
     name: Kähler salt kiln, Næstved
-    design: examples/olsen/kahler-salt.yaml
+    design: examples/design2/kahler-salt.yaml
     doc: docs/kilns/olsen/kahler-salt.md
     fuel: gas
     draft: down
@@ -6414,7 +6414,7 @@ kilns:
 
   kaneko-car:
     name: Jun Kaneko's car kiln
-    design: examples/olsen/kaneko-car.yaml
+    design: examples/design2/kaneko-car.yaml
     doc: docs/kilns/olsen/kaneko-car.md
     fuel: gas
     draft: up
@@ -6572,7 +6572,7 @@ kilns:
 
   kannofen:
     name: Kannofen, Höhr-Grenzhausen
-    design: examples/olsen/kannofen.yaml
+    design: examples/design2/kannofen.yaml
     doc: docs/kilns/olsen/kannofen.md
     fuel: wood
     draft: tunnel
@@ -6835,7 +6835,7 @@ kilns:
 
   kato-coal:
     name: Mr Kato's coal downdraft, Tajimi
-    design: examples/olsen/kato-coal.yaml
+    design: examples/design2/kato-coal.yaml
     doc: docs/kilns/olsen/kato-coal.md
     fuel: coal
     draft: down
@@ -7202,7 +7202,7 @@ kilns:
         design''s ash-pit mouths, 30 × 27 in each (a gap)'
   kawaii:
     name: Takichi Kawaii's climbing kiln, outside Kyoto, 1984
-    design: examples/olsen/kawaii.yaml
+    design: examples/design2/kawaii.yaml
     doc: docs/kilns/olsen/kawaii.md
     fuel: wood
     draft: climbing
@@ -7495,7 +7495,7 @@ kilns:
 
   kenzan-muffle:
     name: Kenzan enamel kiln (kin-gama), a muffle kiln
-    design: examples/olsen/kenzan-muffle.yaml
+    design: examples/design2/kenzan-muffle.yaml
     doc: docs/kilns/olsen/kenzan-muffle.md
     fuel: wood
     draft: muffle
@@ -7656,7 +7656,7 @@ kilns:
         grate alone; the design takes it as the grate (a gap)'
   kitade-tojilo:
     name: Kitade Tojilo chamber kiln, Kutani
-    design: examples/olsen/kitade-tojilo.yaml
+    design: examples/design2/kitade-tojilo.yaml
     doc: docs/kilns/olsen/kitade-tojilo.md
     fuel: wood
     draft: climbing
@@ -7908,7 +7908,7 @@ kilns:
 
   kyoto-climbing:
     name: Kyoto-style climbing chamber kiln (type)
-    design: examples/olsen/kyoto-climbing.yaml
+    design: examples/design2/kyoto-climbing.yaml
     doc: docs/kilns/olsen/kyoto-climbing.md
     fuel: wood
     draft: climbing
@@ -8292,7 +8292,7 @@ kilns:
 
   la-borne:
     name: La Borne tunnel kiln
-    design: examples/olsen/la-borne.yaml
+    design: examples/design2/la-borne.yaml
     doc: docs/kilns/olsen/la-borne.md
     fuel: wood
     draft: tunnel
@@ -8596,7 +8596,7 @@ kilns:
 
   meaders-cheever:
     name: Cheever Meaders's groundhog, Mossy Creek, Georgia
-    design: examples/olsen/meaders-cheever.yaml
+    design: examples/design2/meaders-cheever.yaml
     doc: docs/kilns/olsen/meaders-cheever.md
     fuel: wood
     draft: cross
@@ -8796,7 +8796,7 @@ kilns:
 
   meaders-david:
     name: David Meaders's groundhog
-    design: examples/olsen/meaders-david.yaml
+    design: examples/design2/meaders-david.yaml
     doc: docs/kilns/olsen/meaders-david.md
     fuel: wood
     draft: cross
@@ -9017,7 +9017,7 @@ kilns:
 
   miravet:
     name: Miravet medieval kiln (old and new), Catalonia, Spain
-    design: examples/olsen/miravet.yaml
+    design: examples/design2/miravet.yaml
     doc: docs/kilns/olsen/miravet.md
     fuel: wood
     draft: up
@@ -9256,7 +9256,7 @@ kilns:
         firing (p.159) were added then
   moveros-umbrella:
     name: Moveros umbrella kiln, Spain
-    design: examples/olsen/moveros-umbrella.yaml
+    design: examples/design2/moveros-umbrella.yaml
     doc: docs/kilns/olsen/moveros-umbrella.md
     fuel: wood
     draft: up
@@ -9458,7 +9458,7 @@ kilns:
         and stoked faster for about 6 h, until flames come out of the top (p.154)
   ninodaguia:
     name: Niñodaguia kiln, northwest Spain
-    design: examples/olsen/ninodaguia.yaml
+    design: examples/design2/ninodaguia.yaml
     doc: docs/kilns/olsen/ninodaguia.md
     fuel: wood
     draft: up
@@ -9646,7 +9646,7 @@ kilns:
         design is unchanged (its mouth an 18 × 27 in rectangle against the drawn round head)
   olsen-crossdraft-36:
     name: Olsen's 36 cu ft dense cross-draft
-    design: examples/olsen/olsen-crossdraft-36.yaml
+    design: examples/design2/olsen-crossdraft-36.yaml
     doc: docs/kilns/olsen/olsen-crossdraft-36.md
     fuel: gas
     draft: cross
@@ -9780,7 +9780,7 @@ kilns:
 
   olsen-kit-100:
     name: Olsen 100 cu ft kit
-    design: examples/olsen/olsen-kit-100.yaml
+    design: examples/design2/olsen-kit-100.yaml
     doc: docs/kilns/olsen/olsen-kit-100.md
     fuel: gas
     draft: up
@@ -9954,7 +9954,7 @@ kilns:
 
   olsen-kit-16:
     name: Olsen 16 kit, Bob and Sandy Kinzie
-    design: examples/olsen/olsen-kit-16.yaml
+    design: examples/design2/olsen-kit-16.yaml
     doc: docs/kilns/olsen/olsen-kit-16.md
     fuel: gas
     draft: up
@@ -10166,7 +10166,7 @@ kilns:
 
   olsen-kit-24:
     name: Olsen 24 kit
-    design: examples/olsen/olsen-kit-24.yaml
+    design: examples/design2/olsen-kit-24.yaml
     doc: docs/kilns/olsen/olsen-kit-24.md
     fuel: gas
     draft: up
@@ -10410,7 +10410,7 @@ kilns:
 
   olsen-kit-50:
     name: Olsen 50 car kiln
-    design: examples/olsen/olsen-kit-50.yaml
+    design: examples/design2/olsen-kit-50.yaml
     doc: docs/kilns/olsen/olsen-kit-50.md
     fuel: gas
     draft: up
@@ -10588,7 +10588,7 @@ kilns:
 
   olsen-oil-drip:
     name: Olsen's gravity-drip oil kiln
-    design: examples/olsen/olsen-oil-drip.yaml
+    design: examples/design2/olsen-oil-drip.yaml
     doc: docs/kilns/olsen/olsen-oil-drip.md
     fuel: oil
     draft: up
@@ -10785,7 +10785,7 @@ kilns:
         gate valve, the text the tank 10 ft above the plates (p.208)
   olsen-three-chamber:
     name: Olsen's three-chamber climbing kiln
-    design: examples/olsen/olsen-three-chamber.yaml
+    design: examples/design2/olsen-three-chamber.yaml
     doc: docs/kilns/olsen/olsen-three-chamber.md
     fuel: gas
     draft: climbing
@@ -10931,7 +10931,7 @@ kilns:
 
   phoenix-nh:
     name: Phoenix workshop kiln, New Hampshire, 1978
-    design: examples/olsen/phoenix-nh.yaml
+    design: examples/design2/phoenix-nh.yaml
     doc: docs/kilns/olsen/phoenix-nh.md
     fuel: wood
     draft: down
@@ -11125,7 +11125,7 @@ kilns:
         layout are printed)
   phoenix-wright:
     name: George Wright's Phoenix-style kiln, Portland, Oregon
-    design: examples/olsen/phoenix-wright.yaml
+    design: examples/design2/phoenix-wright.yaml
     doc: docs/kilns/olsen/phoenix-wright.md
     fuel: wood
     draft: cross
@@ -11304,7 +11304,7 @@ kilns:
         layout are printed)
   singh-coal:
     name: Singh's round coal downdraft, Delhi Blue Pottery, New Delhi
-    design: examples/olsen/singh-coal.yaml
+    design: examples/design2/singh-coal.yaml
     doc: docs/kilns/olsen/singh-coal.md
     fuel: coal
     draft: down
@@ -11675,7 +11675,7 @@ kilns:
         1–3 and bricked up from hour 4 (Table 5-1) is in the dataset's intake band
   singh-lowfire:
     name: Singh's low-fire glaze kiln, New Delhi
-    design: examples/olsen/singh-lowfire.yaml
+    design: examples/design2/singh-lowfire.yaml
     doc: docs/kilns/olsen/singh-lowfire.md
     fuel: wood
     draft: up
@@ -11882,7 +11882,7 @@ kilns:
         waits on the engine's open top taking a partial lid
   suzuki-kyoto:
     name: Suzuki cooperative climbing kiln, Torincho Street, Kyoto
-    design: examples/olsen/suzuki-kyoto.yaml
+    design: examples/design2/suzuki-kyoto.yaml
     doc: docs/kilns/olsen/suzuki-kyoto.md
     fuel: wood
     draft: climbing
@@ -12239,7 +12239,7 @@ kilns:
 
   tamba:
     name: Tamba tube kiln, Tachikui
-    design: examples/olsen/tamba.yaml
+    design: examples/design2/tamba.yaml
     doc: docs/kilns/olsen/tamba.md
     fuel: wood
     draft: climbing
@@ -12653,7 +12653,7 @@ kilns:
 
   tobe:
     name: Tobe Village climbing kiln, Shikoku
-    design: examples/olsen/tobe.yaml
+    design: examples/design2/tobe.yaml
     doc: docs/kilns/olsen/tobe.md
     fuel: wood
     draft: climbing
@@ -12913,7 +12913,7 @@ kilns:
 
   updraft-test-1:
     name: Updraft test kiln 1, 2 × 3 × 5 ft stacking
-    design: examples/olsen/updraft-test-1.yaml
+    design: examples/design2/updraft-test-1.yaml
     doc: docs/kilns/olsen/updraft-test-1.md
     fuel: gas
     draft: up
@@ -13037,7 +13037,7 @@ kilns:
 
   updraft-test-2:
     name: Updraft test kiln 2, 2 × 3 × 4 ft stacking
-    design: examples/olsen/updraft-test-2.yaml
+    design: examples/design2/updraft-test-2.yaml
     doc: docs/kilns/olsen/updraft-test-2.md
     fuel: gas
     draft: up
@@ -13144,7 +13144,7 @@ kilns:
 
   updraft-test-3:
     name: Updraft test kiln 3, 3 × 3 × 5 ft stacking
-    design: examples/olsen/updraft-test-3.yaml
+    design: examples/design2/updraft-test-3.yaml
     doc: docs/kilns/olsen/updraft-test-3.md
     fuel: gas
     draft: up
@@ -13251,7 +13251,7 @@ kilns:
 
   updraft-test-4:
     name: Updraft test kiln 4, 4 × 4 × 5 ft stacking
-    design: examples/olsen/updraft-test-4.yaml
+    design: examples/design2/updraft-test-4.yaml
     doc: docs/kilns/olsen/updraft-test-4.md
     fuel: gas
     draft: up
@@ -14502,7 +14502,7 @@ extras:
         page: p.152
     notes:
       - no design file - its fuel burns among the ware with no firebox, which the engine can't 
-        model, and its base is printed "4'12" (examples/olsen/README.md)
+        model, and its base is printed "4'12" (examples/design2/ notes)
   salzer-phoenix:
     name: Michael Salzer's portable Phoenix-style kiln
     fuel: wood
