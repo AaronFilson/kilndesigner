@@ -104,7 +104,7 @@ export function Notes({ findings }: { findings: Finding[] }) {
 }
 
 export function ReportView({ report }: { report: Report }) {
-  const { heat_loss: loss, electric, gas, hybrid, bom, frame } = report;
+  const { heat_loss: loss, electric, gas, bom, frame } = report;
   const el = electric?.elements;
   return (
     <div className="report">
@@ -149,18 +149,6 @@ export function ReportView({ report }: { report: Report }) {
             ]}
           />
           <Working steps={gas.working} />
-        </section>
-      )}
-      {hybrid && (
-        <section>
-          <h3>Electric to gas</h3>
-          <Rows
-            rows={[
-              ["Switch to burners at", hybrid.switch_over],
-              ["Why", hybrid.switch_over_reason],
-            ]}
-          />
-          <Working steps={hybrid.working} />
         </section>
       )}
       <section>

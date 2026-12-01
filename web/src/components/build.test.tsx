@@ -80,7 +80,6 @@ const report = {
   },
   electric: null,
   gas: null,
-  hybrid: null,
   frame: { kind: "welded case", angle: null, rod: null, thrust: null, working: [], findings: [] },
   castables: [],
   masonry: null,

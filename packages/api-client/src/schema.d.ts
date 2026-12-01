@@ -257,46 +257,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/simulations/{key}/result": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Simulation Result
-         * @description The firing's summary, with its working and findings (every step's point is included).
-         */
-        get: operations["simulation_result_api_simulations__key__result_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/simulations/{key}/series": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Simulation Series
-         * @description The firing through time, read from Parquet with DuckDB, thinned to ``max_points``.
-         */
-        get: operations["simulation_series_api_simulations__key__series_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/simulations/{key}/v2/result": {
         parameters: {
             query?: never;
@@ -331,67 +291,6 @@ export interface paths {
         get: operations["simulation_v2_series_api_simulations__key__v2_series_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/simulations/{key}/heatmap": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Simulation Heatmap
-         * @description Each wall's temperatures through its thickness and through time, for the 3D heatmap.
-         */
-        get: operations["simulation_heatmap_api_simulations__key__heatmap_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/simulations/{key}/switchover": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Simulation Switchover
-         * @description A hybrid's firing time and cost against its hand-over temperature.
-         */
-        get: operations["simulation_switchover_api_simulations__key__switchover_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/simulations/{key}/slow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Slow Firing Route
-         * @description Fire a design version slowly over a time the user chooses, and see what it takes against
-         *     the sources' slow firings (``kilndesigner slow``). Worked out on request, not stored.
-         */
-        post: operations["slow_firing_route_api_simulations__key__slow_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -745,21 +644,6 @@ export interface components {
             /** Source */
             source: string;
         };
-        /** CostPoint */
-        CostPoint: {
-            /** Temperature F */
-            temperature_f: number;
-            /** Temperature C */
-            temperature_c: number;
-            /** Electric Per Kwh */
-            electric_per_kwh: number;
-            /** Propane Per Kwh */
-            propane_per_kwh: number;
-            /** Propane Reducing Per Kwh */
-            propane_reducing_per_kwh: number | null;
-            /** Element Surplus Kw */
-            element_surplus_kw: number;
-        };
         /** CutLine */
         CutLine: {
             /** Material */
@@ -889,22 +773,6 @@ export interface components {
         };
         /** @enum {string} */
         Face: "left" | "right" | "back" | "front" | "floor" | "roof";
-        /**
-         * FaceProfile
-         * @description Where a face's cells sit, for the Parquet file and the heatmap.
-         */
-        FaceProfile: {
-            /** Face */
-            face: string;
-            /** Depths M */
-            depths_m: number[];
-            /** Layers */
-            layers: string[];
-            /** Inside Area M2 */
-            inside_area_m2: number;
-            /** Outside Area M2 */
-            outside_area_m2: number;
-        };
         /** FaceResult */
         FaceResult: {
             face: components["schemas"]["Face"];
@@ -964,104 +832,6 @@ export interface components {
             full_fire_btu_hr: number;
             /** Draft */
             draft: string[];
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /**
-         * FiringPoint
-         * @description The firing at one moment. Powers are averages over the step before it, in kW.
-         */
-        FiringPoint: {
-            /** Time H */
-            time_h: number;
-            /** Chamber C */
-            chamber_c: number;
-            /** Setpoint C */
-            setpoint_c: number;
-            /** Heat Kw */
-            heat_kw: number;
-            /** Available Kw */
-            available_kw: number;
-            /** Electric Kw */
-            electric_kw: number;
-            /** Fuel Kw */
-            fuel_kw: number;
-            /** Walls Kw */
-            walls_kw: number;
-            /** Ware Kw */
-            ware_kw: number;
-            /** Shell Kw */
-            shell_kw: number;
-            /** Energy Kwh */
-            energy_kwh: number;
-            /** Electricity Kwh */
-            electricity_kwh: number;
-            /** Fuel Kwh */
-            fuel_kwh: number;
-            /** Cost Usd */
-            cost_usd: number | null;
-            /** Hottest Shell C */
-            hottest_shell_c: number;
-        };
-        /**
-         * FiringResult
-         * @description The summary of one simulated firing, with its working.
-         */
-        FiringResult: {
-            /** Name */
-            name: string;
-            /** Heat */
-            heat: string;
-            /** Switch Over C */
-            switch_over_c: number | null;
-            /** Gas From C */
-            gas_from_c?: number | null;
-            /** Reached C */
-            reached_c: number;
-            /** Target C */
-            target_c: number;
-            /** Duration H */
-            duration_h: number;
-            /** Duration */
-            duration: string;
-            /** Held */
-            held: boolean;
-            /** Completed */
-            completed: boolean;
-            /** Electricity Kwh */
-            electricity_kwh: number;
-            /** Fuel Kwh */
-            fuel_kwh: number;
-            /** Propane Gallons */
-            propane_gallons: number | null;
-            /** Energy Kwh */
-            energy_kwh: number;
-            /** Walls Kwh */
-            walls_kwh: number;
-            /** Natural Gas Therms */
-            natural_gas_therms?: number | null;
-            /** Ware Kwh */
-            ware_kwh: number;
-            /** Shell Kwh */
-            shell_kwh: number;
-            /** Cost Usd */
-            cost_usd: number | null;
-            /** Cost */
-            cost: string | null;
-            /** Wood Kg */
-            wood_kg?: number | null;
-            /** Wood Oven Dry Kg */
-            wood_oven_dry_kg?: number | null;
-            /** Wood Cords */
-            wood_cords?: number | null;
-            /** Wood Cost Usd */
-            wood_cost_usd?: number | null;
-            /** Points */
-            points: components["schemas"]["FiringPoint"][];
-            /** Faces */
-            faces: components["schemas"]["FaceProfile"][];
             /** Working */
             working: components["schemas"]["Step"][];
             /** Findings */
@@ -1151,29 +921,6 @@ export interface components {
             total_watts: number;
             /** Faces */
             faces: components["schemas"]["FaceResult"][];
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /** HybridAnalysis */
-        HybridAnalysis: {
-            /** Element Power */
-            element_power: string;
-            /** Electric Ceiling */
-            electric_ceiling: string;
-            /** Electric Ceiling C */
-            electric_ceiling_c: number;
-            /** Cost Crossover */
-            cost_crossover: string | null;
-            /** Switch Over */
-            switch_over: string;
-            /** Switch Over C */
-            switch_over_c: number;
-            /** Switch Over Reason */
-            switch_over_reason: string;
-            /** Points */
-            points: components["schemas"]["CostPoint"][];
             /** Working */
             working: components["schemas"]["Step"][];
             /** Findings */
@@ -1416,7 +1163,6 @@ export interface components {
             electric: components["schemas"]["ElectricDesign"] | null;
             gas: components["schemas"]["GasDesign"] | null;
             fire?: components["schemas"]["FireDesign"] | null;
-            hybrid: components["schemas"]["HybridAnalysis"] | null;
             frame: components["schemas"]["FrameDesign"];
             /** Castables */
             castables: components["schemas"]["CastableReport"][];
@@ -1424,7 +1170,6 @@ export interface components {
             bom: components["schemas"]["Bom"] | null;
             /** Findings */
             findings: components["schemas"]["Finding"][];
-            target?: components["schemas"]["TargetFiring"] | null;
         };
         /** Requirement */
         Requirement: {
@@ -1480,66 +1225,6 @@ export interface components {
             /** Finished At */
             finished_at: string | null;
         };
-        /**
-         * SlowFiring
-         * @description A firing over the time the user chose, and the sources' slow firings beside it.
-         */
-        SlowFiring: {
-            /** Hours */
-            hours: number;
-            /** Soak H */
-            soak_h: number;
-            /** Top C */
-            top_c: number;
-            /** Rate C Per H */
-            rate_c_per_h: number;
-            firing: components["schemas"]["FiringResult"] | null;
-            quickest: components["schemas"]["FiringResult"] | null;
-            /** Walls Share */
-            walls_share: number | null;
-            /** Ware Share */
-            ware_share: number | null;
-            /** Shell Share */
-            shell_share: number | null;
-            /** Sources */
-            sources: components["schemas"]["SourcedFiring"][];
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /**
-         * SlowFiringRequest
-         * @description A slow firing to work out: its time and the soak at the top within it, each a quantity
-         *     with its unit ("72 h", "5 day").
-         */
-        SlowFiringRequest: {
-            /** Time */
-            time: string;
-            /**
-             * Soak
-             * @default 0 h
-             */
-            soak: string;
-        };
-        /**
-         * SourcedFiring
-         * @description One slow firing as a source reports it: no engine number, an option to compare.
-         */
-        SourcedFiring: {
-            /** Kiln */
-            kiln: string;
-            /** Fuel */
-            fuel: string;
-            /** Time */
-            time: string;
-            /** Used */
-            used?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Reference */
-            reference: string;
-        };
         /** Step */
         Step: {
             /** Name */
@@ -1569,131 +1254,6 @@ export interface components {
             meets_demand: boolean;
             /** Source */
             source: string;
-        };
-        /**
-         * SupplyOption
-         * @description One way to supply the propane for the firing: a row of the options table.
-         */
-        SupplyOption: {
-            /** Option */
-            option: string;
-            /** Works */
-            works: boolean;
-            /** Needs */
-            needs: string;
-            /** Cost */
-            cost: string | null;
-            /** Source */
-            source: string;
-        };
-        /**
-         * SwitchOverChart
-         * @description A hybrid's firing time and cost against where it hands over from elements to burners.
-         */
-        SwitchOverChart: {
-            /** Points */
-            points: components["schemas"]["SwitchPoint"][];
-            /** Cheapest C */
-            cheapest_c: number;
-            /** Fastest C */
-            fastest_c: number;
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /** SwitchPoint */
-        SwitchPoint: {
-            /** Switch Over C */
-            switch_over_c: number;
-            /** Switch Over F */
-            switch_over_f: number;
-            /** Duration H */
-            duration_h: number;
-            /** Cost Usd */
-            cost_usd: number;
-            /** Electricity Kwh */
-            electricity_kwh: number;
-            /** Propane Gallons */
-            propane_gallons: number;
-            /** Held */
-            held: boolean;
-            /**
-             * Fuel Kwh
-             * @default 0
-             */
-            fuel_kwh: number;
-            /** Completed */
-            completed: boolean;
-            /** Handed Over C */
-            handed_over_c?: number | null;
-            /**
-             * Elements Stalled
-             * @default false
-             */
-            elements_stalled: boolean;
-        };
-        /**
-         * TargetFiring
-         * @description What a target firing time needs, and what limits it.
-         */
-        TargetFiring: {
-            /** Target H */
-            target_h: number;
-            /** Met */
-            met: boolean;
-            /** Shortest H */
-            shortest_h: number;
-            /** Input Btu Hr */
-            input_btu_hr: number;
-            /** Input Per Ft3 Btu Hr */
-            input_per_ft3_btu_hr: number;
-            /** Duration H */
-            duration_h: number;
-            /** Limits */
-            limits: string[];
-            /** Burners */
-            burners: string | null;
-            /** Burner Each Btu Hr */
-            burner_each_btu_hr: number | null;
-            /** Burners Most Btu Hr */
-            burners_most_btu_hr: number | null;
-            /** Propane Gal Hr */
-            propane_gal_hr: number | null;
-            /** Cylinders Full */
-            cylinders_full: number | null;
-            /** Cylinders Quarter */
-            cylinders_quarter: number | null;
-            /** Tank */
-            tank: string | null;
-            /** Supply Meets */
-            supply_meets: boolean | null;
-            /** Propane Gallons */
-            propane_gallons: number | null;
-            /** Electricity Kwh */
-            electricity_kwh: number;
-            /** Elements Share */
-            elements_share: number;
-            /** Cost Usd */
-            cost_usd: number | null;
-            /** Cost */
-            cost: string | null;
-            /** Flue Area In2 */
-            flue_area_in2: number;
-            /** Inlet Area In2 */
-            inlet_area_in2: number | null;
-            /** Chimney Height */
-            chimney_height: string | null;
-            /** Draft */
-            draft: string[];
-            /** Peak Rate C Per H */
-            peak_rate_c_per_h: number;
-            /** Supply Options */
-            supply_options: components["schemas"]["SupplyOption"][];
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
         };
         /**
          * Template
@@ -1871,26 +1431,6 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-        };
-        /**
-         * WallHeatmap
-         * @description Each face's temperatures through time: temperatures[t][face][node], °C.
-         */
-        WallHeatmap: {
-            /** Times H */
-            times_h: number[];
-            /** Walls */
-            walls: string[];
-            /** Depths M */
-            depths_m: number[][];
-            /** Layers */
-            layers: string[][];
-            /** Temperatures */
-            temperatures: number[][][];
-            /** Min C */
-            min_c: number;
-            /** Max C */
-            max_c: number;
         };
     };
     responses: never;
@@ -2431,70 +1971,6 @@ export interface operations {
             };
         };
     };
-    simulation_result_api_simulations__key__result_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FiringResult"];
-                };
-            };
-            /** @description The design is not valid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvalidDesign"];
-                };
-            };
-        };
-    };
-    simulation_series_api_simulations__key__series_get: {
-        parameters: {
-            query?: {
-                max_points?: number;
-            };
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FiringPoint"][];
-                };
-            };
-            /** @description The design is not valid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvalidDesign"];
-                };
-            };
-        };
-    };
     simulation_v2_result_api_simulations__key__v2_result_get: {
         parameters: {
             query?: never;
@@ -2547,112 +2023,6 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["V2FiringPoint"][];
                 };
-            };
-            /** @description The design is not valid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvalidDesign"];
-                };
-            };
-        };
-    };
-    simulation_heatmap_api_simulations__key__heatmap_get: {
-        parameters: {
-            query?: {
-                max_times?: number;
-            };
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WallHeatmap"];
-                };
-            };
-            /** @description The design is not valid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvalidDesign"];
-                };
-            };
-        };
-    };
-    simulation_switchover_api_simulations__key__switchover_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SwitchOverChart"];
-                };
-            };
-            /** @description The design is not valid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvalidDesign"];
-                };
-            };
-        };
-    };
-    slow_firing_route_api_simulations__key__slow_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SlowFiringRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SlowFiring"];
-                };
-            };
-            /** @description Refused, with why */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description The design is not valid */
             422: {

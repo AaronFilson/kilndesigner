@@ -5,7 +5,6 @@ import {
   type Problem,
   type Schemas,
   type Simulation,
-  type SwitchOverChart,
 } from "@kilndesigner/api-client";
 
 import type { KilnDocument, Layout } from "./design";
@@ -215,63 +214,6 @@ export function useStartSimulation() {
     },
     onSuccess: (sim) => client.setQueryData(["simulations", sim.key], sim),
   });
-}
-
-/** A slow firing over a time the user chooses (`kilndesigner slow`), worked out on request. */
-export function useSlowFiring() {
-  return useMutation({
-    mutationFn: async ({ key, time, soak }: { key: string; time: string; soak: string }) => {
-      const { data, error, response } = await api.POST("/api/simulations/{key}/slow", {
-        params: { path: { key } },
-        body: { time, soak },
-      });
-      return data ?? fail(response, error);
-    },
-  });
-}
-
-/** A finished firing's results: its summary, its series, the walls' heatmap and, for a hybrid, the
- * switch-over chart (null when the kiln has none). A finished run never changes. */
-export function useFiring(key: string) {
-  const path = { params: { path: { key } } };
-  const result = useQuery({
-    queryKey: ["firing", key, "result"],
-    staleTime: Infinity,
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/api/simulations/{key}/result", path);
-      return data ?? fail(response, error);
-    },
-  });
-  const series = useQuery({
-    queryKey: ["firing", key, "series"],
-    staleTime: Infinity,
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/api/simulations/{key}/series", {
-        params: { path: { key }, query: { max_points: 400 } },
-      });
-      return data ?? fail(response, error);
-    },
-  });
-  const heatmap = useQuery({
-    queryKey: ["firing", key, "heatmap"],
-    staleTime: Infinity,
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/api/simulations/{key}/heatmap", {
-        params: { path: { key }, query: { max_times: 120 } },
-      });
-      return data ?? fail(response, error);
-    },
-  });
-  const switchover = useQuery({
-    queryKey: ["firing", key, "switchover"],
-    staleTime: Infinity,
-    queryFn: async (): Promise<SwitchOverChart | null> => {
-      const { data, error, response } = await api.GET("/api/simulations/{key}/switchover", path);
-      if (response.status === 404) return null;
-      return data ?? fail(response, error);
-    },
-  });
-  return { result, series, heatmap, switchover };
 }
 
 /** Whether a build has a report to load: one that finished and wrote it. */

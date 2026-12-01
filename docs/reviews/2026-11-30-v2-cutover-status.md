@@ -43,6 +43,15 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 - **MCP (`kilndesigner_mcp`):** added `list_design2_templates`, `get_design2_template`, `follows:` folder support, and `run_firing` / `firing_limit_s` on `analyze_design2` (`25 passed`, `99%` branch+stmt cov).
 - **Web UI (`@kilndesigner/web`):** added `useV2Templates`, `fetchV2Template`, `useV2BuildReport`, `useV2Firing`, `web/src/components/V2FiringChart.tsx`, Template/Reference pickers + `Run transient firing` toggle + `Save as design` on `/v2`, and `schema_version === 2` reporting + async firing chart on `/designs/$designId` (**`363` Vitest tests passed, `99.41%` line coverage**, `tsc --noEmit` + `e2e` clean).
 
+### Phase C1 Integration Updates (`v2-cutover-phase-c1`, Retire V1 Firing & `design2.translate`)
+- **Deleted `design2.translate` (`core/src/kilndesigner/design2/translate.py`):** Contract 2 now enforces **`0` ignored imports** (`kilndesigner.design2` is 100% decoupled from `model.py`); `kilndesigner.design2` coverage measured at **`99.03%`** (`1,009 passed, 1 skipped`).
+- **Deleted core `v1` firing/slow/target/wood/hybrid modules:** removed `simulation.py`, `slow.py`, `target.py`, `wood.py`, `hybrid.py`, `hybrid_types.py` (and `test_{simulation,slow,target,wood,hybrid}.py`), trimmed `v1` persistence from `results.py`, removed `hybrid`/`target` from `report.py`, `plans.py`, `data/plans.typ`, and `compare.py`, and moved `gas_data` + `named_model` into `sizing.py` (`sizing.py`, `results.py`, `report.py`, `compare.py`, `furniture.py` all **`100%`** branch+statement coverage; `164 passed`).
+- **Retired `v1` firing surfaces & Web UI:**
+  - **CLI:** removed `simulate` and `slow` (and `cli/tests/test_simulate.py`), leaving `v2-simulate` & `v2-design --run-firing` (`cli/main.py` **`100%`**).
+  - **MCP:** removed `simulate_firing` tool (`15 -> 14` tools, `server.py` **`100%`**; `cli` + `mcp-server` **`51 passed`**).
+  - **API & Worker:** switched `routes.py` `gas_data`/`named_model` to `kilndesigner.sizing`, removed `/simulations/{key}/{result,series,heatmap,switchover,slow}`, `SlowFiringRequest`, and `_simulate_files`, and regenerated `packages/api-client` (`openapi.json` & `schema.d.ts`, `test_openapi.py` **`2 passed`**).
+  - **Web UI:** deleted `FiringPanel.tsx`, `SlowFiringPanel.tsx`, `WallHeatmap.tsx`, `heatmap.fixture.ts`, `firing.test.tsx`, `slow.test.tsx`, `heatmap.test.tsx`, and `web/e2e/firing.spec.ts`; removed v1 `firing` tab & `hybrid` card from `BuildPanel.tsx`, `ReportView.tsx`, and `api.ts` (**`347` Vitest tests passed, `99.49%` line coverage**, `tsc --noEmit` + `e2e` clean).
+
 ---
 
 ## What Has Already Cut Over (Waves 1–3)
@@ -82,16 +91,16 @@ To delete `heatloss`, `simulation`, `target`, `slow`, `fire`, `hybrid` (plus phy
   - `shell.py`, `castable.py`, `foundation.py`, `band.py`, `movement.py`, `firebox_parts.py`, and `frame.py` (`outside_face_temperature_k`, `top_temperature_quantity`) are now isolated behind `kilndesigner.thermal_bridge` (`100%` branch coverage); zero kept geometry/frame modules import `heatloss` directly.
   - Migrated `firing_holes.py`, `openings.py`, `frame.py`, `bom.py`, and `hardware.py` off `kilndesigner.gas` / `kilndesigner.electric` / `kilndesigner.fire` via `v2.heat.constants.kiln_top_in` and `kilndesigner.sizing` (`100%`), and decoupled `plans.py` off `hybrid` via `kilndesigner.hybrid_types` (`100%`), enforced by Contract 4 (`4 kept, 0 broken`).
   - Added `V2FiringPoint` / `V2FiringSummary` Parquet persistence (`write_v2_firing`, `read_v2_summary`, `read_v2_series`) in `results.py` alongside `v1` until Phase B cuts surfaces & worker off `v1` `report.py` / `simulation`.
-- [ ] **2. Cut remaining legacy surface entry points and worker over to `v2`** *(Phase B additive `schema: 2` parity landed across CLI, API, Worker, MCP, and Web; legacy `v1` endpoints/UI/commands remain for `schema: 1` compatibility until Phase C deletion)*:
-  - **CLI (`cli/src/kilndesigner_cli/main.py`):** migrate or retire legacy `report`, `simulate`, `slow`, `target` commands that import `simulation`, `slow`, `target`.
-  - **API & Worker (`api/src/kilndesigner_api/{routes,tasks}.py`, `worker/src/kilndesigner_worker/main.py`):** migrate `run_build` / `run_simulation` and `/designs/*`, `/simulations/*` off `v1` `Kiln`, `simulation`, `slow`, `gas` onto `design2` + `v2` async execution (including firing-time timeout/progress handling).
-  - **MCP (`mcp-server/src/kilndesigner_mcp/server.py`):** retire legacy `v1` simulation tools alongside `*design2*`.
-  - **Web UI (`DesignForm.tsx`, `DesignPage.tsx`, `ReportView.tsx`, `FiringPanel.tsx`, `SlowFiringPanel.tsx`):** cut `/designs/*` editing/reporting flows off `v1` `DesignForm` and `ReportView` onto `design2` and `V2ReportView` (including firing series & band charts).
+- [ ] **2. Cut remaining legacy surface entry points and worker over to `v2`** *(Phase B additive `schema: 2` parity + Phase C1 firing retirement complete; only `schema: 1` 3D CAD/plans/BOM `build` & `ReportView` endpoints remain until `heatloss`/`gas`/`electric`/`fire` move off v1)*:
+  - **CLI (`cli/src/kilndesigner_cli/main.py`):** ~~retire `simulate`, `slow`, `target`~~ **DONE in C1**; `compare`/`build` remain for `schema: 1` CAD/plans/BOM.
+  - **API & Worker (`api/src/kilndesigner_api/{routes,tasks}.py`, `worker/src/kilndesigner_worker/main.py`):** ~~retire `/simulations/*` v1 simulation & `/slow` routes~~ **DONE in C1** (all transient firing now runs `design2` + Engine v2); `run_build` & `/designs/*` keep `schema: 1` CAD/plans/BOM alongside `schema: 2` until Phase C2.
+  - **MCP (`mcp-server/src/kilndesigner_mcp/server.py`):** ~~retire `simulate_firing`~~ **DONE in C1**; `build_design`/`compare_designs` remain for `schema: 1` CAD/BOM until Phase C2.
+  - **Web UI:** ~~retire `FiringPanel.tsx`, `SlowFiringPanel.tsx`, `WallHeatmap.tsx`~~ **DONE in C1**; `DesignForm.tsx` & `ReportView.tsx` remain for `schema: 1` builds until Phase C2.
 - [ ] **3. Remove transitional `model.py` links inside `v2/`:**
   - Port remaining legacy callers/tests of `v2/heat/{chamber,draft,kiln,paths,zone}.py` and `v2/statics/{cross_vault,dome,frame,kiln,row,sail,section,spread}.py` to `KilnSpec`, remove `kilndesigner.model` imports from `v2/`, and tighten Contract 3 in `pyproject.toml` to `allow_indirect_imports = false`.
 - [ ] **4. Expand 52-kiln `from_spec` coverage & complete parity sign-off:**
   - Resolve remaining `from_spec` `REFUSED` cases across the 52 reference kilns where `examples/design2/` facts and geometry already support modelling (without fabricating unprinted inputs), and sign off `v2` vs `v1` parity on all active user workflows.
 - [ ] **5. Delete `v1` heat physics, `design2.translate`, and `examples/olsen/`:**
   - Migrate all remaining test/fixture dependencies off the `53` files in `examples/olsen/` onto `examples/design2/` (`85` files).
-  - Remove `kilndesigner.design2.translate` (and the `ignore_imports` exception in Contract 2 of `pyproject.toml`) once `model.py` is no longer needed.
-  - Delete `heatloss.py`, `heatloss_checks.py`, `simulation.py`, `target.py`, `slow.py`, `fire.py`, `fire_checks.py`, `hybrid.py`, `wood.py`, the physics halves of `gas.py`/`electric.py` (and `gas_checks.py`/`electric_checks.py`), and the corresponding legacy `core/tests/` (`core-v1` shard).
+  - ~~Remove `kilndesigner.design2.translate` (and the `ignore_imports` exception in Contract 2 of `pyproject.toml`)~~ **DONE in C1 (`0` ignored imports)**.
+  - ~~Delete `simulation.py`, `target.py`, `slow.py`, `hybrid.py`, `wood.py`~~ **DONE in C1**; remaining for Phase C2 once `build`/`Report` cut over: `heatloss.py`, `heatloss_checks.py`, `fire.py`, `fire_checks.py`, physics halves of `gas.py`/`electric.py` (`gas_checks.py`/`electric_checks.py`), and corresponding `core-v1` tests.
