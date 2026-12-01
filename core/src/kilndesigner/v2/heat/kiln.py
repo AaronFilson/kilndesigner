@@ -26,6 +26,7 @@ from kilndesigner.v2.errors import NotModelledError as NotModelledError
 from kilndesigner.v2.heat import air as air_mod
 from kilndesigner.v2.heat import chamber as ch
 from kilndesigner.v2.heat import draft as dr
+from kilndesigner.v2.heat import draft_kiln as dk
 from kilndesigner.v2.heat import gas, gasrad, rays
 from kilndesigner.v2.heat import sources as src
 from kilndesigner.v2.heat.ground import DRY, Ground, Soil, ground
@@ -343,7 +344,7 @@ def heat_model(
     gases = _gases(kiln, c, loads, rooms, fires)
     table, draft_path = None, None
     try:
-        draft_path = dr.kiln_path(kiln, grate_bar=grate_bar, intake=intake, inputs=path_inputs,
+        draft_path = dk.kiln_path(kiln, grate_bar=grate_bar, intake=intake, inputs=path_inputs,
                                   segments=segments)  # fmt: skip
         table = dr.table(draft_path, prod, fuel=rated_fuel(kiln, fuel))
     except dr.NotModelledError as e:

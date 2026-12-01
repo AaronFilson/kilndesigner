@@ -20,6 +20,7 @@ from fluids.fittings import (  # pyright: ignore[reportMissingTypeStubs]
 from kilndesigner.designfile import load_design
 from kilndesigner.model import Kiln
 from kilndesigner.v2.heat import draft as dr
+from kilndesigner.v2.heat import draft_kiln as dk
 from kilndesigner.v2.heat import gas
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -196,7 +197,7 @@ def test_the_fast_fires_own_path_and_draft_table() -> None:
     did (0.076 → 0.106 → 0.082 kg/s). At 1300 °C it draws 0.079 kg/s, on a chimney 4½ in taller
     than the probe's and Idelchik's fittings at the band's least-air end (0.082 on round-pipe
     fittings)."""
-    path = dr.kiln_path(load_design(OLSEN / "fast-fire.yaml"), grate_bar=0.75 * IN)
+    path = dk.kiln_path(load_design(OLSEN / "fast-fire.yaml"), grate_bar=0.75 * IN)
     names = [e.name for e in path.elements]
     assert names[0].startswith("ash-pit mouth")
     assert "grate, round bars (Idelchik 8-9)" in names
@@ -233,7 +234,7 @@ def test_an_inlet_narrower_than_its_channel_is_said() -> None:
             "fireboxes"][0],
         "inlet": {"width": "9 in", "height": "4.5 in"},
     }]}  # fmt: skip
-    path = dr.kiln_path(_design("fast-fire", narrow), grate_bar=0.75 * IN)
+    path = dk.kiln_path(_design("fast-fire", narrow), grate_bar=0.75 * IN)
     assert "narrower or wider than its share" in (path.steps[0].note or "")
 
 
@@ -268,8 +269,8 @@ def test_the_intakes_open_the_fast_fires_draft() -> None:
     """With the openings above the grate as well, the path draws more than through the ash-pit
     mouths alone; closing the intakes to half draws less; a share outside (0, 1] is refused."""
     k = load_design(OLSEN / "fast-fire.yaml")
-    alone = dr.kiln_path(k, grate_bar=0.75 * IN)
-    both = dr.kiln_path(k, grate_bar=0.75 * IN, intake=FAST_FIRE_INTAKES)
+    alone = dk.kiln_path(k, grate_bar=0.75 * IN)
+    both = dk.kiln_path(k, grate_bar=0.75 * IN, intake=FAST_FIRE_INTAKES)
     assert both.elements[0].name.startswith(dr.INTAKE)
     assert not any(e.kind == "grate" for e in both.elements)
     assert "the dataset's" in (both.steps[0].note or "")
@@ -280,22 +281,22 @@ def test_the_intakes_open_the_fast_fires_draft() -> None:
     assert both.opened(1.0) is both
     with pytest.raises(ValueError, match="share"):
         both.opened(0.0)
-    bare = dr.kiln_path(k, intake=FAST_FIRE_INTAKES)
+    bare = dk.kiln_path(k, intake=FAST_FIRE_INTAKES)
     assert bare.elements[0].k == pytest.approx(
         dr.intakes(FAST_FIRE_INTAKES, 2 * 12 * 24 * IN**2, None, 2).k
     )
 
 
 def test_without_the_bars_size_the_grate_is_left_out_and_said() -> None:
-    path = dr.kiln_path(load_design(OLSEN / "fast-fire.yaml"))
+    path = dk.kiln_path(load_design(OLSEN / "fast-fire.yaml"))
     assert not any(e.kind == "grate" for e in path.elements)
     assert "bars' size isn't given" in (path.steps[0].note or "")
 
 
 def test_thinner_air_up_high_draws_less() -> None:
     """Olsen's 6000 ft firing of the same design (p.309): the US Standard Atmosphere's 81.2 kPa."""
-    low = dr.kiln_path(load_design(OLSEN / "fast-fire.yaml"), grate_bar=0.75 * IN)
-    high = dr.kiln_path(_design("fast-fire", {"site.elevation": "6000 ft"}), grate_bar=0.75 * IN)
+    low = dk.kiln_path(load_design(OLSEN / "fast-fire.yaml"), grate_bar=0.75 * IN)
+    high = dk.kiln_path(_design("fast-fire", {"site.elevation": "6000 ft"}), grate_bar=0.75 * IN)
     assert high.pressure == pytest.approx(81_200, rel=2e-3)
     t = {"firebox": 1500.0, "chamber": 1500.0, "chimney": 1500.0}
     assert dr.draw(high, t, WOOD).air < 0.9 * dr.draw(low, t, WOOD).air
@@ -312,7 +313,7 @@ def test_a_burner_kilns_path_draws_through_its_ports() -> None:
             "heat.gas.burners.port": {"diameter": "3 in"},
         },
     )
-    path = dr.kiln_path(k)
+    path = dk.kiln_path(k)
     assert path.elements[0].branches == 6
     assert "venturi" in (path.steps[0].note or "")
     ng = gas.products(gas.natural_gas(), 1.0, ROOM)
@@ -335,7 +336,7 @@ def test_round_passages_take_their_circles_area() -> None:
             "heat.gas.burners.up": "6 in",
         },
     )
-    els = {e.name: e for e in dr.kiln_path(k).elements}
+    els = {e.name: e for e in dk.kiln_path(k).elements}
     assert els["chimney"].area == pytest.approx(math.pi * (10 * IN) ** 2 / 4)
     assert els["exit flue, through the flue wall"].dh == pytest.approx(6 * IN)
     assert els["chamber, inlet to the exit flue's middle"].rise == pytest.approx(-3 * IN)
@@ -358,14 +359,14 @@ def test_paths_v2_doesnt_build_are_refused(name: str, change: dict[str, Any], wo
     """The burners' ports unsized: nothing bounds the way in (C1 builds the rest: no chimney, a
     crown chimney, several exits, fireboxes against a wall; `test_heat_paths.py`)."""
     with pytest.raises(dr.NotModelledError, match=words):
-        dr.kiln_path(_design(name, change))
+        dk.kiln_path(_design(name, change))
 
 
 def test_one_kind_of_heat_at_a_time() -> None:
     both = {"fuel": "natural_gas", "burners": {"rating": "36000 BTU/hr", "count": 2},
             "supply": {"type": "line", "pressure": "8 inch_H2O"}}  # fmt: skip
     with pytest.raises(dr.NotModelledError, match="one kind of heat"):
-        dr.kiln_path(_design("fast-fire", {"heat.gas": both}))
+        dk.kiln_path(_design("fast-fire", {"heat.gas": both}))
 
 
 def test_draw_warm_start_matches_cold_start() -> None:

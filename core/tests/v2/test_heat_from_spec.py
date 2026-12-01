@@ -215,7 +215,8 @@ def test_from_spec_has_zero_model_or_designfile_imports() -> None:
         "kilndesigner.designfile",
         "kilndesigner.v2.heat.kiln",
         "kilndesigner.v2.heat.chamber",
-        "kilndesigner.v2.heat.draft.kiln_path",
+        "kilndesigner.v2.heat.draft_kiln",
+        "kilndesigner.v2.heat.draft_kiln.kiln_path",
         "kilndesigner.v2.heat.paths",
     }
     imported: set[str] = set()
@@ -233,7 +234,7 @@ def test_from_spec_has_zero_model_or_designfile_imports() -> None:
         ):
             used_kiln_path = True
     assert not (imported & forbidden), f"forbidden imports found: {imported & forbidden}"
-    assert not used_kiln_path, "from_spec.py must never reference draft.kiln_path"
+    assert not used_kiln_path, "from_spec.py must never reference draft_kiln.kiln_path"
     assert issubclass(HeatNotModelledError, ValueError)
     assert NotModelledError is HeatNotModelledError
 
