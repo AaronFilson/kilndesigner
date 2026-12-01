@@ -71,7 +71,7 @@ async def test_a_firing_is_simulated_and_its_results_read_back(
 
 
 async def test_a_simulation_the_engine_refuses_fails_with_why(
-    client: httpx.AsyncClient, runner: InlineRunner, example: str
+    client: httpx.AsyncClient, runner: InlineRunner, older_schema_key: str
 ) -> None:
     v2_refused_key = await _key(client, (DESIGN2 / "fast-fire.yaml").read_text(encoding="utf-8"))
     await client.post(f"/api/simulations/{v2_refused_key}")
@@ -83,11 +83,10 @@ async def test_a_simulation_the_engine_refuses_fails_with_why(
     assert (await client.post(f"/api/simulations/{v2_refused_key}")).json()["status"] == "queued"
     await runner.wait()
 
-    # Schema 1 designs are refused with a clear v1-retirement message
-    v1_key = await _key(client, example)
-    await client.post(f"/api/simulations/{v1_key}")
+    # Legacy non-schema-2 designs are refused with a clear v1-retirement message
+    await client.post(f"/api/simulations/{older_schema_key}")
     await runner.wait()
-    v1_sim = (await client.get(f"/api/simulations/{v1_key}")).json()
+    v1_sim = (await client.get(f"/api/simulations/{older_schema_key}")).json()
     assert v1_sim["status"] == "failed"
     assert "v1 simulation has been retired" in v1_sim["error"]
 

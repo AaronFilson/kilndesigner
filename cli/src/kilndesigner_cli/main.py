@@ -7,19 +7,14 @@ import math
 import re
 import sys
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 
 import typer
 import yaml
 from pydantic import ValidationError
 
-from kilndesigner import Kiln, load_design
-from kilndesigner.build import DRAWINGS, build_design
-from kilndesigner.castable import CastableError
-from kilndesigner.compare import COMPARED, comparison_rows
+from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import load as load_design2
-from kilndesigner.library import UnknownEntryError
-from kilndesigner.report import Report, design_report
 from kilndesigner.results import write_v2_firing
 from kilndesigner.units import UnitError, parse_quantity, si
 from kilndesigner.v2 import (
@@ -43,78 +38,16 @@ for stream in (sys.stdout, sys.stderr):
         reconfigure(encoding="utf-8")
 
 
-def _load(path: Path) -> Kiln:
-    try:
-        return load_design(path)
-    except ValidationError as e:  # pydantic wraps a UnitError in this too
-        typer.echo(f"{path}: the design is not valid\n{e}", err=True)
-        raise typer.Exit(code=2) from e
-
-
-def _report(kiln: Kiln, path: Path) -> Report:
-    try:
-        return design_report(kiln)
-    except (UnknownEntryError, CastableError) as e:
-        typer.echo(f"{path}: {e}", err=True)
-        raise typer.Exit(code=2) from e
-
-
 @app.command()
 def check(design: DesignPath) -> None:
-    """Check that a design file is valid."""
-    try:
-        raw: Any = yaml.safe_load(design.read_text(encoding="utf-8"))
-    except yaml.YAMLError as e:
-        typer.echo(f"{design}: the design is not valid\n{e}", err=True)
-        raise typer.Exit(code=2) from e
-    if isinstance(raw, dict) and raw.get("schema") == 2:
-        v2_check(design)
-        return
-    kiln = _load(design)
-    typer.echo(f"{design}: {kiln.name} is valid")
+    """Check that an ADR 0018 (design2) design file is valid."""
+    v2_check(design)
 
 
 @app.command()
 def schema() -> None:
     """Print the design file's JSON Schema, for editors and validators."""
-    typer.echo(json.dumps(Kiln.model_json_schema(by_alias=True), indent=2))
-
-
-def summary(report: Report) -> str:
-    lines = [
-        report.name,
-        f"  Chamber volume:   {report.chamber_volume}",
-    ]
-    if report.bom is not None:
-        lines.append(f"  Materials:        ${report.bom.total:,.0f} (priced items)")
-    # A warning or an error is marked as its sheet is in checks.xlsx and the plans: [W1 warning]
-    lines.extend(
-        f"  [{f.check.label + ' ' if f.check and f.check.label else ''}{f.level}] {f.message}"
-        for f in report.findings
-    )
-    return "\n".join(lines)
-
-
-@app.command()
-def compare(
-    designs: Annotated[
-        list[Path], typer.Argument(exists=True, dir_okay=False, help="Two or more design files")
-    ],
-) -> None:
-    """Compare designs side by side: size, cost and problems."""
-    columns = [(d.stem, comparison_rows(_report(_load(d), d))) for d in designs]
-    # The same rows in the same order whichever design comes first, and each column as wide as
-    # its widest cell, so long cells don't run into the next
-    labels = [label for label in COMPARED if any(label in rows for _, rows in columns)]
-    width = max(len(label) for label in labels) + 2
-    widths = [
-        max(len(name), *(len(rows.get(label, "—")) for label in labels)) + 2
-        for name, rows in columns
-    ]
-    typer.echo(" " * width + "".join(n.ljust(w) for (n, _), w in zip(columns, widths, strict=True)))
-    for label in labels:
-        cells = (r.get(label, "—").ljust(w) for (_, r), w in zip(columns, widths, strict=True))
-        typer.echo(label.ljust(width) + "".join(cells))
+    typer.echo(json.dumps(Design2.model_json_schema(by_alias=True), indent=2))
 
 
 def _seconds(text: str) -> float:
@@ -135,34 +68,6 @@ def _firing_limit_seconds(design: Path, firing_limit: str | None) -> float | Non
     except UnitError as e:
         typer.echo(f"{design}: {e}", err=True)
         raise typer.Exit(code=2) from e
-
-
-@app.command()
-def build(
-    design: DesignPath,
-    out: Annotated[Path, typer.Option(help="Folder for everything written")] = Path("out"),
-    model: Annotated[bool, typer.Option(help="Build the 3D model (STEP and glTF)")] = True,
-    plans: Annotated[bool, typer.Option(help="Draw the plans (PDF and DXF)")] = True,
-) -> None:
-    """Calculate a design; write the report, the 3D model and the plans."""
-    kiln = _load(design)
-    try:
-        result = build_design(kiln, out, model=model, plans=plans)
-    except (UnknownEntryError, CastableError) as e:
-        typer.echo(f"{design}: {e}", err=True)
-        raise typer.Exit(code=2) from e
-    for note in result.notes:
-        typer.echo(note, err=True)
-    typer.echo(summary(result.report))
-    top = [p for p in result.written if p.parent == out]
-    drawings = sum(1 for p in result.written if p.parent != out and p.suffix == ".svg")
-    typer.echo(
-        "Wrote "
-        + ", ".join(str(p) for p in top)
-        + (f", and {drawings} drawings in {out / DRAWINGS}" if drawings else "")
-    )
-    if result.report.errors:
-        raise typer.Exit(code=1)
 
 
 def _load_v2(path: Path) -> KilnSpec:

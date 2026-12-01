@@ -95,16 +95,6 @@ class CheckedDesign(BaseModel):
     source: str
 
 
-class Template(BaseModel):
-    """A kind of kiln to start a design from."""
-
-    id: str
-    title: str
-    description: str
-    document: dict[str, Any]
-    source: str
-
-
 class LibraryMaterial(BaseModel):
     id: str
     name: str
