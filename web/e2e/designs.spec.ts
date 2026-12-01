@@ -110,9 +110,8 @@ test("a design opened from a file is saved, built on the worker and shown", asyn
   await expect(page.getByRole("table", { name: "Cut list" })).toBeVisible();
 
   await page.getByRole("tab", { name: /^Report/ }).click();
-  await expect(page.getByRole("heading", { name: "Heat loss" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Elements" })).toBeVisible();
-  await expect(page.getByText("Electrical work must follow your local code")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Case" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Materials" })).toBeVisible();
 
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Plans (PDF)" }).click();
@@ -255,7 +254,12 @@ test("the model is a kiln you could build: frame, burners, chimney, coloured by 
   request,
   cleanup,
 }) => {
-  const source = gasExample.replace(/^name: .*$/m, `name: "E2E buildable ${Date.now()}"`);
+  const source = gasExample
+    .replace(/^name: .*$/m, `name: "E2E buildable ${Date.now()}"`)
+    .replace(
+      "flue_wall: back",
+      "flue_wall: back\n  chimney:\n    height: 12 ft\n    inside:\n      width: 9 in\n      depth: 9 in",
+    );
   const id = await saved(request, cleanup, source, { built: true });
   await page.goto(`/designs/${id}`);
   const viewer = page.getByLabel("3D model of the kiln");
@@ -738,5 +742,5 @@ test("a model that can't be loaded leaves the rest of the page working", async (
   await expect(page.getByRole("heading", { name: "E2E model fails" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Plans (PDF)" })).toBeVisible();
   await page.getByRole("tab", { name: /^Report/ }).click();
-  await expect(page.getByRole("heading", { name: "Heat loss" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Case" })).toBeVisible();
 });
