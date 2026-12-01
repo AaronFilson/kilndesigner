@@ -16,7 +16,6 @@ from typing import Any, cast
 import typst
 
 from kilndesigner.bom import Bom, bill_of_materials
-from kilndesigner.charts import Marker, Series, line_chart
 from kilndesigner.drawings import (
     course_plan_svg,
     ring_plan_svg,
@@ -24,7 +23,6 @@ from kilndesigner.drawings import (
     view_svg,
     write_dxf,
 )
-from kilndesigner.hybrid_types import CostPoint, HybridAnalysis
 from kilndesigner.masonry import MasonryPlan, plan_masonry
 from kilndesigner.model import Kiln
 from kilndesigner.report import Report
@@ -39,38 +37,6 @@ LAYING_WORDS = {
     "flat": "bricks laid flat",
     "soldier": "bricks standing on end",
 }
-
-
-def hybrid_charts(h: HybridAnalysis, us: bool) -> dict[str, str]:
-    def t(p: CostPoint) -> float:
-        return p.temperature_f if us else p.temperature_c
-
-    unit = "°F" if us else "°C"
-    switch = h.switch_over_c * 9 / 5 + 32 if us else h.switch_over_c
-    marker = [Marker(switch, f"switch-over, {h.switch_over}")]
-    cost = [
-        Series("Electricity", [(t(p), p.electric_per_kwh) for p in h.points]),
-        Series("Propane, oxidising (3% O₂)", [(t(p), p.propane_per_kwh) for p in h.points]),
-    ]
-    reducing = [(t(p), p.propane_reducing_per_kwh) for p in h.points if p.propane_reducing_per_kwh]
-    if reducing:
-        cost.append(Series("Propane, reducing (λ 0.9)", reducing, dashed=True))  # type: ignore[arg-type]
-    surplus = [Series("Element power left over", [(t(p), p.element_surplus_kw) for p in h.points])]
-    return {
-        "cost.svg": line_chart(
-            cost,
-            x_label=f"Kiln temperature ({unit})",
-            y_label="$ per kWh kept in the kiln",
-            markers=marker,
-            y_format="${:.2f}",
-        ),
-        "surplus.svg": line_chart(
-            surplus,
-            x_label=f"Kiln temperature ({unit})",
-            y_label="kW for heating ware and walls",
-            markers=marker,
-        ),
-    }
 
 
 @dataclass(frozen=True)
@@ -197,19 +163,6 @@ def plan_data(kiln: Kiln, report: Report, masonry: MasonryPlan, bom: Bom) -> dic
             "options": [o.model_dump(mode="json") for o in g.burner_options],
         }
         summary.append(["Burner input", g.design_input])
-    hybrid: dict[str, Any] | None = None
-    if report.hybrid is not None:
-        h = report.hybrid
-        working.append({"title": "Elements and burners together", "steps": _steps(h.working)})
-        hybrid = {
-            "rows": [
-                ["Element power", h.element_power],
-                ["Electric ceiling (upper bound)", h.electric_ceiling],
-                ["Switch to the burners at", f"{h.switch_over}: {h.switch_over_reason}"],
-                ["Same cost per useful kWh at", h.cost_crossover or "never in this firing"],
-            ],
-        }
-        summary.append(["Switch from elements to burners", h.switch_over])
     f = report.frame
     frame: dict[str, Any] = {
         "title": "Case" if f.kind == "welded case" else "Steel frame",
@@ -257,7 +210,6 @@ def plan_data(kiln: Kiln, report: Report, masonry: MasonryPlan, bom: Bom) -> dic
         "faces": [f.model_dump(mode="json") for f in report.heat_loss.faces],
         "elements": elements,
         "gas": gas,
-        "hybrid": hybrid,
         "cut_list": [c.model_dump(mode="json") for c in masonry.result.cut_list],
         "bom": {
             "lines": [
@@ -324,15 +276,6 @@ def build_plans(
             plan = {"title": layer.title(), "description": description, "file": name}
             data["course_plans"].append(plan)
             drawings.append(Drawing(name, "course plan", plan["title"], plan["description"], svg))
-        if report.hybrid is not None:
-            titles = {
-                "cost.svg": "What a kWh kept in the kiln costs, from the elements and from propane",
-                "surplus.svg": "Element power left for heating the ware and walls",
-            }
-            for name, svg in hybrid_charts(report.hybrid, us).items():
-                (root / name).write_text(svg, encoding="utf-8")
-                data["hybrid"]["charts"] = [*data["hybrid"].get("charts", []), name]
-                drawings.append(Drawing(name, "chart", titles.get(name, name), "", svg))
         (root / "data.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         template = resources.files("kilndesigner.data").joinpath("plans.typ").read_text("utf-8")
         (root / "plans.typ").write_text(template, encoding="utf-8")

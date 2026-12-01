@@ -15,7 +15,6 @@ COMPARED = (
     "Installed power",
     "Burner input",
     "Propane supply keeps up",
-    "Switch to burners at",
     "Materials (priced)",
     "Errors / warnings",
 )
@@ -40,8 +39,6 @@ def comparison_rows(report: Report) -> dict[str, str]:
         if g.supply:  # a line (natural gas) has no cylinders or tank to check
             meets = sum(s.meets_demand for s in g.supply)
             rows["Propane supply keeps up"] = f"in {meets} of {len(g.supply)} cases"
-    if report.hybrid is not None:
-        rows["Switch to burners at"] = report.hybrid.switch_over
     if report.bom is not None:
         unpriced = any(line.cost is None for line in report.bom.lines)
         rows["Materials (priced)"] = f"${report.bom.total:,.0f}" + (

@@ -95,12 +95,3 @@ def test_layers_that_dont_fit_the_chamber_are_refused() -> None:
 def test_a_weight_or_a_setting_not_both() -> None:
     with pytest.raises(ValidationError, match="not both"):
         _kiln({"shelves": SHELVES}, ware="300 lb")
-
-
-@pytest.mark.slow
-def test_the_simulation_heats_the_setting_and_ware() -> None:
-    from kilndesigner.simulation import simulate
-
-    kiln = _kiln({"shelves": SHELVES})
-    names = [s.name for s in simulate(kiln).result.working]
-    assert {"Shelves", "Setting", "Ware", "Setting and ware", "Ware and furniture"} <= set(names)

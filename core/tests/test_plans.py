@@ -7,14 +7,12 @@ import pytest
 
 from kilndesigner import load_design, parse_design
 from kilndesigner.drawings import course_plan_svg, section_views, view_svg
-from kilndesigner.hybrid import HybridAnalysis, analyse_hybrid
 from kilndesigner.masonry import plan_masonry
 from kilndesigner.model import Kiln
-from kilndesigner.plans import LAYING_WORDS, Plans, build_plans, hybrid_charts, plan_data
+from kilndesigner.plans import LAYING_WORDS, Plans, build_plans, plan_data
 from kilndesigner.report import Report, design_report
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
-SVG = "{http://www.w3.org/2000/svg}"
 
 
 @pytest.fixture(scope="module")
@@ -126,7 +124,6 @@ def test_an_electric_kilns_plans_list_its_elements(kiln) -> None:  # type: ignor
         f"{e.elements.count}, wired as {e.elements.wiring}"
     )
     assert data["gas"] is None
-    assert data["hybrid"] is None
     assert data["paper"] == "us-letter"
     # A welded case, not a frame
     assert _titles(data) == ["Heat loss", "Elements and circuit", "Case"]
@@ -145,14 +142,13 @@ def test_an_electric_kiln_whose_elements_dont_fit_has_no_element_table() -> None
     assert "Elements and circuit" in _titles(data)
 
 
-def test_a_hybrids_plans_have_the_burners_and_the_hand_over(
+def test_a_dual_heat_kilns_plans_have_elements_and_burners(
     hybrid: tuple[Kiln, Report],
 ) -> None:
     kiln, report = hybrid
     data = _data(kiln, report)
-    g, h = report.gas, report.hybrid
+    g = report.gas
     assert g is not None
-    assert h is not None
     gas = data["gas"]
     assert isinstance(gas, dict)
     assert _labels(gas["rows"]) == [
@@ -172,21 +168,11 @@ def test_a_hybrids_plans_have_the_burners_and_the_hand_over(
     b = g.burners
     assert _row(gas["rows"], "Burners") == f"{b.count} × {b.model} at {b.pressure} ({b.each} each)"
     assert len(gas["options"]) == len(g.burner_options)
-    hybrid_rows = data["hybrid"]
-    assert isinstance(hybrid_rows, dict)
-    # The design hands over at its off_above, 1650 °F
-    assert _row(hybrid_rows["rows"], "Switch to the burners at") == (
-        f"1650 °F: {h.switch_over_reason}"
-    )
-    assert h.cost_crossover is None
-    assert _row(hybrid_rows["rows"], "Same cost per useful kWh at") == "never in this firing"
-    assert _row(data["summary"], "Switch from elements to burners") == "1650 °F"
     assert _row(data["summary"], "Burner input") == g.design_input
     assert _titles(data) == [
         "Heat loss",
         "Elements and circuit",
         "Burners, propane and chimney",
-        "Elements and burners together",
         "Steel frame",
     ]
 
@@ -218,7 +204,6 @@ def test_a_gas_kiln_without_burners_chimney_or_tank() -> None:
         "Exit flue area",
     ]
     assert data["elements"] is None
-    assert data["hybrid"] is None
     assert "Supply" not in _labels(data["summary"])
     assert _titles(data) == ["Heat loss", "Burners, propane and chimney", "Steel frame"]
 
@@ -243,85 +228,17 @@ def test_castables_get_their_batches_schedule_and_working() -> None:
     ]
 
 
-def _svg(text: str) -> ElementTree.Element:
-    return ElementTree.fromstring(text)
-
-
-def test_the_hybrid_charts_show_each_fuels_cost(hybrid: tuple[Kiln, Report]) -> None:
-    h = hybrid[1].hybrid
-    assert h is not None
-    charts = hybrid_charts(h, us=True)
-    assert set(charts) == {"cost.svg", "surplus.svg"}
-    cost = _svg(charts["cost.svg"])
-    lines = list(cost.iter(f"{SVG}polyline"))
-    reducing = [p for p in h.points if p.propane_reducing_per_kwh]
-    assert reducing  # the design reduces, so a third, dashed line
-    assert [len(x.get("points", "").split()) for x in lines] == [
-        len(h.points),
-        len(h.points),
-        len(reducing),
-    ]
-    assert [x.get("stroke-dasharray") for x in lines] == [None, None, "6 4"]
-    texts = [t.text for t in cost.iter(f"{SVG}text")]
-    assert {
-        "Electricity",
-        "Propane, oxidising (3% O₂)",
-        "Propane, reducing (λ 0.9)",
-        "switch-over, 1650 °F",
-        "Kiln temperature (°F)",
-        "$ per kWh kept in the kiln",
-    } <= set(texts)
-    surplus = _svg(charts["surplus.svg"])
-    (line,) = surplus.iter(f"{SVG}polyline")
-    assert len(line.get("points", "").split()) == len(h.points)
-    assert "kW for heating ware and walls" in [t.text for t in surplus.iter(f"{SVG}text")]
-
-
-def test_metric_hybrid_charts_are_the_same_picture_in_celsius(
-    hybrid: tuple[Kiln, Report],
-) -> None:
-    h = hybrid[1].hybrid
-    assert h is not None
-    us, metric = hybrid_charts(h, us=True), hybrid_charts(h, us=False)
-    for name in ("cost.svg", "surplus.svg"):
-        a, b = _svg(us[name]), _svg(metric[name])
-        # °F and °C are a straight-line change of scale, so every line lands in the same place
-        assert [x.get("points") for x in a.iter(f"{SVG}polyline")] == [
-            x.get("points") for x in b.iter(f"{SVG}polyline")
-        ]
-        marker = [x for x in b.iter(f"{SVG}line") if x.get("stroke-dasharray") == "4 3"]
-        assert [x.get("x1") for x in marker] == [
-            x.get("x1") for x in a.iter(f"{SVG}line") if x.get("stroke-dasharray") == "4 3"
-        ]
-        assert "Kiln temperature (°C)" in [t.text for t in b.iter(f"{SVG}text")]
-
-
-def test_without_reduction_the_cost_chart_has_two_lines(hybrid: tuple[Kiln, Report]) -> None:
-    kiln, report = hybrid
-    gas = kiln.heat.gas
-    assert gas is not None
-    assert report.electric is not None
-    # Only the burners change, so the elements stay as the report designed them
-    heat = kiln.heat.model_copy(update={"gas": gas.model_copy(update={"reduction": False})})
-    oxidising = kiln.model_copy(update={"heat": heat})
-    h: HybridAnalysis = analyse_hybrid(oxidising, report.electric.installed_watts)
-    assert not [p for p in h.points if p.propane_reducing_per_kwh]
-    cost = _svg(hybrid_charts(h, us=True)["cost.svg"])
-    assert len(list(cost.iter(f"{SVG}polyline"))) == 2
-    assert "Propane, reducing (λ 0.9)" not in [t.text for t in cost.iter(f"{SVG}text")]
-
-
-def test_a_hybrids_plans_carry_its_drawings_and_charts(
+def test_a_hybrids_plans_carry_its_drawings(
     hybrid: tuple[Kiln, Report], hybrid_plans: Plans
 ) -> None:
     kiln = hybrid[0]
     kinds = [d.kind for d in hybrid_plans.drawings]
     layers = plan_masonry(kiln).layers
-    assert kinds == ["section"] * 3 + ["course plan"] * len(layers) + ["chart"] * 2
+    assert kinds == ["section"] * 3 + ["course plan"] * len(layers)
     sections = hybrid_plans.drawings[:3]
     assert [d.file for d in sections] == ["view-1.svg", "view-2.svg", "view-3.svg"]
     assert [d.title for d in sections] == [v.title for v in section_views(kiln)]
-    for d, layer in zip(hybrid_plans.drawings[3:-2], layers, strict=True):
+    for d, layer in zip(hybrid_plans.drawings[3:], layers, strict=True):
         cut = sum(1 for p in layer.pieces if not p.is_whole)
         assert d.title == layer.title()
         assert d.description == (
@@ -329,14 +246,6 @@ def test_a_hybrids_plans_carry_its_drawings_and_charts(
             f"{len(layer.pieces) - cut} whole bricks and {cut} cut pieces."
         )
         assert d.svg == course_plan_svg(layer, us=True)
-    charts = hybrid_plans.drawings[-2:]
-    assert [(d.file, d.title) for d in charts] == [
-        ("cost.svg", "What a kWh kept in the kiln costs, from the elements and from propane"),
-        ("surplus.svg", "Element power left for heating the ware and walls"),
-    ]
-    h = hybrid[1].hybrid
-    assert h is not None
-    assert [d.svg for d in charts] == list(hybrid_charts(h, us=True).values())
     for d in hybrid_plans.drawings:
         ElementTree.fromstring(d.svg)
 

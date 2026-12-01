@@ -13,12 +13,9 @@ from kilndesigner.gas import GasDesign, design_gas
 from kilndesigner.geometry import GeometryNotSupportedError, lining_parts, not_drawn
 from kilndesigner.hardware import build_hardware, floor_and_roof_holes
 from kilndesigner.heatloss import HeatLoss, heat_loss
-from kilndesigner.hybrid import HybridAnalysis, analyse_hybrid
 from kilndesigner.masonry import Masonry, plan_masonry
 from kilndesigner.model import Kiln
 from kilndesigner.shape import chamber_shape
-from kilndesigner.simulation import SimulationError
-from kilndesigner.target import TargetFiring, solve_target
 from kilndesigner.units import Q_, si
 from kilndesigner.working import Finding, show
 
@@ -35,13 +32,11 @@ class Report(BaseModel):
     electric: ElectricDesign | None
     gas: GasDesign | None
     fire: FireDesign | None = None
-    hybrid: HybridAnalysis | None
     frame: FrameDesign
     castables: list[CastableReport]
     masonry: Masonry | None
     bom: Bom | None
     findings: list[Finding]
-    target: TargetFiring | None = None
 
     @property
     def errors(self) -> list[Finding]:
@@ -75,33 +70,6 @@ def design_report(kiln: Kiln) -> Report:
     findings = [*loss.findings, *(electric.findings if electric else [])]
     findings += gas.findings if gas else []
     findings += fire.findings if fire else []
-    hybrid: HybridAnalysis | None = None
-    if electric is not None and gas is not None:
-        site = kiln.site
-        if kiln.heat.gas is not None and kiln.heat.gas.fuel != "propane":
-            # The cost comparison is worked out for propane by the gallon only (ADR 0009)
-            findings.append(
-                Finding(
-                    level="info",
-                    message=(
-                        "When the elements should hand over to the burners is worked out for "
-                        "propane only, so it isn't given for this natural-gas kiln."
-                    ),
-                )
-            )
-        elif site.electricity_price is not None and site.propane_price is not None:
-            hybrid = analyse_hybrid(kiln, electric.installed_watts)
-            findings += hybrid.findings
-        else:
-            findings.append(
-                Finding(
-                    level="info",
-                    message=(
-                        "Give the site's electricity_price and propane_price to find when the "
-                        "elements should hand over to the burners."
-                    ),
-                )
-            )
     frame = design_frame(kiln)
     drawn = not_drawn(kiln) is None
     hardware = build_hardware(kiln, frame, gas, fire) if drawn else None
@@ -134,15 +102,6 @@ def design_report(kiln: Kiln) -> Report:
         bricks = hardware.chimney_bricks if hardware is not None else 0
         bom = bill_of_materials(kiln, masonry, electric, gas, frame, bricks, castables)
         findings += [*masonry.findings, *bom.findings]
-    target: TargetFiring | None = None
-    if kiln.firing.target_time is not None:
-        try:
-            target = solve_target(kiln)
-            findings += [f for f in target.findings if f.level == "info"]
-        except SimulationError as e:
-            findings.append(
-                Finding(level="info", message=f"The target firing time isn't worked out: {e}.")
-            )
     order = {"error": 0, "warning": 1, "info": 2}
     findings = list({(f.level, f.message): f for f in findings}.values())  # once each
     findings.sort(key=lambda f: order[f.level])
@@ -156,11 +115,9 @@ def design_report(kiln: Kiln) -> Report:
         electric=electric,
         gas=gas,
         fire=fire,
-        hybrid=hybrid,
         frame=frame,
         castables=castables,
         masonry=masonry,
         bom=bom,
         findings=findings,
-        target=target,
     )
