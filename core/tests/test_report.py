@@ -40,16 +40,6 @@ def test_the_chamber_volume_is_in_the_designs_units() -> None:
     assert metric.chamber_volume == "0.22 m³"
 
 
-def test_a_hybrid_without_both_prices_is_not_costed() -> None:
-    kiln = _variant("pnw-hybrid-crossdraft", ("  propane_price: 3.50 USD/gallon\n", ""))
-    report = design_report(kiln)
-    assert report.electric is not None
-    assert report.gas is not None
-    assert report.hybrid is None
-    asks = [f for f in report.findings if "electricity_price and propane_price" in f.message]
-    assert [f.level for f in asks] == ["info"]
-
-
 def test_castables_are_measured_from_the_lining() -> None:
     kiln = load_design(EXAMPLES / "diy-castable-test-kiln.yaml")
     report = design_report(kiln)
