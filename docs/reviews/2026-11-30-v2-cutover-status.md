@@ -94,6 +94,15 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
   - Python branch+statement coverage (8-file sequential run, **`72 passed`**): **`100%`** on `v2/hot.py`, `v2/statics/blocks.py`, `v2/statics/dome.py`, `v2/statics/nonassoc.py`, `v2/statics/rigid.py`, `v2/statics/sources.py`, and `v2/statics/types.py`; **`99%`** on `v2/statics/arch.py` (`215` stmts, `54` branches) and `v2/statics/from_spec.py` (`1,987` stmts, `868` branches) — **`99%` combined** (`3,213` stmts, `1,212` branches).
   - `import-linter`: **`3 kept, 0 broken`** (`205` files, `1,465` dependencies, **`0` ignored imports**), verified alongside `scripts/run_local.py gate` (`ruff-check`, `ruff-format`, `lint-imports`, `ci-shards`, `pyright`).
 
+### Phase C4-B Integration Updates (`v2-cutover-phase-c4b`, Retire Last 4 Legacy `v2/heat` `model.Kiln` Adapters)
+- **Retired all 4 remaining legacy `v2/heat` adapters & legacy `examples/olsen/` reference-firing suites:** deleted `core/src/kilndesigner/v2/heat/{chamber,draft_kiln,kiln,paths}.py`, deleted 6 legacy helper modules (`core/tests/v2/{gas_cases,heat_cases,loads,path_inputs,row_cases,single_cases}.py`), deleted 3 legacy reference-firing files (`core/tests/v2/test_heat_reference_{firings,rows,single}.py`) and their 6 CI matrix shards in `.github/workflows/ci.yml`, deleted 8 legacy `model.Kiln` heat tests (`core/tests/v2/test_heat_{elements,fireboxes,gas_electric,loads,mouth_and_neutral,paths,shapes,stages}.py`), and removed `"heat-geom"` + `OLSEN_DIR` from `scripts/sweep_v2_adapters.py` while keeping `examples/olsen/` intact as frozen `schema: 1` CAD/plans reference fixtures.
+- **Migrated pure `v2/heat` solver tests onto `KilnSpec` & pure solver primitives:** rewrote `test_heat_{draft,rays,firing,series,ground,target,burner_inputs}.py`, `test_v2_report.py`, and `test_v2_setting_and_errors.py` with zero runtime imports of deleted `v2/heat` adapters or `examples/olsen/`, while retaining `fuel.py` and `reference.py` (`test_heat_gas.py`, `test_reference_kilns.py`).
+- **100% hermetic `kilndesigner.v2` package under strict Contract 3 (`pyproject.toml`):** simplified Contract 3 `source_modules` (`allow_indirect_imports = false`) to `["kilndesigner.v2"]` (**`3 kept, 0 broken`**, `201` files, `1,392` dependencies, **`0` ignored imports**).
+- **Verified metrics:**
+  - `v2-heat` full shard (after CI shard cleanup): **`287 passed`** (`0` failures, `0` skipped).
+  - Python branch+statement coverage across all 19 `v2/heat/*.py` modules + `v2/{report,errors,sources}.py` (21-file sequential run, **`321 passed`**): **`100%`** on `errors.py`, `heat/__init__.py`, `air.py`, `bands.py`, `burners.py`, `constants.py`, `draft.py`, `firing.py`, `gas.py`, `gasrad.py`, `ground.py`, `partial_lid.py`, `series.py`, `setting.py`, `heat/sources.py`, `stacked.py`, `target.py`, `walls.py`, `report.py`, and `sources.py`; **`99%`** on `from_spec.py`, `rays.py`, and `zone.py` — **`99%` combined** (`6,009` stmts, `1,910` branches).
+  - Local CI gate (`scripts/run_local.py gate`): **`ruff-check`, `ruff-format`, `lint-imports` (`3 kept, 0 broken`), `ci-shards`, `pyright`**.
+
 ---
 
 ## What Has Already Cut Over (Waves 1–3)
@@ -106,7 +115,7 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 - **Front door & shared primitives:** `v2.report` (`design_spec`, `heat_report_from_spec`, `V2Report`, `V2StaticsReport`, `V2HeatReport`), `v2.errors` (`NotModelledError`, `OutOfRangeError`), and `v2.sources` (`Sourced`, `hydraulic`).
 - **Direct heat adapters:** `v2.heat.constants` (`CONTINUOUS_FRACTION`, `CONTINUOUS_SOURCE`, `kiln_top_in`), `v2.heat.setting` (`load_from_spec`, `loads_from_spec`), `v2.heat.from_spec` (direct single-chamber, buried earth-backed walls, `draft_path_from_spec`, and multi-chamber/sloped-tube `series_model_from_spec`), `v2.heat.partial_lid` (open-top partial ceramic shard cover), and `v2.heat.stacked` (`stacked_model_from_spec`, `top_bottom_spread`).
 - **Two-way opening flow & fuel-rich reduction:** `v2.heat.draft.two_way_flow` (`TwoWayFlow` hydrostatic orifice integral across `z_neutral`) and `v2.heat.gas` equilibrium reduction down to `LAMBDA_MIN = 0.6` (`0.6 <= λ < 1.0`, Cantera GRI-Mech 3.0 continuous at `λ = 1.0`).
-- **Heat-to-statics thermal bridge:** `v2.hot` (`FaceThermalProfile`, `hot_profiles`, `profile_for_wall`) wired into `v2.statics.{from_spec,section,row}` and `v2.statics.sources` (`profile_growth`, `profile_crushing_limit`).
+- **Heat-to-statics thermal bridge:** `v2.hot` (`FaceThermalProfile`, `hot_profiles`, `profile_for_wall`) wired into `v2.statics.from_spec` and `v2.statics.sources` (`profile_growth`, `profile_crushing_limit`).
 - **Direct statics:** `v2.statics.from_spec` (`statics_from_spec`, `statics_band_from_spec`) supporting cold and hot profiles, sprung/pointed arches, sail domes, crossing vaults, castable mix densities, and must-fail collapse cases N1–N6.
 - **Concrete & test acceleration:** `thermal.concrete` (EN 1992-1-2:2004 §3.3.2 `concrete_cp`), `core/tests/v2/band_cache.py` SHA-256 disk cache, and `bands` pytest marker.
 
@@ -115,7 +124,7 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
 - **3 import-linter contracts (`3 kept, 0 broken`, `0` ignored imports in `pyproject.toml`):**
   1. Engine never imports a surface (ADR 0002).
   2. `kilndesigner.design2` never imports engine (save `units`), surface, or DB modules (ADR 0018).
-  3. Pure `v2` runtime/adapter modules (`v2.{spec,report,errors,sources,hot}`, `v2.heat.{constants,setting,from_spec,stacked,firing,zone,draft}`, `v2.statics.{arch,blocks,dome,from_spec,nonassoc,rigid,sources,types}`) never directly or transitively (`allow_indirect_imports = false`) import `model`, `designfile`, or `v1` structural modules (`frame`, `vault`, `band`).
+  3. Entire `kilndesigner.v2` package (`source_modules = ["kilndesigner.v2"]`) never directly or transitively (`allow_indirect_imports = false`) imports `model`, `designfile`, or `v1` structural modules (`frame`, `vault`, `band`).
 
 ### 4. Surfaces Consuming `design2` & `v2.design_spec`
 - **CLI (`kilndesigner_cli`):** `v2-check` and `v2-design` (`cli/src/kilndesigner_cli/main.py`).
@@ -136,10 +145,10 @@ All `v1` heat-physics solvers (`heatloss*`, `simulation`, `target`, `slow`, `fir
   - **API & Worker (`api/src/kilndesigner_api/{routes,tasks}.py`, `worker/src/kilndesigner_worker/main.py`):** all transient firing runs `design2` + Engine v2; `run_build` & `/designs/*` retain `schema: 1` CAD/plans/BOM.
   - **MCP (`mcp-server/src/kilndesigner_mcp/server.py`):** `build_design`/`compare_designs` remain for `schema: 1` CAD/BOM alongside `v2` tools.
   - **Web UI:** `DesignForm.tsx` & `ReportView.tsx` show CAD/plans/BOM/castable results for `schema: 1` builds alongside `/v2`.
-- [~] **3. Isolate pure `v2/` runtime from transitional `model.py` adapters:** *(Entire `v2.statics` package is now 100% hermetic in Phase C4-A under strict `allow_indirect_imports = false` for Contract 3 after deleting all 9 legacy `v2/statics` modules; remaining `4` legacy `model.py` adapter modules live strictly in `v2/heat/{chamber,draft_kiln,kiln,paths}` supporting `core/tests/v2/` heat tests until Phase C4-B.)*
-- [~] **4. Expand 52-kiln `from_spec` coverage & complete parity sign-off (Phase C3 DONE):**
-  - Expanded direct `statics_from_spec` (span inference, uneven springings, opt-in `material_map`), `load_from_spec` (`29 -> 32 / 52`, `outline`, station roofs, multi-chamber ware selection), `draft_path_from_spec` (nested `within` walls, burner-port total-count aggregation), and opt-in `--benchmark-assumptions` sweep (`statics-spec-bench 11/52`, `heat-spec-bench 1/52 ready / 47 partial`), while keeping `examples/design2/*.yaml` strictly to book-printed facts and `examples/olsen/` (`52` built kilns) intact as frozen reference fixtures.
-  - Next cutover step (Phase C4-B): retire the remaining **4** legacy `v2/heat` `model.Kiln` adapters (`chamber`, `draft_kiln`, `kiln`, `paths`) and migrate remaining `core/tests/v2/test_heat_*` / `test_reference_kilns` suites onto `KilnSpec`.
+- [x] **3. Isolate pure `v2/` runtime from transitional `model.py` adapters:** *(100% complete across Phases C2-A, C4-A, and C4-B: all 13 legacy `model.Kiln` / adapter modules under `v2/statics/` and `v2/heat/` are deleted, and Contract 3 enforces strict `allow_indirect_imports = false` across `["kilndesigner.v2"]`.)*
+- [x] **4. Expand 52-kiln `from_spec` coverage & complete pure `v2` test migration (Phases C3 & C4 DONE):**
+  - Expanded direct `statics_from_spec` (span inference, uneven springings, opt-in `material_map`), `load_from_spec` (`29 -> 32 / 52`, `outline`, station roofs, multi-chamber ware selection), `draft_path_from_spec` (nested `within` walls, burner-port total-count aggregation), and opt-in `--benchmark-assumptions` sweep (`statics-spec-bench 11/52`, `heat-spec-bench 1/52 ready / 47 partial`), while retiring all legacy `v2/statics` & `v2/heat` `model.Kiln` adapters (`C4-A` & `C4-B`) and keeping `examples/olsen/` (`52` built kilns) intact solely as frozen `schema: 1` CAD/plans reference fixtures.
+  - Remaining optional cutover work (future milestone): migrating `schema: 1` 3D CAD / drawings / plans / BOM off `model.Kiln` onto `KilnSpec` and expanding `/v2` Web Explorer UI capabilities.
 - [x] **5. Delete `v1` heat physics & `design2.translate`:**
   - ~~Remove `kilndesigner.design2.translate` (and `Contract 2` exception)~~ **DONE in C1 (`0` ignored imports)**.
   - ~~Delete `simulation.py`, `target.py`, `slow.py`, `hybrid.py`, `wood.py`~~ **DONE in C1**.

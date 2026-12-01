@@ -18,11 +18,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN2_DIR = ROOT / "examples" / "design2"
-OLSEN_DIR = ROOT / "examples" / "olsen"
 
 DEFAULT_STAGES: tuple[str, ...] = (
     "spec",
-    "heat-geom",
     "statics-spec",
     "heat-spec",
     "setting-spec",
@@ -104,58 +102,6 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
             out.append(
                 Outcome(
                     kid, "spec", "ERROR", f"{type(exc).__name__}: {exc}", time.perf_counter() - t0
-                )
-            )
-
-    v1_path = OLSEN_DIR / f"{kid}.yaml"
-    if "heat-geom" in stages:
-        from kilndesigner.designfile import load_design
-        from kilndesigner.v2.heat import chamber as ch_mod
-        from kilndesigner.v2.heat import draft as dr_mod
-        from kilndesigner.v2.heat import draft_kiln as dk_mod
-
-        t0 = time.perf_counter()
-        ch: Any = None
-        pth: Any = None
-        try:
-            spec_ch = getattr(ch_mod, "chamber_spec", None)
-            spec_path = getattr(dr_mod, "spec_path", None)
-            if callable(spec_ch) and callable(spec_path):
-                from kilndesigner.v2.spec import load_spec
-
-                sp = load_spec(design2_path)
-                ch = spec_ch(sp, path=True)
-                pth = spec_path(sp)
-            elif not v1_path.exists():
-                out.append(
-                    Outcome(
-                        kid, "heat-geom", "REFUSED", "missing v1 file", time.perf_counter() - t0
-                    )
-                )
-            else:
-                k = load_design(v1_path)
-                ch = ch_mod.chamber(k, path=True)
-                pth = dk_mod.kiln_path(k)
-            if ch is not None and pth is not None:
-                out.append(
-                    Outcome(
-                        kid,
-                        "heat-geom",
-                        "PASS",
-                        f"zones={len(ch.gas)}, elements={len(pth.elements)}",
-                        time.perf_counter() - t0,
-                    )
-                )
-        except (ch_mod.NotModelledError, dr_mod.NotModelledError, ValueError) as exc:
-            out.append(Outcome(kid, "heat-geom", "REFUSED", str(exc), time.perf_counter() - t0))
-        except Exception as exc:
-            out.append(
-                Outcome(
-                    kid,
-                    "heat-geom",
-                    "ERROR",
-                    f"{type(exc).__name__}: {exc}",
-                    time.perf_counter() - t0,
                 )
             )
 
