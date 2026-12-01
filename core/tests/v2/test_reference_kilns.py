@@ -6,8 +6,9 @@ from typing import Any
 import fuel
 import pytest
 import reference as ref
+import yaml
 
-OLSEN = ref.ROOT / "examples" / "olsen"
+DESIGN2 = ref.ROOT / "examples" / "design2"
 
 
 @pytest.fixture(scope="module")
@@ -16,9 +17,15 @@ def data() -> dict[str, Any]:
 
 
 def test_every_olsen_kiln_is_in_the_dataset(data: dict[str, Any]) -> None:
-    assert set(data["kilns"]) == {p.stem for p in OLSEN.glob("*.yaml")}
+    design2_refs = {
+        p.stem
+        for p in DESIGN2.glob("*.yaml")
+        if isinstance(raw := yaml.safe_load(p.read_text(encoding="utf-8")), dict)
+        and raw.get("mode") == "reference"
+    }
+    assert set(data["kilns"]) == design2_refs
     for kid, k in data["kilns"].items():
-        assert k["design"] == f"examples/olsen/{kid}.yaml"
+        assert k["design"] == f"examples/design2/{kid}.yaml"
         assert k["doc"] == f"docs/kilns/olsen/{kid}.md"
 
 
@@ -42,7 +49,7 @@ def test_a_fact_without_its_source_is_caught() -> None:
             "kilns": {
                 "x": {
                     "name": "x",
-                    "design": "examples/olsen/fast-fire.yaml",
+                    "design": "examples/design2/fast-fire.yaml",
                     "doc": "docs/kilns/olsen/fast-fire.md",
                     "fuel": "wood",
                     "draft": "down",
