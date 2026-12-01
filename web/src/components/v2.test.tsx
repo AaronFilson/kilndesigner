@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -277,230 +277,46 @@ describe("V2ReportView", () => {
   });
 });
 
-describe("V2Explorer and navigation", () => {
-  it("navigates to /v2 from the top bar and lists templates and reference kilns", async () => {
+describe("Unified navigation and /v2 redirect", () => {
+  it("navigates to /reference from the top bar and redirects legacy /v2 to /reference", async () => {
     server.routes.set("GET /api/designs", () => json([]));
-    server.routes.set("GET /api/v2/templates", () =>
-      json([{ id: "template-electric-front-loader", name: "Electric front-loader (template)" }]),
-    );
-    server.routes.set("GET /api/v2/examples", () =>
+    server.routes.set("GET /api/v2/catalog", () =>
       json([
-        { id: "fast-fire", name: "Olsen fast-fire wood kiln" },
-        { id: "olsen-kit-24", name: "Olsen 24 kit" },
+        {
+          id: "fast-fire",
+          name: "Olsen fast-fire wood kiln",
+          category: "reference",
+          fuels: ["wood"],
+          roof_forms: ["arch"],
+          chamber_count: 1,
+          target_cone: "10",
+        },
+        {
+          id: "template-electric-front-loader",
+          name: "Electric front-loader (template)",
+          category: "template",
+          fuels: ["electric"],
+          roof_forms: ["flat"],
+          chamber_count: 1,
+          target_cone: "6",
+        },
       ]),
     );
     await app("/");
-    fireEvent.click(screen.getByRole("link", { name: "Engine v2" }));
-    expect(await screen.findByRole("heading", { name: "Engine v2" })).toBeTruthy();
+    const topbar = within(document.querySelector(".topbar")!);
+    expect(topbar.getByRole("link", { name: "New design" }).getAttribute("href")).toBe("/designs/new");
+    expect(topbar.getByRole("link", { name: "Reference & Library" }).getAttribute("href")).toBe("/reference");
+    expect(topbar.getByRole("link", { name: "Compare" }).getAttribute("href")).toBe("/compare");
+
+    fireEvent.click(topbar.getByRole("link", { name: "Reference & Library" }));
+    expect(await screen.findByRole("heading", { name: "Reference & Library" })).toBeTruthy();
     expect(await screen.findByText("Olsen fast-fire wood kiln")).toBeTruthy();
     expect(screen.getByText("Electric front-loader (template)")).toBeTruthy();
-    expect(screen.getByText("fast-fire")).toBeTruthy();
-    expect(screen.getByText("Olsen 24 kit")).toBeTruthy();
-  });
 
-  it("shows empty and error states for templates and reference kilns", async () => {
-    server.routes.set("GET /api/v2/templates", () => json([]));
-    server.routes.set("GET /api/v2/examples", () => json([]));
+    cleanup();
     await app("/v2");
-    expect(await screen.findByText("No design2 templates available.")).toBeTruthy();
-    expect(await screen.findByText("No reference kilns available.")).toBeTruthy();
-
-    server.routes.set("GET /api/v2/templates", () => json({ detail: "Templates unavailable" }, 503));
-    server.routes.set("GET /api/v2/examples", () => json({ detail: "Examples unavailable" }, 503));
-    await app("/v2");
-    expect(await screen.findByText("Templates unavailable")).toBeTruthy();
-    expect(await screen.findByText("Examples unavailable")).toBeTruthy();
-  });
-
-  it("checks design2 YAML and displays summary and 422 Problems", async () => {
-    server.routes.set("GET /api/v2/templates", () => json([]));
-    server.routes.set("GET /api/v2/examples", () => json([]));
-    server.routes.set("POST /api/v2/check", () =>
-      json({
-        id: "fast-fire",
-        name: "Olsen fast-fire wood kiln",
-        chambers: ["chamber"],
-        roofs: ["arch"],
-        fuels: ["wood"],
-        missing: [{ path: "heat.draft.flue_height", reason: "not given" }],
-      }),
-    );
-
-    await app("/v2");
-    const view = yamlEditor();
-    const yamlText = "schema: 2\nname: Fast fire\nmode: user\n";
-    act(() => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: yamlText } }));
-
-    fireEvent.click(screen.getByRole("button", { name: "Check" }));
-    expect(await screen.findByRole("heading", { name: "Check summary" })).toBeTruthy();
-    expect(server.sent["POST /api/v2/check"]).toEqual({ source: yamlText });
-    expect(rowValue("ID")).toBe("fast-fire");
-    expect(rowValue("Chambers")).toBe("chamber");
-    expect(rowValue("Roofs")).toBe("arch");
-    expect(rowValue("Fuels")).toBe("wood");
-    expect(screen.getByText(/not given/)).toBeTruthy();
-
-    // Check with empty lists and no missing fields
-    server.routes.set("POST /api/v2/check", () =>
-      json({ id: "minimal", name: "Minimal", chambers: [], roofs: [], fuels: [], missing: [] }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Check" }));
-    await waitFor(() => expect(rowValue("ID")).toBe("minimal"));
-    expect(rowValue("Chambers")).toBe("None");
-    expect(rowValue("Roofs")).toBe("None");
-    expect(rowValue("Fuels")).toBe("None");
-    expect(screen.getByText("None.")).toBeTruthy();
-
-    // 422 validation error renders Problems
-    server.routes.set("POST /api/v2/check", () =>
-      json({ detail: [{ loc: ["parts", "chamber"], msg: "Field required" }] }, 422),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Check" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("parts.chamber Field required");
-    expect(screen.queryByRole("heading", { name: "Check summary" })).toBeNull();
-
-    // Non-422 server error
-    server.routes.set("POST /api/v2/check", () => json({ detail: "Check crashed" }, 500));
-    fireEvent.click(screen.getByRole("button", { name: "Check" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("Check crashed");
-
-    // Non-Error rejection
-    server.routes.set("POST /api/v2/check", () => Promise.reject("Network down"));
-    fireEvent.click(screen.getByRole("button", { name: "Check" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("Network down");
-  });
-
-  it("analyzes design2 YAML (with optional run_firing) and saves as design", async () => {
-    server.routes.set("GET /api/v2/templates", () => json([]));
-    server.routes.set("GET /api/v2/examples", () => json([]));
-    server.routes.set("POST /api/v2/design", () => json(fullReport));
-
-    await app("/v2");
-    const view = yamlEditor();
-    const yamlText = "schema: 2\nname: Olsen fast-fire wood kiln\nmode: reference\n";
-    act(() => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: yamlText } }));
-
-    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
-    expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeTruthy();
-    expect(server.sent["POST /api/v2/design"]).toEqual({ source: yamlText });
-    expect(rowValue("Cold state")).toBe("stands");
-    expect(rowValue("Volume")).toBe("0.5663 m**3");
-
-    // Toggle transient firing checkbox
-    fireEvent.click(screen.getByRole("checkbox", { name: /Run transient firing/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
-    await waitFor(() =>
-      expect(server.sent["POST /api/v2/design"]).toEqual({ source: yamlText, run_firing: true }),
-    );
-
-    // 422 error on Analyze
-    server.routes.set("POST /api/v2/design", () =>
-      json({ detail: [{ loc: ["schema"], msg: "must be 2" }] }, 422),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("schema must be 2");
-
-    // Save as design creates design, starts build, and navigates to /designs/:id
-    const savedDesign = {
-      id: "d-v2",
-      name: "Saved v2 kiln",
-      created_at: "2026-11-30T00:00:00Z",
-      updated_at: "2026-11-30T00:00:00Z",
-      versions: [{ number: 1, build_key: "v2key1", created_at: "2026-11-30T00:00:00Z" }],
-      latest: {
-        number: 1,
-        schema_version: 2,
-        build_key: "v2key1",
-        created_at: "2026-11-30T00:00:00Z",
-        document: { schema: 2, name: "Saved v2 kiln" },
-        source: yamlText,
-      },
-    };
-    server.routes.set("POST /api/designs", () => json(savedDesign, 201));
-    server.routes.set("GET /api/designs/d-v2", () => json(savedDesign));
-    server.routes.set("POST /api/builds/v2key1", () =>
-      json({ key: "v2key1", status: "queued", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
-    );
-    server.routes.set("GET /api/builds/v2key1", () =>
-      json({ key: "v2key1", status: "queued", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Save as design" }));
-    expect(await screen.findByRole("heading", { name: "Saved v2 kiln" })).toBeTruthy();
-    expect(server.sent["POST /api/designs"]).toEqual({ source: yamlText });
-    expect(server.log).toContain("POST /api/builds/v2key1");
-  });
-
-  it("loads a template or reference kiln into the editor, clears stale results, and handles errors", async () => {
-    const fastYaml = "schema: 2\nname: Olsen fast-fire wood kiln\nmode: reference\n";
-    const tmplYaml = "schema: 2\nname: Electric template\nmode: user\n";
-    let resolveExample!: (res: Response) => void;
-    server.routes.set("GET /api/v2/templates", () =>
-      json([{ id: "template-electric-front-loader", name: "Electric template" }]),
-    );
-    server.routes.set("GET /api/v2/templates/template-electric-front-loader", () =>
-      json({ id: "template-electric-front-loader", name: "Electric template", source: tmplYaml }),
-    );
-    server.routes.set("GET /api/v2/examples", () =>
-      json([
-        { id: "fast-fire", name: "Olsen fast-fire wood kiln" },
-        { id: "broken-kiln", name: "Broken kiln" },
-      ]),
-    );
-    server.routes.set(
-      "GET /api/v2/examples/fast-fire",
-      () =>
-        new Promise<Response>((resolve) => {
-          resolveExample = resolve;
-        }),
-    );
-    server.routes.set("GET /api/v2/examples/broken-kiln", () =>
-      json({ detail: "no such reference kiln" }, 404),
-    );
-    server.routes.set("POST /api/v2/check", () =>
-      json({
-        id: "starter",
-        name: "Starter",
-        chambers: [],
-        roofs: [],
-        fuels: [],
-        missing: [],
-      }),
-    );
-    server.routes.set("POST /api/v2/design", () => json(fullReport));
-
-    await app("/v2");
-    await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" });
-
-    // Load a template first
-    fireEvent.click(screen.getByRole("button", { name: "Electric template" }));
-    await waitFor(() => expect(yamlEditor().state.doc.toString()).toBe(tmplYaml));
-
-    // Produce stale check + report results before clicking an example
-    fireEvent.click(screen.getByRole("button", { name: "Check" }));
-    expect(await screen.findByRole("heading", { name: "Check summary" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
-    expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeTruthy();
-
-    // Click reference kiln: clears stale check/report, shows Loading… while pending
-    const fastBtn = screen.getByRole("button", { name: "Olsen fast-fire wood kiln" });
-    fireEvent.click(fastBtn);
-    expect(await screen.findByText("Loading…")).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Check summary" })).toBeNull();
-    expect(screen.queryByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeNull();
-    expect((fastBtn as HTMLButtonElement).disabled).toBe(true);
-
-    await act(async () => {
-      resolveExample(
-        json({ id: "fast-fire", name: "Olsen fast-fire wood kiln", source: fastYaml }),
-      );
-    });
-    await waitFor(() => expect(yamlEditor().state.doc.toString()).toBe(fastYaml));
-    expect(screen.queryByText("Loading…")).toBeNull();
-
-    // Error when loading another reference kiln
-    fireEvent.click(screen.getByRole("button", { name: "Broken kiln" }));
-    expect((await screen.findByRole("alert")).textContent).toBe("no such reference kiln");
+    expect(await screen.findByRole("heading", { name: "Reference & Library" })).toBeTruthy();
+    expect(await screen.findByText("Olsen fast-fire wood kiln")).toBeTruthy();
   });
 });
 

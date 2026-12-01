@@ -5,36 +5,63 @@ import {
   type ErrorComponentProps,
   Link,
   Outlet,
+  redirect,
 } from "@tanstack/react-router";
 
 import { AppearanceMenu } from "./components/AppearanceMenu";
+import { ComparePage } from "./pages/ComparePage";
 import { DesignList } from "./pages/DesignList";
 import { DesignPage } from "./pages/DesignPage";
 import { NewDesign } from "./pages/NewDesign";
-import { V2Explorer } from "./pages/V2Explorer";
+import { ReferenceBrowser } from "./pages/ReferenceBrowser";
+import { UnitsProvider } from "./units";
 
 const root = createRootRoute({
   component: () => (
-    <>
+    <UnitsProvider>
       <nav className="topbar">
         <Link to="/" className="brand">
           Kilndesigner
         </Link>
-        <Link to="/v2" className="nav-link">
-          Engine v2
+        <Link to="/designs/new" className="nav-link">
+          New design
+        </Link>
+        <Link to="/reference" className="nav-link">
+          Reference &amp; Library
+        </Link>
+        <Link to="/compare" className="nav-link">
+          Compare
         </Link>
         <AppearanceMenu />
       </nav>
       <Outlet />
-    </>
+    </UnitsProvider>
   ),
+});
+
+const compareSearch = (search: Record<string, unknown>): { left?: string; right?: string } => ({
+  left: typeof search.left === "string" && search.left.length > 0 ? search.left : undefined,
+  right: typeof search.right === "string" && search.right.length > 0 ? search.right : undefined,
 });
 
 const routeTree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: "/", component: DesignList }),
   createRoute({ getParentRoute: () => root, path: "/designs/new", component: NewDesign }),
   createRoute({ getParentRoute: () => root, path: "/designs/$designId", component: DesignPage }),
-  createRoute({ getParentRoute: () => root, path: "/v2", component: V2Explorer }),
+  createRoute({ getParentRoute: () => root, path: "/reference", component: ReferenceBrowser }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/compare",
+    validateSearch: compareSearch,
+    component: ComparePage,
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/v2",
+    beforeLoad: () => {
+      throw redirect({ to: "/reference" });
+    },
+  }),
 ]);
 
 /** A page that failed: what happened, and a way back, under the top bar. */
