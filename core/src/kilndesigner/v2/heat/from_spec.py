@@ -356,6 +356,26 @@ def fuel_from_spec(spec: KilnSpec, wood: Wood | gas.Fuel | Any | None = None) ->
             [f for f in spec.fuels if f.name in fuel_names] if fuel_names else list(spec.fuels)
         )
         kinds = [f.fuel_kind for f in matched if f.fuel_kind is not None]
+        if isinstance(wood, gas.Fuel):
+            if wood.kind != "gas":
+                known = ", ".join(sorted(str(k) for k in kinds)) if kinds else "gas"
+                raise HeatNotModelledError(
+                    f"{spec.id}: spec burns {known}, the fuel given is {wood.kind}"
+                )
+            if not kinds:
+                return wood
+            expected_species = {
+                "propane": "C3H8",
+                "natural-gas": "CH4",
+                "natural_gas": "CH4",
+                "methane": "CH4",
+            }
+            if any(expected_species.get(k) == wood.species for k in kinds):
+                return wood
+            known = ", ".join(sorted(str(k) for k in kinds))
+            raise HeatNotModelledError(
+                f"{spec.id}: spec burns {known}, the fuel given is {wood.name}"
+            )
         if not kinds:
             raise HeatNotModelledError(
                 f"{spec.id}: gas fuel kind (propane or natural-gas) is not given in the spec"
@@ -1718,6 +1738,31 @@ def heat_model_from_spec(
 # --- Direct draft Path builder --------------------------------------------------------------------
 
 
+def _single_opening_geom(
+    spec: KilnSpec, op: OpeningSpec, end: BandEnd
+) -> tuple[float, float, float, bool]:
+    """Return ``(width_m, height_m, area_each_m2, is_round)`` for one opening or raise."""
+    if op.diameter is not None:
+        dia = _band_val(op.diameter, f"{spec.id}.{op.name}.diameter", end)
+        area = math.pi * (dia / 2.0) ** 2
+        return dia, dia, area, True
+
+    h_band = op.height if op.height is not None else op.length
+    if op.width is not None and h_band is not None:
+        w = _band_val(op.width, f"{spec.id}.{op.name}.width", end)
+        h = _band_val(h_band, f"{spec.id}.{op.name}.height", end)
+        rnd = op.shape in ("circle", "oval")
+        area = (math.pi / 4.0 * w * h) if rnd else (w * h)
+        return w, h, area, rnd
+
+    if op.area is not None:
+        area = _band_val(op.area, f"{spec.id}.{op.name}.area", end)
+        side = math.sqrt(area)
+        return side, side, area, False
+
+    raise HeatNotModelledError(f"{spec.id}.{op.name}: opening width/height/diameter/area missing")
+
+
 def _opening_dims(
     spec: KilnSpec, op: OpeningSpec, end: BandEnd
 ) -> tuple[int, float, float, float, bool]:
@@ -1731,30 +1776,18 @@ def _opening_dims(
     if count <= 0:
         raise HeatNotModelledError(f"{spec.id}.{op.name}.count: must be >= 1, got {count}")
 
-    if op.diameter is not None:
-        dia = _band_val(op.diameter, f"{spec.id}.{op.name}.diameter", end)
-        area = math.pi * (dia / 2.0) ** 2
-        return count, dia, dia, area, True
-
-    h_band = op.height if op.height is not None else op.length
-    if op.width is not None and h_band is not None:
-        w = _band_val(op.width, f"{spec.id}.{op.name}.width", end)
-        h = _band_val(h_band, f"{spec.id}.{op.name}.height", end)
-        rnd = op.shape in ("circle", "oval")
-        area = (math.pi / 4.0 * w * h) if rnd else (w * h)
-        return count, w, h, area, rnd
-
-    if op.area is not None:
-        area = _band_val(op.area, f"{spec.id}.{op.name}.area", end)
-        side = math.sqrt(area)
-        return count, side, side, area, False
-
-    if op.total_area is not None:
+    if (
+        op.diameter is None
+        and not (op.width is not None and (op.height is not None or op.length is not None))
+        and op.area is None
+        and op.total_area is not None
+    ):
         area = _band_val(op.total_area, f"{spec.id}.{op.name}.total_area", end) / count
         side = math.sqrt(area)
         return count, side, side, area, False
 
-    raise HeatNotModelledError(f"{spec.id}.{op.name}: opening width/height/diameter/area missing")
+    w, h, area, rnd = _single_opening_geom(spec, op, end)
+    return count, w, h, area, rnd
 
 
 def _flue_dims(spec: KilnSpec, fl: FlueSpec, end: BandEnd) -> tuple[int, float, float, float, bool]:
@@ -1864,13 +1897,32 @@ def _between_thickness(
         )
         if gap > 0.0:
             return gap
+    if ch_a.name in ch_b.within or ch_b.name in ch_a.within:
+        inner = ch_b if ch_a.name in ch_b.within else ch_a
+        t_inner = _known_face_thickness(spec, inner, "wall", end)
+        if t_inner is None:
+            for w in inner.walls:
+                kt = w.known_thickness
+                if kt is not None:
+                    t_inner = _band_val(kt, f"{spec.id}.{inner.name}.{w.name}.thickness", end)
+                    break
+        if t_inner is not None:
+            return t_inner
+    t_back = _known_face_thickness(spec, ch_a, "back", end, allow_all=False)
+    t_front = _known_face_thickness(spec, ch_b, "front", end, allow_all=False)
+    if t_back is not None and t_front is not None:
+        return t_back if bw is not None else t_back + t_front
+    if t_back is not None:
+        return t_back
+    if t_front is not None:
+        return t_front
     raise HeatNotModelledError(
         f"{spec.id}: separating wall thickness between {ch_a.name!r} and {ch_b.name!r} is missing"
     )
 
 
 def _known_face_thickness(
-    spec: KilnSpec, ch: ChamberSpec, face: str | None, end: BandEnd
+    spec: KilnSpec, ch: ChamberSpec, face: str | None, end: BandEnd, *, allow_all: bool = True
 ) -> float | None:
     if face is None:
         return None
@@ -1884,7 +1936,7 @@ def _known_face_thickness(
                 return _band_val(kt, f"{spec.id}.{roofs[0].name}.thickness", end)
         return None
     for w in ch.walls:
-        if face in w.faces or "all" in w.faces:
+        if face in w.faces or (allow_all and "all" in w.faces):
             kt = w.known_thickness
             if kt is not None:
                 return _band_val(kt, f"{spec.id}.{ch.name}.{w.name}.thickness", end)
@@ -1920,6 +1972,136 @@ def _op_chamber_target(spec: KilnSpec, op: OpeningSpec) -> str | None:
     return None
 
 
+def _intake_branch_elements(
+    label: str,
+    zone_name: str,
+    z_floor: float,
+    w: float,
+    h: float,
+    area: float,
+    rnd: bool,
+    count: int,
+    t_wall: float | None,
+    z_foot_val: float | None,
+    mouth_scale: float,
+) -> list[dr.Element]:
+    inlet_el = dr.inlet(label, area, count)
+    if mouth_scale < 1.0:
+        inlet_el = replace(inlet_el, k=inlet_el.k / (mouth_scale**2))
+    branch: list[dr.Element] = [inlet_el]
+    if t_wall is not None and t_wall > 0.0:
+        branch.append(dr.duct(f"{label} passage", "room", w, h, t_wall, count, rnd=rnd))
+    if z_foot_val is not None:
+        z_in = z_foot_val + 0.5 * h
+        branch.append(dr.column(f"{label} to {zone_name}", zone_name, z_floor - z_in))
+    return branch
+
+
+def _aggregate_burner_ports(
+    spec: KilnSpec,
+    burner_ops: Sequence[OpeningSpec],
+    ch: ChamberSpec,
+    zone_name: str,
+    z_floor: float,
+    end: BandEnd,
+    mouth_scale: float,
+) -> tuple[list[dr.Element] | None, str | None]:
+    """Aggregate identical uncounted ``burner-port`` openings using ``spec.burners`` total count."""
+    if not burner_ops:
+        return None, None
+    if any(op.count is not None or op.members for op in burner_ops):
+        return None, None
+    if not all(
+        op.host == ch.name or ("outside" in op.joins and ch.name in op.joins) for op in burner_ops
+    ):
+        return None, None
+
+    port_names = {op.name for op in burner_ops}
+    matching_burners = [
+        b
+        for b in spec.burners
+        if b.fires == ch.name or (b.fires is None and any(p in port_names for p in b.ports))
+    ]
+    if not matching_burners:
+        return None, None
+
+    try:
+        geoms = [_single_opening_geom(spec, op, end) for op in burner_ops]
+    except HeatNotModelledError as exc:
+        return None, str(exc)
+
+    w0, h0, area0, rnd0 = geoms[0]
+    if not all(
+        rnd == rnd0
+        and math.isclose(w, w0, rel_tol=1e-9, abs_tol=1e-12)
+        and math.isclose(h, h0, rel_tol=1e-9, abs_tol=1e-12)
+        and math.isclose(area, area0, rel_tol=1e-9, abs_tol=1e-12)
+        for w, h, area, rnd in geoms[1:]
+    ):
+        return None, f"{spec.id}.{ch.name}: burner-port dimensions differ across openings"
+
+    total_count = 0
+    for b in matching_burners:
+        if b.count is None:
+            return None, f"{spec.id}.{b.name}.count: missing from KilnSpec"
+        try:
+            c = round(_band_val(b.count, f"{spec.id}.{b.name}.count", end))
+        except HeatNotModelledError as exc:
+            return None, str(exc)
+        if c <= 0:
+            return None, f"{spec.id}.{b.name}.count: must be >= 1, got {c}"
+        total_count += c
+
+    t_walls = [_known_face_thickness(spec, ch, op.face, end) for op in burner_ops]
+    t0 = t_walls[0]
+    t_wall = (
+        t0
+        if t0 is not None
+        and all(
+            t is not None and math.isclose(t, t0, rel_tol=1e-9, abs_tol=1e-12) for t in t_walls[1:]
+        )
+        else None
+    )
+
+    try:
+        z_feet = [
+            _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end)
+            if op.z_foot is not None
+            else None
+            for op in burner_ops
+        ]
+    except HeatNotModelledError as exc:
+        return None, str(exc)
+    z0 = z_feet[0]
+    z_foot_val = (
+        z0
+        if z0 is not None
+        and all(
+            zf is not None and math.isclose(zf, z0, rel_tol=1e-9, abs_tol=1e-12)
+            for zf in z_feet[1:]
+        )
+        else None
+    )
+
+    label = burner_ops[0].name if len(burner_ops) == 1 else f"{ch.name} burner-ports"
+    return (
+        _intake_branch_elements(
+            label,
+            zone_name,
+            z_floor,
+            w0,
+            h0,
+            area0,
+            rnd0,
+            total_count,
+            t_wall,
+            z_foot_val,
+            mouth_scale,
+        ),
+        None,
+    )
+
+
 def _intake_branches(
     spec: KilnSpec,
     ops: Sequence[OpeningSpec],
@@ -1932,19 +2114,41 @@ def _intake_branches(
     """Build parallel/single intake elements for openings serving chamber ``ch``."""
     branches: list[list[dr.Element]] = []
     errors: list[str] = []
-    for op in ops:
+
+    burner_ops = [op for op in ops if op.role == "burner-port" or "burner-port" in op.also]
+    agg_branch, agg_err = _aggregate_burner_ports(
+        spec, burner_ops, ch, zone_name, z_floor, end, mouth_scale
+    )
+    if agg_branch is not None:
+        branches.append(agg_branch)
+        remaining_ops = [op for op in ops if op not in burner_ops]
+    else:
+        if agg_err is not None:
+            errors.append(agg_err)
+        remaining_ops = list(ops)
+
+    for op in remaining_ops:
         try:
             count, w, h, area, rnd = _opening_dims(spec, op, end)
-            inlet_el = dr.inlet(op.name, area, count)
-            if mouth_scale < 1.0:
-                inlet_el = replace(inlet_el, k=inlet_el.k / (mouth_scale**2))
-            branch: list[dr.Element] = [inlet_el]
             t_wall = _known_face_thickness(spec, ch, op.face, end)
-            if t_wall is not None and t_wall > 0.0:
-                branch.append(dr.duct(f"{op.name} passage", "room", w, h, t_wall, count, rnd=rnd))
-            if op.z_foot is not None:
-                z_in = _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end) + 0.5 * h
-                branch.append(dr.column(f"{op.name} to {zone_name}", zone_name, z_floor - z_in))
+            z_foot_val = (
+                _band_val(op.z_foot, f"{spec.id}.{op.name}.z_foot", end)
+                if op.z_foot is not None
+                else None
+            )
+            branch = _intake_branch_elements(
+                op.name,
+                zone_name,
+                z_floor,
+                w,
+                h,
+                area,
+                rnd,
+                count,
+                t_wall,
+                z_foot_val,
+                mouth_scale,
+            )
         except HeatNotModelledError as exc:
             errors.append(str(exc))
             continue

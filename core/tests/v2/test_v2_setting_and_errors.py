@@ -30,7 +30,9 @@ from kilndesigner.v2.spec import (
     KilnSpec,
     LayerSpec,
     LiningSpec,
+    OutlineSegmentSpec,
     RoofSpec,
+    RoofStationSpec,
     SettingSpec,
     SpringingSpec,
     load_spec,
@@ -153,6 +155,9 @@ def test_setting_has_zero_model_or_designfile_imports() -> None:
     forbidden = {
         "kilndesigner.model",
         "kilndesigner.designfile",
+        "kilndesigner.frame",
+        "kilndesigner.vault",
+        "kilndesigner.band",
         "kilndesigner.v2.heat.kiln",
     }
     assert imported.isdisjoint(forbidden)
@@ -481,7 +486,9 @@ def test_setting_refusals_and_out_of_range() -> None:
     with pytest.raises(NotModelledError, match="must be positive"):
         st.load_from_spec(_synthetic_spec("zero-w", width=_exact(0.0)))
     with pytest.raises(NotModelledError, match="unsupported chamber plan"):
-        st.load_from_spec(_synthetic_spec("outline", plan="outline"))
+        st.load_from_spec(_synthetic_spec("lshape", plan="L-shape"))
+    with pytest.raises(NotModelledError, match="chamber outline is missing"):
+        st.load_from_spec(_synthetic_spec("empty-outline", plan="outline"))
 
     # Electric car has missing roof form & height
     ecar = load_spec(DEFAULT_DESIGN2_DIR / "electric-car-45.yaml")
@@ -588,3 +595,336 @@ def test_gas_reference_fuel_bands_and_not_silently_substituted() -> None:
     )
     with pytest.raises(NotModelledError, match="wood moisture and net dry heating value"):
         fs_mod.fuel_from_spec(missing_wood_spec)
+
+
+def _line_seg(
+    name: str, x0: float, y0: float, x1: float, y1: float, shape: str = "straight"
+) -> OutlineSegmentSpec:
+    return OutlineSegmentSpec(
+        name=name,
+        shape=shape,
+        x_from=_exact(x0),
+        y_from=_exact(y0),
+        z_from=None,
+        x_to=_exact(x1),
+        y_to=_exact(y1),
+        z_to=None,
+        radius=None,
+        bows=None,
+    )
+
+
+def test_outline_plan_geometry_and_errors() -> None:
+    # 2.0 m x 1.0 m rectangle built via "straight" and "line" outline segments, shifted off-origin
+    rect_segs = (
+        _line_seg("front", 0.0, -0.5, 2.0, -0.5, shape="straight"),
+        _line_seg("right", 2.0, -0.5, 2.0, 0.5, shape="line"),
+        _line_seg("back", 2.0, 0.5, 0.0, 0.5, shape="straight"),
+        _line_seg("left", 0.0, 0.5, 0.0, -0.5, shape="line"),
+    )
+    rect_out = _synthetic_spec(
+        "out-rect",
+        plan="outline",
+        length=None,
+        width=None,
+        chambers=(
+            replace(
+                _synthetic_spec().chambers[0],
+                plan="outline",
+                length=None,
+                width=None,
+                outline=rect_segs,
+            ),
+        ),
+    )
+    rect_load = st.load_from_spec(rect_out, end="nominal")
+    assert rect_load.mass > 0.0
+    assert "outline plan" in rect_load.reference
+
+    # Bowed-out lens + bowed-in concave outline + zero-chord full-circle arc
+    lens_segs = (
+        OutlineSegmentSpec(
+            "a1",
+            "arc",
+            _exact(0.0),
+            _exact(-1.0),
+            None,
+            _exact(0.0),
+            _exact(1.0),
+            None,
+            _exact(1.2),
+            "out",
+        ),
+        OutlineSegmentSpec(
+            "a2",
+            "arc",
+            _exact(0.0),
+            _exact(1.0),
+            None,
+            _exact(0.0),
+            _exact(-1.0),
+            None,
+            _exact(1.2),
+            "out",
+        ),
+    )
+    lens_ch = replace(rect_out.chambers[0], outline=lens_segs)
+    lens_geom = st._chamber_geometry(replace(rect_out, chambers=(lens_ch,)), lens_ch)
+    assert lens_geom.plan_kind == "outline"
+    assert lens_geom.width == pytest.approx(2.0, abs=1e-4)
+    assert lens_geom.length == pytest.approx(2.0 * (1.2 - math.sqrt(1.2**2 - 1.0)), abs=1e-4)
+    expected_lens_area = 2.0 * (1.2**2 * math.asin(1.0 / 1.2) - math.sqrt(1.2**2 - 1.0))
+    assert lens_geom.plan_area == pytest.approx(expected_lens_area, rel=1e-6)
+
+    concave_segs = (
+        _line_seg("bottom", -1.0, -1.0, 1.0, -1.0),
+        _line_seg("right", 1.0, -1.0, 1.0, 1.0),
+        OutlineSegmentSpec(
+            "top",
+            "arc",
+            _exact(1.0),
+            _exact(1.0),
+            None,
+            _exact(-1.0),
+            _exact(1.0),
+            None,
+            _exact(1.5),
+            "in",
+        ),
+        _line_seg("left", -1.0, 1.0, -1.0, -1.0),
+    )
+    conc_ch = replace(rect_out.chambers[0], outline=concave_segs)
+    conc_geom = st._chamber_geometry(replace(rect_out, chambers=(conc_ch,)), conc_ch)
+    assert conc_geom.plan_area < 4.0
+
+    circle_seg = (
+        OutlineSegmentSpec(
+            "c1",
+            "arc",
+            _exact(0.0),
+            _exact(0.0),
+            None,
+            _exact(0.0),
+            _exact(0.0),
+            None,
+            _exact(1.0),
+            "out",
+        ),
+    )
+    circ_ch = replace(rect_out.chambers[0], outline=circle_seg)
+    circ_geom = st._chamber_geometry(replace(rect_out, chambers=(circ_ch,)), circ_ch)
+    assert circ_geom.length == pytest.approx(2.0, abs=1e-4)
+    assert circ_geom.width == pytest.approx(2.0, abs=1e-4)
+    assert circ_geom.plan_area == pytest.approx(math.pi, rel=1e-6)
+
+    # Outline error branches: missing/unbounded coords, missing/small radius, unsupported shape,
+    # invalid loop
+    for field_name in ("x_from", "y_from", "x_to", "y_to"):
+        bad = replace(rect_segs[0], **{field_name: None})
+        bad_ch = replace(rect_out.chambers[0], outline=(bad,))
+        with pytest.raises(NotModelledError, match=field_name):
+            st.load_from_spec(replace(rect_out, chambers=(bad_ch,)))
+
+    unbounded_coord = replace(rect_segs[0], x_from=Band(0.0, math.inf, None))
+    with pytest.raises(NotModelledError, match="unbounded"):
+        st.load_from_spec(
+            replace(rect_out, chambers=(replace(rect_out.chambers[0], outline=(unbounded_coord,)),))
+        )
+
+    no_rad = replace(lens_segs[0], radius=None)
+    with pytest.raises(NotModelledError, match="radius"):
+        st.load_from_spec(
+            replace(rect_out, chambers=(replace(rect_out.chambers[0], outline=(no_rad,)),))
+        )
+
+    small_rad = OutlineSegmentSpec(
+        "tiny-r",
+        "arc",
+        _exact(0.0),
+        _exact(0.0),
+        None,
+        _exact(2.0),
+        _exact(0.0),
+        None,
+        _exact(0.5),
+        "out",
+    )
+    with pytest.raises(NotModelledError, match="under half its chord"):
+        st.load_from_spec(
+            replace(rect_out, chambers=(replace(rect_out.chambers[0], outline=(small_rad,)),))
+        )
+
+    bad_shape = replace(rect_segs[0], shape="spline")
+    with pytest.raises(NotModelledError, match="unsupported outline segment shape"):
+        st.load_from_spec(
+            replace(rect_out, chambers=(replace(rect_out.chambers[0], outline=(bad_shape,)),))
+        )
+
+    open_loop = (rect_segs[0], rect_segs[1])
+    with pytest.raises(NotModelledError, match="invalid outline"):
+        st.load_from_spec(
+            replace(rect_out, chambers=(replace(rect_out.chambers[0], outline=open_loop),))
+        )
+
+
+def test_station_defined_roofs_and_conrad_teardrop_refusal() -> None:
+    # La Borne: tunnel-arch has 3 stations (near, mid, back) with rising springings & rise
+    la_borne = load_spec(DEFAULT_DESIGN2_DIR / "la-borne.yaml")
+    lb_least = st.load_from_spec(la_borne, end="least")
+    lb_nom = st.load_from_spec(la_borne, end="nominal")
+    lb_most = st.load_from_spec(la_borne, end="most")
+    assert lb_least.mass < lb_nom.mass < lb_most.mass
+    lb_geom = st._chamber_geometry(la_borne, la_borne.chambers[0])
+    assert lb_geom.wall_h == pytest.approx(2.1066, abs=1e-3)
+    assert lb_geom.roof_rise == pytest.approx(0.4193, abs=1e-3)
+
+    # Kannofen: top-level rise (0.525 m) + 4 stations (s1..s4) with springings & z_crown
+    kannofen = load_spec(DEFAULT_DESIGN2_DIR / "kannofen.yaml")
+    kn_least = st.load_from_spec(kannofen, end="least")
+    kn_nom = st.load_from_spec(kannofen, end="nominal")
+    kn_most = st.load_from_spec(kannofen, end="most")
+    assert kn_least.mass < kn_nom.mass < kn_most.mass
+    kn_geom = st._chamber_geometry(kannofen, kannofen.chambers[0])
+    assert kn_geom.wall_h == pytest.approx((1.295 + 2 * 1.32 + 2 * 1.285 + 1.285) / 6.0, abs=1e-4)
+    assert kn_geom.roof_rise == pytest.approx(0.525, abs=1e-4)
+
+    # Conrad's teardrop:
+    # 1) Plan outline has unprinted arc radii (not_given) -> refused honestly.
+    # 2) Even if a bounded plan (e.g. oval of its 117 in x 51.5 in bbox) is supplied,
+    #    conrad-teardrop.yaml explicitly documents brick side walls (`walls.sides.z_to: not_given`)
+    #    and dome springings (`springings.left/right.z: not_given`, rejecting an unprinted 35 in
+    #    springline), with `rise: not_given` at stations -> must refuse honestly rather than
+    #    fabricating `wall_h = 0`.
+    conrad = load_spec(DEFAULT_DESIGN2_DIR / "conrad-teardrop.yaml")
+    with pytest.raises(NotModelledError, match="radius: missing"):
+        st.load_from_spec(conrad)
+    bounded_conrad_ch = replace(
+        conrad.chambers[0],
+        plan="oval",
+        length=_exact(117.0 * st.IN),
+        width=_exact(51.5 * st.IN),
+    )
+    with pytest.raises(NotModelledError, match="rise is not given"):
+        st.load_from_spec(replace(conrad, chambers=(bounded_conrad_ch,)))
+
+    # Synthetic station edge cases:
+    # - top-level rise + z_crown without springings resolves wall_h directly
+    base_rf = _synthetic_spec().roofs[0]
+    top_crown_rf = replace(base_rf, springings=(), rise=_exact(0.2), z_crown=_exact(1.1))
+    assert st._single_roof_height(_synthetic_spec(), _synthetic_spec().chambers[0], top_crown_rf)[
+        0
+    ] == pytest.approx(0.9)
+
+    # - top-level wall_h known (z_top) + station z_crown without station springings resolves rise
+    st_rise_only = (
+        RoofStationSpec("a", None, None, (), None, _exact(1.1), None, None, None),
+        RoofStationSpec("b", None, None, (), None, _exact(1.3), None, None, None),
+    )
+    rf_st_rise = replace(base_rf, springings=(), rise=None, z_crown=None, stations=st_rise_only)
+    sp_st_rise = _synthetic_spec("st-rise", z_top=_exact(0.9), roofs=(rf_st_rise,))
+    assert st.load_from_spec(sp_st_rise).mass > 0.0
+
+    # - arithmetic mean when stations lack x, skipping incomplete/unbounded stations and sp.z=None
+    mixed_stations = (
+        RoofStationSpec(
+            "ok",
+            None,
+            None,
+            (SpringingSpec("l", "left", None), SpringingSpec("r", "right", _exact(0.9))),
+            _exact(0.2),
+            None,
+            None,
+            None,
+            None,
+        ),
+        RoofStationSpec(
+            "unbounded-sp",
+            _exact(1.0),
+            None,
+            (SpringingSpec("l", "left", Band(0.5, math.inf, None)),),
+            _exact(0.2),
+            None,
+            None,
+            None,
+            None,
+        ),
+        RoofStationSpec(
+            "no-crown-or-rise",
+            _exact(2.0),
+            None,
+            (SpringingSpec("l", "left", _exact(0.9)),),
+            None,
+            None,
+            None,
+            None,
+            None,
+        ),
+    )
+    rf_mixed = replace(base_rf, springings=(), rise=None, z_crown=None, stations=mixed_stations)
+    wh_m, _, rise_m, _ = st._single_roof_height(
+        _synthetic_spec("mixed-st", roofs=(rf_mixed,)),
+        _synthetic_spec().chambers[0],
+        rf_mixed,
+    )
+    assert wh_m == pytest.approx(0.9)
+    assert rise_m == pytest.approx(0.2)
+
+    # - negative station height/rise rejected
+    neg_st = (
+        RoofStationSpec(
+            "neg",
+            _exact(0.0),
+            None,
+            (SpringingSpec("l", "left", _exact(1.0)),),
+            None,
+            _exact(0.8),
+            None,
+            None,
+            None,
+        ),
+    )
+    rf_neg = replace(base_rf, springings=(), rise=None, z_crown=None, stations=neg_st)
+    with pytest.raises(NotModelledError, match="non-negative"):
+        st.load_from_spec(_synthetic_spec("neg-st", roofs=(rf_neg,)))
+
+    # - rise given at top level, wall_h missing everywhere -> wall/springline height error
+    rf_no_wall = replace(base_rf, springings=(), rise=_exact(0.2), z_crown=None, stations=())
+    with pytest.raises(NotModelledError, match="wall/springline height is not given"):
+        st.load_from_spec(_synthetic_spec("no-wall", roofs=(rf_no_wall,)))
+
+
+def test_multichamber_default_selection_fujiwara_bizen() -> None:
+    fuji = load_spec(DEFAULT_DESIGN2_DIR / "fujiwara-bizen.yaml")
+    # Default selection skips `dogi` (z_floor=None) and nested `himitsu` (within="draft-flue")
+    # and selects primary ware chamber `chamber-1`.
+    f_least = st.load_from_spec(fuji, end="least")
+    f_nom = st.load_from_spec(fuji, end="nominal")
+    f_most = st.load_from_spec(fuji, end="most")
+    assert f_least.mass < f_nom.mass < f_most.mass
+    assert f_nom == st.load_from_spec(fuji, end="nominal", chamber_name="chamber-1")
+
+    # Explicit chamber_name still strictly selects that chamber
+    with pytest.raises(NotModelledError, match=r"dogi\.z_floor"):
+        st.load_from_spec(fuji, chamber_name="dogi")
+    with pytest.raises(NotModelledError, match=r"roof-kedo\.rise"):
+        st.load_from_spec(fuji, chamber_name="kedo")
+    with pytest.raises(NotModelledError, match=r"dogi\.z_floor"):
+        st.loads_from_spec(fuji)
+
+    # Fallback to nested ware chamber if no top-level ware chamber has finite z_floor,
+    # and fallback to chambers[0] if no ware chamber has finite z_floor at all.
+    base = _synthetic_spec("multi")
+    ch0_none = replace(base.chambers[0], name="fb", holds="ware-and-fire", z_floor=None)
+    ch1_nested = replace(base.chambers[0], name="nested", holds="ware", within=("flue",))
+    rf_nested = replace(base.roofs[0], over=("nested",))
+    nested_sp = replace(base, chambers=(ch0_none, ch1_nested), roofs=(rf_nested,))
+    assert st.load_from_spec(nested_sp).mass > 0.0
+
+    ch1_fire = replace(base.chambers[0], name="aux", holds="fire", z_floor=_exact(0.0))
+    no_ware_sp = replace(
+        base,
+        chambers=(ch0_none, ch1_fire),
+        roofs=(replace(base.roofs[0], over=("fb",)),),
+    )
+    with pytest.raises(NotModelledError, match=r"fb\.z_floor"):
+        st.load_from_spec(no_ware_sp)
