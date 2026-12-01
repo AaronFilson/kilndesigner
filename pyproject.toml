@@ -132,7 +132,7 @@ forbidden_modules = [
 ]
 
 # The design format (ADR 0018) reads and checks a design's own record: no engine module but the
-# units, no surface, no database. Its translator to today's Kiln (C1) alone may import model.py.
+# units, no surface, no database. Zero ignored imports remain after retiring translate.py.
 # core/tests/test_design2.py checks that every engine module is listed here.
 [[tool.importlinter.contracts]]
 name = "The design format imports no engine, surface or database (ADR 0018)"
@@ -179,8 +179,6 @@ forbidden_modules = [
     "kilndesigner.hardware_checks",
     "kilndesigner.heatloss",
     "kilndesigner.heatloss_checks",
-    "kilndesigner.hybrid",
-    "kilndesigner.hybrid_types",
     "kilndesigner.library",
     "kilndesigner.masonry",
     "kilndesigner.massing",
@@ -199,16 +197,12 @@ forbidden_modules = [
     "kilndesigner.shape",
     "kilndesigner.sheet",
     "kilndesigner.shell",
-    "kilndesigner.simulation",
     "kilndesigner.sizing",
-    "kilndesigner.slow",
-    "kilndesigner.target",
     "kilndesigner.templates",
     "kilndesigner.thermal",
     "kilndesigner.thermal_bridge",
     "kilndesigner.v2",
     "kilndesigner.vault",
-    "kilndesigner.wood",
     "kilndesigner.workbook",
     "kilndesigner.working",
     "kilndesigner_cli",
@@ -221,7 +215,6 @@ forbidden_modules = [
     "arq",
     "typer",
 ]
-ignore_imports = ["kilndesigner.design2.translate -> kilndesigner.model"]
 
 # Pure design2 -> v2 surface/adapter modules never import v1 model, designfile, heat, or statics
 # modules directly (ADR 0017 / ADR 0018). Indirect imports through legacy v2/statics or shape
@@ -246,13 +239,9 @@ forbidden_modules = [
     "kilndesigner.model",
     "kilndesigner.designfile",
     "kilndesigner.heatloss",
-    "kilndesigner.simulation",
-    "kilndesigner.target",
-    "kilndesigner.slow",
     "kilndesigner.gas",
     "kilndesigner.electric",
     "kilndesigner.fire",
-    "kilndesigner.hybrid",
     "kilndesigner.frame",
     "kilndesigner.vault",
     "kilndesigner.band",
@@ -265,7 +254,6 @@ type = "forbidden"
 allow_indirect_imports = true
 source_modules = [
     "kilndesigner.sizing",
-    "kilndesigner.hybrid_types",
     "kilndesigner.frame",
     "kilndesigner.bom",
     "kilndesigner.firing_holes",
@@ -276,13 +264,8 @@ source_modules = [
 forbidden_modules = [
     "kilndesigner.heatloss",
     "kilndesigner.heatloss_checks",
-    "kilndesigner.simulation",
-    "kilndesigner.target",
-    "kilndesigner.slow",
     "kilndesigner.fire",
     "kilndesigner.fire_checks",
-    "kilndesigner.hybrid",
-    "kilndesigner.wood",
     "kilndesigner.gas",
     "kilndesigner.gas_checks",
     "kilndesigner.electric",
