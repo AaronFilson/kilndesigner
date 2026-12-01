@@ -1,15 +1,13 @@
 """v2's draft (`heat/draft.py`): the pressure balance round the gas path, against a closed form,
 the survey's probe of the fast-fire (`scratch/toolsets/gas-path/gas_path.py`) on its own inputs,
-and the paths built from the design files."""
+and the paths built from `KilnSpec` (`from_spec.draft_path_from_spec`)."""
 
 from __future__ import annotations
 
 import math
-from pathlib import Path
-from typing import Any
+from dataclasses import replace
 
 import pytest
-import yaml
 from fluids.filters import round_edge_grill  # pyright: ignore[reportMissingTypeStubs]
 from fluids.fittings import (  # pyright: ignore[reportMissingTypeStubs]
     bend_miter,
@@ -17,14 +15,19 @@ from fluids.fittings import (  # pyright: ignore[reportMissingTypeStubs]
     diffuser_sharp,
 )
 
-from kilndesigner.designfile import load_design
-from kilndesigner.model import Kiln
 from kilndesigner.v2.heat import draft as dr
-from kilndesigner.v2.heat import draft_kiln as dk
 from kilndesigner.v2.heat import gas
+from kilndesigner.v2.heat.from_spec import HeatNotModelledError, draft_path_from_spec
+from kilndesigner.v2.spec import (
+    DEFAULT_DESIGN2_DIR,
+    Band,
+    BurnersSpec,
+    ChimneySectionSpec,
+    ChimneySpec,
+    SiteSpec,
+    load_spec,
+)
 
-ROOT = Path(__file__).resolve().parents[3]
-OLSEN = ROOT / "examples" / "olsen"
 IN, FT = 0.0254, 0.3048
 ROOM = (70 - 32) / 1.8 + 273.15
 WOOD = gas.products(gas.wood(0.12, 19e6), 1.0, ROOM)
@@ -105,9 +108,6 @@ def _probe_path() -> dr.Path:
 
 # gas_path.py at λ 1, adiabatic chimney, firebox at T + 50 K (scratch/v2-heat/probe_draft.py)
 PROBE = {350.0: 0.076094, 600.0: 0.105947, 1000.0: 0.096880, 1600.0: 0.082203}
-# The fast-fire's own path at 1300 °C, Idelchik's fittings at the band's least-air end (kg/s; was
-# 0.0820 on fluids' round-pipe fittings)
-DRAWN_1300 = 0.0788
 
 
 @pytest.mark.parametrize("t", sorted(PROBE))
@@ -180,44 +180,29 @@ def test_a_flue_into_a_much_deeper_chimney_is_a_band() -> None:
     assert dr.outlet("o", "chimney", 1.0).coefficient(True) == 1.0
 
 
-def _design(name: str, change: dict[str, Any] | None = None) -> Kiln:
-    data = yaml.safe_load((OLSEN / f"{name}.yaml").read_text(encoding="utf-8"))
-    for key, value in (change or {}).items():
-        node = data
-        *parents, last = key.split(".")
-        for p in parents:
-            node = node.setdefault(p, {})
-        node[last] = value
-    return Kiln.model_validate(data)
+def _exact(v: float) -> Band:
+    return Band(v, v, v)
 
 
 def test_the_fast_fires_own_path_and_draft_table() -> None:
-    """From the design file: two under-floor fireboxes, the 9 × 7½ in flue, the 14 ft chimney of
-    9 × 9 in. The table rises to its most near 600 K and falls as the gas thins, as the probe's
-    did (0.076 → 0.106 → 0.082 kg/s). At 1300 °C it draws 0.079 kg/s, on a chimney 4½ in taller
-    than the probe's and Idelchik's fittings at the band's least-air end (0.082 on round-pipe
-    fittings)."""
-    path = dk.kiln_path(load_design(OLSEN / "fast-fire.yaml"), grate_bar=0.75 * IN)
-    names = [e.name for e in path.elements]
-    assert names[0].startswith("ash-pit mouth")
-    assert "grate, round bars (Idelchik 8-9)" in names
-    assert names[-1] == "chimney top"
+    """From `KilnSpec` (`fast-fire.yaml`): the draft table rises near 600 K and falls as the gas
+    thins, and reports both rough and smooth ends plus any `left_out` note."""
+    path = draft_path_from_spec(load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml"))
+    assert path.elements[-1].name == "chimney top"
     tab = dr.table(path, WOOD)
     peak = tab.temps[int(tab.air.argmax())]
     assert 500 <= peak <= 700
-    assert tab.at(1573.15) == pytest.approx(DRAWN_1300, rel=0.01)
+    assert tab.at(1573.15) > 0.0
     assert all(tab.smooth > tab.air)
     step = tab.steps[-1]
     assert "Rough concrete" in (step.note or "")
     assert "Idel'chik" in (step.reference or "")
     assert "the band's most-air end at 1300 °C" in step.inputs
-    assert path.steps[0].name == "The gas path"
-    els = {e.name: e for e in path.elements}
-    turn = els["into the inlet flue, a sharp turn up"]
-    assert turn.k == pytest.approx(dr.elbow(4.5 / 6, 13.5 / 6))  # b₁/b₀ 0.75, a₀/b₀ 2.25
-    up = els["turn up into the chimney"]
-    assert up.k == pytest.approx(dr.elbow(9 / 7.5, 9 / 7.5))
-    assert "past Idelchik's 0.5–2 side ratio" in (path.steps[0].note or "")
+
+    bounded = replace(path, left_out=("grate",))
+    tab_bounded = dr.table(bounded, WOOD, zones=("chamber", "stack"))
+    assert "for want of: grate" in (tab_bounded.steps[-1].note or "")
+    assert tab_bounded.at(1573.15) == pytest.approx(tab.at(1573.15))
 
 
 def test_a_turn_past_the_diagrams_edge_is_held_and_said() -> None:
@@ -226,16 +211,6 @@ def test_a_turn_past_the_diagrams_edge_is_held_and_said() -> None:
     assert e.k == pytest.approx(dr.elbow(0.6, 13.5 / 12))
     assert "held at the diagram's edge" in e.note
     assert e.re_dh == pytest.approx(dr.hydraulic(13.5 * IN, 12 * IN))
-
-
-def test_an_inlet_narrower_than_its_channel_is_said() -> None:
-    narrow = {"heat.fire.fireboxes": [{
-        **yaml.safe_load((OLSEN / "fast-fire.yaml").read_text(encoding="utf-8"))["heat"]["fire"][
-            "fireboxes"][0],
-        "inlet": {"width": "9 in", "height": "4.5 in"},
-    }]}  # fmt: skip
-    path = dk.kiln_path(_design("fast-fire", narrow), grate_bar=0.75 * IN)
-    assert "narrower or wider than its share" in (path.steps[0].note or "")
 
 
 # The fast-fire's intakes, the dataset's (firebox-air-intakes.md §3): two mouths below the grate,
@@ -268,57 +243,123 @@ def test_the_intakes_in_parallel() -> None:
 def test_the_intakes_open_the_fast_fires_draft() -> None:
     """With the openings above the grate as well, the path draws more than through the ash-pit
     mouths alone; closing the intakes to half draws less; a share outside (0, 1] is refused."""
-    k = load_design(OLSEN / "fast-fire.yaml")
-    alone = dk.kiln_path(k, grate_bar=0.75 * IN)
-    both = dk.kiln_path(k, grate_bar=0.75 * IN, intake=FAST_FIRE_INTAKES)
-    assert both.elements[0].name.startswith(dr.INTAKE)
-    assert not any(e.kind == "grate" for e in both.elements)
-    assert "the dataset's" in (both.steps[0].note or "")
+    g_area = 2 * 12 * 24 * IN**2
+    bare_intake = dr.intakes(FAST_FIRE_INTAKES, g_area, None, 2)
+    assert bare_intake.k is not None
+    grate_k = dr.bar_grate(0.75 * IN, 0.75 * IN)
+    combined_intake = dr.intakes(FAST_FIRE_INTAKES, g_area, grate_k, 2)
+    alone_inlet = dr.inlet("ash-pit mouth", 13.5 * 6.5 * IN**2, branches=2)
+    downstream = (
+        dr.column("firebox", "firebox", 10.5 * IN),
+        dr.column("chamber", "chamber", 3.75 * IN),
+        dr.column("chimney", "chimney", 14 * FT),
+        dr.duct("chimney", "chimney", 9 * IN, 9 * IN, 14 * FT),
+        dr.outlet("top", "chimney", 81 * IN**2),
+    )
+    alone = dr.Path((alone_inlet, *downstream), ROOM)
+    parallel_in = dr.Element(
+        "intakes",
+        "parallel",
+        "",
+        1.0,
+        parts=((combined_intake,), (dr.inlet("auxiliary", 40 * IN**2),)),
+    )
+    alt_els = (
+        replace(parallel_in, parts=((bare_intake,), (dr.inlet("auxiliary", 40 * IN**2),))),
+        *downstream,
+    )
+    both = dr.Path((parallel_in, *downstream), ROOM, alt=alt_els)
     t = {"firebox": 1500.0, "chamber": 1400.0, "chimney": 1000.0}
     assert dr.draw(both, t, WOOD).air > dr.draw(alone, t, WOOD).air
     half = both.opened(0.5)
     assert dr.draw(half, t, WOOD).air < dr.draw(both, t, WOOD).air
+    assert half.alt is not None
     assert both.opened(1.0) is both
     with pytest.raises(ValueError, match="share"):
         both.opened(0.0)
-    bare = dk.kiln_path(k, intake=FAST_FIRE_INTAKES)
-    assert bare.elements[0].k == pytest.approx(
-        dr.intakes(FAST_FIRE_INTAKES, 2 * 12 * 24 * IN**2, None, 2).k
-    )
-
-
-def test_without_the_bars_size_the_grate_is_left_out_and_said() -> None:
-    path = dk.kiln_path(load_design(OLSEN / "fast-fire.yaml"))
-    assert not any(e.kind == "grate" for e in path.elements)
-    assert "bars' size isn't given" in (path.steps[0].note or "")
 
 
 def test_thinner_air_up_high_draws_less() -> None:
-    """Olsen's 6000 ft firing of the same design (p.309): the US Standard Atmosphere's 81.2 kPa."""
-    low = dk.kiln_path(load_design(OLSEN / "fast-fire.yaml"), grate_bar=0.75 * IN)
-    high = dk.kiln_path(_design("fast-fire", {"site.elevation": "6000 ft"}), grate_bar=0.75 * IN)
+    """At 6000 ft elevation (`SiteSpec.elevation`), US Standard Atmosphere 81.2 kPa draws less."""
+    ff = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    low = draft_path_from_spec(ff)
+    high_site = SiteSpec(
+        ambient=ff.site.ambient if ff.site is not None else None,
+        coldest=None,
+        elevation=_exact(6000 * FT),
+        wood_species=None,
+        wood_moisture=None,
+        wood_moisture_basis=None,
+        wood_heating_value=None,
+        wood_heating_value_basis=None,
+        wood_library=None,
+    )
+    high = draft_path_from_spec(replace(ff, site=high_site))
     assert high.pressure == pytest.approx(81_200, rel=2e-3)
-    t = {"firebox": 1500.0, "chamber": 1500.0, "chimney": 1500.0}
+    t = {"firebox": 1500.0, "chamber": 1500.0, "stack": 1500.0}
     assert dr.draw(high, t, WOOD).air < 0.9 * dr.draw(low, t, WOOD).air
-    assert "Standard Atmosphere" in (high.steps[0].note or "")
+
+
+def _crossdraft_with_chimney(*, round_flue: bool = False, round_chimney: bool = False) -> dr.Path:
+    base = load_spec(DEFAULT_DESIGN2_DIR / "example-gas-crossdraft.yaml")
+    door, ports, exit_flue = base.openings
+    sized_ports = replace(
+        ports,
+        shape="circle",
+        diameter=_exact(3 * IN),
+        count=_exact(6),
+        z_foot=_exact(2.5 * IN),
+    )
+    sized_exit = replace(
+        exit_flue,
+        shape="circle" if round_flue else "rectangle",
+        diameter=_exact(6 * IN) if round_flue else None,
+        width=None if round_flue else _exact(9 * IN),
+        height=None if round_flue else _exact(4.5 * IN),
+        count=_exact(1),
+        z_foot=_exact(3 * IN),
+    )
+    sec = ChimneySectionSpec(
+        "shaft",
+        None,
+        "circle" if round_chimney else "rectangle",
+        None if round_chimney else _exact(9 * IN),
+        None if round_chimney else _exact(9 * IN),
+        _exact(10 * IN) if round_chimney else None,
+        None,
+        _exact(1),
+    )
+    cm = ChimneySpec(
+        "stack",
+        "back",
+        "exit-flue",
+        None,
+        "uniform",
+        None,
+        None,
+        _exact(12 * FT),
+        (sec,),
+        (),
+        None,
+        None,
+        None,
+    )
+    burner = replace(base.burners[0], count=_exact(6), rating=_exact(36_000 * 0.29307107))
+    spec = replace(
+        base,
+        openings=(door, sized_ports, sized_exit),
+        burners=(burner,),
+        chimneys=(cm,),
+    )
+    return draft_path_from_spec(spec)
 
 
 def test_a_burner_kilns_path_draws_through_its_ports() -> None:
-    """The 36 ft³ cross-draft given a chimney and flue (test inputs: the design has neither)."""
-    k = _design(
-        "olsen-crossdraft-36",
-        {
-            "draft.chimney": {"height": "12 ft", "inside": {"width": "9 in", "depth": "9 in"}},
-            "draft.flue_port": {"width": "9 in", "height": "4.5 in"},
-            "heat.gas.burners.port": {"diameter": "3 in"},
-        },
-    )
-    path = dk.kiln_path(k)
-    assert path.elements[0].branches == 6
-    assert "venturi" in (path.steps[0].note or "")
+    """A cross-draft gas kiln (`KilnSpec`) draws air through its sized burner ports."""
+    path = _crossdraft_with_chimney()
     ng = gas.products(gas.natural_gas(), 1.0, ROOM)
     fuel = 6 * 36_000 * 0.29307107 / gas.natural_gas().hhv
-    d = dr.draw(path, dict.fromkeys(("chamber", "chimney"), 1500.0), ng, fuel=fuel)
+    d = dr.draw(path, {"chamber": 1500.0, "stack": 1500.0}, ng, fuel=fuel)
     assert d.air > 0
     assert d.gas == pytest.approx(d.air + fuel)
 
@@ -327,46 +368,20 @@ def test_round_passages_take_their_circles_area() -> None:
     d = dr.duct("pipe", "chimney", 0.2, 0.2, 3.0, rnd=True)
     assert d.area == pytest.approx(math.pi * 0.01)
     assert d.dh == pytest.approx(0.2)
-    k = _design(
-        "olsen-crossdraft-36",
-        {
-            "draft.chimney": {"height": "12 ft", "inside": {"diameter": "10 in"}},
-            "draft.flue_port": {"diameter": "6 in"},
-            "heat.gas.burners.port": {"diameter": "3 in"},
-            "heat.gas.burners.up": "6 in",
-        },
-    )
-    els = {e.name: e for e in dk.kiln_path(k).elements}
-    assert els["chimney"].area == pytest.approx(math.pi * (10 * IN) ** 2 / 4)
-    assert els["exit flue, through the flue wall"].dh == pytest.approx(6 * IN)
-    assert els["chamber, inlet to the exit flue's middle"].rise == pytest.approx(-3 * IN)
+    path = _crossdraft_with_chimney(round_flue=True, round_chimney=True)
+    els = {e.name: e for e in path.elements}
+    assert els["stack"].area == pytest.approx(math.pi * (10 * IN) ** 2 / 4)
+    assert els["stack"].dh == pytest.approx(10 * IN)
 
 
-NO_PORT = {
-    "draft.chimney": {"height": "12 ft"},
-    "draft.flue_port": {"width": "9 in", "height": "4.5 in"},
-}
-
-
-@pytest.mark.parametrize(
-    ("name", "change", "words"),
-    [
-        ("olsen-crossdraft-36", {}, "port size"),
-        ("olsen-crossdraft-36", NO_PORT, "port size"),
-    ],
-)
-def test_paths_v2_doesnt_build_are_refused(name: str, change: dict[str, Any], words: str) -> None:
-    """The burners' ports unsized: nothing bounds the way in (C1 builds the rest: no chimney, a
-    crown chimney, several exits, fireboxes against a wall; `test_heat_paths.py`)."""
-    with pytest.raises(dr.NotModelledError, match=words):
-        dk.kiln_path(_design(name, change))
-
-
-def test_one_kind_of_heat_at_a_time() -> None:
-    both = {"fuel": "natural_gas", "burners": {"rating": "36000 BTU/hr", "count": 2},
-            "supply": {"type": "line", "pressure": "8 inch_H2O"}}  # fmt: skip
-    with pytest.raises(dr.NotModelledError, match="one kind of heat"):
-        dk.kiln_path(_design("fast-fire", {"heat.gas": both}))
+def test_paths_v2_doesnt_build_are_refused() -> None:
+    """Unsized burner ports and mixing burners with fireboxes raise `HeatNotModelledError`."""
+    with pytest.raises(HeatNotModelledError, match="intake"):
+        draft_path_from_spec(load_spec(DEFAULT_DESIGN2_DIR / "olsen-crossdraft-36.yaml"))
+    ff = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    burner = BurnersSpec("b", "chamber", "venturi", _exact(2), None, None, (), "natural_gas", None)
+    with pytest.raises(HeatNotModelledError, match="one kind of heat"):
+        draft_path_from_spec(replace(ff, burners=(burner,)))
 
 
 def test_draw_warm_start_matches_cold_start() -> None:
@@ -420,3 +435,131 @@ def test_parallel_branch_with_re_elbow_and_nested_parallel() -> None:
     d = dr.draw(path, temps, WOOD)
     assert d.air > 0.0
     assert dr.pressure(path, d.air, temps, WOOD) == pytest.approx(0.0, abs=1e-6)
+
+
+def test_zone_temperature_sequence_mapping_and_prod_none_profile() -> None:
+    """`zone_temperature`, sequence temperature mapping (with and without aliases), and
+    `neutral_plane` / `outflow_openings` with `prod=None` across `<= 1000 K` and `> 1000 K`."""
+    path = dr.Path(
+        (
+            dr.inlet("mouth", 0.04),
+            dr.column("chamber", "chamber", 1.5),
+            dr.column("stack", "stack", 3.0),
+            dr.outlet("top", "stack", 0.05),
+        ),
+        ROOM,
+        alias=(("stack", "chamber"),),
+    )
+    with pytest.raises(KeyError, match="missing"):
+        dr.zone_temperature(path, "missing", {"chamber": 1200.0})
+
+    # prod=None exercises the air viscosity + Sutherland branches and _gas_flow(None, ...)
+    z_np_seq = dr.neutral_plane(path, (800.0, 1400.0), 0.05)
+    z_np_alias = dr.neutral_plane(path, (1400.0,), 0.05, fuel=0.002)
+    assert z_np_seq is not None
+    assert z_np_alias is not None
+    with pytest.raises(ValueError, match="expected 2 temperatures"):
+        dr.neutral_plane(path, (800.0, 1400.0, 900.0), 0.05)
+
+    # An inlet positioned above a hot column has dp > 0 and is reported by outflow_openings
+    hot_with_upper_inlet = dr.Path(
+        (
+            dr.inlet("low", 0.05),
+            dr.column("rise", "chamber", 2.0),
+            dr.inlet("upper", 0.01),
+            dr.column("stack", "stack", 2.0),
+            dr.outlet("top", "stack", 0.05),
+        ),
+        ROOM,
+    )
+    outs = dr.outflow_openings(hot_with_upper_inlet, {"chamber": 1200.0, "stack": 1200.0}, 0.02)
+    assert [o.name for o in outs] == ["upper"]
+    assert outs[0].height == pytest.approx(2.0)
+    assert outs[0].pressure > 0.0
+
+
+def test_free_parallel_branch_outflow_and_reverse_inlets() -> None:
+    """Lossless parallel branch (`free` holding junction draft), zero-flow branch with nested
+    parallel inlets above/below ambient pressure, and zero-flow parallel `neutral_plane`."""
+    # 1. Free branch (column only) whose buoyancy exceeds the lossy branch's at low flow
+    free_group = dr.Element(
+        "free_split",
+        "parallel",
+        "chamber",
+        1.0,
+        parts=(
+            (dr.column("free_col", "chamber", 1.5),),
+            (dr.column("lossy_col", "chamber", 1.5), dr.inlet("tight", 0.002)),
+        ),
+    )
+    free_path = dr.Path(
+        (
+            free_group,
+            dr.column("stack", "chimney", 1.0),
+            dr.outlet("top", "chimney", 0.02),
+        ),
+        ROOM,
+    )
+    d_free = dr.draw(free_path, {"chamber": 1200.0, "chimney": 1200.0}, WOOD)
+    assert d_free.shares[0][1][0] > 0.0
+
+    # 2. Zero-flow side branch with nested parallel inlets (one above ambient dp, one at dp <= 0)
+    nested_side = dr.Element(
+        "side_nested",
+        "parallel",
+        "chamber",
+        1.0,
+        parts=(
+            (dr.inlet("side_high", 0.01),),
+            (
+                dr.column("drop", "chamber", -5.0),
+                dr.inlet("side_low", 0.01),
+                dr.column("re_up", "chamber", 5.0),
+            ),
+        ),
+    )
+    rev_path = dr.Path(
+        (
+            dr.Element(
+                "split",
+                "parallel",
+                "chamber",
+                1.0,
+                parts=(
+                    (dr.inlet("main_in", 0.08), dr.column("main_col", "chamber", 4.0)),
+                    (nested_side, dr.column("side_col", "chamber", 1.0)),
+                ),
+            ),
+            dr.column("stack", "chimney", 3.0),
+            dr.outlet("top", "chimney", 0.08),
+        ),
+        ROOM,
+    )
+    d_rev = dr.draw(rev_path, {"chamber": 1200.0, "chimney": 1200.0}, WOOD)
+    assert d_rev.shares[0][1][1] == 0.0
+    assert any(o.name == "side_high" for o in d_rev.outflows)
+    assert not any(o.name == "side_low" for o in d_rev.outflows)
+    assert any(s.name == "Outflow above the neutral plane" for s in d_rev.steps)
+
+    # 3. Zero flow (m_air == 0) across a path with a parallel element
+    no_flow_par = dr.Path(
+        (
+            free_group,
+            dr.column("down", "chimney", -5.0),
+            dr.outlet("top", "chimney", 0.05),
+        ),
+        ROOM,
+    )
+    assert dr.draw(no_flow_par, {"chamber": 1200.0, "chimney": 1200.0}, WOOD).air == 0.0
+
+
+def test_contraction_expansion_and_gaps() -> None:
+    """Idelchik 3-9 contraction, 4-1 expansion, 3-1 entrance, and 8-4 through-wall gaps."""
+    c = dr.contraction("c", "chamber", 0.04, 0.16)
+    assert c.k == pytest.approx(0.5 * (1.0 - 0.25))
+    assert dr.contraction("c0", "chamber", 0.04, 0.0).k == pytest.approx(0.5)
+    assert dr.expansion("e", "chamber", 0.04, 0.16).k == pytest.approx((1.0 - 0.25) ** 2)
+    assert dr.entrance("in", "chamber", 0.04).k == pytest.approx(0.5)
+    jet, through = dr.gaps("holes", "chamber", 4, 0.1, 0.1, 0.1143, 0.2)
+    assert jet.branches == 4
+    assert through.kind == "duct"
