@@ -7,15 +7,27 @@ from __future__ import annotations
 import math
 from typing import Any
 
-import heat_cases as hc
 import numpy as np
 import pytest
 
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import ground as gr
-from kilndesigner.v2.heat import kiln as hk
+from kilndesigner.v2.heat.from_spec import Load, heat_model_from_spec, rated_fuel_from_spec
 from kilndesigner.v2.heat.zone import ZoneModel
+from kilndesigner.v2.spec import (
+    Band,
+    BurnersSpec,
+    ChamberSpec,
+    FiringSpec,
+    FuelSpec,
+    KilnSpec,
+    LayerSpec,
+    LiningSpec,
+    RoofSpec,
+)
 
+IN = 0.0254
+CUBE = 39.6 * IN
 DISC = math.pi * 0.6**2  # the survey's D 1.2 m disc
 # The survey's 2-D, the ground round the disc adiabatic: Q/(kΔT) in m (thermal-software.md §4.2)
 SURVEY = {0.25: 39.12, 1.0: 20.37, 6.0: 9.49, 12.0: 7.27, 48.0: 4.70, 72.0: 4.25, 720.0: 2.98}
@@ -74,20 +86,130 @@ def test_a_ground_too_small_is_refused() -> None:
     assert gr.DAMP.k == 1.5
 
 
+def _exact(v: float) -> Band:
+    return Band(v, v, v)
+
+
+def _lining(name: str, faces: tuple[str, ...], mat: str, thick: float) -> LiningSpec:
+    return LiningSpec(
+        name=name,
+        faces=faces,
+        z_from=_exact(0.0),
+        z_to=_exact(CUBE),
+        total_thickness=_exact(thick),
+        layers=(
+            LayerSpec(
+                material=mat, library=mat, mix=None, thickness=_exact(thick), role=None, bonded=None
+            ),
+        ),
+        backing_by=None,
+        backing_part=None,
+    )
+
+
+def _thin_floor_spec(on_ground: bool) -> KilnSpec:
+    floor_t = 2.5 * IN
+    wall_t = 9.0 * IN
+    floor_lin = _lining("floor", ("floor",), "firebrick-medium-duty-smithfield", floor_t)
+    wall_lin = _lining("walls", ("all",), "ifb-k23", wall_t)
+    roof_lin = _lining("roof", ("roof",), "ifb-k23", wall_t)
+    ch = ChamberSpec(
+        name="chamber",
+        plan="rectangle",
+        length=_exact(CUBE),
+        width=_exact(CUBE),
+        diameter=None,
+        sides=None,
+        x_from=_exact(0.0),
+        x_centre=_exact(0.5 * CUBE),
+        y_centre=_exact(0.0),
+        z_floor=_exact(0.0),
+        z_top=_exact(CUBE),
+        stations=(),
+        floor_surface="flat",
+        floor_thickness=_exact(floor_t),
+        floor_below=("ground",) if on_ground else ("legs",),
+        walls=(wall_lin,),
+        within=(),
+        holds="ware",
+        volume=None,
+        floor_lining=floor_lin,
+    )
+    rf = RoofSpec(
+        name="roof",
+        over=("chamber",),
+        form="flat",
+        floor_of=None,
+        profile=None,
+        spans=None,
+        springings=(),
+        rise=None,
+        z_crown=_exact(CUBE),
+        x_crown=None,
+        cover_thickness=None,
+        cover_share=None,
+        linings=(roof_lin,),
+        crosses=None,
+    )
+    return KilnSpec(
+        id=f"synth-ground-{int(on_ground)}",
+        name="Synthetic thin-floor box",
+        mode="user",
+        climb=None,
+        chambers=(ch,),
+        roofs=(rf,),
+        walls=(),
+        fireboxes=(),
+        openings=(),
+        bag_walls=(),
+        flues=(),
+        chimneys=(),
+        dampers=(),
+        restraints=(),
+        fuels=(FuelSpec("natural-gas", "natural-gas", ("chamber",), None, None, None, None),),
+        burners=(
+            BurnersSpec(
+                name="burners",
+                fires="chamber",
+                burner_type=None,
+                count=_exact(6.0),
+                rating=_exact(36_000 * 1055.05585 / 3600.0),
+                pressure=None,
+                ports=(),
+                fuel="natural-gas",
+                model=None,
+            ),
+        ),
+        elements=(),
+        oil_drips=(),
+        firing=FiringSpec(("cross",), None, None, None, (), (), (), ()),
+        missing=(),
+    )
+
+
+_LOAD = Load(
+    150.0,
+    (-CUBE / 2 + 4.5 * IN, -CUBE / 2 + 4.5 * IN, 4.5 * IN),
+    (CUBE / 2 - 4.5 * IN, CUBE / 2 - 4.5 * IN, 36 * IN),
+    0.8,
+    "TEST INPUT: 4.5 in clear of walls, 150 kg, eps 0.8",
+)
+
+
 @pytest.mark.slow
 @pytest.mark.geometry
 def test_a_thin_floor_on_the_ground_fires() -> None:
-    """The 36 ft³ cross-draft with a 2½ in dense floor, on the ground and on a stand (test
-    inputs): the coupled soil runs, the balance closes, and the floor on dry soil loses less than
-    one hot underneath in still air over 20 h, so the setting ends hotter."""
-    thin = {"lining.floor": [{"material": "firebrick-medium-duty-smithfield",
-                              "thickness": "2.5 in"}]}  # fmt: skip
+    """A 36 ft³ box with a 2½ in dense floor, on the ground and on a stand: the coupled soil
+    runs, the balance closes, and the floor on dry soil loses less than one hot underneath in
+    still air over 20 h, so the setting ends hotter."""
     ends = {}
     for on in (False, True):
-        k = hc._crossdraft(hc.FLUE | thin | {"chamber.on_ground": on})  # pyright: ignore[reportPrivateUsage]
-        m = hk.heat_model(k, hc.CROSSDRAFT_LOAD, 1.0, n_rays=20_000)
+        spec = _thin_floor_spec(on)
+        m = heat_model_from_spec(spec, _LOAD, air_ratio=1.0, n_rays=2_000)
         assert (m.ground is not None) == on
-        f = fi.fire(m, fi.FixedInput(hc._burners(k, m)), 20 * 3600.0, sample=1800.0)  # pyright: ignore[reportPrivateUsage]
+        rated = rated_fuel_from_spec(spec, m.products.fuel)
+        assert rated is not None
+        f = fi.fire(m, fi.FixedInput(rated), 20 * 3600.0, sample=1800.0)
         e = f.energy
         closure = e["fuel heat"] - e["flue"] - e["walls"] - e["setting"] - e["openings"]
         assert abs(closure) < 1e-9 * e["fuel heat"]
@@ -98,7 +220,29 @@ def test_a_thin_floor_on_the_ground_fires() -> None:
 @pytest.mark.slow
 @pytest.mark.geometry
 def test_a_ground_needs_its_wall() -> None:
-    m = hc.fast_fire_model()
+    m_off = heat_model_from_spec(_thin_floor_spec(False), _LOAD, air_ratio=1.0, n_rays=500)
     with pytest.raises(ValueError, match="a ground needs one wall"):
-        ZoneModel(m.products, m.exchange, m.names, m.faces, m.settings, m.openings, m.gas,
-                  m.t_room, ground=gr.ground(1.0))  # fmt: skip
+        ZoneModel(
+            m_off.products,
+            m_off.exchange,
+            m_off.names,
+            m_off.faces,
+            m_off.settings,
+            m_off.openings,
+            m_off.gas,
+            m_off.t_room,
+            ground=gr.ground(1.0),
+        )
+    m_on = heat_model_from_spec(_thin_floor_spec(True), _LOAD, air_ratio=1.0, n_rays=500)
+    with pytest.raises(ValueError, match="a ground needs one wall"):
+        ZoneModel(
+            m_on.products,
+            m_on.exchange,
+            m_on.names,
+            m_on.faces,
+            m_on.settings,
+            m_on.openings,
+            m_on.gas,
+            m_on.t_room,
+            ground=None,
+        )

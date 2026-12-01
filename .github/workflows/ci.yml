@@ -94,19 +94,7 @@ jobs:
           - shard: v2-statics
             args: "core/tests/v2 --ignore-glob='**/test_heat_*.py' -n auto --dist loadfile"
           - shard: v2-heat
-            args: "core/tests/v2 --ignore-glob='**/test_statics_*.py' --ignore=core/tests/v2/test_reference_kilns.py --ignore=core/tests/v2/test_spec.py --ignore=core/tests/v2/test_v2_report.py --ignore=core/tests/v2/test_v2_setting_and_errors.py --ignore=core/tests/v2/test_v2_hot_bridge.py --ignore=core/tests/v2/test_v2_stacked_and_cache.py --ignore=core/tests/v2/test_v2_reference_bar.py --ignore=core/tests/v2/test_heat_reference_rows.py --ignore=core/tests/v2/test_heat_reference_firings.py --ignore=core/tests/v2/test_heat_reference_single.py -n auto --dist loadfile"
-          - shard: v2-heat-ref-firings
-            args: "core/tests/v2/test_heat_reference_firings.py -n auto --dist loadgroup"
-          - shard: v2-heat-ref-single-a
-            args: "core/tests/v2/test_heat_reference_single.py -k 'breda or falcone or anagama-hole or blakebrough-sturt or chappell-domura' -n auto --dist loadgroup"
-          - shard: v2-heat-ref-single-b
-            args: "core/tests/v2/test_heat_reference_single.py -k 'singh-coal or singhs_coal or anderson or la-borne or la_borne or moveros-umbrella or stage_times or church-skaelskor or conrad-teardrop or ellington-new-hog or fireworks-edmonton' -n auto --dist loadgroup"
-          - shard: v2-heat-ref-single-c
-            args: "core/tests/v2/test_heat_reference_single.py -k 'not (breda or falcone or anagama-hole or blakebrough-sturt or chappell-domura or singh-coal or singhs_coal or anderson or la-borne or la_borne or moveros-umbrella or stage_times or church-skaelskor or conrad-teardrop or ellington-new-hog or fireworks-edmonton)' -n auto --dist loadgroup"
-          - shard: v2-heat-ref-rows-a
-            args: "core/tests/v2/test_heat_reference_rows.py -k 'suzuki or fujiwara or hollyweird or bidai or kitade' -n auto --dist loadgroup"
-          - shard: v2-heat-ref-rows-b
-            args: "core/tests/v2/test_heat_reference_rows.py -k 'not (suzuki or fujiwara or hollyweird or bidai or kitade)' -n auto --dist loadgroup"
+            args: "core/tests/v2 --ignore-glob='**/test_statics_*.py' --ignore=core/tests/v2/test_reference_kilns.py --ignore=core/tests/v2/test_spec.py --ignore=core/tests/v2/test_v2_report.py --ignore=core/tests/v2/test_v2_setting_and_errors.py --ignore=core/tests/v2/test_v2_hot_bridge.py --ignore=core/tests/v2/test_v2_stacked_and_cache.py --ignore=core/tests/v2/test_v2_reference_bar.py -n auto --dist loadfile"
     env:
       COVERAGE_FILE: coverage-data/cov.${{ matrix.shard }}
       OPENBLAS_NUM_THREADS: "1"

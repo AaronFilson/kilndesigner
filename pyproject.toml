@@ -210,35 +210,14 @@ forbidden_modules = [
     "typer",
 ]
 
-# Pure design2 -> v2 surface/adapter modules never import v1 model, designfile, heat, or statics
-# modules, directly or transitively (ADR 0017 / ADR 0018). The entire `v2.statics` package is
-# hermetic; only legacy `v2.heat` `model.Kiln` wrappers (`chamber`, `draft_kiln`, `kiln`, `paths`)
-# sit outside this contract until Phase C4-B.
+# Entire kilndesigner.v2 package never imports v1 model, designfile, or v1 structural modules,
+# directly or transitively (ADR 0017 / ADR 0018).
 [[tool.importlinter.contracts]]
 name = "Pure v2 spec/report/from_spec adapters never import v1 model or physics (ADR 0017/0018)"
 type = "forbidden"
 allow_indirect_imports = false
 source_modules = [
-    "kilndesigner.v2.spec",
-    "kilndesigner.v2.report",
-    "kilndesigner.v2.errors",
-    "kilndesigner.v2.sources",
-    "kilndesigner.v2.hot",
-    "kilndesigner.v2.heat.constants",
-    "kilndesigner.v2.heat.setting",
-    "kilndesigner.v2.heat.from_spec",
-    "kilndesigner.v2.heat.stacked",
-    "kilndesigner.v2.heat.firing",
-    "kilndesigner.v2.heat.zone",
-    "kilndesigner.v2.heat.draft",
-    "kilndesigner.v2.statics.arch",
-    "kilndesigner.v2.statics.blocks",
-    "kilndesigner.v2.statics.dome",
-    "kilndesigner.v2.statics.from_spec",
-    "kilndesigner.v2.statics.nonassoc",
-    "kilndesigner.v2.statics.rigid",
-    "kilndesigner.v2.statics.sources",
-    "kilndesigner.v2.statics.types",
+    "kilndesigner.v2",
 ]
 forbidden_modules = [
     "kilndesigner.model",
