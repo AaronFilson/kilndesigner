@@ -2,7 +2,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import {
-  ApiError,
   checkV2Design,
   fetchV2Example,
   fetchV2Template,
@@ -14,23 +13,11 @@ import {
   type V2CheckResponse,
   type V2ExampleSummary,
 } from "../api";
-import { Problems } from "../components/Problems";
+import { ErrorAlert } from "../components/Problems";
 import { V2ReportView } from "../components/V2ReportView";
 import { YamlEditor } from "../components/YamlEditor";
 
 const STARTER_YAML = "schema: 2\nmode: user\n";
-
-function ErrorDisplay({ error }: { error: unknown }) {
-  if (!error) return null;
-  if (error instanceof ApiError && error.problems.length > 0) {
-    return <Problems problems={error.problems} />;
-  }
-  return (
-    <p className="error" role="alert">
-      {error instanceof Error ? error.message : String(error)}
-    </p>
-  );
-}
 
 function PresetList({
   className,
@@ -200,7 +187,7 @@ export function V2Explorer() {
               {create.isPending ? "Saving…" : "Save as design"}
             </button>
           </div>
-          <ErrorDisplay error={activeError} />
+          <ErrorAlert error={activeError} />
           <YamlEditor value={source} onChange={setSource} />
 
           <PresetList

@@ -1,39 +1,45 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { checkDesign, useCreateDesign, useStartBuild, useTemplates } from "../api";
-import { DesignEditor, type Draft, type Mode } from "../components/DesignEditor";
-import type { KilnDocument } from "../design";
+import { fetchV2Template, useCreateDesign, useStartBuild, useV2Templates } from "../api";
+import { ErrorAlert } from "../components/Problems";
+import { YamlEditor } from "../components/YamlEditor";
 
-/** Start from a kind of kiln, or from a design file. */
+/** Start from a design2 template, or from a YAML design file. */
 export function NewDesign() {
-  const templates = useTemplates();
+  const templates = useV2Templates();
   const create = useCreateDesign();
   const build = useStartBuild();
   const navigate = useNavigate();
-  const [start, setStart] = useState<{
-    draft: Draft;
-    mode: Mode;
-    key: string;
-    unchecked?: unknown;
-  } | null>(null);
+
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [source, setSource] = useState<string | null>(null);
+  const [loadingTemplate, setLoadingTemplate] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
 
   const open = async (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
-    const source = await file.text();
-    // A file opens in the YAML tab as it is, even if it isn't valid yet. Then what's wrong is
-    // shown, and the document is only a placeholder until the YAML checks
-    let document: KilnDocument;
-    let unchecked: unknown;
+    const text = await file.text();
+    setLoadError(null);
+    create.reset();
+    setSelectedKey(null);
+    setSource(text);
+  };
+
+  const selectTemplate = async (templateId: string) => {
+    setLoadingTemplate(templateId);
+    setLoadError(null);
+    create.reset();
     try {
-      document = (await checkDesign({ source })).document;
-    } catch (e) {
-      const empty = { width: "", depth: "", height: "" };
-      document = { name: "", firing: {}, chamber: empty, lining: { walls: [] }, heat: {} };
-      unchecked = e;
+      const detail = await fetchV2Template(templateId);
+      setSelectedKey(templateId);
+      setSource(detail.source);
+    } catch (err) {
+      setLoadError(err);
+    } finally {
+      setLoadingTemplate(null);
     }
-    setStart({ draft: { document, source }, mode: "yaml", key: `file-${Date.now()}`, unchecked });
   };
 
   return (
@@ -46,7 +52,7 @@ export function NewDesign() {
         </label>
       </header>
       <fieldset className="kiln-types">
-        <legend>Start from a kind of kiln</legend>
+        <legend>Start from a template</legend>
         {templates.isPending && <p className="muted">Loading…</p>}
         {templates.isError && <p className="error">{templates.error.message}</p>}
         <div className="cards">
@@ -54,43 +60,42 @@ export function NewDesign() {
             <button
               key={t.id}
               type="button"
-              className={start?.key === t.id ? "card active" : "card"}
-              aria-pressed={start?.key === t.id}
-              onClick={() =>
-                setStart({
-                  draft: {
-                    document: t.document as unknown as KilnDocument,
-                    source: t.source,
-                  },
-                  mode: "form",
-                  key: t.id,
-                })
-              }
+              className={selectedKey === t.id ? "card active" : "card"}
+              aria-pressed={selectedKey === t.id}
+              disabled={loadingTemplate !== null}
+              onClick={() => void selectTemplate(t.id)}
             >
-              <strong>{t.title}</strong>
-              <span>{t.description}</span>
+              <strong>{t.name}</strong>
+              <span>{loadingTemplate === t.id ? "Loading…" : t.id}</span>
             </button>
           ))}
         </div>
       </fieldset>
-      {start && (
-        <DesignEditor
-          key={start.key}
-          initial={start.draft}
-          unchecked={start.unchecked}
-          baseline={null}
-          mode={start.mode}
-          saving={create.isPending}
-          saveError={create.error}
-          onSave={(input) =>
-            create.mutate(input, {
-              onSuccess: (design) => {
-                build.mutate(design.latest.build_key);
-                void navigate({ to: "/designs/$designId", params: { designId: design.id } });
-              },
-            })
-          }
-        />
+      <ErrorAlert error={loadError ?? create.error} />
+      {source !== null && (
+        <section>
+          <div className="toolbar">
+            <span className="muted">Design YAML (schema: 2)</span>
+            <button
+              type="button"
+              disabled={create.isPending}
+              onClick={() =>
+                create.mutate(
+                  { source },
+                  {
+                    onSuccess: (design) => {
+                      build.mutate(design.latest.build_key);
+                      void navigate({ to: "/designs/$designId", params: { designId: design.id } });
+                    },
+                  },
+                )
+              }
+            >
+              {create.isPending ? "Saving…" : "Save and build"}
+            </button>
+          </div>
+          <YamlEditor value={source} onChange={setSource} />
+        </section>
       )}
     </main>
   );

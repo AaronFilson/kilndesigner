@@ -4,11 +4,9 @@ import { useState } from "react";
 
 import {
   api,
-  ApiError,
   hasV2Report,
   useBuild,
   useDesign,
-  useLayout,
   useSaveVersion,
   useSimulation,
   useStartBuild,
@@ -16,103 +14,10 @@ import {
   useV2BuildReport,
   useV2Firing,
 } from "../api";
-import { BuildPanel } from "../components/BuildPanel";
-import { DesignEditor, type Draft, type Edit, type Mode } from "../components/DesignEditor";
-import { Problems } from "../components/Problems";
+import { ErrorAlert } from "../components/Problems";
 import { V2FiringChart } from "../components/V2FiringChart";
 import { V2ReportView } from "../components/V2ReportView";
 import { YamlEditor } from "../components/YamlEditor";
-import type { KilnDocument, Layout } from "../design";
-
-function Editor({
-  design,
-  mode,
-  onModeChange,
-  layout,
-  edit,
-  onDocument,
-}: {
-  design: Design;
-  mode: Mode;
-  onModeChange: (mode: Mode) => void;
-  layout: Layout | undefined;
-  edit: Edit | null;
-  onDocument: (document: KilnDocument) => void;
-}) {
-  const save = useSaveVersion(design.id);
-  const build = useStartBuild();
-  const latest: Draft = {
-    document: design.latest.document as unknown as KilnDocument,
-    source: design.latest.source,
-  };
-  // Loading an earlier version starts the editor again from it
-  const [loaded, setLoaded] = useState<{ draft: Draft; key: string }>({
-    draft: latest,
-    key: `v${design.latest.number}`,
-  });
-
-  const restore = async (number: number) => {
-    const { data } = await api.GET("/api/designs/{design_id}/versions/{number}", {
-      params: { path: { design_id: design.id, number } },
-    });
-    if (data) {
-      setLoaded({
-        draft: { document: data.document as unknown as KilnDocument, source: data.source },
-        key: `v${number}-${Date.now()}`,
-      });
-    }
-  };
-
-  return (
-    <DesignEditor
-      key={loaded.key}
-      initial={loaded.draft}
-      baseline={latest}
-      mode={mode}
-      onModeChange={onModeChange}
-      saving={save.isPending}
-      saveError={save.error}
-      layout={layout}
-      edit={edit}
-      onDocument={onDocument}
-      onSave={(input) =>
-        save.mutate(input, { onSuccess: (saved) => build.mutate(saved.latest.build_key) })
-      }
-      toolbar={(changed) => (
-        <>
-          <span className="muted">
-            Version {design.latest.number}
-            {changed && " · unsaved changes"}
-          </span>
-          <select
-            aria-label="Load an earlier version into the editor"
-            value=""
-            onChange={(e) => void restore(Number(e.target.value))}
-          >
-            <option value="">History…</option>
-            {[...design.versions].reverse().map((v) => (
-              <option key={v.number} value={v.number}>
-                Version {v.number}, {new Date(v.created_at).toLocaleString()}
-              </option>
-            ))}
-          </select>
-        </>
-      )}
-    />
-  );
-}
-
-function SaveErrorAlert({ error }: { error: unknown }) {
-  if (!error) return null;
-  if (error instanceof ApiError && error.problems.length > 0) {
-    return <Problems problems={error.problems} />;
-  }
-  return (
-    <p className="error" role="alert">
-      {error instanceof Error ? error.message : String(error)}
-    </p>
-  );
-}
 
 function V2FiringSection({ buildKey }: { buildKey: string }) {
   const sim = useSimulation(buildKey);
@@ -168,6 +73,7 @@ function V2DesignView({ design }: { design: Design }) {
   const changed = source !== design.latest.source;
 
   const restore = async (number: number) => {
+    if (!number) return;
     const { data } = await api.GET("/api/designs/{design_id}/versions/{number}", {
       params: { path: { design_id: design.id, number } },
     });
@@ -179,7 +85,7 @@ function V2DesignView({ design }: { design: Design }) {
       <section>
         <div className="toolbar">
           <span className="muted">
-            Version {design.latest.number} (schema: 2)
+            Version {design.latest.number}
             {changed && " · unsaved changes"}
           </span>
           <select
@@ -207,7 +113,7 @@ function V2DesignView({ design }: { design: Design }) {
             {save.isPending ? "Saving…" : "Save"}
           </button>
         </div>
-        <SaveErrorAlert error={save.error} />
+        <ErrorAlert error={save.error} />
         <YamlEditor value={source} onChange={setSource} />
       </section>
 
@@ -259,15 +165,6 @@ function V2DesignView({ design }: { design: Design }) {
 export function DesignPage() {
   const { designId } = useParams({ from: "/designs/$designId" });
   const design = useDesign(designId);
-  // Kept here, so saving (which starts the editor again on the new version) keeps the tab
-  const [mode, setMode] = useState<Mode>("form");
-  // The editor's document as it stands, for the model's port markers to follow, and a port
-  // moved on the model, for the editor to take in
-  const [draft, setDraft] = useState<KilnDocument | null>(null);
-  const [edit, setEdit] = useState<Edit | null>(null);
-  const isV1 = design.data !== undefined && design.data.latest.schema_version !== 2;
-  const build = useBuild(design.data?.latest.build_key ?? "", isV1);
-  const layout = useLayout(build.data);
 
   if (design.isPending) return <main className="page muted">Loading…</main>;
   if (design.isError) return <main className="page error">{design.error.message}</main>;
@@ -277,29 +174,7 @@ export function DesignPage() {
       <header className="page-header">
         <h1>{d.name}</h1>
       </header>
-      {d.latest.schema_version === 2 ? (
-        <V2DesignView key={`${d.id}-${d.latest.number}`} design={d} />
-      ) : (
-        <div className="split">
-          <Editor
-            key={`${d.id}-${d.latest.number}`}
-            design={d}
-            mode={mode}
-            onModeChange={setMode}
-            layout={layout.data}
-            edit={edit}
-            onDocument={setDraft}
-          />
-          <section className="result-pane">
-            <BuildPanel
-              key={d.latest.build_key}
-              buildKey={d.latest.build_key}
-              draft={draft}
-              onEdit={(apply) => setEdit({ id: Date.now(), apply })}
-            />
-          </section>
-        </div>
-      )}
+      <V2DesignView key={`${d.id}-${d.latest.number}`} design={d} />
     </main>
   );
 }
