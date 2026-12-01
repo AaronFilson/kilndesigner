@@ -29,7 +29,6 @@ dev = [
     "httpx>=0.28",
     "pytest-cov>=7",
     "pytest-xdist>=3.6",
-    "formulas[excel]>=1.2",
     "marimo>=0.17",
 ]
 
@@ -77,10 +76,6 @@ isort.known-first-party = [
 ]
 ignore = ["RUF001", "RUF002", "RUF003"]  # °, ×, ² and – are intended in docstrings and messages
 
-[tool.ruff.lint.per-file-ignores]
-# SVG markup reads better on one line than split across f-strings
-"core/src/kilndesigner/charts.py" = ["E501"]
-
 [tool.pyright]
 include = [
     "conftest.py",
@@ -99,7 +94,7 @@ pythonVersion = "3.14"
 typeCheckingMode = "strict"
 venvPath = "."
 venv = ".venv"
-# Pint and build123d are only partly typed; their unknowns would drown the real errors.
+# Pint is only partly typed; its unknowns would drown the real errors.
 reportUnknownMemberType = false
 reportUnknownVariableType = false
 reportUnknownArgumentType = false
@@ -139,65 +134,17 @@ name = "The design format imports no engine, surface or database (ADR 0018)"
 type = "forbidden"
 source_modules = ["kilndesigner.design2"]
 forbidden_modules = [
-    "kilndesigner.allowance",
-    "kilndesigner.band",
-    "kilndesigner.bend",
-    "kilndesigner.bom",
-    "kilndesigner.build",
-    "kilndesigner.castable",
-    "kilndesigner.castable_checks",
     "kilndesigner.catenary",
-    "kilndesigner.charts",
-    "kilndesigner.combustion",
-    "kilndesigner.common_wall",
-    "kilndesigner.compare",
     "kilndesigner.cones",
-    "kilndesigner.conical",
-    "kilndesigner.corbel",
-    "kilndesigner.crossing",
-    "kilndesigner.curve_masonry",
     "kilndesigner.data",
-    "kilndesigner.designfile",
-    "kilndesigner.dome_brick",
-    "kilndesigner.door",
-    "kilndesigner.drawings",
-    "kilndesigner.firebox_parts",
-    "kilndesigner.firing_holes",
-    "kilndesigner.form",
-    "kilndesigner.foundation",
-    "kilndesigner.frame",
-    "kilndesigner.frame_checks",
-    "kilndesigner.furniture",
-    "kilndesigner.geometry",
-    "kilndesigner.groin",
-    "kilndesigner.hardware",
-    "kilndesigner.hardware_checks",
     "kilndesigner.ingredients",
     "kilndesigner.library",
-    "kilndesigner.masonry",
-    "kilndesigner.massing",
-    "kilndesigner.materials_checks",
-    "kilndesigner.model",
-    "kilndesigner.movement",
     "kilndesigner.numeric",
-    "kilndesigner.openings",
     "kilndesigner.outline",
-    "kilndesigner.plans",
-    "kilndesigner.report",
     "kilndesigner.results",
-    "kilndesigner.rings",
-    "kilndesigner.round_masonry",
-    "kilndesigner.run_parts",
-    "kilndesigner.shape",
     "kilndesigner.sheet",
-    "kilndesigner.shell",
-    "kilndesigner.sizing",
-    "kilndesigner.templates",
     "kilndesigner.thermal",
-    "kilndesigner.thermal_bridge",
     "kilndesigner.v2",
-    "kilndesigner.vault",
-    "kilndesigner.workbook",
     "kilndesigner.working",
     "kilndesigner_cli",
     "kilndesigner_api",
@@ -210,19 +157,17 @@ forbidden_modules = [
     "typer",
 ]
 
-# Entire kilndesigner.v2 package never imports v1 model, designfile, or v1 structural modules,
-# directly or transitively (ADR 0017 / ADR 0018).
+# Entire kilndesigner.v2 package stays isolated from result-store / parquet / duckdb layers,
+# directly or transitively (ADR 0007 / ADR 0017 / ADR 0018).
 [[tool.importlinter.contracts]]
-name = "Pure v2 spec/report/from_spec adapters never import v1 model or physics (ADR 0017/0018)"
+name = "Engine v2 compute stays isolated from result-store I/O (ADR 0007/0017/0018)"
 type = "forbidden"
 allow_indirect_imports = false
 source_modules = [
     "kilndesigner.v2",
 ]
 forbidden_modules = [
-    "kilndesigner.model",
-    "kilndesigner.designfile",
-    "kilndesigner.frame",
-    "kilndesigner.vault",
-    "kilndesigner.band",
+    "kilndesigner.results",
+    "duckdb",
+    "pyarrow",
 ]

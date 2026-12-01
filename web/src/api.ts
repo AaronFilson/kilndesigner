@@ -7,7 +7,6 @@ import {
   type Simulation,
 } from "@kilndesigner/api-client";
 
-import type { KilnDocument, Layout } from "./design";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const api = createClient();
@@ -35,30 +34,17 @@ function fail(response: Response, error: unknown): never {
 export const fileUrl = (key: string, name: string) =>
   `/api/builds/${key}/files/${name.split("/").map(encodeURIComponent).join("/")}`;
 
-/** A design to save or check: the YAML (the file, or the YAML tab) or the document (the form). */
-export type DesignInput = { source: string } | { document: KilnDocument };
+/** A design to save or check: the YAML or the parsed document. */
+export type DesignInput = { source: string } | { document: Record<string, unknown> };
 
 function body(input: DesignInput) {
-  return "source" in input
-    ? { source: input.source }
-    : { document: input.document as unknown as Record<string, unknown> };
+  return "source" in input ? { source: input.source } : { document: input.document };
 }
 
 /** Check a design without saving it; the result is the design both ways. */
 export async function checkDesign(input: DesignInput) {
   const { data, error, response } = await api.POST("/api/designs/check", { body: body(input) });
-  return data ? { ...data, document: data.document as unknown as KilnDocument } : fail(response, error);
-}
-
-export function useTemplates() {
-  return useQuery({
-    queryKey: ["templates"],
-    staleTime: Infinity,
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/api/templates");
-      return data ?? fail(response, error);
-    },
-  });
+  return data ?? fail(response, error);
 }
 
 export function useLibrary() {
@@ -171,20 +157,6 @@ export function useStartBuild() {
   });
 }
 
-/** Where a build put each port, and each wall's frame; undefined for a build without one. */
-export function useLayout(build: Build | null | undefined) {
-  return useQuery({
-    queryKey: ["layouts", build?.key],
-    enabled: build?.status === "done" && build.files.includes("layout.json"),
-    staleTime: Infinity, // a build never changes
-    queryFn: async () => {
-      const response = await fetch(fileUrl(build?.key ?? "", "layout.json"));
-      if (!response.ok) throw new ApiError(response.status, response.statusText);
-      return (await response.json()) as Layout;
-    },
-  });
-}
-
 const settled = (sim: Simulation | null | undefined) =>
   sim != null && (sim.status === "done" || sim.status === "failed");
 
@@ -213,25 +185,6 @@ export function useStartSimulation() {
       return data ?? fail(response, error);
     },
     onSuccess: (sim) => client.setQueryData(["simulations", sim.key], sim),
-  });
-}
-
-/** Whether a build has a report to load: one that finished and wrote it. */
-export function hasReport(build: Build): boolean {
-  return build.status === "done" && build.files.includes("report.json");
-}
-
-export function useReport(build: Build) {
-  return useQuery({
-    queryKey: ["reports", build.key],
-    enabled: hasReport(build),
-    staleTime: Infinity, // a build never changes
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/api/builds/{key}/report", {
-        params: { path: { key: build.key } },
-      });
-      return data ?? fail(response, error);
-    },
   });
 }
 

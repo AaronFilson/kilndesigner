@@ -5,35 +5,39 @@ from arq.connections import RedisSettings
 from arq.worker import Worker
 from sqlalchemy import text
 
-from kilndesigner import load_design
-from kilndesigner.build import build_key, design_document
+from kilndesigner.design2 import parse as parse_design2
+from kilndesigner.v2 import v2_build_key
 from kilndesigner_api import db
 from kilndesigner_api.jobs import ArqRunner
 from kilndesigner_api.settings import Settings
 from kilndesigner_worker.main import WorkerSettings, build, shutdown, startup
 
-pytestmark = [pytest.mark.anyio, pytest.mark.db, pytest.mark.geometry]
+pytestmark = [pytest.mark.anyio, pytest.mark.db]
 
-EXAMPLES = Path(__file__).parents[2] / "examples"
+DESIGN2 = Path(__file__).parents[2] / "examples" / "design2"
 
 
 async def test_a_build_sent_through_valkey_is_built_by_the_worker(
     database_url: str, redis_url: str, tmp_path: Path
 ) -> None:
-    kiln = load_design(EXAMPLES / "electric-front-loader.yaml")
-    key = build_key(kiln)
+    source = (DESIGN2 / "fast-fire.yaml").read_text(encoding="utf-8")
+    design_obj = parse_design2(source, folder=DESIGN2)
+    document = design_obj.model_dump(
+        mode="json", by_alias=True, exclude_none=True, exclude_unset=True
+    )
+    key = v2_build_key(source)
     engine = db.make_engine(database_url)
     sessions = db.make_sessions(engine)
     async with sessions() as s:
         await s.execute(text("TRUNCATE design, design_version, build CASCADE"))
-        design = db.Design(name=kiln.name)
+        design = db.Design(name=design_obj.name)
         s.add(
             db.DesignVersion(
                 design=design,
                 number=1,
-                schema_version=kiln.schema_version,
-                document=design_document(kiln),
-                source="",
+                schema_version=2,
+                document=document,
+                source=source,
                 build_key=key,
             )
         )
@@ -69,8 +73,8 @@ async def test_a_build_sent_through_valkey_is_built_by_the_worker(
     async with sessions() as s:
         done = await s.get_one(db.Build, key)
     assert done.status == db.BuildStatus.done, done.error
-    assert {"report.json", "kiln.glb", "plans.pdf"} <= set(done.files)
-    assert (tmp_path / "builds" / key / "kiln.glb").stat().st_size > 0
+    assert done.files == ["v2-report.json"]
+    assert (tmp_path / "builds" / key / "v2-report.json").stat().st_size > 0
 
     # A retry (after a failed build, say) must reach the worker again.
     await runner.submit_build(key)

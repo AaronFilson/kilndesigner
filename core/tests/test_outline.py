@@ -1,13 +1,11 @@
-"""Shapes as data (outline.py) and the forms the named types stand for (form.py): every example's
-form gives the chamber shape.chamber_shape gives, so the named types are shorthands for it."""
+"""Shapes as data (outline.py): lines, arcs, polylines, sections, runs, domes, revolved shells."""
+
+from __future__ import annotations
 
 import math
-from pathlib import Path
 
 import pytest
 
-from kilndesigner import load_design
-from kilndesigner.form import form_of
 from kilndesigner.outline import (
     Arc,
     Line,
@@ -32,32 +30,14 @@ from kilndesigner.outline import (
     shell_profile,
     teardrop,
 )
-from kilndesigner.shape import Arch, RoundDome, SailDome, chamber_shape
-
-EXAMPLES = Path(__file__).parents[2] / "examples"
-ALL = sorted(EXAMPLES.glob("*.yaml")) + sorted((EXAMPLES / "olsen").glob("*.yaml"))
-# Chambers of different sizes and widths that change are worked out in shell.py, not as a form
-DESIGNS = [p for p in ALL if (c := load_design(p).chamber).sizes is None and c.widths is None]
 
 
-# Kilns whose form differs from shape.chamber_shape, and why (none: Bidai's and Kyoto's arches,
-# more than semicircles, turn past the vertical in both)
-DIFFERS: dict[str, str] = dict.fromkeys(
-    ("church-skaelskor", "fireworks-edmonton"),
-    "crossing vaults: the form is the chamber's own tube; groin.py has the two tubes' union",
-)
-
-
-@pytest.mark.parametrize("path", DESIGNS, ids=lambda p: p.stem)
-def test_every_example_has_the_same_chamber_as_a_form(path: Path) -> None:
-    kiln = load_design(path)
-    form, shape = form_of(kiln), chamber_shape(kiln)
-    floor = next(f for f in shape.faces() if f.face == "floor")
-    assert form.plan.area == pytest.approx(floor.inside_area, rel=1e-12)
-    assert form.open_top == shape.open_top
-    # SailDome's volume is summed on a 400 × 400 grid; the form's in polar form
-    same = form.volume == pytest.approx(shape.volume, rel=2e-4)
-    assert same != (path.stem in DIFFERS), DIFFERS.get(path.stem, "the volumes differ")
+def _arch_segment_area(span: float, rise: float) -> float:
+    r = (span**2 / 4 + rise**2) / (2 * rise)
+    half = math.asin(min(1.0, span / (2 * r)))
+    if rise > span / 2:
+        half = math.pi - half
+    return r * r * half - 0.5 * span * (r - rise)
 
 
 def test_an_arch_more_than_a_semicircle() -> None:
@@ -66,29 +46,12 @@ def test_an_arch_more_than_a_semicircle() -> None:
     radius = (0.25 + 0.36) / 1.2
     assert section.area > math.pi * radius**2 / 2
     assert section.reach(0.0, (0.0, 0.01)) > 0.5  # wider than its span above the springline
-    arch = Arch(1.0, 0.6)
-    assert arch.half_angle > math.pi / 2
-    assert arch.segment_area == pytest.approx(section.area)
-    assert arch.half_width == pytest.approx(radius)
-    assert arch.arc_length == pytest.approx(2 * radius * (math.pi - math.asin(0.5 / radius)))
+    assert section.area == pytest.approx(_arch_segment_area(1.0, 0.6))
 
 
 def test_a_semicircular_arch() -> None:
-    arch = Arch(1.0, 0.5)
-    assert arch.radius == pytest.approx(0.5)
-    assert arch.half_angle == pytest.approx(math.pi / 2)
-    assert arch.segment_area == pytest.approx(math.pi * 0.25 / 2)
-    assert arch.half_width == pytest.approx(0.5)
-    assert arch.segment_area == pytest.approx(arch_section(1.0, 0.5).area)
-
-
-@pytest.mark.parametrize("name", ["kyoto-climbing"])
-def test_kilns_with_arches_over_a_semicircle(name: str) -> None:
-    kiln = load_design(EXAMPLES / "olsen" / f"{name}.yaml")
-    shape = chamber_shape(kiln)
-    assert shape.arch is not None
-    assert shape.arch.half_angle > math.pi / 2
-    assert shape.volume == pytest.approx(form_of(kiln).volume, rel=1e-9)
+    section = arch_section(1.0, 0.5)
+    assert section.area == pytest.approx(math.pi * 0.25 / 2)
 
 
 def test_lines_and_arcs_make_exact_areas() -> None:
@@ -103,7 +66,7 @@ def test_lines_and_arcs_make_exact_areas() -> None:
 
 def test_an_arch_section_is_the_segment_above_the_springline() -> None:
     section = arch_section(1.2, 0.3)
-    assert section.area == pytest.approx(Arch(1.2, 0.3).segment_area)
+    assert section.area == pytest.approx(_arch_segment_area(1.2, 0.3))
     assert section.farthest() == pytest.approx(0.6)  # the springings
     assert section.reach(math.pi / 2, (0.0, 0.01)) == pytest.approx(0.29)  # the crown
 
@@ -240,11 +203,17 @@ def test_a_run_lofts_between_stations() -> None:
 
 
 def test_a_sphere_dome_over_a_rectangle_or_circle() -> None:
-    assert SphereDome(rectangle(1.2, 0.9), 0.25).volume == pytest.approx(
-        SailDome(1.2, 0.9, 0.25).volume, rel=1e-4
-    )
-    assert SphereDome(circle(1.5), 0.3).volume == pytest.approx(RoundDome(1.5, 0.3).volume)
-    assert SphereDome(circle(1.5), 0.3).radius == pytest.approx(RoundDome(1.5, 0.3).radius)
+    # Circle of diameter 1.5, rise 0.3 -> spherical cap of volume π·rise²·(3R - rise)/3
+    cap = SphereDome(circle(1.5), 0.3)
+    expected_r = (0.75**2 + 0.3**2) / (2 * 0.3)
+    assert cap.radius == pytest.approx(expected_r)
+    assert cap.volume == pytest.approx(math.pi * 0.3**2 * (3 * expected_r - 0.3) / 3, rel=1e-5)
+
+    # Sail dome over a 1.2 x 0.9 rectangle, rise 0.25: bounded between 0 and rect area * rise
+    sail = SphereDome(rectangle(1.2, 0.9), 0.25)
+    assert sail.radius == pytest.approx((0.6**2 + 0.45**2 + 0.25**2) / 0.5)
+    assert 0 < sail.volume < 1.2 * 0.9 * 0.25
+
     # Over a teardrop, from the round end's centre: springing at the point, the farthest reach
     drop = SphereDome(teardrop(1.0, 4.0), 0.5)
     assert drop.radius == pytest.approx((9 + 0.25) / 1.0)

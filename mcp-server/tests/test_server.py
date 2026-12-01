@@ -51,14 +51,6 @@ def test_lists_the_tools_all_read_only() -> None:
 
     tools = anyio.run(run)
     assert {t.name for t in tools} == {
-        "list_templates",
-        "get_template",
-        "list_examples",
-        "get_example",
-        "validate_design",
-        "build_design",
-        "start_design",
-        "compare_designs",
         "list_design2_examples",
         "get_design2_example",
         "list_design2_templates",
@@ -78,114 +70,6 @@ def test_lists_the_tools_all_read_only() -> None:
         "analyze_design2",
     ):
         assert needle in mcp.instructions
-
-
-def test_templates_and_one_template() -> None:
-    listed = ok("list_templates")["templates"]
-    crossdraft = next(t for t in listed if t["id"] == "gas-crossdraft")
-    assert crossdraft["fuel"] == "gas"
-    assert crossdraft["cone"] == "10"
-    assert {t["fuel"] for t in listed} >= {"electric", "gas", "hybrid", "wood", "coal", "oil"}
-    design = ok("get_template", {"id": "gas-crossdraft"})["design"]
-    assert ok("validate_design", {"design": design})["valid"]
-    is_error, text = call("get_template", {"id": "nope"})
-    assert is_error
-    assert "gas-crossdraft" in text
-
-
-def test_examples(monkeypatch: pytest.MonkeyPatch) -> None:
-    names = [e["name"] for e in ok("list_examples")["examples"]]
-    assert "electric-front-loader" in names
-    design = ok("get_example", {"name": "electric-front-loader"})["design"]
-    assert design == (EXAMPLES / "electric-front-loader.yaml").read_text(encoding="utf-8")
-    assert call("get_example", {"name": "../pyproject"})[0]
-    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(EXAMPLES / "missing"))
-    assert ok("list_examples")["examples"] == []
-    assert call("get_example", {"name": "electric-front-loader"})[0]
-
-
-def test_validate_refuses_with_the_reason() -> None:
-    assert ok("validate_design", {"design": "name: [unclosed"})["valid"] is False
-    result = ok("validate_design", {"design": "schema: 1\nname: x\n"})
-    assert result["valid"] is False
-    assert any(e.startswith("chamber") for e in result["errors"])
-
-
-def test_build_carries_the_working() -> None:
-    design = (EXAMPLES / "electric-front-loader.yaml").read_text(encoding="utf-8")
-    report = ok("build_design", {"design": design})
-    steps = report["frame"]["working"]
-    assert steps
-    assert {"name", "value"} <= steps[0].keys()
-    assert report["masonry"]["working"]
-    assert report["bom"]["lines"]
-    is_error, text = call("build_design", {"design": "name: [unclosed"})
-    assert is_error
-    assert "YAML" in text
-    assert call("build_design", {"design": "schema: 1\n"})[0]
-
-
-def test_build_refuses_what_the_engine_refuses(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(_: object) -> None:
-        raise ValueError("outside the checked range")
-
-    monkeypatch.setattr(server, "design_report", refuse)
-    design = (EXAMPLES / "electric-front-loader.yaml").read_text(encoding="utf-8")
-    is_error, text = call("build_design", {"design": design})
-    assert is_error
-    assert "outside the checked range" in text
-    start = {"fuel": "gas", "cone": "10", "stacking_volume": "12 ft**3", "budget_usd": 3000}
-    assert call("start_design", start)[0]
-
-
-def test_start_a_cone_10_gas_kiln_for_12_cubic_feet_under_3000() -> None:
-    result = ok(
-        "start_design",
-        {
-            "fuel": "gas",
-            "cone": "10",
-            "stacking_volume": "12 ft**3",
-            "kind": "cross-draft",
-            "budget_usd": 3000,
-        },
-    )
-    assert result["template"] == "gas-crossdraft"
-    assert isinstance(result["within_budget"], bool)
-    names = [s["name"] for s in result["working"]]
-    assert names[:3] == [
-        "Kind",
-        "Nearest template by chamber volume",
-        "Chamber volume against the volume asked for",
-    ]
-    assert "Priced materials against the budget" in names
-    assert ok("validate_design", {"design": result["design"]})["cone"] == "10"
-
-
-def test_start_design_sets_the_cone_and_falls_back_on_kind() -> None:
-    result = ok(
-        "start_design",
-        {"fuel": "electric", "cone": "6", "stacking_volume": "7 ft**3", "kind": "zzz"},
-    )
-    assert result["cone"] == "6"
-    assert result["working"][0]["value"] == "none matched"
-    assert any(s["name"] == "Cone" for s in result["working"])
-    assert "within_budget" not in result
-
-
-def test_start_design_refusals() -> None:
-    base = {"fuel": "gas", "cone": "10", "stacking_volume": "12 ft**3"}
-    assert "volume" in call("start_design", {**base, "stacking_volume": "12 in"})[1]
-    assert call("start_design", {**base, "stacking_volume": "0 ft**3"})[0]
-    assert call("start_design", {**base, "cone": "99"})[0]
-    assert call("start_design", {**base, "fuel": "steam"})[0]
-
-
-def test_start_design_with_no_template_of_the_fuel(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(server, "_template_facts", tuple)
-    assert (
-        "No template"
-        in call("start_design", {"fuel": "gas", "cone": "10", "stacking_volume": "12 ft**3"})[1]
-    )
 
 
 def test_main_picks_the_transport(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -227,56 +111,6 @@ def read_fails(uri: str) -> str:
     return anyio.run(run)
 
 
-def test_compare_two_designs_with_the_working() -> None:
-    gas = (EXAMPLES / "gas-crossdraft.yaml").read_text(encoding="utf-8")
-    result = ok("compare_designs", {"designs": ["example:electric-front-loader", gas]})
-    assert result["rows"] == ["Chamber volume", "Materials (priced)", "Errors / warnings"]
-    assert len(result["table"]["Chamber volume"]) == 2
-    electric, burners = result["designs"]
-    assert electric["design"] == "electric-front-loader"
-    assert "lines" in electric["working"]["Materials (priced)"]
-    assert "lines" in burners["working"]["Materials (priced)"]
-    for retired in ("Heat loss at top", "Installed power", "Burner input"):
-        assert retired not in electric["working"]
-        assert retired not in burners["working"]
-    assert "firing" not in electric
-
-
-def test_compare_refusals(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert "two or more" in call("compare_designs", {"designs": ["template:gas-crossdraft"]})[1]
-    assert call("compare_designs", {"designs": ["template:nope", "template:gas-crossdraft"]})[0]
-    assert call("compare_designs", {"designs": ["example:nope", "template:gas-crossdraft"]})[0]
-
-    def refuse(_: object) -> None:
-        raise ValueError("outside the checked range")
-
-    monkeypatch.setattr(server, "design_report", refuse)
-    is_error, text = call(
-        "compare_designs", {"designs": ["template:gas-crossdraft", "template:gas-crossdraft"]}
-    )
-    assert is_error
-    assert "outside the checked range" in text
-
-
-def test_without_bom_omits_budget_and_materials_working(monkeypatch: pytest.MonkeyPatch) -> None:
-    real = server.design_report
-
-    def without_bom(kiln: Any) -> Any:
-        return real(kiln).model_copy(update={"bom": None})
-
-    monkeypatch.setattr(server, "design_report", without_bom)
-    started = ok(
-        "start_design",
-        {"fuel": "gas", "cone": "10", "stacking_volume": "12 ft**3", "budget_usd": 3000},
-    )
-    assert "within_budget" not in started
-    compared = ok(
-        "compare_designs",
-        {"designs": ["template:gas-crossdraft", "example:electric-front-loader"]},
-    )
-    assert "Materials (priced)" not in compared["designs"][0]["working"]
-
-
 def test_lists_the_resources_and_prompts() -> None:
     async def run() -> tuple[set[str], set[str], set[str]]:
         async with Client(mcp) as client:
@@ -291,16 +125,15 @@ def test_lists_the_resources_and_prompts() -> None:
         "kilndesigner://materials",
         "kilndesigner://alloys",
     }
-    assert templates == {
-        "kilndesigner://materials/{id}",
-        "kilndesigner://templates/{id}/checks",
-        "kilndesigner://examples/{name}/checks",
-    }
-    assert prompts == {"design_from_brief", "explain_finding"}
+    assert templates == {"kilndesigner://materials/{id}"}
+    assert prompts == {"design_from_brief"}
 
 
 def test_the_schema_materials_and_alloys() -> None:
-    assert "chamber" in read("kilndesigner://schema/design")["properties"]
+    schema = read("kilndesigner://schema/design")
+    assert schema["title"] == "Design"
+    assert "schema" in schema["properties"]
+    assert "parts" in schema["required"]
     listed = read("kilndesigner://materials")["materials"]
     assert all(m["source"] for m in listed)
     one = read(f"kilndesigner://materials/{listed[0]['id']}")
@@ -309,49 +142,23 @@ def test_the_schema_materials_and_alloys() -> None:
     assert all(a["source"] for a in read("kilndesigner://alloys")["alloys"])
 
 
-def test_the_formula_sheets_behind_the_checks(monkeypatch: pytest.MonkeyPatch) -> None:
-    sheets = [
-        read(f"kilndesigner://examples/{p.stem}/checks") for p in sorted(EXAMPLES.glob("*.yaml"))
-    ]
-    checks = [c for s in sheets for c in s["checks"]]
-    assert checks
-    # A formula sheet, or a stated rule where there is no formula (ADR 0013)
-    assert {c["level"] for c in checks} >= {"warning"}
-    assert all(c["check"]["cells"] or c["check"]["rule"] for c in checks)
-    assert read("kilndesigner://templates/gas-crossdraft/checks")["design"]
-    assert "No template" in read_fails("kilndesigner://templates/nope/checks")
-    assert "No example" in read_fails("kilndesigner://examples/nope/checks")
-
-    def refuse(_: object) -> None:
-        raise ValueError("outside the checked range")
-
-    monkeypatch.setattr(server, "design_report", refuse)
-    failed = read_fails("kilndesigner://templates/gas-crossdraft/checks")
-    assert "outside the checked range" in failed
-
-
 def test_the_prompts() -> None:
-    async def run() -> tuple[str, str]:
+    async def run() -> str:
         async with Client(mcp) as client:
-            brief = await client.get_prompt(
-                "design_from_brief", {"brief": "cone 10 gas, 12 cu ft, under $3000"}
-            )
-            explain = await client.get_prompt(
-                "explain_finding", {"design": "name: x", "finding": "W1"}
-            )
-        texts: list[str] = []
-        for result in (brief, explain):
-            content = result.messages[0].content
-            assert isinstance(content, TextContent)
-            texts.append(content.text)
-        return texts[0], texts[1]
+            brief = await client.get_prompt("design_from_brief", {"brief": "cone 10 gas, 12 cu ft"})
+        content = brief.messages[0].content
+        assert isinstance(content, TextContent)
+        return content.text
 
-    brief, explain = anyio.run(run)
+    brief = anyio.run(run)
     assert "cone 10 gas, 12 cu ft" in brief
-    for tool in ("start_design", "build_design", "compare_designs"):
+    for tool in (
+        "list_design2_templates",
+        "get_design2_template",
+        "validate_design2",
+        "analyze_design2",
+    ):
         assert tool in brief
-    assert "W1" in explain
-    assert "name: x" in explain
 
 
 def test_design2_examples_and_traversal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -462,13 +269,17 @@ def test_design2_templates_and_inheritance(tmp_path: Path, monkeypatch: pytest.M
     (d2_dir / "template-user.yaml").write_text(
         "schema: 2\nname: User Template\nmode: user\n", encoding="utf-8"
     )
+    (d2_dir / "template-noname.yaml").write_text("schema: 2\nmode: user\n", encoding="utf-8")
     (d2_dir / "template-research.yaml").write_text(
         "schema: 2\nname: Research Draft\nmode: research\n", encoding="utf-8"
     )
     (d2_dir / "template-nondict.yaml").write_text("- not a mapping\n", encoding="utf-8")
     monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "examples"))
     filtered = ok("list_design2_templates")
-    assert filtered["templates"] == [{"name": "template-user", "kiln": "User Template"}]
+    assert filtered["templates"] == [
+        {"name": "template-noname", "kiln": "template-noname"},
+        {"name": "template-user", "kiln": "User Template"},
+    ]
     assert call("get_design2_template", {"name": "template-research"})[0]
     assert call("get_design2_template", {"name": "template-nondict"})[0]
 

@@ -358,7 +358,7 @@ def test_v2_simulate_refuses_unmodelled_firing_and_bad_limit(
     assert (out_fallback / "v2-report.json").is_file()
 
 
-def test_check_auto_dispatches_schema_2_and_preserves_schema_1(tmp_path: Path) -> None:
+def test_check_validates_schema_2_and_rejects_non_schema_2(tmp_path: Path) -> None:
     v2_fast = runner.invoke(app, ["check", str(FAST_FIRE)])
     assert v2_fast.exit_code == 0, v2_fast.output
     assert "Olsen fast-fire wood kiln (fast-fire) is valid" in v2_fast.output
@@ -382,6 +382,8 @@ def test_check_auto_dispatches_schema_2_and_preserves_schema_1(tmp_path: Path) -
     assert r_bad_yaml.exit_code == 2
     assert "the design is not valid" in r_bad_yaml.stderr
 
-    v1 = runner.invoke(app, ["check", str(EXAMPLES / "electric-front-loader.yaml")])
-    assert v1.exit_code == 0, v1.output
-    assert "Electric front-loader, cone 10 is valid" in v1.output
+    v1 = tmp_path / "v1.yaml"
+    v1.write_text("schema: 1\nname: Legacy kiln\n", encoding="utf-8")
+    r_v1 = runner.invoke(app, ["check", str(v1)])
+    assert r_v1.exit_code == 2
+    assert "the design is not valid" in r_v1.stderr

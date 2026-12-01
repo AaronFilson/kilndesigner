@@ -1,6 +1,3 @@
-"""Kilndesigner: design kilns from one design file."""
+"""Kilndesigner: design kilns with Engine v2 and the design2 format."""
 
-from kilndesigner.designfile import dump_design, load_design, parse_design
-from kilndesigner.model import Kiln
-
-__all__ = ["Kiln", "dump_design", "load_design", "parse_design"]
+__all__: list[str] = []

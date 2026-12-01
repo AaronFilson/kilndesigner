@@ -1,7 +1,7 @@
-"""The build task, run by the worker (or in the API process when ``jobs`` is ``inline``).
+"""The build and simulation tasks, run by the worker (or inline in the API process).
 
-A build is keyed by the design's build key, so it is idempotent: building the same design twice
-returns the first build's files (ADR 0008).
+A build is keyed by the design's v2 build key, so it is idempotent: building the same design
+twice returns the first build's files (ADR 0008).
 """
 
 from __future__ import annotations
@@ -15,12 +15,10 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import anyio.to_thread
-from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from kilndesigner import Kiln, results
-from kilndesigner.build import build_design, build_key
+from kilndesigner import results
 from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.v2 import (
     NotModelledError,
@@ -58,37 +56,19 @@ def build_dir(data_dir: Path, key: str) -> Path:
 
 
 async def refresh_build_keys(sessions: async_sessionmaker[AsyncSession]) -> int:
-    """Re-key every saved version for the engine running now, so that after an engine change a
-    design is built afresh rather than shown with its old results. Returns how many changed."""
+    """Re-key every saved schema 2 version for the engine running now, so that after an engine
+    change a design is built afresh rather than shown with its old results. Returns how many
+    changed."""
     changed = 0
     async with sessions() as session:
         for version in await session.scalars(select(DesignVersion)):
-            if version.schema_version == 2:
-                key = v2_build_key(version.source)
-            else:
-                try:
-                    key = build_key(Kiln.model_validate(version.document))
-                except ValidationError:
-                    continue  # saved under an older schema; it keeps the key it had
+            if version.schema_version != 2:
+                continue  # legacy non-2 row keeps the key it had
+            key = v2_build_key(version.source)
             if key != version.build_key:
                 version.build_key, changed = key, changed + 1
         await session.commit()
     return changed
-
-
-def _build_files(document: dict[str, object], target: Path) -> tuple[list[str], list[str]]:
-    """Build into a temporary folder, then move it into place, so a folder is never half-written."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    scratch = Path(tempfile.mkdtemp(dir=target.parent, prefix=".tmp-"))
-    try:
-        result = build_design(Kiln.model_validate(document), scratch)
-        if target.exists():
-            shutil.rmtree(target)
-        scratch.rename(target)
-    except BaseException:
-        shutil.rmtree(scratch, ignore_errors=True)
-        raise
-    return [p.relative_to(scratch).as_posix() for p in result.written], result.notes
 
 
 def _build_v2_files(source: str, target: Path) -> tuple[list[str], list[str]]:
@@ -180,7 +160,7 @@ async def run_build(sessions: async_sessionmaker[AsyncSession], data_dir: Path, 
             return
         row = (
             await session.execute(
-                select(DesignVersion.schema_version, DesignVersion.document, DesignVersion.source)
+                select(DesignVersion.schema_version, DesignVersion.source)
                 .where(DesignVersion.build_key == key)
                 .limit(1)
             )
@@ -191,12 +171,13 @@ async def run_build(sessions: async_sessionmaker[AsyncSession], data_dir: Path, 
     try:
         if row is None:
             raise LookupError(f"no design version has the build key {key}")
-        schema_version, document, source = row
+        schema_version, source = row
+        if schema_version != 2:
+            raise NotModelledError(
+                "builds require a schema: 2 (design2) design; v1 builds have been retired"
+            )
         target = build_dir(data_dir, key)
-        if schema_version == 2:
-            files, notes = await anyio.to_thread.run_sync(_build_v2_files, source, target)
-        else:
-            files, notes = await anyio.to_thread.run_sync(_build_files, document, target)
+        files, notes = await anyio.to_thread.run_sync(_build_v2_files, source, target)
     except Exception as e:  # any failure is recorded on the build and shown to the user
         async with sessions() as session:
             build = await session.get_one(Build, key)

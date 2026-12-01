@@ -1,9 +1,15 @@
 // Factual no-flags summary and time-series charts for an Engine v2 transient firing.
 import type { V2FiringPoint, V2FiringSummary } from "../api";
-import { hours, type Series } from "../firing";
-import { LineChart } from "./LineChart";
+import { LineChart, type Series } from "./LineChart";
 
 const toC = (k: number) => k - 273.15;
+
+/** "5 h 24 min" from hours. */
+function hours(h: number): string {
+  const whole = Math.floor(h);
+  const minutes = Math.round((h - whole) * 60);
+  return minutes === 60 ? `${whole + 1} h 00 min` : `${whole} h ${String(minutes).padStart(2, "0")} min`;
+}
 
 /** Render Engine v2 firing headline numbers and temperature / combustion-ratio curves. */
 export function V2FiringChart({

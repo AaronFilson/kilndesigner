@@ -5,7 +5,9 @@ import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { V2Report } from "../api";
-import type { KilnDocument, Layout } from "../design";
+import { AppearanceMenu } from "./AppearanceMenu";
+import { extent, LineChart, linePath, ticks } from "./LineChart";
+import { ErrorAlert, Problems, where } from "./Problems";
 import { V2ReportView } from "./V2ReportView";
 
 const server = vi.hoisted(() => {
@@ -32,10 +34,6 @@ const server = vi.hoisted(() => {
   vi.stubGlobal("fetch", fetch);
   return { routes, log, sent };
 });
-
-vi.mock("./KilnViewer", () => ({
-  KilnViewer: (_props: { layout?: Layout; draft?: KilnDocument | null }) => <div>Stub viewer</div>,
-}));
 
 window.scrollTo = () => {};
 
@@ -792,5 +790,97 @@ describe("api.ts v2 helpers", () => {
       </QueryClientProvider>,
     );
     await expect(trigger!({ document: { schema: 2 } })).rejects.toThrow("Solver error");
+  });
+});
+
+describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
+  afterEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+    delete document.documentElement.dataset.accent;
+  });
+
+  it("formats problem locations and renders Problems and ErrorAlert", () => {
+    expect(where(["lining", "walls", 0, "thickness"])).toBe("lining.walls[0].thickness");
+    expect(where([])).toBe("");
+
+    const { container, rerender } = render(<Problems problems={[]} />);
+    expect(container.innerHTML).toBe("");
+
+    rerender(<Problems problems={[{ loc: ["chamber", "width"], msg: "Field required" }]} />);
+    expect(screen.getByRole("alert").textContent).toContain("chamber.width Field required");
+
+    rerender(<ErrorAlert error={null} />);
+    expect(container.innerHTML).toBe("");
+    rerender(<ErrorAlert error={new Error("Boom")} />);
+    expect(screen.getByRole("alert").textContent).toBe("Boom");
+    rerender(<ErrorAlert error="plain string" />);
+    expect(screen.getByRole("alert").textContent).toBe("plain string");
+  });
+
+  it("persists and applies AppearanceMenu choices and offers all options", () => {
+    localStorage.setItem("kilndesigner.appearance", JSON.stringify({ theme: "dark", accent: "celadon" }));
+    render(<AppearanceMenu />);
+    const theme = screen.getByLabelText("Theme") as HTMLSelectElement;
+    const accent = screen.getByLabelText("Accent colour") as HTMLSelectElement;
+    expect([theme.value, accent.value]).toEqual(["dark", "celadon"]);
+    fireEvent.change(theme, { target: { value: "light" } });
+    expect(document.documentElement.dataset).toMatchObject({ theme: "light", accent: "celadon" });
+    fireEvent.change(accent, { target: { value: "cobalt" } });
+    expect(document.documentElement.dataset.accent).toBe("cobalt");
+    expect(JSON.parse(localStorage.getItem("kilndesigner.appearance") ?? "")).toEqual({
+      theme: "light",
+      accent: "cobalt",
+    });
+
+    const options = (label: string) =>
+      [...(screen.getByLabelText(label) as HTMLSelectElement).options].map((o) => o.textContent);
+    expect(options("Theme")).toEqual(["As the system", "Light", "Dark"]);
+    expect(options("Accent colour")).toEqual([
+      "Terracotta",
+      "Shino",
+      "Celadon",
+      "Cobalt",
+      "Tenmoku",
+      "Copper red",
+    ]);
+  });
+
+  it("computes LineChart ticks, extents, SVG paths, and renders an optional marker", () => {
+    expect(ticks(0, 1300)).toEqual([0, 500, 1000]);
+    expect(ticks(0, 10)).toEqual([0, 2, 4, 6, 8, 10]);
+    expect(ticks(0.5, 0.9, 4)).toEqual([0.5, 0.6, 0.7, 0.8, 0.9]);
+    expect(ticks(3, 3)).toEqual([3]);
+
+    const s = [{ label: "a", colour: "#b44323", points: [[1, 5], [3, 9]] as [number, number][] }];
+    expect(extent(s, 1)).toEqual([0, 9]);
+    expect(extent(s, 0, false)).toEqual([1, 3]);
+    expect(extent([], 1)).toEqual([0, 1]);
+    expect(extent([{ label: "f", colour: "#000", points: [[0, -2]] }], 1)).toEqual([-2, -1]);
+    expect(linePath([[0, 0], [10, 5]], [0, 10], [0, 5], 100, 50)).toBe("M0.0,50.0L100.0,0.0");
+
+    render(<LineChart title="Curve" xLabel="Time" yLabel="°C" series={s} marker={2} />);
+    expect(screen.getByTestId("marker")).toBeTruthy();
+  });
+
+  it("formats rounding up to the next whole hour in V2FiringChart", async () => {
+    const { V2FiringChart } = await import("./V2FiringChart");
+    render(
+      <V2FiringChart
+        summary={{
+          completed: true,
+          message: "done",
+          duration_s: 7199.64,
+          peak_gas_k: 400,
+          peak_setting_k: 380,
+          energy_j: {},
+          events: {},
+          gas_names: [],
+          step_count: 1,
+        }}
+        points={[]}
+      />,
+    );
+    expect(rowValue("Duration")).toContain("2 h 00 min");
   });
 });

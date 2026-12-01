@@ -32,8 +32,8 @@ async def test_with_inline_jobs_the_app_runs_builds_in_its_own_process(
         await runner.wait()
         build = (await client.get(f"/api/builds/{older_schema_key}")).json()
     assert build["status"] == "failed"  # it ran, here, and recorded why it failed
-    assert "validation errors for Kiln" in build["error"]
-    assert (tmp_path / "builds").is_dir()  # in the data folder the settings name
+    assert "v1 builds have been retired" in build["error"]
+    assert not (tmp_path / "builds").exists()  # nothing written on failed legacy build
 
 
 @pytest.mark.anyio

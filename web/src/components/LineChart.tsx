@@ -1,5 +1,52 @@
 // A small SVG line chart: axes with round ticks, a legend, and a marker at a chosen x.
-import { extent, linePath, type Series, ticks } from "../firing";
+
+/** A line on a chart: its points, in data units. */
+export interface Series {
+  label: string;
+  colour: string;
+  points: [number, number][];
+  dashed?: boolean;
+}
+
+/** Round, readable tick values covering [lo, hi]: 1, 2 or 5 times a power of ten apart. */
+export function ticks(lo: number, hi: number, count = 5): number[] {
+  if (!(hi > lo)) return [lo];
+  const raw = (hi - lo) / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw)!;
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) {
+    out.push(Number(v.toPrecision(12)));
+  }
+  return out;
+}
+
+/** The range of every point's y (or x), padded to start at zero when all are above it. */
+export function extent(series: Series[], axis: 0 | 1, fromZero = true): [number, number] {
+  const values = series.flatMap((s) => s.points.map((p) => p[axis]));
+  if (!values.length) return [0, 1];
+  let lo = Math.min(...values);
+  const hi = Math.max(...values);
+  if (fromZero && lo > 0) lo = 0;
+  return hi > lo ? [lo, hi] : [lo, lo + 1];
+}
+
+/** An SVG path through the points, scaled into a box of ``width`` × ``height`` (y down). */
+export function linePath(
+  points: [number, number][],
+  [x0, x1]: [number, number],
+  [y0, y1]: [number, number],
+  width: number,
+  height: number,
+): string {
+  return points
+    .map(([x, y], i) => {
+      const px = ((x - x0) / (x1 - x0)) * width;
+      const py = height - ((y - y0) / (y1 - y0)) * height;
+      return `${i ? "L" : "M"}${px.toFixed(1)},${py.toFixed(1)}`;
+    })
+    .join("");
+}
 
 const W = 560;
 const H = 200;

@@ -29,7 +29,6 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from kilndesigner.catenary import CatenaryCurve
-from kilndesigner.v2.statics.blocks import G
 from kilndesigner.v2.statics.rigid import (
     Body,
     Joint,
@@ -41,6 +40,7 @@ from kilndesigner.v2.statics.rigid import (
     force_on,
     solve,
 )
+from kilndesigner.v2.statics.types import G
 
 SUPPORT = "support"
 VOUSSOIR = "voussoir"

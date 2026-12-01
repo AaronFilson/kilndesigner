@@ -1,4 +1,4 @@
-import type { Build, Design, Report } from "@kilndesigner/api-client";
+import type { Build, Design, Simulation } from "@kilndesigner/api-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -13,14 +13,16 @@ import {
   useDeleteDesign,
   useDesign,
   useDesigns,
-  useLayout,
   useLibrary,
-  useReport,
   useSaveVersion,
+  useSimulation,
   useStartBuild,
-  useTemplates,
+  useStartSimulation,
+  useV2BuildReport,
+  useV2Examples,
+  useV2Firing,
+  useV2Templates,
 } from "./api";
-import type { KilnDocument, Layout } from "./design";
 
 // openapi-fetch takes fetch and Request as the client is made, when api.ts is imported, so they
 // are stubbed first. The app asks for /api/... relative to the page: a browser resolves that, and
@@ -69,12 +71,10 @@ function setup() {
   return { client, wrapper };
 }
 
-const doc: KilnDocument = {
+const doc: Record<string, unknown> = {
+  schema: 2,
   name: "Test",
-  firing: { cone: "10" },
-  chamber: { width: "22.5 in", depth: "22.5 in", height: "24 in" },
-  lining: { walls: [{ material: "ifb-k23", thickness: "4.5 in" }] },
-  heat: { electric: { supply: { voltage: "240 V", phase: 1, breaker: "60 A" } } },
+  mode: "user",
 };
 
 const design: Design = {
@@ -87,9 +87,9 @@ const design: Design = {
     number: 1,
     build_key: "b1",
     created_at: "2026-10-01T12:00:00Z",
-    schema_version: 1,
-    document: doc as unknown as Record<string, unknown>,
-    source: "name: Test\n",
+    schema_version: 2,
+    document: doc,
+    source: "schema: 2\nname: Test\n",
   },
 };
 
@@ -98,6 +98,16 @@ const build = (over: Partial<Build> = {}): Build => ({
   status: "done",
   files: [],
   notes: [],
+  error: null,
+  created_at: "2026-10-01T12:00:00Z",
+  finished_at: null,
+  ...over,
+});
+
+const sim = (over: Partial<Simulation> = {}): Simulation => ({
+  key: "k",
+  status: "done",
+  summary: null,
   error: null,
   created_at: "2026-10-01T12:00:00Z",
   finished_at: null,
@@ -116,19 +126,22 @@ describe("checkDesign", () => {
     const sent: unknown[] = [];
     server.routes.set("POST /api/designs/check", async (request) => {
       sent.push(await request.json());
-      return json({ document: doc, source: "name: Test\n" });
+      return json({ document: doc, source: "schema: 2\nname: Test\n" });
     });
-    expect(await checkDesign({ source: "name: Test" })).toEqual({ document: doc, source: "name: Test\n" });
+    expect(await checkDesign({ source: "schema: 2\nname: Test" })).toEqual({
+      document: doc,
+      source: "schema: 2\nname: Test\n",
+    });
     await checkDesign({ document: doc });
-    expect(sent).toEqual([{ source: "name: Test" }, { document: doc }]);
+    expect(sent).toEqual([{ source: "schema: 2\nname: Test" }, { document: doc }]);
   });
 
   it("refuses a design that isn't valid with the problems, and where each is", async () => {
-    const problems = [{ loc: ["chamber", "width"], msg: "Field required" }];
+    const problems = [{ loc: ["parts", "chamber"], msg: "Field required" }];
     server.routes.set("POST /api/designs/check", () =>
       json({ detail: problems }, 422, "Unprocessable Content"),
     );
-    const error = await checkDesign({ source: "name: Test" }).catch((e: unknown) => e);
+    const error = await checkDesign({ source: "schema: 2\nname: Test" }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 422, message: "The design is not valid", problems });
   });
@@ -149,19 +162,22 @@ describe("checkDesign", () => {
   });
 });
 
-/** Every query that reads: the templates, the library, the designs and one design. */
+/** Every query that reads: the v2 templates, examples, the library, the designs and one design. */
 const useReading = (id: string) => ({
-  templates: useTemplates(),
+  templates: useV2Templates(),
+  examples: useV2Examples(),
   library: useLibrary(),
   designs: useDesigns(),
   design: useDesign(id),
 });
 
 describe("reading", () => {
-  it("fetches the templates, the library, the designs and one design", async () => {
-    const template = { id: "electric", title: "Electric", description: "", document: {}, source: "" };
+  it("fetches the v2 templates, examples, the library, the designs and one design", async () => {
+    const template = { id: "template-wood-fast-fire", name: "Wood fast-fire downdraft (template)" };
+    const example = { id: "fast-fire", name: "Olsen fast-fire wood kiln" };
     const library = { materials: [], ingredients: [], alloys: [], cones: ["6"], cone_rates: {}, burners: [] };
-    server.routes.set("GET /api/templates", () => json([template]));
+    server.routes.set("GET /api/v2/templates", () => json([template]));
+    server.routes.set("GET /api/v2/examples", () => json([example]));
     server.routes.set("GET /api/library", () => json(library));
     server.routes.set("GET /api/designs", () => json([{ id: "d1", name: "Test" }]));
     server.routes.set("GET /api/designs/d1", () => json(design));
@@ -169,6 +185,7 @@ describe("reading", () => {
     const { result } = renderHook(() => useReading("d1"), { wrapper });
     await waitFor(() => expect(Object.values(result.current).every((q) => q.isSuccess)).toBe(true));
     expect(result.current.templates.data).toEqual([template]);
+    expect(result.current.examples.data).toEqual([example]);
     expect(result.current.library.data).toEqual(library);
     expect(result.current.designs.data).toEqual([{ id: "d1", name: "Test" }]);
     expect(result.current.design.data).toEqual(design);
@@ -197,8 +214,8 @@ describe("saving", () => {
     client.setQueryData(["designs"], []);
     client.setQueryData(["designs", "other"], { ...design, id: "other" });
     const { result } = renderHook(() => useCreateDesign(), { wrapper });
-    await act(() => result.current.mutateAsync({ source: "name: Test\n" }));
-    expect(sent).toEqual({ source: "name: Test\n" });
+    await act(() => result.current.mutateAsync({ source: "schema: 2\nname: Test\n" }));
+    expect(sent).toEqual({ source: "schema: 2\nname: Test\n" });
     expect(client.getQueryData(["designs", "d1"])).toEqual(design);
     expect(client.getQueryState(["designs"])?.isInvalidated).toBe(true);
     expect(client.getQueryState(["designs", "other"])?.isInvalidated).toBe(false);
@@ -221,7 +238,7 @@ describe("saving", () => {
   });
 
   it("refuses a design that isn't valid, and keeps what was there", async () => {
-    const problems = [{ loc: ["firing"], msg: "Give a cone or a top temperature" }];
+    const problems = [{ loc: ["schema"], msg: "must be 2" }];
     server.routes.set("POST /api/designs", () => json({ detail: problems }, 422));
     server.routes.set("POST /api/designs/d1/versions", () => json({ detail: problems }, 422));
     const { client, wrapper } = setup();
@@ -321,65 +338,35 @@ describe("builds", () => {
   });
 });
 
-const layout: Layout = {
-  units: "us",
-  walls: {} as Layout["walls"],
-  ports: [],
-};
+describe("simulations and v2 reports", () => {
+  it("polls a simulation until settled and handles 404/start errors", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const states: Simulation["status"][] = ["queued", "running", "done"];
+    server.routes.set("GET /api/simulations/k", () => json(sim({ status: states.shift() ?? "done" })));
+    const { wrapper, client } = setup();
+    const { result } = renderHook(() => useSimulation("k"), { wrapper });
+    await waitFor(() => expect(result.current.data?.status).toBe("queued"));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    await waitFor(() => expect(result.current.data?.status).toBe("running"));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    await waitFor(() => expect(result.current.data?.status).toBe("done"));
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(server.log).toHaveLength(3);
 
-describe("useLayout", () => {
-  it("waits for a finished build that has a layout", () => {
+    server.routes.set("POST /api/simulations/k", () => json({ detail: "Already running" }, 409));
+    const start = renderHook(() => useStartSimulation(), { wrapper });
+    await act(() => start.result.current.mutateAsync("k").catch(() => undefined));
+    await waitFor(() => expect(start.result.current.error).toMatchObject({ status: 409, message: "Already running" }));
+    expect(client.getQueryData(["simulations", "k"])).toEqual(sim({ status: "done" }));
+  });
+
+  it("waits for a finished build with v2-report.json and guards empty build key", async () => {
     const { wrapper } = setup();
-    for (const waiting of [
-      undefined,
-      null,
-      build({ status: "running", files: ["layout.json"] }),
-      build({ status: "done", files: ["kiln.glb"] }),
-    ]) {
-      const { result } = renderHook(() => useLayout(waiting), { wrapper });
-      expect(result.current.fetchStatus).toBe("idle");
-    }
+    const idle = renderHook(() => useV2BuildReport(null), { wrapper });
+    expect(idle.result.current.fetchStatus).toBe("idle");
+    const firingIdle = renderHook(() => useV2Firing("k", false), { wrapper });
+    expect(firingIdle.result.current.result.fetchStatus).toBe("idle");
+    expect(firingIdle.result.current.series.fetchStatus).toBe("idle");
     expect(server.log).toEqual([]);
-  });
-
-  it("reads the layout a finished build wrote", async () => {
-    server.routes.set("GET /api/builds/k/files/layout.json", () => json(layout));
-    const { wrapper } = setup();
-    const { result } = renderHook(() => useLayout(build({ files: ["layout.json"] })), { wrapper });
-    await waitFor(() => expect(result.current.data).toEqual(layout));
-  });
-
-  it("is an ApiError when the layout can't be fetched", async () => {
-    const { wrapper } = setup();
-    const { result } = renderHook(() => useLayout(build({ files: ["layout.json"] })), { wrapper });
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error).toBeInstanceOf(ApiError);
-    expect(result.current.error).toMatchObject({ status: 404, message: "Not Found" });
-  });
-});
-
-describe("useReport", () => {
-  const report = { name: "Test", findings: [] } as unknown as Report;
-
-  it("waits for a finished build that has a report", () => {
-    const { wrapper } = setup();
-    for (const waiting of [
-      build({ status: "running", files: ["report.json"] }),
-      build({ status: "done", files: ["kiln.glb"] }),
-    ]) {
-      const { result } = renderHook(() => useReport(waiting), { wrapper });
-      expect(result.current.fetchStatus).toBe("idle");
-    }
-    expect(server.log).toEqual([]);
-  });
-
-  it("reads a finished build's report, or says why it can't", async () => {
-    server.routes.set("GET /api/builds/k/report", () => json(report));
-    const { wrapper } = setup();
-    const { result } = renderHook(() => useReport(build({ files: ["report.json"] })), { wrapper });
-    await waitFor(() => expect(result.current.data).toEqual(report));
-    const gone = renderHook(() => useReport(build({ key: "gone", files: ["report.json"] })), { wrapper });
-    await waitFor(() => expect(gone.result.current.isError).toBe(true));
-    expect(gone.result.current.error).toMatchObject({ status: 404, message: "Not Found" });
   });
 });

@@ -41,12 +41,13 @@ def test_a_design_is_saved_built_by_the_worker_and_fetched(app: httpx.Client, ex
             assert time.monotonic() < deadline, f"the build is still {build['status']}"
             time.sleep(1)
         assert build["status"] == "done", build["error"]
-        assert {"report.json", "kiln.glb", "kiln.step", "plans.pdf"} <= set(build["files"])
+        assert "v2-report.json" in set(build["files"])
 
-        report = app.get(f"/api/builds/{key}/report").raise_for_status().json()
-        assert report["chamber_volume"]
-        assert report["bom"]["lines"]
-        assert app.get(f"/api/builds/{key}/files/kiln.glb").content[:4] == b"glTF"
-        assert app.get(f"/api/builds/{key}/files/plans.pdf").content[:5] == b"%PDF-"
+        report = app.get(f"/api/builds/{key}/v2-report").raise_for_status().json()
+        assert report["id"] == "fast-fire"
+        assert report["heat"]["numbers"]["volume"] > 0
+        assert (
+            app.get(f"/api/builds/{key}/files/v2-report.json").raise_for_status().json() == report
+        )
     finally:
         app.delete(f"/api/designs/{design['id']}")
