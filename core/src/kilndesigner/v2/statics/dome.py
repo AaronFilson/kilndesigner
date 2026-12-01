@@ -42,7 +42,6 @@ import math
 from dataclasses import dataclass
 
 from kilndesigner.v2.statics import sources
-from kilndesigner.v2.statics.blocks import G
 from kilndesigner.v2.statics.rigid import (
     Body,
     Joint,
@@ -53,6 +52,7 @@ from kilndesigner.v2.statics.rigid import (
     force_on,
     solve,
 )
+from kilndesigner.v2.statics.types import G
 
 RING, HOOP, GROUND, BAND, WALL, SKEWBACK = "ring", "hoop", "ground", "band", "wall", "skewback"
 

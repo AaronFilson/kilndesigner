@@ -22,8 +22,8 @@ from kilndesigner.v2.spec import (
     load_spec,
 )
 from kilndesigner.v2.statics import arch, dome, rigid, sources
-from kilndesigner.v2.statics.blocks import G
 from kilndesigner.v2.statics.from_spec import statics_band_from_spec, statics_from_spec
+from kilndesigner.v2.statics.types import G
 
 IN = 0.0254
 

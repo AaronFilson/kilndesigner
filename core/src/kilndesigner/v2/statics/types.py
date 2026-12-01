@@ -9,6 +9,8 @@ from kilndesigner.working import Step
 
 STATES = ("cold", "hot")
 ON_STAND_IN = sources.ON_STAND_IN
+G = 9.80665
+"""Standard gravity, m/s² (exact by definition, 3rd CGPM, 1901)."""
 
 
 @dataclass(frozen=True)

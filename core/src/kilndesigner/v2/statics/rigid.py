@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import itertools
 import math
-from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any
@@ -36,8 +35,6 @@ import numpy as np
 import numpy.typing as npt
 from scipy import sparse
 from scipy.optimize import linprog
-
-from kilndesigner.v2.statics.blocks import Block, Contact
 
 type FloatArray = npt.NDArray[np.float64]
 
@@ -104,90 +101,6 @@ class Section:
             replace(j, a=new[j.a], b=new[j.b]) for j in self.joints if j.a in new and j.b in new
         )
         return Section(tuple(self.bodies[i] for i in keep), joints, self.depth)
-
-
-def section_from_blocks(
-    blocks: Sequence[Block],
-    contacts: Sequence[Contact],
-    depth: float | None = None,
-    axis: int = 0,
-    origin: float = 0.0,
-) -> Section:
-    """A section from blocks that are prisms across it and their contacts: each contact with its
-    normals in the section's plane becomes a joint; a planar one keeps the two ends of its
-    polygon, a curved one its sampled points in order along it. The section's horizontal is x
-    (``axis`` 0: a slice along y, across the chamber) or y (1: a slice along x, along the run),
-    measured from ``origin`` (m). ``depth`` (m) defaults to the blocks' extent across."""
-    h, across = axis, 1 - axis
-    bodies = tuple(
-        Body(
-            b.name,
-            b.weight,
-            (float(b.centroid[h]) - origin, float(b.centroid[2])),
-            b.fixed,
-            b.tag,
-            b.material,
-            tuple((ld.point[h] - origin, ld.point[2], ld.force[h], ld.force[2]) for ld in b.loads),
-        )
-        for b in blocks
-    )
-    if depth is None:
-        lo = min(float(b.lo[across]) for b in blocks) * blocks[0].unit
-        hi = max(float(b.hi[across]) for b in blocks) * blocks[0].unit
-        depth = hi - lo
-    joints: list[Joint] = []
-    for c in contacts:
-        n2 = c.normals[:, [h, 2]]
-        if np.any(np.abs(c.normals[:, across]) > 1e-6):
-            continue  # a face across the slice
-        pts = c.points[:, [h, 2]] - np.array([origin, 0.0])
-        if c.planar:
-            n = n2[0] / float(np.linalg.norm(n2[0]))
-            t = np.array([-n[1], n[0]])
-            s = pts @ t
-            ends = (pts[int(np.argmin(s))], pts[int(np.argmax(s))])
-            length = float(np.max(s) - np.min(s))  # > 0: a face with area, its normal in-plane
-            joints.append(
-                Joint(
-                    c.a,
-                    c.b,
-                    tuple((float(p[0]), float(p[1])) for p in ends),
-                    ((float(n[0]), float(n[1])),) * 2,
-                    c.area / length,
-                )
-            )
-            continue
-        # a curved contact: its distinct points in the section, in order along it
-        keyed: dict[tuple[float, float], FloatArray] = {}
-        for p, n in zip(pts, n2, strict=True):
-            keyed.setdefault((round(float(p[0]), 9), round(float(p[1]), 9)), n)
-        order = _along(np.array(list(keyed)))
-        ps = [list(keyed)[k] for k in order]
-        ns = [keyed[p] / float(np.linalg.norm(keyed[p])) for p in ps]
-        joint = Joint(
-            c.a,
-            c.b,
-            tuple(ps),
-            tuple((float(n[0]), float(n[1])) for n in ns),
-            1.0,
-            planar=False,
-        )
-        joints.append(replace(joint, depth=c.area / joint.length))
-    return Section(bodies, tuple(joints), depth)
-
-
-def _along(p: FloatArray) -> list[int]:
-    """Indices of points ordered along the curve they lie on: start at one end (the point
-    farthest from the centroid) and walk to the nearest unvisited point."""
-    rest = list(range(len(p)))
-    k = max(rest, key=lambda i: float(np.linalg.norm(p[i] - p.mean(axis=0))))
-    order = [k]
-    rest.remove(k)
-    while rest:
-        k = min(rest, key=lambda i: float(np.linalg.norm(p[i] - p[order[-1]])))
-        order.append(k)
-        rest.remove(k)
-    return order
 
 
 class Status(Enum):

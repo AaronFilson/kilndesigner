@@ -30,29 +30,9 @@ export interface paths {
         };
         /**
          * Design Schema
-         * @description The design file's JSON Schema: the generated forms are built from it.
+         * @description The design file's JSON Schema: ADR 0018 (schema: 2).
          */
         get: operations["design_schema_api_schema_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Templates
-         * @description The kinds of kiln a design can start from, each a complete design.
-         */
-        get: operations["list_templates_api_templates_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -196,26 +176,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/builds/{key}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Build Report
-         * @description The build's report, with its working and findings.
-         */
-        get: operations["build_report_api_builds__key__report_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/builds/{key}/v2-report": {
         parameters: {
             query?: never;
@@ -306,7 +266,7 @@ export interface paths {
         };
         /**
          * Build File
-         * @description A file the build wrote, by its path in the build: ``plans.pdf``, ``drawings/view-1.svg``.
+         * @description A file the build wrote, by its path in the build: ``v2-report.json``.
          *     Only the paths the build recorded can be fetched.
          */
         get: operations["build_file_api_builds__key__files__name__get"];
@@ -442,49 +402,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** BatchLine */
-        BatchLine: {
-            /** Ingredient */
-            ingredient: string;
-            /** Name */
-            name: string;
-            /** Mass */
-            mass: string;
-            /** Share */
-            share: string;
-            /** Volume */
-            volume: string;
-            /** Source */
-            source: string;
-        };
-        /** Bom */
-        Bom: {
-            /** Lines */
-            lines: components["schemas"]["BomLine"][];
-            /** Total */
-            total: number;
-            /** Prices Checked */
-            prices_checked: string;
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /** BomLine */
-        BomLine: {
-            /** Item */
-            item: string;
-            /** Needed */
-            needed: string;
-            /** Buy */
-            buy: string;
-            /** Unit Price */
-            unit_price: string | null;
-            /** Cost */
-            cost: number | null;
-            /** Priced As */
-            priced_as: string | null;
-            /** Source */
-            source: string | null;
-        };
         /** Build */
         Build: {
             /** Key */
@@ -509,111 +426,6 @@ export interface components {
          * @enum {string}
          */
         BuildStatus: "queued" | "running" | "done" | "failed";
-        /** CastableReport */
-        CastableReport: {
-            mix: components["schemas"]["MixAnalysis"];
-            /** Placed */
-            placed: string;
-            /** Batches */
-            batches: number;
-            /** Allowance */
-            allowance: string;
-            allowance_step: components["schemas"]["Step"];
-            /** Totals */
-            totals: components["schemas"]["IngredientTotal"][];
-            /** Layers */
-            layers: components["schemas"]["LayerUse"][];
-            /** First Firing */
-            first_firing: components["schemas"]["Step"][];
-            /** Schedule */
-            schedule: components["schemas"]["Segment"][];
-            /** Schedule Hours */
-            schedule_hours: number | null;
-            /** Steps */
-            steps: string[];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /**
-         * Cell
-         * @description One row: an input (no ``expr``) or a formula over the rows above. A fact that isn't a number
-         *     has ``text`` and no ``value``.
-         */
-        Cell: {
-            /** Symbol */
-            symbol: string;
-            /** Meaning */
-            meaning: string;
-            /** Value */
-            value?: number | null;
-            /** Text */
-            text?: string | null;
-            /**
-             * Unit
-             * @default
-             */
-            unit: string;
-            /**
-             * Label
-             * @default
-             */
-            label: string;
-            /**
-             * Scale
-             * @default 1
-             */
-            scale: number;
-            /**
-             * Offset
-             * @default 0
-             */
-            offset: number;
-            /** Expr */
-            expr?: string | null;
-            /** Formula */
-            formula?: string | null;
-            /** Source */
-            source?: string | null;
-        };
-        /**
-         * Check
-         * @description Why a finding was raised: its sheet, the requirements, and what would change the result.
-         */
-        Check: {
-            /** Id */
-            id: string;
-            /** Title */
-            title: string;
-            /** Label */
-            label?: string | null;
-            /** Reference */
-            reference?: string | null;
-            /** Cells */
-            cells: components["schemas"]["Cell"][];
-            /** Requirements */
-            requirements: components["schemas"]["Requirement"][];
-            /** Rule */
-            rule?: string | null;
-            /**
-             * Rule Holds
-             * @default true
-             */
-            rule_holds: boolean;
-            /**
-             * Rule Level
-             * @default error
-             * @enum {string}
-             */
-            rule_level: "warning" | "error";
-            lever?: components["schemas"]["Lever"] | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pass" | "warning" | "error";
-            /** Solve */
-            solve?: string | null;
-        };
         /**
          * CheckedDesign
          * @description A valid design, both ways: the JSON document the forms edit and the YAML the tab shows.
@@ -625,15 +437,6 @@ export interface components {
             };
             /** Source */
             source: string;
-        };
-        /** CutLine */
-        CutLine: {
-            /** Material */
-            material: string;
-            /** Cut */
-            cut: string;
-            /** Count */
-            count: number;
         };
         /** Design */
         Design: {
@@ -690,95 +493,10 @@ export interface components {
              */
             updated_at: string;
         };
-        /**
-         * Finding
-         * @description Something the builder must know: a limit exceeded, an assumption, a safety note. A warning
-         *     or an error carries the check that raised it: its formulas, inputs and sources (ADR 0013).
-         */
-        Finding: {
-            /**
-             * Level
-             * @enum {string}
-             */
-            level: "info" | "warning" | "error";
-            /** Message */
-            message: string;
-            /** Reference */
-            reference?: string | null;
-            check?: components["schemas"]["Check"] | null;
-        };
-        /** FrameDesign */
-        FrameDesign: {
-            /** Kind */
-            kind: string;
-            /** Angle */
-            angle: string | null;
-            /** Angle Leg In */
-            angle_leg_in: number;
-            /** Angle T In */
-            angle_t_in: number;
-            /** Rod */
-            rod: string | null;
-            /** Rod D In */
-            rod_d_in: number;
-            /** Thrust */
-            thrust: string | null;
-            /** Members */
-            members: components["schemas"]["Member"][];
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-            /**
-             * Posts
-             * @default 2
-             */
-            posts: number;
-        };
-        /** IngredientTotal */
-        IngredientTotal: {
-            /** Ingredient */
-            ingredient: string;
-            /** Name */
-            name: string;
-            /** Amount */
-            amount: string;
-            /** Amount Lb */
-            amount_lb: number;
-            /** Cost */
-            cost: number | null;
-        };
         /** InvalidDesign */
         InvalidDesign: {
             /** Detail */
             detail: components["schemas"]["Problem"][];
-        };
-        /** LayerUse */
-        LayerUse: {
-            /** Face */
-            face: string;
-            /** Thickness */
-            thickness: string;
-            /** Hot Side */
-            hot_side: string;
-            /** Cold Side */
-            cold_side: string;
-            /** Notes */
-            notes: string[];
-        };
-        /**
-         * Lever
-         * @description The input the builder controls, and the range (SI) to look for a change of state in.
-         */
-        Lever: {
-            /** Symbol */
-            symbol: string;
-            /** Lo */
-            lo: number;
-            /** Hi */
-            hi: number;
-            /** Step */
-            step?: number | null;
         };
         /**
          * Library
@@ -832,92 +550,6 @@ export interface components {
             /** Density */
             density: string;
         };
-        /** Masonry */
-        Masonry: {
-            /** Quantities */
-            quantities: components["schemas"]["Quantity"][];
-            /** Cut List */
-            cut_list: components["schemas"]["CutLine"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-            /**
-             * Working
-             * @default []
-             */
-            working: components["schemas"]["Step"][];
-        };
-        /**
-         * Member
-         * @description A run of steel the frame needs: what it is, how many and how long.
-         */
-        Member: {
-            /** Part */
-            part: string;
-            /** Steel */
-            steel: string;
-            /** Count */
-            count: number;
-            /** Length In */
-            length_in: number;
-            /** Source */
-            source?: string | null;
-        };
-        /**
-         * MixAnalysis
-         * @description A mix worked out: per batch, as cast, dried and fired.
-         */
-        MixAnalysis: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Batch */
-            batch: components["schemas"]["BatchLine"][];
-            /** Dry Mass */
-            dry_mass: string;
-            /** Water */
-            water: string;
-            /** Water Share */
-            water_share: string;
-            /** Foam */
-            foam: string | null;
-            /** Cast Volume */
-            cast_volume: string;
-            /** Wet Density */
-            wet_density: string;
-            /** Quart Weighs */
-            quart_weighs: string;
-            /** Dried Density */
-            dried_density: string;
-            /** Fired Density */
-            fired_density: string;
-            /** Porosity */
-            porosity: string;
-            /** Conductivity */
-            conductivity: string[];
-            /** Service Limit */
-            service_limit: string | null;
-            /** Sets */
-            sets: string;
-            /** Working */
-            working: components["schemas"]["Step"][];
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-            /** Cast Volume M3 */
-            cast_volume_m3: number;
-            /** Dry Mass Kg */
-            dry_mass_kg: number;
-            /** Water Kg */
-            water_kg: number;
-            /** Fired Density Kg M3 */
-            fired_density_kg_m3: number;
-            /** Organic Kg */
-            organic_kg: number;
-            /** Organic Heat J */
-            organic_heat_j: number;
-            /** Cement Kg */
-            cement_kg: number;
-        };
         /**
          * Problem
          * @description One reason a design is not valid, with where it is in the document.
@@ -927,71 +559,6 @@ export interface components {
             loc: (string | number)[];
             /** Msg */
             msg: string;
-        };
-        /** Quantity */
-        Quantity: {
-            /** Material */
-            material: string;
-            /** Name */
-            name: string;
-            /** Kind */
-            kind: string;
-            /** Amount */
-            amount: number;
-            /** Unit */
-            unit: string;
-            /** Detail */
-            detail: string;
-            /** Priced Amount */
-            priced_amount: number;
-        };
-        /** Report */
-        Report: {
-            /** Name */
-            name: string;
-            /** Engine Version */
-            engine_version: string;
-            /** Chamber Volume */
-            chamber_volume: string;
-            frame: components["schemas"]["FrameDesign"];
-            /** Castables */
-            castables: components["schemas"]["CastableReport"][];
-            masonry: components["schemas"]["Masonry"] | null;
-            bom: components["schemas"]["Bom"] | null;
-            /** Findings */
-            findings: components["schemas"]["Finding"][];
-        };
-        /** Requirement */
-        Requirement: {
-            /** Left */
-            left: string;
-            /**
-             * Op
-             * @enum {string}
-             */
-            op: "<=" | "<" | ">=" | ">";
-            /** Right */
-            right: string;
-            /**
-             * Level
-             * @enum {string}
-             */
-            level: "warning" | "error";
-            /** Holds */
-            holds: boolean;
-            /** Margin */
-            margin: string;
-        };
-        /** Segment */
-        Segment: {
-            /** To */
-            to: string;
-            /** Rate */
-            rate: string;
-            /** Hold */
-            hold: string | null;
-            /** Why */
-            why: string;
         };
         /**
          * Simulation
@@ -1014,41 +581,6 @@ export interface components {
             created_at: string;
             /** Finished At */
             finished_at: string | null;
-        };
-        /** Step */
-        Step: {
-            /** Name */
-            name: string;
-            /** Value */
-            value: string;
-            /** Formula */
-            formula?: string | null;
-            /** Inputs */
-            inputs?: {
-                [key: string]: string;
-            };
-            /** Reference */
-            reference?: string | null;
-            /** Note */
-            note?: string | null;
-        };
-        /**
-         * Template
-         * @description A kind of kiln to start a design from.
-         */
-        Template: {
-            /** Id */
-            id: string;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /** Document */
-            document: {
-                [key: string]: unknown;
-            };
-            /** Source */
-            source: string;
         };
         /**
          * V2CheckResponse
@@ -1267,35 +799,6 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
-                };
-            };
-            /** @description The design is not valid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvalidDesign"];
-                };
-            };
-        };
-    };
-    list_templates_api_templates_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Template"][];
                 };
             };
             /** @description The design is not valid */
@@ -1609,37 +1112,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Build"];
-                };
-            };
-            /** @description The design is not valid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvalidDesign"];
-                };
-            };
-        };
-    };
-    build_report_api_builds__key__report_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                key: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Report"];
                 };
             };
             /** @description The design is not valid */

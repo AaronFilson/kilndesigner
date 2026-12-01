@@ -169,3 +169,31 @@ All `v1` heat-physics solvers (`heatloss*`, `simulation`, `target`, `slow`, `fir
   - ~~Remove `kilndesigner.design2.translate` (and `Contract 2` exception)~~ **DONE in C1 (`0` ignored imports)**.
   - ~~Delete `simulation.py`, `target.py`, `slow.py`, `hybrid.py`, `wood.py`~~ **DONE in C1**.
   - ~~Delete `heatloss*`, `fire*`, `gas*`, `electric*` and obsolete tests/notebooks~~ **DONE in C2-B**.
+
+---
+
+## Phase D2 Integration Updates (`v2-cutover-phase-d2`, Pure `schema: 2` Cutover)
+
+Full removal of all legacy `schema: 1` / v1 codepaths, data, examples, dependencies (`build123d`, `typst`, `xlsxwriter`, `pynitefea`, `formulas[excel]`), and UI/API/CLI/MCP v1 surfaces:
+
+### 1. Deleted V1 Footprint
+- **Core (`core/src/kilndesigner/`):** `73` files deleted (`48` top-level v1 Python modules + `v2/statics/blocks.py` + `24` obsolete v1 data/template files); `core/tests/` removed `70` v1 test/golden/fixture files while retaining `expressions.json` for `test_sheet.py`.
+- **Examples & Docs:** `66` v1 example files deleted (`examples/olsen/*` and `13` root `examples/*.yaml`), while all `85` `examples/design2/*.yaml` files and `docs/kilns/olsen/` remain untouched (`git diff --name-only main -- examples/design2 docs/kilns/olsen` is empty).
+- **Lockfile & Packaging (`pyproject.toml`, `core/pyproject.toml`, `uv.lock`):** Removed v1 CAD/spreadsheet/FEA dependencies (`build123d`, `typst`, `xlsxwriter`, `pynitefea`, `formulas[excel]`) and regenerated `uv.lock`.
+- **API Client & Web UI:** Regenerated `packages/api-client/openapi.json` (`20` pure-v2 paths) and `packages/api-client/src/schema.d.ts`, pruned v1 client exports, and deleted `25` v1-only files under `web/src/`.
+
+### 2. Verification Results
+- **Local CI Gate (`scripts/run_local.py gate`):** `5/5 PASS` — `ruff-format` (`0.25s`), `ruff-check` (`0.26s`), `lint-imports` (`0.73s`, `3 kept, 0 broken`), `ci-shards` (`24.93s`), `pyright` (`52.67s`, `0` errors).
+- **Python Test Suites:**
+  - `core-leaf`: `336 passed` (`11.29s`).
+  - `test-design2`: `1010 passed, 1 skipped` (empty expected-bad parameter set, `309.40s`).
+  - `v2-statics` (`-m "not slow"`): `116 passed` (`317.55s`).
+  - `v2-heat` (`-m "not slow"`): `224 passed` (`332.55s`).
+  - `test-surfaces` (`-m "not compose"`): `44 passed, 36 skipped` (local Postgres unavailable; DB integration runs in CI), `2 deselected` (`261.48s`; `api/tests/test_openapi.py` `2 passed`).
+- **Sequential Branch + Statement Coverage:**
+  - Core leaf + thermal + `v2/heat/{constants,rays}` + `v2/statics/{types,rigid,arch,dome}` (`25` files, `2808` stmts, `696` branches): `99%` combined (`19` files at `100%`, `outline.py` `99%`, `v2/statics/arch.py` `99%`, `v2/statics/rigid.py` `99%`, `sheet.py` `98%`, `thermal/surface.py` `98%`, `units.py` `98%`).
+  - CLI (`cli/src/kilndesigner_cli/main.py`) & MCP (`mcp-server/src/kilndesigner_mcp/server.py`): `27 passed`, `100%` (`263` stmts, `64` branches across `4` files).
+- **Web UI (`npm -w web` against regenerated `schema.d.ts`):**
+  - `npm -w web run check`: `0` TypeScript errors.
+  - `npm -w web run coverage`: `4` test files, `56` tests passed (`100%` Stmts, `98.31%` Branch, `100%` Funcs, `100%` Lines).
+  - `npm -w web run build`: clean Vite production bundle (`191` modules transformed).
