@@ -1,0 +1,368 @@
+import { useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+
+import {
+  checkV2Design,
+  fetchV2CatalogItem,
+  useCreateDesign,
+  useLibrary,
+  useStartBuild,
+  useV2Catalog,
+  useV2Design,
+  useV2Geometry,
+  type V2CatalogEntry,
+  type V2CheckResponse,
+} from "../api";
+import { KilnDrawing2D } from "../components/KilnDrawing2D";
+import { LibraryDrawer } from "../components/LibraryDrawer";
+import { ErrorAlert } from "../components/Problems";
+import { V2ReportView } from "../components/V2ReportView";
+import { YamlEditor } from "../components/YamlEditor";
+
+type ReferenceTab = "catalog" | "library";
+type CategoryFilter = "" | V2CatalogEntry["category"];
+
+const STARTER_YAML = "schema: 2\nmode: user\n";
+
+const CATEGORY_LABELS: Record<V2CatalogEntry["category"], string> = {
+  reference: "Reference kilns",
+  template: "Templates",
+  user: "User examples",
+};
+
+function uniqueSorted(values: Iterable<string>): string[] {
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+}
+
+function matchesCatalog(
+  item: V2CatalogEntry,
+  query: string,
+  category: CategoryFilter,
+  fuel: string,
+  roof: string,
+): boolean {
+  if (category && item.category !== category) return false;
+  if (fuel && !item.fuels.includes(fuel)) return false;
+  if (roof && !item.roof_forms.includes(roof)) return false;
+  if (!query) return true;
+  const q = query.toLowerCase();
+  return (
+    item.id.toLowerCase().includes(q) ||
+    item.name.toLowerCase().includes(q) ||
+    item.category.toLowerCase().includes(q) ||
+    (item.target_cone?.toLowerCase().includes(q) ?? false) ||
+    item.fuels.some((f) => f.toLowerCase().includes(q)) ||
+    item.roof_forms.some((r) => r.toLowerCase().includes(q))
+  );
+}
+
+function LibraryPanel() {
+  const lib = useLibrary();
+  if (lib.isPending) return <p className="muted">Loading…</p>;
+  if (lib.isError) return <p className="error">{lib.error.message}</p>;
+  return <LibraryDrawer library={lib.data} />;
+}
+
+/** Browse the design2 kiln catalog and materials/burners library, with live 2D preview and Engine v2 workbench. */
+export function ReferenceBrowser() {
+  const catalog = useV2Catalog();
+  const design = useV2Design();
+  const create = useCreateDesign();
+  const build = useStartBuild();
+  const navigate = useNavigate();
+
+  const [activeTab, setActiveTab] = useState<ReferenceTab>("catalog");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<CategoryFilter>("");
+  const [fuel, setFuel] = useState("");
+  const [roof, setRoof] = useState("");
+
+  const [source, setSource] = useState(STARTER_YAML);
+  const [runFiring, setRunFiring] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
+  const [checkError, setCheckError] = useState<unknown>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<unknown>(null);
+
+  const geometry = useV2Geometry(source);
+
+  const fuels = useMemo(
+    () => uniqueSorted((catalog.data ?? []).flatMap((item) => item.fuels)),
+    [catalog.data],
+  );
+  const roofs = useMemo(
+    () => uniqueSorted((catalog.data ?? []).flatMap((item) => item.roof_forms)),
+    [catalog.data],
+  );
+  const filtered = useMemo(() => {
+    const trimmed = query.trim();
+    return (catalog.data ?? []).filter((item) =>
+      matchesCatalog(item, trimmed, category, fuel, roof),
+    );
+  }, [catalog.data, query, category, fuel, roof]);
+
+  const busy = checking || design.isPending || create.isPending || loadingId !== null;
+  const activeError = checkError ?? design.error ?? create.error ?? loadError;
+
+  const clearTransientState = () => {
+    setCheckError(null);
+    setLoadError(null);
+    create.reset();
+    design.reset();
+  };
+
+  const onCheck = async () => {
+    setChecking(true);
+    clearTransientState();
+    try {
+      const result = await checkV2Design({ source });
+      setCheckResult(result);
+    } catch (err) {
+      setCheckResult(null);
+      setCheckError(err);
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const onAnalyze = () => {
+    clearTransientState();
+    design.mutate(runFiring ? { source, run_firing: true } : { source });
+  };
+
+  const onFork = () => {
+    clearTransientState();
+    create.mutate(
+      { source },
+      {
+        onSuccess: (saved) => {
+          build.mutate(saved.latest.build_key);
+          void navigate({ to: "/designs/$designId", params: { designId: saved.id } });
+        },
+      },
+    );
+  };
+
+  const onSelectItem = async (itemId: string) => {
+    setLoadingId(itemId);
+    setCheckResult(null);
+    clearTransientState();
+    try {
+      const detail = await fetchV2CatalogItem(itemId);
+      setSource(detail.source);
+    } catch (err) {
+      setLoadError(err);
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
+  return (
+    <main className="page">
+      <header className="page-header">
+        <h1>Reference &amp; Library</h1>
+        <span className="muted">ADR 0018 catalog · materials, alloys, burners, and cones</span>
+      </header>
+
+      <div className="tabs" role="tablist" aria-label="Reference sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "catalog"}
+          className={`tab${activeTab === "catalog" ? " active" : ""}`}
+          onClick={() => setActiveTab("catalog")}
+        >
+          Kiln Catalog
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "library"}
+          className={`tab${activeTab === "library" ? " active" : ""}`}
+          onClick={() => setActiveTab("library")}
+        >
+          Materials &amp; Burners Library
+        </button>
+      </div>
+
+      {activeTab === "library" ? (
+        <LibraryPanel />
+      ) : (
+        <div className="split">
+          <section>
+            <div className="catalog-filters">
+              <input
+                type="search"
+                aria-label="Search catalog"
+                placeholder="Search catalog…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <select
+                aria-label="Category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value as CategoryFilter)}
+              >
+                <option value="">All categories</option>
+                <option value="reference">{CATEGORY_LABELS.reference}</option>
+                <option value="template">{CATEGORY_LABELS.template}</option>
+                <option value="user">{CATEGORY_LABELS.user}</option>
+              </select>
+              <select aria-label="Fuel" value={fuel} onChange={(e) => setFuel(e.target.value)}>
+                <option value="">All fuels</option>
+                {fuels.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="Roof form" value={roof} onChange={(e) => setRoof(e.target.value)}>
+                <option value="">All roof forms</option>
+                {roofs.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {catalog.isPending && <p className="muted">Loading…</p>}
+            {catalog.isError && <p className="error">{catalog.error.message}</p>}
+            {catalog.data && filtered.length === 0 && (
+              <p className="muted">No matching catalog entries.</p>
+            )}
+            {filtered.length > 0 && (
+              <ul className="design-list catalog-list">
+                {filtered.map((item) => (
+                  <li key={item.id}>
+                    <div>
+                      <button
+                        type="button"
+                        className="link"
+                        disabled={busy}
+                        onClick={() => void onSelectItem(item.id)}
+                      >
+                        {item.name}
+                      </button>
+                      <div className="catalog-meta">
+                        <span className="pill">{item.category}</span>
+                        {item.target_cone && <span className="pill">cone {item.target_cone}</span>}
+                        {item.fuels.map((f) => (
+                          <span key={f} className="pill">
+                            {f}
+                          </span>
+                        ))}
+                        {item.roof_forms.map((r) => (
+                          <span key={r} className="pill">
+                            {r}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <span>
+                      {loadingId === item.id && <span className="muted">Loading… </span>}
+                      <code>{item.id}</code>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="toolbar" style={{ marginTop: "1rem" }}>
+              <strong>Design YAML (schema: 2)</strong>
+              <label className="v2-toggle">
+                <input
+                  type="checkbox"
+                  checked={runFiring}
+                  disabled={busy}
+                  onChange={(e) => setRunFiring(e.target.checked)}
+                />{" "}
+                Run transient firing
+              </label>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => void onCheck()}
+              >
+                {checking ? "Checking…" : "Check"}
+              </button>
+              <button type="button" disabled={busy} onClick={onAnalyze}>
+                {design.isPending ? "Analyzing…" : "Analyze with Engine v2"}
+              </button>
+              <button type="button" className="secondary" disabled={busy} onClick={onFork}>
+                {create.isPending ? "Forking…" : "Fork into my designs"}
+              </button>
+            </div>
+            <ErrorAlert error={activeError} />
+            <YamlEditor value={source} onChange={setSource} />
+          </section>
+
+          <section>
+            {geometry.data && <KilnDrawing2D preview={geometry.data} />}
+
+            {checkResult && (
+              <div className="report v2-check-summary">
+                <section>
+                  <h3>Check summary</h3>
+                  <dl className="rows">
+                    <div>
+                      <dt>ID</dt>
+                      <dd>{checkResult.id}</dd>
+                    </div>
+                    <div>
+                      <dt>Name</dt>
+                      <dd>{checkResult.name}</dd>
+                    </div>
+                    <div>
+                      <dt>Mode</dt>
+                      <dd>{checkResult.mode}</dd>
+                    </div>
+                    <div>
+                      <dt>Target cone</dt>
+                      <dd>{checkResult.target_cone ?? "None"}</dd>
+                    </div>
+                    <div>
+                      <dt>Chambers</dt>
+                      <dd>{checkResult.chambers.join(", ") || "None"}</dd>
+                    </div>
+                    <div>
+                      <dt>Roofs</dt>
+                      <dd>{checkResult.roofs.join(", ") || "None"}</dd>
+                    </div>
+                    <div>
+                      <dt>Fuels</dt>
+                      <dd>{checkResult.fuels.join(", ") || "None"}</dd>
+                    </div>
+                  </dl>
+                  <h4>Missing</h4>
+                  {checkResult.missing.length === 0 ? (
+                    <p className="muted">None.</p>
+                  ) : (
+                    <ul className="v2-missing">
+                      {checkResult.missing.map((item, i) => (
+                        <li key={`${item.path}-${i}`}>
+                          <code>{item.path}</code> — {item.reason}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {design.data && <V2ReportView report={design.data} />}
+
+            {!geometry.data && !checkResult && !design.data && (
+              <p className="muted">
+                Select a kiln from the catalog or edit ADR 0018 YAML (<code>schema: 2</code>), then
+                run Check or Analyze with Engine v2.
+              </p>
+            )}
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}

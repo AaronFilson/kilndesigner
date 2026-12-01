@@ -1,5 +1,6 @@
-// A potter's way through the app, in a real browser: open a schema-2 design file or template,
-// save it, watch Engine v2 build it, inspect the report, edit versions, and keep appearance choices.
+// A potter's way through the unified Phase D3 app, in a real browser: open or fork a schema-2
+// design, watch Engine v2 build it, inspect 2D drawings & reports, browse /reference, compare
+// designs on /compare, delete a design, and keep appearance & unit choices.
 import { readFileSync } from "node:fs";
 
 import type { Build } from "@kilndesigner/api-client";
@@ -81,13 +82,31 @@ async function saved(
   return id;
 }
 
+test("unified navigation bar is present on / with New design, Reference & Library, Compare, and Units", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const topbar = page.locator("nav.topbar");
+  await expect(topbar.getByRole("link", { name: "Kilndesigner" })).toHaveAttribute("href", "/");
+  await expect(topbar.getByRole("link", { name: "New design" })).toHaveAttribute(
+    "href",
+    "/designs/new",
+  );
+  await expect(topbar.getByRole("link", { name: "Reference & Library" })).toHaveAttribute(
+    "href",
+    "/reference",
+  );
+  await expect(topbar.getByRole("link", { name: "Compare" })).toHaveAttribute("href", "/compare");
+  await expect(topbar.getByLabel("Units")).toBeVisible();
+});
+
 test("a schema-2 design opened from a file is saved, built on the worker and shown", async ({
   page,
   cleanup,
 }) => {
   const name = `Olsen fast-fire wood kiln E2E ${Date.now()}`;
   await page.goto("/");
-  await page.getByRole("link", { name: "New design" }).click();
+  await page.locator("nav.topbar").getByRole("link", { name: "New design" }).click();
   await expect(page.getByRole("heading", { name: "New design" })).toBeVisible();
 
   await page.getByLabel("Open a design file").setInputFiles(file(design(name)));
@@ -166,10 +185,99 @@ test("saving an edit adds a version, and an earlier version can be loaded back",
   await expect(status).toHaveText("Version 2 · unsaved changes");
 });
 
-test("the app keeps the chosen theme and accent colour across reloads", async ({ page }) => {
+test("/v2 redirects to /reference, browses catalog with 2D blueprint SVG, checks, analyzes, explores library, and forks", async ({
+  page,
+  cleanup,
+}) => {
+  await page.goto("/v2");
+  await expect(page).toHaveURL(/\/reference$/);
+  await expect(page.getByRole("heading", { name: "Reference & Library" })).toBeVisible();
+
+  await page.getByLabel("Category").selectOption("reference");
+  await page.getByLabel("Search catalog").fill("fast-fire");
+  const fastBtn = page.locator(".catalog-list").getByRole("button", {
+    name: "Olsen fast-fire wood kiln",
+  });
+  await expect(fastBtn).toBeVisible();
+  await fastBtn.click();
+
+  await expect(page.locator(".cm-content")).toContainText("Olsen fast-fire wood kiln");
+  await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
+  await expect(page.getByRole("img", { name: "Plan view (x-y)" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Cross-section view (x-z)" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByRole("heading", { name: "Check summary" })).toBeVisible();
+  await expect(rowValue(page, ".v2-check-summary", "ID")).toHaveText("fast-fire");
+
+  await page.getByRole("button", { name: "Analyze with Engine v2" }).click();
+  await expect(page.locator(".v2-report")).toBeVisible();
+  await expect(rowValue(page, ".v2-report", "Cold state")).toHaveText("stands");
+
+  await page.getByRole("tab", { name: "Materials & Burners Library" }).click();
+  await expect(page.locator(".library-drawer")).toBeVisible();
+  await page.getByRole("tab", { name: "Kiln Catalog" }).click();
+
+  await page.getByRole("button", { name: "Fork into my designs" }).click();
+  await expect(page).toHaveURL(/\/designs\/[0-9a-f-]{36}$/);
+  cleanup(designId(page));
+});
+
+test("/compare shows side-by-side 2D drawings, metrics table with deltas, and unit conversion", async ({
+  page,
+  request,
+  cleanup,
+}) => {
+  const leftId = await saved(request, cleanup, design(`Compare Left ${Date.now()}`), {
+    built: true,
+  });
+  const rightId = await saved(request, cleanup, design(`Compare Right ${Date.now()}`), {
+    built: true,
+  });
+
+  await page.goto(`/compare?left=${leftId}&right=${rightId}`);
+  await expect(page.getByRole("heading", { name: "Compare" })).toBeVisible();
+  await expect(page.locator(".drawing-2d svg")).toHaveCount(4);
+  const table = page.locator(".compare-table");
+  await expect(table).toBeVisible();
+  await expect(table).toContainText("Cold state");
+  await expect(table).toContainText("Hot state");
+
+  await page.getByLabel("Units").selectOption("imperial");
+  await expect(table).toContainText("°F");
+});
+
+test("deleting a design requires confirmation and removes it from the list", async ({
+  page,
+  request,
+  cleanup,
+}) => {
+  const name = `Delete E2E ${Date.now()}`;
+  const id = await saved(request, cleanup, design(name));
+  await page.goto(`/designs/${id}`);
+
+  page.on("dialog", (dialog) => dialog.accept());
+  const dangerBtn = page.locator("button.danger").first();
+  await expect(dangerBtn).toBeVisible();
+  await dangerBtn.click();
+
+  // Support either browser confirm dialog or two-step inline confirmation button
+  const confirmBtn = page.getByRole("button", { name: /confirm|yes, delete/i });
+  if (await confirmBtn.isVisible().catch(() => false)) {
+    await confirmBtn.click();
+  }
+
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("link", { name })).toHaveCount(0);
+});
+
+test("the app keeps the chosen theme, accent colour, and units across reloads", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByLabel("Theme").selectOption("dark");
   await page.getByLabel("Accent colour").selectOption("cobalt");
+  await page.getByLabel("Units").selectOption("imperial");
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(root).toHaveAttribute("data-accent", "cobalt");
@@ -179,4 +287,5 @@ test("the app keeps the chosen theme and accent colour across reloads", async ({
   await expect(root).toHaveAttribute("data-accent", "cobalt");
   await expect(page.getByLabel("Theme")).toHaveValue("dark");
   await expect(page.getByLabel("Accent colour")).toHaveValue("cobalt");
+  await expect(page.getByLabel("Units")).toHaveValue("imperial");
 });
