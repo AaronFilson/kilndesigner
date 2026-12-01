@@ -60,11 +60,16 @@ def test_check_rejects_an_invalid_design(tmp_path: Path) -> None:
 def test_build_writes_the_report_without_a_model(tmp_path: Path) -> None:
     result = runner.invoke(app, ["build", str(ELECTRIC), "--out", str(tmp_path), "--no-model"])
     assert result.exit_code == 0, result.output
-    assert "Heat loss at top" in result.output
+    assert "Chamber volume:" in result.output
+    assert "Materials:" in result.output
+    assert "Heat loss at top" not in result.output
+    assert "Top temperature" not in result.output
+    assert "Installed power" not in result.output
     report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
-    elements = report["electric"]["elements"]
-    assert elements["count"] >= 1
-    assert elements["groove_rows"] >= 3  # each element may run through several grooves
+    assert report["chamber_volume"]
+    assert report["frame"]["members"]
+    assert report["masonry"]["quantities"]
+    assert report["bom"]["lines"]
 
 
 def test_compare_shows_each_design() -> None:
@@ -75,8 +80,10 @@ def test_compare_shows_each_design() -> None:
     assert result.exit_code == 0, result.output
     assert "pnw-hybrid-crossdraft-budget" in result.output
     assert "pnw-hybrid-crossdraft-castable" in result.output
-    assert "Burner input" in result.output
+    assert "Chamber volume" in result.output
     assert "Materials (priced)" in result.output
+    assert "Errors / warnings" in result.output
+    assert "Burner input" not in result.output
 
 
 def test_compare_keeps_long_cells_apart_and_its_rows_in_one_order() -> None:
@@ -121,20 +128,24 @@ def test_schema_is_json() -> None:
     assert json.loads(result.output)["title"] == "Kiln"
 
 
-def test_compare_shows_a_dash_where_a_design_has_no_such_number() -> None:
+def test_compare_shows_a_dash_where_a_design_has_no_such_number(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    real = design_report
+
+    def without_gas_bom(kiln: Kiln) -> object:
+        report = real(kiln)
+        return report.model_copy(update={"bom": None}) if "Gas" in kiln.name else report
+
+    monkeypatch.setattr(kilndesigner_cli.main, "design_report", without_gas_bom)
     result = runner.invoke(app, ["compare", str(ELECTRIC), str(GAS)])
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines()[0].split() == ["electric-front-loader", "gas-crossdraft"]
     table = _table(result.stdout)
-    electric_power, gas_power = table["Installed power"]
-    assert electric_power.endswith(" kW")
-    assert gas_power == "—"
-    electric_burners, gas_burners = table["Burner input"]
-    assert electric_burners == "—"
-    assert gas_burners.endswith(" BTU/hr")
-    assert table["Propane supply keeps up"][0] == "—"
-    assert "Switch to burners at" not in table  # neither is a hybrid
-    assert set(table) >= {"Chamber volume", "Heat loss at top", "Errors / warnings"}
+    electric_cost, gas_cost = table["Materials (priced)"]
+    assert electric_cost.startswith("$")
+    assert gas_cost == "—"
+    assert set(table) == {"Chamber volume", "Materials (priced)", "Errors / warnings"}
 
 
 def test_compare_refuses_a_design_naming_a_material_the_library_lacks(tmp_path: Path) -> None:
@@ -154,19 +165,23 @@ def test_build_refuses_a_design_naming_an_alloy_the_library_lacks(tmp_path: Path
     assert not out.exists()
 
 
-def test_build_of_a_gas_kiln_shows_no_electric_lines(tmp_path: Path) -> None:
+def test_build_of_a_gas_kiln_shows_no_thermal_lines(tmp_path: Path) -> None:
     result = runner.invoke(
         app, ["build", str(GAS), "--out", str(tmp_path), "--no-model", "--no-plans"]
     )
     assert result.exit_code == 0, result.output
     lines = result.stdout.splitlines()
     assert lines[0] == "Gas cross-draft, cone 10"
-    assert lines[3].startswith("  Heat loss at top: ")
-    assert lines[4].startswith("  Materials:        $")  # straight on from the heat loss
+    assert lines[1].startswith("  Chamber volume:   ")
+    assert lines[2].startswith("  Materials:        $")
+    assert "Heat loss at top" not in result.stdout
+    assert "Top temperature" not in result.stdout
     assert "Installed power" not in result.stdout
     # No model, plans or drawings; the workbook of the warnings' sheets
     assert lines[-1] == f"Wrote {tmp_path / 'report.json'}, {tmp_path / 'checks.xlsx'}"
-    assert json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))["electric"] is None
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert report["name"] == "Gas cross-draft, cone 10"
+    assert report["bom"]["lines"]
 
 
 def test_build_exits_1_when_the_design_has_errors(tmp_path: Path) -> None:
@@ -178,7 +193,7 @@ def test_build_exits_1_when_the_design_has_errors(tmp_path: Path) -> None:
         app, ["build", str(design), "--out", str(out), "--no-model", "--no-plans"]
     )
     assert result.exit_code == 1
-    assert "  Installed power:  " in result.stdout
+    assert "Installed power" not in result.stdout
     assert "Elements:" not in result.stdout
     assert "  [E1 error] No standard wire gauge gives elements that fit" in result.stdout
     assert (out / "report.json").is_file()  # the report is still written, to see why
@@ -204,13 +219,16 @@ def test_without_a_bill_of_materials_no_materials_line_is_shown() -> None:
     # The engine always plans the masonry today, so a report without a bill is made by hand.
     report = design_report(load_design(ELECTRIC))
     assert report.bom is not None
-    assert report.electric is not None
     without = report.model_copy(update={"bom": None})
     assert "  Materials:        $" in summary(report)
     assert "Materials:" not in summary(without)
     assert "Materials (priced)" in comparison_rows(report)
     assert "Materials (priced)" not in comparison_rows(without)
-    assert comparison_rows(without)["Installed power"] == report.electric.installed_power
+    assert comparison_rows(without)["Chamber volume"] == report.chamber_volume
+    assert (
+        comparison_rows(without)["Errors / warnings"]
+        == comparison_rows(report)["Errors / warnings"]
+    )
 
 
 def test_importing_the_cli_switches_the_console_to_utf8(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -199,7 +199,7 @@ def validate_design(design: str) -> dict[str, Any]:
 
 @mcp.tool(annotations=READ_ONLY)
 def build_design(design: str) -> dict[str, Any]:
-    """Calculate a design: chamber volume, heat loss, elements or burners, the frame, the masonry,
+    """Calculate a design: chamber volume, the frame, the castables, the masonry,
     the bill of materials and the findings, each with its working. No files are written."""
     kiln = _parse(design)
     try:
@@ -477,17 +477,9 @@ def _design_text(ref: str) -> tuple[str, str]:
     return "", ref
 
 
-def _steps(steps: list[Step]) -> list[dict[str, Any]]:
-    return [s.model_dump(mode="json", exclude_none=True) for s in steps]
-
-
 def _compared(report: Report) -> dict[str, Any]:
     """The working behind each headline row: the report's own steps, not new ones."""
-    working: dict[str, Any] = {"Heat loss at top": _steps(report.heat_loss.working)}
-    if report.electric is not None:
-        working["Installed power"] = _steps(report.electric.working)
-    if report.gas is not None:
-        working["Burner input"] = _steps(report.gas.working)
+    working: dict[str, Any] = {}
     if report.bom is not None:
         working["Materials (priced)"] = report.bom.model_dump(
             mode="json", exclude={"findings"}, exclude_none=True
@@ -497,10 +489,9 @@ def _compared(report: Report) -> dict[str, Any]:
 
 @mcp.tool(annotations=READ_ONLY)
 def compare_designs(designs: list[str]) -> dict[str, Any]:
-    """Build two or more designs and set them side by side: chamber volume, heat loss, the hottest
-    outside face, installed power or burner input, priced materials and the findings, each row
-    with the engine's working. Each design is its YAML, 'template:<id>' or 'example:<name>'. The
-    stacking volume is not estimated: the chamber volume is compared."""
+    """Build two or more designs and set them side by side: chamber volume, priced materials and
+    the findings, each row with the engine's working. Each design is its YAML, 'template:<id>' or
+    'example:<name>'. The stacking volume is not estimated: the chamber volume is compared."""
     if len(designs) < 2:
         raise ToolError("Give two or more designs to compare.")
     out: list[dict[str, Any]] = []

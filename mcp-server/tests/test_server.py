@@ -114,10 +114,11 @@ def test_validate_refuses_with_the_reason() -> None:
 def test_build_carries_the_working() -> None:
     design = (EXAMPLES / "electric-front-loader.yaml").read_text(encoding="utf-8")
     report = ok("build_design", {"design": design})
-    steps = report["heat_loss"]["working"]
+    steps = report["frame"]["working"]
     assert steps
     assert {"name", "value"} <= steps[0].keys()
-    assert report["electric"]["installed_power"]
+    assert report["masonry"]["working"]
+    assert report["bom"]["lines"]
     is_error, text = call("build_design", {"design": "name: [unclosed"})
     assert is_error
     assert "YAML" in text
@@ -229,22 +230,16 @@ def read_fails(uri: str) -> str:
 def test_compare_two_designs_with_the_working() -> None:
     gas = (EXAMPLES / "gas-crossdraft.yaml").read_text(encoding="utf-8")
     result = ok("compare_designs", {"designs": ["example:electric-front-loader", gas]})
-    assert result["rows"][0] == "Chamber volume"
+    assert result["rows"] == ["Chamber volume", "Materials (priced)", "Errors / warnings"]
     assert len(result["table"]["Chamber volume"]) == 2
-    assert result["table"]["Installed power"][1] is None
     electric, burners = result["designs"]
     assert electric["design"] == "electric-front-loader"
-    assert electric["working"]["Heat loss at top"]
-    assert electric["working"]["Installed power"]
-    assert burners["working"]["Burner input"]
+    assert "lines" in electric["working"]["Materials (priced)"]
     assert "lines" in burners["working"]["Materials (priced)"]
+    for retired in ("Heat loss at top", "Installed power", "Burner input"):
+        assert retired not in electric["working"]
+        assert retired not in burners["working"]
     assert "firing" not in electric
-    hybrid = ok(
-        "compare_designs",
-        {"designs": ["example:pnw-hybrid-crossdraft", "template:gas-crossdraft"]},
-    )["designs"][0]
-    assert hybrid["working"]["Installed power"]
-    assert hybrid["working"]["Burner input"]
 
 
 def test_compare_refusals(monkeypatch: pytest.MonkeyPatch) -> None:
