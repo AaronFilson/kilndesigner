@@ -30,8 +30,6 @@ from kilndesigner.designfile import dump_design, parse_design
 from kilndesigner.library import UnknownEntryError, alloys, material, materials
 from kilndesigner.report import ENGINE_VERSION, Report, design_report
 from kilndesigner.shape import chamber_shape
-from kilndesigner.simulation import SimulationError
-from kilndesigner.simulation import simulate as simulate_firing_run
 from kilndesigner.templates import Template, templates
 from kilndesigner.units import UnitError, parse_quantity, si
 from kilndesigner.v2 import KilnSpec, design_spec, from_design
@@ -41,7 +39,7 @@ Fuel = Literal["electric", "gas", "hybrid", "wood", "coal", "oil"]
 
 INSTRUCTIONS = """\
 Kilndesigner designs kilns from a design file (YAML) and works out the heat loss, elements or
-burners, the frame, the masonry, the bill of materials and a simulated firing. Every number comes
+burners, the frame, the masonry and the bill of materials. Every number comes
 with its working: the formula, the inputs and the published source. Quote the working and the
 findings when you answer, and say where a number comes from.
 
@@ -60,7 +58,7 @@ templates, list_design2_examples and get_design2_example for reference examples,
 to check a design (resolving follows: inheritance), and analyze_design2 (with optional
 run_firing=True and firing_limit_s) to compute SI statics, heat, and transient firing."""
 
-RESULT_ERRORS = (UnknownEntryError, CastableError, SimulationError, UnitError, ValueError)
+RESULT_ERRORS = (UnknownEntryError, CastableError, UnitError, ValueError)
 
 mcp = MCPServer(
     "kilndesigner",
@@ -356,20 +354,6 @@ def analyze_design2(
     return design_spec(spec, run_firing=run_firing, firing_limit_s=firing_limit_s).to_dict()
 
 
-@mcp.tool(annotations=READ_ONLY)
-def simulate_firing(design: str, switch_over: str | None = None) -> dict[str, Any]:
-    """Simulate a firing along the design's schedule: the time, whether the heat keeps up, the
-    energy, fuel and cost, with the working. A hybrid's hand-over to the burners may be given,
-    for example '1650 degF'. The temperatures through time are left out."""
-    kiln = _parse(design)
-    try:
-        switch_c = si(parse_quantity(switch_over, "[temperature]"), "degC") if switch_over else None
-        run = simulate_firing_run(kiln, switch_over_c=switch_c)
-    except RESULT_ERRORS as e:
-        raise ToolError(str(e)) from e
-    return run.result.model_dump(mode="json", exclude={"points", "faces"}, exclude_none=True)
-
-
 def _squashed(text: str) -> str:
     """Lower case, letters and digits only: 'Cross-draft' and 'crossdraft' are the same kind."""
     return "".join(c for c in text.lower() if c.isalnum())
@@ -504,8 +488,6 @@ def _compared(report: Report) -> dict[str, Any]:
         working["Installed power"] = _steps(report.electric.working)
     if report.gas is not None:
         working["Burner input"] = _steps(report.gas.working)
-    if report.hybrid is not None:
-        working["Switch to burners at"] = _steps(report.hybrid.working)
     if report.bom is not None:
         working["Materials (priced)"] = report.bom.model_dump(
             mode="json", exclude={"findings"}, exclude_none=True
@@ -513,30 +495,11 @@ def _compared(report: Report) -> dict[str, Any]:
     return working
 
 
-FIRING_FIELDS = {
-    "heat",
-    "duration",
-    "duration_h",
-    "completed",
-    "held",
-    "energy_kwh",
-    "electricity_kwh",
-    "fuel_kwh",
-    "propane_gallons",
-    "natural_gas_therms",
-    "cost",
-    "cost_usd",
-    "working",
-    "findings",
-}
-
-
 @mcp.tool(annotations=READ_ONLY)
-def compare_designs(designs: list[str], simulate: bool = False) -> dict[str, Any]:
+def compare_designs(designs: list[str]) -> dict[str, Any]:
     """Build two or more designs and set them side by side: chamber volume, heat loss, the hottest
     outside face, installed power or burner input, priced materials and the findings, each row
-    with the engine's working. Each design is its YAML, 'template:<id>' or 'example:<name>'. With
-    simulate, each design's firing is simulated too: time, energy, fuel and cost per firing. The
+    with the engine's working. Each design is its YAML, 'template:<id>' or 'example:<name>'. The
     stacking volume is not estimated: the chamber volume is compared."""
     if len(designs) < 2:
         raise ToolError("Give two or more designs to compare.")
@@ -557,15 +520,6 @@ def compare_designs(designs: list[str], simulate: bool = False) -> dict[str, Any
             "working": _compared(report),
             "findings": [f.model_dump(mode="json", exclude_none=True) for f in report.findings],
         }
-        if simulate:
-            try:
-                run = simulate_firing_run(kiln)
-            except RESULT_ERRORS as e:
-                entry["firing"] = {"refused": str(e)}
-            else:
-                entry["firing"] = run.result.model_dump(
-                    mode="json", include=FIRING_FIELDS, exclude_none=True
-                )
         out.append(entry)
     rows = [label for label in COMPARED if any(label in d["rows"] for d in out)]
     return {
@@ -707,8 +661,8 @@ Design a kiln for this brief, with the kilndesigner tools:
    every error and warning, quoting the working and its references. Fix errors in the design and
    build again; don't work around a refusal, pass its reason on.
 5. If there is more than one way to meet the brief (another kind, a thicker wall, another fuel),
-   call compare_designs on them (simulate=true for the firing time, energy and cost) and set out
-   the trade-offs, number by number, with where each number comes from.
+   call compare_designs on them and set out the trade-offs, number by number, with where each
+   number comes from.
 6. Unpriced lines in the bill of materials are not free; say which they are."""
 
 
