@@ -1,16 +1,13 @@
 """v2 statics: domes of revolution as rigid rings with hoop compression (dome.py), against
-published least thicknesses (domes-over-doors.md §D1; engine-v2-negative-cases.md N2) and the
-round reference kilns."""
+published least thicknesses (domes-over-doors.md §D1; engine-v2-negative-cases.md N2) and pure
+``KilnSpec`` round kilns (``from_spec.py``)."""
 
 import math
-from pathlib import Path
+from dataclasses import replace
 
 import pytest
 
-from kilndesigner.designfile import load_design
-from kilndesigner.model import Dome
-from kilndesigner.units import Q_
-from kilndesigner.v2.errors import NotModelledError
+from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR, Band, LayerSpec, load_spec
 from kilndesigner.v2.statics.dome import (
     DomeShell,
     least_thickness,
@@ -20,17 +17,12 @@ from kilndesigner.v2.statics.dome import (
     stand_ins,
     stands,
 )
-from kilndesigner.v2.statics.dome_kiln import kiln_dome, kiln_not_modelled
-from kilndesigner.v2.statics.kiln import statics
+from kilndesigner.v2.statics.from_spec import statics_from_spec
 from kilndesigner.v2.statics.rigid import Status, assemble, force_on, solve
 from kilndesigner.v2.statics.sources import PSI
+from kilndesigner.v2.statics.types import ON_STAND_IN
 
-ROOT = Path(__file__).resolve().parents[3]
 IN = 0.0254
-
-
-def olsen(name: str):
-    return load_design(ROOT / "examples" / "olsen" / f"{name}.yaml")
 
 
 def test_a_hemisphere_needs_four_per_cent() -> None:
@@ -90,29 +82,50 @@ def test_shells_need_their_sizes() -> None:
 
 
 def test_the_round_kilns_domes_stand() -> None:
-    """singh-coal (84 in across, 24 in rise, 9 in on a 13½ in wall, no band, pp.133–135) and the
-    Breda bottle kiln (180 in, 45 in rise assumed, 24 in wall, p.167) stand cold and hot, with
-    hoops and as lunes; the box and curved-plan domes are refused with their reason."""
-    for name in ("singh-coal", "breda-bottle"):
-        for state in ("cold", "hot"):
-            r = kiln_dome(olsen(name), state)
-            assert r.stands
-            assert r.stands_as_lunes
-            assert r.thrust > 0
-            assert r.steps[0].name == "The dome as rings of revolution"
-    assert "sail dome" in str(kiln_not_modelled(olsen("miravet")))
-    assert "not a dome" in str(kiln_not_modelled(olsen("fast-fire")))
-    assert kiln_not_modelled(olsen("singh-coal")) is None
-    with pytest.raises(NotModelledError, match="sail dome"):
-        kiln_dome(olsen("conrad-teardrop"))
-    sc = olsen("singh-coal")
-    mixed = sc.model_copy(update={"lining": sc.lining.model_copy(
-        update={"walls": [*sc.lining.walls, *olsen("fast-fire").lining.walls]})})  # fmt: skip
-    assert "several materials" in str(kiln_not_modelled(mixed))
-    r = statics(mixed)
-    assert r.kind == "dome"
-    assert r.all_stand is None
-    assert "several materials" in str(r.missing)
+    """singh-coal (84 in across, 24 in rise, 13½–14 in wall, pp.133–135) stands cold and hot as a
+    dome of revolution; breda-bottle refuses honestly where its dome brick and thickness aren't
+    given (ADR 0018); mixed-material round walls and unknown roofs are refused with their reason."""
+    sc = load_spec(DEFAULT_DESIGN2_DIR / "singh-coal.yaml")
+    r = statics_from_spec(sc)
+    assert "dome" in r.kind
+    assert r.all_stand is True
+    assert r.stands == {"cold": True, "hot": True}
+    assert r.missing is None
+    assert r.numbers["springing push, cold"] > 0
+    assert r.numbers["springing push, hot"] > 0
+    assert r.steps[0].name == "Dome of revolution (cold)"
+
+    bb = load_spec(DEFAULT_DESIGN2_DIR / "breda-bottle.yaml")
+    r_bb = statics_from_spec(bb)
+    assert "dome" in r_bb.kind
+    assert r_bb.all_stand is None
+    assert r_bb.stands == {"cold": None, "hot": None}
+    assert "not mapped" in str(r_bb.missing)
+    r_bb_mapped = statics_from_spec(
+        bb, material_map={"dome.lining.0": "firebrick-medium-duty-smithfield"}
+    )
+    assert r_bb_mapped.all_stand is None
+    assert "thickness" in str(r_bb_mapped.missing)
+
+    ch = sc.chambers[0]
+    wall = ch.walls[0]
+    mixed_wall = replace(
+        wall,
+        layers=(
+            replace(wall.layers[0], thickness=Band(13.5 * IN, 13.5 * IN, 13.5 * IN)),
+            LayerSpec("ifb-k23", "ifb-k23", None, Band(4.5 * IN, 4.5 * IN, 4.5 * IN), None, None),
+        ),
+    )
+    mixed = replace(sc, chambers=(replace(ch, walls=(mixed_wall,)),))
+    r_mixed = statics_from_spec(mixed)
+    assert r_mixed.kind == "dome"
+    assert r_mixed.all_stand is None
+    assert "several materials" in str(r_mixed.missing)
+
+    r_unknown = statics_from_spec(replace(sc, roofs=(replace(sc.roofs[0], form=None),)))
+    assert r_unknown.kind == "unknown roof"
+    assert r_unknown.all_stand is None
+    assert r_unknown.missing is not None
 
 
 def test_hot_crushing_at_the_domes_joints() -> None:
@@ -146,24 +159,55 @@ def test_a_hot_dome_verdict_resting_on_the_stand_ins_alone_isnt_given() -> None:
     stands cold; hot, with the 25 psi C16 stand-in there is no admissible state, with compression
     unlimited one; the stand-in being a lower bound on the brick's hot strength, the hot verdict
     isn't given."""
-    sc = olsen("singh-coal")
-    roof = sc.roof
-    assert isinstance(roof, Dome)
+    sc = load_spec(DEFAULT_DESIGN2_DIR / "singh-coal.yaml")
     dense = "firebrick-medium-duty-smithfield"
-    big = sc.model_copy(update={
-        "chamber": sc.chamber.model_copy(update={"width": Q_(50, "ft"), "depth": Q_(50, "ft")}),
-        "roof": roof.model_copy(update={"rise": Q_(299, "inch")}),
-        "lining": sc.lining.model_copy(update={
-            "roof": [sc.lining.for_face("roof")[0].model_copy(
-                update={"material": dense, "thickness": Q_(18, "inch")})],
-            "walls": [sc.lining.walls[0].model_copy(
-                update={"material": dense, "thickness": Q_(36, "inch")})],
-        }),
-    })  # fmt: skip
-    hot = kiln_dome(big, "hot")
-    assert not hot.stands
-    assert hot.on_stand_in
-    assert "no verdict: the brick's hot crushing strength" in str(hot.steps[1].note)
-    r = statics(big)
+    ch = sc.chambers[0]
+    rf = sc.roofs[0]
+    wall = ch.walls[0]
+    big = replace(
+        sc,
+        chambers=(
+            replace(
+                ch,
+                diameter=Band(50 * 12 * IN, 50 * 12 * IN, 50 * 12 * IN),
+                walls=(
+                    replace(
+                        wall,
+                        layers=(
+                            replace(
+                                wall.layers[0],
+                                material=dense,
+                                library=dense,
+                                thickness=Band(36 * IN, 36 * IN, 36 * IN),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        ),
+        roofs=(
+            replace(
+                rf,
+                rise=Band(299 * IN, 299 * IN, 299 * IN),
+                linings=(
+                    replace(
+                        rf.linings[0],
+                        layers=(
+                            replace(
+                                rf.linings[0].layers[0],
+                                material=dense,
+                                library=dense,
+                                thickness=Band(18 * IN, 18 * IN, 18 * IN),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        ),
+    )
+    r = statics_from_spec(big)
+    assert r.kind == "dome of revolution"
     assert r.stands == {"cold": True, "hot": None}
+    assert r.all_stand is None
+    assert r.missing == ON_STAND_IN
     assert "hot crushing strength" in str(r.missing)
