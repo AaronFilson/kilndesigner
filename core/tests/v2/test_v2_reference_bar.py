@@ -58,6 +58,9 @@ EXPECTED_DRAFT_PATH_PASS: frozenset[str] = frozenset(
         "miravet",
         "moveros-umbrella",
         "ninodaguia",
+        "olsen-kit-16",
+        "olsen-kit-50",
+        "olsen-kit-100",
         "singh-coal",
         "singh-lowfire",
     }

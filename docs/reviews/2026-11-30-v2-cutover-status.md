@@ -103,6 +103,22 @@ Legacy `v1` heat physics (`heatloss`, `simulation`, `target`, `slow`, `fire`, `h
   - Python branch+statement coverage across all 19 `v2/heat/*.py` modules + `v2/{report,errors,sources}.py` (21-file sequential run, **`321 passed`**): **`100%`** on `errors.py`, `heat/__init__.py`, `air.py`, `bands.py`, `burners.py`, `constants.py`, `draft.py`, `firing.py`, `gas.py`, `gasrad.py`, `ground.py`, `partial_lid.py`, `series.py`, `setting.py`, `heat/sources.py`, `stacked.py`, `target.py`, `walls.py`, `report.py`, and `sources.py`; **`99%`** on `from_spec.py`, `rays.py`, and `zone.py` — **`99%` combined** (`6,009` stmts, `1,910` branches).
   - Local CI gate (`scripts/run_local.py gate`): **`ruff-check`, `ruff-format`, `lint-imports` (`3 kept, 0 broken`), `ci-shards`, `pyright`**.
 
+### Phase D1 Integration Updates (`v2-cutover-phase-d1`, Reference-Basis Audit & Zero-False-Failure Validation Bar)
+- **Reference-only basis & pure-`KilnSpec` burners (`core/tests/v2/test_reference_basis_audit.py`, `v2/heat/burners.py`):**
+  - Replaced legacy `design_input(kiln)` duck-type in `v2/heat/burners.py` with pure-`KilnSpec` `burners_input_from_spec(spec, *, fuel_kind=None, pressure_pa=None)`.
+  - Updated `core/tests/v2/{reference_kilns,design_kilns}.yaml` and `test_reference_kilns.py` from legacy `examples/olsen/` onto `examples/design2/`, with AST/reference audits proving all `52` built reference kilns in `examples/design2/` pass `design2.reference_problems`, `audit.relation_problems_`, and `audit.page_problems`, with zero `v1` `model`/`designfile`/`examples/olsen` imports or kiln-ID calibration branches in `kilndesigner.v2` (`0` edits to `examples/design2/*.yaml`).
+- **`v2` adapter completeness & sail-dome composite wall support (`v2/report.py`, `v2/heat/from_spec.py`, `v2/statics/from_spec.py`):**
+  - `v2/report.py::heat_report_from_spec`: catches `NotModelledError` from unbounded `firing.time` bands (e.g. `kato-coal`, `template-coal`) into `MissingField(path="heat.firing_time")` instead of dropping the `V2HeatReport`.
+  - `v2/heat/from_spec.py`: supports `total_area`-only openings in `_opening_dims` (`draft-path-spec` **`12 -> 15/52`**, unblocking `olsen-kit-16/50/100`), brings `geometry_summary_from_spec` to parity with `v2/heat/setting.py` (`_default_ware_chamber`, `plan == "outline"`, `rf.stations`, crossing vaults for `church-skaelskor`, `la-borne`, `kannofen`, `fujiwara-bizen`), adds opt-in dual-fuel selection in `fuel_from_spec`, and wires `v2/heat/burners` curves into `rated_fuel_from_spec`.
+  - `v2/statics/from_spec.py::_sail_domes`: supports multi-material composite walls under sail domes (`example-dome-castable-kiln` and `template-dome-castable` stand cold + hot).
+- **Zero-false-failure validation & live transient bridge (`scripts/sweep_v2_adapters.py`, `test_v2_reference_bar.py`):**
+  - Cached `load_spec` once per kiln in `scripts/sweep_v2_adapters.py`, distinguished `FAIL` (`all_stand is False`) from `REFUSED`, and asserted **`0` false statics failures** across all `52` reference specs (`strict`, `BENCH_MATERIAL_MAP`, and `lo`/`point`/`hi` corners) and all `33` user examples/templates, alongside live transient firing + `hot_profiles` hot statics on `olsen-crossdraft-36`.
+- **Verified metrics:**
+  - `scripts/sweep_v2_adapters.py --benchmark-assumptions -j 4`: exited `0` in `71.33s` (`[spec] 52/52`, `[statics-spec] 8/52 FAIL=0`, `[setting-spec] 32/52 FAIL=0`, `[draft-path-spec] 15/52 FAIL=0`, `[statics-spec-bench] 11/52 FAIL=0`, `[heat-spec-bench] 1/52 FAIL=0`, **`0` errors**).
+  - CI shards: `v2-statics -m "not slow"` **`125 passed`** (`166.15s`); `v2-heat -m "not slow"` **`224 passed`** (`190.32s`); `.github/workflows/ci.yml` updated for zero shard overlaps.
+  - Merged sequential slow + reference-bar + negative + audit run (`91 passed` in `745.05s`) with branch+statement coverage: **`100%`** on `v2/heat/burners.py` (`144` stmts, `44` branches) and `v2/report.py` (`236` stmts, `30` branches); **`99%`** on `v2/heat/from_spec.py` (`2,111` stmts, `994` branches) and `v2/statics/from_spec.py` (`1,985` stmts, `866` branches) — **`99%` combined** (`4,476` stmts, `1,934` branches).
+  - Local CI gate (`scripts/run_local.py gate`): **`5/5 PASS`** (`ruff-format`, `ruff-check`, `lint-imports` `3 kept, 0 broken`, `ci-shards` `4626/4626`, `pyright`, `70.67s`).
+
 ---
 
 ## What Has Already Cut Over (Waves 1–3)
