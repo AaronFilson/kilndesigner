@@ -1948,7 +1948,6 @@
       }
     ]
   },
-  "hybrid": null,
   "masonry": {
     "cut_list": [
       {
@@ -2165,6 +2164,5 @@
       }
     ]
   },
-  "name": "Olsen's two-chamber wood kiln",
-  "target": null
+  "name": "Olsen's two-chamber wood kiln"
 }

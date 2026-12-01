@@ -2057,7 +2057,6 @@
       }
     ]
   },
-  "hybrid": null,
   "masonry": {
     "cut_list": [
       {
@@ -2264,6 +2263,5 @@
       }
     ]
   },
-  "name": "Gas cross-draft, cone 10",
-  "target": null
+  "name": "Gas cross-draft, cone 10"
 }
