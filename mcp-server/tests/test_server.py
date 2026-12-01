@@ -57,7 +57,6 @@ def test_lists_the_tools_all_read_only() -> None:
         "get_example",
         "validate_design",
         "build_design",
-        "simulate_firing",
         "start_design",
         "compare_designs",
         "list_design2_examples",
@@ -136,18 +135,6 @@ def test_build_refuses_what_the_engine_refuses(monkeypatch: pytest.MonkeyPatch) 
     assert "outside the checked range" in text
     start = {"fuel": "gas", "cone": "10", "stacking_volume": "12 ft**3", "budget_usd": 3000}
     assert call("start_design", start)[0]
-
-
-@pytest.mark.slow
-def test_simulate_a_firing() -> None:
-    design = (EXAMPLES / "electric-front-loader.yaml").read_text(encoding="utf-8")
-    result = ok("simulate_firing", {"design": design})
-    assert result["working"]
-    assert "points" not in result
-    assert result["duration_h"] > 0
-    is_error, text = call("simulate_firing", {"design": design, "switch_over": "12 in"})
-    assert is_error
-    assert "temperature" in text
 
 
 def test_start_a_cone_10_gas_kiln_for_12_cubic_feet_under_3000() -> None:
@@ -256,7 +243,8 @@ def test_compare_two_designs_with_the_working() -> None:
         "compare_designs",
         {"designs": ["example:pnw-hybrid-crossdraft", "template:gas-crossdraft"]},
     )["designs"][0]
-    assert hybrid["working"]["Switch to burners at"]
+    assert hybrid["working"]["Installed power"]
+    assert hybrid["working"]["Burner input"]
 
 
 def test_compare_refusals(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -275,29 +263,23 @@ def test_compare_refusals(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "outside the checked range" in text
 
 
-def test_compare_with_a_firing_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refuse(_: object) -> None:
-        raise ValueError("not simulated here")
+def test_without_bom_omits_budget_and_materials_working(monkeypatch: pytest.MonkeyPatch) -> None:
+    real = server.design_report
 
-    monkeypatch.setattr(server, "simulate_firing_run", refuse)
-    result = ok(
-        "compare_designs",
-        {"designs": ["template:gas-crossdraft", "example:electric-front-loader"], "simulate": True},
+    def without_bom(kiln: Any) -> Any:
+        return real(kiln).model_copy(update={"bom": None})
+
+    monkeypatch.setattr(server, "design_report", without_bom)
+    started = ok(
+        "start_design",
+        {"fuel": "gas", "cone": "10", "stacking_volume": "12 ft**3", "budget_usd": 3000},
     )
-    assert result["designs"][0]["firing"] == {"refused": "not simulated here"}
-
-
-@pytest.mark.slow
-def test_compare_with_the_firings() -> None:
-    result = ok(
+    assert "within_budget" not in started
+    compared = ok(
         "compare_designs",
-        {"designs": ["example:electric-front-loader", "example:round-electric"], "simulate": True},
+        {"designs": ["template:gas-crossdraft", "example:electric-front-loader"]},
     )
-    firing = result["designs"][0]["firing"]
-    assert firing["duration_h"] > 0
-    assert firing["energy_kwh"] > 0
-    assert firing["working"]
-    assert "points" not in firing
+    assert "Materials (priced)" not in compared["designs"][0]["working"]
 
 
 def test_lists_the_resources_and_prompts() -> None:

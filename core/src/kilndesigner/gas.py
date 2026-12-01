@@ -25,13 +25,10 @@ Data: data/gas.yaml, from docs/research/combustion-and-masonry.md and kiln-refer
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
-from functools import cache
-from importlib import resources
+from dataclasses import dataclass
 from typing import Any, Literal
 
 import numpy as np
-import yaml
 
 from kilndesigner.combustion import (
     OXIDATION_O2,
@@ -94,6 +91,12 @@ from kilndesigner.sizing import (
 from kilndesigner.sizing import (
     SupplyCase as SupplyCase,
 )
+from kilndesigner.sizing import (
+    gas_data as gas_data,
+)
+from kilndesigner.sizing import (
+    named_model as named_model,
+)
 from kilndesigner.units import Q_, Quantity, si
 from kilndesigner.working import Finding, Step, show
 
@@ -128,13 +131,6 @@ WALL_WORDS = {
     "ceramic_fibre": "6 in ceramic fibre",
 }
 FUEL_WORDS = {"propane": "propane", "natural_gas": "natural gas"}
-
-
-@cache
-def gas_data() -> dict[str, Any]:
-    text = resources.files("kilndesigner.data").joinpath("gas.yaml").read_text(encoding="utf-8")
-    data: dict[str, Any] = yaml.safe_load(text)
-    return data
 
 
 def wall_class(kiln: Kiln) -> WallClass:
@@ -273,14 +269,6 @@ class Supplying:
     max_psi: float
     line: bool
     altitude: float
-
-
-def named_model(kind: Literal["venturi", "power"], named: str) -> str | None:
-    """The library's name for the burner a design names: 'MR100' or 'Ward MB400' will do."""
-    for name in gas_data()[f"{kind}_burners"]["models"]:
-        if (name if kind == "venturi" else f"Ward {name}").endswith(named):
-            return str(name)
-    return None
 
 
 def _each_at(
@@ -957,16 +945,9 @@ def _draft_lines(
 def design_gas(
     kiln: Kiln,
     loss_watts: float | None = None,
-    input_btu_hr: float | None = None,
-    *,
-    elements_on_top_w: float | None = None,
 ) -> GasDesign:
     """The burners, supply, flue and chimney of a gas kiln. With ``loss_watts``, the kiln's steady
-    heat loss at its top temperature, the burners are also checked against it. ``input_btu_hr``
-    replaces the rule-of-thumb input: the one the target-time solver found.
-    ``elements_on_top_w`` is a hybrid's element power when the elements stay on to the top (the
-    solver's firing): the top check counts it with the burners'. Without it a hybrid's burners are
-    checked alone, as the elements hand over below the top."""
+    heat loss at its top temperature, the burners are also checked against it."""
     gas = kiln.heat.gas
     if gas is None:
         raise ValueError("the kiln has no gas heat")
@@ -1063,23 +1044,7 @@ def design_gas(
             inputs={"firing speed": gas.firing_speed},
         ),
     ]
-    if input_btu_hr is not None:
-        demand = input_btu_hr
-        need = replace(
-            need,
-            btu_per_ft3_hr=demand / volume_ft3,
-            what="the input the firing simulation found for the target firing time",
-            source="the firing simulation (simulation.py, ADR 0015)",
-        )
-        working.append(
-            Step(
-                name="Burner input for the target firing time",
-                value=f"{demand:,.0f} BTU/hr ({demand / volume_ft3:,.0f} BTU/ft³/hr)",
-                note="Found with the firing simulation, in place of the rule of thumb above.",
-                reference="simulation.py (ADR 0015); target.py",
-            )
-        )
-    if kiln.heat.electric is not None and elements_on_top_w is None:
+    if kiln.heat.electric is not None:
         findings.append(
             Finding(
                 level="info",
@@ -1183,29 +1148,17 @@ def design_gas(
         )
         sheet = holds_top(
             loss_watts, top, eta, f"{COMBUSTION_SOURCE}: {fuel}, {air}", burning.count,
-            burning.each, burning.source, temp_unit, elements_on_top_w,
+            burning.each, burning.source, temp_unit,
         )  # fmt: skip
         sheet.agrees("P", Q_(draw, "BTU/hr"))
         check = sheet.check()
         kept = eta * draw
         lost = si(Q_(loss_watts, "W"), "BTU/hr")
-        elements = (
-            si(Q_(elements_on_top_w, "W"), "BTU/hr") if elements_on_top_w is not None else None
-        )
         working.append(
             Step(
-                name="Burners against the heat lost at the top"
-                if elements is None
-                else "Burners and elements against the heat lost at the top",
-                value=(
-                    f"{kept:,.0f} BTU/hr kept against {lost:,.0f} BTU/hr lost"
-                    if elements is None
-                    else f"{kept:,.0f} + {elements:,.0f} BTU/hr kept against {lost:,.0f} BTU/hr "
-                    "lost"
-                ),
-                formula="η × burner input at full fire ≥ steady heat loss"
-                if elements is None
-                else "η × burner input at full fire + element power ≥ steady heat loss",
+                name="Burners against the heat lost at the top",
+                value=f"{kept:,.0f} BTU/hr kept against {lost:,.0f} BTU/hr lost",
+                formula="η × burner input at full fire ≥ steady heat loss",
                 reference=sheet.reference,
             )
         )
@@ -1217,12 +1170,7 @@ def design_gas(
                         f"At full fire the burners leave {kept:,.0f} BTU/hr in the kiln at "
                         f"{show(top, temp_unit)} (only {eta:.0%} of their {draw:,.0f} BTU/hr: the "
                         "rest leaves with the flue gas)"
-                        + (
-                            ""
-                            if elements is None
-                            else f", and the elements on to the top add {elements:,.0f} BTU/hr"
-                        )
-                        + f", less than the {lost:,.0f} BTU/hr the lining loses there. "
+                        f", less than the {lost:,.0f} BTU/hr the lining loses there. "
                         "The kiln can't reach its top temperature. Add burners or insulation."
                     ),
                 )

@@ -1,7 +1,7 @@
-"""The design format of ADR 0018 (proposed), revision 1: its values, frame, parts, checks,
-reference mode, reader and writer, the prototypes re-entered in it, and the C1 translator. The
-format adversary's probe cases (scratch/review-1118/phase3/adv-format) are the tests marked with
-their ids: each now passes or is refused with its reason."""
+"""The design format of ADR 0018, revision 1: its values, frame, parts, checks,
+reference mode, reader and writer, and the prototypes re-entered in it. The format adversary's
+probe cases (scratch/review-1118/phase3/adv-format) are the tests marked with their ids: each
+now passes or is refused with its reason."""
 
 from __future__ import annotations
 
@@ -35,9 +35,7 @@ from kilndesigner.design2 import design as design_module
 from kilndesigner.design2.coverage import coverage
 from kilndesigner.design2.derive import NotGivenError, OpenConflictError, Resolver, sub, working
 from kilndesigner.design2.loader import DesignFileError, read_yaml
-from kilndesigner.design2.translate import translate
 from kilndesigner.design2.writer import design_data, write
-from kilndesigner.model import Kiln
 
 ROOT = Path(__file__).parents[2]
 EXAMPLES = ROOT / "examples" / "design2"
@@ -70,44 +68,6 @@ segments' length over the flue walls as written (``seg-1.length.written``)."""
 
 LOADED = [n for n in NAMES if n not in LOAD_REFUSED]
 LOADED_REFERENCE = [n for n in REFERENCE if n not in LOAD_REFUSED]
-
-REFUSED = {
-    "bidai": "no target cone or temperature is given; model.py's firing needs one",
-    "breda-bottle": "firebox's length or width isn't given; model.py's firebox needs both",
-    "church-skaelskor": "no target cone or temperature is given; model.py's firing needs one",
-    "electric-car-45": "the roof's form isn't given (roof): model.py's roof needs its form",
-    "ellington-new-hog": "chamber.walls.front: none of its layers has what model.py's lining needs",
-    "fujiwara-bizen": "himitsu sits within draft-flue: model.py has no space inside another",
-    "hotchkiss-raw-clay": "no target cone or temperature is given; model.py's firing needs one",
-    "kahler-salt": "burns a gas not given: model.py's burners burn propane or natural gas",
-    "kaneko-car": "chamber.length's faces not-stated can't be applied",
-    "kannofen": "chamber.walls.sides: none of its layers has what model.py's lining needs",
-    "kitade-tojilo": "no target cone or temperature is given; model.py's firing needs one",
-    "miravet": "sub-chamber is a space under chamber's floor: model.py has no space under a floor",
-    "pnw-hybrid-crossdraft": "cylinders.count is the tool's to find",
-    "singh-lowfire": "none of the fireboxes has what model.py's firebox needs",
-    "tamba": "seg-1.length's ends (front: inner, back: wall-1-2) can't be applied",
-}
-"""The prototypes the translation refuses, each for model.py's limit (its own refusal, or a value
-it needs that the design doesn't give) or for a qualifier the design gives no way to apply; the
-translator refuses for no reason of its own, and never fills a value. Part C's re-entry
-(2026-11-23, each from its ledger) moved five here and changed two reasons:
-
-- Breda: the firebox's own length isn't printed (ledger row 43) and the grate's width is
-  assumed with no basis (row 51); the record's 24 × 96 in box is v1's alone (rows 42, 44).
-- The Church kiln: no target cone; the record's cone 10 is borrowed from other kilns (A6, row 137).
-- The Kannofen: its setting's furniture, greenware setter tiles (p.164), has no sourced density.
-- Singh: neither of its fireboxes, the trench and the pit, has what v1's firebox needs.
-- Tamba, which loads again: its segments' insides rest on the flue walls' unprinted thickness
-  (B0.11; ledger rows 11, 84).
-- The electric car's roof form isn't given (g7-29, g7-30 name no rule whose condition it meets,
-  ledger row 36); Fujiwara's himitsu sits within its draft flue, which model.py can't hold, and
-  its first chamber's place along the run isn't given.
-- Ellington and the Kannofen (R5-2, 2026-11-24): their front and side walls' thickness, set at
-  the least p.41 allows, is not given, so their linings are refused first (the Kannofen's setter
-  tiles' density, Ellington's changing width, behind them)."""
-
-TRANSLATED = [n for n in LOADED if n not in REFUSED]
 
 MIN = """
 schema: 2
@@ -318,24 +278,6 @@ def test_facts_are_the_dataset_s_view_with_each_position_s_datum(name: str) -> N
     assert all(
         f.get("rests_on") for f in found if "frame" not in f and f.get("status") != "not given"
     )
-
-
-@pytest.mark.parametrize("name", TRANSLATED)
-def test_each_prototype_v1_can_hold_becomes_a_kiln_with_its_approximations(name: str) -> None:
-    t = translate(load(EXAMPLES / f"{name}.yaml"))
-    assert t.refused is None, t.refused
-    assert isinstance(t.kiln, Kiln)
-    assert t.approximations
-    assert all(a.what and a.v1 and a.why for a in t.approximations)
-
-
-@pytest.mark.parametrize(("name", "reason"), REFUSED.items())
-def test_each_prototype_v1_can_t_hold_is_refused_with_its_reason(name: str, reason: str) -> None:
-    t = translate(load(EXAMPLES / f"{name}.yaml"))
-    assert t.kiln is None
-    assert t.refused is not None
-    assert reason in t.refused
-    assert "model.py" in t.refused or "can't be applied" in t.refused
 
 
 def test_hollyweird_carries_the_confirmed_springline_and_stations() -> None:
@@ -601,8 +543,6 @@ def test_r3_b0_2_varies_on_any_length(along: str, stations: dict[str, Any]) -> N
 
     d = build(change)
     assert write(parse(write(d))) == write(d)
-    t = translate(d)
-    assert any("varies along " + along in a.why for a in t.approximations)
 
 
 def test_r3_b0_2_varies_is_a_length_s_and_each_station_says_where() -> None:
@@ -661,27 +601,6 @@ def _floor_thickness() -> dict[str, Any]:
             },
         },
     }
-
-
-def test_r3_r2_15_a_roof_s_linings_by_height_reach_v1_as_the_highest_band_said() -> None:
-    def layer(t: str) -> dict[str, Any]:
-        return {
-            "faces": ["all"],
-            "layers": [{"material": "ifb", "library": "ifb-k26", "thickness": t}],
-        }
-
-    def change(x: dict[str, Any]) -> None:
-        low = layer("9 in") | {"z_from": "springline", "z_to": {"from": "springline", "by": "3 in"}}
-        high = layer("4.5 in") | {
-            "z_from": {"from": "springline", "by": "3 in"},
-            "z_to": {"from": "springline", "by": "6 in"},
-        }
-        x["parts"]["arch"]["linings"] = {"earth": low, "crown": high}
-
-    t = translate(build(change))
-    assert t.document is not None
-    assert any(a.what == "arch.linings" and "highest band" in a.why for a in t.approximations)
-    assert not any(a.what == "arch.lining" for a in t.approximations)
 
 
 def test_d9_an_input_used_twice_is_worked_out_jointly_never_widened_twice() -> None:
@@ -1228,65 +1147,6 @@ def test_r2_20_the_writer_writes_an_empty_mapping_as_one_never_as_origin() -> No
     assert design_data(again) == design_data(d)
 
 
-def test_t_a_minimal_design_becomes_a_kiln() -> None:
-    t = translate(build())
-    assert t.kiln is not None, t.refused
-
-
-def test_t_gas_without_a_supply_is_refused_for_model_py_s_need() -> None:
-    def gas(x: dict[str, Any]) -> None:
-        del x["parts"]["fb"], x["parts"]["stoke"]
-        x["parts"]["wood"] = {"kind": "fuel", "fuel": "propane", "burns_in": ["box"]}
-        x["parts"]["burners"] = {
-            "kind": "burners",
-            "fires": "box",
-            "type": "venturi",
-            "count": 2,
-            "fuel": "wood",
-        }
-
-    t = translate(build(gas))
-    assert t.refused is not None
-    assert "model.py's gas needs its supply" in t.refused
-
-    def supplied(x: dict[str, Any]) -> None:
-        gas(x)
-        x["parts"]["tank"] = {
-            "kind": "gas-supply",
-            "form": "tank",
-            "fuel": "wood",
-            "capacity": "500 gallon",
-        }
-
-    t = translate(build(supplied))
-    assert t.kiln is not None, t.refused
-    assert t.kiln.heat.gas is not None
-
-
-def test_t_elements_with_their_supply_and_hand_over_become_v1_s() -> None:
-    def electric(x: dict[str, Any]) -> None:
-        x["parts"]["el"] = {
-            "kind": "elements",
-            "in": [{"part": "box", "face": "left"}],
-            "supply": {"voltage": "240 V", "breaker": "60 A"},
-            "off_above": "1650 degF",
-        }
-
-    t = translate(build(electric))
-    assert t.kiln is not None, t.refused
-    assert t.kiln.heat.electric is not None
-    assert t.kiln.heat.electric.off_above is not None
-
-
-def test_t_not_given_never_becomes_a_number() -> None:
-    def gap(x: dict[str, Any]) -> None:
-        x["parts"]["fb"]["axis"] = {"not_given": {"kind": "not-printed"}}
-
-    t = translate(build(gap))
-    assert t.refused is not None
-    assert "axis isn't given" in t.refused
-
-
 # ---- revision 2: the R1 adversary's probes (scratch/review-1118/phase3/adv-r1) -------------------
 
 
@@ -1370,85 +1230,16 @@ GRID = {
 
 
 @pytest.mark.parametrize(
-    ("section", "v1"),
+    "section",
     [
-        ({"width": "9 in", "depth": "9 in", "count": 3}, {"width": "27 inch", "depth": "9 inch"}),
-        (
-            {"width": "9 in", "depth": "9 in", "pattern": GRID},
-            {"width": "54 inch", "depth": "9 inch"},
-        ),
-        ({"diameter": "10 in", "count": 4}, {"diameter": "20 inch"}),
+        {"width": "9 in", "depth": "9 in", "count": 3},
+        {"width": "9 in", "depth": "9 in", "pattern": GRID},
+        {"diameter": "10 in", "count": 4},
     ],
 )
-def test_r3_r2_14_a_chimney_section_of_several_flues_carries_count_times_each(
-    section: dict[str, Any], v1: dict[str, str]
-) -> None:
+def test_r3_r2_14_a_chimney_section_of_several_flues_round_trips(section: dict[str, Any]) -> None:
     d = build(_flues(section))
     assert write(parse(write(d))) == write(d)
-    t = translate(d)
-    assert t.document is not None
-    assert t.document["draft"]["chimney"]["inside"] == v1
-    assert any("flues' area" in a.v1 for a in t.approximations)
-
-
-def test_r3_r2_14_a_pattern_of_flues_with_no_count_is_refused() -> None:
-    row = {"type": "row", "axis": "y", "first": "origin", "pitch": "12 in"}
-    t = translate(build(_flues({"width": "9 in", "depth": "9 in", "pattern": row})))
-    assert t.refused is not None
-    assert "pattern of flues with no count" in t.refused
-
-
-@pytest.mark.parametrize(
-    ("face", "place", "across"),
-    [
-        ("right", {"x": {"from": "origin", "by": "36 in"}}, "12 inch"),
-        ("left", {"x": {"from": "origin", "by": "36 in"}}, "-12 inch"),
-        ("back", {"y": {"from": "origin", "by": "6 in"}}, "6 inch"),
-        ("front", {"y": {"from": "origin", "by": "6 in"}}, "-6 inch"),
-    ],
-)
-def test_r3_a10_r2_8_a_hole_in_each_wall_is_placed_across(
-    face: str, place: dict[str, Any], across: str
-) -> None:
-    def exit_(x: dict[str, Any]) -> None:
-        x["parts"]["exit"] = {
-            "kind": "opening",
-            "role": "exit-flue",
-            "in": {"part": "box", "face": face},
-            "width": "4.5 in",
-            "height": "9 in",
-            "z_point": "foot",
-            "z": "floor",
-            **place,
-        }
-
-    t = translate(build(exit_))
-    assert t.document is not None
-    assert t.document["draft"]["exits"][0]["places"] == [{"across": across}]
-    assert t.kiln is not None, t.refused
-
-
-def test_r3_a10_v1_s_default_air_is_said_where_no_inlet_is_given() -> None:
-    from kilndesigner.design2 import translate as tr
-
-    d = build()
-    t = tr._Translator(d)  # pyright: ignore[reportPrivateUsage]
-    t.kiln()
-    assert any(a.what == "fb's air" for a in t.bent)
-
-
-def test_r3_a10_r2_23_every_refusal_cause_is_collected() -> None:
-    def two(x: dict[str, Any]) -> None:
-        x["parts"]["box"]["within"] = "fb"
-        x["parts"]["box"]["floor"]["below"] = "box2"
-        x["parts"]["box2"] = copy.deepcopy(x["parts"]["box"])
-        x["parts"]["box2"].pop("within")
-        x["parts"]["box2"]["floor"]["below"] = "ground"
-
-    t = translate(build(two))
-    assert t.refused is not None
-    assert "sits within fb" in t.refused
-    assert "space under box's floor" in t.refused
 
 
 def test_r2_v_fa2d_an_opening_s_size_is_its_clear_opening() -> None:
@@ -1456,21 +1247,6 @@ def test_r2_v_fa2d_an_opening_s_size_is_its_clear_opening() -> None:
         lambda x: x["parts"]["stoke"].update(width={"value": "9 in", "faces": "outside"}),
         "faces outside on a opening: its type takes clear, inside, not-stated",
     )
-
-
-def test_r2_v_fa2b_the_translator_refuses_a_qualifier_it_can_t_apply() -> None:
-    def outside(x: dict[str, Any]) -> None:
-        x["parts"]["box"]["length"] = {"value": "90 in", "faces": "outside"}
-        x["parts"]["box"]["walls"] = {
-            "sides": {
-                "faces": ["left", "right"],
-                "layers": [{"material": "ifb", "library": "ifb-k26", "thickness": "4.5 in"}],
-            }
-        }
-
-    t = translate(build(outside))
-    assert t.refused is not None
-    assert "faces outside can't be applied" in t.refused
 
 
 def test_r2_v_fa3b_a_length_along_a_one_stretch_floor_is_levelled() -> None:
@@ -1818,27 +1594,6 @@ def test_r2_n_canonical_two_files_meaning_one_kiln_write_alike() -> None:
     assert write(a) == write(b)
 
 
-def test_r2_r1_3_v1_fires_to_the_firing_s_end_not_a_stage_s() -> None:
-    def hand_over(x: dict[str, Any]) -> None:
-        x["firing"]["stages"] = {
-            "electric": {"brings_up": ["box"]},
-            "gas": {"after": "electric", "brings_up": ["box"]},
-        }
-        x["firing"]["targets"] = {
-            "hand-over": {
-                "zone": "box",
-                "during": "electric",
-                "cone": {"least": "012", "most": "010"},
-            },
-            "top": {"zone": "box", "cone": "10"},
-        }
-
-    t = translate(build(hand_over))
-    assert t.kiln is not None, t.refused
-    assert t.kiln.firing.cone == "10"
-    assert any(a.what == "firing.targets.hand-over" for a in t.approximations)
-
-
 def _two_stages(x: dict[str, Any], targets: dict[str, Any]) -> None:
     # written last stage first: the order in the file never decides
     x["firing"]["stages"] = {
@@ -1859,29 +1614,6 @@ def test_a6_c4_1_the_top_cone_during_the_last_stage_is_v1_s() -> None:
         )
     )
     assert firing.end_targets(d.firing) == {"box": ["top"]}  # type: ignore[arg-type]
-    t = translate(d)
-    assert t.kiln is not None, t.refused
-    assert t.kiln.firing.cone == "11"
-    said = {a.what: a for a in t.approximations}
-    assert "the stage no other follows" in said["firing.targets.top"].why
-    assert "another stage follows" in said["firing.targets.early"].why
-
-
-def test_a6_c4_2_a_final_temperature_with_a_stage_cone_fires_to_the_temperature() -> None:
-    d = build(
-        lambda x: _two_stages(
-            x,
-            {
-                "stage-cone": {"zone": "box", "during": "body", "cone": "06"},
-                "final": {"zone": "box", "temperature": "2300 degF"},
-            },
-        )
-    )
-    t = translate(d)
-    assert t.kiln is not None, t.refused
-    assert t.kiln.firing.cone is None
-    assert t.document is not None
-    assert t.document["firing"]["top_temperature"] == "2300 degF"
 
 
 def test_a6_two_end_targets_without_places_are_refused() -> None:
@@ -1891,21 +1623,7 @@ def test_a6_two_end_targets_without_places_are_refused() -> None:
     )
 
 
-def test_a6_end_targets_at_two_places_give_v1_the_hottest_whatever_the_order() -> None:
-    def placed(order: list[str]) -> Callable[[dict[str, Any]], None]:
-        both = {
-            "front": {"zone": "box", "position": "front", "cone": "9"},
-            "back": {"zone": "box", "position": "back", "cone": "11"},
-        }
-        return lambda x: x["firing"].update(targets={k: both[k] for k in order})
-
-    for order in (["front", "back"], ["back", "front"]):
-        t = translate(build(placed(order)))
-        assert t.kiln is not None
-        assert t.kiln.firing.cone == "11"
-
-
-def test_a6_target_time_and_sized_for_reach_v1() -> None:
+def test_a6_target_time_and_sized_for_build() -> None:
     def gas(x: dict[str, Any]) -> None:
         x["firing"]["target_time"] = {"least": "8 h", "most": "12 h"}
         x["parts"]["wood"]["fuel"] = "propane"
@@ -1925,14 +1643,7 @@ def test_a6_target_time_and_sized_for_reach_v1() -> None:
             "pressure": "11 inch_H2O",
         }
 
-    d = build(gas)
-    t = translate(d)
-    assert t.kiln is not None, t.refused
-    assert t.document is not None
-    assert t.document["firing"]["target_time"] == "10 hour"
-    assert t.document["heat"]["gas"]["firing_speed"] == "fast"
-    assert any(a.what == "firing.target_time" for a in t.approximations)
-    assert t.kiln.firing.target_time is not None
+    assert build(gas).firing is not None
 
 
 def _elements(power: Any, breaker: Any = "60 A") -> Callable[[dict[str, Any]], None]:
@@ -1959,22 +1670,6 @@ def test_a5_a_solved_value_stores_no_number_and_facts_say_the_tool_finds_it() ->
     assert "value" not in found["el.power"]
     refused(_elements({**SOLVE, "value": "12 kW"}), "give one of a value")
     refused(_elements({**SOLVE, "status": "printed"}), "solves for has no source")
-
-
-def test_a5_the_translator_hands_v1_its_own_sizing_and_says_so() -> None:
-    t = translate(build(_elements(SOLVE)))
-    assert t.kiln is not None, t.refused
-    assert t.document is not None
-    assert "power" not in t.document["heat"]["electric"]
-    said = {a.what: a for a in t.approximations}
-    assert "v1's own sizing" in said["el.power"].why
-
-
-def test_a5_the_translator_refuses_a_solved_value_v1_can_t_size_naming_it() -> None:
-    t = translate(build(_elements("10 kW", SOLVE)))
-    assert t.kiln is None
-    assert t.refused is not None
-    assert "el.supply.breaker is the tool's to find" in t.refused
 
 
 def test_a5_a_reference_solved_value_names_its_rule_s_page() -> None:
@@ -2074,25 +1769,6 @@ def test_a8_the_agents_readings_await_their_blind_reading(name: str) -> None:
     for check in READ_IN_ROUND_3.get(name, []):
         assert not any(p.endswith(f"pending-readings.yaml {check}") for p in pending), check
     assert all(p.startswith("blind round 5") for p in pending), pending
-
-
-def test_r2_r1_37_a_vault_from_the_floor_reaches_v1_as_its_catenary_arch() -> None:
-    def floor_vault(x: dict[str, Any]) -> None:
-        x["parts"]["arch"]["springings"] = {
-            "left": {"face": "left", "z": "floor"},
-            "right": {"face": "right", "z": "floor"},
-        }
-        x["parts"]["arch"]["z_crown"] = {"from": "floor", "by": "40 in"}
-        x["parts"]["arch"].pop("rise")
-
-    t = translate(build(floor_vault))
-    assert t.document is not None
-    assert t.document["roof"]["type"] == "catenary_arch"
-
-
-def test_r2_r1_39_no_chimney_is_said() -> None:
-    t = translate(build())
-    assert any(a.what == "the chimney" for a in t.approximations)
 
 
 # ---- the coverage note and purity ----------------------------------------------------------------
@@ -2395,9 +2071,8 @@ def test_a2_a_grate_s_width_takes_outside_and_a_bar_gap_takes_clear() -> None:
         values.WITHIN.check(values.Sourced[Any].model_validate({"value": "4 in", "faces": "clear"}))
 
 
-def test_the_format_imports_no_engine_but_the_translator_model_py() -> None:
-    """The import-linter contract forbids design2 every engine module but units, and allows the
-    translator alone to import model.py (ADR 0018)."""
+def test_the_format_imports_no_engine() -> None:
+    """The import-linter contract forbids design2 every engine module but units (ADR 0018)."""
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     contracts = config["tool"]["importlinter"]["contracts"]
     (contract,) = [c for c in contracts if c["source_modules"] == ["kilndesigner.design2"]]
@@ -2408,7 +2083,7 @@ def test_the_format_imports_no_engine_but_the_translator_model_py() -> None:
         if (p.suffix == ".py" and p.stem != "__init__") or (p / "__init__.py").exists()
     } - {"kilndesigner.units", "kilndesigner.design2"}
     assert engine <= set(contract["forbidden_modules"])
-    assert contract["ignore_imports"] == ["kilndesigner.design2.translate -> kilndesigner.model"]
+    assert not contract.get("ignore_imports")
     for path in Path(design2.__file__).parent.glob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imported = {
@@ -2416,10 +2091,9 @@ def test_the_format_imports_no_engine_but_the_translator_model_py() -> None:
             for node in ast.walk(tree)
             if isinstance(node, ast.ImportFrom) and node.module is not None
         }
-        allowed = {"kilndesigner.units"}
-        if path.stem == "translate":
-            allowed.add("kilndesigner.model")
-        engine_imports = {m for m in imported if m.startswith("kilndesigner.")} - allowed
+        engine_imports = {m for m in imported if m.startswith("kilndesigner.")} - {
+            "kilndesigner.units"
+        }
         assert all(m.startswith("kilndesigner.design2") for m in engine_imports), path.name
 
 
@@ -2793,9 +2467,6 @@ def test_r3_c1_9_same_as_names_a_word_of_its_kind() -> None:
     assert said["arch.lining.layers[0].material"]["value"] == "K-26 insulating brick"
     assert said["arch.lining.layers[0].material"]["rests_on"] == "assumed"  # over printed
     assert said["arch.lining.layers[0].library"]["value"] == "ifb-k26"
-    t = translate(d)
-    assert t.document is not None
-    assert t.document["lining"]["roof"] == [{"material": "ifb-k26", "thickness": "4.5 inch"}]
     refused(one_brick("box"), "the same as box, which isn't a value")
     refused(one_brick(f"{walls}.thickness"), "which isn't a value its field takes")  # a length
     refused(
@@ -3101,10 +2772,6 @@ def test_r3_b0_9_the_remaining_relations_take_not_given() -> None:
     gaps = ("fb.fires", "arch.over", "end.between", "left.face", "top.zone", "gas.fuel")
     assert not [p for p in problems if any(g in p for g in (*gaps, "gas.supply"))]
     assert not [p for p in problems if "address fuel" in p or "address supply" in p]
-    t = translate(d)  # it says or refuses; it never fills one
-    assert t.kiln is None
-    assert t.refused is not None
-    assert "which chamber fb fires isn't given" in t.refused
 
 
 def test_r3_b0_9_a_relation_s_candidates_are_parts_and_faces_of_their_kind() -> None:
@@ -3124,21 +2791,6 @@ def test_r3_b0_9_a_relation_s_candidates_are_parts_and_faces_of_their_kind() -> 
     )
 
 
-def test_r3_b0_9_the_translator_says_the_relations_it_can_t_use() -> None:
-    def placed(x: dict[str, Any]) -> None:
-        _b0_9_rest(x)
-        p = x["parts"]
-        p["fb"]["fires"] = ["box"]
-        p["arch"]["over"] = ["box"]
-        p["arch"]["springings"]["left"]["face"] = "left"
-        p["gas"]["fuel"] = "propane"
-
-    t = translate(build(placed))
-    said = {a.what: a for a in t.approximations}
-    assert "which supply feeds the burners isn't given" in said["gas.supply"].why
-    assert "the zone it is for isn't given" in said["firing.targets.top"].why
-
-
 def _borne(**front: Any) -> Change:
     """La Borne's targets along the tunnel (c1-16): about 1300 °C by the firebox, 1200 °C in the
     middle third, about 1100 °C at the rear (p.111), each at its place along the kiln."""
@@ -3155,11 +2807,6 @@ def _borne(**front: Any) -> Change:
 
 def test_r3_c1_16_a_target_s_place_is_a_position_a_region_or_the_whole_kiln() -> None:
     d = build(_borne())
-    t = translate(d)
-    assert t.document is not None
-    assert t.document["firing"]["top_temperature"] == "2372 degF"
-    said = {a.what: a for a in t.approximations}
-    assert "the hottest of its end targets at their places" in said["firing.targets.front"].why
     region = {"firing.targets.middle.x", "firing.targets.middle.x_to"}
     assert {f["what"] for f in facts(d)} >= region
     refused(_borne(x_to="2 in"), "firing.targets.front: its region runs back")
@@ -3169,9 +2816,7 @@ def test_r3_c1_16_a_target_s_place_is_a_position_a_region_or_the_whole_kiln() ->
     def suzuki(x: dict[str, Any]) -> None:  # the whole kiln to cone 8–9 (p.93)
         x["firing"]["targets"] = {"kiln": {"zone": "kiln", "cone": {"least": "8", "most": "9"}}}
 
-    t = translate(build(suzuki))
-    assert t.document is not None
-    assert t.document["firing"]["cone"] == "9"
+    assert build(suzuki).firing is not None
 
 
 def _evenness(spread: Any, zone: str = "box") -> Change:
@@ -3217,10 +2862,6 @@ def test_r3_c2_37_a_reference_kiln_s_site_is_its_reference_s() -> None:
     d = reference_min(aspen)
     said = {f["what"]: f for f in facts(d)}
     assert said["reference.place"]["value"] == "Aspen, Colorado"
-    t = translate(d)
-    assert t.document is not None
-    assert t.document["site"] == {"elevation": "8600 ft"}
-    assert any(a.what == "reference.elevation" for a in t.approximations)
 
 
 def test_r3_c2_39_a_variant_applies_under_a_sourced_condition() -> None:
@@ -3240,8 +2881,6 @@ def test_r3_c2_39_a_variant_applies_under_a_sourced_condition() -> None:
 
     d = build(high(True))
     assert span(d.with_variant("high"), "box.width") == (40.0, 40.0, 40.0)
-    said = {a.what: a for a in translate(d).approximations}
-    assert "it applies under a condition (over 4000 ft)" in said["variants.high"].why
     asked = "variants.high.applies: give where the book gives the condition (source)"
     assert asked not in reference_problems(reference_min(high(True)))
     assert asked in reference_problems(reference_min(high(False)))
@@ -3358,23 +2997,12 @@ def _wood(**more: Any) -> Change:
     return change
 
 
-def test_r3_c4_4_the_user_s_wood_is_a_fuel_spec_and_v1_s_site_wood() -> None:
-    t = translate(build(_wood()))
-    assert t.document is not None
-    assert t.document["site"]["wood"] == {
-        "heating_value": "19 MJ/kg",
-        "moisture": "12 percent",
-        "firebox_efficiency": "25 percent",
-        "cord_weight": "3450 lb/cord",
-    }
-    gross = translate(build(_wood(heating_value_basis="gross")))
-    assert gross.document is not None
-    assert "wood" not in gross.document.get("site", {})
-    said = {a.what: a for a in gross.approximations}
-    assert "its heating value is gross; v1's is net" in said["site.wood"].why
-    unsaid = translate(build(_wood(heating_value_basis=None, heating_value_state=None)))
-    said = {a.what: a for a in unsaid.approximations}
-    assert "v1 takes its heating value as net, of the oven-dry wood" in said["site.wood"].why
+def test_r3_c4_4_the_user_s_wood_is_a_fuel_spec() -> None:
+    d = build(_wood())
+    assert d.site is not None
+    assert d.site.wood is not None
+    assert build(_wood(heating_value_basis="gross")).site is not None
+    assert build(_wood(heating_value_basis=None, heating_value_state=None)).site is not None
 
 
 def _burners(**more: Any) -> Change:
@@ -3402,9 +3030,6 @@ def _burners(**more: Any) -> Change:
 
 
 def test_r3_c3_20_a_burner_s_rating_carries_the_pressure_it_is_rated_at() -> None:
-    t = translate(build(_burners()))
-    said = {a.what: a for a in t.approximations}
-    assert "rated at 8 in. w.c. and the supply's is 11 in. w.c." in said["gas.rating"].why
     refused(_burners(rating=None), "rated_at is the pressure the rating is at")
     readings = {
         "readings": [
@@ -3750,7 +3375,6 @@ def test_r3_b0_9_a_relation_or_a_choice_the_book_doesn_t_give_is_not_given() -> 
     assert isinstance(drips, parts.OilDrip)
     assert isinstance(drips.in_, values.Gap)
     assert design_data(parse(write(d))) == design_data(d)
-    translate(d)  # the translator says or refuses; it never fills them
 
 
 def test_r3_b0_9_reference_mode_takes_not_given_for_each() -> None:
@@ -3766,20 +3390,6 @@ def test_r3_b0_9_a_not_given_face_s_candidates_are_the_part_s_faces() -> None:
         x["parts"]["door"]["in"]["face"] = _unsaid(candidates=["left", "chute"])
 
     refused(chute, "'chute'")
-
-
-def test_r3_b0_9_the_translator_says_what_it_can_t_place() -> None:
-    def placed(x: dict[str, Any]) -> None:
-        _b0_9(x)
-        x["parts"]["fb"]["stoking"] = {"faces": ["front"]}
-        for name in ("gas", "oil", "drips", "damper"):
-            x["parts"].pop(name)
-        x["firing"].pop("additions")
-
-    t = translate(build(placed))
-    said = {a.what: a for a in t.approximations}
-    assert "its surface isn't given" in said["salt"].why
-    assert said["door"].why == "which face it is in isn't given"
 
 
 def _faces(faces: Any) -> Change:
@@ -4196,25 +3806,6 @@ def test_r3_b0_4_c1_13_an_outline_gives_the_side_faces_at_each_place() -> None:
     assert design_data(parse(write(d))) == design_data(d)
 
 
-def test_r3_b0_4_the_translator_gives_v1_an_outline_s_widths_along_its_run() -> None:
-    t = translate(build(_outlined(TEARDROP_OUTLINE)))
-    assert t.document is not None, t.refused
-    chamber = t.document["chamber"]
-    assert chamber["depth"] == "117 inch"
-    widths = {
-        round(float(w["at"].split()[0]), 3): float(w["width"].split()[0]) for w in chamber["widths"]
-    }
-    c = math.hypot(70, 4.5)  # the bulge's chord, its centre below it
-    h = math.sqrt(145**2 - c * c / 4)
-    widest_x, widest = 35 + h * 4.5 / c, 21.75 - h * 70 / c + 145
-    assert set(widths) == {0.0, 35.0, round(widest_x, 3), 70.0, 84.0, 98.0, 117.0}
-    assert widths[0.0] == pytest.approx(39.0)
-    assert widths[98.0] == pytest.approx(12.0)
-    assert float(chamber["width"].split()[0]) == pytest.approx(2 * widest, abs=1e-4)
-    said = {a.what: a for a in t.approximations}
-    assert "straight between" in said["box.outline"].v1
-
-
 def test_r3_b0_4_an_outline_s_area_is_its_polygon_and_its_arcs() -> None:
     def printed(area: str) -> Change:
         return _both(_outlined(STADIUM), _volume(area, None))
@@ -4337,8 +3928,6 @@ def test_r3_b0_4_c1_17_a_section_s_outline_gives_its_crown() -> None:
     refused(_shell(section=along), "a vault spanning across has its section on y and z")
     flat = {"left": _seg(("18 in", "0 in"), ("0 in", "40 in"), "30 in")}
     refused(_shell(section=flat), "a section's outline is placed on z and the axis across")
-    t = translate(build(_shell("40 in")))
-    assert any(a.what == "arch.profile.outline" for a in t.approximations)
 
 
 def _polygon(across: str = "flats", **layer: Any) -> Change:
@@ -4373,17 +3962,9 @@ def test_r3_c4_12_a_polygon_s_faces_lie_between_its_flats_and_its_corners() -> N
     refused(lambda x: (_polygon()(x), x["parts"]["box"].update(sides=2)), "three sides or more")
 
 
-def test_r3_c4_12_a_round_wall_s_rings_and_bond_reach_v1() -> None:
-    t = translate(build(_polygon(rings="cut", bond="stacked")))
-    assert t.document is not None, t.refused
-    chamber = t.document["chamber"]
-    assert chamber["shape"] == "round"
-    mean = 13.5 + 13.5 / math.cos(math.pi / 12)
-    assert float(chamber["width"].split()[0]) == pytest.approx(mean, abs=1e-4)
-    assert chamber["rings"] == "cut"
-    said = {a.what: a for a in t.approximations}
-    assert "a polygon of 12 sides" in said["box"].why
-    assert said["box.walls.round.layers[0].bond"].why == "v1 has no field for the courses' bond"
+def test_r3_c4_12_a_round_wall_s_rings_and_bond_are_validated() -> None:
+    d = build(_polygon(rings="cut", bond="stacked"))
+    assert isinstance(d.parts["box"], parts.Chamber)
     refused(
         lambda x: x["parts"]["box"]["walls"]["sides"]["layers"][0].update(rings="cut"),
         "rings say how a round wall's courses turn on its curve",
@@ -4410,8 +3991,6 @@ def test_r3_c1_13_a_station_s_sides_run_on_an_arc_to_the_next() -> None:
     area = Resolver(out).plan_area("box")
     assert area is not None
     assert area.span().magnitudes("inch**2")[2] == pytest.approx(48 * 36 + 2 * seg)
-    t = translate(out)
-    assert any(a.what == "box.stations.front.curve" for a in t.approximations)
 
 
 # ---- revision 3, B0.3: members on any repeated thing (c2-3, c2-8, c3-10) -----------------------
@@ -4481,8 +4060,6 @@ def test_r3_b0_3_c2_3_a_chimney_s_flues_are_named_divisions() -> None:
     assert found is not None
     assert found[1].at == ["chimney.flue-left"]
     assert design_data(parse(write(d))) == design_data(d)
-    t = translate(d)
-    assert any(a.what == "damper.members" for a in t.approximations)
     m = "parts/damper/members/2/at"
     refused(_thirds(**{m: ["chimney.flue-far"]}), "isn't a part or a named member")
     refused(
@@ -4576,10 +4153,6 @@ def test_r3_b0_3_c2_8_a_floor_s_holes_lie_between_the_arches_that_carry_it() -> 
         x["parts"]["exits"]["pattern"]["of"] = "box.floor"
 
     refused(floor_itself, "names 'box.floor', which isn't a repeated thing")
-    t = translate(d)
-    assert t.document is not None, t.refused
-    (exit_,) = t.document["draft"]["exits"]
-    assert [p["along"] for p in exit_["places"]] == ["-12.75 inch", "0.75 inch", "14.25 inch"]
 
 
 def _loop(pitch: str | None = None, around: str = "box") -> Change:
@@ -4657,8 +4230,6 @@ def test_r3_c1_14_a_fanned_grate_gives_its_ends_widths_its_fan_and_its_strip() -
     refused(_fan(strip=None), "strip_at places an unbarred strip")
     said = _a3(_fan(strip_at=None))
     assert any(p.startswith("fb.grate: address strip_at") for p in said), said
-    t = translate(d)
-    assert any(a.what == "fb.grate" and "fan" in a.why for a in t.approximations)
 
 
 def _holes(grate: bool = True) -> Change:
@@ -4694,10 +4265,6 @@ def test_r3_c1_14_a_brick_arch_grate_s_holes_are_openings_in_its_grate() -> None
     assert isinstance(holes, parts.Opening)
     assert (holes.host, holes.on) == ("fb", "grate")
     refused(_holes(grate=False), "holes is in fb's grate, which isn't given")
-    t = translate(d)
-    said = {a.what: a for a in t.approximations}
-    assert said["fb.grate.shape"].why == "a brick-arch-with-holes grate; v1's grate is bars"
-    assert said["holes"].v1 == "left out"
 
 
 # ---- revision 3, roof relations (c2-1, c3-19, r2-17, c4-24) -------------------------------------
@@ -4737,17 +4304,6 @@ def test_r3_c2_1_a_roof_names_the_roof_it_crosses_and_they_span_two_ways() -> No
         lambda x: (_cross()(x), x["parts"]["arch"]["crosses"].update(roof="box")),
         "arch.crosses names 'box', which isn't another roof",
     )
-    said = [a for a in translate(d).approximations if a.what == "arch and arch2"]
-    assert said == []
-
-    def unsaid(x: dict[str, Any]) -> None:
-        _cross()(x)
-        x["parts"]["arch"].pop("crosses")
-
-    said = [a for a in translate(build(unsaid)).approximations if a.what == "arch and arch2"]
-    assert "nothing says the two cross" in said[0].why
-    butts = translate(build(_cross("butts"))).approximations
-    assert any(a.what == "arch and arch2" and "they meet butts" in a.why for a in butts)
 
 
 def _along(front: str = "30 in", back: str = "32 in", **roof: Any) -> Change:
@@ -4774,20 +4330,11 @@ def test_r3_c3_19_a_rise_over_springings_that_differ_names_its_springing() -> No
         _along(rise_from="back", z_crown=_over_floor("37 in")),
         r"arch: its crown is 5 in over its back springing, not its rise \(6 in\)",
     )
-    d = build(_along(rise_from="front", z_crown=_over_floor("36 in")))  # 6 in over the front's
-    t = translate(d)
-    assert t.document is not None, t.refused
-    roof, chamber = t.document["roof"], t.document["chamber"]
-    assert roof["along"] is True
-    assert (roof["rise"], roof["front_springline"]) == ("4 inch", "30 inch")  # over the back's
-    assert chamber["height"] == "32 inch"
+    build(_along(rise_from="front", z_crown=_over_floor("36 in")))  # 6 in over the front's
 
 
-def test_r3_r2_17_a_vault_along_s_x_crown_is_its_peak_and_v1_s_peak_at() -> None:
-    d = build(_along("30 in", "30 in", x_crown="30 in"))
-    t = translate(d)
-    assert t.document is not None, t.refused
-    assert t.document["roof"]["peak_at"] == "62.5 percent"  # 30 in along the 48 in run
+def test_r3_r2_17_a_vault_along_s_x_crown_is_its_peak() -> None:
+    build(_along("30 in", "30 in", x_crown="30 in"))
     refused(
         lambda x: x["parts"]["arch"].update(x_crown="30 in"),
         "arch.x_crown: a vault spanning across has its crown all along",
@@ -4816,9 +4363,8 @@ def _ring(*roles: tuple[str | None, bool]) -> Change:
 
 
 def test_r3_c4_24_a_roof_layer_s_role_reaches_v1_s_ring() -> None:
-    t = translate(build(_ring(("ring", False), ("ring", True), ("insulation", False))))
-    assert t.document is not None, t.refused
-    assert (t.document["roof"]["ring"], t.document["roof"]["rings_bonded"]) == (2, True)
+    d = build(_ring(("ring", False), ("ring", True), ("insulation", False)))
+    assert isinstance(d.parts["arch"], parts.Roof)
     refused(
         _ring(("insulation", False), ("ring", False)),
         r"arch.lining.layers\[1\] is its ring, outside its insulation \(layers\[0\]\)",
@@ -4829,10 +4375,7 @@ def test_r3_c4_24_a_roof_layer_s_role_reaches_v1_s_ring() -> None:
         lambda x: x["parts"]["box"]["walls"]["sides"]["layers"][0].update(role="ring"),
         "box.walls.sides: its layers' roles and bonds are a roof's or an arched head's",
     )
-    faced = translate(build(_ring(("face", False), ("ring", False))))
-    assert faced.document is not None, faced.refused
-    assert faced.document["roof"]["ring"] == 2
-    assert any("its face is counted in it" in a.why for a in faced.approximations)
+    assert isinstance(build(_ring(("face", False), ("ring", False))).parts["arch"], parts.Roof)
 
 
 # ---- revision 3, parts: posts, bag walls, recesses, serves, moving, context, sets, chimneys ------
@@ -4885,8 +4428,6 @@ def test_r3_c1_24_a_post_stands_in_a_space_its_head_s_underside_its_own() -> Non
         x["parts"]["baffle"] = {"kind": "bag-wall", "in": "chimney", "plan": "straight"}
 
     build(in_chimney)  # a post, and a bag wall, may stand in a chimney (c1-24)
-    said = {a.what: a for a in translate(d).approximations}
-    assert said["post"].why == "v1 has no field for this post"
 
 
 def _bag(**bag: Any) -> Change:
@@ -4991,8 +4532,6 @@ def test_r3_p2_11_an_opening_names_the_opening_or_flue_it_serves() -> None:
     refused(_serves(["box"]), "cone-hole.serves names 'box', a chamber: it serves openings")
     refused(_serves(["cone-hole"]), "cone-hole.serves names itself")
     refused(_serves(["nowhere"]), "cone-hole.serves names 'nowhere', which isn't a part")
-    said = {a.what: a for a in translate(d).approximations}
-    assert said["cone-hole.serves"].why == "v1 doesn't hold what an opening serves"
 
 
 def test_r3_c3_9_a_moving_part_names_parts_of_parts() -> None:
@@ -5005,8 +4544,6 @@ def test_r3_c3_9_a_moving_part_names_parts_of_parts() -> None:
     build(moving("box", ["box.left", "box.right", "box.back", "arch"]))  # walls, not the hearth
     refused(moving("car", ["box.chute"]), "car.moves names box's 'chute', which a chamber hasn't")
     refused(moving("car", ["cart.floor"]), "car.moves names 'cart', which isn't a part")
-    said = {a.what: a for a in translate(build(moving("box", ["box.left"]))).approximations}
-    assert "v1's moving parts are a car, a lid and a hung door" in said["car"].why
 
 
 def _tandem(**first: Any) -> Change:
@@ -5053,11 +4590,6 @@ def test_r3_b0_15_c1_26_a_neighbour_s_parts_are_context_fired_apart() -> None:
         _both(_tandem(), lambda x: x["firing"]["targets"]["top"].update(zone="first")),
         "firing.targets.top.zone names 'first', context",
     )
-    t = translate(d)
-    assert t.document is not None, t.refused
-    assert "chambers" not in t.document["chamber"]  # v1's kiln is this one's chamber alone
-    said = {a.what: a for a in t.approximations}
-    assert said["first"].why == "context: tandem's, a neighbouring structure, fired apart"
 
 
 def test_r3_b0_9_stream_a_s_checks_never_read_a_relation_not_given_as_a_name() -> None:
@@ -5069,15 +4601,6 @@ def test_r3_b0_9_stream_a_s_checks_never_read_a_relation_not_given_as_a_name() -
     zone = _unsaid(candidates=["box", "kiln"])
     unzoned = _both(_tandem(), lambda x: x["firing"]["targets"]["top"].update(zone=zone))
     assert isinstance(build(unzoned).parts["first"], parts.Chamber)  # names no context part
-
-    def unsaid_face(x: dict[str, Any]) -> None:
-        _along(rise_from="back", z_crown=_over_floor("38 in"))(x)
-        x["parts"]["arch"]["springings"]["front"]["face"] = _unsaid(candidates=["front", "floor"])
-
-    t = translate(build(unsaid_face))
-    assert t.document is not None, t.refused
-    assert "front_springline" not in t.document["roof"]  # its front isn't known to be the front
-    assert any(a.what == "arch.springings" for a in t.approximations)
 
 
 def _largest(value: str = "48 in", **s: Any) -> Change:
@@ -5135,17 +4658,10 @@ def _stack(**top: Any) -> Change:
 
 
 def test_r3_c1_18_a_chimney_s_sections_go_by_their_levels_and_hold_or_taper() -> None:
-    t = translate(build(_stack()))
-    assert t.document is not None, t.refused
-    chimney = t.document["draft"]["chimney"]
-    assert chimney["inside"] == {"width": "9 inch", "depth": "11 inch"}  # the foot's, by z
-    assert chimney["top"] == {"width": "9 inch", "depth": "9 inch"}
-    said = {a.what: a for a in t.approximations}
-    assert "a step" in said["chimney.sections.foot.to_next"].why
-    assert "one centre" in said["chimney.sections"].why
+    d = build(_stack())
+    assert isinstance(d.parts["chimney"], parts.Chimney)
     refused(_stack(to_next="tapers"), "chimney.sections.top tapers to the next level, but")
-    unplaced = {a.what: a for a in translate(build(_stack(z=None))).approximations}
-    assert "can't be ordered by its height" in unplaced["chimney.sections.top"].why
+    assert isinstance(build(_stack(z=None)).parts["chimney"], parts.Chimney)
 
 
 # ---- revision 3, c3-12 and c3-13: the oil drip as a proper part ---------------------------------
@@ -5196,8 +4712,6 @@ def test_r3_c3_12_an_oil_drip_s_plates_per_unit_and_in_all_its_spacing_its_feed(
     refused(_drips(through="box"), "drips.through names 'box', which isn't an opening")
     low = {"from": "drips.z_top", "by": "-1 ft"}
     refused(_drips(feed={"z_head": low}), "drips.feed.z_head: the oil's head isn't above its top")
-    said = {a.what: a for a in translate(d).approximations}
-    assert said["drips"].why == "v1 has no field for this oil-drip"
 
 
 def test_r3_c3_13_c3_14_the_head_is_read_from_its_own_datum_each_way() -> None:
@@ -5302,26 +4816,6 @@ def test_r3_c1_19_a_firebox_s_height_is_its_roof_s_top_over_its_floor() -> None:
     refused(height("5 in"), r"fb: its height isn't its roof's top over its floor \(3 in\)")
 
 
-def test_r3_c2_41_c2_42_the_translator_reads_z_crown_for_a_roman_roof_and_says_so() -> None:
-    t = translate(build(_fb_roof(form="roman", z_crown=_above("6 in"))))
-    assert t.document is not None
-    box = t.document["heat"]["fire"]["fireboxes"][0]
-    assert (box["roof"], box["height"]) == ("roman", "18 inch")
-    assert any(a.what == "fb.roof.z_crown" and "crown" in a.v1 for a in t.approximations)
-
-    def under(x: dict[str, Any]) -> None:
-        x["parts"]["fb"].update(
-            lies="under-floor", roof={"form": "roman", "z_crown": _above("-3 in")}
-        )
-        x["parts"]["box"]["floor"]["below"] = ["fb"]
-        x["parts"]["stoke"]["z"] = {"from": "floor", "by": "-12 in"}  # under its crown (R5-6)
-
-    t = translate(build(under))
-    assert t.document is not None, t.refused
-    box = t.document["heat"]["fire"]["fireboxes"][0]
-    assert (box["position"], box["roof"], box["height"]) == ("under", "roman", "9 inch")
-
-
 # ---- revision 3, c2-9 and c2-10: a floor's profile, as a roof's; its thickness one field ------
 
 
@@ -5372,8 +4866,6 @@ def test_r3_c2_10_a_floor_s_thickness_is_one_field_its_lining_s() -> None:
         _dome("underside", _floor_thickness(), z_springing=_above("-15.5 in"), rise="9 in")
     )
     assert _crown(singh, "underside") == (-6.5, -6.5, -6.5)  # 6½ in at its crown
-    t = translate(singh)
-    assert any(a.what == "box.floor" and "domed" in a.why for a in t.approximations)
 
 
 # ---- revision 3, B0.12 (c1-4): a lining's backing, apart from its layers ----------------------
@@ -5406,10 +4898,6 @@ def test_r3_b0_12_c1_4_the_anagama_s_clay_stands_against_its_hill() -> None:
     hill_layer = [*CLAY, {"material": "the hill", "thickness": HILL["thickness"]}]
     with pytest.raises(NotGivenError, match="not given"):
         Resolver(build(_backed(None, hill_layer))).path("box.walls.sides.thickness")
-    t = translate(d)
-    assert any(
-        a.what == "box.walls.sides.backing" and "hillside" in a.why for a in t.approximations
-    )
 
 
 def test_r3_b0_12_a_backing_is_the_earth_the_air_or_another_part_by_name() -> None:
@@ -5479,16 +4967,6 @@ def test_r3_b0_10_c3_2_a_box_drawn_apart_keeps_its_own_geometry() -> None:
         r.path("fb-grate")
     refused(_apart(slab="floor"), r"stoke.height is worked out from a value that isn't given")
     refused(_apart("12 in"), r"fb.ash_pit: its depth isn't its grate over its floor \(10.5 in\)")
-
-
-def test_r3_b0_10_the_translator_keeps_the_box_s_own_heights_and_says_so() -> None:
-    for depth in ("10.5 in", None):
-        t = translate(build(_apart(depth)))
-        assert t.document is not None, t.refused
-        box = t.document["heat"]["fire"]["fireboxes"][0]
-        assert (box["height"], box["ash_pit"]) == ("8.5 inch", "10.5 inch")
-        said = {a.what for a in t.approximations if "B0.10" in a.why}
-        assert said == ({"fb's height"} if depth else {"fb's height", "fb's ash pit"})
 
 
 # ---- revision 3, B0.11 (c1-1): a size's named ends are applied --------------------------------
@@ -5708,9 +5186,6 @@ def test_r3_b0_11_tamba_like_segments_over_unprinted_flue_walls() -> None:
         Resolver(d).path("box.length")
     with pytest.raises(NotGivenError, match=unprinted):
         Resolver(d).face("box", "back")
-    t = translate(d)
-    assert t.refused is not None
-    assert "box.length's ends (front: inner, back: w12) can't be applied" in t.refused
     # a path to the size means its inside (A2): read over the wall, it says .written; read
     # resolved, the copy's own ends would be applied again to the box's inside (Revision 5)
     said = "seg-2.length is the same as box.length, read resolved: its ends"
@@ -5955,14 +5430,6 @@ def test_r3_a2_each_length_s_number_as_written_stays_its_written() -> None:
     )
     assert span(clear, "stoke.width") == (9.0, 9.0, 9.0)
     assert span(build(_grate), "fb.grate.bars.width") == (1.0, 1.0, 1.0)
-
-
-def test_r3_a2_the_translator_gives_v1_a_grate_s_resolved_sizes_and_its_clear_gap() -> None:
-    t = translate(build(_grate))
-    assert t.document is not None, t.refused
-    grate = t.document["heat"]["fire"]["fireboxes"][0]["grate"]
-    inches = {k: float(str(grate[k]).split()[0]) for k in ("width", "length", "gap")}
-    assert inches == {"width": 12.0, "length": 21.0, "gap": 1.0}  # its length's band: its middle
 
 
 def test_r3_a2_a_chimney_section_is_its_inside_at_its_level() -> None:
@@ -6440,37 +5907,6 @@ def test_r3_a6_sized_for_against_target_time_is_never_refused_and_facts_report_b
         assert (time["least"], time["most"]) == (least, most)
 
 
-def _key(doc: Any, key: str) -> Any:
-    """The first value under ``key`` anywhere in a translation's document."""
-    if isinstance(doc, dict):
-        if key in doc:
-            return doc[key]  # pyright: ignore[reportUnknownVariableType]
-        for v in doc.values():  # pyright: ignore[reportUnknownVariableType]
-            found = _key(v, key)
-            if found is not None:
-                return found
-    return None
-
-
-def test_r3_a10_the_translator_says_which_face_s_lining_a_firebox_takes() -> None:
-    def lined(x: dict[str, Any]) -> None:
-        x["parts"]["fb"]["walls"] = {
-            "sides": {"faces": ["left", "right"], "layers": [IFB | {"thickness": "3 in"}]},
-            "ends": {"faces": ["front", "back"], "layers": [IFB]},
-        }
-
-    t = translate(build(lined))
-    assert t.document is not None, t.refused
-    said = [a for a in t.approximations if a.what == "fb.walls"]
-    assert said
-    assert "its left face's, on every face" in said[0].v1
-    assert "its left face's lining, else its front's; ends left out" in said[0].why
-    one = translate(
-        build(lambda x: x["parts"]["fb"].update(walls={"all": {"faces": ["all"], "layers": [IFB]}}))
-    )
-    assert not any(a.what == "fb.walls" for a in one.approximations)  # one lining all round
-
-
 def test_r3_a10_a_rectangular_chimney_s_sides_come_from_its_per_face_linings() -> None:
     def stack(x: dict[str, Any]) -> None:
         x["parts"]["stack"] = {
@@ -6493,13 +5929,6 @@ def test_r3_a10_a_rectangular_chimney_s_sides_come_from_its_per_face_linings() -
     d = build(stack)
     assert span(d, "stack.sections.foot.width") == (9.0, 9.0, 9.0)  # less its right and left
     assert span(d, "stack.sections.foot.depth") == (4.5, 4.5, 4.5)  # less its front and back
-    t = translate(d)
-    assert t.document is not None, t.refused
-    inside = _key(t.document, "chimney")["inside"]
-    assert (inside["width"], inside["depth"]) == ("9 inch", "4.5 inch")
-    said = {a.what: a for a in t.approximations}
-    assert "face by face" in said["stack.sections.foot (width, depth)"].v1
-    assert not any("can't be applied" in a.why for a in t.approximations)
 
 
 def _b0_9_facts(x: dict[str, Any]) -> None:
@@ -6567,7 +5996,6 @@ def test_r3_b0_9_every_fact_the_scan_found_takes_not_given() -> None:
     problems = reference_problems(reference_min(_b0_9_facts))
     asked = ("drips: address fuel", "upper: address floor_of", "fb.roof: address rises_toward")
     assert not [p for p in problems if p.startswith(asked)]
-    translate(d)  # it says or refuses; it never fills one
 
     def nowhere(x: dict[str, Any]) -> None:
         _b0_9_facts(x)
@@ -6648,13 +6076,6 @@ def test_r3_b0_9_every_field_still_forcing_a_value_is_one_that_may() -> None:
     # an input's choice (input_if, 2026-11-27) its path and word
 
 
-def test_r3_a_roof_whose_form_isn_t_given_is_refused_in_its_own_words() -> None:
-    t = translate(build(lambda x: x["parts"]["arch"].update(form=UNPRINTED)))
-    assert t.refused is not None
-    assert "the roof's form isn't given (arch): model.py's roof needs its form" in t.refused
-    assert "differ in form" not in t.refused
-
-
 # ---- revision 3, c3-1: a row's pitch is applied as clear gap or centre to centre --------------
 
 
@@ -6695,16 +6116,6 @@ def test_r3_c3_1_a_pitch_is_its_clear_gap_or_its_centres_as_declared() -> None:
     lo, hi, point = _pitch(build(_exits("not-stated")))
     assert (lo, hi, point) == (9.0, 13.5, None)  # the band between, no point
     refused(_exits("outside"), "faces outside on a pitch: its type takes centres, clear")
-
-
-def test_r3_c3_1_tasmania_s_second_exit_stands_at_six_and_three_quarters() -> None:
-    t = translate(build(_exits("clear")))
-    assert t.document is not None, t.refused
-    places = t.document["draft"]["exits"][0]["places"]
-    assert [p["across"] for p in places] == ["6.75 inch", "-6.75 inch"]  # not -2.25 in
-    assert any(a.what == "exits.pattern.pitch" for a in t.approximations)
-    places = translate(build(_exits("centres"))).document["draft"]["exits"][0]["places"]  # type: ignore[index]
-    assert [p["across"] for p in places] == ["6.75 inch", "-2.25 inch"]
 
 
 def test_r3_a4_the_prototypes_borrowed_links_resolve_or_are_counted(tmp_path: Path) -> None:
@@ -6830,18 +6241,6 @@ def test_r3_b0_1_a_reader_that_needs_one_value_refuses_naming_the_open_conflict(
         _ = arch.form.taken
 
 
-def test_r3_b0_1_the_translator_takes_one_reading_and_says_which_and_why() -> None:
-    t = translate(build(_open_width()))
-    assert t.kiln is not None, t.refused
-    said = [a for a in t.approximations if a.what == "box.width"]
-    assert len(said) == 1  # once, though the box's width and the firebox's both rest on it
-    assert said[0].v1 == "its reading printed"  # printed ranks over scaled over drawn
-    assert "question box-width" in said[0].why
-    assert "the record still takes none" in said[0].why
-    assert "temporary (the owner's rule)" in said[0].why
-    assert _box_width(build(_open_width())).open  # the design's record stays open
-
-
 def test_r3_b0_1_a_place_resting_on_an_open_conflict_is_given_on_each_reading() -> None:
     """final-fixes.md items 10 and 16: reference mode's place check read a place resting on an
     open conflict as not given (a chamber's width read three ways; Singh's trench on its ring
@@ -6872,8 +6271,6 @@ def test_r3_b0_1_breda_s_ring_is_settled_and_its_dome_flues_follow_it() -> None:
     assert {k: _round(q.span().magnitudes("inch")) for k, q in on.items()} == {
         "": (34.75, 52.5, 43.8)
     }
-    t = translate(d)
-    assert not any(a.what == "perimeter-exits.pattern.radius" for a in t.approximations)
 
 
 # ---- revision 3, B0.7: moments, logs and several firings (c2-24, c2-25, c2-26) ----------------
@@ -7004,25 +6401,6 @@ def test_r3_b0_7_a_design_holds_named_firings_with_the_typical_one_named() -> No
     assert build(own_clock)
 
 
-def test_r3_b0_7_the_translator_passes_the_typical_firing_and_says_so() -> None:
-    t = translate(build(_runs()))
-    assert t.kiln is not None, t.refused
-    said = {a.what: a for a in t.approximations}
-    assert said["firing.runs.p309"].v1 == "v1's firing"
-    assert "the typical firing" in said["firing.runs.p309"].why
-    assert said["firing.runs.p139"].v1 == "left out"
-    assert said["firing.runs.p309.log"].v1 == "left out"
-    assert t.document is not None
-    assert t.document["firing"]["cone"] == "10"
-    t = translate(build(_runs(own_cone="9")))  # the typical firing's own targets are v1's
-    assert t.document is not None
-    assert t.document["firing"]["cone"] == "9"
-    assert "firing.runs.p309.targets.top" in {a.what for a in t.approximations}
-    t = translate(build(_runs(typical=None)))
-    said = {a.what: a for a in t.approximations}
-    assert "none is named typical" in said["firing.runs.p309"].why
-
-
 # ---- revision 3, B0.8: fuel quantities of their own kind (c2-27, c2-54, c3-17) ------------------
 
 
@@ -7112,14 +6490,6 @@ def test_r3_b0_8_each_fuel_quantity_is_refused_where_it_isn_t_whole() -> None:
     assert build(_fuels(s=not_said))  # an interval the book doesn't give is said not given
 
 
-def test_r3_b0_8_the_translator_says_the_fuel_is_a_check_left_out() -> None:
-    t = translate(build(_fuels(p139=QUARTER_CORD)))
-    assert t.kiln is not None, t.refused
-    said = {a.what: a for a in t.approximations}
-    assert said["firing.fuel.p139"].v1 == "left out"
-    assert "a check, not an input" in said["firing.fuel.p139"].why
-
-
 # ---- revision 3, c4-10: a door's head ring, its reveals and its bricking ----------------------
 
 
@@ -7154,59 +6524,6 @@ def test_r3_c4_10_a_door_s_ring_reveals_and_bricking_are_each_its_own_field() ->
     assert (door.head_ring, door.reveals, door.bricking) != (None, None, None)
     assert door.lining is None
     refused(_door(lining=_layer("4.5 in")), "a door's lining is three, each its own field")
-
-
-def test_r3_c4_10_the_translator_maps_the_head_ring_to_v1_s_door_ring() -> None:
-    t = translate(build(_door(head_ring=_layer("4.5 in"), reveals=_layer("2.5 in"))))
-    assert t.kiln is not None, t.refused
-    assert t.document is not None
-    assert t.document["loading"]["opening"]["ring"] == "4.5 inch"
-    said = {a.what: a for a in t.approximations}
-    assert said["door.head_ring"].v1 == "a 4.5 inch ring"
-    assert said["door.reveals"].v1 == "the wall's own lining"
-    t = translate(build(_door()))  # no ring given: v1's own, the roof's, said
-    assert t.document is not None
-    assert "ring" not in t.document["loading"]["opening"]
-    said = {a.what: a for a in t.approximations}
-    assert said["door.head_ring"].v1 == "v1's default, the roof's ring"
-
-
-def test_r3_c4_10_the_translator_maps_the_bricking_to_v1_s_door_lining() -> None:
-    t = translate(build(_door(sized=False, bricking=_layer("4.5 in"))))  # the whole wall the door
-    assert t.kiln is not None, t.refused
-    assert t.document is not None
-    assert "opening" not in t.document["loading"]
-    assert [layer["thickness"] for layer in t.document["lining"]["door"]] == ["4.5 inch"]
-    leaf = _door(sized=False, closure="hinged-door", leaf=_layer("3 in"))  # a door leaf's layers
-    t = translate(build(leaf))
-    assert t.document is not None
-    assert [layer["thickness"] for layer in t.document["lining"]["door"]] == ["3 inch"]
-    t = translate(build(_door(bricking=_layer("4.5 in"))))  # in part of a wall: the wall's layers
-    assert t.kiln is not None, t.refused
-    assert t.document is not None
-    assert "door" not in t.document["lining"]
-    said = {a.what: a for a in t.approximations}
-    assert said["door.bricking"].v1 == "the wall's own layers"
-
-
-def test_r3_c4_10_an_arched_door_reaches_v1_as_its_arch_said_round() -> None:
-    """final-fixes.md item 1: an opening's shape arched (the owner's own word for the PNW door's
-    head), its profile not given, reaches v1 as an arch, its head ring with it, and the translator
-    says v1 takes it as a round head."""
-    t = translate(build(_door(shape="arched", head_ring=_layer("4.5 in"))))
-    assert t.document is not None, t.refused
-    assert t.document["loading"]["opening"]["head"] == "arch"
-    assert t.document["loading"]["opening"]["ring"] == "4.5 inch"
-    said = {a.what: a for a in t.approximations}
-    assert said["door.shape"].v1 == "v1's arch head, round"
-    assert said["door.head_ring"].v1 == "a 4.5 inch ring"
-
-
-def test_r3_c4_10_the_pnw_kiln_s_door_ring_reaches_v1_not_the_roof_s() -> None:
-    t = translate(load(EXAMPLES / "pnw-hybrid-crossdraft.yaml"))  # refused for its cylinders
-    said = {a.what: a for a in t.approximations}
-    assert said["door.head_ring"].v1 == "a 4.5 inch ring"
-    assert not any("the roof's ring" in a.v1 for a in t.approximations)
 
 
 # ---- revision 3, c4-3: a user's castable mixes -------------------------------------------------
@@ -7258,39 +6575,6 @@ def test_r3_c4_3_a_user_s_castable_mixes_are_a_table_its_layers_cite() -> None:
         x["parts"]["box"]["walls"]["sides"]["layers"][0]["library"] = "ifb-k26"
 
     refused(both, "a library material or with a mix of the design's .mix., not both")
-
-
-def test_r3_c4_3_the_translator_gives_v1_the_mixes_as_its_castables() -> None:
-    measured = {"fired_density": "60 lb/ft**3", "shrinkage": "1.5 percent", "fired_to": "2340 degF"}
-    t = translate(build(_mixes({**HOT_FACE, "measured": measured})))
-    assert t.kiln is not None, t.refused
-    assert t.kiln.castable("diy-hot-face") is not None
-    assert t.document is not None
-    (cast,) = t.document["castables"]
-    assert cast["id"] == "diy-hot-face"
-    assert cast["water"] == "12 lb"
-    assert cast["foam"] == 55
-    assert cast["ingredients"][0] == {
-        "ingredient": "mulcoa-70",
-        "mass": "26 lb",
-        "price": "1 USD/lb",
-    }
-    assert cast["measured"]["linear_shrinkage"] == 1.5
-    walls = t.document["lining"]["walls"]
-    assert [w["material"] for w in walls] == ["diy-hot-face", "ifb-k26"]
-
-
-def test_r3_c4_3_a_mix_v1_can_t_hold_is_left_out_with_its_layers_said() -> None:
-    dry = {k: v for k, v in HOT_FACE.items() if k != "water"}
-    t = translate(build(_mixes(dry)))
-    assert t.kiln is not None, t.refused
-    said = {a.what: a for a in t.approximations}
-    assert said["mixes.diy-hot-face"].v1 == "left out"
-    assert "its water isn't given" in said["mixes.diy-hot-face"].why
-    assert t.document is not None
-    assert "castables" not in t.document
-    assert [w["material"] for w in t.document["lining"]["walls"]] == ["ifb-k26"]
-    assert any("its mix, diy-hot-face, can't be given to v1" in a.why for a in t.approximations)
 
 
 # ---- revision 3, A11: the fact ledgers, and the audit against them ------------------------------
@@ -8999,12 +8283,7 @@ def test_final_list_shelves_given_in_part() -> None:
     """A setting's shelves no longer require every field: a reference design addresses each (a
     value, or not_given), a user's gives what it knows, and the translator leaves out shelves not
     given in full, said."""
-    d = build(_setting(shelves={"length": "24 in", "width": "12 in"}))
-    t = translate(d)
-    assert any(
-        a.what == "firing.settings.ware" and a.why == "its shelves aren't given in full"
-        for a in t.approximations
-    )
+    build(_setting(shelves={"length": "24 in", "width": "12 in"}))
     asked = reference_problems(reference_min(_setting(shelves={"length": "24 in"})))
     said = "(a value, or not_given where the book doesn't give it)"
     for field in ("width", "thickness", "material", "per_layer", "layers"):
@@ -9940,9 +9219,7 @@ def test_r4_a_conditional_end_target_stands_beside_the_zone_s_own() -> None:
 
         return change
 
-    d = build(soak("if the pots are saggared"))
-    said = {a.what: a for a in translate(d).approximations}
-    assert "a target under a condition" in said["firing.targets.soak"].why
+    build(soak("if the pots are saggared"))
     refused(soak(None), "box has 2 end targets at one place")
 
     def placed(a: str, b: str) -> Change:
@@ -9956,35 +9233,6 @@ def test_r4_a_conditional_end_target_stands_beside_the_zone_s_own() -> None:
 
     build(placed("at the top", "at the bottom"))
     refused(placed("at the top", "At the top."), "box has 2 end targets at one place")
-
-
-def test_r4_the_translator_says_the_hottest_only_after_comparing() -> None:
-    """r3-12: a cone at one place and a temperature at another give v1 the cone, never 'the
-    hottest' (nothing compares a cone with a temperature), and the temperature is said left out;
-    a roof hole whose place isn't given goes to the chamber's centre, said so, never 'at its
-    place'."""
-
-    def mixed(x: dict[str, Any]) -> None:
-        x["firing"]["targets"] = {
-            "front": {"zone": "box", "x": "6 in", "cone": "6"},
-            "rear": {"zone": "box", "x": "42 in", "temperature": "1400 degC"},
-        }
-
-    t = translate(build(mixed))
-    assert t.document is not None
-    assert t.document["firing"]["cone"] == "6"
-    said = {a.what: a for a in t.approximations}
-    assert "hottest" not in said["firing.targets.front"].why
-    assert said["firing.targets.rear"].v1 == "left out"
-    assert "a temperature isn't compared with a cone" in said["firing.targets.rear"].why
-
-    def hole(x: dict[str, Any]) -> None:
-        spy = {"kind": "opening", "role": "spy-hole", "in": {"part": "arch", "face": "crown"}}
-        x["parts"]["spy"] = spy | {"shape": "circle", "diameter": "2 in", "count": 1}
-
-    said = {a.what: a for a in translate(build(hole)).approximations}
-    assert said["spy"].v1 == "through the roof at the chamber's centre along and across"
-    assert "isn't given: v1 puts it at 0" in said["spy"].why
 
 
 def test_r4_a_roof_s_crown_is_worked_from_its_springing_and_rise() -> None:
@@ -10641,7 +9889,7 @@ def test_r5_9_the_prose_guard_refuses_a_review_s_round_only(reason: str, refused
 def test_r5_10_an_open_ended_band_carries_through_the_arithmetic_its_open_end_open() -> None:
     """Updraft test 1's '5 ft-plus' less itself cancels (∞ − ∞ is no longer refused), and plus a
     foot its open end stays open; a design springing its arch from an open-ended level loads, and
-    its translation refuses with its cause or translates, never raises."""
+    its open end stays open; a design springing its arch from an open-ended level loads."""
     from kilndesigner.design2.bands import add, band, const, sub
     from kilndesigner.units import Q_
 
@@ -10650,9 +9898,7 @@ def test_r5_10_an_open_ended_band_carries_through_the_arithmetic_its_open_end_op
     lo, hi, _ = add(x, const(Q_(1.0, "ft"))).bounds()
     assert (round(lo / 0.3048, 6), hi) == (6.0, math.inf)
     open_level = {"from": "floor", "by": {"least": "30 in"}}
-    d = build(lambda x: x["datums"]["springline"].update(at=open_level))
-    t = translate(d)
-    assert t.refused is None or isinstance(t.refused, str)
+    build(lambda x: x["datums"]["springline"].update(at=open_level))
 
 
 def _open(*values: Any) -> dict[str, Any]:
@@ -10680,9 +9926,6 @@ def test_r5_10_readings_with_none_taken_stand_on_every_field() -> None:
     assert stoke.count.open
     with pytest.raises(OpenConflictError, match="none of its readings taken"):
         Resolver(count).value(stoke.count, "stoke.count")
-    for d in (spans, count):  # the translator takes one reading and says so (ADR 0018, C1)
-        t = translate(d)
-        assert t.refused is not None or t.document is not None
 
 
 @pytest.mark.parametrize(
@@ -11873,16 +11116,13 @@ weight, template-gas-chambers' butane by the gallon as propane is)."""
 def test_r5_the_site_s_prices_are_every_fuel_s_each_in_its_kind() -> None:
     """Every fuel's price at the site is a sourced value of its own kind, and the list is all the
     site's prices: the coal and butane templates' among them. One of another kind is refused; the
-    translator passes the three v1 takes and says the others are left out."""
+    site's prices: the coal and butane templates' among them. One of another kind is refused."""
     assert {f for f in design_module.Site.model_fields if f.endswith("_price")} == set(SITE_PRICES)
-    taken = {"natural_gas_price", "propane_price", "electricity_price"}
     for field, (good, bad) in SITE_PRICES.items():
         d = build(lambda x, f=field, v=good: x.setdefault("site", {}).update({f: v}))
         assert d.site is not None
         assert getattr(d.site, field) is not None, field
         refused(lambda x, f=field, v=bad: x.setdefault("site", {}).update({f: v}), field)
-        said = {a.what for a in translate(d).approximations}
-        assert (f"site.{field}" in said) == (field not in taken), (field, said)
 
 
 def test_an_input_resting_on_the_gas_is_asked_only_for_that_gas(tmp_path: Path) -> None:
@@ -12048,21 +11288,6 @@ def test_r5_7_a_place_is_its_words_whatever_their_punctuation() -> None:
     for a, b in (("At the top!", "at the top"), ("at the top -- front", "at the top, front")):
         refused(placed(a, b), "box has 2 end targets at one place")
     build(placed("at the top", "at the bottom"))
-
-
-def test_r5_7_the_translator_says_when_all_a_zone_s_end_targets_are_conditional() -> None:
-    """r4-12: a zone whose end targets all hold under conditions reached the translator as 'no
-    target cone or temperature is given', though two are; it now says they are conditional."""
-
-    def change(x: dict[str, Any]) -> None:
-        x["firing"]["targets"] = {
-            "salted": {"zone": "box", "cone": "10", "condition": "if it is salted"},
-            "glazed": {"zone": "box", "cone": "6", "condition": "if it is glazed only"},
-        }
-
-    t = translate(build(change))
-    assert t.refused is not None
-    assert "all of box's end targets are conditional" in t.refused, t.refused
 
 
 # ---- revision 5, R5-7 (r4-8): the prose requirements have structured forms --------------------

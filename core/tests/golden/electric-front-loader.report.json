@@ -1491,7 +1491,6 @@
       }
     ]
   },
-  "hybrid": null,
   "masonry": {
     "cut_list": [
       {
@@ -1625,6 +1624,5 @@
       }
     ]
   },
-  "name": "Electric front-loader, cone 10",
-  "target": null
+  "name": "Electric front-loader, cone 10"
 }

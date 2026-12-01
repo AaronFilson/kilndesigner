@@ -1,8 +1,7 @@
-"""Tests for v2 firing persistence and hybrid_types decoupling."""
+"""Tests for v2 firing persistence."""
 
 from __future__ import annotations
 
-import ast
 import math
 from pathlib import Path
 
@@ -10,7 +9,6 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from kilndesigner import hybrid, hybrid_types, plans
 from kilndesigner.results import (
     V2_SERIES,
     V2_SUMMARY,
@@ -21,7 +19,6 @@ from kilndesigner.results import (
     write_v2_firing,
 )
 from kilndesigner.v2.heat.firing import Firing
-from kilndesigner.working import Finding, Step
 
 
 def _make_firing(
@@ -53,50 +50,6 @@ def _make_firing(
         main=main,
         lam=np.zeros(0, dtype=np.float64) if lam is None else np.asarray(lam, dtype=np.float64),
     )
-
-
-def test_hybrid_types_reexport_identity_and_frozen() -> None:
-    assert hybrid.HybridAnalysis is hybrid_types.HybridAnalysis
-    assert hybrid.CostPoint is hybrid_types.CostPoint
-
-    pt = hybrid_types.CostPoint(
-        temperature_f=1000.0,
-        temperature_c=537.78,
-        electric_per_kwh=0.12,
-        propane_per_kwh=0.18,
-        propane_reducing_per_kwh=None,
-        element_surplus_kw=5.5,
-    )
-    analysis = hybrid_types.HybridAnalysis(
-        element_power="11.5 kW",
-        electric_ceiling="1050 °C",
-        electric_ceiling_c=1050.0,
-        cost_crossover=None,
-        switch_over="900 °C",
-        switch_over_c=900.0,
-        switch_over_reason="reduction starts",
-        points=[pt],
-        working=[Step(name="Switch-over", value="900 °C")],
-        findings=[Finding(level="info", message="ok")],
-    )
-    with pytest.raises(ValidationError):
-        pt.electric_per_kwh = 0.2  # type: ignore[misc]
-    with pytest.raises(ValidationError):
-        analysis.switch_over_c = 800.0  # type: ignore[misc]
-    assert hybrid_types.HybridAnalysis.model_validate_json(analysis.model_dump_json()) == analysis
-
-
-def test_plans_does_not_import_hybrid() -> None:
-    tree = ast.parse(Path(plans.__file__).read_text(encoding="utf-8"))
-    imported: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module is not None:
-            imported.add(node.module)
-        elif isinstance(node, ast.Import):
-            imported.update(alias.name for alias in node.names)
-    assert "kilndesigner.hybrid_types" in imported
-    assert "kilndesigner.hybrid" not in imported
-    assert all(not mod.startswith("kilndesigner.hybrid.") for mod in imported)
 
 
 def test_write_and_read_v2_firing_round_trip(tmp_path: Path) -> None:

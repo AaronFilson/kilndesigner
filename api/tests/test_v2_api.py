@@ -157,8 +157,9 @@ class _FakeSession:
     async def execute(self, stmt: Any) -> _FakeResult:
         params = stmt.compile().params
         key = next(iter(params.values()))
+        cols = [c.key for c in stmt.selected_columns]
         matches = [
-            (v.schema_version, v.document, v.source)
+            tuple(getattr(v, col) for col in cols)
             for v in self.store.versions
             if v.build_key == key
         ]
@@ -675,11 +676,7 @@ async def test_tasks_v2_build_simulate_and_rekey(
     def _stub_v1_build(doc: dict[str, object], t: Path) -> tuple[list[str], list[str]]:
         return ["report.json"], []
 
-    def _stub_v1_sim(doc: dict[str, object], t: Path) -> dict[str, object]:
-        return {"duration_h": 1.0}
-
     monkeypatch.setattr("kilndesigner_api.tasks._build_files", _stub_v1_build)
-    monkeypatch.setattr("kilndesigner_api.tasks._simulate_files", _stub_v1_sim)
     store.builds[v1_key] = db.Build(key=v1_key, files=[], notes=[])
     await run_build(sessions, tmp_path, v1_key)
     assert store.builds[v1_key].status == db.BuildStatus.done
@@ -687,8 +684,8 @@ async def test_tasks_v2_build_simulate_and_rekey(
 
     store.simulations[v1_key] = db.Simulation(key=v1_key)
     await run_simulation(sessions, tmp_path, v1_key)
-    assert store.simulations[v1_key].status == db.BuildStatus.done
-    assert store.simulations[v1_key].summary == {"duration_h": 1.0}
+    assert store.simulations[v1_key].status == db.BuildStatus.failed
+    assert "v1 simulation has been retired" in (store.simulations[v1_key].error or "")
 
 
 async def test_v2_build_and_simulation_routes_offline(
@@ -729,7 +726,8 @@ async def test_v2_build_and_simulation_routes_offline(
     assert rep.status_code == 200, rep.text
     assert rep.json()["heat"]["numbers"]["volume"] > 0
 
-    # /api/simulations/{key}/v2/* 404 before run
+    # /api/simulations/{key} and /v2/* 404 before run
+    assert (await client.get(f"/api/simulations/{key}")).status_code == 404
     assert (await client.get(f"/api/simulations/{key}/v2/result")).status_code == 404
     assert (await client.get(f"/api/simulations/{key}/v2/series")).status_code == 404
 
@@ -738,8 +736,18 @@ async def test_v2_build_and_simulation_routes_offline(
     queued = await client.post(f"/api/simulations/{key}")
     assert queued.status_code == 202
     assert queued.json()["status"] == "queued"
+    assert (await client.get(f"/api/simulations/{key}")).json()["status"] == "queued"
     assert (await client.post(f"/api/simulations/{key}")).json()["status"] == "queued"
     assert runner.submitted_simulations == [key]
+
+    # A failed simulation can be re-queued via POST
+    store.simulations[key].status = db.BuildStatus.failed
+    store.simulations[key].error = "boom"
+    retried = await client.post(f"/api/simulations/{key}")
+    assert retried.status_code == 202
+    assert retried.json()["status"] == "queued"
+    assert retried.json()["error"] is None
+    assert runner.submitted_simulations == [key, key]
 
     # Run v2 simulation into data_dir and mark done
     summary = _simulate_v2_files(firable_src, simulation_dir(data_dir, key))
@@ -750,7 +758,7 @@ async def test_v2_build_and_simulation_routes_offline(
     done = await client.post(f"/api/simulations/{key}")
     assert done.status_code == 202
     assert done.json()["status"] == "done"
-    assert runner.submitted_simulations == [key]
+    assert runner.submitted_simulations == [key, key]
 
     # Fetch /api/simulations/{key}/v2/result and /v2/series
     res = await client.get(f"/api/simulations/{key}/v2/result")
@@ -770,11 +778,9 @@ async def test_v2_build_and_simulation_routes_offline(
 
     # Missing v2_firing.json -> 404 on /v2/result and re-queues on POST
     (simulation_dir(data_dir, key) / results.V2_SUMMARY).unlink()
-    (simulation_dir(data_dir, key) / results.SUMMARY).write_text("{}", encoding="utf-8")
     assert (await client.get(f"/api/simulations/{key}/v2/result")).status_code == 404
 
-    (simulation_dir(data_dir, key) / results.SUMMARY).unlink()
     requeued = await client.post(f"/api/simulations/{key}")
     assert requeued.status_code == 202
     assert requeued.json()["status"] == "queued"
-    assert runner.submitted_simulations == [key, key]
+    assert runner.submitted_simulations == [key, key, key]

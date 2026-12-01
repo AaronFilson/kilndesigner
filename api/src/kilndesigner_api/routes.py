@@ -26,14 +26,10 @@ from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.design2.follows import link, own_paths
 from kilndesigner.design2.loader import worked_in
-from kilndesigner.gas import gas_data, named_model
-from kilndesigner.library import UnknownEntryError, alloys, materials
+from kilndesigner.library import alloys, materials
 from kilndesigner.report import Report
-from kilndesigner.results import WallHeatmap, read_summary
-from kilndesigner.simulation import FiringPoint, FiringResult, SimulationError, SwitchOverChart
-from kilndesigner.slow import SlowFiring, slow_firing
+from kilndesigner.sizing import gas_data, named_model
 from kilndesigner.templates import templates
-from kilndesigner.units import UnitError, parse_quantity, si
 from kilndesigner.v2 import KilnSpec, NotModelledError, design_spec, from_design, v2_build_key
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner_api import db, schemas
@@ -360,7 +356,7 @@ async def build_v2_report(key: str, s: Session, settings: AppSettings) -> dict[s
 
 
 def _has_simulation_files(folder: Path) -> bool:
-    return (folder / results.SUMMARY).is_file() or (folder / results.V2_SUMMARY).is_file()
+    return (folder / results.V2_SUMMARY).is_file()
 
 
 async def _done_simulation(s: AsyncSession, settings: Settings, key: str) -> Path:
@@ -409,32 +405,12 @@ async def get_simulation(key: str, s: Session) -> schemas.Simulation:
     return schemas.Simulation.model_validate(sim)
 
 
-@router.get("/simulations/{key}/result")
-async def simulation_result(key: str, s: Session, settings: AppSettings) -> FiringResult:
-    """The firing's summary, with its working and findings (every step's point is included)."""
-    return read_summary(await _done_simulation(s, settings, key))
-
-
-@router.get("/simulations/{key}/series")
-async def simulation_series(
-    key: str,
-    s: Session,
-    settings: AppSettings,
-    max_points: Annotated[int, Query(ge=2, le=20_000)] = 500,
-) -> list[FiringPoint]:
-    """The firing through time, read from Parquet with DuckDB, thinned to ``max_points``."""
-    return results.series(await _done_simulation(s, settings, key), max_points)
-
-
 @router.get("/simulations/{key}/v2/result")
 async def simulation_v2_result(
     key: str, s: Session, settings: AppSettings
 ) -> results.V2FiringSummary:
     """The v2 firing's summary, energy breakdown, events, and step count."""
-    folder = await _done_simulation(s, settings, key)
-    if not (folder / results.V2_SUMMARY).is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "no v2 firing result")
-    return results.read_v2_summary(folder)
+    return results.read_v2_summary(await _done_simulation(s, settings, key))
 
 
 @router.get("/simulations/{key}/v2/series")
@@ -449,56 +425,6 @@ async def simulation_v2_series(
     if not (folder / results.V2_SERIES).is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no v2 firing series")
     return results.read_v2_series(folder, max_points)
-
-
-@router.get("/simulations/{key}/heatmap")
-async def simulation_heatmap(
-    key: str,
-    s: Session,
-    settings: AppSettings,
-    max_times: Annotated[int, Query(ge=2, le=2_000)] = 200,
-) -> WallHeatmap:
-    """Each wall's temperatures through its thickness and through time, for the 3D heatmap."""
-    return results.heatmap(await _done_simulation(s, settings, key), max_times)
-
-
-@router.get("/simulations/{key}/switchover")
-async def simulation_switchover(key: str, s: Session, settings: AppSettings) -> SwitchOverChart:
-    """A hybrid's firing time and cost against its hand-over temperature."""
-    path = await _done_simulation(s, settings, key) / "switchover.json"
-    if not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "no switch-over chart for this kiln")
-    return SwitchOverChart.model_validate_json(path.read_bytes())
-
-
-def _slow(document: dict[str, Any], time: str, soak: str) -> SlowFiring:
-    """Work out a slow firing, without each step's points (the CLI's slow.json leaves them out
-    too): two firings are simulated, so it runs off the event loop."""
-    hours = si(parse_quantity(time, "[time]"), "hour")
-    soak_h = si(parse_quantity(soak, "[time]"), "hour")
-    result = slow_firing(Kiln.model_validate(document), hours, soak_h)
-    return result.model_copy(
-        update={
-            k: f.model_copy(update={"points": []})
-            for k, f in (("firing", result.firing), ("quickest", result.quickest))
-            if f is not None
-        }
-    )
-
-
-@router.post("/simulations/{key}/slow", responses={400: {"description": "Refused, with why"}})
-async def slow_firing_route(key: str, body: schemas.SlowFiringRequest, s: Session) -> SlowFiring:
-    """Fire a design version slowly over a time the user chooses, and see what it takes against
-    the sources' slow firings (``kilndesigner slow``). Worked out on request, not stored."""
-    document = await s.scalar(
-        select(db.DesignVersion.document).where(db.DesignVersion.build_key == key).limit(1)
-    )
-    if document is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "no design version has this build key")
-    try:
-        return await anyio.to_thread.run_sync(_slow, document, body.time, body.soak)
-    except (UnknownEntryError, CastableError, SimulationError, UnitError) as e:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from e
 
 
 @router.get("/builds/{key}/files/{name:path}", response_class=FileResponse)

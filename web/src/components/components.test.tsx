@@ -49,7 +49,6 @@ const report: Report = {
   },
   electric: null,
   gas: null,
-  hybrid: null,
   frame: {
     kind: "welded case",
     angle: null,
@@ -267,8 +266,8 @@ describe("ReportView", () => {
     expect(within(section).queryByText(/^Working/)).toBeNull();
   });
 
-  it("shows a gas kiln's burners and propane, and when a hybrid hands over to gas", () => {
-    const hybrid = {
+  it("shows a gas kiln's burners and propane", () => {
+    const gasReport = {
       ...report,
       gas: {
         design_input: "300,000 BTU/h",
@@ -278,16 +277,12 @@ describe("ReportView", () => {
         flue_area: "40 in²",
         working: [],
       },
-      hybrid: { switch_over: "1800 °F", switch_over_reason: "The elements can't keep up", working: [] },
     } as unknown as Report;
-    render(<ReportView report={hybrid} />);
+    render(<ReportView report={gasReport} />);
     const gas = screen.getByRole("heading", { name: "Burners and propane" }).closest("section")!;
     expect(row("Burner input", gas)).toBe("300,000 BTU/h");
     expect(row("Chimney height", gas)).toBe("12 ft");
     expect(row("Tank", gas)).toBeUndefined();
-    const handover = screen.getByRole("heading", { name: "Electric to gas" }).closest("section")!;
-    expect(row("Switch to burners at", handover)).toBe("1800 °F");
-    expect(row("Why", handover)).toBe("The elements can't keep up");
   });
 
   it("calls a frame of angle and rods a steel frame, and totals the priced materials", () => {

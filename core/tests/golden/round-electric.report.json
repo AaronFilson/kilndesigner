@@ -782,7 +782,6 @@
       }
     ]
   },
-  "hybrid": null,
   "masonry": {
     "cut_list": [
       {
@@ -858,6 +857,5 @@
       }
     ]
   },
-  "name": "Round electric, 12 sides of 3 in brick",
-  "target": null
+  "name": "Round electric, 12 sides of 3 in brick"
 }

@@ -5226,7 +5226,6 @@
       }
     ]
   },
-  "hybrid": null,
   "masonry": {
     "cut_list": [
       {
@@ -5416,6 +5415,5 @@
       }
     ]
   },
-  "name": "Dome down-draft, cone 10",
-  "target": null
+  "name": "Dome down-draft, cone 10"
 }

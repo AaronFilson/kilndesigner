@@ -107,49 +107,6 @@ def simulation_dir(data_dir: Path, key: str) -> Path:
     return data_dir / "simulations" / key
 
 
-CHART_DT = 300.0  # s: the switch-over chart runs many firings, so it takes a coarser step
-
-
-def _simulate_files(document: dict[str, object], target: Path) -> dict[str, object]:
-    """Simulate into a temporary folder, then move it into place; the run's headline figures."""
-    from kilndesigner.results import write_run
-    from kilndesigner.simulation import simulate, switch_over_chart
-
-    kiln = Kiln.model_validate(document)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    scratch = Path(tempfile.mkdtemp(dir=target.parent, prefix=".tmp-"))
-    try:
-        run = simulate(kiln)
-        write_run(run, scratch, run_id=target.name)
-        chart = None
-        site = kiln.site
-        hybrid = kiln.heat.electric is not None and kiln.heat.gas is not None
-        if (
-            hybrid
-            and kiln.heat.gas is not None
-            and site.electricity_price is not None
-            and (site.propane_price if kiln.heat.gas.fuel == "propane" else site.natural_gas_price)
-            is not None
-        ):
-            chart = switch_over_chart(kiln, dt=CHART_DT)
-            (scratch / "switchover.json").write_text(chart.model_dump_json(), encoding="utf-8")
-        if target.exists():
-            shutil.rmtree(target)
-        scratch.rename(target)
-    except BaseException:
-        shutil.rmtree(scratch, ignore_errors=True)
-        raise
-    r = run.result
-    return {
-        "duration_h": r.duration_h,
-        "held": r.held,
-        "completed": r.completed,
-        "energy_kwh": r.energy_kwh,
-        "cost_usd": r.cost_usd,
-        "switch_over_chart": chart is not None,
-    }
-
-
 def _simulate_v2_files(source: str, target: Path) -> dict[str, object]:
     """Simulate a schema 2 design into a temporary folder, then move it into place."""
     d2 = _design2_dir()
@@ -186,7 +143,7 @@ async def run_simulation(
             return
         row = (
             await session.execute(
-                select(DesignVersion.schema_version, DesignVersion.document, DesignVersion.source)
+                select(DesignVersion.schema_version, DesignVersion.source)
                 .where(DesignVersion.build_key == key)
                 .limit(1)
             )
@@ -196,12 +153,14 @@ async def run_simulation(
     try:
         if row is None:
             raise LookupError(f"no design version has the build key {key}")
-        schema_version, document, source = row
+        schema_version, source = row
+        if schema_version != 2:
+            raise NotModelledError(
+                "transient firing requires a schema: 2 (design2) design; "
+                "v1 simulation has been retired"
+            )
         target = simulation_dir(data_dir, key)
-        if schema_version == 2:
-            summary = await anyio.to_thread.run_sync(_simulate_v2_files, source, target)
-        else:
-            summary = await anyio.to_thread.run_sync(_simulate_files, document, target)
+        summary = await anyio.to_thread.run_sync(_simulate_v2_files, source, target)
     except Exception as e:  # recorded on the run and shown to the user, as a build's is
         async with sessions() as session:
             sim = await session.get_one(Simulation, key)

@@ -21,13 +21,8 @@ export type Template = Schemas["Template"];
 export type Library = Schemas["Library"];
 export type CheckedDesign = Schemas["CheckedDesign"];
 export type Simulation = Schemas["Simulation"];
-export type FiringResult = Schemas["FiringResult"];
-export type FiringPoint = Schemas["FiringPoint"];
-export type WallHeatmap = Schemas["WallHeatmap"];
-export type SwitchOverChart = Schemas["SwitchOverChart"];
-export type SwitchPoint = Schemas["SwitchPoint"];
-export type SlowFiring = Schemas["SlowFiring"];
-export type SourcedFiring = Schemas["SourcedFiring"];
+export type V2FiringSummary = Schemas["V2FiringSummary"];
+export type V2FiringPoint = Schemas["V2FiringPoint"];
 
 export function createClient(baseUrl = "") {
   return createFetchClient<paths>({ baseUrl });

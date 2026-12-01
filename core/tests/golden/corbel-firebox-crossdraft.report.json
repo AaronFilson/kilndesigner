@@ -1406,7 +1406,6 @@
       }
     ]
   },
-  "hybrid": null,
   "masonry": {
     "cut_list": [
       {
@@ -1625,6 +1624,5 @@
       }
     ]
   },
-  "name": "Corbel-roofed firebox, small wood cross-draft",
-  "target": null
+  "name": "Corbel-roofed firebox, small wood cross-draft"
 }

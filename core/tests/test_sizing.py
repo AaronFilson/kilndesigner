@@ -18,6 +18,8 @@ from kilndesigner.sizing import (
     FireDesign,
     GasDesign,
     SupplyCase,
+    gas_data,
+    named_model,
 )
 from kilndesigner.working import Finding, Step
 
@@ -78,6 +80,8 @@ def test_reexport_identity_and_all() -> None:
     assert gas.BurnerOption is BurnerOption
     assert gas.SupplyCase is SupplyCase
     assert gas.GasDesign is GasDesign
+    assert gas.gas_data is gas_data
+    assert gas.named_model is named_model
     assert electric.ElementResult is ElementResult
     assert electric.ElectricDesign is ElectricDesign
     assert fire.FireDesign is FireDesign
@@ -91,6 +95,8 @@ def test_reexport_identity_and_all() -> None:
         "FireDesign",
         "GasDesign",
         "SupplyCase",
+        "gas_data",
+        "named_model",
     }
 
 
@@ -218,8 +224,28 @@ def test_no_v1_heat_physics_imports(module_name: str) -> None:
     assert bad == set(), f"{module_name}.py imports forbidden v1 heat module(s): {sorted(bad)}"
 
 
+def test_gas_data_and_named_model() -> None:
+    data = gas_data()
+    assert data is gas_data()
+    assert {"venturi_burners", "power_burners", "vapour_pressure"} <= set(data)
+    assert named_model("venturi", "MR100") == "GACO MR100"
+    assert named_model("venturi", "GACO MR100") == "GACO MR100"
+    assert named_model("power", "MB400") == "MB400"
+    assert named_model("power", "Ward MB400") == "MB400"
+    assert named_model("venturi", "NoSuchBurner") is None
+    assert named_model("power", "NoSuchBurner") is None
+
+
 def test_sizing_is_a_pure_leaf_module() -> None:
     mods = _imported_modules(SRC_DIR / "sizing.py")
     bad = _forbidden_imports(mods, FORBIDDEN_FOR_SIZING)
     assert bad == set(), f"sizing.py imports forbidden module(s): {sorted(bad)}"
-    assert mods <= {"__future__", "typing", "pydantic", "kilndesigner.working"}
+    assert mods <= {
+        "__future__",
+        "functools",
+        "importlib",
+        "pydantic",
+        "typing",
+        "yaml",
+        "kilndesigner.working",
+    }
