@@ -84,19 +84,7 @@ def summary(report: Report) -> str:
     lines = [
         report.name,
         f"  Chamber volume:   {report.chamber_volume}",
-        f"  Top temperature:  {report.heat_loss.top_temperature}",
-        f"  Heat loss at top: {report.heat_loss.total}",
     ]
-    if report.electric is not None:
-        e = report.electric
-        lines.append(f"  Installed power:  {e.installed_power} ({e.power_per_volume})")
-        if e.elements is not None:
-            el = e.elements
-            lines.append(
-                f"  Elements:         {el.count} × {el.gauge} {e.alloy}, "
-                f"{el.length_each} each, {el.wiring}"
-            )
-            lines.append(f"  Surface load:     {el.surface_load}; coil pitch {el.pitch}")
     if report.bom is not None:
         lines.append(f"  Materials:        ${report.bom.total:,.0f} (priced items)")
     # A warning or an error is marked as its sheet is in checks.xlsx and the plans: [W1 warning]
@@ -113,7 +101,7 @@ def compare(
         list[Path], typer.Argument(exists=True, dir_okay=False, help="Two or more design files")
     ],
 ) -> None:
-    """Compare designs side by side: size, heat loss, fuel, cost and problems."""
+    """Compare designs side by side: size, cost and problems."""
     columns = [(d.stem, comparison_rows(_report(_load(d), d))) for d in designs]
     # The same rows in the same order whichever design comes first, and each column as wide as
     # its widest cell, so long cells don't run into the next
