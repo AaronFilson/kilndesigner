@@ -1,8 +1,10 @@
 """V1 sizing-vs-physics thermal seam (ADR 0017, module review item 4).
 
-Exposes the leaf burner-port table, thin temperature / heat-input accessors, and the isolated
-steady heat-loss seam needed by kept sizing modules without directly importing v1 thermal physics
-(``simulation``, ``target``, ``slow``, ``gas``, ``electric``, ``fire``, ``hybrid``, or ``report``).
+Exposes the leaf burner-port table, thin temperature / heat-input accessors, and a self-contained
+steady-wall heat-loss solve built directly on :mod:`kilndesigner.thermal.wall` and
+:mod:`kilndesigner.thermal.surface`, without importing v1 thermal physics (``heatloss``,
+``heatloss_checks``, ``simulation``, ``target``, ``slow``, ``gas``, ``electric``, ``fire``,
+``hybrid``, or ``report``).
 """
 
 from __future__ import annotations
@@ -11,12 +13,78 @@ import math
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from pydantic import BaseModel, ConfigDict
+
 from kilndesigner import cones
-from kilndesigner.heatloss import HeatLoss, heat_loss
-from kilndesigner.model import Kiln
+from kilndesigner.castable import resolve_material
+from kilndesigner.foundation import CONCRETE_K, CONCRETE_K_SOURCE
+from kilndesigner.model import Face, Kiln
+from kilndesigner.shape import chamber_shape
+from kilndesigner.thermal.surface import FixedSurface, StillAirSurface, Surface
+from kilndesigner.thermal.wall import Slab, solve_wall
 from kilndesigner.units import Q_, Quantity, parse_quantity, si
 from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION
+from kilndesigner.working import Finding, Step, show
+
+# CIBSE Guide C Table C3.7 (electric-and-thermal.md §4.7, [S52])
+EMISSIVITY: dict[str, float] = {
+    "painted": 0.95,
+    "oxidised_steel": 0.79,
+    "rolled_steel_sheet": 0.6,
+}
+EMISSIVITY_SOURCE = "CIBSE Guide C Table C3.7; electric-and-thermal.md §4.7 [S52]"
+# Dry mineral soil, Lienhard Table A.2 (masonry-materials.md [M1]); soil under a hot floor dries
+SOIL_K = 1.0  # W/(m·K)
+GROUND_SOURCE = (
+    "Incropera Table 4.1 case 10, a disk on a semi-infinite medium, S = 2D; dry soil k from "
+    "Lienhard Table A.2; thermal-properties.md §8 [T39] [T40]"
+)
+METHOD_SOURCE = (
+    "Layered wall with k(T), iterated surface temperature, as ASTM C680; natural convection by "
+    "Churchill–Chu and Lloyd–Moran; electric-and-thermal.md §6"
+)
+
+
+class LayerResult(BaseModel):
+    """Steady-state solved temperatures across one lining layer."""
+
+    model_config = ConfigDict(frozen=True)
+
+    material: str
+    thickness: str
+    hot_side: str
+    cold_side: str
+    hot_side_k: float
+    cold_side_k: float
+
+
+class FaceResult(BaseModel):
+    """Steady-state solved heat loss and layer temperatures for one kiln face."""
+
+    model_config = ConfigDict(frozen=True)
+
+    face: Face
+    inside_area: str
+    outside_area: str
+    heat_loss: str
+    surface_temperature: str
+    layers: list[LayerResult]
+
+
+class HeatLoss(BaseModel):
+    """Whole-kiln steady-state heat loss result."""
+
+    model_config = ConfigDict(frozen=True, arbitrary_types_allowed=True)
+
+    top_temperature: str
+    ambient: str
+    total: str
+    total_watts: float
+    faces: list[FaceResult]
+    working: list[Step]
+    findings: list[Finding]
+
 
 # #2 diesel at 100 psi, Olsen p.214 (kiln-reference / fire.py)
 OIL_BTU_PER_GAL = 132_000.0
@@ -85,6 +153,213 @@ def top_temperature_quantity(kiln: Kiln, *, report: Any = None) -> tuple[Quantit
     return _firing_top_temperature(kiln)
 
 
+def _solve_steady_heat_loss(
+    kiln: Kiln,
+    *,
+    ambient: Quantity | None = None,
+    inside: Quantity | None = None,
+) -> HeatLoss:
+    """Solve steady-state wall conduction for each face on :mod:`kilndesigner.thermal.wall`."""
+    if inside is not None:
+        top = inside
+        top_step = Step(name="Inside temperature", value=show(inside))
+    else:
+        top, source = _firing_top_temperature(kiln)
+        top_step = Step(name="Top temperature", value=show(top), reference=source)
+
+    air = ambient if ambient is not None else kiln.site.ambient
+    t_in, t_air = si(top, "K"), si(air, "K")
+    emissivity = EMISSIVITY[kiln.shell.finish]
+    temp_unit, area_unit, len_unit = (
+        ("degF", "ft**2", "in") if kiln.units == "us" else ("degC", "m**2", "mm")
+    )
+
+    working: list[Step] = [
+        top_step,
+        Step(name="Air around the kiln", value=show(air, temp_unit)),
+        Step(
+            name="Shell emissivity",
+            value=show(emissivity),
+            inputs={"finish": kiln.shell.finish},
+            reference=EMISSIVITY_SOURCE,
+        ),
+    ]
+    findings: list[Finding] = []
+    faces: list[FaceResult] = []
+    total = 0.0
+
+    fire = kiln.heat.fire
+    over_fire = fire is not None and any(fb.position == "under" for fb in fire.fireboxes)
+    found = kiln.chamber.foundation
+    grounded = (kiln.chamber.on_ground or found is not None) and not over_fire
+
+    for shape in chamber_shape(kiln).faces():
+        floor = shape.face == "floor"
+        if over_fire and floor:
+            # Fire on both sides: floor heat stays in the firing and isn't counted.
+            continue
+
+        layers = kiln.lining.for_face(shape.face, door_face=kiln.door_face)
+        materials = [resolve_material(kiln, layer.material) for layer in layers]
+        slabs = [
+            Slab(m.id, si(layer.thickness, "m"), m.k)
+            for m, layer in zip(materials, layers, strict=True)
+        ]
+
+        platform = found if floor else None
+        on_slab = False
+        if platform is not None and platform.thickness is not None:
+            on_slab = True
+            slabs.append(Slab("platform", si(platform.thickness, "m"), CONCRETE_K))
+            working.append(
+                Step(
+                    name="Platform under the floor",
+                    value=f"{show(platform.thickness, len_unit)} of {platform.material}, on soil",
+                    formula="λ = 1.36 − 0.136(θ/100) + 0.0057(θ/100)² W/(m·K), θ in °C",
+                    reference=CONCRETE_K_SOURCE,
+                )
+            )
+
+        thickness = sum(s.thickness for s in slabs)
+        ground_surface = grounded and floor
+        if ground_surface:
+            # Incropera Table 4.1 case 10: disk on a semi-infinite medium, S = 2D -> h = 8k/(πD).
+            ground_d = math.sqrt(4 * shape.area_at(thickness) / math.pi)
+            ground_h = 8 * SOIL_K / (math.pi * ground_d)
+            surface: Surface = FixedSurface(ground_h)
+            working.append(
+                Step(
+                    name="Ground under the floor",
+                    value=show(Q_(ground_h, "W/(m**2*K)"), "W/(m**2*K)"),
+                    formula="h = 8k/(πD), D = √(4A/π): a disk on a semi-infinite solid, S = 2D",
+                    inputs={
+                        "soil k (dry mineral soil)": f"{SOIL_K:g} W/(m·K)",
+                        "D": show(Q_(ground_d, "m"), len_unit),
+                    },
+                    reference=GROUND_SOURCE,
+                )
+            )
+        else:
+            surface = StillAirSurface(
+                shape.orientation, shape.characteristic_length(thickness), emissivity
+            )
+
+        result = solve_wall(slabs, t_in, t_air, surface, area=shape.area_at)
+        total += result.heat_flow
+        temps = result.temperatures[: len(layers) + 1]
+        layer_results = [
+            LayerResult(
+                material=m.id,
+                thickness=show(layer.thickness, len_unit),
+                hot_side=show(Q_(temps[i], "K"), temp_unit),
+                cold_side=show(Q_(temps[i + 1], "K"), temp_unit),
+                hot_side_k=temps[i],
+                cold_side_k=temps[i + 1],
+            )
+            for i, (m, layer) in enumerate(zip(materials, layers, strict=True))
+        ]
+        faces.append(
+            FaceResult(
+                face=shape.face,
+                inside_area=show(Q_(shape.inside_area, "m**2"), area_unit),
+                outside_area=show(Q_(result.outside_area, "m**2"), area_unit),
+                heat_loss=show(Q_(result.heat_flow, "W"), "W"),
+                surface_temperature=show(Q_(result.surface, "K"), temp_unit),
+                layers=layer_results,
+            )
+        )
+        working.append(
+            Step(
+                name=f"Heat loss, {shape.face}",
+                value=show(Q_(result.heat_flow, "W"), "W"),
+                formula="Q = A_out·h(Ts)·(Ts − T∞); ∫k dT across each layer = Q·∫dx/A(x)",
+                inputs={
+                    "outside surface": show(Q_(result.surface, "K"), temp_unit),
+                    "surface coefficient h": show(
+                        Q_(result.surface_coefficient, "W/(m**2*K)"), "W/(m**2*K)"
+                    ),
+                    "outside area": show(Q_(result.outside_area, "m**2"), area_unit),
+                },
+                reference=METHOD_SOURCE,
+            )
+        )
+        if ground_surface:
+            working.append(
+                Step(
+                    name="The ground's top face under the " + ("platform" if on_slab else "floor"),
+                    value=show(Q_(result.surface, "K"), temp_unit),
+                    formula="T_s from Q = A_out·h_g·(T_s − T∞), h_g the ground's (above)",
+                    reference=GROUND_SOURCE,
+                    note=(
+                        "Where the "
+                        + ("platform's underside" if on_slab else "floor's outside")
+                        + " meets the soil, at steady state in dry soil."
+                    ),
+                )
+            )
+
+    if kiln.firing.chamber_cones is not None and inside is None:
+        from kilndesigner.shell import chamber_cones_loss
+
+        total, step = chamber_cones_loss(kiln, total, air)
+        working.append(step)
+
+    total_q = Q_(total, "W")
+    if found is not None and found.thickness is not None and not over_fire:
+        floor_note = "The floor loses heat through its platform into the ground."
+    elif grounded:
+        floor_note = "The floor loses heat into the ground."
+    elif over_fire:
+        floor_note = "The floor stands over its fireboxes and isn't counted."
+    else:
+        floor_note = (
+            "The floor is taken as a hot plate facing down in open air, as on a stand; "
+            "on a slab it would lose less."
+        )
+    working.append(
+        Step(
+            name="Total heat loss at top temperature",
+            value=f"{show(total_q, 'kW')} ({show(total_q, 'BTU/hr', 3)})",
+            formula=(
+                "each chamber's share at its own cone (above)"
+                if kiln.firing.chamber_cones is not None and inside is None
+                else f"sum of the {len(faces)} faces"
+            ),
+            note=(
+                "Conduction through the lining only, in steady state: air leaking at the door and "
+                "spy holes, the flue gases and the heat stored in the walls and ware are not in "
+                "it. " + floor_note
+            ),
+        )
+    )
+    if grounded:
+        findings.append(
+            Finding(
+                level="info",
+                message=(
+                    "The floor is built on the ground: its loss is worked out as a disk on dry "
+                    "soil at steady state."
+                    + (
+                        " The platform's thickness isn't given, so its own layer is left out."
+                        if found is not None and found.thickness is None
+                        else ""
+                    )
+                ),
+                reference=GROUND_SOURCE,
+            )
+        )
+
+    return HeatLoss(
+        top_temperature=show(top, temp_unit),
+        ambient=show(air, temp_unit),
+        total=show(total_q, "kW"),
+        total_watts=total,
+        faces=faces,
+        working=working,
+        findings=findings,
+    )
+
+
 def steady_heat_loss(
     kiln: Kiln,
     *,
@@ -92,10 +367,10 @@ def steady_heat_loss(
     ambient: Quantity | None = None,
     inside: Quantity | None = None,
 ) -> HeatLoss:
-    """Return steady-state heat loss for ``kiln`` (isolating ``kilndesigner.heatloss``)."""
+    """Return steady-state heat loss solved directly on :mod:`kilndesigner.thermal.wall`."""
     if loss is not None:
         return loss
-    return heat_loss(kiln, ambient=ambient, inside=inside)
+    return _solve_steady_heat_loss(kiln, ambient=ambient, inside=inside)
 
 
 def outside_face_temperature_k(
@@ -211,7 +486,9 @@ def input_watts(kiln: Kiln, *, report: Any = None) -> float:
 __all__ = [
     "BURNER_PORTS",
     "OIL_BTU_PER_GAL",
+    "FaceResult",
     "HeatLoss",
+    "LayerResult",
     "hot_face_temperature",
     "input_watts",
     "outside_face_temperature_k",

@@ -12,7 +12,6 @@ from kilndesigner.drawings import section_views
 from kilndesigner.frame import cold_thrust_factor, design_frame
 from kilndesigner.geometry import lining_parts, not_drawn, write_model
 from kilndesigner.hardware import build_hardware
-from kilndesigner.heatloss import heat_loss
 from kilndesigner.massing import cells, run_of
 from kilndesigner.report import design_report
 from kilndesigner.run_parts import run_layout
@@ -26,6 +25,7 @@ from kilndesigner.shell import (
     width_at,
     widths_of,
 )
+from kilndesigner.thermal_bridge import steady_heat_loss
 from kilndesigner.units import si
 
 OLSEN = Path(__file__).parents[2] / "examples" / "olsen"
@@ -58,7 +58,7 @@ def test_the_back_wall_takes_its_own_layers() -> None:
     thick = parse_design(
         _edit("kato-coal", ('thickness: 10 in # "10"" by', "thickness: 18 in # by"))
     )
-    assert heat_loss(kato).total_watts > heat_loss(thick).total_watts
+    assert steady_heat_loss(kato).total_watts > steady_heat_loss(thick).total_watts
 
 
 # --- No door ----------------------------------------------------------------------------------
@@ -152,12 +152,12 @@ def test_each_chamber_loses_heat_at_its_own_cone() -> None:
     hot = parse_design(
         _edit("suzuki-kyoto", ('  chamber_cones: ["10", "10", "9", "9", "9", "9", "1"]', ""))
     )
-    each, top = heat_loss(suzuki), heat_loss(hot)
+    each, top = steady_heat_loss(suzuki), steady_heat_loss(hot)
     assert each.total_watts < top.total_watts
     step = next(s for s in each.working if s.name.startswith("Heat loss, each chamber"))
     assert len(step.inputs) == 7
     # Each chamber the same size: the loss is the mean of the run's at each temperature
-    ones = [heat_loss(hot, inside=si_k(t)).total_watts for t in temps]
+    ones = [steady_heat_loss(hot, inside=si_k(t)).total_watts for t in temps]
     assert each.total_watts == pytest.approx(sum(ones) / 7)
     # None takes the firing's top
     some = parse_design(

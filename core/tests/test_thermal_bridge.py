@@ -10,11 +10,14 @@ from typing import Any
 
 import pytest
 
-from kilndesigner import cones, gas, heatloss, thermal_bridge
+from kilndesigner import cones, gas, thermal_bridge
+from kilndesigner.designfile import load_design
 from kilndesigner.model import Firing, Kiln
 from kilndesigner.thermal_bridge import (
     BURNER_PORTS,
+    FaceResult,
     HeatLoss,
+    LayerResult,
     hot_face_temperature,
     input_watts,
     outside_face_temperature_k,
@@ -132,6 +135,8 @@ def _imported_modules(path: Path) -> set[str]:
 def test_thermal_bridge_does_not_import_v1_physics() -> None:
     imported = _imported_modules(SRC_THERMAL_BRIDGE)
     forbidden = {
+        "kilndesigner.heatloss",
+        "kilndesigner.heatloss_checks",
         "kilndesigner.simulation",
         "kilndesigner.target",
         "kilndesigner.slow",
@@ -319,20 +324,59 @@ def test_top_temperature_quantity_precedence_and_provenance() -> None:
         top_temperature_quantity(kiln_neither)
 
 
-def test_steady_heat_loss_delegates_and_reuses_given_loss() -> None:
-    assert HeatLoss is heatloss.HeatLoss
-    assert {"HeatLoss", "steady_heat_loss", "top_temperature_quantity"}.issubset(
-        set(thermal_bridge.__all__)
-    )
+def test_steady_heat_loss_solves_and_reuses_given_loss() -> None:
+    assert HeatLoss.__module__ == "kilndesigner.thermal_bridge"
+    assert FaceResult.__module__ == "kilndesigner.thermal_bridge"
+    assert LayerResult.__module__ == "kilndesigner.thermal_bridge"
+    assert {
+        "FaceResult",
+        "HeatLoss",
+        "LayerResult",
+        "steady_heat_loss",
+        "top_temperature_quantity",
+    }.issubset(set(thermal_bridge.__all__))
 
     kiln = _electric_kiln(cone="6")
     solved = steady_heat_loss(kiln)
     assert isinstance(solved, HeatLoss)
+    assert len(solved.faces) == 6
+    assert all(isinstance(face, FaceResult) for face in solved.faces)
+    assert all(isinstance(layer, LayerResult) for face in solved.faces for layer in face.layers)
     assert steady_heat_loss(kiln, loss=solved) is solved
 
     custom = steady_heat_loss(kiln, ambient=Q_(25.0, "degC"), inside=Q_(1000.0, "degC"))
     assert isinstance(custom, HeatLoss)
     assert custom.total_watts < solved.total_watts
+
+
+def test_steady_heat_loss_covers_metric_grounded_and_over_fire() -> None:
+    examples = Path(__file__).resolve().parents[2] / "examples"
+
+    # Metric units branch ("degC", "m**2", "mm")
+    kannofen = load_design(examples / "olsen" / "kannofen.yaml")
+    metric_loss = steady_heat_loss(kannofen)
+    assert metric_loss.top_temperature.endswith("°C")
+    assert metric_loss.ambient.endswith("°C")
+    assert metric_loss.faces[0].inside_area.endswith("m²")
+    assert metric_loss.faces[0].layers[0].thickness.endswith("mm")
+
+    # On-ground without foundation platform
+    kiln = _electric_kiln(cone="6")
+    grounded_kiln = kiln.model_copy(
+        update={"chamber": kiln.chamber.model_copy(update={"on_ground": True})}
+    )
+    grounded_loss = steady_heat_loss(grounded_kiln)
+    assert any(s.name == "Ground under the floor" for s in grounded_loss.working)
+    assert any(s.name == "The ground's top face under the floor" for s in grounded_loss.working)
+    assert "loses heat into the ground" in (grounded_loss.working[-1].note or "")
+    assert any("built on the ground" in f.message for f in grounded_loss.findings)
+    assert not any("own layer is left out" in f.message for f in grounded_loss.findings)
+
+    # Over-fire floor skip ("under" firebox)
+    breda = load_design(examples / "olsen" / "breda-bottle.yaml")
+    over_fire_loss = steady_heat_loss(breda)
+    assert all(f.face != "floor" for f in over_fire_loss.faces)
+    assert "stands over its fireboxes" in (over_fire_loss.working[-1].note or "")
 
 
 def test_outside_face_temperature_k_solves_reuses_loss_and_refuses_empty() -> None:

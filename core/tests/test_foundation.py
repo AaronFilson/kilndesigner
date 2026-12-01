@@ -11,8 +11,8 @@ from pydantic import ValidationError
 from kilndesigner.designfile import load_design, parse_design
 from kilndesigner.foundation import platform_bearing, platform_top
 from kilndesigner.frame import design_frame
-from kilndesigner.heatloss import heat_loss
 from kilndesigner.model import Kiln
+from kilndesigner.thermal_bridge import steady_heat_loss
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
 PLATFORM = {
@@ -56,7 +56,7 @@ def test_bowen_mountains_walls_bear_on_its_platform() -> None:
 
 def test_a_platforms_heat_and_top_face_are_worked_out_with_its_thickness() -> None:
     kiln = _bowen_on("6 in")
-    loss = heat_loss(kiln)
+    loss = steady_heat_loss(kiln)
     assert any(s.name == "Platform under the floor" for s in loss.working)
     assert "through its platform" in (loss.working[-1].note or "")
     steps, findings = platform_bearing(kiln)
@@ -156,7 +156,7 @@ def test_a_platform_needs_its_strength_and_its_source() -> None:
 
 
 def test_a_platform_puts_the_floor_on_the_ground_even_without_its_thickness() -> None:
-    loss = heat_loss(load_design(BOWEN))  # a platform with no thickness, on_ground not set
+    loss = steady_heat_loss(load_design(BOWEN))  # a platform with no thickness, on_ground not set
     names = [s.name for s in loss.working]
     assert "Ground under the floor" in names
     assert "The ground's top face under the floor" in names
@@ -165,7 +165,7 @@ def test_a_platform_puts_the_floor_on_the_ground_even_without_its_thickness() ->
 
 
 def test_the_ground_under_a_platform_is_shown_below_it() -> None:
-    loss = heat_loss(_bowen_on("6 in"))
+    loss = steady_heat_loss(_bowen_on("6 in"))
     under = next(s for s in loss.working if s.name.startswith("The ground's top face"))
     assert under.name.endswith("under the platform")
     assert "underside" in (under.note or "")
