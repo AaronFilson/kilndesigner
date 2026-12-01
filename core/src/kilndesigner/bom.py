@@ -17,7 +17,6 @@ from kilndesigner.hardware import CHIMNEY_BRICK
 from kilndesigner.masonry import Masonry
 from kilndesigner.materials_checks import within_budget
 from kilndesigner.model import Kiln
-from kilndesigner.sizing import ElectricDesign, GasDesign
 from kilndesigner.units import Q_, parse_quantity, si
 from kilndesigner.working import Finding
 
@@ -92,8 +91,6 @@ def _purchase_word(unit: str, count: int) -> str:
 def bill_of_materials(
     kiln: Kiln,
     masonry: Masonry,
-    electric: ElectricDesign | None,
-    gas: GasDesign | None = None,
     frame: FrameDesign | None = None,
     chimney_bricks: int = 0,
     castables: list[CastableReport] | None = None,
@@ -135,50 +132,6 @@ def bill_of_materials(
             )
         )
 
-    if electric is not None and electric.elements is not None:
-        el = electric.elements
-        mass_lb = si(parse_quantity(el.wire_mass_total), "lb")
-        alloy_id = kiln.heat.electric.alloy if kiln.heat.electric else ""
-        item = prices.for_material(alloy_id)
-        buy_lb = math.ceil(mass_lb * 1.1 * 2) / 2  # 10% extra, to the next half pound
-        needed = f"{el.count} elements of {el.gauge}, {el.length_each} each ({el.wire_mass_total})"
-        if item is None:
-            lines.append(
-                BomLine(
-                    item=f"{electric.alloy} wire", needed=needed, buy=f"{buy_lb:g} lb",
-                    unit_price=None, cost=None, priced_as=None, source=None,
-                )
-            )  # fmt: skip
-            unpriced.append(f"{electric.alloy} wire")
-        else:
-            unit_price = si(parse_quantity(item.price), "USD")
-            total += buy_lb * unit_price
-            lines.append(
-                BomLine(
-                    item=f"{electric.alloy} wire",
-                    needed=needed,
-                    buy=f"{buy_lb:g} lb",
-                    unit_price=f"${unit_price:,.2f}/lb",
-                    cost=buy_lb * unit_price,
-                    priced_as=f"{item.description}, {item.seller}",
-                    source=item.source,
-                )
-            )
-
-    if gas is not None and gas.burners is not None:
-        b = gas.burners
-        lines.append(
-            BomLine(
-                item=f"{b.model} burner",
-                needed=f"{b.count} burners at {b.pressure}, {b.each} each",
-                buy=f"{b.count} burners",
-                unit_price=f"${b.total_cost / b.count:,.2f}",
-                cost=b.total_cost,
-                priced_as=f"{b.model}, Ward Burner Systems",
-                source="combustion-and-masonry.md §3.2, §3.3 [S22, S27]",
-            )
-        )
-        total += b.total_cost
     for c in castables or []:
         for t in c.totals:
             if not t.amount_lb:

@@ -1,5 +1,5 @@
-"""The hardware's checks as sheets (ADR 0013): a port on its wall, a burner in its port, the flue's
-area, and what a hinged door is lined with.
+"""The hardware's checks as sheets (ADR 0013): a port on its wall, a burner in its port,
+and what a hinged door is lined with.
 
 Each sheet starts from the design's own numbers; :mod:`kilndesigner.hardware` decides its findings
 from them.
@@ -125,87 +125,6 @@ def unsized_burner_port(model: str) -> Sheet:
 
 
 @dataclass(frozen=True)
-class FlueNeed:
-    """What Olsen's three ways of sizing an exit flue start from (4th ed. p.236): the burner ports
-    together (when their size is known), the chamber's volume and the burners' input."""
-
-    inlet_in2: float | None
-    volume_ft3: float
-    input_btu_hr: float
-    source: str
-
-
-def flue_area(
-    need: FlueNeed,
-    width: float,
-    height: float,
-    round_: bool,
-    under: float,
-    exits: list[tuple[int, float, str]] | None = None,
-) -> Sheet:
-    """The exit flue against the smallest of Olsen's three starting sizes, "slightly under"
-    allowed: a flue smaller than all of them is outside his practice, and the gases back up.
-    With ``exits`` (each set's count, one hole's area in², and what it is), the exit flues as
-    built, added up, stand in for the one port."""
-    s = Sheet("hardware.flue", "The flue port's area", reference=need.source)
-    terms: list[str] = []
-    if need.inlet_in2 is not None:
-        s.given(
-            "A_1",
-            "method 1: the burner ports together",
-            Q_(need.inlet_in2, "in**2"),
-            source="the burners and their ports",
-        )
-        terms.append("A_1")
-    s.given("V", "the chamber's volume", Q_(need.volume_ft3, "ft**3"), source="the chamber's shape")
-    s.given("a_v", "method 2: flue per cubic foot", Q_(2.5, "in**2/ft**3"), source=f"{need.source}")
-    s.let("A_2", "method 2", "a_v*V", "in**2")
-    s.given(
-        "P",
-        "the burners' input at full fire",
-        Q_(need.input_btu_hr, "BTU/hr"),
-        source="working: Burners",
-    )
-    s.given("b", "method 3: input per square inch", Q_(7000, "BTU/hr/in**2"), source=need.source)
-    s.let("A_3", "method 3", "P/b", "in**2")
-    terms += ["A_2", "A_3"]
-    s.let("A_least", "the smallest of Olsen's starting sizes", f"min({', '.join(terms)})", "in**2")
-    s.given(
-        "k",
-        "slightly under, as Olsen builds small updrafts",
-        under,
-        source="Olsen, 4th ed. p.174: the Olsen 24 kit's 45 in² exit against 50 in² of inlets",
-    )
-    s.let("A_min", "the smallest exit that passes", "k*A_least", "in**2")
-    if exits is not None:
-        terms = []
-        for i, (n, a, what) in enumerate(exits, 1):
-            s.given(f"n_{i}", f"how many {what}", n, source=f"{DESIGN}: draft.exits")
-            s.given(
-                f"a_{i}", f"each of the {what}", Q_(a, "in**2"), source=f"{DESIGN}: draft.exits"
-            )
-            terms.append(f"n_{i}*a_{i}")
-        s.let("A_p", "the exit flues together", " + ".join(terms), "in**2")
-        s.require("A_p", ">=", "A_min", level="warning")
-        s.lever("a_1", Q_(1, "in**2"), Q_(3600, "in**2"))
-        return s
-    s.given(
-        "w",
-        "the port's width" if not round_ else "the port's diameter",
-        Q_(width, "in"),
-        source=f"{DESIGN}: draft.flue_port",
-    )
-    if round_:
-        s.let("A_p", "the port's area", "pi/4*w^2", "in**2")
-    else:
-        s.given("h", "the port's height", Q_(height, "in"), source=f"{DESIGN}: draft.flue_port")
-        s.let("A_p", "the port's area", "w*h", "in**2")
-    s.require("A_p", ">=", "A_min", level="warning")
-    s.lever("w", Q_(1, "in"), Q_(60, "in"))
-    return s
-
-
-@dataclass(frozen=True)
 class DoorLayer:
     name: str
     density: float  # lb/ft³
@@ -238,11 +157,9 @@ def door_lining(layers: list[DoorLayer], dense: list[str], source: str) -> Sheet
 
 __all__ = [
     "DoorLayer",
-    "FlueNeed",
     "Spot",
     "burner_in_port",
     "door_lining",
-    "flue_area",
     "port_fits",
     "unsized_burner_port",
 ]

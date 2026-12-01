@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from kilndesigner import cones, gas, thermal_bridge
+from kilndesigner import cones, thermal_bridge
 from kilndesigner.designfile import load_design
 from kilndesigner.model import Firing, Kiln
 from kilndesigner.thermal_bridge import (
@@ -172,10 +172,17 @@ def test_kept_v1_modules_do_not_import_heatloss_or_gas_directly() -> None:
         )
 
 
-def test_burner_ports_matches_gas_table() -> None:
-    assert BURNER_PORTS == gas.BURNER_PORTS
-    assert "GACO MR750" in thermal_bridge.__all__ or "BURNER_PORTS" in thermal_bridge.__all__
-    assert "Ransome B5" in BURNER_PORTS
+def test_burner_ports_table() -> None:
+    assert {
+        "GACO MR750",
+        "GACO MR100",
+        "Ransome B1",
+        "Ransome B2",
+        "Ransome B3",
+        "Ransome B4",
+        "Ransome B5",
+    } <= set(BURNER_PORTS)
+    assert "BURNER_PORTS" in thermal_bridge.__all__
 
 
 def test_hot_face_temperature_from_v2_reports() -> None:

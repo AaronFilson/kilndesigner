@@ -191,7 +191,7 @@ def test_a_round_updrafts_roof_flue_is_cut_in_the_model() -> None:
 
     kiln = _template("bottle")
     report = design_report(kiln)
-    hardware = build_hardware(kiln, report.frame, report.gas, report.fire)
+    hardware = build_hardware(kiln, report.frame)
     h = kiln.chamber.height.to("mm").magnitude
     assert any(lo[2] >= h - 30 for lo, _, _ in _holes(kiln, hardware))
 

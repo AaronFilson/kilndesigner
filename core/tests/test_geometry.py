@@ -205,34 +205,15 @@ def test_walls_of_fibre_alone_give_an_arch_nothing_to_spring_from() -> None:
 
 def test_the_part_index_says_what_every_part_and_piece_is(kiln: Kiln) -> None:
     report = design_report(kiln)
-    hw = build_hardware(kiln, report.frame, report.gas)
+    hw = build_hardware(kiln, report.frame)
     index = part_index(kiln, report, hw)
-    assert report.electric is not None
-    elements = report.electric.elements
-    assert elements is not None
-    assert set(index) == (
-        {p.name for p in lining_parts(kiln)}
-        | {f"element/{i + 1}" for i in range(elements.groove_rows)}  # one coil a groove
-        | {p.name for p in hw.pieces}
-    )
-    per = elements.groove_rows // elements.count
-    assert per > 1  # an element runs several grooves, each named for its element
-    assert index["element/2"]["title"] == f"Element 1 of {elements.count}, groove 2 of {per}"
+    assert set(index) == {p.name for p in lining_parts(kiln)} | {p.name for p in hw.pieces}
     # JM 26 is drawn in (0.93, 0.89, 0.78): #ede3c7
     assert index["door/1-ifb-jm26"] == {
         "title": "Door, layer 1 from the inside",
         "detail": f"{JM26}, 4½ in thick",
         "kind": "Insulating firebrick",
         "colour": "#ede3c7",
-    }
-    assert index[f"element/{elements.groove_rows}"] == {
-        "title": f"Element {elements.count} of {elements.count}, groove {per} of {per}",
-        "detail": (
-            f"{elements.gauge} {report.electric.alloy}, {elements.length_each} of wire, "
-            f"{elements.power_each}"
-        ),
-        "kind": "Elements",
-        "colour": "#8c8c94",
     }
     case = next(p for p in hw.pieces if p.name == "case/left")
     assert index["case/left"] == {
@@ -291,7 +272,7 @@ def test_a_build_writes_the_model_what_each_part_is_and_the_ports(
     assert set(files) == {"step", "gltf", "parts", "layout"}
     assert files["step"].stat().st_size > 1000
     assert files["gltf"].read_bytes()[:4] == b"glTF"
-    hw = build_hardware(kiln, report.frame, report.gas)
+    hw = build_hardware(kiln, report.frame)
     assert json.loads(files["parts"].read_text("utf-8")) == part_index(kiln, report, hw)
     assert files["layout"] == tmp_path / LAYOUT
     shown = json.loads(json.dumps(layout(kiln, hw)))
@@ -308,9 +289,15 @@ def test_ports_cut_the_lining_and_chimney_but_not_the_burners() -> None:
         "gas-crossdraft.yaml",
         roof={"type": "flat"},
         heat__gas__burners={"model": "Ransome B4", "count": 2},
+        draft={
+            "type": "cross",
+            "flue_wall": "back",
+            "flue_port": {"width": "9 in", "height": "7.5 in"},
+            "chimney": {"height": "6 ft", "inside": {"width": "9 in", "depth": "9 in"}},
+        },
     )
     report = design_report(kiln)
-    hw = build_hardware(kiln, report.frame, report.gas)
+    hw = build_hardware(kiln, report.frame)
     solids = {c.label: c for c in build_model(kiln, hardware=hw).children}
     parts = lining_parts(kiln)
     assert list(solids) == [p.name for p in parts] + [p.name for p in hw.pieces]

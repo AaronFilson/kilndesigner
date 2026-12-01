@@ -11,11 +11,10 @@ from pydantic import ValidationError
 
 from kilndesigner.build import design_document
 from kilndesigner.designfile import load_design
-from kilndesigner.fire import design_fire
 from kilndesigner.hardware import MM, Hardware, build_hardware, floor_and_roof_holes
 from kilndesigner.masonry import plan_masonry
 from kilndesigner.model import Holes, Kiln
-from kilndesigner.openings import grid_places, wall_places
+from kilndesigner.openings import exit_flues_step, grid_places, wall_places
 from kilndesigner.report import design_report
 from kilndesigner.run_parts import flue_holes, flue_rows
 
@@ -42,7 +41,7 @@ def _with(kiln: Kiln, **changes: Any) -> Kiln:
 
 def _hardware(kiln: Kiln) -> Hardware:
     report = design_report(kiln)
-    return build_hardware(kiln, report.frame, report.gas, report.fire)
+    return build_hardware(kiln, report.frame)
 
 
 def _round_trip(kiln: Kiln) -> None:
@@ -134,42 +133,17 @@ def test_holes_spread_evenly_when_not_placed() -> None:
     assert three.total_in2() == 108
 
 
-# ---- The flue area the rules use: the stated flues added up --------------------------------
+# ---- Exit flues step helper ----------------------------------------------------------------
 
 
-def test_a_wood_kilns_flue_area_is_its_exit_flues_added_up() -> None:
-    kiln = load_design(EXAMPLES / "olsen" / "singh-coal.yaml")
-    fire = design_fire(kiln)
-    assert fire.flue_area_in2 == pytest.approx(12 * 36)
-    step = next(s for s in fire.working if s.name == "Exit flues as built, together")
+def test_exit_flues_step_formats_sum_and_comparison() -> None:
+    step = exit_flues_step("12 × 6 × 6 in (36.0 in²) in the floor", 432.0, (360.0, "1 : 1"))
     assert step.value == "432 in²"
     assert step.inputs["exit flues"] == "12 × 6 × 6 in (36.0 in²) in the floor"
-
-
-def test_a_gas_kilns_exit_flues_are_checked_together_against_olsens_one_to_one() -> None:
-    kiln = load_design(EXAMPLES / "olsen" / "kahler-salt.yaml")
-    report = design_report(kiln)
-    assert report.gas is not None
-    step = next(s for s in report.gas.working if s.name == "Exit flues as built, together")
-    assert step.value == "122 in²"  # 3 × 4½ × 9 in
     assert "1 : 1" in step.inputs["Olsen's starting size"]
-    # Too small together: the check's working adds them up
-    small = _with(
-        kiln, exits=[{"through": "floor", "count": 2, "port": {"width": "2 in", "height": "2 in"}}]
-    )
-    hw = _hardware(small)
-    found = next(f for f in hw.findings if f.check is not None and f.check.id == "hardware.flue")
-    assert "exit flues together are 8 in²" in found.message
-    assert found.check is not None
-    assert any("n_1*a_1" in str(x) for x in found.check.model_dump().values())
-
-
-def test_several_chimneys_as_built_add_up_for_the_grate() -> None:
-    kiln = _template("wood-fast-fire")
-    one = design_fire(kiln)
-    two = design_fire(_with(kiln, chimneys=2))
-    assert two.chimney_area_in2 == pytest.approx(2 * one.chimney_area_in2)
-    assert any(s.name == "Chimneys' section together" for s in two.working)
+    assert step.inputs["as built ÷ starting size"] == "1.20"
+    plain = exit_flues_step("4 × 36 in²", 144.0)
+    assert "Olsen's starting size" not in plain.inputs
 
 
 # ---- Drawn: the 3D model's openings and pieces, and the brick count ------------------------
@@ -214,7 +188,10 @@ def test_a_wall_hole_that_doesnt_fit_is_refused_with_its_reason() -> None:
 
 
 def test_two_chimneys_stand_along_the_flue_wall_with_a_damper_on_each_top() -> None:
-    kiln = load_design(EXAMPLES / "olsen" / "bae-gilgama.yaml")
+    kiln = _with(
+        load_design(EXAMPLES / "olsen" / "bae-gilgama.yaml"),
+        chimney={"height": "8 ft", "inside": {"width": "9 in", "depth": "9 in"}},
+    )
     hw = _hardware(kiln)
     stacks = [p for p in hw.pieces if p.name.startswith("chimney/stack")]
     assert [p.name for p in stacks] == ["chimney/stack-1", "chimney/stack-2"]
@@ -226,7 +203,10 @@ def test_two_chimneys_stand_along_the_flue_wall_with_a_damper_on_each_top() -> N
 
 
 def test_a_damper_slot_and_a_passive_air_hole_where_the_design_puts_them() -> None:
-    kiln = load_design(EXAMPLES / "olsen" / "conrad-teardrop.yaml")
+    kiln = _with(
+        load_design(EXAMPLES / "olsen" / "conrad-teardrop.yaml"),
+        chimney={"height": "8 ft", "inside": {"width": "9 in", "depth": "9 in"}},
+    )
     hw = _hardware(kiln)
     slot = next(o for o in hw.openings if o.name == "port/damper")
     assert slot.box[0][2] / MM == pytest.approx(73)

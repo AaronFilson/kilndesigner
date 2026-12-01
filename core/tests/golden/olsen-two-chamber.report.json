@@ -25,15 +25,6 @@
         "unit_price": null
       },
       {
-        "buy": "938 bricks",
-        "cost": 5112.1,
-        "item": "Chimney and flue duct: hard firebrick",
-        "needed": "938 straights (with 5 % for cuts and breakage)",
-        "priced_as": "Super-duty hard firebrick, 9 × 4½ × 2½ in, Sheffield Pottery",
-        "source": "combustion-and-masonry.md §9 [S70]",
-        "unit_price": "$5.45"
-      },
-      {
         "buy": "46 ft",
         "cost": null,
         "item": "Grate bars: ¾ in round steel bar",
@@ -44,11 +35,10 @@
       }
     ],
     "prices_checked": "2026-10-21",
-    "total": 5112.1
+    "total": 0.0
   },
   "castables": [],
   "chamber_volume": "251 ft³",
-  "electric": null,
   "engine_version": "0.1.0",
   "findings": [
     {
@@ -130,7 +120,7 @@
             "symbol": "γ_1",
             "text": null,
             "unit": "force_pound / foot ** 3",
-            "value": 6442.969050000003
+            "value": 6442.969050000002
           },
           {
             "expr": "γ_1*e_1",
@@ -143,7 +133,7 @@
             "symbol": "g",
             "text": null,
             "unit": "lbf/ft**2",
-            "value": 1472.8627248300008
+            "value": 1472.8627248300006
           },
           {
             "expr": "max((H_c/μ - N)/g, 0*e_1)",
@@ -156,7 +146,7 @@
             "symbol": "z_s",
             "text": null,
             "unit": "in",
-            "value": 1.4168983406389035
+            "value": 1.4168983406389037
           }
         ],
         "id": "frame.end-wall-slide",
@@ -183,30 +173,6 @@
       "level": "warning",
       "message": "Each end wall, standing on its own, needs friction 0.97 at the arch's springing to hold its cold thrust, more than a hot dry joint's 0.5: friction alone can't hold the wall's top 55.8 in, down from the springing. Mortar's bond, masonry over the skewback or bracing at the springing would carry it, but none is counted here: brace the springing, or raise the arch (a higher rise pushes less).",
       "reference": "Coulomb friction at a dry bed joint (BIA TN 31A: stable if the resultant's angle to the joint's normal is under the angle of friction; door-headers.md §D3.3), checked apart from the safe theorem, which assumes no sliding (Heyman; Huerta 2001; Gilbert, Casapulla & Ahmed 2006: sliding governs where the normal force is small); physics review part 2, finding 3. Mortar's cohesion is left out: none is sourced hot; Oliveira, Rodrigues, Pereira, Lourenço and Marschall (2021) §6.3: dry joints of a dense alumina-spinel brick, friction angles 30.9° at 20 °C and 26.5°, 27.0°, 27.9° at 300, 600 and 900 °C (μ = tan: 0.60; 0.50, 0.51, 0.53), the least hot value taken, as the joint's temperature isn't worked out; mortar-and-brick-strength.md S1 [R1]"
-    },
-    {
-      "check": null,
-      "level": "info",
-      "message": "The floor is built on the ground: its loss is worked out as a disk on dry soil at steady state. Early in a firing cold ground takes more, about twice as much at 12 hours, and wet ground more again.",
-      "reference": "Incropera Table 4.1 case 10, a disk on a semi-infinite medium, S = 2D; dry soil k from Lienhard Table A.2; thermal-properties.md §8 [T39] [T40]"
-    },
-    {
-      "check": null,
-      "level": "info",
-      "message": "Morgan Thermal Ceramics K-26 insulating firebrick runs down to 199 °F (data from 500 °F); past its data sheet's points the conductivity is carried on along the nearest pair of points above the data, and held at the first point's value below it (no lower: more heat loss, the safe side).",
-      "reference": "castables.md §6.3, Morgan K series data sheet, 1 January 2025 [S49] [S50]"
-    },
-    {
-      "check": null,
-      "level": "info",
-      "message": "Heat loss is the steady loss with the kiln held at top temperature. It does not include the heat stored in the walls and ware during the firing.",
-      "reference": null
-    },
-    {
-      "check": null,
-      "level": "info",
-      "message": "Wood use per firing isn't worked out for this kiln: docs/research has no heating value for wood, nor how much of it a firebox turns into heat in the kiln, so its cords can't be found from the heat it needs. To compare, Olsen's fast-fire kiln, 12–16 ft³ of insulating brick, reaches cone 10 in 3½ h on less than a quarter of a cord (p.139, p.143); a 40 ft³ hard-brick kiln takes 12 to 14 h (p.143).",
-      "reference": "Olsen, The Kiln Book, 4th ed., p.139 and p.143: a 12–16 ft³ fast-fire wood kiln of 2300 °F insulating brick reaches cone 10 in 3½ h on 'less than a quarter of a cord of wood for a 3½ to 4-hour firing'; a 40 ft³ kiln of hard brick averages 12 to 14 hours"
     },
     {
       "check": null,
@@ -267,7 +233,7 @@
             "symbol": "ρ_1",
             "text": null,
             "unit": "force_pound / foot ** 3",
-            "value": 6442.969050000003
+            "value": 6442.969050000002
           },
           {
             "expr": "t_1",
@@ -371,7 +337,7 @@
             "symbol": "γ_1",
             "text": null,
             "unit": "force_pound / foot ** 3",
-            "value": 6442.969050000003
+            "value": 6442.969050000002
           },
           {
             "expr": "e_1",
@@ -410,7 +376,7 @@
             "symbol": "G",
             "text": null,
             "unit": "lbf/ft",
-            "value": 939.0089015881188
+            "value": 939.0089015881185
           },
           {
             "expr": "W/2",
@@ -462,7 +428,7 @@
             "symbol": "x_R",
             "text": null,
             "unit": "in",
-            "value": 0.5806083859531393
+            "value": 0.5806083859531395
           },
           {
             "expr": "2*e/3",
@@ -760,12 +726,6 @@
     {
       "check": null,
       "level": "info",
-      "message": "Damper: a kiln shelf in a slot 21 in wide and one course high, about a foot above the top of the flue. Brace the chimney with angle at its corners and tie it to the kiln frame.",
-      "reference": "kiln-hardware.md §3.2–3.3 [S4]"
-    },
-    {
-      "check": null,
-      "level": "info",
       "message": "Three spy holes, 2¼ × 2½ in (a quarter brick), in the door: about 8 in above the floor (a course above any burner ports there), midway and near the top, a few inches off centre so they miss the shelf posts. Cone packs in the top and bottom, draw rings in the middle.",
       "reference": "kiln-hardware.md §2 [S4] [S13]"
     },
@@ -824,92 +784,6 @@
       "reference": null
     }
   ],
-  "fire": {
-    "chimney_area_in2": 243.0,
-    "chimney_height": "18.2 ft (218 in) above the chamber floor",
-    "chimney_height_in": 218.5,
-    "chimney_range": "8.0–18.2 ft",
-    "draft": [
-      "0.167 in. w.c. (42 Pa) with flue gas at 1000 °F",
-      "0.213 in. w.c. (53 Pa) with flue gas at top"
-    ],
-    "findings": [
-      {
-        "check": null,
-        "level": "info",
-        "message": "Wood use per firing isn't worked out for this kiln: docs/research has no heating value for wood, nor how much of it a firebox turns into heat in the kiln, so its cords can't be found from the heat it needs. To compare, Olsen's fast-fire kiln, 12–16 ft³ of insulating brick, reaches cone 10 in 3½ h on less than a quarter of a cord (p.139, p.143); a 40 ft³ hard-brick kiln takes 12 to 14 h (p.143).",
-        "reference": "Olsen, The Kiln Book, 4th ed., p.139 and p.143: a 12–16 ft³ fast-fire wood kiln of 2300 °F insulating brick reaches cone 10 in 3½ h on 'less than a quarter of a cord of wood for a 3½ to 4-hour firing'; a 40 ft³ kiln of hard brick averages 12 to 14 hours"
-      }
-    ],
-    "fireboxes": [
-      "1 × 14 × 55 in at the front wall, a 14 × 55 in grate",
-      "1 × 14 × 55 in at the front wall, a 14 × 55 in grate"
-    ],
-    "flue_area": "182 in²",
-    "flue_area_in2": 182.25,
-    "fuel": "wood",
-    "full_fire_btu_hr": 0.0,
-    "grate_area": "1,540 in²",
-    "grate_area_in2": 1540.0,
-    "inlet_area_in2": null,
-    "working": [
-      {
-        "formula": null,
-        "inputs": {
-          "floor, all fireboxes": "1,540 in²",
-          "grate, all fireboxes": "1,540 in²"
-        },
-        "name": "Fireboxes",
-        "note": null,
-        "reference": null,
-        "value": "1 × 14 × 55 in at the front wall, a 14 × 55 in grate; 1 × 14 × 55 in at the front wall, a 14 × 55 in grate"
-      },
-      {
-        "formula": null,
-        "inputs": {
-          "how": "13.5 × 18 in: the grate ÷ 7"
-        },
-        "name": "Chimney's section at the base",
-        "note": null,
-        "reference": "Olsen, The Kiln Book, 4th ed., p.76: wood grate 10 × the chimney's section at its base; p.77: he now uses about 7 : 1, and groundhogs run about 4 : 1",
-        "value": "243 in²"
-      },
-      {
-        "formula": "least 2 × downward pull (p.130, Fig. 5-2); most 3 × downward pull + ⅓ × horizontal pull (Rule 5, p.80)",
-        "inputs": {
-          "downward pull": "48.0 in",
-          "horizontal pull": "223.5 in",
-          "range": "8.0–18.2 ft"
-        },
-        "name": "Chimney height",
-        "note": "Build it to be tuned: add or take off brick, and damper it. 'If the chimney seems too tall, it probably is' (p.80). The height is measured from the chamber floor. Sources disagree on horizontal pull: Olsen and Ward add ⅓ ft of chimney per foot, Rhodes 2 ft (kiln-hardware.md, conflict on horizontal pull); Olsen's is used, as ADR 0014 takes his built kilns as the reference.",
-        "reference": "Olsen, The Kiln Book, 4th ed., p.80 (Principle 5): 3 ft of chimney per ft of downward pull plus 1 ft per 3 ft of horizontal pull, inside the kiln; p.130 (Fig. 5-2): the early Far-East proportions, a chimney twice the chamber's height (4 m on a 2 m cube), are the least and Rule 5 the most",
-        "value": "18.2 ft (218 in) above the chamber floor"
-      },
-      {
-        "formula": null,
-        "inputs": {
-          "air pressure": "101.3 kPa",
-          "outside air": "70 °F"
-        },
-        "name": "Draft at the chimney's base",
-        "note": null,
-        "reference": "Stack effect, ΔP = 0.0342·a·h·(1/To − 1/Ti); combustion-and-masonry.md §4.2 [S42]",
-        "value": "0.167 in. w.c. (42 Pa) with flue gas at 1000 °F"
-      },
-      {
-        "formula": null,
-        "inputs": {
-          "air pressure": "101.3 kPa",
-          "outside air": "70 °F"
-        },
-        "name": "Draft at the chimney's base",
-        "note": null,
-        "reference": "Stack effect, ΔP = 0.0342·a·h·(1/To − 1/Ti); combustion-and-masonry.md §4.2 [S42]",
-        "value": "0.213 in. w.c. (53 Pa) with flue gas at top"
-      }
-    ]
-  },
   "frame": {
     "angle": null,
     "angle_leg_in": 0.0,
@@ -1684,267 +1558,6 @@
         "note": "Long service near its rating can shrink IFB enough to open its joints; no source says how near, so the margin is shown, not judged.",
         "reference": "Brosnan, 'Alumina-Silica Brick': IFB 'for long-term exposures near the rated service temperature, shrinkage may occur sufficiently to allow joint opening', so use a higher duty rating than the process temperature alone needs; refractory-movement-and-mortar.md §1.1 [M1]; rating: castables.md §6.3, Morgan K series data sheet, 1 January 2025 [S49] [S50]",
         "value": "rated 2606 °F; the kiln fires to 2361 °F, 245 °F below"
-      }
-    ]
-  },
-  "gas": null,
-  "heat_loss": {
-    "ambient": "70 °F",
-    "faces": [
-      {
-        "face": "left",
-        "heat_loss": "8147 W",
-        "inside_area": "54.72 ft²",
-        "layers": [
-          {
-            "cold_side": "218.9 °F",
-            "cold_side_k": 377.00426210706036,
-            "hot_side": "2361 °F",
-            "hot_side_k": 1567.1499999999269,
-            "material": "ifb-k26",
-            "thickness": "9 in"
-          }
-        ],
-        "outside_area": "84.11 ft²",
-        "surface_temperature": "218.9 °F"
-      },
-      {
-        "face": "right",
-        "heat_loss": "8147 W",
-        "inside_area": "54.72 ft²",
-        "layers": [
-          {
-            "cold_side": "218.9 °F",
-            "cold_side_k": 377.00426210706036,
-            "hot_side": "2361 °F",
-            "hot_side_k": 1567.1499999999269,
-            "material": "ifb-k26",
-            "thickness": "9 in"
-          }
-        ],
-        "outside_area": "84.11 ft²",
-        "surface_temperature": "218.9 °F"
-      },
-      {
-        "face": "back",
-        "heat_loss": "1752 W",
-        "inside_area": "9.587 ft²",
-        "layers": [
-          {
-            "cold_side": "199 °F",
-            "cold_side_k": 365.9386200285601,
-            "hot_side": "2361 °F",
-            "hot_side_k": 1567.1500000000258,
-            "material": "ifb-k26",
-            "thickness": "9 in"
-          }
-        ],
-        "outside_area": "21.85 ft²",
-        "surface_temperature": "199 °F"
-      },
-      {
-        "face": "front",
-        "heat_loss": "1752 W",
-        "inside_area": "9.587 ft²",
-        "layers": [
-          {
-            "cold_side": "199 °F",
-            "cold_side_k": 365.9386200285601,
-            "hot_side": "2361 °F",
-            "hot_side_k": 1567.1500000000258,
-            "material": "ifb-k26",
-            "thickness": "9 in"
-          }
-        ],
-        "outside_area": "21.85 ft²",
-        "surface_temperature": "199 °F"
-      },
-      {
-        "face": "floor",
-        "heat_loss": "5312 W",
-        "inside_area": "73.33 ft²",
-        "layers": [
-          {
-            "cold_side": "1417 °F",
-            "cold_side_k": 1042.777991332718,
-            "hot_side": "2361 °F",
-            "hot_side_k": 1567.1500000000008,
-            "material": "ifb-k26",
-            "thickness": "9 in"
-          }
-        ],
-        "outside_area": "106.5 ft²",
-        "surface_temperature": "1417 °F"
-      },
-      {
-        "face": "roof",
-        "heat_loss": "1.248e+04 W",
-        "inside_area": "84 ft²",
-        "layers": [
-          {
-            "cold_side": "207.2 °F",
-            "cold_side_k": 370.50498458371425,
-            "hot_side": "2361 °F",
-            "hot_side_k": 1567.1500000000262,
-            "material": "ifb-k26",
-            "thickness": "9 in"
-          }
-        ],
-        "outside_area": "127.7 ft²",
-        "surface_temperature": "207.2 °F"
-      }
-    ],
-    "findings": [
-      {
-        "check": null,
-        "level": "info",
-        "message": "The floor is built on the ground: its loss is worked out as a disk on dry soil at steady state. Early in a firing cold ground takes more, about twice as much at 12 hours, and wet ground more again.",
-        "reference": "Incropera Table 4.1 case 10, a disk on a semi-infinite medium, S = 2D; dry soil k from Lienhard Table A.2; thermal-properties.md §8 [T39] [T40]"
-      },
-      {
-        "check": null,
-        "level": "info",
-        "message": "Morgan Thermal Ceramics K-26 insulating firebrick runs down to 199 °F (data from 500 °F); past its data sheet's points the conductivity is carried on along the nearest pair of points above the data, and held at the first point's value below it (no lower: more heat loss, the safe side).",
-        "reference": "castables.md §6.3, Morgan K series data sheet, 1 January 2025 [S49] [S50]"
-      },
-      {
-        "check": null,
-        "level": "info",
-        "message": "Heat loss is the steady loss with the kiln held at top temperature. It does not include the heat stored in the walls and ware during the firing.",
-        "reference": null
-      }
-    ],
-    "top_temperature": "2361 °F",
-    "total": "37.59 kW",
-    "total_watts": 37587.14226658963,
-    "working": [
-      {
-        "formula": null,
-        "inputs": {
-          "cone": "11",
-          "final heating rate": "60 °C/h"
-        },
-        "name": "Top temperature",
-        "note": null,
-        "reference": "Orton cone charts; cones.md and electric-and-thermal.md §8",
-        "value": "1294 °C (2361 °F)"
-      },
-      {
-        "formula": null,
-        "inputs": {},
-        "name": "Air around the kiln",
-        "note": null,
-        "reference": null,
-        "value": "70 °F"
-      },
-      {
-        "formula": null,
-        "inputs": {
-          "finish": "oxidised_steel"
-        },
-        "name": "Shell emissivity",
-        "note": null,
-        "reference": "CIBSE Guide C Table C3.7; electric-and-thermal.md §4.7 [S52]",
-        "value": "0.79"
-      },
-      {
-        "formula": "Q = A_out·h(Ts)·(Ts − T∞); ∫k dT across each layer = Q·∫dx/A(x)",
-        "inputs": {
-          "outside area": "84.11 ft²",
-          "outside surface": "218.9 °F",
-          "surface coefficient h": "12.6 W/K/m²"
-        },
-        "name": "Heat loss, left",
-        "note": null,
-        "reference": "Layered wall with k(T), iterated surface temperature, as ASTM C680; natural convection by Churchill–Chu and Lloyd–Moran; electric-and-thermal.md §6",
-        "value": "8147 W"
-      },
-      {
-        "formula": "Q = A_out·h(Ts)·(Ts − T∞); ∫k dT across each layer = Q·∫dx/A(x)",
-        "inputs": {
-          "outside area": "84.11 ft²",
-          "outside surface": "218.9 °F",
-          "surface coefficient h": "12.6 W/K/m²"
-        },
-        "name": "Heat loss, right",
-        "note": null,
-        "reference": "Layered wall with k(T), iterated surface temperature, as ASTM C680; natural convection by Churchill–Chu and Lloyd–Moran; electric-and-thermal.md §6",
-        "value": "8147 W"
-      },
-      {
-        "formula": "Q = A_out·h(Ts)·(Ts − T∞); ∫k dT across each layer = Q·∫dx/A(x)",
-        "inputs": {
-          "outside area": "21.85 ft²",
-          "outside surface": "199 °F",
-          "surface coefficient h": "12.04 W/K/m²"
-        },
-        "name": "Heat loss, back",
-        "note": null,
-        "reference": "Layered wall with k(T), iterated surface temperature, as ASTM C680; natural convection by Churchill–Chu and Lloyd–Moran; electric-and-thermal.md §6",
-        "value": "1752 W"
-      },
-      {
-        "formula": "Q = A_out·h(Ts)·(Ts − T∞); ∫k dT across each layer = Q·∫dx/A(x)",
-        "inputs": {
-          "outside area": "21.85 ft²",
-          "outside surface": "199 °F",
-          "surface coefficient h": "12.04 W/K/m²"
-        },
-        "name": "Heat loss, front",
-        "note": null,
-        "reference": "Layered wall with k(T), iterated surface temperature, as ASTM C680; natural convection by Churchill–Chu and Lloyd–Moran; electric-and-thermal.md §6",
-        "value": "1752 W"
-      },
-      {
-        "formula": "h = 8k/(πD), D = √(4A/π): a disk on a semi-infinite solid, S = 2D",
-        "inputs": {
-          "D": "139.7 in",
-          "soil k (dry mineral soil)": "1 W/(m·K)"
-        },
-        "name": "Ground under the floor",
-        "note": null,
-        "reference": "Incropera Table 4.1 case 10, a disk on a semi-infinite medium, S = 2D; dry soil k from Lienhard Table A.2; thermal-properties.md §8 [T39] [T40]",
-        "value": "0.7176 W/K/m²"
-      },
-      {
-        "formula": "Q = A_out·h(Ts)·(Ts − T∞); ∫k dT across each layer = Q·∫dx/A(x)",
-        "inputs": {
-          "outside area": "106.5 ft²",
-          "outside surface": "1417 °F",
-          "surface coefficient h": "0.7176 W/K/m²"
-        },
-        "name": "Heat loss, floor",
-        "note": null,
-        "reference": "Layered wall with k(T), iterated surface temperature, as ASTM C680; natural convection by Churchill–Chu and Lloyd–Moran; electric-and-thermal.md §6",
-        "value": "5312 W"
-      },
-      {
-        "formula": "T_s from Q = A_out·h_g·(T_s − T∞), h_g the ground's (above)",
-        "inputs": {},
-        "name": "The ground's top face under the floor",
-        "note": "Where the floor's outside meets the soil, at steady state in dry soil; the ground far off is taken at the air's temperature. Damp ground, or early in a firing, takes more heat and runs cooler here.",
-        "reference": "Incropera Table 4.1 case 10, a disk on a semi-infinite medium, S = 2D; dry soil k from Lienhard Table A.2; thermal-properties.md §8 [T39] [T40]",
-        "value": "1417 °F"
-      },
-      {
-        "formula": "Q = A_out·h(Ts)·(Ts − T∞); ∫k dT across each layer = Q·∫dx/A(x)",
-        "inputs": {
-          "outside area": "127.7 ft²",
-          "outside surface": "207.2 °F",
-          "surface coefficient h": "13.79 W/K/m²"
-        },
-        "name": "Heat loss, roof",
-        "note": null,
-        "reference": "Layered wall with k(T), iterated surface temperature, as ASTM C680; natural convection by Churchill–Chu and Lloyd–Moran; electric-and-thermal.md §6",
-        "value": "1.248e+04 W"
-      },
-      {
-        "formula": "sum of the six faces",
-        "inputs": {},
-        "name": "Total heat loss at top temperature",
-        "note": "Conduction through the lining only, in steady state: air leaking at the door and spy holes, the flue gases and the heat stored in the walls and ware are not in it. The floor loses heat into the ground.",
-        "reference": null,
-        "value": "37.59 kW (1.28e+05 Btu/h)"
       }
     ]
   },

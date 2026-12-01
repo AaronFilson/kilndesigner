@@ -68,7 +68,7 @@ def test_a_kiln_set_over_its_walls_has_no_door() -> None:
     singh = parse_design(_text("singh-lowfire"))
     assert singh.door_wall is None
     assert singh.door_kind is None
-    hw = build_hardware(singh, design_frame(singh), None, None)
+    hw = build_hardware(singh, design_frame(singh))
     assert any("has no door" in f.message for f in hw.findings)
     assert not any(p.face == "front" and "door" in p.name for p in lining_parts(singh))
 
@@ -119,7 +119,7 @@ def test_a_hung_door_in_part_of_a_wall_weighs_the_opening() -> None:
     assert area == pytest.approx(600 / 144)
     density = parse_quantity(resolve_material(kato, kato.lining.walls[0].material).density)
     assert weight == pytest.approx(si(density, "lb/ft**3") * 18 / 12 * 600 / 144)
-    hw = build_hardware(kato, design_frame(kato), None, None)
+    hw = build_hardware(kato, design_frame(kato))
     assert any("hung on its own frame" in f.message for f in hw.findings)
 
 

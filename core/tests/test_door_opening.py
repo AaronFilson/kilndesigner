@@ -182,7 +182,7 @@ def test_the_least_thrust_is_no_more_than_the_most_in_a_thick_ring() -> None:
 
 def test_a_hinged_door_in_part_of_a_wall_hangs_round_the_opening() -> None:
     kiln = _kiln("gas-crossdraft.yaml", {**LINTEL, "door": "hinged"})
-    hw = build_hardware(kiln, design_frame(kiln), None)
+    hw = build_hardware(kiln, design_frame(kiln))
     frame = next(p for p in hw.pieces if p.name == "door/frame")
     xs = [b[0][0] for b in frame.boxes] + [b[1][0] for b in frame.boxes]
     assert min(xs) == pytest.approx(-10 * 25.4, abs=30)
@@ -231,9 +231,7 @@ def test_a_hybrids_door_takes_burner_ports_through_its_bricks() -> None:
     assert kiln.loading.opening is not None
     assert kiln.heat.electric is not None
     assert [p for p in lining_parts(kiln) if p.name.startswith("door/")]
-    from kilndesigner.gas import design_gas
-
-    hw = build_hardware(kiln, design_frame(kiln), design_gas(kiln))
+    hw = build_hardware(kiln, design_frame(kiln))
     assert not hw.refused
     burners = [p for p in hw.ports if p.kind == "burner"]
     assert len(burners) == 8
@@ -284,7 +282,7 @@ def test_a_row_takes_a_door_into_each_chamber() -> None:
     assert head is not None
     assert any(s.name == "A door in each chamber" for s in head.working)
     assert door_across(kiln) == pytest.approx(-8)
-    hw = build_hardware(kiln, design_frame(kiln), None)
+    hw = build_hardware(kiln, design_frame(kiln))
     assert any("one into each chamber" in f.message for f in hw.findings)
 
 
@@ -383,10 +381,8 @@ def test_spy_holes_go_low_between_burners_up_the_door_sides_and_under_its_arched
     """The author's door: burners in two columns at ±9 in leave the spy holes' column (3 in
     either side of the middle) clear, so the holes aren't pushed above them (the user: the spy
     holes go lower); the top hole stays a course under the arched head at its outer edge."""
-    from kilndesigner.gas import design_gas
-
     kiln = load_design(Path(__file__).parents[2] / "examples" / "pnw-hybrid-crossdraft.yaml")
-    hw = build_hardware(kiln, design_frame(kiln), design_gas(kiln))
+    hw = build_hardware(kiln, design_frame(kiln))
     spies = sorted(p.up for p in hw.ports if p.kind == "spy")
     burners = [p.up for p in hw.ports if p.kind == "burner"]
     assert len(spies) == 3
@@ -402,13 +398,11 @@ def test_spy_holes_go_low_between_burners_up_the_door_sides_and_under_its_arched
 def test_spy_holes_under_a_flat_heads_rounded_corner(corner: float) -> None:
     """Under a flat head the top hole stays a course under it; a corner rounded far enough in to
     come over the holes' outer edge brings that down to the corner's curve there."""
-    from kilndesigner.gas import design_gas
-
     path = Path(__file__).parents[2] / "examples" / "pnw-hybrid-crossdraft.yaml"
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     data["loading"]["opening"].update(head="flat", corner=f"{corner} in")
     kiln = Kiln.model_validate(data)
-    hw = build_hardware(kiln, design_frame(kiln), design_gas(kiln))
+    hw = build_hardware(kiln, design_frame(kiln))
     door = kiln.loading.opening
     assert door is not None
     head = si(door.height, "in")
