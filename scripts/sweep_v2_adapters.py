@@ -30,6 +30,26 @@ DEFAULT_STAGES: tuple[str, ...] = (
     "draft-path-spec",
 )
 
+BENCH_STAGES: tuple[str, ...] = (
+    "statics-spec-bench",
+    "heat-spec-bench",
+)
+
+ALL_STAGES: tuple[str, ...] = (*DEFAULT_STAGES, *BENCH_STAGES)
+
+BENCH_MATERIAL_MAP: dict[str, str] = {
+    "dense firebrick, low and medium duty": "firebrick-medium-duty-smithfield",
+    "medium-duty firebrick": "firebrick-medium-duty-smithfield",
+    "intermediate-duty fire-clay brick": "firebrick-medium-duty-smithfield",
+    "fire brick": "firebrick-medium-duty-smithfield",
+    "brick": "building-brick-common",
+    "bricks": "building-brick-common",
+    "common building bricks used throughout Spain": "building-brick-common",
+    "hard-burnt brick": "building-brick-common",
+    "insulating brick": "ifb-k23",
+    "castable": "kast-o-lite-26-li-plus",
+}
+
 # Must be set before importing numpy/scipy/trimesh in spawned workers
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -330,6 +350,88 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
                 )
             )
 
+    if "statics-spec-bench" in stages:
+        from kilndesigner.v2.spec import load_spec
+        from kilndesigner.v2.statics.from_spec import statics_from_spec
+
+        t0 = time.perf_counter()
+        try:
+            res = statics_from_spec(load_spec(design2_path), material_map=BENCH_MATERIAL_MAP)
+            if res.missing:
+                out.append(
+                    Outcome(
+                        kid,
+                        "statics-spec-bench",
+                        "REFUSED",
+                        str(res.missing),
+                        time.perf_counter() - t0,
+                    )
+                )
+            elif res.all_stand is True:
+                out.append(
+                    Outcome(kid, "statics-spec-bench", "PASS", res.kind, time.perf_counter() - t0)
+                )
+            else:
+                out.append(
+                    Outcome(
+                        kid,
+                        "statics-spec-bench",
+                        "REFUSED",
+                        f"{res.kind}: stands={res.stands}",
+                        time.perf_counter() - t0,
+                    )
+                )
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid,
+                    "statics-spec-bench",
+                    "ERROR",
+                    f"{type(exc).__name__}: {exc}",
+                    time.perf_counter() - t0,
+                )
+            )
+
+    if "heat-spec-bench" in stages:
+        from kilndesigner.v2.errors import NotModelledError
+        from kilndesigner.v2.heat import gas
+        from kilndesigner.v2.report import heat_report_from_spec
+        from kilndesigner.v2.spec import load_spec
+
+        t0 = time.perf_counter()
+        try:
+            sp = load_spec(design2_path)
+            kinds = {f.fuel_kind for f in sp.fuels if f.fuel_kind}
+            fuel_override: Any = None
+            if sp.burners and not kinds:
+                fuel_override = gas.propane()
+            elif "wood" in kinds:
+                fuel_override = gas.wood(0.12, 19.0e6)
+            hr = heat_report_from_spec(sp, wood=fuel_override)
+            if hr.missing:
+                first = f"{hr.missing[0].path}: {hr.missing[0].reason}"
+                out.append(
+                    Outcome(kid, "heat-spec-bench", "REFUSED", first, time.perf_counter() - t0)
+                )
+            else:
+                out.append(
+                    Outcome(kid, "heat-spec-bench", "PASS", hr.message, time.perf_counter() - t0)
+                )
+        except NotModelledError as exc:
+            out.append(
+                Outcome(kid, "heat-spec-bench", "REFUSED", str(exc), time.perf_counter() - t0)
+            )
+        except Exception as exc:
+            out.append(
+                Outcome(
+                    kid,
+                    "heat-spec-bench",
+                    "ERROR",
+                    f"{type(exc).__name__}: {exc}",
+                    time.perf_counter() - t0,
+                )
+            )
+
     return out
 
 
@@ -390,9 +492,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--stage",
-        choices=(*DEFAULT_STAGES, "all"),
+        choices=(*ALL_STAGES, "all"),
         default="all",
         help="Pipeline stage to sweep",
+    )
+    parser.add_argument(
+        "--benchmark-assumptions",
+        action="store_true",
+        help="Also run opt-in benchmark stages with explicit caller-supplied fuel/material maps",
     )
     parser.add_argument("-j", "--workers", type=int, default=default_j, help="Worker processes")
     parser.add_argument("--kiln", nargs="+", help="Restrict sweep to specific kiln id(s)")
@@ -401,7 +508,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     ns = parser.parse_args(argv)
 
-    stages = DEFAULT_STAGES if ns.stage == "all" else (ns.stage,)
+    stages = (
+        (*DEFAULT_STAGES, *BENCH_STAGES)
+        if ns.stage == "all" and ns.benchmark_assumptions
+        else (DEFAULT_STAGES if ns.stage == "all" else (ns.stage,))
+    )
     t0 = time.perf_counter()
     outcomes = run_sweep(stages, workers=ns.workers, kilns=tuple(ns.kiln) if ns.kiln else None)
     elapsed = time.perf_counter() - t0

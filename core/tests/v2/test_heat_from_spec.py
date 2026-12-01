@@ -6,6 +6,7 @@ import ast
 import math
 from dataclasses import replace
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import pytest
@@ -3291,9 +3292,9 @@ def test_c3_separating_wall_nested_and_explicit_faces() -> None:
     # 1. Real kenzan-muffle derives 0.0127 m separating wall from muffle.walls, then refuses
     #    honestly on muffle.z_floor (not on separating wall thickness).
     kenzan = load_spec(DEFAULT_DESIGN2_DIR / "kenzan-muffle.yaml")
-    assert fs._between_thickness(kenzan, kenzan.chambers[0], kenzan.chambers[1], None, "point") == (
-        pytest.approx(0.0127)
-    )
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        kenzan, kenzan.chambers[0], kenzan.chambers[1], None, "point"
+    ) == pytest.approx(0.0127)
     with pytest.raises(HeatNotModelledError, match=r"muffle\.z_floor"):
         draft_path_from_spec(kenzan)
 
@@ -3411,12 +3412,12 @@ def test_c3_separating_wall_nested_and_explicit_faces() -> None:
         width=_exact(0.5),
         walls=(_brick_lining("sides", ("left", "right"), thick=0.0254),),
     )
-    assert fs._between_thickness(muffle_spec, outer, muffle_rect, None, "point") == pytest.approx(
-        0.0254
-    )
-    assert fs._between_thickness(muffle_spec, muffle_rect, outer, None, "point") == pytest.approx(
-        0.0254
-    )
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        muffle_spec, outer, muffle_rect, None, "point"
+    ) == pytest.approx(0.0254)
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        muffle_spec, muffle_rect, outer, None, "point"
+    ) == pytest.approx(0.0254)
     muffle_no_thick = replace(
         muffle_rect,
         walls=(
@@ -3428,7 +3429,9 @@ def test_c3_separating_wall_nested_and_explicit_faces() -> None:
         ),
     )
     with pytest.raises(HeatNotModelledError, match="separating wall thickness"):
-        fs._between_thickness(muffle_spec, outer, muffle_no_thick, None, "point")
+        fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+            muffle_spec, outer, muffle_no_thick, None, "point"
+        )
 
     # 4. Explicit "back" / "front" wall face thicknesses (without guessing "all")
     two = _two_chamber_climbing_spec(climb=None, with_flues=True)
@@ -3443,9 +3446,9 @@ def test_c3_separating_wall_nested_and_explicit_faces() -> None:
     )
     ch2_front = replace(ch2_no_x, walls=(_brick_lining("front-w", ("front",), thick=0.15),))
     sp_back_only = replace(two, chambers=(ch1_back, ch2_no_x), walls=())
-    assert fs._between_thickness(sp_back_only, ch1_back, ch2_no_x, None, "point") == pytest.approx(
-        0.1143
-    )
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        sp_back_only, ch1_back, ch2_no_x, None, "point"
+    ) == pytest.approx(0.1143)
     assert (
         dr.draw(
             draft_path_from_spec(sp_back_only),
@@ -3456,14 +3459,14 @@ def test_c3_separating_wall_nested_and_explicit_faces() -> None:
     )
 
     sp_front_only = replace(two, chambers=(two.chambers[0], ch2_front), walls=())
-    assert fs._between_thickness(
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
         sp_front_only, two.chambers[0], ch2_front, None, "point"
     ) == pytest.approx(0.15)
 
     # Both explicit back and front: summed when bw is None, single shared wall when bw is present
-    assert fs._between_thickness(sp_back_only, ch1_back, ch2_front, None, "point") == pytest.approx(
-        0.1143 + 0.15
-    )
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
+        sp_back_only, ch1_back, ch2_front, None, "point"
+    ) == pytest.approx(0.1143 + 0.15)
     bw_empty = replace(
         two.walls[0],
         thickness=None,
@@ -3473,7 +3476,7 @@ def test_c3_separating_wall_nested_and_explicit_faces() -> None:
             layers=(replace(two.walls[0].lining.layers[0], thickness=None),),
         ),
     )
-    assert fs._between_thickness(
+    assert fs._between_thickness(  # pyright: ignore[reportPrivateUsage]
         sp_back_only, ch1_back, ch2_front, bw_empty, "point"
     ) == pytest.approx(0.1143)
 
@@ -3487,8 +3490,15 @@ def test_c3_burner_port_aggregation_and_gas_override() -> None:
     ):
         sp = load_spec(DEFAULT_DESIGN2_DIR / kid)
         ports = [op for op in sp.openings if op.role == "burner-port"]
-        for end, exp_n in (("point", exp_point), ("lo", exp_lo), ("hi", exp_hi)):
-            els, errs = fs._intake_branches(sp, ports, sp.chambers[0], "chamber", 0.0, end)
+        ends: tuple[tuple[Literal["lo", "point", "hi"], int], ...] = (
+            ("point", exp_point),
+            ("lo", exp_lo),
+            ("hi", exp_hi),
+        )
+        for end, exp_n in ends:
+            els, errs = fs._intake_branches(  # pyright: ignore[reportPrivateUsage]
+                sp, ports, sp.chambers[0], "chamber", 0.0, end
+            )
             assert errs == []
             assert len(els) == 2
             assert els[0].kind == "inlet"
@@ -3542,7 +3552,7 @@ def test_c3_burner_port_aggregation_and_gas_override() -> None:
     p_scaled = draft_path_from_spec(sp_single, stage=0, mouth_open=0.5)
     assert p_scaled.elements[0].branches == 6
     assert p_scaled.elements[0].k > 0.5
-    raw_els, raw_errs = fs._intake_branches(
+    raw_els, raw_errs = fs._intake_branches(  # pyright: ignore[reportPrivateUsage]
         sp_single, [p_single], sp_single.chambers[0], "chamber", 0.0, "point"
     )
     assert raw_errs == []
@@ -3580,14 +3590,14 @@ def test_c3_burner_port_aggregation_and_gas_override() -> None:
         draft_path_from_spec(replace(sp_single, burners=no_target_b))
 
     bad_host_op = replace(p_single, host="other-part", joins=("other-part", "chamber"))
-    els_h, errs_h = fs._intake_branches(
+    els_h, errs_h = fs._intake_branches(  # pyright: ignore[reportPrivateUsage]
         sp_single, [bad_host_op], sp_single.chambers[0], "chamber", 0.0, "point"
     )
     assert els_h == []
     assert errs_h
 
     p_counted = replace(p_single, name="bp_cnt", count=_exact(2.0))
-    els_mix, errs_mix = fs._intake_branches(
+    els_mix, errs_mix = fs._intake_branches(  # pyright: ignore[reportPrivateUsage]
         sp_single, [p_single, p_counted], sp_single.chambers[0], "chamber", 0.0, "point"
     )
     assert len(els_mix) == 3
@@ -3629,9 +3639,14 @@ def test_c3_burner_port_aggregation_and_gas_override() -> None:
     assert cav_extra.openings[0].area_each == pytest.approx(0.04)
     assert "nz_f" in cav_extra.unplaced_openings
     assert "nz_l" in cav_extra.unplaced_openings
-    assert fs._known_face_thickness(sp_single, sp_single.chambers[0], None, "point") is None
     assert (
-        fs._chamber_floor_z(
+        fs._known_face_thickness(  # pyright: ignore[reportPrivateUsage]
+            sp_single, sp_single.chambers[0], None, "point"
+        )
+        is None
+    )
+    assert (
+        fs._chamber_floor_z(  # pyright: ignore[reportPrivateUsage]
             replace(sp_single, chambers=(replace(sp_single.chambers[0], z_floor=None),)),
             0,
             0.0,

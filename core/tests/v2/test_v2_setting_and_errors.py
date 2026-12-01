@@ -669,7 +669,9 @@ def test_outline_plan_geometry_and_errors() -> None:
         ),
     )
     lens_ch = replace(rect_out.chambers[0], outline=lens_segs)
-    lens_geom = st._chamber_geometry(replace(rect_out, chambers=(lens_ch,)), lens_ch)
+    lens_geom = st._chamber_geometry(  # pyright: ignore[reportPrivateUsage]
+        replace(rect_out, chambers=(lens_ch,)), lens_ch
+    )
     assert lens_geom.plan_kind == "outline"
     assert lens_geom.width == pytest.approx(2.0, abs=1e-4)
     assert lens_geom.length == pytest.approx(2.0 * (1.2 - math.sqrt(1.2**2 - 1.0)), abs=1e-4)
@@ -694,7 +696,9 @@ def test_outline_plan_geometry_and_errors() -> None:
         _line_seg("left", -1.0, 1.0, -1.0, -1.0),
     )
     conc_ch = replace(rect_out.chambers[0], outline=concave_segs)
-    conc_geom = st._chamber_geometry(replace(rect_out, chambers=(conc_ch,)), conc_ch)
+    conc_geom = st._chamber_geometry(  # pyright: ignore[reportPrivateUsage]
+        replace(rect_out, chambers=(conc_ch,)), conc_ch
+    )
     assert conc_geom.plan_area < 4.0
 
     circle_seg = (
@@ -712,7 +716,9 @@ def test_outline_plan_geometry_and_errors() -> None:
         ),
     )
     circ_ch = replace(rect_out.chambers[0], outline=circle_seg)
-    circ_geom = st._chamber_geometry(replace(rect_out, chambers=(circ_ch,)), circ_ch)
+    circ_geom = st._chamber_geometry(  # pyright: ignore[reportPrivateUsage]
+        replace(rect_out, chambers=(circ_ch,)), circ_ch
+    )
     assert circ_geom.length == pytest.approx(2.0, abs=1e-4)
     assert circ_geom.width == pytest.approx(2.0, abs=1e-4)
     assert circ_geom.plan_area == pytest.approx(math.pi, rel=1e-6)
@@ -774,7 +780,9 @@ def test_station_defined_roofs_and_conrad_teardrop_refusal() -> None:
     lb_nom = st.load_from_spec(la_borne, end="nominal")
     lb_most = st.load_from_spec(la_borne, end="most")
     assert lb_least.mass < lb_nom.mass < lb_most.mass
-    lb_geom = st._chamber_geometry(la_borne, la_borne.chambers[0])
+    lb_geom = st._chamber_geometry(  # pyright: ignore[reportPrivateUsage]
+        la_borne, la_borne.chambers[0]
+    )
     assert lb_geom.wall_h == pytest.approx(2.1066, abs=1e-3)
     assert lb_geom.roof_rise == pytest.approx(0.4193, abs=1e-3)
 
@@ -784,7 +792,9 @@ def test_station_defined_roofs_and_conrad_teardrop_refusal() -> None:
     kn_nom = st.load_from_spec(kannofen, end="nominal")
     kn_most = st.load_from_spec(kannofen, end="most")
     assert kn_least.mass < kn_nom.mass < kn_most.mass
-    kn_geom = st._chamber_geometry(kannofen, kannofen.chambers[0])
+    kn_geom = st._chamber_geometry(  # pyright: ignore[reportPrivateUsage]
+        kannofen, kannofen.chambers[0]
+    )
     assert kn_geom.wall_h == pytest.approx((1.295 + 2 * 1.32 + 2 * 1.285 + 1.285) / 6.0, abs=1e-4)
     assert kn_geom.roof_rise == pytest.approx(0.525, abs=1e-4)
 
@@ -811,9 +821,9 @@ def test_station_defined_roofs_and_conrad_teardrop_refusal() -> None:
     # - top-level rise + z_crown without springings resolves wall_h directly
     base_rf = _synthetic_spec().roofs[0]
     top_crown_rf = replace(base_rf, springings=(), rise=_exact(0.2), z_crown=_exact(1.1))
-    assert st._single_roof_height(_synthetic_spec(), _synthetic_spec().chambers[0], top_crown_rf)[
-        0
-    ] == pytest.approx(0.9)
+    assert st._single_roof_height(  # pyright: ignore[reportPrivateUsage]
+        _synthetic_spec(), _synthetic_spec().chambers[0], top_crown_rf
+    )[0] == pytest.approx(0.9)
 
     # - top-level wall_h known (z_top) + station z_crown without station springings resolves rise
     st_rise_only = (
@@ -861,7 +871,7 @@ def test_station_defined_roofs_and_conrad_teardrop_refusal() -> None:
         ),
     )
     rf_mixed = replace(base_rf, springings=(), rise=None, z_crown=None, stations=mixed_stations)
-    wh_m, _, rise_m, _ = st._single_roof_height(
+    wh_m, _, rise_m, _ = st._single_roof_height(  # pyright: ignore[reportPrivateUsage]
         _synthetic_spec("mixed-st", roofs=(rf_mixed,)),
         _synthetic_spec().chambers[0],
         rf_mixed,

@@ -15,7 +15,7 @@ from kilndesigner.v2.heat import draft as dr
 from kilndesigner.v2.heat import gas
 from kilndesigner.v2.heat.from_spec import draft_path_from_spec
 from kilndesigner.v2.heat.setting import load_from_spec
-from kilndesigner.v2.report import V2Report, design_spec
+from kilndesigner.v2.report import V2Report, design_spec, heat_report_from_spec
 from kilndesigner.v2.spec import (
     DEFAULT_DESIGN2_DIR,
     KilnSpec,
@@ -240,9 +240,29 @@ def test_full_52_setting_load_parity_bar(ref_specs: dict[str, KilnSpec]) -> None
             passed.add(kid)
 
     assert all(why.strip() for why in refused.values())
-    assert "church-skaelskor" in passed
-    assert len(passed) >= 29
+    assert {"church-skaelskor", "fujiwara-bizen", "kannofen", "la-borne"} <= passed
+    assert len(passed) >= 32
     assert len(passed) + len(refused) == 52
+
+
+def test_benchmark_assumptions_unlock_statics_and_heat_report() -> None:
+    bench_map = {
+        "dense firebrick, low and medium duty": "firebrick-medium-duty-smithfield",
+        "insulating brick": "ifb-k23",
+        "common building bricks used throughout Spain": "building-brick-common",
+    }
+    for kid in ("bowen-mountain", "kaneko-car", "ninodaguia"):
+        spec = load_spec(DEFAULT_DESIGN2_DIR / f"{kid}.yaml")
+        strict = statics_from_spec(spec)
+        assert strict.missing is not None
+        bench = statics_from_spec(spec, material_map=bench_map)
+        assert bench.missing is None, f"{kid}: {bench.missing}"
+        assert bench.all_stand is True
+
+    fast_fire = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    hr = heat_report_from_spec(fast_fire, wood=gas.wood(0.12, 19.0e6))
+    assert not hr.missing
+    assert hr.completed is True
 
 
 @pytest.mark.slow

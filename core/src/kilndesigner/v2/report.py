@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -159,7 +159,7 @@ class V2Report:
         }
 
 
-def heat_report_from_spec(spec: KilnSpec) -> V2HeatReport:
+def heat_report_from_spec(spec: KilnSpec, *, wood: Any = None) -> V2HeatReport:
     """Summarize resolved ``v2/heat`` properties and missing requirements for one ``KilnSpec``."""
     numbers: dict[str, float] = {}
     bands: dict[str, Band] = {}
@@ -169,7 +169,7 @@ def heat_report_from_spec(spec: KilnSpec) -> V2HeatReport:
     kind = "heat"
 
     try:
-        fuel = fuel_from_spec(spec)
+        fuel = fuel_from_spec(spec, wood=wood)
     except NotModelledError as exc:
         missing.append(MissingField(path="heat.fuel", reason=str(exc)))
         steps.append(Step(name="Heat fuel: not modelled", value=str(exc)))
@@ -372,6 +372,7 @@ def design_spec_with_firing(
     firing_mode: fi.Mode | None = None,
     firing_limit_s: float | None = None,
     wood: Any = None,
+    material_map: Mapping[str, str] | None = None,
     n_rays: int = 2_000,
 ) -> tuple[V2Report, fi.Firing | None]:
     """Run v2 statics and heat for a ``KilnSpec``, also returning the transient ``Firing`` record.
@@ -400,7 +401,7 @@ def design_spec_with_firing(
 
     if run_firing and heat_fn is None:
         try:
-            base_heat = heat_report_from_spec(spec)
+            base_heat = heat_report_from_spec(spec, wood=wood)
         except NotModelledError as exc:
             heat_exc = exc
         else:
@@ -427,7 +428,9 @@ def design_spec_with_firing(
     statics_report: V2StaticsReport | None = None
     try:
         raw_statics = (
-            statics_from_spec(spec, profiles=profiles) if statics_fn is None else statics_fn(spec)
+            statics_from_spec(spec, profiles=profiles, material_map=material_map)
+            if statics_fn is None
+            else statics_fn(spec)
         )
     except NotModelledError as exc:
         reason = str(exc)
@@ -441,8 +444,9 @@ def design_spec_with_firing(
 
     if not (run_firing and heat_fn is None):
         try:
-            run_heat = heat_report_from_spec if heat_fn is None else heat_fn
-            heat_report = run_heat(spec)
+            heat_report = (
+                heat_report_from_spec(spec, wood=wood) if heat_fn is None else heat_fn(spec)
+            )
         except NotModelledError as exc:
             heat_exc = exc
 
@@ -478,6 +482,7 @@ def design_spec(
     firing_mode: fi.Mode | None = None,
     firing_limit_s: float | None = None,
     wood: Any = None,
+    material_map: Mapping[str, str] | None = None,
     n_rays: int = 2_000,
 ) -> V2Report:
     """Run v2 statics and heat for a ``KilnSpec`` via injected or default ``from_spec`` adapters.
@@ -495,6 +500,7 @@ def design_spec(
         firing_mode=firing_mode,
         firing_limit_s=firing_limit_s,
         wood=wood,
+        material_map=material_map,
         n_rays=n_rays,
     )[0]
 

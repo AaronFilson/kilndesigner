@@ -764,3 +764,54 @@ def test_v2_build_key_and_design_spec_with_firing() -> None:
     assert fire_ref is None
     assert rep_ref.heat is not None
     assert any(m.path == "heat.firing" for m in rep_ref.missing)
+
+
+def test_design_spec_forwards_wood_and_material_map() -> None:
+    from kilndesigner.v2.heat import gas
+
+    base = _synthetic_vaulted_spec(gas=False, firing_time_s=None)
+    generic_roof = replace(
+        base.roofs[0],
+        linings=(
+            LiningSpec(
+                name="lining",
+                faces=("all",),
+                z_from=None,
+                z_to=None,
+                total_thickness=Band(0.1143, 0.1143, 0.1143),
+                layers=(
+                    LayerSpec(
+                        material="brick",
+                        library=None,
+                        mix=None,
+                        thickness=Band(0.1143, 0.1143, 0.1143),
+                        role="lining",
+                        bonded=None,
+                    ),
+                ),
+                backing_by=None,
+                backing_part=None,
+            ),
+        ),
+    )
+    wood_generic = replace(
+        base,
+        roofs=(generic_roof,),
+        elements=(),
+        fuels=(FuelSpec("wood", "wood", (), None, None, None, None),),
+    )
+    strict = design_spec(wood_generic)
+    assert strict.statics is not None
+    assert strict.statics.all_stand is None
+    assert strict.heat is not None
+    assert any(m.path == "heat.fuel" for m in strict.heat.missing)
+
+    mapped = design_spec(
+        wood_generic,
+        wood=gas.wood(0.12, 19.0e6),
+        material_map={"brick": "firebrick-medium-duty-smithfield"},
+    )
+    assert mapped.statics is not None
+    assert mapped.statics.all_stand is True
+    assert mapped.heat is not None
+    assert not any(m.path == "heat.fuel" for m in mapped.heat.missing)

@@ -2625,11 +2625,11 @@ def test_vault_span_direction_inference_and_la_borne() -> None:
 def test_uneven_springing_circular_arches_and_bowen_mountain() -> None:
     """Uneven-springing circular arches match symmetric limit < 1e-9 and solve bowen-mountain."""
     from kilndesigner.v2.statics.from_spec import (
-        _build_across_section,
-        _build_uneven_circular_section,
-        _RoofLining,
-        _solve_arch_section,
-        _WallLining,
+        _build_across_section,  # pyright: ignore[reportPrivateUsage]
+        _build_uneven_circular_section,  # pyright: ignore[reportPrivateUsage]
+        _RoofLining,  # pyright: ignore[reportPrivateUsage]
+        _solve_arch_section,  # pyright: ignore[reportPrivateUsage]
+        _WallLining,  # pyright: ignore[reportPrivateUsage]
     )
 
     # 1. Exact symmetric-limit equivalence (< 1e-9) for frame, buttress, and ground-sprung
@@ -3038,7 +3038,9 @@ def test_uneven_springing_circular_arches_and_bowen_mountain() -> None:
 
 def test_material_map_opt_in_and_strict_default() -> None:
     """Opt-in material_map resolves unmapped layers cleanly and validates library IDs."""
-    from kilndesigner.v2.statics.from_spec import _material_id
+    from kilndesigner.v2.statics.from_spec import (
+        _material_id,  # pyright: ignore[reportPrivateUsage]
+    )
 
     unmapped_roof = _lining(
         "lining",
