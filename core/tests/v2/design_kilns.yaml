@@ -9,7 +9,7 @@
 kilns:
   olsen-two-chamber:
     name: Olsen's two-chamber wood kiln, side-stoked
-    design: examples/olsen-two-chamber.yaml
+    design: examples/design2/example-olsen-two-chamber.yaml
     doc: docs/kilns/olsen/olsen-two-chamber.md
     fuel: wood
     draft: cross

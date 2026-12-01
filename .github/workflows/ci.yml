@@ -94,7 +94,7 @@ jobs:
           - shard: v2-statics
             args: "core/tests/v2 --ignore-glob='**/test_heat_*.py' -n auto --dist loadfile"
           - shard: v2-heat
-            args: "core/tests/v2 --ignore-glob='**/test_statics_*.py' --ignore=core/tests/v2/test_reference_kilns.py --ignore=core/tests/v2/test_spec.py --ignore=core/tests/v2/test_v2_report.py --ignore=core/tests/v2/test_v2_setting_and_errors.py --ignore=core/tests/v2/test_v2_hot_bridge.py --ignore=core/tests/v2/test_v2_stacked_and_cache.py --ignore=core/tests/v2/test_v2_reference_bar.py -n auto --dist loadfile"
+            args: "core/tests/v2 --ignore-glob='**/test_statics_*.py' --ignore=core/tests/v2/test_reference_kilns.py --ignore=core/tests/v2/test_reference_basis_audit.py --ignore=core/tests/v2/test_spec.py --ignore=core/tests/v2/test_v2_report.py --ignore=core/tests/v2/test_v2_setting_and_errors.py --ignore=core/tests/v2/test_v2_hot_bridge.py --ignore=core/tests/v2/test_v2_stacked_and_cache.py --ignore=core/tests/v2/test_v2_reference_bar.py -n auto --dist loadfile"
     env:
       COVERAGE_FILE: coverage-data/cov.${{ matrix.shard }}
       OPENBLAS_NUM_THREADS: "1"

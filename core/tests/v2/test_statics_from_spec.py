@@ -1425,14 +1425,38 @@ def test_sail_domes_polygon_outline_y_walls_and_refusals() -> None:
     assert "no wall lining" in str(
         statics_from_spec(_spec(chambers=(replace(ch_wide, walls=()),), roofs=(rf_base,))).missing
     )
+    # Composite walls under a sail dome (mean density + conservative crushing + notes)
     multi_w = _lining(
         "w", ("all",), (_layer("firebrick-medium-duty-smithfield", 0.2), _layer("ifb-k23", 0.1))
     )
-    assert "several materials" in str(
-        statics_from_spec(
-            _spec(chambers=(replace(ch_wide, walls=(multi_w,)),), roofs=(rf_base,))
-        ).missing
+    res_multi = statics_from_spec(
+        _spec(chambers=(replace(ch_wide, walls=(multi_w,)),), roofs=(rf_base,))
     )
+    assert res_multi.kind == "sail dome"
+    assert res_multi.stands == {"cold": True, "hot": True}
+    assert res_multi.all_stand is True
+
+    multi_w_noted = _lining(
+        "w",
+        ("all",),
+        (
+            _layer("firebrick-medium-duty-smithfield", 0.2),
+            _layer("ifb-k23", 0.1),
+            _layer("unmapped-outer-fibre", 0.025),
+        ),
+    )
+    res_multi_noted = statics_from_spec(
+        _spec(chambers=(replace(ch_wide, walls=(multi_w_noted,)),), roofs=(rf_base,))
+    )
+    assert res_multi_noted.all_stand is True
+    assert res_multi_noted.steps[0].note is not None
+    assert "unmapped-outer-fibre" in res_multi_noted.steps[0].note
+
+    for dome_yaml in ("example-dome-castable-kiln.yaml", "template-dome-castable.yaml"):
+        res_ex = statics_from_spec(load_spec(DEFAULT_DESIGN2_DIR / dome_yaml))
+        assert res_ex.kind == "sail dome", dome_yaml
+        assert res_ex.stands == {"cold": True, "hot": True}, dome_yaml
+        assert res_ex.all_stand is True, dome_yaml
     assert "not modelled" in str(
         statics_from_spec(
             _spec(chambers=(replace(ch_wide, plan="oval"),), roofs=(rf_base,))
@@ -2412,6 +2436,62 @@ def test_statics_from_spec_with_thermal_profiles() -> None:
     )
     assert res_sail.all_stand is True
     assert any("Through-thickness thermal profile (roof)" in s.name for s in res_sail.steps)
+
+    # Composite multi-material wall under sail dome with hot profile -> conservative crushing limit
+    ch_sail_multi = replace(
+        ch_sail,
+        walls=(
+            _lining(
+                "all",
+                ("all",),
+                (
+                    _layer("firebrick-medium-duty-smithfield", 0.2),
+                    _layer("ifb-k23", 0.1),
+                    _layer("kaowool-blanket-8pcf", 0.0254),
+                ),
+            ),
+        ),
+    )
+    res_sail_multi = statics_from_spec(
+        _spec(chambers=(ch_sail_multi,), roofs=(rf_sail,)),
+        profiles={"roof": cool_roof, "wall": cool_wall},
+    )
+    assert res_sail_multi.stands == {"cold": True, "hot": True}
+    assert res_sail_multi.all_stand is True
+    step_names = {s.name for s in res_sail_multi.steps}
+    assert "Through-thickness thermal profile (wall)" in step_names
+    assert "Through-thickness crushing limit (ifb-k23)" in step_names
+    assert "Through-thickness crushing limit (firebrick-medium-duty-smithfield)" in step_names
+    assert "Through-thickness crushing limit (kaowool-blanket-8pcf)" in step_names
+
+    # Composite wall conservative crushing limit (IFB governs over dense firebrick -> ON_STAND_IN)
+    ch_sail_si = _chamber(
+        plan="square",
+        width=4.8,
+        length=4.8,
+        walls=(
+            _lining(
+                "all",
+                ("all",),
+                (_layer("firebrick-medium-duty-smithfield", 0.6), _layer("ifb-k23", 0.3)),
+            ),
+        ),
+    )
+    rf_sail_si = _roof(
+        form="dome",
+        profile="sail-dome",
+        spans=None,
+        springings=(SpringingSpec("rim", "all", _band(0.9)),),
+        rise=0.3,
+        linings=(_lining("lin", (), (_layer("firebrick-medium-duty-smithfield", 0.2286),)),),
+    )
+    res_sail_si = statics_from_spec(
+        _spec(chambers=(ch_sail_si,), roofs=(rf_sail_si,)),
+        profiles={"roof": cool_roof, "wall": cool_wall},
+    )
+    assert res_sail_si.stands["cold"] is True
+    assert res_sail_si.stands["hot"] is None
+    assert res_sail_si.missing == ON_STAND_IN
 
     # 5. Single along-draft arch & multi-chamber row & mixed across/along
     ch_al = _chamber(

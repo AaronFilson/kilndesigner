@@ -21,12 +21,15 @@ from fluids.atmosphere import ATMOSPHERE_1976  # pyright: ignore[reportMissingTy
 
 from kilndesigner.cones import cone_temperature
 from kilndesigner.library import UnknownEntryError, alloy, material
+from kilndesigner.outline import Arc as OutlineArc
+from kilndesigner.outline import Line as OutlineLine
+from kilndesigner.outline import Outline
 from kilndesigner.thermal.surface import StillAirSurface
 from kilndesigner.thermal.transient import HeatCapacity, Layer
-from kilndesigner.units import parse_quantity, si
+from kilndesigner.units import Q_, parse_quantity, si
 from kilndesigner.v2.errors import NotModelledError as _BaseNotModelledError
+from kilndesigner.v2.heat import burners, gas, gasrad, rays
 from kilndesigner.v2.heat import draft as dr
-from kilndesigner.v2.heat import gas, gasrad, rays
 from kilndesigner.v2.heat import sources as src
 from kilndesigner.v2.heat.ground import DRY, Ground, Soil, buried_fraction, ground
 from kilndesigner.v2.heat.partial_lid import partial_lid
@@ -47,6 +50,7 @@ from kilndesigner.v2.heat.zone import (
 )
 from kilndesigner.v2.spec import (
     Band,
+    BurnersSpec,
     ChamberSpec,
     ChimneySectionSpec,
     ChimneySpec,
@@ -280,6 +284,29 @@ def _chamber(spec: KilnSpec, chamber_name: str | None = None) -> ChamberSpec:
     return spec.chambers[0]
 
 
+def _default_ware_chamber(spec: KilnSpec) -> ChamberSpec:
+    """Select the primary ware chamber for ``geometry_summary_from_spec``."""
+    chambers = spec.chambers
+    if not chambers:
+        raise HeatNotModelledError(f"{spec.id}: spec defines no chambers")
+    if len(chambers) == 1:
+        return chambers[0]
+    for ch in chambers:
+        if (
+            ch.holds != "fire"
+            and not ch.within
+            and _is_bounded_band(ch.z_floor, "point") is not None
+        ):
+            return ch
+    for ch in chambers:
+        if ch.holds != "fire" and _is_bounded_band(ch.z_floor, "point") is not None:
+            return ch
+    for ch in chambers:
+        if ch.holds != "fire":
+            return ch
+    return chambers[0]
+
+
 def ambient_from_spec(spec: KilnSpec) -> float:
     """Ambient temperature (K) from ``spec.site.ambient`` or ``DEFAULT_AMBIENT_K``."""
     if spec.site is not None and spec.site.ambient is not None:
@@ -336,6 +363,72 @@ def _solid_from_spec(spec: KilnSpec, f: FuelSpec) -> gas.Fuel | None:
     return gas.solid(f.name, kind, (c, h, o, n, s, ash), moist, nhv, f"{spec.id}.{f.name}")
 
 
+_GAS_FUEL_KINDS = frozenset({"gas", "propane", "natural-gas", "natural_gas", "methane"})
+
+
+def _resolve_burner_fuel(spec: KilnSpec, wood: Any) -> gas.Fuel:
+    fuel_names = {b.fuel for b in spec.burners if b.fuel is not None}
+    matched = [f for f in spec.fuels if f.name in fuel_names] if fuel_names else list(spec.fuels)
+    kinds = [f.fuel_kind for f in matched if f.fuel_kind is not None]
+    if isinstance(wood, gas.Fuel):
+        if wood.kind != "gas":
+            known = ", ".join(sorted(str(k) for k in kinds)) if kinds else "gas"
+            raise HeatNotModelledError(
+                f"{spec.id}: spec burns {known}, the fuel given is {wood.kind}"
+            )
+        if not kinds:
+            return wood
+        expected_species = {
+            "propane": "C3H8",
+            "natural-gas": "CH4",
+            "natural_gas": "CH4",
+            "methane": "CH4",
+        }
+        if any(expected_species.get(k) == wood.species for k in kinds):
+            return wood
+        known = ", ".join(sorted(str(k) for k in kinds))
+        raise HeatNotModelledError(f"{spec.id}: spec burns {known}, the fuel given is {wood.name}")
+    if not kinds:
+        raise HeatNotModelledError(
+            f"{spec.id}: gas fuel kind (propane or natural-gas) is not given in the spec"
+        )
+    kind = kinds[0]
+    if kind == "propane":
+        return gas.propane()
+    if kind in ("natural-gas", "natural_gas", "methane"):
+        return gas.natural_gas()
+    raise HeatNotModelledError(
+        f"{spec.id}: burner fuel {kind!r} is not modelled (only propane and natural-gas)"
+    )
+
+
+def _resolve_dual_fuel(spec: KilnSpec, wood: Wood | gas.Fuel | Any | None) -> gas.Fuel:
+    if wood is None:
+        raise HeatNotModelledError(f"{spec.id}: one kind of heat at a time: gas burners or a fire")
+    fire_kinds = {
+        f.fuel_kind
+        for f in spec.fuels
+        if f.fuel_kind is not None and f.fuel_kind not in _GAS_FUEL_KINDS
+    }
+    if isinstance(wood, gas.Fuel):
+        if wood is gas.ELECTRIC:
+            raise HeatNotModelledError(f"{spec.id}: dual-fuel fire cannot use electricity")
+        if wood.kind == "gas":
+            return _resolve_burner_fuel(spec, wood)
+        if fire_kinds and wood.kind not in fire_kinds:
+            known = ", ".join(sorted(fire_kinds))
+            raise HeatNotModelledError(
+                f"{spec.id}: spec burns {known}, the fuel given is {wood.kind}"
+            )
+        return wood
+    if isinstance(wood, Wood) or (hasattr(wood, "moisture") and hasattr(wood, "net_dry")):
+        if fire_kinds and "wood" not in fire_kinds:
+            known = ", ".join(sorted(fire_kinds))
+            raise HeatNotModelledError(f"{spec.id}: spec burns {known}, the fuel given is wood")
+        return gas.wood(float(wood.moisture), float(wood.net_dry))
+    raise HeatNotModelledError(f"{spec.id}: one kind of heat at a time: gas burners or a fire")
+
+
 def fuel_from_spec(spec: KilnSpec, wood: Wood | gas.Fuel | Any | None = None) -> gas.Fuel:
     """Resolve ``v2/heat/gas.Fuel`` from a ``KilnSpec`` (or explicit ``Wood`` / ``gas.Fuel``)."""
     has_electric = bool(spec.elements)
@@ -349,45 +442,9 @@ def fuel_from_spec(spec: KilnSpec, wood: Wood | gas.Fuel | Any | None = None) ->
     if has_electric:
         return gas.ELECTRIC
     if has_burners and has_fire:
-        raise HeatNotModelledError(f"{spec.id}: one kind of heat at a time: gas burners or a fire")
+        return _resolve_dual_fuel(spec, wood)
     if has_burners:
-        fuel_names = {b.fuel for b in spec.burners if b.fuel is not None}
-        matched = (
-            [f for f in spec.fuels if f.name in fuel_names] if fuel_names else list(spec.fuels)
-        )
-        kinds = [f.fuel_kind for f in matched if f.fuel_kind is not None]
-        if isinstance(wood, gas.Fuel):
-            if wood.kind != "gas":
-                known = ", ".join(sorted(str(k) for k in kinds)) if kinds else "gas"
-                raise HeatNotModelledError(
-                    f"{spec.id}: spec burns {known}, the fuel given is {wood.kind}"
-                )
-            if not kinds:
-                return wood
-            expected_species = {
-                "propane": "C3H8",
-                "natural-gas": "CH4",
-                "natural_gas": "CH4",
-                "methane": "CH4",
-            }
-            if any(expected_species.get(k) == wood.species for k in kinds):
-                return wood
-            known = ", ".join(sorted(str(k) for k in kinds))
-            raise HeatNotModelledError(
-                f"{spec.id}: spec burns {known}, the fuel given is {wood.name}"
-            )
-        if not kinds:
-            raise HeatNotModelledError(
-                f"{spec.id}: gas fuel kind (propane or natural-gas) is not given in the spec"
-            )
-        kind = kinds[0]
-        if kind == "propane":
-            return gas.propane()
-        if kind in ("natural-gas", "natural_gas", "methane"):
-            return gas.natural_gas()
-        raise HeatNotModelledError(
-            f"{spec.id}: burner fuel {kind!r} is not modelled (only propane and natural-gas)"
-        )
+        return _resolve_burner_fuel(spec, wood)
     if not spec.fuels:
         if has_oil_drips:
             if isinstance(wood, gas.Fuel) and wood.kind == "oil":
@@ -466,16 +523,43 @@ def fuel_from_spec(spec: KilnSpec, wood: Wood | gas.Fuel | Any | None = None) ->
     )
 
 
+def _burner_watts_from_library(spec: KilnSpec, b: BurnersSpec, fuel: gas.Fuel) -> float | None:
+    if b.model is None or b.pressure is None or fuel.kind != "gas":
+        return None
+    pressure_pa = _point(b.pressure, f"{spec.id}.{b.name}.pressure")
+    psi = float(si(Q_(pressure_pa, "Pa"), "psi"))
+    try:
+        c = burners.curve(b.model)
+        if fuel.species == "CH4":
+            if c.natural_gas is None:
+                return None
+            in_wc, rating = c.natural_gas
+            each_btu_hr = burners.carried(rating, in_wc / burners.IN_WC_PER_PSI, psi, "natural_gas")
+        elif fuel.species == "C3H8":
+            each_btu_hr = c.at(psi)
+        else:
+            return None
+    except burners.BurnerError:
+        return None
+    return float(si(Q_(each_btu_hr, "BTU/hr"), "W"))
+
+
 def rated_fuel_from_spec(spec: KilnSpec, fuel: gas.Fuel) -> float | None:
     """Rated burner fuel mass flow (kg/s) on the gas's HHV, or ``None`` if unrated."""
     if not spec.burners or fuel.hhv <= 0:
         return None
     total_watts = 0.0
     for b in spec.burners:
-        if b.count is None or b.rating is None:
+        if b.count is None:
             return None
         count = _point(b.count, f"{spec.id}.{b.name}.count")
-        rating = _point(b.rating, f"{spec.id}.{b.name}.rating")
+        if b.rating is not None:
+            rating = _point(b.rating, f"{spec.id}.{b.name}.rating")
+        else:
+            lib_watts = _burner_watts_from_library(spec, b, fuel)
+            if lib_watts is None:
+                return None
+            rating = lib_watts
         total_watts += count * rating
     return total_watts / fuel.hhv
 
@@ -666,12 +750,63 @@ def _floor_thickness(ch: ChamberSpec) -> float | None:
     return None
 
 
+def _build_outline(spec: KilnSpec, ch: ChamberSpec) -> Outline:
+    if not ch.outline:
+        raise HeatNotModelledError(f"{spec.id}.{ch.name}.outline: chamber outline is missing")
+    segs: list[OutlineLine | OutlineArc] = []
+    prefix = f"{spec.id}.{ch.name}.outline"
+    for seg in ch.outline:
+        x0 = _point(seg.x_from, f"{prefix}.{seg.name}.x_from")
+        y0 = _point(seg.y_from, f"{prefix}.{seg.name}.y_from")
+        x1 = _point(seg.x_to, f"{prefix}.{seg.name}.x_to")
+        y1 = _point(seg.y_to, f"{prefix}.{seg.name}.y_to")
+        if seg.shape in ("line", "straight"):
+            segs.append(OutlineLine((x0, y0), (x1, y1)))
+        elif seg.shape == "arc":
+            rad = _point(seg.radius, f"{prefix}.{seg.name}.radius")
+            if rad <= 0.0:
+                raise HeatNotModelledError(
+                    f"{prefix}.{seg.name}.radius: must be positive, got {rad:g}"
+                )
+            chord = math.hypot(x1 - x0, y1 - y0)
+            if chord < 1e-9:
+                segs.append(OutlineArc((x0, y0), rad, 0.0, 2.0 * math.pi))
+                continue
+            half_c = chord / 2.0
+            if rad < half_c - 1e-6:
+                raise HeatNotModelledError(
+                    f"{prefix}.{seg.name}: arc radius {rad:.3f} m is under half its chord"
+                )
+            h_sag = math.sqrt(max(rad * rad - half_c * half_c, 0.0))
+            mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            nx, ny = -(y1 - y0) / chord, (x1 - x0) / chord
+            inward = seg.bows in ("in", "left")
+            sign = -1.0 if inward else 1.0
+            cx, cy = mx + sign * h_sag * nx, my + sign * h_sag * ny
+            a0 = math.atan2(y0 - cy, x0 - cx)
+            a1 = math.atan2(y1 - cy, x1 - cx)
+            sweep = -((a0 - a1) % (2.0 * math.pi)) if inward else ((a1 - a0) % (2.0 * math.pi))
+            segs.append(OutlineArc((cx, cy), rad, a0, sweep))
+        else:
+            raise HeatNotModelledError(
+                f"{prefix}.{seg.name}: unsupported outline segment shape {seg.shape!r}"
+            )
+    try:
+        return Outline(tuple(segs))
+    except ValueError as exc:
+        raise HeatNotModelledError(f"{prefix}: invalid outline: {exc}") from None
+
+
 def _plan_area(
     spec: KilnSpec, ch: ChamberSpec
 ) -> tuple[float, tuple[float, float] | None, float | None]:
     """Return ``(floor_area, (width_y, length_x) | None, diameter | None)``."""
     plan = ch.plan
-    if plan == "rectangle":
+    if plan == "outline" or (plan is None and ch.outline):
+        outline = _build_outline(spec, ch)
+        x0, x1, y0, y1 = outline.bounds
+        return outline.area, (y1 - y0, x1 - x0), None
+    if plan == "rectangle" or (plan is None and ch.stations):
         length = _point(ch.length, f"{spec.id}.{ch.name}.length")
         width = _point(ch.width, f"{spec.id}.{ch.name}.width")
         return length * width, (width, length), None
@@ -743,6 +878,57 @@ def _roof_for_chamber(spec: KilnSpec, ch: ChamberSpec) -> RoofSpec:
     return rf
 
 
+def _station_average(samples: list[tuple[float | None, float]]) -> float:
+    with_x = sorted((x, val) for x, val in samples if x is not None)
+    if len(with_x) == len(samples) and len(with_x) >= 2 and with_x[-1][0] > with_x[0][0] + 1e-12:
+        total_x = with_x[-1][0] - with_x[0][0]
+        integral = sum(
+            0.5 * (v0 + v1) * (x1 - x0) for (x0, v0), (x1, v1) in itertools.pairwise(with_x)
+        )
+        return integral / total_x
+    return sum(val for _, val in samples) / len(samples)
+
+
+def _station_roof_height(
+    spec: KilnSpec,
+    ch: ChamberSpec,
+    rf: RoofSpec,
+    z0: float,
+    fallback_wall_h: float | None,
+) -> tuple[float | None, float | None]:
+    wall_samples: list[tuple[float | None, float]] = []
+    rise_samples: list[tuple[float | None, float]] = []
+    for st in rf.stations:
+        sp_vals: list[float] = []
+        for sp in st.springings:
+            if sp.z is not None:
+                val = _is_bounded_band(sp.z, "point")
+                if val is None:
+                    sp_vals = []
+                    break
+                sp_vals.append(val)
+        st_wall_h = (sum(sp_vals) / len(sp_vals) - z0) if sp_vals else fallback_wall_h
+        if st_wall_h is None:
+            continue
+        st_rise = _is_bounded_band(st.rise, "point")
+        if st_rise is None:
+            z_crown = _is_bounded_band(st.z_crown, "point")
+            if z_crown is None:
+                continue
+            st_rise = z_crown - z0 - st_wall_h
+        if st_wall_h < 0.0 or st_rise < 0.0:
+            raise HeatNotModelledError(
+                f"{spec.id}.{ch.name}: station {st.name!r} height/rise must be non-negative "
+                f"(wall_h={st_wall_h:g}, rise={st_rise:g})"
+            )
+        x_val = _is_bounded_band(st.x, "point")
+        wall_samples.append((x_val, st_wall_h))
+        rise_samples.append((x_val, st_rise))
+    if not wall_samples:
+        return None, None
+    return _station_average(wall_samples), _station_average(rise_samples)
+
+
 def _wall_and_rise(spec: KilnSpec, ch: ChamberSpec, rf: RoofSpec) -> tuple[float, str, float]:
     """Resolve ``(wall_height, roof_form, roof_rise)`` honestly from ``KilnSpec``."""
     if rf.form is None:
@@ -781,21 +967,27 @@ def _wall_and_rise(spec: KilnSpec, ch: ChamberSpec, rf: RoofSpec) -> tuple[float
         ]
         wall_h = sum(w_vals) / len(w_vals) - z0_val
 
+    rise: float | None = None
     if rf.rise is not None:
         rise = _point(rf.rise, f"{spec.id}.{rf.name}.rise")
-        if wall_h is None:
-            if rf.z_crown is None:
-                raise HeatNotModelledError(
-                    f"{spec.id}.{ch.name}: wall/springline height is not given"
-                )
+        if wall_h is None and rf.z_crown is not None:
             wall_h = _point(rf.z_crown, f"{spec.id}.{rf.name}.z_crown") - z0_val - rise
-        return max(wall_h, 0.0), form, rise
+    elif rf.z_crown is not None and wall_h is not None:
+        rise = max(_point(rf.z_crown, f"{spec.id}.{rf.name}.z_crown") - z0_val - wall_h, 0.0)
 
-    if rf.z_crown is not None and wall_h is not None:
-        crown_h = _point(rf.z_crown, f"{spec.id}.{rf.name}.z_crown") - z0_val
-        return max(wall_h, 0.0), form, max(crown_h - wall_h, 0.0)
+    if (wall_h is None or rise is None) and rf.stations:
+        st_wall_h, st_rise = _station_roof_height(spec, ch, rf, z0_val, wall_h)
+        if wall_h is None:
+            wall_h = st_wall_h
+        if rise is None:
+            rise = st_rise
 
-    raise HeatNotModelledError(f"{spec.id}.{rf.name}.rise: roof rise is not given")
+    if rise is None:
+        raise HeatNotModelledError(f"{spec.id}.{rf.name}.rise: roof rise is not given")
+    if wall_h is None:
+        raise HeatNotModelledError(f"{spec.id}.{ch.name}: wall/springline height is not given")
+
+    return max(wall_h, 0.0), form, max(rise, 0.0)
 
 
 def _arc_segment_area_and_length(span: float, rise: float) -> tuple[float, float]:
@@ -826,14 +1018,93 @@ def _dome_cap_area_and_volume(radius: float, rise: float) -> tuple[float, float]
     return area, vol
 
 
+def _vault_z(span: float, wall_h: float, rise: float, u: float) -> float:
+    if rise <= 0.0:
+        return wall_h
+    uc = min(abs(u), span / 2.0)
+    if rise <= 0.5 * span + 1e-12:
+        r = (span * span / 4.0 + rise * rise) / (2.0 * rise)
+        zc = wall_h + rise - r
+        return zc + math.sqrt(max(0.0, r * r - uc * uc))
+    a = 4.0 * rise / (span * span)
+    return wall_h + rise - a * uc * uc
+
+
+def _crossing_vaults_volume(
+    length: float,
+    width: float,
+    wall_h_ac: float,
+    rise_ac: float,
+    wall_h_al: float,
+    rise_al: float,
+    n: int = 32,
+) -> float:
+    """Volume under ``max(z_across(y), z_along(x))`` on a rectangular plan via 2-D Simpson."""
+    hx = 0.5 * length / n
+    hy = 0.5 * width / n
+    zx = [_vault_z(length, wall_h_al, rise_al, i * hx) for i in range(n + 1)]
+    zy = [_vault_z(width, wall_h_ac, rise_ac, j * hy) for j in range(n + 1)]
+    total = 0.0
+    for i in range(n + 1):
+        wx = 1.0 if i in (0, n) else (4.0 if i % 2 else 2.0)
+        z_al = zx[i]
+        row = 0.0
+        for j in range(n + 1):
+            wy = 1.0 if j in (0, n) else (4.0 if j % 2 else 2.0)
+            row += wy * max(zy[j], z_al)
+        total += wx * row
+    return 4.0 * (hx / 3.0) * (hy / 3.0) * total
+
+
 def _single_chamber_geometry(spec: KilnSpec, ch: ChamberSpec) -> ChamberGeometry:
     """Resolve one chamber's SI dimensions, roof rise, floor area, and volume."""
     floor_area, box_sides, dia = _plan_area(spec, ch)
+    roofs = spec.roofs_over(ch.name)
+    if len(roofs) == 2 and any(rf.crosses is not None for rf in roofs):
+        r0, r1 = roofs
+        s0, s1 = (r0.spans or "across"), (r1.spans or "across")
+        linked = r0.crosses == r1.name or r1.crosses == r0.name
+        if not (
+            linked and r0.form == "vault" and r1.form == "vault" and {s0, s1} == {"across", "along"}
+        ):
+            raise HeatNotModelledError(
+                f"{spec.id}: crossing or multi-part roofs over {ch.name!r} are not supported"
+            )
+        if box_sides is None or ch.plan not in ("rectangle", None) or ch.outline:
+            raise HeatNotModelledError(
+                f"{spec.id}.{ch.name}: crossing vaults require a rectangle plan"
+            )
+        width, length = box_sides
+        wh0, _, rise0 = _wall_and_rise(spec, ch, r0)
+        wh1, _, rise1 = _wall_and_rise(spec, ch, r1)
+        wall_h_ac, rise_ac = (wh0, rise0) if s0 == "across" else (wh1, rise1)
+        wall_h_al, rise_al = (wh1, rise1) if s0 == "across" else (wh0, rise0)
+        vol = _crossing_vaults_volume(length, width, wall_h_ac, rise_ac, wall_h_al, rise_al)
+        part_for_shell = next((rf.name for rf in roofs if spec.shells_covering(rf.name)), ch.name)
+        return ChamberGeometry(
+            chamber_name=ch.name,
+            plan=ch.plan or "rectangle",
+            length=length,
+            width=width,
+            diameter=None,
+            sides=ch.sides,
+            height=wall_h_ac,
+            roof_form="crossing",
+            roof_rise=max(rise_ac, rise_al),
+            roof_spans=None,
+            floor_area=floor_area,
+            volume=vol,
+            on_ground=_is_on_ground(ch),
+            shell_emissivity=shell_emissivity_from_spec(spec, part_for_shell),
+            ambient_k=ambient_from_spec(spec),
+            elevation_m=elevation_from_spec(spec),
+        )
+
     rf = _roof_for_chamber(spec, ch)
     wall_h, roof_form, roof_rise = _wall_and_rise(spec, ch, rf)
     if box_sides is not None:
         width, length = box_sides
-        plan = ch.plan or "rectangle"
+        plan = ch.plan or ("outline" if ch.outline else "rectangle")
         if roof_form == "vault":
             spans = rf.spans or "across"
             span = width if spans == "across" else length
@@ -886,6 +1157,8 @@ def geometry_summary_from_spec(spec: KilnSpec, chamber_name: str | None = None) 
     """Resolve SI dimensions, roof rise, floor area, and volume for one or all chambers."""
     if chamber_name is not None or len(spec.chambers) <= 1:
         return _single_chamber_geometry(spec, _chamber(spec, chamber_name))
+    if _is_bounded_band(spec.chambers[0].z_floor, "point") is None:
+        return _single_chamber_geometry(spec, _default_ware_chamber(spec))
     geoms = tuple(_single_chamber_geometry(spec, ch) for ch in spec.chambers)
     g0 = geoms[0]
     return ChamberGeometry(
@@ -1221,9 +1494,9 @@ def cavity_from_spec(spec: KilnSpec, chamber_name: str | None = None) -> CavityS
                 "built in pure cavity"
             )
         zones = _box_zones(geom, cover_share=cover_share)
-    elif geom.plan == "oval":
+    elif geom.plan in ("oval", "outline"):
         raise HeatNotModelledError(
-            f"{spec.id}.{geom.chamber_name}: oval chamber is not built in pure cavity"
+            f"{spec.id}.{geom.chamber_name}: {geom.plan} chamber is not built in pure cavity"
         )
     else:
         zones = _cylinder_zones(geom, cover_share=cover_share)
@@ -1767,6 +2040,25 @@ def _opening_dims(
     spec: KilnSpec, op: OpeningSpec, end: BandEnd
 ) -> tuple[int, float, float, float, bool]:
     """Return ``(count, width_m, height_m, area_each_m2, is_round)`` or raise."""
+    has_single_dims = (
+        op.diameter is not None
+        or op.area is not None
+        or (op.width is not None and (op.height is not None or op.length is not None))
+    )
+    if (
+        not op.members
+        and not has_single_dims
+        and op.total_area is not None
+        and _is_bounded_band(op.count, end) is None
+    ):
+        area = _band_val(op.total_area, f"{spec.id}.{op.name}.total_area", end)
+        if area <= 0.0:
+            raise HeatNotModelledError(
+                f"{spec.id}.{op.name}.total_area: must be positive, got {area:g}"
+            )
+        side = math.sqrt(area)
+        return 1, side, side, area, False
+
     if op.count is not None:
         count = round(_band_val(op.count, f"{spec.id}.{op.name}.count", end))
     elif op.members:
@@ -1776,12 +2068,7 @@ def _opening_dims(
     if count <= 0:
         raise HeatNotModelledError(f"{spec.id}.{op.name}.count: must be >= 1, got {count}")
 
-    if (
-        op.diameter is None
-        and not (op.width is not None and (op.height is not None or op.length is not None))
-        and op.area is None
-        and op.total_area is not None
-    ):
+    if not has_single_dims and op.total_area is not None:
         area = _band_val(op.total_area, f"{spec.id}.{op.name}.total_area", end) / count
         side = math.sqrt(area)
         return count, side, side, area, False

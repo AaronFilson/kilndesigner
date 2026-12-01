@@ -9,13 +9,20 @@ from functools import cache
 from pathlib import Path
 
 import pytest
+import yaml
 
 from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.heat import draft as dr
+from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import gas
-from kilndesigner.v2.heat.from_spec import draft_path_from_spec
+from kilndesigner.v2.heat.from_spec import draft_path_from_spec, target_from_spec
 from kilndesigner.v2.heat.setting import load_from_spec
-from kilndesigner.v2.report import V2Report, design_spec, heat_report_from_spec
+from kilndesigner.v2.report import (
+    V2Report,
+    design_spec,
+    design_spec_with_firing,
+    heat_report_from_spec,
+)
 from kilndesigner.v2.spec import (
     DEFAULT_DESIGN2_DIR,
     KilnSpec,
@@ -51,6 +58,9 @@ EXPECTED_DRAFT_PATH_PASS: frozenset[str] = frozenset(
         "miravet",
         "moveros-umbrella",
         "ninodaguia",
+        "olsen-kit-16",
+        "olsen-kit-50",
+        "olsen-kit-100",
         "singh-coal",
         "singh-lowfire",
     }
@@ -58,6 +68,19 @@ EXPECTED_DRAFT_PATH_PASS: frozenset[str] = frozenset(
 
 HOT_DRAFT_TEMP_K = 1200.0
 AMBIENT_TEMP_K = 293.15
+
+BENCH_MATERIAL_MAP: dict[str, str] = {
+    "dense firebrick, low and medium duty": "firebrick-medium-duty-smithfield",
+    "medium-duty firebrick": "firebrick-medium-duty-smithfield",
+    "intermediate-duty fire-clay brick": "firebrick-medium-duty-smithfield",
+    "fire brick": "firebrick-medium-duty-smithfield",
+    "brick": "building-brick-common",
+    "bricks": "building-brick-common",
+    "common building bricks used throughout Spain": "building-brick-common",
+    "hard-burnt brick": "building-brick-common",
+    "insulating brick": "ifb-k23",
+    "castable": "kast-o-lite-26-li-plus",
+}
 
 
 @cache
@@ -280,3 +303,67 @@ def test_full_52_design_spec_json_parity_bar(ref_specs: dict[str, KilnSpec]) -> 
         roundtrip = json.loads(json.dumps(payload))
         assert roundtrip["id"] == kid
         assert roundtrip["mode"] == "reference"
+
+
+@pytest.mark.slow
+def test_all_33_user_examples_and_templates_zero_false_statics_failures() -> None:
+    user_paths: list[Path] = []
+    for path in sorted(DEFAULT_DESIGN2_DIR.glob("*.yaml")):
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if isinstance(raw, dict) and raw.get("mode") != "reference":
+            user_paths.append(path)
+
+    assert len(user_paths) == 33
+    by_stem: dict[str, KilnStatics] = {}
+    for path in user_paths:
+        spec = load_spec(path)
+        res = statics_from_spec(spec)
+        assert res.all_stand is not False, f"{path.stem}: unexpected failure {res.stands}"
+        by_stem[path.stem] = res
+
+    dome_ex = by_stem["example-dome-castable-kiln"]
+    assert dome_ex.stands == {"cold": True, "hot": True}
+    assert dome_ex.all_stand is True
+
+
+@pytest.mark.slow
+def test_full_52_benchmark_statics_zero_false_failures(ref_specs: dict[str, KilnSpec]) -> None:
+    passed: set[str] = set()
+
+    for kid, spec in sorted(ref_specs.items()):
+        res = statics_from_spec(spec, material_map=BENCH_MATERIAL_MAP)
+        assert res.all_stand is not False, f"{kid}: unexpected failure {res.stands}"
+        if res.all_stand is True:
+            assert res.missing is None
+            assert res.stands == {"cold": True, "hot": True}
+            _assert_finite_numbers(res.numbers, f"{kid}[bench]")
+            passed.add(kid)
+
+        band = statics_band_from_spec(spec, material_map=BENCH_MATERIAL_MAP)
+        assert set(band) == {"lo", "point", "hi"}
+        for corner, ks in band.items():
+            assert ks.all_stand is not False, f"{kid}[{corner}]: unexpected failure {ks.stands}"
+
+    assert len(passed) >= 11
+
+
+@pytest.mark.slow
+def test_reference_kiln_transient_firing_and_hot_statics_bridge() -> None:
+    spec = load_spec(DEFAULT_DESIGN2_DIR / "olsen-crossdraft-36.yaml")
+    report, firing = design_spec_with_firing(
+        spec,
+        run_firing=True,
+        wood=gas.propane(),
+        firing_mode=fi.FixedInput(0.008),
+        firing_limit_s=8 * 3600.0,
+        n_rays=500,
+    )
+    assert firing is not None
+    assert firing.completed is True
+    assert firing.t_setting.max() >= target_from_spec(spec)
+    fuel_heat = float(firing.energy["fuel heat"])
+    assert math.isfinite(fuel_heat)
+    assert fuel_heat > 0.0
+    assert report.statics is not None
+    assert report.statics.stands == {"cold": True, "hot": True}
+    assert report.statics.all_stand is True
