@@ -1,0 +1,228 @@
+// Zero-dependency YAML quick-edit helpers that preserve comments and surrounding structure.
+
+export interface QuickFields {
+  name: string;
+  cone: string;
+  fuel: string;
+}
+
+function splitLines(source: string): { lines: string[]; eol: string; trailingNewline: boolean } {
+  const eol = source.includes("\r\n") ? "\r\n" : "\n";
+  const trailingNewline = source.endsWith("\n");
+  const raw = source.split(/\r?\n/);
+  if (trailingNewline) raw.pop();
+  return { lines: raw, eol, trailingNewline };
+}
+
+function joinLines(lines: string[], eol: string, trailingNewline: boolean): string {
+  const text = lines.join(eol);
+  return trailingNewline || text.length > 0 ? `${text}${eol}` : text;
+}
+
+function unquoteScalar(raw: string): string {
+  const trimmed = raw.trim();
+  const singleMatch = trimmed.match(/^'((?:[^']|'')*)'(?:\s+#.*)?$/);
+  if (singleMatch?.[1] !== undefined) {
+    return singleMatch[1].replace(/''/g, "'");
+  }
+  const doubleMatch = trimmed.match(/^"((?:\\.|[^"])*)"(?:\s+#.*)?$/);
+  if (doubleMatch?.[1] !== undefined) {
+    return doubleMatch[1].replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+  }
+  const commentIdx = trimmed.search(/\s+#/);
+  return (commentIdx >= 0 ? trimmed.slice(0, commentIdx) : trimmed).trim();
+}
+
+function extractInlineOrScalar(rawValue: string): string {
+  const trimmed = rawValue.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("{")) {
+    const valMatch = trimmed.match(/\bvalue:\s*('(?:[^']|'')*'|"(?:\\.|[^"])*"|[^,}\n]+)/);
+    return valMatch?.[1] ? unquoteScalar(valMatch[1]) : "";
+  }
+  if (trimmed.startsWith("[")) {
+    const endIdx = trimmed.lastIndexOf("]");
+    const inner = endIdx > 0 ? trimmed.slice(1, endIdx) : trimmed.slice(1);
+    const first = inner.split(",")[0] ?? "";
+    return unquoteScalar(first);
+  }
+  return unquoteScalar(trimmed);
+}
+
+function formatYamlScalar(value: string): string {
+  if (
+    value === "" ||
+    /[:#{}[\],&*!|>'"%@`]|^\s|\s$/.test(value) ||
+    /^(true|false|null|yes|no|on|off|~|-?\d+(\.\d+)?)$/i.test(value)
+  ) {
+    return `'${value.replace(/'/g, "''")}'`;
+  }
+  return value;
+}
+
+function normalizeCone(raw: string): string {
+  return raw.replace(/^cone\s+/i, "").trim();
+}
+
+function findTopLevelSection(lines: string[], key: string): { start: number; end: number } | null {
+  const headerRe = new RegExp(`^${key}:\\s*(?:#.*)?$`);
+  const start = lines.findIndex((line) => headerRe.test(line));
+  if (start < 0) return null;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    if (line.trim() === "" || /^\s*#/.test(line)) continue;
+    if (!/^\s/.test(line)) {
+      end = i;
+      break;
+    }
+  }
+  return { start, end };
+}
+
+/** Read top-level name, firing target cone, and primary fuel/elements label from design2 YAML. */
+export function readQuickFields(source: string): QuickFields {
+  const { lines } = splitLines(source);
+  let name = "";
+  let cone = "";
+  let fuel = "";
+
+  for (const line of lines) {
+    const m = line.match(/^name:[ \t]*(.*)$/);
+    if (m) {
+      name = extractInlineOrScalar(m[1] ?? "");
+      break;
+    }
+  }
+
+  const firing = findTopLevelSection(lines, "firing");
+  if (firing) {
+    for (let i = firing.start + 1; i < firing.end; i++) {
+      const line = lines[i] ?? "";
+      if (/^\s*#/.test(line)) continue;
+      const targetMatch = line.match(/^\s+target:[ \t]*(.+)$/);
+      if (targetMatch?.[1] && !targetMatch[1].trim().startsWith("#")) {
+        cone = normalizeCone(extractInlineOrScalar(targetMatch[1]));
+        if (cone) break;
+      }
+      const coneMatch = line.match(/^\s+cone:[ \t]*(.+)$/);
+      if (coneMatch?.[1] && !coneMatch[1].trim().startsWith("#")) {
+        cone = normalizeCone(extractInlineOrScalar(coneMatch[1]));
+        if (cone) break;
+      }
+    }
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    if (/^\s*#/.test(line)) continue;
+    const fuelMatch = line.match(/^\s*fuel:[ \t]*(.+)$/);
+    if (fuelMatch?.[1] && !fuelMatch[1].trim().startsWith("#")) {
+      const candidate = extractInlineOrScalar(fuelMatch[1]);
+      if (candidate) {
+        fuel = candidate;
+        break;
+      }
+    }
+    const fuelsMatch = line.match(/^\s*fuels:[ \t]*(.*)$/);
+    if (fuelsMatch) {
+      const inline = extractInlineOrScalar(fuelsMatch[1] ?? "");
+      if (inline) {
+        fuel = inline;
+        break;
+      }
+      for (let j = i + 1; j < lines.length; j++) {
+        const nextLine = lines[j] ?? "";
+        const item = nextLine.match(/^\s+-\s+(.+)$/);
+        if (item?.[1]) {
+          fuel = extractInlineOrScalar(item[1]);
+          break;
+        }
+        if (nextLine.trim() && !/^\s*#/.test(nextLine)) break;
+      }
+      if (fuel) break;
+    }
+  }
+
+  if (!fuel && lines.some((line) => /^\s+kind:\s*elements\b/.test(line))) {
+    fuel = "electric";
+  }
+
+  return { name, cone, fuel };
+}
+
+/** Update or insert the top-level `name:` field while preserving comments and formatting. */
+export function setDesignName(source: string, name: string): string {
+  const { lines, eol, trailingNewline } = splitLines(source);
+  const formatted = `name: ${formatYamlScalar(name)}`;
+  const idx = lines.findIndex((line) => /^name:[ \t]*/.test(line));
+  if (idx >= 0) {
+    lines[idx] = formatted;
+    return joinLines(lines, eol, trailingNewline);
+  }
+  const schemaIdx = lines.findIndex((line) => /^schema:[ \t]*/.test(line));
+  if (schemaIdx >= 0) {
+    lines.splice(schemaIdx + 1, 0, formatted);
+    return joinLines(lines, eol, trailingNewline);
+  }
+  let insertAt = 0;
+  while (insertAt < lines.length) {
+    const line = lines[insertAt] ?? "";
+    if (line.trim() !== "" && !/^\s*#/.test(line)) break;
+    insertAt++;
+  }
+  lines.splice(insertAt, 0, formatted);
+  return joinLines(lines, eol, trailingNewline);
+}
+
+/** Update or insert the firing target cone in `firing:` while preserving comments and structure. */
+export function setTargetCone(source: string, cone: string): string {
+  const { lines, eol, trailingNewline } = splitLines(source);
+  const clean = normalizeCone(cone);
+  const targetVal = clean ? `cone ${clean}` : "''";
+  const firing = findTopLevelSection(lines, "firing");
+
+  if (firing) {
+    for (let i = firing.start + 1; i < firing.end; i++) {
+      const line = lines[i] ?? "";
+      const targetMatch = line.match(/^(\s+)target:[ \t]*(.*)$/);
+      if (targetMatch?.[1] && !(targetMatch[2] ?? "").trim().startsWith("#")) {
+        lines[i] = `${targetMatch[1]}target: ${targetVal}`;
+        return joinLines(lines, eol, trailingNewline);
+      }
+      const coneMatch = line.match(/^(\s+)cone:[ \t]*(.*)$/);
+      if (coneMatch?.[1]) {
+        const rest = (coneMatch[2] ?? "").trim();
+        if (rest.startsWith("{") && /\bvalue:/.test(rest)) {
+          lines[i] = line.replace(
+            /(\bvalue:\s*)('(?:[^']|'')*'|"(?:\\.|[^"])*"|[^,}\n]+)/,
+            `$1${formatYamlScalar(clean)}`,
+          );
+        } else {
+          lines[i] = `${coneMatch[1]}cone: ${formatYamlScalar(clean)}`;
+        }
+        return joinLines(lines, eol, trailingNewline);
+      }
+    }
+    lines.splice(firing.start + 1, 0, `  target: ${targetVal}`);
+    return joinLines(lines, eol, trailingNewline);
+  }
+
+  const next = [...lines];
+  const last = next[next.length - 1];
+  if (last !== undefined && last.trim() !== "") {
+    next.push("");
+  }
+  next.push("firing:", `  target: ${targetVal}`);
+  return joinLines(next, eol, true);
+}
+
+/** Append a YAML snippet cleanly to the end of `source`. */
+export function appendSnippet(source: string, snippet: string): string {
+  const cleanSnippet = snippet.replace(/\r?\n$/, "");
+  if (!cleanSnippet.trim()) return source;
+  const eol = source.includes("\r\n") ? "\r\n" : "\n";
+  const trimmedEnd = source.replace(/[\r\n]+$/, "");
+  if (!trimmedEnd) return `${cleanSnippet}${eol}`;
+  return `${trimmedEnd}${eol}${cleanSnippet}${eol}`;
+}

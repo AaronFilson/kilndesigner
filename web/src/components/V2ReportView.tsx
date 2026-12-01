@@ -1,30 +1,8 @@
 // Factual no-flags presentation of an Engine v2 V2Report (ADR 0017 decision 3).
+import { useState } from "react";
+
 import type { V2Band, V2MissingField, V2Report, V2Step } from "../api";
-
-function formatNumber(value: number): string {
-  if (!Number.isFinite(value)) return String(value);
-  if (value !== 0 && Math.abs(value) < 0.001) return value.toExponential(3);
-  return String(Number(value.toFixed(4)));
-}
-
-function withUnit(text: string, unit?: string): string {
-  return unit && unit !== "1" ? `${text} ${unit}` : text;
-}
-
-function formatBand(band: V2Band, unit?: string): string {
-  const suffix = unit && unit !== "1" ? ` ${unit}` : "";
-  let range = "";
-  if (band.lo != null && band.hi != null) {
-    range = `${formatNumber(band.lo)}–${formatNumber(band.hi)}${suffix}`;
-  } else if (band.lo != null) {
-    range = `>= ${formatNumber(band.lo)}${suffix}`;
-  } else if (band.hi != null) {
-    range = `<= ${formatNumber(band.hi)}${suffix}`;
-  }
-  const nominal = band.nominal != null ? `nominal ${formatNumber(band.nominal)}${suffix}` : "";
-  if (range && nominal) return `${range} (${nominal})`;
-  return range || nominal || "not modelled";
-}
+import { formatBand, formatValue, type UnitSystem, useUnits } from "../units";
 
 function standingText(value: boolean | null): string {
   if (value === true) return "stands";
@@ -41,15 +19,36 @@ function metricRows(
   numbers: Record<string, number>,
   bands: Record<string, V2Band>,
   units: Record<string, string>,
+  system: UnitSystem,
 ): [string, string][] {
   const rows: [string, string][] = [];
   for (const [key, value] of Object.entries(numbers)) {
-    rows.push([humanizeKey(key), withUnit(formatNumber(value), units[key])]);
+    rows.push([humanizeKey(key), formatValue(value, units[key], system)]);
   }
   for (const [key, band] of Object.entries(bands)) {
-    rows.push([humanizeKey(key), formatBand(band, units[key])]);
+    rows.push([humanizeKey(key), formatBand(band, units[key], system)]);
   }
   return rows;
+}
+
+function energyBreakdownEntries(
+  numbers: Record<string, number>,
+  units: Record<string, string>,
+): [string, number, string | undefined][] {
+  const items: [string, number, string | undefined][] = [];
+  for (const [key, value] of Object.entries(numbers)) {
+    const unit = units[key];
+    if (
+      Number.isFinite(value) &&
+      value >= 0 &&
+      (unit === "J" || unit === "W" || /(?:energy|loss)/i.test(key))
+    ) {
+      items.push([key, value, unit]);
+    }
+  }
+  if (items.length < 2) return [];
+  const total = items.reduce((sum, [, v]) => sum + v, 0);
+  return total > 0 ? items : [];
 }
 
 function collectMissing(report: V2Report): V2MissingField[] {
@@ -83,39 +82,75 @@ function Rows({ rows }: { rows: [string, string][] }) {
   );
 }
 
+function stepMatches(step: V2Step, query: string): boolean {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  if (
+    step.name.toLowerCase().includes(q) ||
+    step.value.toLowerCase().includes(q) ||
+    (step.formula?.toLowerCase().includes(q) ?? false) ||
+    (step.reference?.toLowerCase().includes(q) ?? false) ||
+    (step.note?.toLowerCase().includes(q) ?? false)
+  ) {
+    return true;
+  }
+  if (step.inputs) {
+    return Object.entries(step.inputs).some(
+      ([k, v]) => k.toLowerCase().includes(q) || v.toLowerCase().includes(q),
+    );
+  }
+  return false;
+}
+
 function StepsDetails({ steps, summary }: { steps: V2Step[]; summary: string }) {
+  const [filter, setFilter] = useState("");
   if (steps.length === 0) return null;
+  const visible = steps.filter((s) => stepMatches(s, filter.trim()));
   return (
     <details className="working">
       <summary>
         {summary} ({steps.length} {steps.length === 1 ? "step" : "steps"})
       </summary>
-      <ol>
-        {steps.map((s, i) => (
-          <li key={i}>
-            <strong>{s.name}</strong> = {s.value}
-            {s.formula && <code>{s.formula}</code>}
-            {s.inputs && Object.keys(s.inputs).length > 0 && (
-              <span className="muted">
-                {" "}
-                (
-                {Object.entries(s.inputs)
-                  .map(([k, v]) => `${k}: ${v}`)
-                  .join(", ")}
-                )
-              </span>
-            )}
-            {s.reference && <cite>{s.reference}</cite>}
-            {s.note && <span className="muted"> {s.note}</span>}
-          </li>
-        ))}
-      </ol>
+      <div className="steps-filter">
+        <input
+          type="search"
+          aria-label={`Filter ${summary}`}
+          placeholder="Filter steps…"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+      </div>
+      {visible.length === 0 ? (
+        <p className="muted">No matching steps.</p>
+      ) : (
+        <ol>
+          {visible.map((s, i) => (
+            <li key={i}>
+              <strong>{s.name}</strong> = {s.value}
+              {s.formula && <code>{s.formula}</code>}
+              {s.inputs && Object.keys(s.inputs).length > 0 && (
+                <span className="muted">
+                  {" "}
+                  (
+                  {Object.entries(s.inputs)
+                    .map(([k, v]) => `${k}: ${v}`)
+                    .join(", ")}
+                  )
+                </span>
+              )}
+              {s.reference && <cite>{s.reference}</cite>}
+              {s.note && <span className="muted"> {s.note}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
     </details>
   );
 }
 
 /** Neutral, no-flags rendering of a v2 statics and heat report (ADR 0017 decision 3). */
 export function V2ReportView({ report }: { report: V2Report }) {
+  const { units } = useUnits();
   const { statics, heat } = report;
   const missing = collectMissing(report);
 
@@ -126,7 +161,7 @@ export function V2ReportView({ report }: { report: V2Report }) {
           ([state, value]): [string, string] => [`${humanizeKey(state)} state`, standingText(value)],
         ),
         ["All states", standingText(statics.all_stand)],
-        ...metricRows(statics.numbers, statics.bands, statics.units),
+        ...metricRows(statics.numbers, statics.bands, statics.units, units),
       ]
     : [];
 
@@ -142,9 +177,12 @@ export function V2ReportView({ report }: { report: V2Report }) {
               : "partial / unmodelled",
         ],
         ...(heat.message ? ([["Summary", heat.message]] as [string, string][]) : []),
-        ...metricRows(heat.numbers, heat.bands, heat.units),
+        ...metricRows(heat.numbers, heat.bands, heat.units, units),
       ]
     : [];
+
+  const energyItems = heat ? energyBreakdownEntries(heat.numbers, heat.units) : [];
+  const energyTotal = energyItems.reduce((sum, [, v]) => sum + v, 0);
 
   return (
     <div className="report v2-report">
@@ -175,6 +213,29 @@ export function V2ReportView({ report }: { report: V2Report }) {
         {heat ? (
           <>
             <Rows rows={heatRows} />
+            {energyItems.length > 0 && (
+              <div className="energy-breakdown">
+                <h4>Energy breakdown</h4>
+                <ul className="energy-bars">
+                  {energyItems.map(([key, val, unit]) => {
+                    const pct = (val / energyTotal) * 100;
+                    return (
+                      <li key={key}>
+                        <div className="energy-bar-head">
+                          <span>{humanizeKey(key)}</span>
+                          <span>
+                            {formatValue(val, unit, units)} ({pct.toFixed(0)}%)
+                          </span>
+                        </div>
+                        <div className="energy-bar-track">
+                          <div className="energy-bar-fill" style={{ width: `${pct.toFixed(1)}%` }} />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
             <StepsDetails steps={heat.steps} summary="Heat provenance" />
           </>
         ) : (

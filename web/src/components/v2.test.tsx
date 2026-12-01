@@ -4,10 +4,17 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { Library } from "@kilndesigner/api-client";
 import type { V2Report } from "../api";
+import type { V2GeometryPreview } from "../geometryTypes";
+import { UnitsProvider } from "../units";
 import { AppearanceMenu } from "./AppearanceMenu";
+import { KilnDrawing2D } from "./KilnDrawing2D";
+import { LibraryDrawer } from "./LibraryDrawer";
 import { extent, LineChart, linePath, ticks } from "./LineChart";
 import { ErrorAlert, Problems, where } from "./Problems";
+import { QuickEditBar } from "./QuickEditBar";
+import { V2FiringChart } from "./V2FiringChart";
 import { V2ReportView } from "./V2ReportView";
 
 const server = vi.hoisted(() => {
@@ -882,5 +889,354 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
       />,
     );
     expect(rowValue("Duration")).toContain("2 h 00 min");
+  });
+
+  it("switches units in AppearanceMenu, converts V2ReportView/V2FiringChart, filters steps, and compares firings", async () => {
+    localStorage.setItem("kilndesigner.units", "imperial");
+    render(
+      <UnitsProvider>
+        <AppearanceMenu />
+        <V2ReportView
+          report={{
+            ...fullReport,
+            heat: {
+              ...fullReport.heat!,
+              numbers: {
+                ware_energy: 3_600_000,
+                wall_loss_energy: 7_200_000,
+                target_temperature: 1573.15,
+              },
+              units: {
+                ware_energy: "J",
+                wall_loss_energy: "J",
+                target_temperature: "K",
+              },
+            },
+          }}
+        />
+      </UnitsProvider>,
+    );
+
+    const unitsSelect = screen.getByLabelText("Units") as HTMLSelectElement;
+    expect(unitsSelect.value).toBe("imperial");
+    expect(rowValue("Target temperature")).toBe("2372 °F");
+    expect(screen.getByRole("heading", { name: "Energy breakdown" })).toBeTruthy();
+    expect(document.querySelector(".energy-breakdown")?.textContent).toContain("Wall loss energy");
+
+    // Filter provenance steps
+    const staticsSummary = screen.getByText("Statics provenance (1 step)");
+    const staticsDetails = staticsSummary.closest("details")!;
+    fireEvent.click(staticsSummary);
+    const staticsFilter = within(staticsDetails).getByLabelText("Filter Statics provenance");
+    fireEvent.change(staticsFilter, { target: { value: "catenary" } });
+    expect(within(staticsDetails).getByText("Arch thrust (cold)")).toBeTruthy();
+    fireEvent.change(staticsFilter, { target: { value: "0.9 m" } });
+    expect(within(staticsDetails).getByText("Arch thrust (cold)")).toBeTruthy();
+    fireEvent.change(staticsFilter, { target: { value: "no-such-step" } });
+    expect(within(staticsDetails).getByText("No matching steps.")).toBeTruthy();
+
+    const heatSummary = screen.getByText("Heat provenance (2 steps)");
+    const heatDetails = heatSummary.closest("details")!;
+    fireEvent.click(heatSummary);
+    fireEvent.change(within(heatDetails).getByLabelText("Filter Heat provenance"), {
+      target: { value: "no-such-step" },
+    });
+    expect(within(heatDetails).getByText("No matching steps.")).toBeTruthy();
+
+    fireEvent.change(unitsSelect, { target: { value: "metric" } });
+    expect(localStorage.getItem("kilndesigner.units")).toBe("metric");
+    expect(rowValue("Target temperature")).toBe("1573.15 K");
+    cleanup();
+
+    localStorage.setItem("kilndesigner.units", "imperial");
+    render(
+      <UnitsProvider>
+        <V2FiringChart
+          summary={{
+            completed: true,
+            message: "done",
+            duration_s: 3600,
+            peak_gas_k: 1473.15,
+            peak_setting_k: 1373.15,
+            energy_j: { ware: 3_600_000, walls: 7_200_000 },
+            events: {},
+            gas_names: ["chamber"],
+            step_count: 10,
+          }}
+          points={[
+            { time_s: 0, t_gas_k: 300, t_setting_k: 300, fuel_rate_kg_s: 0.001, air_share: 0.5, lam: 1.2 },
+            { time_s: 3600, t_gas_k: 1473.15, t_setting_k: 1373.15, fuel_rate_kg_s: 0.002, air_share: 0.7, lam: 1.1 },
+          ]}
+          compare={{
+            label: "Baseline",
+            summary: {
+              completed: true,
+              message: "base",
+              duration_s: 3000,
+              peak_gas_k: 1423.15,
+              peak_setting_k: 1323.15,
+              energy_j: { ware: 3_600_000 },
+              events: {},
+              gas_names: ["chamber"],
+              step_count: 8,
+            },
+            points: [
+              { time_s: 0, t_gas_k: 300, t_setting_k: 300, fuel_rate_kg_s: 0.001, air_share: 0.4, lam: 1.3 },
+              { time_s: 3000, t_gas_k: 1423.15, t_setting_k: 1323.15, fuel_rate_kg_s: 0.002, air_share: 0.6, lam: 1.2 },
+            ],
+          }}
+        />
+      </UnitsProvider>,
+    );
+
+    expect(rowValue("Peak gas")).toContain("°F");
+    expect(rowValue("Energy (ware)")).toContain("kBTU");
+    expect(rowValue("Comparison (Baseline)")).toContain("Δ duration +10 min");
+    expect(document.querySelector(".energy-bars")).toBeTruthy();
+  });
+
+  it("renders KilnDrawing2D plan, cross-section, view switcher, legend, dimensions, and empty fallback", () => {
+    const emptyPreview: V2GeometryPreview = {
+      id: "empty",
+      name: "Empty",
+      units: "m",
+      plan_bounds: null,
+      section_bounds: null,
+      chambers: [],
+      roofs: [],
+      fireboxes: [],
+      bag_walls: [],
+      chimneys: [],
+      dimensions: [],
+      missing: [],
+    };
+    const { rerender } = render(<KilnDrawing2D preview={emptyPreview} />);
+    expect(screen.getByText(/No 2D chamber or roof geometry/)).toBeTruthy();
+
+    const fullPreview: V2GeometryPreview = {
+      id: "fast-fire",
+      name: "Olsen fast-fire",
+      units: "m",
+      plan_bounds: null,
+      section_bounds: null,
+      chambers: [
+        {
+          name: "chamber",
+          plan: "rectangle",
+          x_min: 0,
+          x_max: 0.91,
+          y_min: -0.45,
+          y_max: 0.45,
+          z_floor: 0,
+          z_top: 0.8,
+          width_m: 0.9,
+          length_m: 0.91,
+          diameter_m: null,
+          sides: null,
+          polygon: [
+            [0, -0.45],
+            [0.91, -0.45],
+            [0.91, 0.45],
+            [0, 0.45],
+          ],
+          wall_layers: [
+            { material: "ifb-k23", role: "hot-face", thickness_m: 0.114 },
+            { material: "kaowool-blanket", role: "insulation", thickness_m: 0.025 },
+            { material: "silicon-carbide", role: "backup", thickness_m: 0.01 },
+          ],
+        },
+        {
+          name: "rear",
+          plan: "box",
+          x_min: 0.91,
+          x_max: 1.2,
+          y_min: -0.2,
+          y_max: 0.2,
+          z_floor: 0,
+          z_top: null,
+          width_m: 0.4,
+          length_m: 0.29,
+          diameter_m: null,
+          sides: null,
+          polygon: [],
+          wall_layers: [{ material: "firebrick-hd", role: "hot-face", thickness_m: 0.114 }],
+        },
+      ],
+      roofs: [
+        {
+          name: "arch",
+          form: "arch",
+          profile: "catenary",
+          over: ["chamber"],
+          span_m: 0.9,
+          rise_m: 0.2,
+          z_springing: 0.8,
+          z_crown: 1.0,
+          thickness_m: 0.114,
+          intrados: [
+            [0, 0.8],
+            [0.455, 1.0],
+            [0.91, 0.8],
+          ],
+          extrados: [
+            [-0.05, 0.914],
+            [0.455, 1.114],
+            [0.96, 0.914],
+          ],
+          layers: [{ material: "castable-50", role: "hot-face", thickness_m: 0.114 }],
+        },
+        {
+          name: "rear-cap",
+          form: "flat",
+          profile: null,
+          over: ["rear"],
+          span_m: null,
+          rise_m: null,
+          z_springing: null,
+          z_crown: null,
+          thickness_m: 0.1,
+          intrados: [],
+          extrados: [],
+          layers: [{ material: "steel-shell", role: "shell", thickness_m: 0.005 }],
+        },
+      ],
+      fireboxes: [
+        { name: "fb-left", role: "stoking", x_min: 0.1, x_max: 0.5, y_min: -0.6, y_max: -0.45, z_floor: -0.3, z_top: 0 },
+      ],
+      bag_walls: [
+        { name: "bw-left", x_min: 0.1, x_max: 0.2, y_min: -0.4, y_max: 0.4, z_foot: 0, z_top: 0.45, thickness_m: 0.1 },
+      ],
+      chimneys: [
+        { name: "stack-sq", shape: "square", x_centre: 1.4, y_centre: 0, width_m: 0.23, depth_m: 0.23, diameter_m: null, z_foot: 0, z_top: 2.5, height_m: 2.5 },
+        { name: "stack-round", shape: "round", x_centre: 1.6, y_centre: 0.3, width_m: null, depth_m: null, diameter_m: 0.2, z_foot: 0, z_top: 2.0, height_m: 2.0 },
+      ],
+      dimensions: [
+        { label: "Chamber length", value_m: 0.91, view: "plan" },
+        { label: "Crown height", value_m: 1.0, view: "section" },
+      ],
+      missing: [],
+    };
+
+    localStorage.setItem("kilndesigner.units", "imperial");
+    rerender(
+      <UnitsProvider>
+        <KilnDrawing2D preview={fullPreview} compact />
+      </UnitsProvider>,
+    );
+
+    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Cross-section view (x-z)" })).toBeTruthy();
+    expect(screen.getByText("35.8 in")).toBeTruthy();
+    expect(screen.getByText("3.3 ft")).toBeTruthy();
+    expect(screen.getByRole("list", { name: "Material legend" }).textContent).toContain("ifb-k23");
+
+    fireEvent.click(screen.getByRole("button", { name: "Plan (top)" }));
+    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+    expect(screen.queryByRole("img", { name: "Cross-section view (x-z)" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cross-section" }));
+    expect(screen.queryByRole("img", { name: "Plan view (x-y)" })).toBeNull();
+    expect(screen.getByRole("img", { name: "Cross-section view (x-z)" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Both" }));
+    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+  });
+
+  it("renders LibraryDrawer tabs, filtering, insert callbacks, and QuickEditBar", () => {
+    const library: Library = {
+      materials: [
+        { id: "ifb-k23", name: "K23 IFB", kind: "insulating-brick", max_service: "1260 °C", density: "480 kg/m³" },
+        { id: "kaowool", name: "Ceramic fiber", kind: "blanket", max_service: null, density: "128 kg/m³" },
+      ],
+      ingredients: [{ id: "alumina", name: "Alumina", role: "aggregate", needs_density: true }],
+      alloys: [{ id: "kanthal-a1", name: "Kanthal A-1" }],
+      burners: [{ id: "venturi-34", name: "Venturi 3/4" }],
+      cones: ["06", "10"],
+      cone_rates: { "10": [1285, 1305] },
+    };
+    const inserted: string[] = [];
+    const closed = vi.fn();
+
+    render(
+      <LibraryDrawer
+        library={library}
+        onInsert={(s) => inserted.push(s)}
+        onClose={closed}
+      />,
+    );
+
+    expect(screen.getByText("K23 IFB")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Insert ID" })[0]!);
+    expect(inserted[0]).toContain("ifb-k23");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Ingredients" }));
+    expect(screen.getByText("Alumina")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Insert ID" }));
+    expect(inserted[1]).toContain("alumina");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Alloys" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert ID" }));
+    expect(inserted[2]).toContain("kanthal-a1");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Burners" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert ID" }));
+    expect(inserted[3]).toContain("venturi-34");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Cones" }));
+    expect(screen.getByText("1285 / 1305")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Insert ID" })[1]!);
+    expect(inserted[4]).toContain("cone 10");
+
+    const filterInput = screen.getByLabelText("Filter library");
+    fireEvent.change(filterInput, { target: { value: "zzzz" } });
+    expect(screen.getByText("No matching cones.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Materials" }));
+    expect(screen.getByText("No matching materials.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Ingredients" }));
+    expect(screen.getByText("No matching ingredients.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Alloys" }));
+    expect(screen.getByText("No matching alloys.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Burners" }));
+    expect(screen.getByText("No matching burners.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(closed).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    // QuickEditBar test
+    let currentYaml = "schema: 2\nname: My kiln\nfiring:\n  target: cone 9\n";
+    const onToggle = vi.fn();
+    const { rerender } = render(
+      <QuickEditBar
+        source={currentYaml}
+        onChange={(next) => {
+          currentYaml = next;
+        }}
+        onToggleLibrary={onToggle}
+        libraryOpen={false}
+      />,
+    );
+
+    expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("My kiln");
+    expect((screen.getByLabelText("Cone") as HTMLSelectElement).value).toBe("9");
+    expect(screen.getByLabelText("Primary fuel").textContent).toBe("Fuel: unassigned");
+
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Studio box" } });
+    expect(currentYaml).toContain("name: Studio box");
+    fireEvent.change(screen.getByLabelText("Cone"), { target: { value: "10" } });
+    expect(currentYaml).toContain("target: cone 10");
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <QuickEditBar
+        source={"schema: 2\nname: Wood kiln\nfuel: wood\n"}
+        onChange={() => {}}
+        onToggleLibrary={onToggle}
+        libraryOpen
+      />,
+    );
+    expect(screen.getByLabelText("Primary fuel").textContent).toBe("Fuel: wood");
+    expect(screen.getByRole("button", { name: "Hide library" }).getAttribute("aria-expanded")).toBe("true");
   });
 });
