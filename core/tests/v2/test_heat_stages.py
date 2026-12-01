@@ -18,6 +18,7 @@ import pytest
 from kilndesigner.model import PlacedHole, Port
 from kilndesigner.units import Q_
 from kilndesigner.v2.heat import draft as dr
+from kilndesigner.v2.heat import draft_kiln as dk
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import kiln as hk
 from kilndesigner.v2.heat import series as se
@@ -40,7 +41,7 @@ def _model() -> ZoneModel:
 
 @cache
 def _path(stage: int, front_open: bool = True) -> dr.Path:
-    return dr.kiln_path(loads.design(KID), inputs=pi.inputs(KID, stage=stage,
+    return dk.kiln_path(loads.design(KID), inputs=pi.inputs(KID, stage=stage,
                                                             front_open=front_open))  # fmt: skip
 
 
@@ -95,7 +96,7 @@ def test_the_fire_mouth_shut_passes_no_stream_through_the_front() -> None:
             ]
         }
     )
-    p_shut = dr.kiln_path(with_inlet, inputs=pi.inputs(KID, stage=1, front_open=False))
+    p_shut = dk.kiln_path(with_inlet, inputs=pi.inputs(KID, stage=1, front_open=False))
     shut = se.stage_model(m, 1, p_shut, front_open=False)
     assert (shut.burns, shut.enters) == (2, 2)
     tg = np.array([900.0, 1200.0, 1400.0])

@@ -47,6 +47,7 @@ from kilndesigner.model import Kiln
 from kilndesigner.units import Q_, si
 from kilndesigner.v2.heat import bands, gas
 from kilndesigner.v2.heat import draft as dr
+from kilndesigner.v2.heat import draft_kiln as dk
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import kiln as hk
 from kilndesigner.v2.heat import series as se
@@ -228,7 +229,7 @@ def stage_path(
         p = model(kid).path
         if p is not None:
             return p.most() if most else p
-    p = dr.kiln_path(design(kid, slope), inputs=path_inputs(kid, stage=stage,
+    p = dk.kiln_path(design(kid, slope), inputs=path_inputs(kid, stage=stage,
                                                             front_open=front_open))  # fmt: skip
     return p.most() if most else p
 
@@ -287,7 +288,7 @@ def run(kid: str, c: Corner = NOMINAL, held: bool = False) -> se.Staged | None:
         if not PLANS[kid].zoned:
             # Skip slow ray tracing when the kiln's front path is already refused (e.g. chamber 1's
             # trough has no sized air inlet or main firebox mouth)
-            dr.kiln_path(design(kid, c.slope), inputs=path_inputs(kid, stage=None, front_open=True))
+            dk.kiln_path(design(kid, c.slope), inputs=path_inputs(kid, stage=None, front_open=True))
         return se.fire_stages(variant(kid, c.load, c.wood), stages(kid, c, held), SAMPLE, RTOL)
     except fi.FiringError, dr.NotModelledError:
         return None

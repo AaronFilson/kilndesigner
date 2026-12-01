@@ -16,6 +16,7 @@ from kilndesigner.designfile import load_design
 from kilndesigner.model import PlacedHole, Port
 from kilndesigner.units import Q_
 from kilndesigner.v2.heat import draft as dr
+from kilndesigner.v2.heat import draft_kiln as dk
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import gas
 from kilndesigner.v2.heat import kiln as hk
@@ -169,7 +170,7 @@ def test_tamba_high_side_inlet_reports_outflow_above_neutral_plane() -> None:
     k = load_design(OLSEN / "tamba.yaml")
     holes = [h for h in (k.stoke_holes or []) if h.chamber == 3]
     v = k.model_copy(update={"air_inlets": holes})
-    opened = dr.kiln_path(v, inputs=pi.inputs("tamba", stage=2))
+    opened = dk.kiln_path(v, inputs=pi.inputs("tamba", stage=2))
     temps = dict.fromkeys(("firebox", "chamber", "chimney", *opened.zones), 1300 + 273.15)
     d = dr.draw(opened, temps, WOOD)
     assert d.shares[0][1][1] == 0.0
@@ -192,7 +193,7 @@ def test_tamba_high_side_inlet_reports_outflow_above_neutral_plane() -> None:
         holes[0].model_copy(update={"up": holes[0].up * 1.1}),
     ]
     v2 = k.model_copy(update={"air_inlets": two_holes})
-    opened2 = dr.kiln_path(v2, inputs=pi.inputs("tamba", stage=2))
+    opened2 = dk.kiln_path(v2, inputs=pi.inputs("tamba", stage=2))
     d2 = dr.draw(opened2, temps, WOOD)
     assert len(d2.outflows) == 2
     assert all(o.pressure > 0.0 for o in d2.outflows)
@@ -223,7 +224,7 @@ def _two_chamber_with_side() -> tuple[ZoneModel, dr.Path]:
         path=True,
         path_inputs=inputs,
     )
-    p1 = dr.kiln_path(k_side, inputs=pi.inputs("olsen-two-chamber", stage=1, front_open=True))
+    p1 = dk.kiln_path(k_side, inputs=pi.inputs("olsen-two-chamber", stage=1, front_open=True))
     return m, p1
 
 

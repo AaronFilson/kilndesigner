@@ -433,7 +433,7 @@ class _Stack:
 
 def _stack(kiln: Kiln, lay: _Layout) -> _Stack | None:
     """The design's chimney beside the kiln, its section and its flue port given; None for any
-    other (refused where it matters: `draft.kiln_path`)."""
+    other (refused where it matters: `draft_kiln.kiln_path`)."""
     d = kiln.draft
     if d is None or d.chimney is None or d.chimney.inside is None or d.flue_port is None:
         return None
