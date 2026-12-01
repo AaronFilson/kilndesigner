@@ -104,53 +104,10 @@ export function Notes({ findings }: { findings: Finding[] }) {
 }
 
 export function ReportView({ report }: { report: Report }) {
-  const { heat_loss: loss, electric, gas, bom, frame } = report;
-  const el = electric?.elements;
+  const { bom, frame } = report;
   return (
     <div className="report">
       <Findings findings={report.findings} />
-      <section>
-        <h3>Heat loss</h3>
-        <Rows
-          rows={[
-            ["Chamber volume", report.chamber_volume],
-            ["Top temperature", loss.top_temperature],
-            ["Heat loss at top", loss.total],
-          ]}
-        />
-        <Working steps={loss.working} />
-      </section>
-      {electric && (
-        <section>
-          <h3>Elements</h3>
-          <Rows
-            rows={[
-              ["Installed power", `${electric.installed_power} (${electric.power_per_volume})`],
-              ["Line current", electric.line_current],
-              ["Elements", el && `${el.count} × ${el.gauge} ${electric.alloy}, ${el.wiring}`],
-              ["Length each", el?.length_each],
-              ["Surface load", el?.surface_load],
-              ["Coil pitch", el?.pitch],
-            ]}
-          />
-          <Working steps={electric.working} />
-        </section>
-      )}
-      {gas && (
-        <section>
-          <h3>Burners and propane</h3>
-          <Rows
-            rows={[
-              ["Burner input", gas.design_input],
-              ["Propane at full fire", gas.propane_at_full_fire],
-              ["Tank", gas.tank_suggestion],
-              ["Chimney height", gas.chimney_height],
-              ["Flue area", gas.flue_area],
-            ]}
-          />
-          <Working steps={gas.working} />
-        </section>
-      )}
       <section>
         <h3>{frame.kind === "welded case" ? "Case" : "Steel frame"}</h3>
         <Rows
