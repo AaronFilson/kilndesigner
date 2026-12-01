@@ -16,7 +16,7 @@ from kilndesigner.v2 import KilnSpec, NotModelledError, v2_build_key
 from kilndesigner.v2.report import V2Report
 from kilndesigner_api import db, schemas
 from kilndesigner_api.main import create_app
-from kilndesigner_api.routes import InvalidDesignError, read_any_design
+from kilndesigner_api.routes import InvalidDesignError, read_design
 from kilndesigner_api.settings import Settings
 from kilndesigner_api.tasks import (
     _build_v2_files,  # pyright: ignore[reportPrivateUsage]
@@ -38,7 +38,6 @@ DESIGN2 = EXAMPLES / "design2"
 FAST_FIRE = DESIGN2 / "fast-fire.yaml"
 OLSEN_24 = DESIGN2 / "olsen-kit-24.yaml"
 TEMPLATE_ELECTRIC = DESIGN2 / "template-round-electric.yaml"
-V1_EXAMPLE = EXAMPLES / "electric-front-loader.yaml"
 
 
 def _firable_v2_source(*, target_time: str = "120 s") -> str:
@@ -434,22 +433,9 @@ async def test_v2_design_returns_v2_report_and_supports_run_firing(
     assert "forced unmodelled" in forced.json()["detail"][0]["msg"]
 
 
-def test_read_any_design_handles_schema_1_and_2() -> None:
-    v1_src = V1_EXAMPLE.read_text(encoding="utf-8")
-    v1_schema, v1_name, v1_doc, v1_out_src, v1_key = read_any_design(
-        schemas.DesignInput(source=v1_src)
-    )
-    assert v1_schema == 1
-    assert v1_name == "Electric front-loader, cone 10"
-    assert v1_out_src == v1_src
-    assert len(v1_key) == 64
-
-    v1_from_doc = read_any_design(schemas.DesignInput(document=v1_doc))
-    assert v1_from_doc[:3] == (1, v1_name, v1_doc)
-    assert v1_from_doc[4] == v1_key
-
+def test_read_design_enforces_schema_2() -> None:
     fast_src = FAST_FIRE.read_text(encoding="utf-8")
-    v2_schema, v2_name, v2_doc, v2_out_src, v2_key = read_any_design(
+    v2_schema, v2_name, v2_doc, v2_out_src, v2_key = read_design(
         schemas.DesignInput(source=fast_src)
     )
     assert v2_schema == 2
@@ -458,7 +444,7 @@ def test_read_any_design_handles_schema_1_and_2() -> None:
     assert v2_out_src == fast_src
     assert v2_key == v2_build_key(fast_src)
 
-    v2_doc_schema, v2_doc_name, v2_doc_out, v2_doc_src, v2_doc_key = read_any_design(
+    v2_doc_schema, v2_doc_name, v2_doc_out, v2_doc_src, v2_doc_key = read_design(
         schemas.DesignInput(document=v2_doc)
     )
     assert (v2_doc_schema, v2_doc_name) == (2, v2_name)
@@ -466,17 +452,21 @@ def test_read_any_design_handles_schema_1_and_2() -> None:
     assert v2_doc_key == v2_build_key(v2_doc_src)
 
     tmpl_src = TEMPLATE_ELECTRIC.read_text(encoding="utf-8")
-    t_schema, t_name, t_doc, _, t_key = read_any_design(schemas.DesignInput(source=tmpl_src))
+    t_schema, t_name, t_doc, _, t_key = read_design(schemas.DesignInput(source=tmpl_src))
     assert t_schema == 2
     assert "template" in t_name
     assert t_doc["schema"] == 2
     assert t_key == v2_build_key(tmpl_src)
 
-    with pytest.raises(InvalidDesignError):
-        read_any_design(schemas.DesignInput(source="name: [unclosed\n"))
-
-    with pytest.raises(InvalidDesignError):
-        read_any_design(schemas.DesignInput(source="schema: 2\nname: x\n"))
+    for bad_input in (
+        schemas.DesignInput(source="name: [unclosed\n"),
+        schemas.DesignInput(source="schema: 2\nname: x\n"),
+        schemas.DesignInput(source="schema: 1\nname: Legacy\n"),
+        schemas.DesignInput(document={"schema": 1, "name": "Legacy"}),
+        schemas.DesignInput(document={"name": "Missing schema"}),
+    ):
+        with pytest.raises(InvalidDesignError):
+            read_design(bad_input)
 
 
 async def test_designs_routes_persist_schema_2_offline(
@@ -656,31 +646,26 @@ async def test_tasks_v2_build_simulate_and_rekey(
     assert store.simulations["orphan"].status == db.BuildStatus.failed
     assert "no design version" in (store.simulations["orphan"].error or "")
 
-    # Schema 1 rekey, build, and simulation dispatch
-    v1_src = V1_EXAMPLE.read_text(encoding="utf-8")
-    _, _v1_name, v1_doc, _, v1_key = read_any_design(schemas.DesignInput(source=v1_src))
+    # Legacy schema 1 row is skipped during rekey and refused on build/simulation
+    v1_key = "legacy-v1-key"
     v_v1 = db.DesignVersion(
         id=uuid.uuid4(),
         design_id=d_ok.id,
         design=d_ok,
         number=2,
         schema_version=1,
-        document=v1_doc,
-        source=v1_src,
-        build_key="stale-v1-key",
+        document={"schema": 1, "name": "Legacy"},
+        source="schema: 1\nname: Legacy\n",
+        build_key=v1_key,
     )
     store.versions.append(v_v1)
-    assert await refresh_build_keys(sessions) == 1
+    assert await refresh_build_keys(sessions) == 0
     assert v_v1.build_key == v1_key
 
-    def _stub_v1_build(doc: dict[str, object], t: Path) -> tuple[list[str], list[str]]:
-        return ["report.json"], []
-
-    monkeypatch.setattr("kilndesigner_api.tasks._build_files", _stub_v1_build)
     store.builds[v1_key] = db.Build(key=v1_key, files=[], notes=[])
     await run_build(sessions, tmp_path, v1_key)
-    assert store.builds[v1_key].status == db.BuildStatus.done
-    assert store.builds[v1_key].files == ["report.json"]
+    assert store.builds[v1_key].status == db.BuildStatus.failed
+    assert "v1 builds have been retired" in (store.builds[v1_key].error or "")
 
     store.simulations[v1_key] = db.Simulation(key=v1_key)
     await run_simulation(sessions, tmp_path, v1_key)
@@ -784,3 +769,30 @@ async def test_v2_build_and_simulation_routes_offline(
     assert requeued.status_code == 202
     assert requeued.json()["status"] == "queued"
     assert runner.submitted_simulations == [key, key, key]
+
+
+async def test_schema_library_and_health_offline(
+    v2_client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    health = await v2_client.get("/api/health")
+    assert health.status_code == 200
+    assert health.json() == {"status": "ok"}
+
+    schema = (await v2_client.get("/api/schema")).json()
+    assert schema["title"] == "Design"
+    assert "schema" in schema["properties"]
+    assert {"schema", "name", "mode", "frame", "parts"} <= set(schema["required"])
+
+    library = (await v2_client.get("/api/library")).json()
+    assert "ifb-k23" in {m["id"] for m in library["materials"]}
+    assert "kyanite" in {i["id"] for i in library["ingredients"]}
+    assert "kanthal-a1" in {a["id"] for a in library["alloys"]}
+    assert "10" in library["cones"]
+    assert "GACO MR750" in {b["id"] for b in library["burners"]}
+
+    # Document without design2 folder still validates via _parse_v2_input
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
+    doc = read_yaml(FAST_FIRE.read_text(encoding="utf-8"))
+    checked = await v2_client.post("/api/designs/check", json={"document": doc})
+    assert checked.status_code == 200
+    assert checked.json()["document"]["schema"] == 2

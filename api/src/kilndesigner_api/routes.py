@@ -1,4 +1,4 @@
-"""The API's routes: designs, their versions, and builds."""
+"""The API's routes: designs, their versions, builds, simulations, and v2 endpoints."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ import json
 import os
 import uuid
 from collections.abc import AsyncIterator, Callable
+from functools import cache
+from importlib import resources
 from pathlib import Path, PurePath
 from typing import Annotated, Any
 
@@ -18,18 +20,14 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from kilndesigner import Kiln, dump_design, parse_design, results
-from kilndesigner.build import build_key, design_document
-from kilndesigner.castable import CastableError, ingredients, mix_analysis
+from kilndesigner import results
 from kilndesigner.cones import cone_names, cone_rates
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.design2.follows import link, own_paths
 from kilndesigner.design2.loader import worked_in
+from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
-from kilndesigner.report import Report
-from kilndesigner.sizing import gas_data, named_model
-from kilndesigner.templates import templates
 from kilndesigner.v2 import KilnSpec, NotModelledError, design_spec, from_design, v2_build_key
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner_api import db, schemas
@@ -48,64 +46,11 @@ class InvalidDesignError(Exception):
         self.problems = problems
 
 
-def read_design(body: schemas.DesignInput) -> tuple[Kiln, str]:
-    """Validate a design, returning it with the YAML to store. A castable mix the engine can't
-    work out is refused here, with where it is, rather than failing its build later."""
-    try:
-        if body.source is not None:
-            kiln, source = parse_design(body.source), body.source
-        else:
-            kiln = Kiln.model_validate(body.document)
-            source = dump_design(kiln)
-    except yaml.YAMLError as e:
-        raise InvalidDesignError([schemas.Problem(loc=[], msg=f"not valid YAML: {e}")]) from e
-    except ValidationError as e:
-        problems = [schemas.Problem(loc=list(p["loc"]), msg=p["msg"]) for p in e.errors()]
-        raise InvalidDesignError(problems) from e  # pydantic wraps a UnitError in this too
-    problems: list[schemas.Problem] = []
-    known = set(materials()) | {m.id for m in kiln.castables or []}
-    for face in ("walls", "floor", "roof", "door"):
-        for i, layer in enumerate(getattr(kiln.lining, face) or []):
-            if layer.material not in known:
-                problems.append(
-                    schemas.Problem(
-                        loc=["lining", face, i, "material"],
-                        msg=f"no material or castable called {layer.material!r}",
-                    )
-                )
-    for i, mix in enumerate(kiln.castables or []):
-        try:
-            mix_analysis(kiln, mix)
-        except CastableError as e:
-            problems.append(schemas.Problem(loc=["castables", i], msg=str(e)))
-    electric, gas = kiln.heat.electric, kiln.heat.gas
-    if electric is not None and electric.alloy not in alloys():
-        problems.append(
-            schemas.Problem(
-                loc=["heat", "electric", "alloy"], msg=f"no alloy called {electric.alloy!r}"
-            )
-        )
-    if gas is not None and gas.burners.model is not None:
-        # Named as the engine matches them: the end of a name, among the burners of that type
-        kind = gas.burners.type
-        if named_model(kind, gas.burners.model) is None:
-            names = (
-                list(gas_data()["venturi_burners"]["models"])
-                if kind == "venturi"
-                else [f"Ward {m}" for m in gas_data()["power_burners"]["models"]]
-            )
-            problems.append(
-                schemas.Problem(
-                    loc=["heat", "gas", "burners", "model"],
-                    msg=(
-                        f"no {kind} burner called {gas.burners.model!r}; the "
-                        f"library has: {', '.join(names)}"
-                    ),
-                )
-            )
-    if problems:
-        raise InvalidDesignError(problems)
-    return kiln, source
+@cache
+def _gas_data() -> dict[str, Any]:
+    text = resources.files("kilndesigner.data").joinpath("gas.yaml").read_text(encoding="utf-8")
+    data: dict[str, Any] = yaml.safe_load(text)
+    return data
 
 
 async def _session(request: Request) -> AsyncIterator[AsyncSession]:
@@ -191,29 +136,14 @@ async def health() -> dict[str, str]:
 
 @router.get("/schema")
 async def design_schema() -> dict[str, Any]:
-    """The design file's JSON Schema: the generated forms are built from it."""
-    return Kiln.model_json_schema(by_alias=True)
-
-
-@router.get("/templates")
-async def list_templates() -> list[schemas.Template]:
-    """The kinds of kiln a design can start from, each a complete design."""
-    return [
-        schemas.Template(
-            id=t.id,
-            title=t.title,
-            description=t.description,
-            document=design_document(t.kiln),
-            source=t.source,
-        )
-        for t in templates()
-    ]
+    """The design file's JSON Schema: ADR 0018 (schema: 2)."""
+    return Design2.model_json_schema(by_alias=True)
 
 
 @router.get("/library")
 async def library() -> schemas.Library:
     """What the forms offer: the materials library, alloys, cones and burners."""
-    gas = gas_data()
+    gas = _gas_data()
     burners = [
         schemas.LibraryEntry(id=name, name=f"{name} (venturi)")
         for name in gas["venturi_burners"]["models"]
@@ -245,7 +175,7 @@ async def library() -> schemas.Library:
 async def check_design(body: schemas.DesignInput) -> schemas.CheckedDesign:
     """Check a design without saving it, and return it as both a document and YAML: the form and
     the YAML tab trade the design through here."""
-    _, _, document, source, _ = read_any_design(body)
+    _, _, document, source, _ = read_design(body)
     return schemas.CheckedDesign(document=document, source=source)
 
 
@@ -257,7 +187,7 @@ async def list_designs(s: Session) -> list[schemas.DesignSummary]:
 
 @router.post("/designs", status_code=status.HTTP_201_CREATED)
 async def create_design(body: schemas.DesignInput, s: Session) -> schemas.Design:
-    schema_version, name, document, source, key = read_any_design(body)
+    schema_version, name, document, source, key = read_design(body)
     design = db.Design(name=name)
     s.add(_new_version(design, 1, schema_version, document, source, key))
     await s.commit()
@@ -280,7 +210,7 @@ async def save_version(
     design_id: uuid.UUID, body: schemas.DesignInput, s: Session
 ) -> schemas.Design:
     """Save a new version. Saving the latest version again, unchanged, adds nothing."""
-    schema_version, name, document, source, key = read_any_design(body)
+    schema_version, name, document, source, key = read_design(body)
     design = await _load(s, design_id)
     latest = design.versions[-1]
     if source == latest.source:
@@ -332,16 +262,6 @@ async def get_build(key: str, s: Session, settings: AppSettings) -> schemas.Buil
     if build is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not built")
     return schemas.Build.model_validate(build)
-
-
-@router.get("/builds/{key}/report")
-async def build_report(key: str, s: Session, settings: AppSettings) -> Report:
-    """The build's report, with its working and findings."""
-    build = await _get_build(s, settings, key)
-    if build is None or build.status != db.BuildStatus.done or "report.json" not in build.files:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "no report")
-    path = build_dir(settings.data_dir, key) / "report.json"
-    return Report.model_validate_json(path.read_bytes())
 
 
 @router.get("/builds/{key}/v2-report")
@@ -429,7 +349,7 @@ async def simulation_v2_series(
 
 @router.get("/builds/{key}/files/{name:path}", response_class=FileResponse)
 async def build_file(key: str, name: str, s: Session, settings: AppSettings) -> FileResponse:
-    """A file the build wrote, by its path in the build: ``plans.pdf``, ``drawings/view-1.svg``.
+    """A file the build wrote, by its path in the build: ``v2-report.json``.
     Only the paths the build recorded can be fetched."""
     build = await _get_build(s, settings, key)
     if build is None or build.status != db.BuildStatus.done or name not in build.files:
@@ -440,11 +360,6 @@ async def build_file(key: str, name: str, s: Session, settings: AppSettings) -> 
 def _design2_dir() -> Path:
     configured = os.environ.get("KILNDESIGNER_EXAMPLES")
     return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
-
-
-def _design2_folder() -> Path | None:
-    d2 = _design2_dir()
-    return d2 if d2.is_dir() else None
 
 
 def _parse_v2_example_meta(path: Path, text: str) -> tuple[str, str] | None:
@@ -542,7 +457,8 @@ def _is_v2_input(body: schemas.DesignInput) -> bool:
 
 def _parse_v2_input(body: schemas.DesignInput) -> Design2:
     """Parse and validate an ADR 0018 (design2) input from YAML or a JSON document."""
-    folder = _design2_folder()
+    d2 = _design2_dir()
+    folder = d2 if d2.is_dir() else None
     if body.source is not None:
         return parse_design2(body.source, folder=folder)
     assert body.document is not None
@@ -573,20 +489,22 @@ def read_v2_design(body: schemas.V2DesignInput) -> KilnSpec:
     return _validate_v2_design(body)[1]
 
 
-def read_any_design(body: schemas.DesignInput) -> tuple[int, str, dict[str, Any], str, str]:
-    """Validate a schema 1 or schema 2 design, returning
+def read_design(body: schemas.DesignInput) -> tuple[int, str, dict[str, Any], str, str]:
+    """Validate an ADR 0018 (design2) design, returning
     ``(schema_version, name, document, source, build_key)``."""
-    if _is_v2_input(body):
-        design, _ = _validate_v2_design(body)
-        document = design.model_dump(
-            mode="json", by_alias=True, exclude_none=True, exclude_unset=True
+    if not _is_v2_input(body):
+        raise InvalidDesignError(
+            [
+                schemas.Problem(
+                    loc=["schema"],
+                    msg="designs must use schema: 2 (design2); schema 1 has been retired",
+                )
+            ]
         )
-        source = (
-            body.source if body.source is not None else yaml.safe_dump(document, sort_keys=False)
-        )
-        return 2, design.name, document, source, v2_build_key(source)
-    kiln, source = read_design(body)
-    return kiln.schema_version, kiln.name, design_document(kiln), source, build_key(kiln)
+    design, _ = _validate_v2_design(body)
+    document = design.model_dump(mode="json", by_alias=True, exclude_none=True, exclude_unset=True)
+    source = body.source if body.source is not None else yaml.safe_dump(document, sort_keys=False)
+    return 2, design.name, document, source, v2_build_key(source)
 
 
 @router.get("/v2/examples")
