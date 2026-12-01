@@ -1,23 +1,90 @@
-import type { Design } from "@kilndesigner/api-client";
-import { useParams } from "@tanstack/react-router";
-import { useState } from "react";
+import type { Design, V2CheckResponse } from "@kilndesigner/api-client";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
 import {
+  ApiError,
   api,
+  checkV2Design,
+  downloadTextFile,
   hasV2Report,
   useBuild,
+  useCreateDesign,
+  useDeleteDesign,
   useDesign,
+  useLibrary,
   useSaveVersion,
   useSimulation,
   useStartBuild,
   useStartSimulation,
   useV2BuildReport,
   useV2Firing,
+  useV2Geometry,
 } from "../api";
-import { ErrorAlert } from "../components/Problems";
+import { KilnDrawing2D } from "../components/KilnDrawing2D";
+import { LibraryDrawer } from "../components/LibraryDrawer";
+import { ErrorAlert, where } from "../components/Problems";
+import { QuickEditBar } from "../components/QuickEditBar";
 import { V2FiringChart } from "../components/V2FiringChart";
 import { V2ReportView } from "../components/V2ReportView";
 import { YamlEditor } from "../components/YamlEditor";
+import { appendSnippet, setDesignName } from "../yamlQuickEdit";
+
+function slugFor(name: string, fallback: string): string {
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || fallback;
+}
+
+function LiveCheckBanner({
+  checking,
+  result,
+  error,
+}: {
+  checking: boolean;
+  result: V2CheckResponse | null;
+  error: unknown;
+}) {
+  if (checking) {
+    return (
+      <div className="live-check-banner muted" aria-live="polite">
+        Checking design…
+      </div>
+    );
+  }
+  if (error) {
+    if (error instanceof ApiError && error.problems.length > 0) {
+      return (
+        <div className="live-check-banner error" aria-live="polite">
+          <ul className="problems">
+            {error.problems.map((p, i) => (
+              <li key={i}>
+                {p.loc.length > 0 && <code>{where(p.loc)}</code>} {p.msg}
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+    return (
+      <div className="live-check-banner error" aria-live="polite">
+        {error instanceof Error ? error.message : String(error)}
+      </div>
+    );
+  }
+  if (!result) return null;
+  return (
+    <div className="live-check-banner" aria-live="polite">
+      <strong>Valid schema 2</strong> · {result.chambers.length}{" "}
+      {result.chambers.length === 1 ? "chamber" : "chambers"} · {result.roofs.length}{" "}
+      {result.roofs.length === 1 ? "roof" : "roofs"} · {result.fuels.length}{" "}
+      {result.fuels.length === 1 ? "fuel" : "fuels"}
+      {result.target_cone ? ` · ${result.target_cone}` : ""} · {result.missing.length} missing
+    </div>
+  );
+}
 
 function V2FiringSection({ buildKey }: { buildKey: string }) {
   const sim = useSimulation(buildKey);
@@ -66,99 +133,283 @@ function V2FiringSection({ buildKey }: { buildKey: string }) {
 function V2DesignView({ design }: { design: Design }) {
   const save = useSaveVersion(design.id);
   const startBuild = useStartBuild();
+  const createDesign = useCreateDesign();
+  const deleteDesign = useDeleteDesign();
+  const library = useLibrary();
+  const navigate = useNavigate();
+
   const [source, setSource] = useState(design.latest.source);
+  const [hasEdited, setHasEdited] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [actionError, setActionError] = useState<unknown>(null);
+
+  const [checking, setChecking] = useState(false);
+  const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
+  const [checkError, setCheckError] = useState<unknown>(null);
+
   const buildKey = design.latest.build_key;
   const build = useBuild(buildKey);
   const v2Report = useV2BuildReport(build.data);
+  const geometry = useV2Geometry(source);
   const changed = source !== design.latest.source;
+  const slug = slugFor(design.name, design.id);
+
+  const handleSourceChange = (next: string) => {
+    setHasEdited(true);
+    setSource(next);
+  };
+
+  useEffect(() => {
+    if (!hasEdited || !source.trim()) {
+      setChecking(false);
+      setCheckResult(null);
+      setCheckError(null);
+      return;
+    }
+    let cancelled = false;
+    setChecking(true);
+    const timer = window.setTimeout(() => {
+      void checkV2Design({ source })
+        .then((res) => {
+          if (cancelled) return;
+          setCheckResult(res);
+          setCheckError(null);
+        })
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          setCheckResult(null);
+          setCheckError(err);
+        })
+        .finally(() => {
+          if (!cancelled) setChecking(false);
+        });
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [hasEdited, source]);
 
   const restore = async (number: number) => {
     if (!number) return;
-    const { data } = await api.GET("/api/designs/{design_id}/versions/{number}", {
+    setActionError(null);
+    const { data, error, response } = await api.GET("/api/designs/{design_id}/versions/{number}", {
       params: { path: { design_id: design.id, number } },
     });
-    if (data) setSource(data.source);
+    if (data) {
+      handleSourceChange(data.source);
+    } else if (!response.ok) {
+      const detail = (error as { detail?: unknown } | undefined)?.detail;
+      setActionError(new Error(typeof detail === "string" ? detail : response.statusText));
+    }
+  };
+
+  const duplicate = () => {
+    setActionError(null);
+    save.reset();
+    deleteDesign.reset();
+    const copySource = setDesignName(source, `${design.name} (copy)`);
+    createDesign.mutate(
+      { source: copySource },
+      {
+        onSuccess: (created) => {
+          startBuild.mutate(created.latest.build_key);
+          void navigate({ to: "/designs/$designId", params: { designId: created.id } });
+        },
+      },
+    );
   };
 
   return (
-    <div className="split">
-      <section>
-        <div className="toolbar">
-          <span className="muted">
-            Version {design.latest.number}
-            {changed && " · unsaved changes"}
-          </span>
-          <select
-            aria-label="Load an earlier version into the editor"
-            value=""
-            onChange={(e) => void restore(Number(e.target.value))}
-          >
-            <option value="">History…</option>
-            {[...design.versions].reverse().map((v) => (
-              <option key={v.number} value={v.number}>
-                Version {v.number}, {new Date(v.created_at).toLocaleString()}
-              </option>
-            ))}
-          </select>
+    <main className="page design">
+      <header className="page-header">
+        <h1>{design.name}</h1>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => downloadTextFile(`${slug}.yaml`, source, "text/yaml")}
+        >
+          Download YAML
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          disabled={!v2Report.data}
+          onClick={() =>
+            v2Report.data &&
+            downloadTextFile(
+              `${slug}-v2-report.json`,
+              JSON.stringify(v2Report.data, null, 2),
+              "application/json",
+            )
+          }
+        >
+          Download report JSON
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          disabled={createDesign.isPending}
+          onClick={duplicate}
+        >
+          {createDesign.isPending ? "Duplicating…" : "Duplicate"}
+        </button>
+        <a className="button secondary" href={`/compare?left=${encodeURIComponent(design.id)}`}>
+          Compare
+        </a>
+        {confirmDelete ? (
+          <>
+            <button
+              type="button"
+              disabled={deleteDesign.isPending}
+              onClick={() =>
+                deleteDesign.mutate(design.id, {
+                  onSuccess: () => void navigate({ to: "/" }),
+                })
+              }
+            >
+              {deleteDesign.isPending ? "Deleting…" : "Confirm delete"}
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              disabled={deleteDesign.isPending}
+              onClick={() => setConfirmDelete(false)}
+            >
+              Cancel
+            </button>
+          </>
+        ) : (
           <button
             type="button"
-            disabled={save.isPending}
-            onClick={() =>
-              save.mutate(
-                { source },
-                { onSuccess: (saved) => startBuild.mutate(saved.latest.build_key) },
-              )
-            }
+            className="secondary"
+            onClick={() => {
+              setActionError(null);
+              deleteDesign.reset();
+              setConfirmDelete(true);
+            }}
           >
-            {save.isPending ? "Saving…" : "Save"}
+            Delete
           </button>
-        </div>
-        <ErrorAlert error={save.error} />
-        <YamlEditor value={source} onChange={setSource} />
-      </section>
+        )}
+      </header>
 
-      <section className="result-pane">
-        {build.isPending && <p className="muted">Checking the build…</p>}
-        {build.isError && <p className="error">{build.error.message}</p>}
-        {!build.isPending &&
-          !build.isError &&
-          (build.data === null || build.data.status === "failed") && (
-            <div className="build-start">
-              {build.data?.error && <p className="error">The build failed: {build.data.error}</p>}
-              <button
-                type="button"
-                disabled={startBuild.isPending}
-                onClick={() => startBuild.mutate(buildKey)}
-              >
-                {build.data ? "Build again" : "Build"}
-              </button>
-            </div>
-          )}
-        {build.data && build.data.status !== "done" && build.data.status !== "failed" && (
-          <p className="muted" aria-live="polite">
-            {build.data.status === "queued"
-              ? "Waiting for the worker…"
-              : "Analyzing with Engine v2…"}
-          </p>
-        )}
-        {build.data?.status === "done" && (
-          <>
-            {hasV2Report(build.data) ? (
-              v2Report.isPending ? (
-                <p className="muted">Loading Engine v2 report…</p>
-              ) : v2Report.isError ? (
-                <p className="error">{v2Report.error.message}</p>
-              ) : (
-                <V2ReportView report={v2Report.data} />
-              )
+      <div className="split">
+        <section>
+          <div className="toolbar">
+            <span className="muted">
+              Version {design.latest.number}
+              {changed && " · unsaved changes"}
+            </span>
+            <select
+              aria-label="Load an earlier version into the editor"
+              value=""
+              onChange={(e) => void restore(Number(e.target.value))}
+            >
+              <option value="">History…</option>
+              {[...design.versions].reverse().map((v) => (
+                <option key={v.number} value={v.number}>
+                  Version {v.number}, {new Date(v.created_at).toLocaleString()}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="secondary"
+              aria-expanded={libraryOpen}
+              onClick={() => setLibraryOpen((v) => !v)}
+            >
+              {libraryOpen ? "Hide library" : "Library"}
+            </button>
+            <button
+              type="button"
+              disabled={save.isPending}
+              onClick={() => {
+                setActionError(null);
+                createDesign.reset();
+                deleteDesign.reset();
+                save.mutate(
+                  { source },
+                  { onSuccess: (saved) => startBuild.mutate(saved.latest.build_key) },
+                );
+              }}
+            >
+              {save.isPending ? "Saving…" : "Save"}
+            </button>
+          </div>
+          <ErrorAlert
+            error={save.error ?? deleteDesign.error ?? createDesign.error ?? actionError}
+          />
+          <QuickEditBar source={source} onChange={handleSourceChange} cones={library.data?.cones} />
+          <LiveCheckBanner checking={checking} result={checkResult} error={checkError} />
+          <YamlEditor value={source} onChange={handleSourceChange} />
+          {libraryOpen &&
+            (library.isPending ? (
+              <p className="muted">Loading library…</p>
+            ) : library.isError ? (
+              <p className="error">{library.error.message}</p>
             ) : (
-              <p className="muted">This build has no Engine v2 report.</p>
+              <LibraryDrawer
+                library={library.data}
+                onInsert={(snippet) => handleSourceChange(appendSnippet(source, snippet))}
+                onClose={() => setLibraryOpen(false)}
+              />
+            ))}
+        </section>
+
+        <section className="result-pane">
+          <section className="geometry-panel">
+            <h2>2D Plan &amp; Cross-Section</h2>
+            {geometry.isLoading && <p className="muted">Updating 2D drawing…</p>}
+            {geometry.isError && (
+              <p className="muted">2D drawing unavailable: {geometry.error.message}</p>
             )}
-            <V2FiringSection buildKey={buildKey} />
-          </>
-        )}
-      </section>
-    </div>
+            {geometry.data && <KilnDrawing2D preview={geometry.data} />}
+          </section>
+
+          {build.isPending && <p className="muted">Checking the build…</p>}
+          {build.isError && <p className="error">{build.error.message}</p>}
+          {!build.isPending &&
+            !build.isError &&
+            (build.data === null || build.data.status === "failed") && (
+              <div className="build-start">
+                {build.data?.error && <p className="error">The build failed: {build.data.error}</p>}
+                <button
+                  type="button"
+                  disabled={startBuild.isPending}
+                  onClick={() => startBuild.mutate(buildKey)}
+                >
+                  {build.data ? "Build again" : "Build"}
+                </button>
+              </div>
+            )}
+          {build.data && build.data.status !== "done" && build.data.status !== "failed" && (
+            <p className="muted" aria-live="polite">
+              {build.data.status === "queued"
+                ? "Waiting for the worker…"
+                : "Analyzing with Engine v2…"}
+            </p>
+          )}
+          {build.data?.status === "done" && (
+            <>
+              {hasV2Report(build.data) ? (
+                v2Report.isPending ? (
+                  <p className="muted">Loading Engine v2 report…</p>
+                ) : v2Report.isError ? (
+                  <p className="error">{v2Report.error.message}</p>
+                ) : (
+                  <V2ReportView report={v2Report.data} />
+                )
+              ) : (
+                <p className="muted">This build has no Engine v2 report.</p>
+              )}
+              <V2FiringSection buildKey={buildKey} />
+            </>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }
 
@@ -169,12 +420,5 @@ export function DesignPage() {
   if (design.isPending) return <main className="page muted">Loading…</main>;
   if (design.isError) return <main className="page error">{design.error.message}</main>;
   const d = design.data;
-  return (
-    <main className="page design">
-      <header className="page-header">
-        <h1>{d.name}</h1>
-      </header>
-      <V2DesignView key={`${d.id}-${d.latest.number}`} design={d} />
-    </main>
-  );
+  return <V2DesignView key={`${d.id}-${d.latest.number}`} design={d} />;
 }
