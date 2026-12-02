@@ -1,0 +1,306 @@
+// Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and blueprint/build-plan export panel.
+import { useState } from "react";
+
+import {
+  downloadTextFile,
+  fetchV2PlanHtml,
+  fetchV2PlanSvg,
+  type V2BomResponse,
+} from "../api";
+import { formatLengthM, formatNumber, formatValue, type UnitSystem, useUnits } from "../units";
+
+type V2BomItem = V2BomResponse["items"][number];
+
+const LITERS_TO_GALLONS = 0.264172;
+
+function csvCell(value: string | number | null | undefined): string {
+  const text = value == null ? "" : String(value);
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function buildBomCsv(bom: V2BomResponse): string {
+  const header = [
+    "Section",
+    "Part",
+    "Role",
+    "Material",
+    "Kind",
+    "Thickness (m)",
+    "Area (m2)",
+    "Volume (m3)",
+    "Net Bricks",
+    "Bricks (+10% Waste)",
+    "Courses",
+    "Fibre Rolls",
+    "Mass (kg)",
+  ];
+  const rows: string[][] = [header];
+
+  for (const total of bom.totals_by_material) {
+    rows.push([
+      "Material total",
+      "",
+      "",
+      total.material_name ? `${total.material_name} (${total.material})` : total.material,
+      total.material_kind ?? "",
+      "",
+      String(total.area_m2),
+      String(total.volume_m3),
+      String(total.net_bricks),
+      String(total.bricks_with_waste),
+      "",
+      "",
+      total.mass_kg != null ? String(total.mass_kg) : "",
+    ]);
+  }
+
+  for (const item of bom.items) {
+    rows.push([
+      "Part",
+      item.part,
+      item.role ?? "",
+      item.material,
+      item.material_kind ?? "",
+      String(item.thickness_m),
+      String(item.area_m2),
+      String(item.volume_m3),
+      String(item.net_bricks),
+      String(item.bricks_with_waste),
+      item.courses != null ? String(item.courses) : "",
+      item.fibre_rolls != null ? String(item.fibre_rolls) : "",
+      item.mass_kg != null ? String(item.mass_kg) : "",
+    ]);
+  }
+
+  return rows.map((row) => row.map(csvCell).join(",")).join("\n");
+}
+
+function formatWaterRange(loLiters: number, hiLiters: number, units: UnitSystem): string {
+  if (units === "imperial") {
+    const loGal = formatNumber(loLiters * LITERS_TO_GALLONS);
+    const hiGal = formatNumber(hiLiters * LITERS_TO_GALLONS);
+    return `${loGal}–${hiGal} gal`;
+  }
+  return `${formatNumber(loLiters)}–${formatNumber(hiLiters)} L`;
+}
+
+function formatCoursesOrRolls(item: V2BomItem): string {
+  const parts: string[] = [];
+  if (item.courses != null) parts.push(`${formatNumber(item.courses)} courses`);
+  if (item.fibre_rolls != null) parts.push(`${formatNumber(item.fibre_rolls)} rolls`);
+  return parts.length > 0 ? parts.join(" · ") : "—";
+}
+
+/** Render a schema-2 Bill of Materials, Castable Batch Sheet, and printable/downloadable build plan actions. */
+export function V2BomView({
+  bom,
+  source,
+  slug,
+}: {
+  bom: V2BomResponse;
+  source: string;
+  slug?: string;
+}) {
+  const { units } = useUnits();
+  const [downloading, setDownloading] = useState<"svg" | "html" | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  const fileSlug = slug || bom.id || "kiln";
+
+  const handlePlanDownload = async (kind: "svg" | "html") => {
+    setDownloading(kind);
+    setDownloadError(null);
+    try {
+      if (kind === "svg") {
+        const svg = await fetchV2PlanSvg({ source });
+        downloadTextFile(`${fileSlug}-blueprint.svg`, svg, "image/svg+xml;charset=utf-8");
+      } else {
+        const html = await fetchV2PlanHtml({ source });
+        downloadTextFile(`${fileSlug}-build-plan.html`, html, "text/html;charset=utf-8");
+      }
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  return (
+    <div className="bom-panel">
+      <h3>{bom.name} — Bill of Materials</h3>
+
+      <div className="plan-actions">
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => downloadTextFile(`${fileSlug}-bom.csv`, buildBomCsv(bom), "text/csv;charset=utf-8")}
+        >
+          Download BOM CSV
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          disabled={downloading !== null}
+          onClick={() => void handlePlanDownload("svg")}
+        >
+          {downloading === "svg" ? "Preparing SVG…" : "Download SVG Blueprint"}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          disabled={downloading !== null}
+          onClick={() => void handlePlanDownload("html")}
+        >
+          {downloading === "html" ? "Preparing Build Plan…" : "Download Build Plan (HTML)"}
+        </button>
+        <button type="button" className="secondary" onClick={() => window.print()}>
+          Print
+        </button>
+      </div>
+
+      {downloadError && (
+        <p className="error" role="alert">
+          {downloadError}
+        </p>
+      )}
+
+      <dl className="rows">
+        <div>
+          <dt>Net bricks</dt>
+          <dd>{formatNumber(bom.total_bricks)}</dd>
+        </div>
+        <div>
+          <dt>Bricks (+10% waste)</dt>
+          <dd>{formatNumber(bom.total_bricks_with_waste)}</dd>
+        </div>
+        <div>
+          <dt>Total mass</dt>
+          <dd>{formatValue(bom.total_mass_kg, "kg", units)}</dd>
+        </div>
+        <div>
+          <dt>Total volume</dt>
+          <dd>{formatValue(bom.total_volume_m3, "m³", units)}</dd>
+        </div>
+      </dl>
+
+      <h4>Material Totals</h4>
+      {bom.totals_by_material.length === 0 ? (
+        <p className="muted">No material totals.</p>
+      ) : (
+        <table className="bom-table">
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Kind</th>
+              <th className="number">Area</th>
+              <th className="number">Volume</th>
+              <th className="number">Net bricks</th>
+              <th className="number">+10% Waste</th>
+              <th className="number">Mass</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bom.totals_by_material.map((row, idx) => (
+              <tr key={`${row.material}-${idx}`}>
+                <td>
+                  {row.material_name && row.material_name !== row.material
+                    ? `${row.material_name} (${row.material})`
+                    : (row.material_name ?? row.material)}
+                </td>
+                <td>{row.material_kind ?? "—"}</td>
+                <td className="number">{formatValue(row.area_m2, "m²", units)}</td>
+                <td className="number">{formatValue(row.volume_m3, "m³", units)}</td>
+                <td className="number">{formatNumber(row.net_bricks)}</td>
+                <td className="number">{formatNumber(row.bricks_with_waste)}</td>
+                <td className="number">
+                  {row.mass_kg != null ? formatValue(row.mass_kg, "kg", units) : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {bom.castables.length > 0 && (
+        <section>
+          <h4>Castable Batch Sheet</h4>
+          {bom.castables.map((castable, idx) => (
+            <div key={`${castable.part}-${castable.material}-${idx}`} className="castable-card">
+              <h4>
+                {castable.mix_name ?? castable.material} — {castable.part}
+              </h4>
+              <dl className="rows">
+                <div>
+                  <dt>Volume</dt>
+                  <dd>{formatValue(castable.volume_m3, "m³", units)}</dd>
+                </div>
+                <div>
+                  <dt>Dry mass</dt>
+                  <dd>{formatValue(castable.dry_mass_kg, "kg", units)}</dd>
+                </div>
+                <div>
+                  <dt>25 kg bags</dt>
+                  <dd>{formatNumber(castable.bags_25kg)}</dd>
+                </div>
+                <div>
+                  <dt>Water range</dt>
+                  <dd>{formatWaterRange(castable.water_liters_lo, castable.water_liters_hi, units)}</dd>
+                </div>
+              </dl>
+              {castable.ingredients.length > 0 && (
+                <p className="muted">
+                  <strong>Ingredients:</strong> {castable.ingredients.join(", ")}
+                </p>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <h4>Part Breakdown</h4>
+      {bom.items.length === 0 ? (
+        <p className="muted">No part breakdown items.</p>
+      ) : (
+        <table className="bom-table">
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Role</th>
+              <th>Material</th>
+              <th className="number">Thickness</th>
+              <th className="number">Area</th>
+              <th className="number">Net bricks</th>
+              <th className="number">Courses / Rolls</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bom.items.map((item, idx) => (
+              <tr key={`${item.part}-${item.material}-${idx}`}>
+                <td>{item.part}</td>
+                <td>{item.role ?? "—"}</td>
+                <td>{item.material}</td>
+                <td className="number">{formatLengthM(item.thickness_m, units)}</td>
+                <td className="number">{formatValue(item.area_m2, "m²", units)}</td>
+                <td className="number">{formatNumber(item.net_bricks)}</td>
+                <td className="number">{formatCoursesOrRolls(item)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {bom.missing.length > 0 && (
+        <section>
+          <h4>Missing / Unquantified</h4>
+          <ul className="v2-missing">
+            {bom.missing.map((item, idx) => (
+              <li key={`${item.path}-${idx}`}>
+                <code>{item.path}</code> — {item.reason}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

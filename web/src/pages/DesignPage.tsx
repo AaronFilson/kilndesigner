@@ -17,7 +17,9 @@ import {
   useSimulation,
   useStartBuild,
   useStartSimulation,
+  useV2Bom,
   useV2BuildReport,
+  useV2Checks,
   useV2Firing,
   useV2Geometry,
 } from "../api";
@@ -25,10 +27,14 @@ import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert, where } from "../components/Problems";
 import { QuickEditBar } from "../components/QuickEditBar";
+import { V2BomView } from "../components/V2BomView";
+import { V2ChecksView } from "../components/V2ChecksView";
 import { V2FiringChart } from "../components/V2FiringChart";
 import { V2ReportView } from "../components/V2ReportView";
 import { YamlEditor } from "../components/YamlEditor";
 import { appendSnippet, setDesignName } from "../yamlQuickEdit";
+
+type DesignOutputTab = "analysis" | "bom" | "checks";
 
 function slugFor(name: string, fallback: string): string {
   const slug = name
@@ -143,6 +149,7 @@ function V2DesignView({ design }: { design: Design }) {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
+  const [rightTab, setRightTab] = useState<DesignOutputTab>("analysis");
 
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
@@ -152,6 +159,8 @@ function V2DesignView({ design }: { design: Design }) {
   const build = useBuild(buildKey);
   const v2Report = useV2BuildReport(build.data);
   const geometry = useV2Geometry(source);
+  const bom = useV2Bom(source, rightTab === "bom");
+  const checks = useV2Checks(source, rightTab === "checks");
   const changed = source !== design.latest.source;
   const slug = slugFor(design.name, design.id);
 
@@ -369,45 +378,101 @@ function V2DesignView({ design }: { design: Design }) {
             {geometry.data && <KilnDrawing2D preview={geometry.data} />}
           </section>
 
-          {build.isPending && <p className="muted">Checking the build…</p>}
-          {build.isError && <p className="error">{build.error.message}</p>}
-          {!build.isPending &&
-            !build.isError &&
-            (build.data === null || build.data.status === "failed") && (
-              <div className="build-start">
-                {build.data?.error && <p className="error">The build failed: {build.data.error}</p>}
-                <button
-                  type="button"
-                  disabled={startBuild.isPending}
-                  onClick={() => startBuild.mutate(buildKey)}
-                >
-                  {build.data ? "Build again" : "Build"}
-                </button>
-              </div>
-            )}
-          {build.data && build.data.status !== "done" && build.data.status !== "failed" && (
-            <p className="muted" aria-live="polite">
-              {build.data.status === "queued"
-                ? "Waiting for the worker…"
-                : "Analyzing with Engine v2…"}
-            </p>
-          )}
-          {build.data?.status === "done" && (
+          <div className="tabs" role="tablist" aria-label="Design outputs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "analysis"}
+              className={`tab${rightTab === "analysis" ? " active" : ""}`}
+              onClick={() => setRightTab("analysis")}
+            >
+              Analysis &amp; Firing
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "bom"}
+              className={`tab${rightTab === "bom" ? " active" : ""}`}
+              onClick={() => setRightTab("bom")}
+            >
+              BOM &amp; Build Plan
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "checks"}
+              className={`tab${rightTab === "checks" ? " active" : ""}`}
+              onClick={() => setRightTab("checks")}
+            >
+              Engineering Checks
+            </button>
+          </div>
+
+          {rightTab === "analysis" && (
             <>
-              {hasV2Report(build.data) ? (
-                v2Report.isPending ? (
-                  <p className="muted">Loading Engine v2 report…</p>
-                ) : v2Report.isError ? (
-                  <p className="error">{v2Report.error.message}</p>
-                ) : (
-                  <V2ReportView report={v2Report.data} />
-                )
-              ) : (
-                <p className="muted">This build has no Engine v2 report.</p>
+              {build.isPending && <p className="muted">Checking the build…</p>}
+              {build.isError && <p className="error">{build.error.message}</p>}
+              {!build.isPending &&
+                !build.isError &&
+                (build.data === null || build.data.status === "failed") && (
+                  <div className="build-start">
+                    {build.data?.error && <p className="error">The build failed: {build.data.error}</p>}
+                    <button
+                      type="button"
+                      disabled={startBuild.isPending}
+                      onClick={() => startBuild.mutate(buildKey)}
+                    >
+                      {build.data ? "Build again" : "Build"}
+                    </button>
+                  </div>
+                )}
+              {build.data && build.data.status !== "done" && build.data.status !== "failed" && (
+                <p className="muted" aria-live="polite">
+                  {build.data.status === "queued"
+                    ? "Waiting for the worker…"
+                    : "Analyzing with Engine v2…"}
+                </p>
               )}
-              <V2FiringSection buildKey={buildKey} />
+              {build.data?.status === "done" && (
+                <>
+                  {hasV2Report(build.data) ? (
+                    v2Report.isPending ? (
+                      <p className="muted">Loading Engine v2 report…</p>
+                    ) : v2Report.isError ? (
+                      <p className="error">{v2Report.error.message}</p>
+                    ) : (
+                      <V2ReportView report={v2Report.data} />
+                    )
+                  ) : (
+                    <p className="muted">This build has no Engine v2 report.</p>
+                  )}
+                  <V2FiringSection buildKey={buildKey} />
+                </>
+              )}
             </>
           )}
+
+          {rightTab === "bom" &&
+            (!source.trim() ? (
+              <p className="muted">Enter design YAML to compute Bill of Materials.</p>
+            ) : bom.isPending ? (
+              <p className="muted">Computing Bill of Materials…</p>
+            ) : bom.isError ? (
+              <ErrorAlert error={bom.error} />
+            ) : (
+              <V2BomView bom={bom.data} source={source} slug={slug} />
+            ))}
+
+          {rightTab === "checks" &&
+            (!source.trim() ? (
+              <p className="muted">Enter design YAML to run engineering checks.</p>
+            ) : checks.isPending ? (
+              <p className="muted">Running engineering checks…</p>
+            ) : checks.isError ? (
+              <ErrorAlert error={checks.error} />
+            ) : (
+              <V2ChecksView findings={checks.data.findings} />
+            ))}
         </section>
       </div>
     </main>
