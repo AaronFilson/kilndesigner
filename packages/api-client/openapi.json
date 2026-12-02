@@ -1046,6 +1046,158 @@
           }
         }
       }
+    },
+    "/api/v2/bom": {
+      "post": {
+        "summary": "Bom V2",
+        "description": "Compute a pure-KilnSpec Bill of Materials and castable batch sheet.",
+        "operationId": "bom_v2_api_v2_bom_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DesignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2BomResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/checks": {
+      "post": {
+        "summary": "Checks V2",
+        "description": "Run principled Engine v2 engineering checks layered atop a verified V2Report.",
+        "operationId": "checks_v2_api_v2_checks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DesignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ChecksResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/plan/svg": {
+      "post": {
+        "summary": "Plan Svg V2",
+        "description": "Render a self-contained dimensioned SVG blueprint sheet from KilnSpec.",
+        "operationId": "plan_svg_v2_api_v2_plan_svg_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DesignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/svg+xml": {}
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/plan/html": {
+      "post": {
+        "summary": "Plan Html V2",
+        "description": "Render a standalone printable HTML engineering build packet from KilnSpec.",
+        "operationId": "plan_html_v2_api_v2_plan_html_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DesignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2081,6 +2233,315 @@
         "title": "Simulation",
         "description": "A simulated firing's status. When done, its results are under /simulations/{key}/…"
       },
+      "V2BomItem": {
+        "properties": {
+          "part": {
+            "type": "string",
+            "title": "Part"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "material_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Kind"
+          },
+          "area_m2": {
+            "type": "number",
+            "title": "Area M2"
+          },
+          "thickness_m": {
+            "type": "number",
+            "title": "Thickness M"
+          },
+          "volume_m3": {
+            "type": "number",
+            "title": "Volume M3"
+          },
+          "net_bricks": {
+            "type": "integer",
+            "title": "Net Bricks"
+          },
+          "bricks_with_waste": {
+            "type": "integer",
+            "title": "Bricks With Waste"
+          },
+          "courses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Courses"
+          },
+          "fibre_rolls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fibre Rolls"
+          },
+          "mass_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "material",
+          "area_m2",
+          "thickness_m",
+          "volume_m3",
+          "net_bricks",
+          "bricks_with_waste"
+        ],
+        "title": "V2BomItem",
+        "description": "One masonry, fibre, or castable layer in a pure-KilnSpec BOM."
+      },
+      "V2BomMaterialTotal": {
+        "properties": {
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "material_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Name"
+          },
+          "material_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Kind"
+          },
+          "area_m2": {
+            "type": "number",
+            "title": "Area M2"
+          },
+          "volume_m3": {
+            "type": "number",
+            "title": "Volume M3"
+          },
+          "net_bricks": {
+            "type": "integer",
+            "title": "Net Bricks"
+          },
+          "bricks_with_waste": {
+            "type": "integer",
+            "title": "Bricks With Waste"
+          },
+          "mass_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "material",
+          "area_m2",
+          "volume_m3",
+          "net_bricks",
+          "bricks_with_waste"
+        ],
+        "title": "V2BomMaterialTotal",
+        "description": "Aggregated material totals across all kiln parts."
+      },
+      "V2BomResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/V2BomItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "totals_by_material": {
+            "items": {
+              "$ref": "#/components/schemas/V2BomMaterialTotal"
+            },
+            "type": "array",
+            "title": "Totals By Material"
+          },
+          "castables": {
+            "items": {
+              "$ref": "#/components/schemas/V2CastableItem"
+            },
+            "type": "array",
+            "title": "Castables"
+          },
+          "total_bricks": {
+            "type": "integer",
+            "title": "Total Bricks"
+          },
+          "total_bricks_with_waste": {
+            "type": "integer",
+            "title": "Total Bricks With Waste"
+          },
+          "total_mass_kg": {
+            "type": "number",
+            "title": "Total Mass Kg"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3"
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/V2MissingField"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "items",
+          "totals_by_material",
+          "castables",
+          "total_bricks",
+          "total_bricks_with_waste",
+          "total_mass_kg",
+          "total_volume_m3",
+          "steps",
+          "missing"
+        ],
+        "title": "V2BomResponse",
+        "description": "Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and provenance."
+      },
+      "V2CastableItem": {
+        "properties": {
+          "part": {
+            "type": "string",
+            "title": "Part"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "mix_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mix Name"
+          },
+          "volume_m3": {
+            "type": "number",
+            "title": "Volume M3"
+          },
+          "dry_mass_kg": {
+            "type": "number",
+            "title": "Dry Mass Kg"
+          },
+          "bags_25kg": {
+            "type": "integer",
+            "title": "Bags 25Kg"
+          },
+          "water_liters_lo": {
+            "type": "number",
+            "title": "Water Liters Lo"
+          },
+          "water_liters_hi": {
+            "type": "number",
+            "title": "Water Liters Hi"
+          },
+          "ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Ingredients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "material",
+          "volume_m3",
+          "dry_mass_kg",
+          "bags_25kg",
+          "water_liters_lo",
+          "water_liters_hi",
+          "ingredients"
+        ],
+        "title": "V2CastableItem",
+        "description": "Castable batch requirement for one placed refractory castable layer."
+      },
       "V2CatalogDetail": {
         "properties": {
           "id": {
@@ -2208,6 +2669,74 @@
         "title": "V2CatalogEntry",
         "description": "Summary metadata for a design in ``examples/design2/`` (reference, template, or user)."
       },
+      "V2CheckFinding": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "title": "Severity"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "statics",
+              "thermal",
+              "materials",
+              "geometry",
+              "completeness"
+            ],
+            "title": "Category"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "metric": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metric"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "category",
+          "title",
+          "detail"
+        ],
+        "title": "V2CheckFinding",
+        "description": "One principled engineering check finding layered atop a verified V2Report."
+      },
       "V2CheckResponse": {
         "properties": {
           "id": {
@@ -2274,6 +2803,33 @@
         ],
         "title": "V2CheckResponse",
         "description": "Resolved summary of a valid ADR 0018 (design2) design."
+      },
+      "V2ChecksResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/V2CheckFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "findings"
+        ],
+        "title": "V2ChecksResponse",
+        "description": "Principled ADR 0017 engineering check findings for one schema-2 kiln."
       },
       "V2DesignInput": {
         "properties": {

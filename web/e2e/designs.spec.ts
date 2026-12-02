@@ -286,3 +286,24 @@ test("the app keeps the chosen theme, accent colour, and units across reloads", 
   await expect(page.getByLabel("Accent colour")).toHaveValue("cobalt");
   await expect(page.getByLabel("Units")).toHaveValue("imperial");
 });
+
+test("a saved design displays BOM & Build Plan and Engineering Checks tabs", async ({
+  page,
+  request,
+  cleanup,
+}) => {
+  const id = await saved(request, cleanup, design(`BOM & Checks E2E ${Date.now()}`));
+  await page.goto(`/designs/${id}`);
+  await expect(page.getByRole("heading", { name: /BOM & Checks E2E/, level: 1 })).toBeVisible();
+
+  await page.getByRole("tab", { name: "BOM & Build Plan" }).click();
+  const bomPanel = page.locator(".bom-panel");
+  await expect(bomPanel).toBeVisible();
+  await expect(bomPanel.locator(".bom-table").first()).toBeVisible();
+  await expect(rowValue(page, ".bom-panel", "Net bricks")).toHaveText(/^[1-9]\d*$/);
+
+  await page.getByRole("tab", { name: "Engineering Checks" }).click();
+  const checksPanel = page.locator(".checks-panel");
+  await expect(checksPanel).toBeVisible();
+  await expect(checksPanel.getByRole("heading", { name: "Engineering checks" })).toBeVisible();
+});

@@ -13,7 +13,7 @@ import math
 import os
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from mcp.server.mcpserver import MCPServer
@@ -23,21 +23,34 @@ from pydantic import ValidationError
 
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
+from kilndesigner.design2.follows import link, merged
 from kilndesigner.library import UnknownEntryError, alloys, material, materials
-from kilndesigner.v2 import V2_ENGINE_VERSION, KilnSpec, design_spec, from_design
+from kilndesigner.v2 import (
+    V2_ENGINE_VERSION,
+    KilnSpec,
+    bom_from_spec,
+    build_plan_svg,
+    checks_from_report,
+    design_spec,
+    from_design,
+    geometry_preview_from_spec,
+)
 
 INSTRUCTIONS = """\
 Kilndesigner designs kilns from ADR 0018 (schema: 2, design2) YAML files and works out SI
-statics, heat, and transient firing. Every number comes with its provenance steps and published
-sources, and anything absent or unmodelled is reported explicitly in missing.
+statics, heat, transient firing, 2D geometry, Bills of Materials, and engineering checks. Every
+number comes with its provenance steps and published sources, and anything absent or unmodelled is
+reported explicitly in missing.
 
-For schema: 2 (ADR 0018) designs, use list_design2_templates and get_design2_template for starter
-user templates, list_design2_examples and get_design2_example for reference examples,
-validate_design2 to check a design (resolving follows: inheritance), and analyze_design2 (with
-optional run_firing=True and firing_limit_s) to compute SI statics, heat, and transient firing.
-The engine refuses what is invalid or not modelled with a reason: pass that reason on rather than
-working around it. The resources hold the design2 JSON Schema and the materials and element alloy
-libraries with their sources."""
+For schema: 2 (ADR 0018) designs, use list_design2_catalog (or list_design2_templates /
+get_design2_template for starter user templates, and list_design2_examples / get_design2_example
+for reference examples), validate_design2 to check a design (resolving follows: inheritance),
+analyze_design2 (with optional run_firing=True and firing_limit_s) for SI statics, heat, and
+transient firing, geometry_design2 for 2D plan/section geometry (and optional SVG), bom_design2 for
+brick/fibre/castable Bills of Materials, checks_design2 for grounded engineering checks, and
+compare_design2 to compare two designs side by side. The engine refuses what is invalid or not
+modelled with a reason: pass that reason on rather than working around it. The resources hold the
+design2 JSON Schema and the materials and element alloy libraries with their sources."""
 
 mcp = MCPServer(
     "kilndesigner",
@@ -200,6 +213,295 @@ def analyze_design2(
         raise ToolError("firing_limit_s must be a positive finite number of seconds.")
     spec = _parse_v2(design)
     return design_spec(spec, run_firing=run_firing, firing_limit_s=firing_limit_s).to_dict()
+
+
+def _taken_word(value: Any) -> str | None:
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        if value.get("value") is not None:
+            return str(value["value"])
+        readings = value.get("readings")
+        if isinstance(readings, list):
+            for reading in readings:
+                if (
+                    isinstance(reading, dict)
+                    and reading.get("taken")
+                    and reading.get("value") is not None
+                ):
+                    return str(reading["value"])
+            for reading in readings:
+                if isinstance(reading, dict) and reading.get("value") is not None:
+                    return str(reading["value"])
+    return None
+
+
+def _load_raw_yaml(path: Path, raw_cache: dict[Path, Any]) -> Any:
+    if path not in raw_cache:
+        raw_cache[path] = _load_yaml(path.read_text(encoding="utf-8"))
+    return raw_cache[path]
+
+
+def _resolve_raw_follows(
+    data: dict[str, Any],
+    folder: Path,
+    raw_cache: dict[Path, Any],
+    busy: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    found = link(data)
+    if found is None:
+        return data
+    name, drop = found
+    parent = folder / f"{name}.yaml"
+    if name in busy or not parent.is_file():
+        return data
+    parent_raw = _load_raw_yaml(parent, raw_cache)
+    if not isinstance(parent_raw, dict):
+        return data
+    base = _resolve_raw_follows(parent_raw, folder, raw_cache, (*busy, name))
+    return merged(base, data, name, drop)
+
+
+def _catalog_entry(path: Path, folder: Path, raw_cache: dict[Path, Any]) -> dict[str, Any] | None:
+    raw = _load_raw_yaml(path, raw_cache)
+    if not isinstance(raw, dict):
+        return None
+    resolved = _resolve_raw_follows(raw, folder, raw_cache)
+    mode = resolved.get("mode")
+    category: Literal["reference", "template", "user"]
+    if mode == "reference":
+        category = "reference"
+    elif path.name.startswith("template-"):
+        category = "template"
+    else:
+        category = "user"
+    name = resolved.get("name")
+    title = name if isinstance(name, str) else path.stem
+
+    fuels: list[str] = []
+    roof_forms: list[str] = []
+    chamber_count = 0
+    parts = resolved.get("parts")
+    if isinstance(parts, dict):
+        for part_name, part in parts.items():
+            if not isinstance(part, dict):
+                continue
+            kind = part.get("kind")
+            if kind == "chamber":
+                chamber_count += 1
+            elif kind == "fuel":
+                fuel_label = _taken_word(part.get("fuel")) or str(part_name)
+                if fuel_label not in fuels:
+                    fuels.append(fuel_label)
+            elif kind == "elements" and "electric" not in fuels:
+                fuels.append("electric")
+            elif kind == "roof":
+                form_label = _taken_word(part.get("form"))
+                if form_label and form_label not in roof_forms:
+                    roof_forms.append(form_label)
+
+    target_cone: str | None = None
+    firing = resolved.get("firing")
+    if isinstance(firing, dict) and isinstance(firing.get("targets"), dict):
+        fallback_cone: str | None = None
+        for target in firing["targets"].values():
+            if not isinstance(target, dict):
+                continue
+            cone = _taken_word(target.get("cone"))
+            if cone is None:
+                continue
+            if target.get("during") is None:
+                target_cone = cone
+                break
+            if fallback_cone is None:
+                fallback_cone = cone
+        if target_cone is None:
+            target_cone = fallback_cone
+
+    return {
+        "id": path.stem,
+        "name": title,
+        "category": category,
+        "fuels": fuels,
+        "roof_forms": roof_forms,
+        "chamber_count": chamber_count,
+        "target_cone": target_cone,
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def list_design2_catalog(
+    category: str | None = None,
+    fuel: str | None = None,
+    search: str | None = None,
+) -> dict[str, Any]:
+    """List ADR 0018 (design2) catalog entries in ``examples/design2/``, optionally filtered
+    by category (reference, template, user), fuel, or search text."""
+    d2 = _design2_folder()
+    if d2 is None:
+        return {
+            "entries": [],
+            "count": 0,
+            "note": "No examples/design2 folder here (set KILNDESIGNER_EXAMPLES).",
+        }
+    raw_cache: dict[Path, Any] = {}
+    entries = [
+        entry
+        for path in sorted(d2.glob("*.yaml"))
+        if (entry := _catalog_entry(path, d2, raw_cache)) is not None
+    ]
+    if category is not None:
+        cat_q = category.strip().lower()
+        entries = [e for e in entries if str(e["category"]).lower() == cat_q]
+    if fuel is not None:
+        fuel_q = fuel.strip().lower()
+        entries = [e for e in entries if any(fuel_q in f.lower() for f in e["fuels"])]
+    if search is not None:
+        q = search.strip().lower()
+        entries = [
+            e
+            for e in entries
+            if q
+            in " ".join(
+                [
+                    str(e["id"]),
+                    str(e["name"]),
+                    str(e["category"]),
+                    *e["fuels"],
+                    *e["roof_forms"],
+                    str(e["target_cone"] or ""),
+                ]
+            ).lower()
+        ]
+    return {"entries": entries, "count": len(entries)}
+
+
+@mcp.tool(annotations=READ_ONLY)
+def geometry_design2(yaml_text: str, include_svg: bool = False) -> dict[str, Any]:
+    """Extract 2D plan (x-y) and cross-section (x-z) geometry preview from a valid ADR 0018
+    (design2) YAML design, optionally embedding the dimensioned SVG blueprint."""
+    spec = _parse_v2(yaml_text)
+    preview = geometry_preview_from_spec(spec)
+    result = preview.to_dict()
+    if include_svg:
+        result["svg"] = build_plan_svg(spec, preview=preview)
+    return result
+
+
+@mcp.tool(annotations=READ_ONLY)
+def bom_design2(yaml_text: str) -> dict[str, Any]:
+    """Compute a pure-KilnSpec Bill of Materials (bricks net and +10% waste, fibre rolls,
+    castable batch sheets, totals, and provenance) from a valid ADR 0018 YAML design."""
+    spec = _parse_v2(yaml_text)
+    return bom_from_spec(spec).to_dict()
+
+
+@mcp.tool(annotations=READ_ONLY)
+def checks_design2(yaml_text: str) -> dict[str, Any]:
+    """Run grounded engineering checks (statics, material service temperature, arch proportions,
+    thermal completion, and missing inputs) on a valid ADR 0018 YAML design."""
+    spec = _parse_v2(yaml_text)
+    report = design_spec(spec)
+    findings = checks_from_report(spec, report)
+    return {
+        "id": spec.id,
+        "name": spec.name,
+        "findings": [f.to_dict() for f in findings],
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def compare_design2(left_yaml: str, right_yaml: str) -> dict[str, Any]:
+    """Compare two valid ADR 0018 (design2) YAML designs across statics, heat metrics, and
+    Bill of Materials quantities."""
+    left_spec = _parse_v2(left_yaml)
+    right_spec = _parse_v2(right_yaml)
+    left_report = design_spec(left_spec)
+    right_report = design_spec(right_spec)
+    left_bom = bom_from_spec(left_spec)
+    right_bom = bom_from_spec(right_spec)
+
+    l_statics = (
+        None
+        if left_report.statics is None
+        else {
+            "kind": left_report.statics.kind,
+            "stands": dict(left_report.statics.stands),
+            "all_stand": left_report.statics.all_stand,
+        }
+    )
+    r_statics = (
+        None
+        if right_report.statics is None
+        else {
+            "kind": right_report.statics.kind,
+            "stands": dict(right_report.statics.stands),
+            "all_stand": right_report.statics.all_stand,
+        }
+    )
+    l_stands = dict(left_report.statics.stands) if left_report.statics is not None else None
+    r_stands = dict(right_report.statics.stands) if right_report.statics is not None else None
+
+    l_heat = left_report.heat.numbers if left_report.heat is not None else {}
+    r_heat = right_report.heat.numbers if right_report.heat is not None else {}
+    l_units = left_report.heat.units if left_report.heat is not None else {}
+    r_units = right_report.heat.units if right_report.heat is not None else {}
+    heat_deltas = {
+        key: {
+            "left": l_heat.get(key),
+            "right": r_heat.get(key),
+            "delta": (r_heat[key] - l_heat[key] if (key in l_heat and key in r_heat) else None),
+            "unit": r_units.get(key) or l_units.get(key, ""),
+        }
+        for key in sorted(set(l_heat) | set(r_heat))
+    }
+
+    bom_deltas = {
+        "total_bricks": {
+            "left": left_bom.total_bricks,
+            "right": right_bom.total_bricks,
+            "delta": right_bom.total_bricks - left_bom.total_bricks,
+        },
+        "total_bricks_with_waste": {
+            "left": left_bom.total_bricks_with_waste,
+            "right": right_bom.total_bricks_with_waste,
+            "delta": right_bom.total_bricks_with_waste - left_bom.total_bricks_with_waste,
+        },
+        "total_mass_kg": {
+            "left": left_bom.total_mass_kg,
+            "right": right_bom.total_mass_kg,
+            "delta": right_bom.total_mass_kg - left_bom.total_mass_kg,
+        },
+        "total_volume_m3": {
+            "left": left_bom.total_volume_m3,
+            "right": right_bom.total_volume_m3,
+            "delta": right_bom.total_volume_m3 - left_bom.total_volume_m3,
+        },
+    }
+
+    return {
+        "left": {
+            "id": left_spec.id,
+            "name": left_spec.name,
+            "mode": left_spec.mode,
+            "report": left_report.to_dict(),
+            "bom": left_bom.to_dict(),
+        },
+        "right": {
+            "id": right_spec.id,
+            "name": right_spec.name,
+            "mode": right_spec.mode,
+            "report": right_report.to_dict(),
+            "bom": right_bom.to_dict(),
+        },
+        "statics": {
+            "left": l_statics,
+            "right": r_statics,
+            "changed": l_stands != r_stands,
+        },
+        "heat_deltas": heat_deltas,
+        "bom_deltas": bom_deltas,
+    }
 
 
 # ---- Resources -------------------------------------------------------------------------------

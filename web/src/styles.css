@@ -1351,3 +1351,202 @@ button.danger {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Phase E: BOM, castable batches, engineering checks, and printable plan actions */
+.bom-panel,
+.checks-panel {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.bom-panel h3,
+.checks-panel h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.bom-table {
+  width: 100%;
+  margin: 0.5rem 0 0.75rem;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bom-table th,
+.bom-table td {
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.bom-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+  background: var(--bg);
+}
+
+.bom-table tfoot th,
+.bom-table tfoot td {
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.bom-table .number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.castable-card {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.castable-card h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.finding-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.finding-list li,
+.finding-error,
+.finding-warning,
+.finding-info {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--info);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.finding-error {
+  border-left-color: var(--error);
+  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+}
+
+.finding-warning {
+  border-left-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
+}
+
+.finding-info {
+  border-left-color: var(--info);
+  background: color-mix(in srgb, var(--info) 8%, var(--surface));
+}
+
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  :root,
+  :root[data-theme="dark"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --text: #111111;
+    --muted: #4a4a4a;
+    --border: #c8c8c8;
+    --accent: #111111;
+    --accent-text: #ffffff;
+    --error: #111111;
+    --warning: #111111;
+    --info: #111111;
+    color-scheme: light;
+  }
+
+  body {
+    background: #ffffff;
+    color: #111111;
+  }
+
+  .topbar,
+  .toolbar,
+  .quick-edit-bar,
+  .library-drawer,
+  .plan-actions,
+  button,
+  .button,
+  .tabs,
+  .design-actions,
+  select,
+  input {
+    display: none !important;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .split {
+    display: block;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result-pane {
+    width: 100%;
+    max-width: none;
+  }
+
+  .report section,
+  .kiln-drawing,
+  .drawing-2d,
+  .drawing,
+  .bom-panel,
+  .castable-card,
+  .checks-panel,
+  .v2-firing-panel,
+  .compare-card,
+  .compare-pane,
+  .bom-table,
+  .bom-table thead th,
+  .finding-list li,
+  .finding-error,
+  .finding-warning,
+  .finding-info {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border-color: #c8c8c8 !important;
+    box-shadow: none !important;
+  }
+
+  .report section,
+  .kiln-drawing,
+  .bom-panel,
+  .castable-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

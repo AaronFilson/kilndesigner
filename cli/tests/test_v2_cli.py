@@ -387,3 +387,327 @@ def test_check_validates_schema_2_and_rejects_non_schema_2(tmp_path: Path) -> No
     r_v1 = runner.invoke(app, ["check", str(v1)])
     assert r_v1.exit_code == 2
     assert "the design is not valid" in r_v1.stderr
+
+
+def test_v2_design_checks_option(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    text_res = runner.invoke(app, ["v2-design", str(OLSEN_24), "--checks"])
+    assert text_res.exit_code == 0, text_res.output
+    assert "Engineering checks (" in text_res.output
+    assert "STATICS_UNMODELLED" in text_res.output
+
+    out_dir = tmp_path / "checks-out"
+    json_res = runner.invoke(
+        app, ["v2-design", str(FAST_FIRE), "--checks", "--json", "--out", str(out_dir)]
+    )
+    assert json_res.exit_code == 0, json_res.output
+    parsed = json.loads(json_res.output)
+    assert isinstance(parsed["checks"], list)
+    assert parsed["checks"]
+    assert {"code", "severity", "category", "title", "detail"} <= parsed["checks"][0].keys()
+    assert json.loads((out_dir / "v2-report.json").read_text(encoding="utf-8")) == parsed
+
+    plain_json = json.loads(runner.invoke(app, ["v2-design", str(FAST_FIRE), "--json"]).output)
+    assert "checks" not in plain_json
+
+    def _no_checks(spec: KilnSpec, report: V2Report) -> tuple[()]:
+        del spec, report
+        return ()
+
+    monkeypatch.setattr(kilndesigner_cli.main, "checks_from_report", _no_checks)
+    empty_res = runner.invoke(app, ["v2-design", str(FAST_FIRE), "--checks"])
+    assert empty_res.exit_code == 0, empty_res.output
+    assert "Engineering checks (0): none" in empty_res.output
+
+
+def test_v2_catalog_lists_filters_and_handles_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    full = runner.invoke(app, ["v2-catalog"])
+    assert full.exit_code == 0, full.output
+    assert "Design2 catalog (" in full.output
+    assert "[reference] fast-fire" in full.output
+    assert "[template] template-electric-front-loader" in full.output
+
+    filtered_json = runner.invoke(
+        app,
+        [
+            "v2-catalog",
+            "--category",
+            "template",
+            "--fuel",
+            "electric",
+            "--search",
+            "front-loader",
+            "--json",
+        ],
+    )
+    assert filtered_json.exit_code == 0, filtered_json.output
+    payload = json.loads(filtered_json.output)
+    assert payload["count"] >= 1
+    assert all(e["category"] == "template" for e in payload["entries"])
+    assert any(e["id"] == "template-electric-front-loader" for e in payload["entries"])
+
+    via_parent = runner.invoke(
+        app, ["v2-catalog", "--examples-dir", str(EXAMPLES), "--search", "fast-fire"]
+    )
+    assert via_parent.exit_code == 0, via_parent.output
+    assert "fast-fire" in via_parent.output
+
+    via_direct = runner.invoke(
+        app, ["v2-catalog", "--examples-dir", str(DESIGN2), "--search", "fast-fire"]
+    )
+    assert via_direct.exit_code == 0, via_direct.output
+    assert "fast-fire" in via_direct.output
+
+    no_match = runner.invoke(app, ["v2-catalog", "--search", "definitely-no-such-kiln-999"])
+    assert no_match.exit_code == 0
+    assert "No design2 catalog entries found." in no_match.output
+
+    missing_dir = tmp_path / "does-not-exist"
+    miss_text = runner.invoke(app, ["v2-catalog", "--examples-dir", str(missing_dir)])
+    assert miss_text.exit_code == 0
+    assert "No design2 catalog found" in miss_text.output
+
+    miss_json = runner.invoke(app, ["v2-catalog", "--examples-dir", str(missing_dir), "--json"])
+    assert miss_json.exit_code == 0
+    miss_payload = json.loads(miss_json.output)
+    assert miss_payload["entries"] == []
+    assert miss_payload["count"] == 0
+    assert "note" in miss_payload
+
+    synth = tmp_path / "synth_examples"
+    d2 = synth / "design2"
+    d2.mkdir(parents=True)
+    (d2 / "template-parent.yaml").write_text(
+        """\
+schema: 2
+name: Parent Template
+mode: user
+parts:
+  ignored_non_dict: just-a-string
+  chamber:
+    kind: chamber
+  roof:
+    kind: roof
+    form: {readings: [{value: dome, taken: true}, {value: vault}]}
+  wood:
+    kind: fuel
+    fuel: {value: wood}
+firing:
+  targets:
+    not_dict: skip
+    no_cone: {}
+    mid: {during: firing, cone: {readings: [{value: "06"}]}}
+    end: {cone: "10"}
+""",
+        encoding="utf-8",
+    )
+    (d2 / "user-child.yaml").write_text(
+        """\
+schema: 2
+name: Child User Kiln
+mode: user
+follows: template-parent
+parts:
+  elements:
+    kind: elements
+firing:
+  targets:
+    end: {during: soak, cone: {value: "11"}}
+""",
+        encoding="utf-8",
+    )
+    (d2 / "ref-kiln.yaml").write_text(
+        """\
+schema: 2
+mode: reference
+parts:
+  fuel_a:
+    kind: fuel
+    fuel: {readings: [{note: empty}, {value: propane}]}
+  roof_a:
+    kind: roof
+    form: {readings: [{note: no-value}]}
+firing: not_a_dict
+""",
+        encoding="utf-8",
+    )
+    (d2 / "fallback-cone.yaml").write_text(
+        """\
+schema: 2
+name: Fallback Cone Kiln
+mode: user
+firing:
+  targets:
+    hold: {during: soak, cone: {value: "11"}}
+""",
+        encoding="utf-8",
+    )
+    (d2 / "cyclic-a.yaml").write_text("schema: 2\nfollows: cyclic-b\n", encoding="utf-8")
+    (d2 / "cyclic-b.yaml").write_text("schema: 2\nfollows: cyclic-a\n", encoding="utf-8")
+    (d2 / "missing-parent.yaml").write_text("schema: 2\nfollows: nonexistent\n", encoding="utf-8")
+    (d2 / "nondict.yaml").write_text("- not a mapping\n", encoding="utf-8")
+    (d2 / "follows-nondict.yaml").write_text("schema: 2\nfollows: nondict\n", encoding="utf-8")
+
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(synth))
+    synth_res = runner.invoke(app, ["v2-catalog", "--json"])
+    assert synth_res.exit_code == 0, synth_res.output
+    entries_by_id = {e["id"]: e for e in json.loads(synth_res.output)["entries"]}
+    assert "nondict" not in entries_by_id
+    assert entries_by_id["template-parent"]["category"] == "template"
+    assert entries_by_id["template-parent"]["roof_forms"] == ["dome"]
+    assert entries_by_id["template-parent"]["target_cone"] == "10"
+    assert entries_by_id["user-child"]["category"] == "user"
+    assert entries_by_id["user-child"]["fuels"] == ["wood", "electric"]
+    assert entries_by_id["user-child"]["target_cone"] == "06"
+    assert entries_by_id["fallback-cone"]["target_cone"] == "11"
+    assert entries_by_id["ref-kiln"]["category"] == "reference"
+    assert entries_by_id["ref-kiln"]["name"] == "ref-kiln"
+    assert entries_by_id["ref-kiln"]["fuels"] == ["propane"]
+    assert entries_by_id["cyclic-a"]["id"] == "cyclic-a"
+    assert entries_by_id["missing-parent"]["id"] == "missing-parent"
+    assert entries_by_id["follows-nondict"]["id"] == "follows-nondict"
+
+
+def test_v2_geometry_summary_json_and_svg(tmp_path: Path) -> None:
+    text_res = runner.invoke(app, ["v2-geometry", str(FAST_FIRE)])
+    assert text_res.exit_code == 0, text_res.output
+    assert "Chambers:" in text_res.output
+    assert "Roofs:" in text_res.output
+    assert "Fireboxes:" in text_res.output
+    assert "Bag walls:" in text_res.output
+    assert "Chimneys:" in text_res.output
+    assert "Plan bounds (m):" in text_res.output
+    assert "Section bounds (m):" in text_res.output
+    assert "Dimensions (" in text_res.output
+
+    svg_path = tmp_path / "nested" / "fast-fire.svg"
+    json_res = runner.invoke(app, ["v2-geometry", str(FAST_FIRE), "--json", "--svg", str(svg_path)])
+    assert json_res.exit_code == 0, json_res.output
+    preview = json.loads(json_res.output)
+    assert preview["id"] == "fast-fire"
+    assert preview["units"] == "m"
+    assert len(preview["chambers"]) == 1
+    assert svg_path.is_file()
+    assert "<svg" in svg_path.read_text(encoding="utf-8")
+
+    # Minimal design with incomplete geometry covers "Dimensions: none" and "Missing ("
+    no_dim = tmp_path / "nodim.yaml"
+    no_dim.write_text(
+        """\
+schema: 2
+name: Unbounded box
+mode: user
+frame:
+  origin: front bottom centre
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: loading end
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: rectangle
+    length: {not_given: {kind: not-printed, says: 'not given'}}
+    width: {not_given: {kind: not-printed, says: 'not given'}}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+""",
+        encoding="utf-8",
+    )
+    svg2 = tmp_path / "nodim.svg"
+    nodim_res = runner.invoke(app, ["v2-geometry", str(no_dim), "--svg", str(svg2)])
+    assert nodim_res.exit_code == 0, nodim_res.output
+    assert "Dimensions: none" in nodim_res.output
+    assert "Missing (" in nodim_res.output
+    assert f"Wrote {svg2}" in nodim_res.output
+
+    clean = tmp_path / "clean.yaml"
+    clean.write_text(MINIMAL_DESIGN2, encoding="utf-8")
+    clean_res = runner.invoke(app, ["v2-geometry", str(clean)])
+    assert clean_res.exit_code == 0, clean_res.output
+    assert "Missing (" not in clean_res.output
+
+
+def test_v2_bom_summary_json_and_castables(tmp_path: Path) -> None:
+    text_res = runner.invoke(app, ["v2-bom", str(FAST_FIRE)])
+    assert text_res.exit_code == 0, text_res.output
+    assert "Bill of Materials" in text_res.output
+    assert "Total bricks:" in text_res.output
+    assert "(+10% waste)" in text_res.output
+    assert "Total mass:" in text_res.output
+    assert "Total volume:" in text_res.output
+    assert "Material totals:" in text_res.output
+
+    json_res = runner.invoke(app, ["v2-bom", str(FAST_FIRE), "--json"])
+    assert json_res.exit_code == 0, json_res.output
+    bom_data = json.loads(json_res.output)
+    assert bom_data["id"] == "fast-fire"
+    assert bom_data["total_bricks_with_waste"] >= bom_data["total_bricks"] > 0
+
+    castable_kiln = DESIGN2 / "example-diy-castable-test-kiln.yaml"
+    cast_res = runner.invoke(app, ["v2-bom", str(castable_kiln)])
+    assert cast_res.exit_code == 0, cast_res.output
+    assert "Castable batches:" in cast_res.output
+    assert "25 kg bags" in cast_res.output
+
+    minimal = tmp_path / "minimal.yaml"
+    minimal.write_text(MINIMAL_DESIGN2, encoding="utf-8")
+    min_res = runner.invoke(app, ["v2-bom", str(minimal)])
+    assert min_res.exit_code == 0, min_res.output
+    assert "Total bricks: 0 net / 0 (+10% waste)" in min_res.output
+
+
+def test_v2_plan_writes_html_svg_and_summary(tmp_path: Path) -> None:
+    html_out = tmp_path / "plans" / "fast-fire.html"
+    svg_out = tmp_path / "plans" / "fast-fire.svg"
+    res_both = runner.invoke(
+        app, ["v2-plan", str(FAST_FIRE), "--out", str(html_out), "--svg", str(svg_out)]
+    )
+    assert res_both.exit_code == 0, res_both.output
+    assert f"Wrote {svg_out}" in res_both.output
+    assert f"Wrote {html_out}" in res_both.output
+    assert "<!DOCTYPE html>" in html_out.read_text(encoding="utf-8")
+    assert "<svg" in svg_out.read_text(encoding="utf-8")
+
+    svg_via_out = tmp_path / "via-out.svg"
+    res_svg_out = runner.invoke(app, ["v2-plan", str(FAST_FIRE), "--out", str(svg_via_out)])
+    assert res_svg_out.exit_code == 0, res_svg_out.output
+    assert f"Wrote {svg_via_out}" in res_svg_out.output
+    assert "<svg" in svg_via_out.read_text(encoding="utf-8")
+
+    summary_res = runner.invoke(app, ["v2-plan", str(FAST_FIRE)])
+    assert summary_res.exit_code == 0, summary_res.output
+    assert "build plan summary:" in summary_res.output
+
+
+def test_v2_compare_text_and_json(tmp_path: Path) -> None:
+    text_res = runner.invoke(app, ["v2-compare", str(FAST_FIRE), str(OLSEN_24)])
+    assert text_res.exit_code == 0, text_res.output
+    assert "Compare:" in text_res.output
+    assert "Statics (Left | Right):" in text_res.output
+    assert "cold: stands | not modelled" in text_res.output
+    assert "hot: stands | not modelled" in text_res.output
+    assert "Heat metrics:" in text_res.output
+    assert "BOM:" in text_res.output
+    assert "total_bricks (net):" in text_res.output
+    assert "total_mass_kg:" in text_res.output
+
+    json_res = runner.invoke(app, ["v2-compare", str(FAST_FIRE), str(OLSEN_24), "--json"])
+    assert json_res.exit_code == 0, json_res.output
+    cmp_data = json.loads(json_res.output)
+    assert cmp_data["left"]["id"] == "fast-fire"
+    assert cmp_data["right"]["id"] == "olsen-kit-24"
+    assert cmp_data["delta"]["statics"]["changed"] is True
+    assert "volume" in cmp_data["delta"]["heat"]
+    assert "total_bricks" in cmp_data["delta"]["bom"]
+
+    minimal = tmp_path / "minimal.yaml"
+    minimal.write_text(MINIMAL_DESIGN2, encoding="utf-8")
+    min_cmp = runner.invoke(app, ["v2-compare", str(minimal), str(minimal)])
+    assert min_cmp.exit_code == 0, min_cmp.output
+    assert "Heat metrics: none" in min_cmp.output

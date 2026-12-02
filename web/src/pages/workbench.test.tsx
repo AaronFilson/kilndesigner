@@ -832,4 +832,123 @@ describe("DesignPage workbench", () => {
     await app("/designs/d1");
     expect(await screen.findByRole("heading", { name: "Engine v2 transient firing" })).toBeTruthy();
   }, 15_000);
+
+  it("switches to BOM & Build Plan and Engineering Checks tabs with loading, error, empty, and success states", async () => {
+    stubDesignD1();
+    let resolveBom!: (res: Response) => void;
+    let resolveChecks!: (res: Response) => void;
+    server.routes.set(
+      "POST /api/v2/bom",
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveBom = resolve;
+        }),
+    );
+    server.routes.set(
+      "POST /api/v2/checks",
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveChecks = resolve;
+        }),
+    );
+
+    await app("/designs/d1");
+    await screen.findByRole("heading", { name: "Test kiln", level: 1 });
+
+    // BOM tab: loading -> success
+    fireEvent.click(screen.getByRole("tab", { name: "BOM & Build Plan" }));
+    expect(screen.getByText("Computing Bill of Materials…")).toBeTruthy();
+    await waitFor(() => expect(resolveBom).toBeDefined());
+    await act(async () => {
+      resolveBom(
+        json({
+          id: "d1",
+          name: "Test kiln",
+          items: [
+            {
+              part: "chamber.wall",
+              role: "hot-face",
+              material: "ifb-k23",
+              material_kind: "insulating-brick",
+              area_m2: 2.0,
+              thickness_m: 0.114,
+              volume_m3: 0.228,
+              net_bricks: 120,
+              bricks_with_waste: 132,
+              courses: 8,
+              fibre_rolls: null,
+              mass_kg: 109.4,
+            },
+          ],
+          totals_by_material: [
+            {
+              material: "ifb-k23",
+              material_name: "K23 IFB",
+              material_kind: "insulating-brick",
+              area_m2: 2.0,
+              volume_m3: 0.228,
+              net_bricks: 120,
+              bricks_with_waste: 132,
+              mass_kg: 109.4,
+            },
+          ],
+          castables: [],
+          total_bricks: 120,
+          total_bricks_with_waste: 132,
+          total_mass_kg: 109.4,
+          total_volume_m3: 0.228,
+          steps: [],
+          missing: [],
+        }),
+      );
+    });
+    expect(await screen.findByRole("heading", { name: "Test kiln — Bill of Materials" })).toBeTruthy();
+    expect(document.querySelector(".bom-table")).toBeTruthy();
+
+    // Checks tab: loading -> success
+    fireEvent.click(screen.getByRole("tab", { name: "Engineering Checks" }));
+    expect(screen.getByText("Running engineering checks…")).toBeTruthy();
+    await waitFor(() => expect(resolveChecks).toBeDefined());
+    await act(async () => {
+      resolveChecks(
+        json({
+          id: "d1",
+          name: "Test kiln",
+          findings: [
+            {
+              code: "MAT-001",
+              severity: "info",
+              category: "materials",
+              title: "IFB rating adequate",
+              detail: "Service limit covers cone 10.",
+            },
+          ],
+        }),
+      );
+    });
+    expect(await screen.findByRole("heading", { name: "Engineering checks" })).toBeTruthy();
+    expect(screen.getByText("IFB rating adequate")).toBeTruthy();
+
+    // Switch back to Analysis & Firing
+    fireEvent.click(screen.getByRole("tab", { name: "Analysis & Firing" }));
+    expect(await screen.findByRole("heading", { name: "Test kiln", level: 3 })).toBeTruthy();
+
+    // Error states & empty YAML state
+    server.routes.set("POST /api/v2/bom", () => json({ detail: "BOM failed" }, 500));
+    server.routes.set("POST /api/v2/checks", () => json({ detail: "Checks failed" }, 500));
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nname: Edited\n" },
+      }),
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "BOM & Build Plan" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("BOM failed");
+    fireEvent.click(screen.getByRole("tab", { name: "Engineering Checks" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Checks failed");
+
+    act(() => yaml().dispatch({ changes: { from: 0, to: yaml().state.doc.length, insert: "  " } }));
+    expect(screen.getByText("Enter design YAML to run engineering checks.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "BOM & Build Plan" }));
+    expect(screen.getByText("Enter design YAML to compute Bill of Materials.")).toBeTruthy();
+  });
 });

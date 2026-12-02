@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Library } from "@kilndesigner/api-client";
+import type { Library, V2BomResponse, V2CheckFinding } from "@kilndesigner/api-client";
 import type { V2Report } from "../api";
 import type { V2GeometryPreview } from "../geometryTypes";
 import { UnitsProvider } from "../units";
@@ -14,6 +14,8 @@ import { LibraryDrawer } from "./LibraryDrawer";
 import { extent, LineChart, linePath, ticks } from "./LineChart";
 import { ErrorAlert, Problems, where } from "./Problems";
 import { QuickEditBar } from "./QuickEditBar";
+import { V2BomView } from "./V2BomView";
+import { V2ChecksView } from "./V2ChecksView";
 import { V2FiringChart } from "./V2FiringChart";
 import { V2ReportView } from "./V2ReportView";
 
@@ -1054,5 +1056,265 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
     );
     expect(screen.getByLabelText("Primary fuel").textContent).toBe("Fuel: wood");
     expect(screen.getByRole("button", { name: "Hide library" }).getAttribute("aria-expanded")).toBe("true");
+  });
+});
+
+describe("V2ChecksView", () => {
+  it("renders empty state and mixed findings without .error/.warning/.problems/.level/alert nodes", () => {
+    const { container, rerender } = render(<V2ChecksView findings={[]} />);
+    expect(screen.getByText("No issues flagged.")).toBeTruthy();
+    expect(container.querySelector(".finding-list")).toBeNull();
+
+    const findings: V2CheckFinding[] = [
+      {
+        code: "STAT-001",
+        severity: "error",
+        category: "statics",
+        title: "Arch thrust exceeds wall capacity",
+        detail: "Horizontal thrust at springing exceeds unbraced friction.",
+        metric: "1.45 > 1.0",
+        reference: "Olsen p. 42",
+      },
+      {
+        code: "THERM-002",
+        severity: "warning",
+        category: "thermal",
+        title: "Hot-face near service limit",
+        detail: "Crown temperature is within 40 K of rated limit.",
+        metric: null,
+        reference: null,
+      },
+      {
+        code: "COMP-003",
+        severity: "info",
+        category: "completeness",
+        title: "Mortar allowance assumed",
+        detail: "Standard 2 mm mortar joint assumed.",
+      },
+    ];
+
+    rerender(<V2ChecksView findings={findings} />);
+    expect(screen.getByText("1 error · 1 warning · 1 info")).toBeTruthy();
+    expect(container.querySelector(".finding-error")?.textContent).toContain("STAT-001");
+    expect(container.querySelector(".finding-warning")?.textContent).toContain("THERM-002");
+    expect(container.querySelector(".finding-info")?.textContent).toContain("COMP-003");
+    expect(screen.getByText("1.45 > 1.0")).toBeTruthy();
+    expect(screen.getByText("Olsen p. 42")).toBeTruthy();
+
+    // Plural counts
+    rerender(
+      <V2ChecksView
+        findings={[
+          ...findings,
+          { ...findings[0]!, code: "STAT-002" },
+          { ...findings[1]!, code: "THERM-003" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("2 errors · 2 warnings · 1 info")).toBeTruthy();
+
+    // Compatibility with e2e/v2.spec.ts selectors
+    expect(container.querySelector(".error")).toBeNull();
+    expect(container.querySelector(".warning")).toBeNull();
+    expect(container.querySelector(".problems")).toBeNull();
+    expect(container.querySelector(".level")).toBeNull();
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+describe("V2BomView", () => {
+  const sampleBom: V2BomResponse = {
+    id: "fast-fire",
+    name: "Olsen fast-fire, wood kiln",
+    items: [
+      {
+        part: "chamber.wall",
+        role: "hot-face",
+        material: "ifb-k23",
+        material_kind: "insulating-brick",
+        area_m2: 4.5,
+        thickness_m: 0.114,
+        volume_m3: 0.513,
+        net_bricks: 240,
+        bricks_with_waste: 264,
+        courses: 12,
+        fibre_rolls: null,
+        mass_kg: 246.24,
+      },
+      {
+        part: "chamber.backup",
+        role: "insulation",
+        material: "kaowool-blanket",
+        material_kind: "blanket",
+        area_m2: 4.8,
+        thickness_m: 0.025,
+        volume_m3: 0.12,
+        net_bricks: 0,
+        bricks_with_waste: 0,
+        courses: 2,
+        fibre_rolls: 1.5,
+        mass_kg: null,
+      },
+      {
+        part: "flue.liner",
+        role: null,
+        material: "castable-50",
+        material_kind: null,
+        area_m2: 1.0,
+        thickness_m: 0.05,
+        volume_m3: 0.05,
+        net_bricks: 0,
+        bricks_with_waste: 0,
+        courses: null,
+        fibre_rolls: null,
+        mass_kg: 110,
+      },
+    ],
+    totals_by_material: [
+      {
+        material: "ifb-k23",
+        material_name: "K23 IFB",
+        material_kind: "insulating-brick",
+        area_m2: 4.5,
+        volume_m3: 0.513,
+        net_bricks: 240,
+        bricks_with_waste: 264,
+        mass_kg: 246.24,
+      },
+      {
+        material: "kaowool-blanket",
+        material_name: "kaowool-blanket",
+        material_kind: null,
+        area_m2: 4.8,
+        volume_m3: 0.12,
+        net_bricks: 0,
+        bricks_with_waste: 0,
+        mass_kg: null,
+      },
+    ],
+    castables: [
+      {
+        part: "roof.arch",
+        material: "castable-50",
+        mix_name: "Dense 50% Alumina",
+        volume_m3: 0.25,
+        dry_mass_kg: 550,
+        bags_25kg: 22,
+        water_liters_lo: 50,
+        water_liters_hi: 60,
+        ingredients: ["grog", "calcium aluminate cement"],
+      },
+      {
+        part: "floor.slab",
+        material: "castable-floor",
+        mix_name: null,
+        volume_m3: 0.1,
+        dry_mass_kg: 200,
+        bags_25kg: 8,
+        water_liters_lo: 20,
+        water_liters_hi: 25,
+        ingredients: [],
+      },
+    ],
+    total_bricks: 240,
+    total_bricks_with_waste: 264,
+    total_mass_kg: 356.24,
+    total_volume_m3: 0.683,
+    steps: [],
+    missing: [{ path: "chimney.cap", reason: "not specified" }],
+  };
+
+  it("renders BOM tables, castable cards, missing items, metric/imperial units, downloads, and print", async () => {
+    localStorage.setItem("kilndesigner.units", "metric");
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:bom");
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const printSpy = vi.spyOn(window, "print").mockImplementation(() => {});
+
+    const { rerender } = render(
+      <UnitsProvider>
+        <V2BomView bom={sampleBom} source="schema: 2\n" slug="fast-fire" />
+      </UnitsProvider>,
+    );
+
+    expect(rowValue("Net bricks")).toBe("240");
+    expect(rowValue("Bricks (+10% waste)")).toBe("264");
+    expect(rowValue("Total mass")).toBe("356.24 kg");
+    expect(rowValue("Total volume")).toBe("0.683 m³");
+    expect(screen.getByText("K23 IFB (ifb-k23)")).toBeTruthy();
+    expect(screen.getByText("Dense 50% Alumina — roof.arch")).toBeTruthy();
+    expect(screen.getByText("castable-floor — floor.slab")).toBeTruthy();
+    expect(rowValue("Water range")).toBe("50–60 L");
+    expect(screen.getByText(/grog, calcium aluminate cement/)).toBeTruthy();
+    expect(screen.getByText("12 courses")).toBeTruthy();
+    expect(screen.getByText("2 courses · 1.5 rolls")).toBeTruthy();
+    expect(screen.getByText("chimney.cap")).toBeTruthy();
+
+    // CSV download
+    fireEvent.click(screen.getByRole("button", { name: "Download BOM CSV" }));
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(revokeUrl).toHaveBeenCalledWith("blob:bom");
+
+    // SVG & HTML plan downloads
+    server.routes.set("POST /api/v2/plan/svg", () => new Response("<svg />", { status: 200 }));
+    server.routes.set("POST /api/v2/plan/html", () => new Response("<html></html>", { status: 200 }));
+    fireEvent.click(screen.getByRole("button", { name: "Download SVG Blueprint" }));
+    await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getByRole("button", { name: "Download Build Plan (HTML)" }));
+    await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(3));
+
+    // Error banners on failed SVG/HTML downloads
+    server.routes.set("POST /api/v2/plan/svg", () => json({ detail: "SVG failed" }, 500));
+    fireEvent.click(screen.getByRole("button", { name: "Download SVG Blueprint" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("SVG failed");
+
+    server.routes.set("POST /api/v2/plan/html", () => Promise.reject("HTML offline"));
+    fireEvent.click(screen.getByRole("button", { name: "Download Build Plan (HTML)" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("HTML offline");
+
+    // Print
+    fireEvent.click(screen.getByRole("button", { name: "Print" }));
+    expect(printSpy).toHaveBeenCalledTimes(1);
+
+    // Imperial units (including water gallons)
+    cleanup();
+    localStorage.setItem("kilndesigner.units", "imperial");
+    render(
+      <UnitsProvider>
+        <V2BomView bom={sampleBom} source="schema: 2\n" />
+      </UnitsProvider>,
+    );
+    expect(rowValue("Total mass")).toContain("lb");
+    expect(rowValue("Total volume")).toContain("ft³");
+    expect(rowValue("Water range")).toContain("gal");
+
+    // Empty tables/castables/missing fallback
+    cleanup();
+    render(
+      <UnitsProvider>
+        <V2BomView
+          bom={{
+            id: "",
+            name: "Empty",
+            items: [],
+            totals_by_material: [],
+            castables: [],
+            total_bricks: 0,
+            total_bricks_with_waste: 0,
+            total_mass_kg: 0,
+            total_volume_m3: 0,
+            steps: [],
+            missing: [],
+          }}
+          source="schema: 2\n"
+        />
+      </UnitsProvider>,
+    );
+    expect(screen.getByText("No material totals.")).toBeTruthy();
+    expect(screen.getByText("No part breakdown items.")).toBeTruthy();
+    expect(screen.queryByText("Castable Batch Sheet")).toBeNull();
+    expect(screen.queryByText("Missing / Unquantified")).toBeNull();
+    void rerender;
   });
 });

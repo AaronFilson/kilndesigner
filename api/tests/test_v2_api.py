@@ -955,3 +955,37 @@ async def test_v2_geometry_returns_preview_and_rejects_invalid(
     bad_schema = await v2_client.post("/api/v2/geometry", json={"source": "schema: 2\nname: bad\n"})
     assert bad_schema.status_code == 422
     assert bad_schema.json()["detail"]
+
+
+async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) -> None:
+    fast_src = FAST_FIRE.read_text(encoding="utf-8")
+
+    bom_resp = await v2_client.post("/api/v2/bom", json={"source": fast_src})
+    assert bom_resp.status_code == 200, bom_resp.text
+    bom = schemas.V2BomResponse.model_validate(bom_resp.json())
+    assert bom.id == "fast-fire"
+    assert bom.total_bricks > 0
+    assert bom.total_bricks_with_waste >= bom.total_bricks
+    assert bom.totals_by_material
+    assert bom.steps
+
+    checks_resp = await v2_client.post("/api/v2/checks", json={"source": fast_src})
+    assert checks_resp.status_code == 200, checks_resp.text
+    checks = schemas.V2ChecksResponse.model_validate(checks_resp.json())
+    assert checks.id == "fast-fire"
+    assert isinstance(checks.findings, list)
+
+    svg_resp = await v2_client.post("/api/v2/plan/svg", json={"source": fast_src})
+    assert svg_resp.status_code == 200, svg_resp.text
+    assert svg_resp.headers["content-type"].startswith("image/svg+xml")
+    assert "<svg" in svg_resp.text
+
+    html_resp = await v2_client.post("/api/v2/plan/html", json={"source": fast_src})
+    assert html_resp.status_code == 200, html_resp.text
+    assert html_resp.headers["content-type"].startswith("text/html")
+    assert "Olsen fast-fire wood kiln" in html_resp.text
+    assert "<svg" in html_resp.text
+
+    for ep in ("/api/v2/bom", "/api/v2/checks", "/api/v2/plan/svg", "/api/v2/plan/html"):
+        bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
+        assert bad.status_code == 422, ep

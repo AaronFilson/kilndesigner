@@ -306,3 +306,27 @@ than the published collapse limit: a test set of kilns that stood can't catch an
 lets everything stand. So I rebuilt it from first principles, with nothing fitted to the kilns
 it's judged against. They're a check, not a calibration. It flags nothing until it works as a
 whole, and the must-fail cases come from the limit-analysis literature."
+
+## Cutover Completion Addendum (2026-12-01)
+
+The v1-to-v2 cutover is complete across the engine, surfaces, and tests:
+
+- **Legacy v1 removal and dependency cleanup:** All legacy v1 physics and `model.Kiln` adapters
+  (`model`, `designfile`, `heatloss`, `simulation`, `target`, `slow`, `gas`, `electric`, `fire`,
+  `hybrid`, `combustion`, `frame`, `vault`, `band`, `thermal_bridge`, and the old layout/CAD
+  bridges) have been retired along with `build123d`, `Typst`, `xlsxwriter`, and `pynitefea`
+  dependencies and all `examples/olsen/` test references. All examples and tests run directly on
+  `schema: 2` (`examples/design2/`) via `KilnSpec`.
+- **Import-linter boundaries (`3 kept, 0 broken`):** `pyproject.toml` enforces that `kilndesigner`
+  never imports any surface (`kilndesigner_cli`, `kilndesigner_api`, `kilndesigner_worker`,
+  `kilndesigner_mcp`, `mcp`, `fastapi`, `sqlalchemy`, `arq`, `typer`), `kilndesigner.design2`
+  imports only `kilndesigner.units` from the engine (zero ignored imports), and
+  `["kilndesigner.v2"]` enforces `allow_indirect_imports = false` against `kilndesigner.results`,
+  `duckdb`, and `pyarrow`.
+- **Pure-`KilnSpec` deliverables and Web UI:**
+  - 2D SVG architectural plan and cross-section previews in `v2/geometry.py` rendered in the
+    unified `schema: 2` React web app (replacing the retired 3D/React Three Fiber viewer).
+  - Pure-`KilnSpec` bill of materials, castable batch sheets, and printable SVG/HTML build plans
+    (`v2/bom.py`, `v2/plans.py`).
+  - Principled engineering checks (`v2/checks.py`) layered cleanly atop verified Engine v2 numbers
+    without modifying the underlying factual `V2Report` outputs (Decision 3).

@@ -228,3 +228,34 @@ Rebuilt and unified the pure-`schema: 2` (`design2` + Engine v2) Web authoring, 
   - `npm -w web run check`: `0` TypeScript errors (app, client, and `web/e2e/designs.spec.ts`).
   - `npm -w web run coverage`: `6` test files, `76` tests passed (`99.83%` Lines, `99.24%` Stmts, `100%` Funcs).
   - `npm -w web run build`: clean Vite production bundle (`197` modules transformed, `330ms`).
+
+---
+
+## Phase E Integration Updates (`v2-phase-e-bom-plans`, Pure-`KilnSpec` BOM, Build Plans, Principled Checks & CLI/MCP/UI Parity)
+
+Completed full vertical-slice Phase E deliverables atop verified `schema: 2` (`design2` + `KilnSpec`):
+
+### 1. Core Additions (`core/src/kilndesigner/v2/`)
+- **BOM & Castable Batch Sheet (`v2/bom.py`):** Added `bom_from_spec` (`V2Bom`, `BomItem`, `BomMaterialTotal`, `CastableItem`) computing per-part areas, volumes, standard 9×4½×2½ in brick counts (+10% waste), vertical courses, ceramic fibre roll counts, castable dry-mass / 25 kg bags / 15%–20% water bands (`ingredients.ingredients()`), and provenance steps across chambers, roofs, separating walls, bag walls, and chimneys.
+- **Principled Engineering Checks (`v2/checks.py`):** Added `checks_from_report` (`V2CheckFinding`) layered atop verified `V2Report` outcomes (statics collapse/unmodelled, material `max_service_temperature` exceeded or within 50 K, arch/dome rise-to-span `< 0.08` or `> 0.55`, firing completeness, missing inputs).
+- **Printable Build Plans (`v2/plans.py`):** Added `build_plan_svg` (`1200 × 820` SI SVG blueprint) and `build_plan_html` (`@media print` standalone build sheet embedding SVG blueprint, BOM, castable sheet, statics/heat summaries, engineering checks, and provenance).
+- **Testing & CI Shards:** Added `core/tests/v2/test_v2_bom_plans_checks.py` covering all `85` `examples/design2/*.yaml` files + branch paths and assigned it uniquely to `v2-statics` in `.github/workflows/ci.yml`.
+
+### 2. API, Client, CLI, MCP, Docs & Web Polish
+- **API & OpenAPI Client (`api/src/kilndesigner_api/{schemas,routes}.py`, `packages/api-client`):** Added `POST /api/v2/bom`, `POST /api/v2/checks`, `POST /api/v2/plan/svg`, and `POST /api/v2/plan/html`; regenerated `openapi.json`, `schema.d.ts`, and exported `V2BomResponse`, `V2CheckFinding`, `V2ChecksResponse`.
+- **CLI & MCP Parity:** Added `v2-catalog`, `v2-geometry`, `v2-bom`, `v2-plan`, `v2-compare`, and `v2-design --checks` in `cli/src/kilndesigner_cli/main.py`; added `list_design2_catalog`, `geometry_design2`, `bom_design2`, `checks_design2`, and `compare_design2` in `mcp-server/src/kilndesigner_mcp/server.py`.
+- **Web UI & Print/Build Polish (`web/`):** Added `V2BomView.tsx` (metric/imperial units, CSV/SVG/HTML export, `window.print()`), `V2ChecksView.tsx`, output tabs on `DesignPage.tsx` & `ReferenceBrowser.tsx`, `@media print` rules in `web/src/styles.css`, and Vite 8 chunk splitting in `web/vite.config.ts`.
+- **Docs & Tooling:** Refreshed `README.md`, added completion addendum to `docs/adr/0017-engine-v2.md`, and updated `scripts/check_v2_contract.py` + `scripts/run_local.py`.
+
+### 3. Verification Results
+- **Local CI Gate (`scripts/run_local.py gate`):** `5/5 PASS` — `ruff-check` (`0.36s`), `ruff-format` (`0.47s`), `lint-imports` (`1.39s`, `3 kept, 0 broken`), `ci-shards` (`36.37s`), `pyright` (`76.89s`, `0` errors).
+- **Contract Scanner (`scripts/check_v2_contract.py --summary`):** `Remaining legacy references in v2: 0`.
+- **Python Tests & Sequential Branch Coverage:**
+  - `core/tests/v2/test_v2_bom_plans_checks.py` + `test_v2_report.py`: `101 passed` (`171.62s`), **`99%` combined** (`814` stmts, `1` miss, `356` branches, `5` brpart — `bom.py` `99%`, `checks.py` `99%`, `plans.py` `99%`).
+  - `api/tests/test_openapi.py` + `api/tests/test_v2_api.py`: `17 passed` (`80.18s`).
+  - `cli/tests` + `mcp-server/tests`: `35 passed` (`123.27s`), **`100%` branch+statement coverage** (`666` stmts, `0` miss, `272` branches, `0` brpart across `cli` + `mcp-server`).
+  - `examples/design2/` and `docs/kilns/olsen/`: confirmed `100%` untouched (`git diff --name-only main -- examples/design2 docs/kilns/olsen` empty).
+- **Web UI (`npm -w web`):**
+  - `npm -w web run check`: `0` TypeScript errors (`tsc --noEmit && tsc --noEmit -p e2e`).
+  - `npm -w web run coverage`: `6` test files, `81` tests passed (`99.84%` Lines, `99.22%` Stmts, `99.76%` Funcs).
+  - `npm -w web run build`: clean Vite build (`199` modules transformed, `281ms`, largest chunk `codemirror` `441.91 kB`, `0` `> 500 kB` chunk warnings).

@@ -458,6 +458,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/bom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bom V2
+         * @description Compute a pure-KilnSpec Bill of Materials and castable batch sheet.
+         */
+        post: operations["bom_v2_api_v2_bom_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Checks V2
+         * @description Run principled Engine v2 engineering checks layered atop a verified V2Report.
+         */
+        post: operations["checks_v2_api_v2_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/plan/svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Svg V2
+         * @description Render a self-contained dimensioned SVG blueprint sheet from KilnSpec.
+         */
+        post: operations["plan_svg_v2_api_v2_plan_svg_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/plan/html": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Html V2
+         * @description Render a standalone printable HTML engineering build packet from KilnSpec.
+         */
+        post: operations["plan_html_v2_api_v2_plan_html_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -820,6 +900,112 @@ export interface components {
             finished_at: string | null;
         };
         /**
+         * V2BomItem
+         * @description One masonry, fibre, or castable layer in a pure-KilnSpec BOM.
+         */
+        V2BomItem: {
+            /** Part */
+            part: string;
+            /** Role */
+            role?: string | null;
+            /** Material */
+            material: string;
+            /** Material Kind */
+            material_kind?: string | null;
+            /** Area M2 */
+            area_m2: number;
+            /** Thickness M */
+            thickness_m: number;
+            /** Volume M3 */
+            volume_m3: number;
+            /** Net Bricks */
+            net_bricks: number;
+            /** Bricks With Waste */
+            bricks_with_waste: number;
+            /** Courses */
+            courses?: number | null;
+            /** Fibre Rolls */
+            fibre_rolls?: number | null;
+            /** Mass Kg */
+            mass_kg?: number | null;
+        };
+        /**
+         * V2BomMaterialTotal
+         * @description Aggregated material totals across all kiln parts.
+         */
+        V2BomMaterialTotal: {
+            /** Material */
+            material: string;
+            /** Material Name */
+            material_name?: string | null;
+            /** Material Kind */
+            material_kind?: string | null;
+            /** Area M2 */
+            area_m2: number;
+            /** Volume M3 */
+            volume_m3: number;
+            /** Net Bricks */
+            net_bricks: number;
+            /** Bricks With Waste */
+            bricks_with_waste: number;
+            /** Mass Kg */
+            mass_kg?: number | null;
+        };
+        /**
+         * V2BomResponse
+         * @description Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and provenance.
+         */
+        V2BomResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Items */
+            items: components["schemas"]["V2BomItem"][];
+            /** Totals By Material */
+            totals_by_material: components["schemas"]["V2BomMaterialTotal"][];
+            /** Castables */
+            castables: components["schemas"]["V2CastableItem"][];
+            /** Total Bricks */
+            total_bricks: number;
+            /** Total Bricks With Waste */
+            total_bricks_with_waste: number;
+            /** Total Mass Kg */
+            total_mass_kg: number;
+            /** Total Volume M3 */
+            total_volume_m3: number;
+            /** Steps */
+            steps: {
+                [key: string]: unknown;
+            }[];
+            /** Missing */
+            missing: components["schemas"]["V2MissingField"][];
+        };
+        /**
+         * V2CastableItem
+         * @description Castable batch requirement for one placed refractory castable layer.
+         */
+        V2CastableItem: {
+            /** Part */
+            part: string;
+            /** Material */
+            material: string;
+            /** Mix Name */
+            mix_name?: string | null;
+            /** Volume M3 */
+            volume_m3: number;
+            /** Dry Mass Kg */
+            dry_mass_kg: number;
+            /** Bags 25Kg */
+            bags_25kg: number;
+            /** Water Liters Lo */
+            water_liters_lo: number;
+            /** Water Liters Hi */
+            water_liters_hi: number;
+            /** Ingredients */
+            ingredients: string[];
+        };
+        /**
          * V2CatalogDetail
          * @description Full catalog entry with YAML source for a design in ``examples/design2/``.
          */
@@ -868,6 +1054,32 @@ export interface components {
             target_cone?: string | null;
         };
         /**
+         * V2CheckFinding
+         * @description One principled engineering check finding layered atop a verified V2Report.
+         */
+        V2CheckFinding: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "error" | "warning" | "info";
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "statics" | "thermal" | "materials" | "geometry" | "completeness";
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /** Metric */
+            metric?: string | null;
+            /** Reference */
+            reference?: string | null;
+        };
+        /**
          * V2CheckResponse
          * @description Resolved summary of a valid ADR 0018 (design2) design.
          */
@@ -891,6 +1103,18 @@ export interface components {
             fuels: string[];
             /** Missing */
             missing: components["schemas"]["V2MissingField"][];
+        };
+        /**
+         * V2ChecksResponse
+         * @description Principled ADR 0017 engineering check findings for one schema-2 kiln.
+         */
+        V2ChecksResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Findings */
+            findings: components["schemas"]["V2CheckFinding"][];
         };
         /**
          * V2DesignInput
@@ -1927,6 +2151,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    bom_v2_api_v2_bom_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DesignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2BomResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    checks_v2_api_v2_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DesignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ChecksResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    plan_svg_v2_api_v2_plan_svg_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DesignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": unknown;
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    plan_html_v2_api_v2_plan_html_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DesignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": components["schemas"]["InvalidDesign"];
                 };
             };
         };
