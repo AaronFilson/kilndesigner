@@ -57,6 +57,11 @@ def test_lists_the_tools_all_read_only() -> None:
         "get_design2_template",
         "validate_design2",
         "analyze_design2",
+        "list_design2_catalog",
+        "geometry_design2",
+        "bom_design2",
+        "checks_design2",
+        "compare_design2",
     }
     assert all(t.annotations and t.annotations.read_only_hint for t in tools)
     assert mcp.instructions is not None
@@ -68,6 +73,11 @@ def test_lists_the_tools_all_read_only() -> None:
         "list_design2_examples",
         "validate_design2",
         "analyze_design2",
+        "list_design2_catalog",
+        "geometry_design2",
+        "bom_design2",
+        "checks_design2",
+        "compare_design2",
     ):
         assert needle in mcp.instructions
 
@@ -325,3 +335,179 @@ parts:
     for non_finite in (float("nan"), float("inf")):
         with pytest.raises(ToolError, match="firing_limit_s"):
             server.analyze_design2(custom, run_firing=True, firing_limit_s=non_finite)
+
+
+def test_list_design2_catalog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    full = ok("list_design2_catalog")
+    assert full["count"] == len(full["entries"])
+    assert full["count"] > 20
+    by_id = {e["id"]: e for e in full["entries"]}
+    assert by_id["fast-fire"]["category"] == "reference"
+    assert by_id["template-electric-front-loader"]["category"] == "template"
+
+    filtered = ok(
+        "list_design2_catalog",
+        {"category": "template", "fuel": "electric", "search": "front-loader"},
+    )
+    assert filtered["count"] >= 1
+    assert all(e["category"] == "template" for e in filtered["entries"])
+    assert any(e["id"] == "template-electric-front-loader" for e in filtered["entries"])
+
+    # Synthetic catalog exercises follows:, readings, value:, during fallback, and non-dict guards
+    d2_dir = tmp_path / "synth" / "design2"
+    d2_dir.mkdir(parents=True)
+    (d2_dir / "template-base.yaml").write_text(
+        """\
+schema: 2
+name: Base Template
+mode: user
+parts:
+  ignored: not-a-dict
+  chamber: {kind: chamber}
+  roof: {kind: roof, form: {readings: [{value: vault, taken: true}]}}
+  fuel: {kind: fuel, fuel: {value: gas}}
+firing:
+  targets:
+    ignored: not-a-dict
+    empty: {}
+    mid: {during: firing, cone: {readings: [{value: "06"}]}}
+    end: {cone: "10"}
+""",
+        encoding="utf-8",
+    )
+    (d2_dir / "user-derived.yaml").write_text(
+        """\
+schema: 2
+name: Derived User
+mode: user
+follows: template-base
+parts:
+  elements: {kind: elements}
+firing:
+  targets:
+    end: {during: soak, cone: {value: "11"}}
+""",
+        encoding="utf-8",
+    )
+    (d2_dir / "ref-plain.yaml").write_text(
+        """\
+schema: 2
+mode: reference
+parts:
+  fuel_x: {kind: fuel, fuel: {readings: [{note: empty}, {value: wood}]}}
+  roof_x: {kind: roof, form: {readings: [{note: none}]}}
+firing: not_a_dict
+""",
+        encoding="utf-8",
+    )
+    (d2_dir / "fallback-cone.yaml").write_text(
+        """\
+schema: 2
+name: Fallback Cone
+mode: user
+firing:
+  targets:
+    hold: {during: soak, cone: {value: "11"}}
+""",
+        encoding="utf-8",
+    )
+    (d2_dir / "cycle-a.yaml").write_text("schema: 2\nfollows: cycle-b\n", encoding="utf-8")
+    (d2_dir / "cycle-b.yaml").write_text("schema: 2\nfollows: cycle-a\n", encoding="utf-8")
+    (d2_dir / "nondict.yaml").write_text("- list root\n", encoding="utf-8")
+    (d2_dir / "follows-nondict.yaml").write_text("schema: 2\nfollows: nondict\n", encoding="utf-8")
+    (d2_dir / "follows-missing.yaml").write_text("schema: 2\nfollows: missing\n", encoding="utf-8")
+
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "synth"))
+    synth = ok("list_design2_catalog")
+    synth_by_id = {e["id"]: e for e in synth["entries"]}
+    assert "nondict" not in synth_by_id
+    assert synth_by_id["template-base"]["target_cone"] == "10"
+    assert synth_by_id["user-derived"]["fuels"] == ["gas", "electric"]
+    assert synth_by_id["user-derived"]["target_cone"] == "06"
+    assert synth_by_id["fallback-cone"]["target_cone"] == "11"
+    assert synth_by_id["ref-plain"]["category"] == "reference"
+    assert synth_by_id["ref-plain"]["fuels"] == ["wood"]
+
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
+    missing = ok("list_design2_catalog")
+    assert missing["entries"] == []
+    assert missing["count"] == 0
+    assert "note" in missing
+
+
+def test_geometry_bom_checks_and_compare_design2() -> None:
+    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    castable = (EXAMPLES / "design2" / "example-diy-castable-test-kiln.yaml").read_text(
+        encoding="utf-8"
+    )
+
+    # geometry_design2
+    geom = ok("geometry_design2", {"yaml_text": fast})
+    assert geom["id"] == "fast-fire"
+    assert geom["units"] == "m"
+    assert len(geom["chambers"]) == 1
+    assert "svg" not in geom
+
+    geom_svg = ok("geometry_design2", {"yaml_text": fast, "include_svg": True})
+    assert "<svg" in geom_svg["svg"]
+    assert call("geometry_design2", {"yaml_text": "name: [unclosed"})[0]
+
+    # bom_design2
+    bom = ok("bom_design2", {"yaml_text": fast})
+    assert bom["id"] == "fast-fire"
+    assert bom["total_bricks_with_waste"] >= bom["total_bricks"] > 0
+    assert bom["total_mass_kg"] > 0
+    cast_bom = ok("bom_design2", {"yaml_text": castable})
+    assert cast_bom["castables"]
+    assert call("bom_design2", {"yaml_text": "schema: 2\nname: x\n"})[0]
+
+    # checks_design2
+    checks = ok("checks_design2", {"yaml_text": olsen})
+    assert checks["id"] == "olsen-kit-24"
+    assert checks["findings"]
+    assert any(f["code"] == "STATICS_UNMODELLED" for f in checks["findings"])
+    assert call("checks_design2", {"yaml_text": "schema: 2\nname: x\n"})[0]
+
+    # compare_design2
+    cmp_res = ok("compare_design2", {"left_yaml": fast, "right_yaml": olsen})
+    assert cmp_res["left"]["id"] == "fast-fire"
+    assert cmp_res["right"]["id"] == "olsen-kit-24"
+    assert cmp_res["statics"]["changed"] is True
+    assert cmp_res["statics"]["left"]["all_stand"] is True
+    assert cmp_res["statics"]["right"]["all_stand"] is None
+    assert "volume" in cmp_res["heat_deltas"]
+    assert "total_bricks" in cmp_res["bom_deltas"]
+
+    minimal = """\
+schema: 2
+name: Minimal box
+mode: user
+frame:
+  origin: front bottom centre
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: loading end
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: rectangle
+    length: 24 in
+    width: 24 in
+    x_from: origin
+    y_centre: origin
+    z_top: {from: floor, by: 24 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+"""
+    cmp_min = ok("compare_design2", {"left_yaml": minimal, "right_yaml": minimal})
+    assert cmp_min["statics"]["left"]["kind"] == "no roof"
+    assert cmp_min["statics"]["left"]["all_stand"] is None
+    assert cmp_min["statics"]["right"]["all_stand"] is None
+    assert cmp_min["statics"]["changed"] is False
+    assert cmp_min["heat_deltas"] == {}
+    assert call("compare_design2", {"left_yaml": "bad: [", "right_yaml": fast})[0]
+    assert call("compare_design2", {"left_yaml": fast, "right_yaml": "bad: ["})[0]
