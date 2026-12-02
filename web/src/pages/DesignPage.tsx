@@ -18,14 +18,17 @@ import {
   useStartBuild,
   useStartSimulation,
   useV2Bom,
+  useV2Bricks,
   useV2BuildReport,
   useV2Checks,
+  useV2Engineering,
   useV2Firing,
   useV2Geometry,
   useV2Hardware,
 } from "../api";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { KilnFormEditor } from "../components/KilnFormEditor";
+import { KilnViewer3D } from "../components/KilnViewer3D";
 import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert, where } from "../components/Problems";
 import { QuickEditBar } from "../components/QuickEditBar";
@@ -34,11 +37,15 @@ import { V2ChecksView } from "../components/V2ChecksView";
 import { V2FiringChart } from "../components/V2FiringChart";
 import { V2HardwareView } from "../components/V2HardwareView";
 import { V2ReportView } from "../components/V2ReportView";
+import { V2ScheduleView } from "../components/V2ScheduleView";
 import { YamlEditor } from "../components/YamlEditor";
+import { buildSharePath, parseShareFromSearch } from "../share";
+import { useUnits } from "../units";
 import { appendSnippet, setDesignName } from "../yamlQuickEdit";
 
-type DesignOutputTab = "analysis" | "bom" | "checks" | "hardware";
+type DesignOutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
 type EditorMode = "yaml" | "form";
+type GeometryViewMode = "2d" | "3d";
 
 function slugFor(name: string, fallback: string): string {
   const slug = name
@@ -141,6 +148,7 @@ function V2FiringSection({ buildKey }: { buildKey: string }) {
 }
 
 function V2DesignView({ design }: { design: Design }) {
+  const { units } = useUnits();
   const save = useSaveVersion(design.id);
   const startBuild = useStartBuild();
   const createDesign = useCreateDesign();
@@ -148,16 +156,24 @@ function V2DesignView({ design }: { design: Design }) {
   const library = useLibrary();
   const navigate = useNavigate();
 
-  const [source, setSource] = useState(design.latest.source);
+  const initialSnapshot = parseShareFromSearch(window.location.search);
+  const [source, setSource] = useState(initialSnapshot?.source ?? design.latest.source);
   const [editorMode, setEditorMode] = useState<EditorMode>("yaml");
-  const [hasEdited, setHasEdited] = useState(false);
+  const [viewDim, setViewDim] = useState<GeometryViewMode>("2d");
+  const [hasEdited, setHasEdited] = useState(
+    Boolean(initialSnapshot && initialSnapshot.source !== design.latest.source),
+  );
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
+  const [shareNotice, setShareNotice] = useState<{ status: string; url?: string } | null>(null);
   const [rightTab, setRightTab] = useState<DesignOutputTab>("analysis");
+  const [showCourses, setShowCourses] = useState(false);
   const [ambientTempF, setAmbientTempF] = useState(40);
   const [voltageV, setVoltageV] = useState(240);
   const [phases, setPhases] = useState<1 | 3>(1);
+  const [moisturePct, setMoisturePct] = useState(3);
+  const [handoverTempC, setHandoverTempC] = useState(900);
 
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
@@ -168,7 +184,13 @@ function V2DesignView({ design }: { design: Design }) {
   const v2Report = useV2BuildReport(build.data);
   const geometry = useV2Geometry(source);
   const bom = useV2Bom(source, rightTab === "bom");
+  const bricks = useV2Bricks(source, rightTab === "bom" && showCourses);
   const checks = useV2Checks(source, rightTab === "checks");
+  const engineering = useV2Engineering(source, {
+    enabled: rightTab === "checks",
+    moisturePct,
+    handoverTempC,
+  });
   const hardware = useV2Hardware(source, {
     enabled: rightTab === "hardware",
     ambientTempF,
@@ -244,6 +266,26 @@ function V2DesignView({ design }: { design: Design }) {
     );
   };
 
+  const copyShareLink = async () => {
+    setActionError(null);
+    try {
+      const sharePath = buildSharePath(design.id, { name: design.name, source, units });
+      const url = `${window.location.origin}${sharePath}`;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          setShareNotice({ status: "Share link copied to clipboard.", url });
+          return;
+        } catch {
+          // Fall back to visible link notice when clipboard access is blocked
+        }
+      }
+      setShareNotice({ status: "Share link ready (copy manually):", url });
+    } catch (err) {
+      setActionError(err);
+    }
+  };
+
   return (
     <main className="page design">
       <header className="page-header">
@@ -277,6 +319,9 @@ function V2DesignView({ design }: { design: Design }) {
           onClick={duplicate}
         >
           {createDesign.isPending ? "Duplicating…" : "Duplicate"}
+        </button>
+        <button type="button" className="secondary" onClick={() => void copyShareLink()}>
+          Copy share link
         </button>
         <Link to="/compare" search={{ left: design.id }} className="button secondary">
           Compare
@@ -385,6 +430,12 @@ function V2DesignView({ design }: { design: Design }) {
           <ErrorAlert
             error={save.error ?? deleteDesign.error ?? createDesign.error ?? actionError}
           />
+          {shareNotice && (
+            <p className="muted share-notice" role="status">
+              {shareNotice.status}{" "}
+              {shareNotice.url && <code>{shareNotice.url}</code>}
+            </p>
+          )}
           <QuickEditBar source={source} onChange={handleSourceChange} cones={library.data?.cones} />
           <LiveCheckBanner checking={checking} result={checkResult} error={checkError} />
           {editorMode === "form" ? (
@@ -408,12 +459,37 @@ function V2DesignView({ design }: { design: Design }) {
 
         <section className="result-pane">
           <section className="geometry-panel">
-            <h2>2D Plan &amp; Cross-Section</h2>
+            <div className="geometry-header">
+              <h2>{viewDim === "2d" ? "2D Plan & Cross-Section" : "3D Interactive Model"}</h2>
+              <div className="tabs compact" role="group" aria-label="Geometry view">
+                <button
+                  type="button"
+                  aria-pressed={viewDim === "2d"}
+                  className={`tab${viewDim === "2d" ? " active" : ""}`}
+                  onClick={() => setViewDim("2d")}
+                >
+                  2D
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewDim === "3d"}
+                  className={`tab${viewDim === "3d" ? " active" : ""}`}
+                  onClick={() => setViewDim("3d")}
+                >
+                  3D
+                </button>
+              </div>
+            </div>
             {geometry.isLoading && <p className="muted">Updating 2D drawing…</p>}
             {geometry.isError && (
               <p className="muted">2D drawing unavailable: {geometry.error.message}</p>
             )}
-            {geometry.data && <KilnDrawing2D preview={geometry.data} />}
+            {geometry.data &&
+              (viewDim === "2d" ? (
+                <KilnDrawing2D preview={geometry.data} />
+              ) : (
+                <KilnViewer3D preview={geometry.data} />
+              ))}
           </section>
 
           <div className="tabs" role="tablist" aria-label="Design outputs">
@@ -452,6 +528,15 @@ function V2DesignView({ design }: { design: Design }) {
               onClick={() => setRightTab("hardware")}
             >
               Hardware &amp; Supply
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "schedule"}
+              className={`tab${rightTab === "schedule" ? " active" : ""}`}
+              onClick={() => setRightTab("schedule")}
+            >
+              Schedule &amp; Furniture
             </button>
           </div>
 
@@ -507,7 +592,16 @@ function V2DesignView({ design }: { design: Design }) {
             ) : bom.isError ? (
               <ErrorAlert error={bom.error} />
             ) : (
-              <V2BomView bom={bom.data} source={source} slug={slug} />
+              <V2BomView
+                bom={bom.data}
+                source={source}
+                slug={slug}
+                bricks={bricks.data}
+                bricksLoading={bricks.isPending}
+                bricksError={bricks.error}
+                showCourses={showCourses}
+                onToggleCourses={() => setShowCourses((v) => !v)}
+              />
             ))}
 
           {rightTab === "checks" &&
@@ -518,7 +612,17 @@ function V2DesignView({ design }: { design: Design }) {
             ) : checks.isError ? (
               <ErrorAlert error={checks.error} />
             ) : (
-              <V2ChecksView findings={checks.data.findings} />
+              <V2ChecksView
+                findings={checks.data.findings}
+                sheets={checks.data.sheets}
+                engineering={engineering.data}
+                engineeringLoading={engineering.isPending}
+                engineeringError={engineering.error}
+                moisturePct={moisturePct}
+                onMoisturePctChange={setMoisturePct}
+                handoverTempC={handoverTempC}
+                onHandoverTempCChange={setHandoverTempC}
+              />
             ))}
 
           {rightTab === "hardware" && (
@@ -535,6 +639,8 @@ function V2DesignView({ design }: { design: Design }) {
               onPhasesChange={setPhases}
             />
           )}
+
+          {rightTab === "schedule" && <V2ScheduleView source={source} />}
         </section>
       </div>
     </main>

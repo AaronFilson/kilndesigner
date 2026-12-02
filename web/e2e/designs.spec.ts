@@ -344,3 +344,47 @@ test("build from scratch wizard and Visual Form editor work on /designs/new", as
   await expect(page).toHaveURL(/\/designs\/[0-9a-f-]{36}$/);
   cleanup(designId(page));
 });
+
+test("Phase G: 2D/3D viewer, Masonry Courses, Schedule & Furniture, interactive Check Sheets, and read-only /share fork", async ({
+  page,
+  request,
+  cleanup,
+}) => {
+  const id = await saved(request, cleanup, design(`Phase G E2E ${Date.now()}`));
+  await page.goto(`/designs/${id}`);
+  await expect(page.getByRole("heading", { name: /Phase G E2E/, level: 1 })).toBeVisible();
+
+  // 2D default -> 3D -> 2D
+  await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
+  await page.getByRole("button", { name: "3D" }).click();
+  await expect(page.locator(".viewer-3d-frame")).toBeVisible();
+  await page.getByRole("button", { name: "2D" }).click();
+  await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
+
+  // Masonry Courses & Arch Taper inside BOM
+  await page.getByRole("tab", { name: "BOM & Build Plan" }).click();
+  await page.getByRole("button", { name: "Masonry Courses & Arch Taper" }).click();
+  await expect(page.getByText("BNZ Refractory Mortar Estimate")).toBeVisible();
+
+  // Engineering Checks -> Foundation Slab & Interactive Check Sheets
+  await page.getByRole("tab", { name: "Engineering Checks" }).click();
+  await expect(page.getByText("Foundation Slab")).toBeVisible();
+
+  // Schedule & Furniture tab
+  await page.getByRole("tab", { name: "Schedule & Furniture" }).click();
+  await expect(page.getByRole("heading", { name: "Schedule & Furniture Planner" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download .txt" })).toBeVisible();
+
+  // Copy share link
+  await page.getByRole("button", { name: "Copy share link" }).click();
+  await expect(page.locator(".share-notice")).toBeVisible();
+
+  // Read-only /share/$designId view + Fork to my designs
+  await page.goto(`/share/${id}`);
+  await expect(page.getByText("Shared Read-Only Snapshot")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Delete" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Fork to my designs" }).click();
+  await expect(page).toHaveURL(/\/designs\/[0-9a-f-]{36}$/);
+  cleanup(designId(page));
+});

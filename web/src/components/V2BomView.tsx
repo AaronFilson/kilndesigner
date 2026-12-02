@@ -1,13 +1,17 @@
 // Pure-KilnSpec Bill of Materials, Castable Batch Sheet, USD pricing, and blueprint/build-plan export panel.
-import { useMemo, useState } from "react";
+import { QueryClient, QueryClientContext, QueryClientProvider } from "@tanstack/react-query";
+import { useContext, useMemo, useState } from "react";
 
 import {
   downloadTextFile,
   fetchV2PlanDxf,
   fetchV2PlanHtml,
   fetchV2PlanSvg,
+  useV2Bricks,
   type V2BomResponse,
+  type V2BrickScheduleResponse,
 } from "../api";
+import { KilnCoursesView } from "./KilnCoursesView";
 import {
   buildPricedBomCsv,
   estimateBomCosts,
@@ -98,22 +102,67 @@ function formatCoursesOrRolls(item: V2BomItem): string {
   return parts.length > 0 ? parts.join(" · ") : "—";
 }
 
-/** Render a schema-2 Bill of Materials, Castable Batch Sheet, USD pricing, and plan exports. */
+function V2BomBricksQuery({ source }: { source: string }) {
+  const bricks = useV2Bricks(source, true);
+  if (bricks.isPending) {
+    return <p className="muted">Computing masonry courses &amp; arch taper schedule…</p>;
+  }
+  if (bricks.isError) {
+    return (
+      <p className="muted">
+        Masonry schedule unavailable: {bricks.error.message}
+      </p>
+    );
+  }
+  return <KilnCoursesView schedule={bricks.data} />;
+}
+
+function V2BomBricksStandalone({ source }: { source: string }) {
+  const existingClient = useContext(QueryClientContext);
+  const [fallbackClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  );
+  if (existingClient) {
+    return <V2BomBricksQuery source={source} />;
+  }
+  return (
+    <QueryClientProvider client={fallbackClient}>
+      <V2BomBricksQuery source={source} />
+    </QueryClientProvider>
+  );
+}
+
+/** Render a schema-2 Bill of Materials, Castable Batch Sheet, USD pricing, masonry courses, and plan exports. */
 export function V2BomView({
   bom,
   source,
   slug,
+  bricks,
+  bricksLoading,
+  bricksError,
+  showCourses,
+  onToggleCourses,
 }: {
   bom: V2BomResponse;
   source: string;
   slug?: string;
+  bricks?: V2BrickScheduleResponse | null;
+  bricksLoading?: boolean;
+  bricksError?: unknown;
+  showCourses?: boolean;
+  onToggleCourses?: () => void;
 }) {
   const { units } = useUnits();
   const [downloading, setDownloading] = useState<"svg" | "html" | "dxf" | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [internalShowCourses, setInternalShowCourses] = useState(false);
   const [priceOverrides, setPriceOverrides] = useState<Record<string, number>>(() =>
     loadSavedPrices(),
   );
+
+  const parentManagesBricks = onToggleCourses !== undefined;
+  const coursesVisible = showCourses ?? internalShowCourses;
+  const toggleCourses = onToggleCourses ?? (() => setInternalShowCourses((v) => !v));
 
   const fileSlug = slug || bom.id || "kiln";
 
@@ -218,6 +267,14 @@ export function V2BomView({
         <button type="button" className="secondary" onClick={() => window.print()}>
           Print
         </button>
+        <button
+          type="button"
+          className="secondary"
+          aria-expanded={coursesVisible}
+          onClick={toggleCourses}
+        >
+          {coursesVisible ? "Hide Masonry Courses" : "Masonry Courses & Arch Taper"}
+        </button>
         {bom.items.length > 0 && (
           <button type="button" className="secondary" onClick={handleResetPrices}>
             Reset Prices
@@ -229,6 +286,23 @@ export function V2BomView({
         <p className="error" role="alert">
           {downloadError}
         </p>
+      )}
+
+      {coursesVisible && (
+        <section className="courses-section">
+          {!parentManagesBricks ? (
+            <V2BomBricksStandalone source={source} />
+          ) : bricksLoading ? (
+            <p className="muted">Computing masonry courses &amp; arch taper schedule…</p>
+          ) : bricksError != null ? (
+            <p className="muted">
+              Masonry schedule unavailable:{" "}
+              {bricksError instanceof Error ? bricksError.message : String(bricksError)}
+            </p>
+          ) : bricks ? (
+            <KilnCoursesView schedule={bricks} />
+          ) : null}
+        </section>
       )}
 
       <dl className="rows">

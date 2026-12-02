@@ -7,16 +7,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
   Library,
   V2BomResponse,
+  V2BrickScheduleResponse,
   V2BuilderDraft,
   V2CheckFinding,
+  V2CheckSheet,
+  V2EngineeringResponse,
   V2HardwareResponse,
+  V2SchedulePreset,
+  V2ScheduleResponse,
 } from "@kilndesigner/api-client";
 import type { V2Report } from "../api";
 import type { V2GeometryPreview } from "../geometryTypes";
 import { UnitsProvider } from "../units";
 import { AppearanceMenu } from "./AppearanceMenu";
+import { KilnCoursesView } from "./KilnCoursesView";
 import { KilnDrawing2D } from "./KilnDrawing2D";
 import { KilnFormEditor } from "./KilnFormEditor";
+import { KilnViewer3D } from "./KilnViewer3D";
 import { KilnWizard } from "./KilnWizard";
 import { LibraryDrawer } from "./LibraryDrawer";
 import { extent, LineChart, linePath, ticks } from "./LineChart";
@@ -27,6 +34,8 @@ import { V2ChecksView } from "./V2ChecksView";
 import { V2FiringChart } from "./V2FiringChart";
 import { V2HardwareView } from "./V2HardwareView";
 import { V2ReportView } from "./V2ReportView";
+import { V2ScheduleView } from "./V2ScheduleView";
+import { V2SheetChecksView } from "./V2SheetChecksView";
 
 const server = vi.hoisted(() => {
   class PageRequest extends Request {
@@ -1768,5 +1777,745 @@ describe("V2HardwareView", () => {
     expect(rowValue("Manifold pressure")).toBe("—");
     expect(rowValue("100 lb cylinders")).toBe("—");
     expect(rowValue("ASME tank (1/3-full)")).toBe("—");
+  });
+});
+
+function makeMockWebGLContext(opts: { shaderOk?: boolean; linkOk?: boolean } = {}) {
+  const shaderOk = opts.shaderOk ?? true;
+  const linkOk = opts.linkOk ?? true;
+  return {
+    VERTEX_SHADER: 0x8b31,
+    FRAGMENT_SHADER: 0x8b30,
+    COMPILE_STATUS: 0x8b81,
+    LINK_STATUS: 0x8b82,
+    ARRAY_BUFFER: 0x8892,
+    STATIC_DRAW: 0x88e4,
+    FLOAT: 0x1406,
+    DEPTH_TEST: 0x0b71,
+    COLOR_BUFFER_BIT: 0x4000,
+    DEPTH_BUFFER_BIT: 0x0100,
+    TRIANGLES: 0x0004,
+    LINES: 0x0001,
+    createShader: vi.fn(() => ({})),
+    shaderSource: vi.fn(),
+    compileShader: vi.fn(),
+    getShaderParameter: vi.fn(() => shaderOk),
+    deleteShader: vi.fn(),
+    createProgram: vi.fn(() => ({})),
+    attachShader: vi.fn(),
+    linkProgram: vi.fn(),
+    getProgramParameter: vi.fn(() => linkOk),
+    deleteProgram: vi.fn(),
+    useProgram: vi.fn(),
+    getAttribLocation: vi.fn(() => 0),
+    createBuffer: vi.fn(() => ({})),
+    bindBuffer: vi.fn(),
+    bufferData: vi.fn(),
+    enableVertexAttribArray: vi.fn(),
+    vertexAttribPointer: vi.fn(),
+    deleteBuffer: vi.fn(),
+    getUniformLocation: vi.fn(() => ({})),
+    uniformMatrix4fv: vi.fn(),
+    uniform3fv: vi.fn(),
+    viewport: vi.fn(),
+    enable: vi.fn(),
+    clearColor: vi.fn(),
+    clear: vi.fn(),
+    drawArrays: vi.fn(),
+  } as unknown as WebGLRenderingContext;
+}
+
+const samplePreview3D: V2GeometryPreview = {
+  id: "kiln-3d",
+  name: "Test 3D Kiln",
+  units: "m",
+  plan_bounds: { min_x: 0, max_x: 1, min_y: -0.5, max_y: 0.5 },
+  section_bounds: { min_x: 0, max_x: 1, min_z: 0, max_z: 1.2 },
+  chambers: [
+    {
+      name: "chamber",
+      plan: "rectangle",
+      x_min: 0,
+      x_max: 0.9,
+      y_min: -0.45,
+      y_max: 0.45,
+      z_floor: 0,
+      z_top: 0.8,
+      width_m: 0.9,
+      length_m: 0.9,
+      diameter_m: null,
+      sides: null,
+      polygon: [],
+      wall_layers: [{ material: "ifb-k23", role: "hot-face", thickness_m: 0.114 }],
+    },
+  ],
+  roofs: [
+    {
+      name: "arch",
+      form: "vault",
+      profile: "circular-segment",
+      over: ["chamber"],
+      span_m: 0.9,
+      rise_m: 0.2,
+      z_springing: 0.8,
+      z_crown: 1.0,
+      thickness_m: 0.114,
+      intrados: [
+        [0, 0.8],
+        [0.45, 1.0],
+        [0.9, 0.8],
+      ],
+      extrados: [
+        [0, 0.914],
+        [0.45, 1.114],
+        [0.9, 0.914],
+      ],
+      layers: [{ material: "ifb-k23", role: "arch", thickness_m: 0.114 }],
+    },
+  ],
+  fireboxes: [],
+  bag_walls: [],
+  chimneys: [],
+  dimensions: [],
+  missing: [],
+};
+
+describe("KilnViewer3D", () => {
+  it("renders SVG 3D fallback when WebGL is unavailable and supports orbit, zoom, cutaway, wireframe, explode, and reset", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+
+    const { rerender } = render(<KilnViewer3D preview={samplePreview3D} />);
+    expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
+    const viewport = document.querySelector(".viewer-3d-viewport") as HTMLElement;
+    expect(viewport.querySelectorAll("svg polygon").length).toBeGreaterThan(10);
+
+    // Drag orbit + wheel + zoom buttons
+    fireEvent.pointerDown(viewport, { clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(viewport, { clientX: 130, clientY: 85, pointerId: 1 });
+    fireEvent.pointerUp(viewport, { pointerId: 1 });
+    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth 17°");
+
+    fireEvent.wheel(viewport, { deltaY: -100 });
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+
+    // Cutaway slider, wireframe, explode layers, reset
+    fireEvent.change(screen.getByLabelText("Cutaway z-fraction"), { target: { value: "0.5" } });
+    expect(screen.getByText("50%")).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText("Wireframe"));
+    const firstPoly = viewport.querySelector("svg polygon");
+    expect(firstPoly?.getAttribute("fill")).toBe("none");
+
+    fireEvent.click(screen.getByLabelText("Explode layers"));
+    fireEvent.click(screen.getByRole("button", { name: "Reset camera" }));
+    expect(screen.getByText("100%")).toBeTruthy();
+    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth 35°");
+
+    // Empty geometry fallback
+    rerender(
+      <KilnViewer3D
+        compact
+        preview={{
+          ...samplePreview3D,
+          chambers: [],
+          roofs: [],
+        }}
+      />,
+    );
+    expect(document.querySelector(".viewer-3d-frame.compact")).toBeTruthy();
+    expect(screen.getByText("No 3D chamber or roof geometry available to render.")).toBeTruthy();
+  });
+
+  it("renders native WebGL 3D when supported, draws wireframe LINES, toggles to SVG 3D, and falls back on shader/link errors", () => {
+    const gl = makeMockWebGLContext();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => gl as never);
+
+    render(<KilnViewer3D preview={samplePreview3D} />);
+    expect(screen.getByText("WebGL 3D")).toBeTruthy();
+    expect(document.querySelector("canvas")).toBeTruthy();
+    expect(gl.drawArrays).toHaveBeenCalledWith(gl.TRIANGLES, 0, expect.any(Number));
+
+    // Toggle wireframe in WebGL mode (LINES)
+    fireEvent.click(screen.getByLabelText("Wireframe"));
+    expect(gl.drawArrays).toHaveBeenCalledWith(gl.LINES, 0, expect.any(Number));
+
+    // Toggle manually to SVG 3D and back to WebGL 3D
+    fireEvent.click(screen.getByRole("button", { name: "Use SVG 3D" }));
+    expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Use WebGL 3D" }));
+    expect(screen.getByText("WebGL 3D")).toBeTruthy();
+
+    // Fallback when shader compilation fails
+    cleanup();
+    const badShaderGl = makeMockWebGLContext({ shaderOk: false });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+      () => badShaderGl as never,
+    );
+    render(<KilnViewer3D preview={samplePreview3D} />);
+    expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
+
+    // Fallback when program linking fails
+    cleanup();
+    const badLinkGl = makeMockWebGLContext({ linkOk: false });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+      () => badLinkGl as never,
+    );
+    render(<KilnViewer3D preview={samplePreview3D} />);
+    expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
+
+    // Fallback when createProgram returns null or getContext throws
+    cleanup();
+    const nullProgramGl = makeMockWebGLContext();
+    (nullProgramGl.createProgram as ReturnType<typeof vi.fn>).mockReturnValue(null);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+      () => nullProgramGl as never,
+    );
+    render(<KilnViewer3D preview={samplePreview3D} />);
+    expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
+
+    cleanup();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => {
+      throw new Error("WebGL blocked");
+    });
+    render(<KilnViewer3D preview={samplePreview3D} />);
+    expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
+  });
+});
+
+describe("KilnCoursesView and V2BomView masonry courses", () => {
+  const sampleBrickSchedule: V2BrickScheduleResponse = {
+    id: "arch-kiln",
+    name: "Olsen Sprung Arch",
+    arches: [
+      {
+        name: "main-arch",
+        profile: "circular-segment",
+        span_m: 0.914,
+        rise_m: 0.229,
+        thickness_m: 0.114,
+        inside_radius_m: 0.57,
+        central_angle_deg: 106.2,
+        skewback_angle_deg: 36.9,
+        arch_length_m: 1.05,
+        bricks_per_ring: { "#1 Arch": 12, Straight: 4 },
+        total_per_ring: 16,
+        ring_count: 8,
+        total_bricks: 128,
+        source_table: "HWI / UR-28",
+      },
+    ],
+    rings: [
+      {
+        name: "round-wall",
+        inside_diameter_m: 0.71,
+        thickness_m: 0.114,
+        counts_per_course: { "#2 Wedge": 10, Straight: 2 },
+        total_per_course: 12,
+        courses: 9,
+        total_bricks: 108,
+        source_table: "HWI Ring Table",
+      },
+    ],
+    courses: [
+      {
+        part: "chamber.left_wall",
+        width_or_circumference_m: 1.14,
+        height_m: 0.91,
+        brick_length_m: 0.2286,
+        course_height_m: 0.0635,
+        courses: 14,
+        bricks_per_course: 5,
+        bond: "running",
+        total_bricks: 70,
+      },
+    ],
+    mortar: {
+      brick_count: 306,
+      mortar_kg_lo: 55,
+      mortar_kg_hi: 72,
+      bags_25kg_lo: 3,
+      bags_25kg_hi: 3,
+      reference: "BNZ Insulating Firebrick Mortar Guide",
+    },
+    notes: ["Dry-fit skewbacks before setting arch centering form."],
+  };
+
+  it("renders arch taper table, cylindrical rings, running-bond SVGs, mortar estimate, and empty fallback", () => {
+    localStorage.setItem("kilndesigner.units", "metric");
+    const { rerender } = render(
+      <UnitsProvider>
+        <KilnCoursesView schedule={sampleBrickSchedule} />
+      </UnitsProvider>,
+    );
+
+    expect(screen.getByText("Arch Taper Brick Schedule")).toBeTruthy();
+    expect(screen.getByText("HWI / UR-28")).toBeTruthy();
+    expect(screen.getByText("36.9°")).toBeTruthy();
+    expect(screen.getByText("12 × #1 Arch, 4 × Straight")).toBeTruthy();
+    expect(screen.getByText("Cylindrical Ring Brick Schedule")).toBeTruthy();
+    expect(screen.getByText("HWI Ring Table")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Running bond course diagram for chamber.left_wall" })).toBeTruthy();
+    expect(rowValue("Dry mortar")).toBe("55 kg – 72 kg");
+    expect(rowValue("25 kg bags")).toBe("3–3 bags");
+    expect(screen.getByText("BNZ Insulating Firebrick Mortar Guide")).toBeTruthy();
+    expect(screen.getByText("Dry-fit skewbacks before setting arch centering form.")).toBeTruthy();
+
+    // Empty schedule state
+    rerender(
+      <UnitsProvider>
+        <KilnCoursesView
+          schedule={{
+            id: "empty",
+            name: "Empty",
+            arches: [],
+            rings: [],
+            courses: [],
+            mortar: {
+              brick_count: 0,
+              mortar_kg_lo: 0,
+              mortar_kg_hi: 0,
+              bags_25kg_lo: 0,
+              bags_25kg_hi: 0,
+              reference: "",
+            },
+            notes: [],
+          }}
+        />
+      </UnitsProvider>,
+    );
+    expect(
+      screen.getByText("No vaulted arches, cylindrical rings, or brick wall courses defined."),
+    ).toBeTruthy();
+  });
+
+  it("toggles Masonry Courses & Arch Taper inside standalone V2BomView and handles errors", async () => {
+    server.routes.set("POST /api/v2/bricks", () => json(sampleBrickSchedule));
+    render(
+      <UnitsProvider>
+        <V2BomView
+          bom={{
+            id: "k1",
+            name: "Kiln 1",
+            items: [],
+            totals_by_material: [],
+            castables: [],
+            total_bricks: 0,
+            total_bricks_with_waste: 0,
+            total_mass_kg: 0,
+            total_volume_m3: 0,
+            steps: [],
+            missing: [],
+          }}
+          source="schema: 2\n"
+        />
+      </UnitsProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Masonry Courses & Arch Taper" }));
+    expect(await screen.findByText("Arch Taper Brick Schedule")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Hide Masonry Courses" }));
+    expect(screen.queryByText("Arch Taper Brick Schedule")).toBeNull();
+
+    // Error state in standalone query
+    server.routes.set("POST /api/v2/bricks", () => json({ detail: "Bricks error" }, 500));
+    fireEvent.click(screen.getByRole("button", { name: "Masonry Courses & Arch Taper" }));
+    expect(await screen.findByText(/Masonry schedule unavailable: Bricks error/)).toBeTruthy();
+  });
+});
+
+describe("V2ScheduleView", () => {
+  const presets: V2SchedulePreset[] = [
+    {
+      id: "cone_10_reduction",
+      name: "Cone 10 Reduction Glaze",
+      segments: [
+        {
+          label: "Water smoking",
+          target_temp_c: 200,
+          rate_c_per_hr: 60,
+          hold_hr: 0.5,
+          segment_type: "ramp",
+        },
+        {
+          label: "Top soak",
+          target_temp_c: 1305,
+          rate_c_per_hr: 100,
+          hold_hr: 0.5,
+          segment_type: "ramp",
+        },
+      ],
+    },
+    {
+      id: "bisque_06",
+      name: "Cone 06 Bisque",
+      segments: [
+        {
+          label: "Bisque ramp",
+          target_temp_c: 1000,
+          rate_c_per_hr: 80,
+          hold_hr: 0.25,
+          segment_type: "ramp",
+        },
+      ],
+    },
+  ];
+
+  const scheduleResponse: V2ScheduleResponse = {
+    schedule: {
+      name: "Cone 10 Reduction Glaze",
+      peak_temp_c: 1305,
+      total_duration_hr: 15.2,
+      estimated_cone: "Cone 10",
+      points: [
+        { time_hr: 0, temp_c: 20, segment_index: 0 },
+        { time_hr: 3.5, temp_c: 200, segment_index: 0 },
+        { time_hr: 15.2, temp_c: 1305, segment_index: 1 },
+      ],
+      controller_program: "SEG 1: 60 C/HR -> 200 C (HOLD 0.5 HR)\nSEG 2: 100 C/HR -> 1305 C",
+      notes: ["Reduce at 1000 °C for 45 minutes."],
+    },
+    furniture: {
+      shelves_per_layer: 2,
+      shelf_layers: 3,
+      total_shelves: 6,
+      post_count: 12,
+      shelf_width_m: 0.4,
+      shelf_depth_m: 0.35,
+      stacking_volume_m3: 0.24,
+      furniture_mass_kg: 32,
+      ware_mass_kg: 76.8,
+      total_thermal_load_kg: 108.8,
+      notes: ["Allow 25 mm clearance from hot face."],
+    },
+  };
+
+  it("loads presets, edits segments, plots curve, summarizes furniture, and copies/downloads controller program", async () => {
+    localStorage.setItem("kilndesigner.units", "metric");
+    server.routes.set("GET /api/v2/schedules/presets", () => json(presets));
+    server.routes.set("POST /api/v2/schedule", () => json(scheduleResponse));
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:sched");
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <UnitsProvider>
+          <V2ScheduleView source="schema: 2\nname: Demo\n" />
+        </UnitsProvider>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText("Kiln Furniture & Stacking Layout")).toBeTruthy();
+    expect(screen.getByText("15.2 hr")).toBeTruthy();
+    expect(document.querySelector(".schedule-summary .pill")?.textContent).toBe("Cone 10");
+    expect(screen.getByRole("img", { name: /Firing curve/ })).toBeTruthy();
+    expect(rowValue("Total shelves")).toBe("6");
+    expect(rowValue("Posts required")).toBe("12");
+    expect(screen.getByText("Reduce at 1000 °C for 45 minutes.")).toBeTruthy();
+
+    // Edit segments, add & remove segment, switch preset, adjust furniture inputs
+    fireEvent.change(screen.getByLabelText("Segment 1 label"), { target: { value: "Preheat" } });
+    fireEvent.change(screen.getByLabelText("Segment 1 type"), { target: { value: "hold" } });
+    fireEvent.change(screen.getByLabelText("Segment 1 target °C"), { target: { value: "220" } });
+    fireEvent.change(screen.getByLabelText("Segment 1 rate °C/hr"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Segment 1 hold hr"), { target: { value: "1.0" } });
+    fireEvent.change(screen.getByLabelText("Schedule name"), { target: { value: "My Schedule" } });
+    fireEvent.change(screen.getByLabelText("Ambient temperature (°C)"), { target: { value: "25" } });
+    fireEvent.change(screen.getByLabelText("Shelf clearance (m)"), { target: { value: "0.25" } });
+    fireEvent.change(screen.getByLabelText("Ware density (kg/m³)"), { target: { value: "350" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Add segment" }));
+    expect(screen.getByLabelText("Segment 3 label")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove segment 3" }));
+    expect(screen.queryByLabelText("Segment 3 label")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Schedule preset"), { target: { value: "bisque_06" } });
+    fireEvent.click(screen.getByRole("button", { name: "Re-evaluate" }));
+
+    // Copy & download controller program
+    fireEvent.click(screen.getByRole("button", { name: "Copy program" }));
+    expect(await screen.findByText("Controller program copied to clipboard.")).toBeTruthy();
+    expect(writeText).toHaveBeenCalledWith(scheduleResponse.schedule.controller_program);
+
+    // Clipboard rejection fallback
+    writeText.mockRejectedValueOnce(new Error("denied"));
+    fireEvent.click(screen.getByRole("button", { name: "Copy program" }));
+    expect(
+      await screen.findByText("Could not access clipboard — copy from the program preview below."),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Download .txt" }));
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(revokeUrl).toHaveBeenCalledWith("blob:sched");
+
+    // Error state on evaluate
+    server.routes.set("POST /api/v2/schedule", () => json({ detail: "Bad schedule" }, 422));
+    fireEvent.click(screen.getByRole("button", { name: "Re-evaluate" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Bad schedule");
+
+    // Toggle Auto-evaluate off, imperial units, and clipboard-unavailable fallback
+    cleanup();
+    localStorage.setItem("kilndesigner.units", "imperial");
+    Object.defineProperty(navigator, "clipboard", {
+      value: undefined,
+      configurable: true,
+    });
+    server.routes.set("POST /api/v2/schedule", () => json(scheduleResponse));
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <UnitsProvider>
+          <V2ScheduleView source="" />
+        </UnitsProvider>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole("button", { name: "Copy program" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Copy program" }));
+    expect(
+      await screen.findByText("Clipboard unavailable — copy from the program preview below."),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Auto-evaluate"));
+    expect((screen.getByLabelText("Auto-evaluate") as HTMLInputElement).checked).toBe(false);
+  });
+});
+
+describe("V2SheetChecksView", () => {
+  const sampleSheet: V2CheckSheet = {
+    id: "arch-thrust",
+    title: "Arch Horizontal Thrust",
+    label: "Wall stability check",
+    reference: "Olsen Kiln Book p. 42",
+    cells: [
+      {
+        symbol: "t_w",
+        meaning: "Wall thickness",
+        value: 0.114,
+        text: null,
+        unit: "m",
+        label: "m",
+        scale: 1,
+        offset: 0,
+        expr: null,
+        formula: null,
+        source: "kiln.wall",
+      },
+      {
+        symbol: "cap",
+        meaning: "Sliding capacity",
+        value: null,
+        text: null,
+        unit: "N/m",
+        label: "N/m",
+        scale: 1,
+        offset: 0,
+        expr: "t_w * 20000",
+        formula: "t_w × 20,000",
+        source: "masonry friction",
+      },
+      {
+        symbol: "H",
+        meaning: "Arch thrust",
+        value: 1500,
+        text: null,
+        unit: "N/m",
+        label: "N/m",
+        scale: 1,
+        offset: 0,
+        expr: null,
+        formula: null,
+        source: "catenary statics",
+      },
+    ],
+    requirements: [
+      {
+        left: "H",
+        op: "<=",
+        right: "cap",
+        level: "error",
+        holds: true,
+        margin: "H = 1,500 N/m, 65.8 % of cap = 2,280 N/m",
+      },
+    ],
+    rule: null,
+    rule_holds: true,
+    rule_level: "error",
+    lever: { symbol: "t_w", lo: 0.05, hi: 0.4, step: null },
+    status: "pass",
+    solve: null,
+  };
+
+  const sampleEngineering: V2EngineeringResponse = {
+    id: "eng-kiln",
+    name: "Hybrid Engineering Kiln",
+    foundation: {
+      id: "eng-kiln",
+      name: "Hybrid Engineering Kiln",
+      floor_below: "concrete-slab",
+      is_concrete_slab: true,
+      footprint_m2: 1.8,
+      estimated_dead_load_kg: 1450,
+      bearing_pressure_kpa: 7.9,
+      underside_temp_c: 145,
+      concrete_cp_j_kg_k: 950,
+      moisture_pct: 3.0,
+      air_gap_recommended: true,
+      spalling_risk: "caution",
+      missing: [],
+      notes: ["Provide 25 mm ventilated air gap under concrete slab."],
+    },
+    door_headers: {
+      id: "eng-kiln",
+      name: "Hybrid Engineering Kiln",
+      doors: [
+        {
+          name: "main-door",
+          host: "chamber",
+          face: "front",
+          shape: "rect",
+          clear_span_m: 0.65,
+          bearing_m: 0.1,
+          effective_span_m: 0.75,
+          wall_thickness_m: 0.23,
+          wall_above_m: 0.45,
+          arching_applies: true,
+          load_model: "arching_triangle",
+          total_load_n: 820,
+          max_moment_nm: 154,
+          required_sx_in3: 0.42,
+          recommended_section: "L3x3x1/4",
+          notes: [],
+        },
+      ],
+      missing: [],
+      notes: ["Verify lintel bearing length >= 100 mm."],
+    },
+    hybrid: {
+      id: "eng-kiln",
+      name: "Hybrid Engineering Kiln",
+      alloy_id: "kanthal-a1",
+      alloy_name: "Kanthal A-1",
+      endothermic_limit_c: 1050,
+      handover_temp_c: 900,
+      electric_kw: 8.5,
+      burner_btu_hr: 60000,
+      burner_kw: 17.6,
+      total_peak_input_kw: 26.1,
+      electric_peak_share: 0.326,
+      late_available_heat_fraction: 0.48,
+      late_burner_delivered_kw: 8.4,
+      late_electric_share: 0.503,
+      target_temp_c: 1280,
+      fuel_kinds: ["propane"],
+      missing: [],
+      notes: ["Switch to gas burners above 900 °C."],
+    },
+    check_sheets: [sampleSheet],
+  };
+
+  it("evaluates check sheets live with input overrides, reset button, and renders foundation/door/hybrid cards cleanly", () => {
+    const onMoisture = vi.fn();
+    const onHandover = vi.fn();
+
+    const { container } = render(
+      <UnitsProvider>
+        <V2ChecksView
+          findings={[]}
+          sheets={[sampleSheet]}
+          engineering={sampleEngineering}
+          moisturePct={3}
+          onMoisturePctChange={onMoisture}
+          handoverTempC={900}
+          onHandoverTempCChange={onHandover}
+        />
+      </UnitsProvider>,
+    );
+
+    // No-flags invariant check: zero .error / .warning / .problems / .level / role="alert"
+    expect(container.querySelector(".error")).toBeNull();
+    expect(container.querySelector(".warning")).toBeNull();
+    expect(container.querySelector(".problems")).toBeNull();
+    expect(container.querySelector(".level")).toBeNull();
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+
+    expect(screen.getByText("Foundation Slab")).toBeTruthy();
+    expect(screen.getByText("Spalling risk: Caution")).toBeTruthy();
+    expect(screen.getByText("L3x3x1/4")).toBeTruthy();
+    expect(screen.getByText(/Hybrid Firing Handover — Kanthal A-1/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Concrete moisture (%)"), { target: { value: "5" } });
+    expect(onMoisture).toHaveBeenCalledWith(5);
+    fireEvent.change(screen.getByLabelText("Hybrid handover temp (°C)"), {
+      target: { value: "950" },
+    });
+    expect(onHandover).toHaveBeenCalledWith(950);
+
+    // Live check sheet override: reduce t_w from 0.114 m to 0.05 m -> status changes from Pass to Error
+    expect(document.querySelector(".sheet-badge-pass")?.textContent).toBe("Pass");
+    const input = screen.getByLabelText("Arch Horizontal Thrust t_w") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "0.05" } });
+    expect(document.querySelector(".sheet-badge-error")?.textContent).toBe("Error");
+    expect(screen.getByText(/Passes when t_w ≥/)).toBeTruthy();
+
+    // Clearing input reverts cell override back to design value
+    fireEvent.change(input, { target: { value: "" } });
+    expect(document.querySelector(".sheet-badge-pass")?.textContent).toBe("Pass");
+
+    // Re-apply override and use Reset to Design Values button
+    fireEvent.change(input, { target: { value: "0.05" } });
+    expect(document.querySelector(".sheet-badge-error")?.textContent).toBe("Error");
+    fireEvent.click(screen.getByRole("button", { name: "Reset to Design Values" }));
+    expect(document.querySelector(".sheet-badge-pass")?.textContent).toBe("Pass");
+  });
+
+  it("handles loading, error, empty doors, and malformed sheet expressions gracefully", () => {
+    const brokenSheet: V2CheckSheet = {
+      ...sampleSheet,
+      id: "broken-sheet",
+      title: "Broken Formula Sheet",
+      cells: [
+        {
+          symbol: "x",
+          meaning: "Broken",
+          value: null,
+          text: null,
+          unit: "",
+          label: "",
+          scale: 1,
+          offset: 0,
+          expr: "unknown_func(1)",
+          formula: null,
+          source: null,
+        },
+      ],
+      requirements: [],
+    };
+    const { container } = render(
+      <UnitsProvider>
+        <V2SheetChecksView
+          sheets={[brokenSheet]}
+          engineeringLoading
+          engineeringError={new Error("Eng offline")}
+          engineering={{
+            ...sampleEngineering,
+            door_headers: { ...sampleEngineering.door_headers, doors: [], notes: [] },
+            hybrid: null,
+            check_sheets: [],
+          }}
+        />
+      </UnitsProvider>,
+    );
+    expect(screen.getByText("Loading foundation, door header & interactive check sheets…")).toBeTruthy();
+    expect(screen.getByText("Extended engineering sheets unavailable: Eng offline")).toBeTruthy();
+    expect(screen.getByText("No door openings defined.")).toBeTruthy();
+    expect(screen.getByText(/Sheet evaluation unavailable:/)).toBeTruthy();
+    expect(container.querySelector('[role="alert"]')).toBeNull();
   });
 });

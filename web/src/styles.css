@@ -1708,3 +1708,238 @@ button.danger {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Phase G: 3D viewer, masonry courses, firing schedule, interactive check sheets, and share view */
+.geometry-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.geometry-header h2 {
+  margin: 0;
+}
+
+.viewer-3d-frame {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.viewer-3d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+}
+
+.viewer-3d-viewport {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.viewer-3d-viewport:active {
+  cursor: grabbing;
+}
+
+.viewer-3d-viewport canvas,
+.viewer-3d-viewport svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.viewer-3d-meta {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+.courses-panel,
+.schedule-panel {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.course-strip {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.course-strip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.course-strip p {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+.course-strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-table th,
+.schedule-table td {
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.schedule-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+  background: var(--bg);
+}
+
+.schedule-table input,
+.schedule-table select {
+  width: 100%;
+  min-width: 4.5rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.schedule-table .number input {
+  text-align: right;
+}
+
+.controller-program {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.85em;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.sheet-checks-section,
+.engineering-cards,
+.sheet-cards {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.sheet-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.sheet-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.5rem 1rem;
+}
+
+.sheet-card-head h4 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.sheet-cell-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.sheet-cell-input input {
+  width: 6.5rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-lever {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  padding: 0.35rem 0.55rem;
+  border-radius: 5px;
+}
+
+.sheet-badge-pass {
+  border-color: var(--info);
+}
+
+.sheet-badge-warning,
+.sheet-req-warning {
+  border-color: var(--warning);
+}
+
+.sheet-badge-error,
+.sheet-req-error {
+  border-color: var(--error);
+}
+
+.share-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--accent);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.share-notice {
+  margin: 0.35rem 0 0.6rem;
+  font-size: 0.88em;
+  word-break: break-all;
+}
