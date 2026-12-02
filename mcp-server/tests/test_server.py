@@ -60,6 +60,8 @@ def test_lists_the_tools_all_read_only() -> None:
         "list_design2_catalog",
         "geometry_design2",
         "bom_design2",
+        "hardware_design2",
+        "dxf_design2",
         "checks_design2",
         "compare_design2",
     }
@@ -76,6 +78,8 @@ def test_lists_the_tools_all_read_only() -> None:
         "list_design2_catalog",
         "geometry_design2",
         "bom_design2",
+        "hardware_design2",
+        "dxf_design2",
         "checks_design2",
         "compare_design2",
     ):
@@ -511,3 +515,135 @@ parts:
     assert cmp_min["heat_deltas"] == {}
     assert call("compare_design2", {"left_yaml": "bad: [", "right_yaml": fast})[0]
     assert call("compare_design2", {"left_yaml": fast, "right_yaml": "bad: ["})[0]
+
+
+def test_hardware_and_dxf_design2() -> None:
+    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    round_el = (EXAMPLES / "design2" / "example-round-electric.yaml").read_text(encoding="utf-8")
+    gas = (EXAMPLES / "design2" / "example-gas-crossdraft.yaml").read_text(encoding="utf-8")
+
+    # hardware_design2: electric, gas, wood, custom supply parameters, and validation errors
+    hw_el = ok("hardware_design2", {"source": round_el})
+    assert hw_el["id"] == "round electric, 12 sides of 3 in brick"
+    assert hw_el["firing_kind"] == "electric"
+    assert hw_el["steel"] is None
+    assert hw_el["electric"]["breaker_amps"] > 0
+    assert hw_el["gas"] is None
+
+    banded_round = """\
+schema: 2
+name: Banded round dome kiln
+mode: user
+frame:
+  origin: axis bottom centre
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor}
+  front: door
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: circle
+    diameter: 30 in
+    x_centre: origin
+    y_centre: origin
+    z_top: {from: floor, by: 27 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+  roof:
+    kind: roof
+    over: [chamber]
+    form: dome
+    rise: 6 in
+  bands:
+    kind: restraint
+    holds: [chamber]
+    by: iron-bands
+"""
+    hw_banded = ok("hardware_design2", {"source": banded_round})
+    assert hw_banded["steel"]["restraint_kind"] == "circular_bands"
+    assert hw_banded["steel"]["bands"]["count"] > 0
+
+    custom_el = """\
+schema: 2
+name: Custom 3-phase box
+mode: user
+frame:
+  origin: front bottom centre
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: loading end
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: rectangle
+    length: 24 in
+    width: 24 in
+    x_from: origin
+    y_centre: origin
+    z_top: {from: floor, by: 24 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+  elements:
+    kind: elements
+    in:
+      - {part: chamber, face: left}
+      - {part: chamber, face: right}
+    power: 12000 W
+    alloy: kanthal-a1
+"""
+    hw_3p = ok(
+        "hardware_design2",
+        {"source": custom_el, "voltage_v": 208.0, "phases": 3},
+    )
+    assert hw_3p["electric"]["voltage_v"] == pytest.approx(208.0)
+    assert hw_3p["electric"]["phases"] == 3
+
+    hw_gas_cold = ok("hardware_design2", {"source": gas, "ambient_temp_f": 0.0})
+    hw_gas_warm = ok("hardware_design2", {"source": gas, "ambient_temp_f": 80.0})
+    assert hw_gas_cold["firing_kind"] == "gas"
+    assert hw_gas_cold["steel"]["buckstay_section"] is not None
+    assert hw_gas_cold["gas"]["ambient_temp_f"] == pytest.approx(0.0)
+    assert hw_gas_cold["gas"]["cylinders_100lb"] >= hw_gas_warm["gas"]["cylinders_100lb"]
+
+    hw_wood = ok("hardware_design2", {"source": fast})
+    assert hw_wood["firing_kind"] == "wood"
+    assert hw_wood["steel"] is not None
+    assert hw_wood["electric"] is None
+    assert hw_wood["gas"] is None
+
+    # hardware_design2 error paths
+    assert call("hardware_design2", {"source": "name: [unclosed"})[0]
+    assert call("hardware_design2", {"source": "schema: 2\nname: x\n"})[0]
+    assert call("hardware_design2", {"source": fast, "voltage_v": 0.0})[0]
+    assert call("hardware_design2", {"source": fast, "voltage_v": -10.0})[0]
+    assert call("hardware_design2", {"source": fast, "phases": 2})[0]
+    hardware_fn: Any = server.__dict__["hardware_design2"]
+    with pytest.raises(ToolError, match="ambient_temp_f"):
+        hardware_fn(fast, ambient_temp_f=float("nan"))
+    with pytest.raises(ToolError, match="voltage_v"):
+        hardware_fn(fast, voltage_v=float("inf"))
+
+    # dxf_design2: metric default, imperial, invalid YAML, and invalid units
+    dxf_metric = ok("dxf_design2", {"source": fast})
+    assert dxf_metric["id"] == "fast-fire"
+    assert dxf_metric["units"] == "metric"
+    assert "$ACADVER\n  1\nAC1009" in dxf_metric["dxf"]
+    assert "$LUNITS\n 70\n2" in dxf_metric["dxf"]
+    assert "EOF" in dxf_metric["dxf"]
+
+    dxf_imp = ok("dxf_design2", {"source": fast, "units": "imperial"})
+    assert dxf_imp["units"] == "imperial"
+    assert "$LUNITS\n 70\n4" in dxf_imp["dxf"]
+
+    assert call("dxf_design2", {"source": "name: [unclosed"})[0]
+    assert call("dxf_design2", {"source": "schema: 2\nname: x\n"})[0]
+    assert call("dxf_design2", {"source": fast, "units": "cubits"})[0]
+    dxf_fn: Any = server.__dict__["dxf_design2"]
+    with pytest.raises(ToolError, match="units"):
+        dxf_fn(fast, units="cubits")

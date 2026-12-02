@@ -15,6 +15,8 @@ EXAMPLES = Path(__file__).parents[2] / "examples"
 DESIGN2 = EXAMPLES / "design2"
 FAST_FIRE = DESIGN2 / "fast-fire.yaml"
 OLSEN_24 = DESIGN2 / "olsen-kit-24.yaml"
+ROUND_ELECTRIC = DESIGN2 / "example-round-electric.yaml"
+GAS_CROSSDRAFT = DESIGN2 / "example-gas-crossdraft.yaml"
 
 FIREABLE_DESIGN2 = """\
 schema: 2
@@ -711,3 +713,250 @@ def test_v2_compare_text_and_json(tmp_path: Path) -> None:
     min_cmp = runner.invoke(app, ["v2-compare", str(minimal), str(minimal)])
     assert min_cmp.exit_code == 0, min_cmp.output
     assert "Heat metrics: none" in min_cmp.output
+
+
+def test_v2_hardware_electric_gas_wood_and_options(tmp_path: Path) -> None:
+    # Electric round kiln (flat lid, no bands) covers NEC electric sizing & no steel restraint
+    round_text = runner.invoke(app, ["v2-hardware", str(ROUND_ELECTRIC)])
+    assert round_text.exit_code == 0, round_text.output
+    assert "Hardware & Supply Sizing" in round_text.output
+    assert "Steel Restraint: none required" in round_text.output
+    assert "Electric Element / NEC Supply" in round_text.output
+    assert "NEC supply:" in round_text.output
+    assert "Gas Burner / Propane Tank Supply: none" in round_text.output
+
+    # Round kiln with iron-bands restraint covers circular steel bands output
+    banded_round = tmp_path / "banded_round.yaml"
+    banded_round.write_text(
+        """\
+schema: 2
+name: Banded round dome kiln
+mode: user
+frame:
+  origin: axis bottom centre
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor}
+  front: door
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: circle
+    diameter: 30 in
+    x_centre: origin
+    y_centre: origin
+    z_top: {from: floor, by: 27 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+  roof:
+    kind: roof
+    over: [chamber]
+    form: dome
+    rise: 6 in
+  bands:
+    kind: restraint
+    holds: [chamber]
+    by: iron-bands
+  elements:
+    kind: elements
+    in:
+    - {part: chamber, face: wall}
+    power: 9600 W
+    alloy: kanthal-a1
+""",
+        encoding="utf-8",
+    )
+    banded_res = runner.invoke(app, ["v2-hardware", str(banded_round)])
+    assert banded_res.exit_code == 0, banded_res.output
+    assert "Steel Restraint (circular_bands" in banded_res.output
+    assert "Bands:" in banded_res.output
+
+    # Custom --voltage and --phases on an electric kiln without hardcoded supply voltage
+    custom_el = tmp_path / "custom_electric.yaml"
+    custom_el.write_text(
+        """\
+schema: 2
+name: Custom 3-phase electric
+mode: user
+frame:
+  origin: front bottom centre
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: loading end
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: rectangle
+    length: 24 in
+    width: 24 in
+    x_from: origin
+    y_centre: origin
+    z_top: {from: floor, by: 24 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+  elements:
+    kind: elements
+    in:
+    - {part: chamber, face: left}
+    - {part: chamber, face: right}
+    power: 12000 W
+    alloy: kanthal-a1
+""",
+        encoding="utf-8",
+    )
+    el_json_res = runner.invoke(
+        app,
+        ["v2-hardware", str(custom_el), "--voltage", "208", "--phases", "3", "--json"],
+    )
+    assert el_json_res.exit_code == 0, el_json_res.output
+    el_data = json.loads(el_json_res.output)
+    assert el_data["firing_kind"] == "electric"
+    assert el_data["electric"]["voltage_v"] == pytest.approx(208.0)
+    assert el_data["electric"]["phases"] == 3
+    assert el_data["electric"]["breaker_amps"] > 0
+
+    # Gas cross-draft kiln covers buckstays, tie rods, burners, 100-lb cylinders, and ASME tank
+    gas_text = runner.invoke(app, ["v2-hardware", str(GAS_CROSSDRAFT)])
+    assert gas_text.exit_code == 0, gas_text.output
+    assert "Steel Restraint (" in gas_text.output
+    assert "Buckstays:" in gas_text.output
+    assert "Tie rods:" in gas_text.output
+    assert "Electric Element / NEC Supply: none" in gas_text.output
+    assert "Gas Burner / Propane Tank Supply (propane):" in gas_text.output
+    assert "100 lb cyls:" in gas_text.output
+    assert "ASME tank:" in gas_text.output
+
+    gas_cold = json.loads(
+        runner.invoke(
+            app, ["v2-hardware", str(GAS_CROSSDRAFT), "--ambient-temp-f", "0", "--json"]
+        ).output
+    )
+    gas_warm = json.loads(
+        runner.invoke(
+            app, ["v2-hardware", str(GAS_CROSSDRAFT), "--ambient-temp-f", "80", "--json"]
+        ).output
+    )
+    assert gas_cold["gas"]["ambient_temp_f"] == pytest.approx(0.0)
+    assert gas_warm["gas"]["ambient_temp_f"] == pytest.approx(80.0)
+    assert gas_cold["gas"]["cylinders_100lb"] >= gas_warm["gas"]["cylinders_100lb"]
+
+    # Natural gas kiln covers omitted propane cylinders / ASME tank & manifold pressure fallback
+    ng_yaml = tmp_path / "ng.yaml"
+    ng_yaml.write_text(
+        """\
+schema: 2
+name: Natural gas box
+mode: user
+frame:
+  origin: front bottom centre
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: loading end
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: rectangle
+    length: 30 in
+    width: 24 in
+    x_from: origin
+    y_centre: origin
+    z_top: {from: floor, by: 30 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+  fuel:
+    kind: fuel
+    fuel: natural-gas
+    burns_in: [chamber]
+""",
+        encoding="utf-8",
+    )
+    ng_res = runner.invoke(app, ["v2-hardware", str(ng_yaml)])
+    assert ng_res.exit_code == 0, ng_res.output
+    assert "Gas Burner / Propane Tank Supply (natural_gas):" in ng_res.output
+    assert "100 lb cyls:" not in ng_res.output
+    assert "ASME tank:" not in ng_res.output
+    assert "Note:" in ng_res.output
+
+    # Wood kiln (fast-fire) covers solid fuel notes and steel buckstay restraint
+    wood_text = runner.invoke(app, ["v2-hardware", str(FAST_FIRE)])
+    assert wood_text.exit_code == 0, wood_text.output
+    assert "firing_kind=wood" in wood_text.output
+    assert "Notes:" in wood_text.output
+
+    # Minimal unrestrained box covers "Steel Restraint: none required"
+    minimal = tmp_path / "minimal.yaml"
+    minimal.write_text(MINIMAL_DESIGN2, encoding="utf-8")
+    min_res = runner.invoke(app, ["v2-hardware", str(minimal)])
+    assert min_res.exit_code == 0, min_res.output
+    assert "Steel Restraint: none required" in min_res.output
+
+    # Error paths: bad flags, invalid design, missing file
+    assert runner.invoke(app, ["v2-hardware", str(minimal), "--phases", "2"]).exit_code == 2
+    bad_v = runner.invoke(app, ["v2-hardware", str(minimal), "--voltage", "0"])
+    assert bad_v.exit_code == 2
+    assert "--voltage" in bad_v.stderr
+    bad_t = runner.invoke(app, ["v2-hardware", str(minimal), "--ambient-temp-f", "nan"])
+    assert bad_t.exit_code == 2
+    assert "--ambient-temp-f" in bad_t.stderr
+    bad_yaml = tmp_path / "bad.yaml"
+    bad_yaml.write_text("schema: 2\nname: broken\n", encoding="utf-8")
+    assert runner.invoke(app, ["v2-hardware", str(bad_yaml)]).exit_code == 2
+    assert runner.invoke(app, ["v2-hardware", str(tmp_path / "missing.yaml")]).exit_code == 2
+
+
+def test_v2_plan_and_geometry_dxf_and_html_hardware(tmp_path: Path) -> None:
+    dxf_metric = tmp_path / "out" / "fast-fire-metric.dxf"
+    res_metric = runner.invoke(app, ["v2-plan", str(FAST_FIRE), "--dxf", str(dxf_metric)])
+    assert res_metric.exit_code == 0, res_metric.output
+    assert f"Wrote {dxf_metric}" in res_metric.output
+    metric_txt = dxf_metric.read_text(encoding="utf-8")
+    assert "$ACADVER\n  1\nAC1009" in metric_txt
+    assert "$LUNITS\n 70\n2" in metric_txt
+    assert "EOF" in metric_txt
+
+    dxf_imp = tmp_path / "out" / "fast-fire-imp.dxf"
+    html_out = tmp_path / "out" / "fast-fire.html"
+    res_imp = runner.invoke(
+        app,
+        [
+            "v2-plan",
+            str(FAST_FIRE),
+            "--dxf",
+            str(dxf_imp),
+            "--units",
+            "imperial",
+            "--out",
+            str(html_out),
+        ],
+    )
+    assert res_imp.exit_code == 0, res_imp.output
+    assert f"Wrote {dxf_imp}" in res_imp.output
+    assert f"Wrote {html_out}" in res_imp.output
+    imp_txt = dxf_imp.read_text(encoding="utf-8")
+    assert "$LUNITS\n 70\n4" in imp_txt
+    html_txt = html_out.read_text(encoding="utf-8")
+    assert "Hardware &amp; Supply Sizing" in html_txt
+    assert "Steel Restraint" in html_txt
+
+    geom_dxf = tmp_path / "out" / "geom-imp.dxf"
+    res_geom = runner.invoke(
+        app,
+        ["v2-geometry", str(FAST_FIRE), "--dxf", str(geom_dxf), "--units", "imperial"],
+    )
+    assert res_geom.exit_code == 0, res_geom.output
+    assert f"Wrote {geom_dxf}" in res_geom.output
+    assert "$LUNITS\n 70\n4" in geom_dxf.read_text(encoding="utf-8")
+
+    # Invalid units rejected cleanly
+    bad_units = runner.invoke(
+        app, ["v2-plan", str(FAST_FIRE), "--dxf", str(dxf_metric), "--units", "cubits"]
+    )
+    assert bad_units.exit_code == 2

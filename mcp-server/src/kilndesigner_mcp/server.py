@@ -29,28 +29,32 @@ from kilndesigner.v2 import (
     V2_ENGINE_VERSION,
     KilnSpec,
     bom_from_spec,
+    build_plan_dxf,
     build_plan_svg,
     checks_from_report,
     design_spec,
     from_design,
     geometry_preview_from_spec,
+    hardware_from_spec,
 )
 
 INSTRUCTIONS = """\
 Kilndesigner designs kilns from ADR 0018 (schema: 2, design2) YAML files and works out SI
-statics, heat, transient firing, 2D geometry, Bills of Materials, and engineering checks. Every
-number comes with its provenance steps and published sources, and anything absent or unmodelled is
-reported explicitly in missing.
+statics, heat, transient firing, 2D geometry, Bills of Materials, hardware sizing, DXF blueprints,
+and engineering checks. Every number comes with its provenance steps and published sources, and
+anything absent or unmodelled is reported explicitly in missing.
 
 For schema: 2 (ADR 0018) designs, use list_design2_catalog (or list_design2_templates /
 get_design2_template for starter user templates, and list_design2_examples / get_design2_example
 for reference examples), validate_design2 to check a design (resolving follows: inheritance),
 analyze_design2 (with optional run_firing=True and firing_limit_s) for SI statics, heat, and
-transient firing, geometry_design2 for 2D plan/section geometry (and optional SVG), bom_design2 for
-brick/fibre/castable Bills of Materials, checks_design2 for grounded engineering checks, and
-compare_design2 to compare two designs side by side. The engine refuses what is invalid or not
-modelled with a reason: pass that reason on rather than working around it. The resources hold the
-design2 JSON Schema and the materials and element alloy libraries with their sources."""
+transient firing, geometry_design2 for 2D plan/section geometry (and optional SVG), dxf_design2 for
+AutoCAD R12 DXF blueprints, bom_design2 for brick/fibre/castable Bills of Materials,
+hardware_design2 for steel restraint, electric element/NEC supply, and gas/propane tank sizing,
+checks_design2 for grounded engineering checks, and compare_design2 to compare two designs side by
+side. The engine refuses what is invalid or not modelled with a reason: pass that reason on rather
+than working around it. The resources hold the design2 JSON Schema and the materials and element
+alloy libraries with their sources."""
 
 mcp = MCPServer(
     "kilndesigner",
@@ -394,6 +398,48 @@ def bom_design2(yaml_text: str) -> dict[str, Any]:
     castable batch sheets, totals, and provenance) from a valid ADR 0018 YAML design."""
     spec = _parse_v2(yaml_text)
     return bom_from_spec(spec).to_dict()
+
+
+@mcp.tool(annotations=READ_ONLY)
+def hardware_design2(
+    source: str,
+    ambient_temp_f: float = 40.0,
+    voltage_v: float = 240.0,
+    phases: int = 1,
+) -> dict[str, Any]:
+    """Size structural steel restraints, electric elements and NEC 125% supply circuits, and gas
+    burner / propane tank supply from a valid ADR 0018 (design2) YAML design."""
+    if not math.isfinite(ambient_temp_f):
+        raise ToolError("ambient_temp_f must be a finite number.")
+    if not math.isfinite(voltage_v) or voltage_v <= 0:
+        raise ToolError("voltage_v must be a positive finite number.")
+    if phases not in (1, 3):
+        raise ToolError("phases must be 1 or 3.")
+    spec = _parse_v2(source)
+    return hardware_from_spec(
+        spec,
+        ambient_temp_f=ambient_temp_f,
+        voltage_v=voltage_v,
+        phases=phases,
+    ).to_dict()
+
+
+@mcp.tool(annotations=READ_ONLY)
+def dxf_design2(
+    source: str,
+    units: Literal["metric", "imperial"] = "metric",
+) -> dict[str, Any]:
+    """Generate a pure-Python AutoCAD R12 (AC1009) ASCII DXF blueprint (plan and cross-section)
+    from a valid ADR 0018 (design2) YAML design in metric or imperial units."""
+    if units not in ("metric", "imperial"):
+        raise ToolError("units must be 'metric' or 'imperial'.")
+    spec = _parse_v2(source)
+    return {
+        "id": spec.id,
+        "name": spec.name,
+        "units": units,
+        "dxf": build_plan_dxf(spec, units=units),
+    }
 
 
 @mcp.tool(annotations=READ_ONLY)
