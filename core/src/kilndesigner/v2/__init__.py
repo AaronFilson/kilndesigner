@@ -8,9 +8,18 @@ fitted (decision 4).
 from __future__ import annotations
 
 from kilndesigner.v2.bom import BomItem, BomMaterialTotal, CastableItem, V2Bom, bom_from_spec
+from kilndesigner.v2.builder import BuilderDraft, BuilderWallLayer, draft_from_spec, yaml_from_draft
 from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
+from kilndesigner.v2.dxf import build_plan_dxf
 from kilndesigner.v2.errors import NotModelledError, OutOfRangeError
 from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
+from kilndesigner.v2.hardware import (
+    ElectricSizing,
+    GasSupplySizing,
+    SteelSizing,
+    V2HardwareSizing,
+    hardware_from_spec,
+)
 from kilndesigner.v2.heat.draft import TwoWayFlow, two_way_flow
 from kilndesigner.v2.heat.from_spec import draft_path_from_spec, series_model_from_spec
 from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
@@ -34,29 +43,38 @@ __all__ = [
     "Band",
     "BomItem",
     "BomMaterialTotal",
+    "BuilderDraft",
+    "BuilderWallLayer",
     "CastableItem",
+    "ElectricSizing",
     "FaceThermalProfile",
+    "GasSupplySizing",
     "GeometryPreview",
     "KilnSpec",
     "MissingField",
     "NotModelledError",
     "OutOfRangeError",
+    "SteelSizing",
     "TwoWayFlow",
     "V2Bom",
     "V2CheckFinding",
+    "V2HardwareSizing",
     "V2HeatReport",
     "V2Report",
     "V2StaticsReport",
     "VerticalSpread",
     "bom_from_spec",
+    "build_plan_dxf",
     "build_plan_html",
     "build_plan_svg",
     "checks_from_report",
     "design_spec",
     "design_spec_with_firing",
+    "draft_from_spec",
     "draft_path_from_spec",
     "from_design",
     "geometry_preview_from_spec",
+    "hardware_from_spec",
     "hot_profiles",
     "load_from_spec",
     "load_spec",
@@ -67,4 +85,5 @@ __all__ = [
     "top_bottom_spread",
     "two_way_flow",
     "v2_build_key",
+    "yaml_from_draft",
 ]
