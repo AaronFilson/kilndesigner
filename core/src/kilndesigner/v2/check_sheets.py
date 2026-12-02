@@ -12,7 +12,7 @@ from typing import Any
 
 from kilndesigner.library import Material, materials
 from kilndesigner.sheet import Check, Sheet, evaluate, parse
-from kilndesigner.units import Quantity, si
+from kilndesigner.units import Q_, si
 from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
 from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.openings_hybrid import (
@@ -160,17 +160,17 @@ def _hot_face_sheets(spec: KilnSpec, report: V2Report) -> list[Check]:
             reference=mat_obj.source,
         )
         s.fact("material", f"{mat_obj.name} ({mat_id}) on {', '.join(locations)}")
-        s.given("T_peak", "peak hot-face temperature", Quantity(peak_c, "degC"), source=peak_source)
+        s.given("T_peak", "peak hot-face temperature", Q_(peak_c, "degC"), source=peak_source)
         s.given(
             "dT_margin",
             "advisory margin below service limit",
-            Quantity(_SERVICE_TEMP_MARGIN_K, "K"),
+            Q_(_SERVICE_TEMP_MARGIN_K, "K"),
             source="kilndesigner.v2.checks (_SERVICE_TEMP_MARGIN_K)",
         )
         s.given(
             "T_max",
             "library max service temperature",
-            Quantity(max_c, "degC"),
+            Q_(max_c, "degC"),
             source=mat_obj.source,
         )
         s.let("T_warn", "advisory warning threshold", "T_max - dT_margin", "degC")
@@ -179,8 +179,8 @@ def _hot_face_sheets(spec: KilnSpec, report: V2Report) -> list[Check]:
         s.require("T_peak", "<=", "T_max", level="error" if is_simulated else "warning")
         s.lever(
             "T_peak",
-            Quantity(20.0, "degC"),
-            Quantity(max(max_c + 200.0, peak_c + 100.0), "degC"),
+            Q_(20.0, "degC"),
+            Q_(max(max_c + 200.0, peak_c + 100.0), "degC"),
         )
         checks.append(s.check())
     return checks
@@ -206,8 +206,8 @@ def _arch_proportion_sheets(geom: GeometryPreview) -> list[Check]:
             reference="Olsen, The Kiln Book, p. 51",
         )
         s.fact("roof", f"{rf.name} ({rf.form})")
-        s.given("h", "arch rise", Quantity(rf.rise_m, "m"), source="geometry_preview_from_spec")
-        s.given("S", "arch span", Quantity(rf.span_m, "m"), source="geometry_preview_from_spec")
+        s.given("h", "arch rise", Q_(rf.rise_m, "m"), source="geometry_preview_from_spec")
+        s.given("S", "arch span", Q_(rf.span_m, "m"), source="geometry_preview_from_spec")
         s.let("r", "rise-to-span ratio", "h / S")
         s.given(
             "r_min",
@@ -223,7 +223,7 @@ def _arch_proportion_sheets(geom: GeometryPreview) -> list[Check]:
         )
         s.require("r", ">=", "r_min", level="warning")
         s.require("r", "<=", "r_max", level="warning")
-        s.lever("h", Quantity(0.02 * rf.span_m, "m"), Quantity(0.80 * rf.span_m, "m"))
+        s.lever("h", Q_(0.02 * rf.span_m, "m"), Q_(0.80 * rf.span_m, "m"))
         checks.append(s.check())
     return checks
 
@@ -245,37 +245,37 @@ def _foundation_slab_sheet(foundation: FoundationAnalysis) -> Check | None:
         s.given(
             "T_slab",
             "concrete slab interface temperature",
-            Quantity(foundation.underside_temp_c, "degC"),
+            Q_(foundation.underside_temp_c, "degC"),
             source="foundation_from_spec",
         )
         s.given(
             "T_caution",
             "EN 1992-1-2 moisture evaporation peak onset",
-            Quantity(100.0, "degC"),
+            Q_(100.0, "degC"),
             source="BS EN 1992-1-2:2004 §3.3.2",
         )
         s.given(
             "T_high",
             "EN 1992-1-2 moisture evaporation peak upper bound",
-            Quantity(200.0, "degC"),
+            Q_(200.0, "degC"),
             source="BS EN 1992-1-2:2004 §3.3.2",
         )
         s.let("margin_caution", "margin below 100 °C spalling onset", "T_caution - T_slab", "K")
         s.require("T_slab", "<=", "T_caution", level="warning")
         s.require("T_slab", "<=", "T_high", level="error")
-        s.lever("T_slab", Quantity(20.0, "degC"), Quantity(400.0, "degC"))
+        s.lever("T_slab", Q_(20.0, "degC"), Q_(400.0, "degC"))
 
     if foundation.bearing_pressure_kpa is not None:
         s.given(
             "q_bear",
             "estimated masonry bearing pressure",
-            Quantity(foundation.bearing_pressure_kpa, "kPa"),
+            Q_(foundation.bearing_pressure_kpa, "kPa"),
             source="foundation_from_spec",
         )
         s.given(
             "fc_slab",
             "IRC R402.2 severe-weathering concrete strength",
-            Quantity(3500.0, "psi"),
+            Q_(3500.0, "psi"),
             source="2025 IRC Table R402.2",
         )
         s.let(
@@ -287,7 +287,7 @@ def _foundation_slab_sheet(foundation: FoundationAnalysis) -> Check | None:
         )
         s.require("q_bear", "<=", "q_allow", level="error")
         if foundation.underside_temp_c is None:
-            s.lever("q_bear", Quantity(1.0, "kPa"), Quantity(15_000.0, "kPa"))
+            s.lever("q_bear", Q_(1.0, "kPa"), Q_(15_000.0, "kPa"))
 
     return s.check()
 
@@ -304,26 +304,26 @@ def _hybrid_elements_sheet(hybrid: HybridFiringAnalysis | None) -> Check | None:
     s.given(
         "T_handover",
         "element switch-off / handover temperature",
-        Quantity(hybrid.handover_temp_c, "degC"),
+        Q_(hybrid.handover_temp_c, "degC"),
         source="Finkelnburg 2022 (~900 °C) / user setting",
     )
     s.given(
         "dT_wire",
         "advisory margin below endothermic gas limit",
-        Quantity(50.0, "K"),
+        Q_(50.0, "K"),
         source="docs/research/hybrid-firing.md §1.2",
     )
     s.given(
         "T_endo",
         "Kanthal max temperature in endothermic gas",
-        Quantity(hybrid.endothermic_limit_c, "degC"),
+        Q_(hybrid.endothermic_limit_c, "degC"),
         source="Kanthal Handbook Table (1050 °C A-1/APM)",
     )
     s.let("T_endo_warn", "advisory handover warning threshold", "T_endo - dT_wire", "degC")
     s.let("margin_endo", "margin below endothermic gas limit", "T_endo - T_handover", "K")
     s.require("T_handover", "<=", "T_endo_warn", level="warning")
     s.require("T_handover", "<=", "T_endo", level="error")
-    s.lever("T_handover", Quantity(500.0, "degC"), Quantity(1300.0, "degC"))
+    s.lever("T_handover", Q_(500.0, "degC"), Q_(1300.0, "degC"))
     return s.check()
 
 

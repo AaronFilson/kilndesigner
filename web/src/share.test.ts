@@ -130,6 +130,12 @@ describe("share snapshot codec", () => {
     const newPath = buildSharePath(null, payload);
     expect(newPath.startsWith("/designs/new?snapshot=")).toBe(true);
     expect(buildSharePath("   ", payload).startsWith("/designs/new?snapshot=")).toBe(true);
+
+    const largePayload = { name: "Big Kiln", source: "x".repeat(MAX_SHARE_BYTES + 1) };
+    expect(buildSharePath("design 42", largePayload)).toBe("/share/design%2042");
+    expect(() => buildSharePath(null, largePayload)).toThrow(RangeError);
+    expect(() => buildSharePath("   ", largePayload)).toThrow(RangeError);
+
     expect(parseShareFromSearch("")).toBeNull();
     expect(parseShareFromSearch("?snapshot=bad$token")).toBeNull();
   });

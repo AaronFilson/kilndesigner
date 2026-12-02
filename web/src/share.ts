@@ -52,18 +52,22 @@ function base64UrlToBytes(token: string): Uint8Array | null {
   return out;
 }
 
-/**
- * Encode a kiln design snapshot (`name`, `source`, optional `units`) as a URL-safe
- * base64url UTF-8 token. Throws `RangeError` if the encoded payload exceeds `MAX_SHARE_BYTES`.
- */
-export function encodeShareSnapshot(input: ShareSnapshotInput): string {
+function serializeSnapshotBytes(input: ShareSnapshotInput): Uint8Array {
   const payload: ShareSnapshot = {
     v: 1,
     name: input.name,
     source: input.source,
     ...(input.units !== undefined ? { units: input.units } : {}),
   };
-  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  return new TextEncoder().encode(JSON.stringify(payload));
+}
+
+/**
+ * Encode a kiln design snapshot (`name`, `source`, optional `units`) as a URL-safe
+ * base64url UTF-8 token. Throws `RangeError` if the encoded payload exceeds `MAX_SHARE_BYTES`.
+ */
+export function encodeShareSnapshot(input: ShareSnapshotInput): string {
+  const bytes = serializeSnapshotBytes(input);
   if (bytes.length > MAX_SHARE_BYTES) {
     throw new RangeError(
       `Share snapshot (${bytes.length} bytes) exceeds ${MAX_SHARE_BYTES}-byte limit`,
@@ -115,16 +119,24 @@ export function decodeShareSnapshot(token: string): ShareSnapshot | null {
 /**
  * Build a relative application path carrying a stateless snapshot query parameter,
  * targeting `/designs/:id` when saved or `/designs/new` for unsaved drafts.
+ * Saved designs exceeding `MAX_SHARE_BYTES` fall back to `/share/:id`.
  */
 export function buildSharePath(
   designId: string | null | undefined,
   snapshotPayload: ShareSnapshotInput,
 ): string {
-  const token = encodeShareSnapshot(snapshotPayload);
-  const base =
-    designId && designId.trim().length > 0
-      ? `/designs/${encodeURIComponent(designId.trim())}`
-      : "/designs/new";
+  const trimmedId = designId?.trim() ?? "";
+  const bytes = serializeSnapshotBytes(snapshotPayload);
+  if (bytes.length > MAX_SHARE_BYTES) {
+    if (trimmedId.length > 0) {
+      return `/share/${encodeURIComponent(trimmedId)}`;
+    }
+    throw new RangeError(
+      `Share snapshot (${bytes.length} bytes) exceeds ${MAX_SHARE_BYTES}-byte limit`,
+    );
+  }
+  const token = bytesToBase64Url(bytes);
+  const base = trimmedId.length > 0 ? `/designs/${encodeURIComponent(trimmedId)}` : "/designs/new";
   return `${base}?snapshot=${token}`;
 }
 

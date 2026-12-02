@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import concurrent.futures
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -1203,3 +1204,25 @@ def test_phase_g_branch_coverage_extras() -> None:
         foundation=found_empty_slab,
     )
     assert all(s["id"] != "foundation-slab" for s in sheets_no_slab)
+
+
+def test_check_sheets_uses_bound_q_and_is_thread_safe() -> None:
+    tree = ast.parse((SRC_V2 / "check_sheets.py").read_text(encoding="utf-8"))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == "kilndesigner.units":
+            imported = {alias.name for alias in node.names}
+            assert "Q_" in imported
+            assert "Quantity" not in imported
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            assert node.func.id != "Quantity"
+
+    spec = load_spec(DEFAULT_DESIGN2_DIR / "fast-fire.yaml")
+    rep = design_spec(spec)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [pool.submit(check_sheets_from_report, spec, rep) for _ in range(8)]
+        results = [f.result() for f in futures]
+    assert len(results) == 8
+    baseline = results[0]
+    assert len(baseline) >= 1
+    for res in results[1:]:
+        assert res == baseline
