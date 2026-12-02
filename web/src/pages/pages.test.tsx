@@ -150,12 +150,17 @@ describe("the top bar", () => {
     server.routes.set("GET /api/designs", () => json([]));
     await app("/designs/new");
     expect(await screen.findByRole("heading", { name: "New design" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Designs" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "New design" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Reference & Library" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Compare" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Appearance" })).toBeTruthy();
     expect(screen.getByLabelText("Units")).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Kilndesigner" }));
+    expect(
+      await screen.findByRole("heading", { name: /Design brick and fiber kilns/i, level: 1 }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Designs" }));
     expect(await screen.findByRole("heading", { name: "Designs" })).toBeTruthy();
   });
 
@@ -183,7 +188,7 @@ describe("DesignList", () => {
         { id: "d2", name: "Car kiln", created_at: when(1), updated_at: when(3) },
       ]),
     );
-    await app("/");
+    await app("/designs");
     expect(screen.getByText("Loading…")).toBeTruthy();
     const list = await screen.findByRole("list");
     const items = within(list).getAllByRole("listitem");
@@ -206,7 +211,7 @@ describe("DesignList", () => {
   it("says when there are no designs yet, and starts a new one", async () => {
     server.routes.set("GET /api/designs", () => json([]));
     server.routes.set("GET /api/v2/templates", () => json([]));
-    await app("/");
+    await app("/designs");
     expect(await screen.findByText("No designs yet. Start one from a design file (YAML).")).toBeTruthy();
     fireEvent.click(within(screen.getByRole("main")).getByRole("link", { name: "New design" }));
     expect(await screen.findByRole("heading", { name: "New design" })).toBeTruthy();
@@ -214,7 +219,7 @@ describe("DesignList", () => {
 
   it("says why the designs couldn't be listed", async () => {
     server.routes.set("GET /api/designs", () => json({ detail: "The database is down" }, 503));
-    await app("/");
+    await app("/designs");
     expect(await screen.findByText("The database is down")).toBeTruthy();
   });
 });

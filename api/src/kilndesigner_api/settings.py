@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     """Optional built ``web/dist`` directory served by FastAPI (Cloud Run single-container mode)."""
     basic_auth_user: str | None = None
     basic_auth_password: str | None = None
+    auth_required: bool = False
+    """Require a signed-in user for saved designs and builds (true on Cloud Run)."""
+    site_label: str | None = None
+    """Optional environment label exposed on /api/auth/session (e.g. ``staging``)."""
+    session_ttl_days: int = 30
+    auth_rate_limit_max: int = 30
 
 
 @cache

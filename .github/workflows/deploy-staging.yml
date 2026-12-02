@@ -1,0 +1,126 @@
+name: Deploy Staging to Cloud Run
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: cloud-run-staging
+  cancel-in-progress: true
+
+env:
+  SERVICE: kilndesigner-staging
+
+jobs:
+  deploy:
+    name: Build, deploy, and smoke-test staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment:
+      name: staging
+      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check staging configuration
+        id: config
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT }}
+          WIF: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
+          SA: ${{ vars.GCP_STAGING_DEPLOY_SA }}
+          REGION: ${{ vars.GCP_REGION }}
+        run: |
+          missing=0
+          for v in "$PROJECT" "$WIF" "$SA"; do
+            if [ -z "$v" ]; then missing=$((missing + 1)); fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::error title=Staging not configured::GCP_PROJECT, GCP_STAGING_WIF_PROVIDER, and GCP_STAGING_DEPLOY_SA repository variables must all be set (docs/CLOUD_RUN.md)."
+            exit 1
+          fi
+          region="${REGION:-us-central1}"
+          short_sha="${GITHUB_SHA::7}"
+          echo "REGION=$region" >> "$GITHUB_ENV"
+          echo "IMAGE=$region-docker.pkg.dev/$PROJECT/kilndesigner/kilndesigner:staging-$short_sha" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_STAGING_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_STAGING_DEPLOY_SA }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build and push staging Cloud Run image
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT }}
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker buildx build \
+            --file docker/cloud-run.Dockerfile \
+            --platform linux/amd64 \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --cache-from type=gha,scope=cloud-run-staging \
+            --cache-to type=gha,mode=max,scope=cloud-run-staging \
+            --push \
+            -t "$IMAGE" \
+            .
+
+      - name: Deploy kilndesigner-staging to Cloud Run
+        id: deploy
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT }}
+          DATA_BUCKET: ${{ vars.GCP_STAGING_DATA_BUCKET }}
+          BASIC_AUTH: ${{ vars.KILNDESIGNER_STAGING_BASIC_AUTH }}
+        run: |
+          secrets="KILNDESIGNER_DATABASE_URL=kilndesigner-staging-database-url:latest"
+          if [ "$BASIC_AUTH" = "true" ]; then
+            secrets="${secrets},KILNDESIGNER_BASIC_AUTH_USER=kilndesigner-basic-auth-user:latest,KILNDESIGNER_BASIC_AUTH_PASSWORD=kilndesigner-basic-auth-password:latest"
+          fi
+
+          env_vars="^@^KILNDESIGNER_JOBS=inline@KILNDESIGNER_STATIC_DIR=/app/web/dist@KILNDESIGNER_DATA_DIR=/data@KILNDESIGNER_AUTH_REQUIRED=true@KILNDESIGNER_SITE_LABEL=staging"
+
+          flags=(
+            --image="$IMAGE"
+            --region="$REGION"
+            --project="$PROJECT"
+            --service-account="kilndesigner-run@$PROJECT.iam.gserviceaccount.com"
+            --set-secrets="$secrets"
+            --set-env-vars="$env_vars"
+            --cpu=2
+            --memory=2Gi
+            --concurrency=20
+            --timeout=300
+            --min-instances=0
+            --max-instances=1
+            --no-cpu-throttling
+            --cpu-boost
+            --allow-unauthenticated
+            --quiet
+          )
+
+          if [ -n "$DATA_BUCKET" ]; then
+            flags+=(
+              --execution-environment=gen2
+              "--add-volume=name=data,type=cloud-storage,bucket=${DATA_BUCKET}"
+              "--add-volume-mount=volume=data,mount-path=/data"
+            )
+          fi
+
+          gcloud run deploy "$SERVICE" "${flags[@]}"
+          url=$(gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT" \
+            --format='value(status.url)')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Staging URL::$url"
+
+      - name: Run smoke checks against staging
+        env:
+          SMOKE_URL: ${{ steps.deploy.outputs.url }}
+          SMOKE_USER: ${{ secrets.SMOKE_USER }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+          SMOKE_SITE_LABEL: staging
+        run: python3 scripts/cloud_run_smoke.py "$SMOKE_URL"

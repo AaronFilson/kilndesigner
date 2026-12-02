@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   createRootRoute,
   createRoute,
@@ -8,21 +9,50 @@ import {
   redirect,
 } from "@tanstack/react-router";
 
+import { useAuthSession, useSignOut } from "./api";
 import { AppearanceMenu } from "./components/AppearanceMenu";
+import { AuthPage } from "./pages/AuthPage";
 import { ComparePage } from "./pages/ComparePage";
 import { DesignList } from "./pages/DesignList";
 import { DesignPage } from "./pages/DesignPage";
+import { LandingPage } from "./pages/LandingPage";
 import { NewDesign } from "./pages/NewDesign";
 import { ReferenceBrowser } from "./pages/ReferenceBrowser";
 import { ShareDesignPage, ShareSnapshotPage } from "./pages/SharePage";
 import { UnitsProvider } from "./units";
 
-const root = createRootRoute({
-  component: () => (
+function RootShell() {
+  const session = useAuthSession();
+  const signOut = useSignOut();
+  const siteLabel = session.data?.site_label ?? null;
+  const isStaging = siteLabel?.toLowerCase() === "staging";
+  const user = session.data?.user ?? null;
+
+  useEffect(() => {
+    if (!isStaging) return;
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex, nofollow";
+    document.head.appendChild(meta);
+    return () => {
+      meta.remove();
+    };
+  }, [isStaging]);
+
+  return (
     <UnitsProvider>
+      {isStaging && (
+        <div className="staging-banner" role="status">
+          <strong>Staging environment</strong> — preview changes ahead of production (data may be
+          reset).
+        </div>
+      )}
       <nav className="topbar">
         <Link to="/" className="brand">
           Kilndesigner
+        </Link>
+        <Link to="/designs" className="nav-link">
+          Designs
         </Link>
         <Link to="/designs/new" className="nav-link">
           New design
@@ -34,10 +64,44 @@ const root = createRootRoute({
           Compare
         </Link>
         <AppearanceMenu />
+        <div className="topbar-auth">
+          {user ? (
+            <>
+              <span className="topbar-user" title={user.email}>
+                {user.display_name}
+              </span>
+              <button
+                type="button"
+                className="secondary"
+                disabled={signOut.isPending}
+                onClick={() => signOut.mutate()}
+              >
+                {signOut.isPending ? "Signing out…" : "Sign out"}
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/signin" className="nav-link">
+                Sign in
+              </Link>
+              <Link to="/signup" className="button">
+                Sign up
+              </Link>
+            </>
+          )}
+        </div>
       </nav>
       <Outlet />
     </UnitsProvider>
-  ),
+  );
+}
+
+const root = createRootRoute({
+  component: RootShell,
+});
+
+const authSearch = (search: Record<string, unknown>): { redirect?: string } => ({
+  redirect: typeof search.redirect === "string" && search.redirect.length > 0 ? search.redirect : undefined,
 });
 
 const compareSearch = (search: Record<string, unknown>): { left?: string; right?: string } => ({
@@ -52,7 +116,20 @@ const shareSearch = (search: Record<string, unknown>): { s?: string; snapshot?: 
 });
 
 const routeTree = root.addChildren([
-  createRoute({ getParentRoute: () => root, path: "/", component: DesignList }),
+  createRoute({ getParentRoute: () => root, path: "/", component: LandingPage }),
+  createRoute({ getParentRoute: () => root, path: "/designs", component: DesignList }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/signin",
+    validateSearch: authSearch,
+    component: () => <AuthPage mode="signin" />,
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/signup",
+    validateSearch: authSearch,
+    component: () => <AuthPage mode="signup" />,
+  }),
   createRoute({ getParentRoute: () => root, path: "/designs/new", component: NewDesign }),
   createRoute({ getParentRoute: () => root, path: "/designs/$designId", component: DesignPage }),
   createRoute({ getParentRoute: () => root, path: "/reference", component: ReferenceBrowser }),
@@ -90,7 +167,7 @@ function PageError({ error }: ErrorComponentProps) {
       <h1>This page could not be shown</h1>
       <p className="error">{error instanceof Error ? error.message : String(error)}</p>
       <p>
-        <Link to="/">Back to the designs</Link>
+        <Link to="/designs">Back to the designs</Link>
       </p>
     </main>
   );

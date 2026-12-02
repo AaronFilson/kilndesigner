@@ -47,7 +47,13 @@ def _request(
         return err.code, {k.lower(): v for k, v in err.headers.items()}, err.read()
 
 
-def run_smoke(base_url: str, *, user: str | None = None, password: str | None = None) -> None:
+def run_smoke(
+    base_url: str,
+    *,
+    user: str | None = None,
+    password: str | None = None,
+    expected_site_label: str | None = None,
+) -> None:
     """Run all smoke assertions against ``base_url`` and raise AssertionError on failure."""
     auth = _auth_header(user, password)
 
@@ -66,6 +72,9 @@ def run_smoke(base_url: str, *, user: str | None = None, password: str | None = 
     assert '<div id="root">' in html, "Root HTML missing #root container"
     assert hdrs.get("x-content-type-options") == "nosniff", f"Bad nosniff header: {hdrs}"
     assert hdrs.get("x-frame-options") == "DENY", f"Bad X-Frame-Options header: {hdrs}"
+    if expected_site_label == "staging":
+        robots = hdrs.get("x-robots-tag", "").lower()
+        assert "noindex" in robots, f"Expected X-Robots-Tag noindex on staging, got {hdrs}"
     match = re.search(r'(?:src|href)="(/assets/[^"]+\.js)"', html)
     assert match is not None, f"Could not find /assets/*.js reference in HTML: {html[:500]!r}"
     asset_path = match.group(1)
@@ -86,16 +95,27 @@ def run_smoke(base_url: str, *, user: str | None = None, password: str | None = 
     )
     print(f"[ok] GET {asset_path} -> 200 gzip immutable")
 
-    # 4. Deep SPA route fallback + missing /api/* JSON 404 isolation
-    st, _, ref_body = _request(base_url, "/reference", headers=auth)
-    assert st == 200, f"GET /reference returned {st}"
-    assert '<div id="root">' in ref_body.decode("utf-8"), "GET /reference did not return SPA shell"
+    # 4. Deep SPA route fallback + auth routes + missing /api/* JSON 404 isolation
+    for spa_route in ("/reference", "/signin", "/signup"):
+        st, _, spa_body = _request(base_url, spa_route, headers=auth)
+        assert st == 200, f"GET {spa_route} returned {st}"
+        assert '<div id="root">' in spa_body.decode("utf-8"), (
+            f"GET {spa_route} did not return SPA shell"
+        )
     st, _, missing_api = _request(base_url, "/api/does-not-exist", headers=auth)
     assert st == 404, f"Expected 404 for /api/does-not-exist, got {st}"
     assert json.loads(missing_api).get("detail") == "Not Found"
-    print("[ok] SPA fallback and /api/* 404 isolation")
+    print("[ok] SPA fallback (/reference, /signin, /signup) and /api/* 404 isolation")
 
-    # 5. Catalog + Postgres-backed /api/designs + Engine v2 geometry computation
+    # 5. Auth session metadata + Postgres check + Engine v2 catalog/geometry
+    st, _, sess_body = _request(base_url, "/api/auth/session", headers=auth)
+    assert st == 200, f"GET /api/auth/session returned {st}: {sess_body!r}"
+    sess = json.loads(sess_body)
+    if expected_site_label is not None:
+        assert sess.get("site_label") == expected_site_label, (
+            f"Expected site_label={expected_site_label!r}, got {sess!r}"
+        )
+
     st, _, cat_body = _request(base_url, "/api/v2/catalog", headers=auth)
     assert st == 200, f"GET /api/v2/catalog returned {st}"
     items = json.loads(cat_body)
@@ -106,10 +126,28 @@ def run_smoke(base_url: str, *, user: str | None = None, password: str | None = 
     ff_source = json.loads(ff_body)["source"]
 
     st, _, designs_body = _request(base_url, "/api/designs", headers=auth)
-    assert st == 200, (
-        f"GET /api/designs returned {st} (Postgres/migrations issue?): {designs_body!r}"
-    )
-    assert isinstance(json.loads(designs_body), list), "GET /api/designs did not return a JSON list"
+    if sess.get("auth_required"):
+        assert st == 401, (
+            f"Expected 401 from GET /api/designs when auth_required=true, "
+            f"got {st}: {designs_body!r}"
+        )
+        # Exercise Postgres app_user table without writing any test rows.
+        st_in, _, signin_body = _request(
+            base_url,
+            "/api/auth/signin",
+            headers=auth,
+            json_body={"email": "smoke-probe@invalid.example", "password": "smoke-probe-password"},
+        )
+        assert st_in == 401, (
+            f"POST /api/auth/signin probe returned {st_in} (Postgres/0003 issue?): {signin_body!r}"
+        )
+    else:
+        assert st == 200, (
+            f"GET /api/designs returned {st} (Postgres/migrations issue?): {designs_body!r}"
+        )
+        assert isinstance(json.loads(designs_body), list), (
+            "GET /api/designs did not return a JSON list"
+        )
 
     st, _, geom_body = _request(
         base_url, "/api/v2/geometry", headers=auth, json_body={"source": ff_source}
@@ -117,7 +155,7 @@ def run_smoke(base_url: str, *, user: str | None = None, password: str | None = 
     assert st == 200, f"POST /api/v2/geometry returned {st}: {geom_body!r}"
     geom = json.loads(geom_body)
     assert geom.get("chambers"), f"Unexpected geometry payload: {geom!r}"
-    print("[ok] /api/v2/catalog, /api/designs (Postgres), and /api/v2/geometry passed")
+    print("[ok] /api/auth/session, /api/v2/catalog, Postgres check, and /api/v2/geometry passed")
 
 
 def main() -> int:
@@ -127,7 +165,8 @@ def main() -> int:
         return 2
     user = os.environ.get("SMOKE_USER") or None
     password = os.environ.get("SMOKE_PASSWORD") or None
-    run_smoke(url, user=user, password=password)
+    expected_site_label = os.environ.get("SMOKE_SITE_LABEL") or None
+    run_smoke(url, user=user, password=password, expected_site_label=expected_site_label)
     return 0
 
 

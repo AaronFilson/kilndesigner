@@ -6,6 +6,7 @@ import json
 import os
 import uuid
 from collections.abc import AsyncIterator, Callable
+from datetime import UTC, datetime
 from functools import cache
 from importlib import resources
 from pathlib import Path, PurePath
@@ -16,7 +17,8 @@ import yaml
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -57,7 +59,7 @@ from kilndesigner.v2 import (
     yaml_from_draft,
 )
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
-from kilndesigner_api import db, schemas
+from kilndesigner_api import auth, db, schemas
 from kilndesigner_api.jobs import JobRunner
 from kilndesigner_api.settings import Settings
 from kilndesigner_api.tasks import build_dir, simulation_dir
@@ -98,14 +100,96 @@ Runner = Annotated[JobRunner, Depends(_runner)]
 AppSettings = Annotated[Settings, Depends(_settings)]
 
 
-async def _load(s: AsyncSession, design_id: uuid.UUID) -> db.Design:
+async def _optional_actor(request: Request, s: Session) -> db.AppUser | None:
+    token = request.cookies.get(auth.SESSION_COOKIE)
+    if not token:
+        return None
+    now = datetime.now(UTC)
+    return await s.scalar(
+        select(db.AppUser)
+        .join(db.UserSession, db.UserSession.user_id == db.AppUser.id)
+        .where(
+            db.UserSession.token_hash == auth.hash_session_token(token),
+            db.UserSession.expires_at > now,
+        )
+    )
+
+
+def _require_actor(
+    actor: Annotated[db.AppUser | None, Depends(_optional_actor)],
+    settings: AppSettings,
+) -> db.AppUser | None:
+    if settings.auth_required and actor is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "sign in required")
+    return actor
+
+
+OptionalActor = Annotated[db.AppUser | None, Depends(_optional_actor)]
+Actor = Annotated[db.AppUser | None, Depends(_require_actor)]
+
+
+def _can_access_design(design: db.Design, actor: db.AppUser | None, auth_required: bool) -> bool:
+    if auth_required:
+        return actor is not None and design.owner_id == actor.id
+    return design.owner_id is None or (actor is not None and design.owner_id == actor.id)
+
+
+async def _ensure_key_access(
+    s: AsyncSession,
+    key: str,
+    actor: db.AppUser | None,
+    auth_required: bool,
+    *,
+    require_known: bool = False,
+) -> None:
+    if auth_required:
+        assert actor is not None
+        owned = await s.scalar(
+            select(func.count())
+            .select_from(db.DesignVersion)
+            .join(db.Design, db.Design.id == db.DesignVersion.design_id)
+            .where(db.DesignVersion.build_key == key, db.Design.owner_id == actor.id)
+        )
+        if not owned:
+            msg = "no design version has this build key" if require_known else "not found"
+            raise HTTPException(status.HTTP_404_NOT_FOUND, msg)
+        return
+
+    known = await s.scalar(
+        select(func.count()).select_from(db.DesignVersion).where(db.DesignVersion.build_key == key)
+    )
+    if not known:
+        if require_known:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no design version has this build key")
+        return
+
+    cond = db.Design.owner_id.is_(None)
+    if actor is not None:
+        cond = or_(db.Design.owner_id.is_(None), db.Design.owner_id == actor.id)
+    accessible = await s.scalar(
+        select(func.count())
+        .select_from(db.DesignVersion)
+        .join(db.Design, db.Design.id == db.DesignVersion.design_id)
+        .where(db.DesignVersion.build_key == key, cond)
+    )
+    if not accessible:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no design version has this build key")
+
+
+async def _load(
+    s: AsyncSession,
+    design_id: uuid.UUID,
+    *,
+    actor: db.AppUser | None = None,
+    auth_required: bool = False,
+) -> db.Design:
     design = await s.scalar(
         select(db.Design)
         .where(db.Design.id == design_id)
         .options(selectinload(db.Design.versions))
         .execution_options(populate_existing=True)  # pick up server defaults after a commit
     )
-    if design is None:
+    if design is None or not _can_access_design(design, actor, auth_required):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such design")
     return design
 
@@ -207,49 +291,77 @@ async def check_design(body: schemas.DesignInput) -> schemas.CheckedDesign:
 
 
 @router.get("/designs")
-async def list_designs(s: Session) -> list[schemas.DesignSummary]:
-    rows = await s.scalars(select(db.Design).order_by(db.Design.updated_at.desc()))
+async def list_designs(
+    s: Session, actor: Actor, settings: AppSettings
+) -> list[schemas.DesignSummary]:
+    stmt = select(db.Design)
+    if settings.auth_required:
+        assert actor is not None
+        stmt = stmt.where(db.Design.owner_id == actor.id)
+    elif actor is not None:
+        stmt = stmt.where(or_(db.Design.owner_id.is_(None), db.Design.owner_id == actor.id))
+    else:
+        stmt = stmt.where(db.Design.owner_id.is_(None))
+    rows = await s.scalars(stmt.order_by(db.Design.updated_at.desc()))
     return [schemas.DesignSummary.model_validate(d) for d in rows]
 
 
 @router.post("/designs", status_code=status.HTTP_201_CREATED)
-async def create_design(body: schemas.DesignInput, s: Session) -> schemas.Design:
+async def create_design(body: schemas.DesignInput, s: Session, actor: Actor) -> schemas.Design:
     schema_version, name, document, source, key = await anyio.to_thread.run_sync(read_design, body)
-    design = db.Design(name=name)
+    design = db.Design(name=name, owner_id=actor.id if actor is not None else None)
     s.add(_new_version(design, 1, schema_version, document, source, key))
     await s.commit()
-    return _out(await _load(s, design.id))
+    return _out(
+        await _load(
+            s,
+            design.id,
+            actor=actor,
+            auth_required=actor is not None and design.owner_id is not None,
+        )
+    )
 
 
 @router.get("/designs/{design_id}")
-async def get_design(design_id: uuid.UUID, s: Session) -> schemas.Design:
-    return _out(await _load(s, design_id))
+async def get_design(
+    design_id: uuid.UUID, s: Session, actor: Actor, settings: AppSettings
+) -> schemas.Design:
+    return _out(await _load(s, design_id, actor=actor, auth_required=settings.auth_required))
 
 
 @router.delete("/designs/{design_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_design(design_id: uuid.UUID, s: Session) -> None:
-    await s.delete(await _load(s, design_id))
+async def delete_design(
+    design_id: uuid.UUID, s: Session, actor: Actor, settings: AppSettings
+) -> None:
+    await s.delete(await _load(s, design_id, actor=actor, auth_required=settings.auth_required))
     await s.commit()
 
 
 @router.post("/designs/{design_id}/versions")
 async def save_version(
-    design_id: uuid.UUID, body: schemas.DesignInput, s: Session
+    design_id: uuid.UUID,
+    body: schemas.DesignInput,
+    s: Session,
+    actor: Actor,
+    settings: AppSettings,
 ) -> schemas.Design:
     """Save a new version. Saving the latest version again, unchanged, adds nothing."""
     schema_version, name, document, source, key = await anyio.to_thread.run_sync(read_design, body)
-    design = await _load(s, design_id)
+    design = await _load(s, design_id, actor=actor, auth_required=settings.auth_required)
     latest = design.versions[-1]
     if source == latest.source:
         return _out(design)
     design.name, design.updated_at = name, db.now()
     s.add(_new_version(design, latest.number + 1, schema_version, document, source, key))
     await s.commit()
-    return _out(await _load(s, design_id))
+    return _out(await _load(s, design_id, actor=actor, auth_required=settings.auth_required))
 
 
 @router.get("/designs/{design_id}/versions/{number}")
-async def get_version(design_id: uuid.UUID, number: int, s: Session) -> schemas.Version:
+async def get_version(
+    design_id: uuid.UUID, number: int, s: Session, actor: Actor, settings: AppSettings
+) -> schemas.Version:
+    await _load(s, design_id, actor=actor, auth_required=settings.auth_required)
     version = await s.scalar(
         select(db.DesignVersion).where(
             db.DesignVersion.design_id == design_id, db.DesignVersion.number == number
@@ -261,13 +373,11 @@ async def get_version(design_id: uuid.UUID, number: int, s: Session) -> schemas.
 
 
 @router.post("/builds/{key}", status_code=status.HTTP_202_ACCEPTED)
-async def start_build(key: str, s: Session, runner: Runner, settings: AppSettings) -> schemas.Build:
+async def start_build(
+    key: str, s: Session, runner: Runner, settings: AppSettings, actor: Actor
+) -> schemas.Build:
     """Build a design version by its build key. A build already made is returned as it is."""
-    known = await s.scalar(
-        select(func.count()).select_from(db.DesignVersion).where(db.DesignVersion.build_key == key)
-    )
-    if not known:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "no design version has this build key")
+    await _ensure_key_access(s, key, actor, settings.auth_required, require_known=True)
     build = await _get_build(s, settings, key)
     if build is None:
         build = db.Build(key=key, status=db.BuildStatus.queued, files=[], notes=[])
@@ -284,7 +394,8 @@ async def start_build(key: str, s: Session, runner: Runner, settings: AppSetting
 
 
 @router.get("/builds/{key}")
-async def get_build(key: str, s: Session, settings: AppSettings) -> schemas.Build:
+async def get_build(key: str, s: Session, settings: AppSettings, actor: Actor) -> schemas.Build:
+    await _ensure_key_access(s, key, actor, settings.auth_required)
     build = await _get_build(s, settings, key)
     if build is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not built")
@@ -292,8 +403,11 @@ async def get_build(key: str, s: Session, settings: AppSettings) -> schemas.Buil
 
 
 @router.get("/builds/{key}/v2-report")
-async def build_v2_report(key: str, s: Session, settings: AppSettings) -> dict[str, Any]:
+async def build_v2_report(
+    key: str, s: Session, settings: AppSettings, actor: Actor
+) -> dict[str, Any]:
     """The v2 build's report, with statics, heat, units, missing fields, and working."""
+    await _ensure_key_access(s, key, actor, settings.auth_required)
     build = await _get_build(s, settings, key)
     if build is None or build.status != db.BuildStatus.done or "v2-report.json" not in build.files:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no v2 report")
@@ -317,14 +431,10 @@ async def _done_simulation(s: AsyncSession, settings: Settings, key: str) -> Pat
 
 @router.post("/simulations/{key}", status_code=status.HTTP_202_ACCEPTED)
 async def start_simulation(
-    key: str, s: Session, runner: Runner, settings: AppSettings
+    key: str, s: Session, runner: Runner, settings: AppSettings, actor: Actor
 ) -> schemas.Simulation:
     """Simulate a firing of a design version, by its build key. A finished run is returned."""
-    known = await s.scalar(
-        select(func.count()).select_from(db.DesignVersion).where(db.DesignVersion.build_key == key)
-    )
-    if not known:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "no design version has this build key")
+    await _ensure_key_access(s, key, actor, settings.auth_required, require_known=True)
     sim = await s.get(db.Simulation, key)
     if sim is not None and sim.status == db.BuildStatus.done:
         if _has_simulation_files(simulation_dir(settings.data_dir, key)):
@@ -345,7 +455,10 @@ async def start_simulation(
 
 
 @router.get("/simulations/{key}")
-async def get_simulation(key: str, s: Session) -> schemas.Simulation:
+async def get_simulation(
+    key: str, s: Session, settings: AppSettings, actor: Actor
+) -> schemas.Simulation:
+    await _ensure_key_access(s, key, actor, settings.auth_required)
     sim = await s.get(db.Simulation, key)
     if sim is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "not simulated")
@@ -354,9 +467,10 @@ async def get_simulation(key: str, s: Session) -> schemas.Simulation:
 
 @router.get("/simulations/{key}/v2/result")
 async def simulation_v2_result(
-    key: str, s: Session, settings: AppSettings
+    key: str, s: Session, settings: AppSettings, actor: Actor
 ) -> results.V2FiringSummary:
     """The v2 firing's summary, energy breakdown, events, and step count."""
+    await _ensure_key_access(s, key, actor, settings.auth_required)
     return results.read_v2_summary(await _done_simulation(s, settings, key))
 
 
@@ -365,9 +479,11 @@ async def simulation_v2_series(
     key: str,
     s: Session,
     settings: AppSettings,
+    actor: Actor,
     max_points: Annotated[int, Query(ge=2, le=20_000)] = 500,
 ) -> list[results.V2FiringPoint]:
     """The v2 firing through time, read from Parquet with DuckDB, thinned to ``max_points``."""
+    await _ensure_key_access(s, key, actor, settings.auth_required)
     folder = await _done_simulation(s, settings, key)
     if not (folder / results.V2_SERIES).is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no v2 firing series")
@@ -375,9 +491,12 @@ async def simulation_v2_series(
 
 
 @router.get("/builds/{key}/files/{name:path}", response_class=FileResponse)
-async def build_file(key: str, name: str, s: Session, settings: AppSettings) -> FileResponse:
+async def build_file(
+    key: str, name: str, s: Session, settings: AppSettings, actor: Actor
+) -> FileResponse:
     """A file the build wrote, by its path in the build: ``v2-report.json``.
     Only the paths the build recorded can be fetched."""
+    await _ensure_key_access(s, key, actor, settings.auth_required)
     build = await _get_build(s, settings, key)
     if build is None or build.status != db.BuildStatus.done or name not in build.files:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "no such file")
@@ -1112,3 +1231,162 @@ async def engineering_v2(body: schemas.V2EngineeringRequest) -> schemas.V2Engine
         )
 
     return await anyio.to_thread.run_sync(_run)
+
+
+def _is_https(request: Request) -> bool:
+    forwarded = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    return request.url.scheme == "https" or forwarded == "https"
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    if forwarded:
+        return forwarded
+    return request.client.host if request.client else "unknown"
+
+
+def _check_auth_rate_limit(request: Request) -> None:
+    limiter: auth.AuthRateLimiter | None = getattr(request.app.state, "auth_limiter", None)
+    if limiter is not None and not limiter.allow(_client_ip(request)):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "too many authentication attempts; try again in a minute",
+        )
+
+
+def _set_session_cookie(
+    response: Response, request: Request, settings: Settings, token: str
+) -> None:
+    response.set_cookie(
+        key=auth.SESSION_COOKIE,
+        value=token,
+        max_age=settings.session_ttl_days * 86400,
+        httponly=True,
+        samesite="lax",
+        secure=_is_https(request),
+        path="/",
+    )
+
+
+def _clear_session_cookie(response: Response, request: Request) -> None:
+    response.delete_cookie(
+        key=auth.SESSION_COOKIE,
+        httponly=True,
+        samesite="lax",
+        secure=_is_https(request),
+        path="/",
+    )
+
+
+async def _issue_session(s: AsyncSession, settings: Settings, user: db.AppUser) -> str:
+    token = auth.new_session_token()
+    s.add(
+        db.UserSession(
+            user_id=user.id,
+            token_hash=auth.hash_session_token(token),
+            expires_at=auth.session_expiry(settings.session_ttl_days),
+        )
+    )
+    await s.commit()
+    return token
+
+
+def _session_payload(user: db.AppUser | None, settings: Settings) -> schemas.AuthSessionResponse:
+    return schemas.AuthSessionResponse(
+        user=None if user is None else schemas.UserOut.model_validate(user),
+        auth_required=settings.auth_required,
+        site_label=settings.site_label,
+    )
+
+
+@router.get("/auth/session")
+async def auth_session(
+    response: Response, actor: OptionalActor, settings: AppSettings
+) -> schemas.AuthSessionResponse:
+    """Return the signed-in user (if any) and deployment flags."""
+    response.headers["Cache-Control"] = "no-store"
+    return _session_payload(actor, settings)
+
+
+@router.post("/auth/signup", status_code=status.HTTP_201_CREATED)
+async def auth_signup(
+    body: schemas.SignUpInput,
+    request: Request,
+    response: Response,
+    s: Session,
+    settings: AppSettings,
+) -> schemas.AuthSessionResponse:
+    """Create a user account and start an HttpOnly session."""
+    _check_auth_rate_limit(request)
+    try:
+        email = auth.normalize_email(body.email)
+        password = auth.validate_password(body.password)
+        display_name = auth.normalize_display_name(body.display_name, email)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+
+    existing = await s.scalar(select(db.AppUser.id).where(db.AppUser.email == email))
+    if existing is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "an account with this email already exists")
+
+    user = db.AppUser(
+        email=email,
+        display_name=display_name,
+        password_hash=auth.hash_password(password),
+    )
+    s.add(user)
+    try:
+        await s.flush()
+    except IntegrityError as exc:
+        await s.rollback()
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "an account with this email already exists"
+        ) from exc
+
+    token = await _issue_session(s, settings, user)
+    await s.refresh(user)
+    _set_session_cookie(response, request, settings, token)
+    return _session_payload(user, settings)
+
+
+@router.post("/auth/signin")
+async def auth_signin(
+    body: schemas.SignInInput,
+    request: Request,
+    response: Response,
+    s: Session,
+    settings: AppSettings,
+) -> schemas.AuthSessionResponse:
+    """Authenticate by email and password and start an HttpOnly session."""
+    _check_auth_rate_limit(request)
+    try:
+        email = auth.normalize_email(body.email)
+    except ValueError:
+        auth.verify_password(body.password, auth.DUMMY_PASSWORD_HASH)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid email or password") from None
+
+    user = await s.scalar(select(db.AppUser).where(db.AppUser.email == email))
+    candidate_hash = user.password_hash if user is not None else auth.DUMMY_PASSWORD_HASH
+    if not auth.verify_password(body.password, candidate_hash) or user is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid email or password")
+
+    token = await _issue_session(s, settings, user)
+    _set_session_cookie(response, request, settings, token)
+    return _session_payload(user, settings)
+
+
+@router.post("/auth/signout")
+async def auth_signout(
+    request: Request, response: Response, s: Session, settings: AppSettings
+) -> schemas.AuthSessionResponse:
+    """Revoke the current session token (if any) and clear the session cookie."""
+    token = request.cookies.get(auth.SESSION_COOKIE)
+    if token:
+        await s.execute(
+            delete(db.UserSession).where(
+                db.UserSession.token_hash == auth.hash_session_token(token)
+            )
+        )
+        await s.commit()
+    _clear_session_cookie(response, request)
+    return _session_payload(None, settings)

@@ -17,7 +17,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
 
-from kilndesigner_api import db, schemas
+from kilndesigner_api import auth, db, schemas
 from kilndesigner_api.jobs import ArqRunner, InlineRunner, JobRunner
 from kilndesigner_api.routes import InvalidDesignError, router
 from kilndesigner_api.settings import Settings, get_settings
@@ -78,7 +78,7 @@ def _install_static_spa(app: FastAPI, static_root: Path) -> None:
         return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
 
 
-def _install_security_headers(app: FastAPI) -> None:
+def _install_security_headers(app: FastAPI, settings: Settings) -> None:
     @app.middleware("http")
     async def _security_headers_middleware(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
@@ -87,8 +87,11 @@ def _install_security_headers(app: FastAPI) -> None:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("X-Frame-Options", "DENY")
-        if request.url.scheme == "https":
+        forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+        if request.url.scheme == "https" or forwarded_proto == "https":
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        if (settings.site_label or "").strip().lower() == "staging":
+            response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
         if request.url.path.startswith("/assets/"):
             response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
         return response
@@ -114,9 +117,12 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
         await engine.dispose()
 
     app = FastAPI(title="Kilndesigner", version="0.1.0", lifespan=lifespan)
+    app.state.settings = settings
+    app.state.auth_limiter = auth.AuthRateLimiter(max_requests=settings.auth_rate_limit_max)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
+        allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -135,8 +141,8 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
         _install_static_spa(app, static_root)
     if settings.basic_auth_user and settings.basic_auth_password:
         _install_basic_auth(app, settings.basic_auth_user, settings.basic_auth_password)
-    if static_root is not None:
-        _install_security_headers(app)
+    if static_root is not None or (settings.site_label or "").strip().lower() == "staging":
+        _install_security_headers(app, settings)
     return app
 
 

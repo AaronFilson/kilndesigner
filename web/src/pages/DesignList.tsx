@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
 import {
+  ApiError,
   fetchDesign,
   useCreateDesign,
   useDeleteDesign,
@@ -67,7 +68,22 @@ export function DesignList() {
       </div>
       <ErrorAlert error={actionError ?? deleteDesign.error} />
       {designs.isPending && <p className="muted">Loading…</p>}
-      {designs.isError && <p className="error">{designs.error.message}</p>}
+      {designs.isError &&
+        (designs.error instanceof ApiError && designs.error.status === 401 ? (
+          <div className="auth-callout">
+            <p>Sign in or create an account to view and manage your saved kiln designs.</p>
+            <div className="auth-callout-actions">
+              <Link to="/signin" className="button">
+                Sign in
+              </Link>
+              <Link to="/signup" className="button secondary">
+                Create account
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <p className="error">{designs.error.message}</p>
+        ))}
       {designs.data?.length === 0 && (
         <p className="muted">No designs yet. Start one from a design file (YAML).</p>
       )}
