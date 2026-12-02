@@ -8,7 +8,13 @@ from typer.testing import CliRunner
 
 import kilndesigner_cli.main
 from kilndesigner.results import read_v2_series, read_v2_summary
-from kilndesigner.v2 import KilnSpec, MissingField, V2Report, V2StaticsReport
+from kilndesigner.v2 import (
+    FiringSchedule,
+    KilnSpec,
+    MissingField,
+    V2Report,
+    V2StaticsReport,
+)
 from kilndesigner_cli.main import app, v2_summary
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
@@ -17,6 +23,8 @@ FAST_FIRE = DESIGN2 / "fast-fire.yaml"
 OLSEN_24 = DESIGN2 / "olsen-kit-24.yaml"
 ROUND_ELECTRIC = DESIGN2 / "example-round-electric.yaml"
 GAS_CROSSDRAFT = DESIGN2 / "example-gas-crossdraft.yaml"
+PNW_HYBRID = DESIGN2 / "pnw-hybrid-crossdraft.yaml"
+CASTABLE_TEST = DESIGN2 / "example-diy-castable-test-kiln.yaml"
 
 FIREABLE_DESIGN2 = """\
 schema: 2
@@ -945,6 +953,8 @@ def test_v2_plan_and_geometry_dxf_and_html_hardware(tmp_path: Path) -> None:
     html_txt = html_out.read_text(encoding="utf-8")
     assert "Hardware &amp; Supply Sizing" in html_txt
     assert "Steel Restraint" in html_txt
+    assert "Arch Taper, Ring Courses &amp; Mortar" in html_txt
+    assert "Foundation &amp; Slab Assessment" in html_txt
 
     geom_dxf = tmp_path / "out" / "geom-imp.dxf"
     res_geom = runner.invoke(
@@ -960,3 +970,304 @@ def test_v2_plan_and_geometry_dxf_and_html_hardware(tmp_path: Path) -> None:
         app, ["v2-plan", str(FAST_FIRE), "--dxf", str(dxf_metric), "--units", "cubits"]
     )
     assert bad_units.exit_code == 2
+
+
+def test_v2_bricks_arch_ring_course_and_errors(tmp_path: Path) -> None:
+    fast_text = runner.invoke(app, ["v2-bricks", str(FAST_FIRE)])
+    assert fast_text.exit_code == 0, fast_text.output
+    assert "Brick & Mortar Schedule" in fast_text.output
+    assert "Arch Taper Schedule (" in fast_text.output
+    assert "skewback" in fast_text.output
+    assert "Course Layouts (" in fast_text.output
+    assert "BNZ Mortar Estimate (" in fast_text.output
+    assert "25 kg bags" in fast_text.output
+
+    fast_json = runner.invoke(app, ["v2-bricks", str(FAST_FIRE), "--json"])
+    assert fast_json.exit_code == 0, fast_json.output
+    fast_data = json.loads(fast_json.output)
+    assert fast_data["id"] == "fast-fire"
+    assert fast_data["arches"]
+    assert fast_data["courses"]
+    assert fast_data["mortar"]["brick_count"] > 0
+
+    round_ifb = tmp_path / "round_ifb.yaml"
+    round_ifb.write_text(
+        """\
+schema: 2
+name: Round IFB kiln
+mode: user
+frame:
+  origin: axis bottom centre
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor}
+  front: door
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: circle
+    diameter: 30 in
+    x_centre: origin
+    y_centre: origin
+    z_top: {from: floor, by: 27 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+    walls:
+      all:
+        faces: [all]
+        layers:
+        - material: ifb-jm26
+          library: ifb-jm26
+          thickness: 4.5 in
+""",
+        encoding="utf-8",
+    )
+    round_text = runner.invoke(app, ["v2-bricks", str(round_ifb)])
+    assert round_text.exit_code == 0, round_text.output
+    assert "Ring Brick Schedule (" in round_text.output
+
+    cast_text = runner.invoke(app, ["v2-bricks", str(CASTABLE_TEST)])
+    assert cast_text.exit_code == 0, cast_text.output
+    assert "Notes:" in cast_text.output
+
+    minimal = tmp_path / "minimal.yaml"
+    minimal.write_text(MINIMAL_DESIGN2, encoding="utf-8")
+    min_text = runner.invoke(app, ["v2-bricks", str(minimal)])
+    assert min_text.exit_code == 0, min_text.output
+    assert "Arch Taper Schedule: none" in min_text.output
+    assert "Ring Brick Schedule: none" in min_text.output
+    assert "Course Layouts: none" in min_text.output
+
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("schema: 2\nname: broken\n", encoding="utf-8")
+    assert runner.invoke(app, ["v2-bricks", str(bad)]).exit_code == 2
+    assert runner.invoke(app, ["v2-bricks", str(tmp_path / "missing.yaml")]).exit_code == 2
+
+
+def test_v2_schedule_presets_controller_furniture_and_errors(tmp_path: Path) -> None:
+    standalone = runner.invoke(app, ["v2-schedule"])
+    assert standalone.exit_code == 0, standalone.output
+    assert "Firing Schedule" in standalone.output
+    assert "Peak temp:" in standalone.output
+    assert "Orton Cone" in standalone.output
+    assert "Bartlett/Skutt Controller Program:" not in standalone.output
+    assert "Kiln Furniture Layout:" not in standalone.output
+
+    ctrl_res = runner.invoke(
+        app,
+        ["v2-schedule", "--preset", "bisque_cone_06", "--ambient-c", "25", "--controller"],
+    )
+    assert ctrl_res.exit_code == 0, ctrl_res.output
+    assert "Bisque Cone 06" in ctrl_res.output
+    assert "Bartlett/Skutt Controller Program:" in ctrl_res.output
+    assert "KILN CONTROLLER PROGRAM:" in ctrl_res.output
+    assert "STEP 1" in ctrl_res.output
+
+    with_design = runner.invoke(
+        app, ["v2-schedule", str(FAST_FIRE), "--preset", "fast_fire_cone_10", "--controller"]
+    )
+    assert with_design.exit_code == 0, with_design.output
+    assert "Kiln Furniture Layout:" in with_design.output
+    assert "Shelves:" in with_design.output
+    assert "Posts:" in with_design.output
+    assert "Thermal load:" in with_design.output
+
+    small_box = tmp_path / "small_box.yaml"
+    small_box.write_text(FIREABLE_DESIGN2, encoding="utf-8")
+    small_res = runner.invoke(app, ["v2-schedule", str(small_box)])
+    assert small_res.exit_code == 0, small_res.output
+    assert "Note:" in small_res.output
+
+    json_standalone = runner.invoke(app, ["v2-schedule", "--preset", "glaze_cone_6", "--json"])
+    assert json_standalone.exit_code == 0, json_standalone.output
+    payload_standalone = json.loads(json_standalone.output)
+    assert payload_standalone["schedule"]["peak_temp_c"] == pytest.approx(1222.0)
+    assert payload_standalone["furniture"] is None
+
+    json_design = runner.invoke(app, ["v2-schedule", str(ROUND_ELECTRIC), "--json"])
+    assert json_design.exit_code == 0, json_design.output
+    payload_design = json.loads(json_design.output)
+    assert payload_design["furniture"]["total_shelves"] > 0
+
+    bad_preset = runner.invoke(app, ["v2-schedule", "--preset", "unknown_cone_99"])
+    assert bad_preset.exit_code == 2
+    assert "Unknown firing schedule preset" in bad_preset.stderr
+
+    missing_file = runner.invoke(app, ["v2-schedule", str(tmp_path / "missing.yaml")])
+    assert missing_file.exit_code == 2
+    assert "design file not found" in missing_file.stderr
+
+    bad_ambient = runner.invoke(app, ["v2-schedule", "--ambient-c", "nan"])
+    assert bad_ambient.exit_code == 2
+    assert "--ambient-c" in bad_ambient.stderr
+
+    bad_yaml = tmp_path / "bad.yaml"
+    bad_yaml.write_text("schema: 2\nname: broken\n", encoding="utf-8")
+    assert runner.invoke(app, ["v2-schedule", str(bad_yaml)]).exit_code == 2
+
+    plain_sched = FiringSchedule(
+        name="Plain",
+        peak_temp_c=400.0,
+        total_duration_hr=2.0,
+        estimated_cone=None,
+        points=({"time_hr": 0.0, "temp_c": 20.0, "segment_index": 0.0},),
+        controller_program="STEP 1",
+        notes=(),
+    )
+    format_sched_fn = kilndesigner_cli.main.__dict__["_format_schedule_summary"]
+    plain_txt = format_sched_fn(plain_sched, None, show_controller=False)
+    assert "(none)" in plain_txt
+    assert "Notes:" not in plain_txt
+
+
+def test_v2_engineering_slab_doors_hybrid_and_errors(tmp_path: Path) -> None:
+    hybrid_text = runner.invoke(
+        app, ["v2-engineering", str(PNW_HYBRID), "--handover-temp-c", "850"]
+    )
+    assert hybrid_text.exit_code == 0, hybrid_text.output
+    assert "Engineering Assessment" in hybrid_text.output
+    assert "Foundation / Slab:" in hybrid_text.output
+    assert "Hybrid Firing (" in hybrid_text.output
+    assert "Evaluable Check Sheets (" in hybrid_text.output
+
+    hybrid_json = runner.invoke(
+        app, ["v2-engineering", str(PNW_HYBRID), "--handover-temp-c", "850", "--json"]
+    )
+    assert hybrid_json.exit_code == 0, hybrid_json.output
+    hyb_data = json.loads(hybrid_json.output)
+    assert hyb_data["id"] == "pnw hybrid cross-draft, cone 10, bricked door"
+    assert hyb_data["hybrid"]["handover_temp_c"] == pytest.approx(850.0)
+    assert hyb_data["check_sheets"]
+    assert all(s["status"] != "error" for s in hyb_data["check_sheets"])
+
+    slab_door = tmp_path / "slab_door.yaml"
+    slab_door.write_text(
+        """\
+schema: 2
+name: Concrete slab door box
+mode: user
+frame:
+  origin: front bottom centre
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: door
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: rectangle
+    length: 30 in
+    width: 24 in
+    x_from: origin
+    y_centre: origin
+    z_top: {from: floor, by: 36 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: concrete-slab
+      lining:
+        layers:
+        - material: ifb-jm26
+          library: ifb-jm26
+          thickness: 4.5 in
+    walls:
+      all:
+        faces: [all]
+        layers:
+        - material: ifb-jm26
+          library: ifb-jm26
+          thickness: 4.5 in
+  door:
+    kind: opening
+    role: door
+    in: {part: chamber, face: front}
+    shape: rectangle
+    width: 18 in
+    height: 22 in
+    z: {from: floor, by: 2 in}
+    z_point: foot
+  concrete-slab:
+    kind: post
+    in: chamber
+  elements:
+    kind: elements
+    in:
+    - {part: chamber, face: left}
+    - {part: chamber, face: right}
+    power: 9600 W
+    alloy: kanthal-a1
+firing:
+  draft:
+    kinds: [none]
+  targets:
+    top:
+      zone: chamber
+      cone: '10'
+      temperature: 2345 degF
+""",
+        encoding="utf-8",
+    )
+    slab_res = runner.invoke(app, ["v2-engineering", str(slab_door), "--moisture-pct", "4.5"])
+    assert slab_res.exit_code == 0, slab_res.output
+    assert "Concrete slab:    yes" in slab_res.output
+    assert "Slab temp:" in slab_res.output
+    assert "Concrete cp:" in slab_res.output
+    assert "4.5% moisture" in slab_res.output
+    assert "Door Headers (1):" in slab_res.output
+    assert "Hybrid Firing: none" in slab_res.output
+
+    minimal = tmp_path / "minimal.yaml"
+    minimal.write_text(MINIMAL_DESIGN2, encoding="utf-8")
+    min_res = runner.invoke(app, ["v2-engineering", str(minimal)])
+    assert min_res.exit_code == 0, min_res.output
+    assert "Door Headers: none" in min_res.output
+    assert "Hybrid Firing: none" in min_res.output
+    assert "Evaluable Check Sheets (0): none" in min_res.output
+
+    unbounded = tmp_path / "unbounded.yaml"
+    unbounded.write_text(
+        """\
+schema: 2
+name: Unbounded box
+mode: user
+frame:
+  origin: front bottom centre
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: loading end
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: rectangle
+    length: {not_given: {kind: not-printed, says: 'not given'}}
+    width: {not_given: {kind: not-printed, says: 'not given'}}
+    x_from: origin
+    y_centre: origin
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+""",
+        encoding="utf-8",
+    )
+    unb_res = runner.invoke(app, ["v2-engineering", str(unbounded)])
+    assert unb_res.exit_code == 0, unb_res.output
+    assert "Footprint:" not in unb_res.output
+    assert "Dead load:" not in unb_res.output
+    assert "Bearing pressure:" not in unb_res.output
+
+    # Error paths
+    bad_moist = runner.invoke(app, ["v2-engineering", str(minimal), "--moisture-pct", "12"])
+    assert bad_moist.exit_code == 2
+    assert "--moisture-pct" in bad_moist.stderr
+
+    bad_handover = runner.invoke(app, ["v2-engineering", str(minimal), "--handover-temp-c", "inf"])
+    assert bad_handover.exit_code == 2
+    assert "--handover-temp-c" in bad_handover.stderr
+
+    bad_yaml = tmp_path / "bad.yaml"
+    bad_yaml.write_text("schema: 2\nname: broken\n", encoding="utf-8")
+    assert runner.invoke(app, ["v2-engineering", str(bad_yaml)]).exit_code == 2

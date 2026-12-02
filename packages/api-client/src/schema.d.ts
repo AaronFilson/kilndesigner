@@ -618,6 +618,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/bricks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bricks V2
+         * @description Compute arch/ring brick taper schedules, course layouts, and BNZ mortar estimates.
+         */
+        post: operations["bricks_v2_api_v2_bricks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/schedules/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List V2 Schedule Presets
+         * @description List standard ceramic firing schedule presets.
+         */
+        get: operations["list_v2_schedule_presets_api_v2_schedules_presets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Schedule V2
+         * @description Evaluate a custom or preset firing schedule and optional KilnSpec furniture layout.
+         */
+        post: operations["schedule_v2_api_v2_schedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/engineering": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Engineering V2
+         * @description Compute foundation slab, door header, hybrid firing, and ADR 0013 check sheets.
+         */
+        post: operations["engineering_v2_api_v2_engineering_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -668,6 +748,86 @@ export interface components {
          * @enum {string}
          */
         BuildStatus: "queued" | "running" | "done" | "failed";
+        /**
+         * Cell
+         * @description One row: an input (no ``expr``) or a formula over the rows above. A fact that isn't a number
+         *     has ``text`` and no ``value``.
+         */
+        Cell: {
+            /** Symbol */
+            symbol: string;
+            /** Meaning */
+            meaning: string;
+            /** Value */
+            value?: number | null;
+            /** Text */
+            text?: string | null;
+            /**
+             * Unit
+             * @default
+             */
+            unit: string;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /**
+             * Scale
+             * @default 1
+             */
+            scale: number;
+            /**
+             * Offset
+             * @default 0
+             */
+            offset: number;
+            /** Expr */
+            expr?: string | null;
+            /** Formula */
+            formula?: string | null;
+            /** Source */
+            source?: string | null;
+        };
+        /**
+         * Check
+         * @description Why a finding was raised: its sheet, the requirements, and what would change the result.
+         */
+        Check: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Label */
+            label?: string | null;
+            /** Reference */
+            reference?: string | null;
+            /** Cells */
+            cells: components["schemas"]["Cell"][];
+            /** Requirements */
+            requirements: components["schemas"]["Requirement"][];
+            /** Rule */
+            rule?: string | null;
+            /**
+             * Rule Holds
+             * @default true
+             */
+            rule_holds: boolean;
+            /**
+             * Rule Level
+             * @default error
+             * @enum {string}
+             */
+            rule_level: "warning" | "error";
+            lever?: components["schemas"]["Lever"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "warning" | "error";
+            /** Solve */
+            solve?: string | null;
+        };
         /**
          * CheckedDesign
          * @description A valid design, both ways: the JSON document the forms edit and the YAML the tab shows.
@@ -818,6 +978,20 @@ export interface components {
             detail: components["schemas"]["Problem"][];
         };
         /**
+         * Lever
+         * @description The input the builder controls, and the range (SI) to look for a change of state in.
+         */
+        Lever: {
+            /** Symbol */
+            symbol: string;
+            /** Lo */
+            lo: number;
+            /** Hi */
+            hi: number;
+            /** Step */
+            step?: number | null;
+        };
+        /**
          * Library
          * @description What a design can choose from: materials, element alloys, cones, burners and what a
          *     castable can be mixed from.
@@ -913,6 +1087,27 @@ export interface components {
             /** Msg */
             msg: string;
         };
+        /** Requirement */
+        Requirement: {
+            /** Left */
+            left: string;
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "<=" | "<" | ">=" | ">";
+            /** Right */
+            right: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "warning" | "error";
+            /** Holds */
+            holds: boolean;
+            /** Margin */
+            margin: string;
+        };
         /**
          * SectionBounds2D
          * @description 2D x-z cross-section bounding box in SI meters.
@@ -978,6 +1173,42 @@ export interface components {
             created_at: string;
             /** Finished At */
             finished_at: string | null;
+        };
+        /**
+         * V2ArchBrickSchedule
+         * @description Arch brick taper combination schedule for one vaulted roof.
+         */
+        V2ArchBrickSchedule: {
+            /** Name */
+            name: string;
+            /** Profile */
+            profile?: string | null;
+            /** Span M */
+            span_m: number;
+            /** Rise M */
+            rise_m: number;
+            /** Thickness M */
+            thickness_m: number;
+            /** Inside Radius M */
+            inside_radius_m: number;
+            /** Central Angle Deg */
+            central_angle_deg: number;
+            /** Skewback Angle Deg */
+            skewback_angle_deg: number;
+            /** Arch Length M */
+            arch_length_m: number;
+            /** Bricks Per Ring */
+            bricks_per_ring: {
+                [key: string]: number;
+            };
+            /** Total Per Ring */
+            total_per_ring: number;
+            /** Ring Count */
+            ring_count: number;
+            /** Total Bricks */
+            total_bricks: number;
+            /** Source Table */
+            source_table: string;
         };
         /**
          * V2BomItem
@@ -1060,6 +1291,25 @@ export interface components {
             }[];
             /** Missing */
             missing: components["schemas"]["V2MissingField"][];
+        };
+        /**
+         * V2BrickScheduleResponse
+         * @description Complete shop-floor masonry brick, arch taper, and mortar schedule.
+         */
+        V2BrickScheduleResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Arches */
+            arches: components["schemas"]["V2ArchBrickSchedule"][];
+            /** Rings */
+            rings: components["schemas"]["V2RingBrickSchedule"][];
+            /** Courses */
+            courses: components["schemas"]["V2CourseLayout"][];
+            mortar: components["schemas"]["V2MortarEstimate"];
+            /** Notes */
+            notes: string[];
         };
         /**
          * V2BuilderDraft
@@ -1392,7 +1642,7 @@ export interface components {
         };
         /**
          * V2ChecksResponse
-         * @description Principled ADR 0017 engineering check findings for one schema-2 kiln.
+         * @description Principled ADR 0017 engineering check findings and ADR 0013 evaluable sheets.
          */
         V2ChecksResponse: {
             /** Id */
@@ -1401,6 +1651,32 @@ export interface components {
             name: string;
             /** Findings */
             findings: components["schemas"]["V2CheckFinding"][];
+            /** Sheets */
+            sheets?: components["schemas"]["Check"][];
+        };
+        /**
+         * V2CourseLayout
+         * @description Course-by-course masonry layout for one chamber wall, partition, or bag wall.
+         */
+        V2CourseLayout: {
+            /** Part */
+            part: string;
+            /** Width Or Circumference M */
+            width_or_circumference_m: number;
+            /** Height M */
+            height_m: number;
+            /** Brick Length M */
+            brick_length_m: number;
+            /** Course Height M */
+            course_height_m: number;
+            /** Courses */
+            courses: number;
+            /** Bricks Per Course */
+            bricks_per_course: number;
+            /** Bond */
+            bond: string;
+            /** Total Bricks */
+            total_bricks: number;
         };
         /**
          * V2DesignInput
@@ -1432,6 +1708,63 @@ export interface components {
             run_firing: boolean;
             /** Firing Limit S */
             firing_limit_s?: number | null;
+        };
+        /**
+         * V2DoorHeaderAnalysis
+         * @description Aggregated door header analysis across door openings in a KilnSpec.
+         */
+        V2DoorHeaderAnalysis: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Doors */
+            doors: components["schemas"]["V2DoorHeaderItem"][];
+            /** Missing */
+            missing: components["schemas"]["V2MissingField"][];
+            /** Notes */
+            notes: string[];
+        };
+        /**
+         * V2DoorHeaderItem
+         * @description BIA TN 31B / AISC 360-16 lintel analysis for one door opening.
+         */
+        V2DoorHeaderItem: {
+            /** Name */
+            name: string;
+            /** Host */
+            host?: string | null;
+            /** Face */
+            face?: string | null;
+            /** Shape */
+            shape?: string | null;
+            /** Clear Span M */
+            clear_span_m?: number | null;
+            /** Bearing M */
+            bearing_m?: number | null;
+            /** Effective Span M */
+            effective_span_m?: number | null;
+            /** Wall Thickness M */
+            wall_thickness_m?: number | null;
+            /** Wall Above M */
+            wall_above_m?: number | null;
+            /** Arching Applies */
+            arching_applies?: boolean | null;
+            /**
+             * Load Model
+             * @enum {string}
+             */
+            load_model: "arching_triangle" | "full_wall" | "unmodelled";
+            /** Total Load N */
+            total_load_n?: number | null;
+            /** Max Moment Nm */
+            max_moment_nm?: number | null;
+            /** Required Sx In3 */
+            required_sx_in3?: number | null;
+            /** Recommended Section */
+            recommended_section?: string | null;
+            /** Notes */
+            notes: string[];
         };
         /**
          * V2DxfRequest
@@ -1488,6 +1821,43 @@ export interface components {
             notes: string[];
         };
         /**
+         * V2EngineeringRequest
+         * @description Request body for ``POST /api/v2/engineering``.
+         */
+        V2EngineeringRequest: {
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Moisture Pct
+             * @default 3
+             */
+            moisture_pct: number;
+            /**
+             * Handover Temp C
+             * @default 900
+             */
+            handover_temp_c: number;
+        };
+        /**
+         * V2EngineeringResponse
+         * @description Combined foundation, door header, hybrid firing, and evaluable check sheets.
+         */
+        V2EngineeringResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            foundation: components["schemas"]["V2FoundationAnalysis"];
+            door_headers: components["schemas"]["V2DoorHeaderAnalysis"];
+            hybrid?: components["schemas"]["V2HybridFiringAnalysis"] | null;
+            /** Check Sheets */
+            check_sheets: components["schemas"]["Check"][];
+        };
+        /**
          * V2ExampleDetail
          * @description A reference kiln example in ``examples/design2/`` with its YAML source.
          */
@@ -1528,6 +1898,26 @@ export interface components {
             lam?: number | null;
         };
         /**
+         * V2FiringSchedule
+         * @description Evaluated firing curve, Orton cone equivalence, and controller program.
+         */
+        V2FiringSchedule: {
+            /** Name */
+            name: string;
+            /** Peak Temp C */
+            peak_temp_c: number;
+            /** Total Duration Hr */
+            total_duration_hr: number;
+            /** Estimated Cone */
+            estimated_cone?: string | null;
+            /** Points */
+            points: components["schemas"]["V2SchedulePoint"][];
+            /** Controller Program */
+            controller_program: string;
+            /** Notes */
+            notes: string[];
+        };
+        /**
          * V2FiringSummary
          * @description The persisted summary of one v2 firing.
          */
@@ -1554,6 +1944,71 @@ export interface components {
             gas_names: string[];
             /** Step Count */
             step_count: number;
+        };
+        /**
+         * V2FoundationAnalysis
+         * @description Foundation bearing and concrete-slab thermal spalling summary.
+         */
+        V2FoundationAnalysis: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Floor Below */
+            floor_below?: string | null;
+            /** Is Concrete Slab */
+            is_concrete_slab: boolean;
+            /** Footprint M2 */
+            footprint_m2?: number | null;
+            /** Estimated Dead Load Kg */
+            estimated_dead_load_kg?: number | null;
+            /** Bearing Pressure Kpa */
+            bearing_pressure_kpa?: number | null;
+            /** Underside Temp C */
+            underside_temp_c?: number | null;
+            /** Concrete Cp J Kg K */
+            concrete_cp_j_kg_k?: number | null;
+            /** Moisture Pct */
+            moisture_pct: number;
+            /** Air Gap Recommended */
+            air_gap_recommended: boolean;
+            /**
+             * Spalling Risk
+             * @enum {string}
+             */
+            spalling_risk: "none" | "caution" | "high" | "not_applicable";
+            /** Missing */
+            missing: components["schemas"]["V2MissingField"][];
+            /** Notes */
+            notes: string[];
+        };
+        /**
+         * V2FurnitureLayout
+         * @description Kiln shelf/post furniture count, stacking volume, and thermal load.
+         */
+        V2FurnitureLayout: {
+            /** Shelves Per Layer */
+            shelves_per_layer: number;
+            /** Shelf Layers */
+            shelf_layers: number;
+            /** Total Shelves */
+            total_shelves: number;
+            /** Post Count */
+            post_count: number;
+            /** Shelf Width M */
+            shelf_width_m: number;
+            /** Shelf Depth M */
+            shelf_depth_m: number;
+            /** Stacking Volume M3 */
+            stacking_volume_m3: number;
+            /** Furniture Mass Kg */
+            furniture_mass_kg: number;
+            /** Ware Mass Kg */
+            ware_mass_kg: number;
+            /** Total Thermal Load Kg */
+            total_thermal_load_kg: number;
+            /** Notes */
+            notes: string[];
         };
         /**
          * V2GasSupplySizing
@@ -1667,6 +2122,48 @@ export interface components {
             notes: string[];
         };
         /**
+         * V2HybridFiringAnalysis
+         * @description Hybrid electric + combustion firing heat-share and handover analysis.
+         */
+        V2HybridFiringAnalysis: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Alloy Id */
+            alloy_id: string;
+            /** Alloy Name */
+            alloy_name: string;
+            /** Endothermic Limit C */
+            endothermic_limit_c: number;
+            /** Handover Temp C */
+            handover_temp_c: number;
+            /** Electric Kw */
+            electric_kw?: number | null;
+            /** Burner Btu Hr */
+            burner_btu_hr?: number | null;
+            /** Burner Kw */
+            burner_kw?: number | null;
+            /** Total Peak Input Kw */
+            total_peak_input_kw?: number | null;
+            /** Electric Peak Share */
+            electric_peak_share?: number | null;
+            /** Late Available Heat Fraction */
+            late_available_heat_fraction?: number | null;
+            /** Late Burner Delivered Kw */
+            late_burner_delivered_kw?: number | null;
+            /** Late Electric Share */
+            late_electric_share?: number | null;
+            /** Target Temp C */
+            target_temp_c?: number | null;
+            /** Fuel Kinds */
+            fuel_kinds: string[];
+            /** Missing */
+            missing: components["schemas"]["V2MissingField"][];
+            /** Notes */
+            notes: string[];
+        };
+        /**
          * V2MissingField
          * @description A design path whose value is absent or unmodelled.
          */
@@ -1675,6 +2172,138 @@ export interface components {
             path: string;
             /** Reason */
             reason: string;
+        };
+        /**
+         * V2MortarEstimate
+         * @description BNZ refractory mortar estimate for brick masonry.
+         */
+        V2MortarEstimate: {
+            /** Brick Count */
+            brick_count: number;
+            /** Mortar Kg Lo */
+            mortar_kg_lo: number;
+            /** Mortar Kg Hi */
+            mortar_kg_hi: number;
+            /** Bags 25Kg Lo */
+            bags_25kg_lo: number;
+            /** Bags 25Kg Hi */
+            bags_25kg_hi: number;
+            /** Reference */
+            reference: string;
+        };
+        /**
+         * V2RingBrickSchedule
+         * @description Circular wall brick combination schedule for one cylindrical lining.
+         */
+        V2RingBrickSchedule: {
+            /** Name */
+            name: string;
+            /** Inside Diameter M */
+            inside_diameter_m: number;
+            /** Thickness M */
+            thickness_m: number;
+            /** Counts Per Course */
+            counts_per_course: {
+                [key: string]: number;
+            };
+            /** Total Per Course */
+            total_per_course: number;
+            /** Courses */
+            courses: number;
+            /** Total Bricks */
+            total_bricks: number;
+            /** Source Table */
+            source_table: string;
+        };
+        /**
+         * V2SchedulePoint
+         * @description One timestamped point along an evaluated firing curve.
+         */
+        V2SchedulePoint: {
+            /** Time Hr */
+            time_hr: number;
+            /** Temp C */
+            temp_c: number;
+            /** Segment Index */
+            segment_index: number;
+        };
+        /**
+         * V2SchedulePreset
+         * @description Named preset firing schedule definition.
+         */
+        V2SchedulePreset: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Segments */
+            segments: components["schemas"]["V2ScheduleSegment"][];
+        };
+        /**
+         * V2ScheduleRequest
+         * @description Request body for ``POST /api/v2/schedule``.
+         */
+        V2ScheduleRequest: {
+            /** Preset */
+            preset?: string | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * Ambient C
+             * @default 20
+             */
+            ambient_c: number;
+            /** Segments */
+            segments?: components["schemas"]["V2ScheduleSegment"][] | null;
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Shelf Clearance M
+             * @default 0.22
+             */
+            shelf_clearance_m: number;
+            /**
+             * Ware Density Kg M3
+             * @default 320
+             */
+            ware_density_kg_m3: number;
+        };
+        /**
+         * V2ScheduleResponse
+         * @description Evaluated firing schedule and optional KilnSpec shelf/furniture layout.
+         */
+        V2ScheduleResponse: {
+            schedule: components["schemas"]["V2FiringSchedule"];
+            furniture?: components["schemas"]["V2FurnitureLayout"] | null;
+        };
+        /**
+         * V2ScheduleSegment
+         * @description One firing schedule step (ramp, hold, or controlled cool).
+         */
+        V2ScheduleSegment: {
+            /** Label */
+            label: string;
+            /** Target Temp C */
+            target_temp_c: number;
+            /** Rate C Per Hr */
+            rate_c_per_hr?: number | null;
+            /** Duration Hr */
+            duration_hr?: number | null;
+            /**
+             * Hold Hr
+             * @default 0
+             */
+            hold_hr: number;
+            /**
+             * Segment Type
+             * @default ramp
+             * @enum {string}
+             */
+            segment_type: "ramp" | "hold" | "cool";
         };
         /**
          * V2SteelBandSizing
@@ -2870,6 +3499,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V2BuilderRenderResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    bricks_v2_api_v2_bricks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DesignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2BrickScheduleResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    list_v2_schedule_presets_api_v2_schedules_presets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2SchedulePreset"][];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    schedule_v2_api_v2_schedule_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2ScheduleRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ScheduleResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    engineering_v2_api_v2_engineering_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2EngineeringRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2EngineeringResponse"];
                 };
             };
             /** @description The design is not valid */

@@ -1097,3 +1097,294 @@ describe("ComparePage", () => {
     expect(await screen.findByText(/res err|left res err/)).toBeTruthy();
   });
 });
+
+describe("ReferenceBrowser Phase G & SharePage", () => {
+  it("toggles 2D/3D, opens Schedule & Furniture, Masonry Courses, Check Sheets, and Copies share link on /reference without flags on Analysis", async () => {
+    const fastYaml = "schema: 2\nname: Olsen fast-fire wood kiln\nmode: reference\n";
+    server.routes.set("GET /api/v2/catalog", () => json(catalogEntries));
+    server.routes.set("GET /api/v2/catalog/fast-fire", () =>
+      json({ ...catalogEntries[0], source: fastYaml }),
+    );
+    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+    server.routes.set("POST /api/v2/bom", () =>
+      json({
+        id: "fast-fire",
+        name: "Olsen fast-fire wood kiln",
+        items: [],
+        totals_by_material: [],
+        castables: [],
+        total_bricks: 300,
+        total_bricks_with_waste: 330,
+        total_mass_kg: 400,
+        total_volume_m3: 0.7,
+        steps: [],
+        missing: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/bricks", () =>
+      json({
+        id: "fast-fire",
+        name: "Olsen fast-fire wood kiln",
+        arches: [],
+        rings: [],
+        courses: [],
+        mortar: {
+          brick_count: 300,
+          mortar_kg_lo: 50,
+          mortar_kg_hi: 65,
+          bags_25kg_lo: 2,
+          bags_25kg_hi: 3,
+          reference: "BNZ",
+        },
+        notes: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/checks", () =>
+      json({ id: "fast-fire", name: "Olsen fast-fire wood kiln", findings: [], sheets: [] }),
+    );
+    server.routes.set("POST /api/v2/engineering", () =>
+      json({
+        id: "fast-fire",
+        name: "Olsen fast-fire wood kiln",
+        foundation: {
+          id: "fast-fire",
+          name: "Olsen fast-fire wood kiln",
+          floor_below: null,
+          is_concrete_slab: false,
+          footprint_m2: 1.5,
+          estimated_dead_load_kg: 900,
+          bearing_pressure_kpa: 5.9,
+          underside_temp_c: null,
+          concrete_cp_j_kg_k: null,
+          moisture_pct: 3,
+          air_gap_recommended: false,
+          spalling_risk: "not_applicable",
+          missing: [],
+          notes: [],
+        },
+        door_headers: {
+          id: "fast-fire",
+          name: "Olsen fast-fire wood kiln",
+          doors: [],
+          missing: [],
+          notes: [],
+        },
+        hybrid: null,
+        check_sheets: [],
+      }),
+    );
+    server.routes.set("GET /api/v2/schedules/presets", () =>
+      json([
+        {
+          id: "wood_cone_10",
+          name: "Wood Cone 10",
+          segments: [
+            {
+              label: "Fire",
+              target_temp_c: 1300,
+              rate_c_per_hr: 100,
+              hold_hr: 0.5,
+              segment_type: "ramp",
+            },
+          ],
+        },
+      ]),
+    );
+    server.routes.set("POST /api/v2/schedule", () =>
+      json({
+        schedule: {
+          name: "Wood Cone 10",
+          peak_temp_c: 1300,
+          total_duration_hr: 13.3,
+          estimated_cone: "Cone 10",
+          points: [
+            { time_hr: 0, temp_c: 20, segment_index: 0 },
+            { time_hr: 13.3, temp_c: 1300, segment_index: 0 },
+          ],
+          controller_program: "SEG 1: 100 -> 1300",
+          notes: [],
+        },
+        furniture: null,
+      }),
+    );
+
+    await app("/reference");
+    fireEvent.click(await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" }));
+    await waitFor(() => expect(yaml().state.doc.toString()).toBe(fastYaml));
+
+    // Critical /reference invariant: Analysis default, 2D default, zero warning/error/alert nodes
+    await waitFor(() => expect(document.querySelector(".drawing-2d")).toBeTruthy());
+    expect(document.querySelector(".error")).toBeNull();
+    expect(document.querySelector(".warning")).toBeNull();
+    expect(document.querySelector(".problems")).toBeNull();
+    expect(document.querySelector(".level")).toBeNull();
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+
+    // Switch 2D -> 3D -> 2D
+    fireEvent.click(screen.getByRole("button", { name: "3D" }));
+    expect(document.querySelector(".viewer-3d-frame")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "2D" }));
+    expect(document.querySelector(".drawing-2d")).toBeTruthy();
+
+    // Copy share link fallback, then clipboard success
+    Object.defineProperty(navigator, "clipboard", {
+      value: undefined,
+      configurable: true,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Copy share link" }));
+    expect(await screen.findByText(/Share link ready \(copy manually\):/)).toBeTruthy();
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Copy share link" }));
+    expect(await screen.findByText(/Share link copied to clipboard\./)).toBeTruthy();
+
+    // BOM -> Masonry Courses
+    fireEvent.click(screen.getByRole("tab", { name: "BOM & Build Plan" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Masonry Courses & Arch Taper" }));
+    expect(await screen.findByText("BNZ Refractory Mortar Estimate")).toBeTruthy();
+
+    // Checks -> Engineering cards
+    fireEvent.click(screen.getByRole("tab", { name: "Checks" }));
+    expect(await screen.findByText("Foundation Slab")).toBeTruthy();
+
+    // Schedule & Furniture
+    fireEvent.click(screen.getByRole("tab", { name: "Schedule & Furniture" }));
+    expect(await screen.findByText("13.3 hr")).toBeTruthy();
+  });
+
+  it("renders /share?s=..., /share/$designId, invalid/empty share states, and forks to designs", async () => {
+    const { encodeShareSnapshot } = await import("../share");
+    const token = encodeShareSnapshot({
+      name: "Shared Olsen Kiln",
+      source: "schema: 2\nname: Shared Olsen Kiln\nmode: user\n",
+      units: "imperial",
+    });
+
+    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+    server.routes.set("POST /api/v2/design", () => json(v2Report));
+    server.routes.set("POST /api/v2/bom", () =>
+      json({
+        id: "shared",
+        name: "Shared Olsen Kiln",
+        items: [],
+        totals_by_material: [],
+        castables: [],
+        total_bricks: 120,
+        total_bricks_with_waste: 132,
+        total_mass_kg: 180,
+        total_volume_m3: 0.4,
+        steps: [],
+        missing: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/checks", () =>
+      json({ id: "shared", name: "Shared Olsen Kiln", findings: [], sheets: [] }),
+    );
+    server.routes.set("POST /api/v2/engineering", () =>
+      json({
+        id: "shared",
+        name: "Shared Olsen Kiln",
+        foundation: {
+          id: "shared",
+          name: "Shared Olsen Kiln",
+          floor_below: null,
+          is_concrete_slab: false,
+          footprint_m2: null,
+          estimated_dead_load_kg: null,
+          bearing_pressure_kpa: null,
+          underside_temp_c: null,
+          concrete_cp_j_kg_k: null,
+          moisture_pct: 3,
+          air_gap_recommended: false,
+          spalling_risk: "not_applicable",
+          missing: [],
+          notes: [],
+        },
+        door_headers: { id: "shared", name: "Shared Olsen Kiln", doors: [], missing: [], notes: [] },
+        hybrid: null,
+        check_sheets: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/hardware", () =>
+      json({
+        id: "shared",
+        name: "Shared Olsen Kiln",
+        firing_kind: "none",
+        steel: null,
+        electric: null,
+        gas: null,
+        notes: [],
+      }),
+    );
+    server.routes.set("POST /api/designs", () => json(designAt(1, "Shared Olsen Kiln"), 201));
+    server.routes.set("POST /api/builds/b1", () => json(build("b1", { status: "queued" }), 202));
+
+    await app(`/share?s=${token}`);
+    expect(await screen.findByRole("heading", { name: "Shared Olsen Kiln", level: 1 })).toBeTruthy();
+    expect(screen.getByText("Shared Read-Only Snapshot")).toBeTruthy();
+    expect(screen.getByText(/Snapshot units: imperial/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+
+    // 2D / 3D toggle + tabs on SharePage
+    fireEvent.click(screen.getByRole("button", { name: "3D" }));
+    expect(document.querySelector(".viewer-3d-frame")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "BOM" }));
+    expect(await screen.findByText("120")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Checks" }));
+    expect(await screen.findByText("Foundation Slab")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Hardware" }));
+    expect(await screen.findByText(/No structural steel/)).toBeTruthy();
+
+    // Fork to my designs
+    designD1();
+    fireEvent.click(screen.getByRole("button", { name: "Fork to my designs" }));
+    expect(await screen.findByRole("heading", { name: "Test kiln", level: 1 })).toBeTruthy();
+
+    // /share/$designId via fetchDesign + 404 error + missing/invalid ?s=
+    cleanup();
+    server.routes.set("GET /api/designs/d1", () => json(designAt(2, "Saved Shared Kiln")));
+    await app("/share/d1");
+    expect(await screen.findByRole("heading", { name: "Saved Shared Kiln", level: 1 })).toBeTruthy();
+    expect(screen.getByText(/Version 2/)).toBeTruthy();
+
+    cleanup();
+    await app(`/share/d1?s=${token}`);
+    expect(await screen.findByRole("heading", { name: "Shared Olsen Kiln", level: 1 })).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/designs/missing", () => json({ detail: "Design not found" }, 404));
+    await app("/share/missing");
+    expect((await screen.findByRole("alert")).textContent).toBe("Design not found");
+
+    cleanup();
+    await app("/share");
+    expect(await screen.findByText("No shared snapshot provided")).toBeTruthy();
+
+    cleanup();
+    await app("/share?s=bad$token");
+    expect(await screen.findByText("Invalid share snapshot")).toBeTruthy();
+
+    cleanup();
+    await app("/share/d1?s=bad$token");
+    expect(await screen.findByText("Invalid share snapshot")).toBeTruthy();
+
+    // Error states inside ShareViewer tabs (analysis, geometry, bom, checks)
+    cleanup();
+    server.routes.set("POST /api/v2/geometry", () => json({ detail: "Geom err" }, 500));
+    server.routes.set("POST /api/v2/design", () => json({ detail: "Design err" }, 500));
+    server.routes.set("POST /api/v2/bom", () => json({ detail: "BOM err" }, 500));
+    server.routes.set("POST /api/v2/checks", () => json({ detail: "Checks err" }, 500));
+    await app(`/share?s=${token}`);
+    expect(await screen.findByText(/Geometry unavailable: Geom err/)).toBeTruthy();
+    expect(await screen.findByText("Design err")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "BOM" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("BOM err");
+    fireEvent.click(screen.getByRole("tab", { name: "Checks" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Checks err");
+  });
+});

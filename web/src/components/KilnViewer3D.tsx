@@ -1,0 +1,380 @@
+// Zero-dependency interactive 3D kiln viewer (native WebGL with automatic SVG 3D fallback).
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
+
+import type { V2GeometryPreview } from "../geometryTypes";
+import { buildKilnMesh, orbitCameraMatrix, projectMeshToSvgFaces, type KilnMesh3D } from "../mesh3d";
+
+const VIEW_WIDTH = 640;
+const VIEW_HEIGHT = 400;
+const DEFAULT_AZIMUTH = 35;
+const DEFAULT_ELEVATION = 25;
+const DEFAULT_ZOOM = 1;
+const LIGHT_DIRECTION = new Float32Array([0.45, 0.35, 0.82]);
+
+const VERTEX_SHADER_SRC = `
+attribute vec3 aPosition;
+attribute vec3 aNormal;
+attribute vec3 aColor;
+uniform mat4 uViewProjection;
+varying vec3 vNormal;
+varying vec3 vColor;
+void main() {
+  gl_Position = uViewProjection * vec4(aPosition, 1.0);
+  vNormal = aNormal;
+  vColor = aColor;
+}
+`;
+
+const FRAGMENT_SHADER_SRC = `
+precision mediump float;
+uniform vec3 uLightDir;
+varying vec3 vNormal;
+varying vec3 vColor;
+void main() {
+  float diff = max(dot(normalize(vNormal), normalize(uLightDir)), 0.0);
+  vec3 lit = vColor * (0.48 + 0.52 * diff);
+  gl_FragColor = vec4(lit, 1.0);
+}
+`;
+
+function compileShader(
+  gl: WebGLRenderingContext,
+  type: number,
+  source: string,
+): WebGLShader | null {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    gl.deleteShader?.(shader);
+    return null;
+  }
+  return shader;
+}
+
+function buildWireframeBuffers(mesh: KilnMesh3D): {
+  positions: Float32Array;
+  normals: Float32Array;
+  colors: Float32Array;
+  vertexCount: number;
+} {
+  const triCount = mesh.triangleCount;
+  const positions = new Float32Array(triCount * 18);
+  const normals = new Float32Array(triCount * 18);
+  const colors = new Float32Array(triCount * 18);
+  const edgeOrder = [0, 1, 1, 2, 2, 0];
+
+  for (let t = 0; t < triCount; t += 1) {
+    const srcBase = t * 9;
+    const dstBase = t * 18;
+    for (let e = 0; e < 6; e += 1) {
+      const vIdx = edgeOrder[e]!;
+      const s = srcBase + vIdx * 3;
+      const d = dstBase + e * 3;
+      positions[d] = mesh.positions[s]!;
+      positions[d + 1] = mesh.positions[s + 1]!;
+      positions[d + 2] = mesh.positions[s + 2]!;
+      normals[d] = mesh.normals[s]!;
+      normals[d + 1] = mesh.normals[s + 1]!;
+      normals[d + 2] = mesh.normals[s + 2]!;
+      colors[d] = mesh.colors[s]!;
+      colors[d + 1] = mesh.colors[s + 1]!;
+      colors[d + 2] = mesh.colors[s + 2]!;
+    }
+  }
+  return { positions, normals, colors, vertexCount: triCount * 6 };
+}
+
+function drawWebGLMesh(
+  canvas: HTMLCanvasElement,
+  mesh: KilnMesh3D,
+  azimuthDeg: number,
+  elevationDeg: number,
+  zoom: number,
+  wireframe: boolean,
+): boolean {
+  let gl: WebGLRenderingContext | null = null;
+  try {
+    gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
+  } catch {
+    gl = null;
+  }
+  if (!gl) return false;
+
+  const vert = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
+  const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC);
+  if (!vert || !frag) {
+    if (vert) gl.deleteShader?.(vert);
+    if (frag) gl.deleteShader?.(frag);
+    return false;
+  }
+
+  const program = gl.createProgram();
+  if (!program) {
+    gl.deleteShader?.(vert);
+    gl.deleteShader?.(frag);
+    return false;
+  }
+  gl.attachShader(program, vert);
+  gl.attachShader(program, frag);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram?.(program);
+    gl.deleteShader?.(vert);
+    gl.deleteShader?.(frag);
+    return false;
+  }
+
+  gl.useProgram(program);
+
+  const data = wireframe
+    ? buildWireframeBuffers(mesh)
+    : {
+        positions: mesh.positions,
+        normals: mesh.normals,
+        colors: mesh.colors,
+        vertexCount: mesh.triangleCount * 3,
+      };
+
+  const bindAttr = (name: string, bufData: Float32Array): WebGLBuffer | null => {
+    const loc = gl!.getAttribLocation(program, name);
+    const buffer = gl!.createBuffer();
+    if (loc < 0 || !buffer) return buffer;
+    gl!.bindBuffer(gl!.ARRAY_BUFFER, buffer);
+    gl!.bufferData(gl!.ARRAY_BUFFER, bufData, gl!.STATIC_DRAW);
+    gl!.enableVertexAttribArray(loc);
+    gl!.vertexAttribPointer(loc, 3, gl!.FLOAT, false, 0, 0);
+    return buffer;
+  };
+
+  const posBuf = bindAttr("aPosition", data.positions);
+  const normBuf = bindAttr("aNormal", data.normals);
+  const colBuf = bindAttr("aColor", data.colors);
+
+  const distance = Math.max(mesh.bounds.radius * 2.6, 1.2) / Math.max(zoom, 0.1);
+  const camera = orbitCameraMatrix({
+    target: mesh.bounds.center,
+    azimuthDeg,
+    elevationDeg,
+    distance,
+    aspect: VIEW_WIDTH / VIEW_HEIGHT,
+  });
+
+  const vpLoc = gl.getUniformLocation(program, "uViewProjection");
+  if (vpLoc) gl.uniformMatrix4fv(vpLoc, false, camera.viewProjection);
+  const lightLoc = gl.getUniformLocation(program, "uLightDir");
+  if (lightLoc) gl.uniform3fv(lightLoc, LIGHT_DIRECTION);
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0.96, 0.95, 0.92, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (data.vertexCount > 0) {
+    gl.drawArrays(wireframe ? gl.LINES : gl.TRIANGLES, 0, data.vertexCount);
+  }
+
+  if (posBuf) gl.deleteBuffer?.(posBuf);
+  if (normBuf) gl.deleteBuffer?.(normBuf);
+  if (colBuf) gl.deleteBuffer?.(colBuf);
+  gl.deleteProgram?.(program);
+  gl.deleteShader?.(vert);
+  gl.deleteShader?.(frag);
+  return true;
+}
+
+/** Interactive 3D kiln viewer using native WebGL when available and SVG 3D fallback otherwise. */
+export function KilnViewer3D({
+  preview,
+  compact = false,
+}: {
+  preview: V2GeometryPreview;
+  compact?: boolean;
+}) {
+  const [azimuthDeg, setAzimuthDeg] = useState(DEFAULT_AZIMUTH);
+  const [elevationDeg, setElevationDeg] = useState(DEFAULT_ELEVATION);
+  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  const [cutawayFraction, setCutawayFraction] = useState(1);
+  const [wireframe, setWireframe] = useState(false);
+  const [explodeLayers, setExplodeLayers] = useState(false);
+  const [forceSvg, setForceSvg] = useState(false);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const dragRef = useRef<{ active: boolean; x: number; y: number }>({
+    active: false,
+    x: 0,
+    y: 0,
+  });
+
+  const mesh = useMemo(
+    () => buildKilnMesh(preview, { cutawayFraction, explodeLayers }),
+    [preview, cutawayFraction, explodeLayers],
+  );
+
+  const useWebGL = !forceSvg && !webglUnavailable && mesh.triangleCount > 0;
+
+  useEffect(() => {
+    if (!useWebGL) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ok = drawWebGLMesh(canvas, mesh, azimuthDeg, elevationDeg, zoom, wireframe);
+    if (!ok) {
+      setWebglUnavailable(true);
+    }
+  }, [useWebGL, mesh, azimuthDeg, elevationDeg, zoom, wireframe]);
+
+  const svgFaces = useMemo(() => {
+    if (useWebGL || mesh.triangleCount === 0) return [];
+    return projectMeshToSvgFaces(mesh, {
+      width: VIEW_WIDTH,
+      height: VIEW_HEIGHT,
+      azimuthDeg,
+      elevationDeg,
+      zoom,
+    });
+  }, [useWebGL, mesh, azimuthDeg, elevationDeg, zoom]);
+
+  const handlePointerDown = (e: PointerEvent<HTMLElement>) => {
+    dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
+    if (!dragRef.current.active) return;
+    const dx = e.clientX - dragRef.current.x;
+    const dy = e.clientY - dragRef.current.y;
+    dragRef.current = { active: true, x: e.clientX, y: e.clientY };
+    setAzimuthDeg((prev) => prev - dx * 0.6);
+    setElevationDeg((prev) => Math.max(-89, Math.min(89, prev + dy * 0.6)));
+  };
+
+  const handlePointerUp = (e: PointerEvent<HTMLElement>) => {
+    dragRef.current.active = false;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+  };
+
+  const handleWheel = (e: WheelEvent<HTMLElement>) => {
+    const factor = e.deltaY > 0 ? 0.9 : 1.1;
+    setZoom((prev) => Math.max(0.4, Math.min(3.0, Number((prev * factor).toFixed(2)))));
+  };
+
+  const resetCamera = () => {
+    setAzimuthDeg(DEFAULT_AZIMUTH);
+    setElevationDeg(DEFAULT_ELEVATION);
+    setZoom(DEFAULT_ZOOM);
+    setCutawayFraction(1);
+    setWireframe(false);
+    setExplodeLayers(false);
+  };
+
+  return (
+    <div className={`viewer-3d-frame${compact ? " compact" : ""}`}>
+      <div className="viewer-3d-controls">
+        <span className="pill">{useWebGL ? "WebGL 3D" : "SVG 3D Fallback"}</span>
+        {!webglUnavailable && mesh.triangleCount > 0 && (
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setForceSvg((v) => !v)}
+          >
+            {forceSvg ? "Use WebGL 3D" : "Use SVG 3D"}
+          </button>
+        )}
+        <label className="v2-toggle">
+          Cutaway
+          <input
+            type="range"
+            aria-label="Cutaway z-fraction"
+            min="0.15"
+            max="1"
+            step="0.05"
+            value={cutawayFraction}
+            onChange={(e) => setCutawayFraction(Number(e.target.value))}
+          />
+          <span>{Math.round(cutawayFraction * 100)}%</span>
+        </label>
+        <label className="v2-toggle">
+          <input
+            type="checkbox"
+            checked={wireframe}
+            onChange={(e) => setWireframe(e.target.checked)}
+          />
+          Wireframe
+        </label>
+        <label className="v2-toggle">
+          <input
+            type="checkbox"
+            checked={explodeLayers}
+            onChange={(e) => setExplodeLayers(e.target.checked)}
+          />
+          Explode layers
+        </label>
+        <button
+          type="button"
+          className="secondary"
+          aria-label="Zoom out"
+          onClick={() => setZoom((z) => Math.max(0.4, Number((z - 0.2).toFixed(2))))}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          aria-label="Zoom in"
+          onClick={() => setZoom((z) => Math.min(3.0, Number((z + 0.2).toFixed(2))))}
+        >
+          +
+        </button>
+        <button type="button" className="secondary" onClick={resetCamera}>
+          Reset camera
+        </button>
+      </div>
+
+      {mesh.triangleCount === 0 ? (
+        <p className="muted">No 3D chamber or roof geometry available to render.</p>
+      ) : (
+        <div
+          className="viewer-3d-viewport"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onWheel={handleWheel}
+        >
+          {useWebGL ? (
+            <canvas
+              ref={canvasRef}
+              width={VIEW_WIDTH}
+              height={VIEW_HEIGHT}
+              role="img"
+              aria-label={`3D kiln view (${preview.name})`}
+            />
+          ) : (
+            <svg
+              viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+              role="img"
+              aria-label={`3D kiln view (${preview.name})`}
+            >
+              <rect width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="var(--bg, #f7f4ee)" />
+              {svgFaces.map((face, idx) => (
+                <polygon
+                  key={`${face.part}-${face.layer}-${idx}`}
+                  points={face.points}
+                  fill={wireframe ? "none" : face.fill}
+                  stroke={wireframe ? face.fill : "rgba(0, 0, 0, 0.14)"}
+                  strokeWidth={wireframe ? 1 : 0.4}
+                />
+              ))}
+            </svg>
+          )}
+        </div>
+      )}
+
+      <p className="muted viewer-3d-meta">
+        Drag to orbit · Azimuth {Math.round(azimuthDeg)}° · Elevation {Math.round(elevationDeg)}° ·
+        Zoom {zoom.toFixed(1)}× · {mesh.triangleCount} triangles
+      </p>
+    </div>
+  );
+}

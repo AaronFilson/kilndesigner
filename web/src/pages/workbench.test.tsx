@@ -1192,4 +1192,188 @@ describe("DesignPage workbench", () => {
     );
     expect((await screen.findByRole("alert")).textContent).toBe("Hardware error");
   });
+
+  it("toggles 2D/3D viewer, Schedule & Furniture, Masonry Courses, interactive Check Sheets, and Copy share link on DesignPage", async () => {
+    stubDesignD1();
+    server.routes.set("POST /api/v2/bom", () =>
+      json({
+        id: "d1",
+        name: "Test kiln",
+        items: [],
+        totals_by_material: [],
+        castables: [],
+        total_bricks: 100,
+        total_bricks_with_waste: 110,
+        total_mass_kg: 120,
+        total_volume_m3: 0.25,
+        steps: [],
+        missing: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/bricks", () =>
+      json({
+        id: "d1",
+        name: "Test kiln",
+        arches: [],
+        rings: [],
+        courses: [
+          {
+            part: "chamber.wall",
+            width_or_circumference_m: 0.9,
+            height_m: 0.8,
+            brick_length_m: 0.2286,
+            course_height_m: 0.0635,
+            courses: 12,
+            bricks_per_course: 4,
+            bond: "running",
+            total_bricks: 48,
+          },
+        ],
+        mortar: {
+          brick_count: 48,
+          mortar_kg_lo: 8,
+          mortar_kg_hi: 12,
+          bags_25kg_lo: 1,
+          bags_25kg_hi: 1,
+          reference: "BNZ",
+        },
+        notes: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/checks", () =>
+      json({
+        id: "d1",
+        name: "Test kiln",
+        findings: [],
+        sheets: [
+          {
+            id: "s1",
+            title: "Wall Check",
+            cells: [
+              {
+                symbol: "t",
+                meaning: "Thickness",
+                value: 0.114,
+                unit: "m",
+                label: "m",
+                scale: 1,
+                offset: 0,
+              },
+            ],
+            requirements: [],
+            rule_holds: true,
+            rule_level: "error",
+            status: "pass",
+          },
+        ],
+      }),
+    );
+    server.routes.set("POST /api/v2/engineering", () =>
+      json({
+        id: "d1",
+        name: "Test kiln",
+        foundation: {
+          id: "d1",
+          name: "Test kiln",
+          floor_below: "concrete",
+          is_concrete_slab: true,
+          footprint_m2: 1.0,
+          estimated_dead_load_kg: 500,
+          bearing_pressure_kpa: 4.9,
+          underside_temp_c: 90,
+          concrete_cp_j_kg_k: 900,
+          moisture_pct: 3,
+          air_gap_recommended: false,
+          spalling_risk: "none",
+          missing: [],
+          notes: [],
+        },
+        door_headers: {
+          id: "d1",
+          name: "Test kiln",
+          doors: [],
+          missing: [],
+          notes: [],
+        },
+        hybrid: null,
+        check_sheets: [],
+      }),
+    );
+    server.routes.set("GET /api/v2/schedules/presets", () =>
+      json([
+        {
+          id: "bisque",
+          name: "Cone 06 Bisque",
+          segments: [
+            {
+              label: "Ramp 1",
+              target_temp_c: 1000,
+              rate_c_per_hr: 80,
+              hold_hr: 0.5,
+              segment_type: "ramp",
+            },
+          ],
+        },
+      ]),
+    );
+    server.routes.set("POST /api/v2/schedule", () =>
+      json({
+        schedule: {
+          name: "Cone 06 Bisque",
+          peak_temp_c: 1000,
+          total_duration_hr: 12.75,
+          estimated_cone: "Cone 06",
+          points: [
+            { time_hr: 0, temp_c: 20, segment_index: 0 },
+            { time_hr: 12.75, temp_c: 1000, segment_index: 0 },
+          ],
+          controller_program: "SEG 1: 80 -> 1000",
+          notes: [],
+        },
+        furniture: null,
+      }),
+    );
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    await app("/designs/d1");
+    await screen.findByRole("heading", { name: "Test kiln", level: 1 });
+    expect(document.querySelector(".toolbar > .muted")?.textContent).toBe("Version 2");
+
+    // 2D default -> switch to 3D -> switch back to 2D
+    expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "3D" }));
+    expect(document.querySelector(".viewer-3d-frame")).toBeTruthy();
+    expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "2D" }));
+    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+
+    // Copy share link (clipboard success + fallback)
+    fireEvent.click(screen.getByRole("button", { name: "Copy share link" }));
+    expect(await screen.findByText(/Share link copied to clipboard\./)).toBeTruthy();
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("/designs/d1?snapshot="));
+
+    writeText.mockRejectedValueOnce(new Error("blocked"));
+    fireEvent.click(screen.getByRole("button", { name: "Copy share link" }));
+    expect(await screen.findByText(/Share link ready \(copy manually\):/)).toBeTruthy();
+
+    // BOM -> Masonry Courses & Arch Taper
+    fireEvent.click(screen.getByRole("tab", { name: "BOM & Build Plan" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Masonry Courses & Arch Taper" }));
+    expect(await screen.findByText("Course-by-Course Running-Bond Layout")).toBeTruthy();
+
+    // Engineering Checks -> interactive sheets + Foundation card
+    fireEvent.click(screen.getByRole("tab", { name: "Engineering Checks" }));
+    expect(await screen.findByText("Foundation Slab")).toBeTruthy();
+    expect(screen.getByText("Interactive Engineering Check Sheets")).toBeTruthy();
+
+    // Schedule & Furniture tab
+    fireEvent.click(screen.getByRole("tab", { name: "Schedule & Furniture" }));
+    expect(await screen.findByText("Schedule & Furniture Planner")).toBeTruthy();
+    expect(await screen.findByText("12.75 hr")).toBeTruthy();
+  });
 });

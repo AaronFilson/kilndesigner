@@ -19,21 +19,35 @@ from kilndesigner.design2.follows import link, merged
 from kilndesigner.results import write_v2_firing
 from kilndesigner.units import UnitError, parse_quantity, si
 from kilndesigner.v2 import (
+    DoorHeaderAnalysis,
+    FiringSchedule,
+    FoundationAnalysis,
+    FurnitureLayout,
+    HybridFiringAnalysis,
     KilnSpec,
     V2Bom,
+    V2BrickSchedule,
     V2CheckFinding,
     V2HardwareSizing,
     V2Report,
     bom_from_spec,
+    bricks_from_spec,
     build_plan_dxf,
     build_plan_html,
     build_plan_svg,
+    check_sheets_from_report,
     checks_from_report,
     design_spec,
     design_spec_with_firing,
+    door_headers_from_spec,
+    evaluate_schedule,
+    foundation_from_spec,
+    furniture_from_spec,
     geometry_preview_from_spec,
     hardware_from_spec,
+    hybrid_from_spec,
     load_spec,
+    preset_schedules,
 )
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 
@@ -620,8 +634,18 @@ def v2_plan(
         else:
             report = design_spec(spec)
             hardware = hardware_from_spec(spec, report=report, preview=preview)
+            bricks = bricks_from_spec(spec, preview=preview, bom=bom)
+            foundation = foundation_from_spec(spec, preview=preview, bom=bom, report=report)
             out.write_text(
-                build_plan_html(spec, report=report, preview=preview, bom=bom, hardware=hardware),
+                build_plan_html(
+                    spec,
+                    report=report,
+                    preview=preview,
+                    bom=bom,
+                    hardware=hardware,
+                    bricks=bricks,
+                    foundation=foundation,
+                ),
                 encoding="utf-8",
             )
         typer.echo(f"Wrote {out}")
@@ -896,3 +920,315 @@ def v2_compare(
         ]
     )
     typer.echo("\n".join(lines))
+
+
+def _format_bricks_summary(sched: V2BrickSchedule) -> str:
+    lines = [f"{sched.name} ({sched.id}) — Brick & Mortar Schedule"]
+    if sched.arches:
+        lines.append(f"  Arch Taper Schedule ({len(sched.arches)}):")
+        for arch in sched.arches:
+            prof = f" [{arch.profile}]" if arch.profile else ""
+            mix = ", ".join(f"{k}: {v}" for k, v in arch.bricks_per_ring.items()) or "none"
+            lines.extend(
+                [
+                    f"    {arch.name}{prof}: span {arch.span_m:.3f} m, rise {arch.rise_m:.3f} m, "
+                    f"thickness {arch.thickness_m * 1000.0:.0f} mm",
+                    f"      Geometry: inside R={arch.inside_radius_m:.3f} m, "
+                    f"central {arch.central_angle_deg:.1f}°, "
+                    f"skewback {arch.skewback_angle_deg:.1f}°, arc {arch.arch_length_m:.3f} m",
+                    f"      Rings:    {arch.ring_count} × {arch.total_per_ring}/ring = "
+                    f"{arch.total_bricks} bricks ({mix})",
+                    f"      Table:    {arch.source_table}",
+                ]
+            )
+    else:
+        lines.append("  Arch Taper Schedule: none")
+
+    if sched.rings:
+        lines.append(f"  Ring Brick Schedule ({len(sched.rings)}):")
+        for ring in sched.rings:
+            mix = ", ".join(f"{k}: {v}" for k, v in ring.counts_per_course.items()) or "none"
+            lines.extend(
+                [
+                    f"    {ring.name}: ID {ring.inside_diameter_m:.3f} m, "
+                    f"thickness {ring.thickness_m * 1000.0:.0f} mm",
+                    f"      Courses:  {ring.courses} × {ring.total_per_course}/course = "
+                    f"{ring.total_bricks} bricks ({mix})",
+                    f"      Table:    {ring.source_table}",
+                ]
+            )
+    else:
+        lines.append("  Ring Brick Schedule: none")
+
+    if sched.courses:
+        lines.append(f"  Course Layouts ({len(sched.courses)}):")
+        for course in sched.courses:
+            lines.append(
+                f"    {course.part}: {course.width_or_circumference_m:.3f} × "
+                f"{course.height_m:.3f} m, {course.courses} courses × "
+                f"{course.bricks_per_course}/course = {course.total_bricks} bricks ({course.bond})"
+            )
+    else:
+        lines.append("  Course Layouts: none")
+
+    m = sched.mortar
+    lines.extend(
+        [
+            f"  BNZ Mortar Estimate ({m.brick_count} bricks):",
+            f"    Mass: {m.mortar_kg_lo:.1f}–{m.mortar_kg_hi:.1f} kg "
+            f"({m.bags_25kg_lo}–{m.bags_25kg_hi} × 25 kg bags)",
+            f"    Ref:  {m.reference}",
+        ]
+    )
+    if sched.notes:
+        lines.append("  Notes:")
+        lines.extend(f"    {note}" for note in sched.notes)
+    return "\n".join(lines)
+
+
+@app.command("v2-bricks")
+def v2_bricks(
+    design: DesignPath,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print the full V2BrickSchedule as JSON")
+    ] = False,
+) -> None:
+    """Compute arch/ring brick taper schedules, course layouts, and BNZ mortar estimates."""
+    spec = _load_v2(design)
+    sched = bricks_from_spec(spec)
+    if as_json:
+        typer.echo(json.dumps(sched.to_dict(), indent=2))
+        return
+    typer.echo(_format_bricks_summary(sched))
+
+
+def _format_schedule_summary(
+    sched: FiringSchedule,
+    furn: FurnitureLayout | None,
+    *,
+    show_controller: bool,
+) -> str:
+    cone_txt = f"Orton Cone {sched.estimated_cone}" if sched.estimated_cone else "none"
+    lines = [
+        f"{sched.name} — Firing Schedule",
+        f"  Peak temp:  {sched.peak_temp_c:.0f} °C ({cone_txt})",
+        f"  Duration:   {sched.total_duration_hr:.2f} hr ({len(sched.points)} points)",
+    ]
+    if sched.notes:
+        lines.append("  Notes:")
+        lines.extend(f"    {note}" for note in sched.notes)
+    if show_controller:
+        lines.append("  Bartlett/Skutt Controller Program:")
+        lines.extend(f"    {line}" for line in sched.controller_program.splitlines())
+    if furn is not None:
+        lines.extend(
+            [
+                "  Kiln Furniture Layout:",
+                f"    Shelves:       {furn.shelves_per_layer}/layer × {furn.shelf_layers} layers = "
+                f"{furn.total_shelves} ({furn.shelf_width_m * 1000.0:.0f} × "
+                f"{furn.shelf_depth_m * 1000.0:.0f} mm)",
+                f"    Posts:         {furn.post_count}",
+                f"    Stacking vol:  {furn.stacking_volume_m3:.3f} m³",
+                f"    Thermal load:  {furn.total_thermal_load_kg:.1f} kg "
+                f"(furniture {furn.furniture_mass_kg:.1f} kg + ware {furn.ware_mass_kg:.1f} kg)",
+            ]
+        )
+        lines.extend(f"    Note: {note}" for note in furn.notes)
+    return "\n".join(lines)
+
+
+@app.command("v2-schedule")
+def v2_schedule(
+    design: Annotated[
+        Path | None,
+        typer.Argument(help="Optional design YAML file for kiln furniture & load sizing"),
+    ] = None,
+    preset: Annotated[
+        str,
+        typer.Option("--preset", help="Preset firing schedule name"),
+    ] = "glaze_cone_10_reduction",
+    ambient_c: Annotated[
+        float,
+        typer.Option("--ambient-c", help="Starting ambient temperature (°C)"),
+    ] = 20.0,
+    controller: Annotated[
+        bool,
+        typer.Option("--controller", help="Print the Bartlett/Skutt controller program"),
+    ] = False,
+    as_json: Annotated[
+        bool,
+        typer.Option("--json", help="Print the evaluated schedule (and furniture) as JSON"),
+    ] = False,
+) -> None:
+    """Evaluate a firing schedule preset and optional kiln furniture layout."""
+    if not math.isfinite(ambient_c):
+        typer.echo("--ambient-c must be a finite number", err=True)
+        raise typer.Exit(code=2)
+    presets = preset_schedules()
+    if preset not in presets:
+        available = ", ".join(sorted(presets))
+        typer.echo(
+            f"Unknown firing schedule preset {preset!r}. Available: {available}",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+
+    furn: FurnitureLayout | None = None
+    if design is not None:
+        if not design.is_file():
+            typer.echo(f"{design}: design file not found", err=True)
+            raise typer.Exit(code=2)
+        spec = _load_v2(design)
+        furn = furniture_from_spec(spec)
+
+    sched = evaluate_schedule(
+        presets[preset],
+        name=preset.replace("_", " ").title(),
+        ambient_c=ambient_c,
+    )
+    if as_json:
+        payload = {
+            "schedule": sched.to_dict(),
+            "furniture": None if furn is None else furn.to_dict(),
+        }
+        typer.echo(json.dumps(payload, indent=2))
+        return
+    typer.echo(_format_schedule_summary(sched, furn, show_controller=controller))
+
+
+def _format_engineering_summary(
+    spec: KilnSpec,
+    found: FoundationAnalysis,
+    doors: DoorHeaderAnalysis,
+    hyb: HybridFiringAnalysis | None,
+    sheets: list[dict[str, Any]],
+) -> str:
+    lines = [
+        f"{spec.name} ({spec.id}) — Engineering Assessment",
+        "  Foundation / Slab:",
+        f"    Floor support:    {found.floor_below or 'unspecified'}",
+        f"    Concrete slab:    {'yes' if found.is_concrete_slab else 'no'}",
+    ]
+    if found.footprint_m2 is not None:
+        lines.append(f"    Footprint:        {found.footprint_m2:.2f} m²")
+    if found.estimated_dead_load_kg is not None:
+        lines.append(f"    Dead load:        {found.estimated_dead_load_kg:.1f} kg")
+    if found.bearing_pressure_kpa is not None:
+        lines.append(f"    Bearing pressure: {found.bearing_pressure_kpa:.2f} kPa")
+    if found.underside_temp_c is not None:
+        lines.append(f"    Slab temp:        {found.underside_temp_c:.1f} °C")
+    if found.concrete_cp_j_kg_k is not None:
+        lines.append(
+            f"    Concrete cp:      {found.concrete_cp_j_kg_k:.0f} J/(kg·K) "
+            f"({found.moisture_pct:g}% moisture)"
+        )
+    lines.append(
+        f"    Spalling risk:    {found.spalling_risk} "
+        f"(air gap recommended: {'yes' if found.air_gap_recommended else 'no'})"
+    )
+    lines.extend(f"    Missing ({m.path}): {m.reason}" for m in found.missing)
+    lines.extend(f"    Note: {note}" for note in found.notes)
+
+    if doors.doors:
+        lines.append(f"  Door Headers ({len(doors.doors)}):")
+        for d in doors.doors:
+            span_txt = f"{d.effective_span_m:.3f} m eff." if d.effective_span_m else "n/a"
+            sec_txt = d.recommended_section or "unmodelled"
+            sx_txt = f" (Sx req {d.required_sx_in3:.2f} in³)" if d.required_sx_in3 else ""
+            lines.append(
+                f"    {d.name}: {d.load_model}, span {span_txt}, section {sec_txt}{sx_txt}"
+            )
+            lines.extend(f"      Note: {note}" for note in d.notes)
+    else:
+        lines.append("  Door Headers: none")
+    lines.extend(f"    Missing ({m.path}): {m.reason}" for m in doors.missing)
+    lines.extend(f"    Note: {note}" for note in doors.notes)
+
+    if hyb is None:
+        lines.append("  Hybrid Firing: none (not a hybrid electric + combustion kiln)")
+    else:
+        el_txt = f"{hyb.electric_kw:.1f} kW" if hyb.electric_kw is not None else "n/a"
+        bn_txt = (
+            f"{hyb.burner_btu_hr:,.0f} BTU/hr ({hyb.burner_kw:.1f} kW)"
+            if hyb.burner_btu_hr is not None and hyb.burner_kw is not None
+            else "n/a"
+        )
+        pk_share = (
+            f"{hyb.electric_peak_share:.1%}" if hyb.electric_peak_share is not None else "n/a"
+        )
+        late_share = (
+            f"{hyb.late_electric_share:.1%}" if hyb.late_electric_share is not None else "n/a"
+        )
+        lines.extend(
+            [
+                f"  Hybrid Firing ({hyb.alloy_name}, handover {hyb.handover_temp_c:.0f} °C / "
+                f"limit {hyb.endothermic_limit_c:.0f} °C):",
+                f"    Inputs: electric {el_txt}, burner {bn_txt}",
+                f"    Shares: peak electric {pk_share}, late firing electric {late_share}",
+            ]
+        )
+        lines.extend(f"    Missing ({m.path}): {m.reason}" for m in hyb.missing)
+        lines.extend(f"    Note: {note}" for note in hyb.notes)
+
+    if sheets:
+        lines.append(f"  Evaluable Check Sheets ({len(sheets)}):")
+        for sheet in sheets:
+            lines.append(f"    [{str(sheet['status']).upper()}] {sheet['id']}: {sheet['title']}")
+    else:
+        lines.append("  Evaluable Check Sheets (0): none")
+
+    return "\n".join(lines)
+
+
+@app.command("v2-engineering")
+def v2_engineering(
+    design: DesignPath,
+    moisture_pct: Annotated[
+        float,
+        typer.Option("--moisture-pct", help="Concrete slab moisture content (0-10 %)"),
+    ] = 3.0,
+    handover_temp_c: Annotated[
+        float,
+        typer.Option("--handover-temp-c", help="Hybrid element switch-off / handover temp (°C)"),
+    ] = 900.0,
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print the engineering assessment as JSON")
+    ] = False,
+) -> None:
+    """Evaluate foundation/slab spalling, door headers, hybrid firing, and ADR 0013 check sheets."""
+    if not math.isfinite(moisture_pct) or not (0.0 <= moisture_pct <= 10.0):
+        typer.echo(
+            f"{design}: --moisture-pct must be a finite percentage in [0, 10]",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    if not math.isfinite(handover_temp_c):
+        typer.echo(f"{design}: --handover-temp-c must be a finite number", err=True)
+        raise typer.Exit(code=2)
+
+    spec = _load_v2(design)
+    geom = geometry_preview_from_spec(spec)
+    report = design_spec(spec)
+    found = foundation_from_spec(spec, preview=geom, report=report, moisture_pct=moisture_pct)
+    doors = door_headers_from_spec(spec, preview=geom)
+    hyb = hybrid_from_spec(spec, handover_temp_c=handover_temp_c, report=report)
+    sheets = check_sheets_from_report(
+        spec,
+        report,
+        preview=geom,
+        foundation=found,
+        door_headers=doors,
+        hybrid=hyb,
+    )
+    if as_json:
+        payload = {
+            "id": spec.id,
+            "name": spec.name,
+            "foundation": found.to_dict(),
+            "door_headers": doors.to_dict(),
+            "hybrid": None if hyb is None else hyb.to_dict(),
+            "check_sheets": sheets,
+        }
+        typer.echo(json.dumps(payload, indent=2))
+        return
+    typer.echo(_format_engineering_summary(spec, found, doors, hyb, sheets))

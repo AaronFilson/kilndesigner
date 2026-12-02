@@ -8,11 +8,14 @@ import {
   ApiError,
   checkDesign,
   downloadTextFile,
+  evaluateV2Schedule,
   extractV2BuilderDraft,
   fetchDesign,
   fetchV2Bom,
+  fetchV2Bricks,
   fetchV2CatalogItem,
   fetchV2Checks,
+  fetchV2Engineering,
   fetchV2Geometry,
   fetchV2Hardware,
   fetchV2PlanDxf,
@@ -31,14 +34,17 @@ import {
   useStartBuild,
   useStartSimulation,
   useV2Bom,
+  useV2Bricks,
   useV2BuildReport,
   useV2BuildReportByKey,
   useV2Catalog,
   useV2Checks,
+  useV2Engineering,
   useV2Examples,
   useV2Firing,
   useV2Geometry,
   useV2Hardware,
+  useV2SchedulePresets,
   useV2Templates,
 } from "./api";
 
@@ -637,5 +643,108 @@ describe("simulations and v2 reports", () => {
       json({ detail: "invalid draft" }, 400),
     );
     await expect(renderV2BuilderYaml(draft)).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("fetches Phase G brick schedules, firing schedule presets/evaluations, and engineering sheets", async () => {
+    const bricks = {
+      id: "fast-fire",
+      name: "Fast fire",
+      arches: [],
+      rings: [],
+      courses: [],
+      mortar: {
+        brick_count: 100,
+        mortar_kg_lo: 9.07,
+        mortar_kg_hi: 18.14,
+        bags_25kg_lo: 1,
+        bags_25kg_hi: 1,
+        reference: "BNZ",
+      },
+      notes: [],
+    };
+    const presets = [
+      {
+        id: "bisque_cone_06",
+        name: "Bisque Cone 06",
+        segments: [
+          {
+            label: "Preheat",
+            target_temp_c: 120,
+            rate_c_per_hr: 60,
+            duration_hr: null,
+            hold_hr: 0.5,
+            segment_type: "ramp" as const,
+          },
+        ],
+      },
+    ];
+    const schedResp = {
+      schedule: {
+        name: "Bisque",
+        peak_temp_c: 998,
+        total_duration_hr: 10,
+        estimated_cone: "06",
+        points: [{ time_hr: 0, temp_c: 20, segment_index: 0 }],
+        controller_program: "STEP 1",
+        notes: [],
+      },
+      furniture: null,
+    };
+    const engResp = {
+      id: "fast-fire",
+      name: "Fast fire",
+      foundation: {
+        id: "fast-fire",
+        name: "Fast fire",
+        floor_below: null,
+        is_concrete_slab: false,
+        footprint_m2: 1.0,
+        estimated_dead_load_kg: 500,
+        bearing_pressure_kpa: 4.9,
+        underside_temp_c: null,
+        concrete_cp_j_kg_k: null,
+        moisture_pct: 3.0,
+        air_gap_recommended: false,
+        spalling_risk: "not_applicable" as const,
+        missing: [],
+        notes: [],
+      },
+      door_headers: { id: "fast-fire", name: "Fast fire", doors: [], missing: [], notes: [] },
+      hybrid: null,
+      check_sheets: [],
+    };
+
+    server.routes.set("POST /api/v2/bricks", () => json(bricks));
+    server.routes.set("GET /api/v2/schedules/presets", () => json(presets));
+    server.routes.set("POST /api/v2/schedule", () => json(schedResp));
+    server.routes.set("POST /api/v2/engineering", () => json(engResp));
+
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => ({
+        bricks: useV2Bricks("schema: 2\n"),
+        bricksIdle: useV2Bricks(""),
+        presets: useV2SchedulePresets(),
+        eng: useV2Engineering("schema: 2\n", { moisturePct: 4, handoverTempC: 880 }),
+        engIdle: useV2Engineering(""),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.bricks.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.presets.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.eng.isSuccess).toBe(true));
+
+    expect(result.current.bricksIdle.fetchStatus).toBe("idle");
+    expect(result.current.engIdle.fetchStatus).toBe("idle");
+    expect(result.current.bricks.data).toEqual(bricks);
+    expect(result.current.presets.data).toEqual(presets);
+    expect(result.current.eng.data).toEqual(engResp);
+
+    expect(await fetchV2Bricks({ source: "schema: 2\n" })).toEqual(bricks);
+    expect(await evaluateV2Schedule({ preset: "bisque_cone_06" })).toEqual(schedResp);
+    expect(await fetchV2Engineering({ source: "schema: 2\n" })).toEqual(engResp);
+
+    server.routes.set("POST /api/v2/schedule", () => json({ detail: "bad schedule" }, 422));
+    await expect(evaluateV2Schedule({ preset: "bad" })).rejects.toBeInstanceOf(ApiError);
   });
 });

@@ -1045,3 +1045,67 @@ async def test_v2_hardware_dxf_and_builder_endpoints(v2_client: httpx.AsyncClien
     for ep in ("/api/v2/hardware", "/api/v2/plan/dxf", "/api/v2/builder/extract"):
         bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
         assert bad.status_code == 422, ep
+
+
+async def test_v2_phase_g_bricks_schedule_and_engineering_endpoints(
+    v2_client: httpx.AsyncClient,
+) -> None:
+    fast_src = FAST_FIRE.read_text(encoding="utf-8")
+
+    bricks_resp = await v2_client.post("/api/v2/bricks", json={"source": fast_src})
+    assert bricks_resp.status_code == 200, bricks_resp.text
+    bricks = schemas.V2BrickScheduleResponse.model_validate(bricks_resp.json())
+    assert bricks.id == "fast-fire"
+    assert bricks.arches
+    assert bricks.mortar.brick_count > 0
+
+    presets_resp = await v2_client.get("/api/v2/schedules/presets")
+    assert presets_resp.status_code == 200, presets_resp.text
+    presets = [schemas.V2SchedulePreset.model_validate(p) for p in presets_resp.json()]
+    assert any(p.id == "glaze_cone_10_reduction" for p in presets)
+
+    sched_resp = await v2_client.post(
+        "/api/v2/schedule",
+        json={"preset": "bisque_cone_06", "source": fast_src},
+    )
+    assert sched_resp.status_code == 200, sched_resp.text
+    sched = schemas.V2ScheduleResponse.model_validate(sched_resp.json())
+    assert sched.schedule.peak_temp_c == pytest.approx(998.0)
+    assert "KILN CONTROLLER PROGRAM" in sched.schedule.controller_program
+    assert sched.furniture is not None
+    assert sched.furniture.total_shelves >= 0
+
+    custom_sched_resp = await v2_client.post(
+        "/api/v2/schedule",
+        json={
+            "name": "Custom Ramp",
+            "segments": [{"label": "Heat", "target_temp_c": 600.0, "rate_c_per_hr": 100.0}],
+        },
+    )
+    assert custom_sched_resp.status_code == 200, custom_sched_resp.text
+    assert custom_sched_resp.json()["furniture"] is None
+
+    bad_preset = await v2_client.post("/api/v2/schedule", json={"preset": "does_not_exist"})
+    assert bad_preset.status_code == 422
+
+    bad_seg = await v2_client.post(
+        "/api/v2/schedule",
+        json={"segments": [{"label": "Bad", "target_temp_c": 600.0, "rate_c_per_hr": 0.0}]},
+    )
+    assert bad_seg.status_code == 422
+
+    eng_resp = await v2_client.post("/api/v2/engineering", json={"source": fast_src})
+    assert eng_resp.status_code == 200, eng_resp.text
+    eng = schemas.V2EngineeringResponse.model_validate(eng_resp.json())
+    assert eng.id == "fast-fire"
+    assert isinstance(eng.check_sheets, list)
+    assert all(cs.status != "error" for cs in eng.check_sheets)
+
+    checks_resp = await v2_client.post("/api/v2/checks", json={"source": fast_src})
+    assert checks_resp.status_code == 200, checks_resp.text
+    checks = schemas.V2ChecksResponse.model_validate(checks_resp.json())
+    assert isinstance(checks.sheets, list)
+
+    for ep in ("/api/v2/bricks", "/api/v2/engineering"):
+        bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
+        assert bad.status_code == 422, ep

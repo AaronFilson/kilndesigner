@@ -14,6 +14,7 @@ import { DesignList } from "./pages/DesignList";
 import { DesignPage } from "./pages/DesignPage";
 import { NewDesign } from "./pages/NewDesign";
 import { ReferenceBrowser } from "./pages/ReferenceBrowser";
+import { ShareDesignPage, ShareSnapshotPage } from "./pages/SharePage";
 import { UnitsProvider } from "./units";
 
 const root = createRootRoute({
@@ -44,6 +45,12 @@ const compareSearch = (search: Record<string, unknown>): { left?: string; right?
   right: typeof search.right === "string" && search.right.length > 0 ? search.right : undefined,
 });
 
+const shareSearch = (search: Record<string, unknown>): { s?: string; snapshot?: string } => ({
+  s: typeof search.s === "string" && search.s.length > 0 ? search.s : undefined,
+  snapshot:
+    typeof search.snapshot === "string" && search.snapshot.length > 0 ? search.snapshot : undefined,
+});
+
 const routeTree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: "/", component: DesignList }),
   createRoute({ getParentRoute: () => root, path: "/designs/new", component: NewDesign }),
@@ -54,6 +61,18 @@ const routeTree = root.addChildren([
     path: "/compare",
     validateSearch: compareSearch,
     component: ComparePage,
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/share",
+    validateSearch: shareSearch,
+    component: ShareSnapshotPage,
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/share/$designId",
+    validateSearch: shareSearch,
+    component: ShareDesignPage,
   }),
   createRoute({
     getParentRoute: () => root,

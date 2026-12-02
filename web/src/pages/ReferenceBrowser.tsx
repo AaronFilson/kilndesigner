@@ -8,26 +8,33 @@ import {
   useLibrary,
   useStartBuild,
   useV2Bom,
+  useV2Bricks,
   useV2Catalog,
   useV2Checks,
   useV2Design,
+  useV2Engineering,
   useV2Geometry,
   useV2Hardware,
   type V2CatalogEntry,
   type V2CheckResponse,
 } from "../api";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
+import { KilnViewer3D } from "../components/KilnViewer3D";
 import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert } from "../components/Problems";
 import { V2BomView } from "../components/V2BomView";
 import { V2ChecksView } from "../components/V2ChecksView";
 import { V2HardwareView } from "../components/V2HardwareView";
 import { V2ReportView } from "../components/V2ReportView";
+import { V2ScheduleView } from "../components/V2ScheduleView";
 import { YamlEditor } from "../components/YamlEditor";
+import { buildSharePath } from "../share";
+import { useUnits } from "../units";
 
 type ReferenceTab = "catalog" | "library";
-type OutputTab = "analysis" | "bom" | "checks" | "hardware";
+type OutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
 type CategoryFilter = "" | V2CatalogEntry["category"];
+type GeometryViewMode = "2d" | "3d";
 
 const STARTER_YAML = "schema: 2\nmode: user\n";
 
@@ -72,6 +79,7 @@ function LibraryPanel() {
 
 /** Browse the design2 kiln catalog and materials/burners library, with live 2D preview and Engine v2 workbench. */
 export function ReferenceBrowser() {
+  const { units } = useUnits();
   const catalog = useV2Catalog();
   const design = useV2Design();
   const create = useCreateDesign();
@@ -80,25 +88,37 @@ export function ReferenceBrowser() {
 
   const [activeTab, setActiveTab] = useState<ReferenceTab>("catalog");
   const [outputTab, setOutputTab] = useState<OutputTab>("analysis");
+  const [viewDim, setViewDim] = useState<GeometryViewMode>("2d");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("");
   const [fuel, setFuel] = useState("");
   const [roof, setRoof] = useState("");
 
   const [source, setSource] = useState(STARTER_YAML);
+  const [selectedName, setSelectedName] = useState("Reference kiln");
   const [runFiring, setRunFiring] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
   const [checkError, setCheckError] = useState<unknown>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
+  const [shareNotice, setShareNotice] = useState<{ status: string; url?: string } | null>(null);
+  const [showCourses, setShowCourses] = useState(false);
   const [ambientTempF, setAmbientTempF] = useState(40);
   const [voltageV, setVoltageV] = useState(240);
   const [phases, setPhases] = useState<1 | 3>(1);
+  const [moisturePct, setMoisturePct] = useState(3);
+  const [handoverTempC, setHandoverTempC] = useState(900);
 
   const geometry = useV2Geometry(source);
   const bom = useV2Bom(source, outputTab === "bom");
+  const bricks = useV2Bricks(source, outputTab === "bom" && showCourses);
   const checks = useV2Checks(source, outputTab === "checks");
+  const engineering = useV2Engineering(source, {
+    enabled: outputTab === "checks",
+    moisturePct,
+    handoverTempC,
+  });
   const hardware = useV2Hardware(source, {
     enabled: outputTab === "hardware",
     ambientTempF,
@@ -170,11 +190,33 @@ export function ReferenceBrowser() {
     clearTransientState();
     try {
       const detail = await fetchV2CatalogItem(itemId);
+      setSelectedName(detail.name);
       setSource(detail.source);
     } catch (err) {
       setLoadError(err);
     } finally {
       setLoadingId(null);
+    }
+  };
+
+  const onCopyShareLink = async () => {
+    setLoadError(null);
+    try {
+      const name = checkResult?.name || design.data?.name || selectedName;
+      const sharePath = buildSharePath(null, { name, source, units });
+      const url = `${window.location.origin}${sharePath}`;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          setShareNotice({ status: "Share link copied to clipboard.", url });
+          return;
+        } catch {
+          // Fall back to visible link notice when clipboard access is blocked
+        }
+      }
+      setShareNotice({ status: "Share link ready (copy manually):", url });
+    } catch (err) {
+      setLoadError(err);
     }
   };
 
@@ -314,13 +356,56 @@ export function ReferenceBrowser() {
               <button type="button" className="secondary" disabled={busy} onClick={onFork}>
                 {create.isPending ? "Forking…" : "Fork into my designs"}
               </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => void onCopyShareLink()}
+              >
+                Copy share link
+              </button>
             </div>
             <ErrorAlert error={activeError} />
+            {shareNotice && (
+              <p className="muted share-notice" role="status">
+                {shareNotice.status}{" "}
+                {shareNotice.url && <code>{shareNotice.url}</code>}
+              </p>
+            )}
             <YamlEditor value={source} onChange={setSource} />
           </section>
 
           <section>
-            {geometry.data && <KilnDrawing2D preview={geometry.data} />}
+            {geometry.data && (
+              <section className="geometry-panel">
+                <div className="geometry-header">
+                  <h2>{viewDim === "2d" ? "2D Plan & Cross-Section" : "3D Interactive Model"}</h2>
+                  <div className="tabs compact" role="group" aria-label="Geometry view">
+                    <button
+                      type="button"
+                      aria-pressed={viewDim === "2d"}
+                      className={`tab${viewDim === "2d" ? " active" : ""}`}
+                      onClick={() => setViewDim("2d")}
+                    >
+                      2D
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={viewDim === "3d"}
+                      className={`tab${viewDim === "3d" ? " active" : ""}`}
+                      onClick={() => setViewDim("3d")}
+                    >
+                      3D
+                    </button>
+                  </div>
+                </div>
+                {viewDim === "2d" ? (
+                  <KilnDrawing2D preview={geometry.data} />
+                ) : (
+                  <KilnViewer3D preview={geometry.data} />
+                )}
+              </section>
+            )}
 
             {checkResult && (
               <div className="report v2-check-summary">
@@ -409,6 +494,15 @@ export function ReferenceBrowser() {
               >
                 Hardware &amp; Supply
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={outputTab === "schedule"}
+                className={`tab${outputTab === "schedule" ? " active" : ""}`}
+                onClick={() => setOutputTab("schedule")}
+              >
+                Schedule &amp; Furniture
+              </button>
             </div>
 
             {outputTab === "analysis" && (
@@ -431,7 +525,16 @@ export function ReferenceBrowser() {
               ) : bom.isError ? (
                 <ErrorAlert error={bom.error} />
               ) : (
-                <V2BomView bom={bom.data} source={source} slug={bom.data.id} />
+                <V2BomView
+                  bom={bom.data}
+                  source={source}
+                  slug={bom.data.id}
+                  bricks={bricks.data}
+                  bricksLoading={bricks.isPending}
+                  bricksError={bricks.error}
+                  showCourses={showCourses}
+                  onToggleCourses={() => setShowCourses((v) => !v)}
+                />
               ))}
 
             {outputTab === "checks" &&
@@ -442,7 +545,17 @@ export function ReferenceBrowser() {
               ) : checks.isError ? (
                 <ErrorAlert error={checks.error} />
               ) : (
-                <V2ChecksView findings={checks.data.findings} />
+                <V2ChecksView
+                  findings={checks.data.findings}
+                  sheets={checks.data.sheets}
+                  engineering={engineering.data}
+                  engineeringLoading={engineering.isPending}
+                  engineeringError={engineering.error}
+                  moisturePct={moisturePct}
+                  onMoisturePctChange={setMoisturePct}
+                  handoverTempC={handoverTempC}
+                  onHandoverTempCChange={setHandoverTempC}
+                />
               ))}
 
             {outputTab === "hardware" && (
@@ -459,6 +572,8 @@ export function ReferenceBrowser() {
                 onPhasesChange={setPhases}
               />
             )}
+
+            {outputTab === "schedule" && <V2ScheduleView source={source} />}
           </section>
         </div>
       )}
