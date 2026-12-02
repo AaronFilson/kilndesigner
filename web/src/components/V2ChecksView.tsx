@@ -1,5 +1,6 @@
-// Principled ADR 0017 engineering check findings view (used inside the dedicated Checks tab).
-import type { V2CheckFinding } from "../api";
+// Principled ADR 0017 engineering check findings view with optional interactive ADR 0013 sheets.
+import type { V2CheckFinding, V2CheckSheet, V2EngineeringResponse } from "../api";
+import { V2SheetChecksView } from "./V2SheetChecksView";
 
 const SEVERITY_LABEL: Record<V2CheckFinding["severity"], string> = {
   error: "Error",
@@ -23,8 +24,34 @@ function formatSummary(findings: V2CheckFinding[]): string {
   return `${counts.error} ${errorLabel} · ${counts.warning} ${warningLabel} · ${counts.info} info`;
 }
 
-/** Render principled engineering check findings with severity counts, category pills, metrics, and citations. */
-export function V2ChecksView({ findings }: { findings: V2CheckFinding[] }) {
+/** Render principled engineering check findings, optional interactive check sheets, and engineering cards. */
+export function V2ChecksView({
+  findings,
+  sheets,
+  engineering,
+  engineeringLoading,
+  engineeringError,
+  moisturePct,
+  onMoisturePctChange,
+  handoverTempC,
+  onHandoverTempCChange,
+}: {
+  findings: V2CheckFinding[];
+  sheets?: V2CheckSheet[];
+  engineering?: V2EngineeringResponse | null;
+  engineeringLoading?: boolean;
+  engineeringError?: unknown;
+  moisturePct?: number;
+  onMoisturePctChange?: (value: number) => void;
+  handoverTempC?: number;
+  onHandoverTempCChange?: (value: number) => void;
+}) {
+  const showSheets =
+    (sheets != null && sheets.length > 0) ||
+    engineering != null ||
+    engineeringLoading === true ||
+    engineeringError != null;
+
   return (
     <div className="checks-panel">
       <h3>Engineering checks</h3>
@@ -52,6 +79,18 @@ export function V2ChecksView({ findings }: { findings: V2CheckFinding[] }) {
             </li>
           ))}
         </ul>
+      )}
+      {showSheets && (
+        <V2SheetChecksView
+          sheets={sheets}
+          engineering={engineering}
+          engineeringLoading={engineeringLoading}
+          engineeringError={engineeringError}
+          moisturePct={moisturePct}
+          onMoisturePctChange={onMoisturePctChange}
+          handoverTempC={handoverTempC}
+          onHandoverTempCChange={onHandoverTempCChange}
+        />
       )}
     </div>
   );
