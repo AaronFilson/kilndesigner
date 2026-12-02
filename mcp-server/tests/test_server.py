@@ -60,7 +60,10 @@ def test_lists_the_tools_all_read_only() -> None:
         "list_design2_catalog",
         "geometry_design2",
         "bom_design2",
+        "bricks_design2",
+        "schedule_design2",
         "hardware_design2",
+        "engineering_design2",
         "dxf_design2",
         "checks_design2",
         "compare_design2",
@@ -78,7 +81,10 @@ def test_lists_the_tools_all_read_only() -> None:
         "list_design2_catalog",
         "geometry_design2",
         "bom_design2",
+        "bricks_design2",
+        "schedule_design2",
         "hardware_design2",
+        "engineering_design2",
         "dxf_design2",
         "checks_design2",
         "compare_design2",
@@ -647,3 +653,223 @@ parts:
     dxf_fn: Any = server.__dict__["dxf_design2"]
     with pytest.raises(ToolError, match="units"):
         dxf_fn(fast, units="cubits")
+
+
+def test_bricks_schedule_and_engineering_design2() -> None:
+    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    round_el = (EXAMPLES / "design2" / "example-round-electric.yaml").read_text(encoding="utf-8")
+    box_el = (EXAMPLES / "design2" / "example-electric-front-loader.yaml").read_text(
+        encoding="utf-8"
+    )
+    hybrid = (EXAMPLES / "design2" / "pnw-hybrid-crossdraft.yaml").read_text(encoding="utf-8")
+
+    # bricks_design2: arch, round, box, and invalid input
+    br_arch = ok("bricks_design2", {"source": fast})
+    assert br_arch["id"] == "fast-fire"
+    assert br_arch["arches"]
+    assert br_arch["courses"]
+    assert br_arch["mortar"]["brick_count"] > 0
+
+    round_ifb = """\
+schema: 2
+name: Round IFB kiln
+mode: user
+frame:
+  origin: axis bottom centre
+  zero: {x: chamber.x_centre, y: chamber.y_centre, z: floor}
+  front: door
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: circle
+    diameter: 30 in
+    x_centre: origin
+    y_centre: origin
+    z_top: {from: floor, by: 27 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: ground
+    walls:
+      all:
+        faces: [all]
+        layers:
+        - material: ifb-jm26
+          library: ifb-jm26
+          thickness: 4.5 in
+"""
+    br_round = ok("bricks_design2", {"source": round_ifb})
+    assert br_round["rings"]
+
+    br_box = ok("bricks_design2", {"source": box_el})
+    assert br_box["courses"]
+    assert br_box["mortar"]["bags_25kg_hi"] >= br_box["mortar"]["bags_25kg_lo"]
+
+    assert call("bricks_design2", {"source": "name: [unclosed"})[0]
+    assert call("bricks_design2", {"source": "schema: 2\nname: x\n"})[0]
+
+    # schedule_design2: default preset, named preset + source, custom segments, error paths
+    sched_default = ok("schedule_design2")
+    assert sched_default["schedule"]["estimated_cone"] == "10"
+    assert "KILN CONTROLLER PROGRAM:" in sched_default["schedule"]["controller_program"]
+    assert sched_default["furniture"] is None
+
+    sched_box = ok(
+        "schedule_design2",
+        {
+            "preset": "bisque_cone_06",
+            "source": box_el,
+            "name": "Studio Bisque",
+            "ambient_c": 25.0,
+        },
+    )
+    assert sched_box["schedule"]["name"] == "Studio Bisque"
+    assert sched_box["schedule"]["estimated_cone"] == "06"
+    assert sched_box["furniture"]["total_shelves"] > 0
+
+    sched_custom = ok(
+        "schedule_design2",
+        {
+            "segments": [
+                {
+                    "label": "Climb",
+                    "target_temp_c": 1000.0,
+                    "rate_c_per_hr": 100.0,
+                    "hold_hr": 0.25,
+                },
+                {
+                    "label": "Cool",
+                    "target_temp_c": 600.0,
+                    "rate_c_per_hr": 100.0,
+                    "segment_type": "cool",
+                },
+            ],
+            "name": "Custom Curve",
+        },
+    )
+    assert sched_custom["schedule"]["name"] == "Custom Curve"
+    assert sched_custom["schedule"]["peak_temp_c"] == pytest.approx(1000.0)
+
+    is_err_preset, msg_preset = call("schedule_design2", {"preset": "cone_99"})
+    assert is_err_preset
+    assert "Unknown firing schedule preset" in msg_preset
+
+    assert call("schedule_design2", {"segments": []})[0]
+    assert call("schedule_design2", {"segments": [{"label": "Bad"}]})[0]
+    assert call(
+        "schedule_design2",
+        {
+            "segments": [
+                {
+                    "label": "Bad Cool",
+                    "target_temp_c": 500.0,
+                    "rate_c_per_hr": 100.0,
+                    "segment_type": "cool",
+                }
+            ]
+        },
+    )[0]
+    assert call("schedule_design2", {"source": "schema: 2\nname: x\n"})[0]
+    schedule_fn: Any = server.__dict__["schedule_design2"]
+    with pytest.raises(ToolError, match="ambient_c"):
+        schedule_fn(ambient_c=float("nan"))
+    with pytest.raises(ToolError, match="Invalid segment\\[0\\]"):
+        schedule_fn(segments=["not-a-dict"])
+
+    # engineering_design2: arch, round, hybrid, concrete-slab + door, and error paths
+    eng_fast = ok("engineering_design2", {"source": fast})
+    assert eng_fast["id"] == "fast-fire"
+    assert eng_fast["hybrid"] is None
+    assert eng_fast["foundation"]["is_concrete_slab"] is False
+
+    eng_round = ok("engineering_design2", {"source": round_el})
+    assert eng_round["id"] == "round electric, 12 sides of 3 in brick"
+
+    eng_hybrid = ok(
+        "engineering_design2",
+        {"source": hybrid, "handover_temp_c": 850.0},
+    )
+    assert eng_hybrid["hybrid"]["handover_temp_c"] == pytest.approx(850.0)
+    assert any(s["id"] == "hybrid-elements" for s in eng_hybrid["check_sheets"])
+    assert all(s["status"] != "error" for s in eng_hybrid["check_sheets"])
+
+    slab_door_yaml = """\
+schema: 2
+name: Concrete slab door kiln
+mode: user
+frame:
+  origin: front bottom centre
+  zero: {x: chamber.front, y: chamber.y_centre, z: floor}
+  front: door
+datums:
+  floor: {axis: z, is: floor top, at: origin}
+parts:
+  chamber:
+    kind: chamber
+    plan: rectangle
+    length: 30 in
+    width: 24 in
+    x_from: origin
+    y_centre: origin
+    z_top: {from: floor, by: 36 in}
+    floor:
+      stretches:
+        floor: {z: floor, z_end: floor}
+      below: concrete-slab
+      lining:
+        layers:
+        - material: ifb-jm26
+          library: ifb-jm26
+          thickness: 4.5 in
+    walls:
+      all:
+        faces: [all]
+        layers:
+        - material: ifb-jm26
+          library: ifb-jm26
+          thickness: 4.5 in
+  door:
+    kind: opening
+    role: door
+    in: {part: chamber, face: front}
+    shape: rectangle
+    width: 18 in
+    height: 22 in
+    z: {from: floor, by: 2 in}
+    z_point: foot
+  concrete-slab:
+    kind: post
+    in: chamber
+  elements:
+    kind: elements
+    in:
+      - {part: chamber, face: left}
+      - {part: chamber, face: right}
+    power: 9600 W
+    alloy: kanthal-a1
+firing:
+  draft:
+    kinds: [none]
+  targets:
+    top:
+      zone: chamber
+      cone: '10'
+      temperature: 2345 degF
+"""
+    eng_slab = ok("engineering_design2", {"source": slab_door_yaml, "moisture_pct": 5.0})
+    assert eng_slab["foundation"]["is_concrete_slab"] is True
+    assert eng_slab["foundation"]["moisture_pct"] == pytest.approx(5.0)
+    assert eng_slab["foundation"]["underside_temp_c"] is not None
+    assert eng_slab["door_headers"]["doors"]
+    assert any(s["id"] == "foundation-slab" for s in eng_slab["check_sheets"])
+
+    assert call("engineering_design2", {"source": "name: [unclosed"})[0]
+    assert call("engineering_design2", {"source": fast, "moisture_pct": -1.0})[0]
+    assert call("engineering_design2", {"source": fast, "moisture_pct": 12.0})[0]
+    eng_fn: Any = server.__dict__["engineering_design2"]
+    with pytest.raises(ToolError, match="moisture_pct"):
+        eng_fn(fast, moisture_pct=float("nan"))
+    with pytest.raises(ToolError, match="handover_temp_c"):
+        eng_fn(fast, handover_temp_c=float("inf"))

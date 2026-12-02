@@ -28,21 +28,31 @@ from kilndesigner.library import UnknownEntryError, alloys, material, materials
 from kilndesigner.v2 import (
     V2_ENGINE_VERSION,
     KilnSpec,
+    ScheduleSegment,
     bom_from_spec,
+    bricks_from_spec,
     build_plan_dxf,
     build_plan_svg,
+    check_sheets_from_report,
     checks_from_report,
     design_spec,
+    door_headers_from_spec,
+    evaluate_schedule,
+    foundation_from_spec,
     from_design,
+    furniture_from_spec,
     geometry_preview_from_spec,
     hardware_from_spec,
+    hybrid_from_spec,
+    preset_schedules,
 )
 
 INSTRUCTIONS = """\
 Kilndesigner designs kilns from ADR 0018 (schema: 2, design2) YAML files and works out SI
-statics, heat, transient firing, 2D geometry, Bills of Materials, hardware sizing, DXF blueprints,
-and engineering checks. Every number comes with its provenance steps and published sources, and
-anything absent or unmodelled is reported explicitly in missing.
+statics, heat, transient firing, 2D geometry, Bills of Materials, brick/mortar schedules,
+firing schedules & kiln furniture, hardware sizing, foundation/door/hybrid engineering, DXF
+blueprints, and engineering checks. Every number comes with its provenance steps and published
+sources, and anything absent or unmodelled is reported explicitly in missing.
 
 For schema: 2 (ADR 0018) designs, use list_design2_catalog (or list_design2_templates /
 get_design2_template for starter user templates, and list_design2_examples / get_design2_example
@@ -50,7 +60,10 @@ for reference examples), validate_design2 to check a design (resolving follows: 
 analyze_design2 (with optional run_firing=True and firing_limit_s) for SI statics, heat, and
 transient firing, geometry_design2 for 2D plan/section geometry (and optional SVG), dxf_design2 for
 AutoCAD R12 DXF blueprints, bom_design2 for brick/fibre/castable Bills of Materials,
-hardware_design2 for steel restraint, electric element/NEC supply, and gas/propane tank sizing,
+bricks_design2 for arch/ring taper brick schedules and BNZ mortar estimates, schedule_design2 for
+firing schedule curves, controller programs, and shelf furniture layouts, hardware_design2 for
+steel restraint, electric element/NEC supply, and gas/propane tank sizing, engineering_design2 for
+concrete slab spalling, door headers, hybrid firing handover, and evaluable check sheets,
 checks_design2 for grounded engineering checks, and compare_design2 to compare two designs side by
 side. The engine refuses what is invalid or not modelled with a reason: pass that reason on rather
 than working around it. The resources hold the design2 JSON Schema and the materials and element
@@ -547,6 +560,116 @@ def compare_design2(left_yaml: str, right_yaml: str) -> dict[str, Any]:
         },
         "heat_deltas": heat_deltas,
         "bom_deltas": bom_deltas,
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def bricks_design2(source: str) -> dict[str, Any]:
+    """Compute HWI arch/ring brick taper schedules, wall course layouts, and BNZ refractory mortar
+    estimates from a valid ADR 0018 (design2) YAML design."""
+    spec = _parse_v2(source)
+    return bricks_from_spec(spec).to_dict()
+
+
+def _parse_schedule_segments(segments: list[dict[str, Any]]) -> tuple[ScheduleSegment, ...]:
+    if not segments:
+        raise ToolError("segments must not be empty.")
+    parsed: list[ScheduleSegment] = []
+    for idx, raw in enumerate(segments):
+        try:
+            label = str(raw["label"])
+            target_temp_c = float(raw["target_temp_c"])
+            rate_raw = raw.get("rate_c_per_hr")
+            dur_raw = raw.get("duration_hr")
+            hold_raw = raw.get("hold_hr", 0.0)
+            seg_type = raw.get("segment_type", "ramp")
+            parsed.append(
+                ScheduleSegment(
+                    label=label,
+                    target_temp_c=target_temp_c,
+                    rate_c_per_hr=None if rate_raw is None else float(rate_raw),
+                    duration_hr=None if dur_raw is None else float(dur_raw),
+                    hold_hr=float(hold_raw),
+                    segment_type=seg_type,
+                )
+            )
+        except (KeyError, TypeError, ValueError) as e:
+            raise ToolError(f"Invalid segment[{idx}]: {e}") from e
+    return tuple(parsed)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def schedule_design2(
+    preset: str | None = None,
+    segments: list[dict[str, Any]] | None = None,
+    source: str | None = None,
+    name: str | None = None,
+    ambient_c: float = 20.0,
+) -> dict[str, Any]:
+    """Evaluate a preset or custom firing schedule (Orton cone equivalence and Bartlett/Skutt
+    controller program), optionally adding shelf/post furniture and thermal load sizing from an
+    ADR 0018 (design2) YAML design."""
+    if not math.isfinite(ambient_c):
+        raise ToolError("ambient_c must be a finite number.")
+    presets = preset_schedules()
+    preset_key = preset or "glaze_cone_10_reduction"
+    if segments is not None:
+        segs = _parse_schedule_segments(segments)
+        sched_name = name or "Custom Schedule"
+    elif preset_key in presets:
+        segs = presets[preset_key]
+        sched_name = name or preset_key.replace("_", " ").title()
+    else:
+        available = ", ".join(sorted(presets))
+        raise ToolError(f"Unknown firing schedule preset {preset_key!r}. Available: {available}.")
+
+    try:
+        sched = evaluate_schedule(segs, name=sched_name, ambient_c=ambient_c)
+    except ValueError as e:
+        raise ToolError(str(e)) from e
+
+    furn = furniture_from_spec(_parse_v2(source)).to_dict() if source is not None else None
+    return {
+        "schedule": sched.to_dict(),
+        "furniture": furn,
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def engineering_design2(
+    source: str,
+    moisture_pct: float = 3.0,
+    handover_temp_c: float = 900.0,
+) -> dict[str, Any]:
+    """Compute concrete foundation bearing/spalling analysis, BIA TN 31B door header lintel sizing,
+    hybrid electric+combustion handover shares, and ADR 0013 evaluable check sheets for an
+    ADR 0018 (design2) YAML design."""
+    if not math.isfinite(moisture_pct) or not (0.0 <= moisture_pct <= 10.0):
+        raise ToolError("moisture_pct must be a finite percentage between 0 and 10.")
+    if not math.isfinite(handover_temp_c):
+        raise ToolError("handover_temp_c must be a finite number.")
+
+    spec = _parse_v2(source)
+    geom = geometry_preview_from_spec(spec)
+    rep = design_spec(spec)
+    found = foundation_from_spec(spec, preview=geom, report=rep, moisture_pct=moisture_pct)
+    doors = door_headers_from_spec(spec, preview=geom)
+    hyb = hybrid_from_spec(spec, handover_temp_c=handover_temp_c, report=rep)
+    sheets = check_sheets_from_report(
+        spec,
+        rep,
+        preview=geom,
+        foundation=found,
+        door_headers=doors,
+        hybrid=hyb,
+    )
+    return {
+        "id": spec.id,
+        "name": spec.name,
+        "foundation": found.to_dict(),
+        "door_headers": doors.to_dict(),
+        "hybrid": None if hyb is None else hyb.to_dict(),
+        "check_sheets": sheets,
     }
 
 
