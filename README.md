@@ -2,26 +2,37 @@
 
 Design your kiln, get plans, make pots.
 
-Describe the kiln you want in a short design file: what it fires, the size of the chamber, the
-lining, the fuel or the power supply. Kilndesigner works out the heat loss, sizes the elements
-or burners, builds a 3D model and draws plans you can build from. Every number comes with its
-working and its source, so you can check it.
+Describe the kiln you want in a `schema: 2` (`design2`) YAML file: what it fires, the size of the
+chamber, the lining, the fuel or the power supply. Kilndesigner checks the design with Engine v2:
+limit-analysis statics, transient heat transfer and combustion, 2D SVG architectural blueprints,
+bills of materials and castable batch sheets, and printable build plans. Every number comes with
+its working and its source, so you can check it.
 
-**Status:** early development. See [the plan](docs/planning/02-plan.md), the
-[market survey](docs/planning/01-market-survey.md) and the [decision records](docs/adr/README.md).
+**Status:** Engine v2 and `schema: 2` cutover complete. See [the plan](docs/planning/02-plan.md),
+the [market survey](docs/planning/01-market-survey.md), and the
+[decision records](docs/adr/README.md) (especially [ADR 0017](docs/adr/0017-engine-v2.md) and
+[ADR 0018](docs/adr/0018-design2.md)).
 
 ## Try it
 
 ```
 uv sync
-uv run kilndesigner check examples/electric-front-loader.yaml
-uv run kilndesigner build examples/electric-front-loader.yaml --out out/front-loader
-uv run kilndesigner compare examples/pnw-hybrid-crossdraft.yaml examples/pnw-hybrid-crossdraft-budget.yaml
+uv run kilndesigner check examples/design2/template-electric-front-loader.yaml
+uv run kilndesigner v2-design examples/design2/template-electric-front-loader.yaml --run-firing --out out/front-loader
+uv run kilndesigner v2-geometry examples/design2/template-electric-front-loader.yaml --out out/front-loader
+uv run kilndesigner v2-bom examples/design2/template-electric-front-loader.yaml --out out/front-loader
+uv run kilndesigner v2-plan examples/design2/template-electric-front-loader.yaml --out out/front-loader
+uv run kilndesigner v2-compare examples/design2/pnw-hybrid-crossdraft.yaml examples/design2/example-pnw-hybrid-crossdraft-budget.yaml
 ```
 
-`build` writes `report.json` (every result with its working and sources), `plans.pdf` (drawings,
-brick course plans, cut list, bill of materials, burner and propane checks, the working),
-`sections.dxf`, and the 3D model as `kiln.step` and `kiln.glb`.
+Engine v2 commands work directly from `KilnSpec` (`schema: 2`):
+- `v2-design` writes `v2-report.json` (statics, heat, provenance steps, and explicit `missing` fields);
+  `--run-firing` runs the transient DAE simulation and feeds hot wall profiles into statics.
+- `v2-simulate` runs transient firing and writes Parquet time-series results queried via DuckDB.
+- `v2-geometry` extracts 2D plan and cross-section SVG previews and dimensions.
+- `v2-bom` generates brick/insulation/hardware bills of materials and castable batch sheets.
+- `v2-plan` writes printable SVG/HTML build plans with drawings, BOMs, and engineering checks.
+- `v2-compare` compares two `schema: 2` designs side by side.
 
 ## Run the app
 
@@ -58,33 +69,33 @@ stops.
 
 ## What it does today
 
-- **Heat loss** through layered walls with temperature-dependent conductivity, in the manner of
-  ASTM C680, checked against published furnace-wall examples.
-- **Electric elements** by Kanthal's method: wire, length, coil, surface load, circuits, the NEC
-  continuous-load rule.
-- **Gas burners and propane**: Ward's sizing, burner choice by pressure, cylinder and tank
-  vaporization at your coldest firing day, chimney height and draft.
-- **Hybrid kilns**: what a useful kWh costs from the elements and from propane at each
-  temperature (combustion by Cantera), and when to switch over.
-- **Masonry**: brick-by-brick course plans with staggered joints, arches, castables, a cut list
-  and a priced bill of materials.
-- **Roofs**: flat, a sprung arch on skewbacks, a catenary arch from the floor (with the push at
-  its feet) or a dome on all four walls.
-- **Ports where you want them**: burner ports, spy holes and the flue sized and placed by hand,
-  in the form or by dragging them on the 3D model, and checked to fit their walls.
-- **3D model and plans** from one set of parts, so they can't disagree. The model can be shown in
-  colour-blind safe, greyscale or blueprint colours, or colours you pick per material, and the
-  app in a light or dark theme.
+- **`schema: 2` (`design2`) format**: explicit banded quantities (`exact`, `range`, `not_given`),
+  parameterized kiln templates, and resolved `KilnSpec` contracts with zero hidden defaults.
+- **Statics**: first-principles limit analysis (HiGHS LP) for flat, sprung-arch, catenary, pointed,
+  sail-dome, and crossing-vault roofs, cold and hot thermal profiles, wall stability, and sliding.
+- **Heat & combustion**: transient 1D walls (`k(T)`, `c_p(T)`), 2D finite-element ground heat
+  transfer, Monte Carlo enclosure radiation, WSGG gas radiation, equilibrium combustion across
+  electric, gas, oil, wood, and coal kilns (including reduction `λ < 1` via Cantera), and
+  pressure-balanced natural draft.
+- **2D blueprints & build plans**: pure-`KilnSpec` 2D plan and cross-section SVG drawings, brick
+  and lining bills of materials, castable batch sheets, and printable SVG/HTML build plans.
+- **Engineering checks & comparison**: sourced advisory checks layered cleanly over Engine v2
+  numbers, plus side-by-side design comparison in the CLI and Web UI.
 
 ## How it's built
 
-- `core/`: the engine, a pure Python package (Pydantic, Pint, NumPy, SciPy, build123d, Typst).
-- `cli/`: the `kilndesigner` command.
-- `api/`: the FastAPI service: designs, their versions and builds, in Postgres.
-- `worker/`: the arq worker, which builds designs with the same code as the CLI.
-- `web/`: the React app with a React Three Fiber viewer, and `packages/api-client`, its client
-  generated from the API's OpenAPI document.
-- `compose.yaml` runs them all; the hosted app (later) is the same compose file on one server.
+- `core/`: the pure Python engine and `design2` schema (Pydantic, Pint, NumPy, SciPy/HiGHS,
+  Cantera, DuckDB/PyArrow, trimesh/embreex, scikit-sundae, scikit-fem, fluids, ht).
+- `cli/`: the `kilndesigner` command (`check`, `schema`, `v2-check`, `v2-design`, `v2-simulate`,
+  `v2-geometry`, `v2-bom`, `v2-plan`, `v2-compare`).
+- `api/`: the FastAPI service: designs, versions, builds, and Engine v2 endpoints in Postgres.
+- `worker/`: the arq worker, which runs Engine v2 builds and transient firing simulations.
+- `mcp-server/`: the `kilndesigner-mcp` Model Context Protocol server for AI-assisted kiln
+  validation and analysis.
+- `web/` & `packages/api-client/`: the React + TanStack Router + CodeMirror web app (live 2D SVG
+  blueprints, BOM/castables, printable build plans, and design comparison) with its OpenAPI-generated
+  TypeScript client.
+- `compose.yaml` runs the full stack locally; the hosted app uses the same compose architecture.
 
 ## Safety
 
