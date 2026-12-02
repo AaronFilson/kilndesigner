@@ -7,7 +7,9 @@ import {
   useCreateDesign,
   useLibrary,
   useStartBuild,
+  useV2Bom,
   useV2Catalog,
+  useV2Checks,
   useV2Design,
   useV2Geometry,
   type V2CatalogEntry,
@@ -16,10 +18,13 @@ import {
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert } from "../components/Problems";
+import { V2BomView } from "../components/V2BomView";
+import { V2ChecksView } from "../components/V2ChecksView";
 import { V2ReportView } from "../components/V2ReportView";
 import { YamlEditor } from "../components/YamlEditor";
 
 type ReferenceTab = "catalog" | "library";
+type OutputTab = "analysis" | "bom" | "checks";
 type CategoryFilter = "" | V2CatalogEntry["category"];
 
 const STARTER_YAML = "schema: 2\nmode: user\n";
@@ -72,6 +77,7 @@ export function ReferenceBrowser() {
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<ReferenceTab>("catalog");
+  const [outputTab, setOutputTab] = useState<OutputTab>("analysis");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("");
   const [fuel, setFuel] = useState("");
@@ -86,6 +92,8 @@ export function ReferenceBrowser() {
   const [loadError, setLoadError] = useState<unknown>(null);
 
   const geometry = useV2Geometry(source);
+  const bom = useV2Bom(source, outputTab === "bom");
+  const checks = useV2Checks(source, outputTab === "checks");
 
   const fuels = useMemo(
     () => uniqueSorted((catalog.data ?? []).flatMap((item) => item.fuels)),
@@ -128,6 +136,7 @@ export function ReferenceBrowser() {
 
   const onAnalyze = () => {
     clearTransientState();
+    setOutputTab("analysis");
     design.mutate(runFiring ? { source, run_firing: true } : { source });
   };
 
@@ -352,14 +361,69 @@ export function ReferenceBrowser() {
               </div>
             )}
 
-            {design.data && <V2ReportView report={design.data} />}
+            <div className="tabs" role="tablist" aria-label="Reference outputs">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={outputTab === "analysis"}
+                className={`tab${outputTab === "analysis" ? " active" : ""}`}
+                onClick={() => setOutputTab("analysis")}
+              >
+                Analysis
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={outputTab === "bom"}
+                className={`tab${outputTab === "bom" ? " active" : ""}`}
+                onClick={() => setOutputTab("bom")}
+              >
+                BOM &amp; Build Plan
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={outputTab === "checks"}
+                className={`tab${outputTab === "checks" ? " active" : ""}`}
+                onClick={() => setOutputTab("checks")}
+              >
+                Checks
+              </button>
+            </div>
 
-            {!geometry.data && !checkResult && !design.data && (
-              <p className="muted">
-                Select a kiln from the catalog or edit ADR 0018 YAML (<code>schema: 2</code>), then
-                run Check or Analyze with Engine v2.
-              </p>
+            {outputTab === "analysis" && (
+              <>
+                {design.data && <V2ReportView report={design.data} />}
+                {!geometry.data && !checkResult && !design.data && (
+                  <p className="muted">
+                    Select a kiln from the catalog or edit ADR 0018 YAML (<code>schema: 2</code>),
+                    then run Check or Analyze with Engine v2.
+                  </p>
+                )}
+              </>
             )}
+
+            {outputTab === "bom" &&
+              (!source.trim() ? (
+                <p className="muted">Enter design YAML to compute Bill of Materials.</p>
+              ) : bom.isPending ? (
+                <p className="muted">Computing Bill of Materials…</p>
+              ) : bom.isError ? (
+                <ErrorAlert error={bom.error} />
+              ) : (
+                <V2BomView bom={bom.data} source={source} slug={bom.data.id} />
+              ))}
+
+            {outputTab === "checks" &&
+              (!source.trim() ? (
+                <p className="muted">Enter design YAML to run engineering checks.</p>
+              ) : checks.isPending ? (
+                <p className="muted">Running engineering checks…</p>
+              ) : checks.isError ? (
+                <ErrorAlert error={checks.error} />
+              ) : (
+                <V2ChecksView findings={checks.data.findings} />
+              ))}
           </section>
         </div>
       )}
