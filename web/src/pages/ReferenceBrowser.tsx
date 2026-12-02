@@ -12,6 +12,7 @@ import {
   useV2Checks,
   useV2Design,
   useV2Geometry,
+  useV2Hardware,
   type V2CatalogEntry,
   type V2CheckResponse,
 } from "../api";
@@ -20,11 +21,12 @@ import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert } from "../components/Problems";
 import { V2BomView } from "../components/V2BomView";
 import { V2ChecksView } from "../components/V2ChecksView";
+import { V2HardwareView } from "../components/V2HardwareView";
 import { V2ReportView } from "../components/V2ReportView";
 import { YamlEditor } from "../components/YamlEditor";
 
 type ReferenceTab = "catalog" | "library";
-type OutputTab = "analysis" | "bom" | "checks";
+type OutputTab = "analysis" | "bom" | "checks" | "hardware";
 type CategoryFilter = "" | V2CatalogEntry["category"];
 
 const STARTER_YAML = "schema: 2\nmode: user\n";
@@ -90,10 +92,19 @@ export function ReferenceBrowser() {
   const [checkError, setCheckError] = useState<unknown>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
+  const [ambientTempF, setAmbientTempF] = useState(40);
+  const [voltageV, setVoltageV] = useState(240);
+  const [phases, setPhases] = useState<1 | 3>(1);
 
   const geometry = useV2Geometry(source);
   const bom = useV2Bom(source, outputTab === "bom");
   const checks = useV2Checks(source, outputTab === "checks");
+  const hardware = useV2Hardware(source, {
+    enabled: outputTab === "hardware",
+    ambientTempF,
+    voltageV,
+    phases,
+  });
 
   const fuels = useMemo(
     () => uniqueSorted((catalog.data ?? []).flatMap((item) => item.fuels)),
@@ -389,6 +400,15 @@ export function ReferenceBrowser() {
               >
                 Checks
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={outputTab === "hardware"}
+                className={`tab${outputTab === "hardware" ? " active" : ""}`}
+                onClick={() => setOutputTab("hardware")}
+              >
+                Hardware &amp; Supply
+              </button>
             </div>
 
             {outputTab === "analysis" && (
@@ -424,6 +444,21 @@ export function ReferenceBrowser() {
               ) : (
                 <V2ChecksView findings={checks.data.findings} />
               ))}
+
+            {outputTab === "hardware" && (
+              <V2HardwareView
+                hardware={source.trim() ? hardware.data : null}
+                isLoading={source.trim().length > 0 && hardware.isPending}
+                error={source.trim() ? hardware.error : null}
+                emptyMessage="Enter design YAML to size hardware and utility supply."
+                ambientTempF={ambientTempF}
+                onAmbientTempFChange={setAmbientTempF}
+                voltageV={voltageV}
+                onVoltageVChange={setVoltageV}
+                phases={phases}
+                onPhasesChange={setPhases}
+              />
+            )}
           </section>
         </div>
       )}

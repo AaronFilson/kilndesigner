@@ -22,19 +22,23 @@ import {
   useV2Checks,
   useV2Firing,
   useV2Geometry,
+  useV2Hardware,
 } from "../api";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
+import { KilnFormEditor } from "../components/KilnFormEditor";
 import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert, where } from "../components/Problems";
 import { QuickEditBar } from "../components/QuickEditBar";
 import { V2BomView } from "../components/V2BomView";
 import { V2ChecksView } from "../components/V2ChecksView";
 import { V2FiringChart } from "../components/V2FiringChart";
+import { V2HardwareView } from "../components/V2HardwareView";
 import { V2ReportView } from "../components/V2ReportView";
 import { YamlEditor } from "../components/YamlEditor";
 import { appendSnippet, setDesignName } from "../yamlQuickEdit";
 
-type DesignOutputTab = "analysis" | "bom" | "checks";
+type DesignOutputTab = "analysis" | "bom" | "checks" | "hardware";
+type EditorMode = "yaml" | "form";
 
 function slugFor(name: string, fallback: string): string {
   const slug = name
@@ -145,11 +149,15 @@ function V2DesignView({ design }: { design: Design }) {
   const navigate = useNavigate();
 
   const [source, setSource] = useState(design.latest.source);
+  const [editorMode, setEditorMode] = useState<EditorMode>("yaml");
   const [hasEdited, setHasEdited] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
   const [rightTab, setRightTab] = useState<DesignOutputTab>("analysis");
+  const [ambientTempF, setAmbientTempF] = useState(40);
+  const [voltageV, setVoltageV] = useState(240);
+  const [phases, setPhases] = useState<1 | 3>(1);
 
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
@@ -161,6 +169,12 @@ function V2DesignView({ design }: { design: Design }) {
   const geometry = useV2Geometry(source);
   const bom = useV2Bom(source, rightTab === "bom");
   const checks = useV2Checks(source, rightTab === "checks");
+  const hardware = useV2Hardware(source, {
+    enabled: rightTab === "hardware",
+    ambientTempF,
+    voltageV,
+    phases,
+  });
   const changed = source !== design.latest.source;
   const slug = slugFor(design.name, design.id);
 
@@ -312,6 +326,26 @@ function V2DesignView({ design }: { design: Design }) {
               Version {design.latest.number}
               {changed && " · unsaved changes"}
             </span>
+            <div className="tabs compact" role="tablist" aria-label="Editor mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editorMode === "yaml"}
+                className={`tab${editorMode === "yaml" ? " active" : ""}`}
+                onClick={() => setEditorMode("yaml")}
+              >
+                YAML
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editorMode === "form"}
+                className={`tab${editorMode === "form" ? " active" : ""}`}
+                onClick={() => setEditorMode("form")}
+              >
+                Visual Form
+              </button>
+            </div>
             <select
               aria-label="Load an earlier version into the editor"
               value=""
@@ -353,7 +387,11 @@ function V2DesignView({ design }: { design: Design }) {
           />
           <QuickEditBar source={source} onChange={handleSourceChange} cones={library.data?.cones} />
           <LiveCheckBanner checking={checking} result={checkResult} error={checkError} />
-          <YamlEditor value={source} onChange={handleSourceChange} />
+          {editorMode === "form" ? (
+            <KilnFormEditor source={source} onApplyYaml={handleSourceChange} />
+          ) : (
+            <YamlEditor value={source} onChange={handleSourceChange} />
+          )}
           {libraryOpen &&
             (library.isPending ? (
               <p className="muted">Loading library…</p>
@@ -405,6 +443,15 @@ function V2DesignView({ design }: { design: Design }) {
               onClick={() => setRightTab("checks")}
             >
               Engineering Checks
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={rightTab === "hardware"}
+              className={`tab${rightTab === "hardware" ? " active" : ""}`}
+              onClick={() => setRightTab("hardware")}
+            >
+              Hardware &amp; Supply
             </button>
           </div>
 
@@ -473,6 +520,21 @@ function V2DesignView({ design }: { design: Design }) {
             ) : (
               <V2ChecksView findings={checks.data.findings} />
             ))}
+
+          {rightTab === "hardware" && (
+            <V2HardwareView
+              hardware={source.trim() ? hardware.data : null}
+              isLoading={source.trim().length > 0 && hardware.isPending}
+              error={source.trim() ? hardware.error : null}
+              emptyMessage="Enter design YAML to size hardware and utility supply."
+              ambientTempF={ambientTempF}
+              onAmbientTempFChange={setAmbientTempF}
+              voltageV={voltageV}
+              onVoltageVChange={setVoltageV}
+              phases={phases}
+              onPhasesChange={setPhases}
+            />
+          )}
         </section>
       </div>
     </main>

@@ -287,7 +287,7 @@ test("the app keeps the chosen theme, accent colour, and units across reloads", 
   await expect(page.getByLabel("Units")).toHaveValue("imperial");
 });
 
-test("a saved design displays BOM & Build Plan and Engineering Checks tabs", async ({
+test("a saved design displays BOM & Build Plan, pricing, DXF, Engineering Checks, and Hardware & Supply tabs", async ({
   page,
   request,
   cleanup,
@@ -301,9 +301,46 @@ test("a saved design displays BOM & Build Plan and Engineering Checks tabs", asy
   await expect(bomPanel).toBeVisible();
   await expect(bomPanel.locator(".bom-table").first()).toBeVisible();
   await expect(rowValue(page, ".bom-panel", "Net bricks")).toHaveText(/^[1-9]\d*$/);
+  await expect(bomPanel.locator(".cost-total")).toBeVisible();
+  await expect(bomPanel.locator(".cost-input").first()).toBeVisible();
+  await expect(bomPanel.getByRole("button", { name: "Download DXF Blueprint" })).toBeVisible();
+  await expect(bomPanel.getByRole("button", { name: "Download Priced CSV" })).toBeVisible();
 
   await page.getByRole("tab", { name: "Engineering Checks" }).click();
   const checksPanel = page.locator(".checks-panel");
   await expect(checksPanel).toBeVisible();
   await expect(checksPanel.getByRole("heading", { name: "Engineering checks" })).toBeVisible();
+
+  await page.getByRole("tab", { name: "Hardware & Supply" }).click();
+  const hwPanel = page.locator(".hardware-panel");
+  await expect(hwPanel).toBeVisible();
+  await expect(hwPanel.getByRole("heading", { name: /Hardware & Supply/ })).toBeVisible();
+});
+
+test("build from scratch wizard and Visual Form editor work on /designs/new", async ({
+  page,
+  cleanup,
+}) => {
+  const name = `Wizard E2E ${Date.now()}`;
+  await page.goto("/designs/new");
+  await expect(page.getByRole("tab", { name: "Templates" })).toHaveAttribute("aria-selected", "true");
+
+  await page.getByRole("tab", { name: "Build from scratch" }).click();
+  await expect(page.locator(".wizard")).toBeVisible();
+  await expect(page.locator(".wizard-presets button")).toHaveCount(6);
+
+  await page.getByLabel("Design name").fill(name);
+  await page.getByRole("button", { name: /Next: Dimensions & Lining/ }).click();
+  await page.getByRole("button", { name: /Next: Firing & Generate/ }).click();
+  await page.getByRole("button", { name: "Generate & Open in Editor" }).click();
+
+  await expect(page.locator(".cm-content")).toContainText("schema: 2");
+  await page.getByRole("tab", { name: "Visual Form" }).click();
+  await expect(page.locator(".builder-form")).toBeVisible();
+  await expect(page.getByLabel("Kiln name")).toHaveValue(name);
+  await page.getByRole("tab", { name: "YAML" }).click();
+
+  await page.getByRole("button", { name: "Save and build" }).click();
+  await expect(page).toHaveURL(/\/designs\/[0-9a-f-]{36}$/);
+  cleanup(designId(page));
 });
