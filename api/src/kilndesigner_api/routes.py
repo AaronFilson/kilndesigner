@@ -29,16 +29,22 @@ from kilndesigner.design2.loader import worked_in
 from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
 from kilndesigner.v2 import (
+    BuilderDraft,
+    BuilderWallLayer,
     KilnSpec,
     NotModelledError,
     bom_from_spec,
+    build_plan_dxf,
     build_plan_html,
     build_plan_svg,
     checks_from_report,
     design_spec,
+    draft_from_spec,
     from_design,
     geometry_preview_from_spec,
+    hardware_from_spec,
     v2_build_key,
+    yaml_from_draft,
 )
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner_api import db, schemas
@@ -821,6 +827,124 @@ async def plan_html_v2(body: schemas.V2DesignInput) -> HTMLResponse:
 
     def _run() -> str:
         report = design_spec(spec)
-        return build_plan_html(spec, report=report)
+        hardware = hardware_from_spec(spec, report=report)
+        return build_plan_html(spec, report=report, hardware=hardware)
 
     return HTMLResponse(content=await anyio.to_thread.run_sync(_run))
+
+
+@router.post("/v2/hardware")
+async def hardware_v2(body: schemas.V2HardwareRequest) -> schemas.V2HardwareResponse:
+    """Compute structural steel restraint, electric supply, and gas tank sizing."""
+    spec = read_v2_design(body)
+
+    def _run() -> schemas.V2HardwareResponse:
+        hw = hardware_from_spec(
+            spec,
+            ambient_temp_f=body.ambient_temp_f,
+            voltage_v=body.voltage_v,
+            phases=body.phases,
+        )
+        return schemas.V2HardwareResponse.model_validate(hw.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.post(
+    "/v2/plan/dxf",
+    response_class=Response,
+    responses={200: {"content": {"application/dxf": {}}}},
+)
+async def plan_dxf_v2(body: schemas.V2DxfRequest) -> Response:
+    """Render a pure-Python AutoCAD R12 ASCII DXF blueprint from KilnSpec."""
+    spec = read_v2_design(body)
+    dxf = await anyio.to_thread.run_sync(lambda: build_plan_dxf(spec, units=body.units))
+    return Response(
+        content=dxf,
+        media_type="application/dxf",
+        headers={"Content-Disposition": f'attachment; filename="{spec.id}-blueprint.dxf"'},
+    )
+
+
+@router.post("/v2/builder/extract")
+async def builder_extract_v2(body: schemas.V2DesignInput) -> schemas.V2BuilderDraft:
+    """Extract a structured form-builder draft from a schema-2 YAML/JSON design."""
+    spec = read_v2_design(body)
+    draft = await anyio.to_thread.run_sync(draft_from_spec, spec)
+    return schemas.V2BuilderDraft.model_validate(draft.to_dict())
+
+
+def _to_builder_layers(layers: list[schemas.V2BuilderWallLayer]) -> tuple[BuilderWallLayer, ...]:
+    return tuple(
+        BuilderWallLayer(
+            material=la.material,
+            thickness_m=la.thickness_m,
+            role=la.role,
+            library=la.library,
+            mix=la.mix,
+        )
+        for la in layers
+    )
+
+
+@router.post("/v2/builder/render")
+async def builder_render_v2(body: schemas.V2BuilderDraft) -> schemas.V2BuilderRenderResponse:
+    """Render a structured form-builder draft into valid schema-2 YAML source."""
+    draft = BuilderDraft(
+        id=body.id,
+        name=body.name,
+        preset=body.preset,
+        shape=body.shape,
+        mode=body.mode,
+        units=body.units,
+        notes=body.notes,
+        follows=body.follows,
+        length_m=body.length_m,
+        width_m=body.width_m,
+        diameter_m=body.diameter_m,
+        sides=body.sides,
+        height_m=body.height_m,
+        roof_form=body.roof_form,
+        roof_profile=body.roof_profile,
+        roof_spans=body.roof_spans,
+        arch_rise_m=body.arch_rise_m,
+        crown_height_m=body.crown_height_m,
+        is_car_kiln=body.is_car_kiln,
+        wall_layers=_to_builder_layers(body.wall_layers),
+        crown_layers=_to_builder_layers(body.crown_layers),
+        floor_layers=_to_builder_layers(body.floor_layers),
+        heating_kind=body.heating_kind,
+        fuel_kind=body.fuel_kind,
+        burner_type=body.burner_type,
+        burner_model=body.burner_model,
+        burner_count=body.burner_count,
+        burner_rating_w=body.burner_rating_w,
+        burner_pressure_pa=body.burner_pressure_pa,
+        element_alloy=body.element_alloy,
+        element_power_w=body.element_power_w,
+        element_voltage_v=body.element_voltage_v,
+        element_current_a=body.element_current_a,
+        element_breaker_a=body.element_breaker_a,
+        element_count=body.element_count,
+        element_faces=tuple(body.element_faces),
+        chimney_height_m=body.chimney_height_m,
+        chimney_width_m=body.chimney_width_m,
+        chimney_depth_m=body.chimney_depth_m,
+        chimney_diameter_m=body.chimney_diameter_m,
+        chimney_shape=body.chimney_shape,
+        flue_width_m=body.flue_width_m,
+        flue_height_m=body.flue_height_m,
+        flue_area_m2=body.flue_area_m2,
+        draft_kind=body.draft_kind,
+        target_cone=body.target_cone,
+        target_temp_c=body.target_temp_c,
+        target_rate_c_per_hr=body.target_rate_c_per_hr,
+        firing_time_hr=body.firing_time_hr,
+        atmosphere=body.atmosphere,
+        restraint_by=body.restraint_by,
+        shell_finish=body.shell_finish,
+        ambient_temp_c=body.ambient_temp_c,
+        elevation_m=body.elevation_m,
+    )
+    source = await anyio.to_thread.run_sync(yaml_from_draft, draft)
+    return schemas.V2BuilderRenderResponse(source=source)

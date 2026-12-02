@@ -8,14 +8,18 @@ import {
   ApiError,
   checkDesign,
   downloadTextFile,
+  extractV2BuilderDraft,
   fetchDesign,
   fetchV2Bom,
   fetchV2CatalogItem,
   fetchV2Checks,
   fetchV2Geometry,
+  fetchV2Hardware,
+  fetchV2PlanDxf,
   fetchV2PlanHtml,
   fetchV2PlanSvg,
   fileUrl,
+  renderV2BuilderYaml,
   useBuild,
   useCreateDesign,
   useDeleteDesign,
@@ -34,6 +38,7 @@ import {
   useV2Examples,
   useV2Firing,
   useV2Geometry,
+  useV2Hardware,
   useV2Templates,
 } from "./api";
 
@@ -519,5 +524,118 @@ describe("simulations and v2 reports", () => {
       json({ detail: [{ loc: ["schema"], msg: "invalid" }] }, 422),
     );
     await expect(fetchV2PlanSvg({ source: "bad" })).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("fetches hardware sizing, DXF export, and builder draft/render round-trip", async () => {
+    const hardware = {
+      id: "fast-fire",
+      name: "Fast fire",
+      firing_kind: "gas",
+      steel: {
+        restraint_kind: "steel-frame",
+        thrust_n_per_m: 1200,
+        buckstay_section: "C4×5.4",
+        buckstay_count: 4,
+        buckstay_spacing_m: 0.9,
+        tie_rod_diameter_mm: 12.7,
+        tie_rod_nominal: "1/2 in UNC",
+        tie_rod_tension_n: 1080,
+        tie_rod_count: 2,
+        bands: null,
+        allowable_stress_mpa: 82.7,
+        notes: [],
+      },
+      electric: null,
+      gas: null,
+      notes: [],
+    };
+    const draft = {
+      id: "custom-kiln",
+      name: "Custom Kiln",
+      preset: "sprung_arch",
+      shape: "rectangle" as const,
+      mode: "user" as const,
+      units: "metric" as const,
+      notes: "",
+      follows: null,
+      length_m: 0.9,
+      width_m: 0.7,
+      diameter_m: null,
+      sides: null,
+      height_m: 0.9,
+      roof_form: "vault" as const,
+      roof_profile: "circular-segment",
+      roof_spans: "across" as const,
+      arch_rise_m: 0.14,
+      crown_height_m: null,
+      is_car_kiln: false,
+      wall_layers: [{ material: "ifb-k23", thickness_m: 0.114, role: null, library: "ifb-k23", mix: null }],
+      crown_layers: [],
+      floor_layers: [],
+      heating_kind: "gas" as const,
+      fuel_kind: "propane",
+      burner_type: "venturi",
+      burner_model: null,
+      burner_count: 2,
+      burner_rating_w: 30000,
+      burner_pressure_pa: 68947,
+      element_alloy: null,
+      element_power_w: null,
+      element_voltage_v: null,
+      element_current_a: null,
+      element_breaker_a: null,
+      element_count: null,
+      element_faces: [],
+      chimney_height_m: 3.0,
+      chimney_width_m: 0.23,
+      chimney_depth_m: 0.23,
+      chimney_diameter_m: null,
+      chimney_shape: "rectangle" as const,
+      flue_width_m: 0.2,
+      flue_height_m: 0.2,
+      flue_area_m2: 0.04,
+      draft_kind: "down",
+      target_cone: "10",
+      target_temp_c: null,
+      target_rate_c_per_hr: 60,
+      firing_time_hr: null,
+      atmosphere: "oxidation",
+      restraint_by: "steel-frame",
+      shell_finish: null,
+      ambient_temp_c: null,
+      elevation_m: null,
+    };
+
+    server.routes.set("POST /api/v2/hardware", () => json(hardware));
+    server.routes.set("POST /api/v2/plan/dxf", () => new Response("  0\nSECTION\n  0\nEOF\n", { status: 200 }));
+    server.routes.set("POST /api/v2/builder/extract", () => json(draft));
+    server.routes.set("POST /api/v2/builder/render", () => json({ source: "schema: 2\nname: Custom Kiln\n" }));
+
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => ({
+        hw: useV2Hardware("schema: 2\n", { ambientTempF: 20, voltageV: 208, phases: 3 }),
+        hwIdle: useV2Hardware(""),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.hw.isSuccess).toBe(true));
+    expect(result.current.hwIdle.fetchStatus).toBe("idle");
+    expect(result.current.hw.data).toEqual(hardware);
+
+    expect(await fetchV2Hardware({ source: "schema: 2\n" })).toEqual(hardware);
+    expect(await fetchV2PlanDxf({ source: "schema: 2\n", units: "imperial" })).toContain("SECTION");
+    expect(await extractV2BuilderDraft({ source: "schema: 2\n" })).toEqual(draft);
+    expect(await renderV2BuilderYaml(draft)).toEqual({ source: "schema: 2\nname: Custom Kiln\n" });
+
+    server.routes.set("POST /api/v2/builder/extract", () =>
+      json({ detail: [{ loc: ["schema"], msg: "invalid" }] }, 422),
+    );
+    await expect(extractV2BuilderDraft({ source: "bad" })).rejects.toBeInstanceOf(ApiError);
+
+    server.routes.set("POST /api/v2/builder/render", () =>
+      json({ detail: "invalid draft" }, 400),
+    );
+    await expect(renderV2BuilderYaml(draft)).rejects.toBeInstanceOf(ApiError);
   });
 });

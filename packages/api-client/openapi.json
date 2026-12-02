@@ -1198,6 +1198,158 @@
           }
         }
       }
+    },
+    "/api/v2/hardware": {
+      "post": {
+        "summary": "Hardware V2",
+        "description": "Compute structural steel restraint, electric supply, and gas tank sizing.",
+        "operationId": "hardware_v2_api_v2_hardware_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2HardwareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2HardwareResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/plan/dxf": {
+      "post": {
+        "summary": "Plan Dxf V2",
+        "description": "Render a pure-Python AutoCAD R12 ASCII DXF blueprint from KilnSpec.",
+        "operationId": "plan_dxf_v2_api_v2_plan_dxf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DxfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/dxf": {}
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/builder/extract": {
+      "post": {
+        "summary": "Builder Extract V2",
+        "description": "Extract a structured form-builder draft from a schema-2 YAML/JSON design.",
+        "operationId": "builder_extract_v2_api_v2_builder_extract_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DesignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2BuilderDraft"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/builder/render": {
+      "post": {
+        "summary": "Builder Render V2",
+        "description": "Render a structured form-builder draft into valid schema-2 YAML source.",
+        "operationId": "builder_render_v2_api_v2_builder_render_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2BuilderDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2BuilderRenderResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2479,6 +2631,633 @@
         "title": "V2BomResponse",
         "description": "Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and provenance."
       },
+      "V2BuilderDraft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "default": "builder-kiln"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": "Untitled Kiln"
+          },
+          "preset": {
+            "type": "string",
+            "title": "Preset",
+            "default": "sprung_arch"
+          },
+          "shape": {
+            "type": "string",
+            "enum": [
+              "rectangle",
+              "circle",
+              "polygon",
+              "oval",
+              "outline"
+            ],
+            "title": "Shape",
+            "default": "rectangle"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "user",
+              "reference"
+            ],
+            "title": "Mode",
+            "default": "user"
+          },
+          "units": {
+            "type": "string",
+            "enum": [
+              "us",
+              "metric"
+            ],
+            "title": "Units",
+            "default": "metric"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "follows": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follows"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length M",
+            "default": 0.9
+          },
+          "width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width M",
+            "default": 0.7
+          },
+          "diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter M"
+          },
+          "sides": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sides"
+          },
+          "height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height M",
+            "default": 0.9
+          },
+          "roof_form": {
+            "type": "string",
+            "enum": [
+              "vault",
+              "dome",
+              "flat",
+              "open"
+            ],
+            "title": "Roof Form",
+            "default": "vault"
+          },
+          "roof_profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roof Profile",
+            "default": "circular-segment"
+          },
+          "roof_spans": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "across",
+                  "along"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roof Spans",
+            "default": "across"
+          },
+          "arch_rise_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arch Rise M"
+          },
+          "crown_height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crown Height M"
+          },
+          "is_car_kiln": {
+            "type": "boolean",
+            "title": "Is Car Kiln",
+            "default": false
+          },
+          "wall_layers": {
+            "items": {
+              "$ref": "#/components/schemas/V2BuilderWallLayer"
+            },
+            "type": "array",
+            "title": "Wall Layers"
+          },
+          "crown_layers": {
+            "items": {
+              "$ref": "#/components/schemas/V2BuilderWallLayer"
+            },
+            "type": "array",
+            "title": "Crown Layers"
+          },
+          "floor_layers": {
+            "items": {
+              "$ref": "#/components/schemas/V2BuilderWallLayer"
+            },
+            "type": "array",
+            "title": "Floor Layers"
+          },
+          "heating_kind": {
+            "type": "string",
+            "enum": [
+              "gas",
+              "electric",
+              "wood",
+              "oil",
+              "hybrid",
+              "solid",
+              "none"
+            ],
+            "title": "Heating Kind",
+            "default": "gas"
+          },
+          "fuel_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Kind",
+            "default": "propane"
+          },
+          "burner_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burner Type",
+            "default": "venturi"
+          },
+          "burner_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burner Model"
+          },
+          "burner_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burner Count"
+          },
+          "burner_rating_w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burner Rating W"
+          },
+          "burner_pressure_pa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burner Pressure Pa"
+          },
+          "element_alloy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Alloy"
+          },
+          "element_power_w": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Power W"
+          },
+          "element_voltage_v": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Voltage V"
+          },
+          "element_current_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Current A"
+          },
+          "element_breaker_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Breaker A"
+          },
+          "element_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Count"
+          },
+          "element_faces": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Element Faces"
+          },
+          "chimney_height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chimney Height M"
+          },
+          "chimney_width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chimney Width M"
+          },
+          "chimney_depth_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chimney Depth M"
+          },
+          "chimney_diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chimney Diameter M"
+          },
+          "chimney_shape": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rectangle",
+                  "circle"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chimney Shape"
+          },
+          "flue_width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flue Width M"
+          },
+          "flue_height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flue Height M"
+          },
+          "flue_area_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flue Area M2"
+          },
+          "draft_kind": {
+            "type": "string",
+            "title": "Draft Kind",
+            "default": "down"
+          },
+          "target_cone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Cone",
+            "default": "10"
+          },
+          "target_temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Temp C"
+          },
+          "target_rate_c_per_hr": {
+            "type": "integer",
+            "title": "Target Rate C Per Hr",
+            "default": 60
+          },
+          "firing_time_hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firing Time Hr"
+          },
+          "atmosphere": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atmosphere",
+            "default": "oxidation"
+          },
+          "restraint_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Restraint By"
+          },
+          "shell_finish": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shell Finish"
+          },
+          "ambient_temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ambient Temp C"
+          },
+          "elevation_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elevation M"
+          }
+        },
+        "type": "object",
+        "title": "V2BuilderDraft",
+        "description": "Structured form-builder representation for an ADR 0018 (schema: 2) kiln."
+      },
+      "V2BuilderRenderResponse": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "V2BuilderRenderResponse",
+        "description": "Rendered schema: 2 YAML source from a structured builder draft."
+      },
+      "V2BuilderWallLayer": {
+        "properties": {
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "thickness_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Thickness M"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "library": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library"
+          },
+          "mix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mix"
+          }
+        },
+        "type": "object",
+        "required": [
+          "material",
+          "thickness_m"
+        ],
+        "title": "V2BuilderWallLayer",
+        "description": "One lining layer in the structured schema-2 form builder (hot face first)."
+      },
       "V2CastableItem": {
         "properties": {
           "part": {
@@ -2908,6 +3687,132 @@
         "title": "V2DesignRequest",
         "description": "Request body for ``POST /api/v2/design`` with optional transient firing controls."
       },
+      "V2DxfRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "units": {
+            "type": "string",
+            "enum": [
+              "metric",
+              "imperial"
+            ],
+            "title": "Units",
+            "default": "metric"
+          }
+        },
+        "type": "object",
+        "title": "V2DxfRequest",
+        "description": "Request body for ``POST /api/v2/plan/dxf``."
+      },
+      "V2ElectricSizing": {
+        "properties": {
+          "power_w": {
+            "type": "number",
+            "title": "Power W"
+          },
+          "voltage_v": {
+            "type": "number",
+            "title": "Voltage V"
+          },
+          "phases": {
+            "type": "integer",
+            "title": "Phases"
+          },
+          "alloy_id": {
+            "type": "string",
+            "title": "Alloy Id"
+          },
+          "wire_diameter_mm": {
+            "type": "number",
+            "title": "Wire Diameter Mm"
+          },
+          "awg": {
+            "type": "integer",
+            "title": "Awg"
+          },
+          "surface_load_w_cm2": {
+            "type": "number",
+            "title": "Surface Load W Cm2"
+          },
+          "element_count": {
+            "type": "integer",
+            "title": "Element Count"
+          },
+          "element_resistance_ohm": {
+            "type": "number",
+            "title": "Element Resistance Ohm"
+          },
+          "wire_length_m": {
+            "type": "number",
+            "title": "Wire Length M"
+          },
+          "line_current_a": {
+            "type": "number",
+            "title": "Line Current A"
+          },
+          "required_ampacity_a": {
+            "type": "number",
+            "title": "Required Ampacity A"
+          },
+          "breaker_amps": {
+            "type": "integer",
+            "title": "Breaker Amps"
+          },
+          "supply_awg": {
+            "type": "string",
+            "title": "Supply Awg"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "power_w",
+          "voltage_v",
+          "phases",
+          "alloy_id",
+          "wire_diameter_mm",
+          "awg",
+          "surface_load_w_cm2",
+          "element_count",
+          "element_resistance_ohm",
+          "wire_length_m",
+          "line_current_a",
+          "required_ampacity_a",
+          "breaker_amps",
+          "supply_awg",
+          "notes"
+        ],
+        "title": "V2ElectricSizing",
+        "description": "Resistance element wire and NEC 125% branch-circuit sizing for electric kilns."
+      },
       "V2ExampleDetail": {
         "properties": {
           "id": {
@@ -3059,6 +3964,130 @@
         "title": "V2FiringSummary",
         "description": "The persisted summary of one v2 firing."
       },
+      "V2GasSupplySizing": {
+        "properties": {
+          "fuel_kind": {
+            "type": "string",
+            "title": "Fuel Kind"
+          },
+          "burner_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burner Model"
+          },
+          "burner_type": {
+            "type": "string",
+            "title": "Burner Type"
+          },
+          "burner_count": {
+            "type": "integer",
+            "title": "Burner Count"
+          },
+          "rated_btu_hr_each": {
+            "type": "number",
+            "title": "Rated Btu Hr Each"
+          },
+          "total_btu_hr": {
+            "type": "number",
+            "title": "Total Btu Hr"
+          },
+          "manifold_pressure_psi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifold Pressure Psi"
+          },
+          "manifold_pressure_in_wc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifold Pressure In Wc"
+          },
+          "ambient_temp_f": {
+            "type": "number",
+            "title": "Ambient Temp F"
+          },
+          "cylinder_capacity_btu_hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cylinder Capacity Btu Hr"
+          },
+          "cylinders_100lb": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cylinders 100Lb"
+          },
+          "recommended_tank_gallons": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Tank Gallons"
+          },
+          "tank_capacity_btu_hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tank Capacity Btu Hr"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fuel_kind",
+          "burner_type",
+          "burner_count",
+          "rated_btu_hr_each",
+          "total_btu_hr",
+          "ambient_temp_f",
+          "notes"
+        ],
+        "title": "V2GasSupplySizing",
+        "description": "Gas burner input and propane cylinder / ASME tank supply sizing."
+      },
       "V2GeometryPreview": {
         "properties": {
           "id": {
@@ -3160,6 +4189,118 @@
         "title": "V2GeometryPreview",
         "description": "Pure-KilnSpec 2D plan (x-y) and cross-section (x-z) preview in SI meters."
       },
+      "V2HardwareRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "ambient_temp_f": {
+            "type": "number",
+            "title": "Ambient Temp F",
+            "default": 40.0
+          },
+          "voltage_v": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Voltage V",
+            "default": 240.0
+          },
+          "phases": {
+            "type": "integer",
+            "enum": [
+              1,
+              3
+            ],
+            "title": "Phases",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "V2HardwareRequest",
+        "description": "Request body for ``POST /api/v2/hardware`` with optional supply assumptions."
+      },
+      "V2HardwareResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "firing_kind": {
+            "type": "string",
+            "title": "Firing Kind"
+          },
+          "steel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2SteelSizing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "electric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2ElectricSizing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gas": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2GasSupplySizing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "firing_kind",
+          "notes"
+        ],
+        "title": "V2HardwareResponse",
+        "description": "Aggregated structural steel, electrical, and gas supply sizing for a schema-2 kiln."
+      },
       "V2MissingField": {
         "properties": {
           "path": {
@@ -3178,6 +4319,141 @@
         ],
         "title": "V2MissingField",
         "description": "A design path whose value is absent or unmodelled."
+      },
+      "V2SteelBandSizing": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "width_mm": {
+            "type": "number",
+            "title": "Width Mm"
+          },
+          "thickness_mm": {
+            "type": "number",
+            "title": "Thickness Mm"
+          },
+          "tension_n": {
+            "type": "number",
+            "title": "Tension N"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          }
+        },
+        "type": "object",
+        "required": [
+          "count",
+          "width_mm",
+          "thickness_mm",
+          "tension_n",
+          "section"
+        ],
+        "title": "V2SteelBandSizing",
+        "description": "Circular tension band recommendation for round or domed kilns."
+      },
+      "V2SteelSizing": {
+        "properties": {
+          "restraint_kind": {
+            "type": "string",
+            "title": "Restraint Kind"
+          },
+          "thrust_n_per_m": {
+            "type": "number",
+            "title": "Thrust N Per M"
+          },
+          "buckstay_section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buckstay Section"
+          },
+          "buckstay_count": {
+            "type": "integer",
+            "title": "Buckstay Count"
+          },
+          "buckstay_spacing_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buckstay Spacing M"
+          },
+          "tie_rod_diameter_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tie Rod Diameter Mm"
+          },
+          "tie_rod_nominal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tie Rod Nominal"
+          },
+          "tie_rod_tension_n": {
+            "type": "number",
+            "title": "Tie Rod Tension N"
+          },
+          "tie_rod_count": {
+            "type": "integer",
+            "title": "Tie Rod Count"
+          },
+          "bands": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2SteelBandSizing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allowable_stress_mpa": {
+            "type": "number",
+            "title": "Allowable Stress Mpa"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "restraint_kind",
+          "thrust_n_per_m",
+          "buckstay_count",
+          "tie_rod_tension_n",
+          "tie_rod_count",
+          "allowable_stress_mpa",
+          "notes"
+        ],
+        "title": "V2SteelSizing",
+        "description": "Structural steel restraint sizing (buckstays, tie-rods, or circular steel bands)."
       },
       "Version": {
         "properties": {
