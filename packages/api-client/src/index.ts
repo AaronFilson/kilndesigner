@@ -22,6 +22,9 @@ export type V2GeometryPreview = Schemas["V2GeometryPreview"];
 export type V2CheckResponse = Schemas["V2CheckResponse"];
 export type V2ExampleSummary = Schemas["V2ExampleSummary"];
 export type V2ExampleDetail = Schemas["V2ExampleDetail"];
+export type V2BomResponse = Schemas["V2BomResponse"];
+export type V2CheckFinding = Schemas["V2CheckFinding"];
+export type V2ChecksResponse = Schemas["V2ChecksResponse"];
 
 export function createClient(baseUrl = "") {
   return createFetchClient<paths>({ baseUrl });

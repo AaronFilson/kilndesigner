@@ -9,8 +9,12 @@ import {
   checkDesign,
   downloadTextFile,
   fetchDesign,
+  fetchV2Bom,
   fetchV2CatalogItem,
+  fetchV2Checks,
   fetchV2Geometry,
+  fetchV2PlanHtml,
+  fetchV2PlanSvg,
   fileUrl,
   useBuild,
   useCreateDesign,
@@ -22,9 +26,11 @@ import {
   useSimulation,
   useStartBuild,
   useStartSimulation,
+  useV2Bom,
   useV2BuildReport,
   useV2BuildReportByKey,
   useV2Catalog,
+  useV2Checks,
   useV2Examples,
   useV2Firing,
   useV2Geometry,
@@ -451,5 +457,67 @@ describe("simulations and v2 reports", () => {
     createUrl.mockRestore();
     revokeUrl.mockRestore();
     click.mockRestore();
+  });
+
+  it("fetches BOM, engineering checks, and SVG/HTML build plan exports", async () => {
+    const bom = {
+      id: "fast-fire",
+      name: "Fast fire",
+      items: [],
+      totals_by_material: [],
+      castables: [],
+      total_bricks: 120,
+      total_bricks_with_waste: 132,
+      total_mass_kg: 240,
+      total_volume_m3: 0.25,
+      steps: [],
+      missing: [],
+    };
+    const checks = {
+      id: "fast-fire",
+      name: "Fast fire",
+      findings: [
+        {
+          code: "MISSING_INPUTS",
+          severity: "info" as const,
+          category: "completeness" as const,
+          title: "Missing inputs",
+          detail: "2 fields missing",
+          metric: "2",
+          reference: null,
+        },
+      ],
+    };
+    server.routes.set("POST /api/v2/bom", () => json(bom));
+    server.routes.set("POST /api/v2/checks", () => json(checks));
+    server.routes.set("POST /api/v2/plan/svg", () => new Response("<svg />", { status: 200 }));
+    server.routes.set("POST /api/v2/plan/html", () => new Response("<html />", { status: 200 }));
+
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => ({
+        bom: useV2Bom("schema: 2\n"),
+        bomIdle: useV2Bom(""),
+        checks: useV2Checks("schema: 2\n"),
+        checksIdle: useV2Checks(""),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.bom.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.checks.isSuccess).toBe(true));
+    expect(result.current.bomIdle.fetchStatus).toBe("idle");
+    expect(result.current.checksIdle.fetchStatus).toBe("idle");
+    expect(result.current.bom.data).toEqual(bom);
+    expect(result.current.checks.data).toEqual(checks);
+
+    expect(await fetchV2Bom({ source: "schema: 2\n" })).toEqual(bom);
+    expect(await fetchV2Checks({ source: "schema: 2\n" })).toEqual(checks);
+    expect(await fetchV2PlanSvg({ source: "schema: 2\n" })).toBe("<svg />");
+    expect(await fetchV2PlanHtml({ source: "schema: 2\n" })).toBe("<html />");
+
+    server.routes.set("POST /api/v2/plan/svg", () =>
+      json({ detail: [{ loc: ["schema"], msg: "invalid" }] }, 422),
+    );
+    await expect(fetchV2PlanSvg({ source: "bad" })).rejects.toBeInstanceOf(ApiError);
   });
 });

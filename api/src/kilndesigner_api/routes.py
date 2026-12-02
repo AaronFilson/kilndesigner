@@ -14,7 +14,7 @@ from typing import Annotated, Any, Literal
 import anyio.to_thread
 import yaml
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -31,6 +31,10 @@ from kilndesigner.library import alloys, materials
 from kilndesigner.v2 import (
     KilnSpec,
     NotModelledError,
+    bom_from_spec,
+    build_plan_html,
+    build_plan_svg,
+    checks_from_report,
     design_spec,
     from_design,
     geometry_preview_from_spec,
@@ -771,3 +775,52 @@ async def design_v2(body: schemas.V2DesignRequest) -> dict[str, Any]:
         return report.to_dict()
 
     return await anyio.to_thread.run_sync(_run)
+
+
+@router.post("/v2/bom")
+async def bom_v2(body: schemas.V2DesignInput) -> schemas.V2BomResponse:
+    """Compute a pure-KilnSpec Bill of Materials and castable batch sheet."""
+    spec = read_v2_design(body)
+    bom = await anyio.to_thread.run_sync(bom_from_spec, spec)
+    return schemas.V2BomResponse.model_validate(bom.to_dict())
+
+
+@router.post("/v2/checks")
+async def checks_v2(body: schemas.V2DesignInput) -> schemas.V2ChecksResponse:
+    """Run principled Engine v2 engineering checks layered atop a verified V2Report."""
+    spec = read_v2_design(body)
+
+    def _run() -> schemas.V2ChecksResponse:
+        report = design_spec(spec)
+        findings = checks_from_report(spec, report)
+        return schemas.V2ChecksResponse(
+            id=spec.id,
+            name=spec.name,
+            findings=[schemas.V2CheckFinding.model_validate(f.to_dict()) for f in findings],
+        )
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.post(
+    "/v2/plan/svg",
+    response_class=Response,
+    responses={200: {"content": {"image/svg+xml": {}}}},
+)
+async def plan_svg_v2(body: schemas.V2DesignInput) -> Response:
+    """Render a self-contained dimensioned SVG blueprint sheet from KilnSpec."""
+    spec = read_v2_design(body)
+    svg = await anyio.to_thread.run_sync(build_plan_svg, spec)
+    return Response(content=svg, media_type="image/svg+xml")
+
+
+@router.post("/v2/plan/html", response_class=HTMLResponse)
+async def plan_html_v2(body: schemas.V2DesignInput) -> HTMLResponse:
+    """Render a standalone printable HTML engineering build packet from KilnSpec."""
+    spec = read_v2_design(body)
+
+    def _run() -> str:
+        report = design_spec(spec)
+        return build_plan_html(spec, report=report)
+
+    return HTMLResponse(content=await anyio.to_thread.run_sync(_run))

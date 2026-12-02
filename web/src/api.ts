@@ -6,9 +6,12 @@ import {
   type Problem,
   type Schemas,
   type Simulation,
+  type V2BomResponse,
   type V2CatalogDetail,
   type V2CatalogEntry,
+  type V2CheckFinding,
   type V2CheckResponse,
+  type V2ChecksResponse,
   type V2ExampleDetail,
   type V2ExampleSummary,
   type V2FiringPoint,
@@ -251,9 +254,12 @@ export interface V2Report {
 }
 
 export type {
+  V2BomResponse,
   V2CatalogDetail,
   V2CatalogEntry,
+  V2CheckFinding,
   V2CheckResponse,
+  V2ChecksResponse,
   V2ExampleDetail,
   V2ExampleSummary,
   V2FiringPoint,
@@ -434,4 +440,61 @@ export function useV2Design() {
       return data ? (data as unknown as V2Report) : fail(response, error);
     },
   });
+}
+
+/** Compute pure-KilnSpec Bill of Materials and castable batch sheet. */
+export async function fetchV2Bom(input: V2DesignInput): Promise<V2BomResponse> {
+  const { data, error, response } = await api.POST("/api/v2/bom", { body: input });
+  return data ?? fail(response, error);
+}
+
+/** Live query for pure-KilnSpec BOM from YAML source. */
+export function useV2Bom(source: string | null | undefined, enabled = true) {
+  const trimmed = source?.trim() ?? "";
+  return useQuery({
+    queryKey: ["v2", "bom", source],
+    enabled: enabled && trimmed.length > 0,
+    retry: false,
+    queryFn: async (): Promise<V2BomResponse> => fetchV2Bom({ source: source ?? "" }),
+  });
+}
+
+/** Compute principled ADR 0017 engineering check findings for a schema-2 design. */
+export async function fetchV2Checks(input: V2DesignInput): Promise<V2ChecksResponse> {
+  const { data, error, response } = await api.POST("/api/v2/checks", { body: input });
+  return data ?? fail(response, error);
+}
+
+/** Live query for principled engineering check findings from YAML source. */
+export function useV2Checks(source: string | null | undefined, enabled = true) {
+  const trimmed = source?.trim() ?? "";
+  return useQuery({
+    queryKey: ["v2", "checks", source],
+    enabled: enabled && trimmed.length > 0,
+    retry: false,
+    queryFn: async (): Promise<V2ChecksResponse> => fetchV2Checks({ source: source ?? "" }),
+  });
+}
+
+async function fetchPlanText(path: string, input: V2DesignInput): Promise<string> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(() => undefined);
+    fail(response, err);
+  }
+  return response.text();
+}
+
+/** Fetch a standalone dimensioned SVG blueprint sheet for a schema-2 design. */
+export async function fetchV2PlanSvg(input: V2DesignInput): Promise<string> {
+  return fetchPlanText("/api/v2/plan/svg", input);
+}
+
+/** Fetch a standalone printable HTML engineering build packet for a schema-2 design. */
+export async function fetchV2PlanHtml(input: V2DesignInput): Promise<string> {
+  return fetchPlanText("/api/v2/plan/html", input);
 }

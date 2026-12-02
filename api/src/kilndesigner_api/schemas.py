@@ -315,3 +315,83 @@ class V2GeometryPreview(BaseModel):
     chimneys: list[Chimney2D]
     dimensions: list[DimensionCallout2D]
     missing: list[V2MissingField]
+
+
+class V2BomItem(BaseModel):
+    """One masonry, fibre, or castable layer in a pure-KilnSpec BOM."""
+
+    part: str
+    role: str | None = None
+    material: str
+    material_kind: str | None = None
+    area_m2: float
+    thickness_m: float
+    volume_m3: float
+    net_bricks: int
+    bricks_with_waste: int
+    courses: int | None = None
+    fibre_rolls: int | None = None
+    mass_kg: float | None = None
+
+
+class V2BomMaterialTotal(BaseModel):
+    """Aggregated material totals across all kiln parts."""
+
+    material: str
+    material_name: str | None = None
+    material_kind: str | None = None
+    area_m2: float
+    volume_m3: float
+    net_bricks: int
+    bricks_with_waste: int
+    mass_kg: float | None = None
+
+
+class V2CastableItem(BaseModel):
+    """Castable batch requirement for one placed refractory castable layer."""
+
+    part: str
+    material: str
+    mix_name: str | None = None
+    volume_m3: float
+    dry_mass_kg: float
+    bags_25kg: int
+    water_liters_lo: float
+    water_liters_hi: float
+    ingredients: list[str]
+
+
+class V2BomResponse(BaseModel):
+    """Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and provenance."""
+
+    id: str
+    name: str
+    items: list[V2BomItem]
+    totals_by_material: list[V2BomMaterialTotal]
+    castables: list[V2CastableItem]
+    total_bricks: int
+    total_bricks_with_waste: int
+    total_mass_kg: float
+    total_volume_m3: float
+    steps: list[dict[str, Any]]
+    missing: list[V2MissingField]
+
+
+class V2CheckFinding(BaseModel):
+    """One principled engineering check finding layered atop a verified V2Report."""
+
+    code: str
+    severity: Literal["error", "warning", "info"]
+    category: Literal["statics", "thermal", "materials", "geometry", "completeness"]
+    title: str
+    detail: str
+    metric: str | None = None
+    reference: str | None = None
+
+
+class V2ChecksResponse(BaseModel):
+    """Principled ADR 0017 engineering check findings for one schema-2 kiln."""
+
+    id: str
+    name: str
+    findings: list[V2CheckFinding]
