@@ -1,5 +1,5 @@
 import type { Design, V2CheckResponse } from "@kilndesigner/api-client";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import {
@@ -255,9 +255,9 @@ function V2DesignView({ design }: { design: Design }) {
         >
           {createDesign.isPending ? "Duplicating…" : "Duplicate"}
         </button>
-        <a className="button secondary" href={`/compare?left=${encodeURIComponent(design.id)}`}>
+        <Link to="/compare" search={{ left: design.id }} className="button secondary">
           Compare
-        </a>
+        </Link>
         {confirmDelete ? (
           <>
             <button

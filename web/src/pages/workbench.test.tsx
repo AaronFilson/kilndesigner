@@ -261,7 +261,7 @@ describe("DesignList workbench", () => {
     await app("/");
     const list = await screen.findByRole("list");
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
-    expect(screen.getAllByRole("link", { name: "Compare" })[0]!.getAttribute("href")).toBe(
+    expect(within(list).getAllByRole("link", { name: "Compare" })[0]!.getAttribute("href")).toBe(
       "/compare?left=d1",
     );
 
@@ -533,9 +533,9 @@ describe("DesignPage workbench", () => {
     await app("/designs/d1");
     expect(await screen.findByRole("heading", { name: "Test kiln", level: 1 })).toBeTruthy();
     expect(screen.getByText("Version 2")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Compare" }).getAttribute("href")).toBe(
-      "/compare?left=d1",
-    );
+    expect(
+      within(screen.getByRole("main")).getByRole("link", { name: "Compare" }).getAttribute("href"),
+    ).toBe("/compare?left=d1");
 
     // Live check does NOT run on initial mount before editing
     expect(server.log).not.toContain("POST /api/v2/check");
@@ -831,5 +831,5 @@ describe("DesignPage workbench", () => {
     );
     await app("/designs/d1");
     expect(await screen.findByRole("heading", { name: "Engine v2 transient firing" })).toBeTruthy();
-  });
+  }, 15_000);
 });

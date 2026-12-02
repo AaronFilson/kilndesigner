@@ -25,7 +25,7 @@ export function QuickEditBar({
     fields.cone && !cones.includes(fields.cone) ? [fields.cone, ...cones] : cones;
 
   return (
-    <div className="quick-edit-bar toolbar" role="group" aria-label="Quick edit">
+    <div className="quick-edit-bar" role="group" aria-label="Quick edit">
       <label className="field" htmlFor={`${id}-name`}>
         <span>Name</span>
         <input

@@ -1,5 +1,5 @@
 // The pages, through the app's own router at a URL, with the API stubbed at fetch.
-import type { Build, Design, Library, Schemas } from "@kilndesigner/api-client";
+import type { Build, Design, Library } from "@kilndesigner/api-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -7,8 +7,6 @@ import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { V2CatalogEntry, V2GeometryPreview, V2Report } from "../api";
-
-type V2ExampleSummary = Schemas["V2ExampleSummary"];
 
 // openapi-fetch takes fetch and Request as the client is made, when api.ts is imported, so they
 // are stubbed first. The app asks for /api/... relative to the page: a browser resolves that, and
@@ -188,9 +186,16 @@ describe("DesignList", () => {
     await app("/");
     expect(screen.getByText("Loading…")).toBeTruthy();
     const list = await screen.findByRole("list");
-    expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      `Test kiln${shownAt(2)}`,
-      `Car kiln${shownAt(3)}`,
+    const items = within(list).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(
+      items.map((li) => [
+        li.querySelector("a")?.textContent,
+        li.querySelector("time")?.textContent,
+      ]),
+    ).toEqual([
+      ["Test kiln", shownAt(2)],
+      ["Car kiln", shownAt(3)],
     ]);
     expect(list.querySelector("time")?.getAttribute("datetime")).toBe(when(2));
     expect(screen.getByRole("link", { name: "Car kiln" }).getAttribute("href")).toBe("/designs/d2");
@@ -285,9 +290,25 @@ describe("DesignPage", () => {
   });
 });
 
-const templates: V2ExampleSummary[] = [
-  { id: "template-wood-fast-fire", name: "Wood fast-fire downdraft (template)" },
-  { id: "template-gas-crossdraft", name: "Gas cross-draft, cone 10 (template)" },
+const templates: V2CatalogEntry[] = [
+  {
+    id: "template-wood-fast-fire",
+    name: "Wood fast-fire downdraft (template)",
+    category: "template",
+    fuels: ["wood"],
+    roof_forms: ["arch"],
+    chamber_count: 1,
+    target_cone: "10",
+  },
+  {
+    id: "template-gas-crossdraft",
+    name: "Gas cross-draft, cone 10 (template)",
+    category: "template",
+    fuels: ["gas"],
+    roof_forms: ["arch"],
+    chamber_count: 1,
+    target_cone: "10",
+  },
 ];
 
 const woodTemplateYaml = "schema: 2\nname: Wood fast-fire downdraft (template)\nmode: user\n";
@@ -295,9 +316,9 @@ const woodTemplateYaml = "schema: 2\nname: Wood fast-fire downdraft (template)\n
 /** The API taking a new design, d1, and starting its build. */
 function created() {
   designD1();
-  server.routes.set("GET /api/v2/templates", () => json(templates));
-  server.routes.set("GET /api/v2/templates/template-wood-fast-fire", () =>
-    json({ id: "template-wood-fast-fire", name: "Wood fast-fire downdraft (template)", source: woodTemplateYaml }),
+  server.routes.set("GET /api/v2/catalog", () => json(templates));
+  server.routes.set("GET /api/v2/catalog/template-wood-fast-fire", () =>
+    json({ ...templates[0], source: woodTemplateYaml }),
   );
   server.routes.set("POST /api/designs", () => json(designAt(2), 201));
   server.routes.set("POST /api/builds/b2", () => json(build("b2", { status: "queued" }), 202));
@@ -325,13 +346,13 @@ describe("NewDesign", () => {
   });
 
   it("says why the templates couldn't be listed or why loading one failed", async () => {
-    server.routes.set("GET /api/v2/templates", () => json({ detail: "No templates" }, 500));
+    server.routes.set("GET /api/v2/catalog", () => json({ detail: "No templates" }, 500));
     await app("/designs/new");
     expect(await screen.findByText("No templates")).toBeTruthy();
 
     cleanup();
-    server.routes.set("GET /api/v2/templates", () => json(templates));
-    server.routes.set("GET /api/v2/templates/template-gas-crossdraft", () =>
+    server.routes.set("GET /api/v2/catalog", () => json(templates));
+    server.routes.set("GET /api/v2/catalog/template-gas-crossdraft", () =>
       json({ detail: "Template not found" }, 404),
     );
     await app("/designs/new");
@@ -365,7 +386,7 @@ describe("NewDesign", () => {
   });
 
   it("opens nothing when no file is chosen", async () => {
-    server.routes.set("GET /api/v2/templates", () => json(templates));
+    server.routes.set("GET /api/v2/catalog", () => json(templates));
     await app("/designs/new");
     await screen.findByRole("button", { name: /Wood fast-fire downdraft/ });
     fireEvent.change(screen.getByLabelText("Open a design file…"), { target: { files: [] } });

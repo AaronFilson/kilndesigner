@@ -93,9 +93,13 @@ export function DesignList() {
                 >
                   {duplicatingId === d.id ? "Duplicating…" : "Duplicate"}
                 </button>
-                <a className="button secondary" href={`/compare?left=${encodeURIComponent(d.id)}`}>
+                <Link
+                  to="/compare"
+                  search={{ left: d.id }}
+                  className="button secondary"
+                >
                   Compare
-                </a>
+                </Link>
                 {confirmDeleteId === d.id ? (
                   <>
                     <button
