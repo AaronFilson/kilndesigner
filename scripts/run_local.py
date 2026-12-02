@@ -24,17 +24,13 @@ BLAS_VARS = {
     "NUMEXPR_NUM_THREADS": "1",
     "VECLIB_MAXIMUM_THREADS": "1",
 }
-FAILURE_EXPR = (
-    "(test_heat_reference_rows and (suzuki or tobe or kyoto or hotchkiss or "
-    "fujiwaras_side_holes) and not bundle_weighs) or "
-    "(test_heat_stages and fire_mouth_shut) or "
-    "(test_heat_reference_single and (anagama-hole or falcones_fifteen_tons))"
-)
 SUITE_PRESETS: dict[str, list[str]] = {
     "design2": ["core/tests/test_design2.py", "--dist", "worksteal"],
     "statics": ["core/tests/v2", "-k", "statics", "--dist", "loadfile"],
     "heat-fast": ["core/tests/v2", "-k", "heat", "-m", "not slow", "--dist", "loadfile"],
     "spec": ["core/tests/v2/test_spec.py"],
+    "geometry": ["core/tests/v2/test_v2_geometry.py"],
+    "bom": ["core/tests/v2", "-k", "bom or plan", "--dist", "loadfile"],
     "leaf": [
         "core/tests",
         "--ignore=core/tests/v2",
@@ -174,19 +170,6 @@ def cmd_shard(ns: argparse.Namespace) -> int:
     return _run_pytest(shards[ns.name], ns.workers, ns.cov, ns.durations)
 
 
-def cmd_failures(ns: argparse.Namespace) -> int:
-    args = [
-        "core/tests/v2/test_heat_reference_rows.py",
-        "core/tests/v2/test_heat_stages.py",
-        "core/tests/v2/test_heat_reference_single.py",
-        "-k",
-        FAILURE_EXPR,
-        "--dist",
-        "loadgroup",
-    ]
-    return _run_pytest(args, ns.workers, ns.cov, ns.durations)
-
-
 def cmd_kiln(ns: argparse.Namespace) -> int:
     expr = " or ".join(ns.kids)
     args = [
@@ -228,10 +211,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_shard.add_argument("--list", action="store_true", help="List available CI shards")
     add_common(p_shard, default_durations=20)
     p_shard.set_defaults(func=cmd_shard)
-
-    p_fail = sub.add_parser("failures", help="Run the 36 pre-existing failing v2/heat tests")
-    add_common(p_fail, default_durations=15)
-    p_fail.set_defaults(func=cmd_failures)
 
     p_kiln = sub.add_parser("kiln", help="Run v2 & design2 tests matching one or more kiln ids")
     p_kiln.add_argument("kids", nargs="+", help="Kiln id substring(s) for -k matching")

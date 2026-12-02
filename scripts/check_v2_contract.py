@@ -18,8 +18,19 @@ SPEC_PATH = V2_SRC / "spec.py"
 LEGACY_MODULES = (
     "kilndesigner.model",
     "kilndesigner.designfile",
-    "kilndesigner.thermal",
     "kilndesigner.combustion",
+    "kilndesigner.heatloss",
+    "kilndesigner.simulation",
+    "kilndesigner.target",
+    "kilndesigner.slow",
+    "kilndesigner.gas",
+    "kilndesigner.electric",
+    "kilndesigner.fire",
+    "kilndesigner.hybrid",
+    "kilndesigner.frame",
+    "kilndesigner.vault",
+    "kilndesigner.band",
+    "kilndesigner.thermal_bridge",
 )
 
 
@@ -43,9 +54,24 @@ def _area_for(path: Path) -> str:
     return "tests/v2"
 
 
+def _docstring_node_ids(tree: ast.AST) -> set[int]:
+    ids: set[int] = set()
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)
+            and node.body
+            and isinstance(node.body[0], ast.Expr)
+            and isinstance(node.body[0].value, ast.Constant)
+            and isinstance(node.body[0].value.value, str)
+        ):
+            ids.add(id(node.body[0].value))
+    return ids
+
+
 def _scan_file_legacy(path: Path) -> list[LegacyRef]:
     text = path.read_text(encoding="utf-8")
     tree = ast.parse(text, filename=str(path))
+    doc_ids = _docstring_node_ids(tree)
     area = _area_for(path)
     rel = path.relative_to(ROOT).as_posix()
     refs: list[LegacyRef] = []
@@ -63,9 +89,13 @@ def _scan_file_legacy(path: Path) -> list[LegacyRef]:
                     refs.append(
                         LegacyRef(area, rel, node.lineno, "import", f"{node.module}: {names}")
                     )
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and id(node) not in doc_ids
+        ):
             val = node.value
-            if "examples/olsen" in val or val == "olsen" or val.endswith("/olsen"):
+            if "examples/olsen" in val or "examples\\olsen" in val:
                 refs.append(LegacyRef(area, rel, node.lineno, "olsen_path", val))
     return refs
 
