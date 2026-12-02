@@ -104,6 +104,7 @@ export function DesignList() {
                   <>
                     <button
                       type="button"
+                      className="danger"
                       disabled={deleteDesign.isPending}
                       onClick={() =>
                         deleteDesign.mutate(d.id, {
@@ -125,7 +126,7 @@ export function DesignList() {
                 ) : (
                   <button
                     type="button"
-                    className="secondary"
+                    className="secondary danger"
                     onClick={() => {
                       setActionError(null);
                       deleteDesign.reset();

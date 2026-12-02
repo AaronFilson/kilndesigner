@@ -262,6 +262,7 @@ function V2DesignView({ design }: { design: Design }) {
           <>
             <button
               type="button"
+              className="danger"
               disabled={deleteDesign.isPending}
               onClick={() =>
                 deleteDesign.mutate(design.id, {
@@ -283,7 +284,7 @@ function V2DesignView({ design }: { design: Design }) {
         ) : (
           <button
             type="button"
-            className="secondary"
+            className="secondary danger"
             onClick={() => {
               setActionError(null);
               deleteDesign.reset();

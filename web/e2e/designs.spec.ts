@@ -256,16 +256,13 @@ test("deleting a design requires confirmation and removes it from the list", asy
   const id = await saved(request, cleanup, design(name));
   await page.goto(`/designs/${id}`);
 
-  page.on("dialog", (dialog) => dialog.accept());
-  const dangerBtn = page.locator("button.danger").first();
-  await expect(dangerBtn).toBeVisible();
-  await dangerBtn.click();
+  const deleteBtn = page.getByRole("button", { name: "Delete" });
+  await expect(deleteBtn).toBeVisible();
+  await deleteBtn.click();
 
-  // Support either browser confirm dialog or two-step inline confirmation button
-  const confirmBtn = page.getByRole("button", { name: /confirm|yes, delete/i });
-  if (await confirmBtn.isVisible().catch(() => false)) {
-    await confirmBtn.click();
-  }
+  const confirmBtn = page.getByRole("button", { name: "Confirm delete" });
+  await expect(confirmBtn).toBeVisible();
+  await confirmBtn.click();
 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("link", { name })).toHaveCount(0);

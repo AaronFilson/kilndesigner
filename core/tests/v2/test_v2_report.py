@@ -75,6 +75,7 @@ def test_v2_public_exports_and_shared_error() -> None:
     assert set(v2.__all__) == {
         "Band",
         "FaceThermalProfile",
+        "GeometryPreview",
         "KilnSpec",
         "MissingField",
         "NotModelledError",
@@ -89,6 +90,7 @@ def test_v2_public_exports_and_shared_error() -> None:
         "design_spec_with_firing",
         "draft_path_from_spec",
         "from_design",
+        "geometry_preview_from_spec",
         "hot_profiles",
         "load_from_spec",
         "load_spec",

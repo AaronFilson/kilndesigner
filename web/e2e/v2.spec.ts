@@ -28,17 +28,20 @@ function rowValue(page: Page, scopeSelector: string, label: string) {
 
 test("loads a reference kiln, checks it, and analyzes it with Engine v2", async ({ page }) => {
   await page.goto("/v2");
-  await expect(page.getByRole("heading", { name: "Engine v2" })).toBeVisible();
+  await expect(page).toHaveURL(/\/reference$/);
+  await expect(page.getByRole("heading", { name: "Reference & Library" })).toBeVisible();
 
-  const templates = page.locator(".v2-templates");
-  await expect(templates.getByRole("button").first()).toBeVisible();
+  const catalog = page.locator(".catalog-list");
+  await expect(catalog.getByRole("button").first()).toBeVisible();
 
-  const examples = page.locator(".v2-examples");
-  const fastFireBtn = examples.getByRole("button", { name: "Olsen fast-fire wood kiln" });
+  await page.getByLabel("Category").selectOption("reference");
+  await page.getByLabel("Search catalog").fill("fast-fire");
+  const fastFireBtn = catalog.getByRole("button", { name: "Olsen fast-fire wood kiln" });
   await expect(fastFireBtn).toBeVisible();
 
   await fastFireBtn.click();
   await expect(page.locator(".cm-content")).toContainText("Olsen fast-fire wood kiln");
+  await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByRole("heading", { name: "Check summary" })).toBeVisible();
