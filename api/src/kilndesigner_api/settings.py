@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     """How many builds the worker runs at once (10 is arq's default). Each one wants a CPU and a
     few hundred MB, so a small machine should run one at a time."""
     cors_origins: list[str] = ["http://localhost:5173"]
+    static_dir: Path | None = None
+    """Optional built ``web/dist`` directory served by FastAPI (Cloud Run single-container mode)."""
+    basic_auth_user: str | None = None
+    basic_auth_password: str | None = None
 
 
 @cache

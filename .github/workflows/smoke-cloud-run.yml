@@ -1,0 +1,58 @@
+# Nightly live smoke check against the currently promoted Cloud Run URL.
+# Discovers the live URL from GitHub's production deployment history with zero GCP credentials.
+name: Smoke Cloud Run
+
+on:
+  schedule:
+    - cron: '23 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: smoke
+    permissions:
+      contents: read
+      deployments: read
+    steps:
+      - name: Discover live production URL
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          url=$(python3 - <<'PY'
+          import json, os, urllib.request
+          def get(path):
+              req = urllib.request.Request(
+                  "https://api.github.com/repos/" + os.environ["REPO"] + path,
+                  headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"},
+              )
+              return json.load(urllib.request.urlopen(req, timeout=30))
+          for dep in get("/deployments?environment=production&per_page=20"):
+              done = [s for s in get(f"/deployments/{dep['id']}/statuses?per_page=10") if s["state"] == "success"]
+              if done and done[0].get("environment_url"):
+                  print(done[0]["environment_url"])
+                  break
+          PY
+          )
+          if [ -z "$url" ]; then
+            echo "::notice title=Not deployed::No live Cloud Run production deployment found yet."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+          echo "SMOKE_URL=$url" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v5
+        if: env.SKIP != '1'
+        with:
+          persist-credentials: false
+
+      - name: Run smoke checks
+        if: env.SKIP != '1'
+        env:
+          SMOKE_USER: ${{ secrets.SMOKE_USER }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+        run: python3 scripts/cloud_run_smoke.py "$SMOKE_URL"
