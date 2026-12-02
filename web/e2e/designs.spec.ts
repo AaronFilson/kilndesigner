@@ -122,7 +122,7 @@ test("a schema-2 design opened from a file is saved, built on the worker and sho
   await expect(rowValue(page, ".v2-report", "Cold state")).toHaveText("stands");
   await expect(rowValue(page, ".v2-report", "Hot state")).toHaveText("stands");
 
-  await page.getByRole("link", { name: "Kilndesigner" }).click();
+  await page.locator("nav.topbar").getByRole("link", { name: "Designs" }).click();
   await expect(page.getByRole("link", { name })).toBeVisible();
 });
 
@@ -402,7 +402,7 @@ test("landing page introduces Kilndesigner and users can sign up, sign out, and 
   await expect(page).toHaveURL(/\/signup$/);
   await page.getByLabel("Display name (optional)").fill("E2E Potter");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("kiln-pass-e2e");
+  await page.getByLabel("Password", { exact: true }).fill("kiln-pass-e2e");
   await page.getByLabel("Confirm password").fill("kiln-pass-e2e");
   await page.getByRole("button", { name: "Create account" }).click();
 
@@ -414,7 +414,7 @@ test("landing page introduces Kilndesigner and users can sign up, sign out, and 
 
   await page.locator("nav.topbar").getByRole("link", { name: "Sign in" }).click();
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("kiln-pass-e2e");
+  await page.getByLabel("Password", { exact: true }).fill("kiln-pass-e2e");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/designs$/);
   await expect(page.locator("nav.topbar").getByText("E2E Potter")).toBeVisible();
