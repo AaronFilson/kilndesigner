@@ -1,0 +1,1129 @@
+// Zero-dependency 3D mesh generator and WebGL/SVG camera projection toolkit
+// consuming V2GeometryPreview in SI meters (x along draft, y across, z up).
+
+import type {
+  BagWall2D,
+  Chimney2D,
+  Firebox2D,
+  PlanChamber2D,
+  SectionRoof2D,
+  V2GeometryPreview,
+} from "./geometryTypes";
+
+export type Vec3 = readonly [number, number, number];
+export type Vec2 = readonly [number, number];
+
+export interface Mesh3DOptions {
+  /** Vertical cutaway fraction in [0, 1]; values < 1 clip geometry above zMin + frac * height. */
+  cutawayFraction?: number;
+  /** Separate concentric wall layers outward and lift roofs/chimneys for inspection. */
+  explodeLayers?: boolean;
+}
+
+export interface MeshFace3D {
+  vertices: readonly [Vec3, Vec3, Vec3];
+  normal: Vec3;
+  centroid: Vec3;
+  color: string;
+  rgb: Vec3;
+  part: string;
+  layer: string;
+}
+
+export interface MeshBounds3D {
+  min: Vec3;
+  max: Vec3;
+  center: Vec3;
+  radius: number;
+}
+
+export interface KilnMesh3D {
+  positions: Float32Array;
+  normals: Float32Array;
+  colors: Float32Array;
+  triangleCount: number;
+  faces: MeshFace3D[];
+  bounds: MeshBounds3D;
+}
+
+export interface OrbitCameraOptions {
+  target?: Vec3;
+  azimuthDeg?: number;
+  elevationDeg?: number;
+  distance?: number;
+  aspect?: number;
+  fovDeg?: number;
+  near?: number;
+  far?: number;
+}
+
+export interface CameraMatrices {
+  view: Float32Array;
+  projection: Float32Array;
+  viewProjection: Float32Array;
+  eye: Vec3;
+  forward: Vec3;
+  right: Vec3;
+  up: Vec3;
+}
+
+export interface SvgProjectionOptions extends OrbitCameraOptions {
+  width?: number;
+  height?: number;
+  zoom?: number;
+  backfaceCull?: boolean;
+  cutawayFraction?: number;
+}
+
+export interface SvgProjectedFace {
+  points: string;
+  screenVertices: readonly [Vec2, Vec2, Vec2];
+  depth: number;
+  fill: string;
+  part: string;
+  layer: string;
+}
+
+const FALLBACK_COLOURS = [
+  "#d99b66",
+  "#c27d5a",
+  "#a9b7c6",
+  "#c9ba9b",
+  "#8ea68e",
+  "#b895a6",
+] as const;
+
+function materialHex(name: string, index: number): string {
+  const lower = name.toLowerCase();
+  if (/ifb|k23|k26|jm26|insul/.test(lower)) return "#e8c594";
+  if (/fire|hard|dense|hd|brick/.test(lower)) return "#c46d45";
+  if (/wool|blanket|fib/.test(lower)) return "#d8dee9";
+  if (/cast|concrete|mortar/.test(lower)) return "#b8b2a6";
+  if (/steel|shell|iron/.test(lower)) return "#6d7a88";
+  return FALLBACK_COLOURS[index % FALLBACK_COLOURS.length]!;
+}
+
+function hexToRgb(hex: string): Vec3 {
+  const clean = hex.startsWith("#") ? hex.slice(1) : hex;
+  const num = Number.parseInt(clean, 16);
+  const r = ((num >> 16) & 0xff) / 255;
+  const g = ((num >> 8) & 0xff) / 255;
+  const b = (num & 0xff) / 255;
+  return [r, g, b];
+}
+
+function sub3(a: Vec3, b: Vec3): Vec3 {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+
+function cross3(a: Vec3, b: Vec3): Vec3 {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+}
+
+function dot3(a: Vec3, b: Vec3): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function normalize3(v: Vec3): Vec3 {
+  const len = Math.hypot(v[0], v[1], v[2]);
+  if (len <= 1e-12) return [0, 0, 1];
+  return [v[0] / len, v[1] / len, v[2] / len];
+}
+
+function signedArea2D(poly: readonly Vec2[]): number {
+  let sum = 0;
+  for (let i = 0; i < poly.length; i += 1) {
+    const a = poly[i]!;
+    const b = poly[(i + 1) % poly.length]!;
+    sum += a[0] * b[1] - b[0] * a[1];
+  }
+  return 0.5 * sum;
+}
+
+function ensureCCW(poly: readonly Vec2[]): Vec2[] {
+  const copy = [...poly];
+  if (copy.length >= 3 && signedArea2D(copy) < 0) {
+    copy.reverse();
+  }
+  return copy;
+}
+
+function offsetPolygonOutward(ccwPoly: readonly Vec2[], offset: number): Vec2[] {
+  if (offset === 0 || ccwPoly.length < 3) return [...ccwPoly];
+  const n = ccwPoly.length;
+  const edgeNormals: Vec2[] = [];
+  for (let i = 0; i < n; i += 1) {
+    const p0 = ccwPoly[i]!;
+    const p1 = ccwPoly[(i + 1) % n]!;
+    const dx = p1[0] - p0[0];
+    const dy = p1[1] - p0[1];
+    const len = Math.hypot(dx, dy);
+    edgeNormals.push(len > 1e-12 ? [dy / len, -dx / len] : [0, 0]);
+  }
+  const out: Vec2[] = [];
+  for (let i = 0; i < n; i += 1) {
+    const p = ccwPoly[i]!;
+    const nPrev = edgeNormals[(i - 1 + n) % n]!;
+    const nCurr = edgeNormals[i]!;
+    const bx = nPrev[0] + nCurr[0];
+    const by = nPrev[1] + nCurr[1];
+    const blen = Math.hypot(bx, by);
+    if (blen < 1e-9) {
+      out.push([p[0] + nCurr[0] * offset, p[1] + nCurr[1] * offset]);
+      continue;
+    }
+    const ux = bx / blen;
+    const uy = by / blen;
+    const denom = Math.max(ux * nCurr[0] + uy * nCurr[1], 0.5);
+    const miter = offset / denom;
+    out.push([p[0] + ux * miter, p[1] + uy * miter]);
+  }
+  return out;
+}
+
+function pointInTriangle2D(p: Vec2, a: Vec2, b: Vec2, c: Vec2): boolean {
+  const cross = (u: Vec2, v: Vec2, w: Vec2) =>
+    (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]);
+  const c1 = cross(a, b, p);
+  const c2 = cross(b, c, p);
+  const c3 = cross(c, a, p);
+  return c1 > 1e-11 && c2 > 1e-11 && c3 > 1e-11;
+}
+
+function triangulateCCW(poly: readonly Vec2[]): [number, number, number][] {
+  const n = poly.length;
+  if (n < 3) return [];
+  if (n === 3) return [[0, 1, 2]];
+
+  const indices = poly.map((_, idx) => idx);
+  const tris: [number, number, number][] = [];
+  let guard = n * n;
+
+  while (indices.length > 3 && guard > 0) {
+    guard -= 1;
+    let clipped = false;
+    const m = indices.length;
+    for (let i = 0; i < m; i += 1) {
+      const iPrev = indices[(i - 1 + m) % m]!;
+      const iCurr = indices[i]!;
+      const iNext = indices[(i + 1) % m]!;
+      const a = poly[iPrev]!;
+      const b = poly[iCurr]!;
+      const c = poly[iNext]!;
+      const cross = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      if (cross <= 1e-12) continue;
+
+      let containsOther = false;
+      for (let j = 0; j < m; j += 1) {
+        const idx = indices[j]!;
+        if (idx === iPrev || idx === iCurr || idx === iNext) continue;
+        if (pointInTriangle2D(poly[idx]!, a, b, c)) {
+          containsOther = true;
+          break;
+        }
+      }
+      if (!containsOther) {
+        tris.push([iPrev, iCurr, iNext]);
+        indices.splice(i, 1);
+        clipped = true;
+        break;
+      }
+    }
+    if (!clipped) break;
+  }
+
+  for (let i = 1; i + 1 < indices.length; i += 1) {
+    tris.push([indices[0]!, indices[i]!, indices[i + 1]!]);
+  }
+  return tris;
+}
+
+class MeshBuilder {
+  readonly faces: MeshFace3D[] = [];
+
+  addTri(
+    a: Vec3,
+    b: Vec3,
+    c: Vec3,
+    color: string,
+    part: string,
+    layer: string,
+  ): void {
+    const ab = sub3(b, a);
+    const ac = sub3(c, a);
+    const rawNormal = cross3(ab, ac);
+    if (Math.hypot(rawNormal[0], rawNormal[1], rawNormal[2]) <= 1e-12) return;
+    const normal = normalize3(rawNormal);
+    const centroid: Vec3 = [
+      (a[0] + b[0] + c[0]) / 3,
+      (a[1] + b[1] + c[1]) / 3,
+      (a[2] + b[2] + c[2]) / 3,
+    ];
+    this.faces.push({
+      vertices: [a, b, c],
+      normal,
+      centroid,
+      color,
+      rgb: hexToRgb(color),
+      part,
+      layer,
+    });
+  }
+
+  addQuad(
+    a: Vec3,
+    b: Vec3,
+    c: Vec3,
+    d: Vec3,
+    color: string,
+    part: string,
+    layer: string,
+  ): void {
+    this.addTri(a, b, c, color, part, layer);
+    this.addTri(a, c, d, color, part, layer);
+  }
+
+  addBox(
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    z0: number,
+    z1: number,
+    color: string,
+    part: string,
+    layer: string,
+  ): void {
+    if (x1 <= x0 || y1 <= y0 || z1 <= z0) return;
+    const p000: Vec3 = [x0, y0, z0];
+    const p100: Vec3 = [x1, y0, z0];
+    const p110: Vec3 = [x1, y1, z0];
+    const p010: Vec3 = [x0, y1, z0];
+    const p001: Vec3 = [x0, y0, z1];
+    const p101: Vec3 = [x1, y0, z1];
+    const p111: Vec3 = [x1, y1, z1];
+    const p011: Vec3 = [x0, y1, z1];
+
+    // Bottom (-z) & Top (+z)
+    this.addQuad(p000, p010, p110, p100, color, part, layer);
+    this.addQuad(p001, p101, p111, p011, color, part, layer);
+    // Front (-y) & Back (+y)
+    this.addQuad(p000, p100, p101, p001, color, part, layer);
+    this.addQuad(p110, p010, p011, p111, color, part, layer);
+    // Left (-x) & Right (+x)
+    this.addQuad(p010, p000, p001, p011, color, part, layer);
+    this.addQuad(p100, p110, p111, p101, color, part, layer);
+  }
+
+  addPrism(
+    ccwPoly: readonly Vec2[],
+    z0: number,
+    z1: number,
+    color: string,
+    part: string,
+    layer: string,
+  ): void {
+    if (ccwPoly.length < 3 || z1 <= z0) return;
+    const tris = triangulateCCW(ccwPoly);
+    for (const [i0, i1, i2] of tris) {
+      const p0 = ccwPoly[i0]!;
+      const p1 = ccwPoly[i1]!;
+      const p2 = ccwPoly[i2]!;
+      this.addTri(
+        [p0[0], p0[1], z1],
+        [p1[0], p1[1], z1],
+        [p2[0], p2[1], z1],
+        color,
+        part,
+        layer,
+      );
+      this.addTri(
+        [p0[0], p0[1], z0],
+        [p2[0], p2[1], z0],
+        [p1[0], p1[1], z0],
+        color,
+        part,
+        layer,
+      );
+    }
+    const n = ccwPoly.length;
+    for (let i = 0; i < n; i += 1) {
+      const a = ccwPoly[i]!;
+      const b = ccwPoly[(i + 1) % n]!;
+      this.addQuad(
+        [a[0], a[1], z0],
+        [b[0], b[1], z0],
+        [b[0], b[1], z1],
+        [a[0], a[1], z1],
+        color,
+        part,
+        layer,
+      );
+    }
+  }
+
+  addRingPrism(
+    innerCCW: readonly Vec2[],
+    outerCCW: readonly Vec2[],
+    z0: number,
+    z1: number,
+    color: string,
+    part: string,
+    layer: string,
+  ): void {
+    const n = innerCCW.length;
+    if (n < 3 || outerCCW.length !== n || z1 <= z0) return;
+    for (let i = 0; i < n; i += 1) {
+      const j = (i + 1) % n;
+      const in0 = innerCCW[i]!;
+      const in1 = innerCCW[j]!;
+      const out0 = outerCCW[i]!;
+      const out1 = outerCCW[j]!;
+
+      // Outer wall (outward normal)
+      this.addQuad(
+        [out0[0], out0[1], z0],
+        [out1[0], out1[1], z0],
+        [out1[0], out1[1], z1],
+        [out0[0], out0[1], z1],
+        color,
+        part,
+        layer,
+      );
+      // Inner wall (inward normal toward chamber interior)
+      this.addQuad(
+        [in1[0], in1[1], z0],
+        [in0[0], in0[1], z0],
+        [in0[0], in0[1], z1],
+        [in1[0], in1[1], z1],
+        color,
+        part,
+        layer,
+      );
+      // Top rim (+z)
+      this.addQuad(
+        [out0[0], out0[1], z1],
+        [out1[0], out1[1], z1],
+        [in1[0], in1[1], z1],
+        [in0[0], in0[1], z1],
+        color,
+        part,
+        layer,
+      );
+      // Bottom rim (-z)
+      this.addQuad(
+        [in0[0], in0[1], z0],
+        [in1[0], in1[1], z0],
+        [out1[0], out1[1], z0],
+        [out0[0], out0[1], z0],
+        color,
+        part,
+        layer,
+      );
+    }
+  }
+}
+
+function cleanPolygon(raw: number[][], ch: PlanChamber2D): Vec2[] {
+  if (raw.length >= 3) {
+    const pts: Vec2[] = raw.map((p) => [p[0] ?? 0, p[1] ?? 0]);
+    const first = pts[0]!;
+    const last = pts[pts.length - 1]!;
+    if (pts.length > 3 && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-7) {
+      pts.pop();
+    }
+    return ensureCCW(pts);
+  }
+  return ensureCCW([
+    [ch.x_min, ch.y_min],
+    [ch.x_max, ch.y_min],
+    [ch.x_max, ch.y_max],
+    [ch.x_min, ch.y_max],
+  ]);
+}
+
+function buildChamber(
+  builder: MeshBuilder,
+  chamber: PlanChamber2D,
+  explodeLayers: boolean,
+  materialIndex: Map<string, number>,
+): void {
+  const innerPoly = cleanPolygon(chamber.polygon, chamber);
+  const zFloor = chamber.z_floor;
+  const zTop = chamber.z_top ?? zFloor + 0.6;
+  const floorThickness = 0.08;
+
+  const layers =
+    chamber.wall_layers.length > 0
+      ? chamber.wall_layers
+      : [{ material: "Brick", role: null, thickness_m: 0.114 }];
+
+  const totalWall = layers.reduce((s, l) => s + l.thickness_m, 0);
+  const outerFloorPoly = offsetPolygonOutward(innerPoly, totalWall);
+  builder.addPrism(
+    outerFloorPoly,
+    zFloor - floorThickness,
+    zFloor,
+    "#9e9589",
+    chamber.name,
+    "floor",
+  );
+
+  let innerOffset = 0;
+  layers.forEach((layer, idx) => {
+    if (!materialIndex.has(layer.material)) {
+      materialIndex.set(layer.material, materialIndex.size);
+    }
+    const color = materialHex(layer.material, materialIndex.get(layer.material)!);
+    const gap = explodeLayers ? idx * 0.03 : 0;
+    const ringIn = offsetPolygonOutward(innerPoly, innerOffset + gap);
+    const ringOut = offsetPolygonOutward(innerPoly, innerOffset + layer.thickness_m + gap);
+    builder.addRingPrism(
+      ringIn,
+      ringOut,
+      zFloor,
+      zTop,
+      color,
+      chamber.name,
+      `wall:${layer.material}`,
+    );
+    innerOffset += layer.thickness_m;
+  });
+}
+
+function resampleCurve(pts: readonly Vec2[], targetLen: number): Vec2[] {
+  if (pts.length === targetLen) return [...pts];
+  const out: Vec2[] = [];
+  const maxIdx = pts.length - 1;
+  for (let i = 0; i < targetLen; i += 1) {
+    const t = targetLen === 1 ? 0 : (i / (targetLen - 1)) * maxIdx;
+    const lo = Math.floor(t);
+    const hi = Math.min(lo + 1, maxIdx);
+    const frac = t - lo;
+    const a = pts[lo]!;
+    const b = pts[hi]!;
+    out.push([a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac]);
+  }
+  return out;
+}
+
+function buildDomeRoof(
+  builder: MeshBuilder,
+  roof: SectionRoof2D,
+  covered: readonly PlanChamber2D[],
+  zOffset: number,
+  color: string,
+): void {
+  const ch = covered[0];
+  const xMin = ch ? Math.min(...covered.map((c) => c.x_min)) : -(roof.span_m ?? 0.8) / 2;
+  const xMax = ch ? Math.max(...covered.map((c) => c.x_max)) : (roof.span_m ?? 0.8) / 2;
+  const yMin = ch ? Math.min(...covered.map((c) => c.y_min)) : -0.4;
+  const yMax = ch ? Math.max(...covered.map((c) => c.y_max)) : 0.4;
+  const cx = 0.5 * (xMin + xMax);
+  const cy = 0.5 * (yMin + yMax);
+  const rx = Math.max(0.5 * (xMax - xMin), 0.1);
+  const ry = Math.max(0.5 * (yMax - yMin), 0.1);
+
+  const zSpring = (roof.z_springing ?? ch?.z_top ?? 0.7) + zOffset;
+  const rise = Math.max(roof.rise_m ?? (roof.z_crown != null ? roof.z_crown + zOffset - zSpring : 0.35), 0.05);
+  const thick = Math.max(roof.thickness_m, 0.08);
+  const layer = "roof:dome";
+
+  const rings = 10;
+  const slices = ch?.sides && ch.sides >= 3 ? ch.sides : 20;
+
+  const ringPoint = (u: number, angle: number, zVal: number, radScale: number): Vec3 => [
+    cx + u * rx * radScale * Math.cos(angle),
+    cy + u * ry * radScale * Math.sin(angle),
+    zVal,
+  ];
+
+  // Parabolic / hemispherical dome profile from crown (u=0) to springing (u=1)
+  const intrProfile = (u: number): number => zSpring + rise * (1 - u * u);
+  const extrProfile = (u: number): number => zSpring + rise * (1 - u * u) + thick;
+  const outerScale = 1 + thick / Math.max(Math.min(rx, ry), 0.1);
+
+  for (let r = 0; r < rings; r += 1) {
+    const u0 = r / rings;
+    const u1 = (r + 1) / rings;
+    const zi0 = intrProfile(u0);
+    const zi1 = intrProfile(u1);
+    const ze0 = extrProfile(u0);
+    const ze1 = extrProfile(u1);
+
+    for (let s = 0; s < slices; s += 1) {
+      const a0 = (2 * Math.PI * s) / slices;
+      const a1 = (2 * Math.PI * (s + 1)) / slices;
+
+      // Extrados (+outward/up)
+      if (r === 0) {
+        builder.addTri(
+          [cx, cy, ze0],
+          ringPoint(u1, a0, ze1, outerScale),
+          ringPoint(u1, a1, ze1, outerScale),
+          color,
+          roof.name,
+          layer,
+        );
+        // Intrados (-inward/down)
+        builder.addTri(
+          [cx, cy, zi0],
+          ringPoint(u1, a1, zi1, 1),
+          ringPoint(u1, a0, zi1, 1),
+          color,
+          roof.name,
+          layer,
+        );
+      } else {
+        builder.addQuad(
+          ringPoint(u0, a0, ze0, outerScale),
+          ringPoint(u1, a0, ze1, outerScale),
+          ringPoint(u1, a1, ze1, outerScale),
+          ringPoint(u0, a1, ze0, outerScale),
+          color,
+          roof.name,
+          layer,
+        );
+        builder.addQuad(
+          ringPoint(u0, a1, zi0, 1),
+          ringPoint(u1, a1, zi1, 1),
+          ringPoint(u1, a0, zi1, 1),
+          ringPoint(u0, a0, zi0, 1),
+          color,
+          roof.name,
+          layer,
+        );
+      }
+
+      // Springing rim at u = 1
+      if (r === rings - 1) {
+        builder.addQuad(
+          ringPoint(1, a0, zi1, 1),
+          ringPoint(1, a1, zi1, 1),
+          ringPoint(1, a1, ze1, outerScale),
+          ringPoint(1, a0, ze1, outerScale),
+          color,
+          roof.name,
+          layer,
+        );
+      }
+    }
+  }
+}
+
+function buildRoof(
+  builder: MeshBuilder,
+  roof: SectionRoof2D,
+  chambers: readonly PlanChamber2D[],
+  explodeLayers: boolean,
+  materialIndex: Map<string, number>,
+): void {
+  if (roof.form === "open" && roof.thickness_m <= 0) return;
+
+  const firstMat = roof.layers[0]?.material ?? "Roof brick";
+  if (!materialIndex.has(firstMat)) {
+    materialIndex.set(firstMat, materialIndex.size);
+  }
+  const color = materialHex(firstMat, materialIndex.get(firstMat)!);
+  const covered = chambers.filter((c) => roof.over.includes(c.name));
+  const targetChambers = covered.length > 0 ? covered : chambers.slice(0, 1);
+  const zOffset = explodeLayers ? 0.25 : 0;
+
+  if (roof.form === "dome") {
+    buildDomeRoof(builder, roof, targetChambers, zOffset, color);
+    return;
+  }
+
+  const yMin =
+    targetChambers.length > 0 ? Math.min(...targetChambers.map((c) => c.y_min)) : -0.35;
+  const yMax =
+    targetChambers.length > 0 ? Math.max(...targetChambers.map((c) => c.y_max)) : 0.35;
+  const layer = `roof:${roof.form ?? "vault"}`;
+
+  if (roof.intrados.length >= 2 && roof.extrados.length >= 2) {
+    const rawIn: Vec2[] = roof.intrados.map((p) => [p[0] ?? 0, (p[1] ?? 0) + zOffset]);
+    const rawOut: Vec2[] = roof.extrados.map((p) => [p[0] ?? 0, (p[1] ?? 0) + zOffset]);
+    const count = Math.max(rawIn.length, rawOut.length);
+    const intr = resampleCurve(rawIn, count);
+    const extr = resampleCurve(rawOut, count);
+
+    for (let i = 0; i + 1 < count; i += 1) {
+      const i0 = intr[i]!;
+      const i1 = intr[i + 1]!;
+      const e0 = extr[i]!;
+      const e1 = extr[i + 1]!;
+
+      // Extrados (+z outward)
+      builder.addQuad(
+        [e0[0], yMin, e0[1]],
+        [e1[0], yMin, e1[1]],
+        [e1[0], yMax, e1[1]],
+        [e0[0], yMax, e0[1]],
+        color,
+        roof.name,
+        layer,
+      );
+      // Intrados (-z inward)
+      builder.addQuad(
+        [i0[0], yMax, i0[1]],
+        [i1[0], yMax, i1[1]],
+        [i1[0], yMin, i1[1]],
+        [i0[0], yMin, i0[1]],
+        color,
+        roof.name,
+        layer,
+      );
+      // Front face (y = yMin)
+      builder.addQuad(
+        [i0[0], yMin, i0[1]],
+        [i1[0], yMin, i1[1]],
+        [e1[0], yMin, e1[1]],
+        [e0[0], yMin, e0[1]],
+        color,
+        roof.name,
+        layer,
+      );
+      // Back face (y = yMax)
+      builder.addQuad(
+        [e0[0], yMax, e0[1]],
+        [e1[0], yMax, e1[1]],
+        [i1[0], yMax, i1[1]],
+        [i0[0], yMax, i0[1]],
+        color,
+        roof.name,
+        layer,
+      );
+    }
+
+    // Springing end caps
+    const iStart = intr[0]!;
+    const eStart = extr[0]!;
+    builder.addQuad(
+      [iStart[0], yMax, iStart[1]],
+      [iStart[0], yMin, iStart[1]],
+      [eStart[0], yMin, eStart[1]],
+      [eStart[0], yMax, eStart[1]],
+      color,
+      roof.name,
+      layer,
+    );
+    const iEnd = intr[count - 1]!;
+    const eEnd = extr[count - 1]!;
+    builder.addQuad(
+      [iEnd[0], yMin, iEnd[1]],
+      [iEnd[0], yMax, iEnd[1]],
+      [eEnd[0], yMax, eEnd[1]],
+      [eEnd[0], yMin, eEnd[1]],
+      color,
+      roof.name,
+      layer,
+    );
+    return;
+  }
+
+  // Fallback box roof when intrados/extrados curves are omitted
+  const xMin =
+    targetChambers.length > 0
+      ? Math.min(...targetChambers.map((c) => c.x_min))
+      : -(roof.span_m ?? 0.6) / 2;
+  const xMax =
+    targetChambers.length > 0
+      ? Math.max(...targetChambers.map((c) => c.x_max))
+      : (roof.span_m ?? 0.6) / 2;
+  const zBase = (roof.z_springing ?? targetChambers[0]?.z_top ?? 0.7) + zOffset;
+  const thick = Math.max(roof.thickness_m, 0.08);
+  const zTop = Math.max((roof.z_crown ?? zBase) + zOffset + thick, zBase + thick);
+  builder.addBox(xMin, xMax, yMin, yMax, zBase, zTop, color, roof.name, layer);
+}
+
+function buildFirebox(builder: MeshBuilder, fb: Firebox2D): void {
+  const z0 = fb.z_floor ?? 0;
+  const z1 = fb.z_top ?? z0 + 0.3;
+  const layer = fb.role ? `firebox:${fb.role}` : "firebox";
+  builder.addBox(fb.x_min, fb.x_max, fb.y_min, fb.y_max, z0, z1, "#d96b27", fb.name, layer);
+}
+
+function buildBagWall(builder: MeshBuilder, bw: BagWall2D): void {
+  const z0 = bw.z_foot ?? 0;
+  const z1 = bw.z_top ?? z0 + 0.5;
+  builder.addBox(bw.x_min, bw.x_max, bw.y_min, bw.y_max, z0, z1, "#8c5a3c", bw.name, "bag_wall");
+}
+
+function buildChimney(
+  builder: MeshBuilder,
+  ch: Chimney2D,
+  fallbackX: number,
+  explodeLayers: boolean,
+): void {
+  const xc = ch.x_centre ?? fallbackX;
+  const yc = ch.y_centre ?? 0;
+  const zShift = explodeLayers ? 0.1 : 0;
+  const z0 = (ch.z_foot ?? 0) + zShift;
+  const z1 = (ch.z_top ?? z0 + (ch.height_m ?? 1.5)) + zShift;
+  const color = "#7b746d";
+
+  if (ch.shape === "round" || ch.shape === "circle" || ch.diameter_m != null) {
+    const rOut = Math.max((ch.diameter_m ?? ch.width_m ?? 0.25) / 2, 0.05);
+    const rIn = rOut * 0.65;
+    const steps = 16;
+    const outer: Vec2[] = [];
+    const inner: Vec2[] = [];
+    for (let i = 0; i < steps; i += 1) {
+      const a = (2 * Math.PI * i) / steps;
+      outer.push([xc + rOut * Math.cos(a), yc + rOut * Math.sin(a)]);
+      inner.push([xc + rIn * Math.cos(a), yc + rIn * Math.sin(a)]);
+    }
+    builder.addRingPrism(inner, outer, z0, z1, color, ch.name, "chimney");
+    return;
+  }
+
+  const w = Math.max(ch.width_m ?? 0.25, 0.08);
+  const d = Math.max(ch.depth_m ?? w, 0.08);
+  const wall = Math.min(w, d) * 0.2;
+  const outer: Vec2[] = [
+    [xc - d / 2, yc - w / 2],
+    [xc + d / 2, yc - w / 2],
+    [xc + d / 2, yc + w / 2],
+    [xc - d / 2, yc + w / 2],
+  ];
+  const inner: Vec2[] = [
+    [xc - d / 2 + wall, yc - w / 2 + wall],
+    [xc + d / 2 - wall, yc - w / 2 + wall],
+    [xc + d / 2 - wall, yc + w / 2 - wall],
+    [xc - d / 2 + wall, yc + w / 2 - wall],
+  ];
+  builder.addRingPrism(inner, outer, z0, z1, color, ch.name, "chimney");
+}
+
+function lerp3(a: Vec3, b: Vec3, t: number): Vec3 {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+function clipFacesAtZ(faces: readonly MeshFace3D[], zCut: number): MeshFace3D[] {
+  const out: MeshFace3D[] = [];
+  const makeFace = (v0: Vec3, v1: Vec3, v2: Vec3, src: MeshFace3D): MeshFace3D => ({
+    vertices: [v0, v1, v2],
+    normal: src.normal,
+    centroid: [(v0[0] + v1[0] + v2[0]) / 3, (v0[1] + v1[1] + v2[1]) / 3, (v0[2] + v1[2] + v2[2]) / 3],
+    color: src.color,
+    rgb: src.rgb,
+    part: src.part,
+    layer: src.layer,
+  });
+
+  for (const face of faces) {
+    const [a, b, c] = face.vertices;
+    const da = a[2] - zCut;
+    const db = b[2] - zCut;
+    const dc = c[2] - zCut;
+    const inA = da <= 1e-9;
+    const inB = db <= 1e-9;
+    const inC = dc <= 1e-9;
+    const count = (inA ? 1 : 0) + (inB ? 1 : 0) + (inC ? 1 : 0);
+
+    if (count === 3) {
+      out.push(face);
+    } else if (count === 1) {
+      const [v0, v1, v2] = inA ? [a, b, c] : inB ? [b, c, a] : [c, a, b];
+      const t1 = (zCut - v0[2]) / (v1[2] - v0[2]);
+      const t2 = (zCut - v0[2]) / (v2[2] - v0[2]);
+      out.push(makeFace(v0, lerp3(v0, v1, t1), lerp3(v0, v2, t2), face));
+    } else if (count === 2) {
+      const [v0, v1, v2] = !inC ? [a, b, c] : !inA ? [b, c, a] : [c, a, b];
+      const p0 = lerp3(v0, v2, (zCut - v0[2]) / (v2[2] - v0[2]));
+      const p1 = lerp3(v1, v2, (zCut - v1[2]) / (v2[2] - v1[2]));
+      out.push(makeFace(v0, v1, p1, face));
+      out.push(makeFace(v0, p1, p0, face));
+    }
+  }
+  return out;
+}
+
+function computeBounds(faces: readonly MeshFace3D[]): MeshBounds3D {
+  if (faces.length === 0) {
+    return { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 0 };
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+
+  for (const f of faces) {
+    for (const v of f.vertices) {
+      minX = Math.min(minX, v[0]);
+      minY = Math.min(minY, v[1]);
+      minZ = Math.min(minZ, v[2]);
+      maxX = Math.max(maxX, v[0]);
+      maxY = Math.max(maxY, v[1]);
+      maxZ = Math.max(maxZ, v[2]);
+    }
+  }
+  const center: Vec3 = [(minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2];
+  let radius = 0;
+  for (const f of faces) {
+    for (const v of f.vertices) {
+      radius = Math.max(
+        radius,
+        Math.hypot(v[0] - center[0], v[1] - center[1], v[2] - center[2]),
+      );
+    }
+  }
+  return {
+    min: [minX, minY, minZ],
+    max: [maxX, maxY, maxZ],
+    center,
+    radius,
+  };
+}
+
+/**
+ * Build a triangulated 3D mesh (WebGL Float32Array buffers + per-face metadata) directly
+ * from a pure-KilnSpec `V2GeometryPreview`.
+ */
+export function buildKilnMesh(
+  preview: V2GeometryPreview,
+  options: Mesh3DOptions = {},
+): KilnMesh3D {
+  const builder = new MeshBuilder();
+  const explodeLayers = options.explodeLayers === true;
+  const materialIndex = new Map<string, number>();
+
+  for (const ch of preview.chambers) {
+    buildChamber(builder, ch, explodeLayers, materialIndex);
+  }
+  for (const rf of preview.roofs) {
+    buildRoof(builder, rf, preview.chambers, explodeLayers, materialIndex);
+  }
+  for (const fb of preview.fireboxes) {
+    buildFirebox(builder, fb);
+  }
+  for (const bw of preview.bag_walls) {
+    buildBagWall(builder, bw);
+  }
+  const fallbackX = preview.plan_bounds?.max_x ?? 0.5;
+  for (const chm of preview.chimneys) {
+    buildChimney(builder, chm, fallbackX, explodeLayers);
+  }
+
+  let faces = builder.faces;
+  if (options.cutawayFraction != null && options.cutawayFraction < 1 && faces.length > 0) {
+    const rawBounds = computeBounds(faces);
+    const frac = Math.max(0, Math.min(1, options.cutawayFraction));
+    const zCut = rawBounds.min[2] + frac * (rawBounds.max[2] - rawBounds.min[2]);
+    faces = clipFacesAtZ(faces, zCut);
+  }
+
+  const triangleCount = faces.length;
+  const positions = new Float32Array(triangleCount * 9);
+  const normals = new Float32Array(triangleCount * 9);
+  const colors = new Float32Array(triangleCount * 9);
+
+  faces.forEach((face, idx) => {
+    const base = idx * 9;
+    for (let k = 0; k < 3; k += 1) {
+      const v = face.vertices[k]!;
+      const o = base + k * 3;
+      positions[o] = v[0];
+      positions[o + 1] = v[1];
+      positions[o + 2] = v[2];
+      normals[o] = face.normal[0];
+      normals[o + 1] = face.normal[1];
+      normals[o + 2] = face.normal[2];
+      colors[o] = face.rgb[0];
+      colors[o + 1] = face.rgb[1];
+      colors[o + 2] = face.rgb[2];
+    }
+  });
+
+  return {
+    positions,
+    normals,
+    colors,
+    triangleCount,
+    faces,
+    bounds: computeBounds(faces),
+  };
+}
+
+function multiplyMat4(a: Float32Array, b: Float32Array): Float32Array {
+  const out = new Float32Array(16);
+  for (let col = 0; col < 4; col += 1) {
+    for (let row = 0; row < 4; row += 1) {
+      out[col * 4 + row] =
+        a[0 * 4 + row]! * b[col * 4 + 0]! +
+        a[1 * 4 + row]! * b[col * 4 + 1]! +
+        a[2 * 4 + row]! * b[col * 4 + 2]! +
+        a[3 * 4 + row]! * b[col * 4 + 3]!;
+    }
+  }
+  return out;
+}
+
+/**
+ * Compute column-major 4x4 WebGL view, perspective projection, and viewProjection matrices
+ * for an orbital camera around `target` in z-up world coordinates.
+ */
+export function orbitCameraMatrix(options: OrbitCameraOptions = {}): CameraMatrices {
+  const target = options.target ?? [0, 0, 0];
+  const az = ((options.azimuthDeg ?? 35) * Math.PI) / 180;
+  const clampedEl = Math.max(-89.5, Math.min(89.5, options.elevationDeg ?? 25));
+  const el = (clampedEl * Math.PI) / 180;
+  const dist = Math.max(options.distance ?? 3, 0.05);
+  const aspect = Math.max(options.aspect ?? 16 / 10, 0.01);
+  const fovRad = ((options.fovDeg ?? 45) * Math.PI) / 180;
+  const near = Math.max(options.near ?? 0.05, 1e-4);
+  const far = Math.max(options.far ?? 100, near + 1);
+
+  const eye: Vec3 = [
+    target[0] + dist * Math.cos(el) * Math.cos(az),
+    target[1] + dist * Math.cos(el) * Math.sin(az),
+    target[2] + dist * Math.sin(el),
+  ];
+
+  const forward = normalize3(sub3(target, eye));
+  const right = normalize3(cross3(forward, [0, 0, 1]));
+  const up = cross3(right, forward);
+
+  const view = new Float32Array([
+    right[0],
+    up[0],
+    -forward[0],
+    0,
+    right[1],
+    up[1],
+    -forward[1],
+    0,
+    right[2],
+    up[2],
+    -forward[2],
+    0,
+    -dot3(right, eye),
+    -dot3(up, eye),
+    dot3(forward, eye),
+    1,
+  ]);
+
+  const f = 1 / Math.tan(fovRad / 2);
+  const nf = 1 / (near - far);
+  const projection = new Float32Array([
+    f / aspect,
+    0,
+    0,
+    0,
+    0,
+    f,
+    0,
+    0,
+    0,
+    0,
+    (far + near) * nf,
+    -1,
+    0,
+    0,
+    2 * far * near * nf,
+    0,
+  ]);
+
+  return {
+    view,
+    projection,
+    viewProjection: multiplyMat4(projection, view),
+    eye,
+    forward,
+    right,
+    up,
+  };
+}
+
+function projectPoint(vp: Float32Array, p: Vec3, width: number, height: number): [number, number, number] | null {
+  const x = p[0];
+  const y = p[1];
+  const z = p[2];
+  const cx = vp[0]! * x + vp[4]! * y + vp[8]! * z + vp[12]!;
+  const cy = vp[1]! * x + vp[5]! * y + vp[9]! * z + vp[13]!;
+  const cw = vp[3]! * x + vp[7]! * y + vp[11]! * z + vp[15]!;
+  if (cw <= 1e-6) return null;
+  const ndcX = cx / cw;
+  const ndcY = cy / cw;
+  return [(ndcX * 0.5 + 0.5) * width, (0.5 - ndcY * 0.5) * height, cw];
+}
+
+function shadeRgb(rgb: Vec3, intensity: number): string {
+  const r = Math.max(0, Math.min(255, Math.round(rgb[0] * intensity * 255)));
+  const g = Math.max(0, Math.min(255, Math.round(rgb[1] * intensity * 255)));
+  const b = Math.max(0, Math.min(255, Math.round(rgb[2] * intensity * 255)));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+const LIGHT_DIR = normalize3([0.45, 0.35, 0.82]);
+
+/**
+ * Project a 3D kiln mesh onto a 2D SVG viewport using painter's algorithm sorting,
+ * providing a crisp zero-dependency fallback whenever WebGL is unavailable.
+ */
+export function projectMeshToSvgFaces(
+  mesh: KilnMesh3D,
+  options: SvgProjectionOptions = {},
+): SvgProjectedFace[] {
+  if (mesh.faces.length === 0) return [];
+
+  let faces: readonly MeshFace3D[] = mesh.faces;
+  if (options.cutawayFraction != null && options.cutawayFraction < 1) {
+    const frac = Math.max(0, Math.min(1, options.cutawayFraction));
+    const zCut = mesh.bounds.min[2] + frac * (mesh.bounds.max[2] - mesh.bounds.min[2]);
+    faces = clipFacesAtZ(faces, zCut);
+  }
+
+  const width = options.width ?? 640;
+  const height = options.height ?? 400;
+  const zoom = Math.max(options.zoom ?? 1, 0.1);
+  const autoDistance = Math.max(mesh.bounds.radius * 2.6, 1.2) / zoom;
+  const camera = orbitCameraMatrix({
+    target: options.target ?? mesh.bounds.center,
+    azimuthDeg: options.azimuthDeg,
+    elevationDeg: options.elevationDeg,
+    distance: options.distance != null ? options.distance / zoom : autoDistance,
+    aspect: options.aspect ?? width / height,
+    fovDeg: options.fovDeg,
+    near: options.near,
+    far: options.far,
+  });
+
+  const cull = options.backfaceCull ?? true;
+  const projected: SvgProjectedFace[] = [];
+
+  for (const face of faces) {
+    if (cull && dot3(face.normal, sub3(camera.eye, face.centroid)) <= 0) {
+      continue;
+    }
+    const p0 = projectPoint(camera.viewProjection, face.vertices[0], width, height);
+    const p1 = projectPoint(camera.viewProjection, face.vertices[1], width, height);
+    const p2 = projectPoint(camera.viewProjection, face.vertices[2], width, height);
+    if (!p0 || !p1 || !p2) continue;
+
+    const depth = (p0[2] + p1[2] + p2[2]) / 3;
+    const diffuse = Math.max(0, dot3(face.normal, LIGHT_DIR));
+    const fill = shadeRgb(face.rgb, 0.55 + 0.45 * diffuse);
+    const s0: Vec2 = [p0[0], p0[1]];
+    const s1: Vec2 = [p1[0], p1[1]];
+    const s2: Vec2 = [p2[0], p2[1]];
+    const points = `${s0[0].toFixed(1)},${s0[1].toFixed(1)} ${s1[0].toFixed(1)},${s1[1].toFixed(1)} ${s2[0].toFixed(1)},${s2[1].toFixed(1)}`;
+    projected.push({
+      points,
+      screenVertices: [s0, s1, s2],
+      depth,
+      fill,
+      part: face.part,
+      layer: face.layer,
+    });
+  }
+
+  projected.sort((a, b) => b.depth - a.depth);
+  return projected;
+}

@@ -1,0 +1,49 @@
+# Production Docker Compose override for single-host / EC2 TLS deployment (ADR 0011).
+# Usage:
+#   docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+#
+# Strips all host-bound database/cache/app ports so Postgres, Valkey, API, and Web stay
+# internal to the Compose network behind Caddy on ports 80 and 443.
+
+services:
+  postgres:
+    ports: !reset []
+
+  valkey:
+    ports: !reset []
+
+  web:
+    ports: !reset []
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      start_period: 30s
+      start_interval: 2s
+      interval: 30s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      KILNDESIGNER_DOMAIN: ${KILNDESIGNER_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      start_period: 30s
+      start_interval: 2s
+      interval: 30s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
