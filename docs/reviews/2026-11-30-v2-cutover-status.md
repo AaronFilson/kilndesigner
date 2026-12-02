@@ -197,3 +197,34 @@ Full removal of all legacy `schema: 1` / v1 codepaths, data, examples, dependenc
   - `npm -w web run check`: `0` TypeScript errors.
   - `npm -w web run coverage`: `4` test files, `56` tests passed (`100%` Stmts, `98.31%` Branch, `100%` Funcs, `100%` Lines).
   - `npm -w web run build`: clean Vite production bundle (`191` modules transformed).
+
+---
+
+## Phase D3 Integration Updates (`v2-cutover-phase-d3`, Pure-V2 2D Geometry & Unified Web UI)
+
+Rebuilt and unified the pure-`schema: 2` (`design2` + Engine v2) Web authoring, preview, catalog, comparison, and reporting workflows:
+
+### 1. Core & API Additions
+- **Pure-`KilnSpec` 2D Geometry ([`v2/geometry.py`](core/src/kilndesigner/v2/geometry.py)):** Added `geometry_preview_from_spec` / `GeometryPreview` (exported from `kilndesigner.v2`) producing architectural x–y plan and x–z cross-section geometry across rectangular, circular/polygonal, tapered, and `outline` chambers, circular/catenary/dome/flat roofs, fireboxes, bag walls, chimneys, bounds, and dimension callouts without importing any `v1` or `build123d` modules.
+- **API & Client (`api/src/kilndesigner_api/{schemas,routes}.py`, `packages/api-client`):**
+  - Added `GET /api/v2/catalog` (`85` entries: `52` reference kilns, `20` templates, `13` user examples), `GET /api/v2/catalog/{item_id}`, `POST /api/v2/geometry`, and `mode`/`target_cone` fields on `POST /api/v2/check`.
+  - Regenerated `packages/api-client/openapi.json` and `src/schema.d.ts` and exported `V2CatalogEntry`, `V2CatalogDetail`, `V2GeometryPreview`, `V2CheckResponse`, `V2ExampleSummary`, and `V2ExampleDetail`.
+  - Assigned `core/tests/v2/test_v2_geometry.py` uniquely to the `v2-statics` CI shard in `.github/workflows/ci.yml`.
+
+### 2. Web UI Reconnection & Workflow Enhancements
+- **Dependency cleanup (`web/package.json`, `package-lock.json`):** Removed unused Three.js packages (`@react-three/drei`, `@react-three/fiber`, `three`, `@react-three/test-renderer`, `@types/three`; `58` packages removed).
+- **Navigation (`web/src/router.tsx`, deleted `V2Explorer.tsx`):** Unified routes around Designs (`/`), New Design (`/designs/new`), Design Workbench (`/designs/$designId`), Reference & Library (`/reference`), Compare (`/compare`), and redirected legacy `/v2` to `/reference`.
+- **2D Drawings, Guided Authoring, Units & Richer Views:** Added `KilnDrawing2D.tsx` (plan + cross-section SVG blueprints), `LibraryDrawer.tsx`, `QuickEditBar.tsx` + `yamlQuickEdit.ts`, `units.ts` (`Metric (SI)` / `Imperial (US)` persisted in `localStorage` via `AppearanceMenu.tsx` + `UnitsProvider`), visual energy breakdown bars & provenance step filtering (`V2ReportView.tsx`), and firing comparison overlays (`V2FiringChart.tsx`).
+- **Workbench, Catalog & Comparison (`DesignList.tsx`, `NewDesign.tsx`, `DesignPage.tsx`, `ReferenceBrowser.tsx`, `ComparePage.tsx`):** Added design search/duplicate/two-step delete, YAML & v2 report JSON downloads, debounced live `/api/v2/check` diagnostics, searchable/filterable 85-kiln catalog, and side-by-side multi-design / multi-version comparison (`KilnDrawing2D`, unit-aware delta table, overlaid firing curves).
+
+### 3. Verification Results
+- **Local CI Gate (`scripts/run_local.py gate`):** `5/5 PASS` — `ruff-format` (`1.13s`), `ruff-check` (`1.14s`), `lint-imports` (`2.10s`, `3 kept, 0 broken`), `ci-shards` (`31.82s`), `pyright` (`66.26s`, `0` errors).
+- **Python Tests & Branch Coverage:**
+  - `core/tests/v2/test_v2_geometry.py`: `92 passed` (`108.72s`), `98%` branch+statement coverage on `core/src/kilndesigner/v2/geometry.py` (`770` stmts, `358` branches).
+  - `api/tests/test_openapi.py` + `api/tests/test_v2_api.py`: `16 passed` (`68.96s`).
+  - `core-leaf` + `cli/tests` + `mcp-server/tests`: `363 passed` (`70.01s`).
+  - `examples/design2/` and `docs/kilns/olsen/`: confirmed `100%` untouched (`git diff --name-only main -- examples/design2 docs/kilns/olsen` empty).
+- **Web UI (`npm -w web`):**
+  - `npm -w web run check`: `0` TypeScript errors (app, client, and `web/e2e/designs.spec.ts`).
+  - `npm -w web run coverage`: `6` test files, `76` tests passed (`99.83%` Lines, `99.24%` Stmts, `100%` Funcs).
+  - `npm -w web run build`: clean Vite production bundle (`197` modules transformed, `330ms`).

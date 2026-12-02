@@ -1,14 +1,12 @@
 // The pages, through the app's own router at a URL, with the API stubbed at fetch.
-import type { Build, Design, Schemas } from "@kilndesigner/api-client";
+import type { Build, Design, Library } from "@kilndesigner/api-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { V2Report } from "../api";
-
-type V2ExampleSummary = Schemas["V2ExampleSummary"];
+import type { V2CatalogEntry, V2GeometryPreview, V2Report } from "../api";
 
 // openapi-fetch takes fetch and Request as the client is made, when api.ts is imported, so they
 // are stubbed first. The app asks for /api/... relative to the page: a browser resolves that, and
@@ -55,6 +53,7 @@ const json = (data: unknown, status = 200, statusText = "OK") =>
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   server.routes.clear();
   server.log.length = 0;
   for (const key of Object.keys(server.sent)) delete server.sent[key];
@@ -146,12 +145,16 @@ function yaml(): EditorView {
 }
 
 describe("the top bar", () => {
-  it("is on every page, with the way home and the appearance menu", async () => {
+  it("is on every page, with unified navigation links, home link, and appearance menu", async () => {
     server.routes.set("GET /api/v2/templates", () => json([]));
     server.routes.set("GET /api/designs", () => json([]));
     await app("/designs/new");
     expect(await screen.findByRole("heading", { name: "New design" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "New design" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Reference & Library" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Compare" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Appearance" })).toBeTruthy();
+    expect(screen.getByLabelText("Units")).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Kilndesigner" }));
     expect(await screen.findByRole("heading", { name: "Designs" })).toBeTruthy();
   });
@@ -183,9 +186,16 @@ describe("DesignList", () => {
     await app("/");
     expect(screen.getByText("Loading…")).toBeTruthy();
     const list = await screen.findByRole("list");
-    expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      `Test kiln${shownAt(2)}`,
-      `Car kiln${shownAt(3)}`,
+    const items = within(list).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(
+      items.map((li) => [
+        li.querySelector("a")?.textContent,
+        li.querySelector("time")?.textContent,
+      ]),
+    ).toEqual([
+      ["Test kiln", shownAt(2)],
+      ["Car kiln", shownAt(3)],
     ]);
     expect(list.querySelector("time")?.getAttribute("datetime")).toBe(when(2));
     expect(screen.getByRole("link", { name: "Car kiln" }).getAttribute("href")).toBe("/designs/d2");
@@ -198,7 +208,7 @@ describe("DesignList", () => {
     server.routes.set("GET /api/v2/templates", () => json([]));
     await app("/");
     expect(await screen.findByText("No designs yet. Start one from a design file (YAML).")).toBeTruthy();
-    fireEvent.click(screen.getByRole("link", { name: "New design" }));
+    fireEvent.click(within(screen.getByRole("main")).getByRole("link", { name: "New design" }));
     expect(await screen.findByRole("heading", { name: "New design" })).toBeTruthy();
   });
 
@@ -280,9 +290,25 @@ describe("DesignPage", () => {
   });
 });
 
-const templates: V2ExampleSummary[] = [
-  { id: "template-wood-fast-fire", name: "Wood fast-fire downdraft (template)" },
-  { id: "template-gas-crossdraft", name: "Gas cross-draft, cone 10 (template)" },
+const templates: V2CatalogEntry[] = [
+  {
+    id: "template-wood-fast-fire",
+    name: "Wood fast-fire downdraft (template)",
+    category: "template",
+    fuels: ["wood"],
+    roof_forms: ["arch"],
+    chamber_count: 1,
+    target_cone: "10",
+  },
+  {
+    id: "template-gas-crossdraft",
+    name: "Gas cross-draft, cone 10 (template)",
+    category: "template",
+    fuels: ["gas"],
+    roof_forms: ["arch"],
+    chamber_count: 1,
+    target_cone: "10",
+  },
 ];
 
 const woodTemplateYaml = "schema: 2\nname: Wood fast-fire downdraft (template)\nmode: user\n";
@@ -290,9 +316,9 @@ const woodTemplateYaml = "schema: 2\nname: Wood fast-fire downdraft (template)\n
 /** The API taking a new design, d1, and starting its build. */
 function created() {
   designD1();
-  server.routes.set("GET /api/v2/templates", () => json(templates));
-  server.routes.set("GET /api/v2/templates/template-wood-fast-fire", () =>
-    json({ id: "template-wood-fast-fire", name: "Wood fast-fire downdraft (template)", source: woodTemplateYaml }),
+  server.routes.set("GET /api/v2/catalog", () => json(templates));
+  server.routes.set("GET /api/v2/catalog/template-wood-fast-fire", () =>
+    json({ ...templates[0], source: woodTemplateYaml }),
   );
   server.routes.set("POST /api/designs", () => json(designAt(2), 201));
   server.routes.set("POST /api/builds/b2", () => json(build("b2", { status: "queued" }), 202));
@@ -320,13 +346,13 @@ describe("NewDesign", () => {
   });
 
   it("says why the templates couldn't be listed or why loading one failed", async () => {
-    server.routes.set("GET /api/v2/templates", () => json({ detail: "No templates" }, 500));
+    server.routes.set("GET /api/v2/catalog", () => json({ detail: "No templates" }, 500));
     await app("/designs/new");
     expect(await screen.findByText("No templates")).toBeTruthy();
 
     cleanup();
-    server.routes.set("GET /api/v2/templates", () => json(templates));
-    server.routes.set("GET /api/v2/templates/template-gas-crossdraft", () =>
+    server.routes.set("GET /api/v2/catalog", () => json(templates));
+    server.routes.set("GET /api/v2/catalog/template-gas-crossdraft", () =>
       json({ detail: "Template not found" }, 404),
     );
     await app("/designs/new");
@@ -360,10 +386,553 @@ describe("NewDesign", () => {
   });
 
   it("opens nothing when no file is chosen", async () => {
-    server.routes.set("GET /api/v2/templates", () => json(templates));
+    server.routes.set("GET /api/v2/catalog", () => json(templates));
     await app("/designs/new");
     await screen.findByRole("button", { name: /Wood fast-fire downdraft/ });
     fireEvent.change(screen.getByLabelText("Open a design file…"), { target: { files: [] } });
     expect(screen.queryByRole("button", { name: "Save and build" })).toBeNull();
+  });
+});
+
+const catalogEntries: V2CatalogEntry[] = [
+  {
+    id: "fast-fire",
+    name: "Olsen fast-fire wood kiln",
+    category: "reference",
+    fuels: ["wood"],
+    roof_forms: ["arch"],
+    chamber_count: 1,
+    target_cone: "10",
+  },
+  {
+    id: "template-electric-front-loader",
+    name: "Electric front-loader (template)",
+    category: "template",
+    fuels: ["electric"],
+    roof_forms: ["flat"],
+    chamber_count: 1,
+    target_cone: "6",
+  },
+  {
+    id: "my-studio-catenary",
+    name: "Studio gas catenary",
+    category: "user",
+    fuels: ["gas"],
+    roof_forms: ["catenary"],
+    chamber_count: 1,
+    target_cone: null,
+  },
+];
+
+const previewA: V2GeometryPreview = {
+  id: "fast-fire",
+  name: "Olsen fast-fire wood kiln",
+  units: "m",
+  plan_bounds: null,
+  section_bounds: null,
+  chambers: [
+    {
+      name: "chamber",
+      plan: "rectangle",
+      x_min: 0,
+      x_max: 0.9,
+      y_min: -0.45,
+      y_max: 0.45,
+      z_floor: 0,
+      z_top: 0.8,
+      width_m: 0.9,
+      length_m: 0.9,
+      diameter_m: null,
+      sides: null,
+      polygon: [],
+      wall_layers: [{ material: "ifb-k23", role: "hot-face", thickness_m: 0.114 }],
+    },
+  ],
+  roofs: [],
+  fireboxes: [],
+  bag_walls: [],
+  chimneys: [],
+  dimensions: [{ label: "Chamber length", value_m: 0.9, view: "plan" }],
+  missing: [],
+};
+
+const sampleLibrary: Library = {
+  materials: [
+    { id: "ifb-k23", name: "K23 IFB", kind: "insulating-brick", max_service: "1260 °C", density: "480 kg/m³" },
+  ],
+  ingredients: [{ id: "alumina", name: "Alumina", role: "aggregate", needs_density: false }],
+  alloys: [{ id: "kanthal-a1", name: "Kanthal A-1" }],
+  burners: [{ id: "venturi-34", name: "Venturi 3/4" }],
+  cones: ["10"],
+  cone_rates: { "10": [1285, 1305] },
+};
+
+describe("ReferenceBrowser", () => {
+  it("redirects /v2 to /reference and filters catalog by search, category, fuel, and roof form", async () => {
+    server.routes.set("GET /api/v2/catalog", () => json(catalogEntries));
+    await app("/v2");
+    expect(await screen.findByRole("heading", { name: "Reference & Library" })).toBeTruthy();
+    expect(await screen.findByText("Olsen fast-fire wood kiln")).toBeTruthy();
+    expect(screen.getByText("Electric front-loader (template)")).toBeTruthy();
+    expect(screen.getByText("Studio gas catenary")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "template" } });
+    expect(screen.queryByText("Olsen fast-fire wood kiln")).toBeNull();
+    expect(screen.getByText("Electric front-loader (template)")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Fuel"), { target: { value: "wood" } });
+    expect(screen.getByText("Olsen fast-fire wood kiln")).toBeTruthy();
+    expect(screen.queryByText("Studio gas catenary")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Fuel"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Roof form"), { target: { value: "catenary" } });
+    expect(screen.getByText("Studio gas catenary")).toBeTruthy();
+    expect(screen.queryByText("Olsen fast-fire wood kiln")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Roof form"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Search catalog"), { target: { value: "cone 10" } });
+    expect(screen.queryByText("Olsen fast-fire wood kiln")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("Search catalog"), { target: { value: "fast-fire" } });
+    expect(screen.getByText("Olsen fast-fire wood kiln")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Search catalog"), { target: { value: "nonexistent" } });
+    expect(screen.getByText("No matching catalog entries.")).toBeTruthy();
+  });
+
+  it("loads a catalog item with live 2D geometry, checks, analyzes, and forks into my designs", async () => {
+    const fastYaml = "schema: 2\nname: Olsen fast-fire wood kiln\nmode: reference\n";
+    let resolveItem!: (res: Response) => void;
+    server.routes.set("GET /api/v2/catalog", () => json(catalogEntries));
+    server.routes.set(
+      "GET /api/v2/catalog/fast-fire",
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveItem = resolve;
+        }),
+    );
+    server.routes.set("GET /api/v2/catalog/my-studio-catenary", () =>
+      json({ detail: "Catalog item missing" }, 404),
+    );
+    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "fast-fire",
+        name: "Olsen fast-fire wood kiln",
+        mode: "reference",
+        target_cone: "10",
+        chambers: ["chamber"],
+        roofs: ["arch"],
+        fuels: ["wood"],
+        missing: [{ path: "heat.draft.flue_height", reason: "not specified" }],
+      }),
+    );
+    server.routes.set("POST /api/v2/design", () =>
+      json({
+        ...v2Report,
+        id: "fast-fire",
+        name: "Olsen fast-fire wood kiln",
+        mode: "reference",
+      }),
+    );
+
+    const forkedDesign = designAt(1, "Forked fast-fire");
+    server.routes.set("POST /api/designs", () => json(forkedDesign, 201));
+    server.routes.set("GET /api/designs/d1", () => json(forkedDesign));
+    server.routes.set("POST /api/builds/b1", () => json(build("b1", { status: "queued" }), 202));
+    server.routes.set("GET /api/builds/b1", () => json(build("b1", { status: "queued" })));
+
+    await app("/reference");
+    const fastBtn = await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" });
+    fireEvent.click(fastBtn);
+    expect(await screen.findByText("Loading…")).toBeTruthy();
+
+    await act(async () => {
+      resolveItem(
+        json({
+          ...catalogEntries[0],
+          source: fastYaml,
+        }),
+      );
+    });
+    await waitFor(() => expect(yaml().state.doc.toString()).toBe(fastYaml));
+    expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(await screen.findByRole("heading", { name: "Check summary" })).toBeTruthy();
+    expect(screen.getByText(/not specified/)).toBeTruthy();
+
+    // Check error clears summary
+    server.routes.set("POST /api/v2/check", () =>
+      json({ detail: [{ loc: ["schema"], msg: "invalid" }] }, 422),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("schema invalid");
+
+    // Check empty fields
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "min",
+        name: "Minimal",
+        mode: "user",
+        target_cone: null,
+        chambers: [],
+        roofs: [],
+        fuels: [],
+        missing: [],
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(await screen.findByRole("heading", { name: "Check summary" })).toBeTruthy();
+
+    // Analyze with run_firing toggled
+    fireEvent.click(screen.getByRole("checkbox", { name: /Run transient firing/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
+    expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln", level: 3 })).toBeTruthy();
+    expect(server.sent["POST /api/v2/design"]).toEqual({ source: fastYaml, run_firing: true });
+
+    // Failed catalog load
+    fireEvent.click(screen.getByRole("button", { name: "Studio gas catenary" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Catalog item missing");
+
+    // Fork into my designs
+    fireEvent.click(screen.getByRole("button", { name: "Fork into my designs" }));
+    expect(await screen.findByRole("heading", { name: "Forked fast-fire", level: 1 })).toBeTruthy();
+    expect(server.sent["POST /api/designs"]).toEqual({ source: fastYaml });
+    expect(server.log).toContain("POST /api/builds/b1");
+  });
+
+  it("shows catalog errors and renders the Materials & Burners Library tab", async () => {
+    server.routes.set("GET /api/v2/catalog", () => json({ detail: "Catalog down" }, 500));
+    server.routes.set("GET /api/library", () => json({ detail: "Library down" }, 503));
+
+    await app("/reference");
+    expect(await screen.findByText("Catalog down")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Materials & Burners Library" }));
+    expect(await screen.findByText("Library down")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/v2/catalog", () => json([]));
+    server.routes.set("GET /api/library", () => json(sampleLibrary));
+    await app("/reference");
+    expect(await screen.findByText("No matching catalog entries.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Materials & Burners Library" }));
+    expect(await screen.findByText("K23 IFB")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Kiln Catalog" }));
+    expect(await screen.findByText("No matching catalog entries.")).toBeTruthy();
+  });
+});
+
+describe("ComparePage", () => {
+  const rowIn = (table: HTMLElement, label: string) =>
+    [...table.querySelectorAll("tbody tr")]
+      .find((tr) => tr.querySelector("th")?.textContent === label)
+      ?.querySelectorAll("td");
+
+  it("handles empty designs list and list error", async () => {
+    server.routes.set("GET /api/designs", () => json([]));
+    await app("/compare");
+    expect(await screen.findByText(/No saved designs yet/)).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/designs", () => json({ detail: "DB unreachable" }, 503));
+    await app("/compare");
+    expect(await screen.findByText("DB unreachable")).toBeTruthy();
+  });
+
+  it("compares two designs pre-selected by query params with 2D drawings, unit-converted deltas, YAML download, and firing overlay", async () => {
+    const d1 = designAt(1, "Kiln Alpha");
+    const d2: Design = {
+      ...designAt(2, "Kiln Beta"),
+      id: "d2",
+      versions: [
+        { number: 1, build_key: "b2_1", created_at: when(1) },
+        { number: 2, build_key: "b2_2", created_at: when(2) },
+      ],
+      latest: {
+        number: 2,
+        build_key: "b2_2",
+        created_at: when(2),
+        schema_version: 2,
+        document: { schema: 2, name: "Kiln Beta", mode: "user" },
+        source: "schema: 2\nname: Kiln Beta\nmode: user\n",
+      },
+    };
+
+    const reportLeft: V2Report = {
+      id: "d1",
+      name: "Kiln Alpha",
+      mode: "user",
+      statics: {
+        kind: "arch",
+        stands: { cold: true, hot: false },
+        all_stand: false,
+        numbers: { thrust_cold: 100, equal_metric: 5 },
+        bands: { stress: { lo: 10, hi: 20, nominal: 15 } },
+        units: { thrust_cold: "N/m", equal_metric: "1", stress: "Pa" },
+        missing: [],
+        steps: [],
+      },
+      heat: {
+        kind: "wood",
+        completed: true,
+        message: "ok",
+        numbers: { target_temperature: 1500, energy: 3_600_000 },
+        bands: { setting_mass: { lo: 40, hi: 60, nominal: 50 } },
+        units: { target_temperature: "K", energy: "J", setting_mass: "kg" },
+        missing: [],
+        steps: [],
+      },
+      missing: [],
+      units: {},
+      steps: [],
+    };
+    const reportRight: V2Report = {
+      id: "d2",
+      name: "Kiln Beta",
+      mode: "user",
+      statics: {
+        kind: "arch",
+        stands: { cold: true, hot: true },
+        all_stand: true,
+        numbers: { thrust_cold: 140, equal_metric: 5, extra_metric: 9 },
+        bands: { stress: { lo: 12, hi: 22, nominal: 17 } },
+        units: { thrust_cold: "N/m", equal_metric: "1", extra_metric: "1", stress: "Pa" },
+        missing: [],
+        steps: [],
+      },
+      heat: {
+        kind: "gas",
+        completed: false,
+        message: "stopped",
+        numbers: { target_temperature: 1600, energy: 1_800_000 },
+        bands: {},
+        units: { target_temperature: "K", energy: "J" },
+        missing: [],
+        steps: [],
+      },
+      missing: [],
+      units: {},
+      steps: [],
+    };
+
+    server.routes.set("GET /api/designs", () =>
+      json([
+        { id: "d1", name: "Kiln Alpha", created_at: when(1), updated_at: when(1) },
+        { id: "d2", name: "Kiln Beta", created_at: when(1), updated_at: when(2) },
+      ]),
+    );
+    server.routes.set("GET /api/designs/d1", () => json(d1));
+    server.routes.set("GET /api/designs/d2", () => json(d2));
+    server.routes.set("GET /api/builds/b1", () => json(build("b1", { files: ["v2-report.json"] })));
+    server.routes.set("GET /api/builds/b2_2", () => json(build("b2_2", { files: ["v2-report.json"] })));
+    server.routes.set("GET /api/builds/b1/v2-report", () => json(reportLeft));
+    server.routes.set("GET /api/builds/b2_2/v2-report", () => json(reportRight));
+    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+
+    const simDone = (key: string) => ({
+      key,
+      status: "done",
+      summary: {},
+      error: null,
+      created_at: when(1),
+      finished_at: when(1),
+    });
+    server.routes.set("GET /api/simulations/b1", () => json(simDone("b1")));
+    server.routes.set("GET /api/simulations/b2_2", () => json(simDone("b2_2")));
+    server.routes.set("GET /api/simulations/b1/v2/result", () =>
+      json({
+        completed: true,
+        message: "ok",
+        duration_s: 3600,
+        peak_gas_k: 1500,
+        peak_setting_k: 1400,
+        energy_j: { fuel: 3_600_000 },
+        events: {},
+        gas_names: ["chamber"],
+        step_count: 5,
+      }),
+    );
+    server.routes.set("GET /api/simulations/b2_2/v2/result", () =>
+      json({
+        completed: true,
+        message: "ok",
+        duration_s: 4200,
+        peak_gas_k: 1600,
+        peak_setting_k: 1500,
+        energy_j: { fuel: 7_200_000 },
+        events: {},
+        gas_names: ["chamber"],
+        step_count: 6,
+      }),
+    );
+    const pts = (t: number) => [
+      { time_s: 0, t_gas_k: 300, t_setting_k: 300, fuel_rate_kg_s: 0.001, air_share: 0.5, lam: 1.2 },
+      { time_s: 3600, t_gas_k: t, t_setting_k: t - 100, fuel_rate_kg_s: 0.002, air_share: 0.6, lam: 1.1 },
+    ];
+    server.routes.set("GET /api/simulations/b1/v2/series", () => json(pts(1500)));
+    server.routes.set("GET /api/simulations/b2_2/v2/series", () => json(pts(1600)));
+
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:yaml");
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    await app("/compare?left=d1&right=d2");
+    expect(await screen.findByRole("heading", { name: "Compare" })).toBeTruthy();
+
+    const table = (await screen.findByRole("table")) as HTMLTableElement;
+    expect(rowIn(table, "Cold state")?.[0]?.textContent).toBe("stands");
+    expect(rowIn(table, "Hot state")?.[0]?.textContent).toBe("does not stand");
+    expect(rowIn(table, "Hot state")?.[1]?.textContent).toBe("stands");
+    expect(rowIn(table, "Thrust cold")?.[2]?.textContent).toBe("+40 N/m");
+    expect(rowIn(table, "Equal metric")?.[2]?.textContent).toBe("0");
+    expect(rowIn(table, "Extra metric")?.[0]?.textContent).toBe("—");
+    expect(rowIn(table, "Extra metric")?.[2]?.textContent).toBe("—");
+    expect(rowIn(table, "Target temperature")?.[2]?.textContent).toBe("+100 K");
+    expect(rowIn(table, "Energy")?.[2]?.textContent).toBe("-1800000 J");
+
+    // 2D drawings and overlaid transient firing chart
+    expect(await screen.findAllByRole("img", { name: "Plan view (x-y)" })).toHaveLength(2);
+    expect(await screen.findByText(/Comparison \(Kiln Beta \(v2\)\)/)).toBeTruthy();
+
+    // Switch to Imperial units: temperature delta is ΔT = +180 °F (not -279.67 °F!)
+    fireEvent.change(screen.getByLabelText("Units"), { target: { value: "imperial" } });
+    expect(rowIn(table, "Target temperature")?.[2]?.textContent).toBe("+180 °F");
+
+    // Download YAML button
+    fireEvent.click(screen.getAllByRole("button", { name: "Download YAML" })[0]!);
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(revokeUrl).toHaveBeenCalledWith("blob:yaml");
+  });
+
+  it("compares two versions of the same design and handles missing/errored artifacts", async () => {
+    const d2: Design = {
+      ...designAt(2, "Evolving Kiln"),
+      id: "d2",
+      versions: [
+        { number: 1, build_key: "b1", created_at: when(1) },
+        { number: 2, build_key: "b2", created_at: when(2) },
+      ],
+      latest: {
+        number: 2,
+        build_key: "b2",
+        created_at: when(2),
+        schema_version: 2,
+        document: { schema: 2, name: "Evolving Kiln" },
+        source: "schema: 2\nname: Evolving Kiln\n# v2\n",
+      },
+    };
+    server.routes.set("GET /api/designs", () =>
+      json([{ id: "d2", name: "Evolving Kiln", created_at: when(1), updated_at: when(2) }]),
+    );
+    server.routes.set("GET /api/designs/d2", () => json(d2));
+    server.routes.set("GET /api/designs/d2/versions/1", () =>
+      json({
+        number: 1,
+        build_key: "b1",
+        created_at: when(1),
+        schema_version: 2,
+        document: { schema: 2, name: "Evolving Kiln" },
+        source: "schema: 2\nname: Evolving Kiln\n# v1\n",
+      }),
+    );
+    server.routes.set("GET /api/builds/b1", () => json(build("b1", { status: "failed", error: "v1 failed" })));
+    server.routes.set("GET /api/builds/b2", () => new Response(null, { status: 404 }));
+    server.routes.set("GET /api/simulations/b1", () =>
+      json({ key: "b1", status: "failed", summary: null, error: "no air", created_at: when(1), finished_at: null }),
+    );
+    server.routes.set("GET /api/simulations/b2", () => new Response(null, { status: 404 }));
+    server.routes.set("POST /api/v2/geometry", () => json({ detail: "cannot draw" }, 422));
+
+    await app("/compare");
+    const leftVerSelect = (await screen.findByLabelText("Left version")) as HTMLSelectElement;
+    await waitFor(() => expect(leftVerSelect.disabled).toBe(false));
+    fireEvent.change(leftVerSelect, { target: { value: "1" } });
+
+    expect(await screen.findByText(/Build failed: v1 failed/)).toBeTruthy();
+    expect(await screen.findByText("Build has not been started.")).toBeTruthy();
+    expect(await screen.findByText(/Failed: no air/)).toBeTruthy();
+    expect(await screen.findByText(/Not started/)).toBeTruthy();
+    expect(await screen.findAllByText("2D drawing unavailable.")).toHaveLength(2);
+    expect(screen.getByText("No Engine v2 reports available to compare yet.")).toBeTruthy();
+  });
+
+  it("handles design fetch errors and switching designs via dropdowns", async () => {
+    const d1 = designAt(1, "Design One");
+    server.routes.set("GET /api/designs", () =>
+      json([
+        { id: "d1", name: "Design One", created_at: when(1), updated_at: when(1) },
+        { id: "d2", name: "Design Two", created_at: when(1), updated_at: when(1) },
+      ]),
+    );
+    server.routes.set("GET /api/designs/d1", () => json(d1));
+    server.routes.set("GET /api/designs/d2", () => json({ detail: "Design Two missing" }, 404));
+    server.routes.set("GET /api/builds/b1", () => json(build("b1", { files: ["v2-report.json"] })));
+    server.routes.set("GET /api/builds/b1/v2-report", () => json({ detail: "report missing" }, 500));
+    server.routes.set("GET /api/simulations/b1", () => json({ detail: "sim err" }, 500));
+
+    await app("/compare");
+    expect(await screen.findByText("Design Two missing")).toBeTruthy();
+
+    // Switch Right design to d1 (same design) and verify it renders
+    fireEvent.change(screen.getByLabelText("Right design"), { target: { value: "d1" } });
+    expect(await screen.findByText(/Left report: report missing/)).toBeTruthy();
+    expect(await screen.findAllByText(/sim err/)).toHaveLength(2);
+
+    // Switch Left design back to d2 triggers left error
+    fireEvent.change(screen.getByLabelText("Left design"), { target: { value: "d2" } });
+    expect(await screen.findByText("Design Two missing")).toBeTruthy();
+  });
+
+  it("handles Right version switch, queued/done simulation mismatch, and firing series errors", async () => {
+    const d2: Design = {
+      ...designAt(2, "Versioned Kiln"),
+      id: "d2",
+      versions: [
+        { number: 1, build_key: "b1", created_at: when(1) },
+        { number: 2, build_key: "b2", created_at: when(2) },
+      ],
+    };
+    server.routes.set("GET /api/designs", () =>
+      json([{ id: "d2", name: "Versioned Kiln", created_at: when(1), updated_at: when(2) }]),
+    );
+    server.routes.set("GET /api/designs/d2", () => json(d2));
+    server.routes.set("GET /api/designs/d2/versions/1", () => json({ detail: "v1 missing" }, 404));
+    server.routes.set("GET /api/builds/b1", () => json(build("b1", { status: "queued" })));
+    server.routes.set("GET /api/builds/b2", () => json(build("b2", { files: ["v2-report.json"] })));
+    server.routes.set("GET /api/builds/b2/v2-report", () => json(v2Report));
+    server.routes.set("GET /api/simulations/b1", () =>
+      json({ key: "b1", status: "queued", summary: null, error: null, created_at: when(1), finished_at: null }),
+    );
+    server.routes.set("GET /api/simulations/b2", () =>
+      json({ key: "b2", status: "done", summary: null, error: null, created_at: when(2), finished_at: when(2) }),
+    );
+    server.routes.set("GET /api/simulations/b2/v2/result", () => json({ detail: "res err" }, 500));
+    server.routes.set("GET /api/simulations/b2/v2/series", () => json([]));
+
+    await app("/compare");
+    const rightVerSelect = (await screen.findByLabelText("Right version")) as HTMLSelectElement;
+    await waitFor(() => expect(rightVerSelect.disabled).toBe(false));
+    fireEvent.change(rightVerSelect, { target: { value: "1" } });
+    expect(await screen.findByText(/Queued/)).toBeTruthy();
+    expect(await screen.findByText(/Complete/)).toBeTruthy();
+
+    // Both done with firing error surfaced
+    cleanup();
+    server.routes.set("GET /api/simulations/b1", () =>
+      json({ key: "b1", status: "done", summary: null, error: null, created_at: when(1), finished_at: when(1) }),
+    );
+    server.routes.set("GET /api/simulations/b1/v2/result", () => json({ detail: "left res err" }, 500));
+    server.routes.set("GET /api/simulations/b1/v2/series", () => json([]));
+    await app("/compare");
+    const rightVer2 = (await screen.findByLabelText("Right version")) as HTMLSelectElement;
+    await waitFor(() => expect(rightVer2.disabled).toBe(false));
+    fireEvent.change(rightVer2, {
+      target: { value: "1" },
+    });
+    expect(await screen.findByText(/res err|left res err/)).toBeTruthy();
   });
 });

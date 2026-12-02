@@ -1,0 +1,835 @@
+import type { Build, Design, Library, V2CatalogEntry } from "@kilndesigner/api-client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { EditorView } from "@uiw/react-codemirror";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { V2Report } from "../api";
+import type { V2GeometryPreview } from "../geometryTypes";
+import { UnitsProvider } from "../units";
+
+const server = vi.hoisted(() => {
+  class PageRequest extends Request {
+    constructor(input: RequestInfo | URL, init?: RequestInit) {
+      super(typeof input === "string" ? new URL(input, location.href) : input, init);
+    }
+  }
+  const routes = new Map<string, (request: Request) => Response | Promise<Response>>();
+  const log: string[] = [];
+  const sent: Record<string, unknown> = {};
+  const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const request = new PageRequest(input, init);
+    const route = `${request.method} ${new URL(request.url).pathname}`;
+    log.push(route);
+    if (request.method === "POST") {
+      const text = await request.clone().text();
+      if (text) sent[route] = JSON.parse(text);
+    }
+    const answer = routes.get(route);
+    return answer ? answer(request) : new Response(null, { status: 404, statusText: "Not Found" });
+  });
+  vi.stubGlobal("Request", PageRequest);
+  vi.stubGlobal("fetch", fetch);
+  return { routes, log, sent };
+});
+
+window.scrollTo = () => {};
+
+const noRect = {
+  x: 0,
+  y: 0,
+  width: 0,
+  height: 0,
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  toJSON: () => ({}),
+};
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => noRect as DOMRect;
+
+const json = (data: unknown, status = 200, statusText = "OK") =>
+  new Response(JSON.stringify(data), {
+    status,
+    statusText,
+    headers: { "Content-Type": "application/json" },
+  });
+
+afterEach(() => {
+  cleanup();
+  server.routes.clear();
+  server.log.length = 0;
+  for (const key of Object.keys(server.sent)) delete server.sent[key];
+  vi.restoreAllMocks();
+});
+
+async function app(path: string) {
+  vi.resetModules();
+  const { router } = await import("../router");
+  router.update({ ...router.options, history: createMemoryHistory({ initialEntries: [path] }) });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  render(
+    <UnitsProvider>
+      <QueryClientProvider client={client}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </UnitsProvider>,
+  );
+  await screen.findByRole("main");
+}
+
+function yaml(): EditorView {
+  const view = EditorView.findFromDOM(document.querySelector<HTMLElement>(".cm-editor")!);
+  if (!view) throw new Error("no YAML editor");
+  return view;
+}
+
+const when = (day: number) => `2026-10-0${day}T12:00:00Z`;
+
+function designAt(number: number, name = "Test kiln", id = "d1"): Design {
+  return {
+    id,
+    name,
+    created_at: when(1),
+    updated_at: when(number),
+    versions: Array.from({ length: number }, (_, i) => ({
+      number: i + 1,
+      build_key: `b${i + 1}`,
+      created_at: when(i + 1),
+    })),
+    latest: {
+      number,
+      build_key: `b${number}`,
+      created_at: when(number),
+      schema_version: 2,
+      document: { schema: 2, name, mode: "user" },
+      source: `schema: 2\nname: ${name}\nmode: user\nfiring:\n  target: cone 10\n`,
+    },
+  };
+}
+
+const build = (key: string, over: Partial<Build> = {}): Build => ({
+  key,
+  status: "done",
+  files: [],
+  notes: [],
+  error: null,
+  created_at: when(2),
+  finished_at: when(2),
+  ...over,
+});
+
+const v2Report: V2Report = {
+  id: "test-kiln",
+  name: "Test kiln",
+  mode: "user",
+  statics: {
+    kind: "arch",
+    stands: { cold: true, hot: true },
+    all_stand: true,
+    numbers: {},
+    bands: {},
+    units: {},
+    missing: [],
+    steps: [],
+  },
+  heat: null,
+  missing: [],
+  units: {},
+  steps: [],
+};
+
+const sampleGeometry: V2GeometryPreview = {
+  id: "test-kiln",
+  name: "Test kiln",
+  units: "m",
+  plan_bounds: null,
+  section_bounds: null,
+  chambers: [
+    {
+      name: "chamber",
+      plan: "rectangle",
+      x_min: 0,
+      x_max: 0.9,
+      y_min: -0.45,
+      y_max: 0.45,
+      z_floor: 0,
+      z_top: 0.8,
+      width_m: 0.9,
+      length_m: 0.9,
+      diameter_m: null,
+      sides: null,
+      polygon: [],
+      wall_layers: [{ material: "ifb-k23", role: "hot-face", thickness_m: 0.114 }],
+    },
+  ],
+  roofs: [],
+  fireboxes: [],
+  bag_walls: [],
+  chimneys: [],
+  dimensions: [{ label: "Width", value_m: 0.9, view: "plan" }],
+  missing: [],
+};
+
+const sampleLibrary: Library = {
+  materials: [
+    {
+      id: "ifb-k23",
+      name: "K23 IFB",
+      kind: "insulating-brick",
+      max_service: "1260 °C",
+      density: "480 kg/m³",
+    },
+  ],
+  ingredients: [],
+  alloys: [],
+  burners: [],
+  cones: ["6", "10"],
+  cone_rates: { "10": [1285, 1305] },
+};
+
+const catalogEntries: V2CatalogEntry[] = [
+  {
+    id: "template-wood-fast-fire",
+    name: "Wood fast-fire downdraft (template)",
+    category: "template",
+    fuels: ["wood"],
+    roof_forms: ["arch"],
+    chamber_count: 1,
+    target_cone: "cone 10",
+  },
+  {
+    id: "template-electric-box",
+    name: "Electric box kiln (template)",
+    category: "template",
+    fuels: [],
+    roof_forms: ["flat"],
+    chamber_count: 2,
+    target_cone: null,
+  },
+  {
+    id: "fast-fire",
+    name: "Olsen fast-fire wood kiln",
+    category: "reference",
+    fuels: ["wood"],
+    roof_forms: ["arch"],
+    chamber_count: 1,
+    target_cone: "cone 10",
+  },
+  {
+    id: "studio-gas",
+    name: "Studio gas sprung arch",
+    category: "user",
+    fuels: ["gas"],
+    roof_forms: ["arch"],
+    chamber_count: 1,
+    target_cone: "cone 10",
+  },
+];
+
+function stubDesignD1() {
+  server.routes.set("GET /api/designs/d1", () => json(designAt(2)));
+  server.routes.set("GET /api/builds/b2", () => json(build("b2", { files: ["v2-report.json"] })));
+  server.routes.set("GET /api/builds/b2/v2-report", () => json(v2Report));
+  server.routes.set("GET /api/simulations/b2", () => new Response(null, { status: 404 }));
+  server.routes.set("GET /api/library", () => json(sampleLibrary));
+  server.routes.set("POST /api/v2/geometry", () => json(sampleGeometry));
+}
+
+describe("DesignList workbench", () => {
+  it("filters designs by search, links to compare, and shows empty/error states", async () => {
+    server.routes.set("GET /api/designs", () => json({ detail: "DB offline" }, 503));
+    await app("/");
+    expect(await screen.findByText("DB offline")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/designs", () => json([]));
+    await app("/");
+    expect(await screen.findByText("No designs yet. Start one from a design file (YAML).")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/designs", () =>
+      json([
+        { id: "d1", name: "Olsen Wood", created_at: when(1), updated_at: when(2) },
+        { id: "d2", name: "Gas Crossdraft", created_at: when(1), updated_at: when(3) },
+      ]),
+    );
+    await app("/");
+    const list = await screen.findByRole("list");
+    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(list).getAllByRole("link", { name: "Compare" })[0]!.getAttribute("href")).toBe(
+      "/compare?left=d1",
+    );
+
+    const search = screen.getByLabelText("Filter designs");
+    fireEvent.change(search, { target: { value: "gas" } });
+    expect(within(screen.getByRole("list")).getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Gas Crossdraft" })).toBeTruthy();
+
+    fireEvent.change(search, { target: { value: "nonexistent" } });
+    expect(screen.getByText(/No designs match “nonexistent”\./)).toBeTruthy();
+  });
+
+  it("duplicates a design, handles duplicate error, and confirms/cancels/errors delete", async () => {
+    let designs = [
+      { id: "d1", name: "Test kiln", created_at: when(1), updated_at: when(2) },
+      { id: "d2", name: "Second kiln", created_at: when(1), updated_at: when(3) },
+    ];
+    server.routes.set("GET /api/designs", () => json(designs));
+    server.routes.set("GET /api/designs/d1", () => json(designAt(2)));
+    server.routes.set("GET /api/library", () => json(sampleLibrary));
+    server.routes.set("POST /api/v2/geometry", () => json(sampleGeometry));
+
+    await app("/");
+    await screen.findByRole("link", { name: "Test kiln" });
+
+    // Cancel delete confirmation, then confirm delete failure, then confirm delete success
+    const firstRow = screen.getByRole("link", { name: "Test kiln" }).closest("li")!;
+    fireEvent.click(within(firstRow).getByRole("button", { name: "Delete" }));
+    expect(within(firstRow).getByRole("button", { name: "Confirm delete" })).toBeTruthy();
+    fireEvent.click(within(firstRow).getByRole("button", { name: "Cancel" }));
+    expect(within(firstRow).queryByRole("button", { name: "Confirm delete" })).toBeNull();
+
+    server.routes.set("DELETE /api/designs/d1", () => json({ detail: "Cannot delete" }, 409));
+    fireEvent.click(within(firstRow).getByRole("button", { name: "Delete" }));
+    fireEvent.click(within(firstRow).getByRole("button", { name: "Confirm delete" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Cannot delete");
+
+    server.routes.set("DELETE /api/designs/d1", () => {
+      designs = designs.filter((d) => d.id !== "d1");
+      return new Response(null, { status: 204 });
+    });
+    fireEvent.click(within(firstRow).getByRole("button", { name: "Confirm delete" }));
+    await waitFor(() => expect(screen.queryByRole("link", { name: "Test kiln" })).toBeNull());
+
+    // Duplicate failure
+    server.routes.set("GET /api/designs/d2", () => json({ detail: "Missing source" }, 404));
+    const secondRow = screen.getByRole("link", { name: "Second kiln" }).closest("li")!;
+    fireEvent.click(within(secondRow).getByRole("button", { name: "Duplicate" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Missing source");
+
+    // Duplicate success
+    const copy = designAt(1, "Second kiln (copy)", "d3");
+    server.routes.set("GET /api/designs/d2", () => json(designAt(1, "Second kiln", "d2")));
+    server.routes.set("POST /api/designs", () => json(copy, 201));
+    server.routes.set("GET /api/designs/d3", () => json(copy));
+    server.routes.set("POST /api/builds/b1", () => json(build("b1", { status: "queued" }), 202));
+    server.routes.set("GET /api/builds/b1", () => json(build("b1", { status: "queued" })));
+
+    fireEvent.click(within(secondRow).getByRole("button", { name: "Duplicate" }));
+    expect(await screen.findByRole("heading", { name: "Second kiln (copy)", level: 1 })).toBeTruthy();
+    expect((server.sent["POST /api/designs"] as { source: string }).source).toContain(
+      "name: Second kiln (copy)",
+    );
+    expect(server.log).toContain("POST /api/builds/b1");
+  });
+});
+
+describe("NewDesign workbench", () => {
+  const woodYaml = "schema: 2\nname: Wood fast-fire downdraft (template)\nmode: user\nfiring:\n  target: cone 10\n";
+
+  it("filters catalog by category, query, fuel, loads starter, edits via QuickEditBar & Library, checks live, previews 2D, and saves", async () => {
+    stubDesignD1();
+    server.routes.set("GET /api/v2/catalog", () => json(catalogEntries));
+    server.routes.set("GET /api/v2/catalog/template-wood-fast-fire", () =>
+      json({ ...catalogEntries[0], source: woodYaml }),
+    );
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "wood-fast-fire",
+        name: "Wood fast-fire downdraft (template)",
+        mode: "user",
+        target_cone: "cone 10",
+        chambers: ["chamber"],
+        roofs: ["arch"],
+        fuels: ["wood"],
+        missing: [],
+      }),
+    );
+    server.routes.set("POST /api/designs", () => json(designAt(2), 201));
+    server.routes.set("POST /api/builds/b2", () => json(build("b2", { status: "queued" }), 202));
+    server.routes.set("GET /api/builds/b2", () => json(build("b2", { status: "queued" })));
+
+    await app("/designs/new");
+
+    // Default tab is Templates: template-wood-fast-fire is immediately visible
+    const woodCard = await screen.findByRole("button", {
+      name: /Wood fast-fire downdraft \(template\)/,
+    });
+    expect(woodCard).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Electric box kiln/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Olsen fast-fire wood kiln/ })).toBeNull();
+
+    // Switch tabs: Reference kilns, User examples, All
+    fireEvent.click(screen.getByRole("tab", { name: "Reference kilns" }));
+    expect(screen.getByRole("button", { name: /Olsen fast-fire wood kiln/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "User examples" }));
+    expect(screen.getByRole("button", { name: /Studio gas sprung arch/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "All" }));
+    expect(screen.getByRole("button", { name: /Electric box kiln/ })).toBeTruthy();
+
+    // Filter by fuel and search text (including roof form match and empty match)
+    fireEvent.change(screen.getByLabelText("Filter by fuel"), { target: { value: "wood" } });
+    expect(screen.queryByRole("button", { name: /Studio gas sprung arch/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Filter catalog"), { target: { value: "arch" } });
+    expect(screen.getByRole("button", { name: /Wood fast-fire downdraft/ })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Filter catalog"), { target: { value: "fast-fire" } });
+    expect(screen.getByRole("button", { name: /Olsen fast-fire wood kiln/ })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Filter catalog"), { target: { value: "zzz" } });
+    expect(screen.getByText("No matching starters.")).toBeTruthy();
+
+    // Reset filters and select template
+    fireEvent.change(screen.getByLabelText("Filter catalog"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Filter by fuel"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
+    fireEvent.click(screen.getByRole("button", { name: /Wood fast-fire downdraft/ }));
+
+    await waitFor(() => expect(yaml().state.doc.toString()).toBe(woodYaml));
+    expect(await screen.findByText(/Valid schema 2/)).toBeTruthy();
+    expect(document.querySelector(".live-check-banner")?.textContent).toContain(
+      "1 chamber · 1 roof · 1 fuel · cone 10 · 0 missing",
+    );
+    expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+
+    // QuickEditBar edits & LibraryDrawer insert + close
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "My custom kiln" } });
+    expect(yaml().state.doc.toString()).toContain("name: My custom kiln");
+
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    expect(await screen.findByRole("complementary", { name: "Reference library" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Insert ID" }));
+    expect(yaml().state.doc.toString()).toContain("material: ifb-k23");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("complementary", { name: "Reference library" })).toBeNull();
+
+    // Save and build
+    fireEvent.click(screen.getByRole("button", { name: "Save and build" }));
+    expect(await screen.findByRole("heading", { name: "Test kiln", level: 1 })).toBeTruthy();
+    expect(server.log).toContain("POST /api/builds/b2");
+  });
+
+  it("handles catalog/library/geometry/check/upload/save error states", async () => {
+    server.routes.set("GET /api/v2/catalog", () => json({ detail: "Catalog down" }, 500));
+    server.routes.set("GET /api/library", () => json({ detail: "Library down" }, 500));
+    await app("/designs/new");
+    expect(await screen.findByText("Catalog down")).toBeTruthy();
+
+    // Upload empty file list (no-op) then upload valid file with 422 live check + geometry error + library error
+    fireEvent.change(screen.getByLabelText("Open a design file…"), { target: { files: [] } });
+    expect(screen.queryByRole("button", { name: "Save and build" })).toBeNull();
+
+    server.routes.set("POST /api/v2/check", () =>
+      json({ detail: [{ loc: ["parts", "chamber"], msg: "Missing chamber" }] }, 422),
+    );
+    server.routes.set("POST /api/v2/geometry", () => json({ detail: "Bad geometry" }, 422));
+    server.routes.set("POST /api/designs", () =>
+      json({ detail: [{ loc: ["schema"], msg: "schema: 2 required" }] }, 422),
+    );
+
+    const file = new File(["schema: 2\nname: Broken\n"], "broken.yaml", {
+      type: "application/yaml",
+    });
+    fireEvent.change(screen.getByLabelText("Open a design file…"), { target: { files: [file] } });
+    await waitFor(() => expect(yaml().state.doc.toString()).toBe("schema: 2\nname: Broken\n"));
+
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toContain("Missing chamber"),
+    );
+    expect(await screen.findByText(/2D preview unavailable: Bad geometry/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    expect(await screen.findByText("Library down")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save and build" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("schema schema: 2 required");
+
+    // Non-422 live check error & plural counts & empty source reset
+    server.routes.set("POST /api/v2/check", () => json({ detail: "Check crashed" }, 500));
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nname: Edited\n" },
+      }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toBe("Check crashed"),
+    );
+
+    server.routes.set("POST /api/v2/check", () => Promise.reject("Offline"));
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nname: Edited2\n" },
+      }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toBe("Offline"),
+    );
+
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "two",
+        name: "Two",
+        mode: "user",
+        target_cone: null,
+        chambers: ["c1", "c2"],
+        roofs: ["r1", "r2"],
+        fuels: ["wood", "gas"],
+        missing: [{ path: "x", reason: "y" }],
+      }),
+    );
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nname: Plural\n" },
+      }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toContain(
+        "2 chambers · 2 roofs · 2 fuels · 1 missing",
+      ),
+    );
+
+    // Clearing editor clears live check banner
+    act(() => yaml().dispatch({ changes: { from: 0, to: yaml().state.doc.length, insert: "  " } }));
+    await waitFor(() => expect(document.querySelector(".live-check-banner")).toBeNull());
+
+    // Catalog item fetch failure
+    cleanup();
+    server.routes.set("GET /api/v2/catalog", () => json(catalogEntries));
+    server.routes.set("GET /api/v2/catalog/template-wood-fast-fire", () =>
+      json({ detail: "Starter not found" }, 404),
+    );
+    await app("/designs/new");
+    fireEvent.click(await screen.findByRole("button", { name: /Wood fast-fire downdraft/ }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Starter not found");
+  });
+});
+
+describe("DesignPage workbench", () => {
+  it("downloads YAML & report JSON, shows 2D drawing, edits via QuickEditBar/Library, checks live, restores history, and duplicates/deletes", async () => {
+    stubDesignD1();
+    server.routes.set("GET /api/designs/d1/versions/1", () =>
+      json(designAt(1, "Earlier version").latest),
+    );
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "d1",
+        name: "Test kiln",
+        mode: "user",
+        target_cone: "cone 6",
+        chambers: ["chamber"],
+        roofs: ["arch"],
+        fuels: ["wood"],
+        missing: [],
+      }),
+    );
+
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:dl");
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    await app("/designs/d1");
+    expect(await screen.findByRole("heading", { name: "Test kiln", level: 1 })).toBeTruthy();
+    expect(screen.getByText("Version 2")).toBeTruthy();
+    expect(
+      within(screen.getByRole("main")).getByRole("link", { name: "Compare" }).getAttribute("href"),
+    ).toBe("/compare?left=d1");
+
+    // Live check does NOT run on initial mount before editing
+    expect(server.log).not.toContain("POST /api/v2/check");
+
+    // 2D geometry & report loaded
+    expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Test kiln", level: 3 })).toBeTruthy();
+
+    // Download YAML & report JSON
+    fireEvent.click(screen.getByRole("button", { name: "Download YAML" }));
+    fireEvent.click(screen.getByRole("button", { name: "Download report JSON" }));
+    expect(createUrl).toHaveBeenCalledTimes(2);
+    expect(click).toHaveBeenCalledTimes(2);
+    expect(revokeUrl).toHaveBeenCalledWith("blob:dl");
+
+    // QuickEditBar edit -> triggers unsaved changes & debounced live check
+    fireEvent.change(screen.getByLabelText("Cone"), { target: { value: "6" } });
+    expect(screen.getByText("Version 2 · unsaved changes")).toBeTruthy();
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toContain(
+        "1 chamber · 1 roof · 1 fuel · cone 6 · 0 missing",
+      ),
+    );
+
+    // Library drawer toggle, insert, close
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    expect(await screen.findByRole("complementary", { name: "Reference library" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Insert ID" }));
+    expect(yaml().state.doc.toString()).toContain("material: ifb-k23");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("complementary", { name: "Reference library" })).toBeNull();
+
+    // History placeholder ignored + version 1 restore
+    const history = screen.getByLabelText("Load an earlier version into the editor");
+    fireEvent.change(history, { target: { value: "" } });
+    fireEvent.change(history, { target: { value: "1" } });
+    await waitFor(() => expect(yaml().state.doc.toString()).toContain("name: Earlier version"));
+
+    // Save v3
+    server.routes.set("POST /api/designs/d1/versions", () => json(designAt(3, "Test kiln"), 201));
+    server.routes.set("POST /api/builds/b3", () => json(build("b3", { status: "queued" }), 202));
+    server.routes.set("GET /api/builds/b3", () => json(build("b3", { status: "queued" })));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Version 3")).toBeTruthy();
+    expect(await screen.findByText("Waiting for the worker…")).toBeTruthy();
+
+    // Duplicate from DesignPage
+    const copy = designAt(1, "Test kiln (copy)", "d-copy");
+    server.routes.set("POST /api/designs", () => json(copy, 201));
+    server.routes.set("GET /api/designs/d-copy", () => json(copy));
+    server.routes.set("POST /api/builds/b1", () => json(build("b1", { status: "queued" }), 202));
+    server.routes.set("GET /api/builds/b1", () => json(build("b1", { status: "queued" })));
+    fireEvent.click(screen.getByRole("button", { name: "Duplicate" }));
+    expect(await screen.findByRole("heading", { name: "Test kiln (copy)", level: 1 })).toBeTruthy();
+
+    // Delete cancel then confirm -> navigates to /
+    server.routes.set("DELETE /api/designs/d-copy", () => new Response(null, { status: 204 }));
+    server.routes.set("GET /api/designs", () => json([]));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("button", { name: "Confirm delete" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm delete" }));
+    expect(await screen.findByRole("heading", { name: "Designs" })).toBeTruthy();
+  });
+
+  it("handles design errors, live check errors, restore/library/build/firing edge states", async () => {
+    server.routes.set("GET /api/designs/missing", () => json({ detail: "Not found" }, 404));
+    await app("/designs/missing");
+    expect(await screen.findByText("Not found")).toBeTruthy();
+
+    // Design with symbol-only name to exercise slug fallback, failed build, failed geometry, failed library
+    cleanup();
+    const symDesign = designAt(2, "!!!", "sym-1");
+    server.routes.set("GET /api/designs/sym-1", () => json(symDesign));
+    server.routes.set("GET /api/builds/b2", () =>
+      json(build("b2", { status: "failed", error: "Build exploded" })),
+    );
+    server.routes.set("POST /api/builds/b2", () => json(build("b2", { status: "running" })));
+    server.routes.set("GET /api/library", () => json({ detail: "Library unreachable" }, 500));
+    server.routes.set("POST /api/v2/geometry", () => json({ detail: "Geometry error" }, 422));
+    server.routes.set("GET /api/designs/sym-1/versions/1", () =>
+      json({ detail: "Version deleted" }, 404),
+    );
+    server.routes.set("POST /api/v2/check", () =>
+      json({ detail: [{ loc: ["firing"], msg: "Invalid cone" }] }, 422),
+    );
+
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:sym");
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    await app("/designs/sym-1");
+    expect(await screen.findByRole("heading", { name: "!!!", level: 1 })).toBeTruthy();
+    expect(
+      (screen.getByRole("button", { name: "Download report JSON" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Download YAML" }));
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(revokeUrl).toHaveBeenCalledWith("blob:sym");
+
+    expect(await screen.findByText(/2D drawing unavailable: Geometry error/)).toBeTruthy();
+    expect(await screen.findByText(/The build failed: Build exploded/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Build again" }));
+    expect(await screen.findByText("Analyzing with Engine v2…")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Library" }));
+    expect(await screen.findByText("Library unreachable")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Load an earlier version into the editor"), {
+      target: { value: "1" },
+    });
+    expect((await screen.findByRole("alert")).textContent).toBe("Version deleted");
+
+    // 422 live check, non-422 live check, non-Error rejection, plural valid, and clear on empty
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nbad: true\n" },
+      }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toContain("Invalid cone"),
+    );
+
+    server.routes.set("POST /api/v2/check", () => json({ detail: "Server fail" }, 500));
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nbad: 2\n" },
+      }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toBe("Server fail"),
+    );
+
+    server.routes.set("POST /api/v2/check", () => Promise.reject("Network fail"));
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nbad: 3\n" },
+      }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toBe("Network fail"),
+    );
+
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "p",
+        name: "P",
+        mode: "user",
+        target_cone: null,
+        chambers: ["a", "b"],
+        roofs: ["r1", "r2"],
+        fuels: ["f1", "f2"],
+        missing: [],
+      }),
+    );
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nname: Plural\n" },
+      }),
+    );
+    await waitFor(() =>
+      expect(document.querySelector(".live-check-banner")?.textContent).toContain(
+        "2 chambers · 2 roofs · 2 fuels · 0 missing",
+      ),
+    );
+
+    act(() => yaml().dispatch({ changes: { from: 0, to: yaml().state.doc.length, insert: " " } }));
+    await waitFor(() => expect(document.querySelector(".live-check-banner")).toBeNull());
+
+    // Build unbuilt + simulation states
+    cleanup();
+    server.routes.set("GET /api/designs/d1", () => json(designAt(2)));
+    server.routes.set("GET /api/builds/b2", () => new Response(null, { status: 404 }));
+    await app("/designs/d1");
+    expect(await screen.findByRole("button", { name: "Build" })).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/builds/b2", () => json({ detail: "Build error" }, 500));
+    await app("/designs/d1");
+    expect(await screen.findByText("Build error")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/builds/b2", () => json(build("b2", { status: "done", files: [] })));
+    server.routes.set("GET /api/simulations/b2", () =>
+      json({
+        key: "b2",
+        status: "failed",
+        summary: null,
+        error: "Sim failed",
+        created_at: when(2),
+        finished_at: null,
+      }),
+    );
+    server.routes.set("POST /api/simulations/b2", () =>
+      json({
+        key: "b2",
+        status: "running",
+        summary: null,
+        error: null,
+        created_at: when(2),
+        finished_at: null,
+      }),
+    );
+    await app("/designs/d1");
+    expect(await screen.findByText("This build has no Engine v2 report.")).toBeTruthy();
+    expect(await screen.findByText(/The simulation failed: Sim failed/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Simulate again" }));
+    expect(await screen.findByText("Simulating Engine v2 transient firing…")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/builds/b2", () => json(build("b2", { files: ["v2-report.json"] })));
+    server.routes.set("GET /api/builds/b2/v2-report", () => json({ detail: "No report" }, 500));
+    server.routes.set("GET /api/simulations/b2", () =>
+      json({
+        key: "b2",
+        status: "queued",
+        summary: null,
+        error: null,
+        created_at: when(2),
+        finished_at: null,
+      }),
+    );
+    await app("/designs/d1");
+    expect(await screen.findByText("No report")).toBeTruthy();
+    expect(await screen.findByText("Simulation waiting for worker…")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/builds/b2/v2-report", () => json(v2Report));
+    server.routes.set("GET /api/simulations/b2", () => json({ detail: "Sim error" }, 500));
+    await app("/designs/d1");
+    expect(await screen.findByText("Sim error")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/simulations/b2", () =>
+      json({
+        key: "b2",
+        status: "done",
+        summary: null,
+        error: null,
+        created_at: when(2),
+        finished_at: null,
+      }),
+    );
+    server.routes.set("GET /api/simulations/b2/v2/result", () =>
+      json({ detail: "Result err" }, 500),
+    );
+    server.routes.set("GET /api/simulations/b2/v2/series", () => json([]));
+    await app("/designs/d1");
+    expect(await screen.findByText("Result err")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/simulations/b2/v2/result", () =>
+      json({
+        completed: true,
+        message: "ok",
+        duration_s: 3600,
+        peak_gas_k: 1473.15,
+        peak_setting_k: 1373.15,
+        energy_j: {},
+        events: {},
+        gas_names: ["chamber"],
+        step_count: 1,
+      }),
+    );
+    server.routes.set("GET /api/simulations/b2/v2/series", () =>
+      json({ detail: "Series err" }, 500),
+    );
+    await app("/designs/d1");
+    expect(await screen.findByText("Series err")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/simulations/b2/v2/series", () =>
+      json([
+        {
+          time_s: 0,
+          t_gas_k: 300,
+          t_setting_k: 300,
+          fuel_rate_kg_s: 0.001,
+          air_share: 0.5,
+          lam: 1.2,
+        },
+        {
+          time_s: 3600,
+          t_gas_k: 1473.15,
+          t_setting_k: 1373.15,
+          fuel_rate_kg_s: 0.002,
+          air_share: 0.6,
+          lam: 1.1,
+        },
+      ]),
+    );
+    await app("/designs/d1");
+    expect(await screen.findByRole("heading", { name: "Engine v2 transient firing" })).toBeTruthy();
+  }, 15_000);
+});

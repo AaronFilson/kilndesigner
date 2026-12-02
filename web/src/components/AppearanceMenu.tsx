@@ -11,9 +11,11 @@ import {
   THEMES,
   type Theme,
 } from "../theme";
+import { UNIT_SYSTEMS, type UnitSystem, useUnits } from "../units";
 
 export function AppearanceMenu() {
   const [appearance, setAppearance] = useState<Appearance>(loadAppearance);
+  const { units, setUnits } = useUnits();
   const id = useId();
   const change = (next: Appearance) => {
     setAppearance(next);
@@ -41,6 +43,18 @@ export function AppearanceMenu() {
         onChange={(e) => change({ ...appearance, accent: e.target.value as Accent })}
       >
         {ACCENTS.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <label htmlFor={`${id}-units`}>Units</label>
+      <select
+        id={`${id}-units`}
+        value={units}
+        onChange={(e) => setUnits(e.target.value as UnitSystem)}
+      >
+        {UNIT_SYSTEMS.map(([value, label]) => (
           <option key={value} value={value}>
             {label}
           </option>

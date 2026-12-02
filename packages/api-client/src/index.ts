@@ -16,6 +16,12 @@ export type CheckedDesign = Schemas["CheckedDesign"];
 export type Simulation = Schemas["Simulation"];
 export type V2FiringSummary = Schemas["V2FiringSummary"];
 export type V2FiringPoint = Schemas["V2FiringPoint"];
+export type V2CatalogEntry = Schemas["V2CatalogEntry"];
+export type V2CatalogDetail = Schemas["V2CatalogDetail"];
+export type V2GeometryPreview = Schemas["V2GeometryPreview"];
+export type V2CheckResponse = Schemas["V2CheckResponse"];
+export type V2ExampleSummary = Schemas["V2ExampleSummary"];
+export type V2ExampleDetail = Schemas["V2ExampleDetail"];
 
 export function createClient(baseUrl = "") {
   return createFetchClient<paths>({ baseUrl });

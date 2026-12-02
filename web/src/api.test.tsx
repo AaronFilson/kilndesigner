@@ -7,6 +7,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ApiError,
   checkDesign,
+  downloadTextFile,
+  fetchDesign,
+  fetchV2CatalogItem,
+  fetchV2Geometry,
   fileUrl,
   useBuild,
   useCreateDesign,
@@ -19,8 +23,11 @@ import {
   useStartBuild,
   useStartSimulation,
   useV2BuildReport,
+  useV2BuildReportByKey,
+  useV2Catalog,
   useV2Examples,
   useV2Firing,
+  useV2Geometry,
   useV2Templates,
 } from "./api";
 
@@ -368,5 +375,81 @@ describe("simulations and v2 reports", () => {
     expect(firingIdle.result.current.result.fetchStatus).toBe("idle");
     expect(firingIdle.result.current.series.fetchStatus).toBe("idle");
     expect(server.log).toEqual([]);
+  });
+
+  it("reads unified v2 catalog, geometry preview, build report by key, design copy, and downloads", async () => {
+    const entry = {
+      id: "fast-fire",
+      name: "Olsen fast-fire",
+      category: "reference" as const,
+      fuels: ["wood"],
+      roof_forms: ["arch"],
+      chamber_count: 1,
+      target_cone: "cone 10",
+    };
+    const preview = {
+      id: "fast-fire",
+      name: "Olsen fast-fire",
+      units: "m" as const,
+      plan_bounds: null,
+      section_bounds: null,
+      chambers: [],
+      roofs: [],
+      fireboxes: [],
+      bag_walls: [],
+      chimneys: [],
+      dimensions: [],
+      missing: [],
+    };
+    const report = {
+      id: "fast-fire",
+      name: "Olsen fast-fire",
+      mode: "user",
+      statics: null,
+      heat: null,
+      missing: [],
+      units: {},
+      steps: [],
+    };
+    server.routes.set("GET /api/v2/catalog", () => json([entry]));
+    server.routes.set("GET /api/v2/catalog/fast-fire", () =>
+      json({ ...entry, source: "schema: 2\n" }),
+    );
+    server.routes.set("POST /api/v2/geometry", () => json(preview));
+    server.routes.set("GET /api/builds/b1/v2-report", () => json(report));
+    server.routes.set("GET /api/designs/d1", () => json(design));
+
+    const { wrapper } = setup();
+    const { result } = renderHook(
+      () => ({
+        catalog: useV2Catalog(),
+        geom: useV2Geometry("schema: 2\n"),
+        geomEmpty: useV2Geometry(""),
+        rep: useV2BuildReportByKey("b1"),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.catalog.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.geom.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.rep.isSuccess).toBe(true));
+    expect(result.current.geomEmpty.fetchStatus).toBe("idle");
+    expect(result.current.catalog.data).toEqual([entry]);
+    expect(result.current.geom.data).toEqual(preview);
+    expect(result.current.rep.data).toEqual(report);
+
+    expect(await fetchV2CatalogItem("fast-fire")).toMatchObject({ id: "fast-fire" });
+    expect(await fetchV2Geometry({ source: "schema: 2\n" })).toEqual(preview);
+    expect(await fetchDesign("d1")).toEqual(design);
+
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:test");
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    downloadTextFile("kiln.yaml", "schema: 2\n");
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(revokeUrl).toHaveBeenCalledWith("blob:test");
+    createUrl.mockRestore();
+    revokeUrl.mockRestore();
+    click.mockRestore();
   });
 });
