@@ -8,6 +8,7 @@ from typing import Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from kilndesigner.sheet import Check as V2CheckSheet
 from kilndesigner_api.db import BuildStatus
 
 
@@ -390,11 +391,12 @@ class V2CheckFinding(BaseModel):
 
 
 class V2ChecksResponse(BaseModel):
-    """Principled ADR 0017 engineering check findings for one schema-2 kiln."""
+    """Principled ADR 0017 engineering check findings and ADR 0013 evaluable sheets."""
 
     id: str
     name: str
     findings: list[V2CheckFinding]
+    sheets: list[V2CheckSheet] = Field(default_factory=list)
 
 
 class V2HardwareRequest(V2DesignInput):
@@ -562,3 +564,244 @@ class V2BuilderRenderResponse(BaseModel):
     """Rendered schema: 2 YAML source from a structured builder draft."""
 
     source: str
+
+
+class V2ArchBrickSchedule(BaseModel):
+    """Arch brick taper combination schedule for one vaulted roof."""
+
+    name: str
+    profile: str | None = None
+    span_m: float
+    rise_m: float
+    thickness_m: float
+    inside_radius_m: float
+    central_angle_deg: float
+    skewback_angle_deg: float
+    arch_length_m: float
+    bricks_per_ring: dict[str, int]
+    total_per_ring: int
+    ring_count: int
+    total_bricks: int
+    source_table: str
+
+
+class V2RingBrickSchedule(BaseModel):
+    """Circular wall brick combination schedule for one cylindrical lining."""
+
+    name: str
+    inside_diameter_m: float
+    thickness_m: float
+    counts_per_course: dict[str, int]
+    total_per_course: int
+    courses: int
+    total_bricks: int
+    source_table: str
+
+
+class V2CourseLayout(BaseModel):
+    """Course-by-course masonry layout for one chamber wall, partition, or bag wall."""
+
+    part: str
+    width_or_circumference_m: float
+    height_m: float
+    brick_length_m: float
+    course_height_m: float
+    courses: int
+    bricks_per_course: int
+    bond: str
+    total_bricks: int
+
+
+class V2MortarEstimate(BaseModel):
+    """BNZ refractory mortar estimate for brick masonry."""
+
+    brick_count: int
+    mortar_kg_lo: float
+    mortar_kg_hi: float
+    bags_25kg_lo: int
+    bags_25kg_hi: int
+    reference: str
+
+
+class V2BrickScheduleResponse(BaseModel):
+    """Complete shop-floor masonry brick, arch taper, and mortar schedule."""
+
+    id: str
+    name: str
+    arches: list[V2ArchBrickSchedule]
+    rings: list[V2RingBrickSchedule]
+    courses: list[V2CourseLayout]
+    mortar: V2MortarEstimate
+    notes: list[str]
+
+
+class V2ScheduleSegment(BaseModel):
+    """One firing schedule step (ramp, hold, or controlled cool)."""
+
+    label: str
+    target_temp_c: float
+    rate_c_per_hr: float | None = None
+    duration_hr: float | None = None
+    hold_hr: float = 0.0
+    segment_type: Literal["ramp", "hold", "cool"] = "ramp"
+
+
+class V2SchedulePreset(BaseModel):
+    """Named preset firing schedule definition."""
+
+    id: str
+    name: str
+    segments: list[V2ScheduleSegment]
+
+
+class V2SchedulePoint(BaseModel):
+    """One timestamped point along an evaluated firing curve."""
+
+    time_hr: float
+    temp_c: float
+    segment_index: float
+
+
+class V2FiringSchedule(BaseModel):
+    """Evaluated firing curve, Orton cone equivalence, and controller program."""
+
+    name: str
+    peak_temp_c: float
+    total_duration_hr: float
+    estimated_cone: str | None = None
+    points: list[V2SchedulePoint]
+    controller_program: str
+    notes: list[str]
+
+
+class V2FurnitureLayout(BaseModel):
+    """Kiln shelf/post furniture count, stacking volume, and thermal load."""
+
+    shelves_per_layer: int
+    shelf_layers: int
+    total_shelves: int
+    post_count: int
+    shelf_width_m: float
+    shelf_depth_m: float
+    stacking_volume_m3: float
+    furniture_mass_kg: float
+    ware_mass_kg: float
+    total_thermal_load_kg: float
+    notes: list[str]
+
+
+class V2ScheduleRequest(BaseModel):
+    """Request body for ``POST /api/v2/schedule``."""
+
+    preset: str | None = None
+    name: str | None = None
+    ambient_c: float = 20.0
+    segments: list[V2ScheduleSegment] | None = None
+    source: str | None = None
+    document: dict[str, Any] | None = None
+    shelf_clearance_m: float = Field(default=0.22, gt=0)
+    ware_density_kg_m3: float = Field(default=320.0, ge=0)
+
+    @model_validator(mode="after")
+    def _validate_design_pair(self) -> Self:
+        if self.source is not None and self.document is not None:
+            raise ValueError("send at most one of `source` or `document`, not both")
+        return self
+
+
+class V2ScheduleResponse(BaseModel):
+    """Evaluated firing schedule and optional KilnSpec shelf/furniture layout."""
+
+    schedule: V2FiringSchedule
+    furniture: V2FurnitureLayout | None = None
+
+
+class V2FoundationAnalysis(BaseModel):
+    """Foundation bearing and concrete-slab thermal spalling summary."""
+
+    id: str
+    name: str
+    floor_below: str | None = None
+    is_concrete_slab: bool
+    footprint_m2: float | None = None
+    estimated_dead_load_kg: float | None = None
+    bearing_pressure_kpa: float | None = None
+    underside_temp_c: float | None = None
+    concrete_cp_j_kg_k: float | None = None
+    moisture_pct: float
+    air_gap_recommended: bool
+    spalling_risk: Literal["none", "caution", "high", "not_applicable"]
+    missing: list[V2MissingField]
+    notes: list[str]
+
+
+class V2DoorHeaderItem(BaseModel):
+    """BIA TN 31B / AISC 360-16 lintel analysis for one door opening."""
+
+    name: str
+    host: str | None = None
+    face: str | None = None
+    shape: str | None = None
+    clear_span_m: float | None = None
+    bearing_m: float | None = None
+    effective_span_m: float | None = None
+    wall_thickness_m: float | None = None
+    wall_above_m: float | None = None
+    arching_applies: bool | None = None
+    load_model: Literal["arching_triangle", "full_wall", "unmodelled"]
+    total_load_n: float | None = None
+    max_moment_nm: float | None = None
+    required_sx_in3: float | None = None
+    recommended_section: str | None = None
+    notes: list[str]
+
+
+class V2DoorHeaderAnalysis(BaseModel):
+    """Aggregated door header analysis across door openings in a KilnSpec."""
+
+    id: str
+    name: str
+    doors: list[V2DoorHeaderItem]
+    missing: list[V2MissingField]
+    notes: list[str]
+
+
+class V2HybridFiringAnalysis(BaseModel):
+    """Hybrid electric + combustion firing heat-share and handover analysis."""
+
+    id: str
+    name: str
+    alloy_id: str
+    alloy_name: str
+    endothermic_limit_c: float
+    handover_temp_c: float
+    electric_kw: float | None = None
+    burner_btu_hr: float | None = None
+    burner_kw: float | None = None
+    total_peak_input_kw: float | None = None
+    electric_peak_share: float | None = None
+    late_available_heat_fraction: float | None = None
+    late_burner_delivered_kw: float | None = None
+    late_electric_share: float | None = None
+    target_temp_c: float | None = None
+    fuel_kinds: list[str]
+    missing: list[V2MissingField]
+    notes: list[str]
+
+
+class V2EngineeringRequest(V2DesignInput):
+    """Request body for ``POST /api/v2/engineering``."""
+
+    moisture_pct: float = Field(default=3.0, ge=0.0, le=10.0)
+    handover_temp_c: float = 900.0
+
+
+class V2EngineeringResponse(BaseModel):
+    """Combined foundation, door header, hybrid firing, and evaluable check sheets."""
+
+    id: str
+    name: str
+    foundation: V2FoundationAnalysis
+    door_headers: V2DoorHeaderAnalysis
+    hybrid: V2HybridFiringAnalysis | None = None
+    check_sheets: list[V2CheckSheet]

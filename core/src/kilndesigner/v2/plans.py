@@ -13,7 +13,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from kilndesigner.v2.bom import V2Bom, bom_from_spec
+from kilndesigner.v2.bricks import V2BrickSchedule, bricks_from_spec
 from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
+from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
 from kilndesigner.v2.geometry import GeometryPreview, PlanChamberPreview, geometry_preview_from_spec
 from kilndesigner.v2.hardware import V2HardwareSizing, hardware_from_spec
 from kilndesigner.v2.report import V2Report, design_spec
@@ -577,6 +579,80 @@ def _format_hardware_section(hardware: V2HardwareSizing) -> str:
     return f'<div class="grid">{"".join(cards)}</div>'
 
 
+def _format_bricks_section(bricks: V2BrickSchedule) -> str:
+    parts: list[str] = []
+    if bricks.arches:
+        arch_rows = "".join(
+            "<tr>"
+            f"<td>{_esc(a.name)}</td>"
+            f"<td>{_esc(a.profile or '—')}</td>"
+            f"<td>{a.span_m:.3f} × {a.rise_m:.3f} m</td>"
+            f"<td>{a.skewback_angle_deg:.1f}°</td>"
+            f"<td>{a.ring_count} × {a.total_per_ring} = {a.total_bricks}</td>"
+            f"<td>{_esc(', '.join(f'{k}: {v}' for k, v in a.bricks_per_ring.items()))}</td>"
+            f"<td>{_esc(a.source_table)}</td>"
+            "</tr>"
+            for a in bricks.arches
+        )
+        parts.append(
+            "<h3>Arch Taper &amp; Ring Schedule</h3>"
+            "<table><thead><tr><th>Roof</th><th>Profile</th><th>Span × Rise</th>"
+            "<th>Skewback</th><th>Rings × /Ring = Total</th><th>Per-Ring Taper Shapes</th>"
+            f"<th>Table</th></tr></thead><tbody>{arch_rows}</tbody></table>"
+        )
+    if bricks.rings:
+        ring_rows = "".join(
+            "<tr>"
+            f"<td>{_esc(r.name)}</td>"
+            f"<td>{r.inside_diameter_m:.3f} m</td>"
+            f"<td>{r.thickness_m * 1000.0:.0f} mm</td>"
+            f"<td>{r.courses} × {r.total_per_course} = {r.total_bricks}</td>"
+            f"<td>{_esc(', '.join(f'{k}: {v}' for k, v in r.counts_per_course.items()))}</td>"
+            f"<td>{_esc(r.source_table)}</td>"
+            "</tr>"
+            for r in bricks.rings
+        )
+        parts.append(
+            "<h3>Cylindrical Ring Brick Schedule</h3>"
+            "<table><thead><tr><th>Wall</th><th>ID</th><th>Thickness</th>"
+            "<th>Courses × /Course = Total</th><th>Per-Course Shapes</th>"
+            f"<th>Table</th></tr></thead><tbody>{ring_rows}</tbody></table>"
+        )
+    m = bricks.mortar
+    parts.append(
+        "<p><strong>Refractory Mortar Allowance:</strong> "
+        f"{m.mortar_kg_lo:.1f}–{m.mortar_kg_hi:.1f} kg "
+        f"({m.bags_25kg_lo}–{m.bags_25kg_hi} × 25 kg bags) "
+        f"for {m.brick_count} bricks <em>({_esc(m.reference)})</em>.</p>"
+    )
+    return "".join(parts)
+
+
+def _format_foundation_section(foundation: FoundationAnalysis) -> str:
+    rows = [
+        f"<tr><td>Floor Support</td><td>{_esc(foundation.floor_below or 'unspecified')}</td></tr>",
+        f"<tr><td>Concrete Slab</td><td>{'Yes' if foundation.is_concrete_slab else 'No'}</td></tr>",
+        (
+            f"<tr><td>Bearing Pressure</td><td>{foundation.bearing_pressure_kpa:.2f} kPa</td></tr>"
+            if foundation.bearing_pressure_kpa is not None
+            else ""
+        ),
+        (
+            f"<tr><td>Slab Interface Temp</td><td>{foundation.underside_temp_c:.1f} °C</td></tr>"
+            if foundation.underside_temp_c is not None
+            else ""
+        ),
+        f"<tr><td>Spalling Risk</td><td>{_esc(foundation.spalling_risk)}</td></tr>",
+    ]
+    body = "".join(r for r in rows if r)
+    notes_html = (
+        "<ul>" + "".join(f"<li>{_esc(n)}</li>" for n in foundation.notes) + "</ul>"
+        if foundation.notes
+        else ""
+    )
+    return f"<table><tbody>{body}</tbody></table>{notes_html}"
+
+
 def build_plan_html(
     spec: KilnSpec,
     report: V2Report | None = None,
@@ -584,6 +660,8 @@ def build_plan_html(
     bom: V2Bom | None = None,
     checks: Sequence[V2CheckFinding] | None = None,
     hardware: V2HardwareSizing | None = None,
+    bricks: V2BrickSchedule | None = None,
+    foundation: FoundationAnalysis | None = None,
 ) -> str:
     """Build a standalone, ``@media print``-ready HTML build packet for a ``KilnSpec``."""
     geom = preview if preview is not None else geometry_preview_from_spec(spec)
@@ -592,6 +670,14 @@ def build_plan_html(
     findings = tuple(checks) if checks is not None else checks_from_report(spec, rep, preview=geom)
     hw_data = (
         hardware if hardware is not None else hardware_from_spec(spec, report=rep, preview=geom)
+    )
+    brick_data = (
+        bricks if bricks is not None else bricks_from_spec(spec, preview=geom, bom=bom_data)
+    )
+    found_data = (
+        foundation
+        if foundation is not None
+        else foundation_from_spec(spec, preview=geom, bom=bom_data, report=rep)
     )
 
     svg_markup = build_plan_svg(spec, preview=geom, bom=bom_data)
@@ -796,6 +882,16 @@ def build_plan_html(
   <section>
     <h2>Hardware &amp; Supply Sizing</h2>
     {_format_hardware_section(hw_data)}
+  </section>
+
+  <section>
+    <h2>Arch Taper, Ring Courses &amp; Mortar</h2>
+    {_format_bricks_section(brick_data)}
+  </section>
+
+  <section>
+    <h2>Foundation &amp; Slab Assessment</h2>
+    {_format_foundation_section(found_data)}
   </section>
 
   <section>

@@ -28,21 +28,31 @@ from kilndesigner.design2.follows import link, merged, own_paths
 from kilndesigner.design2.loader import worked_in
 from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
+from kilndesigner.sheet import Check as V2CheckSheet
 from kilndesigner.v2 import (
     BuilderDraft,
     BuilderWallLayer,
     KilnSpec,
     NotModelledError,
+    ScheduleSegment,
     bom_from_spec,
+    bricks_from_spec,
     build_plan_dxf,
     build_plan_html,
     build_plan_svg,
+    check_sheets_from_report,
     checks_from_report,
     design_spec,
+    door_headers_from_spec,
     draft_from_spec,
+    evaluate_schedule,
+    foundation_from_spec,
     from_design,
+    furniture_from_spec,
     geometry_preview_from_spec,
     hardware_from_spec,
+    hybrid_from_spec,
+    preset_schedules,
     v2_build_key,
     yaml_from_draft,
 )
@@ -821,10 +831,12 @@ async def checks_v2(body: schemas.V2DesignInput) -> schemas.V2ChecksResponse:
         spec = read_v2_design(body)
         report = design_spec(spec)
         findings = checks_from_report(spec, report)
+        sheets = [V2CheckSheet.model_validate(s) for s in check_sheets_from_report(spec, report)]
         return schemas.V2ChecksResponse(
             id=spec.id,
             name=spec.name,
             findings=[schemas.V2CheckFinding.model_validate(f.to_dict()) for f in findings],
+            sheets=sheets,
         )
 
     return await anyio.to_thread.run_sync(_run)
@@ -982,3 +994,121 @@ async def builder_render_v2(body: schemas.V2BuilderDraft) -> schemas.V2BuilderRe
     )
     source = await anyio.to_thread.run_sync(yaml_from_draft, draft)
     return schemas.V2BuilderRenderResponse(source=source)
+
+
+@router.post("/v2/bricks")
+async def bricks_v2(body: schemas.V2DesignInput) -> schemas.V2BrickScheduleResponse:
+    """Compute arch/ring brick taper schedules, course layouts, and BNZ mortar estimates."""
+
+    def _run() -> schemas.V2BrickScheduleResponse:
+        spec = read_v2_design(body)
+        sched = bricks_from_spec(spec)
+        return schemas.V2BrickScheduleResponse.model_validate(sched.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.get("/v2/schedules/presets")
+async def list_v2_schedule_presets() -> list[schemas.V2SchedulePreset]:
+    """List standard ceramic firing schedule presets."""
+    presets = preset_schedules()
+    return [
+        schemas.V2SchedulePreset(
+            id=pid,
+            name=pid.replace("_", " ").title(),
+            segments=[schemas.V2ScheduleSegment.model_validate(s.to_dict()) for s in segs],
+        )
+        for pid, segs in presets.items()
+    ]
+
+
+@router.post("/v2/schedule")
+async def schedule_v2(body: schemas.V2ScheduleRequest) -> schemas.V2ScheduleResponse:
+    """Evaluate a custom or preset firing schedule and optional KilnSpec furniture layout."""
+
+    def _run() -> schemas.V2ScheduleResponse:
+        presets = preset_schedules()
+        preset_key = body.preset or "glaze_cone_10_reduction"
+        if body.segments is not None and len(body.segments) > 0:
+            segs = tuple(
+                ScheduleSegment(
+                    label=s.label,
+                    target_temp_c=s.target_temp_c,
+                    rate_c_per_hr=s.rate_c_per_hr,
+                    duration_hr=s.duration_hr,
+                    hold_hr=s.hold_hr,
+                    segment_type=s.segment_type,
+                )
+                for s in body.segments
+            )
+            sched_name = body.name or "Custom Schedule"
+        elif preset_key in presets:
+            segs = presets[preset_key]
+            sched_name = body.name or preset_key.replace("_", " ").title()
+        else:
+            raise InvalidDesignError(
+                [
+                    schemas.Problem(
+                        loc=["preset"], msg=f"unknown firing schedule preset {preset_key!r}"
+                    )
+                ]
+            )
+
+        try:
+            sched = evaluate_schedule(segs, name=sched_name, ambient_c=body.ambient_c)
+            furn_out: schemas.V2FurnitureLayout | None = None
+            if body.source is not None or body.document is not None:
+                spec = read_v2_design(
+                    schemas.V2DesignInput(source=body.source, document=body.document)
+                )
+                furn = furniture_from_spec(
+                    spec,
+                    shelf_clearance_m=body.shelf_clearance_m,
+                    ware_density_kg_m3=body.ware_density_kg_m3,
+                )
+                furn_out = schemas.V2FurnitureLayout.model_validate(furn.to_dict())
+        except ValueError as e:
+            raise InvalidDesignError([schemas.Problem(loc=[], msg=str(e))]) from e
+
+        return schemas.V2ScheduleResponse(
+            schedule=schemas.V2FiringSchedule.model_validate(sched.to_dict()),
+            furniture=furn_out,
+        )
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.post("/v2/engineering")
+async def engineering_v2(body: schemas.V2EngineeringRequest) -> schemas.V2EngineeringResponse:
+    """Compute foundation slab, door header, hybrid firing, and ADR 0013 check sheets."""
+
+    def _run() -> schemas.V2EngineeringResponse:
+        spec = read_v2_design(body)
+        geom = geometry_preview_from_spec(spec)
+        rep = design_spec(spec)
+        found = foundation_from_spec(spec, preview=geom, report=rep, moisture_pct=body.moisture_pct)
+        doors = door_headers_from_spec(spec, preview=geom)
+        hyb = hybrid_from_spec(spec, handover_temp_c=body.handover_temp_c, report=rep)
+        sheets = [
+            V2CheckSheet.model_validate(s)
+            for s in check_sheets_from_report(
+                spec,
+                rep,
+                preview=geom,
+                foundation=found,
+                door_headers=doors,
+                hybrid=hyb,
+            )
+        ]
+        return schemas.V2EngineeringResponse(
+            id=spec.id,
+            name=spec.name,
+            foundation=schemas.V2FoundationAnalysis.model_validate(found.to_dict()),
+            door_headers=schemas.V2DoorHeaderAnalysis.model_validate(doors.to_dict()),
+            hybrid=None
+            if hyb is None
+            else schemas.V2HybridFiringAnalysis.model_validate(hyb.to_dict()),
+            check_sheets=sheets,
+        )
+
+    return await anyio.to_thread.run_sync(_run)

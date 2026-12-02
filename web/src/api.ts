@@ -6,7 +6,9 @@ import {
   type Problem,
   type Schemas,
   type Simulation,
+  type V2ArchBrickSchedule,
   type V2BomResponse,
+  type V2BrickScheduleResponse,
   type V2BuilderDraft,
   type V2BuilderRenderResponse,
   type V2BuilderWallLayer,
@@ -14,15 +16,29 @@ import {
   type V2CatalogEntry,
   type V2CheckFinding,
   type V2CheckResponse,
+  type V2CheckSheet,
   type V2ChecksResponse,
+  type V2CourseLayout,
+  type V2DoorHeaderAnalysis,
+  type V2DoorHeaderItem,
   type V2ElectricSizing,
+  type V2EngineeringResponse,
   type V2ExampleDetail,
   type V2ExampleSummary,
   type V2FiringPoint,
+  type V2FiringSchedule,
   type V2FiringSummary,
+  type V2FoundationAnalysis,
+  type V2FurnitureLayout,
   type V2GasSupplySizing,
   type V2GeometryPreview,
   type V2HardwareResponse,
+  type V2HybridFiringAnalysis,
+  type V2MortarEstimate,
+  type V2RingBrickSchedule,
+  type V2SchedulePreset,
+  type V2ScheduleResponse,
+  type V2ScheduleSegment,
   type V2SteelBandSizing,
   type V2SteelSizing,
 } from "@kilndesigner/api-client";
@@ -262,7 +278,9 @@ export interface V2Report {
 }
 
 export type {
+  V2ArchBrickSchedule,
   V2BomResponse,
+  V2BrickScheduleResponse,
   V2BuilderDraft,
   V2BuilderRenderResponse,
   V2BuilderWallLayer,
@@ -270,15 +288,29 @@ export type {
   V2CatalogEntry,
   V2CheckFinding,
   V2CheckResponse,
+  V2CheckSheet,
   V2ChecksResponse,
+  V2CourseLayout,
+  V2DoorHeaderAnalysis,
+  V2DoorHeaderItem,
   V2ElectricSizing,
+  V2EngineeringResponse,
   V2ExampleDetail,
   V2ExampleSummary,
   V2FiringPoint,
+  V2FiringSchedule,
   V2FiringSummary,
+  V2FoundationAnalysis,
+  V2FurnitureLayout,
   V2GasSupplySizing,
   V2GeometryPreview,
   V2HardwareResponse,
+  V2HybridFiringAnalysis,
+  V2MortarEstimate,
+  V2RingBrickSchedule,
+  V2SchedulePreset,
+  V2ScheduleResponse,
+  V2ScheduleSegment,
   V2SteelBandSizing,
   V2SteelSizing,
 };
@@ -294,6 +326,28 @@ export type V2HardwareRequestInput = V2DesignInput & {
 };
 export type V2DxfRequestInput = V2DesignInput & {
   units?: "metric" | "imperial";
+};
+export type V2ScheduleSegmentInput = {
+  label: string;
+  target_temp_c: number;
+  rate_c_per_hr?: number | null;
+  duration_hr?: number | null;
+  hold_hr?: number;
+  segment_type?: "ramp" | "hold" | "cool";
+};
+export type V2ScheduleRequestInput = {
+  preset?: string | null;
+  name?: string | null;
+  ambient_c?: number;
+  segments?: V2ScheduleSegmentInput[] | null;
+  source?: string | null;
+  document?: Record<string, unknown> | null;
+  shelf_clearance_m?: number;
+  ware_density_kg_m3?: number;
+};
+export type V2EngineeringRequestInput = V2DesignInput & {
+  moisture_pct?: number;
+  handover_temp_c?: number;
 };
 
 /** Fetch a single saved design by ID (used when duplicating or inspecting versions). */
@@ -582,4 +636,75 @@ export async function renderV2BuilderYaml(
 ): Promise<V2BuilderRenderResponse> {
   const { data, error, response } = await api.POST("/api/v2/builder/render", { body: draft });
   return data ?? fail(response, error);
+}
+
+/** Compute arch/ring brick taper schedules, course layouts, and BNZ mortar estimates. */
+export async function fetchV2Bricks(input: V2DesignInput): Promise<V2BrickScheduleResponse> {
+  const { data, error, response } = await api.POST("/api/v2/bricks", { body: input });
+  return data ?? fail(response, error);
+}
+
+/** Live query for arch/ring brick schedules and course layouts from YAML source. */
+export function useV2Bricks(source: string | null | undefined, enabled = true) {
+  const trimmed = source?.trim() ?? "";
+  return useQuery({
+    queryKey: ["v2", "bricks", source],
+    enabled: enabled && trimmed.length > 0,
+    retry: false,
+    queryFn: async (): Promise<V2BrickScheduleResponse> => fetchV2Bricks({ source: source ?? "" }),
+  });
+}
+
+/** Standard ceramic firing schedule presets. */
+export function useV2SchedulePresets() {
+  return useQuery({
+    queryKey: ["v2", "schedules", "presets"],
+    staleTime: Infinity,
+    queryFn: async (): Promise<V2SchedulePreset[]> => {
+      const { data, error, response } = await api.GET("/api/v2/schedules/presets");
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** Evaluate a preset or custom firing schedule and optional KilnSpec furniture layout. */
+export async function evaluateV2Schedule(
+  input: V2ScheduleRequestInput,
+): Promise<V2ScheduleResponse> {
+  const { data, error, response } = await api.POST("/api/v2/schedule", {
+    body: input as unknown as Schemas["V2ScheduleRequest"],
+  });
+  return data ?? fail(response, error);
+}
+
+/** Compute foundation slab, door header, hybrid firing, and ADR 0013 check sheets. */
+export async function fetchV2Engineering(
+  input: V2EngineeringRequestInput,
+): Promise<V2EngineeringResponse> {
+  const { data, error, response } = await api.POST("/api/v2/engineering", {
+    body: input as unknown as Schemas["V2EngineeringRequest"],
+  });
+  return data ?? fail(response, error);
+}
+
+/** Live query for foundation, door header, hybrid firing, and evaluable check sheets. */
+export function useV2Engineering(
+  source: string | null | undefined,
+  options?: { enabled?: boolean; moisturePct?: number; handoverTempC?: number },
+) {
+  const trimmed = source?.trim() ?? "";
+  const enabled = (options?.enabled ?? true) && trimmed.length > 0;
+  const moisturePct = options?.moisturePct ?? 3.0;
+  const handoverTempC = options?.handoverTempC ?? 900.0;
+  return useQuery({
+    queryKey: ["v2", "engineering", source, moisturePct, handoverTempC],
+    enabled,
+    retry: false,
+    queryFn: async (): Promise<V2EngineeringResponse> =>
+      fetchV2Engineering({
+        source: source ?? "",
+        moisture_pct: moisturePct,
+        handover_temp_c: handoverTempC,
+      }),
+  });
 }

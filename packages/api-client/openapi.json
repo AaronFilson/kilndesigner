@@ -1350,6 +1350,156 @@
           }
         }
       }
+    },
+    "/api/v2/bricks": {
+      "post": {
+        "summary": "Bricks V2",
+        "description": "Compute arch/ring brick taper schedules, course layouts, and BNZ mortar estimates.",
+        "operationId": "bricks_v2_api_v2_bricks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2DesignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2BrickScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/schedules/presets": {
+      "get": {
+        "summary": "List V2 Schedule Presets",
+        "description": "List standard ceramic firing schedule presets.",
+        "operationId": "list_v2_schedule_presets_api_v2_schedules_presets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/V2SchedulePreset"
+                  },
+                  "type": "array",
+                  "title": "Response List V2 Schedule Presets Api V2 Schedules Presets Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/schedule": {
+      "post": {
+        "summary": "Schedule V2",
+        "description": "Evaluate a custom or preset firing schedule and optional KilnSpec furniture layout.",
+        "operationId": "schedule_v2_api_v2_schedule_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2ScheduleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/engineering": {
+      "post": {
+        "summary": "Engineering V2",
+        "description": "Compute foundation slab, door header, hybrid firing, and ADR 0013 check sheets.",
+        "operationId": "engineering_v2_api_v2_engineering_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2EngineeringRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2EngineeringResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1494,6 +1644,213 @@
           "failed"
         ],
         "title": "BuildStatus"
+      },
+      "Cell": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "default": ""
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "default": ""
+          },
+          "scale": {
+            "type": "number",
+            "title": "Scale",
+            "default": 1.0
+          },
+          "offset": {
+            "type": "number",
+            "title": "Offset",
+            "default": 0.0
+          },
+          "expr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expr"
+          },
+          "formula": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "meaning"
+        ],
+        "title": "Cell",
+        "description": "One row: an input (no ``expr``) or a formula over the rows above. A fact that isn't a number\nhas ``text`` and no ``value``."
+      },
+      "Check": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/Cell"
+            },
+            "type": "array",
+            "title": "Cells"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            },
+            "type": "array",
+            "title": "Requirements"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "rule_holds": {
+            "type": "boolean",
+            "title": "Rule Holds",
+            "default": true
+          },
+          "rule_level": {
+            "type": "string",
+            "enum": [
+              "warning",
+              "error"
+            ],
+            "title": "Rule Level",
+            "default": "error"
+          },
+          "lever": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Lever"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "warning",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "solve": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solve"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "cells",
+          "requirements",
+          "status"
+        ],
+        "title": "Check",
+        "description": "Why a finding was raised: its sheet, the requirements, and what would change the result."
       },
       "CheckedDesign": {
         "properties": {
@@ -1872,6 +2229,41 @@
         ],
         "title": "InvalidDesign"
       },
+      "Lever": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "lo": {
+            "type": "number",
+            "title": "Lo"
+          },
+          "hi": {
+            "type": "number",
+            "title": "Hi"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "lo",
+          "hi"
+        ],
+        "title": "Lever",
+        "description": "The input the builder controls, and the range (SI) to look for a change of state in."
+      },
       "Library": {
         "properties": {
           "materials": {
@@ -2171,6 +2563,54 @@
         "title": "Problem",
         "description": "One reason a design is not valid, with where it is in the document."
       },
+      "Requirement": {
+        "properties": {
+          "left": {
+            "type": "string",
+            "title": "Left"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "<=",
+              "<",
+              ">=",
+              ">"
+            ],
+            "title": "Op"
+          },
+          "right": {
+            "type": "string",
+            "title": "Right"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "warning",
+              "error"
+            ],
+            "title": "Level"
+          },
+          "holds": {
+            "type": "boolean",
+            "title": "Holds"
+          },
+          "margin": {
+            "type": "string",
+            "title": "Margin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "left",
+          "op",
+          "right",
+          "level",
+          "holds",
+          "margin"
+        ],
+        "title": "Requirement"
+      },
       "SectionBounds2D": {
         "properties": {
           "min_x": {
@@ -2384,6 +2824,94 @@
         ],
         "title": "Simulation",
         "description": "A simulated firing's status. When done, its results are under /simulations/{key}/…"
+      },
+      "V2ArchBrickSchedule": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "span_m": {
+            "type": "number",
+            "title": "Span M"
+          },
+          "rise_m": {
+            "type": "number",
+            "title": "Rise M"
+          },
+          "thickness_m": {
+            "type": "number",
+            "title": "Thickness M"
+          },
+          "inside_radius_m": {
+            "type": "number",
+            "title": "Inside Radius M"
+          },
+          "central_angle_deg": {
+            "type": "number",
+            "title": "Central Angle Deg"
+          },
+          "skewback_angle_deg": {
+            "type": "number",
+            "title": "Skewback Angle Deg"
+          },
+          "arch_length_m": {
+            "type": "number",
+            "title": "Arch Length M"
+          },
+          "bricks_per_ring": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Bricks Per Ring"
+          },
+          "total_per_ring": {
+            "type": "integer",
+            "title": "Total Per Ring"
+          },
+          "ring_count": {
+            "type": "integer",
+            "title": "Ring Count"
+          },
+          "total_bricks": {
+            "type": "integer",
+            "title": "Total Bricks"
+          },
+          "source_table": {
+            "type": "string",
+            "title": "Source Table"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "span_m",
+          "rise_m",
+          "thickness_m",
+          "inside_radius_m",
+          "central_angle_deg",
+          "skewback_angle_deg",
+          "arch_length_m",
+          "bricks_per_ring",
+          "total_per_ring",
+          "ring_count",
+          "total_bricks",
+          "source_table"
+        ],
+        "title": "V2ArchBrickSchedule",
+        "description": "Arch brick taper combination schedule for one vaulted roof."
       },
       "V2BomItem": {
         "properties": {
@@ -2630,6 +3158,61 @@
         ],
         "title": "V2BomResponse",
         "description": "Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and provenance."
+      },
+      "V2BrickScheduleResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "arches": {
+            "items": {
+              "$ref": "#/components/schemas/V2ArchBrickSchedule"
+            },
+            "type": "array",
+            "title": "Arches"
+          },
+          "rings": {
+            "items": {
+              "$ref": "#/components/schemas/V2RingBrickSchedule"
+            },
+            "type": "array",
+            "title": "Rings"
+          },
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/V2CourseLayout"
+            },
+            "type": "array",
+            "title": "Courses"
+          },
+          "mortar": {
+            "$ref": "#/components/schemas/V2MortarEstimate"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "arches",
+          "rings",
+          "courses",
+          "mortar",
+          "notes"
+        ],
+        "title": "V2BrickScheduleResponse",
+        "description": "Complete shop-floor masonry brick, arch taper, and mortar schedule."
       },
       "V2BuilderDraft": {
         "properties": {
@@ -3599,6 +4182,13 @@
             },
             "type": "array",
             "title": "Findings"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array",
+            "title": "Sheets"
           }
         },
         "type": "object",
@@ -3608,7 +4198,61 @@
           "findings"
         ],
         "title": "V2ChecksResponse",
-        "description": "Principled ADR 0017 engineering check findings for one schema-2 kiln."
+        "description": "Principled ADR 0017 engineering check findings and ADR 0013 evaluable sheets."
+      },
+      "V2CourseLayout": {
+        "properties": {
+          "part": {
+            "type": "string",
+            "title": "Part"
+          },
+          "width_or_circumference_m": {
+            "type": "number",
+            "title": "Width Or Circumference M"
+          },
+          "height_m": {
+            "type": "number",
+            "title": "Height M"
+          },
+          "brick_length_m": {
+            "type": "number",
+            "title": "Brick Length M"
+          },
+          "course_height_m": {
+            "type": "number",
+            "title": "Course Height M"
+          },
+          "courses": {
+            "type": "integer",
+            "title": "Courses"
+          },
+          "bricks_per_course": {
+            "type": "integer",
+            "title": "Bricks Per Course"
+          },
+          "bond": {
+            "type": "string",
+            "title": "Bond"
+          },
+          "total_bricks": {
+            "type": "integer",
+            "title": "Total Bricks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part",
+          "width_or_circumference_m",
+          "height_m",
+          "brick_length_m",
+          "course_height_m",
+          "courses",
+          "bricks_per_course",
+          "bond",
+          "total_bricks"
+        ],
+        "title": "V2CourseLayout",
+        "description": "Course-by-course masonry layout for one chamber wall, partition, or bag wall."
       },
       "V2DesignInput": {
         "properties": {
@@ -3686,6 +4330,224 @@
         "type": "object",
         "title": "V2DesignRequest",
         "description": "Request body for ``POST /api/v2/design`` with optional transient firing controls."
+      },
+      "V2DoorHeaderAnalysis": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "doors": {
+            "items": {
+              "$ref": "#/components/schemas/V2DoorHeaderItem"
+            },
+            "type": "array",
+            "title": "Doors"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/V2MissingField"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "doors",
+          "missing",
+          "notes"
+        ],
+        "title": "V2DoorHeaderAnalysis",
+        "description": "Aggregated door header analysis across door openings in a KilnSpec."
+      },
+      "V2DoorHeaderItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "face": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Face"
+          },
+          "shape": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shape"
+          },
+          "clear_span_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clear Span M"
+          },
+          "bearing_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bearing M"
+          },
+          "effective_span_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Span M"
+          },
+          "wall_thickness_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Thickness M"
+          },
+          "wall_above_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Above M"
+          },
+          "arching_applies": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arching Applies"
+          },
+          "load_model": {
+            "type": "string",
+            "enum": [
+              "arching_triangle",
+              "full_wall",
+              "unmodelled"
+            ],
+            "title": "Load Model"
+          },
+          "total_load_n": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Load N"
+          },
+          "max_moment_nm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Moment Nm"
+          },
+          "required_sx_in3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Sx In3"
+          },
+          "recommended_section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Section"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "load_model",
+          "notes"
+        ],
+        "title": "V2DoorHeaderItem",
+        "description": "BIA TN 31B / AISC 360-16 lintel analysis for one door opening."
       },
       "V2DxfRequest": {
         "properties": {
@@ -3813,6 +4675,93 @@
         "title": "V2ElectricSizing",
         "description": "Resistance element wire and NEC 125% branch-circuit sizing for electric kilns."
       },
+      "V2EngineeringRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "moisture_pct": {
+            "type": "number",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Moisture Pct",
+            "default": 3.0
+          },
+          "handover_temp_c": {
+            "type": "number",
+            "title": "Handover Temp C",
+            "default": 900.0
+          }
+        },
+        "type": "object",
+        "title": "V2EngineeringRequest",
+        "description": "Request body for ``POST /api/v2/engineering``."
+      },
+      "V2EngineeringResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "foundation": {
+            "$ref": "#/components/schemas/V2FoundationAnalysis"
+          },
+          "door_headers": {
+            "$ref": "#/components/schemas/V2DoorHeaderAnalysis"
+          },
+          "hybrid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2HybridFiringAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "check_sheets": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array",
+            "title": "Check Sheets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "foundation",
+          "door_headers",
+          "check_sheets"
+        ],
+        "title": "V2EngineeringResponse",
+        "description": "Combined foundation, door header, hybrid firing, and evaluable check sheets."
+      },
       "V2ExampleDetail": {
         "properties": {
           "id": {
@@ -3901,6 +4850,62 @@
         "title": "V2FiringPoint",
         "description": "A v2 firing's state at one output time."
       },
+      "V2FiringSchedule": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "peak_temp_c": {
+            "type": "number",
+            "title": "Peak Temp C"
+          },
+          "total_duration_hr": {
+            "type": "number",
+            "title": "Total Duration Hr"
+          },
+          "estimated_cone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cone"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/V2SchedulePoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "controller_program": {
+            "type": "string",
+            "title": "Controller Program"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "peak_temp_c",
+          "total_duration_hr",
+          "points",
+          "controller_program",
+          "notes"
+        ],
+        "title": "V2FiringSchedule",
+        "description": "Evaluated firing curve, Orton cone equivalence, and controller program."
+      },
       "V2FiringSummary": {
         "properties": {
           "completed": {
@@ -3963,6 +4968,200 @@
         ],
         "title": "V2FiringSummary",
         "description": "The persisted summary of one v2 firing."
+      },
+      "V2FoundationAnalysis": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "floor_below": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Below"
+          },
+          "is_concrete_slab": {
+            "type": "boolean",
+            "title": "Is Concrete Slab"
+          },
+          "footprint_m2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footprint M2"
+          },
+          "estimated_dead_load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Dead Load Kg"
+          },
+          "bearing_pressure_kpa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bearing Pressure Kpa"
+          },
+          "underside_temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Underside Temp C"
+          },
+          "concrete_cp_j_kg_k": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concrete Cp J Kg K"
+          },
+          "moisture_pct": {
+            "type": "number",
+            "title": "Moisture Pct"
+          },
+          "air_gap_recommended": {
+            "type": "boolean",
+            "title": "Air Gap Recommended"
+          },
+          "spalling_risk": {
+            "type": "string",
+            "enum": [
+              "none",
+              "caution",
+              "high",
+              "not_applicable"
+            ],
+            "title": "Spalling Risk"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/V2MissingField"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_concrete_slab",
+          "moisture_pct",
+          "air_gap_recommended",
+          "spalling_risk",
+          "missing",
+          "notes"
+        ],
+        "title": "V2FoundationAnalysis",
+        "description": "Foundation bearing and concrete-slab thermal spalling summary."
+      },
+      "V2FurnitureLayout": {
+        "properties": {
+          "shelves_per_layer": {
+            "type": "integer",
+            "title": "Shelves Per Layer"
+          },
+          "shelf_layers": {
+            "type": "integer",
+            "title": "Shelf Layers"
+          },
+          "total_shelves": {
+            "type": "integer",
+            "title": "Total Shelves"
+          },
+          "post_count": {
+            "type": "integer",
+            "title": "Post Count"
+          },
+          "shelf_width_m": {
+            "type": "number",
+            "title": "Shelf Width M"
+          },
+          "shelf_depth_m": {
+            "type": "number",
+            "title": "Shelf Depth M"
+          },
+          "stacking_volume_m3": {
+            "type": "number",
+            "title": "Stacking Volume M3"
+          },
+          "furniture_mass_kg": {
+            "type": "number",
+            "title": "Furniture Mass Kg"
+          },
+          "ware_mass_kg": {
+            "type": "number",
+            "title": "Ware Mass Kg"
+          },
+          "total_thermal_load_kg": {
+            "type": "number",
+            "title": "Total Thermal Load Kg"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shelves_per_layer",
+          "shelf_layers",
+          "total_shelves",
+          "post_count",
+          "shelf_width_m",
+          "shelf_depth_m",
+          "stacking_volume_m3",
+          "furniture_mass_kg",
+          "ware_mass_kg",
+          "total_thermal_load_kg",
+          "notes"
+        ],
+        "title": "V2FurnitureLayout",
+        "description": "Kiln shelf/post furniture count, stacking volume, and thermal load."
       },
       "V2GasSupplySizing": {
         "properties": {
@@ -4301,6 +5500,168 @@
         "title": "V2HardwareResponse",
         "description": "Aggregated structural steel, electrical, and gas supply sizing for a schema-2 kiln."
       },
+      "V2HybridFiringAnalysis": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "alloy_id": {
+            "type": "string",
+            "title": "Alloy Id"
+          },
+          "alloy_name": {
+            "type": "string",
+            "title": "Alloy Name"
+          },
+          "endothermic_limit_c": {
+            "type": "number",
+            "title": "Endothermic Limit C"
+          },
+          "handover_temp_c": {
+            "type": "number",
+            "title": "Handover Temp C"
+          },
+          "electric_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electric Kw"
+          },
+          "burner_btu_hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burner Btu Hr"
+          },
+          "burner_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burner Kw"
+          },
+          "total_peak_input_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Peak Input Kw"
+          },
+          "electric_peak_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Electric Peak Share"
+          },
+          "late_available_heat_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Available Heat Fraction"
+          },
+          "late_burner_delivered_kw": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Burner Delivered Kw"
+          },
+          "late_electric_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Electric Share"
+          },
+          "target_temp_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Temp C"
+          },
+          "fuel_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fuel Kinds"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/V2MissingField"
+            },
+            "type": "array",
+            "title": "Missing"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "alloy_id",
+          "alloy_name",
+          "endothermic_limit_c",
+          "handover_temp_c",
+          "fuel_kinds",
+          "missing",
+          "notes"
+        ],
+        "title": "V2HybridFiringAnalysis",
+        "description": "Hybrid electric + combustion firing heat-share and handover analysis."
+      },
       "V2MissingField": {
         "properties": {
           "path": {
@@ -4319,6 +5680,310 @@
         ],
         "title": "V2MissingField",
         "description": "A design path whose value is absent or unmodelled."
+      },
+      "V2MortarEstimate": {
+        "properties": {
+          "brick_count": {
+            "type": "integer",
+            "title": "Brick Count"
+          },
+          "mortar_kg_lo": {
+            "type": "number",
+            "title": "Mortar Kg Lo"
+          },
+          "mortar_kg_hi": {
+            "type": "number",
+            "title": "Mortar Kg Hi"
+          },
+          "bags_25kg_lo": {
+            "type": "integer",
+            "title": "Bags 25Kg Lo"
+          },
+          "bags_25kg_hi": {
+            "type": "integer",
+            "title": "Bags 25Kg Hi"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          }
+        },
+        "type": "object",
+        "required": [
+          "brick_count",
+          "mortar_kg_lo",
+          "mortar_kg_hi",
+          "bags_25kg_lo",
+          "bags_25kg_hi",
+          "reference"
+        ],
+        "title": "V2MortarEstimate",
+        "description": "BNZ refractory mortar estimate for brick masonry."
+      },
+      "V2RingBrickSchedule": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "inside_diameter_m": {
+            "type": "number",
+            "title": "Inside Diameter M"
+          },
+          "thickness_m": {
+            "type": "number",
+            "title": "Thickness M"
+          },
+          "counts_per_course": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts Per Course"
+          },
+          "total_per_course": {
+            "type": "integer",
+            "title": "Total Per Course"
+          },
+          "courses": {
+            "type": "integer",
+            "title": "Courses"
+          },
+          "total_bricks": {
+            "type": "integer",
+            "title": "Total Bricks"
+          },
+          "source_table": {
+            "type": "string",
+            "title": "Source Table"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "inside_diameter_m",
+          "thickness_m",
+          "counts_per_course",
+          "total_per_course",
+          "courses",
+          "total_bricks",
+          "source_table"
+        ],
+        "title": "V2RingBrickSchedule",
+        "description": "Circular wall brick combination schedule for one cylindrical lining."
+      },
+      "V2SchedulePoint": {
+        "properties": {
+          "time_hr": {
+            "type": "number",
+            "title": "Time Hr"
+          },
+          "temp_c": {
+            "type": "number",
+            "title": "Temp C"
+          },
+          "segment_index": {
+            "type": "number",
+            "title": "Segment Index"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_hr",
+          "temp_c",
+          "segment_index"
+        ],
+        "title": "V2SchedulePoint",
+        "description": "One timestamped point along an evaluated firing curve."
+      },
+      "V2SchedulePreset": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/V2ScheduleSegment"
+            },
+            "type": "array",
+            "title": "Segments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "segments"
+        ],
+        "title": "V2SchedulePreset",
+        "description": "Named preset firing schedule definition."
+      },
+      "V2ScheduleRequest": {
+        "properties": {
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preset"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "ambient_c": {
+            "type": "number",
+            "title": "Ambient C",
+            "default": 20.0
+          },
+          "segments": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/V2ScheduleSegment"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segments"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "shelf_clearance_m": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Shelf Clearance M",
+            "default": 0.22
+          },
+          "ware_density_kg_m3": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Ware Density Kg M3",
+            "default": 320.0
+          }
+        },
+        "type": "object",
+        "title": "V2ScheduleRequest",
+        "description": "Request body for ``POST /api/v2/schedule``."
+      },
+      "V2ScheduleResponse": {
+        "properties": {
+          "schedule": {
+            "$ref": "#/components/schemas/V2FiringSchedule"
+          },
+          "furniture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2FurnitureLayout"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "schedule"
+        ],
+        "title": "V2ScheduleResponse",
+        "description": "Evaluated firing schedule and optional KilnSpec shelf/furniture layout."
+      },
+      "V2ScheduleSegment": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "target_temp_c": {
+            "type": "number",
+            "title": "Target Temp C"
+          },
+          "rate_c_per_hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate C Per Hr"
+          },
+          "duration_hr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Hr"
+          },
+          "hold_hr": {
+            "type": "number",
+            "title": "Hold Hr",
+            "default": 0.0
+          },
+          "segment_type": {
+            "type": "string",
+            "enum": [
+              "ramp",
+              "hold",
+              "cool"
+            ],
+            "title": "Segment Type",
+            "default": "ramp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "target_temp_c"
+        ],
+        "title": "V2ScheduleSegment",
+        "description": "One firing schedule step (ramp, hold, or controlled cool)."
       },
       "V2SteelBandSizing": {
         "properties": {

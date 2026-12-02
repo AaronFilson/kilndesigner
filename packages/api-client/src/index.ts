@@ -35,6 +35,25 @@ export type V2DxfRequest = Schemas["V2DxfRequest"];
 export type V2BuilderWallLayer = Schemas["V2BuilderWallLayer"];
 export type V2BuilderDraft = Schemas["V2BuilderDraft"];
 export type V2BuilderRenderResponse = Schemas["V2BuilderRenderResponse"];
+export type V2CheckSheet = Schemas["Check"];
+export type V2ArchBrickSchedule = Schemas["V2ArchBrickSchedule"];
+export type V2RingBrickSchedule = Schemas["V2RingBrickSchedule"];
+export type V2CourseLayout = Schemas["V2CourseLayout"];
+export type V2MortarEstimate = Schemas["V2MortarEstimate"];
+export type V2BrickScheduleResponse = Schemas["V2BrickScheduleResponse"];
+export type V2ScheduleSegment = Schemas["V2ScheduleSegment"];
+export type V2SchedulePreset = Schemas["V2SchedulePreset"];
+export type V2SchedulePoint = Schemas["V2SchedulePoint"];
+export type V2FiringSchedule = Schemas["V2FiringSchedule"];
+export type V2FurnitureLayout = Schemas["V2FurnitureLayout"];
+export type V2ScheduleRequest = Schemas["V2ScheduleRequest"];
+export type V2ScheduleResponse = Schemas["V2ScheduleResponse"];
+export type V2FoundationAnalysis = Schemas["V2FoundationAnalysis"];
+export type V2DoorHeaderItem = Schemas["V2DoorHeaderItem"];
+export type V2DoorHeaderAnalysis = Schemas["V2DoorHeaderAnalysis"];
+export type V2HybridFiringAnalysis = Schemas["V2HybridFiringAnalysis"];
+export type V2EngineeringRequest = Schemas["V2EngineeringRequest"];
+export type V2EngineeringResponse = Schemas["V2EngineeringResponse"];
 
 export function createClient(baseUrl = "") {
   return createFetchClient<paths>({ baseUrl });
