@@ -7,16 +7,24 @@ import {
   type Schemas,
   type Simulation,
   type V2BomResponse,
+  type V2BuilderDraft,
+  type V2BuilderRenderResponse,
+  type V2BuilderWallLayer,
   type V2CatalogDetail,
   type V2CatalogEntry,
   type V2CheckFinding,
   type V2CheckResponse,
   type V2ChecksResponse,
+  type V2ElectricSizing,
   type V2ExampleDetail,
   type V2ExampleSummary,
   type V2FiringPoint,
   type V2FiringSummary,
+  type V2GasSupplySizing,
   type V2GeometryPreview,
+  type V2HardwareResponse,
+  type V2SteelBandSizing,
+  type V2SteelSizing,
 } from "@kilndesigner/api-client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -255,21 +263,37 @@ export interface V2Report {
 
 export type {
   V2BomResponse,
+  V2BuilderDraft,
+  V2BuilderRenderResponse,
+  V2BuilderWallLayer,
   V2CatalogDetail,
   V2CatalogEntry,
   V2CheckFinding,
   V2CheckResponse,
   V2ChecksResponse,
+  V2ElectricSizing,
   V2ExampleDetail,
   V2ExampleSummary,
   V2FiringPoint,
   V2FiringSummary,
+  V2GasSupplySizing,
   V2GeometryPreview,
+  V2HardwareResponse,
+  V2SteelBandSizing,
+  V2SteelSizing,
 };
 export type V2DesignInput = { source: string } | { document: Record<string, unknown> };
 export type V2DesignRequestInput = V2DesignInput & {
   run_firing?: boolean;
   firing_limit_s?: number | null;
+};
+export type V2HardwareRequestInput = V2DesignInput & {
+  ambient_temp_f?: number;
+  voltage_v?: number;
+  phases?: 1 | 3;
+};
+export type V2DxfRequestInput = V2DesignInput & {
+  units?: "metric" | "imperial";
 };
 
 /** Fetch a single saved design by ID (used when duplicating or inspecting versions). */
@@ -476,7 +500,10 @@ export function useV2Checks(source: string | null | undefined, enabled = true) {
   });
 }
 
-async function fetchPlanText(path: string, input: V2DesignInput): Promise<string> {
+async function fetchPlanText(
+  path: string,
+  input: V2DesignInput | V2DxfRequestInput,
+): Promise<string> {
   const response = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -497,4 +524,62 @@ export async function fetchV2PlanSvg(input: V2DesignInput): Promise<string> {
 /** Fetch a standalone printable HTML engineering build packet for a schema-2 design. */
 export async function fetchV2PlanHtml(input: V2DesignInput): Promise<string> {
   return fetchPlanText("/api/v2/plan/html", input);
+}
+
+/** Fetch an AutoCAD R12 ASCII DXF blueprint (plan + section) for a schema-2 design. */
+export async function fetchV2PlanDxf(input: V2DxfRequestInput): Promise<string> {
+  return fetchPlanText("/api/v2/plan/dxf", input);
+}
+
+/** Compute structural steel, electrical, and gas supply hardware sizing from KilnSpec. */
+export async function fetchV2Hardware(
+  input: V2HardwareRequestInput,
+): Promise<V2HardwareResponse> {
+  const { data, error, response } = await api.POST("/api/v2/hardware", {
+    body: input as unknown as Schemas["V2HardwareRequest"],
+  });
+  return data ?? fail(response, error);
+}
+
+/** Live query for structural steel, electric, and gas supply sizing from YAML source. */
+export function useV2Hardware(
+  source: string | null | undefined,
+  options?: {
+    enabled?: boolean;
+    ambientTempF?: number;
+    voltageV?: number;
+    phases?: 1 | 3;
+  },
+) {
+  const trimmed = source?.trim() ?? "";
+  const enabled = (options?.enabled ?? true) && trimmed.length > 0;
+  const ambientTempF = options?.ambientTempF ?? 40;
+  const voltageV = options?.voltageV ?? 240;
+  const phases = options?.phases ?? 1;
+  return useQuery({
+    queryKey: ["v2", "hardware", source, ambientTempF, voltageV, phases],
+    enabled,
+    retry: false,
+    queryFn: async (): Promise<V2HardwareResponse> =>
+      fetchV2Hardware({
+        source: source ?? "",
+        ambient_temp_f: ambientTempF,
+        voltage_v: voltageV,
+        phases,
+      }),
+  });
+}
+
+/** Extract a structured visual builder draft from a schema-2 design. */
+export async function extractV2BuilderDraft(input: V2DesignInput): Promise<V2BuilderDraft> {
+  const { data, error, response } = await api.POST("/api/v2/builder/extract", { body: input });
+  return data ?? fail(response, error);
+}
+
+/** Render a structured visual builder draft into schema-2 YAML source. */
+export async function renderV2BuilderYaml(
+  draft: V2BuilderDraft,
+): Promise<V2BuilderRenderResponse> {
+  const { data, error, response } = await api.POST("/api/v2/builder/render", { body: draft });
+  return data ?? fail(response, error);
 }

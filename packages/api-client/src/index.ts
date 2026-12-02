@@ -25,6 +25,16 @@ export type V2ExampleDetail = Schemas["V2ExampleDetail"];
 export type V2BomResponse = Schemas["V2BomResponse"];
 export type V2CheckFinding = Schemas["V2CheckFinding"];
 export type V2ChecksResponse = Schemas["V2ChecksResponse"];
+export type V2HardwareRequest = Schemas["V2HardwareRequest"];
+export type V2HardwareResponse = Schemas["V2HardwareResponse"];
+export type V2SteelBandSizing = Schemas["V2SteelBandSizing"];
+export type V2SteelSizing = Schemas["V2SteelSizing"];
+export type V2ElectricSizing = Schemas["V2ElectricSizing"];
+export type V2GasSupplySizing = Schemas["V2GasSupplySizing"];
+export type V2DxfRequest = Schemas["V2DxfRequest"];
+export type V2BuilderWallLayer = Schemas["V2BuilderWallLayer"];
+export type V2BuilderDraft = Schemas["V2BuilderDraft"];
+export type V2BuilderRenderResponse = Schemas["V2BuilderRenderResponse"];
 
 export function createClient(baseUrl = "") {
   return createFetchClient<paths>({ baseUrl });

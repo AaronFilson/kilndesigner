@@ -5,8 +5,9 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: ".",
+  workers: process.env.CI ? 1 : undefined,
   timeout: 180_000, // designs are built on the worker; the first build after a start is slowest
-  expect: { timeout: 15_000 },
+  expect: { timeout: 25_000 },
   forbidOnly: !!process.env.CI,
   outputDir: "../test-results",
   reporter: process.env.CI

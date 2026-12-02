@@ -395,3 +395,170 @@ class V2ChecksResponse(BaseModel):
     id: str
     name: str
     findings: list[V2CheckFinding]
+
+
+class V2HardwareRequest(V2DesignInput):
+    """Request body for ``POST /api/v2/hardware`` with optional supply assumptions."""
+
+    ambient_temp_f: float = 40.0
+    voltage_v: float = Field(default=240.0, gt=0)
+    phases: Literal[1, 3] = 1
+
+
+class V2SteelBandSizing(BaseModel):
+    """Circular tension band recommendation for round or domed kilns."""
+
+    count: int
+    width_mm: float
+    thickness_mm: float
+    tension_n: float
+    section: str
+
+
+class V2SteelSizing(BaseModel):
+    """Structural steel restraint sizing (buckstays, tie-rods, or circular steel bands)."""
+
+    restraint_kind: str
+    thrust_n_per_m: float
+    buckstay_section: str | None = None
+    buckstay_count: int
+    buckstay_spacing_m: float | None = None
+    tie_rod_diameter_mm: float | None = None
+    tie_rod_nominal: str | None = None
+    tie_rod_tension_n: float
+    tie_rod_count: int
+    bands: V2SteelBandSizing | None = None
+    allowable_stress_mpa: float
+    notes: list[str]
+
+
+class V2ElectricSizing(BaseModel):
+    """Resistance element wire and NEC 125% branch-circuit sizing for electric kilns."""
+
+    power_w: float
+    voltage_v: float
+    phases: int
+    alloy_id: str
+    wire_diameter_mm: float
+    awg: int
+    surface_load_w_cm2: float
+    element_count: int
+    element_resistance_ohm: float
+    wire_length_m: float
+    line_current_a: float
+    required_ampacity_a: float
+    breaker_amps: int
+    supply_awg: str
+    notes: list[str]
+
+
+class V2GasSupplySizing(BaseModel):
+    """Gas burner input and propane cylinder / ASME tank supply sizing."""
+
+    fuel_kind: str
+    burner_model: str | None = None
+    burner_type: str
+    burner_count: int
+    rated_btu_hr_each: float
+    total_btu_hr: float
+    manifold_pressure_psi: float | None = None
+    manifold_pressure_in_wc: float | None = None
+    ambient_temp_f: float
+    cylinder_capacity_btu_hr: float | None = None
+    cylinders_100lb: int | None = None
+    recommended_tank_gallons: int | None = None
+    tank_capacity_btu_hr: float | None = None
+    notes: list[str]
+
+
+class V2HardwareResponse(BaseModel):
+    """Aggregated structural steel, electrical, and gas supply sizing for a schema-2 kiln."""
+
+    id: str
+    name: str
+    firing_kind: str
+    steel: V2SteelSizing | None = None
+    electric: V2ElectricSizing | None = None
+    gas: V2GasSupplySizing | None = None
+    notes: list[str]
+
+
+class V2DxfRequest(V2DesignInput):
+    """Request body for ``POST /api/v2/plan/dxf``."""
+
+    units: Literal["metric", "imperial"] = "metric"
+
+
+class V2BuilderWallLayer(BaseModel):
+    """One lining layer in the structured schema-2 form builder (hot face first)."""
+
+    material: str
+    thickness_m: float = Field(gt=0)
+    role: str | None = None
+    library: str | None = None
+    mix: str | None = None
+
+
+class V2BuilderDraft(BaseModel):
+    """Structured form-builder representation for an ADR 0018 (schema: 2) kiln."""
+
+    id: str = "builder-kiln"
+    name: str = "Untitled Kiln"
+    preset: str = "sprung_arch"
+    shape: Literal["rectangle", "circle", "polygon", "oval", "outline"] = "rectangle"
+    mode: Literal["user", "reference"] = "user"
+    units: Literal["us", "metric"] = "metric"
+    notes: str = ""
+    follows: str | None = None
+    length_m: float | None = 0.9
+    width_m: float | None = 0.7
+    diameter_m: float | None = None
+    sides: int | None = None
+    height_m: float | None = 0.9
+    roof_form: Literal["vault", "dome", "flat", "open"] = "vault"
+    roof_profile: str | None = "circular-segment"
+    roof_spans: Literal["across", "along"] | None = "across"
+    arch_rise_m: float | None = None
+    crown_height_m: float | None = None
+    is_car_kiln: bool = False
+    wall_layers: list[V2BuilderWallLayer] = Field(default_factory=list)
+    crown_layers: list[V2BuilderWallLayer] = Field(default_factory=list)
+    floor_layers: list[V2BuilderWallLayer] = Field(default_factory=list)
+    heating_kind: Literal["gas", "electric", "wood", "oil", "hybrid", "solid", "none"] = "gas"
+    fuel_kind: str | None = "propane"
+    burner_type: str | None = "venturi"
+    burner_model: str | None = None
+    burner_count: int | None = None
+    burner_rating_w: float | None = None
+    burner_pressure_pa: float | None = None
+    element_alloy: str | None = None
+    element_power_w: float | None = None
+    element_voltage_v: float | None = None
+    element_current_a: float | None = None
+    element_breaker_a: float | None = None
+    element_count: int | None = None
+    element_faces: list[str] = Field(default_factory=list)
+    chimney_height_m: float | None = None
+    chimney_width_m: float | None = None
+    chimney_depth_m: float | None = None
+    chimney_diameter_m: float | None = None
+    chimney_shape: Literal["rectangle", "circle"] | None = None
+    flue_width_m: float | None = None
+    flue_height_m: float | None = None
+    flue_area_m2: float | None = None
+    draft_kind: str = "down"
+    target_cone: str | None = "10"
+    target_temp_c: float | None = None
+    target_rate_c_per_hr: int = 60
+    firing_time_hr: float | None = None
+    atmosphere: str | None = "oxidation"
+    restraint_by: str | None = None
+    shell_finish: str | None = None
+    ambient_temp_c: float | None = None
+    elevation_m: float | None = None
+
+
+class V2BuilderRenderResponse(BaseModel):
+    """Rendered schema: 2 YAML source from a structured builder draft."""
+
+    source: str

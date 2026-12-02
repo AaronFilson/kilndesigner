@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from kilndesigner.v2.bom import V2Bom, bom_from_spec
 from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
 from kilndesigner.v2.geometry import GeometryPreview, PlanChamberPreview, geometry_preview_from_spec
+from kilndesigner.v2.hardware import V2HardwareSizing, hardware_from_spec
 from kilndesigner.v2.report import V2Report, design_spec
 from kilndesigner.v2.spec import KilnSpec
 
@@ -485,18 +486,113 @@ def _format_heat_section(report: V2Report) -> str:
     )
 
 
+def _format_hardware_section(hardware: V2HardwareSizing) -> str:
+    cards: list[str] = []
+
+    if hardware.steel is not None:
+        st = hardware.steel
+        rows = [
+            f"<tr><td>Restraint Kind</td><td>{_esc(st.restraint_kind)}</td></tr>",
+            f"<tr><td>Design Thrust</td><td>{st.thrust_n_per_m:.1f} N/m</td></tr>",
+        ]
+        if st.buckstay_section is not None:
+            rows.append(
+                f"<tr><td>Buckstays</td><td>{st.buckstay_count} × {_esc(st.buckstay_section)}"
+                f"{f' @ {st.buckstay_spacing_m:.2f} m' if st.buckstay_spacing_m else ''}</td></tr>"
+            )
+        if st.tie_rod_nominal is not None and st.tie_rod_diameter_mm is not None:
+            rows.append(
+                f"<tr><td>Tie Rods</td><td>{st.tie_rod_count} × {_esc(st.tie_rod_nominal)} "
+                f"({st.tie_rod_diameter_mm:.1f} mm), {st.tie_rod_tension_n:.0f} N</td></tr>"
+            )
+        if st.bands is not None:
+            bd = st.bands
+            rows.append(
+                f"<tr><td>Circular Bands</td><td>{bd.count} × {_esc(bd.section)} "
+                f"({bd.width_mm:.1f} × {bd.thickness_mm:.2f} mm), "
+                f"{bd.tension_n:.0f} N hoop</td></tr>"
+            )
+        cards.append(
+            "<div class='card'><h3>Steel Restraint</h3>"
+            f"<table><tbody>{''.join(rows)}</tbody></table></div>"
+        )
+    else:
+        cards.append(
+            "<div class='card'><h3>Steel Restraint</h3>"
+            "<p class='muted'>No structural steel or circular band restraint required.</p></div>"
+        )
+
+    if hardware.electric is not None:
+        el = hardware.electric
+        el_rows = (
+            f"<tr><td>Power &amp; Supply</td><td>{el.power_w:.0f} W @ "
+            f"{el.voltage_v:.0f} V ({el.phases}-phase)</td></tr>"
+            f"<tr><td>Alloy &amp; Gauge</td><td>{_esc(el.alloy_id)}, "
+            f"{el.awg} AWG ({el.wire_diameter_mm:.2f} mm)</td></tr>"
+            f"<tr><td>Elements</td><td>{el.element_count} × {el.element_resistance_ohm:.2f} Ω "
+            f"({el.surface_load_w_cm2:.2f} W/cm²)</td></tr>"
+            f"<tr><td>NEC 125% Breaker / Wire</td><td>{el.breaker_amps} A breaker, "
+            f"{_esc(el.supply_awg)} Cu</td></tr>"
+        )
+        cards.append(
+            "<div class='card'><h3>Electric Elements &amp; Wiring</h3>"
+            f"<table><tbody>{el_rows}</tbody></table></div>"
+        )
+
+    if hardware.gas is not None:
+        gs = hardware.gas
+        p_txt = (
+            f"{gs.manifold_pressure_psi:.2f} psi ({gs.manifold_pressure_in_wc:.1f} in. w.c.)"
+            if gs.manifold_pressure_psi is not None and gs.manifold_pressure_in_wc is not None
+            else "—"
+        )
+        gas_rows = [
+            f"<tr><td>Burners</td><td>{gs.burner_count} × "
+            f"{_esc(gs.burner_model or gs.burner_type)} "
+            f"({gs.rated_btu_hr_each:,.0f} BTU/hr each)</td></tr>",
+            f"<tr><td>Total Input / Pressure</td><td>{gs.total_btu_hr:,.0f} BTU/hr @ "
+            f"{_esc(p_txt)}</td></tr>",
+        ]
+        if gs.cylinders_100lb is not None:
+            gas_rows.append(
+                f"<tr><td>100 lb Cylinders (@ {gs.ambient_temp_f:g} °F)</td>"
+                f"<td>{gs.cylinders_100lb} cylinder(s)</td></tr>"
+            )
+        if gs.recommended_tank_gallons is not None:
+            gas_rows.append(
+                f"<tr><td>ASME Tank (1/3 full)</td><td>{gs.recommended_tank_gallons} gal</td></tr>"
+            )
+        cards.append(
+            "<div class='card'><h3>Gas Burners &amp; Supply</h3>"
+            f"<table><tbody>{''.join(gas_rows)}</tbody></table></div>"
+        )
+
+    if hardware.electric is None and hardware.gas is None:
+        cards.append(
+            "<div class='card'><h3>Fuel &amp; Utility Supply</h3>"
+            f"<p class='muted'>Firing kind: {_esc(hardware.firing_kind)} "
+            "(no electric or gas utility sizing required).</p></div>"
+        )
+
+    return f'<div class="grid">{"".join(cards)}</div>'
+
+
 def build_plan_html(
     spec: KilnSpec,
     report: V2Report | None = None,
     preview: GeometryPreview | None = None,
     bom: V2Bom | None = None,
     checks: Sequence[V2CheckFinding] | None = None,
+    hardware: V2HardwareSizing | None = None,
 ) -> str:
     """Build a standalone, ``@media print``-ready HTML build packet for a ``KilnSpec``."""
     geom = preview if preview is not None else geometry_preview_from_spec(spec)
     bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
     rep = report if report is not None else design_spec(spec)
     findings = tuple(checks) if checks is not None else checks_from_report(spec, rep, preview=geom)
+    hw_data = (
+        hardware if hardware is not None else hardware_from_spec(spec, report=rep, preview=geom)
+    )
 
     svg_markup = build_plan_svg(spec, preview=geom, bom=bom_data)
 
@@ -695,6 +791,11 @@ def build_plan_html(
   <section>
     <h2>Castable Batch Sheet</h2>
     {castables_html}
+  </section>
+
+  <section>
+    <h2>Hardware &amp; Supply Sizing</h2>
+    {_format_hardware_section(hw_data)}
   </section>
 
   <section>

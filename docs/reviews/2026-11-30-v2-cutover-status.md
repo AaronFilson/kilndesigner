@@ -259,3 +259,35 @@ Completed full vertical-slice Phase E deliverables atop verified `schema: 2` (`d
   - `npm -w web run check`: `0` TypeScript errors (`tsc --noEmit && tsc --noEmit -p e2e`).
   - `npm -w web run coverage`: `6` test files, `81` tests passed (`99.84%` Lines, `99.22%` Stmts, `99.76%` Funcs).
   - `npm -w web run build`: clean Vite build (`199` modules transformed, `281ms`, largest chunk `codemirror` `441.91 kB`, `0` `> 500 kB` chunk warnings).
+
+---
+
+## Phase F Integration Updates (`v2-phase-f-builder-hardware`, Visual Kiln Builder, 3-Step Wizard, Hardware Sizing, DXF Export & BOM Cost Estimator)
+
+Completed end-to-end Phase F deliverables atop `schema: 2` (`design2` + `KilnSpec`), plus E2E CI contention remediation:
+
+### 1. Core Additions (`core/src/kilndesigner/v2/`)
+- **Hardware & Utility Supply Sizing (`v2/hardware.py`):** Added pure-`KilnSpec` `hardware_from_spec` (`V2HardwareSizing`, `SteelSizing`, `SteelBandSizing`, `ElectricSizing`, `GasSupplySizing`) sizing AISC buckstay channels/angles, UNC tie-rods & circular flat-bar bands from `v2` statics thrust; Kanthal resistance wire/surface load and NEC 210.20(A) 125% breaker/conductor sizing from `library.alloys()` + `design_spec`; and venturi/power burner ratings, 100 lb propane cylinders, and 1/3-full ASME tank capacities from `data/gas.yaml` + `v2.heat.burners`.
+- **AutoCAD R12 DXF Blueprint Export (`v2/dxf.py`):** Added pure-Python `build_plan_dxf` emitting `AC1009` ASCII `.dxf` drawings (`HEADER`, `TABLES`, `BLOCKS`, `ENTITIES` plan + cross-section + title block, `EOF`) in `metric` (`mm`) or `imperial` (`in`).
+- **Structured Builder Round-Trip (`v2/builder.py`):** Added `BuilderWallLayer`, `BuilderDraft`, `draft_from_spec`, and `yaml_from_draft` across all 6 kiln presets (`sprung_arch`, `catenary`, `box_electric`, `round_electric`, `dome`, `car_kiln`) and verified across all 85 `examples/design2/*.yaml` specs.
+- **HTML Build Plan Integration (`v2/plans.py`):** Extended `build_plan_html(..., hardware=...)` with a **Hardware & Supply Sizing** section.
+- **CI Shard & Test Coverage:** Added `core/tests/v2/test_v2_hardware_dxf_builder.py` and assigned it uniquely to `v2-statics` in `.github/workflows/ci.yml`.
+
+### 2. API, Client, CLI, MCP, Web UI & E2E Reliability Fix
+- **API & OpenAPI Client (`api/src/kilndesigner_api/{schemas,routes}.py`, `packages/api-client`):** Added `POST /api/v2/hardware`, `POST /api/v2/plan/dxf`, `POST /api/v2/builder/extract`, and `POST /api/v2/builder/render`, passed hardware sizing into `POST /api/v2/plan/html`, regenerated `openapi.json` & `schema.d.ts`, and exported typed schemas/hooks (`web/src/api.ts`).
+- **CI E2E Flakiness Fix (`api/src/kilndesigner_api/routes.py`, `web/e2e/playwright.config.ts`):** Added mtime/size-signature caching (`_list_v2_catalog_cached`) for the 85-file `GET /api/v2/catalog` scan, offloaded synchronous `read_design` / `read_v2_design` calls from FastAPI's async event loop via `anyio.to_thread.run_sync`, set `workers: process.env.CI ? 1 : undefined` on CI runners, and raised Playwright `expect.timeout` to `25_000` ms.
+- **CLI & MCP Parity:** Added `v2-hardware` and `--dxf` / `--units` (`metric` | `imperial`) on `v2-plan` & `v2-geometry` in `cli/src/kilndesigner_cli/main.py`; added `hardware_design2` and `dxf_design2` (`READ_ONLY`) in `mcp-server/src/kilndesigner_mcp/server.py`.
+- **Web UI (`web/src/`):** Added `KilnFormEditor.tsx`, `KilnWizard.tsx` (3-step **Build from scratch** wizard on `/designs/new`), `V2HardwareView.tsx`, `pricing.ts` (`localStorage` `kilndesigner.prices` USD cost estimator + priced CSV export), and DXF download in `V2BomView.tsx`, integrated with `/designs/new`, `/designs/:designId`, and `/reference`.
+
+### 3. Verification Results
+- **Local CI Gate (`scripts/run_local.py gate`):** `5/5 PASS` — `ruff-check` (`0.28s`), `ruff-format` (`0.28s`), `lint-imports` (`0.81s`, `3 kept, 0 broken`), `ci-shards` (`41.16s`), `pyright` (`87.60s`, `0` errors).
+- **CI Shard Script (`scripts/check_ci_shards.py`):** `2139/2139`, `missing=0 extra=0 overlaps=0`.
+- **Python Tests & Sequential Branch Coverage:**
+  - `core/tests/v2/test_v2_hardware_dxf_builder.py` + `test_v2_bom_plans_checks.py` + `test_v2_report.py`: `199 passed` (`257.24s`), **`99%` combined** (`1418` stmts, `3` miss, `528` branches, `8` brpart — `plans.py` `100%`, `builder.py` `99%`, `dxf.py` `99%`, `hardware.py` `99%`).
+  - `api/tests/test_openapi.py` + `api/tests/test_v2_api.py`: `19 passed` (`84.35s`).
+  - `cli/tests/` + `mcp-server/tests/`: `38 passed` (`159.93s`), **`100%` branch+statement coverage** (`740` stmts, `0` miss, `310` branches, `0` brpart across 4 source files).
+  - `examples/design2/` and `docs/kilns/olsen/`: confirmed `100%` untouched (`git diff --name-only main -- examples/design2 docs/kilns/olsen` empty).
+- **Web UI (`npm -w web`):**
+  - `npm -w web run check`: `0` TypeScript errors (`tsc --noEmit && tsc --noEmit -p e2e`).
+  - `npm -w web run coverage`: `7` test files, `96` tests passed (`99.88%` Lines, `99.3%` Stmts, `88.84%` Branch, `99.83%` Funcs).
+  - `npm -w web run build`: clean Vite build (`203` modules transformed, `561ms`, largest chunk `codemirror` `441.91 kB`, `0` `> 500 kB` chunk warnings).

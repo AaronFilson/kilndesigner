@@ -29,16 +29,22 @@ from kilndesigner.design2.loader import worked_in
 from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
 from kilndesigner.v2 import (
+    BuilderDraft,
+    BuilderWallLayer,
     KilnSpec,
     NotModelledError,
     bom_from_spec,
+    build_plan_dxf,
     build_plan_html,
     build_plan_svg,
     checks_from_report,
     design_spec,
+    draft_from_spec,
     from_design,
     geometry_preview_from_spec,
+    hardware_from_spec,
     v2_build_key,
+    yaml_from_draft,
 )
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner_api import db, schemas
@@ -186,7 +192,7 @@ async def library() -> schemas.Library:
 async def check_design(body: schemas.DesignInput) -> schemas.CheckedDesign:
     """Check a design without saving it, and return it as both a document and YAML: the form and
     the YAML tab trade the design through here."""
-    _, _, document, source, _ = read_design(body)
+    _, _, document, source, _ = await anyio.to_thread.run_sync(read_design, body)
     return schemas.CheckedDesign(document=document, source=source)
 
 
@@ -198,7 +204,7 @@ async def list_designs(s: Session) -> list[schemas.DesignSummary]:
 
 @router.post("/designs", status_code=status.HTTP_201_CREATED)
 async def create_design(body: schemas.DesignInput, s: Session) -> schemas.Design:
-    schema_version, name, document, source, key = read_design(body)
+    schema_version, name, document, source, key = await anyio.to_thread.run_sync(read_design, body)
     design = db.Design(name=name)
     s.add(_new_version(design, 1, schema_version, document, source, key))
     await s.commit()
@@ -221,7 +227,7 @@ async def save_version(
     design_id: uuid.UUID, body: schemas.DesignInput, s: Session
 ) -> schemas.Design:
     """Save a new version. Saving the latest version again, unchanged, adds nothing."""
-    schema_version, name, document, source, key = read_design(body)
+    schema_version, name, document, source, key = await anyio.to_thread.run_sync(read_design, body)
     design = await _load(s, design_id)
     latest = design.versions[-1]
     if source == latest.source:
@@ -585,16 +591,30 @@ def _catalog_entry_from_path(
     )
 
 
+@cache
+def _list_v2_catalog_cached(
+    folder_str: str,
+    signature: tuple[tuple[str, int, int], ...],
+) -> tuple[schemas.V2CatalogEntry, ...]:
+    folder = Path(folder_str)
+    raw_cache: dict[Path, Any] = {}
+    out: list[schemas.V2CatalogEntry] = []
+    for name, _, _ in signature:
+        entry = _catalog_entry_from_path(folder / name, folder, raw_cache)
+        if entry is not None:
+            out.append(entry)
+    return tuple(out)
+
+
 def _list_v2_catalog(folder: Path) -> list[schemas.V2CatalogEntry]:
     if not folder.is_dir():
         return []
-    raw_cache: dict[Path, Any] = {}
-    out: list[schemas.V2CatalogEntry] = []
-    for path in sorted(folder.glob("*.yaml")):
-        entry = _catalog_entry_from_path(path, folder, raw_cache)
-        if entry is not None:
-            out.append(entry)
-    return out
+    paths = sorted(folder.glob("*.yaml"))
+    signature = tuple((p.name, st.st_mtime_ns, st.st_size) for p in paths for st in (p.stat(),))
+    return [
+        entry.model_copy(deep=True)
+        for entry in _list_v2_catalog_cached(str(folder.resolve()), signature)
+    ]
 
 
 def _get_v2_catalog_entry(folder: Path, item_id: str) -> schemas.V2CatalogDetail | None:
@@ -737,7 +757,7 @@ async def get_v2_catalog_entry(item_id: str) -> schemas.V2CatalogDetail:
 @router.post("/v2/check")
 async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckResponse:
     """Validate an ADR 0018 (design2) design and return its resolved summary."""
-    spec = read_v2_design(body)
+    spec = await anyio.to_thread.run_sync(read_v2_design, body)
     return schemas.V2CheckResponse(
         id=spec.id,
         name=spec.name,
@@ -753,17 +773,21 @@ async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckRespons
 @router.post("/v2/geometry")
 async def geometry_v2(body: schemas.V2DesignInput) -> schemas.V2GeometryPreview:
     """Validate an ADR 0018 (design2) design and extract its 2D plan and section geometry."""
-    spec = read_v2_design(body)
-    preview = await anyio.to_thread.run_sync(geometry_preview_from_spec, spec)
-    return schemas.V2GeometryPreview.model_validate(preview.to_dict())
+
+    def _run() -> schemas.V2GeometryPreview:
+        spec = read_v2_design(body)
+        preview = geometry_preview_from_spec(spec)
+        return schemas.V2GeometryPreview.model_validate(preview.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
 
 
 @router.post("/v2/design")
 async def design_v2(body: schemas.V2DesignRequest) -> dict[str, Any]:
     """Validate an ADR 0018 (design2) design and run engine v2 statics and heat."""
-    spec = read_v2_design(body)
 
     def _run() -> dict[str, Any]:
+        spec = read_v2_design(body)
         try:
             report = design_spec(
                 spec,
@@ -780,17 +804,21 @@ async def design_v2(body: schemas.V2DesignRequest) -> dict[str, Any]:
 @router.post("/v2/bom")
 async def bom_v2(body: schemas.V2DesignInput) -> schemas.V2BomResponse:
     """Compute a pure-KilnSpec Bill of Materials and castable batch sheet."""
-    spec = read_v2_design(body)
-    bom = await anyio.to_thread.run_sync(bom_from_spec, spec)
-    return schemas.V2BomResponse.model_validate(bom.to_dict())
+
+    def _run() -> schemas.V2BomResponse:
+        spec = read_v2_design(body)
+        bom = bom_from_spec(spec)
+        return schemas.V2BomResponse.model_validate(bom.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
 
 
 @router.post("/v2/checks")
 async def checks_v2(body: schemas.V2DesignInput) -> schemas.V2ChecksResponse:
     """Run principled Engine v2 engineering checks layered atop a verified V2Report."""
-    spec = read_v2_design(body)
 
     def _run() -> schemas.V2ChecksResponse:
+        spec = read_v2_design(body)
         report = design_spec(spec)
         findings = checks_from_report(spec, report)
         return schemas.V2ChecksResponse(
@@ -809,18 +837,148 @@ async def checks_v2(body: schemas.V2DesignInput) -> schemas.V2ChecksResponse:
 )
 async def plan_svg_v2(body: schemas.V2DesignInput) -> Response:
     """Render a self-contained dimensioned SVG blueprint sheet from KilnSpec."""
-    spec = read_v2_design(body)
-    svg = await anyio.to_thread.run_sync(build_plan_svg, spec)
+
+    def _run() -> str:
+        spec = read_v2_design(body)
+        return build_plan_svg(spec)
+
+    svg = await anyio.to_thread.run_sync(_run)
     return Response(content=svg, media_type="image/svg+xml")
 
 
 @router.post("/v2/plan/html", response_class=HTMLResponse)
 async def plan_html_v2(body: schemas.V2DesignInput) -> HTMLResponse:
     """Render a standalone printable HTML engineering build packet from KilnSpec."""
-    spec = read_v2_design(body)
 
     def _run() -> str:
+        spec = read_v2_design(body)
         report = design_spec(spec)
-        return build_plan_html(spec, report=report)
+        hardware = hardware_from_spec(spec, report=report)
+        return build_plan_html(spec, report=report, hardware=hardware)
 
     return HTMLResponse(content=await anyio.to_thread.run_sync(_run))
+
+
+@router.post("/v2/hardware")
+async def hardware_v2(body: schemas.V2HardwareRequest) -> schemas.V2HardwareResponse:
+    """Compute structural steel restraint, electric supply, and gas tank sizing."""
+
+    def _run() -> schemas.V2HardwareResponse:
+        spec = read_v2_design(body)
+        hw = hardware_from_spec(
+            spec,
+            ambient_temp_f=body.ambient_temp_f,
+            voltage_v=body.voltage_v,
+            phases=body.phases,
+        )
+        return schemas.V2HardwareResponse.model_validate(hw.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.post(
+    "/v2/plan/dxf",
+    response_class=Response,
+    responses={200: {"content": {"application/dxf": {}}}},
+)
+async def plan_dxf_v2(body: schemas.V2DxfRequest) -> Response:
+    """Render a pure-Python AutoCAD R12 ASCII DXF blueprint from KilnSpec."""
+
+    def _run() -> tuple[str, str]:
+        spec = read_v2_design(body)
+        return spec.id, build_plan_dxf(spec, units=body.units)
+
+    spec_id, dxf = await anyio.to_thread.run_sync(_run)
+    return Response(
+        content=dxf,
+        media_type="application/dxf",
+        headers={"Content-Disposition": f'attachment; filename="{spec_id}-blueprint.dxf"'},
+    )
+
+
+@router.post("/v2/builder/extract")
+async def builder_extract_v2(body: schemas.V2DesignInput) -> schemas.V2BuilderDraft:
+    """Extract a structured form-builder draft from a schema-2 YAML/JSON design."""
+
+    def _run() -> schemas.V2BuilderDraft:
+        spec = read_v2_design(body)
+        draft = draft_from_spec(spec)
+        return schemas.V2BuilderDraft.model_validate(draft.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+def _to_builder_layers(layers: list[schemas.V2BuilderWallLayer]) -> tuple[BuilderWallLayer, ...]:
+    return tuple(
+        BuilderWallLayer(
+            material=la.material,
+            thickness_m=la.thickness_m,
+            role=la.role,
+            library=la.library,
+            mix=la.mix,
+        )
+        for la in layers
+    )
+
+
+@router.post("/v2/builder/render")
+async def builder_render_v2(body: schemas.V2BuilderDraft) -> schemas.V2BuilderRenderResponse:
+    """Render a structured form-builder draft into valid schema-2 YAML source."""
+    draft = BuilderDraft(
+        id=body.id,
+        name=body.name,
+        preset=body.preset,
+        shape=body.shape,
+        mode=body.mode,
+        units=body.units,
+        notes=body.notes,
+        follows=body.follows,
+        length_m=body.length_m,
+        width_m=body.width_m,
+        diameter_m=body.diameter_m,
+        sides=body.sides,
+        height_m=body.height_m,
+        roof_form=body.roof_form,
+        roof_profile=body.roof_profile,
+        roof_spans=body.roof_spans,
+        arch_rise_m=body.arch_rise_m,
+        crown_height_m=body.crown_height_m,
+        is_car_kiln=body.is_car_kiln,
+        wall_layers=_to_builder_layers(body.wall_layers),
+        crown_layers=_to_builder_layers(body.crown_layers),
+        floor_layers=_to_builder_layers(body.floor_layers),
+        heating_kind=body.heating_kind,
+        fuel_kind=body.fuel_kind,
+        burner_type=body.burner_type,
+        burner_model=body.burner_model,
+        burner_count=body.burner_count,
+        burner_rating_w=body.burner_rating_w,
+        burner_pressure_pa=body.burner_pressure_pa,
+        element_alloy=body.element_alloy,
+        element_power_w=body.element_power_w,
+        element_voltage_v=body.element_voltage_v,
+        element_current_a=body.element_current_a,
+        element_breaker_a=body.element_breaker_a,
+        element_count=body.element_count,
+        element_faces=tuple(body.element_faces),
+        chimney_height_m=body.chimney_height_m,
+        chimney_width_m=body.chimney_width_m,
+        chimney_depth_m=body.chimney_depth_m,
+        chimney_diameter_m=body.chimney_diameter_m,
+        chimney_shape=body.chimney_shape,
+        flue_width_m=body.flue_width_m,
+        flue_height_m=body.flue_height_m,
+        flue_area_m2=body.flue_area_m2,
+        draft_kind=body.draft_kind,
+        target_cone=body.target_cone,
+        target_temp_c=body.target_temp_c,
+        target_rate_c_per_hr=body.target_rate_c_per_hr,
+        firing_time_hr=body.firing_time_hr,
+        atmosphere=body.atmosphere,
+        restraint_by=body.restraint_by,
+        shell_finish=body.shell_finish,
+        ambient_temp_c=body.ambient_temp_c,
+        elevation_m=body.elevation_m,
+    )
+    source = await anyio.to_thread.run_sync(yaml_from_draft, draft)
+    return schemas.V2BuilderRenderResponse(source=source)

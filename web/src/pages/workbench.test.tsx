@@ -505,6 +505,111 @@ describe("NewDesign workbench", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Wood fast-fire downdraft/ }));
     expect((await screen.findByRole("alert")).textContent).toBe("Starter not found");
   });
+
+  it("builds from scratch via KilnWizard and toggles between YAML and Visual Form on /designs/new", async () => {
+    server.routes.set("GET /api/v2/catalog", () => json(catalogEntries));
+    server.routes.set("GET /api/library", () => json(sampleLibrary));
+    server.routes.set("POST /api/v2/geometry", () => json(sampleGeometry));
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "wizard-kiln",
+        name: "Wizard Kiln",
+        mode: "user",
+        target_cone: "10",
+        chambers: ["chamber"],
+        roofs: ["roof"],
+        fuels: ["propane"],
+        missing: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/builder/render", () =>
+      json({ source: "schema: 2\nname: Wizard Kiln\nmode: user\n" }),
+    );
+    server.routes.set("POST /api/v2/builder/extract", () =>
+      json({
+        id: "wizard-kiln",
+        name: "Wizard Kiln",
+        preset: "sprung_arch",
+        shape: "rectangle",
+        mode: "user",
+        units: "metric",
+        notes: "",
+        follows: null,
+        length_m: 0.9,
+        width_m: 0.7,
+        diameter_m: null,
+        sides: null,
+        height_m: 0.9,
+        roof_form: "vault",
+        roof_profile: "circular-segment",
+        roof_spans: "across",
+        arch_rise_m: 0.14,
+        crown_height_m: null,
+        is_car_kiln: false,
+        wall_layers: [],
+        crown_layers: [],
+        floor_layers: [],
+        heating_kind: "gas",
+        fuel_kind: "propane",
+        burner_type: "venturi",
+        burner_model: null,
+        burner_count: 2,
+        burner_rating_w: null,
+        burner_pressure_pa: null,
+        element_alloy: null,
+        element_power_w: null,
+        element_voltage_v: null,
+        element_current_a: null,
+        element_breaker_a: null,
+        element_count: null,
+        element_faces: [],
+        chimney_height_m: 3.0,
+        chimney_width_m: 0.23,
+        chimney_depth_m: 0.23,
+        chimney_diameter_m: null,
+        chimney_shape: "rectangle",
+        flue_width_m: 0.2,
+        flue_height_m: 0.2,
+        flue_area_m2: null,
+        draft_kind: "down",
+        target_cone: "10",
+        target_temp_c: null,
+        target_rate_c_per_hr: 60,
+        firing_time_hr: null,
+        atmosphere: "reduction",
+        restraint_by: "steel-frame",
+        shell_finish: null,
+        ambient_temp_c: null,
+        elevation_m: null,
+      }),
+    );
+
+    await app("/designs/new");
+    expect(screen.getByRole("tab", { name: "Templates" }).getAttribute("aria-selected")).toBe("true");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Build from scratch" }));
+    expect(document.querySelector(".wizard")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Design name"), { target: { value: "Wizard Kiln" } });
+    fireEvent.click(screen.getByRole("button", { name: "Next: Dimensions & Lining" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next: Firing & Generate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate & Open in Editor" }));
+
+    await waitFor(() => expect(yaml().state.doc.toString()).toContain("name: Wizard Kiln"));
+
+    // Toggle to Visual Form and back to YAML
+    fireEvent.click(screen.getByRole("tab", { name: "Visual Form" }));
+    expect(await screen.findByLabelText("Kiln name")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Kiln name"), { target: { value: "Wizard Kiln v2" } });
+    server.routes.set("POST /api/v2/builder/render", () =>
+      json({ source: "schema: 2\nname: Wizard Kiln v2\nmode: user\n" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Apply to YAML" }));
+    await waitFor(() => expect(server.sent["POST /api/v2/builder/render"]).toBeDefined());
+
+    fireEvent.click(screen.getByRole("tab", { name: "YAML" }));
+    expect(yaml().state.doc.toString()).toContain("name: Wizard Kiln v2");
+  });
 });
 
 describe("DesignPage workbench", () => {
@@ -950,5 +1055,141 @@ describe("DesignPage workbench", () => {
     expect(screen.getByText("Enter design YAML to run engineering checks.")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "BOM & Build Plan" }));
     expect(screen.getByText("Enter design YAML to compute Bill of Materials.")).toBeTruthy();
+  });
+
+  it("toggles Visual Form editor and displays Hardware & Supply tab with assumptions on DesignPage", async () => {
+    stubDesignD1();
+    server.routes.set("POST /api/v2/builder/extract", () =>
+      json({
+        id: "d1",
+        name: "Test kiln",
+        preset: "sprung_arch",
+        shape: "rectangle",
+        mode: "user",
+        units: "metric",
+        notes: "",
+        follows: null,
+        length_m: 0.9,
+        width_m: 0.7,
+        diameter_m: null,
+        sides: null,
+        height_m: 0.9,
+        roof_form: "vault",
+        roof_profile: "circular-segment",
+        roof_spans: "across",
+        arch_rise_m: 0.14,
+        crown_height_m: null,
+        is_car_kiln: false,
+        wall_layers: [],
+        crown_layers: [],
+        floor_layers: [],
+        heating_kind: "gas",
+        fuel_kind: "propane",
+        burner_type: "venturi",
+        burner_model: null,
+        burner_count: 2,
+        burner_rating_w: null,
+        burner_pressure_pa: null,
+        element_alloy: null,
+        element_power_w: null,
+        element_voltage_v: null,
+        element_current_a: null,
+        element_breaker_a: null,
+        element_count: null,
+        element_faces: [],
+        chimney_height_m: 3.0,
+        chimney_width_m: 0.23,
+        chimney_depth_m: 0.23,
+        chimney_diameter_m: null,
+        chimney_shape: "rectangle",
+        flue_width_m: 0.2,
+        flue_height_m: 0.2,
+        flue_area_m2: null,
+        draft_kind: "down",
+        target_cone: "10",
+        target_temp_c: null,
+        target_rate_c_per_hr: 60,
+        firing_time_hr: null,
+        atmosphere: "oxidation",
+        restraint_by: "steel-frame",
+        shell_finish: null,
+        ambient_temp_c: null,
+        elevation_m: null,
+      }),
+    );
+    server.routes.set("POST /api/v2/builder/render", () =>
+      json({ source: "schema: 2\nname: Visual Updated Kiln\nmode: user\n" }),
+    );
+    server.routes.set("POST /api/v2/hardware", () =>
+      json({
+        id: "d1",
+        name: "Test kiln",
+        firing_kind: "gas",
+        steel: {
+          restraint_kind: "buckstay_frame",
+          thrust_n_per_m: 1200,
+          buckstay_section: "C4×5.4",
+          buckstay_count: 4,
+          buckstay_spacing_m: 0.9,
+          tie_rod_diameter_mm: 12.7,
+          tie_rod_nominal: "1/2 in UNC",
+          tie_rod_tension_n: 1080,
+          tie_rod_count: 2,
+          bands: null,
+          allowable_stress_mpa: 82.7,
+          notes: [],
+        },
+        electric: null,
+        gas: null,
+        notes: [],
+      }),
+    );
+
+    await app("/designs/d1");
+    await screen.findByRole("heading", { name: "Test kiln", level: 1 });
+    expect(document.querySelector(".toolbar > .muted")?.textContent).toBe("Version 2");
+
+    // Switch to Hardware & Supply tab
+    fireEvent.click(screen.getByRole("tab", { name: "Hardware & Supply" }));
+    expect(await screen.findByRole("heading", { name: "Test kiln — Hardware & Supply" })).toBeTruthy();
+    expect(screen.getByText("C4×5.4")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Ambient temp (°F)"), { target: { value: "25" } });
+    fireEvent.change(screen.getByLabelText("Supply voltage (V)"), { target: { value: "208" } });
+    fireEvent.change(screen.getByLabelText("Phases"), { target: { value: "3" } });
+    await waitFor(() =>
+      expect(server.sent["POST /api/v2/hardware"]).toMatchObject({
+        ambient_temp_f: 25,
+        voltage_v: 208,
+        phases: 3,
+      }),
+    );
+
+    // Switch to Visual Form and apply edits
+    fireEvent.click(screen.getByRole("tab", { name: "Visual Form" }));
+    const kilnNameInput = (await screen.findByLabelText("Kiln name")) as HTMLInputElement;
+    fireEvent.change(kilnNameInput, { target: { value: "Visual Updated Kiln" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply to YAML" }));
+    await waitFor(() =>
+      expect(document.querySelector(".toolbar > .muted")?.textContent).toBe(
+        "Version 2 · unsaved changes",
+      ),
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "YAML" }));
+    expect(yaml().state.doc.toString()).toContain("Visual Updated Kiln");
+
+    // Empty source hardware fallback & error state
+    act(() => yaml().dispatch({ changes: { from: 0, to: yaml().state.doc.length, insert: "  " } }));
+    expect(
+      screen.getByText("Enter design YAML to size hardware and utility supply."),
+    ).toBeTruthy();
+
+    server.routes.set("POST /api/v2/hardware", () => json({ detail: "Hardware error" }, 500));
+    act(() =>
+      yaml().dispatch({
+        changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nname: Bad\n" },
+      }),
+    );
+    expect((await screen.findByRole("alert")).textContent).toBe("Hardware error");
   });
 });

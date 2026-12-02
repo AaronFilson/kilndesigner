@@ -538,6 +538,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/hardware": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hardware V2
+         * @description Compute structural steel restraint, electric supply, and gas tank sizing.
+         */
+        post: operations["hardware_v2_api_v2_hardware_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/plan/dxf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Dxf V2
+         * @description Render a pure-Python AutoCAD R12 ASCII DXF blueprint from KilnSpec.
+         */
+        post: operations["plan_dxf_v2_api_v2_plan_dxf_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/builder/extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Builder Extract V2
+         * @description Extract a structured form-builder draft from a schema-2 YAML/JSON design.
+         */
+        post: operations["builder_extract_v2_api_v2_builder_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/builder/render": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Builder Render V2
+         * @description Render a structured form-builder draft into valid schema-2 YAML source.
+         */
+        post: operations["builder_render_v2_api_v2_builder_render_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -982,6 +1062,212 @@ export interface components {
             missing: components["schemas"]["V2MissingField"][];
         };
         /**
+         * V2BuilderDraft
+         * @description Structured form-builder representation for an ADR 0018 (schema: 2) kiln.
+         */
+        V2BuilderDraft: {
+            /**
+             * Id
+             * @default builder-kiln
+             */
+            id: string;
+            /**
+             * Name
+             * @default Untitled Kiln
+             */
+            name: string;
+            /**
+             * Preset
+             * @default sprung_arch
+             */
+            preset: string;
+            /**
+             * Shape
+             * @default rectangle
+             * @enum {string}
+             */
+            shape: "rectangle" | "circle" | "polygon" | "oval" | "outline";
+            /**
+             * Mode
+             * @default user
+             * @enum {string}
+             */
+            mode: "user" | "reference";
+            /**
+             * Units
+             * @default metric
+             * @enum {string}
+             */
+            units: "us" | "metric";
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Follows */
+            follows?: string | null;
+            /**
+             * Length M
+             * @default 0.9
+             */
+            length_m: number | null;
+            /**
+             * Width M
+             * @default 0.7
+             */
+            width_m: number | null;
+            /** Diameter M */
+            diameter_m?: number | null;
+            /** Sides */
+            sides?: number | null;
+            /**
+             * Height M
+             * @default 0.9
+             */
+            height_m: number | null;
+            /**
+             * Roof Form
+             * @default vault
+             * @enum {string}
+             */
+            roof_form: "vault" | "dome" | "flat" | "open";
+            /**
+             * Roof Profile
+             * @default circular-segment
+             */
+            roof_profile: string | null;
+            /**
+             * Roof Spans
+             * @default across
+             */
+            roof_spans: ("across" | "along") | null;
+            /** Arch Rise M */
+            arch_rise_m?: number | null;
+            /** Crown Height M */
+            crown_height_m?: number | null;
+            /**
+             * Is Car Kiln
+             * @default false
+             */
+            is_car_kiln: boolean;
+            /** Wall Layers */
+            wall_layers?: components["schemas"]["V2BuilderWallLayer"][];
+            /** Crown Layers */
+            crown_layers?: components["schemas"]["V2BuilderWallLayer"][];
+            /** Floor Layers */
+            floor_layers?: components["schemas"]["V2BuilderWallLayer"][];
+            /**
+             * Heating Kind
+             * @default gas
+             * @enum {string}
+             */
+            heating_kind: "gas" | "electric" | "wood" | "oil" | "hybrid" | "solid" | "none";
+            /**
+             * Fuel Kind
+             * @default propane
+             */
+            fuel_kind: string | null;
+            /**
+             * Burner Type
+             * @default venturi
+             */
+            burner_type: string | null;
+            /** Burner Model */
+            burner_model?: string | null;
+            /** Burner Count */
+            burner_count?: number | null;
+            /** Burner Rating W */
+            burner_rating_w?: number | null;
+            /** Burner Pressure Pa */
+            burner_pressure_pa?: number | null;
+            /** Element Alloy */
+            element_alloy?: string | null;
+            /** Element Power W */
+            element_power_w?: number | null;
+            /** Element Voltage V */
+            element_voltage_v?: number | null;
+            /** Element Current A */
+            element_current_a?: number | null;
+            /** Element Breaker A */
+            element_breaker_a?: number | null;
+            /** Element Count */
+            element_count?: number | null;
+            /** Element Faces */
+            element_faces?: string[];
+            /** Chimney Height M */
+            chimney_height_m?: number | null;
+            /** Chimney Width M */
+            chimney_width_m?: number | null;
+            /** Chimney Depth M */
+            chimney_depth_m?: number | null;
+            /** Chimney Diameter M */
+            chimney_diameter_m?: number | null;
+            /** Chimney Shape */
+            chimney_shape?: ("rectangle" | "circle") | null;
+            /** Flue Width M */
+            flue_width_m?: number | null;
+            /** Flue Height M */
+            flue_height_m?: number | null;
+            /** Flue Area M2 */
+            flue_area_m2?: number | null;
+            /**
+             * Draft Kind
+             * @default down
+             */
+            draft_kind: string;
+            /**
+             * Target Cone
+             * @default 10
+             */
+            target_cone: string | null;
+            /** Target Temp C */
+            target_temp_c?: number | null;
+            /**
+             * Target Rate C Per Hr
+             * @default 60
+             */
+            target_rate_c_per_hr: number;
+            /** Firing Time Hr */
+            firing_time_hr?: number | null;
+            /**
+             * Atmosphere
+             * @default oxidation
+             */
+            atmosphere: string | null;
+            /** Restraint By */
+            restraint_by?: string | null;
+            /** Shell Finish */
+            shell_finish?: string | null;
+            /** Ambient Temp C */
+            ambient_temp_c?: number | null;
+            /** Elevation M */
+            elevation_m?: number | null;
+        };
+        /**
+         * V2BuilderRenderResponse
+         * @description Rendered schema: 2 YAML source from a structured builder draft.
+         */
+        V2BuilderRenderResponse: {
+            /** Source */
+            source: string;
+        };
+        /**
+         * V2BuilderWallLayer
+         * @description One lining layer in the structured schema-2 form builder (hot face first).
+         */
+        V2BuilderWallLayer: {
+            /** Material */
+            material: string;
+            /** Thickness M */
+            thickness_m: number;
+            /** Role */
+            role?: string | null;
+            /** Library */
+            library?: string | null;
+            /** Mix */
+            mix?: string | null;
+        };
+        /**
          * V2CastableItem
          * @description Castable batch requirement for one placed refractory castable layer.
          */
@@ -1148,6 +1434,60 @@ export interface components {
             firing_limit_s?: number | null;
         };
         /**
+         * V2DxfRequest
+         * @description Request body for ``POST /api/v2/plan/dxf``.
+         */
+        V2DxfRequest: {
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Units
+             * @default metric
+             * @enum {string}
+             */
+            units: "metric" | "imperial";
+        };
+        /**
+         * V2ElectricSizing
+         * @description Resistance element wire and NEC 125% branch-circuit sizing for electric kilns.
+         */
+        V2ElectricSizing: {
+            /** Power W */
+            power_w: number;
+            /** Voltage V */
+            voltage_v: number;
+            /** Phases */
+            phases: number;
+            /** Alloy Id */
+            alloy_id: string;
+            /** Wire Diameter Mm */
+            wire_diameter_mm: number;
+            /** Awg */
+            awg: number;
+            /** Surface Load W Cm2 */
+            surface_load_w_cm2: number;
+            /** Element Count */
+            element_count: number;
+            /** Element Resistance Ohm */
+            element_resistance_ohm: number;
+            /** Wire Length M */
+            wire_length_m: number;
+            /** Line Current A */
+            line_current_a: number;
+            /** Required Ampacity A */
+            required_ampacity_a: number;
+            /** Breaker Amps */
+            breaker_amps: number;
+            /** Supply Awg */
+            supply_awg: string;
+            /** Notes */
+            notes: string[];
+        };
+        /**
          * V2ExampleDetail
          * @description A reference kiln example in ``examples/design2/`` with its YAML source.
          */
@@ -1216,6 +1556,40 @@ export interface components {
             step_count: number;
         };
         /**
+         * V2GasSupplySizing
+         * @description Gas burner input and propane cylinder / ASME tank supply sizing.
+         */
+        V2GasSupplySizing: {
+            /** Fuel Kind */
+            fuel_kind: string;
+            /** Burner Model */
+            burner_model?: string | null;
+            /** Burner Type */
+            burner_type: string;
+            /** Burner Count */
+            burner_count: number;
+            /** Rated Btu Hr Each */
+            rated_btu_hr_each: number;
+            /** Total Btu Hr */
+            total_btu_hr: number;
+            /** Manifold Pressure Psi */
+            manifold_pressure_psi?: number | null;
+            /** Manifold Pressure In Wc */
+            manifold_pressure_in_wc?: number | null;
+            /** Ambient Temp F */
+            ambient_temp_f: number;
+            /** Cylinder Capacity Btu Hr */
+            cylinder_capacity_btu_hr?: number | null;
+            /** Cylinders 100Lb */
+            cylinders_100lb?: number | null;
+            /** Recommended Tank Gallons */
+            recommended_tank_gallons?: number | null;
+            /** Tank Capacity Btu Hr */
+            tank_capacity_btu_hr?: number | null;
+            /** Notes */
+            notes: string[];
+        };
+        /**
          * V2GeometryPreview
          * @description Pure-KilnSpec 2D plan (x-y) and cross-section (x-z) preview in SI meters.
          */
@@ -1248,6 +1622,51 @@ export interface components {
             missing: components["schemas"]["V2MissingField"][];
         };
         /**
+         * V2HardwareRequest
+         * @description Request body for ``POST /api/v2/hardware`` with optional supply assumptions.
+         */
+        V2HardwareRequest: {
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Ambient Temp F
+             * @default 40
+             */
+            ambient_temp_f: number;
+            /**
+             * Voltage V
+             * @default 240
+             */
+            voltage_v: number;
+            /**
+             * Phases
+             * @default 1
+             * @enum {integer}
+             */
+            phases: 1 | 3;
+        };
+        /**
+         * V2HardwareResponse
+         * @description Aggregated structural steel, electrical, and gas supply sizing for a schema-2 kiln.
+         */
+        V2HardwareResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Firing Kind */
+            firing_kind: string;
+            steel?: components["schemas"]["V2SteelSizing"] | null;
+            electric?: components["schemas"]["V2ElectricSizing"] | null;
+            gas?: components["schemas"]["V2GasSupplySizing"] | null;
+            /** Notes */
+            notes: string[];
+        };
+        /**
          * V2MissingField
          * @description A design path whose value is absent or unmodelled.
          */
@@ -1256,6 +1675,51 @@ export interface components {
             path: string;
             /** Reason */
             reason: string;
+        };
+        /**
+         * V2SteelBandSizing
+         * @description Circular tension band recommendation for round or domed kilns.
+         */
+        V2SteelBandSizing: {
+            /** Count */
+            count: number;
+            /** Width Mm */
+            width_mm: number;
+            /** Thickness Mm */
+            thickness_mm: number;
+            /** Tension N */
+            tension_n: number;
+            /** Section */
+            section: string;
+        };
+        /**
+         * V2SteelSizing
+         * @description Structural steel restraint sizing (buckstays, tie-rods, or circular steel bands).
+         */
+        V2SteelSizing: {
+            /** Restraint Kind */
+            restraint_kind: string;
+            /** Thrust N Per M */
+            thrust_n_per_m: number;
+            /** Buckstay Section */
+            buckstay_section?: string | null;
+            /** Buckstay Count */
+            buckstay_count: number;
+            /** Buckstay Spacing M */
+            buckstay_spacing_m?: number | null;
+            /** Tie Rod Diameter Mm */
+            tie_rod_diameter_mm?: number | null;
+            /** Tie Rod Nominal */
+            tie_rod_nominal?: string | null;
+            /** Tie Rod Tension N */
+            tie_rod_tension_n: number;
+            /** Tie Rod Count */
+            tie_rod_count: number;
+            bands?: components["schemas"]["V2SteelBandSizing"] | null;
+            /** Allowable Stress Mpa */
+            allowable_stress_mpa: number;
+            /** Notes */
+            notes: string[];
         };
         /** Version */
         Version: {
@@ -2283,6 +2747,138 @@ export interface operations {
                 };
                 content: {
                     "text/html": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    hardware_v2_api_v2_hardware_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2HardwareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2HardwareResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    plan_dxf_v2_api_v2_plan_dxf_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DxfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/dxf": unknown;
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    builder_extract_v2_api_v2_builder_extract_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2DesignInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2BuilderDraft"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    builder_render_v2_api_v2_builder_render_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2BuilderDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2BuilderRenderResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
                 };
             };
         };

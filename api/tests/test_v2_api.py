@@ -926,6 +926,26 @@ firing:
     assert (await v2_client.get("/api/v2/catalog/fast-fire")).status_code == 404
 
 
+async def test_v2_catalog_caches_and_refreshes_on_change(
+    v2_client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    d2 = tmp_path / "cached" / "design2"
+    d2.mkdir(parents=True)
+    (d2 / "a.yaml").write_text("schema: 2\nname: First Kiln\nmode: user\n", encoding="utf-8")
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "cached"))
+
+    first = await v2_client.get("/api/v2/catalog")
+    second = await v2_client.get("/api/v2/catalog")
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.json() == second.json()
+
+    (d2 / "b.yaml").write_text("schema: 2\nname: Second Kiln\nmode: user\n", encoding="utf-8")
+    updated = await v2_client.get("/api/v2/catalog")
+    assert updated.status_code == 200
+    assert [item["id"] for item in updated.json()] == ["a", "b"]
+
+
 async def test_v2_geometry_returns_preview_and_rejects_invalid(
     v2_client: httpx.AsyncClient,
 ) -> None:
@@ -987,5 +1007,41 @@ async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) ->
     assert "<svg" in html_resp.text
 
     for ep in ("/api/v2/bom", "/api/v2/checks", "/api/v2/plan/svg", "/api/v2/plan/html"):
+        bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
+        assert bad.status_code == 422, ep
+
+
+async def test_v2_hardware_dxf_and_builder_endpoints(v2_client: httpx.AsyncClient) -> None:
+    fast_src = FAST_FIRE.read_text(encoding="utf-8")
+
+    hw_resp = await v2_client.post("/api/v2/hardware", json={"source": fast_src})
+    assert hw_resp.status_code == 200, hw_resp.text
+    hw = schemas.V2HardwareResponse.model_validate(hw_resp.json())
+    assert hw.id == "fast-fire"
+    assert hw.steel is not None
+
+    dxf_resp = await v2_client.post(
+        "/api/v2/plan/dxf",
+        json={"source": fast_src, "units": "imperial"},
+    )
+    assert dxf_resp.status_code == 200, dxf_resp.text
+    assert dxf_resp.headers["content-type"].startswith("application/dxf")
+    assert "AC1009" in dxf_resp.text
+    assert "EOF" in dxf_resp.text
+
+    extract_resp = await v2_client.post("/api/v2/builder/extract", json={"source": fast_src})
+    assert extract_resp.status_code == 200, extract_resp.text
+    draft = schemas.V2BuilderDraft.model_validate(extract_resp.json())
+    assert draft.wall_layers
+
+    render_resp = await v2_client.post("/api/v2/builder/render", json=draft.model_dump())
+    assert render_resp.status_code == 200, render_resp.text
+    rendered = schemas.V2BuilderRenderResponse.model_validate(render_resp.json())
+    assert "schema: 2" in rendered.source
+
+    check_roundtrip = await v2_client.post("/api/v2/check", json={"source": rendered.source})
+    assert check_roundtrip.status_code == 200, check_roundtrip.text
+
+    for ep in ("/api/v2/hardware", "/api/v2/plan/dxf", "/api/v2/builder/extract"):
         bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
         assert bad.status_code == 422, ep

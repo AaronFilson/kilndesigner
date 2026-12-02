@@ -15,7 +15,6 @@ import yaml
 from pydantic import ValidationError
 
 from kilndesigner.design2 import Design as Design2
-from kilndesigner.design2 import load as load_design2
 from kilndesigner.design2.follows import link, merged
 from kilndesigner.results import write_v2_firing
 from kilndesigner.units import UnitError, parse_quantity, si
@@ -23,15 +22,18 @@ from kilndesigner.v2 import (
     KilnSpec,
     V2Bom,
     V2CheckFinding,
+    V2HardwareSizing,
     V2Report,
     bom_from_spec,
+    build_plan_dxf,
     build_plan_html,
     build_plan_svg,
     checks_from_report,
     design_spec,
     design_spec_with_firing,
-    from_design,
     geometry_preview_from_spec,
+    hardware_from_spec,
+    load_spec,
 )
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 
@@ -82,8 +84,7 @@ def _firing_limit_seconds(design: Path, firing_limit: str | None) -> float | Non
 
 def _load_v2(path: Path) -> KilnSpec:
     try:
-        design = load_design2(path)
-        return from_design(design)
+        return load_spec(path)
     except (yaml.YAMLError, ValidationError, ValueError) as e:
         typer.echo(f"{path}: the design is not valid\n{e}", err=True)
         raise typer.Exit(code=2) from e
@@ -474,6 +475,13 @@ def v2_geometry(
     svg: Annotated[
         Path | None, typer.Option("--svg", help="Write the dimensioned 2D blueprint SVG to PATH")
     ] = None,
+    dxf: Annotated[
+        Path | None, typer.Option("--dxf", help="Write the AutoCAD R12 DXF blueprint to PATH")
+    ] = None,
+    units: Annotated[
+        Literal["metric", "imperial"],
+        typer.Option("--units", help="Units for DXF output (metric or imperial)"),
+    ] = "metric",
 ) -> None:
     """Extract 2D plan and cross-section geometry preview from an ADR 0018 design."""
     spec = _load_v2(design)
@@ -481,6 +489,9 @@ def v2_geometry(
     if svg is not None:
         svg.parent.mkdir(parents=True, exist_ok=True)
         svg.write_text(build_plan_svg(spec, preview=preview), encoding="utf-8")
+    if dxf is not None:
+        dxf.parent.mkdir(parents=True, exist_ok=True)
+        dxf.write_text(build_plan_dxf(spec, units=units, preview=preview), encoding="utf-8")
     if as_json:
         typer.echo(json.dumps(preview.to_dict(), indent=2))
         return
@@ -518,6 +529,8 @@ def v2_geometry(
     typer.echo("\n".join(lines))
     if svg is not None:
         typer.echo(f"Wrote {svg}")
+    if dxf is not None:
+        typer.echo(f"Wrote {dxf}")
 
 
 def _format_bom_summary(bom: V2Bom) -> str:
@@ -580,8 +593,15 @@ def v2_plan(
     svg: Annotated[
         Path | None, typer.Option("--svg", help="Write dimensioned SVG blueprint to PATH")
     ] = None,
+    dxf: Annotated[
+        Path | None, typer.Option("--dxf", help="Write AutoCAD R12 DXF blueprint to PATH")
+    ] = None,
+    units: Annotated[
+        Literal["metric", "imperial"],
+        typer.Option("--units", help="Units for DXF output (metric or imperial)"),
+    ] = "metric",
 ) -> None:
-    """Generate printable HTML build sheets and/or SVG blueprints for an ADR 0018 design."""
+    """Generate printable HTML build sheets, SVG blueprints, and/or DXF drawings."""
     spec = _load_v2(design)
     preview = geometry_preview_from_spec(spec)
     bom = bom_from_spec(spec, preview=preview)
@@ -589,26 +609,156 @@ def v2_plan(
         svg.parent.mkdir(parents=True, exist_ok=True)
         svg.write_text(build_plan_svg(spec, preview=preview, bom=bom), encoding="utf-8")
         typer.echo(f"Wrote {svg}")
+    if dxf is not None:
+        dxf.parent.mkdir(parents=True, exist_ok=True)
+        dxf.write_text(build_plan_dxf(spec, units=units, preview=preview), encoding="utf-8")
+        typer.echo(f"Wrote {dxf}")
     if out is not None:
         out.parent.mkdir(parents=True, exist_ok=True)
         if out.suffix.lower() == ".svg":
             out.write_text(build_plan_svg(spec, preview=preview, bom=bom), encoding="utf-8")
         else:
             report = design_spec(spec)
+            hardware = hardware_from_spec(spec, report=report, preview=preview)
             out.write_text(
-                build_plan_html(spec, report=report, preview=preview, bom=bom),
+                build_plan_html(spec, report=report, preview=preview, bom=bom, hardware=hardware),
                 encoding="utf-8",
             )
         typer.echo(f"Wrote {out}")
-    if out is None and svg is None:
+    if out is None and svg is None and dxf is None:
         report = design_spec(spec)
         findings = checks_from_report(spec, report, preview=preview)
         typer.echo(
             f"{spec.name} ({spec.id}) — build plan summary: "
             f"{bom.total_bricks_with_waste} bricks (+10%), "
             f"{bom.total_mass_kg:.1f} kg, {bom.total_volume_m3:.4f} m³, "
-            f"{len(findings)} engineering check(s). Pass --out <file.html> or --svg <file.svg>."
+            f"{len(findings)} engineering check(s). "
+            "Pass --out <file.html>, --svg <file.svg>, or --dxf <file.dxf>."
         )
+
+
+def _format_hardware_summary(hw: V2HardwareSizing) -> str:
+    lines = [f"{hw.name} ({hw.id}, firing_kind={hw.firing_kind}) — Hardware & Supply Sizing"]
+    if hw.steel is None:
+        lines.append("  Steel Restraint: none required")
+    else:
+        st = hw.steel
+        lines.append(
+            f"  Steel Restraint ({st.restraint_kind}, allowable {st.allowable_stress_mpa:.1f} MPa):"
+        )
+        lines.append(f"    Design thrust: {st.thrust_n_per_m:.1f} N/m")
+        if st.buckstay_section is not None:
+            spacing_txt = (
+                f" @ {st.buckstay_spacing_m:.2f} m spacing" if st.buckstay_spacing_m else ""
+            )
+            lines.append(
+                f"    Buckstays:     {st.buckstay_count} × {st.buckstay_section}{spacing_txt}"
+            )
+        if st.tie_rod_nominal is not None and st.tie_rod_diameter_mm is not None:
+            lines.append(
+                f"    Tie rods:      {st.tie_rod_count} × {st.tie_rod_nominal} "
+                f"({st.tie_rod_diameter_mm:.1f} mm), {st.tie_rod_tension_n:.0f} N tension"
+            )
+        if st.bands is not None:
+            bd = st.bands
+            lines.append(
+                f"    Bands:         {bd.count} × {bd.section} "
+                f"({bd.width_mm:.1f} × {bd.thickness_mm:.2f} mm), {bd.tension_n:.0f} N hoop"
+            )
+        lines.extend(f"    Note: {note}" for note in st.notes)
+
+    if hw.electric is None:
+        lines.append("  Electric Element / NEC Supply: none")
+    else:
+        el = hw.electric
+        lines.extend(
+            [
+                f"  Electric Element / NEC Supply ({el.power_w:.0f} W @ "
+                f"{el.voltage_v:.0f} V, {el.phases}-phase):",
+                f"    Alloy & wire:  {el.alloy_id}, {el.awg} AWG "
+                f"({el.wire_diameter_mm:.2f} mm), {el.wire_length_m:.1f} m/element",
+                f"    Elements:      {el.element_count} × {el.element_resistance_ohm:.2f} Ω cold "
+                f"({el.surface_load_w_cm2:.2f} W/cm²)",
+                f"    NEC supply:    {el.line_current_a:.1f} A line, "
+                f"{el.required_ampacity_a:.1f} A (125%), {el.breaker_amps} A breaker, "
+                f"{el.supply_awg} Cu",
+            ]
+        )
+        lines.extend(f"    Note: {note}" for note in el.notes)
+
+    if hw.gas is None:
+        lines.append("  Gas Burner / Propane Tank Supply: none")
+    else:
+        gs = hw.gas
+        burner_label = gs.burner_model or gs.burner_type
+        p_txt = (
+            f"{gs.manifold_pressure_psi:.2f} psi ({gs.manifold_pressure_in_wc:.1f} in. w.c.)"
+            if gs.manifold_pressure_psi is not None and gs.manifold_pressure_in_wc is not None
+            else "n/a"
+        )
+        lines.extend(
+            [
+                f"  Gas Burner / Propane Tank Supply ({gs.fuel_kind}):",
+                f"    Burners:       {gs.burner_count} × {burner_label} "
+                f"({gs.rated_btu_hr_each:,.0f} BTU/hr each)",
+                f"    Total input:   {gs.total_btu_hr:,.0f} BTU/hr @ {p_txt}",
+            ]
+        )
+        if gs.cylinders_100lb is not None and gs.cylinder_capacity_btu_hr is not None:
+            lines.append(
+                f"    100 lb cyls:   {gs.cylinders_100lb} cylinder(s) "
+                f"({gs.cylinder_capacity_btu_hr:,.0f} BTU/hr each @ {gs.ambient_temp_f:g} °F)"
+            )
+        if gs.recommended_tank_gallons is not None and gs.tank_capacity_btu_hr is not None:
+            lines.append(
+                f"    ASME tank:     {gs.recommended_tank_gallons} gal (1/3 full: "
+                f"{gs.tank_capacity_btu_hr:,.0f} BTU/hr @ {gs.ambient_temp_f:g} °F)"
+            )
+        lines.extend(f"    Note: {note}" for note in gs.notes)
+
+    if hw.notes:
+        lines.append("  Notes:")
+        lines.extend(f"    {note}" for note in hw.notes)
+    return "\n".join(lines)
+
+
+@app.command("v2-hardware")
+def v2_hardware(
+    design: DesignPath,
+    ambient_temp_f: Annotated[
+        float,
+        typer.Option("--ambient-temp-f", help="Ambient propane supply temperature (°F)"),
+    ] = 40.0,
+    voltage: Annotated[
+        float,
+        typer.Option("--voltage", help="Supply line voltage (V)"),
+    ] = 240.0,
+    phases: Annotated[
+        Literal["1", "3"],
+        typer.Option("--phases", help="Electrical supply phases (1 or 3)"),
+    ] = "1",
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print the full V2HardwareSizing as JSON")
+    ] = False,
+) -> None:
+    """Size structural steel restraints, electric elements/NEC supply, and gas tanks."""
+    if not math.isfinite(ambient_temp_f):
+        typer.echo(f"{design}: --ambient-temp-f must be a finite number", err=True)
+        raise typer.Exit(code=2)
+    if not math.isfinite(voltage) or voltage <= 0.0:
+        typer.echo(f"{design}: --voltage must be a positive finite number", err=True)
+        raise typer.Exit(code=2)
+    spec = _load_v2(design)
+    hw = hardware_from_spec(
+        spec,
+        ambient_temp_f=ambient_temp_f,
+        voltage_v=voltage,
+        phases=int(phases),
+    )
+    if as_json:
+        typer.echo(json.dumps(hw.to_dict(), indent=2))
+        return
+    typer.echo(_format_hardware_summary(hw))
 
 
 def _compare_reports(
