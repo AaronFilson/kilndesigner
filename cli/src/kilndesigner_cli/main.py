@@ -621,9 +621,7 @@ def v2_plan(
             report = design_spec(spec)
             hardware = hardware_from_spec(spec, report=report, preview=preview)
             out.write_text(
-                build_plan_html(
-                    spec, report=report, preview=preview, bom=bom, hardware=hardware
-                ),
+                build_plan_html(spec, report=report, preview=preview, bom=bom, hardware=hardware),
                 encoding="utf-8",
             )
         typer.echo(f"Wrote {out}")

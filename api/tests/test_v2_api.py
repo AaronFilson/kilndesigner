@@ -926,6 +926,26 @@ firing:
     assert (await v2_client.get("/api/v2/catalog/fast-fire")).status_code == 404
 
 
+async def test_v2_catalog_caches_and_refreshes_on_change(
+    v2_client: httpx.AsyncClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    d2 = tmp_path / "cached" / "design2"
+    d2.mkdir(parents=True)
+    (d2 / "a.yaml").write_text("schema: 2\nname: First Kiln\nmode: user\n", encoding="utf-8")
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "cached"))
+
+    first = await v2_client.get("/api/v2/catalog")
+    second = await v2_client.get("/api/v2/catalog")
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.json() == second.json()
+
+    (d2 / "b.yaml").write_text("schema: 2\nname: Second Kiln\nmode: user\n", encoding="utf-8")
+    updated = await v2_client.get("/api/v2/catalog")
+    assert updated.status_code == 200
+    assert [item["id"] for item in updated.json()] == ["a", "b"]
+
+
 async def test_v2_geometry_returns_preview_and_rejects_invalid(
     v2_client: httpx.AsyncClient,
 ) -> None:

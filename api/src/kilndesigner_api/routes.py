@@ -192,7 +192,7 @@ async def library() -> schemas.Library:
 async def check_design(body: schemas.DesignInput) -> schemas.CheckedDesign:
     """Check a design without saving it, and return it as both a document and YAML: the form and
     the YAML tab trade the design through here."""
-    _, _, document, source, _ = read_design(body)
+    _, _, document, source, _ = await anyio.to_thread.run_sync(read_design, body)
     return schemas.CheckedDesign(document=document, source=source)
 
 
@@ -204,7 +204,7 @@ async def list_designs(s: Session) -> list[schemas.DesignSummary]:
 
 @router.post("/designs", status_code=status.HTTP_201_CREATED)
 async def create_design(body: schemas.DesignInput, s: Session) -> schemas.Design:
-    schema_version, name, document, source, key = read_design(body)
+    schema_version, name, document, source, key = await anyio.to_thread.run_sync(read_design, body)
     design = db.Design(name=name)
     s.add(_new_version(design, 1, schema_version, document, source, key))
     await s.commit()
@@ -227,7 +227,7 @@ async def save_version(
     design_id: uuid.UUID, body: schemas.DesignInput, s: Session
 ) -> schemas.Design:
     """Save a new version. Saving the latest version again, unchanged, adds nothing."""
-    schema_version, name, document, source, key = read_design(body)
+    schema_version, name, document, source, key = await anyio.to_thread.run_sync(read_design, body)
     design = await _load(s, design_id)
     latest = design.versions[-1]
     if source == latest.source:
@@ -591,16 +591,30 @@ def _catalog_entry_from_path(
     )
 
 
+@cache
+def _list_v2_catalog_cached(
+    folder_str: str,
+    signature: tuple[tuple[str, int, int], ...],
+) -> tuple[schemas.V2CatalogEntry, ...]:
+    folder = Path(folder_str)
+    raw_cache: dict[Path, Any] = {}
+    out: list[schemas.V2CatalogEntry] = []
+    for name, _, _ in signature:
+        entry = _catalog_entry_from_path(folder / name, folder, raw_cache)
+        if entry is not None:
+            out.append(entry)
+    return tuple(out)
+
+
 def _list_v2_catalog(folder: Path) -> list[schemas.V2CatalogEntry]:
     if not folder.is_dir():
         return []
-    raw_cache: dict[Path, Any] = {}
-    out: list[schemas.V2CatalogEntry] = []
-    for path in sorted(folder.glob("*.yaml")):
-        entry = _catalog_entry_from_path(path, folder, raw_cache)
-        if entry is not None:
-            out.append(entry)
-    return out
+    paths = sorted(folder.glob("*.yaml"))
+    signature = tuple((p.name, st.st_mtime_ns, st.st_size) for p in paths for st in (p.stat(),))
+    return [
+        entry.model_copy(deep=True)
+        for entry in _list_v2_catalog_cached(str(folder.resolve()), signature)
+    ]
 
 
 def _get_v2_catalog_entry(folder: Path, item_id: str) -> schemas.V2CatalogDetail | None:
@@ -743,7 +757,7 @@ async def get_v2_catalog_entry(item_id: str) -> schemas.V2CatalogDetail:
 @router.post("/v2/check")
 async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckResponse:
     """Validate an ADR 0018 (design2) design and return its resolved summary."""
-    spec = read_v2_design(body)
+    spec = await anyio.to_thread.run_sync(read_v2_design, body)
     return schemas.V2CheckResponse(
         id=spec.id,
         name=spec.name,
@@ -759,17 +773,21 @@ async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckRespons
 @router.post("/v2/geometry")
 async def geometry_v2(body: schemas.V2DesignInput) -> schemas.V2GeometryPreview:
     """Validate an ADR 0018 (design2) design and extract its 2D plan and section geometry."""
-    spec = read_v2_design(body)
-    preview = await anyio.to_thread.run_sync(geometry_preview_from_spec, spec)
-    return schemas.V2GeometryPreview.model_validate(preview.to_dict())
+
+    def _run() -> schemas.V2GeometryPreview:
+        spec = read_v2_design(body)
+        preview = geometry_preview_from_spec(spec)
+        return schemas.V2GeometryPreview.model_validate(preview.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
 
 
 @router.post("/v2/design")
 async def design_v2(body: schemas.V2DesignRequest) -> dict[str, Any]:
     """Validate an ADR 0018 (design2) design and run engine v2 statics and heat."""
-    spec = read_v2_design(body)
 
     def _run() -> dict[str, Any]:
+        spec = read_v2_design(body)
         try:
             report = design_spec(
                 spec,
@@ -786,17 +804,21 @@ async def design_v2(body: schemas.V2DesignRequest) -> dict[str, Any]:
 @router.post("/v2/bom")
 async def bom_v2(body: schemas.V2DesignInput) -> schemas.V2BomResponse:
     """Compute a pure-KilnSpec Bill of Materials and castable batch sheet."""
-    spec = read_v2_design(body)
-    bom = await anyio.to_thread.run_sync(bom_from_spec, spec)
-    return schemas.V2BomResponse.model_validate(bom.to_dict())
+
+    def _run() -> schemas.V2BomResponse:
+        spec = read_v2_design(body)
+        bom = bom_from_spec(spec)
+        return schemas.V2BomResponse.model_validate(bom.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
 
 
 @router.post("/v2/checks")
 async def checks_v2(body: schemas.V2DesignInput) -> schemas.V2ChecksResponse:
     """Run principled Engine v2 engineering checks layered atop a verified V2Report."""
-    spec = read_v2_design(body)
 
     def _run() -> schemas.V2ChecksResponse:
+        spec = read_v2_design(body)
         report = design_spec(spec)
         findings = checks_from_report(spec, report)
         return schemas.V2ChecksResponse(
@@ -815,17 +837,21 @@ async def checks_v2(body: schemas.V2DesignInput) -> schemas.V2ChecksResponse:
 )
 async def plan_svg_v2(body: schemas.V2DesignInput) -> Response:
     """Render a self-contained dimensioned SVG blueprint sheet from KilnSpec."""
-    spec = read_v2_design(body)
-    svg = await anyio.to_thread.run_sync(build_plan_svg, spec)
+
+    def _run() -> str:
+        spec = read_v2_design(body)
+        return build_plan_svg(spec)
+
+    svg = await anyio.to_thread.run_sync(_run)
     return Response(content=svg, media_type="image/svg+xml")
 
 
 @router.post("/v2/plan/html", response_class=HTMLResponse)
 async def plan_html_v2(body: schemas.V2DesignInput) -> HTMLResponse:
     """Render a standalone printable HTML engineering build packet from KilnSpec."""
-    spec = read_v2_design(body)
 
     def _run() -> str:
+        spec = read_v2_design(body)
         report = design_spec(spec)
         hardware = hardware_from_spec(spec, report=report)
         return build_plan_html(spec, report=report, hardware=hardware)
@@ -836,9 +862,9 @@ async def plan_html_v2(body: schemas.V2DesignInput) -> HTMLResponse:
 @router.post("/v2/hardware")
 async def hardware_v2(body: schemas.V2HardwareRequest) -> schemas.V2HardwareResponse:
     """Compute structural steel restraint, electric supply, and gas tank sizing."""
-    spec = read_v2_design(body)
 
     def _run() -> schemas.V2HardwareResponse:
+        spec = read_v2_design(body)
         hw = hardware_from_spec(
             spec,
             ambient_temp_f=body.ambient_temp_f,
@@ -857,21 +883,29 @@ async def hardware_v2(body: schemas.V2HardwareRequest) -> schemas.V2HardwareResp
 )
 async def plan_dxf_v2(body: schemas.V2DxfRequest) -> Response:
     """Render a pure-Python AutoCAD R12 ASCII DXF blueprint from KilnSpec."""
-    spec = read_v2_design(body)
-    dxf = await anyio.to_thread.run_sync(lambda: build_plan_dxf(spec, units=body.units))
+
+    def _run() -> tuple[str, str]:
+        spec = read_v2_design(body)
+        return spec.id, build_plan_dxf(spec, units=body.units)
+
+    spec_id, dxf = await anyio.to_thread.run_sync(_run)
     return Response(
         content=dxf,
         media_type="application/dxf",
-        headers={"Content-Disposition": f'attachment; filename="{spec.id}-blueprint.dxf"'},
+        headers={"Content-Disposition": f'attachment; filename="{spec_id}-blueprint.dxf"'},
     )
 
 
 @router.post("/v2/builder/extract")
 async def builder_extract_v2(body: schemas.V2DesignInput) -> schemas.V2BuilderDraft:
     """Extract a structured form-builder draft from a schema-2 YAML/JSON design."""
-    spec = read_v2_design(body)
-    draft = await anyio.to_thread.run_sync(draft_from_spec, spec)
-    return schemas.V2BuilderDraft.model_validate(draft.to_dict())
+
+    def _run() -> schemas.V2BuilderDraft:
+        spec = read_v2_design(body)
+        draft = draft_from_spec(spec)
+        return schemas.V2BuilderDraft.model_validate(draft.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
 
 
 def _to_builder_layers(layers: list[schemas.V2BuilderWallLayer]) -> tuple[BuilderWallLayer, ...]:
