@@ -1,0 +1,272 @@
+# Deploys Kilndesigner to Google Cloud Run (docs/CLOUD_RUN.md):
+# after CI passes on main, or manually on main via workflow_dispatch.
+# Each deploy creates a zero-traffic "candidate" revision, runs live smoke checks
+# against it, waits for approval in the "production" environment, and shifts
+# 100% of traffic (auto-withdrawing the candidate URL if smoke checks fail).
+#
+# Uses keyless GCP Workload Identity Federation and repository variables:
+#   GCP_PROJECT, GCP_REGION (default us-central1), GCP_WIF_PROVIDER, GCP_DEPLOY_SA
+# Optional variables:
+#   GCP_DATA_BUCKET, KILNDESIGNER_DOMAIN, KILNDESIGNER_BASIC_AUTH ('true')
+name: Deploy Cloud Run
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloud-run
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  PROJECT: ${{ vars.GCP_PROJECT }}
+  REGION: ${{ vars.GCP_REGION || 'us-central1' }}
+  SERVICE: kilndesigner
+
+jobs:
+  candidate:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      url: ${{ steps.candidate.outputs.url }}
+      first: ${{ steps.candidate.outputs.first }}
+      configured: ${{ steps.config.outputs.configured }}
+    steps:
+      - name: Check Cloud Run configuration
+        id: config
+        env:
+          EVENT: ${{ github.event_name }}
+          PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA }}
+        run: |
+          if [ -z "$PROJECT" ] || [ -z "$PROVIDER" ] || [ -z "$DEPLOY_SA" ]; then
+            if [ "$EVENT" = "workflow_dispatch" ]; then
+              echo "::error title=Not configured::Set GCP_PROJECT, GCP_WIF_PROVIDER, and GCP_DEPLOY_SA repository variables (see docs/CLOUD_RUN.md)."
+              exit 1
+            fi
+            echo "::notice title=Cloud Run not configured::Skipping auto-deploy because GCP_PROJECT / GCP_WIF_PROVIDER / GCP_DEPLOY_SA are not set yet (docs/CLOUD_RUN.md)."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+          echo "IMAGE=$REGION-docker.pkg.dev/$PROJECT/kilndesigner/kilndesigner:$SHA" >> "$GITHUB_ENV"
+
+      - name: Check this is main's newest commit
+        id: newest
+        if: steps.config.outputs.configured == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          head=$(curl -fsS --retry 3 -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$REPO/commits/main")
+          if [ "$head" = "$SHA" ]; then
+            echo "newest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Superseded::main is now at ${head:0:7}, so ${SHA:0:7} won't go live; ${head:0:7}'s own deploy will."
+            echo "newest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.config.outputs.configured == 'true' && steps.newest.outputs.newest == 'true'
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        if: steps.config.outputs.configured == 'true' && steps.newest.outputs.newest == 'true'
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: steps.config.outputs.configured == 'true' && steps.newest.outputs.newest == 'true'
+
+      - name: Build and push Cloud Run image
+        if: steps.config.outputs.configured == 'true' && steps.newest.outputs.newest == 'true'
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker buildx build \
+            --file docker/cloud-run.Dockerfile \
+            --platform linux/amd64 \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --cache-from type=gha,scope=cloud-run \
+            --cache-to type=gha,mode=max,scope=cloud-run \
+            --push \
+            -t "$IMAGE" \
+            .
+
+      - name: Deploy candidate revision
+        id: candidate
+        if: steps.config.outputs.configured == 'true' && steps.newest.outputs.newest == 'true'
+        env:
+          DATA_BUCKET: ${{ vars.GCP_DATA_BUCKET }}
+          CUSTOM_DOMAIN: ${{ vars.KILNDESIGNER_DOMAIN }}
+          BASIC_AUTH: ${{ vars.KILNDESIGNER_BASIC_AUTH }}
+        run: |
+          secrets="KILNDESIGNER_DATABASE_URL=kilndesigner-database-url:latest"
+          if [ "$BASIC_AUTH" = "true" ]; then
+            secrets="${secrets},KILNDESIGNER_BASIC_AUTH_USER=kilndesigner-basic-auth-user:latest,KILNDESIGNER_BASIC_AUTH_PASSWORD=kilndesigner-basic-auth-password:latest"
+          fi
+
+          env_vars="^@^KILNDESIGNER_JOBS=inline@KILNDESIGNER_STATIC_DIR=/app/web/dist@KILNDESIGNER_DATA_DIR=/data"
+          if [ -n "$CUSTOM_DOMAIN" ]; then
+            env_vars="${env_vars}@KILNDESIGNER_CORS_ORIGINS=[\"https://${CUSTOM_DOMAIN}\"]"
+          fi
+
+          flags=(
+            --image="$IMAGE"
+            --region="$REGION"
+            --project="$PROJECT"
+            --service-account="kilndesigner-run@$PROJECT.iam.gserviceaccount.com"
+            --set-secrets="$secrets"
+            --set-env-vars="$env_vars"
+            --cpu=2
+            --memory=2Gi
+            --concurrency=20
+            --timeout=300
+            --min-instances=0
+            --max-instances=1
+            --no-cpu-throttling
+            --cpu-boost
+            --allow-unauthenticated
+            --tag=candidate
+            --quiet
+          )
+
+          if [ -n "$DATA_BUCKET" ]; then
+            flags+=(
+              --execution-environment=gen2
+              "--add-volume=name=data,type=cloud-storage,bucket=${DATA_BUCKET}"
+              "--add-volume-mount=volume=data,mount-path=/data"
+            )
+          fi
+
+          if gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT" >/dev/null 2>&1; then
+            gcloud run deploy "$SERVICE" "${flags[@]}" --no-traffic
+            echo "first=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=First deploy::Service is new, so the initial revision receives traffic immediately."
+            gcloud run deploy "$SERVICE" "${flags[@]}"
+            echo "first=true" >> "$GITHUB_OUTPUT"
+          fi
+
+          url=$(gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT" \
+            --format=json | jq -r '.status.traffic[] | select(.tag == "candidate") | .url')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Candidate::$url"
+
+  check:
+    needs: candidate
+    if: needs.candidate.outputs.url != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: smoke
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - name: Run smoke checks against candidate revision
+        env:
+          SMOKE_URL: ${{ needs.candidate.outputs.url }}
+          SMOKE_USER: ${{ secrets.SMOKE_USER }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+        run: python3 scripts/cloud_run_smoke.py "$SMOKE_URL"
+
+  promote:
+    needs: [candidate, check]
+    if: needs.check.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ steps.promote.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check this is still main's newest commit
+        id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          head=$(curl -fsS --retry 3 -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github.sha' "https://api.github.com/repos/$REPO/commits/main")
+          if [ "$head" = "$SHA" ]; then
+            echo "newest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Superseded::main is now at ${head:0:7}, so ${SHA:0:7} won't go live; ${head:0:7}'s own deploy will."
+            echo "newest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - name: Promote candidate revision to production
+        id: promote
+        if: steps.newest.outputs.newest == 'true'
+        env:
+          CUSTOM_DOMAIN: ${{ vars.KILNDESIGNER_DOMAIN }}
+        run: |
+          if [ "${{ needs.candidate.outputs.first }}" != "true" ]; then
+            gcloud run services update-traffic "$SERVICE" --to-tags=candidate=100 \
+              --region="$REGION" --project="$PROJECT" --quiet
+          fi
+          gcloud run services update-traffic "$SERVICE" --remove-tags=candidate \
+            --region="$REGION" --project="$PROJECT" --quiet
+          if [ -n "$CUSTOM_DOMAIN" ]; then
+            url="https://${CUSTOM_DOMAIN}"
+          else
+            url=$(gcloud run services describe "$SERVICE" --region="$REGION" --project="$PROJECT" \
+              --format='value(status.url)')
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "::notice title=Live::$url is serving ${SHA:0:7}"
+          echo "Live at $url, serving ${SHA:0:7}." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove superseded candidate tag
+        if: steps.newest.outputs.newest != 'true' && needs.candidate.outputs.first != 'true'
+        run: |
+          gcloud run services update-traffic "$SERVICE" --remove-tags=candidate \
+            --region="$REGION" --project="$PROJECT" --quiet
+
+  withdraw:
+    needs: [candidate, check]
+    if: >-
+      always() && needs.candidate.outputs.url != '' && needs.candidate.outputs.first != 'true' &&
+      needs.check.result != 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - name: Remove failing candidate traffic tag
+        run: |
+          gcloud run services update-traffic "$SERVICE" --remove-tags=candidate \
+            --region="$REGION" --project="$PROJECT" --quiet

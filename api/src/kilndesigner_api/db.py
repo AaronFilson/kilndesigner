@@ -6,6 +6,7 @@ import uuid
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
@@ -104,8 +105,32 @@ class Simulation(Base):
     finished_at: Mapped[datetime | None]
 
 
+def normalize_database_url(url: str) -> tuple[str, dict[str, Any]]:
+    """Normalize managed Postgres URLs (e.g. Neon) for SQLAlchemy + asyncpg."""
+    parts = urlsplit(url)
+    scheme = "postgresql+asyncpg" if parts.scheme in {"postgres", "postgresql"} else parts.scheme
+    connect_args: dict[str, Any] = {}
+    params: list[tuple[str, str]] = []
+    has_ssl_param = False
+    sslmode: str | None = None
+    for key, val in parse_qsl(parts.query, keep_blank_values=True):
+        if key == "sslmode":
+            sslmode = val
+        elif key == "channel_binding":
+            continue
+        else:
+            if key == "ssl":
+                has_ssl_param = True
+            params.append((key, val))
+    if sslmode is not None and not has_ssl_param:
+        connect_args["ssl"] = sslmode.lower() != "disable"
+    clean_url = urlunsplit((scheme, parts.netloc, parts.path, urlencode(params), parts.fragment))
+    return clean_url, connect_args
+
+
 def make_engine(url: str) -> AsyncEngine:
-    return create_async_engine(url, pool_pre_ping=True)
+    clean_url, connect_args = normalize_database_url(url)
+    return create_async_engine(clean_url, pool_pre_ping=True, connect_args=connect_args)
 
 
 def make_sessions(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
