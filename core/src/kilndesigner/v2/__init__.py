@@ -7,6 +7,8 @@ fitted (decision 4).
 
 from __future__ import annotations
 
+from kilndesigner.v2.bom import BomItem, BomMaterialTotal, CastableItem, V2Bom, bom_from_spec
+from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
 from kilndesigner.v2.errors import NotModelledError, OutOfRangeError
 from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.heat.draft import TwoWayFlow, two_way_flow
@@ -14,6 +16,7 @@ from kilndesigner.v2.heat.from_spec import draft_path_from_spec, series_model_fr
 from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
 from kilndesigner.v2.heat.stacked import VerticalSpread, stacked_model_from_spec, top_bottom_spread
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
+from kilndesigner.v2.plans import build_plan_html, build_plan_svg
 from kilndesigner.v2.report import (
     V2_ENGINE_VERSION,
     V2HeatReport,
@@ -29,6 +32,9 @@ from kilndesigner.v2.statics.from_spec import statics_band_from_spec
 __all__ = [
     "V2_ENGINE_VERSION",
     "Band",
+    "BomItem",
+    "BomMaterialTotal",
+    "CastableItem",
     "FaceThermalProfile",
     "GeometryPreview",
     "KilnSpec",
@@ -36,10 +42,16 @@ __all__ = [
     "NotModelledError",
     "OutOfRangeError",
     "TwoWayFlow",
+    "V2Bom",
+    "V2CheckFinding",
     "V2HeatReport",
     "V2Report",
     "V2StaticsReport",
     "VerticalSpread",
+    "bom_from_spec",
+    "build_plan_html",
+    "build_plan_svg",
+    "checks_from_report",
     "design_spec",
     "design_spec_with_firing",
     "draft_path_from_spec",

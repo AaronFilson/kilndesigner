@@ -1,0 +1,714 @@
+"""Pure-Python printable SVG blueprints and standalone HTML build packets (ADR 0017 / ADR 0018).
+
+Generates self-contained 1200 x 820 SI architectural SVG sheets (title block, plan view,
+cross-section, key dimensions, wall/roof schedule) and ``@media print``-styled HTML build
+packets embedding the blueprint, statics/heat summary, BOM & brick schedule, castable batch
+sheet, engineering checks, and provenance steps without external processes.
+"""
+
+from __future__ import annotations
+
+import html
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from kilndesigner.v2.bom import V2Bom, bom_from_spec
+from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
+from kilndesigner.v2.geometry import GeometryPreview, PlanChamberPreview, geometry_preview_from_spec
+from kilndesigner.v2.report import V2Report, design_spec
+from kilndesigner.v2.spec import KilnSpec
+
+_SVG_W = 1200
+_SVG_H = 820
+
+_LAYER_PALETTE = ("#fde68a", "#fdba74", "#cbd5e1", "#e2e8f0")
+
+
+@dataclass(frozen=True)
+class _ViewportTransform:
+    scale: float
+    cx_world: float
+    cy_world: float
+    cx_svg: float
+    cy_svg: float
+
+    def map_pt(self, x: float, y: float) -> tuple[float, float]:
+        sx = self.cx_svg + (x - self.cx_world) * self.scale
+        sy = self.cy_svg - (y - self.cy_world) * self.scale
+        return sx, sy
+
+
+def _esc(text: str) -> str:
+    return html.escape(text, quote=True)
+
+
+def _make_transform(
+    bounds: dict[str, float],
+    x_key_min: str,
+    x_key_max: str,
+    y_key_min: str,
+    y_key_max: str,
+    vx: float,
+    vy: float,
+    vw: float,
+    vh: float,
+) -> _ViewportTransform:
+    wx0, wx1 = bounds[x_key_min], bounds[x_key_max]
+    wy0, wy1 = bounds[y_key_min], bounds[y_key_max]
+    dx = max(wx1 - wx0, 0.2)
+    dy = max(wy1 - wy0, 0.2)
+    scale = min(vw / dx, vh / dy) * 0.88
+    return _ViewportTransform(
+        scale=scale,
+        cx_world=0.5 * (wx0 + wx1),
+        cy_world=0.5 * (wy0 + wy1),
+        cx_svg=vx + 0.5 * vw,
+        cy_svg=vy + 0.5 * vh,
+    )
+
+
+def _pts_attr(pts: Sequence[tuple[float, float]], tf: _ViewportTransform) -> str:
+    mapped = [tf.map_pt(x, y) for x, y in pts]
+    return " ".join(f"{x:.1f},{y:.1f}" for x, y in mapped)
+
+
+def _expanded_chamber_box(ch: PlanChamberPreview, expand: float) -> tuple[tuple[float, float], ...]:
+    x0, x1 = ch.x_min - expand, ch.x_max + expand
+    y0, y1 = ch.y_min - expand, ch.y_max + expand
+    return ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+
+
+def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
+    el: list[str] = [
+        '<rect x="20" y="96" width="568" height="404" '
+        'fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>',
+        '<text x="32" y="116" font-size="13" font-weight="700" '
+        'fill="#0f172a">PLAN VIEW (X-Y)</text>',
+    ]
+    bounds = preview.plan_bounds
+    if bounds is None:
+        el.append(
+            '<text x="304" y="300" text-anchor="middle" font-size="13" fill="#64748b">'
+            "No plan geometry available</text>"
+        )
+        return el, "n/a"
+
+    tf = _make_transform(bounds, "min_x", "max_x", "min_y", "max_y", 36, 128, 536, 354)
+    scale_ratio = max(1, round(1000.0 / max(tf.scale, 1e-3)))
+    scale_label = f"~1:{scale_ratio} (SI m)"
+
+    for ch in preview.chambers:
+        cum_t = ch.wall_thickness_m
+        for idx, layer in enumerate(reversed(ch.wall_layers)):
+            fill = _LAYER_PALETTE[idx % len(_LAYER_PALETTE)]
+            if ch.plan in ("circle", "oval") and ch.diameter_m is not None:
+                cx_s, cy_s = tf.map_pt(0.5 * (ch.x_min + ch.x_max), 0.5 * (ch.y_min + ch.y_max))
+                rad_px = (0.5 * ch.diameter_m + cum_t) * tf.scale
+                el.append(
+                    f'<circle cx="{cx_s:.1f}" cy="{cy_s:.1f}" r="{rad_px:.1f}" '
+                    f'fill="{fill}" stroke="#475569" stroke-width="1"/>'
+                )
+            else:
+                outer = _expanded_chamber_box(ch, cum_t)
+                el.append(
+                    f'<polygon points="{_pts_attr(outer, tf)}" fill="{fill}" '
+                    'stroke="#475569" stroke-width="1"/>'
+                )
+            cum_t -= layer.thickness_m
+
+        el.append(
+            f'<polygon points="{_pts_attr(ch.polygon, tf)}" fill="#fff7ed" '
+            'stroke="#0f172a" stroke-width="1.8"/>'
+        )
+        cx_s, cy_s = tf.map_pt(0.5 * (ch.x_min + ch.x_max), 0.5 * (ch.y_min + ch.y_max))
+        el.append(
+            f'<text x="{cx_s:.1f}" y="{cy_s:.1f}" text-anchor="middle" '
+            f'font-size="11" font-weight="600" fill="#0f172a">{_esc(ch.name)}</text>'
+        )
+
+    for fb in preview.fireboxes:
+        x0, y0 = tf.map_pt(fb.x_min, fb.y_max)
+        x1, y1 = tf.map_pt(fb.x_max, fb.y_min)
+        el.append(
+            f'<rect x="{min(x0, x1):.1f}" y="{min(y0, y1):.1f}" '
+            f'width="{max(2.0, abs(x1 - x0)):.1f}" height="{max(2.0, abs(y1 - y0)):.1f}" '
+            'fill="#ffedd5" fill-opacity="0.8" stroke="#ea580c" '
+            'stroke-width="1.4" stroke-dasharray="4,2"/>'
+        )
+        el.append(
+            f'<text x="{0.5 * (x0 + x1):.1f}" y="{0.5 * (y0 + y1) + 4:.1f}" text-anchor="middle" '
+            f'font-size="9" fill="#9a3412">{_esc(fb.name)}</text>'
+        )
+
+    for bw in preview.bag_walls:
+        x0, y0 = tf.map_pt(bw.x_min, bw.y_max)
+        x1, y1 = tf.map_pt(bw.x_max, bw.y_min)
+        el.append(
+            f'<rect x="{min(x0, x1):.1f}" y="{min(y0, y1):.1f}" '
+            f'width="{max(2.0, abs(x1 - x0)):.1f}" height="{max(2.0, abs(y1 - y0)):.1f}" '
+            'fill="#475569" fill-opacity="0.65" stroke="#1e293b" stroke-width="1"/>'
+        )
+
+    for chm in preview.chimneys:
+        if chm.x_centre is None or chm.y_centre is None:
+            continue
+        cx_s, cy_s = tf.map_pt(chm.x_centre, chm.y_centre)
+        if chm.shape == "circle" and chm.diameter_m is not None:
+            r_px = max(3.0, 0.5 * chm.diameter_m * tf.scale)
+            el.append(
+                f'<circle cx="{cx_s:.1f}" cy="{cy_s:.1f}" r="{r_px + 4:.1f}" '
+                'fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>'
+            )
+            el.append(
+                f'<circle cx="{cx_s:.1f}" cy="{cy_s:.1f}" r="{r_px:.1f}" '
+                'fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>'
+            )
+        else:
+            dx = (chm.depth_m or chm.diameter_m or 0.3) * tf.scale
+            dy = (chm.width_m or chm.diameter_m or 0.3) * tf.scale
+            el.append(
+                f'<rect x="{cx_s - 0.5 * dx - 3:.1f}" y="{cy_s - 0.5 * dy - 3:.1f}" '
+                f'width="{dx + 6:.1f}" height="{dy + 6:.1f}" '
+                'fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>'
+            )
+            el.append(
+                f'<rect x="{cx_s - 0.5 * dx:.1f}" y="{cy_s - 0.5 * dy:.1f}" '
+                f'width="{max(2.0, dx):.1f}" height="{max(2.0, dy):.1f}" '
+                'fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>'
+            )
+        el.append(
+            f'<text x="{cx_s:.1f}" y="{cy_s - 10:.1f}" text-anchor="middle" '
+            f'font-size="9" fill="#1e293b">{_esc(chm.name)}</text>'
+        )
+
+    return el, scale_label
+
+
+def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
+    el: list[str] = [
+        '<rect x="602" y="96" width="578" height="404" '
+        'fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>',
+        '<text x="614" y="116" font-size="13" font-weight="700" '
+        'fill="#0f172a">CROSS-SECTION (X-Z)</text>',
+    ]
+    bounds = preview.section_bounds
+    if bounds is None:
+        el.append(
+            '<text x="891" y="300" text-anchor="middle" font-size="13" fill="#64748b">'
+            "No section geometry available</text>"
+        )
+        return el, "n/a"
+
+    tf = _make_transform(bounds, "min_x", "max_x", "min_z", "max_z", 618, 128, 546, 354)
+    scale_ratio = max(1, round(1000.0 / max(tf.scale, 1e-3)))
+    scale_label = f"~1:{scale_ratio} (SI m)"
+
+    # Floor datum z = 0 line
+    _, z0_svg = tf.map_pt(bounds["min_x"], 0.0)
+    if 128.0 <= z0_svg <= 488.0:
+        el.append(
+            f'<line x1="618" y1="{z0_svg:.1f}" x2="1164" y2="{z0_svg:.1f}" '
+            'stroke="#94a3b8" stroke-width="1" stroke-dasharray="6,3"/>'
+        )
+        el.append(
+            f'<text x="622" y="{z0_svg - 4:.1f}" font-size="9" fill="#64748b">'
+            "z = 0.00 m (floor datum)</text>"
+        )
+
+    for ch in preview.chambers:
+        z_top = ch.z_top if ch.z_top is not None else ch.z_floor
+        if z_top > ch.z_floor:
+            wt = ch.wall_thickness_m
+            if wt > 0.0:
+                wx0, wz0 = tf.map_pt(ch.x_min - wt, z_top)
+                wx1, wz1 = tf.map_pt(ch.x_max + wt, ch.z_floor)
+                el.append(
+                    f'<rect x="{min(wx0, wx1):.1f}" y="{min(wz0, wz1):.1f}" '
+                    f'width="{abs(wx1 - wx0):.1f}" height="{abs(wz1 - wz0):.1f}" '
+                    'fill="#e2e8f0" stroke="#475569" stroke-width="1"/>'
+                )
+            cx0, cz0 = tf.map_pt(ch.x_min, z_top)
+            cx1, cz1 = tf.map_pt(ch.x_max, ch.z_floor)
+            el.append(
+                f'<rect x="{min(cx0, cx1):.1f}" y="{min(cz0, cz1):.1f}" '
+                f'width="{max(2.0, abs(cx1 - cx0)):.1f}" height="{max(2.0, abs(cz1 - cz0)):.1f}" '
+                'fill="#fff7ed" stroke="#0f172a" stroke-width="1.5"/>'
+            )
+
+    for bw in preview.bag_walls:
+        if bw.z_foot is not None and bw.z_top is not None and bw.z_top > bw.z_foot:
+            bx0, bz0 = tf.map_pt(bw.x_min, bw.z_top)
+            bx1, bz1 = tf.map_pt(bw.x_max, bw.z_foot)
+            el.append(
+                f'<rect x="{min(bx0, bx1):.1f}" y="{min(bz0, bz1):.1f}" '
+                f'width="{max(2.0, abs(bx1 - bx0)):.1f}" height="{max(2.0, abs(bz1 - bz0)):.1f}" '
+                'fill="#64748b" stroke="#1e293b" stroke-width="1"/>'
+            )
+
+    for fb in preview.fireboxes:
+        if fb.z_floor is not None and fb.z_top is not None and fb.z_top > fb.z_floor:
+            fx0, fz0 = tf.map_pt(fb.x_min, fb.z_top)
+            fx1, fz1 = tf.map_pt(fb.x_max, fb.z_floor)
+            el.append(
+                f'<rect x="{min(fx0, fx1):.1f}" y="{min(fz0, fz1):.1f}" '
+                f'width="{max(2.0, abs(fx1 - fx0)):.1f}" height="{max(2.0, abs(fz1 - fz0)):.1f}" '
+                'fill="#ffedd5" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="4,2"/>'
+            )
+
+    for rf in preview.roofs:
+        if len(rf.intrados) >= 2 and len(rf.extrados) >= 2:
+            ring_pts = (*rf.intrados, *reversed(rf.extrados))
+            el.append(
+                f'<polygon points="{_pts_attr(ring_pts, tf)}" fill="#cbd5e1" '
+                'stroke="#0f172a" stroke-width="1.6"/>'
+            )
+            mid_x, mid_z = rf.extrados[len(rf.extrados) // 2]
+            lx, lz = tf.map_pt(mid_x, mid_z)
+            el.append(
+                f'<text x="{lx:.1f}" y="{max(134.0, lz - 6):.1f}" text-anchor="middle" '
+                f'font-size="10" font-weight="600" fill="#0f172a">{_esc(rf.name)}</text>'
+            )
+
+    for chm in preview.chimneys:
+        if (
+            chm.x_centre is not None
+            and chm.z_foot is not None
+            and chm.z_top is not None
+            and chm.z_top > chm.z_foot
+        ):
+            half_w = 0.5 * (chm.depth_m or chm.diameter_m or 0.3)
+            sx0, sz0 = tf.map_pt(chm.x_centre - half_w, chm.z_top)
+            sx1, sz1 = tf.map_pt(chm.x_centre + half_w, chm.z_foot)
+            el.append(
+                f'<rect x="{min(sx0, sx1):.1f}" y="{min(sz0, sz1):.1f}" '
+                f'width="{max(3.0, abs(sx1 - sx0)):.1f}" height="{max(3.0, abs(sz1 - sz0)):.1f}" '
+                'fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>'
+            )
+
+    return el, scale_label
+
+
+def _render_dimensions_panel(preview: GeometryPreview) -> list[str]:
+    el: list[str] = [
+        '<rect x="20" y="512" width="568" height="288" '
+        'fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>',
+        '<text x="32" y="534" font-size="13" font-weight="700" '
+        'fill="#0f172a">KEY DIMENSIONS (SI)</text>',
+        '<line x1="32" y1="542" x2="576" y2="542" stroke="#cbd5e1" stroke-width="1"/>',
+        '<text x="34" y="558" font-size="11" font-weight="700" fill="#475569">Feature</text>',
+        '<text x="340" y="558" font-size="11" font-weight="700" fill="#475569">SI (m)</text>',
+        '<text x="440" y="558" font-size="11" font-weight="700" fill="#475569">Millimetres</text>',
+        '<text x="530" y="558" font-size="11" font-weight="700" fill="#475569">View</text>',
+    ]
+    if not preview.dimensions:
+        el.append(
+            '<text x="304" y="650" text-anchor="middle" font-size="12" fill="#64748b">'
+            "No resolved dimensions</text>"
+        )
+        return el
+
+    max_rows = 10
+    for idx, dim in enumerate(preview.dimensions[:max_rows]):
+        y = 580 + idx * 21
+        el.append(
+            f'<text x="34" y="{y}" font-size="11" fill="#0f172a">{_esc(dim.label[:40])}</text>'
+        )
+        el.append(f'<text x="340" y="{y}" font-size="11" fill="#0f172a">{dim.value_m:.3f} m</text>')
+        el.append(
+            f'<text x="440" y="{y}" font-size="11" fill="#334155">'
+            f"{dim.value_m * 1000.0:.0f} mm</text>"
+        )
+        el.append(f'<text x="530" y="{y}" font-size="11" fill="#475569">{_esc(dim.view)}</text>')
+
+    if len(preview.dimensions) > max_rows:
+        el.append(
+            f'<text x="34" y="792" font-size="10" fill="#64748b">'
+            f"+ {len(preview.dimensions) - max_rows} additional dimensions</text>"
+        )
+    return el
+
+
+def _render_schedule_panel(bom: V2Bom) -> list[str]:
+    el: list[str] = [
+        '<rect x="602" y="512" width="578" height="288" '
+        'fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>',
+        '<text x="614" y="534" font-size="13" font-weight="700" '
+        'fill="#0f172a">WALL &amp; ROOF SCHEDULE</text>',
+        '<line x1="614" y1="542" x2="1168" y2="542" stroke="#cbd5e1" stroke-width="1"/>',
+        '<text x="616" y="558" font-size="11" font-weight="700" fill="#475569">Part</text>',
+        '<text x="795" y="558" font-size="11" font-weight="700" fill="#475569">Material</text>',
+        '<text x="995" y="558" font-size="11" font-weight="700" fill="#475569">Thick</text>',
+        '<text x="1060" y="558" font-size="11" font-weight="700" fill="#475569">Area</text>',
+        '<text x="1120" y="558" font-size="11" font-weight="700" fill="#475569">Qty</text>',
+    ]
+    if not bom.items:
+        el.append(
+            '<text x="891" y="650" text-anchor="middle" font-size="12" fill="#64748b">'
+            "No quantified lining layers</text>"
+        )
+        return el
+
+    max_rows = 10
+    for idx, item in enumerate(bom.items[:max_rows]):
+        y = 580 + idx * 21
+        if item.bricks_with_waste > 0:
+            qty_txt = f"{item.bricks_with_waste} brk"
+        elif item.fibre_rolls is not None:
+            qty_txt = f"{item.fibre_rolls} roll"
+        else:
+            qty_txt = f"{item.volume_m3:.2f} m3"
+        el.append(
+            f'<text x="616" y="{y}" font-size="10.5" fill="#0f172a">{_esc(item.part[:26])}</text>'
+        )
+        el.append(
+            f'<text x="795" y="{y}" font-size="10.5" fill="#1e293b">'
+            f"{_esc(item.material[:26])}</text>"
+        )
+        el.append(
+            f'<text x="995" y="{y}" font-size="10.5" fill="#334155">'
+            f"{item.thickness_m * 1000.0:.0f} mm</text>"
+        )
+        el.append(
+            f'<text x="1060" y="{y}" font-size="10.5" fill="#334155">{item.area_m2:.2f} m2</text>'
+        )
+        el.append(f'<text x="1120" y="{y}" font-size="10.5" fill="#0f172a">{_esc(qty_txt)}</text>')
+
+    if len(bom.items) > max_rows:
+        el.append(
+            f'<text x="616" y="792" font-size="10" fill="#64748b">'
+            f"+ {len(bom.items) - max_rows} more BOM items in full schedule</text>"
+        )
+    return el
+
+
+def build_plan_svg(
+    spec: KilnSpec,
+    preview: GeometryPreview | None = None,
+    bom: V2Bom | None = None,
+) -> str:
+    """Build a self-contained 1200 x 820 SI blueprint SVG for a ``KilnSpec``."""
+    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
+
+    plan_el, plan_scale = _render_plan_view(geom)
+    sec_el, sec_scale = _render_section_view(geom)
+    dim_el = _render_dimensions_panel(geom)
+    sched_el = _render_schedule_panel(bom_data)
+
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_SVG_W} {_SVG_H}" '
+        f'width="{_SVG_W}" height="{_SVG_H}" '
+        'font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">',
+        '<rect x="0" y="0" width="1200" height="820" fill="#f8fafc"/>',
+        '<rect x="10" y="10" width="1180" height="800" '
+        'fill="none" stroke="#1e293b" stroke-width="2"/>',
+        # Title Block
+        '<rect x="20" y="20" width="1160" height="64" '
+        'fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>',
+        f'<text x="34" y="45" font-size="18" font-weight="700" '
+        f'fill="#0f172a">{_esc(spec.name)}</text>',
+        f'<text x="34" y="68" font-size="12" fill="#475569">'
+        f"ID: {_esc(spec.id)}  |  Mode: {_esc(spec.mode)}  |  Units: SI (m, mm, kg)</text>",
+        f'<text x="1166" y="44" text-anchor="end" font-size="11.5" '
+        f'font-weight="600" fill="#0f172a">'
+        f"Plan {_esc(plan_scale)}  |  Section {_esc(sec_scale)}</text>",
+        f'<text x="1166" y="68" text-anchor="end" font-size="11.5" fill="#334155">'
+        f"Bricks (+10%): {bom_data.total_bricks_with_waste}  |  "
+        f"Mass: {bom_data.total_mass_kg:.0f} kg  |  "
+        f"Volume: {bom_data.total_volume_m3:.3f} m3</text>",
+        *plan_el,
+        *sec_el,
+        *dim_el,
+        *sched_el,
+        "</svg>",
+    ]
+    return "\n".join(lines)
+
+
+def _format_statics_section(report: V2Report) -> str:
+    if report.statics is None:
+        return '<p class="muted">Statics unmodelled for this specification.</p>'
+    status = (
+        "PASS (all states stand)"
+        if report.statics.all_stand is True
+        else ("FAIL" if report.statics.all_stand is False else "INCOMPLETE / UNMODELLED")
+    )
+    states = ", ".join(
+        f"{_esc(k)}: {'stand' if v is True else ('FAIL' if v is False else 'unknown')}"
+        for k, v in report.statics.stands.items()
+    )
+    metrics = "".join(
+        f"<tr><td>{_esc(k)}</td><td>{v:.2f}</td>"
+        f"<td>{_esc(report.statics.units.get(k, ''))}</td></tr>"
+        for k, v in report.statics.numbers.items()
+    )
+    return (
+        f"<p><strong>Kind:</strong> {_esc(report.statics.kind)} &nbsp;|&nbsp; "
+        f"<strong>Outcome:</strong> {_esc(status)} &nbsp;|&nbsp; "
+        f"<strong>States:</strong> {states or 'none'}</p>"
+        + (
+            f"<table><thead><tr><th>Metric</th><th>Value</th><th>Unit</th></tr></thead><tbody>{metrics}</tbody></table>"
+            if metrics
+            else ""
+        )
+    )
+
+
+def _format_heat_section(report: V2Report) -> str:
+    if report.heat is None:
+        return '<p class="muted">Thermal model unmodelled for this specification.</p>'
+    rows = [
+        f"<tr><td>{_esc(k)}</td><td>{v:.4g}</td><td>{_esc(report.heat.units.get(k, ''))}</td></tr>"
+        for k, v in report.heat.numbers.items()
+    ]
+    for k, b in report.heat.bands.items():
+        rows.append(
+            f"<tr><td>{_esc(k)}</td><td>{b.lo:.3g} – {b.hi:.3g}"
+            f"{f' (nom {b.nominal:.3g})' if b.nominal is not None else ''}"
+            f"</td><td>{_esc(report.heat.units.get(k, ''))}</td></tr>"
+        )
+    comp_txt = (
+        "Completed"
+        if report.heat.completed is True
+        else ("Incomplete" if report.heat.completed is False else "Partial / Unfired")
+    )
+    return (
+        f"<p><strong>Fuel / Kind:</strong> {_esc(report.heat.kind)} &nbsp;|&nbsp; "
+        f"<strong>Status:</strong> {_esc(comp_txt)} &nbsp;|&nbsp; "
+        f"<strong>Note:</strong> {_esc(report.heat.message)}</p>"
+        + (
+            f"<table><thead><tr><th>Metric</th><th>Value</th><th>Unit</th></tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table>"
+            if rows
+            else ""
+        )
+    )
+
+
+def build_plan_html(
+    spec: KilnSpec,
+    report: V2Report | None = None,
+    preview: GeometryPreview | None = None,
+    bom: V2Bom | None = None,
+    checks: Sequence[V2CheckFinding] | None = None,
+) -> str:
+    """Build a standalone, ``@media print``-ready HTML build packet for a ``KilnSpec``."""
+    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
+    rep = report if report is not None else design_spec(spec)
+    findings = tuple(checks) if checks is not None else checks_from_report(spec, rep, preview=geom)
+
+    svg_markup = build_plan_svg(spec, preview=geom, bom=bom_data)
+
+    bom_rows = "".join(
+        "<tr>"
+        f"<td>{_esc(it.part)}</td>"
+        f"<td>{_esc(it.role or '—')}</td>"
+        f"<td>{_esc(it.material)}</td>"
+        f"<td>{it.thickness_m * 1000.0:.1f}</td>"
+        f"<td>{it.area_m2:.3f}</td>"
+        f"<td>{it.volume_m3:.4f}</td>"
+        f"<td>{it.net_bricks if it.net_bricks else '—'}</td>"
+        f"<td>{it.bricks_with_waste if it.bricks_with_waste else '—'}</td>"
+        f"<td>{it.courses if it.courses is not None else '—'}</td>"
+        f"<td>{it.fibre_rolls if it.fibre_rolls is not None else '—'}</td>"
+        f"<td>{f'{it.mass_kg:.1f}' if it.mass_kg is not None else '—'}</td>"
+        "</tr>"
+        for it in bom_data.items
+    )
+
+    totals_rows = "".join(
+        "<tr>"
+        f"<td>{_esc(tot.material)}</td>"
+        f"<td>{_esc(tot.material_name or '—')}</td>"
+        f"<td>{_esc(tot.material_kind or '—')}</td>"
+        f"<td>{tot.area_m2:.3f}</td>"
+        f"<td>{tot.volume_m3:.4f}</td>"
+        f"<td>{tot.net_bricks if tot.net_bricks else '—'}</td>"
+        f"<td>{tot.bricks_with_waste if tot.bricks_with_waste else '—'}</td>"
+        f"<td>{f'{tot.mass_kg:.1f}' if tot.mass_kg is not None else '—'}</td>"
+        "</tr>"
+        for tot in bom_data.totals_by_material
+    )
+
+    castable_rows = "".join(
+        "<tr>"
+        f"<td>{_esc(c.part)}</td>"
+        f"<td>{_esc(c.material)}</td>"
+        f"<td>{_esc(c.mix_name or '—')}</td>"
+        f"<td>{c.volume_m3:.4f}</td>"
+        f"<td>{c.dry_mass_kg:.1f}</td>"
+        f"<td>{c.bags_25kg}</td>"
+        f"<td>{c.water_liters_lo:.1f} – {c.water_liters_hi:.1f}</td>"
+        f"<td>{_esc(', '.join(c.ingredients) if c.ingredients else '—')}</td>"
+        "</tr>"
+        for c in bom_data.castables
+    )
+
+    check_rows = "".join(
+        "<tr>"
+        f'<td><span class="badge badge-{_esc(f.severity)}">{_esc(f.severity.upper())}</span></td>'
+        f"<td><code>{_esc(f.code)}</code></td>"
+        f"<td>{_esc(f.category)}</td>"
+        f"<td><strong>{_esc(f.title)}</strong><br/>{_esc(f.detail)}</td>"
+        f"<td>{_esc(f.metric or '—')}</td>"
+        f"<td>{_esc(f.reference or '—')}</td>"
+        "</tr>"
+        for f in findings
+    )
+
+    all_steps = (*bom_data.steps, *rep.steps)
+    step_rows = "".join(
+        "<tr>"
+        f"<td>{_esc(s.name)}</td>"
+        f"<td>{_esc(s.value)}</td>"
+        f"<td><code>{_esc(s.formula or '—')}</code></td>"
+        f"<td>{_esc(s.reference or '—')}</td>"
+        "</tr>"
+        for s in all_steps
+    )
+
+    missing_items = list(bom_data.missing)
+    seen_m = {(m.path, m.reason) for m in missing_items}
+    for m in rep.missing:
+        if (m.path, m.reason) not in seen_m:
+            seen_m.add((m.path, m.reason))
+            missing_items.append(m)
+
+    missing_rows = "".join(
+        f"<li><code>{_esc(m.path)}</code>: {_esc(m.reason)}</li>" for m in missing_items
+    )
+
+    bom_table_html = (
+        "<table><thead><tr><th>Part</th><th>Role</th><th>Material</th><th>Thick (mm)</th>"
+        "<th>Area (m²)</th><th>Volume (m³)</th><th>Net Bricks</th><th>With 10% Waste</th>"
+        "<th>Courses</th><th>Fibre Rolls</th><th>Mass (kg)</th></tr></thead>"
+        f"<tbody>{bom_rows}</tbody>"
+        f"<tfoot><tr><td colspan='5'>Total</td><td>{bom_data.total_volume_m3:.4f}</td>"
+        f"<td>{bom_data.total_bricks}</td><td>{bom_data.total_bricks_with_waste}</td>"
+        f"<td>—</td><td>—</td><td>{bom_data.total_mass_kg:.1f}</td></tr></tfoot></table>"
+        if bom_rows
+        else '<p class="muted">No lining layers quantified for BOM.</p>'
+    )
+    totals_table_html = (
+        "<h3>Totals by Material</h3><table><thead><tr><th>Material</th><th>Name</th>"
+        "<th>Kind</th><th>Area (m²)</th><th>Volume (m³)</th><th>Net Bricks</th>"
+        "<th>With 10% Waste</th><th>Mass (kg)</th></tr></thead>"
+        f"<tbody>{totals_rows}</tbody></table>"
+        if totals_rows
+        else ""
+    )
+    castables_html = (
+        "<table><thead><tr><th>Part</th><th>Material</th><th>Mix</th><th>Volume (m³)</th>"
+        "<th>Dry Mass (kg)</th><th>25 kg Bags</th><th>Water Band (L)</th>"
+        f"<th>Ingredients</th></tr></thead><tbody>{castable_rows}</tbody></table>"
+        if castable_rows
+        else '<p class="muted">No castable layers in this design.</p>'
+    )
+    checks_html = (
+        "<table><thead><tr><th>Severity</th><th>Code</th><th>Category</th><th>Finding</th>"
+        f"<th>Metric</th><th>Reference</th></tr></thead><tbody>{check_rows}</tbody></table>"
+        if check_rows
+        else '<p class="muted">No engineering warnings or errors flagged.</p>'
+    )
+    missing_html = (
+        f"<ul>{missing_rows}</ul>"
+        if missing_rows
+        else '<p class="muted">No missing or open design inputs recorded.</p>'
+    )
+    steps_html = (
+        "<table><thead><tr><th>Step</th><th>Value</th><th>Formula</th>"
+        f"<th>Reference</th></tr></thead><tbody>{step_rows}</tbody></table>"
+        if step_rows
+        else ""
+    )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{_esc(spec.name)} — Kilndesigner Build Plan</title>
+<style>
+  :root {{ color-scheme: light; }}
+  body {{ font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         margin: 24px; color: #0f172a; background: #ffffff; line-height: 1.45; }}
+  h1 {{ margin: 0 0 4px 0; font-size: 1.65rem; }}
+  h2 {{ margin: 24px 0 8px 0; font-size: 1.15rem; border-bottom: 2px solid #cbd5e1;
+        padding-bottom: 4px; }}
+  .meta {{ color: #475569; font-size: 0.92rem; margin-bottom: 16px; }}
+  .svg-wrap {{ border: 1px solid #cbd5e1; padding: 8px; background: #f8fafc; overflow-x: auto; }}
+  .svg-wrap svg {{ width: 100%; height: auto; display: block; }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }}
+  .card {{ border: 1px solid #cbd5e1; padding: 12px; border-radius: 4px; }}
+  table {{ width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }}
+  th, td {{ border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }}
+  th {{ background: #f1f5f9; font-weight: 700; }}
+  tfoot td {{ background: #f8fafc; font-weight: 700; }}
+  .muted {{ color: #64748b; }}
+  .badge {{ display: inline-block; padding: 2px 6px; border-radius: 3px;
+            font-size: 0.75rem; font-weight: 700; }}
+  .badge-error {{ background: #fee2e2; color: #991b1b; }}
+  .badge-warning {{ background: #fef3c7; color: #92400e; }}
+  .badge-info {{ background: #e0f2fe; color: #075985; }}
+  @media print {{
+    body {{ margin: 8mm; font-size: 9.5pt; }}
+    h2 {{ page-break-after: avoid; }}
+    .card, tr {{ page-break-inside: avoid; }}
+  }}
+</style>
+</head>
+<body>
+  <header>
+    <h1>{_esc(spec.name)}</h1>
+    <div class="meta">
+      ID: <code>{_esc(spec.id)}</code> &nbsp;|&nbsp;
+      Mode: <strong>{_esc(spec.mode)}</strong> &nbsp;|&nbsp;
+      Total Bricks (+10%): <strong>{bom_data.total_bricks_with_waste}</strong> &nbsp;|&nbsp;
+      Total Volume: <strong>{bom_data.total_volume_m3:.3f} m³</strong> &nbsp;|&nbsp;
+      Total Mass: <strong>{bom_data.total_mass_kg:.1f} kg</strong>
+    </div>
+  </header>
+
+  <section>
+    <h2>Blueprint (SI Plan &amp; Cross-Section)</h2>
+    <div class="svg-wrap">{svg_markup}</div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Statics Summary</h2>
+      {_format_statics_section(rep)}
+    </div>
+    <div class="card">
+      <h2>Thermal &amp; Firing Summary</h2>
+      {_format_heat_section(rep)}
+    </div>
+  </section>
+
+  <section>
+    <h2>Bill of Materials &amp; Brick Schedule</h2>
+    {bom_table_html}
+    {totals_table_html}
+  </section>
+
+  <section>
+    <h2>Castable Batch Sheet</h2>
+    {castables_html}
+  </section>
+
+  <section>
+    <h2>Engineering Checks</h2>
+    {checks_html}
+  </section>
+
+  <section>
+    <h2>Provenance &amp; Missing Inputs</h2>
+    {missing_html}
+    {steps_html}
+  </section>
+</body>
+</html>"""
+
+
+__all__ = ["build_plan_html", "build_plan_svg"]
