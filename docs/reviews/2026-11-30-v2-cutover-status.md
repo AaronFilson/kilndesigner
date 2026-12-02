@@ -291,3 +291,34 @@ Completed end-to-end Phase F deliverables atop `schema: 2` (`design2` + `KilnSpe
   - `npm -w web run check`: `0` TypeScript errors (`tsc --noEmit && tsc --noEmit -p e2e`).
   - `npm -w web run coverage`: `7` test files, `96` tests passed (`99.88%` Lines, `99.3%` Stmts, `88.84%` Branch, `99.83%` Funcs).
   - `npm -w web run build`: clean Vite build (`203` modules transformed, `561ms`, largest chunk `codemirror` `441.91 kB`, `0` `> 500 kB` chunk warnings).
+
+---
+
+## Phase G Integration Updates (`v2-phase-g`, Shop-Floor Bricks & Schedules, Foundation/Door/Hybrid Physics, Evaluable Sheets, Zero-Dep 3D WebGL Viewer, Shareable Links & Prod Ops)
+
+Completed Phase G deliverables across Core, API/OpenAPI, CLI, MCP, Web UI, Deployment Ops, and ADR housekeeping (with cracked-dome omitted and `0` false failures across all 52 built reference kilns):
+
+### 1. Core Additions (`core/src/kilndesigner/`)
+- **Shop-Floor Masonry & Schedules (`v2/bricks.py`, `data/brick_tables.yaml`, `v2/schedule.py`):** Added packaged HWI IR-25..IR-62 ring/arch brick tables (`brick_tables.yaml`), `bricks_from_spec` (exact table matching + UR-28 circular-arc taper fallback, skewback angle, running-bond wall courses, and BNZ 200–400 lb / 1,000-brick mortar allowances), preset & custom firing schedule evaluator (`preset_schedules`, `evaluate_schedule` with Orton cone equivalence and Bartlett/Skutt controller program export), and chamber furniture/thermal-load layout (`furniture_from_spec`).
+- **Physics & ADR 0013 Evaluable Check Sheets (`v2/foundation.py`, `v2/openings_hybrid.py`, `v2/check_sheets.py`):** Added `foundation_from_spec` (footings/bearing pressure + EN 1992-1-2 `concrete_cp` slab spalling risk), `door_headers_from_spec` (BIA TN 31B / AISC 360-16 45° arching triangle vs full-wall lintels), `hybrid_from_spec` (additive electric + gas heat share, Cantera available heat, Kanthal `1050 °C` endothermic limit, advisory handover), and `check_sheets_from_report` (`kilndesigner.sheet.Sheet` JSON checks). Verified **`0` error findings across all 52 built reference kilns**.
+- **Build Plans, Exports & CI Shards:** Exported all Phase G APIs in `v2/__init__.py` (`test_v2_report.py`), added arch/ring mortar & foundation tables to `build_plan_html` (`v2/plans.py`), and registered `test_v2_bricks_schedule.py` and `test_v2_phase_g_physics.py` in `.github/workflows/ci.yml` (`v2-statics`).
+
+### 2. API, Client, CLI, MCP, Web UI & Ops
+- **API & OpenAPI Client:** Added `POST /api/v2/bricks`, `GET /api/v2/schedules/presets`, `POST /api/v2/schedule`, `POST /api/v2/engineering`, and populated `V2ChecksResponse.sheets`; regenerated `openapi.json`, `schema.d.ts`, `packages/api-client/src/index.ts`, and `web/src/api.ts` hooks/fetchers.
+- **CLI & MCP Parity:** Added `v2-bricks`, `v2-schedule`, and `v2-engineering` (`cli/src/kilndesigner_cli/main.py`) plus `bricks_design2`, `schedule_design2`, and `engineering_design2` (`READ_ONLY`, `mcp-server/src/kilndesigner_mcp/server.py`).
+- **Zero-Dependency Web UI Features (`web/src/`, `0` new deps in `web/package.json`):**
+  - `sheet.ts` (formula evaluator twin verified against `core/tests/expressions.json`), `mesh3d.ts` + `KilnViewer3D.tsx` (native WebGL `<canvas>` + automatic SVG 3D fallback, cutaway & wireframe controls), `KilnCoursesView.tsx` (course/arch visualizations in `V2BomView.tsx`), `V2ScheduleView.tsx` (presets, curve chart, furniture, controller export), `V2SheetChecksView.tsx` (interactive live-override ADR 0013 check sheets & engineering cards in `V2ChecksView.tsx`), and `share.ts` + `SharePage.tsx` (`/share` & `/share/$designId` read-only snapshot views).
+- **Production Deployment & ADRs:** Added `compose.prod.yaml` (Caddy 2 TLS reverse proxy), `deploy/Caddyfile`, `scripts/db_backup.sh`, `scripts/db_restore.sh`, and `docs/deployment.md`; updated `docs/adr/README.md`, `docs/adr/0005-geometry-in-python-served-as-gltf.md`, and `docs/adr/0010-react-and-react-three-fiber.md`.
+
+### 3. Verification Results
+- **Local CI Gate (`scripts/run_local.py gate`):** `5/5 PASS` — `ruff-format` (`0.26s`), `ruff-check` (`0.27s`), `lint-imports` (`0.71s`, `3 kept, 0 broken`), `ci-shards` (`37.06s`), `pyright` (`79.99s`, `0` errors).
+- **CI Shard Script (`scripts/check_ci_shards.py`):** `2247/2247`, `missing=0 extra=0 overlaps=0`.
+- **Python Tests & Sequential Branch Coverage:**
+  - `core/tests/v2/test_v2_bricks_schedule.py` + `test_v2_phase_g_physics.py` + `test_v2_bom_plans_checks.py` + `test_v2_report.py`: `204 passed` (`393.65s`), **`99%` combined** (`1817` stmts, `10` miss, `732` branches, `26` brpart — `bricks.py` `98%`, `check_sheets.py` `99%`, `foundation.py` `98%`, `openings_hybrid.py` `98%`, `plans.py` `99%`, `schedule.py` `99%`).
+  - `api/tests/test_openapi.py` + `api/tests/test_v2_api.py`: `20 passed` (`98.49s`).
+  - `cli/tests/` + `mcp-server/tests/`: `42 passed` (`187.24s`), **`100%` branch+statement coverage** (`927` stmts, `0` miss, `382` branches, `0` brpart across 4 source files).
+  - `examples/design2/`, `docs/kilns/olsen/`, and `web/package.json`: confirmed `100%` untouched (`git diff --name-only main -- examples/design2 docs/kilns/olsen web/package.json` empty).
+- **Web UI (`npm -w web`):**
+  - `npm -w web run check`: `0` TypeScript errors (`tsc --noEmit && tsc --noEmit -p e2e`).
+  - `npm -w web run coverage`: `10` test files, `126` tests passed (`99.66%` Lines, `98.54%` Stmts, `89.24%` Branch, `99.41%` Funcs).
+  - `npm -w web run build`: clean Vite build (`211` modules transformed, `328ms`, largest chunk `codemirror` `441.91 kB`, `0` `> 500 kB` chunk warnings).
