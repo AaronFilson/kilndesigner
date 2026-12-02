@@ -13,19 +13,23 @@ import {
   useV2Geometry,
 } from "../api";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
+import { KilnFormEditor } from "../components/KilnFormEditor";
+import { KilnWizard } from "../components/KilnWizard";
 import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert, where } from "../components/Problems";
 import { QuickEditBar } from "../components/QuickEditBar";
 import { YamlEditor } from "../components/YamlEditor";
 import { appendSnippet } from "../yamlQuickEdit";
 
-type CategoryTab = "template" | "reference" | "user" | "all";
+type CategoryTab = "template" | "reference" | "user" | "all" | "scratch";
+type EditorMode = "yaml" | "form";
 
 const CATEGORIES: [CategoryTab, string][] = [
   ["template", "Templates"],
   ["reference", "Reference kilns"],
   ["user", "User examples"],
   ["all", "All"],
+  ["scratch", "Build from scratch"],
 ];
 
 function LiveCheckBanner({
@@ -85,6 +89,7 @@ export function NewDesign() {
   const navigate = useNavigate();
 
   const [category, setCategory] = useState<CategoryTab>("template");
+  const [editorMode, setEditorMode] = useState<EditorMode>("yaml");
   const [query, setQuery] = useState("");
   const [fuelFilter, setFuelFilter] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -203,61 +208,95 @@ export function NewDesign() {
             </button>
           ))}
         </div>
-        <div className="toolbar">
-          <input
-            type="search"
-            aria-label="Filter catalog"
-            placeholder="Filter catalog…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+        {category === "scratch" ? (
+          <KilnWizard
+            onComplete={(generatedSource) => {
+              setLoadError(null);
+              create.reset();
+              setSelectedKey(null);
+              setSource(generatedSource);
+              setEditorMode("yaml");
+            }}
           />
-          <select
-            aria-label="Filter by fuel"
-            value={fuelFilter}
-            onChange={(e) => setFuelFilter(e.target.value)}
-          >
-            <option value="">All fuels</option>
-            {fuels.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-        </div>
-        {catalog.isPending && <p className="muted">Loading…</p>}
-        {catalog.isError && <p className="error">{catalog.error.message}</p>}
-        {catalog.data && filteredCatalog.length === 0 && (
-          <p className="muted">No matching starters.</p>
+        ) : (
+          <>
+            <div className="toolbar">
+              <input
+                type="search"
+                aria-label="Filter catalog"
+                placeholder="Filter catalog…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <select
+                aria-label="Filter by fuel"
+                value={fuelFilter}
+                onChange={(e) => setFuelFilter(e.target.value)}
+              >
+                <option value="">All fuels</option>
+                {fuels.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {catalog.isPending && <p className="muted">Loading…</p>}
+            {catalog.isError && <p className="error">{catalog.error.message}</p>}
+            {catalog.data && filteredCatalog.length === 0 && (
+              <p className="muted">No matching starters.</p>
+            )}
+            <div className="cards">
+              {filteredCatalog.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={selectedKey === item.id ? "card active" : "card"}
+                  aria-pressed={selectedKey === item.id}
+                  disabled={loadingItem !== null}
+                  onClick={() => void selectItem(item)}
+                >
+                  <strong>{item.name}</strong>
+                  <span>
+                    {loadingItem === item.id
+                      ? "Loading…"
+                      : `${item.category} · ${item.chamber_count} ${
+                          item.chamber_count === 1 ? "chamber" : "chambers"
+                        }${item.fuels.length > 0 ? ` · ${item.fuels.join(", ")}` : ""}${
+                          item.target_cone ? ` · ${item.target_cone}` : ""
+                        }`}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
         )}
-        <div className="cards">
-          {filteredCatalog.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={selectedKey === item.id ? "card active" : "card"}
-              aria-pressed={selectedKey === item.id}
-              disabled={loadingItem !== null}
-              onClick={() => void selectItem(item)}
-            >
-              <strong>{item.name}</strong>
-              <span>
-                {loadingItem === item.id
-                  ? "Loading…"
-                  : `${item.category} · ${item.chamber_count} ${
-                      item.chamber_count === 1 ? "chamber" : "chambers"
-                    }${item.fuels.length > 0 ? ` · ${item.fuels.join(", ")}` : ""}${
-                      item.target_cone ? ` · ${item.target_cone}` : ""
-                    }`}
-              </span>
-            </button>
-          ))}
-        </div>
       </fieldset>
       <ErrorAlert error={loadError ?? create.error} />
       {source !== null && (
         <section>
           <div className="toolbar">
             <span className="muted">Design YAML (schema: 2)</span>
+            <div className="tabs compact" role="tablist" aria-label="Editor mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editorMode === "yaml"}
+                className={`tab${editorMode === "yaml" ? " active" : ""}`}
+                onClick={() => setEditorMode("yaml")}
+              >
+                YAML
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={editorMode === "form"}
+                className={`tab${editorMode === "form" ? " active" : ""}`}
+                onClick={() => setEditorMode("form")}
+              >
+                Visual Form
+              </button>
+            </div>
             <button
               type="button"
               disabled={create.isPending}
@@ -286,7 +325,11 @@ export function NewDesign() {
           <LiveCheckBanner checking={checking} result={checkResult} error={checkError} />
           <div className="split">
             <div>
-              <YamlEditor value={source} onChange={setSource} />
+              {editorMode === "form" ? (
+                <KilnFormEditor source={source} onApplyYaml={setSource} />
+              ) : (
+                <YamlEditor value={source} onChange={setSource} />
+              )}
               {libraryOpen &&
                 (library.isPending ? (
                   <p className="muted">Loading library…</p>

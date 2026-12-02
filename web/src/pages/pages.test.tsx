@@ -624,7 +624,7 @@ describe("ReferenceBrowser", () => {
     expect(await screen.findByText("No matching catalog entries.")).toBeTruthy();
   });
 
-  it("switches output tabs between Analysis, BOM & Build Plan, and Checks on /reference", async () => {
+  it("switches output tabs between Analysis, BOM & Build Plan, Checks, and Hardware & Supply on /reference", async () => {
     const fastYaml = "schema: 2\nname: Olsen fast-fire wood kiln\nmode: reference\n";
     server.routes.set("GET /api/v2/catalog", () => json(catalogEntries));
     server.routes.set("GET /api/v2/catalog/fast-fire", () =>
@@ -633,6 +633,7 @@ describe("ReferenceBrowser", () => {
     server.routes.set("POST /api/v2/geometry", () => json(previewA));
     let resolveBom!: (res: Response) => void;
     let resolveChecks!: (res: Response) => void;
+    let resolveHardware!: (res: Response) => void;
     server.routes.set(
       "POST /api/v2/bom",
       () =>
@@ -645,6 +646,13 @@ describe("ReferenceBrowser", () => {
       () =>
         new Promise<Response>((resolve) => {
           resolveChecks = resolve;
+        }),
+    );
+    server.routes.set(
+      "POST /api/v2/hardware",
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveHardware = resolve;
         }),
     );
     server.routes.set("POST /api/v2/design", () =>
@@ -660,9 +668,10 @@ describe("ReferenceBrowser", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" }));
     await waitFor(() => expect(yaml().state.doc.toString()).toBe(fastYaml));
 
-    // Default Analysis tab has no BOM/checks requests and no warning/error nodes
+    // Default Analysis tab has no BOM/checks/hardware requests and no warning/error nodes
     expect(server.log).not.toContain("POST /api/v2/bom");
     expect(server.log).not.toContain("POST /api/v2/checks");
+    expect(server.log).not.toContain("POST /api/v2/hardware");
 
     // Switch to BOM & Build Plan
     fireEvent.click(screen.getByRole("tab", { name: "BOM & Build Plan" }));
@@ -711,6 +720,40 @@ describe("ReferenceBrowser", () => {
     expect(await screen.findByRole("heading", { name: "Engineering checks" })).toBeTruthy();
     expect(screen.getByText("Rise-to-span ratio tight")).toBeTruthy();
 
+    // Switch to Hardware & Supply
+    fireEvent.click(screen.getByRole("tab", { name: "Hardware & Supply" }));
+    expect(screen.getByText("Sizing hardware & supply…")).toBeTruthy();
+    await waitFor(() => expect(resolveHardware).toBeDefined());
+    await act(async () => {
+      resolveHardware(
+        json({
+          id: "fast-fire",
+          name: "Olsen fast-fire wood kiln",
+          firing_kind: "wood",
+          steel: {
+            restraint_kind: "buckstay_frame",
+            thrust_n_per_m: 1200,
+            buckstay_section: "C4×5.4",
+            buckstay_count: 4,
+            buckstay_spacing_m: 0.9,
+            tie_rod_diameter_mm: 12.7,
+            tie_rod_nominal: "1/2 in UNC",
+            tie_rod_tension_n: 1080,
+            tie_rod_count: 2,
+            bands: null,
+            allowable_stress_mpa: 82.7,
+            notes: [],
+          },
+          electric: null,
+          gas: null,
+          notes: [],
+        }),
+      );
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln — Hardware & Supply" }),
+    ).toBeTruthy();
+
     // Clicking Analyze with Engine v2 returns to Analysis tab cleanly
     fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
     expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln", level: 3 })).toBeTruthy();
@@ -719,6 +762,7 @@ describe("ReferenceBrowser", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Analysis" }));
     server.routes.set("POST /api/v2/bom", () => json({ detail: "BOM error" }, 500));
     server.routes.set("POST /api/v2/checks", () => json({ detail: "Checks error" }, 500));
+    server.routes.set("POST /api/v2/hardware", () => json({ detail: "Hardware error" }, 500));
     act(() =>
       yaml().dispatch({
         changes: { from: 0, to: yaml().state.doc.length, insert: "schema: 2\nname: Edited\n" },
@@ -728,8 +772,14 @@ describe("ReferenceBrowser", () => {
     expect((await screen.findByRole("alert")).textContent).toBe("BOM error");
     fireEvent.click(screen.getByRole("tab", { name: "Checks" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Checks error");
+    fireEvent.click(screen.getByRole("tab", { name: "Hardware & Supply" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Hardware error");
 
     act(() => yaml().dispatch({ changes: { from: 0, to: yaml().state.doc.length, insert: " " } }));
+    expect(
+      screen.getByText("Enter design YAML to size hardware and utility supply."),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Checks" }));
     expect(screen.getByText("Enter design YAML to run engineering checks.")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "BOM & Build Plan" }));
     expect(screen.getByText("Enter design YAML to compute Bill of Materials.")).toBeTruthy();

@@ -4,12 +4,20 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Library, V2BomResponse, V2CheckFinding } from "@kilndesigner/api-client";
+import type {
+  Library,
+  V2BomResponse,
+  V2BuilderDraft,
+  V2CheckFinding,
+  V2HardwareResponse,
+} from "@kilndesigner/api-client";
 import type { V2Report } from "../api";
 import type { V2GeometryPreview } from "../geometryTypes";
 import { UnitsProvider } from "../units";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { KilnDrawing2D } from "./KilnDrawing2D";
+import { KilnFormEditor } from "./KilnFormEditor";
+import { KilnWizard } from "./KilnWizard";
 import { LibraryDrawer } from "./LibraryDrawer";
 import { extent, LineChart, linePath, ticks } from "./LineChart";
 import { ErrorAlert, Problems, where } from "./Problems";
@@ -17,6 +25,7 @@ import { QuickEditBar } from "./QuickEditBar";
 import { V2BomView } from "./V2BomView";
 import { V2ChecksView } from "./V2ChecksView";
 import { V2FiringChart } from "./V2FiringChart";
+import { V2HardwareView } from "./V2HardwareView";
 import { V2ReportView } from "./V2ReportView";
 
 const server = vi.hoisted(() => {
@@ -59,6 +68,7 @@ const json = (data: unknown, status = 200, statusText = "OK") =>
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   server.routes.clear();
   server.log.length = 0;
   for (const key of Object.keys(server.sent)) delete server.sent[key];
@@ -1233,7 +1243,7 @@ describe("V2BomView", () => {
 
     const { rerender } = render(
       <UnitsProvider>
-        <V2BomView bom={sampleBom} source="schema: 2\n" slug="fast-fire" />
+        <V2BomView bom={sampleBom} source={"schema: 2\n"} slug="fast-fire" />
       </UnitsProvider>,
     );
 
@@ -1250,24 +1260,52 @@ describe("V2BomView", () => {
     expect(screen.getByText("2 courses · 1.5 rolls")).toBeTruthy();
     expect(screen.getByText("chimney.cap")).toBeTruthy();
 
-    // CSV download
+    // CSV & Priced CSV downloads
     fireEvent.click(screen.getByRole("button", { name: "Download BOM CSV" }));
     expect(createUrl).toHaveBeenCalledTimes(1);
     expect(clickSpy).toHaveBeenCalledTimes(1);
     expect(revokeUrl).toHaveBeenCalledWith("blob:bom");
 
-    // SVG & HTML plan downloads
+    fireEvent.click(screen.getByRole("button", { name: "Download Priced CSV" }));
+    expect(createUrl).toHaveBeenCalledTimes(2);
+
+    // Editable USD pricing, persistence in localStorage, and Reset Prices
+    const costInput = screen.getByLabelText("Unit price (USD) for chamber.wall (ifb-k23)") as HTMLInputElement;
+    expect(costInput.className).toBe("cost-input");
+    fireEvent.change(costInput, { target: { value: "10" } });
+    expect(document.querySelector(".cost-total")?.textContent).toContain("$");
+    expect(JSON.parse(localStorage.getItem("kilndesigner.prices") ?? "{}")["ifb-k23"]).toBe(10);
+
+    // Invalid negative input ignored, blank clears override, Reset Prices clears all
+    fireEvent.change(costInput, { target: { value: "-5" } });
+    expect(JSON.parse(localStorage.getItem("kilndesigner.prices") ?? "{}")["ifb-k23"]).toBe(10);
+    fireEvent.change(costInput, { target: { value: "" } });
+    expect(JSON.parse(localStorage.getItem("kilndesigner.prices") ?? "{}")["ifb-k23"]).toBeUndefined();
+
+    fireEvent.change(costInput, { target: { value: "8.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Reset Prices" }));
+    expect(JSON.parse(localStorage.getItem("kilndesigner.prices") ?? "{}")).toEqual({});
+
+    // SVG, DXF & HTML plan downloads
     server.routes.set("POST /api/v2/plan/svg", () => new Response("<svg />", { status: 200 }));
+    server.routes.set("POST /api/v2/plan/dxf", () => new Response("  0\nSECTION\n", { status: 200 }));
     server.routes.set("POST /api/v2/plan/html", () => new Response("<html></html>", { status: 200 }));
     fireEvent.click(screen.getByRole("button", { name: "Download SVG Blueprint" }));
-    await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(2));
-    fireEvent.click(screen.getByRole("button", { name: "Download Build Plan (HTML)" }));
     await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(3));
+    fireEvent.click(screen.getByRole("button", { name: "Download DXF Blueprint" }));
+    await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(4));
+    expect(server.sent["POST /api/v2/plan/dxf"]).toEqual({ source: "schema: 2\n", units: "metric" });
+    fireEvent.click(screen.getByRole("button", { name: "Download Build Plan (HTML)" }));
+    await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(5));
 
-    // Error banners on failed SVG/HTML downloads
+    // Error banners on failed SVG/DXF/HTML downloads
     server.routes.set("POST /api/v2/plan/svg", () => json({ detail: "SVG failed" }, 500));
     fireEvent.click(screen.getByRole("button", { name: "Download SVG Blueprint" }));
     expect((await screen.findByRole("alert")).textContent).toBe("SVG failed");
+
+    server.routes.set("POST /api/v2/plan/dxf", () => json({ detail: "DXF failed" }, 500));
+    fireEvent.click(screen.getByRole("button", { name: "Download DXF Blueprint" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("DXF failed");
 
     server.routes.set("POST /api/v2/plan/html", () => Promise.reject("HTML offline"));
     fireEvent.click(screen.getByRole("button", { name: "Download Build Plan (HTML)" }));
@@ -1277,17 +1315,25 @@ describe("V2BomView", () => {
     fireEvent.click(screen.getByRole("button", { name: "Print" }));
     expect(printSpy).toHaveBeenCalledTimes(1);
 
-    // Imperial units (including water gallons)
+    // Imperial units (including water gallons and imperial DXF)
     cleanup();
     localStorage.setItem("kilndesigner.units", "imperial");
+    server.routes.set("POST /api/v2/plan/dxf", () => new Response("  0\nSECTION\n", { status: 200 }));
     render(
       <UnitsProvider>
-        <V2BomView bom={sampleBom} source="schema: 2\n" />
+        <V2BomView bom={sampleBom} source={"schema: 2\n"} />
       </UnitsProvider>,
     );
     expect(rowValue("Total mass")).toContain("lb");
     expect(rowValue("Total volume")).toContain("ft³");
     expect(rowValue("Water range")).toContain("gal");
+    fireEvent.click(screen.getByRole("button", { name: "Download DXF Blueprint" }));
+    await waitFor(() =>
+      expect(server.sent["POST /api/v2/plan/dxf"]).toEqual({
+        source: "schema: 2\n",
+        units: "imperial",
+      }),
+    );
 
     // Empty tables/castables/missing fallback
     cleanup();
@@ -1313,8 +1359,414 @@ describe("V2BomView", () => {
     );
     expect(screen.getByText("No material totals.")).toBeTruthy();
     expect(screen.getByText("No part breakdown items.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Reset Prices" })).toBeNull();
+    expect(document.querySelector(".cost-total")).toBeNull();
     expect(screen.queryByText("Castable Batch Sheet")).toBeNull();
     expect(screen.queryByText("Missing / Unquantified")).toBeNull();
     void rerender;
+  });
+});
+
+describe("KilnFormEditor", () => {
+  const sampleDraft: V2BuilderDraft = {
+    id: "studio-arch",
+    name: "Studio Sprung Arch",
+    preset: "sprung_arch",
+    shape: "rectangle",
+    mode: "user",
+    units: "metric",
+    notes: "Initial notes",
+    follows: null,
+    length_m: 0.9,
+    width_m: 0.7,
+    diameter_m: null,
+    sides: null,
+    height_m: 0.9,
+    roof_form: "vault",
+    roof_profile: "circular-segment",
+    roof_spans: "across",
+    arch_rise_m: 0.14,
+    crown_height_m: null,
+    is_car_kiln: false,
+    wall_layers: [{ material: "ifb-k23", thickness_m: 0.114, role: "face", library: "ifb-k23", mix: null }],
+    crown_layers: [],
+    floor_layers: [],
+    heating_kind: "gas",
+    fuel_kind: "propane",
+    burner_type: "venturi",
+    burner_model: "venturi-34",
+    burner_count: 2,
+    burner_rating_w: 30000,
+    burner_pressure_pa: 68947,
+    element_alloy: null,
+    element_power_w: null,
+    element_voltage_v: null,
+    element_current_a: null,
+    element_breaker_a: null,
+    element_count: null,
+    element_faces: [],
+    chimney_height_m: 3.0,
+    chimney_width_m: 0.23,
+    chimney_depth_m: 0.23,
+    chimney_diameter_m: null,
+    chimney_shape: "rectangle",
+    flue_width_m: 0.2,
+    flue_height_m: 0.2,
+    flue_area_m2: 0.04,
+    draft_kind: "down",
+    target_cone: "10",
+    target_temp_c: 1300,
+    target_rate_c_per_hr: 60,
+    firing_time_hr: 8,
+    atmosphere: "reduction",
+    restraint_by: "steel-frame",
+    shell_finish: "painted",
+    ambient_temp_c: 20,
+    elevation_m: 150,
+  };
+
+  it("extracts draft, edits all sections including layers/shapes/heating, handles errors, and applies rendered YAML", async () => {
+    const onApply = vi.fn();
+    server.routes.set("POST /api/v2/builder/extract", () => json({ detail: "Invalid YAML" }, 422));
+
+    render(<KilnFormEditor source="bad: [" onApplyYaml={onApply} />);
+    expect(screen.getByText("Loading visual form from YAML…")).toBeTruthy();
+    expect((await screen.findByRole("alert")).textContent).toBe("Invalid YAML");
+
+    server.routes.set("POST /api/v2/builder/extract", () => json(sampleDraft));
+    fireEvent.click(screen.getByRole("button", { name: "Retry extract" }));
+    const nameInput = (await screen.findByLabelText("Kiln name")) as HTMLInputElement;
+    expect(nameInput.value).toBe("Studio Sprung Arch");
+
+    // Edit identity & dimensions (switch to polygon -> diameter & sides, then back or keep)
+    fireEvent.change(nameInput, { target: { value: "Edited Kiln" } });
+    fireEvent.change(screen.getByLabelText("Kiln ID"), { target: { value: "edited-kiln" } });
+    fireEvent.change(screen.getByLabelText("Preset"), { target: { value: "car_kiln" } });
+    fireEvent.change(screen.getByLabelText("Mode"), { target: { value: "reference" } });
+    fireEvent.change(screen.getByLabelText("YAML output units"), { target: { value: "us" } });
+    fireEvent.change(screen.getByLabelText("Follows"), { target: { value: "fast-fire" } });
+    fireEvent.change(screen.getByLabelText("Notes"), { target: { value: "Updated notes" } });
+
+    fireEvent.change(screen.getByLabelText("Interior length (m)"), { target: { value: "1.1" } });
+    fireEvent.change(screen.getByLabelText("Interior width (m)"), { target: { value: "0.8" } });
+    fireEvent.change(screen.getByLabelText("Wall / springing height (m)"), { target: { value: "1.0" } });
+    fireEvent.change(screen.getByLabelText("Roof form"), { target: { value: "dome" } });
+    fireEvent.change(screen.getByLabelText("Roof form"), { target: { value: "vault" } });
+    fireEvent.change(screen.getByLabelText("Roof profile"), { target: { value: "catenary" } });
+    fireEvent.change(screen.getByLabelText("Roof spans"), { target: { value: "along" } });
+    fireEvent.change(screen.getByLabelText("Arch / dome rise (m)"), { target: { value: "0.2" } });
+    fireEvent.change(screen.getByLabelText("Crown height (m)"), { target: { value: "1.2" } });
+    fireEvent.click(screen.getByLabelText("Car / shuttle kiln"));
+
+    fireEvent.change(screen.getByLabelText("Chamber shape"), { target: { value: "polygon" } });
+    fireEvent.change(screen.getByLabelText("Diameter (m)"), { target: { value: "1.0" } });
+    fireEvent.change(screen.getByLabelText("Polygon sides"), { target: { value: "12" } });
+
+    // Lining layers: add, edit, remove
+    fireEvent.click(screen.getByRole("button", { name: "Add wall layer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add crown layer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add floor layer" }));
+    const materialInputs = screen.getAllByLabelText("Material") as HTMLInputElement[];
+    fireEvent.change(materialInputs[0]!, { target: { value: "ifb-k26" } });
+    const thickInputs = screen.getAllByLabelText("Thickness (m)") as HTMLInputElement[];
+    fireEvent.change(thickInputs[0]!, { target: { value: "0.15" } });
+    const roleSelects = screen.getAllByLabelText("Role") as HTMLSelectElement[];
+    fireEvent.change(roleSelects[0]!, { target: { value: "ring" } });
+    fireEvent.click(screen.getByRole("button", { name: "Remove wall layer 2" }));
+
+    // Heating: edit gas fields, then switch to hybrid to also exercise electric element fields
+    fireEvent.change(screen.getByLabelText("Fuel"), { target: { value: "natural-gas" } });
+    fireEvent.change(screen.getByLabelText("Burner type"), { target: { value: "power" } });
+    fireEvent.change(screen.getByLabelText("Burner model"), { target: { value: "PB-2" } });
+    fireEvent.change(screen.getByLabelText("Burner count"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Burner rating (W)"), { target: { value: "35000" } });
+    fireEvent.change(screen.getByLabelText("Manifold pressure (Pa)"), { target: { value: "1723" } });
+
+    fireEvent.change(screen.getByLabelText("Heating kind"), { target: { value: "hybrid" } });
+    fireEvent.change(screen.getByLabelText("Element alloy"), { target: { value: "kanthal-a1" } });
+    fireEvent.change(screen.getByLabelText("Element power (W)"), { target: { value: "6000" } });
+    fireEvent.change(screen.getByLabelText("Supply voltage (V)"), { target: { value: "240" } });
+    fireEvent.change(screen.getByLabelText("Supply current (A)"), { target: { value: "25" } });
+    fireEvent.change(screen.getByLabelText("Breaker rating (A)"), { target: { value: "35" } });
+    fireEvent.change(screen.getByLabelText("Element count"), { target: { value: "4" } });
+    const facesGroup = screen.getByRole("group", { name: "Element wall faces" });
+    fireEvent.click(within(facesGroup).getByLabelText("left"));
+    fireEvent.click(within(facesGroup).getByLabelText("right"));
+    fireEvent.click(within(facesGroup).getByLabelText("left")); // uncheck toggle branch
+
+    // Chimney, flue, draft, target, restraint, site
+    fireEvent.change(screen.getByLabelText("Draft"), { target: { value: "cross" } });
+    fireEvent.change(screen.getByLabelText("Atmosphere"), { target: { value: "oxidation" } });
+    fireEvent.change(screen.getByLabelText("Target cone"), { target: { value: "8" } });
+    fireEvent.change(screen.getByLabelText("Target temp (°C)"), { target: { value: "1260" } });
+    fireEvent.change(screen.getByLabelText("Target rate (°C/hr)"), { target: { value: "75" } });
+    fireEvent.change(screen.getByLabelText("Firing time (hr)"), { target: { value: "9" } });
+    fireEvent.change(screen.getByLabelText("Chimney height (m)"), { target: { value: "3.5" } });
+    fireEvent.change(screen.getByLabelText("Chimney width (m)"), { target: { value: "0.25" } });
+    fireEvent.change(screen.getByLabelText("Chimney depth (m)"), { target: { value: "0.25" } });
+    fireEvent.change(screen.getByLabelText("Chimney shape"), { target: { value: "circle" } });
+    fireEvent.change(screen.getByLabelText("Chimney diameter (m)"), { target: { value: "0.3" } });
+    fireEvent.change(screen.getByLabelText("Flue width (m)"), { target: { value: "0.22" } });
+    fireEvent.change(screen.getByLabelText("Flue height (m)"), { target: { value: "0.22" } });
+    fireEvent.change(screen.getByLabelText("Flue area (m²)"), { target: { value: "0.048" } });
+    fireEvent.change(screen.getByLabelText("Restraint"), { target: { value: "iron-bands" } });
+    fireEvent.change(screen.getByLabelText("Shell finish"), { target: { value: "bare-brick" } });
+    fireEvent.change(screen.getByLabelText("Ambient temp (°C)"), { target: { value: "15" } });
+    fireEvent.change(screen.getByLabelText("Elevation (m)"), { target: { value: "" } });
+
+    expect(screen.getByText("Unapplied form edits")).toBeTruthy();
+
+    // Render error surfaced, then render succeeds
+    server.routes.set("POST /api/v2/builder/render", () => json({ detail: "Render rejected" }, 422));
+    fireEvent.click(screen.getByRole("button", { name: "Apply to YAML" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Render rejected");
+
+    server.routes.set("POST /api/v2/builder/render", () =>
+      json({ source: "schema: 2\nname: Edited Kiln\n" }),
+    );
+    fireEvent.submit(document.querySelector(".builder-form")!);
+    await waitFor(() => expect(onApply).toHaveBeenCalledWith("schema: 2\nname: Edited Kiln\n"));
+
+    // Reload from YAML clears dirty state
+    fireEvent.change(screen.getByLabelText("Kiln name"), { target: { value: "Dirty" } });
+    expect(screen.getByText("Unapplied form edits")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reload from YAML" }));
+    await waitFor(() =>
+      expect((screen.getByLabelText("Kiln name") as HTMLInputElement).value).toBe("Studio Sprung Arch"),
+    );
+  });
+});
+
+describe("KilnWizard", () => {
+  it("walks through all 3 steps, selects all 6 presets, edits dimensions/lining/firing, and generates YAML", async () => {
+    const onComplete = vi.fn();
+    render(<KilnWizard onComplete={onComplete} />);
+
+    // Step 1: all 6 preset cards visible
+    expect(document.querySelector(".wizard")).toBeTruthy();
+    expect(document.querySelectorAll(".wizard-step")).toHaveLength(3);
+    expect(document.querySelector(".wizard-step.active")?.textContent).toContain("Choose Preset & Shape");
+    const presetsContainer = document.querySelector(".wizard-presets")!;
+    expect(within(presetsContainer as HTMLElement).getAllByRole("button")).toHaveLength(6);
+
+    fireEvent.change(screen.getByLabelText("Design name"), { target: { value: "Studio Wizard Kiln" } });
+    fireEvent.change(screen.getByLabelText("Notes"), { target: { value: "Backyard shed" } });
+
+    // Exercise selecting each preset
+    for (const label of ["Catenary Arch", "Box Electric", "Round Electric", "Dome", "Car Kiln", "Sprung Arch"]) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(label) }));
+    }
+    fireEvent.click(screen.getByRole("button", { name: /Round Electric/ }));
+
+    // Step 2: Dimensions & Lining
+    fireEvent.click(screen.getByRole("button", { name: "Next: Dimensions & Lining" }));
+    expect(document.querySelector(".wizard-step.active")?.textContent).toContain("Dimensions & Lining");
+    fireEvent.change(screen.getByLabelText("Diameter (m)"), { target: { value: "0.75" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add wall layer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add crown layer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add floor layer" }));
+
+    // Step 3: Firing & Generate
+    fireEvent.click(screen.getByRole("button", { name: "Next: Firing & Generate" }));
+    expect(document.querySelector(".wizard-step.active")?.textContent).toContain("Firing & Generate");
+    expect(screen.getByText("Studio Wizard Kiln")).toBeTruthy();
+    expect(screen.getByText(/round_electric/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Target cone"), { target: { value: "8" } });
+    fireEvent.change(screen.getByLabelText("Atmosphere"), { target: { value: "oxidation" } });
+    fireEvent.change(screen.getByLabelText("Draft"), { target: { value: "none" } });
+    fireEvent.change(screen.getByLabelText("Restraint"), { target: { value: "iron-bands" } });
+
+    // Back to Step 2 and forward via step tab
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(document.querySelector(".wizard-step.active")?.textContent).toContain("Dimensions & Lining");
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(document.querySelector(".wizard-step.active")?.textContent).toContain("Choose Preset & Shape");
+    fireEvent.click(screen.getByRole("tab", { name: /3\. Firing & Generate/ }));
+
+    // Render error, then success
+    server.routes.set("POST /api/v2/builder/render", () => json({ detail: "Wizard render failed" }, 400));
+    fireEvent.click(screen.getByRole("button", { name: "Generate & Open in Editor" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Wizard render failed");
+
+    server.routes.set("POST /api/v2/builder/render", () =>
+      json({ source: "schema: 2\nname: Studio Wizard Kiln\n" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Generate & Open in Editor" }));
+    await waitFor(() =>
+      expect(onComplete).toHaveBeenCalledWith("schema: 2\nname: Studio Wizard Kiln\n"),
+    );
+  });
+});
+
+describe("V2HardwareView", () => {
+  const fullHardware: V2HardwareResponse = {
+    id: "hybrid-kiln",
+    name: "Hybrid Test Kiln",
+    firing_kind: "hybrid",
+    steel: {
+      restraint_kind: "buckstay_frame",
+      thrust_n_per_m: 1500,
+      buckstay_section: "C4×5.4",
+      buckstay_count: 4,
+      buckstay_spacing_m: 0.9,
+      tie_rod_diameter_mm: 12.7,
+      tie_rod_nominal: "1/2 in UNC",
+      tie_rod_tension_n: 1350,
+      tie_rod_count: 2,
+      bands: null,
+      allowable_stress_mpa: 82.7,
+      notes: ["Buckstays sized at 12,000 psi."],
+    },
+    electric: {
+      power_w: 9600,
+      voltage_v: 240,
+      phases: 1,
+      alloy_id: "kanthal-a1",
+      wire_diameter_mm: 2.05,
+      awg: 12,
+      surface_load_w_cm2: 2.1,
+      element_count: 6,
+      element_resistance_ohm: 4.5,
+      wire_length_m: 14.2,
+      line_current_a: 40,
+      required_ampacity_a: 50,
+      breaker_amps: 50,
+      supply_awg: "6 AWG",
+      notes: ["NEC 210.20(A) 125% continuous duty."],
+    },
+    gas: {
+      fuel_kind: "propane",
+      burner_model: "venturi-34",
+      burner_type: "venturi",
+      burner_count: 2,
+      rated_btu_hr_each: 50000,
+      total_btu_hr: 100000,
+      manifold_pressure_psi: 10,
+      manifold_pressure_in_wc: 277,
+      ambient_temp_f: 40,
+      cylinder_capacity_btu_hr: 85000,
+      cylinders_100lb: 2,
+      recommended_tank_gallons: 250,
+      tank_capacity_btu_hr: 210000,
+      notes: ["Manifold regulator required."],
+    },
+    notes: ["Combined hybrid hardware schedule."],
+  };
+
+  it("renders loading, error, empty, no-hardware, buckstay, circular band, electric, gas, and assumption controls", () => {
+    const { rerender } = render(<V2HardwareView isLoading />);
+    expect(screen.getByText("Sizing hardware & supply…")).toBeTruthy();
+
+    rerender(<V2HardwareView error={new Error("Hardware offline")} />);
+    expect(screen.getByRole("alert").textContent).toBe("Hardware offline");
+
+    rerender(<V2HardwareView hardware={null} emptyMessage="Nothing to size." />);
+    expect(screen.getByText("Nothing to size.")).toBeTruthy();
+
+    rerender(
+      <V2HardwareView
+        hardware={{
+          id: "plain",
+          name: "Plain Box",
+          firing_kind: "none",
+          steel: null,
+          electric: null,
+          gas: null,
+          notes: [],
+        }}
+      />,
+    );
+    expect(screen.getByText(/No structural steel, electric supply, or gas supply hardware required/)).toBeTruthy();
+
+    const onAmbient = vi.fn();
+    const onVoltage = vi.fn();
+    const onPhases = vi.fn();
+    rerender(
+      <UnitsProvider>
+        <V2HardwareView
+          hardware={fullHardware}
+          ambientTempF={40}
+          onAmbientTempFChange={onAmbient}
+          voltageV={240}
+          onVoltageVChange={onVoltage}
+          phases={1}
+          onPhasesChange={onPhases}
+        />
+      </UnitsProvider>,
+    );
+
+    expect(document.querySelector(".hardware-panel")).toBeTruthy();
+    expect(document.querySelector(".hardware-grid")).toBeTruthy();
+    expect(rowValue("Buckstay section")).toBe("C4×5.4");
+    expect(rowValue("Tie-rod size")).toBe("1/2 in UNC");
+    expect(rowValue("Breaker rating")).toBe("50 A");
+    expect(rowValue("Supply conductor")).toBe("6 AWG");
+    expect(rowValue("Burners")).toBe("2 × venturi-34 (venturi)");
+    expect(rowValue("100 lb cylinders")).toContain("2 (");
+    expect(rowValue("ASME tank (1/3-full)")).toContain("250 gal");
+    expect(screen.getByText("Combined hybrid hardware schedule.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Ambient temp (°F)"), { target: { value: "20" } });
+    expect(onAmbient).toHaveBeenCalledWith(20);
+    fireEvent.change(screen.getByLabelText("Supply voltage (V)"), { target: { value: "208" } });
+    expect(onVoltage).toHaveBeenCalledWith(208);
+    fireEvent.change(screen.getByLabelText("Phases"), { target: { value: "3" } });
+    expect(onPhases).toHaveBeenCalledWith(3);
+
+    // Circular steel bands & null optional gas/steel fields
+    rerender(
+      <UnitsProvider>
+        <V2HardwareView
+          hardware={{
+            id: "round",
+            name: "Round Kiln",
+            firing_kind: "gas",
+            steel: {
+              restraint_kind: "circular_bands",
+              thrust_n_per_m: 800,
+              buckstay_section: null,
+              buckstay_count: 0,
+              buckstay_spacing_m: null,
+              tie_rod_diameter_mm: null,
+              tie_rod_nominal: null,
+              tie_rod_tension_n: 0,
+              tie_rod_count: 0,
+              bands: {
+                count: 3,
+                width_mm: 50.8,
+                thickness_mm: 4.76,
+                tension_n: 400,
+                section: "3/16×2 in flat bar",
+              },
+              allowable_stress_mpa: 82.7,
+              notes: [],
+            },
+            electric: null,
+            gas: {
+              fuel_kind: "natural-gas",
+              burner_model: null,
+              burner_type: "atmospheric",
+              burner_count: 2,
+              rated_btu_hr_each: 40000,
+              total_btu_hr: 80000,
+              manifold_pressure_psi: null,
+              manifold_pressure_in_wc: null,
+              ambient_temp_f: 60,
+              cylinder_capacity_btu_hr: null,
+              cylinders_100lb: null,
+              recommended_tank_gallons: null,
+              tank_capacity_btu_hr: null,
+              notes: [],
+            },
+            notes: [],
+          }}
+        />
+      </UnitsProvider>,
+    );
+    expect(rowValue("Circular bands")).toBe("3 × 3/16×2 in flat bar");
+    expect(rowValue("Manifold pressure")).toBe("—");
+    expect(rowValue("100 lb cylinders")).toBe("—");
+    expect(rowValue("ASME tank (1/3-full)")).toBe("—");
   });
 });

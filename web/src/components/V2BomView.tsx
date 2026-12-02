@@ -1,12 +1,19 @@
-// Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and blueprint/build-plan export panel.
-import { useState } from "react";
+// Pure-KilnSpec Bill of Materials, Castable Batch Sheet, USD pricing, and blueprint/build-plan export panel.
+import { useMemo, useState } from "react";
 
 import {
   downloadTextFile,
+  fetchV2PlanDxf,
   fetchV2PlanHtml,
   fetchV2PlanSvg,
   type V2BomResponse,
 } from "../api";
+import {
+  buildPricedBomCsv,
+  estimateBomCosts,
+  loadSavedPrices,
+  savePrices,
+} from "../pricing";
 import { formatLengthM, formatNumber, formatValue, type UnitSystem, useUnits } from "../units";
 
 type V2BomItem = V2BomResponse["items"][number];
@@ -91,7 +98,7 @@ function formatCoursesOrRolls(item: V2BomItem): string {
   return parts.length > 0 ? parts.join(" · ") : "—";
 }
 
-/** Render a schema-2 Bill of Materials, Castable Batch Sheet, and printable/downloadable build plan actions. */
+/** Render a schema-2 Bill of Materials, Castable Batch Sheet, USD pricing, and plan exports. */
 export function V2BomView({
   bom,
   source,
@@ -102,18 +109,52 @@ export function V2BomView({
   slug?: string;
 }) {
   const { units } = useUnits();
-  const [downloading, setDownloading] = useState<"svg" | "html" | null>(null);
+  const [downloading, setDownloading] = useState<"svg" | "html" | "dxf" | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [priceOverrides, setPriceOverrides] = useState<Record<string, number>>(() =>
+    loadSavedPrices(),
+  );
 
   const fileSlug = slug || bom.id || "kiln";
 
-  const handlePlanDownload = async (kind: "svg" | "html") => {
+  const costEstimate = useMemo(
+    () => estimateBomCosts(bom.items, priceOverrides),
+    [bom.items, priceOverrides],
+  );
+
+  const handlePriceChange = (key: string, rawValue: string) => {
+    setPriceOverrides((prev) => {
+      const next = { ...prev };
+      if (rawValue.trim() === "") {
+        delete next[key];
+      } else {
+        const parsed = Number(rawValue);
+        if (!Number.isFinite(parsed) || parsed < 0) return prev;
+        next[key] = parsed;
+      }
+      savePrices(next);
+      return next;
+    });
+  };
+
+  const handleResetPrices = () => {
+    setPriceOverrides({});
+    savePrices({});
+  };
+
+  const handlePlanDownload = async (kind: "svg" | "html" | "dxf") => {
     setDownloading(kind);
     setDownloadError(null);
     try {
       if (kind === "svg") {
         const svg = await fetchV2PlanSvg({ source });
         downloadTextFile(`${fileSlug}-blueprint.svg`, svg, "image/svg+xml;charset=utf-8");
+      } else if (kind === "dxf") {
+        const dxf = await fetchV2PlanDxf({
+          source,
+          units: units === "imperial" ? "imperial" : "metric",
+        });
+        downloadTextFile(`${fileSlug}-blueprint.dxf`, dxf, "application/dxf;charset=utf-8");
       } else {
         const html = await fetchV2PlanHtml({ source });
         downloadTextFile(`${fileSlug}-build-plan.html`, html, "text/html;charset=utf-8");
@@ -140,10 +181,31 @@ export function V2BomView({
         <button
           type="button"
           className="secondary"
+          onClick={() =>
+            downloadTextFile(
+              `${fileSlug}-priced-bom.csv`,
+              buildPricedBomCsv(bom.items, priceOverrides, bom.name),
+              "text/csv;charset=utf-8",
+            )
+          }
+        >
+          Download Priced CSV
+        </button>
+        <button
+          type="button"
+          className="secondary"
           disabled={downloading !== null}
           onClick={() => void handlePlanDownload("svg")}
         >
           {downloading === "svg" ? "Preparing SVG…" : "Download SVG Blueprint"}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          disabled={downloading !== null}
+          onClick={() => void handlePlanDownload("dxf")}
+        >
+          {downloading === "dxf" ? "Preparing DXF…" : "Download DXF Blueprint"}
         </button>
         <button
           type="button"
@@ -156,6 +218,11 @@ export function V2BomView({
         <button type="button" className="secondary" onClick={() => window.print()}>
           Print
         </button>
+        {bom.items.length > 0 && (
+          <button type="button" className="secondary" onClick={handleResetPrices}>
+            Reset Prices
+          </button>
+        )}
       </div>
 
       {downloadError && (
@@ -261,32 +328,55 @@ export function V2BomView({
       {bom.items.length === 0 ? (
         <p className="muted">No part breakdown items.</p>
       ) : (
-        <table className="bom-table">
-          <thead>
-            <tr>
-              <th>Part</th>
-              <th>Role</th>
-              <th>Material</th>
-              <th className="number">Thickness</th>
-              <th className="number">Area</th>
-              <th className="number">Net bricks</th>
-              <th className="number">Courses / Rolls</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bom.items.map((item, idx) => (
-              <tr key={`${item.part}-${item.material}-${idx}`}>
-                <td>{item.part}</td>
-                <td>{item.role ?? "—"}</td>
-                <td>{item.material}</td>
-                <td className="number">{formatLengthM(item.thickness_m, units)}</td>
-                <td className="number">{formatValue(item.area_m2, "m²", units)}</td>
-                <td className="number">{formatNumber(item.net_bricks)}</td>
-                <td className="number">{formatCoursesOrRolls(item)}</td>
+        <>
+          <table className="bom-table">
+            <thead>
+              <tr>
+                <th>Part</th>
+                <th>Role</th>
+                <th>Material</th>
+                <th className="number">Thickness</th>
+                <th className="number">Area</th>
+                <th className="number">Net bricks</th>
+                <th className="number">Courses / Rolls</th>
+                <th className="number">Unit Price ($)</th>
+                <th className="number">Line Total ($)</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {bom.items.map((item, idx) => {
+                const priced = costEstimate.lines[idx]!;
+                return (
+                  <tr key={`${item.part}-${item.material}-${idx}`}>
+                    <td>{item.part}</td>
+                    <td>{item.role ?? "—"}</td>
+                    <td>{item.material}</td>
+                    <td className="number">{formatLengthM(item.thickness_m, units)}</td>
+                    <td className="number">{formatValue(item.area_m2, "m²", units)}</td>
+                    <td className="number">{formatNumber(item.net_bricks)}</td>
+                    <td className="number">{formatCoursesOrRolls(item)}</td>
+                    <td className="number">
+                      <input
+                        className="cost-input"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        aria-label={`Unit price (USD) for ${priced.name}`}
+                        value={priced.unitPrice}
+                        onChange={(e) => handlePriceChange(priced.key, e.target.value)}
+                      />
+                    </td>
+                    <td className="number">${priced.lineTotal.toFixed(2)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <div className="cost-total">
+            <span>Estimated Total (USD)</span>
+            <span>${costEstimate.totalUsd.toFixed(2)}</span>
+          </div>
+        </>
       )}
 
       {bom.missing.length > 0 && (
