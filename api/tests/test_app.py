@@ -129,6 +129,10 @@ async def test_static_dir_serves_spa_assets_headers_and_preserves_api_404(
         assert root_res.headers["x-content-type-options"] == "nosniff"
         assert root_res.headers["referrer-policy"] == "strict-origin-when-cross-origin"
         assert root_res.headers["x-frame-options"] == "DENY"
+        assert "strict-transport-security" not in root_res.headers
+
+        head_res = await client.head("/")
+        assert head_res.status_code == 200
 
         deep_res = await client.get("/reference")
         assert deep_res.status_code == 200
@@ -164,10 +168,21 @@ async def test_static_dir_serves_spa_assets_headers_and_preserves_api_404(
     async with _client(app_min) as client:
         assert (await client.get("/")).text == "<html>min</html>"
 
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app), base_url="https://test"
+    ) as tls:
+        tls_res = await tls.get("/")
+        assert tls_res.headers["strict-transport-security"] == "max-age=31536000"
+
 
 @pytest.mark.anyio
 async def test_basic_auth_middleware_protects_routes_except_health() -> None:
     import base64
+
+    with pytest.raises(ValueError, match="must both be set"):
+        create_app(Settings(basic_auth_user="kiln"))
+    with pytest.raises(ValueError, match="must both be set"):
+        create_app(Settings(basic_auth_password="secret"))
 
     app = create_app(Settings(basic_auth_user="kiln", basic_auth_password="secret"))
     async with _client(app) as client:

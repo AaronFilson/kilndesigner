@@ -67,7 +67,7 @@ def _install_static_spa(app: FastAPI, static_root: Path) -> None:
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=assets_dir), name="web-assets")
 
-    @app.get("/{full_path:path}", include_in_schema=False)
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     async def _spa(full_path: str) -> Response:
         if full_path == "api" or full_path.startswith("api/"):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
@@ -87,6 +87,8 @@ def _install_security_headers(app: FastAPI) -> None:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("X-Frame-Options", "DENY")
+        if request.url.scheme == "https":
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         if request.url.path.startswith("/assets/"):
             response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
         return response
@@ -125,6 +127,10 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
         if settings.static_dir is not None and (settings.static_dir / "index.html").is_file()
         else None
     )
+    if bool(settings.basic_auth_user) != bool(settings.basic_auth_password):
+        raise ValueError(
+            "KILNDESIGNER_BASIC_AUTH_USER and KILNDESIGNER_BASIC_AUTH_PASSWORD must both be set"
+        )
     if static_root is not None:
         _install_static_spa(app, static_root)
     if settings.basic_auth_user and settings.basic_auth_password:

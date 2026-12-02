@@ -39,7 +39,10 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-edi
 
 # ---- 3. Runtime: FastAPI serving /api/* + SPA static client on $PORT (8080) ----
 FROM python:3.14-slim-trixie
-RUN useradd --uid 10001 --create-home kilndesigner \
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --create-home kilndesigner \
     && mkdir /data && chown kilndesigner /data
 COPY --from=py-build /app/.venv /app/.venv
 COPY --from=web-build /src/web/dist /app/web/dist

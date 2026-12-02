@@ -85,8 +85,12 @@ gcloud artifacts repositories set-cleanup-policies kilndesigner \
   --no-dry-run
 
 # 2. Optional persistent GCS bucket mounted at /data for built DXF/PDF/GLB/Parquet artifacts
+#    (hierarchical namespace makes _atomic_dir directory renames native and atomic over GCS FUSE)
 DATA_BUCKET="kilndesigner-data-${PROJECT_ID}"
-gcloud storage buckets create "gs://${DATA_BUCKET}" --location="$REGION" --uniform-bucket-level-access
+gcloud storage buckets create "gs://${DATA_BUCKET}" \
+  --location="$REGION" \
+  --uniform-bucket-level-access \
+  --enable-hierarchical-namespace
 
 # 3. Runtime service account (least privilege: read database secret + optional data bucket)
 gcloud iam service-accounts create kilndesigner-run --display-name="Kilndesigner Cloud Run runtime"
