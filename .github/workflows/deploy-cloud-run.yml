@@ -124,7 +124,7 @@ jobs:
             secrets="${secrets},KILNDESIGNER_BASIC_AUTH_USER=kilndesigner-basic-auth-user:latest,KILNDESIGNER_BASIC_AUTH_PASSWORD=kilndesigner-basic-auth-password:latest"
           fi
 
-          env_vars="^@^KILNDESIGNER_JOBS=inline@KILNDESIGNER_STATIC_DIR=/app/web/dist@KILNDESIGNER_DATA_DIR=/data"
+          env_vars="^@^KILNDESIGNER_JOBS=inline@KILNDESIGNER_STATIC_DIR=/app/web/dist@KILNDESIGNER_DATA_DIR=/data@KILNDESIGNER_AUTH_REQUIRED=true"
           if [ -n "$CUSTOM_DOMAIN" ]; then
             env_vars="${env_vars}@KILNDESIGNER_CORS_ORIGINS=[\"https://${CUSTOM_DOMAIN}\"]"
           fi

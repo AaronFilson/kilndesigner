@@ -273,3 +273,28 @@ gcloud run services logs read kilndesigner --region=us-central1 --limit=100
 gcloud run revisions list --service=kilndesigner --region=us-central1
 gcloud run services update-traffic kilndesigner --region=us-central1 --to-revisions=REVISION_NAME=100
 ```
+
+---
+
+## Part 4: User Accounts, Landing Page, and Staging (`kilndesigner-staging`)
+
+Hosted Cloud Run deployments set `KILNDESIGNER_AUTH_REQUIRED=true` while leaving local/self-hosted installs unchanged (`KILNDESIGNER_AUTH_REQUIRED=false` by default):
+
+- **`/` (Landing page):** Public overview of Kilndesigner and Engine v2 with contextual actions (`Create account` / `Sign in` when signed out under hosted auth; `Open your designs` when signed in).
+- **`/signup` & `/signin`:** Account registration and email/password sign-in backed by stdlib `scrypt` password hashes (`app_user`) and database-backed `HttpOnly`, `SameSite=Lax`, `Secure` session cookies (`user_session`), scoped per user via `design.owner_id` (Alembic migration `0003`).
+- **`/designs`:** Personal saved designs workspace; returns `401` to anonymous callers when `KILNDESIGNER_AUTH_REQUIRED=true`.
+- **Optional pre-launch gate (`KILNDESIGNER_BASIC_AUTH`):** While testing privately, setting `KILNDESIGNER_BASIC_AUTH=true` keeps HTTP Basic Auth in front of the service; flip `KILNDESIGNER_BASIC_AUTH=false` when ready for open self-signup.
+
+### Staging Environment
+
+A separate Cloud Run service (`kilndesigner-staging`) uses an isolated Neon `staging` branch (`kilndesigner-staging-database-url`), its own GCS bucket (`GCP_STAGING_DATA_BUCKET`), and `KILNDESIGNER_SITE_LABEL=staging` (banner in the UI plus `X-Robots-Tag: noindex, nofollow` and `<meta name="robots" content="noindex, nofollow">`).
+
+Trigger `.github/workflows/deploy-staging.yml` (**Actions -> Deploy Staging to Cloud Run -> Run workflow**) from any branch to test changes before merging to `main`. Required repository variables:
+
+- `GCP_STAGING_WIF_PROVIDER` (GitHub repository WIF provider allowing any ref in this repo)
+- `GCP_STAGING_DEPLOY_SA` (`kilndesigner-staging-deploy@<PROJECT>.iam.gserviceaccount.com`)
+- `GCP_STAGING_DATA_BUCKET` (staging GCS bucket name)
+- `KILNDESIGNER_STAGING_BASIC_AUTH` (`true` to gate staging behind Basic Auth, `false` otherwise)
+
+Environment secrets on GitHub environment `staging`: `SMOKE_USER` and `SMOKE_PASSWORD` (matching the Basic Auth secret when enabled).
+```

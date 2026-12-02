@@ -264,7 +264,7 @@ test("deleting a design requires confirmation and removes it from the list", asy
   await expect(confirmBtn).toBeVisible();
   await confirmBtn.click();
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/designs$/);
   await expect(page.getByRole("link", { name })).toHaveCount(0);
 });
 
@@ -387,4 +387,35 @@ test("Phase G: 2D/3D viewer, Masonry Courses, Schedule & Furniture, interactive 
   await page.getByRole("button", { name: "Fork to my designs" }).click();
   await expect(page).toHaveURL(/\/designs\/[0-9a-f-]{36}$/);
   cleanup(designId(page));
+});
+
+test("landing page introduces Kilndesigner and users can sign up, sign out, and sign back in", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: /Design brick and fiber kilns/i, level: 1 }),
+  ).toBeVisible();
+
+  const email = `e2e-${Date.now()}@kilndesigner.test`;
+  await page.locator("nav.topbar").getByRole("link", { name: "Sign up" }).click();
+  await expect(page).toHaveURL(/\/signup$/);
+  await page.getByLabel("Display name (optional)").fill("E2E Potter");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("kiln-pass-e2e");
+  await page.getByLabel("Confirm password").fill("kiln-pass-e2e");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(page).toHaveURL(/\/designs$/);
+  await expect(page.locator("nav.topbar").getByText("E2E Potter")).toBeVisible();
+
+  await page.locator("nav.topbar").getByRole("button", { name: "Sign out" }).click();
+  await expect(page.locator("nav.topbar").getByRole("link", { name: "Sign in" })).toBeVisible();
+
+  await page.locator("nav.topbar").getByRole("link", { name: "Sign in" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("kiln-pass-e2e");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/designs$/);
+  await expect(page.locator("nav.topbar").getByText("E2E Potter")).toBeVisible();
 });

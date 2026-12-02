@@ -334,7 +334,7 @@ function V2DesignView({ design }: { design: Design }) {
               disabled={deleteDesign.isPending}
               onClick={() =>
                 deleteDesign.mutate(design.id, {
-                  onSuccess: () => void navigate({ to: "/" }),
+                  onSuccess: () => void navigate({ to: "/designs" }),
                 })
               }
             >

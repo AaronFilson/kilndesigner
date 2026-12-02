@@ -708,3 +708,78 @@ export function useV2Engineering(
       }),
   });
 }
+
+export type AuthUser = Schemas["UserOut"];
+export type AuthSession = Schemas["AuthSessionResponse"];
+export type SignUpInput = Schemas["SignUpInput"];
+export type SignInInput = Schemas["SignInInput"];
+
+const DEFAULT_AUTH_SESSION: AuthSession = {
+  user: null,
+  auth_required: false,
+  site_label: null,
+};
+
+/** Current account session and instance flags (auth_required, site_label). */
+export function useAuthSession() {
+  return useQuery({
+    queryKey: ["auth", "session"],
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async (): Promise<AuthSession> => {
+      try {
+        const { data, response } = await api.GET("/api/auth/session");
+        if (!response.ok || !data) return DEFAULT_AUTH_SESSION;
+        return data;
+      } catch {
+        return DEFAULT_AUTH_SESSION;
+      }
+    },
+  });
+}
+
+/** Register an account and store the signed-in session in the query cache. */
+export function useSignUp() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: SignUpInput): Promise<AuthSession> => {
+      const { data, error, response } = await api.POST("/api/auth/signup", { body: input });
+      return data ?? fail(response, error);
+    },
+    onSuccess: (session) => {
+      qc.setQueryData(["auth", "session"], session);
+      void qc.invalidateQueries({ queryKey: ["designs"] });
+    },
+  });
+}
+
+/** Authenticate with email and password and refresh the active designs query. */
+export function useSignIn() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: SignInInput): Promise<AuthSession> => {
+      const { data, error, response } = await api.POST("/api/auth/signin", { body: input });
+      return data ?? fail(response, error);
+    },
+    onSuccess: (session) => {
+      qc.setQueryData(["auth", "session"], session);
+      void qc.invalidateQueries({ queryKey: ["designs"] });
+    },
+  });
+}
+
+/** End the active session and clear cached user-owned designs. */
+export function useSignOut() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<AuthSession> => {
+      const { data, error, response } = await api.POST("/api/auth/signout");
+      return data ?? fail(response, error);
+    },
+    onSuccess: (session) => {
+      qc.setQueryData(["auth", "session"], session);
+      qc.removeQueries({ queryKey: ["designs"] });
+      qc.removeQueries({ queryKey: ["design"] });
+    },
+  });
+}

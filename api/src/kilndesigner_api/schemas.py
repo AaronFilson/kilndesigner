@@ -805,3 +805,37 @@ class V2EngineeringResponse(BaseModel):
     door_headers: V2DoorHeaderAnalysis
     hybrid: V2HybridFiringAnalysis | None = None
     check_sheets: list[V2CheckSheet]
+
+
+class UserOut(BaseModel):
+    """Public profile returned for the signed-in user."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    email: str
+    display_name: str
+    created_at: datetime
+
+
+class AuthSessionResponse(BaseModel):
+    """Current authentication state plus instance flags for the frontend shell."""
+
+    user: UserOut | None = None
+    auth_required: bool = False
+    site_label: str | None = None
+
+
+class SignUpInput(BaseModel):
+    """Account registration payload."""
+
+    email: str
+    password: str
+    display_name: str | None = None
+
+
+class SignInInput(BaseModel):
+    """Email + password sign-in payload."""
+
+    email: str
+    password: str

@@ -243,12 +243,12 @@ function stubDesignD1() {
 describe("DesignList workbench", () => {
   it("filters designs by search, links to compare, and shows empty/error states", async () => {
     server.routes.set("GET /api/designs", () => json({ detail: "DB offline" }, 503));
-    await app("/");
+    await app("/designs");
     expect(await screen.findByText("DB offline")).toBeTruthy();
 
     cleanup();
     server.routes.set("GET /api/designs", () => json([]));
-    await app("/");
+    await app("/designs");
     expect(await screen.findByText("No designs yet. Start one from a design file (YAML).")).toBeTruthy();
 
     cleanup();
@@ -258,7 +258,7 @@ describe("DesignList workbench", () => {
         { id: "d2", name: "Gas Crossdraft", created_at: when(1), updated_at: when(3) },
       ]),
     );
-    await app("/");
+    await app("/designs");
     const list = await screen.findByRole("list");
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     expect(within(list).getAllByRole("link", { name: "Compare" })[0]!.getAttribute("href")).toBe(
@@ -284,7 +284,7 @@ describe("DesignList workbench", () => {
     server.routes.set("GET /api/library", () => json(sampleLibrary));
     server.routes.set("POST /api/v2/geometry", () => json(sampleGeometry));
 
-    await app("/");
+    await app("/designs");
     await screen.findByRole("link", { name: "Test kiln" });
 
     // Cancel delete confirmation, then confirm delete failure, then confirm delete success

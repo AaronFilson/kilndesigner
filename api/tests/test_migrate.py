@@ -50,7 +50,14 @@ def test_the_migrate_command_creates_the_tables_in_the_database_the_settings_nam
         get_settings.cache_clear()  # back to the settings without the variable
         asyncio.run(_as_admin(fresh, drop))
 
-    assert {"design", "design_version", "build", "alembic_version"} <= tables
+    assert {
+        "app_user",
+        "user_session",
+        "design",
+        "design_version",
+        "build",
+        "alembic_version",
+    } <= tables
     assert revision == ScriptDirectory.from_config(alembic_config()).get_current_head()
 
 
