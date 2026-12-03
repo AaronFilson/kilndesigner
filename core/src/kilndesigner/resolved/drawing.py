@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import textwrap
 from dataclasses import dataclass
+from typing import Any
 
 import build123d as bd
 from matplotlib.axes import Axes
@@ -19,7 +20,8 @@ from matplotlib.patches import Circle, Polygon
 
 from kilndesigner.resolved.elements import GROOVE_OVER_COIL
 from kilndesigner.resolved.model import RoundElectricKiln
-from kilndesigner.resolved.round_electric import MM, KilnSolid
+from kilndesigner.resolved.round_electric import KilnSolid
+from kilndesigner.resolved.solid import MM, Solid
 from kilndesigner.working import IN, length_text
 
 type Point = tuple[float, float]
@@ -33,6 +35,10 @@ FILLS = {
     "peep-brick": ("#f3e3c3", "////"),
     "floor": ("#e2d3b5", "\\\\\\\\"),
     "lid": ("#e2d3b5", "\\\\\\\\"),
+    "wall": ("#f3e3c3", "////"),
+    "door": ("#ead9b0", "xxxx"),
+    "arch": ("#e2d3b5", "\\\\\\\\"),
+    "base": ("#d9d2c4", "...."),
 }
 CURVE_STEPS = 24
 SHORT_DIMENSION = 12.0  # in: a shorter vertical dimension's label is written level
@@ -74,7 +80,7 @@ def _edge_points(edge: bd.Edge, plane: bd.Plane | None) -> Loop:
     return out
 
 
-def cut(solid: KilnSolid, plane: bd.Plane) -> list[CutPart]:
+def cut(solid: Solid[Any], plane: bd.Plane) -> list[CutPart]:
     """Every part the plane passes through, with the faces it cuts from each."""
     out: list[CutPart] = []
     for part in solid.parts:
@@ -99,19 +105,26 @@ def extents(cuts: list[CutPart]) -> tuple[float, float, float, float]:
     return min(xs), max(xs), min(ys), max(ys)
 
 
-def project(solid: KilnSolid, direction: tuple[float, float, float]) -> list[Loop]:
-    """The visible edges seen looking along ``direction`` (level), as polylines in inches."""
-    g = solid.geometry
-    mid = (g.depth / 2) * MM
-    reach = 10 * g.height * MM
-    origin = (-direction[0] * reach, -direction[1] * reach, mid)
+def project_edges(
+    solid: Solid[Any], direction: tuple[float, float, float], middle: float, reach: float
+) -> list[Loop]:
+    """The visible edges seen looking level along ``direction`` at a height ``middle`` (m) from
+    ``reach`` (m) away, as polylines in inches."""
+    mid = middle * MM
+    origin = (-direction[0] * reach * MM, -direction[1] * reach * MM, mid)
     visible, _ = solid.compound.project_to_viewport(
         origin, viewport_up=(0, 0, 1), look_at=(0, 0, mid)
     )
     return [[(x, y + mid / IN) for x, y in _edge_points(edge, None)] for edge in visible]
 
 
-def _hdim(ax: Axes, x0: float, x1: float, y: float, text: str, *, ref: float | None = None) -> None:
+def project(solid: KilnSolid, direction: tuple[float, float, float]) -> list[Loop]:
+    """The visible edges seen looking along ``direction`` (level), as polylines in inches."""
+    g = solid.geometry
+    return project_edges(solid, direction, g.depth / 2, 10 * g.height)
+
+
+def hdim(ax: Axes, x0: float, x1: float, y: float, text: str, *, ref: float | None = None) -> None:
     """A horizontal dimension from x0 to x1 at height y, its witness lines from ``ref``."""
     if ref is not None:
         for x in (x0, x1):
@@ -120,7 +133,7 @@ def _hdim(ax: Axes, x0: float, x1: float, y: float, text: str, *, ref: float | N
     ax.text((x0 + x1) / 2, y, text, color=DIM, fontsize=7, ha="center", va="bottom")
 
 
-def _vdim(
+def vdim(
     ax: Axes,
     y0: float,
     y1: float,
@@ -145,7 +158,7 @@ def _vdim(
         ax.text(x - 0.6, middle, text, color=DIM, fontsize=7, ha="right", va="center")
 
 
-def _fill(ax: Axes, cuts: list[CutPart]) -> None:
+def fill(ax: Axes, cuts: list[CutPart]) -> None:
     for part in cuts:
         colour, hatch = FILLS[part.kind]
         for loop in part.loops:
@@ -154,11 +167,11 @@ def _fill(ax: Axes, cuts: list[CutPart]) -> None:
             )
 
 
-def _frame(ax: Axes, title: str, centre: Point) -> None:
+def frame(ax: Axes, title: str, centre: Point, view: tuple[float, float] = VIEW) -> None:
     """The view's window: the same size for every view, about the view's own centre."""
     ax.set_aspect("equal")
-    ax.set_xlim(centre[0] - VIEW[0] / 2, centre[0] + VIEW[0] / 2)
-    ax.set_ylim(centre[1] - VIEW[1] / 2, centre[1] + VIEW[1] / 2)
+    ax.set_xlim(centre[0] - view[0] / 2, centre[0] + view[0] / 2)
+    ax.set_ylim(centre[1] - view[1] / 2, centre[1] + view[1] / 2)
     ax.axis("off")
     ax.set_title(title, fontsize=9, color=INK, loc="left", fontweight="bold")
 
@@ -166,10 +179,10 @@ def _frame(ax: Axes, title: str, centre: Point) -> None:
 def _plan(ax: Axes, solid: KilnSolid) -> None:
     g = solid.geometry
     level = g.peep_levels[len(g.peep_levels) // 2] if g.peep_levels else g.depth / 2
-    _fill(ax, cut(solid, bd.Plane.XY.offset(level * MM)))
+    fill(ax, cut(solid, bd.Plane.XY.offset(level * MM)))
     a_in, a_out = inches(g.inner_apothem), inches(g.outer_apothem)
-    _hdim(ax, -a_in, a_in, 5.0, f"{label(2 * g.inner_apothem)} inside, across flats")
-    _hdim(ax, a_in, a_out, 5.0, "")
+    hdim(ax, -a_in, a_in, 5.0, f"{label(2 * g.inner_apothem)} inside, across flats")
+    hdim(ax, a_in, a_out, 5.0, "")
     ax.text(
         a_out + 1.0, 5.0, f"{label(g.wall)} wall", color=DIM, fontsize=7, ha="left", va="center"
     )
@@ -189,7 +202,7 @@ def _plan(ax: Axes, solid: KilnSolid) -> None:
         rotation_mode="anchor",
     )
     half = inches(g.face) / 2
-    _hdim(ax, -half, half, -a_out - 4.5, "", ref=-a_out)
+    hdim(ax, -half, half, -a_out - 4.5, "", ref=-a_out)
     ax.text(
         half + 1.0,
         -a_out - 4.5,
@@ -199,7 +212,7 @@ def _plan(ax: Axes, solid: KilnSolid) -> None:
         ha="left",
         va="center",
     )
-    _hdim(
+    hdim(
         ax,
         -a_out,
         a_out,
@@ -208,7 +221,7 @@ def _plan(ax: Axes, solid: KilnSolid) -> None:
         ref=-a_out * 0.2,
     )
     ax.text(0, -a_out - 1.8, "FRONT", fontsize=6, color=INK, ha="center", va="center")
-    _frame(
+    frame(
         ax,
         f"PLAN: section B–B, {length_text(level * MM, us=True)} above the floor",
         (0.0, -4.0),
@@ -217,7 +230,7 @@ def _plan(ax: Axes, solid: KilnSolid) -> None:
 
 def _section(ax: Axes, solid: KilnSolid) -> None:
     g = solid.geometry
-    _fill(ax, cut(solid, bd.Plane.YZ))
+    fill(ax, cut(solid, bd.Plane.YZ))
     a_in, a_out = inches(g.inner_apothem), inches(g.outer_apothem)
     floor, depth, lid = inches(g.floor), inches(g.depth), inches(g.lid)
     stand = inches(g.stand)
@@ -227,16 +240,16 @@ def _section(ax: Axes, solid: KilnSolid) -> None:
         ax.plot([x, x], [ground, -floor], color=INK, lw=0.8, ls="--")
     ax.text(0, ground + stand / 2, "stand (not detailed)", fontsize=6, color=INK, ha="center")
     left = -a_out - 3.0
-    _vdim(ax, ground, -floor, left, label(g.stand), ref=-a_out)
-    _vdim(ax, -floor, 0.0, left, label(g.floor), ref=-a_out)
-    _vdim(ax, 0.0, depth, left, f"{label(g.depth)} inside", ref=-a_out)
-    _vdim(ax, depth, depth + lid, left, label(g.lid), ref=-a_out)
-    _vdim(ax, -floor, depth + lid, left - 8.0, f"{label(g.height)} body", ref=left)
+    vdim(ax, ground, -floor, left, label(g.stand), ref=-a_out)
+    vdim(ax, -floor, 0.0, left, label(g.floor), ref=-a_out)
+    vdim(ax, 0.0, depth, left, f"{label(g.depth)} inside", ref=-a_out)
+    vdim(ax, depth, depth + lid, left, label(g.lid), ref=-a_out)
+    vdim(ax, -floor, depth + lid, left - 8.0, f"{label(g.height)} body", ref=left)
     right = a_out + 3.5
-    _vdim(ax, 0.0, inches(g.course), right, f"{label(g.course)} course", ref=a_out, text_right=True)
+    vdim(ax, 0.0, inches(g.course), right, f"{label(g.course)} course", ref=a_out, text_right=True)
     # The inside width, set between two peepholes' centre lines
     across = inches((g.courses // 2) * g.course + g.peep_height + g.course / 2)
-    _hdim(ax, -a_in, a_in, across, f"{label(2 * g.inner_apothem)} inside")
+    hdim(ax, -a_in, a_in, across, f"{label(2 * g.inner_apothem)} inside")
     for i, level in enumerate(g.peep_levels):
         z = inches(level)
         ax.plot([-a_out - 1.5, -a_in + 1.5], [z, z], color=DIM, lw=0.5, ls="-.")
@@ -268,7 +281,7 @@ def _section(ax: Axes, solid: KilnSolid) -> None:
     ax.text(-a_out, depth + lid + 1.0, "FRONT", fontsize=6, color=INK, ha="center")
     ax.text(0, depth + lid / 2, "lid", fontsize=6, color=INK, ha="center", va="center")
     ax.text(0, -floor / 2, "floor slab", fontsize=6, color=INK, ha="center", va="center")
-    _frame(ax, "SECTION A–A: through the axis, front to back", (0.0, depth / 2 - 4.0))
+    frame(ax, "SECTION A–A: through the axis, front to back", (0.0, depth / 2 - 4.0))
 
 
 def _elevation(ax: Axes, solid: KilnSolid) -> None:
@@ -289,7 +302,7 @@ def _elevation(ax: Axes, solid: KilnSolid) -> None:
             va="center",
         )
     ax.text(-reach - 1.5, top + 0.8, "course", fontsize=6, color=DIM, ha="right")
-    _hdim(
+    hdim(
         ax,
         -reach,
         reach,
@@ -297,7 +310,7 @@ def _elevation(ax: Axes, solid: KilnSolid) -> None:
         f"{label(2 * g.outer_apothem)} outside, across flats",
         ref=-floor,
     )
-    _frame(ax, "FRONT ELEVATION: the brickwork, jacket off", (0.0, inches(g.depth) / 2 - 4.0))
+    frame(ax, "FRONT ELEVATION: the brickwork, jacket off", (0.0, inches(g.depth) / 2 - 4.0))
 
 
 def _notes(ax: Axes, kiln: RoundElectricKiln, solid: KilnSolid) -> None:

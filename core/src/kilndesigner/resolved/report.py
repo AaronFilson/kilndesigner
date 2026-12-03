@@ -6,13 +6,14 @@ model's own, gives the difference, and says "agrees" or "differs" by a rule stat
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Any
 
 from matplotlib.figure import Figure
 
 from kilndesigner import library
-from kilndesigner.cones import cone_temperature
+from kilndesigner.cones import cone_rates, cone_temperature
 from kilndesigner.resolved.elements import (
     COIL_RATIO,
     KANTHAL_REFERENCE,
@@ -53,7 +54,7 @@ def fahrenheit(kelvin: float) -> float:
     return (kelvin - 273.15) * 1.8 + 32.0
 
 
-def _size(name: str, printed: float, model: float, unit: str, note: str) -> Check:
+def size_check(name: str, printed: float, model: float, unit: str, note: str) -> Check:
     off = (model - printed) / printed
     verdict = "agrees" if abs(off) <= SIZE_TOLERANCE else "differs"
     return Check(
@@ -61,12 +62,33 @@ def _size(name: str, printed: float, model: float, unit: str, note: str) -> Chec
     )
 
 
-def _within(name: str, low: float, high: float, model: float, unit: str, note: str) -> Check:
+def cone_check(cone: str, firing: Firing, empty: Firing, note: str) -> Check:
+    """Does the loaded kiln bend its cone? A cone falls at a lower temperature the slower the
+    climb, and Orton tabulates it down to a slowest rate. So the kiln must reach the cone's
+    temperature at 60 °C/h (more than a slower climb needs) while still climbing at least as
+    fast as the slowest rate Orton tabulates."""
+    cone_k = si(cone_temperature(cone, CONE_RATE_C_PER_HOUR), "K")
+    slowest = min(cone_rates(cone))
+    return Check(
+        f"Reaches cone {cone}",
+        f"cone {cone}: {fahrenheit(cone_k):.0f} °F at {CONE_RATE_C_PER_HOUR} °C/h (Orton); "
+        f"slowest tabulated rate {slowest} °C/h",
+        f"with {firing.load_mass / LB:.0f} lb in it, climbs the last 100 °C at "
+        f"{firing.final_rate:.0f} °C/h ({firing.final_rate * 1.8:.0f} °F/h)"
+        if firing.reached
+        else f"with {firing.load_mass / LB:.0f} lb in it, does not reach it",
+        "agrees" if firing.reached and firing.final_rate >= slowest else "differs",
+        f"Empty, the last 100 °C go at {empty.final_rate:.0f} °C/h. {note}",
+    )
+
+
+def within_check(name: str, low: float, high: float, model: float, unit: str, note: str) -> Check:
     verdict = "agrees" if low - 1e-9 <= model <= high + 1e-9 else "differs"
-    return Check(name, f"{low:g} to {high:g} {unit}", f"{model:.3g} {unit}", verdict, note)
+    shown = f"{model:.3g}" if abs(model) < 1000 else f"{model:,.0f}"
+    return Check(name, f"{low:g} to {high:g} {unit}", f"{shown} {unit}", verdict, note)
 
 
-def _climb(firing: Firing) -> str:
+def climb_text(firing: Firing) -> str:
     what = (
         f"with {firing.load_mass / LB:.0f} lb of ware and shelves" if firing.load_mass else "empty"
     )
@@ -82,7 +104,7 @@ def _climb(firing: Firing) -> str:
     )
 
 
-def _firing_dict(firing: Firing) -> dict[str, Any]:
+def firing_dict(firing: Firing) -> dict[str, Any]:
     return {
         "power_W": firing.power,
         "load_kg": firing.load_mass,
@@ -145,8 +167,8 @@ class Report:
                 "parts_W": {k: v.heat_flow for k, v in self.loss.parts.items()},
                 "outside_face_K": {k: v.surface for k, v in self.loss.parts.items()},
             },
-            "firing": _firing_dict(self.firing),
-            "firing_empty": _firing_dict(self.empty),
+            "firing": firing_dict(self.firing),
+            "firing_empty": firing_dict(self.empty),
             "choices": [
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
@@ -195,8 +217,8 @@ class Report:
             "",
             "## Fired at full power from cold",
             "",
-            f"- {_climb(self.firing)}",
-            f"- {_climb(self.empty)}",
+            f"- {climb_text(self.firing)}",
+            f"- {climb_text(self.empty)}",
             "",
             "The load is taken at the chamber's temperature throughout; real ware lags it.",
             "",
@@ -214,7 +236,7 @@ def report(kiln: RoundElectricKiln, solid: KilnSolid) -> Report:
     checks: list[Check] = []
     if printed.opening_width is not None:
         checks.append(
-            _size(
+            size_check(
                 "Opening width",
                 printed.opening_width.metres() / IN,
                 g.opening / IN,
@@ -228,7 +250,7 @@ def report(kiln: RoundElectricKiln, solid: KilnSolid) -> Report:
         circle = 3.141592653589793 * (g.across_corners(g.inner_apothem) / 2) ** 2 * g.depth
         round_ = 3.141592653589793 * (g.opening / 2) ** 2 * g.depth
         checks.append(
-            _size(
+            size_check(
                 "Chamber volume",
                 si(printed.volume.quantity("[length] ** 3"), "ft**3"),
                 (g.chamber_volume + g.groove_volume) / FT3,
@@ -260,7 +282,7 @@ def report(kiln: RoundElectricKiln, solid: KilnSolid) -> Report:
     amps = power / volts
     if printed.current is not None:
         checks.append(
-            _size(
+            size_check(
                 "Current",
                 si(printed.current.quantity("[current]"), "A"),
                 amps,
@@ -293,18 +315,13 @@ def report(kiln: RoundElectricKiln, solid: KilnSolid) -> Report:
             f"{(power - loss.total) / 1000:.2f} kW is left to heat ware and brick.",
         )
     )
-    cone = kiln.rating.cone.text()
-    cone_k = si(cone_temperature(cone, CONE_RATE_C_PER_HOUR), "K")
-    rate_f = firing.final_rate * 1.8
     checks.append(
-        Check(
-            f"Reaches cone {cone}",
-            f"cone {cone} ({fahrenheit(cone_k):.0f} °F at {CONE_RATE_C_PER_HOUR} °C/h, Orton)",
-            f"with {firing.load_mass / LB:.0f} lb in it, climbs the last 100 °C at "
-            f"{firing.final_rate:.0f} °C/h ({rate_f:.0f} °F/h)",
-            "agrees" if firing.reached and firing.final_rate >= CONE_RATE_C_PER_HOUR else "differs",
-            f"Empty, the last 100 °C go at {empty.final_rate:.0f} °C/h. The load is taken at "
-            "the chamber's temperature; new elements, no allowance for their wear.",
+        cone_check(
+            kiln.rating.cone.text(),
+            firing,
+            empty,
+            "The load is taken at the chamber's temperature; new elements, no allowance for "
+            "their wear.",
         )
     )
     for part, value in (
@@ -334,21 +351,21 @@ def report(kiln: RoundElectricKiln, solid: KilnSolid) -> Report:
             "agrees" if wound.surface_load_w_in2 <= MAX_SURFACE_LOAD else "differs",
             SURFACE_REFERENCE + ".",
         ),
-        _within(
+        within_check(
             "Coil pitch",
             *PITCH_RATIO,
             wound.pitch_ratio,
             "wire diameters",
             f"Stretched to fill its {wound.rounds} round(s) of groove. {KANTHAL_REFERENCE}.",
         ),
-        _within(
+        within_check(
             "Coil diameter",
             *COIL_RATIO,
             wound.coil.outside / wound.coil.wire,
             "wire diameters",
             f"{KANTHAL_REFERENCE}.",
         ),
-        _within(
+        within_check(
             "Wire diameter",
             *WIRE_MM,
             wound.coil.wire * 1000,
@@ -369,27 +386,56 @@ def report(kiln: RoundElectricKiln, solid: KilnSolid) -> Report:
 
 def heat_chart(kiln: RoundElectricKiln, result: Report) -> Figure:
     """The loss against chamber temperature beside the elements' power, and the firing's climb."""
-    ambient = kiln.site.ambient.kelvin()
-    rating = kiln.rating.temperature.kelvin()
+    return chart(
+        lambda t: steady_loss(kiln, t),
+        kiln.site.ambient.kelvin(),
+        kiln.rating.temperature.kelvin(),
+        result.firing,
+        result.empty,
+        lambda t: result.firing.power,
+        "the elements' power",
+    )
+
+
+SHADES = ["#d6a35c", "#e8c98f", "#f3e3c3", "#c9b48a", "#b9a98f"]
+
+
+def chart(
+    loss_at: Callable[[float], SteadyLoss],
+    ambient: float,
+    rating: float,
+    loaded: Firing,
+    empty: Firing,
+    kept_at: Callable[[float], float],
+    source: str,
+) -> Figure:
+    """The shell's loss against chamber temperature beside what the source leaves in the kiln
+    (W at a chamber temperature), and the climb with and without the load."""
     fig = Figure(figsize=(12, 4.6), dpi=120, facecolor="white")
     left, right = fig.subplots(1, 2)
     temps = [ambient + (rating - ambient) * i / 12 for i in range(1, 13)]
-    losses = [steady_loss(kiln, t) for t in temps]
+    losses = [loss_at(t) for t in temps]
     names = list(losses[0].parts)
     left.stackplot(
         [fahrenheit(t) for t in temps],
         *[[loss.parts[n].heat_flow / 1000 for loss in losses] for n in names],
         labels=names,
-        colors=["#d6a35c", "#e8c98f", "#f3e3c3"],
+        colors=SHADES[: len(names)],
     )
-    left.axhline(result.firing.power / 1000, color="#b91c1c", lw=1.5, label="elements")
+    left.plot(
+        [fahrenheit(t) for t in temps],
+        [kept_at(t) / 1000 for t in temps],
+        color="#b91c1c",
+        lw=1.5,
+        label=source,
+    )
     left.set_xlabel("chamber held at (°F)")
     left.set_ylabel("heat lost through the shell (kW)")
-    left.set_title("Steady loss against the elements' power", fontsize=10, loc="left")
+    left.set_title(f"Steady loss against {source}", fontsize=10, loc="left")
     left.legend(fontsize=8, loc="upper left")
     for firing, style, name in (
-        (result.firing, "-", f"with {result.firing.load_mass / LB:.0f} lb of ware and shelves"),
-        (result.empty, "--", "empty"),
+        (loaded, "-", f"with {loaded.load_mass / LB:.0f} lb of ware and shelves"),
+        (empty, "--", "empty"),
     ):
         hours = [p.time / 3600 for p in firing.points]
         right.plot(

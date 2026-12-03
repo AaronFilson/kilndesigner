@@ -1,0 +1,109 @@
+# Nils and Herman Kähler's gas salt kiln, Næstved, Denmark (Olsen, The Kiln Book, 4th ed.,
+# pp.136-137), as a resolved model: complete and buildable. Each value is either from a source
+# (`source:`) or a labelled choice (`choice:`) made where no source gives it. The `printed` block
+# is what the book prints of the finished kiln; it is never an input, only what the model is
+# checked against.
+schema: 3
+kind: box-gas
+name: Kähler salt kiln
+sources:
+  fig-5-17: "Olsen, The Kiln Book, 4th ed., p.136, Fig. 5-17, the front cross-section
+    (docs/research/kiln-reference.pdf, PDF page 123; docs/research/olsen-kilns.md, kahler-salt)"
+  fig-5-18: "Olsen p.136, Fig. 5-18, the side cross-section (the same page)"
+  olsen-136: "Olsen pp.136-137, the text (docs/research/olsen-kilns.md, kahler-salt)"
+  olsen-222: "Olsen p.222: the MR-750 venturi burner gives 75,000 BTU/hr on natural gas at 8 in
+    w.c. (core/src/kilndesigner/data/gas.yaml; docs/research/burner-inputs.md)"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+chamber:
+  width: {value: 30 in, source: fig-5-17}
+  depth: {value: 36 in, source: fig-5-18}
+  height: {value: 48 in, source: fig-5-18}  # the floor to the arch line
+  wall: {value: 7.5 in, source: fig-5-17}  # "All walls 7½ in thick"
+  material:
+    value: ifb-jm28
+    choice: "The figure says light-weight high-alumina insulating brick and names K28 for the
+      port blocks; no grade is given for the walls. A 2800 °F insulating brick is taken."
+arch:
+  rise:
+    value: 3.75 in
+    choice: "A sprung arch is drawn; its rise isn't printed. 1½ in to the foot of span is taken,
+      Olsen's usual sprung arch."
+  thickness: {value: 4.5 in, choice: "not printed; one ring of brick on edge"}
+  material: {value: ifb-jm28, choice: "as the walls"}
+hearth:
+  slab: {value: 4.5 in, choice: "the floor slab's thickness isn't printed; a brick on edge"}
+  gap: {value: 4.5 in, source: fig-5-18}  # the slab stands this clear of the front and back walls
+  flues: {value: 3, source: fig-5-17}
+  flue_width: {value: 9 in, source: fig-5-17}  # "EXIT FLUES 4½ x 9"
+  flue_height: {value: 4.5 in, source: fig-5-17}
+  base: {value: 7.5 in, choice: "what lies under the flue channels isn't drawn; as the walls"}
+  material: {value: ifb-jm28, choice: "as the walls"}
+door:
+  thickness: {value: 4.5 in, source: fig-5-18}
+  material: {value: ifb-jm28, choice: "as the walls"}
+setting:
+  width: {value: 24 in, source: fig-5-17}  # between the dashed stacking lines
+  depth: {value: 24 in, source: fig-5-18}
+burners:
+  fuel: {value: natural-gas, choice: "the book says gas with forced air, not which gas"}
+  model:
+    value: GACO MR750
+    choice: "The book says forced-air burners and gives no make or rating. Of the burners whose
+      ratings are held, four MR-750 venturi burners on natural gas, 75,000 BTU/hr each (Olsen
+      p.222), come nearest Olsen's Rule 1 of about 10,000 BTU per cubic foot an hour (p.226):
+      300,000 over the chamber's 31.6 cu ft is 9,500. A venturi burner has no fan, so the
+      chimney must draw the air: the report checks that it can."
+  pressure: {value: 8 inH2O, source: olsen-222}  # the pressure the MR-750's rating is given at
+  air_ratio: {value: 1.1, choice: "not printed; 10 % excess air, a clean oxidising flame"}
+  port_width: {value: 4.5 in, choice: "the port blocks aren't sized; Olsen's side port (p.173)"}
+  port_height: {value: 5 in, choice: "with the width, Olsen's 4½ x 5 in side port (p.173)"}
+  from_end:
+    value: 4.5 in
+    choice: "Along the wall the ports aren't dimensioned: the left pair is drawn near the front,
+      the right pair near the back. A port's width in from the end wall is taken."
+  left: [{value: 18 in, source: fig-5-17}, {value: 39 in, source: fig-5-17}]
+  right: [{value: 9 in, source: fig-5-17}, {value: 28 in, source: fig-5-17}]
+flue:
+  collector_width: {value: 9 in, source: fig-5-18}  # "COLLECTION FLUE CHANNELS 4½ x 9 each"
+  collector_height: {value: 4.5 in, source: fig-5-18}
+  chimney_width: {value: 9 in, source: fig-5-17}  # "CHIMNEY FLUE 9 x 7 max"
+  chimney_depth: {value: 7 in, source: fig-5-17}
+  chimney_height:
+    value: 11 ft
+    choice: "The figure prints a chimney height of 10 to 12 ft without saying from where; its
+      middle is taken, as the chimney's top above the chamber's floor."
+  route:
+    value: back
+    choice: "The way from the channels to the chimney isn't drawn. Taken: the three channels
+      run to a collecting channel under the back wall, whose two halves meet at a riser behind
+      the wall's middle, which carries on up as the chimney."
+spy_holes:
+  diameter: {value: 1.5 in, choice: "scaled off Fig. 5-18; not printed"}
+  heights:
+    - {value: 11 in, choice: "scaled off Fig. 5-18 to about 1½ in; not printed"}
+    - {value: 22 in, choice: "scaled off Fig. 5-18 to about 1½ in; not printed"}
+    - {value: 34 in, choice: "scaled off Fig. 5-18 to about 1½ in; not printed"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware:
+    value: 315 lb
+    choice: "No setting is weighed. 160 kg per cubic metre of chamber, a kiln maker's test load
+      inside the EU BREF's 60 to 260 (kiln-settings.md §2), over 0.895 m³."
+  shelves:
+    value: 264 lb
+    choice: "Six layers of two 12 x 24 in shelves on the 24 x 24 in setting, at Olsen's 22 lb
+      for a 1 in silicon carbide shelf (pp.33-35). Posts are left out."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "No specific heat is held for ware or shelves. VDI's fireclay curve, which the
+      library holds under this brick, stands for both."
+site:
+  ambient: {value: 70 degF, choice: "a room temperature to start from"}
+rating:
+  cone: {value: "10", choice: "no cone is printed; salt-glazed stoneware is taken at cone 10"}
+  temperature: {value: 2345 degF, choice: "Orton's cone 10 at 60 °C an hour"}
+printed:
+  outside_width: {value: 45 in, source: fig-5-17}
+  stacking: {value: 16 ft**3, source: olsen-136}
+  door_to_back: {value: 40.5 in, source: fig-5-18}

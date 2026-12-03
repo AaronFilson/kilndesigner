@@ -11,14 +11,16 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from functools import cached_property
 
 import build123d as bd
 
 from kilndesigner.resolved.elements import coil
 from kilndesigner.resolved.model import RoundElectricKiln
+from kilndesigner.resolved.solid import MM, KilnPart, Solid
+from kilndesigner.resolved.solid import less as _less
+from kilndesigner.resolved.solid import prism as _prism
 
-MM = 1000.0  # millimetres in a metre
+__all__ = ["MM", "Geometry", "KilnPart", "KilnSolid", "build"]
 
 
 @dataclass(frozen=True)
@@ -175,37 +177,7 @@ class Geometry:
         return ring * self.groove * len(self.groove_levels)
 
 
-@dataclass(frozen=True)
-class KilnPart:
-    """One piece of the kiln as built: a brick or a slab."""
-
-    name: str
-    kind: str  # wall-brick, peep-brick, floor, lid
-    material: str
-    solid: bd.Part
-
-
-@dataclass(frozen=True)
-class KilnSolid:
-    geometry: Geometry
-    parts: tuple[KilnPart, ...]
-
-    @cached_property
-    def compound(self) -> bd.Compound:
-        return bd.Compound(children=[p.solid for p in self.parts], label="kiln")
-
-    def volume(self, kind: str | None = None) -> float:
-        """The solid volume of the parts of a kind, or of all (m³)."""
-        return sum(p.solid.volume for p in self.parts if kind in (None, p.kind)) / MM**3
-
-    def count(self, *kinds: str) -> int:
-        return sum(1 for p in self.parts if p.kind in kinds)
-
-
-def _prism(points: list[tuple[float, float]], z: float, height: float) -> bd.Part:
-    """A plan polygon (m) raised from ``z`` by ``height``, as a solid in mm."""
-    face = bd.make_face(bd.Polyline(*[(x * MM, y * MM) for x, y in points], close=True))
-    return bd.Pos(0, 0, z * MM) * bd.extrude(face, amount=height * MM)
+KilnSolid = Solid[Geometry]  # parts kinds: wall-brick, peep-brick, floor, lid
 
 
 def _ring(g: Geometry, apothem: float) -> list[tuple[float, float]]:
@@ -243,12 +215,6 @@ def _groove_plan(g: Geometry, facet: int) -> list[tuple[float, float]]:
     near, far = g.inner_apothem - g.wall, g.inner_apothem + g.groove
     corners = [(far, -g.face), (far, g.face), (near, g.face), (near, -g.face)]
     return [(radial[0] * v + along[0] * u, radial[1] * v + along[1] * u) for v, u in corners]
-
-
-def _less(solid: bd.Part, cutter: bd.Part) -> bd.Part:
-    out = solid - cutter
-    assert isinstance(out, bd.Part)
-    return out
 
 
 def build(kiln: RoundElectricKiln) -> KilnSolid:

@@ -18,11 +18,11 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from kilndesigner.units import Quantity, parse_quantity, si
 
 
-class _Strict(BaseModel):
+class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-class Value(_Strict):
+class Value(Strict):
     """One value with its basis: exactly one of a source's key and a choice's reason."""
 
     value: str | int | float
@@ -56,7 +56,7 @@ class Value(_Strict):
         return str(self.value)
 
 
-class Chamber(_Strict):
+class Chamber(Strict):
     sides: Value
     brick_face: Value  # one brick's face on the outside of the ring
     wall: Value
@@ -65,24 +65,24 @@ class Chamber(_Strict):
     material: Value
 
 
-class Slab(_Strict):
+class Slab(Strict):
     thickness: Value
     material: Value
 
 
-class Peepholes(_Strict):
+class Peepholes(Strict):
     count: Value
     diameter: Value
     height_in_course: Value  # the hole's centre above its course's bed
 
 
-class Grooves(_Strict):
+class Grooves(Strict):
     """The element grooves, evenly spaced up the wall. Their width and depth follow the coil."""
 
     per_course: Value  # rounds of groove in each course of brick
 
 
-class Load(_Strict):
+class Load(Strict):
     """What is fired: the ware and the shelves under it, taken at the chamber's temperature."""
 
     ware: Value
@@ -90,16 +90,16 @@ class Load(_Strict):
     material: Value  # the library material whose specific heat stands for both
 
 
-class Stand(_Strict):
+class Stand(Strict):
     height: Value
 
 
-class Shell(_Strict):
+class Shell(Strict):
     wall_emissivity: Value
     brick_emissivity: Value
 
 
-class Elements(_Strict):
+class Elements(Strict):
     power: Value
     voltage: Value
     phase: Value
@@ -110,16 +110,16 @@ class Elements(_Strict):
     coil_ratio: Value  # the coil's outside diameter over the wire's
 
 
-class Site(_Strict):
+class Site(Strict):
     ambient: Value
 
 
-class Rating(_Strict):
+class Rating(Strict):
     cone: Value
     temperature: Value
 
 
-class Printed(_Strict):
+class Printed(Strict):
     """What the maker prints of the finished kiln: checks, never inputs."""
 
     opening_width: Value | None = None
@@ -129,7 +129,7 @@ class Printed(_Strict):
     breaker: Value | None = None
 
 
-class RoundElectricKiln(_Strict):
+class RoundElectricKiln(Strict):
     """A faceted ('round') electric top-loader: rings of whole bricks on a slab, under a lid."""
 
     schema_version: Literal[3]
@@ -160,7 +160,7 @@ class RoundElectricKiln(_Strict):
         """Every value with its path, in the file's order."""
         out: list[tuple[str, Value]] = []
         for section, part in self:
-            if isinstance(part, _Strict):
+            if isinstance(part, Strict):
                 out += [(f"{section}.{k}", v) for k, v in part if isinstance(v, Value)]
         return out
 
