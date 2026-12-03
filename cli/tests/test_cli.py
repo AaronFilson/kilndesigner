@@ -23,6 +23,17 @@ def test_check_accepts_a_valid_design() -> None:
     assert "is valid" in result.output
 
 
+@pytest.mark.slow
+@pytest.mark.geometry
+def test_kiln_builds_a_resolved_kiln(tmp_path: Path) -> None:
+    design = Path(__file__).parents[2] / "examples" / "resolved" / "skutt-km-1227-3.yaml"
+    result = runner.invoke(app, ["kiln", str(design), "--out", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    assert "| Opening width | 28 in | 28.08 in | agrees |" in result.output
+    assert (tmp_path / "drawing.pdf").exists()
+    assert (tmp_path / "kiln.step").exists()
+
+
 def test_check_rejects_an_invalid_design(tmp_path: Path) -> None:
     bad = tmp_path / "bad.yaml"
     bad.write_text("schema: 2\nname: x\n", encoding="utf-8")

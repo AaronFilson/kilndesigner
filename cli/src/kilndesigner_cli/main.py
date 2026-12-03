@@ -16,6 +16,7 @@ from pydantic import ValidationError
 
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2.follows import link, merged
+from kilndesigner.resolved.build import build_kiln
 from kilndesigner.results import write_v2_firing
 from kilndesigner.units import UnitError, parse_quantity, si
 from kilndesigner.v2 import (
@@ -68,6 +69,19 @@ for stream in (sys.stdout, sys.stderr):
 def check(design: DesignPath) -> None:
     """Check that an ADR 0018 (design2) design file is valid."""
     v2_check(design)
+
+
+@app.command()
+def kiln(
+    design: DesignPath,
+    out: Annotated[Path, typer.Option(help="Folder for the drawings, model and report")] = Path(
+        "out"
+    ),
+) -> None:
+    """Build a resolved kiln: its solid, its drawings and its checks against the maker's figures."""
+    result, written = build_kiln(design, out)
+    typer.echo(result.markdown())
+    typer.echo("Wrote " + ", ".join(str(p) for p in written))
 
 
 @app.command()

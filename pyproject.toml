@@ -141,6 +141,7 @@ forbidden_modules = [
     "kilndesigner.library",
     "kilndesigner.numeric",
     "kilndesigner.outline",
+    "kilndesigner.resolved",
     "kilndesigner.results",
     "kilndesigner.sheet",
     "kilndesigner.thermal",
