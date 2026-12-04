@@ -39,6 +39,12 @@ FILLS = {
     "door": ("#ead9b0", "xxxx"),
     "arch": ("#e2d3b5", "\\\\\\\\"),
     "base": ("#d9d2c4", "...."),
+    "skewback": ("#e9b98a", "xx"),
+    "port-block": ("#9aa5b1", "++"),
+    "fill": ("#f1f5d8", "oo"),
+    "surround": ("#f6ecd9", "||"),
+    "chimney": ("#d9a38c", "//"),
+    "damper": ("#374151", ""),
 }
 CURVE_STEPS = 24
 SHORT_DIMENSION = 12.0  # in: a shorter vertical dimension's label is written level
@@ -116,6 +122,19 @@ def project_edges(
         origin, viewport_up=(0, 0, 1), look_at=(0, 0, mid)
     )
     return [[(x, y + mid / IN) for x, y in _edge_points(edge, None)] for edge in visible]
+
+
+def view_edges(
+    solid: Solid[Any], eye: tuple[float, float, float], look_at: tuple[float, float, float]
+) -> list[Loop]:
+    """The visible edges seen from ``eye`` looking at ``look_at`` (m), z up, as polylines in
+    inches in the picture's own axes: a view to look at, not to measure from."""
+    visible, _ = solid.compound.project_to_viewport(
+        (eye[0] * MM, eye[1] * MM, eye[2] * MM),
+        viewport_up=(0, 0, 1),
+        look_at=(look_at[0] * MM, look_at[1] * MM, look_at[2] * MM),
+    )
+    return [_edge_points(edge, None) for edge in visible]
 
 
 def project(solid: KilnSolid, direction: tuple[float, float, float]) -> list[Loop]:

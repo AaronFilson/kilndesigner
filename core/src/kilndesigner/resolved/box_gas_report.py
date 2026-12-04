@@ -31,9 +31,10 @@ from kilndesigner.resolved.report import (
 )
 from kilndesigner.units import si
 
-BTU_HR = 0.29307107  # W
+BTU_HR = box_gas_heat.BTU_HR
+CFM = box_gas_heat.CFM
 IN_WC = 249.0889  # Pa
-COLD_START = 100.0  # K above the room: the gases early in a firing, when the draft is weakest
+COLD_START = 100.0  # K above the room: the gases early in a firing, when the chimney is weakest
 # Olsen's Rule 1 (p.226, p.228; kiln-reference.md): an insulating-brick kiln takes about 10,000
 # BTU per cubic foot of interior an hour at peak, and "low figures of 7000"
 RULE_1 = (7000.0, 10000.0)
@@ -59,8 +60,13 @@ class BoxReport:
             "name": self.kiln.name,
             "geometry": {
                 "outside_width_m": g.outside_width,
-                "outside_depth_m": g.outside_depth,
+                "body_length_m": g.body_length,
+                "chimney_top_m": g.chimney_height,
                 "crown_m": g.crown,
+                "top_m": g.top,
+                "door_width_m": g.width + 2 * g.lap,
+                "door_height_m": g.door_top + g.lap,
+                "door_top_m": g.door_top,
                 "arch_radius_m": g.radius,
                 "chamber_volume_m3": g.chamber_volume,
                 "setting_volume_m3": g.setting_volume,
@@ -78,8 +84,8 @@ class BoxReport:
                 "fuel_kg_per_s": self.path.fuel,
                 "air_kg_per_s": self.path.air,
                 "draft_left_over_Pa": self.path.surplus,
-                "most_air_ratio": self.path.most_air_ratio,
-                "front_share": self.path.front_share,
+                "blower_air_m3_per_s": self.path.blower_air,
+                "blower_rating_m3_per_s": self.path.blower_rating,
                 "residence_s": self.path.residence,
                 "flame_K": self.path.flame_temperature,
                 "clearance_velocity_m_per_s": self.path.clearance_velocity,
@@ -122,11 +128,12 @@ class BoxReport:
             "|---|---|---|---|---|",
             *rows,
             "",
-            f"- **Draft:** {p.surplus:.1f} Pa ({p.surplus / IN_WC:.3f} in w.c.) is left over at "
-            "this flow, for the damper to take up. Wide open, the chimney would draw "
-            f"{p.most_air_ratio:.1f} times the air the gas needs.",
-            f"- **Split:** {p.front_share:.0%} of the gas leaves by the front floor gap, "
-            f"{1 - p.front_share:.0%} by the back.",
+            f"- **Chimney:** its lift is {p.surplus:.1f} Pa ({p.surplus / IN_WC:.3f} in w.c.) "
+            "more than the path loses at this flow. With the damper open it would pull the "
+            "chamber that far below the room's pressure at the burner ports' height; the damper "
+            "takes it up.",
+            f"- **Blowers:** each burner's blower brings {p.blower_air / CFM:.0f} cu ft of air a "
+            f"minute, of the {p.blower_rating / CFM:.0f} it is rated for.",
             f"- **Time in the chamber:** {p.residence:.1f} s, the chamber taken empty.",
             f"- **Flame:** {fahrenheit(p.flame_temperature):.0f} °F at its hottest (adiabatic), "
             f"{fahrenheit(p.flame_temperature) - fahrenheit(p.chamber):.0f} °F above the chamber.",
@@ -137,7 +144,8 @@ class BoxReport:
             "walls it has heated, far more than by the gas's touch.",
             "",
             "The gases are taken at the chamber's temperature to the chimney's top, and the "
-            "ware's own resistance to the flow is left out: the real draft is weaker than this.",
+            "ware's own resistance to the flow is left out: the real chimney pulls less than "
+            "this.",
             "",
         ]
 
@@ -225,10 +233,9 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
             size_check(
                 "Door to the back wall's inside",
                 printed.door_to_back.metres() / IN,
-                (g.depth + g.door) / IN,
+                g.door_to_back / IN,
                 "in",
-                "The figure doesn't say what this dimension spans; it is taken as the chamber's "
-                "depth and the door's thickness.",
+                "The chamber's depth and the reveal the door closes on.",
             )
         )
     rating = kiln.rating.temperature.kelvin()
@@ -238,13 +245,25 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
     empty = box_gas_heat.fire(kiln, loaded=False)
     cone = kiln.rating.cone.text()
     kept = flame.kept(rating)
+    burner = box_gas_heat.power_burner(kiln.burners.model.text())
+    count = box_gas_heat.burner_count(kiln)
     rules = [
         within_check(
             "Burner input for the chamber's size",
             *RULE_1,
-            flame.gross / BTU_HR / (g.chamber_volume / FT3),
+            # In the rule's own units, so the design's figure is compared as it was written
+            si(kiln.burners.firing_rate.quantity("[power] / [length] ** 3"), "Btu/hr/ft**3"),
             "BTU/cu ft/hr",
-            f"{RULE_1_REFERENCE}. The input is itself a choice made by this rule.",
+            f"{RULE_1_REFERENCE}. The design's firing rate is this rule's figure.",
+        ),
+        Check(
+            "Burners within their rating",
+            f"{burner.model}: up to {burner.most / BTU_HR:,.0f} BTU/hr each",
+            f"{count} burners at {flame.gross / count / BTU_HR:,.0f} BTU/hr each, "
+            f"{flame.gross / count / burner.most:.0%} of the rating",
+            "agrees" if flame.gross / count <= burner.most else "differs",
+            "Forced-air burners are throttled to the firing rate. The maker gives no least "
+            "input, so how far down this one turns isn't checked.",
         ),
         Check(
             "Holds its rated temperature",
@@ -257,25 +276,33 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
     ]
     path = gas_path(kiln, rating)
     cold = gas_path(kiln, kiln.site.ambient.kelvin() + COLD_START)
-    rules.append(
+    rules += [
         Check(
-            "Chimney draws the burners' air",
-            f"{path.air_ratio:g} times the air the gas needs, burners full on",
-            f"draws up to {path.most_air_ratio:.1f} times at {fahrenheit(rating):.0f} °F, "
-            f"{cold.most_air_ratio:.1f} times with the gases only {COLD_START:.0f} °C above "
-            "the room",
-            "agrees"
-            if min(path.most_air_ratio, cold.most_air_ratio) >= path.air_ratio
-            else "differs",
-            "Venturi burners have no fan. The gases are taken uncooled to the chimney's top "
-            "and the ware's resistance is left out, so this is the most the draft could do.",
-        )
-    )
+            "Blowers bring the air",
+            f"{burner.model}'s blower: {burner.blower / CFM:.0f} cu ft a minute",
+            f"{path.blower_air / CFM:.0f} cu ft a minute each at {path.air_ratio:g} times the "
+            "air the gas needs",
+            "agrees" if path.blower_air <= burner.blower else "differs",
+            "Room air; the blower's rating is taken as what it delivers into the burner.",
+        ),
+        Check(
+            "Chimney carries the gases away",
+            "its lift at least the path's losses, burners full on",
+            f"{path.surplus:.1f} Pa over at {fahrenheit(rating):.0f} °F, {cold.surplus:.1f} Pa "
+            f"with the gases only {COLD_START:.0f} °C above the room",
+            "agrees" if min(path.surplus, cold.surplus) >= 0 else "differs",
+            "What is over, the damper takes up. Where the lift falls short the blowers must "
+            "push the gases out and the chamber runs above the room's pressure. The gases are "
+            "taken uncooled to the chimney's top and the ware's resistance is left out, so "
+            "this is the most the chimney could do.",
+        ),
+    ]
     for part, value in (
         ("walls", kiln.chamber.material),
         ("arch", kiln.arch.material),
         ("door", kiln.door.material),
         ("hearth", kiln.hearth.material),
+        ("port blocks", kiln.burners.block_material),
     ):
         limit = library.material(value.text()).max_service_temperature
         if limit is not None:

@@ -415,6 +415,267 @@
   source: "door-headers.md [H18], HWI Mizzou Castable Plus data sheet 12/12 (5976); combustion-and-masonry.md §6.1"
   status: verified
 
+# Morgan Thermal Ceramics Tri-Mor monolithics, from the maker's North America Product Data
+# Brochure 2012 (castables.md §15 [S88]). density: the middle of the fired range the table
+# prints. material_required: "Average lb required to place one cu. ft." (vibration cast; gunning
+# takes 10-30 % more). conductivity: ASTM C417 at the mean temperatures printed. The brochure
+# prints no specific heat for any monolithic. Where the cement's lime is under 10 % a VDI class
+# value by alumina content stands in, as for Kast-O-Lite 30 (castables.md §14.3, §15.4): status
+# "derived", not Morgan's. The anorthite-aggregate grades (13-19 % CaO) are left without one.
+
+- id: kaolite-2200
+  name: Morgan Thermal Ceramics Kaolite 2200 insulating castable
+  kind: insulating_castable
+  # 55–65 lb/ft³ fired at 1500 °F
+  density: 60 lb/ft**3
+  material_required: 59 lb/ft**3
+  max_service: 2200 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 1.48], [1000, 1.63], [1500, 1.79], [2000, 1.97]]
+  source: "castables.md §15.1, Morgan North America Product Data Brochure 2012, p.45 [S88]"
+  status: verified
+
+- id: kaolite-2300-li
+  name: Morgan Thermal Ceramics Kaolite 2300-LI insulating castable
+  kind: insulating_castable
+  # 55–66 lb/ft³ fired at 1500 °F
+  density: 60.5 lb/ft**3
+  material_required: 61 lb/ft**3
+  max_service: 2300 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 1.46], [1000, 1.65], [1500, 1.82], [2000, 2.00]]
+  source: "castables.md §15.1, Morgan North America Product Data Brochure 2012, p.47 [S88]"
+  status: verified
+
+- id: kaolite-2500-li
+  name: Morgan Thermal Ceramics Kaolite 2500-LI insulating castable
+  kind: insulating_castable
+  # 62–74 lb/ft³ fired at 1500 °F
+  density: 68 lb/ft**3
+  material_required: 68 lb/ft**3
+  max_service: 2500 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 1.86], [1000, 2.05], [1500, 2.25], [2000, 2.46]]
+  source: "castables.md §15.1, Morgan North America Product Data Brochure 2012, p.47 [S88]"
+  status: verified
+
+- id: kaolite-2800
+  name: Morgan Thermal Ceramics Kaolite 2800 insulating castable
+  kind: insulating_castable
+  # 86–104 lb/ft³ fired at 1500 °F
+  density: 95 lb/ft**3
+  material_required: 95 lb/ft**3
+  max_service: 2800 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 3.4], [1000, 3.7], [1500, 3.9], [2000, 4.2], [2500, 4.5]]
+  source: "castables.md §15.1, Morgan North America Product Data Brochure 2012, p.48 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's sillimanite refractory (53 % Al2O3, 5.9 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 978], [600, 1024], [800, 1052], [1000, 1072], [1200, 1093]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., sillimanite, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: kaolite-3000
+  name: Morgan Thermal Ceramics Kaolite 3000 insulating castable
+  kind: insulating_castable
+  # 95–108 lb/ft³ fired at 1500 °F
+  density: 101.5 lb/ft**3
+  material_required: 98 lb/ft**3
+  max_service: 3000 degF
+  conductivity:
+    # The sheet marks its 500 °F figure, 3.6, "(estimated)"; it is left out.
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[1000, 3.7], [1500, 3.9], [2000, 4.3], [2500, 4.8]]
+  source: "castables.md §15.1, Morgan North America Product Data Brochure 2012, p.48 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's sillimanite refractory (58 % Al2O3, 5.6 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 978], [600, 1024], [800, 1052], [1000, 1072], [1200, 1093]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., sillimanite, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: kaocrete-hs
+  name: Morgan Thermal Ceramics Kaocrete HS dense castable
+  kind: dense_castable
+  # 121–132 lb/ft³ fired at the use limit
+  density: 126.5 lb/ft**3
+  material_required: 125 lb/ft**3
+  max_service: 2600 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 5.9], [1000, 6.2], [1500, 6.5], [2000, 6.7]]
+  source: "castables.md §15.2, Morgan North America Product Data Brochure 2012, p.49 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's high-duty fireclay (48 % Al2O3, 8.0 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 958], [600, 999], [800, 1024], [1000, 1040], [1200, 1058]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., high-duty fireclay, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: kaocrete-28-li
+  name: Morgan Thermal Ceramics Kaocrete 28-LI dense castable
+  kind: dense_castable
+  # 121–132 lb/ft³ fired at the use limit
+  density: 126.5 lb/ft**3
+  material_required: 127 lb/ft**3
+  max_service: 2800 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 6.0], [1000, 6.3], [1500, 6.6], [2000, 6.7]]
+  source: "castables.md §15.2, Morgan North America Product Data Brochure 2012, p.49 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's high-duty fireclay (50 % Al2O3, 5.6 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 958], [600, 999], [800, 1024], [1000, 1040], [1200, 1058]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., high-duty fireclay, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: kaocast
+  name: Morgan Thermal Ceramics Kaocast dense castable
+  kind: dense_castable
+  # 123–131 lb/ft³ fired at the use limit
+  density: 127 lb/ft**3
+  material_required: 126 lb/ft**3
+  max_service: 3000 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 8.1], [1000, 7.8], [1500, 7.7], [2000, 7.7]]
+  source: "castables.md §15.2, Morgan North America Product Data Brochure 2012, p.49 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's sillimanite refractory (59 % Al2O3, 3.4 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 978], [600, 1024], [800, 1052], [1000, 1072], [1200, 1093]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., sillimanite, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: kaocrete-30
+  name: Morgan Thermal Ceramics Kaocrete 30 dense castable
+  kind: dense_castable
+  # 134–143 lb/ft³ fired at the use limit
+  density: 138.5 lb/ft**3
+  material_required: 138 lb/ft**3
+  max_service: 3000 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 9.7], [1000, 9.6], [1500, 9.6], [2000, 9.7]]
+  source: "castables.md §15.2, Morgan North America Product Data Brochure 2012, p.49 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's sillimanite refractory (60 % Al2O3, 3.3 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 978], [600, 1024], [800, 1052], [1000, 1072], [1200, 1093]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., sillimanite, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: kaocrete-32-cm
+  name: Morgan Thermal Ceramics Kaocrete 32-CM dense castable
+  kind: dense_castable
+  # 142–153 lb/ft³ fired at the use limit
+  density: 147.5 lb/ft**3
+  material_required: 147 lb/ft**3
+  max_service: 3200 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 11.6], [1000, 11.1], [1500, 10.9], [2000, 10.4]]
+  source: "castables.md §15.2, Morgan North America Product Data Brochure 2012, p.49 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's mullite refractory (67 % Al2O3, 2.4 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 987], [600, 1035], [800, 1065], [1000, 1087], [1200, 1109]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., mullite, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: kaocrete-249c
+  name: Morgan Thermal Ceramics Kaocrete 249C low-cement castable
+  kind: dense_castable
+  # 135–143 lb/ft³ fired at 1500 °F
+  density: 139 lb/ft**3
+  material_required: 138 lb/ft**3
+  max_service: 2800 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 9.9], [1000, 10.4], [1500, 10.9], [2000, 11.3]]
+  source: "castables.md §15.3, Morgan North America Product Data Brochure 2012, p.51 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's high-duty fireclay (50 % Al2O3, 1.9 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 958], [600, 999], [800, 1024], [1000, 1040], [1200, 1058]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., high-duty fireclay, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: kaocrete-250c
+  name: Morgan Thermal Ceramics Kaocrete 250C low-cement castable
+  kind: dense_castable
+  # 145–156 lb/ft³ fired at 1500 °F
+  density: 150.5 lb/ft**3
+  material_required: 150 lb/ft**3
+  max_service: 3200 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 12.6], [1000, 12.1], [1500, 12.0], [2000, 12.3]]
+  source: "castables.md §15.3, Morgan North America Product Data Brochure 2012, p.51 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's sillimanite refractory (65 % Al2O3, 1.7 % CaO)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 978], [600, 1024], [800, 1052], [1000, 1072], [1200, 1093]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., sillimanite, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
+- id: plascast-60
+  name: Morgan Thermal Ceramics Plascast 60 clay-bonded castable
+  kind: dense_castable
+  # 140–150 lb/ft³ fired at 1500 °F
+  density: 145 lb/ft**3
+  material_required: 145 lb/ft**3
+  max_service: 3000 degF
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[500, 5.8], [1000, 6.3], [1500, 6.7], [2000, 7.0]]
+  source: "castables.md §15.3, Morgan North America Product Data Brochure 2012, p.53 [S88]"
+  status: verified
+  specific_heat:
+    # A class value, not Morgan's: VDI's sillimanite refractory (59 % Al2O3, no cement)
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 978], [600, 1024], [800, 1052], [1000, 1072], [1200, 1093]]
+    source: "castables.md §15.4, VDI Heat Atlas 2nd ed., sillimanite, via ht (masonry-materials.md [M2]); a class value"
+    status: derived
+
 - id: calcium-silicate-promasil-1100
   name: Promat PROMASIL-1100 calcium silicate board
   kind: backup_insulation

@@ -10,86 +10,161 @@ sources:
   fig-5-17: "Olsen, The Kiln Book, 4th ed., p.136, Fig. 5-17, the front cross-section
     (docs/research/kiln-reference.pdf, PDF page 123; docs/research/olsen-kilns.md, kahler-salt)"
   fig-5-18: "Olsen p.136, Fig. 5-18, the side cross-section (the same page)"
+  fig-5-19: "Olsen p.136, Fig. 5-19, the flame's movement (the same page)"
+  # Figs 5-20 and 5-21, the photographs on the same page (the open front, stacked; the outside
+  # with the door), print no sizes: what is scaled off them is a choice and says so.
   olsen-136: "Olsen pp.136-137, the text (docs/research/olsen-kilns.md, kahler-salt)"
-  olsen-222: "Olsen p.222: the MR-750 venturi burner gives 75,000 BTU/hr on natural gas at 8 in
-    w.c. (core/src/kilndesigner/data/gas.yaml; docs/research/burner-inputs.md)"
+  olsen-53: "Olsen p.53, skewbacks, Figs 2-34 to 2-38 (PDF page 41): the skewbacks sit level on
+    the wall, the arch's first brick rests on the wall, and an arch whose spring line is flush
+    with the wall is bad practice"
+  olsen-226: "Olsen pp.226-228, Rule 1: an insulating-brick kiln takes about 10,000 BTU per
+    cubic foot an hour, 7,000 the least (core/src/kilndesigner/data/gas.yaml)"
+  ward-power: "Ward Burner Systems power burners: the MB200, a 50 CFM blower, up to 270,000
+    BTU/hr on propane at 11 in w.c. (docs/research/combustion-and-masonry.md §3.3 [S22];
+    core/src/kilndesigner/data/gas.yaml)"
   cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
 chamber:
   width: {value: 30 in, source: fig-5-17}
   depth: {value: 36 in, source: fig-5-18}
   height: {value: 48 in, source: fig-5-18}  # the floor to the arch line
   wall: {value: 7.5 in, source: fig-5-17}  # "All walls 7½ in thick"
+  reveal: {value: 4.5 in, source: fig-5-18}  # the 4½ in between the door and the 36 in chamber
   material:
     value: ifb-jm28
-    choice: "The figure says light-weight high-alumina insulating brick and names K28 for the
-      port blocks; no grade is given for the walls. A 2800 °F insulating brick is taken."
+    choice: "Fig. 5-17 says 'All light-weight insulation, high Al2O3 bricks, or dense Al2O3
+      bricks with 8 in walls' and names K28 beside the port blocks; no grade is given for the
+      walls. The light-weight build is taken, in a 2800 °F insulating brick; the library holds
+      no K-28, so Morgan's JM 28 stands for it."
 arch:
   rise:
-    value: 3.75 in
-    choice: "A sprung arch is drawn; its rise isn't printed. 1½ in to the foot of span is taken,
-      Olsen's usual sprung arch."
-  thickness: {value: 4.5 in, choice: "not printed; one ring of brick on edge"}
+    value: 4.02 in
+    choice: "The rise isn't printed. Of Olsen's standard arches (p.53) the 60° one, 1.608 in to
+      the foot, is taken: its 4½ in ring's outside meets the outside top corners of 7½ in walls,
+      as Fig. 5-17 draws it, and Fig. 5-18 draws the crown about 4 in over the arch line."
+  thickness: {value: 4.5 in, choice: "not printed; one ring of brick on edge, about as drawn"}
+  lip:
+    value: 2.5 in
+    choice: "Olsen's rule (p.53) is that the arch's first brick rests on the wall; how far isn't
+      given. One brick's thickness is taken."
   material: {value: ifb-jm28, choice: "as the walls"}
+  cover:
+    value: 1.5 in
+    choice: "Fig. 5-17's outline and the photographs (Figs 5-20, 5-21) show the top squared
+      level over the arch. Fig. 5-20 shows about 6 in of flat face over the opening's crown
+      (scaled against the 30 in opening), 1½ in more than the 4½ in ring."
+  fill_material:
+    value: kaolite-2200
+    choice: "What squares the top isn't named. An insulating castable poured level over the
+      arch and skewbacks is taken; it sits outside the arch, well under its 2200 °F."
 hearth:
-  slab: {value: 4.5 in, choice: "the floor slab's thickness isn't printed; a brick on edge"}
-  gap: {value: 4.5 in, source: fig-5-18}  # the slab stands this clear of the front and back walls
+  slab: {value: 4.5 in, choice: "not printed; Fig. 5-18 draws the floor as thick as the channels"}
+  gap: {value: 4.5 in, source: fig-5-18}  # the exit slot between the chamber's front and the slab
   flues: {value: 3, source: fig-5-17}
   flue_width: {value: 9 in, source: fig-5-17}  # "EXIT FLUES 4½ x 9"
   flue_height: {value: 4.5 in, source: fig-5-17}
-  base: {value: 7.5 in, choice: "what lies under the flue channels isn't drawn; as the walls"}
+  web:
+    value: 2.5 in
+    choice: "The brick between the channels isn't sized. Fig. 5-17 draws it about 2½ in, a brick
+      on edge, which puts the outer channels 1 in under the side walls, also as drawn."
+  # "All walls 7½ in thick": the owner (2026-12-04) takes the printed note as covering the floor
+  # too, so the base under the channels is 7½ in although both sections draw it about 5½.
+  base: {value: 7.5 in, source: fig-5-17}
   material: {value: ifb-jm28, choice: "as the walls"}
 door:
   thickness: {value: 4.5 in, source: fig-5-18}
+  lap:
+    value: 4.5 in
+    choice: "The door's size isn't printed. Fig. 5-18 draws it about 4½ in below the floor, and
+      the clean band the door leaves round the opening in Fig. 5-20 is about 4 in wide at the
+      side; 4½ in is taken at each side and below."
+  top_lap:
+    value: 2.5 in
+    choice: "The door is flat-topped and stops below the kiln's top (Fig. 5-21). In Fig. 5-20
+      its mark on the surround lies 2 to 3 in over the opening's crown, and in Fig. 5-21 the
+      door scales to about 60 in tall against its three spy holes."
   material: {value: ifb-jm28, choice: "as the walls"}
 setting:
   width: {value: 24 in, source: fig-5-17}  # between the dashed stacking lines
   depth: {value: 24 in, source: fig-5-18}
 burners:
-  fuel: {value: natural-gas, choice: "the book says gas with forced air, not which gas"}
+  fuel:
+    value: propane
+    choice: "The book says gas with forced air, not which gas. The burner's rating is held on
+      propane, so propane is taken."
   model:
-    value: GACO MR750
-    choice: "The book says forced-air burners and gives no make or rating. Of the burners whose
-      ratings are held, four MR-750 venturi burners on natural gas, 75,000 BTU/hr each (Olsen
-      p.222), come nearest Olsen's Rule 1 of about 10,000 BTU per cubic foot an hour (p.226):
-      300,000 over the chamber's 31.6 cu ft is 9,500. A venturi burner has no fan, so the
-      chimney must draw the air: the report checks that it can."
-  pressure: {value: 8 inH2O, source: olsen-222}  # the pressure the MR-750's rating is given at
+    value: MB200
+    choice: "The book says forced gas burners and gives no make. Of the forced-air burners
+      whose ratings are held, the Ward MB200 is the smallest; each of the four runs well under
+      its 270,000 BTU/hr."
+  firing_rate: {value: 10000 Btu/hr/ft**3, source: olsen-226}
   air_ratio: {value: 1.1, choice: "not printed; 10 % excess air, a clean oxidising flame"}
-  port_width: {value: 4.5 in, choice: "the port blocks aren't sized; Olsen's side port (p.173)"}
-  port_height: {value: 5 in, choice: "with the width, Olsen's 4½ x 5 in side port (p.173)"}
+  port_diameter:
+    value: 2 in
+    choice: "not printed; Figs 5-17 and 5-18 both draw the ports about 2 in across (scaled off
+      the page at 520 dpi against the printed 30 in and 36 in)"
+  block:
+    value: 9 in
+    choice: "Fig. 5-17 calls for 'Burner port blocks K28 dense high Al2O3 block' without a
+      size. A block 9 in square, the wall's thickness deep, is taken."
+  block_material:
+    value: kaocrete-32-cm
+    choice: "Fig. 5-17 asks for a dense high-alumina block and names no product. Morgan's
+      Kaocrete 32-CM, a 67 % alumina dense castable rated 3200 °F, cast as a block, is taken:
+      the highest-alumina conventional castable the library holds."
   from_end:
     value: 4.5 in
-    choice: "Along the wall the ports aren't dimensioned: the left pair is drawn near the front,
-      the right pair near the back. A port's width in from the end wall is taken."
+    choice: "Along the walls the ports aren't dimensioned. Fig. 5-18 draws the right wall's
+      about 2 in from the back wall; 4½ in is taken so a 9 in block sits clear of the corner."
   left: [{value: 18 in, source: fig-5-17}, {value: 39 in, source: fig-5-17}]
   right: [{value: 9 in, source: fig-5-17}, {value: 28 in, source: fig-5-17}]
-flue:
-  collector_width: {value: 9 in, source: fig-5-18}  # "COLLECTION FLUE CHANNELS 4½ x 9 each"
-  collector_height: {value: 4.5 in, source: fig-5-18}
-  chimney_width: {value: 9 in, source: fig-5-17}  # "CHIMNEY FLUE 9 x 7 max"
-  chimney_depth: {value: 7 in, source: fig-5-17}
-  chimney_height:
+salt_ports:
+  diameter: {value: 2 in, choice: "not printed; scaled off Fig. 5-18"}
+  from_end: {value: 3 in, choice: "not printed; scaled off Fig. 5-18, front and back"}
+  inset:
+    value: 2.5 in
+    choice: "Fig. 5-17 draws the port through the arch's right haunch just above the springing;
+      where it meets the arch's inside is scaled."
+  slope: {value: 45, choice: "degrees; about as Fig. 5-17 draws it"}
+chimney:
+  width: {value: 9 in, source: fig-5-17}  # "CHIMNEY FLUE 9 x 7 max"
+  depth: {value: 7 in, source: fig-5-17}
+  wall: {value: 4.5 in, choice: "not printed; a half-brick wall, about as drawn"}
+  height:
     value: 11 ft
     choice: "The figure prints a chimney height of 10 to 12 ft without saying from where; its
       middle is taken, as the chimney's top above the chamber's floor."
-  route:
-    value: back
-    choice: "The way from the channels to the chimney isn't drawn. Taken: the three channels
-      run to a collecting channel under the back wall, whose two halves meet at a riser behind
-      the wall's middle, which carries on up as the chimney."
+  damper_height:
+    value: 1 in
+    choice: "Fig. 5-18 draws a damper through the chimney's back just above floor level; its
+      height is scaled."
+  damper_thickness: {value: 1 in, choice: "not printed; a kiln shelf's thickness"}
+  material:
+    value: firebrick-high-duty-jet-dp
+    choice: "The chimney's brick isn't named. A dense firebrick is taken, as stands up to salt
+      vapour and weather."
 spy_holes:
   diameter: {value: 1.5 in, choice: "scaled off Fig. 5-18; not printed"}
   heights:
-    - {value: 11 in, choice: "scaled off Fig. 5-18 to about 1½ in; not printed"}
-    - {value: 22 in, choice: "scaled off Fig. 5-18 to about 1½ in; not printed"}
-    - {value: 34 in, choice: "scaled off Fig. 5-18 to about 1½ in; not printed"}
+    - {value: 10 in, choice: "scaled off Fig. 5-18 to about 2 in; not printed"}
+    - {value: 24 in, choice: "scaled off Fig. 5-18 to about 2 in; not printed"}
+    - {value: 38 in, choice: "scaled off Fig. 5-18 to about 2 in; not printed"}
+  # Fig. 5-18 draws the right wall's back burner ports solid, with solid flame arrows, and
+  # labels two more holes near the front "SPY HOLES", inside the dashed swirls of the left
+  # wall's burners: spy holes in the right wall, facing those burners.
+  wall_diameter: {value: 2 in, choice: "not printed; as Fig. 5-18 draws them"}
+  wall_from_front:
+    value: 2 in
+    choice: "not printed; scaled off Fig. 5-18, where they sit just behind the chamber's front"
+  wall_heights:
+    - {value: 12 in, choice: "scaled off Fig. 5-18 against its printed 48 in; not printed"}
+    - {value: 39 in, choice: "scaled off Fig. 5-18; level with the left wall's upper burner"}
 shell:
   brick_emissivity: {value: 0.93, source: cibse}
 load:
   ware:
-    value: 315 lb
+    value: 355 lb
     choice: "No setting is weighed. 160 kg per cubic metre of chamber, a kiln maker's test load
-      inside the EU BREF's 60 to 260 (kiln-settings.md §2), over 0.895 m³."
+      inside the EU BREF's 60 to 260 (kiln-settings.md §2), over 1.01 m³."
   shelves:
     value: 264 lb
     choice: "Six layers of two 12 x 24 in shelves on the 24 x 24 in setting, at Olsen's 22 lb
