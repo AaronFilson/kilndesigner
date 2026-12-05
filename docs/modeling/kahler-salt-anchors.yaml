@@ -1,5 +1,5 @@
 # The Kähler salt kiln's dimension table: each printed dimension tied to the pixels of its two
-# ends, in a crop of the page (docs/modeling/process.md; scratch/tools/figfit.py reads this).
+# ends, in a crop of the page (docs/modeling/process.md; scripts/modeling/figfit.py reads this).
 # Pixels are in the crop at its dpi, (0,0) top left, read off the tool's gridded copy to about
 # 5 px (a fifth of an inch). `inches` is what the figure prints. `spans` says what the two ends
 # touch, as drawn. `model` is the geometry's name for the same length, in inches. X runs across

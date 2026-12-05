@@ -48,6 +48,46 @@ Then ask of each part "what does it sit on, and what stops it?" The first Kähle
 4½ in over the crown because that was the one number to hand; the photograph showed it stops
 short of the top.
 
+#### A kiln known only from a photograph: the brick is the ruler
+
+The Olsen 50 car kiln (Fig. 6-61) has no drawing and one printed size. It took eight rounds
+with the owner because the first readings came off a coarse scan and guessed at the brick.
+What settled it, in the order to do it next time:
+
+1. **Get the sharpest image before measuring anything.** Ask the owner for a phone photograph
+   of the page if the scan shows brick joints as mush. Off the scan the jamb read 12 in wide,
+   the courses 3 in and the arch's rise 3¾ in; off the photograph 9 in, 2½ in and 4½ in.
+   Images must be inside the repo to be read (`scratch/<kiln>/`).
+2. **Rule a crop and read pixels, don't eyeball.** `scripts/modeling/photo.py grid <image>
+   <out.png> x0 y0 x1 y1 [step] [zoom]` writes a crop with a grid in the image's own pixels.
+   Keep crops small (about 600 px a side at zoom 2 or more); one crop a feature: each jamb,
+   the sill, the arch.
+3. **Find a brick laid level and whole: its long side is 9 in.** Confirm it twice: a header
+   course beside it (two 4½ in ends), and a row of several (the sill). Write the marks into
+   `docs/modeling/<kiln>-readings.yaml`.
+4. **Work the readings with `photo.py measure <readings.yaml>`**, never by hand. It gives each
+   ruler's scale, tests a row for equal bricks (a cross-ratio of 4/3 holds in any perspective),
+   and shows which way the row grows, which is the side the camera stands on.
+5. **Level lengths are shortened by the viewing angle; upright ones are not.** So a level
+   ruler gives an upper bound on a course's height, and each candidate brick (2½ in, 3 in,
+   with a joint) either implies a viewing angle or is impossible. This is what ruled out 3 in
+   courses. Check the angle a second way: the depth of a reveal seen through the opening.
+6. **Count, then multiply.** Courses from sill to springing, bricks round an arch. A count
+   times a standard size beats a scaled length, and a standard series must fit every count at
+   once (here: 15 courses, 19 arch bricks, a 9 in ring, Olsen's No. 1 arch).
+7. **A ruler only sizes what lies in its own plane.** The sill stands forward of the face, so
+   the opening read 35 in by the sill's scale though the two are the same width.
+8. **Read each shape from its clear side.** The arch's seat read 43° at the left, where the
+   open door and its shadow cover the end, and 27° at the right, which is the arch's own joint.
+9. **Build the first solid early and put its front view beside the photograph**
+   (`scripts/modeling/beside.py`). The first comparison showed the arch was wrong at once.
+10. **The owner's statements outrank readings, and a reading that disagrees is reported, not
+    applied.** Say what was measured, what it would change, and wait.
+
+What to ask the owner at the start, because a photograph can't give them: the wall's layers,
+which parts are mortared, how the door and its frame close, and what a face hides behind it
+(here the chamber is 9 in wider each side than the opening).
+
 ### 2. Write the figure ledger
 
 A table, one row a feature, before any code (`docs/modeling/<kiln>-figures.md`):
@@ -141,7 +181,7 @@ What it showed on the Kähler kiln (2026-12-04):
 | The current model, Fig. 5-17 / 5-18 | 9 of 23 and 12 of 29 lines drawn where the model has them; mean miss 1.45 and 1.43 in |
 | The first, rejected model (commit f32fd3a) | 6 of 19 and 7 of 26; mean miss 1.91 and 2.11 in: the tool ranks it worse, and lists the door, the flues and the arch |
 | Chamber 5 % and 20 % too wide | mean miss on Fig. 5-17 rises to 1.87 and 2.12 in: seen |
-| Chamber 5 % and 20 % too deep | mean miss on Fig. 5-18 1.48 and 1.41 in: **not seen** in the one number; the back wall's lines are lost in that figure's curled right side |
+| Chamber 5 % and 20 % too deep | mean miss on Fig. 5-18 1.48 and 1.41 in: **not seen** in the one number; the back wall's lines are lost in that figure's curled right side. Since 2026-12-04 the one line also counts the printed dimensions the model disagrees with, and that does see it: "5 of 7 agree (DIFFER: 40½", 36")". (A fit of the lines' shifts against their places was tried for this and dropped: it called the right model 8 to 10 % off and didn't move with the depth, because a wrong depth shifts everything behind it as a block.) |
 | Found, and not found by eye before | the base's underside drawn 2 in higher in both figures; the outside faces drawn 1 to 1½ in inside the printed 45 in; the door's top 1½ in lower and its bottom 2 in lower; the two scale-off dimensions (18 in and 9 in in Fig. 5-17) |
 
 What it is and isn't: the noise floor is about 1½ in on these figures, because they are not

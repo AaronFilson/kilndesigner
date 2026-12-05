@@ -1,0 +1,31 @@
+# Olsen's 50 cu ft car kiln: what was read off the owner's photograph of Fig. 6-61
+# (2026-12-04; 3072 x 4080 px). Pixels only; scripts/modeling/photo.py works them:
+#   uv run python scripts/modeling/photo.py measure docs/modeling/olsen-50-car-readings.yaml
+# The working and what was decided from it are in olsen-kit-50-figures.md.
+image: scratch/olsen50/PXL_20261204_223818435.PORTRAIT.ORIGINAL.jpg
+rulers:
+  # The car's front under the door: four bricks and three mortar joints, 36½ in (the owner)
+  - {name: sill, axis: x, unit: 9.125, marks: [1195, 1451, 1723, 2002, 2287]}
+  # The right jamb, a stretcher course: one brick from the opening's edge to the bare edge
+  - {name: right jamb stretcher, axis: x, unit: 9, marks: [2283, 2550]}
+  # The right jamb, a header course: two ends and the joint between them
+  - {name: right jamb headers, axis: x, unit: 4.5625, marks: [2283, 2420, 2550]}
+counts:
+  - {name: right jamb courses, axis: y, a: 1802, b: 2970, count: 14}
+  - {name: left jamb courses, axis: y, a: 1757, b: 2228, count: 6}  # red marks, two courses apart
+spans:
+  - {name: opening at mid-height, a: 1267, b: 2278, ruler: sill}
+  - {name: opening at the sill, a: 1245, b: 2290, ruler: sill}
+  - {name: right jamb bare, a: 2283, b: 2550, ruler: right jamb stretcher}
+  - {name: left jamb bare to the door, a: 1000, b: 1267, ruler: right jamb stretcher}
+  - {name: right corner steel, a: 2575, b: 2705, ruler: right jamb stretcher}
+  - {name: right seat, across, a: 2270, b: 2400, ruler: right jamb stretcher}
+upright:
+  - name: course
+    count: right jamb courses
+    ruler: right jamb stretcher
+    candidates: [2.5625, 2.625, 2.6875, 3.0]  # 2½ in brick with 1/16, 1/8, 3/16 in; a 3 in brick
+  - {name: sill to springing, px: 1273, ruler: right jamb stretcher}
+  - {name: door arch rise, px: 133, ruler: right jamb stretcher}
+  - {name: ring at the crown, to the steel, px: 250, ruler: right jamb stretcher}
+  - {name: right seat, up, px: 272, ruler: right jamb stretcher}

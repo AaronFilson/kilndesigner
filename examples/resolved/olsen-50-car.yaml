@@ -1,0 +1,134 @@
+# Olsen's 50 cu ft updraft car kiln (The Kiln Book, 4th ed., Fig. 6-61), as a resolved model:
+# complete and buildable. The book prints one size for it (the exit flues' area); the photograph
+# has no dimensions. The widths are the owner's reading of the photograph; everything the
+# photograph doesn't show is a labelled choice drawn from Olsen's rules for updraft kilns.
+# The working is in docs/modeling/olsen-kit-50-figures.md.
+schema: 3
+kind: updraft-car
+name: Olsen 50 cu ft updraft car kiln
+sources:
+  fig-6-61: "Olsen, The Kiln Book, 4th ed., Fig. 6-61, the photograph of the open kiln
+    (docs/research/kiln-reference.pdf, PDF page 160), as the owner read it on 2026-12-04
+    (docs/modeling/olsen-kit-50-figures.md)"
+  table-1-12: "Olsen p.39, Table 1-12: 4½ in of K-26 with 2½ in of K-23 behind it
+    (docs/research/kiln-reference.md); the owner chose this wall on 2026-12-04"
+  olsen-174: "Olsen p.174: the exit flue for 50 cu ft is 90 sq in"
+  olsen-226: "Olsen pp.226-228, Rule 1: an insulating-brick kiln takes about 10,000 BTU per
+    cubic foot an hour, 7,000 the least (core/src/kilndesigner/data/gas.yaml)"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+chamber:
+  width: {value: 54.5 in, source: fig-6-61}  # the opening and 9 in a side (the owner)
+  depth:
+    value: 67.5 in
+    choice: "The photograph doesn't show the depth. A 60¾ in setting with 3⅜ in clear at the
+      front and the back is taken."
+  height:
+    value: 42 in
+    choice: "The owner: the chamber's arch is higher than the door's; by how much isn't known.
+      Fig. 6-61 shows a low mound over the steel that tops the door arch's ring. Sixteen 2⅝ in
+      courses, one over the door arch's springing, put the arch's outside 2⅞ in over that ring."
+  wall: {value: 4.5 in, source: table-1-12}
+  backup: {value: 2.5 in, source: table-1-12}
+  material: {value: ifb-k26, source: table-1-12}
+  backup_material: {value: ifb-k23, source: table-1-12}
+opening:
+  # The car goes to the door's edge: four 9 in bricks and their mortar joints (the owner)
+  width: {value: 36.5 in, source: fig-6-61}
+  height:
+    value: 39.375 in
+    choice: "Counted on the owner's photograph of Fig. 6-61 (2026-12-04): 15.3 courses from the
+      sill to the springing. Fifteen courses of 2½ in brick with mortar (the owner), the
+      joint taken as ⅛ in: the photograph puts it between 1/16 and 3/16 in."
+  rise:
+    value: 4.5625 in
+    choice: "Measured on the owner's photograph with the 9 in brick as ruler: 4 to 4½ in.
+      Olsen's No. 1 arch, 1½ in to the foot (p.170), is 4 9/16 in on 36½ in."
+  ring:
+    value: 9 in
+    choice: "Measured on the owner's photograph: about 8 in shows under the steel at the crown
+      and 9½ in along the right seat; nineteen 2½ in arch bricks fit a 9 in ring's outside
+      (46.4 in). The owner first read the arch bricks as longer than 9 in, possibly 12."
+  skew:
+    value: 28.1
+    choice: "Degrees from plumb. The owner: the arch meets the jamb at its inside corner and
+      the skew starts there. The right seat measures 27° on the owner's photograph; the arch's
+      own joint at the springing, 28.1°, is taken."
+  reveal:
+    value: 9 in
+    choice: "The owner: the jamb goes in and its rows alternate direction. One brick's length
+      through the front wall is taken; the owner gave the bond, not the figure."
+arch:
+  rise:
+    value: 6.8125 in
+    choice: "Not shown. Olsen's No. 1 arch, 1½ in to the foot (p.170), over the 54½ in span."
+  thickness: {value: 4.5 in, choice: "not shown; one ring of the walls' hot-face brick"}
+  backup: {value: 2.5 in, choice: "not shown; the walls' backup carried over the arch"}
+  lip:
+    value: 2.5 in
+    choice: "Olsen's rule (p.53) is that the arch's first brick rests on the wall; how far isn't
+      given. As in the Kähler model."
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-k23, choice: "as the walls"}
+floor:
+  thickness: {value: 4.5 in, choice: "not shown; 'Most floors 4½-5 in thick' (Fig. 6-67)"}
+  backup: {value: 2.5 in, choice: "not shown; as the walls"}
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-k23, choice: "as the walls"}
+door:
+  thickness: {value: 7 in, choice: "the door's edge isn't measurable in Fig. 6-61; as the walls"}
+  extension:
+    value: 7 in
+    choice: "The owner: the brick at the right is carried out under steel so the closed door is
+      flush with it. On the owner's photograph 9 in of jamb shows bare and the steel beyond is
+      about 5½ in with its pale edge; the side wall's 7 in end is taken as what is carried out."
+  below: {value: 2.625 in, choice: "not shown; one course below the floor's top"}
+  material: {value: ifb-k26, choice: "as the walls' hot face; the door's layers aren't shown"}
+setting:
+  width: {value: 36.5 in, source: fig-6-61}  # the car's width
+  depth:
+    value: 60.75 in
+    choice: "What makes about 50 cu ft on a 36½ in car under the door: 36½ x 39 x 60¾ in is
+      50.0 cu ft."
+  height: {value: 39 in, choice: "the setting rides in under the door arch's springing"}
+burners:
+  fuel: {value: natural_gas, choice: "not stated for this kiln"}
+  firing_rate: {value: 10000 Btu/hr/ft**3, source: olsen-226}
+  air_ratio: {value: 1.1, choice: "not printed; 10 % excess air"}
+  per_side:
+    value: 6
+    choice: "Not shown. Side-channel burners stand 1 to 6 in from the corners and 9 to 12 in
+      apart (p.171, Fig. 6-63): six a side come 11.1 in apart."
+  port_diameter: {value: 2.5 in, choice: "'BURNER PORT 2½-2¾ in' (Fig. 6-67), said of updrafts"}
+  from_end: {value: 6 in, choice: "the far end of Olsen's 1 to 6 in from the corners (p.171)"}
+flues:
+  count: {value: 4, choice: "not shown; four flues in the key-brick row (Fig. 6-68)"}
+  width: {value: 4.5 in, choice: "one key brick's width left out"}
+  length: {value: 5 in, choice: "what makes the printed 90 sq in from four flues 4½ in wide"}
+  damper_thickness: {value: 1 in, choice: "not shown; a kiln shelf's thickness"}
+  damper_material:
+    value: firebrick-high-duty-jet-dp
+    choice: "A kiln shelf serves; the library holds no shelf body, so a dense firebrick stands
+      for it."
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware:
+    value: 600 lb
+    choice: "No setting is weighed. About 160 kg per cubic metre of chamber, as the Kähler
+      model (kiln-settings.md §2)."
+  shelves:
+    value: 792 lb
+    choice: "Six layers of six 12 x 24 in shelves on the 36½ x 60¾ in setting, at Olsen's 22 lb
+      for a 1 in silicon carbide shelf (pp.33-35). Posts are left out."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "No specific heat is held for ware or shelves. VDI's fireclay curve, which the
+      library holds under this brick, stands for both."
+site:
+  ambient: {value: 70 degF, choice: "a room temperature to start from"}
+rating:
+  cone: {value: "10", choice: "no cone is printed for this kiln"}
+  temperature: {value: 2345 degF, choice: "Orton's cone 10 at 60 °C an hour"}
+printed:
+  exit_flue_area: {value: 90 in**2, source: olsen-174}
+  stacking: {value: 50 ft**3, source: olsen-174}
