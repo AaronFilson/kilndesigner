@@ -20,6 +20,16 @@ The readings file (docs/modeling/<kiln>-readings.yaml) holds only what was read 
   upright:   # a pitch measured upright, against a ruler measured level
     - {name: course, count: jamb courses, ruler: right jamb, candidates: [2.5625, 2.625, 3.0]}
 
+  uv run python scripts/modeling/photo.py check <readings.yaml> <design.yaml>
+      Set the model against the photograph: each reading the file's `model:` list names, sized
+      by its ruler, beside what the design's values make of it. Run it whenever the model's
+      sizes change. A span the model was not built from is the one that tells: a model built
+      outward from one reading (an opening, then a rule's clearance, then a table's wall) must
+      still land on the photograph's own corner.
+
+  model:     # what the design makes of a reading, in inches: arithmetic on section.key values
+    - {reading: opening to the corner, is: "(chamber.width - opening.width) / 2 + chamber.wall"}
+
 Why "upright": a face seen from one side has its level lengths shortened by the cosine of the
 angle and its upright lengths not. So a level ruler gives an upper bound on an upright size,
 and each candidate size implies a viewing angle, or is impossible.
@@ -27,13 +37,24 @@ and each candidate size implies a viewing angle, or is impossible.
 
 from __future__ import annotations
 
+import ast
 import itertools
 import math
+import operator
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+# A level span agrees with the model within an inch or 5 %, whichever is more: the Olsen 50's
+# sill, four equal bricks, grows 11 % along its row with the camera off centre
+SPAN_TOLERANCE = (1.0, 0.05)  # in, share
+# An upright size may stand this far over what a level ruler allows: a ruler's own marks are
+# read to a few pixels in a few hundred
+UPRIGHT_TOLERANCE = 0.03
+INCH = 0.0254
 
 
 def grid(args: list[str]) -> int:
@@ -71,6 +92,98 @@ def cross_ratios(marks: list[float]) -> list[float]:
     return out
 
 
+def scale_of(ruler: dict[str, Any]) -> float:
+    """A ruler's pixels to the inch, over its whole row."""
+    marks = [float(m) for m in ruler["marks"]]
+    return (marks[-1] - marks[0]) / ((len(marks) - 1) * ruler["unit"])
+
+
+def design_values(path: Path) -> dict[str, float]:
+    """A design file's values by section.key: a length in inches, any other number as it is.
+    Values that are neither (a material's name, a temperature) are left out."""
+    from kilndesigner.units import parse_quantity, si
+
+    data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+    out: dict[str, float] = {}
+    for section, part in data.items():
+        if not isinstance(part, dict):
+            continue
+        for key, entry in part.items():
+            value = entry.get("value") if isinstance(entry, dict) else None
+            if isinstance(value, (int, float)):
+                out[f"{section}.{key}"] = float(value)
+            elif isinstance(value, str):
+                try:
+                    out[f"{section}.{key}"] = si(parse_quantity(value, "[length]"), "m") / INCH
+                except ValueError:
+                    continue
+    return out
+
+
+_OPERATORS: tuple[tuple[type[ast.operator], Callable[[float, float], float]], ...] = (
+    (ast.Add, operator.add),
+    (ast.Sub, operator.sub),
+    (ast.Mult, operator.mul),
+    (ast.Div, operator.truediv),
+)
+
+
+def worked(expression: str, values: dict[str, float]) -> float:
+    """Arithmetic on a design's values: numbers, section.key names, + - * / and brackets."""
+
+    def of(node: ast.expr) -> float:
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return float(node.value)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            name = f"{node.value.id}.{node.attr}"
+            if name not in values:
+                raise ValueError(f"{name} is not a length or a number in the design")
+            return values[name]
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -of(node.operand)
+        if isinstance(node, ast.BinOp):
+            for kind, apply in _OPERATORS:
+                if isinstance(node.op, kind):
+                    return apply(of(node.left), of(node.right))
+        raise ValueError(f"{expression!r}: only numbers, section.key names and + - * / are read")
+
+    return of(ast.parse(expression, mode="eval").body)
+
+
+def check(readings: Path, design: Path) -> int:
+    """Each reading the file sets against the model, and how many differ."""
+    data: dict[str, Any] = yaml.safe_load(readings.read_text(encoding="utf-8"))
+    values = design_values(design)
+    scales = {r["name"]: scale_of(r) for r in data.get("rulers", [])}
+    pitches = {c["name"]: abs(c["b"] - c["a"]) / c["count"] for c in data.get("counts", [])}
+    spans = {s["name"]: s for s in data.get("spans", [])}
+    uprights = {u["name"]: u for u in data.get("upright", [])}
+    differ = 0
+    print(f"{design.name} AGAINST THE PHOTOGRAPH (inches)")
+    for entry in data.get("model", []):
+        name = entry["reading"]
+        model = worked(entry["is"], values)
+        if name in spans:
+            span = spans[name]
+            seen = abs(span["b"] - span["a"]) / scales[span["ruler"]]
+            off = model - seen
+            ok = abs(off) <= max(SPAN_TOLERANCE[0], SPAN_TOLERANCE[1] * seen)
+            verdict = "agrees" if ok else "DIFFERS"
+            print(f"  {name:36} photo {seen:6.2f}  model {model:6.2f}  {off:+6.2f}  {verdict}")
+        elif name in uprights:
+            upright = uprights[name]
+            px = pitches[upright["count"]] if "count" in upright else float(upright["px"])
+            most = px / scales[upright["ruler"]]
+            ok = model <= most * (1 + UPRIGHT_TOLERANCE)
+            verdict = "fits" if ok else f"TOO TALL by {model - most:.2f}: the ruler rules it out"
+            print(f"  {name:36} photo at most {most:6.2f}  model {model:6.2f}  {verdict}")
+        else:
+            raise ValueError(f"model: no span or upright reading is named {name!r}")
+        differ += not ok
+    print(f"{differ} of {len(data.get('model', []))} differ")
+    return 0
+
+
 def measure(path: Path) -> int:
     data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
     scales: dict[str, float] = {}
@@ -79,7 +192,7 @@ def measure(path: Path) -> int:
     for r in data.get("rulers", []):
         marks = [float(m) for m in r["marks"]]
         gaps = [b - a for a, b in itertools.pairwise(marks)]
-        scale = (marks[-1] - marks[0]) / (len(gaps) * r["unit"])
+        scale = scale_of(r)
         scales[r["name"]] = scale
         line = f"  {r['name']:24} {scale:6.2f}  gaps " + " ".join(f"{g:.0f}" for g in gaps)
         if len(gaps) > 1:
@@ -120,6 +233,8 @@ def main() -> int:
         return grid(sys.argv[2:])
     if len(sys.argv) == 3 and sys.argv[1] == "measure":
         return measure(Path(sys.argv[2]))
+    if len(sys.argv) == 4 and sys.argv[1] == "check":
+        return check(Path(sys.argv[2]), Path(sys.argv[3]))
     print(__doc__)
     return 2
 

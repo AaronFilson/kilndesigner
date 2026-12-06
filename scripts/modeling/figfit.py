@@ -36,9 +36,7 @@ import yaml
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
-from kilndesigner.resolved import box_gas, round_electric
-from kilndesigner.resolved.box_gas import BoxGasKiln
-from kilndesigner.resolved.build import KINDS
+from kilndesigner.resolved.build import solid, varied
 from kilndesigner.resolved.drawing import cut
 from kilndesigner.resolved.solid import MM
 
@@ -285,18 +283,8 @@ def plane_of(view: dict[str, Any], g: Any) -> bd.Plane:
 
 
 def load(design: Path, changes: dict[str, str]) -> tuple[Any, Any]:
-    data: dict[str, Any] = yaml.safe_load(design.read_text(encoding="utf-8"))
-    data["schema_version"] = data.pop("schema", None)
-    for path, new in changes.items():
-        section, key = path.split(".")
-        old = data[section][key]["value"]
-        value: Any = (
-            (float(new) if "." in new else int(new)) if isinstance(old, (int, float)) else new
-        )
-        data[section][key] = {"value": value, "choice": "figfit"}
-    kiln = KINDS[data["kind"]].model_validate(data)
-    solid = box_gas.build(kiln) if isinstance(kiln, BoxGasKiln) else round_electric.build(kiln)
-    return kiln, solid
+    kiln = varied(design, changes, "figfit")
+    return kiln, solid(kiln)
 
 
 def overlay(

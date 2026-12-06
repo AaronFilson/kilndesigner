@@ -25,6 +25,27 @@ Each step ends with something written down. Don't start a step until the one bef
    figures leave out: the casing, the door and its hardware, the shape of the opening.
 5. Read the construction chapter for each element the kiln has (arch and skewbacks, door, floor
    and flues, chimney, burner ports) before drawing that element.
+6. **Look outside the book for the kiln's maker, before the ledger is written.** A kiln that was
+   sold has a maker's page, a price list or a patent. For the Olsen 50 the maker's page prints
+   the outside size, the shelf layout, the gas requirement and the shipping weights, and his
+   design patent draws the frame, the door's hinges and its latches; none of it is in the
+   book, and it was found only after the model was built. Search for the maker's site and for
+   patents under the designer's name (a design patent is all drawings). Record what is found
+   in `docs/research` with its address and the date read; what it prints goes in the ledger
+   beside the book's. **Where a printed figure and a reading or a rule's result disagree, the
+   printed figure is taken** (the owner, 2026-12-05: "the extrapolation was good but not as
+   good as a printed value"). The reading stays in the ledger as what it was, the difference
+   is reported, and the step that produced it is looked for (below, "set against the print").
+7. **A kit is one of a family: put every size's printed figures in one table and look for the
+   pattern.** The Olsen kits' outsides are their shelves' layout and 24 in more each way, all
+   six; five of six stack 4 ft high; their gas figures are burner ratings added up. One kit's
+   line alone showed none of that.
+8. **Close the envelope by arithmetic before any solid.** Outside less setting is twice the
+   wall and the space beside it; the height is the stand, the floor, the setting, the arch.
+   Write each sum in the ledger with what is left over. For the Olsen 50 the plan closes on
+   the maker's 5 × 6 ft with Table 1-12's wall and Olsen's least spaces, and the height closes
+   on 6½ ft only without the photograph's arched door: a question for the owner that the
+   arithmetic raised and no figure did.
 
 #### Reading a photograph
 
@@ -83,10 +104,23 @@ What settled it, in the order to do it next time:
    (`scripts/modeling/beside.py`). The first comparison showed the arch was wrong at once.
 10. **The owner's statements outrank readings, and a reading that disagrees is reported, not
     applied.** Say what was measured, what it would change, and wait.
+11. **Set the model against the photograph with `photo.py check <readings.yaml> <design.yaml>`
+    whenever a size changes.** The readings file's `model:` list says what the design makes of
+    each reading. Always record one span no model size was built from, best the outside
+    corner: a model built outward from one reading (the opening, then a clearance someone
+    stated, then a table's wall) can pass every reading it was built from and still miss the
+    photograph's own corner. The Olsen 50's first model put the corner 16¼ in from the opening
+    where the photograph has 14¼ in; nothing compared the two until the maker's page showed
+    the kiln 8½ in too wide.
+12. **A level ruler rules out an upright size, and that holds against a printed figure too.**
+    The maker's 50 cu ft setting needs a door 49⅞ in to the springing; the photograph allows
+    42.9 in at most. `photo.py check` prints that as "TOO TALL". It is reported, the printed
+    figure is taken, and the ledger says the photograph's kiln and the page's kit differ there.
 
 What to ask the owner at the start, because a photograph can't give them: the wall's layers,
 which parts are mortared, how the door and its frame close, and what a face hides behind it
-(here the chamber is 9 in wider each side than the opening).
+(how much wider the chamber is than the opening: the photograph shows the jamb's bare face,
+not where the side wall stands behind it).
 
 ### 2. Write the figure ledger
 
@@ -146,14 +180,47 @@ writing down both ends is what catches it.
 - Materials: the source's words first ("K28", "dense high Al2O3 block"), then the nearest product
   the library holds, as a choice that names both. If the library lacks the class, add products to
   the library from a maker's sheet (step 6) rather than borrowing an unlike material.
+- A proportion read off a figure that prints no size (a latch a tenth of the door's height from
+  its end) is a value in the file with its `choice:` text, not a constant in the module. So is a
+  spacing nobody prints ("evenly"): say it in the reason of the value it places.
+- `probe.py <file>` prints every length the geometry works out, in inches, before anything is
+  built: set the envelope's sums beside the source's with it, and try a value with
+  `path=value`.
 
 ### 4. Build the solid, part by part
 
 - One part for each thing a builder would handle or a legend would name. A hole that is in the
   ledger is cut in the solid.
 - The module refuses what can't be built, with the reason (an arch with no seat, a port block
-  past the end of its wall).
-- Each part's volume is checked by hand in a test, from the ledger's sizes.
+  past the end of its wall). Where two parts lie on one face a small gap apart (a post's leg
+  and a door's stile), ask what value would make them cross and refuse it.
+- `probe.py <file> solid` from the first partial solid, and after every change to the layout:
+  the parts by kind with volume and weight, every pair that shares space, the pieces the steel
+  falls into, and the solid's extent. **Read the extent against the outside the source
+  prints**: a leg, a latch or a slab standing outside the frame shows there and nowhere else.
+- Each part's volume is checked by hand in a test, from the ledger's sizes. The tests use
+  `solid.overlaps` and `solid.pieces`, and hold the solid's extent to what the geometry says
+  stands outside the frame.
+
+#### A new kind of kiln
+
+What a kind is made of, and what is already there to make it from:
+
+| Piece | Where | Shared help |
+|---|---|---|
+| The file's sections and the kiln's model | `<kind>.py` | `model.Resolved` (sources checked, `values()`, `choices()`), `model.Load`, `Site`, `Rating` |
+| The geometry, with its refusals, and the solid | `<kind>.py` | `solid.box`, `prism`, `profile`, `plus`, `less`, `common`, `fresh`; `steel.Member`, `Diagonal` |
+| The heat | `<kind>_heat.py` | `firing.Region`, `Backing`, `steady`, `fire`, `charge`; `thermal.surface.StillAirSurface` |
+| The gas's path, for a fuel kiln | `<kind>_path.py` or `gas_path.py` | `v2.heat.draft`; `gas_path.Leg` |
+| The report | `<kind>_report.py` | `report.Check`, `size_check`, `within_check`, `cone_check`, `chart` |
+| The sheet | `<kind>_drawing.py` | `drawing.cut`, `fill`, `frame`, `hdim`, `vdim`, `short`, `across`, `arrow`, `outside_view`, `legend`, `notes_box`, `chosen_note` |
+| **One entry in `build.KINDS`** | `build.py` | the command, `kiln.py`, `probe.py`, `sweep.py` and `figfit.py` all go through it |
+| A fill for each new kind of part | `drawing.FILLS` | |
+| An example and its tests | `examples/resolved/`, `core/tests/resolved/` | `build.varied` for a kiln with values changed; `test_build.py` already loads every example and asks its kind for its loss and its draft |
+
+A second kiln of a family is a second geometry on the family's base (`updraft.py` holds what
+the Olsen updrafts share; `updraft_kinds.py` is where their heat and report ask which one
+they have).
 
 ### 5. Draw it the way the source draws it
 
@@ -214,6 +281,8 @@ The loop that took the Kähler door from a rough slab to the photographed one, i
 ### 7. Run the physics, then say what it means
 
 - `kiln.py <file>` builds everything and prints one line a check and what changed.
+- `probe.py <file> solid` once more on the finished solid: no overlaps, the steel in the pieces
+  expected, the extent as the report says.
 - `sweep.py` answers "does this choice matter?" before a choice is argued over.
 - `check.py fix quick` while working; `check.py full` in the background once before handing over.
 
@@ -241,12 +310,36 @@ most change the result, then the limits of the physics. Say which checks ran and
 | Scaling a photograph from two known sizes, one on each axis | The opening's 30 in and 48 in agreed (30 px/in), so the 6 in over the crown and the 4 in door mark could be trusted to an inch |
 | Counting hardware in a photograph | Three plugs on the door confirmed three spy holes and gave the door's height |
 | A view for each photograph | The elevation shows door, surround and opening together, which no section did |
+| A draft column in `sweep.py` | On the Olsen 50 it set two printed rules against each other (the firing rate and the exit flues' size) in one table, and showed which reading of the rule the flues can carry |
+| A check built from the source's own examples | "About 20 % larger" became a band, 20 to 40 %, from the 100 cu ft kit's printed areas; it then told six burners a side from seven |
+| A second reader who has not seen the work, given the code and the sources and asked for what is wrong | On the Olsen 50 it found a tie joined to nothing, a check that left the setting's ends out, and three notes that said more than the code does; it ran its own contact test rather than read the layout |
+| `fetch.py` over plain http when the fetch agent fails | The maker's old site answers only on http, and the agent turns every address to https. The USPTO serves a patent's PDF at `image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/<number>` (`D251248` for a design patent) |
+| Arithmetic on a maker's totals | The kit page's "gas requirements" turned out to be burner ratings added up: the 24's 540,000 is its ten burners at 54,000, so the 50's 1,050,000 points at fourteen at 75,000 |
+| A choice made from one rule, checked later by a print it never saw | Seven burners a side came from the exit-flue rule before the maker's page was found; fourteen at their rating are then the page's gas requirement to the BTU. Keep the file's full fire as "every burner at its rating" (no `burners.firing_rate`) so the print stays a check |
+| The maker's figures as `printed:` checks (outside, shelves, gas, weights) | The report shows in one table where the kit is met (plan, gas) and where it is not (height, brick weight, the steel not yet modelled) |
+| `photo.py check`: the readings beside the model's own sizes | Two lines say where the maker's kit departs from the photograph (the corner, the door's height), and the corner line would have caught the first model |
+| `check.py` with a time limit and the stuck test's stack | A hung worker had held a full run open for ten hours with nothing in the log |
+| A drawing with no sizes, measured as ratios and set against the family's table | Olsen's design patent prints nothing, but its frame is 0.80 wide to its height and 0.63 deep: the Olsen 24's 5 × 4 × 6½ ft. So its front is the 50's front, and its levels could be read against the maker's 78 in |
+| Working out which way a section looks from its arrows before reading it | The patent's Fig. 5 has the front at the right; read the other way, its latches and its second ring are on the wrong walls |
+| The envelope's sums written before the solid, all three ways | On the patent's front the maker's 60 × 72 × 78 in closed to 1/16 in with Table 1-12's wall, and showed that 50 in of shelves stands under an arch sprung at 48 in |
+| A second kiln of a family as a second geometry on a shared base (`UpdraftGeometry`) | The box kiln took the car kiln's arch, ports, flues, burners, heat, gas path and report; only its front, floor and steel are new |
+| The no-overlap test as a design tool for hardware | It is what placed the joists between the ports and set the gap a 7 in door needs to swing; each became a refusal with its reason |
+| `probe.py`: sizes, parts, overlaps, pieces and extent of any kiln in one call | Its extent line showed in one look that both Olsen models are 63½ in wide over their skewback braces while their reports said 60 in "outside"; a morning's scratch script, now a tool for every kind |
+| The solid's extent held to the geometry's own "over everything" in a test | A frame size that is only the posts' is now said as that, with what stands outside it; a new part that sticks out fails the test until it is accounted for |
+| One registry of kinds (`build.KINDS`) | `sweep.py` and `figfit.py` each kept their own list of kinds and each needed a branch for the new one; now a kind is one entry and the scripts know nothing of kinds |
+| Turning the solid to check a clearance the geometry worked out | The door's swing (0.56 in) was a formula tested by the same formula; swinging the solid to the widest angle and reading its box is an independent answer, and showed the door passes through the latches' rods, as it should |
+| A second reader on the patent model too | Seven findings in two and a half minutes: steel outside the outline, a post that could cross the door's steel with no refusal, a figure reading hard-coded, open joints the notes didn't mention, two wrong reasons in the file, tests that restated the code |
+| `check.py` keeping what it printed (`scratch/check/summary.txt`) and naming tests that never ended | A background run's printed result can't always be read back; a stopped run used to say only "freed thread state" |
 
 ## What didn't, and what replaces it
 
 | What went wrong | What it cost | The rule now |
 |---|---|---|
 | Modelling from the text and a quick look at the figures | A first model the owner rejected: no skewbacks, door inside the walls, no salt ports, no chimney | Steps 1 and 2 first, in full |
+| Modelling the Olsen 50 from the book alone | Eight rounds on one photograph, then a model 8½ in wider and 18½ in deeper than the size the maker's own page prints for the kit | Step 1.6: look for the maker's page and patents before the ledger |
+| Sizes stacked outward from one reading: the 36½ in opening, the owner's "9 in a side" taken as clear chamber, then Table 1-12's 7 in wall | A kiln 68½ in wide where the photograph's own corner gives about 65 in and the maker prints 60. The 9 in was the jamb's bare face, which hides most of the wall's end | "Reading a photograph" 11: a span the model wasn't built from, checked by `photo.py check` at every change |
+| A stacking space made up in depth because the door was low (39 in high, so 60¾ in deep for 50 cu ft) | A kiln 18½ in deeper than the maker's | Step 1.7 and 1.8: the family's table and the envelope's sums first; a size no source gives is not the one to stretch |
+| Olsen's Rule 1 over the chamber taken as a kit's full fire | It agreed with the maker's figure only because the chamber was too big; on the right chamber the maker's figure is 12,550 BTU a cubic foot | A kit's full fire is its burners' ratings; the rule is a check beside it |
 | Not reading the construction chapter | The arch sat on the walls' inside edges, Olsen's own "bad design" | Step 1.5: the chapter for each element before drawing it |
 | Reading a label as a mistake ("SPY HOLES" taken for burner ports) | Two spy holes left out; a wrong note to the owner | Take labels literally; find the reading that makes every label true |
 | Scaling from a whole-page render | Ports taken as 3 in that are drawn 2 in | 500 dpi crops, one figure at a time |
@@ -262,6 +355,13 @@ most change the result, then the limits of the physics. Say which checks ran and
 | Photographs noted but not modelled from | The door stood as high as the kiln, with no surround and a round-topped body; the owner had to point each out | "Reading a photograph": outline, bands, hardware, then a row in the ledger for each |
 | One number reused where no figure gave one (the door's lap, all round) | A door 2 in too tall | Ask of each edge what stops it, and look for a figure that shows that edge |
 | Tool output with ° or ⌀ on a Windows console | `check.py` crashed while printing a failure | The tools now write UTF-8 |
+| A view built from the kiln's own parts (the door off, the door open) | A body belongs to one compound at a time, so the view took every part but the door out of the kiln's solid. The car kiln's `kiln.step` held the door alone, 25 kB, and nothing checked it; on the box kiln the elevation drew only the door's frame, which is how it was found | `solid.fresh`: a view's solid is made of new bodies. `Solid.compound` now refuses a part that is already in another solid, by name. The build tests hold the STEP file's size |
+| A new body made by moving the old one (`Location * part`) | build123d copies a moved body's parent with it: every "fresh" part of a kiln already in a compound carried a copy of the whole kiln | `fresh` wraps the same shape in a new body that belongs to nothing, and moves that |
+| "Outside" taken as the posts' steel without looking at the solid's extent | Both Olsen models reported 60 in wide where the skewback braces' legs stand at 63½ in; the patent model's latches pass the corner by 2½ in | `overall_width` and `overall_depth` on the geometry, said in the report beside each outside size, and tested against the solid's box. Whether the maker measures over the posts is the owner's question |
+| A formula tested by writing the formula again | `door_swing` and `hinge_x` would have passed if the pivot were wrong | Test a worked clearance by moving the solid, or from the part's box |
+| New source files written while a `full` check ran | Coverage came out at 97.95 %: the half-written, unimported modules counted as uncovered. And `check.py` printed PASS for pytest beside pytest's own "FAIL Required test coverage", because pytest exited 0 | `check.py` reads the coverage line itself and fails on it. Don't add files under `core/src` during a full run; park unfinished ones outside the tree until they are wired in |
+| A `full` check stopped at its limit with no test named | An hour's wait, then "freed thread state"; the count of tests left was guessed wrong from the dots (66 to a line, not 72) | `check.py` runs pytest with `-v` and lists the tests that started and never ended; the limit is 40 minutes; the hang did not come back on the next run and is still unexplained |
+| A design patent's perspective read for positions | The lower latch recorded "two thirds of the way down" and the hinges on the post's "outer corner"; the elevation, the section and the plan put them a tenth of the door's height from its bottom and on the post's inner edge | Take a position from the square-on views; use the perspective for what joins what |
 
 ## Tools and prior work looked at (2026-12-04)
 
@@ -285,10 +385,44 @@ that exists is a file and a ledger, not code; (2) a first-draft ledger made by o
 for each kiln, from figure crops, for the owner or the main session to check; (3) the tests in
 parallel; (4) an automatic check for label clashes on the sheet.
 
+## Steel and other hardware (started 2026-12-04, on the Olsen 50)
+
+The same order as for brick: read, ledger, file, solid.
+
+1. **Read the frame's figure and the text beside it, and every photograph again for its
+   steel.** A photograph shows which members this kiln really has and where they stop (the
+   Olsen 50: an angle across the top of the face, a post over one corner); a general figure
+   (Olsen's Fig. 6-69) gives the layout and the names; the text gives the sizes.
+2. **A row in the ledger for each member**, with what is printed, what is drawn, and what is
+   only in a list. A size printed for another size of kiln is a choice here, and its text says
+   which kiln it was printed for.
+3. **Ask what each member touches.** Steel lies outside the brick: decide which face each leg
+   lies on, and what else wants that face (a door that closes on it, a car that rolls past
+   it). Where two things want the same face the sources usually don't say who wins: record
+   the question, take a labelled choice, and say so on the sheet.
+4. **Members, not shapes.** `resolved/steel.py`: a rolled section by its name (its weight from
+   the AISC table in `kiln-hardware.md`) and a `Member`, one length along an axis with the way
+   each leg points. A kiln's module returns its members (`frame_members`); the solid, the
+   report's steel list and the checks are all made from that one list.
+5. **The no-overlap test covers the steel.** It is the check on step 3: a leg laid where brick,
+   a door or another member already is fails it. (On the Olsen 50 a side tie's level leg would
+   have run into the front wall's top, and a back tie's into the arch's end; both were turned.)
+   **It does not find a member that touches nothing.** The 50's front top tie stopped short of
+   both posts and every test passed. A second test holds that the frame is one piece: each
+   member within a hair of another, all joined (`solid.pieces`; `probe.py` prints the pieces).
+   **Nor does it find steel standing outside the size the source prints.** A leg standing off
+   a flat face is no overlap. Read `probe.py`'s extent line, give the geometry an "over
+   everything" size, and hold the solid's box to it in a test.
+6. **Laid out is not sized.** Until a member's load reaches it (the arch's thrust, the brick's
+   growth, the door's weight), the report says the frame is only checked against the sizes its
+   source prints.
+
 ## Still open
 
 - Bricks are not laid one by one: walls, floor and chimney are whole pieces.
-- No steel: frames, casings, door hardware and burners are not in any solid.
+- Steel is in the two Olsen 50 models only (frame, burners and manifolds; on the patent's
+  frame also the joists, the door's frame, its hinges and latches), laid out but not sized; no
+  car, casing or gas train is in any solid.
 - A layer outside the arch (the Kähler fill) is in the solid but not in the heat loss: a
   shell region takes one material.
 - Overlapping labels on a sheet are found by eye.

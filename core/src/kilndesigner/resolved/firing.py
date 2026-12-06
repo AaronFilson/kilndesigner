@@ -1,10 +1,11 @@
 """A kiln's heat, whatever its shape or fuel: what its shell loses, and how it climbs.
 
-The shell is a set of regions, each a wall of one or more layers whose area grows from the hot
-face outward. The steady loss is ASTM C680's method (``thermal.wall``); the climb is the
-transient wall (``thermal.transient``), stepped a minute at a time. Each minute the chamber's
-temperature is the one at which the heat the source leaves in the kiln equals the heat going
-into the hot faces and the load. The hot faces are taken at the chamber's temperature.
+The shell is a set of regions, each a wall of one or more layers (a hot face and what backs it)
+whose area grows from the hot face outward. The steady loss is ASTM C680's method
+(``thermal.wall``); the climb is the transient wall (``thermal.transient``), stepped a minute at
+a time. Each minute the chamber's temperature is the one at which the heat the source leaves in
+the kiln equals the heat going into the hot faces and the load. The hot faces are taken at the
+chamber's temperature.
 
 A source is what heats the kiln: elements, whose every watt stays in it, or a flame, whose
 products leave at the chamber's temperature and carry the rest of the fuel's heat up the flue.
@@ -30,33 +31,63 @@ HOTTEST = 3000.0  # K: no kiln's chamber is looked for above this
 
 
 @dataclass(frozen=True)
+class Backing:
+    """A layer behind a region's hot face: a backup brick, or a door closed against a wall."""
+
+    material: library.Material
+    thickness: float  # m
+
+
+@dataclass(frozen=True)
 class Region:
-    """One piece of the shell: a single layer whose area grows from its hot face outward."""
+    """One piece of the shell: a hot-face layer, and any layers behind it, whose area grows from
+    the hot face outward. ``area`` takes the depth from the hot face through all the layers."""
 
     name: str
     material: library.Material
-    thickness: float  # m
+    thickness: float  # m, the hot-face layer's
     area: Callable[[float], float]  # m² at a depth (m) from the hot face
     surface: StillAirSurface
+    behind: tuple[Backing, ...] = ()  # hot side first
 
     @property
-    def slab(self) -> Slab:
-        return Slab(self.name, self.thickness, self.material.k)
+    def depth(self) -> float:
+        """The whole thickness, hot face to outside face (m)."""
+        return self.thickness + sum(b.thickness for b in self.behind)
 
     @property
-    def layer(self) -> Layer:
-        heat = self.material.specific_heat
-        if heat is None:
-            raise ValueError(
-                f"{self.material.id} has no sourced specific heat, so its firing can't be worked"
+    def _layers(self) -> tuple[Backing, ...]:
+        return (Backing(self.material, self.thickness), *self.behind)
+
+    @property
+    def slabs(self) -> list[Slab]:
+        """The layers for the steady solver, hot face first."""
+        if len(self._layers) == 1:
+            return [Slab(self.name, self.thickness, self.material.k)]
+        return [
+            Slab(f"{self.name}: {b.material.id}", b.thickness, b.material.k) for b in self._layers
+        ]
+
+    @property
+    def layers(self) -> list[Layer]:
+        """The layers for the transient solver, hot face first."""
+        out: list[Layer] = []
+        for b in self._layers:
+            heat = b.material.specific_heat
+            if heat is None:
+                raise ValueError(
+                    f"{b.material.id} has no sourced specific heat, so its firing can't be worked"
+                )
+            out.append(
+                Layer(
+                    self.name,
+                    b.thickness,
+                    b.material.k,
+                    si(parse_quantity(b.material.density, "[mass] / [length] ** 3"), "kg/m**3"),
+                    HeatCapacity(*heat.to_points()),
+                )
             )
-        return Layer(
-            self.name,
-            self.thickness,
-            self.material.k,
-            si(parse_quantity(self.material.density, "[mass] / [length] ** 3"), "kg/m**3"),
-            HeatCapacity(*heat.to_points()),
-        )
+        return out
 
 
 @dataclass(frozen=True)
@@ -75,7 +106,7 @@ class SteadyLoss:
 def steady(regions: Sequence[Region], chamber: float, ambient: float) -> SteadyLoss:
     return SteadyLoss(
         chamber,
-        {r.name: solve_wall([r.slab], chamber, ambient, r.surface, area=r.area) for r in regions},
+        {r.name: solve_wall(r.slabs, chamber, ambient, r.surface, area=r.area) for r in regions},
     )
 
 
@@ -182,7 +213,7 @@ def fire(
     (a floor slab over its flues): they lose nothing outward, and take their heat as the load
     does, counted with the shell's.
     """
-    walls = [TransientWall([r.layer], r.surface, ambient, ambient, area=r.area) for r in regions]
+    walls = [TransientWall(r.layers, r.surface, ambient, ambient, area=r.area) for r in regions]
     points = [FiringPoint(0.0, ambient, ambient, 0.0, 0.0, 0.0)]
     steps = round(limit_hours * 3600.0 / STEP_SECONDS)
     for step in range(1, steps + 1):

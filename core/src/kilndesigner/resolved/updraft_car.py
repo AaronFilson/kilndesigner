@@ -1,8 +1,13 @@
 """An updraft car kiln: a brick box over a car, fired up through the floor, flued at the crown.
 
 The model, its geometry and its solid, after Olsen's photograph of the 50 cu ft car kiln (The
-Kiln Book, 4th ed., Fig. 6-61), the owner's reading of it (docs/modeling/olsen-kit-50-figures.md)
-and Olsen's rules for updraft kilns (pp.170-174).
+Kiln Book, 4th ed., Fig. 6-61), the owner's reading of it (docs/modeling/olsen-50-car-figures.md)
+and Olsen's rules for updraft kilns (pp.170-174). The photograph is of one kiln as built, a
+customized example (the owner, 2026-12-05); the kit as Olsen's patent draws its frame is
+``updraft_box``. What the maker prints of a kit as sold (its outside, its shelves, its gas, its
+shipping weights) is held as checks. The sections, the geometry and the brickwork the two
+kilns share are in ``updraft``; what is here is the car kiln's own: its front wall, its door
+opening and face arch, the car's deck between two hearths, its door and its frame.
 
 **The walls** are two layers (Olsen's Table 1-12): a hot face and a backup outside it. The side
 walls run from the front face to the back; the back wall closes between them, built up under
@@ -33,32 +38,52 @@ and the right side are flush (the owner).
 The frame: x runs across the width (the kiln's right is +x), y from the front wall's inside (0)
 to the back, z up from the floor's top. Lengths here are metres.
 
-Not modelled: the steel frame and the steel over the extension, the car's undercarriage and
-track, the clearance round the car, the hood and stack over the damper, the flat platform the
-damper slides on, the burners themselves, mortar joints, and bricks one by one.
+**The steel** (Olsen Fig. 6-69, p.174; ``frame_members``). Angle iron: a post up each corner
+from the ground to the frame's top, ties between the posts at the ground and at the top, an
+angle under the floor's edge and an angle behind each skewback. The frame stands the floor off
+the ground, and under each port stands a burner, drawn as a plain cylinder, over a manifold
+tube.
+
+Not modelled: the door's own frame, its hinges and locks, the floor joists, the car's
+undercarriage and track, the clearance round the car, the hood and stack over the damper, the
+flat platform the damper slides on, the gas train, mortar joints, and bricks one by one. The
+steel is laid out, not sized: no load is carried to it yet.
 """
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 import build123d as bd
-from pydantic import model_validator
 
-from kilndesigner.resolved.model import Load, Rating, Site, Strict, Value
-from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, less
-
-
-class CarChamber(Strict):
-    width: Value
-    depth: Value  # the front wall's inside to the back wall's
-    height: Value  # the floor to the arch's springing line
-    wall: Value  # the hot face
-    backup: Value
-    material: Value
-    backup_material: Value
+from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.solid import KilnPart, Solid, box, common, less, plus, profile
+from kilndesigner.resolved.steel import Member, angle
+from kilndesigner.resolved.updraft import (
+    STEEL,
+    TUBE,
+    Curve,
+    ExitFlues,
+    Floor,
+    FloorBurners,
+    KitPrinted,
+    UpdraftArch,
+    UpdraftChamber,
+    UpdraftGeometry,
+    UpdraftSetting,
+    UpdraftShell,
+    arch_rings,
+    back_wall,
+    barrel,
+    bore_ports,
+    burner_parts,
+    damper_slab,
+    shared_sizes,
+    skewback,
+    under_arch,
+)
 
 
 class Opening(Strict):
@@ -72,24 +97,6 @@ class Opening(Strict):
     reveal: Value  # the front wall's thickness: how far the jamb goes in
 
 
-class CarArch(Strict):
-    rise: Value
-    thickness: Value
-    backup: Value
-    lip: Value  # the skewback's sloping face starts this far back from the wall's inside edge
-    material: Value
-    backup_material: Value
-
-
-class Floor(Strict):
-    """The car's deck and the fixed hearths beside it."""
-
-    thickness: Value
-    backup: Value
-    material: Value
-    backup_material: Value
-
-
 class CarDoor(Strict):
     thickness: Value
     extension: Value  # the brick carried forward at the right, across the kiln
@@ -97,181 +104,75 @@ class CarDoor(Strict):
     material: Value
 
 
-class CarSetting(Strict):
-    width: Value
-    depth: Value
-    height: Value
+class CarFrame(Strict):
+    """The angle-iron frame (Olsen Fig. 6-69): each member's rolled section by name, and how
+    high the frame stands the floor's underside off the ground."""
+
+    corner: Value
+    top_tie: Value
+    bottom_tie: Value
+    floor_perimeter: Value
+    skewback_brace: Value
+    stand: Value
 
 
-class FloorBurners(Strict):
-    fuel: Value
-    firing_rate: Value  # the heat put in at full fire, for each cubic foot of chamber
-    air_ratio: Value
-    per_side: Value
-    port_diameter: Value
-    from_end: Value  # the first and last ports' centres from the chamber's ends
-
-
-class ExitFlues(Strict):
-    count: Value
-    width: Value  # across the kiln
-    length: Value  # along the crown
-    damper_thickness: Value
-    damper_material: Value
-
-
-class CarShell(Strict):
-    brick_emissivity: Value
-
-
-class CarPrinted(Strict):
-    """What the source prints: checks, never inputs."""
-
-    exit_flue_area: Value | None = None
-    stacking: Value | None = None
-
-
-class UpdraftCarKiln(Strict):
-    schema_version: Literal[3]
+class UpdraftCarKiln(Resolved):
     kind: Literal["updraft-car"]
-    name: str
-    sources: dict[str, str]
-    chamber: CarChamber
+    chamber: UpdraftChamber
     opening: Opening
-    arch: CarArch
+    arch: UpdraftArch
     floor: Floor
     door: CarDoor
-    setting: CarSetting
+    setting: UpdraftSetting
     burners: FloorBurners
     flues: ExitFlues
-    shell: CarShell
+    frame: CarFrame
+    shell: UpdraftShell
     load: Load
     site: Site
     rating: Rating
-    printed: CarPrinted = CarPrinted()
-
-    @model_validator(mode="after")
-    def _sources_exist(self) -> UpdraftCarKiln:
-        for path, value in self.values():
-            if value.source is not None and value.source not in self.sources:
-                raise ValueError(f"{path}: source {value.source!r} is not in the file's sources")
-        return self
-
-    def values(self) -> list[tuple[str, Value]]:
-        """Every value with its path, in the file's order."""
-        out: list[tuple[str, Value]] = []
-        for section, part in self:
-            if isinstance(part, Strict):
-                out += [(f"{section}.{k}", v) for k, v in part if isinstance(v, Value)]
-        return out
-
-    def choices(self) -> list[tuple[str, Value]]:
-        """The values no source gives: what a reader must know was chosen."""
-        return [(path, v) for path, v in self.values() if v.choice is not None]
+    printed: KitPrinted = KitPrinted()
 
 
 @dataclass(frozen=True)
-class Curve:
-    """A sprung arch's inside: a chord of the span with the rise as its sagitta (m)."""
+class CarGeometry(UpdraftGeometry):
+    """The car kiln's sizes, all worked from the model's values (m): y is 0 at the front
+    wall's inside."""
 
-    span: float
-    springing: float  # z of the springing line
-    rise: float
-
-    @property
-    def radius(self) -> float:
-        return (self.span**2 / 4 + self.rise**2) / (2 * self.rise)
-
-    @property
-    def half_angle(self) -> float:
-        """The angle from the crown to a springing, at the centre."""
-        return math.asin(self.span / (2 * self.radius))
-
-    @property
-    def centre(self) -> float:
-        """z of the centre."""
-        return self.springing + self.rise - self.radius
-
-    @property
-    def segment_area(self) -> float:
-        """The area between the springing line and the curve (m²)."""
-        r, t = self.radius, self.half_angle
-        return r**2 * (t - math.sin(t) * math.cos(t))
-
-    def inside(self, x: float) -> float:
-        """z of the curve above a point x from the centre line."""
-        return self.centre + math.sqrt(self.radius**2 - x**2)
-
-
-@dataclass(frozen=True)
-class CarGeometry:
-    """The kiln's sizes, all worked from the model's values (m)."""
-
-    width: float
-    depth: float
-    height: float
-    wall: float
-    backup: float
     opening: float
     opening_height: float
     opening_rise: float
     ring: float
     door_skew: float  # radians from plumb
     reveal: float
-    rise: float
-    arch: float
-    arch_backup: float
-    lip: float
-    floor: float
-    floor_backup: float
-    door: float
     extension: float
     below: float
-    setting_width: float
-    setting_depth: float
-    setting_height: float
-    per_side: int
-    port_diameter: float
-    from_end: float
-    flues: int
-    flue_width: float
-    flue_length: float
-    damper: float
 
     @staticmethod
     def of(kiln: UpdraftCarKiln) -> CarGeometry:
-        c, o, a, f = kiln.chamber, kiln.opening, kiln.arch, kiln.floor
+        o, s = kiln.opening, kiln.frame
+        shared: dict[str, Any] = dict(
+            shared_sizes(
+                kiln.chamber, kiln.arch, kiln.floor, kiln.setting, kiln.burners, kiln.flues
+            )
+        )
         g = CarGeometry(
-            width=c.width.metres(),
-            depth=c.depth.metres(),
-            height=c.height.metres(),
-            wall=c.wall.metres(),
-            backup=c.backup.metres(),
+            **shared,
             opening=o.width.metres(),
             opening_height=o.height.metres(),
             opening_rise=o.rise.metres(),
             ring=o.ring.metres(),
             door_skew=math.radians(o.skew.number()),
             reveal=o.reveal.metres(),
-            rise=a.rise.metres(),
-            arch=a.thickness.metres(),
-            arch_backup=a.backup.metres(),
-            lip=a.lip.metres(),
-            floor=f.thickness.metres(),
-            floor_backup=f.backup.metres(),
             door=kiln.door.thickness.metres(),
             extension=kiln.door.extension.metres(),
             below=kiln.door.below.metres(),
-            setting_width=kiln.setting.width.metres(),
-            setting_depth=kiln.setting.depth.metres(),
-            setting_height=kiln.setting.height.metres(),
-            per_side=kiln.burners.per_side.count(),
-            port_diameter=kiln.burners.port_diameter.metres(),
-            from_end=kiln.burners.from_end.metres(),
-            flues=kiln.flues.count.count(),
-            flue_width=kiln.flues.width.metres(),
-            flue_length=kiln.flues.length.metres(),
-            damper=kiln.flues.damper_thickness.metres(),
+            stand=s.stand.metres(),
+            corner=angle(s.corner.text()),
+            top_tie=angle(s.top_tie.text()),
+            bottom_tie=angle(s.bottom_tie.text()),
+            floor_perimeter=angle(s.floor_perimeter.text()),
+            skewback_brace=angle(s.skewback_brace.text()),
         )
         g.refuse()
         return g
@@ -299,15 +200,6 @@ class CarGeometry:
             raise ValueError("the door arch's ring spreads wider than the kiln's face")
         if self.front_top < self.height + self.rise:
             raise ValueError("the front wall must stand as high as the chamber arch's inside")
-        if self.lip <= 0:
-            raise ValueError(
-                "the arch's first brick must rest on the wall: a skewback that starts at the "
-                "wall's inside edge is Olsen's bad design (p.53, Fig. 2-38)"
-            )
-        if self.heel[0] >= self.outside_width / 2:
-            raise ValueError(
-                "the skewback doesn't fit on the wall: a smaller lip or a thicker wall"
-            )
         if not 0 < self.extension < self.wall_thickness + self.ledge:
             raise ValueError("the door's extension must leave the door lapping the opening")
         if (
@@ -321,18 +213,11 @@ class CarGeometry:
             )
         if self.per_side < 1 or self.port_diameter >= self.ledge:
             raise ValueError("the burner ports don't fit the hearth beside the car")
-        if not self.port_diameter / 2 < self.from_end < self.depth / 2:
-            raise ValueError("the end burner ports must open into the chamber")
-        if self.flues < 1 or self.flues * self.flue_length >= self.depth:
-            raise ValueError("the exit flues don't fit along the crown")
-        if self.flue_width >= self.width / 2:
-            raise ValueError("an exit flue belongs in the arch's key-brick row (Fig. 6-68)")
+        if self.burner_head >= self.ledge:
+            raise ValueError("the burners don't fit under the hearth beside the car")
+        self.refuse_shared()
 
     # --- the outline ---------------------------------------------------------------------------
-
-    @property
-    def half(self) -> float:
-        return self.width / 2
 
     @property
     def half_opening(self) -> float:
@@ -342,14 +227,6 @@ class CarGeometry:
     def ledge(self) -> float:
         """The fixed hearth each side of the car, and the wall standing in beside the opening."""
         return (self.width - self.opening) / 2
-
-    @property
-    def wall_thickness(self) -> float:
-        return self.wall + self.backup
-
-    @property
-    def outside_width(self) -> float:
-        return self.width + 2 * self.wall_thickness
 
     @property
     def face(self) -> float:
@@ -362,33 +239,44 @@ class CarGeometry:
         return -self.reveal - self.door
 
     @property
-    def back(self) -> float:
-        """y of the back wall's outside."""
-        return self.depth + self.wall_thickness
+    def frame_top(self) -> float:
+        """z of the frame's top: the top ties stand on the front wall's top, where the
+        photograph shows steel across the face."""
+        return self.front_top + self.top_tie.leg
 
     @property
-    def bottom(self) -> float:
-        """z of the floor's underside."""
-        return -(self.floor + self.floor_backup)
+    def frame_width(self) -> float:
+        """Across the kiln over the posts' steel."""
+        return self.outside_width + 2 * self.corner.thickness
 
     @property
-    def curve(self) -> Curve:
-        """The chamber arch's inside."""
-        return Curve(self.width, self.height, self.rise)
+    def frame_depth(self) -> float:
+        """Front to back over the posts' steel: the front right post stands on the door's
+        extension, so this is with the door closed."""
+        return self.back - self.front + 2 * self.corner.thickness
+
+    @property
+    def frame_height(self) -> float:
+        """The ground to the frame's top."""
+        return self.frame_top - self.ground
+
+    @property
+    def overall_width(self) -> float:
+        """Across the kiln over everything: an angle laid against a flat face of brick has
+        its other leg standing off it, so each side's skewback brace stands its level leg
+        outside the posts, less the posts' own thickness."""
+        return self.frame_width + 2 * (self.skewback_brace.leg - self.corner.thickness)
+
+    @property
+    def overall_depth(self) -> float:
+        """Front to back over everything, the door closed: the back top tie's level leg
+        stands outside the back posts."""
+        return self.frame_depth + self.top_tie.leg - self.corner.thickness
 
     @property
     def door_curve(self) -> Curve:
         """The face arch's inside."""
         return Curve(self.opening, self.opening_height, self.opening_rise)
-
-    @property
-    def arch_thickness(self) -> float:
-        return self.arch + self.arch_backup
-
-    @property
-    def top(self) -> float:
-        """z of the arch's outside at the crown."""
-        return self.height + self.rise + self.arch_thickness
 
     @property
     def front_top(self) -> float:
@@ -407,138 +295,38 @@ class CarGeometry:
         t = -along + math.sqrt(along**2 - (px**2 + pz**2 - (c.radius + self.ring) ** 2))
         return px + t * dx, c.springing + t * dz
 
-    @property
-    def skew_angle(self) -> float:
-        """The angle from the crown to a skewback's sloping face, at the arch's centre."""
-        c = self.curve
-        return math.atan((self.half + self.lip) / (c.radius * math.cos(c.half_angle)))
-
-    @property
-    def toe(self) -> tuple[float, float]:
-        """(x, z) where the right skewback's sloping face meets the wall's top."""
-        return self.half + self.lip, self.height
-
-    @property
-    def heel(self) -> tuple[float, float]:
-        """(x, z) where the right skewback's sloping face meets the arch's outside."""
-        c = self.curve
-        r = c.radius + self.arch_thickness
-        return r * math.sin(self.skew_angle), c.centre + r * math.cos(self.skew_angle)
-
     # --- the spaces and the ports ------------------------------------------------------------
+
+    @property
+    def opening_area(self) -> float:
+        """The door opening: to its springing and the segment under the face arch."""
+        return self.opening * self.opening_height + self.door_curve.segment_area
 
     @property
     def chamber_volume(self) -> float:
         """The space the burners heat: the chamber and the door opening's throat."""
-        chamber = (self.width * self.height + self.curve.segment_area) * self.depth
-        throat = self.opening * self.opening_height + self.door_curve.segment_area
-        return chamber + throat * self.reveal
-
-    @property
-    def setting_volume(self) -> float:
-        return self.setting_width * self.setting_depth * self.setting_height
-
-    @property
-    def flue_area(self) -> float:
-        """All the exit flues together (m²)."""
-        return self.flues * self.flue_width * self.flue_length
-
-    @property
-    def port_rows(self) -> tuple[float, ...]:
-        """y of each burner port, the same both sides."""
-        if self.per_side == 1:
-            return (self.depth / 2,)
-        pitch = (self.depth - 2 * self.from_end) / (self.per_side - 1)
-        return tuple(self.from_end + i * pitch for i in range(self.per_side))
+        return self.section_area * self.depth + self.opening_area * self.reveal
 
     @property
     def port_x(self) -> float:
         """x of the right side's burner ports: the middle of the hearth beside the car."""
         return self.half_opening + self.ledge / 2
 
-    @property
-    def flue_rows(self) -> tuple[float, ...]:
-        """y of each exit flue's centre, evenly along the crown."""
-        pitch = self.depth / self.flues
-        return tuple((i + 0.5) * pitch for i in range(self.flues))
-
 
 CarSolid = Solid[CarGeometry]
 """Parts' kinds: floor, floor-backup, wall, wall-backup, front, face-arch, skewback, arch,
-arch-backup, extension, door, damper."""
-
-
-def _plus(a: bd.Part, b: bd.Part) -> bd.Part:
-    out = a + b
-    assert isinstance(out, bd.Part)
-    return out
-
-
-def _common(a: bd.Part, b: bd.Part) -> bd.Part:
-    out = a & b
-    assert isinstance(out, bd.Part)
-    return out
-
-
-def _profile(points: list[tuple[float, float]], y0: float, y1: float) -> bd.Part:
-    """A shape drawn in the plane across the kiln, as (x, z) points (m), run from y0 to y1."""
-    face = bd.make_face(bd.Polyline(*[(x * MM, z * MM) for x, z in points], close=True))
-    # Drawn flat and stood up: the drawing's second axis becomes z, its height runs to −y
-    return bd.Pos(0, y1 * MM, 0) * bd.Rot(90, 0, 0) * bd.extrude(face, amount=(y1 - y0) * MM)
-
-
-def _barrel(curve: Curve, beyond: float, y0: float, y1: float) -> bd.Part:
-    """A cylinder about an arch's axis, ``beyond`` outside its inside radius, from y0 to y1."""
-    return (
-        bd.Pos(0, (y0 + y1) / 2 * MM, curve.centre * MM)
-        * bd.Rot(90, 0, 0)
-        * bd.Cylinder((curve.radius + beyond) * MM, (y1 - y0) * MM)
-    )
+arch-backup, extension, door, damper, steel, burner, manifold."""
 
 
 def _face_arch(g: CarGeometry) -> bd.Part:
     """The door arch's ring through the front wall: between its inside and outside circles,
     ended each side by the seat that runs from the opening's top corner, leaning the skew."""
     c, y0, y1 = g.door_curve, g.face, 0.0
-    ring = less(_barrel(c, g.ring, y0, y1), _barrel(c, 0.0, y0 - 1.0, y1 + 1.0))
+    ring = less(barrel(c, g.ring, y0, y1), barrel(c, 0.0, y0 - 1.0, y1 + 1.0))
     reach = 2 * (c.radius + g.ring)
     dx, dz = reach * math.sin(g.door_skew), reach * math.cos(g.door_skew)
     h, s = g.half_opening, c.springing
-    return _common(ring, _profile([(h, s), (h + dx, s + dz), (-h - dx, s + dz), (-h, s)], y0, y1))
-
-
-def _under(curve: Curve, half: float, top: float, y0: float, y1: float) -> bd.Part:
-    """The space under an arch's inside and over its springing line, from y0 to y1."""
-    above = box((-half, y0, curve.springing), (half, y1, top))
-    return _common(_barrel(curve, 0.0, y0, y1), above)
-
-
-def _arch_rings(g: CarGeometry) -> tuple[bd.Part, bd.Part]:
-    """The arch's hot ring and its backup ring, their feet cut level on the walls, with the
-    exit flues cut through both."""
-    c, y0, y1 = g.curve, 0.0, g.back
-    (tx, tz), reach = g.toe, 2 * (c.radius + g.arch_thickness)
-    dx, dz = reach * math.sin(g.skew_angle), reach * math.cos(g.skew_angle)
-    between = _profile([(tx, tz), (dx, c.centre + dz), (-dx, c.centre + dz), (-tx, tz)], y0, y1)
-    bore = _barrel(c, 0.0, y0 - 1.0, y1 + 1.0)
-    middle = _barrel(c, g.arch, y0 - 1.0, y1 + 1.0)
-    hot = _common(less(_barrel(c, g.arch, y0, y1), bore), between)
-    cold = _common(less(_barrel(c, g.arch_thickness, y0, y1), middle), between)
-    for y in g.flue_rows:
-        flue = box(
-            (-g.flue_width / 2, y - g.flue_length / 2, g.height),
-            (g.flue_width / 2, y + g.flue_length / 2, g.top + 1.0),
-        )
-        hot, cold = less(hot, flue), less(cold, flue)
-    return hot, cold
-
-
-def _skewback(g: CarGeometry, side: int) -> bd.Part:
-    """A skewback: level on the wall, flush with its outside, its sloping face to the arch."""
-    (tx, tz), (hx, hz) = g.toe, g.heel
-    out = g.outside_width / 2
-    points = [(tx, tz), (hx, hz), (out, hz), (out, tz)]
-    return _profile([(side * x, z) for x, z in points], 0.0, g.back)
+    return common(ring, profile([(h, s), (h + dx, s + dz), (-h - dx, s + dz), (-h, s)], y0, y1))
 
 
 def _front(g: CarGeometry) -> tuple[bd.Part, bd.Part, bd.Part]:
@@ -547,13 +335,13 @@ def _front(g: CarGeometry) -> tuple[bd.Part, bd.Part, bd.Part]:
     top, so the halves meet only along the crown."""
     c, out = g.door_curve, g.outside_width / 2
     ring = _face_arch(g)
-    under = _under(c, g.half_opening, g.front_top, g.face - 1.0, 1.0)
+    under = under_arch(c, g.half_opening, g.front_top, g.face - 1.0, 1.0)
     halves: list[bd.Part] = []
     for side in (-1, 1):
         x0, x1 = sorted((side * g.half_opening, side * g.half))
         wall = box((x0, g.face, g.bottom), (x1, 0.0, g.height))
         x0, x1 = sorted((0.0, side * out))
-        wall = _plus(wall, box((x0, g.face, g.height), (x1, 0.0, g.front_top)))
+        wall = plus(wall, box((x0, g.face, g.height), (x1, 0.0, g.front_top)))
         halves.append(less(less(wall, under), ring))
     return halves[0], halves[1], ring
 
@@ -569,15 +357,6 @@ def _side_wall(g: CarGeometry, side: int) -> tuple[bd.Part, bd.Part]:
     )
 
 
-def _back_wall(g: CarGeometry) -> tuple[bd.Part, bd.Part]:
-    """The back wall's two layers between the side walls, built up under the arch."""
-    layers: list[bd.Part] = []
-    for y0, y1 in ((g.depth, g.depth + g.wall), (g.depth + g.wall, g.back)):
-        wall = box((-g.half, y0, g.bottom), (g.half, y1, g.height))
-        layers.append(_plus(wall, _under(g.curve, g.half, g.top, y0, y1)))
-    return layers[0], layers[1]
-
-
 def _floors(g: CarGeometry) -> list[tuple[str, bd.Part, bd.Part]]:
     """The car's deck and the two hearths: each a hot layer and its backup, the hearths bored
     for the burners."""
@@ -591,28 +370,98 @@ def _floors(g: CarGeometry) -> list[tuple[str, bd.Part, bd.Part]]:
         hot = box((x0, y0, -g.floor), (x1, g.depth, 0.0))
         cold = box((x0, y0, g.bottom), (x1, g.depth, -g.floor))
         if name != "car deck":
-            x = math.copysign(g.port_x, x0 + x1)
-            for y in g.port_rows:
-                bore = bd.Pos(x * MM, y * MM, g.bottom / 2 * MM) * bd.Cylinder(
-                    g.port_diameter / 2 * MM, -4 * g.bottom * MM
-                )
-                hot, cold = less(hot, bore), less(cold, bore)
+            hot, cold = bore_ports(g, math.copysign(g.port_x, x0 + x1), hot, cold)
         out.append((name, hot, cold))
     return out
 
 
 def _door(g: CarGeometry) -> tuple[bd.Part, bd.Part]:
-    """The door, flush with the kiln's left side, and the extension it closes against."""
+    """The door, flush with the kiln's left side, and the extension it closes against. The
+    door's back is relieved over the front left post's leg, which lies on the face."""
     out = g.outside_width / 2
     door = box((-out, g.front, -g.below), (out - g.extension, g.face, g.front_top))
+    t, leg = g.corner.thickness, g.corner.leg
+    door = less(door, box((-out - t, g.face - t, g.ground), (-out - t + leg, g.face, g.frame_top)))
     extension = box((out - g.extension, g.front, g.bottom), (out, g.face, g.front_top))
     return door, extension
 
 
-def _damper(g: CarGeometry) -> bd.Part:
-    """The damper slab on the crown, pushed to the right of the flues: open."""
-    x0 = g.flue_width / 2
-    return box((x0, 0.0, g.top), (x0 + 2 * g.flue_width, g.depth, g.top + g.damper))
+def frame_members(g: CarGeometry) -> tuple[Member, ...]:
+    """The angle-iron frame, member by member (Olsen Fig. 6-69, and the steel Fig. 6-61 shows).
+
+    Four posts stand from the ground to the frame's top, each wrapping a corner of the brick:
+    the back two, the front right round the door's extension, as the photograph shows steel
+    over it, and the front left round the corner of the face, where Olsen's patent for the
+    kits' frame hangs the door in front of the post (Des. 251,248); the door's back is relieved
+    over that post's leg. Between the posts, along each side and across the back: a tie at the
+    ground, an angle under the floor's edge with its other leg up the outside, an angle behind
+    each skewback (the sides only), and a tie at the top. The front has only its top tie, lying
+    on the front wall's top: the car rolls out below. That tie runs from the front left post to
+    the right side's top tie, which passes it on its way to the front right post, 7 in further
+    forward on the door's extension. Every member touches another; the test holds that."""
+    out = g.outside_width / 2
+    post, t = g.corner, g.corner.thickness
+    tall = g.frame_top - g.ground
+    members = [
+        Member(
+            "front left post", "corner", post, (-out - t, g.face - t, g.ground), "z", tall, (1, 1)
+        ),
+        Member(
+            "front right post", "corner", post, (out + t, g.front - t, g.ground), "z", tall, (-1, 1)
+        ),
+        Member(
+            "back left post", "corner", post, (-out - t, g.back + t, g.ground), "z", tall, (1, -1)
+        ),
+        Member(
+            "back right post", "corner", post, (out + t, g.back + t, g.ground), "z", tall, (-1, -1)
+        ),
+    ]
+    # Along each side the members run between the posts' legs on that face
+    back_end = g.back + t - post.leg
+    starts = ((-1, "left", g.face - t + post.leg), (1, "right", g.front - t + post.leg))
+    levels = (
+        ("top tie", "top tie", g.top_tie, g.front_top),
+        ("floor angle", "floor perimeter", g.floor_perimeter, None),
+        ("bottom tie", "bottom tie", g.bottom_tie, g.ground),
+    )
+    for side, name, start in starts:
+        run = back_end - start
+        for label, role, section, z in levels:
+            low = g.bottom - section.thickness if z is None else z
+            heel = (side * (out + section.thickness), start, low)
+            members.append(Member(f"{name} {label}", role, section, heel, "y", run, (-side, 1)))
+        brace = g.skewback_brace
+        members.append(
+            Member(
+                f"{name} skewback brace",
+                "skewback brace",
+                brace,
+                (side * out, start, g.height),
+                "y",
+                run,
+                (side, 1),
+            )
+        )
+    # Across the kiln a member stops short of the posts' legs and of the side members'
+    for label, role, section, z in levels:
+        reach = out + min(t - post.leg, section.thickness - section.leg)
+        low = g.bottom - section.thickness if z is None else z
+        if role == "top tie":
+            # Standing on the front wall's top, from the left post's leg to the level leg of
+            # the right side's tie; and against the arch's end at the back
+            across = 2 * out + section.thickness - section.leg
+            members.append(
+                Member(f"front {label}", role, section, (-out, g.face, low), "x", across, (1, 1))
+            )
+            members.append(
+                Member(
+                    f"back {label}", role, section, (-reach, g.back, low), "x", 2 * reach, (1, 1)
+                )
+            )
+            continue
+        heel = (-reach, g.back + section.thickness, low)
+        members.append(Member(f"back {label}", role, section, heel, "x", 2 * reach, (-1, 1)))
+    return tuple(members)
 
 
 def build(kiln: UpdraftCarKiln) -> CarSolid:
@@ -629,9 +478,9 @@ def build(kiln: UpdraftCarKiln) -> CarSolid:
         face, backing = _side_wall(g, side)
         parts.append(KilnPart(f"{name} wall", "wall", hot, face))
         parts.append(KilnPart(f"{name} wall backup", "wall-backup", cold, backing))
-    back, back_backing = _back_wall(g)
+    back, back_backing = back_wall(g)
     front_left, front_right, face_arch = _front(g)
-    ring, ring_backing = _arch_rings(g)
+    ring, ring_backing = arch_rings(g)
     door, extension = _door(g)
     parts += [
         KilnPart("back wall", "wall", hot, back),
@@ -639,12 +488,17 @@ def build(kiln: UpdraftCarKiln) -> CarSolid:
         KilnPart("front wall, left", "front", hot, front_left),
         KilnPart("front wall, right", "front", hot, front_right),
         KilnPart("door arch", "face-arch", hot, face_arch),
-        KilnPart("left skewback", "skewback", hot, _skewback(g, -1)),
-        KilnPart("right skewback", "skewback", hot, _skewback(g, 1)),
+        KilnPart("left skewback", "skewback", hot, skewback(g, -1)),
+        KilnPart("right skewback", "skewback", hot, skewback(g, 1)),
         KilnPart("arch", "arch", kiln.arch.material.text(), ring),
         KilnPart("arch backup", "arch-backup", kiln.arch.backup_material.text(), ring_backing),
         KilnPart("door extension", "extension", hot, extension),
         KilnPart("door", "door", kiln.door.material.text(), door),
-        KilnPart("damper", "damper", kiln.flues.damper_material.text(), _damper(g)),
+        KilnPart("damper", "damper", kiln.flues.damper_material.text(), damper_slab(g)),
     ]
+    parts += [KilnPart(m.name, "steel", STEEL, m.solid) for m in frame_members(g)]
+    burners, manifolds = burner_parts(g, g.port_x)
+    model = kiln.burners.model.text()
+    parts += [KilnPart(name, "burner", model, body) for name, body in burners]
+    parts += [KilnPart(name, "manifold", TUBE, tube) for name, tube in manifolds]
     return Solid(g, tuple(parts))

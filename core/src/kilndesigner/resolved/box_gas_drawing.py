@@ -20,34 +20,38 @@ import build123d as bd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
-from matplotlib.patches import Circle, Patch, Rectangle
+from matplotlib.patches import Circle, Rectangle
 
 from kilndesigner.resolved.box_gas import BoxGasKiln, BoxGeometry, BoxSolid
 from kilndesigner.resolved.drawing import (
     DIM,
-    FILLS,
+    DOOR,
+    FLOW,
+    HIDDEN,
     INK,
+    PORT,
+    SETTING,
+    across,
+    arrow,
+    chosen_note,
     cut,
     fill,
     frame,
     hdim,
     inches,
     label,
+    legend,
+    notes_box,
+    outside_view,
+    short,
     vdim,
-    view_edges,
 )
 from kilndesigner.resolved.solid import MM
-from kilndesigner.working import length_text
 
 VIEW = (98.0, 104.0)  # in: each section's window, so the three are drawn to one scale
 ABOVE = 20.0  # in: how much of the chimney a section shows over the arch before it is broken
-PORT = "#b91c1c"
 SALT = "#7c3aed"
 SPY = "#0e7490"
-DOOR = "#a16207"
-SETTING = "#15803d"
-FLOW = "#ea580c"
-HIDDEN = "#6b7280"
 FT3 = 0.3048**3
 NAMES = {
     "wall": "walls",
@@ -62,15 +66,6 @@ NAMES = {
     "chimney": "chimney",
     "damper": "damper",
 }
-
-
-def _short(metres: float) -> str:
-    return length_text(metres * MM, us=True)
-
-
-def _across(y: float) -> bd.Plane:
-    """The plane across the kiln at y, seen from the front: the kiln's right to the right."""
-    return bd.Plane(origin=(0, y * MM, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
 
 
 def _top(g: BoxGeometry) -> float:
@@ -111,16 +106,10 @@ def _break(ax: Axes, g: BoxGeometry, x0: float, x1: float) -> None:
     )
 
 
-def _arrow(ax: Axes, start: tuple[float, float], end: tuple[float, float]) -> None:
-    ax.annotate(
-        "", end, start, arrowprops={"arrowstyle": "-|>", "color": FLOW, "lw": 1.3, "alpha": 0.9}
-    )
-
-
 def _front(ax: Axes, solid: BoxSolid) -> None:
     """Olsen's Fig. 5-17: across the chamber, looking to the back."""
     g = solid.geometry
-    fill(ax, cut(solid, _across(g.depth / 2)))
+    fill(ax, cut(solid, across(g.depth / 2)))
     half, out = inches(g.half), inches(g.outside_width) / 2
     high = inches(g.height)
     _levels(ax, g, -out)
@@ -142,12 +131,12 @@ def _front(ax: Axes, solid: BoxSolid) -> None:
                 (x0, z - bore / 2), out - half, bore, fill=False, edgecolor=PORT, ls="--", lw=0.9
             )
         )
-        _arrow(ax, (side * (out + 6.0), z), (side * (half - 7.0), z))
+        arrow(ax, (side * (out + 6.0), z), (side * (half - 7.0), z))
         where = "front" if port.wall == "left" else "back"
         ax.text(
             -half + 0.8 if side < 0 else out + 6.5,
             z + 0.8 if side < 0 else z,
-            f"burner, {_short(port.z)} up,\nnear the {where}",
+            f"burner, {short(port.z)} up,\nnear the {where}",
             color=PORT,
             fontsize=6,
             ha="left",
@@ -171,7 +160,7 @@ def _front(ax: Axes, solid: BoxSolid) -> None:
         ax.text(
             out + 1.0,
             inches(max(g.wall_spy_heights)) - 5.0,
-            f"spy holes ⌀{_short(g.wall_spy_diameter)},\nnear the front",
+            f"spy holes ⌀{short(g.wall_spy_diameter)},\nnear the front",
             color=SPY,
             fontsize=6,
             va="center",
@@ -190,7 +179,7 @@ def _front(ax: Axes, solid: BoxSolid) -> None:
     ax.text(
         inches(x) + reach * cx + 0.8,
         inches(z) + reach * cz + 0.8,
-        f"salt ports ⌀{_short(g.salt_diameter)},\nfront and back",
+        f"salt ports ⌀{short(g.salt_diameter)},\nfront and back",
         color=SALT,
         fontsize=6,
         va="bottom",
@@ -209,8 +198,7 @@ def _front(ax: Axes, solid: BoxSolid) -> None:
     ax.text(
         0,
         3.0,
-        f"chimney flue {_short(g.chimney_width)} × {_short(g.chimney_depth)},\n"
-        "behind the back wall",
+        f"chimney flue {short(g.chimney_width)} × {short(g.chimney_depth)},\nbehind the back wall",
         fontsize=6,
         color=HIDDEN,
         ha="center",
@@ -219,8 +207,8 @@ def _front(ax: Axes, solid: BoxSolid) -> None:
     ax.text(
         0,
         inches(g.bottom) - 2.0,
-        f"{g.flues} exit flues {_short(g.flue_height)} × {_short(g.flue_width)} under the slab, "
-        f"{_short(g.web)} webs",
+        f"{g.flues} exit flues {short(g.flue_height)} × {short(g.flue_width)} under the slab, "
+        f"{short(g.web)} webs",
         fontsize=6,
         color=INK,
         ha="center",
@@ -229,9 +217,9 @@ def _front(ax: Axes, solid: BoxSolid) -> None:
     ax.text(
         -out - 1.0,
         inches(g.top) + 4.0,
-        f"arch {_short(g.arch)} thick, {_short(g.rise)} rise,\n{_short(g.radius)} radius, on "
-        f"skewbacks;\nits feet rest {_short(g.lip)} on the walls;\nfilled level, "
-        f"{_short(g.cover)} over the crown",
+        f"arch {short(g.arch)} thick, {short(g.rise)} rise,\n{short(g.radius)} radius, on "
+        f"skewbacks;\nits feet rest {short(g.lip)} on the walls;\nfilled level, "
+        f"{short(g.cover)} over the crown",
         fontsize=6,
         color=INK,
         ha="right",
@@ -244,7 +232,7 @@ def _elevation(ax: Axes, solid: BoxSolid) -> None:
     """Olsen's Fig. 5-20: the open front, cut through the door surround, looking in. The door's
     outline and its spy holes are dashed over it."""
     g = solid.geometry
-    fill(ax, cut(solid, _across(-g.reveal / 2)))
+    fill(ax, cut(solid, across(-g.reveal / 2)))
     half, out = inches(g.half), inches(g.outside_width) / 2
     top, door_top = inches(g.top), inches(g.door_top)
     wide, low = half + inches(g.lap), -inches(g.lap)
@@ -272,7 +260,7 @@ def _elevation(ax: Axes, solid: BoxSolid) -> None:
     ax.text(
         0.0,
         top + 8.0,
-        f"door {_short(g.top_lap)} over the crown,\n{_short(g.top - g.door_top)} below the top",
+        f"door {short(g.top_lap)} over the crown,\n{short(g.top - g.door_top)} below the top",
         fontsize=6,
         color=DOOR,
         ha="center",
@@ -281,8 +269,8 @@ def _elevation(ax: Axes, solid: BoxSolid) -> None:
     ax.text(
         0.0,
         inches(g.height) * 0.65,
-        f"door laps {_short(g.lap)} each side and below;\nsurround shows "
-        f"{_short(g.wall - g.lap)} beside it",
+        f"door laps {short(g.lap)} each side and below;\nsurround shows "
+        f"{short(g.wall - g.lap)} beside it",
         fontsize=6,
         color=DOOR,
         ha="center",
@@ -311,21 +299,21 @@ def _side(ax: Axes, solid: BoxSolid) -> None:
     hdim(ax, front, stack_back, inches(g.bottom) - 9.0, label(g.chimney_back - g.front), ref=0.0)
     low = inches(g.bottom) - 1.5
     for x0, x1, text in (
-        (front, face, f"door\n{_short(g.door)}"),
-        (face, 0.0, f"\n\nsurround\n{_short(g.reveal)}"),
-        (0.0, inches(g.gap), f"slot\n{_short(g.gap)}"),
-        (far, back, f"wall\n{_short(g.wall)}"),
-        (back, back + inches(g.chimney_depth), f"flue\n{_short(g.chimney_depth)}"),
+        (front, face, f"door\n{short(g.door)}"),
+        (face, 0.0, f"\n\nsurround\n{short(g.reveal)}"),
+        (0.0, inches(g.gap), f"slot\n{short(g.gap)}"),
+        (far, back, f"wall\n{short(g.wall)}"),
+        (back, back + inches(g.chimney_depth), f"flue\n{short(g.chimney_depth)}"),
     ):
         ax.text((x0 + x1) / 2, low, text, fontsize=5.5, color=DIM, ha="center", va="top")
         ax.plot([x0, x0], [low + 0.3, inches(g.bottom)], color=DIM, lw=0.4)
         ax.plot([x1, x1], [low + 0.3, inches(g.bottom)], color=DIM, lw=0.4)
-    ups = ", ".join(_short(z).removesuffix(" in") for z in g.spy_heights)
+    ups = ", ".join(short(z).removesuffix(" in") for z in g.spy_heights)
     ax.text(
         face,
         over + 9.0,
-        f"door, flat-topped, {_short(g.top - g.door_top)} below the top,\n"
-        f"with spy holes ⌀{_short(g.spy_diameter)}\n{ups} in up",
+        f"door, flat-topped, {short(g.top - g.door_top)} below the top,\n"
+        f"with spy holes ⌀{short(g.spy_diameter)}\n{ups} in up",
         fontsize=6,
         color=INK,
         ha="center",
@@ -389,9 +377,9 @@ def _side(ax: Axes, solid: BoxSolid) -> None:
     channel = -inches(g.slab + g.flue_height / 2)
     slot = inches(g.gap) / 2
     riser = back + inches(g.chimney_depth) / 2
-    _arrow(ax, (slot, high * 0.2), (slot, channel + 0.5))
-    _arrow(ax, (slot + 2.0, channel), (riser - 2.0, channel))
-    _arrow(ax, (riser, channel + 1.0), (riser, inches(g.crown) + ABOVE - 6.0))
+    arrow(ax, (slot, high * 0.2), (slot, channel + 0.5))
+    arrow(ax, (slot + 2.0, channel), (riser - 2.0, channel))
+    arrow(ax, (riser, channel + 1.0), (riser, inches(g.crown) + ABOVE - 6.0))
     ax.text(
         stack_back + 1.5,
         inches(g.damper_height) + 3.0,
@@ -431,7 +419,7 @@ def _plan(ax: Axes, solid: BoxSolid) -> None:
                 (inches(x) - fw / 2, 0.0), fw, back, fill=False, edgecolor=HIDDEN, ls="--", lw=0.7
             )
         )
-        _arrow(ax, (inches(x), inches(g.gap) + 2.0), (inches(x), back - 2.0))
+        arrow(ax, (inches(x), inches(g.gap) + 2.0), (inches(x), back - 2.0))
     span = inches(g.channel_span)
     ax.add_patch(
         Rectangle(
@@ -471,7 +459,7 @@ def _plan(ax: Axes, solid: BoxSolid) -> None:
                     lw=0.9,
                 )
             )
-        _arrow(ax, (side * (out + 5.0), y), (side * (half - 9.0), y))
+        arrow(ax, (side * (out + 5.0), y), (side * (half - 9.0), y))
     for x, y, _ in g.salt_ports:
         ax.add_patch(
             Circle(
@@ -489,7 +477,7 @@ def _plan(ax: Axes, solid: BoxSolid) -> None:
     ax.text(0, stack_back + 1.5, "chimney", fontsize=6, color=INK, ha="center", va="bottom")
     frame(
         ax,
-        f"PLAN: section C–C, {_short(level)} above the floor",
+        f"PLAN: section C–C, {short(level)} above the floor",
         (0.0, (front + stack_back) / 2 + 2.0),
         VIEW,
     )
@@ -499,34 +487,12 @@ def _view(ax: Axes, solid: BoxSolid) -> None:
     """The whole kiln from the front right, chimney and all: to look at, not to measure."""
     g = solid.geometry
     look = (0.0, g.depth / 2, g.chimney_height / 2)
-    lines = view_edges(solid, (look[0] + 4.2, look[1] - 5.5, look[2] + 2.2), look)
-    xs = [x for line in lines for x, _ in line]
-    ys = [y for line in lines for _, y in line]
-    for line in lines:
-        ax.plot([x for x, _ in line], [y for _, y in line], color=INK, lw=0.6)
-    ax.set_aspect("equal")
-    ax.set_xlim(min(xs) - 6, max(xs) + 6)
-    ax.set_ylim(min(ys) - 6, max(ys) + 6)
-    ax.axis("off")
-    ax.set_title("VIEW from the front right", fontsize=9, color=INK, loc="left", fontweight="bold")
+    eye = (look[0] + 4.2, look[1] - 5.5, look[2] + 2.2)
+    outside_view(ax, solid, eye, look, "VIEW from the front right")
 
 
 def _legend(ax: Axes, kiln: BoxGasKiln, solid: BoxSolid) -> None:
-    ax.axis("off")
-    materials: dict[str, str] = {}
-    for part in solid.parts:
-        materials.setdefault(part.kind, part.material)
-    handles: list[Patch | Line2D] = [
-        Patch(
-            facecolor=FILLS[kind][0],
-            hatch=FILLS[kind][1],
-            edgecolor=INK,
-            label=f"{NAMES[kind]}: {material}",
-        )
-        for kind, material in materials.items()
-    ]
-    handles += [
-        Line2D([], [], color=DIM, lw=0.9, marker="|", label="dimension, inches (mm)"),
+    lines = [
         Line2D([], [], color=PORT, ls="--", lw=1.0, label="burner port off the section's plane"),
         Line2D([], [], color=PORT, ls=":", lw=1.0, label="its port block"),
         Line2D([], [], color=SALT, ls="--", lw=1.2, label="salt port off the section's plane"),
@@ -536,34 +502,19 @@ def _legend(ax: Axes, kiln: BoxGasKiln, solid: BoxSolid) -> None:
         Line2D([], [], color=HIDDEN, ls="--", lw=0.9, label="flue hidden behind or below"),
         Line2D([], [], color=FLOW, lw=1.4, marker=">", label="flame and gas path (schematic)"),
     ]
-    legend = ax.legend(
-        handles=handles,
-        loc="upper left",
-        ncol=2,
-        fontsize=6.5,
-        frameon=True,
-        title=f"LEGEND: {kiln.name}",
-        title_fontsize=8,
-        borderaxespad=0.0,
-        handlelength=2.6,
-        handleheight=1.3,
-    )
-    legend.get_frame().set_edgecolor(INK)
+    legend(ax, kiln.name, solid, NAMES, lines)
 
 
 def _notes(ax: Axes, kiln: BoxGasKiln, g: BoxGeometry) -> None:
-    ax.axis("off")
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    ax.plot([0, 1, 1, 0, 0], [0, 0, 1, 1, 0], color=INK, lw=1.0)
+    notes_box(ax)
     facts = (
-        f"Chamber {_short(g.width)} wide, {_short(g.depth)} deep behind a {_short(g.reveal)} "
-        f"door surround, {_short(g.height)} to the arch line: {g.chamber_volume / FT3:.1f} cu ft "
+        f"Chamber {short(g.width)} wide, {short(g.depth)} deep behind a {short(g.reveal)} "
+        f"door surround, {short(g.height)} to the arch line: {g.chamber_volume / FT3:.1f} cu ft "
         f"from door to back wall, {g.setting_volume / FT3:.1f} of it setting.  {len(g.ports)} "
-        f"burner ports ⌀{_short(g.port_diameter)} in {_short(g.block)} blocks; two salt ports; "
+        f"burner ports ⌀{short(g.port_diameter)} in {short(g.block)} blocks; two salt ports; "
         f"{len(g.wall_spy_heights)} spy holes in the right wall and "
         f"{len(g.spy_heights)} in the door; chimney "
-        f"to {_short(g.chimney_height)} above the floor."
+        f"to {short(g.chimney_height)} above the floor."
     )
     ax.text(0.01, 0.93, textwrap.fill(facts, 150), fontsize=7.5, color=INK, va="top")
     ax.text(
@@ -581,15 +532,7 @@ def _notes(ax: Axes, kiln: BoxGasKiln, g: BoxGeometry) -> None:
         color=INK,
         va="top",
     )
-    chosen = "   ".join(f"{path} = {v.value}" for path, v in kiln.choices())
-    ax.text(
-        0.01,
-        0.47,
-        "Chosen, not from a source (the reasons are in the report):\n" + textwrap.fill(chosen, 200),
-        fontsize=5.6,
-        color="#9a3412",
-        va="top",
-    )
+    chosen_note(ax, kiln, 0.47, width=200, fontsize=5.6)
 
 
 def draw(kiln: BoxGasKiln, solid: BoxSolid) -> Figure:

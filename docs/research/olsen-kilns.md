@@ -161,6 +161,129 @@ Not a kiln: the facts the book gives for the kit family, which apply to `olsen-k
   says 36 ft³, see `kiln-reference.md` §5); above 5000 ft, equal inlet and exit up to 40 cu ft and
   a 20 % larger exit above that (p.174).
 
+### Olsen Kiln Kits outside the book: the maker's page, price list and patent (read 2026-12-04)
+
+Not from *The Kiln Book*. Three public documents by Olsen about the kits as sold. Copies are
+in `scratch/sources/` (git-ignored): fetch them again with `scripts/modeling/fetch.py`.
+
+- **[W1]** "Olsen Kiln Kits", Frederick L. Olsen Ceramics and Kilns, Mountain Center, California.
+  `http://www.olsenkilns.com/kilnkits.htm` (plain http; the https address fails). Undated.
+- **[W2]** "Price list for the Olsen Kiln Kits and related items", one page, undated.
+  `http://www.olsenkilns.com/kilnkits/pricelist.pdf`
+- **[W3]** US Design Patent Des. 251,248, "Kiln frame", Frederick L. Olsen, filed 15 July 1976,
+  granted 6 March 1979. `https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/D251248`.
+  Two pages: one claim ("the ornamental design of a kiln frame, substantially as shown") and five
+  figures. No dimensions and no description beyond the list of figures.
+
+**Every kit includes** [W1]: "welded angle iron frame with all parts"; "damper guide"; "burner
+manifold and match assembly (pilot)"; "flame retention burners"; "sheet metal cut to fit";
+"choice of K23, K25 or K26 IFB with K20 backup IFB"; "air set mortar"; an instruction manual
+"with construction photographs". Every kit: "natural gas or propane"; "fires evenly to cone 10
+oxidation or reduction".
+
+**Each kit, as printed** [W1]. "Gas requirements" is the page's heading; it prints "BTU" with no
+"per hour".
+
+| Kit | External | Stacking | Gas requirements | Natural gas | Propane | Frame, burners etc. (class 85) | Insulation bricks (class 50) |
+|---|---|---|---|---|---|---|---|
+| Olsen 16 | 4' × 4' × 6½' | about 16 cu ft, "two 12" x 24" shelves" | 350,000 BTU | 318 cu ft/hr | 100 cu ft/hr | 600 lb | about 2,400 lb |
+| Olsen 24 | 4' × 5' × 6½' | about 24 cu ft, "three 12" x 24" shelves abreast" | 540,000 BTU | 500 | 250 | 675 lb | about 2,600 lb |
+| Olsen 36 (also as a car kiln) | 5' × 5' × 6½' | about 36 cu ft, "four - 18" x 18" shelves" | 650,000 BTU | 590 | 255 | 750 lb | about 2,800 lb |
+| **Olsen 50** (car kiln) | **6' × 5' × 6½'** | about 50 cu ft, "six 12" x 24" shelves, three shelves abreast and two shelves deep" | **1,050,000 BTU** | 1150 | 420 | **1,250 lb** | **about 4,000 lb** |
+| Olsen 72 (car kiln) | 8' × 5' × 6½' | about 72 cu ft, "two 18" x 18" shelves abreast and four deep or three 12" x 24" shelves, three deep" | 1,300,000 BTU | 1300 | 600 | 1,550 lb | about 4,500 lb |
+| Olsen 120 | 9' × 6½' × 7½' tall | about 120 cu ft, "a 4' x 6' floor area" | 1,750,000 BTU | 1750 | 700 | 1,800 lb (with doors) | about 5,000 lb |
+
+- The car kiln kits (36, 50, 72) [W1]: "kiln kit has a cart floor running on two removable
+  tracks"; "available with doors on each end of the kiln with a stationary kiln floor instead of
+  a cart system".
+- The 120 [W1]: "a side sliding door at each end which is spring loaded for good heat expansion".
+- Safety package for the 50, 72 and 120 [W1]: 6 gas valves, 3 "Marshelltown" gauges, 2 safety
+  shut-off valves, 2 safety shut-off pilots, 2 safety pilot valves, 2 thermocouples, tubing.
+- Shelves [W1]: Thorley mullite, 12 × 24 × 1 in or 18 × 18 × 1 in, in lots of 25.
+- Prices [W2], undated: Olsen 50 car kiln kit $10,895 "using 25 IFB", $11,995 "using 26 IFB";
+  "Add $750.00 to base price to convert any kit to a car kiln."
+- **Flagged.** [W1] heads one entry "Olsen 12" and gives it the Olsen 24's text word for word.
+  The gas volumes don't follow from the BTU figures at one heating value (the 50's 1150 cu ft/hr
+  of natural gas is 913 BTU/cu ft; the 16's 100 cu ft/hr of propane is 3,500). [W2] prices only
+  "25 IFB" and "26 IFB" and lists a "100" kit in its safety packages where [W1] has the 120.
+
+**Derived from the page** (my arithmetic, not printed):
+
+- **The stacking space is 4 ft high in five kits of six.** The shelf layouts are 4, 6, 9 and
+  18 sq ft for the 16, 24, 36 and 72, exactly a quarter of their names; the 120's 24 sq ft is a
+  fifth. The 50's six shelves are 36 × 48 in, 12 sq ft: 48 cu ft at 4 ft, or 50 in high for 50.
+- **The first external figure is the depth.** The 72 is "four deep" at 8 ft and the 50 "two
+  shelves deep" at 6 ft; every kit three 12 in shelves or two 18 in shelves wide is 5 ft. So the
+  50 is 5 ft wide, 6 ft front to back, 6½ ft tall: 12 in a side beyond a 36 in setting, which
+  would be Table 1-12's 7 in wall and 5 in of combustion space (p.171's least is 4½ in).
+- **The stacking spaces are not cubes.** The 24 is 36 × 24 × 48 in, the 50 36 × 48 × 48 in. This
+  disagrees with `kit-stacking-space.md`, which sized the kits as cubes from the book's rule
+  (p.170), and with the owner's decision of 2026-11-29 to take depth equal to width. Reported,
+  not applied, on 2026-12-04. On 2026-12-05 the owner took the printed figures over the
+  extrapolation for the Olsen 50, whose resolved model
+  (`examples/resolved/olsen-50-car.yaml`) now has the page's 36 × 48 in shelf layout. The
+  other kits' design files (`examples/design2/olsen-kit-*.yaml`) are still cubes: a question
+  for the owner in `docs/modeling/olsen-50-car-figures.md` (14).
+- **The gas figure is the burners' rating added up.** The Olsen 24 has ten burners (p.174) on #32
+  orifices (p.221), and the Gas Appliance mixer on a #32 is 54,000 BTU/hr at 8 in. w.c.
+  (p.220–221):
+  ten make the page's 540,000. Twelve make 648,000 (the 36's 650,000), twenty-four 1,296,000
+  (the 72's 1,300,000). The 50's 1,050,000 is not a whole number of those (19.4); it is exactly
+  **fourteen MR-750s at their 75,000** (p.222), or twenty-one burners at 50,000. No source read
+  gives the 50's count.
+- BTU per cubic foot of stacking: 21,900 (16), 22,500 (24), 18,100 (36), 21,000 (50), 18,100
+  (72), 14,600 (120). Rule 1's 7,000 to 10,000 is per cubic foot of chamber.
+
+**The patent's frame** [W3] **(drawing; a design patent shows shape, not size).** It is a kit
+with a fixed floor and a hinged door, about square in plan, taller than wide.
+
+- Four corner posts of angle, heels outward, from the ground to the top.
+- A ring of angle at the posts' tops on all four sides, and a second ring a little below it
+  (roughly a sixth of the height down in Figs 3 and 4). **Corrected 2026-12-05:** the second
+  ring is on three sides, the two sides and the back. Fig. 5's section hatches a member at the
+  back at that level and none at the front; the band Fig. 3 shows there is the back's, seen
+  through the open frame.
+- A deep band round the floor's level, about a quarter of the height up, on all four sides; five
+  floor joists across the width between its sides, drawn in section in Fig. 5 as small angles
+  or tees with their tops level with the band's level leg.
+- A ring a few inches above the posts' feet.
+- **The door**: its own rectangular frame of angle with one diagonal brace, as wide as the front
+  and as tall as from the floor band to the upper ring. It hangs in front of the posts on the
+  **front left** post, on a line of hinge knuckles down that post's outer corner (Figs 1, 2, 4).
+- **Two latches on the front right post**: each a short sleeve on the post's side with a hooked
+  rod through it, one near the door's top and one about two thirds of the way down (Figs 1, 3,
+  5). This is the lock of p.176 ("a steel pipe welded to the corner of the jamb frame").
+- Not shown: burners, manifold, sheet metal, damper guide, a car.
+- **Read again, 2026-12-05, from 150 dpi crops** (the ledger is
+  `docs/modeling/olsen-50-patent-figures.md`):
+  - **The frame is drawn to the Olsen 24's proportions.** Width to height is 0.80 in Fig. 3,
+    depth to height 0.63 in Fig. 5, depth to width 0.81 in Fig. 2; the maker's 24 (4 ft deep,
+    5 ft wide, 6½ ft tall) is 0.77, 0.62 and 0.80. The 50 has the 24's width and height, so
+    the patent's front is the 50's front (derived).
+  - Fig. 5 is cut front to back and looks to the kiln's right: the front is at its right.
+  - The joists run across the kiln, side to side. Fig. 5 cuts five; Fig. 2 draws three strips
+    between two more at the front and back edges. The figures don't agree.
+  - The hinges' line is down the **inner** edge of the front left post's front leg, between
+    the post and the door's frame (the pin is drawn there in Fig. 2), not its outer corner.
+  - The door's frame is about 0.92 of the frame's width (Figs 2 and 4) and stops about 6 in
+    below the frame's top, at the scale of the height.
+  - The latches stand about a tenth of the door's height below its top and above its bottom
+    (Figs 3 and 5). "Two thirds of the way down" above is the lower one's place on the post
+    in the perspective.
+  - The brace runs from the hinge side's top corner to the free side's bottom corner.
+  - The floor ring's level leg is drawn about 16½ in above the ground and its top about 20 in,
+    at the scale of the height.
+
+**Not read.** The Ceramic Arts Daily thread "Olsen Kiln Kit" (topic 17054) refused the fetch
+(HTTP 403); the clayart archive (potters.org, "olsen kiln kits") did not answer; the Wayback
+Machine is blocked to the fetch tool, so no older copy of [W1] was compared. A search result's
+summary of the forum thread quotes an owner of an old Olsen kit with "14 burners on 2 separate
+manifolds", venturi burners that "came up into the floor of the kiln", the kit's size not said:
+**unverified**, the page itself was not read. [W1]'s one photograph (320 × 240 px) shows a kit
+with a blue frame, sheet-metal panels and a diagonal brace on one panel; too small to read more.
+A search summary's "Pat. 251249" for the Olsen 24 is wrong: Des. 251,249 is another inventor's
+packing machine.
+
 ### `olsen-kit-16`: Olsen 16 kit, Bob and Sandy Kinzie
 
 - Pages: p.170 (text, Fig 6-59 photo); p.173 (text).
@@ -208,6 +331,12 @@ Not a kiln: the facts the book gives for the kit family, which apply to `olsen-k
 - Exit flue: 90 sq in to start for 50 ft³ (p.174). Kilns over 50 cu ft (1.42 m³) "require larger
   exit flues in order to fire evenly" (p.174).
 - **Not given:** dimensions, inlet area, burners, walls, roof, car, door, frame.
+- Outside the book: the maker's page gives its external size, shelf layout, gas requirement and
+  shipping weights, and his design patent draws the kits' frame ("Olsen Kiln Kits outside the
+  book", above).
+- Resolved models: `examples/resolved/olsen-50-car.yaml` (the photograph's front, on a car)
+  and `examples/resolved/olsen-50-patent.yaml` (the patent's frame: a fixed floor and a
+  hinged door that is the whole front).
 
 ### `olsen-kit-100`: Olsen 100 cu ft kit
 

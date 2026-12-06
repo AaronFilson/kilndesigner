@@ -47,10 +47,9 @@ from dataclasses import dataclass
 from typing import Literal
 
 import build123d as bd
-from pydantic import model_validator
 
-from kilndesigner.resolved.model import Load, Rating, Site, Strict, Value
-from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, less
+from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, common, less, plus, profile
 
 
 class BoxChamber(Strict):
@@ -156,11 +155,8 @@ class BoxPrinted(Strict):
     door_to_back: Value | None = None
 
 
-class BoxGasKiln(Strict):
-    schema_version: Literal[3]
+class BoxGasKiln(Resolved):
     kind: Literal["box-gas"]
-    name: str
-    sources: dict[str, str]
     chamber: BoxChamber
     arch: Arch
     hearth: Hearth
@@ -175,31 +171,6 @@ class BoxGasKiln(Strict):
     site: Site
     rating: Rating
     printed: BoxPrinted = BoxPrinted()
-
-    @model_validator(mode="after")
-    def _sources_exist(self) -> BoxGasKiln:
-        for path, value in self.values():
-            if value.source is not None and value.source not in self.sources:
-                raise ValueError(f"{path}: source {value.source!r} is not in the file's sources")
-        return self
-
-    def values(self) -> list[tuple[str, Value]]:
-        """Every value with its path, in the file's order."""
-        out: list[tuple[str, Value]] = []
-        for section, part in self:
-            if not isinstance(part, Strict):
-                continue
-            for key, value in part:
-                if isinstance(value, Value):
-                    out.append((f"{section}.{key}", value))
-                elif isinstance(value, list):
-                    items: list[Value] = value
-                    out += [(f"{section}.{key}[{i}]", v) for i, v in enumerate(items)]
-        return out
-
-    def choices(self) -> list[tuple[str, Value]]:
-        """The values no source gives: what a reader must know was chosen."""
-        return [(path, v) for path, v in self.values() if v.choice is not None]
 
 
 @dataclass(frozen=True)
@@ -527,25 +498,6 @@ BoxSolid = Solid[BoxGeometry]
 damper."""
 
 
-def _plus(a: bd.Part, b: bd.Part) -> bd.Part:
-    out = a + b
-    assert isinstance(out, bd.Part)
-    return out
-
-
-def _common(a: bd.Part, b: bd.Part) -> bd.Part:
-    out = a & b
-    assert isinstance(out, bd.Part)
-    return out
-
-
-def _profile(points: list[tuple[float, float]], y0: float, y1: float) -> bd.Part:
-    """A shape drawn in the plane across the kiln, as (x, z) points (m), run from y0 to y1."""
-    face = bd.make_face(bd.Polyline(*[(x * MM, z * MM) for x, z in points], close=True))
-    # Drawn flat and stood up: the drawing's second axis becomes z, its height runs to −y
-    return bd.Pos(0, y1 * MM, 0) * bd.Rot(90, 0, 0) * bd.extrude(face, amount=(y1 - y0) * MM)
-
-
 def _barrel(g: BoxGeometry, radius: float, y0: float, y1: float) -> bd.Part:
     """A cylinder about the arch's axis, from y0 to y1."""
     return (
@@ -571,8 +523,8 @@ def _arch(g: BoxGeometry) -> bd.Part:
     reach = 2 * (g.radius + g.arch)
     dx, dz = reach * math.sin(g.skew_angle), reach * math.cos(g.skew_angle)
     (tx, tz), zc = g.toe, g.arch_centre
-    between = _profile([(tx, tz), (dx, zc + dz), (-dx, zc + dz), (-tx, tz)], y0, y1)
-    return _common(ring, between)
+    between = profile([(tx, tz), (dx, zc + dz), (-dx, zc + dz), (-tx, tz)], y0, y1)
+    return common(ring, between)
 
 
 def _skewback(g: BoxGeometry, side: int) -> bd.Part:
@@ -580,7 +532,7 @@ def _skewback(g: BoxGeometry, side: int) -> bd.Part:
     (tx, tz), (hx, hz) = g.toe, g.heel
     out = g.outside_width / 2
     points = [(tx, tz), (hx, hz), (out, hz), (out, tz)]
-    return _profile([(side * x, z) for x, z in points], 0.0, g.back)
+    return profile([(side * x, z) for x, z in points], 0.0, g.back)
 
 
 def _fill(g: BoxGeometry) -> bd.Part:
@@ -597,7 +549,7 @@ def _surround(g: BoxGeometry) -> bd.Part:
     slab = box((-out, g.face, -g.slab), (out, 0.0, g.top))
     slab = less(slab, box((-g.half, g.face - 1.0, -g.slab), (g.half, 1.0, g.height)))
     above = box((-g.half, g.face - 1.0, g.height), (g.half, 1.0, g.crown))
-    return less(slab, _common(_barrel(g, g.radius, g.face - 1.0, 1.0), above))
+    return less(slab, common(_barrel(g, g.radius, g.face - 1.0, 1.0), above))
 
 
 def _side_wall(g: BoxGeometry, side: int) -> tuple[bd.Part, list[bd.Part]]:
@@ -624,7 +576,7 @@ def _back_wall(g: BoxGeometry) -> bd.Part:
     out = g.outside_width / 2
     wall = box((-out, g.depth, -g.slab), (out, g.back, g.height))
     above = box((-g.half, g.depth, g.height), (g.half, g.back, g.crown))
-    return _plus(wall, _common(_barrel(g, g.radius, g.depth, g.back), above))
+    return plus(wall, common(_barrel(g, g.radius, g.depth, g.back), above))
 
 
 def _base(g: BoxGeometry) -> bd.Part:
@@ -638,7 +590,7 @@ def _base(g: BoxGeometry) -> bd.Part:
         base = less(base, channel)
     span = g.channel_span / 2
     base = less(base, box((-span, g.back, under), (span, g.back + g.chimney_depth, -g.slab)))
-    return _plus(base, box((-g.half, g.face, -g.slab), (g.half, 0.0, 0.0)))
+    return plus(base, box((-g.half, g.face, -g.slab), (g.half, 0.0, 0.0)))
 
 
 def _chimney(g: BoxGeometry) -> bd.Part:
@@ -649,7 +601,7 @@ def _chimney(g: BoxGeometry) -> bd.Part:
     cover = box((-out, g.back, -g.slab), (out, g.chimney_back, 0.0))
     stack = box((-side, g.back, 0.0), (side, g.chimney_back, g.chimney_height))
     front = box((-side, g.back - g.chimney_wall, g.top), (side, g.back, g.chimney_height))
-    chimney = _plus(_plus(cover, stack), front)
+    chimney = plus(plus(cover, stack), front)
     chimney = less(
         chimney,
         box((-flue, g.back, -g.slab), (flue, g.back + g.chimney_depth, g.chimney_height)),

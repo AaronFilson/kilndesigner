@@ -1,58 +1,172 @@
-"""Build everything for one resolved kiln: its solid, drawings, heat chart and report."""
+"""Build everything for one resolved kiln: its solid, drawings, heat chart and report.
+
+``KINDS`` is the one place that knows every kind of kiln: what reads its file, builds its solid,
+reports on it, draws its sheet and fires it. The command, the tests and the modelling scripts
+(``scripts/modeling``) all go through it, so a new kind is one entry here.
+"""
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import build123d as bd
-import yaml
 from matplotlib.figure import Figure
 
-from kilndesigner.resolved import box_gas, box_gas_drawing, box_gas_report, drawing, round_electric
+from kilndesigner.resolved import (
+    box_gas,
+    box_gas_drawing,
+    box_gas_heat,
+    box_gas_report,
+    drawing,
+    elements,
+    gas_path,
+    heat,
+    round_electric,
+    updraft_box,
+    updraft_box_drawing,
+    updraft_car,
+    updraft_car_drawing,
+    updraft_heat,
+    updraft_path,
+    updraft_report,
+)
 from kilndesigner.resolved import report as round_report
 from kilndesigner.resolved.box_gas import BoxGasKiln
 from kilndesigner.resolved.box_gas_report import BoxReport
-from kilndesigner.resolved.model import RoundElectricKiln
+from kilndesigner.resolved.firing import Firing, SteadyLoss
+from kilndesigner.resolved.model import Resolved, RoundElectricKiln, read
 from kilndesigner.resolved.report import Report
+from kilndesigner.resolved.solid import Solid
+from kilndesigner.resolved.updraft_box import UpdraftBoxKiln
+from kilndesigner.resolved.updraft_car import UpdraftCarKiln
+from kilndesigner.resolved.updraft_report import UpdraftReport
 
-type Kiln = RoundElectricKiln | BoxGasKiln
-KINDS: dict[str, type[RoundElectricKiln] | type[BoxGasKiln]] = {
-    "round-electric": RoundElectricKiln,
-    "box-gas": BoxGasKiln,
+type AnyReport = Report | BoxReport | UpdraftReport
+
+
+@dataclass(frozen=True)
+class Kind:
+    """What the build asks of one kind of kiln. Each takes that kind's own model (and solid,
+    and report), which is why they are typed loosely here."""
+
+    model: type[Resolved]
+    geometry: Callable[[Any], Any]  # the sizes worked from the model, refusing what can't be built
+    solid: Callable[[Any], Solid[Any]]
+    report: Callable[[Any, Any], AnyReport]
+    sheet: Callable[[Any, Any], Figure]
+    heat_chart: Callable[[Any, Any], Figure]
+    loss: Callable[[Any, float], SteadyLoss]  # held at a chamber temperature (K)
+    fire: Callable[[Any], Firing]  # full on from cold, loaded
+    # Pa the draft has left over at a chamber temperature, burners full on: a fuel kiln's
+    draft: Callable[[Any, float], float] | None = None
+    # W/in² on the elements' surface: an electric kiln's
+    surface_load: Callable[[Any], float] | None = None
+
+
+KINDS: dict[str, Kind] = {
+    "round-electric": Kind(
+        RoundElectricKiln,
+        round_electric.Geometry.of,
+        round_electric.build,
+        round_report.report,
+        drawing.draw,
+        round_report.heat_chart,
+        heat.steady_loss,
+        heat.fire_at_full_power,
+        surface_load=lambda kiln: (
+            elements.design(kiln, round_electric.Geometry.of(kiln)).surface_load_w_in2
+        ),
+    ),
+    "box-gas": Kind(
+        BoxGasKiln,
+        box_gas.BoxGeometry.of,
+        box_gas.build,
+        box_gas_report.report,
+        box_gas_drawing.draw,
+        box_gas_report.heat_chart,
+        box_gas_heat.steady_loss,
+        box_gas_heat.fire,
+        draft=lambda kiln, chamber: gas_path.gas_path(kiln, chamber).surplus,
+    ),
+    "updraft-car": Kind(
+        UpdraftCarKiln,
+        updraft_car.CarGeometry.of,
+        updraft_car.build,
+        updraft_report.report,
+        updraft_car_drawing.draw,
+        updraft_report.heat_chart,
+        updraft_heat.steady_loss,
+        updraft_heat.fire,
+        draft=lambda kiln, chamber: updraft_path.gas_path(kiln, chamber).surplus,
+    ),
+    "updraft-box": Kind(
+        UpdraftBoxKiln,
+        updraft_box.BoxGeometry.of,
+        updraft_box.build,
+        updraft_report.report,
+        updraft_box_drawing.draw,
+        updraft_report.heat_chart,
+        updraft_heat.steady_loss,
+        updraft_heat.fire,
+        draft=lambda kiln, chamber: updraft_path.gas_path(kiln, chamber).surplus,
+    ),
 }
 
 
-def load(path: Path) -> Kiln:
-    """Read a resolved kiln of whichever kind its file says it is."""
-    data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
-    data["schema_version"] = data.pop("schema", None)
+def kind_of(kiln: Resolved) -> Kind:
+    """The kind a kiln's model is."""
+    return next(kind for kind in KINDS.values() if type(kiln) is kind.model)
+
+
+def varied(path: Path, changes: dict[str, str] | None = None, basis: str = "a variant") -> Resolved:
+    """Read a resolved kiln of whichever kind its file says it is, with values changed:
+    ``{"arch.rise": "6 in"}``. A changed value is a choice whose reason is ``basis``; a number
+    stays a number where the file's value is one."""
+    data = read(path)
     kind = data.get("kind")
     if kind not in KINDS:
         raise ValueError(f"{path.name}: no kind of kiln {kind!r}; there are: {', '.join(KINDS)}")
-    return KINDS[kind].model_validate(data)
+    for where, new in (changes or {}).items():
+        section, key = where.split(".")
+        value: Any = new
+        # A value the file leaves out (an optional one) is set as written
+        if isinstance(data[section].get(key, {}).get("value"), int | float):
+            value = float(new) if "." in new else int(new)
+        data[section][key] = {"value": value, "choice": basis}
+    return KINDS[kind].model.model_validate(data)
 
 
-def _work(kiln: Kiln) -> tuple[Report | BoxReport, bd.Compound, Figure, Figure]:
-    """The report, the solid, the sheet and the heat chart of a kiln of either kind."""
-    if isinstance(kiln, BoxGasKiln):
-        boxed = box_gas.build(kiln)
-        result = box_gas_report.report(kiln, boxed)
-        return (
-            result,
-            boxed.compound,
-            box_gas_drawing.draw(kiln, boxed),
-            box_gas_report.heat_chart(kiln, result),
-        )
-    solid = round_electric.build(kiln)
-    worked = round_report.report(kiln, solid)
-    return worked, solid.compound, drawing.draw(kiln, solid), round_report.heat_chart(kiln, worked)
+def load(path: Path) -> Resolved:
+    """Read a resolved kiln of whichever kind its file says it is."""
+    return varied(path)
 
 
-def build_kiln(design: Path, out: Path) -> tuple[Report | BoxReport, list[Path]]:
+def geometry(kiln: Resolved) -> Any:
+    """A kiln's sizes as its kind works them, without building anything."""
+    return kind_of(kiln).geometry(kiln)
+
+
+def solid(kiln: Resolved) -> Solid[Any]:
+    """A kiln's solid, whatever its kind."""
+    return kind_of(kiln).solid(kiln)
+
+
+def _work(kiln: Resolved) -> tuple[AnyReport, bd.Compound, Figure, Figure]:
+    """The report, the solid, the sheet and the heat chart of a kiln of any kind."""
+    kind = kind_of(kiln)
+    built = kind.solid(kiln)
+    result = kind.report(kiln, built)
+    sheet = kind.sheet(kiln, built)
+    return result, built.compound, sheet, kind.heat_chart(kiln, result)
+
+
+def build_kiln(design: Path, out: Path) -> tuple[AnyReport, list[Path]]:
     """Read ``design``, write its files under ``out`` and return the report and the files."""
-    result, compound, sheet, heat = _work(load(design))
+    result, compound, sheet, heat_figure = _work(load(design))
     out.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     for suffix in ("png", "pdf", "svg"):
@@ -60,7 +174,7 @@ def build_kiln(design: Path, out: Path) -> tuple[Report | BoxReport, list[Path]]
         sheet.savefig(path)
         written.append(path)
     chart = out / "heat.png"
-    heat.savefig(chart)
+    heat_figure.savefig(chart)
     step = out / "kiln.step"
     bd.export_step(compound, str(step))
     text = out / "report.md"

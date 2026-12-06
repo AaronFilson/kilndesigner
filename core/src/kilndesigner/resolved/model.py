@@ -10,7 +10,7 @@ against it.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, model_validator
@@ -54,6 +54,48 @@ class Value(Strict):
 
     def text(self) -> str:
         return str(self.value)
+
+
+class Resolved(Strict):
+    """A resolved kiln of any kind: sections of values, and the sources those values name. A
+    kind adds its own ``kind`` and its sections."""
+
+    schema_version: Literal[3]
+    name: str
+    sources: dict[str, str]
+
+    @model_validator(mode="after")
+    def _sources_exist(self) -> Self:
+        for path, value in self.values():
+            if value.source is not None and value.source not in self.sources:
+                raise ValueError(f"{path}: source {value.source!r} is not in the file's sources")
+        return self
+
+    def values(self) -> list[tuple[str, Value]]:
+        """Every value with its path, in the file's order. A list of values is one path with
+        an index for each."""
+        out: list[tuple[str, Value]] = []
+        for section, part in self:
+            if not isinstance(part, Strict):
+                continue
+            for key, value in part:
+                if isinstance(value, Value):
+                    out.append((f"{section}.{key}", value))
+                elif isinstance(value, list):
+                    items: list[Value] = value
+                    out += [(f"{section}.{key}[{i}]", v) for i, v in enumerate(items)]
+        return out
+
+    def choices(self) -> list[tuple[str, Value]]:
+        """The values no source gives: what a reader must know was chosen."""
+        return [(path, v) for path, v in self.values() if v.choice is not None]
+
+
+def read(path: Path) -> dict[str, Any]:
+    """A resolved kiln's file as the data its model is made from."""
+    data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data["schema_version"] = data.pop("schema", None)
+    return data
 
 
 class Chamber(Strict):
@@ -129,13 +171,10 @@ class Printed(Strict):
     breaker: Value | None = None
 
 
-class RoundElectricKiln(Strict):
+class RoundElectricKiln(Resolved):
     """A faceted ('round') electric top-loader: rings of whole bricks on a slab, under a lid."""
 
-    schema_version: Literal[3]
     kind: Literal["round-electric"]
-    name: str
-    sources: dict[str, str]
     chamber: Chamber
     floor: Slab
     lid: Slab
@@ -149,27 +188,6 @@ class RoundElectricKiln(Strict):
     rating: Rating
     printed: Printed = Printed()
 
-    @model_validator(mode="after")
-    def _sources_exist(self) -> RoundElectricKiln:
-        for path, value in self.values():
-            if value.source is not None and value.source not in self.sources:
-                raise ValueError(f"{path}: source {value.source!r} is not in the file's sources")
-        return self
-
-    def values(self) -> list[tuple[str, Value]]:
-        """Every value with its path, in the file's order."""
-        out: list[tuple[str, Value]] = []
-        for section, part in self:
-            if isinstance(part, Strict):
-                out += [(f"{section}.{k}", v) for k, v in part if isinstance(v, Value)]
-        return out
-
-    def choices(self) -> list[tuple[str, Value]]:
-        """The values no source gives: what a reader must know was chosen."""
-        return [(path, v) for path, v in self.values() if v.choice is not None]
-
 
 def load(path: Path) -> RoundElectricKiln:
-    data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
-    data["schema_version"] = data.pop("schema", None)
-    return RoundElectricKiln.model_validate(data)
+    return RoundElectricKiln.model_validate(read(path))

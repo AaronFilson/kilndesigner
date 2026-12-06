@@ -16,10 +16,11 @@ from typing import Any
 import build123d as bd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.patches import Circle, Polygon
+from matplotlib.lines import Line2D
+from matplotlib.patches import Circle, Patch, Polygon
 
 from kilndesigner.resolved.elements import GROOVE_OVER_COIL
-from kilndesigner.resolved.model import RoundElectricKiln
+from kilndesigner.resolved.model import Resolved, RoundElectricKiln
 from kilndesigner.resolved.round_electric import KilnSolid
 from kilndesigner.resolved.solid import MM, Solid
 from kilndesigner.working import IN, length_text
@@ -45,7 +46,24 @@ FILLS = {
     "surround": ("#f6ecd9", "||"),
     "chimney": ("#d9a38c", "//"),
     "damper": ("#374151", ""),
+    "wall-backup": ("#cfdbe6", "////"),
+    "floor-backup": ("#cfdbe6", "\\\\\\\\"),
+    "arch-backup": ("#cfdbe6", "\\\\\\\\"),
+    "front": ("#f6ecd9", "||"),
+    "face-arch": ("#e9b98a", "xx"),
+    "extension": ("#d9a38c", "//"),
+    "steel": ("#111827", ""),
+    "hardware": ("#7c3aed", ""),
+    "burner": ("#92400e", ""),
+    "manifold": ("#4b5563", ""),
 }
+# The lines a brick kiln's sheet draws over its sections
+PORT = "#b91c1c"
+DOOR = "#a16207"
+SETTING = "#15803d"
+FLOW = "#ea580c"
+HIDDEN = "#6b7280"
+CHOSEN = "#9a3412"
 CURVE_STEPS = 24
 SHORT_DIMENSION = 12.0  # in: a shorter vertical dimension's label is written level
 VIEW = (62.0, 66.0)  # in: every view's window, so the three are drawn to one scale
@@ -195,6 +213,107 @@ def frame(ax: Axes, title: str, centre: Point, view: tuple[float, float] = VIEW)
     ax.set_title(title, fontsize=9, color=INK, loc="left", fontweight="bold")
 
 
+# What every brick kiln's sheet shares
+
+
+def short(metres: float) -> str:
+    """A length as a builder says it, in inches."""
+    return length_text(metres * MM, us=True)
+
+
+def across(y: float) -> bd.Plane:
+    """The plane across the kiln at y, seen from the front: the kiln's right to the right."""
+    return bd.Plane(origin=(0, y * MM, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+
+
+def arrow(ax: Axes, start: Point, end: Point) -> None:
+    """The flame's or the gas's way, schematic."""
+    ax.annotate(
+        "", end, start, arrowprops={"arrowstyle": "-|>", "color": FLOW, "lw": 1.3, "alpha": 0.9}
+    )
+
+
+def outside_view(
+    ax: Axes,
+    solid: Solid[Any],
+    eye: tuple[float, float, float],
+    look_at: tuple[float, float, float],
+    title: str,
+) -> None:
+    """The solid's visible edges seen from ``eye`` (m), fitted to the axes: to look at, not to
+    measure. A view of a changed kiln (its door off, or open) is given a solid made of
+    ``solid.fresh`` parts, never the kiln's own."""
+    lines = view_edges(solid, eye, look_at)
+    xs = [x for line in lines for x, _ in line]
+    ys = [y for line in lines for _, y in line]
+    for line in lines:
+        ax.plot([x for x, _ in line], [y for _, y in line], color=INK, lw=0.6)
+    ax.set_aspect("equal")
+    ax.set_xlim(min(xs) - 6, max(xs) + 6)
+    ax.set_ylim(min(ys) - 6, max(ys) + 6)
+    ax.axis("off")
+    ax.set_title(title, fontsize=9, color=INK, loc="left", fontweight="bold")
+
+
+def legend(
+    ax: Axes, title: str, solid: Solid[Any], names: dict[str, str], lines: list[Line2D]
+) -> None:
+    """The sheet's legend: each kind of part with its fill and its material, in the solid's
+    order, then the dimension line and the kiln's own lines."""
+    ax.axis("off")
+    materials: dict[str, str] = {}
+    for part in solid.parts:
+        materials.setdefault(part.kind, part.material)
+    handles: list[Patch | Line2D] = [
+        Patch(
+            facecolor=FILLS[kind][0],
+            hatch=FILLS[kind][1],
+            edgecolor=INK,
+            label=f"{names[kind]}: {material}",
+        )
+        for kind, material in materials.items()
+    ]
+    handles.append(Line2D([], [], color=DIM, lw=0.9, marker="|", label="dimension, inches (mm)"))
+    handles += lines
+    box = ax.legend(
+        handles=handles,
+        loc="upper left",
+        ncol=2,
+        fontsize=6.5,
+        frameon=True,
+        title=f"LEGEND: {title}",
+        title_fontsize=8,
+        borderaxespad=0.0,
+        handlelength=2.6,
+        handleheight=1.3,
+    )
+    box.get_frame().set_edgecolor(INK)
+
+
+def notes_box(ax: Axes) -> None:
+    """The ruled box the sheet's notes are written in, a unit each way."""
+    ax.axis("off")
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.plot([0, 1, 1, 0, 0], [0, 0, 1, 1, 0], color=INK, lw=1.0)
+
+
+def chosen_note(
+    ax: Axes, kiln: Resolved, y: float, *, width: int = 320, fontsize: float = 5.2
+) -> None:
+    """Every choice the model makes, in the notes' box from ``y`` down: a drawing never shows
+    a chosen size without saying it was chosen."""
+    text = "   ".join(f"{path} = {v.value}" for path, v in kiln.choices())
+    ax.text(
+        0.01,
+        y,
+        "Chosen, not from a source (the reasons are in the report):\n" + textwrap.fill(text, width),
+        fontsize=fontsize,
+        color=CHOSEN,
+        va="top",
+    )
+
+
 def _plan(ax: Axes, solid: KilnSolid) -> None:
     g = solid.geometry
     level = g.peep_levels[len(g.peep_levels) // 2] if g.peep_levels else g.depth / 2
@@ -334,10 +453,7 @@ def _elevation(ax: Axes, solid: KilnSolid) -> None:
 
 def _notes(ax: Axes, kiln: RoundElectricKiln, solid: KilnSolid) -> None:
     g = solid.geometry
-    ax.axis("off")
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    ax.plot([0, 1, 1, 0, 0], [0, 0, 1, 1, 0], color=INK, lw=1.0)
+    notes_box(ax)
     ax.text(0.01, 0.9, kiln.name, fontsize=13, fontweight="bold", color=INK, va="top")
     facts = (
         f"{g.sides} sides of {length_text(g.wall * MM, us=True)} brick, {g.courses} courses of "
@@ -364,7 +480,7 @@ def _notes(ax: Axes, kiln: RoundElectricKiln, solid: KilnSolid) -> None:
         0.36,
         "Chosen, not from a source:\n" + textwrap.fill(chosen, 250),
         fontsize=6.5,
-        color="#9a3412",
+        color=CHOSEN,
         va="top",
     )
 
