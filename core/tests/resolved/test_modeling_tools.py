@@ -15,9 +15,12 @@ from typing import Any
 
 import pytest
 
+from kilndesigner.resolved.build import load as load_kiln
+
 ROOT = Path(__file__).parents[3]
 TOOLS = ROOT / "scripts" / "modeling"
 READINGS = ROOT / "docs" / "modeling" / "olsen-50-car-readings.yaml"
+GROUNDHOG = ROOT / "examples" / "resolved" / "meaders-groundhog.yaml"
 KAHLER = ROOT / "examples" / "resolved" / "kahler-salt.yaml"
 OLSEN_50 = ROOT / "examples" / "resolved" / "olsen-50-car.yaml"
 PATENT = ROOT / "examples" / "resolved" / "olsen-50-patent.yaml"
@@ -315,3 +318,176 @@ def test_coverage_under_the_floor_fails_the_check_whatever_pytest_exits_with() -
     assert check.judged("pytest", check.TIMED_OUT, under) == check.TIMED_OUT
     assert check.judged("ruff", 0, under) == 0
     assert check.digest("pytest", 1, under) == [under.splitlines()[0], "9 passed"]
+
+
+# fds.py: a kiln's gas as a fluid, for NIST's Fire Dynamics Simulator
+
+
+def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fds = tool("fds")
+    state = fds.write_case(GROUNDHOG, "hog", out=tmp_path)
+    text = (tmp_path / "hog" / "hog.fds").read_text(encoding="ascii")
+    lines = text.splitlines()
+    # 72 in across, 180 in along and 132 in up in cells of 1½ by 3 by 1½ in: four meshes
+    assert state["cell_count"] == 48 * 60 * 88
+    assert sum(line.startswith("&MESH IJK=48,15,88") for line in lines) == 4
+    # The openings are cut at the kiln's own areas: six inlets and seven exits
+    assert state["inlets_sq_in"] == pytest.approx(243.0)
+    assert state["exits_sq_in"] == pytest.approx(236.25)
+    assert sum(line.startswith("&HOLE") for line in lines) == 13
+    # The ware and the brick at cone 10; the chimney's faces as the 1-D model leaves them
+    assert "&SURF ID='HOT', TMP_FRONT=1285.0, EMISSIVITY=0.93" in text
+    assert [round(t) for t in state["stack_faces_K"]] == sorted(
+        (round(t) for t in state["stack_faces_K"]), reverse=True
+    )
+    assert f"&SURF ID='STACK1', TMP_FRONT={state['stack_faces_K'][0] - 273.15:.1f}" in text
+    # The wood gas carries the wood's water: 17.96 MJ a dry kilogram is 14.73 a wet one, and
+    # the 1-D model's fuel is let off the firebox floor's 20 sq ft
+    assert "&SPEC ID='WOOD GAS', FORMULA='CH2.0152O0.9526'" in text
+    by_hand = (18.5 - 2.44 * 0.18 / 0.82) * 1000 / (1 + 0.18 / 0.82)
+    assert f"HEAT_OF_COMBUSTION={by_hand:.1f}, SOOT_YIELD=0, CO_YIELD=0." in text
+    assert by_hand == pytest.approx(14731, abs=1)
+    flux = state["fuel_kg_s"] / 0.82 / (60 * 48 * 0.0254**2)
+    assert f"MASS_FLUX(1)={flux:.6f}" in text
+    assert state["air_ratio"] == 1.2
+    assert state["air_kg_s"] * 3600 == pytest.approx(880, rel=0.01)
+    assert "&RADI PATH_LENGTH=0.5 /" in text
+    # The setting is its twenty pieces, each a square post 9 in wide on the grid's lines and
+    # 3 in from the next, not one block: the gas has the gaps to go through. A square post
+    # shows a quarter more face than the round piece it stands for
+    posts = [line for line in lines if line.startswith("&OBST") and "SURF_ID='WARE'" in line]
+    assert len(posts) == state["pieces"] == 20
+    assert state["piece_in"] == pytest.approx([9.0, 9.0, 19.5])
+    assert state["gaps_in"] == pytest.approx([3.0, 3.0])
+    first = ",".join(f"{v * 0.0254:.5f}" for v in (-22.5, -13.5, 57.0, 66.0, 0.0, 19.5))
+    assert posts[0] == f"&OBST XB={first}, SURF_ID='WARE' /"
+    assert state["ware_faces_sq_ft"] == pytest.approx(20 * (36 * 19.5 + 81) / 144)
+    assert state["ware_faces_sq_ft"] / state["kiln_ware_faces_sq_ft"] == pytest.approx(
+        1.245, abs=0.005
+    )
+    # Where the gas goes at the middle row is measured: between the pieces, beside, over
+    for where in ("between the pieces", "beside the setting on the left", "over the setting"):
+        assert f"&DEVC ID='gas {where}'" in text
+    # Which pieces take the heat: a device for each of the five rows and the four files
+    assert sum(line.startswith("&DEVC ID='heat to ware row ") for line in lines) == 5
+    assert sum(line.startswith("&DEVC ID='heat to ware file ") for line in lines) == 4
+    # What the rows cost: the section's pressure a cell before the first and behind the last
+    assert "&DEVC ID='p before the setting', XB=-0.76200,0.76200,1.37160,1.44780," in text
+    assert "&DEVC ID='p behind the setting', XB=-0.76200,0.76200,2.97180,3.04800," in text
+    # FDS refuses a device whose name holds a comma
+    assert not [line for line in lines if line.startswith("&DEVC") and "," in line.split("'")[1]]
+    assert lines[-1] == "&TAIL /"
+    # Refined at the two ends: six meshes on four processes, the fine ones with halved cells
+    fine = fds.write_case(
+        GROUNDHOG, "fine", cells="1.5x3x1.5r", soot=0.015, radiation="wsgg", out=tmp_path
+    )
+    text = (tmp_path / "fine" / "fine.fds").read_text(encoding="ascii")
+    assert fine["cell_count"] == 2 * (96 * 12 * 72 + 48 * 12 * 52) + 2 * 48 * 18 * 88
+    assert text.count("&MESH IJK=96,12,72") == 2
+    assert "MPI_PROCESS=3 /" in text
+    assert "SOOT_YIELD=0.015" in text
+    assert "&RADI WSGG_MODEL=T /" in text
+    # A point in the design's own firing: the ware at 500 °C, 4.8 h in at 100 °C an hour, a
+    # small clear fire taking a fifth of the air the chimney would draw, its brick still cool
+    mid = fds.write_case(GROUNDHOG, "mid", at=500.0, out=tmp_path)
+    text = (tmp_path / "mid" / "mid.fds").read_text(encoding="ascii")
+    assert mid["hours"] == pytest.approx(4.8, abs=0.1)
+    assert mid["ware_K"] - 273.15 == pytest.approx(500.5, abs=1.0)
+    assert mid["state"].startswith("4.8 h into the design's firing, the ware at 50")
+    assert mid["air_ratio"] == 1.2
+    assert 0.15 < mid["air_kg_s"] / mid["open_air_kg_s"] < 0.3
+    assert mid["fuel_kg_s"] < state["fuel_kg_s"] / 3
+    assert mid["gas_K"] > mid["stack_K"][0] > mid["stack_K"][-1] > mid["top_K"]
+    assert max(mid["stack_faces_K"]) < min(state["stack_faces_K"]) - 300
+    assert mid["to_chimney_W"] > 0
+    assert f"&SURF ID='HOT', TMP_FRONT={mid['ware_K'] - 273.15:.1f}" in text
+    # There the stoker holds the air back, and so does the case: the six inlets shut to the
+    # room and the 1-D model's air blown in over their 243 sq in; only the exits are holes.
+    # The chamber's gas changes in a little over a quarter of a minute at that flow
+    assert (state["inlets"], mid["inlets"]) == ("open", "held")
+    assert text.count("&HOLE") == 7
+    speed = mid["air_kg_s"] / (101325 / (287.05 * mid["ambient_K"])) / (243 * 0.0254**2)
+    assert f"&SURF ID='AIR', VEL={-speed:.5f}, TMP_FRONT=" in text
+    assert text.count("SURF_ID='AIR' /") == 6
+    assert mid["change_s"] == pytest.approx(17, abs=2)
+    # A slow start's other ways, cut as they are built: a slab on the chimney's top with a
+    # slot a tenth of the flue's 60 in, or the inlets bricked to a tenth of their area (four
+    # rows of cells up the middle inlet), FDS left to find the air
+    damped = fds.write_case(GROUNDHOG, "damped", at=500.0, inlets="open", damper=0.1, out=tmp_path)
+    text = (tmp_path / "damped" / "damped.fds").read_text(encoding="ascii")
+    assert (damped["flue_top_sq_in"], damped["kiln_flue_sq_in"]) == pytest.approx((54.0, 540.0))
+    assert text.count("&HOLE") == 13
+    assert text.count("2.43840,2.47650, SURF_ID='SHELL'") == 2
+    bricked = fds.write_case(GROUNDHOG, "bricked", at=500.0, inlets="0.1", out=tmp_path)
+    text = (tmp_path / "bricked" / "bricked.fds").read_text(encoding="ascii")
+    assert bricked["inlets_sq_in"] == pytest.approx(27.0)
+    assert (text.count("&HOLE"), text.count("SURF_ID='AIR'")) == (8, 0)
+    # The third way, a small fire with everything open: the 1-D model's firing held by the
+    # wood alone, a thin fire taking nearly all the chimney draws, and more wood than held
+    wide = fds.write_case(GROUNDHOG, "wide", at=500.0, open_up=True, out=tmp_path)
+    assert wide["inlets"] == "open"
+    assert wide["state"].startswith("4.8 h into the design's firing with everything open")
+    assert wide["air_ratio"] > 2
+    assert 0.75 < wide["air_kg_s"] / wide["open_air_kg_s"] <= 1.0
+    assert wide["fuel_kg_s"] > 1.5 * mid["fuel_kg_s"]
+    # Past the end of the firing is its last minute
+    assert fds.one_d(load_kiln(GROUNDHOG), 1.2, 5000.0)["hours"] == pytest.approx(12.7, abs=0.1)
+    # What can't be written is refused with its reason
+    with pytest.raises(ValueError, match="for a groundhog only so far"):
+        fds.write_case(KAHLER, "box", out=tmp_path)
+    with pytest.raises(ValueError, match="'gray'"):
+        fds.write_case(GROUNDHOG, "bad", radiation="bands", out=tmp_path)
+    with pytest.raises(ValueError, match="don't divide"):
+        fds.write_case(GROUNDHOG, "odd", cells="7", out=tmp_path)
+    with pytest.raises(ValueError, match="cells of 3 by 3 in close the setting's gaps"):
+        fds.write_case(GROUNDHOG, "coarse", cells="3", out=tmp_path)
+    with pytest.raises(ValueError, match="inlets 'ajar'"):
+        fds.write_case(GROUNDHOG, "ajar", inlets="ajar", out=tmp_path)
+    with pytest.raises(ValueError, match=r"inlets '1\.5'"):
+        fds.write_case(GROUNDHOG, "wide", inlets="1.5", out=tmp_path)
+    with pytest.raises(ValueError, match="damper 0"):
+        fds.write_case(GROUNDHOG, "shut", damper=0.0, out=tmp_path)
+    assert fds.snap(-27.25, 4.5, 1.5) == (-27.0, -22.5)
+    assert fds.snap(0.2, 0.3, 1.5) == (0.0, 1.5)
+    # FDS's answers, read back: a run whose every measurement reads its own row number
+    names = ["Time", *(line.split("'")[1] for line in lines if line.startswith("&DEVC"))]
+    rows = [",".join(["s"] * len(names)), ",".join(f'"{n}"' for n in names)]
+    rows += [",".join(str(float(t)) for _ in names) for t in range(1, 11)]
+    (tmp_path / "hog" / "hog_devc.csv").write_text("\n".join(rows) + "\n", encoding="ascii")
+    burned = ["s,kW", '"Time","HRR"', *(f"{t}.0,650.0" for t in range(1, 11))]
+    (tmp_path / "hog" / "hog_hrr.csv").write_text("\n".join(burned) + "\n", encoding="ascii")
+    mean, spread, start, end = fds.averaged(tmp_path / "hog" / "hog_devc.csv", 0.5)
+    assert (start, end) == (5.0, 10.0)
+    assert mean["air in"] == pytest.approx(7.5)
+    assert spread["air in"] == pytest.approx(math.sqrt(35 / 12))
+    compared = {what: (ours, theirs) for what, ours, theirs in fds.compare(state, mean, 650.0)}
+    # The air is the gas leaving less the fuel let in
+    wet = state["fuel_kg_s"] / 0.82
+    drawn = compared["air drawn, nothing held back, kg/h"]
+    assert drawn == pytest.approx((880, (7.5 - wet) * 3600), rel=0.01)
+    assert compared["fire: the fuel's whole heat, kW"] == pytest.approx((621.1, 650.0), rel=0.01)
+    assert compared["burned in the kiln, kW"][0] == pytest.approx(621.1, rel=0.01)
+    # Short of air the 1-D model has no figure for what burned
+    rich = {w: ours for w, ours, _ in fds.compare({**state, "air_ratio": 0.9}, mean, 650.0)}
+    assert math.isnan(rich["burned in the kiln, kW"])
+    assert compared["kept: heat to brick and ware, kW"][1] == pytest.approx(22.5)
+    # With the air held, FDS's air is set beside the air the 1-D model let in
+    let_in = fds.compare(mid, mean, 650.0)[0]
+    assert let_in[:2] == ("air let in, kg/h", pytest.approx(mid["air_kg_s"] * 3600))
+    # Held by a damper or by bricks, FDS's air is set beside the air the 1-D model's fire takes
+    for held_back in (damped, bricked):
+        row = fds.compare(held_back, mean, 650.0)[0]
+        assert row[:2] == ("air drawn as held back, kg/h", pytest.approx(mid["air_kg_s"] * 3600))
+    assert fds.read("hog", 0.5, tmp_path) == 0
+    out = capsys.readouterr().out
+    assert "hog: David Meaders's groundhog, 253,440 cells of 1.5x3x1.5 in" in out
+    assert "averaged 5.0 to 10.0 s" in out
+    assert "held at: settled at the rating, air ratio 1.2" in out
+    assert "  heat to ware front" in out
+    assert fds.series("hog", ("air in", "T exits"), tmp_path) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert len(out) == 11
+    assert out[1].split() == ["1", "3600.0", "1.0"]
+    assert fds.main([]) == 2

@@ -34,7 +34,7 @@ IN = 0.0254
 FT3 = 0.3048**3
 LB = 0.45359237
 # A geometry's numbers are lengths unless their name says otherwise
-AREA = ("area",)
+AREA = ("area", "section")
 VOLUME = ("volume",)
 BARE = ("angle", "skew", "ratio", "count", "sides", "courses", "per_", "flues", "hinges", "latches")
 JOINED = ("steel",)  # kinds whose parts should hang together

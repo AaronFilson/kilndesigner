@@ -59,12 +59,22 @@ from typing import Any, Literal
 import build123d as bd
 
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
-from kilndesigner.resolved.solid import KilnPart, Solid, box, common, less, plus, profile
+from kilndesigner.resolved.solid import (
+    Curve,
+    KilnPart,
+    Solid,
+    barrel,
+    box,
+    common,
+    less,
+    plus,
+    profile,
+    under_arch,
+)
 from kilndesigner.resolved.steel import Member, angle
 from kilndesigner.resolved.updraft import (
     STEEL,
     TUBE,
-    Curve,
     ExitFlues,
     Floor,
     FloorBurners,
@@ -76,13 +86,11 @@ from kilndesigner.resolved.updraft import (
     UpdraftShell,
     arch_rings,
     back_wall,
-    barrel,
     bore_ports,
     burner_parts,
     damper_slab,
     shared_sizes,
     skewback,
-    under_arch,
 )
 
 

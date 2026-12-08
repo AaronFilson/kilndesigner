@@ -5,6 +5,7 @@ Lengths in the models are metres; the solids are built in millimetres, as CAD fi
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cached_property
@@ -143,3 +144,53 @@ def profile(points: list[tuple[float, float]], y0: float, y1: float) -> bd.Part:
     face = bd.make_face(bd.Polyline(*[(x * MM, z * MM) for x, z in points], close=True))
     # Drawn flat and stood up: the drawing's second axis becomes z, its height runs to −y
     return bd.Pos(0, y1 * MM, 0) * bd.Rot(90, 0, 0) * bd.extrude(face, amount=(y1 - y0) * MM)
+
+
+@dataclass(frozen=True)
+class Curve:
+    """A sprung arch's inside: a chord of the span with the rise as its sagitta (m)."""
+
+    span: float
+    springing: float  # z of the springing line
+    rise: float
+
+    @property
+    def radius(self) -> float:
+        return (self.span**2 / 4 + self.rise**2) / (2 * self.rise)
+
+    @property
+    def half_angle(self) -> float:
+        """The angle from the crown to a springing, at the centre: a quarter turn for a
+        half-circle, where rounding mustn't carry the sine past one."""
+        return math.asin(min(self.span / (2 * self.radius), 1.0))
+
+    @property
+    def centre(self) -> float:
+        """z of the centre."""
+        return self.springing + self.rise - self.radius
+
+    @property
+    def segment_area(self) -> float:
+        """The area between the springing line and the curve (m²)."""
+        r, t = self.radius, self.half_angle
+        return r**2 * (t - math.sin(t) * math.cos(t))
+
+    def inside(self, x: float) -> float:
+        """z of the curve above a point x from the centre line; at a half-circle's very foot
+        it is the springing."""
+        return self.centre + math.sqrt(max(self.radius**2 - x**2, 0.0))
+
+
+def barrel(curve: Curve, beyond: float, y0: float, y1: float) -> bd.Part:
+    """A cylinder about an arch's axis, ``beyond`` outside its inside radius, from y0 to y1."""
+    return (
+        bd.Pos(0, (y0 + y1) / 2 * MM, curve.centre * MM)
+        * bd.Rot(90, 0, 0)
+        * bd.Cylinder((curve.radius + beyond) * MM, (y1 - y0) * MM)
+    )
+
+
+def under_arch(curve: Curve, half: float, top: float, y0: float, y1: float) -> bd.Part:
+    """The space under an arch's inside and over its springing line, from y0 to y1."""
+    above = box((-half, y0, curve.springing), (half, y1, top))
+    return common(barrel(curve, 0.0, y0, y1), above)

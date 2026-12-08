@@ -15,9 +15,14 @@ Idelchik's fittings, with Cantera's gas densities and viscosities. At the design
 chimney's lift less the path's losses is the suction it would put on the chamber with the damper
 open; the damper takes that up to hold the chamber at the room's pressure.
 
+**The chimney's own heat** (``chimney``). The gases enter the chimney at the chamber's
+temperature and cool against its walls on the way up, so each piece of it lifts and rubs at its
+own temperature. Warmed through, as after a long hold, the walls take only what they conduct
+to the air; cold, at the start of a firing, they take far more and the chimney lifts less.
+
 **What it leaves out**, each of which makes the real suction weaker than this says: the gases
-are taken at the chamber's temperature all the way to the chimney's top (no cooling in the flues
-or the stack); the ware and shelves' own resistance to cross-flow is left out (no source gives a
+are taken at the chamber's temperature through the flues under the floor (no cooling before the
+stack); the ware and shelves' own resistance to cross-flow is left out (no source gives a
 setting's, fittings-and-kiln-convection.md §2); the gas from the outer channels is taken to
 share the collecting channel evenly with the middle one's.
 
@@ -34,14 +39,20 @@ from dataclasses import dataclass
 
 from scipy.optimize import brentq
 
+from kilndesigner import library
 from kilndesigner.resolved.box_gas import BoxGasKiln, BoxGeometry
 from kilndesigner.resolved.box_gas_heat import Flame, burner_count, flame, power_burner
+from kilndesigner.resolved.chimney import Settled, Stack, Warming
 from kilndesigner.v2.heat import draft, gasrad
 from kilndesigner.v2.heat.zone import passage_h
 
 SIGMA = 5.670374419e-8  # W/(m²·K⁴)
-ZONES = ("chamber", "flue", "chimney")
+ZONES = ("chamber", "flue")
 CLEARANCE = "round the setting"
+CHIMNEY = "chimney"
+CHIMNEY_HEIGHT = "chimney, its height"
+PIECES = 4  # the chimney's, up its height
+FIRST_MINUTE = 60.0  # s: a cold chimney is taken a minute after the gases reach it
 
 
 @dataclass(frozen=True)
@@ -74,6 +85,8 @@ class GasPath:
     convection: float  # W/(m²·K) in the clearance
     gas_emissivity: float
     radiation: float  # W/(m²·K), the gas's own, linearised
+    stack: float = 0.0  # K, the gas's mean up the chimney
+    top: float = 0.0  # K, the gas leaving the chimney
 
     @property
     def gas(self) -> float:
@@ -88,6 +101,25 @@ def _clearance(g: BoxGeometry) -> tuple[float, float]:
     return area, 2 * (g.width + g.depth) + 2 * (g.setting_width + g.setting_depth)
 
 
+def stack(kiln: BoxGasKiln) -> Stack:
+    """The chimney as the heat model takes it, from the channels' middle to its top: its
+    front is the kiln's back wall up to the arch's top. The foot of it, below the floor,
+    stands in the base and is taken as chimney wall."""
+    g = BoxGeometry.of(kiln)
+    under = g.slab + g.flue_height / 2
+    return Stack(
+        g.chimney_height + under,
+        g.chimney_width,
+        g.chimney_depth,
+        library.material(kiln.chimney.material.text()),
+        g.chimney_wall,
+        kiln.shell.brick_emissivity.number(),
+        shared=g.chimney_width,
+        shared_to=g.top + under,
+        pieces=PIECES,
+    )
+
+
 def flues(kiln: BoxGasKiln) -> draft.Path:
     """The kiln's gas path as the draft solver's elements, in the gas's order, from the
     chamber at the burner ports' mean height."""
@@ -100,7 +132,7 @@ def flues(kiln: BoxGasKiln) -> draft.Path:
     slot = g.width * g.gap
     channel = g.flue_width * g.flue_height
     under = g.slab + g.flue_height / 2  # the floor down to the channels' middle
-    stack = g.chimney_height + under
+    up = stack(kiln)
     cw, cd = g.chimney_width, g.chimney_depth
     elements = (
         draft.Element(
@@ -123,9 +155,8 @@ def flues(kiln: BoxGasKiln) -> draft.Path:
         draft.turn_up(
             "up into the chimney", "flue", cd, g.flue_height, cw, cd * g.flue_height, cw * cd, 2
         ),
-        draft.duct("chimney", "chimney", cw, cd, stack),
-        draft.column("chimney, its height", "chimney", stack),
-        draft.outlet("chimney top", "chimney", cw * cd),
+        *up.elements(),
+        draft.outlet("chimney top", up.zones[-1], cw * cd),
     )
     return draft.Path(elements, t_room=kiln.site.ambient.kelvin())
 
@@ -137,25 +168,47 @@ def flame_temperature(burning: Flame) -> float:
     return hot
 
 
-def gas_path(kiln: BoxGasKiln, chamber: float) -> GasPath:
+def gas_path(kiln: BoxGasKiln, chamber: float, cold: bool = False) -> GasPath:
     """The path's flows, pressures and heat-transfer coefficients with the chamber at a
-    temperature (K), the burners at the design's full fire."""
+    temperature (K), the burners at the design's full fire. The chimney is warmed through, as
+    after a long hold; or ``cold``, its brick at the room's temperature and the gases in
+    their first minute up it."""
     g = BoxGeometry.of(kiln)
     burning = flame(kiln)
     prod = burning.products
     route = flues(kiln)
-    temps: dict[str, float] = dict.fromkeys(ZONES, chamber)
+    up = stack(kiln)
+    ambient = kiln.site.ambient.kelvin()
     fuel = burning.fuel_rate
     air = fuel * prod.air
+    if cold:
+        walls = Warming(up, ambient)
+        walls.prepare(FIRST_MINUTE)
+        rise = walls.rise(prod, air + fuel, chamber)
+    else:
+        rise = Settled(up, ambient).rise(prod, air + fuel, chamber)
+    temps: dict[str, float] = {**dict.fromkeys(ZONES, chamber), **rise.temps(up)}
     held = draft.balance(route, air, temps, prod, lambda a: a + fuel)
     rho, mu, k, cp = prod.props(chamber)
     legs: list[Leg] = []
+    rubbed = lifted = 0.0
     for element, (name, buoyancy, loss) in zip(route.elements, held.terms, strict=True):
+        if element.zone in up.zones and element.name.startswith(element.zone):
+            rubbed, lifted = rubbed + loss, lifted + buoyancy
+            continue
         if element.kind == "column":
             legs.append(Leg(name, element.zone, 0.0, 0.0, buoyancy, 0.0))
             continue
         area = element.area * element.branches
-        legs.append(Leg(name, element.zone, area, held.gas / (rho * area), buoyancy, loss))
+        density = prod.props(temps[element.zone])[0]
+        legs.append(Leg(name, element.zone, area, held.gas / (density * area), buoyancy, loss))
+    top = legs.pop()
+    speed = held.gas / (prod.props(rise.mean)[0] * up.area)
+    legs += [
+        Leg(CHIMNEY, "chimney", up.area, speed, 0.0, rubbed),
+        Leg(CHIMNEY_HEIGHT, "chimney", 0.0, 0.0, lifted, 0.0),
+        top,
+    ]
     clearance = next(leg for leg in legs if leg.name == CLEARANCE)
     area, wetted = _clearance(g)
     partial, ratio = prod.radiating(chamber)
@@ -176,4 +229,6 @@ def gas_path(kiln: BoxGasKiln, chamber: float) -> GasPath:
         convection=passage_h(rho, mu, k, cp, clearance.velocity, 4 * area / wetted),
         gas_emissivity=emissivity,
         radiation=4 * emissivity * SIGMA * chamber**3,
+        stack=rise.mean,
+        top=rise.leaving,
     )

@@ -23,6 +23,7 @@ from kilndesigner.resolved.box_gas import BoxGasKiln, BoxGeometry, BoxSolid, bui
 from kilndesigner.resolved.box_gas_drawing import draw
 from kilndesigner.resolved.box_gas_report import heat_chart, report
 from kilndesigner.resolved.build import build_kiln, load
+from kilndesigner.resolved.chimney import Settled
 from kilndesigner.resolved.drawing import cut, extents
 from kilndesigner.resolved.firing import Elements
 from kilndesigner.resolved.model import RoundElectricKiln
@@ -569,12 +570,28 @@ def test_the_gas_path_from_the_ports_to_the_chimneys_top(kiln: BoxGasKiln) -> No
     loss = sum(leg.loss for leg in path.legs)
     assert path.surplus == pytest.approx(lift - loss)
     assert path.surplus > 0
-    # The chimney's lift by hand: (ρ_room − ρ_gas) g H over its 11 ft and the drop to the channels
+    # The chimney runs from the channels' middle to its top: its 11 ft and the drop to them.
+    # Its front is the kiln's back wall up to the arch's top
     rho_gas = flame.products.props(rating)[0]
     rho_room = 101_325 * 28.85 / (8314.46 * kiln.site.ambient.kelvin())
     stack = (11 * 12 + 4.5 + 2.25) * IN
+    up = gas_path.stack(kiln)
+    assert up.height == pytest.approx(stack)
+    assert (up.width / IN, up.depth / IN, up.thickness / IN) == pytest.approx((9.0, 7.0, 4.5))
+    assert up.shared == pytest.approx(up.width)
+    assert up.shared_to == pytest.approx(BoxGeometry.of(kiln).top + 6.75 * IN)
+    assert up.material.id == "firebrick-high-duty-jet-dp"
+    # Its gas cools on its own walls, so each piece lifts at its own temperature: by hand,
+    # (ρ_room − ρ_gas) g over each piece's height; less than the uncooled column's
+    rise = Settled(up, kiln.site.ambient.kelvin()).rise(flame.products, path.gas, rating)
+    by_hand = sum((rho_room - flame.products.props(t)[0]) * 9.80665 * up.piece for t in rise.gas)
     chimney = next(leg for leg in path.legs if leg.name == "chimney, its height")
-    assert chimney.buoyancy == pytest.approx((rho_room - rho_gas) * 9.80665 * stack, rel=0.005)
+    assert chimney.buoyancy == pytest.approx(by_hand, rel=0.005)
+    assert chimney.buoyancy < (rho_room - rho_gas) * 9.80665 * stack
+    assert (path.stack, path.top) == pytest.approx((rise.mean, rise.leaving))
+    # A narrow flue 11 ft tall: the gas leaves some 450 °C cooler than it came in
+    assert rating > path.stack > path.top
+    assert rating - path.top == pytest.approx(450, abs=40)
     # Downdraft: inside the kiln the hot gas is pushed down against its own buoyancy
     down = next(leg for leg in path.legs if leg.name == "the ports down to the floor")
     assert down.buoyancy == pytest.approx(-(rho_room - rho_gas) * 9.80665 * 23.5 * IN, rel=0.005)
@@ -583,9 +600,14 @@ def test_the_gas_path_from_the_ports_to_the_chimneys_top(kiln: BoxGasKiln) -> No
     assert areas["the slot, past the slab"] == pytest.approx(30 * 4.5)
     assert areas["channels under the floor"] == pytest.approx(3 * 9 * 4.5)
     assert areas["chimney top"] == pytest.approx(9 * 7)
+    cooled = {
+        "chimney": flame.products.props(rise.mean)[0],
+        up.zones[-1]: flame.products.props(rise.gas[-1])[0],
+    }
     for leg in path.legs:
         if leg.area:
-            assert rho_gas * leg.velocity * leg.area == pytest.approx(path.gas)
+            rho = cooled.get(leg.zone, rho_gas)
+            assert rho * leg.velocity * leg.area == pytest.approx(path.gas)
     # Each blower's air, by hand: the air's mass over the room's density and the four burners
     assert path.blower_air == pytest.approx(path.air / rho_room / 4, rel=0.005)
     assert path.blower_air < path.blower_rating
@@ -596,6 +618,12 @@ def test_the_gas_path_from_the_ports_to_the_chimneys_top(kiln: BoxGasKiln) -> No
     assert cool.legs[-1].velocity < path.legs[-1].velocity
     cold = gas_path.gas_path(kiln, kiln.site.ambient.kelvin() + 100)
     assert cold.surplus < path.surplus
+    # The chimney's brick cold, as when the kiln is lit: it takes more from the gas and lifts
+    # less than warmed through, at any chamber temperature
+    chilled = gas_path.gas_path(kiln, rating, cold=True)
+    assert chilled.top < path.top - 200
+    assert chilled.surplus < path.surplus
+    assert gas_path.gas_path(kiln, cold.chamber, cold=True).surplus < cold.surplus
 
 
 def test_the_flame_and_the_heat_it_gives_the_ware(kiln: BoxGasKiln) -> None:
@@ -633,7 +661,7 @@ def test_a_path_that_can_not_be_worked_is_refused(change: dict[str, Any], messag
 def test_a_shorter_chimney_pulls_less(kiln: BoxGasKiln) -> None:
     rating = kiln.rating.temperature.kelvin()
     stub = variant(chimney__height="5 ft")
-    assert gas_path.gas_path(stub, rating).surplus < gas_path.gas_path(kiln, rating).surplus - 10
+    assert gas_path.gas_path(stub, rating).surplus < gas_path.gas_path(kiln, rating).surplus - 5
 
 
 def test_the_floor_slab_takes_its_own_heat(kiln: BoxGasKiln) -> None:

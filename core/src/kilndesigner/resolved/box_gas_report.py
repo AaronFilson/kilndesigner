@@ -84,6 +84,8 @@ class BoxReport:
                 "fuel_kg_per_s": self.path.fuel,
                 "air_kg_per_s": self.path.air,
                 "draft_left_over_Pa": self.path.surplus,
+                "chimney_mean_K": self.path.stack,
+                "chimney_top_K": self.path.top,
                 "blower_air_m3_per_s": self.path.blower_air,
                 "blower_rating_m3_per_s": self.path.blower_rating,
                 "residence_s": self.path.residence,
@@ -143,9 +145,11 @@ class BoxReport:
             f"{p.radiation:.0f}. The ware is heated by radiation, from the gas and from the "
             "walls it has heated, far more than by the gas's touch.",
             "",
-            "The gases are taken at the chamber's temperature to the chimney's top, and the "
-            "ware's own resistance to the flow is left out: the real chimney pulls less than "
-            "this.",
+            "The gases enter the chimney at the chamber's temperature and cool against its "
+            f"walls: warmed through, they average {fahrenheit(p.stack):.0f} °F on the way up "
+            f"and leave its top at {fahrenheit(p.top):.0f} °F. The ware's own resistance to "
+            "the flow is left out, and the gases' cooling in the flues under the floor: the "
+            "real chimney pulls less than this.",
             "",
         ]
 
@@ -275,7 +279,7 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
         cone_check(cone, firing, empty, "No firing time is printed for this kiln to compare with."),
     ]
     path = gas_path(kiln, rating)
-    cold = gas_path(kiln, kiln.site.ambient.kelvin() + COLD_START)
+    cold = gas_path(kiln, kiln.site.ambient.kelvin() + COLD_START, cold=True)
     rules += [
         Check(
             "Blowers bring the air",
@@ -288,13 +292,14 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
         Check(
             "Chimney carries the gases away",
             "its lift at least the path's losses, burners full on",
-            f"{path.surplus:.1f} Pa over at {fahrenheit(rating):.0f} °F, {cold.surplus:.1f} Pa "
-            f"with the gases only {COLD_START:.0f} °C above the room",
+            f"{path.surplus:.1f} Pa over at {fahrenheit(rating):.0f} °F with the chimney warmed "
+            f"through, {cold.surplus:.1f} Pa with the gases only {COLD_START:.0f} °C above the "
+            "room and the chimney's brick cold",
             "agrees" if min(path.surplus, cold.surplus) >= 0 else "differs",
             "What is over, the damper takes up. Where the lift falls short the blowers must "
-            "push the gases out and the chamber runs above the room's pressure. The gases are "
-            "taken uncooled to the chimney's top and the ware's resistance is left out, so "
-            "this is the most the chimney could do.",
+            "push the gases out and the chamber runs above the room's pressure. The gases "
+            "cool on the chimney's own walls on the way up; the ware's resistance is left out, "
+            "so this is the most the chimney could do.",
         ),
     ]
     for part, value in (

@@ -42,8 +42,7 @@ from kilndesigner.resolved.drawing import (
     short,
     vdim,
 )
-from kilndesigner.resolved.solid import MM, Solid, fresh
-from kilndesigner.resolved.updraft import Curve
+from kilndesigner.resolved.solid import MM, Curve, Solid, fresh
 from kilndesigner.resolved.updraft_car import CarGeometry, CarSolid, UpdraftCarKiln
 from kilndesigner.resolved.updraft_drawing import FT3, VIEW, levels, middle
 

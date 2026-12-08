@@ -329,6 +329,11 @@ most change the result, then the limits of the physics. Say which checks ran and
 | One registry of kinds (`build.KINDS`) | `sweep.py` and `figfit.py` each kept their own list of kinds and each needed a branch for the new one; now a kind is one entry and the scripts know nothing of kinds |
 | Turning the solid to check a clearance the geometry worked out | The door's swing (0.56 in) was a formula tested by the same formula; swinging the solid to the widest angle and reading its box is an independent answer, and showed the door passes through the latches' rods, as it should |
 | A second reader on the patent model too | Seven findings in two and a half minutes: steel outside the outline, a post that could cross the door's steel with no refusal, a figure reading hard-coded, open joints the notes didn't mention, two wrong reasons in the file, tests that restated the code |
+| A kiln already held in the design-format record (`examples/design2/`), read before the figure | David Meaders's groundhog: the record had every reading with its spread and the owner's answer on the inlets, so the ledger took a morning's argument as settled and the first build ran the same day. Look there first (`docs/kilns/olsen/` is older and may disagree: it still calls the riser a bag wall) |
+| A fire with no printed rate taken from the kiln's own draft, the air the kiln's and the wood the stoker's | The groundhog's air is what its chimney draws each minute, the chimney's gas at the temperatures its own brick leaves it (`chimney.py`); the wood, and so the air ratio, is how the design says the kiln is fired (`stoked.py`). No burn rate invented; the report shows the fire across the air ratios a potter uses, and the share of the chimney's air a paced firing takes |
+| A fluid dynamics solver as the check on the 1-D heat model, one state at a time | NIST's FDS on the groundhog at cone 10 (`scripts/modeling/fds.py`, `docs/research/fluid-dynamics.md`): the brick held at the 1-D model's temperatures, its fuel let in, and FDS left to find the air. Gas temperatures up the chimney came within 20 °C and the heat kept within 2 %; it drew a quarter less air (the grid not yet shown to be fine enough), and showed the front of the setting taking twice the back's heat, which no 1-D model can |
+| A second route to the same number as the check | The one-face gas radiation against the zone method it reduces from; a chimney warmed step by step against the steady one; the chamber gas against its own heat balance (`test_chimney.py`). Each caught nothing, which is the point: the new physics went in with no hand-tuned number |
+| The helpers and the registry on a new kind | The groundhog is four modules and one `KINDS` entry; `probe.py`, `kiln.py` and `sweep.py` worked on it unchanged, and 264 of 266 tests passed on the first run |
 | `check.py` keeping what it printed (`scratch/check/summary.txt`) and naming tests that never ended | A background run's printed result can't always be read back; a stopped run used to say only "freed thread state" |
 
 ## What didn't, and what replaces it
@@ -339,6 +344,8 @@ most change the result, then the limits of the physics. Say which checks ran and
 | Modelling the Olsen 50 from the book alone | Eight rounds on one photograph, then a model 8½ in wider and 18½ in deeper than the size the maker's own page prints for the kit | Step 1.6: look for the maker's page and patents before the ledger |
 | Sizes stacked outward from one reading: the 36½ in opening, the owner's "9 in a side" taken as clear chamber, then Table 1-12's 7 in wall | A kiln 68½ in wide where the photograph's own corner gives about 65 in and the maker prints 60. The 9 in was the jamb's bare face, which hides most of the wall's end | "Reading a photograph" 11: a span the model wasn't built from, checked by `photo.py check` at every change |
 | A stacking space made up in depth because the door was low (39 in high, so 60¾ in deep for 50 cu ft) | A kiln 18½ in deeper than the maker's | Step 1.7 and 1.8: the family's table and the envelope's sums first; a size no source gives is not the one to stretch |
+| A way of firing taken as a property of the kiln: one fixed air ratio, the chimney's gas at the chamber's temperature, the top-end fire from the first minute | A report that said "at an air ratio of 2.0 the kiln can't reach cone 10" of a kind of kiln that is fired in reduction and always reaches its heat. True of a flame, misleading of a kiln, and the owner had to say so | Keep what the kiln fixes (its air, by its chimney) apart from what the firer chooses (fuel, air ratio, pace, damper). Give a verdict at the best the firer can do, show the range beside it, and before writing "can't", ask whether kilns of the kind are known to |
+| The ware taken as one solid block the gas can only pass round | Every FDS run and the 1-D model's own heat exchange had half the ware's face and no way through the setting; the owner had to say that ware stands apart, with openings, and is set to leave room at the sides and the top | A setting is its pieces: their size, count and gaps in the design (labelled choices where nothing is drawn), cut as separate bodies in a flow case, with the gas's way between them in the path (`kiln-settings.md` §8). Ask how the kiln was set before choosing |
 | Olsen's Rule 1 over the chamber taken as a kit's full fire | It agreed with the maker's figure only because the chamber was too big; on the right chamber the maker's figure is 12,550 BTU a cubic foot | A kit's full fire is its burners' ratings; the rule is a check beside it |
 | Not reading the construction chapter | The arch sat on the walls' inside edges, Olsen's own "bad design" | Step 1.5: the chapter for each element before drawing it |
 | Reading a label as a mistake ("SPY HOLES" taken for burner ports) | Two spy holes left out; a wrong note to the owner | Take labels literally; find the reading that makes every label true |
@@ -420,6 +427,15 @@ The same order as for brick: read, ledger, file, solid.
 ## Still open
 
 - Bricks are not laid one by one: walls, floor and chimney are whole pieces.
+- The groundhog's vault is bare: a second layer outside an arch (earth, rock work) is not in
+  the heat for any kind, and for this kiln it is most of the loss. Its ground is taken at one
+  age rather than heated through the firing, and its fire has no bed and no pulse between
+  stokes.
+- The chimney's own heat (`chimney.py`) is in the groundhog and the Kähler kiln. The gas over
+  the ware (`stoked.py`: hotter than the ware by what its radiation can pass) is in the
+  groundhog only: the three burner-fired kilns still take their gas at the ware's temperature,
+  which keeps more of the fuel's heat than a real kiln does. Soot's radiation, air leaking
+  into a chimney and a passive damper are in none.
 - Steel is in the two Olsen 50 models only (frame, burners and manifolds; on the patent's
   frame also the joists, the door's frame, its hinges and latches), laid out but not sized; no
   car, casing or gas train is in any solid.

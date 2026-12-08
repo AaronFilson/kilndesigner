@@ -21,7 +21,7 @@ from scipy.optimize import brentq
 
 from kilndesigner import library
 from kilndesigner.resolved.model import Load
-from kilndesigner.thermal.surface import StillAirSurface
+from kilndesigner.thermal.surface import Surface
 from kilndesigner.thermal.transient import HeatCapacity, Layer, TransientWall
 from kilndesigner.thermal.wall import Slab, WallResult, solve_wall
 from kilndesigner.units import parse_quantity, si
@@ -47,7 +47,7 @@ class Region:
     material: library.Material
     thickness: float  # m, the hot-face layer's
     area: Callable[[float], float]  # m² at a depth (m) from the hot face
-    surface: StillAirSurface
+    surface: Surface  # what its outside face stands in: still air, or the ground
     behind: tuple[Backing, ...] = ()  # hot side first
 
     @property

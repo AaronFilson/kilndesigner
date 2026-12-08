@@ -21,7 +21,17 @@ from dataclasses import dataclass
 import build123d as bd
 
 from kilndesigner.resolved.model import Strict, Value
-from kilndesigner.resolved.solid import MM, box, common, less, plus, profile
+from kilndesigner.resolved.solid import (
+    MM,
+    Curve,
+    barrel,
+    box,
+    common,
+    less,
+    plus,
+    profile,
+    under_arch,
+)
 from kilndesigner.resolved.steel import Angle
 
 
@@ -108,39 +118,6 @@ class KitPrinted(Strict):
     gas_input: Value | None = None  # the gas the kit asks for, as heat
     brick_weight: Value | None = None  # the insulating brick as shipped
     steel_weight: Value | None = None  # the frame, the burners and the rest as shipped
-
-
-@dataclass(frozen=True)
-class Curve:
-    """A sprung arch's inside: a chord of the span with the rise as its sagitta (m)."""
-
-    span: float
-    springing: float  # z of the springing line
-    rise: float
-
-    @property
-    def radius(self) -> float:
-        return (self.span**2 / 4 + self.rise**2) / (2 * self.rise)
-
-    @property
-    def half_angle(self) -> float:
-        """The angle from the crown to a springing, at the centre."""
-        return math.asin(self.span / (2 * self.radius))
-
-    @property
-    def centre(self) -> float:
-        """z of the centre."""
-        return self.springing + self.rise - self.radius
-
-    @property
-    def segment_area(self) -> float:
-        """The area between the springing line and the curve (m²)."""
-        r, t = self.radius, self.half_angle
-        return r**2 * (t - math.sin(t) * math.cos(t))
-
-    def inside(self, x: float) -> float:
-        """z of the curve above a point x from the centre line."""
-        return self.centre + math.sqrt(self.radius**2 - x**2)
 
 
 def shared_sizes(
@@ -357,21 +334,6 @@ STEEL = "angle iron"  # Olsen's word (p.174); no grade is printed
 
 
 TUBE = "steel tube"
-
-
-def barrel(curve: Curve, beyond: float, y0: float, y1: float) -> bd.Part:
-    """A cylinder about an arch's axis, ``beyond`` outside its inside radius, from y0 to y1."""
-    return (
-        bd.Pos(0, (y0 + y1) / 2 * MM, curve.centre * MM)
-        * bd.Rot(90, 0, 0)
-        * bd.Cylinder((curve.radius + beyond) * MM, (y1 - y0) * MM)
-    )
-
-
-def under_arch(curve: Curve, half: float, top: float, y0: float, y1: float) -> bd.Part:
-    """The space under an arch's inside and over its springing line, from y0 to y1."""
-    above = box((-half, y0, curve.springing), (half, y1, top))
-    return common(barrel(curve, 0.0, y0, y1), above)
 
 
 def arch_rings(g: UpdraftGeometry) -> tuple[bd.Part, bd.Part]:
