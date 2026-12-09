@@ -47,7 +47,14 @@ from kilndesigner.resolved import fast_fire, firing, stoked
 from kilndesigner.resolved.chimney import Stack
 from kilndesigner.resolved.fast_fire import FastFireGeometry, FastFireKiln
 from kilndesigner.resolved.firing import Charge, Region, SteadyLoss
-from kilndesigner.resolved.stoked import Atmosphere, Drawn, Hearth, Stoked, StokedFiring
+from kilndesigner.resolved.stoked import (
+    Atmosphere,
+    Drawn,
+    Hearth,
+    SettledPath,
+    Stoked,
+    StokedFiring,
+)
 from kilndesigner.thermal.surface import StillAirSurface
 from kilndesigner.thermal.transient import HeatCapacity
 from kilndesigner.units import parse_quantity, si
@@ -294,6 +301,14 @@ def settled(kiln: FastFireKiln, chamber: float, air_ratio: float | None = None) 
     the chamber held at a temperature (K) and the chimney warmed through; at the air ratio the
     design fires with there, or at one given."""
     return stoked.settled(stoker(kiln), chamber, air_ratio)
+
+
+def gas_path(kiln: FastFireKiln, chamber: float, air_ratio: float | None = None) -> SettledPath:
+    """The path's flows, pressures and heat-transfer coefficients with the chamber held at a
+    temperature (K). The gas's speed past the setting is over the chamber's plan less the
+    shelves' (``hearth``)."""
+    volume = FastFireGeometry.of(kiln).chamber_volume
+    return stoked.settled_path(stoker(kiln), chamber, air_ratio, volume=volume)
 
 
 def log(kiln: FastFireKiln) -> tuple[tuple[float, float], ...]:

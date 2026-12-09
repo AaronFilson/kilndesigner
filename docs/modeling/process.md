@@ -478,13 +478,27 @@ solid (`resolved/laid.py`; the first kiln is `resolved/fast_fire.py`, its ledger
     heat and the draft" has them. A printed fastest time is checked
     against the model flat out, and a printed "capable of" against the model held to it.
 
+12. **The report counts and the sheet cuts.** A brick-by-brick kiln's report
+    (`fast_fire_report.py`) sets its counts against the figures' counts, runs the three laying
+    checks as rules, prints the bill, and sets its firings beside the book's. Its sheet
+    (`fast_fire_drawing.py`) needs no drawing of bricks: `drawing.cut` cuts every part a plane
+    passes through, and each part is a brick, so a section shows every joint as laid. Two
+    things to watch. A plane on a joint cuts nothing there (`cut` passes a part the plane only
+    touches), and bricks often meet on the centre line: the side section is cut ½ in off it.
+    And a tall chimney on a low kiln is drawn broken: the sections' window stops over the back
+    wall and a note says how far the liners go on.
+13. **Share what the last stoked kiln wrote.** The groundhog's settled path and most of its
+    report's text were not the groundhog's: they are `stoked.settled_path` and
+    `stoked_report.py` now, and the fast-fire's report and its `KINDS` entry were mostly
+    wiring.
+
 A kiln whose kind is not yet in `build.KINDS` (no report or sheet) keeps its file in
 `examples/resolved/started/`, loaded by its own tests, so the build tests' "every example of
-every kind" still holds.
+every kind" still holds. The fast-fire kiln left that folder on 2026-12-08, when its report
+and sheet were written.
 
 Not done yet: mortar joints (bricks are laid tight, the joint in the nominal size, as Olsen's
-sums have it); a sheet that draws the courses and a report, which the kind needs to be in
-`build.KINDS`; a flow case cut from the brick list; walls two bricks thick with headers.
+sums have it); a flow case cut from the brick list; walls two bricks thick with headers.
 
 ## Still open
 

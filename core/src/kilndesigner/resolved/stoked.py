@@ -54,11 +54,15 @@ from scipy.optimize import brentq
 from kilndesigner.resolved import chimney
 from kilndesigner.resolved.chimney import Rise, Stack
 from kilndesigner.resolved.firing import Charge, Firing, FiringPoint, Region
+from kilndesigner.resolved.gas_path import Leg
 from kilndesigner.thermal.transient import TransientWall
-from kilndesigner.v2.heat import draft, gas
+from kilndesigner.v2.heat import draft, gas, gasrad
 from kilndesigner.v2.heat.zone import duct_h
 
 STEP_SECONDS = 60.0
+# The two legs a settled path gathers a chimney's pieces into
+CHIMNEY = "chimney, its flue"
+CHIMNEY_HEIGHT = "chimney, its height"
 LEAST_AIR = 1e-6  # kg/s: under this the chimney draws nothing worth the name
 MOST_AIR = 1e3  # kg/s: no kiln's chimney is looked to for more
 START_AIR = 1e-3  # kg/s: where to begin looking with no last flow to go by
@@ -262,6 +266,110 @@ def settled(kiln: Stoked, chamber: float, air_ratio: float | None = None) -> Dra
         h = convection(kiln.hearth, prod, out.flow, out.gas)
         out = _draw(kiln, prod, riser, chamber, h, out.air)
     return out
+
+
+@dataclass(frozen=True)
+class SettledPath:
+    """A stoked kiln's path with the chamber held at a temperature, the chimney warmed through
+    and nothing held back: the most the kiln can draw and burn there."""
+
+    chamber: float  # K, the brick and the ware
+    gas_temperature: float  # K, the gas in the chamber
+    stack: float  # K, the gas's mean up the chimney
+    top: float  # K, the gas leaving the chimney
+    air_ratio: float
+    fuel: float  # kg/s of oven-dry wood
+    air: float  # kg/s drawn
+    gas: float  # kg/s of products
+    heat: float  # W, the wood's net heat as fired
+    kept: float  # W of it left in the kiln
+    legs: tuple[Leg, ...]
+    lift: float  # Pa, the columns' buoyancy; the losses take all of it
+    residence: float  # s in the chamber, taken empty
+    flame_temperature: float  # K, adiabatic at the air ratio
+    clearance_velocity: float  # m/s past the setting
+    convection: float  # W/(m²·K) on the chamber's faces
+    gas_emissivity: float  # over the chamber's mean beam length
+    radiation: float  # W/(m²·K), the gas's own to the faces, over the difference it has
+
+    def leg(self, name: str) -> Leg:
+        return next(leg for leg in self.legs if leg.name == name)
+
+    @property
+    def left_over(self) -> float:
+        """Pa of lift the losses don't take: nothing, to the solver's tolerance, since the
+        flow is the one at which they balance."""
+        return self.lift - sum(leg.loss for leg in self.legs)
+
+
+def settled_path(
+    kiln: Stoked,
+    chamber: float,
+    air_ratio: float | None = None,
+    *,
+    volume: float,
+    past: str | None = None,
+) -> SettledPath:
+    """The path's flows, pressures and heat-transfer coefficients with the chamber held at a
+    temperature (K): each element a leg, the chimney's pieces as one flue and one height.
+    ``volume``: the chamber's (m³), for the gas's time in it. ``past``: the leg that is the
+    gas's way past the setting; with none, its speed is taken over the hearth's own way."""
+    drawn = settled(kiln, chamber, air_ratio)
+    prod, path, up = drawn.products, kiln.path, kiln.stack
+    hot = {"chamber": drawn.gas, **drawn.rise.temps(up)}
+    legs: list[Leg] = []
+    flue_loss = stack_lift = 0.0
+    for element, (name, buoyancy, loss) in zip(path.elements, drawn.terms, strict=True):
+        if element.zone in up.zones and element.name.startswith(element.zone):
+            flue_loss, stack_lift = flue_loss + loss, stack_lift + buoyancy
+            continue
+        if element.kind == "column":
+            legs.append(Leg(name, element.zone, 0.0, 0.0, buoyancy, 0.0))
+            continue
+        area = element.area * element.branches
+        # Before the fire the inlets carry the air alone, cold; after it, all the products
+        if element.zone == "room":
+            flow, density = drawn.air, path.room_density
+        else:
+            flow, density = drawn.flow, prod.props(hot[element.zone])[0]
+        legs.append(Leg(name, element.zone, area, flow / (density * area), buoyancy, loss))
+    speed = drawn.flow / (prod.props(drawn.rise.mean)[0] * up.area)
+    top = legs.pop()
+    legs += [
+        Leg(CHIMNEY, "chimney", up.area, speed, 0.0, flue_loss),
+        Leg(CHIMNEY_HEIGHT, "chimney", 0.0, 0.0, stack_lift, 0.0),
+        top,
+    ]
+    density = prod.props(drawn.gas)[0]
+    if past is None:
+        beside = drawn.flow / (density * kiln.hearth.way[0])
+    else:
+        beside = next(leg for leg in legs if leg.name == past).velocity
+    h = convection(kiln.hearth, prod, drawn.flow, drawn.gas)
+    partial, ratio = prod.radiating(drawn.gas)
+    emissivity = gasrad.bordbar2014(ratio).emissivity(drawn.gas, partial * kiln.hearth.beam)
+    lit = chimney.glow(prod, kiln.hearth.beam, drawn.gas, chamber, kiln.hearth.emissivity)
+    over = drawn.gas - chamber
+    return SettledPath(
+        chamber=chamber,
+        gas_temperature=drawn.gas,
+        stack=drawn.rise.mean,
+        top=drawn.rise.leaving,
+        air_ratio=prod.air_ratio,
+        fuel=drawn.fuel,
+        air=drawn.air,
+        gas=drawn.flow,
+        heat=drawn.fuel * kiln.heat_of_fuel,
+        kept=drawn.kept,
+        legs=tuple(legs),
+        lift=sum(leg.buoyancy for leg in legs),
+        residence=volume * density / drawn.flow,
+        flame_temperature=hottest(prod.fuel, prod.air_ratio, prod.t_air),
+        clearance_velocity=beside,
+        convection=h,
+        gas_emissivity=emissivity,
+        radiation=lit / over if over > 1e-6 else 0.0,
+    )
 
 
 @dataclass(frozen=True)

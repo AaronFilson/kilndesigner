@@ -51,7 +51,10 @@ Guide (book page = PDF page − 32). Pages are printed (book) pages unless a PDF
 4. **The open boundary is 18 in above the chimney's top.** The guide asks for "a few meters"
    beyond an opening whose flow matters, and says OPEN is ill-conditioned for flow parallel to it.
    The cold gusts in the flue's top 2 to 3 ft are on the inflow side of that boundary: a numerical
-   suspect before a physical one.
+   suspect before a physical one. Tested 2026-12-09 (`tall-850`, 60 in over the top, against two
+   runs at 18 in): the gusts did not shrink, they grew, and nothing below the chimney's top half
+   moved by more than two seeds differ. The boundary is cleared; 18 in stays
+   (`fluid-dynamics.md` §5.6).
 5. **Average with FDS's own statistics and measure the noise.** FDS can keep a running average and
    an RMS on every device, and `RND_SEED` changes the initial noise. One case run twice with two
    seeds gives the spread every reported number should be read against. Done for the 850 °C case
@@ -204,7 +207,8 @@ right). The spread is the largest less the smallest.
 - The chimney's top half does not repeat: its upper two pieces differ by 45 and 99 °C, the heat to
   its faces by a quarter, the outside air coming down at its top by a factor of two. That is the
   region the open boundary 18 in above the top reaches (Short answer 4). The chamber does not feel
-  it: the air repeats to 0.3 %.
+  it: the air repeats to 0.3 %. (With 60 in over the top it repeats no better: the gusts are the
+  flow's own, in a wide flue with slow gas, and a 15 s window does not average them.)
 - Three runs at one temperature and one grid. The spread at cone 10, on the finer grid, or with the
   inlets open and not held, is not measured; the heat to the brick there swung by a third to a half
   within one run, which is a different and larger thing.
@@ -387,6 +391,14 @@ flue's top inflow with and without. A distance for a stack outlet: **NOT FOUND**
 for doors and windows). Published work on cold inflow at a stack's top (**Snippet only**, except
 Chu, Chu and Rahman 2012, **Read** in `fluid-dynamics.md`) says it is a known effect, so a taller
 domain is a test, not a cure.
+
+**Run** (2026-12-09, `fds.py case ... over=60`; `fluid-dynamics.md` §5.6): the top raised from
+18 in to 60 in (1.5 m) over the groundhog's chimney, the same cells throughout, one seed, against
+two seeds at 18 in. The chamber's and the ware's figures and the chimney's lower two pieces stayed
+inside the two seeds' spread. The air coming down at the flue's top went from 50 to 62 kg/h to
+93 kg/h and swings more. So for a wide chimney with slow gas the inflow is the solver's answer
+for the flow, not an effect of the boundary one flue width away; and for the chamber the 18 in
+margin is enough. The front and the sides were not moved: nothing in the record points at them.
 
 ## Grid and small openings
 
@@ -577,6 +589,15 @@ once, on the 850 °C case ("The noise of one run").
 the settling time; a line device up the chimney's axis and across the flue's top; check Q_TOTAL
 against Q_ENTH and settle at zero; run one case on two seeds. **Derived** (the note's): discard the
 first two or three gas-change times and accept when successive windows of two or three agree.
+
+**Run** (2026-12-09, the fast-fire kiln's `ff-closed` and `ff-mouth`, `fluid-dynamics.md` §5.7):
+a space's balance made from readings of the gas's heat through its openings (`ENTHALPY FLUX`
+over a plane), what burns in it and what its faces take does not close when the spaces on
+either side of an opening differ in temperature. The chimney was 6.2 kW over in both runs and
+the chamber 17 to 20 kW under, the size of the radiation through the exit flue and the inlet
+flues, which a gas-heat reading does not carry. Balance the whole kiln (every face, the
+chimney's top and what burns inside), or add a radiation reading on the opening's plane.
+What the guide says such a reading is, and its reference temperature: **not read**.
 
 ## Speed
 

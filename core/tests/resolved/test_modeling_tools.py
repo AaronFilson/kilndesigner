@@ -21,6 +21,7 @@ ROOT = Path(__file__).parents[3]
 TOOLS = ROOT / "scripts" / "modeling"
 READINGS = ROOT / "docs" / "modeling" / "olsen-50-car-readings.yaml"
 GROUNDHOG = ROOT / "examples" / "resolved" / "meaders-groundhog.yaml"
+FAST_FIRE = ROOT / "examples" / "resolved" / "olsen-fast-fire.yaml"
 KAHLER = ROOT / "examples" / "resolved" / "kahler-salt.yaml"
 OLSEN_50 = ROOT / "examples" / "resolved" / "olsen-50-car.yaml"
 PATENT = ROOT / "examples" / "resolved" / "olsen-50-patent.yaml"
@@ -476,8 +477,12 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
     assert wide["fuel_kg_s"] > 1.5 * mid["fuel_kg_s"]
     # Past the end of the firing is its last minute
     assert fds.one_d(load_kiln(GROUNDHOG), 1.2, 5000.0)["hours"] == pytest.approx(12.7, abs=0.1)
+    # More space over the chimney's top is more cells up, and nothing else
+    tall = fds.write_case(GROUNDHOG, "tall", over=60.0, out=tmp_path)
+    assert (tall["over_in"], state["over_in"]) == (60.0, 18.0)
+    assert tall["cell_count"] == 54 * 60 * (88 + 28)
     # What can't be written is refused with its reason
-    with pytest.raises(ValueError, match="for a groundhog only so far"):
+    with pytest.raises(ValueError, match="for a groundhog or the fast-fire kiln only so far"):
         fds.write_case(KAHLER, "box", out=tmp_path)
     with pytest.raises(ValueError, match="'gray'"):
         fds.write_case(GROUNDHOG, "bad", radiation="bands", out=tmp_path)
@@ -541,11 +546,17 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
     wet = state["fuel_kg_s"] / 0.82
     drawn = compared["air drawn, nothing held back, kg/h"]
     assert drawn == pytest.approx((880, (7.5 - wet) * 3600), rel=0.01)
-    assert compared["fire: the fuel's whole heat, kW"] == pytest.approx((621.1, 650.0), rel=0.01)
+    given = compared["the fuel's whole heat (given to both), kW"]
+    assert given == pytest.approx((621.1, 621.1), rel=0.01)
     assert compared["burned in the kiln, kW"][0] == pytest.approx(621.1, rel=0.01)
+    # FDS's whole fire is what burned anywhere it models, past the chimney's top too
+    assert compared["burned anywhere modelled, kW"] == pytest.approx((621.1, 650.0), rel=0.01)
     # Short of air the 1-D model has no figure for what burned
     rich = {w: ours for w, ours, _ in fds.compare({**state, "air_ratio": 0.9}, mean, 650.0)}
     assert math.isnan(rich["burned in the kiln, kW"])
+    assert math.isnan(rich["burned anywhere modelled, kW"])
+    with pytest.raises(ValueError, match="only the fast-fire kiln's case takes where its grates"):
+        fds.write_case(GROUNDHOG, "grated", grate="mouth", out=tmp_path)
     assert compared["kept: heat to brick and ware, kW"][1] == pytest.approx(22.5)
     # With the air held, FDS's air is set beside the air the 1-D model let in
     let_in = fds.compare(mid, mean, 650.0)[0]
@@ -580,3 +591,137 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
     assert len(out) == 11
     assert out[1].split() == ["1", "3600.0", "1.0"]
     assert fds.main([]) == 2
+
+
+def test_a_laid_kilns_fds_case_is_cut_from_its_bricks(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fds = tool("fds")
+    state = fds.write_case(FAST_FIRE, "ff", air_ratio=0.9, out=tmp_path)
+    text = (tmp_path / "ff" / "ff.fds").read_text(encoding="ascii")
+    lines = text.splitlines()
+    # Cells that divide the brick: 87 in across (21 in beside each mouth), 73½ in front to
+    # back and 76¼ in up in three meshes, and a column 30 in square round the chimney above
+    assert state["cells"] == "1.5x1.5x1.25"
+    assert state["cell_count"] == 58 * 49 * 61 + 20 * 20 * 98
+    meshes = [line.split(",")[0:3] for line in lines if line.startswith("&MESH")]
+    assert [",".join(m) for m in meshes] == [
+        "&MESH IJK=58,16,61",
+        "&MESH IJK=58,16,61",
+        "&MESH IJK=58,17,61",
+        "&MESH IJK=20,20,98",
+    ]
+    assert state["state"] == "settled at the rating, air ratio 0.9"
+    assert state["air_kg_s"] * 3600 == pytest.approx(284, rel=0.01)
+    assert state["inlets"] == "open"
+    # The openings as cut beside the kiln's own: the two mouths, the exit flue, the flue, the
+    # inlet flues through the floor; the space under the first shelves is a cell's worth low
+    for cut, own, area in (
+        ("inlets_sq_in", "kiln_inlets_sq_in", 337.5),
+        ("exits_sq_in", "kiln_exits_sq_in", 67.5),
+        ("flue_top_sq_in", "kiln_flue_sq_in", 81.0),
+        ("inlet_flues_sq_in", "kiln_inlet_flues_sq_in", 121.5),
+    ):
+        assert (state[cut], state[own]) == pytest.approx((area, area))
+    assert state["exit_channel_sq_in"] == pytest.approx(18 * 3.75)
+    assert state["kiln_exit_channel_sq_in"] == pytest.approx(19 * 4.5)
+    # Every brick but the arch's is a block; the arch is steps; the liners are four walls to
+    # each of the 1-D model's pieces; one hole, the exit flue through the liner's front
+    blocks = [line for line in lines if line.startswith("&OBST")]
+    assert state["blocks"] == len(blocks) == 575
+    assert sum(line.startswith("&HOLE") for line in lines) == 1
+    assert sum("SURF_ID='WARE'" in line for line in blocks) == state["pieces"] == 6
+    assert state["piece_in"] == pytest.approx([24.0, 12.0, 1.25])
+    # The first brick, at the foundation's front left corner: only the face that looks into
+    # the front firebox is hot
+    assert blocks[0] == (
+        "&OBST XB=-0.57150,-0.34290,0.00000,0.11430,0.00000,0.06350, "
+        "SURF_ID6='SHELL','SHELL','SHELL','HOT','SHELL','SHELL' /"
+    )
+    # The arch's columns run between the piers and the back wall, hot below and shell above
+    arch = [line for line in blocks if ",0.11430,0.91440," in line and "SURF_ID=" in line]
+    hot = sum("SURF_ID='HOT'" in line for line in arch)
+    assert hot == sum("SURF_ID='SHELL'" in line for line in arch) >= 24
+    # (the platform's bricks under the flue look up into it: they are not the liners)
+    under = "'SHELL','STACK1' /"
+    stack = [line for line in blocks if "STACK" in line and not line.endswith(under)]
+    assert len(stack) == 4 * len(state["stack_faces_K"])
+    # The wood gas off the ground under the two grates' 24 by 12 in; the rest of each
+    # firebox's ground takes no heat
+    flux = state["fuel_kg_s"] / 0.88 / (2 * 24 * 12 * 0.0254**2)
+    assert f"MASS_FLUX(1)={flux:.6f}" in text
+    assert "&SURF ID='GROUND', ADIABATIC=T" in text
+    assert sum("SURF_ID='GROUND'" in line for line in lines) == 4
+    # Where a grate rests is not drawn. Unless told, against its firebox's closed end: the
+    # front firebox's at the left, the back one's at the right
+    fires = [line.split("=")[1][:17] for line in lines if "SURF_ID='FIRE' /" in line]
+    assert state["grate"] == "closed"
+    assert fires == ["-0.45720,0.15240,", "-0.15240,0.45720,"]
+    # Or just inside each mouth's wall, a foot nearer the mouth
+    by_mouth = fds.write_case(FAST_FIRE, "mouth", air_ratio=0.9, grate="mouth", out=tmp_path)
+    moved = (tmp_path / "mouth" / "mouth.fds").read_text(encoding="ascii").splitlines()
+    assert by_mouth["grate"] == "mouth"
+    assert [line.split("=")[1][:17] for line in moved if "SURF_ID='FIRE' /" in line] == fires[::-1]
+    assert sum("SURF_ID='GROUND'" in line for line in moved) == 6
+    with pytest.raises(ValueError, match="grate 'middle'"):
+        fds.write_case(FAST_FIRE, "bad", grate="middle", out=tmp_path)
+    names = [line.split("'")[1] for line in lines if line.startswith("&DEVC")]
+    for name in (
+        "air in at the right mouth",
+        "air in at the left mouth",
+        "gas up the left flue",
+        "gas up the right flue",
+        "gas under the first shelves",
+        "gas out of the chamber",
+        "T under the arch",
+        "T under the shelves",
+        "heat to ware front",
+        "total heat to brick",
+        "p chamber",
+        # The brick's heat apart for the fireboxes and the chamber, and what closes a
+        # firebox's own balance: what burns in it and the heat its gas takes up the flue
+        "heat to firebox faces",
+        "radiated to firebox faces",
+        "heat to chamber faces",
+        "radiated to chamber faces",
+        "burned in the fireboxes",
+        "heat up the left flue",
+        "heat up the right flue",
+        "T front firebox",
+        "T back firebox",
+    ):
+        assert name in names
+    assert len(names) == len(set(names))
+    # A plane along each firebox's middle, for the gas's temperature and where it burns
+    assert sum(line.startswith("&SLCF PBY=") and "HRRPUV" in line for line in lines) == 2
+    assert "CONVERSION_FACTOR=-1." in next(line for line in lines if "the right mouth" in line)
+    # Read back as a groundhog's is, with the fast-fire's own measurements listed
+    rows = [",".join(["s"] * (len(names) + 1)), ",".join(f'"{n}"' for n in ["Time", *names])]
+    rows += [",".join(str(float(t)) for _ in range(len(names) + 1)) for t in range(1, 11)]
+    (tmp_path / "ff" / "ff_devc.csv").write_text("\n".join(rows) + "\n", encoding="ascii")
+    burned = ["s,kW", '"Time","HRR"', *(f"{t}.0,270.0" for t in range(1, 11))]
+    (tmp_path / "ff" / "ff_hrr.csv").write_text("\n".join(burned) + "\n", encoding="ascii")
+    assert fds.read("ff", 0.5, tmp_path) == 0
+    out = capsys.readouterr().out
+    assert "ff: Olsen's fast-fire wood kiln, 212,562 cells of 1.5x1.5x1.25 in" in out
+    assert "air drawn, nothing held back, kg/h" in out
+    assert "  air in at the right mouth, kg/h" in out
+    assert "  gas up the left flue, kg/h" in out
+    assert "  T under the arch" in out
+    assert "  heat to firebox faces" in out
+    assert "  burned in the fireboxes" in out
+    # A kiln has the measurements it has: the fast-fire has no one "air in"
+    assert fds.series("ff", fds.SHOWN, tmp_path) == 0
+    assert "air in" not in capsys.readouterr().out.splitlines()[0]
+    # Cells too tall for the arch's ring leave it one cell, hot below
+    coarse = fds.write_case(FAST_FIRE, "coarse", air_ratio=0.9, cells="1.5x1.5x5", out=tmp_path)
+    assert coarse["cell_count"] < state["cell_count"] / 3
+    # What is not taken for this kiln yet is refused
+    with pytest.raises(ValueError, match="mouths open and no damper so far"):
+        fds.write_case(FAST_FIRE, "held", inlets="held", out=tmp_path)
+    with pytest.raises(ValueError, match="no refined cells so far"):
+        fds.write_case(FAST_FIRE, "fine", cells="1.5x1.5x1.25r", out=tmp_path)
+    with pytest.raises(ValueError, match="don't divide"):
+        fds.write_case(FAST_FIRE, "odd", cells="7", out=tmp_path)
+    assert fds.within(0.5, 0.5, [(0, 0), (1, 0), (1, 1), (0, 1)])
+    assert not fds.within(1.5, 0.5, [(0, 0), (1, 0), (1, 1), (0, 1)])

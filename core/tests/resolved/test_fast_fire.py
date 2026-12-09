@@ -18,7 +18,7 @@ from kilndesigner.resolved.model import read
 from kilndesigner.resolved.solid import overlaps
 
 ROOT = Path(__file__).resolve().parents[3]
-DESIGN = ROOT / "examples" / "resolved" / "started" / "olsen-fast-fire.yaml"
+DESIGN = ROOT / "examples" / "resolved" / "olsen-fast-fire.yaml"
 
 
 def variant(**changes: Any) -> FastFireKiln:
@@ -186,20 +186,20 @@ def test_the_counts_are_the_ones_the_figures_print(
     assert kiln.printed.firebricks_with_sixth_row.count() - 108 == 1
     # The whole bill
     assert [(n.material, n.shape, n.whole, n.pieces, n.bricks) for n in laid.bill(bricks)] == [
-        ("firebrick-medium-duty-smithfield", "9 in straight", 138, 8, 143),
+        ("firebrick-medium-duty-smithfield", "9 in straight", 142, 10, 149),
         ("ifb-k23", "13½ in straight", 1, 0, 1),
         ("ifb-k23", "9 in 2 in brick", 6, 2, 7),
         ("ifb-k23", "9 in featheredge", 6, 2, 7),
         ("ifb-k23", "9 in straight", 256, 84, 298),
         ("ifb-k23", "No. 1 arch", 36, 12, 42),
-        ("mullite kiln shelf", "12 by 24 in shelf", 4, 0, 4),
+        ("mullite kiln shelf", "12 by 24 in shelf", 6, 0, 6),
         ("mullite kiln shelf", "18 in shelf", 4, 8, 6),
     ]
     # By part: the door is three bricks a course, the bag walls 3½ a row on the floor and
-    # 25 in a row on the shelves
+    # 25 in a row on the shelves, in each of the two rows above the first
     assert laid.count(bricks, "wall") == 249
     assert laid.count(bricks, "door") == 33
-    assert laid.count(bricks, "bag-wall") == 13
+    assert laid.count(bricks, "bag-wall") == 19
 
 
 def test_the_floor_is_shelves_with_the_inlet_flues_left_open(
@@ -340,6 +340,14 @@ def test_the_bag_walls_carry_the_first_shelves(g: FastFireGeometry, bricks: list
     second = [b for b in shelves if b.course == 2]
     assert spans(second, 1) == [(10, 22), (23, 35)]
     assert spans(second, 2) == [(floor + 10, floor + 11)] * 2
+    # Fig. 5-35 draws a third row and its shelves: six shelves in all, the top ones' top
+    # 16½ in over the floor
+    assert g.bag_rows == 3
+    assert len(shelves) == 6
+    third = [b for b in rows if b.course == 3 and b.low[0] < 0]
+    assert spans(third, 1) == [(10, 19), (19, 28), (28, 35)]
+    assert spans(third, 2) == [(floor + 11, floor + 15.5)] * 3
+    assert max(b.high[2] for b in shelves) / IN == pytest.approx(floor + 16.5)
     # Fig. 5-47: under the first shelves, between the rows, the way to the exit flue is open
     # (4½ in high, 19 in wide), and so is the 6 in at each side where the fire comes up
     assert not any(covers(b, x, y, floor + 2) for b in bricks for x in (-9, 0, 9) for y in (6, 35))
@@ -406,7 +414,7 @@ def test_a_kiln_that_cannot_be_laid_is_refused(change: dict[str, Any], reason: s
 def test_the_solid_is_the_bricks(kiln: FastFireKiln, g: FastFireGeometry) -> None:
     built = fast_fire.build(kiln)
     assert built.geometry == g
-    assert len(built.parts) == 574
+    assert len(built.parts) == 582
     assert Counter(p.kind for p in built.parts) == {
         "chimney": 7,
         "firebox": 92,
@@ -416,8 +424,8 @@ def test_the_solid_is_the_bricks(kiln: FastFireKiln, g: FastFireGeometry) -> Non
         "skewback": 16,
         "arch": 68,
         "door": 40,
-        "bag-wall": 14,
-        "shelf": 4,
+        "bag-wall": 20,
+        "shelf": 6,
     }
     brick = laid.STRAIGHT.volume
     # Ninety bricks of foundation and forty of chimney base, by hand

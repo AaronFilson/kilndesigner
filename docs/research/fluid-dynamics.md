@@ -56,6 +56,15 @@ summary, not read), **Derived**, **NOT FOUND**.
   middle pieces 24 in and the outer ones 13½ in): the ware takes the same 12 % of the fire,
   each square foot of it heated as before; the setting stands a quarter less in the gas's
   way; half as much gas goes round the sides.
+- **More space over the chimney's top changes nothing in the chamber** (§5.6): 60 in in
+  place of 18. The outside air coming down the groundhog's wide flue did not shrink with it,
+  so it is not the open boundary's doing.
+- **The fast-fire kiln, cut from its brick list** (§5.7, cone 10, mouths open): 16 % less air
+  than the 1-D model, gas temperatures within 45 °C, the chimney full with nothing coming
+  down. About 80 kW leaves by the two open mouths, which the 1-D model leaves out; the
+  figure is an upper one, and the heat kept cannot be compared yet, because the case holds
+  the fireboxes' faces as hot as the chamber's. Where the grate rests is not drawn: it
+  moves the heat (18 % of the chamber's) and not the air.
 - **Not settled:** FDS's heat to the brick at cone 10, which moved 17 % with the finer cells
   in the firebox (§4); the gas between the pieces at a small fire (at cone 10 four cells
   across each lane give 18 % where two gave 14 %: §5.4); and FDS itself, which has not been checked here against a measured kiln.
@@ -720,6 +729,192 @@ the first now takes in the open space over the outer files (it reads 242 kg/h, w
 and one in each lane to the lower of its two files ("gas between files N and N+1"); this run
 was cut before that, so the next case of this kiln is the first to have them.
 
+**A second seed** (`stack-850-s2`, `seed=2`, the same case otherwise; run 2026-12-08). It is
+that next case, so it does two things: it sizes the noise on the new design, and it is the
+first run with the planes over and between the files.
+
+| Figure | `stack-850` (seed 1) | `stack-850-s2` (seed 2) |
+|---|---|---|
+| Air let in, kg/h | 409.9 | 410.3 |
+| Burned in the kiln, kW | 289.1 | 290.4 |
+| Heat kept (brick and ware), kW | 147.7 | 148.0 |
+| Heat to the files, left to right, kW | 5.5, 11.9, 12.2, 5.2 | 5.7, 12.1, 11.8, 5.4 |
+| Heat to the rows, front to back, kW | 17.4, 6.2, 4.3, 3.8, 3.2 | 17.2, 6.2, 4.4, 3.9, 3.2 |
+| Gas beside the setting, left / right, kg/h | 35.3 / 33.0 | 30.7 / 32.5 |
+| Gas in the chimney's pieces, foot to top, °C | 873, 845, 800, 713 | 874, 845, 801, 702 |
+| Gas down through the flue's top, kg/h | 50 ± 28 | 62 ± 36 |
+| Pressure at the firebox / the chimney's foot, Pa | −19.3 / −20.2 | −19.2 / −20.1 |
+
+- **The noise carries over to the new design.** The whole kiln's figures repeat to 0.5 %, no
+  file or row moves by more than 0.4 kW, and the gas beside the setting by 5 kg/h. "Under
+  1 kW between two files or rows is noise" holds here as it did before the change.
+- **The chimney's top quarter still does not repeat** (713 against 702 °C, with 50 to 62 kg/h
+  of outside air coming down through the top), while the three pieces under it repeat to
+  1 °C. Plan step A6 (more space over the top) is the test of that.
+- **Where the gas goes at the middle row,** which the old planes could not say for pieces of
+  two heights. Of about 480 kg/h of gas, 387 kg/h goes over the pieces' tops: 123 and 121
+  over the two low outer files and 71 and 72 over the two tall middle ones. 63 kg/h goes
+  beside the setting at the floor (31 and 33). Between the files next to nothing goes at the
+  outer lanes (−0.2 and −1.9 kg/h, each ± 4) and 14 kg/h in the middle lane. So four fifths
+  of the gas passes over the ware and half of it over the low outer files: the space the
+  setting leaves under the vault's haunches is the kiln's main way through.
+
+### 5.6 More space over the chimney's top (plan step A6; Run, 2026-12-09)
+
+`tall-850` is `stack-850` with one thing changed: 60 in of space modelled over the chimney's
+top where the others have 18 (`over=60`, `seed=1`; 375,840 cells, a third more). It is a pair
+with `stack-850` and it has the second seed to read the difference against. The air is held
+in all three (the 1-D model's, blown in), so the air cannot answer; the pressures and the
+chimney's own figures can.
+
+| Figure | `stack-850` (18 in) | `stack-850-s2` (18 in, seed 2) | `tall-850` (60 in) |
+|---|---|---|---|
+| Burned in the kiln, kW | 289.1 | 290.4 | 290.4 |
+| Heat kept (brick and ware), kW | 147.7 | 148.0 | 148.0 |
+| Heat to the files, left to right, kW | 5.5, 11.9, 12.2, 5.2 | 5.7, 12.1, 11.8, 5.4 | 5.6, 12.2, 11.9, 5.2 |
+| Heat to the rows, front to back, kW | 17.4, 6.2, 4.3, 3.8, 3.2 | 17.2, 6.2, 4.4, 3.9, 3.2 | 17.2, 6.3, 4.4, 3.9, 3.1 |
+| Gas over the files, kg/h | not cut | 123, 71, 72, 121 | 123, 69, 70, 123 |
+| Pressure at the firebox / the chimney's foot, Pa | −19.3 / −20.2 | −19.2 / −20.1 | −18.9 / −19.8 |
+| Gas in the chimney's pieces, foot to top, °C | 873, 845, 800, 713 | 874, 845, 801, 702 | 874, 845, 787, 651 |
+| Their swing over the window, °C | 2, 2, 2, 25 | 2, 1, 2, 28 | 3, 2, 24, 81 |
+| Heat to the chimney's faces by piece, kW | 11.2, 13.5, 8.8, 1.6 | 11.3, 13.5, 8.8, 1.2 | 11.2, 13.4, 8.0, −0.5 |
+| Gas down through the flue's top, kg/h | 50 ± 28 | 62 ± 36 | 93 ± 79 |
+| Gas down halfway up, kg/h | 0.4 | 0.0 | 0.3 |
+
+- **The chamber does not feel the space over the top.** Every figure up to the chimney's
+  second piece is inside what two seeds differ by. The 18 in margin was enough for the
+  chamber, the ware and the lower half of the chimney.
+- **The outside air coming down the flue's top is not the boundary's doing.** The plan's test
+  was: if the gusts shrink or go with more space, they were the open boundary's. They did
+  not shrink. With room to form they are larger and less steady (93 ± 79 kg/h against 50 to
+  62), they reach a piece lower (the third piece swings by 24 °C where it held to 2), and the
+  top piece's faces give heat back to the gas (−0.5 kW). So FDS's answer for this chimney,
+  with or without the boundary near, is that outside air falls into its top quarter.
+- **Why this chimney and not every chimney.** The groundhog's flue is 30 by 18 in and its gas
+  rises at about 1.1 m/s at this point of the firing (0.134 kg/s at 700 to 800 °C through
+  540 sq in). The fast-fire kiln's flue is 9 by 9 in and its gas rises at about 5.3 m/s at
+  cone 10; its run (§5.7) has no gas coming down at the top at all, 0.0 kg/h. A wide flue
+  with slow gas is what the cold-inflow papers describe (Sources). No figure here is set
+  against their criterion: its definition was not read.
+- **What it costs the draft:** 0.3 to 0.4 Pa of 20 at the chimney's foot, where the two
+  seeds differ by 0.1 Pa. That is 2 %, small and not clearly more than noise (three runs of
+  the earlier design spread over 0.9 Pa).
+- **What it leaves unread.** A 15 s window does not average the gusts (± 81 °C on the top
+  piece), so the chimney's top half still cannot be read from one run, and now for a reason
+  that is the flow's and not the domain's. §6 item 7's question to the owner stands as it
+  was: whether a real groundhog's wide chimney takes air at its top when it runs open is
+  not something these runs can settle.
+
+The 18 in margin stays the tool's choice: the taller domain costs a third more cells and
+changes nothing below the chimney's top half. `over=60` is for a question about the top.
+
+### 5.7 The fast-fire kiln, cut from its bricks (plan step D1; Run, 2026-12-09)
+
+The second kiln in FDS is Olsen's fast-fire wood kiln, and its case is cut from the brick list
+(`write_laid_case`): each of the 575 laid blocks one obstruction, on cells of 1½ by 1½ by
+1¼ in (212,562 cells). The state is the 1-D model's settled one at the rating: the ware at
+1285 °C, 53.6 kg/h of dry wood let off under the two grates, air ratio 0.9 on the 284.1 kg/h
+the 1-D chimney draws. Both mouths are open their whole width and height (337½ sq in
+together) and FDS finds the air. No ware stands on the shelves (none is sized: the ledger).
+Fifteen seconds were run, 6½ of the 1-D model's gas-change times, and the second half read.
+
+Three runs. `ff-1285` was the first. Where the pull-out grate rests in its firebox is not
+drawn (Fig. 5-39, p.140, draws it outside the mouth with an arrow in), and the first case had
+put it against the closed end without saying so. The tool now takes it as a named choice,
+`grate=closed|mouth`, and the pair `ff-closed` and `ff-mouth` differ in that alone. They also
+read the fireboxes' faces apart from the chamber's, which `ff-1285` did not. `ff-closed`
+repeats `ff-1285` figure for figure (same seed; the added readings change nothing in the
+flow), so the table has the pair. The ± figures are each reading's swing over the window;
+no second seed has been run on this kiln.
+
+| Figure | 1-D | `ff-closed` | `ff-mouth` |
+|---|---|---|---|
+| Air drawn, kg/h | 284.1 | 238.9 | 236.8 |
+| Gas in the chamber, °C | 1367 | 1385 | 1370 |
+| Gas under the arch / under the first shelves, °C | | 1444 / 1378 | 1414 / 1346 |
+| Gas at the exit, °C | 1367 | 1351 | 1322 |
+| Gas in the chimney's pieces, foot to top, °C | 1291, 1144, 1006, 892 | 1247, 1108, 991, 896 | 1224, 1093, 980, 888 |
+| Gas in the fireboxes, front / back, °C | | 554 / 563 | 876 / 890 |
+| Burned in the fireboxes, kW | | 110.5 | 154.5 |
+| Burned in the kiln, kW (the fuel's whole heat is 270.5) | | 203.5 | 206.0 |
+| Burned outside the kiln, kW | | 34.8 | 33.3 |
+| Gas heat up the inlet flues, left + right, kW | | 69.6 + 67.4 | 80.1 + 78.9 |
+| Heat to the chamber's faces, kW | | 62.4 | 52.3 |
+| Heat to the shelves, front / back, kW | | 5.2 / 2.4 | 4.0 / 1.4 |
+| Heat to the fireboxes' faces, kW | | −94.0 | −77.2 |
+| Kept: the three rows above, kW | 70.8 | −24.0 | −19.5 |
+| Heat to the chimney's faces, kW | 69.7 | 62.7 | 59.7 |
+| Gas heat out of the chimney's top, kW | | 83.7 | 82.5 |
+| Out of the two mouths, by the whole kiln's balance, kW | left out | 81 | 83 |
+| Pressure at the chamber's middle / the chimney's foot, Pa | lift 40.6 | +1.2 / −30.5 | +0.1 / −27.6 |
+| Gas up the inlet flues, left / right, kg/h | | 152 ± 5 / 147 ± 6 | 152 ± 6 / 146 ± 5 |
+| Gas down through the chimney's top, kg/h | | 0.0 | 0.0 |
+
+The pressure solver stopped at its cap on 4 and 2 of 55 printed steps; the worst velocity
+error is 0.02 m/s where the gas moves at 5 m/s.
+
+- **Air: 16 % less than the 1-D model's**, in both runs (238.9 and 236.8 against 284.1 kg/h).
+  The groundhog with its setting cut as pieces drew 13 % less (§5.4). Two kilns, two shapes
+  of path, the same direction and nearly the same size. The grate's place does not move it.
+- **The fire is richer than it was set.** The fuel is the 1-D model's for air ratio 0.9; on
+  FDS's air the ratio is 0.76. Three quarters of the fuel's heat burns inside the kiln
+  (203.5 kW of 270.5), no oxygen reaches the exit, about 34 kW burns outside where the
+  spare fuel meets air, and 32 kW never burns in the model. The Anderson Ranch log has
+  "large flames at the chimney" at the top of its firing (Table 5-2, p.142): the same thing
+  in kind, on another size of the kiln.
+- **Gas temperatures agree** within 45 °C in the chimney and 18 °C in the chamber with the
+  grate at the closed end; with it by the mouth the kiln is 15 to 30 °C cooler throughout.
+- **The chimney is full and running up.** Nothing comes down at its top or halfway
+  (0.0 kg/h), against the groundhog's wide flue (§5.6). Its faces take 60 to 63 kW where the
+  1-D model has 69.7.
+- **The chamber's middle is at the room's pressure** to about 1 Pa, with no damper cut. So
+  the upper half of the chamber is above the room's pressure and a hole high in the door
+  blows out. The log's "reducing flames coming out of the door blowhole" (p.142) was with
+  the damper a quarter open, which pushes harder; this agrees in kind and no more. The
+  exit flue and the turn into the chimney take most of the draft: the chimney's foot is 28
+  to 31 Pa under the room (in the 1-D model those two places take 21.9 of its 40.6 Pa
+  lift).
+- **The two fireboxes share the work** within 4 %: the front one's flue (the left) carries
+  152 kg/h and the back one's 146 to 147 in both runs. The front shelves take two to three
+  times the back ones' heat in both. With no second seed neither is sized against noise.
+- **Each mouth works both ways.** Cold air comes in along the firebox's floor and hot gas
+  leaves under the mouth's lintel (the pictures, `scratch/fds/ff-closed/` and `ff-mouth/`).
+  With the grate at the closed end the fire sits there, under the inlet flue, and the rest
+  of the firebox is full of the incoming air (554 to 563 °C on average). With the grate by
+  the mouth 44 kW more burns in the firebox, it is 320 °C hotter, and the air at each
+  mouth swings four times as much (± 50 to 60 kg/h against ± 13).
+- **About 80 kW leaves by the two mouths**, as radiation and as that hot gas: 81 and 83 kW,
+  found from the whole kiln's balance (what burns inside, less what every face and the
+  chimney's top take). A black opening of the mouths' area at the ware's 1285 °C radiates
+  72.8 kW, so the figure is of the size radiation alone allows; the two parts are not read
+  apart (a reading on each mouth's own plane would do it). It is 30 % of the fuel's heat
+  and the 1-D model leaves it out (`fast_fire_heat.py`; §6 item 8).
+- **"Kept" cannot be set beside the 1-D model's 70.8 kW, and the reason is the case's, not
+  the kiln's.** Every face that looks into a firebox is held at the ware's 1285 °C, right up
+  to the open mouth. Held there they give 94 kW (grate at the closed end) or 77 kW (by the
+  mouth) to the cold air and out of the mouths, which is what feeds the 80 kW. A real
+  firebox's faces near an open mouth sit cooler, give less, and less leaves. So 80 kW is
+  the upper side of the mouths' loss, and the chamber's own figure (its faces and shelves
+  take 70.0 or 57.6 kW) stands on a firebox that is warmer than a real one.
+- **The grate's place matters to the heat and not to the air.** By the mouth, the chamber's
+  faces and shelves take 18 % less (57.6 against 70.0 kW) and the chamber is 15 to 30 °C
+  cooler. Most of that is the held faces again: the hotter firebox draws 17 kW less from
+  them. It is recorded as a question for the owner (the ledger, "For the owner", 8), with
+  how much of each mouth stays open while firing (9).
+- **Sums of the gas's heat between one space and the next do not close, by radiation's
+  share.** The chimney's faces and top take 6.2 kW more than the gas carries in through the
+  exit, in both runs; the chamber has 17 to 20 kW that neither its faces nor its leaving gas
+  show (those 6, and 11 to 14 more). Radiation through the exit flue and down the inlet
+  flues is of that size (a
+  black opening's bound is 11 kW at the exit and 26 kW at the inlet flues), and the
+  readings of gas heat do not carry it. Balance a space only with its openings' radiation
+  counted, or balance the whole kiln.
+
+What it points to, in order: the fireboxes' faces at their own temperature, which is plan
+stage C's conducting walls (until then no fast-fire run can check the heat kept); a
+reading on each mouth's plane; a second seed; then an inlet hold and a damper for this
+kiln, so that a state of the logged firing can be cut (plan step D2).
+
 ## 6. Open
 
 1. **Grid.** A run with the cells halved across and up round the inlets, the exits and the
@@ -743,8 +938,10 @@ was cut before that, so the next case of this kiln is the first to have them.
    the engine keeps the handbook's fittings and the report says nothing of FDS. With the
    setting cut as pieces the gap is smaller: FDS's draw is the path's losses 1.3 times the
    handbook's and the firing 13.2 hours (§5.4).
-5. **Other kilns.** `fds.py` writes a groundhog only. The Kähler kiln's floor flues and its
-   narrow chimney are the next case.
+5. **Other kilns.** `fds.py` writes a groundhog and, from its brick list, the fast-fire kiln
+   (§5.7). The fast-fire case has no inlet hold or damper yet and holds its fireboxes' faces
+   at the ware's temperature, which is wrong near an open mouth: its heat kept waits on
+   conducting walls. The Kähler kiln's floor flues and its narrow chimney are the next case.
 6. **The early points' inlet face.** `held-150` and `held-500` had the cold face too; it is
    worth under 3 kW there and they were not rerun.
 7. **Outside air in the flue: FDS's, or the kiln's?** (§5.2.) The owner's answer on how a
@@ -758,9 +955,16 @@ was cut before that, so the next case of this kiln is the first to have them.
    held back early by bricks alone with nothing on the chimney, and if so did its chimney
    stay hot? If the answer is that the chimney was always dampered or covered when the
    inlets were bricked, the 1-D model is right as it stands and the report should say the
-   two go together.
+   two go together. *2026-12-09:* with 60 in of space over the top in place of 18 the air
+   coming down did not shrink (§5.6), so it is not the open boundary's doing, and the
+   question stands.
 8. **Radiation out of the inlets.** The 1-D model leaves it out. FDS's open runs have it;
-   a sourced rule for an opening in a thick wall would let the 1-D model take it too.
+   a sourced rule for an opening in a thick wall would let the 1-D model take it too. On
+   the fast-fire kiln, whose two mouths are 337½ sq in, FDS has about 80 kW leaving by them
+   at cone 10 (radiation and hot gas together, 30 % of the fuel's heat), an upper figure
+   because the case holds the firebox's faces too hot (§5.7). It is the largest thing the
+   1-D model of that kiln leaves out. **For the owner:** how much of each mouth is open
+   while the kiln is fired (the ledger, "For the owner", 9).
 9. **Fuel that burns past the exits.** At the top of a reducing firing FDS has 7 % of the
    fuel's heat burning in the chimney. The 1-D model needs a sourced figure for how much
    burns before the exits at a given gas-change time, or it should say that its heat kept

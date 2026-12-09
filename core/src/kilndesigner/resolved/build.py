@@ -23,6 +23,10 @@ from kilndesigner.resolved import (
     box_gas_report,
     drawing,
     elements,
+    fast_fire,
+    fast_fire_drawing,
+    fast_fire_heat,
+    fast_fire_report,
     gas_path,
     groundhog,
     groundhog_drawing,
@@ -41,6 +45,8 @@ from kilndesigner.resolved import (
 from kilndesigner.resolved import report as round_report
 from kilndesigner.resolved.box_gas import BoxGasKiln
 from kilndesigner.resolved.box_gas_report import BoxReport
+from kilndesigner.resolved.fast_fire import FastFireKiln
+from kilndesigner.resolved.fast_fire_report import FastFireReport
 from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.groundhog import GroundhogKiln
 from kilndesigner.resolved.groundhog_report import HogReport
@@ -51,7 +57,7 @@ from kilndesigner.resolved.updraft_box import UpdraftBoxKiln
 from kilndesigner.resolved.updraft_car import UpdraftCarKiln
 from kilndesigner.resolved.updraft_report import UpdraftReport
 
-type AnyReport = Report | BoxReport | UpdraftReport | HogReport
+type AnyReport = Report | BoxReport | UpdraftReport | HogReport | FastFireReport
 
 
 @dataclass(frozen=True)
@@ -131,6 +137,18 @@ KINDS: dict[str, Kind] = {
         groundhog_heat.fire,
         # Its fire is what its chimney draws, so the path's losses take all the lift there is
         draft=lambda kiln, chamber: groundhog_heat.gas_path(kiln, chamber).left_over,
+    ),
+    "fast-fire": Kind(
+        FastFireKiln,
+        fast_fire.FastFireGeometry.of,
+        fast_fire.build,
+        fast_fire_report.report,
+        fast_fire_drawing.draw,
+        fast_fire_report.heat_chart,
+        fast_fire_heat.steady_loss,
+        fast_fire_heat.fire,
+        # As the groundhog's: its fire is what its chimney draws
+        draft=lambda kiln, chamber: fast_fire_heat.gas_path(kiln, chamber).left_over,
     ),
 }
 

@@ -1,7 +1,7 @@
 # Olsen's fast-fire wood kiln, laid brick by brick (Olsen, The Kiln Book, 4th ed., pp.139-141).
-# The ledger is docs/modeling/olsen-fast-fire-figures.md. Started 2026-12-08: the masonry
-# only. This folder holds kilns whose kind is not yet in build.KINDS (no heat, report or
-# sheet); core/tests/resolved/test_fast_fire.py loads this file.
+# The ledger is docs/modeling/olsen-fast-fire-figures.md. Laid from 2026-12-08: the masonry,
+# the door, the bag walls and their shelves, the chimney's liners; not yet the ware or the
+# frame.
 schema: 3
 kind: fast-fire
 name: Olsen's fast-fire wood kiln
@@ -97,7 +97,10 @@ door:
     value: ifb-k23
     choice: "Not printed. The walls' brick."
 bag_wall:
-  rows: {value: 2, source: p-141}  # "Two rows high is sufficient for the bagwall"
+  # Fig. 5-35 draws three rows, a layer of shelves on each. p.141: "Two rows high is
+  # sufficient for the bagwall", and Fig. 5-44 puts a "NORMAL POST" on the second shelf: with
+  # two rows the third layer stands on posts, which nothing sizes.
+  rows: {value: 3, source: fig-5-35}
   material:
     value: firebrick-medium-duty-smithfield
     choice: "Fig. 5-44 prints ROWLOCK BRICK 4½\" SOLID and no material. It stands in the fire
@@ -175,8 +178,8 @@ load:
       walls' top, 40 in, which is 13.9 cu ft (p.140: 'a 12 to 16cu.ft kiln')."
   shelves:
     value: 123 lb
-    choice: "Six shelves at 20.5 lb: three layers of two, as Figs. 5-35 and 5-36 draw. The
-      first two layers are the ones laid on the bag walls."
+    choice: "Six shelves at 20.5 lb: three layers of two, as Figs. 5-35 and 5-36 draw, the
+      ones laid on the bag walls' three rows."
   material:
     value: firebrick-medium-duty-smithfield
     choice: "No specific heat is held for ware or for a mullite shelf. VDI's fireclay curve,

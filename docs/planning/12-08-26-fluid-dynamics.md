@@ -30,6 +30,12 @@ cannot be read. A case now also has "gas over file N" (from that file's own top)
 files N and N+1" (to the lower of the two). `stack-850` was cut before the fix and has only the old
 two; the next case of this kiln has both.
 
+*The second seed, run 2026-12-08 (`stack-850-s2`):* the noise does carry over. Air 410.3 against
+409.9 kg/h, heat kept 148.0 against 147.7 kW, no file or row moved more than 0.4 kW; the chimney's
+top piece moved 11 °C (713 to 702) with the three under it within 1 °C, so A6 stands as written.
+The new planes say four fifths of the gas passes over the pieces' tops, half of it over the low
+outer files (`fluid-dynamics.md` §5.5).
+
 ## Stage A: make the present runs trustworthy
 
 **A1. Read the two symmetry tests.** *Done 2026-12-08: passed.* Heat to the four files of ware, left
@@ -183,7 +189,16 @@ solver's doing. A6 is still its first suspect.
 - Pass: wall time falls (today ranks 0 to 2 wait 16 to 22 % of the run) and results are unchanged
   within the seed spread. Fail: revert.
 
-**A6. The domain's reach.**
+**A6. The domain's reach.** *Top done 2026-12-09: passed for the chamber; the gusts are not the
+boundary's.* `tall-850` is `stack-850` with 60 in over the chimney's top in place of 18 (the same
+cells, a third more of them; `fds.py case ... over=60`), read against `stack-850` and its second
+seed (`fluid-dynamics.md` §5.6). Everything up to the chimney's second piece stayed inside the two
+seeds' spread: the 18 in margin was enough for the chamber and it stays the default (the taller
+domain is not cheap). The air coming down at the flue's top did not shrink with more space, it grew
+(93 ± 79 kg/h against 50 and 62) and reaches a piece lower, so it is FDS's answer for a 30 by 18 in
+flue with gas at about 1.1 m/s, and record §6 item 7 keeps its answer and its question to the
+owner. The fast-fire kiln's 9 in flue at 5.3 m/s has none. Not done: the front and the sides
+(nothing in the record points at them), and the coarser mesh above (the same cells were used).
 - Change: raise the domain's top to 1 to 2 m over the chimney with a coarser mesh (2:1 to 4:1)
   above; move the front out; make the sides solid or move them out. One change per run: top first.
 - Cost: about 1.5 h each, 2 to 3 runs (`flue-850` and `brick-500`, where the flue took outside air).
@@ -284,6 +299,26 @@ cut at a state of the 1-D firing. Cost: tool work, then 1 to 2 h a state. The op
 *2026-12-08:* the kiln is laid through its door, bag walls, first shelves and chimney (574 parts),
 and its heat model is written (`resolved/fast_fire_heat.py`). What is left for D1 is the tool
 work: `fds.py case` cuts a groundhog only.
+*Later the same day:* the tool work is done. `fds.py case examples/resolved/olsen-fast-fire.yaml
+<name>` cuts the case from the brick list (`write_laid_case`): each of the 575 blocks one
+obstruction on cells of 1½ by 1½ by 1¼ in, the arch in steps from its bricks' outlines, the
+liners a cell thick, three meshes to a foot over the kiln and a fourth round the chimney above
+(212,562 cells). As cut, every opening has the kiln's own area (mouths 337½ sq in, inlet flues
+121½, exit flue 67½, flue 81) but one: the space under the first shelves is 67½ sq in where
+the kiln's is 85½, the bag walls and the shelf each rounding to the grid. The mouths are open
+and FDS finds the air; no inlet hold or damper is cut yet. The Anderson Ranch question does
+not arise for this case: it is the book's sea-level kiln as printed.
+*Run 2026-12-09* (`ff-1285`, then the pair `ff-closed` and `ff-mouth`; record §5.7): cone 10,
+air ratio 0.9, mouths open. FDS draws 16 % less air than the 1-D model (239 against 284 kg/h),
+its gas is within 45 °C from the chamber to the chimney's top, and nothing comes down the
+flue. **Passed as a case that runs and reads; not yet a check of the heat kept.** The case
+holds the fireboxes' faces at the ware's temperature up to the open mouths, where they give
+77 to 94 kW away, and about 80 kW leaves by the mouths (the 1-D model leaves that out). Until
+the fireboxes' faces find their own temperature (stage C, conducting walls) "kept" is not
+comparable. Found on the way: where the grate rests in its firebox is not drawn; the tool
+takes it as `grate=closed|mouth`, and it moves the chamber's heat by 18 % and the air by 1 %.
+Next for this kiln, in order: a reading on each mouth's plane (radiation apart from hot gas),
+a second seed, an inlet hold and a damper (for D2's states).
 
 **D2. The two firing logs.** Anderson Ranch (book p.142, about 10 h to cone 10 everywhere, 8600 ft,
 damper by quarters, second firebox at 760 °C) and the p.309 log (4 h 45 min, damper by temperature,
@@ -305,7 +340,9 @@ The quarter cord has no species or weight: a range, not a number.
 of a quarter cord (2,000 to 3,000 lb a cord). It does not contradict "less than"; the print gives
 no lower figure, so the check is one-sided. Flat out the model reaches cone 10 in 1.45 h, against
 the book's fastest, 1 h 55 min at 6000 ft (p.309): three quarters of it, on the side that what the
-model leaves out would put it.
+model leaves out would put it. (Later the same day the bag walls' third row was laid, as Fig. 5-35
+draws: with it the figures are 193 lb, 1.53 h and four fifths, and the logged firing takes 27 to
+65 % of the chimney's air. The ledger has the current ones.)
 
 **D4. "All hard bricks … 12 to 14 hours" for 40 ft³ (p.143).** Tests the 1-D model's wall heat
 storage, not FDS.

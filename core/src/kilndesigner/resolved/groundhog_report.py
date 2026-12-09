@@ -28,17 +28,21 @@ from kilndesigner.resolved.report import (
     chart,
     cone_check,
     fahrenheit,
-    firing_dict,
     within_check,
 )
 from kilndesigner.resolved.stoked import OPEN_STEP, STEP_SECONDS, Stoke, StokedFiring, opening
+from kilndesigner.resolved.stoked_report import (
+    AIR_RATIOS,
+    brick_limit,
+    fire_lines,
+    fired_text,
+    path_dict,
+    path_lines,
+    stoked_dict,
+)
 from kilndesigner.units import parse_quantity, si
 
 FT = 0.3048
-# The air ratios the fire at the rating is shown at: hard reduction, reducing, neutral, clear
-AIR_RATIOS = (0.8, 0.9, 1.0, 1.2)
-IN_WC = 249.0889  # Pa
-CORD = 3.6245563638  # m³: 128 cu ft of stacked wood
 # Olsen pp.111-112, Fig. 4-85, "Basic groundhog dimensions" (kiln-reference.md, Groundhog kilns)
 HEIGHT = (29.0, 48.0)  # in, the chamber's
 WIDTH = (5.0, 10.0)  # ft: the drawing's 5 to 10; the text says 7 to 10
@@ -56,22 +60,11 @@ FLUES_EQUAL = 0.25
 # A half-circle of voussoirs stands on itself down to a ring 0.1075 of its centre line's
 # radius thick, and no thinner (Couplet and Heyman; engine-v2-negative-cases.md §1)
 LEAST_RING = 0.1075
-# A cord of air-dried wood, by species: 2,000 to 4,200 lb (wood-fuel.md §1, USU Table 1)
-CORD_LB = (2000.0, 4200.0)
 
 
 def _climb(kiln: GroundhogKiln) -> str:
     """The design's rate of climb, as a potter says it."""
     return f"{groundhog_heat.pace(kiln) * 3600:g} °C an hour"
-
-
-def _fired(air_ratio: float) -> str:
-    """What potters call a fire at an air ratio."""
-    if air_ratio < 0.85:
-        return "hard reduction"
-    if air_ratio < 0.99:
-        return "reducing"
-    return "neutral" if air_ratio < 1.05 else "clear"
 
 
 @dataclass(frozen=True)
@@ -116,53 +109,16 @@ class HogReport:
                 "parts_W": {k: v.heat_flow for k, v in self.loss.parts.items()},
                 "outside_face_K": {k: v.surface for k, v in self.loss.parts.items()},
             },
-            "path": _path_dict(self.path),
-            "by_air_ratio": [_path_dict(p, legs=False) for p in self.airs],
-            "firing": _firing_dict(self.firing),
-            "firing_empty": _firing_dict(self.empty),
-            "firing_paced": _firing_dict(self.paced),
-            "firing_open": _firing_dict(self.opened),
+            "path": path_dict(self.path),
+            "by_air_ratio": [path_dict(p, legs=False) for p in self.airs],
+            "firing": stoked_dict(self.firing),
+            "firing_empty": stoked_dict(self.empty),
+            "firing_paced": stoked_dict(self.paced),
+            "firing_open": stoked_dict(self.opened),
             "choices": [
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
-
-    def _fire_lines(self) -> list[str]:
-        p, loss = self.path, self.loss
-        water = 1 / (1 - self.kiln.fire.moisture.number())
-        rows = [
-            f"| {a.air_ratio:g}, {_fired(a.air_ratio)} | {a.air * 3600:.0f} kg/h | "
-            f"{a.fuel * 3600 * water / LB:.0f} lb/h | {a.heat / 1000:.0f} kW | "
-            f"{fahrenheit(a.gas_temperature):.0f} °F | {a.kept / 1000:.0f} kW | "
-            f"{(a.kept - loss.total) / 1000:+.0f} kW |"
-            for a in self.airs
-        ]
-        best = max(self.airs, key=lambda a: a.kept)
-        return [
-            f"## The fire at {fahrenheit(p.chamber):.0f} °F",
-            "",
-            "The chimney sets the most air the kiln can have; the stoker sets the wood, and so "
-            "the air ratio. Each row is the kiln held at its rated temperature with the chimney "
-            "warmed through and nothing held back, the wood stoked to keep that air ratio. "
-            "Wood is as stoked, with its water. The last column is what the fire leaves in the "
-            f"kiln over the {loss.total / 1000:.0f} kW the shell loses: what is left to heat "
-            "ware and brick.",
-            "",
-            "| Air ratio | Air drawn | Wood | Fire | Gas over the ware | Kept | Over the loss |",
-            "|---|---|---|---|---|---|---|",
-            *rows,
-            "",
-            f"- The kiln does best near a neutral fire: {best.kept / 1000:.0f} kW kept at an "
-            f"air ratio of {best.air_ratio:g}. Reducing, the air is short and unburnt gas "
-            "leaves with its heat; with spare air, the spare leaves hot.",
-            f"- The design reduces at {p.air_ratio:g} here: it burns "
-            f"{p.fuel * 3600 * water / LB:.0f} lb of wood an hour and keeps "
-            f"{p.kept / p.heat:.0%} of its heat.",
-            "- The air ratio is how the kiln is fired, not a limit of the kiln: a stoker who "
-            "lets the fire run lean loses heat to the spare air, and closes the inlets or "
-            "stokes harder.",
-            "",
-        ]
 
     def _setting_lines(self) -> list[str]:
         """How the ware stands in the gas's way: pieces apart, not a block."""
@@ -193,36 +149,8 @@ class HogReport:
         ]
 
     def _path_lines(self) -> list[str]:
-        p = self.path
-        rows = [
-            f"| {leg.name} | "
-            + (f"{leg.area / IN**2:.0f} in² | {leg.velocity:.2f} m/s" if leg.area else "| ")
-            + f" | {leg.buoyancy:+.1f} | {leg.loss:.2f} |"
-            for leg in p.legs
-        ]
         return [
-            f"## The gas's path at {fahrenheit(p.chamber):.0f} °F",
-            "",
-            f"Fired at an air ratio of {p.air_ratio:g}, the chimney draws {p.air * 3600:.0f} kg "
-            f"of air an hour, which burns {p.fuel * 3600:.1f} kg of oven-dry wood and makes "
-            f"{p.gas * 3600:.0f} kg of products. Lift and loss are in pascals (249 Pa is "
-            "1 in w.c.).",
-            "",
-            "| Piece of the path | Flow area | Velocity | Lift | Loss |",
-            "|---|---|---|---|---|",
-            *rows,
-            "",
-            f"- **The lift**, {p.lift:.1f} Pa ({p.lift / IN_WC:.3f} in w.c.), is all taken up "
-            "by the path's losses at this flow: that is what sets the flow.",
-            f"- **The gas** is {fahrenheit(p.gas_temperature):.0f} °F in the chamber, "
-            f"{(p.gas_temperature - p.chamber) * 1.8:.0f} °F above the ware it heats. It "
-            f"enters the chimney at that, averages {fahrenheit(p.stack):.0f} °F on the way up "
-            f"and leaves the top at {fahrenheit(p.top):.0f} °F.",
-            f"- **Time over the ware floor:** {p.residence:.1f} s, the chamber taken empty.",
-            f"- **Flame:** {fahrenheit(p.flame_temperature):.0f} °F at its hottest (adiabatic).",
-            f"- **Heat to the ware and brick:** the gas moves at {p.clearance_velocity:.2f} m/s "
-            f"past the setting and gives {p.convection:.1f} W/(m²·K) by convection; its own "
-            f"radiation (emissivity {p.gas_emissivity:.2f}) gives {p.radiation:.0f}.",
+            *path_lines(self.path, "Time over the ware floor"),
             *self._setting_lines(),
             "",
             "Left out: the fire's own resistance on the firebox floor and the wood in the "
@@ -386,12 +314,12 @@ class HogReport:
             f"sides, to {self.geometry.bank_height / IN:g} in over the vault's foot, is left "
             "out of the heat, so the loss is an upper bound.",
             "",
-            *self._fire_lines(),
+            *fire_lines(self.path, self.airs, loss, water),
             *self._path_lines(),
             *self._chimney_lines(),
             "## Fired from cold",
             "",
-            *(_fired_text(f, water) for f in (self.paced, self.opened, self.firing, self.empty)),
+            *(fired_text(f, water) for f in (self.paced, self.opened, self.firing, self.empty)),
             "",
             "Flat out is a measure of what the chimney can do, not a firing: nothing is held "
             "back and the wood keeps pace with the air from the first minute. The ware and the "
@@ -403,70 +331,6 @@ class HogReport:
             "",
         ]
         return "\n".join(lines)
-
-
-def _fired_text(firing: StokedFiring, water: float) -> str:
-    """One firing in a line: how it was fired, how long it took, and the wood it burned."""
-    what = f"with {firing.load_mass / LB:.0f} lb of ware" if firing.load_mass else "empty"
-    how = (
-        "Flat out"
-        if firing.pace is None
-        else f"Held to {firing.pace * 3600:.0f} °C an hour where it can do better"
-        + (
-            ", by the wood alone with everything open until the fire reduces"
-            if firing.opened
-            else ", the air held to the fire's need"
-        )
-    )
-    if not firing.reached:
-        return (
-            f"- {how}, {what}: does not reach {fahrenheit(firing.target):.0f} °F in "
-            f"{firing.points[-1].time / 3600:.0f} h."
-        )
-    burned = firing.fuel_burned * water / LB
-    return (
-        f"- {how}, {what}: {fahrenheit(firing.target):.0f} °F in "
-        f"{(firing.time_to_target or 0) / 3600:.1f} h, the last 100 °C at "
-        f"{firing.final_rate:.0f} °C an hour, on {burned:,.0f} lb of wood as stoked "
-        f"({burned / CORD_LB[1]:.2f} to {burned / CORD_LB[0]:.2f} of a cord by the wood's "
-        f"weight to the cord, wood-fuel.md §1); the fire at its hardest "
-        f"{firing.power / 1000:.0f} kW."
-    )
-
-
-def _firing_dict(firing: StokedFiring) -> dict[str, Any]:
-    return {
-        **firing_dict(firing),
-        "pace_K_per_h": None if firing.pace is None else firing.pace * 3600,
-        "dry_fuel_kg": firing.fuel_burned,
-        "first_lift_Pa": firing.stokes[0].lift,
-        "last_lift_Pa": firing.stokes[-1].lift,
-        "largest_air_share": max(s.share for s in firing.stokes),
-    }
-
-
-def _path_dict(path: HogPath, legs: bool = True) -> dict[str, Any]:
-    out: dict[str, Any] = {
-        "chamber_K": path.chamber,
-        "gas_K": path.gas_temperature,
-        "chimney_mean_K": path.stack,
-        "chimney_top_K": path.top,
-        "air_ratio": path.air_ratio,
-        "fuel_kg_per_s": path.fuel,
-        "air_kg_per_s": path.air,
-        "heat_W": path.heat,
-        "kept_W": path.kept,
-        "lift_Pa": path.lift,
-        "residence_s": path.residence,
-        "flame_K": path.flame_temperature,
-        "clearance_velocity_m_per_s": path.clearance_velocity,
-        "convection_W_per_m2K": path.convection,
-        "gas_emissivity": path.gas_emissivity,
-        "gas_radiation_W_per_m2K": path.radiation,
-    }
-    if legs:
-        out["legs"] = [asdict(leg) for leg in path.legs]
-    return out
 
 
 def type_rules(g: HogGeometry) -> list[Check]:
@@ -595,36 +459,12 @@ def vault_rule(g: HogGeometry) -> Check:
 
 def _brick_limits(kiln: GroundhogKiln, rating: float) -> list[Check]:
     """Each brick at a hot face against the chamber's temperature."""
-    out: list[Check] = []
     faces = (
         ("vault and walls", kiln.chamber.material),
         ("end walls", kiln.ends.material),
         ("floors", kiln.floor.material),
     )
-    for part, value in faces:
-        limit = library.material(value.text()).max_service_temperature
-        if limit is None:
-            out.append(
-                Check(
-                    f"Brick limit, {part}",
-                    f"at {fahrenheit(rating):.0f} °F",
-                    f"{value.text()}: no rated limit",
-                    "note",
-                    "No maker or standard rates this material for kiln heat.",
-                )
-            )
-            continue
-        limit_k = si(limit, "K")
-        out.append(
-            Check(
-                f"Brick limit, {part}",
-                f"at {fahrenheit(rating):.0f} °F",
-                f"{value.text()} to {fahrenheit(limit_k):.0f} °F",
-                "agrees" if limit_k >= rating - 1e-6 else "differs",
-                "The hot face is at the chamber's temperature.",
-            )
-        )
-    return out
+    return [brick_limit(part, value.text(), rating) for part, value in faces]
 
 
 def _weight(solid: HogSolid, stone: bool) -> float:

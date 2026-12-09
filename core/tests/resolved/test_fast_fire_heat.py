@@ -19,7 +19,7 @@ from kilndesigner.units import si
 from kilndesigner.v2.heat import draft
 
 ROOT = Path(__file__).resolve().parents[3]
-DESIGN = ROOT / "examples" / "resolved" / "started" / "olsen-fast-fire.yaml"
+DESIGN = ROOT / "examples" / "resolved" / "olsen-fast-fire.yaml"
 LB = 0.45359237
 SQ_IN = IN**2
 
@@ -91,8 +91,8 @@ def test_what_stands_in_the_gas_takes_its_heat_as_the_load_does(kiln: FastFireKi
     brick = 2086.0  # kg/m³, the Smithfield brick's
     # The wall between the fireboxes: 36 by 4½ by 12½ in
     assert middle.mass == pytest.approx(36 * 4.5 * 12.5 * IN**3 * brick, rel=1e-3)
-    # The bag walls: a row 31½ in long and one 25 in long at each side, 2½ by 4½ in
-    assert bag.mass == pytest.approx(2 * (31.5 + 25) * 2.5 * 4.5 * IN**3 * brick, rel=1e-3)
+    # The bag walls: a row 31½ in long and two 25 in long at each side, 2½ by 4½ in
+    assert bag.mass == pytest.approx(2 * (31.5 + 2 * 25) * 2.5 * 4.5 * IN**3 * brick, rel=1e-3)
     # The floor within the walls, less the two flues, at a 12 by 24 by 1 in shelf's 20.5 lb
     assert floor.mass == pytest.approx((36 * 31.5 - 2 * 4.5 * 13.5) / 288 * 20.5 * LB)
     assert heat.shelf_weight(kiln) == pytest.approx(20.5 * LB)
@@ -200,15 +200,15 @@ def test_flat_out_it_beats_the_books_fastest_firing(kiln: FastFireKiln) -> None:
     # level, with the ground, the mouths' glow and the stoking by turns left out: sooner
     flat = heat.fire(kiln)
     assert flat.time_to_target is not None
-    assert flat.time_to_target / 3600 == pytest.approx(1.45, abs=0.03)
+    assert flat.time_to_target / 3600 == pytest.approx(1.53, abs=0.03)
     fastest = si(kiln.printed.fastest.quantity("[time]"), "s")
-    assert flat.time_to_target / fastest == pytest.approx(0.76, abs=0.02)
-    assert flat.fuel_burned == pytest.approx(75, abs=2)
+    assert flat.time_to_target / fastest == pytest.approx(0.80, abs=0.02)
+    assert flat.fuel_burned == pytest.approx(79, abs=2)
     assert all(s.hold == 0.0 and s.share > 0.99 for s in flat.stokes)
     assert not flat.followed
     empty = heat.fire(kiln, loaded=False)
     assert empty.time_to_target is not None
-    assert empty.time_to_target / 3600 == pytest.approx(1.0, abs=0.03)
+    assert empty.time_to_target / 3600 == pytest.approx(1.08, abs=0.03)
 
 
 @pytest.mark.slow
@@ -218,15 +218,15 @@ def test_held_to_the_books_three_and_a_half_hours(kiln: FastFireKiln) -> None:
     assert paced.time_to_target is not None
     capable = si(kiln.printed.capable.quantity("[time]"), "s")
     assert paced.time_to_target / capable == pytest.approx(1.0, abs=0.01)
-    # 74 kg of oven-dry wood: 186 lb as stoked at 12 % water. A cord of firewood is 2,000 to
+    # 77 kg of oven-dry wood: 193 lb as stoked at 12 % water. A cord of firewood is 2,000 to
     # 3,000 lb (combustion-and-masonry.md, [S49]): under four tenths of a quarter cord
-    assert paced.fuel_burned == pytest.approx(74, abs=2)
+    assert paced.fuel_burned == pytest.approx(77, abs=2)
     stoked_lb = paced.fuel_burned / (1 - 0.12) / LB
-    assert stoked_lb == pytest.approx(186, abs=5)
+    assert stoked_lb == pytest.approx(193, abs=5)
     assert stoked_lb / (2000 / 4) < 0.4
-    # The fire takes a quarter of the chimney's air at 500 °C and nearly all at the end
-    assert paced.at(773.15).share == pytest.approx(0.27, abs=0.02)
-    assert paced.stokes[-1].share == pytest.approx(0.97, abs=0.02)
+    # The fire takes a quarter of the chimney's air at 500 °C and all of it at the end
+    assert paced.at(773.15).share == pytest.approx(0.28, abs=0.02)
+    assert paced.stokes[-1].share == pytest.approx(1.0, abs=0.02)
 
 
 @pytest.mark.slow
@@ -254,9 +254,9 @@ def test_the_books_logged_firing_is_well_within_the_kiln(
         assert step.chamber == pytest.approx(wanted, abs=1.0)
         assert 0.2 < step.share < 0.7
         assert step.hold > 20
-    assert logged.fuel_burned == pytest.approx(93, abs=2)
+    assert logged.fuel_burned == pytest.approx(96, abs=2)
     # "Start with ¾-closed damper": to pass the fire's gas and take the lift it has no use
-    # for, the model wants an opening of 0.18 to 0.30 of the flue at the readings from 20 to
+    # for, the model wants an opening of 0.19 to 0.31 of the flue at the readings from 20 to
     # 50 minutes
     flue = g.chimney_inside**2
     moist = kiln.fire.moisture.number()
@@ -265,7 +265,7 @@ def test_the_books_logged_firing_is_well_within_the_kiln(
         flow = step.air + step.fuel / (1 - moist)
         density = 101_325 * 0.029 / (8.314 * step.stack)
         least, most = stoked.opening(flow, density, step.hold)
-        assert 0.17 < least / flue < most / flue < 0.31
+        assert 0.17 < least / flue < most / flue < 0.33
 
 
 def test_a_firing_follows_a_curve_or_holds_a_pace(kiln: FastFireKiln) -> None:

@@ -32,12 +32,13 @@ half. This model stands it flush with the piers' inside, where it closes the arc
 (the figures do not say where in the piers' 4½ in it stands). The hole p.141 leaves "at the
 top center of the door" is notched out of the top course.
 
-**The bag walls and the first shelves** (Fig. 5-44, pp.141-142): at each side a row of bricks
+**The bag walls and the shelves** (Figs. 5-35 and 5-44, pp.141-142): at each side a row of bricks
 on edge from the front to the back, a shelf's length apart over all, so the shelves laid
 across them bear on a row's whole top at each end, as the figure draws it. The space between
 a row and the side wall is where the fire comes up from the inlet flue; the space under the
-shelves, between the rows, is the floor's exit channel to the exit flue (Fig. 5-47). A second
-row stands on the shelves over the first and carries the next shelves. The shelves lie one
+shelves, between the rows, is the floor's exit channel to the exit flue (Fig. 5-47). Each row
+after the first stands on the shelves over the row below and carries the next shelves; the
+design's file says how many rows (Fig. 5-35 draws three). The shelves lie one
 behind another with the printed gap between them and behind the last, as many as leave a
 brick's width clear in front. The rows are laid tight their whole length: p.141 asks for
 "more open spacing between bricks away from the flue" and gives no spacing.
@@ -60,8 +61,9 @@ liner is one part of the solid, not a brick.
 
 **The grates** are in the model for the air's way in (``grate``); they are not in the solid.
 
-Not laid yet: the shelves above the bag walls with their posts and the ware, the angle-iron
-frame and its board. The heat and the draft are ``fast_fire_heat``'s. No report or sheet yet.
+Not laid yet: the ware (no piece is sized), shelves on posts (no post is sized), the angle-iron
+frame and its board. The heat and the draft are ``fast_fire_heat``'s, the report
+``fast_fire_report``'s and the sheet ``fast_fire_drawing``'s.
 """
 
 from __future__ import annotations
