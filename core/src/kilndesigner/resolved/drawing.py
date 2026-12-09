@@ -43,6 +43,7 @@ FILLS = {
     "skewback": ("#e9b98a", "xx"),
     "port-block": ("#9aa5b1", "++"),
     "fill": ("#f1f5d8", "oo"),
+    "bank": ("#d8d4cc", "OO"),
     "surround": ("#f6ecd9", "||"),
     "chimney": ("#d9a38c", "//"),
     "damper": ("#374151", ""),

@@ -47,6 +47,15 @@ summary, not read), **Derived**, **NOT FOUND**.
   facing the fire: half the setting's heat at 850 °C, a third at cone 10. FDS's kiln draws a tenth more air
   than with the block, 87 % of the 1-D model's in place of 75 %, so the slower firing FDS's
   draw would give is 13.2 hours, not 14 to 15.
+- **The left-to-right lean of the early runs was the design's, and one run's noise is now
+  sized** (§5.4, `fds-practice.md`): the door stood 2.75 in off centre. Centred, the two halves
+  agree to 1 to 3 %. One 15 s run repeats the whole kiln's figures to 1 % and a file's or a
+  row's heat to under 1 kW; the chimney's top half does not repeat. The exact pressure solver
+  gives the same kiln at nearly twice the time, so the default solver stays.
+- **With the setting stood to 4 in of the vault** (§5.5; the owner's answer of 2026-12-08, the
+  middle pieces 24 in and the outer ones 13½ in): the ware takes the same 12 % of the fire,
+  each square foot of it heated as before; the setting stands a quarter less in the gas's
+  way; half as much gas goes round the sides.
 - **Not settled:** FDS's heat to the brick at cone 10, which moved 17 % with the finer cells
   in the firebox (§4); the gas between the pieces at a small fire (at cone 10 four cells
   across each lane give 18 % where two gave 14 %: §5.4); and FDS itself, which has not been checked here against a measured kiln.
@@ -592,12 +601,27 @@ Heat to each file of five pieces, from the kiln's left: 6.0, 8.1, 10.3 and 10.6 
 - **The back rows were still gaining at 850 °C** (row 5: 2.8, 3.2 and 3.7 kW over
   successive 3 s), so its shares there are a little hard on the back. The chamber's gas
   takes 7 s to change and the run is 15 s.
-- **Side to side, FDS's fire leans.** At 850 °C the two right-hand files take 1.5 times the
-  two left-hand ones, steadily from the sixth second, though the gas down the two side lanes
-  is the same (70 and 69 kg/h) and the kiln is the same on both sides to an inch (the exits
-  stand about 1 in left of centre). At cone 10 the files are within a quarter of each other,
-  the two inner ones a little ahead. A flame that picks a side and stays there for ten
-  seconds is something a fire does; which side, and for how long, this run can't say.
+- **Side to side, the heat leans away from the door, and the door is why.** At 850 °C the
+  two right-hand files take 1.5 times the two left-hand ones, steadily from the sixth second,
+  though the gas down the two side lanes is the same (70 and 69 kg/h). The design puts the
+  door 2.75 in left of centre (a labelled choice), the inlets go with it and the exits stand
+  about 1 in left, so more cold air comes in on the left. Two runs on 2026-12-08 settle it:
+  with the kiln mirrored the files read 10.4, 9.8, 8.3, 6.7 kW left to right (the lean on
+  the other side), and with the kiln made the same on both sides 8.1, 10.2, 10.3, 8.4 kW (no
+  lean; the outer files a fifth under the inner). An earlier version of this note called the
+  kiln "the same on both sides to an inch" and the lean a flame picking a side; both were
+  wrong. `fds-practice.md`, "The left-to-right lean", has the table. The owner then had the
+  door modelled centred and the kiln symmetric (2026-12-08); every run in this note was cut
+  before that, with the door 2.75 in left.
+- **What one 15 s run is good for** (three runs of the symmetric kiln at 850 °C, two of them
+  cut from the centred design on different noise seeds; the table is in `fds-practice.md`,
+  "The noise of one run"). The air, the fire, the heat kept and the fall across the setting
+  repeat to 1 %. A file's or a row's heat repeats to 0.2 to 0.9 kW, so under 1 kW between
+  two of them is noise; the lean above (about 5 kW between the pairs) is not. The right
+  pair over the left reads 1.03, 0.99, 0.99: no lean. The chimney's top half does not
+  repeat (its top piece 582 to 681 °C, the heat to its faces 24 to 31 kW, the outside air
+  coming down at its top 73 to 139 kg/h), so no figure for the chimney above its second
+  piece should be taken from a run this short or a domain this close to the top.
 - **The rows cost at least what the 1-D model's higher figure says.** FDS's pressure falls
   1.2 to 1.4 times the five rows' loss as the 1-D model has it. The plane behind the last
   row is the 3 in slot where the gas turns down to the exits, so some of FDS's fall is the
@@ -631,10 +655,70 @@ pieces is four cells wide; 7 s of flow in 10½ hours of computing). Both over 3.
   model's five rows at that flow (2.4 Pa), with the same caution that the plane behind it
   is in the exits' slot.
 - **The first row's share holds** (38 % against 35 %); the back rows take a fifth less.
-- **The fire leans at cone 10 too.** On the finer grid the two right-hand files take 1.4
-  times the two left-hand ones, as at 850 °C on the coarse one.
+- **The heat leans at cone 10 too.** On the finer grid the two right-hand files take 1.4
+  times the two left-hand ones, as at 850 °C on the coarse one: the same off-centre door
+  (above). The mirrored and symmetric tests were run at 850 °C only.
 - **The heat to the brick is still not settled** at cone 10: 55 and 78 kW, each swinging by
   half its mean over the window.
+
+### 5.5 The setting stood to 4 in of the vault (Run, 2026-12-08)
+
+The owner's answers of 2026-12-08 changed the kiln: the vault 7 in thick on 9 in side walls,
+and the setting's pieces each standing to 4 in of the vault, so the two middle files are 24 in
+tall as cut and the two outer ones 13½ in, where all four were 19½ in. `stack-850` is the
+850 °C point cut from that design (`seed=1`, 285,120 cells, 15 s, averaged 7.5 to 15 s). It is
+set here beside the three runs of the centred kiln before the change ("What one 15 s run is
+good for" above). **It is not a paired run:** the setting, the walls and the fire all differ.
+The kiln loses less now, so the 1-D model's fire at this point of the same firing is smaller
+(293 kW against 305), and FDS is fed that fire.
+
+| Figure | Before (three runs) | `stack-850` |
+|---|---|---|
+| Air let in, FDS / 1-D, kg/h | 427 to 429 / 431.5 | 409.9 / 414.7 |
+| Burned in the kiln, kW | 303 to 305 | 289 |
+| Heat kept (brick and ware), FDS / 1-D, kW | 154 to 155 / 148 | 148 / 142.5 |
+| Heat to the ware, all pieces, kW | 37.0 to 38.2 | 34.8 |
+| As a share of the fire | 12.2 to 12.5 % | 12.0 % |
+| Heat to the files, left to right, kW | 8.1–8.4, 10.2–11.0, 10.3–11.2, 7.8–8.4 | 5.5, 11.9, 12.2, 5.2 |
+| The same per square foot of a file's faces, kW | 0.29–0.31, 0.38–0.40, 0.38–0.41, 0.29–0.31 | 0.28, 0.36, 0.37, 0.27 |
+| Right pair over left pair | 0.99 to 1.03 | 1.00 |
+| Heat to the rows, front to back, kW | 18.6–19.0, 7.2–7.5, 4.5–4.7, 3.5–3.9, 3.2–3.6 | 17.4, 6.2, 4.3, 3.8, 3.2 |
+| Fall across the setting, Pa | 0.60 to 0.61 | 0.45 |
+| Gas beside the setting, left / right, kg/h | 68–70 / 69 | 35 / 33 |
+| Gas at the crown, front / back, °C | 1077–1087 / 966–978 | 1080 / 965 |
+| Gas low down, front / back, °C | 1012 / 892 (one run) | 980 / 884 |
+| Pressure at the firebox / the chimney's foot, Pa | −17.8 to −18.7 / −19.0 to −20.3 | −19.3 / −20.2 |
+
+(A file's faces: five pieces 9 in square, their sides and tops. Before, 27.2 sq ft a file;
+now 19.7 sq ft for an outer file and 32.8 sq ft for a middle one.)
+
+- **The ware takes the same share of the fire,** 12 %, to within what one run can tell. The
+  3.3 kW less is the smaller fire.
+- **The middle files take 2.2 times the outer files' heat now** (1.35 times before), and nearly
+  all of that is their size: per square foot of face the middle files take 1.3 times the
+  outer ones, as they did before (1.3 to 1.35). Standing the ware to the vault's line moved
+  where the ware is, not how hard each face is heated.
+- **The setting stands less in the gas's way:** 0.45 Pa across it against 0.60, a quarter
+  less. The 1-D model's rows fell from 2.9 to 2.5 Pa at cone 10 for the same change, a
+  seventh less: the same direction.
+- **Half as much gas goes round the sides at the floor** (34 kg/h a side against 69). The
+  side lanes are as they were; what opened is the space over the low outer pieces, and the
+  gas takes it.
+- **The front row and the second row take less** (17.4 and 6.2 kW against 18.6 to 19.0 and
+  7.2 to 7.5): over 1 kW each, so not noise, and more than the fire's 5 % would take. The
+  back three rows are unchanged. Front to back the first row still takes five and a half
+  times the last.
+- **No lean:** the right pair over the left reads 1.00.
+- **The air:** FDS draws 1.2 % less than the 1-D model here, as before (0.6 to 1 % less).
+
+Two of the tool's figures cannot be read across the change, and are left out of the table.
+`fds.py` measures "gas between the pieces" from the floor to the tallest piece's top over the
+setting's whole width, and "gas over the setting" from there up. With pieces of two heights
+the first now takes in the open space over the outer files (it reads 242 kg/h, where 24 to
+29 kg/h went between the pieces before) and the second starts 4½ in higher (171 kg/h against
+337 to 340). The tool now also writes a plane over each file from its own top ("gas over file N")
+and one in each lane to the lower of its two files ("gas between files N and N+1"); this run
+was cut before that, so the next case of this kiln is the first to have them.
 
 ## 6. Open
 

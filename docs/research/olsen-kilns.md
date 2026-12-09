@@ -1244,9 +1244,11 @@ packing machine.
 - Page: p.115 (text, Figs 4-105 to 4-107). Adapted from his grandfather Cheever Meaders's design.
 - Fuel: wood. Draft: cross-draft (groundhog).
 - Fig 4-105 (drawing): ware chamber 5' wide, 6' long (the "6'" runs along the side from the
-  firebox wall to the back); 30" floor to crown; firebox 4' long (front arch to the low wall); low
-  firebox (bag) wall, "18"" printed beside it (the 6' and 18" Checked on the page image,
-  2026-10-31); door (dashed) in the front arch.
+  step to the back); 30" floor to crown; firebox 4' long (front arch to the step); a step up
+  from the firebox floor to the ware floor, "18"" printed beside its hatched face (the 6' and 18"
+  Checked on the page image, 2026-10-31); door (dashed) in the front arch. This note called the
+  hatched band a "low firebox (bag) wall" until 2026-12-08, when the owner confirmed it is a step:
+  the ware floor stands 18 in above the firebox floor (`docs/modeling/meaders-groundhog-figures.md`).
 - Flues: inlet flue box drawn 9 × 4½ (in); exit flue box drawn 7½ (?) × 4½ (in). Counts not stated.
 - Chimney: 8' tall, "9" INSIDE" (presumably 9 × 9 in).
 - **Not given:** wall and arch thickness; flue counts; grate; ash pit; cone; firing time.

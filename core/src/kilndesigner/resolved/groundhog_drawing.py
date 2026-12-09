@@ -49,6 +49,7 @@ NAMES = {
     "floor": "floors",
     "fill": "fill behind the riser",
     "wall": "side walls and riser",
+    "bank": "stone banked at the sides",
     "front": "end walls",
     "door": "door, bricked up",
     "arch": "vault",
@@ -110,7 +111,8 @@ def _side(ax: Axes, solid: HogSolid) -> None:
     ax.text(
         (riser + back_in) / 2,
         top + 5.0,
-        f"one vault, {short(g.vault)} thick, over the firebox and the ware floor;\n"
+        f"one vault over the firebox and the ware floor, {short(g.vault)} thick: a "
+        f"{short(g.ring)} ring and {short(g.vault - g.ring)} laid over it;\n"
         f"end walls {short(g.end)}, riser {short(g.riser)}, floors {short(g.floor)}",
         fontsize=6,
         color=INK,
@@ -129,19 +131,21 @@ def _front(ax: Axes, solid: HogSolid) -> None:
     """Through the front wall, looking in: the door and the inlets along its foot."""
     g = solid.geometry
     fill(ax, cut(solid, across(g.front / 2)))
-    out = inches(g.outside_width) / 2
+    out, reach = inches(g.outside_width) / 2, inches(g.overall_width) / 2
     pit, low, crown, top = inches(g.pit), inches(g.bottom), inches(g.crown), inches(g.top)
     left, right = (inches(x) for x in g.door_edges)
     head = inches(g.door_top)
-    _ground(ax, g, -out - 30.0, out + 30.0)
+    _ground(ax, g, -reach - 30.0, reach + 30.0)
     hdim(ax, -out, out, low - 9.0, f"{label(g.outside_width)} over the walls", ref=low)
     hdim(ax, left, right, head + 2.0, f"{short(g.door_width)} door")
     vdim(ax, pit, head, right + 5.0, f"{label(g.door_height)} door", ref=right)
-    vdim(ax, pit, crown, -out - 6.0, f"{label(g.crown + g.step)} firebox floor to crown", ref=-out)
-    vdim(ax, low, top, -out - 20.0, label(g.top - g.bottom), ref=-out)
+    vdim(
+        ax, pit, crown, -reach - 6.0, f"{label(g.crown + g.step)} firebox floor to crown", ref=-out
+    )
+    vdim(ax, low, top, -reach - 20.0, label(g.top - g.bottom), ref=-out)
     w, h = inches(g.inlet_width), inches(g.inlet_height)
     ax.text(
-        out + 4.0,
+        reach + 4.0,
         pit + h / 2,
         f"{g.inlets} inlets {short(g.inlet_height)} × {short(g.inlet_width)}\non the firebox "
         f"floor,\n{g.inlets_in_door} of them in the door",
@@ -153,11 +157,16 @@ def _front(ax: Axes, solid: HogSolid) -> None:
         ax.add_patch(
             Rectangle((inches(x) - w / 2, pit), w, h, fill=False, edgecolor=PORT, ls="--", lw=0.8)
         )
+    off = (
+        f"{short(abs(g.door_left))} {'left' if g.door_left > 0 else 'right'} of"
+        if g.door_left
+        else "on"
+    )
     ax.text(
         0.0,
         top + 5.0,
         f"front wall {short(g.end)} thick under the vault's end;\nthe door's middle "
-        f"{short(g.door_left)} left of the centre line",
+        f"{off} the centre line",
         fontsize=6,
         color=INK,
         ha="center",
@@ -171,19 +180,35 @@ def _across(ax: Axes, solid: HogSolid) -> None:
     g = solid.geometry
     y = g.firebox + (g.riser + g.length) / 2
     fill(ax, cut(solid, across(y)))
-    half, out = inches(g.half), inches(g.outside_width) / 2
+    half, out = inches(g.half), inches(g.overall_width) / 2
     low, crown, top = inches(g.bottom), inches(g.crown), inches(g.top)
     high = inches(g.chimney_height)
     stack, tall = inches(g.setting_width) / 2, inches(g.setting_height)
     _ground(ax, g, -out - 30.0, out + 30.0)
     piece = inches(g.setting_piece)
-    for x in sorted({inches(x) for x, _ in g.setting_places}):
+    # Each piece of a row to its own height: the room the design keeps under the vault
+    row = g.setting_places[: g.setting_across]
+    for (x, _), height in zip(row, g.setting_heights, strict=True):
         ax.add_patch(
             Rectangle(
-                (x - piece / 2, 0.0), piece, tall, fill=False, edgecolor=SETTING, ls="--", lw=0.8
+                (inches(x) - piece / 2, 0.0),
+                piece,
+                inches(height),
+                fill=False,
+                edgecolor=SETTING,
+                ls="--",
+                lw=0.8,
             )
         )
-    hdim(ax, -stack, stack, tall * 0.55, f"{label(g.setting_width)} setting")
+    hdim(ax, -stack, stack, tall * 0.3, f"{label(g.setting_width)} setting")
+    ax.text(
+        0.0,
+        tall + 1.0,
+        f"to {short(g.setting_under)} of the vault",
+        fontsize=6,
+        color=SETTING,
+        ha="center",
+    )
     hdim(ax, -half, half, low - 9.0, f"{label(g.width)} inside", ref=0.0)
     vdim(ax, 0.0, crown, -out - 6.0, f"{short(g.crown)} to the crown", ref=-half)
     vdim(ax, low, 0.0, -out - 18.0, f"{short(-g.bottom)} to the ground", ref=-out)
@@ -318,9 +343,10 @@ def _notes(ax: Axes, kiln: GroundhogKiln, g: HogGeometry) -> None:
             "step, the chimney's height and depth and the two flue sizes, and nothing of the "
             "brick. The sections and the plan are cut from the solid model; the view is the "
             "same solid with its vault off. The fire's air is what the chimney draws and its "
-            "wood is the stoker's: both are in the report. Not in the solid: the rock work "
-            "banked against the vault's sides (Fig. 4-107), the roof over the kiln, a damper. "
-            "Each wall is drawn whole, not brick by brick.",
+            "wood is the stoker's: both are in the report. The stone banked against the sides "
+            "(Fig. 4-107) is in the solid as far as the design sizes it and is not in the "
+            "heat model. Not in the solid: the roof over the kiln, a damper. Each wall is "
+            "drawn whole, not brick by brick.",
             150,
         ),
         fontsize=7,

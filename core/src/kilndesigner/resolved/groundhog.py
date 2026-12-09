@@ -7,7 +7,8 @@ docs/modeling/meaders-groundhog-figures.md.
 
 **The vault** is one sprung arch the kiln's whole length, springing at the ware floor's level:
 a half-circle where its crown is half its span. It runs over the firebox, the ware floor and
-both end walls.
+both end walls. Over its ring a second course of the same brick may be laid (``over``): the
+solid and the heat model take the two as one thickness, the arch's own check the ring alone.
 
 **The firebox** is the front of the kiln under the same vault. Its floor is a step lower than
 the ware floor, so under the vault's springing it has a low wall each side. The wood burns on
@@ -33,9 +34,12 @@ The frame of reference: x runs across the width (the kiln's right, seen from the
 +x), y from the front wall's inside (0) to the back, z up from the ware floor's top. Lengths
 here are metres.
 
-Not modelled: the rock work or earth that buttresses the vault's sides, the roof over the
-kiln, the door's bricking brick by brick, a damper, mortar joints, and bricks one by one. What
-holds the vault's thrust is not worked.
+**The bank** is the stone heaped against the kiln's two sides, from the ground to a little
+over the vault's feet: a buttress. It is in the solid as two whole prisms, not stone by stone.
+
+Not modelled: earth or rock work over the vault, the roof over the kiln, the door's bricking
+brick by brick, a damper, mortar joints, and bricks one by one. What holds the vault's thrust
+is not worked: the bank is drawn, not checked.
 """
 
 from __future__ import annotations
@@ -68,7 +72,8 @@ class HogChamber(Strict):
     width: Value  # inside, across the ware floor
     length: Value  # the ware floor, from the riser's face to the back wall
     crown: Value  # the ware floor to the vault's inside at its crown
-    vault: Value  # the vault's ring, radially
+    vault: Value  # the vault's ring, radially: the arch itself
+    over: Value  # a course of the same brick laid over the ring, radially (none: 0)
     material: Value
 
 
@@ -128,15 +133,27 @@ class HogFloor(Strict):
 
 class HogSetting(Strict):
     """The ware on the ware floor: round pieces standing in rows, not a block. The gas goes
-    between them as well as beside and over them. ``width``, ``depth`` and ``height`` are the
-    space the rows take up; the room left beside it and over it is the kiln's."""
+    between them as well as beside and over them. ``width`` and ``depth`` are the floor the
+    rows take up. The ware is set up to the vault (the owner, 2026-12-08: "stack closer to the
+    crown and ceiling"): each piece stands as tall as leaves ``under`` between its top's outer
+    corner and the vault, so the middle pieces are tall and the outer ones short."""
 
     width: Value
     depth: Value
-    height: Value
-    piece: Value  # each piece's width: it is round and stands the setting's height
+    under: Value  # the room kept between a piece's top and the vault, along the vault's radius
+    piece: Value  # each piece's width: it is round, and stands as tall as that room lets it
     across: Value  # how many stand side by side in a row
     along: Value  # how many rows, front to back
+
+
+class HogBank(Strict):
+    """The rubble stone banked against the kiln's two sides from the ground up: what
+    buttresses the vault's feet (Olsen pp.111-112; Fig. 4-107). In the solid and the drawing;
+    the heat model leaves it out."""
+
+    height: Value  # its top above the vault's foot, which is the ware floor's level
+    width: Value  # out from the side wall's face; 0: no bank
+    material: Value
 
 
 class WoodFire(Strict):
@@ -164,6 +181,7 @@ class GroundhogKiln(Resolved):
     exits: HogExits
     chimney: HogChimney
     floor: HogFloor
+    bank: HogBank
     setting: HogSetting
     fire: WoodFire
     shell: HogShell
@@ -179,7 +197,8 @@ class HogGeometry:
     width: float
     length: float
     crown: float
-    vault: float
+    ring: float  # the arch itself
+    vault: float  # the ring and the course laid over it: the vault's whole thickness
     firebox: float
     step: float
     riser: float
@@ -199,9 +218,11 @@ class HogGeometry:
     chimney_height: float
     chimney_wall: float
     floor: float
+    bank_height: float
+    bank_width: float
     setting_width: float
     setting_depth: float
-    setting_height: float
+    setting_under: float
     setting_piece: float
     setting_across: int
     setting_along: int
@@ -218,7 +239,8 @@ class HogGeometry:
             width=c.width.metres(),
             length=c.length.metres(),
             crown=c.crown.metres(),
-            vault=c.vault.metres(),
+            ring=c.vault.metres(),
+            vault=c.vault.metres() + c.over.metres(),
             firebox=f.length.metres(),
             step=f.step.metres(),
             riser=f.riser.metres(),
@@ -238,9 +260,11 @@ class HogGeometry:
             chimney_height=kiln.chimney.height.metres(),
             chimney_wall=kiln.chimney.wall.metres(),
             floor=kiln.floor.thickness.metres(),
+            bank_height=kiln.bank.height.metres(),
+            bank_width=kiln.bank.width.metres(),
             setting_width=kiln.setting.width.metres(),
             setting_depth=kiln.setting.depth.metres(),
-            setting_height=kiln.setting.height.metres(),
+            setting_under=kiln.setting.under.metres(),
             setting_piece=kiln.setting.piece.metres(),
             setting_across=kiln.setting.across.count(),
             setting_along=kiln.setting.along.count(),
@@ -252,10 +276,10 @@ class HogGeometry:
         """Say why, rather than build a kiln that can't stand, be loaded or draw."""
         if not 0 < self.crown <= self.width / 2 + 1e-9:
             raise ValueError("a sprung arch rises more than nothing and no more than half its span")
-        if self.vault <= 0 or self.pit_wall < self.vault:
+        if self.ring <= 0 or self.vault < self.ring or self.pit_wall < self.vault - 1e-9:
             raise ValueError(
                 "the vault's foot must stand on the wall under it: a side wall at least as "
-                "thick as the vault's ring"
+                "thick as the vault's ring and the course laid over it"
             )
         if min(self.step, self.firebox, self.length, self.riser, self.end, self.floor) <= 0:
             raise ValueError(
@@ -296,14 +320,13 @@ class HogGeometry:
             raise ValueError("the chimney's flue and its walls are each more than nothing")
         if self.chimney_height <= self.top:
             raise ValueError("the chimney must stand above the vault")
-        if (
-            self.setting_width >= self.width
-            or self.setting_depth > self.length - self.riser
-            or self.setting_height > self.curve.inside(self.setting_width / 2)
-        ):
+        if min(self.bank_height, self.bank_width) < 0 or self.bank_height >= self.top:
             raise ValueError(
-                "the setting must stand on the ware floor, its top corners under the vault"
+                "the stone is banked against the kiln's sides: no less than nothing out from "
+                "the wall, and its top below the vault's crown"
             )
+        if self.setting_width >= self.width or self.setting_depth > self.length - self.riser:
+            raise ValueError("the setting must stand on the ware floor, between the vault's feet")
         if (
             self.setting_piece <= 0
             or min(self.setting_across, self.setting_along) < 1
@@ -313,6 +336,11 @@ class HogGeometry:
             raise ValueError(
                 "the setting's pieces: at least one across and one row, and no more of them "
                 "than stand side by side in the setting's width and its depth"
+            )
+        if self.setting_under <= 0 or min(self.setting_heights) < 1e-6:
+            raise ValueError(
+                "the setting's pieces stand under the vault with room over them: more than "
+                "nothing, and not so much that the outer pieces have no height left"
             )
 
     # --- the outline ---------------------------------------------------------------------------
@@ -372,8 +400,9 @@ class HogGeometry:
 
     @property
     def overall_width(self) -> float:
-        """Across everything: the side walls, or the chimney where its walls are thicker."""
-        return self.width + 2 * max(self.pit_wall, self.chimney_wall)
+        """Across everything: the side walls and the stone banked against them, or the
+        chimney where its walls reach further."""
+        return self.width + 2 * max(self.pit_wall + self.bank_width, self.chimney_wall)
 
     @property
     def overall_depth(self) -> float:
@@ -416,14 +445,33 @@ class HogGeometry:
         return self.setting_across * self.setting_along
 
     @property
+    def setting_heights(self) -> tuple[float, ...]:
+        """How tall each piece of a row stands, left to right (m): its top's outer corner the
+        setting's ``under`` inside the vault, measured along the vault's radius. Nothing where
+        that room reaches down to the floor (the geometry refuses it)."""
+        c, d = self.curve, self.setting_piece
+        reach = c.radius - self.setting_under
+        row = self.setting_places[: self.setting_across]
+        return tuple(
+            max(c.centre + math.sqrt(max(reach**2 - (abs(x) + d / 2) ** 2, 0.0)), 0.0)
+            for x, _ in row
+        )
+
+    @property
+    def setting_height(self) -> float:
+        """The tallest piece's (m)."""
+        return max(self.setting_heights)
+
+    @property
     def setting_volume(self) -> float:
         """The space the pieces themselves take, each a closed round body (m³)."""
-        return self.setting_pieces * math.pi * self.setting_piece**2 / 4 * self.setting_height
+        across = sum(self.setting_heights)
+        return self.setting_along * math.pi * self.setting_piece**2 / 4 * across
 
     @property
     def setting_open(self) -> float:
-        """The share of the setting's own space, its rows' width, depth and height, that is
-        open to the gas between the pieces."""
+        """The share of the setting's own space, its rows' width and depth to its tallest
+        piece's top, that is open to the gas between and over the pieces."""
         return 1 - self.setting_volume / (
             self.setting_width * self.setting_depth * self.setting_height
         )
@@ -432,7 +480,7 @@ class HogGeometry:
     def setting_faces(self) -> float:
         """What the pieces show the gas: each one's side and its top (m²)."""
         d = self.setting_piece
-        return self.setting_pieces * math.pi * d * (self.setting_height + d / 4)
+        return self.setting_along * sum(math.pi * d * (h + d / 4) for h in self.setting_heights)
 
     @property
     def setting_gaps(self) -> tuple[float, float]:
@@ -532,14 +580,15 @@ class HogGeometry:
         the row's pieces, its area (m²) and its wetted edge (m): the vault's inside, the
         floor between and beside the pieces, and each piece's two sides and its top."""
         across, d = self.setting_across, self.setting_piece
-        area = self.section_area - across * d * self.setting_height
-        edge = self.arch_length + self.width - across * d + across * (2 * self.setting_height + d)
+        tall = sum(self.setting_heights)
+        area = self.section_area - d * tall
+        edge = self.arch_length + self.width - across * d + 2 * tall + across * d
         return area, edge
 
 
 HogSolid = Solid[HogGeometry]
 """Parts' kinds: arch (the vault), wall (the side walls and the riser), front (the two end
-walls), door, floor, fill, chimney."""
+walls), door, floor, fill, bank (the stone at the sides), chimney."""
 
 
 def _opening(x: float, wide: float, y0: float, y1: float, z0: float, z1: float) -> bd.Part:
@@ -600,6 +649,20 @@ def _chimney(g: HogGeometry) -> bd.Part:
     return plus(shell, face)
 
 
+def _bank(g: HogGeometry, side: int) -> bd.Part:
+    """The stone banked against one side: beside the wall from the ground to the bank's top,
+    and over the wall's top in to the vault's outside. It stops short of the chimney's own
+    front wall, which stands on the vault's end."""
+    wall, y1 = g.half + g.pit_wall, g.back - g.chimney_wall
+    x0, x1 = sorted((side * wall, side * (wall + g.bank_width)))
+    heap = box((x0, g.front, g.bottom), (x1, y1, g.bank_height))
+    if g.bank_height > 0:
+        xa, xb = sorted((0.0, side * wall))
+        above = box((xa, g.front, 0.0), (xb, y1, g.bank_height))
+        heap = plus(heap, less(above, barrel(g.curve, g.vault, g.front - 1.0, g.back + 1.0)))
+    return heap
+
+
 def build(kiln: GroundhogKiln) -> HogSolid:
     """The kiln's solid, part by part."""
     g = HogGeometry.of(kiln)
@@ -634,6 +697,9 @@ def build(kiln: GroundhogKiln) -> HogSolid:
         x0, x1 = sorted((side * g.half, side * (g.half + g.pit_wall)))
         wall = box((x0, g.front, g.bottom), (x1, g.back, 0.0))
         parts.append(KilnPart(f"{name} wall", "wall", brick, wall))
+        if g.bank_width > 0:
+            stone = kiln.bank.material.text()
+            parts.append(KilnPart(f"{name} bank", "bank", stone, _bank(g, side)))
     parts += [
         KilnPart("front wall", "front", ends, front),
         KilnPart("back wall", "front", ends, _back(g)),

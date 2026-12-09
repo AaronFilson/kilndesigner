@@ -20,8 +20,8 @@ Olsen, *The Kiln Book*, 4th ed.: p.115 (Fig 4-105 diagram, Figs 4-106, 4-107 pho
 | Feature | Book | Model | |
 |---|---|---|---|
 | Chamber | 5 ft wide, 6 ft long, 30 in to the crown | half-circle from the floor, 60 × 72 in | matches |
-| Firebox | 4 ft long, front arch to bag wall | 60 × 48 in, no grate | matches |
-| Bag wall | 18 in (faint) | — | not expressible |
+| Firebox | 4 ft long, front arch to the step | 60 × 48 in, no grate | matches |
+| Step up to the ware floor | 18 in (faint) | — | not expressible here; a riser in the resolved model |
 | Inlet flue | 9 × 4½ in, count not printed | one 4½ × 9 in inlet | count not printed |
 | Exit flues | 7½ (faint) × 4½ in; eight drawn (Fig 4-105) | eight 4½ × 7½ in, spread evenly along the back wall (`draft.exits`) | matches (count and places from the drawing) |
 | Chimney | 8 ft, "9" INSIDE" | 60 × 9 in, 8 ft | matches (width read as the kiln's) |
@@ -36,6 +36,12 @@ Olsen, *The Kiln Book*, 4th ed.: p.115 (Fig 4-105 diagram, Figs 4-106, 4-107 pho
 
 1. Fig 4-105: are there eight exit flues, and how many inlet flues through the bag wall?
 2. The door's width and height, and the openings along the foot of the front arch: air holes?
+
+Both are answered since, in the resolved model's ledger
+(`docs/modeling/meaders-groundhog-figures.md`): seven exits; six inlets along the front arch's
+foot, two of them in the door (the owner, 2026-11-27); the door 18 by 33 in on the centre line
+(the owner, 2026-12-08). The 18 in band this page called a bag wall is a step up to the ware
+floor (the owner, 2026-12-08); the rows above are corrected.
 
 ## Scaled off the figures (step A, 2026-11-09)
 

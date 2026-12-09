@@ -173,10 +173,12 @@ class HogReport:
         leg = self.path.leg(groundhog_heat.CLEARANCE)
         return [
             f"- **The setting** is {g.setting_pieces} round pieces {g.setting_piece / IN:g} in "
-            f"across and {g.setting_height / IN:g} in tall, {g.setting_across} side by side in "
-            f"{g.setting_along} rows, {side:.1f} in apart in a row and {between:.1f} in between "
-            f"rows, with {(g.width - g.setting_width) / 2 / IN:g} in clear at each side and "
-            f"{(g.crown - g.setting_height) / IN:g} in under the crown. "
+            f"across, {g.setting_across} side by side in {g.setting_along} rows, each standing "
+            f"to {g.setting_under / IN:g} in of the vault: "
+            f"{', '.join(f'{h / IN:.1f}' for h in g.setting_heights)} in tall across a row. "
+            f"They stand {side:.1f} in apart in a row and {between:.1f} in between rows, with "
+            f"{(g.width - g.setting_width) / 2 / IN:g} in clear at each side on the floor and "
+            f"{(g.crown - g.setting_height) / IN:.1f} in over the tallest to the crown. "
             f"{g.setting_open:.0%} of the rows' own space is open, and at a row "
             f"{area / g.section_area:.0%} of the chamber's section: the gas goes between the "
             "pieces as well as beside and over them. The pieces show the gas "
@@ -379,8 +381,10 @@ class HogReport:
             f"| total | {loss.total:.0f} W | |",
             "",
             "The floors' outside face is the ground under them, taken as dry mineral soil at "
-            f"the age the design gives ({self.kiln.floor.ground_hours.value}). The vault is "
-            "taken bare; the rock work against its sides is left out.",
+            f"the age the design gives ({self.kiln.floor.ground_hours.value}). The vault and "
+            "the firebox's walls are taken bare in still air: the stone banked against the "
+            f"sides, to {self.geometry.bank_height / IN:g} in over the vault's foot, is left "
+            "out of the heat, so the loss is an upper bound.",
             "",
             *self._fire_lines(),
             *self._path_lines(),
@@ -566,7 +570,7 @@ def draft_rules(g: HogGeometry) -> list[Check]:
 def vault_rule(g: HogGeometry) -> Check:
     """The vault's ring against the least a half-circle can be and stand on itself."""
     c = g.curve
-    ring = g.vault / (c.radius + g.vault / 2)
+    ring = g.ring / (c.radius + g.ring / 2)  # the arch alone: a course laid over it is load
     name = "Vault's ring against a half-circle's least"
     printed = f"at least {LEAST_RING:g} of its centre line's radius"
     if c.rise < c.span / 2 - 1e-9:
@@ -581,7 +585,7 @@ def vault_rule(g: HogGeometry) -> Check:
     return Check(
         name,
         printed,
-        f"{ring:.3f}: {g.vault / IN:.3g} in on a radius of {c.radius / IN:.3g} in",
+        f"{ring:.3f}: {g.ring / IN:.3g} in on a radius of {c.radius / IN:.3g} in",
         "agrees" if ring >= LEAST_RING else "differs",
         "Couplet's and Heyman's figure for an arch of dry voussoirs under its own weight "
         f"(engine-v2-negative-cases.md §1): this ring is {ring / LEAST_RING:.2f} times the "
@@ -623,17 +627,27 @@ def _brick_limits(kiln: GroundhogKiln, rating: float) -> list[Check]:
     return out
 
 
-def brick_weight(solid: HogSolid) -> float:
-    """The brick in the solid (kg), each part at its maker's density: everything but the
-    fill, which is earth. No mortar, no waste."""
+def _weight(solid: HogSolid, stone: bool) -> float:
     total = 0.0
     for part in solid.parts:
-        if part.kind != "fill":
+        if part.kind != "fill" and (part.kind == "bank") == stone:
             density = parse_quantity(
                 library.material(part.material).density, "[mass] / [length] ** 3"
             )
             total += part.solid.volume / 1000**3 * si(density, "kg/m**3")
     return total
+
+
+def brick_weight(solid: HogSolid) -> float:
+    """The brick in the solid (kg), each part at its maker's density: everything but the
+    fill, which is earth, and the stone banked at the sides. No mortar, no waste."""
+    return _weight(solid, stone=False)
+
+
+def stone_weight(solid: HogSolid) -> float:
+    """The stone banked at the sides (kg), as if it were solid rock at the library's
+    density: a heap has voids and weighs less, by a share no source here gives."""
+    return _weight(solid, stone=True)
 
 
 def report(kiln: GroundhogKiln, solid: HogSolid, limit_hours: float = 48.0) -> HogReport:
@@ -657,7 +671,8 @@ def report(kiln: GroundhogKiln, solid: HogSolid, limit_hours: float = 48.0) -> H
             f"{g.overall_width / FT:.3g} ft wide, {g.overall_depth / FT:.3g} ft front to "
             f"back and {g.overall_height / FT:.3g} ft to the chimney's top; "
             f"{g.chamber_volume / FT3:.1f} cu ft over the ware floor; "
-            f"{brick_weight(solid) / LB:,.0f} lb of brick",
+            f"{brick_weight(solid) / LB:,.0f} lb of brick; the stone banked at its sides "
+            f"under {stone_weight(solid) / LB:,.0f} lb (that is solid rock: a heap has voids)",
             "note",
             "Every size Fig. 4-105 prints is one of the model's own, so there is nothing of "
             "the finished kiln to hold the model to. The brick is at its makers' densities, "

@@ -424,9 +424,72 @@ The same order as for brick: read, ledger, file, solid.
    growth, the door's weight), the report says the frame is only checked against the sizes its
    source prints.
 
+## Brick by brick (started 2026-12-08, on Olsen's fast-fire kiln)
+
+Where a source draws a kiln down to the brick, the masonry is its bricks, each a part of the
+solid (`resolved/laid.py`; the first kiln is `resolved/fast_fire.py`, its ledger
+`olsen-fast-fire-figures.md`). What made it quick, in the order to do it:
+
+1. **Say in the ledger which parts are drawn to the brick and which are not**, and what count
+   is printed for each. On the fast-fire kiln only the firebox foundation is drawn brick by
+   brick (one course in plan, the stack in perspective); the walls and the arch are outlines
+   and words. A part that is drawn is laid from the drawing and checked by its count. A part
+   that is not is laid by rule, and each rule is a labelled choice.
+2. **Close the plan on whole bricks before laying anything.** 45 in is five bricks; 40½ in is
+   three walls and two channels. Where a printed size does not close on bricks (the 27 in
+   read as the chamber's width), the reading is wrong, not the brick.
+3. **Lay rows, not bricks.** `laid.row` lays a run end to end from a start to an end, the
+   first brick as long as asked, the last cut to fit. A course is four or five rows; the next
+   course turns each corner the other way and starts its rows with a half. `laid.without`
+   takes an opening out of a course.
+4. **Let the checks find what the drawing leaves out.** `laid.unsupported` found that nothing
+   printed spans the 9 in exit flue: a 9 in brick laid over it bears on nothing. That became a
+   question for the owner and a labelled choice (a 13½ in straight). `laid.stacked` finds a
+   joint that does not break; `laid.overlaps` two bricks in one place. All three are plain
+   arithmetic on the bricks' boxes and run in milliseconds, so they run on every change.
+5. **Count against the print.** `laid.bill` counts by shape and material, two halves as one
+   brick. The foundation came to the printed 90 and the chimney's platform to the printed 40
+   (which settled its depth against the drawing); a sixth course comes to 108 where 109 is
+   printed, and the ledger says so.
+6. **Let the standard shapes set the geometry.** The arch's rise is not a value in the file:
+   it is what a featheredge stood on edge gives (HarbisonWalker's skew for this arch), 4.46 in
+   on 36 in. The mix round the ring is HarbisonWalker's method (`v2.bricks`).
+7. **Draw the courses and look at them beside the figure** before writing tests
+   (`scratch/fastfire/courses.py`, a prototype: each course in plan, cut pieces hatched, and
+   two sections).
+8. **The kernel's overlap test still runs once**, in a test, for the bricks that are not
+   blocks (the arch against its skewbacks). About 500 parts build and check in under a minute.
+
+9. **What is laid for each firing is laid too.** The door's bricking, the bag walls and the
+   shelves on them are bricks and shelves like any others (parts `door`, `bag-wall`, `shelf`),
+   and the same three checks hold them. Laying them showed what the words leave open: a shelf
+   24 in long on rows at the inlet flues' edge would bear 1 in at each end, so the rows went
+   under the shelves' ends as Fig. 5-44 draws them; and a second row of bag wall has nothing
+   to stand on where there is no shelf under it.
+10. **A piece that is not a brick is still one part.** The chimney's flue liners are tubes cut
+    with the kernel (`solid.box`, `solid.less`), one part each, counted by the geometry
+    (`liners`), not by `laid.bill`.
+11. **Put the book's own firings in the file, under `printed`, and fire the model along them.**
+    A logged firing's readings go in as values with their source; `stoked.curve` makes the
+    curve and `stoked.fire(follow=...)` holds the model to it wherever the kiln can keep up.
+    What comes back at each reading (the wood, the share of the chimney's air, the lift to be
+    taken by a damper) is then set against what the log says the stoker did. On the fast-fire
+    this gave the kiln's first checks against printed firings; the ledger's section "The
+    heat and the draft" has them. A printed fastest time is checked
+    against the model flat out, and a printed "capable of" against the model held to it.
+
+A kiln whose kind is not yet in `build.KINDS` (no report or sheet) keeps its file in
+`examples/resolved/started/`, loaded by its own tests, so the build tests' "every example of
+every kind" still holds.
+
+Not done yet: mortar joints (bricks are laid tight, the joint in the nominal size, as Olsen's
+sums have it); a sheet that draws the courses and a report, which the kind needs to be in
+`build.KINDS`; a flow case cut from the brick list; walls two bricks thick with headers.
+
 ## Still open
 
-- Bricks are not laid one by one: walls, floor and chimney are whole pieces.
+- Bricks are laid one by one in the fast-fire kiln's masonry only; in the other kilns walls,
+  floor and chimney are whole pieces.
 - The groundhog's vault is bare: a second layer outside an arch (earth, rock work) is not in
   the heat for any kind, and for this kiln it is most of the loss. Its ground is taken at one
   age rather than heated through the firing, and its fire has no bed and no pulse between

@@ -330,9 +330,10 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
     state = fds.write_case(GROUNDHOG, "hog", out=tmp_path)
     text = (tmp_path / "hog" / "hog.fds").read_text(encoding="ascii")
     lines = text.splitlines()
-    # 72 in across, 180 in along and 132 in up in cells of 1½ by 3 by 1½ in: four meshes
-    assert state["cell_count"] == 48 * 60 * 88
-    assert sum(line.startswith("&MESH IJK=48,15,88") for line in lines) == 4
+    # 81 in across (the 9 in side walls and a margin), 180 in along and 132 in up in cells of
+    # 1½ by 3 by 1½ in: four meshes
+    assert state["cell_count"] == 54 * 60 * 88
+    assert sum(line.startswith("&MESH IJK=54,15,88") for line in lines) == 4
     # The openings are cut at the kiln's own areas: six inlets and seven exits
     assert state["inlets_sq_in"] == pytest.approx(243.0)
     assert state["exits_sq_in"] == pytest.approx(236.25)
@@ -356,20 +357,46 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
     assert "&RADI PATH_LENGTH=0.5 /" in text
     # The setting is its twenty pieces, each a square post 9 in wide on the grid's lines and
     # 3 in from the next, not one block: the gas has the gaps to go through. A square post
-    # shows a quarter more face than the round piece it stands for
+    # shows a quarter more face than the round piece it stands for. Each stands to 4 in of the
+    # vault as the design has it, on the grid: the outer two of a row 13½ in, the middle two 24
     posts = [line for line in lines if line.startswith("&OBST") and "SURF_ID='WARE'" in line]
     assert len(posts) == state["pieces"] == 20
-    assert state["piece_in"] == pytest.approx([9.0, 9.0, 19.5])
+    assert state["piece_in"] == pytest.approx([9.0, 9.0, 24.0])
     assert state["gaps_in"] == pytest.approx([3.0, 3.0])
-    first = ",".join(f"{v * 0.0254:.5f}" for v in (-22.5, -13.5, 57.0, 66.0, 0.0, 19.5))
-    assert posts[0] == f"&OBST XB={first}, SURF_ID='WARE' /"
-    assert state["ware_faces_sq_ft"] == pytest.approx(20 * (36 * 19.5 + 81) / 144)
+    row = ((-22.5, 13.5), (-10.5, 24.0), (1.5, 24.0), (13.5, 13.5))
+    for post, (xa, tall) in zip(posts[:4], row, strict=True):
+        cut = ",".join(f"{v * 0.0254:.5f}" for v in (xa, xa + 9.0, 57.0, 66.0, 0.0, tall))
+        assert post == f"&OBST XB={cut}, SURF_ID='WARE' /"
+    assert state["ware_faces_sq_ft"] == pytest.approx(
+        10 * ((36 * 13.5 + 81) + (36 * 24.0 + 81)) / 144
+    )
     assert state["ware_faces_sq_ft"] / state["kiln_ware_faces_sq_ft"] == pytest.approx(
-        1.245, abs=0.005
+        1.267, abs=0.005
     )
     # Where the gas goes at the middle row is measured: between the pieces, beside, over
     for where in ("between the pieces", "beside the setting on the left", "over the setting"):
         assert f"&DEVC ID='gas {where}'" in text
+    # And by each file's own height, the outer pieces being lower than the middle ones: over
+    # each file from its own top, its strip reaching half way across the 3 in lanes beside
+    # it, and in each lane up to the lower of its two files
+
+    def plane(name: str) -> list[float]:
+        (line,) = [x for x in lines if x.startswith(f"&DEVC ID='gas {name}', XB=")]
+        return [float(v) / 0.0254 for v in line.split("XB=")[1].split(",")[:6]]
+
+    def ends(planes: list[list[float]], a: int) -> list[float]:
+        return [v for p in planes for v in (p[a], p[a + 1])]
+
+    def near(values: list[float]) -> Any:
+        return pytest.approx(values, abs=1e-3)
+
+    over = [plane(f"over file {i}") for i in (1, 2, 3, 4)]
+    assert ends(over, 0) == near([-22.5, -12, -12, 0, 0, 12, 12, 22.5])
+    assert ends(over, 4) == near([13.5, 30, 24, 30, 24, 30, 13.5, 30])
+    between = [plane(f"between files {i} and {i + 1}") for i in (1, 2, 3)]
+    assert ends(between, 0) == near([-13.5, -10.5, -1.5, 1.5, 10.5, 13.5])
+    assert ends(between, 4) == near([0, 13.5, 0, 24, 0, 13.5])
+    assert len({(p[2], p[3]) for p in over + between}) == 1  # all at the middle row
     # Which pieces take the heat: a device for each of the five rows and the four files
     assert sum(line.startswith("&DEVC ID='heat to ware row ") for line in lines) == 5
     assert sum(line.startswith("&DEVC ID='heat to ware file ") for line in lines) == 4
@@ -380,12 +407,27 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
     assert not [line for line in lines if line.startswith("&DEVC") and "," in line.split("'")[1]]
     assert lines[-1] == "&TAIL /"
     # Refined at the two ends: six meshes on four processes, the fine ones with halved cells
+    # FDS's own noise and pressure solver unless asked: another seed is another run of the
+    # same case, and UGLMAT is the solver that is exact where meshes meet
+    assert "RND_SEED" not in text
+    assert "&PRES" not in text
+    assert (state["seed"], state["solver"]) == (None, "fft")
     fine = fds.write_case(
-        GROUNDHOG, "fine", cells="1.5x3x1.5r", soot=0.015, radiation="wsgg", out=tmp_path
+        GROUNDHOG,
+        "fine",
+        cells="1.5x3x1.5r",
+        soot=0.015,
+        radiation="wsgg",
+        seed=2,
+        solver="uglmat",
+        out=tmp_path,
     )
     text = (tmp_path / "fine" / "fine.fds").read_text(encoding="ascii")
-    assert fine["cell_count"] == 2 * (96 * 12 * 72 + 48 * 12 * 52) + 2 * 48 * 18 * 88
-    assert text.count("&MESH IJK=96,12,72") == 2
+    assert "&MISC TMPA=21.11, RND_SEED=2 /" in text
+    assert "&PRES SOLVER='UGLMAT' /" in text
+    assert (fine["seed"], fine["solver"]) == (2, "uglmat")
+    assert fine["cell_count"] == 2 * (108 * 12 * 72 + 54 * 12 * 52) + 2 * 54 * 18 * 88
+    assert text.count("&MESH IJK=108,12,72") == 2
     assert "MPI_PROCESS=3 /" in text
     assert "SOOT_YIELD=0.015" in text
     assert "&RADI WSGG_MODEL=T /" in text
@@ -439,6 +481,8 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
         fds.write_case(KAHLER, "box", out=tmp_path)
     with pytest.raises(ValueError, match="'gray'"):
         fds.write_case(GROUNDHOG, "bad", radiation="bands", out=tmp_path)
+    with pytest.raises(ValueError, match="solver 'exact': one of fft, uglmat"):
+        fds.write_case(GROUNDHOG, "bad", solver="exact", out=tmp_path)
     with pytest.raises(ValueError, match="don't divide"):
         fds.write_case(GROUNDHOG, "odd", cells="7", out=tmp_path)
     with pytest.raises(ValueError, match="cells of 3 by 3 in close the setting's gaps"):
@@ -451,6 +495,36 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
         fds.write_case(GROUNDHOG, "shut", damper=0.0, out=tmp_path)
     assert fds.snap(-27.25, 4.5, 1.5) == (-27.0, -22.5)
     assert fds.snap(0.2, 0.3, 1.5) == (0.0, 1.5)
+    # Across the kiln a thing is placed by its middle, so that a pair the same distance each
+    # side of the centre line is cut the same distance each side, ties going outward
+    for middle, size in (
+        (16.5, 4.5),
+        (6.0, 4.5),
+        (24.0, 4.5),
+        (5.83, 9.0),
+        (17.5, 9.0),
+        (3.0, 1.0),
+    ):
+        low, high = fds.centred(middle, size, 1.5)
+        assert fds.centred(-middle, size, 1.5) == (-high, -low)
+        assert (high - low) / 1.5 == max(1, round(size / 1.5))
+        assert abs((low + high) / 2 - middle) <= 0.75
+    assert fds.centred(16.5, 4.5, 1.5) == (15.0, 19.5)  # three cells, a tie: outward
+    assert fds.centred(14.5, 4.5, 1.5) == (12.0, 16.5)
+    assert fds.centred(5.83, 9.0, 1.5) == (1.5, 10.5)  # six cells: its middle on a line
+    assert fds.centred(-0.75, 4.5, 1.5) == (-3.0, 1.5)
+    # The groundhog's exits as cut, 4½ in wide: three pairs the same distance each side, and
+    # the middle one, three cells on a grid with a line down the centre, half a cell right
+    holes = [line for line in lines if line.startswith("&HOLE")]
+    assert [round(float(line.split("=")[1].split(",")[0]) / 0.0254, 2) for line in holes[-7:]] == [
+        -27.0,
+        -18.0,
+        -9.0,
+        -1.5,
+        4.5,
+        13.5,
+        22.5,
+    ]
     # FDS's answers, read back: a run whose every measurement reads its own row number
     names = ["Time", *(line.split("'")[1] for line in lines if line.startswith("&DEVC"))]
     rows = [",".join(["s"] * len(names)), ",".join(f'"{n}"' for n in names)]
@@ -482,10 +556,25 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
         assert row[:2] == ("air drawn as held back, kg/h", pytest.approx(mid["air_kg_s"] * 3600))
     assert fds.read("hog", 0.5, tmp_path) == 0
     out = capsys.readouterr().out
-    assert "hog: David Meaders's groundhog, 253,440 cells of 1.5x3x1.5 in" in out
+    assert "hog: David Meaders's groundhog, 285,120 cells of 1.5x3x1.5 in" in out
     assert "averaged 5.0 to 10.0 s" in out
     assert "held at: settled at the rating, air ratio 1.2" in out
     assert "  heat to ware front" in out
+    assert "pressure solver" not in out  # no .out beside the numbers: nothing to say
+    # What the run's own log says of its pressure solver over the same stretch: steps that
+    # stopped at the cap, and the worst velocity error left
+    log = [" Max pressure iterations:            10"]
+    for time, done, error in ((2.5, 10, "0.28E+00"), (6.0, 10, "0.15E-01"), (9.0, 3, "0.24E-01")):
+        log += [
+            f"       Step Size:  0.218E-01 s, Total Time:    {time:.5f} s",
+            f"       Pressure Iterations: {done}",
+            f"       Maximum Velocity Error:  {error} on Mesh 1 at (44,15,2)",
+        ]
+    (tmp_path / "hog" / "hog.out").write_text("\n".join(log) + "\n", encoding="ascii")
+    assert fds.pressure(tmp_path / "hog" / "hog.out", 5.0) == (10, 2, 1, 0.024)
+    assert fds.read("hog", 0.5, tmp_path) == 0
+    said = "pressure solver (fft): 1 of 2 printed steps stopped at the cap of 10 iterations"
+    assert f"{said}; worst velocity error 0.024 m/s" in capsys.readouterr().out
     assert fds.series("hog", ("air in", "T exits"), tmp_path) == 0
     out = capsys.readouterr().out.splitlines()
     assert len(out) == 11

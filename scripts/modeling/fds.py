@@ -10,6 +10,7 @@ checked for here: docs/research/fluid-dynamics.md.
     uv.exe run python scripts/modeling/fds.py case <design.yaml> <name> [cells=1.5x3x1.5]
         [air=1.2 | at=<ware °C> [firing=held|open]] [inlets=open|held|<share open>]
         [damper=<share open>] [soot=0] [seconds=10] [radiation=gray|wsgg]
+        [seed=<whole number>] [solver=fft|uglmat]
     wsl -d Debian --cd <repo> -- bash scripts/modeling/fds-image/run.sh <processes> <name>...
     uv.exe run python scripts/modeling/fds.py read <name> [share]
     uv.exe run python scripts/modeling/fds.py series <name> [measurement ...]
@@ -54,6 +55,10 @@ the turn into the chimney are. Openings are snapped to whole cells before they a
 and the areas cut are printed beside the kiln's own. ``read`` averages the run's last
 ``share`` (half, unless given) and sets FDS beside the 1-D model. Only a groundhog is written
 so far.
+
+``seed`` changes the noise FDS starts the flow with: the same case run with two seeds says
+how far any number moves by chance. ``solver=uglmat`` takes FDS's pressure solver that is
+exact where meshes meet and at solid faces, in place of the one it iterates.
 """
 
 from __future__ import annotations
@@ -82,6 +87,9 @@ BESIDE, FRONT, BEHIND, OVER = 1.5, 21.0, 7.5, 18.0
 FINE_TO = 36.0  # in above the ware floor: the refined boxes' top, over the vault
 FINE_ENDS = 36.0  # in: each refined end slab's length
 SHOWN = ("air in", "gas out of the chamber", "T exits", "burned in the kiln", "p chimney foot")
+# The pressure solver: FDS's own choice (FFT, mesh by mesh, iterated to a tolerance at mesh and
+# solid boundaries) or UGLMAT, exact at both (FDS User's Guide; docs/research/fds-practice.md)
+SOLVERS = {"fft": "", "uglmat": "UGLMAT"}
 
 
 def snap(low: float, size: float, step: float) -> tuple[float, float]:
@@ -89,6 +97,21 @@ def snap(low: float, size: float, step: float) -> tuple[float, float]:
     to the nearest whole number of cells (at least one)."""
     start = round(low / step) * step
     return start, start + max(1, round(size / step)) * step
+
+
+def centred(middle: float, size: float, step: float) -> tuple[float, float]:
+    """The two edges, on the grid's lines, of something placed across the kiln by its middle:
+    a whole number of cells wide (at least one), its middle moved to the nearest place a
+    width of that many cells can stand, a tie going outward. Two openings the same distance
+    each side of the centre line are then cut the same distance each side, which rounding
+    each one's low edge does not do (a tie went to the even cell: found 2026-12-08, when a
+    mirrored kiln's exits came out a cell from the mirror)."""
+    cells = max(1, round(size / step))
+    odd = 0.5 if cells % 2 else 0.0  # an odd width's middle is a cell's middle, not a line
+    # A hair more than a half, so a tie goes outward whatever the last digit of a division is
+    at = math.floor(abs(middle) / step - odd + 0.5 + 1e-9)
+    place = math.copysign((at + odd) * step, middle)
+    return place - cells * step / 2, place + cells * step / 2
 
 
 class Case:
@@ -205,9 +228,13 @@ def write_case(
     inlets: str | None = None,
     damper: float = 1.0,
     open_up: bool = False,
+    seed: int | None = None,
+    solver: str = "fft",
     out: Path = CASES,
 ) -> dict[str, Any]:
     """Write the case and the 1-D model's state beside it; return that state."""
+    if solver not in SOLVERS:
+        raise ValueError(f"solver {solver!r}: one of {', '.join(SOLVERS)}")
     kiln = build.load(design)
     if not isinstance(kiln, GroundhogKiln):
         raise ValueError(f"{design.name}: an FDS case is written for a groundhog only so far")
@@ -239,7 +266,9 @@ def write_case(
     # The layout in inches: the ware floor's top at z 0, the front wall's inside at y 0
     half = g.width / IN / 2
     end, firebox, long = g.end / IN, g.firebox / IN, (g.firebox + g.length) / IN
-    crown, top = g.crown / IN, (g.crown + g.vault) / IN
+    # The vault's outside at its crown, on a grid line (its ring and the course over it need
+    # not make whole cells); the stone banked at the sides is outside the gas and left out
+    crown, top = g.crown / IN, round((g.crown + g.vault) / IN / cz) * cz
     flue, wall, high = g.chimney_depth / IN, g.chimney_wall / IN, g.chimney_height / IN
     outer = half + g.pit_wall / IN
     back = long + end  # the flue's front
@@ -254,7 +283,12 @@ def write_case(
     case = Case()
     case.add(f"&HEAD CHID='{name}', TITLE='{kiln.name.replace(chr(39), '')}' /")
     case.add(f"&TIME T_END={seconds:g} /")
-    case.add(f"&MISC TMPA={ambient - KELVIN:.2f} /")
+    # FDS starts every run with a little noise in the flow; another seed is another run of
+    # the same case, and the two set a size on what the noise alone does
+    noise = "" if seed is None else f", RND_SEED={seed}"
+    case.add(f"&MISC TMPA={ambient - KELVIN:.2f}{noise} /")
+    if SOLVERS[solver]:
+        case.add(f"&PRES SOLVER='{SOLVERS[solver]}' /")
     case.add(
         "&DUMP DT_DEVC=0.25, DT_HRR=0.25, DT_SLCF=1.0, DT_BNDF=1.0E6, SMOKE3D=F, MASS_FILE=F /"
     )
@@ -322,14 +356,18 @@ def write_case(
     case.obst((-half, half, firebox, long, z0, 0), "HOT")  # the riser and the fill behind it
     # The setting: each piece a square post as wide as the round piece, on the grid's lines,
     # so the gas has the model's gaps to go through (a square shows 4/π of a round one's side)
-    tall = snap(0.0, g.setting_height / IN, cz)[1]
+    # Each piece of a row stands to its own height, the design's room under the vault left
+    # over it; ``tall`` is the tallest
+    heights = [max(cz, snap(0.0, h / IN, cz)[1]) for h in g.setting_heights]
+    tall = max(heights)
     wide = g.setting_piece / IN
     posts = [
-        (*snap(x / IN - wide / 2, wide, cx), *snap(y / IN - wide / 2, wide, cy))
+        (*centred(x / IN, wide, cx), *snap(y / IN - wide / 2, wide, cy))
         for x, y in g.setting_places
     ]
-    for post in posts:
-        case.obst((*post, 0, tall), "WARE")
+    tops = [heights[i % g.setting_across] for i in range(len(posts))]
+    for post, top_z in zip(posts, tops, strict=True):
+        case.obst((*post, 0, top_z), "WARE")
     lanes = sorted({(xa, xz) for xa, xz, _, _ in posts})
     ranks = sorted({(ya, yz) for _, _, ya, yz in posts})
     gaps = [
@@ -342,14 +380,12 @@ def write_case(
             f"({g.setting_gaps[0] / IN:.1f} in in a row, {g.setting_gaps[1] / IN:.1f} between rows)"
         )
     ware_faces = sum(
-        2 * ((xz - xa) + (yz - ya)) * tall + (xz - xa) * (yz - ya) for xa, xz, ya, yz in posts
+        2 * ((xz - xa) + (yz - ya)) * top_z + (xz - xa) * (yz - ya)
+        for (xa, xz, ya, yz), top_z in zip(posts, tops, strict=True)
     )
     ih = snap(0.0, g.inlet_height / IN, cz)[1]
     eh = snap(0.0, g.exit_height / IN, cz)[1]
-    cut = [
-        snap((x - g.inlet_width / 2) / IN, g.inlet_width / IN, cx)
-        for x in (*g.door_inlets, *g.wall_inlets)
-    ]
+    cut = [centred(x / IN, g.inlet_width / IN, cx) for x in (*g.door_inlets, *g.wall_inlets)]
     inlet_area = sum(xz - xa for xa, xz in cut) * ih
     exits = 0.0
     if inlets == "open":
@@ -381,7 +417,7 @@ def write_case(
         for xa, xz in cut:
             case.add(f"&VENT XB={case.xb((xa, xz, 0, 0, z0, z0 + ih))}, SURF_ID='AIR' /")
     for x in g.exit_places:
-        xa, xz = snap((x - g.exit_width / 2) / IN, g.exit_width / IN, cx)
+        xa, xz = centred(x / IN, g.exit_width / IN, cx)
         exits += (xz - xa) * eh
         case.hole((xa, xz, long - cy / 2, long + end + cy / 2, 0, eh))
     # The chimney: its base, then its walls in the 1-D model's pieces
@@ -471,6 +507,20 @@ def write_case(
         ("over the setting", (-half, half, tall, crown)),
     ):
         case.devc(f"gas {where}", (xa, xz, row, row, za, zb), f"QUANTITY='MASS FLUX Y', {area}")
+    # The same for pieces of more than one height, where the tallest piece's top divides
+    # nothing: over each file from its own top (its strip reaching half way to its
+    # neighbours), and in each lane between two files up to the lower one's top. Of a lane
+    # between unequal files, the half beside the taller one above the lower one's top is in
+    # neither
+    mids = [round((lanes[i][1] + lanes[i + 1][0]) / 2 / cx) * cx for i in range(len(lanes) - 1)]
+    bounds = [-edge, *mids, edge]
+    for i, top in enumerate(heights):
+        strip = (bounds[i], bounds[i + 1], row, row, top, crown)
+        case.devc(f"gas over file {i + 1}", strip, f"QUANTITY='MASS FLUX Y', {area}")
+    for i in range(len(lanes) - 1):
+        lane = (lanes[i][1], lanes[i + 1][0], row, row, 0, min(heights[i], heights[i + 1]))
+        between = f"gas between files {i + 1} and {i + 2}"
+        case.devc(between, lane, f"QUANTITY='MASS FLUX Y', {area}")
     inside = (-half - 1, half + 1, -1, long + 1, z0 - 1, crown + 1)
     for what in ("TOTAL", "RADIATIVE", "CONVECTIVE"):
         case.devc(
@@ -539,6 +589,8 @@ def write_case(
         "kiln_ware_faces_sq_ft": g.setting_faces / (12 * IN) ** 2,
         "soot_yield": soot,
         "radiation": radiation,
+        "seed": seed,
+        "solver": solver,
         "ambient_K": ambient,
         "water_kg_s": fuel * water,
         **held,
@@ -566,6 +618,26 @@ def averaged(path: Path, share: float) -> tuple[dict[str, float], dict[str, floa
         for i, n in enumerate(names)
     }
     return mean, spread, late[0][0], end
+
+
+def pressure(path: Path, start: float) -> tuple[int, int, int, float]:
+    """What a run's ``.out`` says of its pressure solver from ``start`` seconds on: the cap on
+    iterations, the steps it printed, how many of those stopped at the cap, and the worst
+    velocity error left across a mesh cut or a solid face, m/s (fds-practice.md, "The
+    pressure solver")."""
+    cap, steps, capped, worst, late = 0, 0, 0, 0.0, False
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        words = line.split()
+        if line.strip().startswith("Max pressure iterations:"):
+            cap = int(words[-1])
+        elif "Total Time:" in line:
+            late = float(words[-2]) >= start
+        elif late and line.strip().startswith("Pressure Iterations:"):
+            steps += 1
+            capped += int(words[-1]) >= cap
+        elif late and line.strip().startswith("Maximum Velocity Error:"):
+            worst = max(worst, float(words[3]))
+    return cap, steps, capped, worst
 
 
 def compare(
@@ -628,6 +700,13 @@ def read(name: str, share: float = 0.5, cases: Path = CASES) -> int:
         f"{one['soot_yield']:g}, {one['radiation']}; averaged {start:.1f} to {end:.1f} s"
     )
     print(f"held at: {one['state']}")
+    log = folder / f"{name}.out"
+    if log.exists():
+        cap, steps, capped, worst = pressure(log, start)
+        print(
+            f"pressure solver ({one.get('solver', 'fft')}): {capped} of {steps} printed steps "
+            f"stopped at the cap of {cap} iterations; worst velocity error {worst:.3f} m/s"
+        )
     print(f"{'':34s} {'1-D':>9s} {'FDS':>9s}")
     for what, ours, theirs in compare(one, dev, burned["HRR"]):
         print(f"{what:34s} {'-' if math.isnan(ours) else f'{ours:.1f}':>9s} {theirs:9.1f}")
@@ -719,6 +798,8 @@ def main(argv: list[str]) -> int:
             inlets=options.get("inlets"),
             damper=float(options.get("damper", 1.0)),
             open_up=options.get("firing", "held") == "open",
+            seed=int(options["seed"]) if "seed" in options else None,
+            solver=options.get("solver", "fft"),
         )
         print(f"{CASES / argv[2]}: {state['cell_count']:,} cells; {state['state']}")
         print(

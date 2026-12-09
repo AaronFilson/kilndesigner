@@ -236,7 +236,8 @@ test("/compare shows side-by-side 2D drawings, metrics table with deltas, and un
   });
 
   await page.goto(`/compare?left=${leftId}&right=${rightId}`);
-  await expect(page.getByRole("heading", { name: "Compare" })).toBeVisible();
+  // The page's own heading, not the two designs', which this test names "Compare Left/Right"
+  await expect(page.getByRole("heading", { name: "Compare", exact: true })).toBeVisible();
   await expect(page.locator(".drawing-2d svg")).toHaveCount(4);
   const table = page.locator(".compare-table");
   await expect(table).toBeVisible();

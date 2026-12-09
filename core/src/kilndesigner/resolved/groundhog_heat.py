@@ -4,8 +4,9 @@
 
 - the vault, over the firebox and the ware floor alike, its area growing from its inside to
   its outside as the ring's radius does, and to the end walls' outsides along the kiln. Its
-  outside is taken bare in still air, as under the kiln's roof: the rock work banked against
-  its sides is left out, so the vault's loss is an upper bound;
+  ring and the course laid over it are one thickness of the same brick. Its outside is taken
+  bare in still air, as under the kiln's roof: the stone banked against the kiln's sides
+  (``bank``) is left out, here and at the firebox's walls, so the loss is an upper bound;
 - the front wall, the vault's end and the step's depth under it, the door's bricking taken
   as wall;
 - the firebox's two low walls under the vault's springing, their outsides in still air;

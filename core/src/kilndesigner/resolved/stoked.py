@@ -43,10 +43,12 @@ unburnt in a clear fire. The convection's coefficient is the last minute's.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
+from itertools import pairwise
 
+import numpy as np
 from scipy.optimize import brentq
 
 from kilndesigner.resolved import chimney
@@ -297,6 +299,7 @@ class StokedFiring(Firing):
     stokes: tuple[Stoke, ...] = ()
     pace: float | None = None  # K/s held where the kiln can do better; None: flat out
     opened: bool = False  # the pace held by the fuel alone while the fire is clear
+    followed: bool = False  # the climb a logged curve's, held wherever the kiln can keep to it
 
     @property
     def fuel_burned(self) -> float:
@@ -413,12 +416,18 @@ def fire(
     pace: float | None = None,
     open_up: bool = False,
     limit_hours: float = 48.0,
+    follow: Callable[[float], float] | None = None,
 ) -> StokedFiring:
     """The climb from cold to the target or the time limit. ``pace`` (K/s): the rate of climb
     the stoker holds where the kiln could go faster; None: flat out, nothing held back and the
     wood keeping pace with the air. ``open_up``, with a pace: while the fire is clear the
     stoker holds the climb by the fuel alone, inlets and damper open (`_open_up`); once the
-    fire is to reduce, the air has to be held and the firing goes on as without it."""
+    fire is to reduce, the air has to be held and the firing goes on as without it.
+    ``follow``, in place of a pace: the chamber's temperature (K) the stoker aims at by each
+    time (s), a logged firing's curve (`curve`); where the kiln is behind it, it goes flat
+    out until it has caught up, and where it is ahead it holds."""
+    if follow is not None and pace is not None:
+        raise ValueError("a firing follows a curve or holds a pace, not both")
     dt = STEP_SECONDS
     ambient = kiln.ambient
     walls = [
@@ -448,9 +457,11 @@ def fire(
             return offset + slope * t + taken
 
         aim = before + (pace or 0.0) * dt
+        if follow is not None:
+            aim = max(before, follow(step * dt))
         paced, enough = (
             _hold(kiln, prod, warming, need(aim) / dt, aim, h, guess)
-            if pace is not None
+            if pace is not None or follow is not None
             else (None, False)
         )
         if paced is not None and enough:
@@ -534,4 +545,16 @@ def fire(
         tuple(stokes),
         pace,
         open_up and pace is not None,
+        follow is not None,
     )
+
+
+def curve(readings: Sequence[tuple[float, float]], start: float) -> Callable[[float], float]:
+    """A logged firing as the chamber's temperature (K) by time (s), for ``fire``'s
+    ``follow``: straight from ``start`` (K) at time 0 through each reading (s, K) in turn,
+    and held at the last."""
+    times = [0.0, *(t for t, _ in readings)]
+    temps = [start, *(k for _, k in readings)]
+    if any(b <= a for a, b in pairwise(times)):
+        raise ValueError("a log's readings are in order of time, each later than the last")
+    return lambda t: float(np.interp(t, times, temps))

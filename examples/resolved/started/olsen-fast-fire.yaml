@@ -1,0 +1,216 @@
+# Olsen's fast-fire wood kiln, laid brick by brick (Olsen, The Kiln Book, 4th ed., pp.139-141).
+# The ledger is docs/modeling/olsen-fast-fire-figures.md. Started 2026-12-08: the masonry
+# only. This folder holds kilns whose kind is not yet in build.KINDS (no heat, report or
+# sheet); core/tests/resolved/test_fast_fire.py loads this file.
+schema: 3
+kind: fast-fire
+name: Olsen's fast-fire wood kiln
+sources:
+  fig-5-35: "Olsen, The Kiln Book, 4th ed., p.139, Fig. 5-35: the cut-away view"
+  fig-5-36: "Olsen, The Kiln Book, 4th ed., p.139, Fig. 5-36: the section from the front"
+  fig-5-37: "Olsen, The Kiln Book, 4th ed., p.140, Fig. 5-37: top view of the firebox
+    foundation's brick layout, with the chimney's platform"
+  fig-5-39: "Olsen, The Kiln Book, 4th ed., p.140, Fig. 5-39: firebox construction and the
+    pull-out grate"
+  fig-5-43: "Olsen, The Kiln Book, 4th ed., p.141, Fig. 5-43: top views of shelf arrangements"
+  p-141: "Olsen, The Kiln Book, 4th ed., p.141: the door and the bag walls, in the text"
+  p-139: "Olsen, The Kiln Book, 4th ed., p.139: 'capable of firing to Cone 10 in 3½ hours
+    using a quarter of a cord of wood of any kind'"
+  table-a-1: "Olsen, The Kiln Book, 4th ed., p.309, Table A-1: 'Fast-fire wood firing
+    schedule', a logged firing of 4 hours 45 minutes ('This time is slow'), and under it:
+    'Les Blakebrough and I fired the same kiln design at my studio (elevation equals 6000
+    ft) in 1 hour and 55 minutes to Cone 10 flat'"
+  p-33: "Olsen, The Kiln Book, 4th ed., pp.33-35: a 12 by 24 in mullite shelf 1 in thick
+    weighs about 20.5 lb (docs/research/kiln-reference.md)"
+  fig-8-13: "Olsen, The Kiln Book, 4th ed., p.204, Fig. 8-13: the fast-fire firebox and its
+    grate, 24 by 12 in, of ¾ in rod 1½ in on centre (as the design record reads it,
+    examples/design2/fast-fire.yaml)"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  liners: "Rumford Fireplaces, 'Flues' (store page): clay flue liners are sold in two-foot
+    lengths (docs/research/clay-flue-liners.md, L1)"
+  hwi: "HarbisonWalker, Modern Refractory Practice: the standard 9 in shapes
+    (docs/research/brick-shapes.md)"
+brick:
+  length: {value: 9 in, source: hwi}
+  width: {value: 4.5 in, source: hwi}
+  thickness: {value: 2.5 in, source: hwi}
+foundation:
+  width: {value: 45 in, source: fig-5-37}  # 45", "(5 BRICKS)"
+  depth: {value: 40.5 in, source: fig-5-37}  # 40½", "4½ BRICKS"
+  channel: {value: 13.5 in, source: fig-5-37}  # the 13½" across a FIREBOX
+  courses:
+    value: 5
+    choice: "Fig. 5-39 draws five courses and prints 90 bricks, with 'Add 6th row for high
+      altitude'; p.140's text says '6 bricks tall'. Five, on the owner's answer of 2026-10-29
+      (the design record, examples/design2/fast-fire.yaml, 'five-courses')."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Fig. 5-39 prints LOW DUTY FIREBRICK. The library's Alsey Smithfield, a medium
+      duty brick its maker also certifies to low duty (masonry-materials.md, section 2.2)."
+chimney_base:
+  width:
+    value: 18 in
+    choice: "Fig. 5-37 draws the platform two bricks wide and prints '40 BRICKS FOR CHIMNEY
+      FOUNDATION'. Two bricks wide."
+  depth:
+    value: 18 in
+    choice: "Fig. 5-37 draws it about 13½ in deep behind the back wall, which with five
+      courses is 30 bricks, not the 40 printed. 18 in is 8 bricks a course and 40 in five:
+      the printed count is followed and the drawn depth is not. The owner, 2026-12-08: 'go
+      with what 40 bricks works out to', in standard bricks (common brick, which is
+      smaller, is left out of the model for now)."
+floor:
+  shelf: {value: 18 in, source: fig-5-39}  # 18" X 18" MULLITE SHELVES
+  thickness:
+    value: 1 in
+    choice: "Not printed for the floor's shelves. The setting's shelves in Fig. 5-35 are
+      12 x 24 x 1 in; the same thickness."
+  material: {value: mullite kiln shelf, source: fig-5-39}
+chamber:
+  courses:
+    value: 16
+    choice: "Fig. 5-35 prints 36\"-40\" from the floor to the side walls' top. Sixteen courses
+      of 2½ in are 40 in, the range's top; fifteen are 37½ in. Sixteen: with it Olsen's own
+      rule for the chimney (p.140) comes nearest his 14 ft. The owner, 2026-12-08: '16 is
+      reasonable, stay with that'."
+  door: {value: 27 in, source: fig-5-35}  # the 27" between the two front piers
+  material:
+    value: ifb-k23
+    choice: "Fig. 5-35 prints 2300 IFB WALLS AND ARCH. The library's K-23, a 2300 F
+      insulating firebrick."
+exit:
+  width: {value: 9 in, source: fig-5-36}  # EXIT FLUE 9" X 7½"
+  height: {value: 7.5 in, source: fig-5-36}
+  lintel:
+    value: 13.5 in
+    choice: "Nothing drawn or printed spans the exit flue, and a 9 in brick laid over a 9 in
+      opening bears on nothing. The 13½ in straight of the standard shapes, bearing 2¼ in at
+      each end. The owner, 2026-12-08: 'a 13.5\" is reasonable, stay with that'."
+door:
+  courses:
+    value: 11
+    choice: "Fig. 5-35 prints DOOR LAID IN ROWLOCK and p.140 has the door's bricks 'go up past
+      the arch'. Bricks on edge are 4½ in a course: eleven reach 49½ in over the floor, past
+      the arch's top at 49 in and ½ in short of the piers' top."
+  hole: {value: 2.5 in, source: p-141}  # "an empty hole, about 2½ x 2½in., ... at the top center"
+  material:
+    value: ifb-k23
+    choice: "Not printed. The walls' brick."
+bag_wall:
+  rows: {value: 2, source: p-141}  # "Two rows high is sufficient for the bagwall"
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Fig. 5-44 prints ROWLOCK BRICK 4½\" SOLID and no material. It stands in the fire
+      from the inlet flue: the foundation's hard brick."
+shelves:
+  length: {value: 24 in, source: fig-5-35}  # 12" X 24" X 1 SHELVES
+  width: {value: 12 in, source: fig-5-35}
+  thickness: {value: 1 in, source: fig-5-35}
+  gap: {value: 1 in, source: fig-5-43}  # 1" GAP; p.142: between them and at the back
+  weight: {value: 20.5 lb, source: p-33}
+  material:
+    value: mullite kiln shelf
+    choice: "Fig. 5-35 prints the shelves' size and no material. The floor's."
+chimney:
+  inside: {value: 9 in, source: fig-5-36}  # CHIMNEY 9" X 9" X 14'
+  height: {value: 14 ft, source: fig-5-36}
+  wall:
+    value: 0.63 in
+    choice: "Fig. 5-37 prints '(Made from chimney flues)' and no wall. A clay flue liner's
+      wall, worked from a maker's weights, is 0.63 in for the 8½ in size and 0.74 in for
+      the 13 in (clay-flue-liners.md, Derived). No listed liner is 9 in inside: the printed
+      9 in is kept as the inside, with the smaller liner's wall."
+  liner: {value: 2 ft, source: liners}
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "A liner is a fired fireclay body and no liner's own properties were found. The
+      library's Smithfield fireclay brick stands for it (clay-flue-liners.md)."
+# Each firebox's grate. Not in the solid: the air's way in under and over it is worked from it.
+grate:
+  length: {value: 24 in, source: fig-8-13}  # Fig. 5-39 prints 24-27" LONG
+  width: {value: 12 in, source: fig-8-13}  # Fig. 5-39 prints 12-13" WIDE
+  bar: {value: 0.75 in, source: fig-8-13}  # ¾" ROD 1½" ON CENTRE
+  pitch: {value: 1.5 in, source: fig-8-13}
+  height:
+    value: 7 in
+    choice: "Fig. 5-39 prints the grate 7-8\" TALL and p.199 places 'the grate height at 6 to
+      7in.' for this kiln: 7 in, the one height in both, taken to the bars' top."
+fire:
+  moisture:
+    value: 0.12
+    choice: "p.139 says 'wood of any kind' and names no place. Air-dried wood, 12 % water
+      wet basis (kiln-fuels.md section 5: FAO UBET's figure, the rule where no place is
+      printed)."
+  heating_value:
+    value: 18.5 MJ/kg
+    choice: "Net, of the oven-dry wood: 17.9 to 19.0 MJ/kg for any stem wood (kiln-fuels.md,
+      [F1] Table 1); the middle."
+  # How the kiln is fired, not what it is.
+  air_ratio:
+    value: 1.2
+    choice: "The air ratio while the fire is kept clear. No source measures this kiln's. One
+      measured wood pottery kiln lost 48 % of its heat up the chimney at 900 to 1000 °C,
+      which lies between air ratios of 1.0 and 1.2 (firebox-efficiency.md §4, [P2]); 1.2."
+  reducing_ratio:
+    value: 0.9
+    choice: "The air ratio once the stoker reduces: the project's figure for a reducing fire
+      (combustion-and-masonry.md §8). p.139 has the kiln fire with an 'alternating
+      atmosphere of oxidation and reduction', which a steady ratio does not show."
+  reduce_from:
+    value: 900 degC
+    choice: "Where the stoker starts to reduce: potters fire clear to about 900 °C and start
+      body reduction near cone 010 (combustion-and-masonry.md §8). p.142's log has
+      'reducing flames coming out of the door blow hole' at 1250 °F (677 °C), sooner."
+  climb:
+    value: 360 delta_degC/hour
+    choice: "The rate of climb held while the kiln could go faster: p.139's 'Cone 10 in 3½
+      hours', from the room to 1285 °C, is 360 °C an hour."
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware:
+    value: 139 lb
+    choice: "No setting is weighed. 160 kg per cubic metre, a kiln maker's test load
+      (kiln-settings.md §2), of the setting's space: the shelves' 24 by 25 in plan to the
+      walls' top, 40 in, which is 13.9 cu ft (p.140: 'a 12 to 16cu.ft kiln')."
+  shelves:
+    value: 123 lb
+    choice: "Six shelves at 20.5 lb: three layers of two, as Figs. 5-35 and 5-36 draw. The
+      first two layers are the ones laid on the bag walls."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "No specific heat is held for ware or for a mullite shelf. VDI's fireclay curve,
+      which the library holds under this brick, stands for both."
+site:
+  ambient: {value: 70 degF, choice: "a room temperature to start from"}
+rating:
+  cone: {value: "10", source: p-139}  # "capable of firing to Cone 10 in 3½ hours"
+  temperature: {value: 2345 degF, choice: "Orton's cone 10 at 60 °C an hour"}
+printed:
+  firebricks: {value: 90, source: fig-5-39}  # LOW DUTY FIREBRICK 90 required
+  firebricks_with_sixth_row: {value: 109, source: fig-5-39}  # Add 6th row ... 109 bricks required
+  chimney_base_bricks: {value: 40, source: fig-5-37}  # 40 BRICKS FOR CHIMNEY FOUNDATION
+  capable: {value: 3.5 h, source: p-139}
+  fastest: {value: 115 min, source: table-a-1}  # at 6000 ft, to cone 10 flat
+  # Table A-1's firing, lit at 4:55: the first reading at 5:00, then every quarter hour to
+  # "Cone 10 down" at 9:00. It was held at 1285 to 9:45; "This time is slow."
+  log_first: {value: 5 min, source: table-a-1}
+  log_step: {value: 15 min, source: table-a-1}
+  log:
+    - {value: 190 degC, source: table-a-1}
+    - {value: 315 degC, source: table-a-1}
+    - {value: 455 degC, source: table-a-1}
+    - {value: 580 degC, source: table-a-1}  # "Start other firebox"
+    - {value: 720 degC, source: table-a-1}
+    - {value: 790 degC, source: table-a-1}  # "Damper ½ open" (¾ closed until here)
+    - {value: 900 degC, source: table-a-1}
+    - {value: 955 degC, source: table-a-1}
+    - {value: 1016 degC, source: table-a-1}
+    - {value: 1050 degC, source: table-a-1}
+    - {value: 1095 degC, source: table-a-1}
+    - {value: 1105 degC, source: table-a-1}
+    - {value: 1180 degC, source: table-a-1}
+    - {value: 1205 degC, source: table-a-1}  # "Damper ¾ open"
+    - {value: 1235 degC, source: table-a-1}
+    - {value: 1260 degC, source: table-a-1}
+    - {value: 1285 degC, source: table-a-1}  # "Cone 10 down"; "Damper fully open" at the next
