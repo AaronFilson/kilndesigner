@@ -780,6 +780,50 @@ def test_a_laid_kilns_fds_case_is_cut_from_its_bricks(
     (tmp_path / "part" / "part_hrr.csv").write_text("\n".join(burned) + "\n", encoding="ascii")
     assert fds.read("part", 0.5, tmp_path) == 0
     assert "air drawn through what is open, kg/h" in capsys.readouterr().out
+    # A point in the book's logged firing, the damper at a share the grid cannot cut and FDS
+    # given less than the 1-D model's fuel. The slab is cut in whole cells (a third of the
+    # flue's six, for a quarter asked) and the 1-D model's path is drawn through what is cut
+    logged = fds.write_case(
+        FAST_FIRE, "logged", at=900.0, logged=True, damper=0.25, fuel=0.84, out=tmp_path
+    )
+    assert logged["state"] == "1.6 h into the book's logged firing, the ware at 900 C"
+    assert (logged["asked"], logged["damper"]) == ([1.0, 0.25], pytest.approx(1 / 3))
+    assert logged["flue_top_sq_in"] == pytest.approx(27.0)
+    assert logged["same_openings"] is False
+    # What the fire takes, what its path draws through the mouths and the damper as cut at
+    # that minute's gas temperatures, and what it would draw with everything open
+    took, through, wide = (logged[k] * 3600 for k in ("air_kg_s", "cut_air_kg_s", "open_air_kg_s"))
+    assert (took, wide) == pytest.approx((211, 330), rel=0.01)
+    assert through == pytest.approx(180, rel=0.01)  # under what the fire takes: too shut
+    whole = logged["fuel_kg_s"] / 0.88 / (2 * 24 * 12 * 0.0254**2)
+    text = (tmp_path / "logged" / "logged.fds").read_text(encoding="ascii")
+    assert f"MASS_FLUX(1)={0.84 * whole:.6f}" in text
+    names = [line.split("'")[1] for line in text.splitlines() if line.startswith("&DEVC")]
+    (tmp_path / "logged" / "logged_devc.csv").write_text(readings(names), encoding="ascii")
+    (tmp_path / "logged" / "logged_hrr.csv").write_text("\n".join(burned) + "\n", encoding="ascii")
+    mean = fds.averaged(tmp_path / "logged" / "logged_devc.csv", 0.5)[0]
+    rows = {what: (ours, theirs) for what, ours, theirs in fds.compare(logged, mean, 270.0)}
+    wet = 0.84 * logged["fuel_kg_s"] + logged["water_kg_s"]
+    assert rows["air drawn through what is open, kg/h"] == pytest.approx(
+        (through, (7.5 - wet) * 3600)
+    )
+    heat = logged["heat_W"] / 1000
+    assert rows["the fuel's whole heat, kW"] == pytest.approx((heat, 0.84 * heat))
+    assert fds.read("logged", 0.5, tmp_path) == 0
+    out = capsys.readouterr().out
+    assert "the 1-D fire takes 211 kg/h of air; its path draws" in out
+    assert "FDS is given 0.84 of the 1-D model's fuel" in out
+    # The design's own firing is the other one a point is cut from
+    own = fds.one_d(load_kiln(FAST_FIRE), 0.9, 900.0)
+    assert own["state"] == "2.5 h into the design's firing, the ware at 903 C"
+    with pytest.raises(ValueError, match="firing=logged: a point in the logged firing wants at="):
+        fds.write_case(FAST_FIRE, "nowhere", logged=True, out=tmp_path)
+    with pytest.raises(ValueError, match="fuel 0: the share of the 1-D model's fuel"):
+        fds.write_case(FAST_FIRE, "none", fuel=0.0, out=tmp_path)
+    with pytest.raises(ValueError, match="no firing of a groundhog is printed"):
+        fds.write_case(GROUNDHOG, "followed", at=500.0, logged=True, out=tmp_path)
+    with pytest.raises(ValueError, match="only the fast-fire kiln's case takes a share of the"):
+        fds.write_case(GROUNDHOG, "lean", fuel=0.8, out=tmp_path)
     # Cells too tall for the arch's ring leave it one cell, hot below
     coarse = fds.write_case(FAST_FIRE, "coarse", air_ratio=0.9, cells="1.5x1.5x5", out=tmp_path)
     assert coarse["cell_count"] < state["cell_count"] / 3

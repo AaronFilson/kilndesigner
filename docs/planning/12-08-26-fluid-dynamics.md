@@ -225,6 +225,20 @@ file ships with FDS's verification set; the runs are small.
   the grid's in the flue, not the handbook's fittings, and record §4 is answered that way.
 - Then: a kiln run with the chimney alone refined (6 to 12 cells across), about 3 to 5 h, to confirm
   on the kiln.
+- *Done 2026-12-09* (record §4.1; the input is under `Validation/Convection`): 3, 6 and 9 cells
+  across, and 6 with cells twice as tall. All draw 83 to 84 % of the correlation's flow at the
+  correlation's film coefficient. **The shortfall is known (16 to 17 %, inside the correlation's
+  own ±20 to 25 %), but the reading the pass hoped for does not hold.** NIST's finer grids draw
+  more with a film coefficient 1.8 and 3.6 times the correlation's, so they put more heat in; and
+  the duct's flow is made by heat from its walls, where a kiln's flue is fed hot gas. A plain
+  stack with its heat fixed (`hs-*`, this project's own case: a flue 9 in square and 14 ft tall)
+  was cut to ask the question without the heat changing, at 3, 6, 9, 12 and 18 cells across.
+  **It does show a coarse flue short of draft:** its whole loss is 1.76 times the handbook's at
+  three cells, 1.49 at six and 1.19 at eighteen (75, 82 and 92 % of the flow for the same lift),
+  the friction right and the excess at the entrance and the exit.
+- The "Then" run, sharpened by that: a kiln case with the chimney alone in cubes twelve to
+  eighteen across (its entrance at the foot and its top), the rest as now. If FDS's air comes up
+  by a tenth, the kilns' shortfall is mostly the chimney's ends on a coarse grid. Not run.
 
 **B2. Thick orifice (VER §3.11).**
 - Change: rerun with 2, 3, 4 and 6 cells across the opening (the project's slots and inlets).
@@ -233,12 +247,35 @@ file ships with FDS's verification set; the runs are small.
 - Pass: the error at 2 to 4 cells is known. It says how far the inlets' 0.46 to 0.57 and the damper's
   0.62 "orifice coefficients" (record §5.3) can be read. Fail (large error): use HVAC leaks or ducts
   for small openings (C6).
+- *Done 2026-12-09* (record §4.1), with 2, 3, 4, 5, 6 and 10 cells across and NIST's own 20, and
+  three cases of this project's with the baffle twice as thick as the opening is wide.
+  **The error is known, it is large, and it goes both ways.** A thin plate: FDS's loss over the
+  handbook's is 2.0 at two cells, 1.6 at three and four, 1.25 to 1.44 at six, 1.18 at ten, 1.07
+  at twenty. A thick opening: 0.72 to 0.82 at three, six and twelve cells (FDS has no narrowed
+  stream inside it). A plain flue with its entrance and exit (`hs-*`, cut for B1): 1.76 at three
+  cells, 1.49 at six, 1.19 at eighteen, the excess at its two ends. The kilns' whole shortfall
+  in air (losses 1.7 times the handbook's on the groundhog, 1.26 to 1.42 on the fast-fire) is
+  inside that. So record §4 is answered this far: FDS's draw on these grids is no evidence
+  against the handbook's fittings, and the 1-D model keeps them. It is not shown that the
+  shortfall is the grid's. The orifice coefficients of record §5.3 (holes in a slab or between
+  bricks, two to four cells across) are to be read as low: such a hole's flow at a given
+  pressure is under by a fifth to three tenths.
+- Then (not run): one kiln case with cubes and twenty cells across every opening and the flue.
+  The fast-fire kiln at half its cell size (twelve across the flue, six across each inlet flue)
+  is 1.7 million cells, about a day for 15 s, and would still not be there. Until then FDS's own
+  draw is not a check of the 1-D model's, and a comparison of heat should give FDS the air
+  (`inlets=held`, the groundhog's cases) or the fuel for the air it draws (`fuel=`, the
+  fast-fire's).
 
 **B3. Duct friction (VER §5.1, Moody).**
 - Change: the turbulent smooth square duct at 3, 6 and 12 cells across (the test uses 32).
 - Cost: small; 1 to 2 h.
 - Checked against: Colebrook (FDS 4.6 to 6.0 % above at Nz = 32).
 - Pass: the friction error of the flue and lanes at the project's cells is known.
+- *Done 2026-12-09* (record §4.1; the input is under `Validation/Moody_Chart`, not Verification):
+  3, 6, 8 and 12 cells across at three flows. At a kiln flue's flow (Re 8,500) FDS's friction is
+  5 to 12 % under Colebrook's; at Re 60,000 and 770,000 it is 3 % under to 5 % over. **Passed:
+  known, and small.** Friction is not why FDS draws less air.
 
 **B4. Radiation in a box (VER §9.2).**
 - Change: rerun at 3.8 cm cells (the project's) and with 100 and 400 angles.
@@ -246,6 +283,10 @@ file ships with FDS's verification set; the runs are small.
 - Checked against: the exact answer (FDS's own: about 10 % residual at 5 cm, under 1 % at 1 cm).
 - Pass: the radiative error at the project's cells is known. Read it against the 17 to 40 % movement
   of the brick's heat at cone 10.
+- *Done 2026-12-09* (record §4.1): at 3.8 cm cells and the default 100 angles the flux between two
+  walls is 3 % high on the mean and ±10 % from point to point; 400 and 1000 angles take the
+  scatter out and leave 6 % high. **Passed: known.** It is a few per cent on a whole face, far
+  under the brick's 17 to 40 %; that movement is not the radiation solver's.
 
 ## Stage C: physics settings for a hot enclosure
 
@@ -350,6 +391,14 @@ The two holds together (`ff-both`): the air is the damper's (73 %), the spill st
 where the damper alone had 93) and the chamber takes 30.3 kW where it took 24.9.
 Still wanted: a second seed, and FDS given the fuel for its own air (the comparison of heat
 kept under the damper carries a richer fire than set).
+*Both run 2026-12-10 (record §5.9, `ff-back-s2`, `ff-own`, `ff-damp-own`).* Two seeds of
+`ff-back` agree to 1.3 % on the air, 0.6 kW on the heat to the chamber and 6 °C on every gas
+temperature, the chimney's top included, so the half cover's 5 kW and the damper's fall are
+far outside one run's noise. With the fuel sized to FDS's own air (air ratio 0.92 and 0.94
+where the first cases ran at 0.80 and 0.76) the same heat burns inside, 20 kW less burns
+outside and the chamber takes 1.7 kW more; the damper half in still leaves the chamber 58 %
+of its heat on 75 % of the air, so that fall was not the richer fire. D1 is done as far as
+these grids go; what is left of it is the grid itself (stage B's "Then").
 
 **D2. The two firing logs.** Anderson Ranch (book p.142, about 10 h to cone 10 everywhere, 8600 ft,
 damper by quarters, second firebox at 760 °C) and the p.309 log (4 h 45 min, damper by temperature,
@@ -363,6 +412,20 @@ but the first on 26 to 63 % of the chimney's air, and the damper opening it want
 log's "¾-closed" start (0.18 to 0.30 of the flue) and is narrower than the log's from there
 (`olsen-fast-fire-figures.md`, "The heat and the draft"). Pass in kind: the log is within the kiln,
 as the book says ("This time is slow"). The Anderson log is another size of kiln and is not done.
+*The FDS half done 2026-12-10* (record §5.9; `log-720`, `log-900`, `log-1235`: the kiln at the
+minute the log has the ware there, the 1-D model's fuel, the mouths wide open, the flue dampered
+as the log says in whole cells, FDS finding the air). **Passes in kind where it can be asked.** At
+900 °C with the damper half open FDS draws 217 kg/h where the fire following the log takes 211,
+and the two models have the same fire and agree on the chamber. At 720 °C with a third open (the
+log's quarter cannot be cut: the flue is six cells deep) it draws 160 against 199, the fire at
+air ratio 1.0 and still burning out in the kiln. At 1235 °C with two thirds open it draws 255
+against 132: the 1-D half's "the log's damper is wider than the model needs", now with a solver's
+own air, so it is not the handbook's fittings; on the model's fuel the chamber gives heat back
+there. The wood that would use that air is 1.9 times the model's at that minute, the size of the
+book's quarter cord against the model's 236 lb (Derived, not tested). With the damper a third
+open and the mouths wide, two fifths of what comes in at the mouths goes out again under the
+lintels. Still wanted: the same three points with each mouth half covered, and `log-1235` on
+1.9 times the fuel, which would say whether the kiln then holds its climb.
 
 **D3. "less than a quarter of a cord … for a 3½ to 4-hour firing" (p.143).** Tests the 1-D model's
 fuel and time. Note it conflicts with the Anderson log's 10 h; say which firing a check is against.
@@ -377,6 +440,15 @@ draws: with it the figures are 193 lb, 1.53 h and four fifths, and the logged fi
 
 **D4. "All hard bricks … 12 to 14 hours" for 40 ft³ (p.143).** Tests the 1-D model's wall heat
 storage, not FDS.
+*Done in kind 2026-12-08, and tried again 2026-12-09.* No kiln in the repo is the 40 ft³ one the
+sentence is about, and the fast-fire is a third of it, so the print's hours are not a figure to
+meet. What the model can show is the direction and its size: the fast-fire's chamber and door in
+the foundation's firebrick reach cone 10 flat out in 6.85 h where the insulating build takes about
+1½ (4.7 times; `olsen-fast-fire-figures.md`, "In hard brick"), and the chamber alone in firebrick,
+the door left insulating, takes 4.42 h against 1.48
+(`sweep.py examples/resolved/olsen-fast-fire.yaml "chamber.material=ifb-k23,firebrick-medium-duty-smithfield"`).
+Hard brick costs three to five times the hours in the model. A check against the print's own
+12 to 14 h needs a 40 ft³ kiln modelled: not done.
 
 **D5. The groundhog's cool back** (p.75, p.113). Tests FDS directly, in kind: front against back and
 the bottom of the back side walls. Today's front-to-back 2 to 2.7 agrees in kind. After A and B,

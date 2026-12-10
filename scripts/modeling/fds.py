@@ -8,10 +8,10 @@ NIST's own Linux bundle; nothing of it is in the engine. The steps, and what it 
 checked for here: docs/research/fluid-dynamics.md.
 
     uv.exe run python scripts/modeling/fds.py case <design.yaml> <name> [cells=1.5x3x1.5]
-        [air=1.2 | at=<ware °C> [firing=held|open]] [inlets=open|held|<share open>]
+        [air=1.2 | at=<ware °C> [firing=held|open|logged]] [inlets=open|held|<share open>]
         [damper=<share open>] [soot=0] [seconds=10] [radiation=gray|wsgg]
         [seed=<whole number>] [solver=fft|uglmat] [over=18]
-        [grate=closed|centre|mouth] [fireboxes=own|held]
+        [grate=closed|centre|mouth] [fireboxes=own|held] [fuel=<share of the 1-D model's>]
     wsl -d Debian --cd <repo> -- bash scripts/modeling/fds-image/run.sh <processes> <name>...
     uv.exe run python scripts/modeling/fds.py read <name> [share]
     uv.exe run python scripts/modeling/fds.py series <name> [measurement ...]
@@ -62,8 +62,14 @@ brick a block, the arch in steps from its bricks' outlines, the chimney's liners
 in cells of 1½ by 1½ by 1¼ in, which divide the brick and its course. Its two mouths are open
 and FDS finds the air, or each is part covered (``inlets=0.5``: bricks from the lintel down)
 and a damper part shut (``damper=0.5``: a slab across the flue at the back wall's top); a
-settled state is then the 1-D model's through the same openings. ``inlets=held`` and
-``firing`` are not taken for it yet. Its wood gas comes off the ground under each grate's
+settled state is then the 1-D model's through the same openings. ``at=`` cuts a point in
+its firing with the mouths and the damper as given and FDS finding the air: the design's own
+firing, or with ``firing=logged`` the book's logged one as the 1-D model follows it (give
+``damper=`` the log's setting at that reading); FDS's air is then set beside what the 1-D
+model's path draws through the same openings at that minute's gas temperatures. ``fuel=0.84``
+gives FDS that share of the 1-D model's fuel: FDS draws less air than the 1-D model, and
+this puts its fire back at the air ratio meant. ``inlets=held`` and ``firing=open`` are not
+taken for it yet. Its wood gas comes off the ground under each grate's
 plan: ``grate=closed`` (against the closed end, part of it under the inlet flue, as p.204
 prints: "as far back in the firebox as possible"; the choice unless given, and the owner's,
 2026-12-09: "follow the book"), ``grate=centre`` (midway along the firebox, as Fig. 5-36
@@ -96,6 +102,7 @@ from kilndesigner.resolved import groundhog_heat as heat
 from kilndesigner.resolved.fast_fire import FastFireGeometry, FastFireKiln
 from kilndesigner.resolved.groundhog import GroundhogKiln, HogGeometry
 from kilndesigner.resolved.stoked import Drawn, SettledPath, Stoked, StokedFiring
+from kilndesigner.v2.heat import draft
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "scratch" / "fds"
@@ -199,6 +206,7 @@ def one_d(
     open_up: bool = False,
     mouths: float = 1.0,
     damper: float = 1.0,
+    logged: bool = False,
 ) -> dict[str, Any]:
     """The 1-D model's state a case is held at.
 
@@ -210,21 +218,38 @@ def one_d(
     beside ``open_air_kg_s``, what the 1-D model says the chimney would draw at that minute's
     gas temperatures with nothing held back. ``open_up``: the firing held by the wood alone,
     everything open while the fire is clear (``stoked.fire``), where the fire takes nearly
-    all of that air. ``mouths`` and ``damper`` (the fast-fire kiln, settled): the share of
-    each mouth and of the flue left open, which the settled state is then drawn through."""
+    all of that air. ``mouths`` and ``damper`` (the fast-fire kiln): the share of each mouth
+    and of the flue left open, which the settled state is then drawn through. ``logged`` (the
+    fast-fire kiln, with ``at``): the point is in the book's logged firing as the 1-D model
+    follows it (``fast_fire_heat.fire(logged=True)``), not in the design's own.
+
+    At a point in the fast-fire kiln's firing the state also has ``cut_air_kg_s``: what the
+    1-D model's path draws through the openings as cut (``mouths``, ``damper``) with its gas
+    at that minute's temperatures. It is the figure FDS's air through the same openings is
+    set beside; ``air_kg_s`` is still what the fire takes."""
     if isinstance(kiln, FastFireKiln):
         held = {"mouths": mouths, "damper": damper}
-        return _one_d(
+        cut = fast_fire_heat.stoker(kiln, **held)
+        state = _one_d(
             air_ratio,
             at,
             open_up,
             kiln.rating.temperature.kelvin(),
-            fast_fire_heat.stoker(kiln, **held),
+            cut,
             lambda t, ratio: fast_fire_heat.gas_path(kiln, t, ratio, **held),
             lambda t, ratio: fast_fire_heat.settled(kiln, t, ratio, **held),
             lambda t: fast_fire_heat.steady_loss(kiln, t).parts["arch"].surface,
-            lambda: fast_fire_heat.fire(kiln, paced=True, open_up=open_up),
+            lambda: fast_fire_heat.fire(kiln, paced=not logged, logged=logged, open_up=open_up),
+            "the book's logged" if logged else "the design's",
         )
+        if at is not None:
+            temps = {
+                "chamber": float(state["gas_K"]),
+                **dict(zip(cut.stack.zones, state["stack_K"], strict=True)),
+            }
+            prod = cut.products(float(state["air_ratio"]))
+            state["cut_air_kg_s"] = draft.draw(cut.path, temps, prod).air
+        return state
     return _one_d(
         air_ratio,
         at,
@@ -248,6 +273,7 @@ def _one_d(
     settled: Callable[[float, float], Drawn],
     roof: Callable[[float], float],
     fire: Callable[[], StokedFiring],
+    whose: str = "the design's",
 ) -> dict[str, Any]:
     """``one_d`` for any stoked kiln, given its own heat model's parts."""
     if at is None:
@@ -280,7 +306,7 @@ def _one_d(
     prod = burning.products(stoke.air_ratio)
     given = stoke.fuel * prod.mass * (prod.h(stoke.gas) - prod.h(stoke.top))
     return {
-        "state": f"{stoke.time / 3600:.1f} h into the design's firing"
+        "state": f"{stoke.time / 3600:.1f} h into {whose} firing"
         f"{' with everything open' if open_up else ''}, the ware at "
         f"{stoke.chamber - KELVIN:.0f} C",
         "hours": stoke.time / 3600,
@@ -372,6 +398,8 @@ def write_case(
     over: float = OVER,
     grate: str | None = None,
     fireboxes: str | None = None,
+    logged: bool = False,
+    fuel: float = 1.0,
     out: Path = CASES,
 ) -> dict[str, Any]:
     """Write the case and the 1-D model's state beside it; return that state. ``over``: the
@@ -379,9 +407,15 @@ def write_case(
     fast-fire kiln's grates rest in their fireboxes, ``closed`` (against the closed end,
     unless given: p.204, and the owner, 2026-12-09), ``centre`` or ``mouth``. ``fireboxes``:
     that kiln's firebox faces at their ``own`` temperature (unless given) or ``held`` at the
-    ware's."""
+    ware's. ``logged`` (that kiln, with ``at``): the point is in the book's logged firing.
+    ``fuel`` (that kiln): the share of the 1-D model's fuel FDS is given, to set the fire's
+    air ratio on the air FDS draws and not on the 1-D model's."""
     if solver not in SOLVERS:
         raise ValueError(f"solver {solver!r}: one of {', '.join(SOLVERS)}")
+    if logged and at is None:
+        raise ValueError("firing=logged: a point in the logged firing wants at=<ware °C>")
+    if not 0 < fuel <= 2:
+        raise ValueError(f"fuel {fuel:g}: the share of the 1-D model's fuel, over 0 and to 2")
     kiln = build.load(design)
     if not isinstance(kiln, GroundhogKiln | FastFireKiln):
         raise ValueError(
@@ -422,7 +456,13 @@ def write_case(
             mouths=mouths,
             damper=damper,
             fireboxes=fireboxes or "own",
+            logged=logged,
+            share=fuel,
         )
+    if logged:
+        raise ValueError("firing=logged: no firing of a groundhog is printed to follow")
+    if fuel != 1.0:
+        raise ValueError("fuel: only the fast-fire kiln's case takes a share of the fuel")
     if grate is not None:
         raise ValueError("grate: only the fast-fire kiln's case takes where its grates rest")
     if fireboxes is not None:
@@ -782,6 +822,8 @@ def write_laid_case(
     mouths: float = 1.0,
     damper: float = 1.0,
     fireboxes: str = "own",
+    logged: bool = False,
+    share: float = 1.0,
 ) -> dict[str, Any]:
     """The fast-fire kiln's case, cut from its brick list (``fast_fire.bricks``).
 
@@ -810,6 +852,13 @@ def write_laid_case(
     top, pushed in from behind (its kind and place are printed nowhere: this tool's). A
     settled state is the 1-D model's through the same openings.
 
+    ``at`` with ``logged``: a point in the book's logged firing as the 1-D model follows it.
+    The faces, the chimney and the fuel are that minute's; the mouths and the damper are as
+    cut (the log's own setting is the caller's to give), and FDS finds the air through them.
+    ``share``: the share of the 1-D model's fuel let in. FDS draws less air than the 1-D
+    model, so at the 1-D model's fuel its fire is richer than set; a share equal to FDS's air
+    over the 1-D model's puts the fire back at the air ratio meant.
+
     The frame is the kiln's own: x across (the centre line 0), y from the foundation's front,
     z up from the ground. Above the kiln only a column round the chimney is modelled."""
     if cells.endswith("r"):
@@ -827,13 +876,26 @@ def write_laid_case(
     cx, cy, cz = (float(v) for v in (cells.split("x") * 3)[:3])
     steps = (cx, cy, cz)
     g = FastFireGeometry.of(kiln)
-    held = one_d(kiln, air_ratio, at, mouths=mouths, damper=damper)
+    # A mouth's cover and the damper's slab are cut in whole cells: the share left open is
+    # the nearest the grid has, never shut and never whole, and the 1-D model's state is
+    # drawn through that share, not the one asked for
+    mouth_rows = round(g.firebox_top / IN / cz)
+    open_rows = mouth_rows
+    if mouths < 1:
+        open_rows = max(1, min(mouth_rows - 1, round(mouths * mouth_rows)))
+    flue_cells = max(1, round(g.chimney_inside / IN / cy))
+    open_deep = flue_cells
+    if damper < 1:
+        open_deep = max(1, min(flue_cells - 1, round(damper * flue_cells)))
+    asked = (mouths, damper)
+    mouths, damper = open_rows / mouth_rows, open_deep / flue_cells
+    held = one_d(kiln, air_ratio, at, mouths=mouths, damper=damper, logged=logged)
     ambient = kiln.site.ambient.kelvin()
     burning = fast_fire_heat.stoker(kiln)
     water = kiln.fire.moisture.number() / (1 - kiln.fire.moisture.number())
     eps = kiln.shell.brick_emissivity.number()
     faces: list[float] = held["stack_faces_K"]
-    fuel = float(held["fuel_kg_s"])
+    fuel = float(held["fuel_kg_s"]) * share
 
     def line(value: float, n: int) -> float:
         """A place along an axis (m) on the grid's nearest line (in)."""
@@ -969,20 +1031,16 @@ def write_laid_case(
     case.hole((ex0, ex1, fy0 - 1.5 * cy, fy0 + cy / 2, floor, exit_top))
     # A mouth part covered: bricks stood in it from its lintel down, a cell thick in the
     # plane of the kiln's side, so the air comes in low
-    rows = round(box / cz)
-    open_rows = rows if mouths >= 1 else max(1, min(rows - 1, round(mouths * rows)))
     open_to = open_rows * cz
-    if open_rows < rows:
+    if open_rows < mouth_rows:
         for xa, xb, space in ((half - cx, half, front_box), (-half, -half + cx, back_box)):
             cover = (xa, xb, space[2], space[3], open_to, box)
             case.obst(cover, surfaces(cover))
     mouth_open = [(s[3] - s[2]) * open_to for s in (front_box, back_box)]
     # A damper: a slab across the flue at the back wall's top, pushed in from behind, the
     # flue's whole width open for a share of its depth at the kiln's side
-    deep = round((fy1 - fy0) / cy)
-    open_deep = deep if damper >= 1 else max(1, min(deep - 1, round(damper * deep)))
     damper_open = (fx1 - fx0) * open_deep * cy
-    if open_deep < deep:
+    if open_deep < flue_cells:
         piece = min(len(faces) - 1, int((top - box) / (tall / len(faces))))
         slab = (fx0, fx1, fy0 + open_deep * cy, fy1, top, top + cz)
         case.obst(slab, f"STACK{piece + 1}")
@@ -1185,8 +1243,10 @@ def write_laid_case(
         "cell_count": case.cells,
         "inlets": "open" if mouths >= 1 else f"{mouths:g}",
         "damper": damper,
+        "asked": list(asked),  # the mouths' and the damper's shares before the grid's cells
         "same_openings": at is None,  # the 1-D model's settled state is through the same
         "fireboxes": fireboxes,
+        "fuel_share": share,
         "flue_top_sq_in": damper_open,
         "kiln_flue_sq_in": (g.chimney_inside / IN) ** 2,
         "seconds": seconds,
@@ -1269,12 +1329,18 @@ def compare(
     one: dict[str, Any], dev: dict[str, float], fire: float
 ) -> list[tuple[str, float, float]]:
     """What both models give, the 1-D model's then FDS's."""
-    fuel = one["fuel_kg_s"] + one["water_kg_s"]
+    share = one.get("fuel_share", 1.0)  # of the 1-D model's fuel, what FDS was given
+    fuel = one["fuel_kg_s"] * share + one["water_kg_s"]
     air = dev["gas out of the chamber"] - fuel  # steadier than the inlets' own pulsing flow
     pieces = range(len(one["stack_K"]))
     mode = one.get("inlets", "open")
     if mode == "held":
         first = ("air let in, kg/h", one["air_kg_s"] * 3600, air * 3600)
+    elif "cut_air_kg_s" in one:
+        # A point in the fast-fire kiln's firing: FDS's air through the mouths and the damper
+        # as cut, beside what the 1-D model's path draws through the same at that minute's
+        # gas temperatures. What the fire takes is the air ratio's row
+        first = ("air drawn through what is open, kg/h", one["cut_air_kg_s"] * 3600, air * 3600)
     elif mode != "open" or one.get("damper", 1.0) < 1:
         # Bricks at the inlets or a damper: FDS's air through what is left open, beside the
         # air the 1-D model's fire takes, or (the fast-fire kiln, settled) beside the air
@@ -1286,7 +1352,7 @@ def compare(
         first = ("air drawn, nothing held back, kg/h", one["open_air_kg_s"] * 3600, air * 3600)
     return [
         first,
-        ("air ratio", one["air_ratio"], one["air_ratio"] * air / one["air_kg_s"]),
+        ("air ratio", one["air_ratio"], one["air_ratio"] * air / (one["air_kg_s"] * share)),
         ("gas in the chamber, C", one["gas_K"] - KELVIN, dev["T chamber"]),
         ("gas at the exits, C", one["gas_K"] - KELVIN, dev["T exits"]),
         *(
@@ -1300,7 +1366,13 @@ def compare(
         # Both models are given the same fuel. Short of air the 1-D model's gas is at
         # equilibrium, part burned: it has no figure for what burned, only for what was kept.
         # FDS burns what the air reaches, in the kiln and past it (over the chimney's top)
-        ("the fuel's whole heat (given to both), kW", one["heat_W"] / 1000, one["heat_W"] / 1000),
+        (
+            "the fuel's whole heat (given to both), kW"
+            if share == 1.0
+            else "the fuel's whole heat, kW",
+            one["heat_W"] / 1000,
+            one["heat_W"] * share / 1000,
+        ),
         (
             "burned in the kiln, kW",
             one["heat_W"] / 1000 if one["air_ratio"] >= 1 else math.nan,
@@ -1334,6 +1406,14 @@ def read(name: str, share: float = 0.5, cases: Path = CASES) -> int:
         f"{one['soot_yield']:g}, {one['radiation']}; averaged {start:.1f} to {end:.1f} s"
     )
     print(f"held at: {one['state']}")
+    if "cut_air_kg_s" in one:
+        print(
+            f"the 1-D fire takes {one['air_kg_s'] * 3600:.0f} kg/h of air; its path draws "
+            f"{one['cut_air_kg_s'] * 3600:.0f} through what is cut and "
+            f"{one['open_air_kg_s'] * 3600:.0f} with everything open"
+        )
+    if one.get("fuel_share", 1.0) != 1.0:
+        print(f"FDS is given {one['fuel_share']:g} of the 1-D model's fuel")
     log = folder / f"{name}.out"
     if log.exists():
         cap, steps, capped, worst = pressure(log, start)
@@ -1467,6 +1547,8 @@ def main(argv: list[str]) -> int:
             over=float(options.get("over", OVER)),
             grate=options.get("grate"),
             fireboxes=options.get("fireboxes"),
+            logged=options.get("firing") == "logged",
+            fuel=float(options.get("fuel", 1.0)),
         )
         print(f"{CASES / argv[2]}: {state['cell_count']:,} cells; {state['state']}")
         print(
@@ -1477,6 +1559,13 @@ def main(argv: list[str]) -> int:
             f"1-D: {state['fuel_kg_s'] * 3600:.1f} kg/h of dry wood, "
             f"{state['air_kg_s'] * 3600:.0f} kg/h of air, gas at {state['gas_K'] - KELVIN:.0f} C"
         )
+        if "cut_air_kg_s" in state:
+            print(
+                f"     its path draws {state['cut_air_kg_s'] * 3600:.0f} kg/h through what is "
+                f"cut and {state['open_air_kg_s'] * 3600:.0f} with everything open"
+            )
+        if state.get("fuel_share", 1.0) != 1.0:
+            print(f"     FDS is given {state['fuel_share']:g} of that wood")
         print(
             f"cut: inlets {state['inlets_sq_in']:.1f} sq in (the kiln's "
             f"{state['kiln_inlets_sq_in']:.1f}), exits {state['exits_sq_in']:.1f} "
@@ -1507,6 +1596,13 @@ def main(argv: list[str]) -> int:
                 f"fireboxes' faces at {faces}; the damper leaves "
                 f"{state['flue_top_sq_in']:.1f} sq in of the flue open"
             )
+            cut = (1.0 if state["inlets"] == "open" else float(state["inlets"]), state["damper"])
+            for what, wanted, made in zip(("mouths", "damper"), state["asked"], cut, strict=True):
+                if abs(wanted - made) > 1e-9:
+                    print(
+                        f"{what}: {wanted:g} asked, {made:.3g} cut (whole cells); the 1-D "
+                        "model is drawn through what is cut"
+                    )
             return 0
         print(
             f"setting: {state['pieces']} pieces cut {across:g} by {along:g} by {tall:g} in, "
