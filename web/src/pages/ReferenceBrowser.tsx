@@ -110,7 +110,8 @@ export function ReferenceBrowser() {
   const [moisturePct, setMoisturePct] = useState(3);
   const [handoverTempC, setHandoverTempC] = useState(900);
 
-  const geometry = useV2Geometry(source);
+  // The empty starter has no chamber to draw: asking for its drawing only earns a refusal
+  const geometry = useV2Geometry(source, source !== STARTER_YAML);
   const bom = useV2Bom(source, outputTab === "bom");
   const bricks = useV2Bricks(source, outputTab === "bom" && showCourses);
   const checks = useV2Checks(source, outputTab === "checks");
@@ -224,8 +225,13 @@ export function ReferenceBrowser() {
     <main className="page">
       <header className="page-header">
         <h1>Reference &amp; Library</h1>
-        <span className="muted">ADR 0018 catalog · materials, alloys, burners, and cones</span>
+        <span className="muted">Published kilns, and the materials, alloys, burners and cones</span>
       </header>
+      <p className="guide-note">
+        Kilns transcribed from published plans and books, to study or to start your own from.
+        Pick one to see its drawing, then press Analyze. Most leave values open, because their
+        sources do, and the analysis lists them.
+      </p>
 
       <div className="tabs" role="tablist" aria-label="Reference sections">
         <button
@@ -332,7 +338,7 @@ export function ReferenceBrowser() {
             )}
 
             <div className="toolbar" style={{ marginTop: "1rem" }}>
-              <strong>Design YAML (schema: 2)</strong>
+              <strong>Design file (YAML)</strong>
               <label className="v2-toggle">
                 <input
                   type="checkbox"
@@ -351,7 +357,7 @@ export function ReferenceBrowser() {
                 {checking ? "Checking…" : "Check"}
               </button>
               <button type="button" disabled={busy} onClick={onAnalyze}>
-                {design.isPending ? "Analyzing…" : "Analyze with Engine v2"}
+                {design.isPending ? "Analyzing…" : "Analyze"}
               </button>
               <button type="button" className="secondary" disabled={busy} onClick={onFork}>
                 {create.isPending ? "Forking…" : "Fork into my designs"}
@@ -510,8 +516,8 @@ export function ReferenceBrowser() {
                 {design.data && <V2ReportView report={design.data} />}
                 {!geometry.data && !checkResult && !design.data && (
                   <p className="muted">
-                    Select a kiln from the catalog or edit ADR 0018 YAML (<code>schema: 2</code>),
-                    then run Check or Analyze with Engine v2.
+                    Pick a kiln from the list on the left. Its drawing appears here; Check reads
+                    the design, and Analyze works out the roof and the heat.
                   </p>
                 )}
               </>

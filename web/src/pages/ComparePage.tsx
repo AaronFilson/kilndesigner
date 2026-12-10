@@ -9,6 +9,7 @@ import {
   downloadTextFile,
   fetchDesign,
   hasV2Report,
+  needsSignIn,
   useBuild,
   useDesigns,
   useSimulation,
@@ -20,7 +21,7 @@ import {
 } from "../api";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { V2FiringChart } from "../components/V2FiringChart";
-import { formatBand, formatNumber, formatValue, type UnitSystem, useUnits } from "../units";
+import { formatBand, formatNumber, formatValue, tempUnit, type UnitSystem, useUnits } from "../units";
 
 function standingText(value: boolean | null | undefined): string {
   if (value === true) return "stands";
@@ -72,10 +73,11 @@ function formatDelta(
     return "—";
   }
   const rawDiff = rightVal - leftVal;
-  if (system === "imperial" && (unit === "K" || unit === "°C" || unit === "degC")) {
-    const diffF = (rawDiff * 9) / 5;
-    const prefix = diffF > 0 ? "+" : "";
-    return `${prefix}${formatNumber(diffF)} °F`;
+  if (unit === "K" || unit === "°C" || unit === "degC") {
+    // A difference between two temperatures: degrees apart, never shifted by a scale's zero
+    const diff = system === "imperial" ? (rawDiff * 9) / 5 : rawDiff;
+    const prefix = diff > 0 ? "+" : "";
+    return `${prefix}${formatNumber(diff)} ${tempUnit(system)}`;
   }
   if (rawDiff === 0) {
     return formatValue(0, unit, system);
@@ -399,7 +401,7 @@ function CompareWorkspace({
       <section className="compare-section">
         <h2>Metrics &amp; Statics</h2>
         {(leftReport.isLoading || rightReport.isLoading) && (
-          <p className="muted">Loading Engine v2 reports…</p>
+          <p className="muted">Loading the reports…</p>
         )}
         {leftReport.isError && <p className="error">Left report: {leftReport.error.message}</p>}
         {rightReport.isError && <p className="error">Right report: {rightReport.error.message}</p>}
@@ -429,7 +431,7 @@ function CompareWorkspace({
         ) : (
           !leftReport.isLoading &&
           !rightReport.isLoading && (
-            <p className="muted">No Engine v2 reports available to compare yet.</p>
+            <p className="muted">No reports to compare yet.</p>
           )
         )}
       </section>
@@ -521,7 +523,26 @@ export function ComparePage() {
       </header>
 
       {designs.isPending && <p className="muted">Loading…</p>}
-      {designs.isError && <p className="error">{designs.error.message}</p>}
+      {designs.isError &&
+        (needsSignIn(designs.error) ? (
+          <div className="auth-callout">
+            <p>
+              Compare sets two of your saved designs side by side, so it needs an account. Without
+              one you can still try the builder in <Link to="/designs/new">New design</Link> and
+              browse the <Link to="/reference">reference kilns</Link>.
+            </p>
+            <div className="auth-callout-actions">
+              <Link to="/signin" search={{ redirect: "/compare" }} className="button">
+                Sign in
+              </Link>
+              <Link to="/signup" search={{ redirect: "/compare" }} className="button secondary">
+                Create account
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <p className="error">{designs.error.message}</p>
+        ))}
 
       {designs.data && designs.data.length === 0 && !search.left && !search.right && (
         <p className="muted">

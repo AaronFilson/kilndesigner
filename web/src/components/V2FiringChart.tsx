@@ -114,7 +114,7 @@ export function V2FiringChart({
   return (
     <div className="report v2-firing-report">
       <section>
-        <h3>Engine v2 transient firing</h3>
+        <h3>Simulated firing</h3>
         <dl className="rows">
           <div>
             <dt>Status</dt>
