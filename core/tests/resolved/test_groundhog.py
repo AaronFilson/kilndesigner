@@ -718,7 +718,13 @@ def test_the_report_says_what_the_kiln_does_and_what_nothing_prints(result: HogR
     assert [name for name, c in checks.items() if c.verdict == "differs"] == [
         "Kiln's length inside",
         "Rise from the firebox to the ware floor",
+        "Rate of draft",
     ]
+    # Olsen's 4 to 5 ft a second (p.79): with nothing held back the model's gas goes the
+    # 18 ft from the firebox's front to the chimney's top at twice that
+    rate = checks["Rate of draft"]
+    assert rate.model == "9.5 ft a second over 18 ft of path, nothing held back"
+    assert "takes about 47% of that air" in rate.note
     assert checks["Holds its rated temperature"].verdict == "agrees"
     assert "air ratio 0.9" in checks["Holds its rated temperature"].printed
     assert "Fired neutral it would keep 227.4" in checks["Holds its rated temperature"].note

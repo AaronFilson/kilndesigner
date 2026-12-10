@@ -195,7 +195,7 @@ cells, a third more of them; `fds.py case ... over=60`), read against `stack-850
 seed (`fluid-dynamics.md` §5.6). Everything up to the chimney's second piece stayed inside the two
 seeds' spread: the 18 in margin was enough for the chamber and it stays the default (the taller
 domain is not cheap). The air coming down at the flue's top did not shrink with more space, it grew
-(93 ± 79 kg/h against 50 and 62) and reaches a piece lower, so it is FDS's answer for a 30 by 18 in
+(93 ± 79 kg/h against 50 and 62) and reaches a piece lower, so it is FDS's answer for a 60 by 9 in
 flue with gas at about 1.1 m/s, and record §6 item 7 keeps its answer and its question to the
 owner. The fast-fire kiln's 9 in flue at 5.3 m/s has none. Not done: the front and the sides
 (nothing in the record points at them), and the coarser mesh above (the same cells were used).
@@ -281,6 +281,11 @@ or slots); until then, a labelled choice, run as a pair against the holes.
 
 Not yet: conducting walls (MATL with ramps, `RAMP_T_I` from the 1-D profile) and ware as `HT3D`
 pieces. Worth it once A and B are done; it turns the fixed-face snapshot into a short transient.
+*2026-12-09:* a face that takes its own temperature needs no conducting wall when what it loses
+outward is small beside what crosses it: FDS's `ADIABATIC` surface does it in one line, and the
+fast-fire case's fireboxes are cut so (D1). That is the settled end of what a conducting wall
+would reach, less the wall's own loss; it is not a transient, and the chamber's faces and the
+ware stay held at the 1-D model's temperature, which is the state being checked.
 
 ## Stage D: check against the reference material
 
@@ -319,6 +324,32 @@ comparable. Found on the way: where the grate rests in its firebox is not drawn;
 takes it as `grate=closed|mouth`, and it moves the chamber's heat by 18 % and the air by 1 %.
 Next for this kiln, in order: a reading on each mouth's plane (radiation apart from hot gas),
 a second seed, an inlet hold and a damper (for D2's states).
+*Later on 2026-12-09, after the owner's answers:* the tool work of that list is done, and the
+fault found above is mended without waiting for stage C: each firebox face is cut as FDS's
+adiabatic surface (it finds the temperature at which it takes and gives nothing:
+`fireboxes=own`, the choice unless told), so the fireboxes no longer feed the mouths. Each
+mouth is read for the gas going out, the heat it carries and what radiates out; each mouth can
+be part covered (`inlets=0.5`) and the flue dampered (`damper=0.5`), and a settled state is then
+the 1-D model's through the same openings; the grate is against its firebox's closed end
+unless told (p.204's text, which the owner had followed; Fig. 5-36 draws it midway,
+`grate=centre`). The bag walls are laid as Fig. 5-35 draws them, open in one place in each
+upper row. Runs, record §5.8: `ff-back`, then `ff-half`, `ff-damp` and the groundhog's
+`open-850` (record §6 item 7). Still wanted: a second seed.
+*`ff-back` read:* **the heat kept is now a check, and passes in kind.** The chamber's faces and
+shelves take 43.5 kW where the 1-D model's share for them is about 50 (86 %), on 89 % of its
+air; the mouths lose 13 to 21 kW (5 to 8 % of the fuel's heat) where the held-face cases had
+80.
+*`ff-half`, `ff-damp` and `open-850` read (2026-12-09, record §5.8 and §6 item 7):* **both of
+the 1-D model's claims about the holds pass.** Half of each mouth covered: FDS's air 99 % of
+wide open (1-D 99.7 %). Damper half in: 74 % (1-D 78 %). What the 1-D model does not have:
+with the mouths wide open warm gas leaves under the lintels (a fifth of what comes in; a third
+with the damper half in, the chamber then 4 Pa over the room), and a half cover stops it and
+gives the chamber 5 kW. The groundhog at 850 °C on its chimney's whole draw has nothing
+coming down the flue: step A6's question is answered for a kiln with flame in its chamber.
+The two holds together (`ff-both`): the air is the damper's (73 %), the spill stops (8 kg/h
+where the damper alone had 93) and the chamber takes 30.3 kW where it took 24.9.
+Still wanted: a second seed, and FDS given the fuel for its own air (the comparison of heat
+kept under the damper carries a richer fire than set).
 
 **D2. The two firing logs.** Anderson Ranch (book p.142, about 10 h to cone 10 everywhere, 8600 ft,
 damper by quarters, second firebox at 760 °C) and the p.309 log (4 h 45 min, damper by temperature,
@@ -353,6 +384,14 @@ report it with the seed spread. A pass is "cool at the back, bottom, sides", not
 
 **D6. Olsen's draft speed, 4 to 5 ft/s after about 2000 °F** (p.79–80). Tests FDS directly: the
 chamber's mean gas speed at 1100 °C and up. Rule of thumb, docs only.
+*The 1-D half done 2026-12-09* (the page read: the rate is timed by smoke over the gas's whole
+path, Fig. 3-13's 45 ft in about 10 s, so it is path length over transit time, not a speed in the
+chamber). It is a check in both stoked kilns' reports. With nothing held back the groundhog's gas
+goes its 18 ft at 9.5 ft/s at cone 10 and the fast-fire's its 27 ft at 11.3 ft/s: **differs, about
+twice the book's on both.** A kiln at the book's rate takes 40 to 47 % of the air the model's path
+can draw. FDS's 13 to 16 % less air closes a small part; the rest is the firer's hold or resistance
+no model here has (record §6 item 12). The FDS half needs the gas's transit time (a tracer let in
+at the firebox and timed at the chimney's top), not a mean speed: not done.
 
 **D7. The design rules** (firebox floor 10 × chimney section, +20 % fast-fire; chimney height; inlet
 = exit = chimney section). FDS can say whether a kiln built to the rule draws its air at the top

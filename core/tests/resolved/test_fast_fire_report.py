@@ -4,6 +4,7 @@ the book's, and the views cut from the bricks."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -149,26 +150,26 @@ def test_the_report_sets_the_kiln_beside_the_books_firings(result: FastFireRepor
     assert paced.reached
     assert paced.time_to_target == pytest.approx(3.52 * 3600, rel=0.01)
     water = 1 / (1 - 0.12)
-    assert paced.fuel_burned * water / LB == pytest.approx(193, rel=0.03)
+    assert paced.fuel_burned * water / LB == pytest.approx(190, rel=0.03)
     assert (
-        "on 193 lb of wood as stoked"
+        "on 190 lb of wood as stoked"
         in checks["Cone 10 in 3 h 30 min on a quarter of a cord"].model
     )
     # Flat out it beats the fastest firing the book records, as an upper bound should
     fastest = checks["Fastest firing of the design"]
     assert fastest.printed == "1 h 55 min to cone 10 flat, at 6000 ft"
-    assert fastest.model == "flat out with its load: 1.53 h, at sea level"
-    assert "it takes 0.80 of that time" in fastest.note
+    assert fastest.model == "flat out with its load: 1.48 h, at sea level"
+    assert "it takes 0.77 of that time" in fastest.note
     # The logged firing is within the kiln: every reading kept, on a part of the air
     kept = checks["Keeps to the logged firing"]
     assert kept.printed == "17 readings, 190 °C at 5 min to 1285 °C at 4 h 5 min"
-    assert kept.model.startswith("every reading after the first within 0 °C, on 27% to 65%")
+    assert kept.model.startswith("every reading after the first within 0 °C, on 27% to 64%")
     assert result.logged.followed
     assert len(result.readings) == 17
     first, last = result.readings[0], result.readings[-1]
     assert first.stoke.share == pytest.approx(1.0)  # five minutes in it is still behind
     assert first.open == 1.0
-    assert first.logged - first.stoke.chamber == pytest.approx(20, abs=5)
+    assert first.logged - first.stoke.chamber == pytest.approx(15, abs=5)
     assert last.stoke.chamber == pytest.approx(last.logged, abs=1.0)
     # The damper a quarter open at the start is near what the model's fire wants; later the
     # log's is wider than the model needs
@@ -179,16 +180,23 @@ def test_the_report_sets_the_kiln_beside_the_books_firings(result: FastFireRepor
     assert max(late) < 0.35
     damper = checks["The log's damper"]
     assert damper.printed == "¾ closed from 0 min; ½ open from 80 min; ¾ open from 200 min"
-    assert "¾ closed (0.25 open): 0.20 to 0.46; ½ open (0.5 open): 0.16 to 0.53" in damper.model
+    assert "¾ closed (0.25 open): 0.20 to 0.44; ½ open (0.5 open): 0.16 to 0.51" in damper.model
 
     rules = {c.name: c for c in result.rules}
     assert [name for name, c in rules.items() if c.verdict == "differs"] == [
         "Inlet flues against the exit flue",
+        "Rate of draft",
         "Brick limit, walls and arch",
         "Brick limit, door",
     ]
     assert rules["Holds its rated temperature"].verdict == "agrees"
     assert "keeps 70.8 kW" in rules["Holds its rated temperature"].model
+    # Olsen's 4 to 5 ft a second (p.79): wide open the model's gas goes its 27 ft at more
+    # than twice that, so a kiln at the book's rate takes two fifths of the air
+    assert rules["Rate of draft"].model == (
+        "11.3 ft a second over 27 ft of path, nothing held back"
+    )
+    assert "takes about 40% of that air" in rules["Rate of draft"].note
     assert rules["Reaches cone 10"].verdict == "agrees"
     assert rules["Follows the design's firing"].verdict == "agrees"
     # The book's own brick, fired over its maker's rating: said, not passed
@@ -203,21 +211,21 @@ def test_the_report_sets_the_kiln_beside_the_books_firings(result: FastFireRepor
 @pytest.mark.geometry
 def test_the_report_carries_the_bill_and_the_log(result: FastFireReport) -> None:
     assert [(line.material, line.shape, line.bricks) for line in result.bill][:3] == [
-        ("firebrick-medium-duty-smithfield", "9 in straight", 149),
+        ("firebrick-medium-duty-smithfield", "9 in straight", 146),
         ("ifb-k23", "13½ in straight", 1),
         ("ifb-k23", "9 in 2 in brick", 7),
     ]
     assert dict(result.counts) == {
         "the firebox foundation": 90,
         "the chimney's platform": 40,
-        "the bag walls": 19,
+        "the bag walls": 16,
         "the chamber's walls": 249,
         "the door": 33,
         "the skewbacks": 14,
         "the arch": 60,
     }
     brick, shelves, liners = (w / LB for w in result.weights)
-    assert brick == pytest.approx(1780, rel=0.01)
+    assert brick == pytest.approx(1759, rel=0.01)
     assert shelves == pytest.approx(244, rel=0.01)
     assert liners == pytest.approx(307, rel=0.01)
     text = result.markdown()
@@ -228,13 +236,14 @@ def test_the_report_carries_the_bill_and_the_log(result: FastFireReport) -> None
         "## Heat lost with the chamber held at 2345 °F",
         "## The fire at 2345 °F",
         "## The gas's path at 2345 °F",
+        "## The mouths and the damper, at 2345 °F",
         "## The book's logged firing, followed",
         "## Fired from cold",
         "## Chosen, not from a source",
     ):
         assert heading in text
     assert "| ifb-k23 | 9 in straight | 256 | 84 | 298 |" in text
-    assert "| 5 | 190 | 170 |" in text
+    assert "| 5 | 190 | 175 |" in text
     assert "| all | ¾ closed |" in text
     assert "| 245 | 1285 | 1285 |" in text
     assert "| ¾ open |" in text
@@ -242,8 +251,25 @@ def test_the_report_carries_the_bill_and_the_log(result: FastFireReport) -> None
     assert "with 262 lb of ware and shelves" in text
     assert "- Along the logged firing wherever it can keep to it" in text
     assert "lb as stoked over the 4 h 5 min" in text
-    assert text.count("- `") == 26
+    assert text.count("- `") == 28
+    assert "- **The frame:** 13 lengths of L2x2x3/16 angle, 44 ft and 108 lb in all" in text
+    # The firer's two holds: sixteen rows, the wide-open kiln first. A cover on the mouths
+    # costs almost no air; the damper does; the mouths' glow at its most is over what the
+    # fire leaves unless they are half covered
+    assert len(result.holds) == 16
+    assert (result.holds[0].mouths, result.holds[0].damper) == (1.0, 1.0)
+    assert result.holds[0].path.air == pytest.approx(result.path.air)
+    assert "| 1 | 1 | 284 |" in text
+    assert "| 0.25 | 1 | 280 |" in text
+    assert "| 1 | 0.5 | 222 |" in text
+    assert "The two mouths together are 5 times the exit flue" in text
+    assert "only with the mouths 0.5 open or less" in text
+    wide = replace(result, holds=tuple(h for h in result.holds if h.mouths == 1))
+    assert "no cover tried here brings that most under" in wide.markdown()
+    assert "## The mouths and the damper" not in replace(result, holds=()).markdown()
     data = result.to_dict()
+    assert len(data["by_mouths_and_damper"]) == 16
+    assert data["by_mouths_and_damper"][5]["mouths_open_share"] == 0.75
     assert data["name"] == "Olsen's fast-fire wood kiln"
     assert data["bricks_by_part"]["the door"] == 33
     assert len(data["logged_readings"]) == 17
@@ -251,7 +277,7 @@ def test_the_report_carries_the_bill_and_the_log(result: FastFireReport) -> None
     assert data["firing_logged"]["reached"]
     assert data["geometry"]["chimney_area_m2"] == pytest.approx(81 * IN**2)
     assert len(data["path"]["legs"]) == len(result.path.legs)
-    assert len(data["choices"]) == 26
+    assert len(data["choices"]) == 28
 
 
 @pytest.mark.slow
@@ -281,26 +307,30 @@ def test_a_kiln_given_no_time_says_what_it_does_not_reach(solid: FastFireSolid) 
 @pytest.mark.geometry
 def test_the_sheets_dimensions_are_the_solids(solid: FastFireSolid) -> None:
     g = solid.geometry
-    # Across the kiln through the first shelf: the walls' outsides, the ground to the arch's top
+    # The frame's angle stands 3/16 in off the brick and its rails' legs 2 in more
+    t, leg = 0.1875, 2.0
+    # Across the kiln through the first shelf: the side rails outside the walls, the ground
+    # to the frame's top (over the arch's, at 62½ in)
     x0, x1, z0, z1 = extents(cut(solid, across(section_y(g))))
-    assert (x0, x1) == pytest.approx((-22.5, 22.5))
-    # (a brick's back is flat, so the crown brick's top is a hair under the arch's round)
-    assert (z0, z1) == pytest.approx((0.0, (g.crown + g.wide) / IN), abs=0.02)
+    assert (x0, x1) == pytest.approx((-22.5 - t - leg, 22.5 + t + leg))
+    assert (z0, z1) == pytest.approx((0.0, 63.5))
+    assert (g.crown + g.wide) / IN == pytest.approx(62.46, abs=0.01)
     assert section_y(g) / IN == pytest.approx(16.0)
-    # Front to back: the foundation's front to the platform's back, the ground to the chimney's top
+    # Front to back: the front top rail to the platform's back, the ground to the chimney's top
     y0, y1, z0, z1 = extents(cut(solid, side_plane()))
-    assert (y0, y1) == pytest.approx((0.0, 58.5))
+    assert (y0, y1) == pytest.approx((-t - leg, 58.5))
     assert (z0, z1) == pytest.approx((0.0, 180.5))
-    # The foundation's courses: 45 in by 40½ and the 18 in platform behind
+    # The foundation's courses: 45 in by 40½ and the 18 in platform behind, with the four
+    # uprights wrapping its corners
     for course in (1, 2):
         level = (course - 0.5) * g.thick
         x0, x1, y0, y1 = extents(cut(solid, bd.Plane.XY.offset(level * MM)))
-        assert (x0, x1, y0, y1) == pytest.approx((-22.5, 22.5, 0.0, 58.5))
-    # Just over the floor: the walls and the liner behind them
+        assert (x0, x1, y0, y1) == pytest.approx((-22.5 - t, 22.5 + t, -t, 58.5))
+    # Just over the floor: the walls, the uprights and the liner behind them
     assert (plan_level(g) - g.floor) / IN == pytest.approx(3.75)
     x0, x1, y0, y1 = extents(cut(solid, bd.Plane.XY.offset(plan_level(g) * MM)))
-    assert (x0, x1) == pytest.approx((-22.5, 22.5))
-    assert (y0, y1) == pytest.approx((0.0, 40.5 + g.chimney_outside / IN))
+    assert (x0, x1) == pytest.approx((-22.5 - t, 22.5 + t))
+    assert (y0, y1) == pytest.approx((-t, 40.5 + g.chimney_outside / IN))
 
 
 @pytest.mark.geometry
@@ -340,7 +370,7 @@ def test_the_sheet_is_the_kiln_as_its_bricks(kiln: FastFireKiln, solid: FastFire
     assert "inlet flue 4½ in × 13½ in" in words
     assert "door.courses = 11" in " ".join(words.split())
     # The view takes the arch and the door off a copy: the kiln's own solid is whole
-    assert len(solid.compound.children) == 582
+    assert len(solid.compound.children) == 593
     legend = fig.axes[6].get_legend()
     assert legend is not None
     assert legend.get_title().get_text() == "LEGEND: Olsen's fast-fire wood kiln"

@@ -101,6 +101,15 @@ bag_wall:
   # sufficient for the bagwall", and Fig. 5-44 puts a "NORMAL POST" on the second shelf: with
   # two rows the third layer stands on posts, which nothing sizes.
   rows: {value: 3, source: fig-5-35}
+  gap:
+    value: 3 in
+    choice: "Fig. 5-35 draws the two upper rows at the kiln's left open in one place toward
+      the back: a brick, a dark gap, a shorter brick, under the back shelf. The sketch's
+      bricks are not to the shelf's scale (two to a 12 in shelf), so the count is kept and
+      the lengths are not: a half brick at the row's end, the opening, and the row tight
+      from there. 3 in is what a 12 in shelf leaves between two half bricks, and the gap is
+      drawn about a quarter of the shelf. The owner, 2026-12-09: the figure 'shows where
+      the gaps and cut off is. Use it.'"
   material:
     value: firebrick-medium-duty-smithfield
     choice: "Fig. 5-44 prints ROWLOCK BRICK 4½\" SOLID and no material. It stands in the fire
@@ -128,6 +137,16 @@ chimney:
     value: firebrick-medium-duty-smithfield
     choice: "A liner is a fired fireclay body and no liner's own properties were found. The
       library's Smithfield fireclay brick stands for it (clay-flue-liners.md)."
+# The angle-iron frame: four corner uprights, a rail round the top and one half way up, as
+# Fig. 5-36 sketches it. The sketch prints no length; its board is not laid.
+frame:
+  angle: {value: L2x2x3/16, source: fig-5-36}  # caption: "2 x 2 x 3/16 in. ... material"
+  rail:
+    value: 36 in
+    choice: "The half-way rail's top over the ground. Fig. 5-36 draws one rail part way up
+      each face it shows, at 0.55 to 0.6 of the frame's height, and prints no height. 36 in
+      is 0.57 of the 63½ in the uprights stand, and a joint between two courses of the wall.
+      The owner, 2026-12-09: for the frame 'use the diagrams and pictures'."
 # Each firebox's grate. Not in the solid: the air's way in under and over it is worked from it.
 grate:
   length: {value: 24 in, source: fig-8-13}  # Fig. 5-39 prints 24-27" LONG

@@ -33,15 +33,17 @@ half. This model stands it flush with the piers' inside, where it closes the arc
 top center of the door" is notched out of the top course.
 
 **The bag walls and the shelves** (Figs. 5-35 and 5-44, pp.141-142): at each side a row of bricks
-on edge from the front to the back, a shelf's length apart over all, so the shelves laid
-across them bear on a row's whole top at each end, as the figure draws it. The space between
+on edge under the shelves' ends, a shelf's length apart over all, so the shelves laid
+across them bear on a row's whole top at each end, as the figures draw it. The space between
 a row and the side wall is where the fire comes up from the inlet flue; the space under the
 shelves, between the rows, is the floor's exit channel to the exit flue (Fig. 5-47). Each row
 after the first stands on the shelves over the row below and carries the next shelves; the
 design's file says how many rows (Fig. 5-35 draws three). The shelves lie one
 behind another with the printed gap between them and behind the last, as many as leave a
-brick's width clear in front. The rows are laid tight their whole length: p.141 asks for
-"more open spacing between bricks away from the flue" and gives no spacing.
+brick's width clear in front. The rows are as long as the shelves' plan and laid as
+Fig. 5-35 draws them (the owner, 2026-12-09: "it shows where the gaps and cut off is. Use
+it"): the first tight, each one above it with one opening away from its inlet flue
+(``setting``).
 
 **The arch** springs from featheredge skewbacks stood on the side walls, each backed by a 2 in
 brick (HarbisonWalker's skew for a 4½ in arch at 1½ in a foot). Its rise is what the
@@ -61,9 +63,13 @@ liner is one part of the solid, not a brick.
 
 **The grates** are in the model for the air's way in (``grate``); they are not in the solid.
 
-Not laid yet: the ware (no piece is sized), shelves on posts (no post is sized), the angle-iron
-frame and its board. The heat and the draft are ``fast_fire_heat``'s, the report
-``fast_fire_report``'s and the sheet ``fast_fire_drawing``'s.
+**The frame** is angle iron bolted together (Fig. 5-36): four corner uprights, a rail round
+the top and one half way up (``frame``). It is in the solid and the bill; it carries nothing
+in the heat or the draft.
+
+Not laid yet: the ware (no piece is sized), shelves on posts (no post is sized), the frame's
+board. The heat and the draft are ``fast_fire_heat``'s, the report ``fast_fire_report``'s
+and the sheet ``fast_fire_drawing``'s.
 """
 
 from __future__ import annotations
@@ -77,6 +83,7 @@ from kilndesigner.resolved.groundhog import WoodFire
 from kilndesigner.resolved.laid import Brick, Shape, row, without
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import KilnPart, Solid, box, less
+from kilndesigner.resolved.steel import Angle, Member, angle
 from kilndesigner.v2 import bricks as hwi
 
 FIREBOX, BASE, FLOOR, WALL, SKEWBACK, ARCH = (
@@ -88,6 +95,9 @@ FIREBOX, BASE, FLOOR, WALL, SKEWBACK, ARCH = (
     "arch",
 )
 DOOR, BAG, SHELF, CHIMNEY = "door", "bag-wall", "shelf", "chimney"
+STEEL = "steel"  # the frame's parts' kind
+ANGLE_IRON = "angle iron"  # Fig. 5-36's words; no grade is printed
+UPRIGHT, TOP_RAIL, RAIL = "upright", "top rail", "half-way rail"
 
 
 class FfBrick(Strict):
@@ -137,6 +147,7 @@ class FfDoor(Strict):
 
 class FfBagWall(Strict):
     rows: Value  # one over another, each carrying shelves
+    gap: Value  # the opening left in each row above the first, away from its inlet flue
     material: Value
 
 
@@ -176,6 +187,13 @@ class FfChimney(Strict):
     material: Value
 
 
+class FfFrame(Strict):
+    """The angle-iron frame round the kiln (Fig. 5-36)."""
+
+    angle: Value  # the rolled section, by its name
+    rail: Value  # the half-way rail's top, over the ground
+
+
 class FfPrinted(Strict):
     """What the figures print of the finished kiln: checked, never used."""
 
@@ -201,6 +219,7 @@ class FastFireKiln(Resolved):
     bag_wall: FfBagWall
     shelves: FfShelves
     chimney: FfChimney
+    frame: FfFrame
     grate: FfGrate
     fire: WoodFire
     shell: FfShell
@@ -238,6 +257,7 @@ class FastFireGeometry:
     door_courses: int
     door_hole: float
     bag_rows: int
+    bag_gap: float
     shelf_long: float
     shelf_wide: float
     shelf_thick: float
@@ -246,6 +266,7 @@ class FastFireGeometry:
     chimney_height: float
     chimney_wall: float
     liner: float
+    frame_rail: float
     grate_length: float
     grate_width: float
     grate_bar: float
@@ -274,6 +295,7 @@ class FastFireGeometry:
             door_courses=kiln.door.courses.count(),
             door_hole=kiln.door.hole.metres(),
             bag_rows=kiln.bag_wall.rows.count(),
+            bag_gap=kiln.bag_wall.gap.metres(),
             shelf_long=kiln.shelves.length.metres(),
             shelf_wide=kiln.shelves.width.metres(),
             shelf_thick=kiln.shelves.thickness.metres(),
@@ -282,6 +304,7 @@ class FastFireGeometry:
             chimney_height=kiln.chimney.height.metres(),
             chimney_wall=kiln.chimney.wall.metres(),
             liner=kiln.chimney.liner.metres(),
+            frame_rail=kiln.frame.rail.metres(),
             grate_length=kiln.grate.length.metres(),
             grate_width=kiln.grate.width.metres(),
             grate_bar=kiln.grate.bar.metres(),
@@ -350,6 +373,11 @@ class FastFireGeometry:
                 "width or more clear at each side for the inlet flues, and room for one "
                 "shelf or more front to back"
             )
+        if not 0 <= self.bag_gap <= self.shelf_wide - self.brick + laid.HAIR:
+            raise ValueError(
+                "the opening in a bag wall's upper rows is left under one shelf, between two "
+                "half bricks that carry that shelf's end: no wider than the shelf less a brick"
+            )
         if (
             min(self.chimney_wall, self.liner) <= 0
             or not _whole(self.chimney_height, self.liner)
@@ -361,6 +389,11 @@ class FastFireGeometry:
                 "the chimney is whole flue liners standing on its platform, no wider "
                 "outside than the platform, wide enough inside to take the exit flue, "
                 "which enters within the first liner"
+            )
+        if not self.firebox_top < self.frame_rail < self.springing:
+            raise ValueError(
+                "the frame's half-way rail stands over the fireboxes' mouths and under the "
+                "arch's springing"
             )
         if (
             not 0 < self.grate_bar < self.grate_pitch
@@ -703,19 +736,34 @@ def door(g: FastFireGeometry, material: str) -> list[Brick]:
 
 
 def setting(g: FastFireGeometry, brick: str, shelf: str) -> list[Brick]:
-    """The bag walls and the shelves on them. The first row of bricks on edge runs the
-    chamber's whole depth on the floor at each side; each row above stands on the shelves
-    under it, as long as they are. Every row carries a layer of shelves across the kiln."""
+    """The bag walls and the shelves on them, as Fig. 5-35 draws them: at each side a row of
+    bricks on edge as long as the shelves' plan, the first on the floor and each one above on
+    the shelves under it, every row carrying a layer of shelves across the kiln.
+
+    The first row is tight. Each row above it has one opening (``bag_gap``), a half brick in
+    from the row's end that is away from its side's inlet flue: the figure draws the left
+    rows, whose flue is at the front, open toward the back, and p.141 has the bag wall "tight
+    along the inlet flue area with more open spacing between bricks away from the flue". The
+    right rows are not drawn; their flue is at the back, so they are laid the same turned
+    end for end, open toward the front."""
     long, wide, n = g.shelf_long, g.shelf_wide, g.shelves_deep
     name = f"{wide / laid.IN:g} by {long / laid.IN:g} in shelf"
     shape = Shape(name, long, wide, g.shelf_thick)
     front, back = g.shelves_front, g.depth - g.wide - g.shelf_gap
+    bat = g.brick / 2
     out: list[Brick] = []
     for k in range(1, g.bag_rows + 1):
         z = g.floor + (k - 1) * g.tier
-        start, end = (g.wide, g.depth - g.wide) if k == 1 else (front, back)
-        for near in (-long / 2, long / 2 - g.thick):
-            out += row(BAG, k, brick, "y", start, end, near, z, on_edge=True)
+
+        def lay(a: float, b: float, near: float, k: int = k, z: float = z) -> list[Brick]:
+            return row(BAG, k, brick, "y", a, b, near, z, on_edge=True)
+
+        left, right = -long / 2, long / 2 - g.thick
+        if k == 1 or g.bag_gap < laid.HAIR:
+            out += lay(front, back, left) + lay(front, back, right)
+        else:
+            out += lay(front, back - bat - g.bag_gap, left) + lay(back - bat, back, left)
+            out += lay(front, front + bat, right) + lay(front + bat + g.bag_gap, back, right)
         for i in range(n):
             y = front + i * (wide + g.shelf_gap)
             low, high = (-long / 2, y, z + g.wide), (long / 2, y + wide, z + g.tier)
@@ -758,12 +806,60 @@ def chimney(g: FastFireGeometry, material: str) -> list[KilnPart]:
     return out
 
 
+def frame(g: FastFireGeometry, section: Angle) -> tuple[Member, ...]:
+    """The angle-iron frame, member by member, as Fig. 5-36 sketches it: an upright at each
+    of the kiln's four corners, wrapping the corner from the ground to the top of the back
+    wall and the piers (the figure's section draws the top bar on the walls' top); a rail
+    round the top, lapped outside the uprights with one leg down against them; and a rail
+    half way up, the same.
+
+    The sketch draws a bare box, with no door and no chimney in it. Here the back's rails
+    are each two lengths, stopping either side of the chimney's liner, which stands against
+    the back wall; and no half-way rail crosses the front, where it would cross the door.
+    Both are this model's. No rail is drawn at the ground and none is laid. The board the
+    sketch letters on a panel is not laid: nothing sizes it."""
+    t, half, back = section.thickness, g.half, g.depth
+    liner = g.chimney_outside / 2
+    out = [
+        Member("front left upright", UPRIGHT, section, (-half - t, -t, 0.0), "z", g.top, (1, 1)),
+        Member("front right upright", UPRIGHT, section, (half + t, -t, 0.0), "z", g.top, (-1, 1)),
+        Member(
+            "back left upright", UPRIGHT, section, (-half - t, back + t, 0.0), "z", g.top, (1, -1)
+        ),
+        Member(
+            "back right upright", UPRIGHT, section, (half + t, back + t, 0.0), "z", g.top, (-1, -1)
+        ),
+    ]
+    wide, deep = g.width + 2 * t, back + 2 * t
+    for name, role, z, front in (
+        ("top", TOP_RAIL, g.top, True),
+        ("half-way", RAIL, g.frame_rail, False),
+    ):
+        if front:
+            out.append(
+                Member(f"front {name} rail", role, section, (-half - t, -t, z), "x", wide, (-1, -1))
+            )
+        run = half + t - liner
+        for side, x in (("left", -half - t), ("right", liner)):
+            heel = (x, back + t, z)
+            out.append(Member(f"back {name} rail, {side}", role, section, heel, "x", run, (1, -1)))
+        for side, sign in (("left", -1), ("right", 1)):
+            heel = (sign * (half + t), -t, z)
+            out.append(Member(f"{side} {name} rail", role, section, heel, "y", deep, (sign, -1)))
+    return tuple(out)
+
+
 FastFireSolid = Solid[FastFireGeometry]
 """Parts' kinds: firebox, chimney-base, floor, wall, skewback, arch, door, bag-wall, shelf
-(each part one brick or one shelf) and chimney (each part one flue liner)."""
+(each part one brick or one shelf), chimney (each part one flue liner) and steel (each part
+one length of the frame's angle)."""
 
 
 def build(kiln: FastFireKiln) -> FastFireSolid:
     g = FastFireGeometry.of(kiln)
     liners = chimney(g, kiln.chimney.material.text())
-    return Solid(g, (*laid.parts(bricks(kiln)), *liners))
+    steel = [
+        KilnPart(m.name, STEEL, ANGLE_IRON, m.solid)
+        for m in frame(g, angle(kiln.frame.angle.text()))
+    ]
+    return Solid(g, (*laid.parts(bricks(kiln)), *liners, *steel))

@@ -11,12 +11,19 @@ from typing import Any
 from kilndesigner import library
 from kilndesigner.resolved.firing import SteadyLoss
 from kilndesigner.resolved.report import LB, Check, fahrenheit, firing_dict
-from kilndesigner.resolved.stoked import SettledPath, StokedFiring
+from kilndesigner.resolved.stoked import CHIMNEY, SettledPath, StokedFiring
 from kilndesigner.units import si
 
 # The air ratios the fire at the rating is shown at: hard reduction, reducing, neutral, clear
 AIR_RATIOS = (0.8, 0.9, 1.0, 1.2)
 IN_WC = 249.0889  # Pa
+FT = 0.3048
+# Olsen p.79, Principle 4: the rate of draft "ideally should be 4 to 5ft (122 to 152cm) per
+# second for natural draft kilns... the rate of draft when the kiln is operating at greatest
+# efficiency, usually after 2000°F (1093°C) in cone 10 kilns". It is timed by smoke from the
+# firebox to the chimney's top, over the path's length (Fig. 3-13: 45 ft in about 10 s)
+DRAFT_RATE = (4.0, 5.0)  # ft/s
+DRAFT_RATE_FROM = 2000.0  # °F
 # A cord of air-dried wood, by species: 2,000 to 4,200 lb (wood-fuel.md §1, USU Table 1)
 CORD_LB = (2000.0, 4200.0)
 
@@ -104,6 +111,32 @@ def path_lines(p: SettledPath, time: str) -> list[str]:
         f"past the setting and gives {p.convection:.1f} W/(m²·K) by convection; its own "
         f"radiation (emissivity {p.gas_emissivity:.2f}) gives {p.radiation:.0f}.",
     ]
+
+
+def draft_rate(path: SettledPath, along: float, up: float) -> float:
+    """The rate of draft as the book times it (m/s): the gas's path, ``along`` m through the
+    kiln to the chimney's foot and ``up`` m to its top, over the gas's time in the chamber
+    (taken empty) and up the flue."""
+    return (along + up) / (path.residence + up / path.leg(CHIMNEY).velocity)
+
+
+def draft_rate_check(path: SettledPath, along: float, up: float, way: str) -> Check:
+    """The kiln's rate of draft at its rated temperature, nothing held back, against the
+    book's 4 to 5 ft a second. ``way``: the path whose length is taken, in words."""
+    rate = draft_rate(path, along, up) / FT
+    low, high = DRAFT_RATE
+    return Check(
+        "Rate of draft",
+        f"{low:g} to {high:g} ft a second, past {DRAFT_RATE_FROM:.0f} °F",
+        f"{rate:.1f} ft a second over {(along + up) / FT:.0f} ft of path, nothing held back",
+        "agrees" if low <= rate <= high else "differs",
+        'Olsen p.79, Principle 4: the rate "when the kiln is operating at greatest '
+        "efficiency\", timed by smoke from the firebox to the chimney's top. The model's is "
+        f"the gas's path ({way}) over its time in the chamber, taken empty, and up the flue, "
+        f"at {fahrenheit(path.chamber):.0f} °F with nothing held back: the most this path can "
+        "draw, with no bed, ware or damper in its way. A kiln fired at the book's rate takes "
+        f"about {(low + high) / 2 / rate:.0%} of that air.",
+    )
 
 
 def fired_text(firing: StokedFiring, water: float, load: str = "ware") -> str:

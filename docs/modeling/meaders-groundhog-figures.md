@@ -269,17 +269,87 @@ door's place is the owner's decision against what the figure draws.
 | What covers the vault (Fig. 4-107's bank of rubble stone; pp.111-112) | Stone banked at the sides; "low, as a buttress only" (about 12 in high against the vault's foot) | **Modelled** (`bank`): each side from the ground to 12 in over the vault's foot and 18 in out (the 18 in a choice: nobody sizes it), on the drawing and in the solid. Weighed as solid granite, the one building stone in the library: under 15,710 lb, since a heap has voids and no source here gives their share. Not in the heat model: `masonry-materials.md` §3.3 has no conductivity for a rubble wall, and it covers little of the vault |
 | The setting (none drawn) | "Stack closer to the crown and ceiling. Most kilns will have ware to 4"." | **Modelled** (`setting.under`, in place of one height). Until then every piece was 20 in tall: 10 in under the crown in the middle and 0.4 in under the vault at the outer corners. Now each stands as tall as leaves 4 in between its top's outer corner and the vault along the vault's radius: 23.9 in for the two middle pieces of a row, 13.9 in for the two outer ones, on the same rows 44 in wide. The rows' loss falls from 2.9 to 2.5 Pa. Every FDS run made before this has the 20 in setting |
 
+## The owner's answers (2026-12-09)
+
+| Question | Answer | What follows |
+|---|---|---|
+| What the 2½ in course over the ring stands on (9 in side walls, or 4½ in with the course on the stone) | "Groundhog sidewall can be 9\", the example modeled does not say." | The 9 in walls stand, a choice the owner found reasonable. Closed |
+| How it is fired (no firing of this kiln is printed) | "I don't have a groundhog firing schedule, use the implied timing in the text plus info from the firing systems chapter." | The groundhog pages (pp.111-115) and the wood part of the firing-systems chapter (pp.197-205) were read through for it (notes: `scratch/groundhog/firing-notes.md`). No groundhog's time, wood or rate of climb is printed. The four choices of use keep their values and now carry what the book does give: "The fire, from the book" below |
+| The mouth's shape (photograph against diagram) | "You need to be clearer about what about the shape is unkown." | Restated as four unknowns (below, "The mouth, as asked and answered") |
+| The same, restated: is the large opening of the photograph open while firing; its size; its head; is the photograph of this kiln | "Groundhog is only open in the front inlets (6), the door is closed. The wood is added (for the basic model) through those openings. The groundhog is flat on the front in that the brick goes straight down from the arch (again, in the basic model, there are others that have other designs). 4-107 goes with 4-105 and 4-106" | **The model stands as built**: a flat front wall under the vault's end, the door bricked up, the six inlets the only way in for the air and for the wood. Now the owner's word and no longer this model's reading. Fig. 4-107 is this kiln, so its stone at the sides and its red-brick chimney are this kiln's |
+| Whether a real groundhog's chimney takes outside air at its top (the flow model has it at the 850 °C point) | "The taking of air in the top of the chimney only makes sense if the bricks on the sides are cool, because once the firing has flame out the chamber the speed of exhaust at the exit will be too fast." | The flow runs agree that it is the speed: every run with gas rising at 1.9 m/s or more at the flue's top has none, every run at 1.1 m/s or less has it (`fluid-dynamics.md` §6 item 7). The 850 °C cases were slow because they were given only the air the 1-D firing holds the fire to, under a wide-open chimney. The book says a groundhog cannot easily be held that way (p.183, below). **Tested** (`open-850`, run 2026-12-09): the same 850 °C point held by the wood alone with every inlet and the top open. The gas rises at 2.5 m/s at the flue's top and nothing comes down (0 kg/h at the top, 0.2 at half height). The flow model draws 878 kg/h of air where the heat model has 1044 (84 %). The answer holds in the flow model and the chimney's model is left as it is |
+
+### The fire, from the book (read 2026-12-09)
+
+What the book prints that bears on how this kiln is fired, each read from a rendered crop of
+the page. (The page numbers are the book's. The PDF's page is the book's less 14 in this
+chapter and less 16 in chapter 8, not the 13 the earlier notes used: Fig. 4-105 is PDF page 101.)
+
+| Page | The book | Used for |
+|---|---|---|
+| pp.111-115 | No time, stage, wood quantity, rate of climb or cone for any groundhog | Every one of the four values under `fire` stays a labelled choice |
+| p.143 | "A kiln built with all hard bricks will take longer to fire. A 40cu. ft (1.13cu. m) kiln will have an average firing time of 12 to 14 hours." (of the fast-fire design) | The nearest printed time for a wood kiln in hard brick near this size (59 cu ft over the ware floor). 100 °C an hour makes 12.7 h: inside it |
+| p.111 | La Borne, the cross-draft kiln the type descends from: a slow first fire of up to three days, a main fire of split logs "up to four days", a finish of "about one day" on bundles of branches | A far larger kiln; the shape only: slow start, long steady fire, short hard finish. One rate of climb does not show it |
+| p.198 | Combustion run "fuel-lean or with excess air of about 10 to 20%" (of burners) | The clear fire's air ratio, 1.2, is the top of that |
+| p.197 | Reduction "started too soon (around 1200°F/649°C) and maintained heavily" carbon-cores the ware | A floor under where reduction starts; the model's 900 °C is past it |
+| p.183 | "The groundhog kiln fires evenly with good control, unless the kiln is too long and without side stoke holes. The kiln is more difficult to put into reduction because of the tremendous amount of air supply built into the firebox and the lack of dampers in a large chimney." | No damper on a groundhog, and more air than the fire needs. So the slow start is by a small fire and by the front (the inlets), and the model's firing held "by the wood alone, everything open" (`fire(open_up=True)`, already in the report) is the nearer of its two to how the type runs while the fire is clear |
+| p.202, pp.203-204 | "When stoking, the space below the stoke hole is closed… Closing the front is very important" (a climbing kiln); air holes "blocked or opened as needed with plugs" (a hob firebox) | The front's openings are what a firer works; none of it is of a groundhog |
+| p.204 | "The fire is started in the ash pit and is maintained there until sufficient coals and heat have been produced to ignite the wood on the hob." | How a wood fire is started; this kiln has no ash pit or grate |
+| p.79 | The rate of draft "ideally should be 4 to 5ft (122 to 152cm) per second for natural draft kilns… in the beginning this will be very slow… the rate of draft when the kiln is operating at greatest efficiency, usually after 2000°F (1093°C) in cone 10 kilns", timed by smoke over the gas's path (Fig. 3-13: 45 ft in about 10 seconds) | A check, now in the report ("Rate of draft"): with nothing held back the model's gas goes the 18 ft from the firebox's front to the chimney's top at 9.5 ft a second at cone 10, twice the book's rate. A kiln at the book's rate takes about half the air this path can draw |
+
+**What the draft's rate says.** The same check on the fast-fire kiln gives 11.3 ft a second
+against the same 4 to 5. Both models' air is "the most this path can draw": no bed, no wood
+in the mouth, no ware in the way (the fast-fire), nothing held back. The flow model draws 13
+to 16 % less than they do, which closes a small part of it. The rest is either the firer
+(a groundhog's front part shut; the fast-fire's damper, which the book's logs never open
+fully before the cone is down) or resistance neither model has. It is the first printed
+figure either kiln's air has been set against, and both differ in the same direction.
+
+## The mouth, as asked and answered (2026-12-09)
+
+Kept as it was put to the owner, with the answer after it. Two things are printed and they
+do not show the same opening.
+
+1. **The mouth: what was not known.**
+   - *The diagram* (Fig. 4-105, p.115) draws the front as an end wall under the vault's
+     arch. In it are a dashed rectangle lettered `DOOR`, flat-headed, left of centre, and a
+     row of small round-headed openings standing on the firebox floor, which the model
+     takes as the six inlets of the detail `INLET FLUE 9 × 4½`. Nothing else is drawn in
+     that wall.
+   - *The photograph* (Fig. 4-106, p.115, "Looking into the firebox") is a night firing. It
+     shows one large glowing opening with a round head, about as wide as it is tall, with
+     split wood lying before it and a person kneeling beside it. It is far larger than a
+     9 by 4½ in inlet, and it is round-headed where the diagram's door is flat-headed. No
+     small openings at the floor can be made out, and nothing in the picture gives a scale.
+
+   What is not known, in order of what it changes:
+   1. **Whether that large opening is open while the kiln fires.** The model bricks the
+      door up and lets all the air in through the six inlets (243 sq in). If the opening
+      photographed is the door's place left open to stoke through, the way in is several
+      times that (an 18 by 33 in door is 594 sq in), the inlets are no longer what meters
+      the air, and the mouth radiates to the room (the fast-fire kiln's open mouths
+      lose 5 to 8 % of the fire in its flow runs: `fluid-dynamics.md` §5.8).
+   2. **Its size**: its width and its height. The diagram's door has four readings of its
+      height from 20½ to 59 in (33 in taken); the photograph gives none.
+   3. **Its head**: round, as photographed, or flat, as drawn. This changes the drawing and
+      the bricks over it, not the heat.
+   4. **Whether the photograph is of the kiln the diagram draws.** Fig. 4-107 on the same
+      page is captioned "Side view of the redesigned kiln".
+
+**The owner's answer:** for the basic model, the kiln is open only at the six front inlets
+and the door is closed; the wood goes in through those openings; the front is flat, the
+brick going straight down from the arch (other groundhogs are built otherwise); and
+Fig. 4-107 goes with Figs. 4-105 and 4-106. So unknowns 1 and 3 are settled as the model has
+them (door shut, flat front), 4 is settled (one kiln), and 2 no longer matters to the heat:
+the door is shut whatever its size. What the photograph's large glowing opening is, is left
+unsaid; the model does not have it.
+
+One thing this fixes that the model leaves out and says so: the wood goes in through the
+inlets, so while it is being stoked the wood stands in the air's own way (the report's
+"the bed and the wood in the inlets' way are left out"). An inlet 9 by 4½ in also sets the
+size of wood the kiln can take.
+
 ## For the owner
 
-1. **The mouth is round-headed in the photograph** (Fig. 4-106) and the door flat-headed in the
-   diagram. The diagram is followed. Not asked on 2026-12-08: the door is bricked up in every
-   model so far, so it changes the drawing only.
-2. **How it is fired.** Three choices of use stand in for a firing nobody printed: clear at
-   1.2 to 900 °C, reducing at 0.9 from there, 100 °C an hour. A real firing's hours, and
-   where its reduction starts, would replace them.
-3. **The stone bank's size**, if the owner has one: 12 in high is the answer's "low"; its
+1. **The stone bank's size**, if the owner has one: 12 in high is the answer's "low"; its
    thickness is not said.
-4. **What the 2½ in course over the ring stands on.** The model made the side walls 9 in so the
-   whole 7 in vault has a foot. The other reading keeps 4½ in walls and lets the course bear on
-   the stone at the sides. It changes the firebox walls' loss (6.5 kW of 103 at 9 in; 11.9 kW
-   when they were 4½ in) and the kiln's width by 9 in.

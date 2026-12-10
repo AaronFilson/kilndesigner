@@ -91,8 +91,9 @@ def test_what_stands_in_the_gas_takes_its_heat_as_the_load_does(kiln: FastFireKi
     brick = 2086.0  # kg/m³, the Smithfield brick's
     # The wall between the fireboxes: 36 by 4½ by 12½ in
     assert middle.mass == pytest.approx(36 * 4.5 * 12.5 * IN**3 * brick, rel=1e-3)
-    # The bag walls: a row 31½ in long and two 25 in long at each side, 2½ by 4½ in
-    assert bag.mass == pytest.approx(2 * (31.5 + 2 * 25) * 2.5 * 4.5 * IN**3 * brick, rel=1e-3)
+    # The bag walls: at each side a row 25 in long and two of 22 in (a 3 in opening in
+    # each), 2½ by 4½ in
+    assert bag.mass == pytest.approx(2 * (25 + 2 * 22) * 2.5 * 4.5 * IN**3 * brick, rel=1e-3)
     # The floor within the walls, less the two flues, at a 12 by 24 by 1 in shelf's 20.5 lb
     assert floor.mass == pytest.approx((36 * 31.5 - 2 * 4.5 * 13.5) / 288 * 20.5 * LB)
     assert heat.shelf_weight(kiln) == pytest.approx(20.5 * LB)
@@ -194,21 +195,71 @@ def test_at_cone_ten_the_chimney_draws_a_fire_of_three_hundred_kilowatts(
     assert clear.kept < drawn.kept
 
 
+def test_the_firer_holds_the_air_at_the_mouths_and_at_the_damper(
+    kiln: FastFireKiln, g: FastFireGeometry
+) -> None:
+    rating = kiln.rating.temperature.kelvin()
+    wide_open = heat.gas_path(kiln, rating, 0.9)
+    # The mouths are five times the exit flue (337½ against 67½ sq in): covered to a quarter
+    # they still pass nearly all the air. A cover saves the mouths' glow, not the draft
+    quarter = heat.gas_path(kiln, rating, 0.9, mouths=0.25)
+    assert quarter.air / wide_open.air == pytest.approx(0.987, abs=0.003)
+    intake = heat.route(kiln, mouths=0.25).elements[0]
+    assert intake.k == pytest.approx(heat.intakes(g).k * 16)
+    # The damper is what holds the air: a slab leaving half the flue draws 78 % of it, a
+    # quarter 44 %
+    half = heat.gas_path(kiln, rating, 0.9, damper=0.5)
+    assert half.air / wide_open.air == pytest.approx(0.782, abs=0.005)
+    assert heat.gas_path(kiln, rating, 0.9, damper=0.25).air / wide_open.air == pytest.approx(
+        0.436, abs=0.005
+    )
+    assert half.kept < wide_open.kept
+    # It stands in the chimney's second piece, at the back wall's top (63½ in up, the
+    # pieces 42 in from the platform at 12½ in): a slot the flue's width and half its depth
+    # through a shelf's thickness
+    assert heat.damper_piece(kiln) == 1
+    names = [e.name for e in heat.route(kiln, damper=0.5).elements]
+    at = names.index(heat.DAMPER)
+    assert names[at - 1 : at + 3] == [
+        "chimney 2, its height",
+        heat.DAMPER,
+        f"{heat.DAMPER}, through the wall",
+        "chimney 3, its flue",
+    ]
+    slot = heat.route(kiln, damper=0.5).elements[at]
+    assert (slot.zone, slot.area / SQ_IN) == ("chimney 2", pytest.approx(9 * 4.5))
+    assert half.leg(heat.DAMPER).loss > 0
+    assert half.left_over == pytest.approx(0, abs=0.01)
+    assert heat.DAMPER not in [e.name for e in heat.route(kiln).elements]
+    # The most the open mouths can radiate: black at the ware's 1285 °C over 337½ sq in.
+    # More than the fire leaves in the kiln over the shell's loss, so it is not taken off
+    ambient = kiln.site.ambient.kelvin()
+    by_hand = 5.670374e-8 * 337.5 * SQ_IN * (rating**4 - ambient**4)
+    assert heat.mouths_glow(kiln, rating) == pytest.approx(by_hand)
+    assert heat.mouths_glow(kiln, rating) / 1000 == pytest.approx(72.7, abs=0.1)
+    assert heat.mouths_glow(kiln, rating, 0.5) == pytest.approx(by_hand / 2)
+    assert heat.mouths_glow(kiln, rating) > wide_open.kept - heat.steady_loss(kiln, rating).total
+    with pytest.raises(ValueError, match="a damper leaves a share of the flue open"):
+        heat.route(kiln, damper=0.0)
+    with pytest.raises(ValueError, match="the intakes are open by a share"):
+        heat.route(kiln, mouths=1.5)
+
+
 @pytest.mark.slow
 def test_flat_out_it_beats_the_books_fastest_firing(kiln: FastFireKiln) -> None:
     # Table A-1: "in 1 hour and 55 minutes to Cone 10 flat", at 6000 ft. The model at sea
     # level, with the ground, the mouths' glow and the stoking by turns left out: sooner
     flat = heat.fire(kiln)
     assert flat.time_to_target is not None
-    assert flat.time_to_target / 3600 == pytest.approx(1.53, abs=0.03)
+    assert flat.time_to_target / 3600 == pytest.approx(1.48, abs=0.03)
     fastest = si(kiln.printed.fastest.quantity("[time]"), "s")
-    assert flat.time_to_target / fastest == pytest.approx(0.80, abs=0.02)
-    assert flat.fuel_burned == pytest.approx(79, abs=2)
+    assert flat.time_to_target / fastest == pytest.approx(0.77, abs=0.02)
+    assert flat.fuel_burned == pytest.approx(77, abs=2)
     assert all(s.hold == 0.0 and s.share > 0.99 for s in flat.stokes)
     assert not flat.followed
     empty = heat.fire(kiln, loaded=False)
     assert empty.time_to_target is not None
-    assert empty.time_to_target / 3600 == pytest.approx(1.08, abs=0.03)
+    assert empty.time_to_target / 3600 == pytest.approx(1.03, abs=0.03)
 
 
 @pytest.mark.slow
@@ -218,11 +269,11 @@ def test_held_to_the_books_three_and_a_half_hours(kiln: FastFireKiln) -> None:
     assert paced.time_to_target is not None
     capable = si(kiln.printed.capable.quantity("[time]"), "s")
     assert paced.time_to_target / capable == pytest.approx(1.0, abs=0.01)
-    # 77 kg of oven-dry wood: 193 lb as stoked at 12 % water. A cord of firewood is 2,000 to
+    # 76 kg of oven-dry wood: 190 lb as stoked at 12 % water. A cord of firewood is 2,000 to
     # 3,000 lb (combustion-and-masonry.md, [S49]): under four tenths of a quarter cord
-    assert paced.fuel_burned == pytest.approx(77, abs=2)
+    assert paced.fuel_burned == pytest.approx(76, abs=2)
     stoked_lb = paced.fuel_burned / (1 - 0.12) / LB
-    assert stoked_lb == pytest.approx(193, abs=5)
+    assert stoked_lb == pytest.approx(190, abs=5)
     assert stoked_lb / (2000 / 4) < 0.4
     # The fire takes a quarter of the chimney's air at 500 °C and all of it at the end
     assert paced.at(773.15).share == pytest.approx(0.28, abs=0.02)

@@ -597,7 +597,37 @@ either side of an opening differ in temperature. The chimney was 6.2 kW over in 
 the chamber 17 to 20 kW under, the size of the radiation through the exit flue and the inlet
 flues, which a gas-heat reading does not carry. Balance the whole kiln (every face, the
 chimney's top and what burns inside), or add a radiation reading on the opening's plane.
-What the guide says such a reading is, and its reference temperature: **not read**.
+
+**What the guide says of these readings** (UG §22.10.12–22.10.13, PDF p.404–406, **Read**
+2026-12-09): `'ENTHALPY FLUX X'` over a plane is ∫ρ(h_s(T) − h_s(T∞))u − k ∂T/∂x: the gas's
+sensible heat over the room's, carried and conducted, and no radiation (eq. 22.34), so air
+coming in at the room's temperature counts for nothing. `'RADIOMETER GAS'` is a point reading
+anywhere in the gas, facing along `ORIENTATION`: ε(q″_inc − σT⁴_gauge), the gauge at the
+room's temperature and black unless told (eq. 22.38); it takes no `SPATIAL_STATISTIC`, so a
+plane is read by several of them. `ADIABATIC=T` on a `SURF` (UG "Adiabatic Surfaces", PDF
+p.109): "FDS will compute a wall temperature so that the sum of the convective and radiative
+heat flux is zero", "equivalent to NET_HEAT_FLUX=0 and EMISSIVITY=1", with
+`TMP_FRONT_INITIAL` to start it from.
+
+**Run** (2026-12-09): the fast-fire case reads each mouth with `'ENTHALPY FLUX X'` (the gas's
+heat going out), `'MASS FLUX X'` limited to the outward sign, and six radiometers in the
+mouth's open part facing in; and it holds each firebox face `ADIABATIC`, in place of the
+ware's temperature, which near an open mouth is too hot (`fluid-dynamics.md` §5.7, §5.8).
+FDS accepts a `'SURFACE INTEGRAL'` of `'WALL TEMPERATURE'` with a warning on its units; it
+is used with `'SURFACE AREA'` for the faces' mean. The fast-fire case takes about 95
+minutes for 15 s of flow at 212,562 cells (time steps of 1.4 ms), either way of holding the
+fireboxes.
+
+**Run** (2026-12-09, `ff-back`, `ff-half`, `ff-damp`, `ff-both`; `fluid-dynamics.md` §5.8):
+the whole kiln's balance (what burns inside, less the heat to every face and the gas heat out
+of the chimney's top) stood 7 to 8 kW over the mouths' direct readings in all four runs,
+though those readings ran from 5 to 18 kW. A gap that does not move with the thing being read is not that
+thing: it is the readings' own (here, most likely, radiation out of the chimney's top, which
+is not read). So compare runs by the difference between them, which both ways of reading
+gave the same (8 kW saved by a half cover), and put a radiometer on every opening a balance
+goes through. The outward-only `'MASS FLUX X'` at each mouth is what found the two-way flow
+there (air in along the floor, warm gas out under the lintel); a net reading alone would
+have hidden it.
 
 ## Speed
 

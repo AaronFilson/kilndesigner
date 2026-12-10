@@ -63,6 +63,7 @@ NAMES = {
     fast_fire.BAG: "bag walls, on edge",
     fast_fire.SHELF: "shelves, on the bag walls",
     fast_fire.CHIMNEY: "chimney: flue liners",
+    fast_fire.STEEL: "frame: angle iron, bolted",
 }
 OPENED = (fast_fire.ARCH, fast_fire.DOOR)  # left off the view, to see in
 
@@ -332,7 +333,8 @@ def _legend(ax: Axes, kiln: FastFireKiln, solid: FastFireSolid) -> None:
 def _notes(ax: Axes, kiln: FastFireKiln, solid: FastFireSolid) -> None:
     g = solid.geometry
     notes_box(ax)
-    bricks = solid.count(*(k for k in NAMES if k not in (fast_fire.CHIMNEY, fast_fire.SHELF)))
+    apart = (fast_fire.CHIMNEY, fast_fire.SHELF, fast_fire.STEEL)
+    bricks = solid.count(*(k for k in NAMES if k not in apart))
     facts = (
         f"A chamber {short(g.inside_width)} by {short(g.inside_depth)} inside and "
         f"{short(g.crown - g.floor)} to its crown, {g.chamber_volume / FT3:.1f} cu ft, over "
@@ -351,9 +353,10 @@ def _notes(ax: Axes, kiln: FastFireKiln, solid: FastFireSolid) -> None:
             "brick of the model: the foundation as Fig. 5-37 draws its first course, the rest "
             "laid by rule (stretcher courses, the door and the bag walls on edge, "
             "HarbisonWalker's arch and skewback), each rule a choice the report lists. Laid "
-            "dry and tight: the joint is in the brick's nominal size. Not in the solid: the "
-            "grates, the ware and any shelf on posts, the "
-            "angle-iron frame and its board, a damper. The fire's air is what the chimney "
+            "dry and tight: the joint is in the brick's nominal size. The frame is Fig. 5-36's "
+            f"sketch: {solid.count(fast_fire.STEEL)} lengths of angle, no rail across the "
+            "door. Not in the solid: the grates, the ware and any shelf on posts, the "
+            "frame's board, a damper. The fire's air is what the chimney "
             "draws and its wood is the stoker's: both are in the report, with the book's own "
             "firings beside them.",
             150,

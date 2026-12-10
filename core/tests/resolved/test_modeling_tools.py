@@ -557,6 +557,8 @@ def test_an_fds_case_is_the_kiln_at_the_one_d_models_state(
     assert math.isnan(rich["burned anywhere modelled, kW"])
     with pytest.raises(ValueError, match="only the fast-fire kiln's case takes where its grates"):
         fds.write_case(GROUNDHOG, "grated", grate="mouth", out=tmp_path)
+    with pytest.raises(ValueError, match="only the fast-fire kiln's case takes how theirs"):
+        fds.write_case(GROUNDHOG, "boxed", fireboxes="own", out=tmp_path)
     assert compared["kept: heat to brick and ware, kW"][1] == pytest.approx(22.5)
     # With the air held, FDS's air is set beside the air the 1-D model let in
     let_in = fds.compare(mid, mean, 650.0)[0]
@@ -628,15 +630,26 @@ def test_a_laid_kilns_fds_case_is_cut_from_its_bricks(
     # Every brick but the arch's is a block; the arch is steps; the liners are four walls to
     # each of the 1-D model's pieces; one hole, the exit flue through the liner's front
     blocks = [line for line in lines if line.startswith("&OBST")]
-    assert state["blocks"] == len(blocks) == 575
+    assert state["blocks"] == len(blocks) == 573
     assert sum(line.startswith("&HOLE") for line in lines) == 1
     assert sum("SURF_ID='WARE'" in line for line in blocks) == state["pieces"] == 6
     assert state["piece_in"] == pytest.approx([24.0, 12.0, 1.25])
     # The first brick, at the foundation's front left corner: only the face that looks into
-    # the front firebox is hot
+    # the front firebox is a firebox's, and unless told that face finds its own temperature
+    # (it takes and gives nothing), starting at the ware's
+    assert state["fireboxes"] == "own"
+    assert "&SURF ID='FIREBOX', ADIABATIC=T, TMP_FRONT_INITIAL=1285.0" in text
     assert blocks[0] == (
         "&OBST XB=-0.57150,-0.34290,0.00000,0.11430,0.00000,0.06350, "
-        "SURF_ID6='SHELL','SHELL','SHELL','HOT','SHELL','SHELL' /"
+        "SURF_ID6='SHELL','SHELL','SHELL','FIREBOX','SHELL','SHELL' /"
+    )
+    # The bag walls' upper rows are open in one place each (Fig. 5-35): at the left 27 to
+    # 30 in back, on the grid, and nothing is cut there over the first shelf
+    left_rows = [line for line in blocks if line.startswith("&OBST XB=-0.30480,-0.22860,")]
+    along = [tuple(line.split("XB=")[1].split(",")[2:4]) for line in left_rows]
+    assert sorted(along) == sorted(
+        [("0.26670", "0.49530"), ("0.49530", "0.72390"), ("0.72390", "0.87630")]
+        + 2 * [("0.26670", "0.49530"), ("0.49530", "0.68580"), ("0.76200", "0.87630")]
     )
     # The arch's columns run between the piers and the back wall, hot below and shell above
     arch = [line for line in blocks if ",0.11430,0.91440," in line and "SURF_ID=" in line]
@@ -652,16 +665,28 @@ def test_a_laid_kilns_fds_case_is_cut_from_its_bricks(
     assert f"MASS_FLUX(1)={flux:.6f}" in text
     assert "&SURF ID='GROUND', ADIABATIC=T" in text
     assert sum("SURF_ID='GROUND'" in line for line in lines) == 4
-    # Where a grate rests is not drawn. Unless told, against its firebox's closed end: the
-    # front firebox's at the left, the back one's at the right
-    fires = [line.split("=")[1][:17] for line in lines if "SURF_ID='FIRE' /" in line]
+
+    def fired(found: list[str]) -> list[str]:
+        return [line.split("=")[1][:17] for line in found if "SURF_ID='FIRE' /" in line]
+
+    # Where a grate rests along its firebox. Unless told, where p.204 prints it, "as far
+    # back in the firebox as possible" (the owner, 2026-12-09: follow the book): against the
+    # closed end, the front firebox's at the left and the back one's at the right
+    at_back = lines
     assert state["grate"] == "closed"
-    assert fires == ["-0.45720,0.15240,", "-0.15240,0.45720,"]
+    assert fired(at_back) == ["-0.45720,0.15240,", "-0.15240,0.45720,"]
+    # Or midway along its 40½ in, as Fig. 5-36 draws it: the two the same distance each
+    # side of the kiln's middle
+    midway = fds.write_case(FAST_FIRE, "mid", air_ratio=0.9, grate="centre", out=tmp_path)
+    centred = (tmp_path / "mid" / "mid.fds").read_text(encoding="ascii").splitlines()
+    assert midway["grate"] == "centre"
+    assert fired(centred) == ["-0.22860,0.38100,", "-0.38100,0.22860,"]
+    assert sum("SURF_ID='GROUND'" in line for line in centred) == 6
     # Or just inside each mouth's wall, a foot nearer the mouth
     by_mouth = fds.write_case(FAST_FIRE, "mouth", air_ratio=0.9, grate="mouth", out=tmp_path)
     moved = (tmp_path / "mouth" / "mouth.fds").read_text(encoding="ascii").splitlines()
     assert by_mouth["grate"] == "mouth"
-    assert [line.split("=")[1][:17] for line in moved if "SURF_ID='FIRE' /" in line] == fires[::-1]
+    assert fired(moved) == fired(at_back)[::-1]
     assert sum("SURF_ID='GROUND'" in line for line in moved) == 6
     with pytest.raises(ValueError, match="grate 'middle'"):
         fds.write_case(FAST_FIRE, "bad", grate="middle", out=tmp_path)
@@ -669,6 +694,13 @@ def test_a_laid_kilns_fds_case_is_cut_from_its_bricks(
     for name in (
         "air in at the right mouth",
         "air in at the left mouth",
+        # What leaves by a mouth: gas, the heat it carries, and radiation at six points
+        "gas out at the right mouth",
+        "heat out of the left mouth",
+        "glow at the right mouth 1",
+        "glow at the left mouth 6",
+        "T firebox faces most",
+        "firebox faces area",
         "gas up the left flue",
         "gas up the right flue",
         "gas under the first shelves",
@@ -695,10 +727,15 @@ def test_a_laid_kilns_fds_case_is_cut_from_its_bricks(
     # A plane along each firebox's middle, for the gas's temperature and where it burns
     assert sum(line.startswith("&SLCF PBY=") and "HRRPUV" in line for line in lines) == 2
     assert "CONVERSION_FACTOR=-1." in next(line for line in lines if "the right mouth" in line)
+
     # Read back as a groundhog's is, with the fast-fire's own measurements listed
-    rows = [",".join(["s"] * (len(names) + 1)), ",".join(f'"{n}"' for n in ["Time", *names])]
-    rows += [",".join(str(float(t)) for _ in range(len(names) + 1)) for t in range(1, 11)]
-    (tmp_path / "ff" / "ff_devc.csv").write_text("\n".join(rows) + "\n", encoding="ascii")
+    def readings(found: list[str]) -> str:
+        """A run's readings, every one the time itself: ten seconds of them."""
+        head = [",".join(["s"] * (len(found) + 1)), ",".join(f'"{n}"' for n in ["Time", *found])]
+        body = [",".join(str(float(t)) for _ in range(len(found) + 1)) for t in range(1, 11)]
+        return "\n".join(head + body) + "\n"
+
+    (tmp_path / "ff" / "ff_devc.csv").write_text(readings(names), encoding="ascii")
     burned = ["s,kW", '"Time","HRR"', *(f"{t}.0,270.0" for t in range(1, 11))]
     (tmp_path / "ff" / "ff_hrr.csv").write_text("\n".join(burned) + "\n", encoding="ascii")
     assert fds.read("ff", 0.5, tmp_path) == 0
@@ -710,15 +747,51 @@ def test_a_laid_kilns_fds_case_is_cut_from_its_bricks(
     assert "  T under the arch" in out
     assert "  heat to firebox faces" in out
     assert "  burned in the fireboxes" in out
+    assert "  gas out at the left mouth, kg/h" in out
+    assert "  heat out of the right mouth" in out
+    # The radiometers' mean over each mouth's open 13½ by 12½ in, and the faces' mean
+    glow = 7.5 * 13.5 * 12.5 * 0.0254**2
+    assert f"  radiated out of the right mouth, kW {glow:10.1f}" in out
+    assert f"  {'T firebox faces, mean':32s} {1.0:10.1f}" in out
     # A kiln has the measurements it has: the fast-fire has no one "air in"
     assert fds.series("ff", fds.SHOWN, tmp_path) == 0
     assert "air in" not in capsys.readouterr().out.splitlines()[0]
+    # Each mouth half covered from its lintel down and a damper half shut: bricks in the
+    # mouths' plane, a slab across the flue, and the 1-D model's state through the same
+    part = fds.write_case(
+        FAST_FIRE, "part", air_ratio=0.9, inlets="0.5", damper=0.5, fireboxes="held", out=tmp_path
+    )
+    covered = (tmp_path / "part" / "part.fds").read_text(encoding="ascii").splitlines()
+    assert (part["inlets"], part["damper"], part["fireboxes"]) == ("0.5", 0.5, "held")
+    assert part["inlets_sq_in"] == pytest.approx(337.5 / 2)
+    assert part["mouth_open_sq_in"] == pytest.approx([13.5 * 6.25] * 2)
+    assert part["flue_top_sq_in"] == pytest.approx(81 / 2)
+    assert part["air_kg_s"] * 3600 == pytest.approx(222, rel=0.01)
+    assert part["blocks"] == state["blocks"] + 3
+    assert "&OBST XB=0.53340,0.57150,0.11430,0.45720,0.15875,0.31750, SURF_ID6='HOT'" in "".join(
+        covered
+    )
+    assert sum("SURF_ID='STACK2' /" in line and line.startswith("&OBST") for line in covered) == 1
+    # Held at the ware's temperature, as the first runs were: no surface of their own
+    assert not any("FIREBOX" in line for line in covered)
+    held_names = [line.split("'")[1] for line in covered if line.startswith("&DEVC")]
+    assert "T firebox faces most" not in held_names
+    (tmp_path / "part" / "part_devc.csv").write_text(readings(held_names), encoding="ascii")
+    (tmp_path / "part" / "part_hrr.csv").write_text("\n".join(burned) + "\n", encoding="ascii")
+    assert fds.read("part", 0.5, tmp_path) == 0
+    assert "air drawn through what is open, kg/h" in capsys.readouterr().out
     # Cells too tall for the arch's ring leave it one cell, hot below
     coarse = fds.write_case(FAST_FIRE, "coarse", air_ratio=0.9, cells="1.5x1.5x5", out=tmp_path)
     assert coarse["cell_count"] < state["cell_count"] / 3
     # What is not taken for this kiln yet is refused
-    with pytest.raises(ValueError, match="mouths open and no damper so far"):
+    with pytest.raises(ValueError, match="the fast-fire kiln's case has no 'held'"):
         fds.write_case(FAST_FIRE, "held", inlets="held", out=tmp_path)
+    with pytest.raises(ValueError, match="not cut with firing=open so far"):
+        fds.write_case(FAST_FIRE, "opened", open_up=True, out=tmp_path)
+    with pytest.raises(ValueError, match="fireboxes 'cold'"):
+        fds.write_case(FAST_FIRE, "cold", fireboxes="cold", out=tmp_path)
+    with pytest.raises(ValueError, match="damper 0: the share of the flue left open"):
+        fds.write_case(FAST_FIRE, "shut", damper=0.0, out=tmp_path)
     with pytest.raises(ValueError, match="no refined cells so far"):
         fds.write_case(FAST_FIRE, "fine", cells="1.5x1.5x1.25r", out=tmp_path)
     with pytest.raises(ValueError, match="don't divide"):

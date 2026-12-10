@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from kilndesigner.resolved import fast_fire, laid
+from kilndesigner.resolved import fast_fire, laid, steel
 from kilndesigner.resolved.fast_fire import FastFireGeometry, FastFireKiln
 from kilndesigner.resolved.laid import IN, Brick
 from kilndesigner.resolved.model import read
@@ -63,7 +63,7 @@ def ring_by_hand(g: FastFireGeometry) -> float:
 
 def test_the_file_says_where_every_value_comes_from(kiln: FastFireKiln) -> None:
     assert kiln.kind == "fast-fire"
-    assert len(kiln.values()) == 77
+    assert len(kiln.values()) == 80
     assert [path for path, _ in kiln.choices()] == [
         "foundation.courses",
         "foundation.material",
@@ -75,10 +75,12 @@ def test_the_file_says_where_every_value_comes_from(kiln: FastFireKiln) -> None:
         "exit.lintel",
         "door.courses",
         "door.material",
+        "bag_wall.gap",
         "bag_wall.material",
         "shelves.material",
         "chimney.wall",
         "chimney.material",
+        "frame.rail",
         "grate.height",
         "fire.moisture",
         "fire.heating_value",
@@ -186,7 +188,7 @@ def test_the_counts_are_the_ones_the_figures_print(
     assert kiln.printed.firebricks_with_sixth_row.count() - 108 == 1
     # The whole bill
     assert [(n.material, n.shape, n.whole, n.pieces, n.bricks) for n in laid.bill(bricks)] == [
-        ("firebrick-medium-duty-smithfield", "9 in straight", 142, 10, 149),
+        ("firebrick-medium-duty-smithfield", "9 in straight", 136, 14, 146),
         ("ifb-k23", "13½ in straight", 1, 0, 1),
         ("ifb-k23", "9 in 2 in brick", 6, 2, 7),
         ("ifb-k23", "9 in featheredge", 6, 2, 7),
@@ -195,11 +197,11 @@ def test_the_counts_are_the_ones_the_figures_print(
         ("mullite kiln shelf", "12 by 24 in shelf", 6, 0, 6),
         ("mullite kiln shelf", "18 in shelf", 4, 8, 6),
     ]
-    # By part: the door is three bricks a course, the bag walls 3½ a row on the floor and
-    # 25 in a row on the shelves, in each of the two rows above the first
+    # By part: the door is three bricks a course, the bag walls 25 in a row in the first
+    # row and 22 in (a 3 in opening left) in each row of the two above it
     assert laid.count(bricks, "wall") == 249
     assert laid.count(bricks, "door") == 33
-    assert laid.count(bricks, "bag-wall") == 19
+    assert laid.count(bricks, "bag-wall") == 16
 
 
 def test_the_floor_is_shelves_with_the_inlet_flues_left_open(
@@ -323,20 +325,34 @@ def test_the_bag_walls_carry_the_first_shelves(g: FastFireGeometry, bricks: list
         (-12, -9.5),
         (9.5, 12),
     }
-    assert spans(low, 2) == [(floor, floor + 4.5)] * 8
-    # p.141: "from back to front": the chamber's whole depth, 3½ bricks
-    left = [b for b in low if b.low[0] < 0]
-    assert spans(left, 1) == [(4.5, 13.5), (13.5, 22.5), (22.5, 31.5), (31.5, 36)]
+    assert spans(low, 2) == [(floor, floor + 4.5)] * 6
+    # Fig. 5-35: the rows end where the shelves do, front and back; the first row is tight
+    for side in (-1, 1):
+        first_row = [b for b in low if b.low[0] * side > 0]
+        assert spans(first_row, 1) == [(10, 19), (19, 28), (28, 35)]
     # Two shelves on them, across the kiln, 1 in apart and 1 in off the back wall
     first = [b for b in shelves if b.course == 1]
     assert spans(first, 0) == [(-12, 12)] * 2
     assert spans(first, 1) == [(10, 22), (23, 35)]
     assert spans(first, 2) == [(floor + 4.5, floor + 5.5)] * 2
-    # The second row stands on the shelves, over the first, as long as the shelves are
-    high = [b for b in rows if b.course == 2 and b.low[0] < 0]
-    assert spans(high, 0) == [(-12, -9.5)] * 3
-    assert spans(high, 1) == [(10, 19), (19, 28), (28, 35)]
-    assert spans(high, 2) == [(floor + 5.5, floor + 10)] * 3
+    # The rows above stand on the shelves, over the first. Fig. 5-35 draws the left ones
+    # open in one place toward the back, away from their inlet flue at the front: a half
+    # brick at the back, 3 in open, and the row tight from there to the front
+    for course in (2, 3):
+        left = [b for b in rows if b.course == course and b.low[0] < 0]
+        assert spans(left, 0) == [(-12, -9.5)] * 3
+        assert spans(left, 1) == [(10, 19), (19, 27.5), (30.5, 35)]
+        assert [b.cut for b in sorted(left, key=lambda b: b.low[1])] == [False, True, True]
+        # The right ones (not drawn) turned end for end: their flue is at the back
+        right = [b for b in rows if b.course == course and b.low[0] > 0]
+        assert spans(right, 0) == [(9.5, 12)] * 3
+        assert spans(right, 1) == [(10, 14.5), (17.5, 26.5), (26.5, 35)]
+        z = floor + (course - 1) * 5.5
+        assert spans(left + right, 2) == [(z, z + 4.5)] * 6
+        # Through the opening, and nowhere else along the row
+        assert not any(covers(b, -11, 29, z + 2) for b in bricks)
+        assert not any(covers(b, 11, 16, z + 2) for b in bricks)
+        assert all(any(covers(b, -11, y, z + 2) for b in bricks) for y in (11, 20, 27, 31, 34))
     second = [b for b in shelves if b.course == 2]
     assert spans(second, 1) == [(10, 22), (23, 35)]
     assert spans(second, 2) == [(floor + 10, floor + 11)] * 2
@@ -344,9 +360,6 @@ def test_the_bag_walls_carry_the_first_shelves(g: FastFireGeometry, bricks: list
     # 16½ in over the floor
     assert g.bag_rows == 3
     assert len(shelves) == 6
-    third = [b for b in rows if b.course == 3 and b.low[0] < 0]
-    assert spans(third, 1) == [(10, 19), (19, 28), (28, 35)]
-    assert spans(third, 2) == [(floor + 11, floor + 15.5)] * 3
     assert max(b.high[2] for b in shelves) / IN == pytest.approx(floor + 16.5)
     # Fig. 5-47: under the first shelves, between the rows, the way to the exit flue is open
     # (4½ in high, 19 in wide), and so is the 6 in at each side where the fire comes up
@@ -354,7 +367,53 @@ def test_the_bag_walls_carry_the_first_shelves(g: FastFireGeometry, bricks: list
     assert not any(covers(b, x, 20, floor + z) for b in bricks for x in (-15, 15) for z in (2, 30))
     # One row only: the shelves on it and nothing over them
     one = fast_fire.setting(replace(g, bag_rows=1), "brick", "shelf")
-    assert Counter(b.part for b in one) == {"bag-wall": 8, "shelf": 2}
+    assert Counter(b.part for b in one) == {"bag-wall": 6, "shelf": 2}
+    # No opening asked for: every row tight
+    tight = fast_fire.setting(replace(g, bag_gap=0.0), "brick", "shelf")
+    assert Counter(b.part for b in tight) == {"bag-wall": 18, "shelf": 6}
+    assert spans([b for b in tight if b.course == 3 and b.low[0] > 0], 1) == [
+        (10, 19),
+        (19, 28),
+        (28, 35),
+    ]
+
+
+def test_the_frame_is_the_sketchs_uprights_and_rails(g: FastFireGeometry) -> None:
+    section = steel.angle("L2x2x3/16")
+    members = fast_fire.frame(g, section)
+    assert Counter(m.role for m in members) == {"upright": 4, "top rail": 5, "half-way rail": 4}
+    t, leg = 0.1875, 2.0
+    # An upright wraps each corner outside the brick, from the ground to the piers' top
+    uprights = [m for m in members if m.role == "upright"]
+    assert {(round(m.heel[0] / IN, 4), round(m.heel[1] / IN, 4)) for m in uprights} == {
+        (-22.5 - t, -t),
+        (22.5 + t, -t),
+        (-22.5 - t, 40.5 + t),
+        (22.5 + t, 40.5 + t),
+    }
+    assert all(m.axis == "z" and m.length / IN == pytest.approx(63.5) for m in uprights)
+    # The rails' tops: the uprights' top, and 36 in (0.57 of it: Fig. 5-36 draws 0.55 to 0.6)
+    assert {round(m.heel[2] / IN, 3) for m in members if m.role == "top rail"} == {63.5}
+    assert {round(m.heel[2] / IN, 3) for m in members if m.role == "half-way rail"} == {36.0}
+    by_name = {m.name: m for m in members}
+    # Round the top: the front's one length over both uprights, each side's the same
+    assert by_name["front top rail"].length / IN == pytest.approx(45 + 2 * t)
+    assert by_name["left top rail"].length / IN == pytest.approx(40.5 + 2 * t)
+    # The back's rails stop either side of the chimney's liner, which stands on the wall
+    for name in ("back top rail", "back half-way rail"):
+        left, right = by_name[f"{name}, left"], by_name[f"{name}, right"]
+        assert (left.heel[0] + left.length) / IN == pytest.approx(-10.26 / 2)
+        assert right.heel[0] / IN == pytest.approx(10.26 / 2)
+        assert (right.heel[0] + right.length) / IN == pytest.approx(22.5 + t)
+    # No half-way rail across the front, where the door is
+    assert "front half-way rail" not in by_name
+    # 44 ft of angle at the AISC's 2.44 lb a foot
+    length = 4 * 63.5 + (45 + 2 * t) + 4 * (22.5 + t - 5.13) + 4 * (40.5 + 2 * t)
+    assert sum(m.length for m in members) / IN == pytest.approx(length)
+    assert steel.weight(members) / 0.45359237 == pytest.approx(length / 12 * 2.44)
+    assert leg * IN == pytest.approx(section.leg)
+    with pytest.raises(ValueError, match="no angle 'L9x9x1'"):
+        steel.angle("L9x9x1")
 
 
 def test_the_kiln_stands_as_a_mason_would_check_it(
@@ -396,6 +455,10 @@ def test_the_kiln_stands_as_a_mason_would_check_it(
         ({"shelves__gap": "-1 in"}, "the shelves lie across the kiln on the bag walls"),
         ({"bag_wall__rows": 0}, "one row or more of bricks on edge"),
         ({"bag_wall__rows": 8}, "all under the arch's springing"),
+        ({"bag_wall__gap": "4 in"}, "no wider than the shelf less a brick"),
+        ({"bag_wall__gap": "-1 in"}, "no wider than the shelf less a brick"),
+        ({"frame__rail": "10 in"}, "over the fireboxes' mouths and under the arch's springing"),
+        ({"frame__rail": "60 in"}, "over the fireboxes' mouths and under the arch's springing"),
         ({"shelves__length": "30 in"}, "a brick's width or more clear at each side"),
         ({"shelves__width": "30 in"}, "room for one shelf or more front to back"),
         ({"chimney__wall": "0 in"}, "the chimney is whole flue liners"),
@@ -414,8 +477,9 @@ def test_a_kiln_that_cannot_be_laid_is_refused(change: dict[str, Any], reason: s
 def test_the_solid_is_the_bricks(kiln: FastFireKiln, g: FastFireGeometry) -> None:
     built = fast_fire.build(kiln)
     assert built.geometry == g
-    assert len(built.parts) == 582
+    assert len(built.parts) == 593
     assert Counter(p.kind for p in built.parts) == {
+        "steel": 13,
         "chimney": 7,
         "firebox": 92,
         "chimney-base": 40,
@@ -424,7 +488,7 @@ def test_the_solid_is_the_bricks(kiln: FastFireKiln, g: FastFireGeometry) -> Non
         "skewback": 16,
         "arch": 68,
         "door": 40,
-        "bag-wall": 20,
+        "bag-wall": 18,
         "shelf": 6,
     }
     brick = laid.STRAIGHT.volume
@@ -439,10 +503,14 @@ def test_the_solid_is_the_bricks(kiln: FastFireKiln, g: FastFireGeometry) -> Non
     first = next(p for p in built.parts if p.name == "chimney 1")
     assert first.material == "firebrick-medium-duty-smithfield"
     assert first.solid.volume / 25.4**3 == pytest.approx(tube - 9 * 7.5 * 0.63)
-    # The outside is the foundation's 45 in, the chimney's base behind it, the chimney's top
+    # The outside is the foundation's 45 in with the frame's rails round it (3/16 in of
+    # upright and a 2 in leg each way), the chimney's base behind it, the chimney's top
     box = built.compound.bounding_box()
     low, high = [v / 25.4 for v in box.min], [v / 25.4 for v in box.max]
-    assert low == pytest.approx([-22.5, 0, 0], abs=1e-6)
-    assert high == pytest.approx([22.5, 58.5, 180.5], abs=1e-6)
-    # No two bricks in one place, the arch against its skewbacks and the walls included
+    assert low == pytest.approx([-22.5 - 2.1875, -2.1875, 0], abs=1e-6)
+    assert high == pytest.approx([22.5 + 2.1875, 58.5, 180.5], abs=1e-6)
+    # The frame's thirteen lengths are its members' own solids: 381 cu in of angle
+    assert built.volume("steel") / IN**3 == pytest.approx(381.1, abs=0.5)
+    # No two bricks in one place, the arch against its skewbacks and the walls included;
+    # and no length of the frame in a brick, a liner or another length
     assert overlaps(built) == []

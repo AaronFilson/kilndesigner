@@ -37,11 +37,15 @@ from kilndesigner.resolved.report import (
     size_check,
     within_check,
 )
+from kilndesigner.resolved.steel import REFERENCE as STEEL_REFERENCE
+from kilndesigner.resolved.steel import angle
+from kilndesigner.resolved.steel import weight as steel_weight
 from kilndesigner.resolved.stoked import SettledPath, Stoke, StokedFiring, opening
 from kilndesigner.resolved.stoked_report import (
     AIR_RATIOS,
     CORD_LB,
     brick_limit,
+    draft_rate_check,
     fire_lines,
     fired_text,
     path_dict,
@@ -65,6 +69,9 @@ RISE_PER_FOOT = 1.5  # in
 # (min) with the share of it open
 LOG_DAMPER = ((0.0, 0.25, "¾ closed"), (80.0, 0.5, "½ open"), (200.0, 0.75, "¾ open"))
 KEPT_TO = 5.0  # K: the model keeps to a logged reading within this
+# The shares of a mouth and of the flue the firer's two holds are shown at: the quarters the
+# book's logs set the damper by (p.142, p.309)
+OPEN = (1.0, 0.75, 0.5, 0.25)
 PARTS = (
     (fast_fire.FIREBOX, "the firebox foundation"),
     (fast_fire.BASE, "the chimney's platform"),
@@ -103,6 +110,16 @@ class Reading:
 
 
 @dataclass(frozen=True)
+class Hold:
+    """The kiln at its rated temperature with its mouths and its damper each a share open."""
+
+    mouths: float
+    damper: float
+    path: SettledPath
+    glow: float  # W, the most the mouths' open part can radiate to the room
+
+
+@dataclass(frozen=True)
 class FastFireReport:
     kiln: FastFireKiln
     geometry: FastFireGeometry
@@ -121,6 +138,7 @@ class FastFireReport:
     paced: StokedFiring  # at the design's rate of climb, with the load
     logged: StokedFiring  # along the book's logged firing, with the load
     readings: tuple[Reading, ...]
+    holds: tuple[Hold, ...] = ()  # at the rated temperature, by what the firer leaves open
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -169,6 +187,15 @@ class FastFireReport:
                 }
                 for r in self.readings
             ],
+            "by_mouths_and_damper": [
+                {
+                    "mouths_open_share": h.mouths,
+                    "damper_open_share": h.damper,
+                    "mouths_glow_most_W": h.glow,
+                    **path_dict(h.path, legs=False),
+                }
+                for h in self.holds
+            ],
             "choices": [
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
@@ -177,6 +204,8 @@ class FastFireReport:
     def _bill_lines(self) -> list[str]:
         brick, shelves, liners = self.weights
         g = self.geometry
+        section = angle(self.kiln.frame.angle.text())
+        steel = fast_fire.frame(g, section)
         return [
             "## The bricks, as laid",
             "",
@@ -197,8 +226,13 @@ class FastFireReport:
             f"{g.shelf_wide / IN:g} by {g.shelf_long / IN:g} in shelf. The chimney's "
             f"{g.liners} liners {liners / LB:,.0f} lb, taken at the density of the brick that "
             "stands for their clay.",
+            f"- **The frame:** {len(steel)} lengths of {section.name} angle, "
+            f"{sum(m.length for m in steel) / FT:.0f} ft and {steel_weight(steel) / LB:.0f} lb "
+            f"in all ({STEEL_REFERENCE}): four corner uprights, a rail round the top and "
+            "one half way up at the sides and the back, as Fig. 5-36 sketches it. The "
+            "sketch prints no length; the lengths are the kiln's.",
             "- **Not laid:** the ware (no piece is sized), any shelf on posts, the "
-            "grates, the angle-iron frame and its board, a damper.",
+            "grates, the frame's board, a damper, any cover on a mouth.",
             "",
         ]
 
@@ -253,6 +287,56 @@ class FastFireReport:
             "",
         ]
 
+    def _hold_lines(self) -> list[str]:
+        if not self.holds:
+            return []
+        loss = self.loss.total
+        water = 1 / (1 - self.kiln.fire.moisture.number())
+        wide, g = self.holds[0], self.geometry
+        times = _mouths(g) / (g.exit_width * g.exit_height)
+        rows = [
+            f"| {h.mouths:g} | {h.damper:g} | {h.path.air * 3600:.0f} | "
+            f"{h.path.fuel * 3600 * water / LB:.0f} | {h.path.heat / 1000:.0f} | "
+            f"{(h.path.kept - loss) / 1000:.0f} | {h.glow / 1000:.0f} |"
+            for h in self.holds
+        ]
+        least = next((h for h in self.holds if h.damper == 1 and h.glow < h.path.kept - loss), None)
+        fits = (
+            f"With the damper open the fire's heat over the shell's loss covers that most only "
+            f"with the mouths {least.mouths:g} open or less."
+            if least is not None
+            else "With the damper open no cover tried here brings that most under the fire's "
+            "heat over the shell's loss."
+        )
+        return [
+            f"## The mouths and the damper, at {fahrenheit(self.loss.chamber):.0f} °F",
+            "",
+            "The book does not say how much of a firebox's mouth is covered while firing, and "
+            "it gives the damper only by its settings in two logs (p.142, p.309); a firer "
+            "uses both. Each row is the kiln settled at its rated temperature, fired at air "
+            f"ratio {wide.path.air_ratio:g}, with each mouth and the flue that share open. "
+            "Air in kg an hour, wood in lb an hour as stoked, heat in kW.",
+            "",
+            "| Mouths open | Damper open | Air drawn | Wood | Fire | Kept, over the shell's "
+            "loss | The mouths' glow, at most |",
+            "|---|---|---|---|---|---|---|",
+            *rows,
+            "",
+            "- **The damper holds the air; the mouths hardly do.** The two mouths together "
+            f"are {times:.0f} times the exit flue, so covered to a quarter they still pass "
+            "nearly all the air the chimney draws.",
+            "- **A cover on the mouths saves what they radiate.** The glow is the most the "
+            "open part can radiate to the room: black, and as hot as the chamber's faces. A "
+            "firebox's faces near an open mouth are cooler than that and wood stands in the "
+            "mouth, so the true figure is lower, by how much no source here says. It is not "
+            f"taken from the heat kept. {fits}",
+            "- **As modelled:** a mouth's cover is its intakes that share open; the damper is "
+            "a slab a shelf thick across the flue at the height of the back wall's top, open "
+            "the flue's whole width for that share of its depth (Idelchik's diagram 8-4). Its "
+            "kind and place are printed nowhere: this model's.",
+            "",
+        ]
+
     def markdown(self) -> str:
         loss = self.loss
         table = "| {} | {} | {} | {} | {} |"
@@ -299,6 +383,7 @@ class FastFireReport:
             "bring the gas nearer the ware's temperature. The air here is the most this path "
             "can draw.",
             "",
+            *self._hold_lines(),
             *self._log_lines(),
             "## Fired from cold",
             "",
@@ -318,6 +403,11 @@ class FastFireReport:
             "",
         ]
         return "\n".join(lines)
+
+
+def _mouths(g: FastFireGeometry) -> float:
+    """The two firebox mouths, together (m²)."""
+    return fast_fire_heat.FIREBOXES * g.channel * g.firebox_top
 
 
 def _inlets(g: FastFireGeometry) -> float:
@@ -637,6 +727,13 @@ def report(kiln: FastFireKiln, solid: FastFireSolid, limit_hours: float = 48.0) 
     )
     rules = [
         *draft_rules(g),
+        draft_rate_check(
+            path,
+            g.channel_length + 2 * (g.crown - g.floor) + g.setting_depth,
+            g.chimney_height,
+            "along a firebox, up to the arch, down to the floor and back under the first "
+            "shelves, then up the chimney",
+        ),
         *shape_rules(g),
         *laying_rules(bricks),
         Check(
@@ -686,6 +783,22 @@ def report(kiln: FastFireKiln, solid: FastFireSolid, limit_hours: float = 48.0) 
         paced,
         logged,
         readings,
+        by_holds(kiln, rating, own),
+    )
+
+
+def by_holds(kiln: FastFireKiln, chamber: float, air_ratio: float) -> tuple[Hold, ...]:
+    """The kiln settled at a temperature (K) with its mouths and its damper each open by each
+    of ``OPEN``'s shares, the wide-open kiln first."""
+    return tuple(
+        Hold(
+            mouths,
+            damper,
+            fast_fire_heat.gas_path(kiln, chamber, air_ratio, mouths=mouths, damper=damper),
+            fast_fire_heat.mouths_glow(kiln, chamber, mouths),
+        )
+        for mouths in OPEN
+        for damper in OPEN
     )
 
 

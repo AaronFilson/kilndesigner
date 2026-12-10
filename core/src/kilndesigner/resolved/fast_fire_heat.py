@@ -38,6 +38,23 @@ have no source and are left out, so the air is an upper bound.
 **The chimney** (``stack``) is the liners' flue, 9 in square, in their own thin wall. Its
 front, up to the back wall's top, stands against the kiln and is taken to give and take
 nothing there.
+
+**The firer's two holds on the air** (``route``'s ``mouths`` and ``damper``; the owner,
+2026-12-09: the book does not say how much of a mouth is covered, "some people will close
+the mouth up partially to control the intake of air. That in combination with different
+damper settings needs to be taken into account"). A mouth part covered is its intakes that
+share open (``draft.Path.opened``). The damper is in both of the book's logs by its setting
+(p.142, p.309) and in no figure: it is taken as a slab a shelf thick across the flue at the
+height of the back wall's top, open across the flue's whole width for a share of its depth
+(Idelchik's 8-4, ``draft.gaps``); its kind and place are this model's. Neither is part of
+the kiln as built, so both are open unless asked for.
+
+**The mouths' glow** (``mouths_glow``) is what the open part of the two mouths radiates to
+the room if it is black and as hot as the chamber's faces: an opening into a deep hot box.
+It is the most the mouths can radiate, not what they do: a firebox's faces near an open
+mouth are cooler than the chamber's, and wood stands in the mouth. It is reported beside
+the heat the fire leaves in the kiln and is not taken from it (``fluid-dynamics.md`` §5.7
+and §5.8 have a flow model's figure for the same thing).
 """
 
 from __future__ import annotations
@@ -55,7 +72,7 @@ from kilndesigner.resolved.stoked import (
     Stoked,
     StokedFiring,
 )
-from kilndesigner.thermal.surface import StillAirSurface
+from kilndesigner.thermal.surface import STEFAN_BOLTZMANN, StillAirSurface
 from kilndesigner.thermal.transient import HeatCapacity
 from kilndesigner.units import parse_quantity, si
 from kilndesigner.v2.heat import draft, gas
@@ -64,6 +81,7 @@ CHANNELS = "firebox channels, under the floor"
 INLET_FLUES = "inlet flues, through the floor"
 EXIT_CHANNEL = "floor's exit channel, under the first shelves"
 EXIT = "exit flue, through the back wall"
+DAMPER = "damper, a slab across the flue"
 FIREBOXES = 2
 PIECES = 4  # the chimney's, up its height
 
@@ -238,11 +256,34 @@ def intakes(g: FastFireGeometry) -> draft.Element:
     return draft.intakes(ins, grate, bars, FIREBOXES)
 
 
-def route(kiln: FastFireKiln) -> draft.Path:
-    """The kiln's gas path as the draft solver's elements, in the gas's order, from the
-    mouths' middle to the chimney's top."""
+def damper_piece(kiln: FastFireKiln) -> int:
+    """Which piece of the chimney a damper at the back wall's top stands in (from 0)."""
     g = FastFireGeometry.of(kiln)
     up = stack(kiln)
+    return min(up.pieces - 1, int((g.top - g.firebox_top) / up.piece))
+
+
+def route(kiln: FastFireKiln, *, mouths: float = 1.0, damper: float = 1.0) -> draft.Path:
+    """The kiln's gas path as the draft solver's elements, in the gas's order, from the
+    mouths' middle to the chimney's top. ``mouths``: the share of each mouth left open.
+    ``damper``: the share of the flue a damper leaves open."""
+    if not 0 < damper <= 1:
+        raise ValueError("a damper leaves a share of the flue open: more than 0, at most 1")
+    g = FastFireGeometry.of(kiln)
+    up = stack(kiln)
+    rising = list(up.elements(g.floor + g.exit_height / 2 - g.firebox_top))
+    if damper < 1:
+        piece = damper_piece(kiln)
+        slot = draft.gaps(
+            DAMPER,
+            up.zones[piece],
+            1,
+            g.chimney_inside,
+            damper * g.chimney_inside,
+            g.shelf_thick,
+            up.area,
+        )
+        rising[2 * (piece + 1) : 2 * (piece + 1)] = slot
     inlet = g.wide * g.channel
     under = g.shelf_long - 2 * g.thick  # the exit channel's width, between the bag walls
     before = g.inside_width * (g.shelves_front - g.wide)  # the space before the shelves
@@ -276,19 +317,20 @@ def route(kiln: FastFireKiln) -> draft.Path:
             flue,
             up.area,
         ),
-        *up.elements(middle - g.firebox_top),
+        *rising,
         draft.outlet("chimney top", up.zones[-1], up.area),
     )
-    return draft.Path(elements, t_room=kiln.site.ambient.kelvin())
+    return draft.Path(elements, t_room=kiln.site.ambient.kelvin()).opened(mouths)
 
 
-def stoker(kiln: FastFireKiln) -> Stoked:
-    """The kiln as a stoked one: its shell, its chamber, its chimney, its path and its fire."""
+def stoker(kiln: FastFireKiln, *, mouths: float = 1.0, damper: float = 1.0) -> Stoked:
+    """The kiln as a stoked one: its shell, its chamber, its chimney, its path and its fire;
+    with each mouth and the flue a share open (``route``)."""
     return Stoked(
         regions(kiln),
         hearth(kiln),
         stack(kiln),
-        route(kiln),
+        route(kiln, mouths=mouths, damper=damper),
         wood(kiln),
         atmosphere(kiln),
         kiln.site.ambient.kelvin(),
@@ -296,19 +338,42 @@ def stoker(kiln: FastFireKiln) -> Stoked:
     )
 
 
-def settled(kiln: FastFireKiln, chamber: float, air_ratio: float | None = None) -> Drawn:
-    """What the chimney draws, nothing held back and the wood keeping pace with the air, with
+def settled(
+    kiln: FastFireKiln,
+    chamber: float,
+    air_ratio: float | None = None,
+    *,
+    mouths: float = 1.0,
+    damper: float = 1.0,
+) -> Drawn:
+    """What the chimney draws through what is open, the wood keeping pace with the air, with
     the chamber held at a temperature (K) and the chimney warmed through; at the air ratio the
     design fires with there, or at one given."""
-    return stoked.settled(stoker(kiln), chamber, air_ratio)
+    return stoked.settled(stoker(kiln, mouths=mouths, damper=damper), chamber, air_ratio)
 
 
-def gas_path(kiln: FastFireKiln, chamber: float, air_ratio: float | None = None) -> SettledPath:
+def gas_path(
+    kiln: FastFireKiln,
+    chamber: float,
+    air_ratio: float | None = None,
+    *,
+    mouths: float = 1.0,
+    damper: float = 1.0,
+) -> SettledPath:
     """The path's flows, pressures and heat-transfer coefficients with the chamber held at a
     temperature (K). The gas's speed past the setting is over the chamber's plan less the
     shelves' (``hearth``)."""
     volume = FastFireGeometry.of(kiln).chamber_volume
-    return stoked.settled_path(stoker(kiln), chamber, air_ratio, volume=volume)
+    burning = stoker(kiln, mouths=mouths, damper=damper)
+    return stoked.settled_path(burning, chamber, air_ratio, volume=volume)
+
+
+def mouths_glow(kiln: FastFireKiln, chamber: float, mouths: float = 1.0) -> float:
+    """W the open part of the two mouths radiates to the room at the most: black, and as hot
+    as the chamber's faces (K). ``mouths``: the share of each left open."""
+    g = FastFireGeometry.of(kiln)
+    area = FIREBOXES * g.channel * g.firebox_top * mouths
+    return STEFAN_BOLTZMANN * area * (chamber**4 - kiln.site.ambient.kelvin() ** 4)
 
 
 def log(kiln: FastFireKiln) -> tuple[tuple[float, float], ...]:

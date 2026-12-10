@@ -60,7 +60,10 @@ ends:
   thickness:
     value: 9 in
     choice: "The walls under the front and back arches aren't sized. One brick long: a wall
-      with a door bricked into it at one end and seven flues through it at the other."
+      with a door bricked into it at one end and seven flues through it at the other. The
+      owner, 2026-12-09: 'The groundhog is flat on the front in that the brick goes straight
+      down from the arch'; 'only open in the front inlets (6), the door is closed. The wood
+      is added (for the basic model) through those openings.'"
   material:
     value: firebrick-medium-duty-smithfield
     choice: "Not printed; as the vault's."
@@ -195,24 +198,39 @@ fire:
     choice: "The air ratio while the fire is kept clear. No source measures a groundhog's.
       One measured wood pottery kiln lost 48 % of its heat up the chimney at 900 to 1000 °C,
       which lies between air ratios of 1.0 and 1.2 (firebox-efficiency.md §4, [P2]); 1.2 is
-      taken, a fifth more air than the wood needs."
+      taken, a fifth more air than the wood needs. The book's firing-systems chapter has
+      combustion run 'fuel-lean or with excess air of about 10 to 20%' (p.198, of burners):
+      the top of that. The owner, 2026-12-09: no schedule of a groundhog's firing is to
+      hand; use the text's implied timing and the firing-systems chapter."
   reducing_ratio:
     value: 0.9
     choice: "The air ratio once the stoker reduces: a tenth less air than the wood needs.
       No source measures a wood kiln's; 0.9 is the project's figure for a reducing fire
       (combustion-and-masonry.md §8, derived, one source for the atmosphere). Olsen says a
-      groundhog is reduced by cutting its front air and slowing its draft (p.119)."
+      groundhog is reduced by cutting its front air and slowing its draft (p.119), and that
+      it 'is more difficult to put into reduction because of the tremendous amount of air
+      supply built into the firebox and the lack of dampers in a large chimney' (p.183): a
+      light reduction, made at the front and by the wood."
   reduce_from:
     value: 900 degC
     choice: "Where the stoker starts to reduce. Potters fire clear to about 900 °C to burn
       out the clay, and start body reduction near cone 010 (combustion-and-masonry.md §8).
-      Nothing is printed of how this kiln was fired."
+      Nothing is printed of how this kiln was fired. The book's one figure is a floor, not
+      a start: reduction 'started too soon (around 1200°F/649°C) and maintained heavily'
+      carbon-cores the ware (p.197). 900 °C is past it."
   climb:
     value: 100 delta_degC/hour
     choice: "The rate of climb the stoker holds while the kiln could go faster. No firing of
       this kiln is printed. 100 °C an hour is a published stoneware schedule's rate through
       its middle stretch (combustion-and-masonry.md §8, [S68]); from cold it makes a firing
-      of about twelve hours, the day the ground is taken at."
+      of about twelve hours, the day the ground is taken at. The book times no groundhog
+      (pp.111-115 read through, 2026-12-09). The nearest time it prints for a wood kiln in
+      hard brick is p.143's: 'A 40cu. ft kiln will have an average firing time of 12 to 14
+      hours' (of the fast-fire design built in hard brick). This kiln is hard brick, 59 cu
+      ft over its ware floor, and 100 °C an hour brings it to cone 10 in 12.7 hours: inside
+      that. The only stage times printed are La Borne's, a far larger kiln fired for days
+      (p.111): a slow start, a long steady fire, a short hard finish, which one rate of
+      climb does not show."
 shell:
   brick_emissivity: {value: 0.93, source: cibse}
 load:

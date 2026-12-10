@@ -10,7 +10,8 @@ checked for here: docs/research/fluid-dynamics.md.
     uv.exe run python scripts/modeling/fds.py case <design.yaml> <name> [cells=1.5x3x1.5]
         [air=1.2 | at=<ware °C> [firing=held|open]] [inlets=open|held|<share open>]
         [damper=<share open>] [soot=0] [seconds=10] [radiation=gray|wsgg]
-        [seed=<whole number>] [solver=fft|uglmat] [over=18] [grate=closed|mouth]
+        [seed=<whole number>] [solver=fft|uglmat] [over=18]
+        [grate=closed|centre|mouth] [fireboxes=own|held]
     wsl -d Debian --cd <repo> -- bash scripts/modeling/fds-image/run.sh <processes> <name>...
     uv.exe run python scripts/modeling/fds.py read <name> [share]
     uv.exe run python scripts/modeling/fds.py series <name> [measurement ...]
@@ -59,12 +60,17 @@ Two kinds of kiln are written. A groundhog is cut from its geometry, as above. T
 kiln, which is laid brick by brick, is cut from its brick list (``write_laid_case``): every
 brick a block, the arch in steps from its bricks' outlines, the chimney's liners a cell thick,
 in cells of 1½ by 1½ by 1¼ in, which divide the brick and its course. Its two mouths are open
-and FDS finds the air; ``inlets``, ``damper`` and ``firing`` are not taken for it yet. Its wood
-gas comes off the ground under each grate's plan, and where a grate rests along its firebox
-is not drawn: ``grate=closed`` (against the closed end, under the inlet flue; the choice
-unless given) or ``grate=mouth`` (just inside the mouth's wall). Its heat to the brick is
-measured apart for the fireboxes and the chamber, because a firebox's faces are held as hot
-as the chamber's and near an open mouth they are not.
+and FDS finds the air, or each is part covered (``inlets=0.5``: bricks from the lintel down)
+and a damper part shut (``damper=0.5``: a slab across the flue at the back wall's top); a
+settled state is then the 1-D model's through the same openings. ``inlets=held`` and
+``firing`` are not taken for it yet. Its wood gas comes off the ground under each grate's
+plan: ``grate=closed`` (against the closed end, part of it under the inlet flue, as p.204
+prints: "as far back in the firebox as possible"; the choice unless given, and the owner's,
+2026-12-09: "follow the book"), ``grate=centre`` (midway along the firebox, as Fig. 5-36
+draws it) or ``grate=mouth`` (just inside the mouth's wall). ``fireboxes=own`` (unless given)
+leaves each firebox face at the temperature at which it takes and gives nothing;
+``fireboxes=held`` holds them at the ware's, which near an open mouth is too hot (the first
+runs). What leaves by each mouth is read apart: gas, the heat it carries, and radiation.
 
 ``seed`` changes the noise FDS starts the flow with: the same case run with two seeds says
 how far any number moves by chance. ``solver=uglmat`` takes FDS's pressure solver that is
@@ -116,6 +122,9 @@ SAID = (
     "heat to firebox",
     "heat to chamber",
     "heat up",
+    "heat out of the left",
+    "heat out of the right",
+    "T firebox faces",
     "radiated to",
     "p ",
     "O2",
@@ -184,7 +193,12 @@ class Case:
 
 
 def one_d(
-    kiln: GroundhogKiln | FastFireKiln, air_ratio: float, at: float | None, open_up: bool = False
+    kiln: GroundhogKiln | FastFireKiln,
+    air_ratio: float,
+    at: float | None,
+    open_up: bool = False,
+    mouths: float = 1.0,
+    damper: float = 1.0,
 ) -> dict[str, Any]:
     """The 1-D model's state a case is held at.
 
@@ -196,16 +210,18 @@ def one_d(
     beside ``open_air_kg_s``, what the 1-D model says the chimney would draw at that minute's
     gas temperatures with nothing held back. ``open_up``: the firing held by the wood alone,
     everything open while the fire is clear (``stoked.fire``), where the fire takes nearly
-    all of that air."""
+    all of that air. ``mouths`` and ``damper`` (the fast-fire kiln, settled): the share of
+    each mouth and of the flue left open, which the settled state is then drawn through."""
     if isinstance(kiln, FastFireKiln):
+        held = {"mouths": mouths, "damper": damper}
         return _one_d(
             air_ratio,
             at,
             open_up,
             kiln.rating.temperature.kelvin(),
-            fast_fire_heat.stoker(kiln),
-            lambda t, ratio: fast_fire_heat.gas_path(kiln, t, ratio),
-            lambda t, ratio: fast_fire_heat.settled(kiln, t, ratio),
+            fast_fire_heat.stoker(kiln, **held),
+            lambda t, ratio: fast_fire_heat.gas_path(kiln, t, ratio, **held),
+            lambda t, ratio: fast_fire_heat.settled(kiln, t, ratio, **held),
             lambda t: fast_fire_heat.steady_loss(kiln, t).parts["arch"].surface,
             lambda: fast_fire_heat.fire(kiln, paced=True, open_up=open_up),
         )
@@ -355,12 +371,15 @@ def write_case(
     solver: str = "fft",
     over: float = OVER,
     grate: str | None = None,
+    fireboxes: str | None = None,
     out: Path = CASES,
 ) -> dict[str, Any]:
     """Write the case and the 1-D model's state beside it; return that state. ``over``: the
     space modelled over the chimney's top (in), where the domain is open. ``grate``: where the
     fast-fire kiln's grates rest in their fireboxes, ``closed`` (against the closed end,
-    unless given) or ``mouth``."""
+    unless given: p.204, and the owner, 2026-12-09), ``centre`` or ``mouth``. ``fireboxes``:
+    that kiln's firebox faces at their ``own`` temperature (unless given) or ``held`` at the
+    ware's."""
     if solver not in SOLVERS:
         raise ValueError(f"solver {solver!r}: one of {', '.join(SOLVERS)}")
     kiln = build.load(design)
@@ -372,11 +391,19 @@ def write_case(
     if radiation not in ("gray", "wsgg"):
         raise ValueError(f"radiation {radiation!r}: FDS's gray gas ('gray') or its 'wsgg'")
     cells = cells or CELLS[type(kiln)]
+    if not 0 < damper <= 1:
+        raise ValueError(f"damper {damper:g}: the share of the flue left open, to 1")
     if isinstance(kiln, FastFireKiln):
-        if inlets not in (None, "open") or damper != 1 or open_up:
+        if open_up:
+            raise ValueError("the fast-fire kiln's case is not cut with firing=open so far")
+        try:
+            mouths = 1.0 if inlets in (None, "open") else float(inlets)
+        except ValueError:
+            mouths = 0.0
+        if not 0 < mouths <= 1:
             raise ValueError(
-                "the fast-fire kiln's case is cut with its mouths open and no damper so far: "
-                "inlets, damper and firing are not taken"
+                f"inlets {inlets!r}: 'open', or the share of each mouth left open (over 0, to "
+                "1); the fast-fire kiln's case has no 'held'"
             )
         return write_laid_case(
             kiln,
@@ -392,9 +419,14 @@ def write_case(
             over=over,
             out=out,
             grate=grate or "closed",
+            mouths=mouths,
+            damper=damper,
+            fireboxes=fireboxes or "own",
         )
     if grate is not None:
         raise ValueError("grate: only the fast-fire kiln's case takes where its grates rest")
+    if fireboxes is not None:
+        raise ValueError("fireboxes: only the fast-fire kiln's case takes how theirs are held")
     inlets = inlets or ("open" if at is None or open_up else "held")
     try:
         bricked = None if inlets in ("open", "held") else float(inlets)
@@ -405,8 +437,6 @@ def write_case(
             f"inlets {inlets!r}: 'open' to the room, 'held' to the 1-D model's air, or the "
             "share of their area left open (over 0, under 1)"
         )
-    if not 0 < damper <= 1:
-        raise ValueError(f"damper {damper:g}: the share of the flue's top left open, to 1")
     refined = cells.endswith("r")
     cx, cy, cz = (float(v) for v in (cells.rstrip("r").split("x") * 3)[:3])
     g = HogGeometry.of(kiln)
@@ -749,6 +779,9 @@ def write_laid_case(
     over: float,
     out: Path,
     grate: str = "closed",
+    mouths: float = 1.0,
+    damper: float = 1.0,
+    fireboxes: str = "own",
 ) -> dict[str, Any]:
     """The fast-fire kiln's case, cut from its brick list (``fast_fire.bricks``).
 
@@ -764,16 +797,37 @@ def write_laid_case(
     under each grate's plan, and the rest of each firebox's ground takes no heat, as the 1-D
     model has no ground. The two mouths are open to the room and FDS finds the air.
 
+    ``fireboxes``: how the faces that look into a firebox are held. ``held``: at the ware's
+    temperature, as the chamber's are; right up to an open mouth that is too hot, and they
+    then give heat to the cold air and out of the mouths (the first runs, record §5.7).
+    ``own``: each face at the temperature at which it takes and gives nothing (FDS's
+    adiabatic surface, User Guide §"Adiabatic Surfaces"): a firebox wall once it has warmed
+    through, its small loss outward left out.
+
+    ``mouths``: the share of each mouth left open, bricks stood in it from its lintel down
+    (this tool's choice: p.204 has the "cold air ... come in low under the grate").
+    ``damper``: the share of the flue a slab leaves open, a cell thick at the back wall's
+    top, pushed in from behind (its kind and place are printed nowhere: this tool's). A
+    settled state is the 1-D model's through the same openings.
+
     The frame is the kiln's own: x across (the centre line 0), y from the foundation's front,
     z up from the ground. Above the kiln only a column round the chimney is modelled."""
     if cells.endswith("r"):
         raise ValueError("the fast-fire kiln's case has no refined cells so far")
-    if grate not in ("closed", "mouth"):
-        raise ValueError(f"grate {grate!r}: 'closed' (at the firebox's closed end) or 'mouth'")
+    if grate not in ("centre", "closed", "mouth"):
+        raise ValueError(
+            f"grate {grate!r}: 'centre' (midway along its firebox), 'closed' (at the "
+            "firebox's closed end) or 'mouth'"
+        )
+    if fireboxes not in ("own", "held"):
+        raise ValueError(
+            f"fireboxes {fireboxes!r}: 'own' (each face at its own temperature) or 'held' "
+            "(at the ware's)"
+        )
     cx, cy, cz = (float(v) for v in (cells.split("x") * 3)[:3])
     steps = (cx, cy, cz)
     g = FastFireGeometry.of(kiln)
-    held = one_d(kiln, air_ratio, at)
+    held = one_d(kiln, air_ratio, at, mouths=mouths, damper=damper)
     ambient = kiln.site.ambient.kelvin()
     burning = fast_fire_heat.stoker(kiln)
     water = kiln.fire.moisture.number() / (1 - kiln.fire.moisture.number())
@@ -828,14 +882,19 @@ def write_laid_case(
     for side in ("XMIN", "XMAX", "YMIN", "YMAX", "ZMAX"):
         case.add(f"&VENT MB='{side}', SURF_ID='OPEN' /")
     _burning(case, burning.heat_of_fuel, water, soot, radiation, held, eps)
+    box_faces = "HOT"
+    if fireboxes == "own":
+        box_faces = "FIREBOX"
+        warm = float(held["ware_K"]) - KELVIN
+        case.add(f"&SURF ID='FIREBOX', ADIABATIC=T, TMP_FRONT_INITIAL={warm:.1f}, COLOR='TOMATO' /")
 
     # The spaces a hot face looks into, each with the surface its faces take
     front_box = (-inner, half, w, w + c, 0.0, box)  # its mouth at the kiln's right
     back_box = (-half, inner, 2 * w + c, 2 * (w + c), 0.0, box)  # its mouth at the left
     chamber = (-inner, inner, w, d - w, box, crown)
     spaces = (
-        (front_box, "HOT"),
-        (back_box, "HOT"),
+        (front_box, box_faces),
+        (back_box, box_faces),
         (chamber, "HOT"),
         ((ex0, ex1, d - w, fy0, floor, exit_top), "HOT"),
         ((fx0, fx1, fy0, fy1, box, high), "STACK1"),
@@ -908,11 +967,31 @@ def write_laid_case(
         case.obst((fx0, fx1, fy1, fy1 + cy, za, zb), (o, o, s, o, o, o))
         case.obst((fx0, fx1, fy0 - cy, fy0, za, zb), (o, o, o, s, o, o))
     case.hole((ex0, ex1, fy0 - 1.5 * cy, fy0 + cy / 2, floor, exit_top))
+    # A mouth part covered: bricks stood in it from its lintel down, a cell thick in the
+    # plane of the kiln's side, so the air comes in low
+    rows = round(box / cz)
+    open_rows = rows if mouths >= 1 else max(1, min(rows - 1, round(mouths * rows)))
+    open_to = open_rows * cz
+    if open_rows < rows:
+        for xa, xb, space in ((half - cx, half, front_box), (-half, -half + cx, back_box)):
+            cover = (xa, xb, space[2], space[3], open_to, box)
+            case.obst(cover, surfaces(cover))
+    mouth_open = [(s[3] - s[2]) * open_to for s in (front_box, back_box)]
+    # A damper: a slab across the flue at the back wall's top, pushed in from behind, the
+    # flue's whole width open for a share of its depth at the kiln's side
+    deep = round((fy1 - fy0) / cy)
+    open_deep = deep if damper >= 1 else max(1, min(deep - 1, round(damper * deep)))
+    damper_open = (fx1 - fx0) * open_deep * cy
+    if open_deep < deep:
+        piece = min(len(faces) - 1, int((top - box) / (tall / len(faces))))
+        slab = (fx0, fx1, fy0 + open_deep * cy, fy1, top, top + cz)
+        case.obst(slab, f"STACK{piece + 1}")
 
     # The fire: the wood gas let off the ground under each grate's plan, cold; the rest of
-    # each firebox's ground takes and gives nothing. Where the grate rests along its firebox
-    # is not drawn (Fig. 5-39 draws it outside the mouth, going in): against the closed end,
-    # under the inlet flue, or just inside the mouth's wall
+    # each firebox's ground takes and gives nothing. Where the grate rests along its firebox:
+    # against the closed end with part of it under the inlet flue (p.204: "as far back in
+    # the firebox as possible"; the owner, 2026-12-09: follow the book), midway (as
+    # Fig. 5-36 draws it), or just inside the mouth's wall
     gl, gw = g.grate_length / IN, g.grate_width / IN
     grates: list[tuple[float, float, float, float]] = []
     for space, end in ((front_box, -1), (back_box, 1)):
@@ -922,6 +1001,8 @@ def write_laid_case(
         toward = end if grate == "mouth" else -end  # from its start, which way the grate runs
         xa, xb = sorted((start, start + toward * gl))
         xa, xb = snap(xa, xb - xa, cx)
+        if grate == "centre":
+            xa, xb = centred((space[0] + space[1]) / 2, gl, cx)
         ya, yb = snap((space[2] + space[3] - gw) / 2, gw, cy)
         grates.append((xa, xb, max(ya, space[2]), min(yb, space[3])))
     burning_area = sum((xb - xa) * (yb - ya) for xa, xb, ya, yb in grates) * IN**2
@@ -957,6 +1038,29 @@ def write_laid_case(
     across = f"QUANTITY='MASS FLUX X', {area}"
     case.devc("air in at the right mouth", right, f"{across}, CONVERSION_FACTOR=-1.")
     case.devc("air in at the left mouth", left, across)
+    # What leaves by each mouth: the gas going out (over the air coming in), the heat it
+    # carries over the room's (FDS's enthalpy flow, User Guide eq. 22.34: the gas alone),
+    # and what radiates out, read by radiometers in the mouth's open part facing in (eq.
+    # 22.38: what falls on them less the room's own), six to a mouth
+    carried = f"QUANTITY='ENTHALPY FLUX X', {area}"
+    case.devc("gas out at the right mouth", right, f"{across}, QUANTITY_RANGE(1)=0.")
+    case.devc(
+        "gas out at the left mouth", left, f"{across}, QUANTITY_RANGE(2)=0., CONVERSION_FACTOR=-1."
+    )
+    case.devc("heat out of the right mouth", right, carried)
+    case.devc("heat out of the left mouth", left, f"{carried}, CONVERSION_FACTOR=-1.")
+    for side, x, looking, space in (
+        ("right", half - cx / 2, -1, front_box),
+        ("left", -half + cx / 2, 1, back_box),
+    ):
+        spots = itertools.product((1 / 6, 1 / 2, 5 / 6), (1 / 4, 3 / 4))
+        for i, (fy, fz) in enumerate(spots):
+            y, z = space[2] + fy * (space[3] - space[2]), fz * open_to
+            point = ",".join(f"{v * IN:.5f}" for v in (x, y, z))
+            case.add(
+                f"&DEVC ID='glow at the {side} mouth {i + 1}', XYZ={point}, "
+                f"QUANTITY='RADIOMETER GAS', ORIENTATION={looking},0,0 /"
+            )
     # Up through each inlet flue in the floor: the front firebox's at the left
     flues = [
         (*snap(fa / IN, (fb - fa) / IN, cx), *snap(fc / IN, (fd - fc) / IN, cy))
@@ -1016,13 +1120,25 @@ def write_laid_case(
     # as hot as the chamber's, which they are not near an open mouth: what they give the
     # cold air and the room is read apart from what the chamber's faces take
     parted = box + cz / 2
-    for where, (za, zb) in (("firebox", (-1.0, parted)), ("chamber", (parted, top + 1))):
+    for where, (za, zb), faced in (
+        ("firebox", (-1.0, parted), box_faces),
+        ("chamber", (parted, top + 1), "HOT"),
+    ):
         for said, what in (("heat", "TOTAL"), ("radiated", "RADIATIVE")):
             case.devc(
                 f"{said} to {where} faces",
                 (-half - 1, half + 1, -1, fy0, za, zb),
-                f"QUANTITY='{what} HEAT FLUX', SURF_ID='HOT', {surface}",
+                f"QUANTITY='{what} HEAT FLUX', SURF_ID='{faced}', {surface}",
             )
+    if fireboxes == "own":
+        # The temperature the fireboxes' faces find: their hottest, and their sum over their
+        # area with that area, for the mean. (Their coolest is not cut: FDS's 'MIN' over a
+        # surface read 0 °C exactly on the first run, the statistic's and not a face's.)
+        found = (-half - 1, half + 1, -1, fy0, -1.0, parted)
+        own = "QUANTITY='WALL TEMPERATURE', SURF_ID='FIREBOX'"
+        case.devc("T firebox faces most", found, f"{own}, SPATIAL_STATISTIC='MAX'")
+        case.devc("firebox faces T by area", found, f"{own}, {surface}")
+        case.devc("firebox faces area", found, f"{own}, SPATIAL_STATISTIC='SURFACE AREA'")
     burn = "QUANTITY='HRRPUV', SPATIAL_STATISTIC='VOLUME INTEGRAL'"
     case.devc("burned in the kiln", (-half, half, 0, d, 0, crown), burn)
     case.devc("burned in the fireboxes", (-half, half, 0, d, 0, box), burn)
@@ -1067,13 +1183,16 @@ def write_laid_case(
         "kiln": kiln.name,
         "cells": cells,
         "cell_count": case.cells,
-        "inlets": "open",
-        "damper": 1.0,
-        "flue_top_sq_in": (fx1 - fx0) * (fy1 - fy0),
+        "inlets": "open" if mouths >= 1 else f"{mouths:g}",
+        "damper": damper,
+        "same_openings": at is None,  # the 1-D model's settled state is through the same
+        "fireboxes": fireboxes,
+        "flue_top_sq_in": damper_open,
         "kiln_flue_sq_in": (g.chimney_inside / IN) ** 2,
         "seconds": seconds,
         "change_s": change,
-        "inlets_sq_in": sum((s[3] - s[2]) * (s[5] - s[4]) for s in (front_box, back_box)),
+        "inlets_sq_in": sum(mouth_open),
+        "mouth_open_sq_in": mouth_open,
         "kiln_inlets_sq_in": fast_fire_heat.FIREBOXES * g.channel * g.firebox_top / IN**2,
         "exits_sq_in": (ex1 - ex0) * (exit_top - floor),
         "kiln_exits_sq_in": g.exit_width * g.exit_height / IN**2,
@@ -1158,8 +1277,11 @@ def compare(
         first = ("air let in, kg/h", one["air_kg_s"] * 3600, air * 3600)
     elif mode != "open" or one.get("damper", 1.0) < 1:
         # Bricks at the inlets or a damper: FDS's air through what is left open, beside the
-        # air the 1-D model's fire takes
-        first = ("air drawn as held back, kg/h", one["air_kg_s"] * 3600, air * 3600)
+        # air the 1-D model's fire takes, or (the fast-fire kiln, settled) beside the air
+        # the 1-D model draws through the same openings
+        same = one.get("same_openings", False)
+        label = "air drawn through what is open" if same else "air drawn as held back"
+        first = (f"{label}, kg/h", one["air_kg_s"] * 3600, air * 3600)
     else:
         first = ("air drawn, nothing held back, kg/h", one["open_air_kg_s"] * 3600, air * 3600)
     return [
@@ -1230,10 +1352,27 @@ def read(name: str, share: float = 0.5, cases: Path = CASES) -> int:
             down, swing = -dev[what] * 3600, spread[what] * 3600
             print(f"  {what + ', kg/h':32s} {down:10.1f}  +/- {swing:.1f}")
         elif what.startswith(
-            ("gas between", "gas beside", "gas over", "gas up", "gas under", "air in at")
+            (
+                "gas between",
+                "gas beside",
+                "gas over",
+                "gas up",
+                "gas under",
+                "air in at",
+                "gas out at",
+            )
         ):
             flow, swing = dev[what] * 3600, spread[what] * 3600
             print(f"  {what + ', kg/h':32s} {flow:10.1f}  +/- {swing:.1f}")
+    # What the radiometers in each mouth's open part make of it: their mean over that area
+    for side, area in zip(("right", "left"), one.get("mouth_open_sq_in", ()), strict=False):
+        seen = [dev[k] for k in dev if k.startswith(f"glow at the {side} mouth")]
+        if seen:
+            glow = sum(seen) / len(seen) * area * IN**2
+            print(f"  {f'radiated out of the {side} mouth, kW':32s} {glow:10.1f}")
+    if dev.get("firebox faces area", 0.0) > 0:
+        mean = dev["firebox faces T by area"] / dev["firebox faces area"]
+        print(f"  {'T firebox faces, mean':32s} {mean:10.1f}")
     return 0
 
 
@@ -1327,6 +1466,7 @@ def main(argv: list[str]) -> int:
             solver=options.get("solver", "fft"),
             over=float(options.get("over", OVER)),
             grate=options.get("grate"),
+            fireboxes=options.get("fireboxes"),
         )
         print(f"{CASES / argv[2]}: {state['cell_count']:,} cells; {state['state']}")
         print(
@@ -1356,8 +1496,17 @@ def main(argv: list[str]) -> int:
                 f"in, showing the gas {state['ware_faces_sq_ft']:.0f} sq ft (the kiln's "
                 f"{state['kiln_ware_faces_sq_ft']:.0f}); no ware is cut"
             )
-            where = "against the closed end" if state["grate"] == "closed" else "inside the mouth"
-            print(f"grates: {where} of each firebox (not drawn in place: a choice)")
+            where = {
+                "centre": "midway along each firebox (as Fig. 5-36 draws them)",
+                "closed": "against each firebox's closed end (p.204: as far back as possible)",
+                "mouth": "just inside each firebox's mouth",
+            }[state["grate"]]
+            print(f"grates: {where}")
+            faces = "their own temperature" if state["fireboxes"] == "own" else "the ware's"
+            print(
+                f"fireboxes' faces at {faces}; the damper leaves "
+                f"{state['flue_top_sq_in']:.1f} sq in of the flue open"
+            )
             return 0
         print(
             f"setting: {state['pieces']} pieces cut {across:g} by {along:g} by {tall:g} in, "

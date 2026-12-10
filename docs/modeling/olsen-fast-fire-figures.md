@@ -52,12 +52,12 @@ choice, and checked as a mason would: nothing overlapping, nothing hanging, ever
 | Arch | `4½" ARCH`; p.140: "a standard arch is laid using No.1 arch bricks in combination with straights. A bonded arch…" | Sprung between the side walls, its barrel front to back | Fig. 5-35 | One brick thick; the rise is what the featheredge's slope gives (4.46 in on 36 in: 1.49 in a foot); 12 No. 1 arch and 5 straights a ring by HarbisonWalker's method; rows breaking joint | The bricks' inside faces add to 1.4 % more than the arch's inside |
 | Arch's ends | p.140: "The back wall is laid up past the arch… The arch butts against the back wall and the door rowlock bricks will go up past the arch also" | The back wall above the arch, hatched | Fig. 5-35 | The arch runs from the piers' backs to the back wall's face (31½ in); the back wall and the piers rise four courses past the springing | Whether the piers rise with the door is not said. The owner (2026-12-08): they do, like the back wall |
 | Door | `DOOR LAID IN ROWLOCK`; p.141: "bricked up using either stretchers (4½in.) or rowlocks (2½in.)"; "an empty hole, about 2½ x 2½in., is left open at the top center of the door"; p.140: "the door rowlock bricks will go up past the arch also" | The photograph (Fig. 5-41) shows the door bricked and numbered brick by brick | Figs. 5-35, 5-41 | Laid 2026-12-08: bricks on edge, 2½ in thick and 4½ in a course, three to a course in the 27 in opening, alternate courses begun with a half, eleven courses (49½ in from the floor, past the arch's top at 49 in; a choice), the hole notched out of the top course's middle brick. 33 bricks | Where the 2½ in stands in the 4½ in of the piers is not printed: flush inside, so it closes the arch's open end (this model's). Eleven courses stop ½ in short of the piers' top (50 in) |
-| Bag walls and first shelves | `Acts as bagwall`; `First row is rowlock to make floor exit channel`; Fig. 5-44: `ROWLOCK BRICK 4½" SOLID ACROSS FROM FRONT TO BACK Acting as a bagwall`, `KILN FLOOR`, `SHELVES`, `NORMAL POST`, `PULL OUT BRICK FOR GAS BURNER`; p.141: "a row of rowlock bricks from back to front along the edge of the inlet flues on each side of the channel become the bagwall and supports for the first shelf, and makes the flue channel underneath. The second shelf, also using the rowlock row, acts as a bagwall and support for the next shelves… Two rows high is sufficient for the bagwall. The bagwall should be tight along the inlet flue area with more open spacing between bricks away from the flue" (the sentence ends on p.142) | A section at one side wall: the firebox's gas rising between the wall and two rowlock bricks, one on the floor and one on the first shelf, a shelf on each, then posts | Figs. 5-35, 5-44 | Laid 2026-12-08: at each side a row of bricks on edge (2½ in wide, 4½ in high) the chamber's whole depth, under the shelves' ends, as Fig. 5-44 draws it (the shelf covers the brick's whole top); the shelves across the two rows; a second row on the shelves over the first, as long as the shelves are, and the next shelves on it; then a third, as Fig. 5-35 draws. The shelves' tops are 5½, 11 and 16½ in over the floor. Hard firebrick (a choice: it stands in the fire). 19 bricks | The text has the rows "along the edge of the inlet flues" (4½ in off the walls); under a 24 in shelf's ends they stand 6 in off, 1½ in further in. The figure is followed, since a row at the flue's edge would carry only 1 in of the shelf; Fig. 5-35 also draws the rows flush with the stack's sides. Fig. 5-35 draws three rows with a layer of shelves on each and gaps in the rows toward the back; the text has "two rows high is sufficient for the bagwall" and Fig. 5-44 a "NORMAL POST" on the second shelf. The model first took the text's two; since 2026-12-08 (later) it lays the figure's three, so the kiln has the six shelves its load counts and no post, which no source sizes (`kiln-settings.md` §3). How open the rows are laid away from the flues is not printed: laid tight. A row above the first has nothing to stand on in the 5½ in before the shelves, so the fire is not baffled there above 4½ in |
+| Bag walls and first shelves | `Acts as bagwall`; `First row is rowlock to make floor exit channel`; Fig. 5-44: `ROWLOCK BRICK 4½" SOLID ACROSS FROM FRONT TO BACK Acting as a bagwall`, `KILN FLOOR`, `SHELVES`, `NORMAL POST`, `PULL OUT BRICK FOR GAS BURNER`; p.141: "a row of rowlock bricks from back to front along the edge of the inlet flues on each side of the channel become the bagwall and supports for the first shelf, and makes the flue channel underneath. The second shelf, also using the rowlock row, acts as a bagwall and support for the next shelves… Two rows high is sufficient for the bagwall. The bagwall should be tight along the inlet flue area with more open spacing between bricks away from the flue" (the sentence ends on p.142) | A section at one side wall: the firebox's gas rising between the wall and two rowlock bricks, one on the floor and one on the first shelf, a shelf on each, then posts | Figs. 5-35, 5-44 | Laid 2026-12-08, and again from Fig. 5-35 on 2026-12-09 (the owner: "Use it"; "The bag walls as Fig. 5-35 draws them" below): at each side a row of bricks on edge (2½ in wide, 4½ in high) under the shelves' ends, as long as the shelves' plan (25 in), as Fig. 5-44 draws it across (the shelf covers the brick's whole top); the shelves across the two rows; a second row on the shelves over the first and the next shelves on it; then a third. The first row is tight; each row above it has one 3 in opening away from its inlet flue. The shelves' tops are 5½, 11 and 16½ in over the floor. Hard firebrick (a choice: it stands in the fire). 16 bricks | The text has the rows "along the edge of the inlet flues" (4½ in off the walls); under a 24 in shelf's ends they stand 6 in off, 1½ in further in. The figure is followed, since a row at the flue's edge would carry only 1 in of the shelf; Fig. 5-35 also draws the rows flush with the stack's sides. Fig. 5-35 draws three rows with a layer of shelves on each and gaps in the rows toward the back; the text has "two rows high is sufficient for the bagwall" and Fig. 5-44 a "NORMAL POST" on the second shelf. The model first took the text's two; since 2026-12-08 (later) it lays the figure's three, so the kiln has the six shelves its load counts and no post, which no source sizes (`kiln-settings.md` §3). How open the rows are laid away from the flues is not printed: laid tight. A row above the first has nothing to stand on in the 5½ in before the shelves, so the fire is not baffled there above 4½ in |
 | Floor exit channel | Fig. 5-47: `KILN SHELF 12" x 24" x 1"`, `4½"` under it, `FLOOR EXIT CHANNEL`, `EXIT FLUE` with a size that reads 13½ x 7½ (the high-altitude flue), `EXIT FLUE ABOVE SHELF`, `Use soap to block gap during first part of firing`, `SOAP TRICK BRICK`; caption "Trick brick to open upper flue area on first shelf if needed" | The first shelf seen from the front with the exit flue behind it, part under the shelf and part over; the rows under the shelf dashed | Fig. 5-47 (p.142) | The space under the first shelves, between the two rows, is the way to the exit flue: 4½ in high. Of the 7½ in flue, 4½ in is under the shelf, 1 in behind its edge and 2 in over it; a soap closes the part over the shelf | The model's flue is the 9 in one; the figure draws the larger |
 | Setting, plan | `12" X 24" X 1 SHELVES`; Fig. 5-43: `BACK`, `FRONT`, `4½"` at the side, `4½"-5"` at the front, `1" GAP` between shelves, `KILN SHELVES`, `OR`; p.142: "Lay out the shelves to be used on the ground, leaving a 4½in. space on both sides of the shelves (this area is for the inlet flues) and in front. Leave a 1in. gap between them and at the back (see Fig. 5-43). If the dimensions seem big because of the brick module… stay with them anyway" | Two plans: four shelves two by two, or three shelves laid across one behind another, each with the space at the sides and front | Fig. 5-43 (p.141), Fig. 5-47 | Two 12 by 24 in shelves a layer, laid across the kiln one behind the other: 24 in across in 36 in (6 in each side), 12 + 1 + 12 = 25 in front to back in 31½ in with 1 in at the back (5½ in at the front). Laid 2026-12-08, three layers (one on each row of the bag walls): the six shelves the load counts. The ware is not laid: no piece is sized | The printed spaces are 4½ in at the sides and 4½ to 5 in in front: with these shelves the kiln leaves 6 and 5½ in ("stay with them anyway" covers it) |
-| Grate | `FIREBOX GRATE 24-27" LONG 12-13" WIDE 7-8" TALL` | | Fig. 5-39; p.204 | Not laid as a part. The heat model has it (24 by 12 in) and the flow case lets the wood gas off under its plan | Where it rests in the firebox is not drawn: For the owner, 8 |
-| Chimney | `CHIMNEY 9" X 9" X 14'`; `(Made from chimney flues)` | Broken in the drawing | Figs. 5-36, 5-37 | Built 2026-12-08: seven two-foot clay flue liners stood on the platform against the back wall, on the centre line; 9 in square inside (the printed size), the 14 ft taken as the liners' height from the platform (top 15 ft ½ in over the ground); the exit flue cut through the first liner's front | The wall is not printed: 0.63 in, a choice (`clay-flue-liners.md`: the 8½ in liner's, worked from a maker's weights); no listed liner is 9 in inside. Where the 14 ft is measured from is not printed. The platform is 18 in square and the liner 10¼ in: it stands at the platform's front, 3⅞ in spare at each side and 7¾ in behind. A damper is in the firing log (p.142: "damper set at a quarter open") and in no figure: not modelled |
-| Frame | `ANGLE IRON FRAME BOLTED TOGETHER`, 2 x 2 x 3/16 in; `FLEX BOARD` | | Fig. 5-36 | Not modelled yet | |
+| Grate | `FIREBOX GRATE 24-27" LONG 12-13" WIDE 7-8" TALL` | | Fig. 5-39; Fig. 8-13 and its text, p.204; Fig. 5-36 | Not laid as a part. The heat model has it (24 by 12 in) and the flow case lets the wood gas off under its plan, against the firebox's closed end | Fig. 5-36 draws it midway between the side walls; p.204 has it "as far back in the firebox as possible, so that part of it is directly under the inlet flue". The owner (2026-12-09): follow the book, p.204 |
+| Chimney | `CHIMNEY 9" X 9" X 14'`; `(Made from chimney flues)` | Broken in the drawing | Figs. 5-36, 5-37 | Built 2026-12-08: seven two-foot clay flue liners stood on the platform against the back wall, on the centre line; 9 in square inside (the printed size), the 14 ft taken as the liners' height from the platform (top 15 ft ½ in over the ground); the exit flue cut through the first liner's front | The wall is not printed: 0.63 in, a choice (`clay-flue-liners.md`: the 8½ in liner's, worked from a maker's weights); no listed liner is 9 in inside. Where the 14 ft is measured from is not printed. The platform is 18 in square and the liner 10¼ in: it stands at the platform's front, 3⅞ in spare at each side and 7¾ in behind. A damper is in both firing logs (p.142: "damper set at a quarter open"; p.309) and in no figure: not laid. Since 2026-12-09 the heat model and the flow case take one when asked, a slab across the flue at the back wall's top (this model's kind and place) |
+| Frame | `ANGLE IRON FRAME BOLTED TOGETHER`; caption "2 x 2 x 3/16 in. … material bolted together"; `FLEX BOARD`; p.140: walls "backed by flexboard or a similar rigid board. Sheet metal can also be used" | A box of angles in perspective: four uprights, a rail round the top, one rail about half way up each of the two faces shown; no rail at the ground, no bolts | Fig. 5-36 | Laid 2026-12-09 (`fast_fire.frame`; the owner: "use the diagrams and pictures"): 13 lengths of L2x2x3/16, 44 ft, 108 lb. An upright wrapping each corner from the ground to the piers' top (63½ in); a rail round the top, lapped outside the uprights; a rail half way up (its top at 36 in, 0.57 of the height, a choice) at the two sides and the back | The sketch is a bare box: this model's are the back rails in two lengths, either side of the chimney's liner, and no half-way rail across the door. The board is not laid: For the owner, 2 |
 
 ## The envelope's sums
 
@@ -79,11 +79,13 @@ choice, and checked as a mason would: nothing overlapping, nothing hanging, ever
 | Bricks hanging | | none (one, with a 9 in brick over the exit flue) |
 | Joints not broken | | none |
 
-The whole bill as laid: 149 firebricks (90 in the foundation, 40 in the chimney's platform, 19
-in the bag walls' three rows); 298 IFB straights (249 in the walls, 33 in the door, the rest in
-the arch), 42 No. 1 arch, 7 featheredges, 7 two-inch bricks and one 13½ in straight; 4 floor
-shelves and pieces from 2 more; 6 setting shelves of 12 by 24 in. 582 parts with the chimney's
-seven liners. The three checks hold with the door, the bag walls and their shelves laid.
+The whole bill as laid (2026-12-09, the bag walls as Fig. 5-35 draws them): 146 firebricks
+(90 in the foundation, 40 in the chimney's platform, 16 in the bag walls' three rows); 298 IFB
+straights (249 in the walls, 33 in the door, the rest in the arch), 42 No. 1 arch, 7
+featheredges, 7 two-inch bricks and one 13½ in straight; 4 floor shelves and pieces from 2
+more; 6 setting shelves of 12 by 24 in; 13 lengths of angle (44 ft, 108 lb). 593 parts with
+the chimney's seven liners and the frame. The three checks hold with the door, the bag walls
+and their shelves laid, and no length of the frame shares space with a brick or a liner.
 
 ## The heat and the draft, against the book's firings (2026-12-08)
 
@@ -105,18 +107,21 @@ What the model makes of it, at cone 10 (1285 °C):
 | Lift | 40.6 Pa. The turn up from the exit flue into the chimney takes 16.2 Pa of it, the entry to the exit flue 5.7 Pa and the chimney's top 5.9 Pa; everything before the exit flue 6.7 Pa |
 | Gas in the chamber / leaving the chimney | 1367 °C / 842 °C |
 
-Against what the book prints of the kiln's firings (the figures are with the bag walls' three
-rows, laid later on 2026-12-08; with two rows flat out was 1.45 h and the paced firing 186 lb):
+Against what the book prints of the kiln's firings (the figures are with the bag walls as
+Fig. 5-35 draws them, 2026-12-09; with three tight rows, the first the chamber's whole depth,
+flat out was 1.53 h and the paced firing 193 lb; with two rows, 1.45 h and 186 lb):
 
 | The book | Page | The model | Reading |
 |---|---|---|---|
-| "in 1 hour and 55 minutes to Cone 10 flat", the same design at 6000 ft | p.309, under Table A-1 | Flat out with its load: 1.53 h (92 minutes) on 79 kg of dry wood; empty, 1.08 h | The model's fastest is four fifths of the fastest firing printed. It should be the sooner of the two: it is at sea level, and it leaves out the ground under the fireboxes, the glow from the two open mouths, the ware's own faces, and the stoking by turns ("never full-stoke both sides at once", p.142) |
-| "capable of firing to Cone 10 in 3½ hours using a quarter of a cord of wood of any kind" | p.139 | Held to 360 °C an hour: 3.52 h on 77 kg dry, 193 lb as stoked. The fire takes 28 % of the chimney's air at 500 °C, 55 % at 900 °C and all of it at the end | The time is held, not found. The wood is under four tenths of a quarter cord at 2,000 lb a cord and a quarter at 3,000 (`combustion-and-masonry.md`, [S49]). "Less than a quarter of a cord" (p.143) holds; it does not say how much less, so this checks only that the model burns no more than the book |
-| Table A-1's logged firing: 17 readings from 190 °C at 5 minutes to "Cone 10 down" at 4 h 5 min; "This time is slow" | p.309 | Followed reading by reading (`fire(logged=True)`): the model keeps to every reading but the first, on 27 to 65 % of the chimney's air, burning 96 kg dry (240 lb as stoked) | The log is well within the kiln, as the book's own remark says. The first reading (190 °C five minutes after lighting) the model is 20 °C under: its temperature is the brick's and the ware's, and where the log's was read is not printed |
-| "Start with ¾-closed damper" (to 80 min); "Damper ½ open" (to 200 min); "Damper ¾ open" (to 260 min); "Damper fully open" | p.309 | The opening that passes the model's gas and takes the lift the fire has no use for: 0.19 to 0.31 of the flue at 20 to 50 min; 0.15 to 0.56 from 80 to 200 min; 0.25 to 0.32 from 200 to 245 min | The first stage agrees with a quarter open. From there the log's damper is wider than the model needs: the kiln as fired wanted more draft at the top than the model's fire does. That is the direction of everything the model leaves out. The damper's kind and place are not printed, and a slab's open share is not its flow's share, so this is a comparison of kind |
+| "in 1 hour and 55 minutes to Cone 10 flat", the same design at 6000 ft | p.309, under Table A-1 | Flat out with its load: 1.48 h (89 minutes) on 77 kg of dry wood; empty, 1.03 h | The model's fastest is just over three quarters of the fastest firing printed. It should be the sooner of the two: it is at sea level, and it leaves out the ground under the fireboxes, the glow from the two open mouths, the ware's own faces, and the stoking by turns ("never full-stoke both sides at once", p.142) |
+| "capable of firing to Cone 10 in 3½ hours using a quarter of a cord of wood of any kind" | p.139 | Held to 360 °C an hour: 3.52 h on 76 kg dry, 190 lb as stoked. The fire takes 28 % of the chimney's air at 500 °C, 55 % at 900 °C and all of it at the end | The time is held, not found. The wood is under four tenths of a quarter cord at 2,000 lb a cord and a quarter at 3,000 (`combustion-and-masonry.md`, [S49]). "Less than a quarter of a cord" (p.143) holds; it does not say how much less, so this checks only that the model burns no more than the book |
+| Table A-1's logged firing: 17 readings from 190 °C at 5 minutes to "Cone 10 down" at 4 h 5 min; "This time is slow" | p.309 | Followed reading by reading (`fire(logged=True)`): the model keeps to every reading but the first, on 27 to 64 % of the chimney's air, burning 94 kg dry (236 lb as stoked) | The log is well within the kiln, as the book's own remark says. The first reading (190 °C five minutes after lighting) the model is 15 °C under: its temperature is the brick's and the ware's, and where the log's was read is not printed |
+| "Start with ¾-closed damper" (to 80 min); "Damper ½ open" (to 200 min); "Damper ¾ open" (to 260 min); "Damper fully open" | p.309 | The opening that passes the model's gas and takes the lift the fire has no use for: 0.20 to 0.44 of the flue from 20 to 80 min (0.19 to 0.31 at the readings from 20 to 50 min); 0.16 to 0.51 from 80 to 200 min; 0.26 to 0.31 from 200 to 245 min | The first stage agrees with a quarter open. From there the log's damper is wider than the model needs: the kiln as fired wanted more draft at the top than the model's fire does. That is the direction of everything the model leaves out. The damper's kind and place are not printed, and a slab's open share is not its flow's share, so this is a comparison of kind |
 
-So the 1-D model is on the fast and frugal side of every printed figure, by a fifth on time
-and by an unknown amount on wood, and never contradicts one. What would close it, in order of
+So the 1-D model is on the fast and frugal side of every printed figure, by a quarter on time
+and by an unknown amount on wood, and never contradicts one. Its rate of draft is on the same
+side: 11.3 ft a second wide open at cone 10 against the book's 4 to 5 (p.79; "The mouths and
+the damper" below). What would close it, in order of
 likely size: the two mouths' glow and the ground (both lower the heat kept at the top), one
 firebox resting while the other burns (spare air through the resting one), and the altitude of
 the two firings the book times (6000 and 8600 ft: a fifth to a quarter less air by weight).
@@ -170,48 +175,138 @@ found the choice reasonable, no source prints it.
    brick and five courses with broken joints, not how the second turns its corners): each corner
    turned the other way, odd courses as the first and even as the second. As laid.
 
+## The owner's answers (2026-12-09)
+
+Given after the first flow runs. For each, the figures and the text were read again that day
+from crops (`scratch/fastfire/figure-notes.md` has every label and what is drawn, with where
+in each crop).
+
+| Question | Answer | What was done |
+|---|---|---|
+| Where the grate rests in its firebox | First: "It goes in the firebox centered, front to back and side to side." Then, shown p.204's sentence the same day: "follow the book for the grate, p.204 as far back as possible" | **Against the closed end**, part of it under the inlet flue, centred across the firebox: the flow case's place unless told (`grate=closed`), and what the heat model's grate was already described as. Two printed things bear on it and they differ: Fig. 5-36 (p.139), the section from the front, draws the grate with its fire standing midway between the two side walls; p.204's text has "making sure that the grate bisects the firebox (Fig. 8-13). The grate is placed as far back in the firebox as possible, so that part of it is directly under the inlet flue to the chamber above." The text is followed; the figure's place stays in the tool as `grate=centre` |
+| How much of each mouth is open while firing | "The text does not say how much of the firebox mouth is covered, but it does say to learn the kiln and make adjustments. I take that to mean some people will close the mouth up partially to control the intake of air. That in combination with different damper settings needs to be taken into account." | The pages confirm the first part: nothing on pp.139-143, p.204 or p.309 says a mouth is covered while firing; the fireboxes are closed after it ("Firing complete, close damper and fireboxes", p.309; "The fireboxes should be sealed up when the firing is finished", p.204). The passage on learning the kiln is p.143: "It takes time to work out the kiln's personality and organize an efficient firing schedule and stacking arrangement." **Both holds are now in both models**: the heat model takes each mouth and the flue a share open (`fast_fire_heat.route`), the report has a table of the kiln at cone 10 by the two ("The mouths and the damper"), and the flow case cuts both (`inlets=0.5`, `damper=0.5`). What they show is under "The mouths and the damper" below |
+| The bag walls (where they stand, their brick, how open, three rows or two) | "The figure 5-35 diagrams how the placement of bricks in the stacking of the shelves is the bag wall, and it shows where the gaps and cut off is. Use it." | Laid from it: "The bag walls as Fig. 5-35 draws them" below. Three rows, under the shelves' ends, as long as the shelves, the first tight, each of the two above open in one place away from its inlet flue |
+| The door's place, the frame, the ware | "Use the diagrams and pictures." | The door's place in the wall's thickness is in no figure or photograph (Fig. 5-35 draws the opening empty; Fig. 5-41, the photograph of the bricked door, does not show the wall's edge): it stays flush inside, a choice. The frame is laid from Fig. 5-36's sketch (the ledger's row; "For the owner", 2, for what the sketch leaves to the model). The ware: no line figure draws any, and the photographs show a few bowls (Fig. 5-40) and another, larger kiln's shelves (Fig. 5-42); p.142: "The kiln can fire with a loose stacking as well as a tight one." It stays unlaid: nothing gives a piece a size |
+
+### The bag walls as Fig. 5-35 draws them
+
+Fig. 5-35 is a cut-away seen from off the front left corner (its caption says "cut-away
+view"; the face lettered `FRONT` carries the two piers). The left side wall is cut away, so
+the left bag wall is seen whole and the right one is not drawn. Read at 600 dpi
+(`p126-0.21_0.8_0.42_0.87-600dpi.png`):
+
+```
+shelf 3  ==========================|=========================
+row 3    [====]##[==]              |[====][====]H
+shelf 2  ==========================|=========================
+row 2    [====]##[==]              |[====][====]H
+shelf 1  ==========================|=========================
+row 1    [====][====]              |[====][====]H
+         BACK                                            FRONT
+```
+
+(`#` a dark gap, `H` a hatched end face, `|` a line under the joint between the two shelves.)
+
+| Drawn | Laid |
+|---|---|
+| Three rows of bricks on edge, a layer of two shelves on each, nothing on the top layer | Three rows, six shelves (as before) |
+| Every row's front end at the shelves' front edge and its back end at their back edge | Every row as long as the shelves' plan, 25 in. **Changed:** the first row ran the chamber's whole depth, 31½ in, on p.141's "from back to front" |
+| The first row without a gap | The first row tight |
+| The two upper rows with one dark gap each, toward the back, between the first brick from the back and a shorter one | Each upper row at the left: a half brick at the back, 3 in open, and the row tight from there to the front. **Changed:** every row was tight |
+| Two bricks to each 12 in shelf: the sketch's bricks are about two thirds of a brick against its own shelves | The count's order is kept and the lengths are the real brick's. 3 in is what a 12 in shelf leaves between two half bricks, and the gap is drawn about a quarter of a shelf long. A labelled choice (`bag_wall.gap`) |
+| The right rows: not drawn | The left rows turned end for end, open toward the front. p.141: "The bagwall should be tight along the inlet flue area with more open spacing between bricks away from the flue". The left rows' flue is at the front and their gap at the back; the right rows' flue is at the back |
+| The rows flush with the shelves' side edges | Under the shelves' ends (as before): 6 in off the side walls |
+
+What it changed: the bag walls are 16 bricks to buy where they were 19 (the bill's hard brick
+146 where it was 149), 18 pieces; the solid has 580 parts; with 9.6 kg less brick standing
+in the fire the kiln's fastest firing is 1.48 h where it was 1.53 and the paced one burns
+190 lb where it burned 193. The three laying checks hold. (580 parts before the frame.)
+
+Still read two ways by the sources and laid as Fig. 5-35 has it: three rows, where p.141 has
+"two rows high is sufficient for the bagwall" and Fig. 5-44 and Fig. 5-36 put the upper
+shelves on posts. The brick's kind is printed nowhere (hard firebrick, a choice).
+
+### The mouths and the damper
+
+From the heat model at cone 10, air ratio 0.9 (the report's table; the shell loses 19.8 kW):
+
+| Mouths open | Damper open | Air drawn, kg/h | Kept over the shell's loss, kW | The mouths' glow at most, kW |
+|---|---|---|---|---|
+| all | all | 284 | 51 | 73 |
+| ½ | all | 283 | 51 | 36 |
+| ¼ | all | 280 | 50 | 18 |
+| all | ½ | 222 | 37 | 73 |
+| all | ¼ | 124 | 14 | 73 |
+| ½ | ½ | 222 | 37 | 36 |
+
+- **The damper holds the air; the mouths hardly do.** The two mouths are 337½ sq in before
+  an exit flue of 67½: covered to a quarter they still pass 99 % of the air. So a firer who
+  part covers a mouth is not throttling this kiln's air by it, in the model.
+- **What a cover on the mouths does is keep heat in.** "The mouths' glow at most" is what
+  the open part radiates to the room if it is black and as hot as the chamber's faces. It
+  is an upper figure (a firebox's faces near an open mouth are cooler, and wood stands in
+  the mouth) and it is not taken from the heat kept. Wide open it is more than the fire
+  leaves over the shell's loss; half covered it is under it. **The flow model's own figure
+  is far under the bound:** with each firebox face at its own temperature the two mouths,
+  wide open, radiate 8.9 kW and lose 4.4 kW more in gas leaving under their lintels, 13 to
+  21 kW in all by two ways of reading it (`fluid-dynamics.md` §5.8). A mouth looks into
+  its firebox, whose faces settle near 800 °C, not into the chamber. So a cover on the
+  mouths is worth 5 to 8 % of the fire at the most, and wide open the kiln still holds
+  cone 10.
+- **Both holds, run in the flow model** (`ff-half`, `ff-damp`, `ff-both`; `fluid-dynamics.md` §5.8,
+  one 15 s run each):
+
+  | | Wide open | Each mouth half covered | Damper half in | Both |
+  |---|---|---|---|---|
+  | Air, flow model, kg/h (of its wide-open air) | 254 | 252 (99 %) | 187 (74 %) | 185 (73 %) |
+  | Air, heat model, kg/h (of its wide-open air) | 284 | 283 (99.7 %) | 222 (78 %) | 222 (78 %) |
+  | Chamber's middle over the room, Pa | +1.4 | +1.3 | +4.2 | +4.0 |
+  | Gas leaving under the two lintels, kg/h | 65 | 6 | 93 | 8 |
+  | Out of the two mouths, radiation and gas, kW | 13 | 5 | 18 | 6 |
+  | Heat to the chamber's faces and shelves, kW | 43.5 | 48.8 | 24.9 | 30.3 |
+
+  The heat model's two claims hold: half a mouth costs no air, the damper does (a little
+  more in the flow model). What the heat model does not have is the spill. A wide-open
+  mouth lets warm gas out under its lintel over the incoming air: a fifth of what comes
+  in, and a third with the damper half in, when the chamber stands 4 Pa over the room. A
+  cover from the lintel down to half stops it and the chamber takes 5 kW more. So in the
+  flow model the cover and the damper go together, which is one reading of the book's
+  "learn the kiln". The fall in heat kept under the damper (to 57 %) is at the heat
+  model's fuel, a richer fire than set on the flow model's air; it is not a rate.
+  With both holds the cover gives the same 5 kW it gives with the damper out, and the air
+  is the damper's alone.
+- **The damper as modelled:** a slab a shelf thick across the flue at the back wall's top,
+  open the flue's whole width for a share of its depth. Its kind and place are printed
+  nowhere (p.141 has only "A passive damper air hole can be built into the back of the
+  chimney"); its settings are in both logs: a quarter open at 677 °C, half at 760 °C, three
+  quarters at 993 °C (Table 5-2, p.142); "¾-closed" at the start, half open at 790 °C, three
+  quarters at 1205 °C, fully open after the cone is down (Table A-1, p.309).
+- **The book's rate of draft** (p.79: 4 to 5 ft a second past 2000 °F) against the model's
+  11.3 ft a second wide open: a kiln at the book's rate takes about two fifths of the air
+  this path can draw, which in the table is the damper a quarter to a half open. The
+  book's logs have the damper three quarters open there. Both say the kiln as fired draws
+  well under what the model's path can; they do not agree on how far under.
+
 ## For the owner
 
 Noted, not asked: with a sixth course the model counts 108 bricks where p.140 prints 109; the
 floor shelves' thickness (1 in) is a choice; the "12 to 16 cu ft" of p.140 is read as the
-setting's space, not the chamber's 28 cu ft.
+setting's space, not the chamber's 28 cu ft; the door stands flush inside the piers.
 
-Open since the door and the bag walls were laid (2026-12-08), none of them stopping the work:
-
-1. **Where the bag walls stand.** Under the shelves' ends, 6 in off the side walls (Fig. 5-44),
-   not at the inlet flues' edge, 4½ in off (p.141's words). It moves each row 1½ in.
-2. **Where the door stands in the piers' 4½ in:** flush inside.
-3. **The bag walls' brick:** hard firebrick. Fig. 5-44 prints "SOLID" and no material.
-4. **How open the bag walls are laid** away from the flues: tight. With open joints the fire
-   would reach the floor's exit channel under the first shelves without passing the ware.
-5. **Three rows or two, and posts.** Fig. 5-35 (p.139) draws three rows of bricks on edge with
-   a layer of shelves on each; p.141 says "two rows high is sufficient for the bagwall" and
-   Fig. 5-44 draws a "NORMAL POST" on the second shelf. The model lays the figure's three
-   rows. With two rows and posts above, the posts need a size: none is printed.
-6. **The angle-iron frame** (Fig. 5-36, p.139: "ANGLE IRON FRAME BOLTED TOGETHER", 2 x 2 x
-   3/16 in, "FLEX BOARD"). The sketch shows a box of angles round the kiln: an upright at
-   each corner and a rail round the top are clear; a rail part way up one side, what runs at
-   the ground, and which face the board covers and how much of it are not. No length is
-   printed. It is not laid. To lay it the model needs: which rails there are beside the top
-   ones, and the board's face and height. (The section beside the sketch also draws the side
-   walls rising to the frame's top bar, above the arch's springing, where the model stops
-   them at the springing under the skewbacks.)
-7. **The ware.** No piece is sized or weighed, so none is laid; the load's weight is a kiln
-   maker's test figure for the setting's space.
-
-Open since the kiln's first flow runs (2026-12-09; `fluid-dynamics.md` §5.7):
-
-8. **Where the pull-out grate rests in its firebox.** Fig. 5-39 (p.140) draws it outside the
-   mouth with an arrow in, and prints its size (24 to 27 in long in a firebox 36 in long); no
-   figure draws it in place. Against the closed end it sits under the inlet flue; just inside
-   the mouth it stops 9 to 12 in short of the closed end. The flow case takes either (`grate=closed`, the
-   default, or `grate=mouth`). It matters: by the mouth 44 kW more of the fire burns in the
-   firebox and the chamber's faces and shelves take 18 % less. The air does not change.
-9. **How much of each mouth is open while the kiln is fired.** Fig. 5-37 draws each channel
-   open its whole width and height at one end, and the model has it so (337½ sq in the two).
-   At cone 10 the flow run has about 80 kW leaving by them, radiation and hot gas over the
-   mouth's top, where the 1-D model has nothing; a mouth partly bricked or covered between
-   stokings would lose much less. No word of covering a mouth during a firing was found in
-   the cached text of pp.139 to 143 (the log's last line, "kiln shut down and closed up", is
-   after it); the text there is machine-read with words run together, so this is not a
-   reading of the pages.
+1. *(Closed 2026-12-09: the grate follows p.204, as far back as possible. A 24 in grate
+   pushed back has 4½ in of itself under the flue; midway along the 40½ in firebox, as
+   Fig. 5-36 draws it, it would stop 3¾ in short of the flue's edge.)*
+2. **The angle-iron frame** (Fig. 5-36, p.139: `ANGLE IRON FRAME BOLTED TOGETHER`; caption:
+   "2 x 2 x 3/16 in. … material bolted together"; `FLEX BOARD`). What the sketch draws: an
+   upright at each of four corners, a rail round the top, and one rail about half way up
+   each of the two faces it shows (0.55 to 0.6 of the height). It draws no rail at the
+   ground and no bolts, and prints no length. `FLEX BOARD` is lettered on one face's upper
+   panel; p.140 has the walls "backed by flexboard or a similar rigid board. Sheet metal
+   can also be used". Laid as drawn, with three things the sketch does not settle taken by
+   the model: no half-way rail across the front, where it would cross the door; the back's
+   rails in two lengths, stopping at the chimney's liner (the sketch has no chimney); the
+   frame as high as the piers and the back wall, 63½ in (the section beside it draws its
+   top bar on the walls' top, over the arch). Not laid: the board. Nothing sizes it, and
+   the library has no such board, so it is in neither the solid nor the heat.
+3. **The ware.** No piece is sized or weighed in any figure or photograph, so none is laid;
+   the load's weight is a kiln maker's test figure for the setting's space.

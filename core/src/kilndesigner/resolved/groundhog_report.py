@@ -34,6 +34,7 @@ from kilndesigner.resolved.stoked import OPEN_STEP, STEP_SECONDS, Stoke, StokedF
 from kilndesigner.resolved.stoked_report import (
     AIR_RATIOS,
     brick_limit,
+    draft_rate_check,
     fire_lines,
     fired_text,
     path_dict,
@@ -522,6 +523,12 @@ def report(kiln: GroundhogKiln, solid: HogSolid, limit_hours: float = 48.0) -> H
     rules = [
         *type_rules(g),
         *draft_rules(g),
+        draft_rate_check(
+            path,
+            g.firebox + g.length,
+            g.chimney_height,
+            "the firebox and the chamber end to end, then up the chimney",
+        ),
         vault_rule(g),
         Check(
             "Holds its rated temperature",
