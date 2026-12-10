@@ -148,6 +148,22 @@ def dorigon2013(mr: float) -> WSGG:
     )  # fmt: skip
 
 
+def enclosed(wsgg: WSGG, pl: float, t_gas: float, t_face: float, eps: float) -> float:
+    """Net radiation from a gas to the one grey face that encloses it, W per m² of the face
+    (to the gas when the face is the hotter): the zone method of this module for a single
+    surface, with its direct exchange areas by the mean beam length, g s = A(1 − e^(−κ_j pL))
+    and s s = A − g s (``pl`` in atm·m, L = 3.6 V/A). The two equations then reduce, per grey
+    gas, to
+
+        q_j = ε ε_j (E_g − E_s) / (1 − (1 − ε)(1 − ε_j)),    ε_j = 1 − e^(−κ_j pL),
+
+    E_g = a_j(T_g)σT_g⁴ and E_s = a_j(T_s)σT_s⁴; the clear gas exchanges nothing. `GasExchange`
+    gives the same from those exchange areas (checked in the tests)."""
+    e = 1.0 - np.exp(-wsgg.kappa * pl)
+    lit = wsgg.weights(t_gas) * t_gas**4 - wsgg.weights(t_face) * t_face**4
+    return float(np.sum(eps * e / (1.0 - (1.0 - eps) * (1.0 - e)) * SIGMA * lit))
+
+
 @dataclass(frozen=True)
 class GasExchange:
     """One gas zone's radiation: the surfaces' areas and, per grey gas (the clear gas first), the

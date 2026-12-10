@@ -1,0 +1,60 @@
+# The Kähler salt kiln's dimension table: each printed dimension tied to the pixels of its two
+# ends, in a crop of the page (docs/modeling/process.md; scripts/modeling/figfit.py reads this).
+# Pixels are in the crop at its dpi, (0,0) top left, read off the tool's gridded copy to about
+# 5 px (a fifth of an inch). `inches` is what the figure prints. `spans` says what the two ends
+# touch, as drawn. `model` is the geometry's name for the same length, in inches. X runs across
+# the view to the right, Z up from the floor slab's top.
+kiln: examples/resolved/kahler-salt.yaml
+pdf: docs/research/kiln-reference.pdf
+figures:
+  fig-5-17:
+    title: front section, looking to the back
+    page: 123
+    crop: [0.027, 0.187, 0.586, 0.526]
+    dpi: 520
+    view: {kind: across}
+    origin: {px: [1107, 1787], at: [0, 0], what: "the floor's top on the chamber's centre line"}
+    level: [[655, 1802], [1500, 1773]]  # the floor line
+    plumb: [[700, 800], [700, 1780]]  # the thin line inside the left wall
+    dimensions:
+      - {text: '45"', inches: 45, axis: x, a: [468, 2215], b: [1722, 2165],
+         spans: "the two extension lines under the outside faces", model: outside_width}
+      - {text: '30"', inches: 30, axis: x, a: [655, 1105], b: [1560, 1055],
+         spans: "the walls' hatched inside faces", model: width}
+      - {text: '24"', inches: 24, axis: x, a: [722, 1037], b: [1482, 992],
+         spans: "the thin lines just inside each wall (the setting's edges)", model: setting_width}
+      - {text: '39"', inches: 39, axis: z, a: [863, 1790], b: [868, 955],
+         spans: "the floor to the left wall's upper burner port", model: "port_z[1]"}
+      - {text: '18"', inches: 18, axis: z, a: [772, 1792], b: [775, 1505],
+         spans: "the floor to the left wall's lower burner port", model: "port_z[0]"}
+      - {text: '28"', inches: 28, axis: z, a: [1375, 1778], b: [1380, 1140],
+         spans: "the floor to the right wall's upper burner port", model: "port_z[3]"}
+      - {text: '9"', inches: 9, axis: z, a: [1432, 1778], b: [1432, 1675],
+         spans: "the floor to the right wall's lower burner port", model: "port_z[2]"}
+  fig-5-18:
+    title: side section, door to the left
+    page: 123
+    crop: [0.530, 0.185, 1.000, 0.510]
+    dpi: 520
+    view: {kind: side}
+    origin: {px: [838, 1635], at: [0, 0], what: "the chamber's front line at the floor's top"}
+    level: [[1000, 1640], [1950, 1680]]  # the floor slab's top
+    plumb: [[850, 480], [828, 1640]]  # the chamber's front line
+    dimensions:
+      - {text: '40½"', inches: 40.5, axis: x, a: [692, 155], b: [1958, 250],
+         spans: "the body's front face (the tick over it) to the back wall's inside", model: door_to_back}
+      - {text: '36"', inches: 36, axis: x, a: [862, 930], b: [1945, 1010],
+         spans: "the chamber's front line to the back wall's inside", model: depth}
+      - {text: '24"', inches: 24, axis: x, a: [1002, 1022], b: [1815, 1066],
+         spans: "the two dashed setting lines", model: setting_depth}
+      # The arrow's tip runs on past the dashed ARCH LINE to the roof's hatching (y 505). Read to
+      # the hatching, this figure's up/across scale ratio is 0.76; read to the dashed line it is
+      # 0.71, the same as Fig. 5-17's on the same photographed page. So 48 in is to the arch line.
+      - {text: '48"', inches: 48, axis: z, a: [1565, 1655], b: [1570, 592],
+         spans: "the floor's top to the dashed ARCH LINE", model: height}
+      - {text: '4½" (reveal)', inches: 4.5, axis: x, a: [708, 1000], b: [840, 1000],
+         spans: "the door's dark inside facing to the chamber's front line", model: reveal}
+      - {text: '4½" (slot)', inches: 4.5, axis: x, a: [842, 1700], b: [995, 1700],
+         spans: "the chamber's front line to the floor slab's front end", model: gap}
+      - {text: '4½" (door)', inches: 4.5, axis: x, a: [500, 2190], b: [655, 2190],
+         spans: "the two dashed extension lines under the door", model: door}

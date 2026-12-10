@@ -26,6 +26,10 @@ dependencies = [
     "scikit-fem>=12.0.2",
     "fluids>=1.3.1",
     "ht>=1.2.0",
+    # The resolved kiln models (kilndesigner.resolved): solids on OpenCascade, and drawings that
+    # are sections and projections of those solids, laid out and dimensioned with matplotlib
+    "build123d>=0.13",
+    "matplotlib>=3.10",
 ]
 
 [build-system]

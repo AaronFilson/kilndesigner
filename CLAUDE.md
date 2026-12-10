@@ -39,4 +39,8 @@ Run all five checks before committing; CI runs the same ones.
   the value and the reference (`kilndesigner.working`).
 - Never invent engineering data. If a value isn't in `docs/research/` or a cited data sheet,
   leave it out and say so.
+- The one exception (the owner, December 2026): a resolved kiln model (`kilndesigner.resolved`) must
+  be complete to be drawn and fired, so where no source gives a value it takes a labelled choice:
+  `choice:` with the reason, never dressed as a source. Every choice is listed in the report and
+  printed on the drawing. Physical constants, material properties and rules still need a source.
 - Outside the range that has been checked, refuse with a reason rather than guess (ADR 0009).

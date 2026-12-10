@@ -1,0 +1,256 @@
+# David Meaders's groundhog as a resolved model: complete and buildable. A small wood-fired
+# cross-draft kiln, one half-circle vault over a firebox and a ware floor, with a chimney
+# across its back (Olsen, The Kiln Book, 4th ed., p.115, Fig. 4-105). The figure prints eight
+# sizes; the design-format record of this kiln (examples/design2/meaders-david.yaml) holds
+# every reading of it and the owner's answers. Nothing is printed of the brick, the cone, the
+# wood or the firing: each is a labelled choice. The working is in
+# docs/modeling/meaders-groundhog-figures.md.
+schema: 3
+kind: groundhog
+name: David Meaders's groundhog
+sources:
+  fig-4-105: "Olsen, The Kiln Book, 4th ed., p.115, Fig. 4-105, 'Diagram of the new kiln'
+    (docs/research/kiln-reference.pdf, PDF page 101), read from 500 dpi crops on 2026-12-05
+    (docs/modeling/meaders-groundhog-figures.md)"
+  record: "The design-format record of this kiln, examples/design2/meaders-david.yaml: the
+    figure's readings with their spreads, reviewed in November 2026"
+  owner: "The owner, 2026-11-27, of the openings along the front arch's foot: 'there are 6 -
+    2 are part of the door' (the record's answers.six)"
+  owner-centred: "The owner, 2026-12-08: 'the door should be modeled as centered and
+    symmetric'. The figure draws the dashed door left of centre (the record scales 1½ to
+    4 in); a flow model with the door 2¾ in left put a third less heat on the ware at that
+    side (docs/research/fds-practice.md, 'The left-to-right lean'). Asked the same day
+    where the seven exits stand, whose row the record scales even about a point 1 in left:
+    'Centred'"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+chamber:
+  width: {value: 5 ft, source: fig-4-105}  # "5'" across the ware floor
+  length: {value: 6 ft, source: fig-4-105}  # "6'" from the riser to the back wall's foot
+  crown: {value: 30 in, source: fig-4-105}  # "30"": on 5 ft, a half-circle from the floor
+  vault:
+    value: 4.5 in
+    choice: "Not printed. The figure draws the front arch's ring about a tenth of its 5 ft
+      span, about 6 in. A ring of brick is 4½ or 9 in; 4½ is the nearer. A half-circle of
+      30 in radius stands at it: 0.14 of its centre line's radius against a least of 0.1075.
+      The owner, 2026-12-08: '7\" as 4.5\" plus 2.5\" over'."
+  over:
+    value: 2.5 in
+    choice: "Not printed. The owner, 2026-12-08, of the vault's thickness: '7\" as 4.5\" plus
+      2.5\" over': a course of the same brick laid flat over the ring, which makes the 7 in
+      nearest the 6 in the figure draws."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "No brick is printed or described. A medium-duty fireclay firebrick is taken for
+      the vault, the side walls and the riser: a hot face at a stoneware heat needs a rated
+      brick, and common building brick has no rated limit in the library."
+firebox:
+  length: {value: 4 ft, source: fig-4-105}  # "4'" from the front arch's foot to the riser
+  step: {value: 18 in, source: fig-4-105}  # "18"" beside the riser
+  riser:
+    value: 4.5 in
+    choice: "Not sized: the figure draws the riser as a hatched face. Half a brick, standing
+      against the fill behind it."
+  wall:
+    value: 9 in
+    choice: "The firebox's sides under the vault's springing aren't described. One brick
+      long: the least wall of whole bricks that the vault's 7 in (its ring and the course
+      over it) stands on, run the kiln's whole length as its footing. It was 4½ in while
+      the vault was the ring alone."
+ends:
+  thickness:
+    value: 9 in
+    choice: "The walls under the front and back arches aren't sized. One brick long: a wall
+      with a door bricked into it at one end and seven flues through it at the other. The
+      owner, 2026-12-09: 'The groundhog is flat on the front in that the brick goes straight
+      down from the arch'; 'only open in the front inlets (6), the door is closed. The wood
+      is added (for the basic model) through those openings.'"
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Not printed; as the vault's."
+door:
+  width:
+    value: 18 in
+    choice: "Not printed. The record scales the dashed DOOR 17½ to 18 in wide against the
+      5 ft; 18 in is two bricks."
+  height:
+    value: 33 in
+    choice: "Not printed, and the figure's uprights share no scale. The record holds four
+      readings, 20½ to 59 in, as an open question. Its first is taken: the front arch
+      standing 48 in over the firebox floor (30 and 18) gives 32 to 35 in. The owner,
+      2026-12-08, asked which of 33, about 27 and 22 in: '33 in (keep)'."
+  left: {value: 0 in, source: owner-centred}  # its middle left of the centre line: none
+inlets:
+  count: {value: 6, source: owner}
+  in_door: {value: 2, source: owner}
+  width: {value: 4.5 in, source: fig-4-105}  # "INLET FLUE", the 4½ under the detail
+  height: {value: 9 in, source: fig-4-105}  # the 9 beside it
+  spacing:
+    value: even
+    choice: "The figure draws the openings along the front arch's foot in perspective, and the
+      record holds their places only in page points. Set evenly: the door's two at its jambs,
+      the wall's two each side midway between the door and the vault's feet. That the INLET
+      FLUE detail is these openings is a reading: no leader joins them."
+exits:
+  width: {value: 4.5 in, source: fig-4-105}  # "EXIT-FLUE", the 4½ under the detail
+  height: {value: 7.5 in, source: fig-4-105}  # the 7½ beside it, faint
+  # Seven drawn on the back wall's foot; the eighth mark is the dashed arch's last dash (the
+  # record). Each one's middle from the kiln's centre line; the kiln's left is minus. The
+  # record scales the seven 25, 16½, 8 and 1 in left and 6, 14½ and 23 in right of the middle
+  # of the back arch's feet, each ±½ in: a row the same on both sides of a point 1 in left.
+  # The owner had it centred (2026-12-08): moved 1 in right, its spacings kept.
+  places:
+    - {value: -24 in, source: owner-centred}
+    - {value: -15.5 in, source: owner-centred}
+    - {value: -7 in, source: owner-centred}
+    - {value: 0 in, source: owner-centred}
+    - {value: 7 in, source: owner-centred}
+    - {value: 15.5 in, source: owner-centred}
+    - {value: 24 in, source: owner-centred}
+chimney:
+  depth: {value: 9 in, source: fig-4-105}  # "9" INSIDE", front to back at its top
+  height:
+    value: 8 ft
+    choice: "The figure prints 8' beside the chimney and not where it starts; its foot is
+      drawn at about the back wall's foot. Taken from the ware floor's level; the owner,
+      2026-12-08: 'From the ware floor'. From the ground it would stand 6½ ft over the ware
+      floor."
+  wall:
+    value: 4.5 in
+    choice: "Not sized: the chimney is drawn in outline. Half a brick."
+  material:
+    value: building-brick-common
+    choice: "Fig. 4-107 shows a chimney of red brick. Common building brick; the library
+      holds no rated limit for it, and the gases reach it at the chamber's heat."
+floor:
+  thickness:
+    value: 2.5 in
+    choice: "Neither floor is drawn or described. One course of brick laid flat, the firebox's
+      on the ground and the ware floor on fill behind the riser."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Not printed; as the vault's."
+  ground_hours:
+    value: 12 h
+    choice: "The ground under a floor goes on taking heat for the whole firing, and no firing
+      time is printed. Its response is taken at twelve hours, a day's firing: sooner it takes
+      more than this, later less."
+# The stone against the kiln's sides. Fig. 4-107 shows a long low bank of rubble stone under
+# the roof's edge, with nothing to scale it by; pp.111-112 say groundhogs are buttressed with
+# rock work or earth. In the solid and on the drawing; not in the heat model.
+bank:
+  height:
+    value: 12 in
+    choice: "Not printed. The owner, 2026-12-08, asked what covers the vault: 'Stone banked
+      at the sides', and how high: 'Low, as a buttress only', the answer offered as about
+      12 in against the vault's foot. Its top is taken 12 in over the vault's foot, which is
+      the ware floor's level; it stands from the ground, 20½ in below that."
+  width:
+    value: 18 in
+    choice: "Not printed and not given by the owner. 18 in out from the wall's face, so that
+      the bank can be drawn and weighed; nothing rests on the figure."
+  material:
+    value: granite
+    choice: "The stone isn't named. Granite is the one building stone the library holds
+      (masonry-materials.md §3); it gives the bank's weight as solid rock, which a heap with
+      its voids is under."
+# The ware is not a block (the owner, 2026-12-07): pieces stand apart so the gas and the heat
+# go between them, and they are set to leave more room at the sides and over the top. Nothing
+# of this kiln's setting is drawn or printed, so each size here is a labelled choice.
+setting:
+  width:
+    value: 44 in
+    choice: "Not drawn: a groundhog's ware stands on its floor. The rows 8 in clear of each
+      side on the floor."
+  depth:
+    value: 60 in
+    choice: "Not drawn. The ware floor behind the riser less about 4 in at each end."
+  under:
+    value: 4 in
+    choice: "Not drawn. The owner, 2026-12-08: 'Stack closer to the crown and ceiling. Most
+      kilns will have ware to 4\"'. Each piece stands as tall as leaves 4 in between its
+      top's outer corner and the vault, measured along the vault's radius: 23.9 in for the
+      two middle pieces of a row and 13.9 in for the two outer ones. Until that day every
+      piece stood 20 in, 10 in under the crown and 0.4 in under the vault at the sides."
+  piece:
+    value: 9 in
+    choice: "No piece of this kiln's ware is sized. A round piece 9 in across, a jar or a
+      churn, standing as tall as the room under the vault lets it."
+  across:
+    value: 4
+    choice: "Not drawn. Four pieces side by side leave 2⅔ in between them: near enough to
+      fill the floor, apart enough not to touch (the owner: openings for the gas)."
+  along:
+    value: 5
+    choice: "Not drawn. Five rows leave 3¾ in between rows: twenty pieces in all."
+fire:
+  moisture:
+    value: 0.18
+    choice: "No wood is named for this kiln. Its place's wood as fired holds 10.9 to 25 %
+      water, wet basis (kiln-fuels.md, Athens, Georgia); the middle."
+  heating_value:
+    value: 18.5 MJ/kg
+    choice: "Net, of the oven-dry wood: 17.6 to 19.31 MJ/kg for this place's wood, the kind
+      not named (kiln-fuels.md); the middle."
+  # How the kiln is fired, not what it is: the stoker sets the wood, and with it the air
+  # ratio; the chimney only sets the most air there can be.
+  air_ratio:
+    value: 1.2
+    choice: "The air ratio while the fire is kept clear. No source measures a groundhog's.
+      One measured wood pottery kiln lost 48 % of its heat up the chimney at 900 to 1000 °C,
+      which lies between air ratios of 1.0 and 1.2 (firebox-efficiency.md §4, [P2]); 1.2 is
+      taken, a fifth more air than the wood needs. The book's firing-systems chapter has
+      combustion run 'fuel-lean or with excess air of about 10 to 20%' (p.198, of burners):
+      the top of that. The owner, 2026-12-09: no schedule of a groundhog's firing is to
+      hand; use the text's implied timing and the firing-systems chapter."
+  reducing_ratio:
+    value: 0.9
+    choice: "The air ratio once the stoker reduces: a tenth less air than the wood needs.
+      No source measures a wood kiln's; 0.9 is the project's figure for a reducing fire
+      (combustion-and-masonry.md §8, derived, one source for the atmosphere). Olsen says a
+      groundhog is reduced by cutting its front air and slowing its draft (p.119), and that
+      it 'is more difficult to put into reduction because of the tremendous amount of air
+      supply built into the firebox and the lack of dampers in a large chimney' (p.183): a
+      light reduction, made at the front and by the wood."
+  reduce_from:
+    value: 900 degC
+    choice: "Where the stoker starts to reduce. Potters fire clear to about 900 °C to burn
+      out the clay, and start body reduction near cone 010 (combustion-and-masonry.md §8).
+      Nothing is printed of how this kiln was fired. The book's one figure is a floor, not
+      a start: reduction 'started too soon (around 1200°F/649°C) and maintained heavily'
+      carbon-cores the ware (p.197). 900 °C is past it."
+  climb:
+    value: 100 delta_degC/hour
+    choice: "The rate of climb the stoker holds while the kiln could go faster. No firing of
+      this kiln is printed. 100 °C an hour is a published stoneware schedule's rate through
+      its middle stretch (combustion-and-masonry.md §8, [S68]); from cold it makes a firing
+      of about twelve hours, the day the ground is taken at. The book times no groundhog
+      (pp.111-115 read through, 2026-12-09). The nearest time it prints for a wood kiln in
+      hard brick is p.143's: 'A 40cu. ft kiln will have an average firing time of 12 to 14
+      hours' (of the fast-fire design built in hard brick). This kiln is hard brick, 59 cu
+      ft over its ware floor, and 100 °C an hour brings it to cone 10 in 12.7 hours: inside
+      that. The only stage times printed are La Borne's, a far larger kiln fired for days
+      (p.111): a slow start, a long steady fire, a short hard finish, which one rate of
+      climb does not show."
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware:
+    value: 590 lb
+    choice: "No setting is weighed. 160 kg per cubic metre of the space over the ware floor,
+      a kiln maker's test load (kiln-settings.md §2)."
+  shelves:
+    value: 0 lb
+    choice: "None: the ware stands on the floor."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "No specific heat is held for ware. VDI's fireclay curve, which the library holds
+      under this brick, stands for it."
+site:
+  ambient: {value: 70 degF, choice: "a room temperature to start from"}
+rating:
+  cone:
+    value: "10"
+    choice: "No cone is printed for this kiln. A stoneware firing is taken; the record struck
+      an earlier cone 10 as borrowed from another kiln. The owner, 2026-12-08: 'Cone 10
+      (keep)'."
+  temperature: {value: 2345 degF, choice: "Orton's cone 10 at 60 °C an hour"}

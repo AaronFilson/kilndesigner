@@ -1,0 +1,51 @@
+# Olsen's 50 cu ft car kiln: what was read off the owner's photograph of Fig. 6-61
+# (2026-12-04; 3072 x 4080 px). Pixels only; scripts/modeling/photo.py works them:
+#   uv run python scripts/modeling/photo.py measure docs/modeling/olsen-50-car-readings.yaml
+# The working and what was decided from it are in olsen-50-car-figures.md.
+image: scratch/olsen50/PXL_20261204_223818435.PORTRAIT.ORIGINAL.jpg
+rulers:
+  # The car's front under the door: four bricks and three mortar joints, 36½ in (the owner)
+  - {name: sill, axis: x, unit: 9.125, marks: [1195, 1451, 1723, 2002, 2287]}
+  # The right jamb, a stretcher course: one brick from the opening's edge to the bare edge
+  - {name: right jamb stretcher, axis: x, unit: 9, marks: [2283, 2550]}
+  # The right jamb, a header course: two ends and the joint between them
+  - {name: right jamb headers, axis: x, unit: 4.5625, marks: [2283, 2420, 2550]}
+counts:
+  - {name: right jamb courses, axis: y, a: 1802, b: 2970, count: 14}
+  - {name: left jamb courses, axis: y, a: 1757, b: 2228, count: 6}  # red marks, two courses apart
+spans:
+  - {name: opening at mid-height, a: 1267, b: 2278, ruler: sill}
+  - {name: opening at the sill, a: 1245, b: 2290, ruler: sill}
+  - {name: right jamb bare, a: 2283, b: 2550, ruler: right jamb stretcher}
+  - {name: left jamb bare to the door, a: 1000, b: 1267, ruler: right jamb stretcher}
+  - {name: right corner steel, a: 2575, b: 2705, ruler: right jamb stretcher}
+  - {name: "right seat, across", a: 2270, b: 2400, ruler: right jamb stretcher}
+  # No model size was built from this one, so it tests the model: the opening's right edge to
+  # the outside of the steel on the corner. The post stands on the door's extension, nearer
+  # the camera than the face, so it reads a little large
+  - {name: opening to the right corner, a: 2283, b: 2705, ruler: right jamb stretcher}
+upright:
+  - name: course
+    count: right jamb courses
+    ruler: right jamb stretcher
+    candidates: [2.5625, 2.625, 2.6875, 3.0]  # 2½ in brick with 1/16, 1/8, 3/16 in; a 3 in brick
+  - {name: sill to springing, px: 1273, ruler: right jamb stretcher}
+  - {name: door arch rise, px: 133, ruler: right jamb stretcher}
+  - {name: ring at the crown, to the steel, px: 250, ruler: right jamb stretcher}
+  - {name: "right seat, up", px: 272, ruler: right jamb stretcher}
+# What the model makes of a reading, for
+#   uv run python scripts/modeling/photo.py check docs/modeling/olsen-50-car-readings.yaml
+#       examples/resolved/olsen-50-car.yaml
+# Since 2026-12-05 the model is the maker's kit, and it differs from the photograph in two
+# places: the corner (the kit is narrower) and the door's height (the kit's setting is taller).
+model:
+  - {reading: opening at the sill, is: "opening.width"}
+  # The bare jamb: the wall beside the opening, less what the door's extension covers
+  - reading: right jamb bare
+    is: "(chamber.width - opening.width) / 2 + chamber.wall + chamber.backup - door.extension"
+  # To the outside of the corner post's ¼ in of steel
+  - reading: opening to the right corner
+    is: "(chamber.width - opening.width) / 2 + chamber.wall + chamber.backup + 0.25"
+  - {reading: sill to springing, is: "opening.height"}
+  - {reading: door arch rise, is: "opening.rise"}
+  - {reading: "right seat, across", is: "opening.ring * 0.4710"}  # the ring by sin 28.1°

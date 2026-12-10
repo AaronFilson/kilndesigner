@@ -1,0 +1,218 @@
+# Olsen's 50 cu ft updraft car kiln as a resolved model: complete and buildable. The "car" of
+# the two Olsen 50 models: the kiln of the book's photograph, an as-built example that was
+# customized (the owner, 2026-12-05); the "patent" model is olsen-50-patent.yaml. Sized to the
+# kit as its maker sells it (the owner, 2026-12-05: where a printed figure and a reading of the
+# book's photograph disagree, the printed figure is taken). The maker's page prints the outside, the
+# shelves' layout, the gas and the shipping weights; the book prints the exit flues' area. The
+# front (the door opening, its arch, the door hung outside) is the owner's reading of the
+# book's photograph, Fig. 6-61, fitted to the maker's sizes; everything else is a labelled
+# choice drawn from Olsen's rules for updraft kilns.
+# The working is in docs/modeling/olsen-50-car-figures.md.
+schema: 3
+kind: updraft-car
+name: Olsen 50 cu ft updraft, car
+sources:
+  fig-6-61: "Olsen, The Kiln Book, 4th ed., Fig. 6-61, the photograph of the open kiln
+    (docs/research/kiln-reference.pdf, PDF page 160), as the owner read it on 2026-12-04
+    (docs/modeling/olsen-50-car-figures.md)"
+  kits-page: "Olsen Kiln Kits, the maker's page for the kits as sold: the Olsen 50 car kiln
+    (olsenkilns.com/kilnkits.htm, undated; docs/research/olsen-kilns.md [W1])"
+  table-1-12: "Olsen p.39, Table 1-12: 4½ in of K-26 with 2½ in of K-23 behind it
+    (docs/research/kiln-reference.md); the owner chose this wall on 2026-12-04"
+  olsen-174: "Olsen p.174: the exit flue for 50 cu ft is 90 sq in; from 50 cu ft of stacking
+    up the exit flue is about 20 % larger than the inlet"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  mr750-size: "The MR-750 as a retailer describes it: 8 in long, 2.5 in outside diameter
+    (docs/research/kiln-hardware.md §1.2 [S30]); no maker's sheet was found"
+chamber:
+  width:
+    value: 45.5 in
+    choice: "The maker's 5 ft outside, less the posts' ¼ in of steel and Table 1-12's 7 in wall
+      each side. That is the 36½ in car and 4½ in a side, Olsen's least combustion space
+      (p.171). The owner's reading of the photograph was 9 in a side; the printed outside is
+      taken."
+  depth:
+    value: 53 in
+    choice: "The maker's 6 ft front to back, taken with the door closed, less the posts' steel,
+      the back wall, the front wall and the door. It leaves the 48 in setting 2½ in at each
+      end."
+  height:
+    value: 52.5 in
+    choice: "The owner: the chamber's arch is higher than the door's; by how much isn't known.
+      Twenty 2⅝ in courses, one over the door arch's springing."
+  wall: {value: 4.5 in, source: table-1-12}
+  backup: {value: 2.5 in, source: table-1-12}
+  material: {value: ifb-k26, source: table-1-12}
+  backup_material:
+    value: ifb-bnz20
+    choice: "The maker's page lists K-20 backup brick behind the hot face, and the owner
+      (2026-12-05) takes it over Table 1-12's K-23. No K-20 data sheet was found; BNZ's
+      standard 20-class brick stands for it (the owner: the 20-class bricks are about the
+      same; docs/research/ifb-20-class.md)."
+opening:
+  # The car goes to the door's edge: four 9 in bricks and their mortar joints (the owner)
+  width: {value: 36.5 in, source: fig-6-61}
+  height:
+    value: 49.875 in
+    choice: "Nineteen 2⅝ in courses (2½ in brick with mortar, the owner): the first whole
+      course that passes the maker's setting. The owner's photograph of Fig. 6-61 counts 15.3
+      courses from the sill to the springing, 39⅜ in, which would not pass it; the printed
+      stacking space is taken."
+  rise:
+    value: 4.5625 in
+    choice: "Measured on the owner's photograph with the 9 in brick as ruler: 4 to 4½ in.
+      Olsen's No. 1 arch, 1½ in to the foot (p.170), is 4 9/16 in on 36½ in."
+  ring:
+    value: 9 in
+    choice: "Measured on the owner's photograph: about 8 in shows under the steel at the crown
+      and 9½ in along the right seat; nineteen 2½ in arch bricks fit a 9 in ring's outside
+      (46.4 in). The owner first read the arch bricks as longer than 9 in, possibly 12."
+  skew:
+    value: 28.1
+    choice: "Degrees from plumb. The owner: the arch meets the jamb at its inside corner and
+      the skew starts there. The right seat measures 27° on the owner's photograph; the arch's
+      own joint at the springing, 28.1°, is taken."
+  reveal:
+    value: 4.5 in
+    choice: "The owner: the jamb goes in and its rows alternate direction; the owner gave the
+      bond, not the figure. One brick's length, 9 in, was taken first. The maker's 6 ft front
+      to back holds a 48 in setting only with a thinner front wall: one brick's width."
+arch:
+  rise:
+    value: 5.6875 in
+    choice: "Not shown. Olsen's No. 1 arch, 1½ in to the foot (p.170), over the 45½ in span."
+  thickness: {value: 4.5 in, choice: "not shown; one ring of the walls' hot-face brick"}
+  backup: {value: 2.5 in, choice: "not shown; the walls' backup carried over the arch"}
+  lip:
+    value: 2.5 in
+    choice: "Olsen's rule (p.53) is that the arch's first brick rests on the wall; how far isn't
+      given. As in the Kähler model."
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-bnz20, choice: "as the walls"}
+floor:
+  thickness: {value: 4.5 in, choice: "not shown; 'Most floors 4½-5 in thick' (Fig. 6-67)"}
+  backup: {value: 2.5 in, choice: "not shown; as the walls"}
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-bnz20, choice: "as the walls"}
+door:
+  thickness: {value: 7 in, choice: "the door's edge isn't measurable in Fig. 6-61; as the walls"}
+  extension:
+    value: 2.5 in
+    choice: "The owner: the brick at the right is carried out under steel so the closed door is
+      flush with it. On the owner's photograph 9 in of jamb shows bare. Of the 11½ in of face
+      beside the opening that leaves 2½ in, the side wall's backup, to be carried out."
+  below: {value: 2.625 in, choice: "not shown; one course below the floor's top"}
+  material: {value: ifb-k26, choice: "as the walls' hot face; the door's layers aren't shown"}
+setting:
+  width: {value: 36.5 in, source: fig-6-61}  # the car's width
+  depth: {value: 48 in, source: kits-page}  # two 24 in shelves deep
+  height:
+    value: 49.375 in
+    choice: "What makes the maker's 'about 50 cu ft' on its six shelves: 36½ x 48 x 49⅜ in is
+      50.1 cu ft. The maker's other kits stack 4 ft high (their names are four times their
+      shelves' area); at 4 ft this one is 48.7 cu ft."
+burners:
+  fuel:
+    value: natural-gas
+    choice: "The owner (2026-11-27): the kits work on any gas and the customer decides; the
+      maker's page says natural gas or propane. Natural gas is taken: the kits' burners are
+      rated on it (p.222)."
+  model:
+    value: GACO MR750
+    choice: "No burner is printed for the 50. Olsen's kits use Gas Appliance's MR-750 and MR-100
+      venturi burners, 75,000 and 100,000 BTU/hr on natural gas at 8 in w.c. (p.222). The MR-750
+      is taken: its 2½ in head is what a 2½ in port is cut for (p.173), and fourteen at their
+      rating are the maker's gas requirement exactly."
+  air_ratio: {value: 1.1, choice: "not printed; 10 % excess air"}
+  per_side:
+    value: 7
+    choice: "Not shown or counted. From 50 cu ft of stacking up the exit flue is about 20 %
+      larger than the inlet, and the 100 cu ft kit's is 120 to 140 sq in over 100 (p.174). So
+      90 sq in of exit asks 64 to 75 sq in of inlet, thirteen to fifteen 2½ in ports. Two side
+      channels take an even number: seven a side, 68¾ sq in."
+  port_diameter: {value: 2.5 in, choice: "'BURNER PORT 2½-2¾ in' (Fig. 6-67), said of updrafts"}
+  from_end:
+    value: 2 in
+    choice: "Olsen's 1 to 6 in from the corners (p.171). Seven ports in 53 in can't stand his
+      9 in apart; 2 in leaves ¾ in of hearth between the end ports and the end walls."
+  tip_below:
+    value: 1 in
+    choice: "The burner's tip stands ¼ in at least below the port, up to 1 in for an oxidising
+      fire (p.173, Fig. 6-67). 1 in is taken."
+  length: {value: 8 in, source: mr750-size}
+  head: {value: 2.5 in, source: mr750-size}
+  manifold:
+    value: 1.25 in
+    choice: "Olsen's updraft manifolds are 1¼ x 1¼ in or 1¼ x 2 in tube (p.235). The square one
+      is taken, one under each row of burners; how the two are fed isn't shown."
+flues:
+  count: {value: 4, choice: "not shown; four flues in the key-brick row (Fig. 6-68)"}
+  width: {value: 4.5 in, choice: "one key brick's width left out"}
+  length: {value: 5 in, choice: "what makes the printed 90 sq in from four flues 4½ in wide"}
+  damper_thickness: {value: 1 in, choice: "not shown; a kiln shelf's thickness"}
+  damper_material:
+    value: firebrick-high-duty-jet-dp
+    choice: "A kiln shelf serves; the library holds no shelf body, so a dense firebrick stands
+      for it."
+frame:
+  # Fig. 6-61 shows a post over the right corner and an angle about 2 in high across the top of
+  # the face. The layout is Fig. 6-69's and the patent's for the kits' frame (Des. 251,248).
+  corner:
+    value: L3x3x1/4
+    choice: "Olsen's sizes are for an updraft 5 x 5 x 6 ft outside, and 'can be larger
+      (stronger), but not smaller'; larger kilns may need thicker, the floor and door first
+      (p.174). This kiln is 5 ft by 6 ft. His size for the corner braces is taken as the
+      least."
+  top_tie: {value: L2x2x1/4, choice: "Olsen's top tie braces (p.174), as frame.corner"}
+  bottom_tie: {value: L2x2x1/4, choice: "Olsen's bottom tie braces (p.174), as frame.corner"}
+  floor_perimeter:
+    value: L4x4x1/4
+    choice: "Olsen's floor perimeter bracing (p.174), as frame.corner"
+  skewback_brace:
+    value: L2x2x1/4
+    choice: "Olsen's skewback brace (p.174), as frame.corner"
+  stand:
+    value: 10.5 in
+    choice: "The floor's underside above the ground. Not printed. The least that leaves room
+      for an 8 in burner, its tip 1 in below the port, and the manifold under it (10¼ in). The
+      maker's 6½ ft over all leaves no more: with this front the frame's top comes 5 in over
+      it."
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware:
+    value: 840 lb
+    choice: "No setting is weighed. 160 kg per cubic metre of chamber, a kiln maker's test
+      load, as the Kähler model (kiln-settings.md §2)."
+  shelves:
+    value: 792 lb
+    choice: "Six layers of the maker's six 12 x 24 in shelves, at Olsen's 22 lb for a 1 in
+      silicon carbide shelf (pp.33-35). Posts are left out."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "No specific heat is held for ware or shelves. VDI's fireclay curve, which the
+      library holds under this brick, stands for both."
+site:
+  ambient: {value: 70 degF, choice: "a room temperature to start from"}
+rating:
+  cone: {value: "10", source: kits-page}  # "fires evenly to cone 10 oxidation or reduction"
+  temperature: {value: 2345 degF, choice: "Orton's cone 10 at 60 °C an hour"}
+printed:
+  exit_flue_area: {value: 90 in**2, source: olsen-174}
+  # The kit as sold: "External 6' x 5' x 6½'", the first figure the depth
+  outside_width: {value: 60 in, source: kits-page}
+  outside_depth: {value: 72 in, source: kits-page}
+  outside_height: {value: 78 in, source: kits-page}
+  # Six 12 x 24 in shelves, "three shelves abreast and two shelves deep"; about 50 cu ft
+  setting_width: {value: 36 in, source: kits-page}
+  stacking: {value: 50 ft**3, source: kits-page}
+  # Under "Gas requirements": 1,050,000 BTU, with no "per hour"
+  gas_input: {value: 1050000 Btu/hr, source: kits-page}
+  # Shipping weights: the insulation bricks, given as approximate; the frame, burners and the rest
+  brick_weight: {value: 4000 lb, source: kits-page}
+  steel_weight: {value: 1250 lb, source: kits-page}
+  # Table 1-12's own figures for a wall of K-26 over K-23: no ambient and no method is printed
+  wall_hot_face: {value: 2350 degF, source: table-1-12}
+  wall_cold_face: {value: 227 degF, source: table-1-12}
+  wall_loss: {value: 360.19 Btu/hr/ft**2, source: table-1-12}
+  wall_storage: {value: 8674.6 Btu/ft**2, source: table-1-12}

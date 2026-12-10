@@ -110,7 +110,9 @@ kiln-frame deflection limit was found.**
   kiln, a hot day gives the least draft. No source names a summer design temperature for
   kilns: **NOT FOUND**. The engine should let the user enter their own hottest-day figure.
 - Mean stack temperature against kiln temperature, for brick kiln chimneys: **NOT FOUND**
-  (Olsen lookup below).
+  (Olsen lookup below). Since 2026-12-06 the resolved kilns work it out: the gas cools on the
+  chimney's own walls on the way up (`chimney-heat.md`). No measured value has been found to
+  check that against.
 
 ## 5. Venturi burner rating against gas pressure
 

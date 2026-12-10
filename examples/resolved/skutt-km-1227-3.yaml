@@ -1,0 +1,104 @@
+# Skutt's KM-1227-3, a twelve-sided electric top-loader, as a resolved model: complete and
+# buildable. Each value is either from a source (`source:`) or a labelled choice (`choice:`) made
+# where no source gives it. The `printed` block is what the maker prints of the finished kiln; it
+# is never an input, only what the model is checked against.
+schema: 3
+kind: round-electric
+name: Skutt KM-1227-3
+sources:
+  skutt-sheet: "Skutt's specification sheet for the KM-1227, a PDF the owner saved on 2026-10-30
+    (docs/research/electric-kiln-survey.md, Verified)"
+  skutt-manual: "Skutt KilnMaster manual, p.46, the table 'KilnMaster Kilns and Wall Mount
+    Controllers' (scratch/research/electric/skutt-km/km2.pdf)"
+  owner-log: "the owner's log of the kiln, 2026-10-30 (docs/research/electric-kiln-survey.md)"
+  parts-finder: "Skutt's part finder, read as a search extract only
+    (docs/research/electric-kiln-survey.md, Snippet)"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  skutt-catalog: "Skutt's Ceramic Kiln and Wheel Catalog, 2023: p.3 'Skutt kilns have elements every
+    2.25 in'; p.11 the 1227-3's table and photograph (six peep plugs); p.24 the furniture kits
+    (a PDF the owner supplied, 2026-12-02)"
+  paragon-costs: "Paragon Industries, 'Kiln Firing Costs' (2009): tests on kilns of about 10 cubic
+    feet with about 100 pounds of ware (docs/research/kiln-settings.md §2)"
+chamber:
+  sides: {value: 12, source: owner-log}
+  brick_face: {value: 9 in, source: owner-log}
+  wall: {value: 3 in, source: owner-log}
+  course: {value: 4.5 in, source: owner-log}
+  depth: {value: 27 in, source: skutt-sheet}
+  material:
+    value: ifb-k23
+    choice: "Skutt's brick grade isn't published. K-23 is what L&L states for its own 3 in walls
+      (electric-kiln-survey.md), and its 2300 °F limit is the kiln's rating."
+floor:
+  thickness:
+    value: 3 in
+    choice: "No Skutt sheet gives the slab. Paragon's kiln of this class has 3 in firebrick in its
+      walls, bottom and lid (a dealer's figure, electric-kiln-survey.md)."
+  material: {value: ifb-k23, choice: "as the walls"}
+lid:
+  thickness: {value: 3 in, choice: "as the floor slab"}
+  material: {value: ifb-k23, choice: "as the walls"}
+peepholes:
+  # The part finder lists 6 peep bricks for this kiln: one a course.
+  count: {value: 6, source: parts-finder}
+  diameter: {value: 1 in, choice: "not published; a common peephole size"}
+  height_in_course:
+    value: 2.25 in
+    choice: "not published; mid-course, between the two element grooves, as the catalog's
+      photograph shows the plugs (p.11)"
+grooves:
+  # Elements every 2.25 in up a wall of 4.5 in courses: two rounds of groove in each brick
+  # (the catalog, and the owner, 2026-12-02).
+  per_course: {value: 2, source: skutt-catalog}
+stand:
+  height: {value: 8 in, choice: "the sheet prints 'D 8' without saying what D is; taken as the stand"}
+shell:
+  wall_emissivity:
+    value: 0.6
+    choice: "The jacket is stainless sheet, for which no sourced figure is held. CIBSE's rolled
+      steel sheet is used."
+  brick_emissivity: {value: 0.93, source: cibse}
+elements:
+  power: {value: 11520 W, source: skutt-manual}
+  voltage: {value: 240 V, source: skutt-manual}
+  phase: {value: 1, source: skutt-manual}
+  count:
+    value: 6
+    choice: "Skutt gives no count for this kiln. One element a course is taken, lying in both of
+      its course's grooves; the part finder's terminal bricks (5 read, 6 courses) point the same
+      way."
+  in_series:
+    value: 2
+    choice: "The wiring isn't published. Pairs in series halve each element's voltage, which
+      lets the wire be heavy, as the catalog says Skutt's is (p.3)."
+  alloy:
+    value: kanthal-a1
+    choice: "Skutt's alloy isn't published. A-1 is the alloy Krueger's surface-load figure for
+      kilns of this rating is given for (electric-and-thermal.md §1.6)."
+  wire_gauge:
+    value: 11
+    choice: "Not published. AWG 11 puts the surface load inside Olsen's normal 5 to 9 W/in² and
+      the coil's pitch inside Kanthal's 2 to 4 wire diameters over two rounds of groove."
+  coil_ratio: {value: 6, choice: "within Kanthal's 5 to 6 for spirals in grooves"}
+load:
+  ware: {value: 100 lb, source: paragon-costs}
+  shelves:
+    value: 155 lb
+    choice: "Four layers, as Skutt's furniture kit for the 1227 gives (eight half shelves, the
+      catalog p.24), of 26 in round shelves at Olsen's 21 lb for a 12 x 24 in cordierite
+      shelf (pp.33-35): 4 x 531 / 288 x 21 lb. Posts are left out."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "No specific heat is held for ware or cordierite. VDI's fireclay curve, which the
+      library holds under this brick, stands for both."
+site:
+  ambient: {value: 70 degF, choice: "a room temperature to start from"}
+rating:
+  cone: {value: "8", source: skutt-sheet}
+  temperature: {value: 2300 degF, source: skutt-sheet}
+printed:
+  opening_width: {value: 28 in, source: skutt-sheet}
+  volume: {value: 9.9 ft**3, source: skutt-sheet}
+  wall_bricks: {value: 71, source: parts-finder}
+  current: {value: 48 A, source: skutt-manual}
+  breaker: {value: 60 A, source: skutt-manual}
