@@ -40,7 +40,7 @@ import { V2ReportView } from "../components/V2ReportView";
 import { V2ScheduleView } from "../components/V2ScheduleView";
 import { YamlEditor } from "../components/YamlEditor";
 import { buildSharePath, parseShareFromSearch } from "../share";
-import { useUnits } from "../units";
+import { coneLabel, leftOpenText, useUnits } from "../units";
 import { appendSnippet, setDesignName } from "../yamlQuickEdit";
 
 type DesignOutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
@@ -94,11 +94,12 @@ function LiveCheckBanner({
   if (!result) return null;
   return (
     <div className="live-check-banner" aria-live="polite">
-      <strong>Valid schema 2</strong> · {result.chambers.length}{" "}
+      <strong>Valid design</strong> · {result.chambers.length}{" "}
       {result.chambers.length === 1 ? "chamber" : "chambers"} · {result.roofs.length}{" "}
       {result.roofs.length === 1 ? "roof" : "roofs"} · {result.fuels.length}{" "}
       {result.fuels.length === 1 ? "fuel" : "fuels"}
-      {result.target_cone ? ` · ${result.target_cone}` : ""} · {result.missing.length} missing
+      {result.target_cone ? ` · ${coneLabel(result.target_cone)}` : ""} ·{" "}
+      {leftOpenText(result.missing.length)}
     </div>
   );
 }
@@ -116,13 +117,18 @@ function V2FiringSection({ buildKey }: { buildKey: string }) {
     return (
       <section className="v2-firing-panel">
         <h3>Transient firing</h3>
+        <p className="guide-note">
+          A simulated firing needs the firing time and the kiln&apos;s power: an electric kiln&apos;s
+          element power, or the rating of a fuel kiln&apos;s burners. Give them on the Visual Form
+          (Firing time, Element power, Burner rating), save, and then simulate.
+        </p>
         {s?.error && <p className="error">The simulation failed: {s.error}</p>}
         <button
           type="button"
           disabled={startSim.isPending}
           onClick={() => startSim.mutate(buildKey)}
         >
-          {s ? "Simulate again" : "Simulate firing (Engine v2)"}
+          {s ? "Simulate again" : "Simulate firing"}
         </button>
       </section>
     );
@@ -133,7 +139,7 @@ function V2FiringSection({ buildKey }: { buildKey: string }) {
       <p className="muted" aria-live="polite">
         {s.status === "queued"
           ? "Simulation waiting for worker…"
-          : "Simulating Engine v2 transient firing…"}
+          : "Simulating the firing…"}
       </p>
     );
   }
@@ -562,21 +568,21 @@ function V2DesignView({ design }: { design: Design }) {
                 <p className="muted" aria-live="polite">
                   {build.data.status === "queued"
                     ? "Waiting for the worker…"
-                    : "Analyzing with Engine v2…"}
+                    : "Analyzing…"}
                 </p>
               )}
               {build.data?.status === "done" && (
                 <>
                   {hasV2Report(build.data) ? (
                     v2Report.isPending ? (
-                      <p className="muted">Loading Engine v2 report…</p>
+                      <p className="muted">Loading the report…</p>
                     ) : v2Report.isError ? (
                       <p className="error">{v2Report.error.message}</p>
                     ) : (
                       <V2ReportView report={v2Report.data} />
                     )
                   ) : (
-                    <p className="muted">This build has no Engine v2 report.</p>
+                    <p className="muted">This build has no report.</p>
                   )}
                   <V2FiringSection buildKey={buildKey} />
                 </>

@@ -249,7 +249,10 @@ describe("DesignList workbench", () => {
     cleanup();
     server.routes.set("GET /api/designs", () => json([]));
     await app("/designs");
-    expect(await screen.findByText("No designs yet. Start one from a design file (YAML).")).toBeTruthy();
+    expect(await screen.findByText(/^No designs yet\./)).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Start one with the builder" }).getAttribute("href"),
+    ).toBe("/designs/new");
 
     cleanup();
     server.routes.set("GET /api/designs", () =>
@@ -356,7 +359,10 @@ describe("NewDesign workbench", () => {
 
     await app("/designs/new");
 
-    // Default tab is Templates: template-wood-fast-fire is immediately visible
+    // The page opens on the builder, with a line saying why; the starters are one tab over
+    expect(screen.getByText(/^The quickest way to a full result/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
+    expect(screen.getByText(/^Starters to change into your own kiln/)).toBeTruthy();
     const woodCard = await screen.findByRole("button", {
       name: /Wood fast-fire downdraft \(template\)/,
     });
@@ -389,9 +395,9 @@ describe("NewDesign workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: /Wood fast-fire downdraft/ }));
 
     await waitFor(() => expect(yaml().state.doc.toString()).toBe(woodYaml));
-    expect(await screen.findByText(/Valid schema 2/)).toBeTruthy();
+    expect(await screen.findByText(/Valid design/)).toBeTruthy();
     expect(document.querySelector(".live-check-banner")?.textContent).toContain(
-      "1 chamber · 1 roof · 1 fuel · cone 10 · 0 missing",
+      "1 chamber · 1 roof · 1 fuel · cone 10 · nothing left open",
     );
     expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
 
@@ -416,6 +422,7 @@ describe("NewDesign workbench", () => {
     server.routes.set("GET /api/v2/catalog", () => json({ detail: "Catalog down" }, 500));
     server.routes.set("GET /api/library", () => json({ detail: "Library down" }, 500));
     await app("/designs/new");
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
     expect(await screen.findByText("Catalog down")).toBeTruthy();
 
     // Upload empty file list (no-op) then upload valid file with 422 live check + geometry error + library error
@@ -487,7 +494,7 @@ describe("NewDesign workbench", () => {
     );
     await waitFor(() =>
       expect(document.querySelector(".live-check-banner")?.textContent).toContain(
-        "2 chambers · 2 roofs · 2 fuels · 1 missing",
+        "2 chambers · 2 roofs · 2 fuels · 1 value left open",
       ),
     );
 
@@ -502,6 +509,7 @@ describe("NewDesign workbench", () => {
       json({ detail: "Starter not found" }, 404),
     );
     await app("/designs/new");
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
     fireEvent.click(await screen.findByRole("button", { name: /Wood fast-fire downdraft/ }));
     expect((await screen.findByRole("alert")).textContent).toBe("Starter not found");
   });
@@ -585,9 +593,14 @@ describe("NewDesign workbench", () => {
     );
 
     await app("/designs/new");
-    expect(screen.getByRole("tab", { name: "Templates" }).getAttribute("aria-selected")).toBe("true");
+    // The builder is where a visitor lands, and stays one click away from the other tabs
+    const scratchTab = screen.getByRole("tab", { name: "Build from scratch" });
+    expect(scratchTab.getAttribute("aria-selected")).toBe("true");
+    expect(document.querySelector(".wizard")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
+    expect(document.querySelector(".wizard")).toBeNull();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Build from scratch" }));
+    fireEvent.click(scratchTab);
     expect(document.querySelector(".wizard")).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Design name"), { target: { value: "Wizard Kiln" } });
@@ -661,7 +674,7 @@ describe("DesignPage workbench", () => {
     expect(screen.getByText("Version 2 · unsaved changes")).toBeTruthy();
     await waitFor(() =>
       expect(document.querySelector(".live-check-banner")?.textContent).toContain(
-        "1 chamber · 1 roof · 1 fuel · cone 6 · 0 missing",
+        "1 chamber · 1 roof · 1 fuel · cone 6 · nothing left open",
       ),
     );
 
@@ -746,7 +759,7 @@ describe("DesignPage workbench", () => {
     expect(await screen.findByText(/2D drawing unavailable: Geometry error/)).toBeTruthy();
     expect(await screen.findByText(/The build failed: Build exploded/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Build again" }));
-    expect(await screen.findByText("Analyzing with Engine v2…")).toBeTruthy();
+    expect(await screen.findByText("Analyzing…")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Library" }));
     expect(await screen.findByText("Library unreachable")).toBeTruthy();
@@ -805,7 +818,7 @@ describe("DesignPage workbench", () => {
     );
     await waitFor(() =>
       expect(document.querySelector(".live-check-banner")?.textContent).toContain(
-        "2 chambers · 2 roofs · 2 fuels · 0 missing",
+        "2 chambers · 2 roofs · 2 fuels · nothing left open",
       ),
     );
 
@@ -847,10 +860,10 @@ describe("DesignPage workbench", () => {
       }),
     );
     await app("/designs/d1");
-    expect(await screen.findByText("This build has no Engine v2 report.")).toBeTruthy();
+    expect(await screen.findByText("This build has no report.")).toBeTruthy();
     expect(await screen.findByText(/The simulation failed: Sim failed/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Simulate again" }));
-    expect(await screen.findByText("Simulating Engine v2 transient firing…")).toBeTruthy();
+    expect(await screen.findByText("Simulating the firing…")).toBeTruthy();
 
     cleanup();
     server.routes.set("GET /api/builds/b2", () => json(build("b2", { files: ["v2-report.json"] })));
@@ -935,7 +948,7 @@ describe("DesignPage workbench", () => {
       ]),
     );
     await app("/designs/d1");
-    expect(await screen.findByRole("heading", { name: "Engine v2 transient firing" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Simulated firing" })).toBeTruthy();
   }, 15_000);
 
   it("switches to BOM & Build Plan and Engineering Checks tabs with loading, error, empty, and success states", async () => {

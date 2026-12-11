@@ -6,6 +6,7 @@ import {
   ApiError,
   checkV2Design,
   fetchV2CatalogItem,
+  useAuthSession,
   useCreateDesign,
   useLibrary,
   useStartBuild,
@@ -19,18 +20,57 @@ import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert, where } from "../components/Problems";
 import { QuickEditBar } from "../components/QuickEditBar";
 import { YamlEditor } from "../components/YamlEditor";
+import { coneLabel, leftOpenText } from "../units";
 import { appendSnippet } from "../yamlQuickEdit";
 
 type CategoryTab = "template" | "reference" | "user" | "all" | "scratch";
 type EditorMode = "yaml" | "form";
 
+// The builder comes first and is where a visitor lands: it gives the fullest result, and a
+// transcribed kiln can leave hundreds of values open.
 const CATEGORIES: [CategoryTab, string][] = [
-  ["template", "Templates"],
-  ["reference", "Reference kilns"],
-  ["user", "User examples"],
-  ["all", "All"],
   ["scratch", "Build from scratch"],
+  ["template", "Templates"],
+  ["user", "User examples"],
+  ["reference", "Reference kilns"],
+  ["all", "All"],
 ];
+
+const CATEGORY_NOTES: Record<CategoryTab, string> = {
+  scratch:
+    "The quickest way to a full result: pick a shape, set the size and the walls, and choose the fuel. Everything can be changed afterwards.",
+  template:
+    "Starters to change into your own kiln. The first six give drawings and a bill of materials as they stand; the others follow published kilns and leave more open, and each report lists what is missing.",
+  user: "Worked examples: whole designs with few values left open.",
+  reference:
+    "Kilns transcribed from published plans and books, to study. Most leave many values open, because their sources do, and each report lists them.",
+  all: "Every starter, example and published kiln.",
+};
+
+// The templates that draw, count their bricks and price them as they stand (looked at one by
+// one on 2026-12-10). They lead the Templates tab; the rest follow in the catalog's order.
+const FIRST_STARTERS = [
+  "template-catenary-gas",
+  "template-dome-castable",
+  "template-gas-crossdraft",
+  "template-electric-front-loader",
+  "template-hybrid-crossdraft",
+  "template-wood-fast-fire",
+];
+
+function starterRank(item: V2CatalogEntry): number {
+  const at = FIRST_STARTERS.indexOf(item.id);
+  return at === -1 ? FIRST_STARTERS.length : at;
+}
+
+/** A card's second line: what heats the kiln, how hot it fires, how many chambers. */
+function cardDetail(item: V2CatalogEntry, showCategory: boolean): string {
+  const parts: string[] = showCategory ? [item.category] : [];
+  if (item.fuels.length > 0) parts.push(item.fuels.join(", "));
+  if (item.target_cone) parts.push(coneLabel(item.target_cone));
+  parts.push(`${item.chamber_count} ${item.chamber_count === 1 ? "chamber" : "chambers"}`);
+  return parts.join(" · ");
+}
 
 function LiveCheckBanner({
   checking,
@@ -71,11 +111,12 @@ function LiveCheckBanner({
   if (!result) return null;
   return (
     <div className="live-check-banner" aria-live="polite">
-      <strong>Valid schema 2</strong> · {result.chambers.length}{" "}
+      <strong>Valid design</strong> · {result.chambers.length}{" "}
       {result.chambers.length === 1 ? "chamber" : "chambers"} · {result.roofs.length}{" "}
       {result.roofs.length === 1 ? "roof" : "roofs"} · {result.fuels.length}{" "}
       {result.fuels.length === 1 ? "fuel" : "fuels"}
-      {result.target_cone ? ` · ${result.target_cone}` : ""} · {result.missing.length} missing
+      {result.target_cone ? ` · ${coneLabel(result.target_cone)}` : ""} ·{" "}
+      {leftOpenText(result.missing.length)}
     </div>
   );
 }
@@ -88,7 +129,10 @@ export function NewDesign() {
   const build = useStartBuild();
   const navigate = useNavigate();
 
-  const [category, setCategory] = useState<CategoryTab>("template");
+  const session = useAuthSession();
+  const savingNeedsAccount = (session.data?.auth_required ?? false) && !session.data?.user;
+
+  const [category, setCategory] = useState<CategoryTab>("scratch");
   const [editorMode, setEditorMode] = useState<EditorMode>("yaml");
   const [query, setQuery] = useState("");
   const [fuelFilter, setFuelFilter] = useState("");
@@ -114,7 +158,11 @@ export function NewDesign() {
 
   const filteredCatalog = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (catalog.data ?? []).filter((item) => {
+    const listed =
+      category === "template"
+        ? [...(catalog.data ?? [])].sort((a, b) => starterRank(a) - starterRank(b))
+        : (catalog.data ?? []);
+    return listed.filter((item) => {
       if (category !== "all" && item.category !== category) return false;
       if (fuelFilter && !item.fuels.includes(fuelFilter)) return false;
       if (!q) return true;
@@ -193,7 +241,7 @@ export function NewDesign() {
         </label>
       </header>
       <fieldset className="kiln-types">
-        <legend>Start from a starter or reference kiln</legend>
+        <legend>Start a design</legend>
         <div className="tabs" role="tablist" aria-label="Catalog categories">
           {CATEGORIES.map(([key, label]) => (
             <button
@@ -208,6 +256,7 @@ export function NewDesign() {
             </button>
           ))}
         </div>
+        <p className="guide-note">{CATEGORY_NOTES[category]}</p>
         {category === "scratch" ? (
           <KilnWizard
             onComplete={(generatedSource) => {
@@ -258,13 +307,7 @@ export function NewDesign() {
                 >
                   <strong>{item.name}</strong>
                   <span>
-                    {loadingItem === item.id
-                      ? "Loading…"
-                      : `${item.category} · ${item.chamber_count} ${
-                          item.chamber_count === 1 ? "chamber" : "chambers"
-                        }${item.fuels.length > 0 ? ` · ${item.fuels.join(", ")}` : ""}${
-                          item.target_cone ? ` · ${item.target_cone}` : ""
-                        }`}
+                    {loadingItem === item.id ? "Loading…" : cardDetail(item, category === "all")}
                   </span>
                 </button>
               ))}
@@ -276,7 +319,11 @@ export function NewDesign() {
       {source !== null && (
         <section>
           <div className="toolbar">
-            <span className="muted">Design YAML (schema: 2)</span>
+            <span className="muted">
+              {savingNeedsAccount
+                ? "Your design. Saving needs an account; the rest of this page works without one."
+                : "Your design"}
+            </span>
             <div className="tabs compact" role="tablist" aria-label="Editor mode">
               <button
                 type="button"

@@ -85,7 +85,10 @@ export function DesignList() {
           <p className="error">{designs.error.message}</p>
         ))}
       {designs.data?.length === 0 && (
-        <p className="muted">No designs yet. Start one from a design file (YAML).</p>
+        <p className="muted">
+          No designs yet. <Link to="/designs/new">Start one with the builder</Link>, from a
+          template, or from a design file of your own.
+        </p>
       )}
       {allDesigns.length > 0 && filtered.length === 0 && (
         <p className="muted">No designs match “{query.trim()}”.</p>

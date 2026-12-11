@@ -131,6 +131,7 @@ test("a design started from a design2 template card, edited in YAML, saved and b
   cleanup,
 }) => {
   await page.goto("/designs/new");
+  await page.getByRole("tab", { name: "Templates" }).click();
   const card = page.getByRole("button", { name: /Wood fast-fire downdraft \(template\)/ });
   await expect(card).toBeVisible();
   await card.click();
@@ -210,7 +211,7 @@ test("/v2 redirects to /reference, browses catalog with 2D blueprint SVG, checks
   await expect(page.getByRole("heading", { name: "Check summary" })).toBeVisible();
   await expect(rowValue(page, ".v2-check-summary", "ID")).toHaveText("fast-fire");
 
-  await page.getByRole("button", { name: "Analyze with Engine v2" }).click();
+  await page.getByRole("button", { name: "Analyze" }).click();
   await expect(page.locator(".v2-report")).toBeVisible();
   await expect(rowValue(page, ".v2-report", "Cold state")).toHaveText("stands");
 
@@ -323,9 +324,11 @@ test("build from scratch wizard and Visual Form editor work on /designs/new", as
 }) => {
   const name = `Wizard E2E ${Date.now()}`;
   await page.goto("/designs/new");
-  await expect(page.getByRole("tab", { name: "Templates" })).toHaveAttribute("aria-selected", "true");
-
-  await page.getByRole("tab", { name: "Build from scratch" }).click();
+  // The page opens on the builder: it is the path that gives the fullest result
+  await expect(page.getByRole("tab", { name: "Build from scratch" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await expect(page.locator(".wizard")).toBeVisible();
   await expect(page.locator(".wizard-presets button")).toHaveCount(6);
 

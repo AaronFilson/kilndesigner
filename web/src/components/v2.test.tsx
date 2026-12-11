@@ -196,9 +196,9 @@ describe("V2ReportView", () => {
     expect(rowValue("Wall stress")).toBe("10–20 Pa (nominal 15 Pa)");
 
     expect(rowValue("Status")).toBe("partial / unmodelled");
-    expect(rowValue("Volume")).toBe("0.5663 m**3");
+    expect(rowValue("Volume")).toBe("0.5663 m³");
     expect(rowValue("Rated fuel flow")).toBe("5.000e-4 kg/s");
-    expect(rowValue("Target temperature")).toBe("1573.15 K");
+    expect(rowValue("Target temperature")).toBe("1300 °C");
     expect(rowValue("Draft elements")).toBe("4");
     expect(rowValue("Infinite check")).toBe("Infinity");
     expect(rowValue("Setting mass")).toBe("40.2–80.4 kg (nominal 60.3 kg)");
@@ -213,6 +213,12 @@ describe("V2ReportView", () => {
     expect(missingList.textContent).toContain("statics.mortar");
     expect(missingList.textContent).toContain("heat.draft.flue_height");
     expect(missingList.textContent).toContain("roof.crown");
+    // Said plainly: how many are open and what to do, and the engine's own name for a design
+    // is not shown to a potter
+    expect(screen.getByText(/3 values are left open in this design/)).toBeTruthy();
+    expect(missingList.textContent).toContain("heat.draft.flue_height — not given in the design");
+    expect(missingList.textContent).not.toContain("KilnSpec");
+    expect(container.querySelector(".v2-missing-details")).toBeNull();
 
     // Collapsible provenance steps
     const staticsSummary = screen.getByText("Statics provenance (1 step)");
@@ -241,7 +247,7 @@ describe("V2ReportView", () => {
     };
     const { rerender } = render(<V2ReportView report={minimal} />);
     expect(screen.getAllByText("Not modelled.")).toHaveLength(2);
-    expect(screen.getByText("None.")).toBeTruthy();
+    expect(screen.getByText(/^None: the design gives everything/)).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Provenance" })).toBeNull();
 
     rerender(
@@ -295,6 +301,48 @@ describe("V2ReportView", () => {
     expect(rowValue("Status")).toBe("incomplete");
     expect(rowValue("Summary")).toBe("stopped");
     expect(rowValue("Load")).toBe("1–2 (nominal 1.5)");
+  });
+
+  it("says one open value in the singular, and folds a long list after the first six", () => {
+    const base: V2Report = {
+      id: "open-kiln",
+      name: "Open kiln",
+      mode: "reference",
+      statics: null,
+      heat: null,
+      // A wall and its first layer carry one reason between them: it is listed once
+      missing: [
+        { path: "chamber.walls.back", reason: "chamber.walls.back.layers[0].thickness is not given" },
+        {
+          path: "chamber.walls.back.layers[0].thickness",
+          reason: "chamber.walls.back.layers[0].thickness is not given",
+        },
+      ],
+      units: {},
+      steps: [],
+    };
+    const { container, rerender } = render(<V2ReportView report={base} />);
+    expect(screen.getByText(/^One value is left open in this design/)).toBeTruthy();
+    // A reason that starts with the value's own path is not given the path a second time
+    expect(container.querySelectorAll(".v2-missing li")).toHaveLength(1);
+    const only = container.querySelector(".v2-missing li")!;
+    expect(only.textContent).toBe("chamber.walls.back.layers[0].thickness is not given");
+    expect(only.querySelector("code")).toBeNull();
+
+    const many = Array.from({ length: 9 }, (_, i) => ({
+      path: `wall.layers[${i}].thickness`,
+      reason: "the book gives no thickness",
+    }));
+    rerender(<V2ReportView report={{ ...base, missing: many }} />);
+    expect(screen.getByText(/^9 values are left open in this design/)).toBeTruthy();
+    const lists = container.querySelectorAll(".v2-missing");
+    expect(lists).toHaveLength(2);
+    expect(lists[0]!.querySelectorAll("li")).toHaveLength(6);
+    const folded = container.querySelector<HTMLDetailsElement>(".v2-missing-details")!;
+    expect(folded.open).toBe(false);
+    expect(folded.querySelector("summary")!.textContent).toBe("Show the other 3");
+    expect(folded.querySelectorAll("li")).toHaveLength(3);
+    expect(folded.textContent).toContain("wall.layers[8].thickness — the book gives no thickness");
   });
 });
 
@@ -417,7 +465,7 @@ describe("Schema-2 DesignPage and V2FiringChart", () => {
 
     await app("/designs/des-2");
     expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeTruthy();
-    expect(await screen.findByRole("heading", { name: "Engine v2 transient firing" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Simulated firing" })).toBeTruthy();
     expect(rowValue("Status", document.querySelector<HTMLElement>(".v2-firing-report")!)).toBe("complete");
     expect(rowValue("Duration")).toContain("1 h 00 min");
     expect(rowValue("Peak gas")).toContain("1200 °C");
@@ -461,7 +509,7 @@ describe("Schema-2 DesignPage and V2FiringChart", () => {
     await app("/designs/des-2");
     expect(await screen.findByText(/The build failed: Bad geometry/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Build again" }));
-    expect(await screen.findByText("Analyzing with Engine v2…")).toBeTruthy();
+    expect(await screen.findByText("Analyzing…")).toBeTruthy();
 
     // Save 422 error renders Problems
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -479,10 +527,10 @@ describe("Schema-2 DesignPage and V2FiringChart", () => {
       json({ key: "bk2", status: "running", summary: null, error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
     );
     await app("/designs/des-2");
-    expect(await screen.findByText("This build has no Engine v2 report.")).toBeTruthy();
+    expect(await screen.findByText("This build has no report.")).toBeTruthy();
     expect(await screen.findByText(/The simulation failed: Unmodelled firing/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Simulate again" }));
-    expect(await screen.findByText("Simulating Engine v2 transient firing…")).toBeTruthy();
+    expect(await screen.findByText("Simulating the firing…")).toBeTruthy();
 
     // Queued simulation + unbuilt state
     cleanup();
@@ -498,7 +546,7 @@ describe("Schema-2 DesignPage and V2FiringChart", () => {
     server.routes.set("GET /api/simulations/bk2", () => new Response(null, { status: 404 }));
     await app("/designs/des-2");
     expect(await screen.findByText("missing report")).toBeTruthy();
-    expect(await screen.findByRole("button", { name: "Simulate firing (Engine v2)" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Simulate firing" })).toBeTruthy();
 
     // Simulation result/series errors and queued state
     cleanup();
@@ -782,7 +830,7 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
 
     fireEvent.change(unitsSelect, { target: { value: "metric" } });
     expect(localStorage.getItem("kilndesigner.units")).toBe("metric");
-    expect(rowValue("Target temperature")).toBe("1573.15 K");
+    expect(rowValue("Target temperature")).toBe("1300 °C");
     cleanup();
 
     localStorage.setItem("kilndesigner.units", "imperial");

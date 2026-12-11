@@ -69,6 +69,52 @@ function collectMissing(report: V2Report): V2MissingField[] {
   return out;
 }
 
+/** How many open values are listed before the rest fold away: a starter leaves a few, a kiln
+ * transcribed from a book can leave hundreds. */
+const MISSING_SHOWN = 6;
+
+/** An open value as it is listed: its place in the design, when the reason does not say it. */
+interface OpenValue {
+  path: string | null;
+  reason: string;
+}
+
+/**
+ * The open values as sentences, each once. The engine's reason often starts by repeating the
+ * path, and two paths (a wall, and that wall's first layer) can carry the same reason.
+ */
+function openValues(items: V2MissingField[]): OpenValue[] {
+  const seen = new Set<string>();
+  const out: OpenValue[] = [];
+  for (const item of items) {
+    const reason = item.reason === "missing from KilnSpec" ? "not given in the design" : item.reason;
+    const path = reason.startsWith(item.path) ? null : item.path;
+    const key = `${path ?? ""}\0${reason}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push({ path, reason });
+    }
+  }
+  return out;
+}
+
+function MissingList({ items }: { items: OpenValue[] }) {
+  return (
+    <ul className="v2-missing">
+      {items.map(({ path, reason }, i) => (
+        <li key={i}>
+          {path && (
+            <>
+              <code>{path}</code> —{" "}
+            </>
+          )}
+          {reason}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Rows({ rows }: { rows: [string, string][] }) {
   return (
     <dl className="rows">
@@ -152,7 +198,7 @@ function StepsDetails({ steps, summary }: { steps: V2Step[]; summary: string }) 
 export function V2ReportView({ report }: { report: V2Report }) {
   const { units } = useUnits();
   const { statics, heat } = report;
-  const missing = collectMissing(report);
+  const missing = openValues(collectMissing(report));
 
   const staticsRows: [string, string][] = statics
     ? [
@@ -246,15 +292,23 @@ export function V2ReportView({ report }: { report: V2Report }) {
       <section>
         <h3>Missing or unmodelled inputs</h3>
         {missing.length === 0 ? (
-          <p className="muted">None.</p>
+          <p className="muted">None: the design gives everything this analysis asks for.</p>
         ) : (
-          <ul className="v2-missing">
-            {missing.map((item, i) => (
-              <li key={`${item.path}-${i}`}>
-                <code>{item.path}</code> — {item.reason}
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="guide-note">
+              {missing.length === 1
+                ? "One value is left open in this design, so the part of the analysis that needs it is skipped."
+                : `${missing.length} values are left open in this design, so the parts of the analysis that need them are skipped.`}{" "}
+              Give them on the Visual Form or in the YAML and save, and those parts are worked out.
+            </p>
+            <MissingList items={missing.slice(0, MISSING_SHOWN)} />
+            {missing.length > MISSING_SHOWN && (
+              <details className="v2-missing-details">
+                <summary>Show the other {missing.length - MISSING_SHOWN}</summary>
+                <MissingList items={missing.slice(MISSING_SHOWN)} />
+              </details>
+            )}
+          </>
         )}
       </section>
 

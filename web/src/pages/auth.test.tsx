@@ -79,6 +79,13 @@ describe("Landing page, staging banner, and auth pages", () => {
     expect(within(main).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(
       "/signin",
     );
+    // A visitor can try the builder before making an account, and is told so
+    expect(within(main).getByRole("link", { name: "Try the builder" }).getAttribute("href")).toBe(
+      "/designs/new",
+    );
+    expect(main.textContent).toContain("without an account");
+    expect(main.textContent).toContain("does not replace a licensed electrician");
+    expect(main.textContent).not.toMatch(/Engine v2|schema|YAML/);
 
     cleanup();
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
@@ -236,5 +243,77 @@ describe("Landing page, staging banner, and auth pages", () => {
     expect(await screen.findByRole("link", { name: "Go to your designs" })).toBeTruthy();
     fireEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "Sign out" }));
     expect(await screen.findByRole("button", { name: "Sign in" })).toBeTruthy();
+  });
+
+  it("tells a signed-out visitor what needs an account on /compare and on saving a new design", async () => {
+    server.routes.set("GET /api/auth/session", () =>
+      json({ user: null, auth_required: true, site_label: null }),
+    );
+    server.routes.set("GET /api/designs", () => json({ detail: "sign in required" }, 401));
+    await app("/compare");
+    const callout = (await screen.findByText(/Compare sets two of your saved designs/)).closest(
+      ".auth-callout",
+    ) as HTMLElement;
+    expect(within(callout).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe(
+      "/signin?redirect=%2Fcompare",
+    );
+    expect(within(callout).getByRole("link", { name: "New design" })).toBeTruthy();
+    expect(screen.queryByText("Loading…")).toBeNull();
+
+    // Another refusal on /compare is still shown as it came
+    cleanup();
+    server.routes.set("GET /api/designs", () => json({ detail: "database asleep" }, 503));
+    await app("/compare");
+    expect(await screen.findByText("database asleep")).toBeTruthy();
+
+    // /designs/new works without an account up to the save, which says what to do and keeps
+    // the page (the links open in a new tab)
+    cleanup();
+    server.routes.set("POST /api/designs", () => json({ detail: "sign in required" }, 401));
+    await app("/designs/new");
+    const source = "schema: 2\nname: Tried kiln\nmode: user\n";
+    fireEvent.change(screen.getByLabelText("Open a design file…"), {
+      target: { files: [new File([source], "kiln.yaml")] },
+    });
+    expect(await screen.findByText(/Saving needs an account/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save and build" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("This needs an account");
+    const signIn = within(alert).getByRole("link", { name: "Sign in" });
+    expect(signIn.getAttribute("href")).toBe("/signin");
+    expect(signIn.getAttribute("target")).toBe("_blank");
+    expect(within(alert).getByRole("link", { name: "Create account" }).getAttribute("href")).toBe(
+      "/signup",
+    );
+    expect(screen.getByRole("heading", { name: "New design" })).toBeTruthy();
+  });
+
+  it("shows a page of its own, with ways on, at an address that has none", async () => {
+    await app("/no-such-page");
+    expect(
+      await screen.findByRole("heading", { name: "There is no page at this address", level: 1 }),
+    ).toBeTruthy();
+    const main = screen.getByRole("main");
+    expect(within(main).getByRole("link", { name: "Start a design" }).getAttribute("href")).toBe(
+      "/designs/new",
+    );
+    expect(within(main).getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
+    // The top bar stays, so the visitor is still in the app
+    expect(screen.getByRole("link", { name: "Kilndesigner" })).toBeTruthy();
+  });
+
+  it("asks again only for failures that might pass, and knows a missing sign-in from a wrong password", async () => {
+    const { ApiError, needsSignIn, retryRead } = await import("../api");
+    expect(retryRead(0, new ApiError(401, "sign in required"))).toBe(false);
+    expect(retryRead(0, new ApiError(404, "Not Found"))).toBe(false);
+    expect(retryRead(0, new ApiError(422, "The design is not valid"))).toBe(false);
+    expect(retryRead(0, new ApiError(503, "Service Unavailable"))).toBe(true);
+    expect(retryRead(1, new TypeError("Failed to fetch"))).toBe(true);
+    expect(retryRead(2, new TypeError("Failed to fetch"))).toBe(false);
+
+    expect(needsSignIn(new ApiError(401, "sign in required"))).toBe(true);
+    expect(needsSignIn(new ApiError(401, "invalid email or password"))).toBe(false);
+    expect(needsSignIn(new ApiError(403, "sign in required"))).toBe(false);
+    expect(needsSignIn(new Error("sign in required"))).toBe(false);
   });
 });
