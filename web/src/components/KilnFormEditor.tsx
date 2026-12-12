@@ -158,7 +158,14 @@ export const LAYER_ROLES: readonly string[] = ["face", "ring", "load", "insulati
 
 const DEFAULT_WALL_LAYERS: V2BuilderWallLayer[] = [
   { material: "ifb-k23", thickness_m: 0.114, role: "face", library: "ifb-k23", mix: null },
-  { material: "kaowool-blanket", thickness_m: 0.05, role: "insulation", library: "kaowool-blanket", mix: null },
+  // The library's own id: a name it does not have draws and prices, then fails the firing
+  {
+    material: "kaowool-blanket-8pcf",
+    thickness_m: 0.05,
+    role: "insulation",
+    library: "kaowool-blanket-8pcf",
+    mix: null,
+  },
 ];
 
 const DEFAULT_CROWN_LAYERS: V2BuilderWallLayer[] = [

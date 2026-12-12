@@ -21,6 +21,7 @@ from kilndesigner.v2.heat.from_spec import (
     rated_fuel_from_spec,
     target_from_spec,
 )
+from kilndesigner.v2.heat.gas import ELECTRIC
 from kilndesigner.v2.heat.setting import load_from_spec
 from kilndesigner.v2.heat.zone import ZoneModel
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
@@ -174,7 +175,9 @@ def heat_report_from_spec(spec: KilnSpec, *, wood: Any = None) -> V2HeatReport:
         missing.append(MissingField(path="heat.fuel", reason=str(exc)))
         steps.append(Step(name="Heat fuel: not modelled", value=str(exc)))
     else:
-        kind = fuel.kind
+        # The elements' "fuel" is kind gas inside the heat model, because the chamber's gas is
+        # air; a reader of the report is told what heats the kiln
+        kind = "electric" if fuel is ELECTRIC else fuel.kind
         rated = rated_fuel_from_spec(spec, fuel)
         if rated is not None:
             numbers["rated_fuel_flow"] = rated

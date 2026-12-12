@@ -795,3 +795,14 @@ def test_heat_report_from_spec_unbounded_firing_time_partial() -> None:
     assert partial.numbers["target_temperature"] > 1400.0
     assert "firing_time" not in partial.numbers
     assert {m.path for m in partial.missing} == {"heat.firing_time", "heat.draft"}
+
+
+def test_heat_report_names_what_heats_the_kiln() -> None:
+    """An electric kiln's report says electric. Inside the heat model its elements are a "fuel"
+    of kind gas (the chamber's gas is air), which is not what a reader of the report is asking."""
+    electric = heat_report_from_spec(load_spec(DESIGN2_DIR / "template-electric-front-loader.yaml"))
+    assert electric.kind == "electric"
+    assert electric.to_dict()["kind"] == "electric"
+
+    burners = heat_report_from_spec(_synthetic_vaulted_spec(gas=True, firing_time_s=1200.0))
+    assert burners.kind == "gas"

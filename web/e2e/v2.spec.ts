@@ -51,14 +51,14 @@ test("loads a reference kiln, checks it, and analyzes it with Engine v2", async 
   await expect(rowValue(page, ".v2-check-summary", "Fuels")).toHaveText("wood");
   await expect(page.getByRole("alert")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Analyze with Engine v2" }).click();
+  await page.getByRole("button", { name: "Analyze" }).click();
   const report = page.locator(".v2-report");
   await expect(report).toBeVisible();
   await expect(report.getByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeVisible();
   await expect(rowValue(page, ".v2-report", "Cold state")).toHaveText("stands");
   await expect(rowValue(page, ".v2-report", "Hot state")).toHaveText("stands");
-  await expect(rowValue(page, ".v2-report", "Volume")).toContainText("m**3");
-  await expect(rowValue(page, ".v2-report", "Target temperature")).toContainText("K");
+  await expect(rowValue(page, ".v2-report", "Volume")).toContainText("m³");
+  await expect(rowValue(page, ".v2-report", "Target temperature")).toContainText("°C");
 
   // No-flags mode: no error or warning badges
   await expect(page.locator(".error")).toHaveCount(0);

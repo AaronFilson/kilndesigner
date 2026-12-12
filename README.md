@@ -8,6 +8,16 @@ limit-analysis statics, transient heat transfer and combustion, 2D SVG architect
 bills of materials and castable batch sheets, and printable build plans. Every number comes with
 its working and its source, so you can check it.
 
+**Try it online:** https://kilndesigner.glazecalcapp.com. No account is needed to try the builder
+and browse the reference kilns; an account keeps your designs. The first page can take half a
+minute to appear when the site has been idle.
+
+**Where it stands:** an early version. The builder (New design, "Build from scratch") gives the
+fullest result today: drawings, a brick count and bill of materials, and a check that the roof
+stands. Many of the template and reference kilns are transcribed from books and leave values
+open, and each report lists what is missing. Kilndesigner gives engineering guidance; see
+[Safety](#safety).
+
 **Status:** Engine v2 and `schema: 2` cutover complete. See [the plan](docs/planning/02-plan.md),
 the [market survey](docs/planning/01-market-survey.md), and the
 [decision records](docs/adr/README.md) (especially [ADR 0017](docs/adr/0017-engine-v2.md) and
@@ -43,7 +53,8 @@ docker compose up
 Then open http://localhost:8080. The first start builds the images, which takes a few minutes.
 It needs Docker Engine 25 or later.
 Designs are kept in Postgres and built files in the `data` volume, so both survive a restart.
-The app is reachable from this machine only, because there is no sign-in yet.
+Run this way the app is reachable from this machine only and asks for no sign-in. The hosted app
+has accounts (`KILNDESIGNER_AUTH_REQUIRED=true`; see [docs/CLOUD_RUN.md](docs/CLOUD_RUN.md)).
 
 To work on the app, run Postgres and Valkey in Docker and the rest on your machine:
 
@@ -112,10 +123,10 @@ Part of an open-source ceramics toolset built alongside [Updraft Pottery Studio]
 
 - **Studio & Pots:** [Updraft Pottery Studio](https://updraftpotterystudio.com) ([repo](https://github.com/AaronFilson/updraftwebsite)): live ceramics storefront in Tacoma, WA with static gallery pages and stock-aware Square checkout
 - **Glaze & Clay Chemistry:**
-  - [Glazecalc](https://glazecalcapp.com) ([repo](https://github.com/AaronFilson/glazecalc)): free web glaze chemistry calculator (UMF, limits, swaps, firing logs, 57 languages, MCP)
+  - [Glazecalc](https://glazecalcapp.com) ([repo](https://github.com/AaronFilson/glazecalc)): free web glaze chemistry calculator (UMF, limits, swaps, firing logs, 105 languages, MCP)
   - [`glazecalc-core`](https://github.com/AaronFilson/glazecalc-core): pure, stateless glaze and clay-body chemistry library powering Glazecalc and Glaze Vault
   - [`glazecalc-catalog`](https://github.com/AaronFilson/glazecalc-catalog): verified oxide, Orton/SK cone, limit formula, density, expansion, and material tables
   - [`glaze-vault`](https://github.com/AaronFilson/glaze-vault): encrypted offline desktop and mobile recipe vault built on Glazecalc's chemistry engine
-  - [Ceramic Material Assay](https://github.com/AaronFilson/detective-ceramic-ingredient-tailor): estimates oxide compositions and UMF for wild clays, rocks, and wood ash for Glazecalc and Glaze Vault
+  - [DCI Tailor](https://dci-tailor.glazecalcapp.com) ([repo](https://github.com/AaronFilson/detective-ceramic-ingredient-tailor)): field evaluation, OGC/WFS geology, EPA/USGS hazard screening, empirical studio testing, and lab-handoff guide for wild clays, rocks, and wood ash
 - **Kiln Engineering:** [`kilnscrub`](https://github.com/AaronFilson/kilnscrub): exhaust scrubber designer, CAD/BOM build-packet exporter, and controller for wood, gas, soda, and salt kilns
 - **Community Studio Ops:** [`studiomanager`](https://github.com/AaronFilson/studiomanager): operations platform for community pottery studios covering pieces, kiln queues, firing fees, ledger, and glaze books

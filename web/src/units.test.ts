@@ -3,11 +3,13 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  coneLabel,
   energyFromJ,
   formatBand,
   formatLengthM,
   formatNumber,
   formatValue,
+  leftOpenText,
   loadUnits,
   saveUnits,
   tempFromK,
@@ -95,7 +97,24 @@ describe("unit conversions and formatting", () => {
     expect(formatNumber(12.34567)).toBe("12.3457");
     expect(formatNumber(Number.POSITIVE_INFINITY)).toBe("Infinity");
 
-    expect(formatValue(1573.15, "K", "metric")).toBe("1573.15 K");
+    // Metric shows the engine's SI as a potter reads it: °C, and m² and m³ written properly
+    expect(formatValue(1573.15, "K", "metric")).toBe("1300 °C");
+    expect(formatValue(20, "degC", "metric")).toBe("20 °C");
+    expect(formatValue(2, "m^2", "metric")).toBe("2 m²");
+    expect(formatValue(2, "m**2", "metric")).toBe("2 m²");
+    expect(formatValue(2, "m^3", "metric")).toBe("2 m³");
+    expect(formatValue(480, "kg/m^3", "metric")).toBe("480 kg/m³");
+    expect(formatValue(480, "kg/m**3", "metric")).toBe("480 kg/m³");
+    expect(formatValue(3, "N/m", "metric")).toBe("3 N/m");
+    expect(formatBand({ lo: 293.15, hi: 1573.15, nominal: null }, "K", "metric")).toBe(
+      "20–1300 °C",
+    );
+    expect(coneLabel("10")).toBe("cone 10");
+    expect(coneLabel(" Cone 06 ")).toBe("Cone 06");
+    expect(leftOpenText(0)).toBe("nothing left open");
+    expect(leftOpenText(1)).toBe("1 value left open");
+    expect(leftOpenText(29)).toBe("29 values left open");
+
     expect(formatValue(1573.15, "K", "imperial")).toBe("2372 °F");
     expect(formatValue(100, "°C", "imperial")).toBe("212 °F");
     expect(formatValue(0, "degC", "imperial")).toBe("32 °F");
@@ -104,7 +123,7 @@ describe("unit conversions and formatting", () => {
     expect(formatValue(1, "m²", "imperial")).toBe("10.7639 ft²");
     expect(formatValue(1, "m^2", "imperial")).toBe("10.7639 ft²");
     expect(formatValue(1, "m**2", "imperial")).toBe("10.7639 ft²");
-    expect(formatValue(0.56633, "m**3", "metric")).toBe("0.5663 m**3");
+    expect(formatValue(0.56633, "m**3", "metric")).toBe("0.5663 m³");
     expect(formatValue(1, "m³", "imperial")).toBe("35.3147 ft³");
     expect(formatValue(1, "m^3", "imperial")).toBe("35.3147 ft³");
     expect(formatValue(1_055_055.85262, "J", "imperial")).toBe("1 kBTU");

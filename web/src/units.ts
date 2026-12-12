@@ -70,6 +70,17 @@ export function tempUnit(system: UnitSystem): "°C" | "°F" {
   return system === "imperial" ? "°F" : "°C";
 }
 
+/** A cone as it is said: "cone 10", whether the design wrote "10" or "cone 10". */
+export function coneLabel(cone: string): string {
+  return /^cone\b/i.test(cone.trim()) ? cone.trim() : `cone ${cone.trim()}`;
+}
+
+/** How many of a design's values are still open, as the check line says it. */
+export function leftOpenText(count: number): string {
+  if (count === 0) return "nothing left open";
+  return `${count} ${count === 1 ? "value" : "values"} left open`;
+}
+
 const JOULES_PER_KWH = 3_600_000;
 const JOULES_PER_KBTU = 1_055_055.85262;
 const M_TO_IN = 1 / 0.0254;
@@ -152,11 +163,32 @@ function convertToImperial(value: number, unit: string): { value: number; unit: 
   }
 }
 
+/** The engine's SI units as a potter reads them: °C for a temperature, m² and m³ for `m**2`. */
+function tidyMetric(value: number, unit: string): { value: number; unit: string } {
+  switch (unit) {
+    case "K":
+      return { value: tempFromK(value, "metric"), unit: "°C" };
+    case "degC":
+      return { value, unit: "°C" };
+    case "m^2":
+    case "m**2":
+      return { value, unit: "m²" };
+    case "m^3":
+    case "m**3":
+      return { value, unit: "m³" };
+    case "kg/m^3":
+    case "kg/m**3":
+      return { value, unit: "kg/m³" };
+    default:
+      return { value, unit };
+  }
+}
+
 function convertMetricValue(value: number, unit: string | undefined, system: UnitSystem): { value: number; unit?: string } {
-  if (!unit || unit === "1" || system === "metric") {
+  if (!unit || unit === "1") {
     return { value, unit };
   }
-  return convertToImperial(value, unit);
+  return system === "metric" ? tidyMetric(value, unit) : convertToImperial(value, unit);
 }
 
 function withUnit(text: string, unit?: string): string {

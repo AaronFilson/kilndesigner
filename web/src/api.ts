@@ -66,6 +66,24 @@ function fail(response: Response, error: unknown): never {
   throw new ApiError(response.status, typeof detail === "string" ? detail : response.statusText);
 }
 
+/**
+ * Whether the API refused because nobody is signed in (its "sign in required", routes.py
+ * `_require_actor`). A wrong password is a 401 too, with its own message, and is not this.
+ */
+export function needsSignIn(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401 && error.message === "sign in required";
+}
+
+/**
+ * Whether a failed read is worth asking again. An answer the API gave on purpose (not signed in,
+ * no such design, not a valid design) will be the same next time, and repeating it only keeps the
+ * visitor at "Loading…"; a dropped connection or a server error gets two more tries.
+ */
+export function retryRead(failureCount: number, error: unknown): boolean {
+  if (error instanceof ApiError && error.status >= 400 && error.status < 500) return false;
+  return failureCount < 2;
+}
+
 /** A file a build wrote, by its path in the build: `plans.pdf`, `drawings/view-1.svg`. */
 export const fileUrl = (key: string, name: string) =>
   `/api/builds/${key}/files/${name.split("/").map(encodeURIComponent).join("/")}`;

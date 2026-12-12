@@ -173,7 +173,25 @@ function PageError({ error }: ErrorComponentProps) {
   );
 }
 
-export const router = createRouter({ routeTree, defaultErrorComponent: PageError });
+/** An address with no page behind it: say so, and offer the places a visitor most likely wants. */
+function PageNotFound() {
+  return (
+    <main className="page">
+      <h1>There is no page at this address</h1>
+      <p>The link may be mistyped, or the page may have moved.</p>
+      <p>
+        <Link to="/">Home</Link> · <Link to="/designs/new">Start a design</Link> ·{" "}
+        <Link to="/reference">Reference kilns</Link>
+      </p>
+    </main>
+  );
+}
+
+export const router = createRouter({
+  routeTree,
+  defaultErrorComponent: PageError,
+  defaultNotFoundComponent: PageNotFound,
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

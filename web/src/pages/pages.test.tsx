@@ -175,7 +175,7 @@ describe("the top bar", () => {
     expect(screen.getByText(/Cannot read properties of undefined/).className).toBe("error");
     expect(screen.getByRole("link", { name: "Kilndesigner" })).toBeTruthy();
     fireEvent.click(screen.getByRole("link", { name: "Back to the designs" }));
-    expect(await screen.findByText("No designs yet. Start one from a design file (YAML).")).toBeTruthy();
+    expect(await screen.findByText(/^No designs yet\./)).toBeTruthy();
   });
 });
 
@@ -212,7 +212,7 @@ describe("DesignList", () => {
     server.routes.set("GET /api/designs", () => json([]));
     server.routes.set("GET /api/v2/templates", () => json([]));
     await app("/designs");
-    expect(await screen.findByText("No designs yet. Start one from a design file (YAML).")).toBeTruthy();
+    expect(await screen.findByText(/^No designs yet\./)).toBeTruthy();
     fireEvent.click(within(screen.getByRole("main")).getByRole("link", { name: "New design" }));
     expect(await screen.findByRole("heading", { name: "New design" })).toBeTruthy();
   });
@@ -334,7 +334,11 @@ describe("NewDesign", () => {
   it("starts from a design2 template, loads it into the YAML editor, then saves and builds it", async () => {
     created();
     await app("/designs/new");
-    expect(screen.getByText("Loading…")).toBeTruthy();
+    // The page opens on the builder; the starters are one tab over
+    expect(screen.getByRole("tab", { name: "Build from scratch" }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
     const gas = await screen.findByRole("button", { name: /Gas cross-draft/ });
     const wood = screen.getByRole("button", { name: /Wood fast-fire downdraft/ });
     expect(gas.getAttribute("aria-pressed")).toBe("false");
@@ -353,6 +357,7 @@ describe("NewDesign", () => {
   it("says why the templates couldn't be listed or why loading one failed", async () => {
     server.routes.set("GET /api/v2/catalog", () => json({ detail: "No templates" }, 500));
     await app("/designs/new");
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
     expect(await screen.findByText("No templates")).toBeTruthy();
 
     cleanup();
@@ -361,6 +366,7 @@ describe("NewDesign", () => {
       json({ detail: "Template not found" }, 404),
     );
     await app("/designs/new");
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
     fireEvent.click(await screen.findByRole("button", { name: /Gas cross-draft/ }));
     expect((await screen.findByRole("alert")).textContent).toBe("Template not found");
   });
@@ -393,7 +399,14 @@ describe("NewDesign", () => {
   it("opens nothing when no file is chosen", async () => {
     server.routes.set("GET /api/v2/catalog", () => json(templates));
     await app("/designs/new");
-    await screen.findByRole("button", { name: /Wood fast-fire downdraft/ });
+    fireEvent.click(screen.getByRole("tab", { name: "Templates" }));
+    // The starters that give a full result lead the list, whatever order the catalog has them in
+    const cards = await screen.findAllByRole("button", { name: /\(template\)/ });
+    expect(cards.map((card) => card.querySelector("strong")!.textContent)).toEqual([
+      "Gas cross-draft, cone 10 (template)",
+      "Wood fast-fire downdraft (template)",
+    ]);
+    expect(cards[0]!.querySelector("span")!.textContent).toBe("gas · cone 10 · 1 chamber");
     fireEvent.change(screen.getByLabelText("Open a design file…"), { target: { files: [] } });
     expect(screen.queryByRole("button", { name: "Save and build" })).toBeNull();
   });
@@ -593,7 +606,7 @@ describe("ReferenceBrowser", () => {
 
     // Analyze with run_firing toggled
     fireEvent.click(screen.getByRole("checkbox", { name: /Run transient firing/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
     expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln", level: 3 })).toBeTruthy();
     expect(server.sent["POST /api/v2/design"]).toEqual({ source: fastYaml, run_firing: true });
 
@@ -760,7 +773,7 @@ describe("ReferenceBrowser", () => {
     ).toBeTruthy();
 
     // Clicking Analyze with Engine v2 returns to Analysis tab cleanly
-    fireEvent.click(screen.getByRole("button", { name: "Analyze with Engine v2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
     expect(await screen.findByRole("heading", { name: "Olsen fast-fire wood kiln", level: 3 })).toBeTruthy();
 
     // Explicit click on Analysis tab + error & empty YAML states
@@ -956,7 +969,9 @@ describe("ComparePage", () => {
     expect(rowIn(table, "Equal metric")?.[2]?.textContent).toBe("0");
     expect(rowIn(table, "Extra metric")?.[0]?.textContent).toBe("—");
     expect(rowIn(table, "Extra metric")?.[2]?.textContent).toBe("—");
-    expect(rowIn(table, "Target temperature")?.[2]?.textContent).toBe("+100 K");
+    // A temperature difference is degrees apart: +100, not shifted by the scale's zero
+    expect(rowIn(table, "Target temperature")?.[0]?.textContent).toBe("1226.85 °C");
+    expect(rowIn(table, "Target temperature")?.[2]?.textContent).toBe("+100 °C");
     expect(rowIn(table, "Energy")?.[2]?.textContent).toBe("-1800000 J");
 
     // 2D drawings and overlaid transient firing chart
@@ -1023,7 +1038,7 @@ describe("ComparePage", () => {
     expect(await screen.findByText(/Failed: no air/)).toBeTruthy();
     expect(await screen.findByText(/Not started/)).toBeTruthy();
     expect(await screen.findAllByText("2D drawing unavailable.")).toHaveLength(2);
-    expect(screen.getByText("No Engine v2 reports available to compare yet.")).toBeTruthy();
+    expect(screen.getByText("No reports to compare yet.")).toBeTruthy();
   });
 
   it("handles design fetch errors and switching designs via dropdowns", async () => {
