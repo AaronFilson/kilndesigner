@@ -260,7 +260,22 @@ file ships with FDS's verification set; the runs are small.
   shortfall is the grid's. The orifice coefficients of record §5.3 (holes in a slab or between
   bricks, two to four cells across) are to be read as low: such a hole's flow at a given
   pressure is under by a fifth to three tenths.
+- *Run 2026-12-11* (record §4.1): the thick opening at forty cells across, eighty through
+  (`or-40-80`, 4.1 million cells, 11¾ h). **0.67 of the handbook's, further off than the coarse
+  grids' 0.72 to 0.82.** So the thick opening's difference is not a coarse grid's: FDS has
+  about 1 head for the sharp edge going in where the handbook has 6, with the opening
+  resolved. NIST's case checks the thin plate only. *Found the same day* (record §4.1): the
+  measured discharge coefficient of a sharp-edged opening two widths long is 0.81 (Pearce
+  and Lichtarowicz, at second hand), the handbook's parts give 0.80 and FDS's would be about
+  0.95; FDS's developers record the same missing entry loss (repository issue 10065: some
+  200 cells across to resolve it; put a known loss on an HVAC duct). So the handbook stands
+  and FDS is too easy through a thick wall's hole. A new basis for judging FDS setups, by
+  whole-kiln checks and ruling setups out against the log, is proposed in
+  `scratch/reports/Judging FDS kiln setups by theory.md` (not yet a step of this plan: the
+  owner's to take up).
 - Then (not run): one kiln case with cubes and twenty cells across every opening and the flue.
+  After `or-40-80` this would take the grid out of the flue's two ends and the dampers, but
+  not bring the holes through the walls to the handbook's loss.
   The fast-fire kiln at half its cell size (twelve across the flue, six across each inlet flue)
   is 1.7 million cells, about a day for 15 s, and would still not be there. Until then FDS's own
   draw is not a check of the 1-D model's, and a comparison of heat should give FDS the air
@@ -426,6 +441,15 @@ book's quarter cord against the model's 236 lb (Derived, not tested). With the d
 open and the mouths wide, two fifths of what comes in at the mouths goes out again under the
 lintels. Still wanted: the same three points with each mouth half covered, and `log-1235` on
 1.9 times the fuel, which would say whether the kiln then holds its climb.
+*Both run 2026-12-11* (record §5.9's last part; `log-720-half`, `log-900-half`, `log-1235-half`,
+`log-1235-wood`). Half covering the mouths leaves the air the same within 1 % at all three points
+(157.9, 215.5, 253.3 kg/h): the damper and chimney set it. The cover stops the gas going out under
+the lintels (114, 79, 61 kg/h down to 9, 6, 3) and the chamber keeps 7 to 9 kW more. On 1.9 times
+the fuel the chamber at 1235 °C takes 41.5 kW where it gave back 14.1, against the 38.3 kW the
+log's climb wants in the whole kiln; the fire is then at air ratio 0.8 on 220.5 kg/h, with 27.7 kW
+burning outside the kiln. So the kiln holds its climb on about twice the model's wood, through the
+log's damper. A fitted case, not a test (the 1.9 came from FDS's own air), and the p.309 log's
+4 h 45 min above is the whole log: cone 10 is down four hours in (corrected 2026-12-11).
 
 **D3. "less than a quarter of a cord … for a 3½ to 4-hour firing" (p.143).** Tests the 1-D model's
 fuel and time. Note it conflicts with the Anderson log's 10 h; say which firing a check is against.

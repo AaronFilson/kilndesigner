@@ -35,9 +35,13 @@ Guide (book page = PDF page − 32). Pages are printed (book) pages unless a PDF
    under to twice over, by the opening's shape** (run here 2026-12-09 on FDS's own orifice
    test and two cases added to it: "FDS's tests at this project's cells" below). A hole in a
    thin plate loses 1.25 to 2 times what it should; a flue with an entrance and an exit, 1.5
-   to 1.75 times; a hole through a thick wall, 0.72 to 0.82. That is the size of the
+   to 1.75 times; a hole through a thick wall, 0.72 to 0.82 (and 0.67 at forty cells,
+   2026-12-11: this one is not the grid's but FDS's, which lacks the sharp edge's measured
+   loss on any grid in reach; see the table below). That is the size of the
    project's "FDS draws 11 to 25 % less air than the handbook", so that finding is no
-   evidence against the handbook, and is not shown to be the grid's either. A thin plate's
+   evidence against the handbook, and is not shown to be the grid's either. The errors run
+   both ways in one kiln (thin covers and flue ends too tight, holes through walls too
+   easy), so the whole air can agree with the 1-D model's by cancelling: judge it by parts. A thin plate's
    hole still loses 18 % too much at ten cells and 7 % at twenty. As this item stood before
    those runs:
    **FDS's only validated stack flow runs low, and coarse cells make a buoyant duct draw less.**
@@ -274,7 +278,7 @@ temperature rise to about ±22 %; a point velocity to about ±50 %. Pressure val
 | Front half takes 2 to 2.7 times the back half | integrated face heat flux | Wall heat-flux scatter 0.54 is pointwise; integrals over many faces are tighter, by how much is NOT FOUND |
 | Right files 1.5 times left | integrated heat flux, one run | The off-centre door's: it changed sides with the kiln mirrored and went with the kiln symmetric (see the lean). Ten times the noise of one run (three runs of the symmetric kiln: 1.03, 0.99, 0.99) |
 | Heat to the brick at cone 10 moves 17 to 40 % | integrated net flux at 1280 °C | Expected to be fragile (radiation section) |
-| FDS draws 13 to 25 % less air than the handbook | mass flow in a stack | The only stack validation, Bouchair, is biased 0.66 the same way |
+| FDS draws 13 to 25 % less air than the handbook | mass flow in a stack | The only stack validation, Bouchair, is biased 0.66 the same way; but that cavity is driven by panels 10 to 40 °C over the air and is filed under convective heat flux, so its bias may be the wall's heat to the gas and need not carry to a flue filled by a fire (2026-12-11) |
 
 ### The experiments nearest a kiln
 
@@ -336,7 +340,7 @@ and only the orifice and the radiation box ship in the bundle's `Examples`.
 | Test | At this project's cells | Reading |
 |---|---|---|
 | Thick orifice, the baffle 0.17 to 0.5 of the opening's width (NIST's is 0.4) | Loss over the handbook's: 2.01 at 2 cells across, 1.64 at 3, 1.62 to 1.75 at 4, 1.48 at 5, 1.25 to 1.44 at 6, 1.18 at 10, 1.07 at NIST's 20 | A damper's slab, a mouth's cover, a brick in an inlet: FDS's flow through them is low |
-| The same, the baffle twice the opening's width (this project's) | 0.76 at 3 cells, 0.82 at 6, 0.72 at 12 | A hole through a 9 in wall: FDS has only the widening at its far end, none of the handbook's loss at the sharp edge going in. No trend with the cells; not run finer |
+| The same, the baffle twice the opening's width (this project's) | 0.76 at 3 cells, 0.82 at 6, 0.72 at 12, 0.67 at 40 (4.1 million cells, 11¾ h, 2026-12-11) | A hole through a 9 in wall: FDS has the widening at its far end and almost none of the handbook's loss at the sharp edge going in (1 head left for it at 40 cells where the handbook has 6). A fine grid takes FDS further from the handbook, not nearer. The handbook is the one measurement bears out: a sharp-edged opening this long has a measured discharge coefficient of 0.81, the handbook's parts give 0.80, FDS's would be about 0.95, a rounded inlet's (record §4.1, found 2026-12-11). FDS's developers say a sharp entry's narrowed stream wants some 200 cells across (repository issue 10065) and that a known loss belongs on an HVAC duct. So FDS passes about a fifth too much through such a hole at a given pressure |
 | A plain stack, 9 in square and 14 ft, its heat fixed (this project's) | Whole loss over the handbook's: 1.76 at 3 cells, 1.49 at 6, 1.38 at 9, 1.29 at 12, 1.19 at 18. Friction right; the entrance 1.7 to 1.0 heads against 0.5; 0.7 to 0.25 of a head still wanted at the exit | A coarse flue is short of draft at its two ends: 75 to 92 % of the flow for the same lift |
 | Duct friction | f over Colebrook's: 0.88 to 0.95 at Re 8,500, 0.97 to 1.05 at Re 60,000 and 770,000, with 3 to 12 cells | Small, and on the side of more air |
 | Heated duct | 0.83 to 0.84 of the correlation's flow at 3, 6 and 9 cells and with 2:1 cells, h 2.87 to 2.95 against 2.94 | The same on every coarse grid. NIST's finer grids draw more with h 1.8 and 3.6 times too high, so this test alone cannot say a coarse duct is short of draft; the plain stack does |
@@ -346,8 +350,9 @@ and only the orifice and the radiation box ship in the bundle's `Examples`.
 within a fifth and twenty for a loss within a tenth; with two to five cells the flow through it
 at a given pressure is low by a fifth to three tenths, and with six by a tenth to a sixth (one
 over the square root of the loss's factor). For a flue with its two ends, eighteen across is
-still a fifth over. For a hole through a thick wall no count tried (to twelve) finds the
-handbook's loss. A kiln case at these grids should not be used to check the air a kiln draws,
+still a fifth over. For a hole through a thick wall no count finds the handbook's loss: forty
+across is a third under it, further off than three, so more cells there buy nothing toward
+agreement with the 1-D model. A kiln case at these grids should not be used to check the air a kiln draws,
 either way. It can still be used for where the gas goes and where the heat lands, with the air
 given to it or the fuel set to the air it draws.
 
@@ -749,9 +754,9 @@ Most are whole-firing figures; FDS gives one minute of a firing.
 | Check | Kiln | Where printed | Kind | Status | Tests |
 |---|---|---|---|---|---|
 | Anderson Ranch first firing log, 2.30 pm to 12.45 am, damper by quarters, second firebox at 7.30 pm, cone 8 bottom 10.00 pm, cone 10 everywhere 12.30 am | Fast-fire | Book p.142 (PDF p129) | M | Read | Heat-up curve and time (1-D model), top-bottom evenness |
-| p.309 log ("Table A-1"), every 15 min, 4 h 45 min, "This time is slow" | Fast-fire | `olsen-kilns.md` §4, `kiln-reference.md` | M | Docs only | Heat-up curve, damper by temperature |
+| p.309 log ("Table A-1"), every 15 min, cone 10 down 4 h after the 5:00 reading, 4 h 45 min to shut-down, "This time is slow" | Fast-fire | Book p.309 (PDF p264) | M | Read (the page's text, 2026-12-11) | Heat-up curve, damper by temperature |
 | "less than a quarter of a cord of wood for a 3½ to 4-hour firing" | Fast-fire | Book p.143 (PDF p130) | P | Read | Fuel and time (1-D model) |
-| Cone 10 in 1 h 55 min at 6000 ft | Fast-fire | `olsen-kilns.md` (cites p.309) | M | Docs only | Fastest time |
+| Cone 10 flat in 1 h 55 min at 6000 ft | Fast-fire | Book p.309 (PDF p264) | M | Read (the page's text, 2026-12-11) | Fastest time |
 | All hard brick: 40 ft³ "average firing time of 12 to 14 hours" | Fast-fire | Book p.143 | P | Read | Wall heat storage (1-D model) |
 | Stoking: four to six kindling pieces every three minutes; choking points 590 and 1090 °C | Fast-fire | Book p.142–143 | P | Read | Stoke cycle, air-limited points |
 | Firebox floor 10 × chimney section (+20 % fast-fire); chimney height rule | Fast-fire | Book p.140 (PDF p127) | R | Read | Design rules |
@@ -771,8 +776,12 @@ Most are whole-firing figures; FDS gives one minute of a firing.
   10 everywhere (2.30 pm to 12.30 am, **Derived**; at 8600 ft, an insulating-brick kiln's first
   firing), against the printed "3½ to 4-hour firing" (p.143) and the p.309 log's 4 h 45 min, which
   Olsen calls slow. A check must say which it tests.
-- **Book p.309 is in the docs but its page is not in the repo's PDF** (`pdf.py page … 296` fails),
-  so the p.309 log cannot be checked against the page here.
+- **Book p.309 is PDF page 264** (the appendix is offset by 45, not the chapters' 13 to 16; an
+  earlier note here said the page was missing, having looked for PDF page 296). Its 4 h 45 min is
+  the whole log, 5:00 to "Firing complete" at 9:45: cone 10 is down at 9:00, four hours after the
+  5:00 reading, and the last 45 minutes hold 1285 °C "to even out kiln". The log's "Cone 6 down" at
+  1016 °C stands before "Cone 5 down" at 1180 °C, so it is most likely cone 06 (**Derived**; the
+  print's digit was read from the page's recognised text, not from the page).
 - The Meaders groundhog has sizes only: no cone, time, fuel or damper (**NOT FOUND** in the source).
   The Kähler kiln the same. Olsen 50: the burner rating and "fires evenly" only.
 - Missing everywhere (**NOT FOUND** in the repo): measured draft at a potter's kiln, flue O₂ or CO,

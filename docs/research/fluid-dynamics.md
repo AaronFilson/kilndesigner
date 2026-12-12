@@ -42,11 +42,15 @@ summary, not read), **Derived**, **NOT FOUND**.
   way by its shape: a hole in a thin plate loses 1.6 times the handbook's at three cells
   across and 1.07 at NIST's twenty; a plain flue with its entrance and exit, 1.76 times at
   three cells and 1.19 at eighteen; a hole through a thick wall, 0.72 to 0.82 at three to
-  twelve. The earlier grid test (six cells in place of three, the same air within 5 %)
-  refined only the thick kind, which does not change. So the engine keeps the handbook's
-  fittings, and the slower firing worked out from FDS's draw (14 to 15 hours in place of
-  12.7) is not a finding about the kiln. Not shown: that the shortfall is the grid's. That
-  takes a kiln run with twenty cubes across every opening, days of computing here.
+  twelve and 0.67 at forty (2026-12-11), the one shape a fine grid does not bring to the
+  handbook: FDS has almost none of the handbook's loss at the sharp edge going in, and the
+  measured coefficient of such an opening (0.81) is the handbook's, not FDS's (§4.1; FDS's
+  developers say the edge wants some 200 cells across). The earlier grid test (six cells in place of three, the same
+  air within 5 %) refined only the thick kind, which changes little. So the engine keeps
+  the handbook's fittings, and the slower firing worked out from FDS's draw (14 to 15 hours
+  in place of 12.7) is not a finding about the kiln. Not shown: that the shortfall is the
+  grid's. A kiln run with twenty cubes across every opening (days of computing here) would
+  take the grid out of the flue and the dampers, but not settle the holes through walls.
 - **FDS's other tests at these cells** (§4.1): duct friction is 5 to 12 % under the
   handbook's at a flue's flow; radiation between two walls is 3 % high on a whole face and
   ±10 % at a point.
@@ -299,22 +303,66 @@ in the duct's velocity heads, against Idelchik's thick-edged orifice as the 1-D 
 | `or-3-6` | 3 | 6 | 1.81 | 12.0 | 15.8 | **0.76** |
 | `or-6-12` | 6 | 12 | 1.94 | 12.9 | 15.8 | **0.82** |
 | `or-12-24` | 12 | 24 | 1.71 | 11.4 | 15.8 | **0.72** |
+| `or-40-80` (2026-12-11) | 40 | 80 | 1.61 | 10.7 | 15.8 | **0.67** |
 
 (The pressure is read on the duct's axis, level stretches before and after: `orline.py`. An
-odd count of cells puts the opening half a cell off the duct's centre. The last three are this
+odd count of cells puts the opening half a cell off the duct's centre. The last four are this
 project's: the baffle twice as thick as the opening is wide, as a hole through a 9 in wall
-is.)
+is. `or-40-80` is 4.1 million cells and took 11¾ hours; a first run of it was lost at 16.7 s
+of its 30, and its average over 10 to 16.7 s read 10.8 heads where the whole run's over 10 to
+30 s reads 10.7, so the length of the average is not what the figure hangs on. The stretch
+after the baffle is not quite level in any of the four: at forty cells the pressure in the
+window read is still 0.2 to 1.0 of a head under the open end's.)
 
 - **A thin plate with a hole two to six cells across loses far more pressure in FDS than
   the handbook gives it, and than FDS itself gives it on a fine grid**: twice at two cells,
   1.6 times at three and four, 1.25 to 1.44 at six, 1.18 at ten, 1.07 at twenty. A damper's
   slab, a mouth's cover and a brick stood in an inlet are openings of this kind.
-- **An opening twice as long as it is wide loses less than the handbook's, and the same at
-  three, six and twelve cells**: 0.72 to 0.82. On the axis the pressure falls into the
-  opening by the gas's velocity head and no more: FDS at these cells has no narrowed stream
-  inside the opening (the handbook's half a head at a sharp edge), only the widening at the
-  far end. No finer case was run, so whether twenty cells would find the handbook's figure
-  here, as they do for the plate, is not known.
+- **An opening twice as long as it is wide loses less than the handbook's on every grid, and
+  a fine grid does not bring it back: 0.76, 0.82 and 0.72 at three, six and twelve cells,
+  0.67 at forty.** Refining the plate's hole brings FDS to the handbook; refining this one
+  takes it further off. So this difference is not a coarse grid's error: FDS and the
+  handbook's thick-edged opening differ by a third on this shape with the opening resolved.
+- **The difference is the sharp edge going in.** The handbook's 15.8 heads are, in the
+  duct's heads, 6.0 for the sharp edge (0.375 of the opening's own velocity head) with 0.2
+  for its length, 9.0 for the widening at the far end and 0.6 for friction
+  (`scratch/verify/parts.py`). FDS's whole less that widening and friction leaves 2.4, 3.3,
+  1.8 and 1.0 heads for the edge at three, six, twelve and forty cells: least on the finest
+  grid. On the axis at forty cells the pressure falls from 1.52 Pa before the baffle to
+  -0.73 Pa a quarter of the way through the opening and -0.85 Pa near its far end, where a
+  stream that only speeds up, losing nothing, would be at -0.74 Pa. A stream narrowed at
+  the edge would run faster on the axis and read far lower there: FDS shows none.
+- **The handbook is the one the measurements bear out (found 2026-12-11, the same day, after
+  this bullet first said it was not shown).** NIST's own case tests FDS against the handbook
+  on the thin plate only (the baffle 0.4 of the opening's width), where they agree to 7 % at
+  twenty cells. For a sharp-edged opening two or more widths long, Pearce and Lichtarowicz's
+  measured discharge coefficient is 0.827 - 0.0085 l/d at Reynolds numbers of the order of
+  10,000, so 0.81 at l/d 2 (**Read** at second hand, in Simpson and Ranade 2018, eq. 1; the
+  1965 paper of Lichtarowicz, Duggins and Markland behind it is paywalled and **NOT READ**).
+  That is a loss of 1/0.81² = 1.52 of the opening's velocity head with the head it throws
+  away at a free exit, 0.52 for the edge and the bore (**Derived**); the handbook's parts
+  for the same free discharge (0.5 for the edge, 0.02 for its length, 1 thrown away, 0.04
+  of friction) come to 1.56, a coefficient of 0.80 (**Derived**). FDS's 0.07 of a head for
+  the edge would be a coefficient of about 0.95, which the same paper reports only for an
+  inlet rounded to half a diameter (Ohrn and others, at second hand). FDS's own developers
+  say as much: in issue 10065 of its repository (2021, **Read** through a fetched copy of
+  the thread) a sharp entry into a duct, expected to lose 0.5 of a head, lost almost none
+  at 4 to 48 cells across and still not 0.5 at 80 and 160; a developer answered that the
+  narrowed stream wants about 20 cells in each eddy, perhaps 200 across the duct, that this
+  is no fault in the program, and that a known loss belongs on a duct of FDS's HVAC model.
+  In discussion 14594 (2025-26) the rule for the velocity at an obstruction's corners was
+  changed to no slip after a hole in a slab gave a coefficient of 0.77 where 0.65 to 0.70
+  was expected (0.66 with the new rule, which this project's FDS 6.11.2 has by that
+  thread's summary). So the 1-D model keeps the handbook's with reason, and **FDS's flow through
+  a hole in a thick wall is too easy by a third of the loss, about a fifth of the flow at a
+  given pressure (1/√0.67 = 1.22, Derived), on any grid this machine can run.**
+- **At the kilns' own Reynolds numbers, near 1000 in an opening, the measured loss is
+  higher than the handbook's constant, not lower.** The same correlation's Reynolds term
+  (at second hand, and its printed form was garbled in the copy read: check before use)
+  gives a coefficient of about 0.745 at l/d 2 and Re 1000, a loss about 18 % over the
+  high-Reynolds figure. Not measured on a square opening or in hot gas (**NOT FOUND**).
+  The whole reading, with what was and was not reached, is
+  `scratch/reports/Judging FDS kiln setups by theory.md` §2.
 
 **A plain stack** (this project's own case, cut because the heated duct below could not
 answer: a flue 9 in square and 14 ft tall with 3 in walls that take no heat, standing in
@@ -369,10 +417,13 @@ easy**, and the slower firing worked out from it (14 to 15 h, or 13.2 h with the
 pieces) is not a finding about the kiln. The 1-D model's draw stands on the handbook. But
 the tests do not show that the shortfall *is* the grid's either: a kiln's path has thick
 openings (FDS too easy), a flue with an entrance and an exit (too tight) and, when held, thin
-plates (too tight), and what they sum to on a kiln was not worked out. That takes a kiln run
-with cubes and twenty cells across every opening and the flue, which is days of computing
-here and has not been run (the fast-fire kiln at half its cell size, twelve across its flue,
-is about a day).
+plates (too tight), and what they sum to on a kiln was not worked out. A kiln run with cubes
+and twenty cells across every opening and the flue (days of computing here, not run; the
+fast-fire kiln at half its cell size, twelve across its flue, is about a day) would take the
+grid's error out of the flue and the plates. **It would not settle the holes through the
+walls** (`or-40-80`, 2026-12-11): there FDS stays a third under the handbook however fine
+the grid, so even a resolved kiln case would draw more air through its inlets and exits than
+the 1-D model gives them, and the two would still differ for a reason that is not the grid.
 
 **Why the refined groundhog run did not show any of this** (`hogref`, above: six cells
 across each opening in place of three, the same air within 5 %). Its openings go through 9 in
@@ -1459,6 +1510,81 @@ on `ff-back`, `fuel=0.84` on `ff-damp`), and a third is `ff-back` again on anoth
   open, 88 % with the damper half in.** Two to four points nearer than on the 1-D model's
   fuel; the chimney's gas is hotter in both. Not a test of the handbook (§4.1).
 
+#### The three points with each mouth half covered, and the last on 1.9 times the fuel (Run, 2026-12-11)
+
+The two things the table's last point left to try. `log-720-half`, `log-900-half` and
+`log-1235-half` are the three cases again with each mouth covered from its lintel down to
+half its height (`inlets=0.5`); `log-1235-wood` is `log-1235` with the mouths wide and 1.9
+times the 1-D model's fuel (`fuel=1.9`: the wood that would burn the 255 kg/h FDS drew
+there at air ratio 0.9). Seed 1, 15 s, averaged over the second half, the same grid. The
+figure in brackets is the case above with the mouths open and the model's fuel.
+
+| Figure | `log-720-half` | `log-900-half` | `log-1235-half` | `log-1235-wood` |
+|---|---|---|---|---|
+| The fuel's whole heat, kW | 142.2 | 150.9 | 125.5 | 238.4 |
+| Air the 1-D path draws through what is cut, kg/h | 186 | 253 | 267 | 268 |
+| **Air FDS draws, kg/h** | **157.9** (160) | **215.5** (217) | **253.3** (255) | **220.5** (255) |
+| FDS's air, of the 1-D path's / of what the 1-D fire takes | 85 % / 79 % | 85 % / 102 % | 95 % / 192 % | 82 % / 167 % |
+| The air ratio FDS's fire is at | 1.0 | 1.2 | 1.7 | 0.8 |
+| Oxygen at the exit | 1.4 % | 4.0 % | 8.1 % | none |
+| Burned in the kiln / anywhere modelled, kW | 134.4 / 135.8 | 150.0 / 150.0 | 124.3 / 124.3 | 191.8 / 219.5 |
+| Gas in the chamber, °C | 935 (925) | 1048 (1033) | 1248 (1239) | 1315 |
+| Gas under the arch / under the first shelves, °C | 1040 / 825 | 1158 / 949 | 1306 / 1205 | 1370 / 1311 |
+| **Heat to the chamber's faces and the shelves, kW** | **77.7** (71.0) | **64.5** (55.7) | **−7.0** (−14.1) | **41.5** (−14.1) |
+| The 1-D model's heat kept, whole / the chamber's and shelves' share by area, kW | 76.5 / 54 | 69.0 / 49 | 38.3 / 27 | 38.3 / 27 |
+| Heat to the chimney's faces, kW | 21.2 (19.6) | 29.2 (29.0) | 51.0 (50.6) | 62.1 |
+| Gas in the chimney's pieces, foot to top, °C | 779, 643, 608, 562 | 889, 763, 723, 669 | 1135, 981, 908, 825 | 1182, 986, 899, 805 |
+| Pressure at the chamber's middle / the chimney's foot, Pa | +5.1 / −5.8 | +3.7 / −14.2 | +3.3 / −21.1 | +2.9 / −22.0 |
+| Gas leaving at the two mouths, kg/h | 9 (114) | 6 (79) | 3 (61) | 78 |
+| Out of the mouths, in that gas / radiated, kW | none / 3.5 (12.1 / 4.6) | none / 3.7 (6.4 / 5.0) | none / 5.7 (3.8 / 7.9) | 6.6 / 8.4 |
+| The fireboxes' gas / their faces' mean, °C | 600 / 729 | 537 / 746 | 502 / 857 | 466 / 791 |
+| Gas going down at half the chimney's height, kg/h | 48 | 34 | 18 | 19 |
+
+The pressure solver stopped at its cap on 0, 0, 2 and 7 of 42 to 49 printed steps; the
+worst velocity error is 0.025 m/s. Nothing comes down at the chimney's top in any.
+
+- **Half covering the mouths does not hold the air back.** FDS draws 157.9, 215.5 and
+  253.3 kg/h where it drew 160, 217 and 255 with them wide: 1 % less, the size of two
+  seeds' difference (1.3 %). The 1-D path says the same (186, 253, 267 through the cover
+  against 186, 254, 268). At these openings the damper and the chimney set the air, not the
+  mouths. So a part cover on the mouths is struck from §6 item 13's list of what could make
+  the log's late damper right: at 1235 °C with the cover the fire is still at air ratio 1.7
+  and the chamber's faces still give heat back (7 kW).
+- **What the cover does is stop the gas going out under the lintels, and the chamber keeps
+  7 to 9 kW more for it** (6.7, 8.8 and 7.1 kW: ten times two seeds' spread on that figure).
+  114, 79 and 61 kg/h left at the mouths' tops with them wide; 9, 6 and 3 with the cover,
+  carrying nothing, and the mouths radiate 1 to 2 kW less. §5.8 found the same at cone 10.
+  With the cover the flow model's chamber takes 77.7 and 64.5 kW at the first two points
+  where the 1-D model's whole kiln keeps 76.5 and 69.0: but the fireboxes' faces take
+  nothing here and the first point's fire is richer than the model's, so these are of a
+  size, not a check.
+- **At 720 °C, a third open, the fire is short of air with or without the cover.** Air
+  ratio 1.0, 1.4 % oxygen at the exit, 6.4 kW of the fuel (4.5 %) leaving unburned and
+  about 1 kW burning in the chimney (1.2 ± 1.3). The log's own damper is narrower still
+  (a quarter). Table A-1 reports no flame there, which says nothing either way: it reports
+  none anywhere. Table 5-2's firing (Anderson Ranch, another size of this kiln) has a reducing flame at the door's
+  blowhole at 677 °C with the damper a quarter open; the chamber's middle is 5 Pa over the
+  room here, the same sign.
+- **On 1.9 times the fuel the kiln at 1235 °C holds its climb.** The chamber's faces and
+  shelves take 41.5 kW where they gave back 14.1 on the model's fuel; the 1-D model's
+  firing wants 38.3 kW kept in the whole kiln at that minute to follow the log, about 27
+  of it in the chamber and shelves by area. The gas is 1315 °C over faces at 1235 °C. So
+  the second reading of §5.9's "what would make the log's late damper right" works in the
+  flow model: through the log's damper, about twice the model's wood gives a kiln that
+  climbs. It does not show that this is what was done.
+- **That fire is richer than meant and burns partly outside the kiln.** With the larger
+  fire FDS draws 220.5 kg/h, not 255 (more gas in the same flue, and 78 kg/h going out at
+  the mouths' tops), so the fire is at air ratio 0.8, not 0.9: 191.8 kW burns in the kiln,
+  27.7 kW outside it where the gas meets air (the chimney itself burns 0.3 kW; the reading
+  does not part the chimney's top from the mouths), and 18.9 kW leaves the modelled space
+  unburned. Table 5-2 has "large flames at chimney" at cone 10 with the damper three
+  quarters open, on the Anderson Ranch kiln: the same in kind. Table A-1 does not say.
+- **This is a fitted case, not a test** (the method notes of 2026-12-11,
+  `scratch/reports/Judging FDS kiln setups by theory.md` §3 and §5). The 1.9 was worked out
+  from FDS's own air to make the fire use it; that the chamber then takes the heat the log's
+  climb needs was not fitted and is the finding. What the wood weighed is not printed, so
+  nothing here can be set against a weighed figure.
+
 ## 6. Open
 
 1. **Grid.** A run with the cells halved across and up round the inlets, the exits and the
@@ -1616,9 +1742,15 @@ on `ff-back`, `fuel=0.84` on `ff-damp`), and a third is `ff-back` again on anoth
     flow model's chamber does not hold. Either the kiln as fired burned about twice the
     model's wood at that stage (the book's quarter cord is 2 to 3 times the model's 236 lb,
     with no weight printed), or the mouths were part closed, or the damper was not a slab
-    across the flue. Not run: `log-1235` on 1.9 times the fuel, and the three points with
-    each mouth half covered. No source in the repo says how the mouths were kept during a
-    firing or what a firing's wood weighed (the ledger and plan step D3 note both).
+    across the flue. *Run 2026-12-11* (§5.9's last part): with each mouth half covered the
+    air is the same within 1 % at all three points, so a part cover is not it; on 1.9 times
+    the fuel the chamber at 1235 °C takes 41.5 kW where the log's climb wants about 38 in
+    the whole kiln, with 28 kW burning outside the kiln. So about twice the model's wood
+    late in the firing is a reading that works in the flow model, and the damper's kind is
+    the one left untried. Neither is shown to be what was done: no source in the repo says
+    how the mouths were kept during a firing or what a firing's wood weighed (the ledger
+    and plan step D3 note both). A flue oxygen reading at one logged damper setting would
+    decide it (`scratch/reports/Judging FDS kiln setups by theory.md` §7).
 
 ## Sources
 
@@ -1643,5 +1775,19 @@ on `ff-back`, `fuel=0.84` on `ff-damp`), and a third is `ff-back` again on anoth
     natural draft cooling towers" (2012), https://eprints.ums.edu.my/id/eprint/5424
     (**Read**: the abstract only, which is all the page gives).
   - Jörg and Scorer (1967) and Modi and Torrance themselves: **NOT FOUND** in a readable copy.
+- The loss of a sharp-edged opening as long as it is wide or longer (§4.1, 2026-12-11):
+  - A. Simpson and V. V. Ranade, "Modelling of hydrodynamic cavitation with orifice: influence
+    of different orifice designs", Chem. Eng. Res. Des. 136 (2018) 698, the accepted
+    manuscript at https://pureadmin.qub.ac.uk/ws/files/154014472/Orifice_ChERD_final_revision.pdf
+    (**Read**: p.3, its eq. 1 and the lines round it, in `scratch/pdf-cache/qub-orifice-cherd`).
+    It gives Pearce and Lichtarowicz's correlation and Ohrn and others' rounded inlets at
+    second hand.
+  - A. Lichtarowicz, R. K. Duggins and E. Markland, "Discharge coefficients for incompressible
+    non-cavitating flow through long orifices", J. Mech. Eng. Sci. 7(2) (1965): **NOT READ**
+    (paywalled).
+  - FDS's repository, issue 10065 "Inlet pressure loss" (2021),
+    https://github.com/firemodels/fds/issues/10065 , and discussion 14594 "Coefficient of
+    Discharge" (2025-26), https://github.com/firemodels/fds/discussions/14594 (**Read**
+    through a fetched copy; the last fifth of the discussion as a summary only).
 - A wood stove sauna and its chimney in FDS: https://arxiv.org/pdf/1404.6774 (**Snippet only**).
 - A pine-fired brick kiln in CFD: https://mdpi-res.com/d_attachment/processes/processes-13-02437/article_deploy/processes-13-02437.pdf (**Snippet only**).

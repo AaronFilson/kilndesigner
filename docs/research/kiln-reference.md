@@ -1639,8 +1639,9 @@ The user remembers springs from the 1st or 2nd edition.
 - **Performance** (p.139, p.143, Read): a 12–16 ft³ fast-fire wood downdraft reaches cone 10 in
   3½ h on a quarter cord of wood of any kind; "less than a quarter of a cord of wood for a 3½ to
   4-hour firing" (p.143). A kiln built all of hard brick takes longer: "A 40cu. ft (1.13cu. m) kiln
-  will have an average firing time of 12 to 14 hours" (p.143). A logged firing took 4 h 45 min to
-  cone 10, "slow"; the same design fired to cone 10 flat in 1 h 55 min at 6000 ft (p.309).
+  will have an average firing time of 12 to 14 hours" (p.143). A logged firing took 4 h 45 min in
+  all, "slow" (cone 10 down four hours after the first reading, then 45 minutes held at 1285 °C to
+  even the kiln out); the same design fired to cone 10 flat in 1 h 55 min at 6000 ft (p.309).
 - **Scaling** (p.139, p.142, Read): the family runs 12–45 ft³; the design "can be enlarged to almost
   any size between 12 and 120cu. ft" by enlarging the cube with the inlet flues, exit flue and
   chimney. It can be built of IFB or hard brick and stacked loose or tight.
