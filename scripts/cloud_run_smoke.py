@@ -157,6 +157,25 @@ def run_smoke(
     assert geom.get("chambers"), f"Unexpected geometry payload: {geom!r}"
     print("[ok] /api/auth/session, /api/v2/catalog, Postgres check, and /api/v2/geometry passed")
 
+    # 6. Reference facts + OpenCascade resolved CAD models (verifies libGL/X11 & examples/resolved)
+    st, _, ref_body = _request(base_url, "/api/v2/reference/fast-fire", headers=auth)
+    assert st == 200, f"GET /api/v2/reference/fast-fire returned {st}: {ref_body!r}"
+    ref = json.loads(ref_body)
+    assert "olsen-fast-fire" in ref.get("resolved_cad_ids", []), (
+        f"Expected olsen-fast-fire in resolved_cad_ids, got {ref!r}"
+    )
+
+    st, _, res_body = _request(base_url, "/api/v2/resolved", headers=auth)
+    assert st == 200, f"GET /api/v2/resolved returned {st}: {res_body!r}"
+    resolved_items = json.loads(res_body)
+    resolved_ids = {item.get("id") for item in resolved_items}
+    assert {"olsen-fast-fire", "skutt-km-1227-3"} <= resolved_ids, (
+        f"Expected resolved CAD models in /api/v2/resolved, got {resolved_ids!r}"
+    )
+    print(
+        f"[ok] /api/v2/reference/fast-fire and /api/v2/resolved ({len(resolved_items)} CAD models)"
+    )
+
 
 def main() -> int:
     url = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SMOKE_URL", "")

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import io
+import os
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import matplotlib.pyplot as plt
+if TYPE_CHECKING:
+    from types import ModuleType
 
-from kilndesigner.resolved import build
-from kilndesigner.resolved.solid import MM
+MM: float = 1000.0
 
 RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "kahler-salt": "kahler-salt",
@@ -25,9 +26,21 @@ _MESH_CACHE: dict[str, tuple[tuple[int, float], dict[str, Any]]] = {}
 _SVG_CACHE: dict[str, tuple[int, str]] = {}
 
 
+def _build_module() -> ModuleType:
+    """Import ``kilndesigner.resolved.build`` lazily so API cold start skips OpenCascade."""
+    from kilndesigner.resolved import build
+
+    return build
+
+
 def default_resolved_dir() -> Path:
-    """Locate ``examples/resolved`` relative to repository root."""
-    return Path(__file__).resolve().parents[4] / "examples" / "resolved"
+    """Locate ``examples/resolved`` via ``KILNDESIGNER_EXAMPLES`` or repository root."""
+    configured = os.environ.get("KILNDESIGNER_EXAMPLES")
+    return (
+        Path(configured) / "resolved"
+        if configured
+        else Path(__file__).resolve().parents[4] / "examples" / "resolved"
+    )
 
 
 def _resolve_yaml_path(model_id: str, resolved_dir: Path | None = None) -> Path:
@@ -46,6 +59,7 @@ def list_resolved_models(resolved_dir: Path | None = None) -> list[dict[str, Any
     if not root.is_dir():
         return []
     items: list[dict[str, Any]] = []
+    build = _build_module()
     for path in sorted(root.glob("*.yaml")):
         model_id = path.stem
         kiln = build.load(path)
@@ -65,6 +79,7 @@ def list_resolved_models(resolved_dir: Path | None = None) -> list[dict[str, Any
 def resolved_detail(model_id: str, resolved_dir: Path | None = None) -> dict[str, Any]:
     """Build full values ledger, solid summary, and engineering checks for ``model_id``."""
     path = _resolve_yaml_path(model_id, resolved_dir)
+    build = _build_module()
     kiln = build.load(path)
     kind = build.kind_of(kiln)
     solid = kind.solid(kiln)
@@ -116,6 +131,7 @@ def resolved_mesh_3d(
     if cached is not None and cached[0] == (mtime_ns, tolerance_mm):
         return cached[1]
 
+    build = _build_module()
     kiln = build.load(path)
     kind = build.kind_of(kiln)
     solid = kind.solid(kiln)
@@ -185,6 +201,7 @@ def resolved_sheet_svg(model_id: str, resolved_dir: Path | None = None) -> str:
     cached = _SVG_CACHE.get(cache_key)
     if cached is not None and cached[0] == mtime_ns:
         return cached[1]
+    build = _build_module()
     kiln = build.load(path)
     kind = build.kind_of(kiln)
     solid = kind.solid(kiln)
@@ -194,6 +211,6 @@ def resolved_sheet_svg(model_id: str, resolved_dir: Path | None = None) -> str:
         fig.savefig(buf, format="svg", bbox_inches="tight")
         svg_text = buf.getvalue()
     finally:
-        plt.close(fig)
+        fig.clear()
     _SVG_CACHE[cache_key] = (mtime_ns, svg_text)
     return svg_text

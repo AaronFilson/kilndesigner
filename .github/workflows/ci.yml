@@ -178,6 +178,26 @@ jobs:
         run: npm ci
       - name: Browser tests
         run: npm run e2e
+      - name: Build and smoke-test Cloud Run single-container image
+        run: |
+          docker build -f docker/cloud-run.Dockerfile -t kilndesigner-cloud .
+          docker run -d --name kilndesigner-cloud-smoke \
+            --network host \
+            -e PORT=8081 \
+            -e KILNDESIGNER_DATABASE_URL=postgresql+asyncpg://kilndesigner:kilndesigner@127.0.0.1:5432/kilndesigner \
+            -e KILNDESIGNER_AUTH_REQUIRED=true \
+            kilndesigner-cloud
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8081/api/health >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          if ! python3 scripts/cloud_run_smoke.py http://127.0.0.1:8081; then
+            docker logs kilndesigner-cloud-smoke
+            exit 1
+          fi
+          docker rm -f kilndesigner-cloud-smoke
       - name: Browser test report
         if: failure()
         uses: actions/upload-artifact@v4

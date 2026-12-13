@@ -39,14 +39,17 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-edi
 
 # ---- 3. Runtime: FastAPI serving /api/* + SPA static client on $PORT (8080) ----
 FROM python:3.14-slim-trixie
+# OpenCascade links against OpenGL and X11, though nothing here draws on a screen
 RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends ca-certificates \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+        ca-certificates libgl1 libx11-6 libexpat1 \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 10001 --create-home kilndesigner \
     && mkdir /data && chown kilndesigner /data
 COPY --from=py-build /app/.venv /app/.venv
 COPY --from=web-build /src/web/dist /app/web/dist
 COPY examples/design2 /app/examples/design2
+COPY examples/resolved /app/examples/resolved
 COPY --chmod=755 docker/cloud-run-entrypoint.sh /app/entrypoint.sh
 
 ENV PATH=/app/.venv/bin:$PATH \

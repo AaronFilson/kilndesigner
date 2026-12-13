@@ -126,6 +126,11 @@ async def test_v2_resolved_cad_endpoints(
     assert (await v2_client.get("/api/v2/resolved/no-such-model/sheet.svg")).status_code == 404
 
     monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
+    from kilndesigner.resolved.surface import default_resolved_dir
+
+    assert default_resolved_dir() == tmp_path / "missing" / "resolved"
     empty_listing = await v2_client.get("/api/v2/resolved")
     assert empty_listing.status_code == 200
     assert empty_listing.json() == []
+    monkeypatch.delenv("KILNDESIGNER_EXAMPLES", raising=False)
+    assert default_resolved_dir().name == "resolved"
