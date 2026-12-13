@@ -346,8 +346,8 @@ function CompareWorkspace({
   const leftReport = useV2BuildReportByKey(leftResolved.buildKey, hasV2Report(leftBuild.data));
   const rightReport = useV2BuildReportByKey(rightResolved.buildKey, hasV2Report(rightBuild.data));
 
-  const leftGeometry = useV2Geometry(leftResolved.source);
-  const rightGeometry = useV2Geometry(rightResolved.source);
+  const leftGeometry = useV2Geometry(leftResolved.source, true, true);
+  const rightGeometry = useV2Geometry(rightResolved.source, true, true);
 
   const leftSim = useSimulation(leftResolved.buildKey);
   const rightSim = useSimulation(rightResolved.buildKey);

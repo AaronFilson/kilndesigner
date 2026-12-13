@@ -102,8 +102,8 @@ function formatCoursesOrRolls(item: V2BomItem): string {
   return parts.length > 0 ? parts.join(" · ") : "—";
 }
 
-function V2BomBricksQuery({ source }: { source: string }) {
-  const bricks = useV2Bricks(source, true);
+function V2BomBricksQuery({ source, resolve }: { source: string; resolve?: boolean }) {
+  const bricks = useV2Bricks(source, true, Boolean(resolve));
   if (bricks.isPending) {
     return <p className="muted">Computing masonry courses &amp; arch taper schedule…</p>;
   }
@@ -117,17 +117,17 @@ function V2BomBricksQuery({ source }: { source: string }) {
   return <KilnCoursesView schedule={bricks.data} />;
 }
 
-function V2BomBricksStandalone({ source }: { source: string }) {
+function V2BomBricksStandalone({ source, resolve }: { source: string; resolve?: boolean }) {
   const existingClient = useContext(QueryClientContext);
   const [fallbackClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );
   if (existingClient) {
-    return <V2BomBricksQuery source={source} />;
+    return <V2BomBricksQuery source={source} resolve={resolve} />;
   }
   return (
     <QueryClientProvider client={fallbackClient}>
-      <V2BomBricksQuery source={source} />
+      <V2BomBricksQuery source={source} resolve={resolve} />
     </QueryClientProvider>
   );
 }
@@ -142,6 +142,7 @@ export function V2BomView({
   bricksError,
   showCourses,
   onToggleCourses,
+  resolve,
 }: {
   bom: V2BomResponse;
   source: string;
@@ -151,6 +152,7 @@ export function V2BomView({
   bricksError?: unknown;
   showCourses?: boolean;
   onToggleCourses?: () => void;
+  resolve?: boolean;
 }) {
   const { units } = useUnits();
   const [downloading, setDownloading] = useState<"svg" | "html" | "dxf" | null>(null);
@@ -195,17 +197,19 @@ export function V2BomView({
     setDownloading(kind);
     setDownloadError(null);
     try {
+      const resolveFlag = resolve ? { resolve: true } : {};
       if (kind === "svg") {
-        const svg = await fetchV2PlanSvg({ source });
+        const svg = await fetchV2PlanSvg({ source, ...resolveFlag });
         downloadTextFile(`${fileSlug}-blueprint.svg`, svg, "image/svg+xml;charset=utf-8");
       } else if (kind === "dxf") {
         const dxf = await fetchV2PlanDxf({
           source,
           units: units === "imperial" ? "imperial" : "metric",
+          ...resolveFlag,
         });
         downloadTextFile(`${fileSlug}-blueprint.dxf`, dxf, "application/dxf;charset=utf-8");
       } else {
-        const html = await fetchV2PlanHtml({ source });
+        const html = await fetchV2PlanHtml({ source, ...resolveFlag });
         downloadTextFile(`${fileSlug}-build-plan.html`, html, "text/html;charset=utf-8");
       }
     } catch (err) {
@@ -291,7 +295,7 @@ export function V2BomView({
       {coursesVisible && (
         <section className="courses-section">
           {!parentManagesBricks ? (
-            <V2BomBricksStandalone source={source} />
+            <V2BomBricksStandalone source={source} resolve={resolve} />
           ) : bricksLoading ? (
             <p className="muted">Computing masonry courses &amp; arch taper schedule…</p>
           ) : bricksError != null ? (

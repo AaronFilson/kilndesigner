@@ -1308,3 +1308,13 @@ def test_extra_branch_coverage(tmp_path: Path) -> None:
     svg_html = build_plan_html(full_dxf_spec, report=rep_no_statics)
     assert "<polygon" in svg_html
     assert "<rect" in svg_html
+
+    from kilndesigner.v2.resolve import resolve_spec
+    from kilndesigner.v2.spec import reference_specs
+
+    bidai_res = resolve_spec(reference_specs()["bidai"])
+    bidai_dxf = build_plan_dxf(bidai_res.spec, choices=bidai_res.choices)
+    assert "SUBSTRUCTURE" in bidai_dxf
+    assert "EARTH" in bidai_dxf
+    assert "SETTINGS" in bidai_dxf
+    assert "OPENINGS" in bidai_dxf

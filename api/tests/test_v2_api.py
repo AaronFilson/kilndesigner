@@ -1010,6 +1010,27 @@ async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) ->
         bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
         assert bad.status_code == 422, ep
 
+    # Resolved geometry preview + SVG/DXF/HTML with architectural choices & walls
+    bidai_src = (
+        Path(__file__).resolve().parents[2] / "examples" / "design2" / "bidai.yaml"
+    ).read_text(encoding="utf-8")
+    res_geom = await v2_client.post("/api/v2/geometry", json={"source": bidai_src, "resolve": True})
+    assert res_geom.status_code == 200, res_geom.text
+    res_preview = schemas.V2GeometryPreview.model_validate(res_geom.json())
+    assert len(res_preview.chambers) == 3
+    assert res_preview.walls
+    assert res_preview.substructures
+    assert res_preview.chosen_summary
+
+    svg_res = await v2_client.post("/api/v2/plan/svg", json={"source": bidai_src, "resolve": True})
+    assert svg_res.status_code == 200
+    assert "hatch-brick" in svg_res.text
+    dxf_res = await v2_client.post(
+        "/api/v2/plan/dxf", json={"source": bidai_src, "units": "metric", "resolve": True}
+    )
+    assert dxf_res.status_code == 200
+    assert "SUBSTRUCTURE" in dxf_res.text
+
 
 async def test_v2_hardware_dxf_and_builder_endpoints(v2_client: httpx.AsyncClient) -> None:
     fast_src = FAST_FIRE.read_text(encoding="utf-8")

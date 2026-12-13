@@ -42,9 +42,11 @@ from kilndesigner.design2.parts import (
     Lining,
     Loop,
     Member,
+    Moving,
     OilDrip,
     Opening,
     Pattern,
+    Post,
     Restraint,
     Ring,
     Roof,
@@ -289,6 +291,36 @@ class FireboxSpec:
     grate_area: Band | None
     bar_thickness: Band | None
     walls: tuple[LiningSpec, ...]
+    plan: str | None = None
+    floor_stretches: tuple[FloorStretchSpec, ...] = ()
+    roof_form: str | None = None
+    roof_z_springing: Band | None = None
+    roof_rise: Band | None = None
+    roof_z_crown: Band | None = None
+
+
+@dataclass(frozen=True)
+class PostSpec:
+    name: str
+    in_part: str | None
+    x: Band | None
+    y: Band | None
+    width: Band | None
+    depth: Band | None
+    z_foot: Band | None
+    z_top: Band | None
+    material: str | None = None
+
+
+@dataclass(frozen=True)
+class MovingSpec:
+    name: str
+    form: str | None
+    moves: tuple[str, ...]
+    runs_on: str | None = None
+    carriers: Band | None = None
+    width: Band | None = None
+    length: Band | None = None
 
 
 @dataclass(frozen=True)
@@ -636,6 +668,8 @@ class KilnSpec:
     site: SiteSpec | None = None
     shells: tuple[ShellSpec, ...] = ()
     volume: Band | None = None
+    posts: tuple[PostSpec, ...] = ()
+    movings: tuple[MovingSpec, ...] = ()
 
     def chamber(self, name: str) -> ChamberSpec:
         for ch in self.chambers:
@@ -1190,24 +1224,60 @@ def _firebox_spec(r: Resolver, name: str, fb: Firebox, missing: list[MissingFiel
     along_ax: Axis = "y" if axis == "across" else "x"
     across_ax: Axis = "x" if axis == "across" else "y"
     z_floor: Band | None = None
+    if fb.floor is not None:
+        floor_stretches = tuple(
+            _stretch_spec(r, name, fk, st, missing) for fk, st in fb.floor.stretches.items()
+        )
+    else:
+        floor_stretches = ()
     if fb.z_floor is not None:
         z_floor = _coord(r, fb.z_floor, "z", f"{name}.z_floor", missing)
-    elif fb.floor is not None:
-        fk = next(iter(fb.floor.stretches))
-        z_floor = _coord(
-            r, fb.floor.stretches[fk].z, "z", f"{name}.floor.stretches.{fk}.z", missing
-        )
-    z_top: Band | None = None
-    if fb.roof is not None:
-        form = _word(r, fb.roof.form, f"{name}.roof.form", missing)
-        if form in ARCHED and fb.roof.z_crown is not None:
-            z_top = _coord(r, fb.roof.z_crown, "z", f"{name}.roof.z_crown", missing)
-        elif fb.roof.z is not None:
-            z_top = _coord(r, fb.roof.z, "z", f"{name}.roof.z", missing)
+    elif floor_stretches:
+        z_floor = floor_stretches[0].z
     walls = tuple(
         _resolve_lining(r, wk, wv, f"{name}.walls.{wk}", missing)
         for wk, wv in (fb.walls or {}).items()
     )
+    z_top: Band | None = None
+    roof_form: str | None = None
+    roof_z_springing: Band | None = None
+    roof_rise: Band | None = None
+    roof_z_crown: Band | None = None
+    if fb.roof is not None:
+        roof_form = _word(r, fb.roof.form, f"{name}.roof.form", missing)
+        roof_rise = _qty(r, fb.roof.rise, f"{name}.roof.rise", "meter", missing)
+        sp_fb = _springings(r, fb.roof.springings, f"{name}.roof", missing)
+        sp_fb_zs = [sp.z for sp in sp_fb if sp.z is not None]
+        if sp_fb_zs:
+            roof_z_springing = _envelope_bands(sp_fb_zs)
+        if fb.roof.z_crown is not None:
+            roof_z_crown = _coord(r, fb.roof.z_crown, "z", f"{name}.roof.z_crown", missing)
+        if roof_form in ARCHED and roof_z_crown is not None:
+            z_top = roof_z_crown
+        elif fb.roof.z is not None:
+            z_top = _coord(r, fb.roof.z, "z", f"{name}.roof.z", missing)
+        if z_top is None and fb.roof.points:
+            pt_zs = [
+                pz
+                for pk, pv in fb.roof.points.items()
+                if (pz := _coord(r, pv.z, "z", f"{name}.roof.points.{pk}.z", missing)) is not None
+            ]
+            if pt_zs:
+                z_top = _envelope_bands(pt_zs)
+        if z_top is None and roof_z_springing is not None and roof_rise is not None:
+            z_top = Band(
+                lo=roof_z_springing.lo + roof_rise.lo,
+                hi=roof_z_springing.hi + roof_rise.hi,
+                nominal=(
+                    None
+                    if roof_z_springing.nominal is None or roof_rise.nominal is None
+                    else roof_z_springing.nominal + roof_rise.nominal
+                ),
+            )
+    if z_top is None and walls:
+        w_zs = [w.z_to for w in walls if w.z_to is not None]
+        if w_zs:
+            z_top = _envelope_bands(w_zs)
     grate_z = None if fb.grate is None else _coord(r, fb.grate.z, "z", f"{name}.grate.z", missing)
     grate_area = (
         None if fb.grate is None else _qty(r, fb.grate.area, f"{name}.grate.area", "m**2", missing)
@@ -1239,6 +1309,12 @@ def _firebox_spec(r: Resolver, name: str, fb: Firebox, missing: list[MissingFiel
         grate_area=grate_area,
         bar_thickness=bar_thick,
         walls=walls,
+        plan=_word(r, fb.plan, f"{name}.plan", missing),
+        floor_stretches=floor_stretches,
+        roof_form=roof_form,
+        roof_z_springing=roof_z_springing,
+        roof_rise=roof_rise,
+        roof_z_crown=roof_z_crown,
     )
 
 
@@ -1466,6 +1542,8 @@ def from_design(design: Design) -> KilnSpec:
     burners: list[BurnersSpec] = []
     elements: list[ElementsSpec] = []
     oil_drips: list[OilDripSpec] = []
+    posts: list[PostSpec] = []
+    movings: list[MovingSpec] = []
 
     for name, part in design.parts.items():
         if isinstance(part, Chamber):
@@ -1701,6 +1779,32 @@ def from_design(design: Design) -> KilnSpec:
                     rate=_qty(r, part.rate, f"{name}.rate", "m**3/second", missing),
                 )
             )
+        elif isinstance(part, Post):
+            posts.append(
+                PostSpec(
+                    name=name,
+                    in_part=part.in_ if isinstance(part.in_, str) else None,
+                    x=_coord(r, part.x, "x", f"{name}.x", missing),
+                    y=_coord(r, part.y, "y", f"{name}.y", missing),
+                    width=_qty(r, part.width, f"{name}.width", "meter", missing),
+                    depth=_qty(r, part.depth, f"{name}.depth", "meter", missing),
+                    z_foot=_coord(r, part.z_foot, "z", f"{name}.z_foot", missing),
+                    z_top=_coord(r, part.z_top, "z", f"{name}.z_top", missing),
+                    material=_word(r, part.material, f"{name}.material", missing),
+                )
+            )
+        elif isinstance(part, Moving):
+            movings.append(
+                MovingSpec(
+                    name=name,
+                    form=_word(r, part.form, f"{name}.form", missing),
+                    moves=_str_list(part.moves),
+                    runs_on=_word(r, part.runs_on, f"{name}.runs_on", missing),
+                    carriers=_qty(r, part.carriers, f"{name}.carriers", "", missing),
+                    width=_qty(r, part.width, f"{name}.width", "meter", missing),
+                    length=_qty(r, part.length, f"{name}.length", "meter", missing),
+                )
+            )
 
     return KilnSpec(
         id=design.reference.kiln if design.reference is not None else design.name.lower(),
@@ -1726,6 +1830,8 @@ def from_design(design: Design) -> KilnSpec:
         site=_site_spec(r, design, missing),
         shells=tuple(shells),
         volume=_quiet_qty(r, design.volume, "volume", "m**3"),
+        posts=tuple(posts),
+        movings=tuple(movings),
     )
 
 

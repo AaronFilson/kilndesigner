@@ -1,5 +1,5 @@
-// Architectural 2D SVG blueprint (plan and cross-section) for Engine v2 geometry previews.
-import { useState } from "react";
+// Architectural 2D SVG blueprint (plan, cross-section, front section, and 3-view sheet) for Engine v2 geometry previews.
+import { useId, useState } from "react";
 
 import type {
   DimensionCallout2D,
@@ -11,7 +11,7 @@ import type {
 } from "../geometryTypes";
 import { formatLengthM, type UnitSystem, useUnits } from "../units";
 
-type ViewMode = "both" | "plan" | "section" | "front";
+type ViewMode = "both" | "plan" | "section" | "front" | "sheet";
 
 const FALLBACK_COLOURS = ["#d99b66", "#c27d5a", "#a9b7c6", "#c9ba9b", "#8ea68e", "#b895a6"] as const;
 
@@ -37,6 +37,9 @@ function collectMaterials(preview: V2GeometryPreview): Map<string, string> {
   }
   for (const r of preview.roofs) {
     for (const layer of r.layers) add(layer.material);
+  }
+  for (const w of preview.walls ?? []) {
+    for (const layer of w.layers ?? []) add(layer.material);
   }
   return map;
 }
@@ -102,10 +105,17 @@ function resolvePlanBounds(preview: V2GeometryPreview): GeometryBounds2D {
     maxY = Math.max(maxY, y1);
   };
   for (const c of preview.chambers) {
-    const wallSum = c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
-    include(c.x_min - wallSum, c.x_max + wallSum, c.y_min - wallSum, c.y_max + wallSum);
+    const wf = c.wall_front_m ?? c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+    const wb = c.wall_back_m ?? c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+    const wr = c.wall_right_m ?? c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+    const wl = c.wall_left_m ?? c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+    include(c.x_min - wf, c.x_max + wb, c.y_min - wr, c.y_max + wl);
   }
-  for (const fb of preview.fireboxes) include(fb.x_min, fb.x_max, fb.y_min, fb.y_max);
+  for (const w of preview.walls ?? []) include(w.x_min, w.x_max, w.y_min, w.y_max);
+  for (const fb of preview.fireboxes) {
+    const pad = fb.lies !== "inside" ? (fb.wall_thickness_m ?? 0) : 0;
+    include(fb.x_min - pad, fb.x_max + pad, fb.y_min - pad, fb.y_max + pad);
+  }
   for (const bw of preview.bag_walls) include(bw.x_min, bw.x_max, bw.y_min, bw.y_max);
   for (const ch of preview.chimneys) {
     const xc = ch.x_centre ?? 0;
@@ -165,9 +175,11 @@ function resolveSectionBounds(preview: V2GeometryPreview): SectionBounds2D {
     maxZ = Math.max(maxZ, z1);
   };
   for (const c of preview.chambers) {
-    const wallSum = c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
-    include(c.x_min - wallSum, c.x_max + wallSum, c.z_floor, c.z_top ?? c.z_floor + 0.6);
+    const wf = c.wall_front_m ?? c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+    const wb = c.wall_back_m ?? c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+    include(c.x_min - wf, c.x_max + wb, c.z_floor, c.spandrel_top_z ?? c.z_top ?? c.z_floor + 0.6);
   }
+  for (const w of preview.walls ?? []) include(w.x_min, w.x_max, w.z_foot, w.z_top);
   for (const r of preview.roofs) {
     for (const [x, z] of toPairs([...r.intrados, ...r.extrados])) {
       include(x, x, z, z);
@@ -177,9 +189,13 @@ function resolveSectionBounds(preview: V2GeometryPreview): SectionBounds2D {
     }
   }
   for (const fb of preview.fireboxes) {
-    include(fb.x_min, fb.x_max, fb.z_floor ?? 0, fb.z_top ?? 0.3);
+    const pad = fb.lies !== "inside" ? (fb.wall_thickness_m ?? 0) : 0;
+    include(fb.x_min - pad, fb.x_max + pad, fb.z_floor ?? 0, fb.z_top ?? 0.3);
   }
   for (const bw of preview.bag_walls) include(bw.x_min, bw.x_max, bw.z_foot ?? 0, bw.z_top ?? 0.5);
+  for (const sub of preview.substructures ?? []) {
+    include(sub.x_min, sub.x_max, sub.z_min, sub.z_max);
+  }
   for (const ch of preview.chimneys) {
     const xc = ch.x_centre ?? 0;
     const hw = (ch.depth_m ?? ch.diameter_m ?? 0.25) / 2;
@@ -215,13 +231,139 @@ function makeTransform(
   };
 }
 
+function renderSvgDefs(prefix: string) {
+  return (
+    <defs>
+      <pattern
+        id={`${prefix}-brick`}
+        width="8"
+        height="8"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(45)"
+      >
+        <rect width="8" height="8" fill="#e8c594" fillOpacity={0.55} />
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#78553a" strokeWidth="1.1" strokeOpacity={0.55} />
+      </pattern>
+      <pattern
+        id={`${prefix}-earth`}
+        width="10"
+        height="10"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(-30)"
+      >
+        <rect width="10" height="10" fill="#d6d3d1" fillOpacity={0.7} />
+        <line x1="0" y1="0" x2="0" y2="10" stroke="#78716c" strokeWidth="1.2" strokeOpacity={0.65} />
+      </pattern>
+      <marker
+        id={`${prefix}-arrow`}
+        viewBox="0 0 10 10"
+        refX="7"
+        refY="5"
+        markerWidth="5"
+        markerHeight="5"
+        orient="auto-start-reverse"
+      >
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c" />
+      </marker>
+    </defs>
+  );
+}
+
+function renderDimLine(
+  d: DimensionCallout2D,
+  idx: number,
+  px: (x: number) => number,
+  pv: (v: number) => number,
+  units: UnitSystem,
+) {
+  if (d.x0 == null || d.x1 == null || d.y0 == null || d.y1 == null || !d.axis) return null;
+  const color = d.chosen ? "#9a3412" : "#1d4ed8";
+  const sx0 = px(d.x0);
+  const sy0 = pv(d.y0);
+  const sx1 = px(d.x1);
+  const sy1 = pv(d.y1);
+  const label = `${formatLengthM(d.value_m, units)}${d.chosen ? "*" : ""}`;
+  return (
+    <g key={`dim-${d.view}-${idx}`} className="dim-annotation">
+      <line x1={sx0} y1={sy0} x2={sx1} y2={sy1} stroke={color} strokeWidth={0.9} />
+      {d.axis === "h" ? (
+        <>
+          <line x1={sx0} y1={sy0 - 4} x2={sx0} y2={sy0 + 4} stroke={color} strokeWidth={0.9} />
+          <line x1={sx1} y1={sy1 - 4} x2={sx1} y2={sy1 + 4} stroke={color} strokeWidth={0.9} />
+          <text
+            x={(sx0 + sx1) / 2}
+            y={(sy0 + sy1) / 2 - 4}
+            textAnchor="middle"
+            fontSize={8.5}
+            fontWeight={600}
+            fill={color}
+          >
+            {label}
+          </text>
+        </>
+      ) : (
+        <>
+          <line x1={sx0 - 4} y1={sy0} x2={sx0 + 4} y2={sy0} stroke={color} strokeWidth={0.9} />
+          <line x1={sx1 - 4} y1={sy1} x2={sx1 + 4} y2={sy1} stroke={color} strokeWidth={0.9} />
+          <text
+            x={(sx0 + sx1) / 2 + 4}
+            y={(sy0 + sy1) / 2 + 3}
+            fontSize={8.5}
+            fontWeight={600}
+            fill={color}
+          >
+            {label}
+          </text>
+        </>
+      )}
+    </g>
+  );
+}
+
 function renderChamberWallsPlan(
   chamber: PlanChamber2D,
   materials: Map<string, string>,
+  hatchId: string,
   px: (x: number) => number,
   py: (y: number) => number,
   scale: number,
 ) {
+  const wallSum = chamber.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+  const wf = chamber.wall_front_m ?? wallSum;
+  const wb = chamber.wall_back_m ?? wallSum;
+  const wl = chamber.wall_left_m ?? wallSum;
+  const wr = chamber.wall_right_m ?? wallSum;
+  const hasPerFace =
+    Math.abs(wf - wb) > 1e-4 || Math.abs(wl - wr) > 1e-4 || Math.abs(wf - wl) > 1e-4;
+  if (hasPerFace && chamber.plan !== "circle" && chamber.plan !== "polygon" && chamber.plan !== "outline") {
+    const firstMat = chamber.wall_layers[0]?.material ?? "";
+    const fill = materials.get(firstMat) ?? FALLBACK_COLOURS[0];
+    const ox = px(chamber.x_min - wf);
+    const oy = py(chamber.y_max + wl);
+    const ow = (chamber.x_max + wb - (chamber.x_min - wf)) * scale;
+    const oh = (chamber.y_max + wl - (chamber.y_min - wr)) * scale;
+    return (
+      <g key={`${chamber.name}-walls-asym`}>
+        <rect
+          x={ox}
+          y={oy}
+          width={Math.max(ow, 1)}
+          height={Math.max(oh, 1)}
+          fill={fill}
+          stroke="#443c35"
+          strokeWidth={1}
+        />
+        <rect
+          x={ox}
+          y={oy}
+          width={Math.max(ow, 1)}
+          height={Math.max(oh, 1)}
+          fill={`url(#${hatchId})`}
+          fillOpacity={0.55}
+        />
+      </g>
+    );
+  }
   let sum = 0;
   const layersWithOffset = chamber.wall_layers.map((layer) => {
     sum += layer.thickness_m;
@@ -234,15 +376,23 @@ function renderChamberWallsPlan(
     if (polyPairs.length >= 3) {
       const expanded = expandPolygon(polyPairs, offset);
       return (
-        <polygon
-          key={`${chamber.name}-wall-${idx}`}
-          points={pointsAttr(expanded, px, py)}
-          fill={fill}
-          stroke="#443c35"
-          strokeWidth={1}
-        >
-          <title>{`${layer.material} (${layer.thickness_m} m)`}</title>
-        </polygon>
+        <g key={`${chamber.name}-wall-${idx}`}>
+          <polygon
+            points={pointsAttr(expanded, px, py)}
+            fill={fill}
+            stroke="#443c35"
+            strokeWidth={1}
+          >
+            <title>{`${layer.material} (${layer.thickness_m} m)`}</title>
+          </polygon>
+          {idx === 0 && (
+            <polygon
+              points={pointsAttr(expanded, px, py)}
+              fill={`url(#${hatchId})`}
+              fillOpacity={0.4}
+            />
+          )}
+        </g>
       );
     }
     const x = px(chamber.x_min - offset);
@@ -324,7 +474,11 @@ function DimensionList({
     <ul className="drawing-dimensions">
       {dimensions.map((d, i) => (
         <li key={`${d.view}-${d.label}-${i}`}>
-          <span>{d.label}</span>: <strong>{formatLengthM(d.value_m, units)}</strong>
+          <span>
+            {d.label}
+            {d.chosen ? " *" : ""}
+          </span>
+          : <strong>{formatLengthM(d.value_m, units)}</strong>
         </li>
       ))}
     </ul>
@@ -341,6 +495,7 @@ export function KilnDrawing2D({
 }) {
   const [view, setView] = useState<ViewMode>("both");
   const { units } = useUnits();
+  const uid = useId().replace(/:/g, "");
 
   if (preview.chambers.length === 0 && preview.roofs.length === 0) {
     return (
@@ -366,6 +521,7 @@ export function KilnDrawing2D({
 
   const planDims = preview.dimensions.filter((d) => d.view === "plan");
   const sectionDims = preview.dimensions.filter((d) => d.view === "section");
+  const chosenCount = preview.chosen_summary?.length ?? 0;
 
   return (
     <div className={`drawing-2d${compact ? " compact" : ""}`}>
@@ -402,13 +558,51 @@ export function KilnDrawing2D({
         >
           Front (y-z)
         </button>
+        <button
+          type="button"
+          className={view === "sheet" ? "active" : "secondary"}
+          aria-pressed={view === "sheet"}
+          onClick={() => setView("sheet")}
+        >
+          3-View Sheet
+        </button>
       </div>
 
       <div className="drawing-2d-views">
-        {(view === "both" || view === "plan") && (
+        {(view === "both" || view === "plan" || view === "sheet") && (
           <figure className="drawing">
             <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Plan view (x-y)">
-              {preview.chambers.map((c) => renderChamberWallsPlan(c, materials, plan.px, plan.pv, plan.scale))}
+              {renderSvgDefs(`${uid}-plan`)}
+              <line
+                x1={pad / 2}
+                x2={w - pad / 2}
+                y1={plan.pv(0)}
+                y2={plan.pv(0)}
+                stroke="#cbd5e1"
+                strokeWidth={0.8}
+                strokeDasharray="8 4 2 4"
+              />
+              {(preview.substructures ?? []).map((sub) => {
+                if (!["car-deck", "car-frame", "rail", "pedestal", "pier"].includes(sub.kind)) {
+                  return null;
+                }
+                return (
+                  <rect
+                    key={`${sub.name}-plan`}
+                    x={plan.px(sub.x_min)}
+                    y={plan.pv(sub.y_max)}
+                    width={Math.max((sub.x_max - sub.x_min) * plan.scale, 2)}
+                    height={Math.max((sub.y_max - sub.y_min) * plan.scale, 2)}
+                    fill={sub.kind === "car-frame" || sub.kind === "rail" ? "#64748b" : "#cbd5e1"}
+                    fillOpacity={0.45}
+                    stroke="#475569"
+                    strokeWidth={0.8}
+                  />
+                );
+              })}
+              {preview.chambers.map((c) =>
+                renderChamberWallsPlan(c, materials, `${uid}-plan-brick`, plan.px, plan.pv, plan.scale),
+              )}
               {preview.chambers.map((c) => {
                 const cx = plan.px((c.x_min + c.x_max) / 2);
                 const cy = plan.pv((c.y_min + c.y_max) / 2);
@@ -439,6 +633,34 @@ export function KilnDrawing2D({
                   </g>
                 );
               })}
+              {(preview.walls ?? []).map((wall) => (
+                <rect
+                  key={`${wall.name}-plan`}
+                  x={plan.px(wall.x_min)}
+                  y={plan.pv(wall.y_max)}
+                  width={Math.max((wall.x_max - wall.x_min) * plan.scale, 2)}
+                  height={Math.max((wall.y_max - wall.y_min) * plan.scale, 2)}
+                  fill={`url(#${uid}-plan-brick)`}
+                  stroke={wall.chosen ? "#9a3412" : "#334155"}
+                  strokeWidth={1.1}
+                >
+                  <title>{wall.name}</title>
+                </rect>
+              ))}
+              {(preview.settings ?? []).map((st) => (
+                <rect
+                  key={`${st.chamber}-set-plan`}
+                  x={plan.px(st.x_min)}
+                  y={plan.pv(st.y_max)}
+                  width={Math.max((st.x_max - st.x_min) * plan.scale, 2)}
+                  height={Math.max((st.y_max - st.y_min) * plan.scale, 2)}
+                  fill="#15803d"
+                  fillOpacity={0.08}
+                  stroke="#15803d"
+                  strokeWidth={1}
+                  strokeDasharray="4 3"
+                />
+              ))}
               {preview.bag_walls.map((bw) => (
                 <rect
                   key={bw.name}
@@ -453,55 +675,121 @@ export function KilnDrawing2D({
                   <title>{bw.name}</title>
                 </rect>
               ))}
-              {preview.fireboxes.map((fb) => (
-                <rect
-                  key={fb.name}
-                  x={plan.px(fb.x_min)}
-                  y={plan.pv(fb.y_max)}
-                  width={Math.max((fb.x_max - fb.x_min) * plan.scale, 2)}
-                  height={Math.max((fb.y_max - fb.y_min) * plan.scale, 2)}
-                  fill="#d96b27"
-                  fillOpacity={0.22}
-                  stroke="#b44323"
-                  strokeDasharray="4 3"
-                >
-                  <title>{fb.name}</title>
-                </rect>
-              ))}
+              {preview.fireboxes.map((fb) => {
+                const fbPoly = toPairs(fb.polygon ?? []);
+                const wt = fb.wall_thickness_m ?? 0;
+                const outerPoly =
+                  fbPoly.length >= 3 && wt > 0 && fb.lies !== "inside"
+                    ? expandPolygon(fbPoly, wt)
+                    : [];
+                return (
+                  <g key={fb.name}>
+                    {outerPoly.length >= 3 && (
+                      <polygon
+                        points={pointsAttr(outerPoly, plan.px, plan.pv)}
+                        fill={`url(#${uid}-plan-brick)`}
+                        stroke="#9a3412"
+                        strokeWidth={1.1}
+                      />
+                    )}
+                    {fbPoly.length >= 3 ? (
+                      <polygon
+                        points={pointsAttr(fbPoly, plan.px, plan.pv)}
+                        fill="#ffedd5"
+                        fillOpacity={0.75}
+                        stroke="#b44323"
+                        strokeWidth={1.2}
+                        strokeDasharray={fb.lies === "inside" ? "4 3" : undefined}
+                      >
+                        <title>{fb.name}</title>
+                      </polygon>
+                    ) : (
+                      <rect
+                        x={plan.px(fb.x_min)}
+                        y={plan.pv(fb.y_max)}
+                        width={Math.max((fb.x_max - fb.x_min) * plan.scale, 2)}
+                        height={Math.max((fb.y_max - fb.y_min) * plan.scale, 2)}
+                        fill="#d96b27"
+                        fillOpacity={0.22}
+                        stroke="#b44323"
+                        strokeDasharray="4 3"
+                      >
+                        <title>{fb.name}</title>
+                      </rect>
+                    )}
+                  </g>
+                );
+              })}
               {preview.chimneys.map((ch) => {
                 const xc = ch.x_centre ?? planB.max_x;
                 const yc = ch.y_centre ?? 0;
-                if (ch.diameter_m != null || ch.shape === "round") {
+                const wt = ch.wall_thickness_m ?? 0.1143;
+                if (ch.diameter_m != null || ch.shape === "round" || ch.shape === "circle") {
                   const r = ((ch.diameter_m ?? ch.width_m ?? 0.25) / 2) * plan.scale;
+                  const rOut = r + wt * plan.scale;
                   return (
-                    <circle
-                      key={ch.name}
-                      cx={plan.px(xc)}
-                      cy={plan.pv(yc)}
-                      r={Math.max(r, 4)}
-                      fill="#7b746d"
-                      fillOpacity={0.4}
-                      stroke="#1f1b16"
-                    >
-                      <title>{ch.name}</title>
-                    </circle>
+                    <g key={ch.name}>
+                      <circle
+                        cx={plan.px(xc)}
+                        cy={plan.pv(yc)}
+                        r={Math.max(rOut, 6)}
+                        fill={`url(#${uid}-plan-brick)`}
+                        stroke="#334155"
+                      />
+                      <circle
+                        cx={plan.px(xc)}
+                        cy={plan.pv(yc)}
+                        r={Math.max(r, 3)}
+                        fill="#ffffff"
+                        stroke="#1f1b16"
+                      >
+                        <title>{ch.name}</title>
+                      </circle>
+                    </g>
                   );
                 }
                 const cw = ch.width_m ?? ch.diameter_m ?? 0.25;
                 const cd = ch.depth_m ?? ch.diameter_m ?? cw;
+                const inW = Math.max(cd * plan.scale, 4);
+                const inH = Math.max(cw * plan.scale, 4);
+                const wtPx = wt * plan.scale;
+                const nFlues = ch.flue_count ?? 1;
                 return (
-                  <rect
-                    key={ch.name}
-                    x={plan.px(xc - cd / 2)}
-                    y={plan.pv(yc + cw / 2)}
-                    width={Math.max(cd * plan.scale, 4)}
-                    height={Math.max(cw * plan.scale, 4)}
-                    fill="#7b746d"
-                    fillOpacity={0.4}
-                    stroke="#1f1b16"
-                  >
-                    <title>{ch.name}</title>
-                  </rect>
+                  <g key={ch.name}>
+                    <rect
+                      x={plan.px(xc - cd / 2 - wt)}
+                      y={plan.pv(yc + cw / 2 + wt)}
+                      width={inW + wtPx * 2}
+                      height={inH + wtPx * 2}
+                      fill={`url(#${uid}-plan-brick)`}
+                      stroke="#334155"
+                    />
+                    <rect
+                      x={plan.px(xc - cd / 2)}
+                      y={plan.pv(yc + cw / 2)}
+                      width={inW}
+                      height={inH}
+                      fill="#ffffff"
+                      stroke="#1f1b16"
+                    >
+                      <title>{ch.name}</title>
+                    </rect>
+                    {nFlues > 1 &&
+                      Array.from({ length: nFlues - 1 }, (_, k) => {
+                        const fy = plan.pv(yc + cw / 2) + ((k + 1) * inH) / nFlues;
+                        return (
+                          <line
+                            key={`${ch.name}-div-${k}`}
+                            x1={plan.px(xc - cd / 2)}
+                            x2={plan.px(xc + cd / 2)}
+                            y1={fy}
+                            y2={fy}
+                            stroke="#334155"
+                            strokeWidth={1}
+                          />
+                        );
+                      })}
+                  </g>
                 );
               })}
               {(preview.flues ?? []).map((fl) => {
@@ -513,8 +801,7 @@ export function KilnDrawing2D({
                     y={plan.pv(fl.y_max)}
                     width={Math.max((fl.x_max - fl.x_min) * plan.scale, 2)}
                     height={Math.max((fl.y_max - fl.y_min) * plan.scale, 2)}
-                    fill="#38bdf8"
-                    fillOpacity={0.22}
+                    fill="#ffffff"
                     stroke="#0284c7"
                     strokeDasharray="3 2"
                   >
@@ -536,14 +823,15 @@ export function KilnDrawing2D({
                     y={plan.pv(op.y_centre + dy / 2)}
                     width={Math.max(dx * plan.scale, 3)}
                     height={Math.max(dy * plan.scale, 3)}
-                    fill="#facc15"
-                    fillOpacity={0.75}
-                    stroke="#854d0e"
+                    fill="#ffffff"
+                    stroke="#b45309"
+                    strokeWidth={1.1}
                   >
                     <title>{op.name}</title>
                   </rect>
                 );
               })}
+              {planDims.map((d, i) => renderDimLine(d, i, plan.px, plan.pv, units))}
             </svg>
             <figcaption>
               Plan (top)
@@ -552,48 +840,112 @@ export function KilnDrawing2D({
           </figure>
         )}
 
-        {(view === "both" || view === "section") && (
+        {(view === "both" || view === "section" || view === "sheet") && (
           <figure className="drawing">
             <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Cross-section view (x-z)">
-              <line
-                x1={pad / 2}
-                x2={w - pad / 2}
-                y1={sec.pv(0)}
-                y2={sec.pv(0)}
-                stroke="#6b635a"
-                strokeDasharray="6 4"
-              />
-              <text x={pad / 2} y={sec.pv(0) - 4} fontSize={9} fill="#6b635a">
-                z = 0
-              </text>
+              {renderSvgDefs(`${uid}-sec`)}
+              {(preview.substructures ?? []).map((sub) => {
+                if (sub.kind !== "hillside") return null;
+                const poly = toPairs(sub.polygon_xz ?? []);
+                if (poly.length < 3) return null;
+                return (
+                  <polygon
+                    key={`${sub.name}-sec`}
+                    points={pointsAttr(poly, sec.px, sec.pv)}
+                    fill={`url(#${uid}-sec-earth)`}
+                    stroke="#78716c"
+                    strokeWidth={1}
+                  />
+                );
+              })}
+              {(preview.ground_profile ?? []).length >= 2 ? (
+                <polyline
+                  points={pointsAttr(toPairs(preview.ground_profile ?? []), sec.px, sec.pv)}
+                  fill="none"
+                  stroke="#57534e"
+                  strokeWidth={1.3}
+                  strokeDasharray="6 3"
+                />
+              ) : (
+                <>
+                  <line
+                    x1={pad / 2}
+                    x2={w - pad / 2}
+                    y1={sec.pv(0)}
+                    y2={sec.pv(0)}
+                    stroke="#6b635a"
+                    strokeDasharray="6 4"
+                  />
+                  <text x={pad / 2} y={sec.pv(0) - 4} fontSize={9} fill="#6b635a">
+                    z = 0
+                  </text>
+                </>
+              )}
+              {(preview.substructures ?? []).map((sub) => {
+                if (sub.kind === "hillside") return null;
+                const poly = toPairs(sub.polygon_xz ?? []);
+                if (poly.length >= 3) {
+                  return (
+                    <polygon
+                      key={`${sub.name}-sec`}
+                      points={pointsAttr(poly, sec.px, sec.pv)}
+                      fill={`url(#${uid}-sec-brick)`}
+                      stroke="#443c35"
+                    />
+                  );
+                }
+                const fillSub =
+                  sub.kind === "car-frame" || sub.kind === "rail"
+                    ? "#475569"
+                    : sub.kind === "floor" || sub.kind === "car-deck"
+                      ? `url(#${uid}-sec-brick)`
+                      : "#cbd5e1";
+                return (
+                  <rect
+                    key={`${sub.name}-sec`}
+                    x={sec.px(sub.x_min)}
+                    y={sec.pv(sub.z_max)}
+                    width={Math.max((sub.x_max - sub.x_min) * sec.scale, 2)}
+                    height={Math.max((sub.z_max - sub.z_min) * sec.scale, 2)}
+                    fill={fillSub}
+                    stroke="#334155"
+                    strokeWidth={0.9}
+                  >
+                    <title>{sub.name}</title>
+                  </rect>
+                );
+              })}
               {preview.chambers.map((c) => {
                 const zTop = c.z_top ?? c.z_floor + 0.6;
+                const zWallTop = c.spandrel_top_z ?? zTop;
                 const wallSum = c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+                const wf = c.wall_front_m ?? wallSum;
+                const wb = c.wall_back_m ?? wallSum;
                 const firstWall = c.wall_layers[0];
                 const wallFill = firstWall
                   ? (materials.get(firstWall.material) ?? FALLBACK_COLOURS[0])
                   : "#e8c594";
                 return (
                   <g key={`${c.name}-sec`}>
-                    {wallSum > 0 && (
-                      <>
-                        <rect
-                          x={sec.px(c.x_min - wallSum)}
-                          y={sec.pv(zTop)}
-                          width={Math.max(wallSum * sec.scale, 2)}
-                          height={Math.max((zTop - c.z_floor) * sec.scale, 2)}
-                          fill={wallFill}
-                          stroke="#443c35"
-                        />
-                        <rect
-                          x={sec.px(c.x_max)}
-                          y={sec.pv(zTop)}
-                          width={Math.max(wallSum * sec.scale, 2)}
-                          height={Math.max((zTop - c.z_floor) * sec.scale, 2)}
-                          fill={wallFill}
-                          stroke="#443c35"
-                        />
-                      </>
+                    {wf > 0 && (
+                      <rect
+                        x={sec.px(c.x_min - wf)}
+                        y={sec.pv(zWallTop)}
+                        width={Math.max(wf * sec.scale, 2)}
+                        height={Math.max((zWallTop - c.z_floor) * sec.scale, 2)}
+                        fill={wallFill}
+                        stroke="#443c35"
+                      />
+                    )}
+                    {wb > 0 && (
+                      <rect
+                        x={sec.px(c.x_max)}
+                        y={sec.pv(zWallTop)}
+                        width={Math.max(wb * sec.scale, 2)}
+                        height={Math.max((zWallTop - c.z_floor) * sec.scale, 2)}
+                        fill={wallFill}
+                        stroke="#443c35"
+                      />
                     )}
                     <rect
                       x={sec.px(c.x_min)}
@@ -602,7 +954,7 @@ export function KilnDrawing2D({
                       height={Math.max((zTop - c.z_floor) * sec.scale, 2)}
                       fill="#faf8f5"
                       stroke="#1f1b16"
-                      strokeWidth={1.5}
+                      strokeWidth={1.3}
                     />
                     <text
                       x={sec.px((c.x_min + c.x_max) / 2)}
@@ -617,23 +969,77 @@ export function KilnDrawing2D({
                   </g>
                 );
               })}
+              {(preview.walls ?? []).map((wall) => (
+                <rect
+                  key={`${wall.name}-sec`}
+                  x={sec.px(wall.x_min)}
+                  y={sec.pv(wall.z_top)}
+                  width={Math.max((wall.x_max - wall.x_min) * sec.scale, 2)}
+                  height={Math.max((wall.z_top - wall.z_foot) * sec.scale, 2)}
+                  fill={`url(#${uid}-sec-brick)`}
+                  stroke={wall.chosen ? "#9a3412" : "#334155"}
+                  strokeWidth={1.1}
+                >
+                  <title>{wall.name}</title>
+                </rect>
+              ))}
               {preview.fireboxes.map((fb) => {
                 const zFloor = fb.z_floor ?? 0;
                 const zTop = fb.z_top ?? 0.3;
+                const wt = fb.wall_thickness_m ?? 0;
+                const rIn = toPairs(fb.roof_intrados ?? []);
+                const rEx = toPairs(fb.roof_extrados ?? []);
+                const archD =
+                  rIn.length >= 2 && rEx.length >= 2
+                    ? [
+                        ...rIn.map(([x, z], i) => `${i === 0 ? "M" : "L"}${sec.px(x).toFixed(1)},${sec.pv(z).toFixed(1)}`),
+                        ...[...rEx].reverse().map(([x, z]) => `L${sec.px(x).toFixed(1)},${sec.pv(z).toFixed(1)}`),
+                        "Z",
+                      ].join(" ")
+                    : null;
                 return (
-                  <rect
-                    key={`${fb.name}-sec`}
-                    x={sec.px(fb.x_min)}
-                    y={sec.pv(zTop)}
-                    width={Math.max((fb.x_max - fb.x_min) * sec.scale, 2)}
-                    height={Math.max((zTop - zFloor) * sec.scale, 2)}
-                    fill="#d96b27"
-                    fillOpacity={0.22}
-                    stroke="#b44323"
-                    strokeDasharray="4 3"
-                  >
-                    <title>{fb.name}</title>
-                  </rect>
+                  <g key={`${fb.name}-sec`}>
+                    {wt > 0 && fb.lies !== "inside" && (
+                      <rect
+                        x={sec.px(fb.x_min - wt)}
+                        y={sec.pv(fb.wall_z_top ?? zTop)}
+                        width={Math.max((fb.x_max - fb.x_min + wt * 2) * sec.scale, 2)}
+                        height={Math.max(((fb.wall_z_top ?? zTop) - zFloor) * sec.scale, 2)}
+                        fill={`url(#${uid}-sec-brick)`}
+                        stroke="#9a3412"
+                      />
+                    )}
+                    <rect
+                      x={sec.px(fb.x_min)}
+                      y={sec.pv(zTop)}
+                      width={Math.max((fb.x_max - fb.x_min) * sec.scale, 2)}
+                      height={Math.max((zTop - zFloor) * sec.scale, 2)}
+                      fill="#ffedd5"
+                      fillOpacity={0.8}
+                      stroke="#b44323"
+                    >
+                      <title>{fb.name}</title>
+                    </rect>
+                    {archD && (
+                      <path
+                        d={archD}
+                        fill={`url(#${uid}-sec-brick)`}
+                        stroke="#9a3412"
+                        strokeWidth={1.1}
+                      />
+                    )}
+                    {fb.grate_z != null && (
+                      <line
+                        x1={sec.px(fb.x_min)}
+                        x2={sec.px(fb.x_max)}
+                        y1={sec.pv(fb.grate_z)}
+                        y2={sec.pv(fb.grate_z)}
+                        stroke="#7c2d12"
+                        strokeWidth={1.4}
+                        strokeDasharray="4 2"
+                      />
+                    )}
+                  </g>
                 );
               })}
               {preview.bag_walls.map((bw) => {
@@ -654,28 +1060,63 @@ export function KilnDrawing2D({
                   </rect>
                 );
               })}
+              {(preview.settings ?? []).map((st) => (
+                <rect
+                  key={`${st.chamber}-set-sec`}
+                  x={sec.px(st.x_min)}
+                  y={sec.pv(st.z_top)}
+                  width={Math.max((st.x_max - st.x_min) * sec.scale, 2)}
+                  height={Math.max((st.z_top - st.z_foot) * sec.scale, 2)}
+                  fill="#15803d"
+                  fillOpacity={0.08}
+                  stroke="#15803d"
+                  strokeWidth={1}
+                  strokeDasharray="4 3"
+                />
+              ))}
               {preview.chimneys.map((ch) => {
                 const xc = ch.x_centre ?? secB.max_x;
                 const cdBot = ch.depth_m ?? ch.diameter_m ?? 0.25;
                 const cdTop = ch.top_depth_m ?? ch.top_diameter_m ?? cdBot;
+                const wt = ch.wall_thickness_m ?? 0.1143;
                 const zFoot = ch.z_foot ?? 0;
                 const zTop = ch.z_top ?? ch.height_m ?? 1.5;
-                const trapPts: [number, number][] = [
+                const outerPts: [number, number][] = [
+                  [xc - cdBot / 2 - wt, zFoot],
+                  [xc + cdBot / 2 + wt, zFoot],
+                  [xc + cdTop / 2 + wt, zTop],
+                  [xc - cdTop / 2 - wt, zTop],
+                ];
+                const innerPts: [number, number][] = [
                   [xc - cdBot / 2, zFoot],
                   [xc + cdBot / 2, zFoot],
                   [xc + cdTop / 2, zTop],
                   [xc - cdTop / 2, zTop],
                 ];
                 return (
-                  <polygon
-                    key={`${ch.name}-sec`}
-                    points={pointsAttr(trapPts, sec.px, sec.pv)}
-                    fill="#7b746d"
-                    fillOpacity={0.35}
-                    stroke="#1f1b16"
-                  >
-                    <title>{ch.name}</title>
-                  </polygon>
+                  <g key={`${ch.name}-sec`}>
+                    <polygon
+                      points={pointsAttr(outerPts, sec.px, sec.pv)}
+                      fill={`url(#${uid}-sec-brick)`}
+                      stroke="#334155"
+                    />
+                    <polygon
+                      points={pointsAttr(innerPts, sec.px, sec.pv)}
+                      fill="#ffffff"
+                      stroke="#1f1b16"
+                    >
+                      <title>{ch.name}</title>
+                    </polygon>
+                    {ch.has_cap && (
+                      <rect
+                        x={sec.px(xc - cdTop / 2 - wt * 1.3)}
+                        y={sec.pv(zTop + 0.08)}
+                        width={Math.max((cdTop + wt * 2.6) * sec.scale, 6)}
+                        height={3}
+                        fill="#334155"
+                      />
+                    )}
+                  </g>
                 );
               })}
               {(preview.flues ?? []).map((fl) => {
@@ -687,8 +1128,7 @@ export function KilnDrawing2D({
                     y={sec.pv(fl.z_top)}
                     width={Math.max((fl.x_max - fl.x_min) * sec.scale, 2)}
                     height={Math.max((fl.z_top - fl.z_floor) * sec.scale, 2)}
-                    fill="#38bdf8"
-                    fillOpacity={0.22}
+                    fill="#ffffff"
                     stroke="#0284c7"
                     strokeDasharray="3 2"
                   >
@@ -698,8 +1138,9 @@ export function KilnDrawing2D({
               })}
               {(preview.openings ?? []).map((op) => {
                 if (op.x_centre == null || op.z_foot == null || op.z_top == null) return null;
+                const inSec = op.in_section !== false;
                 const span =
-                  op.face === "left" || op.face === "right" || op.face === "roof"
+                  op.face === "left" || op.face === "right" || op.face === "roof" || !inSec
                     ? (op.width_m ?? op.diameter_m ?? 0.2)
                     : Math.max(op.wall_thickness_m ?? 0.22, 0.08);
                 return (
@@ -709,9 +1150,9 @@ export function KilnDrawing2D({
                     y={sec.pv(op.z_top)}
                     width={Math.max(span * sec.scale, 3)}
                     height={Math.max((op.z_top - op.z_foot) * sec.scale, 3)}
-                    fill="#facc15"
-                    fillOpacity={0.75}
-                    stroke="#854d0e"
+                    fill={inSec ? "#faf8f5" : "none"}
+                    stroke={inSec ? "#b45309" : "#92400e"}
+                    strokeDasharray={inSec ? undefined : "3 2"}
                   >
                     <title>{op.name}</title>
                   </rect>
@@ -720,6 +1161,37 @@ export function KilnDrawing2D({
               {preview.roofs.map((r) =>
                 renderRoofSection(r, preview.chambers, materials, sec.px, sec.pv, sec.scale),
               )}
+              {(() => {
+                const pts: [number, number][] = [];
+                for (const fb of preview.fireboxes) {
+                  if (fb.z_floor != null && fb.z_top != null) {
+                    pts.push([(fb.x_min + fb.x_max) / 2, fb.z_floor + 0.55 * (fb.z_top - fb.z_floor)]);
+                  }
+                }
+                for (const c of [...preview.chambers].sort((a, b) => a.x_min - b.x_min)) {
+                  const zt = c.z_top ?? c.z_floor + 0.8;
+                  pts.push([(c.x_min + c.x_max) / 2, c.z_floor + 0.65 * (zt - c.z_floor)]);
+                }
+                for (const ch of preview.chimneys) {
+                  if (ch.x_centre != null && ch.z_foot != null && ch.z_top != null) {
+                    pts.push([ch.x_centre, ch.z_foot + 0.2 * (ch.z_top - ch.z_foot)]);
+                    pts.push([ch.x_centre, ch.z_top - 0.1 * (ch.z_top - ch.z_foot)]);
+                  }
+                }
+                if (pts.length < 2) return null;
+                return (
+                  <polyline
+                    points={pointsAttr(pts, sec.px, sec.pv)}
+                    fill="none"
+                    stroke="#ea580c"
+                    strokeOpacity={0.75}
+                    strokeWidth={1.3}
+                    strokeDasharray="5 3"
+                    markerEnd={`url(#${uid}-sec-arrow)`}
+                  />
+                );
+              })()}
+              {sectionDims.map((d, i) => renderDimLine(d, i, sec.px, sec.pv, units))}
             </svg>
             <figcaption>
               Cross-section
@@ -728,9 +1200,10 @@ export function KilnDrawing2D({
           </figure>
         )}
 
-        {view === "front" && (
+        {(view === "front" || view === "sheet") && (
           <figure className="drawing">
             <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Front cross-section view (y-z)">
+              {renderSvgDefs(`${uid}-front`)}
               <line
                 x1={pad / 2}
                 x2={w - pad / 2}
@@ -739,24 +1212,46 @@ export function KilnDrawing2D({
                 stroke="#6b635a"
                 strokeDasharray="6 4"
               />
+              {(preview.substructures ?? []).map((sub) => {
+                if (sub.kind === "hillside") return null;
+                return (
+                  <rect
+                    key={`${sub.name}-front`}
+                    x={frontTf.px(sub.y_min)}
+                    y={frontTf.pv(sub.z_max)}
+                    width={Math.max((sub.y_max - sub.y_min) * frontTf.scale, 2)}
+                    height={Math.max((sub.z_max - sub.z_min) * frontTf.scale, 2)}
+                    fill={
+                      sub.kind === "car-frame" || sub.kind === "rail"
+                        ? "#475569"
+                        : `url(#${uid}-front-brick)`
+                    }
+                    stroke="#334155"
+                    strokeWidth={0.8}
+                  />
+                );
+              })}
               {preview.chambers.map((c) => {
                 const wallT = c.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+                const wl = c.wall_left_m ?? wallT;
+                const wr = c.wall_right_m ?? wallT;
                 const zTop = c.z_top ?? c.z_floor + 0.6;
+                const zWallTop = c.spandrel_top_z ?? zTop;
                 const yInMin = c.y_min;
                 const yInMax = c.y_max;
-                const yOutMin = yInMin - wallT;
-                const yOutMax = yInMax + wallT;
+                const yOutMin = yInMin - wr;
+                const yOutMax = yInMax + wl;
                 const fill = materials.get(c.wall_layers[0]?.material ?? "") ?? "#f2ebe0";
                 return (
                   <g key={`${c.name}-front`}>
-                    {wallT > 0 && (
+                    {(wl > 0 || wr > 0) && (
                       <rect
                         x={frontTf.px(yOutMin)}
-                        y={frontTf.pv(zTop)}
+                        y={frontTf.pv(zWallTop)}
                         width={Math.max((yOutMax - yOutMin) * frontTf.scale, 2)}
-                        height={Math.max((zTop - c.z_floor) * frontTf.scale, 2)}
+                        height={Math.max((zWallTop - c.z_floor) * frontTf.scale, 2)}
                         fill={fill}
-                        fillOpacity={0.5}
+                        fillOpacity={0.55}
                         stroke="#443c35"
                       />
                     )}
@@ -793,24 +1288,36 @@ export function KilnDrawing2D({
                 const yc = ch.y_centre ?? 0;
                 const cwBot = ch.width_m ?? ch.diameter_m ?? 0.25;
                 const cwTop = ch.top_width_m ?? ch.top_diameter_m ?? cwBot;
+                const wt = ch.wall_thickness_m ?? 0.1143;
                 const zFoot = ch.z_foot ?? 0;
                 const zTop = ch.z_top ?? ch.height_m ?? 1.5;
-                const trapPts: [number, number][] = [
+                const outerPts: [number, number][] = [
+                  [yc - cwBot / 2 - wt, zFoot],
+                  [yc + cwBot / 2 + wt, zFoot],
+                  [yc + cwTop / 2 + wt, zTop],
+                  [yc - cwTop / 2 - wt, zTop],
+                ];
+                const innerPts: [number, number][] = [
                   [yc - cwBot / 2, zFoot],
                   [yc + cwBot / 2, zFoot],
                   [yc + cwTop / 2, zTop],
                   [yc - cwTop / 2, zTop],
                 ];
                 return (
-                  <polygon
-                    key={`${ch.name}-front`}
-                    points={pointsAttr(trapPts, frontTf.px, frontTf.pv)}
-                    fill="#7b746d"
-                    fillOpacity={0.35}
-                    stroke="#1f1b16"
-                  >
-                    <title>{ch.name}</title>
-                  </polygon>
+                  <g key={`${ch.name}-front`}>
+                    <polygon
+                      points={pointsAttr(outerPts, frontTf.px, frontTf.pv)}
+                      fill={`url(#${uid}-front-brick)`}
+                      stroke="#334155"
+                    />
+                    <polygon
+                      points={pointsAttr(innerPts, frontTf.px, frontTf.pv)}
+                      fill="#ffffff"
+                      stroke="#1f1b16"
+                    >
+                      <title>{ch.name}</title>
+                    </polygon>
+                  </g>
                 );
               })}
               {(preview.openings ?? []).map((op) => {
@@ -823,9 +1330,8 @@ export function KilnDrawing2D({
                     y={frontTf.pv(op.z_top)}
                     width={Math.max(ow * frontTf.scale, 3)}
                     height={Math.max((op.z_top - op.z_foot) * frontTf.scale, 3)}
-                    fill="#facc15"
-                    fillOpacity={0.75}
-                    stroke="#854d0e"
+                    fill="#faf8f5"
+                    stroke="#b45309"
                   >
                     <title>{op.name}</title>
                   </rect>
@@ -845,6 +1351,11 @@ export function KilnDrawing2D({
             </li>
           ))}
         </ul>
+      )}
+      {chosenCount > 0 && (
+        <p className="muted chosen-provenance-note">
+          * {chosenCount} unprinted dimension{chosenCount === 1 ? "" : "s"}/part{chosenCount === 1 ? "" : "s"} completed in amber from standard practice.
+        </p>
       )}
     </div>
   );

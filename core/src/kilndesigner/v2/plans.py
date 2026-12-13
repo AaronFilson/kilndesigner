@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from kilndesigner.v2.bom import V2Bom, bom_from_spec
 from kilndesigner.v2.bricks import V2BrickSchedule, bricks_from_spec
@@ -79,6 +80,53 @@ def _pts_attr(pts: Sequence[tuple[float, float]], tf: _ViewportTransform) -> str
     return " ".join(f"{x:.1f},{y:.1f}" for x, y in mapped)
 
 
+def _render_dim_line_svg(
+    el: list[str],
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+    label_txt: str,
+    axis: str,
+    chosen: bool,
+    tf: _ViewportTransform,
+) -> None:
+    color = "#9a3412" if chosen else "#1d4ed8"
+    sx0, sy0 = tf.map_pt(x0, y0)
+    sx1, sy1 = tf.map_pt(x1, y1)
+    el.append(
+        f'<line x1="{sx0:.1f}" y1="{sy0:.1f}" x2="{sx1:.1f}" y2="{sy1:.1f}" '
+        f'stroke="{color}" stroke-width="0.9"/>'
+    )
+    if axis == "h":
+        el.append(
+            f'<line x1="{sx0:.1f}" y1="{sy0 - 4:.1f}" x2="{sx0:.1f}" y2="{sy0 + 4:.1f}" '
+            f'stroke="{color}" stroke-width="0.9"/>'
+        )
+        el.append(
+            f'<line x1="{sx1:.1f}" y1="{sy1 - 4:.1f}" x2="{sx1:.1f}" y2="{sy1 + 4:.1f}" '
+            f'stroke="{color}" stroke-width="0.9"/>'
+        )
+        el.append(
+            f'<text x="{0.5 * (sx0 + sx1):.1f}" y="{0.5 * (sy0 + sy1) - 3:.1f}" '
+            f'text-anchor="middle" font-size="8" font-weight="600" fill="{color}">'
+            f"{_esc(label_txt)}</text>"
+        )
+    else:
+        el.append(
+            f'<line x1="{sx0 - 4:.1f}" y1="{sy0:.1f}" x2="{sx0 + 4:.1f}" y2="{sy0:.1f}" '
+            f'stroke="{color}" stroke-width="0.9"/>'
+        )
+        el.append(
+            f'<line x1="{sx1 - 4:.1f}" y1="{sy1:.1f}" x2="{sx1 + 4:.1f}" y2="{sy1:.1f}" '
+            f'stroke="{color}" stroke-width="0.9"/>'
+        )
+        el.append(
+            f'<text x="{0.5 * (sx0 + sx1) + 4:.1f}" y="{0.5 * (sy0 + sy1) + 3:.1f}" '
+            f'font-size="8" font-weight="600" fill="{color}">{_esc(label_txt)}</text>'
+        )
+
+
 def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
     el: list[str] = [
         '<rect x="20" y="96" width="568" height="404" '
@@ -94,28 +142,55 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
         )
         return el, "n/a"
 
-    tf = _make_transform(bounds, "min_x", "max_x", "min_y", "max_y", 36, 128, 536, 354)
+    tf = _make_transform(bounds, "min_x", "max_x", "min_y", "max_y", 36, 132, 536, 344)
     scale_ratio = max(1, round(1000.0 / max(tf.scale, 1e-3)))
     scale_label = f"~1:{scale_ratio} (SI m)"
 
+    for sub in preview.substructures:
+        if sub.kind in ("car-deck", "car-frame", "rail", "pedestal", "pier"):
+            x0, y0 = tf.map_pt(sub.x_min, sub.y_max)
+            x1, y1 = tf.map_pt(sub.x_max, sub.y_min)
+            fill_s = "#64748b" if sub.kind in ("car-frame", "rail") else "#cbd5e1"
+            el.append(
+                f'<rect x="{min(x0, x1):.1f}" y="{min(y0, y1):.1f}" '
+                f'width="{max(2.0, abs(x1 - x0)):.1f}" height="{max(2.0, abs(y1 - y0)):.1f}" '
+                f'fill="{fill_s}" fill-opacity="0.45" stroke="#475569" stroke-width="0.8"/>'
+            )
+
     for ch in preview.chambers:
-        cum_t = ch.wall_thickness_m
-        for idx, layer in enumerate(reversed(ch.wall_layers)):
-            fill = _LAYER_PALETTE[idx % len(_LAYER_PALETTE)]
-            if ch.plan == "circle" and ch.diameter_m is not None:
-                cx_s, cy_s = tf.map_pt(0.5 * (ch.x_min + ch.x_max), 0.5 * (ch.y_min + ch.y_max))
-                rad_px = (0.5 * ch.diameter_m + cum_t) * tf.scale
-                el.append(
-                    f'<circle cx="{cx_s:.1f}" cy="{cy_s:.1f}" r="{rad_px:.1f}" '
-                    f'fill="{fill}" stroke="#475569" stroke-width="1"/>'
+        has_asym = (
+            abs(ch.wall_front_m - ch.wall_back_m) > 1e-4
+            or abs(ch.wall_left_m - ch.wall_right_m) > 1e-4
+            or abs(ch.wall_front_m - ch.wall_left_m) > 1e-4
+        )
+        if has_asym and ch.plan not in ("circle", "polygon", "outline"):
+            ox0, oy0 = tf.map_pt(ch.x_min - ch.wall_front_m, ch.y_max + ch.wall_left_m)
+            ox1, oy1 = tf.map_pt(ch.x_max + ch.wall_back_m, ch.y_min - ch.wall_right_m)
+            el.append(
+                f'<rect x="{min(ox0, ox1):.1f}" y="{min(oy0, oy1):.1f}" '
+                f'width="{max(2.0, abs(ox1 - ox0)):.1f}" height="{max(2.0, abs(oy1 - oy0)):.1f}" '
+                'fill="url(#hatch-brick)" stroke="#475569" stroke-width="1"/>'
+            )
+        else:
+            cum_t = ch.wall_thickness_m
+            for idx, layer in enumerate(reversed(ch.wall_layers)):
+                fill = (
+                    "url(#hatch-brick)" if idx == 0 else _LAYER_PALETTE[idx % len(_LAYER_PALETTE)]
                 )
-            else:
-                outer = offset_polygon_miter(ch.polygon, cum_t)
-                el.append(
-                    f'<polygon points="{_pts_attr(outer, tf)}" fill="{fill}" '
-                    'stroke="#475569" stroke-width="1"/>'
-                )
-            cum_t -= layer.thickness_m
+                if ch.plan == "circle" and ch.diameter_m is not None:
+                    cx_s, cy_s = tf.map_pt(0.5 * (ch.x_min + ch.x_max), 0.5 * (ch.y_min + ch.y_max))
+                    rad_px = (0.5 * ch.diameter_m + cum_t) * tf.scale
+                    el.append(
+                        f'<circle cx="{cx_s:.1f}" cy="{cy_s:.1f}" r="{rad_px:.1f}" '
+                        f'fill="{fill}" stroke="#475569" stroke-width="1"/>'
+                    )
+                else:
+                    outer = offset_polygon_miter(ch.polygon, cum_t)
+                    el.append(
+                        f'<polygon points="{_pts_attr(outer, tf)}" fill="{fill}" '
+                        'stroke="#475569" stroke-width="1"/>'
+                    )
+                cum_t -= layer.thickness_m
 
         el.append(
             f'<polygon points="{_pts_attr(ch.polygon, tf)}" fill="#fff7ed" '
@@ -127,17 +202,54 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
             f'font-size="11" font-weight="600" fill="#0f172a">{_esc(ch.name)}</text>'
         )
 
-    for fb in preview.fireboxes:
-        x0, y0 = tf.map_pt(fb.x_min, fb.y_max)
-        x1, y1 = tf.map_pt(fb.x_max, fb.y_min)
+    for w in preview.walls:
+        wx0, wy0 = tf.map_pt(w.x_min, w.y_max)
+        wx1, wy1 = tf.map_pt(w.x_max, w.y_min)
+        stroke_c = "#9a3412" if w.chosen else "#334155"
         el.append(
-            f'<rect x="{min(x0, x1):.1f}" y="{min(y0, y1):.1f}" '
-            f'width="{max(2.0, abs(x1 - x0)):.1f}" height="{max(2.0, abs(y1 - y0)):.1f}" '
-            'fill="#ffedd5" fill-opacity="0.8" stroke="#ea580c" '
-            'stroke-width="1.4" stroke-dasharray="4,2"/>'
+            f'<rect x="{min(wx0, wx1):.1f}" y="{min(wy0, wy1):.1f}" '
+            f'width="{max(2.0, abs(wx1 - wx0)):.1f}" height="{max(2.0, abs(wy1 - wy0)):.1f}" '
+            f'fill="url(#hatch-brick)" stroke="{stroke_c}" stroke-width="1.2"/>'
         )
+
+    for st in preview.settings:
+        sx0, sy0 = tf.map_pt(st.x_min, st.y_max)
+        sx1, sy1 = tf.map_pt(st.x_max, st.y_min)
         el.append(
-            f'<text x="{0.5 * (x0 + x1):.1f}" y="{0.5 * (y0 + y1) + 4:.1f}" text-anchor="middle" '
+            f'<rect x="{min(sx0, sx1):.1f}" y="{min(sy0, sy1):.1f}" '
+            f'width="{max(2.0, abs(sx1 - sx0)):.1f}" height="{max(2.0, abs(sy1 - sy0)):.1f}" '
+            'fill="#dcfce7" fill-opacity="0.35" stroke="#15803d" stroke-width="1.1" '
+            'stroke-dasharray="4,2"/>'
+        )
+
+    for fb in preview.fireboxes:
+        if fb.polygon and fb.wall_thickness_m > 0.0 and fb.lies != "inside":
+            outer_fb = offset_polygon_miter(fb.polygon, fb.wall_thickness_m)
+            el.append(
+                f'<polygon points="{_pts_attr(outer_fb, tf)}" fill="url(#hatch-brick)" '
+                'stroke="#9a3412" stroke-width="1.2"/>'
+            )
+            el.append(
+                f'<polygon points="{_pts_attr(fb.polygon, tf)}" fill="#ffedd5" '
+                'stroke="#ea580c" stroke-width="1.3"/>'
+            )
+        elif fb.polygon:
+            el.append(
+                f'<polygon points="{_pts_attr(fb.polygon, tf)}" fill="#ffedd5" '
+                'fill-opacity="0.85" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="4,2"/>'
+            )
+        else:
+            x0, y0 = tf.map_pt(fb.x_min, fb.y_max)
+            x1, y1 = tf.map_pt(fb.x_max, fb.y_min)
+            el.append(
+                f'<rect x="{min(x0, x1):.1f}" y="{min(y0, y1):.1f}" '
+                f'width="{max(2.0, abs(x1 - x0)):.1f}" height="{max(2.0, abs(y1 - y0)):.1f}" '
+                'fill="#ffedd5" fill-opacity="0.8" stroke="#ea580c" '
+                'stroke-width="1.4" stroke-dasharray="4,2"/>'
+            )
+        fcx, fcy = tf.map_pt(0.5 * (fb.x_min + fb.x_max), 0.5 * (fb.y_min + fb.y_max))
+        el.append(
+            f'<text x="{fcx:.1f}" y="{fcy + 4:.1f}" text-anchor="middle" '
             f'font-size="9" fill="#9a3412">{_esc(fb.name)}</text>'
         )
 
@@ -147,18 +259,19 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
         el.append(
             f'<rect x="{min(x0, x1):.1f}" y="{min(y0, y1):.1f}" '
             f'width="{max(2.0, abs(x1 - x0)):.1f}" height="{max(2.0, abs(y1 - y0)):.1f}" '
-            'fill="#475569" fill-opacity="0.65" stroke="#1e293b" stroke-width="1"/>'
+            'fill="#475569" fill-opacity="0.7" stroke="#1e293b" stroke-width="1"/>'
         )
 
     for chm in preview.chimneys:
         if chm.x_centre is None or chm.y_centre is None:
             continue
         cx_s, cy_s = tf.map_pt(chm.x_centre, chm.y_centre)
+        wt_px = max(2.0, chm.wall_thickness_m * tf.scale)
         if chm.shape == "circle" and chm.diameter_m is not None:
             r_px = max(3.0, 0.5 * chm.diameter_m * tf.scale)
             el.append(
-                f'<circle cx="{cx_s:.1f}" cy="{cy_s:.1f}" r="{r_px + 4:.1f}" '
-                'fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>'
+                f'<circle cx="{cx_s:.1f}" cy="{cy_s:.1f}" r="{r_px + wt_px:.1f}" '
+                'fill="url(#hatch-brick)" stroke="#334155" stroke-width="1.2"/>'
             )
             el.append(
                 f'<circle cx="{cx_s:.1f}" cy="{cy_s:.1f}" r="{r_px:.1f}" '
@@ -168,15 +281,23 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
             dx = (chm.depth_m or chm.diameter_m or 0.3) * tf.scale
             dy = (chm.width_m or chm.diameter_m or 0.3) * tf.scale
             el.append(
-                f'<rect x="{cx_s - 0.5 * dx - 3:.1f}" y="{cy_s - 0.5 * dy - 3:.1f}" '
-                f'width="{dx + 6:.1f}" height="{dy + 6:.1f}" '
-                'fill="#cbd5e1" stroke="#334155" stroke-width="1.2"/>'
+                f'<rect x="{cx_s - 0.5 * dx - wt_px:.1f}" y="{cy_s - 0.5 * dy - wt_px:.1f}" '
+                f'width="{dx + 2.0 * wt_px:.1f}" height="{dy + 2.0 * wt_px:.1f}" '
+                'fill="url(#hatch-brick)" stroke="#334155" stroke-width="1.2"/>'
             )
             el.append(
                 f'<rect x="{cx_s - 0.5 * dx:.1f}" y="{cy_s - 0.5 * dy:.1f}" '
                 f'width="{max(2.0, dx):.1f}" height="{max(2.0, dy):.1f}" '
                 'fill="#ffffff" stroke="#0f172a" stroke-width="1.2"/>'
             )
+            if chm.flue_count is not None and chm.flue_count > 1:
+                for k_f in range(1, chm.flue_count):
+                    fy = cy_s - 0.5 * dy + (k_f * dy) / chm.flue_count
+                    el.append(
+                        f'<line x1="{cx_s - 0.5 * dx:.1f}" y1="{fy:.1f}" '
+                        f'x2="{cx_s + 0.5 * dx:.1f}" y2="{fy:.1f}" '
+                        'stroke="#334155" stroke-width="1"/>'
+                    )
         el.append(
             f'<text x="{cx_s:.1f}" y="{cy_s - 10:.1f}" text-anchor="middle" '
             f'font-size="9" fill="#1e293b">{_esc(chm.name)}</text>'
@@ -189,7 +310,7 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
             el.append(
                 f'<rect x="{min(fx0, fx1):.1f}" y="{min(fy0, fy1):.1f}" '
                 f'width="{max(2.0, abs(fx1 - fx0)):.1f}" height="{max(2.0, abs(fy1 - fy0)):.1f}" '
-                'fill="#e0f2fe" stroke="#0284c7" stroke-width="1" stroke-dasharray="3,2"/>'
+                'fill="#ffffff" stroke="#0284c7" stroke-width="1" stroke-dasharray="3,2"/>'
             )
 
     for op in preview.openings:
@@ -206,8 +327,20 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
         el.append(
             f'<rect x="{min(ox0, ox1):.1f}" y="{min(oy0, oy1):.1f}" '
             f'width="{max(2.0, abs(ox1 - ox0)):.1f}" height="{max(2.0, abs(oy1 - oy0)):.1f}" '
-            'fill="#fef9c3" stroke="#ca8a04" stroke-width="1.1"/>'
+            'fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>'
         )
+
+    for d in preview.dimensions:
+        if (
+            d.view == "plan"
+            and d.x0 is not None
+            and d.x1 is not None
+            and d.y0 is not None
+            and d.y1 is not None
+            and d.axis is not None
+        ):
+            lbl = f"{d.value_m:.2f}m{'*' if d.chosen else ''}"
+            _render_dim_line_svg(el, d.x0, d.y0, d.x1, d.y1, lbl, d.axis, d.chosen, tf)
 
     return el, scale_label
 
@@ -227,41 +360,91 @@ def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
         )
         return el, "n/a"
 
-    tf = _make_transform(bounds, "min_x", "max_x", "min_z", "max_z", 618, 128, 546, 354)
+    tf = _make_transform(bounds, "min_x", "max_x", "min_z", "max_z", 618, 132, 546, 344)
     scale_ratio = max(1, round(1000.0 / max(tf.scale, 1e-3)))
     scale_label = f"~1:{scale_ratio} (SI m)"
 
-    # Floor datum z = 0 line
-    _, z0_svg = tf.map_pt(bounds["min_x"], 0.0)
-    if 128.0 <= z0_svg <= 488.0:
+    # Earth / Hillside substructures and floor datum
+    for sub in preview.substructures:
+        if sub.kind == "hillside" and len(sub.polygon_xz) >= 3:
+            el.append(
+                f'<polygon points="{_pts_attr(sub.polygon_xz, tf)}" '
+                'fill="url(#hatch-earth)" stroke="#78716c" stroke-width="1"/>'
+            )
+
+    if len(preview.ground_profile) >= 2:
         el.append(
-            f'<line x1="618" y1="{z0_svg:.1f}" x2="1164" y2="{z0_svg:.1f}" '
-            'stroke="#94a3b8" stroke-width="1" stroke-dasharray="6,3"/>'
+            f'<polyline points="{_pts_attr(preview.ground_profile, tf)}" '
+            'fill="none" stroke="#57534e" stroke-width="1.4" stroke-dasharray="5,3"/>'
         )
-        el.append(
-            f'<text x="622" y="{z0_svg - 4:.1f}" font-size="9" fill="#64748b">'
-            "z = 0.00 m (floor datum)</text>"
-        )
+    else:
+        _, z0_svg = tf.map_pt(bounds["min_x"], 0.0)
+        if 128.0 <= z0_svg <= 488.0:
+            el.append(
+                f'<line x1="618" y1="{z0_svg:.1f}" x2="1164" y2="{z0_svg:.1f}" '
+                'stroke="#94a3b8" stroke-width="1" stroke-dasharray="6,3"/>'
+            )
+
+    for sub in preview.substructures:
+        if sub.kind == "hillside":
+            continue
+        if len(sub.polygon_xz) >= 3:
+            el.append(
+                f'<polygon points="{_pts_attr(sub.polygon_xz, tf)}" '
+                'fill="url(#hatch-brick)" stroke="#475569" stroke-width="1"/>'
+            )
+        else:
+            sx0, sz0 = tf.map_pt(sub.x_min, sub.z_max)
+            sx1, sz1 = tf.map_pt(sub.x_max, sub.z_min)
+            fill_s = (
+                "#475569"
+                if sub.kind in ("car-frame", "rail")
+                else ("url(#hatch-brick)" if sub.kind in ("floor", "car-deck") else "#cbd5e1")
+            )
+            el.append(
+                f'<rect x="{min(sx0, sx1):.1f}" y="{min(sz0, sz1):.1f}" '
+                f'width="{max(2.0, abs(sx1 - sx0)):.1f}" height="{max(2.0, abs(sz1 - sz0)):.1f}" '
+                f'fill="{fill_s}" stroke="#334155" stroke-width="0.9"/>'
+            )
 
     for ch in preview.chambers:
-        z_top = ch.z_top if ch.z_top is not None else ch.z_floor
+        z_top = ch.spandrel_top_z or ch.z_top or ch.z_floor
         if z_top > ch.z_floor:
-            wt = ch.wall_thickness_m
-            if wt > 0.0:
-                wx0, wz0 = tf.map_pt(ch.x_min - wt, z_top)
-                wx1, wz1 = tf.map_pt(ch.x_max + wt, ch.z_floor)
+            if ch.wall_front_m > 0.0:
+                fx0, fz0 = tf.map_pt(ch.x_min - ch.wall_front_m, z_top)
+                fx1, fz1 = tf.map_pt(ch.x_min, ch.z_floor)
                 el.append(
-                    f'<rect x="{min(wx0, wx1):.1f}" y="{min(wz0, wz1):.1f}" '
-                    f'width="{abs(wx1 - wx0):.1f}" height="{abs(wz1 - wz0):.1f}" '
-                    'fill="#e2e8f0" stroke="#475569" stroke-width="1"/>'
+                    f'<rect x="{min(fx0, fx1):.1f}" y="{min(fz0, fz1):.1f}" '
+                    f'width="{max(1.5, abs(fx1 - fx0)):.1f}" '
+                    f'height="{max(2.0, abs(fz1 - fz0)):.1f}" '
+                    'fill="url(#hatch-brick)" stroke="#475569" stroke-width="1"/>'
                 )
-            cx0, cz0 = tf.map_pt(ch.x_min, z_top)
+            if ch.wall_back_m > 0.0:
+                bx0, bz0 = tf.map_pt(ch.x_max, z_top)
+                bx1, bz1 = tf.map_pt(ch.x_max + ch.wall_back_m, ch.z_floor)
+                el.append(
+                    f'<rect x="{min(bx0, bx1):.1f}" y="{min(bz0, bz1):.1f}" '
+                    f'width="{max(1.5, abs(bx1 - bx0)):.1f}" '
+                    f'height="{max(2.0, abs(bz1 - bz0)):.1f}" '
+                    'fill="url(#hatch-brick)" stroke="#475569" stroke-width="1"/>'
+                )
+            cx0, cz0 = tf.map_pt(ch.x_min, ch.z_top or ch.z_floor)
             cx1, cz1 = tf.map_pt(ch.x_max, ch.z_floor)
             el.append(
                 f'<rect x="{min(cx0, cx1):.1f}" y="{min(cz0, cz1):.1f}" '
                 f'width="{max(2.0, abs(cx1 - cx0)):.1f}" height="{max(2.0, abs(cz1 - cz0)):.1f}" '
-                'fill="#fff7ed" stroke="#0f172a" stroke-width="1.5"/>'
+                'fill="#fff7ed" stroke="#0f172a" stroke-width="1.3"/>'
             )
+
+    for w in preview.walls:
+        wx0, wz0 = tf.map_pt(w.x_min, w.z_top)
+        wx1, wz1 = tf.map_pt(w.x_max, w.z_foot)
+        stroke_c = "#9a3412" if w.chosen else "#334155"
+        el.append(
+            f'<rect x="{min(wx0, wx1):.1f}" y="{min(wz0, wz1):.1f}" '
+            f'width="{max(2.0, abs(wx1 - wx0)):.1f}" height="{max(2.0, abs(wz1 - wz0)):.1f}" '
+            f'fill="url(#hatch-brick)" stroke="{stroke_c}" stroke-width="1.2"/>'
+        )
 
     for bw in preview.bag_walls:
         if bw.z_foot is not None and bw.z_top is not None and bw.z_top > bw.z_foot:
@@ -275,19 +458,53 @@ def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
 
     for fb in preview.fireboxes:
         if fb.z_floor is not None and fb.z_top is not None and fb.z_top > fb.z_floor:
-            fx0, fz0 = tf.map_pt(fb.x_min, fb.z_top)
-            fx1, fz1 = tf.map_pt(fb.x_max, fb.z_floor)
+            if fb.wall_thickness_m > 0.0 and fb.lies != "inside":
+                wt = fb.wall_thickness_m
+                oz0 = fb.wall_z_top or fb.z_top
+                fx0, fz0 = tf.map_pt(fb.x_min - wt, oz0)
+                fx1, fz1 = tf.map_pt(fb.x_max + wt, fb.z_floor)
+                el.append(
+                    f'<rect x="{min(fx0, fx1):.1f}" y="{min(fz0, fz1):.1f}" '
+                    f'width="{max(2.0, abs(fx1 - fx0)):.1f}" '
+                    f'height="{max(2.0, abs(fz1 - fz0)):.1f}" '
+                    'fill="url(#hatch-brick)" stroke="#9a3412" stroke-width="1"/>'
+                )
+            ix0, iz0 = tf.map_pt(fb.x_min, fb.z_top)
+            ix1, iz1 = tf.map_pt(fb.x_max, fb.z_floor)
             el.append(
-                f'<rect x="{min(fx0, fx1):.1f}" y="{min(fz0, fz1):.1f}" '
-                f'width="{max(2.0, abs(fx1 - fx0)):.1f}" height="{max(2.0, abs(fz1 - fz0)):.1f}" '
-                'fill="#ffedd5" stroke="#ea580c" stroke-width="1.2" stroke-dasharray="4,2"/>'
+                f'<rect x="{min(ix0, ix1):.1f}" y="{min(iz0, iz1):.1f}" '
+                f'width="{max(2.0, abs(ix1 - ix0)):.1f}" height="{max(2.0, abs(iz1 - iz0)):.1f}" '
+                'fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>'
             )
+            if len(fb.roof_intrados) >= 2 and len(fb.roof_extrados) >= 2:
+                rf_ring = (*fb.roof_intrados, *reversed(fb.roof_extrados))
+                el.append(
+                    f'<polygon points="{_pts_attr(rf_ring, tf)}" fill="#cbd5e1" '
+                    'stroke="#9a3412" stroke-width="1.2"/>'
+                )
+            if fb.grate_z is not None:
+                gx0, gz = tf.map_pt(fb.x_min, fb.grate_z)
+                gx1, _ = tf.map_pt(fb.x_max, fb.grate_z)
+                el.append(
+                    f'<line x1="{gx0:.1f}" y1="{gz:.1f}" x2="{gx1:.1f}" y2="{gz:.1f}" '
+                    'stroke="#7c2d12" stroke-width="1.5" stroke-dasharray="4,2"/>'
+                )
+
+    for st in preview.settings:
+        sx0, sz0 = tf.map_pt(st.x_min, st.z_top)
+        sx1, sz1 = tf.map_pt(st.x_max, st.z_foot)
+        el.append(
+            f'<rect x="{min(sx0, sx1):.1f}" y="{min(sz0, sz1):.1f}" '
+            f'width="{max(2.0, abs(sx1 - sx0)):.1f}" height="{max(2.0, abs(sz1 - sz0)):.1f}" '
+            'fill="#dcfce7" fill-opacity="0.35" stroke="#15803d" stroke-width="1.1" '
+            'stroke-dasharray="4,2"/>'
+        )
 
     for rf in preview.roofs:
         if len(rf.intrados) >= 2 and len(rf.extrados) >= 2:
             ring_pts = (*rf.intrados, *reversed(rf.extrados))
             el.append(
-                f'<polygon points="{_pts_attr(ring_pts, tf)}" fill="#cbd5e1" '
+                f'<polygon points="{_pts_attr(ring_pts, tf)}" fill="url(#hatch-brick)" '
                 'stroke="#0f172a" stroke-width="1.6"/>'
             )
             mid_x, mid_z = rf.extrados[len(rf.extrados) // 2]
@@ -308,16 +525,36 @@ def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
             top_hw = 0.5 * (
                 chm.top_depth_m or chm.top_diameter_m or chm.depth_m or chm.diameter_m or 0.3
             )
-            trap_pts = (
+            wt = chm.wall_thickness_m
+            outer_pts = (
+                (chm.x_centre - bot_hw - wt, chm.z_foot),
+                (chm.x_centre + bot_hw + wt, chm.z_foot),
+                (chm.x_centre + top_hw + wt, chm.z_top),
+                (chm.x_centre - top_hw - wt, chm.z_top),
+            )
+            inner_pts = (
                 (chm.x_centre - bot_hw, chm.z_foot),
                 (chm.x_centre + bot_hw, chm.z_foot),
                 (chm.x_centre + top_hw, chm.z_top),
                 (chm.x_centre - top_hw, chm.z_top),
             )
             el.append(
-                f'<polygon points="{_pts_attr(trap_pts, tf)}" '
-                'fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>'
+                f'<polygon points="{_pts_attr(outer_pts, tf)}" '
+                'fill="url(#hatch-brick)" stroke="#334155" stroke-width="1.3"/>'
             )
+            el.append(
+                f'<polygon points="{_pts_attr(inner_pts, tf)}" '
+                'fill="#ffffff" stroke="#334155" stroke-width="0.9"/>'
+            )
+            if chm.has_cap:
+                cx0, cz0 = tf.map_pt(chm.x_centre - top_hw - wt * 1.4, chm.z_top + 0.08)
+                cx1, cz1 = tf.map_pt(chm.x_centre + top_hw + wt * 1.4, chm.z_top + 0.04)
+                el.append(
+                    f'<rect x="{min(cx0, cx1):.1f}" y="{min(cz0, cz1):.1f}" '
+                    f'width="{max(4.0, abs(cx1 - cx0)):.1f}" '
+                    f'height="{max(2.0, abs(cz1 - cz0)):.1f}" '
+                    'fill="#334155"/>'
+                )
 
     for fl in preview.flues:
         if (
@@ -332,7 +569,7 @@ def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
             el.append(
                 f'<rect x="{min(fx0, fx1):.1f}" y="{min(fz0, fz1):.1f}" '
                 f'width="{max(2.0, abs(fx1 - fx0)):.1f}" height="{max(2.0, abs(fz1 - fz0)):.1f}" '
-                'fill="#e0f2fe" stroke="#0284c7" stroke-width="1" stroke-dasharray="3,2"/>'
+                'fill="#ffffff" stroke="#0284c7" stroke-width="1" stroke-dasharray="3,2"/>'
             )
 
     for op in preview.openings:
@@ -344,16 +581,57 @@ def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
         ):
             ox_span = (
                 op.width_m or op.diameter_m or 0.2
-                if op.face in ("left", "right", "roof")
+                if op.face in ("left", "right", "roof") or not op.in_section
                 else max(op.wall_thickness_m, 0.08)
             )
             ox0, oz0 = tf.map_pt(op.x_centre - 0.5 * ox_span, op.z_top)
             ox1, oz1 = tf.map_pt(op.x_centre + 0.5 * ox_span, op.z_foot)
-            el.append(
-                f'<rect x="{min(ox0, ox1):.1f}" y="{min(oz0, oz1):.1f}" '
-                f'width="{max(2.0, abs(ox1 - ox0)):.1f}" height="{max(2.0, abs(oz1 - oz0)):.1f}" '
-                'fill="#fef9c3" stroke="#ca8a04" stroke-width="1.1"/>'
-            )
+            if op.in_section:
+                el.append(
+                    f'<rect x="{min(ox0, ox1):.1f}" y="{min(oz0, oz1):.1f}" '
+                    f'width="{max(2.0, abs(ox1 - ox0)):.1f}" '
+                    f'height="{max(2.0, abs(oz1 - oz0)):.1f}" '
+                    'fill="#fff7ed" stroke="#b45309" stroke-width="1.2"/>'
+                )
+            else:
+                el.append(
+                    f'<rect x="{min(ox0, ox1):.1f}" y="{min(oz0, oz1):.1f}" '
+                    f'width="{max(2.0, abs(ox1 - ox0)):.1f}" '
+                    f'height="{max(2.0, abs(oz1 - oz0)):.1f}" '
+                    'fill="none" stroke="#92400e" stroke-width="1" stroke-dasharray="3,2"/>'
+                )
+
+    # Flame / draft flow arrow along chambers
+    flow_pts: list[tuple[float, float]] = []
+    for fb in preview.fireboxes:
+        if fb.z_floor is not None and fb.z_top is not None:
+            fb_zm = fb.z_floor + 0.55 * (fb.z_top - fb.z_floor)
+            flow_pts.append((0.5 * (fb.x_min + fb.x_max), fb_zm))
+    for ch in sorted(preview.chambers, key=lambda c: c.x_min):
+        ch_zt = ch.z_top or (ch.z_floor + 0.8)
+        flow_pts.append((0.5 * (ch.x_min + ch.x_max), ch.z_floor + 0.65 * (ch_zt - ch.z_floor)))
+    for chm in preview.chimneys:
+        if chm.x_centre is not None and chm.z_foot is not None and chm.z_top is not None:
+            flow_pts.append((chm.x_centre, chm.z_foot + 0.2 * (chm.z_top - chm.z_foot)))
+            flow_pts.append((chm.x_centre, chm.z_top - 0.1 * (chm.z_top - chm.z_foot)))
+    if len(flow_pts) >= 2:
+        el.append(
+            f'<polyline points="{_pts_attr(flow_pts, tf)}" fill="none" stroke="#ea580c" '
+            'stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="5,3" '
+            'marker-end="url(#flow-arrow)"/>'
+        )
+
+    for d in preview.dimensions:
+        if (
+            d.view == "section"
+            and d.x0 is not None
+            and d.x1 is not None
+            and d.y0 is not None
+            and d.y1 is not None
+            and d.axis is not None
+        ):
+            lbl = f"{d.value_m:.2f}m{'*' if d.chosen else ''}"
+            _render_dim_line_svg(el, d.x0, d.y0, d.x1, d.y1, lbl, d.axis, d.chosen, tf)
 
     return el, scale_label
 
@@ -455,9 +733,11 @@ def build_plan_svg(
     spec: KilnSpec,
     preview: GeometryPreview | None = None,
     bom: V2Bom | None = None,
+    *,
+    choices: Sequence[Any] = (),
 ) -> str:
     """Build a self-contained 1200 x 820 SI blueprint SVG for a ``KilnSpec``."""
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else geometry_preview_from_spec(spec, choices=choices)
     bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
 
     plan_el, plan_scale = _render_plan_view(geom)
@@ -465,10 +745,32 @@ def build_plan_svg(
     dim_el = _render_dimensions_panel(geom)
     sched_el = _render_schedule_panel(bom_data)
 
+    prov_txt = (
+        f"  |  * {len(geom.chosen_summary)} unprinted part(s) completed in amber"
+        if geom.chosen_summary
+        else ""
+    )
+
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_SVG_W} {_SVG_H}" '
         f'width="{_SVG_W}" height="{_SVG_H}" '
         'font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">',
+        "<defs>"
+        '<pattern id="hatch-brick" width="8" height="8" patternUnits="userSpaceOnUse" '
+        'patternTransform="rotate(45)">'
+        '<rect width="8" height="8" fill="#e2e8f0"/>'
+        '<line x1="0" y1="0" x2="0" y2="8" stroke="#64748b" stroke-width="1.2"/>'
+        "</pattern>"
+        '<pattern id="hatch-earth" width="10" height="10" patternUnits="userSpaceOnUse" '
+        'patternTransform="rotate(-30)">'
+        '<rect width="10" height="10" fill="#d6d3d1"/>'
+        '<line x1="0" y1="0" x2="0" y2="10" stroke="#78716c" stroke-width="1.1"/>'
+        "</pattern>"
+        '<marker id="flow-arrow" viewBox="0 0 10 10" refX="7" refY="5" '
+        'markerWidth="5" markerHeight="5" orient="auto-start-reverse">'
+        '<path d="M 0 1 L 8 5 L 0 9 z" fill="#ea580c"/>'
+        "</marker>"
+        "</defs>",
         '<rect x="0" y="0" width="1200" height="820" fill="#f8fafc"/>',
         '<rect x="10" y="10" width="1180" height="800" '
         'fill="none" stroke="#1e293b" stroke-width="2"/>',
@@ -478,7 +780,8 @@ def build_plan_svg(
         f'<text x="34" y="45" font-size="18" font-weight="700" '
         f'fill="#0f172a">{_esc(spec.name)}</text>',
         f'<text x="34" y="68" font-size="12" fill="#475569">'
-        f"ID: {_esc(spec.id)}  |  Mode: {_esc(spec.mode)}  |  Units: SI (m, mm, kg)</text>",
+        f"ID: {_esc(spec.id)}  |  Mode: {_esc(spec.mode)}  |  Units: SI (m, mm, kg)"
+        f"{_esc(prov_txt)}</text>",
         f'<text x="1166" y="44" text-anchor="end" font-size="11.5" '
         f'font-weight="600" fill="#0f172a">'
         f"Plan {_esc(plan_scale)}  |  Section {_esc(sec_scale)}</text>",
@@ -729,9 +1032,11 @@ def build_plan_html(
     hardware: V2HardwareSizing | None = None,
     bricks: V2BrickSchedule | None = None,
     foundation: FoundationAnalysis | None = None,
+    *,
+    choices: Sequence[Any] = (),
 ) -> str:
     """Build a standalone, ``@media print``-ready HTML build packet for a ``KilnSpec``."""
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else geometry_preview_from_spec(spec, choices=choices)
     bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
     rep = report if report is not None else design_spec(spec)
     findings = tuple(checks) if checks is not None else checks_from_report(spec, rep, preview=geom)

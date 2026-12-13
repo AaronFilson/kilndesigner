@@ -10,8 +10,10 @@ import type {
   PlanChamber2D,
   SectionRoof2D,
   Setting2D,
+  Substructure2D,
   V2GeometryPreview,
   V2ResolvedMeshResponse,
+  Wall2D,
 } from "./geometryTypes";
 
 export type Vec3 = readonly [number, number, number];
@@ -485,7 +487,8 @@ function buildChamber(
   const innerPoly = cleanPolygon(chamber.polygon, chamber);
   const zFloor = chamber.z_floor;
   const zTop = chamber.z_top ?? zFloor + 0.6;
-  const floorThickness = 0.08;
+  const zWallTop = chamber.spandrel_top_z ?? zTop;
+  const floorThickness = chamber.floor_thickness_m ?? 0.08;
 
   const layers =
     chamber.wall_layers.length > 0
@@ -493,15 +496,100 @@ function buildChamber(
       : [{ material: "Brick", role: null, thickness_m: 0.114 }];
 
   const totalWall = layers.reduce((s, l) => s + l.thickness_m, 0);
-  const outerFloorPoly = offsetPolygonOutward(innerPoly, totalWall);
-  builder.addPrism(
-    outerFloorPoly,
-    zFloor - floorThickness,
-    zFloor,
-    "#9e9589",
-    chamber.name,
-    "floor",
-  );
+  const wf = chamber.wall_front_m ?? totalWall;
+  const wb = chamber.wall_back_m ?? totalWall;
+  const wl = chamber.wall_left_m ?? totalWall;
+  const wr = chamber.wall_right_m ?? totalWall;
+  const isRectPlan =
+    chamber.plan !== "circle" && chamber.plan !== "polygon" && chamber.plan !== "outline";
+  const hasPerFace =
+    Math.abs(wf - wb) > 1e-4 || Math.abs(wl - wr) > 1e-4 || Math.abs(wf - wl) > 1e-4;
+
+  if (isRectPlan) {
+    builder.addBox(
+      chamber.x_min - wf,
+      chamber.x_max + wb,
+      chamber.y_min - wr,
+      chamber.y_max + wl,
+      zFloor - floorThickness,
+      zFloor,
+      "#9e9589",
+      chamber.name,
+      "floor",
+    );
+  } else {
+    const outerFloorPoly = offsetPolygonOutward(innerPoly, totalWall);
+    builder.addPrism(
+      outerFloorPoly,
+      zFloor - floorThickness,
+      zFloor,
+      "#9e9589",
+      chamber.name,
+      "floor",
+    );
+  }
+
+  if (isRectPlan && hasPerFace) {
+    const firstMat = layers[0]!.material;
+    if (!materialIndex.has(firstMat)) {
+      materialIndex.set(firstMat, materialIndex.size);
+    }
+    const color = materialHex(firstMat, materialIndex.get(firstMat)!);
+    const layerName = `wall:${firstMat}`;
+    if (wf > 0) {
+      builder.addBox(
+        chamber.x_min - wf,
+        chamber.x_min,
+        chamber.y_min - wr,
+        chamber.y_max + wl,
+        zFloor,
+        zWallTop,
+        color,
+        chamber.name,
+        layerName,
+      );
+    }
+    if (wb > 0) {
+      builder.addBox(
+        chamber.x_max,
+        chamber.x_max + wb,
+        chamber.y_min - wr,
+        chamber.y_max + wl,
+        zFloor,
+        zWallTop,
+        color,
+        chamber.name,
+        layerName,
+      );
+    }
+    if (wl > 0) {
+      builder.addBox(
+        chamber.x_min,
+        chamber.x_max,
+        chamber.y_max,
+        chamber.y_max + wl,
+        zFloor,
+        zTop,
+        color,
+        chamber.name,
+        layerName,
+      );
+    }
+    if (wr > 0) {
+      builder.addBox(
+        chamber.x_min,
+        chamber.x_max,
+        chamber.y_min - wr,
+        chamber.y_min,
+        zFloor,
+        zTop,
+        color,
+        chamber.name,
+        layerName,
+      );
+    }
+    return;
+  }
 
   let innerOffset = 0;
   layers.forEach((layer, idx) => {
@@ -523,6 +611,72 @@ function buildChamber(
     );
     innerOffset += layer.thickness_m;
   });
+}
+
+function buildWall(
+  builder: MeshBuilder,
+  wall: Wall2D,
+  materialIndex: Map<string, number>,
+): void {
+  const mat = wall.layers?.[0]?.material ?? "Brick";
+  if (!materialIndex.has(mat)) {
+    materialIndex.set(mat, materialIndex.size);
+  }
+  const color = materialHex(mat, materialIndex.get(mat)!);
+  builder.addBox(
+    wall.x_min,
+    wall.x_max,
+    wall.y_min,
+    wall.y_max,
+    wall.z_foot,
+    wall.z_top,
+    color,
+    wall.name,
+    `wall:${mat}`,
+  );
+}
+
+function buildSubstructure(builder: MeshBuilder, sub: Substructure2D): void {
+  const polyXz = sub.polygon_xz ?? [];
+  if (sub.kind === "hillside" && polyXz.length >= 3) {
+    const pts: Vec2[] = polyXz.map((p) => [p[0] ?? 0, p[1] ?? 0]);
+    const color = "#8d7b68";
+    const y0 = sub.y_min;
+    const y1 = sub.y_max;
+    for (let i = 0; i + 1 < pts.length; i += 1) {
+      const p0 = pts[i]!;
+      const p1 = pts[i + 1]!;
+      builder.addQuad(
+        [p0[0], y0, p0[1]],
+        [p1[0], y0, p1[1]],
+        [p1[0], y1, p1[1]],
+        [p0[0], y1, p0[1]],
+        color,
+        sub.name,
+        "earth",
+      );
+    }
+    return;
+  }
+  const color =
+    sub.kind === "car-frame" || sub.kind === "rail"
+      ? "#4b5563"
+      : sub.kind === "car-deck"
+        ? "#d8c7a8"
+        : sub.kind === "floor"
+          ? "#9e9589"
+          : "#78716c";
+  builder.addBox(
+    sub.x_min,
+    sub.x_max,
+    sub.y_min,
+    sub.y_max,
+    sub.z_min,
+    sub.z_max,
+    color,
+    sub.name,
+    `sub:${sub.kind}`,
+  );
 }
 
 function resampleCurve(pts: readonly Vec2[], targetLen: number): Vec2[] {
@@ -965,6 +1119,66 @@ function buildFirebox(builder: MeshBuilder, fb: Firebox2D): void {
   const z0 = fb.z_floor ?? 0;
   const z1 = fb.z_top ?? z0 + 0.3;
   const layer = fb.role ? `firebox:${fb.role}` : "firebox";
+  const rawPoly = fb.polygon ?? [];
+  const wallT = fb.wall_thickness_m ?? 0;
+  if (rawPoly.length >= 3 && wallT > 0 && fb.lies !== "inside") {
+    const innerPts = ensureCCW(rawPoly.map((p) => [p[0] ?? 0, p[1] ?? 0] as Vec2));
+    const outerPts = offsetPolygonOutward(innerPts, wallT);
+    const wallTop = fb.wall_z_top ?? z1;
+    builder.addRingPrism(innerPts, outerPts, z0, wallTop, "#b4532a", fb.name, layer);
+    builder.addPrism(outerPts, z0 - 0.08, z0, "#9e9589", fb.name, "floor");
+    const rIn = fb.roof_intrados ?? [];
+    const rEx = fb.roof_extrados ?? [];
+    if (rIn.length >= 2 && rEx.length >= 2) {
+      const count = Math.max(rIn.length, rEx.length);
+      const intr = resampleCurve(
+        rIn.map((p) => [p[0] ?? 0, p[1] ?? 0] as Vec2),
+        count,
+      );
+      const extr = resampleCurve(
+        rEx.map((p) => [p[0] ?? 0, p[1] ?? 0] as Vec2),
+        count,
+      );
+      for (let i = 0; i + 1 < count; i += 1) {
+        const i0 = intr[i]!;
+        const i1 = intr[i + 1]!;
+        const e0 = extr[i]!;
+        const e1 = extr[i + 1]!;
+        builder.addQuad(
+          [e0[0], fb.y_min, e0[1]],
+          [e1[0], fb.y_min, e1[1]],
+          [e1[0], fb.y_max, e1[1]],
+          [e0[0], fb.y_max, e0[1]],
+          "#c46d45",
+          fb.name,
+          `${layer}:roof`,
+        );
+        builder.addQuad(
+          [i0[0], fb.y_max, i0[1]],
+          [i1[0], fb.y_max, i1[1]],
+          [i1[0], fb.y_min, i1[1]],
+          [i0[0], fb.y_min, i0[1]],
+          "#c46d45",
+          fb.name,
+          `${layer}:roof`,
+        );
+      }
+    }
+    if (fb.grate_z != null) {
+      builder.addBox(
+        fb.x_min,
+        fb.x_max,
+        fb.y_min,
+        fb.y_max,
+        fb.grate_z - 0.02,
+        fb.grate_z,
+        "#374151",
+        `${fb.name}-grate`,
+        `${layer}:grate`,
+      );
+    }
+    return;
+  }
   builder.addBox(fb.x_min, fb.x_max, fb.y_min, fb.y_max, z0, z1, "#d96b27", fb.name, layer);
 }
 
@@ -1035,6 +1249,19 @@ function buildChimney(
     ch.name,
     "chimney",
   );
+  if (ch.has_cap) {
+    builder.addBox(
+      xc - d1 / 2 - 0.06,
+      xc + d1 / 2 + 0.06,
+      yc - w1 / 2 - 0.06,
+      yc + w1 / 2 + 0.06,
+      z1 + 0.06,
+      z1 + 0.1,
+      "#475569",
+      `${ch.name}-cap`,
+      "chimney:cap",
+    );
+  }
 }
 
 function buildOpening(builder: MeshBuilder, op: Opening2D): void {
@@ -1224,6 +1451,12 @@ export function buildKilnMesh(
 
   for (const ch of preview.chambers) {
     buildChamber(builder, ch, explodeLayers, materialIndex);
+  }
+  for (const wall of preview.walls ?? []) {
+    buildWall(builder, wall, materialIndex);
+  }
+  for (const sub of preview.substructures ?? []) {
+    buildSubstructure(builder, sub);
   }
   for (const rf of preview.roofs) {
     buildRoof(builder, rf, preview.chambers, explodeLayers, materialIndex);
