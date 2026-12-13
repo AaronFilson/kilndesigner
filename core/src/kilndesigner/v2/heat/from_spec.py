@@ -1233,6 +1233,18 @@ def _quad(p0: Point3, p1: Point3, p2: Point3, p3: Point3) -> list[Tri]:
     return [[p0, p1, p2], [p0, p2, p3]]
 
 
+def _tri_area(tri: Tri) -> float:
+    p0, p1, p2 = tri[0], tri[1], tri[2]
+    ax, ay, az = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+    bx, by, bz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+    cx, cy, cz = ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx
+    return 0.5 * math.sqrt(cx * cx + cy * cy + cz * cz)
+
+
+def _nondegenerate_tris(tris: Sequence[Tri], min_area: float = 1e-9) -> list[Tri]:
+    return [tri for tri in tris if _tri_area(tri) > min_area]
+
+
 def _arch_profile(
     span: float, wall_h: float, rise: float, n_seg: int = 24
 ) -> list[tuple[float, float]]:
@@ -1352,7 +1364,12 @@ def _box_zones(geom: ChamberGeometry, cover_share: float | None = None) -> tuple
     else:
         roof_name = "open top" if geom.roof_form == "open" else "roof"
         raw.append((roof_name, roof))
-    return tuple(rays.Zone(name, np.asarray(tris, dtype=np.float64)) for name, tris in raw)
+    zones: list[rays.Zone] = []
+    for name, tris in raw:
+        clean = _nondegenerate_tris(tris)
+        if clean:
+            zones.append(rays.Zone(name, np.asarray(clean, dtype=np.float64)))
+    return tuple(zones)
 
 
 def _cylinder_zones(
@@ -3358,7 +3375,7 @@ def _box_chamber_tris(
 
 def series_model_from_spec(
     spec: KilnSpec,
-    loads: Sequence[Load],
+    loads: Sequence[Load | Any],
     *,
     segments: int = 3,
     air_ratio: float = 1.1,
@@ -3507,9 +3524,11 @@ def series_model_from_spec(
                         )
                 tris_map["roof"] = roof_tris
             for base_face, tris in tris_map.items():
-                ray_zones.append(
-                    rays.Zone(f"{base_face} {k + 1}", np.asarray(tris, dtype=np.float64))
-                )
+                clean = _nondegenerate_tris(tris)
+                if clean:
+                    ray_zones.append(
+                        rays.Zone(f"{base_face} {k + 1}", np.asarray(clean, dtype=np.float64))
+                    )
             rx0 = -BIG_REGION if k == 0 else x0
             rx1 = BIG_REGION if k == n_zones - 1 else x1
             regions.append(
@@ -3608,9 +3627,11 @@ def series_model_from_spec(
                 cover_share=cov_k,
             )
             for base_face, tris in tris_map.items():
-                ray_zones.append(
-                    rays.Zone(f"{base_face} {k + 1}", np.asarray(tris, dtype=np.float64))
-                )
+                clean = _nondegenerate_tris(tris)
+                if clean:
+                    ray_zones.append(
+                        rays.Zone(f"{base_face} {k + 1}", np.asarray(clean, dtype=np.float64))
+                    )
             if k > 0 and between_holes[k - 1]:
                 t_in = _flue_tunnel_tris(between_cuts[k - 1], x_lo[k], between_holes[k - 1])
                 ray_zones.append(rays.Zone(f"flues {k + 1} in", np.asarray(t_in, dtype=np.float64)))
@@ -3732,7 +3753,7 @@ def series_model_from_spec(
                 openings=openings,
                 extra_steps=extra_steps,
             )
-        if k == 0:
+        if k == 0 and "front 1" in area_map:
             _append_lid_or_wall(
                 spec,
                 ch,
@@ -3753,7 +3774,7 @@ def series_model_from_spec(
                 openings=openings,
                 extra_steps=extra_steps,
             )
-        if k == n_zones - 1:
+        if k == n_zones - 1 and f"back {n_zones}" in area_map:
             _append_lid_or_wall(
                 spec,
                 ch,

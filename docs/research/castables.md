@@ -676,6 +676,118 @@ for Kaowool (`thermal-properties.md` §1).
 
 ---
 
+## 15. The castable options: Morgan's Tri-Mor range (2026-12-03)
+
+Morgan Thermal Ceramics, *North America Product Data Brochure* 2012, pp.44–55 [S88]. The PDF has a
+text layer; the tables were taken out as columns with `scratch/tools/pdf.py tables` and p.49 was
+checked cell by cell against the rendered page (**Verified**). Footnotes on every table:
+properties are for vibration-cast material unless stated; gunning "may require 10-30% more
+material"; water figures are a guide; fired linear change is from dried to fired; a CaO figure in
+brackets is the reactive lime, the rest being in the anorthite aggregate. Conductivity is ASTM
+C417, strengths ASTM C133, linear change ASTM C113. **No table prints a specific heat for any
+monolithic** (the brochure prints one only for blankets, §14.4).
+
+### 15.1 The classes, and what each is for (p.44, Verified)
+
+| Class | Morgan's name | Bond | What the brochure says it is for |
+|---|---|---|---|
+| Insulating | Kaolite | calcium aluminate cement, light aggregate | "hot face working linings or as backing linings behind higher density working linings" |
+| Dense | Kaocrete, Kaocast | "high alumina cements" | "easily placed by casting or gunning and offer good performance in most general applications" |
+| Low cement | Kaocrete 249C/250C, Hicast, Morflo, Higun | low cement with "fine fillers and dispersants which significantly reduce water demand" | higher strength; some "placed with little or no vibration" |
+| Clay bonded | Plastics, Plascast, Plasgun | clay, no cement | "excellent thermal shock resistance" |
+| Aluminium resistance | Alcast, Albond | — | molten aluminium contact; not a kiln material |
+| Special duty | Kao-Tuff, Kao-Tab | — | abrasion; not needed in a pottery kiln |
+
+For a kiln (**derived**, from the tables below): an insulating castable is a wall, roof or door
+in one layer or the backing layer; a dense castable is a port block, flue lining, bag wall, floor
+or lintel; a low-cement castable is the same where strength hot matters (its water is 5–6 %
+against 8–12 %, so it needs vibration and a slower first firing); a clay-bonded plastic is a patch
+or a burner port rammed in place.
+
+### 15.2 Insulating: Kaolite (pp.45–48, Verified)
+
+Units: lb to place a cubic foot; fired density lb/ft³ at 1500 °F; water % by weight, vibration
+cast; conductivity Btu·in/(hr·ft²·°F) at mean 500 / 1000 / 1500 / 2000 / 2500 °F.
+
+| Product (cast) | Use limit °F | lb/ft³ to place | Fired density | Water % | Al₂O₃ / SiO₂ / Fe₂O₃ / CaO % | k |
+|---|---|---|---|---|---|---|
+| Kaolite 1600 | 1600 | 26 | 23–31 | 120–145 | 11 / 33 / 7.9 / 32 (its gun column prints 3.2: one is a misprint) | 0.87 / 1.02 / 1.16 / – / – |
+| Kaolite 1800 | 1800 | 26 | 23–31 | 145–165 | 29 / 32 / 9.8 / 14 | 0.79 / 0.98 / 1.11 / – / – |
+| Kaolite 1:2:4 (cast/gun) | 2000 | 55 | 50–60 | 55–65 | 27 / 37 / 10.6 / 17 | 1.45 / 1.60 / 1.85 / – / – |
+| Kaolite 2000-HS | 2000 | 59 | 55–65 | 44–54 | 38 / 37 / 2.4 / 19 (12) | 1.48 / 1.63 / 1.79 / 1.97 / – |
+| **Kaolite 2200** | 2200 | 59 | 55–65 | 44–54 | 38 / 37 / 2.4 / 19 (12) | 1.48 / 1.63 / 1.79 / 1.97 / – |
+| Kaolite 2200-HS | 2200 | 73 | 68–78 | 37–44 | 43 / 28 / 3.2 / 23 (17) | 1.90 / 2.02 / 2.11 / 2.19 / – |
+| Kaolite 2500-HS | 2500 | 83 | 79–89 | 28–35 | 44 / 35 / 2.6 / 17 (13) | 2.8 / 3.0 / 3.2 / 3.4 / 3.5 |
+| Kaolite 2000-LI (cast/gun) | 2000 | 45 | 41–49 | 65–75 | 40 / 35 / 1.1 / 19 | 1.14 / 1.44 / 1.74 / – / – |
+| **Kaolite 2300-LI** | 2300 | 61 | 55–66 | 46–54 | 41 / 37 / 0.9 / 18 (10) | 1.46 / 1.65 / 1.82 / 2.00 / – |
+| **Kaolite 2500-LI** | 2500 | 68 | 62–74 | 38–47 | 43 / 36 / 0.9 / 17 (11) | 1.86 / 2.05 / 2.25 / 2.46 / – |
+| Kaolite 2600-LI | 2600 | 83 | 78–88 | 28–35 | 47 / 36 / 1.0 / 13 (10) | 2.7 / 2.9 / 3.0 / 3.2 / – |
+| **Kaolite 2800** (cast/gun) | 2800 | 95 | 86–104 | 19–24 | 53 / 37 / 1.0 / 5.9 | 3.4 / 3.7 / 3.9 / 4.2 / 4.5 |
+| **Kaolite 3000** | 3000 | 98 | 95–108 | 14–20 | 58 / 35 / 1.0 / 5.6 | 3.6 (estimated) / 3.7 / 3.9 / 4.3 / 4.8 |
+| Kaolite 3300 | 3300 | 95 | 92–99 | 11–13 | 94 / 0.5 / 0.2 / 4.6 | 9.9 / 8.0 / 7.3 / 7.3 / 7.7 |
+
+Cold crushing strength after 1500 °F runs from 50–70 psi (Kaolite 1600) through 600–1200 psi
+(2500-LI) to 1000–2000 psi (3000). Gun grades of several are on the same pages and are not
+repeated here. Kaolite 2600-LI in 2012: 83 lb to place and 2.7–3.2 Btu·in/(hr·ft²·°F), the same
+as the 2025 sheet the library already uses (0.39–0.46 W/(m·K), `masonry-materials.md` §5.1): two
+Morgan documents thirteen years apart agree.
+
+### 15.3 Dense, low cement and clay bonded (pp.49, 51, 53, Verified)
+
+Fired density is at the use limit for the dense table and at 1500 °F for the low-cement one;
+cold crushing strength (CCS) is after 1500 °F, psi; k at mean 500 / 1000 / 1500 / 2000 °F.
+
+| Product | Class | Use limit °F | lb/ft³ to place | Fired density | Water % | Al₂O₃ / SiO₂ / CaO % | CCS | k |
+|---|---|---|---|---|---|---|---|---|
+| Kaocrete B (cast/gun/ram) | dense | 2000 | 100 | 97–108 | – | 38 / 46 / 12 | 700–1500 | 3.3 / 3.5 / 3.8 / 4.1 |
+| Kaocrete D | dense | 2500 | 127 | 123–134 | 9–11.5 | 45 / 40 / 9.8 | 3500–6000 | 6.2 / 6.6 / 6.8 / 6.9 |
+| **Kaocrete HS** | dense | 2600 | 125 | 121–132 | 9–11.5 | 48 / 40 / 8.0 | 3500–6500 | 5.9 / 6.2 / 6.5 / 6.7 |
+| Kaocrete 26 (cast/gun) | dense | 2600 | 122 | 121–132 | 10–11.5 | 47 / 43 / 6.4 | 2000–3000 | 5.6 / 6.0 / 6.3 / 6.4 |
+| **Kaocrete 28-LI** (cast/gun) | dense | 2800 | 127 | 121–132 | 10–11.5 | 50 / 41 / 5.6 | 2000–3000 | 6.0 / 6.3 / 6.6 / 6.7 |
+| **Kaocast** (cast/gun) | dense | 3000 | 126 | 123–131 | 10–12.5 | 59 / 35 / 3.4 | 1800–2500 | 8.1 / 7.8 / 7.7 / 7.7 |
+| **Kaocrete 30** | dense | 3000 | 138 | 134–143 | 8–9.5 | 60 / 34 / 3.3 | 2500–5500 | 9.7 / 9.6 / 9.6 / 9.7 |
+| **Kaocrete 32-CM** | dense | 3200 | 147 | 142–153 | 8–10 | 67 / 28 / 2.4 | 2500–4500 | 11.6 / 11.1 / 10.9 / 10.4 |
+| **Kaocrete 249C** | low cement | 2800 | 138 | 135–143 | 5.8–6.3 | 50 / 46 / 1.9 | 6000–9000 | 9.9 / 10.4 / 10.9 / 11.3 |
+| **Kaocrete 250C** | low cement | 3200 | 150 | 145–156 | 5.6–6.2 | 65 / 30 / 1.7 | 8000–12000 | 12.6 / 12.1 / 12.0 / 12.3 |
+| Hicast Super | low cement | 2800 | 140 | 135–144 | 5.4–6.2 | 46 / 47 / 1.9 | 8000–12000 | 11.3 / 11.6 / 11.9 / 12.1 |
+| Hicast 90 | low cement | 3400 | 183 | 178–188 | 4.5–5.2 | 93 / 5 / 1.5 | 11000–17000 | 28.3 / 23.0 / 20.0 / 18.5 |
+| Morflo 160 / 170 | low cement, flows | 2912 / 3092 | 152 / 178 | 146–155 / 172–182 | 5.5–6.3 / 5.6–6.4 | 52 / 42 / 1.5; 82 / 11 / 1.5 | 9000–14000 / 12000–18000 | 11.0 / 15.9 at 500 °F only |
+| **Plascast 60** (cast/ram) | clay bonded | 3000 | 145 | 140–150 | 8.5–10 | 59 / 37 / – | 1700–3000 (at 2000 °F) | 5.8 / 6.3 / 6.7 / 7.0 |
+| Plascast HT (cast/ram) | clay bonded | 3100 | 145 | 141–151 (at limit) | 8.5–10 | 65 / 31 / – | 2500–4000 (at 2000 °F) | 8.9 / 9.0 / 9.1 / 8.8 |
+| Plascast 90 (cast/ram) | clay bonded | 3100 | 153 | 147–156 (at limit) | 8.5–10 | 89 / 6.7 / – | 2000–4000 (at 2000 °F) | 11.5 / 11.0 / 10.4 / 9.8 |
+
+Kaocrete 249C, 250C and Hicast Super also carry hot modulus of rupture (ASTM C583): 249C
+1300–1700 psi at 1500 °F falling to 300–500 at 2500 °F; 250C 2500–3300 falling to 500–900. These
+are the only hot strengths in the brochure. Shelf life: 12 months for Kaolite and Kaocrete, 9 for
+the low-cement grades, 3 for Plascast. Not transcribed: the dense gunning grades (p.50), the
+aluminium grades (p.52), Kao-Tab and Kao-Tuff (pp.54–55).
+
+### 15.4 Into the library
+
+The rows in bold are in `materials.yaml`: thirteen products, chosen so each class has a grade at
+each temperature a pottery kiln uses. `density` is the middle of the fired range printed,
+`material_required` the lb to place, `conductivity` the printed points (Kaolite 3000's "estimated"
+500 °F point is left out).
+
+Specific heat (**derived**, a class value, as §14.3): Morgan prints none. Where the lime is under
+10 % the VDI Heat Atlas row nearest in alumina is used: high-duty fireclay for 48–50 % Al₂O₃
+(Kaocrete HS, 28-LI, 249C), sillimanite for 53–65 % (Kaolite 2800 and 3000, Kaocast, Kaocrete 30,
+250C, Plascast 60), mullite for 67 % (Kaocrete 32-CM). The three rows differ by 3 % at most
+(§14.3). Kaolite 2200, 2300-LI and 2500-LI are 17–19 % lime on an anorthite aggregate, which no
+VDI row represents: they have **no specific heat**, so they can be a wall in a steady heat-loss
+sum but a firing simulation will ask for one.
+
+### 15.5 Still to find
+
+- A maker's specific heat for any castable (searched again here: none in the brochure).
+- Morgan's current sheets for these grades (the brochure is 2012; only Kaolite 2600-LI has been
+  checked against a 2025 sheet).
+- A second maker's whole range at the same depth: HWI's Kast-O-Lite and Mizzou are in the library
+  (§14, `hwi-handbook.md` §5.2–5.3); its fireclay and low-cement castables, and anything from
+  Plibrico, Allied or Resco, are not.
+
+---
+
 ## Sources
 
 - [S1] webmineral.com, Kyanite. http://webmineral.com/data/Kyanite.shtml
@@ -766,6 +878,6 @@ for Kaowool (`thermal-properties.md` §1).
 - [S85] HarbisonWalker International, SDS KAST-O-LITE 30 LI PLUS (USA), 5874, version 04, revised 05-18-2021. https://thinkhwi.com/datasheets/11551/sds-resale/5874-KAST-O-LITE%2030%20LI%20PLUS_%28USA%29.PDF
 - [S86] HarbisonWalker International, *Installation Guidelines: Insulating Castables—Standard (IC-1)*, 8/23/16 (Refractory West copy). https://www.refwest.com/attachments/Installation%20IC1%20Insulating%20Castables--Standard.pdf
 - [S87] HarbisonWalker International, *Curing and Dryout General Guidelines, HWI Schedule 4—PLUS Rated Lightweight Castables and Gunning Castables*, 12/17/13 (Sealpro copy). http://www.sealproweb.com/sds/KAST-O-LITE_16_Plus_CuringGuidelines.pdf
-- [S88] Morgan Thermal Ceramics, *North America Product Data Brochure 2012: Insulating Our World*, p.5 (blanket table). https://advancedmaterialscience.com/wp-content/uploads/2021/01/morgan-products-sheet.pdf
+- [S88] Morgan Thermal Ceramics, *North America Product Data Brochure 2012: Insulating Our World*, p.5 (blanket table) and pp.44–55 (monolithics, read 2026-12-03). https://advancedmaterialscience.com/wp-content/uploads/2021/01/morgan-products-sheet.pdf
 - [S89] "Kast-O-Lite 30 LI Plus Castable Instructions" (2020), retailer sheet, no maker named. https://cdn.shopify.com/s/files/1/1896/6099/files/Kast-O-Lite_Instructions_2020_Final.pdf
 - [S90] HarbisonWalker International, KAST-O-LITE® 30 LI PLUS product page, read 2026-10-29. https://thinkhwi.com/products/kast-o-lite-30-li-plus/

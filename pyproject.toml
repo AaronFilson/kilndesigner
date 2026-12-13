@@ -89,6 +89,8 @@ include = [
     "api/tests",
     "worker/tests",
     "mcp-server/tests",
+    "scripts/check.py",
+    "scripts/modeling",
 ]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
@@ -141,6 +143,7 @@ forbidden_modules = [
     "kilndesigner.library",
     "kilndesigner.numeric",
     "kilndesigner.outline",
+    "kilndesigner.resolved",
     "kilndesigner.results",
     "kilndesigner.sheet",
     "kilndesigner.thermal",

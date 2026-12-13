@@ -151,6 +151,8 @@ class V2MissingField(BaseModel):
 class V2DesignInput(DesignInput):
     """An ADR 0018 (design2) design: as YAML (``source``) or a JSON ``document``."""
 
+    resolve: bool = False
+
 
 class V2DesignRequest(V2DesignInput):
     """Request body for ``POST /api/v2/design`` with optional transient firing controls."""
@@ -293,6 +295,50 @@ class Chimney2D(BaseModel):
     height_m: float | None = None
 
 
+class Opening2D(BaseModel):
+    """Resolved 2D/3D placement summary for a door, stoke hole, burner port, or air inlet."""
+
+    name: str
+    kind: str
+    on_part: str | None = None
+    face: str | None = None
+    x_centre: float | None = None
+    y_centre: float | None = None
+    z_foot: float | None = None
+    z_top: float | None = None
+    width_m: float | None = None
+    height_m: float | None = None
+    diameter_m: float | None = None
+
+
+class Flue2D(BaseModel):
+    """Resolved 2D/3D placement summary for a flue or inter-chamber passage."""
+
+    name: str
+    form: str | None = None
+    x_min: float | None = None
+    x_max: float | None = None
+    y_min: float | None = None
+    y_max: float | None = None
+    z_floor: float | None = None
+    z_top: float | None = None
+    width_m: float | None = None
+    height_m: float | None = None
+
+
+class Setting2D(BaseModel):
+    """Resolved 3D bounding box for a chamber's stacked ware and shelves."""
+
+    chamber: str
+    x_min: float
+    x_max: float
+    y_min: float
+    y_max: float
+    z_foot: float
+    z_top: float
+    shelf_layers: int
+
+
 class DimensionCallout2D(BaseModel):
     """A labeled SI-meter dimension callout for plan or section views."""
 
@@ -314,6 +360,9 @@ class V2GeometryPreview(BaseModel):
     fireboxes: list[Firebox2D]
     bag_walls: list[BagWall2D]
     chimneys: list[Chimney2D]
+    openings: list[Opening2D] = Field(default_factory=list)
+    flues: list[Flue2D] = Field(default_factory=list)
+    settings: list[Setting2D] = Field(default_factory=list)
     dimensions: list[DimensionCallout2D]
     missing: list[V2MissingField]
 
@@ -699,6 +748,7 @@ class V2ScheduleRequest(BaseModel):
     segments: list[V2ScheduleSegment] | None = None
     source: str | None = None
     document: dict[str, Any] | None = None
+    resolve: bool = False
     shelf_clearance_m: float = Field(default=0.22, gt=0)
     ware_density_kg_m3: float = Field(default=320.0, ge=0)
 
@@ -832,6 +882,140 @@ class SignUpInput(BaseModel):
     email: str
     password: str
     display_name: str | None = None
+
+
+class V2ReferenceFact(BaseModel):
+    """One printed or derived fact extracted from a reference kiln's primary source."""
+
+    value: Any = None
+    unit: str | None = None
+    low: float | None = None
+    high: float | None = None
+    basis: str | None = None
+    note: str | None = None
+
+
+class V2ReferenceFactsResponse(BaseModel):
+    """Primary-source citation, printed facts, and linked schema-3 CAD IDs for a reference kiln."""
+
+    id: str
+    citation: str
+    facts: dict[str, V2ReferenceFact]
+    resolved_cad_ids: list[str]
+
+
+class V2SynthesizeRequest(BaseModel):
+    """User engineering brief for synthesizing a reference-backed buildable kiln."""
+
+    ware_volume_l: float = Field(gt=0, le=50_000)
+    target_cone: str = "10"
+    fuel_kind: Literal[
+        "electric", "propane", "natural_gas", "wood", "oil", "hybrid_electric_gas"
+    ] = "propane"
+    draft_kind: Literal["none", "updraft", "downdraft", "crossdraft", "catenary"] = "downdraft"
+    atmosphere: Literal["oxidation", "reduction", "salt_soda"] = "reduction"
+    max_outer_width_m: float | None = Field(default=None, gt=0)
+    target_firing_hours: float | None = Field(default=None, gt=0)
+    roof_preference: Literal["auto", "vault", "catenary", "dome", "flat"] = "auto"
+    name: str = "Synthesized Kiln"
+    run_firing: bool = True
+
+
+class V2ReferencePrecedent(BaseModel):
+    """One reference-kiln precedent surfaced during parametric synthesis."""
+
+    kiln_id: str
+    name: str
+    similarity_score: float
+    shared_traits: list[str]
+    volume_m3: float | None = None
+    fuel_kind: str
+    draft_kind: str
+    citation: str
+
+
+class V2DesignRationaleItem(BaseModel):
+    """One documented sizing/material choice during kiln synthesis."""
+
+    parameter: str
+    value: Any = None
+    reason: str
+
+
+class V2SynthesizeResponse(BaseModel):
+    """Synthesized schema-2 YAML, validated V2Report, nearest precedents, and firing summary."""
+
+    name: str
+    yaml_text: str
+    report: dict[str, Any]
+    precedents: list[V2ReferencePrecedent]
+    design_rationale: list[V2DesignRationaleItem]
+    firing_summary: dict[str, Any] | None = None
+
+
+class V2ResolvedSummary(BaseModel):
+    """Metadata summary for one ``schema: 3`` OpenCascade brick-by-brick CAD kiln."""
+
+    id: str
+    name: str
+    kind: str
+    design2_id: str | None = None
+    source_count: int
+    value_count: int
+
+
+class V2ResolvedValueEntry(BaseModel):
+    """One sourced or explicitly chosen value from a ``schema: 3`` resolved CAD kiln."""
+
+    path: str
+    value: str
+    source: str | None = None
+    choice: str | None = None
+
+
+class V2ResolvedDetailResponse(BaseModel):
+    """Full values ledger, B-rep solid summary, and engineering check report."""
+
+    id: str
+    name: str
+    kind: str
+    design2_id: str | None = None
+    part_count: int
+    total_volume_m3: float
+    counts_by_kind: dict[str, int]
+    volumes_by_kind_m3: dict[str, float]
+    values: list[V2ResolvedValueEntry]
+    report: dict[str, Any]
+    report_markdown: str
+    source: str
+
+
+class V2ResolvedPartMesh(BaseModel):
+    """Tessellated B-rep geometry for one brick, post, slab, or steel hardware part."""
+
+    name: str
+    kind: str
+    material: str | None = None
+    positions: list[float]
+    indices: list[int]
+
+
+class V2ResolvedBounds3D(BaseModel):
+    """3D bounding box (min/max XYZ in SI meters) for a tessellated resolved CAD model."""
+
+    min: list[float]
+    max: list[float]
+
+
+class V2ResolvedMeshResponse(BaseModel):
+    """Full tessellated OpenCascade solid assembly ready for 3D WebGL/SVG rendering."""
+
+    id: str
+    name: str
+    units: Literal["m"] = "m"
+    part_count: int
+    bounds: V2ResolvedBounds3D
+    parts: list[V2ResolvedPartMesh]
 
 
 class SignInInput(BaseModel):

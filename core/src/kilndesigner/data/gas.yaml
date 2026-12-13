@@ -45,13 +45,14 @@ venturi_burners:
     GACO MR100: {curve_from_psi: 2, price: 159.95, psi: [0.397, 2, 5, 10, 15, 20], btu_hr: [94000, 96600, 152830, 216300, 264650, 305660], natural_gas: {in_wc: 8, btu_hr: 100000}}
 power_burners:
   source: "Ward Burner Systems power burners, rated at 11 in. w.c. propane; combustion-and-masonry.md §3.3 [S22]"
+  # btu_hr is the most the burner gives ("up to"); blower_cfm its blower's rated air (§3.3).
   models:
-    MB200: {price: 1229, btu_hr: 270000}
-    MB300: {price: 1229, btu_hr: 395000}
-    MB400: {price: 1229, btu_hr: 475000}
-    MB500: {price: 1389, btu_hr: 595000}
-    MB600: {price: 1389, btu_hr: 695000}
-    MB700: {price: 1389, btu_hr: 795000}
+    MB200: {price: 1229, btu_hr: 270000, blower_cfm: 50}
+    MB300: {price: 1229, btu_hr: 395000, blower_cfm: 75}
+    MB400: {price: 1229, btu_hr: 475000, blower_cfm: 75}
+    MB500: {price: 1389, btu_hr: 595000, blower_cfm: 130}
+    MB600: {price: 1389, btu_hr: 695000, blower_cfm: 130}
+    MB700: {price: 1389, btu_hr: 795000, blower_cfm: 130}
 
 # 100 lb cylinder, maximum continuous draw (BTU/hr) by pounds left and air temperature
 # (Flame Engineering; §2.1 [S3]). The basis (lowest cylinder pressure) is not stated.

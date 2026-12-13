@@ -240,8 +240,99 @@ and the cross-draft's tests keep their inputs.
 - **Pots by count** (Tamba's 500, Niñodaguia's 1000–3000) can't be weighed: no source gives those
   pots' masses.
 
+## 8. A setting is pieces standing apart, not a block (2026-12-07)
+
+**The owner, 2026-12-07**, of the ware in a kiln's chamber: "It is not a uniform block, but has
+many holes and openings to allow gas and heat to circulate. It will also be arranged to allow
+more flow in certain areas, like the sides and top." Until then a resolved groundhog's setting
+was one solid block the gas could only pass round, in the 1-D heat model and in the FDS cases
+alike. That was wrong and is changed for the groundhog; the other resolved kilns are below.
+
+**What the sources say of how a groundhog is set.**
+
+| Statement | Source | Mark |
+|---|---|---|
+| "the heat flow always seeks the easiest path to follow, along the crown and, perhaps to some extent, it follows (or is channeled by) the stacking arrangement" (of the Hart Square groundhog, whose rear side walls run cool) | Olsen p.112 | Read (rendered crop, 2026-12-07) |
+| The ware stands on a floor smoothed and covered with fine sand or crushed quartz | "Groundhog Kilns: Rectangular American Kilns of the Nineteenth and Early Twentieth Centuries", *Northeast Historical Archaeology* | Snippet only: the journal's site refuses the fetch (HTTP 403) |
+| North Carolina's alkaline-glazed pieces were never stacked: the glaze runs | "The Alkaline-Glazed Stoneware of North Carolina", the same journal | Snippet only (403) |
+| Glazes needing the most heat went near the firebox; unglazed pieces round the chimney and along the sides, where the heat was least | the same two | Snippet only |
+| How the Meaders family set a kiln | Rinzler and Sayers, *The Meaders Family: North Georgia Potters* (Smithsonian Folklife Studies) | **NOT FOUND**: the Smithsonian's repository refuses the fetch (403). The owner could download it |
+
+Nothing read gives a groundhog's pieces' sizes, their number, how far apart they stand, or the
+room left at the sides and over the top. A piece's weight is not in any source here either (§1).
+
+**How the model takes it** (`resolved/groundhog.py`, `groundhog_heat.py`; each size a labelled
+choice in the design, `setting.piece`, `.across`, `.along`, in the rows' `width`, `depth` and
+`height`):
+
+- **Round pieces in rows**, all one height, spread evenly over the rows' space with the outer
+  ones at its edges; the room at each side and under the crown is what the rows leave of the
+  chamber. David Meaders's kiln as modelled: twenty pieces 9 in across and 20 in tall, four
+  side by side 2⅔ in apart, five rows 3¾ in apart, 8 in clear each side, 10 in under the crown.
+  52 % of the rows' own space is open and, at a row, 49 % of the chamber's section.
+- **The gas's heat to the ware** reaches every piece's side and top: 87 sq ft against the 47 a
+  block round the rows showed. The gas's volume is the chamber's less the pieces'.
+- **The rows' loss of draft**: each row is taken as a thick grid across the chamber,
+  Idelchik's diagram 8-4 as `draft.gaps` uses it (`fittings-and-kiln-convection.md`), with the
+  open share of the chamber's section at a row. The rows stand in line, so the band is one
+  row's loss (the rest in its wake) to every row's as if alone; the higher is drawn. **Derived,
+  outside the diagram's range**: 8-4 is for a grid of like holes at Re ≥ 10⁵, and a row of pots
+  under a vault at Re of a few thousand is neither. No source here gives a setting's own loss
+  (`fittings-and-kiln-convection.md` §2). On this kiln it is 0.6 to 2.9 Pa of 26.6 Pa of lift
+  and moves the chimney's air by 4 % at most.
+- **Convection** is still flow in a duct along the open section (`stoked.convection`). Flow
+  across standing pieces mixes harder than that; a tube bank's correlation would be the
+  sourced form and is not in `docs/research/`. A lower bound.
+- **In FDS** (`scripts/modeling/fds.py`) each piece is its own square post as wide as the round
+  piece, on the grid's lines, so the gas has the model's gaps and lanes; the case measures the
+  gas going between the pieces, beside them and over them at the middle row. A square post
+  shows 4/π of a round one's side.
+- **What FDS finds with it** (`fluid-dynamics.md` §5.4, **Run**; two points of the firing, the
+  lanes between pieces only two cells wide): over half the gas goes over the pieces under
+  the vault (56 % at cone 10, 67 % at 850 °C), under a third down the side lanes, and 14 % and
+  6 % between the pieces. The pieces take 1.2 to 1.4 times the heat the block took, on 2.3
+  times its face. The front half of the setting still takes 2.0 to 2.6 times the back half's,
+  and most of that is the first row, which takes half the setting's heat at 850 °C and a
+  third at cone 10. With four cells across each lane in place of two, the gas between the
+  pieces at cone 10 is 18 %. FDS's pressure falls 0.6 Pa (850 °C) and 3.4 to 4.3 Pa (cone 10)
+  across the setting, 1.2 to 1.8 times the five rows' loss above at the same flow, so the
+  higher figure is the one to draw. The
+  1-D model's one gas speed past every face is too kind to the inner faces; it is not
+  changed on runs of an unmeasured solver.
+
+**What this does not do.**
+
+- **One temperature for all the ware and the brick** (`firing.py`): the 1-D model cannot say
+  that the front row is hotter than the back, or a piece's face to the fire hotter than its
+  back. FDS shows where the gas and the heat go at one minute of a firing; it does not carry
+  the ware's own heating.
+- **The inside of a piece** is left out: a jar is a closed body here, its weight the load's.
+- **The load's weight and the pieces don't agree yet.** 590 lb (160 kg/m³ of chamber, §2, an
+  electric kiln maker's test load) over twenty pieces is 30 lb a piece, heavy for a jar 9 in
+  across. Either the load is lighter or the kiln holds more and smaller pieces.
+- **The other resolved kilns** (Kähler's salt kiln, the two updrafts) set their ware on
+  shelves that fill the setting's plan, and the model sends the gas round the stack in the
+  clearance, down or up the walls (`gas_path.py`, `updraft_path.py`). That the gas also goes
+  in between the shelves and among the pots there is not modelled: the gas sees only the
+  stack's outside. They are not changed in this round.
+
+**For the owner.**
+
+1. What stood in a kiln of this size: how many pieces, how big, how heavy? One layer on the
+   floor, or anything stacked or set on anything?
+2. How were they placed: rows in line or staggered, how far apart, how much room at the side
+   walls, at the riser and in front of the exit flues, and were the tall ones under the crown?
+3. For the shelf kilns: should the gas be let through the stack (between half shelves, between
+   the shelves' layers), and if so with what gaps?
+
 ## Sources
 
+- Olsen, *The Kiln Book*, 4th ed., p.112 (the Hart Square kiln's heat flow and its stacking).
+- "Groundhog Kilns: Rectangular American Kilns of the Nineteenth and Early Twentieth
+  Centuries", https://orb.binghamton.edu/cgi/viewcontent.cgi?article=1320&context=neha ; "The
+  Alkaline-Glazed Stoneware of North Carolina",
+  https://orb.binghamton.edu/cgi/viewcontent.cgi?article=1309&context=neha (both *Northeast
+  Historical Archaeology*; **Snippet only**, 2026-12-07: HTTP 403 to the fetch tools).
 - European Commission, JRC, *Reference Document on Best Available Techniques in the Ceramic
   Manufacturing Industry*, August 2007: Tables 2.2, 2.7, 2.12, 2.17, 2.18, 2.22, 2.23, §2.3.8 and
   the glossary. Read from https://mepr.gov.ua/wp-content/uploads/2023/05/cer_bref_eng.pdf.

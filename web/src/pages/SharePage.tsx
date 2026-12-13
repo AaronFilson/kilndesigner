@@ -59,7 +59,7 @@ function ShareViewer({
     retry: false,
     queryFn: async (): Promise<V2Report> => {
       const { data, error, response } = await api.POST("/api/v2/design", {
-        body: { source, run_firing: false },
+        body: { source, resolve: false, run_firing: false },
       });
       if (!data) {
         const detail = (error as { detail?: unknown } | undefined)?.detail;

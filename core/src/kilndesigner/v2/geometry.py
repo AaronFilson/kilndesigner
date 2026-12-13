@@ -216,6 +216,94 @@ class DimensionCallout:
 
 
 @dataclass(frozen=True)
+class OpeningPreview:
+    """Resolved 2D/3D placement summary for a door, stoke hole, burner port, or air inlet."""
+
+    name: str
+    kind: str
+    on_part: str | None
+    face: str | None
+    x_centre: float | None
+    y_centre: float | None
+    z_foot: float | None
+    z_top: float | None
+    width_m: float | None
+    height_m: float | None
+    diameter_m: float | None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "kind": self.kind,
+            "on_part": self.on_part,
+            "face": self.face,
+            "x_centre": self.x_centre,
+            "y_centre": self.y_centre,
+            "z_foot": self.z_foot,
+            "z_top": self.z_top,
+            "width_m": self.width_m,
+            "height_m": self.height_m,
+            "diameter_m": self.diameter_m,
+        }
+
+
+@dataclass(frozen=True)
+class FluePreview:
+    """Resolved 2D/3D placement summary for a flue or inter-chamber passage."""
+
+    name: str
+    form: str | None
+    x_min: float | None
+    x_max: float | None
+    y_min: float | None
+    y_max: float | None
+    z_floor: float | None
+    z_top: float | None
+    width_m: float | None
+    height_m: float | None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "form": self.form,
+            "x_min": self.x_min,
+            "x_max": self.x_max,
+            "y_min": self.y_min,
+            "y_max": self.y_max,
+            "z_floor": self.z_floor,
+            "z_top": self.z_top,
+            "width_m": self.width_m,
+            "height_m": self.height_m,
+        }
+
+
+@dataclass(frozen=True)
+class SettingPreview:
+    """Resolved 3D bounding box for a chamber's stacked ware and shelves."""
+
+    chamber: str
+    x_min: float
+    x_max: float
+    y_min: float
+    y_max: float
+    z_foot: float
+    z_top: float
+    shelf_layers: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "chamber": self.chamber,
+            "x_min": self.x_min,
+            "x_max": self.x_max,
+            "y_min": self.y_min,
+            "y_max": self.y_max,
+            "z_foot": self.z_foot,
+            "z_top": self.z_top,
+            "shelf_layers": self.shelf_layers,
+        }
+
+
+@dataclass(frozen=True)
 class GeometryPreview:
     """Complete 2D plan (x-y) and cross-section (x-z) preview extracted from a ``KilnSpec``."""
 
@@ -231,6 +319,9 @@ class GeometryPreview:
     chimneys: tuple[ChimneyPreview, ...] = ()
     dimensions: tuple[DimensionCallout, ...] = ()
     missing: tuple[dict[str, str], ...] = ()
+    openings: tuple[OpeningPreview, ...] = ()
+    flues: tuple[FluePreview, ...] = ()
+    settings: tuple[SettingPreview, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the 2D geometry preview to a JSON-compatible dictionary."""
@@ -249,6 +340,9 @@ class GeometryPreview:
             "chimneys": [chm.to_dict() for chm in self.chimneys],
             "dimensions": [dim.to_dict() for dim in self.dimensions],
             "missing": [dict(m) for m in self.missing],
+            "openings": [op.to_dict() for op in self.openings],
+            "flues": [fl.to_dict() for fl in self.flues],
+            "settings": [st.to_dict() for st in self.settings],
         }
 
 
@@ -1238,6 +1332,155 @@ def _build_dimensions(
     return tuple(dims)
 
 
+def _extract_openings(
+    spec: KilnSpec,
+    chambers: tuple[PlanChamberPreview, ...],
+    fireboxes: tuple[FireboxPreview, ...],
+) -> tuple[OpeningPreview, ...]:
+    ch_map = {c.name: c for c in chambers}
+    fb_map = {fb.name: fb for fb in fireboxes}
+    out: list[OpeningPreview] = []
+    for op in spec.openings:
+        w = _band_positive(op.width)
+        h = _band_positive(op.height)
+        d = _band_positive(op.diameter)
+        if w is None and h is None and d is None:
+            continue
+        xc = _band_point(op.x)
+        yc = _band_point(op.y)
+        zf = _band_point(op.z_foot)
+        zc = _band_point(op.z)
+        eff_h = h if h is not None else d
+        if zf is None and zc is not None and eff_h is not None:
+            zf = zc - 0.5 * eff_h
+        zt = (zf + eff_h) if (zf is not None and eff_h is not None) else None
+        host_name = op.host
+        host_ch = ch_map.get(host_name) if host_name else None
+        host_fb = fb_map.get(host_name) if host_name else None
+        if xc is None:
+            if host_ch is not None:
+                if op.face == "front":
+                    xc = host_ch.x_min
+                elif op.face == "back":
+                    xc = host_ch.x_max
+                else:
+                    xc = 0.5 * (host_ch.x_min + host_ch.x_max)
+            elif host_fb is not None:
+                xc = host_fb.x_min if op.face == "front" else 0.5 * (host_fb.x_min + host_fb.x_max)
+        if yc is None:
+            if host_ch is not None:
+                if op.face == "left":
+                    yc = host_ch.y_max
+                elif op.face == "right":
+                    yc = host_ch.y_min
+                else:
+                    yc = 0.5 * (host_ch.y_min + host_ch.y_max)
+            elif host_fb is not None:
+                yc = 0.5 * (host_fb.y_min + host_fb.y_max)
+        if zf is None and host_ch is not None:
+            zf = host_ch.z_floor
+            zt = (zf + eff_h) if eff_h is not None else None
+        out.append(
+            OpeningPreview(
+                name=op.name,
+                kind=op.role or "opening",
+                on_part=host_name,
+                face=op.face,
+                x_centre=xc,
+                y_centre=yc,
+                z_foot=zf,
+                z_top=zt,
+                width_m=w,
+                height_m=h,
+                diameter_m=d,
+            )
+        )
+    return tuple(out)
+
+
+def _extract_flues(
+    spec: KilnSpec,
+    chambers: tuple[PlanChamberPreview, ...],
+) -> tuple[FluePreview, ...]:
+    ch_map = {c.name: c for c in chambers}
+    out: list[FluePreview] = []
+    for fl in spec.flues:
+        w = _band_positive(fl.width) or _band_positive(fl.diameter)
+        h = _band_positive(fl.height) or _band_positive(fl.diameter)
+        d = _band_positive(fl.depth) or _band_positive(fl.length)
+        x0 = _band_point(fl.x_from)
+        x1 = _band_point(fl.x_to)
+        xc = _band_point(fl.x_centre)
+        yc = _band_point(fl.y_centre)
+        if x0 is None and x1 is None and xc is not None and (d or w):
+            dx = d or w or 0.15
+            x0, x1 = xc - 0.5 * dx, xc + 0.5 * dx
+        elif x0 is None and x1 is None and fl.joins:
+            joined = [ch_map[j] for j in fl.joins if j in ch_map]
+            if joined:
+                x0 = joined[0].x_max
+                x1 = joined[1].x_min if len(joined) > 1 else x0 + (d or 0.23)
+        if x0 is None or x1 is None:
+            continue
+        if yc is None:
+            yc = 0.0
+        wy = w or 0.15
+        zf = _band_point(fl.z_floor)
+        zt = _band_point(fl.z_top)
+        if zf is None and chambers:
+            zf = chambers[0].z_floor
+        if zt is None and zf is not None and h is not None:
+            zt = zf + h
+        out.append(
+            FluePreview(
+                name=fl.name,
+                form=fl.form,
+                x_min=min(x0, x1),
+                x_max=max(x0, x1),
+                y_min=yc - 0.5 * wy,
+                y_max=yc + 0.5 * wy,
+                z_floor=zf,
+                z_top=zt,
+                width_m=w,
+                height_m=h,
+            )
+        )
+    return tuple(out)
+
+
+def _extract_settings(
+    spec: KilnSpec,
+    chambers: tuple[PlanChamberPreview, ...],
+) -> tuple[SettingPreview, ...]:
+    ch_spec_map = {c.name: c for c in spec.chambers}
+    out: list[SettingPreview] = []
+    clearance = 0.1143  # 4.5 in side/front combustion clearance (Olsen p. 171)
+    floor_clear = 0.0635  # 2.5 in under setter (Olsen p. 172)
+    for ch in chambers:
+        cs = ch_spec_map.get(ch.name)
+        if cs is not None and cs.holds in ("fire", "combustion"):
+            continue
+        if ch.x_max - ch.x_min <= 2.0 * clearance or ch.y_max - ch.y_min <= 2.0 * clearance:
+            continue
+        z_top = ch.z_top if (ch.z_top is not None and ch.z_top > ch.z_floor) else ch.z_floor + 0.75
+        z_foot = ch.z_floor + floor_clear
+        z_hi = max(z_foot + 0.15, z_top - clearance)
+        layers = max(1, int((z_hi - z_foot) // 0.2032))
+        out.append(
+            SettingPreview(
+                chamber=ch.name,
+                x_min=ch.x_min + clearance,
+                x_max=ch.x_max - clearance,
+                y_min=ch.y_min + clearance,
+                y_max=ch.y_max - clearance,
+                z_foot=z_foot,
+                z_top=z_hi,
+                shelf_layers=layers,
+            )
+        )
+    return tuple(out)
+
+
 def geometry_preview_from_spec(spec: KilnSpec) -> GeometryPreview:
     """Extract a pure-``KilnSpec`` 2D plan (x-y) and cross-section (x-z) preview in SI meters."""
     missing_out: list[dict[str, str]] = []
@@ -1250,6 +1493,9 @@ def geometry_preview_from_spec(spec: KilnSpec) -> GeometryPreview:
     fireboxes = _extract_fireboxes(spec, chambers, missing_out, seen_missing)
     bag_walls = _extract_bag_walls(spec, chambers, missing_out, seen_missing)
     chimneys = _extract_chimneys(spec)
+    openings = _extract_openings(spec, chambers, fireboxes)
+    flues = _extract_flues(spec, chambers)
+    settings = _extract_settings(spec, chambers)
 
     plan_bounds = _compute_plan_bounds(spec, chambers, fireboxes, chimneys)
     section_bounds = _compute_section_bounds(chambers, roofs, fireboxes, bag_walls, chimneys)
@@ -1268,4 +1514,7 @@ def geometry_preview_from_spec(spec: KilnSpec) -> GeometryPreview:
         chimneys=chimneys,
         dimensions=dimensions,
         missing=tuple(missing_out),
+        openings=openings,
+        flues=flues,
+        settings=settings,
     )

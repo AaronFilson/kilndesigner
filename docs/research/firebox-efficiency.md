@@ -35,6 +35,11 @@ Abstract: "19 firewood kilns at the Mfensi Pottery Centre"; "kiln thermal effici
 between 12.4% and 21.6%, with mean firewood consumption of 0.82 kg kg⁻¹ of fired clay"; "High heat
 losses through uninsulated walls and uncontrolled airflow". Kiln type, temperature and the
 efficiency's definition aren't in the abstract (earthenware, by the centre's trade: not stated).
+**Caveat (the paper's text read 2026-12-11, `scratch/pdf-cache/ghana-mfensi`):** the efficiency is
+the ware's sensible heat over the wood's heat (p.7: M·c·ΔT with c 1090 J/kg·°C and ΔT about
+820 °C), so a ware-only figure, not a heat balance; and its own Table 1 (p.8) lists that column at
+about 0.10 to 0.11 for every kiln, which the abstract's 12.4 to 21.6 % cannot be worked from. Use
+the abstract's range as the author's claim only.
 
 **[P2] Jongpluempiti, J., Naphon, P. and Vengnungnle, P., "Study on the thermal efficiency and
 temperature distribution of Dan Kwien kiln in Thailand"**, JP Journal of Heat and Mass Transfer

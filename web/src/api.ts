@@ -19,6 +19,7 @@ import {
   type V2CheckSheet,
   type V2ChecksResponse,
   type V2CourseLayout,
+  type V2DesignRationaleItem,
   type V2DoorHeaderAnalysis,
   type V2DoorHeaderItem,
   type V2ElectricSizing,
@@ -35,12 +36,21 @@ import {
   type V2HardwareResponse,
   type V2HybridFiringAnalysis,
   type V2MortarEstimate,
+  type V2ReferenceFact,
+  type V2ReferenceFactsResponse,
+  type V2ReferencePrecedent,
+  type V2ResolvedDetailResponse,
+  type V2ResolvedMeshResponse,
+  type V2ResolvedPartMesh,
+  type V2ResolvedSummary,
   type V2RingBrickSchedule,
   type V2SchedulePreset,
   type V2ScheduleResponse,
   type V2ScheduleSegment,
   type V2SteelBandSizing,
   type V2SteelSizing,
+  type V2SynthesizeRequest,
+  type V2SynthesizeResponse,
 } from "@kilndesigner/api-client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -284,6 +294,50 @@ export interface V2HeatReport {
   steps: V2Step[];
 }
 
+export interface V2ResolvedChoice {
+  path: string;
+  value: unknown;
+  unit?: string | null;
+  basis: string;
+  source: string;
+}
+
+export interface V2PrintedBenchmark {
+  metric: string;
+  label: string;
+  printed_lo: number;
+  printed_hi: number;
+  unit: string;
+  predicted: number | null;
+  status: string;
+  citation: string;
+  note?: string;
+}
+
+export interface V2SpatialCones {
+  probes: Record<string, number>;
+  cone_min: number;
+  cone_max: number;
+  delta_cone: number;
+  hot_spot: string;
+  cold_spot: string;
+  draft_regime: string;
+  elements: number;
+  dofs: number;
+  grid_x: number[];
+  grid_z: number[];
+  temp_field_k: number[][];
+}
+
+export interface V2ChoiceSensitivity {
+  path: string;
+  label: string;
+  low_value: number;
+  high_value: number;
+  mu_star: number;
+  unit: string;
+}
+
 export interface V2Report {
   id: string;
   name: string;
@@ -293,6 +347,13 @@ export interface V2Report {
   missing: V2MissingField[];
   units: Record<string, string>;
   steps: V2Step[];
+  resolved?: boolean;
+  choices?: V2ResolvedChoice[];
+  benchmarks?: V2PrintedBenchmark[];
+  spatial_cones?: V2SpatialCones | null;
+  sensitivity?: V2ChoiceSensitivity[];
+  firing_summary?: V2FiringSummary | null;
+  firing_series?: V2FiringPoint[] | null;
 }
 
 export type {
@@ -309,6 +370,7 @@ export type {
   V2CheckSheet,
   V2ChecksResponse,
   V2CourseLayout,
+  V2DesignRationaleItem,
   V2DoorHeaderAnalysis,
   V2DoorHeaderItem,
   V2ElectricSizing,
@@ -325,14 +387,25 @@ export type {
   V2HardwareResponse,
   V2HybridFiringAnalysis,
   V2MortarEstimate,
+  V2ReferenceFact,
+  V2ReferenceFactsResponse,
+  V2ReferencePrecedent,
+  V2ResolvedDetailResponse,
+  V2ResolvedMeshResponse,
+  V2ResolvedPartMesh,
+  V2ResolvedSummary,
   V2RingBrickSchedule,
   V2SchedulePreset,
   V2ScheduleResponse,
   V2ScheduleSegment,
   V2SteelBandSizing,
   V2SteelSizing,
+  V2SynthesizeRequest,
+  V2SynthesizeResponse,
 };
-export type V2DesignInput = { source: string } | { document: Record<string, unknown> };
+export type V2DesignInput = ({ source: string } | { document: Record<string, unknown> }) & {
+  resolve?: boolean;
+};
 export type V2DesignRequestInput = V2DesignInput & {
   run_firing?: boolean;
   firing_limit_s?: number | null;
@@ -360,6 +433,7 @@ export type V2ScheduleRequestInput = {
   segments?: V2ScheduleSegmentInput[] | null;
   source?: string | null;
   document?: Record<string, unknown> | null;
+  resolve?: boolean;
   shelf_clearance_m?: number;
   ware_density_kg_m3?: number;
 };
@@ -413,18 +487,25 @@ export async function fetchV2CatalogItem(itemId: string): Promise<V2CatalogDetai
 
 /** Compute 2D plan and cross-section geometry preview from a schema-2 design. */
 export async function fetchV2Geometry(input: V2DesignInput): Promise<V2GeometryPreview> {
-  const { data, error, response } = await api.POST("/api/v2/geometry", { body: input });
+  const { data, error, response } = await api.POST("/api/v2/geometry", {
+    body: input as unknown as Schemas["V2DesignInput"],
+  });
   return data ?? fail(response, error);
 }
 
 /** Live query for 2D plan & section geometry preview from YAML source. */
-export function useV2Geometry(source: string | null | undefined, enabled = true) {
+export function useV2Geometry(
+  source: string | null | undefined,
+  enabled = true,
+  resolve = false,
+) {
   const trimmed = source?.trim() ?? "";
   return useQuery({
-    queryKey: ["v2", "geometry", source],
+    queryKey: ["v2", "geometry", source, resolve],
     enabled: enabled && trimmed.length > 0,
     retry: false,
-    queryFn: async (): Promise<V2GeometryPreview> => fetchV2Geometry({ source: source ?? "" }),
+    queryFn: async (): Promise<V2GeometryPreview> =>
+      fetchV2Geometry(resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" }),
   });
 }
 
@@ -522,7 +603,9 @@ export async function fetchV2Example(exampleId: string): Promise<V2ExampleDetail
 
 /** Validate an ADR 0018 (design2) design and return its resolved summary. */
 export async function checkV2Design(input: V2DesignInput): Promise<V2CheckResponse> {
-  const { data, error, response } = await api.POST("/api/v2/check", { body: input });
+  const { data, error, response } = await api.POST("/api/v2/check", {
+    body: input as unknown as Schemas["V2DesignInput"],
+  });
   return data ?? fail(response, error);
 }
 
@@ -540,35 +623,49 @@ export function useV2Design() {
 
 /** Compute pure-KilnSpec Bill of Materials and castable batch sheet. */
 export async function fetchV2Bom(input: V2DesignInput): Promise<V2BomResponse> {
-  const { data, error, response } = await api.POST("/api/v2/bom", { body: input });
+  const { data, error, response } = await api.POST("/api/v2/bom", {
+    body: input as unknown as Schemas["V2DesignInput"],
+  });
   return data ?? fail(response, error);
 }
 
 /** Live query for pure-KilnSpec BOM from YAML source. */
-export function useV2Bom(source: string | null | undefined, enabled = true) {
+export function useV2Bom(
+  source: string | null | undefined,
+  enabled = true,
+  resolve = false,
+) {
   const trimmed = source?.trim() ?? "";
   return useQuery({
-    queryKey: ["v2", "bom", source],
+    queryKey: ["v2", "bom", source, resolve],
     enabled: enabled && trimmed.length > 0,
     retry: false,
-    queryFn: async (): Promise<V2BomResponse> => fetchV2Bom({ source: source ?? "" }),
+    queryFn: async (): Promise<V2BomResponse> =>
+      fetchV2Bom(resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" }),
   });
 }
 
 /** Compute principled ADR 0017 engineering check findings for a schema-2 design. */
 export async function fetchV2Checks(input: V2DesignInput): Promise<V2ChecksResponse> {
-  const { data, error, response } = await api.POST("/api/v2/checks", { body: input });
+  const { data, error, response } = await api.POST("/api/v2/checks", {
+    body: input as unknown as Schemas["V2DesignInput"],
+  });
   return data ?? fail(response, error);
 }
 
 /** Live query for principled engineering check findings from YAML source. */
-export function useV2Checks(source: string | null | undefined, enabled = true) {
+export function useV2Checks(
+  source: string | null | undefined,
+  enabled = true,
+  resolve = false,
+) {
   const trimmed = source?.trim() ?? "";
   return useQuery({
-    queryKey: ["v2", "checks", source],
+    queryKey: ["v2", "checks", source, resolve],
     enabled: enabled && trimmed.length > 0,
     retry: false,
-    queryFn: async (): Promise<V2ChecksResponse> => fetchV2Checks({ source: source ?? "" }),
+    queryFn: async (): Promise<V2ChecksResponse> =>
+      fetchV2Checks(resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" }),
   });
 }
 
@@ -618,23 +715,26 @@ export function useV2Hardware(
   source: string | null | undefined,
   options?: {
     enabled?: boolean;
+    resolve?: boolean;
     ambientTempF?: number;
     voltageV?: number;
     phases?: 1 | 3;
   },
 ) {
   const trimmed = source?.trim() ?? "";
+  const resolve = options?.resolve ?? false;
   const enabled = (options?.enabled ?? true) && trimmed.length > 0;
   const ambientTempF = options?.ambientTempF ?? 40;
   const voltageV = options?.voltageV ?? 240;
   const phases = options?.phases ?? 1;
   return useQuery({
-    queryKey: ["v2", "hardware", source, ambientTempF, voltageV, phases],
+    queryKey: ["v2", "hardware", source, resolve, ambientTempF, voltageV, phases],
     enabled,
     retry: false,
     queryFn: async (): Promise<V2HardwareResponse> =>
       fetchV2Hardware({
         source: source ?? "",
+        ...(resolve ? { resolve: true } : {}),
         ambient_temp_f: ambientTempF,
         voltage_v: voltageV,
         phases,
@@ -644,7 +744,9 @@ export function useV2Hardware(
 
 /** Extract a structured visual builder draft from a schema-2 design. */
 export async function extractV2BuilderDraft(input: V2DesignInput): Promise<V2BuilderDraft> {
-  const { data, error, response } = await api.POST("/api/v2/builder/extract", { body: input });
+  const { data, error, response } = await api.POST("/api/v2/builder/extract", {
+    body: input as unknown as Schemas["V2DesignInput"],
+  });
   return data ?? fail(response, error);
 }
 
@@ -658,18 +760,25 @@ export async function renderV2BuilderYaml(
 
 /** Compute arch/ring brick taper schedules, course layouts, and BNZ mortar estimates. */
 export async function fetchV2Bricks(input: V2DesignInput): Promise<V2BrickScheduleResponse> {
-  const { data, error, response } = await api.POST("/api/v2/bricks", { body: input });
+  const { data, error, response } = await api.POST("/api/v2/bricks", {
+    body: input as unknown as Schemas["V2DesignInput"],
+  });
   return data ?? fail(response, error);
 }
 
 /** Live query for arch/ring brick schedules and course layouts from YAML source. */
-export function useV2Bricks(source: string | null | undefined, enabled = true) {
+export function useV2Bricks(
+  source: string | null | undefined,
+  enabled = true,
+  resolve = false,
+) {
   const trimmed = source?.trim() ?? "";
   return useQuery({
-    queryKey: ["v2", "bricks", source],
+    queryKey: ["v2", "bricks", source, resolve],
     enabled: enabled && trimmed.length > 0,
     retry: false,
-    queryFn: async (): Promise<V2BrickScheduleResponse> => fetchV2Bricks({ source: source ?? "" }),
+    queryFn: async (): Promise<V2BrickScheduleResponse> =>
+      fetchV2Bricks(resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" }),
   });
 }
 
@@ -708,24 +817,106 @@ export async function fetchV2Engineering(
 /** Live query for foundation, door header, hybrid firing, and evaluable check sheets. */
 export function useV2Engineering(
   source: string | null | undefined,
-  options?: { enabled?: boolean; moisturePct?: number; handoverTempC?: number },
+  options?: { enabled?: boolean; resolve?: boolean; moisturePct?: number; handoverTempC?: number },
 ) {
   const trimmed = source?.trim() ?? "";
+  const resolve = options?.resolve ?? false;
   const enabled = (options?.enabled ?? true) && trimmed.length > 0;
   const moisturePct = options?.moisturePct ?? 3.0;
   const handoverTempC = options?.handoverTempC ?? 900.0;
   return useQuery({
-    queryKey: ["v2", "engineering", source, moisturePct, handoverTempC],
+    queryKey: ["v2", "engineering", source, resolve, moisturePct, handoverTempC],
     enabled,
     retry: false,
     queryFn: async (): Promise<V2EngineeringResponse> =>
       fetchV2Engineering({
         source: source ?? "",
+        ...(resolve ? { resolve: true } : {}),
         moisture_pct: moisturePct,
         handover_temp_c: handoverTempC,
       }),
   });
 }
+
+/** Primary-source citation, printed facts, and linked CAD IDs for a reference kiln. */
+export function useV2ReferenceFacts(kilnId: string | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ["v2", "reference", kilnId],
+    enabled: enabled && Boolean(kilnId),
+    retry: false,
+    staleTime: Infinity,
+    queryFn: async (): Promise<V2ReferenceFactsResponse> => {
+      const { data, error, response } = await api.GET("/api/v2/reference/{kiln_id}", {
+        params: { path: { kiln_id: kilnId ?? "" } },
+      });
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** Synthesize a buildable schema-2 kiln from an engineering brief and reference precedents. */
+export function useV2Synthesize() {
+  return useMutation({
+    mutationFn: async (input: V2SynthesizeRequest): Promise<V2SynthesizeResponse> => {
+      const { data, error, response } = await api.POST("/api/v2/synthesize", { body: input });
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** List the 6 schema-3 OpenCascade brick-by-brick CAD models. */
+export function useV2ResolvedModels(enabled = true) {
+  return useQuery({
+    queryKey: ["v2", "resolved"],
+    enabled,
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async (): Promise<V2ResolvedSummary[]> => {
+      const { data, error, response } = await api.GET("/api/v2/resolved");
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** Full values ledger, solid part summary, and check report for a schema-3 resolved CAD model. */
+export function useV2ResolvedDetail(modelId: string | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: ["v2", "resolved", modelId, "detail"],
+    enabled: enabled && Boolean(modelId),
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async (): Promise<V2ResolvedDetailResponse> => {
+      const { data, error, response } = await api.GET("/api/v2/resolved/{model_id}", {
+        params: { path: { model_id: modelId ?? "" } },
+      });
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** Tessellated OpenCascade B-rep triangles in SI meters for 3D WebGL/SVG viewing. */
+export function useV2ResolvedMesh(
+  modelId: string | null | undefined,
+  enabled = true,
+  toleranceMm = 4.0,
+) {
+  return useQuery({
+    queryKey: ["v2", "resolved", modelId, "mesh", toleranceMm],
+    enabled: enabled && Boolean(modelId),
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async (): Promise<V2ResolvedMeshResponse> => {
+      const { data, error, response } = await api.GET("/api/v2/resolved/{model_id}/mesh", {
+        params: { path: { model_id: modelId ?? "" }, query: { tolerance_mm: toleranceMm } },
+      });
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** Orthographic architectural drawing SVG URL for a resolved schema-3 CAD model. */
+export const resolvedSheetSvgUrl = (modelId: string) =>
+  `/api/v2/resolved/${encodeURIComponent(modelId)}/sheet.svg`;
 
 export type AuthUser = Schemas["UserOut"];
 export type AuthSession = Schemas["AuthSessionResponse"];

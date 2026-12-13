@@ -1271,3 +1271,83 @@ parts:
     bad_yaml = tmp_path / "bad.yaml"
     bad_yaml.write_text("schema: 2\nname: broken\n", encoding="utf-8")
     assert runner.invoke(app, ["v2-engineering", str(bad_yaml)]).exit_code == 2
+
+
+def test_v2_resolve_and_synthesize_cli(tmp_path: Path) -> None:
+    res = runner.invoke(
+        app,
+        ["v2-design", str(FAST_FIRE), "--resolve", "--run-firing", "--firing-limit", "30 min"],
+    )
+    assert res.exit_code == 0, res.output
+    assert "Resolved choices:" in res.output
+    assert "Benchmarks:" in res.output
+    assert "Spatial cones (2.5D):" in res.output
+
+    sim_out = tmp_path / "sim-resolve"
+    sim_res = runner.invoke(
+        app,
+        [
+            "v2-simulate",
+            str(FAST_FIRE),
+            "--resolve",
+            "--firing-limit",
+            "30 min",
+            "--out",
+            str(sim_out),
+        ],
+    )
+    assert sim_res.exit_code == 0, sim_res.output
+    assert (sim_out / "v2_firing.json").is_file()
+
+    synth_out = tmp_path / "synth"
+    synth_res = runner.invoke(
+        app,
+        [
+            "v2-synthesize",
+            "--volume-l",
+            "180",
+            "--cone",
+            "6",
+            "--fuel",
+            "electric",
+            "--draft",
+            "none",
+            "--atmosphere",
+            "oxidation",
+            "--name",
+            "CLI Electric",
+            "--out",
+            str(synth_out),
+            "--no-firing",
+        ],
+    )
+    assert synth_res.exit_code == 0, synth_res.output
+    assert "Nearest Precedents:" in synth_res.output
+    assert (synth_out / "design2.yaml").is_file()
+    assert (synth_out / "v2-report.json").is_file()
+
+    synth_json = runner.invoke(
+        app,
+        [
+            "v2-synthesize",
+            "--volume-l",
+            "180",
+            "--cone",
+            "6",
+            "--fuel",
+            "electric",
+            "--draft",
+            "none",
+            "--atmosphere",
+            "oxidation",
+            "--no-firing",
+            "--json",
+        ],
+    )
+    assert synth_json.exit_code == 0, synth_json.output
+    parsed = json.loads(synth_json.output)
+    assert "schema: 2" in parsed["yaml_text"]
+    assert len(parsed["precedents"]) == 3
+
+    bad_vol = runner.invoke(app, ["v2-synthesize", "--volume-l", "-5", "--no-firing"])
+    assert bad_vol.exit_code == 2

@@ -21,7 +21,7 @@ from kilndesigner.units import Q_, si, ureg
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-DATA = HERE / "reference_kilns.yaml"
+DATA = ROOT / "core" / "src" / "kilndesigner" / "data" / "reference_kilns.yaml"
 DESIGNS = HERE / "design_kilns.yaml"
 
 type Fact = dict[str, Any]

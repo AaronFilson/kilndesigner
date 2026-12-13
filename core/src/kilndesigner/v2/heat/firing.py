@@ -27,7 +27,7 @@ from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.optimize import root
+from scipy.optimize import least_squares, root
 from sksundae.ida import IDA  # pyright: ignore[reportMissingTypeStubs]
 
 from kilndesigner.v2.heat.air import COAL_BED_REFERENCE, MIXING_NOTE, REDUCTION, WOOD_BED_NOTE
@@ -328,7 +328,20 @@ def fire(
     # fuel it burns: on the fire's side of the cold kiln's root (no draft, no air, no fire). From a
     # start (a stage's, lit by `series._lit`) its own air and fuel are the guess
     cold = lay.air >= 0 and start is None
-    guesses = [_start_air(model, lay, y, t) for t in START_GAS] if cold else [y]
+    if cold:
+        guesses = [_start_air(model, lay, y, START_GAS[0])] + [
+            _start_air(model, lay, _nudge_outer_walls(y, lay, room), t)
+            for t in (*START_GAS[1:], 1200.0)
+        ]
+    elif start is None and isinstance(mode, FixedInput):
+        alt_guesses = []
+        for t in (1200.0, 750.0):
+            y_alt = _nudge_outer_walls(y, lay, room)
+            y_alt[list(lay.gases)] = t
+            alt_guesses.append(y_alt)
+        guesses = [y, *alt_guesses]
+    else:
+        guesses = [y, _nudge_outer_walls(y, lay, room)] if start is None else [y]
     y = guesses[0]
     current: dict[str, Any] = {"y": y, "t": 0.0, "start": 0.0}
     rows = _rows(mode, model, bal, lambda: current["y"], lambda: (current["t"], current["start"]))
@@ -379,6 +392,15 @@ def fire(
 
 
 START_GAS = (900.0, 1500.0, 600.0)  # K: the gas in every zone for a max fire's air, in turn
+
+
+def _nudge_outer_walls(y_vec: Vector, lay: Layout, room: float, delta: float = 0.05) -> Vector:
+    """Shift non-grounded outer wall faces slightly off ambient to avoid natural-convection cusp."""
+    out = y_vec.copy()
+    for k, (_, _, out_face) in enumerate(lay.walls):
+        if k != lay.grounded:
+            out[out_face] = room + delta
+    return out
 
 
 def _start_air(model: ZoneModel, lay: Layout, y: Vector, t_gas: float) -> Vector:
@@ -440,15 +462,28 @@ def _consistent(
             resfn(t, yy, yp, res)
             return res[alg].copy()
 
-        tight = {"xtol": START_XTOL}
+        tight: dict[str, Any] = {"xtol": START_XTOL}
         sol = root(part, guess[alg], method="hybr", options=tight)
         if np.abs(part(sol.x)).max() > START_TOL:
             sol = root(part, guess[alg], method="lm")  # Levenberg–Marquardt, slower and surer
         if np.abs(part(sol.x)).max() > START_TOL:  # Powell's again, from LM's least squares
             sol = root(part, sol.x, method="hybr", options=tight)
-        if np.abs(part(sol.x)).max() <= START_TOL:  # a least-squares minimum isn't a start
+        cand_x = sol.x
+        if np.abs(part(cand_x)).max() > START_TOL:
+            lsq = least_squares(
+                part,
+                cand_x,
+                method="trf",
+                x_scale="jac",
+                ftol=1e-14,
+                xtol=1e-14,
+                gtol=1e-14,
+            )
+            if np.abs(part(lsq.x)).max() < np.abs(part(cand_x)).max():
+                cand_x = lsq.x
+        if np.abs(part(cand_x)).max() <= START_TOL:  # a least-squares minimum isn't a start
             out = guess.copy()
-            out[alg] = sol.x
+            out[alg] = cand_x
             return out
         message = str(sol.message)
     raise FiringError(f"no consistent start at {t / 3600:.2f} h: {message}")

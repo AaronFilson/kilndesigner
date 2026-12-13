@@ -17,7 +17,7 @@ import type {
   V2ScheduleResponse,
 } from "@kilndesigner/api-client";
 import type { V2Report } from "../api";
-import type { V2GeometryPreview } from "../geometryTypes";
+import type { V2GeometryPreview, V2ResolvedMeshResponse } from "../geometryTypes";
 import { UnitsProvider } from "../units";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { KilnCoursesView } from "./KilnCoursesView";
@@ -2565,5 +2565,141 @@ describe("V2SheetChecksView", () => {
     expect(screen.getByText("No door openings defined.")).toBeTruthy();
     expect(screen.getByText(/Sheet evaluation unavailable:/)).toBeTruthy();
     expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it("renders V2ReportView resolved benchmarks, spatial cones, choices, sensitivity, inline firing, and KilnViewer3D resolvedMesh", () => {
+    const richReport: V2Report = {
+      id: "fast-fire",
+      name: "Olsen Fast-Fire Wood Kiln",
+      mode: "reference",
+      resolved: true,
+      statics: {
+        kind: "sprung-arch",
+        stands: { cold: true, hot: true },
+        all_stand: true,
+        numbers: { thrust: 1200 },
+        bands: {},
+        units: { thrust: "N/m" },
+        missing: [],
+        steps: [],
+      },
+      heat: {
+        kind: "transient",
+        completed: true,
+        message: "Reached cone 10",
+        numbers: { volume: 0.45 },
+        bands: {},
+        units: { volume: "m**3" },
+        missing: [],
+        steps: [],
+      },
+      missing: [],
+      units: {},
+      steps: [],
+      benchmarks: [
+        {
+          metric: "standing",
+          label: "Masonry Equilibrium",
+          printed_lo: 1.0,
+          printed_hi: 1.0,
+          unit: "stand",
+          predicted: 1.0,
+          status: "match",
+          citation: "Olsen p. 139",
+        },
+        {
+          metric: "firing_time",
+          label: "Firing Time",
+          printed_lo: 3.5,
+          printed_hi: 4.0,
+          unit: "h",
+          predicted: 3.8,
+          status: "match",
+          citation: "Olsen p. 139",
+        },
+      ],
+      spatial_cones: {
+        probes: { front_bottom: 9.8, center: 10.0, back_crown: 9.5 },
+        cone_min: 9.5,
+        cone_max: 10.0,
+        delta_cone: 0.5,
+        hot_spot: "center",
+        cold_spot: "back_crown",
+        draft_regime: "downdraft",
+        elements: 36,
+        dofs: 145,
+        grid_x: [0, 0.5],
+        grid_z: [0, 0.5],
+        temp_field_k: [[1500, 1520]],
+      },
+      choices: [
+        {
+          path: "fuels.wood.heating_value",
+          value: 18.8,
+          unit: "MJ/kg",
+          basis: "Dry seasoned wood HHV",
+          source: "Wood handbook",
+        },
+      ],
+      sensitivity: [
+        {
+          path: "heat_loss_band",
+          label: "Wall heat loss",
+          low_value: 3.2,
+          high_value: 4.1,
+          mu_star: 0.9,
+          unit: "h",
+        },
+      ],
+      firing_summary: {
+        completed: true,
+        message: "Reached cone 10",
+        duration_s: 13680,
+        peak_gas_k: 1580,
+        peak_setting_k: 1545,
+        energy_j: { fuel_input: 5e8 },
+        events: {},
+        gas_names: ["chamber"],
+        step_count: 100,
+      },
+      firing_series: [
+        { time_s: 0, t_gas_k: 293, t_setting_k: 293, fuel_rate_kg_s: 0.01, air_share: 1.0, lam: 1.2 },
+        { time_s: 13680, t_gas_k: 1580, t_setting_k: 1545, fuel_rate_kg_s: 0.015, air_share: 1.0, lam: 1.1 },
+      ],
+    };
+
+    const { container } = render(
+      <UnitsProvider>
+        <V2ReportView report={richReport} />
+      </UnitsProvider>,
+    );
+    expect(screen.getByText("Reference Match Scorecard")).toBeTruthy();
+    expect(screen.getByText("Spatial Cone Uniformity (2.5D Oseen)")).toBeTruthy();
+    expect(screen.getByText("Transient Firing Curve")).toBeTruthy();
+    expect(screen.getByText("Explicit Resolved Choices")).toBeTruthy();
+    expect(screen.getByText("Choice Sensitivity (Morris Screening)")).toBeTruthy();
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const meshResp: V2ResolvedMeshResponse = {
+      id: "skutt-km-1227-3",
+      name: "Skutt KM-1227-3",
+      units: "m",
+      part_count: 1,
+      bounds: { min: [0, 0, 0], max: [0.5, 0.5, 0.5] },
+      parts: [
+        {
+          name: "brick-1",
+          kind: "wall_brick",
+          material: "ifb-k23",
+          positions: [0, 0, 0, 0.2, 0, 0, 0.2, 0.1, 0],
+          indices: [0, 1, 2],
+        },
+      ],
+    };
+    const { rerender } = render(<KilnViewer3D resolvedMesh={meshResp} />);
+    expect(screen.getByRole("img", { name: "3D kiln view (Skutt KM-1227-3)" })).toBeTruthy();
+    rerender(<KilnViewer3D />);
+    expect(screen.getByText("No 3D chamber or roof geometry available to render.")).toBeTruthy();
   });
 });

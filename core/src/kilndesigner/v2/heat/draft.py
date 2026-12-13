@@ -362,11 +362,11 @@ def _term(
     v = m / (rho * e.area)
     k = e.coefficient(path.most_air)
     if e.kind == "duct":
-        re = rho * v * e.dh / mu
+        re = abs(rho * v) * e.dh / mu
         k = darcy(re, path.rough / e.dh, e.k1) * e.length / e.dh
     elif e.by_re(path.most_air):
-        k *= k_re(rho * v * e.re_dh / mu)
-    return e.name, 0.0, k * rho * v * v / 2
+        k *= k_re(abs(rho * v) * e.re_dh / mu)
+    return e.name, 0.0, k * rho * v * abs(v) / 2
 
 
 def _branch(

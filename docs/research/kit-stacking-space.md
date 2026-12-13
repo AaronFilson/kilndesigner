@@ -11,6 +11,21 @@ Olsen is *The Kiln Book*, 4th ed., cited by its printed page. The book's facts a
 Marks as in the other research files: **Read** (on the page), **Derived** (arithmetic, shown),
 "from memory". Worked 2026-11-10; the arithmetic is `scratch/research-a/kits.py` (git-ignored).
 
+**Added 2026-12-04: the maker's own page disagrees with the cubes below.** Olsen's page for the
+kits (`olsen-kilns.md`, "Olsen Kiln Kits outside the book") gives each kit's shelf layout and
+outside size. The stacking spaces are not cubes: all but the largest are 4 ft high on a
+footprint of whole shelves (the 16 is 24 × 24 in, the 24 is 36 × 24 in, the 36 is 36 × 36 in,
+the 50 is 36 × 48 in), in kilns 4 or 5 ft wide and 6½ ft tall. The page is undated and may not
+describe the kits of the book's years. This file's cubes, and the owner's decision of 2026-11-29
+that rests on them (depth equal to width), are left as they are until the owner says which to
+follow.
+
+**2026-12-05:** the owner, on the Olsen 50: "take the printed over the model, as the
+extrapolation was good but not as good as a printed value." The Olsen 50's resolved model now
+follows the page (36 × 48 in of shelves, 5 × 6 ft outside). The cube sizes below still stand
+in `examples/design2/olsen-kit-*.yaml`; whether those follow the page too is asked in
+`docs/modeling/olsen-50-car-figures.md` (14).
+
 ## Short answer
 
 | Kit (stacking, printed) | Stacking cube (Derived) | Chamber it needs, 4½ in all round (Derived) | to the springline | with the arch | Chamber ÷ stacking |

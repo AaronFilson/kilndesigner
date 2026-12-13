@@ -570,6 +570,14 @@ class SettingSpec:
     chamber: str | None
     mass: Band | None
     volume: Band | None
+    shelves_per_layer: Band | None = None
+    shelf_layers: Band | None = None
+    shelf_length: Band | None = None
+    shelf_width: Band | None = None
+    shelf_thickness: Band | None = None
+    shelf_material: str | None = None
+    ware_ratio: Band | None = None
+    emissivity: Band | None = None
 
 
 @dataclass(frozen=True)
@@ -1347,6 +1355,51 @@ def _firing_spec(r: Resolver, design: Design, missing: list[MissingField]) -> Fi
             chamber=sv.chamber if isinstance(sv.chamber, str) else None,
             mass=_qty(r, sv.mass, f"firing.settings.{sk}.mass", "kilogram", missing),
             volume=_qty(r, sv.volume, f"firing.settings.{sk}.volume", "m**3", missing),
+            shelves_per_layer=(
+                None
+                if sv.shelves is None
+                else _qty(
+                    r, sv.shelves.per_layer, f"firing.settings.{sk}.shelves.per_layer", "", missing
+                )
+            ),
+            shelf_layers=(
+                None
+                if sv.shelves is None
+                else _qty(r, sv.shelves.layers, f"firing.settings.{sk}.shelves.layers", "", missing)
+            ),
+            shelf_length=(
+                None
+                if sv.shelves is None
+                else _qty(
+                    r, sv.shelves.length, f"firing.settings.{sk}.shelves.length", "meter", missing
+                )
+            ),
+            shelf_width=(
+                None
+                if sv.shelves is None
+                else _qty(
+                    r, sv.shelves.width, f"firing.settings.{sk}.shelves.width", "meter", missing
+                )
+            ),
+            shelf_thickness=(
+                None
+                if sv.shelves is None
+                else _qty(
+                    r,
+                    sv.shelves.thickness,
+                    f"firing.settings.{sk}.shelves.thickness",
+                    "meter",
+                    missing,
+                )
+            ),
+            shelf_material=(
+                None
+                if sv.shelves is None
+                else _word(
+                    r, sv.shelves.material, f"firing.settings.{sk}.shelves.material", missing
+                )
+            ),
+            ware_ratio=_qty(r, sv.ware_ratio, f"firing.settings.{sk}.ware_ratio", "", missing),
         )
         for sk, sv in (f.settings or {}).items()
     )

@@ -33,7 +33,13 @@ function slugifyName(name: string): string {
 }
 
 /** Firing schedule & kiln furniture planner backed by /api/v2/schedules/presets and /api/v2/schedule. */
-export function V2ScheduleView({ source }: { source?: string | null }) {
+export function V2ScheduleView({
+  source,
+  resolve = false,
+}: {
+  source?: string | null;
+  resolve?: boolean;
+}) {
   const { units } = useUnits();
   const presets = useV2SchedulePresets();
 
@@ -41,8 +47,8 @@ export function V2ScheduleView({ source }: { source?: string | null }) {
   const [scheduleName, setScheduleName] = useState<string>("Custom Firing Schedule");
   const [segments, setSegments] = useState<V2ScheduleSegmentInput[]>([]);
   const [ambientC, setAmbientC] = useState<number>(20);
-  const [shelfClearanceM, setShelfClearanceM] = useState<number>(0.22);
-  const [wareDensityKgM3, setWareDensityKgM3] = useState<number>(320);
+  const [shelfClearanceM, setShelfClearanceM] = useState<number>(0.2032);
+  const [wareDensityKgM3, setWareDensityKgM3] = useState<number>(160);
   const [autoEvaluate, setAutoEvaluate] = useState<boolean>(true);
 
   const [evaluating, setEvaluating] = useState<boolean>(false);
@@ -72,6 +78,7 @@ export function V2ScheduleView({ source }: { source?: string | null }) {
       clearance: number,
       wareDensity: number,
       yamlSource: string,
+      applyResolve: boolean,
     ) => {
       if (segs.length === 0 && !presetId) return;
       const seq = requestSeqRef.current + 1;
@@ -85,6 +92,7 @@ export function V2ScheduleView({ source }: { source?: string | null }) {
           ambient_c: ambC,
           segments: segs.length > 0 ? segs : null,
           source: yamlSource.length > 0 ? yamlSource : null,
+          ...(applyResolve ? { resolve: true } : {}),
           shelf_clearance_m: clearance,
           ware_density_kg_m3: wareDensity,
         });
@@ -113,6 +121,7 @@ export function V2ScheduleView({ source }: { source?: string | null }) {
         shelfClearanceM,
         wareDensityKgM3,
         trimmedSource,
+        resolve,
       );
     }, 120);
     return () => window.clearTimeout(timer);
@@ -125,6 +134,7 @@ export function V2ScheduleView({ source }: { source?: string | null }) {
     shelfClearanceM,
     wareDensityKgM3,
     trimmedSource,
+    resolve,
     runEvaluation,
   ]);
 
@@ -257,6 +267,7 @@ export function V2ScheduleView({ source }: { source?: string | null }) {
               shelfClearanceM,
               wareDensityKgM3,
               trimmedSource,
+              resolve,
             )
           }
         >

@@ -1501,6 +1501,246 @@
         }
       }
     },
+    "/api/v2/reference/{kiln_id}": {
+      "get": {
+        "summary": "Get V2 Reference Facts",
+        "description": "Return citation, printed facts, and linked schema-3 CAD IDs for a reference kiln.",
+        "operationId": "get_v2_reference_facts_api_v2_reference__kiln_id__get",
+        "parameters": [
+          {
+            "name": "kiln_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Kiln Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ReferenceFactsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/synthesize": {
+      "post": {
+        "summary": "Synthesize V2",
+        "description": "Synthesize a buildable schema-2 kiln from an engineering brief and reference precedents.",
+        "operationId": "synthesize_v2_api_v2_synthesize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2SynthesizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2SynthesizeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/resolved": {
+      "get": {
+        "summary": "List V2 Resolved",
+        "description": "List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD models.",
+        "operationId": "list_v2_resolved_api_v2_resolved_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/V2ResolvedSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List V2 Resolved Api V2 Resolved Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/resolved/{model_id}": {
+      "get": {
+        "summary": "Get V2 Resolved Detail",
+        "description": "Return values ledger, B-rep solid part counts, and checks for one resolved CAD kiln.",
+        "operationId": "get_v2_resolved_detail_api_v2_resolved__model_id__get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ResolvedDetailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/resolved/{model_id}/mesh": {
+      "get": {
+        "summary": "Get V2 Resolved Mesh",
+        "description": "Return tessellated OpenCascade B-rep triangles in SI meters for 3D WebGL/SVG viewing.",
+        "operationId": "get_v2_resolved_mesh_api_v2_resolved__model_id__mesh_get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "tolerance_mm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 20.0,
+              "minimum": 0.5,
+              "default": 2.0,
+              "title": "Tolerance Mm"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ResolvedMeshResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/resolved/{model_id}/sheet.svg": {
+      "get": {
+        "summary": "Get V2 Resolved Sheet Svg",
+        "description": "Render the orthographic OpenCascade architectural cut-sheet as SVG.",
+        "operationId": "get_v2_resolved_sheet_svg_api_v2_resolved__model_id__sheet_svg_get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/svg+xml": {}
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/session": {
       "get": {
         "summary": "Auth Session",
@@ -2353,6 +2593,119 @@
         "title": "Firebox2D",
         "description": "Resolved 2D bounding box for a firebox."
       },
+      "Flue2D": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "x_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X Min"
+          },
+          "x_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X Max"
+          },
+          "y_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y Min"
+          },
+          "y_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y Max"
+          },
+          "z_floor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Floor"
+          },
+          "z_top": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Top"
+          },
+          "width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width M"
+          },
+          "height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "Flue2D",
+        "description": "Resolved 2D/3D placement summary for a flue or inter-chamber passage."
+      },
       "GeometryBounds2D": {
         "properties": {
           "min_x": {
@@ -2578,6 +2931,124 @@
           "density"
         ],
         "title": "LibraryMaterial"
+      },
+      "Opening2D": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "on_part": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Part"
+          },
+          "face": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Face"
+          },
+          "x_centre": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X Centre"
+          },
+          "y_centre": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y Centre"
+          },
+          "z_foot": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Foot"
+          },
+          "z_top": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Top"
+          },
+          "width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width M"
+          },
+          "height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height M"
+          },
+          "diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter M"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind"
+        ],
+        "title": "Opening2D",
+        "description": "Resolved 2D/3D placement summary for a door, stoke hole, burner port, or air inlet."
       },
       "PlanChamber2D": {
         "properties": {
@@ -2931,6 +3402,55 @@
         ],
         "title": "SectionRoof2D",
         "description": "Resolved x-z cross-section intrados/extrados curves for one roof."
+      },
+      "Setting2D": {
+        "properties": {
+          "chamber": {
+            "type": "string",
+            "title": "Chamber"
+          },
+          "x_min": {
+            "type": "number",
+            "title": "X Min"
+          },
+          "x_max": {
+            "type": "number",
+            "title": "X Max"
+          },
+          "y_min": {
+            "type": "number",
+            "title": "Y Min"
+          },
+          "y_max": {
+            "type": "number",
+            "title": "Y Max"
+          },
+          "z_foot": {
+            "type": "number",
+            "title": "Z Foot"
+          },
+          "z_top": {
+            "type": "number",
+            "title": "Z Top"
+          },
+          "shelf_layers": {
+            "type": "integer",
+            "title": "Shelf Layers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chamber",
+          "x_min",
+          "x_max",
+          "y_min",
+          "y_max",
+          "z_foot",
+          "z_top",
+          "shelf_layers"
+        ],
+        "title": "Setting2D",
+        "description": "Resolved 3D bounding box for a chamber's stacked ware and shelves."
       },
       "SignInInput": {
         "properties": {
@@ -4527,11 +5047,38 @@
               }
             ],
             "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
           }
         },
         "type": "object",
         "title": "V2DesignInput",
         "description": "An ADR 0018 (design2) design: as YAML (``source``) or a JSON ``document``."
+      },
+      "V2DesignRationaleItem": {
+        "properties": {
+          "parameter": {
+            "type": "string",
+            "title": "Parameter"
+          },
+          "value": {
+            "title": "Value"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "parameter",
+          "reason"
+        ],
+        "title": "V2DesignRationaleItem",
+        "description": "One documented sizing/material choice during kiln synthesis."
       },
       "V2DesignRequest": {
         "properties": {
@@ -4557,6 +5104,11 @@
               }
             ],
             "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
           },
           "run_firing": {
             "type": "boolean",
@@ -4823,6 +5375,11 @@
             ],
             "title": "Document"
           },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
+          },
           "units": {
             "type": "string",
             "enum": [
@@ -4948,6 +5505,11 @@
               }
             ],
             "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
           },
           "moisture_pct": {
             "type": "number",
@@ -5607,6 +6169,27 @@
             "type": "array",
             "title": "Chimneys"
           },
+          "openings": {
+            "items": {
+              "$ref": "#/components/schemas/Opening2D"
+            },
+            "type": "array",
+            "title": "Openings"
+          },
+          "flues": {
+            "items": {
+              "$ref": "#/components/schemas/Flue2D"
+            },
+            "type": "array",
+            "title": "Flues"
+          },
+          "settings": {
+            "items": {
+              "$ref": "#/components/schemas/Setting2D"
+            },
+            "type": "array",
+            "title": "Settings"
+          },
           "dimensions": {
             "items": {
               "$ref": "#/components/schemas/DimensionCallout2D"
@@ -5661,6 +6244,11 @@
               }
             ],
             "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
           },
           "ambient_temp_f": {
             "type": "number",
@@ -5969,6 +6557,448 @@
         "title": "V2MortarEstimate",
         "description": "BNZ refractory mortar estimate for brick masonry."
       },
+      "V2ReferenceFact": {
+        "properties": {
+          "value": {
+            "title": "Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "V2ReferenceFact",
+        "description": "One printed or derived fact extracted from a reference kiln's primary source."
+      },
+      "V2ReferenceFactsResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "facts": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/V2ReferenceFact"
+            },
+            "type": "object",
+            "title": "Facts"
+          },
+          "resolved_cad_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Resolved Cad Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "citation",
+          "facts",
+          "resolved_cad_ids"
+        ],
+        "title": "V2ReferenceFactsResponse",
+        "description": "Primary-source citation, printed facts, and linked schema-3 CAD IDs for a reference kiln."
+      },
+      "V2ReferencePrecedent": {
+        "properties": {
+          "kiln_id": {
+            "type": "string",
+            "title": "Kiln Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "similarity_score": {
+            "type": "number",
+            "title": "Similarity Score"
+          },
+          "shared_traits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Shared Traits"
+          },
+          "volume_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume M3"
+          },
+          "fuel_kind": {
+            "type": "string",
+            "title": "Fuel Kind"
+          },
+          "draft_kind": {
+            "type": "string",
+            "title": "Draft Kind"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kiln_id",
+          "name",
+          "similarity_score",
+          "shared_traits",
+          "fuel_kind",
+          "draft_kind",
+          "citation"
+        ],
+        "title": "V2ReferencePrecedent",
+        "description": "One reference-kiln precedent surfaced during parametric synthesis."
+      },
+      "V2ResolvedBounds3D": {
+        "properties": {
+          "min": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Min"
+          },
+          "max": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min",
+          "max"
+        ],
+        "title": "V2ResolvedBounds3D",
+        "description": "3D bounding box (min/max XYZ in SI meters) for a tessellated resolved CAD model."
+      },
+      "V2ResolvedDetailResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "design2_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Design2 Id"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3"
+          },
+          "counts_by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts By Kind"
+          },
+          "volumes_by_kind_m3": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Volumes By Kind M3"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/V2ResolvedValueEntry"
+            },
+            "type": "array",
+            "title": "Values"
+          },
+          "report": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Report"
+          },
+          "report_markdown": {
+            "type": "string",
+            "title": "Report Markdown"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "part_count",
+          "total_volume_m3",
+          "counts_by_kind",
+          "volumes_by_kind_m3",
+          "values",
+          "report",
+          "report_markdown",
+          "source"
+        ],
+        "title": "V2ResolvedDetailResponse",
+        "description": "Full values ledger, B-rep solid summary, and engineering check report."
+      },
+      "V2ResolvedMeshResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "units": {
+            "type": "string",
+            "const": "m",
+            "title": "Units",
+            "default": "m"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "bounds": {
+            "$ref": "#/components/schemas/V2ResolvedBounds3D"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/V2ResolvedPartMesh"
+            },
+            "type": "array",
+            "title": "Parts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "part_count",
+          "bounds",
+          "parts"
+        ],
+        "title": "V2ResolvedMeshResponse",
+        "description": "Full tessellated OpenCascade solid assembly ready for 3D WebGL/SVG rendering."
+      },
+      "V2ResolvedPartMesh": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          },
+          "positions": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Positions"
+          },
+          "indices": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Indices"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "positions",
+          "indices"
+        ],
+        "title": "V2ResolvedPartMesh",
+        "description": "Tessellated B-rep geometry for one brick, post, slab, or steel hardware part."
+      },
+      "V2ResolvedSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "design2_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Design2 Id"
+          },
+          "source_count": {
+            "type": "integer",
+            "title": "Source Count"
+          },
+          "value_count": {
+            "type": "integer",
+            "title": "Value Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "source_count",
+          "value_count"
+        ],
+        "title": "V2ResolvedSummary",
+        "description": "Metadata summary for one ``schema: 3`` OpenCascade brick-by-brick CAD kiln."
+      },
+      "V2ResolvedValueEntry": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "value"
+        ],
+        "title": "V2ResolvedValueEntry",
+        "description": "One sourced or explicitly chosen value from a ``schema: 3`` resolved CAD kiln."
+      },
       "V2RingBrickSchedule": {
         "properties": {
           "name": {
@@ -6137,6 +7167,11 @@
               }
             ],
             "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
           },
           "shelf_clearance_m": {
             "type": "number",
@@ -6368,6 +7403,161 @@
         ],
         "title": "V2SteelSizing",
         "description": "Structural steel restraint sizing (buckstays, tie-rods, or circular steel bands)."
+      },
+      "V2SynthesizeRequest": {
+        "properties": {
+          "ware_volume_l": {
+            "type": "number",
+            "maximum": 50000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Ware Volume L"
+          },
+          "target_cone": {
+            "type": "string",
+            "title": "Target Cone",
+            "default": "10"
+          },
+          "fuel_kind": {
+            "type": "string",
+            "enum": [
+              "electric",
+              "propane",
+              "natural_gas",
+              "wood",
+              "oil",
+              "hybrid_electric_gas"
+            ],
+            "title": "Fuel Kind",
+            "default": "propane"
+          },
+          "draft_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "updraft",
+              "downdraft",
+              "crossdraft",
+              "catenary"
+            ],
+            "title": "Draft Kind",
+            "default": "downdraft"
+          },
+          "atmosphere": {
+            "type": "string",
+            "enum": [
+              "oxidation",
+              "reduction",
+              "salt_soda"
+            ],
+            "title": "Atmosphere",
+            "default": "reduction"
+          },
+          "max_outer_width_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Outer Width M"
+          },
+          "target_firing_hours": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Firing Hours"
+          },
+          "roof_preference": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "vault",
+              "catenary",
+              "dome",
+              "flat"
+            ],
+            "title": "Roof Preference",
+            "default": "auto"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "default": "Synthesized Kiln"
+          },
+          "run_firing": {
+            "type": "boolean",
+            "title": "Run Firing",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "ware_volume_l"
+        ],
+        "title": "V2SynthesizeRequest",
+        "description": "User engineering brief for synthesizing a reference-backed buildable kiln."
+      },
+      "V2SynthesizeResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "yaml_text": {
+            "type": "string",
+            "title": "Yaml Text"
+          },
+          "report": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Report"
+          },
+          "precedents": {
+            "items": {
+              "$ref": "#/components/schemas/V2ReferencePrecedent"
+            },
+            "type": "array",
+            "title": "Precedents"
+          },
+          "design_rationale": {
+            "items": {
+              "$ref": "#/components/schemas/V2DesignRationaleItem"
+            },
+            "type": "array",
+            "title": "Design Rationale"
+          },
+          "firing_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firing Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "yaml_text",
+          "report",
+          "precedents",
+          "design_rationale"
+        ],
+        "title": "V2SynthesizeResponse",
+        "description": "Synthesized schema-2 YAML, validated V2Report, nearest precedents, and firing summary."
       },
       "Version": {
         "properties": {

@@ -67,6 +67,9 @@ def test_lists_the_tools_all_read_only() -> None:
         "dxf_design2",
         "checks_design2",
         "compare_design2",
+        "synthesize_design2",
+        "list_resolved_kilns",
+        "get_resolved_kiln",
     }
     assert all(t.annotations and t.annotations.read_only_hint for t in tools)
     assert mcp.instructions is not None
@@ -873,3 +876,37 @@ firing:
         eng_fn(fast, moisture_pct=float("nan"))
     with pytest.raises(ToolError, match="handover_temp_c"):
         eng_fn(fast, handover_temp_c=float("inf"))
+
+    # analyze_design2(resolve=True), synthesize_design2, list_resolved_kilns, get_resolved_kiln
+    res_fast = ok(
+        "analyze_design2",
+        {"design": fast, "resolve": True, "run_firing": True, "firing_limit_s": 1200.0},
+    )
+    assert res_fast["resolved"] is True
+    assert res_fast["choices"]
+    assert res_fast["benchmarks"]
+
+    synth = ok(
+        "synthesize_design2",
+        {
+            "ware_volume_l": 180.0,
+            "target_cone": "6",
+            "fuel_kind": "electric",
+            "draft_kind": "none",
+            "atmosphere": "oxidation",
+            "run_firing": False,
+        },
+    )
+    assert "schema: 2" in synth["yaml_text"]
+    assert len(synth["precedents"]) == 3
+
+    synth_fn: Any = server.__dict__["synthesize_design2"]
+    with pytest.raises(ToolError, match="ware_volume_l"):
+        synth_fn(ware_volume_l=-10.0)
+
+    resolved_resp = ok("list_resolved_kilns")
+    assert len(resolved_resp["kilns"]) == 6
+    resolved_detail_data = ok("get_resolved_kiln", {"model_id": "skutt-km-1227-3"})
+    assert resolved_detail_data["id"] == "skutt-km-1227-3"
+    assert resolved_detail_data["part_count"] > 0
+    assert call("get_resolved_kiln", {"model_id": "missing-model"})[0]

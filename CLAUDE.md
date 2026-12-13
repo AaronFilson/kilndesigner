@@ -2,7 +2,7 @@
 
 ## Commands
 
-Call uv by its full path, `/home/bellows/.local/bin/uv`; below, `uv` means that.
+Call uv by its full path, `C:/Users/bellows/.local/bin/uv.exe` on Windows (or `~/.local/bin/uv` on Linux); below, `uv` means that.
 
 - One command per shell call: no `&&` chains, no shell variables such as `$U`, no `cd`.
 - Read, search and edit files with the built-in tools, not the shell.
@@ -39,4 +39,8 @@ Run all five checks before committing; CI runs the same ones.
   the value and the reference (`kilndesigner.working`).
 - Never invent engineering data. If a value isn't in `docs/research/` or a cited data sheet,
   leave it out and say so.
+- The one exception (the owner, December 2026): a resolved kiln model (`kilndesigner.resolved`) must
+  be complete to be drawn and fired, so where no source gives a value it takes a labelled choice:
+  `choice:` with the reason, never dressed as a source. Every choice is listed in the report and
+  printed on the drawing. Physical constants, material properties and rules still need a source.
 - Outside the range that has been checked, refuse with a reason rather than guess (ADR 0009).

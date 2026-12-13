@@ -142,3 +142,52 @@ def read_v2_series(folder: Path, max_points: int = 500) -> list[V2FiringPoint]:
     )
     names = list(V2FiringPoint.model_fields)
     return [V2FiringPoint(**dict(zip(names, r, strict=True))) for r in rows]
+
+
+def summarize_v2_firing_in_memory(
+    firing: Firing, max_points: int = 240
+) -> tuple[V2FiringSummary, list[V2FiringPoint]]:
+    """Build a ``V2FiringSummary`` and downsampled ``V2FiringPoint`` list directly in memory."""
+    if max_points < 1:
+        raise ValueError("max_points must be at least 1")
+    n = len(firing.times)
+    has_gas = n > 0 and firing.t_gases.size > 0
+    has_setting = n > 0 and firing.t_settings.size > 0
+    t_gas_list = [float(x) for x in firing.t_gas] if has_gas else [0.0] * n
+    t_setting_list = [float(x) for x in firing.t_settings[:, 0]] if has_setting else [0.0] * n
+    if len(firing.lam) == 0:
+        lam_list: list[float | None] = [None] * n
+    else:
+        lam_list = [None if math.isnan(float(x)) else float(x) for x in firing.lam]
+
+    summary = V2FiringSummary(
+        completed=bool(firing.completed),
+        message=str(firing.message),
+        duration_s=float(firing.times[-1]) if n > 0 else 0.0,
+        peak_gas_k=max(t_gas_list) if has_gas else 0.0,
+        peak_setting_k=max(t_setting_list) if has_setting else 0.0,
+        energy_j={str(k): float(v) for k, v in firing.energy.items()},
+        events={
+            f"{setting}:{temp_k:g}": float(when_s)
+            for (setting, temp_k), when_s in sorted(firing.events.items())
+        },
+        gas_names=[str(g) for g in firing.gas],
+        step_count=n,
+    )
+
+    if n == 0:
+        return summary, []
+    stride = max(1, math.ceil(n / max_points))
+    indices = [i for i in range(n) if i % stride == 0 or i == n - 1]
+    points = [
+        V2FiringPoint(
+            time_s=float(firing.times[i]),
+            t_gas_k=t_gas_list[i],
+            t_setting_k=t_setting_list[i],
+            fuel_rate_kg_s=float(firing.fuel_rate[i]),
+            air_share=float(firing.air_share[i]),
+            lam=lam_list[i],
+        )
+        for i in indices
+    ]
+    return summary, points
