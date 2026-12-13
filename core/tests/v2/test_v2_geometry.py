@@ -1270,3 +1270,284 @@ def test_miter_offset_transverse_climbing_taper_and_openings() -> None:
     assert prev.chimneys[1].top_diameter_m is not None
     assert len(prev.openings) == 5
     assert prev.openings[0].wall_thickness_m == pytest.approx(0.15)
+
+
+def test_all_reference_and_template_resolved_geometry_integrity() -> None:
+    from kilndesigner.v2.reference_data import reference_kiln_ids
+    from kilndesigner.v2.resolve import resolve_spec
+    from kilndesigner.v2.spec import (
+        DEFAULT_DESIGN2_DIR,
+        MovingSpec,
+        PatternSpec,
+        PostSpec,
+        WallSpec,
+        load_spec,
+        reference_specs,
+    )
+
+    ref_ids = set(reference_kiln_ids())
+    specs_by_id = reference_specs()
+    assert len(ref_ids) == 52
+
+    all_paths = sorted(DEFAULT_DESIGN2_DIR.glob("*.yaml"))
+    checked = 0
+    for path in all_paths:
+        raw = load_spec(path)
+        checked += 1
+        res = resolve_spec(raw)
+        prev = geometry_preview_from_spec(res.spec, choices=res.choices)
+        assert prev.chambers, path.name
+        assert prev.plan_bounds is not None, path.name
+        assert prev.section_bounds is not None, path.name
+        assert prev.front_section_bounds is not None, path.name
+
+        # Zero interior chamber overlap on same axis & floor
+        chs = prev.chambers
+        for i in range(len(chs)):
+            for j in range(i + 1, len(chs)):
+                a, b = chs[i], chs[j]
+                if a.name in b.within or b.name in a.within:
+                    continue
+                if abs(a.z_floor - b.z_floor) >= 0.35:
+                    continue
+                x_ov = min(a.x_max, b.x_max) - max(a.x_min, b.x_min)
+                y_ov = min(a.y_max, b.y_max) - max(a.y_min, b.y_min)
+                assert not (x_ov > 1e-3 and y_ov > 1e-3), f"{path.name}: {a.name} overlaps {b.name}"
+
+        # No fake resolved-chimney drawn on open, pure updraft, or exit-flue climbing kilns
+        dk = set(res.spec.firing.draft_kinds) if res.spec.firing is not None else set()
+        if any(r.form == "open" for r in res.spec.roofs) or (
+            "up" in dk and not ("down" in dk or "cross" in dk)
+        ):
+            assert all(c.name != "resolved-chimney" for c in prev.chimneys), path.name
+
+    assert checked >= 70
+
+    # Specific primary-book checks on Bidai, Conrad, Breda, Tamba
+    bidai_res = resolve_spec(specs_by_id["bidai"])
+    bidai = geometry_preview_from_spec(bidai_res.spec, choices=bidai_res.choices)
+    assert len(bidai.chambers) == 3
+    assert all((r.rise_m or 0.0) > 0.15 for r in bidai.roofs)
+    assert bidai.roofs[1].x_crown is not None
+    assert len(bidai.walls) >= 4
+    assert any(fb.plan == "semicircular-front" and len(fb.polygon) > 6 for fb in bidai.fireboxes)
+    assert any(
+        cm.stands == "full-width-back" and (cm.flue_count or 1) >= 2 for cm in bidai.chimneys
+    )
+    assert any(sub.kind == "hillside" for sub in bidai.substructures)
+    assert len(bidai.ground_profile) >= 4
+    assert bidai.chosen_summary
+
+    conrad = geometry_preview_from_spec(resolve_spec(specs_by_id["conrad-teardrop"]).spec)
+    assert any(len(r.intrados) > 2 for r in conrad.roofs)
+
+    breda = geometry_preview_from_spec(resolve_spec(specs_by_id["breda-bottle"]).spec)
+    assert breda.chimneys[0].top_diameter_m is not None
+    assert breda.chimneys[0].diameter_m is not None
+    assert breda.chimneys[0].top_diameter_m < breda.chimneys[0].diameter_m
+
+    tamba_prev = geometry_preview_from_spec(resolve_spec(specs_by_id["tamba"]).spec)
+    assert all(c.name != "resolved-chimney" for c in tamba_prev.chimneys)
+
+    # Unit check for car kiln / posts / piers / along-wall / radial bearing / ring / nested opening
+    from kilndesigner.v2.spec import OpeningSpec
+
+    def _wlin(name: str, faces: tuple[str, ...], t: float) -> LiningSpec:
+        return LiningSpec(name, faces, None, None, _b(t), (), None, None)
+
+    c1 = ChamberSpec(
+        "c1",
+        "circle",
+        None,
+        None,
+        _b(1.2),
+        None,
+        _b(0.0),
+        None,
+        _b(0.0),
+        _b(0.45),
+        _b(1.4),
+        (),
+        None,
+        _b(0.12),
+        (),
+        (_wlin("wl", ("all",), 0.114),),
+        (),
+        None,
+        None,
+    )
+    c2 = ChamberSpec(
+        "c2",
+        "rectangle",
+        _b(1.0),
+        _b(1.2),
+        None,
+        None,
+        _b(0.0),
+        None,
+        _b(2.0),
+        _b(0.45),
+        _b(1.4),
+        (),
+        None,
+        _b(0.12),
+        (),
+        (_wlin("wr", ("all",), 0.114),),
+        (),
+        None,
+        None,
+    )
+    along_w = WallSpec(
+        "mid",
+        ("c1", "c2"),
+        "along",
+        _b(0.22),
+        _wlin("mw", ("all",), 0.22),
+    )
+    across_w = WallSpec(
+        "end",
+        ("c2",),
+        "across",
+        _b(0.22),
+        _wlin("ew", ("all",), 0.22),
+    )
+    post = PostSpec("ped1", "c1", None, None, None, None, None, None, "ifb")
+    pier = PostSpec("pier1", None, _b(2.5), _b(0.0), _b(0.3), _b(0.3), _b(0.0), _b(0.4), "brick")
+    car = MovingSpec("car", "car", ("c2",), "rail", None, _b(1.4), _b(1.2))
+    op_brg = OpeningSpec(
+        "radial",
+        "burner-port",
+        (),
+        "c1",
+        "wall",
+        (),
+        "circle",
+        None,
+        None,
+        None,
+        _b(0.08),
+        None,
+        None,
+        None,
+        None,
+        None,
+        _b(0.6),
+        None,
+        None,
+        None,
+        None,
+        (),
+        bearing=_b(90.0),
+    )
+    op_ring = OpeningSpec(
+        "ring_ports",
+        "burner-port",
+        (),
+        "c1",
+        "wall",
+        (),
+        "circle",
+        None,
+        None,
+        None,
+        _b(0.08),
+        None,
+        None,
+        _b(4.0),
+        None,
+        None,
+        _b(0.7),
+        None,
+        None,
+        None,
+        None,
+        (),
+        pattern=PatternSpec(kind="ring"),
+    )
+    op_wall = OpeningSpec(
+        "spy_mid",
+        "spy-hole",
+        (),
+        "mid",
+        None,
+        (),
+        "circle",
+        None,
+        None,
+        None,
+        _b(0.05),
+        None,
+        None,
+        None,
+        None,
+        None,
+        _b(0.9),
+        None,
+        None,
+        None,
+        None,
+        (),
+    )
+    op_door = OpeningSpec(
+        "door",
+        "door",
+        (),
+        "end",
+        "back",
+        (),
+        "rectangle",
+        _b(0.5),
+        _b(1.0),
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        (),
+    )
+    op_nested = OpeningSpec(
+        "wicket",
+        "stoke-hole",
+        (),
+        "door",
+        "bricking",
+        (),
+        "rectangle",
+        _b(0.2),
+        _b(0.2),
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        (),
+    )
+    extra_spec = _empty_spec(
+        chambers=(c1, c2),
+        walls=(along_w, across_w),
+        posts=(post, pier),
+        movings=(car,),
+        openings=(op_brg, op_ring, op_wall, op_door, op_nested),
+    )
+    extra_prev = geometry_preview_from_spec(extra_spec)
+    assert len(extra_prev.walls) == 2
+    assert any(s.kind == "car-deck" for s in extra_prev.substructures)
+    assert any(s.kind == "rail" for s in extra_prev.substructures)
+    assert any(s.kind == "pier" for s in extra_prev.substructures)
+    assert any(s.kind == "pedestal" for s in extra_prev.substructures)
+    assert any(o.name == "wicket" and o.z_foot is not None for o in extra_prev.openings)
+    assert any(o.name == "ring_ports-1" for o in extra_prev.openings)

@@ -474,6 +474,10 @@ def _aggregate_single_chamber_spec(spec: KilnSpec) -> KilnSpec:
     )
     fb_names = {fb.name for fb in spec.fireboxes}
     ch_names_set = {c.name for c in spec.chambers}
+    rf_names_set = {r.name for r in spec.roofs}
+    wl_names_set = {w.name for w in spec.walls}
+    op_names_set = {o.name for o in spec.openings}
+    cm_names_set = {c.name for c in spec.chimneys}
     rebound_ops = tuple(
         replace(
             op,
@@ -481,7 +485,13 @@ def _aggregate_single_chamber_spec(spec: KilnSpec) -> KilnSpec:
             joins=("outside", "chamber") if "outside" in op.joins else (),
         )
         for op in spec.openings
-        if op.host is None or op.host in fb_names or op.host in ch_names_set
+        if op.host is None
+        or op.host in fb_names
+        or op.host in ch_names_set
+        or op.host in rf_names_set
+        or op.host in wl_names_set
+        or op.host in op_names_set
+        or op.host in cm_names_set
     )
     rebound_fbs = tuple(replace(fb, fires=("chamber",), within=None) for fb in spec.fireboxes)
     rebound_bws = tuple(replace(bw, in_part="chamber") for bw in spec.bag_walls)

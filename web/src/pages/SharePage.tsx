@@ -52,7 +52,7 @@ function ShareViewer({
   const [moisturePct, setMoisturePct] = useState(3);
   const [handoverTempC, setHandoverTempC] = useState(900);
 
-  const geometry = useV2Geometry(source);
+  const geometry = useV2Geometry(source, true, true);
   const analysis = useQuery({
     queryKey: ["v2", "share-analysis", source],
     enabled: tab === "analysis" && source.trim().length > 0,
@@ -218,6 +218,7 @@ function ShareViewer({
             bricksError={bricks.error}
             showCourses={showCourses}
             onToggleCourses={() => setShowCourses((v) => !v)}
+            resolve
           />
         ))}
 

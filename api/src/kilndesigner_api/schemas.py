@@ -235,6 +235,14 @@ class PlanChamber2D(BaseModel):
     sides: int | None = None
     polygon: list[list[float]]
     wall_layers: list[WallLayer2D]
+    wall_front_m: float | None = None
+    wall_back_m: float | None = None
+    wall_left_m: float | None = None
+    wall_right_m: float | None = None
+    floor_thickness_m: float | None = None
+    floor_profile: list[list[float]] | None = None
+    spandrel_top_z: float | None = None
+    within: list[str] | None = None
 
 
 class SectionRoof2D(BaseModel):
@@ -255,6 +263,39 @@ class SectionRoof2D(BaseModel):
     spans: str | None = None
     transverse_intrados: list[list[float]] = Field(default_factory=list)
     transverse_extrados: list[list[float]] = Field(default_factory=list)
+    x_crown: float | None = None
+    cover_share: float | None = None
+
+
+class Wall2D(BaseModel):
+    """Standalone partition or end masonry wall."""
+
+    name: str
+    x_min: float
+    x_max: float
+    y_min: float
+    y_max: float
+    z_foot: float
+    z_top: float
+    runs: str | None = None
+    between: list[str] | None = None
+    layers: list[WallLayer2D] | None = None
+    chosen: bool | None = None
+
+
+class Substructure2D(BaseModel):
+    """Ground hillside bank, hearth floor slab, pedestal, pier, or kiln car substructure."""
+
+    name: str
+    kind: Literal["hillside", "floor", "pedestal", "pier", "car-deck", "car-frame", "rail"]
+    x_min: float
+    x_max: float
+    y_min: float
+    y_max: float
+    z_min: float
+    z_max: float
+    polygon_xz: list[list[float]] | None = None
+    material: str | None = None
 
 
 class Firebox2D(BaseModel):
@@ -268,6 +309,15 @@ class Firebox2D(BaseModel):
     y_max: float
     z_floor: float | None = None
     z_top: float | None = None
+    plan: str | None = None
+    lies: str | None = None
+    wall_thickness_m: float | None = None
+    wall_z_top: float | None = None
+    grate_z: float | None = None
+    polygon: list[list[float]] | None = None
+    floor_profile: list[list[float]] | None = None
+    roof_intrados: list[list[float]] | None = None
+    roof_extrados: list[list[float]] | None = None
 
 
 class BagWall2D(BaseModel):
@@ -300,6 +350,9 @@ class Chimney2D(BaseModel):
     top_depth_m: float | None = None
     top_diameter_m: float | None = None
     wall_thickness_m: float | None = None
+    stands: str | None = None
+    flue_count: int | None = None
+    has_cap: bool | None = None
 
 
 class Opening2D(BaseModel):
@@ -317,6 +370,8 @@ class Opening2D(BaseModel):
     height_m: float | None = None
     diameter_m: float | None = None
     wall_thickness_m: float | None = None
+    shape: str | None = None
+    in_section: bool | None = None
 
 
 class Flue2D(BaseModel):
@@ -353,6 +408,12 @@ class DimensionCallout2D(BaseModel):
     label: str
     value_m: float
     view: Literal["plan", "section"]
+    chosen: bool | None = None
+    x0: float | None = None
+    x1: float | None = None
+    y0: float | None = None
+    y1: float | None = None
+    axis: Literal["h", "v"] | None = None
 
 
 class FrontSectionBounds2D(BaseModel):
@@ -383,6 +444,10 @@ class V2GeometryPreview(BaseModel):
     settings: list[Setting2D] = Field(default_factory=list)
     dimensions: list[DimensionCallout2D]
     missing: list[V2MissingField]
+    walls: list[Wall2D] | None = None
+    substructures: list[Substructure2D] | None = None
+    ground_profile: list[list[float]] | None = None
+    chosen_summary: list[str] | None = None
 
 
 class V2BomItem(BaseModel):

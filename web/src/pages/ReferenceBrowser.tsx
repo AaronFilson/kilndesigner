@@ -216,6 +216,8 @@ export function ReferenceBrowser() {
   const [selectedName, setSelectedName] = useState("Reference kiln");
   const [selectedCadId, setSelectedCadId] = useState<string | null>(null);
   const [resolveGaps, setResolveGaps] = useState(false);
+  const [completeDrawing, setCompleteDrawing] = useState(true);
+  const effectiveDrawingResolve = resolveGaps || completeDrawing;
   const [runFiring, setRunFiring] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
@@ -231,7 +233,7 @@ export function ReferenceBrowser() {
   const [handoverTempC, setHandoverTempC] = useState(900);
 
   // The empty starter has no chamber to draw: asking for its drawing only earns a refusal
-  const geometry = useV2Geometry(source, source !== STARTER_YAML, resolveGaps);
+  const geometry = useV2Geometry(source, source !== STARTER_YAML, effectiveDrawingResolve);
   const referenceFacts = useV2ReferenceFacts(
     selectedId,
     selectedId !== null && (selectedCategory === "reference" || selectedCategory === "user"),
@@ -615,6 +617,17 @@ export function ReferenceBrowser() {
                           : `Orthographic CAD Sheet (${linkedCadId})`}
                   </h2>
                   <div className="tabs compact" role="group" aria-label="Geometry view">
+                    {(activeViewDim === "2d" || activeViewDim === "3d") && (
+                      <label className="v2-toggle" style={{ marginRight: "0.5rem" }}>
+                        <input
+                          type="checkbox"
+                          checked={effectiveDrawingResolve}
+                          disabled={resolveGaps}
+                          onChange={(e) => setCompleteDrawing(e.target.checked)}
+                        />{" "}
+                        Complete unprinted parts (*)
+                      </label>
+                    )}
                     <button
                       type="button"
                       aria-pressed={activeViewDim === "2d"}
@@ -844,6 +857,7 @@ export function ReferenceBrowser() {
                   bricksError={bricks.error}
                   showCourses={showCourses}
                   onToggleCourses={() => setShowCourses((v) => !v)}
+                  resolve={effectiveDrawingResolve}
                 />
               ))}
 

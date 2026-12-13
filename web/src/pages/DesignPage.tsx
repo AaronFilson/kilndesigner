@@ -188,7 +188,7 @@ function V2DesignView({ design }: { design: Design }) {
   const buildKey = design.latest.build_key;
   const build = useBuild(buildKey);
   const v2Report = useV2BuildReport(build.data);
-  const geometry = useV2Geometry(source);
+  const geometry = useV2Geometry(source, true, true);
   const bom = useV2Bom(source, rightTab === "bom");
   const bricks = useV2Bricks(source, rightTab === "bom" && showCourses);
   const checks = useV2Checks(source, rightTab === "checks");
@@ -607,6 +607,7 @@ function V2DesignView({ design }: { design: Design }) {
                 bricksError={bricks.error}
                 showCourses={showCourses}
                 onToggleCourses={() => setShowCourses((v) => !v)}
+                resolve
               />
             ))}
 

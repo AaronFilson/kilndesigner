@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from typing import Literal
+from typing import Any, Literal
 
 from kilndesigner.v2.geometry import (
     GeometryPreview,
@@ -237,15 +237,59 @@ def _draw_plan_view(
     for ch in preview.chambers:
         _draw_plan_chamber(w, ch, ox, oy, scale, text_h)
 
-    for fb in preview.fireboxes:
+    for wall in preview.walls:
         w.rect(
-            "FIREBOX",
-            ox + fb.x_min * scale,
-            oy + fb.y_min * scale,
-            ox + fb.x_max * scale,
-            oy + fb.y_max * scale,
+            "WALLS",
+            ox + wall.x_min * scale,
+            oy + wall.y_min * scale,
+            ox + wall.x_max * scale,
+            oy + wall.y_max * scale,
+        )
+
+    for st in preview.settings:
+        w.rect(
+            "SETTINGS",
+            ox + st.x_min * scale,
+            oy + st.y_min * scale,
+            ox + st.x_max * scale,
+            oy + st.y_max * scale,
             ltype="DASHED",
         )
+
+    for sub in preview.substructures:
+        if sub.kind in ("car-deck", "car-frame", "rail", "pedestal", "pier"):
+            w.rect(
+                "SUBSTRUCTURE",
+                ox + sub.x_min * scale,
+                oy + sub.y_min * scale,
+                ox + sub.x_max * scale,
+                oy + sub.y_max * scale,
+            )
+
+    for fb in preview.fireboxes:
+        if fb.polygon:
+            w.polyline(
+                "FIREBOX",
+                [(ox + px * scale, oy + py * scale) for px, py in fb.polygon],
+                closed=True,
+                ltype="DASHED" if fb.lies == "inside" else None,
+            )
+            if fb.wall_thickness_m > 0.0 and fb.lies != "inside":
+                outer_fb = _offset_polygon(fb.polygon, fb.wall_thickness_m)
+                w.polyline(
+                    "WALLS",
+                    [(ox + px * scale, oy + py * scale) for px, py in outer_fb],
+                    closed=True,
+                )
+        else:
+            w.rect(
+                "FIREBOX",
+                ox + fb.x_min * scale,
+                oy + fb.y_min * scale,
+                ox + fb.x_max * scale,
+                oy + fb.y_max * scale,
+                ltype="DASHED",
+            )
         w.text(
             "TEXT",
             ox + 0.5 * (fb.x_min + fb.x_max) * scale,
@@ -269,12 +313,22 @@ def _draw_plan_view(
             continue
         mx = ox + chm.x_centre * scale
         my = oy + chm.y_centre * scale
+        wt_s = chm.wall_thickness_m * scale
         if chm.shape == "circle" and chm.diameter_m is not None:
-            w.circle("CHIMNEY", mx, my, 0.5 * chm.diameter_m * scale)
+            r_in = 0.5 * chm.diameter_m * scale
+            w.circle("CHIMNEY", mx, my, r_in)
+            w.circle("WALLS", mx, my, r_in + wt_s)
         else:
             dx = (chm.depth_m or chm.diameter_m or 0.3) * scale
             dy = (chm.width_m or chm.diameter_m or 0.3) * scale
             w.rect("CHIMNEY", mx - 0.5 * dx, my - 0.5 * dy, mx + 0.5 * dx, my + 0.5 * dy)
+            w.rect(
+                "WALLS",
+                mx - 0.5 * dx - wt_s,
+                my - 0.5 * dy - wt_s,
+                mx + 0.5 * dx + wt_s,
+                my + 0.5 * dy + wt_s,
+            )
         w.text("TEXT", mx, my + text_h, chm.name, text_h * 0.85, halign=1)
 
     for fl in preview.flues:
@@ -295,7 +349,7 @@ def _draw_plan_view(
         wt = max(op.wall_thickness_m, 0.08)
         dx, dy = (ow, wt) if op.face in ("left", "right", "roof") else (wt, ow)
         w.rect(
-            "WALLS",
+            "OPENINGS",
             ox + (op.x_centre - 0.5 * dx) * scale,
             oy + (op.y_centre - 0.5 * dy) * scale,
             ox + (op.x_centre + 0.5 * dx) * scale,
@@ -427,28 +481,68 @@ def _draw_section_view(
         text_h * 1.25,
     )
 
-    # Floor datum z = 0
-    w.line(
-        "DIMENSIONS",
-        ox + (bounds["min_x"] - 0.1) * scale,
-        oy,
-        ox + (bounds["max_x"] + 0.1) * scale,
-        oy,
-        ltype="DASHED",
-    )
+    # Ground profile & hillside substructures
+    for sub in preview.substructures:
+        if sub.kind == "hillside" and len(sub.polygon_xz) >= 3:
+            w.polyline(
+                "EARTH",
+                [(ox + px * scale, oy + pz * scale) for px, pz in sub.polygon_xz],
+                closed=True,
+                ltype="DASHED",
+            )
+        elif len(sub.polygon_xz) >= 3:
+            w.polyline(
+                "SUBSTRUCTURE",
+                [(ox + px * scale, oy + pz * scale) for px, pz in sub.polygon_xz],
+                closed=True,
+            )
+        else:
+            w.rect(
+                "SUBSTRUCTURE",
+                ox + sub.x_min * scale,
+                oy + sub.z_min * scale,
+                ox + sub.x_max * scale,
+                oy + sub.z_max * scale,
+            )
+
+    if len(preview.ground_profile) >= 2:
+        w.polyline(
+            "EARTH",
+            [(ox + px * scale, oy + pz * scale) for px, pz in preview.ground_profile],
+            closed=False,
+            ltype="DASHED",
+        )
+    else:
+        w.line(
+            "DIMENSIONS",
+            ox + (bounds["min_x"] - 0.1) * scale,
+            oy,
+            ox + (bounds["max_x"] + 0.1) * scale,
+            oy,
+            ltype="DASHED",
+        )
 
     for ch in preview.chambers:
         z_top = ch.z_top if ch.z_top is not None else ch.z_floor
-        if z_top > ch.z_floor:
-            wt = ch.wall_thickness_m
-            if wt > 0.0:
+        z_wall_top = ch.spandrel_top_z or z_top
+        if z_wall_top > ch.z_floor:
+            if ch.wall_front_m > 0.0:
                 w.rect(
                     "WALLS",
-                    ox + (ch.x_min - wt) * scale,
+                    ox + (ch.x_min - ch.wall_front_m) * scale,
                     oy + ch.z_floor * scale,
-                    ox + (ch.x_max + wt) * scale,
-                    oy + z_top * scale,
+                    ox + ch.x_min * scale,
+                    oy + z_wall_top * scale,
                 )
+            if ch.wall_back_m > 0.0:
+                w.rect(
+                    "WALLS",
+                    ox + ch.x_max * scale,
+                    oy + ch.z_floor * scale,
+                    ox + (ch.x_max + ch.wall_back_m) * scale,
+                    oy + z_wall_top * scale,
+                )
+        if z_top > ch.z_floor:
             w.rect(
                 "CHAMBER",
                 ox + ch.x_min * scale,
@@ -456,6 +550,25 @@ def _draw_section_view(
                 ox + ch.x_max * scale,
                 oy + z_top * scale,
             )
+
+    for wall in preview.walls:
+        w.rect(
+            "WALLS",
+            ox + wall.x_min * scale,
+            oy + wall.z_foot * scale,
+            ox + wall.x_max * scale,
+            oy + wall.z_top * scale,
+        )
+
+    for st in preview.settings:
+        w.rect(
+            "SETTINGS",
+            ox + st.x_min * scale,
+            oy + st.z_foot * scale,
+            ox + st.x_max * scale,
+            oy + st.z_top * scale,
+            ltype="DASHED",
+        )
 
     for bw in preview.bag_walls:
         if bw.z_foot is not None and bw.z_top is not None and bw.z_top > bw.z_foot:
@@ -469,6 +582,15 @@ def _draw_section_view(
 
     for fb in preview.fireboxes:
         if fb.z_floor is not None and fb.z_top is not None and fb.z_top > fb.z_floor:
+            if fb.wall_thickness_m > 0.0 and fb.lies != "inside":
+                wt = fb.wall_thickness_m
+                w.rect(
+                    "WALLS",
+                    ox + (fb.x_min - wt) * scale,
+                    oy + fb.z_floor * scale,
+                    ox + (fb.x_max + wt) * scale,
+                    oy + (fb.wall_z_top or fb.z_top) * scale,
+                )
             w.rect(
                 "FIREBOX",
                 ox + fb.x_min * scale,
@@ -477,6 +599,21 @@ def _draw_section_view(
                 oy + fb.z_top * scale,
                 ltype="DASHED",
             )
+            if len(fb.roof_intrados) >= 2 and len(fb.roof_extrados) >= 2:
+                fb_ring = [
+                    (ox + px * scale, oy + pz * scale)
+                    for px, pz in (*fb.roof_intrados, *reversed(fb.roof_extrados))
+                ]
+                w.polyline("ROOF", fb_ring, closed=True)
+            if fb.grate_z is not None:
+                w.line(
+                    "FIREBOX",
+                    ox + fb.x_min * scale,
+                    oy + fb.grate_z * scale,
+                    ox + fb.x_max * scale,
+                    oy + fb.grate_z * scale,
+                    ltype="DASHED",
+                )
 
     for rf in preview.roofs:
         _draw_section_roof(w, rf, ox, oy, scale, text_h)
@@ -492,6 +629,7 @@ def _draw_section_view(
             top_hw = 0.5 * (
                 chm.top_depth_m or chm.top_diameter_m or chm.depth_m or chm.diameter_m or 0.3
             )
+            wt = chm.wall_thickness_m
             trap_pts = [
                 (ox + (chm.x_centre - bot_hw) * scale, oy + chm.z_foot * scale),
                 (ox + (chm.x_centre + bot_hw) * scale, oy + chm.z_foot * scale),
@@ -499,6 +637,13 @@ def _draw_section_view(
                 (ox + (chm.x_centre - top_hw) * scale, oy + chm.z_top * scale),
             ]
             w.polyline("CHIMNEY", trap_pts, closed=True)
+            outer_pts = [
+                (ox + (chm.x_centre - bot_hw - wt) * scale, oy + chm.z_foot * scale),
+                (ox + (chm.x_centre + bot_hw + wt) * scale, oy + chm.z_foot * scale),
+                (ox + (chm.x_centre + top_hw + wt) * scale, oy + chm.z_top * scale),
+                (ox + (chm.x_centre - top_hw - wt) * scale, oy + chm.z_top * scale),
+            ]
+            w.polyline("WALLS", outer_pts, closed=True)
 
     for fl in preview.flues:
         if (
@@ -526,15 +671,16 @@ def _draw_section_view(
         ):
             ox_span = (
                 op.width_m or op.diameter_m or 0.2
-                if op.face in ("left", "right", "roof")
+                if op.face in ("left", "right", "roof") or not op.in_section
                 else max(op.wall_thickness_m, 0.08)
             )
             w.rect(
-                "WALLS",
+                "OPENINGS",
                 ox + (op.x_centre - 0.5 * ox_span) * scale,
                 oy + op.z_foot * scale,
                 ox + (op.x_centre + 0.5 * ox_span) * scale,
                 oy + op.z_top * scale,
+                ltype=None if op.in_section else "DASHED",
             )
 
     # Overall Height Dimension
@@ -735,6 +881,10 @@ def _dxf_tables() -> str:
         ("FIREBOX", 30, "DASHED"),
         ("BAG_WALLS", 6, "CONTINUOUS"),
         ("CHIMNEY", 5, "CONTINUOUS"),
+        ("OPENINGS", 3, "CONTINUOUS"),
+        ("SETTINGS", 82, "DASHED"),
+        ("SUBSTRUCTURE", 8, "CONTINUOUS"),
+        ("EARTH", 24, "DASHED"),
         ("DIMENSIONS", 2, "CONTINUOUS"),
         ("TEXT", 7, "CONTINUOUS"),
         ("TITLE_BLOCK", 4, "CONTINUOUS"),
@@ -759,11 +909,12 @@ def build_plan_dxf(
     *,
     units: Literal["metric", "imperial"] = "metric",
     preview: GeometryPreview | None = None,
+    choices: Sequence[Any] = (),
 ) -> str:
     """Export a valid AutoCAD R12 (``AC1009``) ASCII DXF blueprint for a ``KilnSpec``."""
     if units not in ("metric", "imperial"):
         raise ValueError(f"unsupported DXF units {units!r}; expected 'metric' or 'imperial'")
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else geometry_preview_from_spec(spec, choices=choices)
     scale = _MM_PER_M if units == "metric" else _IN_PER_M
 
     pb = geom.plan_bounds

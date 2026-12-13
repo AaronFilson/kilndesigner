@@ -164,7 +164,7 @@ export function NewDesign() {
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
   const [checkError, setCheckError] = useState<unknown>(null);
 
-  const geom = useV2Geometry(source);
+  const geom = useV2Geometry(source, true, true);
 
   const fuels = useMemo(() => {
     const set = new Set<string>();

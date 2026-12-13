@@ -2268,6 +2268,9 @@ def _op_chamber_target(spec: KilnSpec, op: OpeningSpec) -> str | None:
     ch_names = {c.name for c in spec.chambers}
     fb_map = {fb.name: fb for fb in spec.fireboxes}
     op_map = {o.name: o for o in spec.openings}
+    wall_map = {w.name: w for w in spec.walls}
+    rf_map = {r.name: r for r in spec.roofs}
+    cm_map = {c.name: c for c in spec.chimneys}
     seen: set[str] = set()
     queue: list[str | None] = [op.host, *op.joins]
     while queue:
@@ -2283,6 +2286,12 @@ def _op_chamber_target(spec: KilnSpec, op: OpeningSpec) -> str | None:
                 return fb.within
             if fb.fires and fb.fires[0] in ch_names:
                 return fb.fires[0]
+        if cand in wall_map:
+            queue.extend(wall_map[cand].between)
+        if cand in rf_map:
+            queue.extend(rf_map[cand].over)
+        if cand in cm_map:
+            queue.extend((cm_map[cand].rises_from, cm_map[cand].stands_over))
         if cand in op_map:
             host_op = op_map[cand]
             queue.append(host_op.host)
@@ -2937,7 +2946,7 @@ def draft_path_from_spec(
                 ex_name = "open top"
             els.append(dr.column(f"{last_zone} to {ex_name}", last_zone, last_geom.height))
             els.append(dr.outlet(ex_name, last_zone, exhaust_area, 1))
-        elif "up" in draft_kinds:
+        elif "up" in draft_kinds or ("climbing" in draft_kinds and last_exits):
             if not last_exits:
                 raise HeatNotModelledError(
                     f"{spec.id}: updraft exit flues for {last_ch.name!r} are missing"

@@ -1622,3 +1622,16 @@ def test_plans_svg_and_html_escaping_overflow_and_empty_spec() -> None:
     svg_many_dim = build_plan_svg(spec_many_ch)
     assert "additional dimensions" in svg_many_dim
     ET.fromstring(svg_many_dim)
+
+    # 3. Resolved Bidai climbing kiln SVG/HTML (hillside, walls, firebox polygon, wide chimney)
+    from kilndesigner.v2.resolve import resolve_spec
+    from kilndesigner.v2.spec import reference_specs
+
+    bidai_res = resolve_spec(reference_specs()["bidai"])
+    svg_bidai = build_plan_svg(bidai_res.spec, choices=bidai_res.choices)
+    assert "hatch-brick" in svg_bidai
+    assert "hatch-earth" in svg_bidai
+    assert "flow-arrow" in svg_bidai
+    ET.fromstring(svg_bidai)
+    html_bidai = build_plan_html(bidai_res.spec, choices=bidai_res.choices)
+    assert "hatch-earth" in html_bidai
