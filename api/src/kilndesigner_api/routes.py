@@ -1270,11 +1270,38 @@ async def engineering_v2(body: schemas.V2EngineeringRequest) -> schemas.V2Engine
 
 def _reference_facts_response(kiln_id: str) -> schemas.V2ReferenceFactsResponse:
     entry = kiln_entry(kiln_id)
+    resolved_cad_ids = sorted(
+        cad_id for cad_id, d2_id in RESOLVED_TO_DESIGN2.items() if d2_id == kiln_id
+    )
     if entry is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such reference kiln")
+        mapped_id = RESOLVED_TO_DESIGN2.get(kiln_id)
+        if mapped_id is not None:
+            entry = kiln_entry(mapped_id)
+            if kiln_id not in resolved_cad_ids:
+                resolved_cad_ids = sorted({*resolved_cad_ids, kiln_id})
+        if entry is None:
+            spec_path = _design2_dir() / f"{kiln_id}.yaml"
+            if not spec_path.exists() and kiln_id not in RESOLVED_TO_DESIGN2:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "no such reference kiln")
+            return schemas.V2ReferenceFactsResponse(
+                id=kiln_id,
+                citation=kiln_id,
+                facts={},
+                resolved_cad_ids=resolved_cad_ids,
+            )
     citation = str(entry.get("book") or entry.get("reference") or kiln_id)
     facts: dict[str, schemas.V2ReferenceFact] = {}
-    for group in ("statics", "heat", "geometry", "general"):
+    for group in (
+        "chamber",
+        "lining",
+        "heat",
+        "flow",
+        "structure",
+        "service",
+        "statics",
+        "geometry",
+        "general",
+    ):
         raw_items = entry.get(group)
         if not isinstance(raw_items, list):
             continue

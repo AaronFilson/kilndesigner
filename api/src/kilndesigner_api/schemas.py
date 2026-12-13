@@ -252,6 +252,9 @@ class SectionRoof2D(BaseModel):
     intrados: list[list[float]]
     extrados: list[list[float]]
     layers: list[WallLayer2D]
+    spans: str | None = None
+    transverse_intrados: list[list[float]] = Field(default_factory=list)
+    transverse_extrados: list[list[float]] = Field(default_factory=list)
 
 
 class Firebox2D(BaseModel):
@@ -293,6 +296,10 @@ class Chimney2D(BaseModel):
     z_foot: float | None = None
     z_top: float | None = None
     height_m: float | None = None
+    top_width_m: float | None = None
+    top_depth_m: float | None = None
+    top_diameter_m: float | None = None
+    wall_thickness_m: float | None = None
 
 
 class Opening2D(BaseModel):
@@ -309,6 +316,7 @@ class Opening2D(BaseModel):
     width_m: float | None = None
     height_m: float | None = None
     diameter_m: float | None = None
+    wall_thickness_m: float | None = None
 
 
 class Flue2D(BaseModel):
@@ -347,6 +355,15 @@ class DimensionCallout2D(BaseModel):
     view: Literal["plan", "section"]
 
 
+class FrontSectionBounds2D(BaseModel):
+    """2D y-z front cross-section bounding box in SI meters."""
+
+    min_y: float
+    max_y: float
+    min_z: float
+    max_z: float
+
+
 class V2GeometryPreview(BaseModel):
     """Pure-KilnSpec 2D plan (x-y) and cross-section (x-z) preview in SI meters."""
 
@@ -355,6 +372,7 @@ class V2GeometryPreview(BaseModel):
     units: Literal["m"] = "m"
     plan_bounds: GeometryBounds2D | None = None
     section_bounds: SectionBounds2D | None = None
+    front_section_bounds: FrontSectionBounds2D | None = None
     chambers: list[PlanChamber2D]
     roofs: list[SectionRoof2D]
     fireboxes: list[Firebox2D]

@@ -707,7 +707,7 @@ export interface paths {
         };
         /**
          * Get V2 Reference Facts
-         * @description Return the primary-source citation, printed facts, and linked schema-3 CAD IDs for a reference kiln.
+         * @description Return citation, printed facts, and linked schema-3 CAD IDs for a reference kiln.
          */
         get: operations["get_v2_reference_facts_api_v2_reference__kiln_id__get"];
         put?: never;
@@ -767,7 +767,7 @@ export interface paths {
         };
         /**
          * Get V2 Resolved Detail
-         * @description Return the values ledger, B-rep solid part counts, and check report for one resolved CAD kiln.
+         * @description Return values ledger, B-rep solid part counts, and checks for one resolved CAD kiln.
          */
         get: operations["get_v2_resolved_detail_api_v2_resolved__model_id__get"];
         put?: never;
@@ -1079,6 +1079,14 @@ export interface components {
             z_top?: number | null;
             /** Height M */
             height_m?: number | null;
+            /** Top Width M */
+            top_width_m?: number | null;
+            /** Top Depth M */
+            top_depth_m?: number | null;
+            /** Top Diameter M */
+            top_diameter_m?: number | null;
+            /** Wall Thickness M */
+            wall_thickness_m?: number | null;
         };
         /** Design */
         Design: {
@@ -1199,6 +1207,20 @@ export interface components {
             height_m?: number | null;
         };
         /**
+         * FrontSectionBounds2D
+         * @description 2D y-z front cross-section bounding box in SI meters.
+         */
+        FrontSectionBounds2D: {
+            /** Min Y */
+            min_y: number;
+            /** Max Y */
+            max_y: number;
+            /** Min Z */
+            min_z: number;
+            /** Max Z */
+            max_z: number;
+        };
+        /**
          * GeometryBounds2D
          * @description 2D x-y bounding box in SI meters.
          */
@@ -1310,6 +1332,8 @@ export interface components {
             height_m?: number | null;
             /** Diameter M */
             diameter_m?: number | null;
+            /** Wall Thickness M */
+            wall_thickness_m?: number | null;
         };
         /**
          * PlanChamber2D
@@ -1419,6 +1443,12 @@ export interface components {
             extrados: number[][];
             /** Layers */
             layers: components["schemas"]["WallLayer2D"][];
+            /** Spans */
+            spans?: string | null;
+            /** Transverse Intrados */
+            transverse_intrados?: number[][];
+            /** Transverse Extrados */
+            transverse_extrados?: number[][];
         };
         /**
          * Setting2D
@@ -2425,6 +2455,7 @@ export interface components {
             units: "m";
             plan_bounds?: components["schemas"]["GeometryBounds2D"] | null;
             section_bounds?: components["schemas"]["SectionBounds2D"] | null;
+            front_section_bounds?: components["schemas"]["FrontSectionBounds2D"] | null;
             /** Chambers */
             chambers: components["schemas"]["PlanChamber2D"][];
             /** Roofs */

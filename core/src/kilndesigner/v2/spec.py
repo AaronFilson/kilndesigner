@@ -203,6 +203,9 @@ class ChamberSpec:
     outline: tuple[OutlineSegmentSpec, ...] = ()
     floor_stretches: tuple[FloorStretchSpec, ...] = ()
     floor_lining: LiningSpec | None = None
+    written_length: Band | None = None
+    written_width: Band | None = None
+    written_diameter: Band | None = None
 
 
 @dataclass(frozen=True)
@@ -632,6 +635,7 @@ class KilnSpec:
     missing: tuple[MissingField, ...]
     site: SiteSpec | None = None
     shells: tuple[ShellSpec, ...] = ()
+    volume: Band | None = None
 
     def chamber(self, name: str) -> ChamberSpec:
         for ch in self.chambers:
@@ -760,6 +764,19 @@ def _qty(
     if v is None:
         return None
     return _resolve_band(r, lambda res: res.value(v, path), unit, path, missing)
+
+
+def _quiet_qty(
+    r: Resolver,
+    v: Valued[Any] | None,
+    path: str,
+    unit: str,
+) -> Band | None:
+    """Resolve a valued quantity's written value without recording missing fields."""
+    if v is None:
+        return None
+    ignored: list[MissingField] = []
+    return _resolve_band(r, lambda res: res.value(v, path), unit, path, ignored)
 
 
 def _coord(
@@ -1094,6 +1111,9 @@ def _chamber_spec(
         outline=outline,
         floor_stretches=floor_stretches,
         floor_lining=floor_lining,
+        written_length=_quiet_qty(r, ch.length, f"{name}.length", "meter"),
+        written_width=_quiet_qty(r, ch.width, f"{name}.width", "meter"),
+        written_diameter=_quiet_qty(r, ch.diameter, f"{name}.diameter", "meter"),
     )
 
 
@@ -1705,6 +1725,7 @@ def from_design(design: Design) -> KilnSpec:
         missing=tuple(missing),
         site=_site_spec(r, design, missing),
         shells=tuple(shells),
+        volume=_quiet_qty(r, design.volume, "volume", "m**3"),
     )
 
 

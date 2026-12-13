@@ -982,6 +982,17 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
           thickness_m: 0.1,
           intrados: [],
           extrados: [],
+          spans: "across",
+          transverse_intrados: [
+            [-0.45, 0.8],
+            [0.0, 1.0],
+            [0.45, 0.8],
+          ],
+          transverse_extrados: [
+            [-0.45, 0.914],
+            [0.0, 1.114],
+            [0.45, 0.914],
+          ],
           layers: [{ material: "steel-shell", role: "shell", thickness_m: 0.005 }],
         },
       ],
@@ -992,8 +1003,14 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
         { name: "bw-left", x_min: 0.1, x_max: 0.2, y_min: -0.4, y_max: 0.4, z_foot: 0, z_top: 0.45, thickness_m: 0.1 },
       ],
       chimneys: [
-        { name: "stack-sq", shape: "square", x_centre: 1.4, y_centre: 0, width_m: 0.23, depth_m: 0.23, diameter_m: null, z_foot: 0, z_top: 2.5, height_m: 2.5 },
+        { name: "stack-sq", shape: "square", x_centre: 1.4, y_centre: 0, width_m: 0.23, depth_m: 0.23, diameter_m: null, z_foot: 0, z_top: 2.5, height_m: 2.5, top_width_m: 0.16, top_depth_m: 0.16 },
         { name: "stack-round", shape: "round", x_centre: 1.6, y_centre: 0.3, width_m: null, depth_m: null, diameter_m: 0.2, z_foot: 0, z_top: 2.0, height_m: 2.0 },
+      ],
+      openings: [
+        { name: "door", kind: "door", on_part: "chamber", face: "front", x_centre: 0.0, y_centre: 0.0, z_foot: 0.0, z_top: 0.5, width_m: 0.4, height_m: 0.5, diameter_m: null, wall_thickness_m: 0.15 },
+      ],
+      flues: [
+        { name: "exit-flue", form: "tunnel", x_min: 0.91, x_max: 1.3, y_min: -0.1, y_max: 0.1, z_floor: 0.0, z_top: 0.2, width_m: 0.2, height_m: 0.2 },
       ],
       dimensions: [
         { label: "Chamber length", value_m: 0.91, view: "plan" },
@@ -1023,8 +1040,12 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
     expect(screen.queryByRole("img", { name: "Plan view (x-y)" })).toBeNull();
     expect(screen.getByRole("img", { name: "Cross-section view (x-z)" })).toBeTruthy();
 
+    fireEvent.click(screen.getByRole("button", { name: "Front (y-z)" }));
+    expect(screen.getByRole("img", { name: "Front cross-section view (y-z)" })).toBeTruthy();
+
     fireEvent.click(screen.getByRole("button", { name: "Both" }));
     expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+    expect(document.querySelectorAll(".drawing-2d svg")).toHaveLength(2);
   });
 
   it("renders LibraryDrawer tabs, filtering, insert callbacks, and QuickEditBar", () => {
@@ -1941,7 +1962,7 @@ describe("KilnViewer3D", () => {
     fireEvent.pointerDown(viewport, { clientX: 100, clientY: 100, pointerId: 1 });
     fireEvent.pointerMove(viewport, { clientX: 130, clientY: 85, pointerId: 1 });
     fireEvent.pointerUp(viewport, { pointerId: 1 });
-    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth 17°");
+    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -153°");
 
     fireEvent.wheel(viewport, { deltaY: -100 });
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
@@ -1958,7 +1979,7 @@ describe("KilnViewer3D", () => {
     fireEvent.click(screen.getByLabelText("Explode layers"));
     fireEvent.click(screen.getByRole("button", { name: "Reset camera" }));
     expect(screen.getByText("100%")).toBeTruthy();
-    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth 35°");
+    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -135°");
 
     // Empty geometry fallback
     rerender(
@@ -1981,6 +2002,7 @@ describe("KilnViewer3D", () => {
 
     render(<KilnViewer3D preview={samplePreview3D} />);
     expect(screen.getByText("WebGL 3D")).toBeTruthy();
+    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -135°");
     expect(document.querySelector("canvas")).toBeTruthy();
     expect(gl.drawArrays).toHaveBeenCalledWith(gl.TRIANGLES, 0, expect.any(Number));
 

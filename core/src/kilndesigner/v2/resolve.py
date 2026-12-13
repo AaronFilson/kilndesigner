@@ -8,15 +8,23 @@ openings with an explicit ``ResolvedChoice`` audit ledger citing each rule or re
 
 from __future__ import annotations
 
+import contextlib
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
+from kilndesigner.cones import cone_temperature
 from kilndesigner.library import UnknownEntryError, material
 from kilndesigner.v2.heat import gas
-from kilndesigner.v2.reference_data import fact_span, facts_for, kiln_entry
+from kilndesigner.v2.reference_data import (
+    fact_span,
+    facts_for,
+    kiln_entry,
+    printed_burner_inputs,
+)
 from kilndesigner.v2.spec import (
+    BagWallSpec,
     Band,
     BurnersSpec,
     ChamberSpec,
@@ -319,7 +327,7 @@ def _resolve_layer(
 ) -> LayerSpec:
     lib_id = layer.library
     raw_mat = (layer.material or "").strip().lower()
-    if "tatami" in raw_mat and lib_id != "building-brick-common":
+    if "tatami" in raw_mat and not _is_library_material(lib_id):
         lib_id = "building-brick-common"
         choices.append(
             ResolvedChoice(
@@ -414,11 +422,42 @@ def _resolve_lining(
             ),
         )
     else:
-        each_default = eff_default / max(len(lining.layers), 1)
-        new_layers = tuple(
-            _resolve_layer(ly, f"{path}.layers[{i}]", each_default, choices, is_hot_face=(i == 0))
-            for i, ly in enumerate(lining.layers)
-        )
+        tot_val = _finite_band(tot)
+        if tot_val is not None:
+            known_vals = [_finite_band(ly.thickness) for ly in lining.layers]
+            known_sum = sum(v for v in known_vals if v is not None and v > 0.0)
+            n_unk = sum(1 for v in known_vals if v is None or v <= 0.0)
+            unk_default = max(0.04, (tot_val - known_sum) / max(n_unk, 1))
+            new_layers = tuple(
+                _resolve_layer(
+                    ly, f"{path}.layers[{i}]", unk_default, choices, is_hot_face=(i == 0)
+                )
+                for i, ly in enumerate(lining.layers)
+            )
+        else:
+            layers_out: list[LayerSpec] = []
+            for i, ly in enumerate(lining.layers):
+                if i == 0:
+                    d_th = eff_default
+                else:
+                    rmat = (ly.material or ly.library or "").lower()
+                    daub_keys = (
+                        "earth",
+                        "dirt",
+                        "daub",
+                        "mud",
+                        "clay",
+                        "ash",
+                        "straw",
+                        "soil",
+                        "sand",
+                    )
+                    is_daub = any(tok in rmat for tok in daub_keys)
+                    d_th = 2.0 * IN if is_daub else 2.5 * IN
+                layers_out.append(
+                    _resolve_layer(ly, f"{path}.layers[{i}]", d_th, choices, is_hot_face=(i == 0))
+                )
+            new_layers = tuple(layers_out)
     sum_t = sum(_finite_band(ly.thickness) or 0.0 for ly in new_layers)
     return replace(
         lining,
@@ -470,7 +509,7 @@ def _has_heavy_combustion(spec: KilnSpec) -> bool:
 
 def _primary_material_for_spec(spec: KilnSpec) -> tuple[str, float]:
     has_tatami = any(
-        "tatami" in (ly.material or "").lower()
+        "tatami" in (ly.material or "").lower() and not _is_library_material(ly.library)
         for rf in spec.roofs
         for lin in rf.linings
         for ly in lin.layers
@@ -487,26 +526,28 @@ def _primary_material_for_spec(spec: KilnSpec) -> tuple[str, float]:
 def _chamber_facts_dims(spec_id: str) -> dict[str, float]:
     """Extract numeric dimensions from ``reference_kilns.yaml`` where printed in books."""
     dims: dict[str, float] = {}
-    for fact in facts_for(spec_id, "chambers"):
+    for fact in (*facts_for(spec_id, "chamber"), *facts_for(spec_id, "chambers")):
         what = str(fact.get("what", "")).lower()
         unit = "m"
         if "volume" in what or "capacity" in what:
-            span = fact_span(fact, "m**3")
-            if span is not None:
-                dims["volume_m3"] = 0.5 * (span[0] + span[1])
+            if what != "stacking_volume":
+                span = fact_span(fact, "m**3")
+                if span is not None:
+                    dims["volume_m3"] = 0.5 * (span[0] + span[1])
             continue
         span = fact_span(fact, unit)
         if span is None:
             continue
         mid = 0.5 * (span[0] + span[1])
+        prefix = "largest_" if what.startswith("largest_") else ""
         if any(k in what for k in ("length", "depth", "long")):
-            dims.setdefault("length_m", mid)
+            dims.setdefault(f"{prefix}length_m", mid)
         elif any(k in what for k in ("width", "wide", "span")):
-            dims.setdefault("width_m", mid)
+            dims.setdefault(f"{prefix}width_m", mid)
         elif any(k in what for k in ("diameter",)):
-            dims.setdefault("diameter_m", mid)
+            dims.setdefault(f"{prefix}diameter_m", mid)
         elif any(k in what for k in ("height", "tall", "crown")):
-            dims.setdefault("height_m", mid)
+            dims.setdefault(f"{prefix}height_m", mid)
     return dims
 
 
@@ -534,7 +575,7 @@ def _fix_outline_segments(
             pts_y.append(y1)
         if seg.shape == "arc" and seg.radius is None and None not in (x0, y0, x1, y1):
             chord = math.hypot(x1 - x0, y1 - y0)  # type: ignore[operator]
-            rad = max(0.55 * chord, 0.25)
+            rad = max(1.15 * chord, 0.35)
             choices.append(
                 ResolvedChoice(
                     path=f"chambers.{ch.name}.outline[{idx}].radius",
@@ -547,6 +588,36 @@ def _fix_outline_segments(
             fixed_segs.append(replace(seg, radius=_pt(rad)))
         else:
             fixed_segs.append(seg)
+    area2 = 0.0
+    for seg in fixed_segs:
+        sx0 = _finite_band(seg.x_from)
+        sy0 = _finite_band(seg.y_from)
+        sx1 = _finite_band(seg.x_to)
+        sy1 = _finite_band(seg.y_to)
+        if None not in (sx0, sy0, sx1, sy1):
+            area2 += sx0 * sy1 - sx1 * sy0  # type: ignore[operator]
+    if area2 < -1e-9:
+        fixed_segs = [
+            replace(
+                seg,
+                x_from=seg.x_to,
+                y_from=seg.y_to,
+                z_from=seg.z_to,
+                x_to=seg.x_from,
+                y_to=seg.y_from,
+                z_to=seg.z_from,
+            )
+            for seg in reversed(fixed_segs)
+        ]
+        choices.append(
+            ResolvedChoice(
+                path=f"chambers.{ch.name}.outline",
+                value="normalized to anticlockwise winding",
+                unit=None,
+                basis="Reversed clockwise chamber outline loop to anticlockwise winding",
+                source="Green's theorem CCW outline convention",
+            )
+        )
     length = (max(pts_x) - min(pts_x)) if len(pts_x) >= 2 else 1.2
     width = (max(pts_y) - min(pts_y)) if len(pts_y) >= 2 else 0.9
     cx0 = (min(pts_x) if pts_x else 0.0) if fixed_segs else 0.0
@@ -585,17 +656,44 @@ def _complete_chambers_and_roofs(
     ref_dims = _chamber_facts_dims(spec.id)
     entry = kiln_entry(spec.id)
     n_ch = len(kept_chambers)
-    climb_val = _finite_band(spec.climb) or 0.0
+    climb_b = _collapse_open_band(spec.climb, "climb", "m/m", choices) or spec.climb
+    climb_val = _finite_band(climb_b) or 0.0
+    if climb_b is None and n_ch >= 3 and "climbing" in (spec.name or "").lower():
+        climb_val = 0.15
+        climb_b = _pt(climb_val)
+        choices.append(
+            ResolvedChoice(
+                path="climb",
+                value=climb_val,
+                unit="m/m",
+                basis="Assigned typical climbing-kiln slope (~8.5 deg) when unprinted",
+                source="Olsen climbing-kiln floor pitch practice",
+            )
+        )
 
     # Also inspect stations/floor_stretches
     resolved_chambers: list[ChamberSpec] = []
     cur_x = 0.0
     cur_z = 0.0
+    x_first: float | None = None
+    z_first: float = 0.0
     for idx, ch in enumerate(kept_chambers):
         plan = ch.plan
         length_b = _collapse_open_band(ch.length, f"chambers.{ch.name}.length", "m", choices)
+        if length_b is None:
+            length_b = _collapse_open_band(
+                ch.written_length, f"chambers.{ch.name}.written_length", "m", choices
+            )
         width_b = _collapse_open_band(ch.width, f"chambers.{ch.name}.width", "m", choices)
+        if width_b is None:
+            width_b = _collapse_open_band(
+                ch.written_width, f"chambers.{ch.name}.written_width", "m", choices
+            )
         dia_b = _collapse_open_band(ch.diameter, f"chambers.{ch.name}.diameter", "m", choices)
+        if dia_b is None:
+            dia_b = _collapse_open_band(
+                ch.written_diameter, f"chambers.{ch.name}.written_diameter", "m", choices
+            )
 
         if plan is None:
             if dia_b is not None:
@@ -622,18 +720,6 @@ def _complete_chambers_and_roofs(
                 width_b = _pt(ol_wid)
             if ch.x_from is None:
                 cur_x = ol_x0
-            if any(seg.shape == "straight" for seg in ch.outline):
-                plan = "rectangle"
-                ch = replace(ch, outline=())
-                choices.append(
-                    ResolvedChoice(
-                        path=f"chambers.{ch.name}.plan",
-                        value=f"rectangle ({ol_len:.3f}x{ol_wid:.3f} m)",
-                        unit="m",
-                        basis="Mapped mixed straight/arc outline plan to equivalent rectangle",
-                        source="Supported arch-statics plan forms",
-                    )
-                )
 
         if plan in ("circle", "polygon") and dia_b is None:
             d_val = (
@@ -679,13 +765,19 @@ def _complete_chambers_and_roofs(
             if ws_st:
                 wid_val = sum(w for w in ws_st if w is not None) / len(ws_st)
 
-        vol_val = _finite_band(ch.volume) or ref_dims.get("volume_m3")
+        ch_vol = _finite_band(ch.volume)
+        whole_vol = _finite_band(spec.volume) or ref_dims.get("volume_m3")
+        est_v = (
+            ch_vol
+            if ch_vol is not None
+            else (whole_vol / max(n_ch, 1) if whole_vol is not None else None)
+        )
         if plan not in ("circle", "polygon"):
             if wid_val is None:
                 wid_val = ref_dims.get("width_m")
-                if wid_val is None and vol_val is not None:
-                    est_v = vol_val / max(n_ch, 1)
-                    wid_val = max(0.45, min(2.4, (est_v) ** (1.0 / 3.0)))
+                if wid_val is None and est_v is not None:
+                    cap_w = 8.0 if est_v > 10.0 else 3.2
+                    wid_val = max(0.45, min(cap_w, (est_v * 2.2) ** (1.0 / 3.0)))
                 if wid_val is None:
                     wid_val = 0.90 if n_ch == 1 else 1.20
                 choices.append(
@@ -709,7 +801,7 @@ def _complete_chambers_and_roofs(
                 if len_val is None and in_fbs:
                     fb_len = sum(_finite_band(fb.length) or 0.0 for fb in in_fbs)
                     ware_len: float | None = None
-                    for fact in facts_for(spec.id, "chambers"):
+                    for fact in (*facts_for(spec.id, "chamber"), *facts_for(spec.id, "chambers")):
                         what = str(fact.get("what", "")).lower()
                         if any(k in what for k in ("ware", "platform", "floor")):
                             span = fact_span(fact, "m")
@@ -728,9 +820,9 @@ def _complete_chambers_and_roofs(
                         )
                 elif len_val is not None and n_ch > 1:
                     len_val = max(0.55, len_val / n_ch)
-                elif len_val is None and vol_val is not None:
-                    est_v = vol_val / max(n_ch, 1)
-                    len_val = max(0.55, est_v / max(wid_val * 1.0, 0.3))
+                elif len_val is None and est_v is not None:
+                    h_est_v = min(3.8, max(0.65, 0.78 * wid_val))
+                    len_val = max(0.55, est_v / max(wid_val * h_est_v, 0.3))
                 if len_val is None:
                     len_val = 1.15 * wid_val
                 choices.append(
@@ -768,19 +860,20 @@ def _complete_chambers_and_roofs(
                     )
                 )
         x0 = _finite_band(x_from_b) or cur_x
+        if x_first is None:
+            x_first = x0
 
         z_floor_b = _collapse_open_band(ch.z_floor, f"chambers.{ch.name}.z_floor", "m", choices)
         if z_floor_b is None:
-            if ch.floor_stretches:
-                zs_fs = [
-                    _finite_band(fs.z)
-                    for fs in ch.floor_stretches
-                    if _finite_band(fs.z) is not None
-                ]
-                if zs_fs:
-                    cur_z = float(zs_fs[0])  # type: ignore[arg-type]
+            zs_fs = (
+                [_finite_band(fs.z) for fs in ch.floor_stretches if _finite_band(fs.z) is not None]
+                if ch.floor_stretches
+                else []
+            )
+            if zs_fs:
+                cur_z = max(0.0, float(zs_fs[0]))  # type: ignore[arg-type]
             elif idx > 0:
-                cur_z = max(0.0, (x0) * climb_val)
+                cur_z = max(0.0, z_first + max(0.0, (x0 - x_first) * climb_val))
             z_floor_b = _pt(cur_z)
             choices.append(
                 ResolvedChoice(
@@ -792,6 +885,8 @@ def _complete_chambers_and_roofs(
                 )
             )
         z0 = _finite_band(z_floor_b) or 0.0
+        if idx == 0:
+            z_first = z0
 
         # Wall & floor linings
         walls = [
@@ -938,11 +1033,30 @@ def _complete_chambers_and_roofs(
                 walls=tuple(walls),
             )
         )
-        cur_x = x0 + eff_len + 9.0 * IN
-        cur_z = max(0.0, cur_x * climb_val)
+        step_wall_t = 9.0 * IN
+        if idx + 1 < len(kept_chambers):
+            nxt_ch = kept_chambers[idx + 1]
+            pair_n = {ch.name, nxt_ch.name}
+            shared_w = next((w for w in spec.walls if pair_n.issubset(set(w.between))), None)
+            if shared_w is not None:
+                wt_v = _finite_band(shared_w.thickness)
+                if wt_v is not None and wt_v >= 0.0:
+                    step_wall_t = wt_v
+                else:
+                    lt_v = _finite_band(shared_w.lining.known_thickness)
+                    if lt_v is not None and lt_v >= 0.0:
+                        step_wall_t = lt_v
+        cur_x = x0 + eff_len + step_wall_t
+        cur_z = z_first + max(0.0, (cur_x - (x_first or 0.0)) * climb_val)
 
     # 2. Ensure shared WallSpec between adjacent chambers in a multi-chamber row
     ch_names = [c.name for c in resolved_chambers]
+    stacked_pairs = {
+        pair
+        for rf in spec.roofs
+        if rf.form == "floor-above" and rf.floor_of and rf.over
+        for pair in ((rf.over[0], rf.floor_of), (rf.floor_of, rf.over[0]))
+    }
     new_walls: list[WallSpec] = []
     for w in spec.walls:
         lin = _resolve_lining(w.lining, f"walls.{w.name}.lining", default_mat, 9.0 * IN, choices)
@@ -953,6 +1067,8 @@ def _complete_chambers_and_roofs(
 
     for i in range(len(resolved_chambers) - 1):
         ca, cb = resolved_chambers[i], resolved_chambers[i + 1]
+        if ca.within or cb.within or (ca.name, cb.name) in stacked_pairs:
+            continue
         pair = {ca.name, cb.name}
         if not any(pair.issubset(set(w.between)) for w in new_walls):
             sep_t = 9.0 * IN
@@ -1007,11 +1123,6 @@ def _complete_chambers_and_roofs(
             continue
 
         host = ch_map[over[0]]
-        eff_span = (
-            (_finite_band(host.diameter) or 1.0)
-            if host.plan in ("circle", "polygon")
-            else (_finite_band(host.width) or 0.9)
-        )
         form = rf.form
         if form is None:
             form = "dome" if host.plan in ("circle", "polygon") else "vault"
@@ -1025,6 +1136,12 @@ def _complete_chambers_and_roofs(
                 )
             )
         spans = rf.spans or ("across" if form == "vault" else None)
+        if host.plan in ("circle", "polygon"):
+            eff_span = _finite_band(host.diameter) or 1.0
+        elif spans == "along":
+            eff_span = _finite_band(host.length) or _finite_band(host.width) or 0.9
+        else:
+            eff_span = _finite_band(host.width) or 0.9
 
         sp_z_vals = [
             _finite_band(_collapse_open_band(sp.z, f"roofs.{rf.name}.{sp.name}.z", "m", choices))
@@ -1308,7 +1425,104 @@ def _complete_chambers_and_roofs(
             )
             for w in fb.walls
         )
-        new_fbs.append(replace(fb, walls=fb_walls))
+        fb_len = _collapse_open_band(fb.length, f"fireboxes.{fb.name}.length", "m", choices)
+        fb_wid = _collapse_open_band(fb.width, f"fireboxes.{fb.name}.width", "m", choices)
+        fb_dia = _collapse_open_band(fb.diameter, f"fireboxes.{fb.name}.diameter", "m", choices)
+        fb_h = _collapse_open_band(fb.height, f"fireboxes.{fb.name}.height", "m", choices)
+        fb_xf = _collapse_open_band(fb.x_from, f"fireboxes.{fb.name}.x_from", "m", choices)
+        fb_xc = _collapse_open_band(fb.x_centre, f"fireboxes.{fb.name}.x_centre", "m", choices)
+        fb_yc = _collapse_open_band(fb.y_centre, f"fireboxes.{fb.name}.y_centre", "m", choices)
+        fb_zf = _collapse_open_band(fb.z_floor, f"fireboxes.{fb.name}.z_floor", "m", choices)
+        fb_zt = _collapse_open_band(fb.z_top, f"fireboxes.{fb.name}.z_top", "m", choices)
+        host_ch: ChamberSpec | None = None
+        if fb.within and fb.within in ch_map:
+            host_ch = ch_map[fb.within]
+        elif fb.fires and fb.fires[0] in ch_map:
+            host_ch = ch_map[fb.fires[0]]
+        elif resolved_chambers:
+            host_ch = resolved_chambers[0]
+        if fb_len is None and fb_dia is None:
+            fb_len = _pt(0.6)
+        if fb_wid is None and fb_dia is None:
+            hw = (
+                (_finite_band(host_ch.width) or _finite_band(host_ch.diameter))
+                if host_ch is not None
+                else None
+            )
+            fb_wid = _pt(min(hw, 0.9) if hw is not None else 0.6)
+        if fb_yc is None:
+            fb_yc = (host_ch.y_centre if host_ch is not None else None) or _pt(0.0)
+        if fb_zf is None:
+            fb_zf = (host_ch.z_floor if host_ch is not None else None) or _pt(0.0)
+        zf_v = _finite_band(fb_zf) or 0.0
+        if fb_zt is None and fb_h is not None:
+            fb_zt = _pt(zf_v + (_finite_band(fb_h) or 0.6))
+        elif fb_h is None and fb_zt is not None:
+            fb_h = _pt(max(0.2, (_finite_band(fb_zt) or (zf_v + 0.6)) - zf_v))
+        elif fb_h is None and fb_zt is None:
+            fb_h = _pt(0.6)
+            fb_zt = _pt(zf_v + 0.6)
+        if fb_xf is None and fb_xc is None and host_ch is not None:
+            hx0 = _finite_band(host_ch.x_from) or 0.0
+            if fb.within == host_ch.name:
+                fb_xf = _pt(hx0)
+            else:
+                flen_v = _finite_band(fb_len) or _finite_band(fb_dia) or 0.6
+                wall_t = 9.0 * IN
+                if host_ch.walls:
+                    wt_c = _finite_band(host_ch.walls[0].known_thickness)
+                    if wt_c is not None and wt_c > 0.0:
+                        wall_t = wt_c
+                fb_xf = _pt(hx0 - flen_v - wall_t)
+        new_fbs.append(
+            replace(
+                fb,
+                length=fb_len,
+                width=fb_wid,
+                diameter=fb_dia,
+                height=fb_h,
+                x_from=fb_xf,
+                x_centre=fb_xc,
+                y_centre=fb_yc,
+                z_floor=fb_zf,
+                z_top=fb_zt,
+                walls=fb_walls,
+            )
+        )
+
+    new_bws: list[BagWallSpec] = []
+    for bw in spec.bag_walls:
+        bw_t = _collapse_open_band(bw.thickness, f"bag_walls.{bw.name}.thickness", "m", choices)
+        bw_h = _collapse_open_band(bw.height, f"bag_walls.{bw.name}.height", "m", choices)
+        bw_xf = _collapse_open_band(bw.x_from, f"bag_walls.{bw.name}.x_from", "m", choices)
+        bw_xt = _collapse_open_band(bw.x_to, f"bag_walls.{bw.name}.x_to", "m", choices)
+        bw_yf = _collapse_open_band(bw.y_from, f"bag_walls.{bw.name}.y_from", "m", choices)
+        bw_yt = _collapse_open_band(bw.y_to, f"bag_walls.{bw.name}.y_to", "m", choices)
+        bw_zf = _collapse_open_band(bw.z_foot, f"bag_walls.{bw.name}.z_foot", "m", choices)
+        bw_zt = _collapse_open_band(bw.z_top, f"bag_walls.{bw.name}.z_top", "m", choices)
+        if bw_t is None:
+            bw_t = _pt(4.5 * IN)
+        b_host = ch_map.get(bw.in_part) if bw.in_part else None
+        if bw_zf is None and b_host is not None:
+            bw_zf = b_host.z_floor or _pt(0.0)
+        if bw_h is None and bw_zt is None and b_host is not None:
+            wh = max(
+                0.3, (_finite_band(b_host.z_top) or 0.8) - (_finite_band(b_host.z_floor) or 0.0)
+            )
+            bw_h = _pt(0.6 * wh)
+        new_bws.append(
+            replace(
+                bw,
+                thickness=bw_t,
+                height=bw_h,
+                x_from=bw_xf,
+                x_to=bw_xt,
+                y_from=bw_yf,
+                y_to=bw_yt,
+                z_foot=bw_zf,
+                z_top=bw_zt,
+            )
+        )
 
     new_restraints = list(spec.restraints)
     # Add explicit buttress/mortared/hillside restraint for non-firebrick rings, crossing vaults,
@@ -1361,10 +1575,11 @@ def _complete_chambers_and_roofs(
 
     out_spec = replace(
         spec,
-        climb=_collapse_open_band(spec.climb, "climb", "m/m", choices) or spec.climb,
+        climb=climb_b,
         chambers=tuple(resolved_chambers),
         roofs=tuple(kept_roofs),
         walls=tuple(new_walls),
+        bag_walls=tuple(new_bws),
         fireboxes=tuple(new_fbs),
         restraints=tuple(new_restraints),
         missing=tuple(m for m in spec.missing if False),
@@ -1392,15 +1607,26 @@ def _approx_chamber_volume(spec: KilnSpec) -> float:
 def _printed_target_from_reference(spec_id: str) -> tuple[str | None, float | None]:
     cone: str | None = None
     temp_k: float | None = None
-    for fact in facts_for(spec_id, "firings"):
+    for fact in (*facts_for(spec_id, "heat"), *facts_for(spec_id, "firings")):
         what = str(fact.get("what", "")).lower()
         val_raw = fact.get("value")
-        if "cone" in what and val_raw is not None and cone is None:
-            cone = str(val_raw).strip()
-        if any(k in what for k in ("temperature", "peak", "soak")) and temp_k is None:
+        if what == "cone" or ("cone" in what and "atmosphere" not in what):
+            if isinstance(val_raw, list) and val_raw:
+                cone_tok = str(val_raw[-1]).strip()
+            elif val_raw is not None:
+                cone_tok = str(val_raw).strip()
+            else:
+                cone_tok = ""
+            if cone_tok and cone is None:
+                cone = cone_tok
+        temp_keys = ("top_temperature", "peak_temperature", "temperature", "peak", "soak")
+        if any(k in what for k in temp_keys) and temp_k is None:
             span = fact_span(fact, "degC")
             if span is not None:
                 temp_k = 0.5 * (span[0] + span[1]) + 273.15
+    if temp_k is None and cone is not None:
+        with contextlib.suppress(Exception):
+            temp_k = float(cone_temperature(cone).to("K").magnitude)
     return cone, temp_k
 
 
@@ -1520,19 +1746,58 @@ def _complete_heat_and_draft(
             volt_b = _collapse_open_band(el.voltage, f"elements[{i}].voltage", "V", choices) or _pt(
                 240.0
             )
+            cur_b = _collapse_open_band(el.current, f"elements[{i}].current", "A", choices)
+            brk_b = _collapse_open_band(el.breaker, f"elements[{i}].breaker", "A", choices)
             pow_b = _collapse_open_band(el.power, f"elements[{i}].power", "W", choices)
-            if pow_b is None and el.current is None:
-                p_est = max(5_000.0, 35_000.0 * vol_m3)
-                pow_b = _pt(p_est)
-                choices.append(
-                    ResolvedChoice(
-                        path=f"elements[{i}].power",
-                        value=round(p_est / 1000.0, 2),
-                        unit="kW",
-                        basis="Sized unprinted electric power from kiln volume (~35 kW/m^3)",
-                        source="Standard electric kiln power density",
+            v_val = _finite_band(volt_b) or 240.0
+            if pow_b is None and cur_b is not None:
+                i_val = _finite_band(cur_b)
+                if i_val is not None and i_val > 0.0:
+                    pow_b = _pt(v_val * i_val)
+            if pow_b is None and cur_b is None:
+                if brk_b is not None and (_finite_band(brk_b) or 0.0) > 0.0:
+                    p_est = 0.8 * v_val * (_finite_band(brk_b) or 0.0)
+                    pow_b = _pt(p_est)
+                    choices.append(
+                        ResolvedChoice(
+                            path=f"elements[{i}].power",
+                            value=round(p_est / 1000.0, 2),
+                            unit="kW",
+                            basis="Derived electric power from NEC 80% load of printed breaker",
+                            source="NEC 210.20(A) continuous load rule (0.8 * V * I_breaker)",
+                        )
                     )
-                )
+                else:
+                    p_printed_kw: float | None = None
+                    for fact in facts_for(spec.id, "heat"):
+                        span_kw = fact_span(fact, "kW")
+                        if span_kw is not None and span_kw[1] > 0.0:
+                            p_printed_kw = 0.5 * (span_kw[0] + span_kw[1])
+                            break
+                    if p_printed_kw is not None:
+                        p_est = p_printed_kw * 1000.0
+                        pow_b = _pt(p_est)
+                        choices.append(
+                            ResolvedChoice(
+                                path=f"elements[{i}].power",
+                                value=round(p_printed_kw, 2),
+                                unit="kW",
+                                basis="Recovered printed electric power rating from ledger",
+                                source=f"reference_kilns.yaml ({spec.id})",
+                            )
+                        )
+                    else:
+                        p_est = max(5_000.0, 35_000.0 * vol_m3)
+                        pow_b = _pt(p_est)
+                        choices.append(
+                            ResolvedChoice(
+                                path=f"elements[{i}].power",
+                                value=round(p_est / 1000.0, 2),
+                                unit="kW",
+                                basis="Sized electric power from kiln volume (~35 kW/m^3)",
+                                source="Standard electric kiln power density",
+                            )
+                        )
             if el.alloy is None or el.voltage is None or not el.surfaces:
                 choices.append(
                     ResolvedChoice(
@@ -1544,7 +1809,15 @@ def _complete_heat_and_draft(
                     )
                 )
             fixed_els.append(
-                replace(el, surfaces=surfs, alloy=alloy_name, voltage=volt_b, power=pow_b)
+                replace(
+                    el,
+                    surfaces=surfs,
+                    alloy=alloy_name,
+                    voltage=volt_b,
+                    current=cur_b,
+                    breaker=brk_b,
+                    power=pow_b,
+                )
             )
         elements = tuple(fixed_els)
     elif burners:
@@ -1597,7 +1870,15 @@ def _complete_heat_and_draft(
         fuel_ref_name = fuels[0].name
         # Ensure bounded burner count and rating if missing
         fixed_burners: list[BurnersSpec] = []
-        total_w_target = max(45_000.0, 530_000.0 * vol_m3)  # Olsen Rule 1 ~530 kW/m3
+        ref_burners = printed_burner_inputs(spec.id)
+        if ref_burners:
+            total_w_target = ref_burners[0][0]
+            rating_basis = f"Matched printed burner input ({ref_burners[0][1]})"
+            rating_src = f"reference_kilns.yaml ({spec.id})"
+        else:
+            total_w_target = max(35_000.0, 310_000.0 * vol_m3)
+            rating_basis = "Sized unprinted burner input by chamber volume (~310 kW/m^3)"
+            rating_src = "Olsen studio gas kiln firing density"
         per_burner_group = total_w_target / max(len(burners), 1)
         for i, b in enumerate(burners):
             cnt_b = _collapse_open_band(b.count, f"burners[{i}].count", "burners", choices)
@@ -1624,8 +1905,8 @@ def _complete_heat_and_draft(
                         path=f"burners[{i}].rating",
                         value=round(r_each / 1000.0, 2),
                         unit="kW/burner",
-                        basis="Sized unprinted burner input by chamber volume (~530 kW/m^3)",
-                        source="Olsen Principle 1 gas input scaling",
+                        basis=rating_basis,
+                        source=rating_src,
                     )
                 )
             fixed_burners.append(
@@ -1804,7 +2085,7 @@ def _complete_heat_and_draft(
                 )
             secs: list[ChimneySectionSpec] = []
             for s in cm.sections:
-                side = max(0.18, 0.25 * w_ref)  # Olsen Principle 6 (~25% chamber width)
+                side = min(0.75, max(0.18, 0.25 * w_ref))  # Olsen Principle 6 (~25% chamber width)
                 sw = _collapse_open_band(
                     s.width, f"chimneys.{cm.name}.{s.name}.width", "m", choices
                 )
@@ -1847,7 +2128,7 @@ def _complete_heat_and_draft(
                     )
                 )
             if not secs:
-                side = max(0.20, 0.25 * w_ref)
+                side = min(0.75, max(0.20, 0.25 * w_ref))
                 secs.append(
                     ChimneySectionSpec(
                         name="flue",
@@ -1875,7 +2156,7 @@ def _complete_heat_and_draft(
                 )
             )
         if not new_chimneys:
-            side = max(0.2286, 0.25 * w_ref)
+            side = min(0.75, max(0.2286, 0.25 * w_ref))
             h_val = max(3.0, 2.0 * (_finite_band(ch_last.z_top) or (z0_last + 1.0)))
             new_chimneys.append(
                 ChimneySpec(
@@ -1956,7 +2237,7 @@ def _complete_heat_and_draft(
                 and ota is None
                 and (ow is None or oh is None)
             ):
-                side = max(0.16, 0.25 * w_ref)
+                side = min(0.60, max(0.16, 0.25 * w_ref))
                 ow = ow or _pt(side)
                 oh = oh or _pt(side)
                 choices.append(
@@ -2021,7 +2302,7 @@ def _complete_heat_and_draft(
             )
 
         if not has_sized_inlet_ch0:
-            side = max(0.20, 0.25 * w_ref)
+            side = min(0.65, max(0.20, 0.25 * w_ref))
             fixed_ops.append(
                 OpeningSpec(
                     name="resolved-air-inlet",
@@ -2058,7 +2339,7 @@ def _complete_heat_and_draft(
                 )
             )
         if not has_sized_exit_last and not any(cm.rises_from == ch_last.name for cm in chimneys):
-            side = max(0.20, 0.25 * w_ref)
+            side = min(0.65, max(0.20, 0.25 * w_ref))
             fixed_ops.append(
                 OpeningSpec(
                     name="resolved-exit-flue",
@@ -2104,7 +2385,7 @@ def _complete_heat_and_draft(
             fd = _collapse_open_band(fl.diameter, f"flues.{fl.name}.diameter", "m", choices)
             fa = _collapse_open_band(fl.area, f"flues.{fl.name}.area", "m2", choices)
             if fd is None and fa is None and (fw is None or fh is None):
-                side = max(0.20, 0.25 * w_ref)
+                side = min(0.65, max(0.20, 0.25 * w_ref))
                 fw = fw or _pt(side)
                 fh = fh or _pt(0.18)
                 choices.append(
@@ -2118,11 +2399,19 @@ def _complete_heat_and_draft(
                 )
             new_flues.append(replace(fl, width=fw, height=fh, diameter=fd, area=fa))
 
+        stacked_pairs_flue = {
+            pair
+            for rf in spec.roofs
+            if rf.form == "floor-above" and rf.floor_of and rf.over
+            for pair in ((rf.over[0], rf.floor_of), (rf.floor_of, rf.over[0]))
+        }
         for i in range(len(spec.chambers) - 1):
             ca, cb = spec.chambers[i], spec.chambers[i + 1]
+            if ca.within or cb.within or (ca.name, cb.name) in stacked_pairs_flue:
+                continue
             pair = {ca.name, cb.name}
             if not any(pair.issubset(set(fl.joins)) for fl in new_flues):
-                side = max(0.22, 0.25 * w_ref)
+                side = min(0.65, max(0.22, 0.25 * w_ref))
                 new_flues.append(
                     FlueSpec(
                         name=f"pass-{ca.name}-{cb.name}",

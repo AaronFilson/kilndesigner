@@ -1218,3 +1218,93 @@ def test_extra_branch_coverage(tmp_path: Path) -> None:
     html_ng = build_plan_html(solid_spec, report=rep_no_statics, hardware=hw_ng_html)
     assert "100,000 BTU/hr" in html_ng
     assert "100 lb Cylinders" not in html_ng
+
+    # DXF includes Front / Transverse Section (Y-Z), tapered chimney, flues, and openings
+    from kilndesigner.v2.spec import OpeningSpec
+
+    full_dxf_spec = _empty_spec(
+        chambers=(_rect_chamber(1.0, 0.8, 0.8),),
+        roofs=(
+            RoofSpec(
+                "r",
+                ("chamber",),
+                "vault",
+                None,
+                "circular",
+                "across",
+                (),
+                _b(0.2),
+                _b(1.0),
+                None,
+                None,
+                None,
+                (),
+                None,
+            ),
+        ),
+        chimneys=(
+            ChimneySpec(
+                "c",
+                "chamber",
+                None,
+                None,
+                "tapered",
+                _b(0.0),
+                _b(2.5),
+                _b(2.5),
+                (ChimneySectionSpec("s", None, "rectangle", _b(0.4), _b(0.4), None, None, None),),
+                (),
+            ),
+        ),
+        flues=(
+            FlueSpec(
+                "f",
+                "duct",
+                ("chamber",),
+                (),
+                "x",
+                _b(0.2),
+                _b(0.2),
+                _b(0.3),
+                None,
+                None,
+                _b(0.4),
+                None,
+                _b(0.0),
+                _b(0.2),
+            ),
+        ),
+        openings=(
+            OpeningSpec(
+                name="door",
+                role="door",
+                also=(),
+                host="chamber",
+                face="front",
+                joins=(),
+                shape="rectangle",
+                width=_b(0.4),
+                height=_b(0.6),
+                length=None,
+                diameter=None,
+                area=None,
+                total_area=None,
+                count=None,
+                x=None,
+                y=None,
+                z=_b(0.3),
+                z_point=None,
+                z_foot=_b(0.0),
+                behaviour=None,
+                closure=None,
+                states=(),
+            ),
+        ),
+    )
+    dxf_txt = build_plan_dxf(full_dxf_spec)
+    assert "FRONT / TRANSVERSE SECTION (Y-Z)" in dxf_txt
+    assert "WIDTH Y:" in dxf_txt
+    assert "POLYLINE" in dxf_txt
+    svg_html = build_plan_html(full_dxf_spec, report=rep_no_statics)
+    assert "<polygon" in svg_html
+    assert "<rect" in svg_html

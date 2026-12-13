@@ -17,11 +17,12 @@ RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "olsen-50-car": "olsen-kit-50",
     "olsen-50-patent": "olsen-kit-50",
     "olsen-fast-fire": "fast-fire",
-    "skutt-km-1227-3": None,
+    "skutt-km-1227-3": "example-round-electric",
 }
 
 # (mtime_ns, tolerance_mm) -> tessellated payload
 _MESH_CACHE: dict[str, tuple[tuple[int, float], dict[str, Any]]] = {}
+_SVG_CACHE: dict[str, tuple[int, str]] = {}
 
 
 def default_resolved_dir() -> Path:
@@ -179,6 +180,11 @@ def resolved_mesh_3d(
 def resolved_sheet_svg(model_id: str, resolved_dir: Path | None = None) -> str:
     """Render the orthographic CAD architectural drawing sheet as SVG."""
     path = _resolve_yaml_path(model_id, resolved_dir)
+    cache_key = str(path.resolve())
+    mtime_ns = path.stat().st_mtime_ns
+    cached = _SVG_CACHE.get(cache_key)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
     kiln = build.load(path)
     kind = build.kind_of(kiln)
     solid = kind.solid(kiln)
@@ -186,6 +192,8 @@ def resolved_sheet_svg(model_id: str, resolved_dir: Path | None = None) -> str:
     try:
         buf = io.StringIO()
         fig.savefig(buf, format="svg", bbox_inches="tight")
-        return buf.getvalue()
+        svg_text = buf.getvalue()
     finally:
         plt.close(fig)
+    _SVG_CACHE[cache_key] = (mtime_ns, svg_text)
+    return svg_text

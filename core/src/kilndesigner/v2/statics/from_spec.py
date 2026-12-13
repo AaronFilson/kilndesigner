@@ -1153,7 +1153,7 @@ def _build_outline(ch: ChamberSpec) -> tuple[Outline | None, str | None]:
         assert y0 is not None
         assert x1 is not None
         assert y1 is not None
-        if seg.shape == "line":
+        if seg.shape in ("line", "straight"):
             segs.append(Line((x0, y0), (x1, y1)))
         elif seg.shape == "arc":
             rad, er = _finite_band(seg.radius, f"outline {seg.name!r} radius")

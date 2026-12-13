@@ -7,6 +7,7 @@ packages. Missing or unbounded fields are handled gracefully without raising.
 
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -16,6 +17,7 @@ from kilndesigner.v2.spec import (
     BagWallSpec,
     Band,
     ChamberSpec,
+    ChimneySectionSpec,
     ChimneySpec,
     FireboxSpec,
     KilnSpec,
@@ -103,6 +105,9 @@ class SectionRoofPreview:
     intrados: tuple[tuple[float, float], ...]
     extrados: tuple[tuple[float, float], ...]
     layers: tuple[WallLayerPreview, ...]
+    spans: str | None = None
+    transverse_intrados: tuple[tuple[float, float], ...] = ()
+    transverse_extrados: tuple[tuple[float, float], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -118,6 +123,9 @@ class SectionRoofPreview:
             "intrados": [[p[0], p[1]] for p in self.intrados],
             "extrados": [[p[0], p[1]] for p in self.extrados],
             "layers": [layer.to_dict() for layer in self.layers],
+            "spans": self.spans,
+            "transverse_intrados": [[p[0], p[1]] for p in self.transverse_intrados],
+            "transverse_extrados": [[p[0], p[1]] for p in self.transverse_extrados],
         }
 
 
@@ -187,6 +195,10 @@ class ChimneyPreview:
     z_foot: float | None
     z_top: float | None
     height_m: float | None
+    top_width_m: float | None = None
+    top_depth_m: float | None = None
+    top_diameter_m: float | None = None
+    wall_thickness_m: float = 0.1143
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -200,6 +212,10 @@ class ChimneyPreview:
             "z_foot": self.z_foot,
             "z_top": self.z_top,
             "height_m": self.height_m,
+            "top_width_m": self.top_width_m,
+            "top_depth_m": self.top_depth_m,
+            "top_diameter_m": self.top_diameter_m,
+            "wall_thickness_m": self.wall_thickness_m,
         }
 
 
@@ -230,6 +246,7 @@ class OpeningPreview:
     width_m: float | None
     height_m: float | None
     diameter_m: float | None
+    wall_thickness_m: float = 0.2286
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -244,6 +261,7 @@ class OpeningPreview:
             "width_m": self.width_m,
             "height_m": self.height_m,
             "diameter_m": self.diameter_m,
+            "wall_thickness_m": self.wall_thickness_m,
         }
 
 
@@ -322,6 +340,7 @@ class GeometryPreview:
     openings: tuple[OpeningPreview, ...] = ()
     flues: tuple[FluePreview, ...] = ()
     settings: tuple[SettingPreview, ...] = ()
+    front_section_bounds: dict[str, float] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the 2D geometry preview to a JSON-compatible dictionary."""
@@ -332,6 +351,9 @@ class GeometryPreview:
             "plan_bounds": dict(self.plan_bounds) if self.plan_bounds is not None else None,
             "section_bounds": (
                 dict(self.section_bounds) if self.section_bounds is not None else None
+            ),
+            "front_section_bounds": (
+                dict(self.front_section_bounds) if self.front_section_bounds is not None else None
             ),
             "chambers": [ch.to_dict() for ch in self.chambers],
             "roofs": [rf.to_dict() for rf in self.roofs],
@@ -344,6 +366,58 @@ class GeometryPreview:
             "flues": [fl.to_dict() for fl in self.flues],
             "settings": [st.to_dict() for st in self.settings],
         }
+
+
+def offset_polygon_miter(
+    poly: tuple[tuple[float, float], ...], offset: float
+) -> tuple[tuple[float, float], ...]:
+    """Offset a 2D closed polygon outward by perpendicular wall thickness using miter joins."""
+    if offset <= 0.0 or len(poly) < 3:
+        return poly
+    pts = list(poly)
+    if len(pts) >= 2 and math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) < 1e-9:
+        pts = pts[:-1]
+    if len(pts) < 3:
+        return poly
+    n = len(pts)
+    area2 = 0.0
+    for i in range(n):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % n]
+        area2 += x0 * y1 - x1 * y0
+    sign = 1.0 if area2 >= 0.0 else -1.0
+    normals: list[tuple[float, float]] = []
+    for i in range(n):
+        x0, y0 = pts[i]
+        x1, y1 = pts[(i + 1) % n]
+        dx, dy = x1 - x0, y1 - y0
+        elen = math.hypot(dx, dy)
+        if elen < 1e-9:
+            normals.append((0.0, 0.0))
+        else:
+            normals.append((sign * dy / elen, -sign * dx / elen))
+    out: list[tuple[float, float]] = []
+    for i in range(n):
+        np_ = normals[(i - 1) % n]
+        nn_ = normals[i]
+        if math.hypot(np_[0], np_[1]) < 1e-9:
+            out.append((pts[i][0] + nn_[0] * offset, pts[i][1] + nn_[1] * offset))
+            continue
+        if math.hypot(nn_[0], nn_[1]) < 1e-9:
+            out.append((pts[i][0] + np_[0] * offset, pts[i][1] + np_[1] * offset))
+            continue
+        bx, by = np_[0] + nn_[0], np_[1] + nn_[1]
+        blen = math.hypot(bx, by)
+        if blen < 1e-6:
+            out.append((pts[i][0] + nn_[0] * offset, pts[i][1] + nn_[1] * offset))
+            continue
+        ux, uy = bx / blen, by / blen
+        denom = ux * nn_[0] + uy * nn_[1]
+        miter_len = offset / denom if abs(denom) > 1e-6 else offset
+        miter_len = min(miter_len, 2.2 * offset)
+        out.append((pts[i][0] + ux * miter_len, pts[i][1] + uy * miter_len))
+    out.append(out[0])
+    return tuple(out)
 
 
 def _band_point(band: Band | None) -> float | None:
@@ -443,7 +517,8 @@ def _sample_regular_polygon(
 def _sample_outline_segments(
     segments: tuple[OutlineSegmentSpec, ...],
 ) -> tuple[tuple[float, float], ...]:
-    pts: list[tuple[float, float]] = []
+    raw_items: list[tuple[OutlineSegmentSpec, float, float, float, float]] = []
+    area2 = 0.0
     for seg in segments:
         x0 = _band_point(seg.x_from)
         y0 = _band_point(seg.y_from)
@@ -451,6 +526,12 @@ def _sample_outline_segments(
         y1 = _band_point(seg.y_to)
         if x0 is None or y0 is None or x1 is None or y1 is None:
             return ()
+        area2 += x0 * y1 - x1 * y0
+        raw_items.append((seg, x0, y0, x1, y1))
+    if area2 < -1e-9:
+        raw_items = [(seg, x1, y1, x0, y0) for seg, x0, y0, x1, y1 in reversed(raw_items)]
+    pts: list[tuple[float, float]] = []
+    for seg, x0, y0, x1, y1 in raw_items:
         if seg.shape == "arc":
             rad = _band_positive(seg.radius)
             chord = math.hypot(x1 - x0, y1 - y0)
@@ -916,6 +997,21 @@ def _station_crown_curve(
     return intr, extr
 
 
+def _sample_arch_pair(
+    p_min: float,
+    p_max: float,
+    z_spring: float,
+    rise: float,
+    thickness: float,
+    profile: str | None,
+) -> tuple[tuple[tuple[float, float], ...], tuple[tuple[float, float], ...]]:
+    if profile == "catenary":
+        return _sample_catenary_arch(p_min, p_max, z_spring, rise, thickness)
+    if profile == "pointed":
+        return _sample_pointed_arch(p_min, p_max, z_spring, rise, thickness)
+    return _sample_circular_arch(p_min, p_max, z_spring, rise, thickness, profile=profile)
+
+
 def _extract_roofs(
     spec: KilnSpec,
     chambers: tuple[PlanChamberPreview, ...],
@@ -932,8 +1028,10 @@ def _extract_roofs(
 
         rx_min = min(c.x_min for c in covered) if covered else None
         rx_max = max(c.x_max for c in covered) if covered else None
+        ry_min = min(c.y_min for c in covered) if covered else None
+        ry_max = max(c.y_max for c in covered) if covered else None
         x_span = (rx_max - rx_min) if (rx_min is not None and rx_max is not None) else None
-        y_span = max((c.y_max - c.y_min) for c in covered) if covered else None
+        y_span = (ry_max - ry_min) if (ry_min is not None and ry_max is not None) else None
 
         span_m: float | None = None
         if rf.form == "vault":
@@ -945,6 +1043,8 @@ def _extract_roofs(
 
         intrados: tuple[tuple[float, float], ...] = ()
         extrados: tuple[tuple[float, float], ...] = ()
+        trans_intrados: tuple[tuple[float, float], ...] = ()
+        trans_extrados: tuple[tuple[float, float], ...] = ()
 
         if rf.form in ("flat", "floor-above"):
             rise = 0.0 if rise is None else rise
@@ -953,6 +1053,9 @@ def _extract_roofs(
             if rx_min is not None and rx_max is not None and z_spring is not None:
                 intrados = ((rx_min, z_spring), (rx_max, z_spring))
                 extrados = ((rx_min, z_spring + thickness), (rx_max, z_spring + thickness))
+            if ry_min is not None and ry_max is not None and z_spring is not None:
+                trans_intrados = ((ry_min, z_spring), (ry_max, z_spring))
+                trans_extrados = ((ry_min, z_spring + thickness), (ry_max, z_spring + thickness))
         elif rf.form == "open":
             rise = 0.0 if rise is None else rise
             if z_crown is None:
@@ -965,23 +1068,30 @@ def _extract_roofs(
             ):
                 intrados = ((rx_min, z_spring), (rx_max, z_spring))
                 extrados = ((rx_min, z_spring + thickness), (rx_max, z_spring + thickness))
+                if ry_min is not None and ry_max is not None:
+                    trans_intrados = ((ry_min, z_spring), (ry_max, z_spring))
+                    trans_extrados = (
+                        (ry_min, z_spring + thickness),
+                        (ry_max, z_spring + thickness),
+                    )
         elif rx_min is not None and rx_max is not None and z_spring is not None:
             is_arched_in_x = rf.form == "dome" or (
                 rf.form == "vault"
                 and (rf.spans == "along" or (rf.spans is None and len(covered) <= 1))
             )
             if is_arched_in_x and rise is not None and rise > 0.0:
-                if rf.profile == "catenary":
-                    intrados, extrados = _sample_catenary_arch(
-                        rx_min, rx_max, z_spring, rise, thickness
+                intrados, extrados = _sample_arch_pair(
+                    rx_min, rx_max, z_spring, rise, thickness, rf.profile
+                )
+                if rf.form == "dome" and ry_min is not None and ry_max is not None:
+                    trans_intrados, trans_extrados = _sample_arch_pair(
+                        ry_min, ry_max, z_spring, rise, thickness, rf.profile
                     )
-                elif rf.profile == "pointed":
-                    intrados, extrados = _sample_pointed_arch(
-                        rx_min, rx_max, z_spring, rise, thickness
-                    )
-                else:
-                    intrados, extrados = _sample_circular_arch(
-                        rx_min, rx_max, z_spring, rise, thickness, profile=rf.profile
+                elif ry_min is not None and ry_max is not None and z_crown is not None:
+                    trans_intrados = ((ry_min, z_crown), (ry_max, z_crown))
+                    trans_extrados = (
+                        (ry_min, z_crown + thickness),
+                        (ry_max, z_crown + thickness),
                     )
             else:
                 station_curves = (
@@ -989,9 +1099,47 @@ def _extract_roofs(
                 )
                 if station_curves is not None:
                     intrados, extrados = station_curves
+                elif len(covered) > 1 and rise is not None:
+                    cov_sorted = sorted(covered, key=lambda c: c.x_min)
+                    if any(
+                        c.z_top is not None
+                        and c2.z_top is not None
+                        and abs(c.z_top - c2.z_top) > 1e-3
+                        for c, c2 in itertools.pairwise(cov_sorted)
+                    ):
+                        pts_in: list[tuple[float, float]] = []
+                        pts_ex: list[tuple[float, float]] = []
+                        for c in cov_sorted:
+                            cz = (c.z_top if c.z_top is not None else z_spring) + rise
+                            pts_in.extend(((c.x_min, cz), (c.x_max, cz)))
+                            pts_ex.extend(((c.x_min, cz + thickness), (c.x_max, cz + thickness)))
+                        intrados = tuple(pts_in)
+                        extrados = tuple(pts_ex)
+                    elif z_crown is not None:
+                        intrados = ((rx_min, z_crown), (rx_max, z_crown))
+                        extrados = (
+                            (rx_min, z_crown + thickness),
+                            (rx_max, z_crown + thickness),
+                        )
                 elif z_crown is not None:
                     intrados = ((rx_min, z_crown), (rx_max, z_crown))
                     extrados = ((rx_min, z_crown + thickness), (rx_max, z_crown + thickness))
+                if (
+                    rf.form == "vault"
+                    and ry_min is not None
+                    and ry_max is not None
+                    and rise is not None
+                    and rise > 0.0
+                ):
+                    trans_intrados, trans_extrados = _sample_arch_pair(
+                        ry_min, ry_max, z_spring, rise, thickness, rf.profile
+                    )
+                elif ry_min is not None and ry_max is not None and z_crown is not None:
+                    trans_intrados = ((ry_min, z_crown), (ry_max, z_crown))
+                    trans_extrados = (
+                        (ry_min, z_crown + thickness),
+                        (ry_max, z_crown + thickness),
+                    )
 
         out.append(
             SectionRoofPreview(
@@ -1007,6 +1155,9 @@ def _extract_roofs(
                 intrados=intrados,
                 extrados=extrados,
                 layers=layers,
+                spans=rf.spans,
+                transverse_intrados=trans_intrados,
+                transverse_extrados=trans_extrados,
             )
         )
     return tuple(out)
@@ -1163,32 +1314,107 @@ def _extract_bag_walls(
 
 def _chimney_section_summary(
     chm: ChimneySpec,
-) -> tuple[str | None, float | None, float | None, float | None]:
+) -> tuple[
+    str | None,
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+    float | None,
+]:
     shape: str | None = None
+    secs = sorted(
+        chm.sections,
+        key=lambda s: _band_point(s.z) or 0.0,
+    )
+
+    def _sec_dims(
+        sec: ChimneySectionSpec,
+    ) -> tuple[str | None, float | None, float | None, float | None]:
+        w = _band_positive(sec.width)
+        d = _band_positive(sec.depth)
+        dia = _band_positive(sec.diameter)
+        if dia is None and w is None and d is None:
+            area = _band_positive(sec.area)
+            if area is not None and area > 0.0:
+                if sec.shape == "circle":
+                    dia = 2.0 * math.sqrt(area / math.pi)
+                else:
+                    w = d = math.sqrt(area)
+        sh = sec.shape or ("circle" if dia is not None else ("rectangle" if (w or d) else None))
+        return sh, w, d, dia
+
     width_m: float | None = None
     depth_m: float | None = None
     diameter_m: float | None = None
-    for sec in chm.sections:
-        if shape is None and sec.shape is not None:
-            shape = sec.shape
-        if width_m is None:
-            width_m = _band_positive(sec.width)
-        if depth_m is None:
-            depth_m = _band_positive(sec.depth)
-        if diameter_m is None:
-            diameter_m = _band_positive(sec.diameter)
+    top_width_m: float | None = None
+    top_depth_m: float | None = None
+    top_diameter_m: float | None = None
+    for idx_s, sec in enumerate(secs):
+        sh, w, d, dia = _sec_dims(sec)
+        if shape is None and sh is not None:
+            shape = sh
+        if width_m is None and w is not None:
+            width_m = w
+        if depth_m is None and d is not None:
+            depth_m = d
+        if diameter_m is None and dia is not None:
+            diameter_m = dia
+        if idx_s > 0:
+            if w is not None:
+                top_width_m = w
+            if d is not None:
+                top_depth_m = d
+            if dia is not None:
+                top_diameter_m = dia
     if shape is None:
         if diameter_m is not None:
             shape = "circle"
         elif width_m is not None or depth_m is not None:
             shape = "rectangle"
-    return shape, width_m, depth_m, diameter_m
+    if (
+        len(secs) <= 1
+        and chm.profile in ("tapered", "bottle", "cone")
+        and top_width_m is None
+        and top_depth_m is None
+        and top_diameter_m is None
+    ):
+        if width_m is not None:
+            top_width_m = 0.55 * width_m
+        if depth_m is not None:
+            top_depth_m = 0.55 * depth_m
+        if diameter_m is not None:
+            top_diameter_m = 0.55 * diameter_m
+    return shape, width_m, depth_m, diameter_m, top_width_m, top_depth_m, top_diameter_m
 
 
-def _extract_chimneys(spec: KilnSpec) -> tuple[ChimneyPreview, ...]:
+def _chimney_wall_thickness(chm: ChimneySpec) -> float:
+    wall_t = 0.0
+    for w in chm.walls:
+        kt = _band_positive(w.known_thickness)
+        if kt is not None:
+            wall_t = max(wall_t, kt)
+    return wall_t if wall_t > 0.0 else 0.1143
+
+
+def _extract_chimneys(
+    spec: KilnSpec,
+    chambers: tuple[PlanChamberPreview, ...] = (),
+) -> tuple[ChimneyPreview, ...]:
+    ch_map = {c.name: c for c in chambers}
     out: list[ChimneyPreview] = []
     for chm in spec.chimneys:
-        shape, width_m, depth_m, diameter_m = _chimney_section_summary(chm)
+        (
+            shape,
+            width_m,
+            depth_m,
+            diameter_m,
+            top_width_m,
+            top_depth_m,
+            top_diameter_m,
+        ) = _chimney_section_summary(chm)
+        wall_t = _chimney_wall_thickness(chm)
         z_foot = _band_point(chm.z_foot)
         z_top = _band_point(chm.z_top)
         height_m = _band_positive(chm.height)
@@ -1198,18 +1424,34 @@ def _extract_chimneys(spec: KilnSpec) -> tuple[ChimneyPreview, ...]:
             z_top = z_foot + height_m
         if z_foot is None and z_top is not None and height_m is not None:
             z_foot = z_top - height_m
+        xc = _band_point(chm.x_centre)
+        yc = _band_point(chm.y_centre)
+        host = ch_map.get(chm.rises_from or "") or ch_map.get(chm.stands_over or "")
+        if host is not None:
+            if xc is None:
+                if chm.stands in ("on-roof", "over", "inside") or chm.stands_over:
+                    xc = 0.5 * (host.x_min + host.x_max)
+                else:
+                    outer_depth = (depth_m or diameter_m or 0.3) + 2.0 * wall_t
+                    xc = host.x_max + host.wall_thickness_m + 0.5 * outer_depth
+            if yc is None:
+                yc = 0.5 * (host.y_min + host.y_max)
         out.append(
             ChimneyPreview(
                 name=chm.name,
                 shape=shape,
-                x_centre=_band_point(chm.x_centre),
-                y_centre=_band_point(chm.y_centre),
+                x_centre=xc,
+                y_centre=yc,
                 width_m=width_m,
                 depth_m=depth_m,
                 diameter_m=diameter_m,
                 z_foot=z_foot,
                 z_top=z_top,
                 height_m=height_m,
+                top_width_m=top_width_m,
+                top_depth_m=top_depth_m,
+                top_diameter_m=top_diameter_m,
+                wall_thickness_m=wall_t,
             )
         )
     return tuple(out)
@@ -1295,6 +1537,56 @@ def _compute_section_bounds(
     return {"min_x": min(xs), "max_x": max(xs), "min_z": min(zs), "max_z": max(zs)}
 
 
+def _compute_front_section_bounds(
+    chambers: tuple[PlanChamberPreview, ...],
+    roofs: tuple[SectionRoofPreview, ...],
+    fireboxes: tuple[FireboxPreview, ...],
+    chimneys: tuple[ChimneyPreview, ...],
+    openings: tuple[OpeningPreview, ...],
+) -> dict[str, float] | None:
+    ys: list[float] = []
+    zs: list[float] = []
+    for ch in chambers:
+        wt = ch.wall_thickness_m
+        ys.extend((ch.y_min - wt, ch.y_max + wt))
+        zs.append(ch.z_floor)
+        if ch.z_top is not None:
+            zs.append(ch.z_top)
+    for rf in roofs:
+        for py, pz in (*rf.transverse_intrados, *rf.transverse_extrados):
+            ys.append(py)
+            zs.append(pz)
+        if rf.z_springing is not None:
+            zs.append(rf.z_springing)
+        if rf.z_crown is not None:
+            zs.extend((rf.z_crown, rf.z_crown + rf.thickness_m))
+    for fb in fireboxes:
+        ys.extend((fb.y_min, fb.y_max))
+        if fb.z_floor is not None:
+            zs.append(fb.z_floor)
+        if fb.z_top is not None:
+            zs.append(fb.z_top)
+    for chm in chimneys:
+        if chm.y_centre is not None:
+            dy = (chm.width_m or chm.diameter_m or 0.0) + 2.0 * chm.wall_thickness_m
+            ys.extend((chm.y_centre - 0.5 * dy, chm.y_centre + 0.5 * dy))
+        if chm.z_foot is not None:
+            zs.append(chm.z_foot)
+        if chm.z_top is not None:
+            zs.append(chm.z_top)
+    for op in openings:
+        if op.y_centre is not None:
+            hw = 0.5 * (op.width_m or op.diameter_m or 0.0)
+            ys.extend((op.y_centre - hw, op.y_centre + hw))
+        if op.z_foot is not None:
+            zs.append(op.z_foot)
+        if op.z_top is not None:
+            zs.append(op.z_top)
+    if not ys or not zs:
+        return None
+    return {"min_y": min(ys), "max_y": max(ys), "min_z": min(zs), "max_z": max(zs)}
+
+
 def _build_dimensions(
     chambers: tuple[PlanChamberPreview, ...],
     roofs: tuple[SectionRoofPreview, ...],
@@ -1339,13 +1631,26 @@ def _extract_openings(
 ) -> tuple[OpeningPreview, ...]:
     ch_map = {c.name: c for c in chambers}
     fb_map = {fb.name: fb for fb in fireboxes}
+    ch_specs = {c.name: c for c in spec.chambers}
     out: list[OpeningPreview] = []
     for op in spec.openings:
         w = _band_positive(op.width)
         h = _band_positive(op.height)
         d = _band_positive(op.diameter)
-        if w is None and h is None and d is None:
-            continue
+        host_name = op.host
+        host_ch = ch_map.get(host_name) if host_name else None
+        host_fb = fb_map.get(host_name) if host_name else None
+        wall_t = (
+            host_ch.wall_thickness_m if (host_ch and host_ch.wall_thickness_m > 0.0) else 0.2286
+        )
+        if host_ch is not None and op.face and host_ch.name in ch_specs:
+            for w_lin in ch_specs[host_ch.name].walls:
+                if op.face in w_lin.faces or "all" in w_lin.faces:
+                    lt = _band_positive(w_lin.known_thickness)
+                    if lt is not None and lt > 0.0:
+                        wall_t = lt
+                        break
+
         xc = _band_point(op.x)
         yc = _band_point(op.y)
         zf = _band_point(op.z_foot)
@@ -1354,9 +1659,7 @@ def _extract_openings(
         if zf is None and zc is not None and eff_h is not None:
             zf = zc - 0.5 * eff_h
         zt = (zf + eff_h) if (zf is not None and eff_h is not None) else None
-        host_name = op.host
-        host_ch = ch_map.get(host_name) if host_name else None
-        host_fb = fb_map.get(host_name) if host_name else None
+
         if xc is None:
             if host_ch is not None:
                 if op.face == "front":
@@ -1380,6 +1683,89 @@ def _extract_openings(
         if zf is None and host_ch is not None:
             zf = host_ch.z_floor
             zt = (zf + eff_h) if eff_h is not None else None
+
+        if op.members:
+            emitted_member = False
+            for idx_m, m in enumerate(op.members):
+                mw = _band_positive(m.width) or w
+                mh = _band_positive(m.height) or h
+                md = _band_positive(m.diameter) or d
+                if mw is None and mh is None and md is None:
+                    continue
+                m_eff_h = mh if mh is not None else md
+                mxf = _band_point(m.x) if m.x is not None else xc
+                myf = _band_point(m.y) if m.y is not None else yc
+                mzf = zf
+                if m.z is not None:
+                    mz_p = _band_point(m.z)
+                    if mz_p is not None and m_eff_h is not None:
+                        mzf = mz_p - 0.5 * m_eff_h
+                mzt = (mzf + m_eff_h) if (mzf is not None and m_eff_h is not None) else zt
+                n_rep = max(1, min(int(m.n), 12))
+                for k_m in range(n_rep):
+                    mx_k, my_k = mxf, myf
+                    if n_rep > 1 and m.x is None and m.y is None and host_ch is not None:
+                        frac = (k_m + 1.0) / (n_rep + 1.0)
+                        if op.face in ("left", "right", "roof"):
+                            mx_k = host_ch.x_min + frac * (host_ch.x_max - host_ch.x_min)
+                        else:
+                            my_k = host_ch.y_min + frac * (host_ch.y_max - host_ch.y_min)
+                    op_name = (
+                        f"{op.name}-{idx_m + 1}-{k_m + 1}"
+                        if n_rep > 1 or len(op.members) > 1
+                        else op.name
+                    )
+                    out.append(
+                        OpeningPreview(
+                            name=op_name,
+                            kind=op.role or "opening",
+                            on_part=host_name,
+                            face=op.face,
+                            x_centre=mx_k,
+                            y_centre=my_k,
+                            z_foot=mzf,
+                            z_top=mzt,
+                            width_m=mw,
+                            height_m=mh,
+                            diameter_m=md,
+                            wall_thickness_m=wall_t,
+                        )
+                    )
+                    emitted_member = True
+            if emitted_member:
+                continue
+
+        if w is None and h is None and d is None:
+            continue
+
+        cnt_pt = _band_positive(op.count)
+        cnt_n = round(cnt_pt) if cnt_pt is not None else 1
+        if 2 <= cnt_n <= 24 and host_ch is not None and op.x is None and op.y is None:
+            for k_c in range(cnt_n):
+                frac = (k_c + 1.0) / (cnt_n + 1.0)
+                kx, ky = xc, yc
+                if op.face in ("left", "right", "roof"):
+                    kx = host_ch.x_min + frac * (host_ch.x_max - host_ch.x_min)
+                else:
+                    ky = host_ch.y_min + frac * (host_ch.y_max - host_ch.y_min)
+                out.append(
+                    OpeningPreview(
+                        name=f"{op.name}-{k_c + 1}",
+                        kind=op.role or "opening",
+                        on_part=host_name,
+                        face=op.face,
+                        x_centre=kx,
+                        y_centre=ky,
+                        z_foot=zf,
+                        z_top=zt,
+                        width_m=w,
+                        height_m=h,
+                        diameter_m=d,
+                        wall_thickness_m=wall_t,
+                    )
+                )
+            continue
+
         out.append(
             OpeningPreview(
                 name=op.name,
@@ -1393,6 +1779,7 @@ def _extract_openings(
                 width_m=w,
                 height_m=h,
                 diameter_m=d,
+                wall_thickness_m=wall_t,
             )
         )
     return tuple(out)
@@ -1492,13 +1879,16 @@ def geometry_preview_from_spec(spec: KilnSpec) -> GeometryPreview:
     roofs = _extract_roofs(spec, chambers)
     fireboxes = _extract_fireboxes(spec, chambers, missing_out, seen_missing)
     bag_walls = _extract_bag_walls(spec, chambers, missing_out, seen_missing)
-    chimneys = _extract_chimneys(spec)
+    chimneys = _extract_chimneys(spec, chambers)
     openings = _extract_openings(spec, chambers, fireboxes)
     flues = _extract_flues(spec, chambers)
     settings = _extract_settings(spec, chambers)
 
     plan_bounds = _compute_plan_bounds(spec, chambers, fireboxes, chimneys)
     section_bounds = _compute_section_bounds(chambers, roofs, fireboxes, bag_walls, chimneys)
+    front_section_bounds = _compute_front_section_bounds(
+        chambers, roofs, fireboxes, chimneys, openings
+    )
     dimensions = _build_dimensions(chambers, roofs, chimneys)
 
     return GeometryPreview(
@@ -1507,6 +1897,7 @@ def geometry_preview_from_spec(spec: KilnSpec) -> GeometryPreview:
         units="m",
         plan_bounds=plan_bounds,
         section_bounds=section_bounds,
+        front_section_bounds=front_section_bounds,
         chambers=chambers,
         roofs=roofs,
         fireboxes=fireboxes,

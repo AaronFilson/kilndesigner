@@ -21,7 +21,8 @@ const EMPTY_MESH: KilnMesh3D = {
 
 const VIEW_WIDTH = 640;
 const VIEW_HEIGHT = 400;
-const DEFAULT_AZIMUTH = 35;
+const DEFAULT_PREVIEW_AZIMUTH = -135;
+const DEFAULT_CAD_AZIMUTH = -50;
 const DEFAULT_ELEVATION = 25;
 const DEFAULT_ZOOM = 1;
 const LIGHT_DIRECTION = new Float32Array([0.45, 0.35, 0.82]);
@@ -208,7 +209,9 @@ export function KilnViewer3D({
   resolvedMesh?: V2ResolvedMeshResponse | null;
   compact?: boolean;
 }) {
-  const [azimuthDeg, setAzimuthDeg] = useState(DEFAULT_AZIMUTH);
+  const isResolvedCad = Boolean(resolvedMesh);
+  const defaultAzimuth = isResolvedCad ? DEFAULT_CAD_AZIMUTH : DEFAULT_PREVIEW_AZIMUTH;
+  const [azimuthDeg, setAzimuthDeg] = useState(defaultAzimuth);
   const [elevationDeg, setElevationDeg] = useState(DEFAULT_ELEVATION);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [cutawayFraction, setCutawayFraction] = useState(1);
@@ -216,6 +219,10 @@ export function KilnViewer3D({
   const [explodeLayers, setExplodeLayers] = useState(false);
   const [forceSvg, setForceSvg] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+
+  useEffect(() => {
+    setAzimuthDeg(defaultAzimuth);
+  }, [defaultAzimuth]);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragRef = useRef<{ active: boolean; x: number; y: number }>({
@@ -283,7 +290,7 @@ export function KilnViewer3D({
   };
 
   const resetCamera = () => {
-    setAzimuthDeg(DEFAULT_AZIMUTH);
+    setAzimuthDeg(defaultAzimuth);
     setElevationDeg(DEFAULT_ELEVATION);
     setZoom(DEFAULT_ZOOM);
     setCutawayFraction(1);

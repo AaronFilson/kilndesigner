@@ -63,3 +63,103 @@ def test_all_52_reference_kilns_fire_and_score_benchmarks(kiln_id: str) -> None:
     assert report.benchmarks[0]["status"] == "match"
     serialized = json.dumps(report.to_dict(), allow_nan=False)
     assert serialized
+
+
+def test_resolved_written_sizes_outlines_benchmarks_and_svg_cache(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from kilndesigner.resolved.surface import RESOLVED_TO_DESIGN2, resolved_sheet_svg
+    from kilndesigner.v2.benchmarks import evaluate_benchmarks
+    from kilndesigner.v2.report import V2HeatReport, V2Report, V2StaticsReport
+
+    assert RESOLVED_TO_DESIGN2["skutt-km-1227-3"] == "example-round-electric"
+
+    tamba = resolve_spec(REFERENCE_SPECS["tamba"]).spec
+    assert tamba.chambers[0].length is not None
+    assert tamba.chambers[0].length.point > 5.0
+
+    tobe = REFERENCE_SPECS["tobe"]
+    assert tobe.volume is not None
+    assert tobe.volume.point > 400.0
+    tobe_res = resolve_spec(tobe).spec
+    assert sum((c.width.point if c.width else 0.0) for c in tobe_res.chambers) > 15.0
+
+    conrad = resolve_spec(REFERENCE_SPECS["conrad-teardrop"]).spec
+    assert conrad.chambers[0].plan == "outline"
+    assert len(conrad.chambers[0].outline) >= 6
+
+    # Cached resolved_sheet_svg hit
+    svg1 = resolved_sheet_svg("skutt-km-1227-3")
+    svg2 = resolved_sheet_svg("skutt-km-1227-3")
+    assert svg1 == svg2
+    assert "<svg" in svg1
+
+    # Synthetic benchmark coverage for stacking_volume, cone target, firing band, cord/bundle/gal
+    fake_report = V2Report(
+        id="fake",
+        name="Fake",
+        mode="reference",
+        statics=V2StaticsReport(kind="arch", stands={"cold": True, "hot": True}),
+        heat=V2HeatReport(
+            kind="chamber",
+            numbers={"volume": 2.0, "target_temperature": 1573.15, "rated_input_kw": 25.0},
+        ),
+    )
+
+    class _FakeFiring:
+        times = (0.0, 20.0 * 3600.0)
+        fuel_kg = 2700.0
+
+    sample_facts: dict[str, list[dict[str, object]]] = {
+        "chamber": [{"what": "stacking_volume", "value": 1.2, "unit": "m**3", "status": "printed"}],
+        "heat": [
+            {"what": "power", "value": 25.0, "unit": "kW", "status": "printed"},
+            {"what": "cone", "value": "10", "status": "printed"},
+            {"what": "firing_time", "value": [24.0, 30.0], "unit": "hr", "status": "printed"},
+            {"what": "fuel_per_firing", "value": 2.0, "unit": "cord", "status": "printed"},
+        ],
+    }
+
+    def _fake_facts(
+        kid: str,
+        group: str,
+        what: str | None = None,
+        statuses: tuple[str, ...] = ("printed", "derived"),
+    ) -> list[dict[str, object]]:
+        items = sample_facts.get(group, [])
+        return [it for it in items if what is None or it.get("what") == what]
+
+    def _fake_entry(kid: str) -> dict[str, str]:
+        return {"book": "Test"}
+
+    def _fake_burners(kid: str) -> list[tuple[float, str]]:
+        return []
+
+    monkeypatch.setattr("kilndesigner.v2.benchmarks.kiln_entry", _fake_entry)
+    monkeypatch.setattr("kilndesigner.v2.benchmarks.facts_for", _fake_facts)
+    monkeypatch.setattr("kilndesigner.v2.benchmarks.printed_burner_inputs", _fake_burners)
+
+    bm1 = evaluate_benchmarks(tamba, fake_report, _FakeFiring())  # type: ignore[arg-type]
+    by_m = {b.metric: b for b in bm1}
+    assert by_m["chamber_volume_m3"].status == "match"
+    assert by_m["target_temp_c"].status == "match"
+    assert by_m["firing_hours"].status == "match"
+    assert by_m["fuel_kg"].status == "match"
+
+    sample_facts["heat"][-1] = {
+        "what": "fuel_per_firing",
+        "value": [100.0, 120.0],
+        "unit": "bundle",
+        "status": "printed",
+    }
+    bm2 = evaluate_benchmarks(tamba, fake_report, _FakeFiring())  # type: ignore[arg-type]
+    assert {b.metric: b for b in bm2}["fuel_kg"].printed_lo > 500.0
+
+    sample_facts["heat"][-1] = {
+        "what": "fuel_per_firing",
+        "value": 500.0,
+        "unit": "gallon",
+        "status": "printed",
+    }
+    bm3 = evaluate_benchmarks(tamba, fake_report, _FakeFiring())  # type: ignore[arg-type]
+    assert {b.metric: b for b in bm3}["fuel_kg"].printed_lo > 1000.0

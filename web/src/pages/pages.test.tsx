@@ -1554,6 +1554,16 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
       expect(server.sent["POST /api/v2/design"]).toEqual({ source: fastYaml, resolve: true }),
     );
 
+    // Inline Brick CAD 3D and CAD Sheet modes inside geometry panel
+    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
+    expect(await screen.findByText(/Brick CAD 3D \(olsen-fast-fire\)/)).toBeTruthy();
+    await waitFor(() =>
+      expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -50°"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "CAD Sheet" }));
+    expect(await screen.findByAltText("Architectural cut sheet for olsen-fast-fire")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "2D" }));
+
     // Open linked schema-3 Brick-by-Brick CAD tab
     fireEvent.click(screen.getByRole("button", { name: "Open CAD (olsen-fast-fire)" }));
     expect(await screen.findByText(/OpenCascade Brick-by-Brick Models/)).toBeTruthy();

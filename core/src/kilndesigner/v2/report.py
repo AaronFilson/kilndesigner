@@ -32,6 +32,7 @@ from kilndesigner.v2.heat.loss_bands import handbook_entrance_band, morris_choic
 from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
 from kilndesigner.v2.heat.zone import ZoneModel
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
+from kilndesigner.v2.reference_data import fact_span, facts_for
 from kilndesigner.v2.resolve import ResolvedChoice, resolve_spec
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField, RoofSpec
 from kilndesigner.v2.statics.from_spec import statics_from_spec
@@ -414,7 +415,6 @@ def _aggregate_single_chamber_spec(spec: KilnSpec) -> KilnSpec:
     """Collapse a multi-chamber row into one volume-conserving enclosure for DAE fallback."""
     geom = geometry_summary_from_spec(spec)
     ch0 = spec.chambers[0]
-    ch_last = spec.chambers[-1]
     rfs = spec.roofs_over(ch0.name)
     rf0 = next((r for r in rfs if r.form != "floor-above"), None) or (
         spec.roofs[0] if spec.roofs else None
@@ -472,12 +472,20 @@ def _aggregate_single_chamber_spec(spec: KilnSpec) -> KilnSpec:
             crosses=None,
         )
     )
+    fb_names = {fb.name for fb in spec.fireboxes}
+    ch_names_set = {c.name for c in spec.chambers}
     rebound_ops = tuple(
-        replace(op, host="chamber", joins=("outside", "chamber") if "outside" in op.joins else ())
+        replace(
+            op,
+            host=op.host if op.host in fb_names else "chamber",
+            joins=("outside", "chamber") if "outside" in op.joins else (),
+        )
         for op in spec.openings
-        if op.host in (ch0.name, ch_last.name) or any(f.host == op.host for f in (op,))
+        if op.host is None or op.host in fb_names or op.host in ch_names_set
     )
     rebound_fbs = tuple(replace(fb, fires=("chamber",), within=None) for fb in spec.fireboxes)
+    rebound_bws = tuple(replace(bw, in_part="chamber") for bw in spec.bag_walls)
+    rebound_fuels = tuple(replace(f, burns_in=("chamber",)) for f in spec.fuels)
     rebound_chms = tuple(replace(cm, rises_from="chamber") for cm in spec.chimneys)
     rebound_tgts = (
         tuple(replace(t, zone="chamber") for t in spec.firing.targets)
@@ -490,6 +498,9 @@ def _aggregate_single_chamber_spec(spec: KilnSpec) -> KilnSpec:
         chambers=(single_ch,),
         roofs=(single_rf,),
         walls=(),
+        flues=(),
+        bag_walls=rebound_bws,
+        fuels=rebound_fuels,
         openings=rebound_ops,
         fireboxes=rebound_fbs,
         chimneys=rebound_chms,
@@ -515,6 +526,42 @@ def _run_transient_firing(
         except NotModelledError:
             target_k = None
         sample = max(60.0, min(limit / 40.0, 600.0))
+        if resolve and isinstance(mode, fi.MaxFire) and cur_model.elements is None:
+            t_ref_s: float | None = None
+            for fact in facts_for(cur_spec.id, "heat", "firing_time", ("printed", "derived")):
+                span = fact_span(fact, "s")
+                if span is not None and span[1] > 0.0:
+                    t_ref_s = 0.5 * (span[0] + span[1])
+                    break
+            if t_ref_s is None:
+                t_ref_s = firing_time_from_spec(cur_spec)
+            vol = max(float(base_heat.numbers.get("volume", 1.0)), 0.25)
+            if (t_ref_s is not None and t_ref_s >= 6.0 * 3600.0) or vol >= 4.0:
+                t_goal = max(float(t_ref_s or 18.0 * 3600.0), 6.0 * 3600.0)
+                eff_limit = max(limit, 1.5 * t_goal)
+                eff_sample = max(60.0, min(eff_limit / 40.0, 600.0))
+                net_h = max(float(cur_model.products.net_heat), 5.0e6)
+                q_pace_w = max(
+                    25.0e3 * (vol**0.65),
+                    min(
+                        260.0e3 * (vol**0.85),
+                        (1.35e9 * (vol**0.72)) / max(t_goal * 0.45, 3600.0),
+                    ),
+                )
+                for factor in (1.0, 1.6):
+                    try:
+                        paced = fi.fire(
+                            cur_model,
+                            fi.FixedInput((q_pace_w * factor) / net_h, air="stoker"),
+                            eff_limit,
+                            targets=(target_k,) if target_k is not None else (),
+                            stop_at=target_k,
+                            sample=eff_sample,
+                        )
+                        if target_k is None or float(paced.t_setting.max()) >= target_k - 5.0:
+                            return paced
+                    except fi.FiringError:
+                        continue
         try:
             return fi.fire(
                 cur_model,
@@ -562,6 +609,14 @@ def _run_transient_firing(
     if len(spec.chambers) == 1:
         load = load_from_spec(spec, end="nominal")
         model = _ensure_model_path(spec, heat_model_from_spec(spec, load, wood=wood, n_rays=n_rays))
+        firing = _fire_once(active_spec, model)
+    elif len(spec.chambers) > 6 and resolve:
+        active_spec = _aggregate_single_chamber_spec(spec)
+        load = load_from_spec(active_spec, end="nominal")
+        model = _ensure_model_path(
+            active_spec,
+            heat_model_from_spec(active_spec, load, wood=wood, n_rays=n_rays),
+        )
         firing = _fire_once(active_spec, model)
     else:
         try:
