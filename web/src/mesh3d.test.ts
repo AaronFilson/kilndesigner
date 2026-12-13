@@ -819,4 +819,161 @@ describe("orbitCameraMatrix and projectMeshToSvgFaces", () => {
     expect(pMesh.faces.some((f) => f.layer === "roof:flat")).toBe(true);
     expect(pMesh.faces.some((f) => f.layer === "roof:dome")).toBe(true);
   });
+
+  it("meshes asymmetric per-face chamber walls, standalone walls, substructures, hollow fireboxes, and chimney caps", () => {
+    const richPreview: V2GeometryPreview = {
+      id: "rich-3d",
+      name: "Climbing Kiln 3D",
+      units: "m",
+      chambers: [
+        {
+          name: "c1",
+          plan: "rectangle",
+          x_min: 0.4,
+          x_max: 1.4,
+          y_min: -0.5,
+          y_max: 0.5,
+          z_floor: 0.2,
+          z_top: 0.9,
+          width_m: 1.0,
+          length_m: 1.0,
+          diameter_m: null,
+          sides: null,
+          polygon: [
+            [0.4, -0.5],
+            [1.4, -0.5],
+            [1.4, 0.5],
+            [0.4, 0.5],
+          ],
+          wall_layers: [{ material: "firebrick", role: "wall", thickness_m: 0.114 }],
+          wall_front_m: 0.228,
+          wall_back_m: 0.0,
+          wall_left_m: 0.228,
+          wall_right_m: 0.228,
+          floor_thickness_m: 0.114,
+          spandrel_top_z: 1.15,
+        },
+      ],
+      walls: [
+        {
+          name: "partition",
+          x_min: 1.4,
+          x_max: 1.63,
+          y_min: -0.73,
+          y_max: 0.73,
+          z_foot: 0.2,
+          z_top: 1.2,
+          layers: [{ material: "ifb-k23", role: "wall", thickness_m: 0.23 }],
+        },
+      ],
+      substructures: [
+        {
+          name: "hillside",
+          kind: "hillside",
+          x_min: -0.4,
+          x_max: 2.2,
+          y_min: -0.8,
+          y_max: 0.8,
+          z_min: -0.3,
+          z_max: 0.3,
+          polygon_xz: [
+            [-0.4, 0.0],
+            [1.4, 0.2],
+            [2.2, 0.3],
+            [-0.4, -0.3],
+          ],
+        },
+        {
+          name: "car-deck",
+          kind: "car-deck",
+          x_min: 0.3,
+          x_max: 1.5,
+          y_min: -0.6,
+          y_max: 0.6,
+          z_min: 0.05,
+          z_max: 0.2,
+        },
+        {
+          name: "car-frame",
+          kind: "car-frame",
+          x_min: 0.3,
+          x_max: 1.5,
+          y_min: -0.6,
+          y_max: 0.6,
+          z_min: -0.1,
+          z_max: 0.05,
+        },
+        {
+          name: "pier",
+          kind: "pier",
+          x_min: 1.6,
+          x_max: 1.9,
+          y_min: -0.2,
+          y_max: 0.2,
+          z_min: 0.0,
+          z_max: 0.2,
+        },
+      ],
+      roofs: [],
+      fireboxes: [
+        {
+          name: "fb-arch",
+          role: "main",
+          x_min: -0.3,
+          x_max: 0.3,
+          y_min: -0.4,
+          y_max: 0.4,
+          z_floor: 0.0,
+          z_top: 0.6,
+          lies: "outside",
+          wall_thickness_m: 0.15,
+          wall_z_top: 0.45,
+          grate_z: 0.2,
+          polygon: [
+            [0.3, -0.4],
+            [-0.1, -0.4],
+            [-0.3, 0.0],
+            [-0.1, 0.4],
+            [0.3, 0.4],
+          ],
+          roof_intrados: [
+            [-0.3, 0.45],
+            [0.0, 0.6],
+            [0.3, 0.45],
+          ],
+          roof_extrados: [
+            [-0.3, 0.6],
+            [0.0, 0.75],
+            [0.3, 0.6],
+          ],
+        },
+      ],
+      bag_walls: [],
+      chimneys: [
+        {
+          name: "stack",
+          shape: "rectangle",
+          x_centre: 1.9,
+          y_centre: 0.0,
+          width_m: 0.4,
+          depth_m: 0.4,
+          diameter_m: null,
+          z_foot: 0.2,
+          z_top: 2.2,
+          height_m: 2.0,
+          has_cap: true,
+        },
+      ],
+      dimensions: [],
+      missing: [],
+    };
+    const mesh = buildKilnMesh(richPreview);
+    expect(mesh.faces.some((f) => f.layer === "earth")).toBe(true);
+    expect(mesh.faces.some((f) => f.layer === "sub:car-deck")).toBe(true);
+    expect(mesh.faces.some((f) => f.layer === "sub:car-frame")).toBe(true);
+    expect(mesh.faces.some((f) => f.layer === "firebox:main:roof")).toBe(true);
+    expect(mesh.faces.some((f) => f.layer === "firebox:main:grate")).toBe(true);
+    expect(mesh.faces.some((f) => f.layer === "chimney:cap")).toBe(true);
+    expect(mesh.faces.some((f) => f.part === "partition")).toBe(true);
+  });
 });

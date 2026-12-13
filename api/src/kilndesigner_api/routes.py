@@ -831,12 +831,20 @@ def _validate_v2_design(body: schemas.DesignInput) -> tuple[Design2, KilnSpec]:
     return design, spec
 
 
-def read_v2_design(body: schemas.V2DesignInput, *, apply_resolve: bool = True) -> KilnSpec:
-    """Validate an ADR 0018 (design2) design from YAML or JSON and resolve its ``KilnSpec``."""
+def read_v2_design_with_choices(
+    body: schemas.V2DesignInput, *, apply_resolve: bool = True
+) -> tuple[KilnSpec, tuple[Any, ...]]:
+    """Validate an ADR 0018 design and return ``(spec, resolved_choices)``."""
     spec = _validate_v2_design(body)[1]
     if apply_resolve and body.resolve:
-        return resolve_spec(spec).spec
-    return spec
+        res = resolve_spec(spec)
+        return res.spec, res.choices
+    return spec, ()
+
+
+def read_v2_design(body: schemas.V2DesignInput, *, apply_resolve: bool = True) -> KilnSpec:
+    """Validate an ADR 0018 (design2) design from YAML or JSON and resolve its ``KilnSpec``."""
+    return read_v2_design_with_choices(body, apply_resolve=apply_resolve)[0]
 
 
 def read_design(body: schemas.DesignInput) -> tuple[int, str, dict[str, Any], str, str]:
@@ -923,8 +931,8 @@ async def geometry_v2(body: schemas.V2DesignInput) -> schemas.V2GeometryPreview:
     """Validate an ADR 0018 (design2) design and extract its 2D plan and section geometry."""
 
     def _run() -> schemas.V2GeometryPreview:
-        spec = read_v2_design(body)
-        preview = geometry_preview_from_spec(spec)
+        spec, choices = read_v2_design_with_choices(body)
+        preview = geometry_preview_from_spec(spec, choices=choices)
         return schemas.V2GeometryPreview.model_validate(preview.to_dict())
 
     return await anyio.to_thread.run_sync(_run)
@@ -1003,8 +1011,8 @@ async def plan_svg_v2(body: schemas.V2DesignInput) -> Response:
     """Render a self-contained dimensioned SVG blueprint sheet from KilnSpec."""
 
     def _run() -> str:
-        spec = read_v2_design(body)
-        return build_plan_svg(spec)
+        spec, choices = read_v2_design_with_choices(body)
+        return build_plan_svg(spec, choices=choices)
 
     svg = await anyio.to_thread.run_sync(_run)
     return Response(content=svg, media_type="image/svg+xml")
@@ -1015,10 +1023,10 @@ async def plan_html_v2(body: schemas.V2DesignInput) -> HTMLResponse:
     """Render a standalone printable HTML engineering build packet from KilnSpec."""
 
     def _run() -> str:
-        spec = read_v2_design(body)
+        spec, choices = read_v2_design_with_choices(body)
         report = design_spec(spec)
         hardware = hardware_from_spec(spec, report=report)
-        return build_plan_html(spec, report=report, hardware=hardware)
+        return build_plan_html(spec, report=report, hardware=hardware, choices=choices)
 
     return HTMLResponse(content=await anyio.to_thread.run_sync(_run))
 
@@ -1049,8 +1057,8 @@ async def plan_dxf_v2(body: schemas.V2DxfRequest) -> Response:
     """Render a pure-Python AutoCAD R12 ASCII DXF blueprint from KilnSpec."""
 
     def _run() -> tuple[str, str]:
-        spec = read_v2_design(body)
-        return spec.id, build_plan_dxf(spec, units=body.units)
+        spec, choices = read_v2_design_with_choices(body)
+        return spec.id, build_plan_dxf(spec, units=body.units, choices=choices)
 
     spec_id, dxf = await anyio.to_thread.run_sync(_run)
     return Response(

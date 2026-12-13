@@ -1043,9 +1043,209 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
     fireEvent.click(screen.getByRole("button", { name: "Front (y-z)" }));
     expect(screen.getByRole("img", { name: "Front cross-section view (y-z)" })).toBeTruthy();
 
+    fireEvent.click(screen.getByRole("button", { name: "3-View Sheet" }));
+    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Cross-section view (x-z)" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Front cross-section view (y-z)" })).toBeTruthy();
+
     fireEvent.click(screen.getByRole("button", { name: "Both" }));
     expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
     expect(document.querySelectorAll(".drawing-2d svg")).toHaveLength(2);
+
+    // Rich architectural layers: asymmetric walls, standalone walls, hillside + car substructures,
+    // polygonal hollow firebox with arch & grate, capped multi-flue chimney, in_section=false
+    // opening, chosen witness dimensions, and provenance note.
+    const archPreview: V2GeometryPreview = {
+      id: "arch-2d",
+      name: "Architectural Climbing Kiln",
+      units: "m",
+      chambers: [
+        {
+          name: "c1",
+          plan: "rectangle",
+          x_min: 0.5,
+          x_max: 1.5,
+          y_min: -0.5,
+          y_max: 0.5,
+          z_floor: 0.2,
+          z_top: 1.0,
+          width_m: 1.0,
+          length_m: 1.0,
+          diameter_m: null,
+          sides: null,
+          polygon: [
+            [0.5, -0.5],
+            [1.5, -0.5],
+            [1.5, 0.5],
+            [0.5, 0.5],
+          ],
+          wall_layers: [{ material: "firebrick", role: "hot_face", thickness_m: 0.114 }],
+          wall_front_m: 0.228,
+          wall_back_m: 0.0,
+          wall_left_m: 0.228,
+          wall_right_m: 0.228,
+          spandrel_top_z: 1.2,
+        },
+      ],
+      walls: [
+        {
+          name: "w-back",
+          x_min: 1.5,
+          x_max: 1.73,
+          y_min: -0.73,
+          y_max: 0.73,
+          z_foot: 0.2,
+          z_top: 1.25,
+          runs: "across",
+          between: ["c1", "outside"],
+          layers: [{ material: "ifb-k23", role: "wall", thickness_m: 0.23 }],
+          chosen: true,
+        },
+      ],
+      substructures: [
+        {
+          name: "hillside",
+          kind: "hillside",
+          x_min: -0.5,
+          x_max: 2.5,
+          y_min: -0.8,
+          y_max: 0.8,
+          z_min: -0.3,
+          z_max: 0.3,
+          polygon_xz: [
+            [-0.5, 0.0],
+            [1.5, 0.2],
+            [2.5, 0.3],
+            [2.5, -0.3],
+            [-0.5, -0.3],
+          ],
+          material: "earth",
+        },
+        {
+          name: "car-deck",
+          kind: "car-deck",
+          x_min: 0.4,
+          x_max: 1.6,
+          y_min: -0.6,
+          y_max: 0.6,
+          z_min: 0.05,
+          z_max: 0.2,
+          material: "ifb",
+        },
+        {
+          name: "car-frame",
+          kind: "car-frame",
+          x_min: 0.4,
+          x_max: 1.6,
+          y_min: -0.6,
+          y_max: 0.6,
+          z_min: -0.1,
+          z_max: 0.05,
+          material: "steel",
+        },
+      ],
+      ground_profile: [
+        [-0.5, 0.0],
+        [1.5, 0.2],
+        [2.5, 0.3],
+      ],
+      roofs: [],
+      fireboxes: [
+        {
+          name: "fb-semi",
+          role: "main",
+          x_min: -0.3,
+          x_max: 0.4,
+          y_min: -0.4,
+          y_max: 0.4,
+          z_floor: 0.0,
+          z_top: 0.65,
+          lies: "outside",
+          wall_thickness_m: 0.15,
+          wall_z_top: 0.5,
+          grate_z: 0.2,
+          polygon: [
+            [0.4, -0.4],
+            [-0.1, -0.4],
+            [-0.3, 0.0],
+            [-0.1, 0.4],
+            [0.4, 0.4],
+          ],
+          roof_intrados: [
+            [-0.3, 0.45],
+            [0.05, 0.65],
+            [0.4, 0.45],
+          ],
+          roof_extrados: [
+            [-0.3, 0.6],
+            [0.05, 0.8],
+            [0.4, 0.6],
+          ],
+        },
+      ],
+      bag_walls: [],
+      chimneys: [
+        {
+          name: "ch-wide",
+          shape: "rectangle",
+          x_centre: 2.0,
+          y_centre: 0.0,
+          width_m: 1.0,
+          depth_m: 0.25,
+          diameter_m: null,
+          z_foot: 0.2,
+          z_top: 2.2,
+          height_m: 2.0,
+          wall_thickness_m: 0.12,
+          flue_count: 3,
+          has_cap: true,
+        },
+      ],
+      openings: [
+        {
+          name: "side-port",
+          kind: "stoke-hole",
+          on_part: "c1",
+          face: "left",
+          x_centre: 1.0,
+          y_centre: 0.5,
+          z_foot: 0.3,
+          z_top: 0.5,
+          width_m: 0.15,
+          height_m: 0.2,
+          diameter_m: null,
+          wall_thickness_m: 0.228,
+          in_section: false,
+        },
+      ],
+      settings: [
+        {
+          chamber: "c1",
+          x_min: 0.6,
+          x_max: 1.4,
+          y_min: -0.4,
+          y_max: 0.4,
+          z_foot: 0.26,
+          z_top: 0.9,
+          shelf_layers: 3,
+        },
+      ],
+      dimensions: [
+        { label: "c1 length", value_m: 1.0, view: "plan", x0: 0.5, x1: 1.5, y0: -0.8, y1: -0.8, axis: "h", chosen: true },
+        { label: "c1 width", value_m: 1.0, view: "plan", x0: 0.1, x1: 0.1, y0: -0.5, y1: 0.5, axis: "v", chosen: false },
+        { label: "c1 height", value_m: 0.8, view: "section", x0: 0.1, x1: 0.1, y0: 0.2, y1: 1.0, axis: "v", chosen: true },
+      ],
+      missing: [],
+      chosen_summary: ["walls.w-back: standard 9 in partition wall"],
+    };
+    rerender(
+      <UnitsProvider>
+        <KilnDrawing2D preview={archPreview} />
+      </UnitsProvider>,
+    );
+    expect(screen.getByText(/1 unprinted dimension/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "3-View Sheet" }));
+    expect(document.querySelectorAll(".drawing-2d svg")).toHaveLength(3);
   });
 
   it("renders LibraryDrawer tabs, filtering, insert callbacks, and QuickEditBar", () => {

@@ -671,12 +671,22 @@ def _complete_chambers_and_roofs(
             )
         )
 
+    stacked_pairs = {
+        pair
+        for rf in spec.roofs
+        if rf.form == "floor-above" and rf.floor_of and rf.over
+        for pair in ((rf.over[0], rf.floor_of), (rf.floor_of, rf.over[0]))
+    }
+
     # Also inspect stations/floor_stretches
     resolved_chambers: list[ChamberSpec] = []
     cur_x = 0.0
     cur_z = 0.0
     x_first: float | None = None
     z_first: float = 0.0
+    prev_ch: ChamberSpec | None = None
+    prev_end_x: float | None = None
+    prev_yc: float = 0.0
     for idx, ch in enumerate(kept_chambers):
         plan = ch.plan
         length_b = _collapse_open_band(ch.length, f"chambers.{ch.name}.length", "m", choices)
@@ -847,15 +857,38 @@ def _complete_chambers_and_roofs(
         ) or 0.9
 
         x_from_b = _collapse_open_band(ch.x_from, f"chambers.{ch.name}.x_from", "m", choices)
+        cur_yc = _finite_band(ch.y_centre) or 0.0
+        same_axis = abs(cur_yc - prev_yc) < 0.25 * max(eff_wid, 0.3)
+        is_sequential = (
+            prev_ch is not None
+            and not ch.within
+            and not prev_ch.within
+            and (prev_ch.name, ch.name) not in stacked_pairs
+            and same_axis
+        )
         if x_from_b is None:
-            x_from_b = _pt(cur_x)
+            seq_x = max(cur_x, prev_end_x) if (is_sequential and prev_end_x is not None) else cur_x
+            x_from_b = _pt(seq_x)
             if n_ch > 1 or ch.x_from is None:
                 choices.append(
                     ResolvedChoice(
                         path=f"chambers.{ch.name}.x_from",
-                        value=round(cur_x, 4),
+                        value=round(seq_x, 4),
                         unit="m",
                         basis="Assigned sequential x origin for chamber placement",
+                        source="Axial layout continuity",
+                    )
+                )
+        elif is_sequential and prev_end_x is not None:
+            raw_x0 = _finite_band(x_from_b)
+            if raw_x0 is not None and raw_x0 < prev_end_x - 1e-4:
+                x_from_b = _pt(prev_end_x)
+                choices.append(
+                    ResolvedChoice(
+                        path=f"chambers.{ch.name}.x_from",
+                        value=round(prev_end_x, 4),
+                        unit="m",
+                        basis="Adjusted chamber x origin to avoid overlapping preceding chamber",
                         source="Axial layout continuity",
                     )
                 )
@@ -1000,7 +1033,7 @@ def _complete_chambers_and_roofs(
                 r_known = _finite_band(ch_roofs[0].rise) or 0.0
                 wall_h = max(0.25, h_est - r_known) if h_est > r_known + 0.2 else h_est
             elif ch_roofs and zc_known is not None:
-                rise_res = min(0.32 * span_for_arch, 0.45 * h_est)
+                rise_res = max(0.18, min(0.42 * span_for_arch, 0.42 * h_est))
                 wall_h = max(0.20, h_est - rise_res)
             else:
                 wall_h = h_est
@@ -1046,17 +1079,14 @@ def _complete_chambers_and_roofs(
                     lt_v = _finite_band(shared_w.lining.known_thickness)
                     if lt_v is not None and lt_v >= 0.0:
                         step_wall_t = lt_v
-        cur_x = x0 + eff_len + step_wall_t
+        cur_x = max(cur_x, x0 + eff_len + step_wall_t)
+        prev_ch = ch
+        prev_end_x = x0 + eff_len + step_wall_t
+        prev_yc = cur_yc
         cur_z = z_first + max(0.0, (cur_x - (x_first or 0.0)) * climb_val)
 
     # 2. Ensure shared WallSpec between adjacent chambers in a multi-chamber row
     ch_names = [c.name for c in resolved_chambers]
-    stacked_pairs = {
-        pair
-        for rf in spec.roofs
-        if rf.form == "floor-above" and rf.floor_of and rf.over
-        for pair in ((rf.over[0], rf.floor_of), (rf.floor_of, rf.over[0]))
-    }
     new_walls: list[WallSpec] = []
     for w in spec.walls:
         lin = _resolve_lining(w.lining, f"walls.{w.name}.lining", default_mat, 9.0 * IN, choices)
@@ -1449,7 +1479,10 @@ def _complete_chambers_and_roofs(
                 if host_ch is not None
                 else None
             )
-            fb_wid = _pt(min(hw, 0.9) if hw is not None else 0.6)
+            if fb.plan == "semicircular-front" or (fb.lies == "outside" and fb.axis == "along"):
+                fb_wid = _pt(hw if hw is not None else 0.9)
+            else:
+                fb_wid = _pt(min(hw, 0.9) if hw is not None else 0.6)
         if fb_yc is None:
             fb_yc = (host_ch.y_centre if host_ch is not None else None) or _pt(0.0)
         if fb_zf is None:
@@ -1645,15 +1678,36 @@ def _complete_heat_and_draft(
         settings=(),
         fuel_uses=(),
     )
-    new_targets = [
-        replace(
-            t,
-            temperature=_collapse_open_band(
-                t.temperature, f"firing.targets.{t.name}.temperature", "K", choices
-            ),
+    new_targets = []
+    for t in firing.targets:
+        t_temp = _collapse_open_band(
+            t.temperature, f"firing.targets.{t.name}.temperature", "K", choices
         )
-        for t in firing.targets
-    ]
+        t_cone = t.cone
+        if t_cone is not None:
+            try:
+                cone_temperature(str(t_cone))
+            except ValueError:
+                stripped = str(t_cone).strip().rstrip("+-")
+                try:
+                    cone_temperature(stripped)
+                except ValueError:
+                    stripped = ""
+                if stripped:
+                    t_cone = stripped
+                    choices.append(
+                        ResolvedChoice(
+                            path=f"firing.targets.{t.name}.cone",
+                            value=stripped,
+                            unit="cone",
+                            basis=(
+                                f"Normalized open-ended cone token {t.cone!r} "
+                                f"to Orton cone {stripped!r}"
+                            ),
+                            source="Orton cone table lower-bound normalization",
+                        )
+                    )
+        new_targets.append(replace(t, cone=t_cone, temperature=t_temp))
     has_end_target = any(
         t.is_end and (t.temperature is not None or t.cone is not None) for t in new_targets
     )
@@ -2197,6 +2251,15 @@ def _complete_heat_and_draft(
         # Ensure every fuel opening on inlets/exits has finite size and valid host
         ch_names_set = {c.name for c in spec.chambers}
         fb_names_set = {fb.name for fb in fireboxes}
+        valid_hosts = (
+            ch_names_set
+            | fb_names_set
+            | {w.name for w in spec.walls}
+            | {r.name for r in spec.roofs}
+            | {cm.name for cm in chimneys}
+            | {bw.name for bw in spec.bag_walls}
+            | {op_item.name for op_item in openings}
+        )
         fb_host_map = {
             fb.name: (
                 fb.within
@@ -2205,6 +2268,17 @@ def _complete_heat_and_draft(
             )
             for fb in fireboxes
         }
+        roof_host_map = {
+            r.name: (ch_last.name if ch_last.name in r.over else r.over[0])
+            for r in spec.roofs
+            if r.over
+        }
+        wall_host_map = {
+            w.name: next((b for b in reversed(w.between) if b in ch_names_set), ch0.name)
+            for w in spec.walls
+            if any(b in ch_names_set for b in w.between)
+        }
+        cm_host_map = {cm.name: cm.rises_from or cm.stands_over or ch_last.name for cm in chimneys}
         fixed_ops: list[OpeningSpec] = []
         has_sized_inlet_ch0 = False
         has_sized_exit_last = False
@@ -2215,7 +2289,7 @@ def _complete_heat_and_draft(
             )
             is_exit = role in _EXIT_ROLES or bool(set(op.also) & _EXIT_ROLES)
             op_host = op.host
-            if op_host is not None and op_host not in ch_names_set and op_host not in fb_names_set:
+            if op_host is not None and op_host not in valid_hosts:
                 op_host = ch0.name
             ow = _collapse_open_band(op.width, f"openings.{op.name}.width", "m", choices)
             oh = _collapse_open_band(op.height, f"openings.{op.name}.height", "m", choices)
@@ -2229,6 +2303,32 @@ def _complete_heat_and_draft(
             ox = _collapse_open_band(op.x, f"openings.{op.name}.x", "m", choices)
             oy = _collapse_open_band(op.y, f"openings.{op.name}.y", "m", choices)
             oz = _collapse_open_band(op.z, f"openings.{op.name}.z", "m", choices)
+
+            if role == "door" and ow is not None and oh is None and odia is None:
+                w_door = _finite_band(ow) or 0.5
+                host_d = next((c for c in spec.chambers if c.name == op_host), ch0)
+                zf_d = _finite_band(host_d.z_floor) or 0.0
+                rfs_d = [r for r in spec.roofs if host_d.name in r.over]
+                zc_d = (
+                    _finite_band(rfs_d[0].z_crown)
+                    if rfs_d and rfs_d[0].z_crown is not None
+                    else (_finite_band(host_d.z_top) or (zf_d + 1.5))
+                )
+                h_cap = max(0.55, ((zc_d or (zf_d + 1.5)) - zf_d) * 0.82)
+                h_door = min(max(2.1 * w_door, 0.75), h_cap)
+                oh = _pt(h_door)
+                choices.append(
+                    ResolvedChoice(
+                        path=f"openings.{op.name}.height",
+                        value=round(h_door, 4),
+                        unit="m",
+                        basis=(
+                            "Proportioned unprinted doorway height from "
+                            "doorway width and arch crown"
+                        ),
+                        source="Kiln doorway proportion (width x ~2.1)",
+                    )
+                )
 
             if (
                 (is_inlet or is_exit)
@@ -2266,6 +2366,15 @@ def _complete_heat_and_draft(
                     break
                 if cand in fb_host_map:
                     resolved_tgt = fb_host_map[cand]
+                    break
+                if cand in roof_host_map:
+                    resolved_tgt = roof_host_map[cand]
+                    break
+                if cand in wall_host_map:
+                    resolved_tgt = wall_host_map[cand]
+                    break
+                if cand in cm_host_map:
+                    resolved_tgt = cm_host_map[cand]
                     break
             has_cnt = (_finite_band(ocnt) or 0.0) >= 1.0 or bool(op.members)
             has_dim = (
@@ -2680,8 +2789,30 @@ def thermal_equivalent_spec(spec: KilnSpec) -> tuple[KilnSpec, tuple[ResolvedCho
             else:
                 new_chambers.append(ch)
 
-    # Also drop out-of-range bag_walls/openings that fail strict patch bounds on box faces
-    # while keeping openings for draft path intact
+    # Also map auxiliary/nested opening hosts onto primary chamber for 1D thermal/draft path
+    ch_names_th = {c.name for c in new_chambers}
+    fb_names_th = {fb.name for fb in spec.fireboxes}
+    ch0_th = new_chambers[0].name if new_chambers else "chamber"
+    th_openings: list[OpeningSpec] = []
+    for op in spec.openings:
+        if op.host is not None and op.host not in ch_names_th and op.host not in fb_names_th:
+            changed = True
+            th_openings.append(replace(op, host=ch0_th))
+            choices.append(
+                ResolvedChoice(
+                    path=f"thermal.openings.{op.name}.host",
+                    value=ch0_th,
+                    unit=None,
+                    basis=(
+                        "Mapped nested/auxiliary opening host onto primary chamber "
+                        "for 1D draft path"
+                    ),
+                    source="Thermal equivalent cavity mapping",
+                )
+            )
+        else:
+            th_openings.append(op)
+
     if not changed:
         return spec, ()
 
@@ -2696,6 +2827,7 @@ def thermal_equivalent_spec(spec: KilnSpec) -> tuple[KilnSpec, tuple[ResolvedCho
         chambers=tuple(new_chambers),
         roofs=tuple(updated_roofs),
         walls=tuple(new_walls),
+        openings=tuple(th_openings),
     ), tuple(choices)
 
 

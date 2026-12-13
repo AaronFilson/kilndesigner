@@ -1087,6 +1087,12 @@ export interface components {
             top_diameter_m?: number | null;
             /** Wall Thickness M */
             wall_thickness_m?: number | null;
+            /** Stands */
+            stands?: string | null;
+            /** Flue Count */
+            flue_count?: number | null;
+            /** Has Cap */
+            has_cap?: boolean | null;
         };
         /** Design */
         Design: {
@@ -1157,6 +1163,18 @@ export interface components {
              * @enum {string}
              */
             view: "plan" | "section";
+            /** Chosen */
+            chosen?: boolean | null;
+            /** X0 */
+            x0?: number | null;
+            /** X1 */
+            x1?: number | null;
+            /** Y0 */
+            y0?: number | null;
+            /** Y1 */
+            y1?: number | null;
+            /** Axis */
+            axis?: ("h" | "v") | null;
         };
         /**
          * Firebox2D
@@ -1179,6 +1197,24 @@ export interface components {
             z_floor?: number | null;
             /** Z Top */
             z_top?: number | null;
+            /** Plan */
+            plan?: string | null;
+            /** Lies */
+            lies?: string | null;
+            /** Wall Thickness M */
+            wall_thickness_m?: number | null;
+            /** Wall Z Top */
+            wall_z_top?: number | null;
+            /** Grate Z */
+            grate_z?: number | null;
+            /** Polygon */
+            polygon?: number[][] | null;
+            /** Floor Profile */
+            floor_profile?: number[][] | null;
+            /** Roof Intrados */
+            roof_intrados?: number[][] | null;
+            /** Roof Extrados */
+            roof_extrados?: number[][] | null;
         };
         /**
          * Flue2D
@@ -1334,6 +1370,10 @@ export interface components {
             diameter_m?: number | null;
             /** Wall Thickness M */
             wall_thickness_m?: number | null;
+            /** Shape */
+            shape?: string | null;
+            /** In Section */
+            in_section?: boolean | null;
         };
         /**
          * PlanChamber2D
@@ -1368,6 +1408,22 @@ export interface components {
             polygon: number[][];
             /** Wall Layers */
             wall_layers: components["schemas"]["WallLayer2D"][];
+            /** Wall Front M */
+            wall_front_m?: number | null;
+            /** Wall Back M */
+            wall_back_m?: number | null;
+            /** Wall Left M */
+            wall_left_m?: number | null;
+            /** Wall Right M */
+            wall_right_m?: number | null;
+            /** Floor Thickness M */
+            floor_thickness_m?: number | null;
+            /** Floor Profile */
+            floor_profile?: number[][] | null;
+            /** Spandrel Top Z */
+            spandrel_top_z?: number | null;
+            /** Within */
+            within?: string[] | null;
         };
         /**
          * Problem
@@ -1449,6 +1505,10 @@ export interface components {
             transverse_intrados?: number[][];
             /** Transverse Extrados */
             transverse_extrados?: number[][];
+            /** X Crown */
+            x_crown?: number | null;
+            /** Cover Share */
+            cover_share?: number | null;
         };
         /**
          * Setting2D
@@ -1515,6 +1575,35 @@ export interface components {
             created_at: string;
             /** Finished At */
             finished_at: string | null;
+        };
+        /**
+         * Substructure2D
+         * @description Ground hillside bank, hearth floor slab, pedestal, pier, or kiln car substructure.
+         */
+        Substructure2D: {
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "hillside" | "floor" | "pedestal" | "pier" | "car-deck" | "car-frame" | "rail";
+            /** X Min */
+            x_min: number;
+            /** X Max */
+            x_max: number;
+            /** Y Min */
+            y_min: number;
+            /** Y Max */
+            y_max: number;
+            /** Z Min */
+            z_min: number;
+            /** Z Max */
+            z_max: number;
+            /** Polygon Xz */
+            polygon_xz?: number[][] | null;
+            /** Material */
+            material?: string | null;
         };
         /**
          * UserOut
@@ -2476,6 +2565,14 @@ export interface components {
             dimensions: components["schemas"]["DimensionCallout2D"][];
             /** Missing */
             missing: components["schemas"]["V2MissingField"][];
+            /** Walls */
+            walls?: components["schemas"]["Wall2D"][] | null;
+            /** Substructures */
+            substructures?: components["schemas"]["Substructure2D"][] | null;
+            /** Ground Profile */
+            ground_profile?: number[][] | null;
+            /** Chosen Summary */
+            chosen_summary?: string[] | null;
         };
         /**
          * V2HardwareRequest
@@ -3036,6 +3133,34 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * Wall2D
+         * @description Standalone partition or end masonry wall.
+         */
+        Wall2D: {
+            /** Name */
+            name: string;
+            /** X Min */
+            x_min: number;
+            /** X Max */
+            x_max: number;
+            /** Y Min */
+            y_min: number;
+            /** Y Max */
+            y_max: number;
+            /** Z Foot */
+            z_foot: number;
+            /** Z Top */
+            z_top: number;
+            /** Runs */
+            runs?: string | null;
+            /** Between */
+            between?: string[] | null;
+            /** Layers */
+            layers?: components["schemas"]["WallLayer2D"][] | null;
+            /** Chosen */
+            chosen?: boolean | null;
         };
         /**
          * WallLayer2D
