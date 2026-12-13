@@ -1,4 +1,6 @@
-# A fluid dynamics solver for the kilns: NIST's Fire Dynamics Simulator
+# A fluid dynamics solver for the kilns: NIST's Fire Dynamics Simulator (Retired 2026-12-12)
+
+> **Retirement Note (2026-12-12):** **NIST FDS 6.11.2 is permanently retired** as both candidate solver and reference baseline; see [fluid-dynamics-pilots-r2.md](fluid-dynamics-pilots-r2.md). In addition to the early-run corrections below: (1) early block-ware runs drew `~75%` air and implied a `13.2 h` firing that was withdrawn; later piece-ware runs drew `84–91%` and FDS absolute air uncertainty is **about a factor of 1.5 (low confidence)**; (2) `fuel=0.84` runs in §5.9 are **calibration**, not validation.
 
 Written 2026-12-06. The owner asked for a fluid dynamics module to work with, as the tools made
 for this kind of problem. This records the solvers looked at, the one taken, how it is run here,
@@ -19,10 +21,12 @@ summary, not read), **Derived**, **NOT FOUND**.
   flow cost an hour of computing, so a twelve-hour firing is out of reach. FDS is run on one
   state of the 1-D model at a time: the brick and ware held at that state's temperatures, the
   1-D model's fuel let in, and FDS left to find the air, the gas temperatures and the heat.
-- **First result** (the groundhog at cone 10, clear gas): FDS's gas temperatures up the
-  chimney are within 20 °C of the 1-D model's and its heat kept within 2 %. It draws about a
-  quarter less air. And it shows what the 1-D model can't: the front half of the setting takes
-  2.2 times the heat of the back half.
+- **First result** (the groundhog at cone 10, clear gas, early block-ware model — later superseded): FDS's gas temperatures up the
+  chimney are within 20 °C of the 1-D model's and its heat kept within 2 %. It drew about a
+  quarter less air with block ware (`84–91%` with discrete ware pieces; absolute air certainty
+  is within about a factor of 1.5, low confidence, and cannot validate 1-D fittings). And it
+  shows what the 1-D model can't: the front half of the setting takes 2.2 times the heat of the
+  back half.
 - **Along the firing** (§5): given the 1-D model's fuel and air, FDS's brick and ware keep
   the heat the 1-D model says within 2 % at 150, 500, 850 and 1000 °C. At 1280 °C FDS keeps
   23 % less: the 1-D model's air has to be pushed in (the open question of §4 again) and

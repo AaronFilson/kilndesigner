@@ -698,6 +698,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/reference/{kiln_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Reference Facts
+         * @description Return the primary-source citation, printed facts, and linked schema-3 CAD IDs for a reference kiln.
+         */
+        get: operations["get_v2_reference_facts_api_v2_reference__kiln_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/synthesize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Synthesize V2
+         * @description Synthesize a buildable schema-2 kiln from an engineering brief and reference precedents.
+         */
+        post: operations["synthesize_v2_api_v2_synthesize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/resolved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List V2 Resolved
+         * @description List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD models.
+         */
+        get: operations["list_v2_resolved_api_v2_resolved_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/resolved/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Resolved Detail
+         * @description Return the values ledger, B-rep solid part counts, and check report for one resolved CAD kiln.
+         */
+        get: operations["get_v2_resolved_detail_api_v2_resolved__model_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/resolved/{model_id}/mesh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Resolved Mesh
+         * @description Return tessellated OpenCascade B-rep triangles in SI meters for 3D WebGL/SVG viewing.
+         */
+        get: operations["get_v2_resolved_mesh_api_v2_resolved__model_id__mesh_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/resolved/{model_id}/sheet.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Resolved Sheet Svg
+         * @description Render the orthographic OpenCascade architectural cut-sheet as SVG.
+         */
+        get: operations["get_v2_resolved_sheet_svg_api_v2_resolved__model_id__sheet_svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/session": {
         parameters: {
             query?: never;
@@ -1053,6 +1173,32 @@ export interface components {
             z_top?: number | null;
         };
         /**
+         * Flue2D
+         * @description Resolved 2D/3D placement summary for a flue or inter-chamber passage.
+         */
+        Flue2D: {
+            /** Name */
+            name: string;
+            /** Form */
+            form?: string | null;
+            /** X Min */
+            x_min?: number | null;
+            /** X Max */
+            x_max?: number | null;
+            /** Y Min */
+            y_min?: number | null;
+            /** Y Max */
+            y_max?: number | null;
+            /** Z Floor */
+            z_floor?: number | null;
+            /** Z Top */
+            z_top?: number | null;
+            /** Width M */
+            width_m?: number | null;
+            /** Height M */
+            height_m?: number | null;
+        };
+        /**
          * GeometryBounds2D
          * @description 2D x-y bounding box in SI meters.
          */
@@ -1136,6 +1282,34 @@ export interface components {
             max_service: string | null;
             /** Density */
             density: string;
+        };
+        /**
+         * Opening2D
+         * @description Resolved 2D/3D placement summary for a door, stoke hole, burner port, or air inlet.
+         */
+        Opening2D: {
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** On Part */
+            on_part?: string | null;
+            /** Face */
+            face?: string | null;
+            /** X Centre */
+            x_centre?: number | null;
+            /** Y Centre */
+            y_centre?: number | null;
+            /** Z Foot */
+            z_foot?: number | null;
+            /** Z Top */
+            z_top?: number | null;
+            /** Width M */
+            width_m?: number | null;
+            /** Height M */
+            height_m?: number | null;
+            /** Diameter M */
+            diameter_m?: number | null;
         };
         /**
          * PlanChamber2D
@@ -1245,6 +1419,28 @@ export interface components {
             extrados: number[][];
             /** Layers */
             layers: components["schemas"]["WallLayer2D"][];
+        };
+        /**
+         * Setting2D
+         * @description Resolved 3D bounding box for a chamber's stacked ware and shelves.
+         */
+        Setting2D: {
+            /** Chamber */
+            chamber: string;
+            /** X Min */
+            x_min: number;
+            /** X Max */
+            x_max: number;
+            /** Y Min */
+            y_min: number;
+            /** Y Max */
+            y_max: number;
+            /** Z Foot */
+            z_foot: number;
+            /** Z Top */
+            z_top: number;
+            /** Shelf Layers */
+            shelf_layers: number;
         };
         /**
          * SignInInput
@@ -1825,6 +2021,23 @@ export interface components {
             document?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
+        };
+        /**
+         * V2DesignRationaleItem
+         * @description One documented sizing/material choice during kiln synthesis.
+         */
+        V2DesignRationaleItem: {
+            /** Parameter */
+            parameter: string;
+            /** Value */
+            value?: unknown;
+            /** Reason */
+            reason: string;
         };
         /**
          * V2DesignRequest
@@ -1837,6 +2050,11 @@ export interface components {
             document?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
             /**
              * Run Firing
              * @default false
@@ -1914,6 +2132,11 @@ export interface components {
                 [key: string]: unknown;
             } | null;
             /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
+            /**
              * Units
              * @default metric
              * @enum {string}
@@ -1967,6 +2190,11 @@ export interface components {
             document?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
             /**
              * Moisture Pct
              * @default 3
@@ -2207,6 +2435,12 @@ export interface components {
             bag_walls: components["schemas"]["BagWall2D"][];
             /** Chimneys */
             chimneys: components["schemas"]["Chimney2D"][];
+            /** Openings */
+            openings?: components["schemas"]["Opening2D"][];
+            /** Flues */
+            flues?: components["schemas"]["Flue2D"][];
+            /** Settings */
+            settings?: components["schemas"]["Setting2D"][];
             /** Dimensions */
             dimensions: components["schemas"]["DimensionCallout2D"][];
             /** Missing */
@@ -2223,6 +2457,11 @@ export interface components {
             document?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
             /**
              * Ambient Temp F
              * @default 40
@@ -2328,6 +2567,177 @@ export interface components {
             reference: string;
         };
         /**
+         * V2ReferenceFact
+         * @description One printed or derived fact extracted from a reference kiln's primary source.
+         */
+        V2ReferenceFact: {
+            /** Value */
+            value?: unknown;
+            /** Unit */
+            unit?: string | null;
+            /** Low */
+            low?: number | null;
+            /** High */
+            high?: number | null;
+            /** Basis */
+            basis?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * V2ReferenceFactsResponse
+         * @description Primary-source citation, printed facts, and linked schema-3 CAD IDs for a reference kiln.
+         */
+        V2ReferenceFactsResponse: {
+            /** Id */
+            id: string;
+            /** Citation */
+            citation: string;
+            /** Facts */
+            facts: {
+                [key: string]: components["schemas"]["V2ReferenceFact"];
+            };
+            /** Resolved Cad Ids */
+            resolved_cad_ids: string[];
+        };
+        /**
+         * V2ReferencePrecedent
+         * @description One reference-kiln precedent surfaced during parametric synthesis.
+         */
+        V2ReferencePrecedent: {
+            /** Kiln Id */
+            kiln_id: string;
+            /** Name */
+            name: string;
+            /** Similarity Score */
+            similarity_score: number;
+            /** Shared Traits */
+            shared_traits: string[];
+            /** Volume M3 */
+            volume_m3?: number | null;
+            /** Fuel Kind */
+            fuel_kind: string;
+            /** Draft Kind */
+            draft_kind: string;
+            /** Citation */
+            citation: string;
+        };
+        /**
+         * V2ResolvedBounds3D
+         * @description 3D bounding box (min/max XYZ in SI meters) for a tessellated resolved CAD model.
+         */
+        V2ResolvedBounds3D: {
+            /** Min */
+            min: number[];
+            /** Max */
+            max: number[];
+        };
+        /**
+         * V2ResolvedDetailResponse
+         * @description Full values ledger, B-rep solid summary, and engineering check report.
+         */
+        V2ResolvedDetailResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Design2 Id */
+            design2_id?: string | null;
+            /** Part Count */
+            part_count: number;
+            /** Total Volume M3 */
+            total_volume_m3: number;
+            /** Counts By Kind */
+            counts_by_kind: {
+                [key: string]: number;
+            };
+            /** Volumes By Kind M3 */
+            volumes_by_kind_m3: {
+                [key: string]: number;
+            };
+            /** Values */
+            values: components["schemas"]["V2ResolvedValueEntry"][];
+            /** Report */
+            report: {
+                [key: string]: unknown;
+            };
+            /** Report Markdown */
+            report_markdown: string;
+            /** Source */
+            source: string;
+        };
+        /**
+         * V2ResolvedMeshResponse
+         * @description Full tessellated OpenCascade solid assembly ready for 3D WebGL/SVG rendering.
+         */
+        V2ResolvedMeshResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Units
+             * @default m
+             * @constant
+             */
+            units: "m";
+            /** Part Count */
+            part_count: number;
+            bounds: components["schemas"]["V2ResolvedBounds3D"];
+            /** Parts */
+            parts: components["schemas"]["V2ResolvedPartMesh"][];
+        };
+        /**
+         * V2ResolvedPartMesh
+         * @description Tessellated B-rep geometry for one brick, post, slab, or steel hardware part.
+         */
+        V2ResolvedPartMesh: {
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Material */
+            material?: string | null;
+            /** Positions */
+            positions: number[];
+            /** Indices */
+            indices: number[];
+        };
+        /**
+         * V2ResolvedSummary
+         * @description Metadata summary for one ``schema: 3`` OpenCascade brick-by-brick CAD kiln.
+         */
+        V2ResolvedSummary: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Design2 Id */
+            design2_id?: string | null;
+            /** Source Count */
+            source_count: number;
+            /** Value Count */
+            value_count: number;
+        };
+        /**
+         * V2ResolvedValueEntry
+         * @description One sourced or explicitly chosen value from a ``schema: 3`` resolved CAD kiln.
+         */
+        V2ResolvedValueEntry: {
+            /** Path */
+            path: string;
+            /** Value */
+            value: string;
+            /** Source */
+            source?: string | null;
+            /** Choice */
+            choice?: string | null;
+        };
+        /**
          * V2RingBrickSchedule
          * @description Circular wall brick combination schedule for one cylindrical lining.
          */
@@ -2397,6 +2807,11 @@ export interface components {
             document?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
             /**
              * Shelf Clearance M
              * @default 0.22
@@ -2485,6 +2900,79 @@ export interface components {
             allowable_stress_mpa: number;
             /** Notes */
             notes: string[];
+        };
+        /**
+         * V2SynthesizeRequest
+         * @description User engineering brief for synthesizing a reference-backed buildable kiln.
+         */
+        V2SynthesizeRequest: {
+            /** Ware Volume L */
+            ware_volume_l: number;
+            /**
+             * Target Cone
+             * @default 10
+             */
+            target_cone: string;
+            /**
+             * Fuel Kind
+             * @default propane
+             * @enum {string}
+             */
+            fuel_kind: "electric" | "propane" | "natural_gas" | "wood" | "oil" | "hybrid_electric_gas";
+            /**
+             * Draft Kind
+             * @default downdraft
+             * @enum {string}
+             */
+            draft_kind: "none" | "updraft" | "downdraft" | "crossdraft" | "catenary";
+            /**
+             * Atmosphere
+             * @default reduction
+             * @enum {string}
+             */
+            atmosphere: "oxidation" | "reduction" | "salt_soda";
+            /** Max Outer Width M */
+            max_outer_width_m?: number | null;
+            /** Target Firing Hours */
+            target_firing_hours?: number | null;
+            /**
+             * Roof Preference
+             * @default auto
+             * @enum {string}
+             */
+            roof_preference: "auto" | "vault" | "catenary" | "dome" | "flat";
+            /**
+             * Name
+             * @default Synthesized Kiln
+             */
+            name: string;
+            /**
+             * Run Firing
+             * @default true
+             */
+            run_firing: boolean;
+        };
+        /**
+         * V2SynthesizeResponse
+         * @description Synthesized schema-2 YAML, validated V2Report, nearest precedents, and firing summary.
+         */
+        V2SynthesizeResponse: {
+            /** Name */
+            name: string;
+            /** Yaml Text */
+            yaml_text: string;
+            /** Report */
+            report: {
+                [key: string]: unknown;
+            };
+            /** Precedents */
+            precedents: components["schemas"]["V2ReferencePrecedent"][];
+            /** Design Rationale */
+            design_rationale: components["schemas"]["V2DesignRationaleItem"][];
+            /** Firing Summary */
+            firing_summary?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** Version */
         Version: {
@@ -3763,6 +4251,194 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V2EngineeringResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_reference_facts_api_v2_reference__kiln_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kiln_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ReferenceFactsResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    synthesize_v2_api_v2_synthesize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2SynthesizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2SynthesizeResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    list_v2_resolved_api_v2_resolved_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ResolvedSummary"][];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_resolved_detail_api_v2_resolved__model_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ResolvedDetailResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_resolved_mesh_api_v2_resolved__model_id__mesh_get: {
+        parameters: {
+            query?: {
+                tolerance_mm?: number;
+            };
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ResolvedMeshResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_resolved_sheet_svg_api_v2_resolved__model_id__sheet_svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": unknown;
                 };
             };
             /** @description The design is not valid */

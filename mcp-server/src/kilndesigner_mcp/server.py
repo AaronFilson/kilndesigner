@@ -25,6 +25,7 @@ from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.design2.follows import link, merged
 from kilndesigner.library import UnknownEntryError, alloys, material, materials
+from kilndesigner.resolved.surface import list_resolved_models, resolved_detail
 from kilndesigner.v2 import (
     V2_ENGINE_VERSION,
     KilnSpec,
@@ -46,6 +47,7 @@ from kilndesigner.v2 import (
     hybrid_from_spec,
     preset_schedules,
 )
+from kilndesigner.v2.synthesize import KilnDesignBrief, synthesize_kiln
 
 INSTRUCTIONS = """\
 Kilndesigner designs kilns from ADR 0018 (schema: 2, design2) YAML files and works out SI
@@ -222,13 +224,18 @@ def analyze_design2(
     design: str,
     run_firing: bool = False,
     firing_limit_s: float | None = None,
+    resolve: bool = False,
 ) -> dict[str, Any]:
     """Run engine v2 statics and heat (and optional transient firing) on a valid ADR 0018
-    (design2) YAML file and return the unified V2Report (SI units, provenance steps, and
-    explicit missing items)."""
+    (design2) YAML file and return the unified V2Report (SI units, provenance steps, explicit
+    missing items, and optional explicit-choice gap completion when resolve=True)."""
     if firing_limit_s is not None and (not math.isfinite(firing_limit_s) or firing_limit_s <= 0):
         raise ToolError("firing_limit_s must be a positive finite number of seconds.")
     spec = _parse_v2(design)
+    if resolve:
+        return design_spec(
+            spec, run_firing=run_firing, firing_limit_s=firing_limit_s, resolve=True
+        ).to_dict()
     return design_spec(spec, run_firing=run_firing, firing_limit_s=firing_limit_s).to_dict()
 
 
@@ -671,6 +678,53 @@ def engineering_design2(
         "hybrid": None if hyb is None else hyb.to_dict(),
         "check_sheets": sheets,
     }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def synthesize_design2(
+    ware_volume_l: float,
+    target_cone: str = "10",
+    fuel_kind: Literal[
+        "electric", "propane", "natural_gas", "wood", "oil", "hybrid_electric_gas"
+    ] = "propane",
+    draft_kind: Literal["none", "updraft", "downdraft", "crossdraft", "catenary"] = "downdraft",
+    atmosphere: Literal["oxidation", "reduction", "salt_soda"] = "reduction",
+    roof_preference: Literal["auto", "vault", "catenary", "dome", "flat"] = "auto",
+    max_outer_width_m: float | None = None,
+    target_firing_hours: float | None = None,
+    name: str = "Synthesized Kiln",
+    run_firing: bool = True,
+) -> dict[str, Any]:
+    """Synthesize a buildable schema-2 kiln from an engineering brief and references."""
+    if not math.isfinite(ware_volume_l) or ware_volume_l <= 0:
+        raise ToolError("ware_volume_l must be positive and finite.")
+    brief = KilnDesignBrief(
+        ware_volume_l=ware_volume_l,
+        target_cone=target_cone,
+        fuel_kind=fuel_kind,
+        draft_kind=draft_kind,
+        atmosphere=atmosphere,
+        roof_preference=roof_preference,
+        max_outer_width_m=max_outer_width_m,
+        target_firing_hours=target_firing_hours,
+        name=name,
+    )
+    return synthesize_kiln(brief, run_firing=run_firing).to_dict()
+
+
+@mcp.tool(annotations=READ_ONLY)
+def list_resolved_kilns() -> dict[str, Any]:
+    """List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD kilns."""
+    return {"kilns": list_resolved_models()}
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_resolved_kiln(model_id: str) -> dict[str, Any]:
+    """Return values ledger, solid part counts, and checks for a ``schema: 3`` CAD kiln."""
+    try:
+        return resolved_detail(model_id)
+    except FileNotFoundError as exc:
+        raise ToolError(str(exc)) from exc
 
 
 # ---- Resources -------------------------------------------------------------------------------

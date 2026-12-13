@@ -128,6 +128,7 @@ def statics_from_spec(
     *,
     profiles: Mapping[str, FaceThermalProfile] | None = None,
     material_map: Mapping[str, str] | None = None,
+    allow_flat_roof: bool = False,
 ) -> KilnStatics:
     """Run ``v2/statics`` directly on a read-only ``KilnSpec`` (cold and hot).
 
@@ -140,6 +141,9 @@ def statics_from_spec(
     ``material_map`` (matching ``"<part>.<lining>.<idx>"`` or ``layer.material``, exact or
     ``.strip().lower()``) to a validated library material ID. Default ``None`` enforces strict
     ``library``/``mix``-only resolution (ADR 0018).
+
+    When ``allow_flat_roof`` is True, flat/suspended roofs evaluate vertical wall self-weight
+    crushing cold and hot instead of refusing unmodelled fibre hangers.
     """
     roofs, err = _primary_roofs(spec)
     if err is not None:
@@ -156,14 +160,22 @@ def statics_from_spec(
         return _crossing_vault(spec, roofs, profiles, material_map)
 
     if all(rf.form == "flat" for rf in roofs):
-        return _refused(
-            "flat roof",
-            "a flat roof here is fibre hung in a steel frame or a slab: not masonry the limit "
-            "analysis takes; fibre anchoring is left out of v2 (ADR 0017)",
-        )
+        if not allow_flat_roof:
+            return _refused(
+                "flat roof",
+                "a flat roof here is fibre hung in a steel frame or a slab: not masonry the limit "
+                "analysis takes; fibre anchoring is left out of v2 (ADR 0017)",
+            )
+        return _flat_roof_statics(spec, roofs[0], profiles, material_map)
 
     if all(rf.form == "open" for rf in roofs):
         return _open_top(spec, roofs[0], profiles, material_map)
+
+    if allow_flat_roof and all(rf.form in ("flat", "open") for rf in roofs):
+        return _flat_roof_statics(spec, roofs[0], profiles, material_map)
+
+    if allow_flat_roof and any(rf.form in ("flat", "open") for rf in roofs):
+        roofs = [rf for rf in roofs if rf.form not in ("flat", "open")]
 
     if any(rf.form == "dome" for rf in roofs):
         return _dome(spec, [rf for rf in roofs if rf.form == "dome"], profiles, material_map)
@@ -222,15 +234,27 @@ def statics_band_from_spec(
     *,
     profiles: Mapping[str, FaceThermalProfile] | None = None,
     material_map: Mapping[str, str] | None = None,
+    allow_flat_roof: bool = False,
 ) -> dict[str, KilnStatics]:
     """Evaluate ``statics_from_spec`` at the ``"lo"``, ``"point"``, and ``"hi"`` band corners."""
     return {
         "lo": statics_from_spec(
-            _collapse_bands(spec, "lo"), profiles=profiles, material_map=material_map
+            _collapse_bands(spec, "lo"),
+            profiles=profiles,
+            material_map=material_map,
+            allow_flat_roof=allow_flat_roof,
         ),
-        "point": statics_from_spec(spec, profiles=profiles, material_map=material_map),
+        "point": statics_from_spec(
+            spec,
+            profiles=profiles,
+            material_map=material_map,
+            allow_flat_roof=allow_flat_roof,
+        ),
         "hi": statics_from_spec(
-            _collapse_bands(spec, "hi"), profiles=profiles, material_map=material_map
+            _collapse_bands(spec, "hi"),
+            profiles=profiles,
+            material_map=material_map,
+            allow_flat_roof=allow_flat_roof,
         ),
     }
 
@@ -956,6 +980,39 @@ def _open_top(
         *wall_steps,
     )
     return KilnStatics("no roof", stands, {"base load": base_load}, missing, steps)
+
+
+def _flat_roof_statics(
+    spec: KilnSpec,
+    rf: RoofSpec,
+    profiles: Mapping[str, FaceThermalProfile] | None = None,
+    material_map: Mapping[str, str] | None = None,
+) -> KilnStatics:
+    """Evaluate vertical wall self-weight crushing safety for a flat/suspended roof kiln."""
+    open_res = _open_top(spec, rf, profiles=profiles, material_map=material_map)
+    if open_res.missing is not None and open_res.missing != ON_STAND_IN:
+        return KilnStatics(
+            "flat roof",
+            open_res.stands,
+            open_res.numbers,
+            open_res.missing,
+            open_res.steps,
+        )
+    return KilnStatics(
+        "flat roof",
+        open_res.stands,
+        open_res.numbers,
+        open_res.missing,
+        (
+            Step(
+                name="Flat / suspended roof",
+                value="vertical wall self-weight check; zero lateral arch thrust",
+                formula="N = Σ ρ g t h; e = 0",
+                reference="ADR 0017 / resolved flat-roof wall check",
+            ),
+            *open_res.steps,
+        ),
+    )
 
 
 # -------------------------------------------------------------------------------------- catenary

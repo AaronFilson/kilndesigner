@@ -1,0 +1,299 @@
+// Parametric kiln synthesizer ("Design from Spec") backed by the 52-kiln reference catalog.
+import { useState, type FormEvent } from "react";
+
+import {
+  useV2Synthesize,
+  type V2Report,
+  type V2SynthesizeRequest,
+  type V2SynthesizeResponse,
+} from "../api";
+import { coneLabel } from "../units";
+import { ErrorAlert } from "./Problems";
+import { V2ReportView } from "./V2ReportView";
+
+export type SynthesizerSeed = Partial<V2SynthesizeRequest>;
+
+const FUELS: [V2SynthesizeRequest["fuel_kind"], string][] = [
+  ["propane", "Propane (gas)"],
+  ["natural_gas", "Natural gas"],
+  ["electric", "Electric elements"],
+  ["wood", "Wood"],
+  ["oil", "Fuel oil"],
+  ["hybrid_electric_gas", "Hybrid electric + gas"],
+];
+
+const DRAFTS: [V2SynthesizeRequest["draft_kind"], string][] = [
+  ["downdraft", "Downdraft"],
+  ["crossdraft", "Cross-draft"],
+  ["updraft", "Updraft"],
+  ["catenary", "Catenary arch"],
+  ["none", "None (electric)"],
+];
+
+const ATMOSPHERES: [V2SynthesizeRequest["atmosphere"], string][] = [
+  ["reduction", "Reduction"],
+  ["oxidation", "Oxidation"],
+  ["salt_soda", "Salt / soda vapor"],
+];
+
+const ROOFS: [V2SynthesizeRequest["roof_preference"], string][] = [
+  ["auto", "Automatic from brief"],
+  ["vault", "Sprung arch / barrel vault"],
+  ["catenary", "Self-supporting catenary"],
+  ["dome", "Castable or brick dome"],
+  ["flat", "Flat slab / lid"],
+];
+
+/** Form-driven kiln synthesizer producing schema-2 YAML, precedents, and validated V2Report. */
+export function KilnSynthesizer({
+  seed,
+  onComplete,
+}: {
+  seed?: SynthesizerSeed | null;
+  onComplete: (yamlSource: string, generatedName: string) => void;
+}) {
+  const synthesize = useV2Synthesize();
+
+  const [name, setName] = useState(seed?.name ?? "Synthesized Studio Kiln");
+  const [wareVolumeL, setWareVolumeL] = useState(seed?.ware_volume_l ?? 350);
+  const [targetCone, setTargetCone] = useState(seed?.target_cone ?? "10");
+  const [fuelKind, setFuelKind] = useState<NonNullable<V2SynthesizeRequest["fuel_kind"]>>(
+    seed?.fuel_kind ?? "propane",
+  );
+  const [draftKind, setDraftKind] = useState<NonNullable<V2SynthesizeRequest["draft_kind"]>>(
+    seed?.draft_kind ?? "downdraft",
+  );
+  const [atmosphere, setAtmosphere] = useState<NonNullable<V2SynthesizeRequest["atmosphere"]>>(
+    seed?.atmosphere ?? "reduction",
+  );
+  const [roofPreference, setRoofPreference] = useState<
+    NonNullable<V2SynthesizeRequest["roof_preference"]>
+  >(seed?.roof_preference ?? "auto");
+  const [maxOuterWidthM, setMaxOuterWidthM] = useState(
+    seed?.max_outer_width_m != null ? String(seed.max_outer_width_m) : "",
+  );
+  const [targetFiringHours, setTargetFiringHours] = useState(
+    seed?.target_firing_hours != null ? String(seed.target_firing_hours) : "",
+  );
+  const [runFiring, setRunFiring] = useState(seed?.run_firing ?? true);
+  const [result, setResult] = useState<V2SynthesizeResponse | null>(null);
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const widthNum = maxOuterWidthM.trim() ? Number(maxOuterWidthM) : null;
+    const hoursNum = targetFiringHours.trim() ? Number(targetFiringHours) : null;
+    synthesize.mutate(
+      {
+        name: name.trim() || "Synthesized Kiln",
+        ware_volume_l: Math.max(10, wareVolumeL),
+        target_cone: targetCone.trim() || "10",
+        fuel_kind: fuelKind,
+        draft_kind: draftKind,
+        atmosphere,
+        roof_preference: roofPreference,
+        max_outer_width_m: widthNum !== null && Number.isFinite(widthNum) && widthNum > 0 ? widthNum : null,
+        target_firing_hours: hoursNum !== null && Number.isFinite(hoursNum) && hoursNum > 0 ? hoursNum : null,
+        run_firing: runFiring,
+      },
+      {
+        onSuccess: (res) => {
+          setResult(res);
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="synthesizer">
+      <form className="synthesizer-form" onSubmit={onSubmit}>
+        <div className="form-grid">
+          <label className="field">
+            <span>Design name</span>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Studio Kiln"
+            />
+          </label>
+          <label className="field">
+            <span>Ware stack volume (L)</span>
+            <input
+              type="number"
+              min={20}
+              max={20000}
+              step={10}
+              value={wareVolumeL}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                if (Number.isFinite(v)) setWareVolumeL(v);
+              }}
+            />
+          </label>
+          <label className="field">
+            <span>Target cone</span>
+            <input
+              type="text"
+              value={targetCone}
+              onChange={(e) => setTargetCone(e.target.value)}
+              placeholder="10"
+            />
+          </label>
+          <label className="field">
+            <span>Fuel / heat source</span>
+            <select
+              value={fuelKind}
+              onChange={(e) =>
+                setFuelKind(e.target.value as NonNullable<V2SynthesizeRequest["fuel_kind"]>)
+              }
+            >
+              {FUELS.map(([k, lbl]) => (
+                <option key={k} value={k}>
+                  {lbl}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Draft</span>
+            <select
+              value={draftKind}
+              onChange={(e) =>
+                setDraftKind(e.target.value as NonNullable<V2SynthesizeRequest["draft_kind"]>)
+              }
+            >
+              {DRAFTS.map(([k, lbl]) => (
+                <option key={k} value={k}>
+                  {lbl}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Atmosphere</span>
+            <select
+              value={atmosphere}
+              onChange={(e) =>
+                setAtmosphere(e.target.value as NonNullable<V2SynthesizeRequest["atmosphere"]>)
+              }
+            >
+              {ATMOSPHERES.map(([k, lbl]) => (
+                <option key={k} value={k}>
+                  {lbl}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Roof form</span>
+            <select
+              value={roofPreference}
+              onChange={(e) =>
+                setRoofPreference(
+                  e.target.value as NonNullable<V2SynthesizeRequest["roof_preference"]>,
+                )
+              }
+            >
+              {ROOFS.map(([k, lbl]) => (
+                <option key={k} value={k}>
+                  {lbl}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Max outer width (m, optional)</span>
+            <input
+              type="number"
+              min={0.4}
+              step={0.05}
+              value={maxOuterWidthM}
+              onChange={(e) => setMaxOuterWidthM(e.target.value)}
+              placeholder="No cap"
+            />
+          </label>
+          <label className="field">
+            <span>Target firing hours (optional)</span>
+            <input
+              type="number"
+              min={1}
+              step={0.5}
+              value={targetFiringHours}
+              onChange={(e) => setTargetFiringHours(e.target.value)}
+              placeholder="Auto"
+            />
+          </label>
+        </div>
+        <div className="toolbar" style={{ marginTop: "0.75rem" }}>
+          <label className="v2-toggle">
+            <input
+              type="checkbox"
+              checked={runFiring}
+              onChange={(e) => setRunFiring(e.target.checked)}
+            />{" "}
+            Validate cold-to-cone firing &amp; ΔCone uniformity
+          </label>
+          <button type="submit" disabled={synthesize.isPending}>
+            {synthesize.isPending ? "Synthesizing…" : "Synthesize Kiln"}
+          </button>
+        </div>
+      </form>
+
+      <ErrorAlert error={synthesize.error} />
+
+      {result && (
+        <div className="synthesis-result" style={{ marginTop: "1rem" }}>
+          <div className="toolbar">
+            <strong>
+              {result.name} ({coneLabel(targetCone)})
+            </strong>
+            <button
+              type="button"
+              onClick={() => onComplete(result.yaml_text, result.name)}
+            >
+              Load into editor
+            </button>
+          </div>
+
+          <section>
+            <h3>Nearest Published Reference Precedents</h3>
+            <ul className="design-list">
+              {result.precedents.map((p) => (
+                <li key={p.kiln_id}>
+                  <div>
+                    <strong>{p.name}</strong> (<code>{p.kiln_id}</code>) · Similarity{" "}
+                    {(p.similarity_score * 100).toFixed(0)}%
+                    <div className="catalog-meta">
+                      {p.shared_traits.map((t) => (
+                        <span key={t} className="pill">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <span className="muted">{p.citation}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h3>Sizing &amp; Material Rationale</h3>
+            <dl className="rows">
+              {result.design_rationale.map((item) => (
+                <div key={item.parameter}>
+                  <dt>{item.parameter}</dt>
+                  <dd>
+                    <strong>{String(item.value ?? "")}</strong> — {item.reason}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <V2ReportView report={result.report as unknown as V2Report} />
+        </div>
+      )}
+    </div>
+  );
+}

@@ -30,6 +30,13 @@ from kilndesigner.design2.follows import link, merged, own_paths
 from kilndesigner.design2.loader import worked_in
 from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
+from kilndesigner.resolved.surface import (
+    RESOLVED_TO_DESIGN2,
+    list_resolved_models,
+    resolved_detail,
+    resolved_mesh_3d,
+    resolved_sheet_svg,
+)
 from kilndesigner.sheet import Check as V2CheckSheet
 from kilndesigner.v2 import (
     BuilderDraft,
@@ -45,6 +52,7 @@ from kilndesigner.v2 import (
     check_sheets_from_report,
     checks_from_report,
     design_spec,
+    design_spec_with_firing,
     door_headers_from_spec,
     draft_from_spec,
     evaluate_schedule,
@@ -58,7 +66,10 @@ from kilndesigner.v2 import (
     v2_build_key,
     yaml_from_draft,
 )
+from kilndesigner.v2.reference_data import kiln_entry
+from kilndesigner.v2.resolve import resolve_spec
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
+from kilndesigner.v2.synthesize import KilnDesignBrief, synthesize_kiln
 from kilndesigner_api import auth, db, schemas
 from kilndesigner_api.jobs import JobRunner
 from kilndesigner_api.settings import Settings
@@ -815,9 +826,12 @@ def _validate_v2_design(body: schemas.DesignInput) -> tuple[Design2, KilnSpec]:
     return design, spec
 
 
-def read_v2_design(body: schemas.V2DesignInput) -> KilnSpec:
+def read_v2_design(body: schemas.V2DesignInput, *, apply_resolve: bool = True) -> KilnSpec:
     """Validate an ADR 0018 (design2) design from YAML or JSON and resolve its ``KilnSpec``."""
-    return _validate_v2_design(body)[1]
+    spec = _validate_v2_design(body)[1]
+    if apply_resolve and body.resolve:
+        return resolve_spec(spec).spec
+    return spec
 
 
 def read_design(body: schemas.DesignInput) -> tuple[int, str, dict[str, Any], str, str]:
@@ -916,16 +930,30 @@ async def design_v2(body: schemas.V2DesignRequest) -> dict[str, Any]:
     """Validate an ADR 0018 (design2) design and run engine v2 statics and heat."""
 
     def _run() -> dict[str, Any]:
-        spec = read_v2_design(body)
+        spec = read_v2_design(body, apply_resolve=False)
         try:
-            report = design_spec(
-                spec,
-                run_firing=body.run_firing,
-                firing_limit_s=body.firing_limit_s,
-            )
+            if not body.run_firing and not body.resolve:
+                report = design_spec(
+                    spec,
+                    run_firing=False,
+                    firing_limit_s=body.firing_limit_s,
+                )
+                firing = None
+            else:
+                report, firing = design_spec_with_firing(
+                    spec,
+                    run_firing=body.run_firing,
+                    firing_limit_s=body.firing_limit_s,
+                    resolve=body.resolve,
+                )
         except NotModelledError as e:
             raise InvalidDesignError([schemas.Problem(loc=[], msg=str(e))]) from e
-        return report.to_dict()
+        payload = report.to_dict()
+        if firing is not None:
+            summary, series = results.summarize_v2_firing_in_memory(firing)
+            payload["firing_summary"] = summary.model_dump(mode="json")
+            payload["firing_series"] = [pt.model_dump(mode="json") for pt in series]
+        return payload
 
     return await anyio.to_thread.run_sync(_run)
 
@@ -1178,7 +1206,9 @@ async def schedule_v2(body: schemas.V2ScheduleRequest) -> schemas.V2ScheduleResp
             furn_out: schemas.V2FurnitureLayout | None = None
             if body.source is not None or body.document is not None:
                 spec = read_v2_design(
-                    schemas.V2DesignInput(source=body.source, document=body.document)
+                    schemas.V2DesignInput(
+                        source=body.source, document=body.document, resolve=body.resolve
+                    )
                 )
                 furn = furniture_from_spec(
                     spec,
@@ -1231,6 +1261,142 @@ async def engineering_v2(body: schemas.V2EngineeringRequest) -> schemas.V2Engine
         )
 
     return await anyio.to_thread.run_sync(_run)
+
+
+def _reference_facts_response(kiln_id: str) -> schemas.V2ReferenceFactsResponse:
+    entry = kiln_entry(kiln_id)
+    if entry is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no such reference kiln")
+    citation = str(entry.get("book") or entry.get("reference") or kiln_id)
+    facts: dict[str, schemas.V2ReferenceFact] = {}
+    for group in ("statics", "heat", "geometry", "general"):
+        raw_items = entry.get(group)
+        if not isinstance(raw_items, list):
+            continue
+        for idx, item in enumerate(raw_items):
+            if not isinstance(item, dict):
+                continue
+            what = str(item.get("what") or f"item_{idx}")
+            key = f"{group}.{what}"
+            if key in facts:
+                key = f"{group}.{what}_{idx}"
+            val = item.get("value")
+            low: float | None = None
+            high: float | None = None
+            if (
+                isinstance(val, list)
+                and len(val) == 2
+                and all(isinstance(x, int | float) and not isinstance(x, bool) for x in val)
+            ):
+                low, high = float(val[0]), float(val[1])
+            elif isinstance(val, int | float) and not isinstance(val, bool):
+                low = high = float(val)
+            notes = [
+                str(item[k])
+                for k in ("page", "firing", "printed", "note")
+                if item.get(k) is not None and str(item.get(k)).strip()
+            ]
+            facts[key] = schemas.V2ReferenceFact(
+                value=val,
+                unit=None if item.get("unit") is None else str(item.get("unit")),
+                low=low,
+                high=high,
+                basis=None if item.get("status") is None else str(item.get("status")),
+                note=" | ".join(notes) if notes else None,
+            )
+    resolved_cad_ids = sorted(
+        cad_id for cad_id, d2_id in RESOLVED_TO_DESIGN2.items() if d2_id == kiln_id
+    )
+    return schemas.V2ReferenceFactsResponse(
+        id=kiln_id,
+        citation=citation,
+        facts=facts,
+        resolved_cad_ids=resolved_cad_ids,
+    )
+
+
+@router.get("/v2/reference/{kiln_id}")
+async def get_v2_reference_facts(kiln_id: str) -> schemas.V2ReferenceFactsResponse:
+    """Return citation, printed facts, and linked schema-3 CAD IDs for a reference kiln."""
+    return await anyio.to_thread.run_sync(_reference_facts_response, kiln_id)
+
+
+@router.post("/v2/synthesize")
+async def synthesize_v2(body: schemas.V2SynthesizeRequest) -> schemas.V2SynthesizeResponse:
+    """Synthesize a buildable schema-2 kiln from an engineering brief and reference precedents."""
+
+    def _run() -> schemas.V2SynthesizeResponse:
+        brief = KilnDesignBrief(
+            ware_volume_l=body.ware_volume_l,
+            target_cone=body.target_cone,
+            fuel_kind=body.fuel_kind,
+            draft_kind=body.draft_kind,
+            atmosphere=body.atmosphere,
+            max_outer_width_m=body.max_outer_width_m,
+            target_firing_hours=body.target_firing_hours,
+            roof_preference=body.roof_preference,
+            name=body.name,
+        )
+        synthesized = synthesize_kiln(brief, run_firing=body.run_firing)
+        return schemas.V2SynthesizeResponse.model_validate(synthesized.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.get("/v2/resolved")
+async def list_v2_resolved() -> list[schemas.V2ResolvedSummary]:
+    """List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD models."""
+    items = await anyio.to_thread.run_sync(list_resolved_models)
+    return [schemas.V2ResolvedSummary.model_validate(it) for it in items]
+
+
+@router.get("/v2/resolved/{model_id}")
+async def get_v2_resolved_detail(model_id: str) -> schemas.V2ResolvedDetailResponse:
+    """Return values ledger, B-rep solid part counts, and checks for one resolved CAD kiln."""
+
+    def _run() -> schemas.V2ResolvedDetailResponse:
+        try:
+            detail = resolved_detail(model_id)
+        except FileNotFoundError as exc:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+        return schemas.V2ResolvedDetailResponse.model_validate(detail)
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.get("/v2/resolved/{model_id}/mesh")
+async def get_v2_resolved_mesh(
+    model_id: str,
+    tolerance_mm: Annotated[float, Query(ge=0.5, le=20.0)] = 2.0,
+) -> schemas.V2ResolvedMeshResponse:
+    """Return tessellated OpenCascade B-rep triangles in SI meters for 3D WebGL/SVG viewing."""
+
+    def _run() -> schemas.V2ResolvedMeshResponse:
+        try:
+            payload = resolved_mesh_3d(model_id, tolerance_mm=tolerance_mm)
+        except FileNotFoundError as exc:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+        return schemas.V2ResolvedMeshResponse.model_validate(payload)
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.get(
+    "/v2/resolved/{model_id}/sheet.svg",
+    response_class=Response,
+    responses={200: {"content": {"image/svg+xml": {}}}},
+)
+async def get_v2_resolved_sheet_svg(model_id: str) -> Response:
+    """Render the orthographic OpenCascade architectural cut-sheet as SVG."""
+
+    def _run() -> str:
+        try:
+            return resolved_sheet_svg(model_id)
+        except FileNotFoundError as exc:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+
+    svg = await anyio.to_thread.run_sync(_run)
+    return Response(content=svg, media_type="image/svg+xml")
 
 
 def _is_https(request: Request) -> bool:

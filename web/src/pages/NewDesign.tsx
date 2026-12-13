@@ -15,6 +15,7 @@ import {
 } from "../api";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { KilnFormEditor } from "../components/KilnFormEditor";
+import { KilnSynthesizer, type SynthesizerSeed } from "../components/KilnSynthesizer";
 import { KilnWizard } from "../components/KilnWizard";
 import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert, where } from "../components/Problems";
@@ -23,13 +24,27 @@ import { YamlEditor } from "../components/YamlEditor";
 import { coneLabel, leftOpenText } from "../units";
 import { appendSnippet } from "../yamlQuickEdit";
 
-type CategoryTab = "template" | "reference" | "user" | "all" | "scratch";
+type CategoryTab = "template" | "reference" | "user" | "all" | "scratch" | "spec";
 type EditorMode = "yaml" | "form";
+
+const SYNTH_SEED_STORAGE_KEY = "kilndesigner.synthSeed";
+
+function readInitialSynthSeed(): SynthesizerSeed | null {
+  try {
+    const raw = sessionStorage.getItem(SYNTH_SEED_STORAGE_KEY);
+    if (!raw) return null;
+    sessionStorage.removeItem(SYNTH_SEED_STORAGE_KEY);
+    return JSON.parse(raw) as SynthesizerSeed;
+  } catch {
+    return null;
+  }
+}
 
 // The builder comes first and is where a visitor lands: it gives the fullest result, and a
 // transcribed kiln can leave hundreds of values open.
 const CATEGORIES: [CategoryTab, string][] = [
   ["scratch", "Build from scratch"],
+  ["spec", "Design from Spec"],
   ["template", "Templates"],
   ["user", "User examples"],
   ["reference", "Reference kilns"],
@@ -39,6 +54,8 @@ const CATEGORIES: [CategoryTab, string][] = [
 const CATEGORY_NOTES: Record<CategoryTab, string> = {
   scratch:
     "The quickest way to a full result: pick a shape, set the size and the walls, and choose the fuel. Everything can be changed afterwards.",
+  spec:
+    "State your target ware volume, cone, fuel, and atmosphere to synthesize a standing, firable design backed by the 52 published reference kilns.",
   template:
     "Starters to change into your own kiln. The first six give drawings and a bill of materials as they stand; the others follow published kilns and leave more open, and each report lists what is missing.",
   user: "Worked examples: whole designs with few values left open.",
@@ -132,7 +149,8 @@ export function NewDesign() {
   const session = useAuthSession();
   const savingNeedsAccount = (session.data?.auth_required ?? false) && !session.data?.user;
 
-  const [category, setCategory] = useState<CategoryTab>("scratch");
+  const [synthSeed] = useState<SynthesizerSeed | null>(() => readInitialSynthSeed());
+  const [category, setCategory] = useState<CategoryTab>(() => (synthSeed ? "spec" : "scratch"));
   const [editorMode, setEditorMode] = useState<EditorMode>("yaml");
   const [query, setQuery] = useState("");
   const [fuelFilter, setFuelFilter] = useState("");
@@ -259,6 +277,17 @@ export function NewDesign() {
         <p className="guide-note">{CATEGORY_NOTES[category]}</p>
         {category === "scratch" ? (
           <KilnWizard
+            onComplete={(generatedSource) => {
+              setLoadError(null);
+              create.reset();
+              setSelectedKey(null);
+              setSource(generatedSource);
+              setEditorMode("yaml");
+            }}
+          />
+        ) : category === "spec" ? (
+          <KilnSynthesizer
+            seed={synthSeed}
             onComplete={(generatedSource) => {
               setLoadError(null);
               create.reset();

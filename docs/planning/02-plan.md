@@ -47,9 +47,10 @@ products and aimed at industry. So:
   a candidate dependency for convection and radiation correlations.
 
 ### Decisions
-- **2026-10-21 · Hosting:** one EC2 instance running the self-hosted compose file, as Glazecalc
-  does. Hosted and self-hosted are the same thing. See
-  [ADR 0011](../adr/0011-hosted-on-one-ec2-instance.md).
+- **2026-10-21 · Hosting (updated 2026-12-02):** originally planned for one EC2 instance
+  ([ADR 0011](../adr/0011-hosted-on-one-ec2-instance.md)); the live hosted app now deploys from
+  `main` to Google Cloud Run (`https://kilndesigner.glazecalcapp.com`, see
+  [CLOUD_RUN.md](../CLOUD_RUN.md)). Self-hosted Compose remains supported for local/studio runs.
 - **2026-10-21 · Business model:** everything is free and MIT-licensed, including the hosted
   app. No billing in the plan.
 - **2026-10-21 · First kiln:** an electric front-loader box: a rectangular brick chamber with a
@@ -426,8 +427,56 @@ references used. The plans print the working, so a builder can check it.
     - ADR 0018 (`docs/adr/0018-design-format.md`) promoted from `proposed` to `accepted` and
       summarized in `docs/reviews/2026-11-30-v2-cutover-status.md`.
   - **Next (legacy v1 retirement checklist in `docs/reviews/2026-11-30-v2-cutover-status.md`):**
-    - Once user/owner signs off on surface parity, cut `kilndesigner.report` / `simulation` /
-      `bom` / `plans` / v1 tests off `examples/olsen/` and retire legacy `v1` physics modules.
+    - Completed in Phases D2–G (2026-12-01): `v1` physics, `model.py`, and `examples/olsen/` were
+      retired and Phases E–G + `ux-quick-wins` merged to `main` (Cloud Run deployment live).
+
+### Where things stand (2026-12-12) & Unified Forward Plan
+
+- **Engine v2 + Surfaces (`main`, Phases D2–G + PRs #29–#35):** `design2` (`schema: 2`, ADR 0018)
+  is the strict zero-invention source format for all 52 built Olsen reference kilns, 20 templates,
+  and 13 user examples. Engine v2 powers the CLI (`v2-*`), FastAPI (`/api/v2/*`), `arq` worker,
+  MCP server, and React Web UI (`/reference`, `/designs/*`, `/compare`, `/share`).
+- **Resolved Brick-by-Brick Models (`v3`, `kilndesigner.resolved`, `schema: 3`, started 2026-12-02):**
+  Six complete OpenCascade (`build123d`) models (`skutt-km-1227-3`, `kahler-salt`, `olsen-50-car`,
+  `olsen-50-patent`, `meaders-groundhog`, `olsen-fast-fire`) follow
+  [process.md](../modeling/process.md): every unprinted value is an explicit labelled `choice:`,
+  maker figures stay in `printed:` as post-hoc checks, sections are cut directly from the 3D solid,
+  and `chimney.py` / `stoked.py` model warming stacks and natural-draft wood firing.
+- **Fluid Dynamics & Coupled Solver Benchmark (`2026-12-12`, [fluid-dynamics-pilots-r2.md](../research/fluid-dynamics-pilots-r2.md)):**
+  - **NIST FDS 6.11.2 is permanently retired** as both candidate solver and reference baseline due
+    to `-32.5%` thick-orifice vena-contracta bias, clamped-$T_{\text{ware}}$ wall re-radiation
+    distortion (`3.47x` missing flux), coarse `&HVAC` chimney spillover, and `~1 h` per frozen
+    snapshot.
+  - **Selected zero-Docker architecture (`R2-5` + `R2-4`):** arch-weighted 2.5D `scikit-fem`
+    (`Q2-Q1` Taylor-Hood $W(z)$ Brinkman-Oseen) + 3D `Embree` WSGG + `Cantera 3.2` GRI-3.0 PSR
+    burnout + floating `CellWall`/`EarthSurface` + `SUNDIALS IDA` + Arrhenius Orton Cone kinetic
+    integrator + throat-referenced low-$Re$ $K(Re)$ correlations and Morris sensitivity ranking.
+    Optional two-way 3D `OpenFOAM v2512` (`R2-2`) remains available for asymmetric 3D CAD audits.
+- **Unified Forward Milestones (`U1–U5`):**
+  - **U1 — Explicit-Choice Resolution & Unified Setting (`v2/resolve.py`, `data/reference_kilns.yaml`, `v2/schedule.py`):**
+    Keep `design2` strictly source-pure (`resolve=False` default on low-level checks), while providing
+    explicit, cited `ResolvedChoice` completion (`resolve=True` default in UI/workbench) and one
+    unified `Setting` schema across `v2`, `design2`, and `resolved` (replacing unsourced constants
+    in `v2/schedule.py`).
+  - **U2 — Round 2 Physics Promotion & 52/52 Reference Matching (`v2/heat/{cones_kinetic,loss_bands,cantera_psr,fem25d}.py`, `v2/benchmarks.py`):**
+    Promote zero-Docker `R2-5`/`R2-4` physics into `core/`, fix catenary zero-area geometry and
+    target-stop firing limits, and run all **52 / 52** resolved reference kilns through 2D/3D
+    geometry, cold/hot statics, BOM, transient firing + spatial $\Delta\text{Cone}$, and a
+    **Reference Match Scorecard** (`PrintedBenchmark`) against printed book records.
+  - **U3 — Reference-Backed New Kiln Synthesis (`v2/synthesize.py`):**
+    Given a potter's design brief (stacking volume, target cone, fuel, draft, lining, max outside
+    width, elevation, car vs door), retrieve the closest built reference kilns from
+    `data/reference_kilns.yaml`, synthesize a complete zero-missing-field `schema: 2` kiln, verify
+    statics/draft/firing/uniformity, and rank key design choices.
+  - **U4 — Full UI & Surface Parity (`api/`, `cli/`, `mcp-server/`, `web/`):**
+    Auto-analyze all 52 reference kilns in `/reference` with explicit-choice toggle, Reference Match
+    Scorecard, Spatial Cone Map, Choices Ledger, inline firing curves, and 1-click access to all 6
+    `resolved` (`schema: 3`) OpenCascade B-rep 3D meshes and cut sheets, plus **"Design from Spec"**
+    and **"Design Similar Kiln"** workflows in `/designs/new`.
+  - **U5 — Expanding Parameterized `resolved` Brick-by-Brick Families:**
+    Continue adding parameterized `build123d` + `laid.py` families on `resolved/build.py` (starting
+    with a wood/gas downdraft family and the owner's PNW electric+propane castable-dome cross-draft
+    hybrid).
 
 **First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
 2026-11-18). The review of every design found 304 problems (45 critical), so the designs are

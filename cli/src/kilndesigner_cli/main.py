@@ -51,6 +51,7 @@ from kilndesigner.v2 import (
     preset_schedules,
 )
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
+from kilndesigner.v2.synthesize import KilnDesignBrief, synthesize_kiln
 
 app = typer.Typer(no_args_is_help=True, help="Design kilns from YAML design files.")
 
@@ -152,6 +153,19 @@ def v2_summary(report: V2Report) -> str:
     else:
         lines.append(f"  Heat ({report.heat.kind}): {report.heat.message}")
         lines.extend(_format_metrics(report.heat.numbers, report.heat.units))
+    if report.resolved:
+        lines.append(f"  Resolved choices: {len(report.choices)}")
+    if report.benchmarks:
+        matched = sum(
+            1 for b in report.benchmarks if b.get("status") in ("match", "lower_bound_ok")
+        )
+        lines.append(f"  Benchmarks: {matched}/{len(report.benchmarks)} match printed facts")
+    if report.spatial_cones is not None:
+        sc = report.spatial_cones
+        lines.append(
+            f"  Spatial cones (2.5D): ΔCone={sc.get('delta_cone')} "
+            f"({sc.get('min_cone')}–{sc.get('max_cone')})"
+        )
     lines.append(f"  Steps (provenance): {len(report.steps)}")
     if report.missing:
         lines.append(f"  Missing ({len(report.missing)}):")
@@ -230,11 +244,21 @@ def v2_design(
             help="Include principled engineering checks from the V2Report",
         ),
     ] = False,
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Run engine v2 statics and heat on an ADR 0018 (design2) YAML file."""
     spec = _load_v2(design)
     limit_s = _firing_limit_seconds(design, firing_limit)
-    report = design_spec(spec, run_firing=run_firing, firing_limit_s=limit_s)
+    if resolve:
+        report = design_spec(spec, run_firing=run_firing, firing_limit_s=limit_s, resolve=True)
+    else:
+        report = design_spec(spec, run_firing=run_firing, firing_limit_s=limit_s)
     findings = checks_from_report(spec, report) if checks else ()
     report_dict = report.to_dict()
     if checks:
@@ -265,11 +289,23 @@ def v2_simulate(
         str | None,
         typer.Option("--firing-limit", help="Firing duration cap, e.g. '4h' or '30 min'"),
     ] = None,
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Run transient v2 DAE firing on an ADR 0018 (design2) YAML file and write Parquet results."""
     spec = _load_v2(design)
     limit_s = _firing_limit_seconds(design, firing_limit)
-    report, firing = design_spec_with_firing(spec, run_firing=True, firing_limit_s=limit_s)
+    if resolve:
+        report, firing = design_spec_with_firing(
+            spec, run_firing=True, firing_limit_s=limit_s, resolve=True
+        )
+    else:
+        report, firing = design_spec_with_firing(spec, run_firing=True, firing_limit_s=limit_s)
     out.mkdir(parents=True, exist_ok=True)
     report_path = out / "v2-report.json"
     report_path.write_text(json.dumps(report.to_dict(), indent=2), encoding="utf-8")
@@ -1246,3 +1282,78 @@ def v2_engineering(
         typer.echo(json.dumps(payload, indent=2))
         return
     typer.echo(_format_engineering_summary(spec, found, doors, hyb, sheets))
+
+
+@app.command("v2-synthesize")
+def v2_synthesize(
+    volume_l: Annotated[
+        float, typer.Option("--volume-l", help="Target ware stack volume (liters)")
+    ],
+    cone: Annotated[
+        str, typer.Option("--cone", help="Target pyrometric cone (e.g. '6', '10')")
+    ] = "10",
+    fuel: Annotated[
+        Literal["electric", "propane", "natural_gas", "wood", "oil", "hybrid_electric_gas"],
+        typer.Option("--fuel", help="Heating fuel kind"),
+    ] = "propane",
+    draft: Annotated[
+        Literal["none", "updraft", "downdraft", "crossdraft", "catenary"],
+        typer.Option("--draft", help="Draft configuration"),
+    ] = "downdraft",
+    atmosphere: Annotated[
+        Literal["oxidation", "reduction", "salt_soda"],
+        typer.Option("--atmosphere", help="Target firing atmosphere"),
+    ] = "reduction",
+    roof: Annotated[
+        Literal["auto", "vault", "catenary", "dome", "flat"],
+        typer.Option("--roof", help="Roof form preference"),
+    ] = "auto",
+    max_width_m: Annotated[
+        float | None, typer.Option("--max-width-m", help="Optional outer width cap in meters")
+    ] = None,
+    target_hours: Annotated[
+        float | None,
+        typer.Option("--target-hours", help="Optional target firing duration in hours"),
+    ] = None,
+    name: Annotated[str, typer.Option("--name", help="Kiln design name")] = "Synthesized Kiln",
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", help="Folder in which to write design2.yaml & v2-report.json"),
+    ] = None,
+    no_firing: Annotated[
+        bool, typer.Option("--no-firing", help="Skip cold-to-cone firing simulation")
+    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the full synthesis JSON")] = False,
+) -> None:
+    """Synthesize a buildable schema-2 kiln from an engineering brief and reference precedents."""
+    if not math.isfinite(volume_l) or volume_l <= 0:
+        typer.echo("--volume-l must be positive and finite", err=True)
+        raise typer.Exit(code=2)
+    brief = KilnDesignBrief(
+        ware_volume_l=volume_l,
+        target_cone=cone,
+        fuel_kind=fuel,
+        draft_kind=draft,
+        atmosphere=atmosphere,
+        max_outer_width_m=max_width_m,
+        target_firing_hours=target_hours,
+        roof_preference=roof,
+        name=name,
+    )
+    synthesized = synthesize_kiln(brief, run_firing=not no_firing)
+    payload = synthesized.to_dict()
+    if out is not None:
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "design2.yaml").write_text(synthesized.yaml_text, encoding="utf-8")
+        (out / "v2-report.json").write_text(
+            json.dumps(synthesized.report.to_dict(), indent=2), encoding="utf-8"
+        )
+    if as_json:
+        typer.echo(json.dumps(payload, indent=2))
+        return
+    typer.echo(v2_summary(synthesized.report))
+    typer.echo("  Nearest Precedents:")
+    for prec in synthesized.precedents:
+        typer.echo(
+            f"    - {prec.kiln_id} ({prec.similarity_score:.2f}): {', '.join(prec.shared_traits)}"
+        )

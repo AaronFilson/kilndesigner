@@ -26,7 +26,21 @@ _FLOOR_CLEARANCE_M = 2.5 * _INCH_M  # 0.0635 m under bottom setter shelf (Olsen 
 
 # Midpoint of Olsen pp. 33-35 shelf areal density (8-22 lb per 12x24 in shelf = 19.5-53.7 kg/m^2)
 _SHELF_AREAL_DENSITY_KG_M2 = 36.6
-_POST_MASS_KG = 0.45  # typical ~22 cm refractory square/triangular kiln post
+# Sourced setting defaults (docs/research/kiln-settings.md §2–§4, Potclays/IPS cordierite):
+# - Ware density: nominal 160 kg/m³ inside EU BREF Ceramic Manufacturing 60–260 kg/m³ band
+# - Posts per shelf: 3 per full shelf (Potclays / IPS user guide p. 12 stable 3-point support)
+# - Post mass: 1.5 × 1.5 in section × clear height × IPS cordierite 1950 kg/m³ (1.85–2.20 g/cm³)
+# - Default clear tier height: 8 in = 0.2032 m (9 in pitch less 1 in shelf; Olsen pp. 132, 141)
+DEFAULT_WARE_DENSITY_KG_M3 = 160.0
+SETTING_DENSITY_PRESETS: dict[str, float] = {
+    "light": 60.0,
+    "nominal": 160.0,
+    "heavy": 260.0,
+}
+DEFAULT_POSTS_PER_SHELF = 3
+DEFAULT_POST_SECTION_M = 1.5 * _INCH_M  # 0.0381 m (1.5 x 1.5 in dealer standard)
+DEFAULT_CORDIERITE_DENSITY_KG_M3 = 1950.0
+DEFAULT_SHELF_CLEARANCE_M = 8.0 * _INCH_M  # 0.2032 m clear tier height
 
 
 @dataclass(frozen=True)
@@ -476,8 +490,9 @@ def furniture_from_spec(
     spec: KilnSpec,
     *,
     shelf_size_m: tuple[float, float] | None = None,
-    shelf_clearance_m: float = 0.22,
-    ware_density_kg_m3: float = 320.0,
+    shelf_clearance_m: float = DEFAULT_SHELF_CLEARANCE_M,
+    ware_density_kg_m3: float = DEFAULT_WARE_DENSITY_KG_M3,
+    posts_per_shelf: int = DEFAULT_POSTS_PER_SHELF,
     preview: GeometryPreview | None = None,
 ) -> FurnitureLayout:
     """Compute kiln shelf/post layout, stacking volume, and thermal load from ``KilnSpec``."""
@@ -485,6 +500,8 @@ def furniture_from_spec(
         raise ValueError("shelf_clearance_m must be positive and finite")
     if ware_density_kg_m3 < 0.0 or not math.isfinite(ware_density_kg_m3):
         raise ValueError("ware_density_kg_m3 must be non-negative and finite")
+    if posts_per_shelf < 1:
+        raise ValueError("posts_per_shelf must be at least 1")
     if shelf_size_m is not None:
         sw, sd = shelf_size_m
         if sw <= 0.0 or sd <= 0.0 or not (math.isfinite(sw) and math.isfinite(sd)):
@@ -494,6 +511,12 @@ def furniture_from_spec(
 
     geom = preview if preview is not None else geometry_preview_from_spec(spec)
     ch_spec_map = {ch.name: ch for ch in spec.chambers}
+    post_mass_kg = (
+        DEFAULT_POST_SECTION_M
+        * DEFAULT_POST_SECTION_M
+        * shelf_clearance_m
+        * DEFAULT_CORDIERITE_DENSITY_KG_M3
+    )
 
     total_shelves = 0
     total_posts = 0
@@ -503,7 +526,13 @@ def furniture_from_spec(
     rep_layers = 0
     rep_sw = sw
     rep_sd = sd
-    notes: list[str] = []
+    notes: list[str] = [
+        f"choice: ware density {ware_density_kg_m3:.0f} kg/m³ "
+        "(EU BREF 60–260 kg/m³ band, kiln-settings.md §2)",
+        f"choice: {posts_per_shelf} cordierite posts/shelf "
+        f"(1.5×1.5 in × {shelf_clearance_m / _INCH_M:.1f} in, "
+        f"{post_mass_kg:.2f} kg/post at 1950 kg/m³ IPS cordierite; Potclays/IPS)",
+    ]
 
     for ch_prev in geom.chambers:
         ch_spec = ch_spec_map.get(ch_prev.name)
@@ -530,10 +559,10 @@ def furniture_from_spec(
 
         layers = max(1, int(usable_h // shelf_clearance_m))
         ch_shelves = shelves_layer * layers
-        ch_posts = 4 * ch_shelves
+        ch_posts = posts_per_shelf * ch_shelves
         ch_stack_vol = shelves_layer * used_w * used_d * usable_h
         ch_furn_mass = (
-            ch_shelves * used_w * used_d * _SHELF_AREAL_DENSITY_KG_M2 + ch_posts * _POST_MASS_KG
+            ch_shelves * used_w * used_d * _SHELF_AREAL_DENSITY_KG_M2 + ch_posts * post_mass_kg
         )
 
         total_shelves += ch_shelves

@@ -990,8 +990,8 @@ def test_furniture_from_spec_rectangular_circular_and_validation() -> None:
     assert rect_furn.shelves_per_layer == 2
     assert rect_furn.shelf_layers == 4
     assert rect_furn.total_shelves == 8
-    assert rect_furn.post_count == 32
-    assert rect_furn.ware_mass_kg == pytest.approx(rect_furn.stacking_volume_m3 * 320.0)
+    assert rect_furn.post_count == 24
+    assert rect_furn.ware_mass_kg == pytest.approx(rect_furn.stacking_volume_m3 * 160.0)
     assert rect_furn.total_thermal_load_kg == pytest.approx(
         rect_furn.furniture_mass_kg + rect_furn.ware_mass_kg
     )

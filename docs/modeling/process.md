@@ -397,7 +397,7 @@ most change the result, then the limits of the physics. Say which checks ran and
 ## Tools and prior work looked at (2026-12-04)
 
 Where the time goes on a kiln: reading figures and deciding what they mean (most of it), the
-full test suite (about 12 minutes, CPU), label clashes on the sheet. OCR, rendering and building
+full test suite (about 15 minutes via `scripts/check.py full`, CPU), label clashes on the sheet. OCR, rendering and building
 the solid are seconds.
 
 | Looked at | Finding | Use |
@@ -522,7 +522,10 @@ every kind" still holds. The fast-fire kiln left that folder on 2026-12-08, when
 and sheet were written.
 
 Not done yet: mortar joints (bricks are laid tight, the joint in the nominal size, as Olsen's
-sums have it); a flow case cut from the brick list; walls two bricks thick with headers.
+sums have it); walls two bricks thick with headers. (A flow case cut from the brick list was
+completed 2026-12-08; NIST FDS was subsequently retired 2026-12-12 in favor of the in-repo
+`R2-5` 2.5D `scikit-fem` + `Embree` + `Cantera` + `SUNDIALS IDA` engine, see
+`docs/research/fluid-dynamics-pilots-r2.md`.)
 
 ## Still open
 
@@ -532,11 +535,11 @@ sums have it); a flow case cut from the brick list; walls two bricks thick with 
   the heat for any kind, and for this kiln it is most of the loss. Its ground is taken at one
   age rather than heated through the firing, and its fire has no bed and no pulse between
   stokes.
-- The chimney's own heat (`chimney.py`) is in the groundhog and the Kähler kiln. The gas over
-  the ware (`stoked.py`: hotter than the ware by what its radiation can pass) is in the
-  groundhog only: the three burner-fired kilns still take their gas at the ware's temperature,
-  which keeps more of the fuel's heat than a real kiln does. Soot's radiation, air leaking
-  into a chimney and a passive damper are in none.
+- The chimney's own heat (`chimney.py`) is in the groundhog, the fast-fire (`stoked`), and the
+  Kähler kiln. The gas over the ware (`stoked.py`: hotter than the ware by what its radiation
+  can pass) is shared by `groundhog` and `fast-fire`; the three burner-fired kilns still take
+  their gas at the ware's temperature, which keeps more of the fuel's heat than a real kiln
+  does. Soot's radiation, air leaking into a chimney and a passive damper are in none.
 - Steel is in the two Olsen 50 models only (frame, burners and manifolds; on the patent's
   frame also the joists, the door's frame, its hinges and latches), laid out but not sized; no
   car, casing or gas train is in any solid.

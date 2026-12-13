@@ -1407,4 +1407,228 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Checks" }));
     expect((await screen.findByRole("alert")).textContent).toBe("Checks err");
   });
+
+  it("supports ReferenceBrowser resolve toggle, reference facts, CAD schema-3 viewer, Design similar kiln, and NewDesign Design from Spec", async () => {
+    const fastYaml = "schema: 2\nname: Olsen fast-fire wood kiln\nmode: reference\n";
+    server.routes.set("GET /api/v2/catalog", () =>
+      json([
+        {
+          id: "fast-fire",
+          name: "Olsen fast-fire wood kiln",
+          category: "reference",
+          fuels: ["wood"],
+          roof_forms: ["vault"],
+          chamber_count: 1,
+          target_cone: "10",
+        },
+      ]),
+    );
+    server.routes.set("GET /api/v2/catalog/fast-fire", () =>
+      json({
+        id: "fast-fire",
+        name: "Olsen fast-fire wood kiln",
+        category: "reference",
+        fuels: ["wood"],
+        roof_forms: ["vault"],
+        chamber_count: 1,
+        target_cone: "10",
+        source: fastYaml,
+      }),
+    );
+    server.routes.set("GET /api/v2/reference/fast-fire", () =>
+      json({
+        id: "fast-fire",
+        citation: "Olsen, Kiln Book p. 139",
+        facts: {
+          "heat.firing_time": {
+            value: [3.5, 4.0],
+            unit: "h",
+            low: 3.5,
+            high: 4.0,
+            basis: "printed",
+            note: "p. 139 | 3.5-4 h",
+          },
+        },
+        resolved_cad_ids: ["olsen-fast-fire"],
+      }),
+    );
+    server.routes.set("POST /api/v2/geometry", () =>
+      json({
+        id: "fast-fire",
+        name: "Olsen fast-fire wood kiln",
+        units: "m",
+        plan_bounds: { min_x: 0, max_x: 1, min_y: -0.5, max_y: 0.5 },
+        section_bounds: { min_x: 0, max_x: 1, min_z: 0, max_z: 1.2 },
+        chambers: [],
+        roofs: [],
+        fireboxes: [],
+        bag_walls: [],
+        chimneys: [],
+        openings: [],
+        flues: [],
+        settings: [],
+        dimensions: [],
+        missing: [],
+      }),
+    );
+    server.routes.set("POST /api/v2/design", () =>
+      json({
+        id: "fast-fire",
+        name: "Olsen fast-fire wood kiln",
+        mode: "reference",
+        resolved: true,
+        statics: {
+          kind: "sprung-arch",
+          stands: { cold: true, hot: true },
+          all_stand: true,
+          numbers: {},
+          bands: {},
+          units: {},
+          missing: [],
+          steps: [],
+        },
+        heat: null,
+        missing: [],
+        units: {},
+        steps: [],
+        choices: [],
+        benchmarks: [],
+        spatial_cones: null,
+        sensitivity: [],
+      }),
+    );
+    server.routes.set("GET /api/v2/resolved", () =>
+      json([
+        {
+          id: "olsen-fast-fire",
+          name: "Olsen Fast-Fire Wood Kiln",
+          kind: "fast_fire",
+          design2_id: "fast-fire",
+          source_count: 10,
+          value_count: 25,
+        },
+      ]),
+    );
+    server.routes.set("GET /api/v2/resolved/olsen-fast-fire", () =>
+      json({
+        id: "olsen-fast-fire",
+        name: "Olsen Fast-Fire Wood Kiln",
+        kind: "fast_fire",
+        design2_id: "fast-fire",
+        part_count: 1,
+        total_volume_m3: 0.5,
+        counts_by_kind: { wall_brick: 1 },
+        volumes_by_kind_m3: { wall_brick: 0.5 },
+        values: [{ path: "chamber.length", value: "36 in", source: "p139", choice: null }],
+        report: {},
+        report_markdown: "# Report",
+        source: "schema: 3",
+      }),
+    );
+    server.routes.set("GET /api/v2/resolved/olsen-fast-fire/mesh", () =>
+      json({
+        id: "olsen-fast-fire",
+        name: "Olsen Fast-Fire Wood Kiln",
+        units: "m",
+        part_count: 1,
+        bounds: { min: [0, 0, 0], max: [1, 1, 1] },
+        parts: [
+          {
+            name: "brick-1",
+            kind: "wall_brick",
+            material: "ifb",
+            positions: [0, 0, 0, 0.2, 0, 0, 0.2, 0.1, 0],
+            indices: [0, 1, 2],
+          },
+        ],
+      }),
+    );
+
+    await app("/reference");
+    fireEvent.click(await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" }));
+    expect(await screen.findByText("Published Source & Printed Facts")).toBeTruthy();
+
+    // Resolve & Analyze button sends resolve: true
+    fireEvent.click(screen.getByRole("button", { name: "Resolve & Analyze" }));
+    await waitFor(() =>
+      expect(server.sent["POST /api/v2/design"]).toEqual({ source: fastYaml, resolve: true }),
+    );
+
+    // Open linked schema-3 Brick-by-Brick CAD tab
+    fireEvent.click(screen.getByRole("button", { name: "Open CAD (olsen-fast-fire)" }));
+    expect(await screen.findByText(/OpenCascade Brick-by-Brick Models/)).toBeTruthy();
+    expect(await screen.findByText(/Solid Summary/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Olsen Fast-Fire Wood Kiln" }));
+
+    // Go back to catalog tab and click "Design similar kiln" -> opens /designs/new on Design from Spec tab
+    fireEvent.click(screen.getByRole("tab", { name: "Kiln Catalog" }));
+    server.routes.set("POST /api/v2/synthesize", () =>
+      json({
+        name: "Synthesized Olsen",
+        yaml_text: "schema: 2\nname: Synthesized Olsen\nmode: user\n",
+        report: {
+          id: "synthesized",
+          name: "Synthesized Olsen",
+          mode: "user",
+          statics: null,
+          heat: null,
+          missing: [],
+          units: {},
+          steps: [],
+        },
+        precedents: [
+          {
+            kiln_id: "fast-fire",
+            name: "Olsen Fast-Fire",
+            similarity_score: 0.92,
+            shared_traits: ["wood", "downdraft"],
+            volume_m3: 0.4,
+            fuel_kind: "wood",
+            draft_kind: "down",
+            citation: "Olsen p. 139",
+          },
+        ],
+        design_rationale: [
+          { parameter: "chamber_dimensions", value: "0.9 x 0.7 m", reason: "Sized from 350 L brief" },
+        ],
+        firing_summary: null,
+      }),
+    );
+    server.routes.set("POST /api/v2/check", () =>
+      json({
+        id: "synthesized",
+        name: "Synthesized Olsen",
+        mode: "user",
+        target_cone: "10",
+        chambers: ["chamber"],
+        roofs: ["roof"],
+        fuels: ["propane"],
+        missing: [],
+      }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Design similar kiln" }));
+    expect(await screen.findByRole("heading", { name: "New design" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Design from Spec" }).getAttribute("aria-selected")).toBe("true");
+
+    // Fill optional fields and synthesize
+    fireEvent.change(screen.getByLabelText("Design name"), { target: { value: "My Synth Kiln" } });
+    fireEvent.change(screen.getByLabelText("Ware stack volume (L)"), { target: { value: "400" } });
+    fireEvent.change(screen.getByLabelText("Target cone"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Fuel / heat source"), { target: { value: "propane" } });
+    fireEvent.change(screen.getByLabelText("Draft"), { target: { value: "downdraft" } });
+    fireEvent.change(screen.getByLabelText("Atmosphere"), { target: { value: "reduction" } });
+    fireEvent.change(screen.getByLabelText("Roof form"), { target: { value: "vault" } });
+    fireEvent.change(screen.getByLabelText("Max outer width (m, optional)"), { target: { value: "1.2" } });
+    fireEvent.change(screen.getByLabelText("Target firing hours (optional)"), { target: { value: "8" } });
+    fireEvent.click(screen.getByLabelText(/Validate cold-to-cone firing/));
+    fireEvent.click(screen.getByRole("button", { name: "Synthesize Kiln" }));
+
+    expect(await screen.findByText("Nearest Published Reference Precedents")).toBeTruthy();
+    expect(screen.getByText("Sizing & Material Rationale")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Load into editor" }));
+    await waitFor(() =>
+      expect(yaml().state.doc.toString()).toBe("schema: 2\nname: Synthesized Olsen\nmode: user\n"),
+    );
+  });
 });

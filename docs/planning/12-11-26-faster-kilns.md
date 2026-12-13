@@ -1,5 +1,7 @@
 # More kilns, sooner: a plan from ten days of modelling
 
+> **2026-12-12 Update:** Round 2 ([fluid-dynamics-pilots-r2.md](../research/fluid-dynamics-pilots-r2.md)) **permanently retired NIST FDS 6.11.2** in favor of the zero-Docker **`R2-5` + `R2-4`** stack (2.5D arch-weighted `scikit-fem` + `Embree` WSGG + `Cantera` PSR + `CellWall` + `SUNDIALS IDA` + Arrhenius Orton Cones + low-$Re$ $K(Re)$ + Morris screen). Stage 0.2/0.3/2.5 FDS tasks and Decision 4 are superseded; Stages 0.1, 0.4, 1 (unified setting), 2.1–2.4, 3 (families), and 4 (surface integration) are folded into milestones **`U1–U5`** in [02-plan.md](02-plan.md).
+
 Written 2026-12-11, at the owner's asking: sort through what was learned, research how others
 use these tools, how sure the output can be, what other tools would help and how the ware,
 shelves and posts can become variables, then "make a plan for digesting this feedback and

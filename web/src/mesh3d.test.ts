@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type { V2GeometryPreview } from "./geometryTypes";
-import { buildKilnMesh, orbitCameraMatrix, projectMeshToSvgFaces } from "./mesh3d";
+import type { V2GeometryPreview, V2ResolvedMeshResponse } from "./geometryTypes";
+import {
+  buildKilnMesh,
+  buildResolvedCadMesh,
+  orbitCameraMatrix,
+  projectMeshToSvgFaces,
+} from "./mesh3d";
 
 function rectVaultPreview(): V2GeometryPreview {
   return {
@@ -503,5 +508,143 @@ describe("orbitCameraMatrix and projectMeshToSvgFaces", () => {
     });
     expect(unculled.length).toBeGreaterThan(0);
     expect(unculled.length).toBeLessThan(mesh.triangleCount);
+  });
+
+  it("renders openings, flues, and settings shelf layers and builds OpenCascade resolved CAD meshes", () => {
+    const withFeatures: V2GeometryPreview = {
+      ...rectVaultPreview(),
+      openings: [
+        {
+          name: "door-front",
+          kind: "door",
+          on_part: "chamber-1",
+          face: "front",
+          x_centre: 0,
+          y_centre: 0,
+          z_foot: 0,
+          z_top: 0.65,
+          width_m: 0.45,
+          height_m: 0.65,
+          diameter_m: null,
+        },
+        {
+          name: "burner-side",
+          kind: "burner-port",
+          on_part: "chamber-1",
+          face: "left",
+          x_centre: 0.4,
+          y_centre: -0.35,
+          z_foot: 0.1,
+          z_top: null,
+          width_m: null,
+          height_m: null,
+          diameter_m: 0.12,
+        },
+        {
+          name: "air-unplaced",
+          kind: "air-inlet",
+          on_part: "chamber-1",
+          face: "back",
+          x_centre: null,
+          y_centre: null,
+          z_foot: 0,
+          z_top: 0.2,
+          width_m: 0.2,
+          height_m: 0.2,
+          diameter_m: null,
+        },
+      ],
+      flues: [
+        {
+          name: "floor-flue",
+          form: "channel",
+          x_min: 0.8,
+          x_max: 1.2,
+          y_min: -0.1,
+          y_max: 0.1,
+          z_floor: 0,
+          z_top: 0.2,
+          width_m: 0.2,
+          height_m: 0.2,
+        },
+        {
+          name: "flue-unplaced",
+          form: "channel",
+          x_min: null,
+          x_max: null,
+          y_min: null,
+          y_max: null,
+          z_floor: null,
+          z_top: null,
+          width_m: null,
+          height_m: null,
+        },
+      ],
+      settings: [
+        {
+          chamber: "chamber-1",
+          x_min: 0.15,
+          x_max: 0.85,
+          y_min: -0.25,
+          y_max: 0.25,
+          z_foot: 0.08,
+          z_top: 0.72,
+          shelf_layers: 3,
+        },
+      ],
+    };
+    const featMesh = buildKilnMesh(withFeatures);
+    expect(featMesh.faces.some((f) => f.layer.startsWith("opening:"))).toBe(true);
+    expect(featMesh.faces.some((f) => f.layer === "flue")).toBe(true);
+    expect(featMesh.faces.some((f) => f.layer === "setting")).toBe(true);
+
+    const cad: V2ResolvedMeshResponse = {
+      id: "skutt-km-1227-3",
+      name: "Skutt KM-1227-3",
+      units: "m",
+      part_count: 5,
+      bounds: { min: [0, 0, 0], max: [1, 1, 1] },
+      parts: [
+        {
+          name: "brick-1",
+          kind: "wall_brick",
+          material: "ifb-k23",
+          positions: [0, 0, 0, 0.2, 0, 0, 0.2, 0.1, 0, 0, 0.1, 0.1],
+          indices: [0, 1, 2, 0, 2, 3],
+        },
+        {
+          name: "arch-1",
+          kind: "arch_brick",
+          material: "hard_brick",
+          positions: [0, 0, 0.5, 0.2, 0, 0.5, 0.1, 0.2, 0.7],
+          indices: [0, 1, 2, 0, 1, 99],
+        },
+        {
+          name: "shelf-1",
+          kind: "furniture_shelf",
+          material: "cordierite",
+          positions: [0.1, 0.1, 0.2, 0.4, 0.1, 0.2, 0.4, 0.4, 0.25],
+          indices: [0, 1, 2],
+        },
+        {
+          name: "steel-band",
+          kind: "steel_frame",
+          material: "steel",
+          positions: [0, 0, 0.3, 0.5, 0, 0.3, 0.5, 0.05, 0.35],
+          indices: [0, 1, 2],
+        },
+        {
+          name: "shell-1",
+          kind: "body",
+          material: null,
+          positions: [0, 0, 0.4, 0.5, 0, 0.4, 0.5, 0.1, 0.45],
+          indices: [0, 1, 2],
+        },
+      ],
+    };
+    const cadMesh = buildResolvedCadMesh(cad, { explodeLayers: true, cutawayFraction: 0.9 });
+    expect(cadMesh.triangleCount).toBeGreaterThan(0);
+    expect(cadMesh.faces.some((f) => f.layer === "arch_brick")).toBe(true);
+    expect(cadMesh.faces.some((f) => f.layer === "steel_frame")).toBe(true);
   });
 });

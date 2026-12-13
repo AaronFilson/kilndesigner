@@ -317,11 +317,13 @@ temperature rise to about ±22 %; a point velocity to about ±50 %. Pressure val
 A `stack_effect` case is mentioned on the FDS forum (**Snippet only**); it was not located in the
 guide (**NOT FOUND**).
 
+> **Retirement Note (2026-12-12):** NIST FDS 6.11.2 has been retired; see [fluid-dynamics-pilots-r2.md](fluid-dynamics-pilots-r2.md). Stage B verification cases were run (see "FDS's tests at this project's cells" below), establishing that FDS's absolute air uncertainty on kiln grids is **about a factor of 1.5 (low confidence)** rather than ±30 %.
+
 Grid (VER §2.3.1 p.5–6, **Read**): "The grid size is the most important numerical parameter"; the
 fall in discretisation error "does not necessarily translate into a comparable decrease in the error
 of a given FDS output quantity"; refine "until the output quantities do not change appreciably".
 
-**What these do to the "13 to 25 % less air" finding.** The project refined the openings (three to
+**What these do to the "13 to 25 % less air" finding (historical note prior to Stage B).** The project refined the openings (three to
 six cells across) and the lanes (two to four) and found the air the same within 5 % and 0.25 %. It
 did not refine the chimney or the chamber as a whole. The heated duct says a buoyant duct at 9 cells
 across draws 15 % less than at 36; Bouchair says FDS draws a third less in its one stack test. Both

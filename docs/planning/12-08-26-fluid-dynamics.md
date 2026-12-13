@@ -1,5 +1,7 @@
 # Fluid dynamics: a plan of small steps, each checked
 
+> **2026-12-12 Update:** **NIST FDS 6.11.2 is permanently retired** following Round 1 and Round 2 ([fluid-dynamics-pilots-r2.md](../research/fluid-dynamics-pilots-r2.md)). Stages A, B, C1, D1–D4, and D6 informed the diagnosis of FDS's thick-orifice, clamped-wall, and snapshot-cost limits; remaining FDS stages (B "Then", C3–C6, A5, C8, and E) are retired and superseded by the `R2-5` 2.5D `scikit-fem` + `R2-4` low-$Re$ $K(Re)$ + `SUNDIALS IDA` stack in `core/`.
+
 Written 2026-12-08, at the owner's asking: "write a plan to do iterative improvements in the
 fluid dynamics use that can be checked against the data in the reference material." Built on
 `docs/research/fds-practice.md` (the sources and their marks are there) and

@@ -54,6 +54,21 @@ export type V2DoorHeaderAnalysis = Schemas["V2DoorHeaderAnalysis"];
 export type V2HybridFiringAnalysis = Schemas["V2HybridFiringAnalysis"];
 export type V2EngineeringRequest = Schemas["V2EngineeringRequest"];
 export type V2EngineeringResponse = Schemas["V2EngineeringResponse"];
+export type Opening2D = Schemas["Opening2D"];
+export type Flue2D = Schemas["Flue2D"];
+export type Setting2D = Schemas["Setting2D"];
+export type V2ReferenceFact = Schemas["V2ReferenceFact"];
+export type V2ReferenceFactsResponse = Schemas["V2ReferenceFactsResponse"];
+export type V2SynthesizeRequest = Schemas["V2SynthesizeRequest"];
+export type V2ReferencePrecedent = Schemas["V2ReferencePrecedent"];
+export type V2DesignRationaleItem = Schemas["V2DesignRationaleItem"];
+export type V2SynthesizeResponse = Schemas["V2SynthesizeResponse"];
+export type V2ResolvedSummary = Schemas["V2ResolvedSummary"];
+export type V2ResolvedValueEntry = Schemas["V2ResolvedValueEntry"];
+export type V2ResolvedDetailResponse = Schemas["V2ResolvedDetailResponse"];
+export type V2ResolvedPartMesh = Schemas["V2ResolvedPartMesh"];
+export type V2ResolvedBounds3D = Schemas["V2ResolvedBounds3D"];
+export type V2ResolvedMeshResponse = Schemas["V2ResolvedMeshResponse"];
 
 export function createClient(baseUrl = "") {
   return createFetchClient<paths>({ baseUrl });

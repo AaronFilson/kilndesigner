@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { V2Band, V2MissingField, V2Report, V2Step } from "../api";
 import { formatBand, formatValue, type UnitSystem, useUnits } from "../units";
+import { V2FiringChart } from "./V2FiringChart";
 
 function standingText(value: boolean | null): string {
   if (value === true) return "stands";
@@ -238,9 +239,82 @@ export function V2ReportView({ report }: { report: V2Report }) {
           rows={[
             ["ID", report.id],
             ["Mode", report.mode],
+            ...(report.resolved ? ([["Resolution", `Resolved (${report.choices?.length ?? 0} explicit choices)`]] as [string, string][]) : []),
           ]}
         />
       </section>
+
+      {report.benchmarks && report.benchmarks.length > 0 && (
+        <section>
+          <h3>Reference Match Scorecard</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th className="number">Printed</th>
+                <th className="number">Predicted</th>
+                <th>Status</th>
+                <th>Citation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.benchmarks.map((b) => (
+                <tr key={b.metric}>
+                  <td>{b.label}</td>
+                  <td className="number">
+                    {b.printed_lo === b.printed_hi
+                      ? `${b.printed_lo.toFixed(2)} ${b.unit}`
+                      : `${b.printed_lo.toFixed(2)}–${b.printed_hi.toFixed(2)} ${b.unit}`}
+                  </td>
+                  <td className="number">
+                    {b.predicted !== null ? `${b.predicted.toFixed(2)} ${b.unit}` : "not run"}
+                  </td>
+                  <td>
+                    <span className="pill">{b.status}</span>
+                  </td>
+                  <td className="muted">{b.citation}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {report.spatial_cones && (
+        <section>
+          <h3>Spatial Cone Uniformity (2.5D Oseen)</h3>
+          <Rows
+            rows={[
+              ["ΔCone spread", report.spatial_cones.delta_cone.toFixed(2)],
+              [
+                "Cone range",
+                `${report.spatial_cones.cone_min.toFixed(2)}–${report.spatial_cones.cone_max.toFixed(2)}`,
+              ],
+              ["Hot spot", `${humanizeKey(report.spatial_cones.hot_spot)}`],
+              ["Cold spot", `${humanizeKey(report.spatial_cones.cold_spot)}`],
+              ["Draft regime", humanizeKey(report.spatial_cones.draft_regime)],
+              ["Mesh", `${report.spatial_cones.elements} Q2 elements (${report.spatial_cones.dofs} DOFs)`],
+            ]}
+          />
+          {Object.keys(report.spatial_cones.probes).length > 0 && (
+            <div className="spatial-probes" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "0.4rem", marginTop: "0.5rem" }}>
+              {Object.entries(report.spatial_cones.probes).map(([loc, val]) => (
+                <div key={loc} className="pill" style={{ justifyContent: "space-between", display: "flex" }}>
+                  <span>{humanizeKey(loc)}</span>
+                  <strong>c/{val.toFixed(2)}</strong>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {report.firing_summary && report.firing_series && (
+        <section>
+          <h3>Transient Firing Curve</h3>
+          <V2FiringChart summary={report.firing_summary} points={report.firing_series} />
+        </section>
+      )}
 
       <section>
         <h3>Statics</h3>
@@ -311,6 +385,51 @@ export function V2ReportView({ report }: { report: V2Report }) {
           </>
         )}
       </section>
+
+      {report.choices && report.choices.length > 0 && (
+        <section>
+          <h3>Explicit Resolved Choices</h3>
+          <details className="working">
+            <summary>Show {report.choices.length} explicit engineering choices</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th>Path</th>
+                  <th>Value</th>
+                  <th>Basis</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.choices.map((c, idx) => (
+                  <tr key={`${c.path}-${idx}`}>
+                    <td><code>{c.path}</code></td>
+                    <td>{String(c.value)}{c.unit ? ` ${c.unit}` : ""}</td>
+                    <td>{c.basis}</td>
+                    <td className="muted">{c.source}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </section>
+      )}
+
+      {report.sensitivity && report.sensitivity.length > 0 && (
+        <section>
+          <h3>Choice Sensitivity (Morris Screening)</h3>
+          <dl className="rows">
+            {report.sensitivity.map((s) => (
+              <div key={s.path}>
+                <dt>{s.label}</dt>
+                <dd>
+                  μ* = {s.mu_star.toFixed(2)} {s.unit} (band {s.low_value.toFixed(2)}–{s.high_value.toFixed(2)} {s.unit})
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {report.steps.length > 0 && (
         <section>

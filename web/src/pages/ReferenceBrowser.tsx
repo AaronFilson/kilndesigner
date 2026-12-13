@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   checkV2Design,
   fetchV2CatalogItem,
+  resolvedSheetSvgUrl,
   useCreateDesign,
   useLibrary,
   useStartBuild,
@@ -15,6 +16,10 @@ import {
   useV2Engineering,
   useV2Geometry,
   useV2Hardware,
+  useV2ReferenceFacts,
+  useV2ResolvedDetail,
+  useV2ResolvedMesh,
+  useV2ResolvedModels,
   type V2CatalogEntry,
   type V2CheckResponse,
 } from "../api";
@@ -31,12 +36,13 @@ import { YamlEditor } from "../components/YamlEditor";
 import { buildSharePath } from "../share";
 import { useUnits } from "../units";
 
-type ReferenceTab = "catalog" | "library";
+type ReferenceTab = "catalog" | "library" | "cad";
 type OutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
 type CategoryFilter = "" | V2CatalogEntry["category"];
 type GeometryViewMode = "2d" | "3d";
 
 const STARTER_YAML = "schema: 2\nmode: user\n";
+const SYNTH_SEED_STORAGE_KEY = "kilndesigner.synthSeed";
 
 const CATEGORY_LABELS: Record<V2CatalogEntry["category"], string> = {
   reference: "Reference kilns",
@@ -77,6 +83,116 @@ function LibraryPanel() {
   return <LibraryDrawer library={lib.data} />;
 }
 
+function ResolvedCadPanel({
+  selectedModelId,
+  onSelectModel,
+}: {
+  selectedModelId: string | null;
+  onSelectModel: (id: string) => void;
+}) {
+  const list = useV2ResolvedModels(true);
+  const activeId = selectedModelId ?? list.data?.[0]?.id ?? null;
+  const detail = useV2ResolvedDetail(activeId, activeId !== null);
+  const mesh = useV2ResolvedMesh(activeId, activeId !== null, 4.0);
+
+  if (list.isPending) return <p className="muted">Loading Brick-by-Brick CAD catalog…</p>;
+  if (list.isError) return <ErrorAlert error={list.error} />;
+  const items = list.data ?? [];
+
+  return (
+    <div className="split">
+      <section>
+        <h2>OpenCascade Brick-by-Brick Models (schema: 3)</h2>
+        <p className="guide-note">
+          Each resolved CAD kiln pairs every brick, arch course, steel frame, and opening dimension
+          with its primary printed source or labelled engineering choice.
+        </p>
+        <ul className="design-list catalog-list">
+          {items.map((item) => (
+            <li key={item.id}>
+              <div>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => onSelectModel(item.id)}
+                >
+                  {item.name}
+                </button>
+                <div className="catalog-meta">
+                  <span className="pill">{item.kind}</span>
+                  <span className="pill">{item.value_count} ledger values</span>
+                  {item.design2_id && <span className="pill">ref: {item.design2_id}</span>}
+                </div>
+              </div>
+              <code>{item.id}</code>
+            </li>
+          ))}
+        </ul>
+
+        {detail.data && (
+          <div className="report" style={{ marginTop: "1rem" }}>
+            <h3>
+              {detail.data.name} — Solid Summary ({detail.data.part_count} parts)
+            </h3>
+            <dl className="rows">
+              <div>
+                <dt>Total volume</dt>
+                <dd>{detail.data.total_volume_m3.toFixed(3)} m³</dd>
+              </div>
+              {Object.entries(detail.data.counts_by_kind).map(([kind, count]) => (
+                <div key={kind}>
+                  <dt>{kind}</dt>
+                  <dd>
+                    {count} parts ({(detail.data.volumes_by_kind_m3[kind] ?? 0).toFixed(4)} m³)
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <details className="working">
+              <summary>Show {detail.data.values.length} sourced/chosen ledger values</summary>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Path</th>
+                    <th>Value</th>
+                    <th>Basis</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.data.values.map((v) => (
+                    <tr key={v.path}>
+                      <td><code>{v.path}</code></td>
+                      <td>{v.value}</td>
+                      <td className="muted">
+                        {v.source ? `source: ${v.source}` : `choice: ${v.choice ?? ""}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </div>
+        )}
+      </section>
+
+      <section>
+        {mesh.isPending && <p className="muted">Tessellating B-rep bricks…</p>}
+        {mesh.data && <KilnViewer3D resolvedMesh={mesh.data} />}
+        {activeId && (
+          <section className="geometry-panel" style={{ marginTop: "1rem" }}>
+            <h3>Orthographic Architectural Sheet (SVG)</h3>
+            <img
+              src={resolvedSheetSvgUrl(activeId)}
+              alt={`Architectural cut sheet for ${activeId}`}
+              style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
+            />
+          </section>
+        )}
+      </section>
+    </div>
+  );
+}
+
 /** Browse the design2 kiln catalog and materials/burners library, with live 2D preview and Engine v2 workbench. */
 export function ReferenceBrowser() {
   const { units } = useUnits();
@@ -95,7 +211,11 @@ export function ReferenceBrowser() {
   const [roof, setRoof] = useState("");
 
   const [source, setSource] = useState(STARTER_YAML);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<V2CatalogEntry["category"] | null>(null);
   const [selectedName, setSelectedName] = useState("Reference kiln");
+  const [selectedCadId, setSelectedCadId] = useState<string | null>(null);
+  const [resolveGaps, setResolveGaps] = useState(false);
   const [runFiring, setRunFiring] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
@@ -111,17 +231,23 @@ export function ReferenceBrowser() {
   const [handoverTempC, setHandoverTempC] = useState(900);
 
   // The empty starter has no chamber to draw: asking for its drawing only earns a refusal
-  const geometry = useV2Geometry(source, source !== STARTER_YAML);
-  const bom = useV2Bom(source, outputTab === "bom");
-  const bricks = useV2Bricks(source, outputTab === "bom" && showCourses);
-  const checks = useV2Checks(source, outputTab === "checks");
+  const geometry = useV2Geometry(source, source !== STARTER_YAML, resolveGaps);
+  const referenceFacts = useV2ReferenceFacts(
+    selectedId,
+    selectedId !== null && selectedCategory === "reference",
+  );
+  const bom = useV2Bom(source, outputTab === "bom", resolveGaps);
+  const bricks = useV2Bricks(source, outputTab === "bom" && showCourses, resolveGaps);
+  const checks = useV2Checks(source, outputTab === "checks", resolveGaps);
   const engineering = useV2Engineering(source, {
     enabled: outputTab === "checks",
+    resolve: resolveGaps,
     moisturePct,
     handoverTempC,
   });
   const hardware = useV2Hardware(source, {
     enabled: outputTab === "hardware",
+    resolve: resolveGaps,
     ambientTempF,
     voltageV,
     phases,
@@ -169,7 +295,50 @@ export function ReferenceBrowser() {
   const onAnalyze = () => {
     clearTransientState();
     setOutputTab("analysis");
-    design.mutate(runFiring ? { source, run_firing: true } : { source });
+    design.mutate({
+      source,
+      ...(runFiring ? { run_firing: true } : {}),
+      ...(resolveGaps ? { resolve: true } : {}),
+    });
+  };
+
+  const onResolveAnalyze = () => {
+    clearTransientState();
+    setResolveGaps(true);
+    setOutputTab("analysis");
+    design.mutate({
+      source,
+      resolve: true,
+      ...(runFiring ? { run_firing: true } : {}),
+    });
+  };
+
+  const onDesignSimilar = () => {
+    const entry = catalog.data?.find((c) => c.id === selectedId);
+    const fuelRaw = entry?.fuels[0] ?? "propane";
+    const mappedFuel =
+      fuelRaw === "electric" || fuelRaw === "wood" || fuelRaw === "oil"
+        ? fuelRaw
+        : fuelRaw === "natural-gas"
+          ? "natural_gas"
+          : "propane";
+    const roofRaw = entry?.roof_forms[0] ?? "";
+    const mappedRoof =
+      roofRaw === "dome" || roofRaw === "flat" || roofRaw === "vault" ? roofRaw : "auto";
+    try {
+      sessionStorage.setItem(
+        SYNTH_SEED_STORAGE_KEY,
+        JSON.stringify({
+          name: `${selectedName} Derivative`,
+          target_cone: entry?.target_cone ?? "10",
+          fuel_kind: mappedFuel,
+          roof_preference: mappedRoof,
+        }),
+      );
+    } catch {
+      // Ignore storage failures
+    }
+    void navigate({ to: "/designs/new" });
   };
 
   const onFork = () => {
@@ -191,6 +360,8 @@ export function ReferenceBrowser() {
     clearTransientState();
     try {
       const detail = await fetchV2CatalogItem(itemId);
+      setSelectedId(detail.id);
+      setSelectedCategory(detail.category);
       setSelectedName(detail.name);
       setSource(detail.source);
     } catch (err) {
@@ -252,10 +423,24 @@ export function ReferenceBrowser() {
         >
           Materials &amp; Burners Library
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "cad"}
+          className={`tab${activeTab === "cad" ? " active" : ""}`}
+          onClick={() => setActiveTab("cad")}
+        >
+          Brick-by-Brick CAD (schema: 3)
+        </button>
       </div>
 
       {activeTab === "library" ? (
         <LibraryPanel />
+      ) : activeTab === "cad" ? (
+        <ResolvedCadPanel
+          selectedModelId={selectedCadId}
+          onSelectModel={(id) => setSelectedCadId(id)}
+        />
       ) : (
         <div className="split">
           <section>
@@ -342,6 +527,15 @@ export function ReferenceBrowser() {
               <label className="v2-toggle">
                 <input
                   type="checkbox"
+                  checked={resolveGaps}
+                  disabled={busy}
+                  onChange={(e) => setResolveGaps(e.target.checked)}
+                />{" "}
+                Resolve open values
+              </label>
+              <label className="v2-toggle">
+                <input
+                  type="checkbox"
                   checked={runFiring}
                   disabled={busy}
                   onChange={(e) => setRunFiring(e.target.checked)}
@@ -359,6 +553,24 @@ export function ReferenceBrowser() {
               <button type="button" disabled={busy} onClick={onAnalyze}>
                 {design.isPending ? "Analyzing…" : "Analyze"}
               </button>
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy || source === STARTER_YAML}
+                onClick={onResolveAnalyze}
+              >
+                Resolve &amp; Analyze
+              </button>
+              {selectedId && (
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={busy}
+                  onClick={onDesignSimilar}
+                >
+                  Design similar kiln
+                </button>
+              )}
               <button type="button" className="secondary" disabled={busy} onClick={onFork}>
                 {create.isPending ? "Forking…" : "Fork into my designs"}
               </button>
@@ -410,6 +622,48 @@ export function ReferenceBrowser() {
                 ) : (
                   <KilnViewer3D preview={geometry.data} />
                 )}
+              </section>
+            )}
+
+            {referenceFacts.data && (
+              <section className="report" style={{ marginBottom: "1rem" }}>
+                <h3>Published Source &amp; Printed Facts</h3>
+                <p className="muted">{referenceFacts.data.citation}</p>
+                {referenceFacts.data.resolved_cad_ids.length > 0 && (
+                  <div className="toolbar" style={{ marginBottom: "0.5rem" }}>
+                    <span className="muted">Brick-by-brick CAD:</span>
+                    {referenceFacts.data.resolved_cad_ids.map((cadId) => (
+                      <button
+                        key={cadId}
+                        type="button"
+                        className="secondary"
+                        onClick={() => {
+                          setSelectedCadId(cadId);
+                          setActiveTab("cad");
+                        }}
+                      >
+                        Open CAD ({cadId})
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <details className="working">
+                  <summary>
+                    Show {Object.keys(referenceFacts.data.facts).length} printed reference facts
+                  </summary>
+                  <dl className="rows">
+                    {Object.entries(referenceFacts.data.facts).map(([k, f]) => (
+                      <div key={k}>
+                        <dt><code>{k}</code></dt>
+                        <dd>
+                          {f.value !== null && f.value !== undefined ? JSON.stringify(f.value) : ""}
+                          {f.unit ? ` ${f.unit}` : ""}
+                          {f.note ? ` — ${f.note}` : ""}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
               </section>
             )}
 
@@ -579,7 +833,7 @@ export function ReferenceBrowser() {
               />
             )}
 
-            {outputTab === "schedule" && <V2ScheduleView source={source} />}
+            {outputTab === "schedule" && <V2ScheduleView source={source} resolve={resolveGaps} />}
           </section>
         </div>
       )}

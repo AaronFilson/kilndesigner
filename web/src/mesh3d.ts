@@ -5,9 +5,13 @@ import type {
   BagWall2D,
   Chimney2D,
   Firebox2D,
+  Flue2D,
+  Opening2D,
   PlanChamber2D,
   SectionRoof2D,
+  Setting2D,
   V2GeometryPreview,
+  V2ResolvedMeshResponse,
 } from "./geometryTypes";
 
 export type Vec3 = readonly [number, number, number];
@@ -799,6 +803,96 @@ function buildChimney(
   builder.addRingPrism(inner, outer, z0, z1, color, ch.name, "chimney");
 }
 
+function buildOpening(builder: MeshBuilder, op: Opening2D): void {
+  if (op.x_centre == null && op.y_centre == null) return;
+  const xc = op.x_centre ?? 0;
+  const yc = op.y_centre ?? 0;
+  const span = Math.max(op.width_m ?? op.diameter_m ?? 0.2, 0.06);
+  const h = Math.max(op.height_m ?? op.diameter_m ?? 0.2, 0.06);
+  const z0 = op.z_foot ?? 0;
+  const z1 = Math.max(op.z_top ?? z0 + h, z0 + 0.04);
+  const thick = 0.08;
+  const isFrontBack = op.face === "front" || op.face === "back";
+  const hx = isFrontBack ? thick * 0.5 : span * 0.5;
+  const hy = isFrontBack ? span * 0.5 : thick * 0.5;
+  const lowerKind = op.kind.toLowerCase();
+  const color = /door/.test(lowerKind)
+    ? "#3c4c5c"
+    : /burner|stoke|fire/.test(lowerKind)
+      ? "#d97724"
+      : "#4d7888";
+  builder.addBox(xc - hx, xc + hx, yc - hy, yc + hy, z0, z1, color, op.name, `opening:${op.kind}`);
+}
+
+function buildFlue(builder: MeshBuilder, fl: Flue2D): void {
+  if (fl.x_min == null || fl.x_max == null || fl.y_min == null || fl.y_max == null) return;
+  const z0 = fl.z_floor ?? 0;
+  const z1 = Math.max(fl.z_top ?? z0 + (fl.height_m ?? 0.16), z0 + 0.04);
+  builder.addBox(fl.x_min, fl.x_max, fl.y_min, fl.y_max, z0, z1, "#6b5a4e", fl.name, "flue");
+}
+
+function buildSetting(builder: MeshBuilder, st: Setting2D): void {
+  const layers = Math.max(1, Math.min(8, st.shelf_layers));
+  const totalH = Math.max(st.z_top - st.z_foot, 0.05);
+  const shelfT = Math.min(0.024, totalH / (layers * 3));
+  for (let i = 0; i < layers; i += 1) {
+    const frac = i / Math.max(layers, 1);
+    const z0 = st.z_foot + frac * totalH;
+    builder.addBox(
+      st.x_min,
+      st.x_max,
+      st.y_min,
+      st.y_max,
+      z0,
+      z0 + shelfT,
+      "#d9c8a9",
+      `${st.chamber}-shelf-${i + 1}`,
+      "setting",
+    );
+  }
+}
+
+function finalizeBuilder(builder: MeshBuilder, options: Mesh3DOptions = {}): KilnMesh3D {
+  let faces = builder.faces;
+  if (options.cutawayFraction != null && options.cutawayFraction < 1 && faces.length > 0) {
+    const rawBounds = computeBounds(faces);
+    const frac = Math.max(0, Math.min(1, options.cutawayFraction));
+    const zCut = rawBounds.min[2] + frac * (rawBounds.max[2] - rawBounds.min[2]);
+    faces = clipFacesAtZ(faces, zCut);
+  }
+
+  const triangleCount = faces.length;
+  const positions = new Float32Array(triangleCount * 9);
+  const normals = new Float32Array(triangleCount * 9);
+  const colors = new Float32Array(triangleCount * 9);
+
+  faces.forEach((face, idx) => {
+    const base = idx * 9;
+    for (let k = 0; k < 3; k += 1) {
+      const v = face.vertices[k]!;
+      const o = base + k * 3;
+      positions[o] = v[0];
+      positions[o + 1] = v[1];
+      positions[o + 2] = v[2];
+      normals[o] = face.normal[0];
+      normals[o + 1] = face.normal[1];
+      normals[o + 2] = face.normal[2];
+      colors[o] = face.rgb[0];
+      colors[o + 1] = face.rgb[1];
+      colors[o + 2] = face.rgb[2];
+    }
+  });
+
+  return {
+    positions,
+    normals,
+    colors,
+    triangleCount,
+    faces,
+    bounds: computeBounds(faces),
+  };
+}
+
 function lerp3(a: Vec3, b: Vec3, t: number): Vec3 {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
@@ -910,45 +1004,68 @@ export function buildKilnMesh(
   for (const chm of preview.chimneys) {
     buildChimney(builder, chm, fallbackX, explodeLayers);
   }
-
-  let faces = builder.faces;
-  if (options.cutawayFraction != null && options.cutawayFraction < 1 && faces.length > 0) {
-    const rawBounds = computeBounds(faces);
-    const frac = Math.max(0, Math.min(1, options.cutawayFraction));
-    const zCut = rawBounds.min[2] + frac * (rawBounds.max[2] - rawBounds.min[2]);
-    faces = clipFacesAtZ(faces, zCut);
+  for (const op of preview.openings ?? []) {
+    buildOpening(builder, op);
+  }
+  for (const fl of preview.flues ?? []) {
+    buildFlue(builder, fl);
+  }
+  for (const st of preview.settings ?? []) {
+    buildSetting(builder, st);
   }
 
-  const triangleCount = faces.length;
-  const positions = new Float32Array(triangleCount * 9);
-  const normals = new Float32Array(triangleCount * 9);
-  const colors = new Float32Array(triangleCount * 9);
+  return finalizeBuilder(builder, options);
+}
 
-  faces.forEach((face, idx) => {
-    const base = idx * 9;
-    for (let k = 0; k < 3; k += 1) {
-      const v = face.vertices[k]!;
-      const o = base + k * 3;
-      positions[o] = v[0];
-      positions[o + 1] = v[1];
-      positions[o + 2] = v[2];
-      normals[o] = face.normal[0];
-      normals[o + 1] = face.normal[1];
-      normals[o + 2] = face.normal[2];
-      colors[o] = face.rgb[0];
-      colors[o + 1] = face.rgb[1];
-      colors[o + 2] = face.rgb[2];
+function resolvedPartHex(kind: string, material: string | null | undefined, index: number): string {
+  const mat = (material ?? "").toLowerCase();
+  const k = kind.toLowerCase();
+  if (/steel|band|angle|iron|frame|hardware|element/.test(k) || /steel/.test(mat)) return "#5a6878";
+  if (/shelf|post|kiln_furniture|furniture/.test(k)) return "#d8c7a8";
+  if (/arch|crown|roof|dome/.test(k)) return "#d89560";
+  if (/ifb|insul|blanket|fibre/.test(mat) || /insul/.test(k)) return "#e8c594";
+  return materialHex(mat || k, index);
+}
+
+/**
+ * Convert an OpenCascade B-rep ``V2ResolvedMeshResponse`` (indexed triangle parts) into
+ * flat-shaded ``KilnMesh3D`` buffers suitable for both WebGL and SVG fallback projection.
+ */
+export function buildResolvedCadMesh(
+  meshData: V2ResolvedMeshResponse,
+  options: Mesh3DOptions = {},
+): KilnMesh3D {
+  const builder = new MeshBuilder();
+  const explodeShift = options.explodeLayers === true ? 0.015 : 0;
+
+  meshData.parts.forEach((part, idx) => {
+    const color = resolvedPartHex(part.kind, part.material, idx);
+    const pos = part.positions;
+    const indices = part.indices;
+    const dz = /roof|arch|crown|chimney/.test(part.kind.toLowerCase()) ? explodeShift * 4 : 0;
+    for (let t = 0; t + 2 < indices.length; t += 3) {
+      const i0 = indices[t]! * 3;
+      const i1 = indices[t + 1]! * 3;
+      const i2 = indices[t + 2]! * 3;
+      if (
+        i0 + 2 >= pos.length ||
+        i1 + 2 >= pos.length ||
+        i2 + 2 >= pos.length
+      ) {
+        continue;
+      }
+      builder.addTri(
+        [pos[i0]!, pos[i0 + 1]!, pos[i0 + 2]! + dz],
+        [pos[i1]!, pos[i1 + 1]!, pos[i1 + 2]! + dz],
+        [pos[i2]!, pos[i2 + 1]!, pos[i2 + 2]! + dz],
+        color,
+        part.name,
+        part.kind,
+      );
     }
   });
 
-  return {
-    positions,
-    normals,
-    colors,
-    triangleCount,
-    faces,
-    bounds: computeBounds(faces),
-  };
+  return finalizeBuilder(builder, options);
 }
 
 function multiplyMat4(a: Float32Array, b: Float32Array): Float32Array {

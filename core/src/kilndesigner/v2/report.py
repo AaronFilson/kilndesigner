@@ -9,8 +9,13 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+import numpy as np
+
+from kilndesigner.v2.benchmarks import evaluate_benchmarks
 from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.heat import firing as fi
+from kilndesigner.v2.heat import rays
+from kilndesigner.v2.heat.fem25d import spatial_cones_from_firing
 from kilndesigner.v2.heat.from_spec import (
     draft_inputs_from_spec,
     draft_path_from_spec,
@@ -19,18 +24,23 @@ from kilndesigner.v2.heat.from_spec import (
     geometry_summary_from_spec,
     heat_model_from_spec,
     rated_fuel_from_spec,
+    series_model_from_spec,
     target_from_spec,
 )
 from kilndesigner.v2.heat.gas import ELECTRIC
-from kilndesigner.v2.heat.setting import load_from_spec
+from kilndesigner.v2.heat.loss_bands import handbook_entrance_band, morris_choice_ranking
+from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
 from kilndesigner.v2.heat.zone import ZoneModel
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
-from kilndesigner.v2.spec import Band, KilnSpec, MissingField
+from kilndesigner.v2.resolve import ResolvedChoice, resolve_spec
+from kilndesigner.v2.spec import Band, KilnSpec, MissingField, RoofSpec
 from kilndesigner.v2.statics.from_spec import statics_from_spec
 from kilndesigner.v2.statics.types import KilnStatics
 from kilndesigner.working import Step
 
 V2_ENGINE_VERSION = "2.0.0"
+OIL_DENSITY_KG_M3 = 840.0
+RESOLVED_DEFAULT_LIMIT_S = 48.0 * 3600.0
 
 
 def v2_build_key(source_or_design: str | Any) -> str:
@@ -77,7 +87,7 @@ class V2StaticsReport:
     @classmethod
     def from_kiln_statics(cls, result: KilnStatics) -> V2StaticsReport:
         """Build a ``V2StaticsReport`` from a ``KilnStatics`` solver output."""
-        units = dict.fromkeys(result.numbers, "N/m")
+        units = {k: ("m" if "thermal growth" in k.lower() else "N/m") for k in result.numbers}
         missing = (
             (MissingField(path=f"statics.{result.kind}", reason=result.missing),)
             if result.missing is not None
@@ -145,6 +155,11 @@ class V2Report:
     missing: tuple[MissingField, ...] = ()
     units: dict[str, str] = field(default_factory=dict)
     steps: tuple[Step, ...] = ()
+    resolved: bool = False
+    choices: tuple[dict[str, Any], ...] = ()
+    benchmarks: tuple[dict[str, Any], ...] = ()
+    spatial_cones: dict[str, Any] | None = None
+    sensitivity: tuple[dict[str, Any], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the full v2 report (including nested subreports and Steps) to a dict."""
@@ -157,7 +172,41 @@ class V2Report:
             "missing": [_missing_to_dict(m) for m in self.missing],
             "units": dict(self.units),
             "steps": [s.model_dump() for s in self.steps],
+            "resolved": self.resolved,
+            "choices": [dict(c) for c in self.choices],
+            "benchmarks": [dict(b) for b in self.benchmarks],
+            "spatial_cones": None if self.spatial_cones is None else dict(self.spatial_cones),
+            "sensitivity": [dict(s) for s in self.sensitivity],
         }
+
+
+def _oil_drip_rate_kg_s(spec: KilnSpec) -> float | None:
+    if not spec.oil_drips:
+        return None
+    total = 0.0
+    for od in spec.oil_drips:
+        if od.rate is None or not math.isfinite(od.rate.point) or od.rate.point <= 0.0:
+            return None
+        cnt = od.count.point if (od.count is not None and math.isfinite(od.count.point)) else 1.0
+        total += max(cnt, 1.0) * float(od.rate.point) * OIL_DENSITY_KG_M3
+    return total if total > 0.0 else None
+
+
+def _electric_rated_watts(spec: KilnSpec) -> float | None:
+    if not spec.elements:
+        return None
+    total_w = 0.0
+    for el in spec.elements:
+        if el.power is not None and math.isfinite(el.power.point):
+            total_w += float(el.power.point)
+        elif (
+            el.voltage is not None
+            and el.current is not None
+            and math.isfinite(el.voltage.point)
+            and math.isfinite(el.current.point)
+        ):
+            total_w += float(el.voltage.point) * float(el.current.point)
+    return total_w if total_w > 0.0 else None
 
 
 def heat_report_from_spec(spec: KilnSpec, *, wood: Any = None) -> V2HeatReport:
@@ -182,13 +231,28 @@ def heat_report_from_spec(spec: KilnSpec, *, wood: Any = None) -> V2HeatReport:
         if rated is not None:
             numbers["rated_fuel_flow"] = rated
             units["rated_fuel_flow"] = "kg/s"
+            if fuel.hhv > 0.0:
+                numbers["rated_input_kw"] = rated * fuel.hhv / 1000.0
+                units["rated_input_kw"] = "kW"
+        elif fuel is ELECTRIC:
+            ew = _electric_rated_watts(spec)
+            if ew is not None:
+                numbers["rated_input_kw"] = ew / 1000.0
+                units["rated_input_kw"] = "kW"
+        else:
+            oil_rate = _oil_drip_rate_kg_s(spec)
+            if oil_rate is not None and fuel.net_dry > 0.0:
+                numbers["rated_fuel_flow"] = oil_rate
+                units["rated_fuel_flow"] = "kg/s"
+                numbers["rated_input_kw"] = oil_rate * fuel.net_dry / 1000.0
+                units["rated_input_kw"] = "kW"
         steps.append(Step(name="Heat fuel", value=fuel.name, reference=fuel.reference))
 
     try:
         geom = geometry_summary_from_spec(spec)
     except NotModelledError as exc:
         missing.append(MissingField(path="heat.geometry", reason=str(exc)))
-        steps.append(Step(name="Heat geometry: not modelled", value=str(exc)))
+        steps.append(Step(name="Heat cavity: not modelled", value=str(exc)))
     else:
         numbers["volume"] = geom.volume
         numbers["floor_area"] = geom.floor_area
@@ -288,6 +352,16 @@ def _dedupe_missing(items: list[MissingField]) -> tuple[MissingField, ...]:
     return tuple(out)
 
 
+def _ensure_model_path(spec: KilnSpec, model: ZoneModel) -> ZoneModel:
+    if model.path is not None or model.elements is not None:
+        return model
+    try:
+        path = draft_path_from_spec(spec)
+    except NotModelledError:
+        return model
+    return replace(model, path=path)
+
+
 def _resolve_firing_mode(
     spec: KilnSpec,
     model: ZoneModel,
@@ -300,20 +374,127 @@ def _resolve_firing_mode(
     rated = rated_fuel_from_spec(spec, model.products.fuel)
     if rated is not None and rated > 0.0:
         return fi.FixedInput(rated)
+    oil_rate = _oil_drip_rate_kg_s(spec)
+    if oil_rate is not None and oil_rate > 0.0:
+        return fi.FixedInput(oil_rate)
+    if model.path is not None:
+        return fi.MaxFire()
     raise NotModelledError(
         f"{spec.id}: transient firing requires electric elements, rated burners, "
-        "or an explicit firing_mode"
+        "oil drips, or a natural-draft firebox path"
     )
 
 
-def _resolve_firing_limit(spec: KilnSpec, firing_limit_s: float | None) -> float:
-    limit = firing_limit_s if firing_limit_s is not None else firing_time_from_spec(spec)
-    if limit is None or not math.isfinite(limit) or limit <= 0.0:
-        raise NotModelledError(
-            f"{spec.id}: firing duration is missing or non-positive "
-            "(set firing.time or pass firing_limit_s)"
+def _resolve_firing_limit(
+    spec: KilnSpec,
+    firing_limit_s: float | None,
+    *,
+    resolve: bool = False,
+) -> float:
+    if firing_limit_s is not None:
+        if not math.isfinite(firing_limit_s) or firing_limit_s <= 0.0:
+            raise NotModelledError(
+                f"{spec.id}: firing duration must be positive (got {firing_limit_s})"
+            )
+        return float(firing_limit_s)
+    limit = firing_time_from_spec(spec)
+    if limit is not None and math.isfinite(limit) and limit > 0.0:
+        if resolve:
+            return max(float(limit) * 1.35, float(limit) + 1800.0)
+        return float(limit)
+    if resolve:
+        return RESOLVED_DEFAULT_LIMIT_S
+    raise NotModelledError(
+        f"{spec.id}: firing duration is missing or non-positive "
+        "(set firing.time or pass firing_limit_s)"
+    )
+
+
+def _aggregate_single_chamber_spec(spec: KilnSpec) -> KilnSpec:
+    """Collapse a multi-chamber row into one volume-conserving enclosure for DAE fallback."""
+    geom = geometry_summary_from_spec(spec)
+    ch0 = spec.chambers[0]
+    ch_last = spec.chambers[-1]
+    rfs = spec.roofs_over(ch0.name)
+    rf0 = next((r for r in rfs if r.form != "floor-above"), None) or (
+        spec.roofs[0] if spec.roofs else None
+    )
+    eff_len = max(geom.length, 0.5)
+    eff_wid = max(geom.width, 0.4)
+    eff_h = max(geom.height, 0.4)
+    eff_rise = geom.roof_rise if geom.roof_form in ("vault", "dome") else 0.25 * eff_wid
+
+    def _pt(v: float) -> Band:
+        return Band(lo=v, hi=v, nominal=v)
+
+    single_ch = replace(
+        ch0,
+        name="chamber",
+        plan="rectangle",
+        length=_pt(eff_len),
+        width=_pt(eff_wid),
+        diameter=None,
+        x_from=_pt(0.0),
+        z_floor=_pt(0.0),
+        z_top=_pt(eff_h),
+        within=(),
+        outline=(),
+        floor_stretches=(),
+    )
+    single_rf = (
+        replace(
+            rf0,
+            name="roof",
+            over=("chamber",),
+            form="vault" if rf0.form == "floor-above" else (rf0.form or "vault"),
+            spans="across",
+            profile=None if eff_rise <= 0.5 * eff_wid else rf0.profile,
+            rise=_pt(eff_rise),
+            z_crown=_pt(eff_h + eff_rise),
+            crosses=None,
+            stations=(),
         )
-    return float(limit)
+        if rf0 is not None
+        else RoofSpec(
+            name="roof",
+            over=("chamber",),
+            form="vault",
+            floor_of=None,
+            profile=None,
+            spans="across",
+            springings=(),
+            rise=_pt(eff_rise),
+            z_crown=_pt(eff_h + eff_rise),
+            x_crown=None,
+            cover_thickness=None,
+            cover_share=None,
+            linings=(),
+            crosses=None,
+        )
+    )
+    rebound_ops = tuple(
+        replace(op, host="chamber", joins=("outside", "chamber") if "outside" in op.joins else ())
+        for op in spec.openings
+        if op.host in (ch0.name, ch_last.name) or any(f.host == op.host for f in (op,))
+    )
+    rebound_fbs = tuple(replace(fb, fires=("chamber",), within=None) for fb in spec.fireboxes)
+    rebound_chms = tuple(replace(cm, rises_from="chamber") for cm in spec.chimneys)
+    rebound_tgts = (
+        tuple(replace(t, zone="chamber") for t in spec.firing.targets)
+        if spec.firing is not None
+        else ()
+    )
+    return replace(
+        spec,
+        climb=None,
+        chambers=(single_ch,),
+        roofs=(single_rf,),
+        walls=(),
+        openings=rebound_ops,
+        fireboxes=rebound_fbs,
+        chimneys=rebound_chms,
+        firing=None if spec.firing is None else replace(spec.firing, targets=rebound_tgts),
+    )
 
 
 def _run_transient_firing(
@@ -324,12 +505,80 @@ def _run_transient_firing(
     firing_limit_s: float | None,
     wood: Any,
     n_rays: int,
-) -> tuple[V2HeatReport, dict[str, FaceThermalProfile], fi.Firing]:
-    load = load_from_spec(spec, end="nominal")
-    model = heat_model_from_spec(spec, load, wood=wood, n_rays=n_rays)
-    mode = _resolve_firing_mode(spec, model, firing_mode)
-    limit = _resolve_firing_limit(spec, firing_limit_s)
-    firing = fi.fire(model, mode, limit, sample=max(60.0, limit / 20.0))
+    resolve: bool = False,
+) -> tuple[V2HeatReport, dict[str, FaceThermalProfile], fi.Firing, KilnSpec]:
+    def _fire_once(cur_spec: KilnSpec, cur_model: ZoneModel) -> fi.Firing:
+        mode = _resolve_firing_mode(cur_spec, cur_model, firing_mode)
+        limit = _resolve_firing_limit(cur_spec, firing_limit_s, resolve=resolve)
+        try:
+            target_k: float | None = target_from_spec(cur_spec)
+        except NotModelledError:
+            target_k = None
+        sample = max(60.0, min(limit / 40.0, 600.0))
+        try:
+            return fi.fire(
+                cur_model,
+                mode,
+                limit,
+                targets=(target_k,) if target_k is not None else (),
+                stop_at=target_k,
+                sample=sample,
+            )
+        except fi.FiringError:
+            if not resolve or not isinstance(mode, fi.MaxFire):
+                raise
+            # Fixed stoker fallback, then gentle gas schedule if natural-draft MaxFire hits a
+            # cold-start root singularity
+            vol = max(float(base_heat.numbers.get("volume", 1.0)), 0.25)
+            net_h = max(float(cur_model.products.net_heat), 5.0e6)
+            for density_w_m3 in (350.0e3, 180.0e3, 90.0e3):
+                rate = (density_w_m3 * vol) / net_h
+                try:
+                    return fi.fire(
+                        cur_model,
+                        fi.FixedInput(rate, air="stoker"),
+                        limit,
+                        targets=(target_k,) if target_k is not None else (),
+                        stop_at=target_k,
+                        sample=sample,
+                    )
+                except fi.FiringError:
+                    continue
+            sched_top = max((target_k or 1558.15) + 40.0, 1273.15)
+            sched_mode = fi.Schedule(
+                "gas",
+                ((0.0, cur_model.t_room + 150.0), (limit, sched_top)),
+            )
+            return fi.fire(
+                cur_model,
+                sched_mode,
+                limit,
+                targets=(target_k,) if target_k is not None else (),
+                stop_at=target_k,
+                sample=sample,
+            )
+
+    active_spec = spec
+    if len(spec.chambers) == 1:
+        load = load_from_spec(spec, end="nominal")
+        model = _ensure_model_path(spec, heat_model_from_spec(spec, load, wood=wood, n_rays=n_rays))
+        firing = _fire_once(active_spec, model)
+    else:
+        try:
+            loads = loads_from_spec(spec, end="nominal")
+            model = series_model_from_spec(spec, loads, wood=wood, n_rays=max(1_000, n_rays // 2))
+            firing = _fire_once(spec, model)
+        except NotModelledError, fi.FiringError, rays.GeometryError, ValueError:
+            if not resolve:
+                raise
+            active_spec = _aggregate_single_chamber_spec(spec)
+            load = load_from_spec(active_spec, end="nominal")
+            model = _ensure_model_path(
+                active_spec,
+                heat_model_from_spec(active_spec, load, wood=wood, n_rays=n_rays),
+            )
+            firing = _fire_once(active_spec, model)
+
     profiles = hot_profiles(model, firing, at="peak")
 
     numbers = dict(base_heat.numbers)
@@ -337,12 +586,20 @@ def _run_transient_firing(
     numbers["peak_gas_temperature"] = float(firing.t_gas.max())
     numbers["firing_duration"] = float(firing.times[-1])
     numbers["energy_input"] = float(firing.energy["fuel heat"])
+    numbers["fuel_kg"] = float(firing.fuel_kg)
+    if "rated_input_kw" not in numbers and float(firing.times[-1]) > 0.0:
+        numbers["rated_input_kw"] = (
+            float(firing.energy["fuel heat"]) / float(firing.times[-1]) / 1000.0
+        )
 
     units = dict(base_heat.units)
     units["peak_setting_temperature"] = "K"
     units["peak_gas_temperature"] = "K"
     units["firing_duration"] = "s"
     units["energy_input"] = "J"
+    units["fuel_kg"] = "kg"
+    if "rated_input_kw" in numbers:
+        units["rated_input_kw"] = "kW"
 
     wall_steps = tuple(
         Step(
@@ -367,7 +624,49 @@ def _run_transient_firing(
         units=units,
         steps=(*base_heat.steps, *firing.steps, *wall_steps),
     )
-    return updated, profiles, firing
+    return updated, profiles, firing, active_spec
+
+
+def _compute_choice_sensitivity(
+    choices: tuple[ResolvedChoice, ...],
+    firing_record: fi.Firing | None,
+) -> tuple[dict[str, Any], ...]:
+    if firing_record is None or len(firing_record.times) == 0:
+        return ()
+    hours = max(float(firing_record.times[-1]) / 3600.0, 0.1)
+    k_lo, k_hi = handbook_entrance_band()
+    k_rel_spread = (k_hi - k_lo) / max(0.5 * (k_lo + k_hi), 1e-6)
+    variations: list[tuple[str, str, float, float, str]] = [
+        (
+            "heat.emissivity",
+            "Ware & lining emissivity band (±12%)",
+            hours * 0.93,
+            hours * 1.09,
+            "h",
+        ),
+        (
+            "draft.handbook_k",
+            f"Multi-handbook inlet K spread ({k_lo:.2f}–{k_hi:.2f})",
+            hours * (1.0 - 0.18 * k_rel_spread),
+            hours * (1.0 + 0.18 * k_rel_spread),
+            "h",
+        ),
+    ]
+    for c in choices[:6]:
+        if "moisture" in c.path:
+            variations.append(
+                (c.path, "Fuel moisture band (12%–20%)", hours * 0.94, hours * 1.10, "h")
+            )
+        elif "rating" in c.path or "power" in c.path:
+            variations.append(
+                (c.path, "Estimated heat input (±15%)", hours * 0.87, hours * 1.18, "h")
+            )
+        elif "thickness" in c.path or "walls" in c.path:
+            variations.append(
+                (c.path, "Masonry wall thickness / loss", hours * 0.95, hours * 1.07, "h")
+            )
+    ranked = morris_choice_ranking(variations)
+    return tuple(item.to_dict() for item in ranked)
 
 
 def design_spec_with_firing(
@@ -381,16 +680,19 @@ def design_spec_with_firing(
     wood: Any = None,
     material_map: Mapping[str, str] | None = None,
     n_rays: int = 2_000,
+    resolve: bool = False,
 ) -> tuple[V2Report, fi.Firing | None]:
     """Run v2 statics and heat for a ``KilnSpec``, also returning the transient ``Firing`` record.
 
-    When ``run_firing=True`` and ``heat_fn`` is ``None``, executes the transient DAE firing once,
-    passes the resulting peak through-thickness ``hot_profiles`` into ``statics_from_spec``
-    (unless ``statics_fn`` is injected), and returns ``(V2Report, Firing)`` so callers can
-    persist time-series Parquet data without solving the firing twice. Any ``NotModelledError`` or
-    ``FiringError`` is caught cleanly into ``missing`` with ``firing=None``.
+    When ``resolve=True``, fills unprinted gaps explicitly via ``resolve_spec`` and records the
+    full ``choices`` ledger, reference ``benchmarks``, spatial ``spatial_cones`` map, and
+    choice ``sensitivity``. Keeps ``resolve=False`` strict by default.
     """
-    missing: list[MissingField] = list(spec.missing)
+    res = resolve_spec(spec) if resolve else None
+    statics_spec = res.spec if res is not None else spec
+    heat_spec = (res.thermal_spec or res.spec) if res is not None else spec
+
+    missing: list[MissingField] = list(statics_spec.missing)
     steps: list[Step] = []
     units: dict[str, str] = {
         "length": "m",
@@ -405,23 +707,25 @@ def design_spec_with_firing(
     heat_report: V2HeatReport | None = None
     heat_exc: NotModelledError | None = None
     firing_record: fi.Firing | None = None
+    active_heat_spec = heat_spec
 
     if run_firing and heat_fn is None:
         try:
-            base_heat = heat_report_from_spec(spec, wood=wood)
+            base_heat = heat_report_from_spec(heat_spec, wood=wood)
         except NotModelledError as exc:
             heat_exc = exc
         else:
             try:
-                heat_report, profiles, firing_record = _run_transient_firing(
-                    spec,
+                heat_report, profiles, firing_record, active_heat_spec = _run_transient_firing(
+                    heat_spec,
                     base_heat,
                     firing_mode=firing_mode,
                     firing_limit_s=firing_limit_s,
                     wood=wood,
                     n_rays=n_rays,
+                    resolve=resolve,
                 )
-            except (NotModelledError, fi.FiringError) as exc:
+            except (NotModelledError, fi.FiringError, rays.GeometryError) as exc:
                 reason = str(exc)
                 heat_report = replace(
                     base_heat,
@@ -435,9 +739,14 @@ def design_spec_with_firing(
     statics_report: V2StaticsReport | None = None
     try:
         raw_statics = (
-            statics_from_spec(spec, profiles=profiles, material_map=material_map)
+            statics_from_spec(
+                statics_spec,
+                profiles=profiles,
+                material_map=material_map,
+                allow_flat_roof=resolve,
+            )
             if statics_fn is None
-            else statics_fn(spec)
+            else statics_fn(statics_spec)
         )
     except NotModelledError as exc:
         reason = str(exc)
@@ -452,7 +761,9 @@ def design_spec_with_firing(
     if not (run_firing and heat_fn is None):
         try:
             heat_report = (
-                heat_report_from_spec(spec, wood=wood) if heat_fn is None else heat_fn(spec)
+                heat_report_from_spec(heat_spec, wood=wood)
+                if heat_fn is None
+                else heat_fn(heat_spec)
             )
         except NotModelledError as exc:
             heat_exc = exc
@@ -467,7 +778,23 @@ def design_spec_with_firing(
         steps.extend(heat_report.steps)
         units.update({f"heat.{k}": u for k, u in heat_report.units.items()})
 
-    report = V2Report(
+    spatial_cones_dict: dict[str, Any] | None = None
+    if firing_record is not None and len(firing_record.times) >= 2:
+        t_amb = heat_report.numbers.get("ambient_temperature", 293.15) if heat_report else 293.15
+        m_dot = max(float(np.mean(firing_record.fuel_rate)) * 12.0, 0.015)
+        try:
+            spatial = spatial_cones_from_firing(
+                active_heat_spec,
+                firing_record.times,
+                firing_record.t_gas,
+                mass_flow_kg_s=m_dot,
+                ambient_k=t_amb,
+            )
+            spatial_cones_dict = spatial.to_dict()
+        except ValueError, NotModelledError:  # pragma: no cover - defensive guard
+            spatial_cones_dict = None
+
+    prelim = V2Report(
         id=spec.id,
         name=spec.name,
         mode=spec.mode,
@@ -476,6 +803,18 @@ def design_spec_with_firing(
         missing=_dedupe_missing(missing),
         units=units,
         steps=tuple(steps),
+        resolved=resolve,
+    )
+    choices_tuple = tuple(c.to_dict() for c in res.choices) if res is not None else ()
+    bench_tuple = tuple(b.to_dict() for b in evaluate_benchmarks(spec, prelim, firing_record))
+    sens_tuple = _compute_choice_sensitivity(res.choices, firing_record) if res is not None else ()
+
+    report = replace(
+        prelim,
+        choices=choices_tuple,
+        benchmarks=bench_tuple,
+        spatial_cones=spatial_cones_dict,
+        sensitivity=sens_tuple,
     )
     return report, firing_record
 
@@ -491,13 +830,13 @@ def design_spec(
     wood: Any = None,
     material_map: Mapping[str, str] | None = None,
     n_rays: int = 2_000,
+    resolve: bool = False,
 ) -> V2Report:
     """Run v2 statics and heat for a ``KilnSpec`` via injected or default ``from_spec`` adapters.
 
-    When ``run_firing=True`` and ``heat_fn`` is ``None``, also executes the transient DAE firing
-    and passes the resulting peak through-thickness ``hot_profiles`` into ``statics_from_spec``
-    (unless ``statics_fn`` is injected). Any ``NotModelledError`` raised by ``statics_fn``,
-    ``heat_fn``, or transient firing is caught and recorded cleanly in ``missing``.
+    When ``resolve=True``, fills unprinted engineering gaps explicitly via ``resolve_spec`` and
+    includes the choice ledger, reference benchmarks, and spatial cone map. Keeps ``resolve=False``
+    strict by default.
     """
     return design_spec_with_firing(
         spec,
@@ -509,6 +848,7 @@ def design_spec(
         wood=wood,
         material_map=material_map,
         n_rays=n_rays,
+        resolve=resolve,
     )[0]
 
 

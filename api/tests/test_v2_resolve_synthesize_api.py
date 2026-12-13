@@ -1,0 +1,119 @@
+"""API tests for explicit-choice resolution, reference facts, synthesis, and resolved CAD."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from pathlib import Path
+
+import httpx
+import pytest
+
+from kilndesigner_api.main import create_app
+
+pytestmark = pytest.mark.anyio
+
+EXAMPLES = Path(__file__).parents[2] / "examples"
+
+
+@pytest.fixture
+async def v2_client() -> AsyncIterator[httpx.AsyncClient]:
+    app = create_app()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app), base_url="http://test") as c:
+        yield c
+
+
+async def test_v2_design_and_geometry_with_resolve(v2_client: httpx.AsyncClient) -> None:
+    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+
+    # Strict default still reports missing heating value when running transient firing
+    strict_res = await v2_client.post("/api/v2/design", json={"source": fast, "run_firing": True})
+    assert strict_res.status_code == 200, strict_res.text
+    strict_data = strict_res.json()
+    assert strict_data["resolved"] is False
+    assert strict_data.get("firing_summary") is None
+
+    # Explicit resolution fills documented gaps, runs firing, scores benchmarks, and maps cones
+    res = await v2_client.post(
+        "/api/v2/design",
+        json={"source": fast, "resolve": True, "run_firing": True, "firing_limit_s": 1800.0},
+    )
+    assert res.status_code == 200, res.text
+    data = res.json()
+    assert data["resolved"] is True
+    assert data["statics"]["all_stand"] is True
+    assert data["choices"]
+    assert data["benchmarks"]
+    assert data["spatial_cones"] is not None
+    assert data["firing_summary"] is not None
+    assert data["firing_series"]
+
+    geom_res = await v2_client.post("/api/v2/geometry", json={"source": fast, "resolve": True})
+    assert geom_res.status_code == 200, geom_res.text
+    geom = geom_res.json()
+    assert geom["chambers"]
+    assert geom.get("openings")
+    assert "flues" in geom
+    assert "settings" in geom
+
+
+async def test_v2_reference_facts_and_synthesize_endpoints(v2_client: httpx.AsyncClient) -> None:
+    ref = await v2_client.get("/api/v2/reference/fast-fire")
+    assert ref.status_code == 200, ref.text
+    ref_data = ref.json()
+    assert ref_data["id"] == "fast-fire"
+    assert ref_data["citation"]
+    assert ref_data["facts"]
+    assert "olsen-fast-fire" in ref_data["resolved_cad_ids"]
+
+    missing_ref = await v2_client.get("/api/v2/reference/does-not-exist-kiln")
+    assert missing_ref.status_code == 404
+
+    synth = await v2_client.post(
+        "/api/v2/synthesize",
+        json={
+            "ware_volume_l": 180.0,
+            "target_cone": "6",
+            "fuel_kind": "electric",
+            "draft_kind": "none",
+            "atmosphere": "oxidation",
+            "name": "API Electric Kiln",
+            "run_firing": False,
+        },
+    )
+    assert synth.status_code == 200, synth.text
+    sdata = synth.json()
+    assert sdata["name"] == "API Electric Kiln"
+    assert "schema: 2" in sdata["yaml_text"]
+    assert sdata["report"]["statics"]["all_stand"] is True
+    assert len(sdata["precedents"]) == 3
+    assert sdata["design_rationale"]
+
+
+async def test_v2_resolved_cad_endpoints(v2_client: httpx.AsyncClient) -> None:
+    listing = await v2_client.get("/api/v2/resolved")
+    assert listing.status_code == 200, listing.text
+    items = listing.json()
+    assert len(items) == 6
+
+    detail = await v2_client.get("/api/v2/resolved/skutt-km-1227-3")
+    assert detail.status_code == 200, detail.text
+    d = detail.json()
+    assert d["id"] == "skutt-km-1227-3"
+    assert d["part_count"] > 0
+    assert d["values"]
+
+    mesh = await v2_client.get(
+        "/api/v2/resolved/skutt-km-1227-3/mesh", params={"tolerance_mm": 6.0}
+    )
+    assert mesh.status_code == 200, mesh.text
+    m = mesh.json()
+    assert m["id"] == "skutt-km-1227-3"
+    assert m["parts"]
+
+    svg = await v2_client.get("/api/v2/resolved/skutt-km-1227-3/sheet.svg")
+    assert svg.status_code == 200, svg.text
+    assert "<svg" in svg.text
+
+    assert (await v2_client.get("/api/v2/resolved/no-such-model")).status_code == 404
+    assert (await v2_client.get("/api/v2/resolved/no-such-model/mesh")).status_code == 404
+    assert (await v2_client.get("/api/v2/resolved/no-such-model/sheet.svg")).status_code == 404

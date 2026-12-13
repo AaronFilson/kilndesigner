@@ -1,8 +1,23 @@
 // Zero-dependency interactive 3D kiln viewer (native WebGL with automatic SVG 3D fallback).
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 
-import type { V2GeometryPreview } from "../geometryTypes";
-import { buildKilnMesh, orbitCameraMatrix, projectMeshToSvgFaces, type KilnMesh3D } from "../mesh3d";
+import type { V2GeometryPreview, V2ResolvedMeshResponse } from "../geometryTypes";
+import {
+  buildKilnMesh,
+  buildResolvedCadMesh,
+  orbitCameraMatrix,
+  projectMeshToSvgFaces,
+  type KilnMesh3D,
+} from "../mesh3d";
+
+const EMPTY_MESH: KilnMesh3D = {
+  positions: new Float32Array(0),
+  normals: new Float32Array(0),
+  colors: new Float32Array(0),
+  triangleCount: 0,
+  faces: [],
+  bounds: { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 0 },
+};
 
 const VIEW_WIDTH = 640;
 const VIEW_HEIGHT = 400;
@@ -186,9 +201,11 @@ function drawWebGLMesh(
 /** Interactive 3D kiln viewer using native WebGL when available and SVG 3D fallback otherwise. */
 export function KilnViewer3D({
   preview,
+  resolvedMesh,
   compact = false,
 }: {
-  preview: V2GeometryPreview;
+  preview?: V2GeometryPreview | null;
+  resolvedMesh?: V2ResolvedMeshResponse | null;
   compact?: boolean;
 }) {
   const [azimuthDeg, setAzimuthDeg] = useState(DEFAULT_AZIMUTH);
@@ -207,10 +224,16 @@ export function KilnViewer3D({
     y: 0,
   });
 
-  const mesh = useMemo(
-    () => buildKilnMesh(preview, { cutawayFraction, explodeLayers }),
-    [preview, cutawayFraction, explodeLayers],
-  );
+  const modelName = resolvedMesh?.name ?? preview?.name ?? "Kiln";
+  const mesh = useMemo(() => {
+    if (resolvedMesh) {
+      return buildResolvedCadMesh(resolvedMesh, { cutawayFraction, explodeLayers });
+    }
+    if (preview) {
+      return buildKilnMesh(preview, { cutawayFraction, explodeLayers });
+    }
+    return EMPTY_MESH;
+  }, [preview, resolvedMesh, cutawayFraction, explodeLayers]);
 
   const useWebGL = !forceSvg && !webglUnavailable && mesh.triangleCount > 0;
 
@@ -348,13 +371,13 @@ export function KilnViewer3D({
               width={VIEW_WIDTH}
               height={VIEW_HEIGHT}
               role="img"
-              aria-label={`3D kiln view (${preview.name})`}
+              aria-label={`3D kiln view (${modelName})`}
             />
           ) : (
             <svg
               viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
               role="img"
-              aria-label={`3D kiln view (${preview.name})`}
+              aria-label={`3D kiln view (${modelName})`}
             >
               <rect width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="var(--bg, #f7f4ee)" />
               {svgFaces.map((face, idx) => (
