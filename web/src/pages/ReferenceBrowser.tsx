@@ -39,7 +39,7 @@ import { useUnits } from "../units";
 type ReferenceTab = "catalog" | "library" | "cad";
 type OutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
 type CategoryFilter = "" | V2CatalogEntry["category"];
-type GeometryViewMode = "2d" | "3d";
+type GeometryViewMode = "2d" | "3d" | "cad-3d" | "cad-sheet";
 
 const STARTER_YAML = "schema: 2\nmode: user\n";
 const SYNTH_SEED_STORAGE_KEY = "kilndesigner.synthSeed";
@@ -234,7 +234,15 @@ export function ReferenceBrowser() {
   const geometry = useV2Geometry(source, source !== STARTER_YAML, resolveGaps);
   const referenceFacts = useV2ReferenceFacts(
     selectedId,
-    selectedId !== null && selectedCategory === "reference",
+    selectedId !== null && (selectedCategory === "reference" || selectedCategory === "user"),
+  );
+  const linkedCadId = referenceFacts.data?.resolved_cad_ids?.[0] ?? null;
+  const activeViewDim: GeometryViewMode =
+    (viewDim === "cad-3d" || viewDim === "cad-sheet") && !linkedCadId ? "2d" : viewDim;
+  const inlineCadMesh = useV2ResolvedMesh(
+    linkedCadId,
+    linkedCadId !== null && activeViewDim === "cad-3d",
+    4.0,
   );
   const bom = useV2Bom(source, outputTab === "bom", resolveGaps);
   const bricks = useV2Bricks(source, outputTab === "bom" && showCourses, resolveGaps);
@@ -597,31 +605,73 @@ export function ReferenceBrowser() {
             {geometry.data && (
               <section className="geometry-panel">
                 <div className="geometry-header">
-                  <h2>{viewDim === "2d" ? "2D Plan & Cross-Section" : "3D Interactive Model"}</h2>
+                  <h2>
+                    {activeViewDim === "2d"
+                      ? "2D Plan & Cross-Section"
+                      : activeViewDim === "3d"
+                        ? "3D Interactive Model"
+                        : activeViewDim === "cad-3d"
+                          ? `Brick CAD 3D (${linkedCadId})`
+                          : `Orthographic CAD Sheet (${linkedCadId})`}
+                  </h2>
                   <div className="tabs compact" role="group" aria-label="Geometry view">
                     <button
                       type="button"
-                      aria-pressed={viewDim === "2d"}
-                      className={`tab${viewDim === "2d" ? " active" : ""}`}
+                      aria-pressed={activeViewDim === "2d"}
+                      className={`tab${activeViewDim === "2d" ? " active" : ""}`}
                       onClick={() => setViewDim("2d")}
                     >
                       2D
                     </button>
                     <button
                       type="button"
-                      aria-pressed={viewDim === "3d"}
-                      className={`tab${viewDim === "3d" ? " active" : ""}`}
+                      aria-pressed={activeViewDim === "3d"}
+                      className={`tab${activeViewDim === "3d" ? " active" : ""}`}
                       onClick={() => setViewDim("3d")}
                     >
                       3D
                     </button>
+                    {linkedCadId && (
+                      <>
+                        <button
+                          type="button"
+                          aria-pressed={activeViewDim === "cad-3d"}
+                          className={`tab${activeViewDim === "cad-3d" ? " active" : ""}`}
+                          onClick={() => setViewDim("cad-3d")}
+                        >
+                          Brick CAD 3D
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={activeViewDim === "cad-sheet"}
+                          className={`tab${activeViewDim === "cad-sheet" ? " active" : ""}`}
+                          onClick={() => setViewDim("cad-sheet")}
+                        >
+                          CAD Sheet
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
-                {viewDim === "2d" ? (
+                {activeViewDim === "2d" ? (
                   <KilnDrawing2D preview={geometry.data} />
-                ) : (
+                ) : activeViewDim === "3d" ? (
                   <KilnViewer3D preview={geometry.data} />
-                )}
+                ) : activeViewDim === "cad-3d" ? (
+                  inlineCadMesh.isPending ? (
+                    <p className="muted">Tessellating B-rep bricks…</p>
+                  ) : inlineCadMesh.isError ? (
+                    <ErrorAlert error={inlineCadMesh.error} />
+                  ) : inlineCadMesh.data ? (
+                    <KilnViewer3D resolvedMesh={inlineCadMesh.data} />
+                  ) : null
+                ) : linkedCadId ? (
+                  <img
+                    src={resolvedSheetSvgUrl(linkedCadId)}
+                    alt={`Architectural cut sheet for ${linkedCadId}`}
+                    style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
+                  />
+                ) : null}
               </section>
             )}
 

@@ -2385,6 +2385,50 @@
               }
             ],
             "title": "Height M"
+          },
+          "top_width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Width M"
+          },
+          "top_depth_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Depth M"
+          },
+          "top_diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Diameter M"
+          },
+          "wall_thickness_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Thickness M"
           }
         },
         "type": "object",
@@ -2705,6 +2749,35 @@
         ],
         "title": "Flue2D",
         "description": "Resolved 2D/3D placement summary for a flue or inter-chamber passage."
+      },
+      "FrontSectionBounds2D": {
+        "properties": {
+          "min_y": {
+            "type": "number",
+            "title": "Min Y"
+          },
+          "max_y": {
+            "type": "number",
+            "title": "Max Y"
+          },
+          "min_z": {
+            "type": "number",
+            "title": "Min Z"
+          },
+          "max_z": {
+            "type": "number",
+            "title": "Max Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min_y",
+          "max_y",
+          "min_z",
+          "max_z"
+        ],
+        "title": "FrontSectionBounds2D",
+        "description": "2D y-z front cross-section bounding box in SI meters."
       },
       "GeometryBounds2D": {
         "properties": {
@@ -3040,6 +3113,17 @@
               }
             ],
             "title": "Diameter M"
+          },
+          "wall_thickness_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wall Thickness M"
           }
         },
         "type": "object",
@@ -3389,6 +3473,37 @@
             },
             "type": "array",
             "title": "Layers"
+          },
+          "spans": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spans"
+          },
+          "transverse_intrados": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Transverse Intrados"
+          },
+          "transverse_extrados": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Transverse Extrados"
           }
         },
         "type": "object",
@@ -6128,6 +6243,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SectionBounds2D"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "front_section_bounds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FrontSectionBounds2D"
               },
               {
                 "type": "null"

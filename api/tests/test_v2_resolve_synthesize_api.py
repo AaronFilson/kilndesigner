@@ -63,7 +63,12 @@ async def test_v2_reference_facts_and_synthesize_endpoints(v2_client: httpx.Asyn
     assert ref_data["id"] == "fast-fire"
     assert ref_data["citation"]
     assert ref_data["facts"]
+    assert any(k.startswith(("chamber.", "heat.")) for k in ref_data["facts"])
     assert "olsen-fast-fire" in ref_data["resolved_cad_ids"]
+
+    elec_ref = await v2_client.get("/api/v2/reference/example-round-electric")
+    assert elec_ref.status_code == 200, elec_ref.text
+    assert "skutt-km-1227-3" in elec_ref.json()["resolved_cad_ids"]
 
     missing_ref = await v2_client.get("/api/v2/reference/does-not-exist-kiln")
     assert missing_ref.status_code == 404

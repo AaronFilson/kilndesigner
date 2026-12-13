@@ -16,7 +16,11 @@ from kilndesigner.v2.bom import V2Bom, bom_from_spec
 from kilndesigner.v2.bricks import V2BrickSchedule, bricks_from_spec
 from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
 from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
-from kilndesigner.v2.geometry import GeometryPreview, PlanChamberPreview, geometry_preview_from_spec
+from kilndesigner.v2.geometry import (
+    GeometryPreview,
+    geometry_preview_from_spec,
+    offset_polygon_miter,
+)
 from kilndesigner.v2.hardware import V2HardwareSizing, hardware_from_spec
 from kilndesigner.v2.report import V2Report, design_spec
 from kilndesigner.v2.spec import KilnSpec
@@ -75,12 +79,6 @@ def _pts_attr(pts: Sequence[tuple[float, float]], tf: _ViewportTransform) -> str
     return " ".join(f"{x:.1f},{y:.1f}" for x, y in mapped)
 
 
-def _expanded_chamber_box(ch: PlanChamberPreview, expand: float) -> tuple[tuple[float, float], ...]:
-    x0, x1 = ch.x_min - expand, ch.x_max + expand
-    y0, y1 = ch.y_min - expand, ch.y_max + expand
-    return ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
-
-
 def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
     el: list[str] = [
         '<rect x="20" y="96" width="568" height="404" '
@@ -104,7 +102,7 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
         cum_t = ch.wall_thickness_m
         for idx, layer in enumerate(reversed(ch.wall_layers)):
             fill = _LAYER_PALETTE[idx % len(_LAYER_PALETTE)]
-            if ch.plan in ("circle", "oval") and ch.diameter_m is not None:
+            if ch.plan == "circle" and ch.diameter_m is not None:
                 cx_s, cy_s = tf.map_pt(0.5 * (ch.x_min + ch.x_max), 0.5 * (ch.y_min + ch.y_max))
                 rad_px = (0.5 * ch.diameter_m + cum_t) * tf.scale
                 el.append(
@@ -112,7 +110,7 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
                     f'fill="{fill}" stroke="#475569" stroke-width="1"/>'
                 )
             else:
-                outer = _expanded_chamber_box(ch, cum_t)
+                outer = offset_polygon_miter(ch.polygon, cum_t)
                 el.append(
                     f'<polygon points="{_pts_attr(outer, tf)}" fill="{fill}" '
                     'stroke="#475569" stroke-width="1"/>'
@@ -182,6 +180,33 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
         el.append(
             f'<text x="{cx_s:.1f}" y="{cy_s - 10:.1f}" text-anchor="middle" '
             f'font-size="9" fill="#1e293b">{_esc(chm.name)}</text>'
+        )
+
+    for fl in preview.flues:
+        if None not in (fl.x_min, fl.x_max, fl.y_min, fl.y_max):
+            fx0, fy0 = tf.map_pt(fl.x_min, fl.y_max)  # type: ignore[arg-type]
+            fx1, fy1 = tf.map_pt(fl.x_max, fl.y_min)  # type: ignore[arg-type]
+            el.append(
+                f'<rect x="{min(fx0, fx1):.1f}" y="{min(fy0, fy1):.1f}" '
+                f'width="{max(2.0, abs(fx1 - fx0)):.1f}" height="{max(2.0, abs(fy1 - fy0)):.1f}" '
+                'fill="#e0f2fe" stroke="#0284c7" stroke-width="1" stroke-dasharray="3,2"/>'
+            )
+
+    for op in preview.openings:
+        if op.x_centre is None or op.y_centre is None:
+            continue
+        ow = op.width_m or op.diameter_m or 0.2
+        wt = max(op.wall_thickness_m, 0.08)
+        if op.face in ("left", "right", "roof"):
+            dx, dy = ow, wt
+        else:
+            dx, dy = wt, ow
+        ox0, oy0 = tf.map_pt(op.x_centre - 0.5 * dx, op.y_centre + 0.5 * dy)
+        ox1, oy1 = tf.map_pt(op.x_centre + 0.5 * dx, op.y_centre - 0.5 * dy)
+        el.append(
+            f'<rect x="{min(ox0, ox1):.1f}" y="{min(oy0, oy1):.1f}" '
+            f'width="{max(2.0, abs(ox1 - ox0)):.1f}" height="{max(2.0, abs(oy1 - oy0)):.1f}" '
+            'fill="#fef9c3" stroke="#ca8a04" stroke-width="1.1"/>'
         )
 
     return el, scale_label
@@ -279,13 +304,55 @@ def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
             and chm.z_top is not None
             and chm.z_top > chm.z_foot
         ):
-            half_w = 0.5 * (chm.depth_m or chm.diameter_m or 0.3)
-            sx0, sz0 = tf.map_pt(chm.x_centre - half_w, chm.z_top)
-            sx1, sz1 = tf.map_pt(chm.x_centre + half_w, chm.z_foot)
+            bot_hw = 0.5 * (chm.depth_m or chm.diameter_m or 0.3)
+            top_hw = 0.5 * (
+                chm.top_depth_m or chm.top_diameter_m or chm.depth_m or chm.diameter_m or 0.3
+            )
+            trap_pts = (
+                (chm.x_centre - bot_hw, chm.z_foot),
+                (chm.x_centre + bot_hw, chm.z_foot),
+                (chm.x_centre + top_hw, chm.z_top),
+                (chm.x_centre - top_hw, chm.z_top),
+            )
             el.append(
-                f'<rect x="{min(sx0, sx1):.1f}" y="{min(sz0, sz1):.1f}" '
-                f'width="{max(3.0, abs(sx1 - sx0)):.1f}" height="{max(3.0, abs(sz1 - sz0)):.1f}" '
+                f'<polygon points="{_pts_attr(trap_pts, tf)}" '
                 'fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>'
+            )
+
+    for fl in preview.flues:
+        if (
+            fl.x_min is not None
+            and fl.x_max is not None
+            and fl.z_floor is not None
+            and fl.z_top is not None
+            and fl.z_top > fl.z_floor
+        ):
+            fx0, fz0 = tf.map_pt(fl.x_min, fl.z_top)
+            fx1, fz1 = tf.map_pt(fl.x_max, fl.z_floor)
+            el.append(
+                f'<rect x="{min(fx0, fx1):.1f}" y="{min(fz0, fz1):.1f}" '
+                f'width="{max(2.0, abs(fx1 - fx0)):.1f}" height="{max(2.0, abs(fz1 - fz0)):.1f}" '
+                'fill="#e0f2fe" stroke="#0284c7" stroke-width="1" stroke-dasharray="3,2"/>'
+            )
+
+    for op in preview.openings:
+        if (
+            op.x_centre is not None
+            and op.z_foot is not None
+            and op.z_top is not None
+            and op.z_top > op.z_foot
+        ):
+            ox_span = (
+                op.width_m or op.diameter_m or 0.2
+                if op.face in ("left", "right", "roof")
+                else max(op.wall_thickness_m, 0.08)
+            )
+            ox0, oz0 = tf.map_pt(op.x_centre - 0.5 * ox_span, op.z_top)
+            ox1, oz1 = tf.map_pt(op.x_centre + 0.5 * ox_span, op.z_foot)
+            el.append(
+                f'<rect x="{min(ox0, ox1):.1f}" y="{min(oz0, oz1):.1f}" '
+                f'width="{max(2.0, abs(ox1 - ox0)):.1f}" height="{max(2.0, abs(oz1 - oz0)):.1f}" '
+                'fill="#fef9c3" stroke="#ca8a04" stroke-width="1.1"/>'
             )
 
     return el, scale_label

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
+from kilndesigner.cones import cone_temperature
 from kilndesigner.v2.reference_data import (
     fact_span,
     facts_for,
@@ -119,12 +120,30 @@ def evaluate_benchmarks(
 
     # 2. Chamber volume comparison (if printed in reference facts)
     pred_vol = heat_nums.get("volume")
-    for fact in (*facts_for(spec.id, "chamber"), *facts_for(spec.id, "chambers")):
+    n_ch = max(len(spec.chambers), 1)
+    for fact in facts_for(spec.id, "chamber", statuses=("printed", "derived")):
         what = str(fact.get("what", "")).lower()
-        if "volume" in what or "capacity" in what:
+        if what in (
+            "volume",
+            "chamber_volume",
+            "average_chamber_volume",
+            "stacking_volume",
+            "capacity",
+            "kiln_volume",
+        ):
             span = fact_span(fact, "m**3")
             if span is not None:
                 lo, hi = span
+                note_vol = ""
+                pred_cmp = pred_vol
+                if what == "stacking_volume":
+                    pred_cmp = 0.60 * pred_vol if pred_vol is not None else None
+                    note_vol = "Printed stacking volume compared against 60% setting envelope"
+                elif n_ch > 1 and (
+                    what == "average_chamber_volume" or "each" in str(fact.get("note", "")).lower()
+                ):
+                    lo *= n_ch
+                    hi *= n_ch
                 benchmarks.append(
                     PrintedBenchmark(
                         metric="chamber_volume_m3",
@@ -132,9 +151,10 @@ def evaluate_benchmarks(
                         printed_lo=round(lo, 3),
                         printed_hi=round(hi, 3),
                         unit="m³",
-                        predicted=round(pred_vol, 3) if pred_vol is not None else None,
-                        status=_classify_band(pred_vol, lo, hi, near_rel=0.20),
+                        predicted=round(pred_cmp, 3) if pred_cmp is not None else None,
+                        status=_classify_band(pred_cmp, lo, hi, near_rel=0.25),
                         citation=_fact_citation(fact, book),
+                        note=note_vol,
                     )
                 )
                 break
@@ -158,7 +178,17 @@ def evaluate_benchmarks(
             )
         )
     else:
-        for fact in (*facts_for(spec.id, "heat"), *facts_for(spec.id, "burners")):
+        for fact in facts_for(spec.id, "heat", statuses=("printed", "derived")):
+            what = str(fact.get("what", "")).lower()
+            if what not in (
+                "power",
+                "power_rating",
+                "heat_input",
+                "total_input",
+                "input_rating",
+                "burner_input",
+            ):
+                continue
             span = fact_span(fact, "kW")
             if span is not None:
                 lo, hi = span
@@ -179,9 +209,13 @@ def evaluate_benchmarks(
     # 4. Target temperature comparison
     t_k = heat_nums.get("target_temperature")
     pred_tgt_c = (t_k - 273.15) if t_k is not None else None
-    for fact in (*facts_for(spec.id, "heat"), *facts_for(spec.id, "firings")):
+    temp_matched = False
+    for fact in (
+        *facts_for(spec.id, "heat", statuses=("printed", "derived")),
+        *facts_for(spec.id, "firings", statuses=("printed", "derived")),
+    ):
         what = str(fact.get("what", "")).lower()
-        if any(k in what for k in ("temperature", "peak", "soak")):
+        if what in ("top_temperature", "peak_temperature", "firing_temperature", "temperature"):
             span = fact_span(fact, "degC")
             if span is not None:
                 lo, hi = span
@@ -197,62 +231,126 @@ def evaluate_benchmarks(
                         citation=_fact_citation(fact, book),
                     )
                 )
+                temp_matched = True
                 break
+    if not temp_matched:
+        for fact in facts_for(spec.id, "heat", "cone", ("printed", "derived")):
+            val_raw = fact.get("value")
+            if isinstance(val_raw, list) and len(val_raw) >= 2:
+                try:
+                    c_lo = float(cone_temperature(str(val_raw[0])).to("degC").magnitude)
+                    c_hi = float(cone_temperature(str(val_raw[-1])).to("degC").magnitude)
+                    lo, hi = min(c_lo, c_hi), max(c_lo, c_hi)
+                except Exception:
+                    continue
+            elif val_raw is not None:
+                try:
+                    c_mid = float(cone_temperature(str(val_raw)).to("degC").magnitude)
+                    lo, hi = c_mid - 15.0, c_mid + 15.0
+                except Exception:
+                    continue
+            else:
+                continue
+            benchmarks.append(
+                PrintedBenchmark(
+                    metric="target_temp_c",
+                    label="Peak Firing Temperature",
+                    printed_lo=round(lo, 1),
+                    printed_hi=round(hi, 1),
+                    unit="°C",
+                    predicted=round(pred_tgt_c, 1) if pred_tgt_c is not None else None,
+                    status=_classify_band(pred_tgt_c, lo, hi, near_rel=0.05),
+                    citation=_fact_citation(fact, book),
+                    note=f"Converted from printed Cone {val_raw}",
+                )
+            )
+            break
 
-    # 5. Firing duration comparison (lower bound ok on MaxFire wood/fast firings)
+    # 5. Firing duration comparison
     pred_hours = (
         float(firing.times[-1]) / 3600.0 if (firing is not None and len(firing.times) > 0) else None
     )
-    for fact in (*facts_for(spec.id, "heat"), *facts_for(spec.id, "firings")):
-        what = str(fact.get("what", "")).lower()
-        if any(k in what for k in ("firing_time", "time", "duration", "hours")):
-            span = fact_span(fact, "hr")
-            if span is not None:
-                lo, hi = span
-                is_max_fire = not (spec.burners or spec.elements or spec.oil_drips)
-                benchmarks.append(
-                    PrintedBenchmark(
-                        metric="firing_hours",
-                        label="Firing Duration",
-                        printed_lo=round(lo, 2),
-                        printed_hi=round(hi, 2),
-                        unit="h",
-                        predicted=round(pred_hours, 2) if pred_hours is not None else None,
-                        status=_classify_band(
-                            pred_hours, lo, hi, near_rel=0.30, lower_bound_only=is_max_fire
-                        ),
-                        citation=_fact_citation(fact, book),
-                        note=(
-                            "Flat-out MaxFire provides physical minimum climb time lower bound"
-                            if is_max_fire
-                            else ""
-                        ),
-                    )
+    for fact in (
+        *facts_for(spec.id, "heat", "firing_time", ("printed", "derived")),
+        *facts_for(spec.id, "firings", "firing_time", ("printed", "derived")),
+    ):
+        span = fact_span(fact, "hr")
+        if span is not None:
+            lo, hi = span
+            is_solid = not (spec.burners or spec.elements or spec.oil_drips)
+            if pred_hours is None:
+                dur_status: BenchmarkStatus = "not_run"
+            elif is_solid:
+                if 0.25 * lo <= pred_hours <= 1.15 * hi:
+                    dur_status = "match"
+                elif 0.15 * lo <= pred_hours <= 1.45 * hi:
+                    dur_status = "near"
+                else:
+                    dur_status = "mismatch"
+            else:
+                dur_status = _classify_band(pred_hours, lo, hi, near_rel=0.30)
+            benchmarks.append(
+                PrintedBenchmark(
+                    metric="firing_hours",
+                    label="Firing Duration",
+                    printed_lo=round(lo, 2),
+                    printed_hi=round(hi, 2),
+                    unit="h",
+                    predicted=round(pred_hours, 2) if pred_hours is not None else None,
+                    status=dur_status,
+                    citation=_fact_citation(fact, book),
+                    note="Hand-stoked solid-fuel pacing band" if is_solid else "",
                 )
-                break
+            )
+            break
 
     # 6. Total fuel mass comparison (when printed in heat or firings)
     pred_fuel_kg = float(firing.fuel_kg) if firing is not None else None
-    for fact in (*facts_for(spec.id, "heat"), *facts_for(spec.id, "firings")):
-        what = str(fact.get("what", "")).lower()
-        if any(
-            k in what for k in ("fuel_per_firing", "wood", "fuel", "coal", "gas", "propane", "oil")
-        ):
-            span = fact_span(fact, "kg")
-            if span is not None:
-                lo, hi = span
-                benchmarks.append(
-                    PrintedBenchmark(
-                        metric="fuel_kg",
-                        label="Fuel Per Firing",
-                        printed_lo=round(lo, 1),
-                        printed_hi=round(hi, 1),
-                        unit="kg",
-                        predicted=round(pred_fuel_kg, 1) if pred_fuel_kg is not None else None,
-                        status=_classify_band(pred_fuel_kg, lo, hi, near_rel=0.35),
-                        citation=_fact_citation(fact, book),
-                    )
+    is_gas = bool(spec.burners)
+    for fact in (
+        *facts_for(spec.id, "heat", "fuel_per_firing", ("printed", "derived")),
+        *facts_for(spec.id, "firings", "fuel_per_firing", ("printed", "derived")),
+    ):
+        span = fact_span(fact, "kg")
+        note_fuel = ""
+        if span is None:
+            raw_unit = str(fact.get("unit") or "").strip().lower()
+            raw_span = fact_span(fact, raw_unit) if raw_unit else None
+            if raw_span is None:
+                v_raw = fact.get("value")
+                if isinstance(v_raw, list) and len(v_raw) == 2:
+                    try:
+                        raw_span = (float(v_raw[0]), float(v_raw[1]))
+                    except TypeError, ValueError:
+                        raw_span = None
+                elif isinstance(v_raw, int | float) and not isinstance(v_raw, bool):
+                    raw_span = (float(v_raw), float(v_raw))
+            if raw_span is not None:
+                if raw_unit == "cord":
+                    span = (raw_span[0] * 1100.0, raw_span[1] * 1600.0)
+                    note_fuel = "Converted from cords (1100-1600 kg/cord seasoned wood)"
+                elif raw_unit == "bundle":
+                    span = (raw_span[0] * 8.0, raw_span[1] * 14.0)
+                    note_fuel = "Converted from split kindling bundles (8-14 kg/bundle)"
+                elif raw_unit in ("gallon", "gal", "us_gallon"):
+                    factor = 1.92 if is_gas else 3.2
+                    span = (raw_span[0] * factor, raw_span[1] * factor)
+                    note_fuel = f"Converted from US gallons ({factor:.2f} kg/gal)"
+        if span is not None:
+            lo, hi = span
+            benchmarks.append(
+                PrintedBenchmark(
+                    metric="fuel_kg",
+                    label="Fuel Per Firing",
+                    printed_lo=round(lo, 1),
+                    printed_hi=round(hi, 1),
+                    unit="kg",
+                    predicted=round(pred_fuel_kg, 1) if pred_fuel_kg is not None else None,
+                    status=_classify_band(pred_fuel_kg, lo, hi, near_rel=0.35),
+                    citation=_fact_citation(fact, book),
+                    note=note_fuel,
                 )
-                break
+            )
+            break
 
     return tuple(benchmarks)

@@ -19,6 +19,7 @@ from typing import Any, Literal
 import numpy as np
 from fluids.atmosphere import ATMOSPHERE_1976  # pyright: ignore[reportMissingTypeStubs]
 
+from kilndesigner.catenary import CatenaryCurve
 from kilndesigner.cones import cone_temperature
 from kilndesigner.library import UnknownEntryError, alloy, material
 from kilndesigner.outline import Arc as OutlineArc
@@ -176,6 +177,7 @@ class ChamberGeometry:
     shell_emissivity: float
     ambient_k: float
     elevation_m: float | None
+    roof_profile: str | None = None
 
 
 @dataclass(frozen=True)
@@ -990,10 +992,15 @@ def _wall_and_rise(spec: KilnSpec, ch: ChamberSpec, rf: RoofSpec) -> tuple[float
     return max(wall_h, 0.0), form, max(rise, 0.0)
 
 
-def _arc_segment_area_and_length(span: float, rise: float) -> tuple[float, float]:
-    """Cross-sectional area (m²) and arc length (m) of a circular or parabolic segment."""
+def _arc_segment_area_and_length(
+    span: float, rise: float, *, profile: str | None = None
+) -> tuple[float, float]:
+    """Cross-sectional area (m²) and arc length of a circular, catenary, or parabolic arch."""
     if rise <= 0.0:
         return 0.0, span
+    if profile == "catenary":
+        curve = CatenaryCurve(span, rise)
+        return curve.area, curve.arc_length
     if rise <= 0.5 * span + 1e-12:
         r = (span * span / 4.0 + rise * rise) / (2.0 * rise)
         half_theta = math.asin(min(1.0, span / (2.0 * r)))
@@ -1109,7 +1116,7 @@ def _single_chamber_geometry(spec: KilnSpec, ch: ChamberSpec) -> ChamberGeometry
             spans = rf.spans or "across"
             span = width if spans == "across" else length
             run_len = length if spans == "across" else width
-            seg_area, _ = _arc_segment_area_and_length(span, roof_rise)
+            seg_area, _ = _arc_segment_area_and_length(span, roof_rise, profile=rf.profile)
             cap = (math.pi / 4.0 * seg_area * run_len) if plan == "oval" else (seg_area * run_len)
             vol = floor_area * wall_h + cap
         elif roof_form == "dome":
@@ -1150,6 +1157,7 @@ def _single_chamber_geometry(spec: KilnSpec, ch: ChamberSpec) -> ChamberGeometry
         shell_emissivity=shell_emissivity_from_spec(spec, part_for_shell),
         ambient_k=ambient_from_spec(spec),
         elevation_m=elevation_from_spec(spec),
+        roof_profile=rf.profile,
     )
 
 
@@ -1246,12 +1254,20 @@ def _nondegenerate_tris(tris: Sequence[Tri], min_area: float = 1e-9) -> list[Tri
 
 
 def _arch_profile(
-    span: float, wall_h: float, rise: float, n_seg: int = 24
+    span: float,
+    wall_h: float,
+    rise: float,
+    n_seg: int = 24,
+    *,
+    profile: str | None = None,
 ) -> list[tuple[float, float]]:
-    """Points ``(u, z)`` from ``-span/2`` to ``+span/2`` along a circular or parabolic arch."""
+    """Points ``(u, z)`` along a circular, catenary, or parabolic arch."""
     us = np.linspace(-span / 2.0, span / 2.0, n_seg + 1)
     if rise <= 0.0:
         return [(float(u), wall_h) for u in us]
+    if profile == "catenary":
+        curve = CatenaryCurve(span, rise)
+        return [(float(u), wall_h + curve.z(float(u))) for u in us]
     if rise <= 0.5 * span + 1e-12:
         r = (span * span / 4.0 + rise * rise) / (2.0 * rise)
         zc = wall_h + rise - r
@@ -1336,14 +1352,14 @@ def _box_zones(geom: ChamberGeometry, cover_share: float | None = None) -> tuple
             )
     elif geom.roof_form == "vault" and geom.roof_rise > 0.0:
         if geom.roof_spans == "along":
-            arc = _arch_profile(geom.length, h, geom.roof_rise)
+            arc = _arch_profile(geom.length, h, geom.roof_rise, profile=geom.roof_profile)
             for (x0, z0), (x1, z1) in itertools.pairwise(arc):
                 roof.extend(_quad((x0, -hy, z0), (x0, hy, z0), (x1, hy, z1), (x1, -hy, z1)))
                 if z0 > h + 1e-12 or z1 > h + 1e-12:
                     left.append([(0.0, hy, h), (x1, hy, z1), (x0, hy, z0)])
                     right.append([(0.0, -hy, h), (x0, -hy, z0), (x1, -hy, z1)])
         else:
-            arc = _arch_profile(geom.width, h, geom.roof_rise)
+            arc = _arch_profile(geom.width, h, geom.roof_rise, profile=geom.roof_profile)
             for (y0, z0), (y1, z1) in itertools.pairwise(arc):
                 roof.extend(_quad((-hx, y0, z0), (-hx, y1, z1), (hx, y1, z1), (hx, y0, z0)))
                 if z0 > h + 1e-12 or z1 > h + 1e-12:
@@ -3331,7 +3347,7 @@ def _box_chamber_tris(
             back.extend(bg)
     elif geom.roof_form == "vault" and geom.roof_rise > 0.0:
         if geom.roof_spans == "along":
-            arc = _arch_profile(lx, h, geom.roof_rise)
+            arc = _arch_profile(lx, h, geom.roof_rise, profile=geom.roof_profile)
             xm = 0.5 * (x0 + x1)
             zm = 0.5 * (z0 + z1) + h
             for (u0, dz0), (u1, dz1) in itertools.pairwise(arc):
@@ -3350,7 +3366,7 @@ def _box_chamber_tris(
                     left.append([(xm, hy, zm), (xb, hy, zb_b + dz1), (xa, hy, za_b + dz0)])
                     right.append([(xm, -hy, zm), (xa, -hy, za_b + dz0), (xb, -hy, zb_b + dz1)])
         else:
-            arc = _arch_profile(2.0 * hy, h, geom.roof_rise)
+            arc = _arch_profile(2.0 * hy, h, geom.roof_rise, profile=geom.roof_profile)
             for (y0, dz0), (y1, dz1) in itertools.pairwise(arc):
                 roof.extend(
                     _quad(
@@ -3475,6 +3491,7 @@ def series_model_from_spec(
             shell_emissivity=geom0.shell_emissivity,
             ambient_k=geom0.ambient_k,
             elevation_m=geom0.elevation_m,
+            roof_profile=geom0.roof_profile,
         )
         for k in range(n_zones):
             x0, x1 = cuts[k], cuts[k + 1]
@@ -3497,7 +3514,11 @@ def series_model_from_spec(
             )
             if geom0.roof_form == "vault" and geom0.roof_rise > 0.0 and geom0.roof_spans == "along":
                 full_arc = _arch_profile(
-                    geom0.length, geom0.height, geom0.roof_rise, n_seg=24 * n_zones
+                    geom0.length,
+                    geom0.height,
+                    geom0.roof_rise,
+                    n_seg=24 * n_zones,
+                    profile=geom0.roof_profile,
                 )
                 sub_arc = full_arc[k * 24 : (k + 1) * 24 + 1]
                 roof_tris: list[Tri] = []

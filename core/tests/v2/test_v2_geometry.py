@@ -1090,3 +1090,183 @@ def test_direct_sampling_helpers_edge_cases() -> None:
     intr_k, extr_k = _sample_catenary_arch(0.0, 1.0, 0.5, 0.0, 0.1)
     assert intr_k == ((0.0, 0.5), (1.0, 0.5))
     assert extr_k == ((0.0, 0.6), (1.0, 0.6))
+
+
+def test_miter_offset_transverse_climbing_taper_and_openings() -> None:
+    from kilndesigner.v2.geometry import offset_polygon_miter
+    from kilndesigner.v2.spec import MemberSpec, OpeningSpec
+
+    def _wall(name: str, faces: tuple[str, ...], thick: float) -> LiningSpec:
+        return LiningSpec(
+            name=name,
+            faces=faces,
+            z_from=None,
+            z_to=None,
+            total_thickness=_b(thick),
+            layers=(),
+            backing_by=None,
+            backing_part=None,
+        )
+
+    # Degenerate, duplicate closing vertex, zero-length edge, and 180-deg reversal edge cases
+    assert offset_polygon_miter(((0.0, 0.0), (1.0, 0.0)), 0.1) == ((0.0, 0.0), (1.0, 0.0))
+    sq_cw = ((0.0, 0.0), (0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0))
+    out_cw = offset_polygon_miter(sq_cw, 0.2)
+    assert min(p[0] for p in out_cw) == pytest.approx(-0.2)
+    assert max(p[0] for p in out_cw) == pytest.approx(1.2)
+    zero_edge = ((0.0, 0.0), (0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))
+    assert len(offset_polygon_miter(zero_edge, 0.1)) == 6
+    rev_spike = ((0.0, 0.0), (1.0, 0.0), (0.0, 0.0), (0.5, 1.0))
+    assert len(offset_polygon_miter(rev_spike, 0.1)) == 5
+
+    # Two stepped chambers under one transverse vault + tapered chimney + openings
+    ch1 = ChamberSpec(
+        "c1",
+        "rectangle",
+        _b(1.0),
+        _b(1.0),
+        None,
+        None,
+        _b(0.0),
+        None,
+        _b(0.0),
+        _b(0.0),
+        _b(0.8),
+        (),
+        None,
+        None,
+        (),
+        (_wall("w1", ("all",), 0.15),),
+        (),
+        None,
+        None,
+    )
+    ch2 = ChamberSpec(
+        "c2",
+        "rectangle",
+        _b(1.0),
+        _b(1.0),
+        None,
+        None,
+        _b(1.2),
+        None,
+        _b(0.0),
+        _b(0.3),
+        _b(1.1),
+        (),
+        None,
+        None,
+        (),
+        (_wall("w2", ("all",), 0.15),),
+        (),
+        None,
+        None,
+    )
+    rf = RoofSpec(
+        "vault",
+        ("c1", "c2"),
+        "vault",
+        None,
+        "circular",
+        "across",
+        (),
+        _b(0.25),
+        _b(1.05),
+        None,
+        None,
+        None,
+        (_wall("rw", ("all",), 0.12),),
+        None,
+    )
+    taper_chm = ChimneySpec(
+        "stack",
+        "c2",
+        None,
+        None,
+        "bottle",
+        _b(0.3),
+        _b(3.3),
+        _b(3.0),
+        (
+            ChimneySectionSpec("bot", _b(0.0), None, None, None, None, _b(0.36), None),
+            ChimneySectionSpec("top", _b(3.0), None, None, None, None, _b(0.16), None),
+        ),
+        (_wall("cw", ("all",), 0.114),),
+    )
+    cone_chm = ChimneySpec(
+        "cone",
+        "c1",
+        None,
+        "on-roof",
+        "tapered",
+        _b(1.0),
+        _b(2.0),
+        _b(1.0),
+        (ChimneySectionSpec("only", None, "circle", None, None, None, _b(0.12), None),),
+        (),
+    )
+    mem = MemberSpec(3, "m", (), None, None, None, None, None, None, None, _b(0.3), None, ())
+    op_mem = OpeningSpec(
+        "ports",
+        "burner-port",
+        (),
+        "c1",
+        "left",
+        (),
+        "rectangle",
+        _b(0.12),
+        _b(0.12),
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        (),
+        members=(mem,),
+    )
+    op_cnt = OpeningSpec(
+        name="stokes",
+        role="stoke-hole",
+        also=(),
+        host="c2",
+        face="front",
+        joins=(),
+        shape="rectangle",
+        width=_b(0.15),
+        height=_b(0.15),
+        length=None,
+        diameter=None,
+        area=None,
+        total_area=None,
+        count=_b(2.0),
+        x=None,
+        y=None,
+        z=None,
+        z_point=None,
+        z_foot=None,
+        behaviour=None,
+        closure=None,
+        states=(),
+    )
+    spec = _empty_spec(
+        chambers=(ch1, ch2),
+        roofs=(rf,),
+        chimneys=(taper_chm, cone_chm),
+        openings=(op_mem, op_cnt),
+    )
+    prev = geometry_preview_from_spec(spec)
+    assert prev.front_section_bounds is not None
+    assert len(prev.roofs[0].transverse_intrados) > 2
+    assert prev.roofs[0].intrados[-1][1] > prev.roofs[0].intrados[0][1]
+    assert prev.chimneys[0].x_centre is not None
+    assert prev.chimneys[0].top_width_m == pytest.approx(0.4)
+    assert prev.chimneys[1].top_diameter_m is not None
+    assert len(prev.openings) == 5
+    assert prev.openings[0].wall_thickness_m == pytest.approx(0.15)

@@ -17,6 +17,7 @@ from kilndesigner.v2.geometry import (
     PlanChamberPreview,
     SectionRoofPreview,
     geometry_preview_from_spec,
+    offset_polygon_miter,
 )
 from kilndesigner.v2.spec import KilnSpec
 
@@ -174,15 +175,7 @@ def _offset_polygon(
 ) -> tuple[tuple[float, float], ...]:
     if not poly or offset <= 0.0:
         return tuple(poly)
-    xs = [p[0] for p in poly]
-    ys = [p[1] for p in poly]
-    cx = 0.5 * (min(xs) + max(xs))
-    cy = 0.5 * (min(ys) + max(ys))
-    rx = max(0.5 * (max(xs) - min(xs)), 1e-6)
-    ry = max(0.5 * (max(ys) - min(ys)), 1e-6)
-    sx = (rx + offset) / rx
-    sy = (ry + offset) / ry
-    return tuple((cx + (px - cx) * sx, cy + (py - cy) * sy) for px, py in poly)
+    return offset_polygon_miter(tuple(poly), offset)
 
 
 def _draw_plan_chamber(
@@ -283,6 +276,31 @@ def _draw_plan_view(
             dy = (chm.width_m or chm.diameter_m or 0.3) * scale
             w.rect("CHIMNEY", mx - 0.5 * dx, my - 0.5 * dy, mx + 0.5 * dx, my + 0.5 * dy)
         w.text("TEXT", mx, my + text_h, chm.name, text_h * 0.85, halign=1)
+
+    for fl in preview.flues:
+        if None not in (fl.x_min, fl.x_max, fl.y_min, fl.y_max):
+            w.rect(
+                "CHAMBER",
+                ox + fl.x_min * scale,  # type: ignore[operator]
+                oy + fl.y_min * scale,  # type: ignore[operator]
+                ox + fl.x_max * scale,  # type: ignore[operator]
+                oy + fl.y_max * scale,  # type: ignore[operator]
+                ltype="DASHED",
+            )
+
+    for op in preview.openings:
+        if op.x_centre is None or op.y_centre is None:
+            continue
+        ow = op.width_m or op.diameter_m or 0.2
+        wt = max(op.wall_thickness_m, 0.08)
+        dx, dy = (ow, wt) if op.face in ("left", "right", "roof") else (wt, ow)
+        w.rect(
+            "WALLS",
+            ox + (op.x_centre - 0.5 * dx) * scale,
+            oy + (op.y_centre - 0.5 * dy) * scale,
+            ox + (op.x_centre + 0.5 * dx) * scale,
+            oy + (op.y_centre + 0.5 * dy) * scale,
+        )
 
     # Overall Plan Dimensions
     x0 = ox + bounds["min_x"] * scale
@@ -470,13 +488,53 @@ def _draw_section_view(
             and chm.z_top is not None
             and chm.z_top > chm.z_foot
         ):
-            half_w = 0.5 * (chm.depth_m or chm.diameter_m or 0.3)
+            bot_hw = 0.5 * (chm.depth_m or chm.diameter_m or 0.3)
+            top_hw = 0.5 * (
+                chm.top_depth_m or chm.top_diameter_m or chm.depth_m or chm.diameter_m or 0.3
+            )
+            trap_pts = [
+                (ox + (chm.x_centre - bot_hw) * scale, oy + chm.z_foot * scale),
+                (ox + (chm.x_centre + bot_hw) * scale, oy + chm.z_foot * scale),
+                (ox + (chm.x_centre + top_hw) * scale, oy + chm.z_top * scale),
+                (ox + (chm.x_centre - top_hw) * scale, oy + chm.z_top * scale),
+            ]
+            w.polyline("CHIMNEY", trap_pts, closed=True)
+
+    for fl in preview.flues:
+        if (
+            fl.x_min is not None
+            and fl.x_max is not None
+            and fl.z_floor is not None
+            and fl.z_top is not None
+            and fl.z_top > fl.z_floor
+        ):
             w.rect(
-                "CHIMNEY",
-                ox + (chm.x_centre - half_w) * scale,
-                oy + chm.z_foot * scale,
-                ox + (chm.x_centre + half_w) * scale,
-                oy + chm.z_top * scale,
+                "CHAMBER",
+                ox + fl.x_min * scale,
+                oy + fl.z_floor * scale,
+                ox + fl.x_max * scale,
+                oy + fl.z_top * scale,
+                ltype="DASHED",
+            )
+
+    for op in preview.openings:
+        if (
+            op.x_centre is not None
+            and op.z_foot is not None
+            and op.z_top is not None
+            and op.z_top > op.z_foot
+        ):
+            ox_span = (
+                op.width_m or op.diameter_m or 0.2
+                if op.face in ("left", "right", "roof")
+                else max(op.wall_thickness_m, 0.08)
+            )
+            w.rect(
+                "WALLS",
+                ox + (op.x_centre - 0.5 * ox_span) * scale,
+                oy + op.z_foot * scale,
+                ox + (op.x_centre + 0.5 * ox_span) * scale,
+                oy + op.z_top * scale,
             )
 
     # Overall Height Dimension
@@ -495,6 +553,107 @@ def _draw_section_view(
         f"HEIGHT: {_fmt_dim(dz_m, units)}",
         text_h * 0.9,
         halign=0,
+    )
+
+
+def _draw_front_section_view(
+    w: _DxfWriter,
+    preview: GeometryPreview,
+    ox: float,
+    oy: float,
+    scale: float,
+    text_h: float,
+    units: Literal["metric", "imperial"],
+) -> None:
+    bounds = preview.front_section_bounds
+    if bounds is None:
+        return
+    title_x = ox + bounds["min_y"] * scale
+    title_y = oy + bounds["max_z"] * scale + text_h * 3.2
+    w.text("TEXT", title_x, title_y, "FRONT / TRANSVERSE SECTION (Y-Z)", text_h * 1.15)
+
+    y_lo = ox + bounds["min_y"] * scale
+    y_hi = ox + bounds["max_y"] * scale
+    z_zero = oy
+    w.line("DIMENSIONS", y_lo, z_zero, y_hi, z_zero, ltype="DASHED")
+
+    for ch in preview.chambers:
+        z_top = ch.z_top if ch.z_top is not None else ch.z_floor
+        if z_top > ch.z_floor:
+            wt = ch.wall_thickness_m
+            if wt > 0.0:
+                w.rect(
+                    "WALLS",
+                    ox + (ch.y_min - wt) * scale,
+                    oy + ch.z_floor * scale,
+                    ox + (ch.y_max + wt) * scale,
+                    oy + z_top * scale,
+                )
+            w.rect(
+                "CHAMBER",
+                ox + ch.y_min * scale,
+                oy + ch.z_floor * scale,
+                ox + ch.y_max * scale,
+                oy + z_top * scale,
+            )
+
+    for rf in preview.roofs:
+        if len(rf.transverse_intrados) >= 2:
+            w.polyline(
+                "ROOF",
+                [(ox + py * scale, oy + pz * scale) for py, pz in rf.transverse_intrados],
+                closed=False,
+            )
+        if len(rf.transverse_extrados) >= 2:
+            w.polyline(
+                "ROOF",
+                [(ox + py * scale, oy + pz * scale) for py, pz in rf.transverse_extrados],
+                closed=False,
+            )
+
+    for chm in preview.chimneys:
+        if (
+            chm.y_centre is not None
+            and chm.z_foot is not None
+            and chm.z_top is not None
+            and chm.z_top > chm.z_foot
+        ):
+            bot_hw = 0.5 * (chm.width_m or chm.diameter_m or 0.3)
+            top_hw = 0.5 * (
+                chm.top_width_m or chm.top_diameter_m or chm.width_m or chm.diameter_m or 0.3
+            )
+            trap_pts = [
+                (ox + (chm.y_centre - bot_hw) * scale, oy + chm.z_foot * scale),
+                (ox + (chm.y_centre + bot_hw) * scale, oy + chm.z_foot * scale),
+                (ox + (chm.y_centre + top_hw) * scale, oy + chm.z_top * scale),
+                (ox + (chm.y_centre - top_hw) * scale, oy + chm.z_top * scale),
+            ]
+            w.polyline("CHIMNEY", trap_pts, closed=True)
+
+    for op in preview.openings:
+        if (
+            op.y_centre is not None
+            and op.z_foot is not None
+            and op.z_top is not None
+            and op.z_top > op.z_foot
+        ):
+            oy_span = op.width_m or op.diameter_m or 0.2
+            w.rect(
+                "WALLS",
+                ox + (op.y_centre - 0.5 * oy_span) * scale,
+                oy + op.z_foot * scale,
+                ox + (op.y_centre + 0.5 * oy_span) * scale,
+                oy + op.z_top * scale,
+            )
+
+    dy_m = bounds["max_y"] - bounds["min_y"]
+    w.text(
+        "DIMENSIONS",
+        0.5 * (y_lo + y_hi),
+        oy + bounds["min_z"] * scale - text_h * 2.0,
+        f"WIDTH Y: {_fmt_dim(dy_m, units)}",
+        text_h * 0.9,
+        halign=1,
     )
 
 
@@ -609,11 +768,14 @@ def build_plan_dxf(
 
     pb = geom.plan_bounds
     sb = geom.section_bounds
+    fb = geom.front_section_bounds
     ref_span = 1.0
     if pb is not None:
         ref_span = max(ref_span, pb["max_x"] - pb["min_x"], pb["max_y"] - pb["min_y"])
     if sb is not None:
         ref_span = max(ref_span, sb["max_x"] - sb["min_x"], sb["max_z"] - sb["min_z"])
+    if fb is not None:
+        ref_span = max(ref_span, fb["max_y"] - fb["min_y"], fb["max_z"] - fb["min_z"])
     text_h = max(0.025 * ref_span * scale, 12.0 if units == "metric" else 0.5)
 
     plan_ox = -(pb["min_x"] * scale) if pb is not None else 0.0
@@ -623,10 +785,14 @@ def build_plan_dxf(
 
     sec_ox = plan_right + gap - (sb["min_x"] * scale if sb is not None else 0.0)
     sec_oy = -(sb["min_z"] * scale) if sb is not None else 0.0
+    sec_width = (sb["max_x"] - sb["min_x"]) * scale if sb is not None else text_h * 20.0
+    front_ox = plan_right + gap + sec_width + gap - (fb["min_y"] * scale if fb is not None else 0.0)
+    front_oy = -(fb["min_z"] * scale) if fb is not None else 0.0
 
     writer = _DxfWriter()
     _draw_plan_view(writer, geom, plan_ox, plan_oy, scale, text_h, units)
     _draw_section_view(writer, geom, sec_ox, sec_oy, scale, text_h, units)
+    _draw_front_section_view(writer, geom, front_ox, front_oy, scale, text_h, units)
     _draw_title_block(writer, spec, geom, units, text_h)
 
     x0, y0, x1, y1 = writer.extents()

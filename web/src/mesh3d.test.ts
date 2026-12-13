@@ -647,4 +647,176 @@ describe("orbitCameraMatrix and projectMeshToSvgFaces", () => {
     expect(cadMesh.faces.some((f) => f.layer === "arch_brick")).toBe(true);
     expect(cadMesh.faces.some((f) => f.layer === "steel_frame")).toBe(true);
   });
+
+  it("extrudes transverse vaults with spandrel walls, polygonal flat lids, sail domes, and tapered chimneys", () => {
+    const transversePreview: V2GeometryPreview = {
+      ...rectVaultPreview(),
+      chambers: [
+        {
+          ...rectVaultPreview().chambers[0]!,
+          z_top: 0.8,
+        },
+        {
+          ...rectVaultPreview().chambers[0]!,
+          name: "chamber-2",
+          x_min: 1.4,
+          x_max: 2.4,
+          z_floor: 0.2,
+          z_top: 1.0,
+          polygon: [
+            [1.4, -0.45],
+            [2.4, -0.45],
+            [2.4, 0.45],
+            [1.4, 0.45],
+          ],
+        },
+      ],
+      roofs: [
+        {
+          name: "vault-across",
+          form: "vault",
+          profile: "circular",
+          over: ["chamber-1", "chamber-2"],
+          span_m: 0.9,
+          rise_m: 0.25,
+          z_springing: 0.8,
+          z_crown: 1.05,
+          thickness_m: 0.114,
+          spans: "across",
+          intrados: [
+            [0.0, 1.05],
+            [2.4, 1.25],
+          ],
+          extrados: [
+            [0.0, 1.164],
+            [2.4, 1.364],
+          ],
+          transverse_intrados: [
+            [-0.45, 0.8],
+            [0.0, 1.05],
+            [0.45, 0.8],
+          ],
+          transverse_extrados: [
+            [-0.45, 0.914],
+            [0.0, 1.164],
+            [0.45, 0.914],
+          ],
+          layers: [{ material: "ifb-k26", role: "arch", thickness_m: 0.114 }],
+        },
+      ],
+      chimneys: [
+        {
+          name: "bottle-stack",
+          shape: "circle",
+          x_centre: 2.8,
+          y_centre: 0.0,
+          width_m: null,
+          depth_m: null,
+          diameter_m: 0.8,
+          z_foot: 0.0,
+          z_top: 3.0,
+          height_m: 3.0,
+          top_diameter_m: 0.4,
+          wall_thickness_m: 0.15,
+        },
+        {
+          name: "taper-rect",
+          shape: "rectangle",
+          x_centre: 2.8,
+          y_centre: 0.9,
+          width_m: 0.4,
+          depth_m: 0.4,
+          diameter_m: null,
+          z_foot: 0.0,
+          z_top: 2.0,
+          height_m: 2.0,
+          top_width_m: 0.25,
+          top_depth_m: 0.25,
+          wall_thickness_m: 0.1,
+        },
+      ],
+    };
+    const tMesh = buildKilnMesh(transversePreview);
+    expect(tMesh.faces.some((f) => f.layer === "wall:spandrel")).toBe(true);
+    expect(tMesh.faces.some((f) => f.layer === "chimney")).toBe(true);
+
+    const polyFlatAndSail: V2GeometryPreview = {
+      ...rectVaultPreview(),
+      chambers: [
+        {
+          name: "oct",
+          plan: "polygon",
+          x_min: -0.5,
+          x_max: 0.5,
+          y_min: -0.5,
+          y_max: 0.5,
+          z_floor: 0,
+          z_top: 0.7,
+          width_m: 1.0,
+          length_m: 1.0,
+          diameter_m: 1.0,
+          sides: 8,
+          polygon: Array.from({ length: 8 }, (_, k) => {
+            const a = -Math.PI / 2 + ((2 * k + 1) * Math.PI) / 8;
+            return [0.5 * Math.cos(a), 0.5 * Math.sin(a)];
+          }),
+          wall_layers: [{ material: "ifb-k23", role: "wall", thickness_m: 0.08 }],
+        },
+        {
+          name: "sq-sail",
+          plan: "rectangle",
+          x_min: 1.5,
+          x_max: 2.5,
+          y_min: -0.5,
+          y_max: 0.5,
+          z_floor: 0,
+          z_top: 0.8,
+          width_m: 1.0,
+          length_m: 1.0,
+          diameter_m: null,
+          sides: null,
+          polygon: [
+            [1.5, -0.5],
+            [2.5, -0.5],
+            [2.5, 0.5],
+            [1.5, 0.5],
+          ],
+          wall_layers: [{ material: "firebrick", role: "wall", thickness_m: 0.114 }],
+        },
+      ],
+      roofs: [
+        {
+          name: "lid",
+          form: "flat",
+          profile: null,
+          over: ["oct"],
+          span_m: 1.0,
+          rise_m: 0,
+          z_springing: 0.7,
+          z_crown: 0.7,
+          thickness_m: 0.1,
+          intrados: [],
+          extrados: [],
+          layers: [{ material: "ifb-k23", role: "lid", thickness_m: 0.1 }],
+        },
+        {
+          name: "sail",
+          form: "dome",
+          profile: null,
+          over: ["sq-sail"],
+          span_m: 1.0,
+          rise_m: 0.3,
+          z_springing: 0.8,
+          z_crown: 1.1,
+          thickness_m: 0.114,
+          intrados: [],
+          extrados: [],
+          layers: [{ material: "firebrick", role: "dome", thickness_m: 0.114 }],
+        },
+      ],
+    };
+    const pMesh = buildKilnMesh(polyFlatAndSail);
+    expect(pMesh.faces.some((f) => f.layer === "roof:flat")).toBe(true);
+    expect(pMesh.faces.some((f) => f.layer === "roof:dome")).toBe(true);
+  });
 });

@@ -379,51 +379,77 @@ class MeshBuilder {
     part: string,
     layer: string,
   ): void {
-    const n = innerCCW.length;
-    if (n < 3 || outerCCW.length !== n || z1 <= z0) return;
+    this.addFrustumPrism(innerCCW, outerCCW, z0, innerCCW, outerCCW, z1, color, part, layer);
+  }
+
+  addFrustumPrism(
+    innerBottomCCW: readonly Vec2[],
+    outerBottomCCW: readonly Vec2[],
+    z0: number,
+    innerTopCCW: readonly Vec2[],
+    outerTopCCW: readonly Vec2[],
+    z1: number,
+    color: string,
+    part: string,
+    layer: string,
+  ): void {
+    const n = innerBottomCCW.length;
+    if (
+      n < 3 ||
+      outerBottomCCW.length !== n ||
+      innerTopCCW.length !== n ||
+      outerTopCCW.length !== n ||
+      z1 <= z0
+    ) {
+      return;
+    }
     for (let i = 0; i < n; i += 1) {
       const j = (i + 1) % n;
-      const in0 = innerCCW[i]!;
-      const in1 = innerCCW[j]!;
-      const out0 = outerCCW[i]!;
-      const out1 = outerCCW[j]!;
+      const inB0 = innerBottomCCW[i]!;
+      const inB1 = innerBottomCCW[j]!;
+      const outB0 = outerBottomCCW[i]!;
+      const outB1 = outerBottomCCW[j]!;
+      const inT0 = innerTopCCW[i]!;
+      const inT1 = innerTopCCW[j]!;
+      const outT0 = outerTopCCW[i]!;
+      const outT1 = outerTopCCW[j]!;
 
       // Outer wall (outward normal)
       this.addQuad(
-        [out0[0], out0[1], z0],
-        [out1[0], out1[1], z0],
-        [out1[0], out1[1], z1],
-        [out0[0], out0[1], z1],
+        [outB0[0], outB0[1], z0],
+        [outB1[0], outB1[1], z0],
+        [outT1[0], outT1[1], z1],
+        [outT0[0], outT0[1], z1],
         color,
         part,
         layer,
       );
-      // Inner wall (inward normal toward chamber interior)
+      // Inner wall (inward normal)
       this.addQuad(
-        [in1[0], in1[1], z0],
-        [in0[0], in0[1], z0],
-        [in0[0], in0[1], z1],
-        [in1[0], in1[1], z1],
+        [inB1[0], inB1[1], z0],
+        [inB0[0], inB0[1], z0],
+        [inT0[0], inT0[1], z1],
+        [inT1[0], inT1[1], z1],
         color,
         part,
         layer,
       );
       // Top rim (+z)
       this.addQuad(
-        [out0[0], out0[1], z1],
-        [out1[0], out1[1], z1],
-        [in1[0], in1[1], z1],
-        [in0[0], in0[1], z1],
+        [outT0[0], outT0[1], z1],
+        [outT1[0], outT1[1], z1],
+        [inT1[0], inT1[1], z1],
+        [inT0[0], inT0[1], z1],
         color,
         part,
         layer,
       );
       // Bottom rim (-z)
       this.addQuad(
-        [in0[0], in0[1], z0],
-        [in1[0], in1[1], z0],
-        [out1[0], out1[1], z0],
-        [out0[0], out0[1], z0],
+        [inB0[0], inB0[1], z0],
+        [inB1[0], inB1[1], z0],
+        [outB1[0], outB1[1], z0],
+        [outB0[0], outB0[1], z0],
         color,
         part,
         layer,
@@ -535,21 +561,34 @@ function buildDomeRoof(
   const zSpring = (roof.z_springing ?? ch?.z_top ?? 0.7) + zOffset;
   const rise = Math.max(roof.rise_m ?? (roof.z_crown != null ? roof.z_crown + zOffset - zSpring : 0.35), 0.05);
   const thick = Math.max(roof.thickness_m, 0.08);
+  const wallThick = ch ? ch.wall_layers.reduce((s, l) => s + l.thickness_m, 0) : 0;
   const layer = "roof:dome";
 
   const rings = 10;
   const slices = ch?.sides && ch.sides >= 3 ? ch.sides : 20;
+  const isPolyPlan = ch?.plan === "polygon" && (ch?.sides ?? 0) >= 3;
+  const isRectPlan = ch?.plan === "rectangle" || ch?.plan === "square";
+  const angleBase = isPolyPlan ? -Math.PI / 2 + Math.PI / slices : 0;
 
-  const ringPoint = (u: number, angle: number, zVal: number, radScale: number): Vec3 => [
-    cx + u * rx * radScale * Math.cos(angle),
-    cy + u * ry * radScale * Math.sin(angle),
-    zVal,
-  ];
+  const ringPoint = (u: number, angle: number, zVal: number, radScale: number): Vec3 => {
+    const ca = Math.cos(angle);
+    const sa = Math.sin(angle);
+    let shapeScale = 1;
+    if (isRectPlan) {
+      const boxFactor = 1 / Math.max(Math.abs(ca), Math.abs(sa), 1e-6);
+      shapeScale = 1 + u * (boxFactor - 1);
+    }
+    return [
+      cx + u * rx * radScale * shapeScale * ca,
+      cy + u * ry * radScale * shapeScale * sa,
+      zVal,
+    ];
+  };
 
   // Parabolic / hemispherical dome profile from crown (u=0) to springing (u=1)
   const intrProfile = (u: number): number => zSpring + rise * (1 - u * u);
   const extrProfile = (u: number): number => zSpring + rise * (1 - u * u) + thick;
-  const outerScale = 1 + thick / Math.max(Math.min(rx, ry), 0.1);
+  const outerScale = 1 + Math.max(wallThick, thick) / Math.max(Math.min(rx, ry), 0.1);
 
   for (let r = 0; r < rings; r += 1) {
     const u0 = r / rings;
@@ -560,8 +599,8 @@ function buildDomeRoof(
     const ze1 = extrProfile(u1);
 
     for (let s = 0; s < slices; s += 1) {
-      const a0 = (2 * Math.PI * s) / slices;
-      const a1 = (2 * Math.PI * (s + 1)) / slices;
+      const a0 = angleBase + (2 * Math.PI * s) / slices;
+      const a1 = angleBase + (2 * Math.PI * (s + 1)) / slices;
 
       // Extrados (+outward/up)
       if (r === 0) {
@@ -647,6 +686,184 @@ function buildRoof(
   const yMax =
     targetChambers.length > 0 ? Math.max(...targetChambers.map((c) => c.y_max)) : 0.35;
   const layer = `roof:${roof.form ?? "vault"}`;
+
+  // Transverse arch vault (spans across Y, extruded along X)
+  const tInRaw = roof.transverse_intrados ?? [];
+  const tExRaw = roof.transverse_extrados ?? [];
+  if (
+    roof.form === "vault" &&
+    roof.spans === "across" &&
+    tInRaw.length >= 2 &&
+    tExRaw.length >= 2
+  ) {
+    const count = Math.max(tInRaw.length, tExRaw.length);
+    const tIn = resampleCurve(
+      tInRaw.map((p) => [p[0] ?? 0, (p[1] ?? 0) + zOffset]),
+      count,
+    );
+    const tEx = resampleCurve(
+      tExRaw.map((p) => [p[0] ?? 0, (p[1] ?? 0) + zOffset]),
+      count,
+    );
+    const xStart =
+      targetChambers.length > 0
+        ? Math.min(...targetChambers.map((c) => c.x_min))
+        : (roof.intrados[0]?.[0] ?? -0.5);
+    const xEnd =
+      targetChambers.length > 0
+        ? Math.max(...targetChambers.map((c) => c.x_max))
+        : (roof.intrados[roof.intrados.length - 1]?.[0] ?? 0.5);
+    const zRef0 = roof.intrados[0]?.[1] ?? tIn[Math.floor(count / 2)]![1] - zOffset;
+    const zRef1 = roof.intrados[roof.intrados.length - 1]?.[1] ?? zRef0;
+    const zClimbAt = (x: number): number => {
+      if (Math.abs(xEnd - xStart) < 1e-6) return 0;
+      const frac = Math.max(0, Math.min(1, (x - xStart) / (xEnd - xStart)));
+      return frac * (zRef1 - zRef0);
+    };
+    const bays: { x0: number; x1: number; z0: number; z1: number; ch?: PlanChamber2D }[] =
+      targetChambers.length > 0
+        ? targetChambers.map((ch) => ({
+            x0: ch.x_min,
+            x1: ch.x_max,
+            z0: zClimbAt(ch.x_min),
+            z1: zClimbAt(ch.x_max),
+            ch,
+          }))
+        : [{ x0: xStart, x1: xEnd, z0: 0, z1: zRef1 - zRef0 }];
+
+    for (const bay of bays) {
+      for (let i = 0; i + 1 < count; i += 1) {
+        const i0 = tIn[i]!;
+        const i1 = tIn[i + 1]!;
+        const e0 = tEx[i]!;
+        const e1 = tEx[i + 1]!;
+        // Extrados
+        builder.addQuad(
+          [bay.x0, e0[0], e0[1] + bay.z0],
+          [bay.x0, e1[0], e1[1] + bay.z0],
+          [bay.x1, e1[0], e1[1] + bay.z1],
+          [bay.x1, e0[0], e0[1] + bay.z1],
+          color,
+          roof.name,
+          layer,
+        );
+        // Intrados
+        builder.addQuad(
+          [bay.x1, i0[0], i0[1] + bay.z1],
+          [bay.x1, i1[0], i1[1] + bay.z1],
+          [bay.x0, i1[0], i1[1] + bay.z0],
+          [bay.x0, i0[0], i0[1] + bay.z0],
+          color,
+          roof.name,
+          layer,
+        );
+        // Front arch face (x = bay.x0)
+        builder.addQuad(
+          [bay.x0, i0[0], i0[1] + bay.z0],
+          [bay.x0, i1[0], i1[1] + bay.z0],
+          [bay.x0, e1[0], e1[1] + bay.z0],
+          [bay.x0, e0[0], e0[1] + bay.z0],
+          color,
+          roof.name,
+          layer,
+        );
+        // Back arch face (x = bay.x1)
+        builder.addQuad(
+          [bay.x1, e0[0], e0[1] + bay.z1],
+          [bay.x1, e1[0], e1[1] + bay.z1],
+          [bay.x1, i1[0], i1[1] + bay.z1],
+          [bay.x1, i0[0], i0[1] + bay.z1],
+          color,
+          roof.name,
+          layer,
+        );
+      }
+      // Springing end caps
+      const iStart = tIn[0]!;
+      const eStart = tEx[0]!;
+      builder.addQuad(
+        [bay.x0, iStart[0], iStart[1] + bay.z0],
+        [bay.x0, eStart[0], eStart[1] + bay.z0],
+        [bay.x1, eStart[0], eStart[1] + bay.z1],
+        [bay.x1, iStart[0], iStart[1] + bay.z1],
+        color,
+        roof.name,
+        layer,
+      );
+      const iEnd = tIn[count - 1]!;
+      const eEnd = tEx[count - 1]!;
+      builder.addQuad(
+        [bay.x1, iEnd[0], iEnd[1] + bay.z1],
+        [bay.x1, eEnd[0], eEnd[1] + bay.z1],
+        [bay.x0, eEnd[0], eEnd[1] + bay.z0],
+        [bay.x0, iEnd[0], iEnd[1] + bay.z0],
+        color,
+        roof.name,
+        layer,
+      );
+
+      // Spandrel end walls closing gable triangles under transverse arch
+      if (bay.ch) {
+        const ch = bay.ch;
+        const wallT = Math.max(
+          ch.wall_layers.reduce((s, l) => s + l.thickness_m, 0),
+          0.114,
+        );
+        const wallMat = ch.wall_layers[0]?.material ?? "Brick";
+        const wallColor = materialHex(wallMat, materialIndex.get(wallMat) ?? 0);
+        const chTop = (ch.z_top ?? tIn[0]![1]) + zOffset;
+        for (const [xa, xb, zc] of [
+          [ch.x_min - wallT, ch.x_min, bay.z0],
+          [ch.x_max, ch.x_max + wallT, bay.z1],
+        ] as const) {
+          for (let i = 0; i + 1 < count; i += 1) {
+            const p0 = tIn[i]!;
+            const p1 = tIn[i + 1]!;
+            const za = p0[1] + zc;
+            const zb = p1[1] + zc;
+            if (za <= chTop + 1e-4 && zb <= chTop + 1e-4) continue;
+            const b0 = Math.max(za, chTop);
+            const b1 = Math.max(zb, chTop);
+            builder.addQuad(
+              [xa, p0[0], chTop],
+              [xa, p1[0], chTop],
+              [xa, p1[0], b1],
+              [xa, p0[0], b0],
+              wallColor,
+              ch.name,
+              "wall:spandrel",
+            );
+            builder.addQuad(
+              [xb, p1[0], chTop],
+              [xb, p0[0], chTop],
+              [xb, p0[0], b0],
+              [xb, p1[0], b1],
+              wallColor,
+              ch.name,
+              "wall:spandrel",
+            );
+          }
+        }
+      }
+    }
+    return;
+  }
+
+  // Polygonal / circular flat or floor-above lid
+  const ch0 = targetChambers[0];
+  if (
+    (roof.form === "flat" || roof.form === "floor-above") &&
+    ch0 &&
+    (ch0.plan === "polygon" || ch0.plan === "circle")
+  ) {
+    const innerPoly = cleanPolygon(ch0.polygon, ch0);
+    const totalWall = ch0.wall_layers.reduce((s, l) => s + l.thickness_m, 0);
+    const outerPoly = offsetPolygonOutward(innerPoly, totalWall);
+    const zBase = (roof.z_springing ?? ch0.z_top ?? 0.7) + zOffset;
+    const thick = Math.max(roof.thickness_m, 0.08);
+    builder.addPrism(outerPoly, zBase, zBase + thick, color, roof.name, layer);
+    return;
+  }
 
   if (roof.intrados.length >= 2 && roof.extrados.length >= 2) {
     const rawIn: Vec2[] = roof.intrados.map((p) => [p[0] ?? 0, (p[1] ?? 0) + zOffset]);
@@ -769,38 +986,55 @@ function buildChimney(
   const z0 = (ch.z_foot ?? 0) + zShift;
   const z1 = (ch.z_top ?? z0 + (ch.height_m ?? 1.5)) + zShift;
   const color = "#7b746d";
+  const wallT = Math.max(ch.wall_thickness_m ?? 0.1143, 0.04);
 
   if (ch.shape === "round" || ch.shape === "circle" || ch.diameter_m != null) {
-    const rOut = Math.max((ch.diameter_m ?? ch.width_m ?? 0.25) / 2, 0.05);
-    const rIn = rOut * 0.65;
+    const rOut0 = Math.max((ch.diameter_m ?? ch.width_m ?? 0.25) / 2, 0.05);
+    const rIn0 = Math.max(rOut0 * 0.65, rOut0 - wallT, 0.02);
+    const topDia = ch.top_diameter_m ?? ch.top_width_m ?? ch.diameter_m ?? ch.width_m ?? 0.25;
+    const rOut1 = Math.max(topDia / 2, 0.04);
+    const rIn1 = Math.max(rOut1 * 0.65, rOut1 - wallT * 0.85, 0.015);
     const steps = 16;
-    const outer: Vec2[] = [];
-    const inner: Vec2[] = [];
+    const outerB: Vec2[] = [];
+    const innerB: Vec2[] = [];
+    const outerT: Vec2[] = [];
+    const innerT: Vec2[] = [];
     for (let i = 0; i < steps; i += 1) {
       const a = (2 * Math.PI * i) / steps;
-      outer.push([xc + rOut * Math.cos(a), yc + rOut * Math.sin(a)]);
-      inner.push([xc + rIn * Math.cos(a), yc + rIn * Math.sin(a)]);
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      outerB.push([xc + rOut0 * ca, yc + rOut0 * sa]);
+      innerB.push([xc + rIn0 * ca, yc + rIn0 * sa]);
+      outerT.push([xc + rOut1 * ca, yc + rOut1 * sa]);
+      innerT.push([xc + rIn1 * ca, yc + rIn1 * sa]);
     }
-    builder.addRingPrism(inner, outer, z0, z1, color, ch.name, "chimney");
+    builder.addFrustumPrism(innerB, outerB, z0, innerT, outerT, z1, color, ch.name, "chimney");
     return;
   }
 
-  const w = Math.max(ch.width_m ?? 0.25, 0.08);
-  const d = Math.max(ch.depth_m ?? w, 0.08);
-  const wall = Math.min(w, d) * 0.2;
-  const outer: Vec2[] = [
-    [xc - d / 2, yc - w / 2],
-    [xc + d / 2, yc - w / 2],
-    [xc + d / 2, yc + w / 2],
-    [xc - d / 2, yc + w / 2],
+  const w0 = Math.max(ch.width_m ?? 0.25, 0.08);
+  const d0 = Math.max(ch.depth_m ?? w0, 0.08);
+  const w1 = Math.max(ch.top_width_m ?? w0, 0.06);
+  const d1 = Math.max(ch.top_depth_m ?? d0, 0.06);
+  const wallB = Math.min(Math.min(w0, d0) * 0.22, wallT);
+  const wallTop = Math.min(Math.min(w1, d1) * 0.22, wallT);
+  const rect = (cx: number, cy: number, rx: number, ry: number): Vec2[] => [
+    [cx - rx, cy - ry],
+    [cx + rx, cy - ry],
+    [cx + rx, cy + ry],
+    [cx - rx, cy + ry],
   ];
-  const inner: Vec2[] = [
-    [xc - d / 2 + wall, yc - w / 2 + wall],
-    [xc + d / 2 - wall, yc - w / 2 + wall],
-    [xc + d / 2 - wall, yc + w / 2 - wall],
-    [xc - d / 2 + wall, yc + w / 2 - wall],
-  ];
-  builder.addRingPrism(inner, outer, z0, z1, color, ch.name, "chimney");
+  builder.addFrustumPrism(
+    rect(xc, yc, d0 / 2 - wallB, w0 / 2 - wallB),
+    rect(xc, yc, d0 / 2, w0 / 2),
+    z0,
+    rect(xc, yc, d1 / 2 - wallTop, w1 / 2 - wallTop),
+    rect(xc, yc, d1 / 2, w1 / 2),
+    z1,
+    color,
+    ch.name,
+    "chimney",
+  );
 }
 
 function buildOpening(builder: MeshBuilder, op: Opening2D): void {
@@ -811,7 +1045,7 @@ function buildOpening(builder: MeshBuilder, op: Opening2D): void {
   const h = Math.max(op.height_m ?? op.diameter_m ?? 0.2, 0.06);
   const z0 = op.z_foot ?? 0;
   const z1 = Math.max(op.z_top ?? z0 + h, z0 + 0.04);
-  const thick = 0.08;
+  const thick = Math.max((op.wall_thickness_m ?? 0.2286) + 0.02, 0.08);
   const isFrontBack = op.face === "front" || op.face === "back";
   const hx = isFrontBack ? thick * 0.5 : span * 0.5;
   const hy = isFrontBack ? span * 0.5 : thick * 0.5;
