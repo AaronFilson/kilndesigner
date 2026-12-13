@@ -368,3 +368,22 @@ def test_the_arch_segment_is_the_circles(g: FastFireGeometry) -> None:
     assert g.segment_area == pytest.approx(r * r * (a - math.sin(a) * math.cos(a)))
     assert g.channel_length / IN == pytest.approx(40.5)
     assert g.setting_depth / IN == pytest.approx(25)
+
+
+def test_gas_temperature_at_adiabatic_flame_boundary(
+    kiln: FastFireKiln, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    burning = heat.stoker(kiln)
+    prod = burning.products(1.2)
+    true_top = stoked.hottest(prod.fuel, prod.air_ratio, prod.t_air)
+    assert stoked.gas_temperature(burning.hearth, prod, 0.01, 10.0, true_top) == pytest.approx(
+        true_top, abs=1e-2
+    )
+
+    def _fake_hottest(*_args: object) -> float:
+        return true_top - 1e-9
+
+    monkeypatch.setattr(stoked, "hottest", _fake_hottest)
+    assert stoked.gas_temperature(burning.hearth, prod, 0.01, 10.0, true_top - 1e-9) == (
+        pytest.approx(true_top, abs=1e-2)
+    )

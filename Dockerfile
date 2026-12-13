@@ -36,6 +36,7 @@ RUN useradd --uid 10001 --create-home kilndesigner \
     && mkdir /data && chown kilndesigner /data
 COPY --from=build /app/.venv /app/.venv
 COPY examples/design2 /app/examples/design2
+COPY examples/resolved /app/examples/resolved
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 KILNDESIGNER_DATA_DIR=/data KILNDESIGNER_EXAMPLES=/app/examples
 USER kilndesigner
 WORKDIR /home/kilndesigner

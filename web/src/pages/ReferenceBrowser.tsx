@@ -559,7 +559,7 @@ export function ReferenceBrowser() {
                 disabled={busy || source === STARTER_YAML}
                 onClick={onResolveAnalyze}
               >
-                Resolve &amp; Analyze
+                Resolve &amp; Run
               </button>
               {selectedId && (
                 <button

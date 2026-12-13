@@ -89,7 +89,9 @@ async def test_v2_reference_facts_and_synthesize_endpoints(v2_client: httpx.Asyn
     assert sdata["design_rationale"]
 
 
-async def test_v2_resolved_cad_endpoints(v2_client: httpx.AsyncClient) -> None:
+async def test_v2_resolved_cad_endpoints(
+    v2_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     listing = await v2_client.get("/api/v2/resolved")
     assert listing.status_code == 200, listing.text
     items = listing.json()
@@ -117,3 +119,8 @@ async def test_v2_resolved_cad_endpoints(v2_client: httpx.AsyncClient) -> None:
     assert (await v2_client.get("/api/v2/resolved/no-such-model")).status_code == 404
     assert (await v2_client.get("/api/v2/resolved/no-such-model/mesh")).status_code == 404
     assert (await v2_client.get("/api/v2/resolved/no-such-model/sheet.svg")).status_code == 404
+
+    monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
+    empty_listing = await v2_client.get("/api/v2/resolved")
+    assert empty_listing.status_code == 200
+    assert empty_listing.json() == []

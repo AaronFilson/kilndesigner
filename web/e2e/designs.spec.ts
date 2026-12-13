@@ -211,7 +211,7 @@ test("/v2 redirects to /reference, browses catalog with 2D blueprint SVG, checks
   await expect(page.getByRole("heading", { name: "Check summary" })).toBeVisible();
   await expect(rowValue(page, ".v2-check-summary", "ID")).toHaveText("fast-fire");
 
-  await page.getByRole("button", { name: "Analyze" }).click();
+  await page.getByRole("button", { name: "Analyze", exact: true }).click();
   await expect(page.locator(".v2-report")).toBeVisible();
   await expect(rowValue(page, ".v2-report", "Cold state")).toHaveText("stands");
 

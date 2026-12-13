@@ -162,7 +162,7 @@ def gas_temperature(
 
     top = hottest(prod.fuel, prod.air_ratio, prod.t_air)
     # Faces hotter than the flame can be: the fire's gas cools them, and lies below them
-    low, high = (t_face, top) if spare(t_face) > 0.0 else (gas.T_MIN, t_face)
+    low, high = (t_face, top + 1.0) if spare(t_face) > 0.0 else (gas.T_MIN, t_face)
     t_gas = brentq(spare, low, high, xtol=1e-3)
     assert isinstance(t_gas, float)
     return t_gas

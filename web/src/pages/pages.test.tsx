@@ -1548,8 +1548,8 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" }));
     expect(await screen.findByText("Published Source & Printed Facts")).toBeTruthy();
 
-    // Resolve & Analyze button sends resolve: true
-    fireEvent.click(screen.getByRole("button", { name: "Resolve & Analyze" }));
+    // Resolve & Run button sends resolve: true
+    fireEvent.click(screen.getByRole("button", { name: "Resolve & Run" }));
     await waitFor(() =>
       expect(server.sent["POST /api/v2/design"]).toEqual({ source: fastYaml, resolve: true }),
     );

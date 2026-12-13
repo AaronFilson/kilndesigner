@@ -51,7 +51,7 @@ test("loads a reference kiln, checks it, and analyzes it with Engine v2", async 
   await expect(rowValue(page, ".v2-check-summary", "Fuels")).toHaveText("wood");
   await expect(page.getByRole("alert")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Analyze" }).click();
+  await page.getByRole("button", { name: "Analyze", exact: true }).click();
   const report = page.locator(".v2-report");
   await expect(report).toBeVisible();
   await expect(report.getByRole("heading", { name: "Olsen fast-fire wood kiln" })).toBeVisible();

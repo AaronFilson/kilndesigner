@@ -519,6 +519,11 @@ def _design2_dir() -> Path:
     return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
 
 
+def _resolved_dir() -> Path | None:
+    configured = os.environ.get("KILNDESIGNER_EXAMPLES")
+    return Path(configured) / "resolved" if configured else None
+
+
 def _parse_v2_example_meta(path: Path, text: str) -> tuple[str, str] | None:
     loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     raw = yaml.load(text, Loader=loader)
@@ -1346,7 +1351,7 @@ async def synthesize_v2(body: schemas.V2SynthesizeRequest) -> schemas.V2Synthesi
 @router.get("/v2/resolved")
 async def list_v2_resolved() -> list[schemas.V2ResolvedSummary]:
     """List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD models."""
-    items = await anyio.to_thread.run_sync(list_resolved_models)
+    items = await anyio.to_thread.run_sync(list_resolved_models, _resolved_dir())
     return [schemas.V2ResolvedSummary.model_validate(it) for it in items]
 
 
@@ -1356,7 +1361,7 @@ async def get_v2_resolved_detail(model_id: str) -> schemas.V2ResolvedDetailRespo
 
     def _run() -> schemas.V2ResolvedDetailResponse:
         try:
-            detail = resolved_detail(model_id)
+            detail = resolved_detail(model_id, resolved_dir=_resolved_dir())
         except FileNotFoundError as exc:
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
         return schemas.V2ResolvedDetailResponse.model_validate(detail)
@@ -1373,7 +1378,9 @@ async def get_v2_resolved_mesh(
 
     def _run() -> schemas.V2ResolvedMeshResponse:
         try:
-            payload = resolved_mesh_3d(model_id, tolerance_mm=tolerance_mm)
+            payload = resolved_mesh_3d(
+                model_id, tolerance_mm=tolerance_mm, resolved_dir=_resolved_dir()
+            )
         except FileNotFoundError as exc:
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
         return schemas.V2ResolvedMeshResponse.model_validate(payload)
@@ -1391,7 +1398,7 @@ async def get_v2_resolved_sheet_svg(model_id: str) -> Response:
 
     def _run() -> str:
         try:
-            return resolved_sheet_svg(model_id)
+            return resolved_sheet_svg(model_id, resolved_dir=_resolved_dir())
         except FileNotFoundError as exc:
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
