@@ -85,6 +85,12 @@ class ClimbingReport:
     def markdown(self) -> str:
         g = self.geometry
         water = 1.0 / (1.0 - self.kiln.fire.moisture.number())
+        mid_idx = 1 if g.n_chambers >= 2 else 0
+        peep_note = (
+            f", {g.door_count * g.cone_peeps_per_door} door cone peeps + plugs"
+            if g.cone_peeps_per_door > 0
+            else ""
+        )
         lines = [
             f"# {self.kiln.name}",
             "",
@@ -92,10 +98,11 @@ class ClimbingReport:
             f"{g.floors[-1] / IN:.0f} in; total volume {g.total_chamber_volume / FT3:.1f} cu ft.",
             f"- Openings built in solid: AIR {g.air_width / IN:g} × {g.air_height / IN:g} in, "
             f"STOKING {g.stoke_width / IN:g} × {g.stoke_height / IN:g} in, "
-            f"{2 * g.grate_bars_each_side} grate bars, {g.door_count} arched doors ({g.door_side}) "
-            f"with {g.door_count * g.cone_peeps_per_door} cone spy holes + plugs, "
+            f"{2 * g.grate_bars_each_side} grate bars, {g.door_count} arched doors ({g.door_side})"
+            f"{peep_note}, {g.spy_port_count} upper side-wall spy holes "
+            f"({g.spy_sills[mid_idx] / IN:g} in sill in ch {mid_idx + 1}), "
             f"{g.stoke_port_count} side stoke holes + plugs, and "
-            f"{g.n_chambers * g.spy_per_chamber} radial vault spy/vapour ports.",
+            f"{g.vapour_port_count} radial vault vapour ports.",
             "",
             "## Checked against printed book figures",
             "",

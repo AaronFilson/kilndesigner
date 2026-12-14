@@ -58,7 +58,11 @@ def test_bidai_geometry_and_printed_closures(bidai_kiln: ClimbingKiln) -> None:
     assert g.n_chambers == 3
     assert g.door_side == "both"
     assert g.door_count == 6
+    assert g.spy_port_count == 6
     assert g.stoke_port_count == 6
+    assert g.vapour_port_count == 12
+    assert len(g.vapour_x_centers) == 4
+    assert inches(g.spy_sills[1]) == pytest.approx(56.0)
     assert inches(g.width) == pytest.approx(73.0)
     assert inches(g.brick_length_total) == pytest.approx(233.0)
     assert inches(g.chimney_base_z) == pytest.approx(73.0)
@@ -68,7 +72,6 @@ def test_bidai_geometry_and_printed_closures(bidai_kiln: ClimbingKiln) -> None:
     assert g.total_chamber_volume > 7.5
     assert sum(g.flue_counts) == 24
     assert len(g.flue_centers) == 4
-    assert len(g.spy_x_centers) == 4
     assert steel_weight(bidai_kiln) > 50.0
 
 
@@ -77,7 +80,9 @@ def test_climbing_geometry_refuses_unbuildable_designs() -> None:
         ({"chambers.count": 1}, "at least 2 chambers"),
         ({"chambers.count": 4}, "per-chamber list must match"),
         ({"partitions.flue_counts": [4, 4]}, "partition thicknesses"),
-        ({"ports.spy_shares": ["0.8", "0.8"]}, "spy_shares"),
+        ({"ports.vapour_shares": ["0.8", "0.8"]}, "vapour_shares"),
+        ({"ports.spy_sills": ["50 in", "56 in"]}, "spy_sills and ports.spy_shares"),
+        ({"ports.spy_diameter": "0 in"}, "diameter must be positive"),
         ({"ports.cone_peep_heights": ["12 in"]}, "cone_peep_heights"),
         ({"firebox.pit_length": "38 in"}, "sloped mound"),
         ({"firebox.stoke_height": "30 in"}, "past springing"),
@@ -98,7 +103,10 @@ def test_climbing_geometry_refuses_unbuildable_designs() -> None:
         ({"doors.height": "55 in"}, "exceeds chamber"),
         ({"ports.stoke_offset": "15 in"}, "overlaps doorway"),
         ({"ports.stoke_offset": "35 in"}, "outside chamber"),
-        ({"ports.spy_shares": ["0.3", "0.8", "0.8"]}, "back flank"),
+        ({"ports.vapour_shares": ["0.3", "0.8", "0.8"]}, "back flank"),
+        ({"ports.spy_sills": ["60 in", "56 in", "50 in"]}, "upper side wall"),
+        ({"ports.spy_sills": ["20 in", "56 in", "50 in"], "ports.spy_shares": ["0.3", "0.76", "0.75"]}, "overlaps chamber 1 doorway"),
+        ({"ports.spy_sills": ["50 in", "14 in", "50 in"], "ports.spy_shares": ["0.73", "0.65", "0.75"]}, "overlaps chamber 2 stoke port"),
         ({"chimney.web_thickness": "15 in"}, "exceed chamber inside width"),
     ]
     for changes, pattern in bad_cases:
@@ -137,7 +145,7 @@ def test_bidai_solid_ports_spyholes_xcaf_and_connectivity(
     } <= kinds
     assert bidai_solid.count(climbing.GRATE_KIND) == 8
     assert bidai_solid.count(climbing.PIER_KIND) == 3
-    assert bidai_solid.count(climbing.PLUG_KIND) == 18  # 12 cone spy plugs + 6 side stoke plugs
+    assert bidai_solid.count(climbing.PLUG_KIND) == 6  # 6 brick-seated side stoke plugs
     assert bidai_solid.count(climbing.DOOR_KIND) > 30  # coursed bricking across 6 doors
     assert bidai_solid.count(climbing.ARCH_KIND) > 250  # staggered arch bricks, door rings & dome
     assert bidai_solid.count(climbing.FIREBOX_KIND) > 100  # coursed radial header firebox wall
@@ -146,7 +154,8 @@ def test_bidai_solid_ports_spyholes_xcaf_and_connectivity(
     assert overlaps(bidai_solid) == []
     assert len(pieces([p.solid for p in bidai_solid.parts])) == 1
 
-    # Matching doorways & cone plugs on BOTH sides (Fig. 4-36 + Fig. 4-41), plus aizashiguchi plugs
+    # Matching doorways & upper side-wall spyholes on BOTH sides, plus brick-seated stoke plugs
+    g = bidai_solid.geometry
     left_doors = [p for p in bidai_solid.parts if p.name.startswith("door-") and "L " in p.name]
     right_doors = [p for p in bidai_solid.parts if p.name.startswith("door-") and "R " in p.name]
     left_plugs = [p for p in bidai_solid.parts if "L stoke plug" in p.name]
@@ -159,6 +168,37 @@ def test_bidai_solid_ports_spyholes_xcaf_and_connectivity(
     assert len(right_plugs) == 3
     assert all(p.solid.bounding_box().max.X < 0.0 for p in left_plugs)
     assert all(p.solid.bounding_box().min.X > 0.0 for p in right_plugs)
+    # Stoke plugs seat flush against brick side wall outer face (46 in + 2 cm collar)
+    expected_plug_x = (g.width / 2 + g.wall_side + 0.02) / IN
+    for plug in (*left_plugs, *right_plugs):
+        bb = plug.solid.bounding_box()
+        assert max(abs(bb.min.X), abs(bb.max.X)) / IN == pytest.approx(expected_plug_x, abs=0.2)
+
+    # Upper 56 in chamber-2 side-wall spy holes physically pierce both walls & overcoats cleanly
+    spy_y = g.chamber_y0[1] + g.lengths[1] * g.spy_shares[1]
+    spy_z = g.floors[1] + g.spy_sills[1] + g.spy_diameter / 2
+    for sp_sign in (-1.0, 1.0):
+        probe_bore = cylinder_at(
+            (sp_sign * (g.width / 2 - 0.01), spy_y, spy_z),
+            (sp_sign, 0.0, 0.0),
+            g.spy_diameter * 0.35,
+            g.wall_side + g.overcoat + 0.02,
+        )
+        for p in bidai_solid.parts:
+            inter = p.solid & probe_bore
+            assert sum(s.volume for s in inter.solids()) < 1.0  # mm^3
+
+    # Optional door cone peeps remain buildable and cut cleanly when enabled
+    peep_data = varied(BIDAI).model_dump(by_alias=True)
+    peep_data["ports"]["cone_peeps_per_door"] = {"value": 2, "choice": "test"}
+    peep_data["ports"]["cone_peep_heights"] = [
+        {"value": "12 in", "choice": "test"},
+        {"value": "25 in", "choice": "test"},
+    ]
+    peep_kiln = ClimbingKiln.model_validate(peep_data)
+    peep_solid = build(peep_kiln)
+    assert peep_solid.count(climbing.PLUG_KIND) == 18
+    assert "door cone peeps" in climbing_report.report(peep_kiln, peep_solid).markdown()
 
     # Chamber 3 gable side walls & side overcoats close up to 126 in extrados (> 123 in chimney)
     ch3_side_max_z = max(
@@ -292,8 +332,8 @@ def test_bidai_heat_report_and_chart(
     assert inches(data["geometry"]["brick_length_total_m"]) == pytest.approx(233.0)
     md = bidai_report.markdown()
     assert "grate bar" in md
-    assert "cone spy holes" in md
-    assert "vault spy/vapour ports" in md
+    assert "side-wall spy holes" in md
+    assert "vault vapour ports" in md
     fig = climbing_report.heat_chart(bidai_kiln, bidai_report)
     assert len(fig.axes) == 2
 

@@ -154,19 +154,35 @@ doors:
   material: {value: firebrick-medium-duty-smithfield, choice: "Reusable refractory bricking for door closures and arches."}
 
 ports:
-  spy_per_chamber:
+  vapour_per_chamber:
     value: 4
-    choice: "Fig. 4-36 plan draws a transverse row of 4 dots across each chamber's vault back flank."
+    choice: "Fig. 4-36 plan draws a transverse row of 4 dots (VAPOR HOLES) across each chamber's vault back flank."
+  vapour_diameter:
+    value: 3 in
+    choice: "Scaled ~2.5–3 in radial vapour-hole stick channel passing through the 9 in vault arch and overcoat in Fig. 4-36 SIDE VIEW at 520 dpi (Olsen p.95 vapour-hole sticks fired out)."
+  vapour_shares:
+    - value: 0.80
+      choice: "Scaled from Fig. 4-36 plan row of 4 dots across chamber 1 vault back flank (ledger bidai#204)."
+    - value: 0.85
+      choice: "Scaled from Fig. 4-36 plan row of 4 dots across chamber 2 vault back flank (ledger bidai#205)."
+    - value: 0.83
+      choice: "Scaled from Fig. 4-36 plan row of 4 dots across chamber 3 vault back flank (ledger bidai#206)."
   spy_diameter:
     value: 6 in
-    choice: "Scaled 5.9–7.5 in cylindrical bore cut radially through arch and overcoat (Fig. 4-36 'SPYHOLE' / 'VAPOR HOLES')."
+    choice: "Scaled ~6 in round upper side-wall SPYHOLE drawn high under each chamber vault back flank in Fig. 4-36 SIDE VIEW at 520 dpi and photographed beside the doorways in Fig. 4-41."
+  spy_sills:
+    - value: 50 in
+      choice: "Scaled from Fig. 4-36 SIDE VIEW at 520 dpi: 9 in below chamber 1's 59 in crown, matching the upper dark round side-wall hole photographed in Fig. 4-41."
+    - {value: 56 in, source: fig-4-36}
+    - value: 50 in
+      choice: "Scaled from Fig. 4-36 SIDE VIEW at 520 dpi: 9 in below chamber 3's 59 in crown (53 in center, ~51–53 in in ledger bidai#194)."
   spy_shares:
-    - value: 0.83
-      choice: "Scaled position near back flank of chamber 1 vault (51 in up in Fig. 4-36)."
-    - value: 0.86
-      choice: "Scaled back flank position (~85% in Fig. 4-36 plan) placing chamber 2's vapour hole inside bore at the printed 56 in height above chamber 2 floor."
-    - value: 0.81
-      choice: "Scaled position near back flank of chamber 3 vault (52 in up in Fig. 4-36)."
+    - value: 0.73
+      choice: "Scaled from Fig. 4-36 SIDE VIEW at 520 dpi (~30.7 in from chamber 1 front wall, clearly behind the doorway)."
+    - value: 0.76
+      choice: "Scaled from Fig. 4-36 SIDE VIEW at 520 dpi (~35.0 in from chamber 2 front wall, matching the printed 56 in arrow location)."
+    - value: 0.75
+      choice: "Scaled from Fig. 4-36 SIDE VIEW at 520 dpi (27.0 in from chamber 3 front wall, matching the third dark upper side-wall circle)."
   stoke_diameter:
     value: 5 in
     choice: "Not dimensioned (open in design2 aizashiguchi); practical 5 in round side-stoke port for splitting pine/wood strips."
@@ -175,17 +191,13 @@ ports:
     value: 30 in
     choice: "Not printed; places each ø5 in aizashiguchi 15 in up in the solid side-wall pier behind the 3.5..23.5 in doorway, clear of both doorway jambs and chamber 3's 36 in back wall."
   cone_peeps_per_door:
-    value: 2
-    choice: "Standard upper and lower witness-cone peepholes through the removable door bricking for firing verification."
+    value: 0
+    choice: "Neither Fig. 4-36 nor Fig. 4-41 shows low peepholes in the doorways; firing observation uses the upper side-wall spy holes (56 in above floor in chamber 2)."
   cone_peep_diameter:
     value: 2 in
-    choice: "Standard 2 in round cone peephole fitted with tapered fireclay spy plugs."
-  cone_peep_heights:
-    - value: 12 in
-      choice: "Lower shelf cone pack sightline through bricked door closure."
-    - value: 25 in
-      choice: "Upper shelf cone pack sightline through bricked door closure."
-  material: {value: firebrick-medium-duty-smithfield, choice: "Fired clay spy and side-stoke plugs."}
+    choice: "Unused when cone_peeps_per_door is 0."
+  cone_peep_heights: []
+  material: {value: firebrick-medium-duty-smithfield, choice: "Fired clay side-stoke plugs."}
 
 chimney:
   back_block: {value: 12 in, source: fig-4-36}

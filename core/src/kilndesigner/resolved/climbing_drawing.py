@@ -8,7 +8,7 @@ import build123d as bd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
-from matplotlib.patches import Circle
+from matplotlib.patches import Circle, Rectangle
 
 from kilndesigner.resolved import climbing
 from kilndesigner.resolved.climbing import ClimbingGeometry, ClimbingKiln
@@ -36,6 +36,7 @@ from kilndesigner.resolved.drawing import (
 from kilndesigner.resolved.solid import MM, Solid, fresh
 
 FT3 = 0.3048**3
+SPY = "#0e7490"
 NAMES = {
     climbing.HILL_KIND: "hillside & shaped earth",
     climbing.FLOOR_KIND: "chamber floors",
@@ -44,10 +45,10 @@ NAMES = {
     climbing.GRATE_KIND: "fireclay grate bars",
     climbing.WALL_KIND: "walls & stepped cross-walls",
     climbing.PIER_KIND: "flame-diffusing piers",
-    climbing.DOOR_KIND: "arched doors (closed, with cone peeps)",
+    climbing.DOOR_KIND: "arched doors (coursed closure)",
     climbing.ARCH_KIND: "tatami brick vaults & door rings",
     climbing.OVERCOAT_KIND: "clay-straw-earth overcoat",
-    climbing.PLUG_KIND: "fireclay spy & stoke plugs",
+    climbing.PLUG_KIND: "fireclay side-stoke plugs",
     climbing.SHELF_KIND: "ware shelves",
     climbing.POST_KIND: "shelf posts",
     climbing.CHIMNEY_KIND: "6-flue rear chimney webs & wall",
@@ -57,12 +58,9 @@ NAMES = {
 
 
 def _longitudinal_plane(g: ClimbingGeometry) -> tuple[bd.Plane, float]:
-    """Longitudinal plane off centerline slicing AIR/STOKING, flues, and vault ports."""
-    x_port = (
-        g.spy_x_centers[min(len(g.spy_x_centers) - 1, g.spy_per_chamber // 2)]
-        - g.spy_diameter * 0.25
-    )
-    x_sec = min(g.air_width / 2 - 0.008, max(0.0, x_port))
+    """Longitudinal plane off centerline slicing AIR/STOKING, flues, and vault vapour ports."""
+    x_port = next((x for x in g.vapour_x_centers if x > 0.0), g.vapour_x_centers[-1])
+    x_sec = min(g.air_width / 2 - 0.008, max(0.0, x_port - g.vapour_diameter * 0.35))
     plane = bd.Plane(origin=(x_sec * MM, 0.0, 0.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     return plane, x_sec
 
@@ -83,15 +81,15 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     for i in range(g.n_chambers):
         y0, y1 = inches(g.chamber_y0[i]), inches(g.chamber_y1[i])
         fl_z = inches(g.floors[i])
-        hdim(ax, y0, y1, fl_z + 12.0, f"{short(g.lengths[i])} ch{i + 1}")
+        hdim(ax, y0, y1, fl_z + 6.0, f"{short(g.lengths[i])} ch{i + 1}")
         y_cr = y0 + inches(g.lengths[i] * g.peak_shares[i])
         vdim(
             ax,
             fl_z,
             fl_z + inches(g.crowns[i]),
-            y_cr + 4.0,
+            y_cr - 1.5,
             f"{short(g.crowns[i])}",
-            text_right=True,
+            text_right=False,
         )
 
     # Vertical datums on chimney rear and front firebox
@@ -126,18 +124,56 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         ha="center",
         arrowprops={"arrowstyle": "-", "color": INK, "lw": 0.6},
     )
+    r_spy = inches(g.spy_diameter) / 2
+    idx_mid = 1 if g.n_chambers >= 2 else 0
     for i, arch in enumerate(g.chamber_arches):
-        u_port = g.lengths[i] * g.spy_shares[i]
-        z_port = arch.inside(u_port) + g.arch_thickness + g.overcoat
-        ax.annotate(
-            "SPYHOLE" if i == 0 else f"VAPOR\nCH{i + 1}",
-            (inches(g.chamber_y0[i] + u_port), inches(z_port)),
-            (inches(g.chamber_y0[i] + u_port), inches(g.floors[i] + g.crowns[i]) + 22.0),
-            fontsize=6,
-            color=PORT,
-            ha="center",
-            arrowprops={"arrowstyle": "-", "color": PORT, "lw": 0.6},
+        y0 = g.chamber_y0[i]
+        fl_z = inches(g.floors[i])
+        y_spy = inches(y0 + g.lengths[i] * g.spy_shares[i])
+        z_spy = fl_z + inches(g.spy_sills[i]) + r_spy
+        ax.add_patch(
+            Circle(
+                (y_spy, z_spy),
+                r_spy,
+                fill=True,
+                facecolor="#cbd5e1",
+                edgecolor=SPY,
+                ls="--",
+                lw=1.1,
+                zorder=4,
+            )
         )
+        if i == idx_mid:
+            vdim(
+                ax,
+                fl_z,
+                fl_z + inches(g.spy_sills[i]),
+                y_spy + 1.5,
+                f"{short(g.spy_sills[i])} spy",
+                text_right=True,
+            )
+        if i == 0:
+            ax.annotate(
+                "SPYHOLE\n(side wall)",
+                (y_spy, z_spy + r_spy),
+                (y_spy, inches(g.floors[i] + g.crowns[i]) + 22.0),
+                fontsize=6,
+                color=SPY,
+                ha="center",
+                arrowprops={"arrowstyle": "-", "color": SPY, "lw": 0.7},
+            )
+        else:
+            u_port = g.lengths[i] * g.vapour_shares[i]
+            z_port = arch.inside(u_port) + g.arch_thickness + g.overcoat
+            ax.annotate(
+                "VAPOR\nHOLES" if i == 1 else f"VAPOR\nCH{i + 1}",
+                (inches(y0 + u_port), inches(z_port)),
+                (inches(y0 + u_port), inches(g.floors[i] + g.crowns[i]) + 22.0),
+                fontsize=6,
+                color=PORT,
+                ha="center",
+                arrowprops={"arrowstyle": "-", "color": PORT, "lw": 0.6},
+            )
 
     arrow(ax, (inches(g.fb_front_wall) - 6.0, 9.0), (inches(g.fb_front_wall) + 12.0, 12.0))
     arrow(
@@ -177,37 +213,54 @@ def section_across(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     hdim(ax, -tot_w, tot_w, -26.0, f"{label(g.overall_width)} over overcoat", ref=-6.0)
     vdim(ax, fl_z, cr_z, tot_w + 10.0, f"{short(g.crowns[idx])} crown", ref=tot_w)
 
-    # Dashed circles for the 4 radial vault ports behind this plane on back flank
-    for cx in g.spy_x_centers:
+    # Dashed circles for the radial roof vapour holes behind this plane on back flank
+    for cx in g.vapour_x_centers:
         ax.add_patch(
             Circle(
                 (inches(cx), fl_z + inches(g.crowns[idx] * 0.88)),
-                inches(g.spy_diameter) / 2,
+                inches(g.vapour_diameter) / 2,
                 fill=False,
                 edgecolor=PORT,
                 ls="--",
                 lw=0.9,
             )
         )
+    # Dashed side-wall upper spyhole(s) beyond this doorway plane
+    d_spy = inches(g.spy_diameter)
+    z_spy_sill = fl_z + inches(g.spy_sills[idx])
+    for sp_sign in g.spy_signs:
+        x_s = sp_sign * half if sp_sign > 0 else -tot_w
+        ax.add_patch(
+            Rectangle(
+                (x_s, z_spy_sill),
+                tot_w - half,
+                d_spy,
+                fill=False,
+                edgecolor=SPY,
+                ls="--",
+                lw=1.0,
+            )
+        )
     ax.text(
         0.0,
         top_z + 4.0,
-        f"{g.spy_per_chamber} radial ø{short(g.spy_diameter)} vapour/spy ports (beyond)",
+        f"{g.vapour_per_chamber} radial ø{short(g.vapour_diameter)} vapour holes (beyond)",
         fontsize=6.5,
         color=PORT,
         ha="center",
     )
+    spy_up = short(g.spy_sills[idx])
     if g.door_side == "both":
         left_x, left_ha = -tot_w - 8.0, "right"
         right_x, right_ha = tot_w + 15.0, "left"
-        left_text = "left arched door &\n2 cone spy plugs"
+        left_text = f"left arched door &\nupper spy ({spy_up} up)"
         left_y = fl_z + inches(g.door_height) / 2
-        right_text = "right arched door &\n2 cone spy plugs"
+        right_text = f"right arched door &\nupper spy ({spy_up} up)"
         right_y = fl_z + inches(g.door_height) / 2
     elif g.door_side == "left":
         left_x, left_ha = -tot_w - 8.0, "right"
         right_x, right_ha = tot_w + 15.0, "left"
-        left_text = "arched door &\n2 cone spy plugs"
+        left_text = f"arched door &\nupper spy ({spy_up} up)"
         left_y = fl_z + inches(g.door_height) / 2
         right_text = f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug"
         right_y = fl_z + inches(g.side_stoke_height)
@@ -216,7 +269,7 @@ def section_across(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         right_x, right_ha = tot_w + 15.0, "left"
         left_text = f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug"
         left_y = fl_z + inches(g.side_stoke_height)
-        right_text = "arched door &\n2 cone spy plugs"
+        right_text = f"arched door &\nupper spy ({spy_up} up)"
         right_y = fl_z + inches(g.door_height) / 2
 
     ax.text(right_x, right_y, right_text, fontsize=6.5, color=PORT, ha=right_ha, va="center")
@@ -241,13 +294,28 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     hdim(ax, -half, half, tot_in + 10.0, f"{label(g.width)} inside")
     vdim(ax, 0.0, tot_in, -tot_w - 14.0, f"{label(g.brick_length_total)} brick length", ref=-tot_w)
 
-    # Dashed vault spy/vapour circles across each chamber back flank & front diffuser piers
-    r_spy = inches(g.spy_diameter) / 2
+    # Dashed vault vapour circles & upper side-wall spyholes across each chamber
+    r_vap = inches(g.vapour_diameter) / 2
+    d_spy = inches(g.spy_diameter)
     for c_i in range(g.n_chambers):
-        y_p = inches(g.chamber_y0[c_i] + g.lengths[c_i] * g.spy_shares[c_i])
-        for cx in g.spy_x_centers:
+        y_p = inches(g.chamber_y0[c_i] + g.lengths[c_i] * g.vapour_shares[c_i])
+        for cx in g.vapour_x_centers:
             ax.add_patch(
-                Circle((inches(cx), y_p), r_spy, fill=False, edgecolor=PORT, ls="--", lw=0.8)
+                Circle((inches(cx), y_p), r_vap, fill=False, edgecolor=PORT, ls="--", lw=0.8)
+            )
+        y_spy = inches(g.chamber_y0[c_i] + g.lengths[c_i] * g.spy_shares[c_i])
+        for sp_sign in g.spy_signs:
+            x_s = sp_sign * half if sp_sign > 0 else -tot_w
+            ax.add_patch(
+                Rectangle(
+                    (x_s, y_spy - d_spy / 2),
+                    tot_w - half,
+                    d_spy,
+                    fill=False,
+                    edgecolor=SPY,
+                    ls="--",
+                    lw=0.9,
+                )
             )
     ax.text(
         0.0,
@@ -257,7 +325,8 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         color=INK,
         ha="center",
     )
-    door_label = "3 arched doors +\ncone spy plugs"
+    spy_mid = short(g.spy_sills[idx])
+    door_label = f"3 arched doors &\nupper spys ({spy_mid} in)"
     stoke_label = "side stoke\nholes & plugs"
     y_ch1_door = inches(g.chamber_y0[0] + g.door_offset + g.door_width / 2)
     y_ch2_door = inches(g.chamber_y0[idx] + g.door_offset + g.door_width / 2)
@@ -266,7 +335,7 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         ax.text(
             -tot_w - 22.0,
             y_ch1_door - 6.0,
-            "left: 3 arched doors,\ncone & stoke plugs",
+            f"left: 3 doors, stoke\nplugs & {spy_mid} spys",
             fontsize=6.5,
             color=PORT,
             ha="right",
@@ -275,7 +344,7 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         ax.text(
             tot_w + 9.0,
             y_ch2_door,
-            "right: 3 arched doors,\ncone & stoke plugs",
+            f"right: 3 doors, stoke\nplugs & {spy_mid} spys",
             fontsize=6.5,
             color=PORT,
             ha="left",
@@ -349,10 +418,18 @@ def _legend(ax: Axes, kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> Non
         Line2D(
             [],
             [],
+            color=SPY,
+            ls="--",
+            lw=1.1,
+            label="upper side-wall spy holes (beyond cut)",
+        ),
+        Line2D(
+            [],
+            [],
             color=PORT,
             ls="--",
             lw=1.0,
-            label="radial vault spy / vapour ports (beyond cut)",
+            label="radial vault vapour holes (beyond cut)",
         ),
         Line2D([], [], color=SETTING, ls="--", lw=0.9, label="setting outline"),
         Line2D([], [], color=HIDDEN, ls="--", lw=0.9, label="hidden flue / channel"),
@@ -370,9 +447,9 @@ def _notes(ax: Axes, kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> None
         f"{len(solid.parts)} B-rep solids including AIR + STOKING mouths, "
         f"{2 * g.grate_bars_each_side} grate bars, "
         f"{g.diffuser_piers} pointed flame piers, {sum(g.flue_counts)} flues, "
-        f"{g.door_count} arched doors with {g.door_count * g.cone_peeps_per_door} cone spy plugs, "
+        f"{g.door_count} arched doors, {g.spy_port_count} upper side-wall spy holes, "
         f"{g.stoke_port_count} side stoke plugs, "
-        f"{g.n_chambers * g.spy_per_chamber} vault spy/vapour ports, and "
+        f"{g.vapour_port_count} vault vapour holes, and "
         f"{g.chimney_flues}-flue channel chimney."
     )
     ax.text(0.01, 0.94, textwrap.fill(facts, 175), fontsize=7.5, color=INK, va="top")

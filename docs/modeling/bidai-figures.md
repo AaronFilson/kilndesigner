@@ -35,7 +35,8 @@
 ## Complete Schedule of Built Ports, Spy Holes & Brick Patterns
 1. **Coursed radial-header D-plan firebox wall (`10` courses, `9.5"` thick, `Figs. 4-42, 4-43, 8-6`)**: separated `AIR` (`13 × 18"`) + `5"` lintel + arched `STOKING` (`13 × 14"`), enclosed staggered tatami-brick dome + overcoat, and **8 fanned fireclay grate bars** either side of `8.5"` central strip.
 2. **18 internal & 6 exit flues (`24` total)** + **3 pointed flame-diffusing pier noses** on `wall-fb-1`.
-3. **6 round-headed doorways (3 left + 3 right per `Fig. 4-36` & `Fig. 4-41`, `20 × 44"` at `3.5"` jamb setback)** with `11`-voussoir radial `4.5"` brick arch rings, coursed removable door bricking, and **12 witness-cone spy holes (`ø2"`) + 12 fireclay plugs**.
-4. **6 `aizashiguchi` side stoke holes (`ø5"`, `15"` up, behind the doorways at `30"`)** + **6 fireclay plugs**.
-5. **12 radial vault spy/vapour ports (`ø6"`, 4 across each chamber back flank, ch2 at `56"` up)** cut through both staggered `6"` tatami chamber vault bricks (`Fig. 4-40`) and `3"` overcoat.
-6. **5 coursed rear chimney brick webs** dividing `73"` width into **6 square `9 × 9"` flues**, top cover cap slab, ware shelves & posts, and 3 angle-iron buckstay portal frames.
+3. **6 round-headed doorways (3 left + 3 right per `Fig. 4-36` & `Fig. 4-41`, `20 × 44"` at `3.5"` jamb setback)** with `11`-voussoir radial `4.5"` brick arch rings and coursed removable door bricking (`0` low door peeps — firing observation is through the high side-wall spyholes).
+4. **6 upper side-wall `SPYHOLE`s (`ø6"`, `50 / 56 / 50"` sills above chamber floors)** cut high under the vault back flank through both left and right walls (`Fig. 4-36` top image printed `56"` in Chamber 2 + `Fig. 4-41` upper side-wall round holes).
+5. **6 `aizashiguchi` side stoke holes (`ø5"`, `15"` up, behind the doorways at `30"`)** + **6 brick-seated fireclay plugs**.
+6. **12 radial vault `VAPOR HOLES` (`ø3"`, 4 across each chamber vault back flank at `0.80 / 0.85 / 0.83`)** cut radially through both staggered `6"` tatami chamber vault bricks (`Fig. 4-40`) and `3"` overcoat (`p. 95` sticks fired out).
+7. **5 coursed rear chimney brick webs** dividing `73"` width into **6 square `9 × 9"` flues**, top cover cap slab, ware shelves & posts, and 3 angle-iron buckstay portal frames.
