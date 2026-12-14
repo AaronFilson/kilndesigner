@@ -92,9 +92,9 @@ class ClimbingReport:
             f"{g.floors[-1] / IN:.0f} in; total volume {g.total_chamber_volume / FT3:.1f} cu ft.",
             f"- Openings built in solid: AIR {g.air_width / IN:g} × {g.air_height / IN:g} in, "
             f"STOKING {g.stoke_width / IN:g} × {g.stoke_height / IN:g} in, "
-            f"{2 * g.grate_bars_each_side} grate bars, {g.n_chambers} arched doors with "
-            f"{g.n_chambers * g.cone_peeps_per_door} cone spy holes + plugs, "
-            f"{g.n_chambers} side stoke holes + plugs, and "
+            f"{2 * g.grate_bars_each_side} grate bars, {g.door_count} arched doors ({g.door_side}) "
+            f"with {g.door_count * g.cone_peeps_per_door} cone spy holes + plugs, "
+            f"{g.stoke_port_count} side stoke holes + plugs, and "
             f"{g.n_chambers * g.spy_per_chamber} radial vault spy/vapour ports.",
             "",
             "## Checked against printed book figures",
@@ -134,7 +134,10 @@ class ClimbingReport:
             fired_text(self.empty, water),
             fired_text(self.paced, water),
             "",
-            "Includes an enclosed D-plan firebox dome per Olsen Fig. 4-45.",
+            (
+                "Includes an enclosed D-plan tatami-brick firebox dome "
+                "(Olsen pp. 95, 200; Figs. 8-5, 8-7)."
+            ),
             "",
             f"Structural steel buckstays and cross-ties: "
             f"{self.steel_kg / LB:.0f} lb ({self.steel_kg:.0f} kg).",

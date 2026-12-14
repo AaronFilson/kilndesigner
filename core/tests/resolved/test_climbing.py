@@ -9,7 +9,7 @@ import build123d as bd
 import pytest
 from matplotlib.figure import Figure
 
-from kilndesigner.resolved import climbing, climbing_heat, climbing_report, laid
+from kilndesigner.resolved import climbing, climbing_drawing, climbing_heat, climbing_report, laid
 from kilndesigner.resolved.build import geometry, load, varied
 from kilndesigner.resolved.climbing import ClimbingGeometry, ClimbingKiln, build, steel_weight
 from kilndesigner.resolved.climbing_drawing import draw
@@ -56,6 +56,9 @@ def test_bidai_geometry_and_printed_closures(bidai_kiln: ClimbingKiln) -> None:
     g = ClimbingGeometry.of(bidai_kiln)
     assert geometry(bidai_kiln) == g
     assert g.n_chambers == 3
+    assert g.door_side == "both"
+    assert g.door_count == 6
+    assert g.stoke_port_count == 6
     assert inches(g.width) == pytest.approx(73.0)
     assert inches(g.brick_length_total) == pytest.approx(233.0)
     assert inches(g.chimney_base_z) == pytest.approx(73.0)
@@ -89,7 +92,12 @@ def test_climbing_geometry_refuses_unbuildable_designs() -> None:
         ({"chambers.floors": ["42 in", "38 in", "61 in"]}, "not drop below"),
         ({"partitions.flue_widths": ["15 in", "7 in", "6.5 in", "9 in"]}, "no pier"),
         ({"partitions.flue_height": "40 in"}, "above lower springing"),
-        ({"doors.height": "40 in"}, "exceeds chamber"),
+        ({"doors.side": "top"}, "doors.side"),
+        ({"doors.width": "0 in"}, "door width"),
+        ({"doors.offset_from_front": "30 in"}, "extends past"),
+        ({"doors.height": "55 in"}, "exceeds chamber"),
+        ({"ports.stoke_offset": "15 in"}, "overlaps doorway"),
+        ({"ports.stoke_offset": "35 in"}, "outside chamber"),
         ({"ports.spy_shares": ["0.3", "0.8", "0.8"]}, "back flank"),
         ({"chimney.web_thickness": "15 in"}, "exceed chamber inside width"),
     ]
@@ -129,24 +137,50 @@ def test_bidai_solid_ports_spyholes_xcaf_and_connectivity(
     } <= kinds
     assert bidai_solid.count(climbing.GRATE_KIND) == 8
     assert bidai_solid.count(climbing.PIER_KIND) == 3
-    assert bidai_solid.count(climbing.PLUG_KIND) == 9  # 6 cone spy plugs + 3 side stoke plugs
-    assert bidai_solid.count(climbing.DOOR_KIND) == 3
-    assert bidai_solid.volume(climbing.DOOR_KIND) > 0.05
+    assert bidai_solid.count(climbing.PLUG_KIND) == 18  # 12 cone spy plugs + 6 side stoke plugs
+    assert bidai_solid.count(climbing.DOOR_KIND) > 30  # coursed bricking across 6 doors
+    assert bidai_solid.count(climbing.ARCH_KIND) > 250  # staggered arch bricks, door rings & dome
+    assert bidai_solid.count(climbing.FIREBOX_KIND) > 100  # coursed radial header firebox wall
+    assert bidai_solid.volume(climbing.DOOR_KIND) > 0.1
     assert bidai_solid.count(climbing.STEEL_KIND) == 9
     assert overlaps(bidai_solid) == []
     assert len(pieces([p.solid for p in bidai_solid.parts])) == 1
 
-    # Enclosed dogi dome (Fig. 4-45): closed in front down to y = 0 and up to 66 in brick crown
-    dome_parts = {p.name: p for p in bidai_solid.parts if p.name.startswith("firebox ")}
-    assert "firebox brick dome" in dome_parts
-    assert "firebox dome overcoat" in dome_parts
-    dome_slice = bd.section(dome_parts["firebox brick dome"].solid, bd.Plane.YZ)
-    assert dome_slice is not None
-    dome_bb = dome_slice.bounding_box()
-    dome_y0 = dome_bb.min.Y / IN
-    dome_z1 = dome_bb.max.Z / IN
-    assert dome_y0 == pytest.approx(0.0, abs=0.05)
-    assert dome_z1 == pytest.approx(66.0, abs=0.05)
+    # Matching doorways & cone plugs on BOTH sides (Fig. 4-36 + Fig. 4-41), plus aizashiguchi plugs
+    left_doors = [p for p in bidai_solid.parts if p.name.startswith("door-") and "L " in p.name]
+    right_doors = [p for p in bidai_solid.parts if p.name.startswith("door-") and "R " in p.name]
+    left_plugs = [p for p in bidai_solid.parts if "L stoke plug" in p.name]
+    right_plugs = [p for p in bidai_solid.parts if "R stoke plug" in p.name]
+    assert len(left_doors) > 30
+    assert len(right_doors) > 30
+    assert all(p.solid.bounding_box().max.X < 0.0 for p in left_doors)
+    assert all(p.solid.bounding_box().min.X > 0.0 for p in right_doors)
+    assert len(left_plugs) == 3
+    assert len(right_plugs) == 3
+    assert all(p.solid.bounding_box().max.X < 0.0 for p in left_plugs)
+    assert all(p.solid.bounding_box().min.X > 0.0 for p in right_plugs)
+
+    # Chamber 3 gable side walls & side overcoats close up to 126 in extrados (> 123 in chimney)
+    ch3_side_max_z = max(
+        p.solid.bounding_box().max.Z / IN
+        for p in bidai_solid.parts
+        if p.name.startswith(("left wall ch3", "right wall ch3"))
+    )
+    assert ch3_side_max_z == pytest.approx(126.0, abs=0.25)
+    ch3_ov_l = next(p for p in bidai_solid.parts if p.name == "chamber-3 left overcoat")
+    ch3_ov_r = next(p for p in bidai_solid.parts if p.name == "chamber-3 right overcoat")
+    assert pytest.approx(126.0, abs=0.05) == ch3_ov_l.solid.bounding_box().max.Z / IN
+    assert pytest.approx(126.0, abs=0.05) == ch3_ov_r.solid.bounding_box().max.Z / IN
+
+    # Enclosed dogi dome in staggered tatami wedge bricks: front down to y = 0, crown up to 66 in
+    dome_parts = [p for p in bidai_solid.parts if p.name.startswith("firebox dome brick")]
+    assert len(dome_parts) >= 18
+    assert min(p.solid.bounding_box().min.Y / IN for p in dome_parts) == pytest.approx(
+        0.0, abs=0.05
+    )
+    assert max(p.solid.bounding_box().max.Z / IN for p in dome_parts) == pytest.approx(
+        66.0, abs=0.05
+    )
 
     # XCAF STEP export writes real part names and material colors
     for p in bidai_solid.parts[:20]:
@@ -157,9 +191,36 @@ def test_bidai_solid_ports_spyholes_xcaf_and_connectivity(
     bd.export_step(bidai_solid.compound, str(step_out))
     step_text = step_out.read_text(encoding="utf-8", errors="replace")
     assert "firebox air/stoke lintel" in step_text
-    assert "firebox brick dome" in step_text
+    assert "firebox dome brick" in step_text
     assert "flame-diffusing pier nose 1" in step_text
     assert "chimney top cover cap" in step_text
+
+    # Single-sided left and right door options build and annotate cleanly
+    for side_choice, sign in (("left", -1), ("right", 1)):
+        side_kiln = varied(BIDAI, {"doors.side": side_choice})
+        assert isinstance(side_kiln, ClimbingKiln)
+        side_solid = build(side_kiln)
+        assert all(
+            (p.solid.bounding_box().max.X < 0.0 if sign < 0 else p.solid.bounding_box().min.X > 0.0)
+            for p in side_solid.parts
+            if p.name.startswith("door-")
+        )
+        s_fig = Figure(figsize=(12, 6), dpi=100)
+        climbing_drawing.section_across(s_fig.add_subplot(121), side_solid)
+        climbing_drawing.plan_cut(s_fig.add_subplot(122), side_solid)
+        assert label_clashes(s_fig) == []
+
+    # Elongated tangent (fb_length > cy) and clipped (fb_length < cy) D-plan fireboxes
+    elongated = varied(BIDAI, {"firebox.front_wall": "6 in"})
+    assert isinstance(elongated, ClimbingKiln)
+    e_parts = climbing.firebox_parts(ClimbingGeometry.of(elongated), "brick")
+    assert any("firebox dome collar" in p.name for p in e_parts)
+    assert any("firebox wall L" in p.name for p in e_parts)
+
+    clipped = varied(BIDAI, {"firebox.length": "42 in"})
+    assert isinstance(clipped, ClimbingKiln)
+    c_parts = climbing.firebox_parts(ClimbingGeometry.of(clipped), "brick")
+    assert all(p.solid.bounding_box().max.Y <= 42.0 * IN + 1.0 for p in c_parts)
 
 
 @pytest.mark.geometry

@@ -24,6 +24,8 @@ export interface Mesh3DOptions {
   cutawayFraction?: number;
   /** Separate concentric wall layers outward and lift roofs/chimneys for inspection. */
   explodeLayers?: boolean;
+  /** Omit outer clay/earth overcoat solids so individual laid brick courses remain visible. */
+  hideOvercoat?: boolean;
 }
 
 export interface MeshFace3D {
@@ -1500,6 +1502,19 @@ function resolvedPartHex(kind: string, material: string | null | undefined, inde
   return materialHex(mat || k, index);
 }
 
+function varyMasonryHex(hex: string, name: string, kind: string): string {
+  if (!/wall|firebox|arch|door|chimney|pier|skewback|bag-wall/i.test(kind)) return hex;
+  let hash = 2166136261;
+  for (let i = 0; i < name.length; i += 1) {
+    hash ^= name.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const factor = 1 + (((hash >>> 0) % 13) - 6) * 0.01;
+  const [r, g, b] = hexToRgb(hex);
+  const toByte = (v: number) => Math.max(0, Math.min(255, Math.round(v * factor * 255)));
+  return `#${[toByte(r), toByte(g), toByte(b)].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
 /**
  * Convert an OpenCascade B-rep ``V2ResolvedMeshResponse`` (indexed triangle parts) into
  * flat-shaded ``KilnMesh3D`` buffers suitable for both WebGL and SVG fallback projection.
@@ -1510,9 +1525,17 @@ export function buildResolvedCadMesh(
 ): KilnMesh3D {
   const builder = new MeshBuilder();
   const explodeShift = options.explodeLayers === true ? 0.015 : 0;
+  const hideOvercoat = options.hideOvercoat === true;
 
   meshData.parts.forEach((part, idx) => {
-    const color = resolvedPartHex(part.kind, part.material, idx);
+    if (hideOvercoat && part.kind.toLowerCase() === "overcoat") {
+      return;
+    }
+    const color = varyMasonryHex(
+      resolvedPartHex(part.kind, part.material, idx),
+      part.name,
+      part.kind,
+    );
     const pos = part.positions;
     const indices = part.indices;
     const dz = /roof|arch|crown|chimney/.test(part.kind.toLowerCase()) ? explodeShift * 4 : 0;

@@ -36,10 +36,18 @@ def regions(kiln: ClimbingKiln) -> tuple[Region, ...]:
     ov_mat = library.material(kiln.overcoat.material.text())
 
     ov_backing = (Backing(ov_mat, g.overcoat),)
-    door_area = g.n_chambers * (
+    one_door = (
         g.door_width * (g.door_height - g.door_width / 2) + math.pi * (g.door_width / 2) ** 2 / 2
     )
-    side_area = sum(2.0 * g.lengths[i] * g.springings[i] for i in range(g.n_chambers)) - door_area
+    door_area = g.door_count * one_door
+    side_area = max(
+        0.05,
+        sum(
+            2.0 * (g.lengths[i] * g.springings[i] + arch.segment_area)
+            for i, arch in enumerate(g.chamber_arches)
+        )
+        - door_area,
+    )
     arch_area = sum(
         g.width
         * math.pi

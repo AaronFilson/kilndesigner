@@ -22,7 +22,7 @@ const EMPTY_MESH: KilnMesh3D = {
 const VIEW_WIDTH = 640;
 const VIEW_HEIGHT = 400;
 const DEFAULT_PREVIEW_AZIMUTH = -135;
-const DEFAULT_CAD_AZIMUTH = -50;
+const DEFAULT_CAD_AZIMUTH = -130;
 const DEFAULT_ELEVATION = 25;
 const DEFAULT_ZOOM = 1;
 const LIGHT_DIRECTION = new Float32Array([0.45, 0.35, 0.82]);
@@ -217,6 +217,7 @@ export function KilnViewer3D({
   const [cutawayFraction, setCutawayFraction] = useState(1);
   const [wireframe, setWireframe] = useState(false);
   const [explodeLayers, setExplodeLayers] = useState(false);
+  const [showOvercoat, setShowOvercoat] = useState(false);
   const [forceSvg, setForceSvg] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
@@ -232,15 +233,23 @@ export function KilnViewer3D({
   });
 
   const modelName = resolvedMesh?.name ?? preview?.name ?? "Kiln";
+  const hasOvercoat = useMemo(
+    () => Boolean(resolvedMesh?.parts.some((p) => p.kind.toLowerCase() === "overcoat")),
+    [resolvedMesh],
+  );
   const mesh = useMemo(() => {
     if (resolvedMesh) {
-      return buildResolvedCadMesh(resolvedMesh, { cutawayFraction, explodeLayers });
+      return buildResolvedCadMesh(resolvedMesh, {
+        cutawayFraction,
+        explodeLayers,
+        hideOvercoat: hasOvercoat && !showOvercoat,
+      });
     }
     if (preview) {
       return buildKilnMesh(preview, { cutawayFraction, explodeLayers });
     }
     return EMPTY_MESH;
-  }, [preview, resolvedMesh, cutawayFraction, explodeLayers]);
+  }, [preview, resolvedMesh, cutawayFraction, explodeLayers, hasOvercoat, showOvercoat]);
 
   const useWebGL = !forceSvg && !webglUnavailable && mesh.triangleCount > 0;
 
@@ -296,6 +305,7 @@ export function KilnViewer3D({
     setCutawayFraction(1);
     setWireframe(false);
     setExplodeLayers(false);
+    setShowOvercoat(false);
   };
 
   return (
@@ -340,6 +350,16 @@ export function KilnViewer3D({
           />
           Explode layers
         </label>
+        {hasOvercoat && (
+          <label className="v2-toggle">
+            <input
+              type="checkbox"
+              checked={showOvercoat}
+              onChange={(e) => setShowOvercoat(e.target.checked)}
+            />
+            Mud overcoat
+          </label>
+        )}
         <button
           type="button"
           className="secondary"

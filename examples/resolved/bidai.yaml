@@ -8,10 +8,12 @@ name: Kyoto Bidai climbing kiln (1962)
 sources:
   fig-4-36: "Olsen, The Kiln Book, 4th ed., p.94, Fig. 4-36: Kyoto Bidai kiln plan and longitudinal section (examples/design2/bidai.yaml)"
   fig-4-37: "Olsen, The Kiln Book, 4th ed., p.94, Fig. 4-37: chamber 1 inlet piers and arch springing ('ARCH BEGINS' at 38 in)"
-  fig-4-41: "Olsen, The Kiln Book, 4th ed., p.96, Fig. 4-41: photograph showing round-headed side doorways"
-  fig-4-45: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-45 & p.200: completed duplicated dogi (firebox) showing enclosed tatami dome and small arched stoking mouth over ash-pit air inlet (Figs. 4-42 and 4-43 show in-progress construction before closing the dome)"
-  fig-8-7: "Olsen, The Kiln Book, 4th ed., p.201, Fig. 8-7: Bidai firebox elevation and plan (AIR, 5 in lintel, STOKING, 20 in retaining wall, fanned grate, 6 flues)"
+  figs-4-38-40: "Olsen, The Kiln Book, 4th ed., p.95, Figs. 4-38..4-40: front-to-back braced chamber arches and staggered wedged tatami bricks"
+  fig-4-41: "Olsen, The Kiln Book, 4th ed., p.96, Fig. 4-41: photograph showing all 3 tall round-headed doorways on the left side looking uphill"
+  figs-4-42-43: "Olsen, The Kiln Book, 4th ed., p.96, Figs. 4-42..4-43: Bidai firebox laid brick-by-brick in progress before closing the tatami dome"
+  fig-8-7: "Olsen, The Kiln Book, 4th ed., p.201, Fig. 8-7 & Figs. 8-5..8-6: Bidai firebox elevation, plan, radial header wall, and 6 inlet flues"
   p-94-95: "Olsen, The Kiln Book, 4th ed., pp.94-95: vernacular 9.5 x 6 x 3.5..6 in bricks, 6 in tatami arches with 3 in clay-straw overcoat, offset peaks set back"
+  p-200: "Olsen, The Kiln Book, 4th ed., p.200: Bidai firebox arched over with handmade tatami-mat bricks after chambers are finished"
   cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
   record: "Design-format ledger examples/design2/bidai.yaml (2026-11 readings and open questions)"
 
@@ -26,27 +28,25 @@ brick:
 
 firebox:
   length: {value: 46 in, source: fig-4-36}
-  front_wall:
-    value: 6 in
-    choice: "Reconciles Fig. 4-36's 46 in overall firebox length with Fig. 8-7's 40 in inside length (14 in pit + 26 in mound) at a 6 in tatami front wall."
+  front_wall: {value: 9.5 in, source: fig-8-7}
   air_width:
     value: 13 in
     choice: "Not printed in Fig. 8-7; scaled 12–14 in in examples/design2/bidai.yaml (middle taken: 13 in)."
-  air_height: {value: 18 in, source: fig-8-7}
+  air_height: {value: 18 in, source: fig-4-36}
   lintel: {value: 5 in, source: fig-8-7}
   stoke_width:
     value: 13 in
-    choice: "Aligned with Fig. 8-7's scaled 12–14 in entrance width (p.94 Fig. 4-36 draws an alternate 9 × 9 in mouth; Fig. 8-7 followed where all firebox heights agree)."
+    choice: "Aligned with Fig. 8-7's scaled 12–14 in entrance width (p.94 Fig. 4-36 draws an alternate 9 x 9 in mouth; Fig. 8-7 followed where all firebox heights agree)."
   stoke_height: {value: 14 in, source: fig-8-7}
   pit_length: {value: 14 in, source: fig-8-7}
   pit_depth: {value: 20 in, source: fig-8-7}
   retaining_wall:
     value: 4.5 in
     choice: "Not printed; half-brick retaining wall supporting grate back ends against the sloped earth mound."
-  springing: {value: 40 in, source: fig-8-7}
+  springing: {value: 40 in, source: fig-4-36}
   crown:
     value: 60 in
-    choice: "Olsen p.97 prints 'The dogi (firebox) is 5ft (152cm) tall' for the duplicated Kawaii/Bidai firebox (Fig. 4-45, p.200; open question dogi-height); 60 in inside crown above ash-pit floor gives a 20 in enclosed dome rise over the 40 in upright wall, clearing the 54 in chamber-1 inlet flues while staying below chamber 1's 80 in arch springing."
+    choice: "Not printed on Bidai drawings (open question dogi-height); Figs. 4-43 and 8-5 show 3 inlet-pier courses (12 in to 54 in) plus a 6 in radial tatami dome collar reaching 60 in above foundation below chamber 1's 80 in springing (p.200)."
   arch_thickness: {value: 6 in, source: p-94-95}
   grate_width:
     value: 2.5 in
@@ -135,19 +135,22 @@ partitions:
   material: {value: firebrick-medium-duty-smithfield, choice: "Dense fireclay partition masonry carrying flame impingement."}
 
 doors:
+  side:
+    value: both
+    choice: "Fig. 4-36 plan draws matching 20 in doorway gaps on both upper (left) and lower (right) side walls of every chamber (ledger bidai#182), while Fig. 4-41 photographs the three round-headed doorways on the left side."
   width: {value: 20 in, source: fig-4-36}
   height:
-    value: 38 in
-    choice: "Not printed (open question door-height); round-headed doorway fits below all three chambers' springlines (38–42 in) with full arch ring."
+    value: 44 in
+    choice: "Not printed (open question door-height); Fig. 4-41 shows tall slender round-headed doorways clearing all three chamber vault envelopes at a 3.5 in jamb setback."
   offset_from_front:
-    value: 3 in
-    choice: "Scaled doorway front jamb setback (~2.5–3.5 in) in Fig. 4-36 plan (open question door-2-jamb)."
+    value: 3.5 in
+    choice: "Scaled doorway front jamb setback (~2.5–3.5 in on Fig. 4-36 plan; door-2-jamb), leaving solid brick piers behind the doorways for aizashiguchi."
   brick_thickness:
     value: 4.5 in
     choice: "Single-wythe removable closure bricking laid flush inside each 9.5 in jamb reveal during firing."
   arch_thickness:
     value: 4.5 in
-    choice: "Standard 4.5 in brick header ring crowning each semicircular doorway (Fig. 4-41)."
+    choice: "Standard 4.5 in radial brick header ring crowning each semicircular doorway (Fig. 4-41)."
   material: {value: firebrick-medium-duty-smithfield, choice: "Reusable refractory bricking for door closures and arches."}
 
 ports:
@@ -160,8 +163,8 @@ ports:
   spy_shares:
     - value: 0.83
       choice: "Scaled position near back flank of chamber 1 vault (51 in up in Fig. 4-36)."
-    - value: 0.80
-      choice: "Scaled position near back flank of chamber 2 vault (~56–59 in up in Fig. 4-36)."
+    - value: 0.86
+      choice: "Scaled back flank position (~85% in Fig. 4-36 plan) placing chamber 2's vapour hole inside bore at the printed 56 in height above chamber 2 floor."
     - value: 0.81
       choice: "Scaled position near back flank of chamber 3 vault (52 in up in Fig. 4-36)."
   stoke_diameter:
@@ -169,8 +172,8 @@ ports:
     choice: "Not dimensioned (open in design2 aizashiguchi); practical 5 in round side-stoke port for splitting pine/wood strips."
   stoke_height: {value: 15 in, source: fig-4-36}
   stoke_offset:
-    value: 10 in
-    choice: "Not printed; placed on left side wall near front inlet flue landing opposite the right-side doorway."
+    value: 30 in
+    choice: "Not printed; places each ø5 in aizashiguchi 15 in up in the solid side-wall pier behind the 3.5..23.5 in doorway, clear of both doorway jambs and chamber 3's 36 in back wall."
   cone_peeps_per_door:
     value: 2
     choice: "Standard upper and lower witness-cone peepholes through the removable door bricking for firing verification."
@@ -197,9 +200,7 @@ chimney:
     value: 3.8 in
     choice: "Exact division across 73 in width: 6 * 9.0 in flues + 5 * 3.8 in webs = 73.0 in."
   back_wall_height: {value: 41 in, source: fig-4-36}
-  back_wall_thickness:
-    value: 9 in
-    choice: "Two-wythe rear chimney brick wall bringing brick outer face to 19 ft 5 in (233 in)."
+  back_wall_thickness: {value: 9 in, source: fig-4-36}
   outlet_height: {value: 9 in, source: fig-4-36}
   cap_thickness:
     value: 3.5 in

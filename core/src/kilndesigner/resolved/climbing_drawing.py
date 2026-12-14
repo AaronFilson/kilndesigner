@@ -159,7 +159,7 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     )
 
 
-def _across(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
+def section_across(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     """Section C-C across chamber 2 through stoke port, doorway cone spy plugs & ware shelves."""
     g = solid.geometry
     idx = 1 if g.n_chambers >= 2 else 0
@@ -197,33 +197,39 @@ def _across(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         color=PORT,
         ha="center",
     )
-    ax.text(
-        tot_w + 8.0,
-        fl_z + inches(g.door_height) / 2,
-        "arched door &\n2 cone spy plugs",
-        fontsize=6.5,
-        color=PORT,
-        ha="left",
-        va="center",
-    )
-    ax.text(
-        -tot_w - 8.0,
-        fl_z + inches(g.side_stoke_height),
-        f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug",
-        fontsize=6.5,
-        color=PORT,
-        ha="right",
-        va="center",
-    )
+    if g.door_side == "both":
+        left_x, left_ha = -tot_w - 8.0, "right"
+        right_x, right_ha = tot_w + 15.0, "left"
+        left_text = "left arched door &\n2 cone spy plugs"
+        left_y = fl_z + inches(g.door_height) / 2
+        right_text = "right arched door &\n2 cone spy plugs"
+        right_y = fl_z + inches(g.door_height) / 2
+    elif g.door_side == "left":
+        left_x, left_ha = -tot_w - 8.0, "right"
+        right_x, right_ha = tot_w + 15.0, "left"
+        left_text = "arched door &\n2 cone spy plugs"
+        left_y = fl_z + inches(g.door_height) / 2
+        right_text = f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug"
+        right_y = fl_z + inches(g.side_stoke_height)
+    else:
+        left_x, left_ha = -tot_w - 8.0, "right"
+        right_x, right_ha = tot_w + 15.0, "left"
+        left_text = f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug"
+        left_y = fl_z + inches(g.side_stoke_height)
+        right_text = "arched door &\n2 cone spy plugs"
+        right_y = fl_z + inches(g.door_height) / 2
+
+    ax.text(right_x, right_y, right_text, fontsize=6.5, color=PORT, ha=right_ha, va="center")
+    ax.text(left_x, left_y, left_text, fontsize=6.5, color=PORT, ha=left_ha, va="center")
     frame(
         ax,
         f"SECTION C–C: across chamber {idx + 1} through doorway",
         (0.0, top_z / 2 - 4.0),
-        (2 * tot_w + 82.0, top_z + 52.0),
+        (2 * tot_w + 100.0, top_z + 52.0),
     )
 
 
-def _plan(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
+def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     """Plan B-B cut horizontally across chamber 2 (shelves, doors, stoke, flues)."""
     g = solid.geometry
     idx = 1 if g.n_chambers >= 2 else 0
@@ -251,40 +257,90 @@ def _plan(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         color=INK,
         ha="center",
     )
-    ax.text(
-        tot_w + 9.0,
-        inches(g.chamber_y0[idx] + g.door_offset + g.door_width / 2),
-        "right: 3 doors +\ncone spy plugs",
-        fontsize=6.5,
-        color=PORT,
-        ha="left",
-        va="center",
-    )
-    ax.text(
-        -tot_w - 9.0,
-        inches(g.chamber_y0[0] + g.side_stoke_offset),
-        "left: side stoke\nholes & plugs",
-        fontsize=6.5,
-        color=PORT,
-        ha="right",
-        va="center",
-    )
+    door_label = "3 arched doors +\ncone spy plugs"
+    stoke_label = "side stoke\nholes & plugs"
+    y_ch1_door = inches(g.chamber_y0[0] + g.door_offset + g.door_width / 2)
+    y_ch2_door = inches(g.chamber_y0[idx] + g.door_offset + g.door_width / 2)
+    y_ch2_stoke = inches(g.chamber_y0[idx] + g.side_stoke_offset)
+    if g.door_side == "both":
+        ax.text(
+            -tot_w - 22.0,
+            y_ch1_door - 6.0,
+            "left: 3 arched doors,\ncone & stoke plugs",
+            fontsize=6.5,
+            color=PORT,
+            ha="right",
+            va="center",
+        )
+        ax.text(
+            tot_w + 9.0,
+            y_ch2_door,
+            "right: 3 arched doors,\ncone & stoke plugs",
+            fontsize=6.5,
+            color=PORT,
+            ha="left",
+            va="center",
+        )
+    elif g.door_side == "left":
+        ax.text(
+            -tot_w - 22.0,
+            y_ch1_door - 6.0,
+            f"left: {door_label}",
+            fontsize=6.5,
+            color=PORT,
+            ha="right",
+            va="center",
+        )
+        ax.text(
+            tot_w + 9.0,
+            y_ch2_stoke,
+            f"right: {stoke_label}",
+            fontsize=6.5,
+            color=PORT,
+            ha="left",
+            va="center",
+        )
+    else:
+        ax.text(
+            tot_w + 9.0,
+            y_ch2_door,
+            f"right: {door_label}",
+            fontsize=6.5,
+            color=PORT,
+            ha="left",
+            va="center",
+        )
+        ax.text(
+            -tot_w - 22.0,
+            inches(g.chamber_y0[0] + g.side_stoke_offset) - 6.0,
+            f"left: {stoke_label}",
+            fontsize=6.5,
+            color=PORT,
+            ha="right",
+            va="center",
+        )
     frame(
         ax,
         f"PLAN B–B: horizontal cut at {short(cut_z)} above ash pit",
         (0.0, tot_in / 2),
-        (2 * tot_w + 92.0, tot_in + 46.0),
+        (2 * tot_w + 122.0, tot_in + 46.0),
     )
 
 
 def _view(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
-    """Isometric exterior view from firebox front-right showing doors and roof ports."""
+    """Isometric exterior brickwork view from firebox front showing doors, bricks & roof ports."""
     g = solid.geometry
-    opened = Solid(g, tuple(fresh(p) for p in solid.parts))
+    opened = Solid(g, tuple(fresh(p) for p in solid.parts if p.kind != climbing.OVERCOAT_KIND))
     look = (0.0, g.brick_length_total * 0.48, g.chimney_top_z * 0.45)
-    eye = (look[0] + 6.5, look[1] - 6.8, look[2] + 4.4)
+    dx = 6.5 if g.door_side == "right" else -6.5
+    eye = (look[0] + dx, look[1] - 6.8, look[2] + 4.4)
+    side_note = "doors both sides" if g.door_side == "both" else f"front-{g.door_side}"
     outside_view(
-        ax, opened, eye, look, "VIEW: exterior from firebox front-right (doors, plugs & roof ports)"
+        ax,
+        opened,
+        eye,
+        look,
+        f"VIEW: brickwork & ports ({side_note}, before overcoat)",
     )
 
 
@@ -314,8 +370,8 @@ def _notes(ax: Axes, kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> None
         f"{len(solid.parts)} B-rep solids including AIR + STOKING mouths, "
         f"{2 * g.grate_bars_each_side} grate bars, "
         f"{g.diffuser_piers} pointed flame piers, {sum(g.flue_counts)} flues, "
-        f"{g.n_chambers} arched doors with {g.n_chambers * g.cone_peeps_per_door} cone spy plugs, "
-        f"{g.n_chambers} side stoke plugs, "
+        f"{g.door_count} arched doors with {g.door_count * g.cone_peeps_per_door} cone spy plugs, "
+        f"{g.stoke_port_count} side stoke plugs, "
         f"{g.n_chambers * g.spy_per_chamber} vault spy/vapour ports, and "
         f"{g.chimney_flues}-flue channel chimney."
     )
@@ -329,8 +385,8 @@ def draw(kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> Figure:
     grid = fig.add_gridspec(3, 2, height_ratios=[4.2, 4.2, 1.3], hspace=0.06, wspace=0.04)
     _view(fig.add_subplot(grid[0, 0]), solid)
     _side(fig.add_subplot(grid[0, 1]), solid)
-    _across(fig.add_subplot(grid[1, 0]), solid)
-    _plan(fig.add_subplot(grid[1, 1]), solid)
+    section_across(fig.add_subplot(grid[1, 0]), solid)
+    plan_cut(fig.add_subplot(grid[1, 1]), solid)
     _legend(fig.add_subplot(grid[2, 0]), kiln, solid)
     _notes(fig.add_subplot(grid[2, 1]), kiln, solid)
     fig.subplots_adjust(left=0.02, right=0.98, top=0.97, bottom=0.02)
