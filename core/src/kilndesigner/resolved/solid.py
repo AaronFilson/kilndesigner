@@ -16,6 +16,47 @@ import build123d as bd
 MM = 1000.0  # millimetres in a metre
 
 
+DEFAULT_PART_COLOR = "#e2d3b5"
+PART_COLORS: dict[str, str] = {
+    "wall-brick": "#f3e3c3",
+    "peep-brick": "#f3e3c3",
+    "floor": "#e2d3b5",
+    "lid": "#e2d3b5",
+    "wall": "#f3e3c3",
+    "door": "#ead9b0",
+    "arch": "#e2d3b5",
+    "base": "#d9d2c4",
+    "skewback": "#e9b98a",
+    "port-block": "#9aa5b1",
+    "firebox": "#e9b98a",
+    "chimney-base": "#d9d2c4",
+    "bag-wall": "#d9a38c",
+    "shelf": "#9aa5b1",
+    "post": "#64748b",
+    "fill": "#f1f5d8",
+    "bank": "#d8d4cc",
+    "hillside": "#cfc7b8",
+    "overcoat": "#d8c3a5",
+    "grate": "#6b7280",
+    "pier": "#e0a97b",
+    "plug": "#b45309",
+    "cap": "#d6c7b2",
+    "surround": "#f6ecd9",
+    "chimney": "#d9a38c",
+    "damper": "#374151",
+    "wall-backup": "#cfdbe6",
+    "floor-backup": "#cfdbe6",
+    "arch-backup": "#cfdbe6",
+    "front": "#f6ecd9",
+    "face-arch": "#e9b98a",
+    "extension": "#d9a38c",
+    "steel": "#374151",
+    "hardware": "#7c3aed",
+    "burner": "#92400e",
+    "manifold": "#4b5563",
+}
+
+
 @dataclass(frozen=True)
 class KilnPart:
     """One piece of the kiln as built: a brick, a slab, a wall."""
@@ -24,6 +65,10 @@ class KilnPart:
     kind: str  # what it is drawn and counted as
     material: str
     solid: bd.Part
+
+    def __post_init__(self) -> None:
+        self.solid.label = self.name
+        self.solid.color = bd.Color(PART_COLORS.get(self.kind, DEFAULT_PART_COLOR))
 
 
 @dataclass(frozen=True)
@@ -93,6 +138,8 @@ def pieces(bodies: Sequence[bd.Part], gap: float = 1e-6) -> list[list[int]]:
     """The bodies gathered into pieces: each a list of indexes whose bodies touch one another,
     directly or through others, within ``gap`` (m). A frame is one piece; a member alone in
     a piece of its own touches no other steel."""
+    tol = gap * MM
+    boxes = [b.bounding_box() for b in bodies]
     left = list(range(len(bodies)))
     out: list[list[int]] = []
     while left:
@@ -101,10 +148,23 @@ def pieces(bodies: Sequence[bd.Part], gap: float = 1e-6) -> list[list[int]]:
         while grew:
             grew = False
             for i in list(left):
-                if any(bodies[i].distance_to(bodies[j]) < gap * MM for j in piece):
-                    piece.append(i)
-                    left.remove(i)
-                    grew = True
+                bi = boxes[i]
+                for j in piece:
+                    bj = boxes[j]
+                    if (
+                        bi.max.X + tol < bj.min.X
+                        or bj.max.X + tol < bi.min.X
+                        or bi.max.Y + tol < bj.min.Y
+                        or bj.max.Y + tol < bi.min.Y
+                        or bi.max.Z + tol < bj.min.Z
+                        or bj.max.Z + tol < bi.min.Z
+                    ):
+                        continue
+                    if bodies[i].distance_to(bodies[j]) < tol:
+                        piece.append(i)
+                        left.remove(i)
+                        grew = True
+                        break
         out.append(sorted(piece))
     return out
 
@@ -139,11 +199,103 @@ def common(a: bd.Part, b: bd.Part) -> bd.Part:
     return out
 
 
+def along_profile(points: Sequence[tuple[float, float]], x0: float, x1: float) -> bd.Part:
+    """Shape drawn in a longitudinal plane as (y, z) points (m), extruded x0 to x1."""
+    deduped: list[tuple[float, float]] = []
+    for y, z in points:
+        pt = (y * MM, z * MM)
+        if not deduped or math.hypot(pt[0] - deduped[-1][0], pt[1] - deduped[-1][1]) > 1e-6:
+            deduped.append(pt)
+    if (
+        len(deduped) > 1
+        and math.hypot(deduped[0][0] - deduped[-1][0], deduped[0][1] - deduped[-1][1]) <= 1e-6
+    ):
+        deduped.pop()
+    face = bd.make_face(bd.Polyline(*deduped, close=True))
+    prism_xy = bd.extrude(face, amount=(x1 - x0) * MM)
+    assert isinstance(prism_xy, bd.Part)
+    out = bd.Plane.YZ.offset(x0 * MM).location * prism_xy
+    assert isinstance(out, bd.Part)
+    return out
+
+
+def cylinder_at(
+    origin: tuple[float, float, float],
+    axis: tuple[float, float, float],
+    radius: float,
+    length: float,
+) -> bd.Part:
+    """A solid cylinder starting at ``origin`` (m) and extending ``length`` (m) along ``axis``."""
+    plane = bd.Plane(origin=(origin[0] * MM, origin[1] * MM, origin[2] * MM), z_dir=axis)
+    out = plane * bd.Cylinder(
+        radius * MM, length * MM, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
+    )
+    assert isinstance(out, bd.Part)
+    return out
+
+
 def profile(points: list[tuple[float, float]], y0: float, y1: float) -> bd.Part:
     """A shape drawn in the plane across the kiln, as (x, z) points (m), run from y0 to y1."""
     face = bd.make_face(bd.Polyline(*[(x * MM, z * MM) for x, z in points], close=True))
     # Drawn flat and stood up: the drawing's second axis becomes z, its height runs to −y
     return bd.Pos(0, y1 * MM, 0) * bd.Rot(90, 0, 0) * bd.extrude(face, amount=(y1 - y0) * MM)
+
+
+@dataclass(frozen=True)
+class AsymmetricArch:
+    """Two quarter-ellipses joined smoothly at an offset crown (m) above a span ``0..span``."""
+
+    span: float
+    springing: float
+    rise: float
+    crown_at: float
+
+    @property
+    def segment_area(self) -> float:
+        """The area between the springing line and the inside curve (m²)."""
+        return math.pi * self.span * self.rise / 4.0
+
+    def inside(self, u: float) -> float:
+        """z of the curve at u along the span (0 to span)."""
+        clamped = min(max(u, 0.0), self.span)
+        if clamped <= self.crown_at:
+            ratio = (self.crown_at - clamped) / self.crown_at
+        else:
+            ratio = (clamped - self.crown_at) / (self.span - self.crown_at)
+        return self.springing + self.rise * math.sqrt(max(0.0, 1.0 - ratio**2))
+
+    def point_and_normal(
+        self, theta: float, offset: float = 0.0
+    ) -> tuple[float, float, tuple[float, float]]:
+        """Point (u, z) at theta in [0, pi] shifted outward by ``offset`` (m), plus normal."""
+        if theta <= math.pi / 2:
+            a = self.crown_at
+            u0 = a * (1.0 - math.cos(theta))
+            z0 = self.springing + self.rise * math.sin(theta)
+            du, dz = a * math.sin(theta), self.rise * math.cos(theta)
+        else:
+            phi = theta - math.pi / 2
+            b = self.span - self.crown_at
+            u0 = self.crown_at + b * math.sin(phi)
+            z0 = self.springing + self.rise * math.cos(phi)
+            du, dz = b * math.cos(phi), -self.rise * math.sin(phi)
+        scale = math.hypot(du, dz)
+        nu, nz = -dz / scale, du / scale
+        return u0 + offset * nu, z0 + offset * nz, (nu, nz)
+
+    def ring_points(
+        self,
+        theta0: float,
+        theta1: float,
+        inner_offset: float,
+        outer_offset: float,
+        steps: int = 8,
+    ) -> list[tuple[float, float]]:
+        """Closed (u, z) polygon of an arch slice from ``theta0`` to ``theta1``."""
+        thetas = [theta0 + (theta1 - theta0) * i / steps for i in range(steps + 1)]
+        inner = [self.point_and_normal(t, inner_offset)[:2] for t in thetas]
+        outer = [self.point_and_normal(t, outer_offset)[:2] for t in reversed(thetas)]
+        return inner + outer
 
 
 @dataclass(frozen=True)

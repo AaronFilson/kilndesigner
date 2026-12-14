@@ -1,0 +1,337 @@
+"""Architectural cut sheet for climbing kilns, cut and projected directly from the B-rep solid."""
+
+from __future__ import annotations
+
+import textwrap
+
+import build123d as bd
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
+from matplotlib.patches import Circle
+
+from kilndesigner.resolved import climbing
+from kilndesigner.resolved.climbing import ClimbingGeometry, ClimbingKiln
+from kilndesigner.resolved.drawing import (
+    FLOW,
+    HIDDEN,
+    INK,
+    PORT,
+    SETTING,
+    across,
+    arrow,
+    chosen_note,
+    cut,
+    fill,
+    frame,
+    hdim,
+    inches,
+    label,
+    legend,
+    notes_box,
+    outside_view,
+    short,
+    vdim,
+)
+from kilndesigner.resolved.solid import MM, Solid, fresh
+
+FT3 = 0.3048**3
+NAMES = {
+    climbing.HILL_KIND: "hillside & shaped earth",
+    climbing.FLOOR_KIND: "chamber floors",
+    climbing.FIREBOX_KIND: "D-plan firebox & retaining wall",
+    climbing.PORT_KIND: "firebox AIR/STOKING lintel",
+    climbing.GRATE_KIND: "fireclay grate bars",
+    climbing.WALL_KIND: "walls & stepped cross-walls",
+    climbing.PIER_KIND: "flame-diffusing piers",
+    climbing.DOOR_KIND: "arched doors (closed, with cone peeps)",
+    climbing.ARCH_KIND: "tatami brick vaults & door rings",
+    climbing.OVERCOAT_KIND: "clay-straw-earth overcoat",
+    climbing.PLUG_KIND: "fireclay spy & stoke plugs",
+    climbing.SHELF_KIND: "ware shelves",
+    climbing.POST_KIND: "shelf posts",
+    climbing.CHIMNEY_KIND: "6-flue rear chimney webs & wall",
+    climbing.CAP_KIND: "chimney cover cap slab",
+    climbing.STEEL_KIND: "angle-iron buckstays & cross-ties",
+}
+
+
+def _longitudinal_plane(g: ClimbingGeometry) -> tuple[bd.Plane, float]:
+    """Longitudinal plane off centerline slicing AIR/STOKING, flues, and vault ports."""
+    x_port = (
+        g.spy_x_centers[min(len(g.spy_x_centers) - 1, g.spy_per_chamber // 2)]
+        - g.spy_diameter * 0.25
+    )
+    x_sec = min(g.air_width / 2 - 0.008, max(0.0, x_port))
+    plane = bd.Plane(origin=(x_sec * MM, 0.0, 0.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    return plane, x_sec
+
+
+def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
+    """Section A-A: firebox mouths, stepped floors, partition flues, ports & chimney."""
+    g = solid.geometry
+    plane, _ = _longitudinal_plane(g)
+    fill(ax, cut(solid, plane))
+
+    tot_in = inches(g.brick_length_total)
+    chm_top = inches(g.chimney_top_z)
+    ax.plot([-18.0, tot_in + 18.0], [-6.0, -6.0], color=INK, lw=1.0)
+    ax.plot([-18.0, tot_in + 18.0], [0.0, 0.0], color=INK, lw=0.6, ls=":")
+
+    hdim(ax, 0.0, tot_in, -18.0, f"{label(g.brick_length_total)} brick length", ref=-6.0)
+    hdim(ax, 0.0, inches(g.fb_length), -10.0, f"{short(g.fb_length)} firebox", ref=0.0)
+    for i in range(g.n_chambers):
+        y0, y1 = inches(g.chamber_y0[i]), inches(g.chamber_y1[i])
+        fl_z = inches(g.floors[i])
+        hdim(ax, y0, y1, fl_z + 12.0, f"{short(g.lengths[i])} ch{i + 1}")
+        y_cr = y0 + inches(g.lengths[i] * g.peak_shares[i])
+        vdim(
+            ax,
+            fl_z,
+            fl_z + inches(g.crowns[i]),
+            y_cr + 4.0,
+            f"{short(g.crowns[i])}",
+            text_right=True,
+        )
+
+    # Vertical datums on chimney rear and front firebox
+    vdim(ax, 0.0, inches(g.pit_depth), -12.0, f"{short(g.pit_depth)} pit", ref=0.0)
+    vdim(ax, 0.0, inches(g.floors[0]), -24.0, f"{short(g.floors[0])} fl 1", ref=0.0)
+    vdim(
+        ax,
+        0.0,
+        inches(g.chimney_base_z),
+        tot_in + 10.0,
+        f"{short(g.chimney_base_z)} base",
+        ref=tot_in,
+    )
+    vdim(ax, 0.0, chm_top, tot_in + 23.0, f"{label(g.chimney_top_z)} top", ref=tot_in)
+
+    # Annotate vault spy/vapour holes & front firebox AIR/STOKING clearly spaced vertically
+    ax.annotate(
+        "AIR / lintel /\nSTOKING",
+        (0.0, inches(g.air_height + g.lintel / 2)),
+        (-8.0, inches(g.fb_crown) + 18.0),
+        fontsize=6.5,
+        color=PORT,
+        ha="right",
+        arrowprops={"arrowstyle": "-", "color": PORT, "lw": 0.6},
+    )
+    ax.annotate(
+        "ENCLOSED\nDOGI DOME",
+        (inches(g.fb_length * 0.45), inches(g.fb_crown + g.fb_arch + g.overcoat)),
+        (inches(g.fb_length * 0.45) + 4.0, inches(g.fb_crown) + 26.0),
+        fontsize=6,
+        color=INK,
+        ha="center",
+        arrowprops={"arrowstyle": "-", "color": INK, "lw": 0.6},
+    )
+    for i, arch in enumerate(g.chamber_arches):
+        u_port = g.lengths[i] * g.spy_shares[i]
+        z_port = arch.inside(u_port) + g.arch_thickness + g.overcoat
+        ax.annotate(
+            "SPYHOLE" if i == 0 else f"VAPOR\nCH{i + 1}",
+            (inches(g.chamber_y0[i] + u_port), inches(z_port)),
+            (inches(g.chamber_y0[i] + u_port), inches(g.floors[i] + g.crowns[i]) + 22.0),
+            fontsize=6,
+            color=PORT,
+            ha="center",
+            arrowprops={"arrowstyle": "-", "color": PORT, "lw": 0.6},
+        )
+
+    arrow(ax, (inches(g.fb_front_wall) - 6.0, 9.0), (inches(g.fb_front_wall) + 12.0, 12.0))
+    arrow(
+        ax,
+        (inches(g.partition_y0[0]) - 6.0, inches(g.floors[0]) + 5.0),
+        (inches(g.chamber_y0[0]) + 8.0, inches(g.floors[0]) + 5.0),
+    )
+    arrow(
+        ax,
+        (inches(g.chimney_y0 + g.chimney_flue_depth / 2), inches(g.chimney_base_z) + 12.0),
+        (inches(g.chimney_y0 + g.chimney_flue_depth / 2), chm_top - 4.0),
+    )
+
+    frame(
+        ax,
+        "SECTION A–A: longitudinal elevation & ports",
+        (tot_in / 2 + 2.0, chm_top / 2 + 4.0),
+        (tot_in + 92.0, chm_top + 78.0),
+    )
+
+
+def _across(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
+    """Section C-C across chamber 2 through stoke port, doorway cone spy plugs & ware shelves."""
+    g = solid.geometry
+    idx = 1 if g.n_chambers >= 2 else 0
+    y_cut = g.chamber_y0[idx] + g.door_offset + g.door_width / 2
+    fill(ax, cut(solid, across(y_cut)))
+    half = inches(g.width) / 2
+    outer = inches(g.outer_width) / 2
+    tot_w = inches(g.overall_width) / 2
+    fl_z = inches(g.floors[idx])
+    cr_z = fl_z + inches(g.crowns[idx])
+    top_z = cr_z + inches(g.arch_thickness + g.overcoat)
+
+    hdim(ax, -half, half, fl_z + inches(g.springings[idx]) - 6.0, f"{label(g.width)} inside")
+    hdim(ax, -outer, outer, -14.0, f"{label(g.outer_width)} brick outer", ref=-6.0)
+    hdim(ax, -tot_w, tot_w, -26.0, f"{label(g.overall_width)} over overcoat", ref=-6.0)
+    vdim(ax, fl_z, cr_z, tot_w + 10.0, f"{short(g.crowns[idx])} crown", ref=tot_w)
+
+    # Dashed circles for the 4 radial vault ports behind this plane on back flank
+    for cx in g.spy_x_centers:
+        ax.add_patch(
+            Circle(
+                (inches(cx), fl_z + inches(g.crowns[idx] * 0.88)),
+                inches(g.spy_diameter) / 2,
+                fill=False,
+                edgecolor=PORT,
+                ls="--",
+                lw=0.9,
+            )
+        )
+    ax.text(
+        0.0,
+        top_z + 4.0,
+        f"{g.spy_per_chamber} radial ø{short(g.spy_diameter)} vapour/spy ports (beyond)",
+        fontsize=6.5,
+        color=PORT,
+        ha="center",
+    )
+    ax.text(
+        tot_w + 8.0,
+        fl_z + inches(g.door_height) / 2,
+        "arched door &\n2 cone spy plugs",
+        fontsize=6.5,
+        color=PORT,
+        ha="left",
+        va="center",
+    )
+    ax.text(
+        -tot_w - 8.0,
+        fl_z + inches(g.side_stoke_height),
+        f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug",
+        fontsize=6.5,
+        color=PORT,
+        ha="right",
+        va="center",
+    )
+    frame(
+        ax,
+        f"SECTION C–C: across chamber {idx + 1} through doorway",
+        (0.0, top_z / 2 - 4.0),
+        (2 * tot_w + 82.0, top_z + 52.0),
+    )
+
+
+def _plan(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
+    """Plan B-B cut horizontally across chamber 2 (shelves, doors, stoke, flues)."""
+    g = solid.geometry
+    idx = 1 if g.n_chambers >= 2 else 0
+    cut_z = g.floors[idx] + g.flue_height / 2
+    fill(ax, cut(solid, bd.Plane.XY.offset(cut_z * MM)))
+    half = inches(g.width) / 2
+    tot_w = inches(g.overall_width) / 2
+    tot_in = inches(g.brick_length_total)
+    hdim(ax, -half, half, tot_in + 10.0, f"{label(g.width)} inside")
+    vdim(ax, 0.0, tot_in, -tot_w - 14.0, f"{label(g.brick_length_total)} brick length", ref=-tot_w)
+
+    # Dashed vault spy/vapour circles across each chamber back flank & front diffuser piers
+    r_spy = inches(g.spy_diameter) / 2
+    for c_i in range(g.n_chambers):
+        y_p = inches(g.chamber_y0[c_i] + g.lengths[c_i] * g.spy_shares[c_i])
+        for cx in g.spy_x_centers:
+            ax.add_patch(
+                Circle((inches(cx), y_p), r_spy, fill=False, edgecolor=PORT, ls="--", lw=0.8)
+            )
+    ax.text(
+        0.0,
+        -10.0,
+        "FRONT: D-plan firebox, grate, 6 flues & pointed diffuser piers",
+        fontsize=6.5,
+        color=INK,
+        ha="center",
+    )
+    ax.text(
+        tot_w + 9.0,
+        inches(g.chamber_y0[idx] + g.door_offset + g.door_width / 2),
+        "right: 3 doors +\ncone spy plugs",
+        fontsize=6.5,
+        color=PORT,
+        ha="left",
+        va="center",
+    )
+    ax.text(
+        -tot_w - 9.0,
+        inches(g.chamber_y0[0] + g.side_stoke_offset),
+        "left: side stoke\nholes & plugs",
+        fontsize=6.5,
+        color=PORT,
+        ha="right",
+        va="center",
+    )
+    frame(
+        ax,
+        f"PLAN B–B: horizontal cut at {short(cut_z)} above ash pit",
+        (0.0, tot_in / 2),
+        (2 * tot_w + 92.0, tot_in + 46.0),
+    )
+
+
+def _view(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
+    """Isometric exterior view from firebox front-right showing doors and roof ports."""
+    g = solid.geometry
+    opened = Solid(g, tuple(fresh(p) for p in solid.parts))
+    look = (0.0, g.brick_length_total * 0.48, g.chimney_top_z * 0.45)
+    eye = (look[0] + 6.5, look[1] - 6.8, look[2] + 4.4)
+    outside_view(
+        ax, opened, eye, look, "VIEW: exterior from firebox front-right (doors, plugs & roof ports)"
+    )
+
+
+def _legend(ax: Axes, kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> None:
+    lines = [
+        Line2D(
+            [],
+            [],
+            color=PORT,
+            ls="--",
+            lw=1.0,
+            label="radial vault spy / vapour ports (beyond cut)",
+        ),
+        Line2D([], [], color=SETTING, ls="--", lw=0.9, label="setting outline"),
+        Line2D([], [], color=HIDDEN, ls="--", lw=0.9, label="hidden flue / channel"),
+        Line2D([], [], color=FLOW, lw=1.4, marker=">", label="flame & draft path"),
+    ]
+    legend(ax, kiln.name, solid, NAMES, lines)
+
+
+def _notes(ax: Axes, kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> None:
+    g = solid.geometry
+    notes_box(ax)
+    facts = (
+        f"Brickwork {short(g.brick_length_total)} long × {short(g.width)} inside width across "
+        f"{g.n_chambers} stepped chambers ({g.total_chamber_volume / FT3:.1f} cu ft total); "
+        f"{len(solid.parts)} B-rep solids including AIR + STOKING mouths, "
+        f"{2 * g.grate_bars_each_side} grate bars, "
+        f"{g.diffuser_piers} pointed flame piers, {sum(g.flue_counts)} flues, "
+        f"{g.n_chambers} arched doors with {g.n_chambers * g.cone_peeps_per_door} cone spy plugs, "
+        f"{g.n_chambers} side stoke plugs, "
+        f"{g.n_chambers * g.spy_per_chamber} vault spy/vapour ports, and "
+        f"{g.chimney_flues}-flue channel chimney."
+    )
+    ax.text(0.01, 0.94, textwrap.fill(facts, 175), fontsize=7.5, color=INK, va="top")
+    chosen_note(ax, kiln, 0.62, width=185, fontsize=5.0)
+
+
+def draw(kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> Figure:
+    """Architectural orthographic & isometric sheet cut directly from the B-rep solid."""
+    fig = Figure(figsize=(24, 17.5), dpi=120, facecolor="white")
+    grid = fig.add_gridspec(3, 2, height_ratios=[4.2, 4.2, 1.3], hspace=0.06, wspace=0.04)
+    _view(fig.add_subplot(grid[0, 0]), solid)
+    _side(fig.add_subplot(grid[0, 1]), solid)
+    _across(fig.add_subplot(grid[1, 0]), solid)
+    _plan(fig.add_subplot(grid[1, 1]), solid)
+    _legend(fig.add_subplot(grid[2, 0]), kiln, solid)
+    _notes(fig.add_subplot(grid[2, 1]), kiln, solid)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.97, bottom=0.02)
+    return fig

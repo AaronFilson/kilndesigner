@@ -204,7 +204,7 @@ export function ReferenceBrowser() {
 
   const [activeTab, setActiveTab] = useState<ReferenceTab>("catalog");
   const [outputTab, setOutputTab] = useState<OutputTab>("analysis");
-  const [viewDim, setViewDim] = useState<GeometryViewMode>("2d");
+  const [viewDim, setViewDim] = useState<GeometryViewMode | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("");
   const [fuel, setFuel] = useState("");
@@ -239,8 +239,11 @@ export function ReferenceBrowser() {
     selectedId !== null && (selectedCategory === "reference" || selectedCategory === "user"),
   );
   const linkedCadId = referenceFacts.data?.resolved_cad_ids?.[0] ?? null;
-  const activeViewDim: GeometryViewMode =
-    (viewDim === "cad-3d" || viewDim === "cad-sheet") && !linkedCadId ? "2d" : viewDim;
+  const activeViewDim: GeometryViewMode = useMemo(() => {
+    if (viewDim === null) return linkedCadId ? "cad-3d" : "2d";
+    if ((viewDim === "cad-3d" || viewDim === "cad-sheet") && !linkedCadId) return "2d";
+    return viewDim;
+  }, [viewDim, linkedCadId]);
   const inlineCadMesh = useV2ResolvedMesh(
     linkedCadId,
     linkedCadId !== null && activeViewDim === "cad-3d",
@@ -374,6 +377,7 @@ export function ReferenceBrowser() {
       setSelectedCategory(detail.category);
       setSelectedName(detail.name);
       setSource(detail.source);
+      setViewDim(null);
     } catch (err) {
       setLoadError(err);
     } finally {

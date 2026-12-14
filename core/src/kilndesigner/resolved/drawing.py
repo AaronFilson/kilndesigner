@@ -15,6 +15,7 @@ from typing import Any
 
 import build123d as bd
 from matplotlib.axes import Axes
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Circle, Patch, Polygon
@@ -46,8 +47,15 @@ FILLS = {
     "chimney-base": ("#d9d2c4", "...."),
     "bag-wall": ("#d9a38c", "xx"),
     "shelf": ("#9aa5b1", ""),
+    "post": ("#64748b", ""),
     "fill": ("#f1f5d8", "oo"),
     "bank": ("#d8d4cc", "OO"),
+    "hillside": ("#cfc7b8", ".."),
+    "overcoat": ("#d8c3a5", "//"),
+    "grate": ("#6b7280", ""),
+    "pier": ("#e0a97b", "xx"),
+    "plug": ("#b45309", ""),
+    "cap": ("#d6c7b2", "\\\\"),
     "surround": ("#f6ecd9", "||"),
     "chimney": ("#d9a38c", "//"),
     "damper": ("#374151", ""),
@@ -301,6 +309,28 @@ def notes_box(ax: Axes) -> None:
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     ax.plot([0, 1, 1, 0, 0], [0, 0, 1, 1, 0], color=INK, lw=1.0)
+
+
+def label_clashes(fig: Figure, *, min_overlap_px: float = 3.0) -> list[tuple[str, str, float]]:
+    """Pairs of visible text labels in one axes overlapping by >= ``min_overlap_px`` px²."""
+    canvas = FigureCanvasAgg(fig)
+    canvas.draw()
+    renderer = canvas.get_renderer()
+    clashes: list[tuple[str, str, float]] = []
+    margin = 1.5
+    for ax in fig.axes:
+        boxes = [
+            (t.get_text(), t.get_window_extent(renderer).padded(-margin))
+            for t in ax.texts
+            if t.get_visible() and t.get_text().strip()
+        ]
+        for i, (label_a, box_a) in enumerate(boxes):
+            for label_b, box_b in boxes[i + 1 :]:
+                dx = min(box_a.x1, box_b.x1) - max(box_a.x0, box_b.x0)
+                dy = min(box_a.y1, box_b.y1) - max(box_a.y0, box_b.y0)
+                if dx > min_overlap_px and dy > min_overlap_px:
+                    clashes.append((label_a, label_b, dx * dy))
+    return clashes
 
 
 def chosen_note(

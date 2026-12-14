@@ -350,6 +350,9 @@ most change the result, then the limits of the physics. Say which checks ran and
 | A test's result split into its parts by readings up its length | The stack's whole loss was 1.76 times the handbook's at three cells. Pressure at eleven heights showed the friction right and the entrance and the exit carrying all of it |
 | A printed firing log's own settings given to the flow solver, the air left for it to find | The fast-fire's log at three points through the log's damper: the solver drew the heat model's air at 900 °C and nearly twice it at 1235 °C, as the heat model's own path did. A disagreement with the log that two models of the flow share is the fire's, not the fittings' |
 | A repeat on another seed and a repeat with one input put right, run after the finding | Two seeds of the fast-fire case agreed to 0.6 kW, so a 5 kW difference stood; with the fuel sized to the solver's own air the damper's cost stayed, which struck "the richer fire" from three causes left untold apart |
+| Separating architectural geometry (`res.spec` / `Solid`) from 1-D thermal reduction (`thermal_equivalent_spec`) | Allowed nested door stoke holes (`fireworks-edmonton`), wall/roof/chimney ports, and chimneyless rear-exit climbing kilns (`tamba`, `suzuki-kyoto`, `tobe`) to draw truthfully without breaking 1-D draft routing or all 52 reference firing benchmarks |
+| Provenance callouts on drawings (`*` chosen in `#9a3412` vs. printed in `#1d4ed8`, toggled by `"Complete unprinted parts (*)"`) | Lets the UI and sheets draw complete buildable geometry by default while showing strictly printed source geometry in one click and listing every inferred choice |
+| Headless OpenCascade smoke gate (`scripts/cloud_run_smoke.py` + lazy `resolved.build` import + X11/GL libs in `Dockerfile` + standalone `FigureCanvasAgg`) | Caught Linux `ocp-novtk` shared-library and matplotlib issues before deploy while keeping API cold boot fast |
 
 ## What didn't, and what replaces it
 
@@ -393,6 +396,9 @@ most change the result, then the limits of the physics. Say which checks ran and
 | One refinement that changed nothing read as "not the grid's" | FDS's smaller draw stood for three days as a disagreement with the handbook's fittings; a slower second firing was worked out from it and a question put to the owner. The run had refined holes through thick walls, the one kind of opening that reads the same at three cells and six | A refinement that changes nothing shows only that those cells did not matter. Before setting a solver against a handbook, run the solver's own test of that thing at the cell counts in use (`fds-practice.md`, "FDS's tests at this project's cells") |
 | A conclusion written from the first test case in | The thin-plate orifice read 1.6 times the handbook's, "the less air is the grid's" went into four documents, and an hour later the thick opening read 0.76 and they were rewritten | Cut the case shaped like the kiln's own part before writing what a test means for the kiln |
 | A test case's room given in inches that the coarsest cells do not divide | `hsw-3`, 10½ in of room on 3 in cells: the stack was cut half a cell off and took 54 W of its 100. The reader's energy column showed it | A case writer refuses a size its cells do not divide (`fds.py` does); read the energy out against the energy in on every test case |
+| Drawing 2D sections and 3D meshes separately from summary dimensions (`v2/geometry.py` + `KilnDrawing2D.tsx` + `mesh3d.ts`) instead of cutting from a brick-by-brick OpenCascade solid | Judged "still not good, but less horrible" next to `resolved` models; summary projections drift at haunches, corners, reveals, and partitions and hide unbuildable masonry | Keep summary 2D/3D as an instant unmodeled fallback only; model all 52 reference kilns and synthesized designs as `kilndesigner.resolved` (`laid.py` + `drawing.cut`) solids |
+| Taking a chamber's gable/end-wall height as its vault springline (`bidai` 55 in gable under 58.5 in crown) | Pushed `spring_z` up to the gable top, flattening chamber arches into flat slabs (`rise = 0`) and detaching vaults from walls | Keep `springing_z` and gable `spandrel_top_z` separate, clipping or butting vaults against gable end walls and front piers |
+| Modelling stepped multi-chamber kilns as closed 4-wall boxes without a hillside foundation | Double-counted shared partition walls between adjacent chambers and left climbing chambers floating above `z = 0` | Use shared partition `Wall` parts pierced by transfer flues (`laid.without`) seated on a stepped `hillside` earth bank |
 
 ## Tools and prior work looked at (2026-12-04)
 
@@ -529,8 +535,14 @@ completed 2026-12-08; NIST FDS was subsequently retired 2026-12-12 in favor of t
 
 ## Still open
 
-- Bricks are laid one by one in the fast-fire kiln's masonry only; in the other kilns walls,
-  floor and chimney are whole pieces.
+- Bricks are laid one by one in the fast-fire kiln's masonry only; in the other four monolithic
+  `resolved/` models (`kahler-salt`, `olsen-50-car`, `olsen-50-patent`, `meaders-groundhog`), walls,
+  floor and chimney remain whole pieces until Stage 1B upgrades them to `laid.py`. Only 4 of the
+  52 built reference kilns (+ `skutt-km-1227-3` on `round-electric`) are in `examples/resolved/`
+  so far; see [the modeling roadmap](../planning/12-11-26-faster-kilns.md#2026-12-13-update-session-lessons--complete-52-kiln-opencascade-roadmap)
+  for the Stage 1B shared primitives and 5-wave / 7-family plan covering the remaining 48
+  reference kilns and `pnw-hybrid-crossdraft`. `resolved/surface.py` now serves all `schema: 3`
+  models across API, Web (`/reference`), and MCP.
 - The groundhog's vault is bare: a second layer outside an arch (earth, rock work) is not in
   the heat for any kind, and for this kiln it is most of the loss. Its ground is taken at one
   age rather than heated through the firing, and its fire has no bed and no pulse between

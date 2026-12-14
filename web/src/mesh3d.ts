@@ -1489,6 +1489,12 @@ function resolvedPartHex(kind: string, material: string | null | undefined, inde
   const k = kind.toLowerCase();
   if (/steel|band|angle|iron|frame|hardware|element/.test(k) || /steel/.test(mat)) return "#5a6878";
   if (/shelf|post|kiln_furniture|furniture/.test(k)) return "#d8c7a8";
+  if (/overcoat/.test(k)) return "#b59b7c";
+  if (/hillside|bank|fill/.test(k)) return "#8d8273";
+  if (/door/.test(k)) return "#e2c992";
+  if (/plug|port/.test(k)) return "#8c5a3c";
+  if (/grate|cap/.test(k)) return "#7b746b";
+  if (/pier/.test(k)) return "#c97a4b";
   if (/arch|crown|roof|dome/.test(k)) return "#d89560";
   if (/ifb|insul|blanket|fibre/.test(mat) || /insul/.test(k)) return "#e8c594";
   return materialHex(mat || k, index);

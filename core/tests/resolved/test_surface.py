@@ -17,9 +17,10 @@ from kilndesigner.resolved.surface import (
 
 def test_list_and_detail_resolved_models() -> None:
     items = list_resolved_models()
-    assert len(items) == 6
+    assert len(items) == len(RESOLVED_TO_DESIGN2)
     ids = {it["id"] for it in items}
     assert ids == set(RESOLVED_TO_DESIGN2)
+    assert "bidai" in ids
 
     detail = resolved_detail("kahler-salt")
     assert detail["id"] == "kahler-salt"

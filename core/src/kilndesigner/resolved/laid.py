@@ -146,6 +146,45 @@ def without(bricks: Iterable[Brick], low: Point, high: Point, axis: Axis) -> lis
     return out
 
 
+def wall_courses(
+    part: str,
+    courses: int,
+    material: str,
+    axis: Axis,
+    start: float,
+    end: float,
+    across: float,
+    z0: float,
+    *,
+    shape: Shape = STRAIGHT,
+    on_edge: bool = False,
+    openings: Sequence[tuple[Point, Point]] = (),
+    course_start: int = 1,
+) -> list[Brick]:
+    """Running-bond courses along ``axis``, alternating half joints and cutting ``openings``."""
+    step = shape.width if on_edge else shape.thickness
+    out: list[Brick] = []
+    for i in range(courses):
+        first = None if i % 2 == 0 else shape.length / 2
+        bricks = row(
+            part,
+            course_start + i,
+            material,
+            axis,
+            start,
+            end,
+            across,
+            z0 + i * step,
+            first=first,
+            shape=shape,
+            on_edge=on_edge,
+        )
+        for low, high in openings:
+            bricks = without(bricks, low, high, axis)
+        out.extend(bricks)
+    return out
+
+
 def _moved(point: Point, i: int, to: float) -> Point:
     """A corner with one of its three coordinates changed."""
     x, y, z = point

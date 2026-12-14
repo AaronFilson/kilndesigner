@@ -122,6 +122,10 @@ def look(design: Path, changes: dict[str, str], with_solid: bool) -> int:
         print(f"{kind}: {len(parts)} parts in {len(groups)} piece(s)")
         for group in groups[1:] if len(groups) > 1 else []:
             print("  apart from the first: " + ", ".join(parts[i].name for i in group))
+    assembly = pieces([p.solid for p in built.parts])
+    print(f"assembly: {len(built.parts)} parts in {len(assembly)} connected component(s)")
+    for group in assembly[1:] if len(assembly) > 1 else []:
+        print("  detached component: " + ", ".join(built.parts[i].name for i in group[:8]))
     box = built.compound.bounding_box()
     reach = ", ".join(
         f"{axis.lower()} {getattr(box.min, axis) / 25.4:.2f} to {getattr(box.max, axis) / 25.4:.2f}"

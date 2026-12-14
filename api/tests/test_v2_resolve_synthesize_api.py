@@ -97,10 +97,13 @@ async def test_v2_reference_facts_and_synthesize_endpoints(v2_client: httpx.Asyn
 async def test_v2_resolved_cad_endpoints(
     v2_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    from kilndesigner.resolved.surface import RESOLVED_TO_DESIGN2
+
     listing = await v2_client.get("/api/v2/resolved")
     assert listing.status_code == 200, listing.text
     items = listing.json()
-    assert len(items) == 6
+    assert len(items) == len(RESOLVED_TO_DESIGN2)
+    assert any(item["id"] == "bidai" for item in items)
 
     detail = await v2_client.get("/api/v2/resolved/skutt-km-1227-3")
     assert detail.status_code == 200, detail.text
