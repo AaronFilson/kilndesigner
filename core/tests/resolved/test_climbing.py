@@ -169,7 +169,7 @@ def test_bidai_solid_ports_spyholes_xcaf_and_connectivity(
     assert all(p.solid.bounding_box().max.X < 0.0 for p in left_plugs)
     assert all(p.solid.bounding_box().min.X > 0.0 for p in right_plugs)
     # Stoke plugs seat flush against brick side wall outer face (46 in + 2 cm collar)
-    expected_plug_x = (g.width / 2 + g.wall_side + 0.02) / IN
+    expected_plug_x = inches(g.width / 2 + g.wall_side + 0.02)
     for plug in (*left_plugs, *right_plugs):
         bb = plug.solid.bounding_box()
         assert max(abs(bb.min.X), abs(bb.max.X)) / IN == pytest.approx(expected_plug_x, abs=0.2)
