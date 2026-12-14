@@ -174,7 +174,7 @@ def test_climbing_geometry_refuses_unbuildable_designs() -> None:
         ({"doors.head": "gothic"}, "doors.head"),
         ({"doors.head": "lintel", "doors.height": "55 in"}, "door lintel exceeds chamber"),
         ({"ports.stoke_host": "roof"}, "ports.stoke_host"),
-        ({"ports.stoke_host": "door", "ports.stoke_height": "39 in"}, "outside door bricking"),
+        ({"ports.stoke_host": "door", "ports.stoke_height": "42 in"}, "outside door bricking"),
         ({"ports.vapour_per_chamber": 0}, "ports.vapour_shares"),
         (
             {
@@ -446,12 +446,13 @@ def test_kawaii_geometry_and_printed_closures(kawaii_kiln: ClimbingKiln) -> None
     assert [inches(v) for v in g.crowns] == pytest.approx([68.0] * 4)
     assert [inches(v) for v in g.side_drops] == pytest.approx([10.0] * 4)
     assert inches(g.fb_crown) == pytest.approx(60.0)
-    assert g.door_side == "left"
+    assert g.door_side == "both"
     assert g.door_head == "lintel"
+    assert g.door_count == 8
     assert g.stoke_host == "door"
     assert g.vapour_port_count == 0
-    assert g.spy_port_count == 4
-    assert g.stoke_port_count == 4
+    assert g.spy_port_count == 8
+    assert g.stoke_port_count == 8
     assert g.fb_side_stoke is not None
     assert g.chimney_flues == 6
     assert inches(g.chimney_flue_width) == pytest.approx(9.0)
@@ -467,11 +468,30 @@ def test_kawaii_solid_side_domed_vaults_ports_and_connectivity(
     assert overlaps(kawaii_solid) == []
     assert len(pieces([p.solid for p in kawaii_solid.parts])) == 1
     assert kawaii_solid.count(climbing.STEEL_KIND) == 12
-    assert kawaii_solid.count(climbing.PLUG_KIND) == 4
-    plugs = [p for p in kawaii_solid.parts if p.kind == climbing.PLUG_KIND]
-    assert all(p.solid.bounding_box().max.X < 0.0 for p in plugs)
+    assert kawaii_solid.count(climbing.PLUG_KIND) == 8
+    left_plugs = [p for p in kawaii_solid.parts if "L stoke plug" in p.name]
+    right_plugs = [p for p in kawaii_solid.parts if "R stoke plug" in p.name]
+    assert len(left_plugs) == 4
+    assert len(right_plugs) == 4
+    assert all(p.solid.bounding_box().max.X < 0.0 for p in left_plugs)
+    assert all(p.solid.bounding_box().min.X > 0.0 for p in right_plugs)
     for i in range(1, 5):
-        assert any(p.name == f"door-{i} lintel slab" for p in kawaii_solid.parts)
+        for side_tag in ("L", "R"):
+            assert any(p.name == f"door-{i}{side_tag} lintel slab" for p in kawaii_solid.parts)
+
+    # Upper 45 in chamber-2 side-wall spyholes pierce both side walls & overcoats cleanly
+    spy_y = g.chamber_y0[1] + g.lengths[1] * g.spy_shares[1]
+    spy_z = g.floors[1] + g.spy_sills[1] + g.spy_diameter / 2
+    for sp_sign in (-1.0, 1.0):
+        probe_bore = cylinder_at(
+            (sp_sign * (g.width / 2 - 0.01), spy_y, spy_z),
+            (sp_sign, 0.0, 0.0),
+            g.spy_diameter * 0.35,
+            g.wall_side + g.overcoat + 0.02,
+        )
+        for p in kawaii_solid.parts:
+            inter = p.solid & probe_bore
+            assert sum(s.volume for s in inter.solids()) < 1.0  # mm^3
 
     # Side-domed vault camber: centerline bricks rise noticeably above side edges
     ch1_crown_bricks = [
@@ -499,14 +519,15 @@ def test_kawaii_solid_side_domed_vaults_ports_and_connectivity(
             inter = p.solid & probe_box
             assert sum(s.volume for s in inter.solids()) < 1.0  # mm^3
 
-    # Right-side lintel doors + door-hosted stokes draw cleanly with zero label clashes
-    right_kawaii = varied(KAWAII, {"doors.side": "right"})
-    assert isinstance(right_kawaii, ClimbingKiln)
-    right_solid = build(right_kawaii)
-    r_fig = Figure(figsize=(12, 6), dpi=100)
-    climbing_drawing.section_across(r_fig.add_subplot(121), right_solid)
-    climbing_drawing.plan_cut(r_fig.add_subplot(122), right_solid)
-    assert label_clashes(r_fig) == []
+    # Single-sided left and right lintel-door drawings annotate cleanly with zero clashes
+    for side_choice in ("left", "right"):
+        side_kawaii = varied(KAWAII, {"doors.side": side_choice})
+        assert isinstance(side_kawaii, ClimbingKiln)
+        side_solid = Solid(ClimbingGeometry.of(side_kawaii), (fresh(kawaii_solid.parts[0]),))
+        s_fig = Figure(figsize=(12, 6), dpi=100)
+        climbing_drawing.section_across(s_fig.add_subplot(121), side_solid)
+        climbing_drawing.plan_cut(s_fig.add_subplot(122), side_solid)
+        assert label_clashes(s_fig) == []
 
     fig = draw(kawaii_kiln, kawaii_solid)
     assert label_clashes(fig) == []

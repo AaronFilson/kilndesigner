@@ -1,6 +1,6 @@
 # Takichi Kawaii climbing kiln (1984, Kyoto), 4-chamber side-domed noborigama laid
 # brick-by-brick with duplicated D-plan dogi (+ 2 dogi side stoke holes), square-headed
-# slab-lintel doorways on the left wall, door-bricking stoke holes, upper arch-end spyholes,
+# slab-lintel doorways on both side walls (Figs. 4-45, 4-46), door-bricking stoke holes, upper arch-end spyholes,
 # 6-flue rear channel chimney, steel buckstays, and setting furniture (Olsen, The Kiln Book,
 # 4th ed., pp.96-97 Figs. 4-45..4-48 and pp.200-201 Fig. 8-7). Working: docs/modeling/kawaii-figures.md.
 schema: 3
@@ -9,7 +9,7 @@ name: Kawaii climbing kiln (1984)
 sources:
   p-96-97: "Olsen, The Kiln Book, 4th ed., pp.96-97: Takichi Kawaii 1984 4-chamber Kyoto kiln, 7 ft wide x 4 ft deep x 5 ft 8 in tall, 12-15 in step, 5 ft dogi with 18-24 in grate bars & 2 extra dogi side stoke holes, 7x10 in & 9x10 in flues"
   fig-4-45: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-45: Kawaii kiln before earth mix plastering showing side-domed tatami vaults, square-headed doorways on left wall, open front & side stoke holes on dogi"
-  fig-4-46: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-46: second chamber 10-course square-headed doorway under slab lintel, stoke hole built into door bricking, 4-course side-domed tatami vault & upper round spy hole"
+  fig-4-46: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-46: second chamber 10-course square-headed doorway under slab lintel looking straight through the matching opposite right-side doorway to the outdoor fence, stoke hole built into door bricking, 4-course side-domed tatami vault & upper round spy hole"
   fig-4-47: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-47: 6-flue rear chimney horizontal exit slots between 2-course brick piers under cover tiles"
   fig-4-48: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-48: interior of 3rd chamber showing uniform partition flues between walls"
   p-99: "Olsen, The Kiln Book, 4th ed., p.99: average climbing chamber kiln wall 9 to 10 in thick"
@@ -183,8 +183,8 @@ partitions:
 
 doors:
   side:
-    value: left
-    choice: "Fig. 4-45 shows all 4 doorways along the left side looking uphill from dogi to chimney; Fig. 4-46 frames chamber 2's doorway from that side (right wall not photographed; design2/kawaii.yaml)."
+    value: both
+    choice: "Fig. 4-45 shows 4 square-headed doorways along the left wall, and Fig. 4-46 (p.97) looks straight through chamber 2's open left doorway out through the matching opposite right-side doorway to the outdoor fence beyond, matching Bidai's dual-sided doors."
   head:
     value: lintel
     choice: "Figs. 4-45 and 4-46 clearly photograph square-headed doorways spanned by flat refractory slab lintels rather than brick arches."
