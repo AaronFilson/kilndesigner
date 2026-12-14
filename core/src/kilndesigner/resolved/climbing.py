@@ -12,10 +12,11 @@ pp.200-201 Fig. 8-7), and generalizable across any N-chamber slope-stepped climb
   transfer, and exit flues; pointed flame-diffusing pier noses projecting from the first
   partition into the firebox; and offset-crown (``x_crown``) two-quarter-ellipse tatami vaults
   laid in staggered bricks under a continuous clay-straw-earth overcoat.
-- **All working ports & spy holes:** round-headed doorways (left, right, or both sides, ``Fig. 4-36``
-  & ``Fig. 4-41``) closed with coursed removable bricking, upper side-wall ``SPYHOLE``s (``56 in``
-  above chamber 2 floor), ``aizashiguchi`` side stoke ports with brick-seated plugs, and radial
-  vault ``VAPOR HOLES`` bored cleanly through arch bricks and overcoat.
+- **All working ports & spy holes:** round-headed doorways (left, right, or both sides,
+  ``Fig. 4-36`` & ``Fig. 4-41``) closed with coursed removable bricking, upper side-wall
+  ``SPYHOLE``s (``56 in`` above chamber 2 floor), ``aizashiguchi`` side stoke ports with
+  brick-seated plugs, and radial vault ``VAPOR HOLES`` bored cleanly through arch bricks and
+  overcoat.
 - **Rear full-width channel chimney:** coursed brick dividing webs forming 6 square flue channels
   under a continuous cover slab over a horizontal rear outlet slot, plus steel buckstay bracing.
 

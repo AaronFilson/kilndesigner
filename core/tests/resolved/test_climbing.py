@@ -105,8 +105,20 @@ def test_climbing_geometry_refuses_unbuildable_designs() -> None:
         ({"ports.stoke_offset": "35 in"}, "outside chamber"),
         ({"ports.vapour_shares": ["0.3", "0.8", "0.8"]}, "back flank"),
         ({"ports.spy_sills": ["60 in", "56 in", "50 in"]}, "upper side wall"),
-        ({"ports.spy_sills": ["20 in", "56 in", "50 in"], "ports.spy_shares": ["0.3", "0.76", "0.75"]}, "overlaps chamber 1 doorway"),
-        ({"ports.spy_sills": ["50 in", "14 in", "50 in"], "ports.spy_shares": ["0.73", "0.65", "0.75"]}, "overlaps chamber 2 stoke port"),
+        (
+            {
+                "ports.spy_sills": ["20 in", "56 in", "50 in"],
+                "ports.spy_shares": ["0.3", "0.76", "0.75"],
+            },
+            "overlaps chamber 1 doorway",
+        ),
+        (
+            {
+                "ports.spy_sills": ["50 in", "14 in", "50 in"],
+                "ports.spy_shares": ["0.73", "0.65", "0.75"],
+            },
+            "overlaps chamber 2 stoke port",
+        ),
         ({"chimney.web_thickness": "15 in"}, "exceed chamber inside width"),
     ]
     for changes, pattern in bad_cases:
