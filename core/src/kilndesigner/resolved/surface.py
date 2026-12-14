@@ -15,6 +15,7 @@ MM: float = 1000.0
 RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "bidai": "bidai",
     "kahler-salt": "kahler-salt",
+    "kawaii": "kawaii",
     "meaders-groundhog": "meaders-david",
     "olsen-50-car": "olsen-kit-50",
     "olsen-50-patent": "olsen-kit-50",

@@ -1,0 +1,389 @@
+# Takichi Kawaii climbing kiln (1984, Kyoto), 4-chamber side-domed noborigama laid
+# brick-by-brick with duplicated D-plan dogi (+ 2 dogi side stoke holes), square-headed
+# slab-lintel doorways on the left wall, door-bricking stoke holes, upper arch-end spyholes,
+# 6-flue rear channel chimney, steel buckstays, and setting furniture (Olsen, The Kiln Book,
+# 4th ed., pp.96-97 Figs. 4-45..4-48 and pp.200-201 Fig. 8-7). Working: docs/modeling/kawaii-figures.md.
+schema: 3
+kind: climbing
+name: Kawaii climbing kiln (1984)
+sources:
+  p-96-97: "Olsen, The Kiln Book, 4th ed., pp.96-97: Takichi Kawaii 1984 4-chamber Kyoto kiln, 7 ft wide x 4 ft deep x 5 ft 8 in tall, 12-15 in step, 5 ft dogi with 18-24 in grate bars & 2 extra dogi side stoke holes, 7x10 in & 9x10 in flues"
+  fig-4-45: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-45: Kawaii kiln before earth mix plastering showing side-domed tatami vaults, square-headed doorways on left wall, open front & side stoke holes on dogi"
+  fig-4-46: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-46: second chamber 10-course square-headed doorway under slab lintel, stoke hole built into door bricking, 4-course side-domed tatami vault & upper round spy hole"
+  fig-4-47: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-47: 6-flue rear chimney horizontal exit slots between 2-course brick piers under cover tiles"
+  fig-4-48: "Olsen, The Kiln Book, 4th ed., p.97, Fig. 4-48: interior of 3rd chamber showing uniform partition flues between walls"
+  p-99: "Olsen, The Kiln Book, 4th ed., p.99: average climbing chamber kiln wall 9 to 10 in thick"
+  p-200: "Olsen, The Kiln Book, 4th ed., p.200: Bidai firebox duplicated in constructing the Kawaii kiln in Chapter 4; tatami-mat brick arches"
+  fig-8-7: "Olsen, The Kiln Book, 4th ed., p.201, Fig. 8-7: duplicated firebox 9.5-10 in wall, 18 in AIR, 5 in lintel, 14 in STOKING, 20 in retaining wall, 40 in upright wall before arching, 42 in chamber 1 floor"
+  p-296: "Olsen, The Kiln Book, 4th ed., p.296: chamber kiln arch rise 4 to 6 in per foot of span"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  record: "Design-format ledger examples/design2/kawaii.yaml (2026-11 owner answers and open questions)"
+
+brick:
+  length: {value: 9.5 in, source: p-99}
+  width:
+    value: 6 in
+    choice: "Nominal 6 in vernacular brick/pier width seen in 2-course square chimney piers (Fig. 4-47) and jamb masonry (Fig. 4-46)."
+  thickness:
+    value: 4 in
+    choice: "Matches the 10-course Fig. 4-46 doorway (~40 in jamb) and Fig. 4-45/4-47 multi-course walls (3.5-4 in local bricks)."
+
+firebox:
+  length:
+    value: 51.5 in
+    choice: "42 in semicircular inner radius (half of 7 ft inside width) plus 9.5 in header front wall (Fig. 8-7 'FIREBOX WALL 9.5-10 in')."
+  front_wall: {value: 9.5 in, source: fig-8-7}
+  air_width:
+    value: 13 in
+    choice: "Scaled 12-14 in in examples/design2/kawaii.yaml from Fig. 8-7 plan (midpoint 13 in)."
+  air_height: {value: 18 in, source: fig-8-7}
+  lintel:
+    value: 5 in
+    choice: "Drawn ~5 in masonry lintel block separating AIR and STOKING on Fig. 8-7."
+  stoke_width:
+    value: 13 in
+    choice: "Aligned with Fig. 8-7 scaled 12-14 in firebox mouth width."
+  stoke_height: {value: 14 in, source: fig-8-7}
+  pit_length:
+    value: 16 in
+    choice: "Sized within the 42 in dogi interior to carry 20.5 in grate bars, squarely inside p.97's printed 18 to 24 in grate-bar length."
+  pit_depth: {value: 20 in, source: fig-8-7}
+  retaining_wall:
+    value: 4.5 in
+    choice: "Half-brick retaining wall supporting the grate back ends against the sloped mound."
+  springing: {value: 40 in, source: fig-8-7}
+  crown: {value: 5 ft, source: p-96-97}
+  arch_thickness:
+    value: 6 in
+    choice: "p.200 states Kawaii's tatami firebox arching duplicates Bidai's 6 in tatami-mat bricks."
+  grate_width:
+    value: 2.5 in
+    choice: "Scaled from Fig. 8-7 plan of fanned fireclay grate bars."
+  grate_depth:
+    value: 3 in
+    choice: "Scaled from Fig. 8-7 section resting on top of 20 in retaining wall."
+  grate_bars_each_side:
+    value: 4
+    choice: "Drawn count in Fig. 8-7 plan (4 fanned fireclay bars each side of the open center strip)."
+  grate_strip:
+    value: 8.5 in
+    choice: "Scaled 8-10 in central unbarred stoking strip in Fig. 8-7."
+  side_stoke_width:
+    value: 6 in
+    choice: "Single-header rectangular side stoke slot visible in upright brick course on dogi flanks (p.97 'two extra stoke holes on the sides of the dogi'; Fig. 4-45)."
+  side_stoke_height:
+    value: 4 in
+    choice: "One brick course height (4 in) seen above the low brickwork course in Fig. 4-45."
+  side_stoke_z:
+    value: 24 in
+    choice: "Lower course height (~6th course from foundation, 24 in) on dogi side wall in Fig. 4-45."
+  side_stoke_y:
+    value: 38 in
+    choice: "Located along the rear shoulder of the semicircular upright dogi wall in Fig. 4-45."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Refractory clay masonry lining the wood-fired dogi."
+
+chambers:
+  count: {value: 4, source: p-96-97}
+  width: {value: 7 ft, source: p-96-97}
+  lengths:
+    - {value: 4 ft, source: p-96-97}
+    - {value: 4 ft, source: p-96-97}
+    - {value: 4 ft, source: p-96-97}
+    - {value: 4 ft, source: p-96-97}
+  floors:
+    - {value: 42 in, source: fig-8-7}
+    - value: 55.5 in
+      choice: "Step of 13.5 in (midpoint of p.97 printed '12 to 15 in' step) above chamber 1's 42 in floor."
+    - value: 69 in
+      choice: "Step of 13.5 in (midpoint of p.97 printed '12 to 15 in' step) above chamber 2's 55.5 in floor."
+    - value: 82.5 in
+      choice: "Step of 13.5 in (midpoint of p.97 printed '12 to 15 in' step) above chamber 3's 69 in floor."
+  springings:
+    - value: 44 in
+      choice: "Equal to p.97's printed 68 in crown minus a full semicircle 24 in rise over the 4 ft chamber length (p.296 top of 4-6 in/ft rule) and clearing the 40 in doorway + 4 in lintel."
+    - value: 44 in
+      choice: "Identical 44 in side-wall top below 40 in doorway + 4 in slab lintel (Fig. 4-46)."
+    - value: 44 in
+      choice: "Consistent 44 in springline across all four 4 ft x 5 ft 8 in chambers."
+    - value: 44 in
+      choice: "Consistent 44 in springline across all four 4 ft x 5 ft 8 in chambers."
+  crowns:
+    - {value: 68 in, source: p-96-97}
+    - {value: 68 in, source: p-96-97}
+    - {value: 68 in, source: p-96-97}
+    - {value: 68 in, source: p-96-97}
+  side_drops:
+    - value: 10 in
+      choice: "Figs. 4-45 and 4-46 show strongly side-domed tatami vaults curving down symmetrically toward both side walls (~4 tatami rows / 14 in side rise above the 44 in lintel)."
+    - value: 10 in
+      choice: "Side-domed vault drop matching Fig. 4-46 chamber 2 end face (14 in side rise above 44 in lintel)."
+    - value: 10 in
+      choice: "Consistent side-domed tatami vault profile across chambers 1-4 (Fig. 4-45)."
+    - value: 10 in
+      choice: "Consistent side-domed tatami vault profile across chambers 1-4 (Fig. 4-45)."
+  peak_shares:
+    - value: 0.58
+      choice: "Asymmetric double-radius Kyoto vault peak slightly past mid-span (p.91, Fig. 4-45) while keeping rear wall clear."
+    - value: 0.58
+      choice: "Symmetric partition spacing with slight aft peak shift matching Fig. 4-45 side skyline."
+    - value: 0.58
+      choice: "Symmetric partition spacing matching Fig. 4-45."
+    - value: 0.58
+      choice: "Symmetric partition spacing matching Fig. 4-45."
+  arch_thickness:
+    value: 6 in
+    choice: "p.97 notes 'Tatami mat bricks were used in the arches and the firebox' like Bidai's 6 in tatami arches (p.95, design2/kawaii.yaml)."
+  wall_side:
+    value: 9.5 in
+    choice: "Inside p.99's 9 to 10 in range for climbing chamber kiln walls, matching nominal 9.5 in brick length (design2/kawaii.yaml)."
+  floor_thickness:
+    value: 2.5 in
+    choice: "Standard flat refractory brick chamber paving over stepped earth hillside terraces."
+  material:
+    value: fireclay-brick-porous-norton
+    choice: "Unlisted vernacular clay firebricks standing in for Kyoto fireclay masonry walls and tatami vaults."
+
+partitions:
+  front_thickness:
+    value: 12 in
+    choice: "Borrowed from Bidai's 12 in partition walls (p.97 'almost exactly' Bidai plan; not printed separately for Kawaii)."
+  thicknesses:
+    - value: 12 in
+      choice: "Inter-chamber partition thickness from Bidai plan closure (design2/kawaii.yaml)."
+    - value: 12 in
+      choice: "Inter-chamber partition thickness from Bidai plan closure."
+    - value: 12 in
+      choice: "Inter-chamber partition thickness from Bidai plan closure."
+  flue_counts:
+    - {value: 6, source: fig-8-7}
+    - value: 6
+      choice: "Six floor-level flues (p.97 / Bidai floor plan; Fig. 4-48 shows uniform pier/flue rhythm across chambers)."
+    - value: 6
+      choice: "Six floor-level flues between partitions (Fig. 4-48)."
+    - value: 6
+      choice: "Six floor-level flues between partitions (Fig. 4-48)."
+    - value: 6
+      choice: "Six rear chimney exit slots photographed across rear top wall (Fig. 4-47)."
+  flue_widths:
+    - {value: 7 in, source: p-96-97}
+    - {value: 7 in, source: p-96-97}
+    - {value: 7 in, source: p-96-97}
+    - {value: 7 in, source: p-96-97}
+    - {value: 9 in, source: p-96-97}
+  flue_height: {value: 10 in, source: p-96-97}
+  diffuser_piers: {value: 3, source: fig-8-7}
+  diffuser_projection:
+    value: 6 in
+    choice: "Middle 3 flame-diffusing pier noses projecting from wall-fb-1 into the duplicated Fig. 8-7 firebox."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Dense fireclay partition masonry withstanding high-temperature flame impingement."
+
+doors:
+  side:
+    value: left
+    choice: "Fig. 4-45 shows all 4 doorways along the left side looking uphill from dogi to chimney; Fig. 4-46 frames chamber 2's doorway from that side (right wall not photographed; design2/kawaii.yaml)."
+  head:
+    value: lintel
+    choice: "Figs. 4-45 and 4-46 clearly photograph square-headed doorways spanned by flat refractory slab lintels rather than brick arches."
+  width:
+    value: 20 in
+    choice: "Borrowed from Bidai plan (design2/kawaii.yaml); agrees with ~19-21 in jamb opening relative to 10 brick courses in Fig. 4-46."
+  height:
+    value: 40 in
+    choice: "Fig. 4-46 shows ~10 courses (9-11) of brick from chamber sill to the underside of the lintel slab (open question door-height; 10 x 4 in = 40 in)."
+  offset_from_front:
+    value: 4 in
+    choice: "Single half-brick front jamb visible on the right of chamber 2's doorway in Figs. 4-45 and 4-46, providing solid lintel bearing."
+  brick_thickness:
+    value: 4.5 in
+    choice: "Single-wythe removable closure bricking laid flush inside the 9.5 in jamb reveal for firing."
+  arch_thickness:
+    value: 4 in
+    choice: "Flat refractory lintel slab thickness (~1 brick course in Fig. 4-46)."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Reusable refractory bricking and flat lintel slabs."
+
+ports:
+  vapour_per_chamber:
+    value: 0
+    choice: "Fig. 4-45 ('before earth mix plastering') shows continuous mud-chinked tatami vault brickwork with no radial roof vapour-hole vents."
+  vapour_diameter:
+    value: 3 in
+    choice: "Unused when vapour_per_chamber is 0."
+  vapour_shares: []
+  spy_diameter:
+    value: 5 in
+    choice: "Fig. 4-46 photographs a single round ~5 in dark spyhole high in the first tatami arch end course beside the far corner."
+  spy_sills:
+    - value: 45 in
+      choice: "Placed 1 in above the 44 in side-wall/lintel line in Fig. 4-46 inside the left side-domed spandrel."
+    - value: 45 in
+      choice: "Directly measured from Fig. 4-46 second-chamber left spandrel above the 44 in lintel course."
+    - value: 45 in
+      choice: "Matches chamber 2 spandrel spyhole height (Fig. 4-46)."
+    - value: 45 in
+      choice: "Matches chamber 2 spandrel spyhole height (Fig. 4-46)."
+  spy_shares:
+    - value: 0.78
+      choice: "Fig. 4-46 places the round spyhole near the chamber's rear flank (~37.4 in from chamber front, clear of the 4..24 in door & lintel)."
+    - value: 0.78
+      choice: "Scaled from Fig. 4-46 near rear flank of chamber 2 arch end."
+    - value: 0.78
+      choice: "Scaled from Fig. 4-46 near rear flank of chamber 3 arch end."
+    - value: 0.78
+      choice: "Scaled from Fig. 4-46 near rear flank of chamber 4 arch end."
+  stoke_host:
+    value: door
+    choice: "p.97 caption to Fig. 4-46 explicitly specifies 'The second chamber, with a stoke hole built into the door bricking' (design2/kawaii.yaml)."
+  stoke_diameter:
+    value: 5 in
+    choice: "Not printed; practical 5 in round side-stoking aperture centered in removable door bricking."
+  stoke_height:
+    value: 16 in
+    choice: "Accessible stoking height (~4th brick course) centered in the temporary door bricking."
+  stoke_offset:
+    value: 14 in
+    choice: "Centered at the 4..24 in doorway midline when stoke_host is 'door'."
+  cone_peeps_per_door:
+    value: 0
+    choice: "Separate cone peeps are omitted; upper arch-end spyhole (Fig. 4-46) serves witness-cone observation."
+  cone_peep_diameter:
+    value: 2 in
+    choice: "Unused when cone_peeps_per_door is 0."
+  cone_peep_heights: []
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Fired clay removable door stoke plugs."
+
+chimney:
+  back_block:
+    value: 12 in
+    choice: "Solid rear plinth step up from chamber 4 floor to chimney channel base, closing with wall-4-c below 10 in exit flues."
+  wall_between:
+    value: 9 in
+    choice: "9 in exit partition wall matching Fig. 4-47 piers above the 9 x 10 in rear exhaust passages."
+  flue_depth:
+    value: 12 in
+    choice: "Square-ish channel depth behind the 9 in exit piers matching Fig. 4-47."
+  flues:
+    value: 6
+    choice: "Six rear chimney exit slots photographed between square brick piers in Fig. 4-47."
+  web_thickness:
+    value: 6 in
+    choice: "Exact whole-brick division across the 7 ft (84 in) width: 6 * 9 in flues + 5 * 6 in piers = 84.0 in (Fig. 4-47)."
+  back_wall_height:
+    value: 60 in
+    choice: "Carries the 6 vertical chimney flues slightly above chamber 4's crown (154.5 in exit sill < 159.5 in arch extrados, clearing draft cleanly)."
+  back_wall_thickness:
+    value: 9 in
+    choice: "Nominal 9 in rear chimney masonry wall matching Bidai's 9 in chimney back wall."
+  outlet_height:
+    value: 9 in
+    choice: "Two-course (~8-10 in) horizontal rear exhaust slot visible below cover tiles in Fig. 4-47 (putting cap soffit at 163.5 in > 159.5 in)."
+  cap_thickness:
+    value: 3.5 in
+    choice: "Two staggered flat cap tile courses visible on top of the chimney piers in Fig. 4-47."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "Fireclay brick chimney channels and cover cap."
+
+overcoat:
+  thickness:
+    value: 3 in
+    choice: "Fig. 4-45 caption notes 'before earth mix plastering'; modeled as Bidai's 3 in fireclay-dirt-straw overcoat (design2/kawaii.yaml)."
+  ground_hours:
+    value: 24 h
+    choice: "Standard 24 h multi-chamber firing ground conduction interval."
+  material:
+    value: clay-straw-earth-overcoat
+    source: record
+
+setting:
+  shelf_length:
+    value: 24 in
+    choice: "Two 24 in shelves fit comfortably across the 84 in chamber width with flue & door clearance."
+  shelf_width:
+    value: 12 in
+    choice: "Standard 24 x 12 x 1 in kiln shelf inside the 48 in chamber length."
+  shelf_thickness:
+    value: 1 in
+    choice: "Standard 1 in thick mullite/silicon-carbide kiln shelf."
+  tiers:
+    value: 2
+    choice: "Two-tier stacked ware setting across four climbing chambers."
+  post_size:
+    value: 2.5 in
+    choice: "Standard 2.5 in square fireclay kiln furniture posts."
+  layer_clear:
+    value: 12 in
+    choice: "Representative shelf vertical spacing under 68 in arch crown."
+  end_clear:
+    value: 6 in
+    choice: "Clearance from inlet/transfer flues front and back."
+  side_clear:
+    value: 8 in
+    choice: "Clearance inside 84 in width keeping doorway and side-wall draft open."
+
+frame:
+  angle:
+    value: L3x3x1/4
+    choice: "p.97 highlights 'Notice [the] bracing on the dogi and front chamber to support the outward thrust of [the] weight of the arch' (Fig. 4-45 shows heavy external timber/steel posts & top cross-ties)."
+  buckstays_per_side:
+    value: 4
+    choice: "Four portal buckstay pairs bracing walls fb-1, 1-2, 2-3, and rear chimney corners."
+  material_label:
+    value: A36 structural steel
+    choice: "Structural rolled angle buckstays and overhead cross-ties representing permanent kiln bracing."
+
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+
+fire:
+  moisture:
+    value: 0.12
+    choice: "Air-dried split red pine firewood at 12% wet-basis moisture (region-kyoto, kiln-fuels.md)."
+  heating_value:
+    value: 18.5 MJ/kg
+    choice: "Net oven-dry wood heating value (kiln-fuels.md Table 1 middle)."
+  air_ratio:
+    value: 1.2
+    choice: "Clear early fire excess air ratio (10-20% excess air)."
+  reducing_ratio:
+    value: 0.9
+    choice: "Body reduction target air ratio from 900 C."
+  reduce_from:
+    value: 900 degC
+    choice: "Cone 010 reduction start temperature."
+  climb:
+    value: 80 delta_degC/hour
+    choice: "Representative multi-chamber stoneware climb rate."
+
+load:
+  ware:
+    value: 1800 lb
+    choice: "Representative stoneware load scaled to four 7 ft x 4 ft climbing chambers (~17% heavier per chamber than Bidai)."
+  shelves:
+    value: 328 lb
+    choice: "Sixteen 12 x 24 x 1 in mullite shelves across four chambers (~20.5 lb each)."
+  material:
+    value: firebrick-medium-duty-smithfield
+    choice: "VDI fireclay heat-capacity curve stands for stoneware ware and shelves."
+
+site:
+  ambient: {value: 70 degF, choice: "Standard studio ambient baseline."}
+
+rating:
+  cone:
+    value: "10"
+    choice: "Kyoto stoneware climbing kiln target (pp.96-97; design2/kawaii.yaml)."
+  temperature: {value: 2345 degF, choice: "Orton Cone 10 at 60 C/h."}
+
+printed:
+  inside_width: {value: 7 ft, source: p-96-97}
+  chamber_length: {value: 4 ft, source: p-96-97}
+  chamber_crown: {value: 68 in, source: p-96-97}
+  firebox_crown: {value: 5 ft, source: p-96-97}

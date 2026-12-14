@@ -41,14 +41,14 @@ NAMES = {
     climbing.HILL_KIND: "hillside & shaped earth",
     climbing.FLOOR_KIND: "chamber floors",
     climbing.FIREBOX_KIND: "D-plan firebox & retaining wall",
-    climbing.PORT_KIND: "firebox AIR/STOKING lintel",
+    climbing.PORT_KIND: "firebox & doorway lintels",
     climbing.GRATE_KIND: "fireclay grate bars",
     climbing.WALL_KIND: "walls & stepped cross-walls",
     climbing.PIER_KIND: "flame-diffusing piers",
-    climbing.DOOR_KIND: "arched doors (coursed closure)",
+    climbing.DOOR_KIND: "chamber doors (coursed closure)",
     climbing.ARCH_KIND: "tatami brick vaults & door rings",
     climbing.OVERCOAT_KIND: "clay-straw-earth overcoat",
-    climbing.PLUG_KIND: "fireclay side-stoke plugs",
+    climbing.PLUG_KIND: "fireclay stoke plugs",
     climbing.SHELF_KIND: "ware shelves",
     climbing.POST_KIND: "shelf posts",
     climbing.CHIMNEY_KIND: "6-flue rear chimney webs & wall",
@@ -58,9 +58,15 @@ NAMES = {
 
 
 def _longitudinal_plane(g: ClimbingGeometry) -> tuple[bd.Plane, float]:
-    """Longitudinal plane off centerline slicing AIR/STOKING, flues, and vault vapour ports."""
-    x_port = next((x for x in g.vapour_x_centers if x > 0.0), g.vapour_x_centers[-1])
-    x_sec = min(g.air_width / 2 - 0.008, max(0.0, x_port - g.vapour_diameter * 0.35))
+    """Longitudinal plane off centerline slicing AIR/STOKING, flues, and vault ports."""
+    if g.vapour_x_centers:
+        x_port = next((x for x in g.vapour_x_centers if x > 0.0), g.vapour_x_centers[-1])
+        x_target = x_port - g.vapour_diameter * 0.35
+    else:
+        mid_flues = g.flue_centers[1]
+        x_flue = next((x for x in mid_flues if x > 0.0), mid_flues[-1])
+        x_target = x_flue - g.flue_widths[1] * 0.25
+    x_sec = min(g.air_width / 2 - 0.008, max(0.0, x_target))
     plane = bd.Plane(origin=(x_sec * MM, 0.0, 0.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
     return plane, x_sec
 
@@ -117,8 +123,8 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     )
     ax.annotate(
         "ENCLOSED\nDOGI DOME",
-        (inches(g.fb_length * 0.45), inches(g.fb_crown + g.fb_arch + g.overcoat)),
-        (inches(g.fb_length * 0.45) + 4.0, inches(g.fb_crown) + 26.0),
+        (inches(g.fb_length * 0.35), inches(g.fb_crown + g.fb_arch + g.overcoat)),
+        (inches(g.fb_length * 0.35), inches(g.fb_crown) + 27.0),
         fontsize=6,
         color=INK,
         ha="center",
@@ -126,6 +132,29 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     )
     r_spy = inches(g.spy_diameter) / 2
     idx_mid = 1 if g.n_chambers >= 2 else 0
+    if g.fb_side_stoke is not None:
+        fsw, fsh, fsz, fsy = g.fb_side_stoke
+        ax.add_patch(
+            Rectangle(
+                (inches(fsy - fsw / 2), inches(fsz)),
+                inches(fsw),
+                inches(fsh),
+                fill=False,
+                edgecolor=PORT,
+                ls="--",
+                lw=1.0,
+                zorder=4,
+            )
+        )
+        ax.annotate(
+            "DOGI SIDE\nSTOKE",
+            (inches(fsy), inches(fsz + fsh)),
+            (inches(fsy) + 1.0, inches(g.fb_crown) + 15.0),
+            fontsize=5.5,
+            color=PORT,
+            ha="center",
+            arrowprops={"arrowstyle": "-", "color": PORT, "lw": 0.6},
+        )
     for i, arch in enumerate(g.chamber_arches):
         y0 = g.chamber_y0[i]
         fl_z = inches(g.floors[i])
@@ -162,7 +191,7 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
                 ha="center",
                 arrowprops={"arrowstyle": "-", "color": SPY, "lw": 0.7},
             )
-        else:
+        elif g.vapour_per_chamber > 0:
             u_port = g.lengths[i] * g.vapour_shares[i]
             z_port = arch.inside(u_port) + g.arch_thickness + g.overcoat
             ax.annotate(
@@ -214,16 +243,25 @@ def section_across(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     vdim(ax, fl_z, cr_z, tot_w + 10.0, f"{short(g.crowns[idx])} crown", ref=tot_w)
 
     # Dashed circles for the radial roof vapour holes behind this plane on back flank
-    for cx in g.vapour_x_centers:
-        ax.add_patch(
-            Circle(
-                (inches(cx), fl_z + inches(g.crowns[idx] * 0.88)),
-                inches(g.vapour_diameter) / 2,
-                fill=False,
-                edgecolor=PORT,
-                ls="--",
-                lw=0.9,
+    if g.vapour_per_chamber > 0:
+        for cx in g.vapour_x_centers:
+            ax.add_patch(
+                Circle(
+                    (inches(cx), fl_z + inches(g.crowns[idx] * 0.88)),
+                    inches(g.vapour_diameter) / 2,
+                    fill=False,
+                    edgecolor=PORT,
+                    ls="--",
+                    lw=0.9,
+                )
             )
+        ax.text(
+            0.0,
+            top_z + 4.0,
+            f"{g.vapour_per_chamber} radial ø{short(g.vapour_diameter)} vapour holes (beyond)",
+            fontsize=6.5,
+            color=PORT,
+            ha="center",
         )
     # Dashed side-wall upper spyhole(s) beyond this doorway plane
     d_spy = inches(g.spy_diameter)
@@ -241,39 +279,53 @@ def section_across(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
                 lw=1.0,
             )
         )
-    ax.text(
-        0.0,
-        top_z + 4.0,
-        f"{g.vapour_per_chamber} radial ø{short(g.vapour_diameter)} vapour holes (beyond)",
-        fontsize=6.5,
-        color=PORT,
-        ha="center",
-    )
     spy_up = short(g.spy_sills[idx])
-    if g.door_side == "both":
-        left_x, left_ha = -tot_w - 8.0, "right"
-        right_x, right_ha = tot_w + 15.0, "left"
-        left_text = f"left arched door &\nupper spy ({spy_up} up)"
-        left_y = fl_z + inches(g.door_height) / 2
-        right_text = f"right arched door &\nupper spy ({spy_up} up)"
-        right_y = fl_z + inches(g.door_height) / 2
-    elif g.door_side == "left":
-        left_x, left_ha = -tot_w - 8.0, "right"
-        right_x, right_ha = tot_w + 15.0, "left"
-        left_text = f"arched door &\nupper spy ({spy_up} up)"
-        left_y = fl_z + inches(g.door_height) / 2
-        right_text = f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug"
-        right_y = fl_z + inches(g.side_stoke_height)
-    else:
-        left_x, left_ha = -tot_w - 8.0, "right"
-        right_x, right_ha = tot_w + 15.0, "left"
-        left_text = f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug"
-        left_y = fl_z + inches(g.side_stoke_height)
-        right_text = f"arched door &\nupper spy ({spy_up} up)"
-        right_y = fl_z + inches(g.door_height) / 2
-
-    ax.text(right_x, right_y, right_text, fontsize=6.5, color=PORT, ha=right_ha, va="center")
-    ax.text(left_x, left_y, left_text, fontsize=6.5, color=PORT, ha=left_ha, va="center")
+    door_desc = "door" if g.door_head == "lintel" else "arched door"
+    door_callout = (
+        f"{door_desc} + stoke plug &\nupper spy ({spy_up} up)"
+        if g.stoke_host == "door"
+        else f"{door_desc} &\nupper spy ({spy_up} up)"
+    )
+    if -1.0 in g.door_signs:
+        ax.text(
+            -tot_w - 8.0,
+            fl_z + inches(g.door_height) / 2,
+            f"left {door_callout}" if g.door_side == "both" else door_callout,
+            fontsize=6.5,
+            color=PORT,
+            ha="right",
+            va="center",
+        )
+    elif g.stoke_host == "wall":
+        ax.text(
+            -tot_w - 8.0,
+            fl_z + inches(g.side_stoke_height),
+            f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug",
+            fontsize=6.5,
+            color=PORT,
+            ha="right",
+            va="center",
+        )
+    if 1.0 in g.door_signs:
+        ax.text(
+            tot_w + 15.0,
+            fl_z + inches(g.door_height) / 2,
+            f"right {door_callout}" if g.door_side == "both" else door_callout,
+            fontsize=6.5,
+            color=PORT,
+            ha="left",
+            va="center",
+        )
+    elif g.stoke_host == "wall":
+        ax.text(
+            tot_w + 15.0,
+            fl_z + inches(g.side_stoke_height),
+            f"aizashiguchi\n({short(g.side_stoke_height)} up) & plug",
+            fontsize=6.5,
+            color=PORT,
+            ha="left",
+            va="center",
+        )
     frame(
         ax,
         f"SECTION C–C: across chamber {idx + 1} through doorway",
@@ -298,11 +350,12 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     r_vap = inches(g.vapour_diameter) / 2
     d_spy = inches(g.spy_diameter)
     for c_i in range(g.n_chambers):
-        y_p = inches(g.chamber_y0[c_i] + g.lengths[c_i] * g.vapour_shares[c_i])
-        for cx in g.vapour_x_centers:
-            ax.add_patch(
-                Circle((inches(cx), y_p), r_vap, fill=False, edgecolor=PORT, ls="--", lw=0.8)
-            )
+        if g.vapour_per_chamber > 0:
+            y_p = inches(g.chamber_y0[c_i] + g.lengths[c_i] * g.vapour_shares[c_i])
+            for cx in g.vapour_x_centers:
+                ax.add_patch(
+                    Circle((inches(cx), y_p), r_vap, fill=False, edgecolor=PORT, ls="--", lw=0.8)
+                )
         y_spy = inches(g.chamber_y0[c_i] + g.lengths[c_i] * g.spy_shares[c_i])
         for sp_sign in g.spy_signs:
             x_s = sp_sign * half if sp_sign > 0 else -tot_w
@@ -320,13 +373,18 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     ax.text(
         0.0,
         -10.0,
-        "FRONT: D-plan firebox, grate, 6 flues & pointed diffuser piers",
+        f"FRONT: D-plan firebox, grate, {g.flue_counts[0]} flues & pointed diffuser piers",
         fontsize=6.5,
         color=INK,
         ha="center",
     )
     spy_mid = short(g.spy_sills[idx])
-    door_label = f"3 arched doors &\nupper spys ({spy_mid} in)"
+    door_noun = "doors" if g.door_head == "lintel" else "arched doors"
+    door_label = (
+        f"{g.n_chambers} {door_noun}, stoke\nplugs & {spy_mid} spys"
+        if g.stoke_host == "door"
+        else f"{g.n_chambers} {door_noun} &\nupper spys ({spy_mid} in)"
+    )
     stoke_label = "side stoke\nholes & plugs"
     y_ch1_door = inches(g.chamber_y0[0] + g.door_offset + g.door_width / 2)
     y_ch2_door = inches(g.chamber_y0[idx] + g.door_offset + g.door_width / 2)
@@ -335,7 +393,7 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         ax.text(
             -tot_w - 22.0,
             y_ch1_door - 6.0,
-            f"left: 3 doors, stoke\nplugs & {spy_mid} spys",
+            f"left: {g.n_chambers} doors, stoke\nplugs & {spy_mid} spys",
             fontsize=6.5,
             color=PORT,
             ha="right",
@@ -344,7 +402,7 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         ax.text(
             tot_w + 9.0,
             y_ch2_door,
-            f"right: 3 doors, stoke\nplugs & {spy_mid} spys",
+            f"right: {g.n_chambers} doors, stoke\nplugs & {spy_mid} spys",
             fontsize=6.5,
             color=PORT,
             ha="left",
@@ -360,15 +418,16 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
             ha="right",
             va="center",
         )
-        ax.text(
-            tot_w + 9.0,
-            y_ch2_stoke,
-            f"right: {stoke_label}",
-            fontsize=6.5,
-            color=PORT,
-            ha="left",
-            va="center",
-        )
+        if g.stoke_host == "wall":
+            ax.text(
+                tot_w + 9.0,
+                y_ch2_stoke,
+                f"right: {stoke_label}",
+                fontsize=6.5,
+                color=PORT,
+                ha="left",
+                va="center",
+            )
     else:
         ax.text(
             tot_w + 9.0,
@@ -379,20 +438,21 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
             ha="left",
             va="center",
         )
-        ax.text(
-            -tot_w - 22.0,
-            inches(g.chamber_y0[0] + g.side_stoke_offset) - 6.0,
-            f"left: {stoke_label}",
-            fontsize=6.5,
-            color=PORT,
-            ha="right",
-            va="center",
-        )
+        if g.stoke_host == "wall":
+            ax.text(
+                -tot_w - 22.0,
+                inches(g.chamber_y0[0] + g.side_stoke_offset) - 6.0,
+                f"left: {stoke_label}",
+                fontsize=6.5,
+                color=PORT,
+                ha="right",
+                va="center",
+            )
     frame(
         ax,
         f"PLAN B–B: horizontal cut at {short(cut_z)} above ash pit",
         (0.0, tot_in / 2),
-        (2 * tot_w + 122.0, tot_in + 46.0),
+        (max(2 * tot_w + 122.0, (tot_in + 46.0) * 0.78), tot_in + 46.0),
     )
 
 
@@ -400,9 +460,10 @@ def _view(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     """Isometric exterior brickwork view from firebox front showing doors, bricks & roof ports."""
     g = solid.geometry
     opened = Solid(g, tuple(fresh(p) for p in solid.parts if p.kind != climbing.OVERCOAT_KIND))
+    scale = max(1.0, g.brick_length_total / 5.9182)
     look = (0.0, g.brick_length_total * 0.48, g.chimney_top_z * 0.45)
-    dx = 6.5 if g.door_side == "right" else -6.5
-    eye = (look[0] + dx, look[1] - 6.8, look[2] + 4.4)
+    dx = (6.5 if g.door_side == "right" else -6.5) * scale
+    eye = (look[0] + dx, look[1] - 6.8 * scale, look[2] + 4.4 * scale)
     side_note = "doors both sides" if g.door_side == "both" else f"front-{g.door_side}"
     outside_view(
         ax,
@@ -429,7 +490,7 @@ def _legend(ax: Axes, kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> Non
             color=PORT,
             ls="--",
             lw=1.0,
-            label="radial vault vapour holes (beyond cut)",
+            label="off-plane stoke / vapour ports (beyond cut)",
         ),
         Line2D([], [], color=SETTING, ls="--", lw=0.9, label="setting outline"),
         Line2D([], [], color=HIDDEN, ls="--", lw=0.9, label="hidden flue / channel"),
@@ -441,15 +502,17 @@ def _legend(ax: Axes, kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> Non
 def _notes(ax: Axes, kiln: ClimbingKiln, solid: Solid[ClimbingGeometry]) -> None:
     g = solid.geometry
     notes_box(ax)
+    door_desc = "lintel doors" if g.door_head == "lintel" else "arched doors"
+    vap_phrase = f", {g.vapour_port_count} vault vapour holes" if g.vapour_port_count > 0 else ""
+    fb_ss_phrase = ", 2 dogi side stoke holes" if g.fb_side_stoke is not None else ""
     facts = (
         f"Brickwork {short(g.brick_length_total)} long × {short(g.width)} inside width across "
         f"{g.n_chambers} stepped chambers ({g.total_chamber_volume / FT3:.1f} cu ft total); "
-        f"{len(solid.parts)} B-rep solids including AIR + STOKING mouths, "
+        f"{len(solid.parts)} B-rep solids including AIR + STOKING mouths{fb_ss_phrase}, "
         f"{2 * g.grate_bars_each_side} grate bars, "
         f"{g.diffuser_piers} pointed flame piers, {sum(g.flue_counts)} flues, "
-        f"{g.door_count} arched doors, {g.spy_port_count} upper side-wall spy holes, "
-        f"{g.stoke_port_count} side stoke plugs, "
-        f"{g.vapour_port_count} vault vapour holes, and "
+        f"{g.door_count} {door_desc}, {g.spy_port_count} upper side-wall spy holes, "
+        f"{g.stoke_port_count} stoke plugs{vap_phrase}, and "
         f"{g.chimney_flues}-flue channel chimney."
     )
     ax.text(0.01, 0.94, textwrap.fill(facts, 175), fontsize=7.5, color=INK, va="top")

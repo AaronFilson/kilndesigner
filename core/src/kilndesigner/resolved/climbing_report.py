@@ -91,18 +91,25 @@ class ClimbingReport:
             if g.cone_peeps_per_door > 0
             else ""
         )
+        door_desc = "lintel doors" if g.door_head == "lintel" else "arched doors"
+        fb_ss_note = ", 2 dogi side stoke holes" if g.fb_side_stoke is not None else ""
+        stoke_desc = "door-bricking stoke holes" if g.stoke_host == "door" else "side stoke holes"
+        vap_note = (
+            f", and {g.vapour_port_count} radial vault vapour ports"
+            if g.vapour_port_count > 0
+            else ""
+        )
         lines = [
             f"# {self.kiln.name}",
             "",
             f"- {g.n_chambers} chambers stepping up from {g.floors[0] / IN:.0f} in to "
             f"{g.floors[-1] / IN:.0f} in; total volume {g.total_chamber_volume / FT3:.1f} cu ft.",
             f"- Openings built in solid: AIR {g.air_width / IN:g} × {g.air_height / IN:g} in, "
-            f"STOKING {g.stoke_width / IN:g} × {g.stoke_height / IN:g} in, "
-            f"{2 * g.grate_bars_each_side} grate bars, {g.door_count} arched doors ({g.door_side})"
+            f"STOKING {g.stoke_width / IN:g} × {g.stoke_height / IN:g} in{fb_ss_note}, "
+            f"{2 * g.grate_bars_each_side} grate bars, {g.door_count} {door_desc} ({g.door_side})"
             f"{peep_note}, {g.spy_port_count} upper side-wall spy holes "
             f"({g.spy_sills[mid_idx] / IN:g} in sill in ch {mid_idx + 1}), "
-            f"{g.stoke_port_count} side stoke holes + plugs, and "
-            f"{g.vapour_port_count} radial vault vapour ports.",
+            f"{g.stoke_port_count} {stoke_desc} + plugs{vap_note}.",
             "",
             "## Checked against printed book figures",
             "",
@@ -200,6 +207,36 @@ def report(kiln: ClimbingKiln, solid: object) -> ClimbingReport:
                 g.chimney_top_z / IN,
                 "in",
                 "Chimney base + back wall + horizontal rear exhaust slot.",
+            )
+        )
+    if pr.chamber_length is not None:
+        checks.append(
+            size_check(
+                "Chamber inside length",
+                pr.chamber_length.metres() / IN,
+                g.lengths[0] / IN,
+                "in",
+                "Each ware chamber's front-to-back inside length.",
+            )
+        )
+    if pr.chamber_crown is not None:
+        checks.append(
+            size_check(
+                "Chamber inside crown",
+                pr.chamber_crown.metres() / IN,
+                g.crowns[0] / IN,
+                "in",
+                "Inside vault crown height above chamber floor.",
+            )
+        )
+    if pr.firebox_crown is not None:
+        checks.append(
+            size_check(
+                "Dogi crown height",
+                pr.firebox_crown.metres() / IN,
+                g.fb_crown / IN,
+                "in",
+                "Firebox (dogi) inside crown above ash-pit foundation.",
             )
         )
 

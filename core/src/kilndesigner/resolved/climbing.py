@@ -30,6 +30,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Literal
 
 import build123d as bd
@@ -109,6 +110,10 @@ class ClimbingFirebox(Strict):
     grate_bars_each_side: Value  # count each side of open center strip
     grate_strip: Value  # center unbarred width
     material: Value
+    side_stoke_width: Value | None = None
+    side_stoke_height: Value | None = None
+    side_stoke_z: Value | None = None
+    side_stoke_y: Value | None = None
 
 
 class ClimbingChambers(Strict):
@@ -125,6 +130,7 @@ class ClimbingChambers(Strict):
     wall_side: Value
     floor_thickness: Value
     material: Value
+    side_drops: list[Value] | None = None  # transverse drop from centerline crown to side walls
 
 
 class ClimbingPartitions(Strict):
@@ -141,33 +147,35 @@ class ClimbingPartitions(Strict):
 
 
 class ClimbingDoors(Strict):
-    """Round-headed side doorways closed with removable bricking."""
+    """Side doorways (arched or flat slab lintel) closed with removable bricking."""
 
-    side: Value  # 'left' (-x) or 'right' (+x) looking from firebox toward chimney
+    side: Value  # 'left' (-x), 'right' (+x), or 'both' looking from firebox toward chimney
     width: Value
-    height: Value  # from chamber floor to semicircular arch crown
+    height: Value  # from chamber floor to crown (arch) or lintel soffit (lintel)
     offset_from_front: Value  # jamb behind front partition inner face
     brick_thickness: Value  # closure bricking thickness
-    arch_thickness: Value  # semicircular brick ring around door head
+    arch_thickness: Value  # semicircular brick ring or flat lintel slab thickness
     material: Value
+    head: Value | None = None  # 'arch' (default) or 'lintel'
 
 
 class ClimbingPorts(Strict):
-    """Radial vault vapour holes, upper side-wall spyholes, side stoke holes, and optional peeps."""
+    """Radial vault vapour holes, upper side-wall spyholes, side/door stoke holes, and peeps."""
 
-    vapour_per_chamber: Value  # radial ports across vault back flank
+    vapour_per_chamber: Value  # radial ports across vault back flank (0 if none)
     vapour_diameter: Value
     vapour_shares: list[Value]  # position along each chamber (0..1)
     spy_diameter: Value  # upper side-wall spyholes under vault intrados (Fig. 4-36 / Fig. 4-41)
     spy_sills: list[Value]  # bottom edge height above each chamber floor (56 in in ch 2)
     spy_shares: list[Value]  # longitudinal share along each chamber (0..1)
-    stoke_diameter: Value  # aizashiguchi side stoke hole
+    stoke_diameter: Value  # aizashiguchi side stoke hole or door-bricking stoke hole
     stoke_height: Value  # center above chamber floor
     stoke_offset: Value  # along chamber from front partition
     cone_peeps_per_door: Value  # optional cone spy holes in each closed doorway
     cone_peep_diameter: Value
     cone_peep_heights: list[Value]  # heights above chamber floor
     material: Value
+    stoke_host: Value | None = None  # 'wall' (default) or 'door'
 
 
 class ClimbingChimney(Strict):
@@ -234,6 +242,9 @@ class ClimbingPrinted(Strict):
     inside_width: Value | None = None
     chimney_base: Value | None = None
     chimney_top: Value | None = None
+    chamber_length: Value | None = None
+    chamber_crown: Value | None = None
+    firebox_crown: Value | None = None
 
 
 class ClimbingKiln(Resolved):
@@ -285,6 +296,7 @@ class ClimbingGeometry:
     grate_depth: float
     grate_bars_each_side: int
     grate_strip: float
+    fb_side_stoke: tuple[float, float, float, float] | None
     # Chambers
     n_chambers: int
     width: float
@@ -292,6 +304,7 @@ class ClimbingGeometry:
     floors: tuple[float, ...]
     springings: tuple[float, ...]
     crowns: tuple[float, ...]
+    side_drops: tuple[float, ...]
     peak_shares: tuple[float, ...]
     arch_thickness: float
     wall_side: float
@@ -306,6 +319,7 @@ class ClimbingGeometry:
     diffuser_projection: float
     # Doors & ports
     door_side: Literal["left", "right", "both"]
+    door_head: Literal["arch", "lintel"]
     door_width: float
     door_height: float
     door_offset: float
@@ -317,6 +331,7 @@ class ClimbingGeometry:
     spy_diameter: float
     spy_sills: tuple[float, ...]
     spy_shares: tuple[float, ...]
+    stoke_host: Literal["wall", "door"]
     side_stoke_diameter: float
     side_stoke_height: float
     side_stoke_offset: float
@@ -368,8 +383,13 @@ class ClimbingGeometry:
         floors = tuple(v.metres() for v in ch.floors)
         springings = tuple(v.metres() for v in ch.springings)
         crowns = tuple(v.metres() for v in ch.crowns)
+        side_drops = (
+            tuple(v.metres() for v in ch.side_drops) if ch.side_drops is not None else (0.0,) * n
+        )
         peak_shares = tuple(v.number() for v in ch.peak_shares)
-        if not all(len(seq) == n for seq in (lengths, floors, springings, crowns, peak_shares)):
+        if not all(
+            len(seq) == n for seq in (lengths, floors, springings, crowns, side_drops, peak_shares)
+        ):
             raise ValueError("every per-chamber list must match chambers.count")
 
         p = kiln.partitions
@@ -380,12 +400,14 @@ class ClimbingGeometry:
             raise ValueError("partition thicknesses (n-1) or flue lists (n+1) do not match count")
 
         pt = kiln.ports
+        vap_cnt = pt.vapour_per_chamber.count()
         vapour_shares = tuple(v.number() for v in pt.vapour_shares)
         spy_sills = tuple(v.metres() for v in pt.spy_sills)
         spy_shares = tuple(v.number() for v in pt.spy_shares)
         cone_heights = tuple(v.metres() for v in pt.cone_peep_heights)
-        if len(vapour_shares) != n:
-            raise ValueError("ports.vapour_shares must match chambers.count")
+        expected_vap = 0 if vap_cnt == 0 else n
+        if len(vapour_shares) != expected_vap:
+            raise ValueError("ports.vapour_shares must match chambers.count (or [] if 0)")
         if len(spy_sills) != n or len(spy_shares) != n:
             raise ValueError("ports.spy_sills and ports.spy_shares must match chambers.count")
         if len(cone_heights) != pt.cone_peeps_per_door.count():
@@ -406,6 +428,25 @@ class ClimbingGeometry:
             raise ValueError("firebox front openings rise past springing")
         if fb.crown.metres() <= fb.springing.metres():
             raise ValueError("firebox crown must exceed springing")
+        fb_ss_vals = (fb.side_stoke_width, fb.side_stoke_height, fb.side_stoke_z, fb.side_stoke_y)
+        if any(v is not None for v in fb_ss_vals) and not all(v is not None for v in fb_ss_vals):
+            raise ValueError("firebox side_stoke fields must all be set or all omitted")
+        fb_side_stoke: tuple[float, float, float, float] | None = None
+        if all(v is not None for v in fb_ss_vals):
+            fsw = fb_ss_vals[0].metres()  # type: ignore[union-attr]
+            fsh = fb_ss_vals[1].metres()  # type: ignore[union-attr]
+            fsz = fb_ss_vals[2].metres()  # type: ignore[union-attr]
+            fsy = fb_ss_vals[3].metres()  # type: ignore[union-attr]
+            if (
+                fsw <= 0
+                or fsh <= 0
+                or fsz < 0.02
+                or fsz + fsh > fb.springing.metres() - 0.02
+                or fsy - fsw / 2 < fb_front + 0.02
+                or fsy + fsw / 2 > fb_len - 0.02
+            ):
+                raise ValueError("firebox side stoke hole outside upright dogi wall")
+            fb_side_stoke = (fsw, fsh, fsz, fsy)
 
         side_raw = kiln.doors.side.text().strip().lower()
         if side_raw not in ("left", "right", "both"):
@@ -413,13 +454,22 @@ class ClimbingGeometry:
         door_side: Literal["left", "right", "both"] = (
             "both" if side_raw == "both" else ("left" if side_raw == "left" else "right")
         )
+        head_raw = kiln.doors.head.text().strip().lower() if kiln.doors.head is not None else "arch"
+        if head_raw not in ("arch", "lintel"):
+            raise ValueError("doors.head must be 'arch' or 'lintel'")
+        door_head: Literal["arch", "lintel"] = "lintel" if head_raw == "lintel" else "arch"
+
+        host_raw = pt.stoke_host.text().strip().lower() if pt.stoke_host is not None else "wall"
+        if host_raw not in ("wall", "door"):
+            raise ValueError("ports.stoke_host must be 'wall' or 'door'")
+        stoke_host: Literal["wall", "door"] = "door" if host_raw == "door" else "wall"
 
         door_w = kiln.doors.width.metres()
         door_h = kiln.doors.height.metres()
         door_off = kiln.doors.offset_from_front.metres()
         door_arch = kiln.doors.arch_thickness.metres()
-        if door_w <= 0 or door_h < door_w / 2:
-            raise ValueError("door width must be positive and height at least radius")
+        if door_w <= 0 or (door_head == "arch" and door_h < door_w / 2) or door_h <= 0:
+            raise ValueError("door width/height invalid for head shape")
 
         st_r = pt.stoke_diameter.metres() / 2
         st_off = pt.stoke_offset.metres()
@@ -434,6 +484,8 @@ class ClimbingGeometry:
         for i in range(n):
             if crowns[i] <= springings[i]:
                 raise ValueError(f"chamber {i + 1} crown must exceed its springing")
+            if side_drops[i] < 0 or side_drops[i] >= (crowns[i] - springings[i]) - 0.05:
+                raise ValueError(f"chamber {i + 1} side_drop leaves insufficient side arch rise")
             if not 0.25 <= peak_shares[i] <= 0.75:
                 raise ValueError(f"chamber {i + 1} peak_share {peak_shares[i]} out of [0.25, 0.75]")
             if i > 0 and floors[i] < floors[i - 1]:
@@ -446,40 +498,64 @@ class ClimbingGeometry:
                 )
             if door_off < 0 or door_off + door_w > lengths[i]:
                 raise ValueError(f"door extends past chamber {i + 1} length")
-            arch_i = AsymmetricArch(
+            side_arch_i = AsymmetricArch(
                 lengths[i],
                 floors[i] + springings[i],
-                crowns[i] - springings[i],
+                (crowns[i] - springings[i]) - side_drops[i],
                 lengths[i] * peak_shares[i],
             )
             u_seg_lo = -(p.front_thickness.metres() if i == 0 else p_thick[i - 1] / 2)
             u_seg_hi = lengths[i] + (wall_btw if i == n - 1 else p_thick[i] / 2)
-            r_out_door = door_w / 2 + door_arch
-            u_mid = door_off + door_w / 2
-            z_cen = floors[i] + door_h - door_w / 2
-            for k in range(17):
-                ang = math.pi * k / 16
-                u_pt = u_mid - r_out_door * math.cos(ang)
-                z_pt = z_cen + r_out_door * math.sin(ang)
-                z_cap = (
-                    arch_i.inside(u_pt)
-                    if 0.0 <= u_pt <= lengths[i]
-                    else floors[i] + springings[i] + ch.arch_thickness.metres()
-                )
-                if u_pt < u_seg_lo + 0.01 or u_pt > u_seg_hi - 0.01 or z_pt > z_cap - 0.01:
-                    raise ValueError(f"door arch ring exceeds chamber {i + 1} envelope")
-            if (
-                st_off < st_r + 0.02
-                or st_off > lengths[i] - st_r - 0.02
+            bearing = min(kiln.brick.length.metres() * 0.4, max(0.05, door_off - u_seg_lo - 0.02))
+            if door_head == "arch":
+                r_out_door = door_w / 2 + door_arch
+                u_mid = door_off + door_w / 2
+                z_cen = floors[i] + door_h - door_w / 2
+                for k in range(17):
+                    ang = math.pi * k / 16
+                    u_pt = u_mid - r_out_door * math.cos(ang)
+                    z_pt = z_cen + r_out_door * math.sin(ang)
+                    z_cap = (
+                        side_arch_i.inside(u_pt)
+                        if 0.0 <= u_pt <= lengths[i]
+                        else floors[i] + springings[i] + ch.arch_thickness.metres()
+                    )
+                    if u_pt < u_seg_lo + 0.01 or u_pt > u_seg_hi - 0.01 or z_pt > z_cap - 0.01:
+                        raise ValueError(f"door arch ring exceeds chamber {i + 1} envelope")
+            else:
+                z_cap_head = floors[i] + door_h + door_arch
+                for u_pt in (door_off - bearing, door_off + door_w + bearing):
+                    z_cap = (
+                        side_arch_i.inside(u_pt)
+                        if 0.0 <= u_pt <= lengths[i]
+                        else floors[i] + springings[i] + ch.arch_thickness.metres()
+                    )
+                    if (
+                        u_pt < u_seg_lo + 0.01
+                        or u_pt > u_seg_hi - 0.01
+                        or z_cap_head > z_cap - 0.01
+                    ):
+                        raise ValueError(f"door lintel exceeds chamber {i + 1} envelope")
+            if stoke_host == "wall":
+                if (
+                    st_off < st_r + 0.02
+                    or st_off > lengths[i] - st_r - 0.02
+                    or st_h < st_r + 0.02
+                    or st_h > (side_arch_i.inside(st_off) - floors[i]) - st_r - 0.02
+                ):
+                    raise ValueError(f"side stoke port outside chamber {i + 1} side wall")
+                if door_side == "both" and not (
+                    st_off - st_r >= door_off + door_w + 0.02 or st_off + st_r <= door_off - 0.02
+                ):
+                    raise ValueError("side stoke port overlaps doorway when doors.side is 'both'")
+            elif (
+                st_r <= 0
+                or 2 * st_r > door_w - 0.04
                 or st_h < st_r + 0.02
-                or st_h > (arch_i.inside(st_off) - floors[i]) - st_r - 0.02
+                or st_h > door_h - st_r - 0.04
             ):
-                raise ValueError(f"side stoke port outside chamber {i + 1} side wall")
-            if door_side == "both" and not (
-                st_off - st_r >= door_off + door_w + 0.02 or st_off + st_r <= door_off - 0.02
-            ):
-                raise ValueError("side stoke port overlaps doorway when doors.side is 'both'")
-            if not 0.55 <= vapour_shares[i] <= 0.9:
+                raise ValueError("door stoke port outside door bricking")
+            if vap_cnt > 0 and not 0.55 <= vapour_shares[i] <= 0.9:
                 raise ValueError(
                     f"chamber {i + 1} vapour_share {vapour_shares[i]} must sit on back flank"
                 )
@@ -493,19 +569,33 @@ class ClimbingGeometry:
                     u_pt < 0.01
                     or u_pt > lengths[i] - 0.01
                     or z_pt < floors[i] + 0.01
-                    or z_pt > arch_i.inside(u_pt) - 0.01
+                    or z_pt > side_arch_i.inside(u_pt) - 0.01
                 ):
                     raise ValueError(f"side-wall spyhole outside chamber {i + 1} upper side wall")
-            if z_spy_c >= z_cen:
-                clear_door = math.hypot(u_spy - u_mid, z_spy_c - z_cen) >= r_out_door + spy_r + 0.01
+            if door_head == "arch":
+                r_out_door = door_w / 2 + door_arch
+                u_mid = door_off + door_w / 2
+                z_cen = floors[i] + door_h - door_w / 2
+                if z_spy_c >= z_cen:
+                    clear_door = (
+                        math.hypot(u_spy - u_mid, z_spy_c - z_cen) >= r_out_door + spy_r + 0.01
+                    )
+                else:
+                    clear_door = (
+                        u_spy - spy_r >= door_off + door_w + 0.01
+                        or u_spy + spy_r <= door_off - 0.01
+                    )
             else:
                 clear_door = (
-                    u_spy - spy_r >= door_off + door_w + 0.01 or u_spy + spy_r <= door_off - 0.01
+                    u_spy - spy_r >= door_off + door_w + bearing + 0.01
+                    or u_spy + spy_r <= door_off - bearing - 0.01
+                    or floors[i] + spy_sills[i] >= floors[i] + door_h + door_arch + 0.01
                 )
             if not clear_door:
                 raise ValueError(f"side-wall spyhole overlaps chamber {i + 1} doorway")
             if (
-                door_side == "both"
+                stoke_host == "wall"
+                and door_side == "both"
                 and math.hypot(u_spy - st_off, (spy_sills[i] + spy_r) - st_h) < st_r + spy_r + 0.02
             ):
                 raise ValueError(f"side-wall spyhole overlaps chamber {i + 1} stoke port")
@@ -582,12 +672,14 @@ class ClimbingGeometry:
             grate_depth=fb.grate_depth.metres(),
             grate_bars_each_side=fb.grate_bars_each_side.count(),
             grate_strip=fb.grate_strip.metres(),
+            fb_side_stoke=fb_side_stoke,
             n_chambers=n,
             width=width,
             lengths=lengths,
             floors=floors,
             springings=springings,
             crowns=crowns,
+            side_drops=side_drops,
             peak_shares=peak_shares,
             arch_thickness=ch.arch_thickness.metres(),
             wall_side=side,
@@ -600,17 +692,19 @@ class ClimbingGeometry:
             diffuser_piers=p.diffuser_piers.count(),
             diffuser_projection=p.diffuser_projection.metres(),
             door_side=door_side,
+            door_head=door_head,
             door_width=door_w,
             door_height=door_h,
             door_offset=door_off,
             door_brick=kiln.doors.brick_thickness.metres(),
             door_arch=door_arch,
-            vapour_per_chamber=pt.vapour_per_chamber.count(),
+            vapour_per_chamber=vap_cnt,
             vapour_diameter=pt.vapour_diameter.metres(),
             vapour_shares=vapour_shares,
             spy_diameter=pt.spy_diameter.metres(),
             spy_sills=spy_sills,
             spy_shares=spy_shares,
+            stoke_host=stoke_host,
             side_stoke_diameter=pt.stoke_diameter.metres(),
             side_stoke_height=pt.stoke_height.metres(),
             side_stoke_offset=pt.stoke_offset.metres(),
@@ -651,25 +745,34 @@ class ClimbingGeometry:
             overall_width=outer_w + 2 * ov,
         )
 
-    @property
-    def chamber_arches(self) -> tuple[AsymmetricArch, ...]:
-        """Offset-crown tatami inside curve for each chamber (local u along length)."""
-        return tuple(
-            AsymmetricArch(
-                self.lengths[i],
-                self.floors[i] + self.springings[i],
-                self.crowns[i] - self.springings[i],
-                self.lengths[i] * self.peak_shares[i],
-            )
-            for i in range(self.n_chambers)
+    def chamber_arch_at(self, i: int, x: float = 0.0) -> AsymmetricArch:
+        """Asymmetric vault intrados at transverse coordinate ``x`` (drop toward side walls)."""
+        drop = _piecewise_drop(x, self.width / 2, self.side_drops[i])
+        return AsymmetricArch(
+            self.lengths[i],
+            self.floors[i] + self.springings[i],
+            (self.crowns[i] - self.springings[i]) - drop,
+            self.lengths[i] * self.peak_shares[i],
         )
 
     @property
+    def chamber_arches(self) -> tuple[AsymmetricArch, ...]:
+        """Centerline offset-crown tatami inside curve for each chamber (local u along length)."""
+        return tuple(self.chamber_arch_at(i, 0.0) for i in range(self.n_chambers))
+
+    @property
     def chamber_volumes(self) -> tuple[float, ...]:
-        """Empty volume of each chamber (m³)."""
+        """Empty volume of each chamber (m³), exact integral over transverse side_drop."""
         return tuple(
-            self.width * (self.lengths[i] * self.springings[i] + arch.segment_area)
-            for i, arch in enumerate(self.chamber_arches)
+            self.width
+            * (
+                self.lengths[i] * self.springings[i]
+                + math.pi
+                * self.lengths[i]
+                * ((self.crowns[i] - self.springings[i]) - self.side_drops[i] / 3.0)
+                / 4.0
+            )
+            for i in range(self.n_chambers)
         )
 
     @property
@@ -729,9 +832,9 @@ class ClimbingGeometry:
 
     @property
     def stoke_signs(self) -> tuple[float, ...]:
-        """Wall normal signs (-1 left, +1 right) carrying aizashiguchi side stoke holes."""
-        if self.door_side == "both":
-            return (-1.0, 1.0)
+        """Wall normal signs (-1 left, +1 right) carrying chamber or door stoke holes."""
+        if self.stoke_host == "door" or self.door_side == "both":
+            return self.door_signs
         return (1.0,) if self.door_side == "left" else (-1.0,)
 
     @property
@@ -758,6 +861,8 @@ class ClimbingGeometry:
     @property
     def vapour_x_centers(self) -> tuple[float, ...]:
         """Transverse interior x positions of the row of vault vapour ports across chamber."""
+        if self.vapour_per_chamber <= 0:
+            return ()
         half = self.width / 2
         step = self.width / (self.vapour_per_chamber + 1)
         return tuple(-half + (i + 1) * step for i in range(self.vapour_per_chamber))
@@ -834,6 +939,71 @@ def _dplan_prism(r: float, cy: float, y_back: float, z0: float, height: float) -
     if y_back < y_top - 1e-6:
         return common(ext, box((-r - 0.1, -0.5, z0 - 0.1), (r + 0.1, y_back, z0 + height + 0.1)))
     return ext
+
+
+def _piecewise_drop(x: float, half: float, side_drop: float, half_panels: int = 4) -> float:
+    """Piecewise-linear parabolic side drop across ``half_panels`` half-span knots."""
+    if half <= 1e-9 or side_drop <= 0.0:
+        return 0.0
+    ax = min(half, abs(x))
+    u = ax / half * half_panels
+    idx = min(half_panels - 1, int(u))
+    t = u - idx
+    d0 = side_drop * ((idx / half_panels) ** 2)
+    d1 = side_drop * (((idx + 1) / half_panels) ** 2)
+    return d0 + t * (d1 - d0)
+
+
+def _side_domed_ring_pts(
+    c_arch: AsymmetricArch,
+    y0: float,
+    half: float,
+    side_drop: float,
+    x: float,
+    theta0: float,
+    theta1: float,
+    off0: float,
+    off1: float,
+    steps: int,
+) -> list[tuple[float, float]]:
+    """Closed (y, z) arch slice points at transverse coordinate ``x`` with parabolic side drop."""
+    drop = _piecewise_drop(x, half, side_drop)
+    thetas = [theta0 + (theta1 - theta0) * k / steps for k in range(steps + 1)]
+    inner: list[tuple[float, float]] = []
+    outer: list[tuple[float, float]] = []
+    for theta in thetas:
+        u0, zc0, (nu_c, nz_c) = c_arch.point_and_normal(theta, 0.0)
+        sin_f = (zc0 - c_arch.springing) / c_arch.rise if c_arch.rise > 1e-6 else 0.0
+        z_in = c_arch.springing + (c_arch.rise - drop) * sin_f
+        inner.append((y0 + u0 + off0 * nu_c, z_in + off0 * nz_c))
+        outer.append((y0 + u0 + off1 * nu_c, z_in + off1 * nz_c))
+    return inner + list(reversed(outer))
+
+
+def _side_domed_ring_loft(
+    c_arch: AsymmetricArch,
+    y0: float,
+    half: float,
+    side_drop: float,
+    xs: Sequence[float],
+    theta0: float,
+    theta1: float,
+    off0: float,
+    off1: float,
+    steps: int,
+) -> bd.Part:
+    """Loft a side-domed tatami vault ring slice smoothly across ``xs``."""
+    faces: list[bd.Face] = []
+    for x in xs:
+        pts = _side_domed_ring_pts(
+            c_arch, y0, half, side_drop, x, theta0, theta1, off0, off1, steps
+        )
+        face_2d = bd.make_face(bd.Polyline(*[(y * MM, z * MM) for y, z in pts], close=True))
+        plane = bd.Plane(origin=(x * MM, 0.0, 0.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+        faces.extend((plane * face_2d).faces())
+    lofted = bd.loft(faces, ruled=True)
+    assert isinstance(lofted, bd.Part)
+    return lofted
 
 
 def _dplan_dome_shell(
@@ -995,13 +1165,14 @@ def _hillside(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
                         box((x0, y_mid, 0.0), (x1, y_p1, next_fl - ft)),
                     )
                 )
-    # Wall-3-c footing + chimney rear plinth (firebox D-plan curves clear side shoulders)
+    # Rear exit partition footing + chimney rear plinth (firebox D-plan curves clear shoulders)
     ch_base = g.chimney_base_z
-    ch3_fl_bot = g.floors[-1] - g.floor_thickness
+    ch_last_fl_bot = g.floors[-1] - g.floor_thickness
+    last_w = f"wall-{g.n_chambers}-c"
     parts.extend(
         [
             KilnPart(
-                "wall-3-c center footing",
+                f"{last_w} center footing",
                 HILL_KIND,
                 HILL_MAT,
                 box(
@@ -1010,21 +1181,21 @@ def _hillside(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
                 ),
             ),
             KilnPart(
-                "wall-3-c side footing L",
+                f"{last_w} side footing L",
                 HILL_KIND,
                 HILL_MAT,
                 box(
                     (-half_out, g.partition_y0[-1], 0.0),
-                    (-g.width / 2, g.partition_y1[-1], ch3_fl_bot),
+                    (-g.width / 2, g.partition_y1[-1], ch_last_fl_bot),
                 ),
             ),
             KilnPart(
-                "wall-3-c side footing R",
+                f"{last_w} side footing R",
                 HILL_KIND,
                 HILL_MAT,
                 box(
                     (g.width / 2, g.partition_y0[-1], 0.0),
-                    (half_out, g.partition_y1[-1], ch3_fl_bot),
+                    (half_out, g.partition_y1[-1], ch_last_fl_bot),
                 ),
             ),
             KilnPart(
@@ -1040,14 +1211,18 @@ def _hillside(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
                 HILL_KIND,
                 HILL_MAT,
                 box(
-                    (-half_out, g.chimney_y0, 0.0), (-g.width / 2, g.brick_length_total, ch3_fl_bot)
+                    (-half_out, g.chimney_y0, 0.0),
+                    (-g.width / 2, g.brick_length_total, ch_last_fl_bot),
                 ),
             ),
             KilnPart(
                 "chimney side footing R",
                 HILL_KIND,
                 HILL_MAT,
-                box((g.width / 2, g.chimney_y0, 0.0), (half_out, g.brick_length_total, ch3_fl_bot)),
+                box(
+                    (g.width / 2, g.chimney_y0, 0.0),
+                    (half_out, g.brick_length_total, ch_last_fl_bot),
+                ),
             ),
         ]
     )
@@ -1299,9 +1474,18 @@ def firebox_parts(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
 
     # Distinct 5" lintel block nested cleanly into lintel slot over jamb shoulders
     lintel_keep = common(fb_wall_raw, lintel_box)
+    fb_cutters = [air_cut, lintel_box, stoke_cut]
+    ov_cutters = [air_cut, stoke_cut]
+    if g.fb_side_stoke is not None:
+        fsw, fsh, fsz, fsy = g.fb_side_stoke
+        side_stoke_cut = box(
+            (-r_ov - 0.1, fsy - fsw / 2, fsz), (r_ov + 0.1, fsy + fsw / 2, fsz + fsh)
+        )
+        fb_cutters.append(side_stoke_cut)
+        ov_cutters.append(side_stoke_cut)
 
     fb_bricks = _firebox_wall_bricks(g, r_in, r_out, cy, mat)
-    parts.extend(_cut_many(fb_bricks, [air_cut, lintel_box, stoke_cut]))
+    parts.extend(_cut_many(fb_bricks, fb_cutters))
     parts.append(KilnPart("firebox air/stoke lintel", PORT_KIND, mat, lintel_keep))
 
     # Retaining wall at pit_back trimmed to inner D-plan firebox void
@@ -1366,9 +1550,9 @@ def firebox_parts(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
                 )
             )
 
-    # Vertical upright firebox overcoat apron (pierced cleanly by AIR & arched STOKING)
+    # Upright firebox overcoat apron (pierced cleanly by AIR, STOKING, & optional side stoke)
     apron = KilnPart("firebox upright overcoat", OVERCOAT_KIND, HILL_MAT, apron_raw)
-    parts.extend(_cut_many([apron], [air_cut, stoke_cut]))
+    parts.extend(_cut_many([apron], ov_cutters))
 
     # Enclosed D-plan tatami brick dome (revolved staggered courses) + overcoat (pp.95, 200)
     rise = g.fb_crown - g.fb_springing
@@ -1419,9 +1603,10 @@ def _partitions(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
         wall_specs.append(
             (f"wall-{i + 1}-{i + 2}", g.partition_y0[i + 1], g.partition_y1[i + 1], z0, z1, i + 1)
         )
+    last_w = f"wall-{g.n_chambers}-c"
     wall_specs.append(
         (
-            "wall-3-c",
+            last_w,
             g.partition_y0[-1],
             g.partition_y1[-1],
             g.chimney_base_z,
@@ -1430,10 +1615,10 @@ def _partitions(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
         )
     )
 
-    # Solid back-block in courses below wall-3-c exit flues
+    # Solid back-block in courses below exit flues
     bb_courses = round((g.chimney_base_z - g.floors[-1]) / g.brick_thickness)
     back_block_bricks = laid.wall_courses(
-        "wall-3-c back-block",
+        f"{last_w} back-block",
         bb_courses,
         mat,
         "x",
@@ -1445,16 +1630,36 @@ def _partitions(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
     )
     parts.extend(_laid_as(back_block_bricks, WALL_KIND))
 
-    # Cutter representing Chamber 3 vault & overcoat so wall-3-c rises cleanly above it
+    # Cutter representing last chamber vault & overcoat so wall-N-c rises cleanly above it
     last_arch = g.chamber_arches[-1]
     last_y0 = g.chamber_y0[-1]
-    clip_pts = [
-        (last_y0 + u, z)
-        for u, z in last_arch.ring_points(
-            0.0, math.pi, -0.05, g.arch_thickness + g.overcoat, steps=56
+    last_drop = g.side_drops[-1]
+    if last_drop > 1e-6:
+        xs_cut = [
+            -half - 0.1,
+            *((-half + 2 * half * s / 8) for s in range(9)),
+            half + 0.1,
+        ]
+        last_vault_cutter = _side_domed_ring_loft(
+            last_arch,
+            last_y0,
+            half,
+            last_drop,
+            xs_cut,
+            0.0,
+            math.pi,
+            -0.05,
+            g.arch_thickness + g.overcoat,
+            56,
         )
-    ]
-    last_vault_cutter = along_profile(clip_pts, -half - 0.1, half + 0.1)
+    else:
+        clip_pts = [
+            (last_y0 + u, z)
+            for u, z in last_arch.ring_points(
+                0.0, math.pi, -0.05, g.arch_thickness + g.overcoat, steps=56
+            )
+        ]
+        last_vault_cutter = along_profile(clip_pts, -half - 0.1, half + 0.1)
 
     for label_w, y0, y1, z_sill, z_top, idx in wall_specs:
         thick = y1 - y0
@@ -1533,9 +1738,9 @@ def _partitions(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
 
 
 def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
-    """Gable brick side walls, arched side doorways (left, right, or both), upper side-wall
-    spyholes, aizashiguchi + brick-seated plugs, staggered tatami arch bricks, overcoat shells,
-    and radial roof vapour ports."""
+    """Gable brick side walls, arched or slab-lintel doorways (left, right, or both), upper
+    side-wall spyholes, aizashiguchi or door stoke ports + brick-seated plugs, staggered tatami
+    arch bricks (flat or side-domed), overcoat shells, and radial roof vapour ports."""
     parts: list[KilnPart] = []
     half = g.width / 2
     wall_shape = laid.Shape("side-wall brick", g.brick_length, g.wall_side, g.brick_thickness)
@@ -1543,26 +1748,28 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
 
     # Radial vault vapour-hole cylinder cutters (piercing BOTH arch bricks and overcoat!)
     radial_cutters: list[bd.Part] = []
-    for i, arch in enumerate(arches):
-        y_start = g.chamber_y0[i]
-        u_port = g.lengths[i] * g.vapour_shares[i]
-        # Solve parameter theta corresponding to u_port on back quarter-ellipse (u >= crown_at)
-        ratio = (u_port - arch.crown_at) / (arch.span - arch.crown_at)
-        theta = math.pi / 2 + math.asin(min(max(ratio, 0.0), 1.0))
-        u_in, z_in, (nu, nz) = arch.point_and_normal(theta, -0.05)
-        y_in = y_start + u_in
-        axis = (0.0, nu, nz)
-        bore_len = g.arch_thickness + g.overcoat + 0.14
-        for cx in g.vapour_x_centers:
-            radial_cutters.append(
-                cylinder_at((cx, y_in, z_in), axis, g.vapour_diameter / 2, bore_len)
-            )
+    if g.vapour_per_chamber > 0:
+        for i, arch in enumerate(arches):
+            y_start = g.chamber_y0[i]
+            u_port = g.lengths[i] * g.vapour_shares[i]
+            ratio = (u_port - arch.crown_at) / (arch.span - arch.crown_at)
+            theta = math.pi / 2 + math.asin(min(max(ratio, 0.0), 1.0))
+            bore_len = g.arch_thickness + g.overcoat + 0.14
+            for cx in g.vapour_x_centers:
+                x_arch = g.chamber_arch_at(i, cx)
+                u_in, z_in, (nu, nz) = x_arch.point_and_normal(theta, -0.05)
+                radial_cutters.append(
+                    cylinder_at(
+                        (cx, y_start + u_in, z_in), (0.0, nu, nz), g.vapour_diameter / 2, bore_len
+                    )
+                )
 
-    # Chambers: doorways (left, right, or both), aizashiguchi stoke ports, side walls, vaults
+    # Chambers: doorways, spyholes, stoke ports, side walls, vaults & overcoats
     for i, arch in enumerate(arches):
         y0 = g.chamber_y0[i]
         fl_z = g.floors[i]
         z_start = fl_z - g.floor_thickness
+        drop_i = g.side_drops[i]
         top_z = fl_z + g.crowns[i] + g.arch_thickness
         ch_wall_top = max(top_z, g.chimney_top_z) if i == g.n_chambers - 1 else top_z
 
@@ -1580,10 +1787,13 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
         )
 
         extrados_steps = 56
-        extrados_curve = [
-            arch.point_and_normal(math.pi * k / extrados_steps, g.arch_thickness)[:2]
-            for k in range(extrados_steps + 1)
-        ]
+        extrados_curve: list[tuple[float, float]] = []
+        for k in range(extrados_steps + 1):
+            theta = math.pi * k / extrados_steps
+            u0, zc0, (nu_c, nz_c) = arch.point_and_normal(theta, 0.0)
+            sin_f = (zc0 - arch.springing) / arch.rise if arch.rise > 1e-6 else 0.0
+            z_in = arch.springing + (arch.rise - drop_i) * sin_f
+            extrados_curve.append((u0 + g.arch_thickness * nu_c, z_in + g.arch_thickness * nz_c))
         extrados_pts = [
             (seg_y0 - g.arch_thickness - 0.05, ch_wall_top + 1.0),
             (seg_y0 - g.arch_thickness - 0.05, extrados_curve[0][1]),
@@ -1593,7 +1803,7 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
         ]
         courses = math.ceil((ch_wall_top - z_start) / g.brick_thickness)
         if i == g.n_chambers - 1:
-            # Close Chamber 3's arch up to max(top_z, chimney_top_z) and step behind wall-3-c
+            # Close final chamber's arch up to max(top_z, chimney_top_z) and step behind wall-N-c
             extrados_pts = [
                 (seg_y0 - g.arch_thickness - 0.05, ch_wall_top + 1.0),
                 (seg_y0 - g.arch_thickness - 0.05, extrados_curve[0][1]),
@@ -1613,7 +1823,7 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
         left_ov_cuts: list[bd.Part] = [above_extrados]
         right_ov_cuts: list[bd.Part] = [above_extrados]
 
-        # 1. Round-headed doorway cutter(s) + radial arch bricks + coursed removable bricking
+        # 1. Side doorway cutter(s) (arch ring or flat slab lintel) + coursed removable bricking
         dy0 = y0 + g.door_offset
         dy1 = dy0 + g.door_width
         dy_mid = (dy0 + dy1) / 2
@@ -1624,20 +1834,33 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
         in_arc_pts: list[tuple[float, float]] = []
         out_arc_pts: list[tuple[float, float]] = []
         r_outer_d = door_r + g.door_arch
-        for k in range(n_door_seg + 1):
-            ang = math.pi * k / n_door_seg
-            in_arc_pts.append(
-                (dy_mid - door_r * math.cos(ang), fl_z + straight_h + door_r * math.sin(ang))
-            )
-            out_arc_pts.append(
-                (dy_mid - r_outer_d * math.cos(ang), fl_z + straight_h + r_outer_d * math.sin(ang))
-            )
-        door_profile_pts: list[tuple[float, float]] = [
-            (dy0, fl_z),
-            *in_arc_pts,
-            (dy1, fl_z),
-        ]
-        ring_pts = [*in_arc_pts, *reversed(out_arc_pts)]
+        if g.door_head == "arch":
+            for k in range(n_door_seg + 1):
+                ang = math.pi * k / n_door_seg
+                in_arc_pts.append(
+                    (dy_mid - door_r * math.cos(ang), fl_z + straight_h + door_r * math.sin(ang))
+                )
+                out_arc_pts.append(
+                    (
+                        dy_mid - r_outer_d * math.cos(ang),
+                        fl_z + straight_h + r_outer_d * math.sin(ang),
+                    )
+                )
+            door_profile_pts: list[tuple[float, float]] = [
+                (dy0, fl_z),
+                *in_arc_pts,
+                (dy1, fl_z),
+            ]
+            ring_pts = [*in_arc_pts, *reversed(out_arc_pts)]
+        else:
+            door_profile_pts = [
+                (dy0, fl_z),
+                (dy0, fl_z + g.door_height),
+                (dy1, fl_z + g.door_height),
+                (dy1, fl_z),
+            ]
+            ring_pts = []
+        bearing = min(g.brick_length * 0.4, max(0.05, dy0 - seg_y0 - 0.02))
         door_courses = math.ceil(g.door_height / g.brick_thickness)
         door_shape = laid.Shape(
             "door closure brick", g.brick_length, g.door_brick, g.brick_thickness
@@ -1653,30 +1876,47 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
             x_rcut_lo, x_rcut_hi = sorted(
                 (d_sign * (half - 0.02), d_sign * (half + g.wall_side + 0.02))
             )
-            for v in range(n_door_v):
-                k0, k1 = 2 * v, 2 * (v + 1)
-                v_pts = [
-                    in_arc_pts[k0],
-                    in_arc_pts[k0 + 1],
-                    in_arc_pts[k1],
-                    out_arc_pts[k1],
-                    out_arc_pts[k0 + 1],
-                    out_arc_pts[k0],
-                ]
+            if g.door_head == "arch":
+                for v in range(n_door_v):
+                    k0, k1 = 2 * v, 2 * (v + 1)
+                    v_pts = [
+                        in_arc_pts[k0],
+                        in_arc_pts[k0 + 1],
+                        in_arc_pts[k1],
+                        out_arc_pts[k1],
+                        out_arc_pts[k0 + 1],
+                        out_arc_pts[k0],
+                    ]
+                    parts.append(
+                        KilnPart(
+                            f"door-{i + 1}{tag} arch brick {v + 1}",
+                            ARCH_KIND,
+                            mat,
+                            along_profile(v_pts, x_door_lo, x_door_hi),
+                        )
+                    )
+                door_head_cutter = along_profile(ring_pts, x_rcut_lo, x_rcut_hi)
+            else:
                 parts.append(
                     KilnPart(
-                        f"door-{i + 1}{tag} arch brick {v + 1}",
-                        ARCH_KIND,
+                        f"door-{i + 1}{tag} lintel slab",
+                        PORT_KIND,
                         mat,
-                        along_profile(v_pts, x_door_lo, x_door_hi),
+                        box(
+                            (x_door_lo, dy0 - bearing, fl_z + g.door_height),
+                            (x_door_hi, dy1 + bearing, fl_z + g.door_height + g.door_arch),
+                        ),
                     )
                 )
-            door_ring_cutter = along_profile(ring_pts, x_rcut_lo, x_rcut_hi)
+                door_head_cutter = box(
+                    (x_rcut_lo, dy0 - bearing - 0.01, fl_z + g.door_height - 0.01),
+                    (x_rcut_hi, dy1 + bearing + 0.01, fl_z + g.door_height + g.door_arch + 0.01),
+                )
             if d_sign < 0:
-                left_brick_cuts.extend([door_void, door_ring_cutter])
+                left_brick_cuts.extend([door_void, door_head_cutter])
                 left_ov_cuts.append(door_void)
             else:
-                right_brick_cuts.extend([door_void, door_ring_cutter])
+                right_brick_cuts.extend([door_void, door_head_cutter])
                 right_ov_cuts.append(door_void)
 
             x_br_lo, x_br_hi = sorted(
@@ -1700,12 +1940,12 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
                     f"door-{i + 1}{tag} closure {idx_b}", DOOR_KIND, mat, brick_part.solid
                 )
                 door_coursed.extend(_intersect_part(brick_named, door_slab_raw))
-            cone_peep_cutters: list[bd.Part] = []
+            door_bore_cutters: list[bd.Part] = []
             x_door_out = d_sign * (half + g.wall_side)
             x_plug_in = d_sign * (half + g.wall_side - g.door_brick * 0.5)
             for p_idx, ch_peep in enumerate(g.cone_peep_heights, start=1):
                 pz = fl_z + ch_peep
-                cone_peep_cutters.append(
+                door_bore_cutters.append(
                     cylinder_at(
                         (x_br_lo - 0.02, dy_mid, pz),
                         (1.0, 0.0, 0.0),
@@ -1730,8 +1970,33 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
                 parts.append(
                     KilnPart(f"door-{i + 1}{tag} cone spy plug {p_idx}", PLUG_KIND, mat, plug_part)
                 )
-            if cone_peep_cutters:
-                parts.extend(_cut_many(door_coursed, cone_peep_cutters))
+            if g.stoke_host == "door":
+                d_st_z = fl_z + g.side_stoke_height
+                door_bore_cutters.append(
+                    cylinder_at(
+                        (x_br_lo - 0.02, dy_mid, d_st_z),
+                        (1.0, 0.0, 0.0),
+                        g.side_stoke_diameter / 2,
+                        g.door_brick + 0.04,
+                    )
+                )
+                plug_stem = cylinder_at(
+                    (x_plug_in, dy_mid, d_st_z),
+                    (d_sign, 0.0, 0.0),
+                    g.side_stoke_diameter * 0.48,
+                    g.door_brick * 0.5 + 0.015,
+                )
+                plug_collar = cylinder_at(
+                    (x_door_out, dy_mid, d_st_z),
+                    (d_sign, 0.0, 0.0),
+                    g.side_stoke_diameter * 0.68,
+                    0.015,
+                )
+                plug_part = plug_stem + plug_collar
+                assert isinstance(plug_part, bd.Part)
+                parts.append(KilnPart(f"door-{i + 1}{tag} stoke plug", PLUG_KIND, mat, plug_part))
+            if door_bore_cutters:
+                parts.extend(_cut_many(door_coursed, door_bore_cutters))
             else:
                 parts.extend(door_coursed)
 
@@ -1753,48 +2018,51 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
                 right_brick_cuts.append(spy_cutter)
                 right_ov_cuts.append(spy_cutter)
 
-        # 3. Aizashiguchi side stoke port cutter(s) + removable fireclay plug seated on brick face
-        stoke_y = y0 + g.side_stoke_offset
-        stoke_z = fl_z + g.side_stoke_height
-        for s_sign in g.stoke_signs:
-            stag = ("L" if s_sign < 0 else "R") if g.door_side == "both" else ""
-            x_brick_out = s_sign * (half + g.wall_side)
-            x_ov_stoke = s_sign * (half + g.wall_side + g.overcoat)
-            stoke_cutter = cylinder_at(
-                (x_ov_stoke + s_sign * 0.04, stoke_y, stoke_z),
-                (-s_sign, 0.0, 0.0),
-                g.side_stoke_diameter / 2,
-                g.wall_side + g.overcoat + 0.08,
-            )
-            ov_bezel = cylinder_at(
-                (x_ov_stoke + s_sign * 0.04, stoke_y, stoke_z),
-                (-s_sign, 0.0, 0.0),
-                g.side_stoke_diameter * 0.72,
-                g.overcoat + 0.045,
-            )
-            stoke_stem = cylinder_at(
-                (x_brick_out, stoke_y, stoke_z),
-                (-s_sign, 0.0, 0.0),
-                g.side_stoke_diameter * 0.48,
-                g.wall_side * 0.5,
-            )
-            stoke_collar = cylinder_at(
-                (x_brick_out + s_sign * 0.02, stoke_y, stoke_z),
-                (-s_sign, 0.0, 0.0),
-                g.side_stoke_diameter * 0.68,
-                0.02,
-            )
-            stoke_plug = stoke_stem + stoke_collar
-            assert isinstance(stoke_plug, bd.Part)
-            parts.append(KilnPart(f"chamber-{i + 1}{stag} stoke plug", PLUG_KIND, mat, stoke_plug))
-            if s_sign < 0:
-                left_brick_cuts.append(stoke_cutter)
-                left_ov_cuts.append(ov_bezel)
-            else:
-                right_brick_cuts.append(stoke_cutter)
-                right_ov_cuts.append(ov_bezel)
+        # 3. Aizashiguchi side stoke port cutter(s) when hosted in masonry side walls
+        if g.stoke_host == "wall":
+            stoke_y = y0 + g.side_stoke_offset
+            stoke_z = fl_z + g.side_stoke_height
+            for s_sign in g.stoke_signs:
+                stag = ("L" if s_sign < 0 else "R") if g.door_side == "both" else ""
+                x_brick_out = s_sign * (half + g.wall_side)
+                x_ov_stoke = s_sign * (half + g.wall_side + g.overcoat)
+                stoke_cutter = cylinder_at(
+                    (x_ov_stoke + s_sign * 0.04, stoke_y, stoke_z),
+                    (-s_sign, 0.0, 0.0),
+                    g.side_stoke_diameter / 2,
+                    g.wall_side + g.overcoat + 0.08,
+                )
+                ov_bezel = cylinder_at(
+                    (x_ov_stoke + s_sign * 0.04, stoke_y, stoke_z),
+                    (-s_sign, 0.0, 0.0),
+                    g.side_stoke_diameter * 0.72,
+                    g.overcoat + 0.045,
+                )
+                stoke_stem = cylinder_at(
+                    (x_brick_out, stoke_y, stoke_z),
+                    (-s_sign, 0.0, 0.0),
+                    g.side_stoke_diameter * 0.48,
+                    g.wall_side * 0.5,
+                )
+                stoke_collar = cylinder_at(
+                    (x_brick_out + s_sign * 0.02, stoke_y, stoke_z),
+                    (-s_sign, 0.0, 0.0),
+                    g.side_stoke_diameter * 0.68,
+                    0.02,
+                )
+                stoke_plug = stoke_stem + stoke_collar
+                assert isinstance(stoke_plug, bd.Part)
+                parts.append(
+                    KilnPart(f"chamber-{i + 1}{stag} stoke plug", PLUG_KIND, mat, stoke_plug)
+                )
+                if s_sign < 0:
+                    left_brick_cuts.append(stoke_cutter)
+                    left_ov_cuts.append(ov_bezel)
+                else:
+                    right_brick_cuts.append(stoke_cutter)
+                    right_ov_cuts.append(ov_bezel)
 
-        # 3. Side walls (left & right spandrels clipped at partition midplanes & Ch3 extrados)
+        # 4. Side walls (left & right spandrels clipped at partition midplanes & final extrados)
         left_bricks = laid.wall_courses(
             f"left wall ch{i + 1}",
             courses,
@@ -1820,43 +2088,62 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
         parts.extend(_cut_many(_laid_as(left_bricks, WALL_KIND), left_brick_cuts))
         parts.extend(_cut_many(_laid_as(right_bricks, WALL_KIND), right_brick_cuts))
 
-        # 4. Asymmetric tatami arch laid in 14 staggered brick courses (Fig. 4-40)
+        # 5. Asymmetric tatami arch laid in 14 staggered brick courses (flat or side-domed)
         n_voussoirs = 14
         arch_bricks: list[KilnPart] = []
+        xs_vault = [(-half + half * s / 4) for s in range(9)]
         for v in range(n_voussoirs):
             t0, t1 = math.pi * v / n_voussoirs, math.pi * (v + 1) / n_voussoirs
-            ring_yz = [
-                (y0 + u, z) for u, z in arch.ring_points(t0, t1, 0.0, g.arch_thickness, steps=4)
-            ]
-            x_cur = -half
-            seg_len = g.brick_length / 2 if v % 2 else g.brick_length
-            b_idx = 0
-            while half - x_cur > 1e-5:
-                b_idx += 1
-                x_next = min(half, x_cur + seg_len)
-                raw_v = common(along_profile(ring_yz, x_cur, x_next), clip_vault_box)
-                if raw_v.volume / MM**3 > MIN_PIECE_M3:
-                    arch_bricks.append(
-                        KilnPart(
-                            f"chamber-{i + 1} arch ring {v + 1}.{b_idx}", ARCH_KIND, mat, raw_v
-                        )
+            if drop_i > 1e-6:
+                x_cur = -half
+                seg_len = g.brick_length / 2 if v % 2 else g.brick_length
+                b_idx = 0
+                while half - x_cur > 1e-5:
+                    b_idx += 1
+                    x_next = min(half, x_cur + seg_len)
+                    xs_b = [
+                        x_cur,
+                        *(xk for xk in xs_vault if x_cur + 1e-5 < xk < x_next - 1e-5),
+                        x_next,
+                    ]
+                    raw_v = _side_domed_ring_loft(
+                        arch, y0, half, drop_i, xs_b, t0, t1, 0.0, g.arch_thickness, steps=4
                     )
-                x_cur = x_next
-                seg_len = g.brick_length
+                    bb_v = raw_v.bounding_box()
+                    y_lo_v = bb_v.min.Y / MM
+                    y_hi_v = bb_v.max.Y / MM
+                    if y_lo_v < clip_y0 - 1e-6 or y_hi_v > clip_y1 + 1e-6:
+                        raw_v = common(raw_v, clip_vault_box)
+                    if raw_v.volume / MM**3 > MIN_PIECE_M3:
+                        arch_bricks.append(
+                            KilnPart(
+                                f"chamber-{i + 1} arch ring {v + 1}.{b_idx}", ARCH_KIND, mat, raw_v
+                            )
+                        )
+                    x_cur = x_next
+                    seg_len = g.brick_length
+            else:
+                ring_yz = [
+                    (y0 + u, z) for u, z in arch.ring_points(t0, t1, 0.0, g.arch_thickness, steps=4)
+                ]
+                x_cur = -half
+                seg_len = g.brick_length / 2 if v % 2 else g.brick_length
+                b_idx = 0
+                while half - x_cur > 1e-5:
+                    b_idx += 1
+                    x_next = min(half, x_cur + seg_len)
+                    raw_v = common(along_profile(ring_yz, x_cur, x_next), clip_vault_box)
+                    if raw_v.volume / MM**3 > MIN_PIECE_M3:
+                        arch_bricks.append(
+                            KilnPart(
+                                f"chamber-{i + 1} arch ring {v + 1}.{b_idx}", ARCH_KIND, mat, raw_v
+                            )
+                        )
+                    x_cur = x_next
+                    seg_len = g.brick_length
         parts.extend(_cut_many(arch_bricks, radial_cutters))
 
-        # 5. Clay-straw-earth overcoat wrapping vault roof (56 facets) + side aprons
-        ov_yz = [
-            (y0 + u, z)
-            for u, z in arch.ring_points(
-                0.0, math.pi, g.arch_thickness, g.arch_thickness + g.overcoat, steps=extrados_steps
-            )
-        ]
-        ov_raw = common(
-            along_profile(ov_yz, -half - g.wall_side - g.overcoat, half + g.wall_side + g.overcoat),
-            clip_vault_box,
-        )
-        vault_ov = KilnPart(f"chamber-{i + 1} vault overcoat", OVERCOAT_KIND, HILL_MAT, ov_raw)
+        # 6. Clay-straw-earth overcoat wrapping vault roof + side aprons
         ov_cuts = list(radial_cutters)
         if i == g.n_chambers - 1:
             ov_cuts.append(
@@ -1869,13 +2156,19 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
                     ),
                 )
             )
-            # Fill wall-3-c side corners above chamber-3 vault overcoat up to chimney cap
-            ov_wide_pts = [
-                (y0 + u, z)
-                for u, z in arch.ring_points(
-                    0.0, math.pi, -0.05, g.arch_thickness + g.overcoat, steps=extrados_steps
-                )
-            ]
+            # Fill wall-N-c side corners above last vault overcoat up to chimney cap
+            ov_wide_pts = _side_domed_ring_pts(
+                arch,
+                y0,
+                half,
+                drop_i,
+                half,
+                0.0,
+                math.pi,
+                -0.05,
+                g.arch_thickness + g.overcoat,
+                extrados_steps,
+            )
             ov_wide_cut = along_profile(
                 ov_wide_pts,
                 -half - g.wall_side - g.overcoat - 0.1,
@@ -1887,9 +2180,10 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
                 (-half - g.wall_side - 0.1, g.partition_y0[-1] - 0.05, g.chimney_top_z),
                 (half + g.wall_side + 0.1, g.partition_y1[-1] + 0.05, ch_wall_top + 1.0),
             )
+            last_w = f"wall-{g.n_chambers}-c"
             for s_lbl, x_c0 in (("L", -half - g.wall_side), ("R", half)):
                 raw_c = laid.wall_courses(
-                    f"wall-3-c corner {s_lbl}",
+                    f"{last_w} corner {s_lbl}",
                     c_courses,
                     mat,
                     "y",
@@ -1903,7 +2197,56 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
                 for cp in _laid_as(raw_c, WALL_KIND):
                     clipped_c.extend(_intersect_part(cp, above_extrados))
                 parts.extend(_cut_many(clipped_c, [ov_wide_cut, c_cap_cut]))
-        parts.extend(_cut_many([vault_ov], ov_cuts))
+        if drop_i > 1e-6:
+            xs_ov = [
+                -half - g.wall_side - g.overcoat,
+                *xs_vault,
+                half + g.wall_side + g.overcoat,
+            ]
+            ov_panels: list[KilnPart] = []
+            for p_idx, (xp0, xp1) in enumerate(pairwise(xs_ov), start=1):
+                p_loft = _side_domed_ring_loft(
+                    arch,
+                    y0,
+                    half,
+                    drop_i,
+                    [xp0, xp1],
+                    0.0,
+                    math.pi,
+                    g.arch_thickness,
+                    g.arch_thickness + g.overcoat,
+                    extrados_steps,
+                )
+                bb_p = p_loft.bounding_box()
+                y_lo_p = bb_p.min.Y / MM
+                y_hi_p = bb_p.max.Y / MM
+                if y_lo_p < clip_y0 - 1e-6 or y_hi_p > clip_y1 + 1e-6:
+                    p_loft = common(p_loft, clip_vault_box)
+                ov_panels.append(
+                    KilnPart(
+                        f"chamber-{i + 1} vault overcoat {p_idx}", OVERCOAT_KIND, HILL_MAT, p_loft
+                    )
+                )
+            parts.extend(_cut_many(ov_panels, ov_cuts))
+        else:
+            ov_yz = [
+                (y0 + u, z)
+                for u, z in arch.ring_points(
+                    0.0,
+                    math.pi,
+                    g.arch_thickness,
+                    g.arch_thickness + g.overcoat,
+                    steps=extrados_steps,
+                )
+            ]
+            ov_raw = common(
+                along_profile(
+                    ov_yz, -half - g.wall_side - g.overcoat, half + g.wall_side + g.overcoat
+                ),
+                clip_vault_box,
+            )
+            vault_ov = KilnPart(f"chamber-{i + 1} vault overcoat", OVERCOAT_KIND, HILL_MAT, ov_raw)
+            parts.extend(_cut_many([vault_ov], ov_cuts))
 
         # Side wall overcoat aprons (outer thickness = g.overcoat)
         for sign, side_name in ((-1, "left"), (1, "right")):
@@ -2044,16 +2387,18 @@ def _steel_members(g: ClimbingGeometry) -> tuple[Member, ...]:
     """Angle-iron buckstays & top tie bars clamping the side thrust walls flush against overcoat."""
     sec = angle(g.angle_name)
     out_x = g.overall_width / 2
-    arches = g.chamber_arches
     members: list[Member] = []
-    # Pair vertical buckstays at each chamber back pier / partition junction + rear chimney corner
+    # Pair vertical buckstays at each chamber partition junction + rear chimney corner
     stations: list[tuple[float, float, str]] = [
-        (
-            g.partition_y0[0],
-            g.floors[0] + arches[0].rise + g.springings[0] + g.arch_thickness + g.overcoat,
-            "fb-1",
-        ),
-        (g.partition_y0[1], g.floors[1] + g.crowns[1] + g.arch_thickness + g.overcoat, "1-2"),
+        (g.partition_y0[0], g.floors[0] + g.crowns[0] + g.arch_thickness + g.overcoat, "fb-1"),
+        *[
+            (
+                g.partition_y0[p_idx],
+                g.floors[p_idx] + g.crowns[p_idx] + g.arch_thickness + g.overcoat,
+                f"{p_idx}-{p_idx + 1}",
+            )
+            for p_idx in range(1, g.n_chambers - 1)
+        ],
         (g.brick_length_total - sec.leg, g.chimney_top_z + g.chimney_cap, "chimney"),
     ]
     for y_pos, z_top, label_s in stations[: g.buckstays_per_side]:

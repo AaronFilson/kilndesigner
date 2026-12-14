@@ -37,21 +37,24 @@ def regions(kiln: ClimbingKiln) -> tuple[Region, ...]:
 
     ov_backing = (Backing(ov_mat, g.overcoat),)
     one_door = (
-        g.door_width * (g.door_height - g.door_width / 2) + math.pi * (g.door_width / 2) ** 2 / 2
+        g.door_width * g.door_height
+        if g.door_head == "lintel"
+        else g.door_width * (g.door_height - g.door_width / 2)
+        + math.pi * (g.door_width / 2) ** 2 / 2
     )
     door_area = g.door_count * one_door
     side_area = max(
         0.05,
         sum(
-            2.0 * (g.lengths[i] * g.springings[i] + arch.segment_area)
-            for i, arch in enumerate(g.chamber_arches)
+            2.0 * (g.lengths[i] * g.springings[i] + g.chamber_arch_at(i, g.width / 2).segment_area)
+            for i in range(g.n_chambers)
         )
         - door_area,
     )
     arch_area = sum(
         g.width
         * math.pi
-        * math.hypot(g.lengths[i] / 2, g.crowns[i] - g.springings[i])
+        * math.hypot(g.lengths[i] / 2, (g.crowns[i] - g.springings[i]) - g.side_drops[i] / 3.0)
         / math.sqrt(2)
         for i in range(g.n_chambers)
     )

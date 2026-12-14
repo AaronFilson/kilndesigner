@@ -31,6 +31,7 @@ from kilndesigner.working import IN
 
 ROOT = Path(__file__).parents[3]
 BIDAI = ROOT / "examples" / "resolved" / "bidai.yaml"
+KAWAII = ROOT / "examples" / "resolved" / "kawaii.yaml"
 
 
 @pytest.fixture(scope="module")
@@ -50,6 +51,25 @@ def bidai_report(
     bidai_kiln: ClimbingKiln, bidai_solid: Solid[ClimbingGeometry]
 ) -> climbing_report.ClimbingReport:
     return climbing_report.report(bidai_kiln, bidai_solid)
+
+
+@pytest.fixture(scope="module")
+def kawaii_kiln() -> ClimbingKiln:
+    loaded = load(KAWAII)
+    assert isinstance(loaded, ClimbingKiln)
+    return loaded
+
+
+@pytest.fixture(scope="module")
+def kawaii_solid(kawaii_kiln: ClimbingKiln) -> Solid[ClimbingGeometry]:
+    return build(kawaii_kiln)
+
+
+@pytest.fixture(scope="module")
+def kawaii_report(
+    kawaii_kiln: ClimbingKiln, kawaii_solid: Solid[ClimbingGeometry]
+) -> climbing_report.ClimbingReport:
+    return climbing_report.report(kawaii_kiln, kawaii_solid)
 
 
 def test_bidai_geometry_and_printed_closures(bidai_kiln: ClimbingKiln) -> None:
@@ -120,6 +140,50 @@ def test_climbing_geometry_refuses_unbuildable_designs() -> None:
             "overlaps chamber 2 stoke port",
         ),
         ({"chimney.web_thickness": "15 in"}, "exceed chamber inside width"),
+        ({"firebox.side_stoke_width": "6 in"}, "all be set or all omitted"),
+        (
+            {
+                "firebox.side_stoke_width": "0 in",
+                "firebox.side_stoke_height": "4 in",
+                "firebox.side_stoke_z": "24 in",
+                "firebox.side_stoke_y": "38 in",
+            },
+            "outside upright dogi wall",
+        ),
+        (
+            {
+                "firebox.side_stoke_width": "6 in",
+                "firebox.side_stoke_height": "4 in",
+                "firebox.side_stoke_z": "38 in",
+                "firebox.side_stoke_y": "38 in",
+            },
+            "outside upright dogi wall",
+        ),
+        (
+            {
+                "firebox.side_stoke_width": "6 in",
+                "firebox.side_stoke_height": "4 in",
+                "firebox.side_stoke_z": "24 in",
+                "firebox.side_stoke_y": "8 in",
+            },
+            "outside upright dogi wall",
+        ),
+        ({"chambers.side_drops": ["10 in", "10 in"]}, "per-chamber list must match"),
+        ({"chambers.side_drops": ["-1 in", "0 in", "0 in"]}, "insufficient side arch rise"),
+        ({"chambers.side_drops": ["26 in", "0 in", "0 in"]}, "insufficient side arch rise"),
+        ({"doors.head": "gothic"}, "doors.head"),
+        ({"doors.head": "lintel", "doors.height": "55 in"}, "door lintel exceeds chamber"),
+        ({"ports.stoke_host": "roof"}, "ports.stoke_host"),
+        ({"ports.stoke_host": "door", "ports.stoke_height": "39 in"}, "outside door bricking"),
+        ({"ports.vapour_per_chamber": 0}, "ports.vapour_shares"),
+        (
+            {
+                "doors.head": "lintel",
+                "ports.spy_sills": ["20 in", "56 in", "50 in"],
+                "ports.spy_shares": ["0.3", "0.76", "0.75"],
+            },
+            "overlaps chamber 1 doorway",
+        ),
     ]
     for changes, pattern in bad_cases:
         data = varied(BIDAI).model_dump(by_alias=True)
@@ -372,3 +436,83 @@ def test_ingest_script_bidai(
     captured = capsys.readouterr()
     assert "Kyoto Bidai climbing kiln" in captured.out
     assert "Open questions" in captured.out
+
+
+def test_kawaii_geometry_and_printed_closures(kawaii_kiln: ClimbingKiln) -> None:
+    g = ClimbingGeometry.of(kawaii_kiln)
+    assert g.n_chambers == 4
+    assert inches(g.width) == pytest.approx(84.0)
+    assert [inches(v) for v in g.lengths] == pytest.approx([48.0] * 4)
+    assert [inches(v) for v in g.crowns] == pytest.approx([68.0] * 4)
+    assert [inches(v) for v in g.side_drops] == pytest.approx([10.0] * 4)
+    assert inches(g.fb_crown) == pytest.approx(60.0)
+    assert g.door_side == "left"
+    assert g.door_head == "lintel"
+    assert g.stoke_host == "door"
+    assert g.vapour_port_count == 0
+    assert g.spy_port_count == 4
+    assert g.stoke_port_count == 4
+    assert g.fb_side_stoke is not None
+    assert g.chimney_flues == 6
+    assert inches(g.chimney_flue_width) == pytest.approx(9.0)
+
+
+@pytest.mark.geometry
+def test_kawaii_solid_side_domed_vaults_ports_and_connectivity(
+    kawaii_kiln: ClimbingKiln,
+    kawaii_solid: Solid[ClimbingGeometry],
+    kawaii_report: climbing_report.ClimbingReport,
+) -> None:
+    g = kawaii_solid.geometry
+    assert overlaps(kawaii_solid) == []
+    assert len(pieces([p.solid for p in kawaii_solid.parts])) == 1
+    assert kawaii_solid.count(climbing.STEEL_KIND) == 12
+    assert kawaii_solid.count(climbing.PLUG_KIND) == 4
+    plugs = [p for p in kawaii_solid.parts if p.kind == climbing.PLUG_KIND]
+    assert all(p.solid.bounding_box().max.X < 0.0 for p in plugs)
+    for i in range(1, 5):
+        assert any(p.name == f"door-{i} lintel slab" for p in kawaii_solid.parts)
+
+    # Side-domed vault camber: centerline bricks rise noticeably above side edges
+    ch1_crown_bricks = [
+        p for p in kawaii_solid.parts if p.name.startswith("chamber-1 arch ring 8.")
+    ]
+    mid_max_z = max(
+        p.solid.bounding_box().max.Z / IN
+        for p in ch1_crown_bricks
+        if p.solid.bounding_box().min.X <= 0.0 <= p.solid.bounding_box().max.X
+    )
+    edge_max_z = min(p.solid.bounding_box().max.Z / IN for p in ch1_crown_bricks)
+    assert mid_max_z - edge_max_z > 5.0
+
+    # Two open dogi side stoke ports pierce left & right dogi masonry cleanly
+    assert g.fb_side_stoke is not None
+    fsw, fsh, fsz, fsy = g.fb_side_stoke
+    half = g.width / 2
+    for s_sign in (-1.0, 1.0):
+        x_lo, x_hi = sorted((s_sign * (half + 0.01), s_sign * (half + g.wall_side - 0.01)))
+        probe_box = box(
+            (x_lo, fsy - fsw * 0.35, fsz + fsh * 0.2),
+            (x_hi, fsy + fsw * 0.35, fsz + fsh * 0.8),
+        )
+        for p in kawaii_solid.parts:
+            inter = p.solid & probe_box
+            assert sum(s.volume for s in inter.solids()) < 1.0  # mm^3
+
+    # Right-side lintel doors + door-hosted stokes draw cleanly with zero label clashes
+    right_kawaii = varied(KAWAII, {"doors.side": "right"})
+    assert isinstance(right_kawaii, ClimbingKiln)
+    right_solid = build(right_kawaii)
+    r_fig = Figure(figsize=(12, 6), dpi=100)
+    climbing_drawing.section_across(r_fig.add_subplot(121), right_solid)
+    climbing_drawing.plan_cut(r_fig.add_subplot(122), right_solid)
+    assert label_clashes(r_fig) == []
+
+    fig = draw(kawaii_kiln, kawaii_solid)
+    assert label_clashes(fig) == []
+    assert all(c.verdict == "agrees" for c in kawaii_report.checks)
+    assert kawaii_report.firing.reached
+    md = kawaii_report.markdown()
+    assert "lintel doors" in md
+    assert "2 dogi side stoke holes" in md
+    assert "door-bricking stoke holes" in md
