@@ -37,6 +37,18 @@ COPY worker worker
 COPY mcp-server mcp-server
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable
 
+# ---- 2b. Pre-warm schema: 3 OpenCascade resolved CAD caches into /app/examples/resolved/.cache ----
+FROM python:3.14-slim-trixie AS resolved-prewarm
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+        libgl1 libx11-6 libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=py-build /app/.venv /app/.venv
+COPY examples/resolved /app/examples/resolved
+COPY scripts/prewarm_resolved.py /app/scripts/prewarm_resolved.py
+RUN /app/.venv/bin/python /app/scripts/prewarm_resolved.py /app/examples/resolved /app/examples/resolved/.cache
+
 # ---- 3. Runtime: FastAPI serving /api/* + SPA static client on $PORT (8080) ----
 FROM python:3.14-slim-trixie
 # OpenCascade links against OpenGL and X11, though nothing here draws on a screen
@@ -49,7 +61,7 @@ RUN apt-get update \
 COPY --from=py-build /app/.venv /app/.venv
 COPY --from=web-build /src/web/dist /app/web/dist
 COPY examples/design2 /app/examples/design2
-COPY examples/resolved /app/examples/resolved
+COPY --from=resolved-prewarm /app/examples/resolved /app/examples/resolved
 COPY --chmod=755 docker/cloud-run-entrypoint.sh /app/entrypoint.sh
 
 ENV PATH=/app/.venv/bin:$PATH \

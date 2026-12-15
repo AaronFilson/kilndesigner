@@ -129,6 +129,7 @@ function ResolvedCadPanel({
           ))}
         </ul>
 
+        {detail.isPending && <p className="muted">Loading solid summary…</p>}
         {detail.data && (
           <div className="report" style={{ marginTop: "1rem" }}>
             <h3>
@@ -176,6 +177,7 @@ function ResolvedCadPanel({
       </section>
 
       <section>
+        <ErrorAlert error={detail.error ?? mesh.error} />
         {mesh.isPending && <p className="muted">Tessellating B-rep bricks…</p>}
         {mesh.data && <KilnViewer3D resolvedMesh={mesh.data} />}
         {activeId && (

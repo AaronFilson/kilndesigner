@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
+import hashlib
 import io
+import json
 import os
+import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -11,6 +15,7 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 MM: float = 1000.0
+_MAX_SOLID_CACHE = 2
 
 RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "bidai": "bidai",
@@ -23,9 +28,13 @@ RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "skutt-km-1227-3": "example-round-electric",
 }
 
+_OCCT_LOCK = threading.RLock()
+_DETAIL_CACHE: dict[str, tuple[int, dict[str, Any]]] = {}
 # (mtime_ns, tolerance_mm) -> tessellated payload
 _MESH_CACHE: dict[str, tuple[tuple[int, float], dict[str, Any]]] = {}
 _SVG_CACHE: dict[str, tuple[int, str]] = {}
+# Bounded cache of recent (mtime_ns, kiln, kind, solid) tuples shared across detail/mesh/svg
+_SOLID_CACHE: dict[str, tuple[int, Any, Any, Any]] = {}
 
 
 def _build_module() -> ModuleType:
@@ -43,6 +52,63 @@ def default_resolved_dir() -> Path:
         if configured
         else Path(__file__).resolve().parents[4] / "examples" / "resolved"
     )
+
+
+def default_resolved_cache_dir(resolved_dir: Path | None = None) -> Path | None:
+    """Locate pre-warmed resolved cache directory via env or ``examples/resolved/.cache``."""
+    configured = os.environ.get("KILNDESIGNER_RESOLVED_CACHE")
+    if configured:
+        return Path(configured)
+    subdir = (resolved_dir or default_resolved_dir()) / ".cache"
+    return subdir if subdir.is_dir() else None
+
+
+def _source_sha16(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
+
+def _disk_target(
+    path: Path, suffix: str, resolved_dir: Path | None, cache_dir: Path | None
+) -> Path | None:
+    active = cache_dir if cache_dir is not None else default_resolved_cache_dir(resolved_dir)
+    if active is None:
+        return None
+    return active / f"{path.stem}-{_source_sha16(path)}-{suffix}"
+
+
+def _write_atomic_text(target: Path | None, text: str) -> None:
+    if target is None:
+        return
+    with contextlib.suppress(OSError):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, target)
+
+
+def _load_or_build_solid(path: Path, mtime_ns: int) -> tuple[Any, Any, Any]:
+    """Single-flight build of OpenCascade ``(kiln, kind, solid)`` protected by ``_OCCT_LOCK``."""
+    cache_key = str(path.resolve())
+    cached = _SOLID_CACHE.get(cache_key)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1], cached[2], cached[3]
+    build = _build_module()
+    kiln = build.load(path)
+    kind = build.kind_of(kiln)
+    solid = kind.solid(kiln)
+    if cache_key not in _SOLID_CACHE and len(_SOLID_CACHE) >= _MAX_SOLID_CACHE:
+        _SOLID_CACHE.pop(next(iter(_SOLID_CACHE)))
+    _SOLID_CACHE[cache_key] = (mtime_ns, kiln, kind, solid)
+    return kiln, kind, solid
+
+
+def clear_resolved_caches() -> None:
+    """Clear in-memory detail, mesh, SVG, and solid caches."""
+    with _OCCT_LOCK:
+        _DETAIL_CACHE.clear()
+        _MESH_CACHE.clear()
+        _SVG_CACHE.clear()
+        _SOLID_CACHE.clear()
 
 
 def _resolve_yaml_path(model_id: str, resolved_dir: Path | None = None) -> Path:
@@ -78,52 +144,74 @@ def list_resolved_models(resolved_dir: Path | None = None) -> list[dict[str, Any
     return items
 
 
-def resolved_detail(model_id: str, resolved_dir: Path | None = None) -> dict[str, Any]:
+def resolved_detail(
+    model_id: str,
+    resolved_dir: Path | None = None,
+    *,
+    cache_dir: Path | None = None,
+) -> dict[str, Any]:
     """Build full values ledger, solid summary, and engineering checks for ``model_id``."""
     path = _resolve_yaml_path(model_id, resolved_dir)
-    build = _build_module()
-    kiln = build.load(path)
-    kind = build.kind_of(kiln)
-    solid = kind.solid(kiln)
-    report = kind.report(kiln, solid)
+    mtime_ns = path.stat().st_mtime_ns
+    cache_key = str(path.resolve())
+    cached = _DETAIL_CACHE.get(cache_key)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
+    disk_file = _disk_target(path, "detail.json", resolved_dir, cache_dir)
+    if disk_file is not None and disk_file.is_file():
+        payload: dict[str, Any] = json.loads(disk_file.read_text(encoding="utf-8"))
+        _DETAIL_CACHE[cache_key] = (mtime_ns, payload)
+        return payload
 
-    by_kind: dict[str, int] = {}
-    vol_by_kind: dict[str, float] = {}
-    for part in solid.parts:
-        by_kind[part.kind] = by_kind.get(part.kind, 0) + 1
-        vol_by_kind[part.kind] = vol_by_kind.get(part.kind, 0.0) + (
-            float(part.solid.volume) / (MM**3)
-        )
+    with _OCCT_LOCK:
+        cached = _DETAIL_CACHE.get(cache_key)
+        if cached is not None and cached[0] == mtime_ns:
+            return cached[1]
+        kiln, kind, solid = _load_or_build_solid(path, mtime_ns)
+        report = kind.report(kiln, solid)
 
-    values_ledger = [
-        {
-            "path": vp,
-            "value": str(val.value),
-            "source": val.source,
-            "choice": val.choice,
+        by_kind: dict[str, int] = {}
+        vol_by_kind: dict[str, float] = {}
+        for part in solid.parts:
+            by_kind[part.kind] = by_kind.get(part.kind, 0) + 1
+            vol_by_kind[part.kind] = vol_by_kind.get(part.kind, 0.0) + (
+                float(part.solid.volume) / (MM**3)
+            )
+
+        values_ledger = [
+            {
+                "path": vp,
+                "value": str(val.value),
+                "source": val.source,
+                "choice": val.choice,
+            }
+            for vp, val in kiln.values()
+        ]
+        detail: dict[str, Any] = {
+            "id": model_id,
+            "name": str(getattr(kiln, "name", model_id)),
+            "kind": str(getattr(kiln, "kind", "")),
+            "design2_id": RESOLVED_TO_DESIGN2.get(model_id),
+            "part_count": len(solid.parts),
+            "total_volume_m3": round(solid.volume(), 4),
+            "counts_by_kind": by_kind,
+            "volumes_by_kind_m3": {k: round(v, 4) for k, v in vol_by_kind.items()},
+            "values": values_ledger,
+            "report": report.to_dict(),
+            "report_markdown": report.markdown(),
+            "source": path.read_text(encoding="utf-8"),
         }
-        for vp, val in kiln.values()
-    ]
-    return {
-        "id": model_id,
-        "name": str(getattr(kiln, "name", model_id)),
-        "kind": str(getattr(kiln, "kind", "")),
-        "design2_id": RESOLVED_TO_DESIGN2.get(model_id),
-        "part_count": len(solid.parts),
-        "total_volume_m3": round(solid.volume(), 4),
-        "counts_by_kind": by_kind,
-        "volumes_by_kind_m3": {k: round(v, 4) for k, v in vol_by_kind.items()},
-        "values": values_ledger,
-        "report": report.to_dict(),
-        "report_markdown": report.markdown(),
-        "source": path.read_text(encoding="utf-8"),
-    }
+        _write_atomic_text(disk_file, json.dumps(detail))
+        _DETAIL_CACHE[cache_key] = (mtime_ns, detail)
+        return detail
 
 
 def resolved_mesh_3d(
     model_id: str,
     tolerance_mm: float = 2.0,
     resolved_dir: Path | None = None,
+    *,
+    cache_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Tessellate OpenCascade B-rep ``Solid.parts`` into SI-meter Three.js buffer geometry."""
     path = _resolve_yaml_path(model_id, resolved_dir)
@@ -132,70 +220,82 @@ def resolved_mesh_3d(
     cached = _MESH_CACHE.get(cache_key)
     if cached is not None and cached[0] == (mtime_ns, tolerance_mm):
         return cached[1]
+    disk_file = _disk_target(path, f"mesh-{tolerance_mm:g}.json", resolved_dir, cache_dir)
+    if disk_file is not None and disk_file.is_file():
+        disk_payload: dict[str, Any] = json.loads(disk_file.read_text(encoding="utf-8"))
+        _MESH_CACHE[cache_key] = ((mtime_ns, tolerance_mm), disk_payload)
+        return disk_payload
 
-    build = _build_module()
-    kiln = build.load(path)
-    kind = build.kind_of(kiln)
-    solid = kind.solid(kiln)
+    with _OCCT_LOCK:
+        cached = _MESH_CACHE.get(cache_key)
+        if cached is not None and cached[0] == (mtime_ns, tolerance_mm):
+            return cached[1]
+        kiln, _kind, solid = _load_or_build_solid(path, mtime_ns)
 
-    parts_payload: list[dict[str, Any]] = []
-    min_pt = [float("inf"), float("inf"), float("inf")]
-    max_pt = [float("-inf"), float("-inf"), float("-inf")]
+        parts_payload: list[dict[str, Any]] = []
+        min_pt = [float("inf"), float("inf"), float("inf")]
+        max_pt = [float("-inf"), float("-inf"), float("-inf")]
 
-    for part in solid.parts:
-        verts, tris = part.solid.tessellate(tolerance_mm)
-        if not verts or not tris:
-            continue
-        positions: list[float] = []
-        for v in verts:
-            if hasattr(v, "X"):
-                vx = float(v.X) / MM
-                vy = float(v.Y) / MM
-                vz = float(v.Z) / MM
-            else:
-                v_any: Any = v
-                vx = float(v_any[0]) / MM
-                vy = float(v_any[1]) / MM
-                vz = float(v_any[2]) / MM
-            positions.extend((round(vx, 5), round(vy, 5), round(vz, 5)))
-            min_pt[0] = min(min_pt[0], vx)
-            min_pt[1] = min(min_pt[1], vy)
-            min_pt[2] = min(min_pt[2], vz)
-            max_pt[0] = max(max_pt[0], vx)
-            max_pt[1] = max(max_pt[1], vy)
-            max_pt[2] = max(max_pt[2], vz)
-        indices = [int(i) for tri in tris for i in tri]
-        parts_payload.append(
+        for part in solid.parts:
+            verts, tris = part.solid.tessellate(tolerance_mm)
+            if not verts or not tris:
+                continue
+            positions: list[float] = []
+            for v in verts:
+                if hasattr(v, "X"):
+                    vx = float(v.X) / MM
+                    vy = float(v.Y) / MM
+                    vz = float(v.Z) / MM
+                else:
+                    v_any: Any = v
+                    vx = float(v_any[0]) / MM
+                    vy = float(v_any[1]) / MM
+                    vz = float(v_any[2]) / MM
+                positions.extend((round(vx, 5), round(vy, 5), round(vz, 5)))
+                min_pt[0] = min(min_pt[0], vx)
+                min_pt[1] = min(min_pt[1], vy)
+                min_pt[2] = min(min_pt[2], vz)
+                max_pt[0] = max(max_pt[0], vx)
+                max_pt[1] = max(max_pt[1], vy)
+                max_pt[2] = max(max_pt[2], vz)
+            indices = [int(i) for tri in tris for i in tri]
+            parts_payload.append(
+                {
+                    "name": part.name,
+                    "kind": part.kind,
+                    "material": part.material,
+                    "positions": positions,
+                    "indices": indices,
+                }
+            )
+
+        bounds = (
             {
-                "name": part.name,
-                "kind": part.kind,
-                "material": part.material,
-                "positions": positions,
-                "indices": indices,
+                "min": [round(v, 4) for v in min_pt],
+                "max": [round(v, 4) for v in max_pt],
             }
+            if parts_payload
+            else {"min": [0.0, 0.0, 0.0], "max": [1.0, 1.0, 1.0]}
         )
-
-    bounds = (
-        {
-            "min": [round(v, 4) for v in min_pt],
-            "max": [round(v, 4) for v in max_pt],
+        payload = {
+            "id": model_id,
+            "name": str(getattr(kiln, "name", model_id)),
+            "units": "m",
+            "part_count": len(parts_payload),
+            "bounds": bounds,
+            "parts": parts_payload,
         }
-        if parts_payload
-        else {"min": [0.0, 0.0, 0.0], "max": [1.0, 1.0, 1.0]}
-    )
-    payload = {
-        "id": model_id,
-        "name": str(getattr(kiln, "name", model_id)),
-        "units": "m",
-        "part_count": len(parts_payload),
-        "bounds": bounds,
-        "parts": parts_payload,
-    }
-    _MESH_CACHE[cache_key] = ((mtime_ns, tolerance_mm), payload)
-    return payload
+        _write_atomic_text(disk_file, json.dumps(payload))
+        _MESH_CACHE[cache_key] = ((mtime_ns, tolerance_mm), payload)
+        return payload
 
 
-def resolved_sheet_svg(model_id: str, resolved_dir: Path | None = None) -> str:
+def resolved_sheet_svg(
+    model_id: str,
+    resolved_dir: Path | None = None,
+    *,
+    cache_dir: Path | None = None,
+) -> str:
     """Render the orthographic CAD architectural drawing sheet as SVG."""
     path = _resolve_yaml_path(model_id, resolved_dir)
     cache_key = str(path.resolve())
@@ -203,16 +303,43 @@ def resolved_sheet_svg(model_id: str, resolved_dir: Path | None = None) -> str:
     cached = _SVG_CACHE.get(cache_key)
     if cached is not None and cached[0] == mtime_ns:
         return cached[1]
-    build = _build_module()
-    kiln = build.load(path)
-    kind = build.kind_of(kiln)
-    solid = kind.solid(kiln)
-    fig = kind.sheet(kiln, solid)
-    try:
-        buf = io.StringIO()
-        fig.savefig(buf, format="svg", bbox_inches="tight")
-        svg_text = buf.getvalue()
-    finally:
-        fig.clear()
-    _SVG_CACHE[cache_key] = (mtime_ns, svg_text)
-    return svg_text
+    disk_file = _disk_target(path, "sheet.svg", resolved_dir, cache_dir)
+    if disk_file is not None and disk_file.is_file():
+        svg_cached = disk_file.read_text(encoding="utf-8")
+        _SVG_CACHE[cache_key] = (mtime_ns, svg_cached)
+        return svg_cached
+
+    with _OCCT_LOCK:
+        cached = _SVG_CACHE.get(cache_key)
+        if cached is not None and cached[0] == mtime_ns:
+            return cached[1]
+        kiln, kind, solid = _load_or_build_solid(path, mtime_ns)
+        fig = kind.sheet(kiln, solid)
+        try:
+            buf = io.StringIO()
+            fig.savefig(buf, format="svg", bbox_inches="tight")
+            svg_text = buf.getvalue()
+        finally:
+            fig.clear()
+        _write_atomic_text(disk_file, svg_text)
+        _SVG_CACHE[cache_key] = (mtime_ns, svg_text)
+        return svg_text
+
+
+def prewarm_model(
+    model_id: str,
+    resolved_dir: Path | None = None,
+    cache_dir: Path | None = None,
+    tolerances: tuple[float, ...] = (4.0, 2.0),
+) -> dict[str, Any]:
+    """Pre-compute detail, mesh(es), and orthographic SVG on disk for fast API responses."""
+    root = resolved_dir or default_resolved_dir()
+    out_dir = cache_dir if cache_dir is not None else (root / ".cache")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    detail = resolved_detail(model_id, resolved_dir=root, cache_dir=out_dir)
+    for tol in tolerances:
+        resolved_mesh_3d(model_id, tolerance_mm=tol, resolved_dir=root, cache_dir=out_dir)
+    resolved_sheet_svg(model_id, resolved_dir=root, cache_dir=out_dir)
+    with _OCCT_LOCK:
+        _SOLID_CACHE.clear()
+    return {"id": model_id, "part_count": detail["part_count"]}

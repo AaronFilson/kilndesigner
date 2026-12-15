@@ -169,11 +169,29 @@ def run_smoke(
     assert st == 200, f"GET /api/v2/resolved returned {st}: {res_body!r}"
     resolved_items = json.loads(res_body)
     resolved_ids = {item.get("id") for item in resolved_items}
-    assert {"olsen-fast-fire", "skutt-km-1227-3"} <= resolved_ids, (
+    assert {"olsen-fast-fire", "skutt-km-1227-3", "bidai", "kawaii"} <= resolved_ids, (
         f"Expected resolved CAD models in /api/v2/resolved, got {resolved_ids!r}"
     )
+
+    st_kd, _, kd_body = _request(base_url, "/api/v2/resolved/kawaii", headers=auth)
+    assert st_kd == 200, f"GET /api/v2/resolved/kawaii returned {st_kd}: {kd_body!r}"
+    assert json.loads(kd_body).get("part_count", 0) >= 3000, (
+        f"Unexpected kawaii detail: {kd_body!r}"
+    )
+
+    st_km, _, km_body = _request(
+        base_url, "/api/v2/resolved/kawaii/mesh?tolerance_mm=4", headers=auth
+    )
+    assert st_km == 200, f"GET /api/v2/resolved/kawaii/mesh returned {st_km}"
+    assert json.loads(km_body).get("part_count", 0) >= 3000, "Unexpected kawaii mesh payload"
+
+    st_ks, _, ks_body = _request(base_url, "/api/v2/resolved/kawaii/sheet.svg", headers=auth)
+    assert st_ks == 200, f"GET /api/v2/resolved/kawaii/sheet.svg returned {st_ks}"
+    assert "<svg" in ks_body.decode("utf-8"), "Unexpected kawaii sheet.svg payload"
+
     print(
-        f"[ok] /api/v2/reference/fast-fire and /api/v2/resolved ({len(resolved_items)} CAD models)"
+        f"[ok] /api/v2/reference/fast-fire, /api/v2/resolved ({len(resolved_items)} CAD models), "
+        "and pre-warmed kawaii endpoints"
     )
 
 

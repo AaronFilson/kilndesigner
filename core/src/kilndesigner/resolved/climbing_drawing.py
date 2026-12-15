@@ -459,7 +459,14 @@ def plan_cut(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
 def _view(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     """Isometric exterior brickwork view from firebox front showing doors, bricks & roof ports."""
     g = solid.geometry
-    opened = Solid(g, tuple(fresh(p) for p in solid.parts if p.kind != climbing.OVERCOAT_KIND))
+    hidden_kinds = (
+        climbing.OVERCOAT_KIND,
+        climbing.SHELF_KIND,
+        climbing.POST_KIND,
+        climbing.FLOOR_KIND,
+        climbing.PIER_KIND,
+    )
+    opened = Solid(g, tuple(fresh(p) for p in solid.parts if p.kind not in hidden_kinds))
     scale = max(1.0, g.brick_length_total / 5.9182)
     look = (0.0, g.brick_length_total * 0.48, g.chimney_top_z * 0.45)
     dx = (6.5 if g.door_side == "right" else -6.5) * scale

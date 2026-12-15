@@ -1,0 +1,61 @@
+"""Pre-warm schema: 3 OpenCascade resolved CAD caches (detail, 3D mesh, SVG) on disk.
+
+Intended for Docker image builds (``Dockerfile`` and ``docker/cloud-run.Dockerfile``) so
+all schema: 3 models — especially multi-thousand-part kilns like ``kawaii`` and ``bidai`` —
+serve from disk in milliseconds without live OpenCascade contention.
+"""
+
+from __future__ import annotations
+
+import concurrent.futures
+import os
+import sys
+import time
+from pathlib import Path
+
+from kilndesigner.resolved.surface import default_resolved_dir, prewarm_model
+
+HEAVY_FIRST = ("kawaii", "bidai", "meaders-groundhog")
+
+
+def _warm_one(args: tuple[str, str, str]) -> tuple[str, int, float]:
+    model_id, resolved_dir, cache_dir = args
+    t0 = time.monotonic()
+    info = prewarm_model(
+        model_id,
+        resolved_dir=Path(resolved_dir),
+        cache_dir=Path(cache_dir),
+        tolerances=(4.0, 2.0),
+    )
+    return model_id, int(info["part_count"]), time.monotonic() - t0
+
+
+def prewarm_all(resolved_dir: Path, cache_dir: Path, max_workers: int | None = None) -> int:
+    """Pre-warm every ``*.yaml`` model in ``resolved_dir`` into ``cache_dir``."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    available = sorted(p.stem for p in resolved_dir.glob("*.yaml"))
+    ordered = [m for m in HEAVY_FIRST if m in available] + [
+        m for m in available if m not in HEAVY_FIRST
+    ]
+    if not ordered:
+        print(f"No resolved YAML models found in {resolved_dir}", file=sys.stderr)
+        return 1
+    workers = max_workers or min(4, len(ordered), os.cpu_count() or 2)
+    jobs = [(m, str(resolved_dir), str(cache_dir)) for m in ordered]
+    t_total = time.monotonic()
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+        for model_id, part_count, elapsed in pool.map(_warm_one, jobs):
+            print(f"[prewarm] {model_id}: {part_count} parts in {elapsed:.1f}s")
+    print(f"[prewarm] {len(ordered)} models cached in {time.monotonic() - t_total:.1f}s")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    resolved_dir = Path(args[0]) if len(args) >= 1 else default_resolved_dir()
+    cache_dir = Path(args[1]) if len(args) >= 2 else (resolved_dir / ".cache")
+    return prewarm_all(resolved_dir, cache_dir)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

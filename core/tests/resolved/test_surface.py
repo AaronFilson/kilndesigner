@@ -1,14 +1,27 @@
-"""Tests for ``kilndesigner.resolved.surface`` adapter exposing the 6 CAD models."""
+"""Tests for ``kilndesigner.resolved.surface`` adapter exposing the schema: 3 CAD models."""
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
+from kilndesigner.resolved import surface
 from kilndesigner.resolved.surface import (
     RESOLVED_TO_DESIGN2,
+    clear_resolved_caches,
+    default_resolved_cache_dir,
+    default_resolved_dir,
     list_resolved_models,
+    prewarm_model,
     resolved_detail,
     resolved_mesh_3d,
     resolved_sheet_svg,
@@ -21,6 +34,7 @@ def test_list_and_detail_resolved_models() -> None:
     ids = {it["id"] for it in items}
     assert ids == set(RESOLVED_TO_DESIGN2)
     assert "bidai" in ids
+    assert "kawaii" in ids
 
     detail = resolved_detail("kahler-salt")
     assert detail["id"] == "kahler-salt"
@@ -29,6 +43,8 @@ def test_list_and_detail_resolved_models() -> None:
     assert detail["total_volume_m3"] > 0.0
     assert len(detail["values"]) > 5
     json.dumps(detail, allow_nan=False)
+    # In-memory detail cache hit
+    assert resolved_detail("kahler-salt") is detail
 
 
 def test_resolved_mesh_3d_and_sheet_svg() -> None:
@@ -44,6 +60,7 @@ def test_resolved_mesh_3d_and_sheet_svg() -> None:
 
     svg = resolved_sheet_svg("skutt-km-1227-3")
     assert "<svg" in svg
+    assert resolved_sheet_svg("skutt-km-1227-3") is svg
 
 
 def test_resolved_surface_rejects_invalid_ids() -> None:
@@ -51,3 +68,159 @@ def test_resolved_surface_rejects_invalid_ids() -> None:
         resolved_detail("../escape")
     with pytest.raises(FileNotFoundError):
         resolved_detail("does-not-exist")
+
+
+def test_resolved_disk_cache_and_prewarm_skip_opencascade(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    resolved_root = tmp_path / "resolved"
+    resolved_root.mkdir()
+    src = default_resolved_dir() / "skutt-km-1227-3.yaml"
+    (resolved_root / "skutt-km-1227-3.yaml").write_text(
+        src.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    assert default_resolved_cache_dir(resolved_root) is None
+    cache_dir = resolved_root / ".cache"
+
+    summary = prewarm_model(
+        "skutt-km-1227-3",
+        resolved_dir=resolved_root,
+        cache_dir=cache_dir,
+        tolerances=(4.0,),
+    )
+    assert summary["id"] == "skutt-km-1227-3"
+    assert summary["part_count"] > 5
+    assert default_resolved_cache_dir(resolved_root) == cache_dir
+
+    monkeypatch.setenv("KILNDESIGNER_RESOLVED_CACHE", str(cache_dir))
+    assert default_resolved_cache_dir(resolved_root) == cache_dir
+
+    clear_resolved_caches()
+
+    def _fail_occt(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("OpenCascade build should not run on a pre-warmed disk cache hit")
+
+    monkeypatch.setattr(surface, "_load_or_build_solid", _fail_occt)
+    detail = resolved_detail("skutt-km-1227-3", resolved_dir=resolved_root)
+    mesh = resolved_mesh_3d("skutt-km-1227-3", tolerance_mm=4.0, resolved_dir=resolved_root)
+    svg = resolved_sheet_svg("skutt-km-1227-3", resolved_dir=resolved_root)
+    assert detail["part_count"] == summary["part_count"]
+    assert mesh["part_count"] > 5
+    assert "<svg" in svg
+
+
+def test_single_flight_concurrent_solid_and_bounded_eviction(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from kilndesigner.resolved import build as resolved_build
+
+    clear_resolved_caches()
+    real_kind_of = resolved_build.kind_of
+    build_calls = 0
+    count_lock = threading.Lock()
+
+    def _counting_kind_of(kiln: object) -> object:
+        kind = real_kind_of(kiln)  # type: ignore[arg-type]
+        real_solid = kind.solid
+
+        class _KindProxy:
+            def __getattr__(self, name: str) -> object:
+                return getattr(kind, name)
+
+            def solid(self, k: object) -> object:
+                nonlocal build_calls
+                with count_lock:
+                    build_calls += 1
+                time.sleep(0.05)
+                return real_solid(k)
+
+        return _KindProxy()
+
+    monkeypatch.setattr(resolved_build, "kind_of", _counting_kind_of)
+    no_cache = tmp_path / "ro-cache"
+
+    # Two concurrent callers per endpoint wait behind _OCCT_LOCK, exercising both
+    # single-flight solid reuse and post-lock cache hits (lines 169, 232, 315).
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        f1a = pool.submit(resolved_detail, "skutt-km-1227-3", cache_dir=no_cache)
+        f1b = pool.submit(resolved_detail, "skutt-km-1227-3", cache_dir=no_cache)
+        f2a = pool.submit(resolved_mesh_3d, "skutt-km-1227-3", 6.0, None, cache_dir=no_cache)
+        f2b = pool.submit(resolved_mesh_3d, "skutt-km-1227-3", 6.0, None, cache_dir=no_cache)
+        f3a = pool.submit(resolved_sheet_svg, "skutt-km-1227-3", None, cache_dir=no_cache)
+        f3b = pool.submit(resolved_sheet_svg, "skutt-km-1227-3", None, cache_dir=no_cache)
+        assert f1a.result()["id"] == f1b.result()["id"] == "skutt-km-1227-3"
+        assert f2a.result()["id"] == f2b.result()["id"] == "skutt-km-1227-3"
+        assert "<svg" in f3a.result()
+        assert "<svg" in f3b.result()
+
+    assert build_calls == 1
+
+    # Sequentially building 3 distinct models keeps _SOLID_CACHE bounded to _MAX_SOLID_CACHE (2)
+    resolved_detail("kahler-salt", cache_dir=no_cache)
+    resolved_detail("olsen-fast-fire", cache_dir=no_cache)
+    assert len(surface._SOLID_CACHE) <= 2  # pyright: ignore[reportPrivateUsage]
+
+
+def test_resolved_mesh_handles_empty_and_tuple_vertices(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    clear_resolved_caches()
+
+    def _fake_load(
+        verts_tris: list[tuple[list[object], list[tuple[int, int, int]]]],
+    ) -> tuple[Any, Any, Any]:
+        class _DummyBody:
+            def __init__(self, vt: tuple[list[object], list[tuple[int, int, int]]]) -> None:
+                self._vt = vt
+
+            def tessellate(self, _tol: float) -> tuple[list[object], list[tuple[int, int, int]]]:
+                return self._vt
+
+        parts = [
+            SimpleNamespace(name=f"p{i}", kind="wall", material="brick", solid=_DummyBody(vt))
+            for i, vt in enumerate(verts_tris)
+        ]
+        return SimpleNamespace(name="Dummy"), None, SimpleNamespace(parts=parts)
+
+    def _empty_load(_path: Path, _mtime: int) -> tuple[Any, Any, Any]:
+        return _fake_load([([], [])])
+
+    def _tuple_load(_path: Path, _mtime: int) -> tuple[Any, Any, Any]:
+        return _fake_load(
+            [([(0.0, 0.0, 0.0), (1000.0, 0.0, 0.0), (0.0, 1000.0, 0.0)], [(0, 1, 2)])]
+        )
+
+    empty_cache = tmp_path / "empty-c"
+    tuple_cache = tmp_path / "tuple-c"
+    monkeypatch.setattr(surface, "_load_or_build_solid", _empty_load)
+    empty_res = resolved_mesh_3d("skutt-km-1227-3", tolerance_mm=5.0, cache_dir=empty_cache)
+    assert empty_res["part_count"] == 0
+    assert empty_res["bounds"] == {"min": [0.0, 0.0, 0.0], "max": [1.0, 1.0, 1.0]}
+
+    clear_resolved_caches()
+    monkeypatch.setattr(surface, "_load_or_build_solid", _tuple_load)
+    tuple_res = resolved_mesh_3d("skutt-km-1227-3", tolerance_mm=5.0, cache_dir=tuple_cache)
+    assert tuple_res["part_count"] == 1
+    assert tuple_res["bounds"] == {"min": [0.0, 0.0, 0.0], "max": [1.0, 1.0, 0.0]}
+    clear_resolved_caches()
+
+
+def test_prewarm_script_on_subset_directory(tmp_path: Path) -> None:
+    path = Path(__file__).parents[3] / "scripts" / "prewarm_resolved.py"
+    resolved_sub = tmp_path / "resolved"
+    resolved_sub.mkdir()
+    for name in ("skutt-km-1227-3.yaml", "kahler-salt.yaml"):
+        src = default_resolved_dir() / name
+        (resolved_sub / name).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+
+    proc = subprocess.run(
+        [sys.executable, str(path), str(resolved_sub), str(resolved_sub / ".cache")],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[prewarm] 2 models cached" in proc.stdout
+
+    files = list((resolved_sub / ".cache").glob("*"))
+    assert any("skutt-km-1227-3-" in f.name and f.name.endswith("-detail.json") for f in files)
+    assert any("kahler-salt-" in f.name and f.name.endswith("-mesh-4.json") for f in files)
