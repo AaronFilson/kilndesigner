@@ -1641,4 +1641,30 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
       expect(yaml().state.doc.toString()).toBe("schema: 2\nname: Synthesized Olsen\nmode: user\n"),
     );
   });
+
+  it("shows an error alert in ResolvedCadPanel when CAD detail or mesh fails", async () => {
+    server.routes.set("GET /api/v2/catalog", () => json([]));
+    server.routes.set("GET /api/v2/resolved", () =>
+      json([
+        {
+          id: "kawaii",
+          name: "Kawaii climbing kiln (1984)",
+          kind: "climbing",
+          design2_id: "kawaii",
+          source_count: 10,
+          value_count: 90,
+        },
+      ]),
+    );
+    server.routes.set("GET /api/v2/resolved/kawaii", () =>
+      json({ detail: "Kawaii CAD timed out" }, 504, "Gateway Timeout"),
+    );
+    server.routes.set("GET /api/v2/resolved/kawaii/mesh", () =>
+      json({ detail: "Kawaii mesh failed" }, 500, "Internal Server Error"),
+    );
+
+    await app("/reference");
+    fireEvent.click(await screen.findByRole("tab", { name: "Brick-by-Brick CAD (schema: 3)" }));
+    expect(await screen.findByText("Kawaii CAD timed out")).toBeTruthy();
+  });
 });

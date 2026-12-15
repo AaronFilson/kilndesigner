@@ -871,8 +871,8 @@ export function useV2ResolvedModels(enabled = true) {
     enabled,
     staleTime: Infinity,
     retry: false,
-    queryFn: async (): Promise<V2ResolvedSummary[]> => {
-      const { data, error, response } = await api.GET("/api/v2/resolved");
+    queryFn: async ({ signal }): Promise<V2ResolvedSummary[]> => {
+      const { data, error, response } = await api.GET("/api/v2/resolved", { signal });
       return data ?? fail(response, error);
     },
   });
@@ -885,9 +885,10 @@ export function useV2ResolvedDetail(modelId: string | null | undefined, enabled 
     enabled: enabled && Boolean(modelId),
     staleTime: Infinity,
     retry: false,
-    queryFn: async (): Promise<V2ResolvedDetailResponse> => {
+    queryFn: async ({ signal }): Promise<V2ResolvedDetailResponse> => {
       const { data, error, response } = await api.GET("/api/v2/resolved/{model_id}", {
         params: { path: { model_id: modelId ?? "" } },
+        signal,
       });
       return data ?? fail(response, error);
     },
@@ -905,9 +906,10 @@ export function useV2ResolvedMesh(
     enabled: enabled && Boolean(modelId),
     staleTime: Infinity,
     retry: false,
-    queryFn: async (): Promise<V2ResolvedMeshResponse> => {
+    queryFn: async ({ signal }): Promise<V2ResolvedMeshResponse> => {
       const { data, error, response } = await api.GET("/api/v2/resolved/{model_id}/mesh", {
         params: { path: { model_id: modelId ?? "" }, query: { tolerance_mm: toleranceMm } },
+        signal,
       });
       return data ?? fail(response, error);
     },

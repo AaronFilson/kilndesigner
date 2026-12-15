@@ -1391,7 +1391,9 @@ async def list_v2_resolved() -> list[schemas.V2ResolvedSummary]:
 
 
 @router.get("/v2/resolved/{model_id}")
-async def get_v2_resolved_detail(model_id: str) -> schemas.V2ResolvedDetailResponse:
+async def get_v2_resolved_detail(
+    model_id: str, response: Response
+) -> schemas.V2ResolvedDetailResponse:
     """Return values ledger, B-rep solid part counts, and checks for one resolved CAD kiln."""
 
     def _run() -> schemas.V2ResolvedDetailResponse:
@@ -1401,12 +1403,15 @@ async def get_v2_resolved_detail(model_id: str) -> schemas.V2ResolvedDetailRespo
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
         return schemas.V2ResolvedDetailResponse.model_validate(detail)
 
-    return await anyio.to_thread.run_sync(_run)
+    result = await anyio.to_thread.run_sync(_run)
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return result
 
 
 @router.get("/v2/resolved/{model_id}/mesh")
 async def get_v2_resolved_mesh(
     model_id: str,
+    response: Response,
     tolerance_mm: Annotated[float, Query(ge=0.5, le=20.0)] = 2.0,
 ) -> schemas.V2ResolvedMeshResponse:
     """Return tessellated OpenCascade B-rep triangles in SI meters for 3D WebGL/SVG viewing."""
@@ -1420,7 +1425,9 @@ async def get_v2_resolved_mesh(
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
         return schemas.V2ResolvedMeshResponse.model_validate(payload)
 
-    return await anyio.to_thread.run_sync(_run)
+    result = await anyio.to_thread.run_sync(_run)
+    response.headers["Cache-Control"] = "public, max-age=300"
+    return result
 
 
 @router.get(
@@ -1438,7 +1445,11 @@ async def get_v2_resolved_sheet_svg(model_id: str) -> Response:
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
     svg = await anyio.to_thread.run_sync(_run)
-    return Response(content=svg, media_type="image/svg+xml")
+    return Response(
+        content=svg,
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=300"},
+    )
 
 
 def _is_https(request: Request) -> bool:

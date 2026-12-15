@@ -26,6 +26,18 @@ COPY mcp-server mcp-server
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --no-editable
 
 
+FROM python:3.14-slim-trixie AS resolved-prewarm
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+        libgl1 libx11-6 libexpat1 \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /app/.venv /app/.venv
+COPY examples/resolved /app/examples/resolved
+COPY scripts/prewarm_resolved.py /app/scripts/prewarm_resolved.py
+RUN /app/.venv/bin/python /app/scripts/prewarm_resolved.py /app/examples/resolved /app/examples/resolved/.cache
+
+
 FROM python:3.14-slim-trixie
 # OpenCascade links against OpenGL and X11, though nothing here draws on a screen
 RUN apt-get update \
@@ -36,7 +48,7 @@ RUN useradd --uid 10001 --create-home kilndesigner \
     && mkdir /data && chown kilndesigner /data
 COPY --from=build /app/.venv /app/.venv
 COPY examples/design2 /app/examples/design2
-COPY examples/resolved /app/examples/resolved
+COPY --from=resolved-prewarm /app/examples/resolved /app/examples/resolved
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 KILNDESIGNER_DATA_DIR=/data KILNDESIGNER_EXAMPLES=/app/examples
 USER kilndesigner
 WORKDIR /home/kilndesigner
