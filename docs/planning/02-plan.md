@@ -430,9 +430,9 @@ references used. The plans print the working, so a builder can check it.
     - Completed in Phases D2–G (2026-12-01): `v1` physics, `model.py`, and `examples/olsen/` were
       retired and Phases E–G + `ux-quick-wins` merged to `main` (Cloud Run deployment live).
 
-### Where things stand (2026-12-12) & Unified Forward Plan
+### Where things stand (2026-12-13) & Unified Forward Plan
 
-- **Engine v2 + Surfaces (`main`, Phases D2–G + PRs #29–#35):** `design2` (`schema: 2`, ADR 0018)
+- **Engine v2 + Surfaces (`main`, Phases D2–G + PRs #29–#39):** `design2` (`schema: 2`, ADR 0018)
   is the strict zero-invention source format for all 52 built Olsen reference kilns, 20 templates,
   and 13 user examples. Engine v2 powers the CLI (`v2-*`), FastAPI (`/api/v2/*`), `arq` worker,
   MCP server, and React Web UI (`/reference`, `/designs/*`, `/compare`, `/share`).
@@ -453,30 +453,42 @@ references used. The plans print the working, so a builder can check it.
     integrator + throat-referenced low-$Re$ $K(Re)$ correlations and Morris sensitivity ranking.
     Optional two-way 3D `OpenFOAM v2512` (`R2-2`) remains available for asymmetric 3D CAD audits.
 - **Unified Forward Milestones (`U1–U5`):**
-  - **U1 — Explicit-Choice Resolution & Unified Setting (`v2/resolve.py`, `data/reference_kilns.yaml`, `v2/schedule.py`):**
-    Keep `design2` strictly source-pure (`resolve=False` default on low-level checks), while providing
+  - **U1 — Explicit-Choice Resolution & Unified Setting (`v2/resolve.py`, `data/reference_kilns.yaml`, `v2/schedule.py`) — SHIPPED (`main`, PRs #36–#39):**
+    Keeps `design2` strictly source-pure (`resolve=False` default on low-level checks), while providing
     explicit, cited `ResolvedChoice` completion (`resolve=True` default in UI/workbench) and one
     unified `Setting` schema across `v2`, `design2`, and `resolved` (replacing unsourced constants
     in `v2/schedule.py`).
-  - **U2 — Round 2 Physics Promotion & 52/52 Reference Matching (`v2/heat/{cones_kinetic,loss_bands,cantera_psr,fem25d}.py`, `v2/benchmarks.py`):**
-    Promote zero-Docker `R2-5`/`R2-4` physics into `core/`, fix catenary zero-area geometry and
-    target-stop firing limits, and run all **52 / 52** resolved reference kilns through 2D/3D
-    geometry, cold/hot statics, BOM, transient firing + spatial $\Delta\text{Cone}$, and a
+  - **U2 — Round 2 Physics Promotion & 52/52 Reference Matching (`v2/heat/{cones_kinetic,loss_bands,cantera_psr,fem25d}.py`, `v2/benchmarks.py`) — SHIPPED (`main`, PRs #36–#39):**
+    Promoted zero-Docker `R2-5`/`R2-4` physics into `core/`, fixed catenary zero-area geometry and
+    target-stop firing limits, and verified all **52 / 52** resolved reference kilns through 2D/3D
+    geometry, cold/hot statics, BOM, transient firing + spatial $\Delta\text{Cone}$, and the
     **Reference Match Scorecard** (`PrintedBenchmark`) against printed book records.
-  - **U3 — Reference-Backed New Kiln Synthesis (`v2/synthesize.py`):**
+  - **U3 — Reference-Backed New Kiln Synthesis (`v2/synthesize.py`) — SHIPPED (`main`, PRs #36–#39):**
     Given a potter's design brief (stacking volume, target cone, fuel, draft, lining, max outside
-    width, elevation, car vs door), retrieve the closest built reference kilns from
-    `data/reference_kilns.yaml`, synthesize a complete zero-missing-field `schema: 2` kiln, verify
-    statics/draft/firing/uniformity, and rank key design choices.
-  - **U4 — Full UI & Surface Parity (`api/`, `cli/`, `mcp-server/`, `web/`):**
-    Auto-analyze all 52 reference kilns in `/reference` with explicit-choice toggle, Reference Match
-    Scorecard, Spatial Cone Map, Choices Ledger, inline firing curves, and 1-click access to all 6
-    `resolved` (`schema: 3`) OpenCascade B-rep 3D meshes and cut sheets, plus **"Design from Spec"**
-    and **"Design Similar Kiln"** workflows in `/designs/new`.
-  - **U5 — Expanding Parameterized `resolved` Brick-by-Brick Families:**
-    Continue adding parameterized `build123d` + `laid.py` families on `resolved/build.py` (starting
-    with a wood/gas downdraft family and the owner's PNW electric+propane castable-dome cross-draft
-    hybrid).
+    width, elevation, car vs door), retrieves the closest built reference kilns from
+    `data/reference_kilns.yaml`, synthesizes a complete zero-missing-field `schema: 2` kiln, verifies
+    statics/draft/firing/uniformity, and ranks key design choices.
+  - **U4 — Full UI & Surface Parity (`api/`, `cli/`, `mcp-server/`, `web/`) — SHIPPED (`main`, PRs #36–#39):**
+    Exposes all 52 reference kilns in `/reference` with explicit-choice provenance (`*` completed
+    dims toggled via `"Complete unprinted parts (*)"`), Reference Match Scorecard, Spatial Cone Map,
+    Choices Ledger, inline firing curves, 85-spec `v2/geometry.py` 2D/3D fallback views, headless
+    Cloud Run OpenCascade serving + `scripts/cloud_run_smoke.py` CI/deploy gate, inline access to
+    the 6 `resolved` (`schema: 3`) OpenCascade B-rep 3D meshes and `drawing.cut` SVG sheets, plus
+    **"Design from Spec"** and **"Design Similar Kiln"** workflows in `/designs/new`.
+  - **U5 — Full 52-Kiln OpenCascade Brick-by-Brick Coverage (`kilndesigner.resolved`, [12-11-26-faster-kilns.md](12-11-26-faster-kilns.md)):**
+    Visual review on 2026-12-13 confirmed that OpenCascade brick-by-brick models (`build123d` +
+    `laid.py` + `drawing.cut`) meet the buildable plan bar, whereas parametric 2.5D summary
+    extrusions (`v2/geometry.py` + `mesh3d.ts`) are retained strictly as an instant fallback until
+    each kiln's `schema: 3` model lands. Execution runs in two phases: (1) **Stage 1B** shared kernel
+    primitives (`laid.py` multi-wythe/arch/dome rings and gable spandrel clipping, `solid.py`
+    `loft_vault`/`revolve_profile`/`groin_vault`/`hillside_bank`, unified `setting.py`, and
+    `drawing.py` automated label-clash checks) + converting the 4 monolithic `resolved/` models to
+    laid bricks; (2) **Waves A–E** across **7 families** covering all remaining **48 of 52** built
+    reference kilns plus `pnw-hybrid-crossdraft` (`fast-fire`, `updraft`, `climbing-chambers` led
+    by `bidai`, `tube-and-groundhog`, `box-downdraft-crossdraft`, `round-and-bottle-updraft`, and
+    `crossing-vault`), registering each kiln in `RESOLVED_TO_DESIGN2` so `/reference` promotes it
+    automatically to `Brick CAD 3D` / `CAD Sheet` and teaching `v2/synthesize.py` to emit `schema: 3`
+    resolved models once all 7 families live in `build.KINDS`.
 
 **First, before any item below: [the designs plan](11-18-26-designs.md)** (the owner,
 2026-11-18). The review of every design found 304 problems (45 critical), so the designs are

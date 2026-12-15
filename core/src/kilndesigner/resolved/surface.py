@@ -1,4 +1,4 @@
-"""Adapter exposing the 6 ``schema: 3`` OpenCascade brick-by-brick CAD models to API/UI/MCP."""
+"""Adapter exposing the ``schema: 3`` OpenCascade brick-by-brick CAD models to API/UI/MCP."""
 
 from __future__ import annotations
 
@@ -13,7 +13,9 @@ if TYPE_CHECKING:
 MM: float = 1000.0
 
 RESOLVED_TO_DESIGN2: dict[str, str | None] = {
+    "bidai": "bidai",
     "kahler-salt": "kahler-salt",
+    "kawaii": "kawaii",
     "meaders-groundhog": "meaders-david",
     "olsen-50-car": "olsen-kit-50",
     "olsen-50-patent": "olsen-kit-50",

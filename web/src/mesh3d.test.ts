@@ -646,6 +646,41 @@ describe("orbitCameraMatrix and projectMeshToSvgFaces", () => {
     expect(cadMesh.triangleCount).toBeGreaterThan(0);
     expect(cadMesh.faces.some((f) => f.layer === "arch_brick")).toBe(true);
     expect(cadMesh.faces.some((f) => f.layer === "steel_frame")).toBe(true);
+
+    const withOvercoat = {
+      ...cad,
+      parts: [
+        ...cad.parts,
+        {
+          name: "brick-a",
+          kind: "wall",
+          material: "fireclay",
+          positions: [0, 0, 0, 0.2, 0, 0, 0.2, 0.1, 0.1],
+          indices: [0, 1, 2],
+        },
+        {
+          name: "brick-b",
+          kind: "wall",
+          material: "fireclay",
+          positions: [0.2, 0, 0, 0.4, 0, 0, 0.4, 0.1, 0.1],
+          indices: [0, 1, 2],
+        },
+        {
+          name: "vault-overcoat",
+          kind: "overcoat",
+          material: "clay-straw-earth-overcoat",
+          positions: [0, 0, 0.5, 0.5, 0, 0.5, 0.5, 0.1, 0.55],
+          indices: [0, 1, 2],
+        },
+      ],
+    };
+    const bareBricks = buildResolvedCadMesh(withOvercoat, { hideOvercoat: true });
+    expect(bareBricks.faces.some((f) => f.layer === "overcoat")).toBe(false);
+    const brickAFace = bareBricks.faces.find((f) => f.part === "brick-a");
+    const brickBFace = bareBricks.faces.find((f) => f.part === "brick-b");
+    expect(brickAFace?.color).not.toBe(brickBFace?.color);
+    const fullWithOvercoat = buildResolvedCadMesh(withOvercoat, { hideOvercoat: false });
+    expect(fullWithOvercoat.faces.some((f) => f.layer === "overcoat")).toBe(true);
   });
 
   it("extrudes transverse vaults with spandrel walls, polygonal flat lids, sail domes, and tapered chimneys", () => {

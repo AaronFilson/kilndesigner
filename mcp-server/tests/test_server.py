@@ -904,8 +904,10 @@ firing:
     with pytest.raises(ToolError, match="ware_volume_l"):
         synth_fn(ware_volume_l=-10.0)
 
+    from kilndesigner.resolved.surface import RESOLVED_TO_DESIGN2
+
     resolved_resp = ok("list_resolved_kilns")
-    assert len(resolved_resp["kilns"]) == 6
+    assert len(resolved_resp["kilns"]) == len(RESOLVED_TO_DESIGN2)
     resolved_detail_data = ok("get_resolved_kiln", {"model_id": "skutt-km-1227-3"})
     assert resolved_detail_data["id"] == "skutt-km-1227-3"
     assert resolved_detail_data["part_count"] > 0
