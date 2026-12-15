@@ -203,6 +203,11 @@ test("/v2 redirects to /reference, browses catalog with 2D blueprint SVG, checks
   await fastBtn.click();
 
   await expect(page.locator(".cm-content")).toContainText("Olsen fast-fire wood kiln");
+  await expect(
+    page.getByRole("heading", { name: "Brick CAD 3D (olsen-fast-fire)" }),
+  ).toBeVisible();
+  await expect(page.locator(".viewer-3d-frame")).toBeVisible();
+  await page.getByRole("button", { name: "2D", exact: true }).click();
   await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
   await expect(page.getByRole("img", { name: "Plan view (x-y)" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Cross-section view (x-z)" })).toBeVisible();

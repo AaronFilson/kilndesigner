@@ -115,7 +115,7 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     ax.annotate(
         "AIR / lintel /\nSTOKING",
         (0.0, inches(g.air_height + g.lintel / 2)),
-        (-8.0, inches(g.fb_crown) + 18.0),
+        (-4.0, inches(g.fb_crown) + 30.0),
         fontsize=6.5,
         color=PORT,
         ha="right",
@@ -123,8 +123,8 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     )
     ax.annotate(
         "ENCLOSED\nDOGI DOME",
-        (inches(g.fb_length * 0.35), inches(g.fb_crown + g.fb_arch + g.overcoat)),
-        (inches(g.fb_length * 0.35), inches(g.fb_crown) + 27.0),
+        (inches(g.fb_length * 0.38), inches(g.fb_crown + g.fb_arch + g.overcoat)),
+        (inches(g.fb_length * 0.38), inches(g.fb_crown) + 32.0),
         fontsize=6,
         color=INK,
         ha="center",

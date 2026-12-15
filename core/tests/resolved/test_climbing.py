@@ -179,6 +179,7 @@ def test_climbing_geometry_refuses_unbuildable_designs() -> None:
         (
             {
                 "doors.head": "lintel",
+                "doors.height": "32 in",
                 "ports.spy_sills": ["20 in", "56 in", "50 in"],
                 "ports.spy_shares": ["0.3", "0.76", "0.75"],
             },
@@ -195,6 +196,24 @@ def test_climbing_geometry_refuses_unbuildable_designs() -> None:
                 data[sec][key] = {"value": val, "choice": "bad test"}
         with pytest.raises(ValueError, match=pattern):
             ClimbingGeometry.of(ClimbingKiln.model_validate(data))
+
+
+def _assert_probe_clear(solid: Solid[ClimbingGeometry], probe: bd.Part) -> None:
+    """Assert a probe solid intersects zero parts (filtering by bounding box first)."""
+    pbb = probe.bounding_box()
+    for p in solid.parts:
+        bb = p.solid.bounding_box()
+        if (
+            bb.max.X <= pbb.min.X + 1e-6
+            or pbb.max.X <= bb.min.X + 1e-6
+            or bb.max.Y <= pbb.min.Y + 1e-6
+            or pbb.max.Y <= bb.min.Y + 1e-6
+            or bb.max.Z <= pbb.min.Z + 1e-6
+            or pbb.max.Z <= bb.min.Z + 1e-6
+        ):
+            continue
+        inter = p.solid & probe
+        assert sum(s.volume for s in inter.solids()) < 1.0  # mm^3
 
 
 @pytest.mark.geometry
@@ -260,9 +279,7 @@ def test_bidai_solid_ports_spyholes_xcaf_and_connectivity(
             g.spy_diameter * 0.35,
             g.wall_side + g.overcoat + 0.02,
         )
-        for p in bidai_solid.parts:
-            inter = p.solid & probe_bore
-            assert sum(s.volume for s in inter.solids()) < 1.0  # mm^3
+        _assert_probe_clear(bidai_solid, probe_bore)
 
     # Optional door cone peeps remain buildable and cut cleanly when enabled
     peep_data = varied(BIDAI).model_dump(by_alias=True)
@@ -456,6 +473,18 @@ def test_kawaii_geometry_and_printed_closures(kawaii_kiln: ClimbingKiln) -> None
     assert g.fb_side_stoke is not None
     assert g.chimney_flues == 6
     assert inches(g.chimney_flue_width) == pytest.approx(9.0)
+    stub = Solid(
+        g,
+        (
+            KilnPart(
+                "stub",
+                climbing.WALL_KIND,
+                "firebrick-medium-duty-smithfield",
+                box((0.0, 0.0, 0.0), (0.2, 0.2, 0.2)),
+            ),
+        ),
+    )
+    assert label_clashes(draw(kawaii_kiln, stub)) == []
 
 
 @pytest.mark.geometry
@@ -489,9 +518,7 @@ def test_kawaii_solid_side_domed_vaults_ports_and_connectivity(
             g.spy_diameter * 0.35,
             g.wall_side + g.overcoat + 0.02,
         )
-        for p in kawaii_solid.parts:
-            inter = p.solid & probe_bore
-            assert sum(s.volume for s in inter.solids()) < 1.0  # mm^3
+        _assert_probe_clear(kawaii_solid, probe_bore)
 
     # Side-domed vault camber: centerline bricks rise noticeably above side edges
     ch1_crown_bricks = [
@@ -515,9 +542,7 @@ def test_kawaii_solid_side_domed_vaults_ports_and_connectivity(
             (x_lo, fsy - fsw * 0.35, fsz + fsh * 0.2),
             (x_hi, fsy + fsw * 0.35, fsz + fsh * 0.8),
         )
-        for p in kawaii_solid.parts:
-            inter = p.solid & probe_box
-            assert sum(s.volume for s in inter.solids()) < 1.0  # mm^3
+        _assert_probe_clear(kawaii_solid, probe_box)
 
     # Single-sided left and right lintel-door drawings annotate cleanly with zero clashes
     for side_choice in ("left", "right"):
