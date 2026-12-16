@@ -19,7 +19,9 @@ _MAX_SOLID_CACHE = 2
 
 RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "bidai": "bidai",
+    "blakebrough-sturt": "blakebrough-sturt",
     "bowen-mountain": "bowen-mountain",
+    "breda-bottle": "breda-bottle",
     "chappell-domura": "chappell-domura",
     "electric-car-45": "electric-car-45",
     "example-catenary-gas-kiln": "example-catenary-gas-kiln",
@@ -30,6 +32,7 @@ RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "kahler-salt": "kahler-salt",
     "kaneko-car": "kaneko-car",
     "kawaii": "kawaii",
+    "kitade-tojilo": "kitade-tojilo",
     "meaders-cheever": "meaders-cheever",
     "meaders-groundhog": "meaders-david",
     "olsen-50-car": "olsen-kit-50",
@@ -39,6 +42,9 @@ RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "olsen-kit-16": "olsen-kit-16",
     "olsen-kit-24": "olsen-kit-24",
     "olsen-kit-100": "olsen-kit-100",
+    "olsen-three-chamber": "olsen-three-chamber",
+    "phoenix-nh": "phoenix-nh",
+    "phoenix-wright": "phoenix-wright",
     "pnw-hybrid-crossdraft": "pnw-hybrid-crossdraft",
     "skutt-km-1227-3": "example-round-electric",
     "updraft-test-1": "updraft-test-1",

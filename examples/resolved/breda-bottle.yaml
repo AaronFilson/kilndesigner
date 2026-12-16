@@ -1,0 +1,157 @@
+# Breda bottle kiln, Segra Pottery, Breda, near Barcelona, Spain (Olsen, The Kiln Book,
+# 4th ed., pp. 166-168, Figs. 6-49 to 6-53): 15 ft ID x 7 ft tall circular 24 in brick updraft
+# chamber bounded by 3 steel bands, 9 in dome with 21 perimeter + 8 inner exit flues & damper blocks,
+# 25 ft conical bottle chimney with 21 cone holes & cleaning door, 14 in perforated floor over
+# 37-bar grated firebox on a 2 x 3½ ft ash pit, and 2 ft perforated bagwall, fired on chestnut slats.
+schema: 3
+kind: round-fuel
+name: Breda bottle kiln, Segra Pottery
+sources:
+  pp166-168: "Olsen, The Kiln Book, 4th ed., pp. 166-168: '15ft inside diameter ... walls 24in thick ... 2ft bagwall ... 14in floor ... fired with chestnut slats 3ft long, 1800kg, 10h to Cone 01-2'"
+  fig-6-49: "Olsen p. 167, Fig. 6-49: exterior photo of Segra Pottery bottle kiln showing 3 iron bands & tall doorway above firebox mouth"
+  fig-6-50: "Olsen p. 167, Fig. 6-50: exploded elevation showing 15' ID x 7' tall cylinder, 25' conical chimney (152\" foot -> 12' ID shoulder), 40\" segmental mouth, 37 grate bars running 8' in"
+  fig-6-51: "Olsen p. 167, Fig. 6-51: section across firebox showing 2' x 3½' ash pit, 3' firebox above metal grate, 4½\" x 4½\" INLET FLUES, and 2' bagwall (openings 9\" apart)"
+  fig-6-53: "Olsen p. 168, Fig. 6-53: perspective atop dome showing 21 perimeter 4½ x 5\" EXIT FLUES + DAMPER BLOCKS, 8 DOME EXIT FLUES, 21 CHIMNEY CONE HOLES 7\" x 15\", 9\" cone wall, and cleaning door"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (electric-and-thermal.md §4.7)"
+  wood-fire: "Mediterranean chestnut firewood slats (15% moisture, kiln-fuels.md §5 & p. 168)"
+figures:
+  fig-6-49-exterior:
+    title: "Segra Pottery bottle kiln exterior photo (Fig. 6-49)"
+    page: "Olsen p. 167, Fig. 6-49"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 156
+    crop: [0.00, 0.00, 0.34, 0.48]
+    kind: photo-finished
+    camera_side: oblique-front-right
+  fig-6-50-bottle:
+    title: "Exploded elevation & 25 ft bottle cone (Fig. 6-50)"
+    page: "Olsen p. 167, Fig. 6-50"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 156
+    crop: [0.35, 0.00, 0.90, 0.56]
+    kind: ortho-elev
+    camera_side: front
+  fig-6-51-firebox:
+    title: "Section across firebox & bagwall (Fig. 6-51)"
+    page: "Olsen p. 167, Fig. 6-51"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 156
+    crop: [0.00, 0.48, 0.58, 0.84]
+    kind: ortho-section
+    camera_side: front
+  fig-6-53-dome:
+    title: "Dome exits, damper blocks & cone holes (Fig. 6-53)"
+    page: "Olsen p. 168, Fig. 6-53"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 157
+    crop: [0.32, 0.44, 0.98, 0.80]
+    kind: schematic
+    camera_side: oblique-front-right
+questions:
+  dome-rise:
+    ask: "Dome rise is not printed directly on Fig. 6-50; what rise matches Olsen's 2½-3 in/ft band?"
+    chooses: ["40.5 in rise (2.7 in/ft spherical dome)", "37.5 in rise (2.5 in/ft flatter dome)"]
+    taken: "40.5 in spherical cap rise (2.7 in/ft across 15 ft ID)"
+    impact: "chamber dome volume and exit ring elevation"
+  bottle-top:
+    ask: "Fig. 6-50 runs off the top of the page above the 25 ft bottle; what top ID terminates the cone?"
+    taken: "60 in (5 ft) inside top diameter tapering cleanly above the 12 ft (144 in) lower shoulder"
+    impact: "natural draft outlet area and exit velocity"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick module"}
+  width: {value: 4.5 in, choice: "standard 4½ in brick width"}
+  thickness: {value: 2.5 in, choice: "standard 2½ in brick course"}
+chamber:
+  diameter: {value: 180 in, source: pp166-168}
+  height: {value: 84 in, source: fig-6-50}
+  wall: {value: 24 in, source: pp166-168}
+  material: {value: firebrick-medium-duty-smithfield, choice: "medium-duty brick walls for cone 01-2 earthenware"}
+floor:
+  thickness: {value: 14 in, source: pp166-168}
+  inlet_count: {value: 24, choice: "24 evenly spaced floor inlet flues round perimeter inside chamber wall"}
+  inlet_width: {value: 4.5 in, source: fig-6-51}
+  inlet_length: {value: 4.5 in, source: fig-6-51}
+  inlet_radius: {value: 74 in, choice: "ring outside the 60 in circular bagwall"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "heavy high-duty perforated floor"}
+firebox:
+  mouth_width: {value: 40 in, source: fig-6-50}
+  mouth_height: {value: 24 in, choice: "clear arched stoking mouth height over grate"}
+  ash_pit_width: {value: 24 in, source: fig-6-51}
+  below_grate: {value: 42 in, source: fig-6-51}
+  above_grate: {value: 36 in, source: fig-6-51}
+  length: {value: 96 in, source: fig-6-50}
+  bar_count: {value: 37, source: fig-6-50}
+  bar_gap: {value: 1 in, source: fig-6-51}
+  bar_thickness: {value: 2 in, choice: "heavy cast metal grate bar depth"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "high-duty refractory firebox housing"}
+  grate_material: {value: cast iron, choice: "37 metal grate bars (Fig. 6-51 METAL GRATE)"}
+bagwall:
+  radius: {value: 60 in, choice: "circular bagwall inside the 74 in perimeter floor inlets"}
+  height: {value: 24 in, source: pp166-168}
+  thickness: {value: 4.5 in, choice: "half-brick perforated cylindrical bagwall"}
+  hole_pitch: {value: 9 in, source: fig-6-51}
+  material: {value: firebrick-high-duty-jet-dp, choice: "refractory bagwall"}
+door:
+  width: {value: 42 in, source: fig-6-50}
+  height: {value: 72 in, choice: "6 ft tall bricked doorway directly above firebox mouth"}
+  spy_diameter: {value: 3 in, choice: "witness-cone spy hole & plug"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "removable bricked door closure"}
+dome:
+  rise: {value: 40.5 in, choice: "2.7 in/ft spherical dome rise", question: dome-rise}
+  thickness: {value: 9 in, choice: "9 in brick crown dome"}
+  perimeter_exits: {value: 21, source: fig-6-53}
+  perimeter_radius: {value: 73 in, source: fig-6-53, band: [69.5 in, 75 in]}
+  center_exits: {value: 8, source: fig-6-53}
+  center_radius: {value: 44 in, source: fig-6-53}
+  exit_width: {value: 4.5 in, source: fig-6-53}
+  exit_length: {value: 5 in, source: fig-6-53}
+  damper_thickness: {value: 2 in, choice: "movable refractory damper blocks on all 21 perimeter exits"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "domed brick vault"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "heavy damper blocks"}
+chimney:
+  foot_diameter: {value: 152 in, source: fig-6-50}
+  shoulder_height: {value: 24 in, source: fig-6-50}
+  shoulder_diameter: {value: 144 in, source: fig-6-50}
+  top_diameter: {value: 60 in, choice: "5 ft inside opening at 25 ft bottle cone top", question: bottle-top}
+  height: {value: 300 in, source: fig-6-50}
+  wall: {value: 9 in, source: fig-6-53}
+  cone_holes: {value: 21, source: fig-6-53}
+  cone_hole_width: {value: 7 in, source: fig-6-53}
+  cone_hole_height: {value: 15 in, source: fig-6-53}
+  cone_door_width: {value: 24 in, choice: "cone cleaning and dome repair door (Fig. 6-53)"}
+  cone_door_height: {value: 36 in, choice: "cone access doorway height"}
+  material: {value: building-brick-common, choice: "heavy common brick conical chimney stack"}
+setting:
+  shelf_width: {value: 72 in, choice: "ware setting footprint clearing 60 in radius bagwall"}
+  shelf_depth: {value: 72 in, choice: "ware setting footprint clearing 60 in radius bagwall"}
+  shelf_thickness: {value: 1.5 in, choice: "heavy earthenware setters"}
+  tiers: {value: 4, choice: "four stacked setting tiers inside 7 ft walls"}
+  post_size: {value: 3 in, choice: "3 in sturdy setting props"}
+bands:
+  count: {value: 3, source: fig-6-49}
+  width: {value: 2.5 in, choice: "wrought iron hoop bands around exterior wall"}
+  thickness: {value: 0.375 in, choice: "3/8 in iron band thickness"}
+fire:
+  moisture: {value: 0.15, source: wood-fire}
+  heating_value: {value: 19 MJ/kg, source: wood-fire}
+  air_ratio: {value: 1.30, choice: "open-flame chestnut-slat updraft firing"}
+  reducing_ratio: {value: 0.95, choice: "light clearing near finish"}
+  reduce_from: {value: 1850 degF, choice: "late firing threshold"}
+  climb: {value: 110 degC/h, choice: "10 h chestnut-slat climb to Cone 01-2 (p. 168)"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 3200 lb, choice: "domestic earthenware kiln charge (15 ft ID, ~1,190 cu ft chamber)"}
+  shelves: {value: 950 lb, choice: "four 6 x 6 ft setter bays"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "Breda pottery yard ambient"}
+rating:
+  cone: {value: "01", choice: "Cone 01-2 domestic earthenware target (p. 168 owner target)"}
+  temperature: {value: 2079 degF, choice: "Orton Cone 01 at 60 degC/hr"}
+printed:
+  chamber_diameter: {value: 180 in, source: pp166-168}
+  chamber_height: {value: 84 in, source: fig-6-50}
+  chimney_height: {value: 300 in, source: fig-6-50}
+  perimeter_exits: {value: 21, source: fig-6-53}
+  cone_holes: {value: 21, source: fig-6-53}

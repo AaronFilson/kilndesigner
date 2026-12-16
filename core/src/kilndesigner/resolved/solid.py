@@ -428,3 +428,31 @@ def under_arch(curve: Curve, half: float, top: float, y0: float, y1: float) -> b
     """The space under an arch's inside and over its springing line, from y0 to y1."""
     above = box((-half, y0, curve.springing), (half, y1, top))
     return common(barrel(curve, 0.0, y0, y1), above)
+
+
+def revolve_profile(
+    points_rz: Sequence[tuple[float, float]],
+    angle_deg: float = 360.0,
+    start_deg: float = 0.0,
+) -> bd.Part:
+    """Revolve an ``(r, z)`` meridional polygon (m) about the Z axis by ``angle_deg``."""
+    deduped: list[tuple[float, float, float]] = []
+    for r, z in points_rz:
+        pt = (max(0.0, r) * MM, 0.0, z * MM)
+        if not deduped or math.hypot(pt[0] - deduped[-1][0], pt[2] - deduped[-1][2]) > 1e-6:
+            deduped.append(pt)
+    if (
+        len(deduped) > 1
+        and math.hypot(deduped[0][0] - deduped[-1][0], deduped[0][2] - deduped[-1][2]) <= 1e-6
+    ):
+        deduped.pop()
+    if len(deduped) < 3 or angle_deg <= 0.0:
+        raise ValueError("revolve_profile requires at least 3 distinct points and angle_deg > 0")
+    face = bd.make_face(bd.Polyline(*deduped, close=True))
+    body = bd.revolve(face.faces()[0], axis=bd.Axis.Z, revolution_arc=angle_deg)
+    assert isinstance(body, bd.Part)
+    if abs(start_deg) > 1e-9:
+        rotated = bd.Rot(0, 0, start_deg) * body
+        assert isinstance(rotated, bd.Part)
+        return rotated
+    return body
