@@ -104,6 +104,15 @@ async def test_v2_resolved_cad_endpoints(
     items = listing.json()
     assert len(items) == len(RESOLVED_TO_DESIGN2)
     assert any(item["id"] == "bidai" for item in items)
+    by_id = {item["id"]: item for item in items}
+    assert by_id["kahler-salt"]["figure_count"] >= 1
+
+    kahler = await v2_client.get("/api/v2/resolved/kahler-salt")
+    assert kahler.status_code == 200, kahler.text
+    kd = kahler.json()
+    assert kd["figures"]
+    assert kd["questions"]
+    assert kd["unmodeled"]
 
     detail = await v2_client.get("/api/v2/resolved/skutt-km-1227-3")
     assert detail.status_code == 200, detail.text
@@ -111,6 +120,45 @@ async def test_v2_resolved_cad_endpoints(
     assert d["id"] == "skutt-km-1227-3"
     assert d["part_count"] > 0
     assert d["values"]
+
+    synth_elec = await v2_client.post(
+        "/api/v2/synthesize/resolved",
+        params={"tolerance_mm": 8.0},
+        json={
+            "ware_volume_l": 180.0,
+            "target_cone": "6",
+            "fuel_kind": "electric",
+            "draft_kind": "none",
+            "atmosphere": "oxidation",
+            "name": "API CAD Electric",
+            "run_firing": False,
+        },
+    )
+    assert synth_elec.status_code == 200, synth_elec.text
+    se = synth_elec.json()
+    assert se["kind"] == "box-electric"
+    assert se["part_count"] > 40
+    assert se["mesh"]["parts"]
+    assert "<svg" in se["sheet_svg"]
+
+    synth_gas = await v2_client.post(
+        "/api/v2/synthesize/resolved",
+        params={"tolerance_mm": 8.0},
+        json={
+            "ware_volume_l": 320.0,
+            "target_cone": "10",
+            "fuel_kind": "propane",
+            "draft_kind": "crossdraft",
+            "atmosphere": "reduction",
+            "name": "API CAD Crossdraft",
+            "run_firing": False,
+        },
+    )
+    assert synth_gas.status_code == 200, synth_gas.text
+    sg = synth_gas.json()
+    assert sg["kind"] == "crossdraft"
+    assert sg["part_count"] > 40
+    assert "schema: 3" in sg["yaml_text"]
 
     mesh = await v2_client.get(
         "/api/v2/resolved/skutt-km-1227-3/mesh", params={"tolerance_mm": 6.0}

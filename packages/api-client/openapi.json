@@ -1580,10 +1580,63 @@
         }
       }
     },
+    "/api/v2/synthesize/resolved": {
+      "post": {
+        "summary": "Post V2 Synthesize Resolved",
+        "description": "Synthesize a ``schema: 3`` OpenCascade brick-by-brick CAD kiln directly from a brief.",
+        "operationId": "post_v2_synthesize_resolved_api_v2_synthesize_resolved_post",
+        "parameters": [
+          {
+            "name": "tolerance_mm",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "maximum": 20.0,
+              "minimum": 1.0,
+              "default": 4.0,
+              "title": "Tolerance Mm"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2SynthesizeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2SynthesizeResolvedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/resolved": {
       "get": {
         "summary": "List V2 Resolved",
-        "description": "List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD models.",
+        "description": "List all ``schema: 3`` OpenCascade brick-by-brick CAD models.",
         "operationId": "list_v2_resolved_api_v2_resolved_get",
         "responses": {
           "200": {
@@ -7431,6 +7484,24 @@
             "type": "array",
             "title": "Values"
           },
+          "figures": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Figures"
+          },
+          "questions": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Questions"
+          },
+          "unmodeled": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Unmodeled"
+          },
           "report": {
             "additionalProperties": true,
             "type": "object",
@@ -7579,6 +7650,11 @@
             "type": "integer",
             "title": "Source Count"
           },
+          "figure_count": {
+            "type": "integer",
+            "title": "Figure Count",
+            "default": 0
+          },
           "value_count": {
             "type": "integer",
             "title": "Value Count"
@@ -7626,6 +7702,53 @@
               }
             ],
             "title": "Choice"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "band": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "courses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Courses"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
           }
         },
         "type": "object",
@@ -8142,6 +8265,106 @@
         ],
         "title": "V2SynthesizeRequest",
         "description": "User engineering brief for synthesizing a reference-backed buildable kiln."
+      },
+      "V2SynthesizeResolvedResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "box-electric",
+              "catenary",
+              "groundhog",
+              "crossdraft"
+            ],
+            "title": "Kind"
+          },
+          "yaml_text": {
+            "type": "string",
+            "title": "Yaml Text"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3"
+          },
+          "counts_by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts By Kind"
+          },
+          "volumes_by_kind_m3": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Volumes By Kind M3"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/V2ResolvedValueEntry"
+            },
+            "type": "array",
+            "title": "Values"
+          },
+          "report": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Report"
+          },
+          "report_markdown": {
+            "type": "string",
+            "title": "Report Markdown"
+          },
+          "mesh": {
+            "$ref": "#/components/schemas/V2ResolvedMeshResponse"
+          },
+          "sheet_svg": {
+            "type": "string",
+            "title": "Sheet Svg"
+          },
+          "precedents": {
+            "items": {
+              "$ref": "#/components/schemas/V2ReferencePrecedent"
+            },
+            "type": "array",
+            "title": "Precedents"
+          },
+          "design_rationale": {
+            "items": {
+              "$ref": "#/components/schemas/V2DesignRationaleItem"
+            },
+            "type": "array",
+            "title": "Design Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "yaml_text",
+          "part_count",
+          "total_volume_m3",
+          "counts_by_kind",
+          "volumes_by_kind_m3",
+          "values",
+          "report",
+          "report_markdown",
+          "mesh",
+          "sheet_svg",
+          "precedents",
+          "design_rationale"
+        ],
+        "title": "V2SynthesizeResolvedResponse",
+        "description": "Synthesized ``schema: 3`` brick-by-brick CAD kiln, 3D mesh, SVG cut-sheet, and report."
       },
       "V2SynthesizeResponse": {
         "properties": {

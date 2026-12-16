@@ -1,0 +1,112 @@
+# Pacific Northwest Hybrid Cross-Draft Kiln (user design, 28 x 60 in chamber, 44 in springline,
+# 60 deg sprung arch, 8 in insulated walls, 24 x 40 in bricked front door carrying 8 x Ransome B3
+# propane venturi burners, 1:1 rear exit flues and stack). Electric 11.5 kW low-fire assist bank
+# documented in unmodeled for thermal cross-draft focus.
+schema: 3
+kind: crossdraft
+name: PNW hybrid cross-draft, cone 10
+sources:
+  owner-spec: "docs/kilns/pnw-hybrid-crossdraft.md: 28 x 60 in chamber, 44 in springline, 24 x 40 in front door"
+  olsen-arch: "Olsen p.53: 60 degree sprung arch (rise = 0.134 * span = 3.75 in on 28 in)"
+  ward-burners: "Ward Burner Systems Ransome B3 propane venturi (gas.yaml, 34,200-246,000 BTU/hr)"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+figures:
+  fig-pnw-concept:
+    title: "PNW hybrid cross-draft schematic layout"
+    page: "examples/design2/pnw-hybrid-crossdraft.yaml"
+    kind: schematic
+    camera_side: oblique-front-right
+questions:
+  wall-buildup:
+    ask: "Design2 combines 4.5 in JM26 + 2.5 in K-23 + 1 in Kaowool blanket (8 in total); how is the dual-wythe masonry shell modeled?"
+    taken: "4.5 in IFB JM26 hot face + 3.5 in IFB K-23 brick backup = 8 in total within 44 in outer site width"
+    impact: "keeps exact 44 in site width constraint while modeling brick-by-brick courses"
+unmodeled:
+  - fact: "240 V 48 A (11.5 kW) Kanthal APM preheat element bank on left wall below cone 010"
+    source: owner-spec
+    disposition: defer
+    why: "Crossdraft kernel models the gas reduction stage and full Cone 10 firing via the 8 propane burners."
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick"}
+  width: {value: 4.5 in, choice: "standard 4.5 in width"}
+  thickness: {value: 2.5 in, choice: "standard 2.5 in course"}
+chamber:
+  width: {value: 28 in, source: owner-spec}
+  depth: {value: 60 in, source: owner-spec}
+  height: {value: 44 in, source: owner-spec}
+  wall: {value: 4.5 in, source: owner-spec}
+  backup: {value: 3.5 in, question: wall-buildup, choice: "K-23 backup making 8 in total wall within 44 in site limit"}
+  material: {value: ifb-jm26, source: owner-spec}
+  backup_material: {value: ifb-k23, choice: "insulating backup"}
+arch:
+  spans: {value: across, source: olsen-arch}
+  rise: {value: 3.75 in, source: olsen-arch}
+  thickness: {value: 4.5 in, source: owner-spec}
+  rings: {value: 1, choice: "single 4.5 in IFB arch"}
+  backup: {value: 2 in, source: owner-spec}
+  material: {value: ifb-jm26, choice: "JM26 sprung arch"}
+  backup_material: {value: kaowool-blanket-8pcf, source: owner-spec}
+firebox:
+  depth: {value: 4 in, choice: "front burner clearance before shelf stack"}
+  pit_depth: {value: 0 in, choice: "flat floor"}
+  bagwall_height: {value: 0 in, choice: "open cross-draft burner front"}
+  bagwall_thickness: {value: 0 in, choice: "none"}
+  material: {value: ifb-jm26, choice: "as walls"}
+floor:
+  thickness: {value: 4.5 in, source: owner-spec}
+  backup: {value: 2.5 in, source: owner-spec}
+  material: {value: ifb-jm26, source: owner-spec}
+  backup_material: {value: ifb-k23, source: owner-spec}
+door:
+  side: {value: front, source: owner-spec}
+  width: {value: 24 in, source: owner-spec}
+  height: {value: 40 in, source: owner-spec}
+  thickness: {value: 8 in, choice: "matches 8 in front wall"}
+  material: {value: ifb-jm26, choice: "JM26 removable door bricks"}
+ports:
+  burner_count: {value: 8, source: owner-spec}
+  port_width: {value: 3 in, choice: "3 x 3 in square burner ports through bricked door"}
+  port_height: {value: 3 in, choice: "3 in tall"}
+  port_z: {value: 2.5 in, source: owner-spec}
+  in_door: {value: 1, source: owner-spec}
+  spy_count: {value: 2, source: owner-spec}
+  spy_diameter: {value: 1.5 in, choice: "central spy holes between burner columns"}
+exits:
+  count: {value: 3, choice: "three floor-level exits in back wall"}
+  width: {value: 4 in, choice: "4 in wide exits"}
+  height: {value: 6 in, choice: "72 sq in total exit = 1:1 with 8 x 9 sq in burner ports"}
+chimney:
+  box_depth: {value: 4.5 in, choice: "rear collecting manifold"}
+  box_height: {value: 9 in, choice: "clears 6 in exit flues"}
+  width: {value: 9 in, choice: "9 x 9 in insulated stack"}
+  depth: {value: 9 in, choice: "9 x 9 in flue"}
+  height: {value: 8 ft, choice: "safe overhead stack height above 47.75 in crown"}
+  wall: {value: 4.5 in, choice: "4.5 in K-23 chimney shaft"}
+  material: {value: ifb-k23, choice: "K-23 insulated flue"}
+  damper_thickness: {value: 1 in, choice: "mullite shelf damper"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "dense shelf damper stand-in"}
+frame:
+  corner: {value: L4x4x5/16, source: owner-spec}
+  tie: {value: L3x3x1/4, choice: "overhead arch tie angles"}
+burners:
+  fuel: {value: propane, source: owner-spec}
+  model: {value: Ransome B3, source: ward-burners}
+  firing_rate: {value: 10000 Btu/hr/ft**3, choice: "Olsen Rule 1 IFB rate (452k BTU/hr -> 56.5k/burner on B3 curve)"}
+  air_ratio: {value: 1.1, choice: "10% excess air"}
+setting:
+  width: {value: 24 in, source: owner-spec}
+  depth: {value: 48 in, source: owner-spec}
+  height: {value: 36 in, choice: "four shelf tiers"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 574 lb, choice: "7x shelf weight per owner ratio"}
+  shelves: {value: 82 lb, choice: "4 x 20.5 lb mullite shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "studio ambient"}
+rating:
+  cone: {value: "10", source: owner-spec}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 °C/hr"}
+printed:
+  outside_width: {value: 44 in, source: owner-spec}

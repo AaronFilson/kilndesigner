@@ -50,6 +50,7 @@ import {
   type V2SteelBandSizing,
   type V2SteelSizing,
   type V2SynthesizeRequest,
+  type V2SynthesizeResolvedResponse,
   type V2SynthesizeResponse,
 } from "@kilndesigner/api-client";
 
@@ -401,6 +402,7 @@ export type {
   V2SteelBandSizing,
   V2SteelSizing,
   V2SynthesizeRequest,
+  V2SynthesizeResolvedResponse,
   V2SynthesizeResponse,
 };
 export type V2DesignInput = ({ source: string } | { document: Record<string, unknown> }) & {
@@ -864,7 +866,21 @@ export function useV2Synthesize() {
   });
 }
 
-/** List the 6 schema-3 OpenCascade brick-by-brick CAD models. */
+/** Synthesize a schema-3 brick-by-brick OpenCascade CAD kiln directly from an engineering brief. */
+export function useV2SynthesizeResolved() {
+  return useMutation({
+    mutationFn: async (
+      input: V2SynthesizeRequest,
+    ): Promise<V2SynthesizeResolvedResponse> => {
+      const { data, error, response } = await api.POST("/api/v2/synthesize/resolved", {
+        body: input,
+      });
+      return data ?? fail(response, error);
+    },
+  });
+}
+
+/** List all schema-3 OpenCascade brick-by-brick CAD models. */
 export function useV2ResolvedModels(enabled = true) {
   return useQuery({
     queryKey: ["v2", "resolved"],

@@ -15,7 +15,16 @@ from pathlib import Path
 
 from kilndesigner.resolved.surface import default_resolved_dir, prewarm_model
 
-HEAVY_FIRST = ("kawaii", "bidai", "meaders-groundhog")
+HEAVY_FIRST = (
+    "kawaii",
+    "fujiwara-bizen",
+    "bidai",
+    "kaneko-car",
+    "olsen-kit-100",
+    "olsen-50-patent",
+    "olsen-50-car",
+    "meaders-groundhog",
+)
 
 
 def _warm_one(args: tuple[str, str, str]) -> tuple[str, int, float]:

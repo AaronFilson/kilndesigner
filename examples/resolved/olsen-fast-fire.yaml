@@ -30,6 +30,32 @@ sources:
     lengths (docs/research/clay-flue-liners.md, L1)"
   hwi: "HarbisonWalker, Modern Refractory Practice: the standard 9 in shapes
     (docs/research/brick-shapes.md)"
+figures:
+  fig-5-35-cutaway:
+    title: "Olsen fast-fire wood kiln cutaway view"
+    page: "Olsen p.139, Fig. 5-35"
+    kind: schematic
+    camera_side: oblique-front-right
+    notes: "Docs ledger: docs/modeling/olsen-fast-fire-figures.md"
+  fig-5-37-foundation:
+    title: "Olsen fast-fire twin-firebox foundation brick layout"
+    page: "Olsen p.140, Fig. 5-37"
+    kind: ortho-plan
+    camera_side: top
+questions:
+  chimney-platform:
+    ask: "Fig. 5-37 draws a 13.5 in deep chimney platform while printing '40 BRICKS FOR CHIMNEY FOUNDATION'; which governs?"
+    taken: "18 x 18 in platform (8 bricks/course x 5 courses = 40 bricks) matching printed brick bill."
+    impact: "rear chimney footprint and masonry brick count"
+unmodeled:
+  - fact: "External steel angle-iron buckstays and tie rods enclosing the IFB chamber"
+    source: fig-5-35
+    disposition: defer
+    why: "Chamber masonry, twin fireboxes, pull-out grates, bagwalls, and flue-lined chimney are modeled brick by brick."
+  - fact: "Ware pieces inside the mullite shelf stack"
+    source: fig-5-43
+    disposition: out-of-scope
+    why: "Shelf layout is modeled geometrically while ware thermal mass enters the transient energy balance."
 brick:
   length: {value: 9 in, source: hwi}
   width: {value: 4.5 in, source: hwi}

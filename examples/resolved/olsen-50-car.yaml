@@ -24,6 +24,27 @@ sources:
   cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
   mr750-size: "The MR-750 as a retailer describes it: 8 in long, 2.5 in outside diameter
     (docs/research/kiln-hardware.md §1.2 [S30]); no maker's sheet was found"
+figures:
+  fig-6-61-photo:
+    title: "Olsen 50 cu ft updraft car kiln open front"
+    page: "Olsen p.171, Fig. 6-61"
+    kind: photo-finished
+    camera_side: front
+    notes: "Docs ledger: docs/modeling/olsen-50-car-figures.md"
+questions:
+  kit-vs-photo:
+    ask: "Fig. 6-61 shows an as-built kiln with 9 in jambs while the Olsen 50 maker sheet prints 5 x 6 ft outer steel over a 36.5 in car; which governs?"
+    taken: "Maker's 5 x 6 ft outer frame dimensions with 4.5 in front reveal holding the 48 in shelf stack."
+    impact: "chamber width/depth, door thickness, and front wall reveal"
+unmodeled:
+  - fact: "Steel car undercarriage, wheelsets, rails, door hinges/clamps, and overhead exhaust hood (p.171, Fig. 6-61)"
+    source: fig-6-61
+    disposition: defer
+    why: "Masonry shell, angle-iron buckstays, burner manifolds, and refractory car deck are modeled."
+  - fact: "Damper slide guide framing and gas manifold flexible hoses"
+    source: kits-page
+    disposition: out-of-scope
+    why: "Damper slab is drawn in the open position directly on the crown key row."
 chamber:
   width:
     value: 45.5 in

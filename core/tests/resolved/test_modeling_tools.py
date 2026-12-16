@@ -266,8 +266,8 @@ def test_a_probe_of_the_solid_says_what_overlaps_and_what_floats(
     probe = tool("probe")
     assert probe.look(PATENT, {}, True) == 0
     out = capsys.readouterr().out
-    assert "67 parts" in out
-    assert "  door             1      21402.1 cu in       508 lb  ifb-k26" in out
+    assert "1552 parts" in out
+    assert "  door           156      21402.1 cu in       508 lb  ifb-k26" in out
     assert "  steel           30       2191.4 cu in          -  angle iron" in out
     assert "overlaps: 0" in out
     # The kiln's frame is one piece and the hinged door's steel another
@@ -925,14 +925,43 @@ def test_figfit_plan_and_photo_list_indexing() -> None:
 
 
 def test_verify_pack_and_probe_design3(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from kilndesigner.resolved.solid import KilnPart, Solid, box
+
     verify_pack = tool("verify_pack")
     probe = tool("probe")
 
-    passed, summary_path = verify_pack.verify_kiln(SKUTT, out_dir=tmp_path, skip_pdf=True)
+    passed, summary_path = verify_pack.verify_kiln(
+        SKUTT, out_dir=tmp_path, skip_pdf=True, render_proof=True
+    )
     assert passed is True
     assert summary_path.is_file()
     assert (tmp_path / "sheet.png").is_file()
+    assert (tmp_path / "proof-6views.png").is_file()
     assert "**Verdict:** **PASS**" in summary_path.read_text(encoding="utf-8")
+    assert "Enclosure leaks:** 0" in summary_path.read_text(encoding="utf-8")
+
+    # Open-top and open-side synthetic chambers must both be caught by check_enclosure
+    open_top = Solid(
+        None,
+        (
+            KilnPart("wL", "wall", "b", box((-0.5, 0.0, 0.0), (-0.4, 1.0, 1.0))),
+            KilnPart("wR", "wall", "b", box((0.4, 0.0, 0.0), (0.5, 1.0, 1.0))),
+            KilnPart("wF", "wall", "b", box((-0.4, 0.0, 0.0), (0.4, 0.1, 1.0))),
+            KilnPart("wB", "wall", "b", box((-0.4, 0.9, 0.0), (0.4, 1.0, 1.0))),
+        ),
+    )
+    top_leaks = verify_pack.check_enclosure(open_top)
+    assert any(lk.startswith("open top") for lk in top_leaks)
+
+    open_side = Solid(
+        None,
+        (
+            KilnPart("floor", "floor", "b", box((-0.5, 0.0, 0.0), (0.5, 1.0, 0.1))),
+            KilnPart("roof", "arch", "b", box((-0.5, 0.0, 0.9), (0.5, 1.0, 1.0))),
+        ),
+    )
+    side_leaks = verify_pack.check_enclosure(open_side)
+    assert any("open left side" in lk or "open right side" in lk for lk in side_leaks)
 
     assert probe.look(SKUTT, {}, with_solid=True) == 0
     assert "overlaps: 0" in capsys.readouterr().out

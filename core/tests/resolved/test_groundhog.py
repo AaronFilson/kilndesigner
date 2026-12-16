@@ -355,21 +355,22 @@ def test_exit_flues_that_cannot_be_cut_are_refused() -> None:
 @pytest.mark.geometry
 def test_the_solid_is_the_brickwork(solid: HogSolid) -> None:
     g = solid.geometry
-    assert [p.name for p in solid.parts] == [
-        "firebox floor",
-        "ware floor",
+    assert list(dict.fromkeys(p.kind for p in solid.parts)) == [
+        "floor",
         "fill",
-        "riser",
-        "left wall",
-        "left bank",
-        "right wall",
-        "right bank",
-        "front wall",
-        "back wall",
+        "wall",
+        "bank",
+        "front",
         "door",
-        "vault",
+        "arch",
         "chimney",
     ]
+    assert solid.count("wall") > 50
+    assert solid.count("front") > 50
+    assert solid.count("door") > 10
+    assert solid.count("arch") >= 9
+    assert solid.count("chimney") > 50
+    assert solid.count("bank") == 2
     behind = WARE - RING  # the ware floor behind the riser
     end = (HALF_DISC + WIDE * DEEP) * END  # an end wall whole
     opening = 4.5 * 9 * END  # an inlet through it
@@ -419,7 +420,7 @@ def test_the_solid_is_the_brickwork(solid: HogSolid) -> None:
     assert stone_weight(solid) / LB == pytest.approx(volumes["bank"] * IN3 * 2640 / LB, rel=1e-4)
     assert stone_weight(solid) / LB == pytest.approx(15_710, abs=5)
     # With no width the bank is not built
-    assert len(build(variant(bank__width="0 in")).parts) == 11
+    assert build(variant(bank__width="0 in")).count("bank") == 0
 
 
 # The heat and the fire
@@ -908,7 +909,7 @@ def test_the_sheet_is_the_figures_view_and_the_sections(
     assert "44 in (1118) setting" in words
     assert "fire.air_ratio = 1.2" in " ".join(words.split())
     # The view lifts the vault off a copy: the kiln's own solid is whole afterwards
-    assert len(solid.compound.children) == 13
+    assert len(solid.compound.children) == len(solid.parts)
     legend = fig.axes[5].get_legend()
     assert legend is not None
     assert legend.get_title().get_text() == "LEGEND: David Meaders's groundhog"
@@ -940,3 +941,15 @@ def test_building_the_kiln_writes_its_files(tmp_path: Path) -> None:
     ]
     assert all(p.stat().st_size > 1000 for p in written)
     assert (tmp_path / "out" / "kiln.step").stat().st_size > 100_000
+
+
+@pytest.mark.slow
+@pytest.mark.geometry
+@pytest.mark.parametrize("stem", ["groundhog-basic", "meaders-cheever"])
+def test_groundhog_siblings_build_and_reach_cone_10(stem: str) -> None:
+    kiln = load(DESIGN.with_name(f"{stem}.yaml"))
+    assert isinstance(kiln, GroundhogKiln)
+    built = build(kiln)
+    assert overlaps(built) == []
+    res = report(kiln, built)
+    assert res.firing.reached

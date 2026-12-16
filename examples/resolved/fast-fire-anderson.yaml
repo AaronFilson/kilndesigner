@@ -1,0 +1,195 @@
+# Anderson Ranch fast-fire wood downdraft kiln built at Aspen, Colorado (about 8,600 ft
+# elevation) during Olsen's summer 1977 workshop (The Kiln Book, 4th ed., pp.82, 141-142,
+# Table 5-2). Uses Olsen's fast-fire brick-by-brick bond with the high-altitude provisions
+# (sixth firebox course Fig. 5-39, 13½ x 7½ in exit flue Fig. 5-35 under an 18 in lintel,
+# 13½ x 13½ in chimney Fig. 5-37, heightened +30% / 18 ft for Aspen per p.82) and chamber depth
+# enlarged from 31½ in to 36 in inside (45 in outside) to reach Table 5-2's 18 cu ft.
+schema: 3
+kind: fast-fire
+name: Anderson Ranch fast-fire kiln, Aspen
+sources:
+  t52: "Olsen, The Kiln Book, 4th ed., p.142, Table 5-2: 'First firing log for 18cu. ft
+    (0.51cu. m) fast-fire kiln', Anderson Ranch, Aspen (10 h log to Cone 10 down everywhere,
+    reducing flames out of blow hole at 6:00 pm / 1250 degF)"
+  p142-kiln: "Olsen pp.141-142: Anderson Ranch 1977 summer workshop 18 cu ft Olsen fast-fire kiln
+    built of insulating firebrick"
+  p82-aspen: "Olsen p.82: Aspen, Colorado elevation about 8,600 ft; high-altitude procedure adds
+    30% to chimney height and increases flues/chimney"
+  fig-5-35: "Olsen p.139, Fig. 5-35: Olsen fast-fire cut-away and high-altitude exit flue
+    13½ x 7½ in"
+  fig-5-36: "Olsen p.139, Fig. 5-36: fast-fire front section, angle-iron frame, 24 x 12 x 1 in
+    shelves, chamber 36 in inside width"
+  fig-5-37: "Olsen p.140, Fig. 5-37: firebox foundation plan and high-altitude 13½ x 13½ in
+    chimney flue"
+  fig-5-39: "Olsen p.140, Fig. 5-39: firebox foundation elevation, 'Add 6th row for high altitude'"
+  p141-door: "Olsen p.141: door bricked in rowlocks (2½ in) or stretchers (4½ in) with 2½ in hole
+    at top center"
+  p204-grate: "Olsen p.204, Fig. 8-13: firebox iron grate bars"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  wood-fire: "Oven-dry wood net heating value 20 MJ/kg, 12% moisture as stoked, clear/reducing
+    air schedule, Cone 10 = 2345 degF (docs/modeling/olsen-fast-fire-figures.md)"
+figures:
+  fig-5-35-plate:
+    title: "Fast-fire cut-away and high-altitude exit flue"
+    page: "Olsen p.139, Fig. 5-35"
+    kind: ortho-section
+    camera_side: oblique-front-right
+  fig-5-36-plate:
+    title: "Fast-fire front section"
+    page: "Olsen p.139, Fig. 5-36"
+    kind: ortho-section
+    camera_side: front
+  fig-5-37-plate:
+    title: "Firebox S-plan and 13½ x 13½ in chimney"
+    page: "Olsen p.140, Fig. 5-37"
+    kind: ortho-plan
+    camera_side: top
+questions:
+  depth:
+    ask: "How did Anderson Ranch enlarge the fast-fire kiln from 12-16 cu ft to 18 cu ft: deeper
+      channels/chamber or taller side walls?"
+    chooses: ["31½ in inside depth (two 13½ in channels) x 45 in walls (18 courses), 26½ x 26 in setting"]
+    taken: "40½ in foundation depth (13½ in channels, 18 in floor shelves bearing on all three walls)
+      with 18 side-wall courses (45 in floor to springing) and 12½ x 26½ in shelves (17.94 cu ft)"
+    impact: "chamber height, masonry brick count, and setting volume"
+  high-altitude:
+    ask: "Were Figs. 5-35/5-37/5-39 high-altitude dimensions (6 firebox courses, 13½ x 7½ in exit,
+      13½ x 13½ in chimney) combined with p.82's +30% chimney height at Aspen (8,600 ft)?"
+    taken: "Both applied: 6 firebox courses, 13½ x 7½ in exit under an 18 in lintel, 13½ x 13½ in
+      chimney at 18 ft (9 liners, +29% over 14 ft)"
+    impact: "altitude draft at 8,600 ft and Cone 10 capability"
+  door-bond:
+    ask: "Was the Anderson Ranch door bricked up in rowlocks (2½ in, Fig. 5-35) or stretchers
+      (4½ in, p.141)?"
+    taken: "rowlocks (2½ in) matching fast-fire brick-laying kernel; stretcher option recorded"
+    impact: "door brick count and conductive loss through door"
+unmodeled:
+  - fact: "Optional stretcher bond (4½ in thick) for the temporary door (p.141)"
+    source: p141-door
+    disposition: question
+    why: "fast_fire.py lays door in rowlocks (2½ in) flush with piers' inside."
+  - fact: "Fuel bed resistance on grates and ware setting flow resistance"
+    source: t52
+    disposition: out-of-scope
+    why: "Draft solver models open gas path as upper bound consistent with olsen-fast-fire."
+brick:
+  length: {value: 9 in, source: fig-5-37}
+  width: {value: 4.5 in, source: fig-5-37}
+  thickness: {value: 2.5 in, source: fig-5-37}
+foundation:
+  width: {value: 45 in, source: fig-5-37}
+  depth:
+    value: 40.5 in
+    question: depth
+    choice: "Four-and-a-half bricks deep (40½ in, two 13½ in channels and three 4½ in walls) so 18 in
+      floor shelves bear 2¼ in on every wall."
+  channel:
+    value: 13.5 in
+    source: fig-5-37
+  courses:
+    value: 6
+    source: fig-5-39
+    question: high-altitude
+  material: {value: firebrick-medium-duty-smithfield, choice: "hard firebrick foundation as fast-fire baseline"}
+chimney_base:
+  width: {value: 18 in, choice: "two whole bricks wide enclosing 15 in outside chimney"}
+  depth: {value: 18 in, choice: "two whole bricks deep behind back wall"}
+floor:
+  shelf:
+    value: 18 in
+    source: fig-5-35
+  thickness: {value: 1 in, source: fig-5-36}
+  material: {value: mullite kiln shelf, choice: "silicon-carbide/mullite shelf stand-in as baseline"}
+chamber:
+  courses:
+    value: 18
+    question: depth
+    choice: "Eighteen 2½ in courses (45 in floor to springing) give 26½ x 26 x 45 in = 17.94 cu ft."
+  door: {value: 27 in, choice: "three bricks clear between two 9 in piers (36 in inside width)"}
+  material: {value: ifb-k23, source: fig-5-35}
+exit:
+  width: {value: 13.5 in, source: fig-5-35, question: high-altitude}
+  height: {value: 7.5 in, source: fig-5-35, question: high-altitude}
+  lintel:
+    value: 18 in
+    question: high-altitude
+    choice: "18 in refractory lintel spanning the 13½ in high-altitude exit flue with 2¼ in bearing
+      on each jamb."
+door:
+  courses: {value: 12, choice: "twelve rowlock courses (54 in) pass over crown + brick (53.96 in)"}
+  hole: {value: 2.5 in, source: p141-door}
+  material: {value: ifb-k23, source: fig-5-35}
+bag_wall:
+  rows: {value: 4, choice: "four tiers of brick-on-edge and 1 in shelves under 45 in springing"}
+  gap: {value: 3 in, choice: "open spacing away from inlet flue per Fig. 5-35 (shelf width - 9 in)"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick bag walls as baseline"}
+shelves:
+  length:
+    value: 26.5 in
+    question: depth
+    choice: "26½ in across 36 in chamber leaves 4¾ in each side (> 4½ in brick width)."
+  width:
+    value: 12.5 in
+    question: depth
+    choice: "Two 12½ in shelves with 1 in gap (26 in deep) x 26½ in wide x 45 in tall = 17.94 cu ft."
+  thickness: {value: 1 in, source: fig-5-36}
+  gap: {value: 1 in, choice: "gap between shelves and behind back shelf"}
+  weight: {value: 25 lb, choice: "22 lb baseline scaled for 12½ x 26½ in shelf area"}
+  material: {value: mullite kiln shelf, choice: "as baseline"}
+chimney:
+  inside: {value: 13.5 in, source: fig-5-37, question: high-altitude}
+  height:
+    value: 18 ft
+    question: high-altitude
+    choice: "Nine 2 ft flue liners (18 ft, ~30% taller than 14 ft sea-level chimney per p.82 Aspen)."
+  wall: {value: 0.75 in, choice: "standard flue liner wall thickness fitting inside 18 in base"}
+  liner: {value: 2 ft, choice: "2 ft clay flue liner modules"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "clay flue liner stand-in as baseline"}
+frame:
+  angle: {value: L2x2x1/4, choice: "angle-iron frame per Fig. 5-36"}
+  rail: {value: 38 in, choice: "half-way rail between 15 in firebox top and 61 in springing"}
+grate:
+  length: {value: 40.5 in, choice: "firebox channel length 45 - 4½ in"}
+  width:
+    value: 13.5 in
+    choice: "fills 13½ in firebox channel width; two grates match baseline area"
+  bar: {value: 0.75 in, source: p204-grate}
+  pitch: {value: 1.75 in, source: p204-grate}
+  height: {value: 5 in, source: p204-grate}
+fire:
+  moisture: {value: 0.12, source: wood-fire}
+  heating_value: {value: 20 MJ/kg, source: wood-fire}
+  air_ratio: {value: 1.5, source: wood-fire}
+  reducing_ratio: {value: 0.9, source: wood-fire}
+  reduce_from: {value: 1250 degF, source: t52}
+  climb: {value: 125 degC/h, source: t52}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 300 lb, choice: "ware load scaled from 14 cu ft baseline to 18 cu ft"}
+  shelves: {value: 200 lb, choice: "eight 12½ x 26½ x 1 in shelves at 25 lb each"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "room/outdoor intake temperature"}
+  elevation: {value: 8600 ft, source: p82-aspen}
+rating:
+  cone: {value: "10", source: t52}
+  temperature: {value: 2345 degF, source: wood-fire}
+printed:
+  setting_space: {value: 18 ft**3, source: t52}
+  log_times:
+    - {value: 1.5 h, source: t52}
+    - {value: 2.5 h, source: t52}
+    - {value: 3.5 h, source: t52}
+    - {value: 4.75 h, source: t52}
+    - {value: 5.75 h, source: t52}
+    - {value: 7 h, source: t52}
+    - {value: 10 h, source: t52}
+  log:
+    - {value: 500 degF, source: t52}
+    - {value: 1000 degF, source: t52}
+    - {value: 1250 degF, source: t52}
+    - {value: 1400 degF, source: t52}
+    - {value: 1600 degF, source: t52}
+    - {value: 1820 degF, source: t52}
+    - {value: 2345 degF, source: wood-fire}

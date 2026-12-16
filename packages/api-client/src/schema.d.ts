@@ -738,6 +738,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/synthesize/resolved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post V2 Synthesize Resolved
+         * @description Synthesize a ``schema: 3`` OpenCascade brick-by-brick CAD kiln directly from a brief.
+         */
+        post: operations["post_v2_synthesize_resolved_api_v2_synthesize_resolved_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/resolved": {
         parameters: {
             query?: never;
@@ -747,7 +767,7 @@ export interface paths {
         };
         /**
          * List V2 Resolved
-         * @description List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD models.
+         * @description List all ``schema: 3`` OpenCascade brick-by-brick CAD models.
          */
         get: operations["list_v2_resolved_api_v2_resolved_get"];
         put?: never;
@@ -2787,6 +2807,18 @@ export interface components {
             };
             /** Values */
             values: components["schemas"]["V2ResolvedValueEntry"][];
+            /** Figures */
+            figures?: {
+                [key: string]: unknown;
+            };
+            /** Questions */
+            questions?: {
+                [key: string]: unknown;
+            };
+            /** Unmodeled */
+            unmodeled?: {
+                [key: string]: unknown;
+            }[];
             /** Report */
             report: {
                 [key: string]: unknown;
@@ -2848,6 +2880,11 @@ export interface components {
             design2_id?: string | null;
             /** Source Count */
             source_count: number;
+            /**
+             * Figure Count
+             * @default 0
+             */
+            figure_count: number;
             /** Value Count */
             value_count: number;
         };
@@ -2864,6 +2901,14 @@ export interface components {
             source?: string | null;
             /** Choice */
             choice?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Band */
+            band?: string[] | null;
+            /** Courses */
+            courses?: number | null;
+            /** Question */
+            question?: string | null;
         };
         /**
          * V2RingBrickSchedule
@@ -3079,6 +3124,48 @@ export interface components {
              * @default true
              */
             run_firing: boolean;
+        };
+        /**
+         * V2SynthesizeResolvedResponse
+         * @description Synthesized ``schema: 3`` brick-by-brick CAD kiln, 3D mesh, SVG cut-sheet, and report.
+         */
+        V2SynthesizeResolvedResponse: {
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "box-electric" | "catenary" | "groundhog" | "crossdraft";
+            /** Yaml Text */
+            yaml_text: string;
+            /** Part Count */
+            part_count: number;
+            /** Total Volume M3 */
+            total_volume_m3: number;
+            /** Counts By Kind */
+            counts_by_kind: {
+                [key: string]: number;
+            };
+            /** Volumes By Kind M3 */
+            volumes_by_kind_m3: {
+                [key: string]: number;
+            };
+            /** Values */
+            values: components["schemas"]["V2ResolvedValueEntry"][];
+            /** Report */
+            report: {
+                [key: string]: unknown;
+            };
+            /** Report Markdown */
+            report_markdown: string;
+            mesh: components["schemas"]["V2ResolvedMeshResponse"];
+            /** Sheet Svg */
+            sheet_svg: string;
+            /** Precedents */
+            precedents: components["schemas"]["V2ReferencePrecedent"][];
+            /** Design Rationale */
+            design_rationale: components["schemas"]["V2DesignRationaleItem"][];
         };
         /**
          * V2SynthesizeResponse
@@ -4471,6 +4558,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V2SynthesizeResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    post_v2_synthesize_resolved_api_v2_synthesize_resolved_post: {
+        parameters: {
+            query?: {
+                tolerance_mm?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2SynthesizeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2SynthesizeResolvedResponse"];
                 };
             };
             /** @description The design is not valid */

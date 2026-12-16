@@ -19,6 +19,26 @@ sources:
     (a PDF the owner supplied, 2026-12-02)"
   paragon-costs: "Paragon Industries, 'Kiln Firing Costs' (2009): tests on kilns of about 10 cubic
     feet with about 100 pounds of ware (docs/research/kiln-settings.md §2)"
+figures:
+  skutt-catalog-p11:
+    title: "Skutt KM-1227-3 12-sided electric top-loader specification photograph"
+    page: "Skutt Ceramic Kiln & Wheel Catalog 2023, p.11"
+    kind: photo-finished
+    camera_side: oblique-front-left
+questions:
+  coil-wiring:
+    ask: "Skutt publishes total power (11.52 kW @ 240 V) and element groove pitch without wiring diagram or AWG; what coil build meets Kanthal limits?"
+    taken: "6 elements (1 per course, 2 grooves/course) wired in 3 parallel pairs of 2 in series using 11 AWG Kanthal A-1 at 6x arbor ratio."
+    impact: "wire surface loading (W/in2) and coil stretch pitch in milled brick grooves"
+unmodeled:
+  - fact: "KilnMaster digital control box, SSR/relays, Type-K thermocouples, and lid spring hinge assembly"
+    source: skutt-catalog
+    disposition: out-of-scope
+    why: "Thermal and mechanical geometry models the 12-sided grooved IFB walls, slab lid, floor, and stainless steel jacket."
+  - fact: "Four-leg tubular steel kiln stand under floor slab"
+    source: skutt-sheet
+    disposition: defer
+    why: "Stand height sets the under-floor natural convection gap in heat balance without meshing tubular legs."
 chamber:
   sides: {value: 12, source: owner-log}
   brick_face: {value: 9 in, source: owner-log}

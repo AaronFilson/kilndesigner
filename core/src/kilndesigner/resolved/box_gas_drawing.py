@@ -109,7 +109,7 @@ def _break(ax: Axes, g: BoxGeometry, x0: float, x1: float) -> None:
 def _front(ax: Axes, solid: BoxSolid) -> None:
     """Olsen's Fig. 5-17: across the chamber, looking to the back."""
     g = solid.geometry
-    fill(ax, cut(solid, across(g.depth / 2)))
+    fill(ax, cut(solid, across(g.depth / 2 + 0.003)))
     half, out = inches(g.half), inches(g.outside_width) / 2
     high = inches(g.height)
     _levels(ax, g, -out)
@@ -288,7 +288,7 @@ def _elevation(ax: Axes, solid: BoxSolid) -> None:
 def _side(ax: Axes, solid: BoxSolid) -> None:
     """Olsen's Fig. 5-18: front to back on the centre line, the door to the left."""
     g = solid.geometry
-    fill(ax, cut(solid, bd.Plane.YZ))
+    fill(ax, cut(solid, bd.Plane.YZ.offset(0.003 * MM)))
     front, face, far, back = inches(g.front), inches(g.face), inches(g.depth), inches(g.back)
     stack_back = inches(g.chimney_back)
     high = inches(g.height)
@@ -524,8 +524,8 @@ def _notes(ax: Axes, kiln: BoxGasKiln, g: BoxGeometry) -> None:
             "The sections and the plan are cut from the solid model; the view is the same "
             "solid seen from outside. The gas path's flows and pressures are in the report. "
             "Not in the solid: the steel frame that holds the arch's thrust and carries the "
-            "door, the door's hinges and clamps, and the burners. Each wall is drawn whole, "
-            "not brick by brick.",
+            "door, the door's hinges and clamps, and the burners. Walls, door, surround, "
+            "arch and chimney are laid course by course.",
             150,
         ),
         fontsize=7,

@@ -46,8 +46,8 @@ tube.
 
 Not modelled: the door's own frame, its hinges and locks, the floor joists, the car's
 undercarriage and track, the clearance round the car, the hood and stack over the damper, the
-flat platform the damper slides on, the gas train, mortar joints, and bricks one by one. The
-steel is laid out, not sized: no load is carried to it yet.
+flat platform the damper slides on, the gas train, and mortar joints. The steel is laid out,
+not sized: no load is carried to it yet.
 """
 
 from __future__ import annotations
@@ -58,6 +58,7 @@ from typing import Any, Literal
 
 import build123d as bd
 
+from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import (
     Curve,
@@ -84,8 +85,8 @@ from kilndesigner.resolved.updraft import (
     UpdraftGeometry,
     UpdraftSetting,
     UpdraftShell,
-    arch_rings,
-    back_wall,
+    arch_ring_parts,
+    back_wall_parts,
     bore_ports,
     burner_parts,
     damper_slab,
@@ -354,14 +355,66 @@ def _front(g: CarGeometry) -> tuple[bd.Part, bd.Part, bd.Part]:
     return halves[0], halves[1], ring
 
 
-def _side_wall(g: CarGeometry, side: int) -> tuple[bd.Part, bd.Part]:
-    """A side wall's hot face and its backup, from the front face to the back."""
+def _front_parts(
+    g: CarGeometry, material: str
+) -> tuple[list[KilnPart], list[KilnPart], list[KilnPart]]:
+    """Front wall halves and radial door face arch laid brick by brick."""
+    left_mask, right_mask, ring_solid = _front(g)
+    out = g.outside_width / 2
+    left_parts = laid.coursed_wall_parts(
+        "front wall left",
+        "front",
+        material,
+        (-out, g.face, g.bottom),
+        (0.0, 0.0, g.front_top),
+        "x",
+        mask=left_mask,
+    )
+    right_parts = laid.coursed_wall_parts(
+        "front wall right",
+        "front",
+        material,
+        (0.0, g.face, g.bottom),
+        (out, 0.0, g.front_top),
+        "x",
+        mask=right_mask,
+    )
+    sweep = math.atan2(g.ring_corner[0], g.ring_corner[1] - g.door_curve.centre)
+    ring_parts = laid.radial_arch_parts(
+        "door arch",
+        "face-arch",
+        material,
+        ring_solid,
+        g.door_curve.centre,
+        sweep,
+        g.door_curve.radius + g.ring,
+        g.face,
+        0.0,
+        max_y_rings=1,
+    )
+    return left_parts, right_parts, ring_parts
+
+
+def _side_wall(
+    g: CarGeometry, side: int, hot: str, cold: str
+) -> tuple[list[KilnPart], list[KilnPart]]:
+    """A side wall's hot face and its backup laid course by course."""
+    name = "left" if side < 0 else "right"
     inner, mid, outer = g.half, g.half + g.wall, g.outside_width / 2
     x0, x1 = sorted((side * inner, side * mid))
     x2, x3 = sorted((side * mid, side * outer))
     return (
-        box((x0, g.face, g.bottom), (x1, g.back, g.height)),
-        box((x2, g.face, g.bottom), (x3, g.back, g.height)),
+        laid.coursed_wall_parts(
+            f"{name} wall", "wall", hot, (x0, g.face, g.bottom), (x1, g.back, g.height), "y"
+        ),
+        laid.coursed_wall_parts(
+            f"{name} wall backup",
+            "wall-backup",
+            cold,
+            (x2, g.face, g.bottom),
+            (x3, g.back, g.height),
+            "y",
+        ),
     )
 
 
@@ -383,14 +436,28 @@ def _floors(g: CarGeometry) -> list[tuple[str, bd.Part, bd.Part]]:
     return out
 
 
-def _door(g: CarGeometry) -> tuple[bd.Part, bd.Part]:
-    """The door, flush with the kiln's left side, and the extension it closes against. The
-    door's back is relieved over the front left post's leg, which lies on the face."""
+def _door(g: CarGeometry, door_mat: str, ext_mat: str) -> tuple[list[KilnPart], list[KilnPart]]:
+    """The door brick courses (relieved for front left post) and extension bricks."""
     out = g.outside_width / 2
-    door = box((-out, g.front, -g.below), (out - g.extension, g.face, g.front_top))
     t, leg = g.corner.thickness, g.corner.leg
-    door = less(door, box((-out - t, g.face - t, g.ground), (-out - t + leg, g.face, g.frame_top)))
-    extension = box((out - g.extension, g.front, g.bottom), (out, g.face, g.front_top))
+    relief = box((-out - t, g.face - t, g.ground), (-out - t + leg, g.face, g.frame_top))
+    door = laid.coursed_wall_parts(
+        "door",
+        "door",
+        door_mat,
+        (-out, g.front, -g.below),
+        (out - g.extension, g.face, g.front_top),
+        "x",
+        cutters=[relief],
+    )
+    extension = laid.coursed_wall_parts(
+        "door extension",
+        "extension",
+        ext_mat,
+        (out - g.extension, g.front, g.bottom),
+        (out, g.face, g.front_top),
+        "x",
+    )
     return door, extension
 
 
@@ -482,26 +549,28 @@ def build(kiln: UpdraftCarKiln) -> CarSolid:
     for name, top, base in _floors(g):
         parts.append(KilnPart(name, "floor", floor, top))
         parts.append(KilnPart(f"{name} backup", "floor-backup", under, base))
-    for side, name in ((-1, "left"), (1, "right")):
-        face, backing = _side_wall(g, side)
-        parts.append(KilnPart(f"{name} wall", "wall", hot, face))
-        parts.append(KilnPart(f"{name} wall backup", "wall-backup", cold, backing))
-    back, back_backing = back_wall(g)
-    front_left, front_right, face_arch = _front(g)
-    ring, ring_backing = arch_rings(g)
-    door, extension = _door(g)
+    for side in (-1, 1):
+        face, backing = _side_wall(g, side, hot, cold)
+        parts += face
+        parts += backing
+    back, back_backing = back_wall_parts(g, hot, cold)
+    front_left, front_right, face_arch = _front_parts(g, hot)
+    ring, ring_backing = arch_ring_parts(
+        g, kiln.arch.material.text(), kiln.arch.backup_material.text()
+    )
+    door, extension = _door(g, kiln.door.material.text(), hot)
     parts += [
-        KilnPart("back wall", "wall", hot, back),
-        KilnPart("back wall backup", "wall-backup", cold, back_backing),
-        KilnPart("front wall, left", "front", hot, front_left),
-        KilnPart("front wall, right", "front", hot, front_right),
-        KilnPart("door arch", "face-arch", hot, face_arch),
+        *back,
+        *back_backing,
+        *front_left,
+        *front_right,
+        *face_arch,
         KilnPart("left skewback", "skewback", hot, skewback(g, -1)),
         KilnPart("right skewback", "skewback", hot, skewback(g, 1)),
-        KilnPart("arch", "arch", kiln.arch.material.text(), ring),
-        KilnPart("arch backup", "arch-backup", kiln.arch.backup_material.text(), ring_backing),
-        KilnPart("door extension", "extension", hot, extension),
-        KilnPart("door", "door", kiln.door.material.text(), door),
+        *ring,
+        *ring_backing,
+        *extension,
+        *door,
         KilnPart("damper", "damper", kiln.flues.damper_material.text(), damper_slab(g)),
     ]
     parts += [KilnPart(m.name, "steel", STEEL, m.solid) for m in frame_members(g)]

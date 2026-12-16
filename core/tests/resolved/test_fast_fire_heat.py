@@ -252,6 +252,7 @@ def test_flat_out_it_beats_the_books_fastest_firing(kiln: FastFireKiln) -> None:
     flat = heat.fire(kiln)
     assert flat.time_to_target is not None
     assert flat.time_to_target / 3600 == pytest.approx(1.48, abs=0.03)
+    assert kiln.printed.fastest is not None
     fastest = si(kiln.printed.fastest.quantity("[time]"), "s")
     assert flat.time_to_target / fastest == pytest.approx(0.77, abs=0.02)
     assert flat.fuel_burned == pytest.approx(77, abs=2)
@@ -267,6 +268,7 @@ def test_held_to_the_books_three_and_a_half_hours(kiln: FastFireKiln) -> None:
     # p.139: "capable of firing to Cone 10 in 3½ hours using a quarter of a cord of wood"
     paced = heat.fire(kiln, paced=True)
     assert paced.time_to_target is not None
+    assert kiln.printed.capable is not None
     capable = si(kiln.printed.capable.quantity("[time]"), "s")
     assert paced.time_to_target / capable == pytest.approx(1.0, abs=0.01)
     # 76 kg of oven-dry wood: 190 lb as stoked at 12 % water. A cord of firewood is 2,000 to
@@ -387,3 +389,42 @@ def test_gas_temperature_at_adiabatic_flame_boundary(
     assert stoked.gas_temperature(burning.hearth, prod, 0.01, 10.0, true_top - 1e-9) == (
         pytest.approx(true_top, abs=1e-2)
     )
+
+
+def test_optional_and_invalid_logs(kiln: FastFireKiln) -> None:
+    from kilndesigner.resolved import fast_fire
+    from kilndesigner.resolved.model import Value
+
+    empty = kiln.model_copy(update={"printed": fast_fire.FfPrinted()})
+    assert heat.log(empty) == ()
+    with pytest.raises(ValueError, match="no logged firing"):
+        heat.fire(empty, logged=True)
+    mismatch = kiln.model_copy(
+        update={
+            "printed": fast_fire.FfPrinted(
+                log_times=[Value(value="1 h", choice="test")],
+                log=[],
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="differ"):
+        heat.log(mismatch)
+
+
+@pytest.mark.slow
+def test_anderson_altitude_draft_and_table_5_2_log() -> None:
+    from pathlib import Path
+
+    from kilndesigner.resolved.model import read
+
+    design = Path(__file__).parents[3] / "examples" / "resolved" / "fast-fire-anderson.yaml"
+    kiln = FastFireKiln.model_validate(read(design))
+    assert heat.route(kiln).pressure == pytest.approx(kiln.site.pressure())
+    readings = heat.log(kiln)
+    assert len(readings) == 7
+    assert (readings[0][0], readings[-1][0]) == (1.5 * 3600, 10.0 * 3600)
+    assert heat.fire(kiln).reached
+    assert heat.fire(kiln, paced=True).reached
+    logged = heat.fire(kiln, logged=True)
+    assert logged.followed
+    assert logged.reached

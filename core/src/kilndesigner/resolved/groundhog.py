@@ -37,9 +37,8 @@ here are metres.
 **The bank** is the stone heaped against the kiln's two sides, from the ground to a little
 over the vault's feet: a buttress. It is in the solid as two whole prisms, not stone by stone.
 
-Not modelled: earth or rock work over the vault, the roof over the kiln, the door's bricking
-brick by brick, a damper, mortar joints, and bricks one by one. What holds the vault's thrust
-is not worked: the bank is drawn, not checked.
+Not modelled: earth or rock work over the vault, the roof over the kiln, a damper, and
+mortar joints. What holds the vault's thrust is not worked: the bank is drawn, not checked.
 """
 
 from __future__ import annotations
@@ -51,6 +50,7 @@ from typing import Literal
 
 import build123d as bd
 
+from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import (
     Curve,
@@ -611,42 +611,101 @@ def _end_wall(g: HogGeometry, y0: float, y1: float) -> bd.Part:
     return plus(under, box((-g.half, y0, g.bottom), (g.half, y1, 0.0)))
 
 
-def _front(g: HogGeometry) -> tuple[bd.Part, bd.Part]:
-    """The front wall with the door's opening and its own inlets cut, and the door's
-    bricking with the door's inlets."""
+def _front(g: HogGeometry, ends: str) -> tuple[list[KilnPart], list[KilnPart]]:
+    """The front wall and bricked door laid course by course, with door opening and inlets."""
     low, high = g.door_edges
-    wall = _end_wall(g, g.front, 0.0)
-    wall = less(wall, box((low, g.front - 0.1, g.pit), (high, 0.1, g.door_top)))
-    for x in g.wall_inlets:
-        wall = less(wall, _opening(x, g.inlet_width, g.front, 0.0, g.pit, g.pit + g.inlet_height))
-    door = box((low, g.front, g.pit), (high, 0.0, g.door_top))
-    for x in g.door_inlets:
-        door = less(door, _opening(x, g.inlet_width, g.front, 0.0, g.pit, g.pit + g.inlet_height))
+    door_cut = box((low, g.front - 0.1, g.pit), (high, 0.1, g.door_top))
+    wall_cutters = [
+        door_cut,
+        *(
+            _opening(x, g.inlet_width, g.front, 0.0, g.pit, g.pit + g.inlet_height)
+            for x in g.wall_inlets
+        ),
+    ]
+    wall = laid.coursed_wall_parts(
+        "front wall",
+        "front",
+        ends,
+        (-g.half, g.front, g.bottom),
+        (g.half, 0.0, g.crown),
+        "x",
+        cutters=wall_cutters,
+        mask=_end_wall(g, g.front, 0.0),
+    )
+    door_cutters = [
+        _opening(x, g.inlet_width, g.front, 0.0, g.pit, g.pit + g.inlet_height)
+        for x in g.door_inlets
+    ]
+    door = laid.coursed_wall_parts(
+        "door",
+        "door",
+        ends,
+        (low, g.front, g.pit),
+        (high, 0.0, g.door_top),
+        "x",
+        cutters=door_cutters,
+    )
     return wall, door
 
 
-def _back(g: HogGeometry) -> bd.Part:
-    """The back wall with the exit flues cut along its foot."""
-    wall = _end_wall(g, g.back_inside, g.back)
-    for x in g.exit_places:
-        wall = less(wall, _opening(x, g.exit_width, g.back_inside, g.back, 0.0, g.exit_height))
-    return wall
+def _back(g: HogGeometry, ends: str) -> list[KilnPart]:
+    """The back wall laid course by course with the exit flues along its foot."""
+    exits = [
+        _opening(x, g.exit_width, g.back_inside, g.back, 0.0, g.exit_height) for x in g.exit_places
+    ]
+    return laid.coursed_wall_parts(
+        "back wall",
+        "front",
+        ends,
+        (-g.half, g.back_inside, g.bottom),
+        (g.half, g.back, g.crown),
+        "x",
+        cutters=exits,
+        mask=_end_wall(g, g.back_inside, g.back),
+    )
 
 
-def _chimney(g: HogGeometry) -> bd.Part:
-    """The chimney's own walls from the ware floor's level: its two sides and its back, and
-    its front above the vault, standing on the vault's end and filling in beside it."""
+def _chimney(g: HogGeometry, material: str) -> list[KilnPart]:
+    """The chimney's walls laid course by course: sides, back, and arch-hugging front wall."""
     out = g.half + g.chimney_wall
     high = g.chimney_height
-    shell = less(
-        box((-out, g.back, 0.0), (out, g.flue_back + g.chimney_wall, high)),
-        box((-g.half, g.back - 0.1, -0.1), (g.half, g.flue_back, high + 0.1)),
-    )
-    face = less(
-        box((-out, g.back - g.chimney_wall, 0.0), (out, g.back, high)),
-        barrel(g.curve, g.vault, g.back - g.chimney_wall - 0.1, g.back + 0.1),
-    )
-    return plus(shell, face)
+    y_back = g.flue_back + g.chimney_wall
+    arch_cut = barrel(g.curve, g.vault, g.back - g.chimney_wall - 0.1, g.back + 0.1)
+    return [
+        *laid.coursed_wall_parts(
+            "chimney left",
+            "chimney",
+            material,
+            (-out, g.back, 0.0),
+            (-g.half, y_back, high),
+            "y",
+        ),
+        *laid.coursed_wall_parts(
+            "chimney right",
+            "chimney",
+            material,
+            (g.half, g.back, 0.0),
+            (out, y_back, high),
+            "y",
+        ),
+        *laid.coursed_wall_parts(
+            "chimney back",
+            "chimney",
+            material,
+            (-g.half, g.flue_back, 0.0),
+            (g.half, y_back, high),
+            "x",
+        ),
+        *laid.coursed_wall_parts(
+            "chimney front",
+            "chimney",
+            material,
+            (-out, g.back - g.chimney_wall, 0.0),
+            (out, g.back, high),
+            "x",
+            cutters=[arch_cut],
+        ),
+    ]
 
 
 def _bank(g: HogGeometry, side: int) -> bd.Part:
@@ -669,8 +728,8 @@ def build(kiln: GroundhogKiln) -> HogSolid:
     brick, ends = kiln.chamber.material.text(), kiln.ends.material.text()
     floor = kiln.floor.material.text()
     behind = g.firebox + g.riser
-    front, door = _front(g)
-    parts = [
+    front, door = _front(g, ends)
+    parts: list[KilnPart] = [
         KilnPart(
             "firebox floor",
             "floor",
@@ -689,22 +748,44 @@ def build(kiln: GroundhogKiln) -> HogSolid:
             FILL,
             box((-g.half, behind, g.bottom), (g.half, g.back_inside, -g.floor)),
         ),
-        KilnPart(
-            "riser", "wall", brick, box((-g.half, g.firebox, g.bottom), (g.half, behind, 0.0))
+        *laid.coursed_wall_parts(
+            "riser",
+            "wall",
+            brick,
+            (-g.half, g.firebox, g.bottom),
+            (g.half, behind, 0.0),
+            "x",
         ),
     ]
     for side, name in ((-1, "left"), (1, "right")):
         x0, x1 = sorted((side * g.half, side * (g.half + g.pit_wall)))
-        wall = box((x0, g.front, g.bottom), (x1, g.back, 0.0))
-        parts.append(KilnPart(f"{name} wall", "wall", brick, wall))
+        parts += laid.coursed_wall_parts(
+            f"{name} wall",
+            "wall",
+            brick,
+            (x0, g.front, g.bottom),
+            (x1, g.back, 0.0),
+            "y",
+        )
         if g.bank_width > 0:
             stone = kiln.bank.material.text()
             parts.append(KilnPart(f"{name} bank", "bank", stone, _bank(g, side)))
+    sweep = math.acos(max(-1.0, min(1.0, -g.curve.centre / (g.curve.radius + g.vault))))
     parts += [
-        KilnPart("front wall", "front", ends, front),
-        KilnPart("back wall", "front", ends, _back(g)),
-        KilnPart("door", "door", ends, door),
-        KilnPart("vault", "arch", brick, _vault(g)),
-        KilnPart("chimney", "chimney", kiln.chimney.material.text(), _chimney(g)),
+        *front,
+        *_back(g, ends),
+        *door,
+        *laid.radial_arch_parts(
+            "vault",
+            "arch",
+            brick,
+            _vault(g),
+            g.curve.centre,
+            sweep,
+            g.curve.radius + g.vault,
+            g.front,
+            g.back,
+        ),
+        *_chimney(g, kiln.chimney.material.text()),
     ]
     return Solid(g, tuple(parts))

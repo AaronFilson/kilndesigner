@@ -1,0 +1,80 @@
+# Cone 10 electric front-loader kiln (22.5 x 22.5 x 24 in, 7.03 cu ft, 240 V single-phase):
+# brick-by-brick Design 3 model matching examples/design2/example-electric-front-loader.yaml.
+schema: 3
+kind: box-electric
+name: Electric front-loader, cone 10
+sources:
+  user-example: "examples/design2/example-electric-front-loader.yaml (ADR 0018 starting geometry & linings)"
+  olsen-p248: "Olsen, The Kiln Book, 4th ed., p.248: angle-iron frame requirement for electric kilns"
+  olsen-p256: "Olsen p.256: kilowatts per cubic foot and watts per square inch of heated wall sizing"
+  nec: "NEC 210.20(A) 125% continuous load & Table 240.6(A) standard breaker ratings"
+figures:
+  front-loader-prop:
+    title: "22.5 x 22.5 x 24 in front-loading IFB electric kiln in angle-iron frame"
+    page: "examples/design2/example-electric-front-loader.yaml"
+    kind: schematic
+    camera_side: oblique-front-right
+questions:
+  element-sizing:
+    ask: "Starting design specifies 240 V single-phase without wattage, coil count, or wire gauge; what element layout reaches Cone 10 within Kanthal surface load and 48 A continuous limits?"
+    taken: "11.52 kW (48 A @ 240 V -> 60 A NEC breaker), 9 coils of 12 AWG Kanthal A-1 (3 branches of 3 in series) across left, right, and back walls"
+    impact: "chamber climb time, Kanthal wire surface load (12 W/in2), coil pitch ratio, and breaker rating"
+unmodeled:
+  - fact: "Door hinges, latches, and digital kiln controller enclosure"
+    source: user-example
+    disposition: defer
+    why: "External hardware mounts outside the refractory thermal envelope."
+brick:
+  length: {value: 9 in, choice: "standard 9 in IFB module"}
+  width: {value: 4.5 in, choice: "standard 4.5 in IFB depth"}
+  thickness: {value: 2.5 in, choice: "standard 2.5 in course height"}
+chamber:
+  width: {value: 22.5 in, source: user-example}
+  depth: {value: 22.5 in, source: user-example}
+  height: {value: 24 in, source: user-example}
+  wall: {value: 4.5 in, source: user-example}
+  backup: {value: 1 in, source: user-example}
+  material: {value: ifb-jm26, source: user-example}
+  backup_material: {value: kaowool-blanket-8pcf, source: user-example}
+roof:
+  thickness: {value: 4.5 in, source: user-example}
+  backup: {value: 1 in, source: user-example}
+  material: {value: ifb-jm26, source: user-example}
+  backup_material: {value: kaowool-blanket-8pcf, source: user-example}
+floor:
+  thickness: {value: 4.5 in, source: user-example}
+  backup: {value: 2.5 in, source: user-example}
+  material: {value: ifb-jm26, source: user-example}
+  backup_material: {value: ifb-k23, source: user-example}
+door:
+  thickness: {value: 4.5 in, source: user-example}
+  backup: {value: 1 in, source: user-example}
+  material: {value: ifb-jm26, source: user-example}
+  backup_material: {value: kaowool-blanket-8pcf, source: user-example}
+elements:
+  power: {value: 11520 W, question: element-sizing, choice: "48 A continuous @ 240 V (1.64 kW/cu ft)"}
+  voltage: {value: 240 V, source: user-example}
+  phase: {value: 1, source: user-example}
+  count: {value: 9, question: element-sizing, choice: "3 coils per heated wall (left, right, back)"}
+  in_series: {value: 3, question: element-sizing, choice: "3 parallel branches of 3 coils in series"}
+  alloy: {value: kanthal-a1, choice: "Kanthal A-1 high-temperature alloy"}
+  wire_gauge: {value: 12, question: element-sizing, choice: "12 AWG keeps surface load ~12 W/in2"}
+  coil_ratio: {value: 5.5, choice: "standard Kanthal winding arbor ratio"}
+  heated_walls:
+    - {value: left, source: user-example}
+    - {value: right, source: user-example}
+    - {value: back, source: user-example}
+frame:
+  angle: {value: L2x2x3/16, source: olsen-p248}
+shell:
+  steel_emissivity: {value: 0.79, choice: "oxidised steel shell outside blanket"}
+load:
+  ware: {value: 85 lb, choice: "stoneware ware charge for 7 cu ft chamber"}
+  shelves: {value: 45 lb, choice: "silicon carbide / cordierite kiln shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "indoor studio ambient"}
+  elevation: {value: 0 ft, choice: "sea-level baseline"}
+rating:
+  cone: {value: "10", source: user-example}
+  temperature: {value: 2345 degF, choice: "Orton Cone 10 final temperature"}

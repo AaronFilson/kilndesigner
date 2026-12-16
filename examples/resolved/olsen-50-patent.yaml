@@ -29,6 +29,27 @@ sources:
   cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
   mr750-size: "The MR-750 as a retailer describes it: 8 in long, 2.5 in outside diameter
     (docs/research/kiln-hardware.md §1.2 [S30]); no maker's sheet was found"
+figures:
+  usd251248-figs:
+    title: "US Design Patent Des. 251,248 Kiln frame (Figs. 1-5)"
+    page: "USPTO Des. 251,248, Figs 1-5"
+    kind: ortho-elev
+    camera_side: oblique-front-left
+    notes: "Docs ledger: docs/modeling/olsen-50-patent-figures.md"
+questions:
+  patent-proportions:
+    ask: "US Des. 251,248 prints no dimensions; how does the patent steel layout scale onto Olsen's 50 cu ft kit?"
+    taken: "Maker's 60 x 72 x 78 in outside post frame enclosing a 45.5 x 57.5 x 48 in two-layer IFB chamber and hinged butt door."
+    impact: "corner post lengths, floor joist spacing between ports, and door frame swing clearance"
+unmodeled:
+  - fact: "Outer sheet-metal skin, damper slide rails, gas manifold valves, and standing pilot"
+    source: patent
+    disposition: out-of-scope
+    why: "Masonry walls, sprung arch, angle-iron frame, joists, hinges, latches, and venturi burners are modeled."
+  - fact: "Hooked handles and cam ends of door latch rods (Fig. 6-74)"
+    source: fig-6-74
+    disposition: defer
+    why: "Latch sleeves and bearing rods capture clearance and weight envelope."
 chamber:
   width:
     value: 45.5 in

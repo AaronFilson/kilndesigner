@@ -1,0 +1,117 @@
+# John Chappell's salt-glaze cross-draft kiln at Domura, Japan (Olsen, The Kiln Book, 4th ed.,
+# pp.33, 126, 243, Figs. 4-148 to 4-151). Single salt chamber (3 x 5 ft inside, 36 in springing,
+# 9 in intermediate-duty firebrick walls, 30 in front pit, 36 in left-side door, 3 mouths, 3 exits,
+# collection box, and 25 ft chimney).
+schema: 3
+kind: crossdraft
+name: Chappell's Domura salt kiln
+sources:
+  fig-4-148: "Olsen, The Kiln Book, 4th ed., p.126, Fig. 4-148, salt-glaze floor build-up"
+  fig-4-149: "Olsen p.126, Fig. 4-149: 3 x 5 ft inside, 9 in walls, 30 in pit, 36 in left door, 25 ft chimney"
+  fig-4-150: "Olsen p.126, Fig. 4-150, exterior perspective sketch showing longitudinal vault & side door"
+  p33-126: "Olsen p.33 & p.126: 50 cu ft salt kiln of intermediate-duty fireclay brick"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+figures:
+  fig-4-149-plan:
+    title: "Chappell Domura tandem kiln plan"
+    page: "Olsen p.126, Fig. 4-149"
+    kind: ortho-plan
+    camera_side: top
+  fig-4-150-sketch:
+    title: "Chappell Domura kiln perspective sketch"
+    page: "Olsen p.126, Fig. 4-150"
+    kind: schematic
+    camera_side: oblique-front-left
+questions:
+  tandem-neighbour:
+    ask: "Fig. 4-149 shares one wall and the 25 ft chimney with an adjacent two-chamber stoneware kiln; is the salt chamber modeled standalone?"
+    taken: "models the 50 cu ft salt chamber + shared 25 ft chimney independently"
+    impact: "common-wall heat sharing left out (conservative)"
+unmodeled:
+  - fact: "Adjacent two-chamber stoneware kiln sharing the common wall (Fig. 4-149)"
+    source: fig-4-149
+    disposition: out-of-scope
+    why: "Crossdraft kernel models the standalone salt-glaze chamber."
+  - fact: "25 ft chimney taper from 12x12 in base to 9x9 in top (Fig. 4-149)"
+    source: fig-4-149
+    disposition: defer
+    why: "Uniform 10.5 in square flue preserves geometric mean draft section."
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick"}
+  width: {value: 4.5 in, choice: "standard 4.5 in width"}
+  thickness: {value: 2.5 in, choice: "standard 2.5 in course"}
+chamber:
+  width: {value: 36 in, source: fig-4-149}
+  depth: {value: 60 in, source: fig-4-149}
+  height: {value: 36 in, source: fig-4-149}
+  wall: {value: 9 in, source: fig-4-149}
+  backup: {value: 0 in, choice: "9 in solid intermediate-duty brick walls (Fig. 4-149)"}
+  material: {value: firebrick-medium-duty-smithfield, source: p33-126}
+arch:
+  spans: {value: along, source: fig-4-150}
+  rise: {value: 9 in, choice: "1.8 in/ft scaled longitudinal vault rise matching ~50 cu ft chamber"}
+  thickness: {value: 9 in, choice: "two-ring brick vault matching 9 in walls"}
+  rings: {value: 2, choice: "two 4.5 in courses"}
+  backup: {value: 0 in, choice: "uninsulated salt-kiln vault"}
+  material: {value: firebrick-medium-duty-smithfield, source: p33-126}
+firebox:
+  depth: {value: 6 in, source: fig-4-149}
+  pit_depth: {value: 30 in, source: fig-4-149}
+  bagwall_height: {value: 0 in, choice: "Fig. 4-149 shows open 30 in pit edge with no raised bagwall"}
+  bagwall_thickness: {value: 0 in, choice: "none"}
+  material: {value: firebrick-medium-duty-smithfield, source: p33-126}
+floor:
+  thickness: {value: 5 in, source: fig-4-148}
+  backup: {value: 0 in, choice: "dense firebrick floor slab"}
+  material: {value: firebrick-medium-duty-smithfield, source: fig-4-148}
+door:
+  side: {value: left, source: fig-4-149}
+  width: {value: 36 in, source: fig-4-149}
+  height: {value: 35 in, choice: "stops just below 36 in + vault edge as drawn in Fig. 4-150"}
+  thickness: {value: 9 in, choice: "flush 9 in bricked door"}
+  from_front: {value: 34 in, source: fig-4-149}
+  material: {value: firebrick-medium-duty-smithfield, choice: "as walls"}
+ports:
+  burner_count: {value: 3, source: fig-4-149}
+  port_width: {value: 3.5 in, source: fig-4-149}
+  port_height: {value: 6 in, choice: "scaled burner mouth height at pit floor"}
+  port_z: {value: -30 in, source: fig-4-149}
+  in_door: {value: 0, source: fig-4-149}
+  salt_count: {value: 4, source: p33-126}
+  salt_diameter: {value: 2.5 in, choice: "bamboo-pole salt stoke holes"}
+exits:
+  count: {value: 3, source: fig-4-149}
+  width: {value: 3.5 in, source: fig-4-149}
+  height: {value: 6 in, choice: "scaled back-wall exit height matching inlet area"}
+chimney:
+  box_depth: {value: 9 in, source: fig-4-149}
+  box_height: {value: 10 in, choice: "clears 6 in exits"}
+  width: {value: 10.5 in, source: fig-4-149}
+  depth: {value: 10.5 in, source: fig-4-149}
+  height: {value: 25 ft, source: fig-4-149}
+  wall: {value: 4.5 in, choice: "half-brick chimney shaft wall"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "medium-duty stack"}
+  damper_thickness: {value: 1 in, choice: "refractory slide damper"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "dense refractory shelf damper"}
+burners:
+  fuel: {value: natural-gas, choice: "equivalent gas heat input for oil-drip + wood firing rate"}
+  rating_each: {value: 250000 Btu/hr, choice: "750,000 BTU/hr total across 3 ports for 9 in dense chamber"}
+  air_ratio: {value: 1.1, choice: "10% excess air"}
+setting:
+  width: {value: 26 in, choice: "5 in side clearances"}
+  depth: {value: 44 in, choice: "behind firebox pit"}
+  height: {value: 30 in, choice: "tall salt-glaze stack"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 360 lb, choice: "160 kg/m3 test ware load"}
+  shelves: {value: 160 lb, choice: "mullite shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "studio ambient"}
+rating:
+  cone: {value: "10", source: p33-126}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 °C/hr"}
+printed:
+  outside_width: {value: 54 in, source: fig-4-149}
+  outside_depth: {value: 78 in, source: fig-4-149}

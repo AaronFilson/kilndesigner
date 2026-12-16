@@ -22,9 +22,11 @@ import math
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
-from typing import Literal
+from typing import Literal, Protocol
 
-from kilndesigner.resolved.solid import KilnPart, box, profile
+import build123d as bd
+
+from kilndesigner.resolved.solid import MM, KilnPart, box, profile
 
 IN = 0.0254
 HAIR = 1e-6  # m: under any size a brick is cut to
@@ -49,6 +51,7 @@ class Shape:
 
 STRAIGHT = Shape("9 in straight", 9 * IN, 4.5 * IN, 2.5 * IN)
 LONG_STRAIGHT = Shape("13½ in straight", 13.5 * IN, 4.5 * IN, 2.5 * IN)
+LINTEL_18 = Shape("18 in lintel", 18 * IN, 4.5 * IN, 2.5 * IN)
 TWO_INCH = Shape("9 in 2 in brick", 9 * IN, 4.5 * IN, 2 * IN)
 ARCH_1 = Shape("No. 1 arch", 9 * IN, 4.5 * IN, 2.5 * IN, 2.125 * IN)
 FEATHEREDGE = Shape("9 in featheredge", 9 * IN, 4.5 * IN, 2.5 * IN, 0.125 * IN)
@@ -326,3 +329,170 @@ def parts(bricks: Sequence[Brick]) -> tuple[KilnPart, ...]:
         )
         out.append(KilnPart(name, b.part, b.material, body))
     return tuple(out)
+
+
+class _HasSolids(Protocol):
+    def solids(self) -> Iterable[bd.Solid]: ...
+
+
+def _solid_pieces(shape: _HasSolids, min_vol_mm3: float = 10.0) -> list[bd.Part]:
+    """Extract individual solid ``bd.Part`` bodies larger than ``min_vol_mm3``."""
+    return [
+        bd.Part(bd.Compound(children=[s]).wrapped)
+        for s in shape.solids()
+        if float(s.volume) > min_vol_mm3
+    ]
+
+
+def _aabb_intersects(
+    a_min: tuple[float, float, float],
+    a_max: tuple[float, float, float],
+    b: bd.BoundBox,
+    eps: float = 1e-3,
+) -> bool:
+    """Return True when two mm bounding boxes overlap beyond ``eps``."""
+    return (
+        a_max[0] > float(b.min.X) + eps
+        and a_min[0] < float(b.max.X) - eps
+        and a_max[1] > float(b.min.Y) + eps
+        and a_min[1] < float(b.max.Y) - eps
+        and a_max[2] > float(b.min.Z) + eps
+        and a_min[2] < float(b.max.Z) - eps
+    )
+
+
+def _cut_pieces(
+    initial: list[bd.Part],
+    cutter_boxes: Sequence[tuple[bd.Part, bd.BoundBox]],
+) -> list[bd.Part]:
+    """Subtract intersecting cutters from ``initial`` solids while keeping split halves."""
+    pieces = initial
+    for cutter, c_bb in cutter_boxes:
+        if not pieces:
+            break
+        next_pieces: list[bd.Part] = []
+        for piece in pieces:
+            p_bb = piece.bounding_box()
+            p_min = (float(p_bb.min.X), float(p_bb.min.Y), float(p_bb.min.Z))
+            p_max = (float(p_bb.max.X), float(p_bb.max.Y), float(p_bb.max.Z))
+            if _aabb_intersects(p_min, p_max, c_bb):
+                next_pieces.extend(_solid_pieces(piece - cutter))
+            else:
+                next_pieces.append(piece)
+        pieces = next_pieces
+    return pieces
+
+
+def coursed_wall_parts(
+    prefix: str,
+    kind: str,
+    material: str,
+    low: Point,
+    high: Point,
+    axis: Axis,
+    *,
+    brick_length: float = 9 * IN,
+    course_height: float = 2.5 * IN,
+    cutters: Sequence[bd.Part] = (),
+    mask: bd.Part | None = None,
+    stagger: int = 0,
+) -> list[KilnPart]:
+    """Partition an axis-aligned masonry volume into running-bond courses of bricks."""
+    x0, y0, z0 = low
+    x1, y1, z1 = high
+    span_start, span_end = (x0, x1) if axis == "x" else (y0, y1)
+    mask_bb = mask.bounding_box() if mask is not None else None
+    cutter_boxes = [(c, c.bounding_box()) for c in cutters]
+
+    out: list[KilnPart] = []
+    z = z0
+    course = 1
+    while z < z1 - HAIR:
+        z_top = min(z + course_height, z1)
+        first_len = brick_length if (course + stagger) % 2 == 1 else brick_length / 2.0
+        pos = span_start
+        step = first_len
+        b_idx = 1
+        while pos < span_end - HAIR:
+            pos_end = min(pos + step, span_end)
+            if axis == "x":
+                c_lo, c_hi = (pos, y0, z), (pos_end, y1, z_top)
+            else:
+                c_lo, c_hi = (x0, pos, z), (x1, pos_end, z_top)
+            lo_mm = (c_lo[0] * MM, c_lo[1] * MM, c_lo[2] * MM)
+            hi_mm = (c_hi[0] * MM, c_hi[1] * MM, c_hi[2] * MM)
+            if mask is not None and mask_bb is not None:
+                if _aabb_intersects(lo_mm, hi_mm, mask_bb):
+                    pieces = _solid_pieces(box(c_lo, c_hi) & mask)
+                else:
+                    pieces = []
+            else:
+                pieces = [box(c_lo, c_hi)]
+            pieces = _cut_pieces(pieces, cutter_boxes)
+            for s_idx, piece in enumerate(pieces, start=1):
+                name = (
+                    f"{prefix} c{course} b{b_idx}"
+                    if len(pieces) == 1
+                    else f"{prefix} c{course} b{b_idx}.{s_idx}"
+                )
+                out.append(KilnPart(name, kind, material, piece))
+            pos = pos_end
+            step = brick_length
+            b_idx += 1
+        z = z_top
+        course += 1
+    return out
+
+
+def radial_arch_parts(
+    prefix: str,
+    kind: str,
+    material: str,
+    ring: bd.Part,
+    centre_z: float,
+    sweep_angle: float,
+    outer_radius: float,
+    y0: float,
+    y1: float,
+    *,
+    course_width: float = 2.5 * IN,
+    ring_length: float = 9.0 * IN,
+    cutters: Sequence[bd.Part] = (),
+    max_voussoirs: int = 19,
+    max_y_rings: int = 8,
+) -> list[KilnPart]:
+    """Partition an arch ``ring`` solid into odd-count radial voussoirs with a central keystone."""
+    max_odd = max_voussoirs if max_voussoirs % 2 == 1 else max_voussoirs - 1
+    raw_v = max(7, round(2.0 * sweep_angle * outer_radius / course_width))
+    n_v = min(max_odd, raw_v | 1)
+    n_y = min(max_y_rings, max(1, round((y1 - y0) / ring_length)))
+    reach = 2.5 * outer_radius
+    cutter_boxes = [(c, c.bounding_box()) for c in cutters]
+
+    out: list[KilnPart] = []
+    for r_idx in range(n_y):
+        ya = y0 + (y1 - y0) * r_idx / n_y
+        yb = y0 + (y1 - y0) * (r_idx + 1) / n_y
+        for v_idx in range(n_v):
+            t0 = -sweep_angle + 2.0 * sweep_angle * v_idx / n_v
+            t1 = -sweep_angle + 2.0 * sweep_angle * (v_idx + 1) / n_v
+            tm = 0.5 * (t0 + t1)
+            wedge = profile(
+                [
+                    (0.0, centre_z),
+                    (reach * math.sin(t0), centre_z + reach * math.cos(t0)),
+                    (reach * math.sin(tm), centre_z + reach * math.cos(tm)),
+                    (reach * math.sin(t1), centre_z + reach * math.cos(t1)),
+                ],
+                ya,
+                yb,
+            )
+            pieces = _cut_pieces(_solid_pieces(ring & wedge), cutter_boxes)
+            for s_idx, piece in enumerate(pieces, start=1):
+                name = (
+                    f"{prefix} r{r_idx + 1} v{v_idx + 1}"
+                    if len(pieces) == 1
+                    else f"{prefix} r{r_idx + 1} v{v_idx + 1}.{s_idx}"
+                )
+                out.append(KilnPart(name, kind, material, piece))
+    return out

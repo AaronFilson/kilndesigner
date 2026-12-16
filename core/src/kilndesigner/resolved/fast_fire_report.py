@@ -136,7 +136,7 @@ class FastFireReport:
     firing: StokedFiring  # flat out, with the load
     empty: StokedFiring  # flat out, empty
     paced: StokedFiring  # at the design's rate of climb, with the load
-    logged: StokedFiring  # along the book's logged firing, with the load
+    logged: StokedFiring | None  # along the book's logged firing, with the load
     readings: tuple[Reading, ...]
     holds: tuple[Hold, ...] = ()  # at the rated temperature, by what the firer leaves open
 
@@ -173,7 +173,7 @@ class FastFireReport:
             "firing": stoked_dict(self.firing),
             "firing_empty": stoked_dict(self.empty),
             "firing_paced": stoked_dict(self.paced),
-            "firing_logged": stoked_dict(self.logged),
+            "firing_logged": None if self.logged is None else stoked_dict(self.logged),
             "logged_readings": [
                 {
                     "time_s": r.time,
@@ -238,8 +238,11 @@ class FastFireReport:
 
     def _log_lines(self) -> list[str]:
         f = self.logged
+        if f is None or not self.readings:
+            return []
         water = 1 / (1 - self.kiln.fire.moisture.number())
         stages = [name for _, _, name in LOG_DAMPER]
+        has_damper = self.kiln.printed.log_first is not None and not self.kiln.printed.log_times
 
         def said(reading: Reading) -> str:
             at = [name for start, _, name in LOG_DAMPER if reading.time / 60 >= start - 1e-6]
@@ -251,26 +254,53 @@ class FastFireReport:
                 return "all"
             return f"{least:.2f} to {min(most, 1.0):.2f}"
 
-        rows = [
-            f"| {r.time / 60:.0f} | {r.logged - 273.15:.0f} | {r.stoke.chamber - 273.15:.0f} | "
-            f"{r.stoke.fuel * 3600 * water / LB:.0f} | {r.stoke.share:.0%} | "
-            f"{r.stoke.lift:.1f} | {r.stoke.hold:.1f} | {gap(r)} | {said(r)} |"
-            for r in self.readings
-        ]
         burned = f.fuel_burned * water / LB
+        if has_damper:
+            rows = [
+                f"| {r.time / 60:.0f} | {r.logged - 273.15:.0f} | {r.stoke.chamber - 273.15:.0f} | "
+                f"{r.stoke.fuel * 3600 * water / LB:.0f} | {r.stoke.share:.0%} | "
+                f"{r.stoke.lift:.1f} | {r.stoke.hold:.1f} | {gap(r)} | {said(r)} |"
+                for r in self.readings
+            ]
+            intro = (
+                "Table A-1 (p.309) logs one firing of this design every quarter of an hour, with "
+                f"what was done to the damper ({', then '.join(stages)}). The model is fired along "
+                "it: at each minute the stoker aims at the log's temperature, the fire at the "
+                "design's air ratio, and the air the fire doesn't need is held back. Minutes are "
+                "from lighting, temperatures in °C as the log has them, wood in lb an hour as "
+                "stoked, lift in pascals."
+            )
+            header = (
+                "| Minute | Log | Model | Wood | Of the air it would draw | Lift | Held back | "
+                "Damper open, of the flue | The log's damper |"
+            )
+            sep = "|---|---|---|---|---|---|---|---|---|"
+        else:
+            rows = [
+                f"| {r.time / 60:.0f} | {r.logged - 273.15:.0f} | {r.stoke.chamber - 273.15:.0f} | "
+                f"{r.stoke.fuel * 3600 * water / LB:.0f} | {r.stoke.share:.0%} | "
+                f"{r.stoke.lift:.1f} | {r.stoke.hold:.1f} | {gap(r)} |"
+                for r in self.readings
+            ]
+            intro = (
+                "The book logs one firing of this design at the times printed (without damper "
+                "positions). The model is fired along it: at each minute the stoker aims at the "
+                "log's temperature, the fire at the design's air ratio, and the air the fire "
+                "doesn't need is held back. Minutes are from lighting, temperatures in °C, wood "
+                "in lb an hour as stoked, lift in pascals."
+            )
+            header = (
+                "| Minute | Log | Model | Wood | Of the air it would draw | Lift | Held back | "
+                "Damper open, of the flue |"
+            )
+            sep = "|---|---|---|---|---|---|---|---|"
         return [
             "## The book's logged firing, followed",
             "",
-            "Table A-1 (p.309) logs one firing of this design every quarter of an hour, with "
-            f"what was done to the damper ({', then '.join(stages)}). The model is fired along "
-            "it: at each minute the stoker aims at the log's temperature, the fire at the "
-            "design's air ratio, and the air the fire doesn't need is held back. Minutes are "
-            "from lighting, temperatures in °C as the log has them, wood in lb an hour as "
-            "stoked, lift in pascals.",
+            intro,
             "",
-            "| Minute | Log | Model | Wood | Of the air it would draw | Lift | Held back | "
-            "Damper open, of the flue | The log's damper |",
-            "|---|---|---|---|---|---|---|---|---|",
+            header,
+            sep,
             *rows,
             "",
             "- **Held back** is the lift the path has no use for at the fire's own air: what a "
@@ -390,6 +420,7 @@ class FastFireReport:
             *(
                 fired_text(f, water, "ware and shelves")
                 for f in (self.paced, self.logged, self.firing, self.empty)
+                if f is not None
             ),
             "",
             "Flat out is a measure of what the chimney can do, not a firing: nothing is held "
@@ -445,32 +476,40 @@ def count_checks(kiln: FastFireKiln, bricks: Sequence[Brick]) -> list[Check]:
     """The model's bricks against the counts the figures print."""
     g = FastFireGeometry.of(kiln)
     p = kiln.printed
-    hard = kiln.foundation.material.text()
-    six = fast_fire.foundation(g, hard, courses=g.courses + 1)
-    rows = (
-        (
-            "Firebricks in the firebox foundation",
-            p.firebricks.count(),
-            laid.count(bricks, fast_fire.FIREBOX),
-            f'Fig. 5-39: "LOW DUTY FIREBRICK {p.firebricks.count()} required". '
-            f"{g.courses} courses, each laid as Fig. 5-37 draws one.",
-        ),
-        (
-            "Firebricks with a course more",
-            p.firebricks_with_sixth_row.count(),
-            laid.count(six, fast_fire.FIREBOX),
-            'Fig. 5-39: "Add 6th row for high altitude". A course is '
-            f"{laid.count(bricks, fast_fire.FIREBOX) // g.courses} bricks, so one more than "
-            "the model's is this count, whatever the print says.",
-        ),
-        (
-            "Bricks in the chimney's platform",
-            p.chimney_base_bricks.count(),
-            laid.count(bricks, fast_fire.BASE),
-            "Fig. 5-37. The platform's depth is chosen so that this count comes out: the "
-            "figure draws it shallower, which is fewer bricks.",
-        ),
-    )
+    rows: list[tuple[str, int, int, str]] = []
+    if p.firebricks is not None:
+        rows.append(
+            (
+                "Firebricks in the firebox foundation",
+                p.firebricks.count(),
+                laid.count(bricks, fast_fire.FIREBOX),
+                f'Fig. 5-39: "LOW DUTY FIREBRICK {p.firebricks.count()} required". '
+                f"{g.courses} courses, each laid as Fig. 5-37 draws one.",
+            )
+        )
+    if p.firebricks_with_sixth_row is not None:
+        hard = kiln.foundation.material.text()
+        six = fast_fire.foundation(g, hard, courses=g.courses + 1)
+        rows.append(
+            (
+                "Firebricks with a course more",
+                p.firebricks_with_sixth_row.count(),
+                laid.count(six, fast_fire.FIREBOX),
+                'Fig. 5-39: "Add 6th row for high altitude". A course is '
+                f"{laid.count(bricks, fast_fire.FIREBOX) // g.courses} bricks, so one more than "
+                "the model's is this count, whatever the print says.",
+            )
+        )
+    if p.chimney_base_bricks is not None:
+        rows.append(
+            (
+                "Bricks in the chimney's platform",
+                p.chimney_base_bricks.count(),
+                laid.count(bricks, fast_fire.BASE),
+                "Fig. 5-37. The platform's depth is chosen so that this count comes out: the "
+                "figure draws it shallower, which is fewer bricks.",
+            )
+        )
     return [
         Check(name, str(printed), str(model), "agrees" if printed == model else "differs", note)
         for name, printed, model, note in rows
@@ -481,83 +520,106 @@ def firing_checks(
     kiln: FastFireKiln,
     firing: StokedFiring,
     paced: StokedFiring,
-    logged: StokedFiring,
+    logged: StokedFiring | None,
     readings: Sequence[Reading],
 ) -> list[Check]:
-    """The model's firings against the three the book prints."""
+    """The model's firings against the book's printed timings and log."""
     p = kiln.printed
     water = 1 / (1 - kiln.fire.moisture.number())
-    capable = si(p.capable.quantity("[time]"), "s")
-    fastest = si(p.fastest.quantity("[time]"), "s")
     quarter = CORD_LB[0] / 4, CORD_LB[1] / 4
     burned = paced.fuel_burned * water / LB
     took = paced.time_to_target or 0.0
-    in_time = paced.reached and took <= capable * (1 + SIZE_TOLERANCE)
     flat = firing.time_to_target or 0.0
-    after = readings[1:]
-    off = max((abs(r.stoke.chamber - r.logged) for r in after), default=0.0)
-    shares = [r.stoke.share for r in after]
     most = max(s.share for s in paced.stokes)
-    stages: list[str] = []
-    for i, (start, share, name) in enumerate(LOG_DAMPER):
-        end = LOG_DAMPER[i + 1][0] if i + 1 < len(LOG_DAMPER) else float("inf")
-        opens = [r.open for r in after if start - 1e-6 <= r.time / 60 < end - 1e-6]
-        if opens:
-            stages.append(f"{name} ({share:g} open): {min(opens):.2f} to {max(opens):.2f}")
-    return [
-        Check(
-            f"Cone {kiln.rating.cone.text()} in {hours(capable)} on a quarter of a cord",
-            f"{hours(capable)}; a quarter cord is {quarter[0]:,.0f} to {quarter[1]:,.0f} lb by "
-            "the wood's weight to the cord",
-            f"held to {_climb(kiln)}: {took / 3600:.2f} h on {burned:,.0f} lb of wood as stoked"
-            if paced.reached
-            else "does not reach it",
-            "agrees" if in_time and burned <= quarter[0] else "differs",
-            'p.139: "capable of firing to Cone 10 in 3½ hours using a quarter of a cord of '
-            'wood of any kind"; p.143: "less than a quarter of a cord". The time is held, '
-            "not found: the check is that the kiln keeps the pace and burns no more than the "
-            f"lightest quarter cord. The fire takes at most {most:.0%} "
-            "of the air the chimney would draw. The book does not say how much less than a "
-            "quarter cord, so the wood is not held to a figure.",
-        ),
-        Check(
-            "Fastest firing of the design",
-            f"{hours(fastest)} to cone 10 flat, at 6000 ft",
-            f"flat out with its load: {flat / 3600:.2f} h, at sea level"
-            if firing.reached
-            else "does not reach it",
-            "agrees" if firing.reached and flat <= fastest else "differs",
-            "p.309, under Table A-1. Flat out the model can do no slower than a firing the "
-            f"book records; it takes {flat / fastest:.2f} of that time. It should be the "
-            "sooner: it is at sea level, it leaves out the ground under the fireboxes, the "
-            "glow out of the two open mouths and the ware's own faces, and its two fireboxes "
-            "burn together where the book stokes them in turn.",
-        ),
-        Check(
-            "Keeps to the logged firing",
-            f"{len(readings)} readings, {readings[0].logged - 273.15:.0f} °C at "
-            f"{readings[0].time / 60:.0f} min to {readings[-1].logged - 273.15:.0f} °C at "
-            f"{hours(readings[-1].time)}",
-            f"every reading after the first within {off:.0f} °C, on "
-            f"{min(shares, default=1.0):.0%} to {max(shares, default=1.0):.0%} of the air the "
-            "chimney would draw",
-            "agrees" if logged.reached and off <= KEPT_TO else "differs",
-            'p.309, Table A-1, of which the book says "This time is slow". The first '
-            f"reading the model is {readings[0].logged - readings[0].stoke.chamber:.0f} °C "
-            "under: its temperature is the brick's and the ware's, five minutes after "
-            "lighting; where in the kiln the log's temperature was read is not printed.",
-        ),
-        Check(
-            "The log's damper",
-            "; ".join(f"{name} from {start:.0f} min" for start, _, name in LOG_DAMPER),
-            "the opening that holds back the spare air, of the flue: " + "; ".join(stages),
-            "note",
-            "Set beside each other in kind only: where the damper sits and what it is are not "
-            "printed, and a slab's open share is not its flow's share. Where the log's damper "
-            "is wider than the model's, the kiln as fired wanted more draft than the model's "
-            "fire does, which is the direction of everything the model leaves out.",
-        ),
-    ]
+    site_label = (
+        "at sea level" if kiln.site.elevation is None else f"at {kiln.site.elevation.text()}"
+    )
+    out: list[Check] = []
+    if p.capable is not None:
+        capable = si(p.capable.quantity("[time]"), "s")
+        in_time = paced.reached and took <= capable * (1 + SIZE_TOLERANCE)
+        out.append(
+            Check(
+                f"Cone {kiln.rating.cone.text()} in {hours(capable)} on a quarter of a cord",
+                f"{hours(capable)}; a quarter cord is {quarter[0]:,.0f} to {quarter[1]:,.0f} lb by "
+                "the wood's weight to the cord",
+                f"held to {_climb(kiln)}: {took / 3600:.2f} h on {burned:,.0f} lb of wood as stoked"
+                if paced.reached
+                else "does not reach it",
+                "agrees" if in_time and burned <= quarter[0] else "differs",
+                'p.139: "capable of firing to Cone 10 in 3½ hours using a quarter of a cord of '
+                'wood of any kind"; p.143: "less than a quarter of a cord". The time is held, '
+                "not found: the check is that the kiln keeps the pace and burns no more than the "
+                f"lightest quarter cord. The fire takes at most {most:.0%} "
+                "of the air the chimney would draw. The book does not say how much less than a "
+                "quarter cord, so the wood is not held to a figure.",
+            )
+        )
+    if p.fastest is not None:
+        fastest = si(p.fastest.quantity("[time]"), "s")
+        out.append(
+            Check(
+                "Fastest firing of the design",
+                f"{hours(fastest)} to cone 10 flat, at 6000 ft",
+                f"flat out with its load: {flat / 3600:.2f} h, {site_label}"
+                if firing.reached
+                else "does not reach it",
+                "agrees" if firing.reached and flat <= fastest else "differs",
+                "p.309, under Table A-1. Flat out the model can do no slower than a firing the "
+                f"book records; it takes {flat / fastest:.2f} of that time. It should be the "
+                "sooner: it is at sea level, it leaves out the ground under the fireboxes, the "
+                "glow out of the two open mouths and the ware's own faces, and its two fireboxes "
+                "burn together where the book stokes them in turn.",
+            )
+        )
+    if logged is not None and readings:
+        after = readings[1:]
+        off = max((abs(r.stoke.chamber - r.logged) for r in after), default=0.0)
+        shares = [r.stoke.share for r in after]
+        has_damper = p.log_first is not None and not p.log_times
+        first_t = readings[0].time
+        first_str = hours(first_t) if first_t >= 3600 else f"{first_t / 60:.0f} min"
+        out.append(
+            Check(
+                "Keeps to the logged firing",
+                f"{len(readings)} readings, {readings[0].logged - 273.15:.0f} °C at "
+                f"{first_str} to {readings[-1].logged - 273.15:.0f} °C at "
+                f"{hours(readings[-1].time)}",
+                f"every reading after the first within {off:.0f} °C, on "
+                f"{min(shares, default=1.0):.0%} to {max(shares, default=1.0):.0%} of the air the "
+                "chimney would draw",
+                "agrees" if logged.reached and off <= KEPT_TO else "differs",
+                (
+                    'p.309, Table A-1, of which the book says "This time is slow". The first '
+                    if has_damper
+                    else "Logged firing at its recorded times. The first "
+                )
+                + f"reading the model is {readings[0].logged - readings[0].stoke.chamber:.0f} °C "
+                "under: its temperature is the brick's and the ware's; where in the kiln the "
+                "log's temperature was read is not printed.",
+            )
+        )
+        if has_damper:
+            stages: list[str] = []
+            for i, (start, share, name) in enumerate(LOG_DAMPER):
+                end = LOG_DAMPER[i + 1][0] if i + 1 < len(LOG_DAMPER) else float("inf")
+                opens = [r.open for r in after if start - 1e-6 <= r.time / 60 < end - 1e-6]
+                if opens:
+                    stages.append(f"{name} ({share:g} open): {min(opens):.2f} to {max(opens):.2f}")
+            out.append(
+                Check(
+                    "The log's damper",
+                    "; ".join(f"{name} from {start:.0f} min" for start, _, name in LOG_DAMPER),
+                    "the opening that holds back the spare air, of the flue: " + "; ".join(stages),
+                    "note",
+                    "Set beside each other in kind only: where the damper sits and what it is are "
+                    "not printed, and a slab's open share is not its flow's share. Where the log's "
+                    "damper is wider than the model's, the kiln as fired wanted more draft than "
+                    "the model's fire does, which is the direction of everything the model leaves "
+                    "out.",
+                )
+            )
+    return out
 
 
 def draft_rules(g: FastFireGeometry) -> list[Check]:
@@ -702,13 +764,22 @@ def report(kiln: FastFireKiln, solid: FastFireSolid, limit_hours: float = 48.0) 
     firing = fast_fire_heat.fire(kiln, limit_hours=limit_hours)
     empty = fast_fire_heat.fire(kiln, loaded=False, limit_hours=limit_hours)
     paced = fast_fire_heat.fire(kiln, paced=True, limit_hours=limit_hours)
-    logged = fast_fire_heat.fire(kiln, logged=True, limit_hours=limit_hours)
-    readings = read_log(kiln, logged)
+    has_log = bool(fast_fire_heat.log(kiln))
+    logged = fast_fire_heat.fire(kiln, logged=True, limit_hours=limit_hours) if has_log else None
+    readings = read_log(kiln, logged) if logged is not None else ()
     best = max(airs, key=lambda a: a.kept)
     space = g.shelf_long * g.setting_depth * (g.springing - g.floor)
-    checks = [
-        *count_checks(kiln, bricks),
-        within_check(
+    setting_check = (
+        size_check(
+            "The setting's space",
+            si(kiln.printed.setting_space.quantity("[length] ** 3"), "ft**3"),
+            space / FT3,
+            "cu ft",
+            "Read as the shelves' plan to the side walls' top; "
+            f"the chamber itself is {g.chamber_volume / FT3:.1f} cu ft.",
+        )
+        if kiln.printed.setting_space is not None
+        else within_check(
             "The setting's space",
             12.0,
             16.0,
@@ -716,7 +787,11 @@ def report(kiln: FastFireKiln, solid: FastFireSolid, limit_hours: float = 48.0) 
             "cu ft",
             "p.140: \"a 12 to 16cu.ft kiln\". Read as the shelves' plan to the side walls' "
             f"top; the chamber itself is {g.chamber_volume / FT3:.1f} cu ft.",
-        ),
+        )
+    )
+    checks = [
+        *count_checks(kiln, bricks),
+        setting_check,
         *firing_checks(kiln, firing, paced, logged, readings),
     ]
     faces = (

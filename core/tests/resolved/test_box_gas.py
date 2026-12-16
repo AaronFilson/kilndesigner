@@ -27,7 +27,7 @@ from kilndesigner.resolved.chimney import Settled
 from kilndesigner.resolved.drawing import cut, extents
 from kilndesigner.resolved.firing import Elements
 from kilndesigner.resolved.model import RoundElectricKiln
-from kilndesigner.resolved.solid import MM
+from kilndesigner.resolved.solid import MM, overlaps, pieces
 
 EXAMPLES = Path(__file__).parents[3] / "examples" / "resolved"
 DESIGN = EXAMPLES / "kahler-salt.yaml"
@@ -211,22 +211,16 @@ def test_geometry_that_can_not_be_built_is_refused(change: dict[str, Any], messa
 @pytest.mark.geometry
 def test_the_solid_is_the_kiln_part_by_part(solid: BoxSolid) -> None:
     g = solid.geometry
-    volumes = {p.name: p.solid.volume / MM**3 / IN3 for p in solid.parts}
+    volumes = {k: solid.volume(k) / IN3 for k in dict.fromkeys(p.kind for p in solid.parts)}
     assert list(volumes) == [
         "base",
-        "floor slab",
-        "left wall",
-        "left port block 1",
-        "left port block 2",
-        "right wall",
-        "right port block 1",
-        "right port block 2",
-        "back wall",
-        "left skewback",
-        "right skewback",
+        "floor",
+        "wall",
+        "port-block",
+        "skewback",
         "arch",
-        "arch fill",
-        "door surround",
+        "fill",
+        "surround",
         "door",
         "chimney",
         "damper",
@@ -236,32 +230,44 @@ def test_the_solid_is_the_kiln_part_by_part(solid: BoxSolid) -> None:
     assert volumes["base"] == pytest.approx(
         45 * 59.5 * 12 - 3 * 9 * 43.5 * 4.5 - 32 * 7 * 4.5 + 30 * 4.5 * 4.5
     )
-    assert volumes["floor slab"] == pytest.approx(30 * 31.5 * 4.5)  # short of the front by 4½
+    assert volumes["floor"] == pytest.approx(30 * 31.5 * 4.5)  # short of the front by 4½
     block = 9 * 9 * 7.5
+    left_bricks = sum(
+        p.solid.volume / MM**3 / IN3 for p in solid.parts if p.name.startswith("left wall")
+    )
+    right_bricks = sum(
+        p.solid.volume / MM**3 / IN3 for p in solid.parts if p.name.startswith("right wall")
+    )
+    back_bricks = sum(
+        p.solid.volume / MM**3 / IN3
+        for p in solid.parts
+        if p.name.startswith(("back wall", "back gable"))
+    )
     # The side walls start behind the door surround
-    assert volumes["left wall"] == pytest.approx(7.5 * 36 * 52.5 - 2 * block)
+    assert left_bricks == pytest.approx(7.5 * 36 * 52.5 - 2 * block, rel=1e-5)
     # The right wall is bored by its two 2 in spy holes
-    assert volumes["right wall"] == pytest.approx(volumes["left wall"] - 2 * math.pi * 7.5)
-    assert volumes["left port block 1"] == pytest.approx(block - math.pi * 1.0**2 * 7.5)
+    assert right_bricks == pytest.approx(left_bricks - 2 * math.pi * 7.5, rel=1e-5)
+    by_name = {p.name: p.solid.volume / MM**3 / IN3 for p in solid.parts}
+    assert by_name["left port block 1"] == pytest.approx(block - math.pi * 1.0**2 * 7.5)
     # The back wall is built up under the arch
-    assert volumes["back wall"] == pytest.approx(45 * 7.5 * 52.5 + g.segment_area / IN**2 * 7.5)
+    assert back_bricks == pytest.approx(45 * 7.5 * 52.5 + g.segment_area / IN**2 * 7.5, rel=1e-5)
     # A skewback: level on the wall from its toe to the wall's outside, as high as its heel
     (tx, tz), (hx, hz) = g.toe, g.heel
     out = g.outside_width / 2
     skew = (hz - tz) * ((out - tx) + (out - hx)) / 2 * g.back
-    assert volumes["left skewback"] * IN3 == pytest.approx(skew)
-    assert volumes["right skewback"] == pytest.approx(volumes["left skewback"])
+    assert by_name["left skewback"] * IN3 == pytest.approx(skew)
+    assert by_name["right skewback"] == pytest.approx(by_name["left skewback"])
     # The door surround: the whole front, 45 in wide from the slab's underside to the square
     # top, 4½ in thick, less the opening (30 in wide down to the slab's underside, where the
     # sill is the base's) and the segment under the arch
     segment = g.segment_area / IN**2
-    assert volumes["door surround"] == pytest.approx(
+    assert volumes["surround"] == pytest.approx(
         (45 * (4.5 + 48 + RISE + 6) - 30 * 52.5 - segment) * 4.5, rel=1e-5
     )
     # The door laps the opening by 4½ in each side and below and 2½ in over the crown, and is
     # bored by three spy holes
     assert volumes["door"] == pytest.approx(
-        39 * 4.5 * (48 + RISE + 2.5 + 4.5) - 3 * math.pi * 0.75**2 * 4.5
+        39 * 4.5 * (48 + RISE + 2.5 + 4.5) - 3 * math.pi * 0.75**2 * 4.5, rel=1e-5
     )
     # The chimney: a course over the collecting channel, the stack, its front wall above the
     # arch, less the flue and what the damper's slot takes of the brick
@@ -270,16 +276,22 @@ def test_the_solid_is_the_kiln_part_by_part(solid: BoxSolid) -> None:
         + 18 * 11.5 * 132
         + 18 * 4.5 * (132 - 48 - RISE - 6)
         - 9 * 7 * 136.5
-        - (13.5 * 11.5 - 9 * 7) * 1
+        - (13.5 * 11.5 - 9 * 7) * 1,
+        rel=1e-5,
     )
     assert volumes["damper"] == pytest.approx(13.5 * 16 * 1)
     box = solid.compound.bounding_box()
     assert pytest.approx((-22.5, 22.5)) == (box.min.X / MM / IN, box.max.X / MM / IN)
     assert pytest.approx((-9.0, 66.5)) == (box.min.Y / MM / IN, box.max.Y / MM / IN)
     assert pytest.approx((-16.5, 132.0)) == (box.min.Z / MM / IN, box.max.Z / MM / IN)
-    assert solid.count("wall") == 3
+    assert solid.count("wall") > 50
+    assert solid.count("arch") >= 7
+    assert solid.count("door") > 20
+    assert solid.count("chimney") > 30
     assert solid.count("port-block") == 4
     assert solid.count("skewback") == 2
+    assert overlaps(solid) == []
+    assert len(pieces([p.solid for p in solid.parts])) == 1
 
 
 @pytest.mark.geometry
@@ -288,14 +300,14 @@ def test_the_arch_is_the_ring_between_its_skewbacks_with_its_feet_on_the_walls()
     under the walls' top: each the triangle centre-springing-toe less the sector under it."""
     plain = variant(salt_ports__diameter="0.001 in")
     g = BoxGeometry.of(plain)
-    arch = next(p for p in build(plain).parts if p.name == "arch")
+    built = build(plain)
     r, outer = g.radius, g.radius + g.arch
     sliver = g.lip * r * math.cos(g.half_angle) / 2 - r**2 * (g.skew_angle - g.half_angle) / 2
     area = g.skew_angle * (outer**2 - r**2) - 2 * sliver
-    assert arch.solid.volume / MM**3 == pytest.approx(area * g.back, rel=1e-5)
+    assert built.volume("arch") / IN3 * IN3 == pytest.approx(area * g.back, rel=1e-5)
     # The fill squares the top: the rectangle from the skewbacks' tops to the top, less the
     # arch's outside above the heels (the outer circle's segment on the chord between them)
-    fill = next(p for p in build(plain).parts if p.name == "arch fill")
+    fill = next(p for p in built.parts if p.name == "arch fill")
     t = g.skew_angle
     cap = outer**2 * (t - math.sin(t) * math.cos(t))
     section = g.outside_width * (g.top - g.heel[1]) - cap
@@ -306,10 +318,10 @@ def test_the_arch_is_the_ring_between_its_skewbacks_with_its_feet_on_the_walls()
 @pytest.mark.geometry
 def test_the_salt_ports_are_bored_through_the_arch(solid: BoxSolid) -> None:
     plain = variant(salt_ports__diameter="0.001 in")
-    whole = next(p for p in build(plain).parts if p.name == "arch").solid.volume
-    bored = next(p for p in solid.parts if p.name == "arch").solid.volume
+    whole = build(plain).volume("arch")
+    bored = solid.volume("arch")
     # Two 2 in holes on a 45° slope through a 4½ in ring: between its thickness and twice it
-    each = (whole - bored) / 2 / MM**3 / IN3
+    each = (whole - bored) / 2 / IN3
     assert math.pi * 4.5 < each < math.pi * 9.0
 
 
@@ -319,46 +331,50 @@ def test_the_salt_ports_are_bored_through_the_arch(solid: BoxSolid) -> None:
 @pytest.mark.geometry
 def test_the_sections_are_cut_from_the_solid(solid: BoxSolid) -> None:
     g = solid.geometry
-    across = bd.Plane(origin=(0, g.depth / 2 * MM, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
+    across = bd.Plane(origin=(0, (g.depth / 2 + 0.003) * MM, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
     front = cut(solid, across)
     # The arch's curve is drawn as short chords, so its crown is held to a fiftieth of an inch
     assert extents(front) == pytest.approx((-22.5, 22.5, -16.5, 48 + RISE + 6), abs=0.02)
     # Across the middle: the base (one piece, notched by its three channels), the slab, the two
-    # side walls, a skewback on each and the arch; the end walls and the chimney lie off the plane
-    assert sorted(c.kind for c in front) == [
+    # side walls (laid course by course), a skewback on each and the arch voussoirs
+    assert {c.kind for c in front} == {
         "arch",
         "base",
         "fill",
         "floor",
         "skewback",
-        "skewback",
         "wall",
-        "wall",
-    ]
+    }
     assert [len(c.loops) for c in front if c.kind == "base"] == [1]
     # Olsen p.53: the arch's feet rest on the walls' tops, from the inside edge to the skewback
-    arch = next(c for c in front if c.kind == "arch")
-    feet = sorted({round(x, 2) for loop in arch.loops for x, z in loop if abs(z - 48) < 0.01})
+    feet = sorted(
+        {
+            round(x, 2)
+            for c in front
+            if c.kind == "arch"
+            for loop in c.loops
+            for x, z in loop
+            if abs(z - 48) < 0.002
+        }
+    )
     assert feet == [-17.5, -15.0, 15.0, 17.5]
     for skew in (c for c in front if c.kind == "skewback"):
         seat = sorted(abs(round(x, 2)) for x, z in skew.loops[0] if abs(z - 48) < 0.01)
         assert seat == [17.5, 22.5]  # level on the wall, out to its outside face
-    side = cut(solid, bd.Plane.YZ)
+    side = cut(solid, bd.Plane.YZ.offset(0.003 * MM))
     assert extents(side) == pytest.approx((-9.0, 66.5, -16.5, 132.0))
-    pieces = {c.kind: len(c.loops) for c in side}
-    # The door is cut through its three spy holes; the chimney shows its back wall either side
-    # of the damper's slot and its front wall above the arch
-    assert pieces == {
-        "base": 1,
-        "floor": 1,
-        "wall": 1,
-        "arch": 1,
-        "fill": 1,
-        "surround": 1,
-        "door": 4,
-        "chimney": 3,
-        "damper": 1,
+    assert {c.kind for c in side} == {
+        "base",
+        "floor",
+        "wall",
+        "arch",
+        "fill",
+        "surround",
+        "door",
+        "chimney",
+        "damper",
     }
+    assert sum(len(c.loops) for c in side if c.kind == "door") >= 4
     # The door hangs outside: its inside face is 4½ in in front of the chamber and 40½ in from
     # the back wall, on the cut faces themselves
     door = [x for c in side if c.kind == "door" for loop in c.loops for x, _ in loop]
@@ -375,13 +391,13 @@ def test_the_sections_are_cut_from_the_solid(solid: BoxSolid) -> None:
     assert max(z for _, z in surround) == pytest.approx(48 + RISE + 6)
     tops = [z for c in side if c.kind == "door" for loop in c.loops for _, z in loop]
     assert max(tops) == pytest.approx(48 + RISE + 2.5)
-    # The elevation's cut, through the surround: one piece round the opening, 45 in wide
+    # The elevation's cut, through the surround: brick courses round the opening, 45 in wide
     front_face = cut(
         solid, bd.Plane(origin=(0, -2.25 * IN * MM, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
     )
-    assert sorted(c.kind for c in front_face) == ["base", "surround"]
-    ring = next(c for c in front_face if c.kind == "surround")
-    assert extents([ring]) == pytest.approx((-22.5, 22.5, -4.5, 48 + RISE + 6), abs=0.02)
+    assert {c.kind for c in front_face} == {"base", "surround"}
+    ring = [c for c in front_face if c.kind == "surround"]
+    assert extents(ring) == pytest.approx((-22.5, 22.5, -4.5, 48 + RISE + 6), abs=0.02)
     assert min(slab) == pytest.approx(4.5)  # the slot across the front of the floor
     assert max(slab) == pytest.approx(36.0)  # and none at the back
 

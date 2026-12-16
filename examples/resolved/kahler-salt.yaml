@@ -23,6 +23,42 @@ sources:
     BTU/hr on propane at 11 in w.c. (docs/research/combustion-and-masonry.md §3.3 [S22];
     core/src/kilndesigner/data/gas.yaml)"
   cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+figures:
+  fig-5-17-section:
+    title: "Kähler salt kiln front cross-section"
+    page: "Olsen p.136, Fig. 5-17"
+    kind: ortho-section
+    camera_side: front
+    notes: "Docs ledger: docs/modeling/kahler-salt-figures.md"
+  fig-5-18-side:
+    title: "Kähler salt kiln side cross-section"
+    page: "Olsen p.136, Fig. 5-18"
+    kind: ortho-section
+    camera_side: left
+  fig-5-20-open:
+    title: "Kähler salt kiln open front door surround"
+    page: "Olsen p.136, Fig. 5-20"
+    kind: photo-finished
+    camera_side: front
+  fig-5-21-closed:
+    title: "Kähler salt kiln outside view with hung door"
+    page: "Olsen p.136, Fig. 5-21"
+    kind: photo-finished
+    camera_side: oblique-front-left
+questions:
+  arch-skew-profile:
+    ask: "Fig. 5-17 draws the arch curve meeting the outer wall corners without printing rise or skewback lip; what arch matches both sections and Fig. 5-20?"
+    taken: "60-degree sprung arch (4.02 in rise, 4.5 in thickness) with 2.5 in skewback lip per Olsen p.53 and 1.5 in Kaolite 2200 top fill."
+    impact: "crown height, skewback thrust bearing, and front door surround clearance"
+unmodeled:
+  - fact: "Steel buckstay frame, door hinges, latches, and forced-air MB200 burner assemblies (Figs 5-17, 5-21)"
+    source: olsen-136
+    disposition: out-of-scope
+    why: "Solid geometry models the refractory masonry, ports, chimney, and damper blade."
+  - fact: "Mortar joints and refractory salt glaze buildup on hot face"
+    source: olsen-136
+    disposition: defer
+    why: "Nominal 9 in dry brick sizing carries wall thermal thickness directly."
 chamber:
   width: {value: 30 in, source: fig-5-17}
   depth: {value: 36 in, source: fig-5-18}

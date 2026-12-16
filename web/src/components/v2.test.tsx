@@ -2924,4 +2924,107 @@ describe("V2SheetChecksView", () => {
     rerender(<KilnViewer3D />);
     expect(screen.getByText("No 3D chamber or roof geometry available to render.")).toBeTruthy();
   });
+
+  it("synthesizes schema-2 and schema-3 brick-by-brick CAD models in KilnSynthesizer", async () => {
+    const { KilnSynthesizer } = await import("./KilnSynthesizer");
+    const onComplete = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+
+    const resolvedSynthPayload = {
+      name: "Studio Brick Kiln",
+      kind: "crossdraft",
+      yaml_text: "schema: 3\nkind: crossdraft\nname: Studio Brick Kiln\n",
+      part_count: 142,
+      total_volume_m3: 1.45,
+      counts_by_kind: { wall: 96, arch: 46 },
+      volumes_by_kind_m3: { wall: 0.95, arch: 0.5 },
+      values: [{ path: "chamber.width", value: "27 in", source: "synth-brief" }],
+      report: { checks: [] },
+      report_markdown: "# Report\nAll checks pass.",
+      mesh: {
+        id: "synthesized",
+        name: "Studio Brick Kiln",
+        units: "m",
+        part_count: 1,
+        bounds: { min: [0, 0, 0], max: [1, 1, 1] },
+        parts: [
+          {
+            name: "wall c1 b1",
+            kind: "wall",
+            material: "ifb-jm26",
+            positions: [0, 0, 0, 0.2, 0, 0, 0.2, 0.1, 0],
+            indices: [0, 1, 2],
+          },
+        ],
+      },
+      sheet_svg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>',
+      precedents: [],
+      design_rationale: [
+        { parameter: "kernel", value: "crossdraft (schema: 3)", reason: "Matched brief" },
+      ],
+    };
+
+    server.routes.set("POST /api/v2/synthesize", () =>
+      json({
+        name: "Synthesized Studio Kiln",
+        yaml_text: "schema: 2\nname: Synthesized Studio Kiln\n",
+        report: fullReport,
+        precedents: [
+          {
+            kiln_id: "bowen-mountain",
+            name: "Bowen Mountain",
+            similarity_score: 0.92,
+            shared_traits: ["crossdraft"],
+            volume_m3: 0.8,
+            fuel_kind: "propane",
+            draft_kind: "crossdraft",
+            citation: "Olsen p.126",
+          },
+        ],
+        design_rationale: [
+          { parameter: "chamber", value: "30 in", reason: "55% ware stack" },
+        ],
+      }),
+    );
+    server.routes.set("POST /api/v2/synthesize/resolved", () => json(resolvedSynthPayload));
+
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:schema3");
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <UnitsProvider>
+          <KilnSynthesizer onComplete={onComplete} />
+        </UnitsProvider>
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Synthesize Kiln" }));
+    expect(await screen.findByText("Nearest Published Reference Precedents")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Load into editor" }));
+    expect(onComplete).toHaveBeenCalledWith(
+      "schema: 2\nname: Synthesized Studio Kiln\n",
+      "Synthesized Studio Kiln",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Build Brick-by-Brick CAD (schema: 3)" }));
+    expect(await screen.findByRole("heading", { name: "Brick-by-Brick CAD (schema: 3)" })).toBeTruthy();
+    expect(screen.getByText("142 parts")).toBeTruthy();
+    expect(screen.getByRole("img", { name: "3D kiln view (Studio Brick Kiln)" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Orthographic sheet for Studio Brick Kiln" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Download schema: 3 YAML" }));
+    expect(createUrl).toHaveBeenCalledTimes(1);
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(revokeUrl).toHaveBeenCalledWith("blob:schema3");
+
+    // Error state on schema-3 synthesis failure
+    server.routes.set("POST /api/v2/synthesize/resolved", () =>
+      json({ detail: "CAD synthesis failed" }, 422),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Build Brick-by-Brick CAD (schema: 3)" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("CAD synthesis failed");
+  });
 });

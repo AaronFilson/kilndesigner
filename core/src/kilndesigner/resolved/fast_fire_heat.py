@@ -320,7 +320,9 @@ def route(kiln: FastFireKiln, *, mouths: float = 1.0, damper: float = 1.0) -> dr
         *rising,
         draft.outlet("chimney top", up.zones[-1], up.area),
     )
-    return draft.Path(elements, t_room=kiln.site.ambient.kelvin()).opened(mouths)
+    return draft.Path(
+        elements, t_room=kiln.site.ambient.kelvin(), pressure=kiln.site.pressure()
+    ).opened(mouths)
 
 
 def stoker(kiln: FastFireKiln, *, mouths: float = 1.0, damper: float = 1.0) -> Stoked:
@@ -379,6 +381,17 @@ def mouths_glow(kiln: FastFireKiln, chamber: float, mouths: float = 1.0) -> floa
 def log(kiln: FastFireKiln) -> tuple[tuple[float, float], ...]:
     """The book's logged firing as its readings: (s after lighting, K)."""
     p = kiln.printed
+    if p.log_times:
+        if len(p.log_times) != len(p.log):
+            raise ValueError(
+                f"printed.log_times ({len(p.log_times)}) and printed.log ({len(p.log)}) differ"
+            )
+        return tuple(
+            (si(t.quantity("[time]"), "s"), reading.kelvin())
+            for t, reading in zip(p.log_times, p.log, strict=True)
+        )
+    if p.log_first is None or p.log_step is None or not p.log:
+        return ()
     first = si(p.log_first.quantity("[time]"), "s")
     step = si(p.log_step.quantity("[time]"), "s")
     return tuple((first + i * step, reading.kelvin()) for i, reading in enumerate(p.log))
@@ -399,6 +412,12 @@ def fire(
     the kiln can keep to it; or paced and ``open_up``, the climb held by the fuel alone,
     everything open, until the fire is to reduce."""
     ambient = kiln.site.ambient.kelvin()
+    follow = None
+    if logged:
+        points = log(kiln)
+        if not points:
+            raise ValueError("the design has no logged firing to follow")
+        follow = stoked.curve(points, ambient)
     return stoked.fire(
         stoker(kiln),
         target=kiln.rating.temperature.kelvin(),
@@ -406,5 +425,5 @@ def fire(
         pace=pace(kiln) if paced else None,
         open_up=open_up,
         limit_hours=limit_hours,
-        follow=stoked.curve(log(kiln), ambient) if logged else None,
+        follow=follow,
     )
