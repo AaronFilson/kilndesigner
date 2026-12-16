@@ -1,0 +1,131 @@
+# Kitade Tojilo two-chamber climbing kiln, Kutani, Japan (Olsen, The Kiln Book, 4th ed.,
+# pp. 202-203, Fig. 8-11 & Figs. 8-8/8-9): two 4 x 5 x 8 ft stepped chambers on a 33% slope,
+# fed by a full-width transverse 30-degree sloped wood firebox with 24 in ash pit, 12 in
+# riser/trough, front air holes, and side stoke ports.
+schema: 3
+kind: chamber-kiln
+name: Kitade Tojilo chamber kiln, Kutani
+sources:
+  p202-text: "Olsen, The Kiln Book, 4th ed., p. 202: Kitade Tojilo chamber kiln in Kutani, 33% slope, air supply from two front holes & side stokes"
+  fig-8-11: "Olsen pp. 202-203, Fig. 8-11: 4' WIDE x 5' TALL x 8' DEEP chamber, 33% slope, firebox 15\" wide, 24\" pit + 12\" grate-to-floor, 30 deg roof (42\"), 9\"x12\" FLUE INLET, two 12\"x18\" AIR holes, 9\"x7\" SIDE STOKE HOLE"
+  owner-chambers: "Owner answers (11-27-26): two chambers, both 4 x 5 x 8 ft; multiple 9 x 12 in inlet flues across 9 in front wall"
+  owner-chimney: "Owner answers (11-17-26): Principle 6 large side chimney = 1/4 of 48 in chamber length -> 12 in square"
+  p99-wall: "Olsen p. 99: average climbing chamber kiln wall 9 to 10 in"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (electric-and-thermal.md §4.7)"
+  wood-fire: "Japanese red pine / split softwood fuel (15% moisture, kiln-fuels.md §5)"
+figures:
+  fig-8-11-section:
+    title: "Firebox section and chamber perspective (Fig. 8-11)"
+    page: "Olsen pp. 202-203, Fig. 8-11"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 186
+    crop: [0.02, 0.34, 0.98, 0.96]
+    kind: ortho-section
+    camera_side: oblique-front-right
+questions:
+  inlet-count:
+    ask: "Owner specified multiple 9 x 12 in inlet flues along the 8 ft chamber front wall; how many?"
+    chooses: ["4 evenly spaced 9 x 12 in flues", "5 evenly spaced 9 x 12 in flues"]
+    taken: "4 evenly spaced 9 x 12 in inlet flues across 96 in wall"
+    impact: "firebox-to-chamber 1 draft resistance"
+  floor-brick:
+    ask: "Brick grades are not printed in pp. 202-203; what refractory grades stand in?"
+    taken: "ifb-k26 insulating chamber walls, arches, and door; dense medium-duty firebrick floor/plinths and high-duty firebrick firebox lining"
+    impact: "thermal mass and shell heat loss"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick module"}
+  width: {value: 4.5 in, choice: "standard 4½ in width"}
+  thickness: {value: 2.5 in, choice: "standard 2½ in course"}
+chambers:
+  count: {value: 2, source: owner-chambers}
+  width: {value: 96 in, source: fig-8-11}
+  depth: {value: 48 in, source: fig-8-11}
+  height: {value: 36 in, choice: "springing 36 in + 24 in arch rise = 60 in (5 ft) printed crown"}
+  wall: {value: 9 in, source: p99-wall, band: [9 in, 10 in]}
+  floor_thickness: {value: 4.5 in, choice: "half-brick paving under trough & stepped slabs"}
+  step_rise: {value: 18.75 in, source: fig-8-11}
+  material: {value: ifb-k26, choice: "2600 degF insulating firebrick chamber walls (brick grade unprinted in Olsen pp. 202-203)", question: floor-brick}
+  floor_material: {value: firebrick-medium-duty-smithfield, choice: "fireclay floor & step plinths", question: floor-brick}
+arch:
+  shape: {value: circular, source: fig-8-11}
+  rise: {value: 24 in, choice: "60 in (5 ft) printed crown over 36 in springing walls (6 in/ft within p. 296 band)"}
+  thickness: {value: 9 in, source: p99-wall, band: [9 in, 10 in]}
+  material: {value: ifb-k26, choice: "2600 degF insulating firebrick arch vaults", question: floor-brick}
+firebox:
+  mode: {value: transverse-sloped, source: fig-8-11}
+  depth: {value: 15 in, source: fig-8-11}
+  above_grate: {value: 12 in, source: fig-8-11}
+  below_grate: {value: 24 in, source: fig-8-11}
+  wall: {value: 4.5 in, choice: "4½ in firebox front/end walls & sloped slab"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "high-duty firebrick firebox lining"}
+  roof_angle: {value: 30, source: fig-8-11}
+  roof_back_height: {value: 22 in, source: fig-8-11}
+  air_count: {value: 2, source: fig-8-11}
+  air_width: {value: 12 in, source: fig-8-11}
+  air_height: {value: 18 in, source: fig-8-11}
+  inlet_count: {value: 4, source: owner-chambers, question: inlet-count}
+  inlet_width: {value: 9 in, source: fig-8-11}
+  inlet_height: {value: 12 in, source: fig-8-11}
+  trough_length: {value: 7 in, source: fig-8-11}
+  riser_height: {value: 12 in, source: fig-8-11}
+  stoke_width: {value: 9 in, source: fig-8-11}
+  stoke_height: {value: 7 in, source: fig-8-11}
+  stoke_z: {value: 4 in, source: fig-8-11}
+  grate_bar_width: {value: 2 in, choice: "fireclay grate bars"}
+  grate_bar_thickness: {value: 2.5 in, choice: "2½ in fireclay grate bar thickness"}
+  grate_pitch: {value: 6 in, source: fig-8-11}
+  grate_material: {value: firebrick-high-duty-jet-dp, choice: "high-duty fireclay grate bars"}
+door:
+  side: {value: right, source: fig-8-11}
+  shape: {value: arched, source: fig-8-11}
+  width: {value: 28 in, source: fig-8-11}
+  height: {value: 34 in, choice: "clear doorway height fitting cleanly under 36 in springing (crown extends arched top)"}
+  spy_shape: {value: circular, source: fig-8-11}
+  spy_width: {value: 3 in, choice: "small dark hole above doorway arch"}
+  spy_height: {value: 3 in, choice: "circular spy hole"}
+  spy_z: {value: 42 in, source: fig-8-11}
+  material: {value: ifb-k26, choice: "bricked IFB gable door closure", question: floor-brick}
+partitions:
+  flue_count: {value: 4, choice: "four floor-level transfer flues aligned with front inlets"}
+  flue_width: {value: 9 in, choice: "one brick wide transfer flue"}
+  flue_height: {value: 9 in, choice: "9 in tall partition transfer flue"}
+exit:
+  count: {value: 2, choice: "two floor-level rear exit flues inside 12 in chimney bore"}
+  width: {value: 4.5 in, choice: "half-brick wide exit flues inside chimney"}
+  height: {value: 9 in, choice: "9 in tall exit flue"}
+chimney:
+  width: {value: 12 in, source: owner-chimney}
+  depth: {value: 12 in, source: owner-chimney}
+  height: {value: 120 in, choice: "10 ft rear brick stack driving two-chamber stepped draft"}
+  wall: {value: 4.5 in, choice: "half-brick stack wall"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick stack"}
+  damper_thickness: {value: 1 in, choice: "top slide damper tile"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "high-duty refractory damper"}
+setting:
+  shelf_width: {value: 72 in, choice: "three 24 in shelf bays across 96 in width"}
+  shelf_depth: {value: 30 in, choice: "clears 7 in front trough and back wall flues"}
+  shelf_thickness: {value: 1 in, choice: "1 in refractory shelves"}
+  tiers: {value: 3, choice: "three stacked shelf tiers"}
+  post_size: {value: 2 in, choice: "2 in refractory posts"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+fire:
+  mode: {value: wood, source: wood-fire}
+  moisture: {value: 0.15, source: wood-fire}
+  heating_value: {value: 19.5 MJ/kg, source: wood-fire}
+  air_ratio: {value: 1.25, choice: "wood climbing kiln stoking excess air"}
+  reducing_ratio: {value: 0.92, choice: "body reduction above 1800 degF"}
+  reduce_from: {value: 1800 degF, choice: "cone 06 reduction onset"}
+  climb: {value: 100 degC/h, choice: "moderate wood climbing kiln climb"}
+load:
+  ware: {value: 1400 lb, choice: "two 4 x 5 x 8 ft stepped chambers stoneware ware load"}
+  shelves: {value: 450 lb, choice: "six 72 x 30 x 1 in equivalent shelf setups"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "Kutani studio ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire stoneware/porcelain climbing kiln target"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 degC/hr"}
+printed:
+  slope: {value: 33, source: fig-8-11}
+  chimney_width: {value: 12 in, source: owner-chimney}

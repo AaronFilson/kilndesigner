@@ -1,0 +1,122 @@
+# George Wright's Phoenix kiln, Portland, Oregon, 1970s (Olsen, The Kiln Book, 4th ed., p. 147).
+# Built in Design 3 (schema: 3) following its New Hampshire variation's layout (Fig. 5-67): a 9 cu ft
+# cross-draft chamber over a Roman-arched wood firebox stoked from the rear beneath the chimney.
+schema: 3
+kind: phoenix
+name: George Wright's Phoenix kiln, Portland
+sources:
+  p147-wright: "Olsen, The Kiln Book, 4th ed., p. 147: 'built a small 8 to 10 cubic foot wood-fired kiln with a Roman arched firebox under the kiln with a cross-draft chamber above'"
+  nh-layout: "Olsen p. 147, Fig. 5-67: 40 cu ft New Hampshire variation layout (rear mouth under chimney, front inlet, rear floor-level exit)"
+  owner-ten: "Owner reading (2026-10-29): gutter-clipped upper volume bound confirmed as '8 to 10 cubic foot'"
+  owner-chimney: "Owner rules: chimney section = ¼ chamber width (11-17-26 §1); chimney height ~1.5-1.9x chamber height from p. 147 Figs. 5-67..5-69 (11-29-26)"
+  p74-cube: "Olsen p. 74, Fig. 3-1: cross-draft/downdraft cube chamber sizing rule"
+  p51-rise: "Olsen p. 51: 1½ to 3 in/ft sprung arch rise"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  wood-fire: "Pacific Northwest softwood fuel model, 15% moisture as stoked (kiln-fuels.md §5)"
+figures:
+  fig-5-67-diagram:
+    title: "Phoenix-style layout diagram (referenced for Wright)"
+    page: "Olsen p. 147, Fig. 5-67"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 134
+    crop: [0.60, 0.04, 0.96, 0.44]
+    kind: schematic
+    camera_side: oblique-front-left
+questions:
+  chimney-section:
+    ask: "Olsen p. 147 gives no chimney size for Wright's 8-10 cu ft kiln: use ¼ chamber width square (~6.4 in) or brick-matched 4½ x 9 in flue?"
+    chooses: ["¼ chamber width square (6.4 x 6.4 in)", "4½ x 9 in brick rectangle (40.5 sq in)", "9 x 9 in minimum (p. 79)"]
+    taken: "4.5 x 9 in brick-matched flue (40.5 sq in, matching p. 77 brick-size rule and ¼-width area)"
+    impact: "chimney masonry courses and natural draft velocity"
+  sources:
+    ask: "Are Wright-specific firebox/brick details available beyond Olsen p. 147 and Gerry Williams's Studio Potter Vol. 7 No. 2?"
+    taken: "Olsen p. 147 text + Fig. 5-67 layout + standard 4½ in IFB chamber & 4½ in hard firebrick firebox"
+    impact: "wall conductivity and firebox dimensions"
+  grades:
+    ask: "Brick grades are unprinted on p. 147; K-26 IFB chamber + medium-duty hard firebrick firebox/floor?"
+    taken: "ifb-k26 chamber/arch + firebrick-medium-duty-smithfield firebox/floor/chimney"
+    impact: "high-fire thermal storage and steady shell loss"
+unmodeled:
+  - fact: "Exact damper hardware on chimney top"
+    source: p147-wright
+    disposition: defer
+    why: "Modeled as standard slide slab on chimney top matching Fig. 5-69."
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick module"}
+  width: {value: 4.5 in, choice: "standard 4½ in brick width"}
+  thickness: {value: 2.5 in, choice: "standard 2½ in brick course"}
+chamber:
+  width: {value: 25.5 in, choice: "cube sizing from 9 cu ft midpoint of p. 147 8-10 cu ft band", question: sources}
+  depth: {value: 25.5 in, choice: "equal inside width & depth per p. 74 cube rule"}
+  height: {value: 22.5 in, choice: "nine 2½ in courses to longitudinal arch springing (inside crown 26 in -> 9.0 cu ft)", courses: 9}
+  wall: {value: 4.5 in, choice: "single 4½ in IFB wythe typical of small fast-fire wood kilns", question: grades}
+  material: {value: ifb-k26, choice: "Cone 10 insulating firebrick walls", question: grades}
+arch:
+  rise: {value: 3.5 in, choice: "1.65 in/ft longitudinal sprung arch rise within p. 51 1½-3 in/ft band"}
+  thickness: {value: 4.5 in, choice: "single brick longitudinal vault"}
+  material: {value: ifb-k26, choice: "as chamber walls", question: grades}
+floor:
+  thickness: {value: 4.5 in, choice: "heavy-duty kiln floor spanning Roman firebox arch"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick floor over firebox", question: grades}
+firebox:
+  width: {value: 13.5 in, choice: "1½ brick wide Roman-arched tunnel beneath floor", question: sources}
+  below_grate: {value: 6.5 in, choice: "ash pit below grate bars"}
+  above_grate: {value: 7 in, choice: "Roman arch crown (6.75 in radius) clearing grate bars cleanly"}
+  wall: {value: 4.5 in, choice: "brick firebox housing walls"}
+  inlet_width: {value: 13.5 in, choice: "full firebox width rising at front of chamber floor"}
+  inlet_length: {value: 4.5 in, choice: "one brick deep front inlet slot (Fig. 5-67 layout)"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick sub-floor firebox", question: grades}
+grate:
+  bar_width: {value: 1 in, choice: "standard bar/brick grate bar"}
+  bar_thickness: {value: 2 in, choice: "2 in bar depth"}
+  pitch: {value: 2.5 in, choice: "1½ in clear air gap on 2½ in centers"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "refractory grate bars"}
+door:
+  side: {value: left, choice: "side bricked doorway giving clear front/back longitudinal section"}
+  width: {value: 16 in, choice: "clean access opening in 25½ in side wall"}
+  height: {value: 20 in, choice: "eight courses below 22½ in springing"}
+  spy_diameter: {value: 2.5 in, choice: "witness-cone spy hole with seated plug"}
+  material: {value: ifb-k26, choice: "lightweight bricked door closure"}
+exit:
+  width: {value: 4.5 in, choice: "floor-level rear exit matching 4½ x 9 in chimney section"}
+  height: {value: 5 in, choice: "two brick courses high at floor level (Fig. 5-67)"}
+chimney:
+  width: {value: 9 in, source: owner-chimney, question: chimney-section}
+  depth: {value: 4.5 in, source: owner-chimney, question: chimney-section}
+  height: {value: 48 in, source: owner-chimney}
+  wall: {value: 4.5 in, choice: "half-brick chimney shaft"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick stack above firebox mouth"}
+  damper_thickness: {value: 1 in, choice: "refractory slide damper (Fig. 5-69)"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "kiln shelf damper slab"}
+setting:
+  shelf_width: {value: 18 in, choice: "single column of 18 x 16 in shelves behind front inlet"}
+  shelf_depth: {value: 16 in, choice: "clears 4½ in front inlet + 5 in rear circulation"}
+  shelf_thickness: {value: 1 in, choice: "1 in refractory shelves"}
+  tiers: {value: 2, choice: "two shelf tiers"}
+  post_size: {value: 1.5 in, choice: "square kiln posts"}
+frame:
+  angle: {value: L2x2x3/16, choice: "smallest held 2 x 2 x 3/16 angle-iron corner frame"}
+fire:
+  moisture: {value: 0.15, source: wood-fire}
+  heating_value: {value: 19 MJ/kg, source: wood-fire}
+  air_ratio: {value: 1.25, choice: "oxidizing/light reduction wood firing"}
+  reducing_ratio: {value: 0.95, choice: "light reduction near Cone 10"}
+  reduce_from: {value: 1800 degF, choice: "body reduction above 1800 degF"}
+  climb: {value: 150 degC/h, choice: "small fast-fire wood climb"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 90 lb, choice: "9 cu ft studio stoneware ware load"}
+  shelves: {value: 40 lb, choice: "two 18 x 16 x 1 in shelves + posts"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "Portland outdoor ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire stoneware target matching fast-fire lineage"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 degC/hr"}
+printed:
+  volume:
+    value: 9 ft**3
+    source: p147-wright
+    band: [8 ft**3, 10 ft**3]
+  chimney_height: {value: 48 in, source: owner-chimney}

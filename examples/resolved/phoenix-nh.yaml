@@ -1,0 +1,136 @@
+# The Phoenix kiln built at the Phoenix workshops, New Hampshire, 1978 (Olsen, The Kiln Book,
+# 4th ed., p. 147, Fig. 5-67 and Michael Salzer's photos Figs. 5-68 & 5-69). A 40 cu ft variation of
+# George Wright's Roman-arched under-floor firebox wood kiln.
+schema: 3
+kind: phoenix
+name: Phoenix kiln, New Hampshire
+sources:
+  p147-nh: "Olsen, The Kiln Book, 4th ed., p. 147: 'In 1978 the Phoenix workshops in New Hampshire built a 40 cubic foot variation of this small kiln'"
+  fig-5-67: "Olsen p. 147, Fig. 5-67: diagram of Phoenix kiln (rear arched firebox mouth under chimney, grate bars, front INLET FLUE, EXIT FLUE, longitudinal arch)"
+  figs-5-68-69: "Olsen p. 147, Figs. 5-68 & 5-69: Salzer rowlock IFB Phoenix kiln photos showing wide rectangular chimney with top dampers"
+  owner-chimney: "Owner answers (11-29-26): estimate chimney section (20 x 5 in inside) and height (~1.5-1.9x chamber height) from p. 147 Figs. 5-67..5-69"
+  p199-split: "Olsen p. 199: 30-100 cu ft kilns with outside fireboxes take 12-18 in below and above grate"
+  p74-cube: "Olsen p. 74, Fig. 3-1: cube chamber sizing for 40 cu ft downdraft/cross-draft"
+  p51-rise: "Olsen p. 51: 1½ to 3 in/ft sprung arch rise"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  wood-fire: "New England seasoned hardwood (20% moisture, kiln-fuels.md §5)"
+figures:
+  fig-5-67-diagram:
+    title: "Diagram of Phoenix kiln"
+    page: "Olsen p. 147, Fig. 5-67"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 134
+    crop: [0.60, 0.04, 0.96, 0.44]
+    kind: schematic
+    camera_side: oblique-front-left
+  fig-5-68-side:
+    title: "Side view of Salzer Phoenix kiln"
+    page: "Olsen p. 147, Fig. 5-68"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 134
+    crop: [0.00, 0.50, 0.59, 0.97]
+    kind: photo-finished
+    camera_side: left
+  fig-5-69-back:
+    title: "Back view showing stoke mouth and top dampers"
+    page: "Olsen p. 147, Fig. 5-69"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 134
+    crop: [0.58, 0.55, 0.94, 0.98]
+    kind: photo-finished
+    camera_side: back
+questions:
+  split:
+    ask: "Olsen p. 199 gives 12-18 in above and below grate for 30-100 cu ft outside fireboxes; use midpoint 15 in?"
+    chooses: ["15 in above & 15 in below grate (band midpoint)", "13 in above & 13 in below (graduated low end)"]
+    taken: "15 in above and 15 in below grate (band midpoint, clearing 22½ in wide Roman arch cleanly)"
+    impact: "firebox volume and sub-floor height"
+  sources:
+    ask: "Wall thickness and brick grades are unprinted on p. 147 (Fig. 5-68 shows rowlock/flat IFB with steel frame); keep 4½ in K-26 IFB?"
+    taken: "4½ in ifb-k26 walls/arch + 4½ in dense firebrick floor/firebox/chimney"
+    impact: "shell thermal loss and weight"
+  grades:
+    ask: "What brick grades were used in the NH firebox and floor?"
+    taken: "firebrick-medium-duty-smithfield floor/firebox; ifb-k26 walls/arch"
+    impact: "refractory margin and thermal mass"
+unmodeled:
+  - fact: "Dual stoke-hole variation visible on Salzer back photo (Fig. 5-69)"
+    source: figs-5-68-69
+    disposition: defer
+    why: "Modeled with single central Roman firebox per Fig. 5-67 and Olsen p. 147 text."
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick module"}
+  width: {value: 4.5 in, choice: "standard 4½ in width"}
+  thickness: {value: 2.5 in, choice: "standard 2½ in brick course"}
+chamber:
+  width: {value: 40.5 in, choice: "40 cu ft cube sizing (40.5 x 40.5 in inside plan)", question: sources}
+  depth: {value: 40.5 in, choice: "equal inside width & depth per p. 74 cube rule"}
+  height: {value: 37.5 in, choice: "fifteen 2½ in courses to springing (+ 6 in longitudinal arch = 43.5 in crown, 39.6 cu ft)", courses: 15}
+  wall: {value: 4.5 in, choice: "single 4½ in IFB wythe inside angle-iron frame (Fig. 5-68)", question: sources}
+  material: {value: ifb-k26, choice: "insulating firebrick walls", question: grades}
+arch:
+  rise: {value: 6 in, choice: "1.78 in/ft longitudinal sprung arch rise within p. 51 band (Fig. 5-67)"}
+  thickness: {value: 4.5 in, choice: "single-ring 4½ in IFB vault"}
+  material: {value: ifb-k26, choice: "as chamber walls", question: grades}
+floor:
+  thickness: {value: 4.5 in, choice: "dense firebrick floor over Roman firebox"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "hard firebrick floor slab", question: grades}
+firebox:
+  width: {value: 22.5 in, choice: "2½ brick wide Roman-arched tunnel (11.25 in crown radius < 15 in above_grate)", question: split}
+  below_grate: {value: 15 in, source: p199-split, band: [12 in, 18 in], question: split}
+  above_grate: {value: 15 in, source: p199-split, band: [12 in, 18 in], question: split}
+  wall: {value: 4.5 in, choice: "brick firebox housing walls"}
+  inlet_width: {value: 22.5 in, choice: "full firebox width rising at chamber front (Fig. 5-67 INLET FLUE)"}
+  inlet_length: {value: 4.5 in, choice: "one brick deep front inlet flue slot"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick sub-floor firebox", question: grades}
+grate:
+  bar_width: {value: 1.5 in, choice: "heavy grate bars spanning 22½ in tunnel"}
+  bar_thickness: {value: 2.5 in, choice: "brick-depth bars on end"}
+  pitch: {value: 3 in, choice: "1½ in clear ash slot between bars"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "high-duty refractory bars"}
+door:
+  side: {value: left, choice: "left side doorway keeping Fig. 5-67 longitudinal section uncluttered"}
+  width: {value: 27 in, choice: "three bricks wide clear door opening"}
+  height: {value: 35 in, choice: "fourteen courses clear height below 37½ in springing"}
+  spy_diameter: {value: 2.5 in, choice: "witness-cone spy hole with plug"}
+  material: {value: ifb-k26, choice: "removable bricked door closure"}
+exit:
+  width: {value: 13.5 in, choice: "1½ bricks wide floor-level rear exit flue (Fig. 5-67 EXIT FLUE)"}
+  height: {value: 7.5 in, choice: "three courses high at chamber floor level"}
+chimney:
+  width: {value: 20 in, source: owner-chimney, band: [18 in, 24 in]}
+  depth: {value: 5 in, source: owner-chimney, band: [4 in, 6 in]}
+  height: {value: 74 in, source: owner-chimney}
+  wall: {value: 4.5 in, choice: "half-brick chimney shaft walls"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick stack above firebox mouth"}
+  damper_thickness: {value: 1 in, choice: "top sliding refractory dampers (Fig. 5-69)"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "kiln shelf damper slab"}
+setting:
+  shelf_width: {value: 32 in, choice: "leaves 4¼ in side clearances inside 40½ in chamber"}
+  shelf_depth: {value: 30 in, choice: "leaves 4½ in front inlet + 6 in rear exit clearance"}
+  shelf_thickness: {value: 1 in, choice: "1 in mullite shelves"}
+  tiers: {value: 3, choice: "three stacked shelf tiers"}
+  post_size: {value: 2 in, choice: "2 in refractory kiln posts"}
+frame:
+  angle: {value: L2x2x1/4, choice: "angle-iron frame tied across top (Fig. 5-68)"}
+fire:
+  moisture: {value: 0.20, source: wood-fire}
+  heating_value: {value: 19 MJ/kg, source: wood-fire}
+  air_ratio: {value: 1.20, choice: "clean draft wood firing"}
+  reducing_ratio: {value: 0.92, choice: "body reduction above 1800 degF"}
+  reduce_from: {value: 1800 degF, choice: "cone 06 body reduction start"}
+  climb: {value: 140 degC/h, choice: "fast-fire wood climb"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 450 lb, choice: "40 cu ft studio stoneware ware load"}
+  shelves: {value: 165 lb, choice: "six 32 x 15 x 1 in shelves + posts"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "New Hampshire ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire stoneware target"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 degC/hr"}
+printed:
+  volume: {value: 40 ft**3, source: p147-nh}
+  chimney_height: {value: 74 in, source: owner-chimney}

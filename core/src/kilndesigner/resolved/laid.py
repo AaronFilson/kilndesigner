@@ -26,7 +26,7 @@ from typing import Literal, Protocol
 
 import build123d as bd
 
-from kilndesigner.resolved.solid import MM, KilnPart, box, profile
+from kilndesigner.resolved.solid import MM, KilnPart, box, profile, revolve_profile
 
 IN = 0.0254
 HAIR = 1e-6  # m: under any size a brick is cut to
@@ -496,3 +496,104 @@ def radial_arch_parts(
                 )
                 out.append(KilnPart(name, kind, material, piece))
     return out
+
+
+def _circular_band_parts(
+    prefix: str,
+    kind: str,
+    material: str,
+    pts_rz: Sequence[tuple[float, float]],
+    segments: int,
+    *,
+    angle_offset: float = 0.0,
+    cutters: Sequence[bd.Part] = (),
+) -> list[KilnPart]:
+    """Partition an ``(r, z)`` meridional polygon into ``segments`` staggered arc bricks."""
+    if segments < 3:
+        raise ValueError("circular masonry ring requires at least 3 segments")
+    arc = 360.0 / segments
+    cutter_boxes = [(c, c.bounding_box()) for c in cutters]
+    out: list[KilnPart] = []
+    for idx in range(segments):
+        piece = revolve_profile(pts_rz, angle_deg=arc, start_deg=angle_offset + idx * arc)
+        pieces = _cut_pieces([piece], cutter_boxes)
+        for s_idx, sub in enumerate(pieces, start=1):
+            name = f"{prefix} s{idx + 1}" if len(pieces) == 1 else f"{prefix} s{idx + 1}.{s_idx}"
+            out.append(KilnPart(name, kind, material, sub))
+    return out
+
+
+def ring_course_parts(
+    prefix: str,
+    kind: str,
+    material: str,
+    r_in: float,
+    r_out: float,
+    z0: float,
+    z1: float,
+    segments: int,
+    *,
+    angle_offset: float = 0.0,
+    cutters: Sequence[bd.Part] = (),
+) -> list[KilnPart]:
+    """Partition a cylindrical annulus ``[r_in, r_out] x [z0, z1]`` into staggered bricks."""
+    if r_in < 0.0 or r_out <= r_in or z1 <= z0:
+        raise ValueError("ring course requires 0 <= r_in < r_out and z0 < z1")
+    pts = [(r_in, z0), (r_out, z0), (r_out, z1), (r_in, z1)]
+    return _circular_band_parts(
+        prefix, kind, material, pts, segments, angle_offset=angle_offset, cutters=cutters
+    )
+
+
+def taper_ring_parts(
+    prefix: str,
+    kind: str,
+    material: str,
+    r0_in: float,
+    r0_out: float,
+    z0: float,
+    r1_in: float,
+    r1_out: float,
+    z1: float,
+    segments: int,
+    *,
+    angle_offset: float = 0.0,
+    cutters: Sequence[bd.Part] = (),
+) -> list[KilnPart]:
+    """Partition a tapered conical frustum ring into staggered arc bricks."""
+    if min(r0_in, r1_in) < 0.0 or r0_out <= r0_in or r1_out <= r1_in or z1 <= z0:
+        raise ValueError("taper ring requires valid inner/outer radii and z0 < z1")
+    pts = [(r0_in, z0), (r0_out, z0), (r1_out, z1), (r1_in, z1)]
+    return _circular_band_parts(
+        prefix, kind, material, pts, segments, angle_offset=angle_offset, cutters=cutters
+    )
+
+
+def dome_course_parts(
+    prefix: str,
+    kind: str,
+    material: str,
+    r0_in: float,
+    z0_in: float,
+    r1_in: float,
+    z1_in: float,
+    r0_out: float,
+    z0_out: float,
+    r1_out: float,
+    z1_out: float,
+    segments: int,
+    *,
+    angle_offset: float = 0.0,
+    cutters: Sequence[bd.Part] = (),
+) -> list[KilnPart]:
+    """Partition a spherical/ovoid dome ring into staggered bricks (caps cleanly at r1==0)."""
+    if min(r0_in, r1_in, r0_out, r1_out) < 0.0 or r0_out <= r0_in:
+        raise ValueError("dome course requires non-negative radii with r0_out > r0_in")
+    pts = (
+        [(r0_in, z0_in), (r0_out, z0_out), (0.0, z1_out), (0.0, z1_in)]
+        if r1_in <= 1e-6 and r1_out <= 1e-6
+        else [(r0_in, z0_in), (r0_out, z0_out), (r1_out, z1_out), (r1_in, z1_in)]
+    )
+    return _circular_band_parts(
+        prefix, kind, material, pts, segments, angle_offset=angle_offset, cutters=cutters
+    )

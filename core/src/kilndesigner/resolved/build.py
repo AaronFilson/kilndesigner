@@ -34,6 +34,10 @@ from kilndesigner.resolved import (
     catenary_drawing,
     catenary_heat,
     catenary_report,
+    chamber_kiln,
+    chamber_kiln_drawing,
+    chamber_kiln_heat,
+    chamber_kiln_report,
     climbing,
     climbing_drawing,
     climbing_heat,
@@ -54,7 +58,15 @@ from kilndesigner.resolved import (
     groundhog_heat,
     groundhog_report,
     heat,
+    phoenix,
+    phoenix_drawing,
+    phoenix_heat,
+    phoenix_report,
     round_electric,
+    round_fuel,
+    round_fuel_drawing,
+    round_fuel_heat,
+    round_fuel_report,
     updraft_box,
     updraft_box_drawing,
     updraft_car,
@@ -72,6 +84,8 @@ from kilndesigner.resolved.box_gas import BoxGasKiln
 from kilndesigner.resolved.box_gas_report import BoxReport
 from kilndesigner.resolved.catenary import CatenaryKiln
 from kilndesigner.resolved.catenary_report import CatenaryReport
+from kilndesigner.resolved.chamber_kiln import ChamberKiln
+from kilndesigner.resolved.chamber_kiln_report import ChamberKilnReport
 from kilndesigner.resolved.climbing import ClimbingKiln
 from kilndesigner.resolved.climbing_report import ClimbingReport
 from kilndesigner.resolved.crossdraft import CrossdraftKiln
@@ -82,7 +96,11 @@ from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.groundhog import GroundhogKiln
 from kilndesigner.resolved.groundhog_report import HogReport
 from kilndesigner.resolved.model import Resolved, RoundElectricKiln, read
+from kilndesigner.resolved.phoenix import PhoenixKiln
+from kilndesigner.resolved.phoenix_report import PhoenixReport
 from kilndesigner.resolved.report import Report
+from kilndesigner.resolved.round_fuel import RoundFuelKiln
+from kilndesigner.resolved.round_fuel_report import RoundFuelReport
 from kilndesigner.resolved.solid import Solid
 from kilndesigner.resolved.updraft_box import UpdraftBoxKiln
 from kilndesigner.resolved.updraft_car import UpdraftCarKiln
@@ -99,6 +117,9 @@ type AnyReport = (
     | CrossdraftReport
     | CatenaryReport
     | BoxElectricReport
+    | PhoenixReport
+    | ChamberKilnReport
+    | RoundFuelReport
 )
 
 
@@ -246,6 +267,39 @@ KINDS: dict[str, Kind] = {
         box_electric_heat.steady_loss,
         box_electric_heat.fire,
         surface_load=lambda kiln: box_electric_heat.design_elements(kiln).surface_load_w_in2,
+    ),
+    "phoenix": Kind(
+        PhoenixKiln,
+        phoenix.PhoenixGeometry.of,
+        phoenix.build,
+        phoenix_report.report,
+        phoenix_drawing.draw,
+        phoenix_report.heat_chart,
+        phoenix_heat.steady_loss,
+        phoenix_heat.fire,
+        draft=lambda kiln, chamber: phoenix_heat.gas_path(kiln, chamber).left_over,
+    ),
+    "chamber-kiln": Kind(
+        ChamberKiln,
+        chamber_kiln.ChamberKilnGeometry.of,
+        chamber_kiln.build,
+        chamber_kiln_report.report,
+        chamber_kiln_drawing.draw,
+        chamber_kiln_report.heat_chart,
+        chamber_kiln_heat.steady_loss,
+        chamber_kiln_heat.fire,
+        draft=chamber_kiln_heat.draft_surplus,
+    ),
+    "round-fuel": Kind(
+        RoundFuelKiln,
+        round_fuel.RoundFuelGeometry.of,
+        round_fuel.build,
+        round_fuel_report.report,
+        round_fuel_drawing.draw,
+        round_fuel_report.heat_chart,
+        round_fuel_heat.steady_loss,
+        round_fuel_heat.fire,
+        draft=lambda kiln, chamber: round_fuel_heat.gas_path(kiln, chamber).left_over,
     ),
 }
 

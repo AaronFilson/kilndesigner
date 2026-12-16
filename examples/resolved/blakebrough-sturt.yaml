@@ -1,0 +1,127 @@
+# First chamber of Les Blakebrough's climbing kiln, Sturt Pottery, Mittagong, Australia
+# (Olsen, The Kiln Book, 4th ed., p. 205, Fig. 8-15): 6 ft tall x 45 in span pointed vault
+# on 50 in side walls over a 9 x 12 in x 6 ft sunken channel firebox with 9 in grate centers,
+# six upright 4½ x 9 in inlet flues, high oval spy hole, and 12 x 19 in kiln shelf.
+schema: 3
+kind: chamber-kiln
+name: Les Blakebrough's chamber kiln, Sturt Pottery
+sources:
+  p205-text: "Olsen, The Kiln Book, 4th ed., p. 205: 'The first chamber of Les Blakebrough's legendary kiln ... 6ft chamber. Grate bars or long soaps are wedged along the kiln wall and floor, on 9in. (23cm) centers.'"
+  fig-8-15: "Olsen p. 205, Fig. 8-15: CHAMBER 6' tall 45\" wide 6' deep; FIREBOX 12\" tall 9\" wide 6' deep; INLET FLUES 9\" x 4½\"; STOKE HOLE SIDE; 12\" x 19\" KILN SHELF; high upright oval spy hole; pointed vault"
+  owner-answers: "Owner answers (11-27-26): side walls ~50 in up; left label reads EXIT FLUES; dashed rectangle is companion side stoke hole; Fig. 8-21 oil-drip is another of his kilns; chimney is Principle 6 quarter-width (11.25 in)"
+  p99-wall: "Olsen p. 99: average climbing chamber kiln wall 9 to 10 in"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (electric-and-thermal.md §4.7)"
+  wood-fire: "Split eucalypt/hardwood pieces 1x1 to 2x2 in x 18-24 in (15% moisture, p. 205)"
+figures:
+  fig-8-15-sketch:
+    title: "Sturt Pottery first chamber oblique sketch (Fig. 8-15)"
+    page: "Olsen p. 205, Fig. 8-15"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 189
+    crop: [0.00, 0.35, 0.72, 0.96]
+    kind: ortho-section
+    camera_side: left
+questions:
+  inlet-count:
+    ask: "Fig. 8-15 shows 6 to 8 upright 4½ x 9 in inlet flues along the 6 ft channel base; use 6?"
+    chooses: ["6 upright 4½ x 9 in inlet flues", "7 or 8 inlet flues"]
+    taken: "6 evenly spaced upright 4½ x 9 in inlet flues"
+    impact: "under-grate primary air intake area"
+  door-size:
+    ask: "Door dimensions are not printed on Fig. 8-15; what doorway size fits the 45 in x 50 in gable?"
+    taken: "27 in wide x 42 in tall bricked arched door centered in left gable under the high oval spy hole"
+    impact: "gable doorway closure heat loss"
+unmodeled:
+  - fact: "Six oil-drip channels shown in Olsen p. 208, Fig. 8-21"
+    source: owner-answers
+    disposition: out-of-scope
+    why: "Per owner answer, Fig. 8-21 is another of Les Blakebrough's kilns, not this Sturt wood chamber."
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick module"}
+  width: {value: 4.5 in, choice: "standard 4½ in brick width"}
+  thickness: {value: 2.5 in, choice: "standard 2½ in brick course"}
+chambers:
+  count: {value: 1, source: p205-text}
+  width: {value: 72 in, source: fig-8-15}
+  depth: {value: 45 in, source: fig-8-15}
+  height: {value: 50 in, source: owner-answers}
+  wall: {value: 9 in, source: p99-wall, band: [9 in, 10 in]}
+  floor_thickness: {value: 4.5 in, choice: "half-brick floor slab below 12 in sunken channel"}
+  step_rise: {value: 0 in, choice: "single first-chamber model"}
+  material: {value: ifb-k26, choice: "cone 10 insulating firebrick walls"}
+  floor_material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick floor & firebox channel"}
+arch:
+  shape: {value: pointed, source: fig-8-15}
+  rise: {value: 22 in, source: fig-8-15}
+  thickness: {value: 9 in, source: p99-wall, band: [9 in, 10 in]}
+  material: {value: ifb-k26, choice: "pointed IFB vault sprung from 50 in walls"}
+firebox:
+  mode: {value: sunken-channel, source: fig-8-15}
+  depth: {value: 9 in, source: fig-8-15}
+  above_grate: {value: 2.5 in, source: fig-8-15}
+  below_grate: {value: 9.5 in, source: fig-8-15}
+  wall: {value: 9 in, choice: "channel & front wall thickness"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "hard firebrick channel floor & base"}
+  inlet_count: {value: 6, source: fig-8-15, question: inlet-count}
+  inlet_width: {value: 4.5 in, source: fig-8-15}
+  inlet_height: {value: 9 in, source: fig-8-15}
+  stoke_width: {value: 6 in, source: fig-8-15}
+  stoke_height: {value: 10 in, source: fig-8-15}
+  stoke_z: {value: 4 in, choice: "sill above floor/grate line for stoking across channel"}
+  grate_bar_width: {value: 2.5 in, source: p205-text}
+  grate_bar_thickness: {value: 2.5 in, source: p205-text}
+  grate_pitch: {value: 9 in, source: p205-text}
+  grate_material: {value: firebrick-high-duty-jet-dp, choice: "wedged soap grate bars on 9 in centers"}
+door:
+  side: {value: left, choice: "left gable shows pointed vault, channel on right & exit flues on left as Fig. 8-15", question: door-size}
+  shape: {value: arched, choice: "arched doorway inside pointed gable", question: door-size}
+  width: {value: 27 in, choice: "3 bricks wide doorway inside 45 in span", question: door-size}
+  height: {value: 42 in, choice: "below 50 in springing line", question: door-size}
+  spy_shape: {value: oval, source: fig-8-15}
+  spy_width: {value: 4 in, source: fig-8-15}
+  spy_height: {value: 9 in, source: fig-8-15}
+  spy_z: {value: 63 in, source: fig-8-15, band: [58 in, 68 in]}
+  material: {value: ifb-k26, choice: "removable bricked door closure"}
+partitions:
+  flue_count: {value: 3, choice: "unused in single-chamber build"}
+  flue_width: {value: 9 in, choice: "nominal"}
+  flue_height: {value: 7.5 in, choice: "nominal"}
+exit:
+  count: {value: 2, source: owner-answers}
+  width: {value: 4.5 in, source: owner-answers}
+  height: {value: 9 in, source: owner-answers}
+chimney:
+  width: {value: 11.25 in, source: owner-answers}
+  depth: {value: 11.25 in, source: owner-answers}
+  height: {value: 96 in, choice: "8 ft test chimney driving natural wood draft"}
+  wall: {value: 4.5 in, choice: "half-brick stack wall"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick chimney stack"}
+  damper_thickness: {value: 1 in, choice: "top slide damper"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "high-duty refractory damper"}
+setting:
+  shelf_width: {value: 38 in, choice: "two 19 in kiln shelves abreast"}
+  shelf_depth: {value: 24 in, choice: "two 12 in kiln shelves deep clearing 9 in sunken channel"}
+  shelf_thickness: {value: 1 in, source: fig-8-15}
+  tiers: {value: 3, choice: "three stacked shelf tiers"}
+  post_size: {value: 2 in, choice: "2 in refractory posts"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+fire:
+  mode: {value: wood, source: wood-fire}
+  moisture: {value: 0.15, source: wood-fire}
+  heating_value: {value: 19 MJ/kg, source: wood-fire}
+  air_ratio: {value: 1.25, choice: "wood chamber firing air ratio"}
+  reducing_ratio: {value: 0.92, choice: "body reduction above 1800 degF"}
+  reduce_from: {value: 1800 degF, choice: "cone 06 reduction onset"}
+  climb: {value: 120 degC/h, choice: "fast side-stoked wood climb"}
+load:
+  ware: {value: 600 lb, choice: "Sturt first chamber stoneware ware load"}
+  shelves: {value: 160 lb, choice: "12 x 19 in kiln shelf stack"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "Mittagong studio ambient"}
+rating:
+  cone: {value: "10", choice: "Australian stoneware cone 10 wood chamber"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 degC/hr"}
+printed:
+  chimney_width: {value: 11.25 in, source: owner-answers}

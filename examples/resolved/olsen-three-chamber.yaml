@@ -1,0 +1,114 @@
+# Olsen's own three-chamber climbing kiln (Olsen, The Kiln Book, 4th ed., p. 224; text-only,
+# 3 x 120 cu ft chambers fired by six Eclipse 2 in TR-80 compound injector gas burners).
+schema: 3
+kind: chamber-kiln
+name: Olsen's three-chamber climbing kiln
+sources:
+  p224: "Olsen, The Kiln Book, 4th ed., p. 224: 'each chamber is 120 cu. ft/3.4cu. m ... six Eclipse 2in. (5cm) compound injector burners (model TR-80), producing about 214,200BTU/hour for each burner on 10in. WC, using a No.18 orifice size, for a total input at peak efficiency of 1,285,200BTU/hour.'"
+  p296-rise: "Olsen p. 296: 'a rise of 4 to 6in. per foot of span (1 in 3 to 1 in 2), with a span of 4 to 8ft'"
+  p99-wall: "Olsen p. 99: 'The average climbing chamber kiln wall is 9 to 10in. (23 to 25cm) thick'"
+  rule-6: "Owner answer (11-17-26): Principle 6 large side chimney = 1/4 of chamber width"
+  gas-prop: "Cantera GRI-Mech 3.0 propane thermochemistry (1200-3300 BTU/CF per p. 224 injectors)"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (electric-and-thermal.md §4.7)"
+questions:
+  volume:
+    ask: "p. 224 prints 120 cu ft per chamber without plan dimensions; how is 120 cu ft proportioned?"
+    chooses: ["68.5 x 54 in plan, 40 in walls + 22.5 in arch rise (5 in/ft)", "72 x 48 in plan, 42 in walls + 20 in arch rise"]
+    taken: "68.5 x 54 in plan, 40 in walls + 22.5 in circular arch rise (5 in/ft midpoint -> 120.1 cu ft inside)"
+    impact: "chamber aspect ratio and stepped pitch"
+  burners:
+    ask: "Where are the six Eclipse TR-80 injectors mounted across the three chambers?"
+    chooses: ["two per chamber (left & right front corners behind low bagwalls)", "all six along chamber 1"]
+    taken: "two per chamber on opposite front corners firing behind low refractory bagwalls"
+    impact: "burner heat distribution and bagwall mass"
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick module"}
+  width: {value: 4.5 in, choice: "standard 4½ in width"}
+  thickness: {value: 2.5 in, choice: "standard 2½ in brick course"}
+chambers:
+  count: {value: 3, source: p224}
+  width: {value: 67.5 in, choice: "120 cu ft interior volume with 54 in depth and 5 in/ft vault", question: volume}
+  depth: {value: 54 in, choice: "4½ ft span per chamber within p. 296 4-8 ft band", question: volume}
+  height: {value: 40 in, choice: "sixteen courses to springing", courses: 16, question: volume}
+  wall: {value: 9 in, source: p99-wall, band: [9 in, 10 in]}
+  floor_thickness: {value: 4.5 in, choice: "flat brick chamber floors over stepped plinths"}
+  step_rise: {value: 15 in, choice: "6 courses stepped climb per chamber (~13.4 deg)"}
+  material: {value: ifb-k26, choice: "cone 10 insulating firebrick walls & stepped partitions"}
+  floor_material: {value: firebrick-medium-duty-smithfield, choice: "dense hard firebrick floor paving"}
+arch:
+  shape: {value: circular, source: p296-rise}
+  rise: {value: 22.5 in, source: p296-rise, band: [18 in, 27 in]}
+  thickness: {value: 9 in, source: p99-wall, band: [9 in, 10 in]}
+  material: {value: ifb-k26, choice: "single-brick bonded IFB climbing vaults"}
+firebox:
+  mode: {value: gas-burners, source: p224}
+  depth: {value: 0 in, choice: "gas-fired chamber ports (no wood firebox)"}
+  above_grate: {value: 0 in, choice: "gas-fired chamber"}
+  below_grate: {value: 0 in, choice: "gas-fired chamber"}
+  wall: {value: 4.5 in, choice: "internal refractory bagwall course"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "high-duty refractory bagwalls"}
+burners:
+  model: {value: "Eclipse 2 in TR-80 (#18 orifice)", source: p224, question: burners}
+  fuel: {value: propane, source: gas-prop}
+  count: {value: 6, source: p224, question: burners}
+  input_each: {value: 214200 BTU/hr, source: p224}
+  pressure: {value: 10 in WC, source: p224}
+  air_ratio: {value: 1.15, choice: "15% excess air at peak cone 10 reduction/neutral"}
+  port_width: {value: 6 in, choice: "injector burner port clear width"}
+  port_height: {value: 6 in, choice: "injector burner port clear height"}
+  bagwall_height: {value: 15 in, choice: "low six-course refractory bagwall behind burner ports"}
+  bagwall_thickness: {value: 4.5 in, choice: "half-brick bagwall"}
+door:
+  side: {value: right, choice: "right-gable bricked doorways up the stepped line"}
+  shape: {value: arched, choice: "arched gable loading doorways"}
+  width: {value: 27 in, choice: "three bricks clear door width"}
+  height: {value: 35 in, choice: "fourteen courses clear height below 40 in springing"}
+  spy_shape: {value: circular, choice: "standard circular cone spy holes"}
+  spy_width: {value: 2.5 in, choice: "spy hole diameter"}
+  spy_height: {value: 2.5 in, choice: "circular opening"}
+  material: {value: ifb-k26, choice: "removable bricked door closures"}
+partitions:
+  flue_count: {value: 4, choice: "four floor-level transfer flues per partition wall"}
+  flue_width: {value: 9 in, choice: "one brick wide transfer flue"}
+  flue_height: {value: 7.5 in, choice: "three courses high at upper chamber floor level"}
+exit:
+  count: {value: 2, choice: "two floor-level rear exit flues inside 17 in chimney bore"}
+  width: {value: 7 in, choice: "7 in wide exit flue leaving 3 in pier"}
+  height: {value: 9 in, choice: "9 in tall exit flue"}
+chimney:
+  width: {value: 17 in, source: rule-6}
+  depth: {value: 17 in, source: rule-6}
+  height: {value: 108 in, choice: "9 ft rear brick stack above chamber 3 floor for steady draft"}
+  wall: {value: 4.5 in, choice: "half-brick chimney shaft walls"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick stack"}
+  damper_thickness: {value: 1 in, choice: "top sliding refractory damper slab"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "high-duty damper tile"}
+setting:
+  shelf_width: {value: 54 in, choice: "two 27 in wide stacks side by side clearing gables"}
+  shelf_depth: {value: 36 in, choice: "clears front burner ports & bagwalls cleanly"}
+  shelf_thickness: {value: 1 in, choice: "1 in silicon-carbide/mullite shelves"}
+  tiers: {value: 3, choice: "three shelf tiers per chamber"}
+  post_size: {value: 2 in, choice: "2 in refractory posts"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+fire:
+  mode: {value: gas, source: p224}
+  moisture: {value: 0.0, choice: "dry gaseous fuel"}
+  heating_value: {value: 46 MJ/kg, choice: "nominal placeholder (gas burner physics used)"}
+  air_ratio: {value: 1.15, choice: "compound injector combustion ratio"}
+  reducing_ratio: {value: 0.95, choice: "body reduction above 1800 degF"}
+  reduce_from: {value: 1800 degF, choice: "cone 06 reduction onset"}
+  climb: {value: 120 degC/h, choice: "multi-chamber gas climb"}
+load:
+  ware: {value: 1200 lb, choice: "three 120 cu ft stoneware chambers loaded"}
+  shelves: {value: 540 lb, choice: "nine 54 x 36 x 1 in shelf setups across 3 chambers"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "studio ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire stoneware climbing kiln"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 degC/hr"}
+printed:
+  chamber_volume: {value: 120 ft**3, source: p224}
+  gas_input: {value: 1285200 BTU/hr, source: p224}
+  chimney_width: {value: 17 in, source: rule-6}

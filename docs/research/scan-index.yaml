@@ -74,3 +74,23 @@ kilns:
     design2: examples/design2/meaders-david.yaml
     book_pages: [115]
     figures: [Fig 4-105, Fig 4-106, Fig 4-107]
+  blakebrough-sturt:
+    design2: examples/design2/blakebrough-sturt.yaml
+    book_pages: [205]
+    figures: [Fig 8-15]
+  kitade-tojilo:
+    design2: examples/design2/kitade-tojilo.yaml
+    book_pages: [202, 203]
+    figures: [Fig 8-8, Fig 8-9, Fig 8-11]
+  phoenix-wright:
+    design2: examples/design2/phoenix-wright.yaml
+    book_pages: [147]
+    figures: [Fig 5-67]
+  phoenix-nh:
+    design2: examples/design2/phoenix-nh.yaml
+    book_pages: [147]
+    figures: [Fig 5-67, Fig 5-68, Fig 5-69]
+  breda-bottle:
+    design2: examples/design2/breda-bottle.yaml
+    book_pages: [166, 167, 168]
+    figures: [Fig 6-49, Fig 6-50, Fig 6-51, Fig 6-52, Fig 6-53]
