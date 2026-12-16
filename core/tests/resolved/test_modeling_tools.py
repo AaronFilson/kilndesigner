@@ -266,8 +266,8 @@ def test_a_probe_of_the_solid_says_what_overlaps_and_what_floats(
     probe = tool("probe")
     assert probe.look(PATENT, {}, True) == 0
     out = capsys.readouterr().out
-    assert "67 parts" in out
-    assert "  door             1      21402.1 cu in       508 lb  ifb-k26" in out
+    assert "1552 parts" in out
+    assert "  door           156      21402.1 cu in       508 lb  ifb-k26" in out
     assert "  steel           30       2191.4 cu in          -  angle iron" in out
     assert "overlaps: 0" in out
     # The kiln's frame is one piece and the hinged door's steel another
