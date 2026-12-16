@@ -3,11 +3,14 @@ import { useState, type FormEvent } from "react";
 
 import {
   useV2Synthesize,
+  useV2SynthesizeResolved,
   type V2Report,
   type V2SynthesizeRequest,
+  type V2SynthesizeResolvedResponse,
   type V2SynthesizeResponse,
 } from "../api";
 import { coneLabel } from "../units";
+import { KilnViewer3D } from "./KilnViewer3D";
 import { ErrorAlert } from "./Problems";
 import { V2ReportView } from "./V2ReportView";
 
@@ -53,6 +56,7 @@ export function KilnSynthesizer({
   onComplete: (yamlSource: string, generatedName: string) => void;
 }) {
   const synthesize = useV2Synthesize();
+  const synthesizeResolved = useV2SynthesizeResolved();
 
   const [name, setName] = useState(seed?.name ?? "Synthesized Studio Kiln");
   const [wareVolumeL, setWareVolumeL] = useState(seed?.ware_volume_l ?? 350);
@@ -77,30 +81,56 @@ export function KilnSynthesizer({
   );
   const [runFiring, setRunFiring] = useState(seed?.run_firing ?? true);
   const [result, setResult] = useState<V2SynthesizeResponse | null>(null);
+  const [resolvedResult, setResolvedResult] = useState<V2SynthesizeResolvedResponse | null>(null);
+
+  const buildBrief = (): V2SynthesizeRequest => {
+    const widthNum = maxOuterWidthM.trim() ? Number(maxOuterWidthM) : null;
+    const hoursNum = targetFiringHours.trim() ? Number(targetFiringHours) : null;
+    return {
+      name: name.trim() || "Synthesized Kiln",
+      ware_volume_l: Math.max(10, wareVolumeL),
+      target_cone: targetCone.trim() || "10",
+      fuel_kind: fuelKind,
+      draft_kind: draftKind,
+      atmosphere,
+      roof_preference: roofPreference,
+      max_outer_width_m: widthNum !== null && Number.isFinite(widthNum) && widthNum > 0 ? widthNum : null,
+      target_firing_hours: hoursNum !== null && Number.isFinite(hoursNum) && hoursNum > 0 ? hoursNum : null,
+      run_firing: runFiring,
+    };
+  };
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const widthNum = maxOuterWidthM.trim() ? Number(maxOuterWidthM) : null;
-    const hoursNum = targetFiringHours.trim() ? Number(targetFiringHours) : null;
-    synthesize.mutate(
-      {
-        name: name.trim() || "Synthesized Kiln",
-        ware_volume_l: Math.max(10, wareVolumeL),
-        target_cone: targetCone.trim() || "10",
-        fuel_kind: fuelKind,
-        draft_kind: draftKind,
-        atmosphere,
-        roof_preference: roofPreference,
-        max_outer_width_m: widthNum !== null && Number.isFinite(widthNum) && widthNum > 0 ? widthNum : null,
-        target_firing_hours: hoursNum !== null && Number.isFinite(hoursNum) && hoursNum > 0 ? hoursNum : null,
-        run_firing: runFiring,
+    synthesize.mutate(buildBrief(), {
+      onSuccess: (res) => {
+        setResult(res);
       },
-      {
-        onSuccess: (res) => {
-          setResult(res);
-        },
+    });
+  };
+
+  const onBuildResolved = () => {
+    synthesizeResolved.mutate(buildBrief(), {
+      onSuccess: (res) => {
+        setResolvedResult(res);
       },
-    );
+    });
+  };
+
+  const downloadResolvedYaml = () => {
+    if (!resolvedResult) return;
+    const blob = new Blob([resolvedResult.yaml_text], { type: "text/yaml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    const slug =
+      resolvedResult.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "synthesized";
+    link.download = `${slug}-schema3.yaml`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -236,10 +266,61 @@ export function KilnSynthesizer({
           <button type="submit" disabled={synthesize.isPending}>
             {synthesize.isPending ? "Synthesizing…" : "Synthesize Kiln"}
           </button>
+          <button
+            type="button"
+            className="secondary"
+            disabled={synthesizeResolved.isPending}
+            onClick={onBuildResolved}
+          >
+            {synthesizeResolved.isPending
+              ? "Building Brick CAD…"
+              : "Build Brick-by-Brick CAD (schema: 3)"}
+          </button>
         </div>
       </form>
 
       <ErrorAlert error={synthesize.error} />
+      <ErrorAlert error={synthesizeResolved.error} />
+
+      {resolvedResult && (
+        <div className="synthesis-result" style={{ marginTop: "1rem" }}>
+          <div className="toolbar">
+            <div>
+              <strong>{resolvedResult.name}</strong>{" "}
+              <span className="pill">{resolvedResult.kind}</span>{" "}
+              <span className="pill">{resolvedResult.part_count} parts</span>{" "}
+              <span className="pill">{resolvedResult.total_volume_m3.toFixed(2)} m³</span>
+            </div>
+            <button type="button" onClick={downloadResolvedYaml}>
+              Download schema: 3 YAML
+            </button>
+          </div>
+
+          <section>
+            <h3>Brick-by-Brick CAD (schema: 3)</h3>
+            <KilnViewer3D resolvedMesh={resolvedResult.mesh} />
+          </section>
+
+          <section>
+            <h3>Orthographic Architectural Sheet</h3>
+            <img
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedResult.sheet_svg)}`}
+              alt={`Orthographic sheet for ${resolvedResult.name}`}
+              style={{ maxWidth: "100%", height: "auto", background: "#fff" }}
+            />
+          </section>
+
+          <details>
+            <summary>schema: 3 YAML source</summary>
+            <pre>{resolvedResult.yaml_text}</pre>
+          </details>
+
+          <details>
+            <summary>Engineering Report</summary>
+            <pre>{resolvedResult.report_markdown}</pre>
+          </details>
+        </div>
+      )}
 
       {result && (
         <div className="synthesis-result" style={{ marginTop: "1rem" }}>

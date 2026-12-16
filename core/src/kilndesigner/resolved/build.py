@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import build123d as bd
+import yaml
 from matplotlib.figure import Figure
 
 from kilndesigner.resolved import (
@@ -21,14 +22,26 @@ from kilndesigner.resolved import (
     bizen_drawing,
     bizen_heat,
     bizen_report,
+    box_electric,
+    box_electric_drawing,
+    box_electric_heat,
+    box_electric_report,
     box_gas,
     box_gas_drawing,
     box_gas_heat,
     box_gas_report,
+    catenary,
+    catenary_drawing,
+    catenary_heat,
+    catenary_report,
     climbing,
     climbing_drawing,
     climbing_heat,
     climbing_report,
+    crossdraft,
+    crossdraft_drawing,
+    crossdraft_heat,
+    crossdraft_report,
     drawing,
     elements,
     fast_fire,
@@ -53,10 +66,16 @@ from kilndesigner.resolved import (
 from kilndesigner.resolved import report as round_report
 from kilndesigner.resolved.bizen import BizenKiln
 from kilndesigner.resolved.bizen_report import BizenReport
+from kilndesigner.resolved.box_electric import BoxElectricKiln
+from kilndesigner.resolved.box_electric_report import BoxElectricReport
 from kilndesigner.resolved.box_gas import BoxGasKiln
 from kilndesigner.resolved.box_gas_report import BoxReport
+from kilndesigner.resolved.catenary import CatenaryKiln
+from kilndesigner.resolved.catenary_report import CatenaryReport
 from kilndesigner.resolved.climbing import ClimbingKiln
 from kilndesigner.resolved.climbing_report import ClimbingReport
+from kilndesigner.resolved.crossdraft import CrossdraftKiln
+from kilndesigner.resolved.crossdraft_report import CrossdraftReport
 from kilndesigner.resolved.fast_fire import FastFireKiln
 from kilndesigner.resolved.fast_fire_report import FastFireReport
 from kilndesigner.resolved.firing import Firing, SteadyLoss
@@ -70,7 +89,16 @@ from kilndesigner.resolved.updraft_car import UpdraftCarKiln
 from kilndesigner.resolved.updraft_report import UpdraftReport
 
 type AnyReport = (
-    Report | BoxReport | UpdraftReport | HogReport | FastFireReport | ClimbingReport | BizenReport
+    Report
+    | BoxReport
+    | UpdraftReport
+    | HogReport
+    | FastFireReport
+    | ClimbingReport
+    | BizenReport
+    | CrossdraftReport
+    | CatenaryReport
+    | BoxElectricReport
 )
 
 
@@ -186,6 +214,39 @@ KINDS: dict[str, Kind] = {
         bizen_heat.fire,
         draft=lambda kiln, chamber: bizen_heat.gas_path(kiln, chamber).left_over,
     ),
+    "crossdraft": Kind(
+        CrossdraftKiln,
+        crossdraft.CrossdraftGeometry.of,
+        crossdraft.build,
+        crossdraft_report.report,
+        crossdraft_drawing.draw,
+        crossdraft_report.heat_chart,
+        crossdraft_heat.steady_loss,
+        crossdraft_heat.fire,
+        draft=lambda kiln, chamber: crossdraft_heat.gas_path(kiln, chamber).surplus,
+    ),
+    "catenary": Kind(
+        CatenaryKiln,
+        catenary.CatenaryGeometry.of,
+        catenary.build,
+        catenary_report.report,
+        catenary_drawing.draw,
+        catenary_report.heat_chart,
+        catenary_heat.steady_loss,
+        catenary_heat.fire,
+        draft=lambda kiln, chamber: catenary_heat.gas_path(kiln, chamber).surplus,
+    ),
+    "box-electric": Kind(
+        BoxElectricKiln,
+        box_electric.BoxElectricGeometry.of,
+        box_electric.build,
+        box_electric_report.report,
+        box_electric_drawing.draw,
+        box_electric_report.heat_chart,
+        box_electric_heat.steady_loss,
+        box_electric_heat.fire,
+        surface_load=lambda kiln: box_electric_heat.design_elements(kiln).surface_load_w_in2,
+    ),
 }
 
 
@@ -209,6 +270,16 @@ def varied(path: Path, changes: dict[str, str] | None = None, basis: str = "a va
         if isinstance(data[section].get(key, {}).get("value"), int | float):
             value = float(new) if "." in new else int(new)
         data[section][key] = {"value": value, "choice": basis}
+    return KINDS[kind].model.model_validate(data)
+
+
+def loads(text: str, *, label: str = "<yaml>") -> Resolved:
+    """Parse a resolved kiln YAML string into its typed ``schema: 3`` model."""
+    data: dict[str, Any] = yaml.safe_load(text)
+    data["schema_version"] = data.pop("schema", None)
+    kind = data.get("kind")
+    if kind not in KINDS:
+        raise ValueError(f"{label}: no kind of kiln {kind!r}; there are: {', '.join(KINDS)}")
     return KINDS[kind].model.model_validate(data)
 
 

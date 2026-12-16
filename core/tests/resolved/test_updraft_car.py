@@ -271,9 +271,14 @@ def test_a_kiln_that_cannot_be_built_is_refused(change: dict[str, Any], reason: 
 
 @pytest.mark.geometry
 def test_the_solid_is_the_brickwork(solid: CarSolid) -> None:
-    # 22 pieces of brickwork, 16 lengths of angle, 14 burners and 2 manifolds
-    assert len(solid.parts) == 54
-    assert len({p.name for p in solid.parts}) == 54
+    # Coursed brickwork + radial arch voussoirs + 16 lengths of angle + 14 burners + 2 manifolds
+    assert len(solid.parts) == len({p.name for p in solid.parts})
+    assert len(solid.parts) > 200
+    assert solid.count("wall") > 50
+    assert solid.count("wall-backup") > 50
+    assert solid.count("arch") >= 7
+    assert solid.count("arch-backup") >= 7
+    assert solid.count("face-arch") >= 7
     port = math.pi * 1.25**2
     tall, long = HEIGHT + 7, REVEAL + DEPTH + 7
     back = WIDE * tall + segment(WIDE, RISE)
@@ -305,7 +310,7 @@ def test_the_solid_is_the_brickwork(solid: CarSolid) -> None:
     # the side walls' tops, and what stands over the opening's curve
     beside = 2 * LEDGE * REVEAL * tall + (OUT - OPEN) * REVEAL * (FRONT - HEIGHT)
     over = (OPEN * (FRONT - SPRING) - segment(OPEN, DOOR_RISE)) * REVEAL
-    assert solid.count("front") == 2
+    assert solid.count("front") >= 2
     assert (solid.volume("front") + solid.volume("face-arch")) / IN3 == pytest.approx(beside + over)
 
 
@@ -1089,7 +1094,7 @@ def test_the_sheet_carries_its_dimensions_its_legend_and_its_choices(
         words
     )
     # The view with the door off is drawn from copies: the kiln's own solid is still whole
-    assert len(solid.compound.children) == 54
+    assert len(solid.compound.children) == len(solid.parts)
 
 
 @pytest.mark.slow
@@ -1110,3 +1115,19 @@ def test_building_the_kiln_writes_its_files(tmp_path: Path) -> None:
     # The sheet's view takes the door off a copy: the solid written is the whole kiln (the door
     # alone is 25 kB)
     assert (tmp_path / "out" / "kiln.step").stat().st_size > 200_000
+
+
+@pytest.mark.slow
+@pytest.mark.geometry
+def test_kaneko_car_builds_and_reaches_cone_10() -> None:
+    kiln = load(DESIGN.with_name("kaneko-car.yaml"))
+    assert isinstance(kiln, UpdraftCarKiln)
+    built = build(kiln)
+    assert overlaps(built) == []
+    assert built.geometry.setting_volume / FT3 == pytest.approx(485.3, rel=0.02)
+    res = report(kiln, built)
+    assert res.firing.reached
+    rules = {c.name: c for c in res.rules}
+    assert rules["Circulation space at the setting's ends"].verdict == "agrees"
+    checks = {c.name: c for c in res.checks}
+    assert checks["Stacking space"].verdict == "differs"

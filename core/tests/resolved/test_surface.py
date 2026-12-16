@@ -232,7 +232,15 @@ def test_design3_surface_metadata() -> None:
     assert by_id["bidai"]["figure_count"] >= 5
     assert by_id["kawaii"]["figure_count"] >= 5
     assert by_id["fujiwara-bizen"]["figure_count"] >= 5
-    assert by_id["skutt-km-1227-3"]["figure_count"] == 0
+    for stem in (
+        "kahler-salt",
+        "meaders-groundhog",
+        "olsen-50-car",
+        "olsen-50-patent",
+        "skutt-km-1227-3",
+        "olsen-fast-fire",
+    ):
+        assert by_id[stem]["figure_count"] >= 1
 
     for kiln_id, expected_kind in (
         ("bidai", "climbing"),

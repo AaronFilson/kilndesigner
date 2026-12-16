@@ -1,0 +1,81 @@
+# Olsen's widest electric car kiln (The Kiln Book, 4th ed., pp.244-245):
+# 106 in long x 45 in wide between heated side walls x 49 in tall (135.25 cu ft),
+# modeled in brick-by-brick Design 3 with AISC angle-iron frame (p.248) and Olsen p.256 sizing.
+schema: 3
+kind: box-electric
+name: Electric car kiln, 45 in wide
+sources:
+  olsen-p244: "Olsen, The Kiln Book, 4th ed., pp.244-245: 106 in long x 45 in wide x 49 in tall electric car kiln, elements in sides"
+  olsen-p248: "Olsen p.248: angle-iron frame construction requirement for electric kilns"
+  olsen-p256: "Olsen p.256: kilowatts per cubic foot and watts per square inch of heated wall sizing"
+  nec: "NEC 210.20(A) 125% continuous load & Table 240.6(A) standard breaker ratings"
+figures:
+  electric-car-45-prop:
+    title: "45 x 106 x 49 in electric car kiln with heated side walls and angle-iron frame"
+    page: "Olsen pp.244-245 (prose dimensions)"
+    kind: schematic
+    camera_side: oblique-front-right
+questions:
+  lining-and-supply:
+    ask: "Olsen pp.244-245 prints 45 x 106 x 49 in with elements in sides but omits wall buildup, supply voltage, and kW rating. What lining and 3-phase supply reach Cone 10 safely?"
+    taken: "4.5 in JM-26 IFB + 2 in Kaowool blanket on walls/roof, 4.5 in JM-26 + 4.5 in K-23 car deck, L3x3x1/4 steel frame, and 96 kW @ 240 V 3-phase delta (36 x 10 AWG Kanthal A-1 coils on left and right side walls)"
+    impact: "total steady loss (~23 kW vs 96 kW input), Kanthal surface load (~11.5 W/in2), 300 A NEC breaker, and Cone 10 climb"
+unmodeled:
+  - fact: "Rolling car rail tracks, wheel bogies, and overhead gantry door hoist"
+    source: olsen-p244
+    disposition: defer
+    why: "Undercarriage tracks sit below the insulated car deck and perimeter steel frame."
+brick:
+  length: {value: 9 in, choice: "standard 9 in IFB module"}
+  width: {value: 4.5 in, choice: "standard 4.5 in IFB depth"}
+  thickness: {value: 2.5 in, choice: "standard 2.5 in course height"}
+chamber:
+  width: {value: 45 in, source: olsen-p244}
+  depth: {value: 106 in, source: olsen-p244}
+  height: {value: 49 in, source: olsen-p244}
+  wall: {value: 4.5 in, question: lining-and-supply, choice: "JM-26 grooved IFB side walls"}
+  backup: {value: 2 in, question: lining-and-supply, choice: "2 in Kaowool ceramic fiber blanket"}
+  material: {value: ifb-jm26, question: lining-and-supply, choice: "2600 F IFB for Cone 10"}
+  backup_material: {value: kaowool-blanket-8pcf, question: lining-and-supply, choice: "low-loss fiber backing"}
+  car: {value: 1, source: olsen-p244}
+roof:
+  thickness: {value: 4.5 in, question: lining-and-supply, choice: "hung JM-26 flat roof"}
+  backup: {value: 2 in, question: lining-and-supply, choice: "2 in Kaowool top blanket"}
+  material: {value: ifb-jm26, question: lining-and-supply, choice: "matching IFB roof"}
+  backup_material: {value: kaowool-blanket-8pcf, question: lining-and-supply, choice: "matching blanket"}
+floor:
+  thickness: {value: 4.5 in, question: lining-and-supply, choice: "JM-26 trolley car deck hot face"}
+  backup: {value: 4.5 in, question: lining-and-supply, choice: "K-23 IFB sub-deck insulation"}
+  material: {value: ifb-jm26, question: lining-and-supply, choice: "2600 F IFB deck"}
+  backup_material: {value: ifb-k23, question: lining-and-supply, choice: "K-23 sub-deck"}
+door:
+  thickness: {value: 4.5 in, question: lining-and-supply, choice: "removable car-end plug door"}
+  backup: {value: 2 in, question: lining-and-supply, choice: "2 in fiber blanket seal"}
+  material: {value: ifb-jm26, question: lining-and-supply, choice: "matching IFB door"}
+  backup_material: {value: kaowool-blanket-8pcf, question: lining-and-supply, choice: "matching blanket"}
+elements:
+  power: {value: 96000 W, question: lining-and-supply, choice: "96 kW (0.71 kW/cu ft, 9.2 W/in2 heated wall)"}
+  voltage: {value: 240 V, question: lining-and-supply, choice: "240 V 3-phase delta industrial service"}
+  phase: {value: 3, question: lining-and-supply, choice: "3-phase delta"}
+  count: {value: 36, question: lining-and-supply, choice: "18 coils on left wall, 18 coils on right wall"}
+  in_series: {value: 2, question: lining-and-supply, choice: "18 parallel branches (6 per delta phase) of 2 in series"}
+  alloy: {value: kanthal-a1, choice: "Kanthal A-1 high-temperature alloy"}
+  wire_gauge: {value: 10, question: lining-and-supply, choice: "10 AWG keeps surface load ~11.5 W/in2"}
+  coil_ratio: {value: 5.5, choice: "standard Kanthal winding arbor ratio"}
+  heated_walls:
+    - {value: left, source: olsen-p244}
+    - {value: right, source: olsen-p244}
+frame:
+  angle: {value: L3x3x1/4, source: olsen-p248}
+shell:
+  steel_emissivity: {value: 0.79, choice: "oxidised steel shell"}
+load:
+  ware: {value: 1200 lb, choice: "commercial stoneware load on 135 cu ft trolley car"}
+  shelves: {value: 600 lb, choice: "silicon carbide / mullite car furniture"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "indoor studio ambient"}
+  elevation: {value: 0 ft, choice: "sea-level baseline"}
+rating:
+  cone: {value: "10", choice: "Olsen p.256 stoneware sizing temperature"}
+  temperature: {value: 2345 degF, choice: "Orton Cone 10 final temperature"}

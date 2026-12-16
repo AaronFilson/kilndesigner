@@ -1,0 +1,115 @@
+# Olsen's second updraft test kiln (The Kiln Book, 4th ed., p.74): test 1 cut 1 ft shorter
+# (2 x 3 x 4 ft stacking space, 24 cu ft). With height trimmed from 5 ft to 4 ft, Olsen
+# reported perfectly even firing from top to bottom.
+schema: 3
+kind: updraft-box
+name: Updraft test kiln 2 (2 x 3 x 4 ft)
+sources:
+  p74-test2: "Olsen, The Kiln Book, 4th ed., p.74: 'on the same kiln 1ft (30.5cm) shorter
+    (2 x 3 x 4ft/61 x 91 x 122cm), it can be perfectly even from top to bottom'"
+  p74-principle: "Olsen p.74, Fig. 3-1: 'The best design for an updraft kiln has the arch on top
+    of the cube, not contained within'"
+  p171-space: "Olsen p.171: minimum 4½ in combustion space beside setting"
+  p174-flues: "Olsen pp.173-174: up to 36-40 cu ft stacking, exit slightly smaller than inlet"
+  table-1-12: "Olsen p.39, Table 1-12: 4½ in of K-26 with 2½ in of K-23 behind it"
+  patent: "US Design Patent Des. 251,248, 'Kiln frame'"
+  olsen-175: "Olsen p.175: 3 hinges at least 9 in for a 4 ft door"
+  fig-6-74: "Olsen p.176, Fig. 6-74: door-lock sleeve 4½ in, rod reach 1 in"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  mr750-size: "The MR-750 as a retailer describes it: 8 in long, 2.5 in outside diameter"
+figures:
+  fig-3-1:
+    title: "Updraft kiln arch above the setting cube"
+    page: "Olsen p.74, Fig. 3-1"
+    kind: schematic
+    camera_side: front
+questions:
+  wall-brick:
+    ask: "Did test 2 reuse test 1's Table 1-12 IFB walls or hardbrick?"
+    taken: "Same 7 in Table 1-12 IFB as updraft-test-1"
+    impact: "thermal storage and heat loss"
+unmodeled:
+  - fact: "Uniform top-to-bottom cone parity reported by Olsen at 4 ft stacking height"
+    source: p74-test2
+    disposition: out-of-scope
+    why: "Well-stirred 1-zone chamber thermal model computes bulk temperature."
+chamber:
+  width: {value: 33.5 in, choice: "same 2 x 3 ft footprint as updraft-test-1"}
+  depth: {value: 45.5 in, choice: "same 2 x 3 ft footprint as updraft-test-1"}
+  height: {value: 48 in, source: p74-test2}
+  wall: {value: 4.5 in, source: table-1-12}
+  backup: {value: 2.5 in, source: table-1-12}
+  material: {value: ifb-k26, source: table-1-12}
+  backup_material: {value: ifb-bnz20, choice: "20-class backup IFB matching Olsen kits"}
+arch:
+  rise: {value: 4.1875 in, choice: "Olsen No. 1 arch (1½ in/ft) over 33½ in span"}
+  thickness: {value: 4.5 in, choice: "one ring of hot-face brick"}
+  backup: {value: 2.5 in, choice: "walls' backup carried over arch"}
+  lip: {value: 2.5 in, choice: "Olsen p.53 skewback seat"}
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-bnz20, choice: "as the walls"}
+floor:
+  thickness: {value: 4.5 in, choice: "Fig. 6-67 floor thickness"}
+  backup: {value: 2.5 in, choice: "as the walls"}
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-bnz20, choice: "as the walls"}
+door:
+  thickness: {value: 7 in, choice: "as the walls"}
+  side_gap: {value: 0.5 in, choice: "swing clearance"}
+  sill_gap: {value: 0.25 in, choice: "top/bottom swing clearance"}
+  material: {value: ifb-k26, choice: "as the walls' hot face"}
+setting:
+  width: {value: 24 in, source: p74-test2}
+  depth: {value: 36 in, source: p74-test2}
+  height: {value: 48 in, source: p74-test2}
+burners:
+  fuel: {value: natural-gas, choice: "same burner setup as updraft-test-1"}
+  model: {value: GACO MR750, choice: "Olsen kit burner"}
+  air_ratio: {value: 1.1, choice: "10% excess air"}
+  per_side: {value: 5, choice: "same 10 floor burners as updraft-test-1"}
+  port_diameter: {value: 2.5 in, choice: "Fig. 6-67 port diameter"}
+  from_end: {value: 2.75 in, choice: "5 ports 10 in apart in 45½ in depth"}
+  tip_below: {value: 1 in, choice: "Fig. 6-67"}
+  length: {value: 8 in, source: mr750-size}
+  head: {value: 2.5 in, source: mr750-size}
+  manifold: {value: 1.25 in, choice: "1¼ x 1¼ in tube manifold"}
+flues:
+  count: {value: 2, choice: "two flues in the arch's key-brick row"}
+  width: {value: 4.5 in, choice: "one key brick's width"}
+  length: {value: 5 in, choice: "45.0 sq in exit, ~92% of inlet"}
+  damper_thickness: {value: 1 in, choice: "a kiln shelf's thickness"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "dense firebrick stand-in for shelf"}
+frame:
+  corner: {value: L3x3x1/4, choice: "Olsen p.174 minimum"}
+  top_tie: {value: L2x2x1/4, choice: "Olsen p.174 minimum"}
+  bottom_tie: {value: L2x2x1/4, choice: "Olsen p.174 minimum"}
+  floor_perimeter: {value: L4x4x1/4, choice: "Olsen p.174 minimum"}
+  skewback_brace: {value: L2x2x1/4, choice: "Olsen p.174 minimum"}
+  floor_joist: {value: L2x2x1/4, choice: "Olsen p.174 minimum"}
+  door_frame: {value: L3x3x1/4, choice: "Olsen p.174 minimum"}
+  door_brace: {value: L2x2x1/4, choice: "patent tie size"}
+  stand: {value: 11.8125 in, choice: "clears 8 in burner and 1¼ in manifold"}
+hardware:
+  hinges: {value: 3, source: olsen-175}
+  hinge_length: {value: 9 in, source: olsen-175}
+  latches: {value: 2, source: patent}
+  latch_from_end: {value: 0.1, choice: "patent Figs. 3 and 5"}
+  latch_sleeve: {value: 4.5 in, source: fig-6-74}
+  latch_reach: {value: 1 in, source: fig-6-74}
+  pipe: {value: 1 in, choice: "Fig. 6-74"}
+  rod: {value: 0.75 in, choice: "Fig. 6-74"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 420 lb, choice: "160 kg per cubic metre of chamber (kiln-settings.md §2)"}
+  shelves: {value: 396 lb, choice: "Six layers matching base shelf count"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "indoor test room temperature"}
+rating:
+  cone: {value: "10", choice: "high-fire stoneware reference"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 °C/hr"}
+printed:
+  setting_width: {value: 24 in, source: p74-test2}
+  setting_depth: {value: 36 in, source: p74-test2}
+  stacking: {value: 24 ft**3, source: p74-test2}

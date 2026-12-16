@@ -119,7 +119,7 @@ def _side(ax: Axes, solid: BoxSolid) -> None:
     """The patent's Fig. 5: front to back on the centre line, looking to the kiln's right, the
     door at the right of the page. Across the page the view's axis runs against the kiln's y."""
     g = solid.geometry
-    plane = bd.Plane(origin=(0, 0, 0), x_dir=(0, -1, 0), z_dir=(-1, 0, 0))
+    plane = bd.Plane(origin=(0.003 * MM, 0, 0), x_dir=(0, -1, 0), z_dir=(-1, 0, 0))
     fill(ax, cut(solid, plane))
     front, far, back = -inches(g.front), -inches(g.depth), -inches(g.back)
     low, high, top = inches(g.bottom), inches(g.height), inches(g.top)
@@ -176,7 +176,7 @@ def _side(ax: Axes, solid: BoxSolid) -> None:
 def _front(ax: Axes, solid: BoxSolid) -> None:
     """Across the chamber's middle, looking to the back: the patent has no such figure."""
     g = solid.geometry
-    fill(ax, cut(solid, across(g.depth / 2)))
+    fill(ax, cut(solid, across(g.depth / 2 + 0.003)))
     half, out = inches(g.half), inches(g.outside_width) / 2
     low, high, top = inches(g.bottom), inches(g.height), inches(g.top)
     crown = inches(g.height + g.rise)
@@ -350,7 +350,7 @@ def _notes(ax: Axes, kiln: UpdraftBoxKiln, g: BoxGeometry) -> None:
             "outside. The patent draws the floor about 6 in higher and the door's top about "
             "4 in lower than the maker's 6½ ft allows here. Hinges, latches and burners are "
             "drawn as plain round. Not in the solid: the sheet metal, the damper's guide, the "
-            "gas train. Each wall is drawn whole, not brick by brick.",
+            "gas train. Walls, door, arch and arch backup are laid course by course.",
             150,
         ),
         fontsize=7,

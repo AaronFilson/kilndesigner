@@ -70,7 +70,7 @@ def _ground(ax: Axes, g: HogGeometry, x0: float, x1: float) -> None:
 def _side(ax: Axes, solid: HogSolid) -> None:
     """Front to back on the centre line, the firebox to the left."""
     g = solid.geometry
-    fill(ax, cut(solid, bd.Plane.YZ))
+    fill(ax, cut(solid, bd.Plane.YZ.offset(0.003 * MM)))
     front, riser, back_in = inches(g.front), inches(g.firebox), inches(g.back_inside)
     back, flue, out = inches(g.back), inches(g.flue_back), inches(g.flue_back + g.chimney_wall)
     pit, low, crown = inches(g.pit), inches(g.bottom), inches(g.crown)
@@ -179,7 +179,7 @@ def _across(ax: Axes, solid: HogSolid) -> None:
     """Across the ware floor's middle, looking to the back wall and its exit flues."""
     g = solid.geometry
     y = g.firebox + (g.riser + g.length) / 2
-    fill(ax, cut(solid, across(y)))
+    fill(ax, cut(solid, across(y + 0.003)))
     half, out = inches(g.half), inches(g.overall_width) / 2
     low, crown, top = inches(g.bottom), inches(g.crown), inches(g.top)
     high = inches(g.chimney_height)
@@ -345,15 +345,15 @@ def _notes(ax: Axes, kiln: GroundhogKiln, g: HogGeometry) -> None:
             "same solid with its vault off. The fire's air is what the chimney draws and its "
             "wood is the stoker's: both are in the report. The stone banked against the sides "
             "(Fig. 4-107) is in the solid as far as the design sizes it and is not in the "
-            "heat model. Not in the solid: the roof over the kiln, a damper. Each wall is "
-            "drawn whole, not brick by brick.",
+            "heat model. Not in the solid: the roof over the kiln, a damper. Walls, end walls, "
+            "door, vault and chimney are laid course by course.",
             150,
         ),
         fontsize=7,
         color=INK,
         va="top",
     )
-    chosen_note(ax, kiln, 0.42)
+    chosen_note(ax, kiln, 0.36, width=175, fontsize=5.8)
 
 
 def draw(kiln: GroundhogKiln, solid: HogSolid) -> Figure:

@@ -19,14 +19,32 @@ _MAX_SOLID_CACHE = 2
 
 RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "bidai": "bidai",
+    "bowen-mountain": "bowen-mountain",
+    "chappell-domura": "chappell-domura",
+    "electric-car-45": "electric-car-45",
+    "example-catenary-gas-kiln": "example-catenary-gas-kiln",
+    "example-electric-front-loader": "example-electric-front-loader",
+    "fast-fire-anderson": "fast-fire-anderson",
     "fujiwara-bizen": "fujiwara-bizen",
+    "groundhog-basic": "groundhog-basic",
     "kahler-salt": "kahler-salt",
+    "kaneko-car": "kaneko-car",
     "kawaii": "kawaii",
+    "meaders-cheever": "meaders-cheever",
     "meaders-groundhog": "meaders-david",
     "olsen-50-car": "olsen-kit-50",
     "olsen-50-patent": "olsen-kit-50",
+    "olsen-crossdraft-36": "olsen-crossdraft-36",
     "olsen-fast-fire": "fast-fire",
+    "olsen-kit-16": "olsen-kit-16",
+    "olsen-kit-24": "olsen-kit-24",
+    "olsen-kit-100": "olsen-kit-100",
+    "pnw-hybrid-crossdraft": "pnw-hybrid-crossdraft",
     "skutt-km-1227-3": "example-round-electric",
+    "updraft-test-1": "updraft-test-1",
+    "updraft-test-2": "updraft-test-2",
+    "updraft-test-3": "updraft-test-3",
+    "updraft-test-4": "updraft-test-4",
 }
 
 _OCCT_LOCK = threading.RLock()
@@ -146,6 +164,149 @@ def list_resolved_models(resolved_dir: Path | None = None) -> list[dict[str, Any
     return items
 
 
+def _detail_payload(
+    model_id: str,
+    kiln: Any,
+    solid: Any,
+    report: Any,
+    source_text: str,
+    *,
+    design2_id: str | None = None,
+) -> dict[str, Any]:
+    by_kind: dict[str, int] = {}
+    vol_by_kind: dict[str, float] = {}
+    for part in solid.parts:
+        by_kind[part.kind] = by_kind.get(part.kind, 0) + 1
+        vol_by_kind[part.kind] = vol_by_kind.get(part.kind, 0.0) + (
+            float(part.solid.volume) / (MM**3)
+        )
+
+    values_ledger = [
+        {
+            "path": vp,
+            "value": str(val.value),
+            "source": val.source,
+            "choice": val.choice,
+            "status": val.resolved_status(),
+            **({"band": [str(b) for b in val.band]} if val.band is not None else {}),
+            **({"courses": val.courses} if val.courses is not None else {}),
+            **({"question": val.question} if val.question is not None else {}),
+        }
+        for vp, val in kiln.values()
+    ]
+    figures_payload = {fk: fig.model_dump(exclude_none=True) for fk, fig in kiln.figures.items()}
+    questions_payload = {qk: q.model_dump(exclude_none=True) for qk, q in kiln.questions.items()}
+    unmodeled_payload = [u.model_dump(exclude_none=True) for u in kiln.unmodeled]
+    return {
+        "id": model_id,
+        "name": str(getattr(kiln, "name", model_id)),
+        "kind": str(getattr(kiln, "kind", "")),
+        "design2_id": design2_id,
+        "part_count": len(solid.parts),
+        "total_volume_m3": round(solid.volume(), 4),
+        "counts_by_kind": by_kind,
+        "volumes_by_kind_m3": {k: round(v, 4) for k, v in vol_by_kind.items()},
+        "values": values_ledger,
+        "figures": figures_payload,
+        "questions": questions_payload,
+        "unmodeled": unmodeled_payload,
+        "report": report.to_dict(),
+        "report_markdown": report.markdown(),
+        "source": source_text,
+    }
+
+
+def _mesh_payload(model_id: str, kiln: Any, solid: Any, tolerance_mm: float) -> dict[str, Any]:
+    parts_payload: list[dict[str, Any]] = []
+    min_pt = [float("inf"), float("inf"), float("inf")]
+    max_pt = [float("-inf"), float("-inf"), float("-inf")]
+
+    for part in solid.parts:
+        verts, tris = part.solid.tessellate(tolerance_mm)
+        if not verts or not tris:
+            continue
+        positions: list[float] = []
+        for v in verts:
+            if hasattr(v, "X"):
+                vx = float(v.X) / MM
+                vy = float(v.Y) / MM
+                vz = float(v.Z) / MM
+            else:
+                v_any: Any = v
+                vx = float(v_any[0]) / MM
+                vy = float(v_any[1]) / MM
+                vz = float(v_any[2]) / MM
+            positions.extend((round(vx, 5), round(vy, 5), round(vz, 5)))
+            min_pt[0] = min(min_pt[0], vx)
+            min_pt[1] = min(min_pt[1], vy)
+            min_pt[2] = min(min_pt[2], vz)
+            max_pt[0] = max(max_pt[0], vx)
+            max_pt[1] = max(max_pt[1], vy)
+            max_pt[2] = max(max_pt[2], vz)
+        indices = [int(i) for tri in tris for i in tri]
+        parts_payload.append(
+            {
+                "name": part.name,
+                "kind": part.kind,
+                "material": part.material,
+                "positions": positions,
+                "indices": indices,
+            }
+        )
+
+    bounds = (
+        {
+            "min": [round(v, 4) for v in min_pt],
+            "max": [round(v, 4) for v in max_pt],
+        }
+        if parts_payload
+        else {"min": [0.0, 0.0, 0.0], "max": [1.0, 1.0, 1.0]}
+    )
+    return {
+        "id": model_id,
+        "name": str(getattr(kiln, "name", model_id)),
+        "units": "m",
+        "part_count": len(parts_payload),
+        "bounds": bounds,
+        "parts": parts_payload,
+    }
+
+
+def _sheet_svg(kiln: Any, kind: Any, solid: Any) -> str:
+    fig = kind.sheet(kiln, solid)
+    try:
+        buf = io.StringIO()
+        fig.savefig(buf, format="svg", bbox_inches="tight")
+        return buf.getvalue()
+    finally:
+        fig.clear()
+
+
+def resolved_preview_from_yaml(
+    yaml_text: str,
+    *,
+    model_id: str = "synthesized",
+    tolerance_mm: float = 4.0,
+) -> dict[str, Any]:
+    """Build detail, 3D mesh, and orthographic SVG directly from a ``schema: 3`` YAML string."""
+    build = _build_module()
+    with _OCCT_LOCK:
+        kiln = build.loads(yaml_text, label=model_id)
+        kind = build.kind_of(kiln)
+        solid = kind.solid(kiln)
+        report = kind.report(kiln, solid)
+        detail = _detail_payload(model_id, kiln, solid, report, yaml_text)
+        mesh = _mesh_payload(model_id, kiln, solid, tolerance_mm)
+        sheet_svg = _sheet_svg(kiln, kind, solid)
+    return {
+        "kiln": kiln,
+        "solid": solid,
+        "detail": detail,
+        "mesh": mesh,
+        "sheet_svg": sheet_svg,
+    }
+
+
 def resolved_detail(
     model_id: str,
     resolved_dir: Path | None = None,
@@ -171,52 +332,14 @@ def resolved_detail(
             return cached[1]
         kiln, kind, solid = _load_or_build_solid(path, mtime_ns)
         report = kind.report(kiln, solid)
-
-        by_kind: dict[str, int] = {}
-        vol_by_kind: dict[str, float] = {}
-        for part in solid.parts:
-            by_kind[part.kind] = by_kind.get(part.kind, 0) + 1
-            vol_by_kind[part.kind] = vol_by_kind.get(part.kind, 0.0) + (
-                float(part.solid.volume) / (MM**3)
-            )
-
-        values_ledger = [
-            {
-                "path": vp,
-                "value": str(val.value),
-                "source": val.source,
-                "choice": val.choice,
-                "status": val.resolved_status(),
-                **({"band": [str(b) for b in val.band]} if val.band is not None else {}),
-                **({"courses": val.courses} if val.courses is not None else {}),
-                **({"question": val.question} if val.question is not None else {}),
-            }
-            for vp, val in kiln.values()
-        ]
-        figures_payload = {
-            fk: fig.model_dump(exclude_none=True) for fk, fig in kiln.figures.items()
-        }
-        questions_payload = {
-            qk: q.model_dump(exclude_none=True) for qk, q in kiln.questions.items()
-        }
-        unmodeled_payload = [u.model_dump(exclude_none=True) for u in kiln.unmodeled]
-        detail: dict[str, Any] = {
-            "id": model_id,
-            "name": str(getattr(kiln, "name", model_id)),
-            "kind": str(getattr(kiln, "kind", "")),
-            "design2_id": RESOLVED_TO_DESIGN2.get(model_id),
-            "part_count": len(solid.parts),
-            "total_volume_m3": round(solid.volume(), 4),
-            "counts_by_kind": by_kind,
-            "volumes_by_kind_m3": {k: round(v, 4) for k, v in vol_by_kind.items()},
-            "values": values_ledger,
-            "figures": figures_payload,
-            "questions": questions_payload,
-            "unmodeled": unmodeled_payload,
-            "report": report.to_dict(),
-            "report_markdown": report.markdown(),
-            "source": path.read_text(encoding="utf-8"),
-        }
+        detail = _detail_payload(
+            model_id,
+            kiln,
+            solid,
+            report,
+            path.read_text(encoding="utf-8"),
+            design2_id=RESOLVED_TO_DESIGN2.get(model_id),
+        )
         _write_atomic_text(disk_file, json.dumps(detail))
         _DETAIL_CACHE[cache_key] = (mtime_ns, detail)
         return detail
@@ -247,60 +370,7 @@ def resolved_mesh_3d(
         if cached is not None and cached[0] == (mtime_ns, tolerance_mm):
             return cached[1]
         kiln, _kind, solid = _load_or_build_solid(path, mtime_ns)
-
-        parts_payload: list[dict[str, Any]] = []
-        min_pt = [float("inf"), float("inf"), float("inf")]
-        max_pt = [float("-inf"), float("-inf"), float("-inf")]
-
-        for part in solid.parts:
-            verts, tris = part.solid.tessellate(tolerance_mm)
-            if not verts or not tris:
-                continue
-            positions: list[float] = []
-            for v in verts:
-                if hasattr(v, "X"):
-                    vx = float(v.X) / MM
-                    vy = float(v.Y) / MM
-                    vz = float(v.Z) / MM
-                else:
-                    v_any: Any = v
-                    vx = float(v_any[0]) / MM
-                    vy = float(v_any[1]) / MM
-                    vz = float(v_any[2]) / MM
-                positions.extend((round(vx, 5), round(vy, 5), round(vz, 5)))
-                min_pt[0] = min(min_pt[0], vx)
-                min_pt[1] = min(min_pt[1], vy)
-                min_pt[2] = min(min_pt[2], vz)
-                max_pt[0] = max(max_pt[0], vx)
-                max_pt[1] = max(max_pt[1], vy)
-                max_pt[2] = max(max_pt[2], vz)
-            indices = [int(i) for tri in tris for i in tri]
-            parts_payload.append(
-                {
-                    "name": part.name,
-                    "kind": part.kind,
-                    "material": part.material,
-                    "positions": positions,
-                    "indices": indices,
-                }
-            )
-
-        bounds = (
-            {
-                "min": [round(v, 4) for v in min_pt],
-                "max": [round(v, 4) for v in max_pt],
-            }
-            if parts_payload
-            else {"min": [0.0, 0.0, 0.0], "max": [1.0, 1.0, 1.0]}
-        )
-        payload = {
-            "id": model_id,
-            "name": str(getattr(kiln, "name", model_id)),
-            "units": "m",
-            "part_count": len(parts_payload),
-            "bounds": bounds,
-            "parts": parts_payload,
-        }
+        payload = _mesh_payload(model_id, kiln, solid, tolerance_mm)
         _write_atomic_text(disk_file, json.dumps(payload))
         _MESH_CACHE[cache_key] = ((mtime_ns, tolerance_mm), payload)
         return payload
@@ -330,13 +400,7 @@ def resolved_sheet_svg(
         if cached is not None and cached[0] == mtime_ns:
             return cached[1]
         kiln, kind, solid = _load_or_build_solid(path, mtime_ns)
-        fig = kind.sheet(kiln, solid)
-        try:
-            buf = io.StringIO()
-            fig.savefig(buf, format="svg", bbox_inches="tight")
-            svg_text = buf.getvalue()
-        finally:
-            fig.clear()
+        svg_text = _sheet_svg(kiln, kind, solid)
         _write_atomic_text(disk_file, svg_text)
         _SVG_CACHE[cache_key] = (mtime_ns, svg_text)
         return svg_text

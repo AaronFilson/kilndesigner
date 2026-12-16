@@ -23,6 +23,32 @@ sources:
     where the seven exits stand, whose row the record scales even about a point 1 in left:
     'Centred'"
   cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+figures:
+  fig-4-105-diagram:
+    title: "David Meaders's groundhog kiln cutaway diagram"
+    page: "Olsen p.115, Fig. 4-105"
+    kind: schematic
+    camera_side: oblique-front-right
+    notes: "Docs ledger: docs/modeling/meaders-groundhog-figures.md"
+  fig-4-106-exterior:
+    title: "David Meaders's groundhog kiln exterior & banked stone"
+    page: "Olsen p.115, Fig. 4-106"
+    kind: photo-finished
+    camera_side: oblique-front-left
+questions:
+  door-symmetry:
+    ask: "Fig. 4-105 sketches the door and rear exit flues slightly off-center; should the model preserve asymmetry or center both?"
+    taken: "Centered symmetric front door and symmetric 7-flue rear exit row per owner decision (2026-12-08)."
+    impact: "lateral flow balance and masonry end-wall brick symmetry"
+unmodeled:
+  - fact: "Pole-barn shelter roof over the kiln and packed earth overcoat above the brick vault (p.115)"
+    source: fig-4-105
+    disposition: defer
+    why: "Thermal balance models the bare 7 in firebrick vault and open site wind exposure."
+  - fact: "Damper plate at the chimney top (p.115)"
+    source: record
+    disposition: out-of-scope
+    why: "No damper size or slot is drawn in Fig. 4-105; chimney draws open."
 chamber:
   width: {value: 5 ft, source: fig-4-105}  # "5'" across the ware floor
   length: {value: 6 ft, source: fig-4-105}  # "6'" from the riser to the back wall's foot

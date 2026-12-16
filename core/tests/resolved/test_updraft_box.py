@@ -258,9 +258,13 @@ def test_a_kiln_that_cannot_be_built_is_refused(change: dict[str, Any], reason: 
 
 @pytest.mark.geometry
 def test_the_solid_is_the_brickwork(solid: BoxSolid) -> None:
-    # 16 pieces of brickwork, 30 lengths of angle, 5 of round bar, 14 burners, 2 manifolds
-    assert len(solid.parts) == 67
-    assert len({p.name for p in solid.parts}) == 67
+    # Coursed brickwork + radial arch voussoirs + 30 steel angles + 5 bars + 14 burners/manifolds
+    assert len(solid.parts) == len({p.name for p in solid.parts})
+    assert len(solid.parts) > 200
+    assert solid.count("wall") > 50
+    assert solid.count("wall-backup") > 50
+    assert solid.count("arch") >= 7
+    assert solid.count("door") > 20
     back = WIDE * (HEIGHT + 7) + segment(WIDE, RISE)
     # A side wall from the door's back to the back wall's outside, and its foot under the door
     side = (DEPTH + WALL) * (HEIGHT + 7) + WALL * 7
@@ -283,7 +287,8 @@ def test_the_solid_is_the_brickwork(solid: BoxSolid) -> None:
     }
     for kind, cubic_inches in volumes.items():
         assert solid.volume(kind) / IN3 == pytest.approx(cubic_inches, rel=1e-6), kind
-    assert [p.name for p in solid.parts if p.kind == "extension"] == ["left return", "right return"]
+    assert solid.count("extension") >= 2
+    assert all("return" in p.name for p in solid.parts if p.kind == "extension")
     everything = solid.compound.bounding_box()
     assert pytest.approx(solid.geometry.ground) == everything.min.Z / 1000
 
@@ -484,14 +489,16 @@ def test_the_door_clears_the_brick_beside_it_as_it_swings(solid: BoxSolid) -> No
     reach = g.door_edge - g.hinge_x
     widest = math.degrees(math.atan2(-g.hardware_y, reach))
     assert widest == pytest.approx(8.26, abs=0.01)
-    closed = next(p for p in solid.parts if p.name == "door").solid.bounding_box()
-    assert pytest.approx(g.door_edge) == closed.max.X / 1000
+    closed_max_x = max(p.solid.bounding_box().max.X for p in solid.parts if p.kind == "door")
+    assert pytest.approx(g.door_edge) == closed_max_x / 1000
     opened = swung(solid, widest)
-    brick = next(p for p in opened.parts if p.name == "door").solid.bounding_box()
-    assert brick.max.X / 1000 - g.door_edge == pytest.approx(g.door_swing, abs=1e-6)
+    brick_max_x = max(p.solid.bounding_box().max.X for p in opened.parts if p.kind == "door")
+    assert brick_max_x / 1000 - g.door_edge == pytest.approx(g.door_swing, abs=1e-6)
     # The right wall's return starts ¾ in from the door's brick: the ½ in gap and the steel
-    edge = next(p for p in opened.parts if p.name == "right return").solid.bounding_box()
-    assert pytest.approx(0.75 - 0.56, abs=0.005) == (edge.min.X - brick.max.X) / 1000 / IN
+    edge_min_x = min(
+        p.solid.bounding_box().min.X for p in opened.parts if p.name.startswith("right return")
+    )
+    assert pytest.approx(0.75 - 0.56, abs=0.005) == (edge_min_x - brick_max_x) / 1000 / IN
     latches = {p.name for p in solid.parts if p.name.startswith("latch")}
     for degrees in (0.5, widest, 30.0):
         struck = overlaps(swung(solid, degrees))
@@ -544,7 +551,9 @@ def test_the_door_swings_open_without_taking_the_kiln_apart(solid: BoxSolid) -> 
     g = solid.geometry
     before = len(solid.compound.children)
     opened = swung(solid, 90.0)
-    assert len(opened.compound.children) == len(solid.compound.children) == before == 67
+    assert (
+        len(opened.compound.children) == len(solid.compound.children) == before == len(solid.parts)
+    )
     closed = {p.name: p.solid.bounding_box() for p in solid.parts}
     for part in opened.parts:
         box, was = part.solid.bounding_box(), closed[part.name]
@@ -553,10 +562,11 @@ def test_the_door_swings_open_without_taking_the_kiln_apart(solid: BoxSolid) -> 
         assert pytest.approx((was.min.X, was.max.Y, was.max.Z)) == (box.min.X, box.max.Y, box.max.Z)
     # Square open, the door stands out in front of the left post: its brick's far edge is as
     # far forward of the hinges' line as it was to the right of it
-    door = next(p for p in opened.parts if p.name == "door").solid.bounding_box()
+    door_min_y = min(p.solid.bounding_box().min.Y for p in opened.parts if p.kind == "door")
+    door_max_x = max(p.solid.bounding_box().max.X for p in opened.parts if p.kind == "door")
     reach = g.door_edge - g.hinge_x
-    assert pytest.approx(g.hardware_y - reach) == door.min.Y / 1000
-    assert door.max.X / 1000 < 0 < solid.geometry.half
+    assert pytest.approx(g.hardware_y - reach) == door_min_y / 1000
+    assert door_max_x / 1000 < 0 < solid.geometry.half
     assert opened.volume("door") == pytest.approx(solid.volume("door"))
 
 
@@ -769,7 +779,7 @@ def test_the_sheet_is_the_patents_views_with_its_dimensions(
     assert "3 hinges on the left post, 2 latches on the right;" in words
     assert "hardware.pipe = 1 in" in " ".join(words.split())
     # The solid drawn is still the whole kiln after the view has opened its door
-    assert len(solid.compound.children) == 67
+    assert len(solid.compound.children) == len(solid.parts)
     legend = fig.axes[5].get_legend()
     assert legend is not None
     assert legend.get_title().get_text() == "LEGEND: Olsen 50 cu ft updraft, patent"
@@ -810,3 +820,34 @@ def test_building_the_kiln_writes_its_files(tmp_path: Path) -> None:
     assert all(p.stat().st_size > 1000 for p in written)
     # The door-open view shares no body with the closed kiln, so the solid written is whole
     assert (tmp_path / "out" / "kiln.step").stat().st_size > 200_000
+
+
+@pytest.mark.slow
+@pytest.mark.geometry
+@pytest.mark.parametrize(
+    ("stem", "stacking_ft3", "flue_in2"),
+    [
+        ("olsen-kit-16", 16.0, 40.5),
+        ("olsen-kit-24", 24.0, 45.0),
+        ("olsen-kit-100", 100.0, 130.5),
+        ("updraft-test-1", 30.0, 45.0),
+        ("updraft-test-2", 24.0, 45.0),
+        ("updraft-test-3", 45.0, 60.75),
+        ("updraft-test-4", 80.0, 76.5),
+    ],
+)
+def test_olsen_kits_16_24_100_build_and_reach_cone_10(
+    stem: str, stacking_ft3: float, flue_in2: float
+) -> None:
+    kiln = load(DESIGN.with_name(f"{stem}.yaml"))
+    assert isinstance(kiln, UpdraftBoxKiln)
+    built = build(kiln)
+    assert overlaps(built) == []
+    assert built.geometry.setting_volume / FT3 == pytest.approx(stacking_ft3, rel=1e-3)
+    assert built.geometry.flue_area / IN**2 == pytest.approx(flue_in2, rel=1e-3)
+    res = report(kiln, built)
+    assert res.firing.reached
+    checks = {c.name: c for c in res.checks}
+    if "Exit flues" in checks:
+        assert checks["Exit flues"].verdict == "agrees"
+    assert checks["Stacking space"].verdict == "agrees"

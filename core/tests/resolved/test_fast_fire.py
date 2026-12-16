@@ -178,13 +178,16 @@ def test_the_counts_are_the_ones_the_figures_print(
     kiln: FastFireKiln, g: FastFireGeometry, bricks: list[Brick]
 ) -> None:
     # Fig. 5-39: "LOW DUTY FIREBRICK 90 required"
+    assert kiln.printed.firebricks is not None
     assert laid.count(bricks, "firebox") == kiln.printed.firebricks.count() == 90
     # Fig. 5-37: "40 BRICKS FOR CHIMNEY FOUNDATION"
+    assert kiln.printed.chimney_base_bricks is not None
     assert laid.count(bricks, "chimney-base") == kiln.printed.chimney_base_bricks.count() == 40
     # Fig. 5-39: "Add 6th row for high altitude 109 bricks required". Six courses of
     # eighteen are 108: one fewer than printed.
     six = fast_fire.foundation(g, "x", 6)
     assert laid.count(six, "firebox") == 108
+    assert kiln.printed.firebricks_with_sixth_row is not None
     assert kiln.printed.firebricks_with_sixth_row.count() - 108 == 1
     # The whole bill
     assert [(n.material, n.shape, n.whole, n.pieces, n.bricks) for n in laid.bill(bricks)] == [
@@ -513,4 +516,49 @@ def test_the_solid_is_the_bricks(kiln: FastFireKiln, g: FastFireGeometry) -> Non
     assert built.volume("steel") / IN**3 == pytest.approx(381.1, abs=0.5)
     # No two bricks in one place, the arch against its skewbacks and the walls included;
     # and no length of the frame in a brick, a liner or another length
+    assert overlaps(built) == []
+
+
+def test_site_pressure_altitude_and_bounds() -> None:
+    from kilndesigner.resolved.model import Site, Value
+
+    sea = Site(ambient=Value(value="70 degF", choice="room"))
+    assert sea.pressure() == pytest.approx(101325.0)
+    aspen = Site(
+        ambient=Value(value="70 degF", choice="room"),
+        elevation=Value(value="8600 ft", choice="Aspen"),
+    )
+    assert aspen.pressure() == pytest.approx(73440.0, rel=0.01)
+    with pytest.raises(ValueError, match="troposphere"):
+        Site(
+            ambient=Value(value="70 degF", choice="room"),
+            elevation=Value(value="-100 m", choice="below"),
+        ).pressure()
+    with pytest.raises(ValueError, match="troposphere"):
+        Site(
+            ambient=Value(value="70 degF", choice="room"),
+            elevation=Value(value="12000 m", choice="above"),
+        ).pressure()
+
+
+@pytest.mark.geometry
+def test_anderson_high_altitude_fast_fire_builds_and_lays_cleanly() -> None:
+    from pathlib import Path
+
+    from kilndesigner.resolved.model import read
+
+    design = Path(__file__).parents[3] / "examples" / "resolved" / "fast-fire-anderson.yaml"
+    kiln = FastFireKiln.model_validate(read(design))
+    g = FastFireGeometry.of(kiln)
+    assert (g.courses, round(g.exit_width / IN, 2), round(g.lintel / IN, 2)) == (6, 13.5, 18.0)
+    assert round(g.chimney_inside / IN, 2) == 13.5
+    assert round(g.chimney_height / 0.3048, 2) == 18.0
+    bricks = fast_fire.bricks(kiln)
+    assert [b.shape for b in bricks if b.shape is laid.LINTEL_18] == [
+        next(b.shape for b in bricks if b.shape is laid.LINTEL_18)
+    ]
+    assert laid.overlaps(bricks) == []
+    assert laid.unsupported(bricks) == []
+    assert laid.stacked(bricks) == []
+    built = fast_fire.build(kiln)
     assert overlaps(built) == []

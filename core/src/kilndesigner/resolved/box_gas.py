@@ -36,8 +36,7 @@ The frame: x runs across the width (the kiln's right is +x), y from the chamber'
 the back, z up from the floor slab's top. Lengths here are metres.
 
 Not modelled: the steel frame that holds the arch's thrust and carries the door, the door's
-hinges and clamps, the burners themselves, mortar joints, and bricks one by one (each wall is
-one piece).
+hinges and clamps, the burners themselves, and mortar joints.
 """
 
 from __future__ import annotations
@@ -48,6 +47,7 @@ from typing import Literal
 
 import build123d as bd
 
+from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, common, less, plus, profile
 
@@ -542,41 +542,71 @@ def _fill(g: BoxGeometry) -> bd.Part:
     return less(block, _barrel(g, g.radius + g.arch, -1.0, g.back + 1.0))
 
 
-def _surround(g: BoxGeometry) -> bd.Part:
-    """The door surround: a flat slab across the front, the chamber's section cut through it.
-    The sill between its legs belongs to the base."""
+def _surround(g: BoxGeometry, material: str) -> list[KilnPart]:
+    """The door surround: coursed masonry across the front, the chamber's section cut through."""
     out = g.outside_width / 2
-    slab = box((-out, g.face, -g.slab), (out, 0.0, g.top))
-    slab = less(slab, box((-g.half, g.face - 1.0, -g.slab), (g.half, 1.0, g.height)))
+    opening = box((-g.half, g.face - 1.0, -g.slab), (g.half, 1.0, g.height))
     above = box((-g.half, g.face - 1.0, g.height), (g.half, 1.0, g.crown))
-    return less(slab, common(_barrel(g, g.radius, g.face - 1.0, 1.0), above))
+    arch_open = common(_barrel(g, g.radius, g.face - 1.0, 1.0), above)
+    return laid.coursed_wall_parts(
+        "door surround",
+        "surround",
+        material,
+        (-out, g.face, -g.slab),
+        (out, 0.0, g.top),
+        "x",
+        cutters=[opening, arch_open],
+    )
 
 
-def _side_wall(g: BoxGeometry, side: int) -> tuple[bd.Part, list[bd.Part]]:
-    """A side wall and the port blocks let into it."""
+def _side_wall(g: BoxGeometry, side: int, material: str) -> tuple[list[KilnPart], list[bd.Part]]:
+    """A side wall laid course by course and the port blocks let into it."""
     name = "left" if side < 0 else "right"
     x0, x1 = sorted((side * g.half, side * g.outside_width / 2))
-    wall = box((x0, 0.0, -g.slab), (x1, g.depth, g.height))
+    cutters: list[bd.Part] = []
     blocks: list[bd.Part] = []
     for port in (p for p in g.ports if p.wall == name):
         r = g.block / 2
         block = box((x0, port.y - r, port.z - r), (x1, port.y + r, port.z + r))
-        wall = less(wall, block)
+        cutters.append(block)
         hole = _bore(((x0 + x1) / 2, port.y, port.z), "x", g.port_diameter, 2 * g.wall)
         blocks.append(less(block, hole))
     if side > 0:
         for z in g.wall_spy_heights:
-            spy = _bore(((x0 + x1) / 2, g.wall_spy_y, z), "x", g.wall_spy_diameter, 2 * g.wall)
-            wall = less(wall, spy)
-    return wall, blocks
+            cutters.append(
+                _bore(((x0 + x1) / 2, g.wall_spy_y, z), "x", g.wall_spy_diameter, 2 * g.wall)
+            )
+    bricks = laid.coursed_wall_parts(
+        f"{name} wall",
+        "wall",
+        material,
+        (x0, 0.0, -g.slab),
+        (x1, g.depth, g.height),
+        "y",
+        cutters=cutters,
+    )
+    return bricks, blocks
 
 
-def _back_wall(g: BoxGeometry) -> bd.Part:
-    """The back wall, built up under the arch to close its end."""
+def _back_wall(g: BoxGeometry, material: str) -> list[KilnPart]:
+    """The back wall laid course by course, built up under the arch to close its end."""
     out = g.outside_width / 2
-    wall = box((-out, g.depth, -g.slab), (out, g.back, g.height))
+    lower = laid.coursed_wall_parts(
+        "back wall", "wall", material, (-out, g.depth, -g.slab), (out, g.back, g.height), "x"
+    )
     above = box((-g.half, g.depth, g.height), (g.half, g.back, g.crown))
-    return plus(wall, common(_barrel(g, g.radius, g.depth, g.back), above))
+    gable_mask = common(_barrel(g, g.radius, g.depth, g.back), above)
+    upper = laid.coursed_wall_parts(
+        "back gable",
+        "wall",
+        material,
+        (-g.half, g.depth, g.height),
+        (g.half, g.back, g.crown),
+        "x",
+        mask=gable_mask,
+        stagger=1,
+    )
+    return [*lower, *upper]
 
 
 def _base(g: BoxGeometry) -> bd.Part:
@@ -593,25 +623,45 @@ def _base(g: BoxGeometry) -> bd.Part:
     return plus(base, box((-g.half, g.face, -g.slab), (g.half, 0.0, 0.0)))
 
 
-def _chimney(g: BoxGeometry) -> bd.Part:
-    """The chimney: a course over the collecting channel, then the stack against the back
-    wall, with its own front wall once it is clear of the arch."""
+def _chimney(g: BoxGeometry, material: str) -> list[KilnPart]:
+    """The chimney laid course by course: cover over collecting channel, stack, and upper front."""
     out = g.outside_width / 2
     flue, side = g.chimney_width / 2, g.chimney_width / 2 + g.chimney_wall
-    cover = box((-out, g.back, -g.slab), (out, g.chimney_back, 0.0))
-    stack = box((-side, g.back, 0.0), (side, g.chimney_back, g.chimney_height))
-    front = box((-side, g.back - g.chimney_wall, g.top), (side, g.back, g.chimney_height))
-    chimney = plus(plus(cover, stack), front)
-    chimney = less(
-        chimney,
-        box((-flue, g.back, -g.slab), (flue, g.back + g.chimney_depth, g.chimney_height)),
-    )
+    flue_cutter = box((-flue, g.back, -g.slab), (flue, g.back + g.chimney_depth, g.chimney_height))
     reach = flue + g.chimney_wall / 2
-    slot = box(
+    slot_cutter = box(
         (-reach, g.back, g.damper_height),
         (reach, g.chimney_back, g.damper_height + g.damper_thickness),
     )
-    return less(chimney, slot)
+    return [
+        *laid.coursed_wall_parts(
+            "chimney cover",
+            "chimney",
+            material,
+            (-out, g.back, -g.slab),
+            (out, g.chimney_back, 0.0),
+            "x",
+            cutters=[flue_cutter],
+        ),
+        *laid.coursed_wall_parts(
+            "chimney stack",
+            "chimney",
+            material,
+            (-side, g.back, 0.0),
+            (side, g.chimney_back, g.chimney_height),
+            "x",
+            cutters=[flue_cutter, slot_cutter],
+        ),
+        *laid.coursed_wall_parts(
+            "chimney front",
+            "chimney",
+            material,
+            (-side, g.back - g.chimney_wall, g.top),
+            (side, g.back, g.chimney_height),
+            "x",
+            cutters=[flue_cutter, slot_cutter],
+        ),
+    ]
 
 
 def _damper(g: BoxGeometry) -> bd.Part:
@@ -624,13 +674,21 @@ def _damper(g: BoxGeometry) -> bd.Part:
     )
 
 
-def _door(g: BoxGeometry) -> bd.Part:
+def _door(g: BoxGeometry, material: str) -> list[KilnPart]:
     half = g.half + g.lap
-    door = box((-half, g.front, -g.lap), (half, g.face, g.door_top))
-    for z in g.spy_heights:
-        hole = _bore((0.0, (g.front + g.face) / 2, z), "y", g.spy_diameter, 2 * g.door)
-        door = less(door, hole)
-    return door
+    spies = [
+        _bore((0.0, (g.front + g.face) / 2, z), "y", g.spy_diameter, 2 * g.door)
+        for z in g.spy_heights
+    ]
+    return laid.coursed_wall_parts(
+        "door",
+        "door",
+        material,
+        (-half, g.front, -g.lap),
+        (half, g.face, g.door_top),
+        "x",
+        cutters=spies,
+    )
 
 
 def _salt_cutters(g: BoxGeometry) -> list[bd.Part]:
@@ -653,11 +711,22 @@ def build(kiln: BoxGasKiln) -> BoxSolid:
     arch_brick = kiln.arch.material.text()
     stack = kiln.chimney.material.text()
 
-    arch = _arch(g)
+    cutters = _salt_cutters(g)
+    arch_parts = laid.radial_arch_parts(
+        "arch",
+        "arch",
+        arch_brick,
+        _arch(g),
+        g.arch_centre,
+        g.skew_angle,
+        g.radius + g.arch,
+        0.0,
+        g.back,
+        cutters=cutters,
+    )
     top_fill = _fill(g)
     skews = {"left": _skewback(g, -1), "right": _skewback(g, 1)}
-    for cutter in _salt_cutters(g):
-        arch = less(arch, cutter)
+    for cutter in cutters:
         top_fill = less(top_fill, cutter)
         skews["right"] = less(skews["right"], cutter)
 
@@ -668,23 +737,23 @@ def build(kiln: BoxGasKiln) -> BoxSolid:
         ),
     ]
     for side, name in ((-1, "left"), (1, "right")):
-        wall, blocks = _side_wall(g, side)
-        parts.append(KilnPart(f"{name} wall", "wall", brick, wall))
+        wall_bricks, blocks = _side_wall(g, side, brick)
+        parts += wall_bricks
         parts += [
             KilnPart(
                 f"{name} port block {i + 1}", "port-block", kiln.burners.block_material.text(), b
             )
             for i, b in enumerate(blocks)
         ]
+    parts += _back_wall(g, brick)
     parts += [
-        KilnPart("back wall", "wall", brick, _back_wall(g)),
         KilnPart("left skewback", "skewback", brick, skews["left"]),
         KilnPart("right skewback", "skewback", brick, skews["right"]),
-        KilnPart("arch", "arch", arch_brick, arch),
-        KilnPart("arch fill", "fill", kiln.arch.fill_material.text(), top_fill),
-        KilnPart("door surround", "surround", brick, _surround(g)),
-        KilnPart("door", "door", kiln.door.material.text(), _door(g)),
-        KilnPart("chimney", "chimney", stack, _chimney(g)),
-        KilnPart("damper", "damper", stack, _damper(g)),
     ]
+    parts += arch_parts
+    parts.append(KilnPart("arch fill", "fill", kiln.arch.fill_material.text(), top_fill))
+    parts += _surround(g, brick)
+    parts += _door(g, kiln.door.material.text())
+    parts += _chimney(g, stack)
+    parts.append(KilnPart("damper", "damper", stack, _damper(g)))
     return Solid(g, tuple(parts))

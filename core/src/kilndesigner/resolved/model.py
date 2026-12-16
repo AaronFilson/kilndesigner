@@ -243,6 +243,16 @@ class Elements(Strict):
 
 class Site(Strict):
     ambient: Value
+    elevation: Value | None = None
+
+    def pressure(self) -> float:
+        """Ambient atmospheric pressure (Pa): ISA troposphere, or sea level if unset."""
+        if self.elevation is None:
+            return 101325.0
+        z = self.elevation.metres()
+        if z < 0.0 or z > 11000.0:
+            raise ValueError(f"elevation {z:g} m is outside 0..11000 m troposphere")
+        return 101325.0 * (1.0 - 2.25577e-5 * z) ** 5.25588
 
 
 class Rating(Strict):

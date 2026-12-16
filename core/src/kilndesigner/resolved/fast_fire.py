@@ -78,6 +78,8 @@ import math
 from dataclasses import dataclass
 from typing import Literal
 
+from pydantic import Field
+
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.groundhog import WoodFire
 from kilndesigner.resolved.laid import Brick, Shape, row, without
@@ -197,14 +199,16 @@ class FfFrame(Strict):
 class FfPrinted(Strict):
     """What the figures print of the finished kiln: checked, never used."""
 
-    firebricks: Value
-    firebricks_with_sixth_row: Value
-    chimney_base_bricks: Value
-    capable: Value  # the time to its cone the book says it can fire in
-    fastest: Value  # the fastest firing of the design the book records
-    log_first: Value  # the logged firing's first reading, after lighting
-    log_step: Value  # from each reading to the next
-    log: list[Value]  # the chamber's temperature at each reading, to the cone's fall
+    firebricks: Value | None = None
+    firebricks_with_sixth_row: Value | None = None
+    chimney_base_bricks: Value | None = None
+    setting_space: Value | None = None
+    capable: Value | None = None  # the time to its cone the book says it can fire in
+    fastest: Value | None = None  # the fastest firing of the design the book records
+    log_first: Value | None = None  # the logged firing's first reading, after lighting
+    log_step: Value | None = None  # from each reading to the next
+    log_times: list[Value] = Field(default_factory=list)  # explicit times for irregular logs
+    log: list[Value] = Field(default_factory=list)  # chamber temperature at each reading
 
 
 class FastFireKiln(Resolved):
@@ -226,7 +230,7 @@ class FastFireKiln(Resolved):
     load: Load
     site: Site
     rating: Rating
-    printed: FfPrinted
+    printed: FfPrinted = FfPrinted()
 
 
 def _whole(length: float, unit: float) -> bool:
@@ -343,14 +347,17 @@ class FastFireGeometry:
             )
         if (
             not self.exit_width < self.lintel <= self.inside_width
-            or abs(self.lintel - laid.LONG_STRAIGHT.length) > laid.HAIR
+            or not (
+                abs(self.lintel - laid.LONG_STRAIGHT.length) <= laid.HAIR
+                or abs(self.lintel - laid.LINTEL_18.length) <= laid.HAIR
+            )
             or not _whole(self.exit_height, self.thick)
             or self.wall_courses <= self.exit_courses
             or not (_whole(self.base_width, self.brick) and _whole(self.base_depth, self.brick))
         ):
             raise ValueError(
                 "the exit flue is whole courses high, lower than the wall, and spanned by "
-                "the 13½ in straight; the chimney's base is whole bricks each way"
+                "the 13½ in straight or 18 in lintel; the chimney's base is whole bricks each way"
             )
         if (
             not self.crown + self.wide - laid.HAIR <= self.door_top <= self.top + laid.HAIR
@@ -596,16 +603,21 @@ def floor(g: FastFireGeometry, material: str) -> list[Brick]:
     out = [slab(-h + 2 * w + i * s, e, -h + 2 * w + (i + 1) * s, e + s, True) for i in (0, 1)]
     out += [slab(-h + i * s, e + s, -h + (i + 1) * s, e + 2 * s, True) for i in (0, 1)]
     (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = g.inlet_flues
-    out += [
-        slab(-h, 0.0, h, e),  # along the front
-        slab(-h, g.depth - e, h, g.depth),  # along the back
-        slab(-h, e, ax0, e + s),  # over the front channel's short wall
-        slab(ax0, e, ax1, ay0),  # before the left flue
-        slab(ax0, ay1, ax1, e + s),  # behind it
-        slab(bx1, e + s, h, g.depth - e),  # over the back channel's short wall
-        slab(bx0, e + s, bx1, by0),  # before the right flue
-        slab(bx0, by1, bx1, g.depth - e),  # behind it
-    ]
+    fillers = (
+        (-h, 0.0, h, e),  # along the front
+        (-h, g.depth - e, h, g.depth),  # along the back
+        (-h, e, ax0, e + s),  # over the front channel's short wall
+        (ax0, e, ax1, ay0),  # before the left flue
+        (ax0, ay1, ax1, e + s),  # behind it
+        (bx1, e + s, h, g.depth - e),  # over the back channel's short wall
+        (bx0, e + s, bx1, by0),  # before the right flue
+        (bx0, by1, bx1, g.depth - e),  # behind it
+    )
+    out.extend(
+        slab(x0, y0, x1, y1)
+        for x0, y0, x1, y1 in fillers
+        if x1 - x0 > laid.HAIR and y1 - y0 > laid.HAIR
+    )
     return out
 
 
@@ -640,7 +652,12 @@ def walls(g: FastFireGeometry, material: str) -> list[Brick]:
         if k == g.exit_courses + 1:
             low, high = (-g.lintel / 2, back, z), (g.lintel / 2, d, z + t)
             course = without(course, low, high, "x")
-            course.append(Brick(WALL, k, material, laid.LONG_STRAIGHT, low, high))
+            lintel = (
+                laid.LONG_STRAIGHT
+                if abs(g.lintel - laid.LONG_STRAIGHT.length) <= laid.HAIR
+                else laid.LINTEL_18
+            )
+            course.append(Brick(WALL, k, material, lintel, low, high))
         out += course
     return out
 

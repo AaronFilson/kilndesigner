@@ -20,10 +20,12 @@ from dataclasses import dataclass
 
 import build123d as bd
 
+from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Strict, Value
 from kilndesigner.resolved.solid import (
     MM,
     Curve,
+    KilnPart,
     barrel,
     box,
     common,
@@ -364,6 +366,29 @@ def skewback(g: UpdraftGeometry, side: int) -> bd.Part:
     return profile([(side * x, z) for x, z in points], 0.0, g.back)
 
 
+def arch_ring_parts(
+    g: UpdraftGeometry, hot_material: str, cold_material: str
+) -> tuple[list[KilnPart], list[KilnPart]]:
+    """The arch's hot ring and backup ring laid as radial voussoirs."""
+    hot_solid, cold_solid = arch_rings(g)
+    r_out = g.curve.radius + g.arch_thickness
+    hot = laid.radial_arch_parts(
+        "arch", "arch", hot_material, hot_solid, g.curve.centre, g.skew_angle, r_out, 0.0, g.back
+    )
+    cold = laid.radial_arch_parts(
+        "arch backup",
+        "arch-backup",
+        cold_material,
+        cold_solid,
+        g.curve.centre,
+        g.skew_angle,
+        r_out,
+        0.0,
+        g.back,
+    )
+    return hot, cold
+
+
 def back_wall(g: UpdraftGeometry) -> tuple[bd.Part, bd.Part]:
     """The back wall's two layers between the side walls, built up under the arch."""
     layers: list[bd.Part] = []
@@ -371,6 +396,33 @@ def back_wall(g: UpdraftGeometry) -> tuple[bd.Part, bd.Part]:
         wall = box((-g.half, y0, g.bottom), (g.half, y1, g.height))
         layers.append(plus(wall, under_arch(g.curve, g.half, g.top, y0, y1)))
     return layers[0], layers[1]
+
+
+def back_wall_parts(
+    g: UpdraftGeometry, hot_material: str, cold_material: str
+) -> tuple[list[KilnPart], list[KilnPart]]:
+    """The back wall's two layers laid course by course under the arch."""
+    hot_mask, cold_mask = back_wall(g)
+    z_top = g.height + g.rise
+    hot = laid.coursed_wall_parts(
+        "back wall",
+        "wall",
+        hot_material,
+        (-g.half, g.depth, g.bottom),
+        (g.half, g.depth + g.wall, z_top),
+        "x",
+        mask=hot_mask,
+    )
+    cold = laid.coursed_wall_parts(
+        "back wall backup",
+        "wall-backup",
+        cold_material,
+        (-g.half, g.depth + g.wall, g.bottom),
+        (g.half, g.back, z_top),
+        "x",
+        mask=cold_mask,
+    )
+    return hot, cold
 
 
 def bore_ports(

@@ -1,0 +1,177 @@
+# Olsen's 16 cu ft updraft kiln kit as a resolved model: complete and buildable, following
+# the Olsen 50 patent model's box frame (US Des. 251,248). Sized to the maker's page (4' x 4' x
+# 6½' outside, about 16 cu ft stacking on two 12 x 24 in shelves) and p.174's exit-flue rule
+# (40½ sq in). Where the maker's page leaves dimensions unprinted (burners' count, ports' pitch,
+# stand height, wall thickness, door hardware), Olsen's book rules and Design 2 findings apply.
+schema: 3
+kind: updraft-box
+name: Olsen 16 cu ft updraft
+sources:
+  kits-page: "Olsen Kiln Kits, the maker's page for the kits as sold: the Olsen 16
+    (olsenkilns.com/kilnkits.htm, undated; docs/research/olsen-kilns.md [W1])"
+  olsen-174: "Olsen, The Kiln Book, 4th ed., p.174: the Olsen 16 has 40½ sq in of exit flue to
+    start; up to 36 cu ft of stacking the exit flue is equal to or slightly smaller than the
+    inlet; Fig. 6-69 gives frame angle sizes"
+  table-1-12: "Olsen p.39, Table 1-12: 4½ in of K-26 with 2½ in of K-23 behind it
+    (docs/research/kiln-reference.md); p.176 gives a 7 in wall for an insulating-brick kiln"
+  patent: "US Design Patent Des. 251,248, 'Kiln frame', Frederick L. Olsen, granted 6 March 1979:
+    five figures, no dimensions (docs/research/olsen-kilns.md [W3])"
+  olsen-175: "Olsen p.175: 'For a door 4ft in height by 4ft in length, I recommend 3 hinges at
+    least 9in. in length'"
+  fig-6-74: "Olsen p.176, Fig. 6-74, 'Proper door-lock installation': a steel pipe welded to
+    the corner of the door jamb's frame, 4½ in long, a steel round through it, its elliptical
+    end 1 in from the frame"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  mr750-size: "The MR-750 as a retailer describes it: 8 in long, 2.5 in outside diameter
+    (docs/research/kiln-hardware.md §1.2 [S30]); no maker's sheet was found"
+figures:
+  fig-6-69:
+    title: "Updraft kiln steel bracing layout"
+    page: "Olsen p.174, Fig. 6-69"
+    kind: ortho-elev
+    camera_side: front
+    notes: "Frame angle sizes for updrafts up to 5 x 5 x 6 ft; smaller kilns use same or 3/16 in."
+  patent-figs:
+    title: "US Des. 251,248 Kiln frame"
+    page: "Patent Figs. 1 to 5"
+    kind: schematic
+    camera_side: oblique-front-right
+    notes: "Fixed floor on joists and full-front hinged door frame."
+questions:
+  ports:
+    ask: "How many 2.5 in perimeter ports does the Olsen 16 carry: eight (40.0 sq in, ~equal to
+      the 40½ sq in exit) or nine (45.0 sq in, making exit 90% of inlet like the 24)?"
+    chooses: ["burners.per_side=4 (8 ports, 40.0 sq in)", "9 ports"]
+    taken: "8 ports (4 per side) so side burner rows are symmetric and 40.0 sq in matches 40.5 sq in exit"
+    impact: "burner count, gas input at full fire"
+  orifice:
+    ask: "Does the Olsen 16 use smaller orifices than the 50's MR-750 rating (75,000 BTU/hr) to
+      match the maker's 350,000 BTU requirement?"
+    taken: "modelled with published GACO MR750 rating (600,000 BTU/hr total) so printed.gas_input
+      is checked honestly without reverse-engineering firing_rate"
+    impact: "printed.gas_input check verdict"
+unmodeled:
+  - fact: "Burner manifolds, gas valves, pilots, and damper guide rail"
+    source: kits-page
+    disposition: out-of-scope
+    why: "Box-kiln updraft kernel models manifolds only structurally under ports and leaves gas train out."
+chamber:
+  width:
+    value: 33.5 in
+    choice: "The maker's 4 ft outside less the posts' ¼ in steel and Table 1-12's 7 in walls each
+      side, leaving 4¾ in combustion space beside the 24 in setting (Olsen p.171 minimum 4½ in)."
+  depth:
+    value: 33.5 in
+    choice: "The maker's 4 ft front to back less the posts' steel, 7 in back wall, and 7 in door,
+      leaving 4¾ in at front and back of the 24 in setting."
+  height:
+    value: 48 in
+    choice: "To the arch's springing; 4 ft is what five of the maker's six kits stack and closes the
+      maker's 6½ ft external height with floor, arch, and 11 13/16 in stand."
+  wall: {value: 4.5 in, source: table-1-12}
+  backup: {value: 2.5 in, source: table-1-12}
+  material: {value: ifb-k26, source: table-1-12}
+  backup_material:
+    value: ifb-bnz20
+    choice: "The maker's page lists K-20 backup brick; BNZ's 20-class IFB stands for it
+      (docs/research/ifb-20-class.md)."
+arch:
+  rise:
+    value: 4.1875 in
+    choice: "Olsen's No. 1 arch, 1½ in per foot of span (pp.170, 176), over 33½ in."
+  thickness: {value: 4.5 in, choice: "one ring of the walls' hot-face brick"}
+  backup: {value: 2.5 in, choice: "the walls' backup carried over the arch"}
+  lip: {value: 2.5 in, choice: "Olsen p.53: skewback rests on the wall, matching the 50's patent model"}
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-bnz20, choice: "as the walls"}
+floor:
+  thickness: {value: 4.5 in, choice: "'Most floors 4½-5 in thick' (Fig. 6-67)"}
+  backup: {value: 2.5 in, choice: "as the walls, keeping floor joists below 400 °F (p.239)"}
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-bnz20, choice: "as the walls"}
+door:
+  thickness: {value: 7 in, choice: "as the walls, closing the 4 ft outside front-to-back depth"}
+  side_gap: {value: 0.5 in, choice: "clearance beside the door steel for swing, matching the 50's"}
+  sill_gap: {value: 0.25 in, choice: "clearance under and over the door steel for swing"}
+  material: {value: ifb-k26, choice: "as the walls' hot face"}
+setting:
+  width: {value: 24 in, source: kits-page}
+  depth: {value: 24 in, source: kits-page}
+  height:
+    value: 48 in
+    choice: "24 x 24 x 48 in = 16.0 cu ft, matching the maker's 'about 16 cu ft' and 4 ft stacking
+      height."
+burners:
+  fuel: {value: natural-gas, choice: "natural gas or propane on maker's page; burners rated on it (p.222)"}
+  model:
+    value: GACO MR750
+    choice: "Olsen kits use MR-750 or MR-100 (p.222); MR-750 matches the 2½ in port (p.173)."
+  air_ratio: {value: 1.1, choice: "10% excess air"}
+  per_side:
+    value: 4
+    question: ports
+    choice: "Eight 2.5 in ports (40.0 sq in inlet) placed 4 per side along the side channels to
+      match p.174's 40½ sq in exit flue within ~1%."
+  port_diameter: {value: 2.5 in, choice: "'BURNER PORT 2½-2¾ in' (Fig. 6-67)"}
+  from_end:
+    value: 1.75 in
+    choice: "Olsen p.171 (1 to 6 in from corners, 9 to 12 in apart): 1¾ in sets four ports 10 in
+      apart in the 33½ in chamber."
+  tip_below: {value: 1 in, choice: "Olsen p.173, Fig. 6-67 (¼ to 1 in below port)"}
+  length: {value: 8 in, source: mr750-size}
+  head: {value: 2.5 in, source: mr750-size}
+  manifold: {value: 1.25 in, choice: "1¼ x 1¼ in tube manifold (p.235)"}
+flues:
+  count: {value: 2, choice: "two flues in the arch's key-brick row (Fig. 6-68)"}
+  width: {value: 4.5 in, choice: "one key brick's width"}
+  length: {value: 4.5 in, choice: "two 4½ x 4½ in flues equal p.174's printed 40½ sq in"}
+  damper_thickness: {value: 1 in, choice: "a kiln shelf's thickness"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "dense firebrick stand-in for shelf"}
+frame:
+  corner: {value: L3x3x1/4, choice: "Olsen p.174 table (valid up to 5 x 5 x 6 ft)"}
+  top_tie: {value: L2x2x1/4, choice: "Olsen p.174"}
+  bottom_tie: {value: L2x2x1/4, choice: "Olsen p.174"}
+  floor_perimeter: {value: L4x4x1/4, choice: "Olsen p.174"}
+  skewback_brace: {value: L2x2x1/4, choice: "Olsen p.174"}
+  floor_joist: {value: L2x2x1/4, choice: "Olsen p.174"}
+  door_frame: {value: L3x3x1/4, choice: "Olsen p.174"}
+  door_brace: {value: L2x2x1/4, choice: "narrower brace angle per patent, tie size"}
+  stand:
+    value: 11.8125 in
+    choice: "Closes the maker's 6½ ft (78 in) overall height with 7 in floor, 48 in chamber, 4 3/16 in
+      rise, and 7 in arch, clearing the 8 in burner and 1¼ in manifold."
+hardware:
+  hinges: {value: 3, source: olsen-175}
+  hinge_length: {value: 9 in, source: olsen-175}
+  latches: {value: 2, source: patent}
+  latch_from_end: {value: 0.1, choice: "patent Figs. 3 and 5"}
+  latch_sleeve: {value: 4.5 in, source: fig-6-74}
+  latch_reach: {value: 1 in, source: fig-6-74}
+  pipe: {value: 1 in, choice: "Fig. 6-74"}
+  rod: {value: 0.75 in, choice: "Fig. 6-74"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 330 lb, choice: "160 kg per cubic metre of chamber (kiln-settings.md §2)"}
+  shelves: {value: 264 lb, choice: "Six layers of two 12 x 24 in shelves at 22 lb each (pp.33-35)"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "standard indoor room temperature"}
+rating:
+  cone: {value: "10", source: kits-page}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 °C/hr"}
+printed:
+  exit_flue_area: {value: 40.5 in**2, source: olsen-174}
+  outside_width: {value: 48 in, source: kits-page}
+  outside_depth: {value: 48 in, source: kits-page}
+  outside_height: {value: 78 in, source: kits-page}
+  setting_width: {value: 24 in, source: kits-page}
+  setting_depth: {value: 24 in, source: kits-page}
+  stacking: {value: 16 ft**3, source: kits-page}
+  gas_input: {value: 350000 Btu/hr, source: kits-page}
+  brick_weight: {value: 2400 lb, source: kits-page}
+  steel_weight: {value: 600 lb, source: kits-page}
+  wall_hot_face: {value: 2350 degF, source: table-1-12}
+  wall_cold_face: {value: 227 degF, source: table-1-12}
+  wall_loss: {value: 360.19 Btu/hr/ft**2, source: table-1-12}
+  wall_storage: {value: 8674.6 Btu/ft**2, source: table-1-12}

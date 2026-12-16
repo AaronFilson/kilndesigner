@@ -152,7 +152,7 @@ def _elevation(ax: Axes, solid: CarSolid) -> None:
 def _front(ax: Axes, solid: CarSolid) -> None:
     """Across the chamber's middle, looking to the back."""
     g = solid.geometry
-    fill(ax, cut(solid, across(g.depth / 2)))
+    fill(ax, cut(solid, across(g.depth / 2 + 0.003)))
     half, out = inches(g.half), inches(g.outside_width) / 2
     low, high, top = inches(g.bottom), inches(g.height), inches(g.top)
     crown = inches(g.height + g.rise)
@@ -231,7 +231,7 @@ def _front(ax: Axes, solid: CarSolid) -> None:
 def _side(ax: Axes, solid: CarSolid) -> None:
     """Front to back on the centre line, the door to the left."""
     g = solid.geometry
-    fill(ax, cut(solid, bd.Plane.YZ))
+    fill(ax, cut(solid, bd.Plane.YZ.offset(0.003 * MM)))
     front, face, far, back = inches(g.front), inches(g.face), inches(g.depth), inches(g.back)
     low, high, top = inches(g.bottom), inches(g.height), inches(g.top)
     base = inches(g.ground)
@@ -376,7 +376,7 @@ def _notes(ax: Axes, kiln: UpdraftCarKiln, g: CarGeometry) -> None:
             "this kiln's loads; each burner is drawn as a plain cylinder. Not in the solid: "
             "the door's own frame, hinges and locks, the car's frame, wheels and track and the "
             "gap round its deck, the floor joists, the hood over the kiln and the platform the "
-            "damper slides on. Each wall is drawn whole, not brick by brick.",
+            "damper slides on. Walls, front, door, arch and arch backup are laid course by course.",
             150,
         ),
         fontsize=7,

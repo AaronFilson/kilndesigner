@@ -69,6 +69,7 @@ export type V2ResolvedDetailResponse = Schemas["V2ResolvedDetailResponse"];
 export type V2ResolvedPartMesh = Schemas["V2ResolvedPartMesh"];
 export type V2ResolvedBounds3D = Schemas["V2ResolvedBounds3D"];
 export type V2ResolvedMeshResponse = Schemas["V2ResolvedMeshResponse"];
+export type V2SynthesizeResolvedResponse = Schemas["V2SynthesizeResolvedResponse"];
 
 export function createClient(baseUrl = "") {
   return createFetchClient<paths>({ baseUrl });

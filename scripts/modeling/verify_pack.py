@@ -23,10 +23,32 @@ from PIL import Image
 
 from kilndesigner.resolved.build import kind_of, load
 from kilndesigner.resolved.drawing import geometry_label_clashes, label_clashes, outside_view
-from kilndesigner.resolved.solid import MM, Solid, fresh, overlaps, pieces
+from kilndesigner.resolved.solid import MM, Solid, box, fresh, overlaps, pieces
 
 ROOT = Path(__file__).resolve().parents[2]
 NON_STRUCTURAL = frozenset({"overcoat", "fill", "bank", "hillside"})
+DETACHED_FIXTURES = frozenset({"steel", "hardware", "burner", "manifold", "damper"})
+ENCLOSING_KINDS = frozenset(
+    {
+        "floor",
+        "wall",
+        "wall-brick",
+        "arch",
+        "firebox",
+        "lid",
+        "door",
+        "front",
+        "face-arch",
+        "extension",
+        "port-block",
+        "surround",
+        "cap",
+        "pier",
+        "skewback",
+        "wall-backup",
+        "arch-backup",
+    }
+)
 
 _CAMERA_DIRS: dict[str, tuple[float, float, float]] = {
     "front": (0.0, -1.0, 0.22),
@@ -131,11 +153,108 @@ def _stitch_side_by_side(panels: list[Path], out_png: Path) -> None:
     sheet.save(out_png)
 
 
+def _probe_hits_any(probe: Any, items: list[tuple[Any, Any]]) -> bool:
+    pbb = probe.bounding_box()
+    for p, bb in items:
+        if (
+            bb.max.X <= pbb.min.X + 1e-6
+            or pbb.max.X <= bb.min.X + 1e-6
+            or bb.max.Y <= pbb.min.Y + 1e-6
+            or pbb.max.Y <= bb.min.Y + 1e-6
+            or bb.max.Z <= pbb.min.Z + 1e-6
+            or pbb.max.Z <= bb.min.Z + 1e-6
+        ):
+            continue
+        inter = p.solid & probe
+        if sum(s.volume for s in inter.solids()) > 1.0:
+            return True
+    return False
+
+
+def check_enclosure(built: Solid[Any]) -> list[str]:
+    """Detect missing roofs, stair-stepped dome slits, or open arch gable ends via ray probes."""
+    enclosing = [p for p in built.parts if p.kind in ENCLOSING_KINDS]
+    if not enclosing:
+        return []
+    boxes = [(p, p.solid.bounding_box()) for p in enclosing]
+    by0 = min(bb.min.Y / MM for _, bb in boxes)
+    by1 = max(bb.max.Y / MM for _, bb in boxes)
+    if by1 - by0 <= 0.1:
+        return []
+    leaks: list[str] = []
+    half_ray = 0.01  # 20 mm x 20 mm cross-section
+    for yf in (0.18, 0.34, 0.50, 0.66, 0.82):
+        ys = by0 + yf * (by1 - by0)
+        slice_items = [
+            (p, bb) for p, bb in boxes if (bb.min.Y / MM - 0.05) <= ys <= (bb.max.Y / MM + 0.05)
+        ]
+        if not slice_items:
+            continue
+        lx0 = min(bb.min.X / MM for _, bb in slice_items)
+        lx1 = max(bb.max.X / MM for _, bb in slice_items)
+        lz0 = min(bb.min.Z / MM for _, bb in slice_items)
+        lz1 = max(bb.max.Z / MM for _, bb in slice_items)
+        span_x = lx1 - lx0
+        span_z = lz1 - lz0
+        if span_x <= 0.1 or span_z <= 0.1:
+            continue
+        xm = 0.5 * (lx0 + lx1)
+        z_up0 = lz0 + 0.48 * span_z
+        z_up1 = lz1 + 0.15
+        for xf in (-0.14, 0.14):
+            xs = xm + xf * span_x
+            ray = box((xs - half_ray, ys - half_ray, z_up0), (xs + half_ray, ys + half_ray, z_up1))
+            if not _probe_hits_any(ray, slice_items):
+                leaks.append(f"open top at x={xs:.2f} m, y={ys:.2f} m (above z={z_up0:.2f} m)")
+    for yf in (0.25, 0.50, 0.75):
+        ys = by0 + yf * (by1 - by0)
+        slice_items = [
+            (p, bb) for p, bb in boxes if (bb.min.Y / MM - 0.05) <= ys <= (bb.max.Y / MM + 0.05)
+        ]
+        if not slice_items:
+            continue
+        lx0 = min(bb.min.X / MM for _, bb in slice_items)
+        lx1 = max(bb.max.X / MM for _, bb in slice_items)
+        lz0 = min(bb.min.Z / MM for _, bb in slice_items)
+        lz1 = max(bb.max.Z / MM for _, bb in slice_items)
+        span_x = lx1 - lx0
+        span_z = lz1 - lz0
+        if span_x <= 0.1 or span_z <= 0.1:
+            continue
+        xm = 0.5 * (lx0 + lx1)
+        zs = lz0 + 0.68 * span_z
+        ray_l = box((lx0 - 0.12, ys - half_ray, zs - half_ray), (xm, ys + half_ray, zs + half_ray))
+        if not _probe_hits_any(ray_l, slice_items):
+            leaks.append(f"open left side at y={ys:.2f} m, z={zs:.2f} m")
+        ray_r = box((xm, ys - half_ray, zs - half_ray), (lx1 + 0.12, ys + half_ray, zs + half_ray))
+        if not _probe_hits_any(ray_r, slice_items):
+            leaks.append(f"open right side at y={ys:.2f} m, z={zs:.2f} m")
+    return leaks
+
+
+def _render_6view_proof(built: Solid[Any], out_png: Path) -> None:
+    """Render 6-view contact sheet (front, back, left, right, top, oblique) onto one PNG."""
+    bbox = built.compound.bounding_box()
+    bmin = (float(bbox.min.X) / MM, float(bbox.min.Y) / MM, float(bbox.min.Z) / MM)
+    bmax = (float(bbox.max.X) / MM, float(bbox.max.Y) / MM, float(bbox.max.Z) / MM)
+    views = ("front", "back", "left", "right", "top", "oblique-front-right")
+    fig = Figure(figsize=(15.0, 9.5), dpi=130, facecolor="white")
+    FigureCanvasAgg(fig)
+    for idx, side in enumerate(views, start=1):
+        ax = fig.add_subplot(2, 3, idx)
+        eye, look = camera_vectors(side, bmin, bmax)
+        outside_view(ax, built, eye, look, side.upper())
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.95, bottom=0.02, wspace=0.06, hspace=0.14)
+    fig.savefig(out_png, dpi=130, bbox_inches="tight")
+    fig.clear()
+
+
 def verify_kiln(
     design_path: Path,
     *,
     out_dir: Path | None = None,
     skip_pdf: bool = False,
+    render_proof: bool | None = None,
 ) -> tuple[bool, Path]:
     """Run all automated geometry, sheet, figfit, photo, and contact-sheet checks."""
     out = out_dir or (ROOT / "out" / design_path.stem / "verify")
@@ -145,13 +264,16 @@ def verify_kiln(
     built = kind.solid(kiln)
 
     ov = overlaps(built)
+    leaks = check_enclosure(built)
     full_groups = pieces([p.solid for p in built.parts])
-    masonry_parts = [p for p in built.parts if p.kind not in NON_STRUCTURAL and p.kind != "steel"]
-    masonry_groups = (
-        pieces([p.solid for p in masonry_parts])
-        if any(p.kind in NON_STRUCTURAL for p in built.parts)
-        else full_groups
-    )
+    masonry_parts = [
+        p for p in built.parts if p.kind not in NON_STRUCTURAL and p.kind not in DETACHED_FIXTURES
+    ]
+    masonry_groups = pieces([p.solid for p in masonry_parts]) if masonry_parts else full_groups
+
+    proof_enabled = (not skip_pdf) if render_proof is None else render_proof
+    if proof_enabled:
+        _render_6view_proof(built, out / "proof-6views.png")
 
     sheet = kind.sheet(kiln, built)
     try:
@@ -267,7 +389,14 @@ def verify_kiln(
 
     passed = (
         len(ov) == 0
-        and len(full_groups) == 1
+        and len(leaks) == 0
+        and (
+            len(full_groups) == 1
+            or (
+                any(p.kind in (NON_STRUCTURAL | DETACHED_FIXTURES) for p in built.parts)
+                and len(masonry_groups) == 1
+            )
+        )
         and len(masonry_groups) == 1
         and len(text_clashes) == 0
         and len(geom_clashes) == 0
@@ -280,6 +409,7 @@ def verify_kiln(
         f"- **Verdict:** **{'PASS' if passed else 'FAIL'}**",
         f"- **Parts:** {len(built.parts)} (masonry core: {len(masonry_parts)})",
         f"- **Overlaps:** {len(ov)}",
+        f"- **Enclosure leaks:** {len(leaks)}",
         f"- **Connected components (all parts):** {len(full_groups)}",
         f"- **Connected components (masonry core):** {len(masonry_groups)}",
         f"- **Sheet clashes:** {len(text_clashes)} text-vs-text, "
@@ -290,6 +420,8 @@ def verify_kiln(
     ]
     if ov:
         lines += ["## Overlaps", *(f"- {a} / {b}: {v:.6f} m³" for a, b, v in ov[:20]), ""]
+    if leaks:
+        lines += ["## Enclosure Leaks", *(f"- {lk}" for lk in leaks), ""]
     if text_clashes or geom_clashes:
         lines += [
             "## Sheet clashes",

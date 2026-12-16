@@ -1383,9 +1383,36 @@ async def synthesize_v2(body: schemas.V2SynthesizeRequest) -> schemas.V2Synthesi
     return await anyio.to_thread.run_sync(_run)
 
 
+@router.post("/v2/synthesize/resolved")
+async def post_v2_synthesize_resolved(
+    body: schemas.V2SynthesizeRequest,
+    tolerance_mm: Annotated[float, Query(ge=1.0, le=20.0)] = 4.0,
+) -> schemas.V2SynthesizeResolvedResponse:
+    """Synthesize a ``schema: 3`` OpenCascade brick-by-brick CAD kiln directly from a brief."""
+
+    def _run() -> schemas.V2SynthesizeResolvedResponse:
+        from kilndesigner.resolved.synthesize import synthesize_resolved
+
+        brief = KilnDesignBrief(
+            ware_volume_l=body.ware_volume_l,
+            target_cone=body.target_cone,
+            fuel_kind=body.fuel_kind,
+            draft_kind=body.draft_kind,
+            atmosphere=body.atmosphere,
+            max_outer_width_m=body.max_outer_width_m,
+            target_firing_hours=body.target_firing_hours,
+            roof_preference=body.roof_preference,
+            name=body.name,
+        )
+        synthesized = synthesize_resolved(brief, tolerance_mm=tolerance_mm)
+        return schemas.V2SynthesizeResolvedResponse.model_validate(synthesized.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
 @router.get("/v2/resolved")
 async def list_v2_resolved() -> list[schemas.V2ResolvedSummary]:
-    """List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD models."""
+    """List all ``schema: 3`` OpenCascade brick-by-brick CAD models."""
     items = await anyio.to_thread.run_sync(list_resolved_models, _resolved_dir())
     return [schemas.V2ResolvedSummary.model_validate(it) for it in items]
 

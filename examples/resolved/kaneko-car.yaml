@@ -1,0 +1,132 @@
+# Jun Kaneko's 500 cu ft updraft car kiln (Olsen, The Kiln Book, 4th ed., pp.170-172,
+# Figs 6-60, 6-64). Built on the updraft-car kernel following the Olsen 50 car model: 8 x 9 ft
+# inside chamber, 8 ft springline (scaled arch rise 16 in), 7 ft wide car deck with 6 in
+# side hearths, 32 atmospheric gas burners (10+10+6+6 in the book, modelled 16/side in the
+# side-channel updraft-car kernel), and 6 arch-key exit flues.
+schema: 3
+kind: updraft-car
+name: Jun Kaneko's car kiln
+sources:
+  fig-6-60: "Olsen, The Kiln Book, 4th ed., p.170, Fig. 6-60, photograph of Jun Kaneko's large
+    updraft car kiln with car pulled out on rails and hung door slid aside"
+  fig-6-64: "Olsen p.172, Fig. 6-64, overhead I-beam hung-door trolley detail"
+  p170-172: "Olsen pp.170-172: 500 cu ft car kiln designed by Jun Kaneko, 9 ft deep x 8 ft wide x
+    8 ft tall, cart 7 ft wide, 32 atmospheric burners (10 each side, 6 front, 6 back)"
+  p176-wall: "Olsen p.176: 7 in insulating-brick kiln wall (4½ in stretcher over 2½ in rowlock)"
+  p174-flues: "Olsen p.174: from 50 cu ft of stacking up, exit flue is 20 to 40% larger than inlet;
+    Fig. 6-69 frame angle minimum sizes"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  mr750-size: "GACO venturi burner shell reference size: 8 in long, 2.5 in outside diameter
+    (docs/research/kiln-hardware.md §1.2 [S30])"
+figures:
+  fig-6-60-photo:
+    title: "Jun Kaneko's 500 cu ft car kiln"
+    page: "Olsen p.170, Fig. 6-60"
+    kind: photo-finished
+    camera_side: oblique-front-left
+    notes: "Full-section arched front opening, 7 ft car on rails, overhead hung door slid aside."
+  fig-6-64-trolley:
+    title: "Suspended kiln door trolleys"
+    page: "Olsen p.172, Fig. 6-64"
+    kind: schematic
+    camera_side: front
+questions:
+  volume-vs-dims:
+    ask: "Does p.170's 500 cu ft name the setting volume or the chamber volume (8 x 9 x 8 ft = 576
+      cu ft below springline)?"
+    taken: "8 x 9 ft chamber (96 x 108 x 98 in) with 7 ft car setting 84 x 104 x 96 in = 485.3 cu ft
+      compared against the 500 cu ft rating"
+    impact: "chamber height above car deck and setting volume"
+  door-trolley:
+    ask: "Is the hung door slabbed directly on the updraft-car face or hung on overhead trolleys?"
+    taken: "modelled as the updraft-car sealed outside door slab; overhead I-beam trolleys and
+      end-row burner split (10+10+6+6 vs 16/side) recorded in unmodeled"
+    impact: "steel hardware weight and burner perimeter layout"
+unmodeled:
+  - fact: "Overhead I-beam and two Yale half-ton door trolleys (p.172, Fig. 6-64)"
+    source: fig-6-64
+    disposition: out-of-scope
+    why: "updraft-car models the closed door slab, not the sliding trolley carriage."
+  - fact: "Perimeter split of 32 burners across front/back ends (10+10 sides, 6+6 ends, p.172)"
+    source: p170-172
+    disposition: defer
+    why: "updraft-car places 16 burners per side hearth (32 total, preserving total port area and
+      heat input)."
+chamber:
+  width: {value: 96 in, source: p170-172}
+  depth: {value: 108 in, source: p170-172}
+  height:
+    value: 98 in
+    question: volume-vs-dims
+    choice: "2 in above the 96 in (8 ft) door arch springline so chamber arch springs higher than door
+      arch as updraft-car requires."
+  wall: {value: 4.5 in, source: p176-wall}
+  backup: {value: 2.5 in, source: p176-wall}
+  material: {value: ifb-k26, choice: "2600 degF insulating firebrick per p.170 & Table 1-12"}
+  backup_material: {value: ifb-k23, choice: "2300 degF low-duty insulating backup brick per p.176"}
+opening:
+  width: {value: 84 in, source: p170-172}
+  height: {value: 96 in, source: p170-172}
+  rise: {value: 14 in, choice: "lower than 16 in chamber arch rise, matching Fig. 6-60 opening arch"}
+  ring: {value: 10.5 in, choice: "scaled radial course depth in Fig. 6-60"}
+  skew: {value: 37, choice: "degrees from plumb matching arch springing joint (36.9 deg)"}
+  reveal: {value: 9 in, choice: "one brick length jamb depth"}
+arch:
+  rise: {value: 16 in, choice: "scaled ~2 in/ft arch rise in Fig. 6-60 over 8 ft span"}
+  thickness: {value: 4.5 in, choice: "hot-face brick ring"}
+  backup: {value: 2.5 in, choice: "walls' backup carried over arch"}
+  lip: {value: 2.5 in, choice: "Olsen p.53 skewback seat on wall"}
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-k23, choice: "as the walls"}
+floor:
+  thickness: {value: 4.5 in, choice: "hot-face car deck top"}
+  backup: {value: 4.5 in, choice: "9 in scaled car deck thickness in Fig. 6-60"}
+  material: {value: ifb-k26, choice: "as the walls"}
+  backup_material: {value: ifb-k23, choice: "as the walls"}
+door:
+  thickness: {value: 7 in, choice: "as the walls"}
+  extension: {value: 2.5 in, choice: "wall backup carried out for hung door seal"}
+  below: {value: 2.625 in, choice: "one course below deck top"}
+  material: {value: ifb-k26, choice: "as the walls' hot face"}
+setting:
+  width: {value: 84 in, source: p170-172}
+  depth: {value: 104 in, choice: "2 in front/back clearance inside 108 in chamber depth (Olsen p.171 2..4.5 in rule)"}
+  height: {value: 96 in, source: p170-172}
+burners:
+  fuel: {value: natural-gas, choice: "natural gas or propane (p.170)"}
+  model: {value: GACO MR100, choice: "32 x MR-100 (3,200,000 BTU/hr for ~650 cu ft chamber)"}
+  air_ratio: {value: 1.1, choice: "10% excess air"}
+  per_side: {value: 16, source: p170-172}
+  port_diameter: {value: 2.5 in, choice: "32 ports totalling 157.1 sq in (p.173)"}
+  from_end: {value: 2.5 in, choice: "16 ports spaced evenly along 108 in side hearths"}
+  tip_below: {value: 1 in, choice: "Fig. 6-67"}
+  length: {value: 8 in, source: mr750-size}
+  head: {value: 2.5 in, source: mr750-size}
+  manifold: {value: 1.25 in, choice: "1¼ x 1¼ in tube manifold"}
+flues:
+  count: {value: 6, choice: "six flues along the 9 ft arch key-brick row (Fig. 6-68)"}
+  width: {value: 4.5 in, choice: "one key brick's width"}
+  length: {value: 7.25 in, choice: "195.75 sq in total (+24.6% over 157.1 sq in inlet, per p.174)"}
+  damper_thickness: {value: 1 in, choice: "a kiln shelf's thickness"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "dense firebrick stand-in for shelf"}
+frame:
+  corner: {value: L3x3x1/4, choice: "Olsen p.174 minimum (steel unsized in Fig. 6-60)"}
+  top_tie: {value: L2x2x1/4, choice: "Olsen p.174 minimum"}
+  bottom_tie: {value: L2x2x1/4, choice: "Olsen p.174 minimum"}
+  floor_perimeter: {value: L4x4x1/4, choice: "Olsen p.174 minimum"}
+  skewback_brace: {value: L2x2x1/4, choice: "Olsen p.174 minimum"}
+  stand: {value: 12 in, choice: "car rail clearance + 8 in burner + 1¼ in manifold"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 6400 lb, choice: "160 kg per cubic metre test load (kiln-settings.md §2)"}
+  shelves: {value: 2400 lb, choice: "large car-deck shelf load"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "studio ambient temperature"}
+rating:
+  cone: {value: "10", choice: "high-fire stoneware schedule (p.172 slow soaking rise)"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 °C/hr"}
+printed:
+  setting_width: {value: 84 in, source: p170-172}
+  stacking: {value: 500 ft**3, source: p170-172}

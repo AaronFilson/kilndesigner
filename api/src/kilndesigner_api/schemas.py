@@ -1044,6 +1044,7 @@ class V2ResolvedSummary(BaseModel):
     kind: str
     design2_id: str | None = None
     source_count: int
+    figure_count: int = 0
     value_count: int
 
 
@@ -1054,6 +1055,10 @@ class V2ResolvedValueEntry(BaseModel):
     value: str
     source: str | None = None
     choice: str | None = None
+    status: str | None = None
+    band: list[str] | None = None
+    courses: int | None = None
+    question: str | None = None
 
 
 class V2ResolvedDetailResponse(BaseModel):
@@ -1068,6 +1073,9 @@ class V2ResolvedDetailResponse(BaseModel):
     counts_by_kind: dict[str, int]
     volumes_by_kind_m3: dict[str, float]
     values: list[V2ResolvedValueEntry]
+    figures: dict[str, Any] = Field(default_factory=dict)
+    questions: dict[str, Any] = Field(default_factory=dict)
+    unmodeled: list[dict[str, Any]] = Field(default_factory=list)
     report: dict[str, Any]
     report_markdown: str
     source: str
@@ -1099,6 +1107,25 @@ class V2ResolvedMeshResponse(BaseModel):
     part_count: int
     bounds: V2ResolvedBounds3D
     parts: list[V2ResolvedPartMesh]
+
+
+class V2SynthesizeResolvedResponse(BaseModel):
+    """Synthesized ``schema: 3`` brick-by-brick CAD kiln, 3D mesh, SVG cut-sheet, and report."""
+
+    name: str
+    kind: Literal["box-electric", "catenary", "groundhog", "crossdraft"]
+    yaml_text: str
+    part_count: int
+    total_volume_m3: float
+    counts_by_kind: dict[str, int]
+    volumes_by_kind_m3: dict[str, float]
+    values: list[V2ResolvedValueEntry]
+    report: dict[str, Any]
+    report_markdown: str
+    mesh: V2ResolvedMeshResponse
+    sheet_svg: str
+    precedents: list[V2ReferencePrecedent]
+    design_rationale: list[V2DesignRationaleItem]
 
 
 class SignInInput(BaseModel):

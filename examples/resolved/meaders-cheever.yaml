@@ -1,0 +1,111 @@
+# Cheever Meaders's groundhog kiln in Cleveland (Mossy Creek), Georgia (Olsen, The Kiln Book,
+# 4th ed., pp.112-113, Figs. 4-86 to 4-89). Uses the owner's 9 in x 5 ft Fig. 4-89 chimney
+# decision on the 5 x 12 ft groundhog chamber (4 ft shallow firebox + 8 ft ware floor), six
+# back-wall flue openings (Fig. 4-86), and rubble-brick side walls under the arch.
+schema: 3
+kind: groundhog
+name: Cheever Meaders's groundhog
+sources:
+  fig-4-86: "Olsen, The Kiln Book, 4th ed., p.112, Fig. 4-86, 'Exit flues in Cheever Meaders's kiln'
+    showing six floor-level flue openings and near-semicircular arch"
+  fig-4-89: "Olsen p.112, Fig. 4-89, dimensioned end-view drawing: 5 ft base, 12 ft chamber, 9 in x 5 ft
+    chimney flue, 30 in ware platform"
+  p112-text: "Olsen p.112: shallow firebox (1/3) and ware platform (2/3), stone/earth buttressing"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+figures:
+  fig-4-86-photo:
+    title: "Exit flues in Cheever Meaders's kiln"
+    page: "Olsen p.112, Fig. 4-86"
+    kind: photo-interior
+    camera_side: back
+  fig-4-89-drawing:
+    title: "Cheever Meaders's groundhog end elevation"
+    page: "Olsen p.112, Fig. 4-89"
+    kind: ortho-elev
+    camera_side: back
+questions:
+  arch:
+    ask: "Does Cheever Meaders's arch follow Fig. 4-86's semicircular vault from near the floor or
+      Fig. 4-89's 48 in crown on ~23 in side walls (circular segment with tall step/walls)?"
+    chooses: ["semicircular 30 in crown above ware floor (Fig. 4-86)", "23 in side walls + 25 in rise (Fig. 4-89)"]
+    taken: "30 in crown over the 5 ft base (semicircular vault matching groundhog kernel) while flagging
+      Fig. 4-89's 48 in reading"
+    impact: "chamber height and internal radiant volume"
+unmodeled:
+  - fact: "T-shaped wooden/iron post bracing and unscaled rubble-brick side wall thickness (Fig. 4-89)"
+    source: fig-4-89
+    disposition: out-of-scope
+    why: "groundhog kernel models vault footing and stone buttress banks without timber posts."
+chamber:
+  width: {value: 5 ft, source: fig-4-89}
+  length: {value: 8 ft, choice: "2/3 ware platform of Fig. 4-89's 12 ft chamber length (p.112)"}
+  crown: {value: 30 in, question: arch, choice: "semicircular vault crown over 5 ft span (Fig. 4-86)"}
+  vault: {value: 4.5 in, choice: "one ring of brick matching meaders-groundhog"}
+  over: {value: 2.5 in, choice: "one flat course laid over ring matching meaders-groundhog"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "rated stoneware brick stand-in for rubble brick"}
+firebox:
+  length: {value: 4 ft, choice: "1/3 shallow firebox of 12 ft kiln (p.112)"}
+  step: {value: 15 in, choice: "shallow firebox step below ware floor (Fig. 4-85 range 12-18 in)"}
+  riser: {value: 4.5 in, choice: "half-brick retaining riser wall"}
+  wall: {value: 9 in, choice: "full-brick footing carrying the 7 in vault"}
+ends:
+  thickness: {value: 9 in, choice: "one brick end wall thickness"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "as the vault"}
+door:
+  width: {value: 18 in, choice: "two-brick loading/stoking door matching meaders-groundhog"}
+  height: {value: 30 in, choice: "passes cleanly under 30 in + 15 in front vault headroom"}
+  left: {value: 0 in, choice: "symmetric centered doorway"}
+inlets:
+  count: {value: 6, choice: "six front air inlets matching Meaders family practice"}
+  in_door: {value: 2, choice: "two inlets in door bricking"}
+  width: {value: 4.5 in, choice: "half-brick wide air inlet"}
+  height: {value: 9 in, choice: "9 in tall inlet opening"}
+  spacing: {value: even, choice: "symmetric spacing across front"}
+exits:
+  width: {value: 4.5 in, choice: "half-brick wide floor exit flues (Fig. 4-86)"}
+  height: {value: 7.5 in, choice: "three flat brick courses tall"}
+  places:
+    - {value: -20 in, source: fig-4-86}
+    - {value: -12 in, source: fig-4-86}
+    - {value: -4 in, source: fig-4-86}
+    - {value: 4 in, source: fig-4-86}
+    - {value: 12 in, source: fig-4-86}
+    - {value: 20 in, source: fig-4-86}
+chimney:
+  depth: {value: 9 in, source: fig-4-89}
+  height: {value: 8 ft, choice: "typical groundhog stack height clearing vault (p.112 range 5-10 ft)"}
+  wall: {value: 4.5 in, choice: "half-brick chimney wall"}
+  material: {value: building-brick-common, choice: "common brick chimney"}
+floor:
+  thickness: {value: 2.5 in, choice: "one flat course of firebrick"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "as the vault"}
+  ground_hours: {value: 12 h, choice: "steady wood firing ground soak horizon"}
+bank:
+  height: {value: 12 in, choice: "low stone/earth buttressing against side walls"}
+  width: {value: 18 in, choice: "18 in stone/earth bank matching meaders-groundhog"}
+  material: {value: granite, choice: "stone buttressing (p.112)"}
+setting:
+  width: {value: 44 in, choice: "leaves 8 in side clearances inside 5 ft vault"}
+  depth: {value: 84 in, choice: "fits behind riser along 8 ft ware floor"}
+  under: {value: 4 in, choice: "stacking clearance below vault"}
+  piece: {value: 9 in, choice: "representative stoneware churn/jar diameter"}
+  across: {value: 4, choice: "four columns across ware floor"}
+  along: {value: 7, choice: "seven rows along 8 ft ware floor"}
+fire:
+  moisture: {value: 0.18, choice: "dry Georgia firewood (kiln-fuels.md Athens GA)"}
+  heating_value: {value: 18.5 MJ/kg, choice: "hardwood net heating value"}
+  air_ratio: {value: 1.2, choice: "20% excess air while clear"}
+  reducing_ratio: {value: 0.9, choice: "light body reduction"}
+  reduce_from: {value: 900 degC, choice: "standard stoneware body reduction start"}
+  climb: {value: 100 delta_degC/hour, choice: "12 h stoneware firing pace"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 780 lb, choice: "160 kg/m3 test ware load over 8 ft x 5 ft ware floor"}
+  shelves: {value: 0 lb, choice: "ware stacked on floor without shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "outdoor ambient temperature"}
+rating:
+  cone: {value: "10", choice: "stoneware ash/alkaline glaze rating"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 °C/hr"}

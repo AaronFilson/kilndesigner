@@ -1,0 +1,108 @@
+# Olsen's 36 cu ft dense cross-draught kiln (Olsen, The Kiln Book, 4th ed., p.226): fired to
+# cone 10 in 12 to 15 hours on six small venturi burners rated at 36,000 BTU/hr each (216,000 BTU/hr
+# = 6,000 BTU/ft3/hr), proving Olsen's thesis that insulated/backed kilns need far less peak burner
+# input than Rule 1's 16,000-19,000 BTU/ft3/hr for bare dense brick.
+schema: 3
+kind: crossdraft
+name: Olsen's 36 cu ft dense cross-draught
+sources:
+  p226-kiln: "Olsen, The Kiln Book, 4th ed., p.226: 36 cu ft dense cross-draught fired in 12-15 h on 6 x 36,000 BTU/hr burners"
+  p74-cube: "Olsen p.74, Fig. 3-1: cube chamber proportions (crown = width)"
+  p51-arch: "Olsen p.51: minimum sprung arch rise 1.5 in/ft to 3 in/ft"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+figures:
+  fig-3-1-cube:
+    title: "Olsen cube cross-draft proportions"
+    page: "Olsen p.74, Fig. 3-1"
+    kind: schematic
+    camera_side: oblique-front-right
+questions:
+  wall-backing:
+    ask: "p.226 states a dense-brick 36 cu ft kiln but omits wall thickness and backing; bare 9 in dense cannot reach cone 10 on 6,000 BTU/ft3/hr. What lining backs it?"
+    taken: "4.5 in dense medium-duty hot face backed by 4.5 in K-23 IFB per design2 s6 band analysis"
+    impact: "steady heat loss and ability to reach Cone 10 in 12-15 h"
+unmodeled:
+  - fact: "Bare 9 in dense brick variant (cannot reach Cone 10 on 216,000 BTU/hr per s6 must-fail check)"
+    source: p226-kiln
+    disposition: defer
+    why: "Nominal resolved design uses the K-23 backed 9 in composite wall that fires Cone 10."
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick"}
+  width: {value: 4.5 in, choice: "standard 4.5 in width"}
+  thickness: {value: 2.5 in, choice: "standard 2.5 in course height"}
+chamber:
+  width: {value: 40.5 in, source: p74-cube}
+  depth: {value: 40.5 in, source: p74-cube}
+  height: {value: 32.5 in, choice: "13 courses to springing, leaving 40.5 in crown with 8 in arch rise"}
+  wall: {value: 4.5 in, question: wall-backing, choice: "one dense stretcher wythe hot face"}
+  backup: {value: 4.5 in, question: wall-backing, choice: "4.5 in K-23 insulating backup wythe"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "p.18 intermediate-duty dense firebrick"}
+  backup_material: {value: ifb-k23, choice: "K-23 insulating backup brick"}
+arch:
+  spans: {value: along, choice: "longitudinal Bowen Mountain sprung arch"}
+  rise: {value: 8 in, source: p51-arch}
+  thickness: {value: 4.5 in, choice: "one ring dense arch brick"}
+  rings: {value: 1, choice: "single hot-face ring"}
+  backup: {value: 4.5 in, choice: "K-23 insulating arch backup"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "as walls"}
+  backup_material: {value: ifb-k23, choice: "as wall backup"}
+firebox:
+  depth: {value: 4.5 in, choice: "burner firing alley inside front wall"}
+  pit_depth: {value: 0 in, choice: "level floor"}
+  bagwall_height: {value: 7.5 in, choice: "three-course flame diffuser"}
+  bagwall_thickness: {value: 4.5 in, choice: "half-brick bagwall"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick"}
+floor:
+  thickness: {value: 4.5 in, choice: "dense firebrick hot floor"}
+  backup: {value: 4.5 in, choice: "K-23 sub-floor insulation"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "as walls"}
+  backup_material: {value: ifb-k23, choice: "as wall backup"}
+door:
+  side: {value: right, choice: "side bricked loading door clear of front burner wall"}
+  width: {value: 22.5 in, choice: "2.5 bricks wide door"}
+  height: {value: 30 in, choice: "12 courses tall beneath arch springing"}
+  thickness: {value: 9 in, choice: "matches composite wall thickness"}
+  from_front: {value: 22.5 in, choice: "centered over ware space behind bagwall"}
+  material: {value: ifb-k23, choice: "insulating brick door plugs"}
+ports:
+  burner_count: {value: 6, source: p226-kiln}
+  port_width: {value: 2.5 in, choice: "six 2.5 x 2.5 in burner ports"}
+  port_height: {value: 2.5 in, choice: "square burner ports"}
+  port_z: {value: 2.5 in, choice: "one brick above floor"}
+  in_door: {value: 0, choice: "ports in front firing wall"}
+exits:
+  count: {value: 4, choice: "four floor-level back exit flues"}
+  width: {value: 2.5 in, choice: "2.5 in wide exits"}
+  height: {value: 3.75 in, choice: "37.5 sq in total = 1:1 with 6 x 6.25 sq in inlet ports"}
+chimney:
+  box_depth: {value: 4.5 in, choice: "rear collecting flue"}
+  box_height: {value: 7.5 in, choice: "three courses tall collecting flue"}
+  width: {value: 10 in, choice: "1/4 of 40.5 in chamber width (Principle 6)"}
+  depth: {value: 10 in, choice: "square chimney flue"}
+  height: {value: 10 ft, choice: "draws 216,000 BTU/hr passively"}
+  wall: {value: 4.5 in, choice: "half-brick stack"}
+  material: {value: building-brick-common, choice: "common brick chimney"}
+  damper_thickness: {value: 1 in, choice: "kiln shelf damper"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "dense shelf damper"}
+burners:
+  fuel: {value: natural-gas, choice: "standard natural gas"}
+  rating_each: {value: 36000 Btu/hr, source: p226-kiln}
+  air_ratio: {value: 1.1, choice: "10% excess air"}
+setting:
+  width: {value: 28 in, choice: "shelves centered with side clearance"}
+  depth: {value: 24 in, choice: "behind bagwall"}
+  height: {value: 30 in, choice: "30 in tall setting"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 220 lb, choice: "160 kg/m3 ware mass on 36 cu ft chamber"}
+  shelves: {value: 100 lb, choice: "mullite shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "studio ambient"}
+rating:
+  cone: {value: "10", source: p226-kiln}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 °C/hr"}
+printed:
+  volume: {value: 36 ft**3, source: p226-kiln}
+  gas_input: {value: 216000 Btu/hr, source: p226-kiln}

@@ -164,6 +164,7 @@ def test_the_report_sets_the_kiln_beside_the_books_firings(result: FastFireRepor
     kept = checks["Keeps to the logged firing"]
     assert kept.printed == "17 readings, 190 °C at 5 min to 1285 °C at 4 h 5 min"
     assert kept.model.startswith("every reading after the first within 0 °C, on 27% to 64%")
+    assert result.logged is not None
     assert result.logged.followed
     assert len(result.readings) == 17
     first, last = result.readings[0], result.readings[-1]
@@ -404,3 +405,46 @@ def test_building_the_kiln_writes_its_files(tmp_path: Path) -> None:
     ]
     assert all(p.stat().st_size > 1000 for p in written)
     assert (tmp_path / "out" / "kiln.step").stat().st_size > 100_000
+
+
+@pytest.mark.slow
+@pytest.mark.geometry
+def test_anderson_report_and_empty_printed_branch(solid: FastFireSolid) -> None:
+    from pathlib import Path
+
+    from kilndesigner.resolved.fast_fire_report import firing_checks
+    from kilndesigner.resolved.model import Value, read
+
+    design = Path(__file__).parents[3] / "examples" / "resolved" / "fast-fire-anderson.yaml"
+    anderson = fast_fire.FastFireKiln.model_validate(read(design))
+    anderson_solid = fast_fire.build(anderson)
+    res = report(anderson, anderson_solid)
+    checks = {c.name: c for c in res.checks}
+    assert checks["The setting's space"].verdict == "agrees"
+    assert "The log's damper" not in checks
+    assert res.logged is not None
+    assert res.logged.reached
+    assert len(res.readings) == 7
+    assert "without damper positions" in res.markdown()
+    assert res.to_dict()["firing_logged"] is not None
+
+    with_fastest = anderson.model_copy(
+        update={
+            "printed": anderson.printed.model_copy(
+                update={"fastest": Value(value="2 h", choice="test")}
+            )
+        }
+    )
+    elev_checks = firing_checks(with_fastest, res.firing, res.paced, res.logged, res.readings)
+    fastest_check = next(c for c in elev_checks if c.name == "Fastest firing of the design")
+    assert "at 8600 ft" in fastest_check.model
+
+    bare = fast_fire.FastFireKiln.model_validate(read(DESIGN)).model_copy(
+        update={"printed": fast_fire.FfPrinted()}
+    )
+    bare_res = report(bare, solid, limit_hours=0.1)
+    assert bare_res.logged is None
+    assert bare_res.readings == ()
+    assert [c.name for c in bare_res.checks] == ["The setting's space"]
+    assert "## The book's logged firing" not in bare_res.markdown()
+    assert bare_res.to_dict()["firing_logged"] is None

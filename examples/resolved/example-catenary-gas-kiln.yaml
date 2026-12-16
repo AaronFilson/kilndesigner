@@ -1,0 +1,99 @@
+# Cone 10 catenary gas kiln on propane: brick-by-brick Design 3 resolved specification
+# matching examples/design2/example-catenary-gas-kiln.yaml.
+schema: 3
+kind: catenary
+name: Catenary gas kiln, cone 10
+sources:
+  user-example: "examples/design2/example-catenary-gas-kiln.yaml (ADR 0018 starting geometry & linings)"
+  flue-rule: "Olsen p.151, p.236: 1:1 inlet port to exit flue area ratio"
+  cibse: "CIBSE Guide Table C3.7 normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+figures:
+  catenary-prop:
+    title: "Catenary cross-section and front door burner arrangement"
+    page: "examples/design2/example-catenary-gas-kiln.yaml"
+    kind: schematic
+    camera_side: oblique-front-right
+questions:
+  door-size:
+    ask: "Starting design names a bricked front door with burners 9 in each side of centre line; what door opening fits cleanly under the 40 in x 48 in catenary?"
+    taken: "22.5 in wide x 30 in high (12 brick courses) bricked door, leaving clear margin inside catenary arch"
+    impact: "front door brick count and clearance to catenary vault"
+  burner-sizing:
+    ask: "Starting example specifies two venturi burners on propane without a fixed BTU rating; what input fires Cone 10?"
+    taken: "2 x 120,000 BTU/hr propane venturi burners (240,000 BTU/hr total, ~9,700 BTU/cu ft/hr per Olsen Rule 1)"
+    impact: "peak heat input, Cone 10 climb time, and flue draft balance"
+unmodeled:
+  - fact: "Propane cylinder bank cold-day vaporization count"
+    source: user-example
+    disposition: defer
+    why: "Cylinder count depends on ambient vaporization sizing outside solid geometry."
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick module"}
+  width: {value: 4.5 in, choice: "standard 4.5 in width"}
+  thickness: {value: 2.5 in, choice: "standard 2.5 in course height"}
+chamber:
+  width: {value: 40 in, source: user-example}
+  depth: {value: 36 in, source: user-example}
+  height: {value: 48 in, source: user-example}
+arch:
+  thickness: {value: 4.5 in, source: user-example}
+  rings: {value: 1, choice: "single 4.5 in IFB catenary arch ring"}
+  backup: {value: 2 in, source: user-example}
+  material: {value: ifb-jm26, source: user-example}
+  backup_material: {value: kaowool-blanket-8pcf, source: user-example}
+end_walls:
+  thickness: {value: 4.5 in, source: user-example}
+  backup: {value: 4.5 in, source: user-example}
+  material: {value: ifb-jm26, source: user-example}
+  backup_material: {value: ifb-k23, source: user-example}
+floor:
+  thickness: {value: 2.5 in, source: user-example}
+  backup: {value: 4.5 in, source: user-example}
+  material: {value: hard-firebrick-kx99, source: user-example}
+  backup_material: {value: ifb-k23, source: user-example}
+door:
+  width: {value: 22.5 in, question: door-size, choice: "2.5 bricks wide centered on front wall"}
+  height: {value: 30 in, question: door-size, choice: "12 courses fitting cleanly below upper catenary arch"}
+  thickness: {value: 9 in, choice: "matches composite 9 in end wall"}
+  material: {value: ifb-jm26, choice: "2600 F IFB door plugs"}
+ports:
+  burner_count: {value: 2, source: user-example}
+  port_width: {value: 3 in, choice: "two 3 x 3 in burner ports"}
+  port_height: {value: 3 in, choice: "square burner ports centered 6 in off floor"}
+  port_z: {value: 4.5 in, source: user-example}
+  in_door: {value: 1, source: user-example}
+  port_spacing: {value: 18 in, source: user-example}
+exits:
+  count: {value: 2, choice: "two back-wall floor exits"}
+  width: {value: 3 in, source: flue-rule}
+  height: {value: 3 in, source: flue-rule}
+chimney:
+  box_depth: {value: 4.5 in, choice: "rear collecting channel behind back wall"}
+  box_height: {value: 6 in, choice: "clears 3 in exit flues"}
+  width: {value: 9 in, choice: "square stack sized for 18 sq in exit flues"}
+  depth: {value: 9 in, choice: "square chimney flue"}
+  height: {value: 10 ft, choice: "passive natural draft for 240,000 BTU/hr propane"}
+  wall: {value: 4.5 in, choice: "half-brick chimney wall"}
+  material: {value: building-brick-common, choice: "common brick stack"}
+  damper_thickness: {value: 1 in, choice: "cordierite/fireclay slide damper"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "dense shelf damper"}
+burners:
+  fuel: {value: propane, source: user-example}
+  rating_each: {value: 120000 Btu/hr, question: burner-sizing, choice: "Olsen Rule 1 IFB sizing"}
+  air_ratio: {value: 1.1, choice: "10% excess air"}
+setting:
+  width: {value: 18 in, choice: "centered ware stack inside catenary width"}
+  depth: {value: 24 in, choice: "clear of door flames and rear exit flues"}
+  height: {value: 30 in, choice: "top shelf clears upper catenary wall"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 180 lb, choice: "stoneware load at Cone 10"}
+  shelves: {value: 80 lb, choice: "kiln furniture"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, source: user-example}
+  elevation: {value: 0 ft, choice: "sea-level baseline"}
+rating:
+  cone: {value: "10", source: user-example}
+  temperature: {value: 2345 degF, choice: "Orton Cone 10 final temperature"}

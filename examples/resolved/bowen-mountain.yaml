@@ -1,0 +1,126 @@
+# Olsen's Bowen Mountain salt-glaze cross-draft kiln at Col Levy's studio (Olsen, The Kiln Book,
+# 4th ed., pp.126-128, Figs. 4-152 to 4-155). Gas firebox option (Detail 1): 3 x 5 ft inside, 9 in
+# dense firebrick walls, 12 in front firebox pit, bagwall, 9 in two-ring longitudinal arch
+# (18 in springing, 36 in crown), 4 inlet flues with 8 x MR750 burners, 24 in right-side door,
+# 4 x (4.5 x 9 in) exit flues, 9 in collection box, and 13.5 in square chimney.
+schema: 3
+kind: crossdraft
+name: Olsen's Bowen Mountain salt kiln
+sources:
+  fig-4-153: "Olsen, The Kiln Book, 4th ed., p.127, Fig. 4-153, Bowen Mountain kiln section & plan"
+  fig-4-154: "Olsen p.128, Fig. 4-154, construction photo (three flat floor courses, corner steel)"
+  p126-128: "Olsen pp.126-128: hard-brick salt-glaze kiln, cone 9-10 salting, 4 salt stoke holes"
+  p222-mr750: "Olsen p.222: GACO MR-750 rated 75,000 BTU/hr at 8 in w.c. on natural gas"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+figures:
+  fig-4-153-plan:
+    title: "Bowen Mountain kiln sections and plan"
+    page: "Olsen p.127, Fig. 4-153"
+    kind: ortho-section
+    camera_side: oblique-front-right
+  fig-4-154-photo:
+    title: "Bowen Mountain salt-glaze kiln under construction"
+    page: "Olsen p.128, Fig. 4-154"
+    kind: photo-in-progress
+    camera_side: oblique-front-left
+questions:
+  arch-rings:
+    ask: "Are the two 4.5 in rings of the 9 in longitudinal arch bonded together or independent?"
+    taken: "modeled as two concentric 4.5 in brick rings of medium-duty firebrick"
+    impact: "arch voussoir course geometry"
+  fuel-option:
+    ask: "Fig. 4-153 draws gas, oil-drip, and wood fireboxes; which fires the reference model?"
+    taken: "Detail 1 gas firebox (8 x GACO MR750 through four 4.5 x 9 in inlet flues)"
+    impact: "heat input and inlet port area"
+unmodeled:
+  - fact: "13.5 in to 9 in chimney taper near the top (Fig. 4-153)"
+    source: fig-4-153
+    disposition: defer
+    why: "Resolved chimney models a uniform 13.5 x 13.5 in brick flue shaft."
+  - fact: "Four 2.5 in salt stoke holes and concrete block foundation slab (p.128, Fig. 4-154)"
+    source: p126-128
+    disposition: out-of-scope
+    why: "Thermal balance models the masonry shell above the pit floor."
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick series"}
+  width: {value: 4.5 in, choice: "standard 4.5 in straight width"}
+  thickness: {value: 2.5 in, choice: "standard 2.5 in course height"}
+chamber:
+  width: {value: 36 in, source: fig-4-153}
+  depth: {value: 60 in, source: fig-4-153}
+  height: {value: 18 in, source: fig-4-153}
+  wall: {value: 9 in, source: fig-4-153}
+  backup: {value: 0 in, choice: "single 9 in dense firebrick wall as drawn"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "medium-duty salt-duty fireclay brick (p.126)"}
+arch:
+  spans: {value: along, source: fig-4-153}
+  rise: {value: 18 in, source: fig-4-153}
+  thickness: {value: 9 in, question: arch-rings, source: fig-4-154}
+  rings: {value: 2, question: arch-rings, choice: "two 4.5 in rings visible in Fig. 4-154"}
+  backup: {value: 0 in, choice: "uninsulated dense arch"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "as walls"}
+firebox:
+  depth: {value: 6 in, source: fig-4-153}
+  pit_depth: {value: 12 in, source: fig-4-153}
+  bagwall_height: {value: 10 in, source: fig-4-153}
+  bagwall_thickness: {value: 4.5 in, choice: "half-brick bagwall behind pit"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick"}
+floor:
+  thickness: {value: 7.5 in, source: fig-4-154}
+  backup: {value: 0 in, choice: "three flat courses (Fig. 4-154)"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense medium-duty floor"}
+door:
+  side: {value: right, source: fig-4-153}
+  width: {value: 24 in, source: fig-4-153}
+  height: {value: 27.5 in, choice: "eleven brick courses fitting cleanly beneath longitudinal vault"}
+  thickness: {value: 9 in, choice: "bricked flush with 9 in side wall"}
+  from_front: {value: 30 in, source: fig-4-153}
+  material: {value: firebrick-medium-duty-smithfield, choice: "as walls"}
+ports:
+  burner_count: {value: 8, question: fuel-option, source: fig-4-153}
+  port_width: {value: 4.5 in, source: fig-4-153}
+  port_height: {value: 9 in, source: fig-4-153}
+  port_z: {value: -12 in, source: fig-4-153}
+  in_door: {value: 0, source: fig-4-153}
+  salt_count: {value: 4, source: p126-128}
+  salt_diameter: {value: 2.5 in, source: p126-128}
+exits:
+  count: {value: 4, source: fig-4-153}
+  width: {value: 4.5 in, source: fig-4-153}
+  height: {value: 9 in, source: fig-4-153}
+chimney:
+  box_depth: {value: 9 in, source: fig-4-153}
+  box_height: {value: 12.5 in, choice: "clears 9 in exit flues beneath cap"}
+  width: {value: 13.5 in, source: fig-4-153}
+  depth: {value: 13.5 in, source: fig-4-153}
+  height: {value: 11 ft, source: fig-4-153}
+  wall: {value: 7 in, choice: "scaled chimney wall thickness in Fig. 4-153"}
+  material: {value: building-brick-common, choice: "masonry stack"}
+  damper_thickness: {value: 1 in, choice: "shelf damper in Fig. 4-153 slot"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "dense refractory damper blade"}
+frame:
+  corner: {value: L3x3x1/4, choice: "corner steel bracing seen in Fig. 4-154"}
+  tie: {value: L2x2x1/4, choice: "overhead tie bars across corner posts"}
+burners:
+  fuel: {value: natural-gas, question: fuel-option, choice: "MR750 natural-gas rating basis"}
+  model: {value: GACO MR750, source: fig-4-153}
+  air_ratio: {value: 1.1, choice: "10% excess air clean fire"}
+setting:
+  width: {value: 26 in, choice: "leaves 5 in side clearance"}
+  depth: {value: 42 in, choice: "sits behind bagwall with back exit clearance"}
+  height: {value: 24 in, choice: "stacked beneath longitudinal vault"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 280 lb, choice: "160 kg/m3 test ware load"}
+  shelves: {value: 140 lb, choice: "mullite shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "VDI fireclay specific heat stand-in"}
+site:
+  ambient: {value: 70 degF, choice: "studio ambient"}
+rating:
+  cone: {value: "10", source: p126-128}
+  temperature: {value: 2345 degF, choice: "Orton cone 10 at 60 °C/hr"}
+printed:
+  exit_area: {value: 162 in**2, source: fig-4-153}
+  chimney_section: {value: 182.25 in**2, source: fig-4-153}
+  gas_input: {value: 600000 Btu/hr, source: p222-mr750}

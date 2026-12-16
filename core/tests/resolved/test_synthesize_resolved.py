@@ -1,0 +1,249 @@
+"""Tests for direct v2-brief-to-schema-3 brick-by-brick kiln CAD synthesis."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from kilndesigner.resolved import build, laid
+from kilndesigner.resolved.solid import box, cylinder_at, less
+from kilndesigner.resolved.surface import resolved_preview_from_yaml
+from kilndesigner.resolved.synthesize import synthesize_resolved
+from kilndesigner.v2.synthesize import KilnDesignBrief
+
+
+@pytest.mark.parametrize(
+    ("brief", "expected_kind"),
+    [
+        (
+            KilnDesignBrief(
+                ware_volume_l=180.0,
+                target_cone="6",
+                fuel_kind="electric",
+                draft_kind="none",
+                atmosphere="oxidation",
+                name="Studio Electric 180L",
+            ),
+            "box-electric",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=650.0,
+                target_cone="10",
+                fuel_kind="electric",
+                draft_kind="none",
+                atmosphere="oxidation",
+                max_outer_width_m=1.4,
+                target_firing_hours=7.0,
+                name="Large 3-Phase Electric",
+            ),
+            "box-electric",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=320.0,
+                target_cone="10",
+                fuel_kind="propane",
+                draft_kind="catenary",
+                atmosphere="reduction",
+                name="Catenary Propane 320L",
+            ),
+            "catenary",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=900.0,
+                target_cone="06",
+                fuel_kind="natural_gas",
+                draft_kind="downdraft",
+                roof_preference="catenary",
+                atmosphere="oxidation",
+                max_outer_width_m=1.7,
+                target_firing_hours=9.5,
+                name="Large Catenary NG",
+            ),
+            "catenary",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=200.0,
+                target_cone="10",
+                fuel_kind="wood",
+                draft_kind="crossdraft",
+                atmosphere="reduction",
+                max_outer_width_m=1.55,
+                name="Small Wood Groundhog",
+            ),
+            "groundhog",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=1100.0,
+                target_cone="10",
+                fuel_kind="wood",
+                draft_kind="crossdraft",
+                atmosphere="oxidation",
+                name="Large Wood Groundhog",
+            ),
+            "groundhog",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=350.0,
+                target_cone="10",
+                fuel_kind="propane",
+                draft_kind="crossdraft",
+                atmosphere="reduction",
+                name="Crossdraft Studio",
+            ),
+            "crossdraft",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=480.0,
+                target_cone="04",
+                fuel_kind="natural_gas",
+                draft_kind="downdraft",
+                atmosphere="salt_soda",
+                max_outer_width_m=1.6,
+                target_firing_hours=10.0,
+                name="Salt Crossdraft",
+            ),
+            "crossdraft",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=300.0,
+                target_cone="unknown",
+                fuel_kind="oil",
+                draft_kind="crossdraft",
+                atmosphere="oxidation",
+                name="Oil Crossdraft",
+            ),
+            "crossdraft",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=300.0,
+                target_cone="8",
+                fuel_kind="hybrid_electric_gas",
+                draft_kind="downdraft",
+                atmosphere="oxidation",
+                name="Hybrid Gas+Electric",
+            ),
+            "crossdraft",
+        ),
+    ],
+)
+def test_synthesize_resolved_builds_valid_brick_cad(
+    brief: KilnDesignBrief, expected_kind: str
+) -> None:
+    res = synthesize_resolved(brief, tolerance_mm=8.0)
+    assert res.kind == expected_kind
+    assert f"kind: {expected_kind}" in res.yaml_text
+    assert res.detail["part_count"] > 40
+    assert res.detail["total_volume_m3"] > 0.0
+    assert res.mesh["parts"]
+    assert "<svg" in res.sheet_svg
+    assert len(res.precedents) == 3
+    assert res.design_rationale
+    payload = res.to_dict()
+    json.dumps(payload, allow_nan=False)
+
+
+def test_resolved_preview_from_yaml_round_trip() -> None:
+    brief = KilnDesignBrief(
+        ware_volume_l=120.0,
+        target_cone="6",
+        fuel_kind="electric",
+        draft_kind="none",
+        atmosphere="oxidation",
+        name="RT Check",
+    )
+    res = synthesize_resolved(brief, tolerance_mm=10.0)
+    preview = resolved_preview_from_yaml(res.yaml_text, model_id="rt-check", tolerance_mm=10.0)
+    assert preview["detail"]["id"] == "rt-check"
+    assert preview["detail"]["part_count"] == res.detail["part_count"]
+
+
+def test_synthesize_resolved_large_electric_900l() -> None:
+    brief = KilnDesignBrief(
+        ware_volume_l=900.0,
+        target_cone="6",
+        fuel_kind="electric",
+        draft_kind="none",
+        atmosphere="oxidation",
+        name="Large Electric 900L",
+    )
+    res = synthesize_resolved(brief, tolerance_mm=10.0)
+    assert res.kind == "box-electric"
+    assert res.detail["part_count"] > 100
+    assert res.detail["total_volume_m3"] > 0.0
+
+
+def test_build_loads_and_laid_helpers_edge_cases() -> None:
+    with pytest.raises(ValueError, match="no kind of kiln"):
+        build.loads("schema: 3\nkind: nonexistent-kind\n", label="bad.yaml")
+
+    # Exercise mask miss, cutter miss/hit, and split-brick pieces in coursed_wall_parts
+    miss_mask = box((10.0, 10.0, 10.0), (11.0, 11.0, 11.0))
+    assert (
+        laid.coursed_wall_parts(
+            "empty", "wall", "ifb-k23", (0.0, 0.0, 0.0), (0.4, 0.1, 0.2), "x", mask=miss_mask
+        )
+        == []
+    )
+    split_cutter = box((0.08, -0.1, 0.0), (0.14, 0.2, 0.2))
+    miss_cutter = box((5.0, 5.0, 5.0), (5.5, 5.5, 5.5))
+    bricks = laid.coursed_wall_parts(
+        "split",
+        "wall",
+        "ifb-k23",
+        (0.0, 0.0, 0.0),
+        (0.2286, 0.1143, 0.0635),
+        "x",
+        cutters=[split_cutter, miss_cutter],
+    )
+    assert len(bricks) == 2
+    assert any("." in p.name for p in bricks)
+
+    # Full-volume cutter followed by another triggers early break in _cut_pieces
+    full_cutter = box((-1.0, -1.0, -1.0), (1.0, 1.0, 1.0))
+    assert (
+        laid.coursed_wall_parts(
+            "gone",
+            "wall",
+            "ifb-k23",
+            (0.0, 0.0, 0.0),
+            (0.2286, 0.1143, 0.0635),
+            "x",
+            cutters=[full_cutter, miss_cutter],
+        )
+        == []
+    )
+
+    # Semicircular arch ring with even max_voussoirs and a cutter splitting the central keystone
+    import math
+
+    outer = cylinder_at((0.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.30, 0.20)
+    inner = cylinder_at((0.0, -0.01, 0.0), (0.0, 1.0, 0.0), 0.20, 0.22)
+    lower = box((-0.4, -0.01, -0.4), (0.4, 0.21, 0.0))
+    ring = less(less(outer, inner), lower)
+    splitter = box((-0.2, 0.08, 0.18), (0.2, 0.12, 0.32))
+    arch_parts = laid.radial_arch_parts(
+        "arch",
+        "arch",
+        "ifb-k23",
+        ring,
+        centre_z=0.0,
+        sweep_angle=math.pi / 2,
+        outer_radius=0.30,
+        y0=0.0,
+        y1=0.20,
+        max_voussoirs=8,
+        max_y_rings=1,
+        cutters=[splitter],
+    )
+    assert len(arch_parts) >= 8
+    assert any("." in p.name for p in arch_parts)

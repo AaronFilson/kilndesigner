@@ -57,6 +57,7 @@ from typing import Any, Literal
 
 import build123d as bd
 
+from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, fresh, plus
 from kilndesigner.resolved.steel import Angle, Diagonal, Member, Steel, angle
@@ -72,8 +73,8 @@ from kilndesigner.resolved.updraft import (
     UpdraftGeometry,
     UpdraftSetting,
     UpdraftShell,
-    arch_rings,
-    back_wall,
+    arch_ring_parts,
+    back_wall_parts,
     bore_ports,
     burner_parts,
     damper_slab,
@@ -417,21 +418,44 @@ forward beside the door), skewback, arch, arch-backup, door, damper, steel, hard
 manifold."""
 
 
-def _side_wall(g: BoxGeometry, side: int) -> tuple[bd.Part, bd.Part, bd.Part]:
-    """A side wall's hot face and its backup, each with its foot carried forward under the
-    door's edge, and the backup's return beside the door."""
+def _side_wall(
+    g: BoxGeometry, side: int, hot_mat: str, cold_mat: str
+) -> tuple[list[KilnPart], list[KilnPart], list[KilnPart]]:
+    """A side wall's hot face, backup, and forward return laid course by course."""
+    name = "left" if side < 0 else "right"
     inner, mid, outer = g.half, g.half + g.wall, g.outside_width / 2
     x0, x1 = sorted((side * inner, side * mid))
     x2, x3 = sorted((side * mid, side * outer))
-    hot = plus(
-        box((x0, 0.0, g.bottom), (x1, g.back, g.height)),
-        box((x0, g.front, g.bottom), (x1, 0.0, 0.0)),
+    hot = [
+        *laid.coursed_wall_parts(
+            f"{name} wall", "wall", hot_mat, (x0, 0.0, g.bottom), (x1, g.back, g.height), "y"
+        ),
+        *laid.coursed_wall_parts(
+            f"{name} wall foot", "wall", hot_mat, (x0, g.front, g.bottom), (x1, 0.0, 0.0), "y"
+        ),
+    ]
+    cold = [
+        *laid.coursed_wall_parts(
+            f"{name} wall backup",
+            "wall-backup",
+            cold_mat,
+            (x2, 0.0, g.bottom),
+            (x3, g.back, g.height),
+            "y",
+        ),
+        *laid.coursed_wall_parts(
+            f"{name} wall backup foot",
+            "wall-backup",
+            cold_mat,
+            (x2, g.front, g.bottom),
+            (x3, 0.0, 0.0),
+            "y",
+        ),
+    ]
+    ret = laid.coursed_wall_parts(
+        f"{name} return", "extension", cold_mat, (x2, g.front, 0.0), (x3, 0.0, g.height), "y"
     )
-    cold = plus(
-        box((x2, 0.0, g.bottom), (x3, g.back, g.height)),
-        box((x2, g.front, g.bottom), (x3, 0.0, 0.0)),
-    )
-    return hot, cold, box((x2, g.front, 0.0), (x3, 0.0, g.height))
+    return hot, cold, ret
 
 
 def _floor(g: BoxGeometry) -> tuple[bd.Part, bd.Part]:
@@ -444,9 +468,16 @@ def _floor(g: BoxGeometry) -> tuple[bd.Part, bd.Part]:
     return hot, cold
 
 
-def _door(g: BoxGeometry) -> bd.Part:
-    """The door's brick: the whole front, inside its frame's steel."""
-    return box((-g.door_edge, g.front, g.door_bottom), (g.door_edge, 0.0, g.door_top))
+def _door(g: BoxGeometry, material: str) -> list[KilnPart]:
+    """The door's brick laid course by course inside its frame's steel."""
+    return laid.coursed_wall_parts(
+        "door",
+        "door",
+        material,
+        (-g.door_edge, g.front, g.door_bottom),
+        (g.door_edge, 0.0, g.door_top),
+        "x",
+    )
 
 
 def frame_members(g: BoxGeometry) -> tuple[Member, ...]:
@@ -627,27 +658,27 @@ def build(kiln: UpdraftBoxKiln) -> BoxSolid:
     g = BoxGeometry.of(kiln)
     hot, cold = kiln.chamber.material.text(), kiln.chamber.backup_material.text()
     floor, floor_backup = _floor(g)
-    parts = [
+    parts: list[KilnPart] = [
         KilnPart("floor", "floor", kiln.floor.material.text(), floor),
         KilnPart("floor backup", "floor-backup", kiln.floor.backup_material.text(), floor_backup),
     ]
-    for side, name in ((-1, "left"), (1, "right")):
-        face, backing, forward = _side_wall(g, side)
-        parts += [
-            KilnPart(f"{name} wall", "wall", hot, face),
-            KilnPart(f"{name} wall backup", "wall-backup", cold, backing),
-            KilnPart(f"{name} return", "extension", cold, forward),
-        ]
-    back, back_backing = back_wall(g)
-    ring, ring_backing = arch_rings(g)
+    for side in (-1, 1):
+        face, backing, forward = _side_wall(g, side, hot, cold)
+        parts += face
+        parts += backing
+        parts += forward
+    back, back_backing = back_wall_parts(g, hot, cold)
+    ring, ring_backing = arch_ring_parts(
+        g, kiln.arch.material.text(), kiln.arch.backup_material.text()
+    )
     parts += [
-        KilnPart("back wall", "wall", hot, back),
-        KilnPart("back wall backup", "wall-backup", cold, back_backing),
+        *back,
+        *back_backing,
         KilnPart("left skewback", "skewback", hot, skewback(g, -1)),
         KilnPart("right skewback", "skewback", hot, skewback(g, 1)),
-        KilnPart("arch", "arch", kiln.arch.material.text(), ring),
-        KilnPart("arch backup", "arch-backup", kiln.arch.backup_material.text(), ring_backing),
-        KilnPart("door", "door", kiln.door.material.text(), _door(g)),
+        *ring,
+        *ring_backing,
+        *_door(g, kiln.door.material.text()),
         KilnPart("damper", "damper", kiln.flues.damper_material.text(), damper_slab(g)),
     ]
     parts += [KilnPart(m.name, "steel", STEEL, m.solid) for m in steel(g)]
