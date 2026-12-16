@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from kilndesigner.resolved.build import build_kiln
+from kilndesigner.resolved.build import build_kiln, kind_of, load, solid
+from kilndesigner.resolved.drawing import geometry_label_clashes, label_clashes
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -66,6 +67,11 @@ def main() -> int:
             f"final {f['final_rate_K_per_h']:.0f} K/h"
         )
     print(f"  {len(data['choices'])} choices; files in {out.relative_to(ROOT)}")
+    kiln = load(design)
+    sheet = kind_of(kiln).sheet(kiln, solid(kiln))
+    t_clashes = label_clashes(sheet)
+    g_clashes = geometry_label_clashes(sheet)
+    print(f"  sheet clashes: {len(t_clashes)} text, {len(g_clashes)} geometry")
     if old is not None:
         new = flatten(data)
         changed = [k for k in new if k in old and differs(old[k], new[k])]

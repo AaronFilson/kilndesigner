@@ -80,6 +80,7 @@ class ClimbingReport:
             "choices": [
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
+            "unmodeled": [u.model_dump(exclude_none=True) for u in self.kiln.unmodeled],
         }
 
     def markdown(self) -> str:
@@ -161,6 +162,18 @@ class ClimbingReport:
             *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
             "",
         ]
+        if self.kiln.unmodeled:
+            lines += [
+                "## Unmodeled observations",
+                "",
+                "| Fact | Source | Disposition | Why |",
+                "|---|---|---|---|",
+                *(
+                    f"| {u.fact} | {u.source} | {u.disposition} | {u.why} |"
+                    for u in self.kiln.unmodeled
+                ),
+                "",
+            ]
         return "\n".join(lines)
 
 

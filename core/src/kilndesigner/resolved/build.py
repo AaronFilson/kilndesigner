@@ -17,6 +17,10 @@ import build123d as bd
 from matplotlib.figure import Figure
 
 from kilndesigner.resolved import (
+    bizen,
+    bizen_drawing,
+    bizen_heat,
+    bizen_report,
     box_gas,
     box_gas_drawing,
     box_gas_heat,
@@ -47,6 +51,8 @@ from kilndesigner.resolved import (
     updraft_report,
 )
 from kilndesigner.resolved import report as round_report
+from kilndesigner.resolved.bizen import BizenKiln
+from kilndesigner.resolved.bizen_report import BizenReport
 from kilndesigner.resolved.box_gas import BoxGasKiln
 from kilndesigner.resolved.box_gas_report import BoxReport
 from kilndesigner.resolved.climbing import ClimbingKiln
@@ -63,7 +69,9 @@ from kilndesigner.resolved.updraft_box import UpdraftBoxKiln
 from kilndesigner.resolved.updraft_car import UpdraftCarKiln
 from kilndesigner.resolved.updraft_report import UpdraftReport
 
-type AnyReport = Report | BoxReport | UpdraftReport | HogReport | FastFireReport | ClimbingReport
+type AnyReport = (
+    Report | BoxReport | UpdraftReport | HogReport | FastFireReport | ClimbingReport | BizenReport
+)
 
 
 @dataclass(frozen=True)
@@ -166,6 +174,17 @@ KINDS: dict[str, Kind] = {
         climbing_heat.steady_loss,
         climbing_heat.fire,
         draft=lambda kiln, chamber: climbing_heat.gas_path(kiln, chamber).left_over,
+    ),
+    "bizen": Kind(
+        BizenKiln,
+        bizen.BizenGeometry.of,
+        bizen.build,
+        bizen_report.report,
+        bizen_drawing.draw,
+        bizen_report.heat_chart,
+        bizen_heat.steady_loss,
+        bizen_heat.fire,
+        draft=lambda kiln, chamber: bizen_heat.gas_path(kiln, chamber).left_over,
     ),
 }
 

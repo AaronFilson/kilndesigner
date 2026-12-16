@@ -38,6 +38,7 @@ AREA = ("area", "section")
 VOLUME = ("volume",)
 BARE = ("angle", "skew", "ratio", "count", "sides", "courses", "per_", "flues", "hinges", "latches")
 JOINED = ("steel",)  # kinds whose parts should hang together
+NON_STRUCTURAL = frozenset({"overcoat", "fill", "bank", "hillside"})
 
 
 def shown(name: str, value: float) -> str:
@@ -126,6 +127,20 @@ def look(design: Path, changes: dict[str, str], with_solid: bool) -> int:
     print(f"assembly: {len(built.parts)} parts in {len(assembly)} connected component(s)")
     for group in assembly[1:] if len(assembly) > 1 else []:
         print("  detached component: " + ", ".join(built.parts[i].name for i in group[:8]))
+    if any(p.kind in NON_STRUCTURAL for p in built.parts):
+        masonry = [p for p in built.parts if p.kind not in NON_STRUCTURAL and p.kind != "steel"]
+        masonry_groups = pieces([p.solid for p in masonry])
+        print(
+            f"masonry core (without overcoat/fill/bank/hillside/steel): {len(masonry)} parts in "
+            f"{len(masonry_groups)} connected component(s)"
+        )
+        for group in masonry_groups[1:] if len(masonry_groups) > 1 else []:
+            print("  detached masonry: " + ", ".join(masonry[i].name for i in group[:8]))
+    if kiln.figures or kiln.questions or kiln.unmodeled:
+        print(
+            f"design3: {len(kiln.figures)} figures, {len(kiln.questions)} questions, "
+            f"{len(kiln.unmodeled)} unmodeled"
+        )
     box = built.compound.bounding_box()
     reach = ", ".join(
         f"{axis.lower()} {getattr(box.min, axis) / 25.4:.2f} to {getattr(box.max, axis) / 25.4:.2f}"

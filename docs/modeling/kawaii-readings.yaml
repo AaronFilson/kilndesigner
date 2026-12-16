@@ -1,0 +1,28 @@
+# Kyoto Kawaii climbing kiln (1984): readings from Fig. 4-46 (Olsen p.97, PDF p.83).
+# Pixels measured on 520 dpi crop p083-0.64_0.42_0.98_0.76-520dpi.png via fig-4-46-door-grid.png.
+image: scratch/pdf-cache/kiln-reference/p083-0.64_0.42_0.98_0.76-520dpi.png
+rulers:
+  # Horizontal stretcher bricks along the chamber 2 left jamb (each nominal brick length 9.5 in)
+  - {name: jamb stretcher, axis: x, unit: 9.5, marks: [240, 460, 675]}
+  # Opening clear width at lintel soffit (borrowed 20 in doorway width matching Bidai plan)
+  - {name: doorway opening, axis: x, unit: 20.0, marks: [725, 1095]}
+counts:
+  # Brick courses along left jamb from doorway sill (y=2115) up to lintel soffit (y=865)
+  - {name: jamb courses, axis: y, a: 865, b: 2115, count: 10}
+spans:
+  - {name: two jamb bricks, a: 240, b: 675, ruler: jamb stretcher}
+  - {name: doorway width, a: 725, b: 1095, ruler: doorway opening}
+upright:
+  - name: course
+    count: jamb courses
+    ruler: jamb stretcher
+    candidates: [3.5, 4.0, 4.5]
+  - {name: sill to lintel, px: 1250, ruler: jamb stretcher}
+  - {name: lintel thickness, px: 95, ruler: jamb stretcher}
+  - {name: sill to spyhole, px: 1370, ruler: jamb stretcher}
+model:
+  - {reading: two jamb bricks, is: "brick.length * 2"}
+  - {reading: doorway width, is: "doors.width"}
+  - {reading: sill to lintel, is: "doors.height"}
+  - {reading: lintel thickness, is: "doors.arch_thickness"}
+  - {reading: sill to spyhole, is: "ports.spy_sills[1]"}

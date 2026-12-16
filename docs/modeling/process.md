@@ -7,6 +7,20 @@ restart. The second half records what worked and what didn't, so the next kiln s
 
 The worked example is `kahler-salt-figures.md` beside this file.
 
+## Design 3 Three-Command Workflow (ADR 0019)
+
+For every new or updated kiln in `examples/resolved/*.yaml`, use the Design 3 canonical frame (`x` across width `-x` left / `+x` right, `+y` along draft, `+z` up) and run the three pipeline commands in order:
+
+1. **Pre-modeling scan pack (`scan_pack.py`):**
+   `uv.exe run --with pymupdf python scripts/modeling/scan_pack.py <kiln_id>`
+   Generates `scratch/packs/<kiln_id>/dossier.md` (lossless `design2` extraction with axis-translation banner, `datums`, `answers`, untruncated `questions`, handedness audit, and `not_modelled` triage), stubbed `figures.yaml`, and isolated 520 dpi figure crops + pixel grids. Tag every `in-progress` vs `finished` figure and inspect all `HIGH` audit items before modeling.
+2. **Envelope & fast solid pre-flight (`probe.py`):**
+   `uv.exe run python scripts/modeling/probe.py examples/resolved/<kiln>.yaml [solid]`
+   Verifies envelope closure, overlaps (`0`), full connectivity (`1`), and structural-core connectivity without overcoat/fill/bank/hillside (`1`).
+3. **Full verification pack (`verify_pack.py`) + fresh-eyes review:**
+   `uv.exe run --with pymupdf python scripts/modeling/verify_pack.py examples/resolved/<kiln>.yaml`
+   Checks overlaps, connectivity, text & masonry sheet clashes, `figfit` overlays, `photo` brick-ruler checks, and camera-matched `beside-*.png` contact sheets before owner review.
+
 ## The steps
 
 Each step ends with something written down. Don't start a step until the one before it is done.

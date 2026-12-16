@@ -35,6 +35,7 @@ def test_list_and_detail_resolved_models() -> None:
     assert ids == set(RESOLVED_TO_DESIGN2)
     assert "bidai" in ids
     assert "kawaii" in ids
+    assert "fujiwara-bizen" in ids
 
     detail = resolved_detail("kahler-salt")
     assert detail["id"] == "kahler-salt"
@@ -224,3 +225,25 @@ def test_prewarm_script_on_subset_directory(tmp_path: Path) -> None:
     files = list((resolved_sub / ".cache").glob("*"))
     assert any("skutt-km-1227-3-" in f.name and f.name.endswith("-detail.json") for f in files)
     assert any("kahler-salt-" in f.name and f.name.endswith("-mesh-4.json") for f in files)
+
+
+def test_design3_surface_metadata() -> None:
+    by_id = {it["id"]: it for it in list_resolved_models()}
+    assert by_id["bidai"]["figure_count"] >= 5
+    assert by_id["kawaii"]["figure_count"] >= 5
+    assert by_id["fujiwara-bizen"]["figure_count"] >= 5
+    assert by_id["skutt-km-1227-3"]["figure_count"] == 0
+
+    for kiln_id, expected_kind in (
+        ("bidai", "climbing"),
+        ("kawaii", "climbing"),
+        ("fujiwara-bizen", "bizen"),
+    ):
+        detail = resolved_detail(kiln_id)
+        assert detail["kind"] == expected_kind
+        assert len(detail["figures"]) >= 5
+        assert len(detail["questions"]) >= 2
+        assert len(detail["unmodeled"]) >= 1
+        assert all("status" in v for v in detail["values"])
+        assert any("band" in v or "courses" in v or "question" in v for v in detail["values"])
+        json.dumps(detail, allow_nan=False)

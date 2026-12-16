@@ -173,25 +173,27 @@ def run_smoke(
         f"Expected resolved CAD models in /api/v2/resolved, got {resolved_ids!r}"
     )
 
-    st_kd, _, kd_body = _request(base_url, "/api/v2/resolved/kawaii", headers=auth)
-    assert st_kd == 200, f"GET /api/v2/resolved/kawaii returned {st_kd}: {kd_body!r}"
-    assert json.loads(kd_body).get("part_count", 0) >= 3000, (
-        f"Unexpected kawaii detail: {kd_body!r}"
-    )
+    for model_id in sorted(resolved_ids):
+        st_d, _, d_body = _request(base_url, f"/api/v2/resolved/{model_id}", headers=auth)
+        assert st_d == 200, f"GET /api/v2/resolved/{model_id} returned {st_d}: {d_body!r}"
+        part_count = json.loads(d_body).get("part_count", 0)
+        assert part_count > 0, f"Unexpected {model_id} detail: {d_body!r}"
+        if model_id == "kawaii":
+            assert part_count >= 3000, f"Unexpected kawaii part count: {part_count}"
 
-    st_km, _, km_body = _request(
-        base_url, "/api/v2/resolved/kawaii/mesh?tolerance_mm=4", headers=auth
-    )
-    assert st_km == 200, f"GET /api/v2/resolved/kawaii/mesh returned {st_km}"
-    assert json.loads(km_body).get("part_count", 0) >= 3000, "Unexpected kawaii mesh payload"
+        st_m, _, m_body = _request(
+            base_url, f"/api/v2/resolved/{model_id}/mesh?tolerance_mm=4", headers=auth
+        )
+        assert st_m == 200, f"GET /api/v2/resolved/{model_id}/mesh returned {st_m}"
+        assert json.loads(m_body).get("part_count", 0) > 0, f"Unexpected {model_id} mesh payload"
 
-    st_ks, _, ks_body = _request(base_url, "/api/v2/resolved/kawaii/sheet.svg", headers=auth)
-    assert st_ks == 200, f"GET /api/v2/resolved/kawaii/sheet.svg returned {st_ks}"
-    assert "<svg" in ks_body.decode("utf-8"), "Unexpected kawaii sheet.svg payload"
+        st_s, _, s_body = _request(base_url, f"/api/v2/resolved/{model_id}/sheet.svg", headers=auth)
+        assert st_s == 200, f"GET /api/v2/resolved/{model_id}/sheet.svg returned {st_s}"
+        assert "<svg" in s_body.decode("utf-8"), f"Unexpected {model_id} sheet.svg payload"
 
     print(
-        f"[ok] /api/v2/reference/fast-fire, /api/v2/resolved ({len(resolved_items)} CAD models), "
-        "and pre-warmed kawaii endpoints"
+        f"[ok] /api/v2/reference/fast-fire and all {len(resolved_items)} /api/v2/resolved "
+        "models (detail, mesh, sheet.svg)"
     )
 
 

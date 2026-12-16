@@ -1,0 +1,79 @@
+# Kyoto Bidai climbing kiln (1962) dimension anchors for Fig. 4-36 (Olsen p.94, PDF p.80).
+# Coordinates are read in pixels on the 520 dpi crop grids (out/bidai/figfit/*-grid.png).
+kiln: examples/resolved/bidai.yaml
+pdf: docs/research/kiln-reference.pdf
+figures:
+  fig-4-36-elev:
+    title: longitudinal side view (firebox at left, chimney at right)
+    page: 80
+    crop: [0.03, 0.41, 0.74, 0.73]
+    dpi: 520
+    view: {kind: side, at: 3.0}
+    origin:
+      px: [300, 2135]
+      at: [0, 0]
+      what: "firebox outer front wall face at ash-pit foundation base"
+    level: [[300, 2135], [3410, 2105]]
+    plumb: [[3410, 210], [3410, 1005]]
+    dimensions:
+      - {text: "19' 5\"", inches: 233, axis: x, a: [345, 2172], b: [3405, 2142],
+         spans: "overall outer length from firebox front to chimney back wall outer face",
+         model: brick_length_total}
+      - {text: '42" (ch1)', inches: 42, axis: x, a: [1015, 1690], b: [1525, 1690],
+         spans: "chamber 1 inside length between partitions", model: "lengths[0]"}
+      - {text: '46" (ch2)', inches: 46, axis: x, a: [1670, 1480], b: [2275, 1480],
+         spans: "chamber 2 inside length between partitions", model: "lengths[1]"}
+      - {text: '36" (ch3)', inches: 36, axis: x, a: [2460, 1295], b: [2945, 1295],
+         spans: "chamber 3 inside length between partition and rear wall", model: "lengths[2]"}
+      - {text: '18" (exit+flue)', inches: 18, axis: x, a: [2945, 1275], b: [3260, 1275],
+         spans: "exit partition plus chimney flue channel depth",
+         model: "wall_between + chimney_flue_depth"}
+      - {text: '9" (chimney wall)', inches: 9, axis: x, a: [3260, 150], b: [3410, 150],
+         spans: "chimney back wall brick thickness", model: chimney_back_wall}
+      - {text: '40" (fb)', inches: 40, axis: z, a: [110, 2135], b: [110, 1685],
+         spans: "ash-pit floor to firebox upright wall top before arch", model: fb_springing}
+      - {text: '18" (air)', inches: 18, axis: z, a: [250, 2135], b: [250, 1880],
+         spans: "ash-pit floor to air inlet top", model: air_height}
+      - {text: '42" (fl1)', inches: 42, axis: z, a: [935, 2135], b: [935, 1620],
+         spans: "ash-pit base to chamber 1 front floor", model: "floors[0]"}
+      - {text: '59" (ch1 crown)', inches: 59, axis: z, a: [1285, 1580], b: [1285, 925],
+         spans: "chamber 1 floor to vault inside crown", model: "crowns[0]"}
+      - {text: '65" (ch2 crown)', inches: 65, axis: z, a: [2000, 1380], b: [2000, 565],
+         spans: "chamber 2 floor to vault inside crown", model: "crowns[1]"}
+      - {text: '56" (ch2 spy)', inches: 56, axis: z, a: [2150, 1380], b: [2150, 680],
+         spans: "chamber 2 floor to upper side-wall SPYHOLE sill", model: "spy_sills[1]"}
+      - {text: '15" (step 2-3)', inches: 15, axis: z, a: [2330, 1370], b: [2330, 1190],
+         spans: "chamber 2 floor to chamber 3 floor step", model: "floors[2] - floors[1]"}
+      - {text: '59" (ch3 crown)', inches: 59, axis: z, a: [2720, 1185], b: [2720, 395],
+         spans: "chamber 3 floor to vault inside crown", model: "crowns[2]"}
+      - {text: '73" (chm base)', inches: 73, axis: z, a: [3530, 2105], b: [3530, 995],
+         spans: "base line to chimney base floor", model: chimney_base_z}
+      - {text: '41" (chm wall)', inches: 41, axis: z, a: [3530, 995], b: [3530, 355],
+         spans: "chimney base to rear outlet sill", model: chimney_back_height}
+      - {text: '9" (outlet)', inches: 9, axis: z, a: [3530, 355], b: [3530, 215],
+         spans: "horizontal rear outlet slot height below cap", model: chimney_outlet}
+  fig-4-36-plan:
+    title: horizontal plan (firebox at left, chimney at right, doors top and bottom)
+    page: 80
+    crop: [0.03, 0.72, 0.74, 0.96]
+    dpi: 520
+    view: {kind: plan, at: 50.0}
+    origin:
+      px: [232, 850]
+      at: [0, 0]
+      what: "firebox outer front nose on kiln centerline"
+    level: [[1015, 290], [2910, 305]]
+    plumb: [[1015, 290], [1015, 1385]]
+    dimensions:
+      - {text: '46" (fb)', inches: 46, axis: x, a: [305, 115], b: [865, 115],
+         spans: "firebox outer nose to wall-fb-1 front face", model: fb_length}
+      - {text: '42" (ch1)', inches: 42, axis: x, a: [1015, 1110], b: [1465, 1110],
+         spans: "chamber 1 inside length in plan", model: "lengths[0]"}
+      - {text: '46" (ch2)', inches: 46, axis: x, a: [1605, 1110], b: [2245, 1110],
+         spans: "chamber 2 inside length in plan", model: "lengths[1]"}
+      - {text: '36" (ch3)', inches: 36, axis: x, a: [2410, 1110], b: [2910, 1110],
+         spans: "chamber 3 inside length in plan", model: "lengths[2]"}
+      - {text: '20" (door1)', inches: 20, axis: x, a: [1015, 1610], b: [1295, 1610],
+         spans: "chamber 1 doorway width", model: door_width}
+      - {text: '73" (width)', inches: 73, axis: z, a: [1100, 1385], b: [1100, 290],
+         spans: "continuous inside chamber width", model: width}
