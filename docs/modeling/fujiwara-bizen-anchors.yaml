@@ -1,0 +1,62 @@
+# Kei Fujiwara's Bizen kiln dimension anchors for Fig. 4-53 (p.100, PDF p.86) and Fig. 4-55 (p.101, PDF p.87).
+# Coordinates read in pixels on the 520 dpi crop grids (out/fujiwara-bizen/figfit/*-grid.png).
+kiln: examples/resolved/fujiwara-bizen.yaml
+pdf: docs/research/kiln-reference.pdf
+out: out/fujiwara-bizen/figfit
+figures:
+  fig-4-53-plan:
+    title: horizontal floor plan (dogi at left, chimney stack at right)
+    page: 86
+    crop: [0.25, 0.70, 0.99, 0.98]
+    dpi: 520
+    view: {kind: plan, at: 58.0}
+    origin:
+      px: [725, 1038]
+      at: [0, 0]
+      what: "dogi outer front nose on kiln centerline"
+    level: [[725, 1745], [3745, 1705]]
+    plumb: [[1615, 1525], [1615, 550]]
+    dimensions:
+      - {text: "8' (dogi)", inches: 96, axis: x, a: [725, 1750], b: [1745, 1745],
+         spans: "dogi front outer nose to solid line through wall-d-h", model: dogi_outer_length}
+      - {text: '12" (wall-d-h)', inches: 12, axis: x, a: [1745, 1745], b: [1915, 1745],
+         spans: "dogi-himitsu pier wall thickness", model: wall_in}
+      - {text: '11" (himitsu)', inches: 11, axis: x, a: [1915, 1745], b: [2065, 1745],
+         spans: "himitsu chamber plan length", model: himitsu_length}
+      - {text: "4'6\" (ch1)", inches: 54, axis: x, a: [2185, 1745], b: [2715, 1745],
+         spans: "1st chamber (ichi no ma) inside length", model: ch1_length}
+      - {text: "2'10\" (kedo)", inches: 34, axis: x, a: [2835, 1735], b: [3090, 1735],
+         spans: "kedo chamber inside length", model: kedo_length, not_for_scale: true}
+      - {text: "3'6\" (stack)", inches: 42, axis: x, a: [3175, 1725], b: [3745, 1705],
+         spans: "converging collector stack horizontal run (3'6\")", model: stack_length, not_for_scale: true}
+      - {text: "10' (dogi width)", inches: 120, axis: z, a: [1615, 1525], b: [1615, 550],
+         spans: "dogi rear inside width", model: dogi_back_width}
+      - {text: "11.5' (ch1 width)", inches: 138, axis: z, a: [2295, 1615], b: [2295, 485],
+         spans: "flared 1st chamber inside width", model: ch1_width}
+  fig-4-55-side:
+    title: right-side elevation (dogi at left, 25 ft chimney at right)
+    page: 87
+    crop: [0.01, 0.43, 0.48, 0.67]
+    dpi: 520
+    view: {kind: side, at: 0.0}
+    origin:
+      px: [60, 1665]
+      at: [0, 0]
+      what: "dogi front outer base corner at ground line"
+    level: [[60, 1665], [2200, 1665]]
+    plumb: [[2200, 1665], [2200, 400]]
+    dimensions:
+      - {text: "8' (dogi len)", inches: 96, axis: x, a: [60, 1665], b: [705, 1665],
+         spans: "dogi front toe to himitsu saddle wall", model: dogi_outer_length}
+      - {text: "3'6\" (stack)", inches: 42, axis: x, a: [1795, 1140], b: [2040, 1140],
+         spans: "collector stack horizontal run", model: stack_length}
+      - {text: "9' (dogi crown)", inches: 108, axis: z, a: [425, 1665], b: [425, 955],
+         spans: "front base line to dogi vault crown", model: dogi_crown}
+      - {text: "2' (himitsu h)", inches: 24, axis: z, a: [825, 1225], b: [825, 1095],
+         spans: "himitsu floor to flat roof soffit", model: himitsu_height, not_for_scale: true}
+      - {text: "5' (ch1 crown)", inches: 60, axis: z, a: [1135, 1320], b: [1135, 925],
+         spans: "1st chamber floor sill to vault crown", model: ch1_crown}
+      - {text: "4' (kedo crown)", inches: 48, axis: z, a: [1615, 1235], b: [1615, 900],
+         spans: "kedo floor sill to vault crown", model: kedo_crown}
+      - {text: "13.5\" (kedo step)", inches: 13.5, axis: z, a: [1480, 1320], b: [1480, 1235],
+         spans: "1st chamber door sill step up to kedo door sill", model: kedo_step}

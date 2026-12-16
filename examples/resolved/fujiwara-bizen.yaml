@@ -1,0 +1,606 @@
+# Kei Fujiwara's Bizen cross-draft kiln (Olsen, The Kiln Book, 4th ed., pp.99-105,
+# Figs. 4-51..4-59): tapered boat-nose dogi with 3 stepped shelf tiers, secret himitsu
+# chamber (8 x 3x6 in inlet flues, 5 x 6x9 in exit flues), flared 1st chamber (ichi no ma)
+# with himichi firing trough and right-side arched doorway + takiguchi + mempo ana, lower
+# kedo chamber, 3 ft 6 in converging collector stack with flue damper, and 25 ft round chimney.
+schema: 3
+kind: bizen
+name: Kei Fujiwara's Bizen kiln
+sources:
+  p-99-101: "Olsen, The Kiln Book, 4th ed., pp.99-101: Bizen cross-draft walls 10-13 in thick with no vapor holes, insulated with clay/straw overcoat; 24 in himitsu draft flue (3x6 in in, 6x9 in out); 54 in ch1, 6x9 in mid flues; 34 in kedo, 6x10 in exit flues; 3.5 ft stack; 5 in in 12 slope; 25 ft (10 in round) chimney"
+  p-102-105: "Olsen, The Kiln Book, 4th ed., pp.102-105: dogi stacked on 3 step levels, himitsu hatch, 9-10 in ch1 himichi trough, takiguchi stoking & mempo ana spyholes, 7-day wood firing"
+  fig-4-51: "Olsen, The Kiln Book, 4th ed., p.100, Fig. 4-51: schematic section of ordinary dogi vs inclined Bizen dogi without filler mound"
+  fig-4-52: "Olsen, The Kiln Book, 4th ed., p.100, Fig. 4-52: himitsu detail showing 2 ft floor-to-top height and 10 in / 14 in plan span"
+  fig-4-53: "Olsen, The Kiln Book, 4th ed., p.100, Fig. 4-53: floor plan of Kei Fujiwara's Bizen kiln (8', 12\", 11\", 4'6\", 2'10\", 3'6\"; 10' dogi width)"
+  fig-4-54: "Olsen, The Kiln Book, 4th ed., p.101, Fig. 4-54: entrance door to 1st chamber (round-headed arch, bricked jambs & right-hand mempo ana)"
+  fig-4-55-side: "Olsen, The Kiln Book, 4th ed., p.101, Fig. 4-55 (left half): side elevation showing right-side dogi mempo/ana & lower round spyholes, 9' dogi, 2' himitsu, 5' ch1, 4' kedo, damper, and 25' chimney"
+  fig-4-55-front: "Olsen, The Kiln Book, 4th ed., p.101, Fig. 4-55 (right half): front elevation showing ground-springing dogi arch, 42x24 in dogi door, air duct & fire hole, and wider 1st chamber"
+  fig-4-56: "Olsen, The Kiln Book, 4th ed., p.101, Fig. 4-56: interior of dogi chamber showing 3 stepped shelf levels and posts"
+  fig-4-59: "Olsen, The Kiln Book, 4th ed., p.103, Fig. 4-59: first stage of firing in bricked dogi door (air duct at floor, closed fire hole above)"
+  p-296: "Olsen, The Kiln Book, 4th ed., p.296: chamber kiln arch rise rule 4 to 6 in per foot of span"
+  cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
+  owner: "Owner modeling answers (examples/design2/fujiwara-bizen.yaml, 2026-11-17: covered stoke holes after each stoking)"
+  record: "Design-format ledger examples/design2/fujiwara-bizen.yaml"
+
+figures:
+  fig-4-51:
+    title: "Schematic comparison: ordinary dogi vs Bizen inclined floor dogi"
+    page: "p.100"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 86
+    crop: [0.24, 0.01, 0.99, 0.16]
+    kind: schematic
+    camera_side: right
+    state: finished
+  fig-4-52:
+    title: "Himitsu secret chamber section detail (2' height, entrance & exit flues)"
+    page: "p.100"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 86
+    crop: [0.01, 0.70, 0.25, 0.96]
+    kind: ortho-section
+    camera_side: right
+    state: finished
+  fig-4-53:
+    title: "Floor plan of Kei Fujiwara's Bizen kiln (8', 12\", 11\", 4'6\", 2'10\", 3'6\", 10')"
+    page: "p.100"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 86
+    crop: [0.25, 0.70, 0.99, 0.98]
+    kind: ortho-plan
+    camera_side: top
+    state: finished
+    anchors: "docs/modeling/fujiwara-bizen-anchors.yaml"
+  fig-4-54:
+    title: "Entrance door to first chamber and adjacent right-side opening"
+    page: "p.101"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 87
+    crop: [0.65, 0.02, 0.99, 0.44]
+    kind: photo-finished
+    camera_side: right
+    state: finished
+  fig-4-55-side:
+    title: "Bizen kiln side elevation (9' dogi, 2' himitsu, 5' 1st ch, 4' kedo, 25' chimney)"
+    page: "p.101"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 87
+    crop: [0.01, 0.43, 0.48, 0.67]
+    kind: ortho-elev
+    camera_side: right
+    state: finished
+    anchors: "docs/modeling/fujiwara-bizen-anchors.yaml"
+  fig-4-55-front:
+    title: "Bizen kiln front elevation (dogi door, fire hole, air duct & flared 1st ch)"
+    page: "p.101"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 87
+    crop: [0.48, 0.43, 0.98, 0.67]
+    kind: ortho-elev
+    camera_side: front
+    state: finished
+  fig-4-56:
+    title: "Interior of dogi chamber showing 3 stepped shelf tiers"
+    page: "p.101"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 87
+    crop: [0.01, 0.68, 0.65, 0.96]
+    kind: photo-interior
+    camera_side: interior
+    state: interior
+  fig-4-59:
+    title: "First stage of firing in bricked dogi door (lower air duct active, upper fire hole plugged)"
+    page: "p.103"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 89
+    crop: [0.61, 0.44, 0.98, 0.94]
+    kind: photo-finished
+    camera_side: front
+    state: finished
+
+questions:
+  dogi-length:
+    ask: "In Fig. 4-53, does the printed 8 ft span reach the solid line through the piers (~86 in inside) or the dashed pier face?"
+    chooses: ["86 in inside (solid line)", "81 in inside (dashed face)"]
+    taken: "86 in inside (solid line)"
+    impact: "Sets dogi inside axial length with 10 in front nose wall and 12 in himitsu pier wall."
+  himitsu-flues:
+    ask: "Are p.100's 6 x 9 in himitsu exit flues 6 in wide by 9 in tall or 9 in wide by 6 in tall?"
+    chooses: ["6 in wide x 9 in tall", "9 in wide x 6 in tall"]
+    taken: "6 in wide x 9 in tall"
+    impact: "Sets height and pier rhythm across the 5-flue wall-h-1."
+  kedo-floor:
+    ask: "What floor step separates 1st chamber and kedo between Fig. 4-55's drawn ~13-14 in sills and p.101's 5:12 rise rule?"
+    chooses: ["13.5 in (drawn Fig. 4-55 sills)", "27 in (5:12 slope rule)"]
+    taken: "13.5 in (drawn Fig. 4-55 sills)"
+    impact: "Levels 1st chamber crown (114 in) and kedo crown (115.5 in) within 1.5 in as drawn."
+  chimney-datum:
+    ask: "Is p.101's printed 25 ft chimney height measured from the 1st chamber floor, kedo floor, or dogi ground?"
+    chooses: ["300 in above 1st chamber floor", "300 in above dogi ground", "300 in above kedo floor"]
+    taken: "300 in above 1st chamber floor"
+    impact: "Sets overall chimney top at 354 in above front datum."
+  wall-thickness:
+    ask: "What wall/arch brick thickness within p.100's printed 10 to 13 in range stands for Bizen kiln masonry?"
+    chooses: ["10 in", "11.5 in", "13 in"]
+    taken: "11.5 in"
+    impact: "Midpoint of p.100's 10-13 in band for tight heat-soaking walls."
+  kedo-flues:
+    ask: "In p.101's '6 x 10 in' kedo exit flues, which dimension runs across vs vertically?"
+    chooses: ["6 in wide x 10 in tall", "10 in wide x 6 in tall"]
+    taken: "6 in wide x 10 in tall"
+    impact: "Sets exit pier layout across wall-k-stack into the converging collector stack."
+
+unmodeled:
+  - fact: "3 x 5 in under-shelf air channels across the stepped dogi floor (p.102)"
+    source: p-102-105
+    disposition: defer
+    why: "Setting sub-channels live in ware-setting documentation; stepped post/shelf tiers are modeled."
+  - fact: "12 in flame cue at mempo ana spyholes and 3-day closed damper cooling period (pp.104-105)"
+    source: p-102-105
+    disposition: out-of-scope
+    why: "Empirical stoking/cooling protocol rather than kiln geometry or steady-loss boundary."
+  - fact: "50% artist-clay vs 20% commercial-clay loss stats and decorative straw/wad techniques (p.99, Figs. 4-60..4-61)"
+    source: fig-4-59
+    disposition: out-of-scope
+    why: "Clay body & stacking decoration notes outside structure and draft physics."
+
+brick:
+  length: {value: 9 in, status: rule, choice: "Standard 9 in straight firebrick length module."}
+  width: {value: 4.5 in, status: rule, choice: "Standard 4.5 in firebrick width module."}
+  thickness: {value: 2.5 in, status: rule, choice: "Standard 2.5 in straight firebrick course thickness."}
+
+dogi:
+  outer_length: {value: 96 in, source: fig-4-53, question: dogi-length}
+  front_wall:
+    value: 10 in
+    band: [9 in, 11 in]
+    status: scaled
+    choice: "Scaled front nose wall from Fig. 4-53 outer nose to inner firebox face (within 10-13 in wall range)."
+  front_width:
+    value: 56 in
+    band: [52 in, 60 in]
+    status: scaled
+    choice: "Scaled narrow front boat-nose inside span framing the 42 in dogi door (Fig. 4-53)."
+  back_width: {value: 120 in, source: fig-4-53}
+  crown: {value: 108 in, source: fig-4-55-side}
+  front_crown:
+    value: 64 in
+    band: [56 in, 72 in]
+    status: scaled
+    choice: "Front nose arch crown height rising smoothly toward the 9 ft mid-dogi peak (Fig. 4-55 side & front)."
+  back_crown:
+    value: 78 in
+    band: [75 in, 82 in]
+    status: scaled
+    choice: "Tapered dogi inside crown meeting the 78 in himitsu ceiling (54 + 24 in) so wall-d-h (84 in top) completely seals the rear dogi cavity."
+  hearth_length:
+    value: 28 in
+    band: [24 in, 34 in]
+    status: scaled
+    choice: "Level front third of dogi hearth before inclined stepped shelf tiers rise to himitsu (p.99, Fig. 4-51)."
+  door_width: {value: 42 in, source: p-102-105}
+  door_height: {value: 24 in, source: p-102-105}
+  door_brick:
+    value: 4.5 in
+    status: rule
+    choice: "Removable single-wythe bricking closing the 42 x 24 in arched dogi door (Fig. 4-59)."
+  air_width:
+    value: 10.5 in
+    band: [9.5 in, 11.5 in]
+    status: scaled
+    choice: "Scaled lower fire-mouth air duct width in dogi door bricking (Fig. 4-55 front & design2)."
+  air_height:
+    value: 11 in
+    band: [8 in, 16.5 in]
+    status: scaled
+    choice: "Scaled floor-level air duct height where first 2.5-day fire burns (Fig. 4-59, design2)."
+  lintel:
+    value: 4 in
+    band: [3.5 in, 5 in]
+    status: scaled
+    choice: "Bricking course dividing floor-level air duct from upper fire hole (Fig. 4-59)."
+  fire_width:
+    value: 10.5 in
+    band: [10 in, 11 in]
+    status: scaled
+    choice: "Scaled square-ish upper stoking fire hole width in dogi door bricking (Fig. 4-55 front)."
+  fire_height:
+    value: 8 in
+    band: [6 in, 10 in]
+    status: scaled
+    choice: "Upper dogi fire hole height clearing door crown arch (Fig. 4-55 front)."
+  mempo_size:
+    value: 6 in
+    band: [5 in, 7 in]
+    status: scaled
+    choice: "Square right-side MEMPO / ANA port opening width & height in dogi wall (Fig. 4-55 side)."
+  spy_diameter:
+    value: 4 in
+    band: [3.5 in, 5 in]
+    status: scaled
+    choice: "Round lower spy holes drawn below MEMPO/ANA squares along dogi right wall (Fig. 4-55 side)."
+  step_tiers: {value: 3, source: p-102-105}
+  material:
+    value: firebrick-medium-duty-smithfield
+    status: rule
+    choice: "Cones 9-10 fireclay refractory brick standing in for unstated Kyoto/Bizen wall brick."
+
+himitsu:
+  wall_in: {value: 12 in, source: fig-4-53}
+  in_flue_count:
+    value: 8
+    band: [7, 9]
+    status: scaled
+    choice: "Eight 3 x 6 in inlet slots counted across hatched pier wall in Fig. 4-53 floor plan."
+  in_flue_width: {value: 3 in, source: p-99-101}
+  in_flue_height: {value: 6 in, source: p-99-101}
+  length: {value: 11 in, source: fig-4-53}
+  height: {value: 24 in, source: fig-4-52}
+  roof_thickness:
+    value: 6 in
+    status: scaled
+    choice: "Flat refractory cover slab over the 11 in wide himitsu draft chamber (Fig. 4-52)."
+  hatch_width:
+    value: 10 in
+    status: rule
+    choice: "Side crawl hatch width framed inside the 11 in himitsu chamber length (p.103)."
+  hatch_height:
+    value: 16 in
+    status: rule
+    choice: "Bricked side hatch height inside the 24 in himitsu wall for hand loading (p.103)."
+  wall_out:
+    value: 12 in
+    band: [11 in, 13 in]
+    status: scaled
+    choice: "23 in draft-flue total minus 11 in himitsu gives 12 in exit pier wall matching design2."
+  out_flue_count: {value: 5, source: fig-4-53}
+  out_flue_width: {value: 6 in, source: p-99-101, question: himitsu-flues}
+  out_flue_height: {value: 9 in, source: p-99-101, question: himitsu-flues}
+  material:
+    value: fireclay-brick-porous-norton
+    status: rule
+    choice: "Vernacular Japanese fired-in-place porous fireclay brick piers and cover slab."
+
+chambers:
+  ch1_width:
+    value: 138 in
+    band: [136 in, 140 in]
+    status: scaled
+    choice: "Midpoint of Fig. 4-53 scaled flared 1st chamber span (design2)."
+  ch1_length: {value: 54 in, source: fig-4-53}
+  ch1_floor:
+    value: 54 in
+    band: [50 in, 60 in]
+    status: scaled
+    choice: "Elevation of 1st chamber floor above dogi threshold along ~5:12 climb and Fig. 4-55 side."
+  ch1_springing:
+    value: 38 in
+    band: [36 in, 42 in]
+    status: rule
+    choice: "60 in crown minus ~22 in rise (within p.296 4-6 in/ft rule on 4.5 ft span), clearing 38 in door."
+  ch1_crown: {value: 60 in, source: fig-4-55-side}
+  ch1_door_width:
+    value: 25 in
+    band: [23 in, 29 in]
+    status: scaled
+    choice: "Scaled arched doorway width in 1st chamber right wall (Fig. 4-55 side & Fig. 4-54)."
+  ch1_door_height:
+    value: 38 in
+    band: [37 in, 38 in]
+    status: scaled
+    choice: "Arched entrance doorway clear height on ch1 right side (Fig. 4-55 side & design2)."
+  ch1_door_offset:
+    value: 10 in
+    band: [8 in, 13 in]
+    status: scaled
+    choice: "Places arched ch1 door directly alongside front himichi trough (Fig. 4-55 side)."
+  ch1_takiguchi_diameter:
+    value: 6 in
+    band: [5.5 in, 6.6 in]
+    status: scaled
+    choice: "Side stoke bore built through lower front door bricking into himichi trough (p.104, Fig. 4-55)."
+  ch1_takiguchi_height:
+    value: 13 in
+    band: [12 in, 14 in]
+    status: scaled
+    choice: "Center height above 1st chamber floor (design2 taken 13 in)."
+  ch1_takiguchi_offset:
+    value: 14 in
+    status: scaled
+    choice: "Inside front jamb of ch1 door bricking into the 9.5 in wide himichi trough."
+  ch1_spy_width:
+    value: 9.5 in
+    band: [9 in, 12 in]
+    status: scaled
+    choice: "Rectangular right-wall mempo ana spy hole width above rear of ch1 door (Fig. 4-54, Fig. 4-55)."
+  ch1_spy_height:
+    value: 7.5 in
+    band: [7.2 in, 7.6 in]
+    status: scaled
+    choice: "Rectangular right-wall mempo ana height in ch1 wall (Fig. 4-55 side)."
+  ch1_spy_height_up:
+    value: 32 in
+    band: [31 in, 33 in]
+    status: scaled
+    choice: "Mempo ana center elevation above 1st chamber floor (design2 taken 31-33 in)."
+  ch1_spy_offset:
+    value: 44 in
+    status: scaled
+    choice: "Placed behind 10..35 in arched door at upper rear flank (Fig. 4-55 side)."
+  wall_between:
+    value: 12 in
+    band: [10 in, 13 in]
+    status: rule
+    choice: "Partition pier wall separating 1st chamber and kedo (p.100 10-13 in wall range)."
+  mid_flue_count: {value: 6, source: fig-4-53}
+  mid_flue_width: {value: 6 in, source: p-99-101}
+  mid_flue_height: {value: 9 in, source: p-99-101}
+  kedo_width:
+    value: 120 in
+    band: [117 in, 122 in]
+    status: scaled
+    choice: "Midpoint of Fig. 4-53 narrower second chamber width (117-122 in in design2)."
+  kedo_length: {value: 34 in, source: fig-4-53}
+  kedo_step:
+    value: 13.5 in
+    band: [12.7 in, 14.3 in]
+    status: scaled
+    question: kedo-floor
+    choice: "Drawn Fig. 4-55 door sill step aligning ch1 (114 in) and kedo (115.5 in) crowns within 1.5 in."
+  kedo_springing:
+    value: 33 in
+    band: [30 in, 36 in]
+    status: rule
+    choice: "Side wall height below 15 in kedo vault rise clearing 26.5 in door + 4.5 in arch ring."
+  kedo_crown: {value: 48 in, source: fig-4-55-side}
+  kedo_door_width:
+    value: 16 in
+    band: [12 in, 20 in]
+    status: scaled
+    choice: "Arched kedo doorway width on right wall (Fig. 4-55 side & design2)."
+  kedo_door_height:
+    value: 26.5 in
+    band: [26 in, 27 in]
+    status: scaled
+    choice: "Scaled arched kedo doorway height on right wall (Fig. 4-55 side)."
+  kedo_door_offset:
+    value: 5 in
+    status: scaled
+    choice: "Front jamb offset inside the 34 in kedo length clearing right-hand spyhole."
+  kedo_takiguchi_diameter:
+    value: 5 in
+    band: [4 in, 5.5 in]
+    status: scaled
+    choice: "Round kedo door-bricking side fire hole diameter (p.101, Fig. 4-55 side)."
+  kedo_takiguchi_height:
+    value: 9 in
+    band: [8.5 in, 9.5 in]
+    status: scaled
+    choice: "Height of kedo takiguchi port above kedo floor (design2 9.1 in)."
+  kedo_takiguchi_offset:
+    value: 8.5 in
+    status: scaled
+    choice: "Positioned inside kedo door bricking front jamb (Fig. 4-55 side)."
+  kedo_spy_width:
+    value: 5.5 in
+    band: [5 in, 6 in]
+    status: scaled
+    choice: "Square right-side kedo spy hole width (Fig. 4-55 side)."
+  kedo_spy_height:
+    value: 5.5 in
+    band: [5 in, 6 in]
+    status: scaled
+    choice: "Square right-side kedo spy hole height (Fig. 4-55 side)."
+  kedo_spy_height_up:
+    value: 23.5 in
+    band: [22 in, 24 in]
+    status: scaled
+    choice: "Center height above kedo floor behind arched door (Fig. 4-55 side)."
+  kedo_spy_offset:
+    value: 28 in
+    status: scaled
+    choice: "Placed aft of the 5..21 in kedo door inside the 34 in side wall (Fig. 4-55 side)."
+  wall_thickness:
+    value: 11.5 in
+    band: [10 in, 13 in]
+    status: rule
+    question: wall-thickness
+    choice: "Midpoint of p.100 printed '10 to 13 in' Bizen kiln wall thickness range."
+  arch_thickness:
+    value: 11.5 in
+    band: [10 in, 13 in]
+    status: rule
+    question: wall-thickness
+    choice: "Thick soaking vault brickwork matching wall thickness band without vapor holes (p.100)."
+  floor_thickness:
+    value: 2.5 in
+    status: rule
+    choice: "Single flat refractory brick paving layer over hillside terraces."
+  door_brick:
+    value: 4.5 in
+    status: rule
+    choice: "Single-wythe removable closure bricking in right-side arched doorways (p.104, owner)."
+  door_arch:
+    value: 4.5 in
+    status: rule
+    choice: "Header-course ring framing each arched side doorway (Fig. 4-54)."
+  material:
+    value: fireclay-brick-porous-norton
+    status: rule
+    choice: "Vernacular Japanese fired-in-place porous fireclay masonry standing in for unprinted Bizen clay brick."
+  door_material:
+    value: fireclay-brick-porous-norton
+    status: rule
+    choice: "Insulating porous fireclay brick closure in doorways and takiguchi plugs."
+
+stack:
+  wall_exit:
+    value: 11 in
+    band: [10 in, 13 in]
+    status: rule
+    choice: "Kedo exit pier wall holding five 6 x 10 in exit flues into collector duct."
+  exit_flue_count: {value: 5, source: fig-4-53, question: kedo-flues}
+  exit_flue_width: {value: 6 in, source: p-99-101, question: kedo-flues}
+  exit_flue_height: {value: 10 in, source: p-99-101, question: kedo-flues}
+  length: {value: 42 in, source: fig-4-53}
+  throat_height:
+    value: 12 in
+    status: scaled
+    choice: "Collector throat height matching 10 in exit flues plus clearance up to chimney entry (p.101)."
+  roof_thickness:
+    value: 9 in
+    status: rule
+    choice: "Two-course refractory cover spanning the converging collector duct (Fig. 4-55 side)."
+  damper_offset:
+    value: 34 in
+    status: scaled
+    choice: "Flue damper slot just ahead of round chimney pedestal (Fig. 4-55 side)."
+  damper_thickness:
+    value: 1.5 in
+    status: rule
+    choice: "Standard fireclay damper tile thickness (Olsen damper plate)."
+  damper_height:
+    value: 26 in
+    status: rule
+    choice: "Tall sliding damper slab clearing throat + cover roof for manual pull adjustment."
+  material:
+    value: firebrick-medium-duty-smithfield
+    status: rule
+    choice: "Medium-duty fireclay stack masonry."
+
+chimney:
+  bore_diameter: {value: 10 in, source: p-99-101}
+  wall_thickness:
+    value: 5 in
+    status: rule
+    choice: "Nominal single-brick ring around the 10 in round chimney bore."
+  base_width:
+    value: 26 in
+    band: [22 in, 28 in]
+    status: scaled
+    choice: "Round/square masonry pedestal enclosing 10 in chimney entry bore & damper pocket (Fig. 4-53)."
+  base_height:
+    value: 48 in
+    status: scaled
+    choice: "Pedestal block height above kedo floor transitioning into cylindrical stack (Fig. 4-55 side)."
+  top_above_ch1: {value: 300 in, source: p-99-101, question: chimney-datum}
+  material:
+    value: firebrick-medium-duty-smithfield
+    status: rule
+    choice: "Medium-duty fireclay chimney shaft & base."
+
+overcoat:
+  thickness:
+    value: 3 in
+    band: [2 in, 4 in]
+    status: rule
+    choice: "Olsen p.100 mentions insulating overcoat of fireclay, straw and earth without printed thickness."
+  ground_hours:
+    value: 168 h
+    source: p-102-105
+  material:
+    value: clay-straw-earth-overcoat
+    source: p-99-101
+
+setting:
+  shelf_length:
+    value: 24 in
+    status: rule
+    choice: "Representative 24 x 12 x 1 in silicon-carbide/fireclay shelves bridging dogi & ch1 posts."
+  shelf_width:
+    value: 12 in
+    status: rule
+    choice: "Standard 12 in shelf width across stepped dogi tiers and behind ch1 himichi trough."
+  shelf_thickness:
+    value: 1 in
+    status: rule
+    choice: "1 in thick refractory shelf slab (Fig. 4-56)."
+  post_size:
+    value: 2.5 in
+    status: rule
+    choice: "2.5 in extruded square kiln furniture posts (Fig. 4-56)."
+  himichi_width:
+    value: 9.5 in
+    band: [9 in, 10 in]
+    source: p-102-105
+  post_material:
+    value: firebrick-high-duty-jet-dp
+    status: rule
+    choice: "Dense high-duty fireclay kiln posts."
+  shelf_material:
+    value: mullite-kiln-shelf
+    status: rule
+    choice: "Mullite-type refractory kiln shelving."
+
+fire:
+  moisture:
+    value: 0.16
+    band: [0.097, 0.25]
+    status: rule
+    choice: "Mid-range wet-basis pine moisture from Bizen wood research band (design2 not_modelled[11])."
+  heating_value:
+    value: 18.7 MJ/kg
+    band: [17.5 MJ/kg, 19.88 MJ/kg]
+    status: rule
+    choice: "Mid-range oven-dry net heating value for regional red pine fuel (design2)."
+  air_ratio:
+    value: 1.2
+    status: rule
+    choice: "Early preheat and oxidative soak air ratio (Olsen firing-systems)."
+  reducing_ratio:
+    value: 0.9
+    status: rule
+    choice: "Medium-reduction firing target once ch1/dogi enter body-reduction window."
+  reduce_from:
+    value: 900 degC
+    status: rule
+    choice: "Reduction onset temperature for stoneware body flashing."
+  climb:
+    value: 35 delta_degC/hour
+    status: rule
+    choice: "Active high-fire climb rate after the 2.5-day air-duct preheat stage (p.103); completes single-zone Cone 10 climb in ~36 h."
+
+load:
+  ware:
+    value: 2200 lb
+    status: choice
+    choice: "Representative multi-chamber unglazed Bizen stoneware charge across dogi, himitsu, ch1, and kedo (~160 kg/m³ proxy)."
+  shelves:
+    value: 320 lb
+    status: choice
+    choice: "Stepped dogi shelf decks and ch1 ware shelves (kedo stacked floor-only per p.101)."
+  material:
+    value: firebrick-medium-duty-smithfield
+    status: choice
+    choice: "Fireclay thermal capacity standing in for stoneware ware and shelves."
+
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+
+site:
+  ambient: {value: 70 degF, status: choice, choice: "Standard outdoor kiln shed ambient baseline."}
+
+rating:
+  cone:
+    value: "10"
+    status: rule
+    choice: "Traditional stoneware Bizen firing target (Orton Cone 10; design2 note)."
+  temperature:
+    value: 2345 degF
+    status: rule
+    choice: "Orton Cone 10 at 60 C/h."
+
+printed:
+  dogi_length: {value: 96 in, source: fig-4-53}
+  dogi_width: {value: 120 in, source: fig-4-53}
+  dogi_crown: {value: 108 in, source: fig-4-55-side}
+  himitsu_wall: {value: 12 in, source: fig-4-53}
+  himitsu_length: {value: 11 in, source: fig-4-53}
+  himitsu_height: {value: 24 in, source: fig-4-52}
+  ch1_length: {value: 54 in, source: fig-4-53}
+  ch1_crown: {value: 60 in, source: fig-4-55-side}
+  kedo_length: {value: 34 in, source: fig-4-53}
+  kedo_crown: {value: 48 in, source: fig-4-55-side}
+  stack_length: {value: 42 in, source: fig-4-53}
+  chimney_height: {value: 300 in, source: p-99-101}
+  chimney_bore: {value: 10 in, source: p-99-101}

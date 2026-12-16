@@ -842,3 +842,100 @@ def test_a_laid_kilns_fds_case_is_cut_from_its_bricks(
         fds.write_case(FAST_FIRE, "odd", cells="7", out=tmp_path)
     assert fds.within(0.5, 0.5, [(0, 0), (1, 0), (1, 1), (0, 1)])
     assert not fds.within(1.5, 0.5, [(0, 0), (1, 0), (1, 1), (0, 1)])
+
+
+def test_scan_pack_and_ingest_design3(tmp_path: Path) -> None:
+    scan_pack = tool("scan_pack")
+    ingest = tool("ingest")
+
+    index = scan_pack.load_scan_index()
+    assert scan_pack.resolve_book_page(20, index) == ("docs/research/kiln-reference.pdf", 35)
+    assert scan_pack.resolve_book_page(46, index) == ("docs/research/kiln-reference.pdf", 8)
+    assert scan_pack.resolve_book_page(97, index) == ("docs/research/kiln-reference.pdf", 83)
+    assert scan_pack.resolve_book_page(201, index) == ("docs/research/kiln-reference.pdf", 185)
+    assert scan_pack.resolve_book_page(74, index) == (
+        "docs/research/Scanned_20261025-1022.pdf",
+        3,
+    )
+    assert scan_pack.resolve_book_page(233, index) == (
+        "docs/research/Scanned_20261025-1022.pdf",
+        5,
+    )
+    assert scan_pack.resolve_book_page(10, index) is None
+    assert scan_pack.parse_page_spec("pp. 94-96, p. 200") == [94, 95, 96, 200]
+    assert scan_pack.parse_figure_tokens(["Fig 4-36", "Figs. 8-5 to 8-7"]) == {
+        "4-36",
+        "8-5",
+        "8-7",
+    }
+
+    bidai_d2 = scan_pack.extract_design2(ROOT / "examples" / "design2" / "bidai.yaml")
+    bidai_findings = scan_pack.audit_design2(bidai_d2)
+    assert any(f["kind"] == "not_modelled" for f in bidai_findings)
+
+    kawaii_d2 = scan_pack.extract_design2(ROOT / "examples" / "design2" / "kawaii.yaml")
+    kawaii_findings = scan_pack.audit_design2(kawaii_d2)
+    assert any(
+        f["kind"] == "handedness" and "chamber-2:spy-2" in f["target"] for f in kawaii_findings
+    )
+    dossier = scan_pack.render_dossier_markdown(kawaii_d2, kawaii_findings)
+    assert "Axis Translation Banner" in dossier
+    assert "chamber-2:spy-2" in dossier
+
+    pack_dir = scan_pack.build_scan_pack("kawaii", out_root=tmp_path, render_pdfs=False)
+    assert (pack_dir / "dossier.md").is_file()
+    assert (pack_dir / "figures.yaml").is_file()
+    assert (pack_dir / "starter.yaml").is_file()
+
+    assert "chamber-2:spy-2" in ingest.summary("kawaii")
+
+
+def test_figfit_plan_and_photo_list_indexing() -> None:
+    import types
+
+    figfit = tool("figfit")
+    photo = tool("photo")
+
+    fake_geom = types.SimpleNamespace(
+        width=1.0,
+        count=3,
+        flag=True,
+        lengths=(1.0, 2.0),
+        counts=(2, 4),
+    )
+    inches_map = figfit.geometry_inches(fake_geom)
+    assert inches_map["lengths"] == pytest.approx([1.0 / 0.0254, 2.0 / 0.0254])
+    assert inches_map["counts"] == [2, 4]
+    assert "flag" not in inches_map
+
+    pl = figfit.plane_of({"kind": "plan", "at": 50.0}, fake_geom)
+    pl_flip = figfit.plane_of({"kind": "plan", "at": 50.0, "flip_y": True}, fake_geom)
+    assert pl.z_dir.Z > 0
+    assert pl_flip.z_dir.Z < 0
+
+    kawaii_path = ROOT / "examples" / "resolved" / "kawaii.yaml"
+    vals = photo.design_values(kawaii_path)
+    assert vals["chambers.crowns"][1] == pytest.approx(68.0)
+    assert photo.worked("chambers.crowns[1] - chambers.floors[1]", vals) == pytest.approx(12.5)
+    with pytest.raises(ValueError, match="index it with \\[i\\]"):
+        photo.worked("chambers.crowns", vals)
+    with pytest.raises(ValueError, match="not a list"):
+        photo.worked("doors.height[0]", vals)
+    assert photo.check(ROOT / "docs" / "modeling" / "kawaii-readings.yaml", kawaii_path) == 0
+
+
+def test_verify_pack_and_probe_design3(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    verify_pack = tool("verify_pack")
+    probe = tool("probe")
+
+    passed, summary_path = verify_pack.verify_kiln(SKUTT, out_dir=tmp_path, skip_pdf=True)
+    assert passed is True
+    assert summary_path.is_file()
+    assert (tmp_path / "sheet.png").is_file()
+    assert "**Verdict:** **PASS**" in summary_path.read_text(encoding="utf-8")
+
+    assert probe.look(SKUTT, {}, with_solid=True) == 0
+    assert "overlaps: 0" in capsys.readouterr().out
+
+    assert probe.look(ROOT / "examples" / "resolved" / "bidai.yaml", {}, with_solid=False) == 0
+    assert "Kyoto Bidai climbing kiln" in capsys.readouterr().out

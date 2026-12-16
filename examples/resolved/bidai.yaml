@@ -17,20 +17,139 @@ sources:
   cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
   record: "Design-format ledger examples/design2/bidai.yaml (2026-11 readings and open questions)"
 
+figures:
+  fig-4-36-elev:
+    title: "Kyoto Bidai kiln longitudinal side elevation"
+    page: "p.94"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 80
+    crop: [0.03, 0.41, 0.74, 0.73]
+    kind: ortho-section
+    camera_side: left
+    state: finished
+    anchors: "docs/modeling/bidai-anchors.yaml"
+    notes: "Primary vertical datum closure (42/59/65/59/56/73/41/9 in) and 19 ft 5 in overall length."
+  fig-4-36-plan:
+    title: "Kyoto Bidai kiln floor plan"
+    page: "p.94"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 80
+    crop: [0.03, 0.72, 0.74, 0.96]
+    kind: ortho-plan
+    camera_side: top
+    state: finished
+    anchors: "docs/modeling/bidai-anchors.yaml"
+    notes: "Draws matching 20 in doorway gaps on both left and right walls, 6 flues, and 73 in inside width."
+  fig-4-37:
+    title: "Chamber 1 front wall lean and arch springing ('ARCH BEGINS' at 38 in)"
+    page: "p.94"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 80
+    crop: [0.74, 0.56, 0.98, 0.96]
+    kind: ortho-section
+    camera_side: left
+    state: finished
+  fig-4-41:
+    title: "Photograph looking uphill along left wall showing 3 tall round-headed doorways and high spyholes"
+    page: "p.96"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 82
+    crop: [0.33, 0.02, 0.99, 0.34]
+    kind: photo-finished
+    camera_side: oblique-front-left
+    state: finished
+  fig-4-42:
+    title: "Firebox construction in progress (unclosed dome)"
+    page: "p.96"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 82
+    crop: [0.02, 0.34, 0.33, 0.70]
+    kind: photo-in-progress
+    camera_side: front
+    state: in-progress
+  fig-4-43:
+    title: "Firebox radial header courses and chamber 1 inlet flues in progress (dome unclosed)"
+    page: "p.96"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 82
+    crop: [0.33, 0.34, 0.99, 0.70]
+    kind: photo-in-progress
+    camera_side: front
+    state: in-progress
+  fig-8-5:
+    title: "Firebox construction stage showing piers before tatami dome closure"
+    page: "p.201"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 185
+    crop: [0.02, 0.22, 0.41, 0.56]
+    kind: photo-in-progress
+    camera_side: front
+    state: in-progress
+  fig-8-7:
+    title: "Bidai firebox elevation and plan (AIR, STOKING, 20 in retaining wall, fanned grate)"
+    page: "p.201"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 185
+    crop: [0.02, 0.02, 0.98, 0.25]
+    kind: ortho-section
+    camera_side: top
+    state: finished
+
+questions:
+  dogi-height:
+    ask: "Is the duplicated dogi crown 60 in above the ash-pit floor (5 ft per p.97) or 60 in above the grate?"
+    chooses: ["60 in above ash-pit floor", "80 in above ash-pit floor"]
+    taken: "60 in above ash-pit floor"
+    impact: "Sets firebox tatami dome height below chamber 1 springing."
+  door-height:
+    ask: "How tall are the Bidai side doorways (Fig. 4-41), floor to round-head crown?"
+    chooses: ["38 in", "44 in"]
+    taken: "44 in"
+    impact: "Must clear chamber 1-3 vault envelopes at a 3.5 in jamb setback."
+  door-2-jamb:
+    ask: "Does doorway 2 start flush at wall-1-2 or ~3.5 in aft as drawn by the 20 in extension lines?"
+    chooses: ["0 in", "3.5 in"]
+    taken: "3.5 in"
+    impact: "Leaves solid brick pier behind doorway for aizashiguchi."
+  step-1-2:
+    ask: "What is chamber 2's floor elevation given the 15 in step to chamber 3 and 73 in chimney base?"
+    chooses: ["46 in (printed vertical sum closure)", "54 in"]
+    taken: "46 in (printed vertical sum closure)"
+    impact: "Aligns transfer flues and vertical chimney base closure."
+
+unmodeled:
+  - fact: "Chamber 1 front wall leans inward ~1.5-2 in over its 38 in height to ARCH BEGINS (Fig. 4-37)"
+    source: fig-4-37
+    disposition: defer
+    why: "Wall coursing is modeled plumb until battered/leaning laid.row support is added."
+  - fact: "Hand-formed firebox retaining wall bottom-to-flue side earth slope (SIDE SLOPE LINE, Fig. 8-7)"
+    source: fig-8-7
+    disposition: out-of-scope
+    why: "Simplified as clean stepped hillside prism under the fanned grate bars."
+  - fact: "Wall foundation blocks 7 x 11 x 9 in below chamber floor datum (p.94)"
+    source: p-94-95
+    disposition: out-of-scope
+    why: "Unprinted vertical depth below ash-pit/floor datum; footing carried by hillside solid."
+
 brick:
-  length: {value: 9.5 in, source: p-94-95}
+  length: {value: 9.5 in, source: p-94-95, status: printed}
   width:
     value: 6 in
+    status: printed
     choice: "Olsen p.94 describes 9½ × 6 × 3½–6 in vernacular bricks laid with thick mortar; 6 in taken as nominal width."
   thickness:
     value: 4 in
+    band: [3.5 in, 6 in]
+    status: choice
     choice: "p.94 gives a 3½–6 in thickness range; 4 in divides the printed 12 in flues (3 courses) and 20 in pit (5 courses) cleanly."
 
 firebox:
-  length: {value: 46 in, source: fig-4-36}
-  front_wall: {value: 9.5 in, source: fig-8-7}
+  length: {value: 46 in, source: fig-4-36, status: printed}
+  front_wall: {value: 9.5 in, source: fig-8-7, band: [9.5 in, 10 in], status: printed}
   air_width:
     value: 13 in
+    band: [12 in, 14 in]
+    status: scaled
     choice: "Not printed in Fig. 8-7; scaled 12–14 in in examples/design2/bidai.yaml (middle taken: 13 in)."
   air_height: {value: 18 in, source: fig-4-36}
   lintel: {value: 5 in, source: fig-8-7}
@@ -46,6 +165,8 @@ firebox:
   springing: {value: 40 in, source: fig-4-36}
   crown:
     value: 60 in
+    question: dogi-height
+    status: choice
     choice: "Not printed on Bidai drawings (open question dogi-height); Figs. 4-43 and 8-5 show 3 inlet-pier courses (12 in to 54 in) plus a 6 in radial tatami dome collar reaching 60 in above foundation below chamber 1's 80 in springing (p.200)."
   arch_thickness: {value: 6 in, source: p-94-95}
   grate_width:
@@ -74,6 +195,8 @@ chambers:
   floors:
     - {value: 42 in, source: fig-4-36}
     - value: 46 in
+      question: step-1-2
+      status: choice
       choice: "Vertical sum closure from Fig. 4-36 printed datums (73 in chimney base - 12 in back-block = 61 in floor 3; 61 - 15 in step = 46 in floor 2; open question step-1-2)."
     - value: 61 in
       choice: "Derived from printed 73 in chimney base minus 12 in wall-3-c back-block in Fig. 4-36."
@@ -141,9 +264,13 @@ doors:
   width: {value: 20 in, source: fig-4-36}
   height:
     value: 44 in
+    question: door-height
+    status: photo
     choice: "Not printed (open question door-height); Fig. 4-41 shows tall slender round-headed doorways clearing all three chamber vault envelopes at a 3.5 in jamb setback."
   offset_from_front:
     value: 3.5 in
+    question: door-2-jamb
+    status: scaled
     choice: "Scaled doorway front jamb setback (~2.5–3.5 in on Fig. 4-36 plan; door-2-jamb), leaving solid brick piers behind the doorways for aizashiguchi."
   brick_thickness:
     value: 4.5 in

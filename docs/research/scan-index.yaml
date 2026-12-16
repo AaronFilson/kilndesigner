@@ -1,0 +1,76 @@
+# Machine-readable book-page -> PDF-page map for Olsen, The Kiln Book (4th ed.).
+# Derived from docs/research/olsen-figure-scaling.md lines 20-66.
+# Note: ``pdf_page`` values are 1-based (PyMuPDF index = pdf_page - 1).
+
+schema: 1
+books:
+  olsen_4th:
+    primary_pdf: docs/research/kiln-reference.pdf
+    secondary_pdf: docs/research/Scanned_20261025-1022.pdf
+    # Formula rules evaluated cleanly by scripts/modeling/scan_pack.py:
+    # For any book_page within [book_start, book_end]:
+    #   pdf_page = constant - book_page  (if direction == "reverse")
+    #   pdf_page = book_page + offset    (if direction == "forward")
+    ranges:
+      - {book_start: 15, book_end: 25, pdf: primary, direction: reverse, constant: 55}
+      - {book_start: 27, book_end: 51, pdf: primary, direction: reverse, constant: 54}
+      - {book_start: 58, book_end: 59, pdf: primary, direction: forward, offset: -11}
+      - {book_start: 71, book_end: 73, pdf: primary, direction: forward, offset: -12}
+      - {book_start: 76, book_end: 77, pdf: primary, direction: forward, offset: -14}
+      - {book_start: 83, book_end: 117, pdf: primary, direction: forward, offset: -14}
+      - {book_start: 123, book_end: 159, pdf: primary, direction: forward, offset: -13}
+      - {book_start: 160, book_end: 161, pdf: primary, direction: forward, offset: -12}
+      - {book_start: 163, book_end: 186, pdf: primary, direction: forward, offset: -11}
+      - {book_start: 199, book_end: 209, pdf: primary, direction: forward, offset: -16}
+      - {book_start: 222, book_end: 256, pdf: primary, direction: forward, offset: -15}
+    overrides:
+      26: {pdf: primary, pdf_page: 28, note: "also scanned at pdf_page 29"}
+      52: {pdf: primary, pdf_page: 1}
+      53: {pdf: primary, pdf_page: 2, note: "also scanned at pdf_page 41"}
+      54: {pdf: primary, pdf_page: 42}
+      55: {pdf: primary, pdf_page: 44, note: "clear scan; blurry duplicate at pdf_page 43"}
+      56: {pdf: primary, pdf_page: 45}
+      57: {pdf: primary, pdf_page: 46}
+      64: {pdf: secondary, pdf_page: 1}
+      65: {pdf: secondary, pdf_page: 2}
+      69: {pdf: primary, pdf_page: 56}
+      74: {pdf: secondary, pdf_page: 3}
+      75: {pdf: secondary, pdf_page: 4}
+      80: {pdf: primary, pdf_page: 66}
+      162: {pdf: primary, pdf_page: 150}
+      233: {pdf: secondary, pdf_page: 5}
+      296: {pdf: primary, pdf_page: 249}
+
+kilns:
+  bidai:
+    design2: examples/design2/bidai.yaml
+    book_pages: [94, 95, 96, 200, 201]
+    figures: [Fig 4-36, Fig 4-37, Fig 4-38, Fig 4-39, Fig 4-40, Fig 4-41, Fig 4-42, Fig 4-43, Fig 8-5, Fig 8-6, Fig 8-7]
+  kawaii:
+    design2: examples/design2/kawaii.yaml
+    book_pages: [96, 97, 200, 201]
+    figures: [Fig 4-45, Fig 4-46, Fig 4-47, Fig 4-48, Fig 8-7]
+  fujiwara-bizen:
+    design2: examples/design2/fujiwara-bizen.yaml
+    book_pages: [99, 100, 101, 102, 103, 104, 105]
+    figures: [Fig 4-51, Fig 4-52, Fig 4-53, Fig 4-54, Fig 4-55, Fig 4-56, Fig 4-57, Fig 4-58, Fig 4-59]
+  chappell-domura:
+    design2: examples/design2/chappell-domura.yaml
+    book_pages: [33, 126, 243]
+    figures: [Fig 4-148, Fig 4-149, Fig 4-150, Fig 4-151]
+  olsen-three-chamber:
+    design2: examples/design2/olsen-three-chamber.yaml
+    book_pages: [224]
+    figures: []
+  olsen-fast-fire:
+    design2: examples/design2/fast-fire.yaml
+    book_pages: [139, 140, 141, 142, 143, 199, 204]
+    figures: [Fig 5-35, Fig 5-36, Fig 5-37, Fig 5-38, Fig 5-39, Fig 5-40, Fig 5-43, Fig 5-44, Fig 5-46, Fig 5-47, Fig 8-13]
+  kahler-salt:
+    design2: examples/design2/kahler-salt.yaml
+    book_pages: [136, 137]
+    figures: [Fig 5-17, Fig 5-18, Fig 5-19, Fig 5-20, Fig 5-21]
+  meaders-david:
+    design2: examples/design2/meaders-david.yaml
+    book_pages: [115]
+    figures: [Fig 4-105, Fig 4-106, Fig 4-107]

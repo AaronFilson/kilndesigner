@@ -112,10 +112,12 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     vdim(ax, 0.0, chm_top, tot_in + 23.0, f"{label(g.chimney_top_z)} top", ref=tot_in)
 
     # Annotate vault spy/vapour holes & front firebox AIR/STOKING clearly spaced vertically
+    top_pad = max(18.0, 0.13 * chm_top)
+    fb_top = inches(g.fb_crown + g.fb_arch + g.overcoat)
     ax.annotate(
         "AIR / lintel /\nSTOKING",
         (0.0, inches(g.air_height + g.lintel / 2)),
-        (-4.0, inches(g.fb_crown) + 30.0),
+        (-4.0, fb_top + top_pad * 0.95),
         fontsize=6.5,
         color=PORT,
         ha="right",
@@ -123,8 +125,8 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
     )
     ax.annotate(
         "ENCLOSED\nDOGI DOME",
-        (inches(g.fb_length * 0.38), inches(g.fb_crown + g.fb_arch + g.overcoat)),
-        (inches(g.fb_length * 0.38), inches(g.fb_crown) + 32.0),
+        (inches(g.fb_length * 0.38), fb_top),
+        (inches(g.fb_length * 0.38), fb_top + top_pad * 1.05),
         fontsize=6,
         color=INK,
         ha="center",
@@ -149,7 +151,7 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
         ax.annotate(
             "DOGI SIDE\nSTOKE",
             (inches(fsy), inches(fsz + fsh)),
-            (inches(fsy) + 1.0, inches(g.fb_crown) + 15.0),
+            (inches(fsy) + 1.0, fb_top + top_pad * 0.3),
             fontsize=5.5,
             color=PORT,
             ha="center",
@@ -181,11 +183,12 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
                 f"{short(g.spy_sills[i])} spy",
                 text_right=True,
             )
+        roof_top = inches(g.floors[i] + g.crowns[i] + g.arch_thickness + g.overcoat)
         if i == 0:
             ax.annotate(
                 "SPYHOLE\n(side wall)",
                 (y_spy, z_spy + r_spy),
-                (y_spy, inches(g.floors[i] + g.crowns[i]) + 22.0),
+                (y_spy, roof_top + top_pad * 0.7),
                 fontsize=6,
                 color=SPY,
                 ha="center",
@@ -197,7 +200,7 @@ def _side(ax: Axes, solid: Solid[ClimbingGeometry]) -> None:
             ax.annotate(
                 "VAPOR\nHOLES" if i == 1 else f"VAPOR\nCH{i + 1}",
                 (inches(y0 + u_port), inches(z_port)),
-                (inches(y0 + u_port), inches(g.floors[i] + g.crowns[i]) + 22.0),
+                (inches(y0 + u_port), roof_top + top_pad * 0.7),
                 fontsize=6,
                 color=PORT,
                 ha="center",

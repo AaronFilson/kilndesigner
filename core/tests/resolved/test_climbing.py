@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 from typing import Any
 
 import build123d as bd
 import pytest
 from matplotlib.figure import Figure
+from matplotlib.patches import Polygon
 
 from kilndesigner.resolved import climbing, climbing_drawing, climbing_heat, climbing_report, laid
 from kilndesigner.resolved.build import geometry, load, varied
 from kilndesigner.resolved.climbing import ClimbingGeometry, ClimbingKiln, build, steel_weight
 from kilndesigner.resolved.climbing_drawing import draw
-from kilndesigner.resolved.drawing import inches, label_clashes
+from kilndesigner.resolved.drawing import geometry_label_clashes, inches, label_clashes
 from kilndesigner.resolved.solid import (
     MM,
     PART_COLORS,
@@ -556,9 +558,80 @@ def test_kawaii_solid_side_domed_vaults_ports_and_connectivity(
 
     fig = draw(kawaii_kiln, kawaii_solid)
     assert label_clashes(fig) == []
+    assert geometry_label_clashes(fig) == []
     assert all(c.verdict == "agrees" for c in kawaii_report.checks)
     assert kawaii_report.firing.reached
     md = kawaii_report.markdown()
     assert "lintel doors" in md
     assert "2 dogi side stoke holes" in md
     assert "door-bricking stoke holes" in md
+
+
+def test_geometry_label_clashes_direct() -> None:
+    fig = Figure(figsize=(8, 4), dpi=100)
+    # 1. Axes without hatched polygons
+    ax_plain = fig.add_subplot(121)
+    ax_plain.text(0.5, 0.5, "No hatch")
+
+    # 2. Axes with U-shaped hatched polygon + tiny triangle
+    ax = fig.add_subplot(122)
+    ax.set_xlim(0.0, 100.0)
+    ax.set_ylim(0.0, 100.0)
+    u_poly = Polygon(
+        [(10, 10), (90, 10), (90, 60), (75, 60), (75, 25), (25, 25), (25, 60), (10, 60)],
+        closed=True,
+        hatch="////",
+        facecolor="#eee",
+    )
+    tiny = Polygon([(5, 85), (7, 85), (6, 87)], closed=True, hatch="////", facecolor="#eee")
+    ax.add_patch(u_poly)
+    ax.add_patch(tiny)
+
+    ax.text(50.0, 50.0, "Plain text skipped")
+    ax.annotate("", (15.0, 15.0), (50.0, 90.0))  # empty text skipped
+    hidden = ax.annotate("Hidden", (15.0, 15.0), (15.0, 15.0))
+    hidden.set_visible(False)
+
+    # Inside the U hollow: bbox overlaps pbox, yet points & vertices sit clear -> no clash
+    ax.annotate("Hollow safe", (50.0, 20.0), (50.0, 48.0), ha="center", va="center")
+    # Outside above U with leader arrow into U masonry -> no clash
+    ax.annotate(
+        "Leader safe",
+        (15.0, 45.0),
+        (50.0, 92.0),
+        ha="center",
+        arrowprops={"arrowstyle": "-", "lw": 0.6},
+    )
+    # Overlaps hatched masonry text box -> clash
+    ax.annotate("CLASH ON BRICK", (50.0, 17.0), (50.0, 17.0), ha="center", va="center")
+    # Text box contains tiny polygon vertex -> clash
+    ax.annotate("COVER TINY", (6.0, 86.0), (6.0, 86.0), ha="center", va="center")
+
+    found = {lbl for lbl, _ in geometry_label_clashes(fig, min_overlap_px=12.0)}
+    assert "CLASH ON BRICK" in found
+    assert "COVER TINY" in found
+    assert "Hollow safe" not in found
+    assert "Leader safe" not in found
+    # High min_overlap_px skips small overlap polygons
+    assert [lbl for lbl, _ in geometry_label_clashes(fig, min_overlap_px=1e6)] == []
+
+
+def test_design3_climbing_reports_and_sheet_no_masonry_clash(
+    bidai_kiln: ClimbingKiln,
+    bidai_solid: Solid[ClimbingGeometry],
+    bidai_report: climbing_report.ClimbingReport,
+    kawaii_report: climbing_report.ClimbingReport,
+) -> None:
+    bidai_fig = draw(bidai_kiln, bidai_solid)
+    assert label_clashes(bidai_fig) == []
+    assert geometry_label_clashes(bidai_fig) == []
+
+    for rep in (bidai_report, kawaii_report):
+        data = rep.to_dict()
+        assert len(data["unmodeled"]) >= 1
+        assert "## Unmodeled observations" in rep.markdown()
+
+    empty_unmodeled = dataclasses.replace(
+        bidai_report, kiln=bidai_kiln.model_copy(update={"unmodeled": ()})
+    )
+    assert "## Unmodeled observations" not in empty_unmodeled.markdown()

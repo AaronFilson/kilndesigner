@@ -165,10 +165,17 @@ def geometry_inches(geometry: Any) -> dict[str, Any]:
             value = getattr(geometry, name)
         except Exception:
             continue
+        if isinstance(value, bool):
+            continue
         if isinstance(value, float):
             names[name] = value / IN
         elif isinstance(value, int):
             names[name] = value
+        elif isinstance(value, tuple):
+            if all(isinstance(v, float) for v in value):
+                names[name] = [v / IN for v in value]
+            elif all(isinstance(v, int) and not isinstance(v, bool) for v in value):
+                names[name] = list(value)
     ports = getattr(geometry, "ports", None)
     if ports is not None:
         names["port_z"] = [p.z / IN for p in ports]  # the left wall's, then the right's
@@ -279,7 +286,11 @@ def plane_of(view: dict[str, Any], g: Any) -> bd.Plane:
     if kind == "across":
         y = view["at"] * IN if "at" in view else g.depth / 2
         return bd.Plane(origin=(0, y * MM, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0))
-    raise ValueError(f"no view {kind!r}: across or side")
+    if kind == "plan":
+        z = float(view.get("at", 0.0)) * IN
+        z_dir = (0, 0, -1 if view.get("flip_y") else 1)
+        return bd.Plane(origin=(0, 0, z * MM), x_dir=(0, 1, 0), z_dir=z_dir)
+    raise ValueError(f"no view {kind!r}: across, side or plan")
 
 
 def load(design: Path, changes: dict[str, str]) -> tuple[Any, Any]:
@@ -324,15 +335,18 @@ def check(
     figure: dict[str, Any],
     changes: dict[str, str],
     brief: bool,
+    built_solid: Any | None = None,
 ) -> None:
-    _, solid = load(Path(anchors["kiln"]), changes)
-    g = solid.geometry
+    solid_obj = built_solid if built_solid is not None else load(Path(anchors["kiln"]), changes)[1]
+    g = solid_obj.geometry
     image = render(ROOT / anchors["pdf"], figure)
     frame, rows = frame_of(figure)
     names = geometry_inches(g)
     grey = np.asarray(image)
     ink = ndimage.binary_dilation(grey < 150, iterations=2)
-    judged = [judge(ink, frame, line) for line in lines_of(cut(solid, plane_of(figure["view"], g)))]
+    judged = [
+        judge(ink, frame, line) for line in lines_of(cut(solid_obj, plane_of(figure["view"], g)))
+    ]
     judged = [j for j in judged if j["verdict"] != "off the figure"]
     for row in rows:  # the model's value for each printed dimension that names one
         try:
@@ -392,7 +406,9 @@ def check(
         print(
             f"  {j['verdict']:9} {shift}  ink {j['here']:.0%} here, {j['best']:.0%} best  {name(j)}"
         )
-    out = ROOT / anchors.get("out", f"out/{Path(anchors['kiln']).stem}/figfit")
+    out_val = anchors.get("out", f"out/{Path(anchors['kiln']).stem}/figfit")
+    out_raw = Path(out_val)
+    out = out_raw if out_raw.is_absolute() else (ROOT / out_raw)
     out.mkdir(parents=True, exist_ok=True)
     target = out / f"{label}-overlay.png"
     overlay(image, frame, rows, judged).save(target)

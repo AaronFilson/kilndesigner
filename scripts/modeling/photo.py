@@ -98,25 +98,44 @@ def scale_of(ruler: dict[str, Any]) -> float:
     return (marks[-1] - marks[0]) / ((len(marks) - 1) * ruler["unit"])
 
 
-def design_values(path: Path) -> dict[str, float]:
-    """A design file's values by section.key: a length in inches, any other number as it is.
-    Values that are neither (a material's name, a temperature) are left out."""
+def _parse_scalar_or_length(value: Any) -> float | None:
     from kilndesigner.units import parse_quantity, si
 
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return si(parse_quantity(value, "[length]"), "m") / INCH
+        except ValueError:
+            return None
+    return None
+
+
+def design_values(path: Path) -> dict[str, Any]:
+    """A design file's values by section.key (and lists): lengths in inches, numbers as-is.
+    Values that are neither (a material's name, a temperature) are left out."""
     data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
-    out: dict[str, float] = {}
+    out: dict[str, Any] = {}
     for section, part in data.items():
         if not isinstance(part, dict):
             continue
         for key, entry in part.items():
-            value = entry.get("value") if isinstance(entry, dict) else None
-            if isinstance(value, (int, float)):
-                out[f"{section}.{key}"] = float(value)
-            elif isinstance(value, str):
-                try:
-                    out[f"{section}.{key}"] = si(parse_quantity(value, "[length]"), "m") / INCH
-                except ValueError:
-                    continue
+            if isinstance(entry, dict):
+                parsed = _parse_scalar_or_length(entry.get("value"))
+                if parsed is not None:
+                    out[f"{section}.{key}"] = parsed
+            elif isinstance(entry, list):
+                seq: list[float] = []
+                for item in entry:
+                    if not isinstance(item, dict):
+                        break
+                    parsed = _parse_scalar_or_length(item.get("value"))
+                    if parsed is None:
+                        break
+                    seq.append(parsed)
+                else:
+                    if seq:
+                        out[f"{section}.{key}"] = seq
     return out
 
 
@@ -128,8 +147,8 @@ _OPERATORS: tuple[tuple[type[ast.operator], Callable[[float, float], float]], ..
 )
 
 
-def worked(expression: str, values: dict[str, float]) -> float:
-    """Arithmetic on a design's values: numbers, section.key names, + - * / and brackets."""
+def worked(expression: str, values: dict[str, Any]) -> float:
+    """Arithmetic on a design's values: numbers, section.key names, indexing, + - * /."""
 
     def of(node: ast.expr) -> float:
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
@@ -138,7 +157,23 @@ def worked(expression: str, values: dict[str, float]) -> float:
             name = f"{node.value.id}.{node.attr}"
             if name not in values:
                 raise ValueError(f"{name} is not a length or a number in the design")
-            return values[name]
+            val = values[name]
+            if not isinstance(val, (int, float)):
+                raise ValueError(f"{name} is a list; index it with [i]")
+            return float(val)
+        if (
+            isinstance(node, ast.Subscript)
+            and isinstance(node.value, ast.Attribute)
+            and isinstance(node.value.value, ast.Name)
+            and isinstance(node.slice, ast.Constant)
+            and isinstance(node.slice.value, int)
+            and not isinstance(node.slice.value, bool)
+        ):
+            name = f"{node.value.value.id}.{node.value.attr}"
+            seq = values.get(name)
+            if not isinstance(seq, list):
+                raise ValueError(f"{name} is not a list of lengths or numbers")
+            return float(seq[node.slice.value])
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             return -of(node.operand)
         if isinstance(node, ast.BinOp):

@@ -13,7 +13,15 @@ import pytest
 
 from kilndesigner.resolved import elements
 from kilndesigner.resolved.build import KINDS, geometry, kind_of, load, varied
-from kilndesigner.resolved.model import Resolved, read
+from kilndesigner.resolved.model import (
+    FigureSpec,
+    QuestionSpec,
+    Resolved,
+    Strict,
+    UnmodeledItem,
+    Value,
+    read,
+)
 from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, fresh, overlaps, pieces
 
 ROOT = Path(__file__).parents[3]
@@ -133,3 +141,117 @@ def test_a_part_is_in_one_solid_at_a_time() -> None:
     _ = many.compound
     with pytest.raises(ValueError, match=r"0, 1, 2 and others: already part of another solid"):
         _ = Solid(None, many.parts).compound
+
+
+def test_design3_schema_and_cross_references() -> None:
+    val_printed = Value(value="12 in", source="fig-1", band=("10 in", "14 in"), courses=3)
+    assert val_printed.resolved_status() == "printed"
+    val_scaled = Value(value="9 in", source="fig-1", status="scaled")
+    assert val_scaled.resolved_status() == "scaled"
+    val_choice = Value(value="4 in", choice="standard course", question="q-1")
+    assert val_choice.resolved_status() == "choice"
+
+    with pytest.raises(ValueError, match="courses must be at least 1"):
+        Value(value="4 in", source="s", courses=0)
+
+    fig = FigureSpec(
+        title="Elevation",
+        page="p.94",
+        pdf="docs/research/kiln-reference.pdf",
+        pdf_page=80,
+        crop=(0.1, 0.2, 0.9, 0.8),
+        kind="ortho-section",
+        camera_side="left",
+    )
+    assert fig.state == "finished"
+
+    with pytest.raises(ValueError, match="pdf_page must be >= 1"):
+        FigureSpec(title="Bad", page="p.1", pdf_page=0, kind="schematic", camera_side="top")
+    with pytest.raises(ValueError, match="crop must satisfy"):
+        FigureSpec(
+            title="Bad crop",
+            page="p.1",
+            crop=(0.5, 0.2, 0.5, 0.8),
+            kind="schematic",
+            camera_side="top",
+        )
+
+    q = QuestionSpec(ask="Height?", chooses=("36 in", "40 in"), taken="40 in", impact="Wall rise")
+    u = UnmodeledItem(
+        fact="Wood shelf props", source="fig-1", disposition="defer", why="Minor detail"
+    )
+
+    # Section subclass wrapper inside Resolved exercises _sources_exist
+    class MiniSection(Strict):
+        w: Value
+        h: Value
+
+    class MiniResolved(Resolved):
+        schema_version: int  # type: ignore[assignment]
+        sec: MiniSection
+
+    ok = MiniResolved(
+        schema_version=3,
+        name="mini",
+        sources={"s1": "book p.1"},
+        figures={"fig-1": fig},
+        questions={"q-1": q},
+        unmodeled=(u,),
+        sec=MiniSection(w=val_printed, h=val_choice),
+    )
+    assert ok.unmodeled[0].disposition == "defer"
+
+    with pytest.raises(ValueError, match="source 'missing-fig' is not in the file's sources"):
+        MiniResolved(
+            schema_version=3,
+            name="bad-src",
+            sources={"s1": "book p.1"},
+            sec=MiniSection(
+                w=Value(value="1 in", source="missing-fig"), h=Value(value="1 in", choice="ok")
+            ),
+        )
+    with pytest.raises(ValueError, match="question 'missing-q' is not in the file's questions"):
+        MiniResolved(
+            schema_version=3,
+            name="bad-q",
+            sources={"s1": "book p.1"},
+            sec=MiniSection(
+                w=Value(value="1 in", source="s1"),
+                h=Value(value="1 in", choice="ok", question="missing-q"),
+            ),
+        )
+    with pytest.raises(ValueError, match="unmodeled: source 'missing-fig' is not in the file's"):
+        MiniResolved(
+            schema_version=3,
+            name="bad-u",
+            sources={"s1": "book p.1"},
+            unmodeled=(
+                UnmodeledItem(fact="f", source="missing-fig", disposition="out-of-scope", why="w"),
+            ),
+            sec=MiniSection(w=Value(value="1 in", source="s1"), h=Value(value="1 in", choice="ok")),
+        )
+
+
+@pytest.mark.geometry
+def test_overlaps_and_pieces_non_box_shapes() -> None:
+    assert overlaps(Solid(None, ())) == []
+    cyl_a = KilnPart("ca", "wall", "brick", bd.Pos(0, 0, 0) * bd.Cylinder(radius=1.0, height=2.0))
+    cyl_b = KilnPart("cb", "wall", "brick", bd.Pos(1.5, 0, 0) * bd.Cylinder(radius=1.0, height=2.0))
+    cyl_c = KilnPart("cc", "wall", "brick", bd.Pos(2.5, 0, 0) * bd.Cylinder(radius=1.0, height=2.0))
+    cyl_far = KilnPart(
+        "cf", "wall", "brick", bd.Pos(10.0, 0, 0) * bd.Cylinder(radius=1.0, height=2.0)
+    )
+    # Orthogonal Z-offset non-overlapping cylinders test o1/o2 quick rejects and solid union
+    cyl_z = KilnPart("cz", "wall", "brick", bd.Pos(0, 0, 5.0) * bd.Cylinder(radius=1.0, height=2.0))
+    ov = overlaps(Solid(None, (cyl_a, cyl_b, cyl_z, cyl_far)))
+    assert len(ov) == 1
+    assert ov[0][0] == "ca"
+    assert ov[0][1] == "cb"
+
+    # Diamond/cycle in pieces exercises path compression + already-same-root skip in non_box_pairs
+    c_mid_top = KilnPart(
+        "ct", "wall", "brick", bd.Pos(1.25, 0.5, 0) * bd.Cylinder(radius=1.0, height=2.0)
+    )
+    # Put chain reversed so rb < ra hits both union directions
+    grp = pieces([cyl_far.solid, cyl_c.solid, cyl_b.solid, c_mid_top.solid, cyl_a.solid])
+    assert sorted(sorted(g) for g in grp) == [[0], [1, 2, 3, 4]]

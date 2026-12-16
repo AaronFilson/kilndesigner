@@ -112,61 +112,143 @@ def fresh(part: KilnPart, place: bd.Location | None = None) -> KilnPart:
     return KilnPart(part.name, part.kind, part.material, body)
 
 
+@dataclass(frozen=True, slots=True)
+class _PartBox:
+    index: int
+    name: str
+    body: bd.Part
+    bounds: tuple[tuple[float, float], tuple[float, float], tuple[float, float]]
+    is_box: bool
+
+
+def _part_box(index: int, name: str, body: bd.Part) -> _PartBox:
+    bb = body.bounding_box()
+    bounds = (
+        (float(bb.min.X), float(bb.max.X)),
+        (float(bb.min.Y), float(bb.max.Y)),
+        (float(bb.min.Z), float(bb.max.Z)),
+    )
+    bbox_vol = max(
+        0.0,
+        (bounds[0][1] - bounds[0][0])
+        * (bounds[1][1] - bounds[1][0])
+        * (bounds[2][1] - bounds[2][0]),
+    )
+    # Any solid filling its AABB to within 1e-3 mm^3 (1e-12 m^3) equals its AABB for overlap/gap.
+    is_box = bbox_vol > 1e-6 and abs(float(body.volume) - bbox_vol) <= max(1e-3, 1e-6 * bbox_vol)
+    return _PartBox(index=index, name=name, body=body, bounds=bounds, is_box=is_box)
+
+
+def _sweep_axis(entries: Sequence[_PartBox]) -> int:
+    spans = [
+        max(e.bounds[axis][1] for e in entries) - min(e.bounds[axis][0] for e in entries)
+        for axis in (0, 1, 2)
+    ]
+    return spans.index(max(spans))
+
+
 def overlaps(solid: Solid[Any], least: float = 1e-12) -> list[tuple[str, str, float]]:
     """Every pair of parts that share space, with the volume they share (m³), over ``least``.
     Parts of a kiln only touch; two in one place is a mistake in the layout, or a size that
-    doesn't fit. Pairs whose boxes are apart are passed without asking the kernel."""
-    boxes = [(p.name, p.solid, p.solid.bounding_box()) for p in solid.parts]
-    out: list[tuple[str, str, float]] = []
-    for i, (name, a, box_a) in enumerate(boxes):
-        for other, b, box_b in boxes[i + 1 :]:
-            apart = any(
-                getattr(box_a.max, axis) <= getattr(box_b.min, axis) + 1e-6
-                or getattr(box_b.max, axis) <= getattr(box_a.min, axis) + 1e-6
-                for axis in ("X", "Y", "Z")
-            )
-            if apart:
+    doesn't fit. Uses sweep-and-prune on bounding boxes and exact box arithmetic where valid."""
+    if not solid.parts:
+        return []
+    ordered = [_part_box(i, p.name, p.solid) for i, p in enumerate(solid.parts)]
+    sweep = _sweep_axis(ordered)
+    o1, o2 = (ax for ax in (0, 1, 2) if ax != sweep)
+    ordered.sort(key=lambda e: e.bounds[sweep][0])
+    hits: list[tuple[int, int, str, str, float]] = []
+    for i, a in enumerate(ordered):
+        a_min_s, a_max_s = a.bounds[sweep]
+        a_min_1, a_max_1 = a.bounds[o1]
+        a_min_2, a_max_2 = a.bounds[o2]
+        for b in ordered[i + 1 :]:
+            b_min_s, b_max_s = b.bounds[sweep]
+            if b_min_s >= a_max_s - 1e-6:
+                break
+            b_min_1, b_max_1 = b.bounds[o1]
+            if a_max_1 <= b_min_1 + 1e-6 or b_max_1 <= a_min_1 + 1e-6:
                 continue
-            # The kernel gives nothing at all where two bodies don't meet
-            shared = float(getattr(a & b, "volume", 0.0)) / MM**3
+            b_min_2, b_max_2 = b.bounds[o2]
+            if a_max_2 <= b_min_2 + 1e-6 or b_max_2 <= a_min_2 + 1e-6:
+                continue
+            if a.is_box and b.is_box:
+                dx = max(0.0, min(a_max_s, b_max_s) - max(a_min_s, b_min_s))
+                dy = max(0.0, min(a_max_1, b_max_1) - max(a_min_1, b_min_1))
+                dz = max(0.0, min(a_max_2, b_max_2) - max(a_min_2, b_min_2))
+                shared = (dx * dy * dz) / MM**3
+            else:
+                shared = float(getattr(a.body & b.body, "volume", 0.0)) / MM**3
             if shared > least:
-                out.append((name, other, shared))
-    return out
+                lo, hi = (a, b) if a.index < b.index else (b, a)
+                hits.append((lo.index, hi.index, lo.name, hi.name, shared))
+    hits.sort(key=lambda item: (item[0], item[1]))
+    return [(n1, n2, vol) for _, _, n1, n2, vol in hits]
+
+
+def _uf_find(parent: list[int], x: int) -> int:
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
+
+
+def _uf_union(parent: list[int], a: int, b: int) -> None:
+    ra, rb = _uf_find(parent, a), _uf_find(parent, b)
+    if ra == rb:
+        return
+    if ra < rb:
+        parent[rb] = ra
+    else:
+        parent[ra] = rb
 
 
 def pieces(bodies: Sequence[bd.Part], gap: float = 1e-6) -> list[list[int]]:
     """The bodies gathered into pieces: each a list of indexes whose bodies touch one another,
     directly or through others, within ``gap`` (m). A frame is one piece; a member alone in
     a piece of its own touches no other steel."""
+    if not bodies:
+        return []
     tol = gap * MM
-    boxes = [b.bounding_box() for b in bodies]
-    left = list(range(len(bodies)))
-    out: list[list[int]] = []
-    while left:
-        piece = [left.pop(0)]
-        grew = True
-        while grew:
-            grew = False
-            for i in list(left):
-                bi = boxes[i]
-                for j in piece:
-                    bj = boxes[j]
-                    if (
-                        bi.max.X + tol < bj.min.X
-                        or bj.max.X + tol < bi.min.X
-                        or bi.max.Y + tol < bj.min.Y
-                        or bj.max.Y + tol < bi.min.Y
-                        or bi.max.Z + tol < bj.min.Z
-                        or bj.max.Z + tol < bi.min.Z
-                    ):
-                        continue
-                    if bodies[i].distance_to(bodies[j]) < tol:
-                        piece.append(i)
-                        left.remove(i)
-                        grew = True
-                        break
-        out.append(sorted(piece))
-    return out
+    tol_sq = tol * tol
+    ordered = [_part_box(i, "", body) for i, body in enumerate(bodies)]
+    sweep = _sweep_axis(ordered)
+    o1, o2 = (ax for ax in (0, 1, 2) if ax != sweep)
+    ordered.sort(key=lambda e: e.bounds[sweep][0])
+    n = len(bodies)
+    parent = list(range(n))
+    non_box_pairs: list[tuple[_PartBox, _PartBox]] = []
+    for i, a in enumerate(ordered):
+        a_min_s, a_max_s = a.bounds[sweep]
+        a_min_1, a_max_1 = a.bounds[o1]
+        a_min_2, a_max_2 = a.bounds[o2]
+        for b in ordered[i + 1 :]:
+            b_min_s, b_max_s = b.bounds[sweep]
+            if b_min_s > a_max_s + tol:
+                break
+            b_min_1, b_max_1 = b.bounds[o1]
+            if a_max_1 + tol < b_min_1 or b_max_1 + tol < a_min_1:
+                continue
+            b_min_2, b_max_2 = b.bounds[o2]
+            if a_max_2 + tol < b_min_2 or b_max_2 + tol < a_min_2:
+                continue
+            if a.is_box and b.is_box:
+                ds = max(0.0, a_min_s - b_max_s, b_min_s - a_max_s)
+                d1 = max(0.0, a_min_1 - b_max_1, b_min_1 - a_max_1)
+                d2 = max(0.0, a_min_2 - b_max_2, b_min_2 - a_max_2)
+                if (ds * ds + d1 * d1 + d2 * d2) < tol_sq:
+                    _uf_union(parent, a.index, b.index)
+            else:
+                non_box_pairs.append((a, b))
+    for a, b in non_box_pairs:
+        if _uf_find(parent, a.index) == _uf_find(parent, b.index):
+            continue
+        if a.body.distance_to(b.body) < tol:
+            _uf_union(parent, a.index, b.index)
+    groups: dict[int, list[int]] = {}
+    for idx in range(n):
+        groups.setdefault(_uf_find(parent, idx), []).append(idx)
+    return list(groups.values())
 
 
 def prism(points: list[tuple[float, float]], z: float, height: float) -> bd.Part:

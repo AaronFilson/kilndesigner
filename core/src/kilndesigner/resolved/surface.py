@@ -19,6 +19,7 @@ _MAX_SOLID_CACHE = 2
 
 RESOLVED_TO_DESIGN2: dict[str, str | None] = {
     "bidai": "bidai",
+    "fujiwara-bizen": "fujiwara-bizen",
     "kahler-salt": "kahler-salt",
     "kawaii": "kawaii",
     "meaders-groundhog": "meaders-david",
@@ -138,6 +139,7 @@ def list_resolved_models(resolved_dir: Path | None = None) -> list[dict[str, Any
                 "kind": str(getattr(kiln, "kind", "")),
                 "design2_id": RESOLVED_TO_DESIGN2.get(model_id),
                 "source_count": len(getattr(kiln, "sources", {}) or {}),
+                "figure_count": len(getattr(kiln, "figures", {}) or {}),
                 "value_count": len(kiln.values()),
             }
         )
@@ -184,9 +186,20 @@ def resolved_detail(
                 "value": str(val.value),
                 "source": val.source,
                 "choice": val.choice,
+                "status": val.resolved_status(),
+                **({"band": [str(b) for b in val.band]} if val.band is not None else {}),
+                **({"courses": val.courses} if val.courses is not None else {}),
+                **({"question": val.question} if val.question is not None else {}),
             }
             for vp, val in kiln.values()
         ]
+        figures_payload = {
+            fk: fig.model_dump(exclude_none=True) for fk, fig in kiln.figures.items()
+        }
+        questions_payload = {
+            qk: q.model_dump(exclude_none=True) for qk, q in kiln.questions.items()
+        }
+        unmodeled_payload = [u.model_dump(exclude_none=True) for u in kiln.unmodeled]
         detail: dict[str, Any] = {
             "id": model_id,
             "name": str(getattr(kiln, "name", model_id)),
@@ -197,6 +210,9 @@ def resolved_detail(
             "counts_by_kind": by_kind,
             "volumes_by_kind_m3": {k: round(v, 4) for k, v in vol_by_kind.items()},
             "values": values_ledger,
+            "figures": figures_payload,
+            "questions": questions_payload,
+            "unmodeled": unmodeled_payload,
             "report": report.to_dict(),
             "report_markdown": report.markdown(),
             "source": path.read_text(encoding="utf-8"),

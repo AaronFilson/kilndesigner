@@ -19,6 +19,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.patches import Circle, Patch, Polygon
+from matplotlib.text import Annotation, Text
 
 from kilndesigner.resolved.elements import GROOVE_OVER_COIL
 from kilndesigner.resolved.model import Resolved, RoundElectricKiln
@@ -320,7 +321,7 @@ def label_clashes(fig: Figure, *, min_overlap_px: float = 3.0) -> list[tuple[str
     margin = 1.5
     for ax in fig.axes:
         boxes = [
-            (t.get_text(), t.get_window_extent(renderer).padded(-margin))
+            (t.get_text(), Text.get_window_extent(t, renderer).padded(-margin))
             for t in ax.texts
             if t.get_visible() and t.get_text().strip()
         ]
@@ -330,6 +331,50 @@ def label_clashes(fig: Figure, *, min_overlap_px: float = 3.0) -> list[tuple[str
                 dy = min(box_a.y1, box_b.y1) - max(box_a.y0, box_b.y0)
                 if dx > min_overlap_px and dy > min_overlap_px:
                     clashes.append((label_a, label_b, dx * dy))
+    return clashes
+
+
+def geometry_label_clashes(fig: Figure, *, min_overlap_px: float = 12.0) -> list[tuple[str, float]]:
+    """Visible ``Annotation`` callouts overlapping hatched masonry polygons (>= min_overlap_px)."""
+    canvas = FigureCanvasAgg(fig)
+    canvas.draw()
+    renderer = canvas.get_renderer()
+    clashes: list[tuple[str, float]] = []
+    for ax in fig.axes:
+        polys = [p for p in ax.patches if isinstance(p, Polygon) and bool(p.get_hatch())]
+        if not polys:
+            continue
+        pboxes = [(p, p.get_window_extent(renderer)) for p in polys]
+        for t in ax.texts:
+            if not (isinstance(t, Annotation) and t.get_visible() and t.get_text().strip()):
+                continue
+            box = Text.get_window_extent(t, renderer).padded(-1.5)
+            mx, my = (box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2
+            samples = (
+                (mx, my),
+                (box.x0, box.y0),
+                (box.x1, box.y0),
+                (box.x1, box.y1),
+                (box.x0, box.y1),
+                (mx, box.y0),
+                (mx, box.y1),
+                (box.x0, my),
+                (box.x1, my),
+            )
+            best = 0.0
+            for poly, pbox in pboxes:
+                dx = min(box.x1, pbox.x1) - max(box.x0, pbox.x0)
+                dy = min(box.y1, pbox.y1) - max(box.y0, pbox.y0)
+                area = dx * dy if dx > 0.0 and dy > 0.0 else 0.0
+                if area < min_overlap_px:
+                    continue
+                verts = poly.get_transform().transform(poly.get_xy())
+                if any(poly.contains_point(pt) for pt in samples) or any(
+                    box.contains(float(vx), float(vy)) for vx, vy in verts
+                ):
+                    best = max(best, area)
+            if best >= min_overlap_px:
+                clashes.append((t.get_text(), best))
     return clashes
 
 

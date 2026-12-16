@@ -19,13 +19,88 @@ sources:
   cibse: "CIBSE Guide Table C3.7, normal emissivities (docs/research/electric-and-thermal.md §4.7)"
   record: "Design-format ledger examples/design2/kawaii.yaml (2026-11 owner answers and open questions)"
 
+figures:
+  fig-4-45:
+    title: "Kawaii chamber kiln before earth mix plastering (left side & dogi)"
+    page: "p.97"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 83
+    crop: [0.00, 0.42, 0.65, 0.76]
+    kind: photo-finished
+    camera_side: oblique-front-left
+    state: finished
+    notes: "Shows completed side-domed tatami vaults, 4 square-headed doorways along left side, and dogi side stoke holes."
+  fig-4-46:
+    title: "Chamber 2 square-headed doorway, opposite doorway, door-bricking stoke hole & upper spyhole"
+    page: "p.97"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 83
+    crop: [0.64, 0.42, 0.98, 0.76]
+    kind: photo-finished
+    camera_side: left
+    state: finished
+    readings: "docs/modeling/kawaii-readings.yaml"
+    notes: "Looks straight through open chamber 2 left doorway out through opposite right doorway to outdoor fence."
+  fig-4-47:
+    title: "6-flue rear chimney horizontal exit slots between 2-course piers under cover tiles"
+    page: "p.97"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 83
+    crop: [0.00, 0.76, 0.36, 1.00]
+    kind: photo-finished
+    camera_side: oblique-rear-left
+    state: finished
+  fig-4-48:
+    title: "Interior of 3rd chamber showing uniform partition flues"
+    page: "p.97"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 83
+    crop: [0.35, 0.76, 0.65, 1.00]
+    kind: photo-interior
+    camera_side: interior
+    state: interior
+  fig-8-7:
+    title: "Duplicated Bidai firebox elevation and plan"
+    page: "p.201"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 185
+    crop: [0.02, 0.02, 0.98, 0.25]
+    kind: ortho-section
+    camera_side: top
+    state: finished
+
+questions:
+  door-height:
+    ask: "How tall is chamber 2's doorway in Fig. 4-46, from sill to lintel soffit?"
+    chooses: ["9 courses (~36 in)", "10 courses (~40 in)", "11 courses (~44 in)"]
+    taken: "10 courses (~40 in)"
+    impact: "Sets doorway opening height and side-wall springline below 44 in lintel top."
+  floor-step:
+    ask: "What chamber-to-chamber floor step within p.97's printed 12 to 15 in range?"
+    chooses: ["12 in", "13.5 in", "15 in"]
+    taken: "13.5 in"
+    impact: "Sets uphill chamber floor progression and total hill rise."
+
+unmodeled:
+  - fact: "Timber vertical/horizontal bracing timbers photographed in Fig. 4-45 beside A36 steel buckstays"
+    source: fig-4-45
+    disposition: defer
+    why: "Modeled with structural steel L3x3x1/4 buckstays pending optional timber bracing kind."
+  - fact: "Unprinted firing schedule and cone log (pp.96-97 omit firing hours and wood weight)"
+    source: p-96-97
+    disposition: out-of-scope
+    why: "Thermal firing evaluated at representative Cone 10 stoneware climb rate."
+
 brick:
-  length: {value: 9.5 in, source: p-99}
+  length: {value: 9.5 in, source: p-99, status: printed}
   width:
     value: 6 in
+    status: photo
     choice: "Nominal 6 in vernacular brick/pier width seen in 2-course square chimney piers (Fig. 4-47) and jamb masonry (Fig. 4-46)."
   thickness:
     value: 4 in
+    band: [3.5 in, 4.5 in]
+    status: photo
     choice: "Matches the 10-course Fig. 4-46 doorway (~40 in jamb) and Fig. 4-45/4-47 multi-course walls (3.5-4 in local bricks)."
 
 firebox:
@@ -95,10 +170,19 @@ chambers:
   floors:
     - {value: 42 in, source: fig-8-7}
     - value: 55.5 in
+      band: [54 in, 57 in]
+      question: floor-step
+      status: rule
       choice: "Step of 13.5 in (midpoint of p.97 printed '12 to 15 in' step) above chamber 1's 42 in floor."
     - value: 69 in
+      band: [66 in, 72 in]
+      question: floor-step
+      status: rule
       choice: "Step of 13.5 in (midpoint of p.97 printed '12 to 15 in' step) above chamber 2's 55.5 in floor."
     - value: 82.5 in
+      band: [78 in, 87 in]
+      question: floor-step
+      status: rule
       choice: "Step of 13.5 in (midpoint of p.97 printed '12 to 15 in' step) above chamber 3's 69 in floor."
   springings:
     - value: 44 in
@@ -137,6 +221,8 @@ chambers:
     choice: "p.97 notes 'Tatami mat bricks were used in the arches and the firebox' like Bidai's 6 in tatami arches (p.95, design2/kawaii.yaml)."
   wall_side:
     value: 9.5 in
+    band: [9 in, 10 in]
+    status: rule
     choice: "Inside p.99's 9 to 10 in range for climbing chamber kiln walls, matching nominal 9.5 in brick length (design2/kawaii.yaml)."
   floor_thickness:
     value: 2.5 in
@@ -193,6 +279,10 @@ doors:
     choice: "Borrowed from Bidai plan (design2/kawaii.yaml); agrees with ~19-21 in jamb opening relative to 10 brick courses in Fig. 4-46."
   height:
     value: 40 in
+    courses: 10
+    band: [36 in, 44 in]
+    question: door-height
+    status: photo
     choice: "Fig. 4-46 shows ~10 courses (9-11) of brick from chamber sill to the underside of the lintel slab (open question door-height; 10 x 4 in = 40 in)."
   offset_from_front:
     value: 4 in

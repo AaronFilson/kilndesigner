@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Literal, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from kilndesigner.units import Quantity, parse_quantity, si
 
@@ -22,18 +22,31 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+type ValueStatus = Literal["printed", "scaled", "photo", "owner", "rule", "choice"]
+
+
 class Value(Strict):
     """One value with its basis: exactly one of a source's key and a choice's reason."""
 
     value: str | int | float
     source: str | None = None
     choice: str | None = None
+    band: tuple[str | int | float, str | int | float] | None = None
+    courses: int | None = None
+    question: str | None = None
+    status: ValueStatus | None = None
 
     @model_validator(mode="after")
     def _one_basis(self) -> Value:
         if (self.source is None) == (self.choice is None):
             raise ValueError(f"{self.value!r} needs exactly one of 'source' and 'choice'")
+        if self.courses is not None and self.courses < 1:
+            raise ValueError(f"{self.courses!r}: courses must be at least 1")
         return self
+
+    def resolved_status(self) -> str:
+        """Provenance classification: explicit ``status``, else 'printed' or 'choice'."""
+        return self.status or ("printed" if self.source is not None else "choice")
 
     def quantity(self, dimension: str) -> Quantity:
         return parse_quantity(str(self.value), dimension)
@@ -56,6 +69,71 @@ class Value(Strict):
         return str(self.value)
 
 
+class FigureSpec(Strict):
+    """Typed primary-source plate or photograph metadata linking model values to scan crops."""
+
+    title: str
+    page: str
+    pdf: str | None = None
+    pdf_page: int | None = None
+    crop: tuple[float, float, float, float] | None = None
+    kind: Literal[
+        "ortho-plan",
+        "ortho-section",
+        "ortho-elev",
+        "photo-finished",
+        "photo-in-progress",
+        "photo-interior",
+        "schematic",
+    ]
+    camera_side: Literal[
+        "front",
+        "back",
+        "left",
+        "right",
+        "top",
+        "oblique-front-left",
+        "oblique-front-right",
+        "oblique-rear-left",
+        "oblique-rear-right",
+        "interior",
+    ]
+    state: Literal["finished", "in-progress", "interior", "schematic"] = "finished"
+    anchors: str | None = None
+    readings: str | None = None
+    notes: str | None = None
+
+    @model_validator(mode="after")
+    def _valid_crop_and_page(self) -> Self:
+        if self.pdf_page is not None and self.pdf_page < 1:
+            raise ValueError(f"pdf_page must be >= 1, got {self.pdf_page}")
+        if self.crop is not None:
+            x0, y0, x1, y1 = self.crop
+            if not (0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0):
+                raise ValueError(
+                    f"crop must satisfy 0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1: {self.crop}"
+                )
+        return self
+
+
+class QuestionSpec(Strict):
+    """Open or resolved modeling question linked from values and figures."""
+
+    ask: str
+    chooses: tuple[str, ...] = ()
+    taken: str | None = None
+    impact: str | None = None
+
+
+class UnmodeledItem(Strict):
+    """Audited observation from scans/text intentionally left out or pending triage."""
+
+    fact: str
+    source: str
+    disposition: Literal["question", "defer", "out-of-scope"]
+    why: str
+
+
 class Resolved(Strict):
     """A resolved kiln of any kind: sections of values, and the sources those values name. A
     kind adds its own ``kind`` and its sections."""
@@ -63,12 +141,23 @@ class Resolved(Strict):
     schema_version: Literal[3]
     name: str
     sources: dict[str, str]
+    figures: dict[str, FigureSpec] = Field(default_factory=dict)
+    questions: dict[str, QuestionSpec] = Field(default_factory=dict)
+    unmodeled: tuple[UnmodeledItem, ...] = ()
 
     @model_validator(mode="after")
     def _sources_exist(self) -> Self:
+        known_sources = set(self.sources) | set(self.figures)
         for path, value in self.values():
-            if value.source is not None and value.source not in self.sources:
+            if value.source is not None and value.source not in known_sources:
                 raise ValueError(f"{path}: source {value.source!r} is not in the file's sources")
+            if value.question is not None and value.question not in self.questions:
+                raise ValueError(
+                    f"{path}: question {value.question!r} is not in the file's questions"
+                )
+        for item in self.unmodeled:
+            if item.source not in known_sources:
+                raise ValueError(f"unmodeled: source {item.source!r} is not in the file's sources")
         return self
 
     def values(self) -> list[tuple[str, Value]]:
