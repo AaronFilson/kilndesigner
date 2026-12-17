@@ -24,7 +24,7 @@ figures:
 questions:
   brick-grade:
     ask: "Olsen p. 93 does not print refractory brand; which brick grades represent the Suzuki kiln?"
-    taken: "ifb-k26 insulated walls/vaults & medium-duty firebrick floor/main firebox"
+    taken: "fireclay-brick-porous-norton chamber walls & doors, 6 in tatami-fireclay-brick pointed vaults + 3 in clay-straw-earth-overcoat, and dense firebrick floor/main firebox walls (replacing anachronistic modern IFB that erodes under flying wood ash)"
     impact: "shell heat loss across 14 ft wide x 7 chambers"
 brick:
   length: {value: 27 in, choice: "3-brick tatami bay module keeping 7 x 14 ft chamber B-Rep crisp"}
@@ -38,13 +38,15 @@ chambers:
   wall: {value: 10 in, source: p99-wall, band: [9 in, 10 in]}
   floor_thickness: {value: 4.5 in, choice: "4.5 in firebrick chamber floors"}
   step_rise: {value: 12 in, choice: "12 in step per chamber up hillside"}
-  material: {value: ifb-k23, choice: "2300 degF insulating chamber walls", question: brick-grade}
+  material: {value: fireclay-brick-porous-norton, choice: "porous Kyoto fireclay chamber & partition walls (modern IFB erodes under flying wood ash; docs/research/vernacular-japanese-bricks.md)", question: brick-grade}
   floor_material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick floor plinths"}
 arch:
   shape: {value: pointed, source: p95-arch}
   rise: {value: 38 in, choice: "38 in pointed arch rise meeting 6.5 ft crown"}
-  thickness: {value: 9 in, choice: "6 in tatami vault + 3 in clay-straw overcoat (p. 95)"}
-  material: {value: ifb-k23, choice: "2300 degF insulating pointed arches", question: brick-grade}
+  thickness: {value: 6 in, source: p95-arch}
+  material: {value: tatami-fireclay-brick, choice: "Olsen pp. 94-95: 6 in handmade tatami-mat brick pointed Kyoto vaults (porous fireclay surrogate per docs/research/vernacular-japanese-bricks.md)", question: brick-grade}
+  overcoat_thickness: {value: 3 in, source: p95-arch}
+  overcoat_material: {value: clay-straw-earth-overcoat, choice: "Olsen p. 95: fireclay, dirt and straw insulating overcoat"}
 firebox:
   mode: {value: dogi-dome, source: fig-4-35}
   width: {value: 120 in, source: fig-4-35, band: [120 in, 132 in]}
@@ -54,6 +56,7 @@ firebox:
   wall: {value: 9 in, choice: "9 in dense firebrick main firebox"}
   dome_rise: {value: 28 in, choice: "arched main firebox roof"}
   material: {value: firebrick-high-duty-jet-dp, choice: "high-duty firebrick firebox"}
+  dome_material: {value: tatami-fireclay-brick, choice: "Olsen pp. 95, 200: Kyoto dogi firebox dome arched with handmade tatami-mat bricks (porous fireclay surrogate)"}
   air_count: {value: 2, choice: "two front ash-pit air openings"}
   air_width: {value: 16 in, choice: "16 in air ports"}
   air_height: {value: 14 in, choice: "14 in tall air ports"}
@@ -76,7 +79,7 @@ door:
   spy_shape: {value: circular, source: p95-arch}
   spy_width: {value: 3 in, choice: "3 in draw-ring spy"}
   spy_height: {value: 3 in, choice: "circular spy"}
-  material: {value: ifb-k23, choice: "bricked side doors", question: brick-grade}
+  material: {value: fireclay-brick-porous-norton, choice: "reusable porous fireclay door closure bricking", question: brick-grade}
 partitions:
   flue_count: {value: 8, choice: "eight floor-level transfer flues across 14 ft width"}
   flue_width: {value: 6 in, choice: "6 in transfer flues"}

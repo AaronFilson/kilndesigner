@@ -31,7 +31,9 @@ def regions(kiln: ClimbingKiln) -> tuple[Region, ...]:
     g = ClimbingGeometry.of(kiln)
     brick_emiss = kiln.shell.brick_emissivity.number()
     ch_mat = library.material(kiln.chambers.material.text())
+    arch_mat = library.material((kiln.chambers.arch_material or kiln.chambers.material).text())
     fb_mat = library.material(kiln.firebox.material.text())
+    fb_dome_mat = library.material((kiln.firebox.dome_material or kiln.firebox.material).text())
     door_mat = library.material(kiln.doors.material.text())
     ov_mat = library.material(kiln.overcoat.material.text())
 
@@ -62,7 +64,7 @@ def regions(kiln: ClimbingKiln) -> tuple[Region, ...]:
     l_cyl = max(0.0, g.fb_inside_length - r_fb)
     h_dome = g.fb_crown - g.fb_springing
     dome_area = math.pi * r_fb * h_dome + math.pi * (r_fb + h_dome) / 2 * l_cyl
-    fb_area = (2.0 * l_cyl + math.pi * r_fb) * g.fb_springing + dome_area
+    fb_wall_area = (2.0 * l_cyl + math.pi * r_fb) * g.fb_springing
     floor_area = g.width * sum(g.lengths)
     mean_h = sum(g.crowns) / g.n_chambers
     age = si(kiln.overcoat.ground_hours.quantity("[time]"), "s")
@@ -71,7 +73,7 @@ def regions(kiln: ClimbingKiln) -> tuple[Region, ...]:
     return (
         Region(
             "chamber vaults",
-            ch_mat,
+            arch_mat,
             g.arch_thickness,
             lambda x: arch_area * (1.0 + 0.12 * x / max(g.arch_thickness + g.overcoat, 1e-3)),
             StillAirSurface(
@@ -97,11 +99,23 @@ def regions(kiln: ClimbingKiln) -> tuple[Region, ...]:
             StillAirSurface("vertical", g.door_height, brick_emiss),
         ),
         Region(
-            "firebox walls & dome",
+            "firebox walls",
             fb_mat,
             g.fb_front_wall,
-            lambda x: fb_area,
-            StillAirSurface("vertical", g.fb_crown, brick_emiss),
+            lambda x: fb_wall_area,
+            StillAirSurface("vertical", g.fb_springing, brick_emiss),
+            behind=ov_backing,
+        ),
+        Region(
+            "firebox dome",
+            fb_dome_mat,
+            g.fb_arch,
+            lambda x: dome_area,
+            StillAirSurface(
+                "facing_up",
+                g.width * g.fb_length / (2.0 * (g.width + g.fb_length)),
+                brick_emiss,
+            ),
             behind=ov_backing,
         ),
         Region(

@@ -310,6 +310,16 @@ def test_bidai_solid_ports_spyholes_xcaf_and_connectivity(
     # Enclosed dogi dome in staggered tatami wedge bricks: front down to y = 0, crown up to 66 in
     dome_parts = [p for p in bidai_solid.parts if p.name.startswith("firebox dome brick")]
     assert len(dome_parts) >= 18
+    assert all(p.material == "tatami-fireclay-brick" for p in dome_parts)
+    ch1_arch_parts = [p for p in bidai_solid.parts if p.name.startswith("chamber-1 arch ring")]
+    assert len(ch1_arch_parts) >= 14
+    assert all(p.material == "tatami-fireclay-brick" for p in ch1_arch_parts)
+    fb_wall_parts = [p for p in bidai_solid.parts if p.name.startswith("firebox wall ")]
+    assert len(fb_wall_parts) > 0
+    assert all(p.material == "firebrick-medium-duty-smithfield" for p in fb_wall_parts)
+    ch1_wall_parts = [p for p in bidai_solid.parts if p.name.startswith("left wall ch1")]
+    assert len(ch1_wall_parts) > 0
+    assert all(p.material == "fireclay-brick-porous-norton" for p in ch1_wall_parts)
     assert min(p.solid.bounding_box().min.Y / IN for p in dome_parts) == pytest.approx(
         0.0, abs=0.05
     )
@@ -432,9 +442,33 @@ def test_bidai_heat_report_and_chart(
     fig = climbing_report.heat_chart(bidai_kiln, bidai_report)
     assert len(fig.axes) == 2
 
-    # Steady settled path
+    # Steady settled path & tatami dome/vault report breakdown
+    assert "firebox walls" in bidai_report.loss.parts
+    assert "firebox dome" in bidai_report.loss.parts
+    assert any(r.name == "Brick limit, firebox dome" for r in bidai_report.rules)
     sp = climbing_heat.settled(bidai_kiln, bidai_kiln.rating.temperature.kelvin())
     assert sp.air > 0.0
+
+    # Variant omitting arch_material & dome_material falls back cleanly to chamber/firebox material
+    fallback_data = varied(BIDAI).model_dump(by_alias=True)
+    fallback_data["chambers"]["arch_material"] = None
+    fallback_data["firebox"]["dome_material"] = None
+    fallback_kiln = ClimbingKiln.model_validate(fallback_data)
+    fallback_solid = Solid(
+        ClimbingGeometry.of(fallback_kiln),
+        (
+            *climbing.firebox_parts(
+                ClimbingGeometry.of(fallback_kiln), "fireclay-brick-porous-norton"
+            ),
+        ),
+    )
+    assert all(
+        p.material == "fireclay-brick-porous-norton"
+        for p in fallback_solid.parts
+        if p.name.startswith("firebox dome brick")
+    )
+    fallback_rep = climbing_report.report(fallback_kiln, fallback_solid)
+    assert not any(r.name == "Brick limit, firebox dome" for r in fallback_rep.rules)
 
 
 def test_ingest_script_bidai(
@@ -500,6 +534,14 @@ def test_kawaii_solid_side_domed_vaults_ports_and_connectivity(
     assert len(pieces([p.solid for p in kawaii_solid.parts])) == 1
     assert kawaii_solid.count(climbing.STEEL_KIND) == 12
     assert kawaii_solid.count(climbing.PLUG_KIND) == 8
+    assert all(
+        p.material == "tatami-fireclay-brick"
+        for p in kawaii_solid.parts
+        if p.name.startswith(("chamber-1 arch ring", "firebox dome brick"))
+    )
+    assert "firebox walls" in kawaii_report.loss.parts
+    assert "firebox dome" in kawaii_report.loss.parts
+    assert any(r.name == "Brick limit, firebox dome" for r in kawaii_report.rules)
     left_plugs = [p for p in kawaii_solid.parts if "L stoke plug" in p.name]
     right_plugs = [p for p in kawaii_solid.parts if "R stoke plug" in p.name]
     assert len(left_plugs) == 4

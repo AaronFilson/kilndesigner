@@ -2,6 +2,7 @@
 
 import pytest
 
+from kilndesigner.ingredients import ingredients
 from kilndesigner.library import (
     UnknownEntryError,
     alloy,
@@ -64,3 +65,18 @@ def test_an_unknown_alloy_names_the_ones_there_are() -> None:
         "nikrothal-80"
     )
     assert len(alloys()) == 5
+
+
+def test_new_tatami_material_and_diy_castable_ingredients() -> None:
+    tatami = material("tatami-fireclay-brick")
+    assert tatami.kind == "building_brick"
+    assert tatami.max_service_temperature is None
+    assert tatami.status == "derived"
+    assert tatami.density == "1900 kg/m**3"
+    assert tatami.k.values[0] > 1.0
+
+    cat = ingredients()
+    assert cat["vermiculite"].role == "lightweight"
+    assert cat["vermiculite"].density is None
+    assert cat["bubble-alumina"].role == "lightweight"
+    assert cat["bubble-alumina"].density == "1.2 g/cm**3"

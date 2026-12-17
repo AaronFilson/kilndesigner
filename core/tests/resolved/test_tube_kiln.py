@@ -54,6 +54,16 @@ def test_wave3_tube_reference_kilns_and_variants(monkeypatch: pytest.MonkeyPatch
             assert len(pieces(masonry)) == 1
         elif path is TAMBA:
             assert len(built.parts) == len(solid(kiln).parts)
+            assert all(
+                p.material == "tatami-fireclay-brick"
+                for p in built.parts
+                if p.kind in ("arch", "firebox")
+            )
+            assert all(
+                p.material == "fireclay-brick-porous-norton"
+                for p in built.parts
+                if p.kind == "door"
+            )
         else:
             assert len(built.parts) > 500
 

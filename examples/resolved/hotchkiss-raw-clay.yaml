@@ -14,6 +14,7 @@ sources:
   fig-2-46: "Olsen p. 57, Fig. 2-46: domed commercial-firebrick firebox with steel hoop bracing"
   fig-2-47: "Olsen p. 57, Fig. 2-47: 34-45 in brick chimney base supporting 30 in hydraulic pipe"
   fig-2-48: "Olsen p. 57, Fig. 2-48: domed commercial-firebrick firebox with 3 front stoke holes & steel band"
+  p200-tatami: "Olsen, The Kiln Book, 4th ed., p. 200: 'The arching-over was done with handmade tatami-mat bricks, as it was in the Kawaii and Hotchkiss kilns'"
   cibse: "CIBSE Guide Table C3.7, brick normal emissivity 0.93"
   pine-wood: "Olsen p. 57 & wood-fuel.md: split softwood (15% moisture, 19.0 MJ/kg dry net)"
 figures:
@@ -83,6 +84,7 @@ firebox:
   dome_rise: {value: 20 in, source: fig-2-46, band: [16 in, 23 in]}
   band_height: {value: 2.5 in, source: fig-2-48, band: [1.25 in, 3.25 in]}
   material: {value: firebrick-high-duty-jet-dp, source: fig-2-48}
+  dome_material: {value: tatami-fireclay-brick, choice: "Olsen p. 200 & Figs. 2-46/2-48: handmade rounded tatami-mat bricks arching the firebox dome above the steel hoop band (porous fireclay surrogate per docs/research/vernacular-japanese-bricks.md)"}
   air_count: {value: 3, source: fig-2-48}
   air_width: {value: 7 in, source: fig-2-48}
   air_height: {value: 9 in, source: fig-2-48}

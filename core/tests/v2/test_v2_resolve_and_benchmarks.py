@@ -40,6 +40,15 @@ def test_all_85_design2_specs_resolve_and_stand() -> None:
         assert bom.total_volume_m3 > 0.0, path.name
 
 
+def test_tatami_kilns_resolve_to_tatami_fireclay_brick() -> None:
+    for kid in ("bidai", "kawaii", "tamba", "kyoto-climbing", "suzuki-kyoto"):
+        res = resolve_spec(load_spec(DEFAULT_DESIGN2_DIR / f"{kid}.yaml"))
+        roof_libs = [ly.library for rf in res.spec.roofs for lin in rf.linings for ly in lin.layers]
+        assert "tatami-fireclay-brick" in roof_libs, kid
+        if kid != "tamba":
+            assert "clay-straw-earth-overcoat" in roof_libs, kid
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("kiln_id", sorted(REFERENCE_SPECS))
 def test_all_52_reference_kilns_fire_and_score_benchmarks(kiln_id: str) -> None:
@@ -77,6 +86,17 @@ def test_resolved_written_sizes_outlines_benchmarks_and_svg_cache(
     tamba = resolve_spec(REFERENCE_SPECS["tamba"]).spec
     assert tamba.chambers[0].length is not None
     assert tamba.chambers[0].length.point > 5.0
+    tamba = resolve_spec(REFERENCE_SPECS["tamba"]).spec
+    assert tamba.chambers[0].length is not None
+    assert tamba.chambers[0].length.point > 5.0
+    for kid in ("tamba", "bidai", "kawaii"):
+        climbing = resolve_spec(REFERENCE_SPECS[kid]).spec
+        assert any(
+            ly.library == "tatami-fireclay-brick"
+            for rf in climbing.roofs
+            for ln in rf.linings
+            for ly in ln.layers
+        )
 
     tobe = REFERENCE_SPECS["tobe"]
     assert tobe.volume is not None

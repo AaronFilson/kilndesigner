@@ -59,6 +59,8 @@ class VaultSpec(Strict):
     rise: Value
     thickness: Value
     material: Value
+    overcoat_thickness: Value | None = None
+    overcoat_material: Value | None = None
 
 
 class ChamberFirebox(Strict):
@@ -68,6 +70,7 @@ class ChamberFirebox(Strict):
     below_grate: Value
     wall: Value
     material: Value
+    dome_material: Value | None = None
     width: Value | None = None
     stoke_count: Value | None = None
     dome_rise: Value | None = None
@@ -265,7 +268,7 @@ class VaultCurve:
         return pts
 
     def ring_polygons(
-        self, y0: float, thickness: float, steps: int = 20
+        self, y0: float, thickness: float, steps: int = 20, offset: float = 0.0
     ) -> list[list[tuple[float, float]]]:
         """Closed ``(y, z)`` polygons for each radial voussoir of ``thickness``."""
         if self.shape == "circular":
@@ -273,22 +276,24 @@ class VaultCurve:
             zc = self.springing + self.rise - rad
             ym = y0 + self.span / 2.0
             n = max(7, steps if steps % 2 == 1 else steps + 1)
-            ro = rad + thickness
+            ri = rad + offset
+            ro = ri + thickness
             out: list[list[tuple[float, float]]] = []
             for i in range(n):
                 t0 = -half + 2 * half * i / n
                 t1 = -half + 2 * half * (i + 1) / n
                 out.append(
                     [
-                        (ym + rad * math.sin(t0), zc + rad * math.cos(t0)),
-                        (ym + rad * math.sin(t1), zc + rad * math.cos(t1)),
+                        (ym + ri * math.sin(t0), zc + ri * math.cos(t0)),
+                        (ym + ri * math.sin(t1), zc + ri * math.cos(t1)),
                         (ym + ro * math.sin(t1), zc + ro * math.cos(t1)),
                         (ym + ro * math.sin(t0), zc + ro * math.cos(t0)),
                     ]
                 )
             return out
         uc, zc, rad = self._pointed_center
-        ro = rad + thickness
+        ri = rad + offset
+        ro = ri + thickness
         th0 = math.atan2(-zc, uc)
         th1 = math.atan2(self.rise - zc, uc - self.span / 2.0)
         half_n = max(5, steps // 2)
@@ -296,9 +301,10 @@ class VaultCurve:
         for i in range(half_n):
             a0 = th0 + (th1 - th0) * i / half_n
             a1 = th0 + (th1 - th0) * (i + 1) / half_n
-            # Keep apex extrados seam cleanly centered along y0 + span / 2
-            y_in_0, z_in_0 = y0 + uc - rad * math.cos(a0), self.springing + zc + rad * math.sin(a0)
-            y_in_1, z_in_1 = y0 + uc - rad * math.cos(a1), self.springing + zc + rad * math.sin(a1)
+            # Keep apex intrados & extrados seam cleanly centered along y0 + span / 2
+            y_in_0, z_in_0 = y0 + uc - ri * math.cos(a0), self.springing + zc + ri * math.sin(a0)
+            y_in_1 = y0 + self.span / 2.0 if i == half_n - 1 else y0 + uc - ri * math.cos(a1)
+            z_in_1 = self.springing + zc + ri * math.sin(a1)
             y_out_0, z_out_0 = y0 + uc - ro * math.cos(a0), self.springing + zc + ro * math.sin(a0)
             y_out_1 = y0 + self.span / 2.0 if i == half_n - 1 else y0 + uc - ro * math.cos(a1)
             z_out_1 = self.springing + zc + ro * math.sin(a1)
@@ -306,13 +312,11 @@ class VaultCurve:
         for i in range(half_n):
             a0 = th1 - (th1 - th0) * i / half_n
             a1 = th1 - (th1 - th0) * (i + 1) / half_n
-            y_in_0, z_in_0 = (
-                y0 + self.span - uc + rad * math.cos(a0),
-                self.springing + zc + rad * math.sin(a0),
-            )
+            y_in_0 = y0 + self.span / 2.0 if i == 0 else y0 + self.span - uc + ri * math.cos(a0)
+            z_in_0 = self.springing + zc + ri * math.sin(a0)
             y_in_1, z_in_1 = (
-                y0 + self.span - uc + rad * math.cos(a1),
-                self.springing + zc + rad * math.sin(a1),
+                y0 + self.span - uc + ri * math.cos(a1),
+                self.springing + zc + ri * math.sin(a1),
             )
             y_out_0 = y0 + self.span / 2.0 if i == 0 else y0 + self.span - uc + ro * math.cos(a0)
             z_out_0 = self.springing + zc + ro * math.sin(a0)
@@ -339,6 +343,7 @@ class ChamberKilnGeometry:
     arch_shape: Literal["circular", "pointed"]
     arch_rise: float
     arch_thickness: float
+    arch_overcoat_thickness: float
     fb_mode: Literal["gas-burners", "transverse-sloped", "sunken-channel", "dogi-dome"]
     fb_depth: float
     fb_width: float
@@ -461,6 +466,15 @@ class ChamberKilnGeometry:
             raise ValueError(f"fire.mode must be 'wood' or 'gas'; got {fm!r}")
         fire_mode: Literal["wood", "gas"] = "wood" if fm == "wood" else "gas"
 
+        if (a.overcoat_thickness is None) != (a.overcoat_material is None):
+            raise ValueError(
+                "arch.overcoat_thickness and arch.overcoat_material must both be set or omitted"
+            )
+        arch_overcoat_thickness = (
+            a.overcoat_thickness.metres() if a.overcoat_thickness is not None else 0.0
+        )
+        if a.overcoat_thickness is not None and arch_overcoat_thickness <= 0.0:
+            raise ValueError("arch overcoat thickness must be positive")
         br = kiln.burners
         fb_width = fb.width.metres() if fb.width is not None else c.width.metres()
         fb_stoke_count = (
@@ -484,6 +498,7 @@ class ChamberKilnGeometry:
             arch_shape=arch_shape,
             arch_rise=a.rise.metres(),
             arch_thickness=a.thickness.metres(),
+            arch_overcoat_thickness=arch_overcoat_thickness,
             fb_mode=fb_mode,
             fb_depth=fb.depth.metres(),
             fb_width=fb_width,
@@ -799,7 +814,8 @@ class ChamberKilnGeometry:
     def top_z(self) -> float:
         last_z = self.chamber_z(self.count - 1)
         return max(
-            self.chamber_crown(self.count - 1) + self.arch_thickness, last_z + self.chimney_height
+            self.chamber_crown(self.count - 1) + self.arch_thickness + self.arch_overcoat_thickness,
+            last_z + self.chimney_height,
         )
 
 
@@ -819,7 +835,8 @@ def _arch_envelope(g: ChamberKilnGeometry, idx: int) -> bd.Part:
     """Closed solid enclosing vault intrados-to-extrados for clean partition & wall trimming."""
     vc = g.vault_curve(idx)
     y0 = g.chamber_y0(idx)
-    polys = vc.ring_polygons(y0, g.arch_thickness, steps=20)
+    total_arch = g.arch_thickness + g.arch_overcoat_thickness
+    polys = vc.ring_polygons(y0, total_arch, steps=20)
     pts: list[tuple[float, float]] = [(y0, vc.springing)]
     for poly in polys:
         pts.append(poly[3])
@@ -835,7 +852,7 @@ def _arch_envelope(g: ChamberKilnGeometry, idx: int) -> bd.Part:
             (
                 g.outside_width / 2 + 0.03,
                 y_max,
-                vc.springing + g.arch_rise + g.arch_thickness + 0.05,
+                vc.springing + g.arch_rise + total_arch + 0.05,
             ),
         ),
     )
@@ -1139,9 +1156,17 @@ def _firebox_and_floor_parts(kiln: ChamberKiln, g: ChamberKilnGeometry) -> list[
                     stagger=1,
                 )
             )
+        fb_dome_mat = (
+            kiln.firebox.dome_material.text() if kiln.firebox.dome_material is not None else fb_mat
+        )
         for v_i, poly in enumerate(fb_polys, start=1):
             parts.append(
-                KilnPart(f"firebox arch v{v_i}", "firebox", fb_mat, profile(poly, fb_f, -g.wall))
+                KilnPart(
+                    f"firebox arch v{v_i}",
+                    "firebox",
+                    fb_dome_mat,
+                    profile(poly, fb_f, -g.wall),
+                )
             )
         if g.fb_band_height > 0:
             bt = 0.012
@@ -1501,6 +1526,24 @@ def _vault_and_chimney_parts(kiln: ChamberKiln, g: ChamberKilnGeometry) -> list[
         for v_i, poly in enumerate(polys, start=1):
             vous = common(along_profile(poly, -hw, hw), clip_box)
             parts.append(KilnPart(f"ch{idx + 1} arch v{v_i}", "arch", a_mat, vous))
+        if g.arch_overcoat_thickness > 0.0 and kiln.arch.overcoat_material is not None:
+            ov_mat = kiln.arch.overcoat_material.text()
+            ov_top = (
+                vc.springing + g.arch_rise + g.arch_thickness + g.arch_overcoat_thickness + 0.05
+            )
+            ov_clip = box(
+                (-hw - 0.02, clip_min, vc.springing - 0.02),
+                (hw + 0.02, clip_max, ov_top),
+            )
+            ov_polys = vc.ring_polygons(
+                y0, g.arch_overcoat_thickness, steps=20, offset=g.arch_thickness
+            )
+            for v_i, poly in enumerate(ov_polys, start=1):
+                clipped = along_profile(poly, -hw, hw) & ov_clip
+                if isinstance(clipped, bd.Part) and float(clipped.volume) > 1.0:
+                    parts.append(
+                        KilnPart(f"ch{idx + 1} vault overcoat {v_i}", "overcoat", ov_mat, clipped)
+                    )
 
     # Rear chimney plinth + square / round / pipe-on-stack chimney shaft + slide damper
     last_z = g.chamber_z(g.count - 1)

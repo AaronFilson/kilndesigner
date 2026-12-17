@@ -16,4 +16,5 @@ export type Wall2D = Schemas["Wall2D"];
 export type Substructure2D = Schemas["Substructure2D"];
 export type DimensionCallout2D = Schemas["DimensionCallout2D"];
 export type V2GeometryPreview = Schemas["V2GeometryPreview"];
+export type V2ResolvedArticulation = Schemas["V2ResolvedArticulation"];
 export type V2ResolvedMeshResponse = Schemas["V2ResolvedMeshResponse"];

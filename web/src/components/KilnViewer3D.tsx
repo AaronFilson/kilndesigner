@@ -5,9 +5,13 @@ import type { V2GeometryPreview, V2ResolvedMeshResponse } from "../geometryTypes
 import {
   buildKilnMesh,
   buildResolvedCadMesh,
+  isPreviewDoorOrPlug,
+  isResolvedDoorOrPlugPart,
+  isResolvedRoofPart,
   orbitCameraMatrix,
   projectMeshToSvgFaces,
   type KilnMesh3D,
+  type SectionCutMode,
 } from "../mesh3d";
 
 const EMPTY_MESH: KilnMesh3D = {
@@ -17,6 +21,7 @@ const EMPTY_MESH: KilnMesh3D = {
   triangleCount: 0,
   faces: [],
   bounds: { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 0 },
+  cameraBounds: { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 0 },
 };
 
 const VIEW_WIDTH = 640;
@@ -47,8 +52,14 @@ uniform vec3 uLightDir;
 varying vec3 vNormal;
 varying vec3 vColor;
 void main() {
-  float diff = max(dot(normalize(vNormal), normalize(uLightDir)), 0.0);
-  vec3 lit = vColor * (0.48 + 0.52 * diff);
+  vec3 n = normalize(vNormal);
+  vec3 base = vColor;
+  if (!gl_FrontFacing) {
+    n = -n;
+    base = mix(base, vec3(0.42, 0.24, 0.16), 0.35);
+  }
+  float diff = max(dot(n, normalize(uLightDir)), 0.0);
+  vec3 lit = base * (0.48 + 0.52 * diff);
   gl_FragColor = vec4(lit, 1.0);
 }
 `;
@@ -168,9 +179,10 @@ function drawWebGLMesh(
   const normBuf = bindAttr("aNormal", data.normals);
   const colBuf = bindAttr("aColor", data.colors);
 
-  const distance = Math.max(mesh.bounds.radius * 2.6, 1.2) / Math.max(zoom, 0.1);
+  const frameBounds = mesh.cameraBounds ?? mesh.bounds;
+  const distance = Math.max(frameBounds.radius * 2.6, 1.2) / Math.max(zoom, 0.1);
   const camera = orbitCameraMatrix({
-    target: mesh.bounds.center,
+    target: frameBounds.center,
     azimuthDeg,
     elevationDeg,
     distance,
@@ -215,6 +227,10 @@ export function KilnViewer3D({
   const [elevationDeg, setElevationDeg] = useState(DEFAULT_ELEVATION);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [cutawayFraction, setCutawayFraction] = useState(1);
+  const [sectionCut, setSectionCut] = useState<SectionCutMode>("off");
+  const [sectionFlip, setSectionFlip] = useState(false);
+  const [hideRoof, setHideRoof] = useState(false);
+  const [openDoorsAndPlugs, setOpenDoorsAndPlugs] = useState(false);
   const [wireframe, setWireframe] = useState(false);
   const [explodeLayers, setExplodeLayers] = useState(false);
   const [showOvercoat, setShowOvercoat] = useState(false);
@@ -237,19 +253,59 @@ export function KilnViewer3D({
     () => Boolean(resolvedMesh?.parts.some((p) => p.kind.toLowerCase() === "overcoat")),
     [resolvedMesh],
   );
+  const hasRoof = useMemo(
+    () =>
+      Boolean(
+        resolvedMesh
+          ? resolvedMesh.parts.some(isResolvedRoofPart)
+          : preview && preview.roofs.length > 0,
+      ),
+    [resolvedMesh, preview],
+  );
+  const hasDoorsOrPlugs = useMemo(
+    () =>
+      Boolean(
+        resolvedMesh
+          ? resolvedMesh.parts.some(isResolvedDoorOrPlugPart)
+          : preview?.openings?.some(isPreviewDoorOrPlug),
+      ),
+    [resolvedMesh, preview],
+  );
   const mesh = useMemo(() => {
     if (resolvedMesh) {
       return buildResolvedCadMesh(resolvedMesh, {
         cutawayFraction,
+        sectionCut,
+        sectionFlip,
+        hideRoof,
+        openDoorsAndPlugs,
         explodeLayers,
         hideOvercoat: hasOvercoat && !showOvercoat,
       });
     }
     if (preview) {
-      return buildKilnMesh(preview, { cutawayFraction, explodeLayers });
+      return buildKilnMesh(preview, {
+        cutawayFraction,
+        sectionCut,
+        sectionFlip,
+        hideRoof,
+        openDoorsAndPlugs,
+        explodeLayers,
+      });
     }
     return EMPTY_MESH;
-  }, [preview, resolvedMesh, cutawayFraction, explodeLayers, hasOvercoat, showOvercoat]);
+  }, [
+    preview,
+    resolvedMesh,
+    cutawayFraction,
+    sectionCut,
+    sectionFlip,
+    hideRoof,
+    openDoorsAndPlugs,
+    explodeLayers,
+    hasOvercoat,
+    showOvercoat,
+  ]);
 
   const useWebGL = !forceSvg && !webglUnavailable && mesh.triangleCount > 0;
 
@@ -271,8 +327,9 @@ export function KilnViewer3D({
       azimuthDeg,
       elevationDeg,
       zoom,
+      backfaceCull: sectionCut === "off" && cutawayFraction >= 1 && !hideRoof,
     });
-  }, [useWebGL, mesh, azimuthDeg, elevationDeg, zoom]);
+  }, [useWebGL, mesh, azimuthDeg, elevationDeg, zoom, sectionCut, cutawayFraction, hideRoof]);
 
   const handlePointerDown = (e: PointerEvent<HTMLElement>) => {
     dragRef.current = { active: true, x: e.clientX, y: e.clientY };
@@ -303,6 +360,10 @@ export function KilnViewer3D({
     setElevationDeg(DEFAULT_ELEVATION);
     setZoom(DEFAULT_ZOOM);
     setCutawayFraction(1);
+    setSectionCut("off");
+    setSectionFlip(false);
+    setHideRoof(false);
+    setOpenDoorsAndPlugs(false);
     setWireframe(false);
     setExplodeLayers(false);
     setShowOvercoat(false);
@@ -321,6 +382,65 @@ export function KilnViewer3D({
             {forceSvg ? "Use WebGL 3D" : "Use SVG 3D"}
           </button>
         )}
+        {hasDoorsOrPlugs && (
+          <button
+            type="button"
+            className={openDoorsAndPlugs ? "secondary active" : "secondary"}
+            aria-pressed={openDoorsAndPlugs}
+            onClick={() => setOpenDoorsAndPlugs((v) => !v)}
+          >
+            {openDoorsAndPlugs ? "Close doors & plugs" : "Open doors & plugs"}
+          </button>
+        )}
+        {hasRoof && (
+          <button
+            type="button"
+            className={hideRoof ? "secondary active" : "secondary"}
+            aria-pressed={hideRoof}
+            onClick={() => setHideRoof((v) => !v)}
+          >
+            {hideRoof ? "Put roof on" : "Take roof off"}
+          </button>
+        )}
+        <div className="viewer-3d-segmented" role="group" aria-label="Cut in half">
+          <button
+            type="button"
+            className={sectionCut === "off" ? "secondary active" : "secondary"}
+            aria-pressed={sectionCut === "off"}
+            onClick={() => {
+              setSectionCut("off");
+              setSectionFlip(false);
+            }}
+          >
+            Whole
+          </button>
+          <button
+            type="button"
+            className={sectionCut === "lengthwise" ? "secondary active" : "secondary"}
+            aria-pressed={sectionCut === "lengthwise"}
+            onClick={() => setSectionCut("lengthwise")}
+          >
+            Cut lengthwise
+          </button>
+          <button
+            type="button"
+            className={sectionCut === "crosswise" ? "secondary active" : "secondary"}
+            aria-pressed={sectionCut === "crosswise"}
+            onClick={() => setSectionCut("crosswise")}
+          >
+            Cut crosswise
+          </button>
+          {sectionCut !== "off" && (
+            <button
+              type="button"
+              className={sectionFlip ? "secondary active" : "secondary"}
+              aria-pressed={sectionFlip}
+              onClick={() => setSectionFlip((v) => !v)}
+            >
+              Flip half
+            </button>
+          )}
+        </div>
         <label className="v2-toggle">
           Cutaway
           <input

@@ -17,6 +17,10 @@ questions:
     ask: "Olsen p. 90 prints no wall thickness for Tobe; owner notes pre-industrial heavy masonry > 9 in."
     taken: "18 in high-duty firebrick walls & 13.5 in arch vaults supporting 25 ft span"
     impact: "structural thrust and thermal retention of 15,000 cu ft kiln"
+  tatami-note:
+    ask: "docs/kilns/olsen/tobe.md notes Tobe was built in the 1800s or before, perhaps of tatami-rolled local fireclay brick; override owner's high-duty choice?"
+    taken: "Keep owner-brick high-duty firebrick selection per explicit owner answer (see docs/research/vernacular-japanese-bricks.md for tatami-fireclay-brick historical context)"
+    impact: "preserves owner material attribution without silently overriding owner-brick"
 brick:
   length: {value: 36 in, choice: "monumental 3 ft pre-industrial block module keeping 15,000 cu ft B-Rep crisp"}
   width: {value: 18 in, choice: "18 in block bed"}

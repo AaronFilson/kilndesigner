@@ -788,6 +788,71 @@ sum but a firing simulation will ask for one.
 
 ---
 
+## 16. Refractory anchors, melt-extracted steel fibers & formwork for cast domes
+
+Checked 2026-12-16 across industrial refractory anchoring practice [S91] and melt-extracted steel fiber manufacturer engineering guides [S92].
+
+### 16.1 Metallic anchor geometry, spacing & embedment
+
+| Parameter | Design Guidance | Status | Source |
+|---|---|---|---|
+| V-anchor vs Y-anchor | **V-anchors** for flat/moderately curved walls (50–200 mm); **Y-anchors (split-Y)** give ~25% higher pull-out resistance for thick linings (`> 150–200 mm`) and overhead roofs/domes under gravity load | Verified (secondary) | [S91] |
+| Embedment height | **60–80 %** of total lining thickness; keep top **20–40 %** anchor-free from the hot face to avoid conductive hot spots and rapid tip oxidation | Verified (secondary) | [S91] |
+| Wall center-to-center spacing | 50–100 mm lining: **150–230 mm** (`6–9 in`); 100–200 mm: **230–300 mm** (`9–12 in`); 200–300 mm+: **300–450 mm** (`12–18 in`) | Verified (secondary) | [S91] |
+| Overhead roof / dome spacing | Tighter grid (**250–300 mm** / `10–12 in`) to resist dead-weight sag on flat/shallow spans | Verified (secondary) | [S91] |
+| Anchor expansion provision | Metallic anchors expand at roughly **3×** the thermal expansion rate of alumino-silicate refractories; coat tips with **polyethylene (PE) expansion caps** (`~150 °C` clean burnout), wax dips, or bitumastic paint — avoid PVC caps (chlorine attack risk) | Verified (secondary) | [S91] |
+
+### 16.2 Anchor alloy continuous-service limits (at the anchor tip)
+
+| Alloy | Max continuous tip temperature | Where used | Status | Source |
+|---|---|---|---|---|
+| Carbon steel | `< 400 °C` (`750 °F`) | Cool outer shell & backup zones only | Verified (secondary) | [S91] |
+| AISI 304 SS | `~900 °C` (`1650 °F`) | Moderate-temperature intermediate zones | Verified (secondary) | [S91] |
+| AISI 310 SS | `~1050–1100 °C` (`1900–2000 °F`) | Standard kiln/furnace hot-zone embedment | Verified (secondary) | [S91] |
+| Inconel 601 | Up to `1200 °C` (`2200 °F`) | Cyclic extreme-heat / petrochemical units | Verified (secondary) | [S91] |
+
+*Studio note:* True sprung brick/castable domes carry self-weight compression to skewbacks and external buckstays (`steel-design.md`) and do not hang from ceiling steel, whereas **flat cast roofs, low-rise cast slabs, and composite ceramic-blanket + castable hot-face shells** require overhead V/Y or ceramic anchors spaced per above. Waterproof porous wood/masonry formwork and strip wood forms completely before dry-out per HWI IC-1 (§14.2 [S86]).
+
+### 16.3 Melt-extracted stainless steel fibers
+
+- **Alloys & service limits:** Melt-extracted (rapid-quenched) **ME 304** is rated to `~1150–1250 °C` (`2100–2280 °F`); **ME 310** is rated up to `~1400 °C` (`2550 °F`) ([S92], Verified (secondary)).
+- **Recommended dosage:** **1.0–5.0 wt%** of dry castable (`2.0–4.0 wt%`, `~3–6 kg per 100 kg` dry mix is standard). Above `5 wt%`, fibers ball/clump during mixing, degrade flow, and reduce cold crushing strength ([S92]).
+- **Mechanical & thermal-shock role:** Fibers bridge incipient cracks, sustaining post-cracking **Modulus of Rupture (MOR)** and breaking long spall cracks into tight micro-crack networks under rapid cycling (burner quarls, doors, thin lids) ([S92]).
+- **Gap:** Specific hot-MOR vs cycle curves on Cone 10 studio reduction clay-grog castables reinforced with ME 310 fibers are **NOT FOUND**.
+
+---
+
+## 17. Homemade castable additives, CAC hydrate conversion & non-CAC binders
+
+### 17.1 High-temperature lightweight aggregates: vermiculite & bubble alumina
+
+| Property | Exfoliated vermiculite | Bubble alumina (`≥98–99% Al₂O₃`) | Status | Source |
+|---|---|---|---|---|
+| Mineralogy / phase | Hydrated Mg–Al–Fe silicate | Fused α-alumina (`α-Al₂O₃`) hollow spheres | Verified (secondary) | [S93], [S94] |
+| True crystal solid density | **2.3–2.7 g/cm³** (`~2.5` webmineral) | **3.95–3.99 g/cm³** (corundum) | Verified (secondary) | [S93], [S94] |
+| Individual grain / sphere density | Varies with expansion grade (**NOT FOUND** universally; `~0.1–0.3 g/cm³` typical expanded) | **0.9–1.5 g/cm³** (hollow shell) | Excerpt / secondary | [S93], [S94] |
+| Loose bulk density | **60–160 kg/m³** (`4–10 lb/ft³`) | **500–1000 kg/m³** (`31–62 lb/ft³`) | Verified (secondary) | [S93], [S94] |
+| Sinter / melt behavior | Sinters `1150–1250 °C`; fuses `1300–1330 °C` | Shells melt `~2100 °C` | Verified (secondary) | [S93], [S94] |
+| Practical max service temp | **`800–1000 °C`** (`~1000–1100 °C` backup) | **`1750–1825 °C`** (above Cone 10) | Verified (secondary) | [S93], [S94] |
+| Ambient conductivity `k` | `~0.058–0.071 W/(m·K)` (grade-dependent) | `~0.2–0.5 W/(m·K)` in castable/moderate T | Excerpt / secondary | [S93], [S94] |
+
+*Comparison with perlite (§9):* Both vermiculite (`800–1000 °C` practical limit) and expanded perlite (`softens 871–1093 °C`, `fuses 1260 °C`) belong strictly in **backup layers** on Cone 10 kilns; **bubble alumina** is the only lightweight hollow aggregate suitable for a `1300 °C` (Cone 10) hot face.
+
+### 17.2 Calcium aluminate cement (CAC) hydrate conversion & cure temperature
+
+Why HWI IC-1 (§14.2) warns against cold (`< 60 °F`) or wet curing with excess water:
+- **`< 68 °F` (`< 20 °C`, e.g., `60 °F` winter studio):** Hydration forms predominantly metastable hexagonal **`CAH₁₀`** + alumina gel ([S95], Verified (secondary)).
+- **`68–85 °F` (`20–30 °C`):** Forms mixed **`CAH₁₀` + `C₂AH₈` + `AH₃`** ([S95]).
+- **`> 85–90 °F` (`> 30 °C`):** Forms stable cubic **`C₃AH₆` + `AH₃`** directly ([S95]).
+- **Conversion strength loss:** Metastable `CAH₁₀` and `C₂AH₈` later convert in moist/warm heat-up (`2 CAH₁₀ → C₂AH₈ + AH₃ + 9H`; `3 C₂AH₈ → 2 C₃AH₆ + AH₃ + 9H`) with up to **~50 % hydrate solid-volume contraction**, raising internal porosity and permeability and causing a sharp cold-strength trough unless `w/c` is kept tight and silica fume / fine reactive clay bridges the pore network ([S95]).
+
+### 17.3 Non-CAC homemade binders (clay, sodium silicate, phosphate)
+
+- **Clay-bonded (zero-cement) mixes:** Commercial analogue `Plascast 60` (§15.3) reaches `3000 °F` without `CaO` fluxes, but dried raw clay mixes (like raw-clay bricks) rely solely on drying cohesion (`NOT FOUND` measured green MOR for homemade fireclay + grog ramming mixes) until sintering above `~1000 °C`.
+- **Sodium-silicate & phosphoric-acid binders:** Soluble sodium silicate adds free `Na₂O` flux that depresses refractoriness above `~1000–1200 °C`; quantitative Cone 10 slump/hot-MOR data for DIY studio mixes are **NOT FOUND**.
+
+---
+
 ## Sources
 
 - [S1] webmineral.com, Kyanite. http://webmineral.com/data/Kyanite.shtml
@@ -881,3 +946,8 @@ sum but a firing simulation will ask for one.
 - [S88] Morgan Thermal Ceramics, *North America Product Data Brochure 2012: Insulating Our World*, p.5 (blanket table) and pp.44–55 (monolithics, read 2026-12-03). https://advancedmaterialscience.com/wp-content/uploads/2021/01/morgan-products-sheet.pdf
 - [S89] "Kast-O-Lite 30 LI Plus Castable Instructions" (2020), retailer sheet, no maker named. https://cdn.shopify.com/s/files/1/1896/6099/files/Kast-O-Lite_Instructions_2020_Final.pdf
 - [S90] HarbisonWalker International, KAST-O-LITE® 30 LI PLUS product page, read 2026-10-29. https://thinkhwi.com/products/kast-o-lite-30-li-plus/
+- [S91] Monolithic refractory anchor engineering guides (V/Y anchor geometry, thickness spacing, tip expansion PE/wax caps, AISI 304/310 & Inconel 601 tip-temperature limits), checked 2026-12-16 (secondary): https://www.vuulcanrefractories.com ; https://www.shankeragencies.com ; https://www.plibrico.com ; https://www.anchorsforrefractory.com
+- [S92] Melt-extracted stainless steel refractory fiber guides (ME 304/310 max temperatures, 1–5 wt% dosage, MOR & spall resistance), checked 2026-12-16 (secondary): https://www.rabatec.ca ; https://www.lexfiber.com ; https://www.steel-fiber.net
+- [S93] Exfoliated vermiculite refractory properties (mineral SG, loose bulk density `60–160 kg/m³`, `1300–1330 °C` melting, `800–1000 °C` continuous limit, ambient `k`), checked 2026-12-16 (secondary): https://www.webmineral.com ; https://www.palabora.com ; https://www.arciresa.es
+- [S94] Bubble alumina hollow-sphere refractory aggregate data (`3.95–3.99 g/cm³` solid corundum, `0.9–1.5 g/cm³` particle density, `500–1000 kg/m³` bulk density, `1750–1825 °C` service limit, `~2100 °C` melt), checked 2026-12-16 (secondary): https://www.gnpgraystar.com ; https://www.zircarceramics.com ; https://www.preciseceramic.com
+- [S95] Calcium aluminate cement hydrate conversion literature (`CAH₁₀`, `C₂AH₈`, `C₃AH₆` curing thresholds & ~50 % hydrate solid volume reduction), checked 2026-12-16 (secondary): https://www.azom.com ; https://materconstrucc.revistas.csic.es ; https://www.mdpi.com

@@ -2921,6 +2921,33 @@ describe("V2SheetChecksView", () => {
     };
     const { rerender } = render(<KilnViewer3D resolvedMesh={meshResp} />);
     expect(screen.getByRole("img", { name: "3D kiln view (Skutt KM-1227-3)" })).toBeTruthy();
+
+    // Rich resolved CAD mesh with arch, door, and plug exercises inspection controls
+    const inspectMesh: V2ResolvedMeshResponse = {
+      id: "inspect-kiln",
+      name: "Inspect Kiln",
+      units: "m",
+      part_count: 4,
+      bounds: { min: [-0.5, 0, 0], max: [0.5, 1.2, 1.0] },
+      parts: [
+        { name: "left wall", kind: "wall", material: "ifb-k23", positions: [-0.5, 0, 0, -0.3, 0, 0, -0.3, 1.0, 0.8], indices: [0, 1, 2] },
+        { name: "arch 1", kind: "arch", material: "firebrick", positions: [-0.5, 0, 0.8, 0.5, 0, 0.8, 0, 1.0, 1.0], indices: [0, 1, 2] },
+        { name: "front door", kind: "door", material: "ifb-k23", positions: [-0.3, 0, 0, 0.3, 0, 0, 0, 0, 0.7], indices: [0, 1, 2] },
+        { name: "spy plug", kind: "plug", material: "ifb-k23", positions: [0.3, 0.5, 0.4, 0.5, 0.5, 0.4, 0.4, 0.6, 0.5], indices: [0, 1, 2] },
+      ],
+    };
+    rerender(<KilnViewer3D resolvedMesh={inspectMesh} />);
+    fireEvent.click(screen.getByRole("button", { name: "Open doors & plugs" }));
+    expect(screen.getByRole("button", { name: "Close doors & plugs" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Take roof off" }));
+    expect(screen.getByRole("button", { name: "Put roof on" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cut lengthwise" }));
+    fireEvent.click(screen.getByRole("button", { name: "Flip half" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cut crosswise" }));
+    fireEvent.click(screen.getByRole("button", { name: "Whole" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset camera" }));
+    expect(screen.getByRole("button", { name: "Take roof off" })).toBeTruthy();
+
     rerender(<KilnViewer3D />);
     expect(screen.getByText("No 3D chamber or roof geometry available to render.")).toBeTruthy();
   });

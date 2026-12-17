@@ -10,7 +10,7 @@ from kilndesigner.resolved import firing, stoked
 from kilndesigner.resolved.box_gas_heat import BTU_HR, FUELS, Flame
 from kilndesigner.resolved.chamber_kiln import ChamberKiln, ChamberKilnGeometry
 from kilndesigner.resolved.chimney import Settled, Stack
-from kilndesigner.resolved.firing import Charge, Firing, Region, SteadyLoss
+from kilndesigner.resolved.firing import Backing, Charge, Firing, Region, SteadyLoss
 from kilndesigner.resolved.gas_path import Leg
 from kilndesigner.resolved.stoked import (
     Atmosphere,
@@ -60,6 +60,11 @@ def regions(kiln: ChamberKiln) -> tuple[Region, ...]:
     arch_area = g.count * g.width * arc_len
     earth = ground.EarthSurface(SOIL, 10.0 * 3600.0, g.width * g.depth * g.count)
 
+    ov_backing: tuple[Backing, ...] = (
+        (Backing(library.material(kiln.arch.overcoat_material.text()), g.arch_overcoat_thickness),)
+        if g.arch_overcoat_thickness > 0.0 and kiln.arch.overcoat_material is not None
+        else ()
+    )
     regs: list[Region] = [
         Region(
             "chamber walls",
@@ -80,6 +85,7 @@ def regions(kiln: ChamberKiln) -> tuple[Region, ...]:
             StillAirSurface(
                 "facing_up", plan / (2.0 * (g.outside_width + g.count * g.depth)), brick
             ),
+            behind=ov_backing,
         ),
         Region(
             "floors ground",
@@ -102,17 +108,47 @@ def regions(kiln: ChamberKiln) -> tuple[Region, ...]:
             )
         )
     elif g.fb_mode == "dogi-dome":
-        fb_h = g.below_grate + g.above_grate + g.fb_dome_rise
-        fb_area = g.fb_width * g.fb_depth + 2.0 * g.fb_depth * fb_h + g.fb_width * fb_h
-        regs.append(
-            Region(
-                "firebox housing",
-                fb_mat,
-                g.fb_wall,
-                lambda _x: fb_area,
-                StillAirSurface("vertical", fb_h, brick),
+        if kiln.firebox.dome_material is not None:
+            fb_dome_mat = library.material(kiln.firebox.dome_material.text())
+            fb_wall_h = g.below_grate + g.above_grate
+            fb_wall_area = (g.fb_width + 2.0 * g.fb_depth) * fb_wall_h
+            fb_dome_area = (
+                g.fb_depth * math.pi * math.hypot(g.fb_width / 2.0, g.fb_dome_rise) / math.sqrt(2.0)
             )
-        )
+            regs.append(
+                Region(
+                    "firebox walls",
+                    fb_mat,
+                    g.fb_wall,
+                    lambda _x: fb_wall_area,
+                    StillAirSurface("vertical", fb_wall_h, brick),
+                )
+            )
+            regs.append(
+                Region(
+                    "firebox dome",
+                    fb_dome_mat,
+                    g.fb_wall,
+                    lambda _x: fb_dome_area,
+                    StillAirSurface(
+                        "facing_up",
+                        g.fb_width * g.fb_depth / (2.0 * (g.fb_width + g.fb_depth)),
+                        brick,
+                    ),
+                )
+            )
+        else:
+            fb_h = g.below_grate + g.above_grate + g.fb_dome_rise
+            fb_area = g.fb_width * g.fb_depth + 2.0 * g.fb_depth * fb_h + g.fb_width * fb_h
+            regs.append(
+                Region(
+                    "firebox housing",
+                    fb_mat,
+                    g.fb_wall,
+                    lambda _x: fb_area,
+                    StillAirSurface("vertical", fb_h, brick),
+                )
+            )
     return tuple(regs)
 
 

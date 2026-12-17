@@ -2771,6 +2771,34 @@ export interface components {
             citation: string;
         };
         /**
+         * V2ResolvedArticulation
+         * @description Door/car articulation transform applied when inspecting an opened kiln in 3D.
+         */
+        V2ResolvedArticulation: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "hinge" | "translate";
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "door" | "plug";
+            /** Name Prefix */
+            name_prefix?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /** Pivot */
+            pivot?: number[] | null;
+            /** Axis */
+            axis?: number[] | null;
+            /** Angle Deg */
+            angle_deg?: number | null;
+            /** Offset */
+            offset?: number[] | null;
+        };
+        /**
          * V2ResolvedBounds3D
          * @description 3D bounding box (min/max XYZ in SI meters) for a tessellated resolved CAD model.
          */
@@ -2848,6 +2876,8 @@ export interface components {
             bounds: components["schemas"]["V2ResolvedBounds3D"];
             /** Parts */
             parts: components["schemas"]["V2ResolvedPartMesh"][];
+            /** Articulations */
+            articulations?: components["schemas"]["V2ResolvedArticulation"][];
         };
         /**
          * V2ResolvedPartMesh

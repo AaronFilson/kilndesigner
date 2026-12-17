@@ -255,3 +255,33 @@ def test_design3_surface_metadata() -> None:
         assert all("status" in v for v in detail["values"])
         assert any("band" in v or "courses" in v or "question" in v for v in detail["values"])
         json.dumps(detail, allow_nan=False)
+
+
+def test_resolved_mesh_articulations_and_cache_default(tmp_path: Path) -> None:
+    clear_resolved_caches()
+    patent_mesh = resolved_mesh_3d("olsen-50-patent", tolerance_mm=8.0, cache_dir=tmp_path)
+    patent_arts = patent_mesh["articulations"]
+    assert len(patent_arts) == 1
+    assert patent_arts[0]["mode"] == "hinge"
+    assert patent_arts[0]["target"] == "door"
+    assert patent_arts[0]["name_prefix"] == "door"
+    assert patent_arts[0]["angle_deg"] == -105.0
+
+    car_mesh = resolved_mesh_3d("olsen-50-car", tolerance_mm=8.0, cache_dir=tmp_path)
+    car_arts = car_mesh["articulations"]
+    assert {a.get("kind") or a.get("name_prefix") for a in car_arts} == {"door", "car deck"}
+    assert all(a["mode"] == "translate" and a["offset"] == [0.0, -0.8, 0.0] for a in car_arts)
+
+    ecar_mesh = resolved_mesh_3d("electric-car-45", tolerance_mm=8.0, cache_dir=tmp_path)
+    assert ecar_mesh["articulations"] == [
+        {"mode": "translate", "target": "door", "kind": "door", "offset": [0.0, -0.65, 0.0]}
+    ]
+
+    disk_file = next(tmp_path.glob("electric-car-45-*.json"))
+    legacy = json.loads(disk_file.read_text(encoding="utf-8"))
+    legacy.pop("articulations", None)
+    disk_file.write_text(json.dumps(legacy), encoding="utf-8")
+    clear_resolved_caches()
+    reloaded = resolved_mesh_3d("electric-car-45", tolerance_mm=8.0, cache_dir=tmp_path)
+    assert reloaded["articulations"] == []
+    clear_resolved_caches()
