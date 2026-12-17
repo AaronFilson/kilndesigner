@@ -24,3 +24,4 @@ Each one is written once; a later change gets a new record that replaces the old
 | [0017](0017-engine-v2.md) | Engine v2 replaces v1: heat and statics rebuilt from first principles on the reference kilns, statics first | accepted | 2026-11-09 |
 | [0018](0018-design-format.md) | A new design format: every value with its source, every part placed in one frame; a translator to today's Kiln meanwhile | accepted | 2026-11-19 |
 | [0019](0019-design3-format.md) | Design 3: unified schema: 3 evolved in place with a scan-to-CAD pipeline | accepted | 2026-12-15 |
+| [0020](0020-retire-design2-procedural-models.md) | Phased retirement of legacy procedural `design2` / `v2` geometry and archival corpus | accepted | 2026-12-16 |

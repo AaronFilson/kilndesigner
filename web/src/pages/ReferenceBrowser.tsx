@@ -91,13 +91,29 @@ function ResolvedCadPanel({
   onSelectModel: (id: string) => void;
 }) {
   const list = useV2ResolvedModels(true);
-  const activeId = selectedModelId ?? list.data?.[0]?.id ?? null;
+  const [cadQuery, setCadQuery] = useState("");
+  const [cadKind, setCadKind] = useState("");
+
+  const items = list.data ?? [];
+  const cadKinds = uniqueSorted(items.map((it) => it.kind));
+  const trimmedCadQuery = cadQuery.trim().toLowerCase();
+  const filteredItems = items.filter((it) => {
+    if (cadKind && it.kind !== cadKind) return false;
+    if (!trimmedCadQuery) return true;
+    return (
+      it.id.toLowerCase().includes(trimmedCadQuery) ||
+      it.name.toLowerCase().includes(trimmedCadQuery) ||
+      it.kind.toLowerCase().includes(trimmedCadQuery) ||
+      (it.design2_id?.toLowerCase().includes(trimmedCadQuery) ?? false)
+    );
+  });
+
+  const activeId = selectedModelId ?? filteredItems[0]?.id ?? items[0]?.id ?? null;
   const detail = useV2ResolvedDetail(activeId, activeId !== null);
   const mesh = useV2ResolvedMesh(activeId, activeId !== null, 4.0);
 
   if (list.isPending) return <p className="muted">Loading Brick-by-Brick CAD catalog…</p>;
   if (list.isError) return <ErrorAlert error={list.error} />;
-  const items = list.data ?? [];
 
   return (
     <div className="split">
@@ -107,27 +123,52 @@ function ResolvedCadPanel({
           Each resolved CAD kiln pairs every brick, arch course, steel frame, and opening dimension
           with its primary printed source or labelled engineering choice.
         </p>
-        <ul className="design-list catalog-list">
-          {items.map((item) => (
-            <li key={item.id}>
-              <div>
-                <button
-                  type="button"
-                  className="link"
-                  onClick={() => onSelectModel(item.id)}
-                >
-                  {item.name}
-                </button>
-                <div className="catalog-meta">
-                  <span className="pill">{item.kind}</span>
-                  <span className="pill">{item.value_count} ledger values</span>
-                  {item.design2_id && <span className="pill">ref: {item.design2_id}</span>}
+        <div className="catalog-filters">
+          <input
+            type="search"
+            aria-label="Search Brick-by-Brick CAD"
+            placeholder="Search Brick-by-Brick CAD…"
+            value={cadQuery}
+            onChange={(e) => setCadQuery(e.target.value)}
+          />
+          <select
+            aria-label="Kiln kind"
+            value={cadKind}
+            onChange={(e) => setCadKind(e.target.value)}
+          >
+            <option value="">All kinds</option>
+            {cadKinds.map((kind) => (
+              <option key={kind} value={kind}>
+                {kind}
+              </option>
+            ))}
+          </select>
+        </div>
+        {filteredItems.length === 0 ? (
+          <p className="muted">No matching Brick-by-Brick CAD models.</p>
+        ) : (
+          <ul className="design-list catalog-list">
+            {filteredItems.map((item) => (
+              <li key={item.id}>
+                <div>
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => onSelectModel(item.id)}
+                  >
+                    {item.name}
+                  </button>
+                  <div className="catalog-meta">
+                    <span className="pill">{item.kind}</span>
+                    <span className="pill">{item.value_count} ledger values</span>
+                    {item.design2_id && <span className="pill">ref: {item.design2_id}</span>}
+                  </div>
                 </div>
-              </div>
-              <code>{item.id}</code>
-            </li>
-          ))}
-        </ul>
+                <code>{item.id}</code>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {detail.isPending && <p className="muted">Loading solid summary…</p>}
         {detail.data && (
@@ -217,6 +258,7 @@ export function ReferenceBrowser() {
   const [selectedCategory, setSelectedCategory] = useState<V2CatalogEntry["category"] | null>(null);
   const [selectedName, setSelectedName] = useState("Reference kiln");
   const [selectedCadId, setSelectedCadId] = useState<string | null>(null);
+  const [selectedInlineCadId, setSelectedInlineCadId] = useState<string | null>(null);
   const [resolveGaps, setResolveGaps] = useState(false);
   const [completeDrawing, setCompleteDrawing] = useState(true);
   const effectiveDrawingResolve = resolveGaps || completeDrawing;
@@ -234,17 +276,35 @@ export function ReferenceBrowser() {
   const [moisturePct, setMoisturePct] = useState(3);
   const [handoverTempC, setHandoverTempC] = useState(900);
 
-  // The empty starter has no chamber to draw: asking for its drawing only earns a refusal
-  const geometry = useV2Geometry(source, source !== STARTER_YAML, effectiveDrawingResolve);
   const referenceFacts = useV2ReferenceFacts(
     selectedId,
     selectedId !== null && (selectedCategory === "reference" || selectedCategory === "user"),
   );
-  const linkedCadId = referenceFacts.data?.resolved_cad_ids?.[0] ?? null;
+  const linkedCadIds = useMemo(
+    () => referenceFacts.data?.resolved_cad_ids ?? [],
+    [referenceFacts.data?.resolved_cad_ids],
+  );
+  const linkedCadId = useMemo(() => {
+    if (selectedInlineCadId && linkedCadIds.includes(selectedInlineCadId)) {
+      return selectedInlineCadId;
+    }
+    return linkedCadIds[0] ?? null;
+  }, [linkedCadIds, selectedInlineCadId]);
+  const checkingReferenceLink =
+    selectedId !== null &&
+    (selectedCategory === "reference" || selectedCategory === "user") &&
+    referenceFacts.isPending;
+  // Empty starter has no chamber; skip procedural /api/v2/geometry whenever schema-3 CAD exists
+  const geometry = useV2Geometry(
+    source,
+    source !== STARTER_YAML && linkedCadId === null && !checkingReferenceLink,
+    effectiveDrawingResolve,
+  );
   const activeViewDim: GeometryViewMode = useMemo(() => {
-    if (viewDim === null) return linkedCadId ? "cad-3d" : "2d";
-    if ((viewDim === "cad-3d" || viewDim === "cad-sheet") && !linkedCadId) return "2d";
-    return viewDim;
+    if (linkedCadId !== null) {
+      return viewDim === "cad-sheet" ? "cad-sheet" : "cad-3d";
+    }
+    return viewDim === "3d" ? "3d" : "2d";
   }, [viewDim, linkedCadId]);
   const inlineCadMesh = useV2ResolvedMesh(
     linkedCadId,
@@ -379,6 +439,7 @@ export function ReferenceBrowser() {
       setSelectedCategory(detail.category);
       setSelectedName(detail.name);
       setSource(detail.source);
+      setSelectedInlineCadId(null);
       setViewDim(null);
     } catch (err) {
       setLoadError(err);
@@ -610,7 +671,7 @@ export function ReferenceBrowser() {
           </section>
 
           <section>
-            {geometry.data && (
+            {(linkedCadId !== null || geometry.data) && (
               <section className="geometry-panel">
                 <div className="geometry-header">
                   <h2>
@@ -623,35 +684,23 @@ export function ReferenceBrowser() {
                           : `Orthographic CAD Sheet (${linkedCadId})`}
                   </h2>
                   <div className="tabs compact" role="group" aria-label="Geometry view">
-                    {(activeViewDim === "2d" || activeViewDim === "3d") && (
-                      <label className="v2-toggle" style={{ marginRight: "0.5rem" }}>
-                        <input
-                          type="checkbox"
-                          checked={effectiveDrawingResolve}
-                          disabled={resolveGaps}
-                          onChange={(e) => setCompleteDrawing(e.target.checked)}
-                        />{" "}
-                        Complete unprinted parts (*)
-                      </label>
-                    )}
-                    <button
-                      type="button"
-                      aria-pressed={activeViewDim === "2d"}
-                      className={`tab${activeViewDim === "2d" ? " active" : ""}`}
-                      onClick={() => setViewDim("2d")}
-                    >
-                      2D
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={activeViewDim === "3d"}
-                      className={`tab${activeViewDim === "3d" ? " active" : ""}`}
-                      onClick={() => setViewDim("3d")}
-                    >
-                      3D
-                    </button>
-                    {linkedCadId && (
+                    {linkedCadId !== null ? (
                       <>
+                        {linkedCadIds.length > 1 && (
+                          <div className="tabs compact" role="group" aria-label="CAD model variant">
+                            {linkedCadIds.map((cadId) => (
+                              <button
+                                key={cadId}
+                                type="button"
+                                aria-pressed={linkedCadId === cadId}
+                                className={`tab${linkedCadId === cadId ? " active" : ""}`}
+                                onClick={() => setSelectedInlineCadId(cadId)}
+                              >
+                                {cadId}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         <button
                           type="button"
                           aria-pressed={activeViewDim === "cad-3d"}
@@ -669,14 +718,38 @@ export function ReferenceBrowser() {
                           CAD Sheet
                         </button>
                       </>
+                    ) : (
+                      <>
+                        <label className="v2-toggle" style={{ marginRight: "0.5rem" }}>
+                          <input
+                            type="checkbox"
+                            checked={effectiveDrawingResolve}
+                            disabled={resolveGaps}
+                            onChange={(e) => setCompleteDrawing(e.target.checked)}
+                          />{" "}
+                          Complete unprinted parts (*)
+                        </label>
+                        <button
+                          type="button"
+                          aria-pressed={activeViewDim === "2d"}
+                          className={`tab${activeViewDim === "2d" ? " active" : ""}`}
+                          onClick={() => setViewDim("2d")}
+                        >
+                          2D
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={activeViewDim === "3d"}
+                          className={`tab${activeViewDim === "3d" ? " active" : ""}`}
+                          onClick={() => setViewDim("3d")}
+                        >
+                          3D
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
-                {activeViewDim === "2d" ? (
-                  <KilnDrawing2D preview={geometry.data} />
-                ) : activeViewDim === "3d" ? (
-                  <KilnViewer3D preview={geometry.data} />
-                ) : activeViewDim === "cad-3d" ? (
+                {activeViewDim === "cad-3d" ? (
                   inlineCadMesh.isPending ? (
                     <p className="muted">Tessellating B-rep bricks…</p>
                   ) : inlineCadMesh.isError ? (
@@ -684,12 +757,18 @@ export function ReferenceBrowser() {
                   ) : inlineCadMesh.data ? (
                     <KilnViewer3D resolvedMesh={inlineCadMesh.data} />
                   ) : null
-                ) : linkedCadId ? (
+                ) : activeViewDim === "cad-sheet" && linkedCadId ? (
                   <img
                     src={resolvedSheetSvgUrl(linkedCadId)}
                     alt={`Architectural cut sheet for ${linkedCadId}`}
                     style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
                   />
+                ) : geometry.data ? (
+                  activeViewDim === "2d" ? (
+                    <KilnDrawing2D preview={geometry.data} />
+                  ) : (
+                    <KilnViewer3D preview={geometry.data} />
+                  )
                 ) : null}
               </section>
             )}

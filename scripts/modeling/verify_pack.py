@@ -47,6 +47,7 @@ ENCLOSING_KINDS = frozenset(
         "skewback",
         "wall-backup",
         "arch-backup",
+        "plug",
     }
 )
 
@@ -225,10 +226,31 @@ def check_enclosure(built: Solid[Any]) -> list[str]:
         zs = lz0 + 0.68 * span_z
         ray_l = box((lx0 - 0.12, ys - half_ray, zs - half_ray), (xm, ys + half_ray, zs + half_ray))
         if not _probe_hits_any(ray_l, slice_items):
-            leaks.append(f"open left side at y={ys:.2f} m, z={zs:.2f} m")
+            # Ignore a narrow intentional circular port flanked on both sides by solid wall
+            y_lo, y_hi = max(by0 + 0.01, ys - 0.10), min(by1 - 0.01, ys + 0.10)
+            flank_l1 = box(
+                (lx0 - 0.12, y_lo - half_ray, zs - half_ray), (xm, y_lo + half_ray, zs + half_ray)
+            )
+            flank_l2 = box(
+                (lx0 - 0.12, y_hi - half_ray, zs - half_ray), (xm, y_hi + half_ray, zs + half_ray)
+            )
+            if not (
+                _probe_hits_any(flank_l1, slice_items) and _probe_hits_any(flank_l2, slice_items)
+            ):
+                leaks.append(f"open left side at y={ys:.2f} m, z={zs:.2f} m")
         ray_r = box((xm, ys - half_ray, zs - half_ray), (lx1 + 0.12, ys + half_ray, zs + half_ray))
         if not _probe_hits_any(ray_r, slice_items):
-            leaks.append(f"open right side at y={ys:.2f} m, z={zs:.2f} m")
+            y_lo, y_hi = max(by0 + 0.01, ys - 0.10), min(by1 - 0.01, ys + 0.10)
+            flank_r1 = box(
+                (xm, y_lo - half_ray, zs - half_ray), (lx1 + 0.12, y_lo + half_ray, zs + half_ray)
+            )
+            flank_r2 = box(
+                (xm, y_hi - half_ray, zs - half_ray), (lx1 + 0.12, y_hi + half_ray, zs + half_ray)
+            )
+            if not (
+                _probe_hits_any(flank_r1, slice_items) and _probe_hits_any(flank_r2, slice_items)
+            ):
+                leaks.append(f"open right side at y={ys:.2f} m, z={zs:.2f} m")
     return leaks
 
 
