@@ -101,6 +101,18 @@ def regions(kiln: ChamberKiln) -> tuple[Region, ...]:
                 StillAirSurface("vertical", fb_h, brick),
             )
         )
+    elif g.fb_mode == "dogi-dome":
+        fb_h = g.below_grate + g.above_grate + g.fb_dome_rise
+        fb_area = g.fb_width * g.fb_depth + 2.0 * g.fb_depth * fb_h + g.fb_width * fb_h
+        regs.append(
+            Region(
+                "firebox housing",
+                fb_mat,
+                g.fb_wall,
+                lambda _x: fb_area,
+                StillAirSurface("vertical", fb_h, brick),
+            )
+        )
     return tuple(regs)
 
 
@@ -138,14 +150,22 @@ def inside(kiln: ChamberKiln) -> tuple[Charge, ...]:
 
 def stack(kiln: ChamberKiln) -> Stack:
     g = ChamberKilnGeometry.of(kiln)
+    if g.chimney_shape == "round":
+        eq = g.chimney_width * math.sqrt(math.pi) / 2.0
+        w, d, wall = eq, eq, g.chimney_wall
+    elif g.chimney_shape == "pipe-on-stack":
+        eq = g.chimney_pipe_diameter * math.sqrt(math.pi) / 2.0
+        w, d, wall = eq, eq, g.chimney_wall
+    else:
+        w, d, wall = g.chimney_width, g.chimney_depth, g.chimney_wall
     return Stack(
         g.chimney_height,
-        g.chimney_width,
-        g.chimney_depth,
+        w,
+        d,
         library.material(kiln.chimney.material.text()),
-        g.chimney_wall,
+        wall,
         kiln.shell.brick_emissivity.number(),
-        shared=min(g.width, g.chimney_width),
+        shared=min(g.width, w),
         shared_to=min(g.chimney_height, g.height),
         pieces=PIECES,
     )
@@ -180,6 +200,35 @@ def route(kiln: ChamberKiln) -> draft.Path:
                     g.inlet_count,
                 ),
                 draft.column("riser to chamber 1 floor", "chamber", g.riser_height),
+            ]
+        )
+    elif g.fb_mode == "dogi-dome":
+        ash_area = max(
+            0.03,
+            g.air_count * g.air_width * g.air_height
+            if g.air_count > 0
+            else g.fb_stoke_count * g.stoke_width * g.stoke_height,
+        )
+        over_area = max(0.02, g.fb_stoke_count * g.stoke_width * g.stoke_height)
+        grate_area = g.fb_width * g.fb_depth
+        bars = draft.bar_grate(g.grate_pitch - g.grate_bar_width, g.grate_bar_width)
+        ins = draft.Intakes(
+            (ash_area, ash_area),
+            (over_area, over_area),
+            "Domed front dogi main firebox with grate over ash pit feeding chamber 1 inlets",
+        )
+        elems.extend(
+            [
+                draft.intakes(ins, grate_area, bars, 1),
+                draft.duct("firebox", "chamber", g.fb_width, g.above_grate, g.fb_depth),
+                draft.duct(
+                    "front flue inlets",
+                    "chamber",
+                    g.inlet_width,
+                    g.inlet_height,
+                    g.wall,
+                    g.inlet_count,
+                ),
             ]
         )
     elif g.fb_mode == "sunken-channel":
@@ -228,14 +277,14 @@ def route(kiln: ChamberKiln) -> draft.Path:
             draft.turn_up(
                 "up into chimney",
                 up.zones[0],
-                g.chimney_width,
-                g.chimney_depth,
-                g.chimney_width,
+                up.width,
+                up.depth,
+                up.width,
                 g.exit_area,
                 up.area,
             ),
             *up.elements(g.exit_height / 2),
-            draft.outlet("chimney top", up.zones[-1], g.chimney_area),
+            draft.outlet("chimney top", up.zones[-1], up.area),
         ]
     )
     return draft.Path(tuple(elems), t_room=kiln.site.ambient.kelvin())
@@ -362,10 +411,11 @@ def fire(
     *,
     loaded: bool = True,
     paced: bool = False,
-    limit_hours: float = 24.0,
+    limit_hours: float | None = None,
 ) -> Firing | StokedFiring:
     """Climb simulation in either wood-stoked or gas-injector mode."""
     g = ChamberKilnGeometry.of(kiln)
+    hours = limit_hours if limit_hours is not None else (72.0 if g.count >= 5 else 24.0)
     if g.fire_mode == "gas":
         return firing.fire(
             regions(kiln),
@@ -374,7 +424,7 @@ def fire(
             target=kiln.rating.temperature.kelvin(),
             held=firing.charge(kiln.load) if loaded else None,
             inside=inside(kiln),
-            limit_hours=limit_hours,
+            limit_hours=hours,
         )
     pace_rate = si(kiln.fire.climb.quantity("[temperature] / [time]"), "K/s")
     return stoked.fire(
@@ -382,7 +432,7 @@ def fire(
         target=kiln.rating.temperature.kelvin(),
         held=firing.charge(kiln.load) if loaded else None,
         pace=pace_rate if paced else None,
-        limit_hours=limit_hours,
+        limit_hours=hours,
     )
 
 

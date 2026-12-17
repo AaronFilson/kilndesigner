@@ -1,0 +1,116 @@
+# Blakebrough Tasmanian School of Art downdraft (Olsen, The Kiln Book, 4th ed., pp. 148-151, Figs. 5-70 to 5-79):
+# 42x54x52 in stacking fiber envelope kiln over 15 in 2600-IFB plinth, 9 in fixed back wall, steel frame,
+# 4 Venturi gas burners firing down 9 in side channels, 8x 4.5x4.5 in floor exits -> 2x 4.5x6 in channels -> 9x9 in stack.
+schema: 3
+kind: downdraft-fuel
+name: Blakebrough Tasmanian School of Art downdraft
+sources:
+  fig-5-72: "Olsen p. 148, Fig. 5-72: 42 in wide x 54 in long x 52 in tall hearth, 9 in back wall, 8x 4.5x4.5 in exits -> 2 channels -> 9x9 in stack"
+  p148-fiber: "Olsen pp. 148-149: 15 in IFB plinth under ceramic fiber walls/roof inside steel frame, 4 Venturi gas burners"
+  s7-band: "Owner answers (11-17-26 & 11-18-26): fiber takes IFB class (Rule 1: 7,000-10,000 BTU/h/cu ft)"
+  cibse: "CIBSE Guide Table C3.7, emissivity 0.90"
+figures:
+  fig-5-72-hearth:
+    title: "Hearth, flue channels & 9x9 in chimney axonometric (Fig. 5-72)"
+    page: "Olsen p. 148, Fig. 5-72"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 135
+    crop: [0.32, 0.34, 0.98, 0.68]
+    kind: ortho-plan
+    camera_side: left
+  fig-5-79-ext:
+    title: "Steel-framed movable fiber envelope exterior (Fig. 5-79)"
+    page: "Olsen p. 149, Fig. 5-79"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 136
+    crop: [0.64, 0.34, 0.99, 0.62]
+    kind: photo-finished
+    camera_side: front
+questions:
+  chimney-height:
+    ask: "Blakebrough pp. 148-150 do not print the 9x9 in chimney's total height."
+    taken: "108 in (9 ft) above hearth sub-floor to balance 4 Venturi injectors"
+    impact: "natural draft suction margin at Cone 10"
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick module"}
+  width: {value: 4.5 in, choice: "4.5 in brick width"}
+  thickness: {value: 3 in, choice: "3 in brick course"}
+chamber:
+  width: {value: 42 in, source: fig-5-72}
+  length: {value: 54 in, source: fig-5-72}
+  height: {value: 52 in, source: fig-5-72}
+  wall: {value: 6 in, source: p148-fiber}
+  floor_thickness: {value: 4.5 in, source: fig-5-72}
+  plinth_height: {value: 15 in, source: p148-fiber}
+  plinth_material: {value: ifb-k26, source: p148-fiber}
+  roof_shape: {value: flat, source: p148-fiber}
+  roof_rise: {value: 0 in, source: p148-fiber}
+  roof_thickness: {value: 6 in, source: p148-fiber}
+  back_wall_thickness: {value: 9 in, source: fig-5-72}
+  material: {value: kaowool-blanket-8pcf, source: p148-fiber}
+  floor_material: {value: ifb-k26, source: p148-fiber}
+  roof_material: {value: kaowool-blanket-8pcf, source: p148-fiber}
+firing_system:
+  mode: {value: gas-venturi, source: p148-fiber}
+  count: {value: 4, source: p148-fiber}
+  width: {value: 9 in, source: fig-5-72}
+  depth: {value: 9 in, source: fig-5-72}
+  height: {value: 12 in, choice: "burner channel clearance"}
+  wall: {value: 6 in, source: p148-fiber}
+  channel_width: {value: 9 in, source: fig-5-72}
+  port_width: {value: 4.5 in, source: fig-5-72}
+  port_height: {value: 6 in, source: fig-5-72}
+  input_each: {value: 150000 BTU/h, source: s7-band, band: [119000 BTU/h, 170000 BTU/h]}
+  fuel: {value: natural-gas, source: s7-band}
+  air_ratio: {value: 1.15, choice: "clean Venturi premix oxidation/light reduction"}
+  climb: {value: 120 degC/h, choice: "fast fiber envelope ramp"}
+  material: {value: ifb-k26, source: p148-fiber}
+  grate_material: {value: hard-firebrick-kx99, choice: "Venturi burner nozzles"}
+exits:
+  count: {value: 8, source: fig-5-72}
+  rows_x: {value: 2, source: fig-5-72}
+  rows_y: {value: 4, source: fig-5-72}
+  hole_width: {value: 4.5 in, source: fig-5-72}
+  hole_length: {value: 4.5 in, source: fig-5-72}
+  channel_count: {value: 2, source: fig-5-72}
+  channel_width: {value: 4.5 in, source: fig-5-72}
+  channel_height: {value: 6 in, source: fig-5-72}
+  connection_length: {value: 9 in, source: fig-5-72}
+  connection_width: {value: 9 in, source: fig-5-72}
+  connection_height: {value: 6 in, source: fig-5-72}
+  wall: {value: 4.5 in, source: fig-5-72}
+  material: {value: ifb-k26, source: p148-fiber}
+chimney:
+  shape: {value: square, source: fig-5-72}
+  width: {value: 9 in, source: fig-5-72}
+  depth: {value: 9 in, source: fig-5-72}
+  height: {value: 108 in, choice: "stack height not explicitly dimensioned in Fig 5-72", question: chimney-height}
+  wall: {value: 4.5 in, source: fig-5-72}
+  damper_thickness: {value: 1.5 in, source: fig-5-72}
+  material: {value: ifb-k26, source: fig-5-72}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "sliding top damper slab"}
+setting:
+  shelf_width: {value: 24 in, source: fig-5-72}
+  shelf_depth: {value: 48 in, source: fig-5-72}
+  shelf_thickness: {value: 1 in, choice: "silicon carbide shelves"}
+  tiers: {value: 4, source: fig-5-72}
+  post_size: {value: 2 in, choice: "extruded posts"}
+frame:
+  post_size: {value: 2 in, source: fig-5-79-ext}
+  present: {value: 1.0, source: fig-5-79-ext}
+shell:
+  emissivity: {value: 0.90, source: cibse}
+load:
+  ware: {value: 550 lb, choice: "40 cu ft stacking stoneware charge"}
+  shelves: {value: 220 lb, choice: "two 24x24 in shelf stacks"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 68 degF, choice: "Hobart art school ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire reduction stoneware"}
+  temperature: {value: 2345 degF, choice: "Cone 10 target"}
+printed:
+  chamber_width: {value: 42 in, source: fig-5-72}
+  chamber_length: {value: 54 in, source: fig-5-72}
+  crown_height: {value: 52 in, source: fig-5-72}
+  exit_count: {value: 8, source: fig-5-72}

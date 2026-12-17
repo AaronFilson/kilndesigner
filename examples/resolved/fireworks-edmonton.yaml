@@ -1,0 +1,98 @@
+# Fireworks multi-directional kiln, Edmonton (Olsen, The Kiln Book, 4th ed., pp. 178-183, Figs. 7-1..7-7):
+# 9x9 ft crossing groin vault fire zone (48 in crown), castable roof over 9 in walls,
+# front anagama firebox + rear 34x26 in single chimney, left groundhog firebox + right 3-flue chimney (7 exits).
+schema: 3
+kind: multi-directional
+name: Fireworks multi-directional kiln, Edmonton
+sources:
+  fig-7-2: "Olsen pp. 178-183, Figs. 7-2, 7-6, 7-7: 9x9 ft fire zone, 48 in crown, 7 groundhog exits -> 3-flue stack, 34x26 in anagama stack"
+  p179-dampers: "Olsen p. 179 & Fig. 7-7: equal-height slightly tapered twin chimneys with sliding shelf dampers"
+  cibse: "CIBSE Guide Table C3.7, masonry emissivity 0.92"
+  hardwood: "Olsen & wood-fuel.md: split wood (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-7-6-sketch:
+    title: "Edmonton Fireworks twin crossing vaults & stacks (Figs. 7-6, 7-7)"
+    page: "Olsen p. 181, Figs. 7-6, 7-7"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 170
+    crop: [0.25, 0.30, 0.66, 0.62]
+    kind: photo-finished
+    camera_side: left
+questions:
+  chimneys:
+    ask: "pp. 179-181 show both equal-height chimneys without an exact vertical tape dimension."
+    taken: "120 in (10 ft) equal-height twin chimneys matching cone-10 firing balance"
+    impact: "natural draft suction across perpendicular flow axes"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick"}
+  width: {value: 4.5 in, choice: "4.5 in brick width"}
+  thickness: {value: 3 in, choice: "3 in brick course"}
+zone:
+  size: {value: 108 in, source: fig-7-2}
+  wall_height: {value: 20 in, source: fig-7-2}
+  crown_height: {value: 48 in, source: fig-7-2, band: [42 in, 54 in]}
+  wall: {value: 9 in, source: fig-7-2}
+  roof_thickness: {value: 6 in, source: fig-7-2, band: [5 in, 6 in]}
+  floor_thickness: {value: 6 in, choice: "packed earth/brick floor"}
+  material: {value: firebrick-medium-duty-smithfield, source: fig-7-2}
+  roof_material: {value: kaolite-2800, source: fig-7-2}
+  floor_material: {value: firebrick-high-duty-jet-dp, choice: "dense hearth slab"}
+firebox:
+  anagama_length: {value: 42 in, source: fig-7-2, band: [36 in, 48 in]}
+  anagama_width: {value: 36 in, source: fig-7-2}
+  groundhog_side: {value: left, source: fig-7-6-sketch}
+  groundhog_length: {value: 42 in, source: fig-7-2, band: [36 in, 48 in]}
+  groundhog_width: {value: 28 in, source: fig-7-2}
+  below_grate: {value: 18 in, source: fig-7-2}
+  grate_bar_size: {value: 2 in, choice: "¾ in spaced bars"}
+  wall: {value: 9 in, source: fig-7-2}
+  door_width: {value: 22 in, choice: "arched entry/bricked door"}
+  door_height: {value: 20 in, choice: "door height"}
+  stoke_width: {value: 12 in, source: fig-7-2, band: [9 in, 13 in]}
+  stoke_height: {value: 9 in, source: fig-7-2, band: [9 in, 13 in]}
+  air_width: {value: 14 in, source: fig-7-2}
+  air_height: {value: 14 in, source: fig-7-2}
+  material: {value: firebrick-high-duty-jet-dp, choice: "hard brick fireboxes"}
+  grate_material: {value: hard-firebrick-kx99, choice: "grate bars"}
+  door_material: {value: ifb-k26, choice: "bricked doors"}
+chimneys:
+  height: {value: 120 in, choice: "tall brick stacks (~10 ft) from photo fig-7-2", question: chimneys}
+  anagama_width: {value: 34 in, source: fig-7-2, band: [32 in, 37 in]}
+  anagama_depth: {value: 26 in, source: fig-7-2, band: [24.5 in, 27 in]}
+  groundhog_width: {value: 56 in, source: p179-dampers}
+  groundhog_depth: {value: 15.5 in, source: fig-7-2, band: [14.5 in, 16.5 in]}
+  groundhog_flue_count: {value: 3, source: p179-dampers}
+  groundhog_exit_count: {value: 7, source: fig-7-2}
+  wall: {value: 6 in, choice: "brick chimney walls"}
+  damper_thickness: {value: 1.5 in, source: p179-dampers}
+  material: {value: firebrick-medium-duty-smithfield, choice: "twin tapered brick stacks"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "sliding dampers"}
+setting:
+  shelf_width: {value: 54 in, choice: "zone stoneware stack"}
+  shelf_depth: {value: 54 in, choice: "zone stoneware stack"}
+  shelf_thickness: {value: 1 in, choice: "kiln shelves"}
+  tiers: {value: 2, choice: "ware tiers"}
+  post_size: {value: 2 in, choice: "posts"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "dual-system wood firing"}
+  reducing_ratio: {value: 0.90, choice: "cone-10+ reduction"}
+  reduce_from: {value: 1850 degF, choice: "wood-ash glaze melt"}
+  climb: {value: 65 degC/h, choice: "Edmonton workshop firing ramp"}
+shell:
+  brick_emissivity: {value: 0.92, source: cibse}
+load:
+  ware: {value: 1400 lb, choice: "Edmonton conference stoneware"}
+  shelves: {value: 400 lb, choice: "kiln furniture"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 65 degF, choice: "Edmonton ambient"}
+rating:
+  cone: {value: "10", source: fig-7-2}
+  temperature: {value: 2345 degF, source: fig-7-2}
+printed:
+  zone_size: {value: 108 in, source: fig-7-2}
+  crown_height: {value: 48 in, source: fig-7-2}
+  anagama_chimney_width: {value: 34 in, source: fig-7-2}
+  groundhog_exit_count: {value: 7, source: fig-7-2}

@@ -1,0 +1,136 @@
+# Olsen's Hollyweird Tube (Olsen, The Kiln Book, 4th ed., pp. 116-117, Figs. 4-108 to 4-115):
+# Two-chamber horizontal tube with castable IFB domes: 36 in firebox-1 + 55 in platform-1, 13 in partition wall
+# with 3 floor flues into 15 in 2nd firebox with side door, 145 in back chamber tapering to 15x24 in chimney.
+schema: 3
+kind: tube-kiln
+name: Olsen's Hollyweird Tube
+sources:
+  fig-4-110: "Olsen p. 116, Fig. 4-110: 36 in firebox-1 + 55 in platform-1 + 13 in wall + 145 in ch-2 (15 in 2nd grate, 38x56 in side door, 15x24 in chimney)"
+  p116-cast: "Olsen pp. 116-117 & design2: IFB castable domes, Cone 11+ over 60 h, 15x18 in inlet + 9x13.5 in stoke"
+  cibse: "CIBSE Guide Table C3.7, masonry emissivity 0.93"
+  hardwood: "Olsen & wood-fuel.md: wood fuel (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-4-110-plan:
+    title: "Hollyweird two-chamber tube plan (Fig. 4-110)"
+    page: "Olsen p. 116, Fig. 4-110"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 102
+    crop: [0.35, 0.72, 0.99, 0.99]
+    kind: ortho-plan
+    camera_side: left
+  fig-4-111-side:
+    title: "Castable domes & side air tube exterior (Fig. 4-111)"
+    page: "Olsen p. 117, Fig. 4-111"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 103
+    crop: [0.02, 0.02, 0.46, 0.30]
+    kind: photo-finished
+    camera_side: left
+questions:
+  steps:
+    ask: "Fig. 4-110 prints 12 in, 18 in, and 6 in floor step labels."
+    taken: "chamber-2 platform raised 6 in above chamber-1 walkway floor"
+    impact: "second-chamber floor elevation step"
+brick:
+  length: {value: 9 in, choice: "standard 9 in hard firebrick"}
+  width: {value: 4.5 in, choice: "4.5 in brick"}
+  thickness: {value: 2.5 in, choice: "course height"}
+chamber:
+  length: {value: 249 in, source: fig-4-110}
+  width_front: {value: 38 in, source: fig-4-110}
+  width_mid: {value: 53 in, source: fig-4-110}
+  mid_frac: {value: 0.145, source: fig-4-110}
+  taper_start_frac: {value: 0.855, source: fig-4-110}
+  width_back: {value: 33 in, source: fig-4-110}
+  wall_height: {value: 22 in, source: fig-4-110}
+  crown_front: {value: 48 in, source: p116-cast}
+  crown_mid: {value: 48 in, source: p116-cast}
+  crown_back: {value: 36 in, source: p116-cast}
+  wall: {value: 9 in, source: p116-cast}
+  floor_thickness: {value: 6 in, choice: "brick ware platform"}
+  slope: {value: 0.0, source: fig-4-110}
+  vault_shape: {value: circular, source: p116-cast}
+  bays: {value: 10, choice: "10 horizontal stepped bays"}
+  step_frac: {value: 0.43, source: fig-4-110, question: steps}
+  step_rise: {value: 6 in, source: fig-4-110, question: steps}
+  material: {value: kaolite-2800, source: p116-cast}
+  floor_material: {value: firebrick-high-duty-jet-dp, choice: "hard brick platforms & flues"}
+firebox:
+  mode: {value: pit-inside, source: fig-4-110}
+  length: {value: 36 in, source: fig-4-110}
+  width: {value: 38 in, source: fig-4-110}
+  wall: {value: 6 in, choice: "ash-pit walls"}
+  below_grate: {value: 18 in, source: fig-4-110}
+  above_grate: {value: 24 in, source: fig-4-110}
+  grate_bar_width: {value: 2.25 in, choice: "firebrick grate bars"}
+  grate_bar_thickness: {value: 2.5 in, choice: "bar depth"}
+  grate_pitch: {value: 3.5 in, source: p116-cast}
+  air_count: {value: 1, source: p116-cast}
+  air_width: {value: 15 in, source: p116-cast}
+  air_height: {value: 18 in, source: p116-cast}
+  stoke_count: {value: 1, source: p116-cast}
+  stoke_width: {value: 13.5 in, source: p116-cast}
+  stoke_height: {value: 9 in, source: p116-cast}
+  stoke_z: {value: 16 in, source: fig-4-110}
+  fb2_width: {value: 15 in, source: fig-4-110}
+  fb2_door_width: {value: 38 in, source: fig-4-110}
+  fb2_door_height: {value: 44 in, source: fig-4-110}
+  fb2_stoke_width: {value: 13.5 in, source: p116-cast}
+  fb2_stoke_height: {value: 9 in, source: p116-cast}
+  material: {value: firebrick-high-duty-jet-dp, choice: "hard firebrick fireboxes"}
+  grate_material: {value: hard-firebrick-kx99, choice: "removable grate bars"}
+baffles:
+  count: {value: 1, source: fig-4-110}
+  first_frac: {value: 0.37, source: fig-4-110}
+  flue_count: {value: 3, source: fig-4-110}
+  flue_width: {value: 9 in, source: fig-4-110}
+  flue_height: {value: 11 in, source: fig-4-110}
+  thickness: {value: 13 in, source: fig-4-110}
+  material: {value: firebrick-high-duty-jet-dp, choice: "hard brick dividing wall"}
+openings:
+  side_stoke_count: {value: 2, source: fig-4-110}
+  side_stoke_rows: {value: 1, source: fig-4-110}
+  side_stoke_width: {value: 6 in, source: fig-4-110}
+  side_stoke_height: {value: 6 in, source: fig-4-110}
+  door_material: {value: ifb-k26, choice: "bricked door plugs"}
+  plug_material: {value: firebrick-medium-duty-smithfield, choice: "spy & air tube plugs"}
+chimney:
+  mode: {value: rear-stack, source: fig-4-110}
+  width: {value: 15 in, source: fig-4-110}
+  depth: {value: 24 in, source: fig-4-110}
+  height: {value: 144 in, choice: "rear chimney height"}
+  wall: {value: 9 in, choice: "brick stack walls"}
+  damper_thickness: {value: 2 in, choice: "damper slab"}
+  throat_length: {value: 33 in, source: fig-4-110}
+  throat_width: {value: 24 in, source: fig-4-110}
+  throat_height: {value: 22 in, source: fig-4-110}
+  material: {value: firebrick-medium-duty-smithfield, choice: "brick chimney"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "top damper"}
+setting:
+  shelf_width: {value: 36 in, source: fig-4-110}
+  shelf_depth: {value: 48 in, source: fig-4-110}
+  shelf_thickness: {value: 1 in, choice: "kiln shelves"}
+  tiers: {value: 3, choice: "stacked shelves"}
+  post_size: {value: 2.5 in, choice: "props"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "two-stage wood combustion"}
+  reducing_ratio: {value: 0.90, choice: "natural ash glaze soak"}
+  reduce_from: {value: 1850 degF, choice: "stoneware ash soak"}
+  climb: {value: 45 degC/h, source: p116-cast}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 2200 lb, choice: "stoneware and porcelain charge"}
+  shelves: {value: 650 lb, choice: "shelves and posts"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Southern California studio ambient"}
+rating:
+  cone: {value: "11", source: p116-cast}
+  temperature: {value: 2372 degF, source: p116-cast}
+printed:
+  chamber_length: {value: 249 in, source: fig-4-110}
+  chamber_width: {value: 53 in, source: fig-4-110}
+  crown_height: {value: 48 in, source: p116-cast}

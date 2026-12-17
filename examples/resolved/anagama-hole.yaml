@@ -1,0 +1,94 @@
+# The original anagama hole kiln (Olsen, The Kiln Book, 4th ed., pp. 83-84, Figs. 4-3 to 4-5):
+# 25 deg sloping ground-clay tunnel, 10.5 ft long x 5.25 ft wide x 42 in crown, 24x24 in entrance, 18 in hill flue.
+schema: 3
+kind: tube-kiln
+name: The original anagama hole kiln
+sources:
+  fig-4-5: "Olsen p. 84, Fig. 4-5: 25 deg slope, 9-12 ft long, 5.25 ft wide, 42 in crown, 2x2 ft mouth, 1.5 ft hill flue, ground clay bisqued"
+  cibse: "CIBSE Guide Table C3.7, clay emissivity 0.93"
+  hardwood: "Olsen & wood-fuel.md: split wood (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-4-5-drawing:
+    title: "Sloping anagama hole section inside hillside (Fig. 4-5)"
+    page: "Olsen p. 84, Fig. 4-5"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 70
+    crop: [0.52, 0.34, 0.99, 0.65]
+    kind: ortho-section
+    camera_side: left
+questions:
+  width:
+    ask: "Fig. 4-5 prints 5¼' wide and 9-12' long."
+    taken: "5.25 ft (63 in) wide, 10.5 ft (126 in) long"
+    impact: "chamber cross-section and total firing volume"
+brick:
+  length: {value: 12 in, choice: "rammed ground-clay monolith module"}
+  width: {value: 6 in, choice: "wall thickness module"}
+  thickness: {value: 4 in, choice: "earth/clay lift thickness"}
+chamber:
+  length: {value: 126 in, source: fig-4-5, band: [108 in, 144 in]}
+  width_front: {value: 63 in, source: fig-4-5, question: width}
+  width_mid: {value: 63 in, source: fig-4-5}
+  mid_frac: {value: 0.45, source: fig-4-5}
+  taper_start_frac: {value: 0.45, source: fig-4-5}
+  width_back: {value: 36 in, source: fig-4-5}
+  wall_height: {value: 0 in, source: fig-4-5}
+  crown_front: {value: 28 in, source: fig-4-5}
+  crown_mid: {value: 42 in, source: fig-4-5}
+  crown_back: {value: 24 in, source: fig-4-5}
+  wall: {value: 9 in, choice: "bisqued clay wall shell inside hillside"}
+  floor_thickness: {value: 6 in, choice: "hardened clay floor"}
+  slope: {value: 25.0, source: fig-4-5}
+  vault_shape: {value: teardrop, source: fig-4-5}
+  bays: {value: 8, choice: "8 hillside tunnel bays"}
+  bank_material: {value: clay-straw-earth-overcoat, source: fig-4-5}
+  material: {value: fireclay-brick-porous-norton, source: fig-4-5}
+  floor_material: {value: fireclay-brick-porous-norton, source: fig-4-5}
+firebox:
+  mode: {value: mouth-front, source: fig-4-5}
+  length: {value: 28 in, source: fig-4-5}
+  width: {value: 24 in, source: fig-4-5}
+  wall: {value: 9 in, choice: "clay front arch"}
+  stoke_width: {value: 24 in, source: fig-4-5}
+  stoke_height: {value: 24 in, source: fig-4-5}
+  material: {value: fireclay-brick-porous-norton, source: fig-4-5}
+openings:
+  door_material: {value: fireclay-brick-porous-norton, choice: "front mouth threshold"}
+  plug_material: {value: fireclay-brick-porous-norton, choice: "earth/clay plugs"}
+chimney:
+  mode: {value: hill-flue, source: fig-4-5}
+  width: {value: 18 in, source: fig-4-5}
+  depth: {value: 18 in, source: fig-4-5}
+  height: {value: 36 in, choice: "hill-flue exit shaft"}
+  wall: {value: 6 in, choice: "clay hill-flue collar"}
+  damper_thickness: {value: 2 in, choice: "top stone/clay cover"}
+  material: {value: fireclay-brick-porous-norton, choice: "bisqued clay flue"}
+  damper_material: {value: granite, choice: "stone flue cover"}
+setting:
+  shelf_width: {value: 36 in, choice: "clay setter shelves"}
+  shelf_depth: {value: 32 in, choice: "chamber stacking area"}
+  shelf_thickness: {value: 1 in, choice: "setter slabs"}
+  tiers: {value: 2, choice: "low anagama setting"}
+  post_size: {value: 2 in, choice: "wadding props"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "natural hillside cross-draft"}
+  reducing_ratio: {value: 0.90, choice: "wood-ash reduction"}
+  reduce_from: {value: 1800 degF, choice: "glaze ash melt"}
+  climb: {value: 70 degC/h, choice: "slow ground-clay ramp"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 600 lb, choice: "natural ash-glazed stoneware"}
+  shelves: {value: 150 lb, choice: "setter slabs"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 68 degF, choice: "hillside ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire ash-glaze stoneware"}
+  temperature: {value: 2345 degF, choice: "Cone 10 stoneware target"}
+printed:
+  chamber_length: {value: 126 in, source: fig-4-5}
+  chamber_width: {value: 63 in, source: fig-4-5}
+  slope_deg: {value: 25.0, source: fig-4-5}

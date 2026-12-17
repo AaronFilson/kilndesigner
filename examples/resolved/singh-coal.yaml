@@ -1,0 +1,132 @@
+# Singh coal-fired domed downdraft kiln, New Delhi (Olsen, The Kiln Book, 4th ed.,
+# pp. 133-135 & p. 207, Figs. 5-9 to 5-17): 84 in ID x 60 in circular brick chamber under
+# a 24 in dome with cooling/vapor vents, 4 diagonal coal fireboxes with arched stoke ports &
+# ash pits, 12 6x6 in floor exits -> collection pit -> 25 ft tunnel -> 24 x 24 in x 30 ft stack.
+schema: 3
+kind: round-downdraft
+name: Singh coal-fired domed downdraft kiln, New Delhi
+sources:
+  p133-text: "Olsen pp. 133-135: circular domed coal downdraft kiln in New Delhi, fired 19-20 hours to Cone 10 oxidation, Grade-B steam coal"
+  fig-5-9: "Olsen p. 133, Fig. 5-9: circular brick exterior, arched doorway, 2 steel hoop bands"
+  fig-5-10: "Olsen p. 134, Fig. 5-10: 12 6x6 in floor exit flues, 4 diagonal fireboxes, 24x16 in flue tunnel (25-30 ft) to 24x24 in x 30 ft chimney"
+  fig-5-11: "Olsen p. 134, Fig. 5-11: 7 ft ID x 5 ft wall + 2 ft dome rise, 9-11 in dome, 3 dome vapor vents, 15x24 in firebox inlets, 36 in ash pit"
+  owner-answers: "Owner answers (10-31 to 11-29-26): 30 ft tall chimney 25-30 ft from chamber, 6x6 in floor exits, stoking hole 15x13 in, 34-36 in grate level"
+  cibse: "CIBSE Guide Table C3.7, brick normal emissivity 0.93"
+  coal-fuel: "Olsen p. 133 & kiln-fuels.md §4: Grade-B bituminous steam coal (4% moisture, 25.0 MJ/kg dry net)"
+figures:
+  fig-5-9-exterior:
+    title: "Singh circular brick domed downdraft exterior & arched door (Fig. 5-9)"
+    page: "Olsen p. 133, Fig. 5-9"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 120
+    crop: [0.02, 0.25, 0.68, 0.63]
+    kind: photo-finished
+    camera_side: oblique-front-left
+  fig-5-10-plan:
+    title: "Plan of 4 radial coal fireboxes, 12 exits & detached chimney (Fig. 5-10)"
+    page: "Olsen p. 134, Fig. 5-10"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 121
+    crop: [0.36, 0.04, 0.99, 0.56]
+    kind: ortho-plan
+    camera_side: top
+  fig-5-11-section:
+    title: "Vertical section through dome, notched walls, grates & collection flue (Fig. 5-11)"
+    page: "Olsen p. 134, Fig. 5-11"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 121
+    crop: [0.22, 0.52, 0.99, 0.91]
+    kind: ortho-section
+    camera_side: left
+questions:
+  vents:
+    ask: "Fig. 5-11 draws three 2.25-3.25 in cooling/vapor holes across the dome section; how many total?"
+    taken: "3 dome cooling & vapor vents matching the visible Fig. 5-11 section holes"
+    impact: "top vent heat release after firing"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick module"}
+  width: {value: 4.5 in, choice: "4.5 in brick bed"}
+  thickness: {value: 3 in, choice: "3 in Indian firebrick course"}
+chamber:
+  diameter: {value: 84 in, source: fig-5-11}
+  height: {value: 60 in, source: fig-5-11}
+  wall: {value: 14 in, source: fig-5-10}
+  floor_thickness: {value: 9 in, source: fig-5-11}
+  material: {value: firebrick-medium-duty-smithfield, choice: "intermediate-duty firebrick chamber liner"}
+  floor_material: {value: firebrick-medium-duty-smithfield, choice: "9 in perforated brick floor"}
+dome:
+  rise: {value: 24 in, source: fig-5-11}
+  thickness: {value: 10 in, source: fig-5-11, band: [9 in, 11 in]}
+  vent_count: {value: 3, source: fig-5-11, question: vents}
+  vent_diameter: {value: 2.75 in, source: fig-5-11, band: [2.25 in, 3.25 in]}
+  material: {value: firebrick-medium-duty-smithfield, source: fig-5-11}
+fireboxes:
+  count: {value: 4, source: fig-5-10}
+  width: {value: 24 in, source: fig-5-10}
+  depth: {value: 24 in, source: fig-5-10}
+  above_grate: {value: 16 in, source: fig-5-11, band: [15 in, 16 in]}
+  below_grate: {value: 36 in, source: fig-5-11}
+  wall: {value: 9 in, source: fig-5-11}
+  stoke_width: {value: 13 in, source: owner-answers}
+  stoke_height: {value: 15 in, source: owner-answers, band: [15 in, 16 in]}
+  inlet_width: {value: 24 in, source: fig-5-11}
+  inlet_height: {value: 15 in, source: fig-5-11}
+  bagwall_height: {value: 36 in, source: fig-5-11}
+  bar_count: {value: 4, source: fig-5-10}
+  bar_size: {value: 1.5 in, choice: "wrought-iron coal grate bars"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "high-duty firebrick coal fireboxes"}
+  grate_material: {value: hard-firebrick-kx99, choice: "iron grate thermal stand-in"}
+door:
+  width: {value: 30 in, choice: "arched kiln loading door between front fireboxes (Fig. 5-9)"}
+  height: {value: 62 in, source: fig-5-9, band: [58 in, 73 in]}
+  material: {value: firebrick-medium-duty-smithfield, choice: "bricked door closure"}
+exits:
+  width: {value: 6 in, source: owner-answers}
+  length: {value: 6 in, source: owner-answers}
+  collection_height: {value: 12 in, source: fig-5-11}
+  channel_width: {value: 24 in, source: fig-5-10}
+  channel_height: {value: 16 in, source: fig-5-10}
+  channel_length: {value: 300 in, source: owner-answers, band: [300 in, 360 in]}
+  wall: {value: 9 in, choice: "underground brick connecting flue wall"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "sub-floor flue masonry"}
+chimney:
+  width: {value: 24 in, source: fig-5-10}
+  depth: {value: 24 in, source: fig-5-10}
+  height: {value: 360 in, source: owner-answers}
+  wall: {value: 5 in, source: fig-5-10, band: [4.5 in, 5 in]}
+  damper_thickness: {value: 2 in, source: fig-5-10}
+  material: {value: firebrick-medium-duty-smithfield, source: fig-5-10}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "chimney damper tile"}
+setting:
+  shelf_diameter: {value: 60 in, choice: "12 in radial bagwall clearance inside 84 in chamber"}
+  shelf_thickness: {value: 1.5 in, choice: "saggar & shelf setters"}
+  tiers: {value: 4, choice: "four saggar setting tiers"}
+  post_size: {value: 2.5 in, choice: "refractory props"}
+bands:
+  count: {value: 2, source: fig-5-9}
+  width: {value: 3 in, choice: "wrought-iron hoop bands"}
+  thickness: {value: 0.5 in, choice: "iron strap thickness"}
+fire:
+  moisture: {value: 0.04, source: coal-fuel}
+  heating_value: {value: 25.0 MJ/kg, source: coal-fuel}
+  air_ratio: {value: 1.25, choice: "oxidation coal combustion excess air"}
+  reducing_ratio: {value: 1.05, choice: "high-fire oxidation"}
+  reduce_from: {value: 1900 degF, choice: "high-fire threshold"}
+  climb: {value: 80 degC/h, source: p133-text}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 2400 lb, choice: "saggared stoneware/blue pottery setting"}
+  shelves: {value: 900 lb, choice: "saggars & shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "New Delhi ambient"}
+rating:
+  cone: {value: "10", source: p133-text}
+  temperature: {value: 2345 degF, source: p133-text}
+printed:
+  chamber_diameter: {value: 84 in, source: fig-5-11}
+  chamber_height: {value: 60 in, source: fig-5-11}
+  dome_rise: {value: 24 in, source: fig-5-11}
+  chimney_height: {value: 360 in, source: owner-answers}
+  chimney_width: {value: 24 in, source: fig-5-10}

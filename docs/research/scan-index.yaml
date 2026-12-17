@@ -94,3 +94,99 @@ kilns:
     design2: examples/design2/breda-bottle.yaml
     book_pages: [166, 167, 168]
     figures: [Fig 6-49, Fig 6-50, Fig 6-51, Fig 6-52, Fig 6-53]
+  kyoto-climbing:
+    design2: examples/design2/kyoto-climbing.yaml
+    book_pages: [89, 90, 91, 92, 93, 94]
+    figures: [Fig 4-20, Fig 4-27, Fig 4-28, Fig 4-29, Fig 4-31, Fig 4-34]
+  suzuki-kyoto:
+    design2: examples/design2/suzuki-kyoto.yaml
+    book_pages: [93]
+    figures: [Fig 4-35]
+  tobe:
+    design2: examples/design2/tobe.yaml
+    book_pages: [90, 92]
+    figures: []
+  hotchkiss-raw-clay:
+    design2: examples/design2/hotchkiss-raw-clay.yaml
+    book_pages: [33, 54, 55, 56, 57]
+    figures: [Fig 2-40, Fig 2-43, Fig 2-44, Fig 2-45, Fig 2-46, Fig 2-47, Fig 2-48, Fig 2-49]
+  moveros-umbrella:
+    design2: examples/design2/moveros-umbrella.yaml
+    book_pages: [152, 153]
+    figures: [Fig 6-1, Fig 6-2, Fig 6-3, Fig 6-4, Fig 6-5]
+  ninodaguia:
+    design2: examples/design2/ninodaguia.yaml
+    book_pages: [156, 157]
+    figures: [Fig 6-14, Fig 6-15, Fig 6-16, Fig 6-17, Fig 6-18]
+  singh-lowfire:
+    design2: examples/design2/singh-lowfire.yaml
+    book_pages: [155, 156]
+    figures: [Fig 6-11, Fig 6-12, Fig 6-13]
+  kenzan-muffle:
+    design2: examples/design2/kenzan-muffle.yaml
+    book_pages: [154, 155]
+    figures: [Fig 6-6, Fig 6-7, Fig 6-8]
+  singh-coal:
+    design2: examples/design2/singh-coal.yaml
+    book_pages: [133, 134, 135, 207]
+    figures: [Fig 5-9, Fig 5-10, Fig 5-11, Fig 5-12, Fig 8-18]
+  church-skaelskor:
+    design2: examples/design2/church-skaelskor.yaml
+    book_pages: [178, 179, 180, 181, 182, 183]
+    figures: [Fig 7-1, Fig 7-2, Fig 7-3, Fig 7-4, Fig 7-9, Fig 7-10]
+  fireworks-edmonton:
+    design2: examples/design2/fireworks-edmonton.yaml
+    book_pages: [178, 179, 180, 181, 182, 183]
+    figures: [Fig 7-1, Fig 7-2, Fig 7-6, Fig 7-7]
+  blakebrough-tasmania:
+    design2: examples/design2/blakebrough-tasmania.yaml
+    book_pages: [148, 149, 150, 151]
+    figures: [Fig 5-70, Fig 5-72, Fig 5-79]
+  kato-coal:
+    design2: examples/design2/kato-coal.yaml
+    book_pages: [131, 132, 207]
+    figures: [Fig 5-4, Fig 5-5, Fig 8-18]
+  olsen-oil-drip:
+    design2: examples/design2/olsen-oil-drip.yaml
+    book_pages: [207, 208, 209]
+    figures: [Fig 8-19, Fig 8-20, Fig 8-21]
+  falcone-pompeii:
+    design2: examples/design2/falcone-pompeii.yaml
+    book_pages: [160, 161]
+    figures: [Fig 6-28, Fig 6-31B, Fig 6-32, Fig 6-35]
+  miravet:
+    design2: examples/design2/miravet.yaml
+    book_pages: [157, 158, 159, 160]
+    figures: [Fig 6-19]
+  kannofen:
+    design2: examples/design2/kannofen.yaml
+    book_pages: [161, 162, 163, 164]
+    figures: [Fig 6-36, Fig 6-37, Fig 6-38, Fig 6-39]
+  ellington-new-hog:
+    design2: examples/design2/ellington-new-hog.yaml
+    book_pages: [113, 114, 115]
+    figures: [Fig 4-95, Fig 4-96, Fig 4-97]
+  anagama-hole:
+    design2: examples/design2/anagama-hole.yaml
+    book_pages: [83, 84]
+    figures: [Fig 4-5]
+  tamba:
+    design2: examples/design2/tamba.yaml
+    book_pages: [85, 86, 87, 88]
+    figures: [Fig 4-7, Fig 4-12, Fig 4-13, Fig 4-16]
+  bae-gilgama:
+    design2: examples/design2/bae-gilgama.yaml
+    book_pages: [107, 108]
+    figures: [Fig 4-67, Fig 4-69]
+  la-borne:
+    design2: examples/design2/la-borne.yaml
+    book_pages: [109, 110, 111]
+    figures: [Fig 4-78, Fig 4-81, Fig 4-82]
+  conrad-teardrop:
+    design2: examples/design2/conrad-teardrop.yaml
+    book_pages: [124, 125]
+    figures: [Fig 4-140, Fig 4-145, Fig 4-147]
+  hollyweird:
+    design2: examples/design2/hollyweird.yaml
+    book_pages: [116, 117]
+    figures: [Fig 4-110, Fig 4-111]

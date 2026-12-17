@@ -1,0 +1,110 @@
+# Olsen's gravity-drip oil kiln (Olsen, The Kiln Book, 4th ed., pp. 207-209, Figs. 8-19 to 8-21):
+# 45x45x45 in cube chamber (~52.7 cu ft) with arched roof, 3 front 6x16 in burner ports housing
+# 9 stepped 5x9 in iron drip plates (slope 2:9) burning #2 diesel, Rule-6 quarter-width rear chimney.
+schema: 3
+kind: downdraft-fuel
+name: Olsen's gravity-drip oil kiln
+sources:
+  fig-8-20: "Olsen p. 207, Fig. 8-20: 3 port flues 6x16 in with 3x3=9 iron drip plates (5x9 in, 2:9 slope, 2 in overlap), 45-60 cu ft Cone 10 kiln"
+  p208-cube: "Olsen pp. 74, 208 & Principle 6: 52.7 cu ft cube (45x45x45 in) and 11.25x11.25 in rear chimney"
+  diesel-spec: "Olsen p. 209 & kiln-fuels.md §3: #2 diesel oil (43.2 MJ/kg net dry, 132k-140k BTU/gal)"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+figures:
+  fig-8-20-plates:
+    title: "Gravity-drip oil plates in 3 front port flues (Fig. 8-20)"
+    page: "Olsen p. 207, Fig. 8-20"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 191
+    crop: [0.02, 0.56, 0.99, 0.98]
+    kind: ortho-section
+    camera_side: front
+questions:
+  arch:
+    ask: "Olsen pp. 207-209 do not specify chamber roof geometry beyond p. 74 cube proportions."
+    taken: "45x45 in plan with circular brick arch springing at 34 in up to 45 in crown"
+    impact: "chamber arch span and rear chimney pull"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick"}
+  width: {value: 4.5 in, choice: "4.5 in brick"}
+  thickness: {value: 2.5 in, choice: "2.5 in brick course"}
+chamber:
+  width: {value: 45 in, source: p208-cube, question: arch}
+  length: {value: 45 in, source: p208-cube}
+  height: {value: 34 in, source: p208-cube}
+  wall: {value: 9 in, choice: "9 in insulating/hard firebrick walls"}
+  floor_thickness: {value: 4.5 in, choice: "brick hearth slab"}
+  roof_shape: {value: circular, source: p208-cube, question: arch}
+  roof_rise: {value: 11 in, source: p208-cube}
+  roof_thickness: {value: 4.5 in, choice: "arch course"}
+  back_wall_thickness: {value: 9 in, choice: "back wall thickness"}
+  material: {value: ifb-k26, choice: "IFB chamber lining"}
+  floor_material: {value: firebrick-high-duty-jet-dp, choice: "dense hearth brick"}
+  roof_material: {value: ifb-k26, choice: "insulating arch brick"}
+firing_system:
+  mode: {value: oil-drip, source: fig-8-20}
+  count: {value: 3, source: fig-8-20}
+  width: {value: 6 in, source: fig-8-20}
+  depth: {value: 9 in, source: fig-8-20}
+  height: {value: 16 in, source: fig-8-20}
+  wall: {value: 4.5 in, choice: "port pier width"}
+  port_width: {value: 6 in, source: fig-8-20}
+  port_height: {value: 16 in, source: fig-8-20}
+  bagwall_height: {value: 28 in, source: fig-8-20}
+  bagwall_thickness: {value: 4.5 in, source: fig-8-20}
+  bagwall_gap: {value: 9 in, source: fig-8-20}
+  drip_plate_count: {value: 3, source: fig-8-20}
+  drip_plate_width: {value: 5 in, source: fig-8-20}
+  drip_plate_length: {value: 9 in, source: fig-8-20}
+  fuel: {value: oil, source: diesel-spec}
+  heating_value: {value: 43.2 MJ/kg, source: diesel-spec}
+  moisture: {value: 0.0, source: diesel-spec}
+  air_ratio: {value: 1.25, choice: "natural draft drip-plate air mix"}
+  reducing_ratio: {value: 0.92, choice: "Cone 10 reduction capability"}
+  reduce_from: {value: 1850 degF, choice: "body reduction start"}
+  climb: {value: 80 degC/h, choice: "gravity-drip Cone 10 cycle"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "burner channel & bagwall"}
+  grate_material: {value: hard-firebrick-kx99, choice: "iron drip plates"}
+exits:
+  count: {value: 4, source: p208-cube}
+  rows_x: {value: 2, source: p208-cube}
+  rows_y: {value: 2, source: p208-cube}
+  hole_width: {value: 4.5 in, source: p208-cube}
+  hole_length: {value: 4.5 in, source: p208-cube}
+  channel_count: {value: 2, source: p208-cube}
+  channel_width: {value: 4.5 in, source: p208-cube}
+  channel_height: {value: 6 in, source: p208-cube}
+  connection_length: {value: 9 in, source: p208-cube}
+  connection_width: {value: 9 in, source: p208-cube}
+  connection_height: {value: 6 in, source: p208-cube}
+  wall: {value: 4.5 in, choice: "sub-floor piers"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "sub-floor flue masonry"}
+chimney:
+  shape: {value: square, source: p208-cube}
+  width: {value: 11.25 in, source: p208-cube}
+  depth: {value: 11.25 in, source: p208-cube}
+  height: {value: 120 in, choice: "10 ft draft stack"}
+  wall: {value: 4.5 in, choice: "4.5 in brick stack"}
+  damper_thickness: {value: 1.5 in, choice: "top damper"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "brick chimney"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "damper slab"}
+setting:
+  shelf_width: {value: 26 in, choice: "ware stack behind front bagwall"}
+  shelf_depth: {value: 24 in, choice: "ware footprint"}
+  shelf_thickness: {value: 1 in, choice: "kiln shelves"}
+  tiers: {value: 3, choice: "three tiers"}
+  post_size: {value: 2 in, choice: "posts"}
+shell:
+  emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 650 lb, choice: "52 cu ft stoneware load"}
+  shelves: {value: 200 lb, choice: "kiln furniture"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "studio ambient"}
+rating:
+  cone: {value: "10", source: fig-8-20}
+  temperature: {value: 2345 degF, source: fig-8-20}
+printed:
+  chamber_width: {value: 45 in, source: p208-cube}
+  chamber_length: {value: 45 in, source: p208-cube}
+  crown_height: {value: 45 in, source: p208-cube}

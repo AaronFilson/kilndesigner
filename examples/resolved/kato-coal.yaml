@@ -1,0 +1,126 @@
+# Kato coal-fired downdraft kiln, Tajimi (Olsen, The Kiln Book, 4th ed., pp. 131-132, 207, Figs. 5-4..5-8, 8-18):
+# 78x84x78 in stilted-arch stoneware kiln with 30 in battered side walls, 2 opposite side coal fireboxes
+# (30x22 in sloped grates), 2x 6x36 in bagwalls at 9 in gap, 12x 6x6 in floor exits -> 3 channels -> 20 ft tapered round stack.
+schema: 3
+kind: downdraft-fuel
+name: Kato coal-fired downdraft kiln, Tajimi
+sources:
+  fig-5-4: "Olsen p. 131, Fig. 5-4: 6 ft 6 in x 7 ft x 6 ft 6 in chamber, 30 in battered side walls, 12x 6x6 in exits, 36x6 in bagwalls, 20 ft tapered round chimney"
+  fig-8-18: "Olsen p. 207, Fig. 8-18 & owner answers: 2 coal fireboxes with 30x22 in grates, Grade B coal over 50 h to 2372 degF"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  coal-ref: "kiln-fuels.md §4: Grade-B bituminous coal (27.5 MJ/kg dry net, 5% moisture)"
+figures:
+  fig-5-4-plan:
+    title: "Kato Tajimi section & plan with 2 coal fireboxes & 20 ft stack (Fig. 5-4)"
+    page: "Olsen p. 131, Fig. 5-4"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 118
+    crop: [0.02, 0.56, 0.98, 0.98]
+    kind: ortho-plan
+    camera_side: left
+  fig-5-5-flues:
+    title: "Three sub-floor channels to collection flue (Fig. 5-5)"
+    page: "Olsen p. 132, Fig. 5-5"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 119
+    crop: [0.02, 0.04, 0.44, 0.42]
+    kind: ortho-section
+    camera_side: front
+questions:
+  side-walls:
+    ask: "Fig. 5-4 marks 30 in at the battered lower side walls."
+    taken: "30 in battered base thickness supporting 10 in inner arch springings"
+    impact: "side coal firebox depth and conductive heat retention"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick"}
+  width: {value: 4.5 in, choice: "4.5 in brick"}
+  thickness: {value: 3 in, choice: "3 in brick course"}
+chamber:
+  width: {value: 78 in, source: fig-5-4}
+  length: {value: 84 in, source: fig-5-4}
+  height: {value: 42 in, source: fig-5-4, band: [36 in, 43 in]}
+  wall: {value: 10 in, source: fig-5-4}
+  battered_base_wall: {value: 30 in, source: fig-5-4, question: side-walls}
+  floor_thickness: {value: 6 in, source: fig-5-4, band: [3 in, 7 in]}
+  roof_shape: {value: stilted, source: fig-5-4}
+  roof_rise: {value: 36 in, source: fig-5-4}
+  roof_thickness: {value: 9 in, source: fig-5-4, band: [8.5 in, 11 in]}
+  back_wall_thickness: {value: 10 in, source: fig-5-4}
+  material: {value: firebrick-medium-duty-smithfield, source: fig-5-4}
+  floor_material: {value: firebrick-medium-duty-smithfield, choice: "dense floor brick"}
+  roof_material: {value: firebrick-medium-duty-smithfield, source: fig-5-4}
+firing_system:
+  mode: {value: coal-sides, source: fig-5-4}
+  count: {value: 2, source: fig-8-18}
+  width: {value: 30 in, source: fig-8-18}
+  depth: {value: 22 in, source: fig-8-18}
+  height: {value: 30 in, source: fig-5-4}
+  wall: {value: 9 in, choice: "firebox cheek walls"}
+  grate_bar_count: {value: 11, source: fig-5-4}
+  grate_bar_size: {value: 1.5 in, source: fig-5-4}
+  below_grate: {value: 22 in, source: fig-5-4, band: [20 in, 26 in]}
+  bagwall_height: {value: 36 in, source: fig-5-4}
+  bagwall_thickness: {value: 6 in, source: fig-5-4}
+  bagwall_gap: {value: 9 in, source: fig-5-4}
+  port_width: {value: 30 in, source: fig-5-4}
+  port_height: {value: 10 in, source: fig-5-4, band: [8 in, 11 in]}
+  fuel: {value: coal, source: coal-ref}
+  heating_value: {value: 27.5 MJ/kg, source: coal-ref}
+  moisture: {value: 0.05, source: coal-ref}
+  air_ratio: {value: 1.25, choice: "excess air on dual coal grates"}
+  reducing_ratio: {value: 0.90, source: fig-8-18}
+  reduce_from: {value: 2000 degF, source: fig-5-4}
+  climb: {value: 25 degC/h, source: fig-8-18}
+  material: {value: firebrick-high-duty-jet-dp, choice: "coal firebox masonry"}
+  grate_material: {value: hard-firebrick-kx99, choice: "iron / dense grate bars"}
+exits:
+  count: {value: 12, source: fig-5-4}
+  rows_x: {value: 3, source: fig-5-4}
+  rows_y: {value: 4, source: fig-5-4}
+  hole_width: {value: 6 in, source: fig-5-4}
+  hole_length: {value: 6 in, source: fig-5-4}
+  channel_count: {value: 3, source: fig-5-5-flues}
+  channel_width: {value: 8 in, source: fig-5-4}
+  channel_height: {value: 18 in, source: fig-5-4}
+  connection_length: {value: 18 in, source: fig-5-4, band: [17 in, 18 in]}
+  connection_width: {value: 20 in, source: fig-5-4}
+  connection_height: {value: 18 in, source: fig-5-4}
+  wall: {value: 6 in, choice: "sub-floor brick piers"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "sub-floor flue masonry"}
+chimney:
+  shape: {value: tapered-round, source: fig-5-4}
+  width: {value: 36 in, source: fig-5-4}
+  top_width: {value: 15.5 in, source: fig-5-4}
+  depth: {value: 36 in, source: fig-5-4}
+  height: {value: 240 in, source: fig-5-4}
+  wall: {value: 9 in, choice: "round brick stack wall"}
+  damper_thickness: {value: 2 in, source: fig-5-4}
+  material: {value: firebrick-medium-duty-smithfield, choice: "tapered brick chimney"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "damper slab"}
+door:
+  width: {value: 29 in, source: fig-5-4, band: [27.5 in, 30.5 in]}
+  height: {value: 52 in, choice: "bricked doorway in front wall"}
+  material: {value: ifb-k26, choice: "bricked doorway"}
+setting:
+  shelf_width: {value: 44 in, source: fig-5-5-flues}
+  shelf_depth: {value: 52 in, source: fig-5-5-flues}
+  shelf_thickness: {value: 1.5 in, choice: "heavy saggar/setter plates"}
+  tiers: {value: 4, choice: "four stacked setting tiers"}
+  post_size: {value: 2.5 in, choice: "props resting 4.5 in off floor"}
+shell:
+  emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 2800 lb, choice: "stoneware ceramic charge"}
+  shelves: {value: 900 lb, choice: "saggars and props"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 68 degF, choice: "Tajimi pottery ambient"}
+rating:
+  cone: {value: "11", source: fig-8-18}
+  temperature: {value: 2372 degF, source: fig-8-18}
+printed:
+  chamber_width: {value: 78 in, source: fig-5-4}
+  chamber_length: {value: 84 in, source: fig-5-4}
+  crown_height: {value: 78 in, source: fig-5-4}
+  chimney_height: {value: 240 in, source: fig-5-4}
+  exit_count: {value: 12, source: fig-5-4}

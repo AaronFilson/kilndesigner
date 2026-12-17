@@ -1,0 +1,102 @@
+# Mr Bae's Korean gilgama (Olsen, The Kiln Book, 4th ed., pp. 107-108, Figs. 4-67 to 4-74):
+# 20 deg slope, 6 ft chamber + 4 ft slab-wood firebox under 54 in oval shell,
+# two 4.5x9 in rear exit flues feeding twin 8 ft chimneys with dampers.
+schema: 3
+kind: tube-kiln
+name: Mr Bae's Korean gilgama
+sources:
+  fig-4-67: "Olsen p. 107, Fig. 4-67: 20 deg slope, 4x6 ft chamber + 4 ft firebox, 54 in crown, twin 8 ft stacks with dampers"
+  p108-exit: "Olsen p. 108 & owner answers: two 4.5 x 9 in rear exit flues"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  hardwood: "Olsen p. 108: 3-5 ft slab wood (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-4-67-iso:
+    title: "Gilgama Silla-style 20 deg sloping shell & twin stacks (Fig. 4-67)"
+    page: "Olsen p. 107, Fig. 4-67"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 93
+    crop: [0.02, 0.30, 0.62, 0.64]
+    kind: ortho-section
+    camera_side: left
+  fig-4-69-front:
+    title: "Bricked arched firebox mouth (Fig. 4-69)"
+    page: "Olsen p. 107, Fig. 4-69"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 93
+    crop: [0.51, 0.64, 0.98, 0.99]
+    kind: photo-finished
+    camera_side: front
+questions:
+  slope:
+    ask: "Fig. 4-67 prints 20 deg SLOPE while p.108 text writes 20%."
+    taken: "20 deg per Fig. 4-67 and owner answer"
+    impact: "natural slope draft and elevation rise"
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick"}
+  width: {value: 4.5 in, choice: "standard 4.5 in brick"}
+  thickness: {value: 2.5 in, choice: "2.5 in brick course"}
+chamber:
+  length: {value: 120 in, source: fig-4-67}
+  width_front: {value: 48 in, source: fig-4-67}
+  width_back: {value: 42 in, source: fig-4-67}
+  wall_height: {value: 0 in, source: fig-4-67}
+  crown_front: {value: 54 in, source: fig-4-67}
+  crown_back: {value: 48 in, source: fig-4-67}
+  wall: {value: 9 in, choice: "herringbone-backed brick arch shell"}
+  floor_thickness: {value: 9 in, choice: "packed clay floor with 18 in front step"}
+  slope: {value: 20.0, source: fig-4-67, question: slope}
+  vault_shape: {value: teardrop, source: fig-4-67}
+  bays: {value: 8, choice: "8 sloping bays"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "firebrick arch"}
+  floor_material: {value: fireclay-brick-porous-norton, choice: "sloped clay floor"}
+firebox:
+  mode: {value: mouth-front, source: fig-4-67}
+  length: {value: 48 in, source: fig-4-67}
+  width: {value: 48 in, source: fig-4-67}
+  wall: {value: 9 in, choice: "front masonry"}
+  stoke_width: {value: 18 in, source: fig-4-67}
+  stoke_height: {value: 18 in, source: fig-4-67}
+  material: {value: firebrick-high-duty-jet-dp, choice: "slab-wood firebox brick"}
+openings:
+  door_material: {value: building-brick-common, choice: "mud-sealed firebox door bricks"}
+  plug_material: {value: firebrick-medium-duty-smithfield, choice: "damper covers"}
+chimney:
+  mode: {value: twin, source: fig-4-67}
+  width: {value: 9 in, source: p108-exit}
+  width_right: {value: 9 in, source: p108-exit}
+  depth: {value: 4.5 in, source: p108-exit}
+  height: {value: 96 in, source: fig-4-67}
+  wall: {value: 4.5 in, choice: "twin chimney brick walls"}
+  damper_thickness: {value: 2 in, source: fig-4-67}
+  material: {value: firebrick-medium-duty-smithfield, choice: "twin stack brick"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "top sliding dampers"}
+setting:
+  shelf_width: {value: 34 in, choice: "onggi ware stack width"}
+  shelf_depth: {value: 36 in, choice: "ware setting footprint"}
+  shelf_thickness: {value: 1 in, choice: "setting slabs"}
+  tiers: {value: 3, choice: "three stacked levels"}
+  post_size: {value: 2 in, choice: "props"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "open oxidation firing + sealed reduction cooling"}
+  reducing_ratio: {value: 0.90, choice: "sealed carbonized reduction"}
+  reduce_from: {value: 1800 degF, choice: "late carbonizing stage"}
+  climb: {value: 90 degC/h, choice: "slab-wood firing pace"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 700 lb, choice: "Onggi stoneware jars"}
+  shelves: {value: 160 lb, choice: "kiln furniture"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Portland conference ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire stoneware"}
+  temperature: {value: 2345 degF, choice: "Cone 10 stoneware target"}
+printed:
+  chamber_length: {value: 120 in, source: fig-4-67}
+  chamber_width: {value: 48 in, source: fig-4-67}
+  crown_height: {value: 54 in, source: fig-4-67}
+  chimney_height: {value: 96 in, source: fig-4-67}
+  slope_deg: {value: 20.0, source: fig-4-67}

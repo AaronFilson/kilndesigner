@@ -1,0 +1,100 @@
+# Miravet medieval updraft kiln (Olsen, The Kiln Book, 4th ed., pp. 157-160, Figs. 6-19 to 6-27):
+# Three equal 8x8 ft cubes: upper chamber (6 ft walls to 9 ft sail-dome crown, 15 in main flue + 4x 5 in corner flues),
+# 14 in arched floor with 35x 6x6 in flues over sub-chamber & front 6.5 ft vaulted firebox cube (18x27 in mouth).
+schema: 3
+kind: vault-updraft
+name: Miravet medieval kiln
+sources:
+  fig-6-19: "Olsen p. 158, Fig. 6-19: three 8x8 ft cubes, 6 ft wall / 9 ft dome, 35x 6x6 in floor flues, 15 in center flue + 4x 5 in corner flues, 18x27 in mouth"
+  p157-walls: "Olsen pp. 157-160: partially buried 3 ft walls, ~30 h firing with bundles & thin slats"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  hardwood: "Olsen p. 160: wood bundles & thin slats (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-6-19-cutaway:
+    title: "Miravet three-cube medieval updraft cutaway (Fig. 6-19)"
+    page: "Olsen p. 158, Fig. 6-19"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 145
+    crop: [0.30, 0.36, 0.99, 0.85]
+    kind: ortho-section
+    camera_side: left
+questions:
+  top:
+    ask: "pp. 157-160 do not print Miravet's peak glazing temperature."
+    taken: "1900 degF (Cone 04 earthenware/glazed target pottery range)"
+    impact: "firing fuel cycle and conductive heat loss"
+brick:
+  length: {value: 9 in, choice: "building/firebrick module"}
+  width: {value: 4.5 in, choice: "4.5 in brick width"}
+  thickness: {value: 3 in, choice: "3 in brick course"}
+chamber:
+  mode: {value: sub-chamber, source: fig-6-19}
+  width: {value: 96 in, source: fig-6-19}
+  length: {value: 96 in, source: fig-6-19}
+  height_front: {value: 72 in, source: fig-6-19}
+  height_back: {value: 72 in, source: fig-6-19}
+  crown_front: {value: 108 in, source: fig-6-19}
+  crown_back: {value: 108 in, source: fig-6-19}
+  wall: {value: 30 in, source: fig-6-19, band: [24 in, 42 in]}
+  floor_thickness: {value: 14 in, source: fig-6-19, band: [13 in, 15 in]}
+  floor_rise: {value: 0 in, source: fig-6-19}
+  below_height: {value: 82 in, source: fig-6-19}
+  vault_shape: {value: sail-dome, source: fig-6-19}
+  bays: {value: 6, choice: "6 vaulted bays"}
+  bank_material: {value: clay-straw-earth-overcoat, source: p157-walls}
+  material: {value: building-brick-common, source: p157-walls}
+  floor_material: {value: firebrick-medium-duty-smithfield, source: fig-6-19}
+  roof_material: {value: building-brick-common, source: fig-6-19}
+firebox:
+  count: {value: 1, source: fig-6-19}
+  length: {value: 96 in, source: fig-6-19}
+  width: {value: 96 in, source: fig-6-19}
+  height: {value: 78 in, source: fig-6-19}
+  wall: {value: 18 in, source: fig-6-19}
+  mouth_width: {value: 18 in, source: fig-6-19}
+  mouth_height: {value: 27 in, source: fig-6-19}
+  mouth_z: {value: 36 in, source: fig-6-19}
+  bagwall_height: {value: 24 in, source: fig-6-19}
+  bagwall_thickness: {value: 9 in, source: fig-6-19}
+  material: {value: firebrick-medium-duty-smithfield, choice: "firebox arch & bagwall"}
+openings:
+  door_face: {value: front, source: fig-6-19}
+  door_width: {value: 33 in, source: fig-6-19, band: [30.5 in, 35.5 in]}
+  door_height: {value: 52 in, source: fig-6-19}
+  door_material: {value: building-brick-common, choice: "bricked doorway"}
+  floor_flue_count: {value: 35, source: fig-6-19}
+  floor_flue_width: {value: 6 in, source: fig-6-19}
+  floor_flue_length: {value: 6 in, source: fig-6-19}
+  exit_count: {value: 1, source: fig-6-19}
+  exit_size: {value: 15 in, source: fig-6-19}
+  corner_exit_count: {value: 4, source: fig-6-19}
+  corner_exit_size: {value: 5 in, source: fig-6-19}
+setting:
+  shelf_width: {value: 60 in, choice: "pottery stack footprint"}
+  shelf_depth: {value: 60 in, choice: "pottery stack footprint"}
+  shelf_thickness: {value: 1.5 in, choice: "setting batts"}
+  tiers: {value: 3, choice: "three tiers of large vessels"}
+  post_size: {value: 2.5 in, choice: "kiln props"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "updraft oxidation cycles"}
+  reducing_ratio: {value: 1.0, choice: "oxidizing Miravet firing"}
+  reduce_from: {value: 1700 degF, choice: "glaze maturation"}
+  climb: {value: 45 degC/h, source: p157-walls}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 3200 lb, choice: "glazed Catalan earthenware & jars"}
+  shelves: {value: 600 lb, choice: "setting pots and props"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Catalonia ambient"}
+rating:
+  cone: {value: "04", choice: "glaze earthenware firing range"}
+  temperature: {value: 1900 degF, choice: "cone 04 Catalan stoneware/earthenware"}
+printed:
+  chamber_width: {value: 96 in, source: fig-6-19}
+  chamber_length: {value: 96 in, source: fig-6-19}
+  crown_height: {value: 108 in, source: fig-6-19}
+  below_height: {value: 82 in, source: fig-6-19}

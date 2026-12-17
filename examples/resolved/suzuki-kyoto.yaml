@@ -1,0 +1,124 @@
+# Suzuki cooperative climbing kiln, Kyoto (Olsen, The Kiln Book, 4th ed., p. 93,
+# Fig. 4-35): seven 4.5 x 14 x 6.5 ft chambers, half-round main firebox, 20 in doors
+# & side stoke bays on both flanks, and a 16 in round chimney on a 42 in square base.
+schema: 3
+kind: chamber-kiln
+name: Suzuki cooperative chamber kiln, Kyoto
+sources:
+  p93-size: "Olsen p. 93: seven 14 x 4.5 x 6.5 ft (4.3 x 1.4 x 2 m) chambers fired 56 hr to cone 8-9"
+  fig-4-35: "Olsen p. 93, Fig. 4-35: 7 chambers, side doors & bays both sides, half-round KILN firebox, round chimney on 40-44 in square base"
+  p95-arch: "Olsen pp. 94-95: 6 in tatami vault ring and 20 in doorway width"
+  p99-wall: "Olsen p. 99: average climbing chamber kiln wall 9 to 10 in"
+  owner-bundle: "Owner rule (11-17-26): whole-bundle stoke hole >= 16 in"
+  cibse: "CIBSE Guide Table C3.7, brick normal emissivity 0.93"
+  pine-wood: "Olsen p. 93 & wood-fuel.md: split pine 15 in x 18 in bundles (15% moisture, 19.2 MJ/kg dry net)"
+figures:
+  fig-4-35-plan:
+    title: "Suzuki cooperative kiln site plan (Fig. 4-35)"
+    page: "Olsen p. 93, Fig. 4-35"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 79
+    crop: [0.02, 0.38, 0.72, 0.96]
+    kind: ortho-plan
+    camera_side: top
+questions:
+  brick-grade:
+    ask: "Olsen p. 93 does not print refractory brand; which brick grades represent the Suzuki kiln?"
+    taken: "ifb-k26 insulated walls/vaults & medium-duty firebrick floor/main firebox"
+    impact: "shell heat loss across 14 ft wide x 7 chambers"
+brick:
+  length: {value: 27 in, choice: "3-brick tatami bay module keeping 7 x 14 ft chamber B-Rep crisp"}
+  width: {value: 10 in, choice: "10 in wall bed"}
+  thickness: {value: 9 in, choice: "3-course tatami module height"}
+chambers:
+  count: {value: 7, source: p93-size}
+  width: {value: 168 in, source: p93-size}
+  depth: {value: 54 in, source: p93-size}
+  height: {value: 40 in, choice: "40 in springing + 38 in pointed rise = 78 in (6.5 ft) printed crown"}
+  wall: {value: 10 in, source: p99-wall, band: [9 in, 10 in]}
+  floor_thickness: {value: 4.5 in, choice: "4.5 in firebrick chamber floors"}
+  step_rise: {value: 12 in, choice: "12 in step per chamber up hillside"}
+  material: {value: ifb-k23, choice: "2300 degF insulating chamber walls", question: brick-grade}
+  floor_material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick floor plinths"}
+arch:
+  shape: {value: pointed, source: p95-arch}
+  rise: {value: 38 in, choice: "38 in pointed arch rise meeting 6.5 ft crown"}
+  thickness: {value: 9 in, choice: "6 in tatami vault + 3 in clay-straw overcoat (p. 95)"}
+  material: {value: ifb-k23, choice: "2300 degF insulating pointed arches", question: brick-grade}
+firebox:
+  mode: {value: dogi-dome, source: fig-4-35}
+  width: {value: 120 in, source: fig-4-35, band: [120 in, 132 in]}
+  depth: {value: 54 in, source: fig-4-35, band: [36 in, 96 in]}
+  above_grate: {value: 28 in, choice: "spacious vaulted main firebox"}
+  below_grate: {value: 18 in, choice: "18 in ash pit"}
+  wall: {value: 9 in, choice: "9 in dense firebrick main firebox"}
+  dome_rise: {value: 28 in, choice: "arched main firebox roof"}
+  material: {value: firebrick-high-duty-jet-dp, choice: "high-duty firebrick firebox"}
+  air_count: {value: 2, choice: "two front ash-pit air openings"}
+  air_width: {value: 16 in, choice: "16 in air ports"}
+  air_height: {value: 14 in, choice: "14 in tall air ports"}
+  inlet_count: {value: 6, choice: "six main firebox-to-chamber-1 inlet flues"}
+  inlet_width: {value: 8 in, choice: "8 in inlet flues"}
+  inlet_height: {value: 10 in, choice: "10 in inlet flues"}
+  stoke_count: {value: 1, choice: "main firebox front bundle stoke port"}
+  stoke_width: {value: 16 in, source: owner-bundle}
+  stoke_height: {value: 14 in, choice: "14 in high stoke opening"}
+  stoke_z: {value: 4 in, choice: "4 in above grate / chamber floor"}
+  grate_bar_width: {value: 2.5 in, choice: "fireclay grate bars"}
+  grate_bar_thickness: {value: 2.5 in, choice: "2.5 in depth"}
+  grate_pitch: {value: 6 in, choice: "6 in spacing"}
+  grate_material: {value: firebrick-high-duty-jet-dp, choice: "high-duty grate bars"}
+door:
+  side: {value: both, source: fig-4-35}
+  shape: {value: arched, source: p95-arch}
+  width: {value: 20 in, source: fig-4-35}
+  height: {value: 36 in, choice: "arched door below 40 in springing"}
+  spy_shape: {value: circular, source: p95-arch}
+  spy_width: {value: 3 in, choice: "3 in draw-ring spy"}
+  spy_height: {value: 3 in, choice: "circular spy"}
+  material: {value: ifb-k23, choice: "bricked side doors", question: brick-grade}
+partitions:
+  flue_count: {value: 8, choice: "eight floor-level transfer flues across 14 ft width"}
+  flue_width: {value: 6 in, choice: "6 in transfer flues"}
+  flue_height: {value: 9 in, choice: "9 in transfer flues"}
+exit:
+  count: {value: 4, choice: "four 6 x 12 in exit flues into 42 in collector base"}
+  width: {value: 6 in, choice: "6 in exit flue width"}
+  height: {value: 12 in, choice: "12 in exit flue height"}
+chimney:
+  shape: {value: round, source: fig-4-35}
+  width: {value: 16 in, source: fig-4-35, band: [15 in, 17 in]}
+  depth: {value: 16 in, source: fig-4-35, band: [15 in, 17 in]}
+  base_width: {value: 42 in, source: fig-4-35, band: [40 in, 44 in]}
+  height: {value: 360 in, choice: "30 ft round chimney driving 7-chamber Suzuki kiln"}
+  wall: {value: 9 in, choice: "9 in curved stack brick"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick stack"}
+  damper_thickness: {value: 1.5 in, choice: "top stack damper"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "refractory damper tile"}
+setting:
+  shelf_width: {value: 144 in, choice: "six saggar/shelf stacks across 14 ft"}
+  shelf_depth: {value: 36 in, choice: "clear of front himae & rear flues"}
+  shelf_thickness: {value: 1 in, choice: "1 in refractory shelves"}
+  tiers: {value: 3, choice: "three saggar tiers"}
+  post_size: {value: 2 in, choice: "2 in refractory posts"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+fire:
+  mode: {value: wood, source: pine-wood}
+  moisture: {value: 0.15, source: pine-wood}
+  heating_value: {value: 19.2 MJ/kg, source: pine-wood}
+  air_ratio: {value: 1.25, choice: "oxidation excess air"}
+  reducing_ratio: {value: 0.92, choice: "chambers 1-3 reduction"}
+  reduce_from: {value: 1832 degF, source: p93-size}
+  climb: {value: 70 degC/h, choice: "Suzuki 7-chamber climb"}
+load:
+  ware: {value: 8000 lb, choice: "seven 14 ft chambers stoneware & porcelain load"}
+  shelves: {value: 2600 lb, choice: "saggars and shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Kyoto ambient"}
+rating:
+  cone: {value: "9", source: p93-size}
+  temperature: {value: 2300 degF, source: p93-size}
+printed:
+  chimney_width: {value: 16 in, source: fig-4-35}

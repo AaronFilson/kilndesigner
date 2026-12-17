@@ -47,6 +47,7 @@ NAMES = {
     "chimney": "chimney",
     "damper": "top damper",
     "burner": "gas injectors",
+    "steel": "steel hoop band",
     "post": "setting posts",
     "shelf": "setting shelves",
 }
@@ -60,8 +61,10 @@ def _long_view_size(g: ChamberKilnGeometry) -> tuple[float, float]:
 
 
 def _cross_view_size(g: ChamberKilnGeometry) -> tuple[float, float]:
-    span = max(inches(g.outside_width) + 34.0, inches(g.top_z - g.foundation_z) + 32.0, 96.0)
-    return (span, span * 0.90)
+    span_x = inches(g.outside_width) + 46.0
+    span_z = inches(g.height + g.arch_rise - g.foundation_z) + 46.0
+    span = max(span_x, span_z, 96.0)
+    return (span * 1.10, span * 0.92)
 
 
 def _longitudinal_section(ax: Axes, solid: ChamberKilnSolid) -> None:
@@ -78,7 +81,7 @@ def _longitudinal_section(ax: Axes, solid: ChamberKilnSolid) -> None:
     top_crown = inches(g.chamber_crown(g.count - 1))
 
     # Firebox / gas flame -> chambers -> exit -> chimney flow
-    if g.fb_mode == "transverse-sloped":
+    if g.fb_mode in ("transverse-sloped", "dogi-dome"):
         arrow(
             ax,
             (y_front - 3.0, inches(g.pit_floor_z) + 4.0),
@@ -158,9 +161,9 @@ def _cross_section(ax: Axes, solid: ChamberKilnSolid) -> None:
     out_w = inches(g.outside_width) / 2
     bot = inches(g.foundation_z)
     crown = inches(g.chamber_crown(0))
-    hdim(ax, -hw, hw, crown + 10.0, f"{label(g.width)} inside")
-    hdim(ax, -out_w, out_w, bot - 10.0, f"{label(g.outside_width)} outside", ref=bot)
-    vdim(ax, 0.0, crown, -out_w - 7.0, f"{label(g.height + g.arch_rise)} crown", ref=-out_w)
+    hdim(ax, -hw, hw, crown + 14.0, f"{label(g.width)} inside")
+    hdim(ax, -out_w, out_w, bot - 12.0, f"{label(g.outside_width)} outside", ref=bot)
+    vdim(ax, 0.0, crown, out_w + 10.0, f"{label(g.height + g.arch_rise)} crown", ref=out_w)
     frame(ax, "SECTION B–B: across chamber 1", (0.0, 0.5 * (bot + crown)), view)
 
 
@@ -184,8 +187,9 @@ def _plan(ax: Axes, solid: ChamberKilnSolid) -> None:
             lw=0.9,
         )
     )
-    hdim(ax, -out_w, out_w, y_front - 8.0, f"{short(g.outside_width)} wide", ref=y_front)
-    vdim(ax, 0.0, inches(g.depth), out_w + 7.0, f"{short(g.depth)}", ref=out_w)
+    dim_y_off = max(10.0, 0.04 * inches(g.overall_length))
+    hdim(ax, -out_w, out_w, y_front - dim_y_off, f"{short(g.outside_width)} wide", ref=y_front)
+    vdim(ax, 0.0, inches(g.depth), out_w + 10.0, f"{short(g.depth)}", ref=out_w)
     frame(
         ax, "PLAN C–C: chambers, doors & flues", (0.0, 0.5 * (y_front + y_back)), (view[1], view[0])
     )

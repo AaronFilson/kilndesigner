@@ -1,0 +1,124 @@
+# Kim Ellington's new groundhog kiln (Olsen, The Kiln Book, 4th ed., pp. 113-115, Figs. 4-95..4-104):
+# 10 ft x 10 ft straight + 8 ft taper to 4 ft neck, sunken 4x10 ft pit firebox, 3 front stoke/air ports,
+# 2x6 side stoke/salt ports, 3 ft throat, 14 ft high-alumina brick chimney.
+schema: 3
+kind: tube-kiln
+name: Kim Ellington's new groundhog kiln
+sources:
+  fig-4-95: "Olsen p. 114, Fig. 4-95: 10 ft wide x 10 ft straight + 8 ft taper to 4 ft wide neck, 4x10 ft firebox, 3 ft throat, 24x42 in chimney"
+  fig-4-96: "Olsen p. 114, Fig. 4-96: 14 ft chimney, 29 in neck crown, 2 rows x 6 side stokes ~27 in pitch"
+  fig-4-97: "Olsen p. 114, Fig. 4-97: 3 front stoke openings 13.5 x 16 in, 3 air inlets 13.5 x 9 in"
+  p113-alumina: "Olsen p. 113 & design2: high-alumina brick arch/walls (ifb-jm28) and Cone 9-10 salt firing"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  hardwood: "Olsen & wood-fuel.md: seasoned oak/pine wood (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-4-95-plan:
+    title: "Groundhog floor plan, taper & throat (Fig. 4-95)"
+    page: "Olsen p. 114, Fig. 4-95"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 100
+    crop: [0.04, 0.08, 0.34, 0.42]
+    kind: ortho-plan
+    camera_side: front
+  fig-4-96-side:
+    title: "Side & front firebox elevations (Figs. 4-96, 4-97)"
+    page: "Olsen p. 114, Figs. 4-96, 4-97"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 100
+    crop: [0.35, 0.14, 0.98, 0.42]
+    kind: ortho-elev
+    camera_side: left
+questions:
+  crown-29:
+    ask: "Is '29 in h' at the end of the taper section or inside the throat?"
+    taken: "29 in interior crown at taper-end and throat"
+    impact: "back vault profile and exit throat cross-section"
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick module"}
+  width: {value: 4.5 in, choice: "standard 4.5 in brick width"}
+  thickness: {value: 3 in, choice: "3 in brick course"}
+chamber:
+  length: {value: 216 in, source: fig-4-95}
+  width_front: {value: 120 in, source: fig-4-95}
+  width_mid: {value: 120 in, source: fig-4-95}
+  mid_frac: {value: 0.5556, source: fig-4-95}
+  taper_start_frac: {value: 0.5556, source: fig-4-95}
+  width_back: {value: 48 in, source: fig-4-95}
+  wall_height: {value: 0 in, source: fig-4-97}
+  crown_front: {value: 44 in, source: fig-4-97, band: [42 in, 48 in]}
+  crown_mid: {value: 44 in, source: fig-4-97}
+  crown_back: {value: 29 in, source: fig-4-96, question: crown-29}
+  wall: {value: 9 in, choice: "9 in brick vault and skewback curbing"}
+  floor_thickness: {value: 9 in, choice: "brick ware platform"}
+  slope: {value: 0.0, source: fig-4-96}
+  vault_shape: {value: circular, source: fig-4-97}
+  bays: {value: 10, choice: "10 stepped taper-capable bays"}
+  material: {value: ifb-jm28, source: p113-alumina}
+  floor_material: {value: firebrick-medium-duty-smithfield, choice: "refractory floor slab"}
+firebox:
+  mode: {value: pit-inside, source: fig-4-95}
+  length: {value: 48 in, source: fig-4-95}
+  width: {value: 120 in, source: fig-4-95}
+  wall: {value: 9 in, choice: "brick pit curbing"}
+  below_grate: {value: 24 in, choice: "sunken below-grate ash trench"}
+  above_grate: {value: 18 in, choice: "grate-to-platform step"}
+  grate_bar_width: {value: 3 in, choice: "firebrick/metal grate bars"}
+  grate_bar_thickness: {value: 3 in, choice: "grate bar depth"}
+  grate_pitch: {value: 8 in, choice: "grate bar pitch"}
+  air_count: {value: 3, source: fig-4-97}
+  air_width: {value: 13.5 in, source: fig-4-97}
+  air_height: {value: 9 in, source: fig-4-97}
+  stoke_count: {value: 3, source: fig-4-97}
+  stoke_width: {value: 13.5 in, source: fig-4-97}
+  stoke_height: {value: 16 in, source: fig-4-97}
+  stoke_z: {value: 3 in, source: fig-4-97}
+  material: {value: firebrick-high-duty-jet-dp, choice: "high-duty firebox brick"}
+  grate_material: {value: hard-firebrick-kx99, choice: "dense grate supports"}
+openings:
+  side_stoke_count: {value: 12, source: fig-4-96}
+  side_stoke_rows: {value: 2, source: fig-4-96}
+  side_stoke_width: {value: 6 in, source: fig-4-96}
+  side_stoke_height: {value: 6 in, source: fig-4-96}
+  door_material: {value: ifb-k26, choice: "bricked stoke/door plugs"}
+  plug_material: {value: firebrick-medium-duty-smithfield, choice: "clay salt/stoke plugs"}
+chimney:
+  mode: {value: rear-stack, source: fig-4-95}
+  width: {value: 42 in, source: fig-4-95}
+  depth: {value: 24 in, source: fig-4-95}
+  height: {value: 168 in, source: fig-4-96}
+  wall: {value: 9 in, choice: "brick stack walls"}
+  damper_thickness: {value: 2 in, choice: "top damper"}
+  throat_length: {value: 36 in, source: fig-4-95}
+  throat_width: {value: 36 in, source: fig-4-95}
+  throat_height: {value: 29 in, source: fig-4-96}
+  material: {value: firebrick-medium-duty-smithfield, choice: "brick chimney"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "damper slab"}
+setting:
+  shelf_width: {value: 60 in, choice: "3 wide bays of 24 in shelves"}
+  shelf_depth: {value: 48 in, choice: "ware stack depth"}
+  shelf_thickness: {value: 1 in, choice: "silicon-carbide/clay shelves"}
+  tiers: {value: 3, choice: "three shelf levels"}
+  post_size: {value: 2.5 in, choice: "kiln posts"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "groundhog wood firing excess air"}
+  reducing_ratio: {value: 0.92, choice: "salt-glaze reduction soak"}
+  reduce_from: {value: 1850 degF, choice: "salt reduction start"}
+  climb: {value: 65 degC/h, choice: "steady groundhog ramp"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 2400 lb, choice: "salt-glazed stoneware charge"}
+  shelves: {value: 700 lb, choice: "kiln shelves"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "North Carolina shop ambient"}
+rating:
+  cone: {value: "10", source: p113-alumina}
+  temperature: {value: 2345 degF, source: p113-alumina}
+printed:
+  chamber_length: {value: 216 in, source: fig-4-95}
+  chamber_width: {value: 120 in, source: fig-4-95}
+  crown_height: {value: 44 in, source: fig-4-97}
+  chimney_height: {value: 168 in, source: fig-4-96}

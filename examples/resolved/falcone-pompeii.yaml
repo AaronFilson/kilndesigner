@@ -1,0 +1,108 @@
+# Falcone Pompeii updraft kiln (Olsen, The Kiln Book, 4th ed., pp. 160-161, Figs. 6-28 to 6-35):
+# Upper ware chamber 118x157x79 in (848 cu ft) over 118x157x71 in under-floor firebox spanned by
+# 9 in pitch ring arches, 9 (3x3) vault exit flues, front stoking port & air supply, 1760 degF (18t brick load).
+schema: 3
+kind: vault-updraft
+name: Falcone Pompeii updraft kiln
+sources:
+  p160-text: "Olsen pp. 160-161: 118x157x79 in upper chamber (848 cu ft), 71 in firebox below, 9 in pitch ring arches, 9 exit flues, 1760 degF, 40 h cycle"
+  fig-6-32: "Olsen p. 161, Figs. 6-31..6-35: 9 square vault exits, 18t architectural tile/brick charge"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  hardwood: "Olsen p. 161: long slat wood (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-6-31-arches:
+    title: "Firebox ring arches supporting perforated floor (Figs. 6-31B, 6-35)"
+    page: "Olsen p. 161, Fig. 6-31B"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 149
+    crop: [0.16, 0.02, 0.57, 0.28]
+    kind: photo-interior
+    camera_side: front
+  fig-6-32-exits:
+    title: "Nine square vault exhaust flues (Fig. 6-32)"
+    page: "Olsen p. 161, Fig. 6-32"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 149
+    crop: [0.58, 0.02, 0.99, 0.28]
+    kind: photo-interior
+    camera_side: front
+questions:
+  exit-size:
+    ask: "Fig. 6-32 shows 9 square roof exits scaled ~2.5-3x visible brick face."
+    taken: "12 x 12 in square roof exits (3 x 3 grid across vault)"
+    impact: "exhaust buoyancy column and top radiation loss"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick"}
+  width: {value: 4.5 in, choice: "4.5 in brick width"}
+  thickness: {value: 3 in, choice: "3 in brick course"}
+chamber:
+  mode: {value: ring-arches, source: p160-text}
+  width: {value: 118 in, source: p160-text}
+  length: {value: 157 in, source: p160-text}
+  height_front: {value: 46 in, source: p160-text}
+  height_back: {value: 46 in, source: p160-text}
+  crown_front: {value: 79 in, source: p160-text}
+  crown_back: {value: 79 in, source: p160-text}
+  wall: {value: 13.5 in, choice: "13.5 in brick walls with antique tile facade"}
+  floor_thickness: {value: 6 in, source: fig-6-32}
+  floor_rise: {value: 0 in, source: p160-text}
+  below_height: {value: 71 in, source: p160-text}
+  vault_shape: {value: circular, source: fig-6-32}
+  bays: {value: 8, choice: "8 vaulted bays"}
+  material: {value: firebrick-medium-duty-smithfield, source: p160-text}
+  floor_material: {value: firebrick-high-duty-jet-dp, source: p160-text}
+  roof_material: {value: firebrick-medium-duty-smithfield, source: p160-text}
+firebox:
+  count: {value: 1, source: p160-text}
+  length: {value: 157 in, source: p160-text}
+  width: {value: 118 in, source: p160-text}
+  height: {value: 71 in, source: p160-text}
+  wall: {value: 13.5 in, choice: "firebox masonry wall"}
+  mouth_width: {value: 20 in, source: fig-6-32, band: [16 in, 26 in]}
+  mouth_height: {value: 15 in, source: fig-6-32, band: [12.5 in, 16 in]}
+  mouth_z: {value: 34 in, source: fig-6-32, band: [30 in, 39 in]}
+  air_width: {value: 14 in, source: fig-6-32, band: [9 in, 18 in]}
+  air_height: {value: 14 in, source: fig-6-32, band: [9 in, 16 in]}
+  ring_arch_count: {value: 14, source: p160-text}
+  ring_arch_thickness: {value: 4.5 in, source: p160-text}
+  material: {value: firebrick-high-duty-jet-dp, choice: "firebox ring arches & cheeks"}
+openings:
+  door_face: {value: front, choice: "upper chamber loading opening"}
+  door_width: {value: 32 in, choice: "brick/tile loading door"}
+  door_height: {value: 40 in, choice: "door height below springing"}
+  door_material: {value: building-brick-common, choice: "bricked door closure"}
+  floor_flue_count: {value: 36, source: fig-6-32}
+  floor_flue_width: {value: 4.5 in, source: p160-text}
+  floor_flue_length: {value: 4.5 in, source: p160-text}
+  exit_count: {value: 9, source: fig-6-32}
+  exit_size: {value: 12 in, source: fig-6-32, question: exit-size}
+setting:
+  shelf_width: {value: 76 in, choice: "stacked architectural bricks"}
+  shelf_depth: {value: 96 in, choice: "brick stack depth"}
+  shelf_thickness: {value: 1.5 in, choice: "base setter tiles"}
+  tiers: {value: 2, choice: "setter levels"}
+  post_size: {value: 3 in, choice: "brick spacers"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "slat wood updraft excess air"}
+  reducing_ratio: {value: 1.0, choice: "clean terracotta oxidation"}
+  reduce_from: {value: 1700 degF, choice: "soak completion"}
+  climb: {value: 40 degC/h, source: p160-text}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 39680 lb, source: p160-text}
+  shelves: {value: 2000 lb, choice: "floor setter bricks"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired terracotta cp"}
+site:
+  ambient: {value: 70 degF, choice: "Southern Italy ambient"}
+rating:
+  cone: {value: "06", source: p160-text}
+  temperature: {value: 1760 degF, source: p160-text}
+printed:
+  chamber_width: {value: 118 in, source: p160-text}
+  chamber_length: {value: 157 in, source: p160-text}
+  crown_height: {value: 79 in, source: p160-text}
+  below_height: {value: 71 in, source: p160-text}
+  exit_count: {value: 9, source: fig-6-32}

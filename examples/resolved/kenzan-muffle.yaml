@@ -1,0 +1,96 @@
+# Kenzan enamel kiln, the kin-gama ('gold kiln') (Olsen, The Kiln Book, 4th ed., p. 165,
+# Fig. 6-47): 2.5 ft ID circular outer shell (4 in thick), open around an inner 17 in clay
+# muffle seated on a 12 in tapered pedestal with radial wedges, two 7-hole bands, and a
+# flanged lid with 6 in central exit flue, heated by a 2 x 2 ft external grated wood firebox.
+schema: 3
+kind: round-open
+name: Kenzan enamel kiln, the kin-gama ('gold kiln')
+sources:
+  p165-text: "Olsen p. 165 & Fig. 6-47: 2.5 ft ID outer kiln, 4 in wall, 16-18 in x 2.5 ft muffle with 7-hole bands, 6 in lid exit, 2x2 ft firebox"
+  cibse: "CIBSE Guide Table C3.7, clay & brick emissivity 0.93"
+  enamel-wood: "Olsen p. 165 & wood-fuel.md: split wood firing overglaze enamels (~1400 degF Cone 018)"
+figures:
+  fig-6-47-sketch:
+    title: "Kenzan kiln exterior, firebox & muffle chamber assembly (Fig. 6-47)"
+    page: "Olsen p. 165, Fig. 6-47"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 154
+    crop: [0.00, 0.44, 0.62, 0.88]
+    kind: ortho-section
+    camera_side: oblique-front-left
+questions:
+  top-temp:
+    ask: "Olsen p. 165 describes overglaze enamel/gold firing without a printed pyrometer reading."
+    taken: "1400 degF (Orton Cone 018 typical overglaze enamel firing)"
+    impact: "firing duration and shell heat loss"
+brick:
+  length: {value: 9 in, choice: "curved firebrick course module"}
+  width: {value: 4 in, choice: "4 in outer cylinder thickness"}
+  thickness: {value: 3 in, choice: "3 in vertical ring course"}
+chamber:
+  diameter: {value: 30 in, source: p165-text}
+  height: {value: 42 in, choice: "42 in outer kiln wall (12 in pedestal + 30 in muffle)"}
+  wall: {value: 4 in, source: p165-text}
+  floor_mode: {value: muffle, source: p165-text}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dense firebrick outer shell"}
+floor:
+  thickness: {value: 4.5 in, choice: "4.5 in brick hearth base"}
+  rise: {value: 0 in, choice: "level hearth"}
+  inlet_count: {value: 14, source: p165-text}
+  inlet_width: {value: 2 in, choice: "2 in muffle draft slot"}
+  inlet_length: {value: 2 in, choice: "2 in muffle slot height"}
+  inlet_radius: {value: 9 in, choice: "muffle wall radius"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "firebrick hearth"}
+firebox:
+  height: {value: 19 in, source: p165-text}
+  diameter: {value: 22 in, source: p165-text}
+  wall: {value: 4.5 in, choice: "half-brick external wood firebox"}
+  mouth_shape: {value: rectangle, source: p165-text}
+  mouth_width: {value: 15 in, source: p165-text}
+  mouth_height: {value: 19 in, source: p165-text}
+  grate_height: {value: 9 in, source: p165-text, band: [7.5 in, 10.5 in]}
+  bar_count: {value: 5, choice: "five iron grate bars"}
+  bar_thickness: {value: 0.75 in, choice: "3/4 in wrought-iron bars"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "external wood firebox"}
+  grate_material: {value: hard-firebrick-kx99, choice: "grate thermal stand-in"}
+cap:
+  cover_thickness: {value: 2 in, choice: "2 in flanged clay muffle lid"}
+  exhaust_diameter: {value: 6 in, source: p165-text}
+  cover_material: {value: fireclay-brick-porous-norton, choice: "clay muffle lid"}
+  muffle_diameter: {value: 17 in, source: p165-text, band: [16 in, 18 in]}
+  muffle_height: {value: 30 in, source: p165-text}
+  muffle_wall: {value: 1.25 in, choice: "1.25 in refractory clay muffle cylinder"}
+  muffle_pedestal_height: {value: 12 in, source: p165-text}
+  muffle_hole_width: {value: 2 in, choice: "2 in square draft/vent hole"}
+  muffle_hole_height: {value: 2 in, choice: "2 in square draft/vent hole"}
+  muffle_band_count: {value: 2, source: p165-text}
+  muffle_holes_per_band: {value: 7, source: p165-text}
+  muffle_material: {value: fireclay-brick-porous-norton, choice: "clay muffle lining"}
+setting:
+  shelf_diameter: {value: 13 in, choice: "inner muffle kiln shelves"}
+  shelf_thickness: {value: 0.75 in, choice: "thin enamel batts"}
+  tiers: {value: 3, choice: "three enamel tiers inside 30 in muffle"}
+  post_size: {value: 1.5 in, choice: "clay props"}
+fire:
+  moisture: {value: 0.14, source: enamel-wood}
+  heating_value: {value: 19.0 MJ/kg, source: enamel-wood}
+  air_ratio: {value: 1.30, choice: "clean oxidizing enamel muffle firing"}
+  reducing_ratio: {value: 1.15, choice: "oxidizing peak (enamels require clear atmosphere)"}
+  reduce_from: {value: 1350 degF, choice: "late soak"}
+  climb: {value: 150 degC/h, choice: "quick overglaze enamel firing"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 80 lb, choice: "enamel overglaze ware inside 17 in muffle"}
+  shelves: {value: 25 lb, choice: "clay batts & stilts"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Kyoto studio"}
+rating:
+  cone: {value: "018", source: enamel-wood, question: top-temp}
+  temperature: {value: 1400 degF, source: enamel-wood, question: top-temp}
+printed:
+  chamber_diameter: {value: 30 in, source: p165-text}
+  firebox_height: {value: 19 in, source: p165-text}
+  mouth_width: {value: 15 in, source: p165-text}
+  mouth_height: {value: 19 in, source: p165-text}
