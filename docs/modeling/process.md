@@ -555,28 +555,5 @@ completed 2026-12-08; NIST FDS was subsequently retired 2026-12-12 in favor of t
 
 ## Still open
 
-- Bricks are laid one by one in the fast-fire kiln's masonry only; in the other four monolithic
-  `resolved/` models (`kahler-salt`, `olsen-50-car`, `olsen-50-patent`, `meaders-groundhog`), walls,
-  floor and chimney remain whole pieces until Stage 1B upgrades them to `laid.py`. Only 4 of the
-  52 built reference kilns (+ `skutt-km-1227-3` on `round-electric`) are in `examples/resolved/`
-  so far; see [the modeling roadmap](../planning/12-11-26-faster-kilns.md#2026-12-13-update-session-lessons--complete-52-kiln-opencascade-roadmap)
-  for the Stage 1B shared primitives and 5-wave / 7-family plan covering the remaining 48
-  reference kilns and `pnw-hybrid-crossdraft`. `resolved/surface.py` now serves all `schema: 3`
-  models across API, Web (`/reference`), and MCP.
-- The groundhog's vault is bare: a second layer outside an arch (earth, rock work) is not in
-  the heat for any kind, and for this kiln it is most of the loss. Its ground is taken at one
-  age rather than heated through the firing, and its fire has no bed and no pulse between
-  stokes.
-- The chimney's own heat (`chimney.py`) is in the groundhog, the fast-fire (`stoked`), and the
-  Kähler kiln. The gas over the ware (`stoked.py`: hotter than the ware by what its radiation
-  can pass) is shared by `groundhog` and `fast-fire`; the three burner-fired kilns still take
-  their gas at the ware's temperature, which keeps more of the fuel's heat than a real kiln
-  does. Soot's radiation, air leaking into a chimney and a passive damper are in none.
-- Steel is in the two Olsen 50 models only (frame, burners and manifolds; on the patent's
-  frame also the joists, the door's frame, its hinges and latches), laid out but not sized; no
-  car, casing or gas train is in any solid.
-- A layer outside the arch (the Kähler fill) is in the solid but not in the heat loss: a
-  shell region takes one material.
-- Overlapping labels on a sheet are found by eye.
-- A choice is listed but not ranked: nothing yet says which choices move the result most
-  (`sweep.py` does it by hand).
+- *(Updated 2026-12-16):* All **52** built reference kilns (+ `pnw-hybrid-crossdraft`, `skutt-km-1227-3`, `example-*`, and `olsen-50-*` variants = **57** `schema: 3` models across 19 kinds in `examples/resolved/`) now lay brick-by-brick OpenCascade solids and pass `scripts/modeling/verify_pack.py` (including automated sheet clash checks via `label_clashes` and `geometry_label_clashes`). `resolved/surface.py` serves all `schema: 3` models across API, Web (`/reference`), and MCP. Only the **4** oldest monolithic box/groundhog models (`kahler-salt`, `olsen-50-car`, `olsen-50-patent`, `meaders-groundhog`) keep legacy monolithic slabs inside their sub-assemblies while laying bricks in their main courses; mortar joints remain omitted (nominal brick sizing), and wall headers/secondary linings vary by family.
+- Remaining physics & UI items: earth-backed vault exterior insulation inside 1-D heat loss for buried groundhogs, soot/damper leakage terms inside chimney solvers, sheet-metal outer casings / caster bogies / gas train valves (deferred in `unmodeled`), choice sensitivity ranking (`sweep.py`), and expanding `synthesize_resolved` + user design pages off legacy `v2/geometry.py` (see [ADR 0020](../adr/0020-retire-design2-procedural-models.md)).

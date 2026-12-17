@@ -1,7 +1,6 @@
 # Olsen's fast-fire wood kiln, laid brick by brick (Olsen, The Kiln Book, 4th ed., pp.139-141).
 # The ledger is docs/modeling/olsen-fast-fire-figures.md. Laid from 2026-12-08: the masonry,
-# the door, the bag walls and their shelves, the chimney's liners; not yet the ware or the
-# frame.
+# the door, the bag walls and their shelves, the chimney's liners, and angle frame; not yet the ware.
 schema: 3
 kind: fast-fire
 name: Olsen's fast-fire wood kiln
@@ -48,10 +47,6 @@ questions:
     taken: "18 x 18 in platform (8 bricks/course x 5 courses = 40 bricks) matching printed brick bill."
     impact: "rear chimney footprint and masonry brick count"
 unmodeled:
-  - fact: "External steel angle-iron buckstays and tie rods enclosing the IFB chamber"
-    source: fig-5-35
-    disposition: defer
-    why: "Chamber masonry, twin fireboxes, pull-out grates, bagwalls, and flue-lined chimney are modeled brick by brick."
   - fact: "Ware pieces inside the mullite shelf stack"
     source: fig-5-43
     disposition: out-of-scope

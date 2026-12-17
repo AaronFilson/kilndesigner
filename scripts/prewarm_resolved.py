@@ -16,13 +16,26 @@ from pathlib import Path
 from kilndesigner.resolved.surface import default_resolved_dir, prewarm_model
 
 HEAVY_FIRST = (
-    "kawaii",
-    "fujiwara-bizen",
-    "bidai",
     "kaneko-car",
+    "kawaii",
+    "kitade-tojilo",
+    "tobe",
+    "olsen-three-chamber",
+    "fujiwara-bizen",
+    "kyoto-climbing",
+    "bidai",
+    "fireworks-edmonton",
     "olsen-kit-100",
-    "olsen-50-patent",
+    "miravet",
+    "suzuki-kyoto",
+    "groundhog-basic",
+    "updraft-test-4",
+    "falcone-pompeii",
+    "hotchkiss-raw-clay",
+    "church-skaelskor",
     "olsen-50-car",
+    "updraft-test-3",
+    "olsen-50-patent",
     "meaders-groundhog",
 )
 

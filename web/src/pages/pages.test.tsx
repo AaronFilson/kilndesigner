@@ -1449,7 +1449,7 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
             note: "p. 139 | 3.5-4 h",
           },
         },
-        resolved_cad_ids: ["olsen-fast-fire"],
+        resolved_cad_ids: ["olsen-fast-fire", "fast-fire-anderson"],
       }),
     );
     server.routes.set("POST /api/v2/geometry", () =>
@@ -1507,6 +1507,14 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
           source_count: 10,
           value_count: 25,
         },
+        {
+          id: "fast-fire-anderson",
+          name: "Anderson Fast-Fire Kiln",
+          kind: "fast_fire",
+          design2_id: "fast-fire-anderson",
+          source_count: 8,
+          value_count: 20,
+        },
       ]),
     );
     server.routes.set("GET /api/v2/resolved/olsen-fast-fire", () =>
@@ -1543,6 +1551,24 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
         ],
       }),
     );
+    server.routes.set("GET /api/v2/resolved/fast-fire-anderson/mesh", () =>
+      json({
+        id: "fast-fire-anderson",
+        name: "Anderson Fast-Fire Kiln",
+        units: "m",
+        part_count: 1,
+        bounds: { min: [0, 0, 0], max: [1, 1, 1] },
+        parts: [
+          {
+            name: "brick-1",
+            kind: "wall_brick",
+            material: "ifb",
+            positions: [0, 0, 0, 0.2, 0, 0, 0.2, 0.1, 0],
+            indices: [0, 1, 2],
+          },
+        ],
+      }),
+    );
 
     await app("/reference");
     fireEvent.click(await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" }));
@@ -1554,20 +1580,35 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
       expect(server.sent["POST /api/v2/design"]).toEqual({ source: fastYaml, resolve: true }),
     );
 
-    // Inline Brick CAD 3D and CAD Sheet modes inside geometry panel
-    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
+    // Inline Brick CAD 3D is active by default, skips POST /api/v2/geometry, and hides 2D/3D buttons
     expect(await screen.findByText(/Brick CAD 3D \(olsen-fast-fire\)/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^2D$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^3D$/ })).toBeNull();
+    expect(server.log).not.toContain("POST /api/v2/geometry");
     await waitFor(() =>
       expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -130°"),
     );
-    fireEvent.click(screen.getByRole("button", { name: "CAD Sheet" }));
-    expect(await screen.findByAltText("Architectural cut sheet for olsen-fast-fire")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "2D" }));
 
-    // Open linked schema-3 Brick-by-Brick CAD tab
+    // Switch CAD model variants inline and toggle CAD Sheet / Brick CAD 3D
+    fireEvent.click(screen.getByRole("button", { name: "fast-fire-anderson" }));
+    expect(await screen.findByText(/Brick CAD 3D \(fast-fire-anderson\)/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "CAD Sheet" }));
+    expect(await screen.findByAltText("Architectural cut sheet for fast-fire-anderson")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
+    fireEvent.click(screen.getByRole("button", { name: "olsen-fast-fire" }));
+
+    // Open linked schema-3 Brick-by-Brick CAD tab and test search + kind filtering
     fireEvent.click(screen.getByRole("button", { name: "Open CAD (olsen-fast-fire)" }));
     expect(await screen.findByText(/OpenCascade Brick-by-Brick Models/)).toBeTruthy();
     expect(await screen.findByText(/Solid Summary/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Kiln kind"), { target: { value: "fast_fire" } });
+    fireEvent.change(screen.getByLabelText("Search Brick-by-Brick CAD"), { target: { value: "anderson" } });
+    expect(screen.queryByRole("button", { name: "Olsen Fast-Fire Wood Kiln" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Anderson Fast-Fire Kiln" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Search Brick-by-Brick CAD"), { target: { value: "zzz" } });
+    expect(screen.getByText("No matching Brick-by-Brick CAD models.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Search Brick-by-Brick CAD"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Kiln kind"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Olsen Fast-Fire Wood Kiln" }));
 
     // Go back to catalog tab and click "Design similar kiln" -> opens /designs/new on Design from Spec tab

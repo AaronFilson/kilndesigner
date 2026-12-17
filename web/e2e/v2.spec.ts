@@ -45,8 +45,9 @@ test("loads a reference kiln, checks it, and analyzes it with Engine v2", async 
     page.getByRole("heading", { name: "Brick CAD 3D (olsen-fast-fire)" }),
   ).toBeVisible();
   await expect(page.locator(".viewer-3d-frame")).toBeVisible();
-  await page.getByRole("button", { name: "2D", exact: true }).click();
-  await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "2D", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "CAD Sheet" }).click();
+  await expect(page.getByAltText("Architectural cut sheet for olsen-fast-fire")).toBeVisible();
 
   await page.getByRole("button", { name: "Check" }).click();
   await expect(page.getByRole("heading", { name: "Check summary" })).toBeVisible();
