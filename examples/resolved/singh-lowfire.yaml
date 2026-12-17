@@ -1,0 +1,87 @@
+# Singh's low-fire glaze kiln, New Delhi (Olsen, The Kiln Book, 4th ed., pp. 155-156,
+# Figs. 6-9 to 6-13): 5 ft ID circular brick chamber 5 ft tall over a domed floor with 6
+# radial 4 x 4 in inlets + 1 central 7 in hole, ember pit below, fed by 4 ft sloping exterior trench.
+schema: 3
+kind: round-open
+name: Singh's low-fire glaze kiln, New Delhi
+sources:
+  p155-text: "Olsen pp. 155-156: early Muslim low-fire updraft kiln, 5 h warm-up + 6-7 h firing, hardwood logs"
+  fig-6-12: "Olsen p. 156, Fig. 6-12: 5 ft ID x 5 ft tall chamber, domed floor 2 ft 6 in over pit, 6x 4x4 in inlets + central round inlet, 4 ft trench"
+  owner-cover: "Owner answers (11-17-26 & 11-18-26): 3 in porous shard cover (~80% width, 20% open exhaust); top < 2100 degF"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  hardwood: "Olsen p. 155 & wood-fuel.md: split hardwood logs (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-6-12-section:
+    title: "Trench firebox, domed floor & saggar stack section (Fig. 6-12)"
+    page: "Olsen p. 156, Fig. 6-12"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 143
+    crop: [0.28, 0.20, 0.98, 0.56]
+    kind: ortho-section
+    camera_side: left
+questions:
+  top-temp:
+    ask: "Singh's top temperature is not printed; owner models it inside the band below 2100 degF."
+    taken: "2000 degF (Cone 01 glaze firing within < 2100 degF band)"
+    impact: "peak shell heat loss and soak time"
+brick:
+  length: {value: 9 in, choice: "standard 9 in brick"}
+  width: {value: 4.5 in, choice: "standard 4.5 in brick"}
+  thickness: {value: 3 in, choice: "Indian building/firebrick course height"}
+chamber:
+  diameter: {value: 60 in, source: fig-6-12}
+  height: {value: 60 in, source: fig-6-12}
+  wall: {value: 10 in, source: fig-6-12, band: [9 in, 12 in]}
+  floor_mode: {value: trench-pit, source: fig-6-12}
+  material: {value: building-brick-common, choice: "brick outer cylinder wall"}
+floor:
+  thickness: {value: 9 in, choice: "domed brick floor arch"}
+  rise: {value: 8 in, source: fig-6-12}
+  inlet_count: {value: 6, source: fig-6-12}
+  inlet_width: {value: 4 in, source: fig-6-12}
+  inlet_length: {value: 4 in, source: fig-6-12}
+  inlet_radius: {value: 19 in, choice: "radial ring of 6 inlets outside central flue"}
+  center_hole_diameter: {value: 7 in, source: fig-6-12, band: [6.5 in, 7.5 in]}
+  material: {value: firebrick-medium-duty-smithfield, choice: "refractory domed floor bricks"}
+firebox:
+  height: {value: 30 in, source: fig-6-12}
+  diameter: {value: 54 in, source: fig-6-12, band: [49 in, 57 in]}
+  wall: {value: 10 in, source: fig-6-12}
+  mouth_shape: {value: rectangle, source: fig-6-12}
+  mouth_width: {value: 18 in, choice: "under-wall passage from firing trench into ember pit"}
+  mouth_height: {value: 14 in, source: fig-6-12, band: [12 in, 15 in]}
+  trench_length: {value: 48 in, source: fig-6-12}
+  trench_width: {value: 18 in, choice: "exterior open wood-burning trench width"}
+  trench_depth: {value: 24 in, source: fig-6-12}
+  material: {value: building-brick-common, choice: "pit and trench masonry"}
+cap:
+  cover_thickness: {value: 3 in, source: owner-cover}
+  exhaust_diameter: {value: 12 in, source: owner-cover}
+  cover_material: {value: fireclay-brick-porous-norton, source: owner-cover}
+setting:
+  shelf_diameter: {value: 48 in, choice: "saggar and tile stacks"}
+  shelf_thickness: {value: 1 in, choice: "tile setters"}
+  tiers: {value: 4, choice: "four stacked saggar/tile tiers"}
+  post_size: {value: 2 in, choice: "clay wads & props"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "trench updraft excess air"}
+  reducing_ratio: {value: 0.95, choice: "coal-bed reduction pulse"}
+  reduce_from: {value: 1750 degF, choice: "late glaze soak"}
+  climb: {value: 100 degC/h, source: p155-text}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 900 lb, choice: "Delhi Blue tiles & pottery"}
+  shelves: {value: 350 lb, choice: "saggars"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "New Delhi ambient"}
+rating:
+  cone: {value: "01", source: owner-cover, question: top-temp}
+  temperature: {value: 2000 degF, source: owner-cover, question: top-temp}
+printed:
+  chamber_diameter: {value: 60 in, source: fig-6-12}
+  chamber_height: {value: 60 in, source: fig-6-12}
+  firebox_height: {value: 30 in, source: fig-6-12}

@@ -1,0 +1,124 @@
+# Tamba tube kiln, Tachikui (Olsen, The Kiln Book, 4th ed., pp. 85-88, Figs. 4-6 to 4-19):
+# 14 deg slope, half-buried tatami vault, 6 segments separated by 5 internal 4-flue arches,
+# 72 in dogi front firebox with 4x 9x18 in arched flues, 24 side stoke holes & bricked doors.
+schema: 3
+kind: tube-kiln
+name: Tamba tube kiln, Tachikui
+sources:
+  fig-4-7: "Olsen p. 85 & inputs §9: 14 deg slope, 6 segments, 24 in doors, 16 in side stoke holes"
+  fig-4-12: "Olsen p. 86, Figs. 4-12 & 4-13: ~78 in tube span, 4 arched middle flues, 4x 9x18 in firebox flues"
+  fig-4-16: "Olsen p. 87, Fig. 4-16: 72 in dogi front firebox, 60 in wide at back, 42 in chamber crown"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  hardwood: "Olsen p. 87: kindling bundles (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-4-12-flues:
+    title: "Middle & firebox 4-flue arch sections (Figs. 4-12, 4-13)"
+    page: "Olsen p. 86, Figs. 4-12, 4-13"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 72
+    crop: [0.30, 0.70, 0.98, 0.96]
+    kind: ortho-section
+    camera_side: front
+  fig-4-16-dogi:
+    title: "Dogi front firebox & 1st segment elevation (Fig. 4-16)"
+    page: "Olsen p. 87, Fig. 4-16"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 73
+    crop: [0.02, 0.72, 0.98, 0.99]
+    kind: ortho-section
+    camera_side: left
+questions:
+  segments:
+    ask: "Tamba kilns span 6-8 door segments."
+    taken: "6 door segments with 5 internal 4-flue baffle arches"
+    impact: "overall tube length and thermal mass"
+brick:
+  length: {value: 9 in, choice: "tatami/brick module"}
+  width: {value: 4.5 in, choice: "brick width"}
+  thickness: {value: 3 in, choice: "course height"}
+chamber:
+  length: {value: 216 in, source: fig-4-7, question: segments}
+  width_front: {value: 78 in, source: fig-4-12}
+  width_mid: {value: 78 in, source: fig-4-12}
+  mid_frac: {value: 0.78, source: fig-4-7}
+  taper_start_frac: {value: 0.78, source: fig-4-7}
+  width_back: {value: 64 in, source: fig-4-7}
+  wall_height: {value: 0 in, source: fig-4-12}
+  crown_front: {value: 39 in, source: fig-4-12, band: [36 in, 42 in]}
+  crown_mid: {value: 39 in, source: fig-4-12}
+  crown_back: {value: 34 in, source: fig-4-12}
+  wall: {value: 6 in, source: fig-4-12}
+  floor_thickness: {value: 6 in, choice: "buried sand/clay bed"}
+  slope: {value: 14.0, source: fig-4-7}
+  vault_shape: {value: circular, source: fig-4-12}
+  bays: {value: 12, choice: "12 bays (2 per segment)"}
+  bank_material: {value: clay-straw-earth-overcoat, source: fig-4-7}
+  material: {value: firebrick-medium-duty-smithfield, choice: "rolled tatami refractory brick surrogate"}
+  floor_material: {value: fireclay-brick-porous-norton, choice: "sand/fired clay floor"}
+firebox:
+  mode: {value: dogi-front, source: fig-4-16}
+  length: {value: 72 in, source: fig-4-16}
+  width: {value: 60 in, source: fig-4-16}
+  wall: {value: 6 in, choice: "dogi side & arch walls"}
+  inlet_count: {value: 4, source: fig-4-12}
+  inlet_width: {value: 9 in, source: fig-4-12}
+  inlet_height: {value: 18 in, source: fig-4-12}
+  stoke_width: {value: 20 in, source: fig-4-16}
+  stoke_height: {value: 20 in, source: fig-4-16}
+  material: {value: firebrick-medium-duty-smithfield, choice: "dogi brickwork"}
+baffles:
+  count: {value: 5, source: fig-4-7}
+  flue_count: {value: 4, source: fig-4-12}
+  flue_width: {value: 12 in, source: fig-4-12}
+  flue_height: {value: 22 in, source: fig-4-12}
+  thickness: {value: 6 in, source: fig-4-12}
+  material: {value: firebrick-medium-duty-smithfield, choice: "internal supporting arches"}
+openings:
+  side_door_count: {value: 6, source: fig-4-7}
+  side_door_width: {value: 24 in, source: fig-4-7}
+  side_door_height: {value: 34 in, source: fig-4-7}
+  side_door_side: {value: left, source: fig-4-7}
+  side_stoke_count: {value: 12, source: fig-4-7}
+  side_stoke_rows: {value: 1, source: fig-4-7}
+  side_stoke_width: {value: 8 in, source: fig-4-7}
+  side_stoke_height: {value: 8 in, source: fig-4-7}
+  door_material: {value: ifb-k26, choice: "bricked doorway plugs"}
+  plug_material: {value: firebrick-medium-duty-smithfield, choice: "clay stoke plugs"}
+chimney:
+  mode: {value: end-holes, source: fig-4-7}
+  hole_count: {value: 4, source: fig-4-7}
+  width: {value: 24 in, choice: "equivalent end exit span"}
+  depth: {value: 12 in, choice: "rear wall thickness"}
+  height: {value: 36 in, choice: "rear draft stack column"}
+  wall: {value: 6 in, choice: "end wall thickness"}
+  damper_thickness: {value: 2 in, choice: "plug tile"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "end wall masonry"}
+  damper_material: {value: firebrick-medium-duty-smithfield, choice: "plug brick"}
+setting:
+  shelf_width: {value: 48 in, choice: "saggar/setter ware width"}
+  shelf_depth: {value: 48 in, choice: "mid-segment setting"}
+  shelf_thickness: {value: 1 in, choice: "setter tiles"}
+  tiers: {value: 3, choice: "three stacked levels"}
+  post_size: {value: 2 in, choice: "saggar setters"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "dogi + side-stoking excess air"}
+  reducing_ratio: {value: 0.94, choice: "light ash reduction"}
+  reduce_from: {value: 1850 degF, choice: "side-stoking peak"}
+  climb: {value: 45 degC/h, source: fig-4-16}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 1800 lb, choice: "stacked Tamba jars"}
+  shelves: {value: 500 lb, choice: "saggar setters"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Tachikui ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire stoneware"}
+  temperature: {value: 2345 degF, choice: "Cone 10 wood firing"}
+printed:
+  chamber_width: {value: 78 in, source: fig-4-12}
+  crown_height: {value: 39 in, source: fig-4-12}
+  slope_deg: {value: 14.0, source: fig-4-7}

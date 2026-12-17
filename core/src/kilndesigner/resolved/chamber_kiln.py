@@ -22,12 +22,14 @@ from pydantic import Field
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import (
+    MM,
     KilnPart,
     Solid,
     along_profile,
     box,
     common,
     cylinder_at,
+    profile,
 )
 
 ARCH_VOUS_TARGET_M = 2.5 * laid.IN
@@ -60,12 +62,16 @@ class VaultSpec(Strict):
 
 
 class ChamberFirebox(Strict):
-    mode: Value  # "gas-burners" | "transverse-sloped" | "sunken-channel"
+    mode: Value  # "gas-burners" | "transverse-sloped" | "sunken-channel" | "dogi-dome"
     depth: Value
     above_grate: Value
     below_grate: Value
     wall: Value
     material: Value
+    width: Value | None = None
+    stoke_count: Value | None = None
+    dome_rise: Value | None = None
+    band_height: Value | None = None
     roof_angle: Value | None = None
     roof_back_height: Value | None = None
     air_count: Value | None = None
@@ -130,6 +136,11 @@ class ChamberChimney(Strict):
     material: Value
     damper_thickness: Value
     damper_material: Value
+    shape: Value | None = None  # "square" | "round" | "pipe-on-stack"
+    base_width: Value | None = None
+    pipe_diameter: Value | None = None
+    pipe_wall: Value | None = None
+    pipe_height: Value | None = None
 
 
 class ChamberSetting(Strict):
@@ -328,8 +339,12 @@ class ChamberKilnGeometry:
     arch_shape: Literal["circular", "pointed"]
     arch_rise: float
     arch_thickness: float
-    fb_mode: Literal["gas-burners", "transverse-sloped", "sunken-channel"]
+    fb_mode: Literal["gas-burners", "transverse-sloped", "sunken-channel", "dogi-dome"]
     fb_depth: float
+    fb_width: float
+    fb_stoke_count: int
+    fb_dome_rise: float
+    fb_band_height: float
     above_grate: float
     below_grate: float
     fb_wall: float
@@ -375,6 +390,11 @@ class ChamberKilnGeometry:
     chimney_height: float
     chimney_wall: float
     damper_thickness: float
+    chimney_shape: Literal["square", "round", "pipe-on-stack"]
+    chimney_base_width: float
+    chimney_pipe_diameter: float
+    chimney_pipe_wall: float
+    chimney_pipe_height: float
     shelf_width: float
     shelf_depth: float
     shelf_thickness: float
@@ -393,15 +413,28 @@ class ChamberKilnGeometry:
         arch_shape: Literal["circular", "pointed"] = "circular" if ash == "circular" else "pointed"
 
         fbm = fb.mode.text()
-        if fbm not in ("gas-burners", "transverse-sloped", "sunken-channel"):
+        if fbm not in ("gas-burners", "transverse-sloped", "sunken-channel", "dogi-dome"):
             raise ValueError(
-                "firebox.mode must be 'gas-burners', 'transverse-sloped', or "
-                f"'sunken-channel'; got {fbm!r}"
+                "firebox.mode must be 'gas-burners', 'transverse-sloped', "
+                f"'sunken-channel', or 'dogi-dome'; got {fbm!r}"
             )
-        fb_mode: Literal["gas-burners", "transverse-sloped", "sunken-channel"] = (
+        fb_mode: Literal["gas-burners", "transverse-sloped", "sunken-channel", "dogi-dome"] = (
             "gas-burners"
             if fbm == "gas-burners"
-            else ("transverse-sloped" if fbm == "transverse-sloped" else "sunken-channel")
+            else (
+                "transverse-sloped"
+                if fbm == "transverse-sloped"
+                else ("sunken-channel" if fbm == "sunken-channel" else "dogi-dome")
+            )
+        )
+
+        csh = ch.shape.text() if ch.shape is not None else "square"
+        if csh not in ("square", "round", "pipe-on-stack"):
+            raise ValueError(
+                f"chimney.shape must be 'square', 'round', or 'pipe-on-stack'; got {csh!r}"
+            )
+        chimney_shape: Literal["square", "round", "pipe-on-stack"] = (
+            "square" if csh == "square" else ("round" if csh == "round" else "pipe-on-stack")
         )
 
         ds = d.side.text()
@@ -429,6 +462,14 @@ class ChamberKilnGeometry:
         fire_mode: Literal["wood", "gas"] = "wood" if fm == "wood" else "gas"
 
         br = kiln.burners
+        fb_width = fb.width.metres() if fb.width is not None else c.width.metres()
+        fb_stoke_count = (
+            fb.stoke_count.count()
+            if fb.stoke_count is not None
+            else (1 if fb_mode == "dogi-dome" and fb.stoke_width is not None else 0)
+        )
+        fb_dome_rise = fb.dome_rise.metres() if fb.dome_rise is not None else 0.35 * fb_width
+        fb_band_height = fb.band_height.metres() if fb.band_height is not None else 0.0
         g = cls(
             brick_length=b.length.metres(),
             brick_width=b.width.metres(),
@@ -445,6 +486,10 @@ class ChamberKilnGeometry:
             arch_thickness=a.thickness.metres(),
             fb_mode=fb_mode,
             fb_depth=fb.depth.metres(),
+            fb_width=fb_width,
+            fb_stoke_count=fb_stoke_count,
+            fb_dome_rise=fb_dome_rise,
+            fb_band_height=fb_band_height,
             above_grate=fb.above_grate.metres(),
             below_grate=fb.below_grate.metres(),
             fb_wall=fb.wall.metres(),
@@ -496,6 +541,17 @@ class ChamberKilnGeometry:
             chimney_height=ch.height.metres(),
             chimney_wall=ch.wall.metres(),
             damper_thickness=ch.damper_thickness.metres(),
+            chimney_shape=chimney_shape,
+            chimney_base_width=(
+                ch.base_width.metres()
+                if ch.base_width is not None
+                else ch.width.metres() + 2.0 * ch.wall.metres()
+            ),
+            chimney_pipe_diameter=ch.pipe_diameter.metres()
+            if ch.pipe_diameter is not None
+            else 0.0,
+            chimney_pipe_wall=ch.pipe_wall.metres() if ch.pipe_wall is not None else 0.0,
+            chimney_pipe_height=ch.pipe_height.metres() if ch.pipe_height is not None else 0.0,
             shelf_width=st.shelf_width.metres(),
             shelf_depth=st.shelf_depth.metres(),
             shelf_thickness=st.shelf_thickness.metres(),
@@ -554,12 +610,38 @@ class ChamberKilnGeometry:
                     raise ValueError("chamber 1 trough must leave room for main floor")
                 if self.air_count < 1 or self.air_count * self.air_width >= self.width:
                     raise ValueError("front air holes must fit across firebox width")
+            elif self.fb_mode == "dogi-dome":
+                if (
+                    min(self.below_grate, self.above_grate, self.fb_dome_rise) <= 0
+                    or not 0 < self.fb_width <= self.width + laid.HAIR
+                ):
+                    raise ValueError(
+                        "dogi-dome firebox requires positive pit, wall height, dome rise, "
+                        "and width fitting chamber"
+                    )
+                if self.inlet_count * self.inlet_width >= self.fb_width:
+                    raise ValueError("inlet flues must fit inside firebox width")
+                if self.air_count > 0 and (
+                    min(self.air_width, self.air_height) <= 0
+                    or self.air_count * self.air_width >= self.fb_width
+                ):
+                    raise ValueError("firebox front air holes must fit inside firebox width")
+                if self.fb_stoke_count > 0 and (
+                    min(self.stoke_width, self.stoke_height) <= 0
+                    or self.fb_stoke_count * self.stoke_width >= self.fb_width
+                ):
+                    raise ValueError("firebox front stoke holes must fit inside firebox width")
             else:
                 if (
                     self.fb_depth >= self.depth - 0.10
                     or min(self.above_grate, self.below_grate) <= 0
                 ):
                     raise ValueError("sunken-channel firebox must fit in chamber 1 front floor")
+        if self.chimney_shape == "pipe-on-stack" and (
+            min(self.chimney_pipe_diameter, self.chimney_pipe_wall, self.chimney_pipe_height) <= 0
+            or self.chimney_pipe_height >= self.chimney_height - laid.HAIR
+        ):
+            raise ValueError("pipe-on-stack chimney requires positive pipe sizes below top")
         if (
             not 0 < self.door_width < self.depth - laid.HAIR
             or not 0 < self.door_height <= self.height
@@ -578,7 +660,14 @@ class ChamberKilnGeometry:
         if self.exit_count < 1 or min(self.exit_width, self.exit_height) <= 0:
             raise ValueError("exit flue dimensions must be positive")
         if (
-            self.exit_count * self.exit_width > min(self.width, self.chimney_width) + laid.HAIR
+            self.exit_count * self.exit_width
+            > min(
+                self.width,
+                self.chimney_base_width
+                if self.chimney_shape in ("round", "pipe-on-stack")
+                else self.chimney_width,
+            )
+            + laid.HAIR
             or self.exit_height > self.height
         ):
             raise ValueError("exit flues must fit inside rear chamber back wall and chimney")
@@ -630,6 +719,8 @@ class ChamberKilnGeometry:
     def foundation_z(self) -> float:
         if self.fb_mode == "transverse-sloped":
             return -self.riser_height - self.below_grate - self.floor_thickness
+        if self.fb_mode == "dogi-dome":
+            return -self.below_grate - self.floor_thickness
         if self.fb_mode == "sunken-channel":
             return -(self.above_grate + self.below_grate) - self.floor_thickness
         return -self.floor_thickness
@@ -644,13 +735,15 @@ class ChamberKilnGeometry:
     def pit_floor_z(self) -> float:
         if self.fb_mode == "transverse-sloped":
             return -self.riser_height - self.below_grate
+        if self.fb_mode == "dogi-dome":
+            return -self.below_grate
         if self.fb_mode == "sunken-channel":
             return -(self.above_grate + self.below_grate)
         return 0.0
 
     @property
     def firebox_front_y(self) -> float:
-        if self.fb_mode == "transverse-sloped":
+        if self.fb_mode in ("transverse-sloped", "dogi-dome"):
             return -self.wall - self.fb_depth - self.fb_wall
         return -self.wall
 
@@ -664,10 +757,20 @@ class ChamberKilnGeometry:
 
     @property
     def chimney_y1(self) -> float:
+        if self.chimney_shape in ("round", "pipe-on-stack"):
+            return (
+                self.chimney_y0
+                + max(self.chimney_base_width, self.chimney_width + 2.0 * self.chimney_wall)
+                - self.chimney_wall
+            )
         return self.chimney_y0 + self.chimney_depth
 
     @property
     def chimney_back_y(self) -> float:
+        if self.chimney_shape in ("round", "pipe-on-stack"):
+            return self.chimney_y0 + max(
+                self.chimney_base_width, self.chimney_width + 2.0 * self.chimney_wall
+            )
         return self.chimney_y1 + self.chimney_wall
 
     @property
@@ -676,6 +779,10 @@ class ChamberKilnGeometry:
 
     @property
     def chimney_area(self) -> float:
+        if self.chimney_shape == "round":
+            return math.pi * (self.chimney_width / 2.0) ** 2
+        if self.chimney_shape == "pipe-on-stack":
+            return math.pi * (self.chimney_pipe_diameter / 2.0) ** 2
         return self.chimney_width * self.chimney_depth
 
     @property
@@ -945,6 +1052,132 @@ def _firebox_and_floor_parts(kiln: ChamberKiln, g: ChamberKilnGeometry) -> list[
                 )
             )
 
+    if g.fb_mode == "dogi-dome":
+        # Domed/vaulted front main firebox centered at x=0, y in [firebox_front_y .. -wall]
+        fb_hi = g.fb_width / 2
+        fb_hw = fb_hi + g.fb_wall
+        fb_y0 = -g.wall - g.fb_depth
+        fb_f = fb_y0 - g.fb_wall
+        fb_z_spr = g.grate_z + g.above_grate
+        fb_curve = VaultCurve("circular", g.fb_width, fb_z_spr, g.fb_dome_rise)
+        fb_polys = fb_curve.ring_polygons(-fb_hi, g.fb_wall, steps=12)
+
+        parts.extend(
+            laid.coursed_wall_parts(
+                "firebox pit floor",
+                "floor",
+                fl_mat,
+                (-fb_hi, fb_y0, g.foundation_z),
+                (fb_hi, -g.wall, g.pit_floor_z),
+                "x",
+                brick_length=plinth_l,
+                course_height=plinth_h,
+            )
+        )
+        fb_front_cuts: list[bd.Part] = []
+        if g.air_count > 0:
+            for xc in _evenly_spaced_centers(g.fb_width, g.air_count, g.air_width):
+                fb_front_cuts.append(
+                    box(
+                        (xc - g.air_width / 2, fb_f - 0.02, g.pit_floor_z),
+                        (xc + g.air_width / 2, fb_y0 + 0.02, g.pit_floor_z + g.air_height),
+                    )
+                )
+        if g.fb_stoke_count > 0 and g.stoke_width > 0:
+            sz0 = g.grate_z + g.stoke_z
+            for s_idx, xc in enumerate(
+                _evenly_spaced_centers(g.fb_width, g.fb_stoke_count, g.stoke_width), start=1
+            ):
+                fb_front_cuts.append(
+                    box(
+                        (xc - g.stoke_width / 2, fb_f - 0.02, sz0),
+                        (xc + g.stoke_width / 2, fb_y0 + 0.02, sz0 + g.stoke_height),
+                    )
+                )
+                parts.append(
+                    KilnPart(
+                        f"firebox stoke plug {s_idx}",
+                        "plug",
+                        fb_mat,
+                        box(
+                            (xc - g.stoke_width / 2, fb_f, sz0),
+                            (xc + g.stoke_width / 2, fb_y0, sz0 + g.stoke_height),
+                        ),
+                    )
+                )
+        gable_in_pts = [poly[0] for poly in fb_polys] + [fb_polys[-1][1]]
+        fb_gable_mask = profile(
+            [(-fb_hw, g.foundation_z), *gable_in_pts, (fb_hw, g.foundation_z)],
+            fb_f - 0.01,
+            fb_y0 + 0.01,
+        )
+        parts.extend(
+            laid.coursed_wall_parts(
+                "firebox front wall",
+                "firebox",
+                fb_mat,
+                (-fb_hw, fb_f, g.foundation_z),
+                (fb_hw, fb_y0, fb_z_spr + g.fb_dome_rise),
+                "x",
+                brick_length=g.brick_length,
+                course_height=g.brick_thickness,
+                mask=fb_gable_mask,
+                cutters=fb_front_cuts,
+            )
+        )
+        for tag, sx0, sx1 in (("left", -fb_hw, -fb_hi), ("right", fb_hi, fb_hw)):
+            parts.extend(
+                laid.coursed_wall_parts(
+                    f"firebox {tag} wall",
+                    "firebox",
+                    fb_mat,
+                    (sx0, fb_y0, g.foundation_z),
+                    (sx1, -g.wall, fb_z_spr),
+                    "y",
+                    brick_length=g.brick_length,
+                    course_height=g.brick_thickness,
+                    stagger=1,
+                )
+            )
+        for v_i, poly in enumerate(fb_polys, start=1):
+            parts.append(
+                KilnPart(f"firebox arch v{v_i}", "firebox", fb_mat, profile(poly, fb_f, -g.wall))
+            )
+        if g.fb_band_height > 0:
+            bt = 0.012
+            bz0 = max(g.foundation_z, fb_z_spr - g.fb_band_height)
+            parts.append(
+                KilnPart(
+                    "firebox band front",
+                    "steel",
+                    "carbon steel",
+                    box((-fb_hw - bt, fb_f - bt, bz0), (fb_hw + bt, fb_f, fb_z_spr)),
+                )
+            )
+            for tag, x0, x1 in (("left", -fb_hw - bt, -fb_hw), ("right", fb_hw, fb_hw + bt)):
+                parts.append(
+                    KilnPart(
+                        f"firebox band {tag}",
+                        "steel",
+                        "carbon steel",
+                        box((x0, fb_f, bz0), (x1, -g.wall, fb_z_spr)),
+                    )
+                )
+        n_bars = max(4, int(g.fb_width // g.grate_pitch))
+        for bi in range(n_bars):
+            xc = -fb_hi + (bi + 0.5) * g.fb_width / n_bars
+            parts.append(
+                KilnPart(
+                    f"grate bar {bi + 1}",
+                    "grate",
+                    gr_mat,
+                    box(
+                        (xc - g.grate_bar_width / 2, fb_y0, g.grate_z),
+                        (xc + g.grate_bar_width / 2, -g.wall, g.grate_z + g.grate_bar_thickness),
+                    ),
+                )
+            )
+
     if g.fb_mode == "gas-burners":
         # Low internal bagwalls behind left & right burner firing alleys in each chamber
         b_y1 = g.port_width + 0.06 + g.bagwall_thickness
@@ -988,6 +1221,14 @@ def _walls_doors_and_partitions(kiln: ChamberKiln, g: ChamberKilnGeometry) -> li
                     (xc + g.inlet_width / 2, 0.02, g.grate_z + g.inlet_height),
                 )
             )
+    elif g.fb_mode == "dogi-dome":
+        for xc in _evenly_spaced_centers(g.fb_width, g.inlet_count, g.inlet_width):
+            front_cuts.append(
+                box(
+                    (xc - g.inlet_width / 2, -g.wall - 0.02, g.grate_z),
+                    (xc + g.inlet_width / 2, 0.02, g.grate_z + g.inlet_height),
+                )
+            )
     elif g.fb_mode == "sunken-channel":
         for xc in _evenly_spaced_centers(g.width, g.inlet_count, g.inlet_width):
             front_cuts.append(
@@ -1014,7 +1255,10 @@ def _walls_doors_and_partitions(kiln: ChamberKiln, g: ChamberKilnGeometry) -> li
     last_y1 = g.chamber_y1(g.count - 1)
     last_z = g.chamber_z(g.count - 1)
     exit_cuts: list[bd.Part] = [envelopes[-1]]
-    exit_span = min(g.width, g.chimney_width)
+    exit_span = min(
+        g.width,
+        g.chimney_base_width if g.chimney_shape in ("round", "pipe-on-stack") else g.chimney_width,
+    )
     for xc in _evenly_spaced_centers(exit_span, g.exit_count, g.exit_width):
         exit_cuts.append(
             box(
@@ -1096,7 +1340,7 @@ def _walls_doors_and_partitions(kiln: ChamberKiln, g: ChamberKilnGeometry) -> li
 
             # Chamber 2+ wood stoke holes OR Blakebrough right-side channel stoke holes
             extra_door_cuts: list[bd.Part] = []
-            if g.fb_mode == "transverse-sloped" and idx > 0:
+            if g.fb_mode in ("transverse-sloped", "dogi-dome") and idx > 0 and g.stoke_width > 0:
                 pier = 0.5 * (g.depth - g.door_width)
                 sy0 = cy0 + max(0.012, 0.5 * (pier - g.stoke_width))
                 sz0 = cz + g.stoke_z
@@ -1258,63 +1502,222 @@ def _vault_and_chimney_parts(kiln: ChamberKiln, g: ChamberKilnGeometry) -> list[
             vous = common(along_profile(poly, -hw, hw), clip_box)
             parts.append(KilnPart(f"ch{idx + 1} arch v{v_i}", "arch", a_mat, vous))
 
-    # Rear chimney plinth + coursed chimney shaft + slide damper
+    # Rear chimney plinth + square / round / pipe-on-stack chimney shaft + slide damper
     last_z = g.chamber_z(g.count - 1)
     cw2 = g.chimney_width / 2
     cw_out = cw2 + g.chimney_wall
     cy0, cy1, cy_b = g.chimney_y0, g.chimney_y1, g.chimney_back_y
-    if last_z > g.foundation_z + laid.HAIR:
+    if g.chimney_shape == "round":
+        base_w = max(g.chimney_base_width, g.chimney_width + 2.0 * g.chimney_wall)
+        bw2 = base_w / 2
+        ym_c = cy0 + bw2
+        if last_z > g.foundation_z + laid.HAIR:
+            parts.extend(
+                laid.coursed_wall_parts(
+                    "chimney base",
+                    "chimney-base",
+                    ch_mat,
+                    (-bw2, cy0, g.foundation_z),
+                    (bw2, cy0 + base_w, last_z),
+                    "x",
+                    brick_length=g.brick_length,
+                    course_height=g.brick_thickness,
+                    stagger=1,
+                )
+            )
+        trans_h = min(g.height, max(g.exit_height + g.brick_thickness, 0.45))
+        r_in = cw2
+        r_out = r_in + g.chimney_wall
+        cyl_bore = cylinder_at((0.0, ym_c, last_z - 0.02), (0.0, 0.0, 1.0), r_in, trans_h + 0.04)
+        throat_cut = box(
+            (-min(g.width, g.chimney_base_width) / 2, cy0 - 0.02, last_z - 0.01),
+            (min(g.width, g.chimney_base_width) / 2, ym_c, last_z + g.exit_height),
+        )
         parts.extend(
             laid.coursed_wall_parts(
-                "chimney base",
-                "chimney-base",
+                "chimney square foot",
+                "chimney",
                 ch_mat,
-                (-cw_out, cy0, g.foundation_z),
-                (cw_out, cy_b, last_z),
+                (-bw2, cy0, last_z),
+                (bw2, cy0 + base_w, last_z + trans_h),
                 "x",
                 brick_length=g.brick_length,
                 course_height=g.brick_thickness,
+                cutters=(cyl_bore, throat_cut),
                 stagger=1,
             )
         )
-    bore = box((-cw2, cy0, last_z - 0.02), (cw2, cy1, last_z + g.chimney_height + 0.02))
-    parts.extend(
-        laid.coursed_wall_parts(
-            "chimney",
-            "chimney",
-            ch_mat,
-            (-cw_out, cy0, last_z),
-            (cw_out, cy_b, last_z + g.chimney_height),
-            "x",
-            brick_length=g.brick_length,
-            course_height=g.brick_thickness,
-            cutters=(bore,),
+        shaft_h = max(0.15, g.chimney_height - trans_h)
+        n_rings = max(4, min(14, round(shaft_h / (3.0 * g.brick_thickness))))
+        shift = bd.Location((0.0, ym_c * MM, 0.0))
+        for ri in range(n_rings):
+            za = last_z + trans_h + shaft_h * ri / n_rings
+            zb = last_z + trans_h + shaft_h * (ri + 1) / n_rings
+            ring_ps = laid.ring_course_parts(
+                f"chimney ring {ri + 1}",
+                "chimney",
+                ch_mat,
+                r_in,
+                r_out,
+                za,
+                zb,
+                12,
+                angle_offset=15.0 if ri % 2 == 1 else 0.0,
+            )
+            parts.extend(
+                KilnPart(p.name, p.kind, p.material, p.solid.moved(shift)) for p in ring_ps
+            )
+        damper_d = cylinder_at(
+            (0.0, ym_c, last_z + trans_h + shaft_h),
+            (0.0, 0.0, 1.0),
+            r_out,
+            g.damper_thickness,
         )
-    )
-    parts.append(
-        KilnPart(
-            "chimney damper",
-            "damper",
-            dm_mat,
-            box(
-                (-cw_out, cy0 - 0.01, last_z + g.chimney_height),
-                (
-                    -cw2 + 0.35 * g.chimney_width,
-                    cy_b + 0.01,
-                    last_z + g.chimney_height + g.damper_thickness,
-                ),
+        damper_cut = box(
+            (-r_out - 0.02, ym_c - r_out - 0.02, last_z + trans_h + shaft_h - 0.01),
+            (
+                0.25 * r_in,
+                ym_c + r_out + 0.02,
+                last_z + trans_h + shaft_h + g.damper_thickness + 0.02,
             ),
         )
-    )
+        damper_part = damper_d & damper_cut
+        assert isinstance(damper_part, bd.Part)
+        parts.append(KilnPart("chimney damper", "damper", dm_mat, damper_part))
+    elif g.chimney_shape == "pipe-on-stack":
+        brick_h = g.chimney_height - g.chimney_pipe_height
+        base_w = max(g.chimney_base_width, g.chimney_width + 2.0 * g.chimney_wall)
+        bw2 = base_w / 2
+        ym_c = cy0 + bw2
+        if last_z > g.foundation_z + laid.HAIR:
+            parts.extend(
+                laid.coursed_wall_parts(
+                    "chimney base",
+                    "chimney-base",
+                    ch_mat,
+                    (-bw2, cy0, g.foundation_z),
+                    (bw2, cy0 + base_w, last_z),
+                    "x",
+                    brick_length=g.brick_length,
+                    course_height=g.brick_thickness,
+                    stagger=1,
+                )
+            )
+        bore = box(
+            (-cw2, cy0 + 0.5 * (base_w - g.chimney_depth), last_z - 0.02),
+            (cw2, cy0 + 0.5 * (base_w + g.chimney_depth), last_z + brick_h + 0.02),
+        )
+        throat_cut = box(
+            (-min(g.width, g.chimney_base_width) / 2, cy0 - 0.02, last_z - 0.01),
+            (min(g.width, g.chimney_base_width) / 2, ym_c, last_z + g.exit_height),
+        )
+        parts.extend(
+            laid.coursed_wall_parts(
+                "chimney brick stack",
+                "chimney",
+                ch_mat,
+                (-bw2, cy0, last_z),
+                (bw2, cy0 + base_w, last_z + brick_h),
+                "x",
+                brick_length=g.brick_length,
+                course_height=g.brick_thickness,
+                cutters=(bore, throat_cut),
+                stagger=1,
+            )
+        )
+        r_pipe = g.chimney_pipe_diameter / 2
+        r_pipe_out = r_pipe + g.chimney_pipe_wall
+        pipe_z0 = last_z + brick_h
+        cap_t = 0.025
+        cap_plate = box((-bw2, cy0, pipe_z0), (bw2, cy0 + base_w, pipe_z0 + cap_t)) - cylinder_at(
+            (0.0, ym_c, pipe_z0 - 0.01), (0.0, 0.0, 1.0), r_pipe, cap_t + 0.02
+        )
+        assert isinstance(cap_plate, bd.Part)
+        parts.append(KilnPart("chimney pipe collar", "chimney", dm_mat, cap_plate))
+        pipe_ring = laid.ring_course_parts(
+            "chimney pipe",
+            "chimney",
+            kiln.chimney.damper_material.text(),
+            r_pipe,
+            r_pipe_out,
+            pipe_z0 + cap_t,
+            last_z + g.chimney_height,
+            8,
+        )
+        shift = bd.Location((0.0, ym_c * MM, 0.0))
+        parts.extend(KilnPart(p.name, p.kind, p.material, p.solid.moved(shift)) for p in pipe_ring)
+        parts.append(
+            KilnPart(
+                "chimney damper",
+                "damper",
+                dm_mat,
+                box(
+                    (-r_pipe_out, ym_c - r_pipe_out, last_z + g.chimney_height),
+                    (
+                        -0.25 * r_pipe,
+                        ym_c + r_pipe_out,
+                        last_z + g.chimney_height + g.damper_thickness,
+                    ),
+                ),
+            )
+        )
+    else:
+        if last_z > g.foundation_z + laid.HAIR:
+            parts.extend(
+                laid.coursed_wall_parts(
+                    "chimney base",
+                    "chimney-base",
+                    ch_mat,
+                    (-cw_out, cy0, g.foundation_z),
+                    (cw_out, cy_b, last_z),
+                    "x",
+                    brick_length=g.brick_length,
+                    course_height=g.brick_thickness,
+                    stagger=1,
+                )
+            )
+        bore = box((-cw2, cy0, last_z - 0.02), (cw2, cy1, last_z + g.chimney_height + 0.02))
+        parts.extend(
+            laid.coursed_wall_parts(
+                "chimney",
+                "chimney",
+                ch_mat,
+                (-cw_out, cy0, last_z),
+                (cw_out, cy_b, last_z + g.chimney_height),
+                "x",
+                brick_length=g.brick_length,
+                course_height=g.brick_thickness,
+                cutters=(bore,),
+            )
+        )
+        parts.append(
+            KilnPart(
+                "chimney damper",
+                "damper",
+                dm_mat,
+                box(
+                    (-cw_out, cy0 - 0.01, last_z + g.chimney_height),
+                    (
+                        -cw2 + 0.35 * g.chimney_width,
+                        cy_b + 0.01,
+                        last_z + g.chimney_height + g.damper_thickness,
+                    ),
+                ),
+            )
+        )
 
     # Kiln setting posts & shelves inside each chamber
     clear_front = (
         g.trough_length
         if g.fb_mode == "transverse-sloped"
         else (
-            g.fb_depth
-            if g.fb_mode == "sunken-channel"
-            else g.port_width + g.bagwall_thickness + 0.06
+            0.06
+            if g.fb_mode == "dogi-dome"
+            else (
+                g.fb_depth
+                if g.fb_mode == "sunken-channel"
+                else g.port_width + g.bagwall_thickness + 0.06
+            )
         )
     )
     ps = g.post_size

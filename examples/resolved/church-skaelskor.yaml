@@ -1,0 +1,98 @@
+# Church multi-directional kiln, Skælskør (Olsen, The Kiln Book, 4th ed., pp. 178-183, Figs. 7-1..7-4, 7-9..7-10):
+# 7x7 ft central crossing groin vault fire zone (48 in crown), castable roof over 9 in brick walls,
+# right 24 in groundhog firebox + left 3-flue chimney (3 exits), front 36 in anagama firebox + rear 13.5x13.5 in stack.
+schema: 3
+kind: multi-directional
+name: Church multi-directional kiln, Skælskør
+sources:
+  fig-7-2: "Olsen pp. 178-183, Figs. 7-2, 7-9, 7-10: 7x7 ft fire zone, 3.5-4.5 ft groin crown, 36 in anagama FB -> 13.5x13.5 in stack, 24 in groundhog FB -> 3-flue stack"
+  p179-dampers: "Olsen p. 179 & owner answers: three groundhog damper flues with 3 floor exits"
+  cibse: "CIBSE Guide Table C3.7, whitewashed masonry emissivity 0.90"
+  hardwood: "Olsen & wood-fuel.md: split wood (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-7-9-plan:
+    title: "Church kiln crossing axes & 3-exit groundhog chimney plan (Fig. 7-9)"
+    page: "Olsen p. 182, Figs. 7-9, 7-10"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 171
+    crop: [0.02, 0.50, 0.99, 0.80]
+    kind: ortho-plan
+    camera_side: front
+questions:
+  zone:
+    ask: "Is the Skælskør fire zone 7 ft square in both axes or a 7 ft diagonal (~4.95 ft square)?"
+    taken: "7 ft (84 in) square fire zone per p. 183 text and crossing groin vault"
+    impact: "interior chamber volume and thermal loss"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick"}
+  width: {value: 4.5 in, choice: "4.5 in brick width"}
+  thickness: {value: 3 in, choice: "3 in brick course"}
+zone:
+  size: {value: 84 in, source: fig-7-2, question: zone}
+  wall_height: {value: 20 in, source: fig-7-9-plan}
+  crown_height: {value: 48 in, source: fig-7-2, band: [42 in, 54 in]}
+  wall: {value: 9 in, source: fig-7-2}
+  roof_thickness: {value: 6 in, source: fig-7-2, band: [5 in, 6 in]}
+  floor_thickness: {value: 6 in, choice: "brick hearth slab"}
+  material: {value: firebrick-medium-duty-smithfield, source: fig-7-2}
+  roof_material: {value: kaolite-2800, source: fig-7-2}
+  floor_material: {value: firebrick-high-duty-jet-dp, choice: "dense fire-zone hearth"}
+firebox:
+  anagama_length: {value: 42 in, source: fig-7-2, band: [36 in, 48 in]}
+  anagama_width: {value: 36 in, source: fig-7-2}
+  groundhog_side: {value: right, source: fig-7-9-plan}
+  groundhog_length: {value: 42 in, source: fig-7-2, band: [36 in, 48 in]}
+  groundhog_width: {value: 24 in, source: fig-7-2}
+  below_grate: {value: 18 in, source: fig-7-2}
+  grate_bar_size: {value: 2 in, choice: "firebrick/metal bars with 0.75 in gaps"}
+  wall: {value: 9 in, source: fig-7-2}
+  door_width: {value: 20 in, choice: "arched entry/bricked doorway"}
+  door_height: {value: 20 in, choice: "door height"}
+  stoke_width: {value: 12 in, source: fig-7-2, band: [9 in, 13 in]}
+  stoke_height: {value: 9 in, source: fig-7-2, band: [9 in, 13 in]}
+  air_width: {value: 14 in, source: fig-7-2}
+  air_height: {value: 14 in, source: fig-7-2}
+  material: {value: firebrick-high-duty-jet-dp, choice: "hard brick fireboxes"}
+  grate_material: {value: hard-firebrick-kx99, choice: "grate bars"}
+  door_material: {value: ifb-k26, choice: "bricked doorway closures"}
+chimneys:
+  height: {value: 120 in, choice: "equal-height twin chimneys"}
+  anagama_width: {value: 13.5 in, source: fig-7-2}
+  anagama_depth: {value: 13.5 in, source: fig-7-2}
+  groundhog_width: {value: 36 in, source: p179-dampers}
+  groundhog_depth: {value: 15 in, source: p179-dampers}
+  groundhog_flue_count: {value: 3, source: p179-dampers}
+  groundhog_exit_count: {value: 3, source: p179-dampers}
+  wall: {value: 6 in, choice: "tapered chimney walls"}
+  damper_thickness: {value: 1.5 in, source: p179-dampers}
+  material: {value: firebrick-medium-duty-smithfield, choice: "equal-height brick stacks"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "sliding shelf dampers"}
+setting:
+  shelf_width: {value: 44 in, choice: "zone stoneware stack"}
+  shelf_depth: {value: 44 in, choice: "zone stoneware stack"}
+  shelf_thickness: {value: 1 in, choice: "kiln shelves"}
+  tiers: {value: 2, choice: "stacked ware tiers"}
+  post_size: {value: 2 in, choice: "posts"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "alternating cross-draft excess air"}
+  reducing_ratio: {value: 0.90, choice: "flashing & ash-melt reduction"}
+  reduce_from: {value: 1850 degF, choice: "wood ash melt onset"}
+  climb: {value: 75 degC/h, choice: "dual-firebox ramp"}
+shell:
+  brick_emissivity: {value: 0.90, source: cibse}
+load:
+  ware: {value: 900 lb, choice: "multi-directional stoneware charge"}
+  shelves: {value: 250 lb, choice: "shelves and props"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 65 degF, choice: "Skælskør ceramic center ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire wood stoneware"}
+  temperature: {value: 2345 degF, choice: "Cone 10 stoneware target"}
+printed:
+  zone_size: {value: 84 in, source: fig-7-2}
+  crown_height: {value: 48 in, source: fig-7-2}
+  anagama_chimney_width: {value: 13.5 in, source: fig-7-2}
+  groundhog_exit_count: {value: 3, source: p179-dampers}

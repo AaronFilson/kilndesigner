@@ -1,0 +1,106 @@
+# Kannofen, Höhr-Grenzhausen (Olsen, The Kiln Book, 4th ed., pp. 161-164, Figs. 6-36 to 6-46):
+# 4.5 m (177.2 in) rising salt-glaze updraft tunnel (+15 in floor rise), 1.05 m span, 1.82 -> 1.43 m crown,
+# twin 1.4 m front fireboxes split by 25 cm central pit wall feeding 4x 15 cm under-floor flue channels, rear door & vault exits.
+schema: 3
+kind: vault-updraft
+name: Kannofen, Höhr-Grenzhausen
+sources:
+  fig-6-37: "Olsen p. 163, Figs. 6-37 & 6-38: 4.5 m long x 1.05 m wide tunnel (+38 cm floor rise), 1.82 -> 1.43 m crown, twin 1.4 m fireboxes, 4x 15 cm flue channels"
+  p162-text: "Olsen pp. 162-164: Cone 9-10 updraft salt glaze tunnel kiln, IFB JM28 lining, rear entrance door, crown & flank exit/salt ports"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  hardwood: "Olsen p. 162: long wood planks stacked at twin mouths (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-6-37-cutaway:
+    title: "Kannofen rising flue channels & vaulted tunnel (Fig. 6-37)"
+    page: "Olsen p. 163, Fig. 6-37"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 150
+    crop: [0.02, 0.02, 0.60, 0.56]
+    kind: ortho-section
+    camera_side: left
+  fig-6-39-mouths:
+    title: "Twin arched firebox mouths stacked with planks (Fig. 6-39)"
+    page: "Olsen p. 163, Fig. 6-39"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 150
+    crop: [0.02, 0.56, 0.40, 0.88]
+    kind: photo-finished
+    camera_side: front
+questions:
+  brick:
+    ask: "Dense refractory clay vs high-alumina insulating brick lining for salt vapor resistance."
+    taken: "ifb-jm28 high-alumina refractory brick per studio salt kiln practice"
+    impact: "wall thermal conductivity and heat storage"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick"}
+  width: {value: 4.5 in, choice: "4.5 in brick width"}
+  thickness: {value: 2.5 in, choice: "2.5 in brick course"}
+chamber:
+  mode: {value: twin-flues-sloped, source: fig-6-37}
+  width: {value: 41.34 in, source: fig-6-37}
+  length: {value: 177.17 in, source: fig-6-37}
+  height_front: {value: 52 in, source: fig-6-37}
+  height_back: {value: 38 in, source: fig-6-37}
+  crown_front: {value: 71.65 in, source: fig-6-37}
+  crown_back: {value: 56.30 in, source: fig-6-37}
+  wall: {value: 9 in, choice: "9 in brick arch walls"}
+  floor_thickness: {value: 4 in, source: p162-text}
+  floor_rise: {value: 15 in, source: fig-6-37}
+  below_height: {value: 24 in, source: fig-6-37}
+  vault_shape: {value: round-on-legs, source: fig-6-37}
+  bays: {value: 8, choice: "8 rising tunnel bays"}
+  material: {value: ifb-jm28, source: p162-text, question: brick}
+  floor_material: {value: firebrick-high-duty-jet-dp, choice: "setter tiles over 4 flue channels"}
+  roof_material: {value: ifb-jm28, source: p162-text}
+firebox:
+  count: {value: 2, source: fig-6-37}
+  length: {value: 55.12 in, source: fig-6-37}
+  width: {value: 41.34 in, source: fig-6-37}
+  height: {value: 36 in, source: fig-6-37}
+  wall: {value: 9 in, source: fig-6-37}
+  mouth_width: {value: 14 in, choice: "arched stoking mouth per firebox"}
+  mouth_height: {value: 16 in, choice: "stoking arch height"}
+  mouth_z: {value: 6 in, choice: "above ash pit"}
+  channel_count: {value: 4, source: fig-6-37}
+  channel_width: {value: 5.9 in, source: fig-6-37}
+  grate_bar_count: {value: 6, source: fig-6-37}
+  material: {value: firebrick-high-duty-jet-dp, choice: "hard brick twin fireboxes"}
+  grate_material: {value: hard-firebrick-kx99, choice: "iron / refractory grate bars"}
+openings:
+  door_face: {value: back, source: fig-6-37}
+  door_width: {value: 28 in, source: fig-6-37}
+  door_height: {value: 34 in, source: fig-6-37}
+  door_material: {value: ifb-k26, choice: "bricked back entrance"}
+  floor_flue_count: {value: 24, source: fig-6-37}
+  floor_flue_width: {value: 4 in, source: fig-6-37}
+  floor_flue_length: {value: 5.9 in, source: fig-6-37}
+  exit_count: {value: 9, source: fig-6-37}
+  exit_size: {value: 4.5 in, source: fig-6-37, band: [3.15 in, 5.9 in]}
+setting:
+  shelf_width: {value: 26 in, choice: "stoneware salt-glaze stack"}
+  shelf_depth: {value: 96 in, choice: "mid-tunnel setting"}
+  shelf_thickness: {value: 1.25 in, source: p162-text}
+  tiers: {value: 3, choice: "three setting levels"}
+  post_size: {value: 2 in, choice: "greenware props"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "twin firebox excess air"}
+  reducing_ratio: {value: 0.92, choice: "salt-glaze reduction pulses"}
+  reduce_from: {value: 1850 degF, choice: "salting stage"}
+  climb: {value: 55 degC/h, source: p162-text}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 2200 lb, choice: "salt-glazed stoneware charge"}
+  shelves: {value: 600 lb, choice: "setter tiles & props"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 68 degF, choice: "Westerwald ambient"}
+rating:
+  cone: {value: "10", source: p162-text}
+  temperature: {value: 2345 degF, source: p162-text}
+printed:
+  chamber_width: {value: 41.34 in, source: fig-6-37}
+  chamber_length: {value: 177.17 in, source: fig-6-37}
+  crown_height: {value: 71.65 in, source: fig-6-37}

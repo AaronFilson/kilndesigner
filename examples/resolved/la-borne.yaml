@@ -1,0 +1,119 @@
+# La Borne tunnel kiln (Olsen, The Kiln Book, 4th ed., pp. 109-111, Figs. 4-75 to 4-84):
+# 1:9 climb (~6.34 deg), 27 ft tunnel bulging 10 ft -> 12 ft -> 8 ft, 6 ft -> 7.5 ft -> 7 ft crown,
+# splayed 4 ft grate firebox behind checkerboard greenware bagwall, twin unequal chimneys (25 in & 15 in).
+schema: 3
+kind: tube-kiln
+name: La Borne tunnel kiln
+sources:
+  fig-4-78: "Olsen p. 109, Fig. 4-78: 1:9 slope, 27 ft length, 10 ft bagwall -> 12 ft widest -> 8 ft back, 6 ft -> 7.5 ft -> 7 ft crown, 4 ft grate"
+  p110-twins: "Olsen p. 110 & Figs. 4-81..4-82: checkerboard bagwall and twin unequal rear/side chimneys (25 in left, 15 in right, >= 105 in)"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  hardwood: "Olsen p. 110: oak logs and branch/twig bundles (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-4-78-plan:
+    title: "La Borne elevation and floor plan (Fig. 4-78)"
+    page: "Olsen p. 109, Fig. 4-78"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 95
+    crop: [0.02, 0.56, 0.52, 0.96]
+    kind: ortho-plan
+    camera_side: front
+  fig-4-82-rear:
+    title: "Bricked rear door and twin chimneys (Fig. 4-82)"
+    page: "Olsen p. 110, Fig. 4-82"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 96
+    crop: [0.02, 0.16, 0.34, 0.58]
+    kind: photo-finished
+    camera_side: front
+questions:
+  crowns:
+    ask: "Fig. 4-78 elevation height at bagwall (6 ft vs 5 ft) and back door (7 ft)."
+    taken: "6 ft at bagwall, 7.5 ft at mid-tunnel, 7 ft at back door"
+    impact: "interior arch profile and chamber gas volume"
+brick:
+  length: {value: 9 in, choice: "building/firebrick module"}
+  width: {value: 4.5 in, choice: "brick width"}
+  thickness: {value: 3 in, choice: "brick thickness"}
+chamber:
+  length: {value: 324 in, source: fig-4-78}
+  width_front: {value: 120 in, source: fig-4-78}
+  width_mid: {value: 144 in, source: fig-4-78}
+  mid_frac: {value: 0.48, source: fig-4-78}
+  taper_start_frac: {value: 0.48, source: fig-4-78}
+  width_back: {value: 96 in, source: fig-4-78}
+  wall_height: {value: 54 in, source: fig-4-78}
+  crown_front: {value: 72 in, source: fig-4-78, question: crowns}
+  crown_mid: {value: 90 in, source: fig-4-78}
+  crown_back: {value: 84 in, source: fig-4-78, question: crowns}
+  wall: {value: 16 in, source: fig-4-78, band: [15 in, 21 in]}
+  floor_thickness: {value: 9 in, choice: "tiered calcined earth/brick bed"}
+  slope: {value: 6.34, source: fig-4-78}
+  vault_shape: {value: circular, source: fig-4-78}
+  bays: {value: 10, choice: "10 stepped vaulted bays"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "tunnel masonry"}
+  floor_material: {value: fireclay-brick-porous-norton, choice: "tiered calcined earth floor"}
+firebox:
+  mode: {value: pit-inside, source: fig-4-78}
+  length: {value: 48 in, source: fig-4-78}
+  width: {value: 60 in, source: fig-4-78, band: [53 in, 66 in]}
+  wall: {value: 12 in, choice: "splayed firebox walls"}
+  below_grate: {value: 24 in, choice: "walk-in ash pit"}
+  above_grate: {value: 24 in, choice: "firebox crown height"}
+  grate_bar_width: {value: 3 in, choice: "bonded brick grate arches"}
+  grate_bar_thickness: {value: 4 in, choice: "arch rib depth"}
+  grate_pitch: {value: 7.5 in, choice: "ring-arch spacing"}
+  air_count: {value: 1, source: fig-4-78}
+  air_width: {value: 22 in, choice: "under-grate ash-pit air mouth"}
+  air_height: {value: 14 in, choice: "ash-pit air opening"}
+  stoke_count: {value: 1, source: fig-4-78}
+  stoke_width: {value: 22 in, choice: "round-head stoking mouth"}
+  stoke_height: {value: 20 in, choice: "stoking opening height"}
+  stoke_z: {value: 4 in, choice: "sill above grate"}
+  bagwall_height: {value: 42 in, source: p110-twins, band: [39.6 in, 43.2 in]}
+  bagwall_thickness: {value: 9 in, source: p110-twins}
+  material: {value: firebrick-high-duty-jet-dp, choice: "firebox arch bricks"}
+  grate_material: {value: hard-firebrick-kx99, choice: "firebox grate ribs"}
+openings:
+  door_material: {value: building-brick-common, choice: "bricked entrance & stoke shutter"}
+  plug_material: {value: firebrick-medium-duty-smithfield, choice: "clay control plugs"}
+chimney:
+  mode: {value: twin, source: p110-twins}
+  width: {value: 25 in, source: p110-twins, band: [21 in, 29 in]}
+  width_right: {value: 15 in, source: p110-twins, band: [11 in, 18 in]}
+  depth: {value: 18 in, choice: "twin chimney flue depth"}
+  height: {value: 120 in, source: p110-twins}
+  wall: {value: 9 in, choice: "brick chimney walls"}
+  damper_thickness: {value: 2 in, choice: "damper slab"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "brick chimneys"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "damper tile"}
+setting:
+  shelf_width: {value: 72 in, choice: "saggars & ware stacks"}
+  shelf_depth: {value: 60 in, choice: "mid-tunnel setting"}
+  shelf_thickness: {value: 1.5 in, choice: "setter bats"}
+  tiers: {value: 3, choice: "tiered stoneware stacks"}
+  post_size: {value: 3 in, choice: "heavy stoneware props"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "grand-feu cross-draft"}
+  reducing_ratio: {value: 0.90, choice: "salt/reduction finish"}
+  reduce_from: {value: 1850 degF, choice: "grand-feu start"}
+  climb: {value: 35 degC/h, choice: "multi-day La Borne ramp"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 4500 lb, choice: "La Borne stoneware charge"}
+  shelves: {value: 1200 lb, choice: "saggars and props"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 65 degF, choice: "Haut Berry ambient"}
+rating:
+  cone: {value: "11", source: fig-4-78}
+  temperature: {value: 2372 degF, source: fig-4-78}
+printed:
+  chamber_length: {value: 324 in, source: fig-4-78}
+  chamber_width: {value: 120 in, source: fig-4-78}
+  crown_height: {value: 72 in, source: fig-4-78}
+  chimney_height: {value: 120 in, source: p110-twins}
+  slope_deg: {value: 6.34, source: fig-4-78}

@@ -27,6 +27,10 @@ ROOT = Path(__file__).resolve().parents[3]
 OLSEN = ROOT / "examples" / "resolved" / "olsen-three-chamber.yaml"
 KITADE = ROOT / "examples" / "resolved" / "kitade-tojilo.yaml"
 BLAKEBROUGH = ROOT / "examples" / "resolved" / "blakebrough-sturt.yaml"
+KYOTO = ROOT / "examples" / "resolved" / "kyoto-climbing.yaml"
+SUZUKI = ROOT / "examples" / "resolved" / "suzuki-kyoto.yaml"
+TOBE = ROOT / "examples" / "resolved" / "tobe.yaml"
+HOTCHKISS = ROOT / "examples" / "resolved" / "hotchkiss-raw-clay.yaml"
 
 
 def _variant(path: Path, **changes: Any) -> ChamberKiln:
@@ -255,6 +259,51 @@ def test_chamber_kiln_variants_and_refusals(
         (KITADE, {"firebox__roof_angle": 75}),
         (KITADE, {"firebox__trough_length": "45 in"}),
         (KITADE, {"firebox__air_count": 10}),
+        (KYOTO, {"chimney__shape": "hexagonal"}),
+        (KYOTO, {"firebox__dome_rise": "0 in"}),
+        (KYOTO, {"firebox__inlet_width": "30 in"}),
+        (KYOTO, {"firebox__air_width": "30 in"}),
+        (KYOTO, {"firebox__stoke_width": "60 in"}),
+        (HOTCHKISS, {"chimney__pipe_height": "360 in"}),
     ):
         with pytest.raises(ValueError, match=r".+"):
             ChamberKilnGeometry.of(_variant(base, **patch))
+
+
+def test_wave1_climbing_reference_kilns() -> None:
+    """Kyoto, Suzuki, Tobe, and Hotchkiss climbing kilns pass geometry, heat, report, & sheet."""
+    for path in (KYOTO, SUZUKI, TOBE, HOTCHKISS):
+        kiln = load(path)
+        assert isinstance(kiln, ChamberKiln)
+        kind = kind_of(kiln)
+        g = geometry(kiln)
+        assert isinstance(g, ChamberKilnGeometry)
+        t_rate = kiln.rating.temperature.kelvin()
+        assert kind.loss(kiln, t_rate).total > 0.0
+        assert kind.draft is not None
+        assert kind.draft(kiln, t_rate) > -1e-3
+
+    # Full build, report, sheet & clash checks on fast multi-chamber fixtures covering all branches
+    kyoto_2 = _variant(KYOTO, chambers__count=2)
+    suzuki_2 = _variant(SUZUKI, chambers__count=2)
+    hotchkiss_kiln = load(HOTCHKISS)
+    assert isinstance(hotchkiss_kiln, ChamberKiln)
+    for kiln in (hotchkiss_kiln, kyoto_2, suzuki_2):
+        kind = kind_of(kiln)
+        built = build(kiln)
+        assert overlaps(built) == []
+        masonry = [p.solid for p in built.parts if p.kind not in ("burner", "damper")]
+        assert len(pieces(masonry)) == 1
+        rep = kind.report(kiln, built)
+        assert isinstance(rep, chamber_kiln_report.ChamberKilnReport)
+        assert rep.firing.reached is True
+        assert rep.empty.reached is True
+        fig = kind.sheet(kiln, built)
+        try:
+            assert isinstance(fig, Figure)
+            assert label_clashes(fig) == []
+            assert geometry_label_clashes(fig) == []
+        finally:
+            fig.clear()
+        hc = kind.heat_chart(kiln, rep)
+        hc.clear()

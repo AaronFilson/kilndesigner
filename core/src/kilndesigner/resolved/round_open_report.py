@@ -1,0 +1,218 @@
+"""Engineering and printed-figure report for circular open-top updraft & muffle kilns."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import Any
+
+from matplotlib.figure import Figure
+
+from kilndesigner.resolved import round_open_heat
+from kilndesigner.resolved.firing import SteadyLoss
+from kilndesigner.resolved.report import FT3, IN, Check, chart, cone_check, fahrenheit, size_check
+from kilndesigner.resolved.round_open import RoundOpenGeometry, RoundOpenKiln, RoundOpenSolid
+from kilndesigner.resolved.stoked import SettledPath, StokedFiring
+from kilndesigner.resolved.stoked_report import (
+    AIR_RATIOS,
+    brick_limit,
+    draft_rate_check,
+    fire_lines,
+    fired_text,
+    path_dict,
+    path_lines,
+    stoked_dict,
+)
+
+
+@dataclass(frozen=True)
+class RoundOpenReport:
+    kiln: RoundOpenKiln
+    geometry: RoundOpenGeometry
+    checks: tuple[Check, ...]
+    rules: tuple[Check, ...]
+    loss: SteadyLoss
+    firing: StokedFiring
+    empty: StokedFiring
+    paced: StokedFiring
+    path: SettledPath
+    airs: tuple[SettledPath, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        g = self.geometry
+        return {
+            "name": self.kiln.name,
+            "geometry": {
+                "floor_mode": g.floor_mode,
+                "diameter_m": g.diameter,
+                "height_m": g.height,
+                "chamber_volume_m3": g.chamber_volume,
+                "inlet_area_m2": g.inlet_area,
+                "exhaust_area_m2": g.exhaust_area,
+            },
+            "checks": [asdict(c) for c in self.checks],
+            "rules": [asdict(c) for c in self.rules],
+            "steady_loss": {
+                "chamber_K": self.loss.chamber,
+                "total_W": self.loss.total,
+                "parts_W": {k: v.heat_flow for k, v in self.loss.parts.items()},
+                "outside_face_K": {k: v.surface for k, v in self.loss.parts.items()},
+            },
+            "path": path_dict(self.path),
+            "by_air_ratio": [path_dict(p, legs=False) for p in self.airs],
+            "firing": stoked_dict(self.firing),
+            "firing_empty": stoked_dict(self.empty),
+            "firing_paced": stoked_dict(self.paced),
+            "choices": [
+                {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
+            ],
+        }
+
+    def markdown(self) -> str:
+        g = self.geometry
+        water = 1.0 / (1.0 - self.kiln.fire.moisture.number())
+        lines = [
+            f"# {self.kiln.name}",
+            "",
+            f"- {g.diameter / IN:.1f} in ID × {g.height / IN:.1f} in tall (`{g.floor_mode}`), "
+            f"{g.chamber_volume / FT3:.1f} cu ft active ware space.",
+            "",
+            "## Checked against printed book figures",
+            "",
+            "| Check | Printed | Model | Verdict | Note |",
+            "|---|---|---|---|---|",
+            *(
+                f"| {c.name} | {c.printed} | {c.model} | {c.verdict} | {c.note} |"
+                for c in self.checks
+            ),
+            "",
+            "## Checked against design rules",
+            "",
+            "| Check | Rule | Model | Verdict | Note |",
+            "|---|---|---|---|---|",
+            *(
+                f"| {c.name} | {c.printed} | {c.model} | {c.verdict} | {c.note} |"
+                for c in self.rules
+            ),
+            "",
+            *fire_lines(self.path, self.airs, self.loss, water),
+            *path_lines(self.path, "Gas residence time"),
+            "",
+            "## Fired from cold",
+            "",
+            fired_text(self.firing, water),
+            fired_text(self.empty, water),
+            fired_text(self.paced, water),
+            "",
+            f"## Heat lost at {fahrenheit(self.loss.chamber):.0f} °F",
+            "",
+            "| Part | Loss | Outside face |",
+            "|---|---|---|",
+            *(
+                f"| {name} | {r.heat_flow:.0f} W | {fahrenheit(r.surface):.0f} °F |"
+                for name, r in self.loss.parts.items()
+            ),
+            f"| total | {self.loss.total:.0f} W | |",
+            "",
+            "## Chosen, not from a source",
+            "",
+            *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
+            "",
+        ]
+        return "\n".join(lines)
+
+
+def report(kiln: RoundOpenKiln, solid: RoundOpenSolid) -> RoundOpenReport:
+    _ = solid
+    g = RoundOpenGeometry.of(kiln)
+    pr = kiln.printed
+    checks: list[Check] = []
+    if pr.chamber_diameter is not None:
+        checks.append(
+            size_check(
+                "Chamber inside diameter",
+                pr.chamber_diameter.metres() / IN,
+                g.diameter / IN,
+                "in",
+                "Interior circular chamber diameter.",
+            )
+        )
+    if pr.chamber_height is not None:
+        checks.append(
+            size_check(
+                "Chamber height",
+                pr.chamber_height.metres() / IN,
+                g.height / IN,
+                "in",
+                "Chamber wall height to top rim.",
+            )
+        )
+    if pr.firebox_height is not None:
+        checks.append(
+            size_check(
+                "Firebox height",
+                pr.firebox_height.metres() / IN,
+                g.fb_height / IN,
+                "in",
+                "Firebox vertical height.",
+            )
+        )
+    if pr.mouth_width is not None:
+        checks.append(
+            size_check(
+                "Mouth width",
+                pr.mouth_width.metres() / IN,
+                g.mouth_width / IN,
+                "in",
+                "Firebox mouth width.",
+            )
+        )
+
+    rating = kiln.rating.temperature.kelvin()
+    loss = round_open_heat.steady_loss(kiln, rating)
+    wp = round_open_heat.wood_path(kiln, rating)
+    airs = tuple(round_open_heat.wood_path(kiln, rating, r) for r in AIR_RATIOS)
+    firing_w = round_open_heat.fire(kiln)
+    empty_w = round_open_heat.fire(kiln, loaded=False)
+    paced_w = round_open_heat.fire(kiln, paced=True)
+
+    rules = (
+        Check(
+            "Holds rated temperature",
+            f"chamber at {fahrenheit(rating):.0f} °F",
+            f"loses {loss.total / 1000:.1f} kW, fire leaves {wp.kept / 1000:.1f} kW",
+            "agrees" if wp.kept > loss.total else "differs",
+            "Steady shell heat loss vs. natural updraft heat retained.",
+        ),
+        cone_check(kiln.rating.cone.text(), firing_w, empty_w, "Updraft climb to rated cone."),
+        draft_rate_check(
+            wp,
+            max(1.0, g.r_out * 2.0),
+            max(0.8, g.top_z - g.pit_floor_z),
+            "firebox mouth through floor/annulus to top exhaust",
+        ),
+        brick_limit("chamber walls", kiln.chamber.material.text(), rating),
+    )
+    return RoundOpenReport(
+        kiln=kiln,
+        geometry=g,
+        checks=tuple(checks),
+        rules=rules,
+        loss=loss,
+        firing=firing_w,
+        empty=empty_w,
+        paced=paced_w,
+        path=wp,
+        airs=airs,
+    )
+
+
+def heat_chart(kiln: RoundOpenKiln, result: RoundOpenReport) -> Figure:
+    return chart(
+        lambda t: round_open_heat.steady_loss(kiln, t),
+        kiln.site.ambient.kelvin(),
+        kiln.rating.temperature.kelvin(),
+        result.firing,
+        result.empty,
+        lambda t: round_open_heat.wood_path(kiln, t).kept,
+        "updraft fire, open mouth",
+    )

@@ -1,0 +1,154 @@
+# Hotchkiss six-chamber raw-clay climbing kiln (Olsen, The Kiln Book, 4th ed., p. 33,
+# pp. 54-57, Figs. 2-39 to 2-49): 6 stepped chambers built from 9 x 10 x 18 in raw fireclay-sand
+# blocks on an 11-16 deg slope, domed commercial-firebrick firebox with steel hoop band & 3 front
+# stoke holes, 4 partition flue slots, side doors/stokes, and 12 ft brick + 18 ft hydraulic pipe stack.
+schema: 3
+kind: chamber-kiln
+name: Hotchkiss six-chamber raw-clay climbing kiln
+sources:
+  p33-blocks: "Olsen p. 33: 9 x 10 x 18 in unfired 50% Lincoln 60 fireclay / 50% sand blocks fired in place"
+  p56-text: "Olsen p. 56: average chamber 5 x 5 x 6 ft, 6 chambers, 12 ft commercial firebrick chimney"
+  p57-pipe: "Olsen p. 57: 18 ft of scavenged hydraulic water pipe atop the 12 ft firebrick chimney"
+  fig-2-40: "Olsen p. 55, Fig. 2-40: 4 flue slots per partition wall, semicircular arch form"
+  fig-2-45: "Olsen p. 56, Fig. 2-45: chambers stepping up hillside with side stoke & spy holes"
+  fig-2-46: "Olsen p. 57, Fig. 2-46: domed commercial-firebrick firebox with steel hoop bracing"
+  fig-2-47: "Olsen p. 57, Fig. 2-47: 34-45 in brick chimney base supporting 30 in hydraulic pipe"
+  fig-2-48: "Olsen p. 57, Fig. 2-48: domed commercial-firebrick firebox with 3 front stoke holes & steel band"
+  cibse: "CIBSE Guide Table C3.7, brick normal emissivity 0.93"
+  pine-wood: "Olsen p. 57 & wood-fuel.md: split softwood (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-2-40-slots:
+    title: "Straight partition wall with 4 flue slots & arch form (Fig. 2-40)"
+    page: "Olsen p. 55, Fig. 2-40"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 44
+    crop: [0.02, 0.04, 0.68, 0.46]
+    kind: photo-in-progress
+    camera_side: oblique-front-left
+  fig-2-45-arches:
+    title: "Stepped chambers 6, 5, and 4 side elevation (Fig. 2-45)"
+    page: "Olsen p. 56, Fig. 2-45"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 45
+    crop: [0.02, 0.38, 0.98, 0.84]
+    kind: photo-in-progress
+    camera_side: left
+  fig-2-46-firebox:
+    title: "Domed commercial-firebrick main firebox & 3 stoke openings (Fig. 2-46)"
+    page: "Olsen p. 57, Fig. 2-46"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 46
+    crop: [0.01, 0.02, 0.60, 0.39]
+    kind: photo-finished
+    camera_side: oblique-front-left
+  fig-2-47-chimney:
+    title: "Pipe-on-brick chimney & upper kiln bracing (Fig. 2-47)"
+    page: "Olsen p. 57, Fig. 2-47"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 46
+    crop: [0.60, 0.02, 0.96, 0.39]
+    kind: photo-finished
+    camera_side: oblique-front-left
+questions:
+  raw-block-standin:
+    ask: "Library has no raw 50/50 fireclay-sand block; porous fireclay brick is R4-1's fired-face equivalent."
+    taken: "fireclay-brick-porous-norton for raw 9 x 10 x 18 in block walls & vaults"
+    impact: "chamber thermal mass & shell conduction"
+brick:
+  length: {value: 18 in, source: p33-blocks}
+  width: {value: 10 in, source: p33-blocks}
+  thickness: {value: 9 in, source: p33-blocks}
+chambers:
+  count: {value: 6, source: p56-text}
+  width: {value: 60 in, source: p56-text}
+  depth: {value: 60 in, source: p56-text}
+  height: {value: 42 in, choice: "42 in springing + 30 in semicircular radius = 72 in (6 ft) crown"}
+  wall: {value: 10 in, source: p33-blocks}
+  floor_thickness: {value: 9 in, choice: "9 in raw-block & firebrick hearth"}
+  step_rise: {value: 17 in, source: fig-2-45, band: [14 in, 20 in]}
+  material: {value: fireclay-brick-porous-norton, choice: "porous fireclay stand-in for fired 50/50 raw blocks", question: raw-block-standin}
+  floor_material: {value: fireclay-brick-porous-norton, choice: "raw-clay hearth plinths", question: raw-block-standin}
+arch:
+  shape: {value: circular, source: fig-2-40}
+  rise: {value: 30 in, source: p56-text}
+  thickness: {value: 10 in, source: fig-2-45, band: [9 in, 10 in]}
+  material: {value: fireclay-brick-porous-norton, choice: "10 in axe-dressed raw block arches", question: raw-block-standin}
+firebox:
+  mode: {value: dogi-dome, source: fig-2-48}
+  width: {value: 52 in, choice: "52 in inside domed firebox before 60 in chamber 1"}
+  depth: {value: 42 in, choice: "42 in deep domed wood firebox"}
+  above_grate: {value: 30 in, choice: "30 in springing below commercial firebrick dome"}
+  below_grate: {value: 18 in, choice: "18 in ash pit"}
+  wall: {value: 9 in, source: fig-2-48}
+  dome_rise: {value: 20 in, source: fig-2-46, band: [16 in, 23 in]}
+  band_height: {value: 2.5 in, source: fig-2-48, band: [1.25 in, 3.25 in]}
+  material: {value: firebrick-high-duty-jet-dp, source: fig-2-48}
+  air_count: {value: 3, source: fig-2-48}
+  air_width: {value: 7 in, source: fig-2-48}
+  air_height: {value: 9 in, source: fig-2-48}
+  inlet_count: {value: 4, source: fig-2-40}
+  inlet_width: {value: 5 in, source: fig-2-40}
+  inlet_height: {value: 16 in, source: fig-2-40}
+  stoke_count: {value: 3, source: fig-2-48}
+  stoke_width: {value: 8 in, source: fig-2-48, band: [5.75 in, 10.25 in]}
+  stoke_height: {value: 10 in, source: fig-2-48, band: [8.75 in, 12.75 in]}
+  stoke_z: {value: 2 in, choice: "2 in sill above grate / chamber floor"}
+  grate_bar_width: {value: 2.5 in, choice: "firebrick grate piers"}
+  grate_bar_thickness: {value: 2.5 in, choice: "2.5 in bar thickness"}
+  grate_pitch: {value: 6 in, choice: "6 in spacing"}
+  grate_material: {value: firebrick-high-duty-jet-dp, source: fig-2-48}
+door:
+  side: {value: left, source: p56-text}
+  shape: {value: arched, source: fig-2-45}
+  width: {value: 22 in, choice: "22 in side loading doorway"}
+  height: {value: 38 in, choice: "arched doorway fitting below 42 in springing"}
+  spy_shape: {value: circular, source: fig-2-45}
+  spy_width: {value: 3 in, choice: "3 in draw-trial spy"}
+  spy_height: {value: 3 in, choice: "circular spy"}
+  material: {value: fireclay-brick-porous-norton, choice: "raw-clay bricked door", question: raw-block-standin}
+partitions:
+  flue_count: {value: 4, source: fig-2-40}
+  flue_width: {value: 4.5 in, source: fig-2-40, band: [2.25 in, 5.5 in]}
+  flue_height: {value: 20 in, source: fig-2-40, band: [19 in, 22 in]}
+exit:
+  count: {value: 3, choice: "three floor-level exits into commercial brick stack"}
+  width: {value: 6 in, choice: "6 in exit flue"}
+  height: {value: 12 in, choice: "12 in tall exit flue"}
+chimney:
+  shape: {value: pipe-on-stack, source: p57-pipe}
+  width: {value: 24 in, source: p56-text}
+  depth: {value: 24 in, source: p56-text}
+  base_width: {value: 40 in, source: fig-2-47, band: [34 in, 45 in]}
+  height: {value: 360 in, source: p57-pipe}
+  wall: {value: 9 in, source: p56-text}
+  pipe_diameter: {value: 30 in, source: p57-pipe, band: [29 in, 31 in]}
+  pipe_wall: {value: 0.5 in, choice: "steel hydraulic water pipe wall"}
+  pipe_height: {value: 216 in, source: p57-pipe}
+  material: {value: firebrick-high-duty-jet-dp, source: p56-text}
+  damper_thickness: {value: 1.5 in, choice: "top steel/refractory damper"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "refractory collar/damper"}
+setting:
+  shelf_width: {value: 44 in, choice: "two 22 in shelf stacks"}
+  shelf_depth: {value: 40 in, choice: "clear front flues & rear wall"}
+  shelf_thickness: {value: 1 in, choice: "1 in silicon-carbide/mullite shelves"}
+  tiers: {value: 3, choice: "three shelf tiers"}
+  post_size: {value: 2 in, choice: "2 in refractory posts"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+fire:
+  mode: {value: wood, source: pine-wood}
+  moisture: {value: 0.15, source: pine-wood}
+  heating_value: {value: 19.0 MJ/kg, source: pine-wood}
+  air_ratio: {value: 1.25, choice: "clear climb excess air"}
+  reducing_ratio: {value: 0.92, choice: "cone 10 reduction"}
+  reduce_from: {value: 1800 degF, choice: "reduction onset"}
+  climb: {value: 80 degC/h, choice: "6-chamber climb rate"}
+load:
+  ware: {value: 2600 lb, choice: "six 5 x 5 x 6 ft chambers stoneware load"}
+  shelves: {value: 900 lb, choice: "six chambers kiln furniture"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire wood climbing kiln"}
+  temperature: {value: 2345 degF, choice: "Orton cone 10"}

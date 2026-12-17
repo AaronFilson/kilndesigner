@@ -1,0 +1,94 @@
+# Moveros umbrella kiln, Spain (Olsen, The Kiln Book, 4th ed., pp. 153-154, Figs. 6-3 to 6-5):
+# 5 ft ID circular granite/clay cylinder over an under-floor round firebox with triangular
+# stone mouth, central trunk pedestal supporting a 13-spoke radial umbrella floor, and shard cap.
+schema: 3
+kind: round-open
+name: Moveros umbrella kiln
+sources:
+  p153-text: "Olsen pp. 153-154: 5 ft ID, granite walls 18-24 in thick plastered with clay, 13-spoke umbrella floor on central trunk"
+  fig-6-3: "Olsen p. 153, Fig. 6-3: 4 ft chamber over 3.5-4 ft firebox, 22 x 27 in triangular firebox mouth, top view 13 spokes, shard dome"
+  owner-top: "Owner answer (11-18-26): earthenware/low-fire Cone 01-2 estimate when book omits cone"
+  cibse: "CIBSE Guide Table C3.7, brick/stone emissivity 0.93"
+  brushwood: "Olsen p. 153 & wood-fuel.md: heather & brushwood (15% moisture, 18.5 MJ/kg dry net)"
+figures:
+  fig-6-3-section:
+    title: "Umbrella kiln section with shard dome (Fig. 6-3)"
+    page: "Olsen p. 153, Fig. 6-3"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 140
+    crop: [0.64, 0.72, 0.96, 0.92]
+    kind: ortho-section
+    camera_side: left
+  fig-6-3-plan:
+    title: "13-spoke umbrella floor plan (Fig. 6-3)"
+    page: "Olsen p. 153, Fig. 6-3"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 140
+    crop: [0.32, 0.78, 0.62, 0.97]
+    kind: ortho-plan
+    camera_side: top
+questions:
+  top-temp:
+    ask: "Olsen pp. 153-154 prints no firing cone/temperature for Moveros earthenware; what target?"
+    taken: "Cone 01 (2000 degF), inside owner Cone 01-2 low-fire band"
+    impact: "peak shell heat loss and soak time"
+brick:
+  length: {value: 12 in, choice: "stone & clay masonry course module"}
+  width: {value: 9 in, choice: "radial course bed"}
+  thickness: {value: 6 in, choice: "6 in stone masonry lift"}
+chamber:
+  diameter: {value: 60 in, source: p153-text}
+  height: {value: 48 in, source: fig-6-3}
+  wall: {value: 20 in, source: p153-text, band: [18 in, 24 in]}
+  floor_mode: {value: umbrella, source: p153-text}
+  material: {value: granite, source: p153-text}
+floor:
+  thickness: {value: 6 in, choice: "6 in clay-plastered umbrella spoke beams"}
+  rise: {value: 0 in, choice: "flat radial umbrella spokes"}
+  inlet_count: {value: 13, source: fig-6-3}
+  inlet_width: {value: 4 in, choice: "4 in effective flame slot between spoke stones"}
+  inlet_length: {value: 16 in, choice: "16 in radial slot length"}
+  inlet_radius: {value: 18 in, choice: "mid-spoke radial slot pitch"}
+  spoke_count: {value: 13, source: fig-6-3}
+  trunk_diameter: {value: 14 in, choice: "central plastered trunk column"}
+  material: {value: clay-straw-earth-overcoat, source: p153-text}
+firebox:
+  height: {value: 44 in, source: fig-6-3, band: [42 in, 48 in]}
+  diameter: {value: 60 in, source: p153-text}
+  wall: {value: 20 in, source: p153-text, band: [18 in, 24 in]}
+  mouth_shape: {value: triangle, source: fig-6-3}
+  mouth_width: {value: 22 in, source: fig-6-3}
+  mouth_height: {value: 27 in, source: fig-6-3}
+  material: {value: granite, source: p153-text}
+cap:
+  cover_thickness: {value: 3 in, choice: "3 in firing-state shard dome layer"}
+  exhaust_diameter: {value: 12 in, choice: "12 in equivalent exhaust vent through top shard cover"}
+  cover_material: {value: clay-straw-earth-overcoat, choice: "ceramic shards thermal stand-in"}
+setting:
+  shelf_diameter: {value: 48 in, choice: "stacked pots on spoke umbrella floor"}
+  shelf_thickness: {value: 1 in, choice: "kiln setter discs"}
+  tiers: {value: 3, choice: "three nested pot tiers"}
+  post_size: {value: 2 in, choice: "clay props"}
+fire:
+  moisture: {value: 0.15, source: brushwood}
+  heating_value: {value: 18.5 MJ/kg, source: brushwood}
+  air_ratio: {value: 1.25, choice: "updraft stoking excess air"}
+  reducing_ratio: {value: 0.95, choice: "late stoke ember flashing"}
+  reduce_from: {value: 1750 degF, choice: "near-top flashing"}
+  climb: {value: 120 degC/h, source: p153-text}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 600 lb, choice: "5 ft ID earthenware pots load"}
+  shelves: {value: 120 lb, choice: "shard spacers & props"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Moveros ambient"}
+rating:
+  cone: {value: "01", source: owner-top, question: top-temp}
+  temperature: {value: 2000 degF, source: owner-top, question: top-temp}
+printed:
+  chamber_diameter: {value: 60 in, source: p153-text}
+  chamber_height: {value: 48 in, source: fig-6-3}
+  mouth_width: {value: 22 in, source: fig-6-3}
+  mouth_height: {value: 27 in, source: fig-6-3}

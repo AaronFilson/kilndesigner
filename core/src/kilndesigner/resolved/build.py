@@ -46,6 +46,10 @@ from kilndesigner.resolved import (
     crossdraft_drawing,
     crossdraft_heat,
     crossdraft_report,
+    downdraft_fuel,
+    downdraft_fuel_drawing,
+    downdraft_fuel_heat,
+    downdraft_fuel_report,
     drawing,
     elements,
     fast_fire,
@@ -58,15 +62,31 @@ from kilndesigner.resolved import (
     groundhog_heat,
     groundhog_report,
     heat,
+    multi_directional,
+    multi_directional_drawing,
+    multi_directional_heat,
+    multi_directional_report,
     phoenix,
     phoenix_drawing,
     phoenix_heat,
     phoenix_report,
+    round_downdraft,
+    round_downdraft_drawing,
+    round_downdraft_heat,
+    round_downdraft_report,
     round_electric,
     round_fuel,
     round_fuel_drawing,
     round_fuel_heat,
     round_fuel_report,
+    round_open,
+    round_open_drawing,
+    round_open_heat,
+    round_open_report,
+    tube_kiln,
+    tube_kiln_drawing,
+    tube_kiln_heat,
+    tube_kiln_report,
     updraft_box,
     updraft_box_drawing,
     updraft_car,
@@ -74,6 +94,10 @@ from kilndesigner.resolved import (
     updraft_heat,
     updraft_path,
     updraft_report,
+    vault_updraft,
+    vault_updraft_drawing,
+    vault_updraft_heat,
+    vault_updraft_report,
 )
 from kilndesigner.resolved import report as round_report
 from kilndesigner.resolved.bizen import BizenKiln
@@ -90,21 +114,33 @@ from kilndesigner.resolved.climbing import ClimbingKiln
 from kilndesigner.resolved.climbing_report import ClimbingReport
 from kilndesigner.resolved.crossdraft import CrossdraftKiln
 from kilndesigner.resolved.crossdraft_report import CrossdraftReport
+from kilndesigner.resolved.downdraft_fuel import DowndraftFuelKiln
+from kilndesigner.resolved.downdraft_fuel_report import DowndraftFuelReport
 from kilndesigner.resolved.fast_fire import FastFireKiln
 from kilndesigner.resolved.fast_fire_report import FastFireReport
 from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.groundhog import GroundhogKiln
 from kilndesigner.resolved.groundhog_report import HogReport
 from kilndesigner.resolved.model import Resolved, RoundElectricKiln, read
+from kilndesigner.resolved.multi_directional import MultiDirectionalKiln
+from kilndesigner.resolved.multi_directional_report import MultiDirectionalReport
 from kilndesigner.resolved.phoenix import PhoenixKiln
 from kilndesigner.resolved.phoenix_report import PhoenixReport
 from kilndesigner.resolved.report import Report
+from kilndesigner.resolved.round_downdraft import RoundDowndraftKiln
+from kilndesigner.resolved.round_downdraft_report import RoundDowndraftReport
 from kilndesigner.resolved.round_fuel import RoundFuelKiln
 from kilndesigner.resolved.round_fuel_report import RoundFuelReport
+from kilndesigner.resolved.round_open import RoundOpenKiln
+from kilndesigner.resolved.round_open_report import RoundOpenReport
 from kilndesigner.resolved.solid import Solid
+from kilndesigner.resolved.tube_kiln import TubeKiln
+from kilndesigner.resolved.tube_kiln_report import TubeKilnReport
 from kilndesigner.resolved.updraft_box import UpdraftBoxKiln
 from kilndesigner.resolved.updraft_car import UpdraftCarKiln
 from kilndesigner.resolved.updraft_report import UpdraftReport
+from kilndesigner.resolved.vault_updraft import VaultUpdraftKiln
+from kilndesigner.resolved.vault_updraft_report import VaultUpdraftReport
 
 type AnyReport = (
     Report
@@ -120,6 +156,12 @@ type AnyReport = (
     | PhoenixReport
     | ChamberKilnReport
     | RoundFuelReport
+    | RoundOpenReport
+    | RoundDowndraftReport
+    | TubeKilnReport
+    | DowndraftFuelReport
+    | VaultUpdraftReport
+    | MultiDirectionalReport
 )
 
 
@@ -300,6 +342,72 @@ KINDS: dict[str, Kind] = {
         round_fuel_heat.steady_loss,
         round_fuel_heat.fire,
         draft=lambda kiln, chamber: round_fuel_heat.gas_path(kiln, chamber).left_over,
+    ),
+    "round-open": Kind(
+        RoundOpenKiln,
+        round_open.RoundOpenGeometry.of,
+        round_open.build,
+        round_open_report.report,
+        round_open_drawing.draw,
+        round_open_report.heat_chart,
+        round_open_heat.steady_loss,
+        round_open_heat.fire,
+        draft=lambda kiln, chamber: round_open_heat.wood_path(kiln, chamber).left_over,
+    ),
+    "round-downdraft": Kind(
+        RoundDowndraftKiln,
+        round_downdraft.RoundDowndraftGeometry.of,
+        round_downdraft.build,
+        round_downdraft_report.report,
+        round_downdraft_drawing.draw,
+        round_downdraft_report.heat_chart,
+        round_downdraft_heat.steady_loss,
+        round_downdraft_heat.fire,
+        draft=lambda kiln, chamber: round_downdraft_heat.coal_path(kiln, chamber).left_over,
+    ),
+    "tube-kiln": Kind(
+        TubeKiln,
+        tube_kiln.TubeKilnGeometry.of,
+        tube_kiln.build,
+        tube_kiln_report.report,
+        tube_kiln_drawing.draw,
+        tube_kiln_report.heat_chart,
+        tube_kiln_heat.steady_loss,
+        tube_kiln_heat.fire,
+        draft=lambda kiln, chamber: tube_kiln_heat.wood_path(kiln, chamber).left_over,
+    ),
+    "downdraft-fuel": Kind(
+        DowndraftFuelKiln,
+        downdraft_fuel.DowndraftFuelGeometry.of,
+        downdraft_fuel.build,
+        downdraft_fuel_report.report,
+        downdraft_fuel_drawing.draw,
+        downdraft_fuel_report.heat_chart,
+        downdraft_fuel_heat.steady_loss,
+        downdraft_fuel_heat.fire,
+        draft=downdraft_fuel_heat.draft_surplus,
+    ),
+    "vault-updraft": Kind(
+        VaultUpdraftKiln,
+        vault_updraft.VaultUpdraftGeometry.of,
+        vault_updraft.build,
+        vault_updraft_report.report,
+        vault_updraft_drawing.draw,
+        vault_updraft_report.heat_chart,
+        vault_updraft_heat.steady_loss,
+        vault_updraft_heat.fire,
+        draft=lambda kiln, chamber: vault_updraft_heat.wood_path(kiln, chamber).left_over,
+    ),
+    "multi-directional": Kind(
+        MultiDirectionalKiln,
+        multi_directional.MultiDirectionalGeometry.of,
+        multi_directional.build,
+        multi_directional_report.report,
+        multi_directional_drawing.draw,
+        multi_directional_report.heat_chart,
+        multi_directional_heat.steady_loss,
+        multi_directional_heat.fire,
+        draft=lambda kiln, chamber: multi_directional_heat.wood_path(kiln, chamber).left_over,
     ),
 }
 

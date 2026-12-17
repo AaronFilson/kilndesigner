@@ -1,0 +1,113 @@
+# Tobe climbing kiln, Shikoku (Olsen, The Kiln Book, 4th ed., pp. 90, 92, text-only):
+# 7 monumental high-duty firebrick chambers totaling ~15,000 cu ft (largest chambers
+# 25 ft wide x 10 ft deep x 10 ft tall), thick pre-industrial walls, and Principle 6 chimney.
+schema: 3
+kind: chamber-kiln
+name: Tobe climbing kiln, Shikoku
+sources:
+  p90-tobe: "Olsen p. 90: Tobe Village kiln had 15,000 cu ft capacity in 7 chambers, largest 25 ft x 10 ft x 10 ft, 40 tons wood"
+  p92-shape: "Olsen p. 92: Tobe chamber width along draft nearly equals height, less radical single-radius arch"
+  owner-brick: "Owner answers (11-17-26): high-duty brick, pre-industrial thick masonry walls (> 9 in)"
+  owner-rule6: "Owner answer (11-17-26): Principle 6 chimney width = 1/4 of chamber width (75 in)"
+  cibse: "CIBSE Guide Table C3.7, brick normal emissivity 0.93"
+  pine-wood: "Olsen p. 90 & wood-fuel.md: split pine fuel (15% moisture, 19.2 MJ/kg dry net)"
+figures: {}
+questions:
+  wall-thickness:
+    ask: "Olsen p. 90 prints no wall thickness for Tobe; owner notes pre-industrial heavy masonry > 9 in."
+    taken: "18 in high-duty firebrick walls & 13.5 in arch vaults supporting 25 ft span"
+    impact: "structural thrust and thermal retention of 15,000 cu ft kiln"
+brick:
+  length: {value: 36 in, choice: "monumental 3 ft pre-industrial block module keeping 15,000 cu ft B-Rep crisp"}
+  width: {value: 18 in, choice: "18 in block bed"}
+  thickness: {value: 12 in, choice: "12 in block course height"}
+chambers:
+  count: {value: 7, source: p90-tobe}
+  width: {value: 300 in, source: p90-tobe}
+  depth: {value: 120 in, source: p90-tobe}
+  height: {value: 72 in, choice: "72 in springing + 48 in arch rise = 120 in (10 ft) printed crown"}
+  wall: {value: 18 in, source: owner-brick, question: wall-thickness}
+  floor_thickness: {value: 9 in, choice: "heavy 9 in brick hearth"}
+  step_rise: {value: 24 in, choice: "24 in step up Shikoku hillside per 10 ft chamber"}
+  material: {value: firebrick-high-duty-jet-dp, source: owner-brick}
+  floor_material: {value: firebrick-high-duty-jet-dp, source: owner-brick}
+arch:
+  shape: {value: circular, source: p92-shape}
+  rise: {value: 48 in, choice: "48 in single-radius rise meeting 120 in (10 ft) height"}
+  thickness: {value: 13.5 in, choice: "heavy 13.5 in ring vault over 10 ft span", question: wall-thickness}
+  material: {value: firebrick-high-duty-jet-dp, source: owner-brick}
+firebox:
+  mode: {value: dogi-dome, choice: "large vaulted front wood dogi at kiln foot"}
+  width: {value: 180 in, choice: "15 ft wide front main dogi"}
+  depth: {value: 60 in, choice: "5 ft deep dogi combustion zone"}
+  above_grate: {value: 36 in, choice: "3 ft firebox vault springing"}
+  below_grate: {value: 24 in, choice: "2 ft ash pit"}
+  wall: {value: 13.5 in, choice: "13.5 in high-duty firebox masonry"}
+  dome_rise: {value: 36 in, choice: "arched dogi vault"}
+  material: {value: firebrick-high-duty-jet-dp, source: owner-brick}
+  air_count: {value: 3, choice: "three bottom ash draft mouths"}
+  air_width: {value: 18 in, choice: "18 in ash ports"}
+  air_height: {value: 18 in, choice: "18 in ash ports"}
+  inlet_count: {value: 8, choice: "eight main inlet flues across 15 ft"}
+  inlet_width: {value: 10 in, choice: "10 in inlet flues"}
+  inlet_height: {value: 14 in, choice: "14 in inlet flues"}
+  stoke_count: {value: 2, choice: "twin front stoke mouths"}
+  stoke_width: {value: 20 in, choice: "20 in stoke openings"}
+  stoke_height: {value: 16 in, choice: "16 in stoke openings"}
+  stoke_z: {value: 6 in, choice: "6 in sill above floor"}
+  grate_bar_width: {value: 3 in, choice: "heavy fireclay bars"}
+  grate_bar_thickness: {value: 3 in, choice: "3 in bar depth"}
+  grate_pitch: {value: 8 in, choice: "8 in bar pitch"}
+  grate_material: {value: firebrick-high-duty-jet-dp, source: owner-brick}
+door:
+  side: {value: both, choice: "loading doors at both chamber ends for 25 ft wide setting"}
+  shape: {value: arched, choice: "arched gable loading doors"}
+  width: {value: 36 in, choice: "3 ft wide porcelain loading door"}
+  height: {value: 66 in, choice: "walk-in 5.5 ft door under 72 in springing"}
+  spy_shape: {value: circular, choice: "spy hole"}
+  spy_width: {value: 4 in, choice: "4 in spy port"}
+  spy_height: {value: 4 in, choice: "circular spy port"}
+  material: {value: firebrick-high-duty-jet-dp, source: owner-brick}
+partitions:
+  flue_count: {value: 10, choice: "ten floor-level transfer flues across 25 ft width"}
+  flue_width: {value: 12 in, choice: "12 in transfer flues"}
+  flue_height: {value: 14 in, choice: "14 in tall transfer flues"}
+exit:
+  count: {value: 4, choice: "four exit flues into 75 in Principle 6 chimney"}
+  width: {value: 12 in, choice: "12 in exit flues"}
+  height: {value: 16 in, choice: "16 in tall exit flues"}
+chimney:
+  width: {value: 75 in, source: owner-rule6}
+  depth: {value: 36 in, choice: "3 ft front-to-back monumental chimney bore"}
+  height: {value: 360 in, choice: "30 ft tall stack driving 15,000 cu ft Tobe kiln"}
+  wall: {value: 13.5 in, choice: "13.5 in stack walls"}
+  material: {value: firebrick-high-duty-jet-dp, source: owner-brick}
+  damper_thickness: {value: 2 in, choice: "heavy damper blocks"}
+  damper_material: {value: firebrick-high-duty-jet-dp, source: owner-brick}
+setting:
+  shelf_width: {value: 260 in, choice: "25 ft setting across chamber"}
+  shelf_depth: {value: 84 in, choice: "clear front stoke alley & rear flues"}
+  shelf_thickness: {value: 1.5 in, choice: "1.5 in porcelain saggar setters"}
+  tiers: {value: 4, choice: "four vertical saggar tiers"}
+  post_size: {value: 3 in, choice: "3 in posts"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+fire:
+  mode: {value: wood, source: pine-wood}
+  moisture: {value: 0.15, source: pine-wood}
+  heating_value: {value: 19.2 MJ/kg, source: pine-wood}
+  air_ratio: {value: 1.25, choice: "wood climbing excess air"}
+  reducing_ratio: {value: 0.92, choice: "reduction stage"}
+  reduce_from: {value: 1800 degF, choice: "reduction onset"}
+  climb: {value: 60 degC/h, choice: "monumental Tobe firing climb"}
+load:
+  ware: {value: 25000 lb, choice: "porcelain ware load across 15,000 cu ft"}
+  shelves: {value: 9000 lb, choice: "saggars and furniture"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Shikoku ambient"}
+rating:
+  cone: {value: "9", choice: "Tobe porcelain stoneware target"}
+  temperature: {value: 2300 degF, choice: "Orton cone 9"}
+printed:
+  chimney_width: {value: 75 in, source: owner-rule6}

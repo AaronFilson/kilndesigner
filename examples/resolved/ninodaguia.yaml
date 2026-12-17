@@ -1,0 +1,86 @@
+# Niñodaguia primitive kiln, NW Spain (Olsen, The Kiln Book, 4th ed., pp. 156-157,
+# Figs. 6-14 to 6-18): 7 ft ID common-brick circular chamber 3.5 ft tall over a 3 ft round
+# firebox with 18 x 27 in arched mouth, soldier-brick domed floor pierced by 1.5 in holes.
+schema: 3
+kind: round-open
+name: Niñodaguia primitive kiln
+sources:
+  p156-brick: "Olsen pp. 156-157: 7 ft ID common building brick chamber, 15.5 in wall, soldier domed floor with 1.5 in holes"
+  fig-6-14: "Olsen p. 157, Fig. 6-14: 7 ft chamber 3.5 ft tall, 3 ft tall firebox ~71 in wide, 18 in wall step, 18 x 27 in arched mouth"
+  owner-top: "Owner answer (11-18-26): earthenware/low-fire Cone 01-2 estimate when book omits cone"
+  cibse: "CIBSE Guide Table C3.7, brick emissivity 0.93"
+  pine-bark: "Olsen p. 157 & wood-fuel.md: pine bark fuel (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-6-14-section:
+    title: "Domed floor & firebox perspective (Fig. 6-14)"
+    page: "Olsen p. 157, Fig. 6-14"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 144
+    crop: [0.01, 0.42, 0.45, 0.72]
+    kind: ortho-section
+    camera_side: oblique-front-left
+questions:
+  top-temp:
+    ask: "Olsen pp. 156-157 gives no firing cone/temperature for Niñodaguia; what target?"
+    taken: "Cone 01 (2000 degF), inside owner Cone 01-2 band"
+    impact: "peak shell heat loss"
+brick:
+  length: {value: 9 in, source: p156-brick}
+  width: {value: 4.5 in, source: p156-brick}
+  thickness: {value: 3 in, choice: "Spanish building brick course height"}
+chamber:
+  diameter: {value: 84 in, source: fig-6-14}
+  height: {value: 42 in, source: fig-6-14}
+  wall: {value: 15.5 in, source: fig-6-14}
+  floor_mode: {value: dome-holes, source: p156-brick}
+  material: {value: building-brick-common, source: p156-brick}
+floor:
+  thickness: {value: 9 in, source: p156-brick}
+  rise: {value: 9 in, source: fig-6-14, band: [8 in, 11 in]}
+  inlet_count: {value: 20, choice: "twenty 1.5 in circular flue holes through domed soldier floor"}
+  inlet_width: {value: 1.5 in, source: p156-brick}
+  inlet_length: {value: 1.5 in, source: p156-brick}
+  inlet_radius: {value: 24 in, choice: "distributed radial hole array"}
+  material: {value: building-brick-common, source: p156-brick}
+firebox:
+  height: {value: 36 in, source: fig-6-14}
+  diameter: {value: 72 in, source: fig-6-14, band: [65 in, 84 in]}
+  wall: {value: 18 in, source: fig-6-14}
+  mouth_shape: {value: round-head, source: fig-6-14}
+  mouth_width: {value: 18 in, source: fig-6-14}
+  mouth_height: {value: 27 in, source: fig-6-14}
+  mouth_rise: {value: 8 in, source: fig-6-14}
+  material: {value: building-brick-common, source: p156-brick}
+cap:
+  cover_thickness: {value: 3 in, choice: "3 in firing-state pot-shard roof layer"}
+  exhaust_diameter: {value: 14 in, choice: "14 in equivalent exhaust aperture across shard top"}
+  cover_material: {value: clay-straw-earth-overcoat, choice: "ceramic shards thermal stand-in"}
+setting:
+  shelf_diameter: {value: 68 in, choice: "raised round setter tile columns"}
+  shelf_thickness: {value: 1 in, choice: "clay setter discs"}
+  tiers: {value: 3, choice: "three nested pot tiers"}
+  post_size: {value: 2 in, choice: "clay stilts"}
+fire:
+  moisture: {value: 0.15, source: pine-bark}
+  heating_value: {value: 19.0 MJ/kg, source: pine-bark}
+  air_ratio: {value: 1.25, choice: "open-mouth updraft excess air"}
+  reducing_ratio: {value: 0.95, choice: "end-of-fire stoking"}
+  reduce_from: {value: 1750 degF, choice: "late firing threshold"}
+  climb: {value: 100 degC/h, choice: "earthenware climb"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 1100 lb, choice: "2000-3000 small terracotta pots"}
+  shelves: {value: 220 lb, choice: "setter discs and stilts"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "Galicia ambient"}
+rating:
+  cone: {value: "01", source: owner-top, question: top-temp}
+  temperature: {value: 2000 degF, source: owner-top, question: top-temp}
+printed:
+  chamber_diameter: {value: 84 in, source: fig-6-14}
+  chamber_height: {value: 42 in, source: fig-6-14}
+  firebox_height: {value: 36 in, source: fig-6-14}
+  mouth_width: {value: 18 in, source: fig-6-14}
+  mouth_height: {value: 27 in, source: fig-6-14}

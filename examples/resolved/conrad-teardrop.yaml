@@ -1,0 +1,121 @@
+# Conrad's teardrop kiln (Olsen, The Kiln Book, 4th ed., pp. 124-125, Figs. 4-140 to 4-147):
+# Side-loaded castable teardrop chamber tapering from 39 in front -> ~62 in bulge -> 12 in exit neck,
+# 15x24 in grate over -12 in walk-in ash pit, 33x37 in right side door, stone buttress banks, 9x9 in rear stack.
+schema: 3
+kind: tube-kiln
+name: Conrad's teardrop kiln
+sources:
+  fig-4-140: "Olsen p. 124, Fig. 4-140: 39 in front, 9 ft 9 in + 19 in length, 35.5 in front -> 45 in crown -> 35 in back, 15x24 in grate, 33x37 in door, 9x9 in stack"
+  fig-4-145: "Olsen p. 125, Figs. 4-144..4-146: stone buttressed double side walls and castable dome"
+  cibse: "CIBSE Guide Table C3.7, masonry emissivity 0.93"
+  hardwood: "Olsen & wood-fuel.md: split wood (15% moisture, 19.0 MJ/kg dry net)"
+figures:
+  fig-4-140-plan:
+    title: "Teardrop plan & side elevation (Fig. 4-140)"
+    page: "Olsen p. 124, Fig. 4-140"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 111
+    crop: [0.35, 0.25, 0.99, 0.67]
+    kind: ortho-plan
+    camera_side: right
+  fig-4-147-front:
+    title: "Stone-buttressed firebox front (Fig. 4-147)"
+    page: "Olsen p. 125, Fig. 4-147"
+    pdf: "docs/research/kiln-reference.pdf"
+    pdf_page: 112
+    crop: [0.42, 0.64, 0.99, 0.98]
+    kind: photo-finished
+    camera_side: front
+questions:
+  door-side:
+    ask: "Which side carries the 33 x 37 in loading door shown in Fig. 4-140?"
+    taken: "right side wall looking from firebox toward chimney"
+    impact: "side door cut position and bricked door location"
+brick:
+  length: {value: 9 in, choice: "standard 9 in firebrick"}
+  width: {value: 4.5 in, choice: "4.5 in brick width"}
+  thickness: {value: 2.5 in, choice: "brick course"}
+chamber:
+  length: {value: 144 in, source: fig-4-140}
+  width_front: {value: 39 in, source: fig-4-140}
+  width_mid: {value: 62 in, source: fig-4-140}
+  mid_frac: {value: 0.40, source: fig-4-140}
+  taper_start_frac: {value: 0.65, source: fig-4-140}
+  width_back: {value: 18 in, source: fig-4-140}
+  wall_height: {value: 18 in, source: fig-4-140}
+  crown_front: {value: 35.5 in, source: fig-4-140}
+  crown_mid: {value: 45 in, source: fig-4-140, band: [43 in, 47 in]}
+  crown_back: {value: 35 in, source: fig-4-140}
+  wall: {value: 9 in, source: fig-4-145}
+  floor_thickness: {value: 6 in, choice: "brick floor platform"}
+  slope: {value: 0.0, source: fig-4-140}
+  vault_shape: {value: circular, source: fig-4-140}
+  bays: {value: 10, choice: "10 teardrop profile bays"}
+  bank_material: {value: granite, source: fig-4-145}
+  material: {value: kaolite-2800, source: fig-4-145}
+  floor_material: {value: firebrick-high-duty-jet-dp, choice: "brick chamber floor"}
+firebox:
+  mode: {value: pit-inside, source: fig-4-140}
+  length: {value: 24 in, source: fig-4-140, band: [23 in, 24.5 in]}
+  width: {value: 15 in, source: fig-4-140}
+  wall: {value: 6 in, choice: "ash-pit curb"}
+  below_grate: {value: 12 in, source: fig-4-140}
+  above_grate: {value: 23 in, source: fig-4-140}
+  grate_bar_width: {value: 2 in, choice: "firebrick grate bars"}
+  grate_bar_thickness: {value: 2.5 in, choice: "bar depth"}
+  grate_pitch: {value: 5 in, choice: "bar spacing"}
+  air_count: {value: 1, source: fig-4-140}
+  air_width: {value: 16 in, source: fig-4-140, band: [14 in, 20 in]}
+  air_height: {value: 12 in, source: fig-4-140, band: [11 in, 15 in]}
+  stoke_count: {value: 1, source: fig-4-140}
+  stoke_width: {value: 11 in, source: fig-4-140, band: [9.75 in, 13 in]}
+  stoke_height: {value: 9 in, source: fig-4-140}
+  stoke_z: {value: 14 in, source: fig-4-140}
+  material: {value: firebrick-high-duty-jet-dp, choice: "hard brick firebox"}
+  grate_material: {value: hard-firebrick-kx99, choice: "grate bars"}
+openings:
+  side_door_count: {value: 1, source: fig-4-140, question: door-side}
+  side_door_width: {value: 33 in, source: fig-4-140}
+  side_door_height: {value: 37 in, source: fig-4-140}
+  side_door_side: {value: right, source: fig-4-140, question: door-side}
+  door_material: {value: ifb-k26, choice: "bricked side door"}
+  plug_material: {value: firebrick-medium-duty-smithfield, choice: "stoke/spy plugs"}
+chimney:
+  mode: {value: rear-stack, source: fig-4-140}
+  width: {value: 9 in, source: fig-4-140}
+  depth: {value: 9 in, source: fig-4-140}
+  height: {value: 120 in, source: fig-4-140}
+  wall: {value: 4.5 in, choice: "single-brick chimney walls"}
+  damper_thickness: {value: 1.5 in, source: fig-4-140}
+  throat_length: {value: 19 in, source: fig-4-140}
+  throat_width: {value: 12 in, source: fig-4-140}
+  throat_height: {value: 12 in, source: fig-4-140}
+  material: {value: firebrick-medium-duty-smithfield, choice: "stepped 9x9 in brick chimney"}
+  damper_material: {value: firebrick-high-duty-jet-dp, choice: "slot shelf damper"}
+setting:
+  shelf_width: {value: 34 in, choice: "kiln shelves"}
+  shelf_depth: {value: 36 in, choice: "stacking behind firebox"}
+  shelf_thickness: {value: 1 in, choice: "ware shelves"}
+  tiers: {value: 2, choice: "stacked ware tiers"}
+  post_size: {value: 2 in, choice: "posts"}
+fire:
+  moisture: {value: 0.15, source: hardwood}
+  heating_value: {value: 19.0 MJ/kg, source: hardwood}
+  air_ratio: {value: 1.25, choice: "wood firebox excess air"}
+  reducing_ratio: {value: 0.92, choice: "anagama reduction"}
+  reduce_from: {value: 1850 degF, choice: "ash melt start"}
+  climb: {value: 80 degC/h, choice: "small teardrop ramp"}
+shell:
+  brick_emissivity: {value: 0.93, source: cibse}
+load:
+  ware: {value: 500 lb, choice: "wood-fired stoneware"}
+  shelves: {value: 160 lb, choice: "shelves and posts"}
+  material: {value: firebrick-medium-duty-smithfield, choice: "fired clay cp"}
+site:
+  ambient: {value: 70 degF, choice: "outdoor shed ambient"}
+rating:
+  cone: {value: "10", choice: "high-fire wood stoneware"}
+  temperature: {value: 2345 degF, choice: "Cone 10 target"}
+printed:
+  chamber_length: {value: 144 in, source: fig-4-140}
+  crown_height: {value: 45 in, source: fig-4-140}
