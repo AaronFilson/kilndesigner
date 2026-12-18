@@ -2003,6 +2003,18 @@ export interface components {
             ambient_temp_c?: number | null;
             /** Elevation M */
             elevation_m?: number | null;
+            /** Door Width M */
+            door_width_m?: number | null;
+            /** Door Height M */
+            door_height_m?: number | null;
+            /** Bag Wall Height M */
+            bag_wall_height_m?: number | null;
+            /** Bag Wall Thickness M */
+            bag_wall_thickness_m?: number | null;
+            /** Firebox Width M */
+            firebox_width_m?: number | null;
+            /** Firebox Length M */
+            firebox_length_m?: number | null;
         };
         /**
          * V2BuilderRenderResponse

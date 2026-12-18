@@ -34,6 +34,7 @@ from kilndesigner.v2.heat.loss_bands import handbook_entrance_band, morris_choic
 from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
 from kilndesigner.v2.heat.zone import ZoneModel
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
+from kilndesigner.v2.reference_cohort import evaluate_reference_cohort
 from kilndesigner.v2.resolve import ResolvedChoice, resolve_spec
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField, RoofSpec
 from kilndesigner.v2.statics.from_spec import statics_from_spec
@@ -162,6 +163,7 @@ class V2Report:
     benchmarks: tuple[dict[str, Any], ...] = ()
     spatial_cones: dict[str, Any] | None = None
     sensitivity: tuple[dict[str, Any], ...] = ()
+    reference_cohort: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the full v2 report (including nested subreports and Steps) to a dict."""
@@ -179,6 +181,9 @@ class V2Report:
             "benchmarks": [dict(b) for b in self.benchmarks],
             "spatial_cones": None if self.spatial_cones is None else dict(self.spatial_cones),
             "sensitivity": [dict(s) for s in self.sensitivity],
+            "reference_cohort": (
+                None if self.reference_cohort is None else dict(self.reference_cohort)
+            ),
         }
 
 
@@ -1011,6 +1016,16 @@ def design_spec_with_firing(
         if res is not None
         else ()
     )
+    cohort_dict: dict[str, Any] | None = None
+    if heat_report is not None:
+        try:
+            cohort_dict = evaluate_reference_cohort(
+                active_heat_spec,
+                prelim,
+                firing_record,
+            ).to_dict()
+        except NotModelledError, ValueError:  # pragma: no cover - defensive guard
+            cohort_dict = None
 
     report = replace(
         prelim,
@@ -1018,6 +1033,7 @@ def design_spec_with_firing(
         benchmarks=bench_tuple,
         spatial_cones=spatial_cones_dict,
         sensitivity=sens_tuple,
+        reference_cohort=cohort_dict,
     )
     return report, firing_record
 

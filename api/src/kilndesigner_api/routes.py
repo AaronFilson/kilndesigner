@@ -1153,6 +1153,12 @@ async def builder_render_v2(body: schemas.V2BuilderDraft) -> schemas.V2BuilderRe
         shell_finish=body.shell_finish,
         ambient_temp_c=body.ambient_temp_c,
         elevation_m=body.elevation_m,
+        door_width_m=body.door_width_m,
+        door_height_m=body.door_height_m,
+        bag_wall_height_m=body.bag_wall_height_m,
+        bag_wall_thickness_m=body.bag_wall_thickness_m,
+        firebox_width_m=body.firebox_width_m,
+        firebox_length_m=body.firebox_length_m,
     )
     source = await anyio.to_thread.run_sync(yaml_from_draft, draft)
     return schemas.V2BuilderRenderResponse(source=source)

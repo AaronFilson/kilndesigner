@@ -131,7 +131,6 @@ def evaluate_benchmarks(
 
     # 2. Chamber volume comparison (if printed in reference facts)
     pred_vol = heat_nums.get("volume")
-    n_ch = max(len(spec.chambers), 1)
     for fact in facts_for(spec.id, "chamber", statuses=("printed", "derived")):
         what = str(fact.get("what", "")).lower()
         if what in (
@@ -147,14 +146,22 @@ def evaluate_benchmarks(
                 lo, hi = span
                 note_vol = ""
                 pred_cmp = pred_vol
+                meta_txt = " ".join(
+                    str(fact.get(k, "")) for k in ("note", "reason", "condition", "quote")
+                ).lower()
+                n_ware = max(sum(1 for c in spec.chambers if c.holds != "fire"), 1)
                 if what == "stacking_volume":
                     pred_cmp = 0.60 * pred_vol if pred_vol is not None else None
                     note_vol = "Printed stacking volume compared against 60% setting envelope"
-                elif n_ch > 1 and (
-                    what == "average_chamber_volume" or "each" in str(fact.get("note", "")).lower()
+                elif n_ware > 1 and (
+                    what == "average_chamber_volume"
+                    or any(
+                        tok in meta_txt
+                        for tok in ("each chamber", "per chamber", "a chamber", "each")
+                    )
                 ):
-                    lo *= n_ch
-                    hi *= n_ch
+                    lo *= n_ware
+                    hi *= n_ware
                 pred_round = round(pred_cmp, 3) if pred_cmp is not None else None
                 lo_r, hi_r = round(lo, 3), round(hi, 3)
                 benchmarks.append(
@@ -300,7 +307,12 @@ def evaluate_benchmarks(
                     predicted=round(pred_hours, 2) if pred_hours is not None else None,
                     status=_classify_band(pred_hours, lo, hi, near_rel=0.30),
                     citation=_fact_citation(fact, book),
-                    note="Solid-fuel firing depends on stoking cadence" if is_solid else "",
+                    note=(
+                        "Natural-draft MaxFire is a wide-open lower bound; "
+                        "real solid-fuel firing follows stoking cadence"
+                        if is_solid
+                        else ""
+                    ),
                     delta_pct=_signed_delta_pct(pred_hours, lo, hi),
                 )
             )
@@ -309,6 +321,7 @@ def evaluate_benchmarks(
     # 6. Total fuel mass comparison (when printed in heat)
     pred_fuel_kg = float(firing.fuel_kg) if firing is not None else None
     is_gas = bool(spec.burners)
+    fuel_candidates: list[tuple[bool, tuple[float, float], dict[str, Any], str]] = []
     for fact in facts_for(spec.id, "heat", "fuel_per_firing", ("printed", "derived")):
         span = fact_span(fact, "kg")
         note_fuel = ""
@@ -336,21 +349,31 @@ def evaluate_benchmarks(
                     span = (raw_span[0] * factor, raw_span[1] * factor)
                     note_fuel = f"Converted from US gallons ({factor:.2f} kg/gal)"
         if span is not None:
-            lo, hi = span
-            benchmarks.append(
-                PrintedBenchmark(
-                    metric="fuel_kg",
-                    label="Fuel Per Firing",
-                    printed_lo=round(lo, 1),
-                    printed_hi=round(hi, 1),
-                    unit="kg",
-                    predicted=round(pred_fuel_kg, 1) if pred_fuel_kg is not None else None,
-                    status=_classify_band(pred_fuel_kg, lo, hi, near_rel=0.35),
-                    citation=_fact_citation(fact, book),
-                    note=note_fuel,
-                    delta_pct=_signed_delta_pct(pred_fuel_kg, lo, hi),
-                )
+            fuel_meta = " ".join(
+                str(fact.get(k, "")) for k in ("condition", "note", "quote", "reason")
+            ).lower()
+            is_partial = any(tok in fuel_meta for tok in ("per side", "only", "each of chambers"))
+            fuel_candidates.append((is_partial, span, fact, note_fuel))
+    if fuel_candidates:
+        whole = [c for c in fuel_candidates if not c[0]]
+        chosen_pool = whole if whole else fuel_candidates
+        _, chosen_span, chosen_fact, chosen_note = (
+            max(chosen_pool, key=lambda item: item[1][1]) if whole else chosen_pool[0]
+        )
+        lo, hi = chosen_span
+        benchmarks.append(
+            PrintedBenchmark(
+                metric="fuel_kg",
+                label="Fuel Per Firing",
+                printed_lo=round(lo, 1),
+                printed_hi=round(hi, 1),
+                unit="kg",
+                predicted=round(pred_fuel_kg, 1) if pred_fuel_kg is not None else None,
+                status=_classify_band(pred_fuel_kg, lo, hi, near_rel=0.35),
+                citation=_fact_citation(chosen_fact, book),
+                note=chosen_note,
+                delta_pct=_signed_delta_pct(pred_fuel_kg, lo, hi),
             )
-            break
+        )
 
     return tuple(benchmarks)

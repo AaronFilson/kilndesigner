@@ -76,6 +76,14 @@ def test_find_nearest_references_ranks_matching_fuel_and_draft() -> None:
             roof_preference="dome",
             name="Width-Constrained Hybrid Dome",
         ),
+        KilnDesignBrief(
+            ware_volume_l=450.0,
+            target_cone="05",
+            fuel_kind="propane",
+            draft_kind="catenary",
+            atmosphere="reduction",
+            name="Catenary Cone 05 Gas",
+        ),
     ],
 )
 def test_synthesize_kiln_builds_standing_and_firable_kilns(brief: KilnDesignBrief) -> None:

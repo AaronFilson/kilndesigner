@@ -690,6 +690,12 @@ class V2BuilderDraft(BaseModel):
     shell_finish: str | None = None
     ambient_temp_c: float | None = None
     elevation_m: float | None = None
+    door_width_m: float | None = None
+    door_height_m: float | None = None
+    bag_wall_height_m: float | None = None
+    bag_wall_thickness_m: float | None = None
+    firebox_width_m: float | None = None
+    firebox_length_m: float | None = None
 
 
 class V2BuilderRenderResponse(BaseModel):

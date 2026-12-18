@@ -217,3 +217,54 @@ def test_resolved_written_sizes_outlines_benchmarks_and_svg_cache(
     }
     bm3 = evaluate_benchmarks(tamba, fake_report, _FakeFiring())  # type: ignore[arg-type]
     assert {b.metric: b for b in bm3}["fuel_kg"].printed_lo > 1000.0
+
+
+def test_tobe_resolution_and_multichamber_benchmark_scaling() -> None:
+    from kilndesigner.v2.benchmarks import evaluate_benchmarks
+    from kilndesigner.v2.heat.from_spec import geometry_summary_from_spec
+    from kilndesigner.v2.report import V2HeatReport, V2Report, V2StaticsReport
+    from kilndesigner.v2.statics.from_spec import statics_from_spec
+
+    # Tobe multi-chamber length should not collapse single-chamber length by 7,
+    # and climbing-row arch rise + height decomposition should stand cold and hot.
+    tobe_res = resolve_spec(REFERENCE_SPECS["tobe"]).spec
+    tobe_geom = geometry_summary_from_spec(tobe_res)
+    assert 300.0 < tobe_geom.volume < 550.0
+    assert statics_from_spec(tobe_res, allow_flat_roof=True).all_stand is True
+
+    # Per-chamber printed volumes (suzuki-kyoto, kawaii, olsen-three-chamber) scale by ware chambers
+    for kid, pred_v, lo_bound in (
+        ("suzuki-kyoto", 75.34, 80.0),
+        ("kawaii", 16.66, 17.5),
+        ("olsen-three-chamber", 12.48, 10.0),
+    ):
+        rep_v = V2Report(
+            id=kid,
+            name=kid,
+            mode="reference",
+            statics=V2StaticsReport(kind="arch", stands={"cold": True}),
+            heat=V2HeatReport(kind="wood", numbers={"volume": pred_v}),
+        )
+        bm = {b.metric: b for b in evaluate_benchmarks(REFERENCE_SPECS[kid], rep_v)}
+        assert bm["chamber_volume_m3"].printed_lo >= lo_bound, kid
+        assert bm["chamber_volume_m3"].status in ("match", "near"), kid
+
+    # Suzuki whole-kiln fuel_per_firing selects 930 bundles rather than 75-bundle partial note
+    suz_rep = V2Report(
+        id="suzuki-kyoto",
+        name="Suzuki",
+        mode="reference",
+        statics=V2StaticsReport(kind="arch", stands={"cold": True}),
+        heat=V2HeatReport(kind="wood", numbers={"volume": 75.34}),
+    )
+
+    class _SuzFire:
+        times = (0.0, 40.0 * 3600.0)
+        fuel_kg = 9500.0
+
+    suz_bm = {
+        b.metric: b
+        for b in evaluate_benchmarks(REFERENCE_SPECS["suzuki-kyoto"], suz_rep, _SuzFire())  # type: ignore[arg-type]
+    }
+    assert suz_bm["fuel_kg"].printed_lo > 7000.0
+    assert suz_bm["fuel_kg"].status == "match"

@@ -168,6 +168,12 @@ class BuilderDraft:
     shell_finish: str | None = None
     ambient_temp_c: float | None = None
     elevation_m: float | None = None
+    door_width_m: float | None = None
+    door_height_m: float | None = None
+    bag_wall_height_m: float | None = None
+    bag_wall_thickness_m: float | None = None
+    firebox_width_m: float | None = None
+    firebox_length_m: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize this builder draft to a JSON-compatible dictionary."""
@@ -226,6 +232,12 @@ class BuilderDraft:
             "shell_finish": self.shell_finish,
             "ambient_temp_c": self.ambient_temp_c,
             "elevation_m": self.elevation_m,
+            "door_width_m": self.door_width_m,
+            "door_height_m": self.door_height_m,
+            "bag_wall_height_m": self.bag_wall_height_m,
+            "bag_wall_thickness_m": self.bag_wall_thickness_m,
+            "firebox_width_m": self.firebox_width_m,
+            "firebox_length_m": self.firebox_length_m,
         }
 
 
@@ -394,14 +406,6 @@ def draft_from_spec(
     if diameter_m is None and ch_prev is not None:
         diameter_m = ch_prev.diameter_m
 
-    height_m: float | None = None
-    if ch is not None:
-        height_m = _b_pos(spec.chamber_height(ch.name))
-    if height_m is None and ch_prev is not None and ch_prev.z_top is not None:
-        diff = ch_prev.z_top - ch_prev.z_floor
-        if diff > 0.0:
-            height_m = diff
-
     roof_form = _normalize_roof_form(
         (rf.form if rf else None) or (rf_prev.form if rf_prev else None)
     )
@@ -419,10 +423,28 @@ def draft_from_spec(
 
     arch_rise_m = (_b_pos(rf.rise) if rf else None) or (rf_prev.rise_m if rf_prev else None)
     crown_height_m = (_b_pos(rf.z_crown) if rf else None) or (rf_prev.z_crown if rf_prev else None)
-    if height_m is None and rf_prev is not None and rf_prev.z_springing is not None:
-        z_fl = ch_prev.z_floor if ch_prev else 0.0
-        if rf_prev.z_springing > z_fl:
-            height_m = rf_prev.z_springing - z_fl
+
+    z0 = (_b_fin(ch.z_floor) if ch is not None else None) or (
+        ch_prev.z_floor if ch_prev is not None else 0.0
+    )
+    height_m: float | None = None
+    if roof_form in ("vault", "dome"):
+        if ch is not None and (zt := _b_fin(ch.z_top)) is not None:
+            height_m = max(zt - z0, 0.0)
+        elif rf is not None and any(sp.z is not None for sp in rf.springings):
+            sp_zs = [val for sp in rf.springings if (val := _b_fin(sp.z)) is not None]
+            if sp_zs:
+                height_m = max(sum(sp_zs) / len(sp_zs) - z0, 0.0)
+        if height_m is None and rf_prev is not None and rf_prev.z_springing is not None:
+            height_m = max(rf_prev.z_springing - z0, 0.0)
+        if height_m is None and arch_rise_m is not None and crown_height_m is not None:
+            height_m = max(crown_height_m - z0 - arch_rise_m, 0.0)
+    if height_m is None and ch is not None:
+        height_m = _b_fin(spec.chamber_height(ch.name))
+    if height_m is None and ch_prev is not None and ch_prev.z_top is not None:
+        diff = ch_prev.z_top - ch_prev.z_floor
+        if diff >= 0.0:
+            height_m = diff
 
     wall_layers = _pick_wall_layers(ch)
     crown_layers: tuple[BuilderWallLayer, ...] = ()
@@ -503,6 +525,16 @@ def draft_from_spec(
             ambient_temp_c = amb_k - 273.15
         elevation_m = _b_fin(spec.site.elevation)
 
+    door_op = next((op for op in spec.openings if op.role == "door"), None)
+    door_width_m = _b_pos(door_op.width) if door_op is not None else None
+    door_height_m = _b_pos(door_op.height) if door_op is not None else None
+    bw0 = spec.bag_walls[0] if spec.bag_walls else None
+    bag_wall_height_m = _b_pos(bw0.height) if bw0 is not None else None
+    bag_wall_thickness_m = _b_pos(bw0.thickness) if bw0 is not None else None
+    fb0 = spec.fireboxes[0] if spec.fireboxes else None
+    firebox_width_m = _b_pos(fb0.width) if fb0 is not None else None
+    firebox_length_m = _b_pos(fb0.length) if fb0 is not None else None
+
     is_car = (
         "car" in spec.id.lower()
         or "car" in spec.name.lower()
@@ -564,6 +596,12 @@ def draft_from_spec(
         shell_finish=shell_finish,
         ambient_temp_c=ambient_temp_c,
         elevation_m=elevation_m,
+        door_width_m=door_width_m,
+        door_height_m=door_height_m,
+        bag_wall_height_m=bag_wall_height_m,
+        bag_wall_thickness_m=bag_wall_thickness_m,
+        firebox_width_m=firebox_width_m,
+        firebox_length_m=firebox_length_m,
     )
 
 
@@ -671,6 +709,11 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
 
     # Roof part
     spring_h = draft.height_m if draft.height_m is not None and draft.height_m >= 0.0 else 0.9
+    crown_h = (
+        draft.crown_height_m
+        if draft.crown_height_m is not None and draft.crown_height_m > 0.0
+        else spring_h
+    )
     if draft.roof_form == "open":
         if draft.height_m is not None and draft.height_m > 0.0:
             chamber["z_top"] = {"from": "floor", "by": _fmt_m(draft.height_m)}
@@ -680,11 +723,6 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
             "form": "open",
         }
     elif draft.roof_form == "flat":
-        crown_h = (
-            draft.crown_height_m
-            if draft.crown_height_m is not None and draft.crown_height_m > 0.0
-            else spring_h
-        )
         crown_dicts = _layer_dicts(draft.crown_layers, allow_roles=True)
         roof_part: dict[str, Any] = {
             "kind": "roof",
@@ -856,6 +894,117 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
                 }
             },
         }
+
+    # Door opening, bag wall, and wood/solid firebox (when sized)
+    if (
+        not is_round
+        and draft.door_width_m is not None
+        and draft.door_height_m is not None
+        and draft.door_width_m > 0.0
+        and draft.door_height_m > 0.0
+    ):
+        max_dw = (
+            draft.width_m - 1e-4
+            if (draft.width_m is not None and draft.width_m > 0.05)
+            else draft.door_width_m
+        )
+        dw = min(draft.door_width_m, max_dw)
+        front_spring_only = draft.roof_form == "dome" or (
+            draft.roof_form == "vault" and (draft.roof_spans or "across") == "along"
+        )
+        if draft.roof_form == "flat":
+            max_dh = crown_h
+        elif front_spring_only:
+            max_dh = spring_h
+        elif draft.arch_rise_m is not None and draft.arch_rise_m > 0.0:
+            max_dh = spring_h + draft.arch_rise_m
+        elif draft.crown_height_m is not None and draft.crown_height_m > spring_h:
+            max_dh = draft.crown_height_m
+        else:
+            max_dh = spring_h
+        dh = min(draft.door_height_m, max(0.0, max_dh - 1e-4))
+        if dw >= 0.15 and dh >= 0.15:
+            parts["door"] = {
+                "kind": "opening",
+                "role": "door",
+                "in": {"part": "chamber", "face": "front"},
+                "joins": ["outside", "chamber"],
+                "shape": "rectangle",
+                "width": _fmt_m(dw),
+                "height": _fmt_m(dh),
+                "z": "floor",
+                "z_point": "foot",
+            }
+    if (
+        not is_round
+        and draft.bag_wall_height_m is not None
+        and draft.bag_wall_thickness_m is not None
+        and draft.bag_wall_height_m > 0.0
+        and draft.bag_wall_thickness_m > 0.0
+    ):
+        bw_x0 = round(min(0.25, 0.25 * (draft.length_m or 1.0)), 4)
+        bw_x1 = round(bw_x0 + draft.bag_wall_thickness_m, 4)
+        bw_half_y = round(0.42 * (draft.width_m or 0.7), 4)
+        parts["bag-wall"] = {
+            "kind": "bag-wall",
+            "role": "bag-wall",
+            "in": "chamber",
+            "plan": "straight",
+            "runs": "across",
+            "x_from": {"from": "origin", "by": _fmt_m(bw_x0)},
+            "x_to": {"from": "origin", "by": _fmt_m(bw_x1)},
+            "y_from": {"from": "origin", "by": _fmt_m(-bw_half_y)},
+            "y_to": {"from": "origin", "by": _fmt_m(bw_half_y)},
+            "z_foot": "floor",
+            "height": _fmt_m(draft.bag_wall_height_m),
+            "thickness": _fmt_m(round(bw_x1 - bw_x0, 4)),
+        }
+    if (
+        not is_round
+        and draft.heating_kind in ("wood", "solid", "oil")
+        and draft.firebox_width_m is not None
+        and draft.firebox_length_m is not None
+        and draft.firebox_width_m > 0.0
+        and draft.firebox_length_m > 0.0
+    ):
+        fits_inside = (
+            draft.length_m is not None
+            and draft.width_m is not None
+            and draft.firebox_length_m <= draft.length_m - 1e-4
+            and draft.firebox_width_m <= draft.width_m - 1e-4
+        )
+        if fits_inside:
+            parts["firebox"] = {
+                "kind": "firebox",
+                "fires": ["chamber"],
+                "role": "main",
+                "lies": "inside",
+                "within": "chamber",
+                "shares": ["front"],
+                "axis": "along",
+                "stoking": {"faces": ["front"]},
+                "length": _fmt_m(draft.firebox_length_m),
+                "width": _fmt_m(draft.firebox_width_m),
+                "x_from": "origin",
+                "y_centre": "origin",
+                "z_floor": "floor",
+            }
+        else:
+            fb_wall_gap = sum(la.thickness_m for la in draft.wall_layers) or 0.2286
+            fb_x0 = -(draft.firebox_length_m + fb_wall_gap)
+            parts["firebox"] = {
+                "kind": "firebox",
+                "fires": ["chamber"],
+                "role": "main",
+                "lies": "outside",
+                "axis": "along",
+                "stoking": {"faces": ["front"]},
+                "length": _fmt_m(draft.firebox_length_m),
+                "width": _fmt_m(draft.firebox_width_m),
+                "x_from": {"from": "origin", "by": _fmt_m(fb_x0)},
+                "y_centre": "origin",
+                "z_floor": "floor",
+            }
 
     # Restraint & Shell
     if draft.restraint_by in _VALID_RESTRAINTS:

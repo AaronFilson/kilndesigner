@@ -340,6 +340,48 @@ export interface V2ChoiceSensitivity {
   unit: string;
 }
 
+export interface V2ReferenceNeighbor {
+  kiln_id: string;
+  name: string;
+  citation: string;
+  similarity_score: number;
+  shared_traits: string[];
+  fuel_kind: string;
+  draft_kind: string;
+  roof_form: string;
+  volume_m3: number;
+  rated_input_kw: number | null;
+  power_density_kw_m3: number | null;
+  target_cone: string | null;
+  printed_firing_hours: number[] | null;
+}
+
+export interface V2CohortMetricComparison {
+  metric: string;
+  label: string;
+  unit: string;
+  user_value: number;
+  cohort_min: number;
+  cohort_p10: number;
+  cohort_median: number;
+  cohort_p90: number;
+  cohort_max: number;
+  delta_vs_median_pct: number | null;
+  regime: "interpolated" | "near_envelope" | "extrapolated_low" | "extrapolated_high";
+  sample_size: number;
+  guidance: string;
+  reference_ids: string[];
+}
+
+export interface V2ReferenceCohortSummary {
+  cohort_label: string;
+  cohort_size: number;
+  envelope_status: "interpolated" | "near_envelope" | "extrapolated";
+  neighbors: V2ReferenceNeighbor[];
+  metrics: V2CohortMetricComparison[];
+  summary: string;
+}
+
 export interface V2Report {
   id: string;
   name: string;
@@ -354,6 +396,7 @@ export interface V2Report {
   benchmarks?: V2PrintedBenchmark[];
   spatial_cones?: V2SpatialCones | null;
   sensitivity?: V2ChoiceSensitivity[];
+  reference_cohort?: V2ReferenceCohortSummary | null;
   firing_summary?: V2FiringSummary | null;
   firing_series?: V2FiringPoint[] | null;
 }

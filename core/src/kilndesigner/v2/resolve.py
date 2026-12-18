@@ -724,6 +724,7 @@ def _complete_chambers_and_roofs(
 
     # Also inspect stations/floor_stretches
     resolved_chambers: list[ChamberSpec] = []
+    max_arch_span = 0.0
     cur_x = 0.0
     cur_z = 0.0
     x_first: float | None = None
@@ -827,26 +828,30 @@ def _complete_chambers_and_roofs(
             else (whole_vol / max(n_ch, 1) if whole_vol is not None else None)
         )
         if plan not in ("circle", "polygon"):
-            if wid_val is None:
-                wid_val = ref_dims.get("width_m")
+            spans_along = any(
+                rf.spans == "along" and rf.form in ("vault", None)
+                for rf in spec.roofs_over(ch.name)
+            )
+            wid_was_none = wid_val is None
+            len_was_none = len_val is None
+            r_w = ref_dims.get("width_m") or ref_dims.get("largest_width_m")
+            r_l = ref_dims.get("length_m") or ref_dims.get("largest_length_m")
+            if spans_along and wid_was_none and len_was_none and r_w and r_l and r_l > r_w:
+                r_w, r_l = r_l, r_w
+
+            if wid_was_none:
+                wid_val = r_w
                 if wid_val is None and est_v is not None:
                     cap_w = 8.0 if est_v > 10.0 else 3.2
                     wid_val = max(0.45, min(cap_w, (est_v * 2.2) ** (1.0 / 3.0)))
                 if wid_val is None:
                     wid_val = 0.90 if n_ch == 1 else 1.20
-                choices.append(
-                    ResolvedChoice(
-                        path=f"chambers.{ch.name}.width",
-                        value=round(wid_val, 4),
-                        unit="m",
-                        basis="Derived unprinted chamber width from reference facts or proportion",
-                        source=f"reference_kilns.yaml ({spec.id})" if entry else "kiln proportion",
-                    )
-                )
-            if len_val is None:
-                len_val = ref_dims.get("length_m")
-                len_basis = "Derived unprinted chamber length from reference facts or volume"
-                len_source = f"reference_kilns.yaml ({spec.id})" if entry else "kiln proportion"
+
+            assert wid_val is not None
+            len_basis = "Derived unprinted chamber length from reference facts or volume"
+            len_source = f"reference_kilns.yaml ({spec.id})" if entry else "kiln proportion"
+            if len_was_none:
+                len_val = r_l
                 in_fbs = [
                     fb
                     for fb in spec.fireboxes
@@ -873,12 +878,39 @@ def _complete_chambers_and_roofs(
                             "Combined internal firebox length with proportional ware platform"
                         )
                 elif len_val is not None and n_ch > 1:
-                    len_val = max(0.55, len_val / n_ch)
+                    h_est_v = min(3.8, max(0.65, 0.78 * (len_val if spans_along else wid_val)))
+                    per_ch_vol = wid_val * len_val * h_est_v
+                    if spans_along:
+                        if (
+                            whole_vol is not None
+                            and per_ch_vol * n_ch > whole_vol * 1.15
+                            and wid_was_none
+                        ):
+                            wid_val = max(0.55, whole_vol / max(n_ch * len_val * h_est_v, 0.3))
+                    elif (whole_vol is not None and per_ch_vol * n_ch <= whole_vol * 1.8) or (
+                        whole_vol is None and len_val <= max(wid_val * 1.5, 4.0)
+                    ):
+                        pass
+                    else:
+                        len_val = max(0.55, len_val / n_ch)
                 elif len_val is None and est_v is not None:
                     h_est_v = min(3.8, max(0.65, 0.78 * wid_val))
                     len_val = max(0.55, est_v / max(wid_val * h_est_v, 0.3))
                 if len_val is None:
                     len_val = 1.15 * wid_val
+
+            if wid_was_none:
+                choices.append(
+                    ResolvedChoice(
+                        path=f"chambers.{ch.name}.width",
+                        value=round(wid_val, 4),
+                        unit="m",
+                        basis="Derived unprinted chamber width from reference facts or proportion",
+                        source=f"reference_kilns.yaml ({spec.id})" if entry else "kiln proportion",
+                    )
+                )
+            if len_was_none:
+                assert len_val is not None
                 choices.append(
                     ResolvedChoice(
                         path=f"chambers.{ch.name}.length",
@@ -888,6 +920,7 @@ def _complete_chambers_and_roofs(
                         source=len_source,
                     )
                 )
+            assert len_val is not None
             length_b = _pt(len_val)
             width_b = _pt(wid_val)
 
@@ -965,22 +998,43 @@ def _complete_chambers_and_roofs(
         if idx == 0:
             z_first = z0
 
-        # Wall & floor linings
+        # Wall & floor linings (Harbison-Walker wide-span >= 2 m industrial masonry thickness)
+        ch_spans_along = any(
+            rf.spans == "along" and rf.form in ("vault", None) for rf in spec.roofs_over(ch.name)
+        )
+        if plan in ("circle", "polygon"):
+            ch_arch_span = _finite_band(dia_b) or 0.0
+        elif ch_spans_along:
+            ch_arch_span = _finite_band(length_b) or _finite_band(width_b) or 0.0
+        else:
+            ch_arch_span = _finite_band(width_b) or 0.0
+        max_arch_span = max(max_arch_span, ch_arch_span)
+        eff_wall_default = max(default_thick, 18.0 * IN) if ch_arch_span >= 2.0 else default_thick
+        wall_basis = (
+            "Harbison-Walker wide-span (>= 2 m) industrial masonry thickness"
+            if ch_arch_span >= 2.0
+            else "Added standard refractory wall lining when unprinted"
+        )
+        wall_source = (
+            "Harbison-Walker Modern Refractory Practice (wide-span 18 in wall)"
+            if ch_arch_span >= 2.0
+            else "Olsen masonry thickness rule (7 in gas/electric, 9 in solid fuel)"
+        )
         walls = [
             _resolve_lining(
-                w, f"chambers.{ch.name}.walls.{w.name}", default_mat, default_thick, choices
+                w, f"chambers.{ch.name}.walls.{w.name}", default_mat, eff_wall_default, choices
             )
             for w in ch.walls
         ]
         if not walls:
-            walls = [_default_wall_lining(spec, ch.name, default_mat, default_thick)]
+            walls = [_default_wall_lining(spec, ch.name, default_mat, eff_wall_default)]
             choices.append(
                 ResolvedChoice(
                     path=f"chambers.{ch.name}.walls",
-                    value=f"{default_mat} ({default_thick:.4f} m)",
+                    value=f"{default_mat} ({eff_wall_default:.4f} m)",
                     unit="m",
-                    basis="Added standard refractory wall lining when unprinted",
-                    source="Olsen masonry thickness rule (7 in gas/electric, 9 in solid fuel)",
+                    basis=wall_basis,
+                    source=wall_source,
                 )
             )
         else:
@@ -1079,6 +1133,9 @@ def _complete_chambers_and_roofs(
             elif ch_roofs and zc_known is not None:
                 rise_res = max(0.18, min(0.42 * span_for_arch, 0.42 * h_est))
                 wall_h = max(0.20, h_est - rise_res)
+            elif ch_spans_along and n_ch > 1:
+                rise_res = max(0.18, (5.0 / 12.0) * span_for_arch)
+                wall_h = max(0.25, h_est - rise_res) if h_est > rise_res + 0.2 else h_est
             else:
                 wall_h = h_est
             z_top_b = _pt(z0 + wall_h)
@@ -1110,7 +1167,7 @@ def _complete_chambers_and_roofs(
                 walls=tuple(walls),
             )
         )
-        step_wall_t = 9.0 * IN
+        step_wall_t = max(9.0 * IN, 18.0 * IN) if ch_arch_span >= 2.0 else (9.0 * IN)
         if idx + 1 < len(kept_chambers):
             nxt_ch = kept_chambers[idx + 1]
             pair_n = {ch.name, nxt_ch.name}
@@ -1130,13 +1187,28 @@ def _complete_chambers_and_roofs(
         cur_z = z_first + max(0.0, (cur_x - (x_first or 0.0)) * climb_val)
 
     # 2. Ensure shared WallSpec between adjacent chambers in a multi-chamber row
+    wide_div_t = max(9.0 * IN, 18.0 * IN) if max_arch_span >= 2.0 else (9.0 * IN)
+    div_source = (
+        "Harbison-Walker wide-span (>= 2 m) industrial masonry thickness"
+        if max_arch_span >= 2.0
+        else "Olsen multi-chamber bag/partition wall convention"
+    )
     ch_names = [c.name for c in resolved_chambers]
     new_walls: list[WallSpec] = []
     for w in spec.walls:
-        lin = _resolve_lining(w.lining, f"walls.{w.name}.lining", default_mat, 9.0 * IN, choices)
+        lin = _resolve_lining(w.lining, f"walls.{w.name}.lining", default_mat, wide_div_t, choices)
         th_b = _collapse_open_band(w.thickness, f"walls.{w.name}.thickness", "m", choices)
         if th_b is None:
-            th_b = lin.known_thickness or _pt(9.0 * IN)
+            th_b = lin.known_thickness or _pt(wide_div_t)
+            choices.append(
+                ResolvedChoice(
+                    path=f"walls.{w.name}.thickness",
+                    value=round(_finite_band(th_b) or wide_div_t, 4),
+                    unit="m",
+                    basis="Derived unprinted shared wall thickness from span-based masonry rule",
+                    source=div_source,
+                )
+            )
         new_walls.append(replace(w, thickness=th_b, lining=lin))
 
     for i in range(len(resolved_chambers) - 1):
@@ -1145,7 +1217,7 @@ def _complete_chambers_and_roofs(
             continue
         pair = {ca.name, cb.name}
         if not any(pair.issubset(set(w.between)) for w in new_walls):
-            sep_t = 9.0 * IN
+            sep_t = wide_div_t
             sep_lin = LiningSpec(
                 name=f"sep-{ca.name}-{cb.name}",
                 faces=("all",),
@@ -1179,8 +1251,11 @@ def _complete_chambers_and_roofs(
                     path=f"walls.between-{ca.name}-{cb.name}",
                     value=round(sep_t, 4),
                     unit="m",
-                    basis=f"Added 9 in partition wall between {ca.name} and {cb.name}",
-                    source="Olsen multi-chamber bag/partition wall convention",
+                    basis=(
+                        f"Added {round(sep_t / IN):.0f} in partition wall "
+                        f"between {ca.name} and {cb.name}"
+                    ),
+                    source=div_source,
                 )
             )
 
@@ -1260,15 +1335,24 @@ def _complete_chambers_and_roofs(
                 rise_val = zc - z_spring
                 rise_b = _pt(rise_val)
         if form in ("vault", "dome") and (rise_val is None or rise_val <= 0.0):
-            rise_val = max(0.18, 0.25 * eff_span)
+            is_climbing_row = form == "vault" and spans == "along" and len(resolved_chambers) > 1
+            rise_val = max(0.18, ((5.0 / 12.0) if is_climbing_row else 0.25) * eff_span)
             rise_b = _pt(rise_val)
             choices.append(
                 ResolvedChoice(
                     path=f"roofs.{rf.name}.rise",
                     value=round(rise_val, 4),
                     unit="m",
-                    basis="Assigned 25% span Olsen standard sprung arch/dome rise",
-                    source="Olsen sprung arch rise ratio (~2.5-3 in per ft span)",
+                    basis=(
+                        "Assigned steep multi-chamber climbing vault rise (5 in/ft)"
+                        if is_climbing_row
+                        else "Assigned 25% span Olsen standard sprung arch/dome rise"
+                    ),
+                    source=(
+                        "Olsen p.296 multi-chamber climbing vault rise (4-6 in per ft span)"
+                        if is_climbing_row
+                        else "Olsen sprung arch rise ratio (~2.5-3 in per ft span)"
+                    ),
                 )
             )
         if z_crown_b is None and rise_val is not None:
@@ -1387,24 +1471,40 @@ def _complete_chambers_and_roofs(
                     )
                 )
 
+        eff_arch_default = (
+            max(default_thick, 13.5 * IN)
+            if (form == "vault" and eff_span >= 2.0)
+            else default_thick
+        )
+        arch_basis = (
+            "Harbison-Walker wide-span (>= 2 m) industrial arch thickness (13.5 in)"
+            if (form == "vault" and eff_span >= 2.0)
+            else "Added standard refractory arch lining when roof lining was unprinted"
+        )
+        arch_source = (
+            "Harbison-Walker Modern Refractory Practice (wide-span 13.5 in arch)"
+            if (form == "vault" and eff_span >= 2.0)
+            else "Olsen masonry thickness rule"
+        )
         linings = tuple(
             _resolve_lining(
                 _apply_kyoto_tatami_roof_layers(spec.id, rf.name, lin, choices),
                 f"roofs.{rf.name}.linings.{lin.name}",
                 default_mat,
-                default_thick,
+                eff_arch_default,
                 choices,
             )
             for lin in rf.linings
         )
         if form == "vault" and len(over) > 1 and linings and linings[0].layers:
-            # Wide multi-chamber span requires Olsen 9 in climbing-kiln arch thickness
+            # Wide multi-chamber span requires Olsen 9 in (or 13.5 in for >= 2 m) arch thickness
             l0 = linings[0]
             ly0 = l0.layers[0]
             t0_v = _finite_band(ly0.thickness) or 0.0
             span_row = _finite_band(host.length) or eff_span
-            if span_row > 1.5 and 0.0 < t0_v < 9.0 * IN:
-                new_t = 9.0 * IN
+            min_arch_t = 13.5 * IN if eff_span >= 2.0 else (9.0 * IN if span_row > 1.5 else 0.0)
+            if min_arch_t > 0.0 and 0.0 < t0_v < min_arch_t:
+                new_t = min_arch_t
                 ly0_new = replace(ly0, thickness=_pt(new_t))
                 new_layers = (ly0_new, *l0.layers[1:])
                 sum_new = sum(_finite_band(ly.thickness) or 0.0 for ly in new_layers)
@@ -1417,19 +1517,25 @@ def _complete_chambers_and_roofs(
                         path=f"roofs.{rf.name}.linings.{l0.name}.layers[0].thickness",
                         value=round(new_t, 4),
                         unit="m",
-                        basis="Used Olsen p.99 9 in climbing-kiln arch thickness for equilibrium",
-                        source="Olsen p.99 climbing-kiln masonry thickness (9 in)",
+                        basis=(
+                            "Harbison-Walker wide-span (>= 2 m) industrial masonry thickness"
+                            if eff_span >= 2.0
+                            else "Used Olsen p.99 9 in climbing-kiln arch thickness for equilibrium"
+                        ),
+                        source=arch_source,
                     )
                 )
         if not linings:
-            linings = (_default_wall_lining(spec, f"{rf.name}-arch", default_mat, default_thick),)
+            linings = (
+                _default_wall_lining(spec, f"{rf.name}-arch", default_mat, eff_arch_default),
+            )
             choices.append(
                 ResolvedChoice(
                     path=f"roofs.{rf.name}.linings",
-                    value=f"{default_mat} ({default_thick:.4f} m)",
+                    value=f"{default_mat} ({eff_arch_default:.4f} m)",
                     unit="m",
-                    basis="Added standard refractory arch lining when roof lining was unprinted",
-                    source="Olsen masonry thickness rule",
+                    basis=arch_basis,
+                    source=arch_source,
                 )
             )
 

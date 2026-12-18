@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import math
+import statistics
 from dataclasses import dataclass
-from functools import lru_cache
 from typing import Any, Literal
 
 from kilndesigner.design2.loader import parse
 from kilndesigner.v2.builder import BuilderDraft, BuilderWallLayer, yaml_from_draft
-from kilndesigner.v2.reference_data import fact_span, facts_for, load_reference_dataset
+from kilndesigner.v2.reference_cohort import reference_catalog
 from kilndesigner.v2.report import V2Report, design_spec_with_firing
 from kilndesigner.v2.spec import KilnSpec, from_design
 
@@ -109,77 +109,13 @@ class SynthesizedKiln:
         }
 
 
-@lru_cache(maxsize=1)
-def _reference_index() -> list[dict[str, Any]]:
-    data = load_reference_dataset()
-    kilns_map = data.get("kilns", {})
-    rows: list[dict[str, Any]] = []
-    for kid, entry in sorted(kilns_map.items()):
-        if not isinstance(entry, dict):
-            continue
-        name = str(entry.get("name") or kid)
-        book = str(entry.get("book") or entry.get("reference") or "Olsen, The Kiln Book, 4th ed.")
-        pages = str(entry.get("pages") or "").strip()
-        citation = f"{book}, {pages}" if pages else book
-
-        vol_m3: float | None = None
-        for f in facts_for(kid, "chambers"):
-            what = str(f.get("what", "")).lower()
-            if "volume" in what or "capacity" in what:
-                sp = fact_span(f, "m**3")
-                if sp is not None:
-                    vol_m3 = 0.5 * (sp[0] + sp[1])
-                    break
-
-        fuel = "wood"
-        kl = (kid + " " + name).lower()
-        if "electric" in kl:
-            fuel = "electric"
-        elif "coal" in kl:
-            fuel = "coal"
-        elif "oil" in kl:
-            fuel = "oil"
-        elif (
-            any(
-                k in kl
-                for k in ("gas", "kit-", "car", "kahler", "updraft-test", "blakebrough-tasmania")
-            )
-            or "hybrid" in kl
-            or "bowen" in kl
-        ):
-            fuel = "propane"
-
-        draft = "downdraft"
-        if fuel == "electric":
-            draft = "none"
-        elif "updraft" in kl or "bottle" in kl or "pompeii" in kl:
-            draft = "updraft"
-        elif any(
-            k in kl
-            for k in ("cross", "groundhog", "hog", "anagama", "bizen", "tamba", "tobe", "kyoto")
-        ):
-            draft = "crossdraft"
-        elif "catenary" in kl:
-            draft = "catenary"
-
-        cone = "10"
-        for f in facts_for(kid, "firings"):
-            if "cone" in str(f.get("what", "")).lower() and f.get("value") is not None:
-                cone = str(f.get("value")).strip()
-                break
-
-        rows.append(
-            {
-                "id": kid,
-                "name": name,
-                "fuel": fuel,
-                "draft": draft,
-                "cone": cone,
-                "volume_m3": vol_m3,
-                "citation": citation,
-            }
-        )
-    return rows
+_DRAFT_MAP = {
+    "up": "updraft",
+    "down": "downdraft",
+    "cross": "crossdraft",
+    "climbing": "crossdraft",
+    "none": "none",
+}
 
 
 def find_nearest_references(
@@ -189,47 +125,42 @@ def find_nearest_references(
     """Rank the 52 reference kilns by similarity to ``brief`` and return top ``top_k``."""
     target_vol_m3 = max(brief.ware_volume_l / 1000.0 / 0.55, 0.12)
     req_fuel = (
-        "propane"
-        if brief.fuel_kind == "hybrid_electric_gas"
-        else ("propane" if brief.fuel_kind == "natural_gas" else brief.fuel_kind)
+        "gas"
+        if brief.fuel_kind in ("propane", "natural_gas", "hybrid_electric_gas")
+        else brief.fuel_kind
     )
     req_cone = _cone_num(brief.target_cone)
 
     scored: list[tuple[float, ReferencePrecedent]] = []
-    for row in _reference_index():
+    for p in reference_catalog():
+        p_draft = _DRAFT_MAP.get(p.draft_kind, p.draft_kind)
         score = 0.0
         traits: list[str] = []
-        if row["fuel"] == req_fuel:
+        if p.fuel_kind == req_fuel:
             score += 0.40
-            traits.append(f"same fuel ({req_fuel})")
-        elif req_fuel in ("propane", "natural_gas") and row["fuel"] == "propane":
-            score += 0.40
-            traits.append("gas-fired precedent")
-        elif row["fuel"] != "electric" and req_fuel != "electric":
+            traits.append(f"same fuel ({p.fuel_kind})")
+        elif p.fuel_kind != "electric" and req_fuel != "electric":
             score += 0.12
             traits.append("fuel-fired masonry")
 
-        if row["draft"] == brief.draft_kind:
+        if p_draft == brief.draft_kind:
             score += 0.25
             traits.append(f"matching {brief.draft_kind} draft")
-        elif brief.draft_kind == "catenary" and row["draft"] == "downdraft":
+        elif brief.draft_kind == "catenary" and p_draft == "downdraft":
             score += 0.14
             traits.append("downdraft vault thermal path")
 
-        dc = abs(_cone_num(row["cone"]) - req_cone)
+        dc = abs(_cone_num(p.target_cone) - req_cone)
         cone_pts = max(0.0, 0.15 * (1.0 - dc / 8.0))
         score += cone_pts
         if dc <= 1.5:
-            traits.append(f"Cone {row['cone']} thermal duty")
+            traits.append(f"Cone {p.target_cone or '10'} thermal duty")
 
-        if row["volume_m3"] is not None and row["volume_m3"] > 0:
-            ratio = abs(math.log10(max(row["volume_m3"], 0.05) / target_vol_m3))
-            vol_pts = max(0.0, 0.20 * (1.0 - ratio / 1.5))
-            score += vol_pts
-            if ratio < 0.35:
-                traits.append(f"comparable volume ({row['volume_m3']:.2f} m³)")
-        else:
-            score += 0.05
+        ratio = abs(math.log10(max(p.volume_m3, 0.05) / target_vol_m3))
+        vol_pts = max(0.0, 0.20 * (1.0 - ratio / 1.5))
+        score += vol_pts
+        if ratio < 0.35:
+            traits.append(f"comparable volume ({p.volume_m3:.2f} m³)")
 
         if not traits:
             traits.append("historical masonry precedent")
@@ -238,14 +169,14 @@ def find_nearest_references(
             (
                 score,
                 ReferencePrecedent(
-                    kiln_id=row["id"],
-                    name=row["name"],
+                    kiln_id=p.kiln_id,
+                    name=p.name,
                     similarity_score=min(score, 1.0),
                     shared_traits=tuple(traits),
-                    volume_m3=row["volume_m3"],
-                    fuel_kind=row["fuel"],
-                    draft_kind=row["draft"],
-                    citation=row["citation"],
+                    volume_m3=p.volume_m3,
+                    fuel_kind=p.fuel_kind,
+                    draft_kind=p_draft,
+                    citation=p.citation,
                 ),
             )
         )
@@ -345,7 +276,7 @@ def _build_synthesized_yaml(
         ),
         length_m=round(inner_l, 4),
         width_m=round(inner_w, 4),
-        height_m=round(max(wall_h, 0.05), 4),
+        height_m=round(wall_h, 4) if roof_profile == "catenary" else round(max(wall_h, 0.05), 4),
         roof_form=roof_form,
         roof_profile=roof_profile,
         roof_spans="across" if roof_form == "vault" else None,
@@ -412,6 +343,27 @@ def synthesize_kiln(
         wall_mat = "ifb-k26"
         wall_t = 7.0 * IN
 
+    # Match cohort from the 52-kiln catalog for wall thickness & power density before clamping
+    req_fuel = (
+        "gas"
+        if brief.fuel_kind in ("propane", "natural_gas", "hybrid_electric_gas")
+        else brief.fuel_kind
+    )
+    catalog = reference_catalog()
+    cohort = [
+        p
+        for p in catalog
+        if p.fuel_kind == req_fuel
+        and _DRAFT_MAP.get(p.draft_kind, p.draft_kind) == brief.draft_kind
+    ]
+    if len(cohort) < 3:
+        cohort = [p for p in catalog if p.fuel_kind == req_fuel] or list(catalog)
+    cohort_ids = [p.kiln_id for p in cohort[:5]]
+    wall_samples = [p.wall_thickness_m for p in cohort if p.wall_thickness_m is not None]
+    if wall_samples:
+        med_t = statistics.median(wall_samples)
+        wall_t = min(max(med_t, 0.09), 0.18) if is_electric else min(max(med_t, 0.114), 0.30)
+
     side_cube = max((target_chamber_m3) ** (1.0 / 3.0), 0.38)
     inner_w = side_cube
     if brief.max_outer_width_m is not None:
@@ -441,11 +393,14 @@ def synthesize_kiln(
         roof_profile = None
         rise = max(0.16, 0.25 * inner_w)
 
-    # Initial power/burner sizing (Olsen Principle 1 for fuel, ~38 kW/m^3 for electric)
+    # Initial power/burner sizing informed by cohort median (bounded to safe physics envelope)
+    pd_samples = [p.power_density_kw_m3 for p in cohort if p.power_density_kw_m3 is not None]
     if is_electric:
-        base_kw = max(5.5, 38.0 * target_chamber_m3)
+        kw_m3 = min(max(statistics.median(pd_samples), 20.0), 65.0) if pd_samples else 38.0
+        base_kw = max(5.5, kw_m3 * target_chamber_m3)
     else:
-        base_kw = max(45.0, 530.0 * target_chamber_m3)
+        kw_m3 = min(max(statistics.median(pd_samples), 120.0), 850.0) if pd_samples else 530.0
+        base_kw = max(45.0, kw_m3 * target_chamber_m3)
     if brief.target_firing_hours is not None and brief.target_firing_hours > 0.0:
         ref_h = 9.0 if is_electric else 8.0
         scale_h = min(max(ref_h / float(brief.target_firing_hours), 0.55), 2.2)
@@ -469,13 +424,18 @@ def synthesize_kiln(
         {
             "parameter": "lining_material",
             "value": f"{wall_mat} ({wall_t / IN:.1f} in)",
-            "reason": f"Selected for Cone {brief.target_cone} {brief.atmosphere} atmosphere",
+            "reason": (
+                f"Selected for Cone {brief.target_cone} {brief.atmosphere} atmosphere "
+                f"(cohort: {', '.join(cohort_ids[:3])})"
+            ),
         },
         {
             "parameter": "heat_input",
             "value": f"{base_kw:.1f} kW",
-            "reason": "Olsen Principle 1 chamber-volume thermal scaling"
-            + (" for electric density" if is_electric else " (530 kW/m³)"),
+            "reason": (
+                f"Cohort median {kw_m3:.0f} kW/m³ over {len(cohort)} built {req_fuel} kilns "
+                f"({', '.join(cohort_ids[:3])})"
+            ),
         },
     ]
 
