@@ -395,7 +395,7 @@ def test_the_frame_is_olsens_layout_round_this_kiln(kiln: UpdraftCarKiln) -> Non
         "bottom tie": 3,
         "skewback brace": 2,
     }
-    by_name = {m.name: m for m in members}
+    by_name = {m.name: m for m in members if isinstance(m, steel.Member)}
     # The frame stands the floor 10½ in off the ground and tops out 2 in over the front wall,
     # where Fig. 6-61 shows an angle across the face
     assert g.ground / IN == pytest.approx(-7 - STAND)
@@ -461,6 +461,7 @@ def test_the_steel_and_the_burners_are_parts_of_the_solid(solid: CarSolid) -> No
     by_section = sum(
         (2 * m.section.leg * m.section.thickness - m.section.thickness**2) * m.length
         for m in frame_members(g)
+        if isinstance(m, steel.Member)
     )
     assert solid.volume("steel") == pytest.approx(by_section, rel=1e-6)
     # An MR-750 under each port, 8 in long and 2½ in across, its tip 1 in below the hearth

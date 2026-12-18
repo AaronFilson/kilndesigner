@@ -49,6 +49,7 @@ import build123d as bd
 
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.plumbing import PlumbingConfig, PlumbingTopology, plumbing_parts
 from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, common, less, plus, profile
 from kilndesigner.resolved.steel import (
     Member,
@@ -190,6 +191,7 @@ class BoxGasKiln(Resolved):
     site: Site
     rating: Rating
     frame: BoxGasFrame | None = None
+    plumbing: PlumbingConfig | None = None
     printed: BoxPrinted = BoxPrinted()
 
 
@@ -778,6 +780,23 @@ def build(kiln: BoxGasKiln) -> BoxSolid:
     parts.append(KilnPart("damper", "damper", stack, _damper(g)))
     for m in frame_steel(kiln, g):
         parts.append(KilnPart(m.name, "steel", "A36 steel", m.solid))
+    if kiln.plumbing is not None:
+        x_hdr = -g.outside_width / 2 - 0.18
+        z_hdr = max(0.25, g.height * 0.25)
+        y_pts = (0.20 * g.body_length, 0.80 * g.body_length)
+        topo_s = kiln.plumbing.topology.text()
+        topo: PlumbingTopology = (
+            topo_s  # type: ignore[assignment]
+            if topo_s in ("venturi", "power-burner", "forced-air-pipe", "oil-drip")
+            else "power-burner"
+        )
+        parts += plumbing_parts(
+            header_start=(x_hdr, y_pts[0], z_hdr),
+            header_axis="y",
+            header_length=max(0.25, y_pts[-1] - y_pts[0]),
+            burner_anchors=tuple((-g.outside_width / 2, y, z_hdr) for y in y_pts),
+            topology=topo,
+        )
     return Solid(g, tuple(parts))
 
 

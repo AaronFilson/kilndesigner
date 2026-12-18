@@ -16,6 +16,12 @@ from kilndesigner.resolved.chamber_kiln import (
 )
 from kilndesigner.resolved.chamber_kiln_heat import ChamberGasPath
 from kilndesigner.resolved.firing import Firing, SteadyLoss
+from kilndesigner.resolved.plumbing import (
+    PlumbingCheckResult,
+    check_plumbing,
+    pressure_in_wc,
+    spec_from_config,
+)
 from kilndesigner.resolved.report import (
     FT3,
     IN,
@@ -55,6 +61,7 @@ class ChamberKilnReport:
     gas_path: ChamberGasPath | None = None
     wood_path: SettledPath | None = None
     airs: tuple[SettledPath, ...] = ()
+    plumbing_check: PlumbingCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -108,6 +115,8 @@ class ChamberKilnReport:
                     "chimney_top_K": self.gas_path.top,
                     "legs": [asdict(leg) for leg in self.gas_path.legs],
                 }
+        if self.plumbing_check is not None:
+            out["plumbing_check"] = self.plumbing_check.to_dict()
         return out
 
     def markdown(self) -> str:
@@ -171,6 +180,11 @@ class ChamberKilnReport:
                 ),
                 f"| total | {self.loss.total:.0f} W | |",
                 "",
+                *(
+                    ("## Burner plumbing & BOM", "", self.plumbing_check.markdown(), "")
+                    if self.plumbing_check is not None
+                    else ()
+                ),
                 "## Chosen, not from a source",
                 "",
                 *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
@@ -269,6 +283,24 @@ def report(kiln: ChamberKiln, solid: ChamberKilnSolid) -> ChamberKilnReport:
             ),
             *_brick_checks(kiln, rating),
         )
+        plumbing_check = None
+        if kiln.burners is not None:
+            p_in_wc = pressure_in_wc(kiln.burners.pressure)
+            total_btu_hr = g.burner_count * si(
+                kiln.burners.input_each.quantity("[power]"), "Btu/hr"
+            )
+            plumbing_check = check_plumbing(
+                spec_from_config(
+                    kiln.plumbing,
+                    default_topology="venturi",
+                    fuel=kiln.burners.fuel.text(),
+                    burner_count=g.burner_count,
+                    total_btu_hr=total_btu_hr,
+                    default_pressure_in_wc=p_in_wc,
+                    ambient_f=fahrenheit(kiln.site.ambient.kelvin()),
+                    air_ratio=kiln.burners.air_ratio.number(),
+                )
+            )
         return ChamberKilnReport(
             kiln=kiln,
             geometry=g,
@@ -278,6 +310,7 @@ def report(kiln: ChamberKiln, solid: ChamberKilnSolid) -> ChamberKilnReport:
             firing=firing,
             empty=empty,
             gas_path=gp,
+            plumbing_check=plumbing_check,
         )
 
     wp = chamber_kiln_heat.wood_path(kiln, rating)

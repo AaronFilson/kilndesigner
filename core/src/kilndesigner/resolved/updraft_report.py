@@ -32,6 +32,11 @@ from kilndesigner.resolved.ironwork import (
     steel_cut_list,
 )
 from kilndesigner.resolved.model import Value
+from kilndesigner.resolved.plumbing import (
+    PlumbingCheckResult,
+    check_plumbing,
+    spec_from_config,
+)
 from kilndesigner.resolved.report import (
     FT3,
     IN,
@@ -99,7 +104,9 @@ LB = 0.45359237  # kg
 # A weight its maker prints as "approx." agrees within 10 %
 ABOUT_TOLERANCE = 0.10
 # Parts' kinds that are not the kit's insulating brick; the damper slab is a kiln shelf
-NOT_BRICK = frozenset({"steel", "hardware", "burner", "manifold", "damper"})
+NOT_BRICK = frozenset(
+    {"steel", "hardware", "burner", "manifold", "damper", "plumbing", "blower", "gasket", "rail"}
+)
 
 
 @dataclass(frozen=True)
@@ -119,6 +126,7 @@ class UpdraftReport:
     frame: tuple[Steel, ...] = ()
     frame_check: FrameCheckResult | None = None
     door_check: DoorCheckResult | None = None
+    plumbing_check: PlumbingCheckResult | None = None
 
     def _steel_rows(self) -> list[tuple[str, str, int, float, float]]:
         """The frame by what each member does: role, section, count, metres and kilograms."""
@@ -190,6 +198,11 @@ class UpdraftReport:
                 ),
             },
             **({"door_check": self.door_check.to_dict()} if self.door_check is not None else {}),
+            **(
+                {"plumbing_check": self.plumbing_check.to_dict()}
+                if self.plumbing_check is not None
+                else {}
+            ),
             "path": _path_dict(self.path),
             "path_cold": _path_dict(self.cold),
             "flame": {
@@ -341,6 +354,11 @@ class UpdraftReport:
             *(
                 ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
                 if self.door_check is not None
+                else ()
+            ),
+            *(
+                ("## Burner plumbing & BOM", "", self.plumbing_check.markdown(), "")
+                if self.plumbing_check is not None
                 else ()
             ),
             "## Chosen, not from a source",
@@ -947,6 +965,23 @@ def report(kiln: UpdraftKiln, solid: UpdraftSolid) -> UpdraftReport:
         all_steel(g),
         frame_check,
         door_check,
+        check_plumbing(
+            spec_from_config(
+                kiln.plumbing,
+                default_topology="venturi",
+                fuel=kiln.burners.fuel.text(),
+                burner_count=burners.count
+                + (
+                    kiln.burners.center_burners.count()
+                    if kiln.burners.center_burners is not None
+                    else 0
+                ),
+                total_btu_hr=flame.gross / BTU_HR,
+                default_pressure_in_wc=burners.pressure / IN_WC,
+                ambient_f=fahrenheit(kiln.site.ambient.kelvin()),
+                air_ratio=kiln.burners.air_ratio.number(),
+            )
+        ),
     )
 
 

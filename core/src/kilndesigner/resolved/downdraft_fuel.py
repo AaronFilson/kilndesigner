@@ -12,6 +12,7 @@ from pydantic import Field
 
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.plumbing import PlumbingConfig
 from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, cylinder_at, profile
 from kilndesigner.resolved.steel import Member, Steel, TrackRail, angle
 
@@ -148,6 +149,7 @@ class DowndraftFuelKiln(Resolved):
     rating: Rating
     door: DowndraftDoor | None = None
     frame: DowndraftFrame | None = None
+    plumbing: PlumbingConfig | None = None
     printed: DowndraftFuelPrinted = Field(default_factory=DowndraftFuelPrinted)
 
 

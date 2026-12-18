@@ -25,6 +25,11 @@ from kilndesigner.resolved.ironwork import (
     cut_list_markdown,
     steel_cut_list,
 )
+from kilndesigner.resolved.plumbing import (
+    PlumbingCheckResult,
+    check_plumbing,
+    spec_from_config,
+)
 from kilndesigner.resolved.report import (
     FT3,
     IN,
@@ -68,6 +73,7 @@ class BoxReport:
     frame: tuple[Steel, ...] = ()
     frame_check: FrameCheckResult | None = None
     door_check: DoorCheckResult | None = None
+    plumbing_check: PlumbingCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -134,6 +140,8 @@ class BoxReport:
             }
         if self.door_check is not None:
             out["door_check"] = self.door_check.to_dict()
+        if self.plumbing_check is not None:
+            out["plumbing_check"] = self.plumbing_check.to_dict()
         return out
 
     def _path_lines(self) -> list[str]:
@@ -240,6 +248,11 @@ class BoxReport:
             *(
                 ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
                 if self.door_check is not None
+                else ()
+            ),
+            *(
+                ("## Burner plumbing & BOM", "", self.plumbing_check.markdown(), "")
+                if self.plumbing_check is not None
                 else ()
             ),
             "## Chosen, not from a source",
@@ -427,6 +440,18 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
             course_orientation="stretcher",
         )
     )
+    b_model = kiln.burners.model.text()
+    plumbing_check = check_plumbing(
+        spec_from_config(
+            kiln.plumbing,
+            default_topology="power-burner" if "MB" in b_model.upper() else "venturi",
+            fuel=kiln.burners.fuel.text(),
+            burner_count=len(kiln.burners.left) + len(kiln.burners.right),
+            total_btu_hr=flame.gross / BTU_HR,
+            ambient_f=fahrenheit(kiln.site.ambient.kelvin()),
+            air_ratio=kiln.burners.air_ratio.number(),
+        )
+    )
     return BoxReport(
         kiln,
         g,
@@ -440,6 +465,7 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
         frame=members,
         frame_check=f_check,
         door_check=door_check,
+        plumbing_check=plumbing_check,
     )
 
 

@@ -60,6 +60,7 @@ import build123d as bd
 
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.plumbing import PlumbingConfig, PlumbingTopology, plumbing_parts
 from kilndesigner.resolved.solid import (
     Curve,
     KilnPart,
@@ -152,6 +153,7 @@ class UpdraftCarKiln(Resolved):
     load: Load
     site: Site
     rating: Rating
+    plumbing: PlumbingConfig | None = None
     printed: KitPrinted = KitPrinted()
 
 
@@ -627,4 +629,20 @@ def build(kiln: UpdraftCarKiln) -> CarSolid:
     model = kiln.burners.model.text()
     parts += [KilnPart(name, "burner", model, body) for name, body in burners]
     parts += [KilnPart(name, "manifold", TUBE, tube) for name, tube in manifolds]
+    if kiln.plumbing is not None:
+        x_hdr = -g.outside_width / 2 - 0.18
+        z_hdr = max(0.25, g.height * 0.20)
+        topo_s = kiln.plumbing.topology.text()
+        topo: PlumbingTopology = (
+            topo_s  # type: ignore[assignment]
+            if topo_s in ("venturi", "power-burner", "forced-air-pipe", "oil-drip")
+            else "venturi"
+        )
+        parts += plumbing_parts(
+            header_start=(x_hdr, g.port_rows[0], z_hdr),
+            header_axis="y",
+            header_length=max(0.25, g.port_rows[-1] - g.port_rows[0]),
+            burner_anchors=tuple((-g.outside_width / 2, y, z_hdr) for y in g.port_rows),
+            topology=topo,
+        )
     return Solid(g, tuple(parts))

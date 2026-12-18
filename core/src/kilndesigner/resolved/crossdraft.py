@@ -23,6 +23,7 @@ import build123d as bd
 
 from kilndesigner.resolved import laid, steel
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.plumbing import PlumbingConfig, PlumbingTopology, plumbing_parts
 from kilndesigner.resolved.solid import Curve, KilnPart, Solid, along_profile, box, less, profile
 from kilndesigner.resolved.steel import (
     BarMember,
@@ -186,6 +187,7 @@ class CrossdraftKiln(Resolved):
     site: Site
     rating: Rating
     frame: CrossdraftFrame | None = None
+    plumbing: PlumbingConfig | None = None
     printed: CrossdraftPrinted = CrossdraftPrinted()
 
 
@@ -1465,4 +1467,21 @@ def build(kiln: CrossdraftKiln) -> CrossdraftSolid:
     parts += _chimney_parts(kiln, g)
     for m in g.frame_steel:
         parts.append(KilnPart(m.name, "steel", "A36 steel", m.solid))
+    if kiln.plumbing is not None:
+        x_hdr = -g.outside_width / 2 - 0.18
+        z_hdr = max(0.22, g.height * 0.25)
+        y_pts = (0.20 * g.depth, 0.80 * g.depth)
+        topo_s = kiln.plumbing.topology.text()
+        topo: PlumbingTopology = (
+            topo_s  # type: ignore[assignment]
+            if topo_s in ("venturi", "power-burner", "forced-air-pipe", "oil-drip")
+            else "venturi"
+        )
+        parts += plumbing_parts(
+            header_start=(x_hdr, y_pts[0], z_hdr),
+            header_axis="y",
+            header_length=max(0.25, y_pts[-1] - y_pts[0]),
+            burner_anchors=tuple((-g.outside_width / 2, y, z_hdr) for y in y_pts),
+            topology=topo,
+        )
     return Solid(g, tuple(parts))
