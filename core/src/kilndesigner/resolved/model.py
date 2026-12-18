@@ -223,6 +223,7 @@ class Load(Strict):
 
 class Stand(Strict):
     height: Value
+    section: Value | None = None
 
 
 class Shell(Strict):

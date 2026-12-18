@@ -12,9 +12,16 @@ from kilndesigner.resolved.downdraft_fuel import (
     DowndraftFuelGeometry,
     DowndraftFuelKiln,
     DowndraftFuelSolid,
+    frame_steel,
 )
 from kilndesigner.resolved.downdraft_fuel_heat import DowndraftGasPath
 from kilndesigner.resolved.firing import Firing, SteadyLoss
+from kilndesigner.resolved.ironwork import cut_list_markdown, steel_cut_list
+from kilndesigner.resolved.plumbing import (
+    PlumbingCheckResult,
+    check_plumbing,
+    spec_from_config,
+)
 from kilndesigner.resolved.report import (
     FT3,
     IN,
@@ -26,6 +33,7 @@ from kilndesigner.resolved.report import (
     firing_dict,
     size_check,
 )
+from kilndesigner.resolved.steel import Steel
 from kilndesigner.resolved.stoked import SettledPath, StokedFiring
 from kilndesigner.resolved.stoked_report import (
     AIR_RATIOS,
@@ -52,6 +60,8 @@ class DowndraftFuelReport:
     gas_path: DowndraftGasPath | None = None
     solid_path: SettledPath | None = None
     airs: tuple[SettledPath, ...] = ()
+    frame: tuple[Steel, ...] = ()
+    plumbing_check: PlumbingCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -78,6 +88,8 @@ class DowndraftFuelReport:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.frame:
+            out["frame"] = {"cut_list": [r.to_dict() for r in steel_cut_list(self.frame)]}
         if isinstance(self.firing, StokedFiring):
             assert isinstance(self.empty, StokedFiring)
             out["firing"] = stoked_dict(self.firing)
@@ -102,6 +114,8 @@ class DowndraftFuelReport:
                     "chimney_top_K": self.gas_path.top,
                     "legs": [asdict(leg) for leg in self.gas_path.legs],
                 }
+        if self.plumbing_check is not None:
+            out["plumbing_check"] = self.plumbing_check.to_dict()
         return out
 
     def markdown(self) -> str:
@@ -165,6 +179,16 @@ class DowndraftFuelReport:
                 ),
                 f"| total | {self.loss.total:.0f} W | |",
                 "",
+                *(
+                    ["## Steel frame & track cut list", "", cut_list_markdown(self.frame), ""]
+                    if self.frame
+                    else []
+                ),
+                *(
+                    ["## Burner plumbing & BOM", "", self.plumbing_check.markdown(), ""]
+                    if self.plumbing_check is not None
+                    else []
+                ),
                 "## Chosen, not from a source",
                 "",
                 *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
@@ -254,6 +278,18 @@ def report(kiln: DowndraftFuelKiln, solid: DowndraftFuelSolid) -> DowndraftFuelR
             ),
             brick_limit("roof", kiln.chamber.roof_material.text(), rating),
         )
+        gas_flame = downdraft_fuel_heat.flame(kiln)
+        plumbing_check = check_plumbing(
+            spec_from_config(
+                kiln.plumbing,
+                default_topology="venturi",
+                fuel=kiln.firing_system.fuel.text(),
+                burner_count=max(1, g.fb_count),
+                total_btu_hr=max(1.0, gas_flame.gross / 0.29307107),
+                ambient_f=fahrenheit(kiln.site.ambient.kelvin()),
+                air_ratio=kiln.firing_system.air_ratio.number(),
+            )
+        )
         return DowndraftFuelReport(
             kiln=kiln,
             geometry=g,
@@ -263,6 +299,8 @@ def report(kiln: DowndraftFuelKiln, solid: DowndraftFuelSolid) -> DowndraftFuelR
             firing=fw,
             empty=ew,
             gas_path=gp,
+            frame=frame_steel(g),
+            plumbing_check=plumbing_check,
         )
 
     sp = downdraft_fuel_heat.solid_path(kiln, rating)
@@ -290,6 +328,19 @@ def report(kiln: DowndraftFuelKiln, solid: DowndraftFuelSolid) -> DowndraftFuelR
         ),
         brick_limit("roof", kiln.chamber.roof_material.text(), rating),
     )
+    plumbing_check: PlumbingCheckResult | None = None
+    if g.mode == "oil-drip":
+        plumbing_check = check_plumbing(
+            spec_from_config(
+                kiln.plumbing,
+                default_topology="oil-drip",
+                fuel=kiln.firing_system.fuel.text(),
+                burner_count=max(1, g.fb_count),
+                total_btu_hr=max(1.0, sp.heat / 0.29307107),
+                ambient_f=fahrenheit(kiln.site.ambient.kelvin()),
+                air_ratio=kiln.firing_system.air_ratio.number(),
+            )
+        )
     return DowndraftFuelReport(
         kiln=kiln,
         geometry=g,
@@ -301,6 +352,8 @@ def report(kiln: DowndraftFuelKiln, solid: DowndraftFuelSolid) -> DowndraftFuelR
         paced=paced_s,
         solid_path=sp,
         airs=airs,
+        frame=frame_steel(g),
+        plumbing_check=plumbing_check,
     )
 
 

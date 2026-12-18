@@ -22,6 +22,7 @@ from matplotlib.figure import Figure
 
 from kilndesigner import library
 from kilndesigner.resolved import fast_fire, fast_fire_heat, laid
+from kilndesigner.resolved.doors import BrickedDoorSpec, DoorCheckResult, check_bricked_door
 from kilndesigner.resolved.fast_fire import FastFireGeometry, FastFireKiln, FastFireSolid
 from kilndesigner.resolved.firing import SteadyLoss
 from kilndesigner.resolved.laid import Brick
@@ -139,11 +140,12 @@ class FastFireReport:
     logged: StokedFiring | None  # along the book's logged firing, with the load
     readings: tuple[Reading, ...]
     holds: tuple[Hold, ...] = ()  # at the rated temperature, by what the firer leaves open
+    door_check: DoorCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
         brick, shelves, liners = self.weights
-        return {
+        out: dict[str, Any] = {
             "name": self.kiln.name,
             "geometry": {
                 "outside_width_m": g.width,
@@ -200,6 +202,9 @@ class FastFireReport:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.door_check is not None:
+            out["door_check"] = self.door_check.to_dict()
+        return out
 
     def _bill_lines(self) -> list[str]:
         brick, shelves, liners = self.weights
@@ -428,6 +433,11 @@ class FastFireReport:
             "brick's hot faces are taken at one temperature, and the gas as well stirred. The "
             "two fireboxes are one fire.",
             "",
+            *(
+                ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
+                if self.door_check is not None
+                else ()
+            ),
             "## Chosen, not from a source",
             "",
             *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
@@ -842,6 +852,19 @@ def report(kiln: FastFireKiln, solid: FastFireSolid, limit_hours: float = 48.0) 
         *(_limit(part, value.text(), rating) for part, value in faces),
     ]
     counts = tuple((name, laid.count(bricks, part)) for part, name in PARTS)
+    door_check = check_bricked_door(
+        BrickedDoorSpec(
+            opening_width_m=g.door,
+            opening_height_m=g.door_courses * g.wide,
+            door_thickness_m=g.thick,
+            door_material=kiln.door.material.text(),
+            brick_length_m=g.brick,
+            brick_width_m=g.wide,
+            brick_thickness_m=g.thick,
+            course_orientation="rowlock",
+            opening_area_reduction_m2=g.door_hole**2,
+        )
+    )
     return FastFireReport(
         kiln,
         g,
@@ -859,6 +882,7 @@ def report(kiln: FastFireKiln, solid: FastFireSolid, limit_hours: float = 48.0) 
         logged,
         readings,
         by_holds(kiln, rating, own),
+        door_check=door_check,
     )
 
 

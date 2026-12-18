@@ -35,6 +35,8 @@ from kilndesigner.resolved.solid import (
     profile,
     revolve_profile,
 )
+from kilndesigner.resolved.steel import IN as STEEL_IN
+from kilndesigner.resolved.steel import FlatBar, HoopBand
 
 CONE_SEGMENTS = 21  # matches 21 perimeter exit flues & 21 chimney cone holes
 STEEL_HOOP = "steel hoop"
@@ -664,18 +666,25 @@ def _chamber_wall_bagwall_door_bands(kiln: RoundFuelKiln, g: RoundFuelGeometry) 
     )
 
     # External steel hoop bands around chamber wall + vertical stays segmented between hoops
+    band_sec = FlatBar(
+        name=f"{g.band_thickness / STEEL_IN:.3g}x{g.band_width / STEEL_IN:.3g}",
+        thickness=g.band_thickness,
+        width=g.band_width,
+        weight=7850.0 * g.band_thickness * g.band_width,
+        area=g.band_thickness * g.band_width,
+    )
     band_zs = [g.height * (0.20 + 0.30 * idx) for idx in range(g.band_count)]
     for idx, bz in enumerate(band_zs, start=1):
-        hoop = revolve_profile(
-            [
-                (g.r_out, bz - g.band_width / 2),
-                (g.r_out + g.band_thickness, bz - g.band_width / 2),
-                (g.r_out + g.band_thickness, bz + g.band_width / 2),
-                (g.r_out, bz + g.band_width / 2),
-            ],
-            angle_deg=360.0 - door_arc - 2.0,
+        hoop = HoopBand(
+            name=f"steel band {idx}",
+            role="hoop band",
+            section=band_sec,
+            center=(0.0, 0.0, bz),
+            inner_radius=g.r_out,
+            arc_deg=360.0 - door_arc - 2.0,
             start_deg=-90.0 + door_arc / 2.0 + 1.0,
-        )
+            clamping_lugs=True,
+        ).solid
         parts.append(KilnPart(f"steel band {idx}", "steel", STEEL_HOOP, hoop))
     z_spans: list[tuple[float, float]] = []
     z_cur = 0.0

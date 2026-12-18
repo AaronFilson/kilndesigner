@@ -21,6 +21,7 @@ from pydantic import Field
 
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.plumbing import PlumbingConfig
 from kilndesigner.resolved.solid import (
     MM,
     KilnPart,
@@ -194,6 +195,7 @@ class ChamberKiln(Resolved):
     load: Load
     site: Site
     rating: Rating
+    plumbing: PlumbingConfig | None = None
     printed: ChamberPrinted = Field(default_factory=ChamberPrinted)
 
 

@@ -7,14 +7,17 @@ from typing import Any
 
 from matplotlib.figure import Figure
 
+from kilndesigner import library
 from kilndesigner.resolved import round_fuel_heat
 from kilndesigner.resolved.firing import SteadyLoss
+from kilndesigner.resolved.ironwork import PSI_TO_PA, HoopBandCheckResult, check_hoop_band
 from kilndesigner.resolved.report import FT3, IN, Check, chart, cone_check, fahrenheit, size_check
 from kilndesigner.resolved.round_fuel import (
     RoundFuelGeometry,
     RoundFuelKiln,
     RoundFuelSolid,
 )
+from kilndesigner.resolved.steel import FlatBar
 from kilndesigner.resolved.stoked import SettledPath, StokedFiring
 from kilndesigner.resolved.stoked_report import (
     AIR_RATIOS,
@@ -26,6 +29,7 @@ from kilndesigner.resolved.stoked_report import (
     path_lines,
     stoked_dict,
 )
+from kilndesigner.units import parse_quantity, si
 
 
 @dataclass(frozen=True)
@@ -40,10 +44,11 @@ class RoundFuelReport:
     firing: StokedFiring
     empty: StokedFiring
     paced: StokedFiring
+    hoop_check: HoopBandCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
-        return {
+        out: dict[str, Any] = {
             "name": self.kiln.name,
             "geometry": {
                 "diameter_m": g.diameter,
@@ -72,6 +77,9 @@ class RoundFuelReport:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.hoop_check is not None:
+            out["hoop_check"] = self.hoop_check.to_dict()
+        return out
 
     def markdown(self) -> str:
         g = self.geometry
@@ -123,6 +131,19 @@ class RoundFuelReport:
             fired_text(self.empty, water),
             fired_text(self.paced, water),
             "",
+            *(
+                (
+                    "## Hoop tension & iron bands",
+                    "",
+                    f"- {g.band_count} bands ({g.band_thickness / IN:.3g} × "
+                    f"{g.band_width / IN:.3g} in): {self.hoop_check.band_tension_n / 1000:.2f} kN "
+                    f"per band, {self.hoop_check.band_stress_pa / PSI_TO_PA:,.0f} psi stress "
+                    f"({self.hoop_check.utilization:.0%} allowable) — **{self.hoop_check.status}**",
+                    "",
+                )
+                if self.hoop_check is not None
+                else ()
+            ),
             "## Chosen, not from a source",
             "",
             *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
@@ -195,6 +216,26 @@ def report(kiln: RoundFuelKiln, solid: RoundFuelSolid) -> RoundFuelReport:
     empty = round_fuel_heat.fire(kiln, loaded=False)
     paced = round_fuel_heat.fire(kiln, paced=True)
 
+    dome_dens = si(
+        parse_quantity(library.material(kiln.dome.material.text()).density, "[density]"),
+        "kg/m**3",
+    )
+    band_bar = FlatBar(
+        name=f"{g.band_thickness / IN:.3g}x{g.band_width / IN:.3g}",
+        thickness=g.band_thickness,
+        width=g.band_width,
+        weight=7850.0 * g.band_thickness * g.band_width,
+        area=g.band_thickness * g.band_width,
+    )
+    hoop_check = check_hoop_band(
+        diameter_m=g.diameter,
+        rise_m=g.dome_rise,
+        thickness_m=g.dome_thickness,
+        density_kg_m3=dome_dens,
+        band_bar=band_bar,
+        band_count=g.band_count,
+    )
+
     rules = (
         Check(
             "Holds rated temperature",
@@ -223,6 +264,7 @@ def report(kiln: RoundFuelKiln, solid: RoundFuelSolid) -> RoundFuelReport:
         firing=firing,
         empty=empty,
         paced=paced,
+        hoop_check=hoop_check,
     )
 
 

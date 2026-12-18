@@ -18,6 +18,7 @@ import build123d as bd
 from kilndesigner.catenary import CatenaryCurve
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.plumbing import PlumbingConfig, PlumbingTopology, plumbing_parts
 from kilndesigner.resolved.solid import KilnPart, Solid, box, less, profile
 
 ARCH_STEP_TARGET_M = 0.065
@@ -161,6 +162,7 @@ class CatenaryKiln(Resolved):
     load: Load
     site: Site
     rating: Rating
+    plumbing: PlumbingConfig | None = None
     printed: Printed = Printed()
 
 
@@ -805,4 +807,21 @@ def build(kiln: CatenaryKiln) -> CatenarySolid:
 
     # 5. Collection box & chimney behind back end wall
     parts += _chimney_parts(kiln, g)
+    if kiln.plumbing is not None:
+        z_hdr = max(0.20, g.port_z)
+        x_pts = tuple(px for px, _ in g.port_centres) or (-0.15, 0.15)
+        y_wall = -g.total_end_wall
+        topo_s = kiln.plumbing.topology.text()
+        topo: PlumbingTopology = (
+            topo_s  # type: ignore[assignment]
+            if topo_s in ("venturi", "power-burner", "forced-air-pipe", "oil-drip")
+            else "venturi"
+        )
+        parts += plumbing_parts(
+            header_start=(x_pts[0] - 0.15, y_wall - 0.18, z_hdr),
+            header_axis="x",
+            header_length=max(0.30, (x_pts[-1] - x_pts[0]) + 0.30),
+            burner_anchors=tuple((px, y_wall, z_hdr) for px in x_pts),
+            topology=topo,
+        )
     return Solid(g, tuple(parts))

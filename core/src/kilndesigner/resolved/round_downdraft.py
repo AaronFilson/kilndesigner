@@ -25,6 +25,8 @@ from pydantic import Field
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import KilnPart, Solid, box, common, cylinder_at, less, profile
+from kilndesigner.resolved.steel import IN as STEEL_IN
+from kilndesigner.resolved.steel import FlatBar, HoopBand
 
 RING_SEGMENTS = 16
 
@@ -812,20 +814,27 @@ def _chamber_fireboxes_and_dome(
         )
 
     # Exterior steel hoop bands near chamber wall top & springline
+    door_arc = math.degrees(2.0 * math.asin(min(0.99, (g.door_width / 2.0) / g.r_in)))
+    band_sec = FlatBar(
+        name=f"{g.band_thickness / STEEL_IN:.3g}x{g.band_width / STEEL_IN:.3g}",
+        thickness=g.band_thickness,
+        width=g.band_width,
+        weight=7850.0 * g.band_thickness * g.band_width,
+        area=g.band_thickness * g.band_width,
+    )
     for bi in range(g.band_count):
         bz = g.height - (bi + 0.5) * min(0.35, g.height * 0.22)
-        parts.extend(
-            laid.ring_course_parts(
-                f"steel band {bi + 1}",
-                "steel",
-                "carbon steel",
-                g.r_out,
-                g.r_out + g.band_thickness,
-                bz,
-                bz + g.band_width,
-                RING_SEGMENTS,
-            )
-        )
+        hoop = HoopBand(
+            name=f"steel band {bi + 1}",
+            role="hoop band",
+            section=band_sec,
+            center=(0.0, 0.0, bz + g.band_width / 2),
+            inner_radius=g.r_out,
+            arc_deg=360.0 - door_arc - 2.0,
+            start_deg=-90.0 + door_arc / 2.0 + 1.0,
+            clamping_lugs=True,
+        ).solid
+        parts.append(KilnPart(f"steel band {bi + 1}", "steel", "carbon steel", hoop))
 
     # Saggar/shelf setting stacks inside chamber
     sr = g.shelf_diameter / 2

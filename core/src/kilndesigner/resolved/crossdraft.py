@@ -23,8 +23,19 @@ import build123d as bd
 
 from kilndesigner.resolved import laid, steel
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
+from kilndesigner.resolved.plumbing import PlumbingConfig, PlumbingTopology, plumbing_parts
 from kilndesigner.resolved.solid import Curve, KilnPart, Solid, along_profile, box, less, profile
-from kilndesigner.resolved.steel import Member, angle
+from kilndesigner.resolved.steel import (
+    BarMember,
+    FlatBar,
+    Member,
+    Steel,
+    TieRod,
+    angle,
+    default_valve_spring,
+    flat_bar,
+    tie_rod_spec,
+)
 
 ARCH_VOUS_TARGET_M = 2.5 * laid.IN
 
@@ -126,6 +137,8 @@ class CrossdraftChimney(Strict):
 class CrossdraftFrame(Strict):
     corner: Value
     tie: Value
+    tie_rod: Value | None = None
+    spring: Value | None = None
 
 
 class CrossdraftBurners(Strict):
@@ -174,6 +187,7 @@ class CrossdraftKiln(Resolved):
     site: Site
     rating: Rating
     frame: CrossdraftFrame | None = None
+    plumbing: PlumbingConfig | None = None
     printed: CrossdraftPrinted = CrossdraftPrinted()
 
 
@@ -229,6 +243,8 @@ class CrossdraftGeometry:
     setting_height: float
     corner_angle: steel.Angle | None
     tie_angle: steel.Angle | None
+    tie_rod_name: str | None = None
+    spring_name: str | None = None
 
     @staticmethod
     def of(kiln: CrossdraftKiln) -> CrossdraftGeometry:
@@ -345,6 +361,24 @@ class CrossdraftGeometry:
             raise ValueError("setting does not fit inside chamber ware space")
         c_ang = None if kiln.frame is None else angle(kiln.frame.corner.text())
         t_ang = None if kiln.frame is None else angle(kiln.frame.tie.text())
+        rod_name = (
+            "1/2-13"
+            if kiln.frame is not None and kiln.frame.tie_rod is None
+            else (
+                None
+                if kiln.frame is None or kiln.frame.tie_rod is None
+                else kiln.frame.tie_rod.text()
+            )
+        )
+        spr_name = (
+            "Howards 98442"
+            if kiln.frame is not None and kiln.frame.spring is None
+            else (
+                None
+                if kiln.frame is None or kiln.frame.spring is None
+                else kiln.frame.spring.text()
+            )
+        )
         return CrossdraftGeometry(
             brick_length=bl,
             brick_width=bw,
@@ -394,6 +428,8 @@ class CrossdraftGeometry:
             setting_height=sh,
             corner_angle=c_ang,
             tie_angle=t_ang,
+            tie_rod_name=rod_name,
+            spring_name=spr_name,
         )
 
     @property
@@ -515,7 +551,7 @@ class CrossdraftGeometry:
         return max(self.box_height + 2 * self.brick_thickness, self.height * 0.75)
 
     @property
-    def frame_steel(self) -> tuple[Member, ...]:
+    def frame_steel(self) -> tuple[Steel, ...]:
         if self.corner_angle is None or self.tie_angle is None:
             return ()
         w2 = self.outside_width / 2
@@ -523,33 +559,228 @@ class CrossdraftGeometry:
         z0 = -self.pit_depth
         z1 = self.height + self.rise + self.arch_total + self.tie_angle.leg
         h = z1 - z0
-        out = [
+        body_y = y1 - y0
+        out: list[Steel] = [
             Member("front left post", "corner", self.corner_angle, (-w2, y0, z0), "z", h, (-1, -1)),
             Member("front right post", "corner", self.corner_angle, (w2, y0, z0), "z", h, (1, -1)),
             Member("back left post", "corner", self.corner_angle, (-w2, y1, z0), "z", h, (-1, 1)),
             Member("back right post", "corner", self.corner_angle, (w2, y1, z0), "z", h, (1, 1)),
             Member(
                 "front top tie",
-                "tie",
+                "top tie",
                 self.tie_angle,
                 (-w2, y0, z1),
                 "x",
                 self.outside_width,
                 (-1, -1),
             ),
+            Member(
+                "back top tie",
+                "top tie",
+                self.tie_angle,
+                (-w2, y1, z1),
+                "x",
+                self.outside_width,
+                (1, -1),
+            ),
+            Member(
+                "left top tie",
+                "top tie",
+                self.tie_angle,
+                (-w2, y0, z1),
+                "y",
+                body_y,
+                (-1, -1),
+            ),
+            Member(
+                "right top tie",
+                "top tie",
+                self.tie_angle,
+                (w2, y0, z1),
+                "y",
+                body_y,
+                (1, -1),
+            ),
+            Member(
+                "left bottom tie",
+                "bottom tie",
+                self.tie_angle,
+                (-w2, y0, z0),
+                "y",
+                body_y,
+                (-1, 1),
+            ),
+            Member(
+                "right bottom tie",
+                "bottom tie",
+                self.tie_angle,
+                (w2, y0, z0),
+                "y",
+                body_y,
+                (1, 1),
+            ),
         ]
-        if self.box_depth > laid.HAIR:
-            out.append(
-                Member(
-                    "back top tie",
-                    "tie",
-                    self.tie_angle,
-                    (-w2, y1, z1),
-                    "x",
-                    self.outside_width,
-                    (1, -1),
+        if self.spans == "across":
+            out.extend(
+                (
+                    Member(
+                        "left skewback brace",
+                        "skewback brace",
+                        self.tie_angle,
+                        (-w2, y0, self.height),
+                        "y",
+                        body_y,
+                        (-1, 1),
+                    ),
+                    Member(
+                        "right skewback brace",
+                        "skewback brace",
+                        self.tie_angle,
+                        (w2, y0, self.height),
+                        "y",
+                        body_y,
+                        (1, 1),
+                    ),
                 )
             )
+        else:
+            out.append(
+                Member(
+                    "front skewback brace",
+                    "skewback brace",
+                    self.tie_angle,
+                    (-w2, y0, self.height),
+                    "x",
+                    self.outside_width,
+                    (-1, 1),
+                )
+            )
+            if self.box_depth <= laid.HAIR or self.height > self.box_height + self.brick_thickness:
+                out.append(
+                    Member(
+                        "back skewback brace",
+                        "skewback brace",
+                        self.tie_angle,
+                        (-w2, y1, self.height),
+                        "x",
+                        self.outside_width,
+                        (1, 1),
+                    )
+                )
+        if self.tie_rod_name is not None:
+            rod_spec = tie_rod_spec(self.tie_rod_name)
+            spring = (
+                default_valve_spring(self.spring_name)
+                if self.spring_name is not None and self.spring_name != "none"
+                else None
+            )
+            overhang = spring.free_length + 0.020 if spring is not None else 0.035
+            rod_r = rod_spec.diameter / 2
+            z_rod = z1 + (spring.outer_diameter / 2 if spring is not None else rod_r)
+            saddle_h = z_rod - rod_r - z1
+            if self.spans == "across":
+                rod_len = self.outside_width + 2 * overhang
+                for idx, yr in enumerate((self.depth / 3.0, 2.0 * self.depth / 3.0), start=1):
+                    out.append(
+                        TieRod(
+                            f"arch tie rod {idx}",
+                            "tie rod",
+                            rod_spec,
+                            (-w2 - overhang, yr, z_rod),
+                            "x",
+                            rod_len,
+                            spring=spring,
+                        )
+                    )
+                    if saddle_h > 1e-4:
+                        for side_n, sx in (("left", -w2 - self.tie_angle.thickness), ("right", w2)):
+                            s_bar = flat_bar("1/4x2")
+                            out.append(
+                                BarMember(
+                                    f"tie rod {idx} {side_n} saddle",
+                                    "tie rod",
+                                    FlatBar(
+                                        "saddle",
+                                        saddle_h,
+                                        s_bar.width,
+                                        s_bar.weight,
+                                        saddle_h * s_bar.width,
+                                        s_bar.sx_strong,
+                                        s_bar.sx_weak,
+                                    ),
+                                    (sx, yr - s_bar.width / 2, z1),
+                                    "x",
+                                    self.tie_angle.thickness,
+                                    "z",
+                                )
+                            )
+            else:
+                chimney_out_x = self.chimney_width / 2 + self.chimney_wall
+                rod_x = min(w2 - 0.08, max(chimney_out_x + 0.08, w2 * 0.65))
+                rod_len = body_y + 2 * overhang
+                for idx, xr in enumerate((-rod_x, rod_x), start=1):
+                    out.append(
+                        TieRod(
+                            f"arch tie rod {idx}",
+                            "tie rod",
+                            rod_spec,
+                            (xr, y0 - overhang, z_rod),
+                            "y",
+                            rod_len,
+                            spring=spring,
+                        )
+                    )
+                    if saddle_h > 1e-4:
+                        for end_n, sy in (("front", y0 - self.tie_angle.thickness), ("back", y1)):
+                            s_bar = flat_bar("1/4x2")
+                            out.append(
+                                BarMember(
+                                    f"tie rod {idx} {end_n} saddle",
+                                    "tie rod",
+                                    FlatBar(
+                                        "saddle",
+                                        saddle_h,
+                                        s_bar.width,
+                                        s_bar.weight,
+                                        saddle_h * s_bar.width,
+                                        s_bar.sx_strong,
+                                        s_bar.sx_weak,
+                                    ),
+                                    (xr - s_bar.width / 2, sy, z1),
+                                    "y",
+                                    self.tie_angle.thickness,
+                                    "z",
+                                )
+                            )
+        # Chimney damper guide rails along the projecting damper slot
+        bar = flat_bar("1/4x1")
+        cw2 = self.chimney_width / 2
+        reach = cw2 + self.chimney_wall / 2
+        cy_b = self.chimney_y1 + self.chimney_wall
+        guide_len = self.chimney_depth + self.chimney_wall
+        dz0 = self.damper_z
+        out.extend(
+            (
+                BarMember(
+                    "damper guide left",
+                    "damper guide",
+                    bar,
+                    (-reach - bar.thickness, cy_b, dz0),
+                    "y",
+                    guide_len,
+                    "x",
+                ),
+                BarMember(
+                    "damper guide right",
+                    "damper guide",
+                    bar,
+                    (reach, cy_b, dz0),
+                    "y",
+                    guide_len,
+                    "x",
+                ),
+            )
+        )
         return tuple(out)
 
 
@@ -1235,5 +1466,22 @@ def build(kiln: CrossdraftKiln) -> CrossdraftSolid:
     parts += _arch_parts(kiln, g)
     parts += _chimney_parts(kiln, g)
     for m in g.frame_steel:
-        parts.append(KilnPart(m.name, "steel", m.section.name, m.solid))
+        parts.append(KilnPart(m.name, "steel", "A36 steel", m.solid))
+    if kiln.plumbing is not None:
+        x_hdr = -g.outside_width / 2 - 0.18
+        z_hdr = max(0.22, g.height * 0.25)
+        y_pts = (0.20 * g.depth, 0.80 * g.depth)
+        topo_s = kiln.plumbing.topology.text()
+        topo: PlumbingTopology = (
+            topo_s  # type: ignore[assignment]
+            if topo_s in ("venturi", "power-burner", "forced-air-pipe", "oil-drip")
+            else "venturi"
+        )
+        parts += plumbing_parts(
+            header_start=(x_hdr, y_pts[0], z_hdr),
+            header_axis="y",
+            header_length=max(0.25, y_pts[-1] - y_pts[0]),
+            burner_anchors=tuple((-g.outside_width / 2, y, z_hdr) for y in y_pts),
+            topology=topo,
+        )
     return Solid(g, tuple(parts))

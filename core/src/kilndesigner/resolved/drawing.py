@@ -67,9 +67,22 @@ FILLS = {
     "face-arch": ("#e9b98a", "xx"),
     "extension": ("#d9a38c", "//"),
     "steel": ("#111827", ""),
+    "rail": ("#1f2937", ""),
     "hardware": ("#7c3aed", ""),
+    "gasket": ("#d1d5db", ".."),
     "burner": ("#92400e", ""),
     "manifold": ("#4b5563", ""),
+    "plumbing": ("#334155", ""),
+    "blower": ("#2563eb", ""),
+}
+DEFAULT_NAMES: dict[str, str] = {
+    "rail": "steel guide & car rails",
+    "hardware": "door hinges & latches",
+    "gasket": "ceramic fiber door gasket",
+    "burner": "burners",
+    "manifold": "gas manifolds",
+    "plumbing": "burner plumbing & valves",
+    "blower": "combustion air blower",
 }
 # The lines a brick kiln's sheet draws over its sections
 PORT = "#b91c1c"
@@ -283,7 +296,7 @@ def legend(
             facecolor=FILLS[kind][0],
             hatch=FILLS[kind][1],
             edgecolor=INK,
-            label=f"{names[kind]}: {material}",
+            label=f"{names.get(kind, DEFAULT_NAMES.get(kind, kind))}: {material}",
         )
         for kind, material in materials.items()
     ]

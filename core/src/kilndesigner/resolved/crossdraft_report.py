@@ -12,8 +12,21 @@ from kilndesigner.resolved import crossdraft_heat
 from kilndesigner.resolved.box_gas_heat import BTU_HR, Flame
 from kilndesigner.resolved.crossdraft import CrossdraftGeometry, CrossdraftKiln, CrossdraftSolid
 from kilndesigner.resolved.crossdraft_heat import CrossdraftPath
+from kilndesigner.resolved.doors import BrickedDoorSpec, DoorCheckResult, check_bricked_door
 from kilndesigner.resolved.firing import Firing, SteadyLoss
+from kilndesigner.resolved.ironwork import (
+    ArchThrustInput,
+    FrameCheckResult,
+    check_buckstay_frame,
+    cut_list_markdown,
+    steel_cut_list,
+)
 from kilndesigner.resolved.model import Value
+from kilndesigner.resolved.plumbing import (
+    PlumbingCheckResult,
+    check_plumbing,
+    spec_from_config,
+)
 from kilndesigner.resolved.report import (
     FT3,
     IN,
@@ -26,7 +39,8 @@ from kilndesigner.resolved.report import (
     size_check,
     within_check,
 )
-from kilndesigner.units import si
+from kilndesigner.resolved.steel import Steel, default_valve_spring, tie_rod_spec
+from kilndesigner.units import parse_quantity, si
 
 IN_WC = 249.0889
 RULE_1_IFB = (7000.0, 10000.0)
@@ -44,11 +58,15 @@ class CrossdraftReport:
     path: CrossdraftPath
     firing: Firing
     empty: Firing
+    frame: tuple[Steel, ...] = ()
+    frame_check: FrameCheckResult | None = None
+    door_check: DoorCheckResult | None = None
+    plumbing_check: PlumbingCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
         rating = self.loss.chamber
-        return {
+        out: dict[str, Any] = {
             "name": self.kiln.name,
             "geometry": {
                 "outside_width_m": g.outside_width,
@@ -98,6 +116,18 @@ class CrossdraftReport:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.frame:
+            out["frame"] = {
+                "cut_list": [r.to_dict() for r in steel_cut_list(self.frame)],
+                "structural_check": (
+                    None if self.frame_check is None else self.frame_check.to_dict()
+                ),
+            }
+        if self.door_check is not None:
+            out["door_check"] = self.door_check.to_dict()
+        if self.plumbing_check is not None:
+            out["plumbing_check"] = self.plumbing_check.to_dict()
+        return out
 
     def markdown(self) -> str:
         loss, flame, p = self.loss, self.flame, self.path
@@ -158,6 +188,28 @@ class CrossdraftReport:
             f"- {climb_text(self.firing)}",
             f"- {climb_text(self.empty)}",
             "",
+            *(
+                [
+                    "## Steel frame & tie-rod check",
+                    "",
+                    self.frame_check.markdown() if self.frame_check is not None else "",
+                    "",
+                    cut_list_markdown(self.frame),
+                    "",
+                ]
+                if self.frame
+                else []
+            ),
+            *(
+                ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
+                if self.door_check is not None
+                else ()
+            ),
+            *(
+                ("## Burner plumbing & BOM", "", self.plumbing_check.markdown(), "")
+                if self.plumbing_check is not None
+                else ()
+            ),
             "## Chosen, not from a source",
             "",
             *(f"- `{path}` = {v.value}: {v.choice}" for path, v in self.kiln.choices()),
@@ -334,7 +386,89 @@ def report(
         ),
         *_brick_limits(kiln, loss),
     ]
-    return CrossdraftReport(kiln, g, tuple(checks), tuple(rules), loss, flame, path, fired, empty)
+    members = g.frame_steel
+    f_check: FrameCheckResult | None = None
+    if g.corner_angle is not None:
+        arch_rho = si(
+            parse_quantity(library.material(kiln.arch.material.text()).density, "[density]"),
+            "kg/m**3",
+        )
+        arch_len = g.body_depth if g.spans == "across" else g.outside_width
+        rod = tie_rod_spec(g.tie_rod_name) if g.tie_rod_name is not None else None
+        spring = (
+            default_valve_spring(g.spring_name)
+            if g.spring_name is not None and g.spring_name != "none"
+            else None
+        )
+        f_check = check_buckstay_frame(
+            ArchThrustInput(
+                span_m=g.arch_span,
+                rise_m=g.rise,
+                thickness_m=g.arch_thickness,
+                density_kg_m3=arch_rho,
+                arch_length_m=arch_len,
+                spring_height_m=g.height + g.pit_depth,
+                buckstay_span_m=g.top + g.pit_depth,
+                buckstay_section=g.corner_angle,
+                buckstay_count_per_side=2,
+                tie_rod=rod,
+                tie_rod_count=2 if rod is not None else 0,
+                spring=spring,
+            )
+        )
+        rules.append(
+            Check(
+                "Steel frame & arch tie rods",
+                "stress <= 12,000 psi hot binding limit",
+                f"buckstay {f_check.buckstay_utilization:.0%}"
+                + (
+                    f", rod {f_check.tie_rod_utilization:.0%}"
+                    if f_check.tie_rod_utilization is not None
+                    else ""
+                ),
+                "agrees" if f_check.status == "pass" else "differs",
+                "HarbisonWalker 12,000 psi hot-binding limit (kiln-hardware.md §4.7.4).",
+            )
+        )
+    door_check = check_bricked_door(
+        BrickedDoorSpec(
+            opening_width_m=g.door_width,
+            opening_height_m=g.door_height,
+            door_thickness_m=g.door_thickness,
+            door_material=kiln.door.material.text(),
+            brick_length_m=g.brick_length,
+            brick_width_m=g.brick_width,
+            brick_thickness_m=g.brick_thickness,
+            course_orientation="stretcher",
+        )
+    )
+    b_model = kiln.burners.model.text() if kiln.burners.model is not None else ""
+    plumbing_check = check_plumbing(
+        spec_from_config(
+            kiln.plumbing,
+            default_topology="power-burner" if "MB" in b_model.upper() else "venturi",
+            fuel=kiln.burners.fuel.text(),
+            burner_count=g.burner_count,
+            total_btu_hr=flame.gross / BTU_HR,
+            ambient_f=fahrenheit(kiln.site.ambient.kelvin()),
+            air_ratio=kiln.burners.air_ratio.number(),
+        )
+    )
+    return CrossdraftReport(
+        kiln,
+        g,
+        tuple(checks),
+        tuple(rules),
+        loss,
+        flame,
+        path,
+        fired,
+        empty,
+        frame=members,
+        frame_check=f_check,
+        door_check=door_check,
+        plumbing_check=plumbing_check,
+    )
 
 
 def heat_chart(kiln: CrossdraftKiln, res: CrossdraftReport) -> Figure:

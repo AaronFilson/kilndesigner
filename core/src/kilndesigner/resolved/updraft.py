@@ -87,6 +87,7 @@ class FloorBurners(Strict):
     # The heat put in at full fire, for each cubic foot of chamber. Left out, full fire is
     # every burner at its published rating: what a maker's "gas requirements" adds up
     firing_rate: Value | None = None
+    center_burners: Value | None = None
 
 
 class ExitFlues(Strict):
