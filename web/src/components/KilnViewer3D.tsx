@@ -7,7 +7,9 @@ import {
   buildResolvedCadMesh,
   isPreviewDoorOrPlug,
   isResolvedDoorOrPlugPart,
+  isResolvedPlumbingPart,
   isResolvedRoofPart,
+  isResolvedSteelPart,
   orbitCameraMatrix,
   projectMeshToSvgFaces,
   type KilnMesh3D,
@@ -234,6 +236,8 @@ export function KilnViewer3D({
   const [wireframe, setWireframe] = useState(false);
   const [explodeLayers, setExplodeLayers] = useState(false);
   const [showOvercoat, setShowOvercoat] = useState(false);
+  const [showSteel, setShowSteel] = useState(true);
+  const [showPlumbing, setShowPlumbing] = useState(true);
   const [forceSvg, setForceSvg] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
@@ -251,6 +255,14 @@ export function KilnViewer3D({
   const modelName = resolvedMesh?.name ?? preview?.name ?? "Kiln";
   const hasOvercoat = useMemo(
     () => Boolean(resolvedMesh?.parts.some((p) => p.kind.toLowerCase() === "overcoat")),
+    [resolvedMesh],
+  );
+  const hasSteel = useMemo(
+    () => Boolean(resolvedMesh?.parts.some(isResolvedSteelPart)),
+    [resolvedMesh],
+  );
+  const hasPlumbing = useMemo(
+    () => Boolean(resolvedMesh?.parts.some(isResolvedPlumbingPart)),
     [resolvedMesh],
   );
   const hasRoof = useMemo(
@@ -281,6 +293,8 @@ export function KilnViewer3D({
         openDoorsAndPlugs,
         explodeLayers,
         hideOvercoat: hasOvercoat && !showOvercoat,
+        hideSteel: hasSteel && !showSteel,
+        hidePlumbing: hasPlumbing && !showPlumbing,
       });
     }
     if (preview) {
@@ -305,6 +319,10 @@ export function KilnViewer3D({
     explodeLayers,
     hasOvercoat,
     showOvercoat,
+    hasSteel,
+    showSteel,
+    hasPlumbing,
+    showPlumbing,
   ]);
 
   const useWebGL = !forceSvg && !webglUnavailable && mesh.triangleCount > 0;
@@ -367,6 +385,8 @@ export function KilnViewer3D({
     setWireframe(false);
     setExplodeLayers(false);
     setShowOvercoat(false);
+    setShowSteel(true);
+    setShowPlumbing(true);
   };
 
   return (
@@ -478,6 +498,26 @@ export function KilnViewer3D({
               onChange={(e) => setShowOvercoat(e.target.checked)}
             />
             Mud overcoat
+          </label>
+        )}
+        {hasSteel && (
+          <label className="v2-toggle">
+            <input
+              type="checkbox"
+              checked={showSteel}
+              onChange={(e) => setShowSteel(e.target.checked)}
+            />
+            Show steel
+          </label>
+        )}
+        {hasPlumbing && (
+          <label className="v2-toggle">
+            <input
+              type="checkbox"
+              checked={showPlumbing}
+              onChange={(e) => setShowPlumbing(e.target.checked)}
+            />
+            Show plumbing
           </label>
         )}
         <button

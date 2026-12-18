@@ -36,6 +36,10 @@ export interface Mesh3DOptions {
   explodeLayers?: boolean;
   /** Omit outer clay/earth overcoat solids so individual laid brick courses remain visible. */
   hideOvercoat?: boolean;
+  /** Omit steel frame, tie rods, rails, door hardware, and gaskets so brick courses are clear. */
+  hideSteel?: boolean;
+  /** Omit burner plumbing, manifolds, blowers, and burners from the resolved CAD scene. */
+  hidePlumbing?: boolean;
 }
 
 export interface MeshFace3D {
@@ -1304,6 +1308,16 @@ export function isPreviewDoorOrPlug(op: Opening2D): boolean {
   return /door|plug|spy|stoke|peep/i.test(op.kind) || /door|plug|spy|stoke|peep/i.test(op.name);
 }
 
+/** True when a resolved CAD part is structural steelwork, rail, hardware, or door gasket. */
+export function isResolvedSteelPart(part: { kind: string }): boolean {
+  return /steel|band|angle|iron|frame|hardware|rail|gasket/i.test(part.kind);
+}
+
+/** True when a resolved CAD part is burner plumbing, manifold, blower, or burner. */
+export function isResolvedPlumbingPart(part: { kind: string }): boolean {
+  return /plumbing|blower|burner|manifold/i.test(part.kind);
+}
+
 function buildOpening(builder: MeshBuilder, op: Opening2D, openDoorsAndPlugs = false): void {
   if (op.x_centre == null && op.y_centre == null) return;
   let xc = op.x_centre ?? 0;
@@ -1584,7 +1598,12 @@ export function buildKilnMesh(
 function resolvedPartHex(kind: string, material: string | null | undefined, index: number): string {
   const mat = (material ?? "").toLowerCase();
   const k = kind.toLowerCase();
-  if (/steel|band|angle|iron|frame|hardware|element/.test(k) || /steel/.test(mat)) return "#5a6878";
+  if (/gasket/.test(k)) return "#dcd6cc";
+  if (/blower/.test(k)) return "#3b6ea5";
+  if (/plumbing|manifold|burner/.test(k)) return "#3f4c59";
+  if (/steel|band|angle|iron|frame|hardware|rail|element/.test(k) || /steel/.test(mat)) {
+    return "#5a6878";
+  }
   if (/shelf|post|kiln_furniture|furniture/.test(k)) return "#d8c7a8";
   if (/overcoat/.test(k)) return "#b59b7c";
   if (/hillside|bank|fill/.test(k)) return "#8d8273";
@@ -1711,6 +1730,8 @@ export function buildResolvedCadMesh(
   const builder = new MeshBuilder();
   const explodeShift = options.explodeLayers === true ? 0.015 : 0;
   const hideOvercoat = options.hideOvercoat === true;
+  const hideSteel = options.hideSteel === true;
+  const hidePlumbing = options.hidePlumbing === true;
   const hideRoof = options.hideRoof === true;
   const openDoorsAndPlugs = options.openDoorsAndPlugs === true;
 
@@ -1743,6 +1764,12 @@ export function buildResolvedCadMesh(
 
   meshData.parts.forEach((part, idx) => {
     if (hideOvercoat && part.kind.toLowerCase() === "overcoat") {
+      return;
+    }
+    if (hideSteel && isResolvedSteelPart(part)) {
+      return;
+    }
+    if (hidePlumbing && isResolvedPlumbingPart(part)) {
       return;
     }
     if (hideRoof && isResolvedRoofPart(part)) {

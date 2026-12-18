@@ -231,6 +231,8 @@ def _box_electric_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[dict
             "backup": {"value": "1 in", "choice": "matches wall backup"},
             "material": {"value": "ifb-jm26", "choice": "as walls"},
             "backup_material": {"value": "kaowool-blanket-8pcf", "choice": "as walls"},
+            "hinged": {"value": 1, "choice": "hinged steel-framed front door"},
+            "gasket": {"value": "0.25 in", "choice": "ceramic fiber door gasket"},
         },
         "elements": {
             "power": {"value": f"{power_w} W", "source": "synth-brief"},
@@ -427,6 +429,14 @@ def _catenary_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[dict[str
             "air_ratio": {
                 "value": 1.15 if brief.atmosphere != "oxidation" else 1.1,
                 "source": "synth-brief",
+            },
+        },
+        "plumbing": {
+            "topology": {"value": "venturi", "choice": "atmospheric venturi gas manifold"},
+            "supply_run": {"value": "20 ft", "choice": "standard studio regulator-to-kiln run"},
+            "tank_type": {
+                "value": "250gal" if fuel_name == "propane" else "line",
+                "choice": "vaporization tank or utility gas line",
             },
         },
         "setting": {
@@ -834,6 +844,14 @@ def _crossdraft_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[dict[s
                 if brief.atmosphere == "reduction"
                 else 1.05,
                 "source": "synth-brief",
+            },
+        },
+        "plumbing": {
+            "topology": {"value": "venturi", "choice": "atmospheric venturi gas manifold"},
+            "supply_run": {"value": "20 ft", "choice": "standard studio regulator-to-kiln run"},
+            "tank_type": {
+                "value": "250gal" if fuel_name == "propane" else "line",
+                "choice": "vaporization tank or utility gas line",
             },
         },
         "setting": {

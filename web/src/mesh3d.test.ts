@@ -7,7 +7,9 @@ import {
   clipFacesAtPlane,
   isPreviewDoorOrPlug,
   isResolvedDoorOrPlugPart,
+  isResolvedPlumbingPart,
   isResolvedRoofPart,
+  isResolvedSteelPart,
   orbitCameraMatrix,
   projectMeshToSvgFaces,
 } from "./mesh3d";
@@ -1182,5 +1184,53 @@ describe("orbitCameraMatrix and projectMeshToSvgFaces", () => {
     preview.roofs[0]!.layers = [{ material: "tatami-fireclay-brick", role: "hot-face", thickness_m: 0.15 }];
     const tatamiMesh = buildKilnMesh(preview);
     expect(tatamiMesh.faces.some((f) => f.layer === "roof:vault" && f.color === "#d9c29c")).toBe(true);
+  });
+
+  it("toggles resolved steelwork and plumbing layers and assigns distinct part colors", () => {
+    const tri = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => ({
+      positions: [x0, y0, z0, x1, y0, z0, x0, y1, z1],
+      indices: [0, 1, 2],
+    });
+    const cad: V2ResolvedMeshResponse = {
+      id: "layers-cad",
+      name: "Layers CAD",
+      units: "m",
+      part_count: 6,
+      bounds: { min: [-1, -1, 0], max: [1, 1, 1.5] },
+      parts: [
+        { name: "left wall", kind: "wall", material: "ifb-k23", ...tri(-0.8, 0, 0, -0.6, 1, 1) },
+        { name: "car rail", kind: "rail", material: "a36-steel", ...tri(-0.5, -0.2, 0, -0.4, 1.2, 0.1) },
+        { name: "door gasket", kind: "gasket", material: "ceramic-fiber", ...tri(-0.3, 0, 0.1, 0.3, 0.05, 0.8) },
+        { name: "gas manifold", kind: "plumbing", material: "sch40-black-iron", ...tri(-0.6, -0.3, 0.2, 0.6, -0.2, 0.25) },
+        { name: "dayton blower", kind: "blower", material: "cast-aluminum", ...tri(0.6, -0.35, 0.15, 0.8, -0.15, 0.35) },
+        { name: "venturi 1", kind: "burner", material: "cast-iron", ...tri(-0.1, -0.25, 0.2, 0.1, 0, 0.25) },
+      ],
+    };
+    expect(isResolvedSteelPart({ kind: "rail" })).toBe(true);
+    expect(isResolvedSteelPart({ kind: "gasket" })).toBe(true);
+    expect(isResolvedSteelPart({ kind: "wall" })).toBe(false);
+    expect(isResolvedPlumbingPart({ kind: "plumbing" })).toBe(true);
+    expect(isResolvedPlumbingPart({ kind: "blower" })).toBe(true);
+    expect(isResolvedPlumbingPart({ kind: "steel" })).toBe(false);
+
+    const allOn = buildResolvedCadMesh(cad);
+    const colorOf = (part: string) => allOn.faces.find((f) => f.part === part)?.color;
+    expect(colorOf("car rail")).toBe("#5a6878");
+    expect(colorOf("door gasket")).toBe("#dcd6cc");
+    expect(colorOf("gas manifold")).toBe("#3f4c59");
+    expect(colorOf("dayton blower")).toBe("#3b6ea5");
+    expect(colorOf("venturi 1")).toBe("#3f4c59");
+
+    const noSteel = buildResolvedCadMesh(cad, { hideSteel: true });
+    expect(noSteel.faces.some((f) => f.part === "car rail" || f.part === "door gasket")).toBe(false);
+    expect(noSteel.faces.some((f) => f.part === "gas manifold")).toBe(true);
+
+    const noPlumbing = buildResolvedCadMesh(cad, { hidePlumbing: true });
+    expect(
+      noPlumbing.faces.some(
+        (f) => f.part === "gas manifold" || f.part === "dayton blower" || f.part === "venturi 1",
+      ),
+    ).toBe(false);
+    expect(noPlumbing.faces.some((f) => f.part === "left wall")).toBe(true);
   });
 });

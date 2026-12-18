@@ -2950,6 +2950,34 @@ describe("V2SheetChecksView", () => {
 
     rerender(<KilnViewer3D />);
     expect(screen.getByText("No 3D chamber or roof geometry available to render.")).toBeTruthy();
+
+    // Steelwork & burner plumbing layer toggles default on and reset with Reset camera
+    const ironPlumbingMesh: V2ResolvedMeshResponse = {
+      id: "iron-plumbing-kiln",
+      name: "Iron & Plumbing Kiln",
+      units: "m",
+      part_count: 5,
+      bounds: { min: [-0.6, -0.2, 0], max: [0.6, 1.4, 1.2] },
+      parts: [
+        { name: "left wall", kind: "wall", material: "ifb-k23", positions: [-0.5, 0, 0, -0.3, 0, 0, -0.3, 1.0, 0.8], indices: [0, 1, 2] },
+        { name: "corner post", kind: "steel", material: "a36-steel", positions: [-0.55, 0, 0, -0.5, 0, 0, -0.5, 0.1, 1.0], indices: [0, 1, 2] },
+        { name: "door gasket", kind: "gasket", material: "ceramic-fiber", positions: [-0.3, -0.02, 0, 0.3, -0.02, 0, 0, -0.02, 0.7], indices: [0, 1, 2] },
+        { name: "gas manifold", kind: "plumbing", material: "sch40-black-iron", positions: [-0.4, -0.15, 0.2, 0.4, -0.15, 0.2, 0, -0.15, 0.25], indices: [0, 1, 2] },
+        { name: "dayton blower", kind: "blower", material: "cast-aluminum", positions: [0.4, -0.2, 0.15, 0.6, -0.2, 0.15, 0.5, -0.1, 0.35], indices: [0, 1, 2] },
+      ],
+    };
+    rerender(<KilnViewer3D resolvedMesh={ironPlumbingMesh} />);
+    const steelBox = screen.getByLabelText("Show steel") as HTMLInputElement;
+    const plumbingBox = screen.getByLabelText("Show plumbing") as HTMLInputElement;
+    expect(steelBox.checked).toBe(true);
+    expect(plumbingBox.checked).toBe(true);
+    fireEvent.click(steelBox);
+    fireEvent.click(plumbingBox);
+    expect(steelBox.checked).toBe(false);
+    expect(plumbingBox.checked).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Reset camera" }));
+    expect(steelBox.checked).toBe(true);
+    expect(plumbingBox.checked).toBe(true);
   });
 
   it("synthesizes schema-2 and schema-3 brick-by-brick CAD models in KilnSynthesizer", async () => {
