@@ -1127,7 +1127,16 @@ class V2SynthesizeResolvedResponse(BaseModel):
     """Synthesized ``schema: 3`` brick-by-brick CAD kiln, 3D mesh, SVG cut-sheet, and report."""
 
     name: str
-    kind: Literal["box-electric", "catenary", "groundhog", "crossdraft"]
+    kind: Literal[
+        "box-electric",
+        "round-electric",
+        "catenary",
+        "groundhog",
+        "crossdraft",
+        "updraft-box",
+        "box-gas",
+        "downdraft-fuel",
+    ]
     yaml_text: str
     part_count: int
     total_volume_m3: float

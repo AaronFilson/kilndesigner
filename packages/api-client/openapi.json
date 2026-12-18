@@ -8602,9 +8602,13 @@
             "type": "string",
             "enum": [
               "box-electric",
+              "round-electric",
               "catenary",
               "groundhog",
-              "crossdraft"
+              "crossdraft",
+              "updraft-box",
+              "box-gas",
+              "downdraft-fuel"
             ],
             "title": "Kind"
           },

@@ -23,7 +23,16 @@ from kilndesigner.v2.synthesize import (
     find_nearest_references,
 )
 
-ResolvedKind = Literal["box-electric", "catenary", "groundhog", "crossdraft"]
+ResolvedKind = Literal[
+    "box-electric",
+    "round-electric",
+    "catenary",
+    "groundhog",
+    "crossdraft",
+    "updraft-box",
+    "box-gas",
+    "downdraft-fuel",
+]
 
 CONE_TEMP_F: dict[str, int] = {
     "06": 1828,
@@ -58,11 +67,21 @@ def _snap_steps(
 
 def _select_kernel(brief: KilnDesignBrief) -> ResolvedKind:
     if brief.fuel_kind == "electric":
-        return "box-electric"
+        return "round-electric" if brief.roof_preference == "flat" else "box-electric"
     if brief.draft_kind == "catenary" or brief.roof_preference == "catenary":
         return "catenary"
     if brief.fuel_kind == "wood":
         return "groundhog"
+    if brief.draft_kind == "updraft":
+        return "updraft-box"
+    if (
+        brief.draft_kind == "downdraft"
+        and brief.fuel_kind in ("propane", "natural_gas")
+        and brief.atmosphere != "salt_soda"
+    ):
+        return "box-gas" if brief.roof_preference == "vault" else "downdraft-fuel"
+    if brief.draft_kind == "downdraft" and brief.fuel_kind == "oil":
+        return "downdraft-fuel"
     return "crossdraft"
 
 
@@ -939,21 +958,644 @@ class SynthesizedResolved:
         }
 
 
+def _round_electric_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    ware_m3 = max(float(brief.ware_volume_l) / 1000.0, 0.04)
+    target_chamber_m3 = ware_m3 / 0.65
+    face_in, wall_in, course_in = 9.0, 3.0, 4.5
+    max_outer_in = brief.max_outer_width_m / IN if brief.max_outer_width_m is not None else 999.0
+
+    chosen: tuple[int, int, float, float] | None = None
+    for sides in (8, 10, 12):
+        half_ang = math.pi / sides
+        outer_apothem_in = face_in / (2.0 * math.tan(half_ang))
+        if 2.0 * outer_apothem_in / math.cos(half_ang) > max_outer_in:
+            continue
+        inner_apothem_in = outer_apothem_in - wall_in
+        area_in2 = sides * (inner_apothem_in**2) * math.tan(half_ang)
+        for courses in (4, 6, 8, 10):
+            depth_in = courses * course_in
+            vol_m3 = (area_in2 * depth_in) * (IN**3)
+            if vol_m3 >= target_chamber_m3:
+                chosen = (sides, courses, vol_m3, depth_in)
+                break
+        if chosen is not None:
+            break
+    if chosen is None:
+        sides, courses = 10, 6
+        half_ang = math.pi / sides
+        inner_apothem_in = face_in / (2.0 * math.tan(half_ang)) - wall_in
+        depth_in = courses * course_in
+        vol_m3 = (sides * (inner_apothem_in**2) * math.tan(half_ang) * depth_in) * (IN**3)
+    else:
+        sides, courses, vol_m3, depth_in = chosen
+
+    ch_ft3 = vol_m3 / (0.3048**3)
+    power_w = round(max(6000.0, 1450.0 * ch_ft3 * _hours_scale(brief, 8.5)))
+    el_count = courses * 2
+    in_series = 2
+    voltage_v = 240
+    alloy = library.alloy("kanthal-a1")
+    cone_key, cone_f = _cone_spec(brief.target_cone)
+    t_k = float(si(Q_(cone_f, "degF"), "K"))
+    gauge = 12
+    for cand_g in (12, 13, 11, 14, 10):
+        d_w = si(library.awg_diameter(cand_g), "m")
+        w = resolved_elements.wire(alloy, power_w / el_count, voltage_v / in_series, d_w, t_k)
+        if w.surface_load / (IN**-2) <= 17.0:
+            gauge = cand_g
+            break
+
+    wall_mat = "ifb-k26" if cone_f >= 2330 else "ifb-k23"
+    doc: dict[str, Any] = {
+        "schema": 3,
+        "kind": "round-electric",
+        "name": brief.name,
+        "sources": _common_sources(),
+        "chamber": {
+            "sides": {"value": sides, "source": "synth-brief"},
+            "brick_face": {"value": f"{face_in:g} in", "source": "hwi-shapes"},
+            "wall": {"value": f"{wall_in:g} in", "choice": "3 in insulating firebrick ring"},
+            "course": {"value": f"{course_in:g} in", "source": "hwi-shapes"},
+            "depth": {"value": f"{depth_in:g} in", "source": "synth-brief"},
+            "material": {"value": wall_mat, "choice": "cone-rated IFB lining"},
+        },
+        "floor": {
+            "thickness": {"value": "3 in", "choice": "3 in insulating slab"},
+            "material": {"value": wall_mat, "choice": "matching wall IFB"},
+        },
+        "lid": {
+            "thickness": {"value": "3 in", "choice": "3 in hinged lid slab"},
+            "material": {"value": wall_mat, "choice": "matching wall IFB"},
+        },
+        "peepholes": {
+            "count": {"value": 2, "choice": "two peepholes dividing even courses"},
+            "diameter": {"value": "1 in", "choice": "1 in tapered peep plug"},
+            "height_in_course": {"value": "2.25 in", "choice": "centered between grooves"},
+        },
+        "grooves": {"per_course": {"value": 2, "choice": "two element grooves per course"}},
+        "stand": {
+            "height": {"value": "8 in", "choice": "8 in tubular steel stand"},
+            "section": {"value": "2x2x1/8", "choice": "2 in square steel tube legs"},
+        },
+        "shell": {
+            "wall_emissivity": {"value": 0.25, "source": "cibse"},
+            "brick_emissivity": {"value": 0.93, "source": "cibse"},
+        },
+        "elements": {
+            "power": {"value": f"{power_w} W", "source": "synth-brief"},
+            "voltage": {"value": f"{voltage_v} V", "choice": "standard 240 V studio circuit"},
+            "phase": {"value": 1, "choice": "single-phase supply"},
+            "count": {"value": el_count, "choice": "one coil per groove round"},
+            "in_series": {"value": in_series, "choice": "two coils wired in series"},
+            "alloy": {"value": "kanthal-a1", "choice": "FeCrAl kiln alloy"},
+            "wire_gauge": {"value": gauge, "source": "synth-brief"},
+            "coil_ratio": {"value": 5.5, "choice": "within Kanthal 5-6 range"},
+        },
+        "load": {
+            "ware": {"value": f"{round(max(25.0, ch_ft3 * 11.0))} lb", "source": "synth-brief"},
+            "shelves": {
+                "value": f"{round(max(20.0, ch_ft3 * 10.0))} lb",
+                "choice": "cordierite furniture load",
+            },
+            "material": {"value": "firebrick-medium-duty-smithfield", "choice": "VDI clay cp"},
+        },
+        "site": {"ambient": {"value": "70 degF", "choice": "indoor studio ambient"}},
+        "rating": {
+            "cone": {"value": cone_key, "source": "synth-brief"},
+            "temperature": {"value": f"{cone_f} degF", "source": "synth-brief"},
+        },
+    }
+    rationale = [
+        {
+            "parameter": "kernel",
+            "value": "round-electric (schema: 3)",
+            "reason": "Flat top-loading electric brief routes to faceted IFB polygon ring.",
+        },
+        {
+            "parameter": "chamber_geometry",
+            "value": f"{sides} sides, {courses} courses ({depth_in:g} in deep, {ch_ft3:.1f} cu ft)",
+            "reason": "Whole 9 in mitred wall bricks with grooves avoiding centered peepholes.",
+        },
+        {
+            "parameter": "elements",
+            "value": f"{power_w} W @ {voltage_v}V, {el_count}x AWG {gauge} Kanthal A-1",
+            "reason": "Sized to maintain Kanthal wire surface load below 17 W/sq in.",
+        },
+    ]
+    return doc, rationale
+
+
+def _updraft_box_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    ware_m3 = max(float(brief.ware_volume_l) / 1000.0, 0.15)
+    target_in3 = (ware_m3 / 0.45) / (IN**3)
+    side_in = target_in3 ** (1.0 / 3.0)
+    max_w = (
+        int(max(36.0, brief.max_outer_width_m / IN - 14.5) // 4.5)
+        if brief.max_outer_width_m is not None
+        else None
+    )
+    w_in = _snap_steps(max(36.0, side_in * 1.05), 4.5, 8, max_w)
+    d_in = _snap_steps(max(27.0, target_in3 / (w_in * max(30.0, side_in))), 4.5, 6)
+    h_in = _snap_steps(max(31.5, target_in3 / (w_in * d_in)), 4.5, 7)
+    rise_in = round(w_in / 8.0, 3)
+    per_side = 2 if d_in < 32.0 else (3 if d_in < 42.0 else 4)
+    ch_ft3 = (w_in * d_in * h_in) / 1728.0
+    cone_key, cone_f = _cone_spec(brief.target_cone)
+    fuel_name = "propane" if brief.fuel_kind == "propane" else "natural-gas"
+    setting_w = round(w_in - 9.5, 2)
+    setting_d = round(d_in - 9.5, 2)
+    flue_len = max(4.5, round(w_in * 0.11, 2))
+    doc: dict[str, Any] = {
+        "schema": 3,
+        "kind": "updraft-box",
+        "name": brief.name,
+        "sources": _common_sources(),
+        "chamber": {
+            "width": {"value": f"{w_in:g} in", "source": "synth-brief"},
+            "depth": {"value": f"{d_in:g} in", "source": "synth-brief"},
+            "height": {"value": f"{h_in:g} in", "source": "synth-brief"},
+            "wall": {"value": "4.5 in", "source": "hwi-shapes"},
+            "backup": {"value": "2.5 in", "choice": "insulating backup course"},
+            "material": {"value": "ifb-k26", "choice": "Cone 10 hot face"},
+            "backup_material": {"value": "ifb-k23", "choice": "lower-conductivity backup"},
+        },
+        "arch": {
+            "rise": {"value": f"{rise_in:g} in", "source": "olsen-rules"},
+            "thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "backup": {"value": "2.5 in", "choice": "arch backup insulation"},
+            "lip": {"value": "2.5 in", "choice": "skewback seat lip"},
+            "material": {"value": "ifb-k26", "choice": "as walls"},
+            "backup_material": {"value": "ifb-k23", "choice": "as backup"},
+        },
+        "floor": {
+            "thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "backup": {"value": "2.5 in", "choice": "sub-floor thermal protection"},
+            "material": {"value": "ifb-k26", "choice": "as walls"},
+            "backup_material": {"value": "ifb-k23", "choice": "as backup"},
+        },
+        "door": {
+            "thickness": {"value": "7 in", "choice": "flush butt door"},
+            "side_gap": {"value": "0.5 in", "choice": "hinge/latch swing gap"},
+            "sill_gap": {"value": "0.25 in", "choice": "top/bottom clearance"},
+            "material": {"value": "ifb-k26", "choice": "as walls"},
+        },
+        "setting": {
+            "width": {"value": f"{setting_w:g} in", "source": "synth-brief"},
+            "depth": {"value": f"{setting_d:g} in", "source": "synth-brief"},
+            "height": {"value": f"{h_in:g} in", "source": "synth-brief"},
+        },
+        "burners": {
+            "fuel": {"value": fuel_name, "source": "synth-brief"},
+            "model": {"value": "GACO MR750", "choice": "ambient venturi burner"},
+            "firing_rate": {"value": "10000 Btu/hr/ft**3", "source": "olsen-rules"},
+            "air_ratio": {
+                "value": 1.1 if brief.atmosphere == "oxidation" else 0.96,
+                "source": "synth-brief",
+            },
+            "per_side": {"value": per_side, "source": "olsen-rules"},
+            "port_diameter": {"value": "2.5 in", "choice": "floor port opening"},
+            "from_end": {"value": "2 in", "choice": "end clearance to joist bay"},
+            "tip_below": {"value": "1 in", "choice": "tip setback below hearth"},
+            "length": {"value": "8 in", "choice": "burner barrel"},
+            "head": {"value": "2.5 in", "choice": "burner head diameter"},
+            "manifold": {"value": "1.25 in", "choice": "tube manifold"},
+        },
+        "flues": {
+            "count": {"value": 2, "source": "olsen-rules"},
+            "width": {"value": "4.5 in", "source": "hwi-shapes"},
+            "length": {"value": f"{flue_len:g} in", "source": "olsen-rules"},
+            "damper_thickness": {"value": "1 in", "choice": "shelf damper slab"},
+            "damper_material": {"value": "firebrick-high-duty-jet-dp", "choice": "damper slab"},
+        },
+        "frame": {
+            "corner": {"value": "L3x3x1/4", "source": "olsen-rules"},
+            "top_tie": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "bottom_tie": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "floor_perimeter": {"value": "L4x4x1/4", "source": "olsen-rules"},
+            "skewback_brace": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "floor_joist": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "door_frame": {"value": "L3x3x1/4", "choice": "matches corner thickness"},
+            "door_brace": {"value": "L2x2x1/4", "choice": "diagonal angle brace"},
+            "stand": {"value": "10.5 in", "choice": "floor clearance height"},
+        },
+        "hardware": {
+            "hinges": {"value": 3, "choice": "three hinged points"},
+            "hinge_length": {"value": "9 in", "choice": "hinge strap length"},
+            "latches": {"value": 2, "choice": "top & bottom pipe latches"},
+            "latch_from_end": {"value": 0.1, "choice": "10% inset from door ends"},
+            "latch_sleeve": {"value": "4.5 in", "choice": "welded pipe sleeve"},
+            "latch_reach": {"value": "1 in", "choice": "latch rod bearing reach"},
+            "pipe": {"value": "1 in", "choice": "sleeve diameter"},
+            "rod": {"value": "0.75 in", "choice": "latch pin diameter"},
+        },
+        "shell": {"brick_emissivity": {"value": 0.93, "source": "cibse"}},
+        "load": {
+            "ware": {"value": f"{round(max(40.0, ch_ft3 * 12.0))} lb", "source": "synth-brief"},
+            "shelves": {"value": f"{round(max(25.0, ch_ft3 * 8.0))} lb", "choice": "SiC shelves"},
+            "material": {"value": "firebrick-medium-duty-smithfield", "choice": "VDI clay cp"},
+        },
+        "site": {"ambient": {"value": "70 degF", "choice": "studio ambient"}},
+        "rating": {
+            "cone": {"value": cone_key, "source": "synth-brief"},
+            "temperature": {"value": f"{cone_f} degF", "source": "synth-brief"},
+        },
+        "plumbing": {
+            "topology": {"value": "venturi", "choice": "two-side perimeter manifold"},
+            "supply_run": {"value": "20 ft", "choice": "regulator to kiln run"},
+            "tank_type": {
+                "value": "250gal" if fuel_name == "propane" else "line",
+                "choice": "vaporization tank or utility gas line",
+            },
+        },
+    }
+    rationale = [
+        {
+            "parameter": "kernel",
+            "value": "updraft-box (schema: 3)",
+            "reason": "Updraft fuel brief routes to Olsen-frame butt-door box updraft.",
+        },
+        {
+            "parameter": "chamber_and_burners",
+            "value": f"{w_in:g} x {d_in:g} x {h_in:g} in, {per_side * 2} perimeter burners",
+            "reason": "Port pitch keeps joists clear beneath floor ports; 4.75 in firing aisle.",
+        },
+    ]
+    return doc, rationale
+
+
+def _box_gas_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    ware_m3 = max(float(brief.ware_volume_l) / 1000.0, 0.15)
+    target_in3 = (ware_m3 / 0.5) / (IN**3)
+    side_in = target_in3 ** (1.0 / 3.0)
+    max_w = (
+        int(max(27.0, brief.max_outer_width_m / IN - 18.0) // 4.5)
+        if brief.max_outer_width_m is not None
+        else None
+    )
+    w_in = _snap_steps(max(27.0, side_in), 4.5, 6, max_w)
+    d_in = _snap_steps(max(31.5, target_in3 / (w_in * max(30.0, side_in))), 4.5, 7)
+    h_in = _snap_steps(max(30.0, target_in3 / (w_in * d_in)), 2.5, 12)
+    rise_in = round(w_in / 6.0, 2)
+    ch_ft3 = (w_in * d_in * h_in) / 1728.0
+    cone_key, cone_f = _cone_spec(brief.target_cone)
+    fuel_name = "propane" if brief.fuel_kind == "propane" else "natural-gas"
+    flues = 2 if w_in < 31.5 else 3
+    doc: dict[str, Any] = {
+        "schema": 3,
+        "kind": "box-gas",
+        "name": brief.name,
+        "sources": _common_sources(),
+        "chamber": {
+            "width": {"value": f"{w_in:g} in", "source": "synth-brief"},
+            "depth": {"value": f"{d_in:g} in", "source": "synth-brief"},
+            "height": {"value": f"{h_in:g} in", "source": "synth-brief"},
+            "wall": {"value": "9 in", "source": "hwi-shapes"},
+            "reveal": {"value": "4.5 in", "choice": "front door reveal surround"},
+            "material": {"value": "ifb-k26", "choice": "Cone 10 IFB hot face"},
+        },
+        "arch": {
+            "rise": {"value": f"{rise_in:g} in", "source": "olsen-rules"},
+            "thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "lip": {"value": "2.5 in", "choice": "Olsen skewback setback"},
+            "material": {"value": "ifb-k26", "choice": "as walls"},
+            "cover": {"value": "2 in", "choice": "level crown cover"},
+            "fill_material": {"value": "ifb-k26", "choice": "insulating crown fill"},
+        },
+        "hearth": {
+            "slab": {"value": "4.5 in", "source": "hwi-shapes"},
+            "gap": {"value": "4.5 in", "choice": "front drop-flue slot"},
+            "flues": {"value": flues, "source": "olsen-rules"},
+            "flue_width": {"value": "4.5 in", "source": "hwi-shapes"},
+            "flue_height": {"value": "4.5 in", "source": "hwi-shapes"},
+            "web": {"value": "4.5 in", "source": "hwi-shapes"},
+            "base": {"value": "2.5 in", "source": "hwi-shapes"},
+            "material": {"value": "firebrick-high-duty-jet-dp", "choice": "dense hearth"},
+        },
+        "door": {
+            "thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "lap": {"value": "2.25 in", "choice": "side & bottom door overlap"},
+            "top_lap": {"value": "1.5 in", "choice": "crown door overlap"},
+            "material": {"value": "ifb-k26", "choice": "as walls"},
+        },
+        "setting": {
+            "width": {"value": f"{round(w_in - 9.0, 1):g} in", "source": "synth-brief"},
+            "depth": {"value": f"{round(d_in - 13.5, 1):g} in", "source": "synth-brief"},
+        },
+        "burners": {
+            "fuel": {"value": fuel_name, "source": "synth-brief"},
+            "model": {"value": "MB200", "choice": "forced-air gas burner"},
+            "firing_rate": {"value": "10000 Btu/hr/ft**3", "source": "olsen-rules"},
+            "air_ratio": {
+                "value": 1.1 if brief.atmosphere == "oxidation" else 0.96,
+                "source": "synth-brief",
+            },
+            "port_diameter": {"value": "2 in", "choice": "burner port bore"},
+            "block": {"value": "9 in", "choice": "dense castable burner block"},
+            "block_material": {"value": "kaocrete-32-cm", "choice": "67% alumina block"},
+            "from_end": {"value": "4.5 in", "choice": "clear of wall corner"},
+            "left": [
+                {"value": "10 in", "choice": "lower front port"},
+                {"value": f"{round(h_in * 0.72, 1):g} in", "choice": "upper front port"},
+            ],
+            "right": [
+                {"value": "8 in", "choice": "lower back port"},
+                {"value": f"{round(h_in * 0.65, 1):g} in", "choice": "upper back port"},
+            ],
+        },
+        "salt_ports": {
+            "diameter": {"value": "2 in", "choice": "salt/draw port size"},
+            "from_end": {"value": "3 in", "choice": "end offset"},
+            "inset": {"value": "2.5 in", "choice": "haunch inset"},
+            "slope": {"value": 45, "choice": "45 deg upward outward"},
+        },
+        "chimney": {
+            "width": {"value": "9 in", "source": "olsen-rules"},
+            "depth": {"value": "7 in", "source": "olsen-rules"},
+            "wall": {"value": "4.5 in", "source": "hwi-shapes"},
+            "height": {"value": "11 ft", "choice": "natural-draft brick stack"},
+            "damper_height": {"value": "1 in", "choice": "damper slot above floor"},
+            "damper_thickness": {"value": "1 in", "choice": "dense damper slab"},
+            "material": {"value": "firebrick-high-duty-jet-dp", "choice": "weatherproof brick"},
+        },
+        "spy_holes": {
+            "diameter": {"value": "1.5 in", "choice": "door spy holes"},
+            "heights": [
+                {"value": "10 in", "choice": "bottom cone pack"},
+                {"value": "20 in", "choice": "middle cone pack"},
+            ],
+            "wall_diameter": {"value": "2 in", "choice": "side spy holes"},
+            "wall_from_front": {"value": "2 in", "choice": "behind front reveal"},
+            "wall_heights": [
+                {"value": "10 in", "choice": "lower burner sight"},
+                {"value": "20 in", "choice": "upper sight"},
+            ],
+        },
+        "frame": {
+            "corner": {"value": "L3x3x1/4", "source": "olsen-rules"},
+            "top_tie": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "bottom_tie": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "skewback_brace": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "tie_rod": {"value": "1/2-13", "choice": "paired overhead tie rods"},
+            "spring": {"value": "Howards 98442", "choice": "valve springs"},
+        },
+        "plumbing": {
+            "topology": {"value": "forced-air-pipe", "choice": "blower + gas manifold"},
+            "supply_run": {"value": "20 ft", "choice": "regulator to kiln run"},
+            "tank_type": {
+                "value": "250gal" if fuel_name == "propane" else "line",
+                "choice": "vaporization tank or utility gas line",
+            },
+        },
+        "shell": {"brick_emissivity": {"value": 0.93, "source": "cibse"}},
+        "load": {
+            "ware": {"value": f"{round(max(40.0, ch_ft3 * 12.0))} lb", "source": "synth-brief"},
+            "shelves": {"value": f"{round(max(25.0, ch_ft3 * 8.0))} lb", "choice": "SiC shelves"},
+            "material": {"value": "firebrick-medium-duty-smithfield", "choice": "VDI clay cp"},
+        },
+        "site": {"ambient": {"value": "70 degF", "choice": "studio ambient"}},
+        "rating": {
+            "cone": {"value": cone_key, "source": "synth-brief"},
+            "temperature": {"value": f"{cone_f} degF", "source": "synth-brief"},
+        },
+    }
+    rationale = [
+        {
+            "parameter": "kernel",
+            "value": "box-gas (schema: 3)",
+            "reason": "Vaulted gas downdraft brief routes to sprung-arch box-gas with skewbacks.",
+        },
+        {
+            "parameter": "chamber_and_hearth",
+            "value": f"{w_in:g} x {d_in:g} x {h_in:g} in, {flues} under-hearth web flues",
+            "reason": "Staggered left/right MB200 burners circulate flame above 4.5 in drop flue.",
+        },
+    ]
+    return doc, rationale
+
+
+def _downdraft_fuel_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    ware_m3 = max(float(brief.ware_volume_l) / 1000.0, 0.2)
+    target_in3 = (ware_m3 / 0.5) / (IN**3)
+    side_in = target_in3 ** (1.0 / 3.0)
+    is_oil = brief.fuel_kind == "oil"
+    wall_in = 9.0 if is_oil else 6.0
+    max_w = (
+        int(max(27.0, brief.max_outer_width_m / IN - 2.0 * wall_in) // 4.5)
+        if brief.max_outer_width_m is not None
+        else None
+    )
+    w_in = _snap_steps(max(36.0 if is_oil else 27.0, side_in), 4.5, 8 if is_oil else 6, max_w)
+    d_in = _snap_steps(
+        max(40.5 if is_oil else 36.0, target_in3 / (w_in * max(30.0, side_in))),
+        4.5,
+        9 if is_oil else 8,
+    )
+    h_in = _snap_steps(max(30.0, target_in3 / (w_in * d_in)), 3.0, 10)
+    ch_ft3 = (w_in * d_in * h_in) / 1728.0
+    cone_key, cone_f = _cone_spec(brief.target_cone)
+
+    if is_oil:
+        chamber: dict[str, Any] = {
+            "width": {"value": f"{w_in:g} in", "source": "synth-brief"},
+            "length": {"value": f"{d_in:g} in", "source": "synth-brief"},
+            "height": {"value": f"{h_in:g} in", "source": "synth-brief"},
+            "wall": {"value": "9 in", "source": "hwi-shapes"},
+            "floor_thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "roof_shape": {"value": "circular", "choice": "circular arch crown"},
+            "roof_rise": {"value": f"{round(w_in / 4.5, 2):g} in", "choice": "arch rise"},
+            "roof_thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "back_wall_thickness": {"value": "9 in", "source": "hwi-shapes"},
+            "material": {"value": "ifb-k26", "choice": "IFB chamber lining"},
+            "floor_material": {"value": "firebrick-high-duty-jet-dp", "choice": "dense hearth"},
+            "roof_material": {"value": "ifb-k26", "choice": "insulating arch brick"},
+        }
+        firing_system: dict[str, Any] = {
+            "mode": {"value": "oil-drip", "source": "synth-brief"},
+            "count": {"value": 3, "choice": "three front drip ports"},
+            "width": {"value": "6 in", "choice": "port flue width"},
+            "depth": {"value": "9 in", "choice": "port depth"},
+            "height": {"value": "16 in", "choice": "port height"},
+            "wall": {"value": "4.5 in", "source": "hwi-shapes"},
+            "port_width": {"value": "6 in", "choice": "oil port opening"},
+            "port_height": {"value": "16 in", "choice": "oil port height"},
+            "bagwall_height": {
+                "value": f"{round(h_in * 0.72, 1):g} in",
+                "choice": "bagwall height",
+            },
+            "bagwall_thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "bagwall_gap": {"value": "4.5 in", "choice": "firebox channel inside side wall"},
+            "drip_plate_count": {"value": 3, "choice": "stepped iron drip plates"},
+            "drip_plate_width": {"value": "5 in", "choice": "plate width"},
+            "drip_plate_length": {"value": "9 in", "choice": "plate length"},
+            "fuel": {"value": "oil", "source": "synth-brief"},
+            "heating_value": {"value": "43.2 MJ/kg", "choice": "diesel oil LHV"},
+            "moisture": {"value": 0.0, "choice": "dry fuel oil"},
+            "air_ratio": {
+                "value": 1.2 if brief.atmosphere == "oxidation" else 0.95,
+                "source": "synth-brief",
+            },
+            "climb": {"value": "80 degC/h", "choice": "heavy refractory ramp"},
+            "material": {"value": "firebrick-high-duty-jet-dp", "choice": "dense bagwall brick"},
+            "grate_material": {"value": "hard-firebrick-kx99", "choice": "drip plate assembly"},
+        }
+    else:
+        fuel_name = "propane" if brief.fuel_kind == "propane" else "natural-gas"
+        btu_each = round(max(85000.0, 2200.0 * ch_ft3))
+        chamber = {
+            "width": {"value": f"{w_in:g} in", "source": "synth-brief"},
+            "length": {"value": f"{d_in:g} in", "source": "synth-brief"},
+            "height": {"value": f"{h_in:g} in", "source": "synth-brief"},
+            "wall": {"value": "6 in", "choice": "6 in ceramic fiber envelope"},
+            "floor_thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "plinth_height": {"value": "15 in", "choice": "IFB hearth plinth"},
+            "plinth_material": {"value": "ifb-k26", "choice": "IFB plinth"},
+            "roof_shape": {"value": "flat", "choice": "flat fiber envelope roof"},
+            "roof_rise": {"value": "0 in", "choice": "flat roof"},
+            "roof_thickness": {"value": "6 in", "choice": "6 in fiber blanket"},
+            "back_wall_thickness": {"value": "9 in", "source": "hwi-shapes"},
+            "material": {"value": "kaowool-blanket-8pcf", "choice": "ceramic fiber lining"},
+            "floor_material": {"value": "ifb-k26", "choice": "IFB hearth floor"},
+            "roof_material": {"value": "kaowool-blanket-8pcf", "choice": "ceramic fiber roof"},
+        }
+        firing_system = {
+            "mode": {"value": "gas-venturi", "source": "synth-brief"},
+            "count": {"value": 4, "choice": "four Venturi gas burners"},
+            "width": {"value": "9 in", "source": "hwi-shapes"},
+            "depth": {"value": "9 in", "source": "hwi-shapes"},
+            "height": {"value": "12 in", "choice": "burner channel clearance"},
+            "wall": {"value": "6 in", "choice": "burner bay wall"},
+            "channel_width": {"value": "9 in", "source": "hwi-shapes"},
+            "port_width": {"value": "4.5 in", "source": "hwi-shapes"},
+            "port_height": {"value": "6 in", "choice": "Venturi port opening"},
+            "input_each": {"value": f"{btu_each} BTU/h", "source": "olsen-rules"},
+            "fuel": {"value": fuel_name, "source": "synth-brief"},
+            "air_ratio": {
+                "value": 1.15 if brief.atmosphere == "oxidation" else 0.96,
+                "source": "synth-brief",
+            },
+            "climb": {"value": "110 degC/h", "choice": "fiber envelope firing rate"},
+            "material": {"value": "ifb-k26", "choice": "burner bay brick"},
+            "grate_material": {"value": "hard-firebrick-kx99", "choice": "burner nozzles"},
+        }
+
+    doc: dict[str, Any] = {
+        "schema": 3,
+        "kind": "downdraft-fuel",
+        "name": brief.name,
+        "sources": _common_sources(),
+        "brick": {
+            "length": {"value": "9 in", "source": "hwi-shapes"},
+            "width": {"value": "4.5 in", "source": "hwi-shapes"},
+            "thickness": {"value": "3 in", "choice": "3 in course height"},
+        },
+        "chamber": chamber,
+        "firing_system": firing_system,
+        "exits": {
+            "count": {"value": 4, "source": "olsen-rules"},
+            "rows_x": {"value": 2, "source": "olsen-rules"},
+            "rows_y": {"value": 2, "source": "olsen-rules"},
+            "hole_width": {"value": "4.5 in", "source": "hwi-shapes"},
+            "hole_length": {"value": "4.5 in", "source": "hwi-shapes"},
+            "channel_count": {"value": 2, "source": "olsen-rules"},
+            "channel_width": {"value": "4.5 in", "source": "hwi-shapes"},
+            "channel_height": {"value": "6 in", "choice": "collector channel height"},
+            "connection_length": {"value": "9 in", "source": "hwi-shapes"},
+            "connection_width": {"value": "9 in", "source": "hwi-shapes"},
+            "connection_height": {"value": "6 in", "choice": "rear exit duct height"},
+            "wall": {"value": "4.5 in", "source": "hwi-shapes"},
+            "material": {"value": "ifb-k26", "choice": "sub-floor flue brick"},
+        },
+        "chimney": {
+            "shape": {"value": "square", "choice": "square masonry stack"},
+            "width": {"value": "9 in", "source": "olsen-rules"},
+            "depth": {"value": "9 in", "source": "olsen-rules"},
+            "height": {"value": "108 in", "choice": "9 ft draft stack"},
+            "wall": {"value": "4.5 in", "source": "hwi-shapes"},
+            "damper_thickness": {"value": "1.5 in", "choice": "sliding top damper"},
+            "material": {"value": "firebrick-medium-duty-smithfield", "choice": "chimney brick"},
+            "damper_material": {
+                "value": "firebrick-high-duty-jet-dp",
+                "choice": "dense damper slab",
+            },
+        },
+        "setting": {
+            "shelf_width": {
+                "value": f"{round(max(12.0, w_in - 20.0), 1):g} in",
+                "source": "synth-brief",
+            },
+            "shelf_depth": {
+                "value": (
+                    f"{round(max(12.0, min(2.0 * (0.60 * d_in - 15.0), 0.70 * d_in)), 1):g} in"
+                    if is_oil
+                    else f"{round(max(18.0, d_in * 0.55), 1):g} in"
+                ),
+                "source": "synth-brief",
+            },
+            "shelf_thickness": {"value": "1 in", "choice": "SiC kiln shelves"},
+            "tiers": {"value": 3, "choice": "three stacking tiers"},
+            "post_size": {"value": "2 in", "choice": "extruded posts"},
+        },
+        "frame": {
+            "post_size": {"value": "2 in", "choice": "2 in structural steel frame"},
+            "present": {"value": 1.0, "choice": "external frame enabled"},
+        },
+        "shell": {"emissivity": {"value": 0.90, "source": "cibse"}},
+        "load": {
+            "ware": {"value": f"{round(max(80.0, ch_ft3 * 12.0))} lb", "source": "synth-brief"},
+            "shelves": {"value": f"{round(max(40.0, ch_ft3 * 6.0))} lb", "choice": "SiC shelves"},
+            "material": {"value": "firebrick-medium-duty-smithfield", "choice": "VDI clay cp"},
+        },
+        "site": {"ambient": {"value": "70 degF", "choice": "studio ambient"}},
+        "rating": {
+            "cone": {"value": cone_key, "source": "synth-brief"},
+            "temperature": {"value": f"{cone_f} degF", "source": "synth-brief"},
+        },
+    }
+    if not is_oil:
+        doc["plumbing"] = {
+            "topology": {"value": "venturi", "choice": "Venturi gas burner manifold"},
+            "supply_run": {"value": "20 ft", "choice": "regulator to kiln run"},
+            "tank_type": {
+                "value": "250gal" if brief.fuel_kind == "propane" else "line",
+                "choice": "vaporization tank or utility gas line",
+            },
+        }
+    rationale = [
+        {
+            "parameter": "kernel",
+            "value": "downdraft-fuel (schema: 3)",
+            "reason": "Fuel downdraft brief routes to brick/fiber rectangular downdraft kiln.",
+        },
+        {
+            "parameter": "firing_mode",
+            "value": "oil-drip" if is_oil else "gas-venturi",
+            "reason": f"{w_in:g} x {d_in:g} x {h_in:g} in chamber with 2x2 sub-floor exit grid.",
+        },
+    ]
+    return doc, rationale
+
+
+_DOC_BUILDERS = {
+    "box-electric": _box_electric_doc,
+    "round-electric": _round_electric_doc,
+    "catenary": _catenary_doc,
+    "groundhog": _groundhog_doc,
+    "crossdraft": _crossdraft_doc,
+    "updraft-box": _updraft_box_doc,
+    "box-gas": _box_gas_doc,
+    "downdraft-fuel": _downdraft_fuel_doc,
+}
+
+
 def synthesize_resolved(
     brief: KilnDesignBrief,
     *,
     tolerance_mm: float = 4.0,
+    kind: ResolvedKind | None = None,
 ) -> SynthesizedResolved:
     """Synthesize a buildable, overlap-free ``schema: 3`` brick-by-brick CAD kiln."""
-    kind = _select_kernel(brief)
-    if kind == "box-electric":
-        doc, rationale = _box_electric_doc(brief)
-    elif kind == "catenary":
-        doc, rationale = _catenary_doc(brief)
-    elif kind == "groundhog":
-        doc, rationale = _groundhog_doc(brief)
-    else:
-        doc, rationale = _crossdraft_doc(brief)
+    resolved_kind = kind if kind is not None else _select_kernel(brief)
+    doc, rationale = _DOC_BUILDERS[resolved_kind](brief)
 
     yaml_text = yaml.safe_dump(doc, sort_keys=False, allow_unicode=True)
     # Validate early against schema: 3 model & build OpenCascade solid/report/mesh/SVG
@@ -970,7 +1612,7 @@ def synthesize_resolved(
     precedents = find_nearest_references(brief, top_k=3)
     return SynthesizedResolved(
         brief=brief,
-        kind=kind,
+        kind=resolved_kind,
         yaml_text=yaml_text,
         detail=preview["detail"],
         mesh=preview["mesh"],

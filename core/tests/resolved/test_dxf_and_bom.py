@@ -119,3 +119,21 @@ def test_resolved_bom_dxf_and_verify_surface() -> None:
 
 def test_cut_bounds_empty_fallback() -> None:
     assert resolved_dxf_mod._cut_bounds([], 1.0) == (0.0, 0.0, 10.0, 10.0)  # pyright: ignore[reportPrivateUsage]
+
+
+def test_codes_error_guards_and_fallback() -> None:
+    from kilndesigner.v2 import codes
+
+    with pytest.raises(ValueError, match="orifice area"):
+        codes.orifice_flow_cfh(0.0, 11.0)
+    with pytest.raises(ValueError, match="target_btu_hr"):
+        codes.size_orifice_drill(0.0, 11.0)
+    with pytest.raises(ValueError, match="static_in_wc"):
+        codes.dayton_1tdt8_cfm(-1.0)
+    with pytest.raises(ValueError, match="burner inputs"):
+        codes.check_forced_air_blower(0.0, 2)
+    with pytest.raises(ValueError, match="length_ft"):
+        codes.nfpa54_pipe_capacity_btu_hr('1"', 0.0)
+    with pytest.raises(ValueError, match="unknown nominal pipe size"):
+        codes.nfpa54_pipe_capacity_btu_hr('99"', 10.0)
+    assert codes.select_nfpa54_pipe(10_000_000.0, 100.0) == "2"

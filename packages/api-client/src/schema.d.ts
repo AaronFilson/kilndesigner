@@ -3255,7 +3255,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "box-electric" | "catenary" | "groundhog" | "crossdraft";
+            kind: "box-electric" | "round-electric" | "catenary" | "groundhog" | "crossdraft" | "updraft-box" | "box-gas" | "downdraft-fuel";
             /** Yaml Text */
             yaml_text: string;
             /** Part Count */
