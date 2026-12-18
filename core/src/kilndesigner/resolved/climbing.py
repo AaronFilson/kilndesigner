@@ -110,6 +110,7 @@ class ClimbingFirebox(Strict):
     grate_bars_each_side: Value  # count each side of open center strip
     grate_strip: Value  # center unbarred width
     material: Value
+    dome_material: Value | None = None
     side_stoke_width: Value | None = None
     side_stoke_height: Value | None = None
     side_stoke_z: Value | None = None
@@ -130,6 +131,7 @@ class ClimbingChambers(Strict):
     wall_side: Value
     floor_thickness: Value
     material: Value
+    arch_material: Value | None = None
     side_drops: list[Value] | None = None  # transverse drop from centerline crown to side walls
 
 
@@ -1430,8 +1432,9 @@ def _firebox_wall_bricks(
     return parts
 
 
-def firebox_parts(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
+def firebox_parts(g: ClimbingGeometry, mat: str, dome_mat: str | None = None) -> list[KilnPart]:
     """D-plan coursed firebox wall, AIR/arched STOKING, lintel, grate bars & brick dome."""
+    d_mat = dome_mat or mat
     parts: list[KilnPart] = []
     half = g.width / 2
     r_in = half
@@ -1556,7 +1559,7 @@ def firebox_parts(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
 
     # Enclosed D-plan tatami brick dome (revolved staggered courses) + overcoat (pp.95, 200)
     rise = g.fb_crown - g.fb_springing
-    parts.extend(_dplan_dome_bricks(g, r_in, r_out, cy, mat))
+    parts.extend(_dplan_dome_bricks(g, r_in, r_out, cy, d_mat))
     parts.append(
         KilnPart(
             "firebox dome overcoat",
@@ -1737,10 +1740,13 @@ def _partitions(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
     return parts
 
 
-def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[KilnPart]:
+def _side_walls_doors_ports_and_arches(
+    g: ClimbingGeometry, mat: str, arch_mat: str | None = None
+) -> list[KilnPart]:
     """Gable brick side walls, arched or slab-lintel doorways (left, right, or both), upper
     side-wall spyholes, aizashiguchi or door stoke ports + brick-seated plugs, staggered tatami
     arch bricks (flat or side-domed), overcoat shells, and radial roof vapour ports."""
+    v_mat = arch_mat or mat
     parts: list[KilnPart] = []
     half = g.width / 2
     wall_shape = laid.Shape("side-wall brick", g.brick_length, g.wall_side, g.brick_thickness)
@@ -2117,7 +2123,10 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
                     if raw_v.volume / MM**3 > MIN_PIECE_M3:
                         arch_bricks.append(
                             KilnPart(
-                                f"chamber-{i + 1} arch ring {v + 1}.{b_idx}", ARCH_KIND, mat, raw_v
+                                f"chamber-{i + 1} arch ring {v + 1}.{b_idx}",
+                                ARCH_KIND,
+                                v_mat,
+                                raw_v,
                             )
                         )
                     x_cur = x_next
@@ -2136,7 +2145,10 @@ def _side_walls_doors_ports_and_arches(g: ClimbingGeometry, mat: str) -> list[Ki
                     if raw_v.volume / MM**3 > MIN_PIECE_M3:
                         arch_bricks.append(
                             KilnPart(
-                                f"chamber-{i + 1} arch ring {v + 1}.{b_idx}", ARCH_KIND, mat, raw_v
+                                f"chamber-{i + 1} arch ring {v + 1}.{b_idx}",
+                                ARCH_KIND,
+                                v_mat,
+                                raw_v,
                             )
                         )
                     x_cur = x_next
@@ -2444,12 +2456,18 @@ def build(kiln: ClimbingKiln) -> Solid[ClimbingGeometry]:
     """Build the complete OpenCascade B-rep brick, port, spyhole, and steel solid."""
     g = ClimbingGeometry.of(kiln)
     ch_mat = kiln.chambers.material.text()
+    ch_arch_mat = (
+        kiln.chambers.arch_material.text() if kiln.chambers.arch_material is not None else ch_mat
+    )
     fb_mat = kiln.firebox.material.text()
+    fb_dome_mat = (
+        kiln.firebox.dome_material.text() if kiln.firebox.dome_material is not None else fb_mat
+    )
     p_mat = kiln.partitions.material.text()
     cm_mat = kiln.chimney.material.text()
     parts: list[KilnPart] = []
     parts.extend(_hillside(g, p_mat))
-    fb_parts = firebox_parts(g, fb_mat)
+    fb_parts = firebox_parts(g, fb_mat, fb_dome_mat)
     half = g.width / 2
     r_out = half + g.fb_front_wall
     rise = g.fb_crown - g.fb_springing
@@ -2465,7 +2483,7 @@ def build(kiln: ClimbingKiln) -> Solid[ClimbingGeometry]:
     parts[1:2] = _cut_part(parts[1], analytical_dome)
     parts.extend(fb_parts)
     parts.extend(_partitions(g, p_mat))
-    parts.extend(_side_walls_doors_ports_and_arches(g, ch_mat))
+    parts.extend(_side_walls_doors_ports_and_arches(g, ch_mat, ch_arch_mat))
     parts.extend(_chimney(g, cm_mat))
     parts.extend(_setting(g))
     for member in _steel_members(g):

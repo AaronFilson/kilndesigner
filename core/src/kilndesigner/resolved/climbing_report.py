@@ -281,8 +281,15 @@ def report(kiln: ClimbingKiln, solid: object) -> ClimbingReport:
             g.chimney_back_height + g.chimney_outlet,
             "firebox through chambers to rear outlet slot",
         ),
-        brick_limit("chamber vault", kiln.chambers.material.text(), rating),
+        brick_limit(
+            "chamber vault", (kiln.chambers.arch_material or kiln.chambers.material).text(), rating
+        ),
         brick_limit("firebox", kiln.firebox.material.text(), rating),
+        *(
+            (brick_limit("firebox dome", kiln.firebox.dome_material.text(), rating),)
+            if kiln.firebox.dome_material is not None
+            else ()
+        ),
     )
 
     return ClimbingReport(

@@ -43,6 +43,7 @@ NAMES = {
     "door": "door bricking",
     "plug": "spy & stoke plugs",
     "arch": "vaults",
+    "overcoat": "clay-straw overcoat",
     "chimney-base": "chimney base",
     "chimney": "chimney",
     "damper": "top damper",
@@ -62,7 +63,12 @@ def _long_view_size(g: ChamberKilnGeometry) -> tuple[float, float]:
 
 def _cross_view_size(g: ChamberKilnGeometry) -> tuple[float, float]:
     span_x = inches(g.outside_width) + 46.0
-    span_z = inches(g.height + g.arch_rise - g.foundation_z) + 46.0
+    span_z = (
+        inches(
+            g.height + g.arch_rise + g.arch_thickness + g.arch_overcoat_thickness - g.foundation_z
+        )
+        + 46.0
+    )
     span = max(span_x, span_z, 96.0)
     return (span * 1.10, span * 0.92)
 

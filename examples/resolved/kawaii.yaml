@@ -157,7 +157,10 @@ firebox:
     choice: "Located along the rear shoulder of the semicircular upright dogi wall in Fig. 4-45."
   material:
     value: firebrick-medium-duty-smithfield
-    choice: "Refractory clay masonry lining the wood-fired dogi."
+    choice: "Refractory clay masonry lining the upright wood-fired dogi walls."
+  dome_material:
+    value: tatami-fireclay-brick
+    choice: "Olsen pp.97, 200 & Fig. 4-45: pale hand-rolled tatami-mat bricks arching the duplicated Bidai dogi dome (porous fireclay surrogate per docs/research/vernacular-japanese-bricks.md)."
 
 chambers:
   count: {value: 4, source: p-96-97}
@@ -229,7 +232,10 @@ chambers:
     choice: "Standard flat refractory brick chamber paving over stepped earth hillside terraces."
   material:
     value: fireclay-brick-porous-norton
-    choice: "Unlisted vernacular clay firebricks standing in for Kyoto fireclay masonry walls and tatami vaults."
+    choice: "Local Kyoto rectangular fireclay chamber straight walls."
+  arch_material:
+    value: tatami-fireclay-brick
+    choice: "Olsen p.97 & Figs. 4-45..4-46: 6 in hand-rolled tatami-mat bricks laid radially in all four side-domed chamber vaults (porous fireclay surrogate per docs/research/vernacular-japanese-bricks.md)."
 
 partitions:
   front_thickness:

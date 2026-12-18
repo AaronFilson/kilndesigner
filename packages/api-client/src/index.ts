@@ -66,6 +66,7 @@ export type V2SynthesizeResponse = Schemas["V2SynthesizeResponse"];
 export type V2ResolvedSummary = Schemas["V2ResolvedSummary"];
 export type V2ResolvedValueEntry = Schemas["V2ResolvedValueEntry"];
 export type V2ResolvedDetailResponse = Schemas["V2ResolvedDetailResponse"];
+export type V2ResolvedArticulation = Schemas["V2ResolvedArticulation"];
 export type V2ResolvedPartMesh = Schemas["V2ResolvedPartMesh"];
 export type V2ResolvedBounds3D = Schemas["V2ResolvedBounds3D"];
 export type V2ResolvedMeshResponse = Schemas["V2ResolvedMeshResponse"];

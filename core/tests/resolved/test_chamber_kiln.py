@@ -264,6 +264,8 @@ def test_chamber_kiln_variants_and_refusals(
         (KYOTO, {"firebox__inlet_width": "30 in"}),
         (KYOTO, {"firebox__air_width": "30 in"}),
         (KYOTO, {"firebox__stoke_width": "60 in"}),
+        (KYOTO, {"arch__overcoat_material": None}),
+        (KYOTO, {"arch__overcoat_thickness": "0 in"}),
         (HOTCHKISS, {"chimney__pipe_height": "360 in"}),
     ):
         with pytest.raises(ValueError, match=r".+"):
@@ -283,6 +285,19 @@ def test_wave1_climbing_reference_kilns() -> None:
         assert kind.draft is not None
         assert kind.draft(kiln, t_rate) > -1e-3
 
+    # Circular vault with overcoat (exercises VaultCurve("circular", ...).ring_polygons offset path)
+    kitade_ov = _variant(
+        KITADE,
+        arch__overcoat_thickness="2 in",
+        arch__overcoat_material="clay-straw-earth-overcoat",
+    )
+    kitade_ov_solid = build(kitade_ov)
+    assert overlaps(kitade_ov_solid) == []
+    assert any(
+        p.kind == "overcoat" and p.material == "clay-straw-earth-overcoat"
+        for p in kitade_ov_solid.parts
+    )
+
     # Full build, report, sheet & clash checks on fast multi-chamber fixtures covering all branches
     kyoto_2 = _variant(KYOTO, chambers__count=2)
     suzuki_2 = _variant(SUZUKI, chambers__count=2)
@@ -294,10 +309,31 @@ def test_wave1_climbing_reference_kilns() -> None:
         assert overlaps(built) == []
         masonry = [p.solid for p in built.parts if p.kind not in ("burner", "damper")]
         assert len(pieces(masonry)) == 1
+        assert any(
+            p.name.startswith("firebox arch v") and p.material == "tatami-fireclay-brick"
+            for p in built.parts
+        )
+        assert any(
+            p.name.startswith("firebox front wall") and p.material == "firebrick-high-duty-jet-dp"
+            for p in built.parts
+        )
+        if kiln is not hotchkiss_kiln:
+            assert any(
+                p.kind == "arch" and p.material == "tatami-fireclay-brick" for p in built.parts
+            )
+            assert any(
+                p.name.startswith("ch1 vault overcoat ")
+                and p.kind == "overcoat"
+                and p.material == "clay-straw-earth-overcoat"
+                for p in built.parts
+            )
         rep = kind.report(kiln, built)
         assert isinstance(rep, chamber_kiln_report.ChamberKilnReport)
         assert rep.firing.reached is True
         assert rep.empty.reached is True
+        assert "firebox walls" in rep.loss.parts
+        assert "firebox dome" in rep.loss.parts
+        assert any(r.name == "Brick limit, firebox dome" for r in rep.rules)
         fig = kind.sheet(kiln, built)
         try:
             assert isinstance(fig, Figure)

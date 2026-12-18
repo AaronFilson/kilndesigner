@@ -246,6 +246,47 @@ def _detail_payload(
     }
 
 
+def _articulations_payload(solid: Any) -> list[dict[str, Any]]:
+    """Optional door/car kinematics metadata used by the 3D viewer's Open doors & plugs toggle."""
+    articulations: list[dict[str, Any]] = []
+    geom = getattr(solid, "geometry", None)
+    if geom is not None and hasattr(geom, "hinge_x") and hasattr(geom, "hardware_y"):
+        articulations.append(
+            {
+                "mode": "hinge",
+                "target": "door",
+                "name_prefix": "door",
+                "pivot": [
+                    round(float(geom.hinge_x), 5),
+                    round(float(geom.hardware_y), 5),
+                    0.0,
+                ],
+                "axis": [0.0, 0.0, 1.0],
+                "angle_deg": -105.0,
+            }
+        )
+    elif any(p.name.startswith("car deck") for p in getattr(solid, "parts", ())):
+        for selector in ({"kind": "door"}, {"name_prefix": "car deck"}):
+            articulations.append(
+                {
+                    "mode": "translate",
+                    "target": "door",
+                    **selector,
+                    "offset": [0.0, -0.8, 0.0],
+                }
+            )
+    elif bool(getattr(geom, "car", False)):
+        articulations.append(
+            {
+                "mode": "translate",
+                "target": "door",
+                "kind": "door",
+                "offset": [0.0, -0.65, 0.0],
+            }
+        )
+    return articulations
+
+
 def _mesh_payload(model_id: str, kiln: Any, solid: Any, tolerance_mm: float) -> dict[str, Any]:
     parts_payload: list[dict[str, Any]] = []
     min_pt = [float("inf"), float("inf"), float("inf")]
@@ -299,6 +340,7 @@ def _mesh_payload(model_id: str, kiln: Any, solid: Any, tolerance_mm: float) -> 
         "part_count": len(parts_payload),
         "bounds": bounds,
         "parts": parts_payload,
+        "articulations": _articulations_payload(solid),
     }
 
 
@@ -392,6 +434,7 @@ def resolved_mesh_3d(
     disk_file = _disk_target(path, f"mesh-{tolerance_mm:g}.json", resolved_dir, cache_dir)
     if disk_file is not None and disk_file.is_file():
         disk_payload: dict[str, Any] = json.loads(disk_file.read_text(encoding="utf-8"))
+        disk_payload.setdefault("articulations", [])
         _MESH_CACHE[cache_key] = ((mtime_ns, tolerance_mm), disk_payload)
         return disk_payload
 

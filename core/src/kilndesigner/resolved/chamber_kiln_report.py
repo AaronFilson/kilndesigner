@@ -180,6 +180,15 @@ class ChamberKilnReport:
         return "\n".join(lines)
 
 
+def _brick_checks(kiln: ChamberKiln, rating: float) -> tuple[Check, ...]:
+    checks = [brick_limit("chamber walls", kiln.chambers.material.text(), rating)]
+    if kiln.arch.material.text() != kiln.chambers.material.text():
+        checks.append(brick_limit("chamber vault", kiln.arch.material.text(), rating))
+    if kiln.firebox.dome_material is not None:
+        checks.append(brick_limit("firebox dome", kiln.firebox.dome_material.text(), rating))
+    return tuple(checks)
+
+
 def report(kiln: ChamberKiln, solid: ChamberKilnSolid) -> ChamberKilnReport:
     _ = solid
     g = ChamberKilnGeometry.of(kiln)
@@ -258,7 +267,7 @@ def report(kiln: ChamberKiln, solid: ChamberKilnSolid) -> ChamberKilnReport:
                 "agrees" if gp.surplus > 0.0 else "differs",
                 "Hot chamber + chimney column buoyancy less flue & bend losses.",
             ),
-            brick_limit("chamber walls", kiln.chambers.material.text(), rating),
+            *_brick_checks(kiln, rating),
         )
         return ChamberKilnReport(
             kiln=kiln,
@@ -293,7 +302,7 @@ def report(kiln: ChamberKiln, solid: ChamberKilnSolid) -> ChamberKilnReport:
             g.chimney_height,
             "firebox through chamber(s) to chimney top",
         ),
-        brick_limit("chamber walls", kiln.chambers.material.text(), rating),
+        *_brick_checks(kiln, rating),
     )
     return ChamberKilnReport(
         kiln=kiln,

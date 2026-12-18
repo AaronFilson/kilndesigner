@@ -1768,6 +1768,19 @@ button.danger {
   gap: 0.5rem 0.85rem;
 }
 
+.viewer-3d-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.viewer-3d-controls button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 .viewer-3d-viewport {
   border: 1px solid var(--border);
   border-radius: 6px;

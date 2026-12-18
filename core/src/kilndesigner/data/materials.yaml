@@ -246,6 +246,29 @@
     source: "masonry-materials.md §2.3, VDI Heat Atlas 2nd ed., fireclay, via ht [M2]"
     status: verified
 
+- id: tatami-fireclay-brick
+  name: Japanese hand-rolled tatami fireclay brick (porous fireclay surrogate)
+  kind: building_brick
+  # Vernacular hand-rolled clay + grog/straw tatami bricks used in Japanese climbing kilns
+  # (bidai, kawaii, kyoto-climbing, suzuki-kyoto, tamba). No primary lab k(T) curve exists:
+  # adopts Norton's 26.7 % porosity fireclay brick [M27] as a transparent thermal surrogate rather
+  # than red building brick, while keeping kind: building_brick so industrial ASTM C16 25 psi
+  # hot-load stand-ins do not get falsely applied to rolled clay masonry (vernacular-japanese-bricks.md §4).
+  density: 1900 kg/m**3
+  max_service: null
+  conductivity:
+    unit: BTU*in/(hr*ft**2*degF)
+    temperature_unit: degF
+    points: [[400, 7.0], [800, 7.8], [1200, 8.7], [1600, 9.3], [2000, 10.2], [2400, 10.5]]
+  source: "vernacular-japanese-bricks.md §4; porous fireclay surrogate from Norton Table 76 [M27]"
+  status: derived
+  specific_heat:
+    unit: J/(kg*K)
+    temperature_unit: degC
+    points: [[400, 956], [600, 997], [800, 1021], [1000, 1037], [1200, 1054]]
+    source: "masonry-materials.md §2.3, VDI Heat Atlas 2nd ed., fireclay, via ht [M2]"
+    status: derived
+
 - id: clay-straw-earth-overcoat
   name: Overcoat of fireclay, dirt and straw (3/4 the density of clay fired in place)
   kind: earth

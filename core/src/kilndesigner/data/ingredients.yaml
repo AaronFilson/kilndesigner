@@ -151,3 +151,28 @@
     mix. Not the loose bulk density on the bag, nor the 2.2–2.4 specific gravity of the solid.
   source: "castables.md §9, Perlite Institute via Engineering Toolbox [S16]"
   status: secondary
+
+- id: vermiculite
+  name: Exfoliated vermiculite
+  role: lightweight
+  loi: 0
+  limit: 1000 degC
+  limit_note: "practical continuous backup limit 800–1000 °C (sinters 1150–1250 °C, fuses 1300–1330 °C)"
+  note: >-
+    Individual expanded grain envelope density varies by exfoliation grade (~0.1–0.3 g/cm³ typical;
+    loose bulk 60–160 kg/m³; solid crystal SG ~2.5). Give particle density in the mix like perlite.
+  source: "castables.md §17.1, Webmineral / Palabora / Arcircesa vermiculite summaries [S93]"
+  status: secondary
+
+- id: bubble-alumina
+  name: Bubble alumina (fused hollow alumina spheres, ≥98 % Al₂O₃)
+  role: lightweight
+  density: 1.2 g/cm**3
+  loi: 0
+  limit: 1750 degC
+  limit_note: "continuous refractory aggregate service 1750–1825 °C (shells melt ~2100 °C)"
+  note: >-
+    Middle of 0.9–1.5 g/cm³ hollow-sphere envelope particle density (loose packed bulk density
+    500–1000 kg/m³ depending on sizing; true α-Al₂O₃ crystal solid 3.96 g/cm³).
+  source: "castables.md §17.1, Washington Mills / GNP Graystar / Zircar Ceramics [S94]"
+  status: secondary

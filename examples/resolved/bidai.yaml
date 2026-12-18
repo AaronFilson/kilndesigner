@@ -183,7 +183,10 @@ firebox:
     choice: "Scaled 8–10 in central unbarred strip along the entrance axis in Fig. 8-7."
   material:
     value: firebrick-medium-duty-smithfield
-    choice: "High-temperature firebox refractory; medium-duty Smithfield fireclay stands for fired local brick."
+    choice: "High-temperature firebox upright wall masonry; medium-duty Smithfield fireclay stands for fired local brick."
+  dome_material:
+    value: tatami-fireclay-brick
+    choice: "Olsen p.200 & Fig. 4-43: handmade tatami-mat bricks arching the D-plan firebox dome (Norton 26.7% porous fireclay surrogate per docs/research/vernacular-japanese-bricks.md)."
 
 chambers:
   count: {value: 3, source: fig-4-36}
@@ -224,7 +227,10 @@ chambers:
     choice: "Flat refractory brick paving over each stepped hillside terrace."
   material:
     value: fireclay-brick-porous-norton
-    choice: "Porous fireclay brick fired in place models vernacular Japanese fireclay masonry walls and tatami vaults."
+    choice: "Local Kyoto fireclay straight walls (9.5 x 6 x 3.5..6 in) modeled with porous fireclay brick."
+  arch_material:
+    value: tatami-fireclay-brick
+    choice: "Olsen pp.94-95 & Figs. 4-37..4-40: 6 in staggered handmade tatami arch bricks under the 3 in clay-straw overcoat (porous fireclay surrogate per docs/research/vernacular-japanese-bricks.md)."
 
 partitions:
   front_thickness:

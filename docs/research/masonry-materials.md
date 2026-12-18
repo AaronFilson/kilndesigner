@@ -490,6 +490,28 @@ curve for the whole wall would likely overstate the heat lost through it (infere
 
 ---
 
+## 4b. Multi-firing vitrification gradient, thick raw-block water-smoking & clay-straw plaster
+
+Checked 2026-12-16 for long-lived raw-clay / cob / adobe wood kilns (`hotchkiss-raw-clay`, `anagama-hole`, `tamba`, `moveros-umbrella`, `ninodaguia`) and clay-straw outer overcoats (`bidai`, `kawaii`, `fujiwara-bizen`, [M35]).
+
+### 4b.1 Progressive three-zone stratification over repeated firings
+
+- **Three-zone wall structure ([M35], Verified (secondary)):** Steep chamber-to-ambient thermal gradients divide an un-fired clay/cob wall into three functional zones:
+  1. **Hot-face vitrification skin (inner `~1–2 in` / `2.5–5 cm`):** Dehydroxylates (`400–650 °C` lattice water loss), sinters, and fluxes with airborne potassium/sodium wood ash to form a dense self-glazed aluminosilicate crust.
+  2. **Intermediate dehydrated ceramic transition zone:** Undergoes permanent ceramic stiffening without liquid-phase vitrification.
+  3. **Outer raw/burned-out insulating shell:** Stays cool enough that organic temper burns out near the inner boundary while outer clay remains dry, high-porosity adobe/cob—holding `k` lower than through-vitrified brick.
+- **Shrinkage separation, cracking & hot-face slumping:** Because vitrified inner skins shrink while outer unfired walls do not, radial/bed-joint cracks open along the gradient (`hotchkiss-raw-clay`, Campus Galli [M31]), traditionally patched between/during firings with grogged clay-ash cob. Over-firing beyond the clay's vitrification ceiling (`> Cone 6–10` depending on fluxes; `Cone 10–11` for Lincoln 60 [M29]) risks viscous inner-face slumping ([M35]).
+- **Engine takeaway:** Models why `hotchkiss-raw-clay`'s single-zone `fireclay-brick-porous-norton` approximation currently overstates heat loss (`381.5 kW`); a future 2-zone (`vitrified-skin` + `dried-raw-backing`) layer option in `v2/heat/walls.py` matches observed wall behavior.
+
+### 4b.2 Straw-clay overcoats & data gaps (`NOT FOUND`)
+
+- **Burnout porosity & outer crack healing ([M35]):** Chopped straw added to clay-straw overcoats (`bidai`, `kawaii`, `fujiwara-bizen`, `moveros-umbrella`) burns out where wall temperatures pass `~250–550 °C`, leaving sealed fibrous pores that lower effective conductivity while bridging drying shrinkage cracks on cooler exterior faces.
+- **Gaps remaining (`NOT FOUND`):**
+  - Steady-state fired vitrification depth vs firing count (`1..136+` cycles) in a `50/50` fireclay-sand kiln wall.
+  - Measured `k(T)` of straw-clay / cob plaster above room temperature (`materials.yaml` continues to mark `clay-straw-earth-overcoat` `status: derived` from the 2026-10-31 `0.75 ×` porous-fireclay rule).
+
+---
+
 ## 5. Castables Olsen names
 
 ### 5.1 Morgan Thermal Ceramics Kaolite 2600-LI
@@ -811,3 +833,6 @@ Lienhard's "fired clay" row all copy ASHRAE, so they count as one.
 - [M34] Morgan Advanced Materials – Thermal Ceramics, Abu Dhabi, Safety Data Sheet IC2, insulating
   castables (revised 26 February 2025; read in the PDF, 2026-10-29).
   https://www.morganthermalceramics.com/media/zlbgzz1z/ic2-ghs-uae.pdf
+- [M35] Vernacular adobe, cob, and straw-clay multi-firing wood kiln studies (3-zone vitrification
+  skin / dehydrated transition / raw insulating shell, straw burnout porosity, ash fluxing & hot-face
+  slumping limits), checked 2026-12-16 (secondary): https://www.witpress.com ; https://medium.com

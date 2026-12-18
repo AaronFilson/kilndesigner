@@ -4,6 +4,10 @@ import type { V2GeometryPreview, V2ResolvedMeshResponse } from "./geometryTypes"
 import {
   buildKilnMesh,
   buildResolvedCadMesh,
+  clipFacesAtPlane,
+  isPreviewDoorOrPlug,
+  isResolvedDoorOrPlugPart,
+  isResolvedRoofPart,
   orbitCameraMatrix,
   projectMeshToSvgFaces,
 } from "./mesh3d";
@@ -1010,5 +1014,173 @@ describe("orbitCameraMatrix and projectMeshToSvgFaces", () => {
     expect(mesh.faces.some((f) => f.layer === "firebox:main:grate")).toBe(true);
     expect(mesh.faces.some((f) => f.layer === "chimney:cap")).toBe(true);
     expect(mesh.faces.some((f) => f.part === "partition")).toBe(true);
+  });
+
+  it("supports Take roof off, Open doors & plugs, Cut in half, and steady cameraBounds across builders", () => {
+    const basePreview = rectVaultPreview();
+    const fullPreview = buildKilnMesh(basePreview);
+    const noRoofPreview = buildKilnMesh(basePreview, { hideRoof: true });
+    expect(noRoofPreview.faces.some((f) => f.layer.startsWith("roof:"))).toBe(false);
+    expect(noRoofPreview.triangleCount).toBeLessThan(fullPreview.triangleCount);
+    expect(noRoofPreview.cameraBounds?.max[2]).toBeGreaterThanOrEqual(
+      fullPreview.bounds.max[2] - 0.8,
+    );
+
+    const previewWithOpenings: V2GeometryPreview = {
+      ...basePreview,
+      openings: [
+        { name: "door-front", kind: "door", on_part: "chamber-1", face: "front", x_centre: 0, y_centre: 0, z_foot: 0, z_top: 0.6, width_m: 0.4, height_m: 0.6, diameter_m: null },
+        { name: "plug-back", kind: "spy-plug", on_part: "chamber-1", face: "back", x_centre: 1.0, y_centre: 0, z_foot: 0.3, z_top: 0.4, width_m: 0.1, height_m: 0.1, diameter_m: null },
+        { name: "plug-left", kind: "stoke-plug", on_part: "chamber-1", face: "left", x_centre: 0.5, y_centre: -0.35, z_foot: 0.2, z_top: 0.3, width_m: 0.1, height_m: 0.1, diameter_m: null },
+        { name: "plug-right", kind: "plug", on_part: "chamber-1", face: "right", x_centre: 0.5, y_centre: 0.35, z_foot: 0.2, z_top: 0.3, width_m: 0.1, height_m: 0.1, diameter_m: null },
+        { name: "plug-top", kind: "damper-plug", on_part: "chamber-1", face: "top", x_centre: 0.5, y_centre: 0, z_foot: 1.0, z_top: 1.1, width_m: 0.1, height_m: 0.1, diameter_m: null },
+      ],
+    };
+    const closedOpenings = buildKilnMesh(previewWithOpenings);
+    const openedOpenings = buildKilnMesh(previewWithOpenings, { openDoorsAndPlugs: true });
+    expect(isPreviewDoorOrPlug(previewWithOpenings.openings![0]!)).toBe(true);
+    const minXClosed = Math.min(...closedOpenings.faces.filter((f) => f.part === "door-front").map((f) => f.centroid[0]));
+    const minXOpen = Math.min(...openedOpenings.faces.filter((f) => f.part === "door-front").map((f) => f.centroid[0]));
+    expect(minXOpen).toBeCloseTo(minXClosed - 0.35, 4);
+
+    // Lengthwise / crosswise section cuts on X-long schema-2 mesh (plus flip)
+    const lengthHalf = buildKilnMesh(basePreview, { sectionCut: "lengthwise" });
+    const lengthFlip = buildKilnMesh(basePreview, { sectionCut: "lengthwise", sectionFlip: true });
+    const crossHalf = buildKilnMesh(basePreview, { sectionCut: "crosswise" });
+    expect(lengthHalf.bounds.max[1]).toBeLessThanOrEqual(fullPreview.cameraBounds!.center[1] + 0.05);
+    expect(lengthFlip.bounds.min[1]).toBeGreaterThanOrEqual(fullPreview.cameraBounds!.center[1] - 0.05);
+    expect(crossHalf.bounds.max[0]).toBeLessThanOrEqual(fullPreview.cameraBounds!.center[0] + 0.05);
+    expect(lengthHalf.cameraBounds).toEqual(fullPreview.cameraBounds);
+
+    // clipFacesAtPlane edge cases (zero-denominator boundary and 1/2-vertex splits)
+    const clippedBelow = clipFacesAtPlane(fullPreview.faces.slice(0, 6), 0, fullPreview.faces[0]!.vertices[0][0], "below");
+    expect(clippedBelow.length).toBeGreaterThan(0);
+
+    // Resolved CAD mesh: Roof off, Open doors & plugs (hinge, translate, default door/plug), Y-long section cut
+    const makeBox = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => ({
+      positions: [
+        x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0,
+        x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1,
+      ],
+      indices: [
+        0, 2, 1, 0, 3, 2,
+        4, 5, 6, 4, 6, 7,
+        0, 1, 5, 0, 5, 4,
+        1, 2, 6, 1, 6, 5,
+        2, 3, 7, 2, 7, 6,
+        3, 0, 4, 3, 4, 7,
+      ],
+    });
+    const cadModel: V2ResolvedMeshResponse = {
+      id: "climbing-demo",
+      name: "Climbing & Hinged Demo",
+      units: "m",
+      part_count: 11,
+      bounds: { min: [-0.6, -0.2, 0], max: [0.6, 2.4, 1.4] },
+      articulations: [
+        { mode: "hinge", target: "door", name_prefix: "hinged door", pivot: [-0.55, -0.05, 0], axis: [0, 0, 1], angle_deg: -90 },
+        { mode: "translate", target: "door", kind: "door", name_prefix: "car door", offset: [0, -0.75, 0] },
+      ],
+      parts: [
+        { name: "left wall", kind: "wall", material: "ifb-k23", ...makeBox(-0.6, -0.4, 0, 2.2, 0, 0.9) },
+        { name: "right skewback", kind: "skewback", material: "ifb-k23", ...makeBox(0.4, 0.6, 0, 2.2, 0.8, 0.95) },
+        { name: "chamber arch", kind: "arch", material: "firebrick", ...makeBox(-0.5, 0.5, 0, 2.2, 0.95, 1.2) },
+        { name: "vault overcoat", kind: "overcoat", material: "clay", ...makeBox(-0.55, 0.55, 0, 2.2, 1.2, 1.35) },
+        { name: "side overcoat", kind: "overcoat", material: "clay", ...makeBox(-0.6, -0.5, 0, 2.2, 0, 0.85) },
+        { name: "crown damper", kind: "damper", material: "brick", ...makeBox(-0.15, 0.15, 1.0, 1.2, 1.25, 1.32) },
+        { name: "lid brace", kind: "steel", material: "steel", ...makeBox(-0.55, 0.55, 0, 0.1, 1.25, 1.3) },
+        { name: "hinged door", kind: "door", material: "ifb-k23", ...makeBox(-0.5, 0.5, -0.1, 0.0, 0, 0.8) },
+        { name: "door frame", kind: "steel", material: "steel", ...makeBox(-0.52, 0.52, -0.12, -0.1, 0, 0.82) },
+        { name: "car door", kind: "door", material: "brick", ...makeBox(-0.3, 0.3, 0.1, 0.2, 0, 0.6) },
+        { name: "side plug", kind: "plug", material: "brick", ...makeBox(0.4, 0.58, 0.9, 1.0, 0.4, 0.5) },
+        { name: "back plug", kind: "plug", material: "brick", ...makeBox(-0.1, 0.1, 2.2, 2.38, 0.4, 0.5) },
+        { name: "top crown plug", kind: "plug", material: "brick", ...makeBox(-0.05, 0.05, 1.0, 1.1, 1.3, 1.39) },
+      ],
+    };
+
+    expect(isResolvedRoofPart({ name: "chamber arch", kind: "arch" })).toBe(true);
+    expect(isResolvedRoofPart({ name: "right skewback", kind: "skewback" })).toBe(false);
+    expect(isResolvedRoofPart({ name: "side overcoat", kind: "overcoat" })).toBe(false);
+    expect(isResolvedRoofPart({ name: "vault overcoat", kind: "overcoat" })).toBe(true);
+    expect(isResolvedRoofPart({ name: "crown damper", kind: "damper" })).toBe(true);
+    expect(isResolvedRoofPart({ name: "lid brace", kind: "steel" })).toBe(true);
+    expect(isResolvedDoorOrPlugPart({ name: "door frame", kind: "steel" })).toBe(true);
+    expect(isResolvedDoorOrPlugPart({ name: "left wall", kind: "wall" })).toBe(false);
+
+    const cadNoRoof = buildResolvedCadMesh(cadModel, { hideRoof: true });
+    expect(cadNoRoof.faces.some((f) => f.part === "chamber arch")).toBe(false);
+    expect(cadNoRoof.faces.some((f) => f.part === "vault overcoat")).toBe(false);
+    expect(cadNoRoof.faces.some((f) => f.part === "crown damper")).toBe(false);
+    expect(cadNoRoof.faces.some((f) => f.part === "lid brace")).toBe(false);
+    expect(cadNoRoof.faces.some((f) => f.part === "right skewback")).toBe(true);
+    expect(cadNoRoof.faces.some((f) => f.part === "side overcoat")).toBe(true);
+
+    const cadClosed = buildResolvedCadMesh(cadModel);
+    const cadOpened = buildResolvedCadMesh(cadModel, { openDoorsAndPlugs: true });
+    const avg = (faces: typeof cadOpened.faces, p: string, ax: 0 | 1 | 2) => {
+      const f = faces.filter((it) => it.part === p);
+      return f.reduce((s, it) => s + it.centroid[ax], 0) / f.length;
+    };
+    expect(avg(cadOpened.faces, "hinged door", 1)).toBeLessThan(-0.3);
+    expect(avg(cadOpened.faces, "car door", 1)).toBeCloseTo(avg(cadClosed.faces, "car door", 1) - 0.75, 4);
+    expect(avg(cadOpened.faces, "door frame", 1)).toBeLessThan(-0.4);
+    expect(avg(cadOpened.faces, "side plug", 0)).toBeGreaterThan(avg(cadClosed.faces, "side plug", 0) + 0.15);
+    expect(avg(cadOpened.faces, "back plug", 1)).toBeGreaterThan(avg(cadClosed.faces, "back plug", 1) + 0.15);
+    expect(avg(cadOpened.faces, "top crown plug", 2)).toBeGreaterThan(avg(cadClosed.faces, "top crown plug", 2) + 0.1);
+
+    // Y-long CAD model: lengthwise cuts X, crosswise cuts Y
+    const cadLenCut = buildResolvedCadMesh(cadModel, { sectionCut: "lengthwise" });
+    const cadCrossCut = buildResolvedCadMesh(cadModel, { sectionCut: "crosswise" });
+    expect(cadLenCut.bounds.max[0]).toBeLessThanOrEqual(0.05);
+    expect(cadCrossCut.bounds.max[1]).toBeLessThanOrEqual(1.15);
+    expect(cadLenCut.cameraBounds).toEqual(cadClosed.cameraBounds);
+  });
+
+  it("distinguishes tatami-fireclay-brick from standard firebrick and hides chamber overcoats cleanly", () => {
+    const makeBox = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => ({
+      positions: [
+        x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0,
+        x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1,
+      ],
+      indices: [
+        0, 2, 1, 0, 3, 2,
+        4, 5, 6, 4, 6, 7,
+        0, 1, 5, 0, 5, 4,
+        1, 2, 6, 1, 6, 5,
+        2, 3, 7, 2, 7, 6,
+        3, 0, 4, 3, 4, 7,
+      ],
+    });
+    const tatamiCad: V2ResolvedMeshResponse = {
+      id: "tatami-cad",
+      name: "Tatami CAD",
+      units: "m",
+      part_count: 4,
+      bounds: { min: [-0.6, 0, 0], max: [0.6, 2.0, 1.4] },
+      parts: [
+        { name: "firebox wall", kind: "firebox", material: "firebrick-high-duty-jet-dp", ...makeBox(-0.5, 0.5, 0, 0.5, 0, 0.6) },
+        { name: "firebox arch v1", kind: "firebox", material: "tatami-fireclay-brick", ...makeBox(-0.5, 0.5, 0, 0.5, 0.6, 0.9) },
+        { name: "chamber-1 arch v1", kind: "arch", material: "tatami-fireclay-brick", ...makeBox(-0.5, 0.5, 0.5, 1.5, 0.8, 1.0) },
+        { name: "ch1 vault overcoat 1", kind: "overcoat", material: "clay-straw-earth-overcoat", ...makeBox(-0.55, 0.55, 0.5, 1.5, 1.0, 1.15) },
+      ],
+    };
+
+    const full = buildResolvedCadMesh(tatamiCad);
+    const colorOf = (partName: string) => full.faces.find((f) => f.part === partName)?.color;
+    expect(colorOf("firebox arch v1")).not.toBe(colorOf("firebox wall"));
+    expect(colorOf("chamber-1 arch v1")).not.toBe(colorOf("firebox wall"));
+
+    const noOv = buildResolvedCadMesh(tatamiCad, { hideOvercoat: true });
+    expect(noOv.faces.some((f) => f.part === "ch1 vault overcoat 1")).toBe(false);
+    expect(noOv.faces.some((f) => f.part === "chamber-1 arch v1")).toBe(true);
+
+    const noRoof = buildResolvedCadMesh(tatamiCad, { hideRoof: true });
+    expect(noRoof.faces.some((f) => f.part === "ch1 vault overcoat 1")).toBe(false);
+    expect(noRoof.faces.some((f) => f.part === "chamber-1 arch v1")).toBe(false);
+
+    const preview = rectVaultPreview();
+    preview.roofs[0]!.layers = [{ material: "tatami-fireclay-brick", role: "hot-face", thickness_m: 0.15 }];
+    const tatamiMesh = buildKilnMesh(preview);
+    expect(tatamiMesh.faces.some((f) => f.layer === "roof:vault" && f.color === "#d9c29c")).toBe(true);
   });
 });

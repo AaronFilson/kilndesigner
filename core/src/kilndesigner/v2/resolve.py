@@ -92,24 +92,24 @@ MATERIAL_ALIASES: dict[str, tuple[str, str]] = {
     ),
     "modern firebrick": ("firebrick-high-duty-jet-dp", "Modern high-duty firebrick"),
     "handmade tatami-mat bricks": (
-        "building-brick-common",
-        "Handmade vernacular clay kiln brick",
+        "tatami-fireclay-brick",
+        "Handmade vernacular tatami fireclay kiln brick surrogate",
     ),
     "local bricks 6 x 3½ x 9½ in to 6 x 6 x 9½ in": (
         "building-brick-common",
         "Vernacular local kiln brick",
     ),
     "tatami arch bricks, printed '6 x ?', the second figure washed out": (
-        "building-brick-common",
-        "Handmade vernacular tatami arch brick",
+        "tatami-fireclay-brick",
+        "Handmade vernacular tatami fireclay arch brick surrogate",
     ),
     "tatami bricks, hand made by rolling in a tatami mat": (
-        "building-brick-common",
-        "Handmade vernacular tatami brick",
+        "tatami-fireclay-brick",
+        "Handmade vernacular tatami fireclay brick surrogate",
     ),
     "tatami-mat bricks": (
-        "building-brick-common",
-        "Handmade vernacular tatami brick",
+        "tatami-fireclay-brick",
+        "Handmade vernacular tatami fireclay brick surrogate",
     ),
     "the 'ancient' tiles made in the factory": (
         "building-brick-common",
@@ -328,17 +328,17 @@ def _resolve_layer(
     lib_id = layer.library
     raw_mat = (layer.material or "").strip().lower()
     if "tatami" in raw_mat and not _is_library_material(lib_id):
-        lib_id = "building-brick-common"
+        lib_id = "tatami-fireclay-brick"
         choices.append(
             ResolvedChoice(
                 path=f"{path}.library",
                 value=lib_id,
                 unit=None,
                 basis=(
-                    f"Mapped vernacular brick {layer.material!r} to common clay brick "
-                    "(ASTM C16 industrial stand-in does not apply to rolled clay brick)"
+                    f"Mapped vernacular brick {layer.material!r} to tatami porous fireclay "
+                    "surrogate (Norton 26.7 % porous fireclay brick [M27]; no primary tatami k(T))"
                 ),
-                source="data/materials.yaml vernacular clay masonry equivalence",
+                source="docs/research/vernacular-japanese-bricks.md §4",
             )
         )
     elif not _is_library_material(lib_id):
@@ -384,6 +384,50 @@ def _resolve_layer(
             )
         )
     return replace(layer, library=lib_id, thickness=thick)
+
+
+def _apply_kyoto_tatami_roof_layers(
+    spec_id: str,
+    rf_name: str,
+    lining: LiningSpec,
+    choices: list[ResolvedChoice],
+) -> LiningSpec:
+    """Resolve unprinted Kyoto climbing-kiln 6 in tatami arch + 3 in clay-straw overcoat."""
+    if spec_id not in ("kyoto-climbing", "suzuki-kyoto") or len(lining.layers) != 2:
+        return lining
+    ly0, ly1 = lining.layers
+    if (
+        (ly0.material or "").strip()
+        or ly0.library is not None
+        or (ly1.material or "").strip()
+        or ly1.library is not None
+    ):
+        return lining
+    choices.append(
+        ResolvedChoice(
+            path=f"roofs.{rf_name}.linings.{lining.name}.layers[0].library",
+            value="tatami-fireclay-brick",
+            unit=None,
+            basis="Kyoto climbing kiln 6 in arch ring resolved to tatami fireclay surrogate",
+            source="Olsen pp. 94-95; docs/research/vernacular-japanese-bricks.md §4",
+        )
+    )
+    choices.append(
+        ResolvedChoice(
+            path=f"roofs.{rf_name}.linings.{lining.name}.layers[1].library",
+            value="clay-straw-earth-overcoat",
+            unit=None,
+            basis="Kyoto climbing kiln 3 in exterior overcoat resolved to clay-straw-earth",
+            source="Olsen p. 95 (3 in clay-straw-earth overcoat)",
+        )
+    )
+    return replace(
+        lining,
+        layers=(
+            replace(ly0, library="tatami-fireclay-brick"),
+            replace(ly1, library="clay-straw-earth-overcoat"),
+        ),
+    )
 
 
 def _resolve_lining(
@@ -515,7 +559,7 @@ def _primary_material_for_spec(spec: KilnSpec) -> tuple[str, float]:
         for ly in lin.layers
     )
     if has_tatami:
-        return "building-brick-common", 9.0 * IN
+        return "tatami-fireclay-brick", 9.0 * IN
     if spec.elements and not spec.burners and not spec.fireboxes:
         return "ifb-k26", 7.0 * IN  # 7 in IFB (0.1778 m) / light electric refractory
     if _has_heavy_combustion(spec):
@@ -1345,7 +1389,11 @@ def _complete_chambers_and_roofs(
 
         linings = tuple(
             _resolve_lining(
-                lin, f"roofs.{rf.name}.linings.{lin.name}", default_mat, default_thick, choices
+                _apply_kyoto_tatami_roof_layers(spec.id, rf.name, lin, choices),
+                f"roofs.{rf.name}.linings.{lin.name}",
+                default_mat,
+                default_thick,
+                choices,
             )
             for lin in rf.linings
         )

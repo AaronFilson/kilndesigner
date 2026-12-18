@@ -1098,6 +1098,19 @@ class V2ResolvedBounds3D(BaseModel):
     max: list[float]
 
 
+class V2ResolvedArticulation(BaseModel):
+    """Door/car articulation transform applied when inspecting an opened kiln in 3D."""
+
+    mode: Literal["hinge", "translate"]
+    target: Literal["door", "plug"]
+    name_prefix: str | None = None
+    kind: str | None = None
+    pivot: list[float] | None = None
+    axis: list[float] | None = None
+    angle_deg: float | None = None
+    offset: list[float] | None = None
+
+
 class V2ResolvedMeshResponse(BaseModel):
     """Full tessellated OpenCascade solid assembly ready for 3D WebGL/SVG rendering."""
 
@@ -1107,6 +1120,7 @@ class V2ResolvedMeshResponse(BaseModel):
     part_count: int
     bounds: V2ResolvedBounds3D
     parts: list[V2ResolvedPartMesh]
+    articulations: list[V2ResolvedArticulation] = Field(default_factory=list)
 
 
 class V2SynthesizeResolvedResponse(BaseModel):

@@ -7405,6 +7405,108 @@
         "title": "V2ReferencePrecedent",
         "description": "One reference-kiln precedent surfaced during parametric synthesis."
       },
+      "V2ResolvedArticulation": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "hinge",
+              "translate"
+            ],
+            "title": "Mode"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "door",
+              "plug"
+            ],
+            "title": "Target"
+          },
+          "name_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Prefix"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "pivot": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pivot"
+          },
+          "axis": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Axis"
+          },
+          "angle_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Angle Deg"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "target"
+        ],
+        "title": "V2ResolvedArticulation",
+        "description": "Door/car articulation transform applied when inspecting an opened kiln in 3D."
+      },
       "V2ResolvedBounds3D": {
         "properties": {
           "min": {
@@ -7562,6 +7664,13 @@
             },
             "type": "array",
             "title": "Parts"
+          },
+          "articulations": {
+            "items": {
+              "$ref": "#/components/schemas/V2ResolvedArticulation"
+            },
+            "type": "array",
+            "title": "Articulations"
           }
         },
         "type": "object",
