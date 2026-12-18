@@ -362,11 +362,16 @@ test("Phase G: 2D/3D viewer, Masonry Courses, Schedule & Furniture, interactive 
   await page.goto(`/designs/${id}`);
   await expect(page.getByRole("heading", { name: /Phase G E2E/, level: 1 })).toBeVisible();
 
-  // 2D default -> 3D -> 2D
+  // Brick CAD 3D default -> Blueprint Sheet -> Schematic 2D -> Schematic 3D -> Schematic 2D
+  await expect(page.locator(".viewer-3d-frame")).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator(".cad-summary-bar")).toBeVisible();
+  await page.getByRole("button", { name: "Blueprint Sheet" }).click();
+  await expect(page.getByAltText(/Engineering blueprint sheet for/)).toBeVisible();
+  await page.getByRole("button", { name: "Schematic 2D" }).click();
   await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
-  await page.getByRole("button", { name: "3D" }).click();
+  await page.getByRole("button", { name: "Schematic 3D" }).click();
   await expect(page.locator(".viewer-3d-frame")).toBeVisible();
-  await page.getByRole("button", { name: "2D" }).click();
+  await page.getByRole("button", { name: "Schematic 2D" }).click();
   await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
 
   // Masonry Courses & Arch Taper inside BOM
