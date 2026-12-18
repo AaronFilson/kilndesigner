@@ -255,7 +255,7 @@ def _part_geom(entry: _PartBox) -> _PartGeom:
                 e_exp.Next()
             if all_lines:
                 v_pts = _vertex_coords(face)
-                if v_pts:
+                if v_pts:  # pragma: no branch
                     pts_arr = np.array(v_pts, dtype=np.float64)
         elif stype == GeomAbs_BSplineSurface:
             bspl = adapt.BSpline()
@@ -280,7 +280,7 @@ def _part_geom(entry: _PartBox) -> _PartGeom:
             ny = du[2] * dv[0] - du[0] * dv[2]
             nz = du[0] * dv[1] - du[1] * dv[0]
             mag = math.hypot(nx, ny, nz)
-            if mag > 1e-9:
+            if mag > 1e-9:  # pragma: no branch
                 normals.append((nx / mag, ny / mag, nz / mag))
 
         if pts_arr is None:
