@@ -1347,3 +1347,91 @@ def test_extra_branch_coverage(tmp_path: Path) -> None:
     assert "EARTH" in bidai_dxf
     assert "SETTINGS" in bidai_dxf
     assert "OPENINGS" in bidai_dxf
+
+
+def test_groundhog_and_door_bagwall_firebox_builder_roundtrip(tmp_path: Path) -> None:
+    from kilndesigner.v2.geometry import geometry_preview_from_spec
+    from kilndesigner.v2.heat.from_spec import geometry_summary_from_spec
+    from kilndesigner.v2.resolve import resolve_spec
+    from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR, load_spec
+
+    # Groundhog-basic has zero sidewall (arch springs from floor): round-trip volume error < 5%
+    gh_orig = resolve_spec(load_spec(DEFAULT_DESIGN2_DIR / "groundhog-basic.yaml")).spec
+    gh_draft = draft_from_spec(gh_orig)
+    assert gh_draft.height_m == pytest.approx(0.0, abs=1e-6)
+    gh_yaml = yaml_from_draft(gh_draft)
+    gh_file = tmp_path / "groundhog_rt.yaml"
+    gh_file.write_text(gh_yaml, encoding="utf-8")
+    gh_rt = resolve_spec(load_spec(gh_file)).spec
+    v0 = geometry_summary_from_spec(gh_orig).volume
+    v1 = geometry_summary_from_spec(gh_rt).volume
+    assert abs(v1 - v0) / v0 < 0.05
+
+    # Door opening, bag wall, and firebox round-trip cleanly
+    rich_draft = BuilderDraft(
+        id="wood-bag-door",
+        name="Wood Crossdraft With Bag Wall",
+        shape="rectangle",
+        length_m=1.4,
+        width_m=0.9,
+        height_m=0.9,
+        roof_form="vault",
+        roof_profile="circular-segment",
+        arch_rise_m=0.22,
+        wall_layers=(
+            BuilderWallLayer(
+                material="firebrick-medium-duty-smithfield",
+                thickness_m=0.23,
+                library="firebrick-medium-duty-smithfield",
+            ),
+        ),
+        crown_layers=(
+            BuilderWallLayer(
+                material="firebrick-medium-duty-smithfield",
+                thickness_m=0.23,
+                library="firebrick-medium-duty-smithfield",
+            ),
+        ),
+        heating_kind="wood",
+        fuel_kind="wood",
+        draft_kind="cross",
+        door_width_m=0.55,
+        door_height_m=0.75,
+        bag_wall_height_m=0.65,
+        bag_wall_thickness_m=0.114,
+        firebox_width_m=0.60,
+        firebox_length_m=0.45,
+    )
+    rt_yaml = yaml_from_draft(rich_draft)
+    rt_file = tmp_path / "wood_bag_rt.yaml"
+    rt_file.write_text(rt_yaml, encoding="utf-8")
+    rt_spec = load_spec(rt_file)
+    rt_draft = draft_from_spec(rt_spec)
+    assert rt_draft.door_width_m == pytest.approx(0.55, rel=1e-3)
+    assert rt_draft.bag_wall_height_m == pytest.approx(0.65, rel=1e-3)
+    assert rt_draft.firebox_length_m == pytest.approx(0.45, rel=1e-3)
+    prev = geometry_preview_from_spec(rt_spec)
+    assert len(prev.bag_walls) == 1
+    assert any(op.kind == "door" for op in prev.openings)
+
+    # Coal / solid-fuel kilns preserve heating_kind="solid" and fuel_kind="coal"
+    coal_orig = load_spec(DEFAULT_DESIGN2_DIR / "singh-coal.yaml")
+    coal_draft = draft_from_spec(coal_orig)
+    assert coal_draft.heating_kind == "solid"
+    assert coal_draft.fuel_kind == "coal"
+    coal_default_fk = BuilderDraft(
+        id="solid-default",
+        name="Solid Default",
+        shape="circle",
+        diameter_m=1.5,
+        height_m=1.2,
+        roof_form="dome",
+        heating_kind="solid",
+        fuel_kind=None,
+        draft_kind="down",
+    )
+    coal_yaml = yaml_from_draft(coal_default_fk)
+    coal_file = tmp_path / "coal_rt.yaml"
+    coal_file.write_text(coal_yaml, encoding="utf-8")
+    coal_rt = load_spec(coal_file)
+    assert coal_rt.fuels[0].fuel_kind == "coal"

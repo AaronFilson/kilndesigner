@@ -690,6 +690,12 @@ class V2BuilderDraft(BaseModel):
     shell_finish: str | None = None
     ambient_temp_c: float | None = None
     elevation_m: float | None = None
+    door_width_m: float | None = None
+    door_height_m: float | None = None
+    bag_wall_height_m: float | None = None
+    bag_wall_thickness_m: float | None = None
+    firebox_width_m: float | None = None
+    firebox_length_m: float | None = None
 
 
 class V2BuilderRenderResponse(BaseModel):
@@ -1180,6 +1186,38 @@ class V2ResolvedBomResponse(BaseModel):
     kind: str
     rows: list[V2ResolvedBomRow]
     totals: V2ResolvedBomTotals
+
+
+class V2ResolvedCadRequest(V2DesignInput):
+    """Request to build a ``schema: 3`` OpenCascade brick-by-brick CAD model from ``schema: 2``."""
+
+    tolerance_mm: float = Field(default=4.0, ge=1.0, le=20.0)
+
+
+class V2ResolvedCadResponse(BaseModel):
+    """Full ``schema: 3`` brick-by-brick CAD mesh, SVG blueprint, BOM, and snapping notes."""
+
+    name: str
+    kind: Literal[
+        "box-electric",
+        "round-electric",
+        "catenary",
+        "groundhog",
+        "crossdraft",
+        "updraft-box",
+        "box-gas",
+        "downdraft-fuel",
+    ]
+    yaml_text: str
+    part_count: int
+    total_volume_m3: float
+    counts_by_kind: dict[str, int]
+    volumes_by_kind_m3: dict[str, float]
+    mesh: V2ResolvedMeshResponse
+    sheet_svg: str
+    bom: V2ResolvedBomResponse
+    report_markdown: str
+    snapping_notes: list[V2DesignRationaleItem]
 
 
 class SignInInput(BaseModel):

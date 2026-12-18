@@ -110,6 +110,13 @@ export function readQuickFields(source: string): QuickFields {
         cone = normalizeCone(extractInlineOrScalar(coneMatch[1]));
         if (cone) break;
       }
+      const inlineConeMatch = line.match(
+        /\{[^}]*\bcone:\s*('(?:[^']|'')*'|"(?:\\.|[^"])*"|[^,}\s]+)/,
+      );
+      if (inlineConeMatch?.[1]) {
+        cone = normalizeCone(unquoteScalar(inlineConeMatch[1]));
+        if (cone) break;
+      }
     }
   }
 
@@ -118,7 +125,17 @@ export function readQuickFields(source: string): QuickFields {
     if (/^\s*#/.test(line)) continue;
     const fuelMatch = line.match(/^\s*fuel:[ \t]*(.+)$/);
     if (fuelMatch?.[1] && !fuelMatch[1].trim().startsWith("#")) {
-      const candidate = extractInlineOrScalar(fuelMatch[1]);
+      const rawFuel = fuelMatch[1].trim();
+      if (rawFuel.startsWith("{")) {
+        const innerFuel = rawFuel.match(
+          /\bfuel:\s*('(?:[^']|'')*'|"(?:\\.|[^"])*"|[^,}\s]+)/,
+        );
+        if (innerFuel?.[1]) {
+          fuel = unquoteScalar(innerFuel[1]);
+          break;
+        }
+      }
+      const candidate = extractInlineOrScalar(rawFuel);
       if (candidate) {
         fuel = candidate;
         break;
@@ -146,6 +163,8 @@ export function readQuickFields(source: string): QuickFields {
 
   if (!fuel && lines.some((line) => /^\s+kind:\s*elements\b/.test(line))) {
     fuel = "electric";
+  } else if (!fuel && lines.some((line) => /^\s+kind:\s*oil-drip\b/.test(line))) {
+    fuel = "oil";
   }
 
   return { name, cone, fuel };
@@ -201,6 +220,13 @@ export function setTargetCone(source: string, cone: string): string {
         } else {
           lines[i] = `${coneMatch[1]}cone: ${formatYamlScalar(clean)}`;
         }
+        return joinLines(lines, eol, trailingNewline);
+      }
+      if (/\{[^}]*\bcone:\s*/.test(line)) {
+        lines[i] = line.replace(
+          /(\bcone:\s*)('(?:[^']|'')*'|"(?:\\.|[^"])*"|[^,}\s]+)/,
+          `$1${formatYamlScalar(clean)}`,
+        );
         return joinLines(lines, eol, trailingNewline);
       }
     }

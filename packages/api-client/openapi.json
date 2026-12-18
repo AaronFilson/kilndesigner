@@ -1633,6 +1633,45 @@
         }
       }
     },
+    "/api/v2/resolved-cad": {
+      "post": {
+        "summary": "Post V2 Resolved Cad",
+        "description": "Translate a ``schema: 2`` kiln into a brick-by-brick ``schema: 3`` OpenCascade CAD model.",
+        "operationId": "post_v2_resolved_cad_api_v2_resolved_cad_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2ResolvedCadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ResolvedCadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/resolved": {
       "get": {
         "summary": "List V2 Resolved",
@@ -5248,6 +5287,72 @@
               }
             ],
             "title": "Elevation M"
+          },
+          "door_width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Door Width M"
+          },
+          "door_height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Door Height M"
+          },
+          "bag_wall_height_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bag Wall Height M"
+          },
+          "bag_wall_thickness_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bag Wall Thickness M"
+          },
+          "firebox_width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firebox Width M"
+          },
+          "firebox_length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firebox Length M"
           }
         },
         "type": "object",
@@ -7748,6 +7853,134 @@
         ],
         "title": "V2ResolvedBounds3D",
         "description": "3D bounding box (min/max XYZ in SI meters) for a tessellated resolved CAD model."
+      },
+      "V2ResolvedCadRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
+          },
+          "tolerance_mm": {
+            "type": "number",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Tolerance Mm",
+            "default": 4.0
+          }
+        },
+        "type": "object",
+        "title": "V2ResolvedCadRequest",
+        "description": "Request to build a ``schema: 3`` OpenCascade brick-by-brick CAD model from ``schema: 2``."
+      },
+      "V2ResolvedCadResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "box-electric",
+              "round-electric",
+              "catenary",
+              "groundhog",
+              "crossdraft",
+              "updraft-box",
+              "box-gas",
+              "downdraft-fuel"
+            ],
+            "title": "Kind"
+          },
+          "yaml_text": {
+            "type": "string",
+            "title": "Yaml Text"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3"
+          },
+          "counts_by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts By Kind"
+          },
+          "volumes_by_kind_m3": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Volumes By Kind M3"
+          },
+          "mesh": {
+            "$ref": "#/components/schemas/V2ResolvedMeshResponse"
+          },
+          "sheet_svg": {
+            "type": "string",
+            "title": "Sheet Svg"
+          },
+          "bom": {
+            "$ref": "#/components/schemas/V2ResolvedBomResponse"
+          },
+          "report_markdown": {
+            "type": "string",
+            "title": "Report Markdown"
+          },
+          "snapping_notes": {
+            "items": {
+              "$ref": "#/components/schemas/V2DesignRationaleItem"
+            },
+            "type": "array",
+            "title": "Snapping Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "yaml_text",
+          "part_count",
+          "total_volume_m3",
+          "counts_by_kind",
+          "volumes_by_kind_m3",
+          "mesh",
+          "sheet_svg",
+          "bom",
+          "report_markdown",
+          "snapping_notes"
+        ],
+        "title": "V2ResolvedCadResponse",
+        "description": "Full ``schema: 3`` brick-by-brick CAD mesh, SVG blueprint, BOM, and snapping notes."
       },
       "V2ResolvedDetailResponse": {
         "properties": {

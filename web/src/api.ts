@@ -39,6 +39,9 @@ import {
   type V2ReferenceFact,
   type V2ReferenceFactsResponse,
   type V2ReferencePrecedent,
+  type V2ResolvedBomResponse,
+  type V2ResolvedCadRequest,
+  type V2ResolvedCadResponse,
   type V2ResolvedDetailResponse,
   type V2ResolvedMeshResponse,
   type V2ResolvedPartMesh,
@@ -313,6 +316,7 @@ export interface V2PrintedBenchmark {
   status: string;
   citation: string;
   note?: string;
+  delta_pct?: number | null;
 }
 
 export interface V2SpatialCones {
@@ -339,6 +343,48 @@ export interface V2ChoiceSensitivity {
   unit: string;
 }
 
+export interface V2ReferenceNeighbor {
+  kiln_id: string;
+  name: string;
+  citation: string;
+  similarity_score: number;
+  shared_traits: string[];
+  fuel_kind: string;
+  draft_kind: string;
+  roof_form: string;
+  volume_m3: number;
+  rated_input_kw: number | null;
+  power_density_kw_m3: number | null;
+  target_cone: string | null;
+  printed_firing_hours: number[] | null;
+}
+
+export interface V2CohortMetricComparison {
+  metric: string;
+  label: string;
+  unit: string;
+  user_value: number;
+  cohort_min: number;
+  cohort_p10: number;
+  cohort_median: number;
+  cohort_p90: number;
+  cohort_max: number;
+  delta_vs_median_pct: number | null;
+  regime: "interpolated" | "near_envelope" | "extrapolated_low" | "extrapolated_high";
+  sample_size: number;
+  guidance: string;
+  reference_ids: string[];
+}
+
+export interface V2ReferenceCohortSummary {
+  cohort_label: string;
+  cohort_size: number;
+  envelope_status: "interpolated" | "near_envelope" | "extrapolated";
+  neighbors: V2ReferenceNeighbor[];
+  metrics: V2CohortMetricComparison[];
+  summary: string;
+}
+
 export interface V2Report {
   id: string;
   name: string;
@@ -353,6 +399,7 @@ export interface V2Report {
   benchmarks?: V2PrintedBenchmark[];
   spatial_cones?: V2SpatialCones | null;
   sensitivity?: V2ChoiceSensitivity[];
+  reference_cohort?: V2ReferenceCohortSummary | null;
   firing_summary?: V2FiringSummary | null;
   firing_series?: V2FiringPoint[] | null;
 }
@@ -391,6 +438,9 @@ export type {
   V2ReferenceFact,
   V2ReferenceFactsResponse,
   V2ReferencePrecedent,
+  V2ResolvedBomResponse,
+  V2ResolvedCadRequest,
+  V2ResolvedCadResponse,
   V2ResolvedDetailResponse,
   V2ResolvedMeshResponse,
   V2ResolvedPartMesh,
@@ -935,6 +985,33 @@ export function useV2ResolvedMesh(
 /** Orthographic architectural drawing SVG URL for a resolved schema-3 CAD model. */
 export const resolvedSheetSvgUrl = (modelId: string) =>
   `/api/v2/resolved/${encodeURIComponent(modelId)}/sheet.svg`;
+
+/** Build a brick-by-brick ``schema: 3`` OpenCascade CAD assembly from ``schema: 2`` YAML. */
+export async function fetchV2ResolvedCad(
+  input: V2DesignInput & { tolerance_mm?: number },
+): Promise<V2ResolvedCadResponse> {
+  const { data, error, response } = await api.POST("/api/v2/resolved-cad", {
+    body: input as unknown as V2ResolvedCadRequest,
+  });
+  return data ?? fail(response, error);
+}
+
+/** Live query translating ``schema: 2`` YAML into brick-by-brick ``schema: 3`` CAD. */
+export function useV2ResolvedCad(
+  source: string | null | undefined,
+  enabled = true,
+  toleranceMm = 4.0,
+) {
+  const trimmed = source?.trim() ?? "";
+  return useQuery({
+    queryKey: ["v2", "resolved-cad", source, toleranceMm],
+    enabled: enabled && trimmed.length > 0,
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async (): Promise<V2ResolvedCadResponse> =>
+      fetchV2ResolvedCad({ source: source ?? "", resolve: true, tolerance_mm: toleranceMm }),
+  });
+}
 
 export type AuthUser = Schemas["UserOut"];
 export type AuthSession = Schemas["AuthSessionResponse"];

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   coneLabel,
+  convertMetricValue,
   energyFromJ,
   formatBand,
   formatLengthM,
@@ -129,6 +130,13 @@ describe("unit conversions and formatting", () => {
     expect(formatValue(1_055_055.85262, "J", "imperial")).toBe("1 kBTU");
     expect(formatValue(1, "kWh", "imperial")).toBe("3.4121 kBTU");
     expect(formatValue(1000, "W", "imperial")).toBe("3412.1416 BTU/h");
+    expect(formatValue(1, "kW", "imperial")).toBe("3.4121 kBTU/h");
+    expect(formatValue(35.3147, "kW/m³", "imperial")).toBe("3.4121 kBTU/(h·ft³)");
+    expect(formatValue(35.3147, "kW/m^3", "imperial")).toBe("3.4121 kBTU/(h·ft³)");
+    expect(formatValue(35.3147, "kW/m**3", "imperial")).toBe("3.4121 kBTU/(h·ft³)");
+    expect(formatValue(20, "kW/m^3", "metric")).toBe("20 kW/m³");
+    expect(formatValue(20, "kW/m**3", "metric")).toBe("20 kW/m³");
+    expect(convertMetricValue(10, "1", "imperial")).toEqual({ value: 10, unit: "1" });
     expect(formatValue(14.5939, "N/m", "imperial")).toBe("1 lbf/ft");
     expect(formatValue(6894.757, "Pa", "imperial")).toBe("1 psi");
     expect(formatValue(1, "kg", "imperial")).toBe("2.2046 lb");

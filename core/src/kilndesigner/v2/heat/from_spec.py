@@ -1757,11 +1757,37 @@ def _hydraulic(a: float, b: float) -> float:
     return 2.0 * a * b / (a + b)
 
 
+_CLOSED_DURING_FIRING_ROLES = frozenset(
+    {
+        "door",
+        "wicket",
+        "spy-hole",
+        "peephole",
+        "salt-hole",
+        "salt-port",
+        "bung",
+        "cleanout",
+        "clean-out",
+    }
+)
+
+
+def _is_closed_during_firing(spec_ops: Mapping[str, OpeningSpec], info: OpeningSummary) -> bool:
+    """Return ``True`` for loading doors, wickets, and plugged ports shut during firing."""
+    if info.role not in _CLOSED_DURING_FIRING_ROLES:
+        return False
+    op = spec_ops.get(info.name)
+    if op is not None and op.states:
+        return False
+    active_roles = {"air-inlet", "mouth", "inlet-flue", "burner-port", "exit-flue", "flue", "vent"}
+    return not (op is not None and bool(set(op.also) & active_roles))
+
+
 def _patch_opening_kind(op_map: dict[str, OpeningSummary], name: str) -> Opening:
     info = op_map[name]
     if info.role in ("exit-flue", "flue"):
         return Opening(name, "flue", info.face or "")
-    if info.role in ("inlet-flue", "burner-port"):
+    if info.role in ("inlet-flue", "burner-port", "mouth", "throat"):
         return Opening(name, "flame", zone=0)
     return Opening(name, "room")
 
@@ -1955,11 +1981,16 @@ def heat_model_from_spec(
     )
     setting_box = rays.box_zone("setting", setting.lo, setting.hi)
 
+    op_map = {o.name: o for o in cavity.openings}
+    spec_op_map = {o.name: o for o in spec.openings_on(ch.name)}
+    active_patches = tuple(
+        p for p in cavity.patches if not _is_closed_during_firing(spec_op_map, op_map[p.name])
+    )
     grey, pwc, _ = _grey(prod, wsgg)
     vol = max(cavity.volume - rays.box_volume(setting.lo, setting.hi), 1e-6)
     traced = rays.trace(
         [*cavity.zones, setting_box],
-        cavity.patches,
+        active_patches,
         rays=n_rays,
         seed=seed,
         volume=vol,
@@ -1973,8 +2004,7 @@ def heat_model_from_spec(
     extra_steps: list[Step] = []
     soil: Ground | None = None
 
-    op_map = {o.name: o for o in cavity.openings}
-    for p in cavity.patches:
+    for p in active_patches:
         openings.append(_patch_opening_kind(op_map, p.name))
 
     for face in cavity.face_names:

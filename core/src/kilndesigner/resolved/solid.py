@@ -12,6 +12,27 @@ from functools import cached_property
 from typing import Any
 
 import build123d as bd
+import numpy as np
+from OCP.Bnd import Bnd_OBB  # pyright: ignore[reportAttributeAccessIssue]
+from OCP.BRep import BRep_Tool  # pyright: ignore[reportAttributeAccessIssue]
+from OCP.BRepAdaptor import (
+    BRepAdaptor_Curve,  # pyright: ignore[reportAttributeAccessIssue]
+    BRepAdaptor_Surface,  # pyright: ignore[reportAttributeAccessIssue]
+)
+from OCP.BRepBndLib import BRepBndLib  # pyright: ignore[reportAttributeAccessIssue]
+from OCP.GeomAbs import (
+    GeomAbs_BSplineSurface,  # pyright: ignore[reportAttributeAccessIssue]
+    GeomAbs_Line,  # pyright: ignore[reportAttributeAccessIssue]
+    GeomAbs_Plane,  # pyright: ignore[reportAttributeAccessIssue]
+)
+from OCP.TopAbs import (
+    TopAbs_EDGE,  # pyright: ignore[reportAttributeAccessIssue]
+    TopAbs_FACE,  # pyright: ignore[reportAttributeAccessIssue]
+    TopAbs_VERTEX,  # pyright: ignore[reportAttributeAccessIssue]
+)
+from OCP.TopExp import TopExp_Explorer  # pyright: ignore[reportAttributeAccessIssue]
+from OCP.TopoDS import TopoDS
+from scipy.spatial import KDTree
 
 MM = 1000.0  # millimetres in a metre
 
@@ -151,16 +172,166 @@ def _sweep_axis(entries: Sequence[_PartBox]) -> int:
     return spans.index(max(spans))
 
 
+@dataclass(frozen=True, slots=True)
+class _PartGeom:
+    obb: Any
+    pts: np.ndarray
+    normals: np.ndarray
+    max_face_area_mm2: float
+
+
+def _obb_of(shape: Any, enlarge: float = 0.0) -> Any:
+    obb = Bnd_OBB()
+    BRepBndLib.AddOBB_s(shape, obb, False, False, False)
+    if enlarge > 0.0:
+        obb.Enlarge(enlarge)
+    return obb
+
+
+def _obb_corners(obb: Any) -> np.ndarray:
+    c = obb.Center()
+    xd, yd, zd = obb.XDirection(), obb.YDirection(), obb.ZDirection()
+    hx, hy, hz = obb.XHSize(), obb.YHSize(), obb.ZHSize()
+    cx, cy, cz = float(c.X()), float(c.Y()), float(c.Z())
+    xx, xy, xz = float(xd.X()) * hx, float(xd.Y()) * hx, float(xd.Z()) * hx
+    yx, yy, yz = float(yd.X()) * hy, float(yd.Y()) * hy, float(yd.Z()) * hy
+    zx, zy, zz = float(zd.X()) * hz, float(zd.Y()) * hz, float(zd.Z()) * hz
+    return np.array(
+        [
+            (
+                cx + sx * xx + sy * yx + sz * zx,
+                cy + sx * xy + sy * yy + sz * zy,
+                cz + sx * xz + sy * yz + sz * zz,
+            )
+            for sx in (-1.0, 1.0)
+            for sy in (-1.0, 1.0)
+            for sz in (-1.0, 1.0)
+        ],
+        dtype=np.float64,
+    )
+
+
+def _vertex_coords(shape: Any) -> list[tuple[float, float, float]]:
+    pts: list[tuple[float, float, float]] = []
+    v_exp = TopExp_Explorer(shape, TopAbs_VERTEX)
+    while v_exp.More():
+        p = BRep_Tool.Pnt_s(TopoDS.Vertex(v_exp.Current()))  # pyright: ignore[reportAttributeAccessIssue]
+        pts.append((float(p.X()), float(p.Y()), float(p.Z())))
+        v_exp.Next()
+    return pts
+
+
+def _face_count(shape: Any) -> int:
+    n = 0
+    f_exp = TopExp_Explorer(shape, TopAbs_FACE)
+    while f_exp.More():
+        n += 1
+        f_exp.Next()
+    return n
+
+
+def _part_geom(entry: _PartBox) -> _PartGeom:
+    shape = entry.body.wrapped
+    obb = _obb_of(shape)
+    face_pts: list[np.ndarray] = []
+    normals: list[tuple[float, float, float]] = []
+
+    f_exp = TopExp_Explorer(shape, TopAbs_FACE)
+    while f_exp.More():
+        face = TopoDS.Face(f_exp.Current())  # pyright: ignore[reportAttributeAccessIssue]
+        adapt = BRepAdaptor_Surface(face, False)
+        stype = adapt.GetType()
+        pts_arr: np.ndarray | None = None
+        if stype == GeomAbs_Plane:
+            d = adapt.Plane().Axis().Direction()
+            normals.append((float(d.X()), float(d.Y()), float(d.Z())))
+            all_lines = True
+            e_exp = TopExp_Explorer(face, TopAbs_EDGE)
+            while e_exp.More():
+                edge = TopoDS.Edge(e_exp.Current())  # pyright: ignore[reportAttributeAccessIssue]
+                if BRepAdaptor_Curve(edge).GetType() != GeomAbs_Line:
+                    all_lines = False
+                    break
+                e_exp.Next()
+            if all_lines:
+                v_pts = _vertex_coords(face)
+                if v_pts:  # pragma: no branch
+                    pts_arr = np.array(v_pts, dtype=np.float64)
+        elif stype == GeomAbs_BSplineSurface:
+            bspl = adapt.BSpline()
+            poles = bspl.Poles()
+            nu, nv = bspl.NbUPoles(), bspl.NbVPoles()
+            pts_arr = np.array(
+                [
+                    (
+                        float(poles.Value(iu, iv).X()),
+                        float(poles.Value(iu, iv).Y()),
+                        float(poles.Value(iu, iv).Z()),
+                    )
+                    for iu in range(1, nu + 1)
+                    for iv in range(1, nv + 1)
+                ],
+                dtype=np.float64,
+            )
+            p00, p10, p01 = poles.Value(1, 1), poles.Value(nu, 1), poles.Value(1, nv)
+            du = (p10.X() - p00.X(), p10.Y() - p00.Y(), p10.Z() - p00.Z())
+            dv = (p01.X() - p00.X(), p01.Y() - p00.Y(), p01.Z() - p00.Z())
+            nx = du[1] * dv[2] - du[2] * dv[1]
+            ny = du[2] * dv[0] - du[0] * dv[2]
+            nz = du[0] * dv[1] - du[1] * dv[0]
+            mag = math.hypot(nx, ny, nz)
+            if mag > 1e-9:  # pragma: no branch
+                normals.append((nx / mag, ny / mag, nz / mag))
+
+        if pts_arr is None:
+            pts_arr = _obb_corners(_obb_of(face))
+        face_pts.append(pts_arr)
+        f_exp.Next()
+
+    for ax_vec in (obb.XDirection(), obb.YDirection(), obb.ZDirection()):
+        normals.append((float(ax_vec.X()), float(ax_vec.Y()), float(ax_vec.Z())))
+    uniq_n: list[tuple[float, float, float]] = []
+    seen_q: set[tuple[int, int, int]] = set()
+    for nx, ny, nz in normals:
+        if nx < -1e-6 or (abs(nx) <= 1e-6 and (ny < -1e-6 or (abs(ny) <= 1e-6 and nz < 0.0))):
+            nx, ny, nz = -nx, -ny, -nz
+        key = (round(nx * 1e4), round(ny * 1e4), round(nz * 1e4))
+        if key not in seen_q:
+            seen_q.add(key)
+            uniq_n.append((nx, ny, nz))
+
+    dx = max(0.0, entry.bounds[0][1] - entry.bounds[0][0])
+    dy = max(0.0, entry.bounds[1][1] - entry.bounds[1][0])
+    dz = max(0.0, entry.bounds[2][1] - entry.bounds[2][0])
+    return _PartGeom(
+        obb=obb,
+        pts=np.vstack(face_pts),
+        normals=np.array(uniq_n, dtype=np.float64),
+        max_face_area_mm2=max(dx * dy, dy * dz, dz * dx, 1.0),
+    )
+
+
+def _separated_by_normals(pa: np.ndarray, pb: np.ndarray, dirs: np.ndarray, eps: float) -> bool:
+    proj_a = pa @ dirs.T
+    proj_b = pb @ dirs.T
+    return bool(
+        np.any(proj_a.max(axis=0) <= proj_b.min(axis=0) + eps)
+        or np.any(proj_b.max(axis=0) <= proj_a.min(axis=0) + eps)
+    )
+
+
 def overlaps(solid: Solid[Any], least: float = 1e-12) -> list[tuple[str, str, float]]:
     """Every pair of parts that share space, with the volume they share (m³), over ``least``.
     Parts of a kiln only touch; two in one place is a mistake in the layout, or a size that
-    doesn't fit. Uses sweep-and-prune on bounding boxes and exact box arithmetic where valid."""
+    doesn't fit. Uses sweep-and-prune on bounding boxes, exact box arithmetic, and lazy OBB/
+    separating-plane pruning before OpenCascade booleans."""
     if not solid.parts:
         return []
     ordered = [_part_box(i, p.name, p.solid) for i, p in enumerate(solid.parts)]
     sweep = _sweep_axis(ordered)
     o1, o2 = (ax for ax in (0, 1, 2) if ax != sweep)
     ordered.sort(key=lambda e: e.bounds[sweep][0])
+    geom_cache: dict[int, _PartGeom] = {}
     hits: list[tuple[int, int, str, str, float]] = []
     for i, a in enumerate(ordered):
         a_min_s, a_max_s = a.bounds[sweep]
@@ -182,6 +353,23 @@ def overlaps(solid: Solid[Any], least: float = 1e-12) -> list[tuple[str, str, fl
                 dz = max(0.0, min(a_max_2, b_max_2) - max(a_min_2, b_min_2))
                 shared = (dx * dy * dz) / MM**3
             else:
+                ga = geom_cache.get(a.index)
+                if ga is None:
+                    ga = _part_geom(a)
+                    geom_cache[a.index] = ga
+                gb = geom_cache.get(b.index)
+                if gb is None:
+                    gb = _part_geom(b)
+                    geom_cache[b.index] = gb
+                if ga.obb.IsOut(gb.obb):
+                    continue
+                dirs = np.vstack((ga.normals, gb.normals))
+                eps = min(
+                    1e-7,
+                    (least * MM**3) / (2.0 * min(ga.max_face_area_mm2, gb.max_face_area_mm2)),
+                )
+                if _separated_by_normals(ga.pts, gb.pts, dirs, eps):
+                    continue
                 shared = float(getattr(a.body & b.body, "volume", 0.0)) / MM**3
             if shared > least:
                 lo, hi = (a, b) if a.index < b.index else (b, a)
@@ -244,11 +432,52 @@ def pieces(bodies: Sequence[bd.Part], gap: float = 1e-6) -> list[list[int]]:
                     _uf_union(parent, a.index, b.index)
             else:
                 non_box_pairs.append((a, b))
-    for a, b in non_box_pairs:
-        if _uf_find(parent, a.index) == _uf_find(parent, b.index):
-            continue
-        if a.body.distance_to(b.body) < tol:
-            _uf_union(parent, a.index, b.index)
+    if non_box_pairs:
+        candidate_indices = sorted({e.index for pair in non_box_pairs for e in pair})
+        v_coords: list[tuple[float, float, float]] = []
+        v_owners: list[int] = []
+        for idx in candidate_indices:
+            pts = _vertex_coords(bodies[idx].wrapped)
+            v_coords.extend(pts)
+            v_owners.extend([idx] * len(pts))
+        tree = KDTree(np.array(v_coords, dtype=np.float64))
+        for i_v, j_v in tree.query_pairs(r=tol * 0.999):
+            oi, oj = v_owners[i_v], v_owners[j_v]
+            if oi != oj:
+                _uf_union(parent, oi, oj)
+
+        remaining = [
+            (a, b)
+            for a, b in non_box_pairs
+            if _uf_find(parent, a.index) != _uf_find(parent, b.index)
+        ]
+        face_counts: dict[int, int] = {}
+        obb_tol_cache: dict[int, Any] = {}
+        obb_raw_cache: dict[int, Any] = {}
+
+        def _faces_for(idx: int) -> int:
+            fc = face_counts.get(idx)
+            if fc is None:
+                fc = _face_count(bodies[idx].wrapped)
+                face_counts[idx] = fc
+            return fc
+
+        remaining.sort(key=lambda pair: _faces_for(pair[0].index) + _faces_for(pair[1].index))
+        for a, b in remaining:
+            if _uf_find(parent, a.index) == _uf_find(parent, b.index):
+                continue
+            oa = obb_tol_cache.get(a.index)
+            if oa is None:
+                oa = _obb_of(a.body.wrapped, enlarge=tol)
+                obb_tol_cache[a.index] = oa
+            ob = obb_raw_cache.get(b.index)
+            if ob is None:
+                ob = _obb_of(b.body.wrapped)
+                obb_raw_cache[b.index] = ob
+            if oa.IsOut(ob):
+                continue
+            if a.body.distance_to(b.body) < tol:
+                _uf_union(parent, a.index, b.index)
     groups: dict[int, list[int]] = {}
     for idx in range(n):
         groups.setdefault(_uf_find(parent, idx), []).append(idx)

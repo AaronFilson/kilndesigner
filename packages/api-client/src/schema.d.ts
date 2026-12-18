@@ -758,6 +758,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/resolved-cad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post V2 Resolved Cad
+         * @description Translate a ``schema: 2`` kiln into a brick-by-brick ``schema: 3`` OpenCascade CAD model.
+         */
+        post: operations["post_v2_resolved_cad_api_v2_resolved_cad_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/resolved": {
         parameters: {
             query?: never;
@@ -2003,6 +2023,18 @@ export interface components {
             ambient_temp_c?: number | null;
             /** Elevation M */
             elevation_m?: number | null;
+            /** Door Width M */
+            door_width_m?: number | null;
+            /** Door Height M */
+            door_height_m?: number | null;
+            /** Bag Wall Height M */
+            bag_wall_height_m?: number | null;
+            /** Bag Wall Thickness M */
+            bag_wall_thickness_m?: number | null;
+            /** Firebox Width M */
+            firebox_width_m?: number | null;
+            /** Firebox Length M */
+            firebox_length_m?: number | null;
         };
         /**
          * V2BuilderRenderResponse
@@ -2896,6 +2928,63 @@ export interface components {
             min: number[];
             /** Max */
             max: number[];
+        };
+        /**
+         * V2ResolvedCadRequest
+         * @description Request to build a ``schema: 3`` OpenCascade brick-by-brick CAD model from ``schema: 2``.
+         */
+        V2ResolvedCadRequest: {
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
+            /**
+             * Tolerance Mm
+             * @default 4
+             */
+            tolerance_mm: number;
+        };
+        /**
+         * V2ResolvedCadResponse
+         * @description Full ``schema: 3`` brick-by-brick CAD mesh, SVG blueprint, BOM, and snapping notes.
+         */
+        V2ResolvedCadResponse: {
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "box-electric" | "round-electric" | "catenary" | "groundhog" | "crossdraft" | "updraft-box" | "box-gas" | "downdraft-fuel";
+            /** Yaml Text */
+            yaml_text: string;
+            /** Part Count */
+            part_count: number;
+            /** Total Volume M3 */
+            total_volume_m3: number;
+            /** Counts By Kind */
+            counts_by_kind: {
+                [key: string]: number;
+            };
+            /** Volumes By Kind M3 */
+            volumes_by_kind_m3: {
+                [key: string]: number;
+            };
+            mesh: components["schemas"]["V2ResolvedMeshResponse"];
+            /** Sheet Svg */
+            sheet_svg: string;
+            bom: components["schemas"]["V2ResolvedBomResponse"];
+            /** Report Markdown */
+            report_markdown: string;
+            /** Snapping Notes */
+            snapping_notes: components["schemas"]["V2DesignRationaleItem"][];
         };
         /**
          * V2ResolvedDetailResponse
@@ -4712,6 +4801,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V2SynthesizeResolvedResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    post_v2_resolved_cad_api_v2_resolved_cad_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2ResolvedCadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ResolvedCadResponse"];
                 };
             };
             /** @description The design is not valid */

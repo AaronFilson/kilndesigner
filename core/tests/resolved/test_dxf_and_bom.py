@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -137,3 +138,126 @@ def test_codes_error_guards_and_fallback() -> None:
     with pytest.raises(ValueError, match="unknown nominal pipe size"):
         codes.nfpa54_pipe_capacity_btu_hr('99"', 10.0)
     assert codes.select_nfpa54_pipe(10_000_000.0, 100.0) == "2"
+
+
+def test_solid_overlaps_and_pieces_nonbox_fast_paths() -> None:
+    import build123d as bd
+
+    from kilndesigner.resolved.solid import MM, Solid, cylinder_at, overlaps, pieces
+
+    assert overlaps(Solid(None, ())) == []
+    assert pieces([]) == []
+
+    # Pure axis-aligned box pieces skip non_box_pairs; corner-gap box stays separate
+    b1 = box((0.0, 0.0, 0.0), (0.1, 0.1, 0.1))
+    b2 = box((0.1, 0.0, 0.0), (0.2, 0.1, 0.1))
+    b3_corner_gap = box((-0.1 - 8e-7, 0.1 + 8e-7, 0.0), (-8e-7, 0.2 + 8e-7, 0.1))
+    assert len(pieces([b1, b2])) == 1
+    assert len(pieces([b1, b2, b3_corner_gap])) == 2
+
+    # Rotated 45° prisms: abutting face-to-face vs separated with overlapping AABBs
+    # vs overlapping
+    half = 0.05 * MM
+    rot = bd.Rot(0, 0, 45)
+    diag = math.sqrt(2.0) * 0.05
+    p1 = bd.Pos(0.0, 0.0, 0.0) * rot * bd.Box(2 * half, 2 * half, 2 * half)
+    p2_touch = bd.Pos(diag * MM, diag * MM, 0.0) * rot * bd.Box(2 * half, 2 * half, 2 * half)
+    # Place p3_gap on the opposite (-diag) side so p1/p3 AABBs overlap while
+    # OBBs stay clear of both p1 and p2_touch
+    p3_gap = (
+        bd.Pos(-(diag + 0.015) * MM, -(diag + 0.015) * MM, 0.0)
+        * rot
+        * bd.Box(2 * half, 2 * half, 2 * half)
+    )
+    p4_overlap = (
+        bd.Pos((diag - 0.02) * MM, (diag - 0.02) * MM, 0.0)
+        * rot
+        * bd.Box(2 * half, 2 * half, 2 * half)
+    )
+    assert isinstance(p1, bd.Part)
+    assert isinstance(p2_touch, bd.Part)
+    assert isinstance(p3_gap, bd.Part)
+    assert isinstance(p4_overlap, bd.Part)
+
+    touch_solid = Solid(
+        None,
+        (
+            KilnPart("p1", "wall", "ifb-k23", p1),
+            KilnPart("p2", "wall", "ifb-k23", p2_touch),
+            KilnPart("p3", "wall", "ifb-k23", p3_gap),
+        ),
+    )
+    assert overlaps(touch_solid) == []
+    assert len(pieces([p1, p2_touch, p3_gap])) == 2
+
+    ov_solid = Solid(
+        None,
+        (KilnPart("p1", "wall", "ifb-k23", p1), KilnPart("p4", "wall", "ifb-k23", p4_overlap)),
+    )
+    hits = overlaps(ov_solid)
+    assert len(hits) == 1
+    assert hits[0][2] > 0.0
+
+    # Curved analytic solids (cylinders): ring-of-3 without shared vertices + overlapping pair
+    # + OBB-overlapping diagonal gap pair + box-overlap branch
+    r = 0.05
+    c1 = cylinder_at((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), r, 0.1)
+    c2 = cylinder_at((2 * r, 0.0, 0.0), (0.0, 0.0, 1.0), r, 0.1)
+    c3 = cylinder_at((r, math.sqrt(3) * r, 0.0), (0.0, 0.0, 1.0), r, 0.1)
+    c_ov = cylinder_at((r, 0.0, 0.0), (0.0, 0.0, 1.0), r, 0.1)
+    c_diag_gap = cylinder_at((r, 1.8 * r, 0.0), (0.0, 0.0, 1.0), r, 0.1)
+    assert len(pieces([c1, c2, c3])) == 1
+    assert len(pieces([c1, c2, c_diag_gap])) == 2
+    assert (
+        overlaps(
+            Solid(
+                None,
+                (
+                    KilnPart("c1", "plug", "ifb-k23", c1),
+                    KilnPart("c2", "plug", "ifb-k23", c2),
+                    KilnPart("cgap", "plug", "ifb-k23", c_diag_gap),
+                ),
+            )
+        )
+        == []
+    )
+    cyl_hits = overlaps(
+        Solid(
+            None, (KilnPart("c1", "plug", "ifb-k23", c1), KilnPart("cov", "plug", "ifb-k23", c_ov))
+        )
+    )
+    assert len(cyl_hits) == 1
+    assert cyl_hits[0][2] > 0.0
+
+    # Box-overlap arithmetic fast path
+    box_ov = overlaps(
+        Solid(
+            None,
+            (
+                KilnPart("b1", "wall", "ifb-k23", b1),
+                KilnPart("b_ov", "wall", "ifb-k23", box((0.05, 0.0, 0.0), (0.15, 0.1, 0.1))),
+            ),
+        )
+    )
+    assert len(box_ov) == 1
+    assert box_ov[0][2] == pytest.approx(0.05 * 0.1 * 0.1)
+
+    # BSpline lofted solid exercises GeomAbs_BSplineSurface pole & normal extraction
+    f0 = bd.make_face(bd.Wire.make_ellipse(25, 15))
+    f1 = bd.Pos(0, 0, 50) * bd.Rot(0, 0, 25) * bd.make_face(bd.Wire.make_ellipse(15, 25))
+    loft = bd.loft([f0, f1], ruled=True)
+    assert isinstance(loft, bd.Part)
+    # Corner (0.021, 0.021) sits inside AABB while outside elliptical body
+    near_box = box((0.021, 0.021, 0.0), (0.045, 0.045, 0.05))
+    assert (
+        overlaps(
+            Solid(
+                None,
+                (
+                    KilnPart("loft", "arch", "ifb-k23", loft),
+                    KilnPart("nb", "wall", "ifb-k23", near_box),
+                ),
+            )
+        )
+        == []
+    )

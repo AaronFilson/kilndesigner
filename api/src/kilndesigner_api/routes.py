@@ -1153,6 +1153,12 @@ async def builder_render_v2(body: schemas.V2BuilderDraft) -> schemas.V2BuilderRe
         shell_finish=body.shell_finish,
         ambient_temp_c=body.ambient_temp_c,
         elevation_m=body.elevation_m,
+        door_width_m=body.door_width_m,
+        door_height_m=body.door_height_m,
+        bag_wall_height_m=body.bag_wall_height_m,
+        bag_wall_thickness_m=body.bag_wall_thickness_m,
+        firebox_width_m=body.firebox_width_m,
+        firebox_length_m=body.firebox_length_m,
     )
     source = await anyio.to_thread.run_sync(yaml_from_draft, draft)
     return schemas.V2BuilderRenderResponse(source=source)
@@ -1408,6 +1414,22 @@ async def post_v2_synthesize_resolved(
         )
         synthesized = synthesize_resolved(brief, tolerance_mm=tolerance_mm)
         return schemas.V2SynthesizeResolvedResponse.model_validate(synthesized.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
+@router.post("/v2/resolved-cad")
+async def post_v2_resolved_cad(
+    body: schemas.V2ResolvedCadRequest,
+) -> schemas.V2ResolvedCadResponse:
+    """Translate a ``schema: 2`` kiln into a brick-by-brick ``schema: 3`` OpenCascade CAD model."""
+
+    def _run() -> schemas.V2ResolvedCadResponse:
+        from kilndesigner.resolved.from_spec import resolved_cad_from_spec
+
+        spec = read_v2_design(body)
+        built = resolved_cad_from_spec(spec, tolerance_mm=body.tolerance_mm)
+        return schemas.V2ResolvedCadResponse.model_validate(built.to_dict())
 
     return await anyio.to_thread.run_sync(_run)
 

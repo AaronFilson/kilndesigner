@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
 from kilndesigner.cones import cone_temperature
+from kilndesigner.v2.heat.from_spec import HeatNotModelledError, geometry_summary_from_spec
 from kilndesigner.v2.reference_data import (
     fact_span,
     facts_for,
@@ -34,6 +36,7 @@ class PrintedBenchmark:
     status: BenchmarkStatus
     citation: str
     note: str = ""
+    delta_pct: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -46,7 +49,18 @@ class PrintedBenchmark:
             "status": self.status,
             "citation": self.citation,
             "note": self.note,
+            "delta_pct": self.delta_pct,
         }
+
+
+def _signed_delta_pct(pred: float | None, lo: float, hi: float) -> float | None:
+    if pred is None:
+        return None
+    if lo <= pred <= hi:
+        return 0.0
+    if pred > hi:
+        return round((pred - hi) / abs(hi) * 100.0, 1) if abs(hi) > 1e-12 else None
+    return round((pred - lo) / abs(lo) * 100.0, 1) if abs(lo) > 1e-12 else None
 
 
 def _classify_band(
@@ -55,14 +69,12 @@ def _classify_band(
     hi: float,
     *,
     near_rel: float = 0.25,
-    lower_bound_only: bool = False,
 ) -> BenchmarkStatus:
     if pred is None:
         return "not_run"
-    if lo <= pred <= hi:
+    tol = max(1e-9, 1e-6 * max(abs(lo), abs(hi)))
+    if lo - tol <= pred <= hi + tol:
         return "match"
-    if lower_bound_only:
-        return "lower_bound_ok" if pred <= hi * 1.15 else "near" if pred <= hi * 1.4 else "mismatch"
     span_lo = lo * (1.0 - near_rel)
     span_hi = hi * (1.0 + near_rel)
     if span_lo <= pred <= span_hi:
@@ -102,6 +114,7 @@ def evaluate_benchmarks(
             else "Unresolved or failing equilibrium check"
         )
     )
+    stand_pred = 1.0 if all_stand else (0.0 if all_stand is False else None)
     benchmarks.append(
         PrintedBenchmark(
             metric="standing",
@@ -109,10 +122,11 @@ def evaluate_benchmarks(
             printed_lo=1.0,
             printed_hi=1.0,
             unit="stand",
-            predicted=1.0 if all_stand else (0.0 if all_stand is False else None),
+            predicted=stand_pred,
             status="match" if all_stand else ("not_run" if all_stand is None else "mismatch"),
             citation=book,
             note=note_txt,
+            delta_pct=_signed_delta_pct(stand_pred, 1.0, 1.0),
         )
     )
 
@@ -120,7 +134,6 @@ def evaluate_benchmarks(
 
     # 2. Chamber volume comparison (if printed in reference facts)
     pred_vol = heat_nums.get("volume")
-    n_ch = max(len(spec.chambers), 1)
     for fact in facts_for(spec.id, "chamber", statuses=("printed", "derived")):
         what = str(fact.get("what", "")).lower()
         if what in (
@@ -136,25 +149,81 @@ def evaluate_benchmarks(
                 lo, hi = span
                 note_vol = ""
                 pred_cmp = pred_vol
+                cond_txt = str(fact.get("condition") or "").lower()
+                meta_txt = " ".join(
+                    str(fact.get(k, "")) for k in ("note", "reason", "condition", "quote")
+                ).lower()
+                ware_chs = [c for c in spec.chambers if c.holds != "fire"]
+                n_ware = max(len(ware_chs), 1)
+                named_ch = (
+                    next(
+                        (
+                            c
+                            for c in ware_chs
+                            if cond_txt
+                            and len(c.name) >= 3
+                            and re.search(rf"\b{re.escape(c.name.lower())}\b", cond_txt)
+                        ),
+                        None,
+                    )
+                    if n_ware > 1
+                    else None
+                )
                 if what == "stacking_volume":
                     pred_cmp = 0.60 * pred_vol if pred_vol is not None else None
                     note_vol = "Printed stacking volume compared against 60% setting envelope"
-                elif n_ch > 1 and (
-                    what == "average_chamber_volume" or "each" in str(fact.get("note", "")).lower()
-                ):
-                    lo *= n_ch
-                    hi *= n_ch
+                elif named_ch is not None:
+                    try:
+                        pred_cmp = geometry_summary_from_spec(
+                            spec, chamber_name=named_ch.name
+                        ).volume
+                        note_vol = f"Compared against chamber {named_ch.name!r}"
+                    except HeatNotModelledError:
+                        pred_cmp = pred_vol
+                elif n_ware > 1:
+                    per_chamber_tok = what == "average_chamber_volume" or any(
+                        tok in meta_txt for tok in ("each chamber", "per chamber", "a chamber")
+                    )
+                    single_box_tok = False
+                    if (
+                        not per_chamber_tok
+                        and ("as a box" in meta_txt or "a bounding box" in meta_txt)
+                        and "bounding boxes" not in meta_txt
+                        and pred_vol is not None
+                    ):
+                        mid_sp = 0.5 * (lo + hi)
+                        try:
+                            g0 = geometry_summary_from_spec(spec, chamber_name=ware_chs[0].name)
+                            box0 = g0.floor_area * (g0.height + g0.roof_rise)
+                            if (
+                                box0 > 0.0
+                                and abs(mid_sp - box0) / box0 <= 0.15
+                                and pred_vol >= 1.6 * mid_sp
+                            ):
+                                single_box_tok = True
+                        except HeatNotModelledError:
+                            single_box_tok = False
+                    if per_chamber_tok or single_box_tok:
+                        lo *= n_ware
+                        hi *= n_ware
+                        if single_box_tok:
+                            note_vol = (
+                                f"Scaled single-chamber bounding box across {n_ware} chambers"
+                            )
+                pred_round = round(pred_cmp, 3) if pred_cmp is not None else None
+                lo_r, hi_r = round(lo, 3), round(hi, 3)
                 benchmarks.append(
                     PrintedBenchmark(
                         metric="chamber_volume_m3",
                         label="Chamber Volume",
-                        printed_lo=round(lo, 3),
-                        printed_hi=round(hi, 3),
+                        printed_lo=lo_r,
+                        printed_hi=hi_r,
                         unit="m³",
-                        predicted=round(pred_cmp, 3) if pred_cmp is not None else None,
+                        predicted=pred_round,
                         status=_classify_band(pred_cmp, lo, hi, near_rel=0.25),
                         citation=_fact_citation(fact, book),
                         note=note_vol,
+                        delta_pct=_signed_delta_pct(pred_cmp, lo, hi),
                     )
                 )
                 break
@@ -175,6 +244,7 @@ def evaluate_benchmarks(
                 predicted=round(pred_kw, 2) if pred_kw is not None else None,
                 status=_classify_band(pred_kw, kw_val, kw_val, near_rel=0.25),
                 citation=f"{book} ({note})",
+                delta_pct=_signed_delta_pct(pred_kw, kw_val, kw_val),
             )
         )
     else:
@@ -202,6 +272,7 @@ def evaluate_benchmarks(
                         predicted=round(pred_kw, 2) if pred_kw is not None else None,
                         status=_classify_band(pred_kw, lo, hi, near_rel=0.25),
                         citation=_fact_citation(fact, book),
+                        delta_pct=_signed_delta_pct(pred_kw, lo, hi),
                     )
                 )
                 break
@@ -210,10 +281,7 @@ def evaluate_benchmarks(
     t_k = heat_nums.get("target_temperature")
     pred_tgt_c = (t_k - 273.15) if t_k is not None else None
     temp_matched = False
-    for fact in (
-        *facts_for(spec.id, "heat", statuses=("printed", "derived")),
-        *facts_for(spec.id, "firings", statuses=("printed", "derived")),
-    ):
+    for fact in facts_for(spec.id, "heat", statuses=("printed", "derived")):
         what = str(fact.get("what", "")).lower()
         if what in ("top_temperature", "peak_temperature", "firing_temperature", "temperature"):
             span = fact_span(fact, "degC")
@@ -229,6 +297,7 @@ def evaluate_benchmarks(
                         predicted=round(pred_tgt_c, 1) if pred_tgt_c is not None else None,
                         status=_classify_band(pred_tgt_c, lo, hi, near_rel=0.05),
                         citation=_fact_citation(fact, book),
+                        delta_pct=_signed_delta_pct(pred_tgt_c, lo, hi),
                     )
                 )
                 temp_matched = True
@@ -262,6 +331,7 @@ def evaluate_benchmarks(
                     status=_classify_band(pred_tgt_c, lo, hi, near_rel=0.05),
                     citation=_fact_citation(fact, book),
                     note=f"Converted from printed Cone {val_raw}",
+                    delta_pct=_signed_delta_pct(pred_tgt_c, lo, hi),
                 )
             )
             break
@@ -270,25 +340,11 @@ def evaluate_benchmarks(
     pred_hours = (
         float(firing.times[-1]) / 3600.0 if (firing is not None and len(firing.times) > 0) else None
     )
-    for fact in (
-        *facts_for(spec.id, "heat", "firing_time", ("printed", "derived")),
-        *facts_for(spec.id, "firings", "firing_time", ("printed", "derived")),
-    ):
+    for fact in facts_for(spec.id, "heat", "firing_time", ("printed", "derived")):
         span = fact_span(fact, "hr")
         if span is not None:
             lo, hi = span
             is_solid = not (spec.burners or spec.elements or spec.oil_drips)
-            if pred_hours is None:
-                dur_status: BenchmarkStatus = "not_run"
-            elif is_solid:
-                if 0.25 * lo <= pred_hours <= 1.15 * hi:
-                    dur_status = "match"
-                elif 0.15 * lo <= pred_hours <= 1.45 * hi:
-                    dur_status = "near"
-                else:
-                    dur_status = "mismatch"
-            else:
-                dur_status = _classify_band(pred_hours, lo, hi, near_rel=0.30)
             benchmarks.append(
                 PrintedBenchmark(
                     metric="firing_hours",
@@ -297,20 +353,24 @@ def evaluate_benchmarks(
                     printed_hi=round(hi, 2),
                     unit="h",
                     predicted=round(pred_hours, 2) if pred_hours is not None else None,
-                    status=dur_status,
+                    status=_classify_band(pred_hours, lo, hi, near_rel=0.30),
                     citation=_fact_citation(fact, book),
-                    note="Hand-stoked solid-fuel pacing band" if is_solid else "",
+                    note=(
+                        "Natural-draft MaxFire is a wide-open lower bound; "
+                        "real solid-fuel firing follows stoking cadence"
+                        if is_solid
+                        else ""
+                    ),
+                    delta_pct=_signed_delta_pct(pred_hours, lo, hi),
                 )
             )
             break
 
-    # 6. Total fuel mass comparison (when printed in heat or firings)
+    # 6. Total fuel mass comparison (when printed in heat)
     pred_fuel_kg = float(firing.fuel_kg) if firing is not None else None
     is_gas = bool(spec.burners)
-    for fact in (
-        *facts_for(spec.id, "heat", "fuel_per_firing", ("printed", "derived")),
-        *facts_for(spec.id, "firings", "fuel_per_firing", ("printed", "derived")),
-    ):
+    fuel_candidates: list[tuple[bool, tuple[float, float], dict[str, Any], str]] = []
+    for fact in facts_for(spec.id, "heat", "fuel_per_firing", ("printed", "derived")):
         span = fact_span(fact, "kg")
         note_fuel = ""
         if span is None:
@@ -337,20 +397,31 @@ def evaluate_benchmarks(
                     span = (raw_span[0] * factor, raw_span[1] * factor)
                     note_fuel = f"Converted from US gallons ({factor:.2f} kg/gal)"
         if span is not None:
-            lo, hi = span
-            benchmarks.append(
-                PrintedBenchmark(
-                    metric="fuel_kg",
-                    label="Fuel Per Firing",
-                    printed_lo=round(lo, 1),
-                    printed_hi=round(hi, 1),
-                    unit="kg",
-                    predicted=round(pred_fuel_kg, 1) if pred_fuel_kg is not None else None,
-                    status=_classify_band(pred_fuel_kg, lo, hi, near_rel=0.35),
-                    citation=_fact_citation(fact, book),
-                    note=note_fuel,
-                )
+            fuel_meta = " ".join(
+                str(fact.get(k, "")) for k in ("condition", "note", "quote", "reason")
+            ).lower()
+            is_partial = any(tok in fuel_meta for tok in ("per side", "only", "each of chambers"))
+            fuel_candidates.append((is_partial, span, fact, note_fuel))
+    if fuel_candidates:
+        whole = [c for c in fuel_candidates if not c[0]]
+        chosen_pool = whole if whole else fuel_candidates
+        _, chosen_span, chosen_fact, chosen_note = (
+            max(chosen_pool, key=lambda item: item[1][1]) if whole else chosen_pool[0]
+        )
+        lo, hi = chosen_span
+        benchmarks.append(
+            PrintedBenchmark(
+                metric="fuel_kg",
+                label="Fuel Per Firing",
+                printed_lo=round(lo, 1),
+                printed_hi=round(hi, 1),
+                unit="kg",
+                predicted=round(pred_fuel_kg, 1) if pred_fuel_kg is not None else None,
+                status=_classify_band(pred_fuel_kg, lo, hi, near_rel=0.35),
+                citation=_fact_citation(chosen_fact, book),
+                note=chosen_note,
+                delta_pct=_signed_delta_pct(pred_fuel_kg, lo, hi),
             )
-            break
+        )
 
     return tuple(benchmarks)

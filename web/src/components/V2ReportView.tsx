@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 import type { V2Band, V2MissingField, V2Report, V2Step } from "../api";
-import { formatBand, formatValue, type UnitSystem, useUnits } from "../units";
+import { convertMetricValue, formatBand, formatValue, type UnitSystem, useUnits } from "../units";
 import { V2FiringChart } from "./V2FiringChart";
 
 function standingText(value: boolean | null): string {
@@ -253,30 +253,180 @@ export function V2ReportView({ report }: { report: V2Report }) {
                 <th>Metric</th>
                 <th className="number">Printed</th>
                 <th className="number">Predicted</th>
+                <th className="number">Δ (%)</th>
                 <th>Status</th>
                 <th>Citation</th>
               </tr>
             </thead>
             <tbody>
-              {report.benchmarks.map((b) => (
-                <tr key={b.metric}>
-                  <td>{b.label}</td>
-                  <td className="number">
-                    {b.printed_lo === b.printed_hi
-                      ? `${b.printed_lo.toFixed(2)} ${b.unit}`
-                      : `${b.printed_lo.toFixed(2)}–${b.printed_hi.toFixed(2)} ${b.unit}`}
-                  </td>
-                  <td className="number">
-                    {b.predicted !== null ? `${b.predicted.toFixed(2)} ${b.unit}` : "not run"}
-                  </td>
-                  <td>
-                    <span className="pill">{b.status}</span>
-                  </td>
-                  <td className="muted">{b.citation}</td>
-                </tr>
-              ))}
+              {report.benchmarks.map((b) => {
+                const lo = convertMetricValue(b.printed_lo, b.unit, units);
+                const hi = convertMetricValue(b.printed_hi, b.unit, units);
+                const pred =
+                  b.predicted !== null ? convertMetricValue(b.predicted, b.unit, units) : null;
+                const suffix = lo.unit && lo.unit !== "1" ? ` ${lo.unit}` : "";
+                return (
+                  <tr key={b.metric}>
+                    <td>{b.label}</td>
+                    <td className="number">
+                      {b.printed_lo === b.printed_hi
+                        ? `${lo.value.toFixed(2)}${suffix}`
+                        : `${lo.value.toFixed(2)}–${hi.value.toFixed(2)}${suffix}`}
+                    </td>
+                    <td className="number">
+                      {pred !== null ? `${pred.value.toFixed(2)}${suffix}` : "not run"}
+                    </td>
+                    <td className="number">
+                      {b.delta_pct !== null && b.delta_pct !== undefined
+                        ? `${b.delta_pct > 0 ? "+" : ""}${b.delta_pct.toFixed(1)}%`
+                        : "—"}
+                    </td>
+                    <td>
+                      <span className="pill">{b.status}</span>
+                    </td>
+                    <td className="muted">{b.citation}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
+        </section>
+      )}
+
+      {report.reference_cohort && (
+        <section className="cohort-panel">
+          <div className="cohort-header">
+            <h3 style={{ margin: 0 }}>Reference Cohort Benchmark (Interpolation / Extrapolation)</h3>
+            <span className={`cohort-pill cohort-pill--${report.reference_cohort.envelope_status}`}>
+              {report.reference_cohort.envelope_status.replace("_", " ")} ·{" "}
+              {report.reference_cohort.cohort_size} built kilns
+            </span>
+          </div>
+          <p className="guide-note">{report.reference_cohort.summary}</p>
+          {report.reference_cohort.metrics.length > 0 && (
+            <div className="sheet-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th className="number">Yours</th>
+                    <th className="number">P10–P90 (Min–Max)</th>
+                    <th className="number">Δ Med</th>
+                    <th>Envelope</th>
+                    <th>Regime &amp; Guidance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.reference_cohort.metrics.map((m) => {
+                    const useLog = m.cohort_min > 0 && m.cohort_max / m.cohort_min >= 10;
+                    const span = m.cohort_max - m.cohort_min;
+                    const pos = (v: number) => {
+                      if (useLog) {
+                        const lo = Math.log(m.cohort_min);
+                        const hi = Math.log(m.cohort_max);
+                        const cur = Math.log(Math.max(v, m.cohort_min * 0.1));
+                        return hi > lo
+                          ? Math.max(0, Math.min(100, ((cur - lo) / (hi - lo)) * 100))
+                          : 50;
+                      }
+                      return span > 1e-12
+                        ? Math.max(0, Math.min(100, ((v - m.cohort_min) / span) * 100))
+                        : 50;
+                    };
+                    const p10Pct = pos(m.cohort_p10);
+                    const p90Pct = pos(m.cohort_p90);
+                    const medPct = pos(m.cohort_median);
+                    const userPct = pos(m.user_value);
+                    const userDisp = convertMetricValue(m.user_value, m.unit, units);
+                    const p10Disp = convertMetricValue(m.cohort_p10, m.unit, units).value;
+                    const p90Disp = convertMetricValue(m.cohort_p90, m.unit, units).value;
+                    const minDisp = convertMetricValue(m.cohort_min, m.unit, units).value;
+                    const maxDisp = convertMetricValue(m.cohort_max, m.unit, units).value;
+                    const unitSuffix =
+                      userDisp.unit && userDisp.unit !== "1" ? ` ${userDisp.unit}` : "";
+                    return (
+                      <tr key={m.metric}>
+                        <td>{m.label}</td>
+                        <td className="number">
+                          {userDisp.value.toFixed(2)}
+                          {unitSuffix}
+                        </td>
+                        <td className="number">
+                          {p10Disp.toFixed(2)}–{p90Disp.toFixed(2)} ({minDisp.toFixed(2)}–
+                          {maxDisp.toFixed(2)})
+                        </td>
+                        <td className="number">
+                          {m.delta_vs_median_pct !== null
+                            ? `${m.delta_vs_median_pct > 0 ? "+" : ""}${m.delta_vs_median_pct.toFixed(1)}%`
+                            : "—"}
+                        </td>
+                        <td>
+                          <div className="cohort-range-track" aria-hidden="true">
+                            <div
+                              className="cohort-range-core"
+                              style={{
+                                left: `${p10Pct.toFixed(1)}%`,
+                                width: `${Math.max(4, p90Pct - p10Pct).toFixed(1)}%`,
+                              }}
+                            />
+                            <div
+                              className="cohort-range-median"
+                              style={{ left: `${medPct.toFixed(1)}%` }}
+                            />
+                            <div
+                              className="cohort-range-marker"
+                              style={{ left: `${userPct.toFixed(1)}%` }}
+                            />
+                          </div>
+                        </td>
+                        <td>
+                          <span className={`cohort-pill cohort-pill--${m.regime}`}>
+                            {m.regime.replace("_", " ")}
+                          </span>{" "}
+                          <span className="muted">{m.guidance}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {report.reference_cohort.neighbors.length > 0 && (
+            <div className="cohort-neighbors">
+              <h4>Nearest Built Reference Precedents</h4>
+              <ul className="design-list">
+                {report.reference_cohort.neighbors.map((n) => {
+                  const volDisp = convertMetricValue(n.volume_m3, "m³", units);
+                  return (
+                    <li key={n.kiln_id}>
+                      <div>
+                        <strong>{n.name}</strong> (<code>{n.kiln_id}</code>) · Similarity{" "}
+                        {(n.similarity_score * 100).toFixed(0)}%
+                        <div className="catalog-meta">
+                          <span className="pill">
+                            {volDisp.value.toFixed(2)} {volDisp.unit}
+                          </span>
+                          {n.target_cone && <span className="pill">Cone {n.target_cone}</span>}
+                          {n.printed_firing_hours && (
+                            <span className="pill">
+                              {n.printed_firing_hours[0]}–{n.printed_firing_hours[1]} h
+                            </span>
+                          )}
+                          {n.shared_traits.slice(0, 3).map((t) => (
+                            <span key={t} className="pill">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <span className="muted">{n.citation}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 

@@ -240,6 +240,12 @@ export function createDraftForPreset(
     shell_finish: null,
     ambient_temp_c: null,
     elevation_m: null,
+    door_width_m: null,
+    door_height_m: null,
+    bag_wall_height_m: null,
+    bag_wall_thickness_m: null,
+    firebox_width_m: null,
+    firebox_length_m: null,
   };
 
   let presetDraft = base;
@@ -1344,20 +1350,112 @@ export function KilnFormEditor({
               }
             />
           </label>
-          <label className="field" htmlFor={`${id}-elevation`}>
-            <span>Elevation (m)</span>
-            <input
-              id={`${id}-elevation`}
-              type="number"
-              step="10"
-              value={draft.elevation_m ?? ""}
-              onChange={(e) =>
-                updateDraft({ elevation_m: parseOptionalNumber(e.target.value) })
-              }
-            />
-          </label>
-        </div>
-      </fieldset>
+            <label className="field" htmlFor={`${id}-elevation`}>
+              <span>Elevation (m)</span>
+              <input
+                id={`${id}-elevation`}
+                type="number"
+                step="10"
+                value={draft.elevation_m ?? ""}
+                onChange={(e) =>
+                  updateDraft({ elevation_m: parseOptionalNumber(e.target.value) })
+                }
+              />
+            </label>
+          </div>
+        </fieldset>
+
+        {draft.shape !== "circle" && draft.shape !== "polygon" && (
+          <fieldset className="builder-section">
+            <legend>Door, Bag Wall &amp; Firebox</legend>
+            <div className="builder-grid">
+              <label className="field" htmlFor={`${id}-door-width`}>
+                <span>Door width (m)</span>
+                <input
+                  id={`${id}-door-width`}
+                  type="number"
+                  min="0"
+                  step="0.05"
+                  value={draft.door_width_m ?? ""}
+                  onChange={(e) =>
+                    updateDraft({ door_width_m: parseOptionalNumber(e.target.value) })
+                  }
+                />
+              </label>
+              <label className="field" htmlFor={`${id}-door-height`}>
+                <span>Door height (m)</span>
+                <input
+                  id={`${id}-door-height`}
+                  type="number"
+                  min="0"
+                  step="0.05"
+                  value={draft.door_height_m ?? ""}
+                  onChange={(e) =>
+                    updateDraft({ door_height_m: parseOptionalNumber(e.target.value) })
+                  }
+                />
+              </label>
+              <label className="field" htmlFor={`${id}-bagwall-height`}>
+                <span>Bag wall height (m)</span>
+                <input
+                  id={`${id}-bagwall-height`}
+                  type="number"
+                  min="0"
+                  step="0.05"
+                  value={draft.bag_wall_height_m ?? ""}
+                  onChange={(e) =>
+                    updateDraft({ bag_wall_height_m: parseOptionalNumber(e.target.value) })
+                  }
+                />
+              </label>
+              <label className="field" htmlFor={`${id}-bagwall-thickness`}>
+                <span>Bag wall thickness (m)</span>
+                <input
+                  id={`${id}-bagwall-thickness`}
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={draft.bag_wall_thickness_m ?? ""}
+                  onChange={(e) =>
+                    updateDraft({ bag_wall_thickness_m: parseOptionalNumber(e.target.value) })
+                  }
+                />
+              </label>
+              {(draft.heating_kind === "wood" ||
+                draft.heating_kind === "solid" ||
+                draft.heating_kind === "oil") && (
+                <>
+                  <label className="field" htmlFor={`${id}-firebox-width`}>
+                    <span>Firebox width (m)</span>
+                    <input
+                      id={`${id}-firebox-width`}
+                      type="number"
+                      min="0"
+                      step="0.05"
+                      value={draft.firebox_width_m ?? ""}
+                      onChange={(e) =>
+                        updateDraft({ firebox_width_m: parseOptionalNumber(e.target.value) })
+                      }
+                    />
+                  </label>
+                  <label className="field" htmlFor={`${id}-firebox-length`}>
+                    <span>Firebox length (m)</span>
+                    <input
+                      id={`${id}-firebox-length`}
+                      type="number"
+                      min="0"
+                      step="0.05"
+                      value={draft.firebox_length_m ?? ""}
+                      onChange={(e) =>
+                        updateDraft({ firebox_length_m: parseOptionalNumber(e.target.value) })
+                      }
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+          </fieldset>
+        )}
     </form>
   );
 }

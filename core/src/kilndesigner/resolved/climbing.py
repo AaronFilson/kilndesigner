@@ -2215,30 +2215,38 @@ def _side_walls_doors_ports_and_arches(
                 *xs_vault,
                 half + g.wall_side + g.overcoat,
             ]
+            n_ov_arcs = 7
+            arc_steps = max(4, extrados_steps // n_ov_arcs)
             ov_panels: list[KilnPart] = []
             for p_idx, (xp0, xp1) in enumerate(pairwise(xs_ov), start=1):
-                p_loft = _side_domed_ring_loft(
-                    arch,
-                    y0,
-                    half,
-                    drop_i,
-                    [xp0, xp1],
-                    0.0,
-                    math.pi,
-                    g.arch_thickness,
-                    g.arch_thickness + g.overcoat,
-                    extrados_steps,
-                )
-                bb_p = p_loft.bounding_box()
-                y_lo_p = bb_p.min.Y / MM
-                y_hi_p = bb_p.max.Y / MM
-                if y_lo_p < clip_y0 - 1e-6 or y_hi_p > clip_y1 + 1e-6:
-                    p_loft = common(p_loft, clip_vault_box)
-                ov_panels.append(
-                    KilnPart(
-                        f"chamber-{i + 1} vault overcoat {p_idx}", OVERCOAT_KIND, HILL_MAT, p_loft
+                for a_idx in range(n_ov_arcs):
+                    t_a = math.pi * a_idx / n_ov_arcs
+                    t_b = math.pi * (a_idx + 1) / n_ov_arcs
+                    p_loft = _side_domed_ring_loft(
+                        arch,
+                        y0,
+                        half,
+                        drop_i,
+                        [xp0, xp1],
+                        t_a,
+                        t_b,
+                        g.arch_thickness,
+                        g.arch_thickness + g.overcoat,
+                        arc_steps,
                     )
-                )
+                    bb_p = p_loft.bounding_box()
+                    y_lo_p = bb_p.min.Y / MM
+                    y_hi_p = bb_p.max.Y / MM
+                    if y_lo_p < clip_y0 - 1e-6 or y_hi_p > clip_y1 + 1e-6:
+                        p_loft = common(p_loft, clip_vault_box)
+                    ov_panels.append(
+                        KilnPart(
+                            f"chamber-{i + 1} vault overcoat {p_idx}.{a_idx + 1}",
+                            OVERCOAT_KIND,
+                            HILL_MAT,
+                            p_loft,
+                        )
+                    )
             parts.extend(_cut_many(ov_panels, ov_cuts))
         else:
             ov_yz = [
