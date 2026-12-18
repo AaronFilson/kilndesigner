@@ -838,6 +838,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/resolved/{model_id}/bom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Resolved Bom
+         * @description Return the exact OpenCascade solid BOM (grouped by category and material).
+         */
+        get: operations["get_v2_resolved_bom_api_v2_resolved__model_id__bom_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/resolved/{model_id}/plan.dxf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get V2 Resolved Plan Dxf
+         * @description Export an AutoCAD R12 DXF sheet projected from the ``schema: 3`` OpenCascade B-Rep.
+         */
+        get: operations["get_v2_resolved_plan_dxf_api_v2_resolved__model_id__plan_dxf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/session": {
         parameters: {
             query?: never;
@@ -2799,6 +2839,55 @@ export interface components {
             offset?: number[] | null;
         };
         /**
+         * V2ResolvedBomResponse
+         * @description Exact CAD part BOM for a ``schema: 3`` kiln.
+         */
+        V2ResolvedBomResponse: {
+            /** Id */
+            id?: string | null;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Rows */
+            rows: components["schemas"]["V2ResolvedBomRow"][];
+            totals: components["schemas"]["V2ResolvedBomTotals"];
+        };
+        /**
+         * V2ResolvedBomRow
+         * @description Material-grouped OpenCascade CAD solid BOM row.
+         */
+        V2ResolvedBomRow: {
+            /** Kind */
+            kind: string;
+            /** Material */
+            material: string;
+            /** Part Count */
+            part_count: number;
+            /** Volume M3 */
+            volume_m3: number;
+            /** Mass Kg */
+            mass_kg?: number | null;
+        };
+        /**
+         * V2ResolvedBomTotals
+         * @description Aggregate part counts, volume, and mass across a resolved CAD kiln.
+         */
+        V2ResolvedBomTotals: {
+            /** Part Count */
+            part_count: number;
+            /** Masonry Parts */
+            masonry_parts: number;
+            /** Steel Parts */
+            steel_parts: number;
+            /** Plumbing Parts */
+            plumbing_parts: number;
+            /** Total Volume M3 */
+            total_volume_m3: number;
+            /** Estimated Mass Kg */
+            estimated_mass_kg?: number | null;
+        };
+        /**
          * V2ResolvedBounds3D
          * @description 3D bounding box (min/max XYZ in SI meters) for a tessellated resolved CAD model.
          */
@@ -4747,6 +4836,70 @@ export interface operations {
                 };
                 content: {
                     "image/svg+xml": unknown;
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_resolved_bom_api_v2_resolved__model_id__bom_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2ResolvedBomResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    get_v2_resolved_plan_dxf_api_v2_resolved__model_id__plan_dxf_get: {
+        parameters: {
+            query?: {
+                units?: "imperial" | "metric";
+            };
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/dxf": unknown;
                 };
             };
             /** @description The design is not valid */

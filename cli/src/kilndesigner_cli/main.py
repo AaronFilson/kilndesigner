@@ -17,6 +17,8 @@ from pydantic import ValidationError
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2.follows import link, merged
 from kilndesigner.resolved.build import build_kiln
+from kilndesigner.resolved.surface import resolved_bom, resolved_dxf, verify_resolved_model
+from kilndesigner.resolved.synthesize import synthesize_resolved
 from kilndesigner.results import write_v2_firing
 from kilndesigner.units import UnitError, parse_quantity, si
 from kilndesigner.v2 import (
@@ -1284,6 +1286,88 @@ def v2_engineering(
     typer.echo(_format_engineering_summary(spec, found, doors, hyb, sheets))
 
 
+@app.command("kiln-verify")
+def kiln_verify(
+    target: Annotated[
+        str,
+        typer.Argument(help="Resolved catalog id (e.g. skutt-km-1227-3) or schema: 3 YAML path"),
+    ],
+    as_json: Annotated[
+        bool, typer.Option("--json", help="Print the full verification report as JSON")
+    ] = False,
+) -> None:
+    """Verify overlaps, connectivity, doors, frame, plumbing, and BOM on a ``schema: 3`` kiln."""
+    path = Path(target)
+    try:
+        if path.is_file():
+            report = verify_resolved_model(path.read_text(encoding="utf-8"), is_yaml=True)
+        else:
+            report = verify_resolved_model(target)
+    except (FileNotFoundError, ValueError, KeyError) as exc:
+        typer.echo(f"{target}: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    if as_json:
+        typer.echo(json.dumps(report, indent=2))
+        return
+    totals = report["bom"]["totals"]
+    typer.echo(
+        f"Verified: {report['name']} ({report['kind']}) | "
+        f"parts={totals['part_count']} | overlaps={report['overlaps_count']} | "
+        f"components={report['connected_components']}"
+    )
+
+
+@app.command("kiln-bom")
+def kiln_bom(
+    model_id: Annotated[str, typer.Argument(help="Resolved catalog model id")],
+    as_json: Annotated[bool, typer.Option("--json", help="Print the CAD BOM as JSON")] = False,
+) -> None:
+    """Print the exact OpenCascade solid BOM (masonry, steel, plumbing) for a ``schema: 3`` kiln."""
+    try:
+        bom = resolved_bom(model_id)
+    except FileNotFoundError as exc:
+        typer.echo(f"{model_id}: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    if as_json:
+        typer.echo(json.dumps(bom, indent=2))
+        return
+    totals = bom["totals"]
+    typer.echo(
+        f"CAD BOM: {bom['name']} ({bom['kind']}) | parts={totals['part_count']} | "
+        f"vol={totals['total_volume_m3']:.4f} m^3 | mass={totals['estimated_mass_kg']} kg"
+    )
+    for row in bom["rows"]:
+        typer.echo(
+            f"  - [{row['kind']}] {row['material']}: {row['part_count']} parts, "
+            f"{row['volume_m3']:.4f} m^3, {row['mass_kg']} kg"
+        )
+
+
+@app.command("kiln-dxf")
+def kiln_dxf(
+    model_id: Annotated[str, typer.Argument(help="Resolved catalog model id")],
+    units: Annotated[
+        Literal["imperial", "metric"],
+        typer.Option("--units", help="Drawing units: imperial or metric"),
+    ] = "imperial",
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write DXF output to this path instead of stdout")
+    ] = None,
+) -> None:
+    """Export an AutoCAD R12 DXF sheet projected from the ``schema: 3`` OpenCascade B-Rep."""
+    try:
+        dxf_text = resolved_dxf(model_id, units=units)
+    except FileNotFoundError as exc:
+        typer.echo(f"{model_id}: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(dxf_text, encoding="utf-8")
+        typer.echo(f"Wrote {out}")
+        return
+    typer.echo(dxf_text)
+
+
 @app.command("v2-synthesize")
 def v2_synthesize(
     volume_l: Annotated[
@@ -1324,6 +1408,10 @@ def v2_synthesize(
         bool, typer.Option("--no-firing", help="Skip cold-to-cone firing simulation")
     ] = False,
     as_json: Annotated[bool, typer.Option("--json", help="Print the full synthesis JSON")] = False,
+    resolved: Annotated[
+        bool,
+        typer.Option("--resolved", help="Synthesize schema: 3 brick-by-brick CAD via OpenCascade"),
+    ] = False,
 ) -> None:
     """Synthesize a buildable schema-2 kiln from an engineering brief and reference precedents."""
     if not math.isfinite(volume_l) or volume_l <= 0:
@@ -1340,6 +1428,24 @@ def v2_synthesize(
         roof_preference=roof,
         name=name,
     )
+    if resolved:
+        res = synthesize_resolved(brief)
+        if out is not None:
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "resolved.yaml").write_text(res.yaml_text, encoding="utf-8")
+            (out / "resolved-report.json").write_text(
+                json.dumps(res.detail["report"], indent=2), encoding="utf-8"
+            )
+            (out / "resolved-sheet.svg").write_text(res.sheet_svg, encoding="utf-8")
+        if as_json:
+            typer.echo(json.dumps(res.to_dict(), indent=2))
+            return
+        typer.echo(
+            f"Resolved CAD: {res.detail['name']} ({res.kind}) | "
+            f"parts={res.detail['part_count']} | vol={res.detail['total_volume_m3']:.4f} m^3"
+        )
+        typer.echo("Nearest Precedents: " + ", ".join(p.kiln_id for p in res.precedents))
+        return
     synthesized = synthesize_kiln(brief, run_firing=not no_firing)
     payload = synthesized.to_dict()
     if out is not None:

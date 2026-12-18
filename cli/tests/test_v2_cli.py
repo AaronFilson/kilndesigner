@@ -1351,3 +1351,87 @@ def test_v2_resolve_and_synthesize_cli(tmp_path: Path) -> None:
 
     bad_vol = runner.invoke(app, ["v2-synthesize", "--volume-l", "-5", "--no-firing"])
     assert bad_vol.exit_code == 2
+
+    res_out = tmp_path / "synth-resolved"
+    res_synth = runner.invoke(
+        app,
+        [
+            "v2-synthesize",
+            "--volume-l",
+            "180",
+            "--cone",
+            "6",
+            "--fuel",
+            "electric",
+            "--draft",
+            "none",
+            "--atmosphere",
+            "oxidation",
+            "--name",
+            "CLI Resolved",
+            "--out",
+            str(res_out),
+            "--resolved",
+        ],
+    )
+    assert res_synth.exit_code == 0, res_synth.output
+    assert "Resolved CAD:" in res_synth.output
+    assert "Nearest Precedents:" in res_synth.output
+    assert (res_out / "resolved.yaml").is_file()
+    assert (res_out / "resolved-report.json").is_file()
+    assert (res_out / "resolved-sheet.svg").is_file()
+
+    res_synth_json = runner.invoke(
+        app,
+        [
+            "v2-synthesize",
+            "--volume-l",
+            "180",
+            "--cone",
+            "6",
+            "--fuel",
+            "electric",
+            "--draft",
+            "none",
+            "--atmosphere",
+            "oxidation",
+            "--resolved",
+            "--json",
+        ],
+    )
+    assert res_synth_json.exit_code == 0, res_synth_json.output
+    res_parsed = json.loads(res_synth_json.output)
+    assert "schema: 3" in res_parsed["yaml_text"]
+
+    ver_txt = runner.invoke(app, ["kiln-verify", "skutt-km-1227-3"])
+    assert ver_txt.exit_code == 0, ver_txt.output
+    assert "overlaps=0" in ver_txt.output
+
+    ver_yaml = runner.invoke(app, ["kiln-verify", str(res_out / "resolved.yaml"), "--json"])
+    assert ver_yaml.exit_code == 0, ver_yaml.output
+    assert json.loads(ver_yaml.output)["overlaps_count"] == 0
+
+    assert runner.invoke(app, ["kiln-verify", "no-such-kiln"]).exit_code == 2
+
+    bom_txt = runner.invoke(app, ["kiln-bom", "skutt-km-1227-3"])
+    assert bom_txt.exit_code == 0, bom_txt.output
+    assert "CAD BOM:" in bom_txt.output
+
+    bom_json = runner.invoke(app, ["kiln-bom", "skutt-km-1227-3", "--json"])
+    assert bom_json.exit_code == 0, bom_json.output
+    assert json.loads(bom_json.output)["totals"]["part_count"] > 50
+
+    assert runner.invoke(app, ["kiln-bom", "no-such-kiln"]).exit_code == 2
+
+    dxf_out = tmp_path / "skutt.dxf"
+    dxf_res = runner.invoke(
+        app, ["kiln-dxf", "skutt-km-1227-3", "--units", "metric", "--out", str(dxf_out)]
+    )
+    assert dxf_res.exit_code == 0, dxf_res.output
+    assert "AC1009" in dxf_out.read_text(encoding="utf-8")
+
+    dxf_stdout = runner.invoke(app, ["kiln-dxf", "skutt-km-1227-3"])
+    assert dxf_stdout.exit_code == 0, dxf_stdout.output
+    assert "PLAN CUT (in)" in dxf_stdout.output
+
+    assert runner.invoke(app, ["kiln-dxf", "no-such-kiln"]).exit_code == 2

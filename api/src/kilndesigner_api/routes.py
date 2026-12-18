@@ -33,7 +33,9 @@ from kilndesigner.library import alloys, materials
 from kilndesigner.resolved.surface import (
     RESOLVED_TO_DESIGN2,
     list_resolved_models,
+    resolved_bom,
     resolved_detail,
+    resolved_dxf,
     resolved_mesh_3d,
     resolved_sheet_svg,
 )
@@ -1476,6 +1478,43 @@ async def get_v2_resolved_sheet_svg(model_id: str) -> Response:
         content=svg,
         media_type="image/svg+xml",
         headers={"Cache-Control": "public, max-age=300"},
+    )
+
+
+@router.get(
+    "/v2/resolved/{model_id}/bom",
+    response_model=schemas.V2ResolvedBomResponse,
+)
+async def get_v2_resolved_bom(model_id: str) -> schemas.V2ResolvedBomResponse:
+    """Return the exact OpenCascade solid BOM (grouped by category and material)."""
+    try:
+        data = await anyio.to_thread.run_sync(lambda: resolved_bom(model_id))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return schemas.V2ResolvedBomResponse.model_validate(data)
+
+
+@router.get(
+    "/v2/resolved/{model_id}/plan.dxf",
+    response_class=Response,
+    responses={200: {"content": {"application/dxf": {}}}},
+)
+async def get_v2_resolved_plan_dxf(
+    model_id: str,
+    units: Annotated[Literal["imperial", "metric"], Query()] = "imperial",
+) -> Response:
+    """Export an AutoCAD R12 DXF sheet projected from the ``schema: 3`` OpenCascade B-Rep."""
+    try:
+        dxf_text = await anyio.to_thread.run_sync(lambda: resolved_dxf(model_id, units=units))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return Response(
+        content=dxf_text,
+        media_type="application/dxf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{model_id}-resolved.dxf"',
+            "Cache-Control": "public, max-age=300",
+        },
     )
 
 
