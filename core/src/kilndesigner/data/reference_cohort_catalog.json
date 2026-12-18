@@ -123,7 +123,7 @@
       "rated_input_kw": 175.843,
       "roof_form": "vault",
       "target_cone": "9\u201310",
-      "target_temp_c": null,
+      "target_temp_c": 1272.5,
       "volume_m3": 1.0557,
       "wall_thickness_m": 0.2286
     },
@@ -155,13 +155,13 @@
       "wall_thickness_m": 0.6096
     },
     {
-      "arch_rise_span_ratio": 0.2049,
-      "chambers": 3,
+      "arch_rise_span_ratio": 0.4167,
+      "chambers": 1,
       "chimney_height_m": 7.62,
       "chimney_height_ratio": 4.918,
       "citation": "Olsen, The Kiln Book, 4th ed.",
       "draft_kind": "cross",
-      "flue_area_m2": 0.13259,
+      "flue_area_m2": 0.04115,
       "fuel_kind": "wood",
       "kiln_id": "chappell-domura",
       "name": "Chappell's Domura salt kiln",
@@ -172,7 +172,7 @@
       "roof_form": "vault",
       "target_cone": null,
       "target_temp_c": 1285.0,
-      "volume_m3": 3.5387,
+      "volume_m3": 1.9394,
       "wall_thickness_m": 0.2286
     },
     {
@@ -354,7 +354,7 @@
       "rated_input_kw": null,
       "roof_form": "vault",
       "target_cone": "10+",
-      "target_temp_c": null,
+      "target_temp_c": 1285.0,
       "volume_m3": 7.9605,
       "wall_thickness_m": 0.2286
     },
@@ -423,7 +423,7 @@
       "rated_input_kw": null,
       "roof_form": "vault",
       "target_cone": "11+",
-      "target_temp_c": null,
+      "target_temp_c": 1294.0,
       "volume_m3": 10.4127,
       "wall_thickness_m": 0.4191
     },

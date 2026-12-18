@@ -148,6 +148,12 @@ function convertToImperial(value: number, unit: string): { value: number; unit: 
       return { value: value * KWH_TO_KBTU, unit: "kBTU" };
     case "W":
       return { value: value * KWH_TO_KBTU, unit: "BTU/h" };
+    case "kW":
+      return { value: value * KWH_TO_KBTU, unit: "kBTU/h" };
+    case "kW/m³":
+    case "kW/m^3":
+    case "kW/m**3":
+      return { value: value * (KWH_TO_KBTU / M3_TO_FT3), unit: "kBTU/(h·ft³)" };
     case "N/m":
       return { value: value * N_PER_M_TO_LBF_PER_FT, unit: "lbf/ft" };
     case "Pa":
@@ -179,12 +185,19 @@ function tidyMetric(value: number, unit: string): { value: number; unit: string 
     case "kg/m^3":
     case "kg/m**3":
       return { value, unit: "kg/m³" };
+    case "kW/m^3":
+    case "kW/m**3":
+      return { value, unit: "kW/m³" };
     default:
       return { value, unit };
   }
 }
 
-function convertMetricValue(value: number, unit: string | undefined, system: UnitSystem): { value: number; unit?: string } {
+export function convertMetricValue(
+  value: number,
+  unit: string | undefined,
+  system: UnitSystem,
+): { value: number; unit?: string } {
   if (!unit || unit === "1") {
     return { value, unit };
   }

@@ -117,7 +117,9 @@ never substituting hidden defaults:
      `near_envelope`, `extrapolated_low`, or `extrapolated_high`, displayed with P10–P90 range bars
      (logarithmic automatically when a cohort spans ≥ 10×) and the top nearest built precedents.
    - Reference kilns also show a **Reference Match Scorecard** comparing predicted outputs to
-     printed book/manual facts with signed **`Δ (%)`** deltas in no-flags mode (ADR 0017).
+     printed book/manual facts with signed **`Δ (%)`** deltas in no-flags mode (ADR 0017); both the
+     scorecard and cohort benchmark tables follow the active Metric (SI) / Imperial (US) unit
+     selector.
 
 4. **Brick-by-Brick OpenCascade CAD & Drawings (`schema: 3`)**
    - `kilndesigner.resolved.from_spec` (`POST /api/v2/resolved-cad`) translates arbitrary user
@@ -141,7 +143,7 @@ never substituting hidden defaults:
 
 - **Solid-fuel firing duration:** natural-draft `MaxFire` represents a wide-open lower bound rather
   than human stoking cadence, so firing times on long wood/coal kilns are intentionally conservative
-  lower bounds (and 5 of the 52 resolved reference kilns fall back to a fixed stoker `350 kW/m³`
+  lower bounds (and 3 of the 52 resolved reference kilns fall back to a fixed stoker `350 kW/m³`
   rate — see [`docs/reviews/reference-consistency-audit.md`](docs/reviews/reference-consistency-audit.md)).
 - **Wood downdraft CAD bridging:** user wood downdraft designs without a bespoke firebox kernel
   currently bridge onto the `downdraft-fuel` masonry envelope (explicitly noted in the CAD bridge

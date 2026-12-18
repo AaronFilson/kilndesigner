@@ -363,7 +363,12 @@ def _heating_from_spec(
 ) -> Literal["gas", "electric", "wood", "oil", "hybrid", "solid", "none"]:
     has_el = bool(spec.elements)
     has_gas = bool(spec.burners) or any(f.fuel_kind in _GAS_FUEL_KINDS for f in spec.fuels)
-    has_wood = any(f.fuel_kind == "wood" for f in spec.fuels) or bool(spec.fireboxes)
+    has_solid = any(
+        (f.fuel_kind or "").lower() in ("coal", "charcoal", "sawdust") for f in spec.fuels
+    )
+    has_wood = any(f.fuel_kind == "wood" for f in spec.fuels) or (
+        bool(spec.fireboxes) and not has_solid
+    )
     has_oil = bool(spec.oil_drips) or any(f.fuel_kind == "oil" for f in spec.fuels)
     if has_el and (has_gas or has_wood or has_oil):
         return "hybrid"
@@ -809,7 +814,11 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
             else (
                 "wood"
                 if draft.heating_kind == "wood"
-                else ("oil" if draft.heating_kind == "oil" else "propane")
+                else (
+                    "coal"
+                    if draft.heating_kind == "solid"
+                    else ("oil" if draft.heating_kind == "oil" else "propane")
+                )
             )
         )
         parts["fuel"] = {"kind": "fuel", "fuel": fk, "burns_in": ["chamber"]}

@@ -81,16 +81,24 @@ def clear_spec_cad_cache() -> None:
 
 def select_resolved_kind(spec: KilnSpec, draft: BuilderDraft) -> ResolvedKind:
     """Choose the best-fitting ``schema: 3`` CAD kernel for a resolved ``schema: 2`` kiln."""
-    _ = spec
     if draft.heating_kind == "electric":
         return "round-electric" if draft.shape in ("circle", "polygon") else "box-electric"
     if draft.roof_profile == "catenary" or draft.draft_kind == "catenary":
         return "catenary"
-    if draft.heating_kind in ("wood", "solid") and (
-        (draft.height_m is not None and draft.height_m <= 0.30)
-        or draft.draft_kind in ("cross", "climbing")
-    ):
-        return "groundhog"
+    if draft.heating_kind in ("wood", "solid"):
+        id_name = f"{spec.id} {spec.name}".lower()
+        is_hog_name = any(
+            tok in id_name for tok in ("groundhog", "hog", "anagama", "bizen", "cave")
+        )
+        is_earth_banked = draft.restraint_by in ("earth", "hillside") or any(
+            r.by in ("earth", "hillside") for r in spec.restraints
+        )
+        is_low_wall = draft.height_m is not None and draft.height_m <= 0.45
+        if (
+            draft.draft_kind in ("cross", "climbing")
+            and (is_low_wall or is_earth_banked or is_hog_name)
+        ) or (draft.height_m is not None and draft.height_m <= 0.30):
+            return "groundhog"
     if draft.draft_kind == "up":
         return "updraft-box"
     if (

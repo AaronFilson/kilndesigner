@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 import type { V2Band, V2MissingField, V2Report, V2Step } from "../api";
-import { formatBand, formatValue, type UnitSystem, useUnits } from "../units";
+import { convertMetricValue, formatBand, formatValue, type UnitSystem, useUnits } from "../units";
 import { V2FiringChart } from "./V2FiringChart";
 
 function standingText(value: boolean | null): string {
@@ -259,28 +259,35 @@ export function V2ReportView({ report }: { report: V2Report }) {
               </tr>
             </thead>
             <tbody>
-              {report.benchmarks.map((b) => (
-                <tr key={b.metric}>
-                  <td>{b.label}</td>
-                  <td className="number">
-                    {b.printed_lo === b.printed_hi
-                      ? `${b.printed_lo.toFixed(2)} ${b.unit}`
-                      : `${b.printed_lo.toFixed(2)}–${b.printed_hi.toFixed(2)} ${b.unit}`}
-                  </td>
-                  <td className="number">
-                    {b.predicted !== null ? `${b.predicted.toFixed(2)} ${b.unit}` : "not run"}
-                  </td>
-                  <td className="number">
-                    {b.delta_pct !== null && b.delta_pct !== undefined
-                      ? `${b.delta_pct > 0 ? "+" : ""}${b.delta_pct.toFixed(1)}%`
-                      : "—"}
-                  </td>
-                  <td>
-                    <span className="pill">{b.status}</span>
-                  </td>
-                  <td className="muted">{b.citation}</td>
-                </tr>
-              ))}
+              {report.benchmarks.map((b) => {
+                const lo = convertMetricValue(b.printed_lo, b.unit, units);
+                const hi = convertMetricValue(b.printed_hi, b.unit, units);
+                const pred =
+                  b.predicted !== null ? convertMetricValue(b.predicted, b.unit, units) : null;
+                const suffix = lo.unit && lo.unit !== "1" ? ` ${lo.unit}` : "";
+                return (
+                  <tr key={b.metric}>
+                    <td>{b.label}</td>
+                    <td className="number">
+                      {b.printed_lo === b.printed_hi
+                        ? `${lo.value.toFixed(2)}${suffix}`
+                        : `${lo.value.toFixed(2)}–${hi.value.toFixed(2)}${suffix}`}
+                    </td>
+                    <td className="number">
+                      {pred !== null ? `${pred.value.toFixed(2)}${suffix}` : "not run"}
+                    </td>
+                    <td className="number">
+                      {b.delta_pct !== null && b.delta_pct !== undefined
+                        ? `${b.delta_pct > 0 ? "+" : ""}${b.delta_pct.toFixed(1)}%`
+                        : "—"}
+                    </td>
+                    <td>
+                      <span className="pill">{b.status}</span>
+                    </td>
+                    <td className="muted">{b.citation}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </section>
@@ -330,15 +337,23 @@ export function V2ReportView({ report }: { report: V2Report }) {
                     const p90Pct = pos(m.cohort_p90);
                     const medPct = pos(m.cohort_median);
                     const userPct = pos(m.user_value);
+                    const userDisp = convertMetricValue(m.user_value, m.unit, units);
+                    const p10Disp = convertMetricValue(m.cohort_p10, m.unit, units).value;
+                    const p90Disp = convertMetricValue(m.cohort_p90, m.unit, units).value;
+                    const minDisp = convertMetricValue(m.cohort_min, m.unit, units).value;
+                    const maxDisp = convertMetricValue(m.cohort_max, m.unit, units).value;
+                    const unitSuffix =
+                      userDisp.unit && userDisp.unit !== "1" ? ` ${userDisp.unit}` : "";
                     return (
                       <tr key={m.metric}>
                         <td>{m.label}</td>
                         <td className="number">
-                          {m.user_value.toFixed(2)} {m.unit}
+                          {userDisp.value.toFixed(2)}
+                          {unitSuffix}
                         </td>
                         <td className="number">
-                          {m.cohort_p10.toFixed(2)}–{m.cohort_p90.toFixed(2)} ({m.cohort_min.toFixed(2)}–
-                          {m.cohort_max.toFixed(2)})
+                          {p10Disp.toFixed(2)}–{p90Disp.toFixed(2)} ({minDisp.toFixed(2)}–
+                          {maxDisp.toFixed(2)})
                         </td>
                         <td className="number">
                           {m.delta_vs_median_pct !== null
@@ -381,29 +396,34 @@ export function V2ReportView({ report }: { report: V2Report }) {
             <div className="cohort-neighbors">
               <h4>Nearest Built Reference Precedents</h4>
               <ul className="design-list">
-                {report.reference_cohort.neighbors.map((n) => (
-                  <li key={n.kiln_id}>
-                    <div>
-                      <strong>{n.name}</strong> (<code>{n.kiln_id}</code>) · Similarity{" "}
-                      {(n.similarity_score * 100).toFixed(0)}%
-                      <div className="catalog-meta">
-                        <span className="pill">{n.volume_m3.toFixed(2)} m³</span>
-                        {n.target_cone && <span className="pill">Cone {n.target_cone}</span>}
-                        {n.printed_firing_hours && (
+                {report.reference_cohort.neighbors.map((n) => {
+                  const volDisp = convertMetricValue(n.volume_m3, "m³", units);
+                  return (
+                    <li key={n.kiln_id}>
+                      <div>
+                        <strong>{n.name}</strong> (<code>{n.kiln_id}</code>) · Similarity{" "}
+                        {(n.similarity_score * 100).toFixed(0)}%
+                        <div className="catalog-meta">
                           <span className="pill">
-                            {n.printed_firing_hours[0]}–{n.printed_firing_hours[1]} h
+                            {volDisp.value.toFixed(2)} {volDisp.unit}
                           </span>
-                        )}
-                        {n.shared_traits.slice(0, 3).map((t) => (
-                          <span key={t} className="pill">
-                            {t}
-                          </span>
-                        ))}
+                          {n.target_cone && <span className="pill">Cone {n.target_cone}</span>}
+                          {n.printed_firing_hours && (
+                            <span className="pill">
+                              {n.printed_firing_hours[0]}–{n.printed_firing_hours[1]} h
+                            </span>
+                          )}
+                          {n.shared_traits.slice(0, 3).map((t) => (
+                            <span key={t} className="pill">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                    <span className="muted">{n.citation}</span>
-                  </li>
-                ))}
+                      <span className="muted">{n.citation}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

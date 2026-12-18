@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
 from kilndesigner.cones import cone_temperature
+from kilndesigner.v2.heat.from_spec import HeatNotModelledError, geometry_summary_from_spec
 from kilndesigner.v2.reference_data import (
     fact_span,
     facts_for,
@@ -70,7 +72,8 @@ def _classify_band(
 ) -> BenchmarkStatus:
     if pred is None:
         return "not_run"
-    if lo <= pred <= hi:
+    tol = max(1e-9, 1e-6 * max(abs(lo), abs(hi)))
+    if lo - tol <= pred <= hi + tol:
         return "match"
     span_lo = lo * (1.0 - near_rel)
     span_hi = hi * (1.0 + near_rel)
@@ -146,22 +149,67 @@ def evaluate_benchmarks(
                 lo, hi = span
                 note_vol = ""
                 pred_cmp = pred_vol
+                cond_txt = str(fact.get("condition") or "").lower()
                 meta_txt = " ".join(
                     str(fact.get(k, "")) for k in ("note", "reason", "condition", "quote")
                 ).lower()
-                n_ware = max(sum(1 for c in spec.chambers if c.holds != "fire"), 1)
+                ware_chs = [c for c in spec.chambers if c.holds != "fire"]
+                n_ware = max(len(ware_chs), 1)
+                named_ch = (
+                    next(
+                        (
+                            c
+                            for c in ware_chs
+                            if cond_txt
+                            and len(c.name) >= 3
+                            and re.search(rf"\b{re.escape(c.name.lower())}\b", cond_txt)
+                        ),
+                        None,
+                    )
+                    if n_ware > 1
+                    else None
+                )
                 if what == "stacking_volume":
                     pred_cmp = 0.60 * pred_vol if pred_vol is not None else None
                     note_vol = "Printed stacking volume compared against 60% setting envelope"
-                elif n_ware > 1 and (
-                    what == "average_chamber_volume"
-                    or any(
-                        tok in meta_txt
-                        for tok in ("each chamber", "per chamber", "a chamber", "each")
+                elif named_ch is not None:
+                    try:
+                        pred_cmp = geometry_summary_from_spec(
+                            spec, chamber_name=named_ch.name
+                        ).volume
+                        note_vol = f"Compared against chamber {named_ch.name!r}"
+                    except HeatNotModelledError:
+                        pred_cmp = pred_vol
+                elif n_ware > 1:
+                    per_chamber_tok = what == "average_chamber_volume" or any(
+                        tok in meta_txt for tok in ("each chamber", "per chamber", "a chamber")
                     )
-                ):
-                    lo *= n_ware
-                    hi *= n_ware
+                    single_box_tok = False
+                    if (
+                        not per_chamber_tok
+                        and ("as a box" in meta_txt or "a bounding box" in meta_txt)
+                        and "bounding boxes" not in meta_txt
+                        and pred_vol is not None
+                    ):
+                        mid_sp = 0.5 * (lo + hi)
+                        try:
+                            g0 = geometry_summary_from_spec(spec, chamber_name=ware_chs[0].name)
+                            box0 = g0.floor_area * (g0.height + g0.roof_rise)
+                            if (
+                                box0 > 0.0
+                                and abs(mid_sp - box0) / box0 <= 0.15
+                                and pred_vol >= 1.6 * mid_sp
+                            ):
+                                single_box_tok = True
+                        except HeatNotModelledError:
+                            single_box_tok = False
+                    if per_chamber_tok or single_box_tok:
+                        lo *= n_ware
+                        hi *= n_ware
+                        if single_box_tok:
+                            note_vol = (
+                                f"Scaled single-chamber bounding box across {n_ware} chambers"
+                            )
                 pred_round = round(pred_cmp, 3) if pred_cmp is not None else None
                 lo_r, hi_r = round(lo, 3), round(hi, 3)
                 benchmarks.append(

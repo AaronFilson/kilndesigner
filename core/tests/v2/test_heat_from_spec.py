@@ -4131,3 +4131,84 @@ def test_d1_dual_fuel_rated_burner_library_and_total_area_openings() -> None:
         fs._opening_dims(  # pyright: ignore[reportPrivateUsage]
             sp_ta, replace(op_ta, total_area=_exact(0.0)), "point"
         )
+
+    # 4. Closed loading doors vs open doors and flame-mouth patches in heat_model_from_spec
+    from kilndesigner.v2.spec import StateSpec as _StateSpec
+
+    load_box = Load(8.0, (-0.15, -0.15, 0.05), (0.15, 0.15, 0.35), 0.9, "door test")
+    closed_door = OpeningSpec(
+        "door",
+        "door",
+        (),
+        "chamber",
+        "front",
+        ("outside", "chamber"),
+        "rectangle",
+        _exact(0.4),
+        _exact(0.5),
+        None,
+        None,
+        None,
+        None,
+        _exact(1.0),
+        None,
+        _exact(0.0),
+        None,
+        "foot",
+        _exact(0.0),
+        None,
+        None,
+        (),
+    )
+    also_inlet_door = replace(closed_door, name="door-inlet", also=("air-inlet",))
+    mouth_op = replace(
+        closed_door,
+        name="fire-mouth",
+        role="mouth",
+        face="back",
+        width=_exact(0.2),
+        height=_exact(0.2),
+    )
+    open_state_door = replace(
+        closed_door,
+        name="door-open",
+        states=(_StateSpec("preheat", None, _exact(1.0), None),),
+    )
+    sp_doors = _base_box_spec(
+        "doors-box",
+        length=1.0,
+        width=0.9,
+        height=0.8,
+        roof_form="vault",
+        roof_rise=0.15,
+        fuels=(FuelSpec("p", "propane", ("chamber",), None, None, None, None),),
+        burners=(
+            BurnersSpec(
+                "b", "chamber", "venturi", _exact(2.0), _exact(20000.0), None, (), "p", None
+            ),
+        ),
+        openings=(closed_door, mouth_op),
+        firing=FiringSpec(
+            ("cross",),
+            None,
+            None,
+            None,
+            (TargetSpec("top", "chamber", "10", None, True),),
+            (),
+            (),
+            (),
+        ),
+    )
+    m_doors = heat_model_from_spec(sp_doors, load_box, n_rays=1_000, seed=7)
+    assert all(o.name != "door" for o in m_doors.openings)
+    assert any(o.name == "fire-mouth" and o.kind == "flame" for o in m_doors.openings)
+
+    m_open_door = heat_model_from_spec(
+        replace(sp_doors, openings=(open_state_door,)), load_box, n_rays=1_000, seed=8
+    )
+    assert any(o.name == "door-open" and o.kind == "room" for o in m_open_door.openings)
+
+    m_also_door = heat_model_from_spec(
+        replace(sp_doors, openings=(also_inlet_door,)), load_box, n_rays=1_000, seed=9
+    )
+    assert any(o.name == "door-inlet" and o.kind == "room" for o in m_also_door.openings)

@@ -323,6 +323,7 @@ def _resolve_layer(
     default_thick_m: float,
     choices: list[ResolvedChoice],
     *,
+    default_mat: str = "firebrick-medium-duty-smithfield",
     is_hot_face: bool = False,
 ) -> LayerSpec:
     lib_id = layer.library
@@ -344,9 +345,23 @@ def _resolve_layer(
     elif not _is_library_material(lib_id):
         if _is_library_material(layer.material):
             lib_id = layer.material
+        elif not (layer.library or "").strip() and not raw_mat:
+            lib_id = default_mat
+            choices.append(
+                ResolvedChoice(
+                    path=f"{path}.library",
+                    value=lib_id,
+                    unit=None,
+                    basis="Assigned primary kiln refractory when layer material was unprinted",
+                    source=(
+                        "Olsen refractory selection "
+                        "(IFB for electric/gas, firebrick for solid fuel)"
+                    ),
+                )
+            )
         else:
             lib_id = _map_material_id(
-                layer.library or layer.material or "firebrick",
+                layer.library or layer.material or default_mat,
                 f"{path}.library",
                 choices,
             )
@@ -474,7 +489,12 @@ def _resolve_lining(
             unk_default = max(0.04, (tot_val - known_sum) / max(n_unk, 1))
             new_layers = tuple(
                 _resolve_layer(
-                    ly, f"{path}.layers[{i}]", unk_default, choices, is_hot_face=(i == 0)
+                    ly,
+                    f"{path}.layers[{i}]",
+                    unk_default,
+                    choices,
+                    default_mat=hot_default,
+                    is_hot_face=(i == 0),
                 )
                 for i, ly in enumerate(lining.layers)
             )
@@ -499,7 +519,14 @@ def _resolve_lining(
                     is_daub = any(tok in rmat for tok in daub_keys)
                     d_th = 2.0 * IN if is_daub else 2.5 * IN
                 layers_out.append(
-                    _resolve_layer(ly, f"{path}.layers[{i}]", d_th, choices, is_hot_face=(i == 0))
+                    _resolve_layer(
+                        ly,
+                        f"{path}.layers[{i}]",
+                        d_th,
+                        choices,
+                        default_mat=hot_default,
+                        is_hot_face=(i == 0),
+                    )
                 )
             new_layers = tuple(layers_out)
     sum_t = sum(_finite_band(ly.thickness) or 0.0 for ly in new_layers)
@@ -1539,6 +1566,47 @@ def _complete_chambers_and_roofs(
                 )
             )
 
+        cov_share_b = _collapse_open_band(
+            rf.cover_share, f"roofs.{rf.name}.cover_share", "ratio", choices
+        )
+        cov_thick_b = _collapse_open_band(
+            rf.cover_thickness, f"roofs.{rf.name}.cover_thickness", "m", choices
+        )
+        if form == "open":
+            if cov_share_b is None:
+                cov_share_b = _pt(0.80)
+                choices.append(
+                    ResolvedChoice(
+                        path=f"roofs.{rf.name}.cover_share",
+                        value=0.80,
+                        unit="ratio",
+                        basis=(
+                            "Assigned 80% broken-shard/tile top cover leaving 20% exhaust aperture"
+                        ),
+                        source=(
+                            "Open-top earthenware shard-cover practice "
+                            "(cf. singh-lowfire 80% cover)"
+                        ),
+                    )
+                )
+            if cov_thick_b is None:
+                lin_t = (
+                    _finite_band(linings[0].known_thickness)
+                    if (linings and linings[0].known_thickness is not None)
+                    else None
+                )
+                ct_val = lin_t if (lin_t is not None and lin_t > 0.0) else (3.0 * IN)
+                cov_thick_b = _pt(ct_val)
+                choices.append(
+                    ResolvedChoice(
+                        path=f"roofs.{rf.name}.cover_thickness",
+                        value=round(ct_val, 4),
+                        unit="m",
+                        basis="Assigned 3 in pottery-shard cover thickness when unprinted",
+                        source="Open-top earthenware shard-cover thickness (3 in)",
+                    )
+                )
+
         # Ensure flat-roof crossing pairs aren't malformed
         kept_roofs.append(
             replace(
@@ -1550,6 +1618,8 @@ def _complete_chambers_and_roofs(
                 springings=springings,
                 rise=rise_b,
                 z_crown=z_crown_b,
+                cover_share=cov_share_b,
+                cover_thickness=cov_thick_b,
                 linings=linings,
                 stations=tuple(fixed_stations),
             )
@@ -1791,8 +1861,38 @@ def _approx_chamber_volume(spec: KilnSpec) -> float:
     return max(total, 0.05)
 
 
+def _normalize_cone_token(raw: str) -> tuple[str | None, float | None, bool]:
+    """Normalize Orton cone strings (including ``10+`` or ranges like ``9–10``).
+
+    Returns ``(valid_cone_token, temp_k, was_range)``.
+    """
+    tok = raw.strip()
+    if not tok:
+        return None, None, False
+    with contextlib.suppress(ValueError):
+        return tok, float(cone_temperature(tok).to("K").magnitude), False
+    stripped = tok.rstrip("+- ").strip()
+    if stripped:
+        with contextlib.suppress(ValueError):
+            return stripped, float(cone_temperature(stripped).to("K").magnitude), False
+    if not tok.startswith("-"):
+        for sep in ("–", "—", " to ", "-"):
+            if sep in tok:
+                parts = [p.strip().rstrip("+- ").strip() for p in tok.split(sep) if p.strip()]
+                if len(parts) == 2:
+                    temps: list[tuple[str, float]] = []
+                    for p in parts:
+                        with contextlib.suppress(ValueError):
+                            temps.append((p, float(cone_temperature(p).to("K").magnitude)))
+                    if len(temps) == 2:
+                        hi_cone = temps[1][0] if temps[1][1] >= temps[0][1] else temps[0][0]
+                        return hi_cone, 0.5 * (temps[0][1] + temps[1][1]), True
+    return None, None, False
+
+
 def _printed_target_from_reference(spec_id: str) -> tuple[str | None, float | None]:
     cone: str | None = None
+    cone_temp_k: float | None = None
     temp_k: float | None = None
     for fact in (*facts_for(spec_id, "heat"), *facts_for(spec_id, "firings")):
         what = str(fact.get("what", "")).lower()
@@ -1805,15 +1905,17 @@ def _printed_target_from_reference(spec_id: str) -> tuple[str | None, float | No
             else:
                 cone_tok = ""
             if cone_tok and cone is None:
-                cone = cone_tok
+                norm_cone, norm_k, _ = _normalize_cone_token(cone_tok)
+                if norm_cone is not None:
+                    cone = norm_cone
+                    cone_temp_k = norm_k
         temp_keys = ("top_temperature", "peak_temperature", "temperature", "peak", "soak")
         if any(k in what for k in temp_keys) and temp_k is None:
             span = fact_span(fact, "degC")
             if span is not None:
                 temp_k = 0.5 * (span[0] + span[1]) + 273.15
-    if temp_k is None and cone is not None:
-        with contextlib.suppress(Exception):
-            temp_k = float(cone_temperature(cone).to("K").magnitude)
+    if temp_k is None and cone_temp_k is not None:
+        temp_k = cone_temp_k
     return cone, temp_k
 
 
@@ -1839,28 +1941,24 @@ def _complete_heat_and_draft(
         )
         t_cone = t.cone
         if t_cone is not None:
-            try:
-                cone_temperature(str(t_cone))
-            except ValueError:
-                stripped = str(t_cone).strip().rstrip("+-")
-                try:
-                    cone_temperature(stripped)
-                except ValueError:
-                    stripped = ""
-                if stripped:
-                    t_cone = stripped
-                    choices.append(
-                        ResolvedChoice(
-                            path=f"firing.targets.{t.name}.cone",
-                            value=stripped,
-                            unit="cone",
-                            basis=(
-                                f"Normalized open-ended cone token {t.cone!r} "
-                                f"to Orton cone {stripped!r}"
-                            ),
-                            source="Orton cone table lower-bound normalization",
-                        )
+            norm_cone, norm_k, was_range = _normalize_cone_token(str(t_cone))
+            if norm_cone is not None and norm_cone != t_cone:
+                t_cone = norm_cone
+                if was_range and t_temp is None and norm_k is not None:
+                    t_temp = _pt(norm_k)
+                choices.append(
+                    ResolvedChoice(
+                        path=f"firing.targets.{t.name}.cone",
+                        value=norm_cone,
+                        unit="cone",
+                        basis=(
+                            f"Normalized cone band/token {t.cone!r} to Orton cone {norm_cone!r}"
+                        ),
+                        source="Orton cone table normalization",
                     )
+                )
+            elif norm_cone is None:
+                t_cone = None
         new_targets.append(replace(t, cone=t_cone, temperature=t_temp))
     has_end_target = any(
         t.is_end and (t.temperature is not None or t.cone is not None) for t in new_targets
@@ -2566,22 +2664,30 @@ def _complete_heat_and_draft(
 
         if not has_sized_inlet_ch0:
             side = min(0.65, max(0.20, 0.25 * w_ref))
+            if burners:
+                n_ports = max(1, round(sum(_finite_band(b.count) or 2.0 for b in burners)))
+                port_side = side / math.sqrt(n_ports)
+                inlet_role = "burner-port"
+            else:
+                n_ports = 1
+                port_side = side
+                inlet_role = "air-inlet"
             fixed_ops.append(
                 OpeningSpec(
                     name="resolved-air-inlet",
-                    role="air-inlet",
+                    role=inlet_role,
                     also=(),
                     host=ch0.name,
                     face="front",
                     joins=(),
                     shape="rectangle",
-                    width=_pt(side),
-                    height=_pt(side),
+                    width=_pt(port_side),
+                    height=_pt(port_side),
                     length=None,
                     diameter=None,
                     area=None,
                     total_area=None,
-                    count=_pt(1.0),
+                    count=_pt(float(n_ports)),
                     x=None,
                     y=None,
                     z=None,
@@ -2671,6 +2777,11 @@ def _complete_heat_and_draft(
         for i in range(len(spec.chambers) - 1):
             ca, cb = spec.chambers[i], spec.chambers[i + 1]
             if ca.within or cb.within or (ca.name, cb.name) in stacked_pairs_flue:
+                continue
+            ya = _finite_band(ca.y_centre) or 0.0
+            yb = _finite_band(cb.y_centre) or 0.0
+            w_pair = max(_finite_band(ca.width) or 0.9, _finite_band(cb.width) or 0.9, 0.3)
+            if abs(yb - ya) >= 0.25 * w_pair:
                 continue
             pair = {ca.name, cb.name}
             if not any(pair.issubset(set(fl.joins)) for fl in new_flues):
@@ -2774,9 +2885,95 @@ def thermal_equivalent_spec(spec: KilnSpec) -> tuple[KilnSpec, tuple[ResolvedCho
         return spec, ()
 
     changed = False
+    active_chambers = list(spec.chambers)
+    dropped_parts: set[str] = set()
+    kept_fbs = list(spec.fireboxes)
+    kept_flues = list(spec.flues)
+    if len(active_chambers) > 1:
+        ch0 = active_chambers[0]
+        y0 = _finite_band(ch0.y_centre) or 0.0
+        w0 = _finite_band(ch0.width) or _finite_band(ch0.diameter) or 0.9
+        cm_names = {c.name for c in spec.chimneys}
+        flue_edges = [
+            set(fl.joins)
+            for fl in spec.flues
+            if len(fl.joins) >= 2 and not (set(fl.joins) & cm_names)
+        ]
+        flue_joined: set[str] = {ch0.name}
+        grew = True
+        while grew:
+            grew = False
+            for edge in flue_edges:
+                if edge & flue_joined and not edge.issubset(flue_joined):
+                    flue_joined |= edge
+                    grew = True
+        stacked_names = {
+            n
+            for rf in spec.roofs
+            if rf.form == "floor-above" and rf.floor_of and rf.over
+            for n in (rf.floor_of, *rf.over)
+        }
+        kept_train: list[ChamberSpec] = [ch0]
+        dropped_lateral: list[str] = []
+        for ch in active_chambers[1:]:
+            yc = _finite_band(ch.y_centre) or 0.0
+            wc = _finite_band(ch.width) or _finite_band(ch.diameter) or 0.9
+            on_axis = abs(yc - y0) < 0.25 * max(w0, wc, 0.3)
+            if on_axis or ch.within or ch.name in flue_joined or ch.name in stacked_names:
+                kept_train.append(ch)
+            else:
+                dropped_lateral.append(ch.name)
+        if dropped_lateral:
+            changed = True
+            active_chambers = kept_train
+            kept_set = {c.name for c in active_chambers}
+            dropped_set = set(dropped_lateral)
+            kept_fbs = [
+                fb
+                for fb in spec.fireboxes
+                if not (
+                    (set(fb.fires) | ({fb.within} if fb.within else set()))
+                    and (set(fb.fires) | ({fb.within} if fb.within else set())) <= dropped_set
+                )
+            ]
+            dropped_fb_names = {fb.name for fb in spec.fireboxes} - {fb.name for fb in kept_fbs}
+            dropped_rf_names = {
+                rf.name for rf in spec.roofs if rf.over and set(rf.over) <= dropped_set
+            }
+            dropped_parts = dropped_set | dropped_fb_names | dropped_rf_names
+            kept_flues = [
+                replace(fl, joins=tuple(j for j in fl.joins if j not in dropped_parts))
+                for fl in spec.flues
+                if len([j for j in fl.joins if j not in dropped_parts]) >= 2 or not fl.joins
+            ]
+            new_roofs_init = [
+                rf for rf in spec.roofs if not rf.over or any(n in kept_set for n in rf.over)
+            ]
+            new_walls_init = [
+                w for w in spec.walls if not w.between or all(n in kept_set for n in w.between)
+            ]
+            choices.append(
+                ResolvedChoice(
+                    path="thermal.chambers",
+                    value=[c.name for c in active_chambers],
+                    unit=None,
+                    basis=(
+                        f"Isolated primary fired chamber train from separate adjacent kiln "
+                        f"chambers {dropped_lateral} on parallel axis"
+                    ),
+                    source="Single-kiln thermal/draft train isolation",
+                )
+            )
+        else:
+            new_roofs_init = list(spec.roofs)
+            new_walls_init = list(spec.walls)
+    else:
+        new_roofs_init = list(spec.roofs)
+        new_walls_init = list(spec.walls)
+
     new_chambers: list[ChamberSpec] = []
-    new_roofs: list[RoofSpec] = list(spec.roofs)
-    new_walls: list[WallSpec] = list(spec.walls)
+    new_roofs: list[RoofSpec] = new_roofs_init
+    new_walls: list[WallSpec] = new_walls_init
 
     # Collapse crossing or duplicate roofs on any chamber to a single primary vault
     ch_names_seen: set[str] = set()
@@ -2809,7 +3006,7 @@ def thermal_equivalent_spec(spec: KilnSpec) -> tuple[KilnSpec, tuple[ResolvedCho
     # Map rectangle+dome, oval, outline, or open roofs without cover details cleanly
     updated_roofs: list[RoofSpec] = []
     roof_by_ch = {r.over[0]: r for r in new_roofs if r.over}
-    for ch in spec.chambers:
+    for ch in active_chambers:
         rf = roof_by_ch.get(ch.name)
         plan = ch.plan or "rectangle"
         eff_len = _finite_band(ch.length) or _finite_band(ch.diameter) or 1.0
@@ -2945,10 +3142,15 @@ def thermal_equivalent_spec(spec: KilnSpec) -> tuple[KilnSpec, tuple[ResolvedCho
 
     # Also map auxiliary/nested opening hosts onto primary chamber for 1D thermal/draft path
     ch_names_th = {c.name for c in new_chambers}
-    fb_names_th = {fb.name for fb in spec.fireboxes}
+    fb_names_th = {fb.name for fb in kept_fbs}
     ch0_th = new_chambers[0].name if new_chambers else "chamber"
     th_openings: list[OpeningSpec] = []
     for op in spec.openings:
+        if dropped_parts and (
+            op.host in dropped_parts
+            or (op.joins and set(op.joins) <= (dropped_parts | {"outside"}))
+        ):
+            continue
         if op.host is not None and op.host not in ch_names_th and op.host not in fb_names_th:
             changed = True
             th_openings.append(replace(op, host=ch0_th))
@@ -2981,6 +3183,8 @@ def thermal_equivalent_spec(spec: KilnSpec) -> tuple[KilnSpec, tuple[ResolvedCho
         chambers=tuple(new_chambers),
         roofs=tuple(updated_roofs),
         walls=tuple(new_walls),
+        fireboxes=tuple(kept_fbs),
+        flues=tuple(kept_flues),
         openings=tuple(th_openings),
     ), tuple(choices)
 

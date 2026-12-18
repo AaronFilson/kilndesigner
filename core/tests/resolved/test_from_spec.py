@@ -481,6 +481,64 @@ def test_custom_overrides_across_kernels() -> None:
     assert any("wood downdraft" in str(n.get("value", "")) for n in notes)
     assert not any("gas-venturi" in str(n.get("value", "")) for n in notes)
 
+    # 8. Tall freestanding wood crossdraft -> crossdraft; earth-banked/hog -> groundhog
+    tall_wood_xd = BuilderDraft(
+        id="tall-wood-xd",
+        name="Tall Wood Crossdraft",
+        heating_kind="wood",
+        fuel_kind="wood",
+        draft_kind="cross",
+        shape="rectangle",
+        roof_form="vault",
+        width_m=0.90,
+        length_m=1.20,
+        height_m=0.90,
+    )
+    assert select_resolved_kind(draft_to_spec(tall_wood_xd), tall_wood_xd) == "crossdraft"
+
+    earth_wood_xd = BuilderDraft(
+        id="earth-wood-xd",
+        name="Earth Banked Wood Crossdraft",
+        heating_kind="wood",
+        fuel_kind="wood",
+        draft_kind="cross",
+        shape="rectangle",
+        roof_form="vault",
+        restraint_by="earth",
+        width_m=0.90,
+        length_m=1.60,
+        height_m=0.75,
+    )
+    assert select_resolved_kind(draft_to_spec(earth_wood_xd), earth_wood_xd) == "groundhog"
+
+    hog_named = BuilderDraft(
+        id="tall-hog",
+        name="Tall Hog Kiln",
+        heating_kind="wood",
+        fuel_kind="wood",
+        draft_kind="cross",
+        shape="rectangle",
+        roof_form="vault",
+        width_m=0.95,
+        length_m=1.80,
+        height_m=0.65,
+    )
+    assert select_resolved_kind(draft_to_spec(hog_named), hog_named) == "groundhog"
+
+    low_wood_dd = BuilderDraft(
+        id="low-wood-dd",
+        name="Low Wood Kiln",
+        heating_kind="wood",
+        fuel_kind="wood",
+        draft_kind="down",
+        shape="rectangle",
+        roof_form="vault",
+        width_m=0.90,
+        length_m=1.40,
+        height_m=0.25,
+    )
+    assert select_resolved_kind(draft_to_spec(low_wood_dd), low_wood_dd) == "groundhog"
+
 
 def test_brief_fallback_cache_eviction_and_overlap_guard(
     monkeypatch: pytest.MonkeyPatch,

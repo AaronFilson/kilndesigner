@@ -1413,3 +1413,25 @@ def test_groundhog_and_door_bagwall_firebox_builder_roundtrip(tmp_path: Path) ->
     prev = geometry_preview_from_spec(rt_spec)
     assert len(prev.bag_walls) == 1
     assert any(op.kind == "door" for op in prev.openings)
+
+    # Coal / solid-fuel kilns preserve heating_kind="solid" and fuel_kind="coal"
+    coal_orig = load_spec(DEFAULT_DESIGN2_DIR / "singh-coal.yaml")
+    coal_draft = draft_from_spec(coal_orig)
+    assert coal_draft.heating_kind == "solid"
+    assert coal_draft.fuel_kind == "coal"
+    coal_default_fk = BuilderDraft(
+        id="solid-default",
+        name="Solid Default",
+        shape="circle",
+        diameter_m=1.5,
+        height_m=1.2,
+        roof_form="dome",
+        heating_kind="solid",
+        fuel_kind=None,
+        draft_kind="down",
+    )
+    coal_yaml = yaml_from_draft(coal_default_fk)
+    coal_file = tmp_path / "coal_rt.yaml"
+    coal_file.write_text(coal_yaml, encoding="utf-8")
+    coal_rt = load_spec(coal_file)
+    assert coal_rt.fuels[0].fuel_kind == "coal"

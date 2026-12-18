@@ -1011,7 +1011,9 @@ def design_spec_with_firing(
         resolved=resolve,
     )
     choices_tuple = tuple(c.to_dict() for c in res.choices) if res is not None else ()
-    bench_tuple = tuple(b.to_dict() for b in evaluate_benchmarks(spec, prelim, firing_record))
+    bench_tuple = tuple(
+        b.to_dict() for b in evaluate_benchmarks(statics_spec, prelim, firing_record)
+    )
     sens_tuple = (
         _compute_choice_sensitivity(res.choices, firing_record, model=heat_model)
         if res is not None

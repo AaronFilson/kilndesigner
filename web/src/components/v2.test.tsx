@@ -3051,6 +3051,17 @@ describe("V2SheetChecksView", () => {
     expect(screen.getByText("Choice Sensitivity (Morris Screening)")).toBeTruthy();
     expect(container.querySelector('[role="alert"]')).toBeNull();
 
+    // Verify Imperial unit conversion updates Scorecard, Cohort Benchmark, and Neighbor pills
+    cleanup();
+    localStorage.setItem("kilndesigner.units", "imperial");
+    render(
+      <UnitsProvider>
+        <V2ReportView report={richReport} />
+      </UnitsProvider>,
+    );
+    expect(screen.getByText("15.89 ft³")).toBeTruthy();
+    localStorage.clear();
+
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     const meshResp: V2ResolvedMeshResponse = {
       id: "skutt-km-1227-3",

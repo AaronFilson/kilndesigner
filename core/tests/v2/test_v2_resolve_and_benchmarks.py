@@ -268,3 +268,145 @@ def test_tobe_resolution_and_multichamber_benchmark_scaling() -> None:
     }
     assert suz_bm["fuel_kg"].printed_lo > 7000.0
     assert suz_bm["fuel_kg"].status == "match"
+
+
+def test_cone_normalization_open_shard_cover_and_multichamber_volume_accuracy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from dataclasses import replace
+
+    from kilndesigner.v2 import benchmarks as bm_mod
+    from kilndesigner.v2 import resolve as res_mod
+    from kilndesigner.v2.benchmarks import evaluate_benchmarks
+    from kilndesigner.v2.heat.from_spec import HeatNotModelledError, target_from_spec
+    from kilndesigner.v2.report import V2HeatReport, V2Report, V2StaticsReport
+    from kilndesigner.v2.spec import TargetSpec
+
+    # 1. Cone token normalization: ranges ('9–10'), open-ended ('10+'), empty, and invalid
+    assert res_mod._normalize_cone_token("") == (None, None, False)  # pyright: ignore[reportPrivateUsage]
+    assert res_mod._normalize_cone_token("not-a-cone") == (None, None, False)  # pyright: ignore[reportPrivateUsage]
+    c_plus, k_plus, r_plus = res_mod._normalize_cone_token("10+")  # pyright: ignore[reportPrivateUsage]
+    assert (c_plus, r_plus) == ("10", False)
+    assert k_plus == pytest.approx(1558.15, abs=1.0)
+    c_rng, k_rng, r_rng = res_mod._normalize_cone_token("9–10")  # pyright: ignore[reportPrivateUsage]
+    assert (c_rng, r_rng) == ("10", True)
+    assert k_rng is not None
+    assert 1530.0 < k_rng < 1560.0
+    c_rev, _, r_rev = res_mod._normalize_cone_token("10-9")  # pyright: ignore[reportPrivateUsage]
+    assert (c_rev, r_rev) == ("10", True)
+
+    # Explicit target with range cone or invalid cone on spec
+    ec_raw = REFERENCE_SPECS["electric-car-45"]
+    ec_res = resolve_spec(ec_raw)
+    # Unprinted electric wall brick resolves to IFB (ifb-k26), not dense fireclay brick
+    assert ec_res.spec.chambers[0].walls[0].layers[0].library == "ifb-k26"
+
+    with_range_tgt = replace(
+        ec_raw,
+        firing=replace(
+            ec_raw.firing,  # type: ignore[arg-type]
+            targets=(TargetSpec("top", "chamber", "9–10", None, True),),
+        ),
+    )
+    assert target_from_spec(resolve_spec(with_range_tgt).spec) == pytest.approx(k_rng)
+
+    with_bad_tgt = replace(
+        ec_raw,
+        firing=replace(
+            ec_raw.firing,  # type: ignore[arg-type]
+            targets=(TargetSpec("top", "chamber", "bogus-cone", None, True),),
+        ),
+    )
+    assert target_from_spec(resolve_spec(with_bad_tgt).spec) > 1200.0
+
+    # Bowen Mountain ('9–10') and Fireworks Edmonton ('10+') resolve valid target temperatures
+    for kid in ("bowen-mountain", "fireworks-edmonton"):
+        r_k = resolve_spec(REFERENCE_SPECS[kid])
+        sp_k = r_k.thermal_spec or r_k.spec
+        assert target_from_spec(sp_k) > 1500.0
+
+    # 2. Open-top shard cover resolution (ninodaguia & kenzan-muffle)
+    for kid in ("ninodaguia", "kenzan-muffle"):
+        r_open = resolve_spec(REFERENCE_SPECS[kid]).spec
+        open_rf = next(r for r in r_open.roofs if r.form == "open")
+        assert open_rf.cover_share is not None
+        assert open_rf.cover_share.point == pytest.approx(0.80)
+        assert open_rf.cover_thickness is not None
+        assert open_rf.cover_thickness.point > 0.0
+
+    # 3. Chappell-Domura isolates primary salt chamber from parallel neighbour tandem kiln
+    chap_res = resolve_spec(REFERENCE_SPECS["chappell-domura"])
+    assert len(chap_res.spec.chambers) == 3
+    assert chap_res.thermal_spec is not None
+    assert [c.name for c in chap_res.thermal_spec.chambers] == ["salt"]
+
+    chap_rep = V2Report(
+        id="chappell-domura",
+        name="Chappell",
+        mode="reference",
+        statics=V2StaticsReport(kind="arch", stands={"cold": True}),
+        heat=V2HeatReport(kind="wood", numbers={"volume": 1.939}),
+    )
+    chap_bm = {b.metric: b for b in evaluate_benchmarks(chap_res.spec, chap_rep)}
+    assert chap_bm["chamber_volume_m3"].predicted == pytest.approx(1.939, abs=0.01)
+    assert "salt" in chap_bm["chamber_volume_m3"].note
+
+    # Exercise HeatNotModelledError fallback on named_ch and single_box_tok
+    def _fail_geom(*_args: object, **_kwargs: object) -> object:
+        raise HeatNotModelledError("unmodelled chamber")
+
+    monkeypatch.setattr(bm_mod, "geometry_summary_from_spec", _fail_geom)
+    chap_bm_fallback = {b.metric: b for b in evaluate_benchmarks(chap_res.spec, chap_rep)}
+    assert chap_bm_fallback["chamber_volume_m3"].predicted == pytest.approx(1.939)
+
+    kit_res = resolve_spec(REFERENCE_SPECS["kitade-tojilo"]).spec
+    kit_rep = V2Report(
+        id="kitade-tojilo",
+        name="Kitade",
+        mode="reference",
+        statics=V2StaticsReport(kind="arch", stands={"cold": True}),
+        heat=V2HeatReport(kind="wood", numbers={"volume": 8.485}),
+    )
+    kit_bm_fallback = {b.metric: b for b in evaluate_benchmarks(kit_res, kit_rep)}
+    assert kit_bm_fallback["chamber_volume_m3"].predicted == pytest.approx(8.485)
+    monkeypatch.undo()
+
+    # Bidai is NOT scaled by 3 on '× each depth'; Kitade IS scaled by 2 on single-chamber box
+    bidai_res = resolve_spec(REFERENCE_SPECS["bidai"]).spec
+    bidai_rep = V2Report(
+        id="bidai",
+        name="Bidai",
+        mode="reference",
+        statics=V2StaticsReport(kind="arch", stands={"cold": True}),
+        heat=V2HeatReport(kind="wood", numbers={"volume": 8.35}),
+    )
+    bidai_bm = {b.metric: b for b in evaluate_benchmarks(bidai_res, bidai_rep)}
+    assert bidai_bm["chamber_volume_m3"].printed_lo == pytest.approx(9.09, abs=0.05)
+    assert bidai_bm["chamber_volume_m3"].status == "near"
+
+    kit_bm = {b.metric: b for b in evaluate_benchmarks(kit_res, kit_rep)}
+    assert kit_bm["chamber_volume_m3"].printed_lo == pytest.approx(9.061, abs=0.05)
+    assert kit_bm["chamber_volume_m3"].status == "near"
+
+    # When predicted volume is already single-chamber sized (< 1.6 * mid_sp), do not double-scale
+    kit_small_rep = V2Report(
+        id="kitade-tojilo",
+        name="Kitade",
+        mode="reference",
+        statics=V2StaticsReport(kind="arch", stands={"cold": True}),
+        heat=V2HeatReport(kind="wood", numbers={"volume": 4.53}),
+    )
+    kit_small_bm = {b.metric: b for b in evaluate_benchmarks(kit_res, kit_small_rep)}
+    assert kit_small_bm["chamber_volume_m3"].printed_lo == pytest.approx(4.531, abs=0.05)
+
+    # Direct thermal_equivalent_spec partial open-roof cover completion
+    nino_res = resolve_spec(REFERENCE_SPECS["ninodaguia"]).spec
+    rf0 = nino_res.roofs[0]
+    th_no_share, _ = res_mod.thermal_equivalent_spec(
+        replace(nino_res, roofs=(replace(rf0, cover_share=None),))
+    )
+    assert th_no_share.roofs[0].cover_share is not None
+    th_no_thick, _ = res_mod.thermal_equivalent_spec(
+        replace(nino_res, roofs=(replace(rf0, cover_thickness=None),))
+    )
+    assert th_no_thick.roofs[0].cover_thickness is not None

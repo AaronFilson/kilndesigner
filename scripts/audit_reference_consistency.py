@@ -68,6 +68,7 @@ def _audit_one_reference_kiln(kiln_id: str, yaml_path: str) -> dict[str, Any]:
             "error": f"{type(exc).__name__}: {exc}",
             "standing": None,
             "firing_completed": None,
+            "reached_target": None,
             "used_fallback": False,
             "fallback_value": None,
             "benchmarks": [],
@@ -93,6 +94,15 @@ def _audit_one_reference_kiln(kiln_id: str, yaml_path: str) -> dict[str, Any]:
     )
     fuel_kg = round(float(firing.fuel_kg), 1) if firing is not None else None
 
+    reached_target = (
+        bool(firing.completed)
+        and target_c is not None
+        and peak_c is not None
+        and peak_c >= target_c - 5.0
+        if firing is not None
+        else None
+    )
+
     return {
         "kiln_id": kiln_id,
         "name": spec.name,
@@ -102,6 +112,7 @@ def _audit_one_reference_kiln(kiln_id: str, yaml_path: str) -> dict[str, Any]:
         "error": error,
         "standing": report.statics.all_stand if report.statics is not None else None,
         "firing_completed": firing.completed if firing is not None else None,
+        "reached_target": reached_target,
         "used_fallback": bool(fallback_steps),
         "fallback_value": fallback_steps[0].value if fallback_steps else None,
         "volume_m3": (round(float(heat_nums["volume"]), 3) if "volume" in heat_nums else None),
@@ -317,13 +328,17 @@ def _render_markdown(payload: dict[str, Any]) -> str:
     n_err = sum(1 for r in ref_rows if r.get("error"))
     n_stand = sum(1 for r in ref_rows if r.get("standing") is True)
     n_complete = sum(1 for r in ref_rows if r.get("firing_completed") is True)
+    n_reached = sum(1 for r in ref_rows if r.get("reached_target") is True)
     n_fb = sum(1 for r in ref_rows if r.get("used_fallback"))
 
     lines.append("## 1. V2 Reference Kiln Benchmark Summary (52 Kilns)")
     lines.append("")
     lines.append(f"- Kilns evaluated: **{n_ref}** (errors: **{n_err}**)")
     lines.append(f"- Masonry standing (`all_stand`): **{n_stand}/{n_ref}**")
-    lines.append(f"- Reached target without truncation: **{n_complete}/{n_ref}**")
+    lines.append(f"- DAE solver completed cleanly: **{n_complete}/{n_ref}**")
+    lines.append(
+        f"- Reached target temperature (within 5 °C before 48 h cap): **{n_reached}/{n_ref}**"
+    )
     lines.append(
         f"- Needed stoker/schedule fallback (`Transient firing fallback`): **{n_fb}/{n_ref}**"
     )
@@ -381,6 +396,21 @@ def _render_markdown(payload: dict[str, Any]) -> str:
             f"{item['status']} | {fb_flag} |"
         )
     lines.append("")
+
+    stalled = [
+        r for r in ref_rows if r.get("firing_completed") is True and not r.get("reached_target")
+    ]
+    if stalled:
+        lines.append("### Kilns Plateauing Below Target at 48 h Horizon")
+        lines.append("")
+        lines.append("| Kiln | Kind | Target (°C) | Peak Setting (°C) | Power (kW) | Firing (h) |")
+        lines.append("| --- | --- | ---: | ---: | ---: | ---: |")
+        for r in stalled:
+            lines.append(
+                f"| `{r['kiln_id']}` | {r.get('kind')} | {r.get('target_temp_c')} | "
+                f"{r.get('peak_setting_c')} | {r.get('rated_input_kw')} | {r.get('firing_hours')} |"
+            )
+        lines.append("")
 
     if n_fb:
         lines.append("### Kilns Using Stoker/Schedule Firing Fallback")
