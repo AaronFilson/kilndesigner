@@ -78,8 +78,18 @@ def test_resolved_written_sizes_outlines_benchmarks_and_svg_cache(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from kilndesigner.resolved.surface import RESOLVED_TO_DESIGN2, resolved_sheet_svg
-    from kilndesigner.v2.benchmarks import evaluate_benchmarks
+    from kilndesigner.v2.benchmarks import (
+        _signed_delta_pct,  # pyright: ignore[reportPrivateUsage]
+        evaluate_benchmarks,
+    )
     from kilndesigner.v2.report import V2HeatReport, V2Report, V2StaticsReport
+
+    assert _signed_delta_pct(None, 1.0, 2.0) is None
+    assert _signed_delta_pct(1.5, 1.0, 2.0) == 0.0
+    assert _signed_delta_pct(2.5, 1.0, 2.0) == 25.0
+    assert _signed_delta_pct(0.5, 1.0, 2.0) == -50.0
+    assert _signed_delta_pct(1.0, 0.0, 0.0) is None
+    assert _signed_delta_pct(-1.0, 0.0, 0.0) is None
 
     assert RESOLVED_TO_DESIGN2["skutt-km-1227-3"] == "example-round-electric"
 
@@ -127,7 +137,7 @@ def test_resolved_written_sizes_outlines_benchmarks_and_svg_cache(
     )
 
     class _FakeFiring:
-        times = (0.0, 20.0 * 3600.0)
+        times = (0.0, 26.0 * 3600.0)
         fuel_kg = 2700.0
 
     sample_facts: dict[str, list[dict[str, object]]] = {
@@ -162,9 +172,33 @@ def test_resolved_written_sizes_outlines_benchmarks_and_svg_cache(
     bm1 = evaluate_benchmarks(tamba, fake_report, _FakeFiring())  # type: ignore[arg-type]
     by_m = {b.metric: b for b in bm1}
     assert by_m["chamber_volume_m3"].status == "match"
+    assert by_m["chamber_volume_m3"].delta_pct == 0.0
     assert by_m["target_temp_c"].status == "match"
     assert by_m["firing_hours"].status == "match"
+    assert by_m["firing_hours"].delta_pct == 0.0
     assert by_m["fuel_kg"].status == "match"
+
+    # Tighten check: solid-fuel firing_hours at 20h is near (-16.7%), 8h is mismatch (-66.7%)
+    class _NearFiring:
+        times = (0.0, 20.0 * 3600.0)
+        fuel_kg = 2700.0
+
+    class _FastMismatchFiring:
+        times = (0.0, 8.0 * 3600.0)
+        fuel_kg = 2700.0
+
+    bm_near = {
+        b.metric: b
+        for b in evaluate_benchmarks(tamba, fake_report, _NearFiring())  # type: ignore[arg-type]
+    }
+    assert bm_near["firing_hours"].status == "near"
+    assert bm_near["firing_hours"].delta_pct == pytest.approx(-16.7)
+    bm_mis = {
+        b.metric: b
+        for b in evaluate_benchmarks(tamba, fake_report, _FastMismatchFiring())  # type: ignore[arg-type]
+    }
+    assert bm_mis["firing_hours"].status == "mismatch"
+    assert bm_mis["firing_hours"].delta_pct == pytest.approx(-66.7)
 
     sample_facts["heat"][-1] = {
         "what": "fuel_per_firing",

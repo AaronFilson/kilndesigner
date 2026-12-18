@@ -313,6 +313,7 @@ export interface V2PrintedBenchmark {
   status: string;
   citation: string;
   note?: string;
+  delta_pct?: number | null;
 }
 
 export interface V2SpatialCones {

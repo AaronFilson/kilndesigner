@@ -806,3 +806,145 @@ def test_heat_report_names_what_heats_the_kiln() -> None:
 
     burners = heat_report_from_spec(_synthetic_vaulted_spec(gas=True, firing_time_s=1200.0))
     assert burners.kind == "gas"
+
+
+def test_choice_sensitivity_physics_and_none_guard() -> None:
+    from kilndesigner.v2.heat import draft as draft_mod
+    from kilndesigner.v2.report import (
+        _compute_choice_sensitivity,  # pyright: ignore[reportPrivateUsage]
+        _scale_inlet_k,  # pyright: ignore[reportPrivateUsage]
+    )
+    from kilndesigner.v2.resolve import resolve_spec
+
+    assert _compute_choice_sensitivity((), None, model=None) == ()
+
+    # Helper covers parallel branches and non-inlet passthrough
+    par = draft_mod.Element(
+        "split",
+        "parallel",
+        "room",
+        parts=(
+            (
+                draft_mod.Element("inlet", "inlet", "room", area=0.05, k=1.0, k_lo=0.8),
+                draft_mod.Element("duct", "duct", "firebox", area=0.05, length=0.2, dh=0.2),
+            ),
+        ),
+    )
+    scaled = _scale_inlet_k(par, 0.5)
+    assert scaled.parts[0][0].k == pytest.approx(0.5)
+    assert scaled.parts[0][0].k_lo == pytest.approx(0.4)
+    assert scaled.parts[0][1] is par.parts[0][1]
+
+    # Wood kiln: draft.handbook_k, fuel.moisture, walls.thickness from physics
+    wood_spec = load_spec(DESIGN2_DIR / "groundhog-basic.yaml")
+    rep_wood, fire_wood = v2.design_spec_with_firing(
+        wood_spec,
+        run_firing=True,
+        resolve=True,
+        n_rays=300,
+    )
+    assert fire_wood is not None
+    assert rep_wood.sensitivity
+    wood_paths = [item["path"] for item in rep_wood.sensitivity]
+    assert "draft.handbook_k" in wood_paths
+    assert any("moisture" in p for p in wood_paths)
+    assert any("walls" in p or "thickness" in p for p in wood_paths)
+    for item in rep_wood.sensitivity:
+        assert item["mu_star"] > 0.0
+        assert item["low_value"] < item["high_value"]
+    assert _compute_choice_sensitivity(resolve_spec(wood_spec).choices, fire_wood, model=None) == ()
+
+    # Electric kiln: walls + heat input, no draft or wood moisture
+    elec_spec = load_spec(DESIGN2_DIR / "template-electric-front-loader.yaml")
+    rep_elec, fire_elec = v2.design_spec_with_firing(
+        elec_spec,
+        run_firing=True,
+        resolve=True,
+        n_rays=300,
+    )
+    assert fire_elec is not None
+    elec_paths = {item["path"] for item in rep_elec.sensitivity}
+    assert "draft.handbook_k" not in elec_paths
+    assert not any("moisture" in p for p in elec_paths)
+    assert any("walls" in p or "thickness" in p for p in elec_paths)
+    assert any("heat" in p or "rating" in p or "power" in p for p in elec_paths)
+
+
+def test_transient_firing_fallback_records_explicit_step(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import numpy as np
+
+    from kilndesigner.v2.heat.zone import ZoneModel, layout
+
+    wood_spec = load_spec(DESIGN2_DIR / "groundhog-basic.yaml")
+
+    def _fake_firing(model: ZoneModel, peak_k: float, *, rate: float = 0.02) -> fi.Firing:
+        lay = layout(model, air_row=False)
+        n_gas = max(len(model.gas), 1)
+        n_set = max(len(model.settings), 1)
+        times = np.array([0.0, 3600.0])
+        gases = np.vstack([np.full((1, n_gas), 400.0), np.full((1, n_gas), peak_k)])
+        settings = np.vstack([np.full((1, n_set), 400.0), np.full((1, n_set), peak_k)])
+        state = np.full(lay.size, 600.0)
+        return fi.Firing(
+            times=times,
+            t_gases=gases,
+            t_settings=settings,
+            fuel_rate=np.array([rate, rate]),
+            air_share=np.array([0.5, 0.5]),
+            energy={
+                "fuel kg": rate * 3600.0,
+                "fuel heat": 1.0e8,
+                "walls": 3.0e7,
+                "setting": 2.0e7,
+                "flue": 4.0e7,
+                "openings": 5.0e6,
+            },
+            events={},
+            completed=peak_k >= 1500.0,
+            message="mocked firing",
+            steps=(),
+            state=state,
+        )
+
+    # Case 1: stalled MaxFire -> 1st stoker errors, 2nd & 3rd stay below target -> best stoker
+    calls: list[fi.Mode] = []
+
+    def _stalled_then_stoker(
+        model: ZoneModel,
+        mode: fi.Mode,
+        limit: float,
+        **kw: object,
+    ) -> fi.Firing:
+        calls.append(mode)
+        if isinstance(mode, fi.MaxFire):
+            return _fake_firing(model, 1100.0)
+        if len(calls) == 2:
+            raise fi.FiringError("stoker step 1 failed")
+        if len(calls) == 3:
+            return _fake_firing(model, 1300.0)
+        return _fake_firing(model, 1350.0)
+
+    monkeypatch.setattr(fi, "fire", _stalled_then_stoker)
+    rep1, _ = v2.design_spec_with_firing(wood_spec, run_firing=True, resolve=True, n_rays=200)
+    fb_steps1 = [s for s in rep1.steps if s.name == "Transient firing fallback"]
+    assert len(fb_steps1) == 1
+    assert "Fixed stoker 90 kW/m³" in fb_steps1[0].value
+
+    # Case 2: MaxFire and all stoker sweeps fail -> linear gas schedule fallback
+    def _error_to_schedule(
+        model: ZoneModel,
+        mode: fi.Mode,
+        limit: float,
+        **kw: object,
+    ) -> fi.Firing:
+        if isinstance(mode, fi.MaxFire | fi.FixedInput):
+            raise fi.FiringError("mock convergence failure")
+        return _fake_firing(model, 1560.0)
+
+    monkeypatch.setattr(fi, "fire", _error_to_schedule)
+    rep2, _ = v2.design_spec_with_firing(wood_spec, run_firing=True, resolve=True, n_rays=200)
+    fb_steps2 = [s for s in rep2.steps if s.name == "Transient firing fallback"]
+    assert len(fb_steps2) == 1
+    assert fb_steps2[0].value == "Linear gas schedule"

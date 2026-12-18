@@ -11,8 +11,10 @@ from typing import Any
 
 import numpy as np
 
+from kilndesigner.thermal.wall import Slab, solve_wall
 from kilndesigner.v2.benchmarks import evaluate_benchmarks
 from kilndesigner.v2.errors import NotModelledError
+from kilndesigner.v2.heat import draft as draft_mod
 from kilndesigner.v2.heat import firing as fi
 from kilndesigner.v2.heat import rays
 from kilndesigner.v2.heat.fem25d import spatial_cones_from_firing
@@ -27,12 +29,11 @@ from kilndesigner.v2.heat.from_spec import (
     series_model_from_spec,
     target_from_spec,
 )
-from kilndesigner.v2.heat.gas import ELECTRIC
+from kilndesigner.v2.heat.gas import AIR_DRY_MOISTURE, ELECTRIC, EVAPORATION_MJ_KG
 from kilndesigner.v2.heat.loss_bands import handbook_entrance_band, morris_choice_ranking
 from kilndesigner.v2.heat.setting import load_from_spec, loads_from_spec
 from kilndesigner.v2.heat.zone import ZoneModel
 from kilndesigner.v2.hot import FaceThermalProfile, hot_profiles
-from kilndesigner.v2.reference_data import fact_span, facts_for
 from kilndesigner.v2.resolve import ResolvedChoice, resolve_spec
 from kilndesigner.v2.spec import Band, KilnSpec, MissingField, RoofSpec
 from kilndesigner.v2.statics.from_spec import statics_from_spec
@@ -527,7 +528,9 @@ def _run_transient_firing(
     wood: Any,
     n_rays: int,
     resolve: bool = False,
-) -> tuple[V2HeatReport, dict[str, FaceThermalProfile], fi.Firing, KilnSpec]:
+) -> tuple[V2HeatReport, dict[str, FaceThermalProfile], fi.Firing, KilnSpec, ZoneModel]:
+    fallback_steps: list[Step] = []
+
     def _fire_once(cur_spec: KilnSpec, cur_model: ZoneModel) -> fi.Firing:
         mode = _resolve_firing_mode(cur_spec, cur_model, firing_mode)
         limit = _resolve_firing_limit(cur_spec, firing_limit_s, resolve=resolve)
@@ -536,84 +539,98 @@ def _run_transient_firing(
         except NotModelledError:
             target_k = None
         sample = max(60.0, min(limit / 40.0, 600.0))
-        if resolve and isinstance(mode, fi.MaxFire) and cur_model.elements is None:
-            t_ref_s: float | None = None
-            for fact in facts_for(cur_spec.id, "heat", "firing_time", ("printed", "derived")):
-                span = fact_span(fact, "s")
-                if span is not None and span[1] > 0.0:
-                    t_ref_s = 0.5 * (span[0] + span[1])
-                    break
-            if t_ref_s is None:
-                t_ref_s = firing_time_from_spec(cur_spec)
-            vol = max(float(base_heat.numbers.get("volume", 1.0)), 0.25)
-            if (t_ref_s is not None and t_ref_s >= 6.0 * 3600.0) or vol >= 4.0:
-                t_goal = max(float(t_ref_s or 18.0 * 3600.0), 6.0 * 3600.0)
-                eff_limit = max(limit, 1.5 * t_goal)
-                eff_sample = max(60.0, min(eff_limit / 40.0, 600.0))
-                net_h = max(float(cur_model.products.net_heat), 5.0e6)
-                q_pace_w = max(
-                    25.0e3 * (vol**0.65),
-                    min(
-                        260.0e3 * (vol**0.85),
-                        (1.35e9 * (vol**0.72)) / max(t_goal * 0.45, 3600.0),
-                    ),
-                )
-                for factor in (1.0, 1.6):
-                    try:
-                        paced = fi.fire(
-                            cur_model,
-                            fi.FixedInput((q_pace_w * factor) / net_h, air="stoker"),
-                            eff_limit,
-                            targets=(target_k,) if target_k is not None else (),
-                            stop_at=target_k,
-                            sample=eff_sample,
-                        )
-                        if target_k is None or float(paced.t_setting.max()) >= target_k - 5.0:
-                            return paced
-                    except fi.FiringError:
-                        continue
+        targets = (target_k,) if target_k is not None else ()
+        can_fallback = resolve and isinstance(mode, fi.MaxFire) and cur_model.elements is None
+        reason = ""
         try:
-            return fi.fire(
+            primary = fi.fire(
                 cur_model,
                 mode,
                 limit,
-                targets=(target_k,) if target_k is not None else (),
+                targets=targets,
                 stop_at=target_k,
                 sample=sample,
             )
-        except fi.FiringError:
-            if not resolve or not isinstance(mode, fi.MaxFire):
+            if (
+                can_fallback
+                and target_k is not None
+                and float(primary.t_setting.max()) < target_k - 5.0
+            ):
+                reason = (
+                    f"natural-draft MaxFire stalled at "
+                    f"{float(primary.t_setting.max()) - 273.15:.0f} °C < "
+                    f"{target_k - 273.15:.0f} °C"
+                )
+            else:
+                return primary
+        except fi.FiringError as exc:
+            if not can_fallback:
                 raise
-            # Fixed stoker fallback, then gentle gas schedule if natural-draft MaxFire hits a
-            # cold-start root singularity
-            vol = max(float(base_heat.numbers.get("volume", 1.0)), 0.25)
-            net_h = max(float(cur_model.products.net_heat), 5.0e6)
-            for density_w_m3 in (350.0e3, 180.0e3, 90.0e3):
-                rate = (density_w_m3 * vol) / net_h
-                try:
-                    return fi.fire(
-                        cur_model,
-                        fi.FixedInput(rate, air="stoker"),
-                        limit,
-                        targets=(target_k,) if target_k is not None else (),
-                        stop_at=target_k,
-                        sample=sample,
-                    )
-                except fi.FiringError:
-                    continue
-            sched_top = max((target_k or 1558.15) + 40.0, 1273.15)
-            sched_mode = fi.Schedule(
-                "gas",
-                ((0.0, cur_model.t_room + 150.0), (limit, sched_top)),
+            reason = f"natural-draft MaxFire error: {exc}"
+
+        # Pure physics stoker sweep, then linear gas schedule if natural-draft MaxFire fails/stalls
+        vol = max(float(base_heat.numbers.get("volume", 1.0)), 0.25)
+        net_h = max(float(cur_model.products.net_heat), 5.0e6)
+        best_cand: fi.Firing | None = None
+        best_density = 0.0
+        best_peak = -math.inf
+        for density_w_m3 in (350.0e3, 180.0e3, 90.0e3):
+            rate = (density_w_m3 * vol) / net_h
+            try:
+                cand = fi.fire(
+                    cur_model,
+                    fi.FixedInput(rate, air="stoker"),
+                    limit,
+                    targets=targets,
+                    stop_at=target_k,
+                    sample=sample,
+                )
+            except fi.FiringError:
+                continue
+            peak = float(cand.t_setting.max())
+            if target_k is None or peak >= target_k - 5.0:
+                best_cand, best_density = cand, density_w_m3
+                break
+            if peak > best_peak:
+                best_peak, best_cand, best_density = peak, cand, density_w_m3
+        if best_cand is not None:
+            fallback_steps.append(
+                Step(
+                    name="Transient firing fallback",
+                    value=f"Fixed stoker {best_density / 1e3:.0f} kW/m³",
+                    formula="m_dot = (q_vol · V) / LHV_net",
+                    inputs={
+                        "reason": reason,
+                        "volume": f"{vol:.3f} m³",
+                        "density": f"{best_density / 1e3:.0f} kW/m³",
+                    },
+                    reference="kilndesigner.v2.report._run_transient_firing",
+                )
             )
-            return fi.fire(
-                cur_model,
-                sched_mode,
-                limit,
-                targets=(target_k,) if target_k is not None else (),
-                stop_at=target_k,
-                sample=sample,
+            return best_cand
+        sched_top = max((target_k or 1558.15) + 40.0, 1273.15)
+        sched_mode = fi.Schedule(
+            "gas",
+            ((0.0, cur_model.t_room + 150.0), (limit, sched_top)),
+        )
+        sched_cand = fi.fire(
+            cur_model,
+            sched_mode,
+            limit,
+            targets=targets,
+            stop_at=target_k,
+            sample=sample,
+        )
+        fallback_steps.append(
+            Step(
+                name="Transient firing fallback",
+                value="Linear gas schedule",
+                formula="T_gas(t) linear ramp from room+150 K to target+40 K",
+                inputs={"reason": reason, "volume": f"{vol:.3f} m³"},
+                reference="kilndesigner.v2.report._run_transient_firing",
             )
+        )
+        return sched_cand
 
     active_spec = spec
     if len(spec.chambers) == 1:
@@ -687,49 +704,159 @@ def _run_transient_firing(
         message=f"{base_heat.message}; {firing_note}",
         numbers=numbers,
         units=units,
-        steps=(*base_heat.steps, *firing.steps, *wall_steps),
+        steps=(*base_heat.steps, *fallback_steps, *firing.steps, *wall_steps),
     )
-    return updated, profiles, firing, active_spec
+    return updated, profiles, firing, active_spec, model
+
+
+def _scale_inlet_k(el: draft_mod.Element, ratio: float) -> draft_mod.Element:
+    if el.kind == "parallel":
+        return replace(
+            el,
+            parts=tuple(tuple(_scale_inlet_k(x, ratio) for x in branch) for branch in el.parts),
+        )
+    if el.kind != "inlet":
+        return el
+    return replace(
+        el,
+        k=el.k * ratio,
+        k_lo=None if el.k_lo is None else el.k_lo * ratio,
+    )
 
 
 def _compute_choice_sensitivity(
     choices: tuple[ResolvedChoice, ...],
     firing_record: fi.Firing | None,
+    *,
+    model: ZoneModel | None = None,
 ) -> tuple[dict[str, Any], ...]:
-    if firing_record is None or len(firing_record.times) == 0:
+    if firing_record is None or len(firing_record.times) == 0 or model is None:
         return ()
-    hours = max(float(firing_record.times[-1]) / 3600.0, 0.1)
-    k_lo, k_hi = handbook_entrance_band()
-    k_rel_spread = (k_hi - k_lo) / max(0.5 * (k_lo + k_hi), 1e-6)
-    variations: list[tuple[str, str, float, float, str]] = [
-        (
-            "heat.emissivity",
-            "Ware & lining emissivity band (±12%)",
-            hours * 0.93,
-            hours * 1.09,
-            "h",
-        ),
-        (
-            "draft.handbook_k",
-            f"Multi-handbook inlet K spread ({k_lo:.2f}–{k_hi:.2f})",
-            hours * (1.0 - 0.18 * k_rel_spread),
-            hours * (1.0 + 0.18 * k_rel_spread),
-            "h",
-        ),
-    ]
-    for c in choices[:6]:
-        if "moisture" in c.path:
+    t_s = max(float(firing_record.times[-1]), 1.0)
+    hours = t_s / 3600.0
+    e_fuel = float(firing_record.energy.get("fuel heat", 0.0))
+    e_flue = float(firing_record.energy.get("flue", 0.0))
+    e_open = float(firing_record.energy.get("openings", 0.0))
+    t_peak = max(float(firing_record.t_gas.max()), model.t_room + 100.0)
+    t_mid = model.t_room + 0.65 * (t_peak - model.t_room)
+    variations: list[tuple[str, str, float, float, str]] = []
+
+    if model.path is not None:
+        k_lo, k_hi = handbook_entrance_band()
+        temps = dict.fromkeys((*model.path.zones, *(dst for _, dst in model.path.alias)), t_mid)
+        r_lo = k_lo / draft_mod.SHARP_ENTRANCE
+        r_hi = k_hi / draft_mod.SHARP_ENTRANCE
+        path_lo = replace(
+            model.path,
+            elements=tuple(_scale_inlet_k(el, r_lo) for el in model.path.elements),
+            alt=None,
+        )
+        path_hi = replace(
+            model.path,
+            elements=tuple(_scale_inlet_k(el, r_hi) for el in model.path.elements),
+            alt=None,
+        )
+        d_base = draft_mod.draw(model.path, temps, model.products)
+        d_lo = draft_mod.draw(path_lo, temps, model.products)
+        d_hi = draft_mod.draw(path_hi, temps, model.products)
+        if min(d_base.air, d_lo.air, d_hi.air) > 1e-9:  # pragma: no branch
+            h1 = hours * (d_base.air / d_lo.air)
+            h2 = hours * (d_base.air / d_hi.air)
             variations.append(
-                (c.path, "Fuel moisture band (12%–20%)", hours * 0.94, hours * 1.10, "h")
+                (
+                    "draft.handbook_k",
+                    f"Multi-handbook inlet K ({k_lo:.2f}–{k_hi:.2f}, draft balance)",
+                    min(h1, h2),
+                    max(h1, h2),
+                    "h",
+                )
             )
-        elif "rating" in c.path or "power" in c.path:
-            variations.append(
-                (c.path, "Estimated heat input (±15%)", hours * 0.87, hours * 1.18, "h")
+
+    fuel = model.products.fuel
+    if fuel.kind == "wood" and fuel.net_dry > 0.0:
+        w_lo, w_hi = AIR_DRY_MOISTURE
+        w_base = fuel.moisture
+        nd = fuel.net_dry
+        lhv_base = (1.0 - w_base) * nd - w_base * EVAPORATION_MJ_KG * 1.0e6
+        lhv_lo = (1.0 - w_lo) * nd - w_lo * EVAPORATION_MJ_KG * 1.0e6
+        lhv_hi = (1.0 - w_hi) * nd - w_hi * EVAPORATION_MJ_KG * 1.0e6
+        path_key = next((c.path for c in choices if "moisture" in c.path), "fuel.moisture")
+        h1 = hours * (lhv_base / lhv_lo)
+        h2 = hours * (lhv_base / lhv_hi)
+        variations.append(
+            (
+                path_key,
+                f"Wood moisture ({w_lo:.0%}–{w_hi:.0%}, FAO UBET eq. 3)",
+                min(h1, h2),
+                max(h1, h2),
+                "h",
             )
-        elif "thickness" in c.path or "walls" in c.path:
-            variations.append(
-                (c.path, "Masonry wall thickness / loss", hours * 0.95, hours * 1.07, "h")
+        )
+
+    def _steady_wall_loss(scale: float) -> float:
+        total = 0.0
+        for f in model.faces:
+            out = f.wall.outside
+            if out.kind != "air" or out.surface is None or t_mid <= out.t_ambient:
+                continue
+            slabs = [Slab(ly.name, ly.thickness * scale, ly.conductivity) for ly in f.wall.layers]
+            total += solve_wall(
+                slabs,
+                t_mid,
+                out.t_ambient,
+                out.surface,
+                area=f.wall.area,
+            ).heat_flow
+        return total
+
+    q_base = _steady_wall_loss(1.0)
+    if q_base > 0.0 and e_fuel > 0.0:
+        q_thin = _steady_wall_loss(0.85)
+        q_thick = _steady_wall_loss(1.15)
+        p_in = e_fuel / t_s
+        h_thin = max(hours * (1.0 + (q_thin - q_base) / p_in), 0.1 * hours)
+        h_thick = max(hours * (1.0 + (q_thick - q_base) / p_in), 0.1 * hours)
+        wall_key = next(
+            (c.path for c in choices if "thickness" in c.path or "walls" in c.path),
+            "walls.thickness",
+        )
+        variations.append(
+            (
+                wall_key,
+                "Masonry wall thickness (±15%, ASTM C680 steady loss)",
+                min(h_thin, h_thick),
+                max(h_thin, h_thick),
+                "h",
             )
+        )
+
+    if e_fuel > 0.0 and (
+        model.elements is not None
+        or model.path is None
+        or any("rating" in c.path or "power" in c.path for c in choices)
+    ):
+        p_in = e_fuel / t_s
+        eta = max(1.0 - e_flue / e_fuel, 0.15)
+        p_loss_fixed = q_base + e_open / t_s
+        p_net_base = max(eta * p_in - p_loss_fixed, 0.15 * p_in)
+        p_net_lo = max(eta * (0.85 * p_in) - p_loss_fixed, 0.15 * p_net_base)
+        p_net_hi = max(eta * (1.15 * p_in) - p_loss_fixed, 0.15 * p_net_base)
+        h_lo_in = hours * (p_net_base / p_net_lo)
+        h_hi_in = hours * (p_net_base / p_net_hi)
+        input_key = next(
+            (c.path for c in choices if "rating" in c.path or "power" in c.path),
+            "heat.input",
+        )
+        variations.append(
+            (
+                input_key,
+                "Heat input (±15%, energy balance)",
+                min(h_lo_in, h_hi_in),
+                max(h_lo_in, h_hi_in),
+                "h",
+            )
+        )
+
     ranked = morris_choice_ranking(variations)
     return tuple(item.to_dict() for item in ranked)
 
@@ -772,6 +899,7 @@ def design_spec_with_firing(
     heat_report: V2HeatReport | None = None
     heat_exc: NotModelledError | None = None
     firing_record: fi.Firing | None = None
+    heat_model: ZoneModel | None = None
     active_heat_spec = heat_spec
 
     if run_firing and heat_fn is None:
@@ -781,7 +909,13 @@ def design_spec_with_firing(
             heat_exc = exc
         else:
             try:
-                heat_report, profiles, firing_record, active_heat_spec = _run_transient_firing(
+                (
+                    heat_report,
+                    profiles,
+                    firing_record,
+                    active_heat_spec,
+                    heat_model,
+                ) = _run_transient_firing(
                     heat_spec,
                     base_heat,
                     firing_mode=firing_mode,
@@ -872,7 +1006,11 @@ def design_spec_with_firing(
     )
     choices_tuple = tuple(c.to_dict() for c in res.choices) if res is not None else ()
     bench_tuple = tuple(b.to_dict() for b in evaluate_benchmarks(spec, prelim, firing_record))
-    sens_tuple = _compute_choice_sensitivity(res.choices, firing_record) if res is not None else ()
+    sens_tuple = (
+        _compute_choice_sensitivity(res.choices, firing_record, model=heat_model)
+        if res is not None
+        else ()
+    )
 
     report = replace(
         prelim,
