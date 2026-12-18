@@ -11,7 +11,6 @@ from matplotlib.figure import Figure
 
 from kilndesigner import library
 from kilndesigner.resolved import (
-    chamber_kiln,
     chamber_kiln_drawing,
     chamber_kiln_heat,
     chamber_kiln_report,
@@ -53,114 +52,62 @@ def olsen_kiln() -> ChamberKiln:
     return kiln
 
 
-@pytest.fixture(scope="module")
-def kitade_kiln() -> ChamberKiln:
-    kiln = load(KITADE)
+@pytest.mark.parametrize("path", [OLSEN, KITADE, BLAKEBROUGH], ids=lambda p: p.stem)
+def test_wave_b_chamber_kiln_geometry_solid_report_and_sheet(path: Path) -> None:
+    kiln = load(path)
     assert isinstance(kiln, ChamberKiln)
-    return kiln
+    g = geometry(kiln)
+    assert isinstance(g, ChamberKilnGeometry)
+    built = build(kiln)
 
+    if path is OLSEN:
+        # Olsen p. 224: 120 cu ft per chamber, 3 chambers, 17 in quarter-width chimney
+        assert g.single_chamber_volume / FT3 == pytest.approx(120.06, rel=1e-2)
+        assert g.total_chamber_volume == pytest.approx(3.0 * g.single_chamber_volume)
+        assert g.chimney_area == pytest.approx(17.0 * 17.0 * IN**2)
+    elif path is KITADE:
+        # Kitade pp. 202-203: 33% stepped climb slope, 12 in square chimney
+        assert 100.0 * g.step_rise / (g.depth + g.wall) == pytest.approx(32.89, rel=1e-2)
+        assert g.chimney_area == pytest.approx(12.0 * 12.0 * IN**2)
+    else:
+        # Blakebrough p. 205: pointed vault, sunken channel, 11.25 in chimney
+        assert g.arch_shape == "pointed"
+        assert g.vault_curve(0).radius > g.depth * 0.5
+        assert g.chimney_area == pytest.approx(11.25 * 11.25 * IN**2)
+        assert g.inlet_area == pytest.approx(6.0 * 4.5 * 9.0 * IN**2)
+        assert len(solid(kiln).parts) == len(built.parts)
 
-@pytest.fixture(scope="module")
-def blake_kiln() -> ChamberKiln:
-    kiln = load(BLAKEBROUGH)
-    assert isinstance(kiln, ChamberKiln)
-    return kiln
+    assert overlaps(built) == []
+    masonry = [p.solid for p in built.parts if p.kind not in ("burner", "damper")]
+    assert len(pieces(masonry)) == 1
 
+    kind = kind_of(kiln)
+    assert kind.draft is not None
+    rep = kind.report(kiln, built)
+    assert isinstance(rep, chamber_kiln_report.ChamberKilnReport)
+    assert rep.firing.reached is True
+    assert rep.empty.reached is True
+    t_rate = kiln.rating.temperature.kelvin()
+    assert kind.loss(kiln, t_rate).total > 0.0
+    assert kind.fire(kiln).reached is True
+    d_pa = kind.draft(kiln, t_rate)
+    assert d_pa > (-1e-3 if kiln.fire.mode.text() == "wood" else 0.0)
 
-@pytest.fixture(scope="module")
-def olsen_solid(olsen_kiln: ChamberKiln) -> chamber_kiln.ChamberKilnSolid:
-    return build(olsen_kiln)
+    data = rep.to_dict()
+    assert data["name"] == kiln.name
+    assert data["firing"]["reached"] is True
+    assert kiln.name in rep.markdown()
 
+    fig = kind.sheet(kiln, built)
+    try:
+        assert isinstance(fig, Figure)
+        assert label_clashes(fig) == []
+        assert geometry_label_clashes(fig) == []
+    finally:
+        fig.clear()
 
-@pytest.fixture(scope="module")
-def kitade_solid(kitade_kiln: ChamberKiln) -> chamber_kiln.ChamberKilnSolid:
-    return build(kitade_kiln)
-
-
-@pytest.fixture(scope="module")
-def blake_solid(blake_kiln: ChamberKiln) -> chamber_kiln.ChamberKilnSolid:
-    return build(blake_kiln)
-
-
-def test_wave_b_geometries_and_solids(
-    olsen_kiln: ChamberKiln,
-    kitade_kiln: ChamberKiln,
-    blake_kiln: ChamberKiln,
-    olsen_solid: chamber_kiln.ChamberKilnSolid,
-    kitade_solid: chamber_kiln.ChamberKilnSolid,
-    blake_solid: chamber_kiln.ChamberKilnSolid,
-) -> None:
-    go = geometry(olsen_kiln)
-    gk = geometry(kitade_kiln)
-    gb = geometry(blake_kiln)
-    assert isinstance(go, ChamberKilnGeometry)
-    assert isinstance(gk, ChamberKilnGeometry)
-    assert isinstance(gb, ChamberKilnGeometry)
-
-    # Olsen p. 224: 120 cu ft per chamber, 3 chambers, 17 in quarter-width chimney
-    assert go.single_chamber_volume / FT3 == pytest.approx(120.06, rel=1e-2)
-    assert go.total_chamber_volume == pytest.approx(3.0 * go.single_chamber_volume)
-    assert go.chimney_area == pytest.approx(17.0 * 17.0 * IN**2)
-
-    # Kitade pp. 202-203: 33% stepped climb slope, 12 in square chimney
-    assert 100.0 * gk.step_rise / (gk.depth + gk.wall) == pytest.approx(32.89, rel=1e-2)
-    assert gk.chimney_area == pytest.approx(12.0 * 12.0 * IN**2)
-
-    # Blakebrough p. 205: pointed vault, sunken channel, 11.25 in chimney
-    assert gb.arch_shape == "pointed"
-    assert gb.vault_curve(0).radius > gb.depth * 0.5
-    assert gb.chimney_area == pytest.approx(11.25 * 11.25 * IN**2)
-    assert gb.inlet_area == pytest.approx(6.0 * 4.5 * 9.0 * IN**2)
-
-    for built in (olsen_solid, kitade_solid, blake_solid):
-        assert overlaps(built) == []
-        masonry = [p.solid for p in built.parts if p.kind not in ("burner", "damper")]
-        assert len(pieces(masonry)) == 1
-
-    assert len(solid(blake_kiln).parts) == len(blake_solid.parts)
-
-
-def test_wave_b_reports_physics_and_drawings(
-    olsen_kiln: ChamberKiln,
-    kitade_kiln: ChamberKiln,
-    blake_kiln: ChamberKiln,
-    olsen_solid: chamber_kiln.ChamberKilnSolid,
-    kitade_solid: chamber_kiln.ChamberKilnSolid,
-    blake_solid: chamber_kiln.ChamberKilnSolid,
-) -> None:
-    for kiln, built in (
-        (olsen_kiln, olsen_solid),
-        (kitade_kiln, kitade_solid),
-        (blake_kiln, blake_solid),
-    ):
-        kind = kind_of(kiln)
-        assert kind.draft is not None
-        rep = kind.report(kiln, built)
-        assert isinstance(rep, chamber_kiln_report.ChamberKilnReport)
-        assert rep.firing.reached is True
-        assert rep.empty.reached is True
-        t_rate = kiln.rating.temperature.kelvin()
-        assert kind.loss(kiln, t_rate).total > 0.0
-        assert kind.fire(kiln).reached is True
-        d_pa = kind.draft(kiln, t_rate)
-        assert d_pa > (-1e-3 if kiln.fire.mode.text() == "wood" else 0.0)
-
-        data = rep.to_dict()
-        assert data["name"] == kiln.name
-        assert data["firing"]["reached"] is True
-        md = rep.markdown()
-        assert kiln.name in md
-
-        fig = kind.sheet(kiln, built)
-        try:
-            assert isinstance(fig, Figure)
-            assert label_clashes(fig) == []
-            assert geometry_label_clashes(fig) == []
-        finally:
-            fig.clear()
-
-        hc = kind.heat_chart(kiln, rep)
-        hc.clear()
+    hc = kind.heat_chart(kiln, rep)
+    hc.clear()
 
 
 def test_chamber_kiln_variants_and_refusals(
@@ -272,8 +219,8 @@ def test_chamber_kiln_variants_and_refusals(
             ChamberKilnGeometry.of(_variant(base, **patch))
 
 
-def test_wave1_climbing_reference_kilns() -> None:
-    """Kyoto, Suzuki, Tobe, and Hotchkiss climbing kilns pass geometry, heat, report, & sheet."""
+def test_wave1_climbing_geometry_and_draft() -> None:
+    """Kyoto, Suzuki, Tobe, and Hotchkiss climbing kilns pass geometry, heat loss, & draft."""
     for path in (KYOTO, SUZUKI, TOBE, HOTCHKISS):
         kiln = load(path)
         assert isinstance(kiln, ChamberKiln)
@@ -285,7 +232,9 @@ def test_wave1_climbing_reference_kilns() -> None:
         assert kind.draft is not None
         assert kind.draft(kiln, t_rate) > -1e-3
 
-    # Circular vault with overcoat (exercises VaultCurve("circular", ...).ring_polygons offset path)
+
+def test_wave1_kitade_circular_overcoat() -> None:
+    """Circular vault with overcoat exercises VaultCurve('circular', ...).ring_polygons offset."""
     kitade_ov = _variant(
         KITADE,
         arch__overcoat_thickness="2 in",
@@ -298,48 +247,51 @@ def test_wave1_climbing_reference_kilns() -> None:
         for p in kitade_ov_solid.parts
     )
 
-    # Full build, report, sheet & clash checks on fast multi-chamber fixtures covering all branches
-    kyoto_2 = _variant(KYOTO, chambers__count=2)
-    suzuki_2 = _variant(SUZUKI, chambers__count=2)
-    hotchkiss_kiln = load(HOTCHKISS)
-    assert isinstance(hotchkiss_kiln, ChamberKiln)
-    for kiln in (hotchkiss_kiln, kyoto_2, suzuki_2):
-        kind = kind_of(kiln)
-        built = build(kiln)
-        assert overlaps(built) == []
-        masonry = [p.solid for p in built.parts if p.kind not in ("burner", "damper")]
-        assert len(pieces(masonry)) == 1
+
+@pytest.mark.parametrize("case", ["hotchkiss", "kyoto_2", "suzuki_2"])
+def test_wave1_climbing_full_build_report_and_sheet(case: str) -> None:
+    """Full build, report, sheet & clash checks run in parallel across fast climbing fixtures."""
+    if case == "hotchkiss":
+        kiln = load(HOTCHKISS)
+        assert isinstance(kiln, ChamberKiln)
+    elif case == "kyoto_2":
+        kiln = _variant(KYOTO, chambers__count=2)
+    else:
+        kiln = _variant(SUZUKI, chambers__count=2)
+    kind = kind_of(kiln)
+    built = build(kiln)
+    assert overlaps(built) == []
+    masonry = [p.solid for p in built.parts if p.kind not in ("burner", "damper")]
+    assert len(pieces(masonry)) == 1
+    assert any(
+        p.name.startswith("firebox arch v") and p.material == "tatami-fireclay-brick"
+        for p in built.parts
+    )
+    assert any(
+        p.name.startswith("firebox front wall") and p.material == "firebrick-high-duty-jet-dp"
+        for p in built.parts
+    )
+    if case != "hotchkiss":
+        assert any(p.kind == "arch" and p.material == "tatami-fireclay-brick" for p in built.parts)
         assert any(
-            p.name.startswith("firebox arch v") and p.material == "tatami-fireclay-brick"
+            p.name.startswith("ch1 vault overcoat ")
+            and p.kind == "overcoat"
+            and p.material == "clay-straw-earth-overcoat"
             for p in built.parts
         )
-        assert any(
-            p.name.startswith("firebox front wall") and p.material == "firebrick-high-duty-jet-dp"
-            for p in built.parts
-        )
-        if kiln is not hotchkiss_kiln:
-            assert any(
-                p.kind == "arch" and p.material == "tatami-fireclay-brick" for p in built.parts
-            )
-            assert any(
-                p.name.startswith("ch1 vault overcoat ")
-                and p.kind == "overcoat"
-                and p.material == "clay-straw-earth-overcoat"
-                for p in built.parts
-            )
-        rep = kind.report(kiln, built)
-        assert isinstance(rep, chamber_kiln_report.ChamberKilnReport)
-        assert rep.firing.reached is True
-        assert rep.empty.reached is True
-        assert "firebox walls" in rep.loss.parts
-        assert "firebox dome" in rep.loss.parts
-        assert any(r.name == "Brick limit, firebox dome" for r in rep.rules)
-        fig = kind.sheet(kiln, built)
-        try:
-            assert isinstance(fig, Figure)
-            assert label_clashes(fig) == []
-            assert geometry_label_clashes(fig) == []
-        finally:
-            fig.clear()
-        hc = kind.heat_chart(kiln, rep)
-        hc.clear()
+    rep = kind.report(kiln, built)
+    assert isinstance(rep, chamber_kiln_report.ChamberKilnReport)
+    assert rep.firing.reached is True
+    assert rep.empty.reached is True
+    assert "firebox walls" in rep.loss.parts
+    assert "firebox dome" in rep.loss.parts
+    assert any(r.name == "Brick limit, firebox dome" for r in rep.rules)
+    fig = kind.sheet(kiln, built)
+    try:
+        assert isinstance(fig, Figure)
+        assert label_clashes(fig) == []
+        assert geometry_label_clashes(fig) == []
+    finally:
+        fig.clear()
+    hc = kind.heat_chart(kiln, rep)
+    hc.clear()

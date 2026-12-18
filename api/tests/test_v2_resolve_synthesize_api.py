@@ -172,9 +172,31 @@ async def test_v2_resolved_cad_endpoints(
     assert svg.status_code == 200, svg.text
     assert "<svg" in svg.text
 
+    bom = await v2_client.get("/api/v2/resolved/skutt-km-1227-3/bom")
+    assert bom.status_code == 200, bom.text
+    bom_data = bom.json()
+    assert bom_data["id"] == "skutt-km-1227-3"
+    assert bom_data["totals"]["part_count"] > 50
+    assert bom_data["totals"]["masonry_parts"] > 50
+    assert bom_data["rows"]
+
+    dxf_imp = await v2_client.get("/api/v2/resolved/skutt-km-1227-3/plan.dxf")
+    assert dxf_imp.status_code == 200, dxf_imp.text
+    assert dxf_imp.headers["content-type"] == "application/dxf"
+    assert "AC1009" in dxf_imp.text
+    assert "PLAN CUT (in)" in dxf_imp.text
+
+    dxf_met = await v2_client.get(
+        "/api/v2/resolved/skutt-km-1227-3/plan.dxf", params={"units": "metric"}
+    )
+    assert dxf_met.status_code == 200, dxf_met.text
+    assert "PLAN CUT (mm)" in dxf_met.text
+
     assert (await v2_client.get("/api/v2/resolved/no-such-model")).status_code == 404
     assert (await v2_client.get("/api/v2/resolved/no-such-model/mesh")).status_code == 404
     assert (await v2_client.get("/api/v2/resolved/no-such-model/sheet.svg")).status_code == 404
+    assert (await v2_client.get("/api/v2/resolved/no-such-model/bom")).status_code == 404
+    assert (await v2_client.get("/api/v2/resolved/no-such-model/plan.dxf")).status_code == 404
 
     monkeypatch.setenv("KILNDESIGNER_EXAMPLES", str(tmp_path / "missing"))
     from kilndesigner.resolved.surface import default_resolved_dir

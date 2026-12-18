@@ -1127,7 +1127,16 @@ class V2SynthesizeResolvedResponse(BaseModel):
     """Synthesized ``schema: 3`` brick-by-brick CAD kiln, 3D mesh, SVG cut-sheet, and report."""
 
     name: str
-    kind: Literal["box-electric", "catenary", "groundhog", "crossdraft"]
+    kind: Literal[
+        "box-electric",
+        "round-electric",
+        "catenary",
+        "groundhog",
+        "crossdraft",
+        "updraft-box",
+        "box-gas",
+        "downdraft-fuel",
+    ]
     yaml_text: str
     part_count: int
     total_volume_m3: float
@@ -1140,6 +1149,37 @@ class V2SynthesizeResolvedResponse(BaseModel):
     sheet_svg: str
     precedents: list[V2ReferencePrecedent]
     design_rationale: list[V2DesignRationaleItem]
+
+
+class V2ResolvedBomRow(BaseModel):
+    """Material-grouped OpenCascade CAD solid BOM row."""
+
+    kind: str
+    material: str
+    part_count: int
+    volume_m3: float
+    mass_kg: float | None = None
+
+
+class V2ResolvedBomTotals(BaseModel):
+    """Aggregate part counts, volume, and mass across a resolved CAD kiln."""
+
+    part_count: int
+    masonry_parts: int
+    steel_parts: int
+    plumbing_parts: int
+    total_volume_m3: float
+    estimated_mass_kg: float | None = None
+
+
+class V2ResolvedBomResponse(BaseModel):
+    """Exact CAD part BOM for a ``schema: 3`` kiln."""
+
+    id: str | None = None
+    name: str
+    kind: str
+    rows: list[V2ResolvedBomRow]
+    totals: V2ResolvedBomTotals
 
 
 class SignInInput(BaseModel):

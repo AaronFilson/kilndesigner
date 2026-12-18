@@ -9,7 +9,7 @@ import json
 import os
 import threading
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -496,3 +496,162 @@ def prewarm_model(
     with _OCCT_LOCK:
         _SOLID_CACHE.clear()
     return {"id": model_id, "part_count": detail["part_count"]}
+
+
+_STEEL_BOM_KINDS = frozenset({"steel", "rail", "hardware", "band"})
+_PLUMBING_BOM_KINDS = frozenset({"plumbing", "burner", "manifold", "blower"})
+_STEEL_DENSITY_KG_M3 = 7850.0
+
+
+def _part_density_kg_m3(kind: str, material_name: str) -> float | None:
+    from kilndesigner import library
+    from kilndesigner.units import parse_quantity, si
+
+    try:
+        mat = library.material(material_name)
+    except library.UnknownEntryError:
+        low = material_name.lower()
+        if kind in _STEEL_BOM_KINDS or "steel" in low or "iron" in low:
+            return _STEEL_DENSITY_KG_M3
+        return None
+    return float(si(parse_quantity(mat.density), "kg/m**3"))
+
+
+def bom_from_solid(kiln: Any, solid: Any, *, model_id: str | None = None) -> dict[str, Any]:
+    """Aggregate exact CAD part counts, volumes, and masses grouped by kind and material."""
+    grouped: dict[tuple[str, str], dict[str, Any]] = {}
+    masonry_parts = 0
+    steel_parts = 0
+    plumbing_parts = 0
+    total_vol = 0.0
+    total_mass = 0.0
+    has_mass = False
+
+    for part in solid.parts:
+        vol_m3 = float(part.solid.volume) / (MM**3)
+        total_vol += vol_m3
+        if part.kind in _STEEL_BOM_KINDS:
+            steel_parts += 1
+        elif part.kind in _PLUMBING_BOM_KINDS:
+            plumbing_parts += 1
+        else:
+            masonry_parts += 1
+
+        entry = grouped.setdefault(
+            (part.kind, part.material),
+            {"kind": part.kind, "material": part.material, "part_count": 0, "volume_m3": 0.0},
+        )
+        entry["part_count"] += 1
+        entry["volume_m3"] += vol_m3
+
+    rows: list[dict[str, Any]] = []
+    for (kind, mat_name), item in sorted(grouped.items()):
+        vol = float(item["volume_m3"])
+        dens = _part_density_kg_m3(kind, mat_name)
+        mass = round(vol * dens, 2) if dens is not None else None
+        if mass is not None:
+            total_mass += mass
+            has_mass = True
+        rows.append(
+            {
+                "kind": kind,
+                "material": mat_name,
+                "part_count": int(item["part_count"]),
+                "volume_m3": round(vol, 5),
+                "mass_kg": mass,
+            }
+        )
+
+    return {
+        "id": model_id or str(getattr(kiln, "name", "resolved")).lower().replace(" ", "-"),
+        "name": str(getattr(kiln, "name", model_id or "Resolved Kiln")),
+        "kind": str(getattr(kiln, "kind", "")),
+        "rows": rows,
+        "totals": {
+            "part_count": len(solid.parts),
+            "masonry_parts": masonry_parts,
+            "steel_parts": steel_parts,
+            "plumbing_parts": plumbing_parts,
+            "total_volume_m3": round(total_vol, 4),
+            "estimated_mass_kg": round(total_mass, 1) if has_mass else None,
+        },
+    }
+
+
+def resolved_bom(
+    model_id: str,
+    resolved_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Build exact part-level BOM counts, volumes, and masses for a ``schema: 3`` model."""
+    path = _resolve_yaml_path(model_id, resolved_dir)
+    mtime_ns = path.stat().st_mtime_ns
+    with _OCCT_LOCK:
+        kiln, _kind, solid = _load_or_build_solid(path, mtime_ns)
+        return bom_from_solid(kiln, solid, model_id=model_id)
+
+
+def resolved_dxf(
+    model_id: str,
+    *,
+    units: Literal["imperial", "metric"] = "imperial",
+    resolved_dir: Path | None = None,
+) -> str:
+    """Export an AutoCAD R12 B-Rep DXF sheet for ``model_id``."""
+    from kilndesigner.resolved.dxf import solid_to_dxf
+
+    path = _resolve_yaml_path(model_id, resolved_dir)
+    mtime_ns = path.stat().st_mtime_ns
+    with _OCCT_LOCK:
+        kiln, _kind, solid = _load_or_build_solid(path, mtime_ns)
+        return solid_to_dxf(
+            solid,
+            title=str(getattr(kiln, "name", model_id)),
+            kind=str(getattr(kiln, "kind", "")),
+            units=units,
+        )
+
+
+def verify_resolved_model(
+    source_or_id: str,
+    *,
+    is_yaml: bool = False,
+    resolved_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Verify overlaps, connectivity, report checks/rules/subsystems, and BOM for a kiln."""
+    from kilndesigner.resolved.solid import overlaps, pieces
+
+    build = _build_module()
+    with _OCCT_LOCK:
+        if is_yaml:
+            kiln = build.loads(source_or_id)
+            kind = build.kind_of(kiln)
+            solid = kind.solid(kiln)
+            model_id = str(getattr(kiln, "name", "inline")).lower().replace(" ", "-")
+        else:
+            path = _resolve_yaml_path(source_or_id, resolved_dir)
+            kiln, kind, solid = _load_or_build_solid(path, path.stat().st_mtime_ns)
+            model_id = source_or_id
+
+        ov = overlaps(solid)
+        comps = pieces([p.solid for p in solid.parts])
+        rep = kind.report(kiln, solid)
+        rep_dict = rep.to_dict()
+        by_kind: dict[str, int] = {}
+        for part in solid.parts:
+            by_kind[part.kind] = by_kind.get(part.kind, 0) + 1
+        out: dict[str, Any] = {
+            "id": model_id,
+            "name": str(getattr(kiln, "name", model_id)),
+            "kind": str(getattr(kiln, "kind", "")),
+            "part_count": len(solid.parts),
+            "counts_by_kind": by_kind,
+            "overlaps_count": len(ov),
+            "connected_components": len(comps),
+            "checks": rep_dict.get("checks", []),
+            "rules": rep_dict.get("rules", []),
+            "bom": bom_from_solid(kiln, solid, model_id=model_id),
+        }
+        for extra_key in ("frame", "frame_check", "door_check", "plumbing_check"):
+            if rep_dict.get(extra_key) is not None:
+                out[extra_key] = rep_dict[extra_key]
+        return out

@@ -47,7 +47,8 @@ WORKDIR /app
 COPY --from=py-build /app/.venv /app/.venv
 COPY examples/resolved /app/examples/resolved
 COPY scripts/prewarm_resolved.py /app/scripts/prewarm_resolved.py
-RUN /app/.venv/bin/python /app/scripts/prewarm_resolved.py /app/examples/resolved /app/examples/resolved/.cache
+ARG PREWARM_MODELS=all
+RUN PREWARM_MODELS="${PREWARM_MODELS}" /app/.venv/bin/python /app/scripts/prewarm_resolved.py /app/examples/resolved /app/examples/resolved/.cache
 
 # ---- 3. Runtime: FastAPI serving /api/* + SPA static client on $PORT (8080) ----
 FROM python:3.14-slim-trixie

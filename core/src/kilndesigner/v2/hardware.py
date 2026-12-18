@@ -20,6 +20,12 @@ import yaml
 
 from kilndesigner.library import Alloy, alloys, awg_diameter
 from kilndesigner.units import Q_, si
+from kilndesigner.v2.codes import (
+    allowable_binding_stress_pa,
+    select_nfpa54_pipe,
+    size_orifice_drill,
+    steel_yield_factor,
+)
 from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.heat import burners
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION
@@ -144,6 +150,7 @@ class SteelSizing:
     tie_rod_count: int
     bands: SteelBandSizing | None
     allowable_stress_mpa: float
+    yield_factor: float = 1.0
     notes: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
@@ -160,6 +167,7 @@ class SteelSizing:
             "tie_rod_count": self.tie_rod_count,
             "bands": None if self.bands is None else self.bands.to_dict(),
             "allowable_stress_mpa": self.allowable_stress_mpa,
+            "yield_factor": self.yield_factor,
             "notes": list(self.notes),
         }
 
@@ -222,6 +230,8 @@ class GasSupplySizing:
     cylinders_100lb: int | None
     recommended_tank_gallons: int | None
     tank_capacity_btu_hr: float | None
+    nfpa54_pipe_size: str | None = None
+    recommended_orifice: str | None = None
     notes: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
@@ -240,6 +250,8 @@ class GasSupplySizing:
             "cylinders_100lb": self.cylinders_100lb,
             "recommended_tank_gallons": self.recommended_tank_gallons,
             "tank_capacity_btu_hr": self.tank_capacity_btu_hr,
+            "nfpa54_pipe_size": self.nfpa54_pipe_size,
+            "recommended_orifice": self.recommended_orifice,
             "notes": list(self.notes),
         }
 
@@ -332,16 +344,20 @@ def _select_structural_section(req_s_in3: float, min_idx: int = 1) -> str:
     return _STRUCTURAL_SECTIONS[-1][0]
 
 
-def _select_tie_rod(tension_n: float) -> tuple[str, float]:
-    req_area_in2 = (tension_n / _ALLOWABLE_BINDING_STRESS_PA) / _IN2_TO_M2
+def _select_tie_rod(
+    tension_n: float, allow_pa: float = _ALLOWABLE_BINDING_STRESS_PA
+) -> tuple[str, float]:
+    req_area_in2 = (tension_n / max(allow_pa, 1.0)) / _IN2_TO_M2
     for label, d_mm, stress_area_in2 in _UNC_TIE_RODS:
         if stress_area_in2 >= req_area_in2:
             return label, d_mm
     return _UNC_TIE_RODS[-1][0], _UNC_TIE_RODS[-1][1]
 
 
-def _select_band_bar(tension_n: float) -> tuple[str, float, float]:
-    req_area_mm2 = (tension_n / _ALLOWABLE_BINDING_STRESS_PA) * 1e6
+def _select_band_bar(
+    tension_n: float, allow_pa: float = _ALLOWABLE_BINDING_STRESS_PA
+) -> tuple[str, float, float]:
+    req_area_mm2 = (tension_n / max(allow_pa, 1.0)) * 1e6
     for label, w_mm, t_mm, area_mm2 in _STEEL_BAND_BARS:
         if area_mm2 >= req_area_mm2:
             return label, w_mm, t_mm
@@ -352,6 +368,8 @@ def _size_steel(
     spec: KilnSpec,
     report: V2Report,
     preview: GeometryPreview,
+    *,
+    steel_temp_c: float | None = None,
 ) -> SteelSizing | None:
     ch_spec = _primary_chamber(spec)
     if ch_spec is None and not preview.chambers:
@@ -388,6 +406,18 @@ def _size_steel(
         notes.append(
             "Zero or unmodelled arch thrust; minimum practical studio restraint section selected."
         )
+    ky = 1.0 if steel_temp_c is None else steel_yield_factor(steel_temp_c)
+    allow_pa = (
+        _ALLOWABLE_BINDING_STRESS_PA
+        if steel_temp_c is None
+        else allowable_binding_stress_pa(steel_temp_c)
+    )
+    allow_mpa = allow_pa / 1e6
+    if steel_temp_c is not None and ky < 1.0:
+        notes.append(
+            f"EN 1993-1-2 elevated steel temperature {steel_temp_c:g} °C "
+            f"(ky = {ky:.2f}, allowable = {allow_mpa:.1f} MPa)."
+        )
 
     # Dimensions in metres with safe non-zero fallbacks.
     length_m = max(0.3, (ch_prev.length_m or 0.9) if ch_prev else 0.9)
@@ -401,7 +431,7 @@ def _size_steel(
         radius_m = 0.5 * dia_m
         hoop_tension_n = thrust * radius_m
         band_count = max(2, math.ceil(height_m / 0.45))
-        band_label, bw_mm, bt_mm = _select_band_bar(hoop_tension_n)
+        band_label, bw_mm, bt_mm = _select_band_bar(hoop_tension_n, allow_pa=allow_pa)
         bands = SteelBandSizing(
             count=band_count,
             width_mm=bw_mm,
@@ -410,8 +440,7 @@ def _size_steel(
             section=band_label,
         )
         notes.append(
-            f"Circular hoop band sized at 12,000 psi ({_ALLOWABLE_BINDING_STRESS_MPA:.1f} MPa) "
-            "HarbisonWalker binding limit."
+            f"Circular hoop band sized at {allow_mpa:.1f} MPa allowable furnace-binding limit."
         )
         return SteelSizing(
             restraint_kind="circular_bands",
@@ -424,7 +453,8 @@ def _size_steel(
             tie_rod_tension_n=0.0,
             tie_rod_count=0,
             bands=bands,
-            allowable_stress_mpa=_ALLOWABLE_BINDING_STRESS_MPA,
+            allowable_stress_mpa=allow_mpa,
+            yield_factor=ky,
             notes=tuple(notes),
         )
 
@@ -443,11 +473,11 @@ def _size_steel(
     m_beam = thrust * (bay_len_m**2) / 8.0
     m_post = tie_tension_n * height_m / 4.0
     m_design_nm = max(m_beam, m_post)
-    req_s_in3 = (m_design_nm / _ALLOWABLE_BINDING_STRESS_PA) / _IN3_TO_M3
+    req_s_in3 = (m_design_nm / max(allow_pa, 1.0)) / _IN3_TO_M3
 
     min_sec_idx = 0 if bearing_run_m < 0.6 and thrust < 500.0 else 1
     section = _select_structural_section(req_s_in3, min_idx=min_sec_idx)
-    rod_label, rod_d_mm = _select_tie_rod(tie_tension_n)
+    rod_label, rod_d_mm = _select_tie_rod(tie_tension_n, allow_pa=allow_pa)
 
     if any(rf.profile == "catenary" for rf in spec.roofs) and thrust <= 1e-6:
         notes.append(
@@ -456,8 +486,8 @@ def _size_steel(
         )
     else:
         notes.append(
-            f"Buckstays and UNC tie-rods sized at 12,000 psi "
-            f"({_ALLOWABLE_BINDING_STRESS_MPA:.1f} MPa) HarbisonWalker furnace-binding limit."
+            f"Buckstays and UNC tie-rods sized at {allow_mpa:.1f} MPa "
+            "allowable furnace-binding limit."
         )
 
     return SteelSizing(
@@ -471,7 +501,8 @@ def _size_steel(
         tie_rod_tension_n=tie_tension_n,
         tie_rod_count=tie_rod_count,
         bands=None,
-        allowable_stress_mpa=_ALLOWABLE_BINDING_STRESS_MPA,
+        allowable_stress_mpa=allow_mpa,
+        yield_factor=ky,
         notes=tuple(notes),
     )
 
@@ -824,6 +855,23 @@ def _size_gas(
     model, b_type, count, each_btu, total_btu, p_psi, p_wc = _size_gas_from_burner_spec(
         spec, b0, fuel_kind, report, preview, data, notes
     )
+    nfpa_pipe: str | None = None
+    orifice_drill: str | None = None
+    if total_btu > 0.0 and each_btu > 0.0:
+        pmode: str = "10_psig" if (p_psi is not None and p_psi >= 2.0) else "11_wc"
+        nfpa_pipe = select_nfpa54_pipe(
+            total_btu,
+            20.0,
+            fuel_kind,
+            "10_psig" if pmode == "10_psig" else "11_wc",
+        )
+        eff_wc = p_wc if (p_wc is not None and p_wc > 0.0) else 11.0
+        orifice_drill = size_orifice_drill(each_btu, eff_wc, fuel_kind).drill_name
+    if b_type in ("power", "forced"):
+        notes.append(
+            "Forced/power burner requires Tier-2 airflow proving switch (AFS-222-112) "
+            "+ normally-closed gas solenoid valve (ASCO 8214G030)."
+        )
 
     if fuel_kind == "natural_gas":
         notes.append("Natural gas line supply; propane cylinder and ASME tank sizing omitted.")
@@ -841,6 +889,8 @@ def _size_gas(
             cylinders_100lb=None,
             recommended_tank_gallons=None,
             tank_capacity_btu_hr=None,
+            nfpa54_pipe_size=nfpa_pipe,
+            recommended_orifice=orifice_drill,
             notes=tuple(notes),
         )
 
@@ -878,6 +928,8 @@ def _size_gas(
         cylinders_100lb=cyl_count,
         recommended_tank_gallons=chosen_gal,
         tank_capacity_btu_hr=chosen_cap,
+        nfpa54_pipe_size=nfpa_pipe,
+        recommended_orifice=orifice_drill,
         notes=tuple(notes),
     )
 
@@ -888,6 +940,7 @@ def hardware_from_spec(
     ambient_temp_f: float = 40.0,
     voltage_v: float = 240.0,
     phases: int = 1,
+    steel_temp_c: float | None = None,
     report: V2Report | None = None,
     preview: GeometryPreview | None = None,
 ) -> V2HardwareSizing:
@@ -896,7 +949,7 @@ def hardware_from_spec(
     geom = preview if preview is not None else geometry_preview_from_spec(spec)
     kind = _firing_kind(spec)
 
-    steel = _size_steel(spec, rep, geom)
+    steel = _size_steel(spec, rep, geom, steel_temp_c=steel_temp_c)
     electric = _size_electric(spec, rep, geom, voltage_v=voltage_v, phases=phases)
     gas = _size_gas(spec, rep, geom, ambient_temp_f=ambient_temp_f)
 

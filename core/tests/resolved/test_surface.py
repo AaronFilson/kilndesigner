@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -226,6 +227,42 @@ def test_prewarm_script_on_subset_directory(tmp_path: Path) -> None:
     assert any("skutt-km-1227-3-" in f.name and f.name.endswith("-detail.json") for f in files)
     assert any("kahler-salt-" in f.name and f.name.endswith("-mesh-4.json") for f in files)
 
+    env_one = {**os.environ, "PREWARM_MODELS": "skutt-km-1227-3"}
+    one_cache = tmp_path / "one_cache"
+    one = subprocess.run(
+        [sys.executable, str(path), str(resolved_sub), str(one_cache)],
+        env=env_one,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[prewarm] 1 models cached" in one.stdout
+    assert len(list(one_cache.glob("skutt-km-1227-3-*.json"))) == 3
+    assert len(list(one_cache.glob("skutt-km-1227-3-*.svg"))) == 1
+    assert list(one_cache.glob("kahler-salt-*.json")) == []
+
+    env_none = {**os.environ, "PREWARM_MODELS": "none"}
+    none_cache = tmp_path / "none_cache"
+    skip_proc = subprocess.run(
+        [sys.executable, str(path), str(resolved_sub), str(none_cache)],
+        env=env_none,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[prewarm] skipped" in skip_proc.stdout
+    assert list(none_cache.glob("*")) == []
+
+    bad = subprocess.run(
+        [sys.executable, str(path), str(resolved_sub), str(tmp_path / "bad_cache")],
+        env={**os.environ, "PREWARM_MODELS": "no-such-model"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert bad.returncode == 1
+    assert "Unknown PREWARM_MODELS" in bad.stderr
+
 
 def test_design3_surface_metadata() -> None:
     by_id = {it["id"]: it for it in list_resolved_models()}
@@ -242,19 +279,20 @@ def test_design3_surface_metadata() -> None:
     ):
         assert by_id[stem]["figure_count"] >= 1
 
-    for kiln_id, expected_kind in (
-        ("bidai", "climbing"),
-        ("kawaii", "climbing"),
-        ("fujiwara-bizen", "bizen"),
-    ):
-        detail = resolved_detail(kiln_id)
-        assert detail["kind"] == expected_kind
-        assert len(detail["figures"]) >= 5
-        assert len(detail["questions"]) >= 2
-        assert len(detail["unmodeled"]) >= 1
-        assert all("status" in v for v in detail["values"])
-        assert any("band" in v or "courses" in v or "question" in v for v in detail["values"])
-        json.dumps(detail, allow_nan=False)
+
+@pytest.mark.parametrize(
+    ("kiln_id", "expected_kind"),
+    [("bidai", "climbing"), ("kawaii", "climbing"), ("fujiwara-bizen", "bizen")],
+)
+def test_design3_surface_detail_metadata(kiln_id: str, expected_kind: str) -> None:
+    detail = resolved_detail(kiln_id)
+    assert detail["kind"] == expected_kind
+    assert len(detail["figures"]) >= 5
+    assert len(detail["questions"]) >= 2
+    assert len(detail["unmodeled"]) >= 1
+    assert all("status" in v for v in detail["values"])
+    assert any("band" in v or "courses" in v or "question" in v for v in detail["values"])
+    json.dumps(detail, allow_nan=False)
 
 
 def test_resolved_mesh_articulations_and_cache_default(tmp_path: Path) -> None:

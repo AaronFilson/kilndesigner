@@ -25,7 +25,14 @@ from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.design2.follows import link, merged
 from kilndesigner.library import UnknownEntryError, alloys, material, materials
-from kilndesigner.resolved.surface import list_resolved_models, resolved_detail
+from kilndesigner.resolved.surface import (
+    list_resolved_models,
+    resolved_bom,
+    resolved_detail,
+    resolved_dxf,
+    verify_resolved_model,
+)
+from kilndesigner.resolved.synthesize import synthesize_resolved
 from kilndesigner.v2 import (
     V2_ENGINE_VERSION,
     KilnSpec,
@@ -714,7 +721,7 @@ def synthesize_design2(
 
 @mcp.tool(annotations=READ_ONLY)
 def list_resolved_kilns() -> dict[str, Any]:
-    """List the 6 ``schema: 3`` OpenCascade brick-by-brick CAD kilns."""
+    """List the ``schema: 3`` OpenCascade brick-by-brick CAD kilns."""
     return {"kilns": list_resolved_models()}
 
 
@@ -723,6 +730,85 @@ def get_resolved_kiln(model_id: str) -> dict[str, Any]:
     """Return values ledger, solid part counts, and checks for a ``schema: 3`` CAD kiln."""
     try:
         return resolved_detail(model_id)
+    except FileNotFoundError as exc:
+        raise ToolError(str(exc)) from exc
+
+
+@mcp.tool(annotations=READ_ONLY)
+def synthesize_resolved_kiln(
+    ware_volume_l: float,
+    target_cone: str = "10",
+    fuel_kind: Literal[
+        "electric", "propane", "natural_gas", "wood", "oil", "hybrid_electric_gas"
+    ] = "propane",
+    draft_kind: Literal["none", "updraft", "downdraft", "crossdraft", "catenary"] = "downdraft",
+    atmosphere: Literal["oxidation", "reduction", "salt_soda"] = "reduction",
+    roof_preference: Literal["auto", "vault", "catenary", "dome", "flat"] = "auto",
+    max_outer_width_m: float | None = None,
+    target_firing_hours: float | None = None,
+    name: str = "Synthesized Resolved Kiln",
+    tolerance_mm: float = 8.0,
+) -> dict[str, Any]:
+    """Synthesize a ``schema: 3`` brick-by-brick OpenCascade CAD kiln from a brief."""
+    if not math.isfinite(ware_volume_l) or ware_volume_l <= 0:
+        raise ToolError("ware_volume_l must be positive and finite.")
+    try:
+        brief = KilnDesignBrief(
+            ware_volume_l=ware_volume_l,
+            target_cone=target_cone,
+            fuel_kind=fuel_kind,
+            draft_kind=draft_kind,
+            atmosphere=atmosphere,
+            roof_preference=roof_preference,
+            max_outer_width_m=max_outer_width_m,
+            target_firing_hours=target_firing_hours,
+            name=name,
+        )
+        res = synthesize_resolved(brief, tolerance_mm=tolerance_mm)
+    except ValueError as exc:
+        raise ToolError(str(exc)) from exc
+    return {
+        "name": res.detail["name"],
+        "kind": res.kind,
+        "yaml_text": res.yaml_text,
+        "part_count": res.detail["part_count"],
+        "total_volume_m3": res.detail["total_volume_m3"],
+        "counts_by_kind": res.detail["counts_by_kind"],
+        "volumes_by_kind_m3": res.detail["volumes_by_kind_m3"],
+        "values": res.detail["values"],
+        "report": res.detail["report"],
+        "report_markdown": res.detail["report_markdown"],
+        "precedents": [p.to_dict() for p in res.precedents],
+        "design_rationale": [dict(r) for r in res.design_rationale],
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def verify_resolved_kiln(model_id_or_yaml: str, is_yaml: bool = False) -> dict[str, Any]:
+    """Audit a ``schema: 3`` CAD kiln for overlaps, connectivity, doors, frame, plumbing, & BOM."""
+    try:
+        return verify_resolved_model(model_id_or_yaml, is_yaml=is_yaml)
+    except (FileNotFoundError, ValueError, KeyError, yaml.YAMLError) as exc:
+        raise ToolError(str(exc)) from exc
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_resolved_kiln_bom(model_id: str) -> dict[str, Any]:
+    """Return the exact OpenCascade solid BOM (masonry, steel, plumbing) for a schema: 3 kiln."""
+    try:
+        return resolved_bom(model_id)
+    except FileNotFoundError as exc:
+        raise ToolError(str(exc)) from exc
+
+
+@mcp.tool(annotations=READ_ONLY)
+def export_resolved_kiln_dxf(
+    model_id: str,
+    units: Literal["imperial", "metric"] = "imperial",
+) -> dict[str, Any]:
+    """Export an AutoCAD R12 DXF sheet projected from a ``schema: 3`` OpenCascade B-Rep."""
+    try:
+        return {"id": model_id, "units": units, "dxf": resolved_dxf(model_id, units=units)}
     except FileNotFoundError as exc:
         raise ToolError(str(exc)) from exc
 

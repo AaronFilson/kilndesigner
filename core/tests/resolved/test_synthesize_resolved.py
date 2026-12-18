@@ -134,6 +134,65 @@ from kilndesigner.v2.synthesize import KilnDesignBrief
             ),
             "crossdraft",
         ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=140.0,
+                target_cone="8",
+                fuel_kind="electric",
+                draft_kind="none",
+                roof_preference="flat",
+                atmosphere="oxidation",
+                name="Studio Round Electric 140L",
+            ),
+            "round-electric",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=500.0,
+                target_cone="10",
+                fuel_kind="natural_gas",
+                draft_kind="updraft",
+                atmosphere="oxidation",
+                name="Updraft Studio 500L",
+            ),
+            "updraft-box",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=450.0,
+                target_cone="10",
+                fuel_kind="propane",
+                draft_kind="downdraft",
+                roof_preference="vault",
+                atmosphere="reduction",
+                max_outer_width_m=1.45,
+                name="Box Gas Vault 450L",
+            ),
+            "box-gas",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=500.0,
+                target_cone="10",
+                fuel_kind="propane",
+                draft_kind="downdraft",
+                atmosphere="reduction",
+                max_outer_width_m=1.35,
+                name="Downdraft Fiber Gas 500L",
+            ),
+            "downdraft-fuel",
+        ),
+        (
+            KilnDesignBrief(
+                ware_volume_l=420.0,
+                target_cone="10",
+                fuel_kind="oil",
+                draft_kind="downdraft",
+                atmosphere="reduction",
+                name="Oil Drip Downdraft 420L",
+            ),
+            "downdraft-fuel",
+        ),
     ],
 )
 def test_synthesize_resolved_builds_valid_brick_cad(
@@ -142,7 +201,7 @@ def test_synthesize_resolved_builds_valid_brick_cad(
     res = synthesize_resolved(brief, tolerance_mm=8.0)
     assert res.kind == expected_kind
     assert f"kind: {expected_kind}" in res.yaml_text
-    assert res.detail["part_count"] > 40
+    assert res.detail["part_count"] > 20
     assert res.detail["total_volume_m3"] > 0.0
     assert res.mesh["parts"]
     assert "<svg" in res.sheet_svg
@@ -150,6 +209,35 @@ def test_synthesize_resolved_builds_valid_brick_cad(
     assert res.design_rationale
     payload = res.to_dict()
     json.dumps(payload, allow_nan=False)
+
+
+def test_synthesize_resolved_kind_override_and_width_caps() -> None:
+    tight_round = KilnDesignBrief(
+        ware_volume_l=400.0,
+        target_cone="10",
+        fuel_kind="electric",
+        draft_kind="none",
+        roof_preference="flat",
+        atmosphere="oxidation",
+        max_outer_width_m=0.30,
+        name="Clamped Round",
+    )
+    res_round = synthesize_resolved(tight_round, tolerance_mm=10.0)
+    assert res_round.kind == "round-electric"
+    assert res_round.detail["part_count"] > 20
+
+    updraft_wide = KilnDesignBrief(
+        ware_volume_l=950.0,
+        target_cone="10",
+        fuel_kind="propane",
+        draft_kind="updraft",
+        atmosphere="reduction",
+        max_outer_width_m=1.6,
+        name="Wide Updraft Override",
+    )
+    res_up = synthesize_resolved(updraft_wide, tolerance_mm=10.0, kind="updraft-box")
+    assert res_up.kind == "updraft-box"
+    assert res_up.detail["part_count"] > 20
 
 
 def test_resolved_preview_from_yaml_round_trip() -> None:

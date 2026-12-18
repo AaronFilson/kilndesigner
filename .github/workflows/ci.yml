@@ -22,10 +22,12 @@ jobs:
         run: uv run ruff check .
       - name: Format
         run: uv run ruff format --check .
-      - name: Types
+      - name: Types (the engine, the CLI, the API and the worker)
         run: uv run pyright
       - name: The engine never imports a surface (ADR 0002)
         run: uv run lint-imports
+      - name: CI test shards partition every non-compose test
+        run: uv run python scripts/check_ci_shards.py
 
   test-surfaces:
     runs-on: ubuntu-24.04
@@ -54,10 +56,10 @@ jobs:
           enable-cache: true
       - name: Install
         run: uv sync --locked --python 3.14
-      - name: Tests (API, worker, CLI, MCP)
+      - name: Tests (API, worker)
         run: |
           mkdir -p coverage-data
-          uv run pytest api/tests worker/tests cli/tests mcp-server/tests --cov --cov-report= --cov-fail-under=0
+          uv run pytest api/tests worker/tests --cov --cov-report= --cov-fail-under=0
       - uses: actions/upload-artifact@v4
         with:
           name: coverage-surfaces
@@ -89,18 +91,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - shard: core-leaf
-            args: "core/tests --ignore=core/tests/v2 --ignore=core/tests/resolved --ignore=core/tests/test_design2.py --ignore=core/tests/test_design2_coverage.py -n auto --dist loadfile"
+          - shard: core-leaf-cli
+            args: "core/tests cli/tests mcp-server/tests --ignore=core/tests/v2 --ignore=core/tests/resolved --ignore=core/tests/test_design2.py --ignore=core/tests/test_design2_coverage.py -n auto --dist worksteal"
           - shard: resolved-climbing
-            args: "core/tests/resolved/test_climbing.py core/tests/resolved/test_bizen.py -n auto --dist worksteal"
-          - shard: resolved-other
-            args: "core/tests/resolved --ignore=core/tests/resolved/test_climbing.py --ignore=core/tests/resolved/test_bizen.py -n auto --dist loadfile"
+            args: "core/tests/resolved/test_climbing.py"
+          - shard: resolved-chamber
+            args: "core/tests/resolved/test_chamber_kiln.py -n auto --dist worksteal"
+          - shard: resolved-updraft
+            args: "core/tests/resolved/test_updraft_box.py core/tests/resolved/test_updraft_car.py -n auto --dist loadfile"
+          - shard: resolved-box-cross-cat
+            args: "core/tests/resolved/test_box_gas.py core/tests/resolved/test_box_electric.py core/tests/resolved/test_crossdraft.py core/tests/resolved/test_catenary.py -n auto --dist loadfile"
+          - shard: resolved-wood-fast
+            args: "core/tests/resolved/test_fast_fire.py core/tests/resolved/test_fast_fire_heat.py core/tests/resolved/test_fast_fire_report.py core/tests/resolved/test_groundhog.py core/tests/resolved/test_phoenix.py core/tests/resolved/test_chimney.py -n auto --dist loadfile"
+          - shard: resolved-tube-vault
+            args: "core/tests/resolved/test_tube_kiln.py core/tests/resolved/test_vault_updraft.py core/tests/resolved/test_multi_directional.py -n auto --dist worksteal"
+          - shard: resolved-round-down
+            args: "core/tests/resolved/test_bizen.py core/tests/resolved/test_round_electric.py core/tests/resolved/test_round_fuel.py core/tests/resolved/test_round_open.py core/tests/resolved/test_round_downdraft.py core/tests/resolved/test_downdraft_fuel.py -n auto --dist loadfile"
+          - shard: resolved-subsystems
+            args: "core/tests/resolved/test_doors.py core/tests/resolved/test_ironwork.py core/tests/resolved/test_plumbing.py core/tests/resolved/test_synthesize_resolved.py -n auto --dist worksteal"
+          - shard: resolved-misc
+            args: "core/tests/resolved --ignore=core/tests/resolved/test_climbing.py --ignore=core/tests/resolved/test_chamber_kiln.py --ignore=core/tests/resolved/test_updraft_box.py --ignore=core/tests/resolved/test_updraft_car.py --ignore=core/tests/resolved/test_box_gas.py --ignore=core/tests/resolved/test_box_electric.py --ignore=core/tests/resolved/test_crossdraft.py --ignore=core/tests/resolved/test_catenary.py --ignore=core/tests/resolved/test_fast_fire.py --ignore=core/tests/resolved/test_fast_fire_heat.py --ignore=core/tests/resolved/test_fast_fire_report.py --ignore=core/tests/resolved/test_groundhog.py --ignore=core/tests/resolved/test_phoenix.py --ignore=core/tests/resolved/test_chimney.py --ignore=core/tests/resolved/test_tube_kiln.py --ignore=core/tests/resolved/test_vault_updraft.py --ignore=core/tests/resolved/test_multi_directional.py --ignore=core/tests/resolved/test_bizen.py --ignore=core/tests/resolved/test_round_electric.py --ignore=core/tests/resolved/test_round_fuel.py --ignore=core/tests/resolved/test_round_open.py --ignore=core/tests/resolved/test_round_downdraft.py --ignore=core/tests/resolved/test_downdraft_fuel.py --ignore=core/tests/resolved/test_doors.py --ignore=core/tests/resolved/test_ironwork.py --ignore=core/tests/resolved/test_plumbing.py --ignore=core/tests/resolved/test_synthesize_resolved.py -n auto --dist loadfile"
           - shard: v2-statics
-            args: "core/tests/v2 --ignore-glob='**/test_heat_*.py' --ignore=core/tests/v2/test_v2_r2_physics.py --ignore=core/tests/v2/test_v2_resolve_and_benchmarks.py --ignore=core/tests/v2/test_v2_synthesize.py -n auto --dist loadfile"
+            args: "core/tests/v2/test_statics_arch.py core/tests/v2/test_statics_dome.py core/tests/v2/test_statics_from_spec.py core/tests/v2/test_statics_negative.py core/tests/v2/test_statics_nonassoc.py -n auto --dist loadfile"
+          - shard: v2-reference-bar
+            args: "core/tests/v2/test_v2_reference_bar.py core/tests/v2/test_reference_kilns.py core/tests/v2/test_reference_basis_audit.py core/tests/v2/test_v2_hot_bridge.py -n auto --dist worksteal"
           - shard: v2-heat
-            args: "core/tests/v2 --ignore-glob='**/test_statics_*.py' --ignore=core/tests/v2/test_reference_kilns.py --ignore=core/tests/v2/test_reference_basis_audit.py --ignore=core/tests/v2/test_spec.py --ignore=core/tests/v2/test_v2_report.py --ignore=core/tests/v2/test_v2_setting_and_errors.py --ignore=core/tests/v2/test_v2_hot_bridge.py --ignore=core/tests/v2/test_v2_stacked_and_cache.py --ignore=core/tests/v2/test_v2_reference_bar.py --ignore=core/tests/v2/test_v2_geometry.py --ignore=core/tests/v2/test_v2_bom_plans_checks.py --ignore=core/tests/v2/test_v2_hardware_dxf_builder.py --ignore=core/tests/v2/test_v2_bricks_schedule.py --ignore=core/tests/v2/test_v2_phase_g_physics.py --ignore=core/tests/v2/test_v2_r2_physics.py --ignore=core/tests/v2/test_v2_resolve_and_benchmarks.py --ignore=core/tests/v2/test_v2_synthesize.py -n auto --dist loadfile"
-          - shard: v2-reference
-            args: "core/tests/v2/test_v2_r2_physics.py core/tests/v2/test_v2_resolve_and_benchmarks.py core/tests/v2/test_v2_synthesize.py -n auto --dist worksteal"
+            args: "core/tests/v2/test_heat_air.py core/tests/v2/test_heat_bands.py core/tests/v2/test_heat_burner_inputs.py core/tests/v2/test_heat_burners.py core/tests/v2/test_heat_convection.py core/tests/v2/test_heat_draft.py core/tests/v2/test_heat_earth_and_lid.py core/tests/v2/test_heat_firing.py core/tests/v2/test_heat_from_spec.py core/tests/v2/test_heat_gas.py core/tests/v2/test_heat_gasrad.py core/tests/v2/test_heat_ground.py core/tests/v2/test_heat_rays.py core/tests/v2/test_heat_series.py core/tests/v2/test_heat_target.py core/tests/v2/test_heat_two_way_and_reduction.py core/tests/v2/test_heat_walls.py -n auto --dist loadfile"
+          - shard: v2-reference-other
+            args: "core/tests/v2 --ignore-glob='**/test_heat_*.py' --ignore-glob='**/test_statics_*.py' --ignore=core/tests/v2/test_v2_reference_bar.py --ignore=core/tests/v2/test_reference_kilns.py --ignore=core/tests/v2/test_reference_basis_audit.py --ignore=core/tests/v2/test_v2_hot_bridge.py -n auto --dist worksteal"
     env:
       COVERAGE_FILE: coverage-data/cov.${{ matrix.shard }}
       OPENBLAS_NUM_THREADS: "1"
@@ -171,7 +189,10 @@ jobs:
           node-version: 24
           cache: npm
       - name: Start the self-hosted app
-        run: docker compose up --detach --wait
+        run: |
+          docker compose build --build-arg PREWARM_MODELS=olsen-fast-fire api
+          docker compose build web
+          docker compose up --detach --wait --no-build
       - name: Install
         run: uv sync --locked --python 3.14
       - name: Save, build and fetch a design through the web app
@@ -182,9 +203,35 @@ jobs:
         run: npm ci
       - name: Browser tests
         run: npm run e2e
+      - name: Browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+
+  cloud-run-smoke:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: kilndesigner
+          POSTGRES_PASSWORD: kilndesigner
+          POSTGRES_DB: kilndesigner
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U kilndesigner" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v5
       - name: Build and smoke-test Cloud Run single-container image
         run: |
-          docker build -f docker/cloud-run.Dockerfile -t kilndesigner-cloud .
+          docker build \
+            -f docker/cloud-run.Dockerfile \
+            --build-arg PREWARM_MODELS=olsen-fast-fire,skutt-km-1227-3,kahler-salt \
+            -t kilndesigner-cloud .
           docker run -d --name kilndesigner-cloud-smoke \
             --network host \
             -e PORT=8081 \
@@ -197,17 +244,8 @@ jobs:
             fi
             sleep 1
           done
-          if ! python3 scripts/cloud_run_smoke.py http://127.0.0.1:8081; then
+          if ! SMOKE_RESOLVED_MODELS=olsen-fast-fire,skutt-km-1227-3,kahler-salt python3 scripts/cloud_run_smoke.py http://127.0.0.1:8081; then
             docker logs kilndesigner-cloud-smoke
             exit 1
           fi
           docker rm -f kilndesigner-cloud-smoke
-      - name: Browser test report
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: web/playwright-report
-      - name: Logs
-        if: failure()
-        run: docker compose logs

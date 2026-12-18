@@ -1794,6 +1794,96 @@
         }
       }
     },
+    "/api/v2/resolved/{model_id}/bom": {
+      "get": {
+        "summary": "Get V2 Resolved Bom",
+        "description": "Return the exact OpenCascade solid BOM (grouped by category and material).",
+        "operationId": "get_v2_resolved_bom_api_v2_resolved__model_id__bom_get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2ResolvedBomResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/resolved/{model_id}/plan.dxf": {
+      "get": {
+        "summary": "Get V2 Resolved Plan Dxf",
+        "description": "Export an AutoCAD R12 DXF sheet projected from the ``schema: 3`` OpenCascade B-Rep.",
+        "operationId": "get_v2_resolved_plan_dxf_api_v2_resolved__model_id__plan_dxf_get",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Id"
+            }
+          },
+          {
+            "name": "units",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "imperial",
+                "metric"
+              ],
+              "type": "string",
+              "default": "imperial",
+              "title": "Units"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/dxf": {}
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/session": {
       "get": {
         "summary": "Auth Session",
@@ -7507,6 +7597,133 @@
         "title": "V2ResolvedArticulation",
         "description": "Door/car articulation transform applied when inspecting an opened kiln in 3D."
       },
+      "V2ResolvedBomResponse": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/V2ResolvedBomRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/V2ResolvedBomTotals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "kind",
+          "rows",
+          "totals"
+        ],
+        "title": "V2ResolvedBomResponse",
+        "description": "Exact CAD part BOM for a ``schema: 3`` kiln."
+      },
+      "V2ResolvedBomRow": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "material": {
+            "type": "string",
+            "title": "Material"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "volume_m3": {
+            "type": "number",
+            "title": "Volume M3"
+          },
+          "mass_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "material",
+          "part_count",
+          "volume_m3"
+        ],
+        "title": "V2ResolvedBomRow",
+        "description": "Material-grouped OpenCascade CAD solid BOM row."
+      },
+      "V2ResolvedBomTotals": {
+        "properties": {
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "masonry_parts": {
+            "type": "integer",
+            "title": "Masonry Parts"
+          },
+          "steel_parts": {
+            "type": "integer",
+            "title": "Steel Parts"
+          },
+          "plumbing_parts": {
+            "type": "integer",
+            "title": "Plumbing Parts"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3"
+          },
+          "estimated_mass_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Mass Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_count",
+          "masonry_parts",
+          "steel_parts",
+          "plumbing_parts",
+          "total_volume_m3"
+        ],
+        "title": "V2ResolvedBomTotals",
+        "description": "Aggregate part counts, volume, and mass across a resolved CAD kiln."
+      },
       "V2ResolvedBounds3D": {
         "properties": {
           "min": {
@@ -8385,9 +8602,13 @@
             "type": "string",
             "enum": [
               "box-electric",
+              "round-electric",
               "catenary",
               "groundhog",
-              "crossdraft"
+              "crossdraft",
+              "updraft-box",
+              "box-gas",
+              "downdraft-fuel"
             ],
             "title": "Kind"
           },

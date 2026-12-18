@@ -70,6 +70,10 @@ def test_lists_the_tools_all_read_only() -> None:
         "synthesize_design2",
         "list_resolved_kilns",
         "get_resolved_kiln",
+        "synthesize_resolved_kiln",
+        "verify_resolved_kiln",
+        "get_resolved_kiln_bom",
+        "export_resolved_kiln_dxf",
     }
     assert all(t.annotations and t.annotations.read_only_hint for t in tools)
     assert mcp.instructions is not None
@@ -912,3 +916,33 @@ firing:
     assert resolved_detail_data["id"] == "skutt-km-1227-3"
     assert resolved_detail_data["part_count"] > 0
     assert call("get_resolved_kiln", {"model_id": "missing-model"})[0]
+
+    synth_res = ok(
+        "synthesize_resolved_kiln",
+        {
+            "ware_volume_l": 180.0,
+            "target_cone": "6",
+            "fuel_kind": "electric",
+            "draft_kind": "none",
+            "atmosphere": "oxidation",
+            "tolerance_mm": 10.0,
+        },
+    )
+    assert synth_res["kind"] == "box-electric"
+    assert "schema: 3" in synth_res["yaml_text"]
+    assert synth_res["part_count"] > 40
+    assert "mesh" not in synth_res
+    assert call("synthesize_resolved_kiln", {"ware_volume_l": -5.0})[0]
+
+    ver_res = ok("verify_resolved_kiln", {"model_id_or_yaml": "skutt-km-1227-3"})
+    assert ver_res["overlaps_count"] == 0
+    assert call("verify_resolved_kiln", {"model_id_or_yaml": "missing-model"})[0]
+
+    bom_res = ok("get_resolved_kiln_bom", {"model_id": "skutt-km-1227-3"})
+    assert bom_res["totals"]["part_count"] > 50
+    assert call("get_resolved_kiln_bom", {"model_id": "missing-model"})[0]
+
+    dxf_res = ok("export_resolved_kiln_dxf", {"model_id": "skutt-km-1227-3", "units": "metric"})
+    assert "AC1009" in dxf_res["dxf"]
+    assert "PLAN CUT (mm)" in dxf_res["dxf"]
+    assert call("export_resolved_kiln_dxf", {"model_id": "missing-model"})[0]
