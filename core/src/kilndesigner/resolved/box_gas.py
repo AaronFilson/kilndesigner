@@ -50,6 +50,14 @@ import build123d as bd
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, common, less, plus, profile
+from kilndesigner.resolved.steel import (
+    Member,
+    Steel,
+    TieRod,
+    angle,
+    default_valve_spring,
+    tie_rod_spec,
+)
 
 
 class BoxChamber(Strict):
@@ -155,6 +163,17 @@ class BoxPrinted(Strict):
     door_to_back: Value | None = None
 
 
+class BoxGasFrame(Strict):
+    """Buckstay angle-iron frame and overhead spring-loaded tie rods for a box gas kiln."""
+
+    corner: Value
+    top_tie: Value
+    bottom_tie: Value
+    skewback_brace: Value
+    tie_rod: Value | None = None
+    spring: Value | None = None
+
+
 class BoxGasKiln(Resolved):
     kind: Literal["box-gas"]
     chamber: BoxChamber
@@ -170,6 +189,7 @@ class BoxGasKiln(Resolved):
     load: Load
     site: Site
     rating: Rating
+    frame: BoxGasFrame | None = None
     printed: BoxPrinted = BoxPrinted()
 
 
@@ -756,4 +776,107 @@ def build(kiln: BoxGasKiln) -> BoxSolid:
     parts += _door(g, kiln.door.material.text())
     parts += _chimney(g, stack)
     parts.append(KilnPart("damper", "damper", stack, _damper(g)))
+    for m in frame_steel(kiln, g):
+        parts.append(KilnPart(m.name, "steel", "A36 steel", m.solid))
     return Solid(g, tuple(parts))
+
+
+def frame_steel(kiln: BoxGasKiln, g: BoxGeometry) -> tuple[Steel, ...]:
+    """Angle-iron corner posts, side ties, skewback braces, and spring-loaded overhead tie rods."""
+    fr = kiln.frame
+    if fr is None:
+        return ()
+    post = angle(fr.corner.text())
+    top_tie = angle(fr.top_tie.text())
+    bot_tie = angle(fr.bottom_tie.text())
+    skew = angle(fr.skewback_brace.text())
+    t = post.thickness
+    out = g.outside_width / 2
+    y0, y1 = g.face, g.back
+    z0, z1 = g.bottom, g.top
+    tall = z1 - z0
+    members: list[Steel] = [
+        Member("front left post", "corner", post, (-out - t, y0 - t, z0), "z", tall, (1, 1)),
+        Member("front right post", "corner", post, (out + t, y0 - t, z0), "z", tall, (-1, 1)),
+        # Chimney cover sits under z = 0.0 behind y = g.back, so back posts stand from z = 0.0.
+        Member("back left post", "corner", post, (-out - t, y1 + t, 0.0), "z", z1, (1, -1)),
+        Member("back right post", "corner", post, (out + t, y1 + t, 0.0), "z", z1, (-1, -1)),
+    ]
+    run_y = (y1 + t - post.leg) - (y0 - t + post.leg)
+    y_start = y0 - t + post.leg
+    if run_y > 0.05:
+        for side_name, sgn in (("left", -1), ("right", 1)):
+            members.extend(
+                (
+                    Member(
+                        f"{side_name} top tie",
+                        "top tie",
+                        top_tie,
+                        (sgn * (out + top_tie.thickness), y_start, z1),
+                        "y",
+                        run_y,
+                        (-sgn, 1),
+                    ),
+                    Member(
+                        f"{side_name} bottom tie",
+                        "bottom tie",
+                        bot_tie,
+                        (sgn * out, y_start, z0),
+                        "y",
+                        run_y,
+                        (sgn, 1),
+                    ),
+                    Member(
+                        f"{side_name} skewback brace",
+                        "skewback brace",
+                        skew,
+                        (sgn * out, y_start, g.height),
+                        "y",
+                        run_y,
+                        (sgn, 1),
+                    ),
+                )
+            )
+    # Back top ties split on either side of the rear chimney stack
+    chimney_outer_x = g.chimney_width / 2 + g.chimney_wall
+    back_run = (out + t - post.leg) - chimney_outer_x
+    if back_run > 0.02:
+        for side_name, x_start in (
+            ("back left top tie", -out - t + post.leg),
+            ("back right top tie", chimney_outer_x),
+        ):
+            members.append(
+                Member(
+                    side_name,
+                    "top tie",
+                    top_tie,
+                    (x_start, y1, z1),
+                    "x",
+                    back_run,
+                    (1, 1),
+                )
+            )
+    # Overhead spring-loaded tie rods resting on top of the side top-tie vertical legs
+    if fr.tie_rod is not None:
+        rod_spec = tie_rod_spec(fr.tie_rod.text())
+        spring = (
+            default_valve_spring(fr.spring.text())
+            if fr.spring is not None and fr.spring.text() != "none"
+            else None
+        )
+        overhang = spring.free_length + 0.020 if spring is not None else 0.035
+        z_rod = z1 + top_tie.leg + rod_spec.diameter / 2
+        rod_len = 2 * (out + top_tie.thickness + overhang)
+        for idx, y_rod in enumerate((g.depth / 3.0, 2.0 * g.depth / 3.0), start=1):
+            members.append(
+                TieRod(
+                    f"arch tie rod {idx}",
+                    "tie rod",
+                    rod_spec,
+                    (-out - top_tie.thickness - overhang, y_rod, z_rod),
+                    "x",
+                    rod_len,
+                    spring=spring,
+                )
+            )
+    return tuple(members)

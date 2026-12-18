@@ -72,7 +72,17 @@ from kilndesigner.resolved.solid import (
     profile,
     under_arch,
 )
-from kilndesigner.resolved.steel import Member, angle
+from kilndesigner.resolved.steel import (
+    IN,
+    Angle,
+    IBeam,
+    IBeamMember,
+    Member,
+    Steel,
+    TrackRail,
+    angle,
+    i_beam,
+)
 from kilndesigner.resolved.updraft import (
     STEEL,
     TUBE,
@@ -123,6 +133,8 @@ class CarFrame(Strict):
     floor_perimeter: Value
     skewback_brace: Value
     stand: Value
+    car_rails: Value | None = None
+    overhead_hoist: Value | None = None
 
 
 class UpdraftCarKiln(Resolved):
@@ -156,6 +168,8 @@ class CarGeometry(UpdraftGeometry):
     reveal: float
     extension: float
     below: float
+    car_rails: Angle | None = None
+    overhead_hoist: IBeam | None = None
 
     @staticmethod
     def of(kiln: UpdraftCarKiln) -> CarGeometry:
@@ -182,6 +196,10 @@ class CarGeometry(UpdraftGeometry):
             bottom_tie=angle(s.bottom_tie.text()),
             floor_perimeter=angle(s.floor_perimeter.text()),
             skewback_brace=angle(s.skewback_brace.text()),
+            car_rails=angle(s.car_rails.text()) if s.car_rails is not None else None,
+            overhead_hoist=(
+                i_beam(s.overhead_hoist.text()) if s.overhead_hoist is not None else None
+            ),
         )
         g.refuse()
         return g
@@ -461,7 +479,7 @@ def _door(g: CarGeometry, door_mat: str, ext_mat: str) -> tuple[list[KilnPart], 
     return door, extension
 
 
-def frame_members(g: CarGeometry) -> tuple[Member, ...]:
+def frame_members(g: CarGeometry) -> tuple[Steel, ...]:
     """The angle-iron frame, member by member (Olsen Fig. 6-69, and the steel Fig. 6-61 shows).
 
     Four posts stand from the ground to the frame's top, each wrapping a corner of the brick:
@@ -477,7 +495,7 @@ def frame_members(g: CarGeometry) -> tuple[Member, ...]:
     out = g.outside_width / 2
     post, t = g.corner, g.corner.thickness
     tall = g.frame_top - g.ground
-    members = [
+    members: list[Steel] = [
         Member(
             "front left post", "corner", post, (-out - t, g.face - t, g.ground), "z", tall, (1, 1)
         ),
@@ -536,6 +554,37 @@ def frame_members(g: CarGeometry) -> tuple[Member, ...]:
             continue
         heel = (-reach, g.back + section.thickness, low)
         members.append(Member(f"back {label}", role, section, heel, "x", 2 * reach, (-1, 1)))
+    if g.car_rails is not None:
+        rail_sec = g.car_rails
+        rail_x = max(0.25 * g.opening, g.half_opening - 3.0 * IN)
+        y_start = g.face - g.depth
+        y_end = g.back + g.bottom_tie.thickness - g.bottom_tie.leg
+        for side, label in ((-1, "left"), (1, "right")):
+            members.append(
+                TrackRail(
+                    f"{label} car rail",
+                    "car rail",
+                    rail_sec,
+                    (side * rail_x, y_start, g.ground),
+                    "y",
+                    y_end - y_start,
+                )
+            )
+    if g.overhead_hoist is not None:
+        hoist = g.overhead_hoist
+        span = 2.0 * (out + 24.0 * IN)
+        y_center = g.face + hoist.flange / 2.0
+        z_center = g.frame_top + hoist.depth / 2.0
+        members.append(
+            IBeamMember(
+                "overhead hoist beam",
+                "hoist beam",
+                hoist,
+                (-span / 2.0, y_center, z_center),
+                "x",
+                span,
+            )
+        )
     return tuple(members)
 
 

@@ -13,10 +13,17 @@ from matplotlib.figure import Figure
 
 from kilndesigner import library
 from kilndesigner.resolved import box_gas_heat
-from kilndesigner.resolved.box_gas import BoxGasKiln, BoxGeometry, BoxSolid
+from kilndesigner.resolved.box_gas import BoxGasKiln, BoxGeometry, BoxSolid, frame_steel
 from kilndesigner.resolved.box_gas_heat import Flame
 from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.gas_path import GasPath, gas_path
+from kilndesigner.resolved.ironwork import (
+    ArchThrustInput,
+    FrameCheckResult,
+    check_buckstay_frame,
+    cut_list_markdown,
+    steel_cut_list,
+)
 from kilndesigner.resolved.report import (
     FT3,
     IN,
@@ -29,7 +36,12 @@ from kilndesigner.resolved.report import (
     size_check,
     within_check,
 )
-from kilndesigner.units import si
+from kilndesigner.resolved.steel import Steel, angle, default_valve_spring, tie_rod_spec
+from kilndesigner.units import parse_quantity, si
+
+NON_MASONRY_KINDS = frozenset(
+    {"steel", "hardware", "gasket", "burner", "manifold", "plumbing", "blower", "damper"}
+)
 
 BTU_HR = box_gas_heat.BTU_HR
 CFM = box_gas_heat.CFM
@@ -52,11 +64,13 @@ class BoxReport:
     path: GasPath  # at the rated temperature
     firing: Firing  # with the load
     empty: Firing
+    frame: tuple[Steel, ...] = ()
+    frame_check: FrameCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
         rating = self.loss.chamber
-        return {
+        out: dict[str, Any] = {
             "name": self.kiln.name,
             "geometry": {
                 "outside_width_m": g.outside_width,
@@ -109,6 +123,14 @@ class BoxReport:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.frame:
+            out["frame"] = {
+                "cut_list": [r.to_dict() for r in steel_cut_list(self.frame)],
+                "structural_check": (
+                    None if self.frame_check is None else self.frame_check.to_dict()
+                ),
+            }
+        return out
 
     def _path_lines(self) -> list[str]:
         """The gas's path, port to chimney top, as the report's section."""
@@ -199,6 +221,18 @@ class BoxReport:
             "The load is taken at the chamber's temperature throughout, and the chamber as well "
             "stirred: the gases leave at its temperature.",
             "",
+            *(
+                [
+                    "## Steel frame & tie-rod check",
+                    "",
+                    self.frame_check.markdown() if self.frame_check is not None else "",
+                    "",
+                    cut_list_markdown(self.frame),
+                    "",
+                ]
+                if self.frame
+                else []
+            ),
             "## Chosen, not from a source",
             "",
             *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
@@ -212,13 +246,18 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
     printed = kiln.printed
     checks: list[Check] = []
     if printed.outside_width is not None:
+        masonry_w = max(
+            p.solid.bounding_box().max.X for p in solid.parts if p.kind not in NON_MASONRY_KINDS
+        ) - min(
+            p.solid.bounding_box().min.X for p in solid.parts if p.kind not in NON_MASONRY_KINDS
+        )
         checks.append(
             size_check(
                 "Outside width",
                 printed.outside_width.metres() / IN,
-                solid.compound.bounding_box().size.X / 1000 / IN,
+                masonry_w / 1000 / IN,
                 "in",
-                "The chamber's width and two walls, measured on the solid.",
+                "The chamber's width and two walls, measured on the masonry solid.",
             )
         )
     if printed.stacking is not None:
@@ -321,7 +360,72 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
                     "The hot face is at the chamber's temperature.",
                 )
             )
-    return BoxReport(kiln, g, tuple(checks), tuple(rules), loss, flame, path, firing, empty)
+    members = frame_steel(kiln, g)
+    f_check: FrameCheckResult | None = None
+    if kiln.frame is not None:
+        arch_mat = library.material(kiln.arch.material.text())
+        arch_rho = (
+            si(parse_quantity(arch_mat.density, "[density]"), "kg/m**3")
+            if arch_mat.density is not None
+            else 890.0
+        )
+        fill_mat = library.material(kiln.arch.fill_material.text())
+        fill_rho = (
+            si(parse_quantity(fill_mat.density, "[density]"), "kg/m**3")
+            if fill_mat.density is not None
+            else 0.0
+        )
+        rod = tie_rod_spec(kiln.frame.tie_rod.text()) if kiln.frame.tie_rod is not None else None
+        spring = (
+            default_valve_spring(kiln.frame.spring.text())
+            if kiln.frame.spring is not None and kiln.frame.spring.text() != "none"
+            else None
+        )
+        f_check = check_buckstay_frame(
+            ArchThrustInput(
+                span_m=g.width,
+                rise_m=g.rise,
+                thickness_m=g.arch,
+                density_kg_m3=arch_rho,
+                arch_length_m=g.back,
+                spring_height_m=g.height - g.bottom,
+                buckstay_span_m=g.top - g.bottom,
+                buckstay_section=angle(kiln.frame.corner.text()),
+                buckstay_count_per_side=2,
+                tie_rod=rod,
+                tie_rod_count=2 if rod is not None else 0,
+                spring=spring,
+                overburden_thickness_m=g.cover,
+                overburden_density_kg_m3=fill_rho,
+            )
+        )
+        rules.append(
+            Check(
+                "Steel frame & arch tie rods",
+                "stress <= 12,000 psi hot binding limit",
+                f"buckstay {f_check.buckstay_utilization:.0%}"
+                + (
+                    f", rod {f_check.tie_rod_utilization:.0%}"
+                    if f_check.tie_rod_utilization is not None
+                    else ""
+                ),
+                "agrees" if f_check.status == "pass" else "differs",
+                "HarbisonWalker 12,000 psi hot-binding limit (kiln-hardware.md §4.7.4).",
+            )
+        )
+    return BoxReport(
+        kiln,
+        g,
+        tuple(checks),
+        tuple(rules),
+        loss,
+        flame,
+        path,
+        firing,
+        empty,
+        frame=members,
+        frame_check=f_check,
+    )
 
 
 def heat_chart(kiln: BoxGasKiln, result: BoxReport) -> Figure:

@@ -67,9 +67,13 @@ FILLS = {
     "face-arch": ("#e9b98a", "xx"),
     "extension": ("#d9a38c", "//"),
     "steel": ("#111827", ""),
+    "rail": ("#1f2937", ""),
     "hardware": ("#7c3aed", ""),
+    "gasket": ("#d1d5db", ".."),
     "burner": ("#92400e", ""),
     "manifold": ("#4b5563", ""),
+    "plumbing": ("#334155", ""),
+    "blower": ("#2563eb", ""),
 }
 # The lines a brick kiln's sheet draws over its sections
 PORT = "#b91c1c"

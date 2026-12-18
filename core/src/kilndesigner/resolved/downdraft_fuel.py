@@ -13,6 +13,7 @@ from pydantic import Field
 from kilndesigner.resolved import laid
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import MM, KilnPart, Solid, box, cylinder_at, profile
+from kilndesigner.resolved.steel import Member, Steel, TrackRail, angle
 
 
 class BrickModule(Strict):
@@ -881,19 +882,9 @@ def _chamber_shell_and_roof(kiln: DowndraftFuelKiln, g: DowndraftFuelGeometry) -
             )
         )
 
-    # Exterior steel frame if present (Blakebrough mobile envelope)
-    if g.has_frame:
-        ps = g.frame_post_size
-        for cx in (-ho - ps, ho):
-            for cy in (-g.wall - ps, g.length + g.back_wall_thickness):
-                parts.append(
-                    KilnPart(
-                        f"steel corner {cx:.2f}_{cy:.2f}",
-                        "steel",
-                        "hard-firebrick-kx99",
-                        box((cx, cy, g.foundation_z), (cx + ps, cy + ps, g.roof_top_z + ps)),
-                    )
-                )
+    # Exterior steel frame + rolling rails if present (Blakebrough mobile envelope)
+    for m in frame_steel(g):
+        parts.append(KilnPart(m.name, "steel", "A36 steel", m.solid))
 
     # Chimney stack (square brick or tapered circular stack at g.stack_front_y)
     yc0 = g.stack_front_y
@@ -1065,6 +1056,102 @@ def _chamber_shell_and_roof(kiln: DowndraftFuelKiln, g: DowndraftFuelGeometry) -
         z += tier_h + g.shelf_thickness
 
     return parts
+
+
+def frame_steel(g: DowndraftFuelGeometry) -> tuple[Steel, ...]:
+    """Angle-iron frame and rolling track rails for movable fiber-envelope downdraft kilns."""
+    if not g.has_frame:
+        return ()
+    sec_name = "L3x3x1/4" if g.frame_post_size >= 2.5 * laid.IN else "L2x2x1/4"
+    sec = angle(sec_name)
+    t = sec.thickness
+    ho = g.width / 2.0 + g.wall
+    y_front = -g.wall
+    y_back = g.length + g.back_wall_thickness
+    # Start posts cleanly on top of sub-floor slab (z = pit_floor_z) so they do not intersect it.
+    z0 = g.pit_floor_z
+    z_top = g.roof_top_z
+    tall = z_top - z0
+    members: list[Steel] = [
+        Member("front left post", "corner", sec, (-ho - t, y_front - t, z0), "z", tall, (1, 1)),
+        Member("front right post", "corner", sec, (ho + t, y_front - t, z0), "z", tall, (-1, 1)),
+        Member("back left post", "corner", sec, (-ho - t, y_back + t, z0), "z", tall, (1, -1)),
+        Member("back right post", "corner", sec, (ho + t, y_back + t, z0), "z", tall, (-1, -1)),
+    ]
+    x_span = 2.0 * (ho + t - sec.leg)
+    y_span = (y_back + t - sec.leg) - (y_front - t + sec.leg)
+    if x_span > 0.05:
+        members.extend(
+            (
+                Member(
+                    "front top tie",
+                    "top tie",
+                    sec,
+                    (-ho - t + sec.leg, y_front - t, z_top),
+                    "x",
+                    x_span,
+                    (1, 1),
+                ),
+                Member(
+                    "back top tie",
+                    "top tie",
+                    sec,
+                    (-ho - t + sec.leg, y_back + t, z_top),
+                    "x",
+                    x_span,
+                    (-1, 1),
+                ),
+                Member(
+                    "front envelope rail",
+                    "bottom tie",
+                    sec,
+                    (-ho - t + sec.leg, y_front, 0.0),
+                    "x",
+                    x_span,
+                    (-1, 1),
+                ),
+            )
+        )
+    if y_span > 0.05:
+        for side_name, sgn in (("left", -1), ("right", 1)):
+            members.extend(
+                (
+                    Member(
+                        f"{side_name} top tie",
+                        "top tie",
+                        sec,
+                        (sgn * (ho + t), y_front - t + sec.leg, z_top),
+                        "y",
+                        y_span,
+                        (-sgn, 1),
+                    ),
+                    Member(
+                        f"{side_name} envelope rail",
+                        "bottom tie",
+                        sec,
+                        (sgn * ho, y_front - t + sec.leg, 0.0),
+                        "y",
+                        y_span,
+                        (sgn, 1),
+                    ),
+                )
+            )
+    # Inverted angle-iron floor rails extending ahead of the plinth for rolling the fiber hood
+    rail_sec = angle("L2x2x1/4")
+    rail_offset = rail_sec.leg / math.sqrt(2.0) + 0.005
+    rail_len = (y_back + t) - (y_front - 0.60)
+    for side_name, rx in (("left", -ho - t - rail_offset), ("right", ho + t + rail_offset)):
+        members.append(
+            TrackRail(
+                f"{side_name} track rail",
+                "track rail",
+                rail_sec,
+                (rx, y_front - 0.60, g.foundation_z),
+                "y",
+                rail_len,
+            )
+        )
+    return tuple(members)
 
 
 def build(kiln: DowndraftFuelKiln) -> DowndraftFuelSolid:

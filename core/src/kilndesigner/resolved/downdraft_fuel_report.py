@@ -12,9 +12,11 @@ from kilndesigner.resolved.downdraft_fuel import (
     DowndraftFuelGeometry,
     DowndraftFuelKiln,
     DowndraftFuelSolid,
+    frame_steel,
 )
 from kilndesigner.resolved.downdraft_fuel_heat import DowndraftGasPath
 from kilndesigner.resolved.firing import Firing, SteadyLoss
+from kilndesigner.resolved.ironwork import cut_list_markdown, steel_cut_list
 from kilndesigner.resolved.report import (
     FT3,
     IN,
@@ -26,6 +28,7 @@ from kilndesigner.resolved.report import (
     firing_dict,
     size_check,
 )
+from kilndesigner.resolved.steel import Steel
 from kilndesigner.resolved.stoked import SettledPath, StokedFiring
 from kilndesigner.resolved.stoked_report import (
     AIR_RATIOS,
@@ -52,6 +55,7 @@ class DowndraftFuelReport:
     gas_path: DowndraftGasPath | None = None
     solid_path: SettledPath | None = None
     airs: tuple[SettledPath, ...] = ()
+    frame: tuple[Steel, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -78,6 +82,8 @@ class DowndraftFuelReport:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.frame:
+            out["frame"] = {"cut_list": [r.to_dict() for r in steel_cut_list(self.frame)]}
         if isinstance(self.firing, StokedFiring):
             assert isinstance(self.empty, StokedFiring)
             out["firing"] = stoked_dict(self.firing)
@@ -165,6 +171,11 @@ class DowndraftFuelReport:
                 ),
                 f"| total | {self.loss.total:.0f} W | |",
                 "",
+                *(
+                    ["## Steel frame & track cut list", "", cut_list_markdown(self.frame), ""]
+                    if self.frame
+                    else []
+                ),
                 "## Chosen, not from a source",
                 "",
                 *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
@@ -263,6 +274,7 @@ def report(kiln: DowndraftFuelKiln, solid: DowndraftFuelSolid) -> DowndraftFuelR
             firing=fw,
             empty=ew,
             gas_path=gp,
+            frame=frame_steel(g),
         )
 
     sp = downdraft_fuel_heat.solid_path(kiln, rating)
@@ -301,6 +313,7 @@ def report(kiln: DowndraftFuelKiln, solid: DowndraftFuelSolid) -> DowndraftFuelR
         paced=paced_s,
         solid_path=sp,
         airs=airs,
+        frame=frame_steel(g),
     )
 
 

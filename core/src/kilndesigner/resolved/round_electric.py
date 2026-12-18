@@ -19,6 +19,7 @@ from kilndesigner.resolved.model import RoundElectricKiln
 from kilndesigner.resolved.solid import MM, KilnPart, Solid
 from kilndesigner.resolved.solid import less as _less
 from kilndesigner.resolved.solid import prism as _prism
+from kilndesigner.resolved.steel import SquareTube, TubeMember, square_tube
 
 __all__ = ["MM", "Geometry", "KilnPart", "KilnSolid", "build"]
 
@@ -40,6 +41,7 @@ class Geometry:
     peep_height: float  # the hole's centre above its course's bed
     groove: float  # the element groove's width, and its depth
     grooves_per_course: int
+    stand_section: SquareTube | None = None
 
     @staticmethod
     def of(kiln: RoundElectricKiln) -> Geometry:
@@ -73,6 +75,9 @@ class Geometry:
             peep_height=kiln.peepholes.height_in_course.metres(),
             groove=coil(kiln).groove,
             grooves_per_course=kiln.grooves.per_course.count(),
+            stand_section=(
+                square_tube(kiln.stand.section.text()) if kiln.stand.section is not None else None
+            ),
         )
         if geometry.inner_apothem <= 0:
             raise ValueError("the wall is thicker than the ring is wide: no chamber is left")
@@ -251,4 +256,50 @@ def build(kiln: RoundElectricKiln) -> KilnSolid:
                 KilnPart(f"course {course + 1}, brick {facet + 1}", kind, wall_material, solid)
             )
     parts.append(KilnPart("lid", "lid", kiln.lid.material.text(), _prism(outline, g.depth, g.lid)))
+    if g.stand_section is not None and g.stand > g.stand_section.size + 1e-4:
+        sec = g.stand_section
+        s = sec.size
+        hs = s / 2.0
+        r_leg = 0.62 * g.outer_apothem
+        z_top = -g.floor - hs
+        z_bot = -g.floor - g.stand
+        leg_h = g.stand - s
+        rail_len = 2.0 * r_leg + s
+        cross_len = 2.0 * r_leg - s
+        stand_members: list[TubeMember] = []
+        for sx, s_label in ((-1, "left"), (1, "right")):
+            stand_members.append(
+                TubeMember(
+                    f"stand {s_label} rail",
+                    "stand rail",
+                    sec,
+                    (sx * r_leg, -r_leg - hs, z_top),
+                    "y",
+                    rail_len,
+                )
+            )
+            for sy, y_label in ((-1, "front"), (1, "back")):
+                stand_members.append(
+                    TubeMember(
+                        f"stand {y_label} {s_label} leg",
+                        "stand leg",
+                        sec,
+                        (sx * r_leg, sy * r_leg, z_bot),
+                        "z",
+                        leg_h,
+                    )
+                )
+        for sy, y_label in ((-1, "front"), (1, "back")):
+            stand_members.append(
+                TubeMember(
+                    f"stand {y_label} brace",
+                    "stand brace",
+                    sec,
+                    (-r_leg + hs, sy * r_leg, z_top),
+                    "x",
+                    cross_len,
+                )
+            )
+        for m in stand_members:
+            parts.append(KilnPart(m.name, "steel", "A36 steel", m.solid))
     return KilnSolid(g, tuple(parts))

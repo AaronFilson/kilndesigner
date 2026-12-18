@@ -65,6 +65,7 @@ NAMES = {
     "door": "door",
     "chimney": "chimney",
     "damper": "damper",
+    "steel": "steel frame & tie rods",
 }
 
 

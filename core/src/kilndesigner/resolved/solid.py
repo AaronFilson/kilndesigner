@@ -51,9 +51,13 @@ PART_COLORS: dict[str, str] = {
     "face-arch": "#e9b98a",
     "extension": "#d9a38c",
     "steel": "#374151",
+    "rail": "#374151",
     "hardware": "#7c3aed",
+    "gasket": "#d1d5db",
     "burner": "#92400e",
     "manifold": "#4b5563",
+    "plumbing": "#334155",
+    "blower": "#2563eb",
 }
 
 

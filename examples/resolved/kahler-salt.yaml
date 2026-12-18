@@ -51,10 +51,10 @@ questions:
     taken: "60-degree sprung arch (4.02 in rise, 4.5 in thickness) with 2.5 in skewback lip per Olsen p.53 and 1.5 in Kaolite 2200 top fill."
     impact: "crown height, skewback thrust bearing, and front door surround clearance"
 unmodeled:
-  - fact: "Steel buckstay frame, door hinges, latches, and forced-air MB200 burner assemblies (Figs 5-17, 5-21)"
+  - fact: "Door hinges, latches, and forced-air MB200 burner assemblies (Figs 5-17, 5-21)"
     source: olsen-136
     disposition: out-of-scope
-    why: "Solid geometry models the refractory masonry, ports, chimney, and damper blade."
+    why: "Solid geometry models the refractory masonry, steel buckstays/tie-rods, ports, chimney, and damper."
   - fact: "Mortar joints and refractory salt glaze buildup on hot face"
     source: olsen-136
     disposition: defer
@@ -196,6 +196,13 @@ spy_holes:
     - {value: 39 in, choice: "scaled off Fig. 5-18; level with the left wall's upper burner"}
 shell:
   brick_emissivity: {value: 0.93, source: cibse}
+frame:
+  corner: {value: L3x3x1/4, choice: "Olsen p.136 Fig. 5-21 draws corner angle posts; L3x3x1/4 per kiln-hardware.md §4.2"}
+  top_tie: {value: L2x2x1/4, choice: "Olsen Fig. 5-21 top tie angles along sides and back"}
+  bottom_tie: {value: L2x2x1/4, choice: "base tie angle tying corner posts at hearth slab"}
+  skewback_brace: {value: L2x2x1/4, choice: "continuous angle backing each skewback along springline"}
+  tie_rod: {value: "1/2-13", choice: "paired overhead threaded rods across the sprung arch"}
+  spring: {value: Howards 98442, choice: "283 lb/in compression valve springs accommodating thermal growth (arch-springs.md §3.3)"}
 load:
   ware:
     value: 355 lb

@@ -17,6 +17,13 @@ from kilndesigner.resolved import updraft_heat
 from kilndesigner.resolved.box_gas_heat import BTU_HR, Flame
 from kilndesigner.resolved.box_gas_report import COLD_START, RULE_1, RULE_1_REFERENCE
 from kilndesigner.resolved.firing import Firing, SteadyLoss
+from kilndesigner.resolved.ironwork import (
+    ArchThrustInput,
+    FrameCheckResult,
+    check_buckstay_frame,
+    cut_list_markdown,
+    steel_cut_list,
+)
 from kilndesigner.resolved.model import Value
 from kilndesigner.resolved.report import (
     FT3,
@@ -31,7 +38,7 @@ from kilndesigner.resolved.report import (
     size_check,
     within_check,
 )
-from kilndesigner.resolved.steel import LB_PER_FT, Steel, angle
+from kilndesigner.resolved.steel import LB_PER_FT, Angle, Steel, angle
 from kilndesigner.resolved.steel import weight as steel_weight
 from kilndesigner.resolved.updraft_box import BoxGeometry
 from kilndesigner.resolved.updraft_heat import IN_WC, PSI, Burners, WallSample
@@ -103,6 +110,7 @@ class UpdraftReport:
     firing: Firing  # with the load
     empty: Firing
     frame: tuple[Steel, ...] = ()
+    frame_check: FrameCheckResult | None = None
 
     def _steel_rows(self) -> list[tuple[str, str, int, float, float]]:
         """The frame by what each member does: role, section, count, metres and kilograms."""
@@ -166,6 +174,12 @@ class UpdraftReport:
                     }
                     for m in self.frame
                 ],
+                "cut_list": [r.to_dict() for r in steel_cut_list(self.frame)],
+                **(
+                    {"buckstay_check": self.frame_check.to_dict()}
+                    if self.frame_check is not None
+                    else {}
+                ),
             },
             "path": _path_dict(self.path),
             "path_cold": _path_dict(self.cold),
@@ -303,6 +317,18 @@ class UpdraftReport:
             "",
             *_steel_notes(self.geometry),
             "",
+            *(
+                (
+                    "### Arch thrust & shop cut list",
+                    "",
+                    self.frame_check.markdown(),
+                    "",
+                    cut_list_markdown(self.frame),
+                    "",
+                )
+                if self.frame_check is not None
+                else ("### Shop cut list", "", cut_list_markdown(self.frame), "")
+            ),
             "## Chosen, not from a source",
             "",
             *(f"- `{p}` = {v.value}: {v.choice}" for p, v in self.kiln.choices()),
@@ -530,10 +556,10 @@ def door_rules(g: BoxGeometry) -> list[Check]:
     ]
 
 
-def _frame_rules(g: Geometry, loss: SteadyLoss) -> list[Check]:
+def _frame_rules(g: Geometry, loss: SteadyLoss, frame_check: FrameCheckResult) -> list[Check]:
     """The frame against the sizes Olsen prints, and the steel under the floor against the
     heat he warns of."""
-    used = {m.role: m.section for m in all_steel(g)}
+    used = {m.role: m.section for m in all_steel(g) if isinstance(m.section, Angle)}
     out = [
         Check(
             f"Frame angle, {role}",
@@ -548,6 +574,19 @@ def _frame_rules(g: Geometry, loss: SteadyLoss) -> list[Check]:
         for role, least in OLSEN_FRAME.items()
         if role in used
     ]
+    if g.frame_width > 60 * IN + 1e-6:
+        ok = frame_check.status == "pass"
+        out.append(
+            Check(
+                "Frame sizing above Olsen's 5 ft kit (p.174)",
+                "buckstay & tie capacity under 12,000 psi hot-binding limit (larger kilns > 5 ft)",
+                f"corner {g.corner.name}: {frame_check.buckstay_utilization:.0%} utilization "
+                f"({frame_check.buckstay_stress_pa / PSI:,.0f} psi)",
+                "agrees" if ok else "differs",
+                f"Outside width {g.frame_width / IN:.1f} in exceeds Olsen's 60 in kit baseline "
+                "(p.174 note to check thicker steel); checked with Heyman arch thrust.",
+            )
+        )
     under = loss.parts["floor"].surface
     out.append(
         Check(
@@ -745,6 +784,29 @@ def report(kiln: UpdraftKiln, solid: UpdraftSolid) -> UpdraftReport:
     kept = flame.kept(rating)
     beside = (g.width - g.setting_width) / 2 / IN
     ends = (g.depth - g.setting_depth) / 2 / IN
+    arch_dens = si(
+        parse_quantity(library.material(kiln.arch.material.text()).density, "[density]"),
+        "kg/m**3",
+    )
+    backup_dens = si(
+        parse_quantity(library.material(kiln.arch.backup_material.text()).density, "[density]"),
+        "kg/m**3",
+    )
+    frame_check = check_buckstay_frame(
+        ArchThrustInput(
+            span_m=g.width,
+            rise_m=g.rise,
+            thickness_m=g.arch,
+            density_kg_m3=arch_dens,
+            arch_length_m=g.depth,
+            spring_height_m=g.height - g.bottom,
+            buckstay_span_m=g.frame_height,
+            buckstay_section=g.corner,
+            buckstay_count_per_side=2,
+            overburden_thickness_m=g.arch_backup,
+            overburden_density_kg_m3=backup_dens,
+        )
+    )
     rules = [
         within_check(
             "Burner input for the chamber's size",
@@ -826,7 +888,7 @@ def report(kiln: UpdraftKiln, solid: UpdraftSolid) -> UpdraftReport:
             "too small a flue. The burners' push and the ware's resistance are left out.",
         ),
         *_brick_limits(kiln, loss),
-        *_frame_rules(g, loss),
+        *_frame_rules(g, loss, frame_check),
         *(door_rules(g) if isinstance(g, BoxGeometry) else ()),
     ]
     return UpdraftReport(
@@ -843,6 +905,7 @@ def report(kiln: UpdraftKiln, solid: UpdraftSolid) -> UpdraftReport:
         firing,
         empty,
         all_steel(g),
+        frame_check,
     )
 
 
