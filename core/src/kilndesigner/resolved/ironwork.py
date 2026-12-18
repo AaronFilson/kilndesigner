@@ -9,7 +9,6 @@ and spring-restraint mechanics (``docs/research/arch-springs.md``).
 
 from __future__ import annotations
 
-import itertools
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -27,62 +26,21 @@ from kilndesigner.resolved.steel import (
     TieRodSpec,
 )
 from kilndesigner.resolved.steel import weight as steel_weight
+from kilndesigner.v2.codes import A36_FU_PA as A36_FU_PA
+from kilndesigner.v2.codes import A36_FY_PA as A36_FY_PA
+from kilndesigner.v2.codes import HWI_ALLOWABLE_PA as HWI_ALLOWABLE_PA
+from kilndesigner.v2.codes import PSI_TO_PA as PSI_TO_PA
+from kilndesigner.v2.codes import STEEL_E_PA as STEEL_E_PA
+from kilndesigner.v2.codes import allowable_binding_stress_pa as allowable_binding_stress_pa
+from kilndesigner.v2.codes import steel_yield_factor as steel_yield_factor
 from kilndesigner.v2.statics import arch as arch_statics
 from kilndesigner.v2.statics import dome as dome_statics
 from kilndesigner.v2.statics.rigid import Status
 from kilndesigner.v2.statics.sources import MU_COLD, MU_HOT
 
-PSI_TO_PA = 6894.757293168361
 LB_TO_KG = 0.45359237
 M_TO_FT = 1.0 / 0.3048
-STEEL_E_PA = 29_000_000.0 * PSI_TO_PA  # 29e6 psi (arch-springs.md §5)
-HWI_ALLOWABLE_PA = 12_000.0 * PSI_TO_PA  # HarbisonWalker furnace-binding limit (§4.7.4)
-A36_FU_PA = 58_000.0 * PSI_TO_PA  # ASTM A36 minimum tensile strength
-A36_FY_PA = 36_000.0 * PSI_TO_PA  # ASTM A36 minimum yield strength
 DEFAULT_THERMAL_STRAIN = 0.006  # 0.6% reversible thermal expansion (arch-springs.md §2)
-
-# EN 1993-1-2:2005 Table 3.1 effective-yield reduction factor (bands-and-bottle-kilns.md §1)
-_EN1993_KY: tuple[tuple[float, float], ...] = (
-    (20.0, 1.000),
-    (100.0, 1.000),
-    (200.0, 1.000),
-    (300.0, 1.000),
-    (400.0, 1.000),
-    (500.0, 0.780),
-    (600.0, 0.470),
-    (700.0, 0.230),
-    (800.0, 0.110),
-    (900.0, 0.060),
-    (1000.0, 0.040),
-    (1100.0, 0.020),
-    (1200.0, 0.000),
-)
-
-
-def steel_yield_factor(temp_c: float) -> float:
-    """EN 1993-1-2 Table 3.1 effective-yield reduction factor k_y,theta at ``temp_c``."""
-    if temp_c <= 400.0:
-        return 1.0
-    if temp_c >= 1200.0:
-        return 0.0
-    for (t0, k0), (t1, k1) in itertools.pairwise(_EN1993_KY):
-        if t0 <= temp_c <= t1:
-            frac = (temp_c - t0) / (t1 - t0)
-            return k0 + frac * (k1 - k0)
-    return 0.0  # pragma: no cover
-
-
-def allowable_binding_stress_pa(temp_c: float = 150.0, fos_ultimate: float = 5.0) -> float:
-    """Allowable tensile/bending stress (Pa) for hot kiln steel bindings.
-
-    Uses the lesser of HarbisonWalker's 12,000 psi furnace-binding limit and Norton's FoS=5
-    derated by EN 1993-1-2 ``k_y`` when steel exceeds 400 °C.
-    """
-    ky = steel_yield_factor(temp_c)
-    if ky <= 0.0:
-        return 0.0
-    base = min(HWI_ALLOWABLE_PA, A36_FU_PA / fos_ultimate)
-    return base * ky
 
 
 @dataclass(frozen=True)

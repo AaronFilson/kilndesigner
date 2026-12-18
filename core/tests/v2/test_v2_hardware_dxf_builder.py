@@ -25,6 +25,14 @@ from kilndesigner.v2 import (
     yaml_from_draft,
 )
 from kilndesigner.v2.builder import PRESET_NAMES
+from kilndesigner.v2.codes import (
+    HWI_ALLOWABLE_PA,
+    allowable_binding_stress_pa,
+    check_forced_air_blower,
+    select_nfpa54_pipe,
+    size_orifice_drill,
+    steel_yield_factor,
+)
 from kilndesigner.v2.dxf import _DxfWriter  # pyright: ignore[reportPrivateUsage]
 from kilndesigner.v2.geometry import geometry_preview_from_spec
 from kilndesigner.v2.hardware import SteelBandSizing
@@ -727,6 +735,27 @@ def test_gas_sizing_variants() -> None:
     assert hw_pwr.gas.burner_type == "power"
     assert hw_pwr.gas.recommended_tank_gallons == 1000
     assert any("1000-gal" in n for n in hw_pwr.gas.notes)
+    assert hw_pwr.gas.nfpa54_pipe_size is not None
+    assert hw_pwr.gas.recommended_orifice is not None
+    assert any("AFS-222-112" in n for n in hw_pwr.gas.notes)
+    assert "nfpa54_pipe_size" in hw_pwr.gas.to_dict()
+    assert "recommended_orifice" in hw_pwr.gas.to_dict()
+
+    # High-temperature A36 steel derating via v2.codes
+    hot_arch = load_spec(DEFAULT_DESIGN2_DIR / "kahler-salt.yaml")
+    hw_hot = hardware_from_spec(hot_arch, steel_temp_c=550.0)
+    assert hw_hot.steel is not None
+    assert hw_hot.steel.yield_factor == pytest.approx(steel_yield_factor(550.0), rel=1e-4)
+    assert hw_hot.steel.yield_factor < 1.0
+    assert any("EN 1993-1-2" in n for n in hw_hot.steel.notes)
+    assert "yield_factor" in hw_hot.steel.to_dict()
+    assert allowable_binding_stress_pa(200.0) == pytest.approx(
+        min(HWI_ALLOWABLE_PA, 58_000.0 * 6_894.757_293_168_361 / 5.0)
+    )
+    assert allowable_binding_stress_pa(1250.0) == 0.0
+    assert size_orifice_drill(75_000.0, 8.0, "natural_gas").drill_name
+    assert select_nfpa54_pipe(200_000.0, 20.0, "propane", "11_wc") in ("1/2", "3/4")
+    assert check_forced_air_blower(300_000.0, 2).required_air_cfm > 0.0
 
     # 4. Natural gas with unknown pressure fallback + explicit rating fallback
     spec_ng = _empty_spec(
