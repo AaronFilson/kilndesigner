@@ -1344,6 +1344,32 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
     );
     expect(screen.getByLabelText("Primary fuel").textContent).toBe("Fuel: wood");
     expect(screen.getByRole("button", { name: "Hide library" }).getAttribute("aria-expanded")).toBe("true");
+
+    // Flow-style YAML emitted by Visual Form / Guided Wizard
+    let flowYaml =
+      "schema: 2\nname: Flow Wood\nfuel: {kind: fuel, fuel: wood, burns_in: [chamber]}\nfiring:\n  targets:\n    top: {zone: chamber, cone: '10'}\n";
+    rerender(
+      <QuickEditBar
+        source={flowYaml}
+        onChange={(next) => {
+          flowYaml = next;
+        }}
+      />,
+    );
+    expect((screen.getByLabelText("Cone") as HTMLSelectElement).value).toBe("10");
+    expect(screen.getByLabelText("Primary fuel").textContent).toBe("Fuel: wood");
+    fireEvent.change(screen.getByLabelText("Cone"), { target: { value: "6" } });
+    expect(flowYaml).toContain("top: {zone: chamber, cone: '6'}");
+    expect(flowYaml).not.toContain("target:");
+
+    // Oil-drip detection
+    rerender(
+      <QuickEditBar
+        source={"schema: 2\nname: Oil Kiln\nparts:\n  drip:\n    kind: oil-drip\n"}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByLabelText("Primary fuel").textContent).toBe("Fuel: oil");
   });
 });
 
@@ -2874,13 +2900,13 @@ describe("V2SheetChecksView", () => {
             metric: "chamber_volume_m3",
             label: "Chamber Volume",
             unit: "m³",
-            user_value: 0.45,
+            user_value: 0.73,
             cohort_min: 0.2,
-            cohort_p10: 0.3,
-            cohort_median: 0.4,
-            cohort_p90: 0.8,
-            cohort_max: 1.2,
-            delta_vs_median_pct: 12.5,
+            cohort_p10: 0.8,
+            cohort_median: 2.5,
+            cohort_p90: 70.0,
+            cohort_max: 400.0,
+            delta_vs_median_pct: -70.8,
             regime: "interpolated",
             guidance: "Within core built range",
             sample_size: 24,

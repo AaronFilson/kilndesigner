@@ -500,7 +500,9 @@ def _apply_downdraft_fuel_overrides(
         doc["chamber"]["roof_rise"]["value"] = (
             f"{round(min(w_in / 3.0, max(4.5, rise_req)), 2):g} in"
         )
-        doc["firing_system"]["bagwall_height"]["value"] = f"{round(h_in * 0.72, 1):g} in"
+        bw_req = (draft.bag_wall_height_m / IN) if draft.bag_wall_height_m else (h_in * 0.72)
+        bw_in = round(min(max(4.5, h_in - 6.0), max(4.5, bw_req)), 1)
+        doc["firing_system"]["bagwall_height"]["value"] = f"{bw_in:g} in"
     doc["setting"]["shelf_width"]["value"] = f"{round(max(12.0, w_in - 20.0), 1):g} in"
     if is_oil:
         doc["setting"]["shelf_depth"]["value"] = (
@@ -511,10 +513,19 @@ def _apply_downdraft_fuel_overrides(
     if draft.chimney_height_m:
         ch_in = max(84, round(draft.chimney_height_m / IN))
         doc["chimney"]["height"]["value"] = f"{ch_in} in"
+    mode_label = (
+        "oil-drip"
+        if is_oil
+        else (
+            "wood downdraft — masonry envelope on downdraft-fuel kernel"
+            if brief.fuel_kind == "wood"
+            else "gas-venturi"
+        )
+    )
     notes.append(
         {
             "parameter": "downdraft_fuel_chamber",
-            "value": f"{w_in:g}x{d_in:g}x{h_in:g} in ({'oil-drip' if is_oil else 'gas-venturi'})",
+            "value": f"{w_in:g}x{d_in:g}x{h_in:g} in ({mode_label})",
             "reason": "Fitted rectangular downdraft chamber, sub-floor exit grid, and steel frame.",
         }
     )

@@ -2,24 +2,34 @@
 
 Design your kiln, get plans, make pots.
 
-Describe the kiln you want in a `schema: 2` (`design2`) YAML file: what it fires, the size of the
-chamber, the lining, the fuel or the power supply. Kilndesigner checks the design with Engine v2:
-limit-analysis statics, transient heat transfer and combustion, 2D SVG architectural blueprints,
-bills of materials and castable batch sheets, and printable build plans. Every number comes with
-its working and its source, so you can check it.
+Describe the kiln you want in a `schema: 2` (`design2`) YAML file — or build it with the guided
+wizard, visual form editor, or Design from Spec synthesizer. Kilndesigner evaluates it with
+Engine v2 (limit-analysis statics, transient heat transfer, combustion, natural draft, and 52-kiln
+reference cohort benchmarking) and automatically bridges it into a brick-by-brick `schema: 3`
+OpenCascade 3D CAD assembly with orthographic engineering blueprint sheets, bills of materials,
+castable batch sheets, firing schedules, and printable build plans. Every number comes with its
+working and its source, so you can check it.
 
 **Try it online:** https://kilndesigner.glazecalcapp.com. No account is needed to try the builder
 and browse the reference kilns; an account keeps your designs. The first page can take half a
 minute to appear when the site has been idle.
 
-**Where it stands:** an early version. The builder (New design, "Build from scratch") gives the
-fullest result today: drawings, a brick count and bill of materials, and a check that the roof
-stands. Many of the template and reference kilns are transcribed from books and leave values
-open, and each report lists what is missing. Kilndesigner gives engineering guidance; see
-[Safety](#safety).
+**Where it stands:** an active engineering prototype.
+- **85 `schema: 2` (`design2`) YAML specifications** in `examples/design2/`, including **52
+  transcribed book/manual reference kilns** (all **52/52 standing** in Engine v2 limit analysis
+  with zero evaluation errors), plus starter templates and user examples.
+- **57 hand-resolved `schema: 3` CAD models** in `examples/resolved/` across **20 OpenCascade
+  B-Rep kiln builders**.
+- **Automatic user-design CAD bridging** across **8 parameterized OpenCascade builders**, so new
+  designs render real coursed brickwork, arches, steel buckstays, doors, and burner plumbing
+  instead of blocky schematics.
 
-**Status:** Engine v2 and `schema: 2` cutover complete. See [the plan](docs/planning/02-plan.md),
-the [market survey](docs/planning/01-market-survey.md), and the
+Kilndesigner gives engineering guidance; see [Safety](#safety).
+
+**Status:** Engine v2 and `schema: 2` cutover complete, with `schema: 3` brick CAD bridging and
+reference cohort benchmarking live. See [the plan](docs/planning/02-plan.md), the
+[market survey](docs/planning/01-market-survey.md), the
+[reference consistency audit](docs/reviews/reference-consistency-audit.md), and the
 [decision records](docs/adr/README.md) (especially [ADR 0017](docs/adr/0017-engine-v2.md) and
 [ADR 0018](docs/adr/0018-design2.md)).
 
@@ -33,16 +43,114 @@ uv run kilndesigner v2-geometry examples/design2/template-electric-front-loader.
 uv run kilndesigner v2-bom examples/design2/template-electric-front-loader.yaml --out out/front-loader
 uv run kilndesigner v2-plan examples/design2/template-electric-front-loader.yaml --out out/front-loader
 uv run kilndesigner v2-compare examples/design2/pnw-hybrid-crossdraft.yaml examples/design2/example-pnw-hybrid-crossdraft-budget.yaml
+uv run kilndesigner kiln-bom examples/resolved/skutt-km-1227-3.yaml
+uv run kilndesigner kiln-dxf examples/resolved/skutt-km-1227-3.yaml --out out/skutt.dxf
 ```
 
-Engine v2 commands work directly from `KilnSpec` (`schema: 2`):
-- `v2-design` writes `v2-report.json` (statics, heat, provenance steps, and explicit `missing` fields);
-  `--run-firing` runs the transient DAE simulation and feeds hot wall profiles into statics.
-- `v2-simulate` runs transient firing and writes Parquet time-series results queried via DuckDB.
-- `v2-geometry` extracts 2D plan and cross-section SVG previews and dimensions.
-- `v2-bom` generates brick/insulation/hardware bills of materials and castable batch sheets.
-- `v2-plan` writes printable SVG/HTML build plans with drawings, BOMs, and engineering checks.
-- `v2-compare` compares two `schema: 2` designs side by side.
+### CLI commands
+
+**Engine v2 (`schema: 2`):**
+- `check` / `v2-check` — validate a design YAML (`design2` parser and structural checks).
+- `schema` — emit the JSON schema.
+- `v2-catalog` — browse and filter templates, reference kilns, and user examples.
+- `v2-design` — write `v2-report.json` (statics, heat, cohort benchmarking, provenance steps, and
+  explicit `missing` fields); `--run-firing` runs transient DAE simulation and feeds hot wall
+  profiles into statics.
+- `v2-simulate` — run transient firing and write Parquet time-series results queried via DuckDB.
+- `v2-geometry` — extract 2D plan and cross-section SVG previews and dimensions.
+- `v2-bom` — generate brick, insulation, and hardware bills of materials plus castable batch sheets.
+- `v2-bricks` — compute course-by-course running-bond brick schedules, arch tapers, and mortar.
+- `v2-hardware` — size steel buckstays/bands, electric elements, and gas supply manifolds.
+- `v2-schedule` — generate firing ramp schedules, furniture layouts, and controller programs.
+- `v2-engineering` — evaluate foundation slab, door-header, hybrid firing, and check sheets.
+- `v2-plan` — write printable SVG/HTML build plans combining drawings, BOMs, and checks.
+- `v2-compare` — compare two `schema: 2` designs side by side.
+- `v2-synthesize` — synthesize a `schema: 2` (and brick-snapped `schema: 3`) design from a brief.
+
+**Resolved CAD (`schema: 3`) & audits:**
+- `kiln` — build a hand-resolved `schema: 3` model's solid, drawings, heat chart, and report.
+- `kiln-verify` — verify a resolved CAD solid for overlaps, connectivity, and dimensional checks.
+- `kiln-bom` — compute the exact material-grouped BOM directly from the OpenCascade B-Rep solid.
+- `kiln-dxf` — export plan and section cuts directly from the OpenCascade B-Rep solid to DXF.
+- `uv run python scripts/audit_reference_consistency.py --md <out.md> --json <out.json>` — audit
+  all 52 `design2` reference kilns, all 57 `schema: 3` models, and `BuilderDraft` round-trips.
+- `uv run python scripts/build_reference_cohort_catalog.py` — regenerate the packaged 52-kiln
+  reference cohort catalog (`core/src/kilndesigner/data/reference_cohort_catalog.json`).
+
+## How the system works
+
+Kilndesigner connects five stages end to end while keeping unknowns explicit (`not_given`) and
+never substituting hidden defaults:
+
+1. **Authoring (`schema: 2` / `design2`)**
+   - Designs can be started from the **3-step Guided Wizard** ("Build from scratch"), **Templates**,
+     the **Design from Spec** synthesizer, a **Reference Kiln** fork, an uploaded YAML file, or
+     direct YAML editing with live `/api/v2/check` validation.
+   - The **Visual Form Editor** (`KilnFormEditor` / `kilndesigner.v2.builder`) round-trips
+     single-chamber kilns — including chamber shape and lining layers, roof profile (supporting
+     floor-springing `height_m = 0` catenaries), burners or electric elements, chimney and flues,
+     and **Door, Bag Wall & Firebox** controls — plus a comment-preserving **QuickEditBar** (which
+     handles both block-style and flow-style YAML).
+
+2. **Physics & Limit Analysis (`Engine v2`)**
+   - Strict `design2` YAML parsing produces a banded-SI `KilnSpec` (`exact`, `range`, `not_given`).
+   - `resolve_spec` fills unprinted engineering fields using explicit, auditable choices recorded in
+     the report (`choices[]` with basis and citation).
+   - **Statics:** HiGHS linear-programming limit analysis for flat, sprung-arch, catenary, pointed,
+     sail-dome, and crossing-vault roofs across cold and hot thermal wall profiles, checking wall
+     stability and sliding.
+   - **Heat, Combustion & Draft:** transient 1D walls (`k(T)`, `c_p(T)`), 2D FEM ground heat
+     transfer, Monte Carlo enclosure radiation, WSGG gas radiation, equilibrium combustion across
+     electric, gas, oil, wood, and coal kilns (including reduction `λ < 1` via Cantera),
+     pressure-balanced natural draft, and 2.5D Oseen spatial cone uniformity.
+   - **Honest sensitivities (no reference-time peeking):** firing simulations run purely from
+     physical draft/burner physics; one-at-a-time sensitivities quantify draft inlet `K`, air-dry
+     wood moisture (FAO UBET eq. 3), ASTM C680 wall thickness (`±15%` against net heating power),
+     and energy-balance heat input (`±15%`).
+
+3. **Reference Knowledge & Cohort Benchmarking**
+   - A packaged 52-kiln catalog (`kilndesigner.v2.reference_cohort` +
+     `reference_cohort_catalog.json`) benchmarks every design against similar built reference kilns
+     across chamber volume, specific heat input (`kW/m³`), wall thickness, arch rise/span ratio,
+     chimney/chamber height ratio, and firing duration.
+   - Each metric is classified against the cohort P10–P90 envelope as `interpolated`,
+     `near_envelope`, `extrapolated_low`, or `extrapolated_high`, displayed with P10–P90 range bars
+     (logarithmic automatically when a cohort spans ≥ 10×) and the top nearest built precedents.
+   - Reference kilns also show a **Reference Match Scorecard** comparing predicted outputs to
+     printed book/manual facts with signed **`Δ (%)`** deltas in no-flags mode (ADR 0017).
+
+4. **Brick-by-Brick OpenCascade CAD & Drawings (`schema: 3`)**
+   - `kilndesigner.resolved.from_spec` (`POST /api/v2/resolved-cad`) translates arbitrary user
+     `schema: 2` designs into overlap-checked OpenCascade B-Rep assemblies across 8 parameterized
+     builders: `box-electric`, `round-electric`, `catenary`, `groundhog`, `crossdraft`,
+     `updraft-box`, `box-gas`, and `downdraft-fuel`.
+   - Every generated solid runs an exact OpenCascade `overlaps()` guard with bounded caching and
+     falls back to a conservative baseline brick grid only if user dimensions force a collision;
+     all snapping adjustments are surfaced in the UI.
+   - Hand-resolved reference models in `examples/resolved/` span all 20 OpenCascade builders
+     (adding `bizen`, `chamber-kiln`, `climbing`, `fast-fire`, `multi-directional`, `phoenix`,
+     `round-downdraft`, `round-fuel`, `round-open`, `tube-kiln`, `updraft-car`, and
+     `vault-updraft`).
+   - On `/designs/<id>`, user designs default to interactive **Brick CAD 3D** (WebGL with SVG 3D
+     fallback, cutaway planes, roof/door/steel/plumbing toggles, masonry/steel/plumbing counts,
+     estimated mass, `schema: 3` YAML export, and blueprint SVG export) and multi-view orthographic
+     **Engineering Blueprint Sheets**, with **Schematic 2D/3D** still available alongside BOMs,
+     castables, DXF export, schedules, and interactive check sheets.
+
+### Known limitations & honest boundaries
+
+- **Solid-fuel firing duration:** natural-draft `MaxFire` represents a wide-open lower bound rather
+  than human stoking cadence, so firing times on long wood/coal kilns are intentionally conservative
+  lower bounds (and 5 of the 52 resolved reference kilns fall back to a fixed stoker `350 kW/m³`
+  rate — see [`docs/reviews/reference-consistency-audit.md`](docs/reviews/reference-consistency-audit.md)).
+- **Wood downdraft CAD bridging:** user wood downdraft designs without a bespoke firebox kernel
+  currently bridge onto the `downdraft-fuel` masonry envelope (explicitly noted in the CAD bridge
+  snapping notes).
+- **Single-chamber Visual Form:** multi-chamber climbing kilns (`bidai`, `kyoto-climbing`, `tobe`,
+  etc.) remain editable in YAML rather than the single-chamber Visual Form editor.
+- **Printed stacking vs. gross cavity volume:** several reference books quote usable stacking
+  volume while the physics cavity reports gross swept volume; the scorecard shows both values and
+  the signed `Δ (%)` gap openly.
 
 ## Run the app
 
@@ -78,34 +186,22 @@ which starts it at the size set there and at a low priority, and stop it with
 `scripts/colima.sh stop` when you're done: the VM gives its memory back to macOS only when it
 stops.
 
-## What it does today
-
-- **`schema: 2` (`design2`) format**: explicit banded quantities (`exact`, `range`, `not_given`),
-  parameterized kiln templates, and resolved `KilnSpec` contracts with zero hidden defaults.
-- **Statics**: first-principles limit analysis (HiGHS LP) for flat, sprung-arch, catenary, pointed,
-  sail-dome, and crossing-vault roofs, cold and hot thermal profiles, wall stability, and sliding.
-- **Heat & combustion**: transient 1D walls (`k(T)`, `c_p(T)`), 2D finite-element ground heat
-  transfer, Monte Carlo enclosure radiation, WSGG gas radiation, equilibrium combustion across
-  electric, gas, oil, wood, and coal kilns (including reduction `λ < 1` via Cantera), and
-  pressure-balanced natural draft.
-- **2D blueprints & build plans**: pure-`KilnSpec` 2D plan and cross-section SVG drawings, brick
-  and lining bills of materials, castable batch sheets, and printable SVG/HTML build plans.
-- **Engineering checks & comparison**: sourced advisory checks layered cleanly over Engine v2
-  numbers, plus side-by-side design comparison in the CLI and Web UI.
-
 ## How it's built
 
-- `core/`: the pure Python engine and `design2` schema (Pydantic, Pint, NumPy, SciPy/HiGHS,
-  Cantera, DuckDB/PyArrow, trimesh/embreex, scikit-sundae, scikit-fem, fluids, ht).
-- `cli/`: the `kilndesigner` command (`check`, `schema`, `v2-check`, `v2-design`, `v2-simulate`,
-  `v2-geometry`, `v2-bom`, `v2-plan`, `v2-compare`).
-- `api/`: the FastAPI service: designs, versions, builds, and Engine v2 endpoints in Postgres.
-- `worker/`: the arq worker, which runs Engine v2 builds and transient firing simulations.
+- `core/`: pure Python engineering & CAD engine — `design2` schema and parser, `v2` statics,
+  transient heat/combustion, `reference_cohort` benchmarking, and `resolved` brick-by-brick
+  OpenCascade B-Rep CAD (`build123d`/OCP, Pydantic, Pint, NumPy, SciPy/HiGHS, Cantera,
+  DuckDB/PyArrow, trimesh/embreex, scikit-sundae, scikit-fem, fluids, ht).
+- `cli/`: the `kilndesigner` CLI for both Engine v2 (`schema: 2`) and resolved CAD (`schema: 3`).
+- `api/`: the FastAPI service — designs, versions, builds, simulations, Engine v2 analysis, and
+  `POST /api/v2/resolved-cad` brick CAD generation.
+- `worker/`: the arq worker running Engine v2 builds and transient firing simulations.
 - `mcp-server/`: the `kilndesigner-mcp` Model Context Protocol server for AI-assisted kiln
   validation and analysis.
-- `web/` & `packages/api-client/`: the React + TanStack Router + CodeMirror web app (live 2D SVG
-  blueprints, BOM/castables, printable build plans, and design comparison) with its OpenAPI-generated
-  TypeScript client.
+- `web/` & `packages/api-client/`: the React 19 + TanStack Router + CodeMirror web app (interactive
+  WebGL Brick CAD 3D viewer, orthographic Blueprint Sheets, Reference Cohort Benchmarking panel,
+  Visual Form editor, Guided Wizard, BOM/castables, schedules, check sheets, and design comparison)
+  backed by its OpenAPI-generated TypeScript client.
 - `compose.yaml` runs the full stack locally; the hosted app uses the same compose architecture.
 
 ## Safety

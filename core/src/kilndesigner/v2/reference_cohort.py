@@ -90,9 +90,8 @@ def _infer_draft_kind(spec: KilnSpec, fuel_kind: str) -> str:
 
 
 def _wall_thickness_m(spec: KilnSpec) -> float | None:
-    chambers = [c for c in spec.chambers if c.holds != "fire"] or list(spec.chambers)
     vals: list[float] = []
-    for ch in chambers:
+    for ch in spec.chambers:
         for w in ch.walls:
             if (tot := _finite(w.total_thickness)) is not None:
                 vals.append(tot)

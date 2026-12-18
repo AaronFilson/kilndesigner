@@ -440,6 +440,47 @@ def test_custom_overrides_across_kernels() -> None:
     assert kind == "updraft-box"
     assert doc["burners"]["per_side"]["value"] <= 2
 
+    # 7. Oil downdraft honors bag_wall_height_m; wood downdraft note does not say gas-venturi
+    oil_bw = draft_to_spec(
+        BuilderDraft(
+            id="oil-bagwall",
+            name="Oil Bagwall Override",
+            heating_kind="oil",
+            fuel_kind="oil",
+            draft_kind="down",
+            shape="rectangle",
+            roof_form="vault",
+            width_m=0.95,
+            length_m=1.15,
+            height_m=0.95,
+            bag_wall_height_m=0.50,
+            bag_wall_thickness_m=0.114,
+        )
+    )
+    kind, doc, _, notes = spec_to_resolved_doc(oil_bw)
+    assert kind == "downdraft-fuel"
+    assert doc["firing_system"]["bagwall_height"]["value"] == "19.7 in"
+    assert any("oil-drip" in str(n.get("value", "")) for n in notes)
+
+    wood_dd = draft_to_spec(
+        BuilderDraft(
+            id="wood-dd-note",
+            name="Wood Downdraft Note",
+            heating_kind="wood",
+            fuel_kind="wood",
+            draft_kind="down",
+            shape="rectangle",
+            roof_form="vault",
+            width_m=0.91,
+            length_m=0.76,
+            height_m=0.96,
+        )
+    )
+    kind, _, _, notes = spec_to_resolved_doc(wood_dd)
+    assert kind == "downdraft-fuel"
+    assert any("wood downdraft" in str(n.get("value", "")) for n in notes)
+    assert not any("gas-venturi" in str(n.get("value", "")) for n in notes)
+
 
 def test_brief_fallback_cache_eviction_and_overlap_guard(
     monkeypatch: pytest.MonkeyPatch,

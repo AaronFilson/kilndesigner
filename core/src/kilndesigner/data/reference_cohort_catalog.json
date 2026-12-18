@@ -575,7 +575,7 @@
       "target_cone": null,
       "target_temp_c": 960.0,
       "volume_m3": 0.386,
-      "wall_thickness_m": 0.0127
+      "wall_thickness_m": 0.1016
     },
     {
       "arch_rise_span_ratio": 0.2708,

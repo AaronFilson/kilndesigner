@@ -815,12 +815,17 @@ def _compute_choice_sensitivity(
         return total
 
     q_base = _steady_wall_loss(1.0)
+    p_in = e_fuel / t_s
+    eta = max(1.0 - e_flue / e_fuel, 0.15) if e_fuel > 0.0 else 0.0
+    p_loss_fixed = q_base + e_open / t_s
+    p_net_base = max(eta * p_in - p_loss_fixed, 0.15 * p_in) if e_fuel > 0.0 else 0.0
     if q_base > 0.0 and e_fuel > 0.0:
         q_thin = _steady_wall_loss(0.85)
         q_thick = _steady_wall_loss(1.15)
-        p_in = e_fuel / t_s
-        h_thin = max(hours * (1.0 + (q_thin - q_base) / p_in), 0.1 * hours)
-        h_thick = max(hours * (1.0 + (q_thick - q_base) / p_in), 0.1 * hours)
+        p_net_thin = max(p_net_base - (q_thin - q_base), 0.15 * p_net_base)
+        p_net_thick = max(p_net_base - (q_thick - q_base), 0.15 * p_net_base)
+        h_thin = hours * (p_net_base / p_net_thin)
+        h_thick = hours * (p_net_base / p_net_thick)
         wall_key = next(
             (c.path for c in choices if "thickness" in c.path or "walls" in c.path),
             "walls.thickness",
@@ -840,10 +845,6 @@ def _compute_choice_sensitivity(
         or model.path is None
         or any("rating" in c.path or "power" in c.path for c in choices)
     ):
-        p_in = e_fuel / t_s
-        eta = max(1.0 - e_flue / e_fuel, 0.15)
-        p_loss_fixed = q_base + e_open / t_s
-        p_net_base = max(eta * p_in - p_loss_fixed, 0.15 * p_in)
         p_net_lo = max(eta * (0.85 * p_in) - p_loss_fixed, 0.15 * p_net_base)
         p_net_hi = max(eta * (1.15 * p_in) - p_loss_fixed, 0.15 * p_net_base)
         h_lo_in = hours * (p_net_base / p_net_lo)

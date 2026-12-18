@@ -311,9 +311,21 @@ export function V2ReportView({ report }: { report: V2Report }) {
                 </thead>
                 <tbody>
                   {report.reference_cohort.metrics.map((m) => {
+                    const useLog = m.cohort_min > 0 && m.cohort_max / m.cohort_min >= 10;
                     const span = m.cohort_max - m.cohort_min;
-                    const pos = (v: number) =>
-                      span > 1e-12 ? Math.max(0, Math.min(100, ((v - m.cohort_min) / span) * 100)) : 50;
+                    const pos = (v: number) => {
+                      if (useLog) {
+                        const lo = Math.log(m.cohort_min);
+                        const hi = Math.log(m.cohort_max);
+                        const cur = Math.log(Math.max(v, m.cohort_min * 0.1));
+                        return hi > lo
+                          ? Math.max(0, Math.min(100, ((cur - lo) / (hi - lo)) * 100))
+                          : 50;
+                      }
+                      return span > 1e-12
+                        ? Math.max(0, Math.min(100, ((v - m.cohort_min) / span) * 100))
+                        : 50;
+                    };
                     const p10Pct = pos(m.cohort_p10);
                     const p90Pct = pos(m.cohort_p90);
                     const medPct = pos(m.cohort_median);
