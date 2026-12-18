@@ -35,7 +35,8 @@ WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
 COPY examples/resolved /app/examples/resolved
 COPY scripts/prewarm_resolved.py /app/scripts/prewarm_resolved.py
-RUN /app/.venv/bin/python /app/scripts/prewarm_resolved.py /app/examples/resolved /app/examples/resolved/.cache
+ARG PREWARM_MODELS=all
+RUN PREWARM_MODELS="${PREWARM_MODELS}" /app/.venv/bin/python /app/scripts/prewarm_resolved.py /app/examples/resolved /app/examples/resolved/.cache
 
 
 FROM python:3.14-slim-trixie

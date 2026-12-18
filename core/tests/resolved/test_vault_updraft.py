@@ -32,45 +32,48 @@ def _variant(base: Path, **changes: Any) -> VaultUpdraftKiln:
     return VaultUpdraftKiln.model_validate(raw)
 
 
-def test_wave4_vault_updraft_kilns_and_variants(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("path", [FALCONE, MIRAVET, KANNOFEN], ids=lambda p: p.stem)
+def test_wave4_vault_updraft_kiln(path: Path) -> None:
     """Falcone, Miravet, & Kannofen vaulted updrafts pass geometry, heat, report, & sheet."""
-    for path in (FALCONE, MIRAVET, KANNOFEN):
-        kiln = load(path)
-        assert isinstance(kiln, VaultUpdraftKiln)
-        kind = kind_of(kiln)
-        g = geometry(kiln)
-        assert isinstance(g, VaultUpdraftGeometry)
-        built = build(kiln)
-        if path is KANNOFEN:
-            assert overlaps(built) == []
-            assert len(pieces([p.solid for p in built.parts])) == 1
-        else:
-            assert len(built.parts) == len(solid(kiln).parts)
+    kiln = load(path)
+    assert isinstance(kiln, VaultUpdraftKiln)
+    kind = kind_of(kiln)
+    g = geometry(kiln)
+    assert isinstance(g, VaultUpdraftGeometry)
+    built = build(kiln)
+    if path is KANNOFEN:
+        assert overlaps(built) == []
+        assert len(pieces([p.solid for p in built.parts])) == 1
+    else:
+        assert len(built.parts) == len(solid(kiln).parts)
 
-        rep = kind.report(kiln, built)
-        assert isinstance(rep, vault_updraft_report.VaultUpdraftReport)
-        assert rep.firing.reached is True
-        assert rep.empty.reached is True
-        assert rep.loss.total > 0.0
-        assert kind.draft is not None
-        assert kind.draft(kiln, kiln.rating.temperature.kelvin()) > -1e-3
-        assert vault_updraft_heat.wood_settled(kiln, 1300.0).kept > 0.0
+    rep = kind.report(kiln, built)
+    assert isinstance(rep, vault_updraft_report.VaultUpdraftReport)
+    assert rep.firing.reached is True
+    assert rep.empty.reached is True
+    assert rep.loss.total > 0.0
+    assert kind.draft is not None
+    assert kind.draft(kiln, kiln.rating.temperature.kelvin()) > -1e-3
+    assert vault_updraft_heat.wood_settled(kiln, 1300.0).kept > 0.0
 
-        data = rep.to_dict()
-        assert data["name"] == kiln.name
-        assert data["firing"]["reached"] is True
-        assert kiln.name in rep.markdown()
+    data = rep.to_dict()
+    assert data["name"] == kiln.name
+    assert data["firing"]["reached"] is True
+    assert kiln.name in rep.markdown()
 
-        if path in (MIRAVET, KANNOFEN):
-            fig = kind.sheet(kiln, built)
-            try:
-                assert isinstance(fig, Figure)
-                assert label_clashes(fig) == []
-                assert geometry_label_clashes(fig) == []
-            finally:
-                fig.clear()
-        hc = kind.heat_chart(kiln, rep)
-        hc.clear()
+    if path in (MIRAVET, KANNOFEN):
+        fig = kind.sheet(kiln, built)
+        try:
+            assert isinstance(fig, Figure)
+            assert label_clashes(fig) == []
+            assert geometry_label_clashes(fig) == []
+        finally:
+            fig.clear()
+    hc = kind.heat_chart(kiln, rep)
+    hc.clear()
+
+
+def test_wave4_vault_updraft_variants_and_refusals(monkeypatch: pytest.MonkeyPatch) -> None:
 
     # Printed=None + cold variant triggers empty checks tuple and "differs" branch
     no_pr = _variant(

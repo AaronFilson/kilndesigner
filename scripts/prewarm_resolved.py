@@ -11,6 +11,7 @@ import concurrent.futures
 import os
 import sys
 import time
+from collections.abc import Sequence
 from pathlib import Path
 
 from kilndesigner.resolved.surface import default_resolved_dir, prewarm_model
@@ -52,10 +53,38 @@ def _warm_one(args: tuple[str, str, str]) -> tuple[str, int, float]:
     return model_id, int(info["part_count"]), time.monotonic() - t0
 
 
-def prewarm_all(resolved_dir: Path, cache_dir: Path, max_workers: int | None = None) -> int:
-    """Pre-warm every ``*.yaml`` model in ``resolved_dir`` into ``cache_dir``."""
+def _requested_models(models: Sequence[str] | None) -> tuple[bool, list[str] | None]:
+    """Return ``(skip_all, filter_ids)`` from ``models`` or ``PREWARM_MODELS`` env var."""
+    if models is not None:
+        return False, list(models)
+    raw = os.environ.get("PREWARM_MODELS", "all").strip()
+    if not raw or raw.lower() == "all":
+        return False, None
+    if raw.lower() == "none":
+        return True, []
+    return False, [m.strip() for m in raw.split(",") if m.strip()]
+
+
+def prewarm_all(
+    resolved_dir: Path,
+    cache_dir: Path,
+    max_workers: int | None = None,
+    models: Sequence[str] | None = None,
+) -> int:
+    """Pre-warm selected (or all) ``*.yaml`` models in ``resolved_dir`` into ``cache_dir``."""
     cache_dir.mkdir(parents=True, exist_ok=True)
+    skip_all, requested = _requested_models(models)
+    if skip_all:
+        print("[prewarm] skipped (PREWARM_MODELS=none)")
+        return 0
     available = sorted(p.stem for p in resolved_dir.glob("*.yaml"))
+    if requested is not None:
+        missing = sorted(set(requested) - set(available))
+        if missing:
+            print(f"Unknown PREWARM_MODELS id(s): {', '.join(missing)}", file=sys.stderr)
+            return 1
+        wanted = set(requested)
+        available = [m for m in available if m in wanted]
     ordered = [m for m in HEAVY_FIRST if m in available] + [
         m for m in available if m not in HEAVY_FIRST
     ]

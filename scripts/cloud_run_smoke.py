@@ -14,6 +14,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Sequence
 
 
 def _auth_header(user: str | None, password: str | None) -> dict[str, str]:
@@ -53,6 +54,7 @@ def run_smoke(
     user: str | None = None,
     password: str | None = None,
     expected_site_label: str | None = None,
+    resolved_models: Sequence[str] | None = None,
 ) -> None:
     """Run all smoke assertions against ``base_url`` and raise AssertionError on failure."""
     auth = _auth_header(user, password)
@@ -173,7 +175,14 @@ def run_smoke(
         f"Expected resolved CAD models in /api/v2/resolved, got {resolved_ids!r}"
     )
 
-    for model_id in sorted(resolved_ids):
+    target_models = sorted(resolved_ids)
+    if resolved_models:
+        requested = sorted({m.strip() for m in resolved_models if m.strip()})
+        missing = sorted(set(requested) - resolved_ids)
+        assert not missing, f"Requested smoke models missing from /api/v2/resolved: {missing}"
+        target_models = requested
+
+    for model_id in target_models:
         st_d, _, d_body = _request(base_url, f"/api/v2/resolved/{model_id}", headers=auth)
         assert st_d == 200, f"GET /api/v2/resolved/{model_id} returned {st_d}: {d_body!r}"
         part_count = json.loads(d_body).get("part_count", 0)
@@ -192,8 +201,8 @@ def run_smoke(
         assert "<svg" in s_body.decode("utf-8"), f"Unexpected {model_id} sheet.svg payload"
 
     print(
-        f"[ok] /api/v2/reference/fast-fire and all {len(resolved_items)} /api/v2/resolved "
-        "models (detail, mesh, sheet.svg)"
+        f"[ok] /api/v2/reference/fast-fire and {len(target_models)}/{len(resolved_items)} "
+        "/api/v2/resolved models (detail, mesh, sheet.svg)"
     )
 
 
@@ -205,7 +214,15 @@ def main() -> int:
     user = os.environ.get("SMOKE_USER") or None
     password = os.environ.get("SMOKE_PASSWORD") or None
     expected_site_label = os.environ.get("SMOKE_SITE_LABEL") or None
-    run_smoke(url, user=user, password=password, expected_site_label=expected_site_label)
+    raw_models = os.environ.get("SMOKE_RESOLVED_MODELS", "").strip()
+    resolved_models = [m.strip() for m in raw_models.split(",") if m.strip()] or None
+    run_smoke(
+        url,
+        user=user,
+        password=password,
+        expected_site_label=expected_site_label,
+        resolved_models=resolved_models,
+    )
     return 0
 
 

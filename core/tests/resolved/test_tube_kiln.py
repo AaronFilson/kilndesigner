@@ -38,65 +38,69 @@ def _variant(base: Path, **changes: Any) -> TubeKiln:
     return TubeKiln.model_validate(raw)
 
 
-def test_wave3_tube_reference_kilns_and_variants(monkeypatch: pytest.MonkeyPatch) -> None:
-    """All 7 Wave 3 tube/anagama/groundhog/tunnel kilns pass build, heat, report, & sheet."""
-    anagama_rep: tube_kiln_report.TubeKilnReport | None = None
-    for path in (ELLINGTON, ANAGAMA, TAMBA, BAE, LA_BORNE, CONRAD, HOLLYWEIRD):
-        kiln = load(path)
-        assert isinstance(kiln, TubeKiln)
-        kind = kind_of(kiln)
-        g = geometry(kiln)
-        assert isinstance(g, TubeKilnGeometry)
-        built = build(kiln)
-        if path in (ANAGAMA, BAE, CONRAD):
-            assert overlaps(built) == []
-            masonry = [p.solid for p in built.parts if p.kind not in ("bank", "damper")]
-            assert len(pieces(masonry)) == 1
-        elif path is TAMBA:
-            assert len(built.parts) == len(solid(kiln).parts)
-            assert all(
-                p.material == "tatami-fireclay-brick"
-                for p in built.parts
-                if p.kind in ("arch", "firebox")
-            )
-            assert all(
-                p.material == "fireclay-brick-porous-norton"
-                for p in built.parts
-                if p.kind == "door"
-            )
-        else:
-            assert len(built.parts) > 500
+@pytest.mark.parametrize(
+    "path",
+    [ELLINGTON, ANAGAMA, TAMBA, BAE, LA_BORNE, CONRAD, HOLLYWEIRD],
+    ids=lambda p: p.stem,
+)
+def test_wave3_tube_reference_kiln(path: Path) -> None:
+    """Each Wave 3 tube/anagama/groundhog/tunnel kiln passes build, heat, report, & sheet."""
+    kiln = load(path)
+    assert isinstance(kiln, TubeKiln)
+    kind = kind_of(kiln)
+    g = geometry(kiln)
+    assert isinstance(g, TubeKilnGeometry)
+    built = build(kiln)
+    if path in (ANAGAMA, BAE, CONRAD):
+        assert overlaps(built) == []
+        masonry = [p.solid for p in built.parts if p.kind not in ("bank", "damper")]
+        assert len(pieces(masonry)) == 1
+    elif path is TAMBA:
+        assert len(built.parts) == len(solid(kiln).parts)
+        assert all(
+            p.material == "tatami-fireclay-brick"
+            for p in built.parts
+            if p.kind in ("arch", "firebox")
+        )
+        assert all(
+            p.material == "fireclay-brick-porous-norton" for p in built.parts if p.kind == "door"
+        )
+    else:
+        assert len(built.parts) > 500
 
-        assert kind.loss(kiln, kiln.rating.temperature.kelvin()).total > 0.0
-        assert kind.draft is not None
-        assert kind.draft(kiln, kiln.rating.temperature.kelvin()) > -1e-3
-        assert tube_kiln_heat.wood_settled(kiln, 1400.0).kept > 0.0
+    assert kind.loss(kiln, kiln.rating.temperature.kelvin()).total > 0.0
+    assert kind.draft is not None
+    assert kind.draft(kiln, kiln.rating.temperature.kelvin()) > -1e-3
+    assert tube_kiln_heat.wood_settled(kiln, 1400.0).kept > 0.0
 
-        if path in (ANAGAMA, BAE, CONRAD, TAMBA):
-            fig = kind.sheet(kiln, built)
-            try:
-                assert isinstance(fig, Figure)
-                assert label_clashes(fig) == []
-                assert geometry_label_clashes(fig) == []
-            finally:
-                fig.clear()
+    if path in (ANAGAMA, BAE, CONRAD, TAMBA):
+        fig = kind.sheet(kiln, built)
+        try:
+            assert isinstance(fig, Figure)
+            assert label_clashes(fig) == []
+            assert geometry_label_clashes(fig) == []
+        finally:
+            fig.clear()
 
-        if path is not BAE:
-            rep = kind.report(kiln, built)
-            assert isinstance(rep, tube_kiln_report.TubeKilnReport)
-            assert rep.firing.reached is True
-            assert rep.empty.reached is True
-            data = rep.to_dict()
-            assert data["name"] == kiln.name
-            assert data["firing"]["reached"] is True
-            assert kiln.name in rep.markdown()
-            hc = kind.heat_chart(kiln, rep)
-            hc.clear()
-            if path is ANAGAMA:
-                anagama_rep = rep
+    if path is not BAE:
+        rep = kind.report(kiln, built)
+        assert isinstance(rep, tube_kiln_report.TubeKilnReport)
+        assert rep.firing.reached is True
+        assert rep.empty.reached is True
+        data = rep.to_dict()
+        assert data["name"] == kiln.name
+        assert data["firing"]["reached"] is True
+        assert kiln.name in rep.markdown()
+        hc = kind.heat_chart(kiln, rep)
+        hc.clear()
 
+
+def test_wave3_tube_variants_and_refusals(monkeypatch: pytest.MonkeyPatch) -> None:
     # Pointed vault & printed=None & "differs" heat rule coverage without 72h climb loop
-    assert anagama_rep is not None
+    anagama_k = load(ANAGAMA)
+    assert isinstance(anagama_k, TubeKiln)
+    firing_ok = tube_kiln_heat.fire(anagama_k, loaded=True)
+    empty_ok = tube_kiln_heat.fire(anagama_k, loaded=False)
     pointed = _variant(
         CONRAD,
         chamber__vault_shape="pointed",
@@ -119,9 +123,8 @@ def test_wave3_tube_reference_kilns_and_variants(monkeypatch: pytest.MonkeyPatch
         paced: bool = False,
         limit_hours: float = 72.0,
     ) -> StokedFiring:
-        assert anagama_rep is not None
         _ = paced, limit_hours
-        return anagama_rep.firing if loaded else anagama_rep.empty
+        return firing_ok if loaded else empty_ok
 
     monkeypatch.setattr(tube_kiln_heat, "fire", _fake_fire)
     rep_p = tube_kiln_report.report(pointed, build(pointed))
