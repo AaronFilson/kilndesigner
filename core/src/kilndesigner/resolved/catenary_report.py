@@ -12,6 +12,7 @@ from kilndesigner.resolved import catenary_heat
 from kilndesigner.resolved.box_gas_heat import BTU_HR, Flame
 from kilndesigner.resolved.catenary import CatenaryGeometry, CatenaryKiln, CatenarySolid
 from kilndesigner.resolved.catenary_heat import CatenaryPath
+from kilndesigner.resolved.doors import BrickedDoorSpec, DoorCheckResult, check_bricked_door
 from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.model import Value
 from kilndesigner.resolved.report import (
@@ -42,11 +43,12 @@ class CatenaryReport:
     path: CatenaryPath
     firing: Firing
     empty: Firing
+    door_check: DoorCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
         rating = self.loss.chamber
-        return {
+        out: dict[str, Any] = {
             "name": self.kiln.name,
             "geometry": {
                 "outside_width_m": g.outside_width,
@@ -96,6 +98,9 @@ class CatenaryReport:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.door_check is not None:
+            out["door_check"] = self.door_check.to_dict()
+        return out
 
     def markdown(self) -> str:
         loss, flame, p = self.loss, self.flame, self.path
@@ -156,6 +161,11 @@ class CatenaryReport:
             f"- {climb_text(self.firing)}",
             f"- {climb_text(self.empty)}",
             "",
+            *(
+                ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
+                if self.door_check is not None
+                else ()
+            ),
             "## Chosen, not from a source",
             "",
             *(f"- `{path}` = {v.value}: {v.choice}" for path, v in self.kiln.choices()),
@@ -336,7 +346,21 @@ def report(
         ),
         *_brick_limits(kiln, loss),
     ]
-    return CatenaryReport(kiln, g, tuple(checks), tuple(rules), loss, flame, path, fired, empty)
+    door_check = check_bricked_door(
+        BrickedDoorSpec(
+            opening_width_m=g.door_width,
+            opening_height_m=g.door_height,
+            door_thickness_m=g.door_thickness,
+            door_material=kiln.door.material.text(),
+            brick_length_m=g.brick_length,
+            brick_width_m=g.brick_width,
+            brick_thickness_m=g.brick_thickness,
+            course_orientation="stretcher",
+        )
+    )
+    return CatenaryReport(
+        kiln, g, tuple(checks), tuple(rules), loss, flame, path, fired, empty, door_check=door_check
+    )
 
 
 def heat_chart(kiln: CatenaryKiln, res: CatenaryReport) -> Figure:

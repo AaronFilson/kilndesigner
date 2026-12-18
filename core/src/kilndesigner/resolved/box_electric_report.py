@@ -15,6 +15,11 @@ from kilndesigner.resolved.box_electric import (
     BoxElectricSolid,
 )
 from kilndesigner.resolved.box_electric_heat import BoxElementDesign
+from kilndesigner.resolved.doors import (
+    DoorCheckResult,
+    HingedDoorSpec,
+    check_hinged_door,
+)
 from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.model import Value
 from kilndesigner.resolved.report import (
@@ -42,12 +47,13 @@ class BoxElectricReport:
     design: BoxElementDesign
     firing: Firing
     empty: Firing
+    door_check: DoorCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
         el = self.design
         rating = self.loss.chamber
-        return {
+        out: dict[str, Any] = {
             "name": self.kiln.name,
             "geometry": {
                 "outside_width_m": g.outside_width,
@@ -71,6 +77,9 @@ class BoxElectricReport:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.door_check is not None:
+            out["door_check"] = self.door_check.to_dict()
+        return out
 
     def markdown(self) -> str:
         loss, el = self.loss, self.design
@@ -118,6 +127,11 @@ class BoxElectricReport:
             f"- {climb_text(self.firing)}",
             f"- {climb_text(self.empty)}",
             "",
+            *(
+                ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
+                if self.door_check is not None
+                else ()
+            ),
             "## Chosen, not from a source",
             "",
             *(f"- `{path}` = {v.value}: {v.choice}" for path, v in self.kiln.choices()),
@@ -275,7 +289,26 @@ def report(
         ),
         *_brick_limits(kiln, loss),
     ]
-    return BoxElectricReport(kiln, g, tuple(checks), tuple(rules), loss, el, fired, empty)
+    door_check = check_hinged_door(
+        HingedDoorSpec(
+            door_width_m=g.door_width,
+            door_height_m=g.door_height,
+            door_thickness_m=g.door_thickness,
+            door_material=kiln.door.material.text(),
+            frame_section=g.frame_angle,
+            hinge_count=3 if g.door_height < 1.2 else 4,
+            hinge_length_m=min(9.0 * IN, 0.25 * g.door_height),
+            seal_distance_m=g.wall,
+            gasket_thickness_m=g.door_gasket,
+            backup_thickness_m=g.door_backup,
+            backup_material=(
+                kiln.door.backup_material.text() if kiln.door.backup_material is not None else None
+            ),
+        )
+    )
+    return BoxElectricReport(
+        kiln, g, tuple(checks), tuple(rules), loss, el, fired, empty, door_check=door_check
+    )
 
 
 def heat_chart(kiln: BoxElectricKiln, res: BoxElectricReport) -> Figure:

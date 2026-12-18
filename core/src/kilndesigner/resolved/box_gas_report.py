@@ -15,6 +15,7 @@ from kilndesigner import library
 from kilndesigner.resolved import box_gas_heat
 from kilndesigner.resolved.box_gas import BoxGasKiln, BoxGeometry, BoxSolid, frame_steel
 from kilndesigner.resolved.box_gas_heat import Flame
+from kilndesigner.resolved.doors import BrickedDoorSpec, DoorCheckResult, check_bricked_door
 from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.gas_path import GasPath, gas_path
 from kilndesigner.resolved.ironwork import (
@@ -66,6 +67,7 @@ class BoxReport:
     empty: Firing
     frame: tuple[Steel, ...] = ()
     frame_check: FrameCheckResult | None = None
+    door_check: DoorCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -130,6 +132,8 @@ class BoxReport:
                     None if self.frame_check is None else self.frame_check.to_dict()
                 ),
             }
+        if self.door_check is not None:
+            out["door_check"] = self.door_check.to_dict()
         return out
 
     def _path_lines(self) -> list[str]:
@@ -232,6 +236,11 @@ class BoxReport:
                 ]
                 if self.frame
                 else []
+            ),
+            *(
+                ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
+                if self.door_check is not None
+                else ()
             ),
             "## Chosen, not from a source",
             "",
@@ -363,17 +372,13 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
     members = frame_steel(kiln, g)
     f_check: FrameCheckResult | None = None
     if kiln.frame is not None:
-        arch_mat = library.material(kiln.arch.material.text())
-        arch_rho = (
-            si(parse_quantity(arch_mat.density, "[density]"), "kg/m**3")
-            if arch_mat.density is not None
-            else 890.0
+        arch_rho = si(
+            parse_quantity(library.material(kiln.arch.material.text()).density, "[density]"),
+            "kg/m**3",
         )
-        fill_mat = library.material(kiln.arch.fill_material.text())
-        fill_rho = (
-            si(parse_quantity(fill_mat.density, "[density]"), "kg/m**3")
-            if fill_mat.density is not None
-            else 0.0
+        fill_rho = si(
+            parse_quantity(library.material(kiln.arch.fill_material.text()).density, "[density]"),
+            "kg/m**3",
         )
         rod = tie_rod_spec(kiln.frame.tie_rod.text()) if kiln.frame.tie_rod is not None else None
         spring = (
@@ -413,6 +418,15 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
                 "HarbisonWalker 12,000 psi hot-binding limit (kiln-hardware.md §4.7.4).",
             )
         )
+    door_check = check_bricked_door(
+        BrickedDoorSpec(
+            opening_width_m=g.width,
+            opening_height_m=g.door_top,
+            door_thickness_m=g.door,
+            door_material=kiln.door.material.text(),
+            course_orientation="stretcher",
+        )
+    )
     return BoxReport(
         kiln,
         g,
@@ -425,6 +439,7 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
         empty,
         frame=members,
         frame_check=f_check,
+        door_check=door_check,
     )
 
 

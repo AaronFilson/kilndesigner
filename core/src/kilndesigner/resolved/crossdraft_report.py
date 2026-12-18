@@ -12,6 +12,7 @@ from kilndesigner.resolved import crossdraft_heat
 from kilndesigner.resolved.box_gas_heat import BTU_HR, Flame
 from kilndesigner.resolved.crossdraft import CrossdraftGeometry, CrossdraftKiln, CrossdraftSolid
 from kilndesigner.resolved.crossdraft_heat import CrossdraftPath
+from kilndesigner.resolved.doors import BrickedDoorSpec, DoorCheckResult, check_bricked_door
 from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.ironwork import (
     ArchThrustInput,
@@ -54,6 +55,7 @@ class CrossdraftReport:
     empty: Firing
     frame: tuple[Steel, ...] = ()
     frame_check: FrameCheckResult | None = None
+    door_check: DoorCheckResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -115,6 +117,8 @@ class CrossdraftReport:
                     None if self.frame_check is None else self.frame_check.to_dict()
                 ),
             }
+        if self.door_check is not None:
+            out["door_check"] = self.door_check.to_dict()
         return out
 
     def markdown(self) -> str:
@@ -187,6 +191,11 @@ class CrossdraftReport:
                 ]
                 if self.frame
                 else []
+            ),
+            *(
+                ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
+                if self.door_check is not None
+                else ()
             ),
             "## Chosen, not from a source",
             "",
@@ -367,11 +376,9 @@ def report(
     members = g.frame_steel
     f_check: FrameCheckResult | None = None
     if g.corner_angle is not None:
-        arch_mat = library.material(kiln.arch.material.text())
-        arch_rho = (
-            si(parse_quantity(arch_mat.density, "[density]"), "kg/m**3")
-            if arch_mat.density is not None
-            else 890.0
+        arch_rho = si(
+            parse_quantity(library.material(kiln.arch.material.text()).density, "[density]"),
+            "kg/m**3",
         )
         arch_len = g.body_depth if g.spans == "across" else g.outside_width
         rod = tie_rod_spec(g.tie_rod_name) if g.tie_rod_name is not None else None
@@ -410,6 +417,18 @@ def report(
                 "HarbisonWalker 12,000 psi hot-binding limit (kiln-hardware.md §4.7.4).",
             )
         )
+    door_check = check_bricked_door(
+        BrickedDoorSpec(
+            opening_width_m=g.door_width,
+            opening_height_m=g.door_height,
+            door_thickness_m=g.door_thickness,
+            door_material=kiln.door.material.text(),
+            brick_length_m=g.brick_length,
+            brick_width_m=g.brick_width,
+            brick_thickness_m=g.brick_thickness,
+            course_orientation="stretcher",
+        )
+    )
     return CrossdraftReport(
         kiln,
         g,
@@ -422,6 +441,7 @@ def report(
         empty,
         frame=members,
         frame_check=f_check,
+        door_check=door_check,
     )
 
 

@@ -16,6 +16,13 @@ from kilndesigner import library
 from kilndesigner.resolved import updraft_heat
 from kilndesigner.resolved.box_gas_heat import BTU_HR, Flame
 from kilndesigner.resolved.box_gas_report import COLD_START, RULE_1, RULE_1_REFERENCE
+from kilndesigner.resolved.doors import (
+    BrickedDoorSpec,
+    DoorCheckResult,
+    HingedDoorSpec,
+    check_bricked_door,
+    check_hinged_door,
+)
 from kilndesigner.resolved.firing import Firing, SteadyLoss
 from kilndesigner.resolved.ironwork import (
     ArchThrustInput,
@@ -111,6 +118,7 @@ class UpdraftReport:
     empty: Firing
     frame: tuple[Steel, ...] = ()
     frame_check: FrameCheckResult | None = None
+    door_check: DoorCheckResult | None = None
 
     def _steel_rows(self) -> list[tuple[str, str, int, float, float]]:
         """The frame by what each member does: role, section, count, metres and kilograms."""
@@ -181,6 +189,7 @@ class UpdraftReport:
                     else {}
                 ),
             },
+            **({"door_check": self.door_check.to_dict()} if self.door_check is not None else {}),
             "path": _path_dict(self.path),
             "path_cold": _path_dict(self.cold),
             "flame": {
@@ -328,6 +337,11 @@ class UpdraftReport:
                 )
                 if self.frame_check is not None
                 else ("### Shop cut list", "", cut_list_markdown(self.frame), "")
+            ),
+            *(
+                ("## Door mechanics & clearances", "", self.door_check.markdown(), "")
+                if self.door_check is not None
+                else ()
             ),
             "## Chosen, not from a source",
             "",
@@ -807,6 +821,32 @@ def report(kiln: UpdraftKiln, solid: UpdraftSolid) -> UpdraftReport:
             overburden_density_kg_m3=backup_dens,
         )
     )
+    door_check: DoorCheckResult
+    if isinstance(g, BoxGeometry):
+        door_check = check_hinged_door(
+            HingedDoorSpec(
+                door_width_m=2.0 * g.door_edge,
+                door_height_m=g.door_top - g.door_bottom,
+                door_thickness_m=g.door,
+                door_material=kiln.door.material.text(),
+                frame_section=g.door_frame,
+                hinge_count=g.hinges,
+                hinge_length_m=g.hinge_length,
+                latch_count=g.latches,
+                seal_distance_m=g.seal_distance,
+                header_section=g.top_tie,
+            )
+        )
+    else:
+        door_check = check_bricked_door(
+            BrickedDoorSpec(
+                opening_width_m=g.opening,
+                opening_height_m=g.opening_height,
+                door_thickness_m=g.door,
+                door_material=kiln.door.material.text(),
+                course_orientation="stretcher",
+            )
+        )
     rules = [
         within_check(
             "Burner input for the chamber's size",
@@ -906,6 +946,7 @@ def report(kiln: UpdraftKiln, solid: UpdraftSolid) -> UpdraftReport:
         empty,
         all_steel(g),
         frame_check,
+        door_check,
     )
 
 

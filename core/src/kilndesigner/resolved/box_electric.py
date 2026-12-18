@@ -18,10 +18,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from kilndesigner.resolved import laid, steel
+from kilndesigner.resolved import doors, laid, steel
 from kilndesigner.resolved.model import Load, Rating, Resolved, Site, Strict, Value
 from kilndesigner.resolved.solid import KilnPart, Solid, box, cylinder_at, less
-from kilndesigner.resolved.steel import Member, angle
+from kilndesigner.resolved.steel import IN, Member, angle
 
 
 def _wall_shape(
@@ -74,6 +74,8 @@ class Door(Strict):
     backup_material: Value | None = None
     width: Value | None = None
     height: Value | None = None
+    hinged: Value | None = None
+    gasket: Value | None = None
 
 
 class BoxElements(Strict):
@@ -161,6 +163,8 @@ class BoxElectricGeometry:
     peeps_count: int
     peep_diameter: float
     frame_angle: steel.Angle
+    door_hinged: bool = False
+    door_gasket: float = 0.0
 
     @staticmethod
     def of(kiln: BoxElectricKiln) -> BoxElectricGeometry:
@@ -194,6 +198,10 @@ class BoxElectricGeometry:
             raise ValueError("door must fit chamber opening and have positive thickness")
         if dbak > 0 and d.backup_material is None:
             raise ValueError("door.backup_material is required when door.backup > 0")
+        door_hinged = False if d.hinged is None else bool(d.hinged.count())
+        door_gasket = 0.0 if d.gasket is None else d.gasket.metres()
+        if door_gasket < 0.0:
+            raise ValueError("door.gasket thickness must be non-negative")
 
         el = kiln.elements
         power = (
@@ -256,6 +264,8 @@ class BoxElectricGeometry:
             peeps_count=peeps_cnt,
             peep_diameter=peep_d,
             frame_angle=f_ang,
+            door_hinged=door_hinged,
+            door_gasket=door_gasket,
         )
 
     @property
@@ -276,7 +286,7 @@ class BoxElectricGeometry:
 
     @property
     def front_extent(self) -> float:
-        return max(self.total_wall, self.total_door)
+        return max(self.total_wall, self.total_door + self.door_gasket)
 
     @property
     def outside_width(self) -> float:
@@ -463,7 +473,7 @@ def build(kiln: BoxElectricKiln) -> BoxElectricSolid:
             "x",
             -g.door_width / 2,
             g.door_width / 2,
-            -g.door_thickness,
+            -g.door_thickness - g.door_gasket,
             0.0,
             shape=door_shape,
         ),
@@ -478,7 +488,10 @@ def build(kiln: BoxElectricKiln) -> BoxElectricSolid:
             sol = dp.solid
             for pz in zs:
                 hole = cylinder_at(
-                    (0.0, -g.total_door - 0.1, pz), (0.0, 1.0, 0.0), r_peep, g.total_door + 0.2
+                    (0.0, -g.total_door - g.door_gasket - 0.1, pz),
+                    (0.0, 1.0, 0.0),
+                    r_peep,
+                    g.total_door + 0.2,
                 )
                 sol = less(sol, hole)
             trimmed_door.append(KilnPart(dp.name, dp.kind, dp.material, sol))
@@ -486,8 +499,8 @@ def build(kiln: BoxElectricKiln) -> BoxElectricSolid:
     parts += door_parts
     if g.door_backup > laid.HAIR and kiln.door.backup_material is not None:
         db_sol = box(
-            (-g.door_width / 2, -g.total_door, 0.0),
-            (g.door_width / 2, -g.door_thickness, g.door_height),
+            (-g.door_width / 2, -g.total_door - g.door_gasket, 0.0),
+            (g.door_width / 2, -g.door_thickness - g.door_gasket, g.door_height),
         )
         if g.peeps_count > 0:
             r_peep = g.peep_diameter / 2
@@ -496,7 +509,10 @@ def build(kiln: BoxElectricKiln) -> BoxElectricSolid:
                 db_sol = less(
                     db_sol,
                     cylinder_at(
-                        (0.0, -g.total_door - 0.1, pz), (0.0, 1.0, 0.0), r_peep, g.total_door + 0.2
+                        (0.0, -g.total_door - g.door_gasket - 0.1, pz),
+                        (0.0, 1.0, 0.0),
+                        r_peep,
+                        g.total_door + 0.2,
                     ),
                 )
         parts.append(KilnPart("door backup", "door", kiln.door.backup_material.text(), db_sol))
@@ -523,5 +539,22 @@ def build(kiln: BoxElectricKiln) -> BoxElectricSolid:
     # 5. Perimeter steel angle-iron frame (Olsen p.248)
     for m in g.frame_steel:
         parts.append(KilnPart(m.name, "steel", m.section.name, m.solid))
+    if g.door_hinged or g.door_gasket > laid.HAIR:
+        y_face = -(g.total_door + g.door_gasket)
+        hw_parts = doors.hinged_door_parts(
+            x_hinge=-g.door_width / 2,
+            x_latch=g.door_width / 2,
+            y_face=y_face,
+            y_jamb=0.0,
+            z_low=0.0,
+            z_high=g.door_height,
+            hinge_zs=(0.18 * g.door_height, 0.50 * g.door_height, 0.82 * g.door_height)
+            if g.door_hinged
+            else (),
+            latch_zs=(0.30 * g.door_height, 0.70 * g.door_height) if g.door_hinged else (),
+            hinge_length_m=min(9.0 * IN, 0.25 * g.door_height),
+            gasket_thickness_m=g.door_gasket,
+        )
+        parts += hw_parts
 
     return Solid(g, tuple(parts))
