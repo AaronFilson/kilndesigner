@@ -1736,7 +1736,19 @@ describe("KilnFormEditor", () => {
     fireEvent.change(screen.getByLabelText("Crown height (m)"), { target: { value: "1.2" } });
     fireEvent.click(screen.getByLabelText("Car / shuttle kiln"));
 
+    // Door, Bag Wall & Firebox controls (visible for non-round shapes, firebox visible for wood/solid/oil)
+    expect(screen.getByText("Door, Bag Wall & Firebox")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Door width (m)"), { target: { value: "0.55" } });
+    fireEvent.change(screen.getByLabelText("Door height (m)"), { target: { value: "0.8" } });
+    fireEvent.change(screen.getByLabelText("Bag wall height (m)"), { target: { value: "0.4" } });
+    fireEvent.change(screen.getByLabelText("Bag wall thickness (m)"), { target: { value: "0.114" } });
+    fireEvent.change(screen.getByLabelText("Heating kind"), { target: { value: "wood" } });
+    fireEvent.change(screen.getByLabelText("Firebox width (m)"), { target: { value: "0.45" } });
+    fireEvent.change(screen.getByLabelText("Firebox length (m)"), { target: { value: "0.6" } });
+    fireEvent.change(screen.getByLabelText("Heating kind"), { target: { value: "gas" } });
+
     fireEvent.change(screen.getByLabelText("Chamber shape"), { target: { value: "polygon" } });
+    expect(screen.queryByText("Door, Bag Wall & Firebox")).toBeNull();
     fireEvent.change(screen.getByLabelText("Diameter (m)"), { target: { value: "1.0" } });
     fireEvent.change(screen.getByLabelText("Polygon sides"), { target: { value: "12" } });
 
@@ -2836,10 +2848,111 @@ describe("V2SheetChecksView", () => {
           printed_hi: 4.0,
           unit: "h",
           predicted: 3.8,
+          delta_pct: 1.3,
           status: "match",
           citation: "Olsen p. 139",
         },
+        {
+          metric: "fuel_input",
+          label: "Fuel Input",
+          printed_lo: 20.0,
+          printed_hi: 25.0,
+          unit: "kg",
+          predicted: 21.0,
+          delta_pct: -2.5,
+          status: "within_band",
+          citation: "Olsen p. 139",
+        },
       ],
+      reference_cohort: {
+        cohort_label: "Downdraft Fuel Kilns",
+        cohort_size: 24,
+        envelope_status: "near_envelope",
+        summary: "Inside core cohort volume and wall thickness ranges; long chimney.",
+        metrics: [
+          {
+            metric: "chamber_volume_m3",
+            label: "Chamber Volume",
+            unit: "m³",
+            user_value: 0.45,
+            cohort_min: 0.2,
+            cohort_p10: 0.3,
+            cohort_median: 0.4,
+            cohort_p90: 0.8,
+            cohort_max: 1.2,
+            delta_vs_median_pct: 12.5,
+            regime: "interpolated",
+            guidance: "Within core built range",
+            sample_size: 24,
+            reference_ids: ["fast-fire"],
+          },
+          {
+            metric: "wall_thickness_m",
+            label: "Wall Thickness",
+            unit: "m",
+            user_value: 0.23,
+            cohort_min: 0.11,
+            cohort_p10: 0.15,
+            cohort_median: 0.23,
+            cohort_p90: 0.26,
+            cohort_max: 0.34,
+            delta_vs_median_pct: -1.0,
+            regime: "near_envelope",
+            guidance: "Near edge of cohort walls",
+            sample_size: 24,
+            reference_ids: ["fast-fire"],
+          },
+          {
+            metric: "chimney_height_m",
+            label: "Chimney Height",
+            unit: "m",
+            user_value: 5.2,
+            cohort_min: 2.4,
+            cohort_p10: 2.8,
+            cohort_median: 3.4,
+            cohort_p90: 4.2,
+            cohort_max: 4.8,
+            delta_vs_median_pct: 52.9,
+            regime: "extrapolated_high",
+            guidance: "Above max reference stack height",
+            sample_size: 24,
+            reference_ids: ["fast-fire"],
+          },
+          {
+            metric: "aspect_ratio",
+            label: "Aspect Ratio",
+            unit: "ratio",
+            user_value: 1.0,
+            cohort_min: 1.0,
+            cohort_p10: 1.0,
+            cohort_median: 1.0,
+            cohort_p90: 1.0,
+            cohort_max: 1.0,
+            delta_vs_median_pct: null,
+            regime: "extrapolated_low",
+            guidance: "Flat cohort baseline",
+            sample_size: 24,
+            reference_ids: ["fast-fire"],
+          },
+        ],
+        neighbors: [
+          {
+            kiln_id: "fast-fire",
+            name: "Olsen Fast-Fire",
+            citation: "Olsen Fig 11.4",
+            similarity_score: 0.94,
+            volume_m3: 0.45,
+            target_cone: "10",
+            printed_firing_hours: [3.5, 4.0],
+            shared_traits: ["downdraft", "sprung arch", "reduction", "brick"],
+            fuel_kind: "wood",
+            draft_kind: "down",
+            roof_form: "vault",
+            rated_input_kw: 85,
+            power_density_kw_m3: 189,
+          },
+        ],
+      },
       spatial_cones: {
         probes: { front_bottom: 9.8, center: 10.0, back_crown: 9.5 },
         cone_min: 9.5,
@@ -2896,6 +3009,16 @@ describe("V2SheetChecksView", () => {
       </UnitsProvider>,
     );
     expect(screen.getByText("Reference Match Scorecard")).toBeTruthy();
+    expect(screen.getByText("+1.3%")).toBeTruthy();
+    expect(screen.getByText("-2.5%")).toBeTruthy();
+    expect(screen.getByText("Reference Cohort Benchmark (Interpolation / Extrapolation)")).toBeTruthy();
+    expect(screen.getByText(/24 built kilns/)).toBeTruthy();
+    expect(screen.getByText("Nearest Built Reference Precedents")).toBeTruthy();
+    expect(screen.getByText("Olsen Fast-Fire")).toBeTruthy();
+    expect(container.querySelector(".error")).toBeNull();
+    expect(container.querySelector(".warning")).toBeNull();
+    expect(container.querySelector(".problems")).toBeNull();
+    expect(container.querySelector(".level")).toBeNull();
     expect(screen.getByText("Spatial Cone Uniformity (2.5D Oseen)")).toBeTruthy();
     expect(screen.getByText("Transient Firing Curve")).toBeTruthy();
     expect(screen.getByText("Explicit Resolved Choices")).toBeTruthy();

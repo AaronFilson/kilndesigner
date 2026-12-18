@@ -1130,3 +1130,25 @@ async def test_v2_phase_g_bricks_schedule_and_engineering_endpoints(
     for ep in ("/api/v2/bricks", "/api/v2/engineering"):
         bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
         assert bad.status_code == 422, ep
+
+
+async def test_v2_resolved_cad_endpoint(v2_client: httpx.AsyncClient) -> None:
+    tmpl_src = TEMPLATE_ELECTRIC.read_text(encoding="utf-8")
+
+    cad_resp = await v2_client.post(
+        "/api/v2/resolved-cad",
+        json={"source": tmpl_src, "tolerance_mm": 8.0},
+    )
+    assert cad_resp.status_code == 200, cad_resp.text
+    cad = schemas.V2ResolvedCadResponse.model_validate(cad_resp.json())
+    assert cad.part_count > 0
+    assert cad.mesh.part_count > 0
+    assert "<svg" in cad.sheet_svg
+    assert cad.bom.totals.part_count > 0
+    assert len(cad.snapping_notes) > 0
+
+    bad = await v2_client.post(
+        "/api/v2/resolved-cad",
+        json={"source": "schema: 2\nname: bad\n", "tolerance_mm": 8.0},
+    )
+    assert bad.status_code == 422

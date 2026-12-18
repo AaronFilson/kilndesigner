@@ -1418,6 +1418,22 @@ async def post_v2_synthesize_resolved(
     return await anyio.to_thread.run_sync(_run)
 
 
+@router.post("/v2/resolved-cad")
+async def post_v2_resolved_cad(
+    body: schemas.V2ResolvedCadRequest,
+) -> schemas.V2ResolvedCadResponse:
+    """Translate a ``schema: 2`` kiln into a brick-by-brick ``schema: 3`` OpenCascade CAD model."""
+
+    def _run() -> schemas.V2ResolvedCadResponse:
+        from kilndesigner.resolved.from_spec import resolved_cad_from_spec
+
+        spec = read_v2_design(body)
+        built = resolved_cad_from_spec(spec, tolerance_mm=body.tolerance_mm)
+        return schemas.V2ResolvedCadResponse.model_validate(built.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
 @router.get("/v2/resolved")
 async def list_v2_resolved() -> list[schemas.V2ResolvedSummary]:
     """List all ``schema: 3`` OpenCascade brick-by-brick CAD models."""

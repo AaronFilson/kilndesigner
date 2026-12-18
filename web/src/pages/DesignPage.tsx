@@ -25,6 +25,7 @@ import {
   useV2Firing,
   useV2Geometry,
   useV2Hardware,
+  useV2ResolvedCad,
 } from "../api";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { KilnFormEditor } from "../components/KilnFormEditor";
@@ -45,7 +46,7 @@ import { appendSnippet, setDesignName } from "../yamlQuickEdit";
 
 type DesignOutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
 type EditorMode = "yaml" | "form";
-type GeometryViewMode = "2d" | "3d";
+type GeometryViewMode = "cad-3d" | "cad-sheet" | "2d" | "3d";
 
 function slugFor(name: string, fallback: string): string {
   const slug = name
@@ -164,8 +165,9 @@ function V2DesignView({ design }: { design: Design }) {
 
   const initialSnapshot = parseShareFromSearch(window.location.search);
   const [source, setSource] = useState(initialSnapshot?.source ?? design.latest.source);
+  const [cadSource, setCadSource] = useState(source);
   const [editorMode, setEditorMode] = useState<EditorMode>("yaml");
-  const [viewDim, setViewDim] = useState<GeometryViewMode>("2d");
+  const [viewDim, setViewDim] = useState<GeometryViewMode>("cad-3d");
   const [hasEdited, setHasEdited] = useState(
     Boolean(initialSnapshot && initialSnapshot.source !== design.latest.source),
   );
@@ -188,7 +190,9 @@ function V2DesignView({ design }: { design: Design }) {
   const buildKey = design.latest.build_key;
   const build = useBuild(buildKey);
   const v2Report = useV2BuildReport(build.data);
-  const geometry = useV2Geometry(source, true, true);
+  const cadActive = viewDim === "cad-3d" || viewDim === "cad-sheet";
+  const resolvedCad = useV2ResolvedCad(cadSource, cadActive, 4.0);
+  const geometry = useV2Geometry(source, !cadActive, true);
   const bom = useV2Bom(source, rightTab === "bom");
   const bricks = useV2Bricks(source, rightTab === "bom" && showCourses);
   const checks = useV2Checks(source, rightTab === "checks");
@@ -210,6 +214,12 @@ function V2DesignView({ design }: { design: Design }) {
     setHasEdited(true);
     setSource(next);
   };
+
+  useEffect(() => {
+    if (source === cadSource) return;
+    const timer = window.setTimeout(() => setCadSource(source), 500);
+    return () => window.clearTimeout(timer);
+  }, [source, cadSource]);
 
   useEffect(() => {
     if (!hasEdited || !source.trim()) {
@@ -466,15 +476,39 @@ function V2DesignView({ design }: { design: Design }) {
         <section className="result-pane">
           <section className="geometry-panel">
             <div className="geometry-header">
-              <h2>{viewDim === "2d" ? "2D Plan & Cross-Section" : "3D Interactive Model"}</h2>
+              <h2>
+                {viewDim === "cad-3d"
+                  ? "Brick-by-Brick CAD (3D)"
+                  : viewDim === "cad-sheet"
+                    ? "Engineering Blueprint Sheet"
+                    : viewDim === "2d"
+                      ? "2D Plan & Cross-Section"
+                      : "3D Schematic Model"}
+              </h2>
               <div className="tabs compact" role="group" aria-label="Geometry view">
+                <button
+                  type="button"
+                  aria-pressed={viewDim === "cad-3d"}
+                  className={`tab${viewDim === "cad-3d" ? " active" : ""}`}
+                  onClick={() => setViewDim("cad-3d")}
+                >
+                  Brick CAD 3D
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewDim === "cad-sheet"}
+                  className={`tab${viewDim === "cad-sheet" ? " active" : ""}`}
+                  onClick={() => setViewDim("cad-sheet")}
+                >
+                  Blueprint Sheet
+                </button>
                 <button
                   type="button"
                   aria-pressed={viewDim === "2d"}
                   className={`tab${viewDim === "2d" ? " active" : ""}`}
                   onClick={() => setViewDim("2d")}
                 >
-                  2D
+                  Schematic 2D
                 </button>
                 <button
                   type="button"
@@ -482,20 +516,115 @@ function V2DesignView({ design }: { design: Design }) {
                   className={`tab${viewDim === "3d" ? " active" : ""}`}
                   onClick={() => setViewDim("3d")}
                 >
-                  3D
+                  Schematic 3D
                 </button>
               </div>
             </div>
-            {geometry.isLoading && <p className="muted">Updating 2D drawing…</p>}
-            {geometry.isError && (
-              <p className="muted">2D drawing unavailable: {geometry.error.message}</p>
+            {cadActive ? (
+              <>
+                {resolvedCad.isLoading && <p className="muted">Building brick-by-brick CAD…</p>}
+                {resolvedCad.isError && (
+                  <div className="cad-summary-bar">
+                    <span className="muted">
+                      Brick-by-brick CAD unavailable: {resolvedCad.error.message}
+                    </span>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => setViewDim("2d")}
+                    >
+                      Switch to Schematic 2D
+                    </button>
+                  </div>
+                )}
+                {resolvedCad.data && (
+                  <>
+                    {viewDim === "cad-3d" ? (
+                      <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} />
+                    ) : (
+                      <img
+                        src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedCad.data.sheet_svg)}`}
+                        alt={`Engineering blueprint sheet for ${design.name}`}
+                        style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
+                      />
+                    )}
+                    <div className="cad-summary-bar">
+                      <div className="cad-summary-meta">
+                        <span className="pill">{resolvedCad.data.kind}</span>
+                        <span>
+                          {resolvedCad.data.bom.totals.masonry_parts} masonry ·{" "}
+                          {resolvedCad.data.bom.totals.steel_parts} steel ·{" "}
+                          {resolvedCad.data.bom.totals.plumbing_parts} plumbing
+                        </span>
+                        {resolvedCad.data.bom.totals.estimated_mass_kg !== null &&
+                          resolvedCad.data.bom.totals.estimated_mass_kg !== undefined && (
+                            <span className="muted">
+                              ~{resolvedCad.data.bom.totals.estimated_mass_kg.toFixed(0)} kg
+                            </span>
+                          )}
+                      </div>
+                      <div className="cad-summary-actions">
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() =>
+                            downloadTextFile(
+                              `${slug}-schema3.yaml`,
+                              resolvedCad.data.yaml_text,
+                              "text/yaml",
+                            )
+                          }
+                        >
+                          Download schema: 3 YAML
+                        </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() =>
+                            downloadTextFile(
+                              `${slug}-blueprint.svg`,
+                              resolvedCad.data.sheet_svg,
+                              "image/svg+xml",
+                            )
+                          }
+                        >
+                          Download Blueprint SVG
+                        </button>
+                      </div>
+                    </div>
+                    {resolvedCad.data.snapping_notes.length > 0 && (
+                      <details className="working" style={{ marginTop: "0.5rem" }}>
+                        <summary>
+                          Brick-snapping &amp; CAD bridge notes (
+                          {resolvedCad.data.snapping_notes.length})
+                        </summary>
+                        <ul>
+                          {resolvedCad.data.snapping_notes.map((note, idx) => (
+                            <li key={`${note.parameter}-${idx}`}>
+                              <code>{note.parameter}</code> = {String(note.value ?? "")} —{" "}
+                              {note.reason}
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                {geometry.isLoading && <p className="muted">Updating 2D drawing…</p>}
+                {geometry.isError && (
+                  <p className="muted">2D drawing unavailable: {geometry.error.message}</p>
+                )}
+                {geometry.data &&
+                  (viewDim === "2d" ? (
+                    <KilnDrawing2D preview={geometry.data} />
+                  ) : (
+                    <KilnViewer3D preview={geometry.data} />
+                  ))}
+              </>
             )}
-            {geometry.data &&
-              (viewDim === "2d" ? (
-                <KilnDrawing2D preview={geometry.data} />
-              ) : (
-                <KilnViewer3D preview={geometry.data} />
-              ))}
           </section>
 
           <div className="tabs" role="tablist" aria-label="Design outputs">

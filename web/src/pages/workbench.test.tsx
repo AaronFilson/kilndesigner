@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { V2Report } from "../api";
+import type { V2Report, V2ResolvedCadResponse } from "../api";
 import type { V2GeometryPreview } from "../geometryTypes";
 import { UnitsProvider } from "../units";
 
@@ -175,6 +175,62 @@ const sampleGeometry: V2GeometryPreview = {
   missing: [],
 };
 
+const sampleResolvedCad: V2ResolvedCadResponse = {
+  name: "Test kiln",
+  kind: "box-gas",
+  yaml_text: "schema: 3\nkind: box-gas\nname: Test kiln\n",
+  part_count: 2,
+  total_volume_m3: 0.25,
+  counts_by_kind: { wall: 1, steel: 1 },
+  volumes_by_kind_m3: { wall: 0.2, steel: 0.05 },
+  mesh: {
+    id: "test-kiln",
+    name: "Test kiln",
+    units: "m",
+    part_count: 2,
+    bounds: { min: [-0.5, 0, 0], max: [0.5, 1.0, 1.0] },
+    parts: [
+      {
+        name: "left-wall-1",
+        kind: "wall",
+        material: "ifb-k23",
+        positions: [-0.5, 0, 0, -0.3, 0, 0, -0.3, 1.0, 0.8],
+        indices: [0, 1, 2],
+      },
+      {
+        name: "buckstay-1",
+        kind: "steel",
+        material: "a36-steel",
+        positions: [-0.6, 0, 0, -0.5, 0, 0, -0.55, 0.1, 1.0],
+        indices: [0, 1, 2],
+      },
+    ],
+  },
+  sheet_svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><rect width="100" height="50"/></svg>',
+  bom: {
+    id: "test-kiln",
+    name: "Test kiln",
+    kind: "box-gas",
+    rows: [],
+    totals: {
+      masonry_parts: 120,
+      steel_parts: 12,
+      plumbing_parts: 4,
+      estimated_mass_kg: 1240,
+      part_count: 136,
+      total_volume_m3: 0.7,
+    },
+  },
+  report_markdown: "# Test kiln CAD report",
+  snapping_notes: [
+    {
+      parameter: "cad_kernel",
+      value: "box-gas",
+      reason: "Matched sprung arch downdraft kernel.",
+    },
+  ],
+};
+
 const sampleLibrary: Library = {
   materials: [
     {
@@ -238,6 +294,7 @@ function stubDesignD1() {
   server.routes.set("GET /api/simulations/b2", () => new Response(null, { status: 404 }));
   server.routes.set("GET /api/library", () => json(sampleLibrary));
   server.routes.set("POST /api/v2/geometry", () => json(sampleGeometry));
+  server.routes.set("POST /api/v2/resolved-cad", () => json(sampleResolvedCad));
 }
 
 describe("DesignList workbench", () => {
@@ -401,6 +458,15 @@ describe("NewDesign workbench", () => {
     );
     expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
 
+    // Preview Brick CAD 3D and Blueprint Sheet on NewDesign
+    server.routes.set("POST /api/v2/resolved-cad", () => json(sampleResolvedCad));
+    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
+    await waitFor(() => expect(document.querySelector(".viewer-3d-frame")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Blueprint Sheet" }));
+    expect(await screen.findByAltText("Brick-by-brick blueprint sheet preview")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "2D Preview" }));
+    expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+
     // QuickEditBar edits & LibraryDrawer insert + close
     fireEvent.change(screen.getByLabelText("Name"), { target: { value: "My custom kiln" } });
     expect(yaml().state.doc.toString()).toContain("name: My custom kiln");
@@ -433,6 +499,7 @@ describe("NewDesign workbench", () => {
       json({ detail: [{ loc: ["parts", "chamber"], msg: "Missing chamber" }] }, 422),
     );
     server.routes.set("POST /api/v2/geometry", () => json({ detail: "Bad geometry" }, 422));
+    server.routes.set("POST /api/v2/resolved-cad", () => json({ detail: "CAD error" }, 422));
     server.routes.set("POST /api/designs", () =>
       json({ detail: [{ loc: ["schema"], msg: "schema: 2 required" }] }, 422),
     );
@@ -447,6 +514,9 @@ describe("NewDesign workbench", () => {
       expect(document.querySelector(".live-check-banner")?.textContent).toContain("Missing chamber"),
     );
     expect(await screen.findByText(/2D preview unavailable: Bad geometry/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
+    expect(await screen.findByText(/Brick-by-brick CAD unavailable: CAD error/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "2D Preview" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Library" }));
     expect(await screen.findByText("Library down")).toBeTruthy();
@@ -658,15 +728,23 @@ describe("DesignPage workbench", () => {
     // Live check does NOT run on initial mount before editing
     expect(server.log).not.toContain("POST /api/v2/check");
 
-    // 2D geometry & report loaded
+    // Default Brick CAD 3D, summary bar, Blueprint Sheet, and Schematic 2D
+    expect(await screen.findByText("120 masonry · 12 steel · 4 plumbing")).toBeTruthy();
+    expect(screen.getByText("~1240 kg")).toBeTruthy();
+    expect(screen.getByText("Brick-snapping & CAD bridge notes (1)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Download schema: 3 YAML" }));
+    fireEvent.click(screen.getByRole("button", { name: "Download Blueprint SVG" }));
+    fireEvent.click(screen.getByRole("button", { name: "Blueprint Sheet" }));
+    expect(await screen.findByAltText("Engineering blueprint sheet for Test kiln")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Schematic 2D" }));
     expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
     expect(await screen.findByRole("heading", { name: "Test kiln", level: 3 })).toBeTruthy();
 
     // Download YAML & report JSON
     fireEvent.click(screen.getByRole("button", { name: "Download YAML" }));
     fireEvent.click(screen.getByRole("button", { name: "Download report JSON" }));
-    expect(createUrl).toHaveBeenCalledTimes(2);
-    expect(click).toHaveBeenCalledTimes(2);
+    expect(createUrl).toHaveBeenCalledTimes(4);
+    expect(click).toHaveBeenCalledTimes(4);
     expect(revokeUrl).toHaveBeenCalledWith("blob:dl");
 
     // QuickEditBar edit -> triggers unsaved changes & debounced live check
@@ -735,6 +813,7 @@ describe("DesignPage workbench", () => {
     server.routes.set("POST /api/builds/b2", () => json(build("b2", { status: "running" })));
     server.routes.set("GET /api/library", () => json({ detail: "Library unreachable" }, 500));
     server.routes.set("POST /api/v2/geometry", () => json({ detail: "Geometry error" }, 422));
+    server.routes.set("POST /api/v2/resolved-cad", () => json({ detail: "CAD crashed" }, 500));
     server.routes.set("GET /api/designs/sym-1/versions/1", () =>
       json({ detail: "Version deleted" }, 404),
     );
@@ -756,6 +835,8 @@ describe("DesignPage workbench", () => {
     expect(click).toHaveBeenCalledTimes(1);
     expect(revokeUrl).toHaveBeenCalledWith("blob:sym");
 
+    expect(await screen.findByText(/Brick-by-brick CAD unavailable: CAD crashed/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Switch to Schematic 2D" }));
     expect(await screen.findByText(/2D drawing unavailable: Geometry error/)).toBeTruthy();
     expect(await screen.findByText(/The build failed: Build exploded/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Build again" }));
@@ -1357,12 +1438,16 @@ describe("DesignPage workbench", () => {
     await screen.findByRole("heading", { name: "Test kiln", level: 1 });
     expect(document.querySelector(".toolbar > .muted")?.textContent).toBe("Version 2");
 
-    // 2D default -> switch to 3D -> switch back to 2D
+    // Brick CAD 3D default -> Blueprint Sheet -> Schematic 2D -> Schematic 3D -> Schematic 2D
+    await waitFor(() => expect(document.querySelector(".viewer-3d-frame")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Blueprint Sheet" }));
+    expect(await screen.findByAltText("Engineering blueprint sheet for Test kiln")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Schematic 2D" }));
     expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "3D" }));
+    fireEvent.click(screen.getByRole("button", { name: "Schematic 3D" }));
     expect(document.querySelector(".viewer-3d-frame")).toBeTruthy();
     expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "2D" }));
+    fireEvent.click(screen.getByRole("button", { name: "Schematic 2D" }));
     expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
 
     // Copy share link (clipboard success + fallback)

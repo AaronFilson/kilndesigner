@@ -486,7 +486,7 @@ def _trim_to_catenary(
         hw_top = (
             inside_half_width(curve, b.high[2]) if b.high[2] <= curve.height + laid.HAIR else -1.0
         )
-        if max(abs(b.low[0]), abs(b.high[0])) <= hw_top - laid.HAIR:
+        if max(abs(b.low[0]), abs(b.high[0])) <= hw_top - 0.005:
             plain.append(b)
             continue
         raw = box(b.low, b.high)

@@ -70,6 +70,9 @@ export type V2ResolvedArticulation = Schemas["V2ResolvedArticulation"];
 export type V2ResolvedPartMesh = Schemas["V2ResolvedPartMesh"];
 export type V2ResolvedBounds3D = Schemas["V2ResolvedBounds3D"];
 export type V2ResolvedMeshResponse = Schemas["V2ResolvedMeshResponse"];
+export type V2ResolvedBomResponse = Schemas["V2ResolvedBomResponse"];
+export type V2ResolvedCadRequest = Schemas["V2ResolvedCadRequest"];
+export type V2ResolvedCadResponse = Schemas["V2ResolvedCadResponse"];
 export type V2SynthesizeResolvedResponse = Schemas["V2SynthesizeResolvedResponse"];
 
 export function createClient(baseUrl = "") {
