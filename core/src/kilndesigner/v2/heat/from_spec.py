@@ -28,6 +28,12 @@ from kilndesigner.outline import Outline
 from kilndesigner.thermal.surface import StillAirSurface
 from kilndesigner.thermal.transient import HeatCapacity, Layer
 from kilndesigner.units import Q_, parse_quantity, si
+from kilndesigner.v2.castables import (
+    CastableError,
+    CastableRecipe,
+    model_castable_mix,
+    studio_recipes,
+)
 from kilndesigner.v2.errors import NotModelledError as _BaseNotModelledError
 from kilndesigner.v2.heat import burners, gas, gasrad, rays
 from kilndesigner.v2.heat import draft as dr
@@ -566,16 +572,41 @@ def rated_fuel_from_spec(spec: KilnSpec, fuel: gas.Fuel) -> float | None:
     return total_watts / fuel.hhv
 
 
-def layer_from_spec(layer: LayerSpec) -> Layer:
-    """Build ``thermal.transient.Layer`` from a ``LayerSpec`` via ``library.material``."""
-    mat_id = layer.library or layer.material
-    if not mat_id:
-        raise HeatNotModelledError("lining layer has no material or library identifier")
+def layer_from_spec(layer: LayerSpec, spec: KilnSpec | None = None) -> Layer:
+    """Build ``thermal.transient.Layer`` from a ``LayerSpec`` via ``library`` or ``spec.mixes``."""
+    label = layer.library or layer.mix or layer.material
+    if not label:
+        raise HeatNotModelledError("lining layer has no material, library, or mix identifier")
     if layer.thickness is None:
-        raise HeatNotModelledError(f"{mat_id}: layer thickness is missing")
-    thickness = _point(layer.thickness, f"{mat_id}.thickness")
+        raise HeatNotModelledError(f"{label}: layer thickness is missing")
+    thickness = _point(layer.thickness, f"{label}.thickness")
     if thickness <= 0:
-        raise HeatNotModelledError(f"{mat_id}: layer thickness must be > 0, got {thickness}")
+        raise HeatNotModelledError(f"{label}: layer thickness must be > 0, got {thickness}")
+
+    if layer.mix is not None and layer.library is None:
+        recipe: CastableRecipe | None = None
+        if spec is not None:
+            for mix_spec in spec.mixes:
+                if mix_spec.id == layer.mix:
+                    try:
+                        recipe = CastableRecipe.from_spec(mix_spec)
+                    except CastableError as exc:
+                        raise HeatNotModelledError(str(exc)) from None
+                    break
+        if recipe is None:
+            preset = studio_recipes().get(layer.mix)
+            if preset is not None:
+                recipe = preset
+        if recipe is None:
+            raise HeatNotModelledError(
+                f"{layer.mix!r}: castable mix is not defined on KilnSpec.mixes"
+            )
+        try:
+            return model_castable_mix(recipe).to_layer(thickness)
+        except CastableError as exc:
+            raise HeatNotModelledError(str(exc)) from None
+
+    mat_id = layer.library or layer.material
     try:
         m = material(mat_id)
     except UnknownEntryError:
@@ -597,11 +628,11 @@ def layer_from_spec(layer: LayerSpec) -> Layer:
     return Layer(m.id, thickness, m.k, rho, cp)
 
 
-def wall_layers_from_spec(lining: LiningSpec) -> tuple[Layer, ...]:
+def wall_layers_from_spec(lining: LiningSpec, spec: KilnSpec | None = None) -> tuple[Layer, ...]:
     """Convert all layers of a ``LiningSpec`` into ``Layer`` objects (hot face first)."""
     if not lining.layers:
         raise HeatNotModelledError(f"{lining.name}: lining has no layers")
-    return tuple(layer_from_spec(layer) for layer in lining.layers)
+    return tuple(layer_from_spec(layer, spec=spec) for layer in lining.layers)
 
 
 def target_from_spec(
@@ -1294,7 +1325,7 @@ def _partial_lid_spec(spec: KilnSpec, rf: RoofSpec) -> tuple[float, float, Layer
 
     custom_layer: Layer | None = None
     for lin in rf.linings:
-        if lin.layers and (lin.layers[0].library or lin.layers[0].material):
+        if lin.layers and (lin.layers[0].library or lin.layers[0].material or lin.layers[0].mix):
             ly = lin.layers[0]
             if ly.thickness is None and rf.cover_thickness is not None:
                 from kilndesigner.v2.spec import LayerSpec as _LayerSpec
@@ -1302,7 +1333,7 @@ def _partial_lid_spec(spec: KilnSpec, rf: RoofSpec) -> tuple[float, float, Layer
                 ly = _LayerSpec(
                     ly.material, ly.library, ly.mix, rf.cover_thickness, ly.role, ly.bonded
                 )
-            custom_layer = layer_from_spec(ly)
+            custom_layer = layer_from_spec(ly, spec=spec)
             break
 
     if rf.cover_thickness is not None:
@@ -1637,11 +1668,17 @@ def draft_inputs_from_spec(spec: KilnSpec) -> DraftInputs:
 
 
 def _emissivity_line(material_id: str, cls: Emissivity = "nominal") -> Line:
-    kind = material(material_id).kind
+    if material_id.startswith("mix:"):
+        kind = "dense_castable" if material_id.endswith(":dense") else "insulating_castable"
+    else:
+        kind = material(material_id).kind
     keys, factor = EMISSIVITY_CLASS[cls]
     if kind not in keys:
         raise HeatNotModelledError(f"{material_id}: no hot-face emissivity sourced for {kind}")
     return line(keys[kind], factor)
+
+
+hot_face_emissivity_line = _emissivity_line
 
 
 def _face_linings(
@@ -1814,7 +1851,7 @@ def _build_face_wall(
     earth_info = _earth_backing(spec, ch, geom, base_face, linings, earth_duration)
     if earth_info is not None:
         earth_lin, buried_share, dur = earth_info
-        layers = wall_layers_from_spec(earth_lin)
+        layers = wall_layers_from_spec(earth_lin, spec=spec)
         t = sum(x.thickness for x in layers)
         a_out = _face_outside_area(geom, base_face, a_in, t)
         part_name = rf.name if (base_face == "roof" and spec.shells_covering(rf.name)) else ch.name
@@ -1837,7 +1874,7 @@ def _build_face_wall(
             wall.steps,
         )
 
-    layers = wall_layers_from_spec(linings[0])
+    layers = wall_layers_from_spec(linings[0], spec=spec)
     t = sum(x.thickness for x in layers)
     a_out = _face_outside_area(geom, base_face, a_in, t)
     soil: Ground | None = None
@@ -3864,7 +3901,7 @@ def series_model_from_spec(
                 f"{spec.id}: no WallSpec separating {spec.chambers[k].name!r} and "
                 f"{spec.chambers[k + 1].name!r}"
             )
-        bw_layers = wall_layers_from_spec(bw.lining)
+        bw_layers = wall_layers_from_spec(bw.lining, spec=spec)
         t_wall = sum(x.thickness for x in bw_layers)
         back_name = f"back {k + 1}"
         front_name = f"front {k + 2}"

@@ -503,7 +503,7 @@ def _build_tier_surface(
     earth_info = _tier_earth_backing(spec, ch, base_face, linings, z_lo, z_hi)
     if earth_info is not None:
         earth_lin, buried_share, dur = earth_info
-        layers = wall_layers_from_spec(earth_lin)
+        layers = wall_layers_from_spec(earth_lin, spec=spec)
         t = sum(x.thickness for x in layers)
         a_out = _face_outside_area(geom, base_face, a_in, t)
         part_name = rf.name if (base_face == "roof" and spec.shells_covering(rf.name)) else ch.name
@@ -526,7 +526,7 @@ def _build_tier_surface(
         extra_steps.extend(wall.steps)
         return None
 
-    layers = wall_layers_from_spec(linings[0])
+    layers = wall_layers_from_spec(linings[0], spec=spec)
     t = sum(x.thickness for x in layers)
     a_out = _face_outside_area(geom, base_face, a_in, t)
     soil: Ground | None = None

@@ -17,6 +17,21 @@ from kilndesigner.v2.bricks import (
     bricks_from_spec,
 )
 from kilndesigner.v2.builder import BuilderDraft, BuilderWallLayer, draft_from_spec, yaml_from_draft
+from kilndesigner.v2.castables import (
+    CastableError,
+    CastableFinding,
+    CastableModel,
+    CastableRecipe,
+    DryoutSchedule,
+    MeasuredMix,
+    MixPart,
+    burnout_exotherm_sheet,
+    check_castable_layer,
+    model_castable_mix,
+    service_limit_sheet,
+    solve_in_situ_clay_wall_zones,
+    studio_recipes,
+)
 from kilndesigner.v2.check_sheets import check_sheets_from_report
 from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
 from kilndesigner.v2.dxf import build_plan_dxf
@@ -59,7 +74,16 @@ from kilndesigner.v2.schedule import (
     furniture_from_spec,
     preset_schedules,
 )
-from kilndesigner.v2.spec import Band, KilnSpec, MissingField, from_design, load_spec
+from kilndesigner.v2.spec import (
+    Band,
+    CastableMixSpec,
+    KilnSpec,
+    MissingField,
+    MixIngredientSpec,
+    MixMeasuredSpec,
+    from_design,
+    load_spec,
+)
 from kilndesigner.v2.statics.from_spec import statics_band_from_spec
 
 __all__ = [
@@ -70,9 +94,15 @@ __all__ = [
     "BomMaterialTotal",
     "BuilderDraft",
     "BuilderWallLayer",
+    "CastableError",
+    "CastableFinding",
     "CastableItem",
+    "CastableMixSpec",
+    "CastableModel",
+    "CastableRecipe",
     "CourseLayout",
     "DoorHeaderAnalysis",
+    "DryoutSchedule",
     "ElectricSizing",
     "FaceThermalProfile",
     "FiringSchedule",
@@ -82,7 +112,11 @@ __all__ = [
     "GeometryPreview",
     "HybridFiringAnalysis",
     "KilnSpec",
+    "MeasuredMix",
     "MissingField",
+    "MixIngredientSpec",
+    "MixMeasuredSpec",
+    "MixPart",
     "MortarEstimate",
     "NotModelledError",
     "OutOfRangeError",
@@ -103,6 +137,8 @@ __all__ = [
     "build_plan_dxf",
     "build_plan_html",
     "build_plan_svg",
+    "burnout_exotherm_sheet",
+    "check_castable_layer",
     "check_sheets_from_report",
     "checks_from_report",
     "design_spec",
@@ -121,10 +157,14 @@ __all__ = [
     "load_from_spec",
     "load_spec",
     "loads_from_spec",
+    "model_castable_mix",
     "preset_schedules",
     "series_model_from_spec",
+    "service_limit_sheet",
+    "solve_in_situ_clay_wall_zones",
     "stacked_model_from_spec",
     "statics_band_from_spec",
+    "studio_recipes",
     "top_bottom_spread",
     "two_way_flow",
     "v2_build_key",
