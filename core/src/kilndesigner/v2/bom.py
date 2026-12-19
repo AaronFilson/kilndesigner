@@ -18,6 +18,13 @@ from kilndesigner.catenary import CatenaryCurve
 from kilndesigner.ingredients import ingredients as castable_ingredients
 from kilndesigner.library import Material, materials
 from kilndesigner.units import parse_quantity, si
+from kilndesigner.v2.castables import (
+    CastableError,
+    CastableModel,
+    CastableRecipe,
+    model_castable_mix,
+    studio_recipes,
+)
 from kilndesigner.v2.geometry import (
     BagWallPreview,
     ChimneyPreview,
@@ -29,6 +36,7 @@ from kilndesigner.v2.geometry import (
 from kilndesigner.v2.spec import (
     BagWallSpec,
     Band,
+    CastableMixSpec,
     ChamberSpec,
     KilnSpec,
     LayerSpec,
@@ -285,6 +293,29 @@ def _match_ingredients(
     return tuple(matched)
 
 
+def _resolve_modeled_mix(layer: LayerSpec, spec: KilnSpec) -> CastableModel | None:
+    if layer.mix is None:
+        return None
+    raw_castables = getattr(spec, "castables", None)
+    mix_obj: Any = None
+    if isinstance(raw_castables, Mapping):
+        mix_obj = raw_castables.get(layer.mix)
+    elif isinstance(raw_castables, Sequence) and not isinstance(raw_castables, (str, bytes)):
+        for candidate in raw_castables:
+            if getattr(candidate, "id", None) == layer.mix:
+                mix_obj = candidate
+                break
+    if isinstance(mix_obj, CastableMixSpec):
+        try:
+            return model_castable_mix(CastableRecipe.from_spec(mix_obj))
+        except CastableError:
+            return None
+    preset = studio_recipes().get(layer.mix)
+    if preset is not None:
+        return model_castable_mix(preset)
+    return None
+
+
 def _emit_layer_item(
     *,
     part_label: str,
@@ -300,7 +331,12 @@ def _emit_layer_item(
     seen_missing: set[tuple[str, str]],
 ) -> None:
     mat_label, mat_obj = _resolve_material(layer, mats)
-    mat_kind = mat_obj.kind if mat_obj is not None else None
+    modeled_mix = _resolve_modeled_mix(layer, spec) if mat_obj is None else None
+    mat_kind = (
+        mat_obj.kind
+        if mat_obj is not None
+        else (modeled_mix.material_kind if modeled_mix is not None else None)
+    )
     volume_m3 = area_m2 * thickness_m
 
     if mat_kind in _BRICK_KINDS:
@@ -315,7 +351,12 @@ def _emit_layer_item(
         courses = None
 
     fibre_rolls = math.ceil(area_m2 / FIBRE_ROLL_AREA_M2) if mat_kind in _FIBRE_KINDS else None
-    mass_kg = _material_density_kg_m3(mat_obj) * volume_m3 if mat_obj is not None else None
+    if mat_obj is not None:
+        mass_kg: float | None = _material_density_kg_m3(mat_obj) * volume_m3
+    elif modeled_mix is not None:
+        mass_kg = modeled_mix.fired_density_kg_m3 * volume_m3
+    else:
+        mass_kg = None
 
     items_out.append(
         BomItem(
@@ -335,32 +376,43 @@ def _emit_layer_item(
     )
 
     if mat_kind in _CASTABLE_KINDS or layer.mix is not None:
-        dry_density: float | None = None
-        if mat_obj is not None:
-            dry_density = _castable_dry_density_kg_m3(mat_obj)
-        else:
-            ing_lib = castable_ingredients()
-            if layer.mix is not None and layer.mix in ing_lib:
-                ing = ing_lib[layer.mix]
-                if ing.density is not None:
-                    dry_density = float(si(parse_quantity(ing.density), "kg/m**3"))
-
-        if dry_density is None:
-            _add_missing(
-                missing_out,
-                seen_missing,
-                f"{part_label}.castable_density",
-                f"no library material_required or density for castable {mat_label!r}",
+        if modeled_mix is not None:
+            shrink_vol_factor = max(
+                0.10,
+                (1.0 - modeled_mix.applied_linear_shrinkage_pct / 100.0) ** 3,
             )
-            dry_mass_kg = 0.0
-            bags_25kg = 0
-            water_lo = 0.0
-            water_hi = 0.0
-        else:
-            dry_mass_kg = dry_density * volume_m3
+            pour_volume_m3 = volume_m3 / shrink_vol_factor
+            dry_mass_kg = modeled_mix.dry_mass_per_cast_m3_kg * pour_volume_m3
             bags_25kg = math.ceil(dry_mass_kg / _BAG_MASS_KG)
-            water_lo = _CASTABLE_WATER_LO * dry_mass_kg
-            water_hi = _CASTABLE_WATER_HI * dry_mass_kg
+            water_lo = modeled_mix.water_liters_per_cast_m3 * pour_volume_m3
+            water_hi = water_lo
+        else:
+            dry_density: float | None = None
+            if mat_obj is not None:
+                dry_density = _castable_dry_density_kg_m3(mat_obj)
+            else:
+                ing_lib = castable_ingredients()
+                if layer.mix is not None and layer.mix in ing_lib:
+                    ing = ing_lib[layer.mix]
+                    if ing.density is not None:
+                        dry_density = float(si(parse_quantity(ing.density), "kg/m**3"))
+
+            if dry_density is None:
+                _add_missing(
+                    missing_out,
+                    seen_missing,
+                    f"{part_label}.castable_density",
+                    f"no library material_required or density for castable {mat_label!r}",
+                )
+                dry_mass_kg = 0.0
+                bags_25kg = 0
+                water_lo = 0.0
+                water_hi = 0.0
+            else:
+                dry_mass_kg = dry_density * volume_m3
+                bags_25kg = math.ceil(dry_mass_kg / _BAG_MASS_KG)
+                water_lo = _CASTABLE_WATER_LO * dry_mass_kg
+                water_hi = _CASTABLE_WATER_HI * dry_mass_kg
 
         castables_out.append(
             CastableItem(

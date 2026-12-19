@@ -951,3 +951,13 @@ Why HWI IC-1 (§14.2) warns against cold (`< 60 °F`) or wet curing with excess 
 - [S93] Exfoliated vermiculite refractory properties (mineral SG, loose bulk density `60–160 kg/m³`, `1300–1330 °C` melting, `800–1000 °C` continuous limit, ambient `k`), checked 2026-12-16 (secondary): https://www.webmineral.com ; https://www.palabora.com ; https://www.arciresa.es
 - [S94] Bubble alumina hollow-sphere refractory aggregate data (`3.95–3.99 g/cm³` solid corundum, `0.9–1.5 g/cm³` particle density, `500–1000 kg/m³` bulk density, `1750–1825 °C` service limit, `~2100 °C` melt), checked 2026-12-16 (secondary): https://www.gnpgraystar.com ; https://www.zircarceramics.com ; https://www.preciseceramic.com
 - [S95] Calcium aluminate cement hydrate conversion literature (`CAH₁₀`, `C₂AH₈`, `C₃AH₆` curing thresholds & ~50 % hydrate solid volume reduction), checked 2026-12-16 (secondary): https://www.azom.com ; https://materconstrucc.revistas.csic.es ; https://www.mdpi.com
+
+---
+
+## 18. Companion Studio & Home Mix Castable Reference (2026-12-18)
+
+See [studio-castables.md](studio-castables.md) for:
+1. Reconciliation of the early project research files (`castables/dense-castable.txt` and `castables/light-castable*.txt`), including the binder "dead-zone" (`550–1000 °C`) and hydraulic-set upgrades;
+2. Bagged North American studio fireclays & kaolins (`Greenstripe`, `Hawthorn Bond`, `Lincoln 60`, `EPK`, `Glomax LL`, `Goldart`) and the 3-state physics of **fireclay + water from a bag**;
+3. Expanded studio aggregates, agricultural pore-formers, and low-temperature binders (`firebrick-grog`, `crushed-ifb-k23/k26`, `tabular-alumina`, `rice-hulls`, `rice-hull-ash`, `straw`, `portland-cement`, `sodium-silicate`);
+4. Full-range (`250–2600 kg/m³`) effective thermal conductivity & specific-heat homogenization (3D randomly-oriented isotropic spheroid `Bruggeman 1935 / Norris, Sheng & Callegari 1985 / Zimmerman 1989` `DEM` + `Kiradjiev et al. 2019 [S46]` pore radiation with `Osborn 1985 [R5]` emissivity + multi-mineral $k_s(T)$ from `Munro 1997`, `Kingery et al. 1954`, `Hildmann & Schneider 2005`, `Horai 1971`, `Birch & Clark 1940`, and `VDI Heat Atlas`), validated against 34 published refractories/concretes (including the 7 real `ht.insulation.ASHRAE` entries) and 2D `scikit-fem` RVE finite-element homogenization (`[S96]`–`[S118]`).

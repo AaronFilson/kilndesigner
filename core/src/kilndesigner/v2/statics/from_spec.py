@@ -26,10 +26,12 @@ from kilndesigner.ingredients import ingredients as castable_ingredients
 from kilndesigner.library import materials
 from kilndesigner.outline import Arc, Line, Outline, half_width, moved, rectangle, regular_polygon
 from kilndesigner.units import Q_, parse_quantity, si
+from kilndesigner.v2.castables import CastableError, CastableRecipe, model_castable_mix
 from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.hot import FaceThermalProfile
 from kilndesigner.v2.spec import (
     Band,
+    CastableMixSpec,
     ChamberSpec,
     KilnSpec,
     LayerSpec,
@@ -342,6 +344,16 @@ def _castable_mixes(spec: KilnSpec | None) -> dict[str, Any]:
 
 
 def _resolve_mix_density(mix_obj: Any, mix_id: str) -> tuple[float | None, str | None]:
+    if isinstance(mix_obj, CastableMixSpec):
+        if mix_obj.measured is not None and mix_obj.measured.fired_density is not None:
+            return _finite_band(
+                mix_obj.measured.fired_density, f"castable mix {mix_id!r} fired density"
+            )
+        try:
+            modeled = model_castable_mix(CastableRecipe.from_spec(mix_obj))
+        except CastableError as exc:
+            return None, str(exc)
+        return modeled.fired_density_kg_m3, None
     measured = getattr(mix_obj, "measured", None)
     if measured is not None and getattr(measured, "fired_density", None) is not None:
         return float(si(measured.fired_density, "kg/m**3")), None

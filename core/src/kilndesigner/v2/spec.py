@@ -639,6 +639,37 @@ class FiringSpec:
 
 
 @dataclass(frozen=True)
+class MixIngredientSpec:
+    """One batched ingredient inside a user/studio castable mix (SI units)."""
+
+    ingredient: str | None
+    mass: Band | None
+    price: Band | None = None
+    density: Band | None = None
+
+
+@dataclass(frozen=True)
+class MixMeasuredSpec:
+    """Measured test-bar properties overriding recipe estimates (SI units)."""
+
+    fired_density: Band | None = None
+    shrinkage: Band | None = None
+    fired_to: Band | None = None
+
+
+@dataclass(frozen=True)
+class CastableMixSpec:
+    """Resolved SI specification for one ``Design.mixes`` castable recipe."""
+
+    id: str
+    name: str | None
+    ingredients: tuple[MixIngredientSpec, ...]
+    water: Band | None
+    foam: Band | None = None
+    measured: MixMeasuredSpec | None = None
+
+
+@dataclass(frozen=True)
 class KilnSpec:
     """Complete read-only SI specification for one ADR 0018 design.
 
@@ -670,6 +701,19 @@ class KilnSpec:
     volume: Band | None = None
     posts: tuple[PostSpec, ...] = ()
     movings: tuple[MovingSpec, ...] = ()
+    mixes: tuple[CastableMixSpec, ...] = ()
+
+    @property
+    def castables(self) -> tuple[CastableMixSpec, ...]:
+        """Alias for ``mixes`` used by BOM and statics adapters."""
+        return self.mixes
+
+    def mix(self, mix_id: str) -> CastableMixSpec:
+        """Look up a castable mix by its ``Design.mixes`` identifier."""
+        for m in self.mixes:
+            if m.id == mix_id:
+                return m
+        raise KeyError(f"{self.id}: no castable mix named {mix_id!r}")
 
     def chamber(self, name: str) -> ChamberSpec:
         for ch in self.chambers:
@@ -1385,6 +1429,57 @@ def _section_spec(
     )
 
 
+def _mixes_spec(
+    r: Resolver,
+    design: Design,
+    missing: list[MissingField],
+) -> tuple[CastableMixSpec, ...]:
+    out: list[CastableMixSpec] = []
+    for mix_id, mix in design.mixes.items():
+        base = f"mixes.{mix_id}"
+        parts = tuple(
+            MixIngredientSpec(
+                ingredient=_word(
+                    r, item.ingredient, f"{base}.ingredients[{idx}].ingredient", missing
+                ),
+                mass=_qty(r, item.mass, f"{base}.ingredients[{idx}].mass", "kilogram", missing),
+                price=_qty(r, item.price, f"{base}.ingredients[{idx}].price", "USD/kg", missing),
+                density=_qty(
+                    r, item.density, f"{base}.ingredients[{idx}].density", "kg/m**3", missing
+                ),
+            )
+            for idx, item in enumerate(mix.ingredients)
+        )
+        measured: MixMeasuredSpec | None = None
+        if mix.measured is not None:
+            measured = MixMeasuredSpec(
+                fired_density=_qty(
+                    r,
+                    mix.measured.fired_density,
+                    f"{base}.measured.fired_density",
+                    "kg/m**3",
+                    missing,
+                ),
+                shrinkage=_qty(
+                    r, mix.measured.shrinkage, f"{base}.measured.shrinkage", "", missing
+                ),
+                fired_to=_qty(
+                    r, mix.measured.fired_to, f"{base}.measured.fired_to", "kelvin", missing
+                ),
+            )
+        out.append(
+            CastableMixSpec(
+                id=mix_id,
+                name=_word(r, mix.name, f"{base}.name", missing),
+                ingredients=parts,
+                water=_qty(r, mix.water, f"{base}.water", "kilogram", missing),
+                foam=_qty(r, mix.foam, f"{base}.foam", "", missing),
+                measured=measured,
+            )
+        )
+    return tuple(out)
+
+
 def _site_spec(r: Resolver, design: Design, missing: list[MissingField]) -> SiteSpec | None:
     site = design.site
     ref = design.reference
@@ -1832,6 +1927,7 @@ def from_design(design: Design) -> KilnSpec:
         volume=_quiet_qty(r, design.volume, "volume", "m**3"),
         posts=tuple(posts),
         movings=tuple(movings),
+        mixes=_mixes_spec(r, design, missing),
     )
 
 

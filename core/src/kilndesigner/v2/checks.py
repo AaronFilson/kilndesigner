@@ -7,14 +7,32 @@ missing input coverage without altering solver physics or raising on incomplete 
 
 from __future__ import annotations
 
+import contextlib
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
 from kilndesigner.library import Material, materials
+from kilndesigner.thermal.surface import StillAirSurface
+from kilndesigner.thermal.wall import Slab, solve_wall
 from kilndesigner.units import si
+from kilndesigner.v2.bom import bom_from_spec
+from kilndesigner.v2.castables import (
+    CastableError,
+    CastableModel,
+    CastableRecipe,
+    check_castable_layer,
+    model_castable_mix,
+    studio_recipes,
+)
 from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
+from kilndesigner.v2.heat.from_spec import (
+    HeatNotModelledError,
+    ambient_from_spec,
+    layer_from_spec,
+    target_from_spec,
+)
 from kilndesigner.v2.report import V2Report
 from kilndesigner.v2.spec import KilnSpec, LayerSpec, LiningSpec
 
@@ -277,7 +295,10 @@ def checks_from_report(
             )
         )
 
-    # 5. Spec completeness summary.
+    # 5. Studio / custom castable mix checks (service limits, dead-zone, shrinkage, burnout).
+    _append_castable_mix_findings(spec, report, geom, findings)
+
+    # 6. Spec completeness summary.
     if report.missing:
         count = len(report.missing)
         sample = ", ".join(m.path for m in report.missing[:5])
@@ -295,6 +316,132 @@ def checks_from_report(
         )
 
     return tuple(findings)
+
+
+def _resolve_spec_mix_models(spec: KilnSpec) -> dict[str, CastableModel]:
+    out: dict[str, CastableModel] = {}
+    for mix_spec in spec.mixes:
+        with contextlib.suppress(CastableError):
+            out[mix_spec.id] = model_castable_mix(CastableRecipe.from_spec(mix_spec))
+    presets = studio_recipes()
+    for ch in spec.chambers:
+        for lin in (*ch.walls, *(() if ch.floor_lining is None else (ch.floor_lining,))):
+            for ly in lin.layers:
+                if ly.mix is not None and ly.mix not in out and ly.mix in presets:
+                    out[ly.mix] = model_castable_mix(presets[ly.mix])
+    for rf in spec.roofs:
+        for lin in rf.linings:
+            for ly in lin.layers:
+                if ly.mix is not None and ly.mix not in out and ly.mix in presets:
+                    out[ly.mix] = model_castable_mix(presets[ly.mix])
+    return out
+
+
+def _lining_interface_profile(
+    lining: LiningSpec,
+    spec: KilnSpec,
+    t_inside_k: float,
+    t_ambient_k: float,
+) -> tuple[tuple[float, ...], float | None]:
+    """Return ``(interface_temps_k, unit_flux_at_400c_w_m2)`` for ``lining``."""
+    try:
+        slabs = [
+            Slab(f"l{idx}", ly.thickness, ly.conductivity)
+            for idx, ly in enumerate(layer_from_spec(la, spec=spec) for la in lining.layers)
+        ]
+        surf = StillAirSurface("vertical", 1.0, 0.90)
+        res_top = solve_wall(slabs, t_inside_k, t_ambient_k, surf)
+        flux_400 = (
+            solve_wall(slabs, 673.15, t_ambient_k, surf).heat_flow if t_ambient_k < 673.15 else None
+        )
+        return res_top.temperatures, flux_400
+    except HeatNotModelledError, ValueError:
+        n = max(1, len(lining.layers))
+        step = (t_inside_k - t_ambient_k) / n
+        return tuple(t_inside_k - i * step for i in range(n + 1)), None
+
+
+def _append_castable_mix_findings(
+    spec: KilnSpec,
+    report: V2Report,
+    geom: GeometryPreview,
+    findings: list[V2CheckFinding],
+) -> None:
+    mix_models = _resolve_spec_mix_models(spec)
+    if not mix_models:
+        return
+
+    target_k = report.heat.numbers.get("target_temperature") if report.heat is not None else None
+    if target_k is None or not math.isfinite(target_k):
+        with contextlib.suppress(HeatNotModelledError):
+            target_k = target_from_spec(spec)
+    if target_k is None or not math.isfinite(target_k):
+        target_k = 1273.15
+
+    t_ambient_k = ambient_from_spec(spec)
+    bom = bom_from_spec(spec, preview=geom)
+    vol_by_mix: dict[str, float] = {}
+    total_lining_area_m2 = max(1.0, sum(it.area_m2 for it in bom.items))
+    for c_item in bom.castables:
+        if c_item.mix_name is not None:
+            vol_by_mix[c_item.mix_name] = vol_by_mix.get(c_item.mix_name, 0.0) + c_item.volume_m3
+
+    linings_to_check: list[tuple[str, LiningSpec]] = []
+    for ch in spec.chambers:
+        for w in ch.walls:
+            linings_to_check.append((f"{ch.name}.walls.{w.name}", w))
+        if ch.floor_lining is not None:
+            linings_to_check.append((f"{ch.name}.floor", ch.floor_lining))
+    for rf in spec.roofs:
+        for idx, lin in enumerate(rf.linings):
+            prefix = rf.name if len(rf.linings) == 1 else f"{rf.name}.{lin.name or idx}"
+            linings_to_check.append((prefix, lin))
+
+    seen_keys: set[tuple[str, str]] = set()
+    burnout_checked: set[str] = set()
+    atmosphere = spec.firing.atmosphere if spec.firing is not None else None
+    for loc_prefix, lining in linings_to_check:
+        if not any(la.mix in mix_models for la in lining.layers):
+            continue
+        temps, flux_400 = _lining_interface_profile(lining, spec, target_k, t_ambient_k)
+        loss_400_w = (flux_400 * total_lining_area_m2) if flux_400 is not None else None
+        for idx, la in enumerate(lining.layers):
+            if la.mix is None or la.mix not in mix_models:
+                continue
+            model = mix_models[la.mix]
+            t_hot = temps[min(idx, len(temps) - 1)]
+            t_cold = temps[min(idx + 1, len(temps) - 1)]
+            cast_vol = vol_by_mix.get(la.mix) if la.mix not in burnout_checked else None
+            if cast_vol is not None:
+                burnout_checked.add(la.mix)
+            loc = loc_prefix if len(lining.layers) == 1 else f"{loc_prefix}.layer[{idx}]"
+            for cf in check_castable_layer(
+                model,
+                location=loc,
+                hot_side_k=t_hot,
+                cold_side_k=t_cold,
+                cast_volume_m3=cast_vol,
+                wall_loss_at_400c_w=loss_400_w,
+                atmosphere=atmosphere,
+            ):
+                dedup_key = (cf.code, la.mix)
+                if dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+                cat: Literal["materials", "thermal"] = (
+                    "thermal" if cf.code == "CASTABLE_BURNOUT_EXOTHERM" else "materials"
+                )
+                findings.append(
+                    V2CheckFinding(
+                        code=cf.code,
+                        severity=cf.severity,
+                        category=cat,
+                        title=cf.title,
+                        detail=cf.detail,
+                        metric=cf.metric,
+                        reference=cf.reference,
+                    )
+                )
 
 
 __all__ = ["V2CheckFinding", "checks_from_report"]
