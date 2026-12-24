@@ -3,9 +3,9 @@
 # For development, start only the services and run the API, worker and web app on the host:
 #   docker compose up -d postgres valkey
 #
-# Every port is published on this machine only (127.0.0.1). There is no sign-in yet (that
-# arrives with the hosted app, M5), so think before opening the web app to the network: change
-# its port to "8080:8080".
+# Every port is published on this machine only (127.0.0.1). Self-hosted defaults to single-user
+# local mode without sign-in (set KILNDESIGNER_AUTH_REQUIRED=true to require user accounts), so
+# think before opening the web app to the network by changing its port to "8080:8080".
 #
 # On a small or old machine, copy small-machine.env to .env: the worker then runs one build at a
 # time, with its CPUs and memory capped. Its VM settings are for scripts/colima.sh.

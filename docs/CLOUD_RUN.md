@@ -135,7 +135,7 @@ echo "GCP_DEPLOY_SA=${DEPLOY_SA}"
 
 ### 4. Optional HTTP Basic Auth Gate (Recommended Before Public Launch)
 
-Kilndesigner does not yet include user accounts. To restrict write/delete/simulate access during beta testing, store credentials in Secret Manager and set `KILNDESIGNER_BASIC_AUTH=true` in GitHub Repository Variables (`GET /api/health` remains open for Cloud Run health probes):
+Hosted Cloud Run deployments enable built-in user accounts via `KILNDESIGNER_AUTH_REQUIRED=true` (see Part 4). If you also want a whole-site password gate in front of public self-signup during private beta testing, store Basic Auth credentials in Secret Manager and set `KILNDESIGNER_BASIC_AUTH=true` in GitHub Repository Variables (`GET /api/health` remains open for Cloud Run health probes):
 
 ```bash
 printf '%s' 'studio' | gcloud secrets create kilndesigner-basic-auth-user --data-file=-

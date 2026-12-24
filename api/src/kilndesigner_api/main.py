@@ -1,6 +1,7 @@
 """The FastAPI app.
 
-Self-hosted has one local user and no sign-in; accounts arrive with the hosted app (M5).
+Self-hosted defaults to single-user local mode; set KILNDESIGNER_AUTH_REQUIRED=true for multi-user
+sign-in.
 """
 
 from __future__ import annotations
