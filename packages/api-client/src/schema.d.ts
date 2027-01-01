@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ready
+         * @description Readiness probe verifying Postgres reachability (TTL-cached) and writable ``data_dir``.
+         */
+        get: operations["ready_api_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/schema": {
         parameters: {
             query?: never;
@@ -978,6 +998,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Auth Change Password
+         * @description Change the signed-in user's password and revoke all prior sessions.
+         */
+        post: operations["auth_change_password_api_auth_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Auth Delete Account
+         * @description Delete the signed-in account, all owned designs/versions, and all sessions.
+         */
+        delete: operations["auth_delete_account_api_auth_account_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1084,6 +1144,16 @@ export interface components {
             source?: string | null;
         };
         /**
+         * ChangePasswordInput
+         * @description Authenticated password change payload.
+         */
+        ChangePasswordInput: {
+            /** Current Password */
+            current_password: string;
+            /** New Password */
+            new_password: string;
+        };
+        /**
          * Check
          * @description Why a finding was raised: its sheet, the requirements, and what would change the result.
          */
@@ -1173,6 +1243,14 @@ export interface components {
             flue_count?: number | null;
             /** Has Cap */
             has_cap?: boolean | null;
+        };
+        /**
+         * DeleteAccountInput
+         * @description Password-confirmed account deletion payload.
+         */
+        DeleteAccountInput: {
+            /** Password */
+            password: string;
         };
         /** Design */
         Design: {
@@ -1389,6 +1467,8 @@ export interface components {
             };
             /** Burners */
             burners: components["schemas"]["LibraryEntry"][];
+            /** Studio Recipes */
+            studio_recipes?: components["schemas"]["LibraryStudioRecipe"][];
         };
         /** LibraryEntry */
         LibraryEntry: {
@@ -1420,6 +1500,33 @@ export interface components {
             max_service: string | null;
             /** Density */
             density: string;
+        };
+        /** LibraryMixPart */
+        LibraryMixPart: {
+            /** Ingredient */
+            ingredient: string;
+            /** Mass Kg */
+            mass_kg: number;
+            /** Density Kg M3 */
+            density_kg_m3?: number | null;
+        };
+        /** LibraryStudioRecipe */
+        LibraryStudioRecipe: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Parts */
+            parts: components["schemas"]["LibraryMixPart"][];
+            /** Water Kg */
+            water_kg: number;
+            /**
+             * Foam Pct
+             * @default 0
+             */
+            foam_pct: number;
+            /** Source */
+            source?: string | null;
         };
         /**
          * Opening2D
@@ -1880,6 +1987,8 @@ export interface components {
              * @enum {string}
              */
             units: "us" | "metric";
+            /** Length Unit */
+            length_unit?: ("m" | "in" | "ft") | null;
             /**
              * Notes
              * @default
@@ -1937,6 +2046,10 @@ export interface components {
             crown_layers?: components["schemas"]["V2BuilderWallLayer"][];
             /** Floor Layers */
             floor_layers?: components["schemas"]["V2BuilderWallLayer"][];
+            /** Mixes */
+            mixes?: {
+                [key: string]: components["schemas"]["V2BuilderMix"];
+            };
             /**
              * Heating Kind
              * @default gas
@@ -2037,6 +2150,43 @@ export interface components {
             firebox_length_m?: number | null;
         };
         /**
+         * V2BuilderMix
+         * @description One castable mix definition carried by the schema-2 form builder.
+         */
+        V2BuilderMix: {
+            /** Name */
+            name: string;
+            /** Ingredients */
+            ingredients?: components["schemas"]["V2BuilderMixIngredient"][];
+            /** Water Kg */
+            water_kg: number;
+            /**
+             * Foam Pct
+             * @default 0
+             */
+            foam_pct: number;
+            /** Measured Fired Density Kg M3 */
+            measured_fired_density_kg_m3?: number | null;
+            /** Measured Shrinkage Pct */
+            measured_shrinkage_pct?: number | null;
+            /** Measured Fired To C */
+            measured_fired_to_c?: number | null;
+        };
+        /**
+         * V2BuilderMixIngredient
+         * @description One batched ingredient inside a castable mix in the schema-2 form builder.
+         */
+        V2BuilderMixIngredient: {
+            /** Ingredient */
+            ingredient: string;
+            /** Mass Kg */
+            mass_kg: number;
+            /** Density Kg M3 */
+            density_kg_m3?: number | null;
+            /** Price Usd Per Kg */
+            price_usd_per_kg?: number | null;
+        };
+        /**
          * V2BuilderRenderResponse
          * @description Rendered schema: 2 YAML source from a structured builder draft.
          */
@@ -2059,6 +2209,8 @@ export interface components {
             library?: string | null;
             /** Mix */
             mix?: string | null;
+            /** Construction */
+            construction?: string | null;
         };
         /**
          * V2CastableItem
@@ -2083,6 +2235,7 @@ export interface components {
             water_liters_hi: number;
             /** Ingredients */
             ingredients: string[];
+            dryout_schedule?: components["schemas"]["V2DryoutSchedule"] | null;
         };
         /**
          * V2CatalogDetail
@@ -2330,6 +2483,37 @@ export interface components {
             recommended_section?: string | null;
             /** Notes */
             notes: string[];
+        };
+        /**
+         * V2DryoutSchedule
+         * @description HWI UR-14 first-firing dry-out and burnout schedule for one castable layer.
+         */
+        V2DryoutSchedule: {
+            /** Thickness M */
+            thickness_m: number;
+            /** Ramp C Per Hr */
+            ramp_c_per_hr: number;
+            /** Steam Hold C */
+            steam_hold_c: number;
+            /** Steam Hold Hours */
+            steam_hold_hours: number;
+            /** Dehydration Hold C */
+            dehydration_hold_c: number;
+            /** Dehydration Hold Hours */
+            dehydration_hold_hours: number;
+            /** High Temp Hold C */
+            high_temp_hold_c: number;
+            /** High Temp Hold Hours */
+            high_temp_hold_hours: number;
+            /** Burnout Hold C */
+            burnout_hold_c?: number | null;
+            /**
+             * Burnout Hold Hours
+             * @default 0
+             */
+            burnout_hold_hours: number;
+            /** Total Hours To 600C */
+            total_hours_to_600c: number;
         };
         /**
          * V2DxfRequest
@@ -3509,6 +3693,35 @@ export interface operations {
             };
         };
     };
+    ready_api_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
     design_schema_api_schema_get: {
         parameters: {
             query?: never;
@@ -4398,7 +4611,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["V2DesignInput"];
+                "application/json": components["schemas"]["V2DxfRequest"];
             };
         };
         responses: {
@@ -4431,7 +4644,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["V2DesignInput"];
+                "application/json": components["schemas"]["V2DxfRequest"];
             };
         };
         responses: {
@@ -5138,6 +5351,72 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    auth_change_password_api_auth_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthSessionResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    auth_delete_account_api_auth_account_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountInput"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

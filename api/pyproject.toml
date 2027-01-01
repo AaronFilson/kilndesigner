@@ -18,6 +18,7 @@ dependencies = [
 
 [project.scripts]
 kilndesigner-api = "kilndesigner_api.main:run"
+kilndesigner-admin = "kilndesigner_api.admin:cli"
 kilndesigner-migrate = "kilndesigner_api.migrate:main"
 kilndesigner-openapi = "kilndesigner_api.openapi:main"
 

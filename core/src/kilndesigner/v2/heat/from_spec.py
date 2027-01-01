@@ -583,7 +583,7 @@ def layer_from_spec(layer: LayerSpec, spec: KilnSpec | None = None) -> Layer:
     if thickness <= 0:
         raise HeatNotModelledError(f"{label}: layer thickness must be > 0, got {thickness}")
 
-    if layer.mix is not None and layer.library is None:
+    if layer.mix is not None:
         recipe: CastableRecipe | None = None
         if spec is not None:
             for mix_spec in spec.mixes:
@@ -597,14 +597,15 @@ def layer_from_spec(layer: LayerSpec, spec: KilnSpec | None = None) -> Layer:
             preset = studio_recipes().get(layer.mix)
             if preset is not None:
                 recipe = preset
-        if recipe is None:
+        if recipe is not None:
+            try:
+                return model_castable_mix(recipe).to_layer(thickness)
+            except CastableError as exc:
+                raise HeatNotModelledError(str(exc)) from None
+        if layer.library is None:
             raise HeatNotModelledError(
                 f"{layer.mix!r}: castable mix is not defined on KilnSpec.mixes"
             )
-        try:
-            return model_castable_mix(recipe).to_layer(thickness)
-        except CastableError as exc:
-            raise HeatNotModelledError(str(exc)) from None
 
     mat_id = layer.library or layer.material
     try:

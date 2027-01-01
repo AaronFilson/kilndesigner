@@ -115,35 +115,64 @@ function buildWireframeBuffers(mesh: KilnMesh3D): {
   return { positions, normals, colors, vertexCount: triCount * 6 };
 }
 
-function drawWebGLMesh(
-  canvas: HTMLCanvasElement,
-  mesh: KilnMesh3D,
-  azimuthDeg: number,
-  elevationDeg: number,
-  zoom: number,
-  wireframe: boolean,
-): boolean {
+interface CachedGlEntry {
+  gl: WebGLRenderingContext;
+  program: WebGLProgram;
+  vert: WebGLShader;
+  frag: WebGLShader;
+  posBuf: WebGLBuffer | null;
+  normBuf: WebGLBuffer | null;
+  colBuf: WebGLBuffer | null;
+  posLoc: number;
+  normLoc: number;
+  colLoc: number;
+  vpLoc: WebGLUniformLocation | null;
+  lightLoc: WebGLUniformLocation | null;
+  meshRef: KilnMesh3D | null;
+  wireframe: boolean;
+  vertexCount: number;
+}
+
+const GL_CACHE = new WeakMap<HTMLCanvasElement, CachedGlEntry>();
+
+function disposeWebGLCache(canvas: HTMLCanvasElement): void {
+  const entry = GL_CACHE.get(canvas);
+  if (!entry) return;
+  GL_CACHE.delete(canvas);
+  const { gl } = entry;
+  if (entry.posBuf) gl.deleteBuffer?.(entry.posBuf);
+  if (entry.normBuf) gl.deleteBuffer?.(entry.normBuf);
+  if (entry.colBuf) gl.deleteBuffer?.(entry.colBuf);
+  gl.deleteProgram?.(entry.program);
+  gl.deleteShader?.(entry.vert);
+  gl.deleteShader?.(entry.frag);
+}
+
+function getOrCreateGlEntry(canvas: HTMLCanvasElement): CachedGlEntry | null {
+  const existing = GL_CACHE.get(canvas);
+  if (existing) return existing;
+
   let gl: WebGLRenderingContext | null = null;
   try {
     gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
   } catch {
     gl = null;
   }
-  if (!gl) return false;
+  if (!gl) return null;
 
   const vert = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
   const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC);
   if (!vert || !frag) {
     if (vert) gl.deleteShader?.(vert);
     if (frag) gl.deleteShader?.(frag);
-    return false;
+    return null;
   }
 
   const program = gl.createProgram();
   if (!program) {
     gl.deleteShader?.(vert);
     gl.deleteShader?.(frag);
-    return false;
+    return null;
   }
   gl.attachShader(program, vert);
   gl.attachShader(program, frag);
@@ -152,34 +181,75 @@ function drawWebGLMesh(
     gl.deleteProgram?.(program);
     gl.deleteShader?.(vert);
     gl.deleteShader?.(frag);
-    return false;
+    return null;
   }
+
+  const entry: CachedGlEntry = {
+    gl,
+    program,
+    vert,
+    frag,
+    posBuf: gl.createBuffer(),
+    normBuf: gl.createBuffer(),
+    colBuf: gl.createBuffer(),
+    posLoc: gl.getAttribLocation(program, "aPosition"),
+    normLoc: gl.getAttribLocation(program, "aNormal"),
+    colLoc: gl.getAttribLocation(program, "aColor"),
+    vpLoc: gl.getUniformLocation(program, "uViewProjection"),
+    lightLoc: gl.getUniformLocation(program, "uLightDir"),
+    meshRef: null,
+    wireframe: false,
+    vertexCount: 0,
+  };
+  GL_CACHE.set(canvas, entry);
+  return entry;
+}
+
+function drawWebGLMesh(
+  canvas: HTMLCanvasElement,
+  mesh: KilnMesh3D,
+  azimuthDeg: number,
+  elevationDeg: number,
+  zoom: number,
+  wireframe: boolean,
+): boolean {
+  const entry = getOrCreateGlEntry(canvas);
+  if (!entry) return false;
+  const { gl, program } = entry;
 
   gl.useProgram(program);
 
-  const data = wireframe
-    ? buildWireframeBuffers(mesh)
-    : {
-        positions: mesh.positions,
-        normals: mesh.normals,
-        colors: mesh.colors,
-        vertexCount: mesh.triangleCount * 3,
-      };
+  if (entry.meshRef !== mesh || entry.wireframe !== wireframe) {
+    const data = wireframe
+      ? buildWireframeBuffers(mesh)
+      : {
+          positions: mesh.positions,
+          normals: mesh.normals,
+          colors: mesh.colors,
+          vertexCount: mesh.triangleCount * 3,
+        };
+    const upload = (buffer: WebGLBuffer | null, bufData: Float32Array) => {
+      if (!buffer) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, bufData, gl.STATIC_DRAW);
+    };
+    upload(entry.posBuf, data.positions);
+    upload(entry.normBuf, data.normals);
+    upload(entry.colBuf, data.colors);
+    entry.meshRef = mesh;
+    entry.wireframe = wireframe;
+    entry.vertexCount = data.vertexCount;
+  }
 
-  const bindAttr = (name: string, bufData: Float32Array): WebGLBuffer | null => {
-    const loc = gl!.getAttribLocation(program, name);
-    const buffer = gl!.createBuffer();
-    if (loc < 0 || !buffer) return buffer;
-    gl!.bindBuffer(gl!.ARRAY_BUFFER, buffer);
-    gl!.bufferData(gl!.ARRAY_BUFFER, bufData, gl!.STATIC_DRAW);
-    gl!.enableVertexAttribArray(loc);
-    gl!.vertexAttribPointer(loc, 3, gl!.FLOAT, false, 0, 0);
-    return buffer;
+  const bindAttr = (loc: number, buffer: WebGLBuffer | null) => {
+    if (loc < 0 || !buffer) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
   };
-
-  const posBuf = bindAttr("aPosition", data.positions);
-  const normBuf = bindAttr("aNormal", data.normals);
-  const colBuf = bindAttr("aColor", data.colors);
+  bindAttr(entry.posLoc, entry.posBuf);
+  bindAttr(entry.normLoc, entry.normBuf);
+  bindAttr(entry.colLoc, entry.colBuf);
 
   const frameBounds = mesh.cameraBounds ?? mesh.bounds;
   const distance = Math.max(frameBounds.radius * 2.6, 1.2) / Math.max(zoom, 0.1);
@@ -191,25 +261,16 @@ function drawWebGLMesh(
     aspect: VIEW_WIDTH / VIEW_HEIGHT,
   });
 
-  const vpLoc = gl.getUniformLocation(program, "uViewProjection");
-  if (vpLoc) gl.uniformMatrix4fv(vpLoc, false, camera.viewProjection);
-  const lightLoc = gl.getUniformLocation(program, "uLightDir");
-  if (lightLoc) gl.uniform3fv(lightLoc, LIGHT_DIRECTION);
+  if (entry.vpLoc) gl.uniformMatrix4fv(entry.vpLoc, false, camera.viewProjection);
+  if (entry.lightLoc) gl.uniform3fv(entry.lightLoc, LIGHT_DIRECTION);
 
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0.96, 0.95, 0.92, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-  if (data.vertexCount > 0) {
-    gl.drawArrays(wireframe ? gl.LINES : gl.TRIANGLES, 0, data.vertexCount);
+  if (entry.vertexCount > 0) {
+    gl.drawArrays(wireframe ? gl.LINES : gl.TRIANGLES, 0, entry.vertexCount);
   }
-
-  if (posBuf) gl.deleteBuffer?.(posBuf);
-  if (normBuf) gl.deleteBuffer?.(normBuf);
-  if (colBuf) gl.deleteBuffer?.(colBuf);
-  gl.deleteProgram?.(program);
-  gl.deleteShader?.(vert);
-  gl.deleteShader?.(frag);
   return true;
 }
 
@@ -326,6 +387,13 @@ export function KilnViewer3D({
   ]);
 
   const useWebGL = !forceSvg && !webglUnavailable && mesh.triangleCount > 0;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    return () => {
+      if (canvas) disposeWebGLCache(canvas);
+    };
+  }, [useWebGL]);
 
   useEffect(() => {
     if (!useWebGL) return;

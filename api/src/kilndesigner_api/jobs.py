@@ -46,8 +46,15 @@ class ArqRunner:
 class InlineRunner:
     """Runs builds as tasks in the API process: for tests, and a one-process setup."""
 
-    def __init__(self, sessions: async_sessionmaker[AsyncSession], data_dir: Path) -> None:
+    def __init__(
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        data_dir: Path,
+        *,
+        max_concurrency: int = 2,
+    ) -> None:
         self._sessions, self._data_dir = sessions, data_dir
+        self._sem = asyncio.Semaphore(max(1, max_concurrency))
         self._tasks: set[asyncio.Task[None]] = set()
 
     async def submit_build(self, key: str) -> None:
@@ -57,7 +64,11 @@ class InlineRunner:
         self._start(run_simulation(self._sessions, self._data_dir, key))
 
     def _start(self, job: Coroutine[Any, Any, None]) -> None:
-        task = asyncio.create_task(job)
+        async def _guarded() -> None:
+            async with self._sem:
+                await job
+
+        task = asyncio.create_task(_guarded())
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
 

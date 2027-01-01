@@ -1353,12 +1353,93 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     // 2D / 3D toggle + tabs on SharePage
     fireEvent.click(screen.getByRole("button", { name: "3D" }));
     expect(document.querySelector(".viewer-3d-frame")).toBeTruthy();
+
+    // Open in Editor link carries stateless snapshot token
+    const openEditor = screen.getByRole("link", { name: "Open in Editor" });
+    expect(openEditor.getAttribute("href")).toMatch(/^\/designs\/new\?snapshot=/);
+
+    // Resolve open values toggle shows badge
+    fireEvent.click(screen.getByLabelText("Resolve open values"));
+    expect(screen.getByText("Resolved defaults active")).toBeTruthy();
+
+    // Brick CAD 3D & Blueprint Sheet + CadApproximationBanner + CAD error fallback
+    server.routes.set("POST /api/v2/resolved-cad", () =>
+      json({
+        name: "Shared Olsen Kiln",
+        kind: "box-gas",
+        yaml_text: "schema: 3\nkind: box-gas\n",
+        part_count: 1,
+        total_volume_m3: 0.2,
+        counts_by_kind: { wall: 1 },
+        volumes_by_kind_m3: { wall: 0.2 },
+        mesh: {
+          id: "shared-olsen",
+          name: "Shared Olsen Kiln",
+          units: "m",
+          part_count: 1,
+          bounds: { min: [-0.5, 0, 0], max: [0.5, 1, 1] },
+          parts: [
+            {
+              name: "wall-1",
+              kind: "wall",
+              material: "ifb-k23",
+              positions: [-0.5, 0, 0, 0.5, 0, 0, 0, 0, 1],
+              indices: [0, 1, 2],
+            },
+          ],
+        },
+        sheet_svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"></svg>',
+        bom: {
+          id: "shared-olsen",
+          name: "Shared Olsen Kiln",
+          kind: "box-gas",
+          rows: [],
+          totals: {
+            masonry_parts: 1,
+            steel_parts: 0,
+            plumbing_parts: 0,
+            estimated_mass_kg: 10,
+            part_count: 1,
+            total_volume_m3: 0.2,
+          },
+        },
+        report_markdown: "# Shared",
+        snapping_notes: [
+          {
+            parameter: "multi_chamber_approximation",
+            value: "2 chambers -> 1",
+            reason: "Only the primary chamber is modelled.",
+          },
+        ],
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
+    expect(await screen.findByLabelText("CAD bridge approximation notices")).toBeTruthy();
+    expect(screen.getByText(/multi_chamber_approximation/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Blueprint Sheet" }));
+    expect(await screen.findByAltText("Engineering blueprint sheet for Shared Olsen Kiln")).toBeTruthy();
+
     fireEvent.click(screen.getByRole("tab", { name: "BOM" }));
     expect(await screen.findByText("120")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Checks" }));
     expect(await screen.findByText("Foundation Slab")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Hardware" }));
     expect(await screen.findByText(/No structural steel/)).toBeTruthy();
+
+    // NewDesign ?snapshot= hydration seeds source & imperial units
+    cleanup();
+    server.routes.set("GET /api/v2/catalog", () => json([]));
+    await app(`/designs/new?snapshot=${token}`);
+    expect(await screen.findByRole("button", { name: "Convert YAML lengths to in" })).toBeTruthy();
+
+    // SharePage CAD error state + Switch to 2D
+    cleanup();
+    server.routes.set("POST /api/v2/resolved-cad", () => json({ detail: "CAD unavailable" }, 500));
+    await app(`/share?s=${token}`);
+    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
+    expect(await screen.findByText(/Brick-by-brick CAD unavailable: CAD unavailable/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Switch to 2D" }));
+    expect(screen.getByRole("heading", { name: "2D Plan & Cross-Section" })).toBeTruthy();
 
     // Fork to my designs
     designD1();

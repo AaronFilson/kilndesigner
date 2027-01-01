@@ -192,7 +192,26 @@ async def test_v2_resolved_cad_endpoints(
     assert dxf_met.status_code == 200, dxf_met.text
     assert "PLAN CUT (mm)" in dxf_met.text
 
+    bad_synth = await v2_client.post(
+        "/api/v2/synthesize/resolved",
+        json={
+            "ware_volume_l": 320.0,
+            "target_cone": "10",
+            "fuel_kind": "propane",
+            "draft_kind": "crossdraft",
+            "atmosphere": "reduction",
+            "target_firing_hours": 400.0,
+            "run_firing": False,
+        },
+    )
+    assert bad_synth.status_code == 422
+
+    # Reference path oracle returns 404 identically for traversal attempts
+    assert (await v2_client.get("/api/v2/reference/..%5c..%5ccompose")).status_code == 404
+
     assert (await v2_client.get("/api/v2/resolved/no-such-model")).status_code == 404
+    missing_detail = (await v2_client.get("/api/v2/resolved/no-such-model")).json()["detail"]
+    assert missing_detail == "no such resolved model"
     assert (await v2_client.get("/api/v2/resolved/no-such-model/mesh")).status_code == 404
     assert (await v2_client.get("/api/v2/resolved/no-such-model/sheet.svg")).status_code == 404
     assert (await v2_client.get("/api/v2/resolved/no-such-model/bom")).status_code == 404

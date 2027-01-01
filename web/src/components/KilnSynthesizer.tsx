@@ -9,9 +9,18 @@ import {
   type V2SynthesizeResolvedResponse,
   type V2SynthesizeResponse,
 } from "../api";
-import { coneLabel } from "../units";
+import {
+  coneLabel,
+  formatValue,
+  ft3ToLiters,
+  lengthToM,
+  litersToFt3,
+  mToLength,
+  useDesignerUnits,
+} from "../units";
 import { KilnViewer3D } from "./KilnViewer3D";
 import { ErrorAlert } from "./Problems";
+import { LengthUnitSwitcher, UnitNumberInput } from "./UnitNumberInput";
 import { V2ReportView } from "./V2ReportView";
 
 export type SynthesizerSeed = Partial<V2SynthesizeRequest>;
@@ -57,6 +66,8 @@ export function KilnSynthesizer({
 }) {
   const synthesize = useV2Synthesize();
   const synthesizeResolved = useV2SynthesizeResolved();
+  const { units, lengthUnit, setLengthUnit } = useDesignerUnits();
+  const isImp = units === "imperial";
 
   const [name, setName] = useState(seed?.name ?? "Synthesized Studio Kiln");
   const [wareVolumeL, setWareVolumeL] = useState(seed?.ware_volume_l ?? 350);
@@ -73,8 +84,8 @@ export function KilnSynthesizer({
   const [roofPreference, setRoofPreference] = useState<
     NonNullable<V2SynthesizeRequest["roof_preference"]>
   >(seed?.roof_preference ?? "auto");
-  const [maxOuterWidthM, setMaxOuterWidthM] = useState(
-    seed?.max_outer_width_m != null ? String(seed.max_outer_width_m) : "",
+  const [maxOuterWidthM, setMaxOuterWidthM] = useState<number | null>(
+    seed?.max_outer_width_m ?? null,
   );
   const [targetFiringHours, setTargetFiringHours] = useState(
     seed?.target_firing_hours != null ? String(seed.target_firing_hours) : "",
@@ -84,7 +95,6 @@ export function KilnSynthesizer({
   const [resolvedResult, setResolvedResult] = useState<V2SynthesizeResolvedResponse | null>(null);
 
   const buildBrief = (): V2SynthesizeRequest => {
-    const widthNum = maxOuterWidthM.trim() ? Number(maxOuterWidthM) : null;
     const hoursNum = targetFiringHours.trim() ? Number(targetFiringHours) : null;
     return {
       name: name.trim() || "Synthesized Kiln",
@@ -94,7 +104,10 @@ export function KilnSynthesizer({
       draft_kind: draftKind,
       atmosphere,
       roof_preference: roofPreference,
-      max_outer_width_m: widthNum !== null && Number.isFinite(widthNum) && widthNum > 0 ? widthNum : null,
+      max_outer_width_m:
+        maxOuterWidthM !== null && Number.isFinite(maxOuterWidthM) && maxOuterWidthM > 0
+          ? maxOuterWidthM
+          : null,
       target_firing_hours: hoursNum !== null && Number.isFinite(hoursNum) && hoursNum > 0 ? hoursNum : null,
       run_firing: runFiring,
     };
@@ -136,6 +149,10 @@ export function KilnSynthesizer({
   return (
     <div className="synthesizer">
       <form className="synthesizer-form" onSubmit={onSubmit}>
+        <div className="toolbar" style={{ marginBottom: "0.75rem" }}>
+          <span className="muted">Units</span>
+          <LengthUnitSwitcher value={lengthUnit} onChange={setLengthUnit} />
+        </div>
         <div className="form-grid">
           <label className="field">
             <span>Design name</span>
@@ -147,17 +164,19 @@ export function KilnSynthesizer({
             />
           </label>
           <label className="field">
-            <span>Ware stack volume (L)</span>
-            <input
-              type="number"
-              min={20}
-              max={20000}
-              step={10}
-              value={wareVolumeL}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (Number.isFinite(v)) setWareVolumeL(v);
+            <span>{isImp ? "Ware stack volume (ft³)" : "Ware stack volume (L)"}</span>
+            <UnitNumberInput
+              ariaLabel={isImp ? "Ware stack volume (ft³)" : "Ware stack volume (L)"}
+              valueSI={wareVolumeL}
+              onChangeSI={(next) => {
+                if (next !== null && Number.isFinite(next)) setWareVolumeL(next);
               }}
+              toDisplay={(l) => (isImp ? litersToFt3(l) : l)}
+              fromDisplay={(v) => (isImp ? ft3ToLiters(v) : v)}
+              min={isImp ? "0.7" : "20"}
+              step={isImp ? "0.5" : "10"}
+              precision={isImp ? 2 : 1}
+              allowNull={false}
             />
           </label>
           <label className="field">
@@ -232,13 +251,16 @@ export function KilnSynthesizer({
             </select>
           </label>
           <label className="field">
-            <span>Max outer width (m, optional)</span>
-            <input
-              type="number"
-              min={0.4}
-              step={0.05}
-              value={maxOuterWidthM}
-              onChange={(e) => setMaxOuterWidthM(e.target.value)}
+            <span>{`Max outer width (${lengthUnit}, optional)`}</span>
+            <UnitNumberInput
+              ariaLabel={`Max outer width (${lengthUnit}, optional)`}
+              valueSI={maxOuterWidthM}
+              onChangeSI={(next) => setMaxOuterWidthM(next)}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
+              min={lengthUnit === "in" ? "16" : lengthUnit === "ft" ? "1.3" : "0.4"}
+              step={lengthUnit === "in" ? "1" : "0.05"}
+              precision={lengthUnit === "in" ? 1 : 2}
               placeholder="No cap"
             />
           </label>
@@ -289,7 +311,9 @@ export function KilnSynthesizer({
               <strong>{resolvedResult.name}</strong>{" "}
               <span className="pill">{resolvedResult.kind}</span>{" "}
               <span className="pill">{resolvedResult.part_count} parts</span>{" "}
-              <span className="pill">{resolvedResult.total_volume_m3.toFixed(2)} m³</span>
+              <span className="pill">
+                {formatValue(resolvedResult.total_volume_m3, "m³", units)}
+              </span>
             </div>
             <button type="button" onClick={downloadResolvedYaml}>
               Download schema: 3 YAML

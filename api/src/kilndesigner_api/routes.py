@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
+import re
+import shutil
+import tempfile
+import time
+import unicodedata
 import uuid
 from collections.abc import AsyncIterator, Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import cache
 from importlib import resources
 from pathlib import Path, PurePath
@@ -15,9 +21,9 @@ from typing import Annotated, Any, Literal
 import anyio.to_thread
 import yaml
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import ValidationError
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import delete, func, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -27,7 +33,7 @@ from kilndesigner.cones import cone_names, cone_rates
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.design2.follows import link, merged, own_paths
-from kilndesigner.design2.loader import worked_in
+from kilndesigner.design2.loader import DesignFileError, read_yaml, safe_sibling_yaml, worked_in
 from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
 from kilndesigner.resolved.surface import (
@@ -65,9 +71,11 @@ from kilndesigner.v2 import (
     hardware_from_spec,
     hybrid_from_spec,
     preset_schedules,
+    studio_recipes,
     v2_build_key,
     yaml_from_draft,
 )
+from kilndesigner.v2.builder import BuilderMix, BuilderMixIngredient
 from kilndesigner.v2.reference_data import kiln_entry
 from kilndesigner.v2.resolve import resolve_spec
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
@@ -81,6 +89,19 @@ router = APIRouter(
     prefix="/api",
     responses={422: {"model": schemas.InvalidDesign, "description": "The design is not valid"}},
 )
+
+SANDBOX_DOC_CSP = (
+    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; "
+    "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+)
+_FILENAME_BAD_RE = re.compile(r"[^A-Za-z0-9._-]+")
+
+
+def _ascii_filename_slug(raw: str, fallback: str = "kiln") -> str:
+    """Normalize a spec or model ID into a safe ASCII filename fragment for Content-Disposition."""
+    ascii_text = unicodedata.normalize("NFKD", raw).encode("ascii", "ignore").decode("ascii")
+    slug = _FILENAME_BAD_RE.sub("-", ascii_text).strip(".-_")[:80]
+    return slug or fallback
 
 
 class InvalidDesignError(Exception):
@@ -258,6 +279,60 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@router.get("/ready")
+async def ready(request: Request, settings: AppSettings) -> JSONResponse:
+    """Readiness probe verifying Postgres reachability (TTL-cached) and writable ``data_dir``."""
+    db_status = "ok"
+    data_status = "ok"
+    sessions_obj = getattr(request.app.state, "sessions", None)
+    cache_id, cache_expires = getattr(request.app.state, "ready_db_cache", (0, 0.0))
+    now_mono = time.monotonic()
+    db_cached = (
+        sessions_obj is not None
+        and settings.ready_cache_seconds > 0
+        and cache_id == id(sessions_obj)
+        and now_mono < cache_expires
+    )
+    if not db_cached:
+        _check_analysis_rate_limit(request)
+        try:
+            if sessions_obj is None:
+                raise RuntimeError("database sessions not initialized")
+
+            async def _ping_db() -> None:
+                async with sessions_obj() as s:
+                    await s.execute(text("SELECT 1"))
+
+            await asyncio.wait_for(_ping_db(), timeout=5.0)
+            if settings.ready_cache_seconds > 0:
+                request.app.state.ready_db_cache = (
+                    id(sessions_obj),
+                    time.monotonic() + settings.ready_cache_seconds,
+                )
+        except Exception:
+            db_status = "unavailable"
+
+    try:
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            dir=settings.data_dir, prefix=".ready-", delete=True
+        ) as tmp:
+            tmp.write(b"ok")
+            tmp.flush()
+    except OSError:
+        data_status = "unwritable"
+
+    ok = db_status == "ok" and data_status == "ok"
+    return JSONResponse(
+        {
+            "status": "ok" if ok else "unavailable",
+            "database": db_status,
+            "data_dir": data_status,
+        },
+        status_code=status.HTTP_200_OK if ok else status.HTTP_503_SERVICE_UNAVAILABLE,
+    )
+
+
 @router.get("/schema")
 async def design_schema() -> dict[str, Any]:
     """The design file's JSON Schema: ADR 0018 (schema: 2)."""
@@ -292,6 +367,24 @@ async def library() -> schemas.Library:
         cones=list(cone_names()),
         cone_rates={c: list(cone_rates(c)) for c in cone_names()},
         burners=burners,
+        studio_recipes=[
+            schemas.LibraryStudioRecipe(
+                id=r.id,
+                name=r.name,
+                parts=[
+                    schemas.LibraryMixPart(
+                        ingredient=p.ingredient,
+                        mass_kg=p.mass_kg,
+                        density_kg_m3=p.density_kg_m3,
+                    )
+                    for p in r.parts
+                ],
+                water_kg=r.water_kg,
+                foam_pct=r.foam_pct,
+                source=r.source,
+            )
+            for r in studio_recipes().values()
+        ],
     )
 
 
@@ -319,9 +412,51 @@ async def list_designs(
     return [schemas.DesignSummary.model_validate(d) for d in rows]
 
 
+async def _find_orphaned_build_keys(s: AsyncSession, candidate_keys: set[str]) -> set[str]:
+    cleaned = {k for k in candidate_keys if k}
+    if not cleaned:
+        return set()
+    still_used = set(
+        (
+            await s.scalars(
+                select(db.DesignVersion.build_key).where(db.DesignVersion.build_key.in_(cleaned))
+            )
+        ).all()
+    )
+    orphaned = {k for k in cleaned if k not in still_used}
+    if orphaned:
+        await s.execute(delete(db.Simulation).where(db.Simulation.key.in_(orphaned)))
+        await s.execute(delete(db.Build).where(db.Build.key.in_(orphaned)))
+    return orphaned
+
+
+def _delete_artifact_dirs(data_dir: Path, keys: set[str]) -> None:
+    for key in keys:
+        if not key or "/" in key or "\\" in key or ".." in key:
+            continue
+        shutil.rmtree(build_dir(data_dir, key), ignore_errors=True)
+        shutil.rmtree(simulation_dir(data_dir, key), ignore_errors=True)
+
+
 @router.post("/designs", status_code=status.HTTP_201_CREATED)
-async def create_design(body: schemas.DesignInput, s: Session, actor: Actor) -> schemas.Design:
+async def create_design(
+    body: schemas.DesignInput, s: Session, actor: Actor, settings: AppSettings
+) -> schemas.Design:
     schema_version, name, document, source, key = await anyio.to_thread.run_sync(read_design, body)
+    if actor is not None and settings.max_designs_per_user > 0:
+        await s.scalar(select(db.AppUser.id).where(db.AppUser.id == actor.id).with_for_update())
+        count = (
+            await s.scalar(
+                select(func.count()).select_from(db.Design).where(db.Design.owner_id == actor.id)
+            )
+            or 0
+        )
+        if count >= settings.max_designs_per_user:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                f"design limit ({settings.max_designs_per_user}) reached; "
+                "delete an unused design first",
+            )
     design = db.Design(name=name, owner_id=actor.id if actor is not None else None)
     s.add(_new_version(design, 1, schema_version, document, source, key))
     await s.commit()
@@ -346,8 +481,13 @@ async def get_design(
 async def delete_design(
     design_id: uuid.UUID, s: Session, actor: Actor, settings: AppSettings
 ) -> None:
-    await s.delete(await _load(s, design_id, actor=actor, auth_required=settings.auth_required))
+    design = await _load(s, design_id, actor=actor, auth_required=settings.auth_required)
+    candidate_keys = {v.build_key for v in design.versions if v.build_key}
+    await s.delete(design)
+    await s.flush()
+    orphaned = await _find_orphaned_build_keys(s, candidate_keys)
     await s.commit()
+    _delete_artifact_dirs(settings.data_dir, orphaned)
 
 
 @router.post("/designs/{design_id}/versions")
@@ -364,9 +504,25 @@ async def save_version(
     latest = design.versions[-1]
     if source == latest.source:
         return _out(design)
+    if (
+        actor is not None
+        and settings.max_versions_per_design > 0
+        and len(design.versions) >= settings.max_versions_per_design
+    ):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"version limit ({settings.max_versions_per_design}) reached for this design",
+        )
     design.name, design.updated_at = name, db.now()
     s.add(_new_version(design, latest.number + 1, schema_version, document, source, key))
-    await s.commit()
+    try:
+        await s.commit()
+    except IntegrityError:
+        await s.rollback()
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "concurrent version save detected; reload and retry",
+        ) from None
     return _out(await _load(s, design_id, actor=actor, auth_required=settings.auth_required))
 
 
@@ -385,6 +541,13 @@ async def get_version(
     return schemas.Version.model_validate(version)
 
 
+def _is_stale_job(created_at: datetime | None, stale_seconds: int) -> bool:
+    if stale_seconds <= 0 or created_at is None:
+        return False
+    ts = created_at if created_at.tzinfo is not None else created_at.replace(tzinfo=UTC)
+    return (datetime.now(UTC) - ts) >= timedelta(seconds=stale_seconds)
+
+
 @router.post("/builds/{key}", status_code=status.HTTP_202_ACCEPTED)
 async def start_build(
     key: str, s: Session, runner: Runner, settings: AppSettings, actor: Actor
@@ -395,8 +558,12 @@ async def start_build(
     if build is None:
         build = db.Build(key=key, status=db.BuildStatus.queued, files=[], notes=[])
         s.add(build)
-    elif build.status == db.BuildStatus.failed:
+    elif build.status == db.BuildStatus.failed or (
+        build.status in (db.BuildStatus.queued, db.BuildStatus.running)
+        and _is_stale_job(build.created_at, settings.stale_job_seconds)
+    ):
         build.status, build.error, build.finished_at = db.BuildStatus.queued, None, None
+        build.created_at = db.now()
     else:
         return schemas.Build.model_validate(build)
     await s.commit()
@@ -456,8 +623,12 @@ async def start_simulation(
     if sim is None:
         sim = db.Simulation(key=key)
         s.add(sim)
-    elif sim.status == db.BuildStatus.failed:
+    elif sim.status == db.BuildStatus.failed or (
+        sim.status in (db.BuildStatus.queued, db.BuildStatus.running)
+        and _is_stale_job(sim.created_at, settings.stale_job_seconds)
+    ):
         sim.status, sim.error, sim.finished_at = db.BuildStatus.queued, None, None
+        sim.created_at = db.now()
     else:
         return schemas.Simulation.model_validate(sim)
     await s.commit()
@@ -648,8 +819,8 @@ def _resolve_raw_follows(
     name, drop = found
     if name in busy:
         return data
-    parent = folder / f"{name}.yaml"
-    if not parent.is_file():
+    parent = safe_sibling_yaml(folder, name)
+    if parent is None:
         return data
     parent_raw = _load_raw_yaml(parent, raw_cache)
     if not isinstance(parent_raw, dict):
@@ -798,8 +969,8 @@ def _is_v2_input(body: schemas.DesignInput) -> bool:
         return body.document.get("schema") == 2
     assert body.source is not None
     try:
-        raw = yaml.safe_load(body.source)
-    except yaml.YAMLError as e:
+        raw = read_yaml(body.source)
+    except (DesignFileError, yaml.YAMLError) as e:
         raise InvalidDesignError([schemas.Problem(loc=[], msg=f"not valid YAML: {e}")]) from e
     return isinstance(raw, dict) and raw.get("schema") == 2
 
@@ -941,8 +1112,12 @@ async def geometry_v2(body: schemas.V2DesignInput) -> schemas.V2GeometryPreview:
 
 
 @router.post("/v2/design")
-async def design_v2(body: schemas.V2DesignRequest) -> dict[str, Any]:
+async def design_v2(body: schemas.V2DesignRequest, request: Request) -> dict[str, Any]:
     """Validate an ADR 0018 (design2) design and run engine v2 statics and heat."""
+    if body.run_firing:
+        _check_compute_rate_limit(request)
+    else:
+        _check_analysis_rate_limit(request)
 
     def _run() -> dict[str, Any]:
         spec = read_v2_design(body, apply_resolve=False)
@@ -986,8 +1161,9 @@ async def bom_v2(body: schemas.V2DesignInput) -> schemas.V2BomResponse:
 
 
 @router.post("/v2/checks")
-async def checks_v2(body: schemas.V2DesignInput) -> schemas.V2ChecksResponse:
+async def checks_v2(body: schemas.V2DesignInput, request: Request) -> schemas.V2ChecksResponse:
     """Run principled Engine v2 engineering checks layered atop a verified V2Report."""
+    _check_analysis_rate_limit(request)
 
     def _run() -> schemas.V2ChecksResponse:
         spec = read_v2_design(body)
@@ -1009,28 +1185,38 @@ async def checks_v2(body: schemas.V2DesignInput) -> schemas.V2ChecksResponse:
     response_class=Response,
     responses={200: {"content": {"image/svg+xml": {}}}},
 )
-async def plan_svg_v2(body: schemas.V2DesignInput) -> Response:
+async def plan_svg_v2(body: schemas.V2DxfRequest) -> Response:
     """Render a self-contained dimensioned SVG blueprint sheet from KilnSpec."""
 
     def _run() -> str:
         spec, choices = read_v2_design_with_choices(body)
-        return build_plan_svg(spec, choices=choices)
+        return build_plan_svg(spec, choices=choices, units=body.units)
 
     svg = await anyio.to_thread.run_sync(_run)
-    return Response(content=svg, media_type="image/svg+xml")
+    return Response(
+        content=svg,
+        media_type="image/svg+xml",
+        headers={"Content-Security-Policy": SANDBOX_DOC_CSP},
+    )
 
 
 @router.post("/v2/plan/html", response_class=HTMLResponse)
-async def plan_html_v2(body: schemas.V2DesignInput) -> HTMLResponse:
+async def plan_html_v2(body: schemas.V2DxfRequest, request: Request) -> HTMLResponse:
     """Render a standalone printable HTML engineering build packet from KilnSpec."""
+    _check_analysis_rate_limit(request)
 
     def _run() -> str:
         spec, choices = read_v2_design_with_choices(body)
         report = design_spec(spec)
         hardware = hardware_from_spec(spec, report=report)
-        return build_plan_html(spec, report=report, hardware=hardware, choices=choices)
+        return build_plan_html(
+            spec, report=report, hardware=hardware, choices=choices, units=body.units
+        )
 
-    return HTMLResponse(content=await anyio.to_thread.run_sync(_run))
+    return HTMLResponse(
+        content=await anyio.to_thread.run_sync(_run),
+        headers={"Content-Security-Policy": SANDBOX_DOC_CSP},
+    )
 
 
 @router.post("/v2/hardware")
@@ -1063,10 +1249,11 @@ async def plan_dxf_v2(body: schemas.V2DxfRequest) -> Response:
         return spec.id, build_plan_dxf(spec, units=body.units, choices=choices)
 
     spec_id, dxf = await anyio.to_thread.run_sync(_run)
+    safe_id = _ascii_filename_slug(spec_id)
     return Response(
         content=dxf,
         media_type="application/dxf",
-        headers={"Content-Disposition": f'attachment; filename="{spec_id}-blueprint.dxf"'},
+        headers={"Content-Disposition": f'attachment; filename="{safe_id}-blueprint.dxf"'},
     )
 
 
@@ -1090,9 +1277,33 @@ def _to_builder_layers(layers: list[schemas.V2BuilderWallLayer]) -> tuple[Builde
             role=la.role,
             library=la.library,
             mix=la.mix,
+            construction=la.construction,
         )
         for la in layers
     )
+
+
+def _to_builder_mixes(mixes: dict[str, schemas.V2BuilderMix]) -> dict[str, BuilderMix]:
+    return {
+        mid: BuilderMix(
+            name=mix.name,
+            ingredients=tuple(
+                BuilderMixIngredient(
+                    ingredient=ing.ingredient,
+                    mass_kg=ing.mass_kg,
+                    density_kg_m3=ing.density_kg_m3,
+                    price_usd_per_kg=ing.price_usd_per_kg,
+                )
+                for ing in mix.ingredients
+            ),
+            water_kg=mix.water_kg,
+            foam_pct=mix.foam_pct,
+            measured_fired_density_kg_m3=mix.measured_fired_density_kg_m3,
+            measured_shrinkage_pct=mix.measured_shrinkage_pct,
+            measured_fired_to_c=mix.measured_fired_to_c,
+        )
+        for mid, mix in mixes.items()
+    }
 
 
 @router.post("/v2/builder/render")
@@ -1105,6 +1316,7 @@ async def builder_render_v2(body: schemas.V2BuilderDraft) -> schemas.V2BuilderRe
         shape=body.shape,
         mode=body.mode,
         units=body.units,
+        length_unit=body.length_unit,
         notes=body.notes,
         follows=body.follows,
         length_m=body.length_m,
@@ -1121,6 +1333,7 @@ async def builder_render_v2(body: schemas.V2BuilderDraft) -> schemas.V2BuilderRe
         wall_layers=_to_builder_layers(body.wall_layers),
         crown_layers=_to_builder_layers(body.crown_layers),
         floor_layers=_to_builder_layers(body.floor_layers),
+        mixes=_to_builder_mixes(body.mixes),
         heating_kind=body.heating_kind,
         fuel_kind=body.fuel_kind,
         burner_type=body.burner_type,
@@ -1249,8 +1462,11 @@ async def schedule_v2(body: schemas.V2ScheduleRequest) -> schemas.V2ScheduleResp
 
 
 @router.post("/v2/engineering")
-async def engineering_v2(body: schemas.V2EngineeringRequest) -> schemas.V2EngineeringResponse:
+async def engineering_v2(
+    body: schemas.V2EngineeringRequest, request: Request
+) -> schemas.V2EngineeringResponse:
     """Compute foundation slab, door header, hybrid firing, and ADR 0013 check sheets."""
+    _check_analysis_rate_limit(request)
 
     def _run() -> schemas.V2EngineeringResponse:
         spec = read_v2_design(body)
@@ -1296,8 +1512,8 @@ def _reference_facts_response(kiln_id: str) -> schemas.V2ReferenceFactsResponse:
             if kiln_id not in resolved_cad_ids:
                 resolved_cad_ids = sorted({*resolved_cad_ids, kiln_id})
         if entry is None:
-            spec_path = _design2_dir() / f"{kiln_id}.yaml"
-            if not spec_path.exists() and kiln_id not in RESOLVED_TO_DESIGN2:
+            spec_path = safe_sibling_yaml(_design2_dir(), kiln_id)
+            if spec_path is None and kiln_id not in RESOLVED_TO_DESIGN2:
                 raise HTTPException(status.HTTP_404_NOT_FOUND, "no such reference kiln")
             return schemas.V2ReferenceFactsResponse(
                 id=kiln_id,
@@ -1370,8 +1586,11 @@ async def get_v2_reference_facts(kiln_id: str) -> schemas.V2ReferenceFactsRespon
 
 
 @router.post("/v2/synthesize")
-async def synthesize_v2(body: schemas.V2SynthesizeRequest) -> schemas.V2SynthesizeResponse:
+async def synthesize_v2(
+    body: schemas.V2SynthesizeRequest, request: Request
+) -> schemas.V2SynthesizeResponse:
     """Synthesize a buildable schema-2 kiln from an engineering brief and reference precedents."""
+    _check_compute_rate_limit(request)
 
     def _run() -> schemas.V2SynthesizeResponse:
         brief = KilnDesignBrief(
@@ -1394,9 +1613,11 @@ async def synthesize_v2(body: schemas.V2SynthesizeRequest) -> schemas.V2Synthesi
 @router.post("/v2/synthesize/resolved")
 async def post_v2_synthesize_resolved(
     body: schemas.V2SynthesizeRequest,
-    tolerance_mm: Annotated[float, Query(ge=1.0, le=20.0)] = 4.0,
+    request: Request,
+    tolerance_mm: Annotated[float, Query(ge=2.0, le=20.0)] = 4.0,
 ) -> schemas.V2SynthesizeResolvedResponse:
     """Synthesize a ``schema: 3`` OpenCascade brick-by-brick CAD kiln directly from a brief."""
+    _check_compute_rate_limit(request)
 
     def _run() -> schemas.V2SynthesizeResolvedResponse:
         from kilndesigner.resolved.synthesize import synthesize_resolved
@@ -1421,8 +1642,10 @@ async def post_v2_synthesize_resolved(
 @router.post("/v2/resolved-cad")
 async def post_v2_resolved_cad(
     body: schemas.V2ResolvedCadRequest,
+    request: Request,
 ) -> schemas.V2ResolvedCadResponse:
     """Translate a ``schema: 2`` kiln into a brick-by-brick ``schema: 3`` OpenCascade CAD model."""
+    _check_compute_rate_limit(request)
 
     def _run() -> schemas.V2ResolvedCadResponse:
         from kilndesigner.resolved.from_spec import resolved_cad_from_spec
@@ -1435,10 +1658,14 @@ async def post_v2_resolved_cad(
 
 
 @router.get("/v2/resolved")
-async def list_v2_resolved() -> list[schemas.V2ResolvedSummary]:
+async def list_v2_resolved(response: Response) -> list[schemas.V2ResolvedSummary]:
     """List all ``schema: 3`` OpenCascade brick-by-brick CAD models."""
     items = await anyio.to_thread.run_sync(list_resolved_models, _resolved_dir())
+    response.headers["Cache-Control"] = "public, max-age=300"
     return [schemas.V2ResolvedSummary.model_validate(it) for it in items]
+
+
+_CANONICAL_MESH_TOLERANCES: tuple[float, ...] = (2.0, 4.0, 8.0)
 
 
 @router.get("/v2/resolved/{model_id}")
@@ -1450,8 +1677,8 @@ async def get_v2_resolved_detail(
     def _run() -> schemas.V2ResolvedDetailResponse:
         try:
             detail = resolved_detail(model_id, resolved_dir=_resolved_dir())
-        except FileNotFoundError as exc:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+        except FileNotFoundError:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such resolved model") from None
         return schemas.V2ResolvedDetailResponse.model_validate(detail)
 
     result = await anyio.to_thread.run_sync(_run)
@@ -1463,17 +1690,18 @@ async def get_v2_resolved_detail(
 async def get_v2_resolved_mesh(
     model_id: str,
     response: Response,
-    tolerance_mm: Annotated[float, Query(ge=0.5, le=20.0)] = 2.0,
+    tolerance_mm: Annotated[float, Query(ge=2.0, le=20.0)] = 4.0,
 ) -> schemas.V2ResolvedMeshResponse:
     """Return tessellated OpenCascade B-rep triangles in SI meters for 3D WebGL/SVG viewing."""
+    snapped_tol = min(_CANONICAL_MESH_TOLERANCES, key=lambda c: abs(c - tolerance_mm))
 
     def _run() -> schemas.V2ResolvedMeshResponse:
         try:
             payload = resolved_mesh_3d(
-                model_id, tolerance_mm=tolerance_mm, resolved_dir=_resolved_dir()
+                model_id, tolerance_mm=snapped_tol, resolved_dir=_resolved_dir()
             )
-        except FileNotFoundError as exc:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+        except FileNotFoundError:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such resolved model") from None
         return schemas.V2ResolvedMeshResponse.model_validate(payload)
 
     result = await anyio.to_thread.run_sync(_run)
@@ -1492,14 +1720,17 @@ async def get_v2_resolved_sheet_svg(model_id: str) -> Response:
     def _run() -> str:
         try:
             return resolved_sheet_svg(model_id, resolved_dir=_resolved_dir())
-        except FileNotFoundError as exc:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+        except FileNotFoundError:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such resolved model") from None
 
     svg = await anyio.to_thread.run_sync(_run)
     return Response(
         content=svg,
         media_type="image/svg+xml",
-        headers={"Cache-Control": "public, max-age=300"},
+        headers={
+            "Cache-Control": "public, max-age=300",
+            "Content-Security-Policy": SANDBOX_DOC_CSP,
+        },
     )
 
 
@@ -1507,12 +1738,17 @@ async def get_v2_resolved_sheet_svg(model_id: str) -> Response:
     "/v2/resolved/{model_id}/bom",
     response_model=schemas.V2ResolvedBomResponse,
 )
-async def get_v2_resolved_bom(model_id: str) -> schemas.V2ResolvedBomResponse:
+async def get_v2_resolved_bom(model_id: str, response: Response) -> schemas.V2ResolvedBomResponse:
     """Return the exact OpenCascade solid BOM (grouped by category and material)."""
     try:
-        data = await anyio.to_thread.run_sync(lambda: resolved_bom(model_id))
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        data = await anyio.to_thread.run_sync(
+            lambda: resolved_bom(model_id, resolved_dir=_resolved_dir())
+        )
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="no such resolved model"
+        ) from None
+    response.headers["Cache-Control"] = "public, max-age=300"
     return schemas.V2ResolvedBomResponse.model_validate(data)
 
 
@@ -1527,37 +1763,80 @@ async def get_v2_resolved_plan_dxf(
 ) -> Response:
     """Export an AutoCAD R12 DXF sheet projected from the ``schema: 3`` OpenCascade B-Rep."""
     try:
-        dxf_text = await anyio.to_thread.run_sync(lambda: resolved_dxf(model_id, units=units))
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        dxf_text = await anyio.to_thread.run_sync(
+            lambda: resolved_dxf(model_id, units=units, resolved_dir=_resolved_dir())
+        )
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="no such resolved model"
+        ) from None
+    safe_id = _ascii_filename_slug(model_id)
     return Response(
         content=dxf_text,
         media_type="application/dxf",
         headers={
-            "Content-Disposition": f'attachment; filename="{model_id}-resolved.dxf"',
+            "Content-Disposition": f'attachment; filename="{safe_id}-resolved.dxf"',
             "Cache-Control": "public, max-age=300",
         },
     )
 
 
+def is_https_request(request: Request, trust_proxy_hops: int = 0) -> bool:
+    if request.url.scheme == "https":
+        return True
+    if trust_proxy_hops > 0:
+        raw_xfp = request.headers.get("x-forwarded-proto", "")
+        hops = [h.strip().lower() for h in raw_xfp.split(",") if h.strip()]
+        if hops:
+            return hops[-min(len(hops), trust_proxy_hops)] == "https"
+    return False
+
+
 def _is_https(request: Request) -> bool:
-    forwarded = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
-    return request.url.scheme == "https" or forwarded == "https"
+    app_settings: Settings | None = getattr(request.app.state, "settings", None)
+    trust_hops = app_settings.trust_proxy_hops if app_settings is not None else 0
+    return is_https_request(request, trust_hops)
 
 
-def _client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-    if forwarded:
-        return forwarded
+def _client_ip(request: Request, trust_proxy_hops: int = 0) -> str:
+    if trust_proxy_hops > 0:
+        raw_xff = request.headers.get("x-forwarded-for", "")
+        hops = [h.strip() for h in raw_xff.split(",") if h.strip()]
+        if hops:
+            return hops[-min(len(hops), trust_proxy_hops)]
     return request.client.host if request.client else "unknown"
 
 
 def _check_auth_rate_limit(request: Request) -> None:
     limiter: auth.AuthRateLimiter | None = getattr(request.app.state, "auth_limiter", None)
-    if limiter is not None and not limiter.allow(_client_ip(request)):
+    app_settings: Settings | None = getattr(request.app.state, "settings", None)
+    trust_hops = app_settings.trust_proxy_hops if app_settings is not None else 0
+    if limiter is not None and not limiter.allow(_client_ip(request, trust_hops)):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
             "too many authentication attempts; try again in a minute",
+        )
+
+
+def _check_compute_rate_limit(request: Request) -> None:
+    limiter: auth.AuthRateLimiter | None = getattr(request.app.state, "compute_limiter", None)
+    app_settings: Settings | None = getattr(request.app.state, "settings", None)
+    trust_hops = app_settings.trust_proxy_hops if app_settings is not None else 0
+    if limiter is not None and not limiter.allow(_client_ip(request, trust_hops)):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "too many compute requests; try again in a minute",
+        )
+
+
+def _check_analysis_rate_limit(request: Request) -> None:
+    limiter: auth.AuthRateLimiter | None = getattr(request.app.state, "analysis_limiter", None)
+    app_settings: Settings | None = getattr(request.app.state, "settings", None)
+    trust_hops = app_settings.trust_proxy_hops if app_settings is not None else 0
+    if limiter is not None and not limiter.allow(_client_ip(request, trust_hops)):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "too many analysis requests; try again in a minute",
         )
 
 
@@ -1586,6 +1865,7 @@ def _clear_session_cookie(response: Response, request: Request) -> None:
 
 
 async def _issue_session(s: AsyncSession, settings: Settings, user: db.AppUser) -> str:
+    await s.execute(delete(db.UserSession).where(db.UserSession.expires_at <= datetime.now(UTC)))
     token = auth.new_session_token()
     s.add(
         db.UserSession(
@@ -1608,10 +1888,13 @@ def _session_payload(user: db.AppUser | None, settings: Settings) -> schemas.Aut
 
 @router.get("/auth/session")
 async def auth_session(
-    response: Response, actor: OptionalActor, settings: AppSettings
+    request: Request, response: Response, actor: OptionalActor, settings: AppSettings
 ) -> schemas.AuthSessionResponse:
     """Return the signed-in user (if any) and deployment flags."""
     response.headers["Cache-Control"] = "no-store"
+    if actor is None and request.cookies.get(auth.SESSION_COOKIE):
+        _check_auth_rate_limit(request)
+        _clear_session_cookie(response, request)
     return _session_payload(actor, settings)
 
 
@@ -1695,5 +1978,68 @@ async def auth_signout(
             )
         )
         await s.commit()
+    _clear_session_cookie(response, request)
+    return _session_payload(None, settings)
+
+
+@router.post("/auth/password")
+async def auth_change_password(
+    body: schemas.ChangePasswordInput,
+    request: Request,
+    response: Response,
+    s: Session,
+    actor: OptionalActor,
+    settings: AppSettings,
+) -> schemas.AuthSessionResponse:
+    """Change the signed-in user's password and revoke all prior sessions."""
+    _check_auth_rate_limit(request)
+    if actor is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "sign in required")
+    if not auth.verify_password(body.current_password, actor.password_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "current password is incorrect")
+    try:
+        new_pw = auth.validate_password(body.new_password)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    actor.password_hash = auth.hash_password(new_pw)
+    await s.execute(delete(db.UserSession).where(db.UserSession.user_id == actor.id))
+    token = await _issue_session(s, settings, actor)
+    _set_session_cookie(response, request, settings, token)
+    return _session_payload(actor, settings)
+
+
+@router.delete("/auth/account")
+async def auth_delete_account(
+    body: schemas.DeleteAccountInput,
+    request: Request,
+    response: Response,
+    s: Session,
+    actor: OptionalActor,
+    settings: AppSettings,
+) -> schemas.AuthSessionResponse:
+    """Delete the signed-in account, all owned designs/versions, and all sessions."""
+    _check_auth_rate_limit(request)
+    if actor is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "sign in required")
+    if not auth.verify_password(body.password, actor.password_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid password")
+    # Design.owner_id uses ondelete="SET NULL", so delete owned designs explicitly before user.
+    owned_design_ids = select(db.Design.id).where(db.Design.owner_id == actor.id)
+    candidate_keys = set(
+        (
+            await s.scalars(
+                select(db.DesignVersion.build_key).where(
+                    db.DesignVersion.design_id.in_(owned_design_ids),
+                    db.DesignVersion.build_key.is_not(None),
+                )
+            )
+        ).all()
+    )
+    await s.execute(delete(db.Design).where(db.Design.owner_id == actor.id))
+    await s.flush()
+    orphaned = await _find_orphaned_build_keys(s, candidate_keys)
+    await s.delete(actor)
+    await s.commit()
+    _delete_artifact_dirs(settings.data_dir, orphaned)
     _clear_session_cookie(response, request)
     return _session_payload(None, settings)

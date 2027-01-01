@@ -1635,3 +1635,22 @@ def test_plans_svg_and_html_escaping_overflow_and_empty_spec() -> None:
     ET.fromstring(svg_bidai)
     html_bidai = build_plan_html(bidai_res.spec, choices=bidai_res.choices)
     assert "hatch-earth" in html_bidai
+
+
+def test_imperial_plan_svg_html_and_castable_dryout_table() -> None:
+    from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR, load_spec
+
+    diy = load_spec(DEFAULT_DESIGN2_DIR / "example-diy-castable-test-kiln.yaml")
+    svg_us = build_plan_svg(diy, units="imperial")
+    assert "Units: US (in, ft, lb)" in svg_us
+    assert "Inches (in)" in svg_us
+    assert "Feet (ft)" in svg_us
+    ET.fromstring(svg_us)
+
+    html_us = build_plan_html(diy, units="imperial")
+    assert "Thick (in)" in html_us
+    assert "Mass (lb)" in html_us
+    assert "Dry Mass (lb)" in html_us
+    assert "Water Band (gal)" in html_us
+    assert "Castable First-Fire Dry-Out Schedule (HWI UR-14)" in html_us
+    assert "°F/hr" in html_us

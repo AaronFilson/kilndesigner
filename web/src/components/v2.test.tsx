@@ -493,7 +493,7 @@ describe("Schema-2 DesignPage and V2FiringChart", () => {
     expect(await screen.findByText("Waiting for the worker…")).toBeTruthy();
   });
 
-  it("handles build/simulation start, failed, missing, and error states on DesignPage schema 2", async () => {
+  it("handles build start, failed, missing, and 422 save error states on DesignPage schema 2", async () => {
     const d = makeDesign(2);
     server.routes.set("GET /api/designs/des-2", () => json(d));
     server.routes.set("GET /api/builds/bk2", () =>
@@ -515,8 +515,27 @@ describe("Schema-2 DesignPage and V2FiringChart", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect((await screen.findByRole("alert")).textContent).toBe("source invalid YAML");
 
-    // Build done without v2-report.json + simulation failed -> Simulate again
+    // Unbuilt state
     cleanup();
+    server.routes.set("GET /api/builds/bk2", () => new Response(null, { status: 404 }));
+    await app("/designs/des-2");
+    expect(await screen.findByRole("button", { name: "Build" })).toBeTruthy();
+
+    // Report fetch error + unstarted simulation
+    cleanup();
+    server.routes.set("GET /api/builds/bk2", () =>
+      json({ key: "bk2", status: "done", files: ["v2-report.json"], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
+    );
+    server.routes.set("GET /api/builds/bk2/v2-report", () => json({ detail: "missing report" }, 500));
+    server.routes.set("GET /api/simulations/bk2", () => new Response(null, { status: 404 }));
+    await app("/designs/des-2");
+    expect(await screen.findByText("missing report")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Simulate firing" })).toBeTruthy();
+  });
+
+  it("handles simulation start, failed, queued, and result/series error states on DesignPage schema 2", async () => {
+    const d = makeDesign(2);
+    server.routes.set("GET /api/designs/des-2", () => json(d));
     server.routes.set("GET /api/builds/bk2", () =>
       json({ key: "bk2", status: "done", files: [], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
     );
@@ -531,22 +550,6 @@ describe("Schema-2 DesignPage and V2FiringChart", () => {
     expect(await screen.findByText(/The simulation failed: Unmodelled firing/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Simulate again" }));
     expect(await screen.findByText("Simulating the firing…")).toBeTruthy();
-
-    // Queued simulation + unbuilt state
-    cleanup();
-    server.routes.set("GET /api/builds/bk2", () => new Response(null, { status: 404 }));
-    await app("/designs/des-2");
-    expect(await screen.findByRole("button", { name: "Build" })).toBeTruthy();
-
-    cleanup();
-    server.routes.set("GET /api/builds/bk2", () =>
-      json({ key: "bk2", status: "done", files: ["v2-report.json"], notes: [], error: null, created_at: "2026-11-30T00:00:00Z", finished_at: null }),
-    );
-    server.routes.set("GET /api/builds/bk2/v2-report", () => json({ detail: "missing report" }, 500));
-    server.routes.set("GET /api/simulations/bk2", () => new Response(null, { status: 404 }));
-    await app("/designs/des-2");
-    expect(await screen.findByText("missing report")).toBeTruthy();
-    expect(await screen.findByRole("button", { name: "Simulate firing" })).toBeTruthy();
 
     // Simulation result/series errors and queued state
     cleanup();
@@ -1596,11 +1599,13 @@ describe("V2BomView", () => {
     server.routes.set("POST /api/v2/plan/html", () => new Response("<html></html>", { status: 200 }));
     fireEvent.click(screen.getByRole("button", { name: "Download SVG Blueprint" }));
     await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(3));
+    expect(server.sent["POST /api/v2/plan/svg"]).toEqual({ source: "schema: 2\n", units: "metric" });
     fireEvent.click(screen.getByRole("button", { name: "Download DXF Blueprint" }));
     await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(4));
     expect(server.sent["POST /api/v2/plan/dxf"]).toEqual({ source: "schema: 2\n", units: "metric" });
     fireEvent.click(screen.getByRole("button", { name: "Download Build Plan (HTML)" }));
     await waitFor(() => expect(createUrl).toHaveBeenCalledTimes(5));
+    expect(server.sent["POST /api/v2/plan/html"]).toEqual({ source: "schema: 2\n", units: "metric" });
 
     // Error banners on failed SVG/DXF/HTML downloads
     server.routes.set("POST /api/v2/plan/svg", () => json({ detail: "SVG failed" }, 500));
@@ -2288,6 +2293,26 @@ describe("KilnViewer3D", () => {
     });
     render(<KilnViewer3D preview={samplePreview3D} />);
     expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
+  });
+
+  it("caches WebGL program and buffers across orbit/zoom frames and disposes on unmount", () => {
+    const gl = makeMockWebGLContext();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => gl as never);
+
+    const { unmount } = render(<KilnViewer3D preview={samplePreview3D} />);
+    expect(gl.compileShader).toHaveBeenCalledTimes(2);
+    expect(gl.bufferData).toHaveBeenCalledTimes(3);
+    expect(gl.drawArrays).toHaveBeenCalledTimes(1);
+
+    // Zoom changes camera matrix only — no shader recompile or buffer re-upload
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(gl.compileShader).toHaveBeenCalledTimes(2);
+    expect(gl.bufferData).toHaveBeenCalledTimes(3);
+    expect(gl.drawArrays).toHaveBeenCalledTimes(2);
+
+    unmount();
+    expect(gl.deleteProgram).toHaveBeenCalledTimes(1);
+    expect(gl.deleteBuffer).toHaveBeenCalledTimes(3);
   });
 });
 
@@ -3241,5 +3266,200 @@ describe("V2SheetChecksView", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Build Brick-by-Brick CAD (schema: 3)" }));
     expect((await screen.findByRole("alert")).textContent).toBe("CAD synthesis failed");
+  });
+
+  it("supports inline in/ft/m switching, castable mixes, and dry-out / Priced Qty rendering", async () => {
+    localStorage.removeItem("kilndesigner.units");
+    localStorage.removeItem("kilndesigner.lengthUnit");
+
+    // 1. KilnWizard inline in / ft / m switching preserves SI values cleanly
+    const onWizardComplete = vi.fn();
+    render(
+      <UnitsProvider>
+        <KilnWizard onComplete={onWizardComplete} />
+      </UnitsProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Next: Dimensions & Lining" }));
+    fireEvent.click(screen.getByRole("button", { name: "in" }));
+    expect(screen.getByLabelText("Interior length (in)")).toBeTruthy();
+    expect(screen.getAllByLabelText("Thickness (in)").length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByLabelText("Interior length (in)"), { target: { value: "36" } });
+    fireEvent.blur(screen.getByLabelText("Interior length (in)"));
+    fireEvent.click(screen.getByRole("button", { name: "ft" }));
+    expect((screen.getByLabelText("Interior length (ft)") as HTMLInputElement).value).toBe("3");
+    expect(screen.getAllByLabelText("Thickness (in)").length).toBeGreaterThan(0);
+    cleanup();
+
+    // 2. KilnFormEditor layer castable mix mode & LibraryDrawer Castable Mixes tab
+    const libraryWithMixes: Library = {
+      materials: [],
+      ingredients: [{ id: "mulcoa-70", name: "Mulcoa 70", role: "aggregate", needs_density: false }],
+      alloys: [],
+      burners: [],
+      cones: [],
+      cone_rates: {},
+      studio_recipes: [
+        {
+          id: "diy-foamed-dextrin-hot-face",
+          name: "DIY Foamed Hot Face",
+          parts: [{ ingredient: "mulcoa-70", mass_kg: 11.79 }],
+          water_kg: 5.44,
+          foam_pct: 55,
+          source: "notes",
+        },
+      ],
+    };
+    const inserted: string[] = [];
+    render(<LibraryDrawer library={libraryWithMixes} onInsert={(s) => inserted.push(s)} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Castable Mixes" }));
+    fireEvent.click(screen.getByRole("button", { name: "Insert Mix" }));
+    expect(inserted[0]).toContain("mixes:");
+    expect(inserted[0]).toContain("diy-foamed-dextrin-hot-face:");
+    cleanup();
+
+    // 3. V2BomView dry-out schedule & Priced Qty column
+    localStorage.setItem("kilndesigner.units", "imperial");
+    render(
+      <UnitsProvider>
+        <V2BomView
+          bom={{
+            id: "diy",
+            name: "DIY Test",
+            items: [
+              {
+                part: "chamber.wall",
+                role: "face",
+                material: "ifb-k23",
+                material_kind: "insulating_firebrick",
+                area_m2: 1.0,
+                thickness_m: 0.1143,
+                volume_m3: 0.1143,
+                net_bricks: 68,
+                bricks_with_waste: 75,
+                courses: 10,
+                fibre_rolls: null,
+                mass_kg: 58,
+              },
+            ],
+            totals_by_material: [],
+            castables: [
+              {
+                part: "chamber.wall",
+                material: "DIY Hot Face",
+                mix_name: "diy-hot-face",
+                volume_m3: 0.05,
+                dry_mass_kg: 40,
+                bags_25kg: 2,
+                water_liters_lo: 8,
+                water_liters_hi: 8,
+                ingredients: ["mulcoa-70"],
+                dryout_schedule: {
+                  thickness_m: 0.0508,
+                  ramp_c_per_hr: 27.78,
+                  steam_hold_c: 121.1,
+                  steam_hold_hours: 2.0,
+                  dehydration_hold_c: 260.0,
+                  dehydration_hold_hours: 2.0,
+                  high_temp_hold_c: 537.8,
+                  high_temp_hold_hours: 2.0,
+                  burnout_hold_c: 400.0,
+                  burnout_hold_hours: 2.0,
+                  total_hours_to_600c: 28.9,
+                },
+              },
+            ],
+            total_bricks: 68,
+            total_bricks_with_waste: 75,
+            total_mass_kg: 58,
+            total_volume_m3: 0.1143,
+            steps: [],
+            missing: [],
+          }}
+          source="schema: 2\n"
+        />
+      </UnitsProvider>,
+    );
+    expect(screen.getByText("Priced Qty")).toBeTruthy();
+    expect(screen.getByText("75 brick")).toBeTruthy();
+    expect(screen.getByText(/First-fire dry-out \(HWI UR-14\):/)).toBeTruthy();
+    expect(screen.getByText(/°F\/hr/)).toBeTruthy();
+  });
+
+  it("converts YAML lengths cleanly in QuickEditBar and handles UnitNumberInput focus/blur edge cases", async () => {
+    const { convertYamlLengths } = await import("../yamlQuickEdit");
+    const { UnitNumberInput } = await import("./UnitNumberInput");
+
+    const metricYaml = [
+      "# comment width: 1 m",
+      "width: 0.9144 m # interior width",
+      "thickness: {value: 0.1143 m}",
+      "height: 120 cm",
+    ].join("\n");
+    const inInches = convertYamlLengths(metricYaml, "in");
+    expect(inInches).toContain("# comment width: 1 m");
+    expect(inInches).toContain("width: 36 in # interior width");
+    expect(inInches).toContain("thickness: {value: 4.5 in}");
+    expect(inInches).toContain("height: 47.24 in");
+
+    const inFeet = convertYamlLengths(metricYaml, "ft");
+    expect(inFeet).toContain("width: 3 ft");
+    expect(inFeet).toContain("thickness: {value: 4.5 in}");
+
+    const backToMeters = convertYamlLengths(inInches, "m");
+    expect(backToMeters).toContain("width: 0.9144 m");
+    expect(backToMeters).toContain("thickness: {value: 0.1143 m}");
+
+    // QuickEditBar Convert lengths button uses active lengthUnit
+    let updated = "schema: 2\nname: Test\nwidth: 0.9144 m\n";
+    localStorage.setItem("kilndesigner.units", "imperial");
+    localStorage.setItem("kilndesigner.lengthUnit", "in");
+    render(
+      <UnitsProvider>
+        <QuickEditBar source={updated} onChange={(next) => { updated = next; }} />
+      </UnitsProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Convert YAML lengths to in" }));
+    expect(updated).toContain("width: 36 in");
+    cleanup();
+
+    // UnitNumberInput edge cases: empty with allowNull=true vs allowNull=false
+    const onNullable = vi.fn();
+    const onRequired = vi.fn();
+    render(
+      <>
+        <UnitNumberInput
+          ariaLabel="Optional len"
+          valueSI={1.0}
+          onChangeSI={onNullable}
+          toDisplay={(v) => v}
+          fromDisplay={(v) => v}
+          allowNull
+        />
+        <UnitNumberInput
+          ariaLabel="Required len"
+          valueSI={2.0}
+          onChangeSI={onRequired}
+          toDisplay={(v) => v}
+          fromDisplay={(v) => v}
+          allowNull={false}
+        />
+      </>,
+    );
+    const optInput = screen.getByLabelText("Optional len");
+    fireEvent.focus(optInput);
+    fireEvent.change(optInput, { target: { value: "" } });
+    fireEvent.blur(optInput);
+    expect(onNullable).toHaveBeenCalledWith(null);
+
+    const reqInput = screen.getByLabelText("Required len");
+    fireEvent.focus(reqInput);
+    fireEvent.change(reqInput, { target: { value: "" } });
+    fireEvent.blur(reqInput);
+    expect(onRequired).not.toHaveBeenCalled();
+
+    fireEvent.focus(reqInput);
+    fireEvent.change(reqInput, { target: { value: "3.5" } });
+    fireEvent.blur(reqInput);
+    expect(onRequired).toHaveBeenLastCalledWith(3.5);
   });
 });

@@ -1435,3 +1435,16 @@ def test_v2_resolve_and_synthesize_cli(tmp_path: Path) -> None:
     assert "PLAN CUT (in)" in dxf_stdout.output
 
     assert runner.invoke(app, ["kiln-dxf", "no-such-kiln"]).exit_code == 2
+
+
+def test_v2_cli_resolve_flag_parity() -> None:
+    bom_res = runner.invoke(app, ["v2-bom", str(FAST_FIRE), "--resolve", "--json"])
+    assert bom_res.exit_code == 0, bom_res.output
+    bom_data = json.loads(bom_res.output)
+    assert bom_data["total_bricks"] > 0
+
+    eng_res = runner.invoke(app, ["v2-engineering", str(FAST_FIRE), "--resolve", "--json"])
+    assert eng_res.exit_code == 0, eng_res.output
+    eng_data = json.loads(eng_res.output)
+    assert "foundation" in eng_data
+    assert "check_sheets" in eng_data

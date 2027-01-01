@@ -11,7 +11,7 @@ from __future__ import annotations
 import html
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from kilndesigner.v2.bom import V2Bom, bom_from_spec
 from kilndesigner.v2.bricks import V2BrickSchedule, bricks_from_spec
@@ -30,6 +30,66 @@ _SVG_W = 1200
 _SVG_H = 820
 
 _LAYER_PALETTE = ("#fde68a", "#fdba74", "#cbd5e1", "#e2e8f0")
+
+_M_TO_IN = 1.0 / 0.0254
+_M_TO_FT = 1.0 / 0.3048
+_M2_TO_FT2 = _M_TO_FT * _M_TO_FT
+_M3_TO_FT3 = _M_TO_FT * _M_TO_FT * _M_TO_FT
+_KG_TO_LB = 2.20462262185
+_L_TO_GAL = 0.26417205236
+_KPA_TO_PSF = 20.885434233
+
+
+def _fmt_dim_callout(value_m: float, units: Literal["metric", "imperial"]) -> str:
+    if units == "imperial":
+        inches = value_m * _M_TO_IN
+        if abs(inches) >= 36.0:
+            return f"{inches / 12.0:.1f}ft"
+        return f"{inches:.1f}in"
+    return f"{value_m:.2f}m"
+
+
+def _fmt_len_table(value_m: float, units: Literal["metric", "imperial"]) -> str:
+    if units == "imperial":
+        inches = value_m * _M_TO_IN
+        return f"{inches / 12.0:.2f} ft" if abs(inches) >= 36.0 else f"{inches:.1f} in"
+    return f"{value_m:.3f} m"
+
+
+def _fmt_thick_table(value_m: float, units: Literal["metric", "imperial"]) -> str:
+    if units == "imperial":
+        return f"{value_m * _M_TO_IN:.2f} in"
+    return f"{value_m * 1000.0:.0f} mm"
+
+
+def _fmt_area_table(value_m2: float, units: Literal["metric", "imperial"]) -> str:
+    if units == "imperial":
+        return f"{value_m2 * _M2_TO_FT2:.2f} ft²"
+    return f"{value_m2:.2f} m²"
+
+
+def _fmt_vol_table(value_m3: float, units: Literal["metric", "imperial"]) -> str:
+    if units == "imperial":
+        return f"{value_m3 * _M3_TO_FT3:.2f} ft³"
+    return f"{value_m3:.3f} m³"
+
+
+def _fmt_mass_table(value_kg: float, units: Literal["metric", "imperial"]) -> str:
+    if units == "imperial":
+        return f"{value_kg * _KG_TO_LB:.1f} lb"
+    return f"{value_kg:.1f} kg"
+
+
+def _fmt_temp_c(value_c: float, units: Literal["metric", "imperial"]) -> str:
+    if units == "imperial":
+        return f"{value_c * 9.0 / 5.0 + 32.0:.0f} °F"
+    return f"{value_c:.1f} °C"
+
+
+def _fmt_rate_c_hr(value_c_hr: float, units: Literal["metric", "imperial"]) -> str:
+    if units == "imperial":
+        return f"{value_c_hr * 1.8:.0f} °F/hr"
+    return f"{value_c_hr:.1f} °C/hr"
 
 
 @dataclass(frozen=True)
@@ -127,7 +187,9 @@ def _render_dim_line_svg(
         )
 
 
-def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
+def _render_plan_view(
+    preview: GeometryPreview, units: Literal["metric", "imperial"] = "metric"
+) -> tuple[list[str], str]:
     el: list[str] = [
         '<rect x="20" y="96" width="568" height="404" '
         'fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>',
@@ -144,7 +206,9 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
 
     tf = _make_transform(bounds, "min_x", "max_x", "min_y", "max_y", 36, 132, 536, 344)
     scale_ratio = max(1, round(1000.0 / max(tf.scale, 1e-3)))
-    scale_label = f"~1:{scale_ratio} (SI m)"
+    scale_label = (
+        f"~1:{scale_ratio} (US in/ft)" if units == "imperial" else f"~1:{scale_ratio} (SI m)"
+    )
 
     for sub in preview.substructures:
         if sub.kind in ("car-deck", "car-frame", "rail", "pedestal", "pier"):
@@ -339,13 +403,15 @@ def _render_plan_view(preview: GeometryPreview) -> tuple[list[str], str]:
             and d.y1 is not None
             and d.axis is not None
         ):
-            lbl = f"{d.value_m:.2f}m{'*' if d.chosen else ''}"
+            lbl = f"{_fmt_dim_callout(d.value_m, units)}{'*' if d.chosen else ''}"
             _render_dim_line_svg(el, d.x0, d.y0, d.x1, d.y1, lbl, d.axis, d.chosen, tf)
 
     return el, scale_label
 
 
-def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
+def _render_section_view(
+    preview: GeometryPreview, units: Literal["metric", "imperial"] = "metric"
+) -> tuple[list[str], str]:
     el: list[str] = [
         '<rect x="602" y="96" width="578" height="404" '
         'fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>',
@@ -362,7 +428,9 @@ def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
 
     tf = _make_transform(bounds, "min_x", "max_x", "min_z", "max_z", 618, 132, 546, 344)
     scale_ratio = max(1, round(1000.0 / max(tf.scale, 1e-3)))
-    scale_label = f"~1:{scale_ratio} (SI m)"
+    scale_label = (
+        f"~1:{scale_ratio} (US in/ft)" if units == "imperial" else f"~1:{scale_ratio} (SI m)"
+    )
 
     # Earth / Hillside substructures and floor datum
     for sub in preview.substructures:
@@ -630,22 +698,27 @@ def _render_section_view(preview: GeometryPreview) -> tuple[list[str], str]:
             and d.y1 is not None
             and d.axis is not None
         ):
-            lbl = f"{d.value_m:.2f}m{'*' if d.chosen else ''}"
+            lbl = f"{_fmt_dim_callout(d.value_m, units)}{'*' if d.chosen else ''}"
             _render_dim_line_svg(el, d.x0, d.y0, d.x1, d.y1, lbl, d.axis, d.chosen, tf)
 
     return el, scale_label
 
 
-def _render_dimensions_panel(preview: GeometryPreview) -> list[str]:
+def _render_dimensions_panel(
+    preview: GeometryPreview, units: Literal["metric", "imperial"] = "metric"
+) -> list[str]:
+    is_imp = units == "imperial"
     el: list[str] = [
         '<rect x="20" y="512" width="568" height="288" '
         'fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>',
-        '<text x="32" y="534" font-size="13" font-weight="700" '
-        'fill="#0f172a">KEY DIMENSIONS (SI)</text>',
+        f'<text x="32" y="534" font-size="13" font-weight="700" '
+        f'fill="#0f172a">KEY DIMENSIONS ({"US" if is_imp else "SI"})</text>',
         '<line x1="32" y1="542" x2="576" y2="542" stroke="#cbd5e1" stroke-width="1"/>',
         '<text x="34" y="558" font-size="11" font-weight="700" fill="#475569">Feature</text>',
-        '<text x="340" y="558" font-size="11" font-weight="700" fill="#475569">SI (m)</text>',
-        '<text x="440" y="558" font-size="11" font-weight="700" fill="#475569">Millimetres</text>',
+        f'<text x="340" y="558" font-size="11" font-weight="700" fill="#475569">'
+        f"{'Inches (in)' if is_imp else 'SI (m)'}</text>",
+        f'<text x="440" y="558" font-size="11" font-weight="700" fill="#475569">'
+        f"{'Feet (ft)' if is_imp else 'Millimetres'}</text>",
         '<text x="530" y="558" font-size="11" font-weight="700" fill="#475569">View</text>',
     ]
     if not preview.dimensions:
@@ -661,11 +734,23 @@ def _render_dimensions_panel(preview: GeometryPreview) -> list[str]:
         el.append(
             f'<text x="34" y="{y}" font-size="11" fill="#0f172a">{_esc(dim.label[:40])}</text>'
         )
-        el.append(f'<text x="340" y="{y}" font-size="11" fill="#0f172a">{dim.value_m:.3f} m</text>')
-        el.append(
-            f'<text x="440" y="{y}" font-size="11" fill="#334155">'
-            f"{dim.value_m * 1000.0:.0f} mm</text>"
-        )
+        if is_imp:
+            el.append(
+                f'<text x="340" y="{y}" font-size="11" fill="#0f172a">'
+                f"{dim.value_m * _M_TO_IN:.2f} in</text>"
+            )
+            el.append(
+                f'<text x="440" y="{y}" font-size="11" fill="#334155">'
+                f"{dim.value_m * _M_TO_FT:.2f} ft</text>"
+            )
+        else:
+            el.append(
+                f'<text x="340" y="{y}" font-size="11" fill="#0f172a">{dim.value_m:.3f} m</text>'
+            )
+            el.append(
+                f'<text x="440" y="{y}" font-size="11" fill="#334155">'
+                f"{dim.value_m * 1000.0:.0f} mm</text>"
+            )
         el.append(f'<text x="530" y="{y}" font-size="11" fill="#475569">{_esc(dim.view)}</text>')
 
     if len(preview.dimensions) > max_rows:
@@ -676,7 +761,10 @@ def _render_dimensions_panel(preview: GeometryPreview) -> list[str]:
     return el
 
 
-def _render_schedule_panel(bom: V2Bom) -> list[str]:
+def _render_schedule_panel(
+    bom: V2Bom, units: Literal["metric", "imperial"] = "metric"
+) -> list[str]:
+    is_imp = units == "imperial"
     el: list[str] = [
         '<rect x="602" y="512" width="578" height="288" '
         'fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>',
@@ -704,7 +792,9 @@ def _render_schedule_panel(bom: V2Bom) -> list[str]:
         elif item.fibre_rolls is not None:
             qty_txt = f"{item.fibre_rolls} roll"
         else:
-            qty_txt = f"{item.volume_m3:.2f} m3"
+            qty_txt = (
+                f"{item.volume_m3 * _M3_TO_FT3:.2f} ft3" if is_imp else f"{item.volume_m3:.2f} m3"
+            )
         el.append(
             f'<text x="616" y="{y}" font-size="10.5" fill="#0f172a">{_esc(item.part[:26])}</text>'
         )
@@ -714,10 +804,11 @@ def _render_schedule_panel(bom: V2Bom) -> list[str]:
         )
         el.append(
             f'<text x="995" y="{y}" font-size="10.5" fill="#334155">'
-            f"{item.thickness_m * 1000.0:.0f} mm</text>"
+            f"{_esc(_fmt_thick_table(item.thickness_m, units))}</text>"
         )
         el.append(
-            f'<text x="1060" y="{y}" font-size="10.5" fill="#334155">{item.area_m2:.2f} m2</text>'
+            f'<text x="1060" y="{y}" font-size="10.5" fill="#334155">'
+            f"{_esc(_fmt_area_table(item.area_m2, units))}</text>"
         )
         el.append(f'<text x="1120" y="{y}" font-size="10.5" fill="#0f172a">{_esc(qty_txt)}</text>')
 
@@ -735,21 +826,25 @@ def build_plan_svg(
     bom: V2Bom | None = None,
     *,
     choices: Sequence[Any] = (),
+    units: Literal["metric", "imperial"] = "metric",
 ) -> str:
-    """Build a self-contained 1200 x 820 SI blueprint SVG for a ``KilnSpec``."""
+    """Build a self-contained 1200 x 820 blueprint SVG for a ``KilnSpec``."""
     geom = preview if preview is not None else geometry_preview_from_spec(spec, choices=choices)
     bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
 
-    plan_el, plan_scale = _render_plan_view(geom)
-    sec_el, sec_scale = _render_section_view(geom)
-    dim_el = _render_dimensions_panel(geom)
-    sched_el = _render_schedule_panel(bom_data)
+    plan_el, plan_scale = _render_plan_view(geom, units=units)
+    sec_el, sec_scale = _render_section_view(geom, units=units)
+    dim_el = _render_dimensions_panel(geom, units=units)
+    sched_el = _render_schedule_panel(bom_data, units=units)
 
     prov_txt = (
         f"  |  * {len(geom.chosen_summary)} unprinted part(s) completed in amber"
         if geom.chosen_summary
         else ""
     )
+    units_label = "US (in, ft, lb)" if units == "imperial" else "SI (m, mm, kg)"
+    mass_txt = _fmt_mass_table(bom_data.total_mass_kg, units)
+    vol_txt = _fmt_vol_table(bom_data.total_volume_m3, units)
 
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_SVG_W} {_SVG_H}" '
@@ -780,15 +875,15 @@ def build_plan_svg(
         f'<text x="34" y="45" font-size="18" font-weight="700" '
         f'fill="#0f172a">{_esc(spec.name)}</text>',
         f'<text x="34" y="68" font-size="12" fill="#475569">'
-        f"ID: {_esc(spec.id)}  |  Mode: {_esc(spec.mode)}  |  Units: SI (m, mm, kg)"
+        f"ID: {_esc(spec.id)}  |  Mode: {_esc(spec.mode)}  |  Units: {units_label}"
         f"{_esc(prov_txt)}</text>",
         f'<text x="1166" y="44" text-anchor="end" font-size="11.5" '
         f'font-weight="600" fill="#0f172a">'
         f"Plan {_esc(plan_scale)}  |  Section {_esc(sec_scale)}</text>",
         f'<text x="1166" y="68" text-anchor="end" font-size="11.5" fill="#334155">'
         f"Bricks (+10%): {bom_data.total_bricks_with_waste}  |  "
-        f"Mass: {bom_data.total_mass_kg:.0f} kg  |  "
-        f"Volume: {bom_data.total_volume_m3:.3f} m3</text>",
+        f"Mass: {_esc(mass_txt)}  |  "
+        f"Volume: {_esc(vol_txt)}</text>",
         *plan_el,
         *sec_el,
         *dim_el,
@@ -949,14 +1044,18 @@ def _format_hardware_section(hardware: V2HardwareSizing) -> str:
     return f'<div class="grid">{"".join(cards)}</div>'
 
 
-def _format_bricks_section(bricks: V2BrickSchedule) -> str:
+def _format_bricks_section(
+    bricks: V2BrickSchedule, units: Literal["metric", "imperial"] = "metric"
+) -> str:
+    is_imp = units == "imperial"
     parts: list[str] = []
     if bricks.arches:
         arch_rows = "".join(
             "<tr>"
             f"<td>{_esc(a.name)}</td>"
             f"<td>{_esc(a.profile or '—')}</td>"
-            f"<td>{a.span_m:.3f} × {a.rise_m:.3f} m</td>"
+            f"<td>{_esc(_fmt_len_table(a.span_m, units))} × "
+            f"{_esc(_fmt_len_table(a.rise_m, units))}</td>"
             f"<td>{a.skewback_angle_deg:.1f}°</td>"
             f"<td>{a.ring_count} × {a.total_per_ring} = {a.total_bricks}</td>"
             f"<td>{_esc(', '.join(f'{k}: {v}' for k, v in a.bricks_per_ring.items()))}</td>"
@@ -974,8 +1073,8 @@ def _format_bricks_section(bricks: V2BrickSchedule) -> str:
         ring_rows = "".join(
             "<tr>"
             f"<td>{_esc(r.name)}</td>"
-            f"<td>{r.inside_diameter_m:.3f} m</td>"
-            f"<td>{r.thickness_m * 1000.0:.0f} mm</td>"
+            f"<td>{_esc(_fmt_len_table(r.inside_diameter_m, units))}</td>"
+            f"<td>{_esc(_fmt_thick_table(r.thickness_m, units))}</td>"
             f"<td>{r.courses} × {r.total_per_course} = {r.total_bricks}</td>"
             f"<td>{_esc(', '.join(f'{k}: {v}' for k, v in r.counts_per_course.items()))}</td>"
             f"<td>{_esc(r.source_table)}</td>"
@@ -989,26 +1088,39 @@ def _format_bricks_section(bricks: V2BrickSchedule) -> str:
             f"<th>Table</th></tr></thead><tbody>{ring_rows}</tbody></table>"
         )
     m = bricks.mortar
+    if is_imp:
+        mortar_txt = f"{m.mortar_kg_lo * _KG_TO_LB:.1f}–{m.mortar_kg_hi * _KG_TO_LB:.1f} lb"
+    else:
+        mortar_txt = f"{m.mortar_kg_lo:.1f}–{m.mortar_kg_hi:.1f} kg"
     parts.append(
         "<p><strong>Refractory Mortar Allowance:</strong> "
-        f"{m.mortar_kg_lo:.1f}–{m.mortar_kg_hi:.1f} kg "
+        f"{mortar_txt} "
         f"({m.bags_25kg_lo}–{m.bags_25kg_hi} × 25 kg bags) "
         f"for {m.brick_count} bricks <em>({_esc(m.reference)})</em>.</p>"
     )
     return "".join(parts)
 
 
-def _format_foundation_section(foundation: FoundationAnalysis) -> str:
+def _format_foundation_section(
+    foundation: FoundationAnalysis, units: Literal["metric", "imperial"] = "metric"
+) -> str:
+    is_imp = units == "imperial"
+    bearing_txt = (
+        (
+            f"{foundation.bearing_pressure_kpa * _KPA_TO_PSF:.1f} psf"
+            if is_imp
+            else f"{foundation.bearing_pressure_kpa:.2f} kPa"
+        )
+        if foundation.bearing_pressure_kpa is not None
+        else None
+    )
     rows = [
         f"<tr><td>Floor Support</td><td>{_esc(foundation.floor_below or 'unspecified')}</td></tr>",
         f"<tr><td>Concrete Slab</td><td>{'Yes' if foundation.is_concrete_slab else 'No'}</td></tr>",
+        (f"<tr><td>Bearing Pressure</td><td>{bearing_txt}</td></tr>" if bearing_txt else ""),
         (
-            f"<tr><td>Bearing Pressure</td><td>{foundation.bearing_pressure_kpa:.2f} kPa</td></tr>"
-            if foundation.bearing_pressure_kpa is not None
-            else ""
-        ),
-        (
-            f"<tr><td>Slab Interface Temp</td><td>{foundation.underside_temp_c:.1f} °C</td></tr>"
+            f"<tr><td>Slab Interface Temp</td>"
+            f"<td>{_esc(_fmt_temp_c(foundation.underside_temp_c, units))}</td></tr>"
             if foundation.underside_temp_c is not None
             else ""
         ),
@@ -1034,8 +1146,10 @@ def build_plan_html(
     foundation: FoundationAnalysis | None = None,
     *,
     choices: Sequence[Any] = (),
+    units: Literal["metric", "imperial"] = "metric",
 ) -> str:
     """Build a standalone, ``@media print``-ready HTML build packet for a ``KilnSpec``."""
+    is_imp = units == "imperial"
     geom = preview if preview is not None else geometry_preview_from_spec(spec, choices=choices)
     bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
     rep = report if report is not None else design_spec(spec)
@@ -1052,51 +1166,119 @@ def build_plan_html(
         else foundation_from_spec(spec, preview=geom, bom=bom_data, report=rep)
     )
 
-    svg_markup = build_plan_svg(spec, preview=geom, bom=bom_data)
+    svg_markup = build_plan_svg(spec, preview=geom, bom=bom_data, units=units)
 
-    bom_rows = "".join(
-        "<tr>"
-        f"<td>{_esc(it.part)}</td>"
-        f"<td>{_esc(it.role or '—')}</td>"
-        f"<td>{_esc(it.material)}</td>"
-        f"<td>{it.thickness_m * 1000.0:.1f}</td>"
-        f"<td>{it.area_m2:.3f}</td>"
-        f"<td>{it.volume_m3:.4f}</td>"
-        f"<td>{it.net_bricks if it.net_bricks else '—'}</td>"
-        f"<td>{it.bricks_with_waste if it.bricks_with_waste else '—'}</td>"
-        f"<td>{it.courses if it.courses is not None else '—'}</td>"
-        f"<td>{it.fibre_rolls if it.fibre_rolls is not None else '—'}</td>"
-        f"<td>{f'{it.mass_kg:.1f}' if it.mass_kg is not None else '—'}</td>"
-        "</tr>"
-        for it in bom_data.items
-    )
+    thick_hdr = "Thick (in)" if is_imp else "Thick (mm)"
+    area_hdr = "Area (ft²)" if is_imp else "Area (m²)"
+    vol_hdr = "Volume (ft³)" if is_imp else "Volume (m³)"
+    mass_hdr = "Mass (lb)" if is_imp else "Mass (kg)"
+    dry_hdr = "Dry Mass (lb)" if is_imp else "Dry Mass (kg)"
+    water_hdr = "Water Band (gal)" if is_imp else "Water Band (L)"
 
-    totals_rows = "".join(
-        "<tr>"
-        f"<td>{_esc(tot.material)}</td>"
-        f"<td>{_esc(tot.material_name or '—')}</td>"
-        f"<td>{_esc(tot.material_kind or '—')}</td>"
-        f"<td>{tot.area_m2:.3f}</td>"
-        f"<td>{tot.volume_m3:.4f}</td>"
-        f"<td>{tot.net_bricks if tot.net_bricks else '—'}</td>"
-        f"<td>{tot.bricks_with_waste if tot.bricks_with_waste else '—'}</td>"
-        f"<td>{f'{tot.mass_kg:.1f}' if tot.mass_kg is not None else '—'}</td>"
-        "</tr>"
-        for tot in bom_data.totals_by_material
-    )
+    bom_row_parts: list[str] = []
+    for it in bom_data.items:
+        t_txt = f"{it.thickness_m * _M_TO_IN:.2f}" if is_imp else f"{it.thickness_m * 1000.0:.1f}"
+        a_txt = f"{it.area_m2 * _M2_TO_FT2:.2f}" if is_imp else f"{it.area_m2:.3f}"
+        v_txt = f"{it.volume_m3 * _M3_TO_FT3:.3f}" if is_imp else f"{it.volume_m3:.4f}"
+        m_txt = (
+            f"{it.mass_kg * (_KG_TO_LB if is_imp else 1.0):.1f}" if it.mass_kg is not None else "—"
+        )
+        bom_row_parts.append(
+            "<tr>"
+            f"<td>{_esc(it.part)}</td>"
+            f"<td>{_esc(it.role or '—')}</td>"
+            f"<td>{_esc(it.material)}</td>"
+            f"<td>{t_txt}</td>"
+            f"<td>{a_txt}</td>"
+            f"<td>{v_txt}</td>"
+            f"<td>{it.net_bricks if it.net_bricks else '—'}</td>"
+            f"<td>{it.bricks_with_waste if it.bricks_with_waste else '—'}</td>"
+            f"<td>{it.courses if it.courses is not None else '—'}</td>"
+            f"<td>{it.fibre_rolls if it.fibre_rolls is not None else '—'}</td>"
+            f"<td>{m_txt}</td>"
+            "</tr>"
+        )
+    bom_rows = "".join(bom_row_parts)
 
-    castable_rows = "".join(
-        "<tr>"
-        f"<td>{_esc(c.part)}</td>"
-        f"<td>{_esc(c.material)}</td>"
-        f"<td>{_esc(c.mix_name or '—')}</td>"
-        f"<td>{c.volume_m3:.4f}</td>"
-        f"<td>{c.dry_mass_kg:.1f}</td>"
-        f"<td>{c.bags_25kg}</td>"
-        f"<td>{c.water_liters_lo:.1f} – {c.water_liters_hi:.1f}</td>"
-        f"<td>{_esc(', '.join(c.ingredients) if c.ingredients else '—')}</td>"
-        "</tr>"
-        for c in bom_data.castables
+    total_row_parts: list[str] = []
+    for tot in bom_data.totals_by_material:
+        a_txt = f"{tot.area_m2 * _M2_TO_FT2:.2f}" if is_imp else f"{tot.area_m2:.3f}"
+        v_txt = f"{tot.volume_m3 * _M3_TO_FT3:.3f}" if is_imp else f"{tot.volume_m3:.4f}"
+        m_txt = (
+            f"{tot.mass_kg * (_KG_TO_LB if is_imp else 1.0):.1f}"
+            if tot.mass_kg is not None
+            else "—"
+        )
+        total_row_parts.append(
+            "<tr>"
+            f"<td>{_esc(tot.material)}</td>"
+            f"<td>{_esc(tot.material_name or '—')}</td>"
+            f"<td>{_esc(tot.material_kind or '—')}</td>"
+            f"<td>{a_txt}</td>"
+            f"<td>{v_txt}</td>"
+            f"<td>{tot.net_bricks if tot.net_bricks else '—'}</td>"
+            f"<td>{tot.bricks_with_waste if tot.bricks_with_waste else '—'}</td>"
+            f"<td>{m_txt}</td>"
+            "</tr>"
+        )
+    totals_rows = "".join(total_row_parts)
+
+    castable_row_parts: list[str] = []
+    for c in bom_data.castables:
+        cv_txt = f"{c.volume_m3 * _M3_TO_FT3:.3f}" if is_imp else f"{c.volume_m3:.4f}"
+        dm_txt = f"{c.dry_mass_kg * _KG_TO_LB:.1f}" if is_imp else f"{c.dry_mass_kg:.1f}"
+        w_factor = _L_TO_GAL if is_imp else 1.0
+        w_txt = f"{c.water_liters_lo * w_factor:.1f} – {c.water_liters_hi * w_factor:.1f}"
+        castable_row_parts.append(
+            "<tr>"
+            f"<td>{_esc(c.part)}</td>"
+            f"<td>{_esc(c.material)}</td>"
+            f"<td>{_esc(c.mix_name or '—')}</td>"
+            f"<td>{cv_txt}</td>"
+            f"<td>{dm_txt}</td>"
+            f"<td>{c.bags_25kg}</td>"
+            f"<td>{w_txt}</td>"
+            f"<td>{_esc(', '.join(c.ingredients) if c.ingredients else '—')}</td>"
+            "</tr>"
+        )
+    castable_rows = "".join(castable_row_parts)
+
+    dryout_parts: list[str] = []
+    for c in bom_data.castables:
+        ds = c.dryout_schedule
+        if ds is None:
+            continue
+        burn_temp = ds.get("burnout_hold_c")
+        burn_cell = (
+            f"{ds['burnout_hold_hours']:.1f} h @ {_esc(_fmt_temp_c(float(burn_temp), units))}"
+            if burn_temp is not None
+            else "—"
+        )
+        dryout_parts.append(
+            "<tr>"
+            f"<td>{_esc(c.part)}</td>"
+            f"<td>{_esc(c.mix_name or c.material)}</td>"
+            f"<td>{_esc(_fmt_thick_table(float(ds['thickness_m']), units))}</td>"
+            f"<td>{_esc(_fmt_rate_c_hr(float(ds['ramp_c_per_hr']), units))}</td>"
+            f"<td>{ds['steam_hold_hours']:.1f} h @ "
+            f"{_esc(_fmt_temp_c(float(ds['steam_hold_c']), units))}</td>"
+            f"<td>{ds['dehydration_hold_hours']:.1f} h @ "
+            f"{_esc(_fmt_temp_c(float(ds['dehydration_hold_c']), units))}</td>"
+            f"<td>{burn_cell}</td>"
+            f"<td>{ds['high_temp_hold_hours']:.1f} h @ "
+            f"{_esc(_fmt_temp_c(float(ds['high_temp_hold_c']), units))}</td>"
+            f"<td><strong>{ds['total_hours_to_600c']:.1f} h</strong></td>"
+            "</tr>"
+        )
+    dryout_rows = "".join(dryout_parts)
+    dryout_html = (
+        "<h3>Castable First-Fire Dry-Out Schedule (HWI UR-14)</h3>"
+        "<table><thead><tr><th>Part</th><th>Mix</th><th>Thickness</th><th>Max Ramp</th>"
+        "<th>Steam Hold</th><th>Dehydration Hold</th><th>Burnout Hold</th><th>High Hold</th>"
+        f"<th>Total to {_esc(_fmt_temp_c(600.0, units))}</th></tr></thead>"
+        f"<tbody>{dryout_rows}</tbody></table>"
+        if dryout_rows
+        else ""
     )
 
     check_rows = "".join(
@@ -1133,29 +1315,37 @@ def build_plan_html(
         f"<li><code>{_esc(m.path)}</code>: {_esc(m.reason)}</li>" for m in missing_items
     )
 
+    total_vol_num = (
+        f"{bom_data.total_volume_m3 * _M3_TO_FT3:.3f}"
+        if is_imp
+        else f"{bom_data.total_volume_m3:.4f}"
+    )
+    total_mass_num = (
+        f"{bom_data.total_mass_kg * _KG_TO_LB:.1f}" if is_imp else f"{bom_data.total_mass_kg:.1f}"
+    )
     bom_table_html = (
-        "<table><thead><tr><th>Part</th><th>Role</th><th>Material</th><th>Thick (mm)</th>"
-        "<th>Area (m²)</th><th>Volume (m³)</th><th>Net Bricks</th><th>With 10% Waste</th>"
-        "<th>Courses</th><th>Fibre Rolls</th><th>Mass (kg)</th></tr></thead>"
+        f"<table><thead><tr><th>Part</th><th>Role</th><th>Material</th><th>{thick_hdr}</th>"
+        f"<th>{area_hdr}</th><th>{vol_hdr}</th><th>Net Bricks</th><th>With 10% Waste</th>"
+        f"<th>Courses</th><th>Fibre Rolls</th><th>{mass_hdr}</th></tr></thead>"
         f"<tbody>{bom_rows}</tbody>"
-        f"<tfoot><tr><td colspan='5'>Total</td><td>{bom_data.total_volume_m3:.4f}</td>"
+        f"<tfoot><tr><td colspan='5'>Total</td><td>{total_vol_num}</td>"
         f"<td>{bom_data.total_bricks}</td><td>{bom_data.total_bricks_with_waste}</td>"
-        f"<td>—</td><td>—</td><td>{bom_data.total_mass_kg:.1f}</td></tr></tfoot></table>"
+        f"<td>—</td><td>—</td><td>{total_mass_num}</td></tr></tfoot></table>"
         if bom_rows
         else '<p class="muted">No lining layers quantified for BOM.</p>'
     )
     totals_table_html = (
         "<h3>Totals by Material</h3><table><thead><tr><th>Material</th><th>Name</th>"
-        "<th>Kind</th><th>Area (m²)</th><th>Volume (m³)</th><th>Net Bricks</th>"
-        "<th>With 10% Waste</th><th>Mass (kg)</th></tr></thead>"
+        f"<th>Kind</th><th>{area_hdr}</th><th>{vol_hdr}</th><th>Net Bricks</th>"
+        f"<th>With 10% Waste</th><th>{mass_hdr}</th></tr></thead>"
         f"<tbody>{totals_rows}</tbody></table>"
         if totals_rows
         else ""
     )
     castables_html = (
-        "<table><thead><tr><th>Part</th><th>Material</th><th>Mix</th><th>Volume (m³)</th>"
-        "<th>Dry Mass (kg)</th><th>25 kg Bags</th><th>Water Band (L)</th>"
-        f"<th>Ingredients</th></tr></thead><tbody>{castable_rows}</tbody></table>"
+        f"<table><thead><tr><th>Part</th><th>Material</th><th>Mix</th><th>{vol_hdr}</th>"
+        f"<th>{dry_hdr}</th><th>25 kg Bags</th><th>{water_hdr}</th>"
+        f"<th>Ingredients</th></tr></thead><tbody>{castable_rows}</tbody></table>{dryout_html}"
         if castable_rows
         else '<p class="muted">No castable layers in this design.</p>'
     )
@@ -1219,13 +1409,14 @@ def build_plan_html(
       ID: <code>{_esc(spec.id)}</code> &nbsp;|&nbsp;
       Mode: <strong>{_esc(spec.mode)}</strong> &nbsp;|&nbsp;
       Total Bricks (+10%): <strong>{bom_data.total_bricks_with_waste}</strong> &nbsp;|&nbsp;
-      Total Volume: <strong>{bom_data.total_volume_m3:.3f} m³</strong> &nbsp;|&nbsp;
-      Total Mass: <strong>{bom_data.total_mass_kg:.1f} kg</strong>
+      Total Volume:
+      <strong>{_esc(_fmt_vol_table(bom_data.total_volume_m3, units))}</strong> &nbsp;|&nbsp;
+      Total Mass: <strong>{_esc(_fmt_mass_table(bom_data.total_mass_kg, units))}</strong>
     </div>
   </header>
 
   <section>
-    <h2>Blueprint (SI Plan &amp; Cross-Section)</h2>
+    <h2>Blueprint ({"US" if is_imp else "SI"} Plan &amp; Cross-Section)</h2>
     <div class="svg-wrap">{svg_markup}</div>
   </section>
 
@@ -1258,12 +1449,12 @@ def build_plan_html(
 
   <section>
     <h2>Arch Taper, Ring Courses &amp; Mortar</h2>
-    {_format_bricks_section(brick_data)}
+    {_format_bricks_section(brick_data, units=units)}
   </section>
 
   <section>
     <h2>Foundation &amp; Slab Assessment</h2>
-    {_format_foundation_section(found_data)}
+    {_format_foundation_section(found_data, units=units)}
   </section>
 
   <section>
@@ -1275,6 +1466,20 @@ def build_plan_html(
     <h2>Provenance &amp; Missing Inputs</h2>
     {missing_html}
     {steps_html}
+  </section>
+
+  <section class="card" style="margin-top: 16px;">
+    <h2>Safety, Codes &amp; Refractory Handling Notice</h2>
+    <p class="muted" style="margin: 0;">
+      Kilndesigner outputs are engineering estimates, not stamped drawings or code certifications.
+      Before building or firing, have qualified professionals verify structural stability,
+      electrical supply, disconnects, and grounding (NEC / local electrical code), fuel piping,
+      shutoffs, and combustion venting (NFPA 54 / 58 / 86), combustible clearances, and local fire
+      and building permits. Insulating firebrick, castables, and ceramic fiber can release
+      respirable crystalline silica or refractory ceramic fiber dust when cut, drilled, or
+      demolished: use wet cutting or local exhaust ventilation and wear NIOSH-approved P100/N95
+      respiratory protection.
+    </p>
   </section>
 </body>
 </html>"""

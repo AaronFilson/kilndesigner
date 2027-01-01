@@ -112,6 +112,7 @@ class LayerSpec:
     thickness: Band | None
     role: str | None
     bonded: bool | None
+    construction: str | None = None
 
 
 @dataclass(frozen=True)
@@ -953,6 +954,11 @@ def _resolve_lining(
                 thickness=_qty(r, layer.thickness, f"{lpath}.thickness", "meter", missing),
                 role=_word(r, layer.role, f"{lpath}.role", missing),
                 bonded=_bool_word(r, layer.bonded, f"{lpath}.bonded", missing),
+                construction=(
+                    None
+                    if layer.construction is None
+                    else _word(r, layer.construction, f"{lpath}.construction", missing)
+                ),
             )
         )
     total_thickness = _resolve_band(

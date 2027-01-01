@@ -4624,3 +4624,70 @@ def test_final_99_percent_batch() -> None:
     )
     with pytest.raises(ValueError, match="isn't a value"):
         audit._same(ctx_a, v_bad_same)
+
+
+def test_loader_blocks_follows_and_borrowed_path_traversal(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from kilndesigner.design2.loader import parse, resolve_sibling_yaml, safe_sibling_yaml
+
+    folder = tmp_path / "designs"
+    folder.mkdir()
+    secret = tmp_path / "secret.yaml"
+    secret.write_text("schema: 2\nname: secret\nmode: user\n", encoding="utf-8")
+    sub = folder / "sub"
+    sub.mkdir()
+    (sub / "nested.yaml").write_text("schema: 2\nname: nested\nmode: user\n", encoding="utf-8")
+
+    # Direct helper checks
+    for bad_name in ("../secret", "/etc/passwd", "sub/nested", "a..b", ".hidden", ""):
+        with pytest.raises(DesignFileError, match="invalid follows design name"):
+            resolve_sibling_yaml(folder, bad_name)
+        assert safe_sibling_yaml(folder, bad_name) is None
+
+    # Valid sibling resolution (missing vs existing)
+    valid_path = folder / "ok.yaml"
+    assert resolve_sibling_yaml(folder, "ok") == valid_path.resolve()
+    assert safe_sibling_yaml(folder, "ok") is None
+    valid_path.write_text("schema: 2\nname: ok\nmode: user\n", encoding="utf-8")
+    assert safe_sibling_yaml(folder, "ok") == valid_path.resolve()
+
+    # follows: traversal raises DesignFileError without leaking host path
+    traversal_yaml = "schema: 2\nname: bad\nmode: user\nfollows: ../secret\n"
+    with pytest.raises(DesignFileError, match="invalid follows design name") as exc_info:
+        parse(traversal_yaml, folder=folder)
+    assert str(tmp_path) not in str(exc_info.value)
+
+    # borrowed: traversal raises DesignFileError
+    borrowed_yaml = (
+        "schema: 2\nname: bad-borrow\nmode: user\n"
+        "frame: {origin: o, front: f}\n"
+        "parts:\n"
+        "  box:\n"
+        "    kind: chamber\n"
+        "    plan: rectangle\n"
+        "    width:\n"
+        "      value: 24 in\n"
+        "      status: assumed\n"
+        "      borrowed: {kiln: ../secret, value: box.width, why: test}\n"
+        "    length: 24 in\n"
+        "    x_from: 0 in\n"
+        "    y_centre: 0 in\n"
+        "    floor: {below: ground, surface: flat, lining: {thickness: 4.5 in}, "
+        "stretches: {s1: {z: 0 in, z_end: 0 in}}}\n"
+        "    walls: {all: {faces: [all], thickness: 9 in}}\n"
+    )
+    with pytest.raises(DesignFileError, match="invalid borrowed design name"):
+        parse(borrowed_yaml, folder=folder)
+
+    # Resolved path escaping folder (e.g. symlink escape) is rejected even for safe names
+    real_resolve = Path.resolve
+
+    def _escape_resolve(self: Path, strict: bool = False) -> Path:
+        if self.name == "escape.yaml":
+            return secret
+        return real_resolve(self, strict=strict)
+
+    monkeypatch.setattr(Path, "resolve", _escape_resolve)
+    with pytest.raises(DesignFileError, match="invalid follows design name"):
+        resolve_sibling_yaml(folder, "escape")

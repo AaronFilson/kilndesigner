@@ -7,14 +7,34 @@ verifies every formula with ``kilndesigner.sheet.evaluate``, and serializes eval
 
 from __future__ import annotations
 
+import contextlib
 import math
 from typing import Any
 
+from kilndesigner.ingredients import ingredients
 from kilndesigner.library import Material, materials
 from kilndesigner.sheet import Check, Sheet, evaluate, parse
+from kilndesigner.thermal.surface import StillAirSurface
+from kilndesigner.thermal.wall import Slab, solve_wall
 from kilndesigner.units import Q_, si
+from kilndesigner.v2.bom import bom_from_spec
+from kilndesigner.v2.castables import (
+    CastableError,
+    CastableModel,
+    CastableRecipe,
+    burnout_exotherm_sheet,
+    model_castable_mix,
+    service_limit_sheet,
+    studio_recipes,
+)
 from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
 from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
+from kilndesigner.v2.heat.from_spec import (
+    HeatNotModelledError,
+    ambient_from_spec,
+    layer_from_spec,
+    target_from_spec,
+)
 from kilndesigner.v2.openings_hybrid import (
     DoorHeaderAnalysis,
     HybridFiringAnalysis,
@@ -327,6 +347,138 @@ def _hybrid_elements_sheet(hybrid: HybridFiringAnalysis | None) -> Check | None:
     return s.check()
 
 
+_BURNOUT_SPAN_K = 310.0
+
+
+def _resolve_castable_models(spec: KilnSpec) -> dict[str, CastableModel]:
+    out: dict[str, CastableModel] = {}
+    for mix_spec in spec.mixes:
+        with contextlib.suppress(CastableError):
+            out[mix_spec.id] = model_castable_mix(CastableRecipe.from_spec(mix_spec))
+    presets = studio_recipes()
+    for ch in spec.chambers:
+        for lin in (*ch.walls, *(() if ch.floor_lining is None else (ch.floor_lining,))):
+            for ly in lin.layers:
+                if ly.mix is not None and ly.mix not in out and ly.mix in presets:
+                    out[ly.mix] = model_castable_mix(presets[ly.mix])
+    for rf in spec.roofs:
+        for lin in rf.linings:
+            for ly in lin.layers:
+                if ly.mix is not None and ly.mix not in out and ly.mix in presets:
+                    out[ly.mix] = model_castable_mix(presets[ly.mix])
+    return out
+
+
+def _castable_interface_profile(
+    lining: LiningSpec,
+    spec: KilnSpec,
+    t_inside_k: float,
+    t_ambient_k: float,
+) -> tuple[tuple[float, ...], float | None]:
+    try:
+        slabs = [
+            Slab(f"l{idx}", ly.thickness, ly.conductivity)
+            for idx, ly in enumerate(layer_from_spec(la, spec=spec) for la in lining.layers)
+        ]
+        surf = StillAirSurface("vertical", 1.0, 0.90)
+        res_top = solve_wall(slabs, t_inside_k, t_ambient_k, surf)
+        flux_400 = (
+            solve_wall(slabs, 673.15, t_ambient_k, surf).heat_flow if t_ambient_k < 673.15 else None
+        )
+        return res_top.temperatures, flux_400
+    except HeatNotModelledError, ValueError:
+        n = max(1, len(lining.layers))
+        step = (t_inside_k - t_ambient_k) / n
+        return tuple(t_inside_k - i * step for i in range(n + 1)), None
+
+
+def _castable_sheets(spec: KilnSpec, report: V2Report, geom: GeometryPreview) -> list[Check]:
+    mix_models = _resolve_castable_models(spec)
+    if not mix_models:
+        return []
+
+    target_k = _resolve_hot_face_peak_k(report)[0]
+    if target_k is None or not math.isfinite(target_k):
+        with contextlib.suppress(HeatNotModelledError):
+            target_k = target_from_spec(spec)
+    if target_k is None or not math.isfinite(target_k):
+        target_k = 1273.15
+
+    t_ambient_k = ambient_from_spec(spec)
+    bom = bom_from_spec(spec, preview=geom)
+    vol_by_mix: dict[str, float] = {}
+    total_lining_area_m2 = max(1.0, sum(it.area_m2 for it in bom.items))
+    for c_item in bom.castables:
+        if c_item.mix_name is not None:
+            vol_by_mix[c_item.mix_name] = vol_by_mix.get(c_item.mix_name, 0.0) + c_item.volume_m3
+
+    linings: list[LiningSpec] = []
+    for ch in spec.chambers:
+        linings.extend(ch.walls)
+        if ch.floor_lining is not None:
+            linings.append(ch.floor_lining)
+    for rf in spec.roofs:
+        linings.extend(rf.linings)
+
+    max_hot_by_mix: dict[str, float] = {}
+    loss_400_by_mix: dict[str, float] = {}
+    for lining in linings:
+        if not any(la.mix in mix_models for la in lining.layers):
+            continue
+        temps, flux_400 = _castable_interface_profile(lining, spec, target_k, t_ambient_k)
+        loss_w = (flux_400 * total_lining_area_m2) if flux_400 is not None else 2500.0
+        for idx, la in enumerate(lining.layers):
+            if la.mix is None or la.mix not in mix_models:
+                continue
+            t_hot = temps[min(idx, len(temps) - 1)]
+            if la.mix not in max_hot_by_mix or t_hot > max_hot_by_mix[la.mix]:
+                max_hot_by_mix[la.mix] = t_hot
+            if la.mix not in loss_400_by_mix:
+                loss_400_by_mix[la.mix] = loss_w
+
+    catalog = ingredients()
+    checks: list[Check] = []
+    seen_ids: set[str] = set()
+    for mix_id, max_t_hot in max_hot_by_mix.items():
+        model = mix_models[mix_id]
+        if model.max_service_temperature_k is not None and model.limiting_ingredient_id is not None:
+            lim_ing = catalog[model.limiting_ingredient_id]
+            chk = service_limit_sheet(
+                mix_id=mix_id,
+                ingredient_id=lim_ing.id,
+                exposure_temp_k=max_t_hot,
+                limit_temp_k=model.max_service_temperature_k,
+                source=lim_ing.source,
+            )
+            if chk.id not in seen_ids:
+                seen_ids.add(chk.id)
+                checks.append(chk)
+
+        cast_vol = vol_by_mix.get(mix_id, 0.0)
+        if cast_vol > 0.0 and model.organic_burnout_kg_per_m3 > 1.0 and max_t_hot > 573.15:
+            org_kg = model.organic_burnout_kg_per_m3 * cast_vol
+            eff_hhv_mj = model.organic_heat_mj_per_m3 / model.organic_burnout_kg_per_m3
+            has_secar = any(p.ingredient == "secar-71" for p in model.recipe.parts if p.mass_kg > 0)
+            clay_share = model.role_mass_shares.get("clay", 0.0)
+            dense_low_perm = (has_secar and model.total_skeletal_porosity < 0.45) or (
+                clay_share >= 0.40 and model.total_skeletal_porosity < 0.40
+            )
+            ramp_k_h = (30.0 * 5.0 / 9.0) if dense_low_perm else (50.0 * 5.0 / 9.0)
+            burn_window_h = _BURNOUT_SPAN_K / ramp_k_h
+            chk_burn = burnout_exotherm_sheet(
+                mix_id=mix_id,
+                organic_mass_kg=org_kg,
+                wall_loss_at_burnout_w=loss_400_by_mix.get(mix_id, 2500.0),
+                burnout_window_hours=burn_window_h,
+                hhv_mj_per_kg=eff_hhv_mj,
+            )
+            if chk_burn.id not in seen_ids:
+                seen_ids.add(chk_burn.id)
+                checks.append(chk_burn)
+
+    return checks
+
+
 def _verify_sheet_consistency(check: Check) -> None:
     env: dict[str, float] = {}
     for cell in check.cells:
@@ -370,6 +522,8 @@ def check_sheets_from_report(
     hybrid_check = _hybrid_elements_sheet(hyb)
     if hybrid_check is not None:
         checks.append(hybrid_check)
+
+    checks.extend(_castable_sheets(spec, rep, geom))
 
     for chk in checks:
         _verify_sheet_consistency(chk)

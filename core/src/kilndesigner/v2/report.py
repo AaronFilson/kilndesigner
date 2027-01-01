@@ -41,7 +41,7 @@ from kilndesigner.v2.statics.from_spec import statics_from_spec
 from kilndesigner.v2.statics.types import KilnStatics
 from kilndesigner.working import Step
 
-V2_ENGINE_VERSION = "2.0.0"
+V2_ENGINE_VERSION = "2.1.0"
 OIL_DENSITY_KG_M3 = 840.0
 RESOLVED_DEFAULT_LIMIT_S = 48.0 * 3600.0
 
@@ -392,6 +392,9 @@ def _resolve_firing_mode(
     )
 
 
+MAX_FIRING_DURATION_S = 21.0 * 86_400.0  # 21 days (covers 7-14 d wood kilns + 1.35x headroom)
+
+
 def _resolve_firing_limit(
     spec: KilnSpec,
     firing_limit_s: float | None,
@@ -403,12 +406,21 @@ def _resolve_firing_limit(
             raise NotModelledError(
                 f"{spec.id}: firing duration must be positive (got {firing_limit_s})"
             )
+        if firing_limit_s > MAX_FIRING_DURATION_S:
+            raise NotModelledError(
+                f"{spec.id}: firing duration {firing_limit_s:.0f} s exceeds maximum modelled "
+                f"limit ({MAX_FIRING_DURATION_S:.0f} s)"
+            )
         return float(firing_limit_s)
     limit = firing_time_from_spec(spec)
     if limit is not None and math.isfinite(limit) and limit > 0.0:
-        if resolve:
-            return max(float(limit) * 1.35, float(limit) + 1800.0)
-        return float(limit)
+        resolved = max(float(limit) * 1.35, float(limit) + 1800.0) if resolve else float(limit)
+        if resolved > MAX_FIRING_DURATION_S:
+            raise NotModelledError(
+                f"{spec.id}: firing duration {resolved:.0f} s exceeds maximum modelled "
+                f"limit ({MAX_FIRING_DURATION_S:.0f} s)"
+            )
+        return resolved
     if resolve:
         return RESOLVED_DEFAULT_LIMIT_S
     raise NotModelledError(
@@ -1015,8 +1027,12 @@ def design_spec_with_firing(
         b.to_dict() for b in evaluate_benchmarks(statics_spec, prelim, firing_record)
     )
     sens_tuple = (
-        _compute_choice_sensitivity(res.choices, firing_record, model=heat_model)
-        if res is not None
+        _compute_choice_sensitivity(
+            res.choices if res is not None else (),
+            firing_record,
+            model=heat_model,
+        )
+        if firing_record is not None
         else ()
     )
     cohort_dict: dict[str, Any] | None = None

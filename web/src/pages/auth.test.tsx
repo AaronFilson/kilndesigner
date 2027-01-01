@@ -316,4 +316,229 @@ describe("Landing page, staging banner, and auth pages", () => {
     expect(needsSignIn(new ApiError(403, "sign in required"))).toBe(false);
     expect(needsSignIn(new Error("sign in required"))).toBe(false);
   });
+
+  it("supports signup privacy disclosure, password change, and account deletion", async () => {
+    server.routes.set("GET /api/auth/session", () =>
+      json({ user: null, auth_required: true, site_label: null }),
+    );
+    await app("/signup");
+    expect(await screen.findByText(/Privacy & cookies:/i)).toBeTruthy();
+    expect(document.title).toContain("Create account");
+    expect(screen.getByRole("contentinfo").textContent).toContain("not stamped drawings");
+
+    cleanup();
+    const userPayload = {
+      id: "u1",
+      email: "maker@studio.org",
+      display_name: "Maker",
+      created_at: "2026-12-01T12:00:00Z",
+    };
+    server.routes.set("GET /api/auth/session", () =>
+      json({ user: userPayload, auth_required: true, site_label: null }),
+    );
+    server.routes.set("POST /api/auth/password", () =>
+      json({ user: userPayload, auth_required: true, site_label: null }),
+    );
+    server.routes.set("DELETE /api/auth/account", () =>
+      json({ user: null, auth_required: true, site_label: null }),
+    );
+
+    await app("/signin");
+    expect(await screen.findByRole("heading", { name: "Change password" })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Current password"), {
+      target: { value: "old-pass-8" },
+    });
+    fireEvent.change(screen.getByLabelText("New password"), {
+      target: { value: "new-pass-8" },
+    });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), {
+      target: { value: "mismatch-8" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Update password" }));
+    expect(await screen.findByText("New passwords do not match.")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Confirm new password"), {
+      target: { value: "new-pass-8" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Update password" }));
+    expect(await screen.findByText(/Password updated\./)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete account…" }));
+    fireEvent.change(screen.getByLabelText("Confirm your password"), {
+      target: { value: "new-pass-8" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Permanently delete account" }));
+    expect(
+      await screen.findByRole("heading", { name: /Design brick and fiber kilns/i, level: 1 }),
+    ).toBeTruthy();
+  });
+
+  it("persists NewDesign drafts in sessionStorage and offers public catalog compare", async () => {
+    server.routes.set("GET /api/auth/session", () =>
+      json({ user: null, auth_required: true, site_label: null }),
+    );
+    server.routes.set("GET /api/designs", () => json({ detail: "sign in required" }, 401));
+    server.routes.set("GET /api/v2/catalog", () =>
+      json([
+        {
+          id: "kiln-a",
+          name: "Kiln A",
+          category: "reference",
+          fuels: ["wood"],
+          roof_forms: ["vault"],
+          chamber_count: 1,
+          target_cone: "10",
+        },
+        {
+          id: "kiln-b",
+          name: "Kiln B",
+          category: "template",
+          fuels: ["electric"],
+          roof_forms: ["flat"],
+          chamber_count: 1,
+          target_cone: "6",
+        },
+      ]),
+    );
+    server.routes.set("GET /api/v2/catalog/kiln-a", () =>
+      json({
+        id: "kiln-a",
+        name: "Kiln A",
+        category: "reference",
+        fuels: ["wood"],
+        roof_forms: ["vault"],
+        chamber_count: 1,
+        target_cone: "10",
+        source: "schema: 2\nname: Kiln A\nmode: user\n",
+      }),
+    );
+    server.routes.set("GET /api/v2/catalog/kiln-b", () =>
+      json({
+        id: "kiln-b",
+        name: "Kiln B",
+        category: "template",
+        fuels: ["electric"],
+        roof_forms: ["flat"],
+        chamber_count: 1,
+        target_cone: "6",
+        source: "schema: 2\nname: Kiln B\nmode: user\n",
+      }),
+    );
+    server.routes.set("POST /api/v2/design", () =>
+      json({
+        id: "k",
+        name: "K",
+        mode: "user",
+        statics: {
+          kind: "arch",
+          stands: { cold: true },
+          all_stand: true,
+          numbers: { thrust: 120 },
+          units: { thrust: "N/m" },
+          bands: {},
+          steps: [],
+          missing: [],
+        },
+        heat: null,
+        steps: [],
+        missing: [],
+      }),
+    );
+
+    // Public catalog compare mode works without an account and is URL-addressable
+    await app("/compare?mode=catalog&left=kiln-b&right=kiln-a");
+    expect(await screen.findByLabelText("Left catalog kiln")).toBeTruthy();
+    expect(await screen.findByText("Metrics & Statics (resolved defaults)")).toBeTruthy();
+    expect(document.title).toContain("Compare");
+    expect((screen.getByLabelText("Left catalog kiln") as HTMLSelectElement).value).toBe("kiln-b");
+    expect((screen.getByLabelText("Right catalog kiln") as HTMLSelectElement).value).toBe("kiln-a");
+
+    // Draft persists across mount in sessionStorage and zero-account actions render
+    cleanup();
+    sessionStorage.setItem(
+      "kilndesigner.newDesignDraft.v1",
+      "schema: 2\nname: Restored Draft\nmode: user\n",
+    );
+    await app("/designs/new");
+    expect(await screen.findByRole("button", { name: "Download YAML" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy share link" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open full analysis" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Clear draft" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Copy share link" }));
+    expect(await screen.findByText(/Share link/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open full analysis" }));
+    expect(await screen.findByText("Shared Read-Only Snapshot")).toBeTruthy();
+    expect(await screen.findByText(/Safety, Codes & Refractory Handling Notice/i)).toBeTruthy();
+
+    // Clear draft removes editor and clears sessionStorage
+    cleanup();
+    sessionStorage.setItem(
+      "kilndesigner.newDesignDraft.v1",
+      "schema: 2\nname: Discard Me\nmode: user\n",
+    );
+    await app("/designs/new");
+    fireEvent.click(await screen.findByRole("button", { name: "Clear draft" }));
+    expect(screen.queryByRole("button", { name: "Clear draft" })).toBeNull();
+    expect(sessionStorage.getItem("kilndesigner.newDesignDraft.v1")).toBeNull();
+
+    // synthSeed mount does not wipe an existing sessionStorage draft
+    cleanup();
+    sessionStorage.setItem(
+      "kilndesigner.newDesignDraft.v1",
+      "schema: 2\nname: Keep Me\nmode: user\n",
+    );
+    sessionStorage.setItem(
+      "kilndesigner.synthSeed",
+      JSON.stringify({ name: "Derived", target_cone: "10", fuel_kind: "propane" }),
+    );
+    await app("/designs/new");
+    expect(await screen.findByRole("heading", { name: "New design" })).toBeTruthy();
+    expect(sessionStorage.getItem("kilndesigner.newDesignDraft.v1")).toContain("Keep Me");
+
+    // localStorage pending fork hydrates across blank tabs & respects 30-min TTL
+    cleanup();
+    sessionStorage.clear();
+    localStorage.setItem(
+      "kilndesigner.pendingFork.v1",
+      JSON.stringify({
+        source: "schema: 2\nname: Forked Cross Tab\nmode: user\n",
+        savedAt: Date.now(),
+      }),
+    );
+    await app("/designs/new");
+    expect(await screen.findByRole("button", { name: "Clear draft" })).toBeTruthy();
+    expect(localStorage.getItem("kilndesigner.pendingFork.v1")).toBeNull();
+    expect(sessionStorage.getItem("kilndesigner.newDesignDraft.v1")).toContain("Forked Cross Tab");
+
+    // Signed-out /account shows sign-in prompt; signed-in topbar links to /account
+    cleanup();
+    server.routes.set("GET /api/auth/session", () =>
+      json({ user: null, auth_required: true, site_label: null }),
+    );
+    await app("/account");
+    expect(await screen.findByRole("heading", { name: "Account", level: 1 })).toBeTruthy();
+    expect(screen.getByText("Sign in required")).toBeTruthy();
+
+    cleanup();
+    server.routes.set("GET /api/auth/session", () =>
+      json({
+        user: {
+          id: "u1",
+          email: "maker@studio.org",
+          display_name: "Maker",
+          created_at: "2026-12-01T12:00:00Z",
+        },
+        auth_required: true,
+        site_label: null,
+      }),
+    );
+    await app("/");
+    const userLink = await screen.findByRole("link", { name: "Maker" });
+    expect(userLink.getAttribute("href")).toBe("/account");
+    fireEvent.click(userLink);
+    expect(await screen.findByRole("heading", { name: "Account", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Change password" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Delete account" })).toBeTruthy();
+  });
 });

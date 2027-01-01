@@ -69,6 +69,12 @@ services:
     <<: *server
     build: .
     pull_policy: build
+    environment:
+      <<: *server-env
+      # Set to 1 behind the bundled nginx proxy (or 2 behind a CDN + proxy) so
+      # AuthRateLimiter reads the rightmost trusted X-Forwarded-For hop instead of
+      # collapsing all visitors onto the proxy IP. Keep 0 when accessed directly.
+      KILNDESIGNER_TRUST_PROXY_HOPS: ${KILNDESIGNER_TRUST_PROXY_HOPS:-1}
     depends_on:
       migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }

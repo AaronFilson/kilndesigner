@@ -284,6 +284,14 @@ Hosted Cloud Run deployments set `KILNDESIGNER_AUTH_REQUIRED=true` while leaving
 - **`/signup` & `/signin`:** Account registration and email/password sign-in backed by stdlib `scrypt` password hashes (`app_user`) and database-backed `HttpOnly`, `SameSite=Lax`, `Secure` session cookies (`user_session`), scoped per user via `design.owner_id` (Alembic migration `0003`).
 - **`/designs`:** Personal saved designs workspace; returns `401` to anonymous callers when `KILNDESIGNER_AUTH_REQUIRED=true`.
 - **Optional pre-launch gate (`KILNDESIGNER_BASIC_AUTH`):** While testing privately, setting `KILNDESIGNER_BASIC_AUTH=true` keeps HTTP Basic Auth in front of the service; flip `KILNDESIGNER_BASIC_AUTH=false` when ready for open self-signup.
+- **Reverse-proxy IP trust (`KILNDESIGNER_TRUST_PROXY_HOPS`):** Cloud Run workflows set `KILNDESIGNER_TRUST_PROXY_HOPS=1` (without `--forwarded-allow-ips="*"`) so rate limiters read the rightmost Cloud Run ingress hop rather than spoofable client headers. Keep `0` for direct local access, `1` for a single reverse proxy (Cloud Run or Nginx), or `2` behind a CDN + load balancer.
+- **Operator password reset:** While email recovery is out of scope, reset a locked-out account (and revoke its active sessions) via `kilndesigner-admin`:
+
+  ```bash
+  printf '%s\n' 'new-strong-password' | \
+    KILNDESIGNER_DATABASE_URL="$DATABASE_URL" \
+    kilndesigner-admin reset-password --email potter@studio.org --password-stdin
+  ```
 
 ### Staging Environment
 

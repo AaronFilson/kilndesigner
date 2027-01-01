@@ -238,6 +238,22 @@ def test_prewarm_script_on_subset_directory(tmp_path: Path) -> None:
     )
     assert "[prewarm] 1 models cached" in one.stdout
     assert len(list(one_cache.glob("skutt-km-1227-3-*.json"))) == 3
+
+    env_two_tol = {
+        **os.environ,
+        "PREWARM_MODELS": "skutt-km-1227-3",
+        "PREWARM_TOLERANCES": "4.0,2.0",
+    }
+    two_cache = tmp_path / "two_cache"
+    two = subprocess.run(
+        [sys.executable, str(path), str(resolved_sub), str(two_cache)],
+        env=env_two_tol,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[prewarm] 1 models cached" in two.stdout
+    assert len(list(two_cache.glob("skutt-km-1227-3-*.json"))) == 4
     assert len(list(one_cache.glob("skutt-km-1227-3-*.svg"))) == 1
     assert list(one_cache.glob("kahler-salt-*.json")) == []
 
@@ -323,3 +339,150 @@ def test_resolved_mesh_articulations_and_cache_default(tmp_path: Path) -> None:
     reloaded = resolved_mesh_3d("electric-car-45", tolerance_mm=8.0, cache_dir=tmp_path)
     assert reloaded["articulations"] == []
     clear_resolved_caches()
+
+
+def test_mesh_cache_tolerance_keying_and_lru_eviction(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    clear_resolved_caches()
+    monkeypatch.setattr(surface, "_MAX_MESH_CACHE", 2)
+    m4 = resolved_mesh_3d("skutt-km-1227-3", tolerance_mm=4.0, cache_dir=tmp_path)
+    m8 = resolved_mesh_3d("skutt-km-1227-3", tolerance_mm=8.0, cache_dir=tmp_path)
+    assert m4 is not m8
+    assert len(surface._MESH_CACHE) == 2  # pyright: ignore[reportPrivateUsage]
+
+    # Adding a third entry evicts the least-recently-used key (4.0 mm)
+    resolved_mesh_3d("skutt-km-1227-3", tolerance_mm=6.0, cache_dir=tmp_path)
+    assert len(surface._MESH_CACHE) == 2  # pyright: ignore[reportPrivateUsage]
+    tols_cached = {k[1] for k in surface._MESH_CACHE}  # pyright: ignore[reportPrivateUsage]
+    assert tols_cached == {8.0, 6.0}
+
+    # KILNDESIGNER_CAD_CACHE_MAX overrides the in-memory cap
+    monkeypatch.undo()
+    monkeypatch.setenv("KILNDESIGNER_CAD_CACHE_MAX", "1")
+    resolved_mesh_3d("skutt-km-1227-3", tolerance_mm=10.0, cache_dir=tmp_path)
+    assert len(surface._MESH_CACHE) == 1  # pyright: ignore[reportPrivateUsage]
+    monkeypatch.setenv("KILNDESIGNER_CAD_CACHE_MAX", "bad")
+    assert surface._effective_cache_max(12) == 12  # pyright: ignore[reportPrivateUsage]
+    clear_resolved_caches()
+
+
+def test_prewarm_persistent_cache_round_trip(tmp_path: Path) -> None:
+    path = Path(__file__).parents[3] / "scripts" / "prewarm_resolved.py"
+    resolved_sub = tmp_path / "resolved"
+    resolved_sub.mkdir()
+    src = default_resolved_dir() / "skutt-km-1227-3.yaml"
+    (resolved_sub / "skutt-km-1227-3.yaml").write_text(
+        src.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    persist_dir = tmp_path / "persist"
+    cache_a = tmp_path / "cache_a"
+    cache_b = tmp_path / "cache_b"
+    env = {
+        **os.environ,
+        "PREWARM_MODELS": "skutt-km-1227-3",
+        "PREWARM_TOLERANCES": "4.0",
+        "PREWARM_PERSISTENT_CACHE": str(persist_dir),
+    }
+    first = subprocess.run(
+        [sys.executable, str(path), str(resolved_sub), str(cache_a)],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[prewarm] saved" in first.stdout
+
+    second = subprocess.run(
+        [sys.executable, str(path), str(resolved_sub), str(cache_b)],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "[prewarm] restored" in second.stdout
+    assert len(list(cache_b.glob("skutt-km-1227-3-*.json"))) == 3
+    assert len(list(cache_b.glob("skutt-km-1227-3-*.svg"))) == 1
+
+
+def test_list_cache_bom_dxf_disk_cache_and_non_canonical_mesh(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from kilndesigner.resolved import build as resolved_build
+    from kilndesigner.resolved.surface import resolved_bom, resolved_dxf
+
+    resolved_root = tmp_path / "resolved"
+    resolved_root.mkdir()
+    src = default_resolved_dir() / "skutt-km-1227-3.yaml"
+    (resolved_root / "skutt-km-1227-3.yaml").write_text(
+        src.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    cache_dir = resolved_root / ".cache"
+    clear_resolved_caches()
+
+    # list_resolved_models memoizes on directory signature
+    load_calls = 0
+    real_load = resolved_build.load
+
+    def _counting_load(p: Path) -> Any:
+        nonlocal load_calls
+        load_calls += 1
+        return real_load(p)
+
+    monkeypatch.setattr(resolved_build, "load", _counting_load)
+    first_list = list_resolved_models(resolved_root)
+    second_list = list_resolved_models(resolved_root)
+    assert first_list == second_list
+    assert load_calls == 1
+    monkeypatch.setattr(resolved_build, "load", real_load)
+
+    # Non-canonical tolerance_mm serves from memory only and does NOT write to disk
+    m_non = resolved_mesh_3d(
+        "skutt-km-1227-3", tolerance_mm=3.5, resolved_dir=resolved_root, cache_dir=cache_dir
+    )
+    assert m_non["part_count"] > 0
+    assert list(cache_dir.glob("*mesh-3.5.json")) == []
+
+    # BOM and DXF populate and hit disk cache cleanly without rebuilding OpenCascade
+    bom_first = resolved_bom("skutt-km-1227-3", resolved_dir=resolved_root, cache_dir=cache_dir)
+    dxf_first = resolved_dxf(
+        "skutt-km-1227-3", units="imperial", resolved_dir=resolved_root, cache_dir=cache_dir
+    )
+    assert any(p.name.endswith("-bom.json") for p in cache_dir.iterdir())
+    assert any(p.name.endswith("-plan-imperial.dxf") for p in cache_dir.iterdir())
+
+    # In-memory hit
+    assert (
+        resolved_bom("skutt-km-1227-3", resolved_dir=resolved_root, cache_dir=cache_dir)
+        is bom_first
+    )
+    assert (
+        resolved_dxf(
+            "skutt-km-1227-3", units="imperial", resolved_dir=resolved_root, cache_dir=cache_dir
+        )
+        is dxf_first
+    )
+
+    # Disk-cache hit after memory clear
+    clear_resolved_caches()
+
+    def _fail_occt(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("OpenCascade build should not run on disk cache hit")
+
+    monkeypatch.setattr(surface, "_load_or_build_solid", _fail_occt)
+    bom_disk = resolved_bom("skutt-km-1227-3", resolved_dir=resolved_root, cache_dir=cache_dir)
+    dxf_disk = resolved_dxf(
+        "skutt-km-1227-3", units="imperial", resolved_dir=resolved_root, cache_dir=cache_dir
+    )
+    assert bom_disk == bom_first
+    assert dxf_disk == dxf_first
+    clear_resolved_caches()
+
+
+def test_resolve_yaml_path_rejects_null_dot_and_hides_paths(tmp_path: Path) -> None:
+    for bad_id in ("", ".hidden", "bad\x00id", "../escape", "a/b", "a\\b", "missing-id"):
+        with pytest.raises(FileNotFoundError) as exc_info:
+            surface._resolve_yaml_path(bad_id, resolved_dir=tmp_path)  # pyright: ignore[reportPrivateUsage]
+        msg = str(exc_info.value)
+        assert "no such resolved model" in msg
+        assert str(tmp_path) not in msg

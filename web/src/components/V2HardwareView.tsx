@@ -49,7 +49,7 @@ function SteelSection({ steel, units }: { steel: V2SteelSizing; units: UnitSyste
         </div>
         <div>
           <dt>Allowable stress</dt>
-          <dd>{formatNumber(steel.allowable_stress_mpa)} MPa</dd>
+          <dd>{formatValue(steel.allowable_stress_mpa, "MPa", units)}</dd>
         </div>
         {steel.bands ? (
           <>
@@ -62,12 +62,13 @@ function SteelSection({ steel, units }: { steel: V2SteelSizing; units: UnitSyste
             <div>
               <dt>Band dimensions</dt>
               <dd>
-                {formatNumber(steel.bands.width_mm)} × {formatNumber(steel.bands.thickness_mm)} mm
+                {formatValue(steel.bands.width_mm, "mm", units)} ×{" "}
+                {formatValue(steel.bands.thickness_mm, "mm", units)}
               </dd>
             </div>
             <div>
               <dt>Band hoop tension</dt>
-              <dd>{formatNumber(steel.bands.tension_n)} N</dd>
+              <dd>{formatValue(steel.bands.tension_n, "N", units)}</dd>
             </div>
           </>
         ) : (
@@ -93,7 +94,7 @@ function SteelSection({ steel, units }: { steel: V2SteelSizing; units: UnitSyste
               <dd>
                 {steel.tie_rod_nominal ??
                   (steel.tie_rod_diameter_mm != null
-                    ? `${formatNumber(steel.tie_rod_diameter_mm)} mm`
+                    ? formatValue(steel.tie_rod_diameter_mm, "mm", units)
                     : "—")}
               </dd>
             </div>
@@ -103,7 +104,7 @@ function SteelSection({ steel, units }: { steel: V2SteelSizing; units: UnitSyste
             </div>
             <div>
               <dt>Tie-rod tension</dt>
-              <dd>{formatNumber(steel.tie_rod_tension_n)} N</dd>
+              <dd>{formatValue(steel.tie_rod_tension_n, "N", units)}</dd>
             </div>
           </>
         )}
@@ -343,6 +344,12 @@ export function V2HardwareView({
           )}
 
           <NotesList notes={hardware.notes} />
+          <aside className="safety-notice" role="note" aria-label="Electrical and gas safety notice">
+            <strong>Code &amp; life-safety notice:</strong> Hardware sizing values are estimates
+            only. Have a licensed electrician verify breakers, conductors, grounding, GFCI/disconnects,
+            and NEC compliance, and have a qualified gas fitter verify fuel piping, shutoffs,
+            regulator sizing, and NFPA 54 / 58 / 86 venting and clearances before installation.
+          </aside>
         </>
       )}
     </div>

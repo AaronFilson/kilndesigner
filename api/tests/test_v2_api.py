@@ -59,6 +59,9 @@ class _FakeResult:
     def first(self) -> Any:
         return self._rows[0] if self._rows else None
 
+    def all(self) -> list[Any]:
+        return list(self._rows)
+
 
 class _FakeStore:
     def __init__(self) -> None:
@@ -154,9 +157,25 @@ class _FakeSession:
         return list(self.store.designs.values())
 
     async def execute(self, stmt: Any) -> _FakeResult:
+        text = str(stmt)
         params = stmt.compile().params
-        key = next(iter(params.values()))
+        if text.upper().startswith("UPDATE"):
+            new_key = params.get("build_key")
+            vid = params.get("id_1")
+            for v in self.store.versions:
+                if v.id == vid and new_key is not None:
+                    v.build_key = new_key
+            return _FakeResult([])
         cols = [c.key for c in stmt.selected_columns]
+        if "WHERE design_version.schema_version" in text:
+            sv = next(iter(params.values()))
+            matches = [
+                tuple(getattr(v, col) for col in cols)
+                for v in self.store.versions
+                if v.schema_version == sv
+            ]
+            return _FakeResult(matches)
+        key = next(iter(params.values()))
         matches = [
             tuple(getattr(v, col) for col in cols)
             for v in self.store.versions
@@ -1152,3 +1171,65 @@ async def test_v2_resolved_cad_endpoint(v2_client: httpx.AsyncClient) -> None:
         json={"source": "schema: 2\nname: bad\n", "tolerance_mm": 8.0},
     )
     assert bad.status_code == 422
+
+    # tolerance_mm floor raised to 2.0
+    too_fine = await v2_client.post(
+        "/api/v2/resolved-cad",
+        json={"source": tmpl_src, "tolerance_mm": 0.5},
+    )
+    assert too_fine.status_code == 422
+
+
+async def test_public_launch_security_headers_slug_alias_and_compute_limiter(
+    v2_client: httpx.AsyncClient,
+) -> None:
+    fast_src = FAST_FIRE.read_text(encoding="utf-8")
+
+    # Standalone HTML/SVG endpoints carry strict sandbox CSP
+    svg_resp = await v2_client.post("/api/v2/plan/svg", json={"source": fast_src})
+    assert svg_resp.status_code == 200
+    assert "default-src 'none'" in svg_resp.headers["content-security-policy"]
+
+    html_resp = await v2_client.post("/api/v2/plan/html", json={"source": fast_src})
+    assert html_resp.status_code == 200
+    assert "default-src 'none'" in html_resp.headers["content-security-policy"]
+    assert "Safety, Codes &amp; Refractory Handling Notice" in html_resp.text
+
+    # Alias/anchor YAML rejected by _is_v2_input before validation
+    alias_resp = await v2_client.post(
+        "/api/designs/check", json={"source": "schema: 2\na: &x [1]\nb: *x\n"}
+    )
+    assert alias_resp.status_code == 422
+
+    # follows: traversal rejected cleanly with 422 and no host path leak
+    trav_resp = await v2_client.post(
+        "/api/v2/check", json={"source": "schema: 2\nname: x\nmode: user\nfollows: ../secret\n"}
+    )
+    assert trav_resp.status_code == 422
+    assert "invalid follows design name" in str(trav_resp.json())
+
+    # Unicode/quoted spec_id produces header-safe ASCII Content-Disposition filename
+    from kilndesigner_api.routes import _ascii_filename_slug  # pyright: ignore[reportPrivateUsage]
+
+    assert _ascii_filename_slug('Kiln "Δ10" / test') == "Kiln-10-test"
+    assert _ascii_filename_slug('"""') == "kiln"
+
+    # Compute rate limiter enforces 429 on heavy anonymous POST endpoints
+    app_state = create_app(Settings(compute_rate_limit_max=1))
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app_state), base_url="http://test"
+    ) as limited:
+        first_syn = await limited.post(
+            "/api/v2/synthesize",
+            json={"ware_volume_l": 100.0, "target_cone": "10", "run_firing": False},
+        )
+        assert first_syn.status_code == 200
+        second_syn = await limited.post(
+            "/api/v2/synthesize",
+            json={"ware_volume_l": 100.0, "target_cone": "10", "run_firing": False},
+        )
+        assert second_syn.status_code == 429
+
+        # Mesh tolerance floor >= 2.0
+        bad_mesh = await limited.get("/api/v2/resolved/skutt-km-1227-3/mesh?tolerance_mm=1.0")
+        assert bad_mesh.status_code == 422

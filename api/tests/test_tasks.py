@@ -146,3 +146,34 @@ async def test_a_rebuild_replaces_the_old_folder_rather_than_mixing_into_it(
     report = json.loads((old / "v2-report.json").read_text(encoding="utf-8"))
     assert report["name"] == "Olsen fast-fire wood kiln"
     assert all((old / name).is_file() for name in build.files)
+
+
+async def test_recover_orphaned_inline_jobs_and_stale_check(
+    sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from kilndesigner_api.routes import _is_stale_job  # pyright: ignore[reportPrivateUsage]
+    from kilndesigner_api.tasks import recover_orphaned_inline_jobs
+
+    k_build = await _save(sessions, queue=True)
+    async with sessions() as s:
+        s.add(db.Simulation(key=k_build, status=db.BuildStatus.running))
+        await s.commit()
+
+    recovered = await recover_orphaned_inline_jobs(sessions)
+    assert recovered == 2
+    async with sessions() as s:
+        b = await s.get_one(db.Build, k_build)
+        sim = await s.get_one(db.Simulation, k_build)
+    assert b.status == db.BuildStatus.failed
+    assert b.error == "interrupted by server restart; retry"
+    assert sim.status == db.BuildStatus.failed
+    assert sim.error == "interrupted by server restart; retry"
+
+    old_ts = datetime.now(UTC) - timedelta(seconds=601)
+    fresh_ts = datetime.now(UTC) - timedelta(seconds=10)
+    assert _is_stale_job(old_ts, 600) is True
+    assert _is_stale_job(fresh_ts, 600) is False
+    assert _is_stale_job(old_ts, 0) is False
+    assert _is_stale_job(None, 600) is False

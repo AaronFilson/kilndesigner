@@ -21,6 +21,4 @@ fi
 exec uvicorn kilndesigner_api.main:create_app \
   --factory \
   --host 0.0.0.0 \
-  --port "${PORT:-8080}" \
-  --proxy-headers \
-  --forwarded-allow-ips="*"
+  --port "${PORT:-8080}"

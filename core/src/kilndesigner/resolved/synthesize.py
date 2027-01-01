@@ -107,9 +107,14 @@ def _select_box_electric_coils(
     power_w: float,
     phase: int,
     cone_f: int,
+    requested_voltage_v: int | None = None,
 ) -> tuple[int, int, int, int]:
     """Select balanced voltage, coil topology, and AWG meeting Kanthal & groove constraints."""
-    voltage_v = 480 if power_w > 42000 else 240
+    voltage_v = (
+        requested_voltage_v
+        if requested_voltage_v is not None
+        else (480 if power_w > 42000 else 240)
+    )
     t_k = float(si(Q_(cone_f, "degF"), "K"))
     alloy = library.alloy("kanthal-a1")
     w_m = w_in * IN

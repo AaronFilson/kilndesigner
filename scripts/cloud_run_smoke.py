@@ -59,13 +59,19 @@ def run_smoke(
     """Run all smoke assertions against ``base_url`` and raise AssertionError on failure."""
     auth = _auth_header(user, password)
 
-    # 1. Health endpoint (also measures cold-start response time on a new revision)
+    # 1. Health & readiness endpoints (also measures cold-start response time on a new revision)
     t0 = time.monotonic()
     st, _, body = _request(base_url, "/api/health")
     elapsed = time.monotonic() - t0
     assert st == 200, f"GET /api/health returned {st}: {body!r}"
     assert json.loads(body) == {"status": "ok"}, f"Unexpected /api/health payload: {body!r}"
     print(f"[ok] GET /api/health -> 200 in {elapsed:.2f}s")
+
+    st_r, _, r_body = _request(base_url, "/api/ready", headers=auth)
+    assert st_r == 200, f"GET /api/ready returned {st_r}: {r_body!r}"
+    ready_payload = json.loads(r_body)
+    assert ready_payload.get("status") == "ok", f"Unexpected /api/ready payload: {ready_payload!r}"
+    print("[ok] GET /api/ready -> 200 (database & data_dir ok)")
 
     # 2. SPA HTML shell + security headers + hashed JS asset discovery
     st, hdrs, body = _request(base_url, "/", headers=auth)
@@ -74,6 +80,9 @@ def run_smoke(
     assert '<div id="root">' in html, "Root HTML missing #root container"
     assert hdrs.get("x-content-type-options") == "nosniff", f"Bad nosniff header: {hdrs}"
     assert hdrs.get("x-frame-options") == "DENY", f"Bad X-Frame-Options header: {hdrs}"
+    assert "default-src 'self'" in hdrs.get("content-security-policy", ""), (
+        f"Missing SPA Content-Security-Policy header: {hdrs}"
+    )
     if expected_site_label == "staging":
         robots = hdrs.get("x-robots-tag", "").lower()
         assert "noindex" in robots, f"Expected X-Robots-Tag noindex on staging, got {hdrs}"
@@ -107,7 +116,15 @@ def run_smoke(
     st, _, missing_api = _request(base_url, "/api/does-not-exist", headers=auth)
     assert st == 404, f"Expected 404 for /api/does-not-exist, got {st}"
     assert json.loads(missing_api).get("detail") == "Not Found"
-    print("[ok] SPA fallback (/reference, /signin, /signup) and /api/* 404 isolation")
+    st_rob, rob_hdrs, rob_body = _request(base_url, "/robots.txt", headers=auth)
+    assert st_rob == 200, f"GET /robots.txt returned {st_rob}"
+    assert "text/plain" in rob_hdrs.get("content-type", "").lower(), (
+        f"Expected text/plain Content-Type for /robots.txt, got {rob_hdrs}"
+    )
+    assert "Disallow: /api/" in rob_body.decode("utf-8"), (
+        f"Unexpected /robots.txt body: {rob_body!r}"
+    )
+    print("[ok] SPA fallback, /robots.txt (text/plain), and /api/* 404 isolation")
 
     # 5. Auth session metadata + Postgres check + Engine v2 catalog/geometry
     st, _, sess_body = _request(base_url, "/api/auth/session", headers=auth)
@@ -196,8 +213,13 @@ def run_smoke(
         assert st_m == 200, f"GET /api/v2/resolved/{model_id}/mesh returned {st_m}"
         assert json.loads(m_body).get("part_count", 0) > 0, f"Unexpected {model_id} mesh payload"
 
-        st_s, _, s_body = _request(base_url, f"/api/v2/resolved/{model_id}/sheet.svg", headers=auth)
+        st_s, s_hdrs, s_body = _request(
+            base_url, f"/api/v2/resolved/{model_id}/sheet.svg", headers=auth
+        )
         assert st_s == 200, f"GET /api/v2/resolved/{model_id}/sheet.svg returned {st_s}"
+        assert "default-src 'none'" in s_hdrs.get("content-security-policy", ""), (
+            f"Missing sandbox CSP on {model_id} sheet.svg: {s_hdrs}"
+        )
         assert "<svg" in s_body.decode("utf-8"), f"Unexpected {model_id} sheet.svg payload"
 
     print(

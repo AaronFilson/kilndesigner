@@ -18,14 +18,26 @@ import {
   loadSavedPrices,
   savePrices,
 } from "../pricing";
-import { formatLengthM, formatNumber, formatValue, type UnitSystem, useUnits } from "../units";
+import {
+  cRateToDisplay,
+  cToTemp,
+  formatLengthM,
+  formatNumber,
+  formatValue,
+  type UnitSystem,
+  useUnits,
+} from "../units";
 
 type V2BomItem = V2BomResponse["items"][number];
 
 const LITERS_TO_GALLONS = 0.264172;
 
 function csvCell(value: string | number | null | undefined): string {
-  const text = value == null ? "" : String(value);
+  if (typeof value === "number") return String(value);
+  let text = value == null ? "" : String(value);
+  if (/^[=+\-@\t\r]/.test(text) && !/^-\d+(\.\d+)?$/.test(text)) {
+    text = `'${text}`;
+  }
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
@@ -80,6 +92,24 @@ function buildBomCsv(bom: V2BomResponse): string {
       item.courses != null ? String(item.courses) : "",
       item.fibre_rolls != null ? String(item.fibre_rolls) : "",
       item.mass_kg != null ? String(item.mass_kg) : "",
+    ]);
+  }
+
+  for (const castable of bom.castables) {
+    rows.push([
+      "Castable",
+      castable.part,
+      "",
+      castable.mix_name ?? castable.material,
+      "castable",
+      "",
+      "",
+      String(castable.volume_m3),
+      "",
+      "",
+      "",
+      "",
+      String(castable.dry_mass_kg),
     ]);
   }
 
@@ -198,18 +228,15 @@ export function V2BomView({
     setDownloadError(null);
     try {
       const resolveFlag = resolve ? { resolve: true } : {};
+      const planUnits = units === "imperial" ? "imperial" : "metric";
       if (kind === "svg") {
-        const svg = await fetchV2PlanSvg({ source, ...resolveFlag });
+        const svg = await fetchV2PlanSvg({ source, units: planUnits, ...resolveFlag });
         downloadTextFile(`${fileSlug}-blueprint.svg`, svg, "image/svg+xml;charset=utf-8");
       } else if (kind === "dxf") {
-        const dxf = await fetchV2PlanDxf({
-          source,
-          units: units === "imperial" ? "imperial" : "metric",
-          ...resolveFlag,
-        });
+        const dxf = await fetchV2PlanDxf({ source, units: planUnits, ...resolveFlag });
         downloadTextFile(`${fileSlug}-blueprint.dxf`, dxf, "application/dxf;charset=utf-8");
       } else {
-        const html = await fetchV2PlanHtml({ source, ...resolveFlag });
+        const html = await fetchV2PlanHtml({ source, units: planUnits, ...resolveFlag });
         downloadTextFile(`${fileSlug}-build-plan.html`, html, "text/html;charset=utf-8");
       }
     } catch (err) {
@@ -397,6 +424,33 @@ export function V2BomView({
                   <strong>Ingredients:</strong> {castable.ingredients.join(", ")}
                 </p>
               )}
+              {castable.dryout_schedule && (
+                <div className="dryout-schedule">
+                  <p className="muted">
+                    <strong>First-fire dry-out (HWI UR-14):</strong>{" "}
+                    max ramp{" "}
+                    {formatNumber(
+                      Number(cRateToDisplay(castable.dryout_schedule.ramp_c_per_hr, units).toFixed(1)),
+                    )}{" "}
+                    {units === "imperial" ? "°F/hr" : "°C/hr"} ·{" "}
+                    {castable.dryout_schedule.steam_hold_hours} h @{" "}
+                    {Math.round(cToTemp(castable.dryout_schedule.steam_hold_c, units))}
+                    {units === "imperial" ? " °F" : " °C"} ·{" "}
+                    {castable.dryout_schedule.dehydration_hold_hours} h @{" "}
+                    {Math.round(cToTemp(castable.dryout_schedule.dehydration_hold_c, units))}
+                    {units === "imperial" ? " °F" : " °C"}
+                    {castable.dryout_schedule.burnout_hold_c != null
+                      ? ` · ${castable.dryout_schedule.burnout_hold_hours} h burnout @ ${Math.round(cToTemp(castable.dryout_schedule.burnout_hold_c, units))}${units === "imperial" ? " °F" : " °C"}`
+                      : ""}{" "}
+                    · {castable.dryout_schedule.high_temp_hold_hours} h @{" "}
+                    {Math.round(cToTemp(castable.dryout_schedule.high_temp_hold_c, units))}
+                    {units === "imperial" ? " °F" : " °C"} · total{" "}
+                    <strong>{castable.dryout_schedule.total_hours_to_600c} h</strong> to{" "}
+                    {Math.round(cToTemp(600, units))}
+                    {units === "imperial" ? " °F" : " °C"}
+                  </p>
+                </div>
+              )}
             </div>
           ))}
         </section>
@@ -417,6 +471,7 @@ export function V2BomView({
                 <th className="number">Area</th>
                 <th className="number">Net bricks</th>
                 <th className="number">Courses / Rolls</th>
+                <th className="number">Priced Qty</th>
                 <th className="number">Unit Price ($)</th>
                 <th className="number">Line Total ($)</th>
               </tr>
@@ -433,6 +488,9 @@ export function V2BomView({
                     <td className="number">{formatValue(item.area_m2, "m²", units)}</td>
                     <td className="number">{formatNumber(item.net_bricks)}</td>
                     <td className="number">{formatCoursesOrRolls(item)}</td>
+                    <td className="number">
+                      {formatNumber(priced.quantity)} {priced.unit}
+                    </td>
                     <td className="number">
                       <input
                         className="cost-input"

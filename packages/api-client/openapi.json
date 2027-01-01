@@ -37,6 +37,33 @@
         }
       }
     },
+    "/api/ready": {
+      "get": {
+        "summary": "Ready",
+        "description": "Readiness probe verifying Postgres reachability (TTL-cached) and writable ``data_dir``.",
+        "operationId": "ready_api_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/schema": {
       "get": {
         "summary": "Design Schema",
@@ -1134,7 +1161,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2DesignInput"
+                "$ref": "#/components/schemas/V2DxfRequest"
               }
             }
           },
@@ -1169,7 +1196,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2DesignInput"
+                "$ref": "#/components/schemas/V2DxfRequest"
               }
             }
           },
@@ -1593,7 +1620,7 @@
             "schema": {
               "type": "number",
               "maximum": 20.0,
-              "minimum": 1.0,
+              "minimum": 2.0,
               "default": 4.0,
               "title": "Tolerance Mm"
             }
@@ -1767,8 +1794,8 @@
             "schema": {
               "type": "number",
               "maximum": 20.0,
-              "minimum": 0.5,
-              "default": 2.0,
+              "minimum": 2.0,
+              "default": 4.0,
               "title": "Tolerance Mm"
             }
           }
@@ -2035,6 +2062,84 @@
         "summary": "Auth Signout",
         "description": "Revoke the current session token (if any) and clear the session cookie.",
         "operationId": "auth_signout_api_auth_signout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "summary": "Auth Change Password",
+        "description": "Change the signed-in user's password and revoke all prior sessions.",
+        "operationId": "auth_change_password_api_auth_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthSessionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/account": {
+      "delete": {
+        "summary": "Auth Delete Account",
+        "description": "Delete the signed-in account, all owned designs/versions, and all sessions.",
+        "operationId": "auth_delete_account_api_auth_account_delete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountInput"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2329,6 +2434,27 @@
         ],
         "title": "Cell",
         "description": "One row: an input (no ``expr``) or a formula over the rows above. A fact that isn't a number\nhas ``text`` and no ``value``."
+      },
+      "ChangePasswordInput": {
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "Current Password"
+          },
+          "new_password": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "New Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "ChangePasswordInput",
+        "description": "Authenticated password change payload."
       },
       "Check": {
         "properties": {
@@ -2653,6 +2779,21 @@
         "title": "Chimney2D",
         "description": "Resolved 2D plan and vertical extent for a chimney."
       },
+      "DeleteAccountInput": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "DeleteAccountInput",
+        "description": "Password-confirmed account deletion payload."
+      },
       "Design": {
         "properties": {
           "id": {
@@ -2701,7 +2842,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 262144
               },
               {
                 "type": "null"
@@ -3313,6 +3455,13 @@
             },
             "type": "array",
             "title": "Burners"
+          },
+          "studio_recipes": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryStudioRecipe"
+            },
+            "type": "array",
+            "title": "Studio Recipes"
           }
         },
         "type": "object",
@@ -3412,6 +3561,82 @@
           "density"
         ],
         "title": "LibraryMaterial"
+      },
+      "LibraryMixPart": {
+        "properties": {
+          "ingredient": {
+            "type": "string",
+            "title": "Ingredient"
+          },
+          "mass_kg": {
+            "type": "number",
+            "title": "Mass Kg"
+          },
+          "density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density Kg M3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ingredient",
+          "mass_kg"
+        ],
+        "title": "LibraryMixPart"
+      },
+      "LibraryStudioRecipe": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryMixPart"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "water_kg": {
+            "type": "number",
+            "title": "Water Kg"
+          },
+          "foam_pct": {
+            "type": "number",
+            "title": "Foam Pct",
+            "default": 0.0
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "parts",
+          "water_kg"
+        ],
+        "title": "LibraryStudioRecipe"
       },
       "Opening2D": {
         "properties": {
@@ -4120,10 +4345,12 @@
         "properties": {
           "email": {
             "type": "string",
+            "maxLength": 320,
             "title": "Email"
           },
           "password": {
             "type": "string",
+            "maxLength": 256,
             "title": "Password"
           }
         },
@@ -4139,16 +4366,19 @@
         "properties": {
           "email": {
             "type": "string",
+            "maxLength": 320,
             "title": "Email"
           },
           "password": {
             "type": "string",
+            "maxLength": 256,
             "title": "Password"
           },
           "display_name": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 120
               },
               {
                 "type": "null"
@@ -4780,6 +5010,22 @@
             "title": "Units",
             "default": "metric"
           },
+          "length_unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "m",
+                  "in",
+                  "ft"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Unit"
+          },
           "notes": {
             "type": "string",
             "title": "Notes",
@@ -4940,6 +5186,13 @@
             },
             "type": "array",
             "title": "Floor Layers"
+          },
+          "mixes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/V2BuilderMix"
+            },
+            "type": "object",
+            "title": "Mixes"
           },
           "heating_kind": {
             "type": "string",
@@ -5359,6 +5612,113 @@
         "title": "V2BuilderDraft",
         "description": "Structured form-builder representation for an ADR 0018 (schema: 2) kiln."
       },
+      "V2BuilderMix": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/V2BuilderMixIngredient"
+            },
+            "type": "array",
+            "title": "Ingredients"
+          },
+          "water_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Water Kg"
+          },
+          "foam_pct": {
+            "type": "number",
+            "title": "Foam Pct",
+            "default": 0.0
+          },
+          "measured_fired_density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured Fired Density Kg M3"
+          },
+          "measured_shrinkage_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured Shrinkage Pct"
+          },
+          "measured_fired_to_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured Fired To C"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "water_kg"
+        ],
+        "title": "V2BuilderMix",
+        "description": "One castable mix definition carried by the schema-2 form builder."
+      },
+      "V2BuilderMixIngredient": {
+        "properties": {
+          "ingredient": {
+            "type": "string",
+            "title": "Ingredient"
+          },
+          "mass_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Mass Kg"
+          },
+          "density_kg_m3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Density Kg M3"
+          },
+          "price_usd_per_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Usd Per Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ingredient",
+          "mass_kg"
+        ],
+        "title": "V2BuilderMixIngredient",
+        "description": "One batched ingredient inside a castable mix in the schema-2 form builder."
+      },
       "V2BuilderRenderResponse": {
         "properties": {
           "source": {
@@ -5416,6 +5776,17 @@
               }
             ],
             "title": "Mix"
+          },
+          "construction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Construction"
           }
         },
         "type": "object",
@@ -5473,6 +5844,16 @@
             },
             "type": "array",
             "title": "Ingredients"
+          },
+          "dryout_schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2DryoutSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -5844,7 +6225,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 262144
               },
               {
                 "type": "null"
@@ -5901,7 +6283,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 262144
               },
               {
                 "type": "null"
@@ -5935,6 +6318,7 @@
             "anyOf": [
               {
                 "type": "number",
+                "maximum": 172800.0,
                 "exclusiveMinimum": 0.0
               },
               {
@@ -6166,12 +6550,83 @@
         "title": "V2DoorHeaderItem",
         "description": "BIA TN 31B / AISC 360-16 lintel analysis for one door opening."
       },
+      "V2DryoutSchedule": {
+        "properties": {
+          "thickness_m": {
+            "type": "number",
+            "title": "Thickness M"
+          },
+          "ramp_c_per_hr": {
+            "type": "number",
+            "title": "Ramp C Per Hr"
+          },
+          "steam_hold_c": {
+            "type": "number",
+            "title": "Steam Hold C"
+          },
+          "steam_hold_hours": {
+            "type": "number",
+            "title": "Steam Hold Hours"
+          },
+          "dehydration_hold_c": {
+            "type": "number",
+            "title": "Dehydration Hold C"
+          },
+          "dehydration_hold_hours": {
+            "type": "number",
+            "title": "Dehydration Hold Hours"
+          },
+          "high_temp_hold_c": {
+            "type": "number",
+            "title": "High Temp Hold C"
+          },
+          "high_temp_hold_hours": {
+            "type": "number",
+            "title": "High Temp Hold Hours"
+          },
+          "burnout_hold_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Burnout Hold C"
+          },
+          "burnout_hold_hours": {
+            "type": "number",
+            "title": "Burnout Hold Hours",
+            "default": 0.0
+          },
+          "total_hours_to_600c": {
+            "type": "number",
+            "title": "Total Hours To 600C"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thickness_m",
+          "ramp_c_per_hr",
+          "steam_hold_c",
+          "steam_hold_hours",
+          "dehydration_hold_c",
+          "dehydration_hold_hours",
+          "high_temp_hold_c",
+          "high_temp_hold_hours",
+          "total_hours_to_600c"
+        ],
+        "title": "V2DryoutSchedule",
+        "description": "HWI UR-14 first-firing dry-out and burnout schedule for one castable layer."
+      },
       "V2DxfRequest": {
         "properties": {
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 262144
               },
               {
                 "type": "null"
@@ -6302,7 +6757,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 262144
               },
               {
                 "type": "null"
@@ -7110,7 +7566,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 262144
               },
               {
                 "type": "null"
@@ -7859,7 +8316,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 262144
               },
               {
                 "type": "null"
@@ -7887,7 +8345,7 @@
           "tolerance_mm": {
             "type": "number",
             "maximum": 20.0,
-            "minimum": 1.0,
+            "minimum": 2.0,
             "title": "Tolerance Mm",
             "default": 4.0
           }
@@ -8456,7 +8914,8 @@
                 "items": {
                   "$ref": "#/components/schemas/V2ScheduleSegment"
                 },
-                "type": "array"
+                "type": "array",
+                "maxItems": 64
               },
               {
                 "type": "null"
@@ -8467,7 +8926,8 @@
           "source": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 262144
               },
               {
                 "type": "null"
@@ -8787,6 +9247,7 @@
             "anyOf": [
               {
                 "type": "number",
+                "maximum": 336.0,
                 "exclusiveMinimum": 0.0
               },
               {

@@ -26,7 +26,12 @@ from kilndesigner.ingredients import ingredients as castable_ingredients
 from kilndesigner.library import materials
 from kilndesigner.outline import Arc, Line, Outline, half_width, moved, rectangle, regular_polygon
 from kilndesigner.units import Q_, parse_quantity, si
-from kilndesigner.v2.castables import CastableError, CastableRecipe, model_castable_mix
+from kilndesigner.v2.castables import (
+    CastableError,
+    CastableRecipe,
+    model_castable_mix,
+    studio_recipes,
+)
 from kilndesigner.v2.errors import NotModelledError
 from kilndesigner.v2.hot import FaceThermalProfile
 from kilndesigner.v2.spec import (
@@ -406,22 +411,43 @@ def _resolve_layer_material(
     material_map: Mapping[str, str] | None = None,
     layer_path: str | None = None,
 ) -> tuple[str | None, float | None, str | None]:
+    if layer.library is None and material_map is not None:
+        mapped = _lookup_material_map(material_map, layer, layer_path)
+        if mapped is not None:
+            if mapped not in _known_materials():
+                return (
+                    None,
+                    None,
+                    f"{label} mapped material {mapped!r} is not a known library material",
+                )
+            return mapped, sources.density(mapped), None
+    if layer.mix is not None and layer.library is None:
+        mixes = _castable_mixes(spec)
+        if layer.mix in mixes:
+            rho, err = _resolve_mix_density(mixes[layer.mix], layer.mix)
+            if err is not None:
+                return None, None, err
+            assert rho is not None
+            return f"mix:{layer.mix}", rho, None
+        preset = studio_recipes().get(layer.mix)
+        if preset is not None:
+            return f"mix:{layer.mix}", model_castable_mix(preset).fired_density_kg_m3, None
+        return None, None, f"{label} mix ({layer.mix!r}) is not defined on spec.castables"
     mat_id = _material_id(layer, material_map, layer_path)
     if mat_id is not None:
         return mat_id, sources.density(mat_id), None
-    if layer.library is None and material_map is not None:
-        mapped = _lookup_material_map(material_map, layer, layer_path)
-        if mapped is not None and mapped not in _known_materials():
-            return None, None, f"{label} mapped material {mapped!r} is not a known library material"
     if layer.mix is not None:
         mixes = _castable_mixes(spec)
-        if layer.mix not in mixes:
-            return None, None, f"{label} mix ({layer.mix!r}) is not defined on spec.castables"
-        rho, err = _resolve_mix_density(mixes[layer.mix], layer.mix)
-        if err is not None:
-            return None, None, err
-        assert rho is not None
-        return f"mix:{layer.mix}", rho, None
+        if layer.mix in mixes:
+            rho, err = _resolve_mix_density(mixes[layer.mix], layer.mix)
+            if err is not None:
+                return None, None, err
+            assert rho is not None
+            return f"mix:{layer.mix}", rho, None
+        preset = studio_recipes().get(layer.mix)
+        if preset is not None:
+            return f"mix:{layer.mix}", model_castable_mix(preset).fired_density_kg_m3, None
+        return None, None, f"{label} mix ({layer.mix!r}) is not defined on spec.castables"
     return None, None, None
 
 

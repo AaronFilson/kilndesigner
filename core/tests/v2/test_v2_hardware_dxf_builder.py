@@ -1435,3 +1435,96 @@ def test_groundhog_and_door_bagwall_firebox_builder_roundtrip(tmp_path: Path) ->
     coal_file.write_text(coal_yaml, encoding="utf-8")
     coal_rt = load_spec(coal_file)
     assert coal_rt.fuels[0].fuel_kind == "coal"
+
+
+def test_builder_castable_roundtrip_and_us_unit_yaml(tmp_path: Path) -> None:
+    from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR, load_spec
+
+    # 1. Castable mixes, layer.mix, and construction="cast" round-trip losslessly
+    diy_spec = load_spec(DEFAULT_DESIGN2_DIR / "example-diy-castable-test-kiln.yaml")
+    diy_draft = draft_from_spec(diy_spec)
+    assert "diy-hot-face" in diy_draft.mixes
+    assert "diy-backup" in diy_draft.mixes
+    assert diy_draft.wall_layers[0].mix == "diy-hot-face"
+    assert diy_draft.wall_layers[0].construction == "cast"
+
+    diy_yaml = yaml_from_draft(diy_draft)
+    diy_file = tmp_path / "diy_rt.yaml"
+    diy_file.write_text(diy_yaml, encoding="utf-8")
+    diy_rt = load_spec(diy_file)
+    assert {m.id for m in diy_rt.mixes} == {"diy-hot-face", "diy-backup"}
+    assert diy_rt.chambers[0].walls[0].layers[0].mix == "diy-hot-face"
+    assert diy_rt.chambers[0].walls[0].layers[0].library is None
+    assert diy_rt.chambers[0].walls[0].layers[0].construction == "cast"
+
+    # 2. US unit serialization (in & ft) + studio recipe auto-materialization
+    us_in_draft = BuilderDraft(
+        id="us-in-kiln",
+        name="US Inch Kiln",
+        shape="rectangle",
+        units="us",
+        length_unit="in",
+        length_m=36.0 * 0.0254,
+        width_m=24.0 * 0.0254,
+        height_m=30.0 * 0.0254,
+        arch_rise_m=6.0 * 0.0254,
+        wall_layers=(
+            BuilderWallLayer(
+                material="studio-insulating-crushed-k26",
+                thickness_m=4.5 * 0.0254,
+                mix="studio-insulating-crushed-k26",
+                construction="cast",
+            ),
+        ),
+        heating_kind="gas",
+        fuel_kind="propane",
+        burner_rating_w=100_000.0 / 3.412141633,
+        burner_pressure_pa=11.0 * 249.0889,
+        target_cone="10",
+        target_temp_c=(2345.0 - 32.0) * 5.0 / 9.0,
+        ambient_temp_c=(70.0 - 32.0) * 5.0 / 9.0,
+    )
+    us_in_yaml = yaml_from_draft(us_in_draft)
+    assert "36 in" in us_in_yaml
+    assert "4.5 in" in us_in_yaml
+    assert "2345 degF" in us_in_yaml
+    assert "BTU/hour" in us_in_yaml
+    assert "inch_H2O" in us_in_yaml
+    assert "studio-insulating-crushed-k26:" in us_in_yaml
+    us_in_file = tmp_path / "us_in.yaml"
+    us_in_file.write_text(us_in_yaml, encoding="utf-8")
+    us_in_spec = load_spec(us_in_file)
+    assert us_in_spec.chambers[0].length is not None
+    assert us_in_spec.chambers[0].length.point == pytest.approx(36.0 * 0.0254, abs=1e-4)
+    assert us_in_spec.chambers[0].walls[0].layers[0].thickness is not None
+    assert us_in_spec.chambers[0].walls[0].layers[0].thickness.point == pytest.approx(
+        4.5 * 0.0254, abs=1e-4
+    )
+
+    us_ft_draft = BuilderDraft(
+        id="us-ft-kiln",
+        name="US Foot Kiln",
+        shape="rectangle",
+        units="us",
+        length_unit="ft",
+        length_m=3.0 * 0.3048,
+        width_m=2.0 * 0.3048,
+        height_m=2.5 * 0.3048,
+        wall_layers=(
+            BuilderWallLayer(
+                material="ifb-k23",
+                thickness_m=4.5 * 0.0254,
+                library="ifb-k23",
+            ),
+        ),
+        heating_kind="gas",
+        fuel_kind="propane",
+    )
+    us_ft_yaml = yaml_from_draft(us_ft_draft)
+    assert "3 ft" in us_ft_yaml
+    assert "4.5 in" in us_ft_yaml
+    us_ft_file = tmp_path / "us_ft.yaml"
+    us_ft_file.write_text(us_ft_yaml, encoding="utf-8")
+    us_ft_spec = load_spec(us_ft_file)
+    assert us_ft_spec.chambers[0].length is not None
+    assert us_ft_spec.chambers[0].length.point == pytest.approx(3.0 * 0.3048, abs=1e-4)

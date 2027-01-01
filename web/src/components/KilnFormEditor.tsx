@@ -1,9 +1,28 @@
 // Structured visual form editor and shared preset/layer helpers for schema: 2 kilns.
+import { QueryClientContext } from "@tanstack/react-query";
 import type { V2BuilderDraft, V2BuilderWallLayer } from "@kilndesigner/api-client";
-import { useEffect, useId, useState } from "react";
+import { useContext, useEffect, useId, useState } from "react";
 
 import { extractV2BuilderDraft, renderV2BuilderYaml } from "../api";
+import {
+  areaToM2,
+  areaUnitLabel,
+  cRateToDisplay,
+  cToTemp,
+  displayBurnerPowerToW,
+  displayPressureToPa,
+  displayRateToC,
+  type LengthUnit,
+  lengthToM,
+  m2ToArea,
+  mToLength,
+  tempToC,
+  useDesignerUnits,
+  wToDisplayBurnerPower,
+  paToDisplayPressure,
+} from "../units";
 import { ErrorAlert } from "./Problems";
+import { LengthUnitSwitcher, UnitNumberInput } from "./UnitNumberInput";
 
 export interface KilnPresetOption {
   id: string;
@@ -391,13 +410,18 @@ export function LayerListEditor({
   title,
   layers,
   onChange,
+  lengthUnit = "m",
+  mixIds = [],
 }: {
   title: string;
   layers: V2BuilderWallLayer[];
   onChange: (next: V2BuilderWallLayer[]) => void;
+  lengthUnit?: LengthUnit;
+  mixIds?: readonly string[];
 }) {
   const baseId = useId();
   const singular = title.toLowerCase().replace(/ layers?$/, "");
+  const thickUnit: LengthUnit = lengthUnit === "m" ? "m" : "in";
 
   const updateLayer = (index: number, patch: Partial<V2BuilderWallLayer>) => {
     onChange(layers.map((layer, idx) => (idx === index ? { ...layer, ...patch } : layer)));
@@ -416,6 +440,7 @@ export function LayerListEditor({
         role: layers.length === 0 ? "face" : "insulation",
         library: "ifb-k23",
         mix: null,
+        construction: null,
       },
     ]);
   };
@@ -431,62 +456,126 @@ export function LayerListEditor({
       {layers.length === 0 ? (
         <p className="muted">No {singular} layers defined.</p>
       ) : (
-        layers.map((layer, idx) => (
-          <div key={`${baseId}-${idx}`} className="layer-row">
-            <label className="field" htmlFor={`${baseId}-mat-${idx}`}>
-              <span>Material</span>
-              <input
-                id={`${baseId}-mat-${idx}`}
-                type="text"
-                value={layer.material}
-                onChange={(e) =>
-                  updateLayer(idx, { material: e.target.value, library: e.target.value || null })
-                }
-              />
-            </label>
-            <label className="field" htmlFor={`${baseId}-thick-${idx}`}>
-              <span>Thickness (m)</span>
-              <input
-                id={`${baseId}-thick-${idx}`}
-                type="number"
-                min="0.001"
-                step="0.005"
-                value={layer.thickness_m}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  if (Number.isFinite(val)) {
-                    updateLayer(idx, { thickness_m: val });
-                  }
-                }}
-              />
-            </label>
-            <div className="layer-tools">
-              <label className="field" htmlFor={`${baseId}-role-${idx}`}>
-                <span>Role</span>
-                <select
-                  id={`${baseId}-role-${idx}`}
-                  value={layer.role ?? ""}
-                  onChange={(e) => updateLayer(idx, { role: e.target.value || null })}
-                >
-                  <option value="">auto</option>
-                  {LAYER_ROLES.map((role) => (
-                    <option key={role} value={role}>
-                      {role}
-                    </option>
-                  ))}
-                </select>
+        layers.map((layer, idx) => {
+          const isCastable = Boolean(layer.mix);
+          return (
+            <div key={`${baseId}-${idx}`} className="layer-row">
+              {isCastable ? (
+                <label className="field" htmlFor={`${baseId}-mix-${idx}`}>
+                  <span>Castable mix</span>
+                  <input
+                    id={`${baseId}-mix-${idx}`}
+                    type="text"
+                    list={`${baseId}-mix-options`}
+                    value={layer.mix ?? ""}
+                    onChange={(e) =>
+                      updateLayer(idx, {
+                        mix: e.target.value || null,
+                        material: e.target.value || layer.material,
+                        library: null,
+                        construction: layer.construction ?? "cast",
+                      })
+                    }
+                  />
+                </label>
+              ) : (
+                <label className="field" htmlFor={`${baseId}-mat-${idx}`}>
+                  <span>Material</span>
+                  <input
+                    id={`${baseId}-mat-${idx}`}
+                    type="text"
+                    value={layer.material}
+                    onChange={(e) =>
+                      updateLayer(idx, {
+                        material: e.target.value,
+                        library: e.target.value || null,
+                        mix: null,
+                      })
+                    }
+                  />
+                </label>
+              )}
+              <label className="field" htmlFor={`${baseId}-thick-${idx}`}>
+                <span>{`Thickness (${thickUnit})`}</span>
+                <UnitNumberInput
+                  id={`${baseId}-thick-${idx}`}
+                  valueSI={layer.thickness_m}
+                  onChangeSI={(val) => {
+                    if (val !== null && Number.isFinite(val)) {
+                      updateLayer(idx, { thickness_m: val });
+                    }
+                  }}
+                  toDisplay={(m) => mToLength(m, thickUnit)}
+                  fromDisplay={(v) => lengthToM(v, thickUnit)}
+                  min={thickUnit === "in" ? "0.05" : "0.001"}
+                  step={thickUnit === "in" ? "0.25" : "0.005"}
+                  precision={thickUnit === "in" ? 2 : 4}
+                  allowNull={false}
+                />
               </label>
-              <button
-                type="button"
-                className="secondary"
-                aria-label={`Remove ${singular} layer ${idx + 1}`}
-                onClick={() => removeLayer(idx)}
-              >
-                Remove
-              </button>
+              <div className="layer-tools">
+                <label className="field" htmlFor={`${baseId}-kind-${idx}`}>
+                  <span>Source</span>
+                  <select
+                    id={`${baseId}-kind-${idx}`}
+                    value={isCastable ? "mix" : "library"}
+                    onChange={(e) => {
+                      if (e.target.value === "mix") {
+                        const defaultMix = mixIds[0] ?? "diy-hot-face";
+                        updateLayer(idx, {
+                          mix: defaultMix,
+                          material: defaultMix,
+                          library: null,
+                          construction: "cast",
+                        });
+                      } else {
+                        updateLayer(idx, {
+                          mix: null,
+                          library: layer.material || "ifb-k23",
+                          material: layer.material || "ifb-k23",
+                          construction: layer.construction === "cast" ? null : layer.construction,
+                        });
+                      }
+                    }}
+                  >
+                    <option value="library">Brick / fiber</option>
+                    <option value="mix">Castable mix</option>
+                  </select>
+                </label>
+                <label className="field" htmlFor={`${baseId}-role-${idx}`}>
+                  <span>Role</span>
+                  <select
+                    id={`${baseId}-role-${idx}`}
+                    value={layer.role ?? ""}
+                    onChange={(e) => updateLayer(idx, { role: e.target.value || null })}
+                  >
+                    <option value="">auto</option>
+                    {LAYER_ROLES.map((role) => (
+                      <option key={role} value={role}>
+                        {role}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="secondary"
+                  aria-label={`Remove ${singular} layer ${idx + 1}`}
+                  onClick={() => removeLayer(idx)}
+                >
+                  Remove
+                </button>
+              </div>
             </div>
-          </div>
-        ))
+          );
+        })
+      )}
+      {mixIds.length > 0 && (
+        <datalist id={`${baseId}-mix-options`}>
+          {mixIds.map((mixId) => (
+            <option key={mixId} value={mixId} />
+          ))}
+        </datalist>
       )}
     </div>
   );
@@ -496,12 +585,16 @@ export function LayerListEditor({
 export function ChamberDimensionFields({
   draft,
   updateDraft,
+  lengthUnit = "m",
 }: {
   draft: V2BuilderDraft;
   updateDraft: (patch: Partial<V2BuilderDraft>) => void;
+  lengthUnit?: LengthUnit;
 }) {
   const id = useId();
   const isRound = draft.shape === "circle" || draft.shape === "polygon";
+  const lenStep = lengthUnit === "in" ? "0.5" : lengthUnit === "ft" ? "0.1" : "0.05";
+  const lenPrec = lengthUnit === "in" ? 2 : 3;
 
   return (
     <div className="builder-grid">
@@ -523,14 +616,16 @@ export function ChamberDimensionFields({
       {isRound ? (
         <>
           <label className="field" htmlFor={`${id}-diameter`}>
-            <span>Diameter (m)</span>
-            <input
+            <span>{`Diameter (${lengthUnit})`}</span>
+            <UnitNumberInput
               id={`${id}-diameter`}
-              type="number"
-              min="0.1"
-              step="0.05"
-              value={draft.diameter_m ?? ""}
-              onChange={(e) => updateDraft({ diameter_m: parseOptionalNumber(e.target.value) })}
+              valueSI={draft.diameter_m}
+              onChangeSI={(diameter_m) => updateDraft({ diameter_m })}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
+              min={lengthUnit === "in" ? "4" : lengthUnit === "ft" ? "0.3" : "0.1"}
+              step={lenStep}
+              precision={lenPrec}
             />
           </label>
           {draft.shape === "polygon" && (
@@ -550,39 +645,45 @@ export function ChamberDimensionFields({
       ) : (
         <>
           <label className="field" htmlFor={`${id}-length`}>
-            <span>Interior length (m)</span>
-            <input
+            <span>{`Interior length (${lengthUnit})`}</span>
+            <UnitNumberInput
               id={`${id}-length`}
-              type="number"
-              min="0.1"
-              step="0.05"
-              value={draft.length_m ?? ""}
-              onChange={(e) => updateDraft({ length_m: parseOptionalNumber(e.target.value) })}
+              valueSI={draft.length_m}
+              onChangeSI={(length_m) => updateDraft({ length_m })}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
+              min={lengthUnit === "in" ? "4" : lengthUnit === "ft" ? "0.3" : "0.1"}
+              step={lenStep}
+              precision={lenPrec}
             />
           </label>
           <label className="field" htmlFor={`${id}-width`}>
-            <span>Interior width (m)</span>
-            <input
+            <span>{`Interior width (${lengthUnit})`}</span>
+            <UnitNumberInput
               id={`${id}-width`}
-              type="number"
-              min="0.1"
-              step="0.05"
-              value={draft.width_m ?? ""}
-              onChange={(e) => updateDraft({ width_m: parseOptionalNumber(e.target.value) })}
+              valueSI={draft.width_m}
+              onChangeSI={(width_m) => updateDraft({ width_m })}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
+              min={lengthUnit === "in" ? "4" : lengthUnit === "ft" ? "0.3" : "0.1"}
+              step={lenStep}
+              precision={lenPrec}
             />
           </label>
         </>
       )}
 
       <label className="field" htmlFor={`${id}-height`}>
-        <span>Wall / springing height (m)</span>
-        <input
+        <span>{`Wall / springing height (${lengthUnit})`}</span>
+        <UnitNumberInput
           id={`${id}-height`}
-          type="number"
+          valueSI={draft.height_m}
+          onChangeSI={(height_m) => updateDraft({ height_m })}
+          toDisplay={(m) => mToLength(m, lengthUnit)}
+          fromDisplay={(v) => lengthToM(v, lengthUnit)}
           min="0"
-          step="0.05"
-          value={draft.height_m ?? ""}
-          onChange={(e) => updateDraft({ height_m: parseOptionalNumber(e.target.value) })}
+          step={lenStep}
+          precision={lenPrec}
         />
       </label>
 
@@ -634,28 +735,32 @@ export function ChamberDimensionFields({
             </label>
           )}
           <label className="field" htmlFor={`${id}-arch-rise`}>
-            <span>Arch / dome rise (m)</span>
-            <input
+            <span>{`Arch / dome rise (${lengthUnit})`}</span>
+            <UnitNumberInput
               id={`${id}-arch-rise`}
-              type="number"
-              min="0.01"
-              step="0.02"
-              value={draft.arch_rise_m ?? ""}
-              onChange={(e) => updateDraft({ arch_rise_m: parseOptionalNumber(e.target.value) })}
+              valueSI={draft.arch_rise_m}
+              onChangeSI={(arch_rise_m) => updateDraft({ arch_rise_m })}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
+              min={lengthUnit === "in" ? "0.25" : lengthUnit === "ft" ? "0.02" : "0.01"}
+              step={lengthUnit === "in" ? "0.25" : lengthUnit === "ft" ? "0.05" : "0.02"}
+              precision={lenPrec}
             />
           </label>
         </>
       )}
 
       <label className="field" htmlFor={`${id}-crown-height`}>
-        <span>Crown height (m)</span>
-        <input
+        <span>{`Crown height (${lengthUnit})`}</span>
+        <UnitNumberInput
           id={`${id}-crown-height`}
-          type="number"
-          min="0.1"
-          step="0.05"
-          value={draft.crown_height_m ?? ""}
-          onChange={(e) => updateDraft({ crown_height_m: parseOptionalNumber(e.target.value) })}
+          valueSI={draft.crown_height_m}
+          onChangeSI={(crown_height_m) => updateDraft({ crown_height_m })}
+          toDisplay={(m) => mToLength(m, lengthUnit)}
+          fromDisplay={(v) => lengthToM(v, lengthUnit)}
+          min={lengthUnit === "in" ? "4" : lengthUnit === "ft" ? "0.3" : "0.1"}
+          step={lenStep}
+          precision={lenPrec}
         />
       </label>
 
@@ -676,11 +781,15 @@ export function ChamberDimensionFields({
 export function HeatingFields({
   draft,
   updateDraft,
+  lengthUnit = "m",
 }: {
   draft: V2BuilderDraft;
   updateDraft: (patch: Partial<V2BuilderDraft>) => void;
+  lengthUnit?: LengthUnit;
 }) {
   const id = useId();
+  const unitSystem = lengthUnit === "m" ? "metric" : "imperial";
+  const isImp = unitSystem === "imperial";
   const hasFuel = draft.heating_kind !== "electric" && draft.heating_kind !== "none";
   const hasGasBurners = draft.heating_kind === "gas" || draft.heating_kind === "hybrid";
   const hasElements = draft.heating_kind === "electric" || draft.heating_kind === "hybrid";
@@ -766,29 +875,29 @@ export function HeatingFields({
             />
           </label>
           <label className="field" htmlFor={`${id}-burner-rating`}>
-            <span>Burner rating (W)</span>
-            <input
+            <span>{isImp ? "Burner rating (BTU/hr)" : "Burner rating (W)"}</span>
+            <UnitNumberInput
               id={`${id}-burner-rating`}
-              type="number"
-              min="100"
-              step="500"
-              value={draft.burner_rating_w ?? ""}
-              onChange={(e) =>
-                updateDraft({ burner_rating_w: parseOptionalNumber(e.target.value) })
-              }
+              valueSI={draft.burner_rating_w}
+              onChangeSI={(burner_rating_w) => updateDraft({ burner_rating_w })}
+              toDisplay={(w) => wToDisplayBurnerPower(w, unitSystem)}
+              fromDisplay={(v) => displayBurnerPowerToW(v, unitSystem)}
+              min={isImp ? "350" : "100"}
+              step={isImp ? "1000" : "500"}
+              precision={0}
             />
           </label>
           <label className="field" htmlFor={`${id}-burner-pressure`}>
-            <span>Manifold pressure (Pa)</span>
-            <input
+            <span>{isImp ? "Manifold pressure (in WC)" : "Manifold pressure (Pa)"}</span>
+            <UnitNumberInput
               id={`${id}-burner-pressure`}
-              type="number"
-              min="100"
-              step="500"
-              value={draft.burner_pressure_pa ?? ""}
-              onChange={(e) =>
-                updateDraft({ burner_pressure_pa: parseOptionalNumber(e.target.value) })
-              }
+              valueSI={draft.burner_pressure_pa}
+              onChangeSI={(burner_pressure_pa) => updateDraft({ burner_pressure_pa })}
+              toDisplay={(pa) => paToDisplayPressure(pa, unitSystem)}
+              fromDisplay={(v) => displayPressureToPa(v, unitSystem)}
+              min={isImp ? "0.5" : "100"}
+              step={isImp ? "0.5" : "500"}
+              precision={isImp ? 2 : 1}
             />
           </label>
         </>
@@ -887,6 +996,12 @@ export function HeatingFields({
   );
 }
 
+function useOptionalStudioRecipeIds(): readonly string[] {
+  const queryClient = useContext(QueryClientContext);
+  const cached = queryClient?.getQueryData<{ studio_recipes?: { id: string }[] }>(["library"]);
+  return cached?.studio_recipes?.map((r) => r.id) ?? [];
+}
+
 /** Guided structured visual form editor for `schema: 2` kilns backed by `/api/v2/builder/*`. */
 export function KilnFormEditor({
   source,
@@ -896,6 +1011,10 @@ export function KilnFormEditor({
   onApplyYaml: (renderedSource: string) => void;
 }) {
   const id = useId();
+  const { lengthUnit, setLengthUnit } = useDesignerUnits();
+  const unitSystem = lengthUnit === "m" ? "metric" : "imperial";
+  const isImp = unitSystem === "imperial";
+  const studioRecipeIds = useOptionalStudioRecipeIds();
   const [draft, setDraft] = useState<V2BuilderDraft | null>(null);
   const [extracting, setExtracting] = useState(true);
   const [extractError, setExtractError] = useState<unknown>(null);
@@ -933,6 +1052,16 @@ export function KilnFormEditor({
     setDirty(true);
     setApplyError(null);
   };
+
+  const handleLengthUnitChange = (next: LengthUnit) => {
+    setLengthUnit(next);
+    updateDraft({ units: next === "m" ? "metric" : "us", length_unit: next });
+  };
+
+  const mixIds = [
+    ...Object.keys(draft?.mixes ?? {}),
+    ...studioRecipeIds,
+  ].filter((v, idx, arr) => arr.indexOf(v) === idx);
 
   const handleApply = async () => {
     if (!draft) return;
@@ -995,6 +1124,7 @@ export function KilnFormEditor({
         >
           Reload from YAML
         </button>
+        <LengthUnitSwitcher value={lengthUnit} onChange={handleLengthUnitChange} />
         {dirty && <span className="muted">Unapplied form edits</span>}
       </div>
 
@@ -1080,7 +1210,11 @@ export function KilnFormEditor({
 
       <fieldset className="builder-section">
         <legend>Chamber Shape &amp; Dimensions</legend>
-        <ChamberDimensionFields draft={draft} updateDraft={updateDraft} />
+        <ChamberDimensionFields
+          draft={draft}
+          updateDraft={updateDraft}
+          lengthUnit={lengthUnit}
+        />
       </fieldset>
 
       <fieldset className="builder-section">
@@ -1089,22 +1223,28 @@ export function KilnFormEditor({
           title="Wall layers"
           layers={draft.wall_layers ?? []}
           onChange={(wall_layers) => updateDraft({ wall_layers })}
+          lengthUnit={lengthUnit}
+          mixIds={mixIds}
         />
         <LayerListEditor
           title="Crown layers"
           layers={draft.crown_layers ?? []}
           onChange={(crown_layers) => updateDraft({ crown_layers })}
+          lengthUnit={lengthUnit}
+          mixIds={mixIds}
         />
         <LayerListEditor
           title="Floor layers"
           layers={draft.floor_layers ?? []}
           onChange={(floor_layers) => updateDraft({ floor_layers })}
+          lengthUnit={lengthUnit}
+          mixIds={mixIds}
         />
       </fieldset>
 
       <fieldset className="builder-section">
         <legend>Heating, Fuel, Elements &amp; Burners</legend>
-        <HeatingFields draft={draft} updateDraft={updateDraft} />
+        <HeatingFields draft={draft} updateDraft={updateDraft} lengthUnit={lengthUnit} />
       </fieldset>
 
       <fieldset className="builder-section">
@@ -1149,32 +1289,34 @@ export function KilnFormEditor({
             />
           </label>
           <label className="field" htmlFor={`${id}-target-temp`}>
-            <span>Target temp (°C)</span>
-            <input
+            <span>{isImp ? "Target temp (°F)" : "Target temp (°C)"}</span>
+            <UnitNumberInput
               id={`${id}-target-temp`}
-              type="number"
-              min="100"
+              valueSI={draft.target_temp_c}
+              onChangeSI={(target_temp_c) => updateDraft({ target_temp_c })}
+              toDisplay={(c) => cToTemp(c, unitSystem)}
+              fromDisplay={(v) => tempToC(v, unitSystem)}
+              min={isImp ? "200" : "100"}
               step="10"
-              value={draft.target_temp_c ?? ""}
-              onChange={(e) =>
-                updateDraft({ target_temp_c: parseOptionalNumber(e.target.value) })
-              }
+              precision={0}
             />
           </label>
           <label className="field" htmlFor={`${id}-target-rate`}>
-            <span>Target rate (°C/hr)</span>
-            <input
+            <span>{isImp ? "Target rate (°F/hr)" : "Target rate (°C/hr)"}</span>
+            <UnitNumberInput
               id={`${id}-target-rate`}
-              type="number"
-              min="10"
-              step="5"
-              value={draft.target_rate_c_per_hr}
-              onChange={(e) => {
-                const n = Number(e.target.value);
-                if (Number.isFinite(n) && n > 0) {
-                  updateDraft({ target_rate_c_per_hr: Math.round(n) });
+              valueSI={draft.target_rate_c_per_hr}
+              onChangeSI={(val) => {
+                if (val !== null && Number.isFinite(val) && val > 0) {
+                  updateDraft({ target_rate_c_per_hr: Math.round(val) });
                 }
               }}
+              toDisplay={(r) => cRateToDisplay(r, unitSystem)}
+              fromDisplay={(v) => displayRateToC(v, unitSystem)}
+              min="10"
+              step="5"
+              precision={0}
+              allowNull={false}
             />
           </label>
           <label className="field" htmlFor={`${id}-firing-time`}>
@@ -1207,99 +1349,99 @@ export function KilnFormEditor({
             </select>
           </label>
           <label className="field" htmlFor={`${id}-chimney-height`}>
-            <span>Chimney height (m)</span>
-            <input
+            <span>{`Chimney height (${lengthUnit})`}</span>
+            <UnitNumberInput
               id={`${id}-chimney-height`}
-              type="number"
+              valueSI={draft.chimney_height_m}
+              onChangeSI={(chimney_height_m) => updateDraft({ chimney_height_m })}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
               min="0"
-              step="0.1"
-              value={draft.chimney_height_m ?? ""}
-              onChange={(e) =>
-                updateDraft({ chimney_height_m: parseOptionalNumber(e.target.value) })
-              }
+              step={lengthUnit === "in" ? "1" : "0.1"}
+              precision={lengthUnit === "in" ? 1 : 2}
             />
           </label>
           {draft.chimney_shape === "circle" ? (
             <label className="field" htmlFor={`${id}-chimney-diam`}>
-              <span>Chimney diameter (m)</span>
-              <input
+              <span>{`Chimney diameter (${lengthUnit})`}</span>
+              <UnitNumberInput
                 id={`${id}-chimney-diam`}
-                type="number"
+                valueSI={draft.chimney_diameter_m}
+                onChangeSI={(chimney_diameter_m) => updateDraft({ chimney_diameter_m })}
+                toDisplay={(m) => mToLength(m, lengthUnit)}
+                fromDisplay={(v) => lengthToM(v, lengthUnit)}
                 min="0"
-                step="0.02"
-                value={draft.chimney_diameter_m ?? ""}
-                onChange={(e) =>
-                  updateDraft({ chimney_diameter_m: parseOptionalNumber(e.target.value) })
-                }
+                step={lengthUnit === "in" ? "0.5" : "0.02"}
+                precision={lengthUnit === "in" ? 2 : 3}
               />
             </label>
           ) : (
             <>
               <label className="field" htmlFor={`${id}-chimney-width`}>
-                <span>Chimney width (m)</span>
-                <input
+                <span>{`Chimney width (${lengthUnit})`}</span>
+                <UnitNumberInput
                   id={`${id}-chimney-width`}
-                  type="number"
+                  valueSI={draft.chimney_width_m}
+                  onChangeSI={(chimney_width_m) => updateDraft({ chimney_width_m })}
+                  toDisplay={(m) => mToLength(m, lengthUnit)}
+                  fromDisplay={(v) => lengthToM(v, lengthUnit)}
                   min="0"
-                  step="0.02"
-                  value={draft.chimney_width_m ?? ""}
-                  onChange={(e) =>
-                    updateDraft({ chimney_width_m: parseOptionalNumber(e.target.value) })
-                  }
+                  step={lengthUnit === "in" ? "0.5" : "0.02"}
+                  precision={lengthUnit === "in" ? 2 : 3}
                 />
               </label>
               <label className="field" htmlFor={`${id}-chimney-depth`}>
-                <span>Chimney depth (m)</span>
-                <input
+                <span>{`Chimney depth (${lengthUnit})`}</span>
+                <UnitNumberInput
                   id={`${id}-chimney-depth`}
-                  type="number"
+                  valueSI={draft.chimney_depth_m}
+                  onChangeSI={(chimney_depth_m) => updateDraft({ chimney_depth_m })}
+                  toDisplay={(m) => mToLength(m, lengthUnit)}
+                  fromDisplay={(v) => lengthToM(v, lengthUnit)}
                   min="0"
-                  step="0.02"
-                  value={draft.chimney_depth_m ?? ""}
-                  onChange={(e) =>
-                    updateDraft({ chimney_depth_m: parseOptionalNumber(e.target.value) })
-                  }
+                  step={lengthUnit === "in" ? "0.5" : "0.02"}
+                  precision={lengthUnit === "in" ? 2 : 3}
                 />
               </label>
             </>
           )}
           <label className="field" htmlFor={`${id}-flue-width`}>
-            <span>Flue width (m)</span>
-            <input
+            <span>{`Flue width (${lengthUnit})`}</span>
+            <UnitNumberInput
               id={`${id}-flue-width`}
-              type="number"
+              valueSI={draft.flue_width_m}
+              onChangeSI={(flue_width_m) => updateDraft({ flue_width_m })}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
               min="0"
-              step="0.02"
-              value={draft.flue_width_m ?? ""}
-              onChange={(e) =>
-                updateDraft({ flue_width_m: parseOptionalNumber(e.target.value) })
-              }
+              step={lengthUnit === "in" ? "0.5" : "0.02"}
+              precision={lengthUnit === "in" ? 2 : 3}
             />
           </label>
           <label className="field" htmlFor={`${id}-flue-height`}>
-            <span>Flue height (m)</span>
-            <input
+            <span>{`Flue height (${lengthUnit})`}</span>
+            <UnitNumberInput
               id={`${id}-flue-height`}
-              type="number"
+              valueSI={draft.flue_height_m}
+              onChangeSI={(flue_height_m) => updateDraft({ flue_height_m })}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
               min="0"
-              step="0.02"
-              value={draft.flue_height_m ?? ""}
-              onChange={(e) =>
-                updateDraft({ flue_height_m: parseOptionalNumber(e.target.value) })
-              }
+              step={lengthUnit === "in" ? "0.5" : "0.02"}
+              precision={lengthUnit === "in" ? 2 : 3}
             />
           </label>
           <label className="field" htmlFor={`${id}-flue-area`}>
-            <span>Flue area (m²)</span>
-            <input
+            <span>{`Flue area (${areaUnitLabel(lengthUnit)})`}</span>
+            <UnitNumberInput
               id={`${id}-flue-area`}
-              type="number"
+              valueSI={draft.flue_area_m2}
+              onChangeSI={(flue_area_m2) => updateDraft({ flue_area_m2 })}
+              toDisplay={(m2) => m2ToArea(m2, lengthUnit)}
+              fromDisplay={(v) => areaToM2(v, lengthUnit)}
               min="0"
-              step="0.005"
-              value={draft.flue_area_m2 ?? ""}
-              onChange={(e) =>
-                updateDraft({ flue_area_m2: parseOptionalNumber(e.target.value) })
-              }
+              step={lengthUnit === "in" ? "1" : lengthUnit === "ft" ? "0.05" : "0.005"}
+              precision={lengthUnit === "in" ? 1 : 3}
             />
           </label>
         </div>
@@ -1339,123 +1481,123 @@ export function KilnFormEditor({
             </select>
           </label>
           <label className="field" htmlFor={`${id}-ambient`}>
-            <span>Ambient temp (°C)</span>
-            <input
+            <span>{isImp ? "Ambient temp (°F)" : "Ambient temp (°C)"}</span>
+            <UnitNumberInput
               id={`${id}-ambient`}
-              type="number"
+              valueSI={draft.ambient_temp_c}
+              onChangeSI={(ambient_temp_c) => updateDraft({ ambient_temp_c })}
+              toDisplay={(c) => cToTemp(c, unitSystem)}
+              fromDisplay={(v) => tempToC(v, unitSystem)}
               step="1"
-              value={draft.ambient_temp_c ?? ""}
-              onChange={(e) =>
-                updateDraft({ ambient_temp_c: parseOptionalNumber(e.target.value) })
-              }
+              precision={0}
             />
           </label>
-            <label className="field" htmlFor={`${id}-elevation`}>
-              <span>Elevation (m)</span>
-              <input
-                id={`${id}-elevation`}
-                type="number"
-                step="10"
-                value={draft.elevation_m ?? ""}
-                onChange={(e) =>
-                  updateDraft({ elevation_m: parseOptionalNumber(e.target.value) })
-                }
+          <label className="field" htmlFor={`${id}-elevation`}>
+            <span>{isImp ? "Elevation (ft)" : "Elevation (m)"}</span>
+            <UnitNumberInput
+              id={`${id}-elevation`}
+              valueSI={draft.elevation_m}
+              onChangeSI={(elevation_m) => updateDraft({ elevation_m })}
+              toDisplay={(m) => (isImp ? mToLength(m, "ft") : m)}
+              fromDisplay={(v) => (isImp ? lengthToM(v, "ft") : v)}
+              step="10"
+              precision={0}
+            />
+          </label>
+        </div>
+      </fieldset>
+
+      {draft.shape !== "circle" && draft.shape !== "polygon" && (
+        <fieldset className="builder-section">
+          <legend>Door, Bag Wall &amp; Firebox</legend>
+          <div className="builder-grid">
+            <label className="field" htmlFor={`${id}-door-width`}>
+              <span>{`Door width (${lengthUnit})`}</span>
+              <UnitNumberInput
+                id={`${id}-door-width`}
+                valueSI={draft.door_width_m}
+                onChangeSI={(door_width_m) => updateDraft({ door_width_m })}
+                toDisplay={(m) => mToLength(m, lengthUnit)}
+                fromDisplay={(v) => lengthToM(v, lengthUnit)}
+                min="0"
+                step={lengthUnit === "in" ? "0.5" : "0.05"}
+                precision={lengthUnit === "in" ? 2 : 3}
               />
             </label>
+            <label className="field" htmlFor={`${id}-door-height`}>
+              <span>{`Door height (${lengthUnit})`}</span>
+              <UnitNumberInput
+                id={`${id}-door-height`}
+                valueSI={draft.door_height_m}
+                onChangeSI={(door_height_m) => updateDraft({ door_height_m })}
+                toDisplay={(m) => mToLength(m, lengthUnit)}
+                fromDisplay={(v) => lengthToM(v, lengthUnit)}
+                min="0"
+                step={lengthUnit === "in" ? "0.5" : "0.05"}
+                precision={lengthUnit === "in" ? 2 : 3}
+              />
+            </label>
+            <label className="field" htmlFor={`${id}-bagwall-height`}>
+              <span>{`Bag wall height (${lengthUnit})`}</span>
+              <UnitNumberInput
+                id={`${id}-bagwall-height`}
+                valueSI={draft.bag_wall_height_m}
+                onChangeSI={(bag_wall_height_m) => updateDraft({ bag_wall_height_m })}
+                toDisplay={(m) => mToLength(m, lengthUnit)}
+                fromDisplay={(v) => lengthToM(v, lengthUnit)}
+                min="0"
+                step={lengthUnit === "in" ? "0.5" : "0.05"}
+                precision={lengthUnit === "in" ? 2 : 3}
+              />
+            </label>
+            <label className="field" htmlFor={`${id}-bagwall-thickness`}>
+              <span>{`Bag wall thickness (${lengthUnit})`}</span>
+              <UnitNumberInput
+                id={`${id}-bagwall-thickness`}
+                valueSI={draft.bag_wall_thickness_m}
+                onChangeSI={(bag_wall_thickness_m) => updateDraft({ bag_wall_thickness_m })}
+                toDisplay={(m) => mToLength(m, lengthUnit)}
+                fromDisplay={(v) => lengthToM(v, lengthUnit)}
+                min="0"
+                step={lengthUnit === "in" ? "0.25" : "0.01"}
+                precision={lengthUnit === "in" ? 2 : 3}
+              />
+            </label>
+            {(draft.heating_kind === "wood" ||
+              draft.heating_kind === "solid" ||
+              draft.heating_kind === "oil") && (
+              <>
+                <label className="field" htmlFor={`${id}-firebox-width`}>
+                  <span>{`Firebox width (${lengthUnit})`}</span>
+                  <UnitNumberInput
+                    id={`${id}-firebox-width`}
+                    valueSI={draft.firebox_width_m}
+                    onChangeSI={(firebox_width_m) => updateDraft({ firebox_width_m })}
+                    toDisplay={(m) => mToLength(m, lengthUnit)}
+                    fromDisplay={(v) => lengthToM(v, lengthUnit)}
+                    min="0"
+                    step={lengthUnit === "in" ? "0.5" : "0.05"}
+                    precision={lengthUnit === "in" ? 2 : 3}
+                  />
+                </label>
+                <label className="field" htmlFor={`${id}-firebox-length`}>
+                  <span>{`Firebox length (${lengthUnit})`}</span>
+                  <UnitNumberInput
+                    id={`${id}-firebox-length`}
+                    valueSI={draft.firebox_length_m}
+                    onChangeSI={(firebox_length_m) => updateDraft({ firebox_length_m })}
+                    toDisplay={(m) => mToLength(m, lengthUnit)}
+                    fromDisplay={(v) => lengthToM(v, lengthUnit)}
+                    min="0"
+                    step={lengthUnit === "in" ? "0.5" : "0.05"}
+                    precision={lengthUnit === "in" ? 2 : 3}
+                  />
+                </label>
+              </>
+            )}
           </div>
         </fieldset>
-
-        {draft.shape !== "circle" && draft.shape !== "polygon" && (
-          <fieldset className="builder-section">
-            <legend>Door, Bag Wall &amp; Firebox</legend>
-            <div className="builder-grid">
-              <label className="field" htmlFor={`${id}-door-width`}>
-                <span>Door width (m)</span>
-                <input
-                  id={`${id}-door-width`}
-                  type="number"
-                  min="0"
-                  step="0.05"
-                  value={draft.door_width_m ?? ""}
-                  onChange={(e) =>
-                    updateDraft({ door_width_m: parseOptionalNumber(e.target.value) })
-                  }
-                />
-              </label>
-              <label className="field" htmlFor={`${id}-door-height`}>
-                <span>Door height (m)</span>
-                <input
-                  id={`${id}-door-height`}
-                  type="number"
-                  min="0"
-                  step="0.05"
-                  value={draft.door_height_m ?? ""}
-                  onChange={(e) =>
-                    updateDraft({ door_height_m: parseOptionalNumber(e.target.value) })
-                  }
-                />
-              </label>
-              <label className="field" htmlFor={`${id}-bagwall-height`}>
-                <span>Bag wall height (m)</span>
-                <input
-                  id={`${id}-bagwall-height`}
-                  type="number"
-                  min="0"
-                  step="0.05"
-                  value={draft.bag_wall_height_m ?? ""}
-                  onChange={(e) =>
-                    updateDraft({ bag_wall_height_m: parseOptionalNumber(e.target.value) })
-                  }
-                />
-              </label>
-              <label className="field" htmlFor={`${id}-bagwall-thickness`}>
-                <span>Bag wall thickness (m)</span>
-                <input
-                  id={`${id}-bagwall-thickness`}
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={draft.bag_wall_thickness_m ?? ""}
-                  onChange={(e) =>
-                    updateDraft({ bag_wall_thickness_m: parseOptionalNumber(e.target.value) })
-                  }
-                />
-              </label>
-              {(draft.heating_kind === "wood" ||
-                draft.heating_kind === "solid" ||
-                draft.heating_kind === "oil") && (
-                <>
-                  <label className="field" htmlFor={`${id}-firebox-width`}>
-                    <span>Firebox width (m)</span>
-                    <input
-                      id={`${id}-firebox-width`}
-                      type="number"
-                      min="0"
-                      step="0.05"
-                      value={draft.firebox_width_m ?? ""}
-                      onChange={(e) =>
-                        updateDraft({ firebox_width_m: parseOptionalNumber(e.target.value) })
-                      }
-                    />
-                  </label>
-                  <label className="field" htmlFor={`${id}-firebox-length`}>
-                    <span>Firebox length (m)</span>
-                    <input
-                      id={`${id}-firebox-length`}
-                      type="number"
-                      min="0"
-                      step="0.05"
-                      value={draft.firebox_length_m ?? ""}
-                      onChange={(e) =>
-                        updateDraft({ firebox_length_m: parseOptionalNumber(e.target.value) })
-                      }
-                    />
-                  </label>
-                </>
-              )}
-            </div>
-          </fieldset>
-        )}
+      )}
     </form>
   );
 }

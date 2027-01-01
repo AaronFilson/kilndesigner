@@ -8,6 +8,7 @@ batch sheets, and provenance ``Step`` records directly from ``KilnSpec`` and
 
 from __future__ import annotations
 
+import contextlib
 import itertools
 import math
 from collections.abc import Mapping, Sequence
@@ -19,6 +20,7 @@ from kilndesigner.ingredients import ingredients as castable_ingredients
 from kilndesigner.library import Material, materials
 from kilndesigner.units import parse_quantity, si
 from kilndesigner.v2.castables import (
+    MAX_SINGLE_LAYER_DRYOUT_M,
     CastableError,
     CastableModel,
     CastableRecipe,
@@ -143,6 +145,7 @@ class CastableItem:
     water_liters_lo: float
     water_liters_hi: float
     ingredients: tuple[str, ...]
+    dryout_schedule: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize this castable batch item to a JSON-compatible dictionary."""
@@ -156,6 +159,7 @@ class CastableItem:
             "water_liters_lo": self.water_liters_lo,
             "water_liters_hi": self.water_liters_hi,
             "ingredients": list(self.ingredients),
+            "dryout_schedule": self.dryout_schedule,
         }
 
 
@@ -234,6 +238,8 @@ def _resolve_material(
     layer: LayerSpec,
     mats: Mapping[str, Material],
 ) -> tuple[str, Material | None]:
+    if layer.mix is not None and layer.library is None:
+        return layer.material or layer.mix, None
     if layer.library is not None and layer.library in mats:
         return layer.library, mats[layer.library]
     if layer.material in mats:
@@ -281,6 +287,15 @@ def _match_ingredients(
                 seen_ids.add(ing_id)
                 ing = ing_lib[ing_id]
                 matched.append(f"{ing.id} ({ing.role}): {ing.name}")
+    elif layer.mix is not None:
+        preset = studio_recipes().get(layer.mix)
+        if preset is not None:
+            for part in preset.parts:
+                ing_id = part.ingredient
+                if ing_id in ing_lib and ing_id not in seen_ids:
+                    seen_ids.add(ing_id)
+                    ing = ing_lib[ing_id]
+                    matched.append(f"{ing.id} ({ing.role}): {ing.name}")
 
     haystack = f"{layer.mix or ''} {layer.material or ''}".lower()
     for ing_id, ing in ing_lib.items():
@@ -376,6 +391,7 @@ def _emit_layer_item(
     )
 
     if mat_kind in _CASTABLE_KINDS or layer.mix is not None:
+        dryout_dict: dict[str, Any] | None = None
         if modeled_mix is not None:
             shrink_vol_factor = max(
                 0.10,
@@ -386,6 +402,26 @@ def _emit_layer_item(
             bags_25kg = math.ceil(dry_mass_kg / _BAG_MASS_KG)
             water_lo = modeled_mix.water_liters_per_cast_m3 * pour_volume_m3
             water_hi = water_lo
+            if 0.0 < thickness_m <= MAX_SINGLE_LAYER_DRYOUT_M + 1e-6:
+                with contextlib.suppress(CastableError):
+                    ds = modeled_mix.dryout_schedule(thickness_m)
+                    dryout_dict = {
+                        "thickness_m": ds.thickness_m,
+                        "ramp_c_per_hr": round(ds.ramp_k_per_hour, 2),
+                        "steam_hold_c": round(ds.steam_hold_temp_k - 273.15, 1),
+                        "steam_hold_hours": round(ds.steam_hold_hours, 2),
+                        "dehydration_hold_c": round(ds.dehydration_hold_temp_k - 273.15, 1),
+                        "dehydration_hold_hours": round(ds.dehydration_hold_hours, 2),
+                        "high_temp_hold_c": round(ds.high_temp_hold_temp_k - 273.15, 1),
+                        "high_temp_hold_hours": round(ds.high_temp_hold_hours, 2),
+                        "burnout_hold_c": (
+                            None
+                            if ds.burnout_hold_temp_k is None
+                            else round(ds.burnout_hold_temp_k - 273.15, 1)
+                        ),
+                        "burnout_hold_hours": round(ds.burnout_hold_hours, 2),
+                        "total_hours_to_600c": round(ds.total_hours_to_600c, 2),
+                    }
         else:
             dry_density: float | None = None
             if mat_obj is not None:
@@ -425,6 +461,7 @@ def _emit_layer_item(
                 water_liters_lo=water_lo,
                 water_liters_hi=water_hi,
                 ingredients=_match_ingredients(layer, spec),
+                dryout_schedule=dryout_dict,
             )
         )
 

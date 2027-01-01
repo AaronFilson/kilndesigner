@@ -34,7 +34,8 @@ import { V2ReportView } from "../components/V2ReportView";
 import { V2ScheduleView } from "../components/V2ScheduleView";
 import { YamlEditor } from "../components/YamlEditor";
 import { buildSharePath } from "../share";
-import { useUnits } from "../units";
+import { formatValue, useUnits } from "../units";
+import { clearPendingFork, NEW_DESIGN_DRAFT_KEY, savePendingFork } from "./NewDesign";
 
 type ReferenceTab = "catalog" | "library" | "cad";
 type OutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
@@ -91,6 +92,7 @@ function ResolvedCadPanel({
   onSelectModel: (id: string) => void;
 }) {
   const list = useV2ResolvedModels(true);
+  const { units } = useUnits();
   const [cadQuery, setCadQuery] = useState("");
   const [cadKind, setCadKind] = useState("");
 
@@ -179,13 +181,13 @@ function ResolvedCadPanel({
             <dl className="rows">
               <div>
                 <dt>Total volume</dt>
-                <dd>{detail.data.total_volume_m3.toFixed(3)} m³</dd>
+                <dd>{formatValue(detail.data.total_volume_m3, "m³", units)}</dd>
               </div>
               {Object.entries(detail.data.counts_by_kind).map(([kind, count]) => (
                 <div key={kind}>
                   <dt>{kind}</dt>
                   <dd>
-                    {count} parts ({(detail.data.volumes_by_kind_m3[kind] ?? 0).toFixed(4)} m³)
+                    {count} parts ({formatValue(detail.data.volumes_by_kind_m3[kind] ?? 0, "m³", units)})
                   </dd>
                 </div>
               ))}
@@ -418,10 +420,22 @@ export function ReferenceBrowser() {
 
   const onFork = () => {
     clearTransientState();
+    try {
+      sessionStorage.setItem(NEW_DESIGN_DRAFT_KEY, source);
+    } catch {
+      // Ignore storage failures
+    }
+    savePendingFork(source);
     create.mutate(
       { source },
       {
         onSuccess: (saved) => {
+          try {
+            sessionStorage.removeItem(NEW_DESIGN_DRAFT_KEY);
+          } catch {
+            // Ignore storage failures
+          }
+          clearPendingFork();
           build.mutate(saved.latest.build_key);
           void navigate({ to: "/designs/$designId", params: { designId: saved.id } });
         },

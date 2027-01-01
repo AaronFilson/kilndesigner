@@ -328,7 +328,9 @@ def _resolve_layer(
 ) -> LayerSpec:
     lib_id = layer.library
     raw_mat = (layer.material or "").strip().lower()
-    if "tatami" in raw_mat and not _is_library_material(lib_id):
+    if layer.mix is not None and layer.mix.strip() and not _is_library_material(lib_id):
+        lib_id = None
+    elif "tatami" in raw_mat and not _is_library_material(lib_id):
         lib_id = "tatami-fireclay-brick"
         choices.append(
             ResolvedChoice(

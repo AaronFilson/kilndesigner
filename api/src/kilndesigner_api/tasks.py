@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import anyio.to_thread
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from kilndesigner import results
@@ -61,14 +61,48 @@ async def refresh_build_keys(sessions: async_sessionmaker[AsyncSession]) -> int:
     changed."""
     changed = 0
     async with sessions() as session:
-        for version in await session.scalars(select(DesignVersion)):
-            if version.schema_version != 2:
-                continue  # legacy non-2 row keeps the key it had
-            key = v2_build_key(version.source)
-            if key != version.build_key:
-                version.build_key, changed = key, changed + 1
-        await session.commit()
+        rows = (
+            await session.execute(
+                select(DesignVersion.id, DesignVersion.source, DesignVersion.build_key).where(
+                    DesignVersion.schema_version == 2
+                )
+            )
+        ).all()
+        for vid, source, build_key in rows:
+            key = v2_build_key(source)
+            if key != build_key:
+                await session.execute(
+                    update(DesignVersion).where(DesignVersion.id == vid).values(build_key=key)
+                )
+                changed += 1
+        if changed:
+            await session.commit()
     return changed
+
+
+async def recover_orphaned_inline_jobs(sessions: async_sessionmaker[AsyncSession]) -> int:
+    """Mark any queued/running Build or Simulation rows orphaned by an inline restart as failed."""
+    message = "interrupted by server restart; retry"
+    finished = now()
+    stuck = (BuildStatus.queued, BuildStatus.running)
+    recovered = 0
+    async with sessions() as session:
+        build_res = await session.execute(
+            update(Build)
+            .where(Build.status.in_(stuck))
+            .values(status=BuildStatus.failed, error=message, finished_at=finished)
+        )
+        sim_res = await session.execute(
+            update(Simulation)
+            .where(Simulation.status.in_(stuck))
+            .values(status=BuildStatus.failed, error=message, finished_at=finished)
+        )
+        recovered = int(getattr(build_res, "rowcount", 0) or 0) + int(
+            getattr(sim_res, "rowcount", 0) or 0
+        )
+        if recovered:
+            await session.commit()
+    return recovered
 
 
 def _build_v2_files(source: str, target: Path) -> tuple[list[str], list[str]]:

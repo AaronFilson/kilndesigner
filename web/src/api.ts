@@ -518,9 +518,10 @@ export function downloadTextFile(
 }
 
 /** Unified catalog across all reference kilns, templates, and user examples. */
-export function useV2Catalog() {
+export function useV2Catalog(enabled = true) {
   return useQuery({
     queryKey: ["v2", "catalog"],
+    enabled,
     staleTime: Infinity,
     queryFn: async (): Promise<V2CatalogEntry[]> => {
       const { data, error, response } = await api.GET("/api/v2/catalog");
@@ -538,9 +539,13 @@ export async function fetchV2CatalogItem(itemId: string): Promise<V2CatalogDetai
 }
 
 /** Compute 2D plan and cross-section geometry preview from a schema-2 design. */
-export async function fetchV2Geometry(input: V2DesignInput): Promise<V2GeometryPreview> {
+export async function fetchV2Geometry(
+  input: V2DesignInput,
+  signal?: AbortSignal,
+): Promise<V2GeometryPreview> {
   const { data, error, response } = await api.POST("/api/v2/geometry", {
     body: input as unknown as Schemas["V2DesignInput"],
+    signal,
   });
   return data ?? fail(response, error);
 }
@@ -556,8 +561,11 @@ export function useV2Geometry(
     queryKey: ["v2", "geometry", source, resolve],
     enabled: enabled && trimmed.length > 0,
     retry: false,
-    queryFn: async (): Promise<V2GeometryPreview> =>
-      fetchV2Geometry(resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" }),
+    queryFn: async ({ signal }): Promise<V2GeometryPreview> =>
+      fetchV2Geometry(
+        resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" },
+        signal,
+      ),
   });
 }
 
@@ -674,9 +682,13 @@ export function useV2Design() {
 }
 
 /** Compute pure-KilnSpec Bill of Materials and castable batch sheet. */
-export async function fetchV2Bom(input: V2DesignInput): Promise<V2BomResponse> {
+export async function fetchV2Bom(
+  input: V2DesignInput,
+  signal?: AbortSignal,
+): Promise<V2BomResponse> {
   const { data, error, response } = await api.POST("/api/v2/bom", {
     body: input as unknown as Schemas["V2DesignInput"],
+    signal,
   });
   return data ?? fail(response, error);
 }
@@ -692,15 +704,22 @@ export function useV2Bom(
     queryKey: ["v2", "bom", source, resolve],
     enabled: enabled && trimmed.length > 0,
     retry: false,
-    queryFn: async (): Promise<V2BomResponse> =>
-      fetchV2Bom(resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" }),
+    queryFn: async ({ signal }): Promise<V2BomResponse> =>
+      fetchV2Bom(
+        resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" },
+        signal,
+      ),
   });
 }
 
 /** Compute principled ADR 0017 engineering check findings for a schema-2 design. */
-export async function fetchV2Checks(input: V2DesignInput): Promise<V2ChecksResponse> {
+export async function fetchV2Checks(
+  input: V2DesignInput,
+  signal?: AbortSignal,
+): Promise<V2ChecksResponse> {
   const { data, error, response } = await api.POST("/api/v2/checks", {
     body: input as unknown as Schemas["V2DesignInput"],
+    signal,
   });
   return data ?? fail(response, error);
 }
@@ -716,8 +735,11 @@ export function useV2Checks(
     queryKey: ["v2", "checks", source, resolve],
     enabled: enabled && trimmed.length > 0,
     retry: false,
-    queryFn: async (): Promise<V2ChecksResponse> =>
-      fetchV2Checks(resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" }),
+    queryFn: async ({ signal }): Promise<V2ChecksResponse> =>
+      fetchV2Checks(
+        resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" },
+        signal,
+      ),
   });
 }
 
@@ -738,12 +760,16 @@ async function fetchPlanText(
 }
 
 /** Fetch a standalone dimensioned SVG blueprint sheet for a schema-2 design. */
-export async function fetchV2PlanSvg(input: V2DesignInput): Promise<string> {
+export async function fetchV2PlanSvg(
+  input: V2DesignInput | V2DxfRequestInput,
+): Promise<string> {
   return fetchPlanText("/api/v2/plan/svg", input);
 }
 
 /** Fetch a standalone printable HTML engineering build packet for a schema-2 design. */
-export async function fetchV2PlanHtml(input: V2DesignInput): Promise<string> {
+export async function fetchV2PlanHtml(
+  input: V2DesignInput | V2DxfRequestInput,
+): Promise<string> {
   return fetchPlanText("/api/v2/plan/html", input);
 }
 
@@ -755,9 +781,11 @@ export async function fetchV2PlanDxf(input: V2DxfRequestInput): Promise<string> 
 /** Compute structural steel, electrical, and gas supply hardware sizing from KilnSpec. */
 export async function fetchV2Hardware(
   input: V2HardwareRequestInput,
+  signal?: AbortSignal,
 ): Promise<V2HardwareResponse> {
   const { data, error, response } = await api.POST("/api/v2/hardware", {
     body: input as unknown as Schemas["V2HardwareRequest"],
+    signal,
   });
   return data ?? fail(response, error);
 }
@@ -783,14 +811,17 @@ export function useV2Hardware(
     queryKey: ["v2", "hardware", source, resolve, ambientTempF, voltageV, phases],
     enabled,
     retry: false,
-    queryFn: async (): Promise<V2HardwareResponse> =>
-      fetchV2Hardware({
-        source: source ?? "",
-        ...(resolve ? { resolve: true } : {}),
-        ambient_temp_f: ambientTempF,
-        voltage_v: voltageV,
-        phases,
-      }),
+    queryFn: async ({ signal }): Promise<V2HardwareResponse> =>
+      fetchV2Hardware(
+        {
+          source: source ?? "",
+          ...(resolve ? { resolve: true } : {}),
+          ambient_temp_f: ambientTempF,
+          voltage_v: voltageV,
+          phases,
+        },
+        signal,
+      ),
   });
 }
 
@@ -811,9 +842,13 @@ export async function renderV2BuilderYaml(
 }
 
 /** Compute arch/ring brick taper schedules, course layouts, and BNZ mortar estimates. */
-export async function fetchV2Bricks(input: V2DesignInput): Promise<V2BrickScheduleResponse> {
+export async function fetchV2Bricks(
+  input: V2DesignInput,
+  signal?: AbortSignal,
+): Promise<V2BrickScheduleResponse> {
   const { data, error, response } = await api.POST("/api/v2/bricks", {
     body: input as unknown as Schemas["V2DesignInput"],
+    signal,
   });
   return data ?? fail(response, error);
 }
@@ -829,8 +864,11 @@ export function useV2Bricks(
     queryKey: ["v2", "bricks", source, resolve],
     enabled: enabled && trimmed.length > 0,
     retry: false,
-    queryFn: async (): Promise<V2BrickScheduleResponse> =>
-      fetchV2Bricks(resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" }),
+    queryFn: async ({ signal }): Promise<V2BrickScheduleResponse> =>
+      fetchV2Bricks(
+        resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" },
+        signal,
+      ),
   });
 }
 
@@ -859,9 +897,11 @@ export async function evaluateV2Schedule(
 /** Compute foundation slab, door header, hybrid firing, and ADR 0013 check sheets. */
 export async function fetchV2Engineering(
   input: V2EngineeringRequestInput,
+  signal?: AbortSignal,
 ): Promise<V2EngineeringResponse> {
   const { data, error, response } = await api.POST("/api/v2/engineering", {
     body: input as unknown as Schemas["V2EngineeringRequest"],
+    signal,
   });
   return data ?? fail(response, error);
 }
@@ -880,13 +920,16 @@ export function useV2Engineering(
     queryKey: ["v2", "engineering", source, resolve, moisturePct, handoverTempC],
     enabled,
     retry: false,
-    queryFn: async (): Promise<V2EngineeringResponse> =>
-      fetchV2Engineering({
-        source: source ?? "",
-        ...(resolve ? { resolve: true } : {}),
-        moisture_pct: moisturePct,
-        handover_temp_c: handoverTempC,
-      }),
+    queryFn: async ({ signal }): Promise<V2EngineeringResponse> =>
+      fetchV2Engineering(
+        {
+          source: source ?? "",
+          ...(resolve ? { resolve: true } : {}),
+          moisture_pct: moisturePct,
+          handover_temp_c: handoverTempC,
+        },
+        signal,
+      ),
   });
 }
 
@@ -989,9 +1032,11 @@ export const resolvedSheetSvgUrl = (modelId: string) =>
 /** Build a brick-by-brick ``schema: 3`` OpenCascade CAD assembly from ``schema: 2`` YAML. */
 export async function fetchV2ResolvedCad(
   input: V2DesignInput & { tolerance_mm?: number },
+  signal?: AbortSignal,
 ): Promise<V2ResolvedCadResponse> {
   const { data, error, response } = await api.POST("/api/v2/resolved-cad", {
     body: input as unknown as V2ResolvedCadRequest,
+    signal,
   });
   return data ?? fail(response, error);
 }
@@ -1008,8 +1053,11 @@ export function useV2ResolvedCad(
     enabled: enabled && trimmed.length > 0,
     staleTime: 60_000,
     retry: false,
-    queryFn: async (): Promise<V2ResolvedCadResponse> =>
-      fetchV2ResolvedCad({ source: source ?? "", resolve: true, tolerance_mm: toleranceMm }),
+    queryFn: async ({ signal }): Promise<V2ResolvedCadResponse> =>
+      fetchV2ResolvedCad(
+        { source: source ?? "", resolve: true, tolerance_mm: toleranceMm },
+        signal,
+      ),
   });
 }
 
@@ -1017,6 +1065,8 @@ export type AuthUser = Schemas["UserOut"];
 export type AuthSession = Schemas["AuthSessionResponse"];
 export type SignUpInput = Schemas["SignUpInput"];
 export type SignInInput = Schemas["SignInInput"];
+export type ChangePasswordInput = Schemas["ChangePasswordInput"];
+export type DeleteAccountInput = Schemas["DeleteAccountInput"];
 
 const DEFAULT_AUTH_SESSION: AuthSession = {
   user: null,
@@ -1029,6 +1079,7 @@ export function useAuthSession() {
   return useQuery({
     queryKey: ["auth", "session"],
     staleTime: 60_000,
+    refetchOnWindowFocus: true,
     retry: false,
     queryFn: async (): Promise<AuthSession> => {
       try {
@@ -1078,6 +1129,36 @@ export function useSignOut() {
   return useMutation({
     mutationFn: async (): Promise<AuthSession> => {
       const { data, error, response } = await api.POST("/api/auth/signout");
+      return data ?? fail(response, error);
+    },
+    onSuccess: (session) => {
+      qc.setQueryData(["auth", "session"], session);
+      qc.removeQueries({ queryKey: ["designs"] });
+      qc.removeQueries({ queryKey: ["design"] });
+    },
+  });
+}
+
+/** Change the signed-in user's password and refresh session state. */
+export function useChangePassword() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: ChangePasswordInput): Promise<AuthSession> => {
+      const { data, error, response } = await api.POST("/api/auth/password", { body: input });
+      return data ?? fail(response, error);
+    },
+    onSuccess: (session) => {
+      qc.setQueryData(["auth", "session"], session);
+    },
+  });
+}
+
+/** Permanently delete the signed-in user's account and all owned designs. */
+export function useDeleteAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: DeleteAccountInput): Promise<AuthSession> => {
+      const { data, error, response } = await api.DELETE("/api/auth/account", { body: input });
       return data ?? fail(response, error);
     },
     onSuccess: (session) => {

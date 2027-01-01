@@ -38,25 +38,25 @@ Python snippet in `core/README.md`) is already fixed** alongside this plan.
 
 ### Status of All 17 Findings
 
-| # | Area | Severity | Track |
-|---|---|---|---|
-| 1 | `resolve_spec` clobbers `layer.mix` with fallback `library` | High | Track 1.1 |
-| 2 | `BuilderDraft` / `yaml_from_draft` strips `layer.mix`, `construction`, and `mixes` | High | Track 1.2 |
-| 3 | Broken "Copy share link" (`buildSharePath` -> owner-only `/designs/<id>` or ignored `?snapshot=`) | High | Track 3.1 |
-| 4 | `studio_recipes()` lookup missing in `statics`, `bom`, and Library/MCP (ADR 0018 compliant fix) | Medium | Track 1.1 / 1.3 |
-| 5 | `web/nginx.conf` overwrites `X-Forwarded-Proto` & uses 60s default timeout | High | Track 4.4 |
-| 6 | Stale `V2_ENGINE_VERSION = "2.0.0"` + heavy `refresh_build_keys` cold-start ORM load | Medium | Track 4.5 |
-| 7 | Orphaned `InlineRunner` jobs stuck in `queued`/`running` on Cloud Run restart | High | Track 4.5 |
-| 8 | Unbounded `_DETAIL_CACHE`/`_MESH_CACHE`/`_SVG_CACHE` + missing `tolerance_mm` in cache key | High | Track 4.3 |
-| 9 | Cloud Run Docker 57-model prewarm layer invalidated on every Python edit | Medium | Track 4.3 |
-| 10 | `AuthRateLimiter` trusts spoofable leftmost `X-Forwarded-For` & never evicts keys / expired sessions | High | Track 4.6 |
-| 11 | Missed PR #51 castable surface integrations (`service_limit_sheet`, `burnout_exotherm_sheet`, `DryoutSchedule`, MCP) | Medium | Track 1.3 |
-| 12 | `resolve` parity across UI/CLI/MCP & `report.sensitivity` gated on `resolve=True` | Medium | Track 3.2 |
-| 13 | `resolved/from_spec.py` CAD bridge fidelity (`120 V`/`208 V`, test-kiln floor, `snapping_notes`) | Medium | Track 3.3 |
-| 14 | Undebounced `useV2ResolvedCad` on `NewDesign.tsx` & missing `AbortSignal` in `web/src/api.ts` | Medium | Track 4.2 |
-| 15 | `KilnViewer3D.tsx` recompiles WebGL shaders and re-uploads GPU buffers every frame | High | Track 4.1 |
-| 16 | Hardcoded Metric designer inputs/plans, `V2BomView` priced qty / CSV safety, Vitest timeout & `jsdom` shim | High | Track 2 & Track 4.6 |
-| 17 | Broken `README.md` quickstart/ADR link, obsolete `core/README.md` v1 snippet, stale auth docs | Medium | **Done** |
+| # | Area | Severity | Track | Status |
+|---|---|---|---|---|
+| 1 | `resolve_spec` clobbers `layer.mix` with fallback `library` | High | Track 1.1 | **Done** |
+| 2 | `BuilderDraft` / `yaml_from_draft` strips `layer.mix`, `construction`, and `mixes` | High | Track 1.2 | **Done** |
+| 3 | Broken "Copy share link" (`buildSharePath` -> owner-only `/designs/<id>` or ignored `?snapshot=`) | High | Track 3.1 | **Done** |
+| 4 | `studio_recipes()` lookup missing in `statics`, `bom`, and Library/MCP (ADR 0018 compliant fix) | Medium | Track 1.1 / 1.3 | **Done** |
+| 5 | `web/nginx.conf` overwrites `X-Forwarded-Proto` & uses 60s default timeout | High | Track 4.4 | **Done** |
+| 6 | Stale `V2_ENGINE_VERSION = "2.0.0"` + heavy `refresh_build_keys` cold-start ORM load | Medium | Track 4.5 | **Done** |
+| 7 | Orphaned `InlineRunner` jobs stuck in `queued`/`running` on Cloud Run restart | High | Track 4.5 | **Done** |
+| 8 | Unbounded `_DETAIL_CACHE`/`_MESH_CACHE`/`_SVG_CACHE` + missing `tolerance_mm` in cache key | High | Track 4.3 | **Done** |
+| 9 | Cloud Run Docker 57-model prewarm layer invalidated on every Python edit | Medium | Track 4.3 | **Done** |
+| 10 | `AuthRateLimiter` trusts spoofable leftmost `X-Forwarded-For` & never evicts keys / expired sessions | High | Track 4.6 | **Done** |
+| 11 | Missed PR #51 castable surface integrations (`service_limit_sheet`, `burnout_exotherm_sheet`, `DryoutSchedule`, MCP) | Medium | Track 1.3 | **Done** |
+| 12 | `resolve` parity across UI/CLI/MCP & `report.sensitivity` gated on `resolve=True` | Medium | Track 3.2 | **Done** |
+| 13 | `resolved/from_spec.py` CAD bridge fidelity (`120 V`/`208 V`, test-kiln floor, `snapping_notes`) | Medium | Track 3.3 | **Done** |
+| 14 | Undebounced `useV2ResolvedCad` on `NewDesign.tsx` & missing `AbortSignal` in `web/src/api.ts` | Medium | Track 4.2 | **Done** |
+| 15 | `KilnViewer3D.tsx` recompiles WebGL shaders and re-uploads GPU buffers every frame | High | Track 4.1 | **Done** |
+| 16 | Hardcoded Metric designer inputs/plans, `V2BomView` priced qty / CSV safety, Vitest timeout & `jsdom` shim | High | Track 2 & Track 4.6 | **Done** |
+| 17 | Broken `README.md` quickstart/ADR link, obsolete `core/README.md` v1 snippet, stale auth docs | Medium | **Done** | **Done** |
 
 ---
 

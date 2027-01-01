@@ -1,5 +1,5 @@
 import type { Design, V2CheckResponse } from "@kilndesigner/api-client";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import {
@@ -27,6 +27,7 @@ import {
   useV2Hardware,
   useV2ResolvedCad,
 } from "../api";
+import { CadApproximationBanner } from "../components/CadApproximationBanner";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { KilnFormEditor } from "../components/KilnFormEditor";
 import { KilnViewer3D } from "../components/KilnViewer3D";
@@ -41,7 +42,7 @@ import { V2ReportView } from "../components/V2ReportView";
 import { V2ScheduleView } from "../components/V2ScheduleView";
 import { YamlEditor } from "../components/YamlEditor";
 import { buildSharePath, parseShareFromSearch } from "../share";
-import { coneLabel, leftOpenText, useUnits } from "../units";
+import { coneLabel, formatValue, leftOpenText, useUnits } from "../units";
 import { appendSnippet, setDesignName } from "../yamlQuickEdit";
 
 type DesignOutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
@@ -162,8 +163,9 @@ function V2DesignView({ design }: { design: Design }) {
   const deleteDesign = useDeleteDesign();
   const library = useLibrary();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const initialSnapshot = parseShareFromSearch(window.location.search);
+  const initialSnapshot = parseShareFromSearch(location.searchStr || window.location.search);
   const [source, setSource] = useState(initialSnapshot?.source ?? design.latest.source);
   const [cadSource, setCadSource] = useState(source);
   const [editorMode, setEditorMode] = useState<EditorMode>("yaml");
@@ -176,6 +178,7 @@ function V2DesignView({ design }: { design: Design }) {
   const [actionError, setActionError] = useState<unknown>(null);
   const [shareNotice, setShareNotice] = useState<{ status: string; url?: string } | null>(null);
   const [rightTab, setRightTab] = useState<DesignOutputTab>("analysis");
+  const [resolveOpen, setResolveOpen] = useState(false);
   const [showCourses, setShowCourses] = useState(false);
   const [ambientTempF, setAmbientTempF] = useState(40);
   const [voltageV, setVoltageV] = useState(240);
@@ -193,16 +196,18 @@ function V2DesignView({ design }: { design: Design }) {
   const cadActive = viewDim === "cad-3d" || viewDim === "cad-sheet";
   const resolvedCad = useV2ResolvedCad(cadSource, cadActive, 4.0);
   const geometry = useV2Geometry(source, !cadActive, true);
-  const bom = useV2Bom(source, rightTab === "bom");
-  const bricks = useV2Bricks(source, rightTab === "bom" && showCourses);
-  const checks = useV2Checks(source, rightTab === "checks");
+  const bom = useV2Bom(source, rightTab === "bom", resolveOpen);
+  const bricks = useV2Bricks(source, rightTab === "bom" && showCourses, resolveOpen);
+  const checks = useV2Checks(source, rightTab === "checks", resolveOpen);
   const engineering = useV2Engineering(source, {
     enabled: rightTab === "checks",
+    resolve: resolveOpen,
     moisturePct,
     handoverTempC,
   });
   const hardware = useV2Hardware(source, {
     enabled: rightTab === "hardware",
+    resolve: resolveOpen,
     ambientTempF,
     voltageV,
     phases,
@@ -539,6 +544,7 @@ function V2DesignView({ design }: { design: Design }) {
                 )}
                 {resolvedCad.data && (
                   <>
+                    <CadApproximationBanner notes={resolvedCad.data.snapping_notes} />
                     {viewDim === "cad-3d" ? (
                       <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} />
                     ) : (
@@ -559,7 +565,7 @@ function V2DesignView({ design }: { design: Design }) {
                         {resolvedCad.data.bom.totals.estimated_mass_kg !== null &&
                           resolvedCad.data.bom.totals.estimated_mass_kg !== undefined && (
                             <span className="muted">
-                              ~{resolvedCad.data.bom.totals.estimated_mass_kg.toFixed(0)} kg
+                              ~{formatValue(resolvedCad.data.bom.totals.estimated_mass_kg, "kg", units)}
                             </span>
                           )}
                       </div>
@@ -627,6 +633,17 @@ function V2DesignView({ design }: { design: Design }) {
             )}
           </section>
 
+          <div className="toolbar compact">
+            <label className="inline-checkbox">
+              <input
+                type="checkbox"
+                checked={resolveOpen}
+                onChange={(e) => setResolveOpen(e.target.checked)}
+              />{" "}
+              Resolve open values
+            </label>
+            {resolveOpen && <span className="pill">Resolved defaults active</span>}
+          </div>
           <div className="tabs" role="tablist" aria-label="Design outputs">
             <button
               type="button"
@@ -736,7 +753,7 @@ function V2DesignView({ design }: { design: Design }) {
                 bricksError={bricks.error}
                 showCourses={showCourses}
                 onToggleCourses={() => setShowCourses((v) => !v)}
-                resolve
+                resolve={resolveOpen}
               />
             ))}
 

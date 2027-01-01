@@ -82,7 +82,7 @@ jobs:
             secrets="${secrets},KILNDESIGNER_BASIC_AUTH_USER=kilndesigner-basic-auth-user:latest,KILNDESIGNER_BASIC_AUTH_PASSWORD=kilndesigner-basic-auth-password:latest"
           fi
 
-          env_vars="^@^KILNDESIGNER_JOBS=inline@KILNDESIGNER_STATIC_DIR=/app/web/dist@KILNDESIGNER_DATA_DIR=/data@KILNDESIGNER_AUTH_REQUIRED=true@KILNDESIGNER_SITE_LABEL=staging"
+          env_vars="^@^KILNDESIGNER_JOBS=inline@KILNDESIGNER_STATIC_DIR=/app/web/dist@KILNDESIGNER_DATA_DIR=/data@KILNDESIGNER_AUTH_REQUIRED=true@KILNDESIGNER_SITE_LABEL=staging@KILNDESIGNER_TRUST_PROXY_HOPS=1"
 
           flags=(
             --image="$IMAGE"

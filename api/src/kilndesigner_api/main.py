@@ -11,18 +11,107 @@ import hmac
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from kilndesigner_api import auth, db, schemas
 from kilndesigner_api.jobs import ArqRunner, InlineRunner, JobRunner
-from kilndesigner_api.routes import InvalidDesignError, router
+from kilndesigner_api.routes import InvalidDesignError, is_https_request, router
 from kilndesigner_api.settings import Settings, get_settings
-from kilndesigner_api.tasks import refresh_build_keys
+from kilndesigner_api.tasks import recover_orphaned_inline_jobs, refresh_build_keys
+
+SPA_CSP = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob:; "
+    "font-src 'self' data:; "
+    "connect-src 'self'; "
+    "worker-src 'self' blob:; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self'; "
+    "frame-ancestors 'none'"
+)
+
+_MUTATING_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+def _content_length_error(scope: Scope, max_bytes: int) -> bool:
+    seen: set[int] = set()
+    for key, value in scope.get("headers", ()):
+        if key.lower() != b"content-length":
+            continue
+        raw = value.decode("latin-1")
+        for part in raw.split(","):
+            token = part.strip()
+            try:
+                declared = int(token)
+            except ValueError:
+                return True
+            if declared < 0 or declared > max_bytes:
+                return True
+            seen.add(declared)
+    return len(seen) > 1
+
+
+class _MaxBodySizeMiddleware:
+    """Reject HTTP requests whose declared or streamed body exceeds ``max_bytes`` with 413."""
+
+    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or self.max_bytes <= 0:
+            await self.app(scope, receive, send)
+            return
+
+        if _content_length_error(scope, self.max_bytes):
+            response = JSONResponse(
+                {"detail": f"request body exceeds {self.max_bytes} bytes"},
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            )
+            await response(scope, receive, send)
+            return
+
+        chunks: list[bytes] = []
+        received = 0
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                break
+            chunk = message.get("body", b"")
+            received += len(chunk)
+            if received > self.max_bytes:
+                response = JSONResponse(
+                    {"detail": f"request body exceeds {self.max_bytes} bytes"},
+                    status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                )
+                await response(scope, receive, send)
+                return
+            if chunk:
+                chunks.append(chunk)
+            if not message.get("more_body", False):
+                break
+
+        body = b"".join(chunks)
+        sent = False
+
+        async def _replay() -> Message:
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": body, "more_body": False}
+            return await receive()
+
+        await self.app(scope, _replay, send)
 
 
 async def _invalid_design(_: Request, e: Exception) -> JSONResponse:
@@ -49,7 +138,7 @@ def _install_basic_auth(app: FastAPI, user: str, password: str) -> None:
     async def _basic_auth_middleware(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
-        if request.url.path == "/api/health" and request.method == "GET":
+        if request.url.path in {"/api/health", "/api/ready"} and request.method == "GET":
             return await call_next(request)
         if not _basic_auth_valid(request.headers.get("Authorization"), user, password):
             return Response(
@@ -79,7 +168,51 @@ def _install_static_spa(app: FastAPI, static_root: Path) -> None:
         return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
 
 
-def _install_security_headers(app: FastAPI, settings: Settings) -> None:
+def _install_csrf_protection(app: FastAPI, settings: Settings) -> None:
+    """Block cross-origin / sibling-subdomain mutating requests carrying a session cookie."""
+    configured = {origin.rstrip("/") for origin in settings.cors_origins}
+
+    @app.middleware("http")
+    async def _csrf_middleware(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        if request.method in _MUTATING_METHODS and auth.SESSION_COOKIE in request.cookies:
+            scheme = (
+                "https"
+                if is_https_request(request, settings.trust_proxy_hops)
+                else request.url.scheme
+            )
+            host = request.headers.get("host") or request.url.netloc
+            allowed = configured | {f"{scheme}://{host}".rstrip("/")}
+            origin = request.headers.get("origin")
+            sec_fetch_site = (request.headers.get("sec-fetch-site") or "").strip().lower()
+            if origin is not None:
+                if origin.rstrip("/") not in allowed:
+                    return JSONResponse(
+                        {"detail": "cross-origin session request blocked"},
+                        status_code=status.HTTP_403_FORBIDDEN,
+                    )
+            elif sec_fetch_site in {"cross-site", "same-site"}:
+                return JSONResponse(
+                    {"detail": "cross-origin session request blocked"},
+                    status_code=status.HTTP_403_FORBIDDEN,
+                )
+            else:
+                referer = request.headers.get("referer")
+                if referer is not None:
+                    parts = urlsplit(referer)
+                    ref_origin = f"{parts.scheme}://{parts.netloc}".rstrip("/")
+                    if not parts.scheme or not parts.netloc or ref_origin not in allowed:
+                        return JSONResponse(
+                            {"detail": "cross-origin session request blocked"},
+                            status_code=status.HTTP_403_FORBIDDEN,
+                        )
+        return await call_next(request)
+
+
+def _install_security_headers(
+    app: FastAPI, settings: Settings, *, serve_spa_csp: bool = False
+) -> None:
     @app.middleware("http")
     async def _security_headers_middleware(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
@@ -88,13 +221,18 @@ def _install_security_headers(app: FastAPI, settings: Settings) -> None:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("X-Frame-Options", "DENY")
-        forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
-        if request.url.scheme == "https" or forwarded_proto == "https":
+        if is_https_request(request, settings.trust_proxy_hops):
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         if (settings.site_label or "").strip().lower() == "staging":
             response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
         if request.url.path.startswith("/assets/"):
             response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
+        if (
+            serve_spa_csp
+            and not request.url.path.startswith("/api/")
+            and response.headers.get("content-type", "").startswith("text/html")
+        ):
+            response.headers.setdefault("Content-Security-Policy", SPA_CSP)
         return response
 
 
@@ -107,10 +245,16 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
         sessions = db.make_sessions(engine)
         app.state.settings, app.state.sessions = settings, sessions
         await refresh_build_keys(sessions)
+        if runner is None and settings.jobs == "inline":
+            await recover_orphaned_inline_jobs(sessions)
         if runner is not None:
             app.state.runner = runner
         elif settings.jobs == "inline":
-            app.state.runner = InlineRunner(sessions, settings.data_dir)
+            app.state.runner = InlineRunner(
+                sessions,
+                settings.data_dir,
+                max_concurrency=settings.inline_job_concurrency,
+            )
         else:
             app.state.runner = await ArqRunner.connect(settings.redis_url)
         yield
@@ -120,13 +264,9 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
     app = FastAPI(title="Kilndesigner", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.auth_limiter = auth.AuthRateLimiter(max_requests=settings.auth_rate_limit_max)
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.cors_origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+    app.state.compute_limiter = auth.AuthRateLimiter(max_requests=settings.compute_rate_limit_max)
+    app.state.analysis_limiter = auth.AuthRateLimiter(max_requests=settings.analysis_rate_limit_max)
+    app.state.ready_db_cache = (0, 0.0)
     app.add_exception_handler(InvalidDesignError, _invalid_design)
     app.include_router(router)
     static_root = (
@@ -138,12 +278,22 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
         raise ValueError(
             "KILNDESIGNER_BASIC_AUTH_USER and KILNDESIGNER_BASIC_AUTH_PASSWORD must both be set"
         )
+    # Starlette wraps middlewares LIFO (last registered runs outermost).
+    # Runtime order: SecurityHeaders -> CORS -> BasicAuth -> MaxBodySize -> CSRF -> GZip -> Router.
     if static_root is not None:
         _install_static_spa(app, static_root)
+    _install_csrf_protection(app, settings)
+    app.add_middleware(_MaxBodySizeMiddleware, max_bytes=settings.max_request_body_bytes)
     if settings.basic_auth_user and settings.basic_auth_password:
         _install_basic_auth(app, settings.basic_auth_user, settings.basic_auth_password)
-    if static_root is not None or (settings.site_label or "").strip().lower() == "staging":
-        _install_security_headers(app, settings)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    _install_security_headers(app, settings, serve_spa_csp=static_root is not None)
     return app
 
 

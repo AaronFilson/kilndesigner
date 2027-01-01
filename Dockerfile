@@ -36,7 +36,12 @@ COPY --from=build /app/.venv /app/.venv
 COPY examples/resolved /app/examples/resolved
 COPY scripts/prewarm_resolved.py /app/scripts/prewarm_resolved.py
 ARG PREWARM_MODELS=all
-RUN PREWARM_MODELS="${PREWARM_MODELS}" /app/.venv/bin/python /app/scripts/prewarm_resolved.py /app/examples/resolved /app/examples/resolved/.cache
+ARG PREWARM_TOLERANCES=4.0
+RUN --mount=type=cache,target=/root/.cache/kilndesigner-resolved \
+    PREWARM_MODELS="${PREWARM_MODELS}" \
+    PREWARM_TOLERANCES="${PREWARM_TOLERANCES}" \
+    PREWARM_PERSISTENT_CACHE=/root/.cache/kilndesigner-resolved \
+    /app/.venv/bin/python /app/scripts/prewarm_resolved.py /app/examples/resolved /app/examples/resolved/.cache
 
 
 FROM python:3.14-slim-trixie
@@ -50,6 +55,8 @@ RUN useradd --uid 10001 --create-home kilndesigner \
 COPY --from=build /app/.venv /app/.venv
 COPY examples/design2 /app/examples/design2
 COPY --from=resolved-prewarm /app/examples/resolved /app/examples/resolved
+RUN mkdir -p /app/examples/resolved/.cache \
+    && chown -R kilndesigner:kilndesigner /app/examples/resolved/.cache
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 KILNDESIGNER_DATA_DIR=/data KILNDESIGNER_EXAMPLES=/app/examples
 USER kilndesigner
 WORKDIR /home/kilndesigner
