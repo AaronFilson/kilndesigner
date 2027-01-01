@@ -16,8 +16,8 @@ export interface ShareSnapshot extends ShareSnapshotInput {
   v: 1;
 }
 
-/** Maximum serialized UTF-8 byte length accepted for stateless URL snapshots (64 KiB). */
-export const MAX_SHARE_BYTES = 65_536;
+/** Maximum serialized UTF-8 byte length accepted for stateless URL snapshots (384 KiB). */
+export const MAX_SHARE_BYTES = 393_216;
 
 const COMPRESSED_PREFIX = "z.";
 const MAX_TOKEN_CHARS = Math.ceil((MAX_SHARE_BYTES * 4) / 3) + 4;

@@ -424,10 +424,28 @@ async def _find_orphaned_build_keys(s: AsyncSession, candidate_keys: set[str]) -
         ).all()
     )
     orphaned = {k for k in cleaned if k not in still_used}
-    if orphaned:
-        await s.execute(delete(db.Simulation).where(db.Simulation.key.in_(orphaned)))
-        await s.execute(delete(db.Build).where(db.Build.key.in_(orphaned)))
-    return orphaned
+    if not orphaned:
+        return set()
+    active_statuses = (db.BuildStatus.queued, db.BuildStatus.running)
+    active_keys = set(
+        (
+            await s.scalars(
+                select(db.Build.key)
+                .where(db.Build.key.in_(orphaned), db.Build.status.in_(active_statuses))
+                .union(
+                    select(db.Simulation.key).where(
+                        db.Simulation.key.in_(orphaned),
+                        db.Simulation.status.in_(active_statuses),
+                    )
+                )
+            )
+        ).all()
+    )
+    purgeable = orphaned - active_keys
+    if purgeable:
+        await s.execute(delete(db.Simulation).where(db.Simulation.key.in_(purgeable)))
+        await s.execute(delete(db.Build).where(db.Build.key.in_(purgeable)))
+    return purgeable
 
 
 def _delete_artifact_dirs(data_dir: Path, keys: set[str]) -> None:

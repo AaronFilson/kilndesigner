@@ -35,20 +35,25 @@ def _effective_cache_max(default: int) -> int:
     return default
 
 
+_CACHE_LOCK = threading.Lock()
+
+
 def _lru_get[K, V](cache: OrderedDict[K, V], key: K) -> V | None:
-    value = cache.get(key)
-    if value is not None:
-        cache.move_to_end(key)
-    return value
+    with _CACHE_LOCK:
+        value = cache.get(key)
+        if value is not None:
+            cache.move_to_end(key)
+        return value
 
 
 def _lru_set[K, V](cache: OrderedDict[K, V], key: K, value: V, max_size: int) -> None:
-    if key in cache:
-        cache.move_to_end(key)
-    else:
-        while len(cache) >= max_size:
-            cache.popitem(last=False)
-    cache[key] = value
+    with _CACHE_LOCK:
+        if key in cache:
+            cache.move_to_end(key)
+        else:
+            while len(cache) >= max_size:
+                cache.popitem(last=False)
+        cache[key] = value
 
 
 RESOLVED_TO_DESIGN2: dict[str, str | None] = {
@@ -188,7 +193,7 @@ def _load_or_build_solid(path: Path, mtime_ns: int) -> tuple[Any, Any, Any]:
 
 def clear_resolved_caches() -> None:
     """Clear in-memory detail, mesh, SVG, BOM, DXF, listing, and solid caches."""
-    with _OCCT_LOCK:
+    with _CACHE_LOCK:
         _DETAIL_CACHE.clear()
         _MESH_CACHE.clear()
         _SVG_CACHE.clear()
@@ -207,11 +212,11 @@ def _resolve_yaml_path(model_id: str, resolved_dir: Path | None = None) -> Path:
         or "\\" in model_id
         or ".." in model_id
     ):
-        raise FileNotFoundError(f"no such resolved model {model_id!r}")
+        raise FileNotFoundError(f"no such resolved model {model_id!r} (not found)")
     root = (resolved_dir or default_resolved_dir()).resolve()
     path = (root / f"{model_id}.yaml").resolve()
     if not path.is_relative_to(root) or path.parent != root or not path.is_file():
-        raise FileNotFoundError(f"no such resolved model {model_id!r}")
+        raise FileNotFoundError(f"no such resolved model {model_id!r} (not found)")
     return path
 
 
@@ -223,7 +228,7 @@ def list_resolved_models(resolved_dir: Path | None = None) -> list[dict[str, Any
     paths = sorted(root.glob("*.yaml"))
     signature = tuple((p.name, st.st_mtime_ns, st.st_size) for p in paths for st in (p.stat(),))
     root_key = str(root.resolve())
-    with _OCCT_LOCK:
+    with _CACHE_LOCK:
         cached = _LIST_CACHE.get(root_key)
         if cached is not None and cached[0] == signature:
             return [dict(it) for it in cached[1]]
@@ -243,7 +248,7 @@ def list_resolved_models(resolved_dir: Path | None = None) -> list[dict[str, Any
                 "value_count": len(kiln.values()),
             }
         )
-    with _OCCT_LOCK:
+    with _CACHE_LOCK:
         _LIST_CACHE[root_key] = (signature, items)
     return [dict(it) for it in items]
 
@@ -443,20 +448,18 @@ def resolved_detail(
     path = _resolve_yaml_path(model_id, resolved_dir)
     mtime_ns = path.stat().st_mtime_ns
     cache_key = str(path.resolve())
-    with _OCCT_LOCK:
-        cached = _lru_get(_DETAIL_CACHE, cache_key)
-        if cached is not None and cached[0] == mtime_ns:
-            return cached[1]
+    cached = _lru_get(_DETAIL_CACHE, cache_key)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
     disk_file = _disk_target(path, "detail.json", resolved_dir, cache_dir)
     if disk_file is not None and disk_file.is_file():
         payload: dict[str, Any] = json.loads(disk_file.read_text(encoding="utf-8"))
-        with _OCCT_LOCK:
-            _lru_set(
-                _DETAIL_CACHE,
-                cache_key,
-                (mtime_ns, payload),
-                _effective_cache_max(_MAX_DETAIL_CACHE),
-            )
+        _lru_set(
+            _DETAIL_CACHE,
+            cache_key,
+            (mtime_ns, payload),
+            _effective_cache_max(_MAX_DETAIL_CACHE),
+        )
         return payload
 
     with _OCCT_LOCK:
@@ -495,10 +498,9 @@ def resolved_mesh_3d(
     mtime_ns = path.stat().st_mtime_ns
     tol_key = round(float(tolerance_mm), 3)
     cache_key = (str(path.resolve()), tol_key)
-    with _OCCT_LOCK:
-        cached = _lru_get(_MESH_CACHE, cache_key)
-        if cached is not None and cached[0] == mtime_ns:
-            return cached[1]
+    cached = _lru_get(_MESH_CACHE, cache_key)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
     is_canonical = tol_key in CANONICAL_MESH_TOLERANCES
     disk_file = (
         _disk_target(path, f"mesh-{tolerance_mm:g}.json", resolved_dir, cache_dir)
@@ -508,13 +510,12 @@ def resolved_mesh_3d(
     if disk_file is not None and disk_file.is_file():
         disk_payload: dict[str, Any] = json.loads(disk_file.read_text(encoding="utf-8"))
         disk_payload.setdefault("articulations", [])
-        with _OCCT_LOCK:
-            _lru_set(
-                _MESH_CACHE,
-                cache_key,
-                (mtime_ns, disk_payload),
-                _effective_cache_max(_MAX_MESH_CACHE),
-            )
+        _lru_set(
+            _MESH_CACHE,
+            cache_key,
+            (mtime_ns, disk_payload),
+            _effective_cache_max(_MAX_MESH_CACHE),
+        )
         return disk_payload
 
     with _OCCT_LOCK:
@@ -543,20 +544,18 @@ def resolved_sheet_svg(
     path = _resolve_yaml_path(model_id, resolved_dir)
     cache_key = str(path.resolve())
     mtime_ns = path.stat().st_mtime_ns
-    with _OCCT_LOCK:
-        cached = _lru_get(_SVG_CACHE, cache_key)
-        if cached is not None and cached[0] == mtime_ns:
-            return cached[1]
+    cached = _lru_get(_SVG_CACHE, cache_key)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
     disk_file = _disk_target(path, "sheet.svg", resolved_dir, cache_dir)
     if disk_file is not None and disk_file.is_file():
         svg_cached = disk_file.read_text(encoding="utf-8")
-        with _OCCT_LOCK:
-            _lru_set(
-                _SVG_CACHE,
-                cache_key,
-                (mtime_ns, svg_cached),
-                _effective_cache_max(_MAX_SVG_CACHE),
-            )
+        _lru_set(
+            _SVG_CACHE,
+            cache_key,
+            (mtime_ns, svg_cached),
+            _effective_cache_max(_MAX_SVG_CACHE),
+        )
         return svg_cached
 
     with _OCCT_LOCK:
@@ -590,7 +589,7 @@ def prewarm_model(
     for tol in tolerances:
         resolved_mesh_3d(model_id, tolerance_mm=tol, resolved_dir=root, cache_dir=out_dir)
     resolved_sheet_svg(model_id, resolved_dir=root, cache_dir=out_dir)
-    with _OCCT_LOCK:
+    with _CACHE_LOCK:
         _SOLID_CACHE.clear()
     return {"id": model_id, "part_count": detail["part_count"]}
 
@@ -685,20 +684,18 @@ def resolved_bom(
     path = _resolve_yaml_path(model_id, resolved_dir)
     mtime_ns = path.stat().st_mtime_ns
     cache_key = str(path.resolve())
-    with _OCCT_LOCK:
-        cached = _lru_get(_BOM_CACHE, cache_key)
-        if cached is not None and cached[0] == mtime_ns:
-            return cached[1]
+    cached = _lru_get(_BOM_CACHE, cache_key)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
     disk_file = _disk_target(path, "bom.json", resolved_dir, cache_dir)
     if disk_file is not None and disk_file.is_file():
         payload: dict[str, Any] = json.loads(disk_file.read_text(encoding="utf-8"))
-        with _OCCT_LOCK:
-            _lru_set(
-                _BOM_CACHE,
-                cache_key,
-                (mtime_ns, payload),
-                _effective_cache_max(_MAX_BOM_CACHE),
-            )
+        _lru_set(
+            _BOM_CACHE,
+            cache_key,
+            (mtime_ns, payload),
+            _effective_cache_max(_MAX_BOM_CACHE),
+        )
         return payload
     with _OCCT_LOCK:
         cached = _lru_get(_BOM_CACHE, cache_key)
@@ -729,20 +726,18 @@ def resolved_dxf(
     path = _resolve_yaml_path(model_id, resolved_dir)
     mtime_ns = path.stat().st_mtime_ns
     cache_key = (str(path.resolve()), units)
-    with _OCCT_LOCK:
-        cached = _lru_get(_DXF_CACHE, cache_key)
-        if cached is not None and cached[0] == mtime_ns:
-            return cached[1]
+    cached = _lru_get(_DXF_CACHE, cache_key)
+    if cached is not None and cached[0] == mtime_ns:
+        return cached[1]
     disk_file = _disk_target(path, f"plan-{units}.dxf", resolved_dir, cache_dir)
     if disk_file is not None and disk_file.is_file():
         dxf_cached = disk_file.read_text(encoding="utf-8")
-        with _OCCT_LOCK:
-            _lru_set(
-                _DXF_CACHE,
-                cache_key,
-                (mtime_ns, dxf_cached),
-                _effective_cache_max(_MAX_DXF_CACHE),
-            )
+        _lru_set(
+            _DXF_CACHE,
+            cache_key,
+            (mtime_ns, dxf_cached),
+            _effective_cache_max(_MAX_DXF_CACHE),
+        )
         return dxf_cached
     with _OCCT_LOCK:
         cached = _lru_get(_DXF_CACHE, cache_key)

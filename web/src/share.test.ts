@@ -141,7 +141,7 @@ describe("share snapshot codec", () => {
     expect(decodeShareSnapshot("")).toBeNull();
     expect(decodeShareSnapshot("a")).toBeNull(); // length % 4 === 1
     expect(decodeShareSnapshot("abc$def")).toBeNull(); // invalid char
-    expect(decodeShareSnapshot("A".repeat(100_000))).toBeNull(); // oversized token
+    expect(decodeShareSnapshot("A".repeat(MAX_SHARE_BYTES * 2))).toBeNull(); // oversized token
 
     // Invalid UTF-8 byte sequence
     const badUtf8 = encodeRawBytesBase64Url(new Uint8Array([0xff, 0xfe, 0xfd]));

@@ -116,6 +116,7 @@ def test_staging_robots_header_and_rate_limited_auth_routes(
         return None
 
     monkeypatch.setattr(main, "refresh_build_keys", _noop_refresh)
+    monkeypatch.setattr(main, "recover_orphaned_inline_jobs", _noop_refresh)
     app = main.create_app(
         Settings(
             auth_required=True,
@@ -621,6 +622,7 @@ async def test_csrf_middleware_and_admin_reset_unit(monkeypatch: pytest.MonkeyPa
         return None
 
     monkeypatch.setattr(main, "refresh_build_keys", _noop_refresh)
+    monkeypatch.setattr(main, "recover_orphaned_inline_jobs", _noop_refresh)
     app = main.create_app(
         Settings(auth_required=True, jobs="inline", auth_rate_limit_max=50, trust_proxy_hops=1)
     )
