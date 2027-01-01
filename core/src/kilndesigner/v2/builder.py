@@ -9,11 +9,12 @@ variant in ``examples/design2/``.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from kilndesigner.design2.writer import dump as dump_design_yaml
 from kilndesigner.library import materials
+from kilndesigner.v2.castables import studio_recipes
 from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.spec import (
     Band,
@@ -77,7 +78,30 @@ _VALID_SHELL_FINISHES = frozenset(
     {"painted", "oxidised-steel", "rolled-steel-sheet", "bare-brick", "plastered", "earth"}
 )
 _VALID_LAYER_ROLES = {"face": 0, "ring": 1, "load": 2, "insulation": 3}
+_VALID_CONSTRUCTIONS = frozenset(
+    {
+        "stretchers",
+        "headers",
+        "rowlocks",
+        "soldiers",
+        "cast",
+        "rammed",
+        "folded-fibre",
+        "blanket",
+        "rolled-tatami",
+        "raw-blocks",
+        "stone",
+        "plaster",
+        "earth",
+    }
+)
 _VALID_FACES = frozenset({"front", "back", "left", "right", "floor", "wall"})
+
+_M_PER_IN = 0.0254
+_M_PER_FT = 0.3048
+_PA_PER_IN_H2O = 249.0889
+_BTU_HR_PER_W = 3.412141633
+_KG_PER_LB = 0.45359237
 
 PRESET_NAMES: tuple[str, ...] = (
     "sprung_arch",
@@ -90,6 +114,50 @@ PRESET_NAMES: tuple[str, ...] = (
 
 
 @dataclass(frozen=True)
+class BuilderMixIngredient:
+    """One batched ingredient inside a castable mix on a :class:`BuilderDraft`."""
+
+    ingredient: str
+    mass_kg: float
+    density_kg_m3: float | None = None
+    price_usd_per_kg: float | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize this mix ingredient to a JSON-compatible dictionary."""
+        return {
+            "ingredient": self.ingredient,
+            "mass_kg": self.mass_kg,
+            "density_kg_m3": self.density_kg_m3,
+            "price_usd_per_kg": self.price_usd_per_kg,
+        }
+
+
+@dataclass(frozen=True)
+class BuilderMix:
+    """One castable mix recipe carried on a :class:`BuilderDraft`."""
+
+    name: str
+    ingredients: tuple[BuilderMixIngredient, ...]
+    water_kg: float
+    foam_pct: float = 0.0
+    measured_fired_density_kg_m3: float | None = None
+    measured_shrinkage_pct: float | None = None
+    measured_fired_to_c: float | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize this castable mix to a JSON-compatible dictionary."""
+        return {
+            "name": self.name,
+            "ingredients": [ing.to_dict() for ing in self.ingredients],
+            "water_kg": self.water_kg,
+            "foam_pct": self.foam_pct,
+            "measured_fired_density_kg_m3": self.measured_fired_density_kg_m3,
+            "measured_shrinkage_pct": self.measured_shrinkage_pct,
+            "measured_fired_to_c": self.measured_fired_to_c,
+        }
+
+
+@dataclass(frozen=True)
 class BuilderWallLayer:
     """One lining layer in a structured form builder draft (hot face first)."""
 
@@ -98,6 +166,7 @@ class BuilderWallLayer:
     role: str | None = None
     library: str | None = None
     mix: str | None = None
+    construction: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize this layer to a JSON-compatible dictionary."""
@@ -107,6 +176,7 @@ class BuilderWallLayer:
             "role": self.role,
             "library": self.library,
             "mix": self.mix,
+            "construction": self.construction,
         }
 
 
@@ -120,6 +190,7 @@ class BuilderDraft:
     shape: Literal["rectangle", "circle", "polygon", "oval", "outline"] = "rectangle"
     mode: Literal["user", "reference"] = "user"
     units: Literal["us", "metric"] = "metric"
+    length_unit: Literal["m", "in", "ft"] | None = None
     notes: str = ""
     follows: str | None = None
     length_m: float | None = 0.9
@@ -136,6 +207,7 @@ class BuilderDraft:
     wall_layers: tuple[BuilderWallLayer, ...] = ()
     crown_layers: tuple[BuilderWallLayer, ...] = ()
     floor_layers: tuple[BuilderWallLayer, ...] = ()
+    mixes: dict[str, BuilderMix] = field(default_factory=dict)
     heating_kind: Literal["gas", "electric", "wood", "oil", "hybrid", "solid", "none"] = "gas"
     fuel_kind: str | None = "propane"
     burner_type: str | None = "venturi"
@@ -184,6 +256,7 @@ class BuilderDraft:
             "shape": self.shape,
             "mode": self.mode,
             "units": self.units,
+            "length_unit": self.length_unit,
             "notes": self.notes,
             "follows": self.follows,
             "length_m": self.length_m,
@@ -200,6 +273,7 @@ class BuilderDraft:
             "wall_layers": [la.to_dict() for la in self.wall_layers],
             "crown_layers": [la.to_dict() for la in self.crown_layers],
             "floor_layers": [la.to_dict() for la in self.floor_layers],
+            "mixes": {k: v.to_dict() for k, v in self.mixes.items()},
             "heating_kind": self.heating_kind,
             "fuel_kind": self.fuel_kind,
             "burner_type": self.burner_type,
@@ -273,6 +347,7 @@ def _layers_from_lining(lining: LiningSpec | None) -> tuple[BuilderWallLayer, ..
                 role=layer.role,
                 library=layer.library,
                 mix=layer.mix,
+                construction=layer.construction,
             )
         )
     if not out and (tot := _b_pos(lining.total_thickness)) is not None:
@@ -457,6 +532,46 @@ def draft_from_spec(
         crown_layers = _layers_from_lining(rf.linings[0])
     floor_layers = _layers_from_lining(ch.floor_lining if ch else None)
 
+    mixes_out: dict[str, BuilderMix] = {}
+    for mix_spec in spec.mixes:
+        ings: list[BuilderMixIngredient] = []
+        for item in mix_spec.ingredients:
+            m_kg = _b_pos(item.mass)
+            if not item.ingredient or m_kg is None:
+                continue
+            ings.append(
+                BuilderMixIngredient(
+                    ingredient=item.ingredient,
+                    mass_kg=m_kg,
+                    density_kg_m3=_b_pos(item.density),
+                    price_usd_per_kg=_b_pos(item.price),
+                )
+            )
+        w_kg = _b_pos(mix_spec.water)
+        if not ings or w_kg is None:
+            continue
+        foam_pct = 0.0
+        if mix_spec.foam is not None and (fv := _b_fin(mix_spec.foam)) is not None:
+            foam_pct = max(0.0, fv * 100.0)
+        m_fd: float | None = None
+        m_sh: float | None = None
+        m_ft_c: float | None = None
+        if mix_spec.measured is not None:
+            m_fd = _b_pos(mix_spec.measured.fired_density)
+            if (sv := _b_fin(mix_spec.measured.shrinkage)) is not None:
+                m_sh = sv * 100.0
+            if (ftv := _b_pos(mix_spec.measured.fired_to)) is not None:
+                m_ft_c = ftv - 273.15
+        mixes_out[mix_spec.id] = BuilderMix(
+            name=mix_spec.name or mix_spec.id,
+            ingredients=tuple(ings),
+            water_kg=w_kg,
+            foam_pct=foam_pct,
+            measured_fired_density_kg_m3=m_fd,
+            measured_shrinkage_pct=m_sh,
+            measured_fired_to_c=m_ft_c,
+        )
+
     heating_kind = _heating_from_spec(spec)
     fuel_kind = next((f.fuel_kind for f in spec.fuels if f.fuel_kind is not None), None)
     if fuel_kind is None and heating_kind in ("gas", "hybrid"):
@@ -570,6 +685,7 @@ def draft_from_spec(
         wall_layers=wall_layers,
         crown_layers=crown_layers,
         floor_layers=floor_layers,
+        mixes=mixes_out,
         heating_kind=heating_kind,
         fuel_kind=fuel_kind,
         burner_type=burner_type,
@@ -614,13 +730,87 @@ def _not_given(says: str) -> dict[str, Any]:
     return {"not_given": {"kind": "undecided", "says": says}}
 
 
-def _fmt_m(val: float) -> str:
-    return f"{val:.4f} m"
+def _fmt_num(val: float, decimals: int = 4) -> str:
+    text = f"{val:.{decimals}f}".rstrip("0").rstrip(".")
+    return "0" if text in ("", "-0") else text
+
+
+def _fmt_len(val_m: float, units: Literal["us", "metric"], length_unit: str) -> str:
+    if units == "us":
+        if length_unit == "ft":
+            return f"{_fmt_num(val_m / _M_PER_FT, 4)} ft"
+        return f"{_fmt_num(val_m / _M_PER_IN, 4)} in"
+    return f"{val_m:.4f} m"
+
+
+def _fmt_thick(val_m: float, units: Literal["us", "metric"]) -> str:
+    if units == "us":
+        return f"{_fmt_num(val_m / _M_PER_IN, 4)} in"
+    return f"{val_m:.4f} m"
+
+
+def _fmt_temp(val_c: float, units: Literal["us", "metric"]) -> str:
+    if units == "us":
+        return f"{_fmt_num(val_c * 9.0 / 5.0 + 32.0, 1)} degF"
+    return f"{val_c:.1f} degC"
+
+
+def _fmt_mass(val_kg: float, units: Literal["us", "metric"]) -> str:
+    if units == "us":
+        return f"{_fmt_num(val_kg / _KG_PER_LB, 3)} lb"
+    return f"{_fmt_num(val_kg, 4)} kg"
+
+
+def _fmt_burner_rating(val_w: float, units: Literal["us", "metric"]) -> str:
+    if units == "us":
+        return f"{_fmt_num(val_w * _BTU_HR_PER_W, 1)} BTU/hour"
+    return f"{val_w:.1f} W"
+
+
+def _fmt_pressure(val_pa: float, units: Literal["us", "metric"]) -> str:
+    if units == "us":
+        return f"{_fmt_num(val_pa / _PA_PER_IN_H2O, 3)} inch_H2O"
+    return f"{val_pa:.1f} Pa"
+
+
+def _serialize_mix(mix: BuilderMix, units: Literal["us", "metric"]) -> dict[str, Any]:
+    ings: list[dict[str, Any]] = []
+    for ing in mix.ingredients:
+        entry: dict[str, Any] = {
+            "ingredient": ing.ingredient,
+            "mass": _fmt_mass(ing.mass_kg, units),
+        }
+        if ing.density_kg_m3 is not None and ing.density_kg_m3 > 0.0:
+            entry["density"] = f"{_fmt_num(ing.density_kg_m3, 1)} kg/m**3"
+        if ing.price_usd_per_kg is not None and ing.price_usd_per_kg >= 0.0:
+            if units == "us":
+                entry["price"] = f"{_fmt_num(ing.price_usd_per_kg * _KG_PER_LB, 3)} USD/lb"
+            else:
+                entry["price"] = f"{_fmt_num(ing.price_usd_per_kg, 3)} USD/kg"
+        ings.append(entry)
+    out: dict[str, Any] = {
+        "name": mix.name,
+        "ingredients": ings,
+        "water": _fmt_mass(mix.water_kg, units),
+    }
+    if mix.foam_pct > 0.0:
+        out["foam"] = f"{_fmt_num(mix.foam_pct, 2)} percent"
+    measured: dict[str, Any] = {}
+    if mix.measured_fired_density_kg_m3 is not None and mix.measured_fired_density_kg_m3 > 0.0:
+        measured["fired_density"] = f"{_fmt_num(mix.measured_fired_density_kg_m3, 1)} kg/m**3"
+    if mix.measured_shrinkage_pct is not None:
+        measured["shrinkage"] = f"{_fmt_num(mix.measured_shrinkage_pct, 2)} percent"
+    if mix.measured_fired_to_c is not None and mix.measured_fired_to_c > 0.0:
+        measured["fired_to"] = _fmt_temp(mix.measured_fired_to_c, units)
+    if measured:
+        out["measured"] = measured
+    return out
 
 
 def _layer_dicts(
     layers: tuple[BuilderWallLayer, ...],
     *,
+    units: Literal["us", "metric"] = "metric",
     allow_roles: bool = False,
 ) -> list[dict[str, Any]]:
     known_mats = materials()
@@ -630,16 +820,24 @@ def _layer_dicts(
         if la.thickness_m <= 0.0 or not math.isfinite(la.thickness_m):
             continue
         item: dict[str, Any] = {
-            "material": la.material or "ifb-k23",
-            "thickness": _fmt_m(la.thickness_m),
+            "material": la.material or la.mix or "ifb-k23",
+            "thickness": _fmt_thick(la.thickness_m, units),
         }
-        lib = (
-            la.library
-            if la.library in known_mats
-            else (la.material if la.material in known_mats else None)
-        )
-        if lib is not None:
-            item["library"] = lib
+        if la.mix:
+            item["mix"] = la.mix
+            item["construction"] = (
+                la.construction if la.construction in _VALID_CONSTRUCTIONS else "cast"
+            )
+        else:
+            lib = (
+                la.library
+                if la.library in known_mats
+                else (la.material if la.material in known_mats else None)
+            )
+            if lib is not None:
+                item["library"] = lib
+            if la.construction in _VALID_CONSTRUCTIONS:
+                item["construction"] = la.construction
         if allow_roles and la.role in _VALID_LAYER_ROLES:
             rank = _VALID_LAYER_ROLES[la.role]
             if rank >= last_rank:
@@ -651,19 +849,26 @@ def _layer_dicts(
 
 def yaml_from_draft(draft: BuilderDraft) -> str:
     """Serialize a :class:`BuilderDraft` into valid ADR 0018 (``schema: 2``) YAML."""
+    u = draft.units
+    lu = (draft.length_unit if draft.length_unit in ("in", "ft") else "in") if u == "us" else "m"
+
+    def _fmt_m(val: float) -> str:
+        return _fmt_len(val, u, lu)
+
     is_round = draft.shape in ("circle", "polygon")
     datums: dict[str, Any] = {
         "floor": {"axis": "z", "is": "the floor top", "at": "origin"},
     }
 
+    floor_dicts = _layer_dicts(draft.floor_layers, units=u)
     chamber: dict[str, Any] = {
         "kind": "chamber",
         "floor": {
             "stretches": {"floor": {"z": "floor", "z_end": "floor"}},
             "below": _not_given("floor support not specified"),
             "lining": (
-                {"layers": _layer_dicts(draft.floor_layers)}
-                if _layer_dicts(draft.floor_layers)
+                {"layers": floor_dicts}
+                if floor_dicts
                 else {"thickness": _not_given("floor lining thickness not specified")}
             ),
         },
@@ -698,7 +903,7 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
         chamber["x_from"] = "origin"
         chamber["y_centre"] = "origin"
 
-    wall_layer_dicts = _layer_dicts(draft.wall_layers)
+    wall_layer_dicts = _layer_dicts(draft.wall_layers, units=u)
     wall_face = "wall" if is_round else "all"
     if wall_layer_dicts:
         chamber["walls"] = {wall_face: {"faces": [wall_face], "layers": wall_layer_dicts}}
@@ -728,7 +933,7 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
             "form": "open",
         }
     elif draft.roof_form == "flat":
-        crown_dicts = _layer_dicts(draft.crown_layers, allow_roles=True)
+        crown_dicts = _layer_dicts(draft.crown_layers, units=u, allow_roles=True)
         roof_part: dict[str, Any] = {
             "kind": "roof",
             "over": ["chamber"],
@@ -794,7 +999,7 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
         else:
             roof_part["rise"] = _not_given("arch/dome rise not specified")
 
-        crown_dicts = _layer_dicts(draft.crown_layers, allow_roles=True)
+        crown_dicts = _layer_dicts(draft.crown_layers, units=u, allow_roles=True)
         roof_part["lining"] = (
             {"layers": crown_dicts}
             if crown_dicts
@@ -835,9 +1040,9 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
         if draft.burner_model:
             burner_part["model"] = draft.burner_model
         if draft.burner_rating_w is not None and draft.burner_rating_w > 0.0:
-            burner_part["rating"] = f"{draft.burner_rating_w:.1f} W"
+            burner_part["rating"] = _fmt_burner_rating(draft.burner_rating_w, u)
         if draft.burner_pressure_pa is not None and draft.burner_pressure_pa > 0.0:
-            burner_part["pressure"] = f"{draft.burner_pressure_pa:.1f} Pa"
+            burner_part["pressure"] = _fmt_pressure(draft.burner_pressure_pa, u)
         parts["burners"] = burner_part
 
     if has_el:
@@ -1037,8 +1242,29 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
         if draft.target_cone:
             tgt["cone"] = str(draft.target_cone)
         if draft.target_temp_c is not None and draft.target_temp_c > 0.0:
-            tgt["temperature"] = f"{draft.target_temp_c:.1f} degC"
+            tgt["temperature"] = _fmt_temp(draft.target_temp_c, u)
         firing["targets"] = {"top": tgt}
+
+    mixes_payload: dict[str, Any] = {mid: _serialize_mix(m, u) for mid, m in draft.mixes.items()}
+    presets = studio_recipes()
+    for la in (*draft.wall_layers, *draft.crown_layers, *draft.floor_layers):
+        if la.mix and la.mix not in mixes_payload and la.mix in presets:
+            recipe = presets[la.mix]
+            bm = BuilderMix(
+                name=recipe.name,
+                ingredients=tuple(
+                    BuilderMixIngredient(
+                        ingredient=p.ingredient,
+                        mass_kg=p.mass_kg,
+                        density_kg_m3=p.density_kg_m3,
+                        price_usd_per_kg=p.price_usd_per_kg,
+                    )
+                    for p in recipe.parts
+                ),
+                water_kg=recipe.water_kg,
+                foam_pct=recipe.foam_pct,
+            )
+            mixes_payload[la.mix] = _serialize_mix(bm, u)
 
     payload: dict[str, Any] = {
         "schema": 2,
@@ -1058,12 +1284,14 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
         "parts": parts,
         "firing": firing,
     }
+    if mixes_payload:
+        payload["mixes"] = mixes_payload
 
     site: dict[str, Any] = {}
     if draft.ambient_temp_c is not None and math.isfinite(draft.ambient_temp_c):
-        site["ambient"] = f"{draft.ambient_temp_c:.1f} degC"
+        site["ambient"] = _fmt_temp(draft.ambient_temp_c, u)
     if draft.elevation_m is not None and math.isfinite(draft.elevation_m):
-        site["elevation"] = f"{draft.elevation_m:.1f} m"
+        site["elevation"] = _fmt_m(draft.elevation_m)
     if site:
         payload["site"] = site
 
@@ -1076,6 +1304,8 @@ def yaml_from_draft(draft: BuilderDraft) -> str:
 __all__ = [
     "PRESET_NAMES",
     "BuilderDraft",
+    "BuilderMix",
+    "BuilderMixIngredient",
     "BuilderWallLayer",
     "draft_from_spec",
     "yaml_from_draft",

@@ -369,7 +369,8 @@ def fire(
         if pending:
             where = [lay.settings[k] for k, _ in pending]
             opts.update(eventsfn=_events(pending, where, stop), num_events=len(pending))
-        span = np.unique(np.concatenate([np.arange(t0, t1, sample), [t1]]))
+        eff_sample = max(float(sample), (t1 - t0) / MAX_SPAN_SAMPLES) if t1 > t0 else float(sample)
+        span = np.unique(np.concatenate([np.arange(t0, t1, eff_sample), [t1]]))
         sol = IDA(resfn, **opts).solve(span, y, np.zeros(lay.size))
         first = 0 if not times else 1  # the break's sample is the last piece's end
         times.append(np.asarray(sol.t, dtype=float)[first:])
@@ -391,6 +392,7 @@ def fire(
     return _record(model, bal, mode, t_all, y_all, events, completed, message)
 
 
+MAX_SPAN_SAMPLES = 10_000
 START_GAS = (900.0, 1500.0, 600.0)  # K: the gas in every zone for a max fire's air, in turn
 
 

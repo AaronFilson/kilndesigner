@@ -16,6 +16,7 @@ from pydantic import ValidationError
 
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2.follows import link, merged
+from kilndesigner.design2.loader import safe_sibling_yaml
 from kilndesigner.resolved.build import build_kiln
 from kilndesigner.resolved.surface import resolved_bom, resolved_dxf, verify_resolved_model
 from kilndesigner.resolved.synthesize import synthesize_resolved
@@ -52,6 +53,7 @@ from kilndesigner.v2 import (
     load_spec,
     preset_schedules,
 )
+from kilndesigner.v2.resolve import resolve_spec
 from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR
 from kilndesigner.v2.synthesize import KilnDesignBrief, synthesize_kiln
 
@@ -367,8 +369,8 @@ def _resolve_raw_follows(
     if found is None:
         return data
     name, drop = found
-    parent = folder / f"{name}.yaml"
-    if name in busy or not parent.is_file():
+    parent = safe_sibling_yaml(folder, name)
+    if name in busy or parent is None:
         return data
     parent_raw = _load_raw_yaml(parent, raw_cache)
     if not isinstance(parent_raw, dict):
@@ -548,13 +550,21 @@ def v2_geometry(
         Literal["metric", "imperial"],
         typer.Option("--units", help="Units for DXF output (metric or imperial)"),
     ] = "metric",
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Extract 2D plan and cross-section geometry preview from an ADR 0018 design."""
-    spec = _load_v2(design)
+    raw_spec = _load_v2(design)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     preview = geometry_preview_from_spec(spec)
     if svg is not None:
         svg.parent.mkdir(parents=True, exist_ok=True)
-        svg.write_text(build_plan_svg(spec, preview=preview), encoding="utf-8")
+        svg.write_text(build_plan_svg(spec, preview=preview, units=units), encoding="utf-8")
     if dxf is not None:
         dxf.parent.mkdir(parents=True, exist_ok=True)
         dxf.write_text(build_plan_dxf(spec, units=units, preview=preview), encoding="utf-8")
@@ -639,9 +649,17 @@ def _format_bom_summary(bom: V2Bom) -> str:
 def v2_bom(
     design: DesignPath,
     as_json: Annotated[bool, typer.Option("--json", help="Print the full V2Bom as JSON")] = False,
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Compute the Bill of Materials and castable batch sheet for an ADR 0018 design."""
-    spec = _load_v2(design)
+    raw_spec = _load_v2(design)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     bom = bom_from_spec(spec)
     if as_json:
         typer.echo(json.dumps(bom.to_dict(), indent=2))
@@ -666,14 +684,24 @@ def v2_plan(
         Literal["metric", "imperial"],
         typer.Option("--units", help="Units for DXF output (metric or imperial)"),
     ] = "metric",
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Generate printable HTML build sheets, SVG blueprints, and/or DXF drawings."""
-    spec = _load_v2(design)
+    raw_spec = _load_v2(design)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     preview = geometry_preview_from_spec(spec)
     bom = bom_from_spec(spec, preview=preview)
     if svg is not None:
         svg.parent.mkdir(parents=True, exist_ok=True)
-        svg.write_text(build_plan_svg(spec, preview=preview, bom=bom), encoding="utf-8")
+        svg.write_text(
+            build_plan_svg(spec, preview=preview, bom=bom, units=units), encoding="utf-8"
+        )
         typer.echo(f"Wrote {svg}")
     if dxf is not None:
         dxf.parent.mkdir(parents=True, exist_ok=True)
@@ -682,9 +710,11 @@ def v2_plan(
     if out is not None:
         out.parent.mkdir(parents=True, exist_ok=True)
         if out.suffix.lower() == ".svg":
-            out.write_text(build_plan_svg(spec, preview=preview, bom=bom), encoding="utf-8")
+            out.write_text(
+                build_plan_svg(spec, preview=preview, bom=bom, units=units), encoding="utf-8"
+            )
         else:
-            report = design_spec(spec)
+            report = design_spec(raw_spec, resolve=True) if resolve else design_spec(raw_spec)
             hardware = hardware_from_spec(spec, report=report, preview=preview)
             bricks = bricks_from_spec(spec, preview=preview, bom=bom)
             foundation = foundation_from_spec(spec, preview=preview, bom=bom, report=report)
@@ -697,12 +727,13 @@ def v2_plan(
                     hardware=hardware,
                     bricks=bricks,
                     foundation=foundation,
+                    units=units,
                 ),
                 encoding="utf-8",
             )
         typer.echo(f"Wrote {out}")
     if out is None and svg is None and dxf is None:
-        report = design_spec(spec)
+        report = design_spec(raw_spec, resolve=True) if resolve else design_spec(raw_spec)
         findings = checks_from_report(spec, report, preview=preview)
         typer.echo(
             f"{spec.name} ({spec.id}) — build plan summary: "
@@ -816,6 +847,13 @@ def v2_hardware(
     as_json: Annotated[
         bool, typer.Option("--json", help="Print the full V2HardwareSizing as JSON")
     ] = False,
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Size structural steel restraints, electric elements/NEC supply, and gas tanks."""
     if not math.isfinite(ambient_temp_f):
@@ -824,7 +862,8 @@ def v2_hardware(
     if not math.isfinite(voltage) or voltage <= 0.0:
         typer.echo(f"{design}: --voltage must be a positive finite number", err=True)
         raise typer.Exit(code=2)
-    spec = _load_v2(design)
+    raw_spec = _load_v2(design)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     hw = hardware_from_spec(
         spec,
         ambient_temp_f=ambient_temp_f,
@@ -1044,9 +1083,17 @@ def v2_bricks(
     as_json: Annotated[
         bool, typer.Option("--json", help="Print the full V2BrickSchedule as JSON")
     ] = False,
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Compute arch/ring brick taper schedules, course layouts, and BNZ mortar estimates."""
-    spec = _load_v2(design)
+    raw_spec = _load_v2(design)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     sched = bricks_from_spec(spec)
     if as_json:
         typer.echo(json.dumps(sched.to_dict(), indent=2))
@@ -1111,6 +1158,13 @@ def v2_schedule(
         bool,
         typer.Option("--json", help="Print the evaluated schedule (and furniture) as JSON"),
     ] = False,
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Evaluate a firing schedule preset and optional kiln furniture layout."""
     if not math.isfinite(ambient_c):
@@ -1130,7 +1184,8 @@ def v2_schedule(
         if not design.is_file():
             typer.echo(f"{design}: design file not found", err=True)
             raise typer.Exit(code=2)
-        spec = _load_v2(design)
+        raw_spec = _load_v2(design)
+        spec = resolve_spec(raw_spec).spec if resolve else raw_spec
         furn = furniture_from_spec(spec)
 
     sched = evaluate_schedule(
@@ -1246,6 +1301,13 @@ def v2_engineering(
     as_json: Annotated[
         bool, typer.Option("--json", help="Print the engineering assessment as JSON")
     ] = False,
+    resolve: Annotated[
+        bool,
+        typer.Option(
+            "--resolve/--strict",
+            help="Fill missing values with labelled explicit engineering choices",
+        ),
+    ] = False,
 ) -> None:
     """Evaluate foundation/slab spalling, door headers, hybrid firing, and ADR 0013 check sheets."""
     if not math.isfinite(moisture_pct) or not (0.0 <= moisture_pct <= 10.0):
@@ -1258,9 +1320,10 @@ def v2_engineering(
         typer.echo(f"{design}: --handover-temp-c must be a finite number", err=True)
         raise typer.Exit(code=2)
 
-    spec = _load_v2(design)
+    raw_spec = _load_v2(design)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     geom = geometry_preview_from_spec(spec)
-    report = design_spec(spec)
+    report = design_spec(raw_spec, resolve=True) if resolve else design_spec(raw_spec)
     found = foundation_from_spec(spec, preview=geom, report=report, moisture_pct=moisture_pct)
     doors = door_headers_from_spec(spec, preview=geom)
     hyb = hybrid_from_spec(spec, handover_temp_c=handover_temp_c, report=report)

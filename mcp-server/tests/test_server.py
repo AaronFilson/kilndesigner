@@ -58,6 +58,7 @@ def test_lists_the_tools_all_read_only() -> None:
         "validate_design2",
         "analyze_design2",
         "list_design2_catalog",
+        "list_castable_library",
         "geometry_design2",
         "bom_design2",
         "bricks_design2",
@@ -86,6 +87,7 @@ def test_lists_the_tools_all_read_only() -> None:
         "validate_design2",
         "analyze_design2",
         "list_design2_catalog",
+        "list_castable_library",
         "geometry_design2",
         "bom_design2",
         "bricks_design2",
@@ -151,6 +153,7 @@ def test_lists_the_resources_and_prompts() -> None:
         "kilndesigner://schema/design",
         "kilndesigner://materials",
         "kilndesigner://alloys",
+        "kilndesigner://castables",
     }
     assert templates == {"kilndesigner://materials/{id}"}
     assert prompts == {"design_from_brief"}
@@ -167,6 +170,12 @@ def test_the_schema_materials_and_alloys() -> None:
     assert one == listed[0]
     assert "the library has" in read_fails("kilndesigner://materials/nope")
     assert all(a["source"] for a in read("kilndesigner://alloys")["alloys"])
+    castables_res = read("kilndesigner://castables")
+    assert castables_res["studio_recipes"]
+    assert castables_res["ingredients"]
+    castables_tool = ok("list_castable_library")
+    assert castables_tool["studio_recipes"]
+    assert castables_tool["ingredients"]
 
 
 def test_the_prompts() -> None:
@@ -942,7 +951,16 @@ firing:
     assert bom_res["totals"]["part_count"] > 50
     assert call("get_resolved_kiln_bom", {"model_id": "missing-model"})[0]
 
+    bom_strict = ok("bom_design2", {"yaml_text": fast, "resolve": False})
+    bom_resolved = ok("bom_design2", {"yaml_text": fast, "resolve": True})
+    assert bom_resolved["total_bricks"] >= bom_strict["total_bricks"]
+    assert bom_resolved["total_mass_kg"] >= bom_strict["total_mass_kg"]
+
     dxf_res = ok("export_resolved_kiln_dxf", {"model_id": "skutt-km-1227-3", "units": "metric"})
     assert "AC1009" in dxf_res["dxf"]
     assert "PLAN CUT (mm)" in dxf_res["dxf"]
     assert call("export_resolved_kiln_dxf", {"model_id": "missing-model"})[0]
+
+    cast_lib = ok("list_castable_library")
+    assert len(cast_lib["ingredients"]) >= 29
+    assert any(r["id"] == "diy-foamed-dextrin-hot-face" for r in cast_lib["studio_recipes"])

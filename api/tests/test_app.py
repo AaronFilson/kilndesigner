@@ -192,6 +192,11 @@ async def test_basic_auth_middleware_protects_routes_except_health() -> None:
 
         health_post = await client.post("/api/health")
         assert health_post.status_code == 401
+        assert health_post.headers["x-frame-options"] == "DENY"
+
+        # /api/ready is exempted from Basic Auth alongside /api/health
+        ready_res = await client.get("/api/ready")
+        assert ready_res.status_code in {200, 503}
 
         assert (await client.get("/api/schema")).status_code == 401
         r_bad_scheme = await client.get("/api/schema", headers={"Authorization": "Bearer tok"})
@@ -214,3 +219,193 @@ async def test_basic_auth_middleware_protects_routes_except_health() -> None:
         good = base64.b64encode(b"kiln:secret").decode("ascii")
         ok_res = await client.get("/api/schema", headers={"Authorization": f"Basic {good}"})
         assert ok_res.status_code == 200
+
+
+@pytest.mark.anyio
+async def test_max_body_size_middleware_rejects_oversized_and_chunked(tmp_path: Path) -> None:
+    app = create_app(Settings(data_dir=tmp_path, max_request_body_bytes=64))
+    async with _client(app) as client:
+        # Declared Content-Length over limit
+        over = await client.post("/api/v2/check", json={"source": "x" * 200})
+        assert over.status_code == 413
+        assert "exceeds 64 bytes" in over.json()["detail"]
+
+        # Negative / malformed Content-Length rejected cleanly with security headers
+        bad_cl = await client.post(
+            "/api/v2/check",
+            content=b"{}",
+            headers={"Content-Length": "abc", "Content-Type": "application/json"},
+        )
+        assert bad_cl.status_code == 413
+        assert bad_cl.headers["x-frame-options"] == "DENY"
+
+        # Conflicting duplicate Content-Length headers rejected cleanly
+        dup_cl = await client.post(
+            "/api/v2/check",
+            content=b"{}",
+            headers=[
+                ("Content-Length", "2"),
+                ("Content-Length", "10"),
+                ("Content-Type", "application/json"),
+            ],
+        )
+        assert dup_cl.status_code == 413
+
+        # Comma-separated conflicting Content-Length rejected cleanly
+        comma_cl = await client.post(
+            "/api/v2/check",
+            content=b"{}",
+            headers={"Content-Length": "2, 5", "Content-Type": "application/json"},
+        )
+        assert comma_cl.status_code == 413
+
+        # Streamed body exceeding limit without Content-Length
+        async def _chunks():
+            yield b"a" * 40
+            yield b"b" * 40
+
+        streamed = await client.post(
+            "/api/v2/check",
+            content=_chunks(),
+            headers={"Content-Type": "application/json"},
+        )
+        assert streamed.status_code == 413
+
+        # Small request still passes through normally
+        small = await client.get("/api/health")
+        assert small.status_code == 200
+
+    # Zero disables the limit
+    unlimited = create_app(Settings(data_dir=tmp_path, max_request_body_bytes=0))
+    async with _client(unlimited) as client:
+        assert (await client.get("/api/health")).status_code == 200
+
+
+@pytest.mark.anyio
+async def test_basic_auth_runs_before_body_buffering_and_analysis_limiter(tmp_path: Path) -> None:
+    app_ba = create_app(
+        Settings(
+            data_dir=tmp_path,
+            basic_auth_user="kiln",
+            basic_auth_password="secret",
+            max_request_body_bytes=64,
+        )
+    )
+    async with _client(app_ba) as client:
+        # Unauthenticated oversized POST gets 401 before body-size buffering (413)
+        res = await client.post("/api/v2/check", json={"source": "x" * 200})
+        assert res.status_code == 401
+        assert res.headers["x-frame-options"] == "DENY"
+
+    # Analysis rate limiter throttles heavy anonymous POST endpoints
+    app_rl = create_app(Settings(data_dir=tmp_path, analysis_rate_limit_max=1))
+    async with _client(app_rl) as client:
+        payload = {"source": "schema: 2\nmode: user\n"}
+        r1 = await client.post("/api/v2/design", json=payload)
+        assert r1.status_code in {200, 422}
+        for path in (
+            "/api/v2/design",
+            "/api/v2/plan/html",
+            "/api/v2/engineering",
+            "/api/v2/checks",
+        ):
+            assert (await client.post(path, json=payload)).status_code == 429
+
+
+@pytest.mark.anyio
+async def test_spa_csp_header_and_ready_endpoint(tmp_path: Path) -> None:
+    from collections.abc import AsyncGenerator
+    from contextlib import asynccontextmanager
+    from typing import Any
+
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<html>SPA</html>", encoding="utf-8")
+
+    # Healthy /api/ready
+    @asynccontextmanager
+    async def _ok_sessions() -> AsyncGenerator[Any]:
+        class _Session:
+            async def execute(self, *_args: Any) -> None:
+                return None
+
+        yield _Session()
+
+    @asynccontextmanager
+    async def _broken_sessions() -> AsyncGenerator[Any]:
+        raise RuntimeError("db down")
+        yield  # pragma: no cover
+
+    data_dir = tmp_path / "data"
+    ping_count = 0
+
+    @asynccontextmanager
+    async def _counting_ok_sessions() -> AsyncGenerator[Any]:
+        nonlocal ping_count
+        ping_count += 1
+
+        class _Session:
+            async def execute(self, *_args: Any) -> None:
+                return None
+
+        yield _Session()
+
+    app = create_app(Settings(static_dir=dist, data_dir=data_dir, ready_cache_seconds=30))
+    app.state.sessions = _counting_ok_sessions
+    async with _client(app) as client:
+        spa = await client.get("/")
+        assert "default-src 'self'" in spa.headers["content-security-policy"]
+        ready = await client.get("/api/ready")
+        assert ready.status_code == 200
+        assert ready.json() == {"status": "ok", "database": "ok", "data_dir": "ok"}
+        assert ping_count == 1
+        # Second poll hits TTL cache without re-running SELECT 1
+        ready_cached = await client.get("/api/ready")
+        assert ready_cached.status_code == 200
+        assert ping_count == 1
+
+    # Unhealthy DB -> 503
+    app.state.sessions = _broken_sessions
+    async with _client(app) as client:
+        bad_db = await client.get("/api/ready")
+        assert bad_db.status_code == 503
+        assert bad_db.json()["database"] == "unavailable"
+        assert bad_db.json()["data_dir"] == "ok"
+
+    # Unwritable data_dir (regular file path) -> 503
+    not_a_dir = tmp_path / "file-not-dir"
+    not_a_dir.write_text("x", encoding="utf-8")
+    app_bad_dir = create_app(Settings(data_dir=not_a_dir))
+    app_bad_dir.state.sessions = _ok_sessions
+    async with _client(app_bad_dir) as client:
+        bad_dir = await client.get("/api/ready")
+        assert bad_dir.status_code == 503
+        assert bad_dir.json()["database"] == "ok"
+        assert bad_dir.json()["data_dir"] == "unwritable"
+
+
+@pytest.mark.anyio
+async def test_inline_runner_enforces_max_concurrency(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import asyncio
+    from typing import Any
+
+    import kilndesigner_api.jobs as jobs_mod
+
+    active = 0
+    peak = 0
+
+    async def _fake_run_build(*_args: Any, **_kwargs: Any) -> None:
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        await asyncio.sleep(0.03)
+        active -= 1
+
+    monkeypatch.setattr(jobs_mod, "run_build", _fake_run_build)
+    runner = InlineRunner(None, tmp_path, max_concurrency=2)  # type: ignore[arg-type]
+    for i in range(5):
+        await runner.submit_build(f"k-{i}")
+    await runner.wait()
+    assert peak == 2

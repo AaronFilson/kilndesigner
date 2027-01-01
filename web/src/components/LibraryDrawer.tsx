@@ -2,11 +2,12 @@
 import { useState } from "react";
 import type { Library } from "@kilndesigner/api-client";
 
-type LibraryTab = "materials" | "ingredients" | "alloys" | "burners" | "cones";
+type LibraryTab = "materials" | "ingredients" | "castables" | "alloys" | "burners" | "cones";
 
 const TABS: [LibraryTab, string][] = [
   ["materials", "Materials"],
   ["ingredients", "Ingredients"],
+  ["castables", "Castable Mixes"],
   ["alloys", "Alloys"],
   ["burners", "Burners"],
   ["cones", "Cones"],
@@ -33,6 +34,9 @@ export function LibraryDrawer({
 
   const materials = library.materials.filter((m) => matches(query, m.id, m.name, m.kind, m.max_service));
   const ingredients = library.ingredients.filter((i) => matches(query, i.id, i.name, i.role));
+  const recipes = (library.studio_recipes ?? []).filter((r) =>
+    matches(query, r.id, r.name, r.source, ...r.parts.map((p) => p.ingredient)),
+  );
   const alloys = library.alloys.filter((a) => matches(query, a.id, a.name));
   const burners = library.burners.filter((b) => matches(query, b.id, b.name));
   const cones = library.cones.filter((c) => matches(query, c));
@@ -140,9 +144,57 @@ export function LibraryDrawer({
                       <button
                         type="button"
                         className="secondary"
-                        onClick={() => onInsert(`- ingredient: ${i.id}\n  parts: 1\n`)}
+                        onClick={() => onInsert(`- ingredient: ${i.id}\n  mass: 10 lb\n`)}
                       >
                         Insert ID
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))}
+
+      {tab === "castables" &&
+        (recipes.length === 0 ? (
+          <p className="muted">No matching castable recipes.</p>
+        ) : (
+          <table className="plain">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Ingredients</th>
+                <th>Foam</th>
+                {onInsert && <th />}
+              </tr>
+            </thead>
+            <tbody>
+              {recipes.map((r) => (
+                <tr key={r.id}>
+                  <td>
+                    <code>{r.id}</code>
+                  </td>
+                  <td>{r.name}</td>
+                  <td>{r.parts.map((p) => p.ingredient).join(", ")}</td>
+                  <td>{r.foam_pct > 0 ? `${r.foam_pct}%` : "—"}</td>
+                  {onInsert && (
+                    <td>
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={() => {
+                          const ingYaml = r.parts
+                            .map((p) => `    - ingredient: ${p.ingredient}\n      mass: ${p.mass_kg.toFixed(3)} kg`)
+                            .join("\n");
+                          const foamLine = r.foam_pct > 0 ? `\n    foam: ${r.foam_pct} percent` : "";
+                          onInsert(
+                            `mixes:\n  ${r.id}:\n    name: "${r.name.replace(/"/g, '\\"')}"\n    ingredients:\n${ingYaml}\n    water: ${r.water_kg.toFixed(3)} kg${foamLine}\n`,
+                          );
+                        }}
+                      >
+                        Insert Mix
                       </button>
                     </td>
                   )}

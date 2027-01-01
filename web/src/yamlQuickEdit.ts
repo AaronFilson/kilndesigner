@@ -252,3 +252,91 @@ export function appendSnippet(source: string, snippet: string): string {
   if (!trimmedEnd) return `${cleanSnippet}${eol}`;
   return `${trimmedEnd}${eol}${cleanSnippet}${eol}`;
 }
+
+const LENGTH_KEYS = new Set([
+  "width",
+  "length",
+  "depth",
+  "height",
+  "diameter",
+  "rise",
+  "span",
+  "sill",
+  "thickness",
+  "cover_thickness",
+  "z_floor",
+  "z_top",
+  "z_crown",
+  "z_from",
+  "z_to",
+]);
+
+const THICKNESS_KEYS = new Set(["thickness", "cover_thickness"]);
+
+const UNIT_TO_METERS: Record<string, number> = {
+  m: 1,
+  cm: 0.01,
+  mm: 0.001,
+  in: 0.0254,
+  inch: 0.0254,
+  inches: 0.0254,
+  ft: 0.3048,
+  foot: 0.3048,
+  feet: 0.3048,
+};
+
+function formatConvertedLength(meters: number, unit: "m" | "in" | "ft"): string {
+  if (unit === "in") {
+    return `${Number((meters / 0.0254).toFixed(2))} in`;
+  }
+  if (unit === "ft") {
+    return `${Number((meters / 0.3048).toFixed(3))} ft`;
+  }
+  return `${Number(meters.toFixed(4))} m`;
+}
+
+function replaceQuantityUnit(raw: string, outUnit: "m" | "in" | "ft"): string {
+  return raw.replace(
+    /\b(-?\d+(?:\.\d+)?)\s*(mm|cm|m|inches|inch|in|feet|foot|ft)\b/gi,
+    (full, numStr: string, unitStr: string) => {
+      const factor = UNIT_TO_METERS[unitStr.toLowerCase()];
+      const val = Number(numStr);
+      if (factor === undefined || !Number.isFinite(val)) return full;
+      return formatConvertedLength(val * factor, outUnit);
+    },
+  );
+}
+
+/**
+ * Convert length quantities on known geometry dimension keys in design2 YAML to `targetUnit`,
+ * preserving comments, indentation, and line endings. Keeps wall/roof thickness keys in inches
+ * when `targetUnit === "ft"`.
+ */
+export function convertYamlLengths(source: string, targetUnit: "m" | "in" | "ft"): string {
+  const { lines, eol, trailingNewline } = splitLines(source);
+  const keyList = [...LENGTH_KEYS].join("|");
+  const entryRe = new RegExp(`\\b(${keyList})(:[ \\t]*)([^#\\n]*)`, "g");
+
+  const next = lines.map((line) => {
+    if (/^\s*#/.test(line)) return line;
+    const commentIdx = line.search(/\s+#/);
+    const code = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
+    const comment = commentIdx >= 0 ? line.slice(commentIdx) : "";
+    const updated = code.replace(entryRe, (full, key: string, sep: string, rest: string) => {
+      const outUnit: "m" | "in" | "ft" =
+        targetUnit === "ft" && THICKNESS_KEYS.has(key) ? "in" : targetUnit;
+      const trimmed = rest.trim();
+      if (!trimmed) return full;
+      if (trimmed.startsWith("{")) {
+        const valUpdated = rest.replace(
+          /(\bvalue:\s*)([^,}\n]+)/,
+          (_m, prefix: string, expr: string) => `${prefix}${replaceQuantityUnit(expr, outUnit)}`,
+        );
+        return `${key}${sep}${valUpdated}`;
+      }
+      return `${key}${sep}${replaceQuantityUnit(rest, outUnit)}`;
+    });
+    return `${updated}${comment}`;
+  });
+  return joinLines(next, eol, trailingNewline);
+}

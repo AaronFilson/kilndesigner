@@ -613,3 +613,101 @@ def test_brief_fallback_cache_eviction_and_overlap_guard(
     assert calls == ["fallback-test-2"]
     assert any(n["parameter"] == "overlap_guard_fallback" for n in r2.snapping_notes)
     assert r2.detail["part_count"] > 0
+
+
+def test_small_120v_test_kiln_and_lossy_snapping_notes() -> None:
+    from dataclasses import replace
+
+    from kilndesigner.v2.spec import MovingSpec
+
+    # Small 120 V / 1800 W box electric test kiln preserves voltage & power floor
+    tiny_spec = draft_to_spec(
+        BuilderDraft(
+            id="tiny-120v-test",
+            name="Tiny 120V Test Kiln",
+            heating_kind="electric",
+            draft_kind="none",
+            shape="rectangle",
+            roof_form="flat",
+            width_m=0.35,
+            length_m=0.35,
+            height_m=0.38,
+            element_voltage_v=120.0,
+            element_power_w=1800.0,
+        )
+    )
+    kind_tiny, doc_tiny, _, _ = spec_to_resolved_doc(tiny_spec)
+    assert kind_tiny == "box-electric"
+    assert doc_tiny["elements"]["voltage"]["value"] == "120 V"
+    assert doc_tiny["elements"]["power"]["value"] == "1800 W"
+    tiny_cad = resolved_cad_from_spec(tiny_spec, tolerance_mm=10.0)
+    assert tiny_cad.detail["part_count"] > 0
+    assert not any(n["parameter"] == "overlap_guard_fallback" for n in tiny_cad.snapping_notes)
+
+    # 208 V round electric kiln preserves 208 V
+    round_208 = draft_to_spec(
+        BuilderDraft(
+            id="round-208v",
+            name="Round 208V Kiln",
+            heating_kind="electric",
+            draft_kind="none",
+            shape="circle",
+            roof_form="flat",
+            diameter_m=0.58,
+            height_m=0.68,
+            element_voltage_v=208.0,
+            element_power_w=9500.0,
+        )
+    )
+    kind_r, doc_r, _, _ = spec_to_resolved_doc(round_208)
+    assert kind_r == "round-electric"
+    assert doc_r["elements"]["voltage"]["value"] == "208 V"
+
+    # Lossy approximations emit explicit snapping_notes
+    base_spec = draft_to_spec(
+        BuilderDraft(
+            id="lossy-notes-test",
+            name="Lossy Notes Kiln",
+            heating_kind="hybrid",
+            fuel_kind="propane",
+            element_power_w=5000.0,
+            burner_count=2,
+            draft_kind="down",
+            shape="circle",
+            roof_form="dome",
+            diameter_m=0.9,
+            height_m=1.0,
+            is_car_kiln=True,
+        )
+    )
+    ch0 = base_spec.chambers[0]
+    lining0 = ch0.walls[0]
+    from kilndesigner.v2.spec import Band, LayerSpec
+
+    cast_layer = LayerSpec(
+        material="castable",
+        library=None,
+        mix="pitelka-perlite-portland-overcoat",
+        thickness=Band(lo=0.114, hi=0.114, nominal=0.114),
+        role="face",
+        bonded=True,
+        construction="cast",
+    )
+    lining_mod = replace(lining0, layers=(cast_layer,))
+    ch_mod = replace(ch0, walls=(lining_mod, *ch0.walls[1:]))
+    ch2 = replace(ch0, name="chamber-2")
+    dome_roof = replace(base_spec.roofs[0], name="dome", form="dome")
+
+    lossy_spec = replace(
+        base_spec,
+        chambers=(ch_mod, ch2),
+        roofs=(dome_roof,),
+        movings=(MovingSpec(name="car-1", form="car", moves=("chamber",)),),
+    )
+    _, _, _, notes = spec_to_resolved_doc(lossy_spec)
+    note_params = {n["parameter"] for n in notes}
+    assert "multi_chamber_approximation" in note_params
+    assert "car_kiln_undercarriage" in note_params
+    assert "monolithic_castable_approximation" in note_params
+    assert "dome_arch_approximation" in note_params
+    assert "hybrid_heating_approximation" in note_params

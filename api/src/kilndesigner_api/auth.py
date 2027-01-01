@@ -7,7 +7,7 @@ import hmac
 import re
 import secrets
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 from datetime import UTC, datetime, timedelta
 
 SESSION_COOKIE = "kilndesigner_session"
@@ -110,10 +110,22 @@ def session_expiry(ttl_days: int, *, now: datetime | None = None) -> datetime:
 class AuthRateLimiter:
     """In-memory per-client sliding-window rate limiter for auth endpoints."""
 
-    def __init__(self, max_requests: int = 30, window_seconds: float = 60.0) -> None:
+    def __init__(
+        self,
+        max_requests: int = 30,
+        window_seconds: float = 60.0,
+        *,
+        max_keys: int = 4096,
+    ) -> None:
         self.max_requests = max_requests
         self.window_seconds = window_seconds
-        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self.max_keys = max(1, max_keys)
+        self._hits: OrderedDict[str, deque[float]] = OrderedDict()
+
+    def _prune_expired(self, cutoff: float) -> None:
+        stale = [k for k, bucket in self._hits.items() if not bucket or bucket[-1] <= cutoff]
+        for k in stale:
+            del self._hits[k]
 
     def allow(self, key: str) -> bool:
         """Record a hit for ``key`` if below ``max_requests`` in the active window."""
@@ -121,7 +133,16 @@ class AuthRateLimiter:
             return True
         now = time.monotonic()
         cutoff = now - self.window_seconds
-        bucket = self._hits[key]
+        if len(self._hits) >= 1024:
+            self._prune_expired(cutoff)
+        bucket = self._hits.get(key)
+        if bucket is None:
+            while len(self._hits) >= self.max_keys:
+                self._hits.popitem(last=False)
+            bucket = deque()
+            self._hits[key] = bucket
+        else:
+            self._hits.move_to_end(key)
         while bucket and bucket[0] <= cutoff:
             bucket.popleft()
         if len(bucket) >= self.max_requests:

@@ -1,6 +1,6 @@
 import type { Design, Simulation } from "@kilndesigner/api-client";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 
 import {
@@ -8,12 +8,14 @@ import {
   ApiError,
   downloadTextFile,
   fetchDesign,
+  fetchV2CatalogItem,
   hasV2Report,
   needsSignIn,
   useBuild,
   useDesigns,
   useSimulation,
   useV2BuildReportByKey,
+  useV2Catalog,
   useV2Firing,
   useV2Geometry,
   type V2Band,
@@ -21,6 +23,7 @@ import {
 } from "../api";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { V2FiringChart } from "../components/V2FiringChart";
+import { encodeShareSnapshot } from "../share";
 import { formatBand, formatNumber, formatValue, tempUnit, type UnitSystem, useUnits } from "../units";
 
 function standingText(value: boolean | null | undefined): string {
@@ -480,11 +483,191 @@ function CompareWorkspace({
   );
 }
 
-/** Side-by-side comparison of two saved designs or two versions of the same design. */
+function useCatalogAnalysis(source: string | undefined) {
+  const trimmed = source?.trim() ?? "";
+  return useQuery({
+    queryKey: ["v2", "compare-catalog-analysis", source],
+    enabled: trimmed.length > 0,
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async ({ signal }): Promise<V2Report> => {
+      const { data, error, response } = await api.POST("/api/v2/design", {
+        body: { source: source ?? "", resolve: true, run_firing: false },
+        signal,
+      });
+      if (!data) {
+        const detail = (error as { detail?: unknown } | undefined)?.detail;
+        throw new ApiError(
+          response.status,
+          typeof detail === "string" ? detail : response.statusText,
+        );
+      }
+      return data as unknown as V2Report;
+    },
+  });
+}
+
+function CatalogCompareWorkspace({
+  leftId,
+  rightId,
+}: {
+  leftId: string;
+  rightId: string;
+}) {
+  const { units } = useUnits();
+
+  const leftItem = useQuery({
+    queryKey: ["v2", "catalog", leftId],
+    enabled: Boolean(leftId),
+    staleTime: Infinity,
+    retry: false,
+    queryFn: () => fetchV2CatalogItem(leftId),
+  });
+  const rightItem = useQuery({
+    queryKey: ["v2", "catalog", rightId],
+    enabled: Boolean(rightId),
+    staleTime: Infinity,
+    retry: false,
+    queryFn: () => fetchV2CatalogItem(rightId),
+  });
+
+  const leftSource = leftItem.data?.source;
+  const rightSource = rightItem.data?.source;
+
+  const leftGeometry = useV2Geometry(leftSource, true, true);
+  const rightGeometry = useV2Geometry(rightSource, true, true);
+  const leftReport = useCatalogAnalysis(leftSource);
+  const rightReport = useCatalogAnalysis(rightSource);
+
+  const leftLabel = leftItem.data?.name ?? leftId;
+  const rightLabel = rightItem.data?.name ?? rightId;
+  const rows = buildComparisonRows(leftReport.data, rightReport.data, units);
+
+  const renderCatalogCard = (
+    sideLabel: string,
+    id: string,
+    name: string,
+    category: string | undefined,
+    source: string | undefined,
+  ) => {
+    let snapshotToken: string | undefined;
+    if (source) {
+      try {
+        snapshotToken = encodeShareSnapshot({ name, source, units });
+      } catch {
+        snapshotToken = undefined;
+      }
+    }
+    return (
+      <section className="compare-card">
+        <div className="compare-card-head">
+          <div>
+            <span className="pill">{sideLabel}</span>
+            <h3>
+              {name} {category ? <span className="muted">({category})</span> : null}
+            </h3>
+          </div>
+          <div className="design-actions">
+            {snapshotToken && (
+              <Link
+                to="/designs/new"
+                search={{ snapshot: snapshotToken }}
+                className="button secondary"
+              >
+                Open in Editor
+              </Link>
+            )}
+            <button
+              type="button"
+              className="secondary"
+              disabled={!source}
+              onClick={() =>
+                source && downloadTextFile(`${id}.yaml`, source, "text/yaml;charset=utf-8")
+              }
+            >
+              Download YAML
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  };
+
+  return (
+    <>
+      {leftItem.isError && <p className="error">Left kiln: {leftItem.error.message}</p>}
+      {rightItem.isError && <p className="error">Right kiln: {rightItem.error.message}</p>}
+
+      <div className="compare-grid">
+        {renderCatalogCard("Left", leftId, leftLabel, leftItem.data?.category, leftSource)}
+        {renderCatalogCard("Right", rightId, rightLabel, rightItem.data?.category, rightSource)}
+      </div>
+
+      <section className="compare-section">
+        <h2>2D Drawings</h2>
+        <div className="compare-grid">
+          <div className="compare-pane">
+            <h3>{leftLabel}</h3>
+            {leftGeometry.isPending && <p className="muted">Loading 2D drawing…</p>}
+            {leftGeometry.isError && <p className="muted">2D drawing unavailable.</p>}
+            {leftGeometry.data && <KilnDrawing2D preview={leftGeometry.data} compact />}
+          </div>
+          <div className="compare-pane">
+            <h3>{rightLabel}</h3>
+            {rightGeometry.isPending && <p className="muted">Loading 2D drawing…</p>}
+            {rightGeometry.isError && <p className="muted">2D drawing unavailable.</p>}
+            {rightGeometry.data && <KilnDrawing2D preview={rightGeometry.data} compact />}
+          </div>
+        </div>
+      </section>
+
+      <section className="compare-section">
+        <h2>Metrics &amp; Statics (resolved defaults)</h2>
+        {(leftReport.isLoading || rightReport.isLoading) && (
+          <p className="muted">Running analysis…</p>
+        )}
+        {leftReport.isError && <p className="error">Left analysis: {leftReport.error.message}</p>}
+        {rightReport.isError && <p className="error">Right analysis: {rightReport.error.message}</p>}
+        {rows.length > 0 ? (
+          <div className="sheet-scroll">
+            <table className="compare-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>{leftLabel}</th>
+                  <th>{rightLabel}</th>
+                  <th>Delta (Right − Left)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={`${row.section}-${row.label}`}>
+                    <th>{row.label}</th>
+                    <td>{row.left}</td>
+                    <td>{row.right}</td>
+                    <td className="number">{row.delta}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          !leftReport.isLoading &&
+          !rightReport.isLoading && <p className="muted">No metrics to compare yet.</p>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** Side-by-side comparison of saved designs or public catalog & reference kilns. */
 export function ComparePage() {
-  const designs = useDesigns();
+  const navigate = useNavigate();
   const search = useSearch({ from: "/compare" });
-  const searchKey = `${search.left ?? ""}|${search.right ?? ""}`;
+  const mode: "saved" | "catalog" = search.mode === "catalog" ? "catalog" : "saved";
+  const designs = useDesigns();
+  const catalog = useV2Catalog(mode === "catalog");
+  const searchKey = `${mode}|${search.left ?? ""}|${search.right ?? ""}`;
 
   const [selection, setSelection] = useState<{
     searchKey: string;
@@ -499,14 +682,63 @@ export function ComparePage() {
   const leftId = active.left ?? search.left ?? list[0]?.id ?? "";
   const rightId = active.right ?? search.right ?? list[1]?.id ?? list[0]?.id ?? "";
 
+  const catalogList = catalog.data ?? [];
+  const urlCatLeft =
+    mode === "catalog" && search.left && catalogList.some((c) => c.id === search.left)
+      ? search.left
+      : undefined;
+  const urlCatRight =
+    mode === "catalog" && search.right && catalogList.some((c) => c.id === search.right)
+      ? search.right
+      : undefined;
+  const catLeftId =
+    (mode === "catalog" ? (urlCatLeft ?? search.left) : undefined) ?? catalogList[0]?.id ?? "";
+  const catRightId =
+    (mode === "catalog" ? (urlCatRight ?? search.right) : undefined) ??
+    catalogList[1]?.id ??
+    catalogList[0]?.id ??
+    "";
+
+  const switchMode = (nextMode: "saved" | "catalog") => {
+    void navigate({
+      to: "/compare",
+      search: nextMode === "catalog" ? { mode: "catalog" } : {},
+      replace: true,
+    });
+  };
+
+  const setCatalogLeft = (nextLeft: string) => {
+    void navigate({
+      to: "/compare",
+      search: {
+        mode: "catalog",
+        ...(nextLeft ? { left: nextLeft } : {}),
+        ...(catRightId ? { right: catRightId } : {}),
+      },
+      replace: true,
+    });
+  };
+
+  const setCatalogRight = (nextRight: string) => {
+    void navigate({
+      to: "/compare",
+      search: {
+        mode: "catalog",
+        ...(catLeftId ? { left: catLeftId } : {}),
+        ...(nextRight ? { right: nextRight } : {}),
+      },
+      replace: true,
+    });
+  };
+
   const leftDesignQuery = useQuery({
     queryKey: ["designs", leftId],
-    enabled: Boolean(leftId),
+    enabled: mode === "saved" && Boolean(leftId),
     queryFn: () => fetchDesign(leftId),
   });
   const rightDesignQuery = useQuery({
     queryKey: ["designs", rightId],
-    enabled: Boolean(rightId),
+    enabled: mode === "saved" && Boolean(rightId),
     queryFn: () => fetchDesign(rightId),
   });
 
@@ -522,141 +754,222 @@ export function ComparePage() {
         <span className="muted">Side-by-side geometry, statics, heat, and firing curves</span>
       </header>
 
-      {designs.isPending && <p className="muted">Loading…</p>}
-      {designs.isError &&
-        (needsSignIn(designs.error) ? (
-          <div className="auth-callout">
-            <p>
-              Compare sets two of your saved designs side by side, so it needs an account. Without
-              one you can still try the builder in <Link to="/designs/new">New design</Link> and
-              browse the <Link to="/reference">reference kilns</Link>.
+      <div className="tabs" role="tablist" aria-label="Comparison source">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "saved"}
+          className={`tab${mode === "saved" ? " active" : ""}`}
+          onClick={() => switchMode("saved")}
+        >
+          Saved designs
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "catalog"}
+          className={`tab${mode === "catalog" ? " active" : ""}`}
+          onClick={() => switchMode("catalog")}
+        >
+          Catalog &amp; reference kilns
+        </button>
+      </div>
+
+      {mode === "catalog" ? (
+        <>
+          {catalog.isPending && <p className="muted">Loading catalog…</p>}
+          {catalog.isError && <p className="error">{catalog.error.message}</p>}
+          {catalogList.length > 0 && (
+            <section className="compare-controls">
+              <div className="compare-picker">
+                <label className="field">
+                  <span>Left catalog kiln</span>
+                  <select
+                    aria-label="Left catalog kiln"
+                    value={catLeftId}
+                    onChange={(e) => setCatalogLeft(e.target.value)}
+                  >
+                    {catalogList.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.name} ({entry.category})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="compare-picker">
+                <label className="field">
+                  <span>Right catalog kiln</span>
+                  <select
+                    aria-label="Right catalog kiln"
+                    value={catRightId}
+                    onChange={(e) => setCatalogRight(e.target.value)}
+                  >
+                    {catalogList.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.name} ({entry.category})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </section>
+          )}
+          {catLeftId && catRightId && (
+            <CatalogCompareWorkspace leftId={catLeftId} rightId={catRightId} />
+          )}
+        </>
+      ) : (
+        <>
+          {designs.isPending && <p className="muted">Loading…</p>}
+          {designs.isError &&
+            (needsSignIn(designs.error) ? (
+              <div className="auth-callout">
+                <p>
+                  Compare sets two of your saved designs side by side, so it needs an account.
+                  Without one you can still try the builder in{" "}
+                  <Link to="/designs/new">New design</Link>, browse the{" "}
+                  <Link to="/reference">reference kilns</Link>, or compare published kilns below.
+                </p>
+                <div className="auth-callout-actions">
+                  <Link to="/signin" search={{ redirect: "/compare" }} className="button">
+                    Sign in
+                  </Link>
+                  <Link
+                    to="/signup"
+                    search={{ redirect: "/compare" }}
+                    className="button secondary"
+                  >
+                    Create account
+                  </Link>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => switchMode("catalog")}
+                  >
+                    Compare catalog &amp; reference kilns
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="error">{designs.error.message}</p>
+            ))}
+
+          {designs.data && designs.data.length === 0 && !search.left && !search.right && (
+            <p className="muted">
+              No saved designs yet. Create one in <Link to="/designs/new">New design</Link> or fork
+              a reference kiln from <Link to="/reference">Reference &amp; Library</Link>.
             </p>
-            <div className="auth-callout-actions">
-              <Link to="/signin" search={{ redirect: "/compare" }} className="button">
-                Sign in
-              </Link>
-              <Link to="/signup" search={{ redirect: "/compare" }} className="button secondary">
-                Create account
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <p className="error">{designs.error.message}</p>
-        ))}
+          )}
 
-      {designs.data && designs.data.length === 0 && !search.left && !search.right && (
-        <p className="muted">
-          No saved designs yet. Create one in <Link to="/designs/new">New design</Link> or fork a
-          reference kiln from <Link to="/reference">Reference &amp; Library</Link>.
-        </p>
-      )}
+          {(list.length > 0 || leftId || rightId) && (
+            <section className="compare-controls">
+              <div className="compare-picker">
+                <label className="field">
+                  <span>Left design</span>
+                  <select
+                    aria-label="Left design"
+                    value={leftId}
+                    onChange={(e) =>
+                      setSelection({
+                        ...active,
+                        searchKey,
+                        left: e.target.value,
+                        leftVer: undefined,
+                      })
+                    }
+                  >
+                    {list.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Left version</span>
+                  <select
+                    aria-label="Left version"
+                    disabled={!leftDesign}
+                    value={leftVersion ?? ""}
+                    onChange={(e) =>
+                      setSelection({
+                        ...active,
+                        searchKey,
+                        leftVer: Number(e.target.value),
+                      })
+                    }
+                  >
+                    {leftDesign &&
+                      [...leftDesign.versions].reverse().map((v) => (
+                        <option key={v.number} value={v.number}>
+                          v{v.number} ({new Date(v.created_at).toLocaleString()})
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              </div>
 
-      {(list.length > 0 || leftId || rightId) && (
-        <section className="compare-controls">
-          <div className="compare-picker">
-            <label className="field">
-              <span>Left design</span>
-              <select
-                aria-label="Left design"
-                value={leftId}
-                onChange={(e) =>
-                  setSelection({
-                    ...active,
-                    searchKey,
-                    left: e.target.value,
-                    leftVer: undefined,
-                  })
-                }
-              >
-                {list.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span>Left version</span>
-              <select
-                aria-label="Left version"
-                disabled={!leftDesign}
-                value={leftVersion ?? ""}
-                onChange={(e) =>
-                  setSelection({
-                    ...active,
-                    searchKey,
-                    leftVer: Number(e.target.value),
-                  })
-                }
-              >
-                {leftDesign &&
-                  [...leftDesign.versions].reverse().map((v) => (
-                    <option key={v.number} value={v.number}>
-                      v{v.number} ({new Date(v.created_at).toLocaleString()})
-                    </option>
-                  ))}
-              </select>
-            </label>
-          </div>
+              <div className="compare-picker">
+                <label className="field">
+                  <span>Right design</span>
+                  <select
+                    aria-label="Right design"
+                    value={rightId}
+                    onChange={(e) =>
+                      setSelection({
+                        ...active,
+                        searchKey,
+                        right: e.target.value,
+                        rightVer: undefined,
+                      })
+                    }
+                  >
+                    {list.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Right version</span>
+                  <select
+                    aria-label="Right version"
+                    disabled={!rightDesign}
+                    value={rightVersion ?? ""}
+                    onChange={(e) =>
+                      setSelection({
+                        ...active,
+                        searchKey,
+                        rightVer: Number(e.target.value),
+                      })
+                    }
+                  >
+                    {rightDesign &&
+                      [...rightDesign.versions].reverse().map((v) => (
+                        <option key={v.number} value={v.number}>
+                          v{v.number} ({new Date(v.created_at).toLocaleString()})
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              </div>
+            </section>
+          )}
 
-          <div className="compare-picker">
-            <label className="field">
-              <span>Right design</span>
-              <select
-                aria-label="Right design"
-                value={rightId}
-                onChange={(e) =>
-                  setSelection({
-                    ...active,
-                    searchKey,
-                    right: e.target.value,
-                    rightVer: undefined,
-                  })
-                }
-              >
-                {list.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              <span>Right version</span>
-              <select
-                aria-label="Right version"
-                disabled={!rightDesign}
-                value={rightVersion ?? ""}
-                onChange={(e) =>
-                  setSelection({
-                    ...active,
-                    searchKey,
-                    rightVer: Number(e.target.value),
-                  })
-                }
-              >
-                {rightDesign &&
-                  [...rightDesign.versions].reverse().map((v) => (
-                    <option key={v.number} value={v.number}>
-                      v{v.number} ({new Date(v.created_at).toLocaleString()})
-                    </option>
-                  ))}
-              </select>
-            </label>
-          </div>
-        </section>
-      )}
+          {leftDesignQuery.isError && <p className="error">{leftDesignQuery.error.message}</p>}
+          {rightDesignQuery.isError && <p className="error">{rightDesignQuery.error.message}</p>}
 
-      {leftDesignQuery.isError && <p className="error">{leftDesignQuery.error.message}</p>}
-      {rightDesignQuery.isError && <p className="error">{rightDesignQuery.error.message}</p>}
-
-      {leftDesign && rightDesign && (
-        <CompareWorkspace
-          leftDesign={leftDesign}
-          leftSelectedVersion={leftVersion}
-          rightDesign={rightDesign}
-          rightSelectedVersion={rightVersion}
-        />
+          {leftDesign && rightDesign && (
+            <CompareWorkspace
+              leftDesign={leftDesign}
+              leftSelectedVersion={leftVersion}
+              rightDesign={rightDesign}
+              rightSelectedVersion={rightVersion}
+            />
+          )}
+        </>
       )}
     </main>
   );

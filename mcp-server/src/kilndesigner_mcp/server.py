@@ -24,6 +24,8 @@ from pydantic import ValidationError
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.design2.follows import link, merged
+from kilndesigner.design2.loader import safe_sibling_yaml
+from kilndesigner.ingredients import ingredients
 from kilndesigner.library import UnknownEntryError, alloys, material, materials
 from kilndesigner.resolved.surface import (
     list_resolved_models,
@@ -52,8 +54,11 @@ from kilndesigner.v2 import (
     geometry_preview_from_spec,
     hardware_from_spec,
     hybrid_from_spec,
+    model_castable_mix,
     preset_schedules,
+    studio_recipes,
 )
+from kilndesigner.v2.resolve import resolve_spec
 from kilndesigner.v2.synthesize import KilnDesignBrief, synthesize_kiln
 
 INSTRUCTIONS = """\
@@ -65,7 +70,8 @@ sources, and anything absent or unmodelled is reported explicitly in missing.
 
 For schema: 2 (ADR 0018) designs, use list_design2_catalog (or list_design2_templates /
 get_design2_template for starter user templates, and list_design2_examples / get_design2_example
-for reference examples), validate_design2 to check a design (resolving follows: inheritance),
+for reference examples), list_castable_library for raw castable ingredients and studio recipes,
+validate_design2 to check a design (resolving follows: inheritance),
 analyze_design2 (with optional run_firing=True and firing_limit_s) for SI statics, heat, and
 transient firing, geometry_design2 for 2D plan/section geometry (and optional SVG), dxf_design2 for
 AutoCAD R12 DXF blueprints, bom_design2 for brick/fibre/castable Bills of Materials,
@@ -128,9 +134,8 @@ def _design2_source(name: str) -> str | None:
     d2 = _design2_folder()
     if d2 is None:
         return None
-    root = d2.resolve()
-    path = (root / f"{name}.yaml").resolve()
-    if path.is_relative_to(root) and path.is_file():
+    path = safe_sibling_yaml(d2, name)
+    if path is not None:
         return path.read_text(encoding="utf-8")
     return None
 
@@ -283,8 +288,8 @@ def _resolve_raw_follows(
     if found is None:
         return data
     name, drop = found
-    parent = folder / f"{name}.yaml"
-    if name in busy or not parent.is_file():
+    parent = safe_sibling_yaml(folder, name)
+    if name in busy or parent is None:
         return data
     parent_raw = _load_raw_yaml(parent, raw_cache)
     if not isinstance(parent_raw, dict):
@@ -408,10 +413,13 @@ def list_design2_catalog(
 
 
 @mcp.tool(annotations=READ_ONLY)
-def geometry_design2(yaml_text: str, include_svg: bool = False) -> dict[str, Any]:
+def geometry_design2(
+    yaml_text: str, include_svg: bool = False, resolve: bool = False
+) -> dict[str, Any]:
     """Extract 2D plan (x-y) and cross-section (x-z) geometry preview from a valid ADR 0018
     (design2) YAML design, optionally embedding the dimensioned SVG blueprint."""
-    spec = _parse_v2(yaml_text)
+    raw_spec = _parse_v2(yaml_text)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     preview = geometry_preview_from_spec(spec)
     result = preview.to_dict()
     if include_svg:
@@ -420,10 +428,11 @@ def geometry_design2(yaml_text: str, include_svg: bool = False) -> dict[str, Any
 
 
 @mcp.tool(annotations=READ_ONLY)
-def bom_design2(yaml_text: str) -> dict[str, Any]:
+def bom_design2(yaml_text: str, resolve: bool = False) -> dict[str, Any]:
     """Compute a pure-KilnSpec Bill of Materials (bricks net and +10% waste, fibre rolls,
     castable batch sheets, totals, and provenance) from a valid ADR 0018 YAML design."""
-    spec = _parse_v2(yaml_text)
+    raw_spec = _parse_v2(yaml_text)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     return bom_from_spec(spec).to_dict()
 
 
@@ -433,6 +442,7 @@ def hardware_design2(
     ambient_temp_f: float = 40.0,
     voltage_v: float = 240.0,
     phases: int = 1,
+    resolve: bool = False,
 ) -> dict[str, Any]:
     """Size structural steel restraints, electric elements and NEC 125% supply circuits, and gas
     burner / propane tank supply from a valid ADR 0018 (design2) YAML design."""
@@ -442,7 +452,8 @@ def hardware_design2(
         raise ToolError("voltage_v must be a positive finite number.")
     if phases not in (1, 3):
         raise ToolError("phases must be 1 or 3.")
-    spec = _parse_v2(source)
+    raw_spec = _parse_v2(source)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     return hardware_from_spec(
         spec,
         ambient_temp_f=ambient_temp_f,
@@ -455,12 +466,14 @@ def hardware_design2(
 def dxf_design2(
     source: str,
     units: Literal["metric", "imperial"] = "metric",
+    resolve: bool = False,
 ) -> dict[str, Any]:
     """Generate a pure-Python AutoCAD R12 (AC1009) ASCII DXF blueprint (plan and cross-section)
     from a valid ADR 0018 (design2) YAML design in metric or imperial units."""
     if units not in ("metric", "imperial"):
         raise ToolError("units must be 'metric' or 'imperial'.")
-    spec = _parse_v2(source)
+    raw_spec = _parse_v2(source)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     return {
         "id": spec.id,
         "name": spec.name,
@@ -470,11 +483,12 @@ def dxf_design2(
 
 
 @mcp.tool(annotations=READ_ONLY)
-def checks_design2(yaml_text: str) -> dict[str, Any]:
+def checks_design2(yaml_text: str, resolve: bool = False) -> dict[str, Any]:
     """Run grounded engineering checks (statics, material service temperature, arch proportions,
     thermal completion, and missing inputs) on a valid ADR 0018 YAML design."""
-    spec = _parse_v2(yaml_text)
-    report = design_spec(spec)
+    raw_spec = _parse_v2(yaml_text)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
+    report = design_spec(raw_spec, resolve=True) if resolve else design_spec(raw_spec)
     findings = checks_from_report(spec, report)
     return {
         "id": spec.id,
@@ -578,10 +592,11 @@ def compare_design2(left_yaml: str, right_yaml: str) -> dict[str, Any]:
 
 
 @mcp.tool(annotations=READ_ONLY)
-def bricks_design2(source: str) -> dict[str, Any]:
+def bricks_design2(source: str, resolve: bool = False) -> dict[str, Any]:
     """Compute HWI arch/ring brick taper schedules, wall course layouts, and BNZ refractory mortar
     estimates from a valid ADR 0018 (design2) YAML design."""
-    spec = _parse_v2(source)
+    raw_spec = _parse_v2(source)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     return bricks_from_spec(spec).to_dict()
 
 
@@ -619,6 +634,7 @@ def schedule_design2(
     source: str | None = None,
     name: str | None = None,
     ambient_c: float = 20.0,
+    resolve: bool = False,
 ) -> dict[str, Any]:
     """Evaluate a preset or custom firing schedule (Orton cone equivalence and Bartlett/Skutt
     controller program), optionally adding shelf/post furniture and thermal load sizing from an
@@ -642,7 +658,11 @@ def schedule_design2(
     except ValueError as e:
         raise ToolError(str(e)) from e
 
-    furn = furniture_from_spec(_parse_v2(source)).to_dict() if source is not None else None
+    furn = None
+    if source is not None:
+        raw_spec = _parse_v2(source)
+        spec = resolve_spec(raw_spec).spec if resolve else raw_spec
+        furn = furniture_from_spec(spec).to_dict()
     return {
         "schedule": sched.to_dict(),
         "furniture": furn,
@@ -654,6 +674,7 @@ def engineering_design2(
     source: str,
     moisture_pct: float = 3.0,
     handover_temp_c: float = 900.0,
+    resolve: bool = False,
 ) -> dict[str, Any]:
     """Compute concrete foundation bearing/spalling analysis, BIA TN 31B door header lintel sizing,
     hybrid electric+combustion handover shares, and ADR 0013 evaluable check sheets for an
@@ -663,9 +684,10 @@ def engineering_design2(
     if not math.isfinite(handover_temp_c):
         raise ToolError("handover_temp_c must be a finite number.")
 
-    spec = _parse_v2(source)
+    raw_spec = _parse_v2(source)
+    spec = resolve_spec(raw_spec).spec if resolve else raw_spec
     geom = geometry_preview_from_spec(spec)
-    rep = design_spec(spec)
+    rep = design_spec(raw_spec, resolve=True) if resolve else design_spec(raw_spec)
     found = foundation_from_spec(spec, preview=geom, report=rep, moisture_pct=moisture_pct)
     doors = door_headers_from_spec(spec, preview=geom)
     hyb = hybrid_from_spec(spec, handover_temp_c=handover_temp_c, report=rep)
@@ -852,6 +874,68 @@ def material_resource(id: str) -> str:
         return json.dumps(material(id).model_dump(mode="json"), indent=2)
     except UnknownEntryError as e:
         raise ResourceError(str(e)) from e
+
+
+@mcp.tool(annotations=READ_ONLY)
+def list_castable_library() -> dict[str, Any]:
+    """List raw castable ingredients and cited studio/vernacular castable recipes with modeled
+    density, porosity, max service temperature, and role mass shares."""
+    ing_rows = [
+        {
+            "id": ing.id,
+            "name": ing.name,
+            "role": ing.role,
+            "density": ing.density,
+            "needs_density": ing.density is None,
+            "max_service": ing.limit,
+            "loi": ing.loi,
+            "source": ing.source,
+        }
+        for ing in ingredients().values()
+    ]
+    recipe_rows: list[dict[str, Any]] = []
+    for recipe in studio_recipes().values():
+        modeled = model_castable_mix(recipe)
+        recipe_rows.append(
+            {
+                "id": recipe.id,
+                "name": recipe.name,
+                "parts": [
+                    {
+                        "ingredient": p.ingredient,
+                        "mass_kg": p.mass_kg,
+                        "density_kg_m3": p.density_kg_m3,
+                    }
+                    for p in recipe.parts
+                ],
+                "water_kg": recipe.water_kg,
+                "foam_pct": recipe.foam_pct,
+                "source": recipe.source,
+                "fired_density_kg_m3": round(modeled.fired_density_kg_m3, 1),
+                "total_skeletal_porosity": round(modeled.total_skeletal_porosity, 3),
+                "max_service_temperature_c": (
+                    None
+                    if modeled.max_service_temperature_k is None
+                    else round(modeled.max_service_temperature_k - 273.15, 1)
+                ),
+                "material_kind": modeled.material_kind,
+                "role_mass_shares": {k: round(v, 3) for k, v in modeled.role_mass_shares.items()},
+            }
+        )
+    return {"ingredients": ing_rows, "studio_recipes": recipe_rows}
+
+
+@mcp.resource(
+    "kilndesigner://castables",
+    title="Castable ingredients and studio recipes",
+    description=(
+        "Raw castable ingredients and cited studio/vernacular castable recipes with modeled "
+        "properties and sources."
+    ),
+    mime_type="application/json",
+)
+def castables_resource() -> str:
+    return json.dumps(list_castable_library(), indent=2)
 
 
 @mcp.resource(

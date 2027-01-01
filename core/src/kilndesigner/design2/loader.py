@@ -43,10 +43,31 @@ _FLOAT = "tag:yaml.org,2002:float"
 _NULL = "tag:yaml.org,2002:null"
 _STR = "tag:yaml.org,2002:str"
 _RATIO = re.compile(r"^[-+]?[0-9]+(?:\.[0-9]*)?:[0-9]+(?:\.[0-9]*)?$")
+_SAFE_SIBLING_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
 class DesignFileError(ValueError):
     """A design file YAML reads differently from the way it is written."""
+
+
+def resolve_sibling_yaml(folder: Path, name: str, *, relation: str = "follows") -> Path:
+    """Resolve a sibling ``<name>.yaml`` strictly inside ``folder``, blocking traversal."""
+    if not _SAFE_SIBLING_NAME.match(name) or ".." in name:
+        raise DesignFileError(f"invalid {relation} design name {name!r}")
+    base = folder.resolve()
+    candidate = (folder / f"{name}.yaml").resolve()
+    if not candidate.is_relative_to(base) or candidate.parent != base:
+        raise DesignFileError(f"invalid {relation} design name {name!r}")
+    return candidate
+
+
+def safe_sibling_yaml(folder: Path, name: str) -> Path | None:
+    """Return a sibling ``<name>.yaml`` strictly inside ``folder`` if valid and existing."""
+    try:
+        candidate = resolve_sibling_yaml(folder, name)
+    except DesignFileError, OSError:
+        return None
+    return candidate if candidate.is_file() else None
 
 
 class _Loader(yaml.SafeLoader):
@@ -142,9 +163,9 @@ def worked_in(data: Any, folder: Path | None, busy: tuple[str, ...] = ()) -> Any
     name, drop = found
     if name in busy:
         raise ValueError(f"it follows {name}, which follows it round: {' → '.join([*busy, name])}")
-    file = folder / f"{name}.yaml"
+    file = resolve_sibling_yaml(folder, name, relation="follows")
     if not file.is_file():
-        raise ValueError(f"it follows {name}, which isn't a design beside it ({file.name})")
+        raise ValueError(f"it follows {name}, which isn't a design beside it ({name}.yaml)")
     base = worked_in(read_yaml(file.read_text(encoding="utf-8")), folder, (*busy, name))
     return merged(base, data, name, drop)  # pyright: ignore[reportUnknownArgumentType]
 
@@ -169,7 +190,7 @@ def _beside(folder: Path) -> Callable[[str], Design | None]:
 
     def other(name: str) -> Design | None:
         if name not in cache:
-            file = folder / f"{name}.yaml"
+            file = resolve_sibling_yaml(folder, name, relation="borrowed")
             cache[name] = (
                 _read(file.read_text(encoding="utf-8"), folder, lent=False)
                 if file.is_file()

@@ -1,10 +1,11 @@
 import type { V2CatalogEntry, V2CheckResponse } from "@kilndesigner/api-client";
-import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ApiError,
   checkV2Design,
+  downloadTextFile,
   fetchV2CatalogItem,
   useAuthSession,
   useCreateDesign,
@@ -14,6 +15,7 @@ import {
   useV2Geometry,
   useV2ResolvedCad,
 } from "../api";
+import { CadApproximationBanner } from "../components/CadApproximationBanner";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { KilnFormEditor } from "../components/KilnFormEditor";
 import { KilnSynthesizer, type SynthesizerSeed } from "../components/KilnSynthesizer";
@@ -23,7 +25,8 @@ import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert, where } from "../components/Problems";
 import { QuickEditBar } from "../components/QuickEditBar";
 import { YamlEditor } from "../components/YamlEditor";
-import { coneLabel, leftOpenText } from "../units";
+import { buildSharePath, parseShareFromSearch } from "../share";
+import { coneLabel, leftOpenText, useUnits } from "../units";
 import { appendSnippet } from "../yamlQuickEdit";
 
 type CategoryTab = "template" | "reference" | "user" | "all" | "scratch" | "spec";
@@ -31,6 +34,69 @@ type EditorMode = "yaml" | "form";
 type PreviewMode = "2d" | "cad-3d" | "cad-sheet";
 
 const SYNTH_SEED_STORAGE_KEY = "kilndesigner.synthSeed";
+export const NEW_DESIGN_DRAFT_KEY = "kilndesigner.newDesignDraft.v1";
+export const PENDING_FORK_KEY = "kilndesigner.pendingFork.v1";
+const PENDING_FORK_TTL_MS = 30 * 60 * 1000;
+
+function readStoredDraft(): string | null {
+  try {
+    const raw = sessionStorage.getItem(NEW_DESIGN_DRAFT_KEY);
+    return raw && raw.trim().length > 0 ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredDraft(value: string | null): void {
+  try {
+    if (value && value.trim().length > 0) {
+      sessionStorage.setItem(NEW_DESIGN_DRAFT_KEY, value);
+    } else {
+      sessionStorage.removeItem(NEW_DESIGN_DRAFT_KEY);
+    }
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+export function savePendingFork(source: string): void {
+  try {
+    if (source.trim().length > 0) {
+      localStorage.setItem(PENDING_FORK_KEY, JSON.stringify({ source, savedAt: Date.now() }));
+    }
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+export function clearPendingFork(): void {
+  try {
+    localStorage.removeItem(PENDING_FORK_KEY);
+  } catch {
+    // Ignore storage failures
+  }
+}
+
+export function consumePendingFork(now: number = Date.now()): string | null {
+  try {
+    const raw = localStorage.getItem(PENDING_FORK_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(PENDING_FORK_KEY);
+    const parsed = JSON.parse(raw) as { source?: unknown; savedAt?: unknown };
+    if (
+      typeof parsed.source === "string" &&
+      parsed.source.trim().length > 0 &&
+      typeof parsed.savedAt === "number" &&
+      now - parsed.savedAt >= 0 &&
+      now - parsed.savedAt <= PENDING_FORK_TTL_MS
+    ) {
+      return parsed.source;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 function readInitialSynthSeed(): SynthesizerSeed | null {
   try {
@@ -148,28 +214,77 @@ export function NewDesign() {
   const create = useCreateDesign();
   const build = useStartBuild();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const session = useAuthSession();
   const savingNeedsAccount = (session.data?.auth_required ?? false) && !session.data?.user;
+  const { units, setUnits } = useUnits();
 
+  const [initialShare] = useState(() =>
+    parseShareFromSearch(location.searchStr || window.location.search),
+  );
   const [synthSeed] = useState<SynthesizerSeed | null>(() => readInitialSynthSeed());
   const [category, setCategory] = useState<CategoryTab>(() => (synthSeed ? "spec" : "scratch"));
   const [editorMode, setEditorMode] = useState<EditorMode>("yaml");
   const [query, setQuery] = useState("");
   const [fuelFilter, setFuelFilter] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const [source, setSource] = useState<string | null>(null);
+  const [source, setSource] = useState<string | null>(() => {
+    if (initialShare?.source) return initialShare.source;
+    if (synthSeed) return null;
+    const stored = readStoredDraft();
+    if (stored) return stored;
+    const forked = consumePendingFork();
+    if (forked) {
+      saveStoredDraft(forked);
+      return forked;
+    }
+    return null;
+  });
+  const skipEmptySynthMountRef = useRef(Boolean(synthSeed));
+  const [cadSource, setCadSource] = useState<string | null>(() => source);
   const [loadingItem, setLoadingItem] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [shareNotice, setShareNotice] = useState<{ status: string; url?: string } | null>(null);
 
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
   const [checkError, setCheckError] = useState<unknown>(null);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("2d");
 
+  const updateSource = (next: string | null | ((prev: string | null) => string | null)) => {
+    setCheckResult(null);
+    setCheckError(null);
+    setSource(next);
+  };
+
+  useEffect(() => {
+    if (initialShare?.units) {
+      setUnits(initialShare.units);
+    }
+  }, [initialShare, setUnits]);
+
+  useEffect(() => {
+    if (skipEmptySynthMountRef.current && source === null) {
+      return;
+    }
+    skipEmptySynthMountRef.current = false;
+    saveStoredDraft(source);
+  }, [source]);
+
+  useEffect(() => {
+    if (source === cadSource) return;
+    if (source === null || cadSource === null) {
+      setCadSource(source);
+      return;
+    }
+    const timer = window.setTimeout(() => setCadSource(source), 500);
+    return () => window.clearTimeout(timer);
+  }, [source, cadSource]);
+
   const geom = useV2Geometry(source, previewMode === "2d", true);
-  const resolvedCad = useV2ResolvedCad(source, previewMode !== "2d", 4.0);
+  const resolvedCad = useV2ResolvedCad(cadSource, previewMode !== "2d", 4.0);
 
   const fuels = useMemo(() => {
     const set = new Set<string>();
@@ -236,7 +351,18 @@ export function NewDesign() {
     setLoadError(null);
     create.reset();
     setSelectedKey(null);
-    setSource(text);
+    updateSource(text);
+  };
+
+  const clearDraft = () => {
+    setLoadError(null);
+    create.reset();
+    setSelectedKey(null);
+    setShareNotice(null);
+    setCadSource(null);
+    updateSource(null);
+    saveStoredDraft(null);
+    clearPendingFork();
   };
 
   const selectItem = async (item: V2CatalogEntry) => {
@@ -246,7 +372,7 @@ export function NewDesign() {
     try {
       const detail = await fetchV2CatalogItem(item.id);
       setSelectedKey(item.id);
-      setSource(detail.source);
+      updateSource(detail.source);
     } catch (err) {
       setLoadError(err);
     } finally {
@@ -286,7 +412,7 @@ export function NewDesign() {
               setLoadError(null);
               create.reset();
               setSelectedKey(null);
-              setSource(generatedSource);
+              updateSource(generatedSource);
               setEditorMode("yaml");
             }}
           />
@@ -297,7 +423,7 @@ export function NewDesign() {
               setLoadError(null);
               create.reset();
               setSelectedKey(null);
-              setSource(generatedSource);
+              updateSource(generatedSource);
               setEditorMode("yaml");
             }}
           />
@@ -380,12 +506,81 @@ export function NewDesign() {
             </div>
             <button
               type="button"
+              className="secondary"
+              onClick={() => {
+                const name = checkResult?.name || selectedKey || "kiln-design";
+                const slug =
+                  name
+                    .toLowerCase()
+                    .replace(/[^a-z0-9._-]+/g, "-")
+                    .replace(/^-+|-+$/g, "") || "kiln-design";
+                downloadTextFile(`${slug}.yaml`, source, "text/yaml;charset=utf-8");
+              }}
+            >
+              Download YAML
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                void (async () => {
+                  setLoadError(null);
+                  try {
+                    const name = checkResult?.name || selectedKey || "Kiln Design";
+                    const sharePath = buildSharePath(null, { name, source, units });
+                    const url = `${window.location.origin}${sharePath}`;
+                    if (navigator.clipboard?.writeText) {
+                      try {
+                        await navigator.clipboard.writeText(url);
+                        setShareNotice({ status: "Share link copied to clipboard.", url });
+                        return;
+                      } catch {
+                        // Fall through to manual copy notice
+                      }
+                    }
+                    setShareNotice({ status: "Share link ready (copy manually):", url });
+                  } catch (err) {
+                    setLoadError(err);
+                  }
+                })();
+              }}
+            >
+              Copy share link
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setLoadError(null);
+                try {
+                  const name = checkResult?.name || selectedKey || "Kiln Design";
+                  const sharePath = buildSharePath(null, { name, source, units });
+                  const token = sharePath.split("?s=")[1];
+                  void navigate({ to: "/share", search: { s: token } });
+                } catch (err) {
+                  setLoadError(err);
+                }
+              }}
+            >
+              Open full analysis
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={clearDraft}
+            >
+              Clear draft
+            </button>
+            <button
+              type="button"
               disabled={create.isPending}
               onClick={() =>
                 create.mutate(
                   { source },
                   {
                     onSuccess: (design) => {
+                      saveStoredDraft(null);
+                      clearPendingFork();
                       build.mutate(design.latest.build_key);
                       void navigate({ to: "/designs/$designId", params: { designId: design.id } });
                     },
@@ -396,9 +591,26 @@ export function NewDesign() {
               {create.isPending ? "Saving…" : "Save and build"}
             </button>
           </div>
+          {shareNotice && (
+            <div className="share-link-notice" role="status">
+              <span>{shareNotice.status}</span>{" "}
+              {shareNotice.url && (
+                <a href={shareNotice.url} className="share-link-url">
+                  {shareNotice.url}
+                </a>
+              )}
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setShareNotice(null)}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           <QuickEditBar
             source={source}
-            onChange={setSource}
+            onChange={updateSource}
             cones={library.data?.cones}
             onToggleLibrary={() => setLibraryOpen((v) => !v)}
             libraryOpen={libraryOpen}
@@ -407,9 +619,9 @@ export function NewDesign() {
           <div className="split">
             <div>
               {editorMode === "form" ? (
-                <KilnFormEditor source={source} onApplyYaml={setSource} />
+                <KilnFormEditor source={source} onApplyYaml={updateSource} />
               ) : (
-                <YamlEditor value={source} onChange={setSource} />
+                <YamlEditor value={source} onChange={updateSource} />
               )}
               {libraryOpen &&
                 (library.isPending ? (
@@ -419,7 +631,7 @@ export function NewDesign() {
                 ) : (
                   <LibraryDrawer
                     library={library.data}
-                    onInsert={(snippet) => setSource((prev) => appendSnippet(prev ?? "", snippet))}
+                    onInsert={(snippet) => updateSource((prev) => appendSnippet(prev ?? "", snippet))}
                     onClose={() => setLibraryOpen(false)}
                   />
                 ))}
@@ -476,21 +688,25 @@ export function NewDesign() {
                       Brick-by-brick CAD unavailable: {resolvedCad.error.message}
                     </p>
                   )}
-                  {resolvedCad.data &&
-                    (previewMode === "cad-3d" ? (
-                      <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} compact />
-                    ) : (
-                      <img
-                        src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedCad.data.sheet_svg)}`}
-                        alt="Brick-by-brick blueprint sheet preview"
-                        style={{
-                          width: "100%",
-                          height: "auto",
-                          background: "#fff",
-                          borderRadius: "6px",
-                        }}
-                      />
-                    ))}
+                  {resolvedCad.data && (
+                    <>
+                      <CadApproximationBanner notes={resolvedCad.data.snapping_notes} />
+                      {previewMode === "cad-3d" ? (
+                        <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} compact />
+                      ) : (
+                        <img
+                          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedCad.data.sheet_svg)}`}
+                          alt="Brick-by-brick blueprint sheet preview"
+                          style={{
+                            width: "100%",
+                            height: "auto",
+                            background: "#fff",
+                            borderRadius: "6px",
+                          }}
+                        />
+                      )}
+                    </>
+                  )}
                 </>
               )}
             </section>

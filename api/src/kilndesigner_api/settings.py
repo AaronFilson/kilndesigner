@@ -34,6 +34,24 @@ class Settings(BaseSettings):
     """Optional environment label exposed on /api/auth/session (e.g. ``staging``)."""
     session_ttl_days: int = 30
     auth_rate_limit_max: int = 30
+    trust_proxy_hops: int = 0
+    """Trusted reverse-proxy hops in ``X-Forwarded-For``; ``0`` uses ``request.client.host``."""
+    stale_job_seconds: int = 600
+    """Age (seconds) after which a stuck queued/running build or simulation may be re-queued."""
+    max_request_body_bytes: int = 1_048_576
+    """Maximum accepted HTTP request body size (bytes); excess returns 413."""
+    inline_job_concurrency: int = 2
+    """Maximum concurrent builds/simulations executed by ``InlineRunner``."""
+    compute_rate_limit_max: int = 20
+    """Per-IP requests per minute allowed on heavy anonymous compute POST endpoints."""
+    analysis_rate_limit_max: int = 60
+    """Per-IP requests per minute allowed on non-firing anonymous analysis POST endpoints."""
+    ready_cache_seconds: int = 30
+    """TTL (seconds) for caching healthy ``GET /api/ready`` DB probes (avoids waking Neon)."""
+    max_designs_per_user: int = 100
+    """Maximum saved designs per authenticated user (0 disables the quota)."""
+    max_versions_per_design: int = 100
+    """Maximum immutable versions per saved design for authenticated users (0 disables)."""
 
 
 @cache

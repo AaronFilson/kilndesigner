@@ -34,6 +34,8 @@ Create a `.env` file in the repository root (if running on a small instance, sta
 
 ```dotenv
 KILNDESIGNER_DOMAIN=kiln.example.com
+# Require email/password sign-in when hosting on a public domain (defaults to false for local single-user use):
+KILNDESIGNER_AUTH_REQUIRED=true
 # Optional small-instance worker caps (see small-machine.env):
 # KILNDESIGNER_WORKER_JOBS=1
 # KILNDESIGNER_WORKER_CPUS=1.5

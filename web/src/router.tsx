@@ -7,6 +7,7 @@ import {
   Link,
   Outlet,
   redirect,
+  useRouterState,
 } from "@tanstack/react-router";
 
 import { useAuthSession, useSignOut } from "./api";
@@ -21,12 +22,31 @@ import { ReferenceBrowser } from "./pages/ReferenceBrowser";
 import { ShareDesignPage, ShareSnapshotPage } from "./pages/SharePage";
 import { UnitsProvider } from "./units";
 
+function routeTitle(pathname: string): string {
+  if (pathname === "/") return "Kilndesigner — design a kiln, see the working";
+  if (pathname === "/designs/new") return "New design · Kilndesigner";
+  if (pathname === "/designs") return "Designs · Kilndesigner";
+  if (pathname.startsWith("/designs/")) return "Design · Kilndesigner";
+  if (pathname === "/reference") return "Reference & Library · Kilndesigner";
+  if (pathname === "/compare") return "Compare · Kilndesigner";
+  if (pathname.startsWith("/share")) return "Shared design · Kilndesigner";
+  if (pathname === "/signin") return "Sign in · Kilndesigner";
+  if (pathname === "/signup") return "Create account · Kilndesigner";
+  if (pathname === "/account") return "Account · Kilndesigner";
+  return "Kilndesigner";
+}
+
 function RootShell() {
   const session = useAuthSession();
   const signOut = useSignOut();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const siteLabel = session.data?.site_label ?? null;
   const isStaging = siteLabel?.toLowerCase() === "staging";
   const user = session.data?.user ?? null;
+
+  useEffect(() => {
+    document.title = routeTitle(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     if (!isStaging) return;
@@ -67,9 +87,9 @@ function RootShell() {
         <div className="topbar-auth">
           {user ? (
             <>
-              <span className="topbar-user" title={user.email}>
+              <Link to="/account" className="nav-link topbar-user" title={user.email}>
                 {user.display_name}
-              </span>
+              </Link>
               <button
                 type="button"
                 className="secondary"
@@ -92,6 +112,14 @@ function RootShell() {
         </div>
       </nav>
       <Outlet />
+      <footer className="site-footer">
+        <p>
+          Kilndesigner outputs are engineering estimates, not stamped drawings or code
+          certifications. Before building or firing, verify electrical (NEC), fuel/gas (NFPA 54 /
+          58 / 86), ventilation, clearances, local permits, and silica / ceramic-fiber PPE with
+          qualified professionals.
+        </p>
+      </footer>
     </UnitsProvider>
   );
 }
@@ -104,7 +132,10 @@ const authSearch = (search: Record<string, unknown>): { redirect?: string } => (
   redirect: typeof search.redirect === "string" && search.redirect.length > 0 ? search.redirect : undefined,
 });
 
-const compareSearch = (search: Record<string, unknown>): { left?: string; right?: string } => ({
+const compareSearch = (
+  search: Record<string, unknown>,
+): { mode?: "saved" | "catalog"; left?: string; right?: string } => ({
+  mode: search.mode === "catalog" ? "catalog" : search.mode === "saved" ? "saved" : undefined,
   left: typeof search.left === "string" && search.left.length > 0 ? search.left : undefined,
   right: typeof search.right === "string" && search.right.length > 0 ? search.right : undefined,
 });
@@ -130,8 +161,23 @@ const routeTree = root.addChildren([
     validateSearch: authSearch,
     component: () => <AuthPage mode="signup" />,
   }),
-  createRoute({ getParentRoute: () => root, path: "/designs/new", component: NewDesign }),
-  createRoute({ getParentRoute: () => root, path: "/designs/$designId", component: DesignPage }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/account",
+    component: () => <AuthPage mode="account" />,
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/designs/new",
+    validateSearch: shareSearch,
+    component: NewDesign,
+  }),
+  createRoute({
+    getParentRoute: () => root,
+    path: "/designs/$designId",
+    validateSearch: shareSearch,
+    component: DesignPage,
+  }),
   createRoute({ getParentRoute: () => root, path: "/reference", component: ReferenceBrowser }),
   createRoute({
     getParentRoute: () => root,

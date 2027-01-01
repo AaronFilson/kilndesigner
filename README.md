@@ -31,20 +31,20 @@ reference cohort benchmarking live. See [the plan](docs/planning/02-plan.md), th
 [market survey](docs/planning/01-market-survey.md), the
 [reference consistency audit](docs/reviews/reference-consistency-audit.md), and the
 [decision records](docs/adr/README.md) (especially [ADR 0017](docs/adr/0017-engine-v2.md) and
-[ADR 0018](docs/adr/0018-design2.md)).
+[ADR 0018](docs/adr/0018-design-format.md)).
 
 ## Try it
 
 ```
 uv sync
 uv run kilndesigner check examples/design2/template-electric-front-loader.yaml
-uv run kilndesigner v2-design examples/design2/template-electric-front-loader.yaml --run-firing --out out/front-loader
-uv run kilndesigner v2-geometry examples/design2/template-electric-front-loader.yaml --out out/front-loader
-uv run kilndesigner v2-bom examples/design2/template-electric-front-loader.yaml --out out/front-loader
-uv run kilndesigner v2-plan examples/design2/template-electric-front-loader.yaml --out out/front-loader
+uv run kilndesigner v2-design examples/design2/template-electric-front-loader.yaml --resolve --run-firing --out out/front-loader
+uv run kilndesigner v2-geometry examples/design2/template-electric-front-loader.yaml --svg out/front-loader/blueprint.svg --dxf out/front-loader/blueprint.dxf
+uv run kilndesigner v2-bom examples/design2/template-electric-front-loader.yaml
+uv run kilndesigner v2-plan examples/design2/template-electric-front-loader.yaml --out out/front-loader/build-plan.html
 uv run kilndesigner v2-compare examples/design2/pnw-hybrid-crossdraft.yaml examples/design2/example-pnw-hybrid-crossdraft-budget.yaml
-uv run kilndesigner kiln-bom examples/resolved/skutt-km-1227-3.yaml
-uv run kilndesigner kiln-dxf examples/resolved/skutt-km-1227-3.yaml --out out/skutt.dxf
+uv run kilndesigner kiln-bom skutt-km-1227-3
+uv run kilndesigner kiln-dxf skutt-km-1227-3 --out out/skutt.dxf
 ```
 
 ### CLI commands

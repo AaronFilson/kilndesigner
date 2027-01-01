@@ -160,6 +160,27 @@ def _brief_from_spec(spec: KilnSpec, draft: BuilderDraft, geom: ChamberGeometry)
     )
 
 
+def _snap_supply_voltage(requested_v: float | None, power_w: float) -> int:
+    """Snap a requested supply voltage to standard kiln mains (120/208/240/480 V)."""
+    if requested_v is not None and requested_v > 0.0:
+        if requested_v <= 150.0:
+            return 120
+        if 195.0 <= requested_v <= 220.0:
+            return 208
+        if requested_v <= 300.0:
+            return 240
+        return 480
+    return 480 if power_w > 42000.0 else 240
+
+
+def _clamp_electric_power_w(draft: BuilderDraft, ch_ft3: float, default_w_per_ft3: float) -> int:
+    """Honor explicit test-kiln power down to 1200 W; otherwise use 6 kW default floor."""
+    if draft.element_power_w is not None and draft.element_power_w > 0.0:
+        return round(max(1200.0, float(draft.element_power_w)))
+    floor_w = 1200.0 if ch_ft3 < 2.5 else 6000.0
+    return round(max(floor_w, default_w_per_ft3 * ch_ft3))
+
+
 def _apply_box_electric_overrides(
     doc: dict[str, Any],
     brief: KilnDesignBrief,
@@ -173,11 +194,16 @@ def _apply_box_electric_overrides(
     d_in = _snap_steps(raw_d_in, 4.5, 3)
     h_in = _snap_steps(raw_h_in, 2.5, 6)
     ch_ft3 = (w_in * d_in * h_in) / 1728.0
-    power_w = round(max(6000.0, float(draft.element_power_w or (1650.0 * ch_ft3))))
+    power_w = _clamp_electric_power_w(draft, ch_ft3, 1650.0)
     phase = 3 if power_w > 18000 else 1
+    req_voltage = (
+        _snap_supply_voltage(draft.element_voltage_v, power_w)
+        if draft.element_voltage_v is not None
+        else None
+    )
     _, cone_f = _cone_spec(brief.target_cone)
     voltage_v, count, in_series, gauge = _select_box_electric_coils(
-        w_in, d_in, h_in, power_w, phase, cone_f
+        w_in, d_in, h_in, power_w, phase, cone_f, requested_voltage_v=req_voltage
     )
     doc["chamber"]["width"]["value"] = f"{w_in:g} in"
     doc["chamber"]["depth"]["value"] = f"{d_in:g} in"
@@ -231,10 +257,10 @@ def _apply_round_electric_overrides(
     depth_in = courses * course_in
     vol_m3 = (area_in2 * depth_in) * (IN**3)
     ch_ft3 = vol_m3 / (0.3048**3)
-    power_w = round(max(6000.0, float(draft.element_power_w or (1450.0 * ch_ft3))))
+    power_w = _clamp_electric_power_w(draft, ch_ft3, 1450.0)
     el_count = courses * 2
     in_series = 2
-    voltage_v = 240
+    voltage_v = _snap_supply_voltage(draft.element_voltage_v, power_w)
     alloy = library.alloy("kanthal-a1")
     _, cone_f = _cone_spec(brief.target_cone)
     t_k = float(si(Q_(cone_f, "degF"), "K"))
@@ -249,6 +275,7 @@ def _apply_round_electric_overrides(
     doc["chamber"]["sides"]["value"] = sides
     doc["chamber"]["depth"]["value"] = f"{depth_in:g} in"
     doc["elements"]["power"]["value"] = f"{power_w} W"
+    doc["elements"]["voltage"]["value"] = f"{voltage_v} V"
     doc["elements"]["count"]["value"] = el_count
     doc["elements"]["wire_gauge"]["value"] = gauge
     doc["load"]["ware"]["value"] = f"{round(max(25.0, ch_ft3 * 11.0))} lb"
@@ -583,6 +610,85 @@ def spec_to_resolved_doc(
         _apply_box_gas_overrides(doc, draft, raw_w_in, raw_d_in, raw_h_in, notes)
     else:
         _apply_downdraft_fuel_overrides(doc, brief, draft, raw_w_in, raw_d_in, raw_h_in, notes)
+
+    if len(raw_spec.chambers) > 1:
+        notes.append(
+            {
+                "parameter": "multi_chamber_approximation",
+                "value": f"{len(raw_spec.chambers)} chambers -> 1",
+                "reason": (
+                    "Only the primary chamber is modelled as a single-chamber schema: 3 "
+                    "masonry assembly."
+                ),
+            }
+        )
+    if draft.is_car_kiln or bool(raw_spec.movings):
+        notes.append(
+            {
+                "parameter": "car_kiln_undercarriage",
+                "value": "stationary hearth approximation",
+                "reason": (
+                    "Car kiln rails and wheeled undercarriage are approximated as a stationary "
+                    "hearth floor in schema: 3 CAD."
+                ),
+            }
+        )
+    has_castable = (
+        any(
+            layer.construction == "cast" or layer.mix is not None
+            for ch in raw_spec.chambers
+            for lining in ch.walls
+            for layer in lining.layers
+        )
+        or any(
+            layer.construction == "cast" or layer.mix is not None
+            for rf in raw_spec.roofs
+            for lining in rf.linings
+            for layer in lining.layers
+        )
+        or any(
+            layer.construction == "cast" or layer.mix is not None
+            for ch in raw_spec.chambers
+            if ch.floor_lining is not None
+            for layer in ch.floor_lining.layers
+        )
+    )
+    if has_castable:
+        notes.append(
+            {
+                "parameter": "monolithic_castable_approximation",
+                "value": "discrete brick courses",
+                "reason": (
+                    "Monolithic castable linings are tessellated as equivalent-thickness "
+                    "discrete refractory courses in schema: 3 CAD."
+                ),
+            }
+        )
+    if draft.roof_form == "dome":
+        notes.append(
+            {
+                "parameter": "dome_arch_approximation",
+                "value": f"mapped to {kind}",
+                "reason": (
+                    f"Dome roof geometry is approximated using the {kind} schema: 3 brick template."
+                ),
+            }
+        )
+    is_hybrid = draft.heating_kind == "hybrid" or (
+        bool(raw_spec.elements)
+        and bool(raw_spec.burners or raw_spec.fireboxes or raw_spec.oil_drips or raw_spec.fuels)
+    )
+    if is_hybrid:
+        notes.append(
+            {
+                "parameter": "hybrid_heating_approximation",
+                "value": f"primary burner hardware ({kind})",
+                "reason": (
+                    "Only the primary heating hardware is placed in schema: 3 CAD; electric "
+                    "assist elements are omitted from the brick solid."
+                ),
+            }
+        )
 
     return kind, doc, baseline_doc, notes
 

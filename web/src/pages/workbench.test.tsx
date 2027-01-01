@@ -1453,7 +1453,7 @@ describe("DesignPage workbench", () => {
     // Copy share link (clipboard success + fallback)
     fireEvent.click(screen.getByRole("button", { name: "Copy share link" }));
     expect(await screen.findByText(/Share link copied to clipboard\./)).toBeTruthy();
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("/designs/d1?snapshot="));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("/share?s="));
 
     writeText.mockRejectedValueOnce(new Error("blocked"));
     fireEvent.click(screen.getByRole("button", { name: "Copy share link" }));

@@ -1,4 +1,8 @@
 // Stateless UTF-8 base64url snapshot codec for sharing kiln YAML designs via URLs.
+// Encodes with RFC 1951 deflate-raw (`z.<base64url>`) whenever smaller than raw JSON,
+// while continuing to decode legacy uncompressed `v: 1` tokens.
+
+import { deflateRaw, inflateRaw } from "./deflateRaw";
 
 export type ShareUnits = "metric" | "imperial";
 
@@ -12,9 +16,10 @@ export interface ShareSnapshot extends ShareSnapshotInput {
   v: 1;
 }
 
-/** Maximum serialized UTF-8 byte length accepted for stateless URL snapshots (64 KiB). */
-export const MAX_SHARE_BYTES = 65_536;
+/** Maximum serialized UTF-8 byte length accepted for stateless URL snapshots (384 KiB). */
+export const MAX_SHARE_BYTES = 393_216;
 
+const COMPRESSED_PREFIX = "z.";
 const MAX_TOKEN_CHARS = Math.ceil((MAX_SHARE_BYTES * 4) / 3) + 4;
 const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
 const CHUNK_SIZE = 0x8000;
@@ -64,7 +69,8 @@ function serializeSnapshotBytes(input: ShareSnapshotInput): Uint8Array {
 
 /**
  * Encode a kiln design snapshot (`name`, `source`, optional `units`) as a URL-safe
- * base64url UTF-8 token. Throws `RangeError` if the encoded payload exceeds `MAX_SHARE_BYTES`.
+ * deflate-raw (`z.<base64url>`) or uncompressed base64url UTF-8 token (whichever is shorter).
+ * Throws `RangeError` if the uncompressed payload exceeds `MAX_SHARE_BYTES`.
  */
 export function encodeShareSnapshot(input: ShareSnapshotInput): string {
   const bytes = serializeSnapshotBytes(input);
@@ -73,15 +79,24 @@ export function encodeShareSnapshot(input: ShareSnapshotInput): string {
       `Share snapshot (${bytes.length} bytes) exceeds ${MAX_SHARE_BYTES}-byte limit`,
     );
   }
-  return bytesToBase64Url(bytes);
+  const rawToken = bytesToBase64Url(bytes);
+  const compressedToken = `${COMPRESSED_PREFIX}${bytesToBase64Url(deflateRaw(bytes))}`;
+  return compressedToken.length < rawToken.length ? compressedToken : rawToken;
 }
 
 /**
- * Decode and validate a base64url snapshot token. Returns `null` for any corrupt,
- * oversized, non-UTF-8, or malformed token without throwing.
+ * Decode and validate a compressed (`z.<base64url>`) or legacy uncompressed base64url snapshot
+ * token. Returns `null` for any corrupt, oversized, non-UTF-8, or malformed token.
  */
 export function decodeShareSnapshot(token: string): ShareSnapshot | null {
-  const bytes = base64UrlToBytes(token);
+  let bytes: Uint8Array | null;
+  if (token.startsWith(COMPRESSED_PREFIX)) {
+    const rawCompressed = base64UrlToBytes(token.slice(COMPRESSED_PREFIX.length));
+    if (!rawCompressed) return null;
+    bytes = inflateRaw(rawCompressed, MAX_SHARE_BYTES);
+  } else {
+    bytes = base64UrlToBytes(token);
+  }
   if (!bytes || bytes.length > MAX_SHARE_BYTES) return null;
 
   let text: string;
@@ -117,32 +132,21 @@ export function decodeShareSnapshot(token: string): ShareSnapshot | null {
 }
 
 /**
- * Build a relative application path carrying a stateless snapshot query parameter,
- * targeting `/designs/:id` when saved or `/designs/new` for unsaved drafts.
- * Saved designs exceeding `MAX_SHARE_BYTES` fall back to `/share/:id`.
+ * Build a public stateless share path (`/share?s=<token>`) that works for both
+ * signed-in and anonymous recipients regardless of ownership.
+ * Throws `RangeError` if the encoded payload exceeds `MAX_SHARE_BYTES`.
  */
 export function buildSharePath(
-  designId: string | null | undefined,
+  _designId: string | null | undefined,
   snapshotPayload: ShareSnapshotInput,
 ): string {
-  const trimmedId = designId?.trim() ?? "";
-  const bytes = serializeSnapshotBytes(snapshotPayload);
-  if (bytes.length > MAX_SHARE_BYTES) {
-    if (trimmedId.length > 0) {
-      return `/share/${encodeURIComponent(trimmedId)}`;
-    }
-    throw new RangeError(
-      `Share snapshot (${bytes.length} bytes) exceeds ${MAX_SHARE_BYTES}-byte limit`,
-    );
-  }
-  const token = bytesToBase64Url(bytes);
-  const base = trimmedId.length > 0 ? `/designs/${encodeURIComponent(trimmedId)}` : "/designs/new";
-  return `${base}?snapshot=${token}`;
+  const token = encodeShareSnapshot(snapshotPayload);
+  return `/share?s=${token}`;
 }
 
-/** Extract and decode `?snapshot=...` from a URL query string, or return `null`. */
+/** Extract and decode `?s=...` or `?snapshot=...` from a URL query string, or return `null`. */
 export function parseShareFromSearch(search: string): ShareSnapshot | null {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const token = params.get("snapshot");
+  const token = params.get("s") ?? params.get("snapshot");
   return token ? decodeShareSnapshot(token) : null;
 }

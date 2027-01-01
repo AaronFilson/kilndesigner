@@ -946,3 +946,51 @@ parts:
     fb_findings = checks_from_report(fb_spec, empty_rep)
     assert any(f.code == "CASTABLE_SEVERE_SHRINKAGE" for f in fb_findings)
     assert len(ingredients()) >= 29
+
+
+def test_castable_resolve_preserves_mix_dryout_and_check_sheets() -> None:
+    from kilndesigner.v2.check_sheets import check_sheets_from_report
+    from kilndesigner.v2.resolve import resolve_spec
+
+    for filename in ("example-diy-castable-test-kiln.yaml", "template-castable-test.yaml"):
+        spec = load_spec(DEFAULT_DESIGN2_DIR / filename)
+        resolved = resolve_spec(spec)
+        wall_layers = resolved.spec.chambers[0].walls[0].layers
+        assert wall_layers[0].mix == "diy-hot-face"
+        assert wall_layers[0].library is None
+        assert wall_layers[0].construction == "cast"
+
+        rep = design_spec(spec, resolve=True)
+        assert rep.heat is not None
+
+        bom = bom_from_spec(resolved.spec)
+        assert bom.castables
+        assert all(c.dryout_schedule is not None for c in bom.castables)
+        ds = bom.castables[0].dryout_schedule
+        assert ds is not None
+        assert ds["total_hours_to_600c"] > 0.0
+
+        sheets = check_sheets_from_report(resolved.spec, rep)
+        sheet_ids = {s["id"] for s in sheets}
+        assert any(sid.startswith("castable.burnout.") for sid in sheet_ids)
+
+    spec_limit = load_spec(DEFAULT_DESIGN2_DIR / "example-diy-castable-test-kiln.yaml")
+    limit_layer = replace(
+        spec_limit.chambers[0].walls[0].layers[0],
+        mix="pitelka-perlite-portland-overcoat",
+        library=None,
+    )
+    limit_wall = replace(
+        spec_limit.chambers[0].walls[0],
+        layers=(limit_layer, *spec_limit.chambers[0].walls[0].layers[1:]),
+    )
+    limit_chamber = replace(
+        spec_limit.chambers[0],
+        walls=(limit_wall, *spec_limit.chambers[0].walls[1:]),
+    )
+    spec_limit = replace(spec_limit, chambers=(limit_chamber, *spec_limit.chambers[1:]))
+    resolved_limit = resolve_spec(spec_limit)
+    rep_limit = design_spec(spec_limit, resolve=True)
+    limit_sheets = check_sheets_from_report(resolved_limit.spec, rep_limit)
+    limit_sheet_ids = {s["id"] for s in limit_sheets}
+    assert any(sid.startswith("castable.limit.") for sid in limit_sheet_ids)

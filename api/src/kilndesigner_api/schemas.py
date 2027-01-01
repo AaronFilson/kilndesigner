@@ -15,7 +15,7 @@ from kilndesigner_api.db import BuildStatus
 class DesignInput(BaseModel):
     """A design to save: as YAML (the file, or the YAML tab) or as a JSON document (the forms)."""
 
-    source: str | None = None
+    source: str | None = Field(default=None, max_length=262_144)
     document: dict[str, Any] | None = None
 
     @model_validator(mode="after")
@@ -116,6 +116,21 @@ class LibraryIngredient(BaseModel):
     needs_density: bool  # no sourced density: the mix must give one
 
 
+class LibraryMixPart(BaseModel):
+    ingredient: str
+    mass_kg: float
+    density_kg_m3: float | None = None
+
+
+class LibraryStudioRecipe(BaseModel):
+    id: str
+    name: str
+    parts: list[LibraryMixPart]
+    water_kg: float
+    foam_pct: float = 0.0
+    source: str | None = None
+
+
 class Library(BaseModel):
     """What a design can choose from: materials, element alloys, cones, burners and what a
     castable can be mixed from."""
@@ -126,6 +141,7 @@ class Library(BaseModel):
     cones: list[str]
     cone_rates: dict[str, list[int]]
     burners: list[LibraryEntry]
+    studio_recipes: list[LibraryStudioRecipe] = Field(default_factory=list)
 
 
 class V2ExampleSummary(BaseModel):
@@ -158,7 +174,7 @@ class V2DesignRequest(V2DesignInput):
     """Request body for ``POST /api/v2/design`` with optional transient firing controls."""
 
     run_firing: bool = False
-    firing_limit_s: float | None = Field(default=None, gt=0)
+    firing_limit_s: float | None = Field(default=None, gt=0, le=172_800.0)
 
 
 class V2CheckResponse(BaseModel):
@@ -480,6 +496,22 @@ class V2BomMaterialTotal(BaseModel):
     mass_kg: float | None = None
 
 
+class V2DryoutSchedule(BaseModel):
+    """HWI UR-14 first-firing dry-out and burnout schedule for one castable layer."""
+
+    thickness_m: float
+    ramp_c_per_hr: float
+    steam_hold_c: float
+    steam_hold_hours: float
+    dehydration_hold_c: float
+    dehydration_hold_hours: float
+    high_temp_hold_c: float
+    high_temp_hold_hours: float
+    burnout_hold_c: float | None = None
+    burnout_hold_hours: float = 0.0
+    total_hours_to_600c: float
+
+
 class V2CastableItem(BaseModel):
     """Castable batch requirement for one placed refractory castable layer."""
 
@@ -492,6 +524,7 @@ class V2CastableItem(BaseModel):
     water_liters_lo: float
     water_liters_hi: float
     ingredients: list[str]
+    dryout_schedule: V2DryoutSchedule | None = None
 
 
 class V2BomResponse(BaseModel):
@@ -623,6 +656,27 @@ class V2DxfRequest(V2DesignInput):
     units: Literal["metric", "imperial"] = "metric"
 
 
+class V2BuilderMixIngredient(BaseModel):
+    """One batched ingredient inside a castable mix in the schema-2 form builder."""
+
+    ingredient: str
+    mass_kg: float = Field(gt=0)
+    density_kg_m3: float | None = None
+    price_usd_per_kg: float | None = None
+
+
+class V2BuilderMix(BaseModel):
+    """One castable mix definition carried by the schema-2 form builder."""
+
+    name: str
+    ingredients: list[V2BuilderMixIngredient] = Field(default_factory=list)
+    water_kg: float = Field(gt=0)
+    foam_pct: float = 0.0
+    measured_fired_density_kg_m3: float | None = None
+    measured_shrinkage_pct: float | None = None
+    measured_fired_to_c: float | None = None
+
+
 class V2BuilderWallLayer(BaseModel):
     """One lining layer in the structured schema-2 form builder (hot face first)."""
 
@@ -631,6 +685,7 @@ class V2BuilderWallLayer(BaseModel):
     role: str | None = None
     library: str | None = None
     mix: str | None = None
+    construction: str | None = None
 
 
 class V2BuilderDraft(BaseModel):
@@ -642,6 +697,7 @@ class V2BuilderDraft(BaseModel):
     shape: Literal["rectangle", "circle", "polygon", "oval", "outline"] = "rectangle"
     mode: Literal["user", "reference"] = "user"
     units: Literal["us", "metric"] = "metric"
+    length_unit: Literal["m", "in", "ft"] | None = None
     notes: str = ""
     follows: str | None = None
     length_m: float | None = 0.9
@@ -658,6 +714,7 @@ class V2BuilderDraft(BaseModel):
     wall_layers: list[V2BuilderWallLayer] = Field(default_factory=list)
     crown_layers: list[V2BuilderWallLayer] = Field(default_factory=list)
     floor_layers: list[V2BuilderWallLayer] = Field(default_factory=list)
+    mixes: dict[str, V2BuilderMix] = Field(default_factory=dict)
     heating_kind: Literal["gas", "electric", "wood", "oil", "hybrid", "solid", "none"] = "gas"
     fuel_kind: str | None = "propane"
     burner_type: str | None = "venturi"
@@ -834,8 +891,8 @@ class V2ScheduleRequest(BaseModel):
     preset: str | None = None
     name: str | None = None
     ambient_c: float = 20.0
-    segments: list[V2ScheduleSegment] | None = None
-    source: str | None = None
+    segments: list[V2ScheduleSegment] | None = Field(default=None, max_length=64)
+    source: str | None = Field(default=None, max_length=262_144)
     document: dict[str, Any] | None = None
     resolve: bool = False
     shelf_clearance_m: float = Field(default=0.22, gt=0)
@@ -968,9 +1025,9 @@ class AuthSessionResponse(BaseModel):
 class SignUpInput(BaseModel):
     """Account registration payload."""
 
-    email: str
-    password: str
-    display_name: str | None = None
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=256)
+    display_name: str | None = Field(default=None, max_length=120)
 
 
 class V2ReferenceFact(BaseModel):
@@ -1004,7 +1061,7 @@ class V2SynthesizeRequest(BaseModel):
     draft_kind: Literal["none", "updraft", "downdraft", "crossdraft", "catenary"] = "downdraft"
     atmosphere: Literal["oxidation", "reduction", "salt_soda"] = "reduction"
     max_outer_width_m: float | None = Field(default=None, gt=0)
-    target_firing_hours: float | None = Field(default=None, gt=0)
+    target_firing_hours: float | None = Field(default=None, gt=0, le=336.0)
     roof_preference: Literal["auto", "vault", "catenary", "dome", "flat"] = "auto"
     name: str = "Synthesized Kiln"
     run_firing: bool = True
@@ -1191,7 +1248,7 @@ class V2ResolvedBomResponse(BaseModel):
 class V2ResolvedCadRequest(V2DesignInput):
     """Request to build a ``schema: 3`` OpenCascade brick-by-brick CAD model from ``schema: 2``."""
 
-    tolerance_mm: float = Field(default=4.0, ge=1.0, le=20.0)
+    tolerance_mm: float = Field(default=4.0, ge=2.0, le=20.0)
 
 
 class V2ResolvedCadResponse(BaseModel):
@@ -1223,5 +1280,18 @@ class V2ResolvedCadResponse(BaseModel):
 class SignInInput(BaseModel):
     """Email + password sign-in payload."""
 
-    email: str
-    password: str
+    email: str = Field(max_length=320)
+    password: str = Field(max_length=256)
+
+
+class ChangePasswordInput(BaseModel):
+    """Authenticated password change payload."""
+
+    current_password: str = Field(max_length=256)
+    new_password: str = Field(max_length=256)
+
+
+class DeleteAccountInput(BaseModel):
+    """Password-confirmed account deletion payload."""
+
+    password: str = Field(max_length=256)

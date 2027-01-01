@@ -9,9 +9,22 @@ import {
   type V2ScheduleResponse,
   type V2ScheduleSegmentInput,
 } from "../api";
-import { formatLengthM, formatNumber, formatValue, tempUnit, useUnits } from "../units";
+import {
+  cRateToDisplay,
+  cToTemp,
+  displayRateToC,
+  formatLengthM,
+  formatNumber,
+  formatValue,
+  lengthToM,
+  mToLength,
+  tempToC,
+  tempUnit,
+  useDesignerUnits,
+} from "../units";
 import { LineChart, type Series } from "./LineChart";
 import { ErrorAlert } from "./Problems";
+import { UnitNumberInput } from "./UnitNumberInput";
 
 function cloneSegments(segments: readonly V2ScheduleSegmentInput[]): V2ScheduleSegmentInput[] {
   return segments.map((seg) => ({
@@ -40,7 +53,8 @@ export function V2ScheduleView({
   source?: string | null;
   resolve?: boolean;
 }) {
-  const { units } = useUnits();
+  const { units, lengthUnit } = useDesignerUnits();
+  const isImp = units === "imperial";
   const presets = useV2SchedulePresets();
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>("");
@@ -234,15 +248,17 @@ export function V2ScheduleView({
         </label>
 
         <label className="field">
-          <span>Ambient (°C)</span>
-          <input
-            type="number"
-            aria-label="Ambient temperature (°C)"
-            value={ambientC}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (Number.isFinite(v)) setAmbientC(v);
+          <span>{isImp ? "Ambient (°F)" : "Ambient (°C)"}</span>
+          <UnitNumberInput
+            ariaLabel={isImp ? "Ambient temperature (°F)" : "Ambient temperature (°C)"}
+            valueSI={ambientC}
+            onChangeSI={(v) => {
+              if (v !== null && Number.isFinite(v)) setAmbientC(v);
             }}
+            toDisplay={(c) => cToTemp(c, units)}
+            fromDisplay={(v) => tempToC(v, units)}
+            precision={1}
+            allowNull={false}
           />
         </label>
 
@@ -278,31 +294,35 @@ export function V2ScheduleView({
       {trimmedSource.length > 0 && (
         <div className="toolbar">
           <label className="field">
-            <span>Shelf clearance (m)</span>
-            <input
-              type="number"
-              min="0.05"
-              step="0.01"
-              aria-label="Shelf clearance (m)"
-              value={shelfClearanceM}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (Number.isFinite(v) && v > 0) setShelfClearanceM(v);
+            <span>{`Shelf clearance (${lengthUnit})`}</span>
+            <UnitNumberInput
+              ariaLabel={`Shelf clearance (${lengthUnit})`}
+              valueSI={shelfClearanceM}
+              onChangeSI={(v) => {
+                if (v !== null && Number.isFinite(v) && v > 0) setShelfClearanceM(v);
               }}
+              toDisplay={(m) => mToLength(m, lengthUnit)}
+              fromDisplay={(v) => lengthToM(v, lengthUnit)}
+              min={lengthUnit === "in" ? "2" : lengthUnit === "ft" ? "0.15" : "0.05"}
+              step={lengthUnit === "in" ? "0.5" : "0.01"}
+              precision={lengthUnit === "in" ? 1 : 3}
+              allowNull={false}
             />
           </label>
           <label className="field">
-            <span>Ware density (kg/m³)</span>
-            <input
-              type="number"
-              min="0"
-              step="10"
-              aria-label="Ware density (kg/m³)"
-              value={wareDensityKgM3}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (Number.isFinite(v) && v >= 0) setWareDensityKgM3(v);
+            <span>{isImp ? "Ware density (lb/ft³)" : "Ware density (kg/m³)"}</span>
+            <UnitNumberInput
+              ariaLabel={isImp ? "Ware density (lb/ft³)" : "Ware density (kg/m³)"}
+              valueSI={wareDensityKgM3}
+              onChangeSI={(v) => {
+                if (v !== null && Number.isFinite(v) && v >= 0) setWareDensityKgM3(v);
               }}
+              toDisplay={(kgm3) => (isImp ? kgm3 * 0.062427960576 : kgm3)}
+              fromDisplay={(v) => (isImp ? v / 0.062427960576 : v)}
+              min="0"
+              step={isImp ? "1" : "10"}
+              precision={1}
+              allowNull={false}
             />
           </label>
         </div>
@@ -313,8 +333,8 @@ export function V2ScheduleView({
           <tr>
             <th>Segment</th>
             <th>Type</th>
-            <th className="number">Target (°C)</th>
-            <th className="number">Rate (°C/hr)</th>
+            <th className="number">{isImp ? "Target (°F)" : "Target (°C)"}</th>
+            <th className="number">{isImp ? "Rate (°F/hr)" : "Rate (°C/hr)"}</th>
             <th className="number">Hold (hr)</th>
             <th>Action</th>
           </tr>
@@ -346,30 +366,27 @@ export function V2ScheduleView({
                 </select>
               </td>
               <td className="number">
-                <input
-                  type="number"
-                  aria-label={`Segment ${idx + 1} target °C`}
-                  value={seg.target_temp_c}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    if (Number.isFinite(v)) updateSegment(idx, { target_temp_c: v });
+                <UnitNumberInput
+                  ariaLabel={`Segment ${idx + 1} target ${tempUnit(units)}`}
+                  valueSI={seg.target_temp_c}
+                  onChangeSI={(v) => {
+                    if (v !== null && Number.isFinite(v)) updateSegment(idx, { target_temp_c: v });
                   }}
+                  toDisplay={(c) => cToTemp(c, units)}
+                  fromDisplay={(v) => tempToC(v, units)}
+                  precision={0}
+                  allowNull={false}
                 />
               </td>
               <td className="number">
-                <input
-                  type="number"
-                  aria-label={`Segment ${idx + 1} rate °C/hr`}
-                  value={seg.rate_c_per_hr ?? ""}
-                  onChange={(e) => {
-                    const raw = e.target.value.trim();
-                    if (raw === "") {
-                      updateSegment(idx, { rate_c_per_hr: null });
-                    } else {
-                      const v = Number(raw);
-                      if (Number.isFinite(v)) updateSegment(idx, { rate_c_per_hr: v });
-                    }
-                  }}
+                <UnitNumberInput
+                  ariaLabel={`Segment ${idx + 1} rate ${isImp ? "°F/hr" : "°C/hr"}`}
+                  valueSI={seg.rate_c_per_hr ?? null}
+                  onChangeSI={(v) => updateSegment(idx, { rate_c_per_hr: v })}
+                  toDisplay={(r) => cRateToDisplay(r, units)}
+                  fromDisplay={(v) => displayRateToC(v, units)}
+                  precision={0}
+                  allowNull
                 />
               </td>
               <td className="number">

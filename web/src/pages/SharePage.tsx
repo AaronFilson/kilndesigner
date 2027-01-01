@@ -1,10 +1,11 @@
 // Read-only shared kiln snapshot and design viewer (/share?s=... and /share/$designId).
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   api,
+  downloadTextFile,
   fetchDesign,
   useCreateDesign,
   useStartBuild,
@@ -14,8 +15,10 @@ import {
   useV2Engineering,
   useV2Geometry,
   useV2Hardware,
+  useV2ResolvedCad,
   type V2Report,
 } from "../api";
+import { CadApproximationBanner } from "../components/CadApproximationBanner";
 import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { KilnViewer3D } from "../components/KilnViewer3D";
 import { ErrorAlert } from "../components/Problems";
@@ -23,10 +26,12 @@ import { V2BomView } from "../components/V2BomView";
 import { V2ChecksView } from "../components/V2ChecksView";
 import { V2HardwareView } from "../components/V2HardwareView";
 import { V2ReportView } from "../components/V2ReportView";
-import { decodeShareSnapshot, type ShareUnits } from "../share";
+import { decodeShareSnapshot, encodeShareSnapshot, type ShareUnits } from "../share";
+import { useUnits } from "../units";
+import { clearPendingFork, NEW_DESIGN_DRAFT_KEY, savePendingFork } from "./NewDesign";
 
 type ShareTab = "analysis" | "bom" | "checks" | "hardware";
-type GeometryViewMode = "2d" | "3d";
+type GeometryViewMode = "2d" | "3d" | "cad-3d" | "cad-sheet";
 
 function ShareViewer({
   title,
@@ -42,9 +47,11 @@ function ShareViewer({
   const navigate = useNavigate();
   const createDesign = useCreateDesign();
   const startBuild = useStartBuild();
+  const { setUnits } = useUnits();
 
   const [viewDim, setViewDim] = useState<GeometryViewMode>("2d");
   const [tab, setTab] = useState<ShareTab>("analysis");
+  const [resolveOpen, setResolveOpen] = useState(false);
   const [showCourses, setShowCourses] = useState(false);
   const [ambientTempF, setAmbientTempF] = useState(40);
   const [voltageV, setVoltageV] = useState(240);
@@ -52,14 +59,35 @@ function ShareViewer({
   const [moisturePct, setMoisturePct] = useState(3);
   const [handoverTempC, setHandoverTempC] = useState(900);
 
-  const geometry = useV2Geometry(source, true, true);
+  useEffect(() => {
+    if (unitsHint) {
+      setUnits(unitsHint);
+    }
+  }, [unitsHint, setUnits]);
+
+  const editorSnapshotToken = useMemo(() => {
+    try {
+      return encodeShareSnapshot({
+        name: title,
+        source,
+        ...(unitsHint ? { units: unitsHint } : {}),
+      });
+    } catch {
+      return null;
+    }
+  }, [title, source, unitsHint]);
+
+  const cadActive = viewDim === "cad-3d" || viewDim === "cad-sheet";
+  const resolvedCad = useV2ResolvedCad(source, cadActive, 4.0);
+  const geometry = useV2Geometry(source, !cadActive, true);
   const analysis = useQuery({
-    queryKey: ["v2", "share-analysis", source],
+    queryKey: ["v2", "share-analysis", source, resolveOpen],
     enabled: tab === "analysis" && source.trim().length > 0,
     retry: false,
-    queryFn: async (): Promise<V2Report> => {
+    queryFn: async ({ signal }): Promise<V2Report> => {
       const { data, error, response } = await api.POST("/api/v2/design", {
-        body: { source, resolve: false, run_firing: false },
+        body: { source, resolve: resolveOpen, run_firing: false },
+        signal,
       });
       if (!data) {
         const detail = (error as { detail?: unknown } | undefined)?.detail;
@@ -68,32 +96,55 @@ function ShareViewer({
       return data as unknown as V2Report;
     },
   });
-  const bom = useV2Bom(source, tab === "bom");
-  const bricks = useV2Bricks(source, tab === "bom" && showCourses);
-  const checks = useV2Checks(source, tab === "checks");
+  const bom = useV2Bom(source, tab === "bom", resolveOpen);
+  const bricks = useV2Bricks(source, tab === "bom" && showCourses, resolveOpen);
+  const checks = useV2Checks(source, tab === "checks", resolveOpen);
   const engineering = useV2Engineering(source, {
     enabled: tab === "checks",
+    resolve: resolveOpen,
     moisturePct,
     handoverTempC,
   });
   const hardware = useV2Hardware(source, {
     enabled: tab === "hardware",
+    resolve: resolveOpen,
     ambientTempF,
     voltageV,
     phases,
   });
 
   const handleFork = () => {
+    try {
+      sessionStorage.setItem(NEW_DESIGN_DRAFT_KEY, source);
+    } catch {
+      // Ignore storage failures
+    }
+    savePendingFork(source);
     createDesign.reset();
     createDesign.mutate(
       { source },
       {
         onSuccess: (created) => {
+          try {
+            sessionStorage.removeItem(NEW_DESIGN_DRAFT_KEY);
+          } catch {
+            // Ignore storage failures
+          }
+          clearPendingFork();
           startBuild.mutate(created.latest.build_key);
           void navigate({ to: "/designs/$designId", params: { designId: created.id } });
         },
       },
     );
+  };
+
+  const handleDownloadYaml = () => {
+    const slug =
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9._-]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "shared-kiln";
+    downloadTextFile(`${slug}.yaml`, source, "text/yaml;charset=utf-8");
   };
 
   return (
@@ -104,17 +155,40 @@ function ShareViewer({
           {subtitle ? <span className="muted"> · {subtitle}</span> : null}
           {unitsHint ? <span className="muted"> · Snapshot units: {unitsHint}</span> : null}
         </div>
-        <button
-          type="button"
-          disabled={createDesign.isPending}
-          onClick={handleFork}
-        >
-          {createDesign.isPending ? "Forking…" : "Fork to my designs"}
-        </button>
+        <div className="share-banner-actions">
+          <button type="button" className="secondary" onClick={handleDownloadYaml}>
+            Download YAML
+          </button>
+          {editorSnapshotToken && (
+            <Link
+              to="/designs/new"
+              search={{ snapshot: editorSnapshotToken }}
+              className="button secondary"
+            >
+              Open in Editor
+            </Link>
+          )}
+          <button
+            type="button"
+            disabled={createDesign.isPending}
+            onClick={handleFork}
+          >
+            {createDesign.isPending ? "Forking…" : "Fork to my designs"}
+          </button>
+        </div>
       </div>
 
       <header className="page-header">
         <h1>{title}</h1>
+        <label className="inline-checkbox">
+          <input
+            type="checkbox"
+            checked={resolveOpen}
+            onChange={(e) => setResolveOpen(e.target.checked)}
+          />{" "}
+          Resolve open values
+        </label>
+        {resolveOpen && <span className="pill">Resolved defaults active</span>}
         <Link to="/reference" className="button secondary">
           Browse reference library
         </Link>
@@ -124,7 +198,15 @@ function ShareViewer({
 
       <section className="geometry-panel">
         <div className="geometry-header">
-          <h2>{viewDim === "2d" ? "2D Plan & Cross-Section" : "3D Interactive Model"}</h2>
+          <h2>
+            {viewDim === "cad-3d"
+              ? "Brick-by-Brick CAD (3D)"
+              : viewDim === "cad-sheet"
+                ? "Engineering Blueprint Sheet"
+                : viewDim === "2d"
+                  ? "2D Plan & Cross-Section"
+                  : "3D Interactive Model"}
+          </h2>
           <div className="tabs compact" role="group" aria-label="Geometry view">
             <button
               type="button"
@@ -142,18 +224,70 @@ function ShareViewer({
             >
               3D
             </button>
+            <button
+              type="button"
+              aria-pressed={viewDim === "cad-3d"}
+              className={`tab${viewDim === "cad-3d" ? " active" : ""}`}
+              onClick={() => setViewDim("cad-3d")}
+            >
+              Brick CAD 3D
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewDim === "cad-sheet"}
+              className={`tab${viewDim === "cad-sheet" ? " active" : ""}`}
+              onClick={() => setViewDim("cad-sheet")}
+            >
+              Blueprint Sheet
+            </button>
           </div>
         </div>
-        {geometry.isLoading && <p className="muted">Updating geometry…</p>}
-        {geometry.isError && (
-          <p className="muted">Geometry unavailable: {geometry.error.message}</p>
+        {cadActive ? (
+          <>
+            {resolvedCad.isLoading && <p className="muted">Building brick-by-brick CAD…</p>}
+            {resolvedCad.isError && (
+              <div className="cad-summary-bar">
+                <span className="muted">
+                  Brick-by-brick CAD unavailable: {resolvedCad.error.message}
+                </span>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => setViewDim("2d")}
+                >
+                  Switch to 2D
+                </button>
+              </div>
+            )}
+            {resolvedCad.data && (
+              <>
+                <CadApproximationBanner notes={resolvedCad.data.snapping_notes} />
+                {viewDim === "cad-3d" ? (
+                  <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} />
+                ) : (
+                  <img
+                    src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedCad.data.sheet_svg)}`}
+                    alt={`Engineering blueprint sheet for ${title}`}
+                    style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
+                  />
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {geometry.isLoading && <p className="muted">Updating geometry…</p>}
+            {geometry.isError && (
+              <p className="muted">Geometry unavailable: {geometry.error.message}</p>
+            )}
+            {geometry.data &&
+              (viewDim === "2d" ? (
+                <KilnDrawing2D preview={geometry.data} />
+              ) : (
+                <KilnViewer3D preview={geometry.data} />
+              ))}
+          </>
         )}
-        {geometry.data &&
-          (viewDim === "2d" ? (
-            <KilnDrawing2D preview={geometry.data} />
-          ) : (
-            <KilnViewer3D preview={geometry.data} />
-          ))}
       </section>
 
       <div className="tabs" role="tablist" aria-label="Shared design outputs">
@@ -218,7 +352,7 @@ function ShareViewer({
             bricksError={bricks.error}
             showCourses={showCourses}
             onToggleCourses={() => setShowCourses((v) => !v)}
-            resolve
+            resolve={resolveOpen}
           />
         ))}
 
@@ -254,6 +388,15 @@ function ShareViewer({
           onPhasesChange={setPhases}
         />
       )}
+
+      <aside className="safety-notice" role="note" aria-label="Safety and code compliance notice">
+        <strong>Safety, Codes &amp; Refractory Handling Notice:</strong> These results are
+        engineering estimates, not stamped drawings or code certifications. Verify structural
+        stability, electrical wiring/NEC, gas piping and NFPA 54 / 58 / 86 venting, combustible
+        clearances, and local permits with qualified professionals before building or firing. Use
+        wet cutting or exhaust ventilation and NIOSH P100/N95 respirators when working with
+        insulating firebrick, castables, or ceramic fiber.
+      </aside>
     </main>
   );
 }

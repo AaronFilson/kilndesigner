@@ -885,6 +885,16 @@ def test_choice_sensitivity_physics_and_none_guard() -> None:
     assert any("walls" in p or "thickness" in p for p in elec_paths)
     assert any("heat" in p or "rating" in p or "power" in p for p in elec_paths)
 
+    # Also computes sensitivity when resolve=False and transient firing runs
+    rep_strict, fire_strict = v2.design_spec_with_firing(
+        elec_spec,
+        run_firing=True,
+        resolve=False,
+        n_rays=300,
+    )
+    if fire_strict is not None:
+        assert rep_strict.sensitivity
+
 
 def test_transient_firing_fallback_records_explicit_step(
     monkeypatch: pytest.MonkeyPatch,
@@ -964,3 +974,30 @@ def test_transient_firing_fallback_records_explicit_step(
     fb_steps2 = [s for s in rep2.steps if s.name == "Transient firing fallback"]
     assert len(fb_steps2) == 1
     assert fb_steps2[0].value == "Linear gas schedule"
+
+
+def test_resolve_firing_limit_caps_extreme_duration_and_allows_wood_kiln() -> None:
+    from kilndesigner.v2.report import (
+        MAX_FIRING_DURATION_S,
+        _resolve_firing_limit,  # pyright: ignore[reportPrivateUsage]
+    )
+
+    bizen = load_spec(DESIGN2_DIR / "fujiwara-bizen.yaml")
+    assert bizen.firing is not None
+    # 7-day wood kiln with resolve=True 1.35x headroom passes cleanly
+    resolved_bizen = _resolve_firing_limit(bizen, None, resolve=True)
+    assert 604_800.0 < resolved_bizen <= MAX_FIRING_DURATION_S
+
+    # Explicit firing_limit_s above 21 days is rejected
+    with pytest.raises(NotModelledError, match="exceeds maximum modelled"):
+        _resolve_firing_limit(bizen, MAX_FIRING_DURATION_S + 1.0)
+
+    # Huge YAML firing.time (e.g. 1e9 s) is rejected cleanly before np.arange
+    huge = replace(
+        bizen,
+        firing=replace(bizen.firing, time=Band(lo=1.0e9, hi=1.0e9, nominal=1.0e9)),
+    )
+    with pytest.raises(NotModelledError, match="exceeds maximum modelled"):
+        _resolve_firing_limit(huge, None, resolve=False)
+    with pytest.raises(NotModelledError, match="exceeds maximum modelled"):
+        _resolve_firing_limit(huge, None, resolve=True)

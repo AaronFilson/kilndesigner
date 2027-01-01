@@ -252,7 +252,7 @@ function EngineeringSummaryCards({
             <dt>Bearing pressure</dt>
             <dd>
               {foundation.bearing_pressure_kpa != null
-                ? `${formatNumber(foundation.bearing_pressure_kpa)} kPa`
+                ? formatValue(foundation.bearing_pressure_kpa, "kPa", units)
                 : "—"}
             </dd>
           </div>
@@ -311,7 +311,7 @@ function EngineeringSummaryCards({
                       : "—"}
                   </td>
                   <td className="number">
-                    {door.max_moment_nm != null ? `${formatNumber(door.max_moment_nm)} N·m` : "—"}
+                    {door.max_moment_nm != null ? formatValue(door.max_moment_nm, "N·m", units) : "—"}
                   </td>
                   <td className="number">
                     {door.required_sx_in3 != null ? `${formatNumber(door.required_sx_in3)} in³` : "—"}
