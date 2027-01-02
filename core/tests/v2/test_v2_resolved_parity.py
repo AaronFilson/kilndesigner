@@ -37,7 +37,7 @@ def test_all_resolved_to_design2_pairs_exist() -> None:
     assert len(RESOLVED_TO_DESIGN2) >= 50
     for rid, d2id in RESOLVED_TO_DESIGN2.items():
         assert (EXAMPLES / "resolved" / f"{rid}.yaml").is_file(), rid
-        assert (EXAMPLES / "design2" / f"{d2id}.yaml").is_file(), d2id
+        assert (EXAMPLES / "archive" / "design2" / f"{d2id}.yaml").is_file(), d2id
 
 
 @pytest.mark.parametrize(
@@ -45,7 +45,7 @@ def test_all_resolved_to_design2_pairs_exist() -> None:
     ["skutt-km-1227-3", "kahler-salt", "olsen-kit-24", "olsen-oil-drip"],
 )
 def test_v2_vs_resolved_parity_across_kiln_families(rid: str) -> None:
-    d2_path = EXAMPLES / "design2" / f"{RESOLVED_TO_DESIGN2[rid]}.yaml"
+    d2_path = EXAMPLES / "archive" / "design2" / f"{RESOLVED_TO_DESIGN2[rid]}.yaml"
     spec = from_design(parse_design2(d2_path.read_text(encoding="utf-8"), folder=d2_path.parent))
     res_spec = resolve_spec(spec).spec
     v2_rep = design_spec(res_spec)

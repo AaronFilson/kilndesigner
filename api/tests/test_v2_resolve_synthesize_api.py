@@ -249,3 +249,25 @@ async def test_schema3_first_class_api_and_tasks(
 
     bad_s3 = await v2_client.post("/api/v2/design", json={"source": "schema: 3\nname: bad\n"})
     assert bad_s3.status_code == 422
+
+    cad_ok = await v2_client.post(
+        "/api/v2/resolved-cad", json={"source": resolved_src, "tolerance_mm": 8.0}
+    )
+    assert cad_ok.status_code == 200, cad_ok.text
+    assert cad_ok.json()["part_count"] > 0
+
+    cad_malformed = await v2_client.post(
+        "/api/v2/resolved-cad", json={"source": "name: [unclosed\n"}
+    )
+    assert cad_malformed.status_code == 422
+
+    cad_legacy = await v2_client.post(
+        "/api/v2/resolved-cad",
+        json={"source": "name: Legacy v1 kiln\nchamber:\n  width: 22.5 in\n"},
+    )
+    assert cad_legacy.status_code == 422
+
+    cad_bad_s3 = await v2_client.post(
+        "/api/v2/resolved-cad", json={"source": "schema: 3\nname: bad\n"}
+    )
+    assert cad_bad_s3.status_code == 422

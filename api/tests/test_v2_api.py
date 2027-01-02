@@ -169,10 +169,11 @@ class _FakeSession:
         cols = [c.key for c in stmt.selected_columns]
         if "WHERE design_version.schema_version" in text:
             sv = next(iter(params.values()))
+            allowed = set(sv) if isinstance(sv, (list, tuple, set, frozenset)) else {sv}
             matches = [
                 tuple(getattr(v, col) for col in cols)
                 for v in self.store.versions
-                if v.schema_version == sv
+                if v.schema_version in allowed
             ]
             return _FakeResult(matches)
         key = next(iter(params.values()))

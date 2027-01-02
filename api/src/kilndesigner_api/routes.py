@@ -1713,14 +1713,25 @@ async def post_v2_resolved_cad(
             resolved_cad_from_spec,
         )
 
-        if body.source is not None:
-            raw_doc = read_yaml(body.source)
-            if isinstance(raw_doc, dict) and raw_doc.get("schema") == 3:
-                payload = resolved_cad_from_source(body.source, tolerance_mm=body.tolerance_mm)
-                return schemas.V2ResolvedCadResponse.model_validate(payload)
-        spec = read_v2_design(body)
-        built = resolved_cad_from_spec(spec, tolerance_mm=body.tolerance_mm)
-        return schemas.V2ResolvedCadResponse.model_validate(built.to_dict())
+        try:
+            if body.source is not None:
+                raw_doc = read_yaml(body.source)
+                if isinstance(raw_doc, dict) and raw_doc.get("schema") == 3:
+                    payload = resolved_cad_from_source(body.source, tolerance_mm=body.tolerance_mm)
+                    return schemas.V2ResolvedCadResponse.model_validate(payload)
+            spec = read_v2_design(body)
+            built = resolved_cad_from_spec(spec, tolerance_mm=body.tolerance_mm)
+            return schemas.V2ResolvedCadResponse.model_validate(built.to_dict())
+        except (
+            DesignFileError,
+            yaml.YAMLError,
+            ValidationError,
+            ValueError,
+            KeyError,
+            TypeError,
+            NotModelledError,
+        ) as exc:
+            raise InvalidDesignError([schemas.Problem(loc=[], msg=str(exc))]) from exc
 
     return await anyio.to_thread.run_sync(_run)
 

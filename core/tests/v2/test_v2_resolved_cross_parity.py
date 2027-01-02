@@ -376,7 +376,7 @@ def _collect_library_refs(node: object, out: set[str]) -> None:
 def test_all_57_resolved_to_design2_metadata_and_material_consistency() -> None:
     assert len(RESOLVED_TO_DESIGN2) == 57
     resolved_dir = EXAMPLES / "resolved"
-    design2_dir = EXAMPLES / "design2"
+    design2_dir = EXAMPLES / "archive" / "design2"
     known_materials = set(library.materials().keys())
     checked_d2: set[str] = set()
 
@@ -424,7 +424,7 @@ def test_all_57_resolved_to_design2_metadata_and_material_consistency() -> None:
 def test_exact_cad_bom_overlay_cross_engine_parity(rid: str) -> None:
     d2id = RESOLVED_TO_DESIGN2[rid]
     assert d2id is not None
-    d2_path = EXAMPLES / "design2" / f"{d2id}.yaml"
+    d2_path = EXAMPLES / "archive" / "design2" / f"{d2id}.yaml"
     res_spec = resolve_spec(
         from_design(parse_design2(d2_path.read_text(encoding="utf-8"), folder=d2_path.parent))
     ).spec
@@ -477,7 +477,7 @@ def test_exact_cad_bom_overlay_cross_engine_parity(rid: str) -> None:
 @pytest.mark.geometry
 def test_exact_cad_bom_from_yaml_and_spec_wrapper() -> None:
     yaml_text = (EXAMPLES / "resolved" / "skutt-km-1227-3.yaml").read_text(encoding="utf-8")
-    d2_path = EXAMPLES / "design2" / "example-round-electric.yaml"
+    d2_path = EXAMPLES / "archive" / "design2" / "example-round-electric.yaml"
     res_spec = resolve_spec(
         from_design(parse_design2(d2_path.read_text(encoding="utf-8"), folder=d2_path.parent))
     ).spec
