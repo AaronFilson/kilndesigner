@@ -1,6 +1,6 @@
 # Design 3 Cutover & Old Model Cleanup Status (2026-12-16)
 
-Summary of **Phases 1–4** ([ADR 0020](../adr/0020-retire-design2-procedural-models.md)) after all 52/52 built reference kilns (57 total `schema: 3` models across 19 kinds) merged into `main` and legacy procedural previews were retired.
+Summary of **Phases 1–4** ([ADR 0020](../adr/0020-retire-design2-procedural-models.md)) after all 52/52 built reference kilns (57 total `schema: 3` models across 20 kinds) merged into `main` and legacy procedural previews were retired.
 
 ---
 

@@ -16,7 +16,7 @@ Call uv by its full path, `C:/Users/bellows/.local/bin/uv.exe` on Windows (or `~
 | Lint and format | `uv run ruff check --fix .` then `uv run ruff format .` |
 | Types (strict) | `uv run pyright` |
 | The engine stays pure (ADR 0002) | `uv run lint-imports` |
-| The CLI | `uv run kilndesigner v2-design examples/design2/template-electric-front-loader.yaml --out out/front-loader` |
+| The CLI | `uv run kilndesigner v2-design examples/archive/design2/template-electric-front-loader.yaml --out out/front-loader` |
 | The MCP server (ADR 0016) | `uv run kilndesigner-mcp` (stdio, for Claude Code: `claude mcp add kilndesigner -- <uv> run --directory <repo> kilndesigner-mcp`); `--http` serves stateless Streamable HTTP on 127.0.0.1:8000/mcp |
 
 Run all five checks before committing; CI runs the same ones.

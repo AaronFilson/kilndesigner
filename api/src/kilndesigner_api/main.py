@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import hmac
+import os
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -238,6 +239,15 @@ def _install_security_headers(
         return response
 
 
+def _mcp_allowed_hosts(settings: Settings) -> set[str]:
+    hosts = set(settings.allowed_hosts)
+    if settings.domain:
+        hosts.add(settings.domain)
+    if os.environ.get("K_SERVICE"):
+        hosts.add(".run.app")
+    return hosts
+
+
 def create_app(settings: Settings | None = None, runner: JobRunner | None = None) -> FastAPI:
     settings = settings or get_settings()
 
@@ -276,6 +286,7 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
         allowed_origins=set(settings.cors_origins),
         limiter=app.state.compute_limiter,
         trust_proxy_hops=settings.trust_proxy_hops,
+        allowed_hosts=_mcp_allowed_hosts(settings),
     )
     app.router.routes.append(
         Route("/mcp", endpoint=mcp_asgi, methods=["GET", "POST", "DELETE", "OPTIONS"])

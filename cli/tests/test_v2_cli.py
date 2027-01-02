@@ -1468,6 +1468,22 @@ def test_calibrate_log_and_export_burner_molds_cli(tmp_path: Path) -> None:
     bad_log.write_text("x\n", encoding="utf-8")
     assert runner.invoke(app, ["calibrate-log", str(FAST_FIRE), str(bad_log)]).exit_code == 2
 
+    skutt_s3 = Path(__file__).parents[2] / "examples" / "resolved" / "skutt-km-1227-3.yaml"
+    s3_check = runner.invoke(app, ["v2-check", str(skutt_s3)])
+    assert s3_check.exit_code == 0, s3_check.output
+    s3_bom = runner.invoke(app, ["v2-bom", str(skutt_s3), "--json"])
+    assert s3_bom.exit_code == 0, s3_bom.output
+    assert json.loads(s3_bom.output)["total_bricks"] > 0
+    s3_cal = runner.invoke(
+        app, ["calibrate-log", str(skutt_s3), str(log_path), "--no-calibrate", "--json"]
+    )
+    assert s3_cal.exit_code == 0, s3_cal.output
+    assert json.loads(s3_cal.output)["point_count"] == 5
+
+    bad_s3 = tmp_path / "bad-s3.yaml"
+    bad_s3.write_text("schema: 3\nname: bad\n", encoding="utf-8")
+    assert runner.invoke(app, ["v2-check", str(bad_s3)]).exit_code == 2
+
     molds_out = tmp_path / "molds"
     exp_res = runner.invoke(
         app,

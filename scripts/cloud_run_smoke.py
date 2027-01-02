@@ -227,6 +227,26 @@ def run_smoke(
         "/api/v2/resolved models (detail, mesh, sheet.svg)"
     )
 
+    # 7. Hosted Streamable HTTP MCP endpoint (/mcp)
+    st_mcp, _, mcp_body = _request(
+        base_url,
+        "/mcp",
+        headers={**auth, "Accept": "application/json, text/event-stream"},
+        json_body={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+    )
+    assert st_mcp == 200, f"POST /mcp tools/list returned {st_mcp}: {mcp_body!r}"
+    mcp_tools = {
+        t.get("name")
+        for t in json.loads(mcp_body).get("result", {}).get("tools", [])
+        if isinstance(t, dict)
+    }
+    assert {
+        "analyze_resolved_kiln",
+        "compare_firing_log",
+        "describe_cast_burner_mold_kits",
+    } <= mcp_tools, f"Missing expected MCP tools in /mcp tools/list: {mcp_tools!r}"
+    print(f"[ok] POST /mcp tools/list -> 200 ({len(mcp_tools)} tools)")
+
 
 def main() -> int:
     url = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SMOKE_URL", "")

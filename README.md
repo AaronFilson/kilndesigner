@@ -15,13 +15,13 @@ and browse the reference kilns; an account keeps your designs. The first page ca
 minute to appear when the site has been idle.
 
 **Where it stands:** an active engineering prototype.
-- **85 `schema: 2` (`design2`) YAML specifications** in `examples/design2/`, including **52
-  transcribed book/manual reference kilns** (all **52/52 standing** in Engine v2 limit analysis
+- **85 archived `schema: 2` (`design2`) YAML specifications** in `examples/archive/design2/`, including
+  **52 transcribed book/manual reference kilns** (all **52/52 standing** in Engine v2 limit analysis
   with zero evaluation errors), plus starter templates and user examples.
 - **57 hand-resolved `schema: 3` CAD models** in `examples/resolved/` across **20 OpenCascade
   B-Rep kiln builders**.
-- **Automatic user-design CAD bridging** across **8 parameterized OpenCascade builders**, so new
-  designs render real coursed brickwork, arches, steel buckstays, doors, and burner plumbing
+- **Automatic user-design CAD bridging & synthesis** across **9 parameterized OpenCascade builders**,
+  so new designs render real coursed brickwork, arches, steel buckstays, doors, and burner plumbing
   instead of blocky schematics.
 
 Kilndesigner gives engineering guidance; see [Safety](#safety).
@@ -37,41 +37,47 @@ reference cohort benchmarking live. See [the plan](docs/planning/02-plan.md), th
 
 ```
 uv sync
-uv run kilndesigner check examples/design2/template-electric-front-loader.yaml
-uv run kilndesigner v2-design examples/design2/template-electric-front-loader.yaml --resolve --run-firing --out out/front-loader
-uv run kilndesigner v2-geometry examples/design2/template-electric-front-loader.yaml --svg out/front-loader/blueprint.svg --dxf out/front-loader/blueprint.dxf
-uv run kilndesigner v2-bom examples/design2/template-electric-front-loader.yaml
-uv run kilndesigner v2-plan examples/design2/template-electric-front-loader.yaml --out out/front-loader/build-plan.html
-uv run kilndesigner v2-compare examples/design2/pnw-hybrid-crossdraft.yaml examples/design2/example-pnw-hybrid-crossdraft-budget.yaml
+uv run kilndesigner check examples/resolved/skutt-km-1227-3.yaml
+uv run kilndesigner v2-design examples/archive/design2/template-electric-front-loader.yaml --resolve --run-firing --out out/front-loader
+uv run kilndesigner v2-bom examples/resolved/skutt-km-1227-3.yaml
+uv run kilndesigner v2-plan examples/archive/design2/template-electric-front-loader.yaml --out out/front-loader/build-plan.html
+uv run kilndesigner v2-compare examples/archive/design2/pnw-hybrid-crossdraft.yaml examples/archive/design2/example-pnw-hybrid-crossdraft-budget.yaml
+uv run kilndesigner calibrate-log examples/resolved/skutt-km-1227-3.yaml path/to/firing-log.csv
+uv run kilndesigner export-burner-molds --out out/burner-molds
 uv run kilndesigner kiln-bom skutt-km-1227-3
 uv run kilndesigner kiln-dxf skutt-km-1227-3 --out out/skutt.dxf
 ```
 
 ### CLI commands
 
-**Engine v2 (`schema: 2`):**
-- `check` / `v2-check` — validate a design YAML (`design2` parser and structural checks).
+**Engine v2 (`schema: 2` & `schema: 3` YAML inputs):**
+All `v2-*` commands accept both `schema: 3` (`examples/resolved/*.yaml`) and archived `schema: 2` (`examples/archive/design2/*.yaml`) files:
+- `check` / `v2-check` — validate a design YAML (`schema: 2` or `schema: 3`).
 - `schema` — emit the JSON schema.
 - `v2-catalog` — browse and filter templates, reference kilns, and user examples.
 - `v2-design` — write `v2-report.json` (statics, heat, cohort benchmarking, provenance steps, and
   explicit `missing` fields); `--run-firing` runs transient DAE simulation and feeds hot wall
   profiles into statics.
 - `v2-simulate` — run transient firing and write Parquet time-series results queried via DuckDB.
-- `v2-geometry` — extract 2D plan and cross-section SVG previews and dimensions.
+- `v2-geometry` — extract internal 2D envelope preview and dimensions.
 - `v2-bom` — generate brick, insulation, and hardware bills of materials plus castable batch sheets.
 - `v2-bricks` — compute course-by-course running-bond brick schedules, arch tapers, and mortar.
 - `v2-hardware` — size steel buckstays/bands, electric elements, and gas supply manifolds.
 - `v2-schedule` — generate firing ramp schedules, furniture layouts, and controller programs.
 - `v2-engineering` — evaluate foundation slab, door-header, hybrid firing, and check sheets.
 - `v2-plan` — write printable SVG/HTML build plans combining drawings, BOMs, and checks.
-- `v2-compare` — compare two `schema: 2` designs side by side.
+- `v2-compare` — compare two designs side by side.
 - `v2-synthesize` — synthesize a `schema: 2` (and brick-snapped `schema: 3`) design from a brief.
+- `calibrate-log` — compare a measured controller firing log (`.json`/`.csv`) against Engine v2
+  and fit bounded thermal wall/loss calibration scales.
 
-**Resolved CAD (`schema: 3`) & audits:**
+**Resolved CAD (`schema: 3`), burner molds & audits:**
 - `kiln` — build a hand-resolved `schema: 3` model's solid, drawings, heat chart, and report.
 - `kiln-verify` — verify a resolved CAD solid for overlaps, connectivity, and dimensional checks.
 - `kiln-bom` — compute the exact material-grouped BOM directly from the OpenCascade B-Rep solid.
 - `kiln-dxf` — export plan and section cuts directly from the OpenCascade B-Rep solid to DXF.
+- `export-burner-molds` — generate parametric `v4.3` cast Mizzou main `3+3` ribbon burner and
+  zero-gap Ransome `P8SSC` pilot 3D-print mold kits (`.stl`, `.step`, README, `.zip`).
 - `uv run python scripts/audit_reference_consistency.py --md <out.md> --json <out.json>` — audit
   all 52 `design2` reference kilns, all 57 `schema: 3` models, and `BuilderDraft` round-trips.
 - `uv run python scripts/build_reference_cohort_catalog.py` — regenerate the packaged 52-kiln
@@ -123,21 +129,20 @@ never substituting hidden defaults:
 
 4. **Brick-by-Brick OpenCascade CAD & Drawings (`schema: 3`)**
    - `kilndesigner.resolved.from_spec` (`POST /api/v2/resolved-cad`) translates arbitrary user
-     `schema: 2` designs into overlap-checked OpenCascade B-Rep assemblies across 8 parameterized
-     builders: `box-electric`, `round-electric`, `catenary`, `groundhog`, `crossdraft`,
-     `updraft-box`, `box-gas`, and `downdraft-fuel`.
-   - Every generated solid runs an exact OpenCascade `overlaps()` guard with bounded caching and
-     falls back to a conservative baseline brick grid only if user dimensions force a collision;
-     all snapping adjustments are surfaced in the UI.
+     `schema: 2` or `schema: 3` designs into overlap-checked OpenCascade B-Rep assemblies across
+     9 parameterized builders: `box-electric`, `round-electric`, `catenary`, `groundhog`,
+     `crossdraft`, `updraft-box`, `updraft-car`, `box-gas`, and `downdraft-fuel`.
+   - Every generated solid runs an exact OpenCascade `overlaps()` guard with geometry-keyed
+     caching and falls back to a conservative baseline brick grid only if user dimensions force a
+     collision; all snapping adjustments are surfaced in the UI.
    - Hand-resolved reference models in `examples/resolved/` span all 20 OpenCascade builders
      (adding `bizen`, `chamber-kiln`, `climbing`, `fast-fire`, `multi-directional`, `phoenix`,
-     `round-downdraft`, `round-fuel`, `round-open`, `tube-kiln`, `updraft-car`, and
-     `vault-updraft`).
-   - On `/designs/<id>`, user designs default to interactive **Brick CAD 3D** (WebGL with SVG 3D
+     `round-downdraft`, `round-fuel`, `round-open`, `tube-kiln`, and `vault-updraft`).
+   - On `/designs/<id>`, user designs render interactive **Brick CAD 3D** (WebGL with SVG 3D
      fallback, cutaway planes, roof/door/steel/plumbing toggles, masonry/steel/plumbing counts,
      estimated mass, `schema: 3` YAML export, and blueprint SVG export) and multi-view orthographic
-     **Engineering Blueprint Sheets**, with **Schematic 2D/3D** still available alongside BOMs,
-     castables, DXF export, schedules, and interactive check sheets.
+     **Engineering Blueprint Sheets** alongside BOMs, castables, DXF export, schedules, firing-log
+     calibration, and interactive check sheets.
 
 ### Known limitations & honest boundaries
 
@@ -198,8 +203,10 @@ stops.
 - `api/`: the FastAPI service — designs, versions, builds, simulations, Engine v2 analysis, and
   `POST /api/v2/resolved-cad` brick CAD generation.
 - `worker/`: the arq worker running Engine v2 builds and transient firing simulations.
-- `mcp-server/`: the `kilndesigner-mcp` Model Context Protocol server for AI-assisted kiln
-  validation and analysis.
+- `mcp-server/`: the `kilndesigner-mcp` Model Context Protocol server (`stdio` and hosted
+  stateless Streamable HTTP `/mcp`, with registry metadata in `mcp-server/server.json`) for
+  AI-assisted kiln validation, `schema: 3` CAD analysis, firing-log calibration, and mold kit
+  descriptions.
 - `web/` & `packages/api-client/`: the React 19 + TanStack Router + CodeMirror web app (interactive
   WebGL Brick CAD 3D viewer, orthographic Blueprint Sheets, Reference Cohort Benchmarking panel,
   Visual Form editor, Guided Wizard, BOM/castables, schedules, check sheets, and design comparison)

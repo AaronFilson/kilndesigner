@@ -1,6 +1,6 @@
 # 5. Geometry is built only in Python (build123d) and served as glTF
 
-- **Status:** superseded (by [ADR 0017](0017-engine-v2.md) and the pure-`KilnSpec` 2D SVG + zero-dependency native WebGL 3D architecture)
+- **Status:** superseded (by [ADR 0017](0017-engine-v2.md), [ADR 0019](0019-design3-format.md), and [ADR 0020](0020-retire-design2-procedural-models.md))
 - **Date:** 2026-10-21
 
 ## Context

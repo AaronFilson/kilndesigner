@@ -183,15 +183,17 @@ kilndesigner/                 uv workspace
 | [0009](../adr/0009-physics-checked-against-published-references.md) | The physics is checked against published references, in CI |
 | [0010](../adr/0010-react-and-react-three-fiber.md) | The web app is React with React Three Fiber |
 | [0011](../adr/0011-hosted-on-one-ec2-instance.md) | The hosted app is the self-hosted compose file on one EC2 instance |
-| [0012](../adr/0012-combustion-with-cantera.md) | Combustion is modelled with Cantera, not a rule of thumb (proposed) |
-| [0013](../adr/0013-checks-as-evaluable-sheets.md) | Every warning and error is a sheet of formulas you can edit (proposed) |
-| [0014](../adr/0014-built-kilns-are-the-reference.md) | Built kilns are the reference: a rule that fails one is the rule's fault (proposed) |
-| [0015](../adr/0015-firing-simulation.md) | The firing is simulated by a 1D finite-volume wall per face (proposed; v1, replaced by 0017's heat model) |
-| [0016](../adr/0016-mcp-server.md) | AI assistants reach the engine through an MCP server that returns the working (proposed) |
-| [0017](../adr/0017-engine-v2.md) | Engine v2: heat and statics rebuilt from first principles, validated on the reference kilns (accepted) |
+| [0012](../adr/0012-combustion-with-cantera.md) | Combustion is modelled with Cantera, not a rule of thumb |
+| [0013](../adr/0013-checks-as-evaluable-sheets.md) | Every warning and error is a sheet of formulas you can edit |
+| [0014](../adr/0014-built-kilns-are-the-reference.md) | Built kilns are the reference: a rule that fails one is the rule's fault |
+| [0015](../adr/0015-firing-simulation.md) | The firing is simulated by a 1D finite-volume wall per face (superseded by 0017's heat model) |
+| [0016](../adr/0016-mcp-server.md) | AI assistants reach the engine through an MCP server that returns the working |
+| [0017](../adr/0017-engine-v2.md) | Engine v2: heat and statics rebuilt from first principles, validated on the reference kilns |
+| [0018](../adr/0018-design-format.md) | Design 2 YAML format with source tracking and explicit unknowns |
+| [0019](../adr/0019-design3-format.md) | Design 3: unified `schema: 3` brick-by-brick OpenCascade CAD format |
+| [0020](../adr/0020-retire-design2-procedural-models.md) | Phased retirement of legacy procedural `design2` / `v2` geometry and archival corpus |
 
-ADRs 0002–0016 are still marked proposed, though M0–M8 shipped on them. Accepting the ones
-still in force (and marking 0015 superseded by 0017 once v2 stands in) is the owner's call.
+See [`docs/adr/README.md`](../adr/README.md) for the authoritative accepted/superseded status of ADRs 0001–0020.
 
 ## The engineering, by kiln type
 
@@ -236,6 +238,14 @@ references used. The plans print the working, so a builder can check it.
 - The heat and statics milestones below describe v1. Their results aren't to be relied on until
   v2 is rebuilt.
 - Engine v2 is the focus until it works as a whole: statics first, then heat.
+
+### Current status (2027-01-01)
+
+- **Milestones M0–M9 merged to `main`:** Engine v2, hosted Cloud Run production deployment (`https://kilndesigner.glazecalcapp.com`), and all three post-cutover tracks are live on `main` (PR #53):
+  - **ADR 0020 `schema: 3` cutover complete:** all 57 resolved CAD models across 20 OpenCascade builders are primary across the UI, API, and MCP; legacy `v2/geometry.py`, `POST /api/v2/geometry`, `KilnDrawing2D.tsx`, `buildKilnMesh`, and `fds.py` are retired; `examples/design2/` is archived under `examples/archive/design2/`.
+  - **M8 hosted `/mcp` & registry metadata:** stateless Streamable HTTP `/mcp` is mounted inside FastAPI with Host/Origin/rate-limit protection and described in `mcp-server/server.json`.
+  - **M9 controller firing-log calibration:** `.json`/`.csv` firing-log comparison and bounded wall/loss calibration shipped in `v2/firing_logs.py`, `POST /api/v2/firing-log/compare`, CLI `calibrate-log`, MCP, and `FiringLogCalibrationCard.tsx`.
+  - **Parametric `v4.3` cast burner/pilot mold kits:** Main `3+3` ribbon burner and zero-gap Ransome `P8SSC` pilot kits live in `kilndesigner.resolved.burner_molds` and `kilndesigner export-burner-molds` (zero binary STL/STEP blobs in git).
 
 ### Where things stand (2026-11-18)
 

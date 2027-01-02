@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import cache
 from pathlib import Path
 
-from pydantic import PositiveInt
+from pydantic import Field, PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     """How many builds the worker runs at once (10 is arq's default). Each one wants a CPU and a
     few hundred MB, so a small machine should run one at a time."""
     cors_origins: list[str] = ["http://localhost:5173"]
+    domain: str | None = None
+    """Public deployment hostname (``KILNDESIGNER_DOMAIN``) permitted on hosted ``/mcp``."""
+    allowed_hosts: list[str] = Field(default_factory=list)
+    """Additional exact hostnames or multi-label ``.domain.tld`` suffixes allowed on ``/mcp``."""
     static_dir: Path | None = None
     """Optional built ``web/dist`` directory served by FastAPI (Cloud Run single-container mode)."""
     basic_auth_user: str | None = None
