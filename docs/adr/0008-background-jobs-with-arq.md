@@ -1,6 +1,6 @@
 # 8. Slow work runs as jobs on Valkey and arq, or in process for the CLI
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-21
 
 ## Context

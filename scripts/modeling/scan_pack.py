@@ -26,7 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SCAN_INDEX = ROOT / "docs" / "research" / "scan-index.yaml"
-DEFAULT_DESIGN2_DIR = ROOT / "examples" / "design2"
+DEFAULT_DESIGN2_DIR = ROOT / "examples" / "archive" / "design2"
 DEFAULT_OCR_DIR = ROOT / "scratch" / "pdf-cache" / "kiln-reference"
 DEFAULT_OUT_ROOT = ROOT / "scratch" / "packs"
 

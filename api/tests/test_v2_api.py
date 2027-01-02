@@ -34,7 +34,7 @@ from kilndesigner_api.tasks import (
 pytestmark = pytest.mark.anyio
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
-DESIGN2 = EXAMPLES / "design2"
+DESIGN2 = EXAMPLES / "archive" / "design2"
 FAST_FIRE = DESIGN2 / "fast-fire.yaml"
 OLSEN_24 = DESIGN2 / "olsen-kit-24.yaml"
 TEMPLATE_ELECTRIC = DESIGN2 / "template-round-electric.yaml"
@@ -169,10 +169,11 @@ class _FakeSession:
         cols = [c.key for c in stmt.selected_columns]
         if "WHERE design_version.schema_version" in text:
             sv = next(iter(params.values()))
+            allowed = set(sv) if isinstance(sv, (list, tuple, set, frozenset)) else {sv}
             matches = [
                 tuple(getattr(v, col) for col in cols)
                 for v in self.store.versions
-                if v.schema_version == sv
+                if v.schema_version in allowed
             ]
             return _FakeResult(matches)
         key = next(iter(params.values()))
@@ -965,37 +966,6 @@ async def test_v2_catalog_caches_and_refreshes_on_change(
     assert [item["id"] for item in updated.json()] == ["a", "b"]
 
 
-async def test_v2_geometry_returns_preview_and_rejects_invalid(
-    v2_client: httpx.AsyncClient,
-) -> None:
-    fast_src = FAST_FIRE.read_text(encoding="utf-8")
-    resp = await v2_client.post("/api/v2/geometry", json={"source": fast_src})
-    assert resp.status_code == 200, resp.text
-    preview = schemas.V2GeometryPreview.model_validate(resp.json())
-    assert preview.id == "fast-fire"
-    assert preview.units == "m"
-    assert preview.plan_bounds is not None
-    assert preview.section_bounds is not None
-    assert len(preview.chambers) == 1
-    assert len(preview.roofs) == 1
-    assert len(preview.fireboxes) == 2
-    assert len(preview.bag_walls) == 4
-    assert len(preview.chimneys) == 1
-    assert preview.dimensions
-
-    # JSON document input with follows:
-    tmpl_doc = read_yaml(TEMPLATE_ELECTRIC.read_text(encoding="utf-8"))
-    tmpl_resp = await v2_client.post("/api/v2/geometry", json={"document": tmpl_doc})
-    assert tmpl_resp.status_code == 200, tmpl_resp.text
-    tmpl_preview = schemas.V2GeometryPreview.model_validate(tmpl_resp.json())
-    assert tmpl_preview.chambers[0].plan == "polygon"
-    assert tmpl_preview.chambers[0].sides == 12
-
-    bad_schema = await v2_client.post("/api/v2/geometry", json={"source": "schema: 2\nname: bad\n"})
-    assert bad_schema.status_code == 422
-    assert bad_schema.json()["detail"]
-
-
 async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) -> None:
     fast_src = FAST_FIRE.read_text(encoding="utf-8")
 
@@ -1007,6 +977,50 @@ async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) ->
     assert bom.total_bricks_with_waste >= bom.total_bricks
     assert bom.totals_by_material
     assert bom.steps
+    assert bom.exact_cad_bom is None
+
+    # include_cad=True delegates to cad_bom_overlay_for_spec (both None and overlay paths).
+    from unittest.mock import patch
+
+    from kilndesigner.resolved.bom_bridge import (
+        CadMasonrySummary,
+        ExactCadBomOverlay,
+    )
+
+    sample_overlay = ExactCadBomOverlay(
+        model_id="olsen-fast-fire",
+        kind="fast-fire",
+        part_count=120,
+        total_volume_m3=0.42,
+        masonry=CadMasonrySummary(
+            whole_bricks=100,
+            cut_bricks=15,
+            special_bricks=5,
+            castable_parts=0,
+            gaskets=0,
+            total_masonry_parts=120,
+            counts_by_kind={"brick": 100},
+        ),
+        steel_cut_list=(),
+        door_hardware=(),
+        plumbing_train=(),
+        delta=None,
+    )
+    with patch("kilndesigner_api.routes.cad_bom_overlay_for_spec", return_value=sample_overlay):
+        cad_bom_resp = await v2_client.post(
+            "/api/v2/bom", json={"source": fast_src, "include_cad": True}
+        )
+    assert cad_bom_resp.status_code == 200, cad_bom_resp.text
+    cad_bom = schemas.V2BomResponse.model_validate(cad_bom_resp.json())
+    assert cad_bom.exact_cad_bom is not None
+    assert cad_bom.exact_cad_bom.model_id == "olsen-fast-fire"
+
+    with patch("kilndesigner_api.routes.cad_bom_overlay_for_spec", return_value=None):
+        no_cad_resp = await v2_client.post(
+            "/api/v2/bom", json={"source": fast_src, "include_cad": True}
+        )
+    assert no_cad_resp.status_code == 200, no_cad_resp.text
+    assert schemas.V2BomResponse.model_validate(no_cad_resp.json()).exact_cad_bom is None
 
     checks_resp = await v2_client.post("/api/v2/checks", json={"source": fast_src})
     assert checks_resp.status_code == 200, checks_resp.text
@@ -1029,18 +1043,10 @@ async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) ->
         bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
         assert bad.status_code == 422, ep
 
-    # Resolved geometry preview + SVG/DXF/HTML with architectural choices & walls
+    # Resolved SVG/DXF/HTML with architectural choices & walls
     bidai_src = (
-        Path(__file__).resolve().parents[2] / "examples" / "design2" / "bidai.yaml"
+        Path(__file__).resolve().parents[2] / "examples" / "archive" / "design2" / "bidai.yaml"
     ).read_text(encoding="utf-8")
-    res_geom = await v2_client.post("/api/v2/geometry", json={"source": bidai_src, "resolve": True})
-    assert res_geom.status_code == 200, res_geom.text
-    res_preview = schemas.V2GeometryPreview.model_validate(res_geom.json())
-    assert len(res_preview.chambers) == 3
-    assert res_preview.walls
-    assert res_preview.substructures
-    assert res_preview.chosen_summary
-
     svg_res = await v2_client.post("/api/v2/plan/svg", json={"source": bidai_src, "resolve": True})
     assert svg_res.status_code == 200
     assert "hatch-brick" in svg_res.text
@@ -1233,3 +1239,30 @@ async def test_public_launch_security_headers_slug_alias_and_compute_limiter(
         # Mesh tolerance floor >= 2.0
         bad_mesh = await limited.get("/api/v2/resolved/skutt-km-1227-3/mesh?tolerance_mm=1.0")
         assert bad_mesh.status_code == 422
+
+
+async def test_v2_firing_log_compare_endpoint(v2_client: httpx.AsyncClient) -> None:
+    fast_src = FAST_FIRE.read_text(encoding="utf-8")
+    csv_log = "time_min,temp_c\n0,20\n60,200\n120,450\n180,750\n240,1050\n"
+
+    ok = await v2_client.post(
+        "/api/v2/firing-log/compare",
+        json={"source": fast_src, "log_text": csv_log, "calibrate": False},
+    )
+    assert ok.status_code == 200, ok.text
+    payload = ok.json()
+    assert payload["point_count"] == 5
+    assert payload["calibrated"] is False
+
+    cal = await v2_client.post(
+        "/api/v2/firing-log/compare",
+        json={"source": fast_src, "log_text": csv_log, "calibrate": True},
+    )
+    assert cal.status_code == 200, cal.text
+    assert cal.json()["calibrated"] is True
+
+    bad = await v2_client.post(
+        "/api/v2/firing-log/compare",
+        json={"source": fast_src, "log_text": "bad\n", "calibrate": False},
+    )
+    assert bad.status_code == 422

@@ -1,6 +1,6 @@
 # 12. Combustion is modelled with Cantera, not a rule of thumb
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-21
 
 ## Context

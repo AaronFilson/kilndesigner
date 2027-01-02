@@ -1,6 +1,6 @@
 # 6. Designs are versioned JSON documents in Postgres
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-21
 
 ## Context

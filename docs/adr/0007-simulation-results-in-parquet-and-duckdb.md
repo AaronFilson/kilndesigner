@@ -1,6 +1,6 @@
 # 7. Simulation results are Parquet files, queried with DuckDB
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-21
 
 ## Context

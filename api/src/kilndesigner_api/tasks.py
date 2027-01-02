@@ -15,12 +15,14 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import anyio.to_thread
+import yaml
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from kilndesigner import results
 from kilndesigner.design2 import parse as parse_design2
 from kilndesigner.v2 import (
+    KilnSpec,
     NotModelledError,
     design_spec,
     design_spec_with_firing,
@@ -33,7 +35,22 @@ from kilndesigner_api.db import Build, BuildStatus, DesignVersion, Simulation, n
 
 def _design2_dir() -> Path:
     configured = os.environ.get("KILNDESIGNER_EXAMPLES")
-    return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
+    if not configured:
+        return DEFAULT_DESIGN2_DIR
+    base = Path(configured)
+    archived = base / "archive" / "design2"
+    return archived if archived.is_dir() else base / "design2"
+
+
+def _spec_from_saved_source(source: str) -> KilnSpec:
+    raw = yaml.safe_load(source)
+    if isinstance(raw, dict) and raw.get("schema") == 3:
+        from kilndesigner.resolved.to_spec import spec_from_resolved
+
+        return spec_from_resolved(source, is_yaml=True)
+    d2 = _design2_dir()
+    design = parse_design2(source, folder=d2 if d2.is_dir() else None)
+    return from_design(design)
 
 
 @contextmanager
@@ -64,7 +81,7 @@ async def refresh_build_keys(sessions: async_sessionmaker[AsyncSession]) -> int:
         rows = (
             await session.execute(
                 select(DesignVersion.id, DesignVersion.source, DesignVersion.build_key).where(
-                    DesignVersion.schema_version == 2
+                    DesignVersion.schema_version.in_((2, 3))
                 )
             )
         ).all()
@@ -106,10 +123,8 @@ async def recover_orphaned_inline_jobs(sessions: async_sessionmaker[AsyncSession
 
 
 def _build_v2_files(source: str, target: Path) -> tuple[list[str], list[str]]:
-    """Build a schema 2 design into a temporary folder, then move it into place."""
-    d2 = _design2_dir()
-    design = parse_design2(source, folder=d2 if d2.is_dir() else None)
-    report = design_spec(from_design(design))
+    """Build a schema 2 or schema 3 design into a temporary folder, then move it into place."""
+    report = design_spec(_spec_from_saved_source(source))
     with _atomic_dir(target) as scratch:
         (scratch / "v2-report.json").write_text(
             json.dumps(report.to_dict(), indent=2), encoding="utf-8"
@@ -122,10 +137,8 @@ def simulation_dir(data_dir: Path, key: str) -> Path:
 
 
 def _simulate_v2_files(source: str, target: Path) -> dict[str, object]:
-    """Simulate a schema 2 design into a temporary folder, then move it into place."""
-    d2 = _design2_dir()
-    design = parse_design2(source, folder=d2 if d2.is_dir() else None)
-    report, firing = design_spec_with_firing(from_design(design), run_firing=True)
+    """Simulate a schema 2 or schema 3 design into a temporary folder, then move it into place."""
+    report, firing = design_spec_with_firing(_spec_from_saved_source(source), run_firing=True)
     if firing is None:
         reason = next(
             (m.reason for m in report.missing if m.path == "heat.firing"),

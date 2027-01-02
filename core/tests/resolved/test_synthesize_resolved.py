@@ -240,6 +240,43 @@ def test_synthesize_resolved_kind_override_and_width_caps() -> None:
     assert res_up.detail["part_count"] > 20
 
 
+def test_synthesize_resolved_updraft_car_with_rails_and_plumbing() -> None:
+    car_brief = KilnDesignBrief(
+        ware_volume_l=800.0,
+        target_cone="10",
+        fuel_kind="natural_gas",
+        draft_kind="updraft",
+        atmosphere="oxidation",
+        max_outer_width_m=2.0,
+        name="Studio Car 800L",
+    )
+    res = synthesize_resolved(car_brief, kind="updraft-car", tolerance_mm=12.0)
+    assert res.kind == "updraft-car"
+    assert "kind: updraft-car" in res.yaml_text
+    assert "car_rails:" in res.yaml_text
+    assert res.detail["part_count"] > 200
+    assert res.detail["counts_by_kind"].get("burner", 0) >= 8
+    assert res.detail["counts_by_kind"].get("plumbing", 0) == 1
+    assert res.detail["counts_by_kind"].get("steel", 0) >= 16
+    assert res.detail["total_volume_m3"] > 0.0
+    assert any(p["name"].endswith("car rail") for p in res.mesh["parts"])
+    json.dumps(res.to_dict(), allow_nan=False)
+
+    small_propane = KilnDesignBrief(
+        ware_volume_l=200.0,
+        target_cone="6",
+        fuel_kind="propane",
+        draft_kind="updraft",
+        atmosphere="reduction",
+        name="Small Propane Car",
+    )
+    res_lp = synthesize_resolved(small_propane, kind="updraft-car", tolerance_mm=12.0)
+    assert res_lp.kind == "updraft-car"
+    assert "fuel:" in res_lp.yaml_text
+    assert "propane" in res_lp.yaml_text
+    assert res_lp.detail["part_count"] > 100
+
+
 def test_resolved_preview_from_yaml_round_trip() -> None:
     brief = KilnDesignBrief(
         ware_volume_l=120.0,

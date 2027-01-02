@@ -168,13 +168,13 @@ def run_smoke(
             "GET /api/designs did not return a JSON list"
         )
 
-    st, _, geom_body = _request(
-        base_url, "/api/v2/geometry", headers=auth, json_body={"source": ff_source}
+    st, _, bom_body = _request(
+        base_url, "/api/v2/bom", headers=auth, json_body={"source": ff_source}
     )
-    assert st == 200, f"POST /api/v2/geometry returned {st}: {geom_body!r}"
-    geom = json.loads(geom_body)
-    assert geom.get("chambers"), f"Unexpected geometry payload: {geom!r}"
-    print("[ok] /api/auth/session, /api/v2/catalog, Postgres check, and /api/v2/geometry passed")
+    assert st == 200, f"POST /api/v2/bom returned {st}: {bom_body!r}"
+    bom = json.loads(bom_body)
+    assert bom.get("total_bricks", 0) > 0, f"Unexpected BOM payload: {bom!r}"
+    print("[ok] /api/auth/session, /api/v2/catalog, Postgres check, and /api/v2/bom passed")
 
     # 6. Reference facts + OpenCascade resolved CAD models (verifies libGL/X11 & examples/resolved)
     st, _, ref_body = _request(base_url, "/api/v2/reference/fast-fire", headers=auth)

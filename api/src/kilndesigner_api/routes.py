@@ -18,6 +18,7 @@ from importlib import resources
 from pathlib import Path, PurePath
 from typing import Annotated, Any, Literal
 
+import anyio
 import anyio.to_thread
 import yaml
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -36,6 +37,7 @@ from kilndesigner.design2.follows import link, merged, own_paths
 from kilndesigner.design2.loader import DesignFileError, read_yaml, safe_sibling_yaml, worked_in
 from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
+from kilndesigner.resolved.bom_bridge import cad_bom_overlay_for_spec
 from kilndesigner.resolved.surface import (
     RESOLVED_TO_DESIGN2,
     list_resolved_models,
@@ -63,11 +65,11 @@ from kilndesigner.v2 import (
     design_spec_with_firing,
     door_headers_from_spec,
     draft_from_spec,
+    envelope_from_spec,
     evaluate_schedule,
     foundation_from_spec,
     from_design,
     furniture_from_spec,
-    geometry_preview_from_spec,
     hardware_from_spec,
     hybrid_from_spec,
     preset_schedules,
@@ -707,7 +709,11 @@ async def build_file(
 
 def _design2_dir() -> Path:
     configured = os.environ.get("KILNDESIGNER_EXAMPLES")
-    return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
+    if not configured:
+        return DEFAULT_DESIGN2_DIR
+    base = Path(configured)
+    archived = base / "archive" / "design2"
+    return archived if archived.is_dir() else base / "design2"
 
 
 def _resolved_dir() -> Path | None:
@@ -993,6 +999,39 @@ def _is_v2_input(body: schemas.DesignInput) -> bool:
     return isinstance(raw, dict) and raw.get("schema") == 2
 
 
+def _is_v3_input(body: schemas.DesignInput) -> bool:
+    if body.document is not None:
+        return body.document.get("schema") == 3
+    assert body.source is not None
+    try:
+        raw = read_yaml(body.source)
+    except (DesignFileError, yaml.YAMLError) as e:
+        raise InvalidDesignError([schemas.Problem(loc=[], msg=f"not valid YAML: {e}")]) from e
+    return isinstance(raw, dict) and raw.get("schema") == 3
+
+
+def _validate_v3_design(body: schemas.DesignInput) -> tuple[str, dict[str, Any], KilnSpec]:
+    from kilndesigner.resolved import build as resolved_build
+    from kilndesigner.resolved.to_spec import spec_from_resolved
+
+    source = (
+        body.source
+        if body.source is not None
+        else yaml.safe_dump(body.document, sort_keys=False, allow_unicode=True)
+    )
+    try:
+        raw = read_yaml(source)
+        if not isinstance(raw, dict):
+            raise ValueError("schema: 3 design must be a YAML mapping")
+        resolved_build.loads(source)
+        spec = spec_from_resolved(source, is_yaml=True)
+    except (DesignFileError, yaml.YAMLError) as e:
+        raise InvalidDesignError([schemas.Problem(loc=[], msg=f"not valid YAML: {e}")]) from e
+    except (KeyError, ValueError) as e:
+        raise InvalidDesignError([schemas.Problem(loc=[], msg=str(e))]) from e
+    return source, dict(raw), spec
+
+
 def _parse_v2_input(body: schemas.DesignInput) -> Design2:
     """Parse and validate an ADR 0018 (design2) input from YAML or a JSON document."""
     d2 = _design2_dir()
@@ -1025,7 +1064,10 @@ def _validate_v2_design(body: schemas.DesignInput) -> tuple[Design2, KilnSpec]:
 def read_v2_design_with_choices(
     body: schemas.V2DesignInput, *, apply_resolve: bool = True
 ) -> tuple[KilnSpec, tuple[Any, ...]]:
-    """Validate an ADR 0018 design and return ``(spec, resolved_choices)``."""
+    """Validate a ``schema: 2`` or ``schema: 3`` design and return ``(spec, resolved_choices)``."""
+    if _is_v3_input(body):
+        _, _, spec = _validate_v3_design(body)
+        return spec, ()
     spec = _validate_v2_design(body)[1]
     if apply_resolve and body.resolve:
         res = resolve_spec(spec)
@@ -1034,19 +1076,23 @@ def read_v2_design_with_choices(
 
 
 def read_v2_design(body: schemas.V2DesignInput, *, apply_resolve: bool = True) -> KilnSpec:
-    """Validate an ADR 0018 (design2) design from YAML or JSON and resolve its ``KilnSpec``."""
+    """Validate a ``schema: 2`` or ``schema: 3`` design and resolve its ``KilnSpec``."""
     return read_v2_design_with_choices(body, apply_resolve=apply_resolve)[0]
 
 
 def read_design(body: schemas.DesignInput) -> tuple[int, str, dict[str, Any], str, str]:
-    """Validate an ADR 0018 (design2) design, returning
+    """Validate a ``schema: 2`` or ``schema: 3`` design, returning
     ``(schema_version, name, document, source, build_key)``."""
+    if _is_v3_input(body):
+        source, raw, spec = _validate_v3_design(body)
+        name = str(raw.get("name") or spec.name)
+        return 3, name, raw, source, v2_build_key(source)
     if not _is_v2_input(body):
         raise InvalidDesignError(
             [
                 schemas.Problem(
                     loc=["schema"],
-                    msg="designs must use schema: 2 (design2); schema 1 has been retired",
+                    msg="designs must use schema: 2 or schema: 3; schema 1 has been retired",
                 )
             ]
         )
@@ -1117,18 +1163,6 @@ async def check_v2_design(body: schemas.V2DesignInput) -> schemas.V2CheckRespons
     )
 
 
-@router.post("/v2/geometry")
-async def geometry_v2(body: schemas.V2DesignInput) -> schemas.V2GeometryPreview:
-    """Validate an ADR 0018 (design2) design and extract its 2D plan and section geometry."""
-
-    def _run() -> schemas.V2GeometryPreview:
-        spec, choices = read_v2_design_with_choices(body)
-        preview = geometry_preview_from_spec(spec, choices=choices)
-        return schemas.V2GeometryPreview.model_validate(preview.to_dict())
-
-    return await anyio.to_thread.run_sync(_run)
-
-
 @router.post("/v2/design")
 async def design_v2(body: schemas.V2DesignRequest, request: Request) -> dict[str, Any]:
     """Validate an ADR 0018 (design2) design and run engine v2 statics and heat."""
@@ -1167,13 +1201,22 @@ async def design_v2(body: schemas.V2DesignRequest, request: Request) -> dict[str
 
 
 @router.post("/v2/bom")
-async def bom_v2(body: schemas.V2DesignInput) -> schemas.V2BomResponse:
+async def bom_v2(body: schemas.V2BomRequest) -> schemas.V2BomResponse:
     """Compute a pure-KilnSpec Bill of Materials and castable batch sheet."""
 
     def _run() -> schemas.V2BomResponse:
         spec = read_v2_design(body)
         bom = bom_from_spec(spec)
-        return schemas.V2BomResponse.model_validate(bom.to_dict())
+        payload = bom.to_dict()
+        if body.include_cad:
+            if body.source is not None and _is_v3_input(body):
+                from kilndesigner.resolved.bom_bridge import exact_cad_bom_from_yaml
+
+                overlay = exact_cad_bom_from_yaml(body.source, analytical_bom=bom)
+            else:
+                overlay = cad_bom_overlay_for_spec(spec.id, analytical_bom=bom)
+            payload["exact_cad_bom"] = None if overlay is None else overlay.to_dict()
+        return schemas.V2BomResponse.model_validate(payload)
 
     return await anyio.to_thread.run_sync(_run)
 
@@ -1488,7 +1531,7 @@ async def engineering_v2(
 
     def _run() -> schemas.V2EngineeringResponse:
         spec = read_v2_design(body)
-        geom = geometry_preview_from_spec(spec)
+        geom = envelope_from_spec(spec)
         rep = design_spec(spec)
         found = foundation_from_spec(spec, preview=geom, report=rep, moisture_pct=body.moisture_pct)
         doors = door_headers_from_spec(spec, preview=geom)
@@ -1662,15 +1705,69 @@ async def post_v2_resolved_cad(
     body: schemas.V2ResolvedCadRequest,
     request: Request,
 ) -> schemas.V2ResolvedCadResponse:
-    """Translate a ``schema: 2`` kiln into a brick-by-brick ``schema: 3`` OpenCascade CAD model."""
+    """Build a ``schema: 3`` OpenCascade CAD model from ``schema: 3`` or ``schema: 2`` YAML."""
     _check_compute_rate_limit(request)
 
     def _run() -> schemas.V2ResolvedCadResponse:
-        from kilndesigner.resolved.from_spec import resolved_cad_from_spec
+        from kilndesigner.resolved.from_spec import (
+            resolved_cad_from_source,
+            resolved_cad_from_spec,
+        )
+
+        try:
+            if body.source is not None:
+                raw_doc = read_yaml(body.source)
+                if isinstance(raw_doc, dict) and raw_doc.get("schema") == 3:
+                    payload = resolved_cad_from_source(body.source, tolerance_mm=body.tolerance_mm)
+                    return schemas.V2ResolvedCadResponse.model_validate(payload)
+            spec = read_v2_design(body)
+            built = resolved_cad_from_spec(spec, tolerance_mm=body.tolerance_mm)
+            return schemas.V2ResolvedCadResponse.model_validate(built.to_dict())
+        except (
+            DesignFileError,
+            yaml.YAMLError,
+            ValidationError,
+            ValueError,
+            KeyError,
+            TypeError,
+            NotModelledError,
+        ) as exc:
+            raise InvalidDesignError([schemas.Problem(loc=[], msg=str(exc))]) from exc
+
+    sem: anyio.Semaphore | None = getattr(request.app.state, "resolved_cad_sem", None)
+    if sem is None:
+        sem = anyio.Semaphore(1)
+        request.app.state.resolved_cad_sem = sem
+    async with sem:
+        if await request.is_disconnected():
+            raise HTTPException(status_code=499, detail="Client disconnected")
+        return await anyio.to_thread.run_sync(_run)
+
+
+@router.post("/v2/firing-log/compare")
+async def compare_v2_firing_log(
+    body: schemas.V2FiringLogCompareRequest,
+    request: Request,
+) -> schemas.V2FiringLogComparisonResponse:
+    """Compare a measured controller firing log against Engine v2 and optionally calibrate."""
+    if body.calibrate:
+        _check_compute_rate_limit(request)
+    else:
+        _check_analysis_rate_limit(request)
+
+    def _run() -> schemas.V2FiringLogComparisonResponse:
+        from kilndesigner.v2.firing_logs import (
+            compare_and_calibrate_firing_log,
+            parse_firing_log,
+        )
 
         spec = read_v2_design(body)
-        built = resolved_cad_from_spec(spec, tolerance_mm=body.tolerance_mm)
-        return schemas.V2ResolvedCadResponse.model_validate(built.to_dict())
+        try:
+            parsed = parse_firing_log(body.log_text, format_hint=body.format_hint)
+            comp = compare_and_calibrate_firing_log(spec, parsed, calibrate=body.calibrate)
+        except (NotModelledError, ValueError) as exc:
+            raise InvalidDesignError([schemas.Problem(loc=[], msg=str(exc))]) from exc
+        return schemas.V2FiringLogComparisonResponse.model_validate(comp.to_dict())
 
     return await anyio.to_thread.run_sync(_run)
 

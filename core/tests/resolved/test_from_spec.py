@@ -21,7 +21,7 @@ from kilndesigner.v2.builder import BuilderDraft, yaml_from_draft
 from kilndesigner.v2.spec import KilnSpec, from_design, load_spec
 
 ROOT = Path(__file__).resolve().parents[3]
-DESIGN2_DIR = ROOT / "examples" / "design2"
+DESIGN2_DIR = ROOT / "examples" / "archive" / "design2"
 
 
 def draft_to_spec(draft: BuilderDraft) -> KilnSpec:
@@ -587,6 +587,15 @@ def test_brief_fallback_cache_eviction_and_overlap_guard(
     r1 = resolved_cad_from_spec(s1, tolerance_mm=10.0)
     r1_cached = resolved_cad_from_spec(s1, tolerance_mm=10.0)
     assert r1 is r1_cached
+
+    s1_renamed = replace(s1, id="cache-test-1b", name="Cache Test Renamed")
+    r1_renamed = resolved_cad_from_spec(s1_renamed, tolerance_mm=10.0)
+    assert r1_renamed is not r1
+    assert r1_renamed.detail["name"] == "Cache Test Renamed"
+    assert r1_renamed.detail["id"] == "cache-test-1b"
+    assert r1_renamed.mesh["name"] == "Cache Test Renamed"
+    assert r1_renamed.bom["name"] == "Cache Test Renamed"
+    assert "name: Cache Test Renamed" in r1_renamed.yaml_text
 
     # Force overlap error on custom build -> falls back cleanly to conservative baseline
     calls: list[str] = []

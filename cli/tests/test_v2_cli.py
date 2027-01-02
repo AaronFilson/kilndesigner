@@ -18,7 +18,7 @@ from kilndesigner.v2 import (
 from kilndesigner_cli.main import app, v2_summary
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
-DESIGN2 = EXAMPLES / "design2"
+DESIGN2 = EXAMPLES / "archive" / "design2"
 FAST_FIRE = DESIGN2 / "fast-fire.yaml"
 OLSEN_24 = DESIGN2 / "olsen-kit-24.yaml"
 ROUND_ELECTRIC = DESIGN2 / "example-round-electric.yaml"
@@ -1448,3 +1448,41 @@ def test_v2_cli_resolve_flag_parity() -> None:
     eng_data = json.loads(eng_res.output)
     assert "foundation" in eng_data
     assert "check_sheets" in eng_data
+
+
+def test_calibrate_log_and_export_burner_molds_cli(tmp_path: Path) -> None:
+    log_path = tmp_path / "firing.csv"
+    log_path.write_text(
+        "time_min,temp_c\n0,20\n60,200\n120,450\n180,750\n240,1050\n",
+        encoding="utf-8",
+    )
+    cal_res = runner.invoke(app, ["calibrate-log", str(FAST_FIRE), str(log_path), "--json"])
+    assert cal_res.exit_code == 0, cal_res.output
+    assert json.loads(cal_res.output)["point_count"] == 5
+
+    txt_res = runner.invoke(app, ["calibrate-log", str(FAST_FIRE), str(log_path)])
+    assert txt_res.exit_code == 0, txt_res.output
+    assert "Baseline RMSE:" in txt_res.output
+
+    bad_log = tmp_path / "bad.csv"
+    bad_log.write_text("x\n", encoding="utf-8")
+    assert runner.invoke(app, ["calibrate-log", str(FAST_FIRE), str(bad_log)]).exit_code == 2
+
+    molds_out = tmp_path / "molds"
+    exp_res = runner.invoke(
+        app,
+        [
+            "export-burner-molds",
+            "--out",
+            str(molds_out),
+            "--kind",
+            "pilot",
+            "--bed",
+            "standard",
+            "--json",
+        ],
+    )
+    assert exp_res.exit_code == 0, exp_res.output
+    exp_data = json.loads(exp_res.output)
+    assert exp_data["zip_path"] is not None
+    assert Path(exp_data["zip_path"]).is_file()

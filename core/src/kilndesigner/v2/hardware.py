@@ -21,12 +21,17 @@ import yaml
 from kilndesigner.library import Alloy, alloys, awg_diameter
 from kilndesigner.units import Q_, si
 from kilndesigner.v2.codes import (
+    NEC_CONDUCTORS,
+    STANDARD_BREAKERS,
+    ZINC_MELT_C,
     allowable_binding_stress_pa,
+    check_forced_air_blower,
     select_nfpa54_pipe,
+    size_nec_branch_circuit,
     size_orifice_drill,
     steel_yield_factor,
 )
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.heat import burners
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION
 from kilndesigner.v2.report import V2Report, design_spec
@@ -79,30 +84,9 @@ _STEEL_BAND_BARS: tuple[tuple[str, float, float, float], ...] = (
     ("1/2×6 in flat bar", 152.4, 12.70, 1935.48),
 )
 
-# NEC 240.6(A) standard overcurrent device ratings (A).
-_STANDARD_BREAKERS: tuple[int, ...] = (
-    15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100,
-    110, 125, 150, 175, 200, 225, 250, 300, 350, 400,
-)  # fmt: skip
-
-# NEC Table 310.16 Cu ampacity (60 C <= 100 A, 75 C > 100 A; electrical-supply.md §2.2).
-_NEC_CONDUCTORS: tuple[tuple[str, float], ...] = (
-    ("14 AWG", 15.0),
-    ("12 AWG", 20.0),
-    ("10 AWG", 30.0),
-    ("8 AWG", 40.0),
-    ("6 AWG", 55.0),
-    ("4 AWG", 70.0),
-    ("2 AWG", 95.0),
-    ("1 AWG", 110.0),
-    ("1/0 AWG", 150.0),
-    ("2/0 AWG", 175.0),
-    ("3/0 AWG", 200.0),
-    ("4/0 AWG", 230.0),
-    ("250 kcmil", 255.0),
-    ("350 kcmil", 310.0),
-    ("500 kcmil", 380.0),
-)
+# Re-exported from v2.codes for backward compatibility.
+_STANDARD_BREAKERS: tuple[int, ...] = STANDARD_BREAKERS
+_NEC_CONDUCTORS: tuple[tuple[str, float], ...] = NEC_CONDUCTORS
 
 _EARTH_OR_MASONRY_RESTRAINTS = frozenset(
     {"earth", "hillside", "buttresses", "battered-walls", "mortared-masonry"}
@@ -150,7 +134,9 @@ class SteelSizing:
     tie_rod_count: int
     bands: SteelBandSizing | None
     allowable_stress_mpa: float
+    steel_temp_c: float = 150.0
     yield_factor: float = 1.0
+    yield_factor_ky: float = 1.0
     notes: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
@@ -167,7 +153,9 @@ class SteelSizing:
             "tie_rod_count": self.tie_rod_count,
             "bands": None if self.bands is None else self.bands.to_dict(),
             "allowable_stress_mpa": self.allowable_stress_mpa,
+            "steel_temp_c": self.steel_temp_c,
             "yield_factor": self.yield_factor,
+            "yield_factor_ky": self.yield_factor_ky,
             "notes": list(self.notes),
         }
 
@@ -232,6 +220,9 @@ class GasSupplySizing:
     tank_capacity_btu_hr: float | None
     nfpa54_pipe_size: str | None = None
     recommended_orifice: str | None = None
+    blower_cfm: float | None = None
+    blower_static_in_wc: float | None = None
+    zinc_fume_warning: bool = False
     notes: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
@@ -252,6 +243,9 @@ class GasSupplySizing:
             "tank_capacity_btu_hr": self.tank_capacity_btu_hr,
             "nfpa54_pipe_size": self.nfpa54_pipe_size,
             "recommended_orifice": self.recommended_orifice,
+            "blower_cfm": self.blower_cfm,
+            "blower_static_in_wc": self.blower_static_in_wc,
+            "zinc_fume_warning": self.zinc_fume_warning,
             "notes": list(self.notes),
         }
 
@@ -266,6 +260,7 @@ class V2HardwareSizing:
     steel: SteelSizing | None = None
     electric: ElectricSizing | None = None
     gas: GasSupplySizing | None = None
+    zinc_fume_warning: bool = False
     notes: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
@@ -277,6 +272,7 @@ class V2HardwareSizing:
             "steel": None if self.steel is None else self.steel.to_dict(),
             "electric": None if self.electric is None else self.electric.to_dict(),
             "gas": None if self.gas is None else self.gas.to_dict(),
+            "zinc_fume_warning": self.zinc_fume_warning,
             "notes": list(self.notes),
         }
 
@@ -367,7 +363,7 @@ def _select_band_bar(
 def _size_steel(
     spec: KilnSpec,
     report: V2Report,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     *,
     steel_temp_c: float | None = None,
 ) -> SteelSizing | None:
@@ -406,17 +402,20 @@ def _size_steel(
         notes.append(
             "Zero or unmodelled arch thrust; minimum practical studio restraint section selected."
         )
-    ky = 1.0 if steel_temp_c is None else steel_yield_factor(steel_temp_c)
-    allow_pa = (
-        _ALLOWABLE_BINDING_STRESS_PA
-        if steel_temp_c is None
-        else allowable_binding_stress_pa(steel_temp_c)
-    )
+    eff_steel_temp_c = 150.0 if steel_temp_c is None else float(steel_temp_c)
+    ky = steel_yield_factor(eff_steel_temp_c)
+    allow_pa = allowable_binding_stress_pa(eff_steel_temp_c)
     allow_mpa = allow_pa / 1e6
     if steel_temp_c is not None and ky < 1.0:
         notes.append(
-            f"EN 1993-1-2 elevated steel temperature {steel_temp_c:g} °C "
+            f"EN 1993-1-2 elevated steel temperature {eff_steel_temp_c:g} °C "
             f"(ky = {ky:.2f}, allowable = {allow_mpa:.1f} MPa)."
+        )
+    if eff_steel_temp_c > ZINC_MELT_C:
+        notes.append(
+            f"Steel temperature {eff_steel_temp_c:g} °C exceeds zinc melting point "
+            f"({ZINC_MELT_C:.1f} °C / 787 °F): galvanized hardware creates zinc-fume hazard; "
+            "use bare/painted steel or stainless fasteners."
         )
 
     # Dimensions in metres with safe non-zero fallbacks.
@@ -454,7 +453,9 @@ def _size_steel(
             tie_rod_count=0,
             bands=bands,
             allowable_stress_mpa=allow_mpa,
+            steel_temp_c=eff_steel_temp_c,
             yield_factor=ky,
+            yield_factor_ky=ky,
             notes=tuple(notes),
         )
 
@@ -502,7 +503,9 @@ def _size_steel(
         tie_rod_count=tie_rod_count,
         bands=None,
         allowable_stress_mpa=allow_mpa,
+        steel_temp_c=eff_steel_temp_c,
         yield_factor=ky,
+        yield_factor_ky=ky,
         notes=tuple(notes),
     )
 
@@ -560,21 +563,10 @@ def _pick_awg_for_ideal_mm(d_ideal_mm: float) -> tuple[int, float]:
     return best_awg, best_d
 
 
-def _pick_breaker_and_supply_awg(required_ampacity_a: float) -> tuple[int, str]:
-    breaker = next((b for b in _STANDARD_BREAKERS if b >= required_ampacity_a), 0)
-    if breaker == 0:
-        breaker = int(math.ceil(required_ampacity_a / 50.0) * 50)
-    supply_awg = next(
-        (label for label, amp in _NEC_CONDUCTORS if amp >= required_ampacity_a),
-        "500 kcmil+",
-    )
-    return breaker, supply_awg
-
-
 def _size_electric(
     spec: KilnSpec,
     report: V2Report,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     *,
     voltage_v: float,
     phases: int,
@@ -662,10 +654,11 @@ def _size_electric(
     surface_area_cm2 = 10.0 * math.pi * wire_diameter_mm * wire_length_m
     surface_load_w_cm2 = p_el / max(surface_area_cm2, 1e-9)
 
-    phase_factor = math.sqrt(3.0) if eff_phases == 3 else 1.0
-    line_current_a = power_w / max(phase_factor * eff_voltage, 1e-6)
-    required_ampacity_a = line_current_a / CONTINUOUS_FRACTION
-    breaker_amps, supply_awg = _pick_breaker_and_supply_awg(required_ampacity_a)
+    nec = size_nec_branch_circuit(power_w, eff_voltage, eff_phases)
+    line_current_a = nec.line_current_a
+    required_ampacity_a = nec.continuous_current_a
+    breaker_amps = nec.breaker_amps
+    supply_awg = nec.conductor_awg
 
     notes.append(
         f"NEC 210.20(A) continuous load factor {CONTINUOUS_FRACTION:.0%} (125% sizing); "
@@ -713,7 +706,7 @@ def _match_burner_model(
     return None, model_name
 
 
-def _estimate_gas_btu_hr(spec: KilnSpec, report: V2Report, preview: GeometryPreview) -> float:
+def _estimate_gas_btu_hr(spec: KilnSpec, report: V2Report, preview: EnvelopePreview) -> float:
     volume_m3: float | None = None
     if report.heat is not None and "volume" in report.heat.numbers:
         volume_m3 = _finite_pos(report.heat.numbers["volume"])
@@ -738,7 +731,7 @@ def _size_gas_from_burner_spec(
     b: BurnersSpec | None,
     fuel_kind: str,
     report: V2Report,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     data: dict[str, Any],
     notes: list[str],
 ) -> tuple[str | None, str, int, float, float, float | None, float | None]:
@@ -837,9 +830,10 @@ def _size_gas_from_burner_spec(
 def _size_gas(
     spec: KilnSpec,
     report: V2Report,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     *,
     ambient_temp_f: float,
+    steel_temp_c: float | None = None,
 ) -> GasSupplySizing | None:
     gas_fuels = [f for f in spec.fuels if f.fuel_kind in _GAS_FUEL_KINDS]
     if not spec.burners and not gas_fuels:
@@ -857,6 +851,8 @@ def _size_gas(
     )
     nfpa_pipe: str | None = None
     orifice_drill: str | None = None
+    blower_cfm: float | None = None
+    blower_static_in_wc: float | None = None
     if total_btu > 0.0 and each_btu > 0.0:
         pmode: str = "10_psig" if (p_psi is not None and p_psi >= 2.0) else "11_wc"
         nfpa_pipe = select_nfpa54_pipe(
@@ -868,9 +864,39 @@ def _size_gas(
         eff_wc = p_wc if (p_wc is not None and p_wc > 0.0) else 11.0
         orifice_drill = size_orifice_drill(each_btu, eff_wc, fuel_kind).drill_name
     if b_type in ("power", "forced"):
+        if total_btu > 0.0 and count >= 1:
+            op = check_forced_air_blower(total_btu, count)
+            blower_cfm = op.required_air_cfm
+            blower_static_in_wc = op.system_static_in_wc
+            if op.surge_warning:
+                notes.append(
+                    f"Dayton 1TDT8 blower surge advisory: {op.total_cfm:.0f} CFM below 35% free "
+                    "delivery; consider bleed damper or smaller blower."
+                )
+            if op.motor_cooling_warning:
+                notes.append(
+                    "Dayton 1TDT8 motor-cooling advisory: airflow below 10% free delivery."
+                )
         notes.append(
             "Forced/power burner requires Tier-2 airflow proving switch (AFS-222-112) "
             "+ normally-closed gas solenoid valve (ASCO 8214G030)."
+        )
+
+    eff_steel_temp_c = 150.0 if steel_temp_c is None else float(steel_temp_c)
+    has_galv = any(
+        ("galv" in (sh.finish or "").lower()) or ("zinc" in (sh.casing or "").lower())
+        for sh in spec.shells
+    )
+    zinc_warn = eff_steel_temp_c > ZINC_MELT_C
+    if zinc_warn:
+        notes.append(
+            f"Galvanized zinc-fume hazard: temperature {eff_steel_temp_c:g} °C > "
+            f"{ZINC_MELT_C:.1f} °C (787 °F) zinc melt/oxidation limit."
+        )
+    elif has_galv:
+        notes.append(
+            f"Galvanized casing detected: keep steel below {ZINC_MELT_C:.1f} °C (787 °F) "
+            "to avoid zinc-fume hazard."
         )
 
     if fuel_kind == "natural_gas":
@@ -891,6 +917,9 @@ def _size_gas(
             tank_capacity_btu_hr=None,
             nfpa54_pipe_size=nfpa_pipe,
             recommended_orifice=orifice_drill,
+            blower_cfm=blower_cfm,
+            blower_static_in_wc=blower_static_in_wc,
+            zinc_fume_warning=zinc_warn,
             notes=tuple(notes),
         )
 
@@ -930,6 +959,9 @@ def _size_gas(
         tank_capacity_btu_hr=chosen_cap,
         nfpa54_pipe_size=nfpa_pipe,
         recommended_orifice=orifice_drill,
+        blower_cfm=blower_cfm,
+        blower_static_in_wc=blower_static_in_wc,
+        zinc_fume_warning=zinc_warn,
         notes=tuple(notes),
     )
 
@@ -942,18 +974,27 @@ def hardware_from_spec(
     phases: int = 1,
     steel_temp_c: float | None = None,
     report: V2Report | None = None,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
 ) -> V2HardwareSizing:
     """Compute structural steel, electrical, and gas supply hardware sizing from a ``KilnSpec``."""
     rep = report if report is not None else design_spec(spec)
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     kind = _firing_kind(spec)
 
     steel = _size_steel(spec, rep, geom, steel_temp_c=steel_temp_c)
     electric = _size_electric(spec, rep, geom, voltage_v=voltage_v, phases=phases)
-    gas = _size_gas(spec, rep, geom, ambient_temp_f=ambient_temp_f)
+    gas = _size_gas(
+        spec,
+        rep,
+        geom,
+        ambient_temp_f=ambient_temp_f,
+        steel_temp_c=steel_temp_c,
+    )
 
     notes: list[str] = []
+    zinc_warn = (steel_temp_c is not None and steel_temp_c > ZINC_MELT_C) or (
+        gas is not None and gas.zinc_fume_warning
+    )
     if steel is None:
         notes.append("No lateral structural steel or band restraint required.")
     if electric is None and gas is None:
@@ -966,6 +1007,7 @@ def hardware_from_spec(
         steel=steel,
         electric=electric,
         gas=gas,
+        zinc_fume_warning=zinc_warn,
         notes=tuple(notes),
     )
 

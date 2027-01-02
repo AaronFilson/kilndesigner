@@ -3,7 +3,7 @@
 Provides :class:`BuilderWallLayer`, :class:`BuilderDraft`, :func:`draft_from_spec`, and
 :func:`yaml_from_draft` covering all six kiln presets (``sprung_arch``, ``catenary``,
 ``box_electric``, ``round_electric``, ``dome``, ``car_kiln``) and every geometry/fuel
-variant in ``examples/design2/``.
+variant in ``examples/archive/design2/``.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from typing import Any, Literal
 from kilndesigner.design2.writer import dump as dump_design_yaml
 from kilndesigner.library import materials
 from kilndesigner.v2.castables import studio_recipes
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.spec import (
     Band,
     ChamberSpec,
@@ -463,10 +463,10 @@ def _heating_from_spec(
 def draft_from_spec(
     spec: KilnSpec,
     *,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
 ) -> BuilderDraft:
     """Convert a resolved ``KilnSpec`` into a structured :class:`BuilderDraft`."""
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     ch = _pick_primary_chamber(spec)
     ch_prev = geom.chambers[0] if geom.chambers else None
     rf = _pick_primary_roof(spec, ch)

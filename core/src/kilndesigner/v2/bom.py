@@ -3,7 +3,7 @@
 Computes per-part masonry/fibre/castable quantities, standard 9x4.5x2.5 in brick counts
 with 10% cutting/breakage waste, ceramic fibre roll counts, castable dry-mass/bag/water
 batch sheets, and provenance ``Step`` records directly from ``KilnSpec`` and
-``geometry_preview_from_spec`` without importing v1, OpenCascade, or surface packages.
+``envelope_from_spec`` without importing v1, OpenCascade, or surface packages.
 """
 
 from __future__ import annotations
@@ -27,13 +27,13 @@ from kilndesigner.v2.castables import (
     model_castable_mix,
     studio_recipes,
 )
-from kilndesigner.v2.geometry import (
+from kilndesigner.v2.envelope import (
     BagWallPreview,
     ChimneyPreview,
-    GeometryPreview,
+    EnvelopePreview,
     PlanChamberPreview,
     SectionRoofPreview,
-    geometry_preview_from_spec,
+    envelope_from_spec,
 )
 from kilndesigner.v2.spec import (
     BagWallSpec,
@@ -1119,10 +1119,10 @@ def _build_steps(
     return tuple(steps)
 
 
-def bom_from_spec(spec: KilnSpec, preview: GeometryPreview | None = None) -> V2Bom:
+def bom_from_spec(spec: KilnSpec, preview: EnvelopePreview | None = None) -> V2Bom:
     """Compute a complete Bill of Materials & Castable Batch Sheet from a ``KilnSpec``."""
     mats = materials()
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
 
     missing_out: list[MissingField] = []
     seen_missing: set[tuple[str, str]] = set()

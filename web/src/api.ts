@@ -32,7 +32,6 @@ import {
   type V2FoundationAnalysis,
   type V2FurnitureLayout,
   type V2GasSupplySizing,
-  type V2GeometryPreview,
   type V2HardwareResponse,
   type V2HybridFiringAnalysis,
   type V2MortarEstimate,
@@ -41,9 +40,7 @@ import {
   type V2ReferencePrecedent,
   type V2ResolvedBomResponse,
   type V2ResolvedCadRequest,
-  type V2ResolvedCadResponse,
   type V2ResolvedDetailResponse,
-  type V2ResolvedMeshResponse,
   type V2ResolvedPartMesh,
   type V2ResolvedSummary,
   type V2RingBrickSchedule,
@@ -404,6 +401,9 @@ export interface V2Report {
   firing_series?: V2FiringPoint[] | null;
 }
 
+export type V2ResolvedCadResponse = Schemas["V2ResolvedCadResponse"];
+export type V2ResolvedMeshResponse = Schemas["V2ResolvedMeshResponse"];
+
 export type {
   V2ArchBrickSchedule,
   V2BomResponse,
@@ -431,7 +431,6 @@ export type {
   V2FoundationAnalysis,
   V2FurnitureLayout,
   V2GasSupplySizing,
-  V2GeometryPreview,
   V2HardwareResponse,
   V2HybridFiringAnalysis,
   V2MortarEstimate,
@@ -440,9 +439,7 @@ export type {
   V2ReferencePrecedent,
   V2ResolvedBomResponse,
   V2ResolvedCadRequest,
-  V2ResolvedCadResponse,
   V2ResolvedDetailResponse,
-  V2ResolvedMeshResponse,
   V2ResolvedPartMesh,
   V2ResolvedSummary,
   V2RingBrickSchedule,
@@ -530,7 +527,7 @@ export function useV2Catalog(enabled = true) {
   });
 }
 
-/** Fetch one catalog item with its YAML source from ``examples/design2/``. */
+/** Fetch one catalog item with its YAML source from ``examples/archive/design2/``. */
 export async function fetchV2CatalogItem(itemId: string): Promise<V2CatalogDetail> {
   const { data, error, response } = await api.GET("/api/v2/catalog/{item_id}", {
     params: { path: { item_id: itemId } },
@@ -538,38 +535,7 @@ export async function fetchV2CatalogItem(itemId: string): Promise<V2CatalogDetai
   return data ?? fail(response, error);
 }
 
-/** Compute 2D plan and cross-section geometry preview from a schema-2 design. */
-export async function fetchV2Geometry(
-  input: V2DesignInput,
-  signal?: AbortSignal,
-): Promise<V2GeometryPreview> {
-  const { data, error, response } = await api.POST("/api/v2/geometry", {
-    body: input as unknown as Schemas["V2DesignInput"],
-    signal,
-  });
-  return data ?? fail(response, error);
-}
-
-/** Live query for 2D plan & section geometry preview from YAML source. */
-export function useV2Geometry(
-  source: string | null | undefined,
-  enabled = true,
-  resolve = false,
-) {
-  const trimmed = source?.trim() ?? "";
-  return useQuery({
-    queryKey: ["v2", "geometry", source, resolve],
-    enabled: enabled && trimmed.length > 0,
-    retry: false,
-    queryFn: async ({ signal }): Promise<V2GeometryPreview> =>
-      fetchV2Geometry(
-        resolve ? { source: source ?? "", resolve: true } : { source: source ?? "" },
-        signal,
-      ),
-  });
-}
-
-/** User-mode kiln templates in ``examples/design2/`` (template-*.yaml). */
+/** User-mode kiln templates in ``examples/archive/design2/`` (template-*.yaml). */
 export function useV2Templates() {
   return useQuery({
     queryKey: ["v2", "templates"],
@@ -581,7 +547,7 @@ export function useV2Templates() {
   });
 }
 
-/** Fetch a design2 template's YAML source from ``examples/design2/``. */
+/** Fetch a design2 template's YAML source from ``examples/archive/design2/``. */
 export async function fetchV2Template(templateId: string): Promise<V2ExampleDetail> {
   const { data, error, response } = await api.GET("/api/v2/templates/{template_id}", {
     params: { path: { template_id: templateId } },
@@ -641,7 +607,7 @@ export function useV2Firing(key: string, enabled = true) {
   return { result, series };
 }
 
-/** Reference kilns in ``examples/design2/`` (mode: reference). */
+/** Reference kilns in ``examples/archive/design2/`` (mode: reference). */
 export function useV2Examples() {
   return useQuery({
     queryKey: ["v2", "examples"],
@@ -653,7 +619,7 @@ export function useV2Examples() {
   });
 }
 
-/** Fetch a reference kiln's YAML source from ``examples/design2/``. */
+/** Fetch a reference kiln's YAML source from ``examples/archive/design2/``. */
 export async function fetchV2Example(exampleId: string): Promise<V2ExampleDetail> {
   const { data, error, response } = await api.GET("/api/v2/examples/{example_id}", {
     params: { path: { example_id: exampleId } },
@@ -683,11 +649,11 @@ export function useV2Design() {
 
 /** Compute pure-KilnSpec Bill of Materials and castable batch sheet. */
 export async function fetchV2Bom(
-  input: V2DesignInput,
+  input: V2DesignInput & { include_cad?: boolean },
   signal?: AbortSignal,
 ): Promise<V2BomResponse> {
   const { data, error, response } = await api.POST("/api/v2/bom", {
-    body: input as unknown as Schemas["V2DesignInput"],
+    body: { ...input, include_cad: input.include_cad ?? false } as unknown as Schemas["V2BomRequest"],
     signal,
   });
   return data ?? fail(response, error);
@@ -1151,6 +1117,30 @@ export function useChangePassword() {
       qc.setQueryData(["auth", "session"], session);
     },
   });
+}
+
+/** Compare a measured controller firing log against Engine v2 and optionally calibrate. */
+export async function compareV2FiringLog(input: {
+  source: string;
+  logText: string;
+  formatHint:
+    | "auto"
+    | "kiln_controller_json"
+    | "kiln_controller_csv"
+    | "bartlett_genesis_csv"
+    | "kilnlink_csv";
+  calibrate: boolean;
+}) {
+  const { data, error, response } = await api.POST("/api/v2/firing-log/compare", {
+    body: {
+      source: input.source,
+      resolve: false,
+      log_text: input.logText,
+      format_hint: input.formatHint,
+      calibrate: input.calibrate,
+    } as unknown as Schemas["V2FiringLogCompareRequest"],
+  });
+  return data ?? fail(response, error);
 }
 
 /** Permanently delete the signed-in user's account and all owned designs. */

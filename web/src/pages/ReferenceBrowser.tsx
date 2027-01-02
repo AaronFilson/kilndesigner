@@ -14,16 +14,16 @@ import {
   useV2Checks,
   useV2Design,
   useV2Engineering,
-  useV2Geometry,
   useV2Hardware,
   useV2ReferenceFacts,
+  useV2ResolvedCad,
   useV2ResolvedDetail,
   useV2ResolvedMesh,
   useV2ResolvedModels,
   type V2CatalogEntry,
   type V2CheckResponse,
 } from "../api";
-import { KilnDrawing2D } from "../components/KilnDrawing2D";
+import { CadApproximationBanner } from "../components/CadApproximationBanner";
 import { KilnViewer3D } from "../components/KilnViewer3D";
 import { LibraryDrawer } from "../components/LibraryDrawer";
 import { ErrorAlert } from "../components/Problems";
@@ -40,7 +40,7 @@ import { clearPendingFork, NEW_DESIGN_DRAFT_KEY, savePendingFork } from "./NewDe
 type ReferenceTab = "catalog" | "library" | "cad";
 type OutputTab = "analysis" | "bom" | "checks" | "hardware" | "schedule";
 type CategoryFilter = "" | V2CatalogEntry["category"];
-type GeometryViewMode = "2d" | "3d" | "cad-3d" | "cad-sheet";
+type GeometryViewMode = "cad-3d" | "cad-sheet";
 
 const STARTER_YAML = "schema: 2\nmode: user\n";
 const SYNTH_SEED_STORAGE_KEY = "kilndesigner.synthSeed";
@@ -238,7 +238,7 @@ function ResolvedCadPanel({
   );
 }
 
-/** Browse the design2 kiln catalog and materials/burners library, with live 2D preview and Engine v2 workbench. */
+/** Browse the kiln catalog and materials/burners library, with live schema: 3 CAD preview and Engine v2 workbench. */
 export function ReferenceBrowser() {
   const { units } = useUnits();
   const catalog = useV2Catalog();
@@ -262,8 +262,6 @@ export function ReferenceBrowser() {
   const [selectedCadId, setSelectedCadId] = useState<string | null>(null);
   const [selectedInlineCadId, setSelectedInlineCadId] = useState<string | null>(null);
   const [resolveGaps, setResolveGaps] = useState(false);
-  const [completeDrawing, setCompleteDrawing] = useState(true);
-  const effectiveDrawingResolve = resolveGaps || completeDrawing;
   const [runFiring, setRunFiring] = useState(false);
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
@@ -296,23 +294,16 @@ export function ReferenceBrowser() {
     selectedId !== null &&
     (selectedCategory === "reference" || selectedCategory === "user") &&
     referenceFacts.isPending;
-  // Empty starter has no chamber; skip procedural /api/v2/geometry whenever schema-3 CAD exists
-  const geometry = useV2Geometry(
-    source,
-    source !== STARTER_YAML && linkedCadId === null && !checkingReferenceLink,
-    effectiveDrawingResolve,
-  );
-  const activeViewDim: GeometryViewMode = useMemo(() => {
-    if (linkedCadId !== null) {
-      return viewDim === "cad-sheet" ? "cad-sheet" : "cad-3d";
-    }
-    return viewDim === "3d" ? "3d" : "2d";
-  }, [viewDim, linkedCadId]);
+  const activeViewDim: GeometryViewMode = viewDim === "cad-sheet" ? "cad-sheet" : "cad-3d";
+  const synthesizedCadActive =
+    source !== STARTER_YAML && linkedCadId === null && !checkingReferenceLink;
+  const synthesizedCad = useV2ResolvedCad(source, synthesizedCadActive, 4.0);
   const inlineCadMesh = useV2ResolvedMesh(
     linkedCadId,
     linkedCadId !== null && activeViewDim === "cad-3d",
     4.0,
   );
+  const hasCadPreview = linkedCadId !== null || synthesizedCadActive;
   const bom = useV2Bom(source, outputTab === "bom", resolveGaps);
   const bricks = useV2Bricks(source, outputTab === "bom" && showCourses, resolveGaps);
   const checks = useV2Checks(source, outputTab === "checks", resolveGaps);
@@ -685,104 +676,87 @@ export function ReferenceBrowser() {
           </section>
 
           <section>
-            {(linkedCadId !== null || geometry.data) && (
+            {hasCadPreview && (
               <section className="geometry-panel">
                 <div className="geometry-header">
                   <h2>
-                    {activeViewDim === "2d"
-                      ? "2D Plan & Cross-Section"
-                      : activeViewDim === "3d"
-                        ? "3D Interactive Model"
-                        : activeViewDim === "cad-3d"
-                          ? `Brick CAD 3D (${linkedCadId})`
-                          : `Orthographic CAD Sheet (${linkedCadId})`}
+                    {activeViewDim === "cad-3d"
+                      ? linkedCadId
+                        ? `Brick CAD 3D (${linkedCadId})`
+                        : "Brick CAD 3D"
+                      : linkedCadId
+                        ? `Orthographic CAD Sheet (${linkedCadId})`
+                        : "Orthographic CAD Sheet"}
                   </h2>
                   <div className="tabs compact" role="group" aria-label="Geometry view">
-                    {linkedCadId !== null ? (
-                      <>
-                        {linkedCadIds.length > 1 && (
-                          <div className="tabs compact" role="group" aria-label="CAD model variant">
-                            {linkedCadIds.map((cadId) => (
-                              <button
-                                key={cadId}
-                                type="button"
-                                aria-pressed={linkedCadId === cadId}
-                                className={`tab${linkedCadId === cadId ? " active" : ""}`}
-                                onClick={() => setSelectedInlineCadId(cadId)}
-                              >
-                                {cadId}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        <button
-                          type="button"
-                          aria-pressed={activeViewDim === "cad-3d"}
-                          className={`tab${activeViewDim === "cad-3d" ? " active" : ""}`}
-                          onClick={() => setViewDim("cad-3d")}
-                        >
-                          Brick CAD 3D
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={activeViewDim === "cad-sheet"}
-                          className={`tab${activeViewDim === "cad-sheet" ? " active" : ""}`}
-                          onClick={() => setViewDim("cad-sheet")}
-                        >
-                          CAD Sheet
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <label className="v2-toggle" style={{ marginRight: "0.5rem" }}>
-                          <input
-                            type="checkbox"
-                            checked={effectiveDrawingResolve}
-                            disabled={resolveGaps}
-                            onChange={(e) => setCompleteDrawing(e.target.checked)}
-                          />{" "}
-                          Complete unprinted parts (*)
-                        </label>
-                        <button
-                          type="button"
-                          aria-pressed={activeViewDim === "2d"}
-                          className={`tab${activeViewDim === "2d" ? " active" : ""}`}
-                          onClick={() => setViewDim("2d")}
-                        >
-                          2D
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={activeViewDim === "3d"}
-                          className={`tab${activeViewDim === "3d" ? " active" : ""}`}
-                          onClick={() => setViewDim("3d")}
-                        >
-                          3D
-                        </button>
-                      </>
+                    {linkedCadId !== null && linkedCadIds.length > 1 && (
+                      <div className="tabs compact" role="group" aria-label="CAD model variant">
+                        {linkedCadIds.map((cadId) => (
+                          <button
+                            key={cadId}
+                            type="button"
+                            aria-pressed={linkedCadId === cadId}
+                            className={`tab${linkedCadId === cadId ? " active" : ""}`}
+                            onClick={() => setSelectedInlineCadId(cadId)}
+                          >
+                            {cadId}
+                          </button>
+                        ))}
+                      </div>
                     )}
+                    <button
+                      type="button"
+                      aria-pressed={activeViewDim === "cad-3d"}
+                      className={`tab${activeViewDim === "cad-3d" ? " active" : ""}`}
+                      onClick={() => setViewDim("cad-3d")}
+                    >
+                      Brick CAD 3D
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={activeViewDim === "cad-sheet"}
+                      className={`tab${activeViewDim === "cad-sheet" ? " active" : ""}`}
+                      onClick={() => setViewDim("cad-sheet")}
+                    >
+                      CAD Sheet
+                    </button>
                   </div>
                 </div>
-                {activeViewDim === "cad-3d" ? (
-                  inlineCadMesh.isPending ? (
-                    <p className="muted">Tessellating B-rep bricks…</p>
-                  ) : inlineCadMesh.isError ? (
-                    <ErrorAlert error={inlineCadMesh.error} />
-                  ) : inlineCadMesh.data ? (
-                    <KilnViewer3D resolvedMesh={inlineCadMesh.data} />
-                  ) : null
-                ) : activeViewDim === "cad-sheet" && linkedCadId ? (
-                  <img
-                    src={resolvedSheetSvgUrl(linkedCadId)}
-                    alt={`Architectural cut sheet for ${linkedCadId}`}
-                    style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
-                  />
-                ) : geometry.data ? (
-                  activeViewDim === "2d" ? (
-                    <KilnDrawing2D preview={geometry.data} />
+                {linkedCadId !== null ? (
+                  activeViewDim === "cad-3d" ? (
+                    inlineCadMesh.isPending ? (
+                      <p className="muted">Tessellating B-rep bricks…</p>
+                    ) : inlineCadMesh.isError ? (
+                      <ErrorAlert error={inlineCadMesh.error} />
+                    ) : inlineCadMesh.data ? (
+                      <KilnViewer3D resolvedMesh={inlineCadMesh.data} />
+                    ) : null
                   ) : (
-                    <KilnViewer3D preview={geometry.data} />
+                    <img
+                      src={resolvedSheetSvgUrl(linkedCadId)}
+                      alt={`Architectural cut sheet for ${linkedCadId}`}
+                      style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
+                    />
                   )
+                ) : synthesizedCad.isLoading ? (
+                  <p className="muted">Building brick-by-brick CAD…</p>
+                ) : synthesizedCad.isError ? (
+                  <p className="muted">
+                    Brick-by-brick CAD unavailable: {synthesizedCad.error.message}
+                  </p>
+                ) : synthesizedCad.data ? (
+                  <>
+                    <CadApproximationBanner notes={synthesizedCad.data.snapping_notes} />
+                    {activeViewDim === "cad-3d" ? (
+                      <KilnViewer3D resolvedMesh={synthesizedCad.data.mesh} />
+                    ) : (
+                      <img
+                        src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(synthesizedCad.data.sheet_svg)}`}
+                        alt={`Architectural cut sheet for ${selectedName}`}
+                        style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
+                      />
+                    )}
+                  </>
                 ) : null}
               </section>
             )}
@@ -930,7 +904,7 @@ export function ReferenceBrowser() {
             {outputTab === "analysis" && (
               <>
                 {design.data && <V2ReportView report={design.data} />}
-                {!geometry.data && !checkResult && !design.data && (
+                {!hasCadPreview && !checkResult && !design.data && (
                   <p className="muted">
                     Pick a kiln from the list on the left. Its drawing appears here; Check reads
                     the design, and Analyze works out the roof and the heat.
@@ -956,7 +930,7 @@ export function ReferenceBrowser() {
                   bricksError={bricks.error}
                   showCourses={showCourses}
                   onToggleCourses={() => setShowCourses((v) => !v)}
-                  resolve={effectiveDrawingResolve}
+                  resolve={resolveGaps}
                 />
               ))}
 

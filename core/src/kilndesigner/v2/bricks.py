@@ -28,11 +28,11 @@ from kilndesigner.v2.bom import (
     V2Bom,
     bom_from_spec,
 )
-from kilndesigner.v2.geometry import (
-    GeometryPreview,
+from kilndesigner.v2.envelope import (
+    EnvelopePreview,
     PlanChamberPreview,
     SectionRoofPreview,
-    geometry_preview_from_spec,
+    envelope_from_spec,
 )
 from kilndesigner.v2.spec import BagWallSpec, Band, ChamberSpec, KilnSpec, LayerSpec, LiningSpec
 
@@ -946,12 +946,12 @@ def _process_single_bag_wall(
 def bricks_from_spec(
     spec: KilnSpec,
     *,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
     bom: V2Bom | None = None,
 ) -> V2BrickSchedule:
     """Build a complete arch, ring, course, and mortar schedule from a ``KilnSpec``."""
     mats = materials()
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     resolved_bom = bom if bom is not None else bom_from_spec(spec, preview=geom)
 
     ch_prev_map = {ch.name: ch for ch in geom.chambers}

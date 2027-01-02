@@ -32,6 +32,8 @@ def test_there_is_a_notebook_per_solver() -> None:
         "wall_heat_loss",
         "surface",
         "transient_wall",
+        "v2_statics_arch_and_dome",
+        "v2_heat_wsgg_and_codes",
     }
 
 

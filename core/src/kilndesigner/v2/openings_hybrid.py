@@ -22,8 +22,14 @@ import yaml
 
 from kilndesigner.library import Alloy, Material, alloys, materials
 from kilndesigner.units import Q_, parse_quantity, si
+from kilndesigner.v2.codes import (
+    BrickedDoorSetback,
+    HingedDoorMechanics,
+    check_bricked_door_setback,
+    check_hinged_door_mechanics,
+)
+from kilndesigner.v2.envelope import EnvelopePreview, PlanChamberPreview, envelope_from_spec
 from kilndesigner.v2.errors import NotModelledError
-from kilndesigner.v2.geometry import GeometryPreview, PlanChamberPreview, geometry_preview_from_spec
 from kilndesigner.v2.heat import burners, gas
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION
 from kilndesigner.v2.heat.from_spec import (
@@ -76,6 +82,9 @@ _BIA_CAVEAT = (
 
 _GAS_FUEL_KINDS = frozenset({"propane", "natural-gas", "natural_gas", "methane", "lp", "butane"})
 _NATURAL_GAS_KINDS = frozenset({"natural-gas", "natural_gas", "methane"})
+_HINGED_CLOSURE_TOKENS = frozenset(
+    {"hinged", "double-hinged", "double_hinged", "swing", "swings", "pivoting", "leaf"}
+)
 
 
 @dataclass(frozen=True)
@@ -130,6 +139,7 @@ class DoorHeaderAnalysis:
     doors: tuple[DoorHeaderItem, ...]
     missing: tuple[MissingField, ...]
     notes: tuple[str, ...]
+    door_checks: tuple[HingedDoorMechanics | BrickedDoorSetback, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize the door header analysis to a JSON-compatible dictionary."""
@@ -137,6 +147,7 @@ class DoorHeaderAnalysis:
             "id": self.id,
             "name": self.name,
             "doors": [d.to_dict() for d in self.doors],
+            "door_checks": [c.to_dict() for c in self.door_checks],
             "missing": [{"path": m.path, "reason": m.reason} for m in self.missing],
             "notes": list(self.notes),
         }
@@ -324,13 +335,46 @@ def _select_lintel_section(req_sx_in3: float) -> tuple[str, bool]:
     return _LINTEL_SECTIONS[-1][0], True
 
 
+def _door_leaf_thickness_and_density(
+    op: OpeningSpec,
+    wall_t: float,
+    wall_rho: float,
+    mats: dict[str, Material],
+) -> tuple[float, float]:
+    leaf = op.leaf
+    if leaf is not None:
+        if leaf.layers:
+            total_t = 0.0
+            total_mass = 0.0
+            for layer in leaf.layers:
+                t = _band_positive(layer.thickness)
+                if t is None:
+                    continue
+                mat_obj = (
+                    mats.get(layer.library) if layer.library is not None else None
+                ) or mats.get(layer.material)
+                rho = (
+                    float(si(parse_quantity(mat_obj.density), "kg/m**3"))
+                    if mat_obj is not None
+                    else _estimate_density_from_text(layer.material)
+                )
+                total_t += t
+                total_mass += rho * t
+            if total_t > 0.0:
+                return total_t, total_mass / total_t
+        kt = _band_positive(leaf.known_thickness)
+        if kt is not None:
+            return kt, wall_rho
+    return wall_t, wall_rho
+
+
 def door_headers_from_spec(
     spec: KilnSpec,
     *,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
 ) -> DoorHeaderAnalysis:
     """Analyze door openings in ``spec.openings`` using BIA TN 31B and AISC 360-16."""
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     ch_map = {ch.name: ch for ch in spec.chambers}
     ch_prev_map = {ch.name: ch for ch in geom.chambers}
     mats = materials()
@@ -343,9 +387,11 @@ def door_headers_from_spec(
             doors=(),
             missing=(),
             notes=("No door openings defined in KilnSpec.",),
+            door_checks=(),
         )
 
     items: list[DoorHeaderItem] = []
+    door_checks: list[HingedDoorMechanics | BrickedDoorSetback] = []
     missing: list[MissingField] = []
 
     for op in door_specs:
@@ -466,12 +512,43 @@ def door_headers_from_spec(
             )
         )
 
+        door_h = _band_positive(op.height)
+        if door_h is not None:
+            door_t, door_rho = _door_leaf_thickness_and_density(op, wall_t, wall_rho, mats)
+            closure_low = (op.closure or "").strip().lower()
+            beh_low = (op.behaviour or "").strip().lower()
+            is_hinged = closure_low in _HINGED_CLOSURE_TOKENS or beh_low in _HINGED_CLOSURE_TOKENS
+            if is_hinged:
+                door_checks.append(
+                    check_hinged_door_mechanics(
+                        door_width_m=clear_span,
+                        door_height_m=door_h,
+                        door_thickness_m=door_t,
+                        density_kg_m3=door_rho,
+                        double_leaf="double" in closure_low or "double" in beh_low,
+                        seal_distance_m=wall_t,
+                    )
+                )
+            else:
+                setback_m = _band_positive(op.depth) or door_t
+                door_checks.append(
+                    check_bricked_door_setback(
+                        opening_width_m=clear_span,
+                        opening_height_m=door_h,
+                        door_thickness_m=door_t,
+                        jamb_thickness_m=wall_t,
+                        setback_m=setback_m,
+                        density_kg_m3=door_rho,
+                    )
+                )
+
     return DoorHeaderAnalysis(
         id=spec.id,
         name=spec.name,
         doors=tuple(items),
         missing=tuple(missing),
         notes=(_BIA_CAVEAT,),
+        door_checks=tuple(door_checks),
     )
 
 

@@ -10,28 +10,29 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any
 
 from kilndesigner.library import Material, materials
-from kilndesigner.thermal.concrete import CONCRETE_CP_SOURCE, concrete_cp
 from kilndesigner.v2.bom import V2Bom, bom_from_spec
+from kilndesigner.v2.codes import (
+    EN_CONCRETE_TEMP_MAX_C,
+    EN_CONCRETE_TEMP_MIN_C,
+    SlabSpallingRisk,
+    evaluate_slab_spalling,
+)
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.errors import NotModelledError
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.heat.from_spec import target_from_spec
 from kilndesigner.v2.report import V2Report
 from kilndesigner.v2.spec import Band, ChamberSpec, KilnSpec, MissingField
 
-type SpallingRisk = Literal["none", "caution", "high", "not_applicable"]
+type SpallingRisk = SlabSpallingRisk
 
 _GRAVITY_M_S2 = 9.80665
 _DEFAULT_AMBIENT_K = 294.15
 _DRY_SOIL_K_W_MK = 1.0  # Lienhard Table A.2 dry mineral soil (ground.py DRY)
 _FALLBACK_MASONRY_K_W_MK = 1.0
 _FALLBACK_EXT_H_W_M2K = 8.0
-_EN_TEMP_MIN_C = 20.0
-_EN_TEMP_MAX_C = 1200.0
-_SPALLING_CAUTION_C = 100.0
-_SPALLING_HIGH_C = 200.0
 
 _CONCRETE_SLAB_TOKENS = frozenset(
     {
@@ -112,7 +113,7 @@ def _select_foundation_chamber(spec: KilnSpec) -> ChamberSpec | None:
     return spec.chambers[0]
 
 
-def _footprint_from_preview(geom: GeometryPreview) -> float | None:
+def _footprint_from_preview(geom: EnvelopePreview) -> float | None:
     if geom.plan_bounds is None:
         return None
     dx = geom.plan_bounds["max_x"] - geom.plan_bounds["min_x"]
@@ -214,7 +215,7 @@ def _floor_thermal_resistance(
 def foundation_from_spec(
     spec: KilnSpec,
     *,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
     bom: V2Bom | None = None,
     report: V2Report | None = None,
     moisture_pct: float = 3.0,
@@ -225,7 +226,7 @@ def foundation_from_spec(
             f"moisture content {moisture_pct!r} % is outside EN 1992-1-2 range [0, 10] %"
         )
 
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     bom_obj = bom if bom is not None else bom_from_spec(spec, preview=geom)
 
     missing: list[MissingField] = []
@@ -341,7 +342,7 @@ def foundation_from_spec(
                 t_raw_c = (ambient_k - 273.15) + (target_k - ambient_k) * (
                     r_ext / (r_floor + r_ext)
                 )
-                underside_temp_c = min(max(t_raw_c, _EN_TEMP_MIN_C), _EN_TEMP_MAX_C)
+                underside_temp_c = min(max(t_raw_c, EN_CONCRETE_TEMP_MIN_C), EN_CONCRETE_TEMP_MAX_C)
                 notes.append(
                     "Slab interface temperature estimated from 1D steady floor R-value against "
                     "semi-infinite dry soil disc conductance (Incropera Table 4.1 case 10)."
@@ -365,39 +366,12 @@ def foundation_from_spec(
             notes=tuple(notes),
         )
 
-    clamped_temp_c = min(max(underside_temp_c, _EN_TEMP_MIN_C), _EN_TEMP_MAX_C)
-    if not math.isclose(clamped_temp_c, underside_temp_c, abs_tol=1e-9):
-        notes.append(
-            f"Slab temperature {underside_temp_c:.1f} °C clamped to EN 1992-1-2 "
-            f"[{_EN_TEMP_MIN_C:g}, {_EN_TEMP_MAX_C:g}] °C range ({clamped_temp_c:.1f} °C)."
-        )
-        underside_temp_c = clamped_temp_c
-
-    cp_j_kg_k = concrete_cp(underside_temp_c, moisture_pct)
-
-    if underside_temp_c <= _SPALLING_CAUTION_C:
-        spalling_risk: SpallingRisk = "none"
-        air_gap = False
-        notes.append(
-            f"Slab interface {underside_temp_c:.1f} °C ≤ 100 °C (below EN 1992-1-2 §3.3.2 "
-            f"100–200 °C moisture evaporation peak; {CONCRETE_CP_SOURCE})."
-        )
-    elif underside_temp_c <= _SPALLING_HIGH_C:
-        spalling_risk = "caution"
-        air_gap = True
-        notes.append(
-            f"Slab interface {underside_temp_c:.1f} °C lies in the 100–200 °C EN 1992-1-2 §3.3.2 "
-            "moisture evaporation peak: provide a ventilated air gap (e.g. open-core block course) "
-            "to limit steam pressure and spalling."
-        )
-    else:
-        spalling_risk = "high"
-        air_gap = True
-        notes.append(
-            f"Slab interface {underside_temp_c:.1f} °C > 200 °C (past EN 1992-1-2 §3.3.2 moisture "
-            "peak and ACI 349 150 °F / 65 °C long-term warning): ventilated air gap and extra "
-            "under-floor insulation are strongly recommended."
-        )
+    spalling = evaluate_slab_spalling(
+        underside_temp_c,
+        is_concrete_slab=True,
+        moisture_pct=moisture_pct,
+    )
+    notes.extend(spalling.notes)
 
     return FoundationAnalysis(
         id=spec.id,
@@ -407,11 +381,11 @@ def foundation_from_spec(
         footprint_m2=footprint_m2,
         estimated_dead_load_kg=dead_load_kg,
         bearing_pressure_kpa=bearing_kpa,
-        underside_temp_c=underside_temp_c,
-        concrete_cp_j_kg_k=cp_j_kg_k,
+        underside_temp_c=spalling.underside_temp_c,
+        concrete_cp_j_kg_k=spalling.concrete_cp_j_kg_k,
         moisture_pct=float(moisture_pct),
-        air_gap_recommended=air_gap,
-        spalling_risk=spalling_risk,
+        air_gap_recommended=spalling.air_gap_recommended,
+        spalling_risk=spalling.spalling_risk,
         missing=tuple(missing),
         notes=tuple(notes),
     )

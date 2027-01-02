@@ -994,45 +994,6 @@
         }
       }
     },
-    "/api/v2/geometry": {
-      "post": {
-        "summary": "Geometry V2",
-        "description": "Validate an ADR 0018 (design2) design and extract its 2D plan and section geometry.",
-        "operationId": "geometry_v2_api_v2_geometry_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/V2DesignInput"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/V2GeometryPreview"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The design is not valid",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InvalidDesign"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v2/design": {
       "post": {
         "summary": "Design V2",
@@ -1083,7 +1044,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2DesignInput"
+                "$ref": "#/components/schemas/V2BomRequest"
               }
             }
           },
@@ -1663,7 +1624,7 @@
     "/api/v2/resolved-cad": {
       "post": {
         "summary": "Post V2 Resolved Cad",
-        "description": "Translate a ``schema: 2`` kiln into a brick-by-brick ``schema: 3`` OpenCascade CAD model.",
+        "description": "Build a ``schema: 3`` OpenCascade CAD model from ``schema: 3`` or ``schema: 2`` YAML.",
         "operationId": "post_v2_resolved_cad_api_v2_resolved_cad_post",
         "requestBody": {
           "content": {
@@ -1682,6 +1643,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/V2ResolvedCadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/firing-log/compare": {
+      "post": {
+        "summary": "Compare V2 Firing Log",
+        "description": "Compare a measured controller firing log against Engine v2 and optionally calibrate.",
+        "operationId": "compare_v2_firing_log_api_v2_firing_log_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2FiringLogCompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2FiringLogComparisonResponse"
                 }
               }
             }
@@ -2200,73 +2200,6 @@
         "title": "AuthSessionResponse",
         "description": "Current authentication state plus instance flags for the frontend shell."
       },
-      "BagWall2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "x_min": {
-            "type": "number",
-            "title": "X Min"
-          },
-          "x_max": {
-            "type": "number",
-            "title": "X Max"
-          },
-          "y_min": {
-            "type": "number",
-            "title": "Y Min"
-          },
-          "y_max": {
-            "type": "number",
-            "title": "Y Max"
-          },
-          "z_foot": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Foot"
-          },
-          "z_top": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Top"
-          },
-          "thickness_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Thickness M"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "x_min",
-          "x_max",
-          "y_min",
-          "y_max"
-        ],
-        "title": "BagWall2D",
-        "description": "Resolved 2D bounding box for a bag wall or baffle."
-      },
       "Build": {
         "properties": {
           "key": {
@@ -2589,196 +2522,6 @@
         "title": "CheckedDesign",
         "description": "A valid design, both ways: the JSON document the forms edit and the YAML the tab shows."
       },
-      "Chimney2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "shape": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Shape"
-          },
-          "x_centre": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "X Centre"
-          },
-          "y_centre": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Y Centre"
-          },
-          "width_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Width M"
-          },
-          "depth_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Depth M"
-          },
-          "diameter_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Diameter M"
-          },
-          "z_foot": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Foot"
-          },
-          "z_top": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Top"
-          },
-          "height_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Height M"
-          },
-          "top_width_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Top Width M"
-          },
-          "top_depth_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Top Depth M"
-          },
-          "top_diameter_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Top Diameter M"
-          },
-          "wall_thickness_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Wall Thickness M"
-          },
-          "stands": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Stands"
-          },
-          "flue_count": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Flue Count"
-          },
-          "has_cap": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Has Cap"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "Chimney2D",
-        "description": "Resolved 2D plan and vertical extent for a chimney."
-      },
       "DeleteAccountInput": {
         "properties": {
           "password": {
@@ -2898,465 +2641,6 @@
           "updated_at"
         ],
         "title": "DesignSummary"
-      },
-      "DimensionCallout2D": {
-        "properties": {
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "value_m": {
-            "type": "number",
-            "title": "Value M"
-          },
-          "view": {
-            "type": "string",
-            "enum": [
-              "plan",
-              "section"
-            ],
-            "title": "View"
-          },
-          "chosen": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Chosen"
-          },
-          "x0": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "X0"
-          },
-          "x1": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "X1"
-          },
-          "y0": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Y0"
-          },
-          "y1": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Y1"
-          },
-          "axis": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "h",
-                  "v"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Axis"
-          }
-        },
-        "type": "object",
-        "required": [
-          "label",
-          "value_m",
-          "view"
-        ],
-        "title": "DimensionCallout2D",
-        "description": "A labeled SI-meter dimension callout for plan or section views."
-      },
-      "Firebox2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "role": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Role"
-          },
-          "x_min": {
-            "type": "number",
-            "title": "X Min"
-          },
-          "x_max": {
-            "type": "number",
-            "title": "X Max"
-          },
-          "y_min": {
-            "type": "number",
-            "title": "Y Min"
-          },
-          "y_max": {
-            "type": "number",
-            "title": "Y Max"
-          },
-          "z_floor": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Floor"
-          },
-          "z_top": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Top"
-          },
-          "plan": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Plan"
-          },
-          "lies": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lies"
-          },
-          "wall_thickness_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Wall Thickness M"
-          },
-          "wall_z_top": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Wall Z Top"
-          },
-          "grate_z": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Grate Z"
-          },
-          "polygon": {
-            "anyOf": [
-              {
-                "items": {
-                  "items": {
-                    "type": "number"
-                  },
-                  "type": "array"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Polygon"
-          },
-          "floor_profile": {
-            "anyOf": [
-              {
-                "items": {
-                  "items": {
-                    "type": "number"
-                  },
-                  "type": "array"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Floor Profile"
-          },
-          "roof_intrados": {
-            "anyOf": [
-              {
-                "items": {
-                  "items": {
-                    "type": "number"
-                  },
-                  "type": "array"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Roof Intrados"
-          },
-          "roof_extrados": {
-            "anyOf": [
-              {
-                "items": {
-                  "items": {
-                    "type": "number"
-                  },
-                  "type": "array"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Roof Extrados"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "x_min",
-          "x_max",
-          "y_min",
-          "y_max"
-        ],
-        "title": "Firebox2D",
-        "description": "Resolved 2D bounding box for a firebox."
-      },
-      "Flue2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "form": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Form"
-          },
-          "x_min": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "X Min"
-          },
-          "x_max": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "X Max"
-          },
-          "y_min": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Y Min"
-          },
-          "y_max": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Y Max"
-          },
-          "z_floor": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Floor"
-          },
-          "z_top": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Top"
-          },
-          "width_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Width M"
-          },
-          "height_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Height M"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "title": "Flue2D",
-        "description": "Resolved 2D/3D placement summary for a flue or inter-chamber passage."
-      },
-      "FrontSectionBounds2D": {
-        "properties": {
-          "min_y": {
-            "type": "number",
-            "title": "Min Y"
-          },
-          "max_y": {
-            "type": "number",
-            "title": "Max Y"
-          },
-          "min_z": {
-            "type": "number",
-            "title": "Min Z"
-          },
-          "max_z": {
-            "type": "number",
-            "title": "Max Z"
-          }
-        },
-        "type": "object",
-        "required": [
-          "min_y",
-          "max_y",
-          "min_z",
-          "max_z"
-        ],
-        "title": "FrontSectionBounds2D",
-        "description": "2D y-z front cross-section bounding box in SI meters."
-      },
-      "GeometryBounds2D": {
-        "properties": {
-          "min_x": {
-            "type": "number",
-            "title": "Min X"
-          },
-          "max_x": {
-            "type": "number",
-            "title": "Max X"
-          },
-          "min_y": {
-            "type": "number",
-            "title": "Min Y"
-          },
-          "max_y": {
-            "type": "number",
-            "title": "Max Y"
-          }
-        },
-        "type": "object",
-        "required": [
-          "min_x",
-          "max_x",
-          "min_y",
-          "max_y"
-        ],
-        "title": "GeometryBounds2D",
-        "description": "2D x-y bounding box in SI meters."
       },
       "InvalidDesign": {
         "properties": {
@@ -3638,378 +2922,6 @@
         ],
         "title": "LibraryStudioRecipe"
       },
-      "Opening2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "kind": {
-            "type": "string",
-            "title": "Kind"
-          },
-          "on_part": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "On Part"
-          },
-          "face": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Face"
-          },
-          "x_centre": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "X Centre"
-          },
-          "y_centre": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Y Centre"
-          },
-          "z_foot": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Foot"
-          },
-          "z_top": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Top"
-          },
-          "width_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Width M"
-          },
-          "height_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Height M"
-          },
-          "diameter_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Diameter M"
-          },
-          "wall_thickness_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Wall Thickness M"
-          },
-          "shape": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Shape"
-          },
-          "in_section": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "In Section"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "kind"
-        ],
-        "title": "Opening2D",
-        "description": "Resolved 2D/3D placement summary for a door, stoke hole, burner port, or air inlet."
-      },
-      "PlanChamber2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "plan": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Plan"
-          },
-          "x_min": {
-            "type": "number",
-            "title": "X Min"
-          },
-          "x_max": {
-            "type": "number",
-            "title": "X Max"
-          },
-          "y_min": {
-            "type": "number",
-            "title": "Y Min"
-          },
-          "y_max": {
-            "type": "number",
-            "title": "Y Max"
-          },
-          "z_floor": {
-            "type": "number",
-            "title": "Z Floor"
-          },
-          "z_top": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Top"
-          },
-          "width_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Width M"
-          },
-          "length_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Length M"
-          },
-          "diameter_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Diameter M"
-          },
-          "sides": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sides"
-          },
-          "polygon": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "type": "array",
-            "title": "Polygon"
-          },
-          "wall_layers": {
-            "items": {
-              "$ref": "#/components/schemas/WallLayer2D"
-            },
-            "type": "array",
-            "title": "Wall Layers"
-          },
-          "wall_front_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Wall Front M"
-          },
-          "wall_back_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Wall Back M"
-          },
-          "wall_left_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Wall Left M"
-          },
-          "wall_right_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Wall Right M"
-          },
-          "floor_thickness_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Floor Thickness M"
-          },
-          "floor_profile": {
-            "anyOf": [
-              {
-                "items": {
-                  "items": {
-                    "type": "number"
-                  },
-                  "type": "array"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Floor Profile"
-          },
-          "spandrel_top_z": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Spandrel Top Z"
-          },
-          "within": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Within"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "x_min",
-          "x_max",
-          "y_min",
-          "y_max",
-          "z_floor",
-          "polygon",
-          "wall_layers"
-        ],
-        "title": "PlanChamber2D",
-        "description": "Resolved 2D plan footprint and elevation summary for one chamber."
-      },
       "Problem": {
         "properties": {
           "loc": {
@@ -4086,260 +2998,6 @@
           "margin"
         ],
         "title": "Requirement"
-      },
-      "SectionBounds2D": {
-        "properties": {
-          "min_x": {
-            "type": "number",
-            "title": "Min X"
-          },
-          "max_x": {
-            "type": "number",
-            "title": "Max X"
-          },
-          "min_z": {
-            "type": "number",
-            "title": "Min Z"
-          },
-          "max_z": {
-            "type": "number",
-            "title": "Max Z"
-          }
-        },
-        "type": "object",
-        "required": [
-          "min_x",
-          "max_x",
-          "min_z",
-          "max_z"
-        ],
-        "title": "SectionBounds2D",
-        "description": "2D x-z cross-section bounding box in SI meters."
-      },
-      "SectionRoof2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "form": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Form"
-          },
-          "profile": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Profile"
-          },
-          "over": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Over"
-          },
-          "span_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Span M"
-          },
-          "rise_m": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rise M"
-          },
-          "z_springing": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Springing"
-          },
-          "z_crown": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Z Crown"
-          },
-          "thickness_m": {
-            "type": "number",
-            "title": "Thickness M"
-          },
-          "intrados": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "type": "array",
-            "title": "Intrados"
-          },
-          "extrados": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "type": "array",
-            "title": "Extrados"
-          },
-          "layers": {
-            "items": {
-              "$ref": "#/components/schemas/WallLayer2D"
-            },
-            "type": "array",
-            "title": "Layers"
-          },
-          "spans": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Spans"
-          },
-          "transverse_intrados": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "type": "array",
-            "title": "Transverse Intrados"
-          },
-          "transverse_extrados": {
-            "items": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
-            },
-            "type": "array",
-            "title": "Transverse Extrados"
-          },
-          "x_crown": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "X Crown"
-          },
-          "cover_share": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cover Share"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "over",
-          "thickness_m",
-          "intrados",
-          "extrados",
-          "layers"
-        ],
-        "title": "SectionRoof2D",
-        "description": "Resolved x-z cross-section intrados/extrados curves for one roof."
-      },
-      "Setting2D": {
-        "properties": {
-          "chamber": {
-            "type": "string",
-            "title": "Chamber"
-          },
-          "x_min": {
-            "type": "number",
-            "title": "X Min"
-          },
-          "x_max": {
-            "type": "number",
-            "title": "X Max"
-          },
-          "y_min": {
-            "type": "number",
-            "title": "Y Min"
-          },
-          "y_max": {
-            "type": "number",
-            "title": "Y Max"
-          },
-          "z_foot": {
-            "type": "number",
-            "title": "Z Foot"
-          },
-          "z_top": {
-            "type": "number",
-            "title": "Z Top"
-          },
-          "shelf_layers": {
-            "type": "integer",
-            "title": "Shelf Layers"
-          }
-        },
-        "type": "object",
-        "required": [
-          "chamber",
-          "x_min",
-          "x_max",
-          "y_min",
-          "y_max",
-          "z_foot",
-          "z_top",
-          "shelf_layers"
-        ],
-        "title": "Setting2D",
-        "description": "Resolved 3D bounding box for a chamber's stacked ware and shelves."
       },
       "SignInInput": {
         "properties": {
@@ -4457,92 +3115,6 @@
         "title": "Simulation",
         "description": "A simulated firing's status. When done, its results are under /simulations/{key}/…"
       },
-      "Substructure2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "hillside",
-              "floor",
-              "pedestal",
-              "pier",
-              "car-deck",
-              "car-frame",
-              "rail"
-            ],
-            "title": "Kind"
-          },
-          "x_min": {
-            "type": "number",
-            "title": "X Min"
-          },
-          "x_max": {
-            "type": "number",
-            "title": "X Max"
-          },
-          "y_min": {
-            "type": "number",
-            "title": "Y Min"
-          },
-          "y_max": {
-            "type": "number",
-            "title": "Y Max"
-          },
-          "z_min": {
-            "type": "number",
-            "title": "Z Min"
-          },
-          "z_max": {
-            "type": "number",
-            "title": "Z Max"
-          },
-          "polygon_xz": {
-            "anyOf": [
-              {
-                "items": {
-                  "items": {
-                    "type": "number"
-                  },
-                  "type": "array"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Polygon Xz"
-          },
-          "material": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Material"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "kind",
-          "x_min",
-          "x_max",
-          "y_min",
-          "y_max",
-          "z_min",
-          "z_max"
-        ],
-        "title": "Substructure2D",
-        "description": "Ground hillside bank, hearth floor slab, pedestal, pier, or kiln car substructure."
-      },
       "UserOut": {
         "properties": {
           "id": {
@@ -4573,6 +3145,57 @@
         ],
         "title": "UserOut",
         "description": "Public profile returned for the signed-in user."
+      },
+      "V2AnalyticalVsCadDelta": {
+        "properties": {
+          "analytical_bricks": {
+            "type": "integer",
+            "title": "Analytical Bricks"
+          },
+          "cad_brick_parts": {
+            "type": "integer",
+            "title": "Cad Brick Parts"
+          },
+          "brick_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brick Ratio"
+          },
+          "analytical_volume_m3": {
+            "type": "number",
+            "title": "Analytical Volume M3"
+          },
+          "cad_volume_m3": {
+            "type": "number",
+            "title": "Cad Volume M3"
+          },
+          "volume_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Ratio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analytical_bricks",
+          "cad_brick_parts",
+          "analytical_volume_m3",
+          "cad_volume_m3"
+        ],
+        "title": "V2AnalyticalVsCadDelta",
+        "description": "Comparison of analytical ``V2Bom`` estimates against exact OpenCascade CAD totals."
       },
       "V2ArchBrickSchedule": {
         "properties": {
@@ -4828,6 +3451,47 @@
         "title": "V2BomMaterialTotal",
         "description": "Aggregated material totals across all kiln parts."
       },
+      "V2BomRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 262144
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
+          },
+          "include_cad": {
+            "type": "boolean",
+            "title": "Include Cad",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "V2BomRequest",
+        "description": "Request body for ``POST /api/v2/bom`` with optional OpenCascade CAD overlay."
+      },
       "V2BomResponse": {
         "properties": {
           "id": {
@@ -4889,6 +3553,16 @@
             },
             "type": "array",
             "title": "Missing"
+          },
+          "exact_cad_bom": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2ExactCadBomOverlay"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -5796,6 +4470,145 @@
         ],
         "title": "V2BuilderWallLayer",
         "description": "One lining layer in the structured schema-2 form builder (hot face first)."
+      },
+      "V2CadDoorHardwareItem": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "quantity",
+          "unit",
+          "note"
+        ],
+        "title": "V2CadDoorHardwareItem",
+        "description": "One quantified door weight, closure, or clearance entry from ``door_check``."
+      },
+      "V2CadMasonrySummary": {
+        "properties": {
+          "whole_bricks": {
+            "type": "integer",
+            "title": "Whole Bricks"
+          },
+          "cut_bricks": {
+            "type": "integer",
+            "title": "Cut Bricks"
+          },
+          "special_bricks": {
+            "type": "integer",
+            "title": "Special Bricks"
+          },
+          "castable_parts": {
+            "type": "integer",
+            "title": "Castable Parts"
+          },
+          "gaskets": {
+            "type": "integer",
+            "title": "Gaskets"
+          },
+          "total_masonry_parts": {
+            "type": "integer",
+            "title": "Total Masonry Parts"
+          },
+          "counts_by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts By Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "whole_bricks",
+          "cut_bricks",
+          "special_bricks",
+          "castable_parts",
+          "gaskets",
+          "total_masonry_parts",
+          "counts_by_kind"
+        ],
+        "title": "V2CadMasonrySummary",
+        "description": "Masonry part breakdown derived from an OpenCascade ``schema: 3`` solid."
+      },
+      "V2CadPlumbingItem": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "spec": {
+            "type": "string",
+            "title": "Spec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "quantity",
+          "unit",
+          "spec"
+        ],
+        "title": "V2CadPlumbingItem",
+        "description": "One component row from a resolved burner plumbing train BOM."
+      },
+      "V2CadSteelCutItem": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "mass_kg": {
+            "type": "number",
+            "title": "Mass Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "section",
+          "count",
+          "length_m",
+          "mass_kg"
+        ],
+        "title": "V2CadSteelCutItem",
+        "description": "One grouped steel member entry from a resolved fabrication cut list."
       },
       "V2CastableItem": {
         "properties": {
@@ -6845,6 +5658,79 @@
         "title": "V2EngineeringResponse",
         "description": "Combined foundation, door header, hybrid firing, and evaluable check sheets."
       },
+      "V2ExactCadBomOverlay": {
+        "properties": {
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3"
+          },
+          "masonry": {
+            "$ref": "#/components/schemas/V2CadMasonrySummary"
+          },
+          "steel_cut_list": {
+            "items": {
+              "$ref": "#/components/schemas/V2CadSteelCutItem"
+            },
+            "type": "array",
+            "title": "Steel Cut List"
+          },
+          "door_hardware": {
+            "items": {
+              "$ref": "#/components/schemas/V2CadDoorHardwareItem"
+            },
+            "type": "array",
+            "title": "Door Hardware"
+          },
+          "plumbing_train": {
+            "items": {
+              "$ref": "#/components/schemas/V2CadPlumbingItem"
+            },
+            "type": "array",
+            "title": "Plumbing Train"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2AnalyticalVsCadDelta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "part_count",
+          "total_volume_m3",
+          "masonry",
+          "steel_cut_list",
+          "door_hardware",
+          "plumbing_train"
+        ],
+        "title": "V2ExactCadBomOverlay",
+        "description": "Exact CAD BOM overlay combining masonry, ironwork, door, plumbing, and delta data."
+      },
       "V2ExampleDetail": {
         "properties": {
           "id": {
@@ -6887,6 +5773,201 @@
         ],
         "title": "V2ExampleSummary",
         "description": "A reference kiln example in ``examples/design2/``."
+      },
+      "V2FiringLogCompareRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 262144
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
+          },
+          "log_text": {
+            "type": "string",
+            "maxLength": 2000000,
+            "minLength": 1,
+            "title": "Log Text"
+          },
+          "format_hint": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "kiln_controller_json",
+              "kiln_controller_csv",
+              "bartlett_genesis_csv",
+              "kilnlink_csv"
+            ],
+            "title": "Format Hint",
+            "default": "auto"
+          },
+          "calibrate": {
+            "type": "boolean",
+            "title": "Calibrate",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "log_text"
+        ],
+        "title": "V2FiringLogCompareRequest",
+        "description": "Request payload for ``POST /api/v2/firing-log/compare``."
+      },
+      "V2FiringLogComparisonResponse": {
+        "properties": {
+          "format_name": {
+            "type": "string",
+            "title": "Format Name"
+          },
+          "point_count": {
+            "type": "integer",
+            "title": "Point Count"
+          },
+          "duration_hours": {
+            "type": "number",
+            "title": "Duration Hours"
+          },
+          "rmse_k": {
+            "type": "number",
+            "title": "Rmse K"
+          },
+          "rmse_f": {
+            "type": "number",
+            "title": "Rmse F"
+          },
+          "max_abs_error_k": {
+            "type": "number",
+            "title": "Max Abs Error K"
+          },
+          "measured_peak_c": {
+            "type": "number",
+            "title": "Measured Peak C"
+          },
+          "predicted_peak_c": {
+            "type": "number",
+            "title": "Predicted Peak C"
+          },
+          "ramp_rate_mae_c_hr": {
+            "type": "number",
+            "title": "Ramp Rate Mae C Hr"
+          },
+          "calibrated": {
+            "type": "boolean",
+            "title": "Calibrated"
+          },
+          "conductivity_scale": {
+            "type": "number",
+            "title": "Conductivity Scale"
+          },
+          "loss_scale": {
+            "type": "number",
+            "title": "Loss Scale"
+          },
+          "calibrated_rmse_k": {
+            "type": "number",
+            "title": "Calibrated Rmse K"
+          },
+          "calibrated_rmse_f": {
+            "type": "number",
+            "title": "Calibrated Rmse F"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/V2FiringLogTracePoint"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "format_name",
+          "point_count",
+          "duration_hours",
+          "rmse_k",
+          "rmse_f",
+          "max_abs_error_k",
+          "measured_peak_c",
+          "predicted_peak_c",
+          "ramp_rate_mae_c_hr",
+          "calibrated",
+          "conductivity_scale",
+          "loss_scale",
+          "calibrated_rmse_k",
+          "calibrated_rmse_f",
+          "warnings",
+          "trace",
+          "steps"
+        ],
+        "title": "V2FiringLogComparisonResponse",
+        "description": "Measured vs baseline/calibrated Engine v2 transient firing-log comparison."
+      },
+      "V2FiringLogTracePoint": {
+        "properties": {
+          "time_hr": {
+            "type": "number",
+            "title": "Time Hr"
+          },
+          "measured_c": {
+            "type": "number",
+            "title": "Measured C"
+          },
+          "predicted_c": {
+            "type": "number",
+            "title": "Predicted C"
+          },
+          "calibrated_c": {
+            "type": "number",
+            "title": "Calibrated C"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_hr",
+          "measured_c",
+          "predicted_c",
+          "calibrated_c"
+        ],
+        "title": "V2FiringLogTracePoint",
+        "description": "One downsampled controller firing-log comparison point."
       },
       "V2FiringPoint": {
         "properties": {
@@ -7369,197 +6450,6 @@
         ],
         "title": "V2GasSupplySizing",
         "description": "Gas burner input and propane cylinder / ASME tank supply sizing."
-      },
-      "V2GeometryPreview": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "units": {
-            "type": "string",
-            "const": "m",
-            "title": "Units",
-            "default": "m"
-          },
-          "plan_bounds": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/GeometryBounds2D"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "section_bounds": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SectionBounds2D"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "front_section_bounds": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FrontSectionBounds2D"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "chambers": {
-            "items": {
-              "$ref": "#/components/schemas/PlanChamber2D"
-            },
-            "type": "array",
-            "title": "Chambers"
-          },
-          "roofs": {
-            "items": {
-              "$ref": "#/components/schemas/SectionRoof2D"
-            },
-            "type": "array",
-            "title": "Roofs"
-          },
-          "fireboxes": {
-            "items": {
-              "$ref": "#/components/schemas/Firebox2D"
-            },
-            "type": "array",
-            "title": "Fireboxes"
-          },
-          "bag_walls": {
-            "items": {
-              "$ref": "#/components/schemas/BagWall2D"
-            },
-            "type": "array",
-            "title": "Bag Walls"
-          },
-          "chimneys": {
-            "items": {
-              "$ref": "#/components/schemas/Chimney2D"
-            },
-            "type": "array",
-            "title": "Chimneys"
-          },
-          "openings": {
-            "items": {
-              "$ref": "#/components/schemas/Opening2D"
-            },
-            "type": "array",
-            "title": "Openings"
-          },
-          "flues": {
-            "items": {
-              "$ref": "#/components/schemas/Flue2D"
-            },
-            "type": "array",
-            "title": "Flues"
-          },
-          "settings": {
-            "items": {
-              "$ref": "#/components/schemas/Setting2D"
-            },
-            "type": "array",
-            "title": "Settings"
-          },
-          "dimensions": {
-            "items": {
-              "$ref": "#/components/schemas/DimensionCallout2D"
-            },
-            "type": "array",
-            "title": "Dimensions"
-          },
-          "missing": {
-            "items": {
-              "$ref": "#/components/schemas/V2MissingField"
-            },
-            "type": "array",
-            "title": "Missing"
-          },
-          "walls": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/Wall2D"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Walls"
-          },
-          "substructures": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/Substructure2D"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Substructures"
-          },
-          "ground_profile": {
-            "anyOf": [
-              {
-                "items": {
-                  "items": {
-                    "type": "number"
-                  },
-                  "type": "array"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ground Profile"
-          },
-          "chosen_summary": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Chosen Summary"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "chambers",
-          "roofs",
-          "fireboxes",
-          "bag_walls",
-          "chimneys",
-          "dimensions",
-          "missing"
-        ],
-        "title": "V2GeometryPreview",
-        "description": "Pure-KilnSpec 2D plan (x-y) and cross-section (x-z) preview in SI meters."
       },
       "V2HardwareRequest": {
         "properties": {
@@ -8369,6 +7259,7 @@
               "groundhog",
               "crossdraft",
               "updraft-box",
+              "updraft-car",
               "box-gas",
               "downdraft-fuel"
             ],
@@ -9301,6 +8192,7 @@
               "groundhog",
               "crossdraft",
               "updraft-box",
+              "updraft-car",
               "box-gas",
               "downdraft-fuel"
             ],
@@ -9506,130 +8398,6 @@
           "created_at"
         ],
         "title": "VersionSummary"
-      },
-      "Wall2D": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "x_min": {
-            "type": "number",
-            "title": "X Min"
-          },
-          "x_max": {
-            "type": "number",
-            "title": "X Max"
-          },
-          "y_min": {
-            "type": "number",
-            "title": "Y Min"
-          },
-          "y_max": {
-            "type": "number",
-            "title": "Y Max"
-          },
-          "z_foot": {
-            "type": "number",
-            "title": "Z Foot"
-          },
-          "z_top": {
-            "type": "number",
-            "title": "Z Top"
-          },
-          "runs": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Runs"
-          },
-          "between": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Between"
-          },
-          "layers": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/WallLayer2D"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Layers"
-          },
-          "chosen": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Chosen"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "x_min",
-          "x_max",
-          "y_min",
-          "y_max",
-          "z_foot",
-          "z_top"
-        ],
-        "title": "Wall2D",
-        "description": "Standalone partition or end masonry wall."
-      },
-      "WallLayer2D": {
-        "properties": {
-          "material": {
-            "type": "string",
-            "title": "Material"
-          },
-          "role": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Role"
-          },
-          "thickness_m": {
-            "type": "number",
-            "title": "Thickness M"
-          }
-        },
-        "type": "object",
-        "required": [
-          "material",
-          "thickness_m"
-        ],
-        "title": "WallLayer2D",
-        "description": "One lining layer in a chamber wall or roof section."
       }
     }
   }

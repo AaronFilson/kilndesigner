@@ -62,7 +62,7 @@ from kilndesigner.design2.reference import facts as _design2_facts
 from kilndesigner.design2.values import Valued
 from kilndesigner.units import Q_, si
 
-DEFAULT_DESIGN2_DIR = Path(__file__).resolve().parents[4] / "examples" / "design2"
+DEFAULT_DESIGN2_DIR = Path(__file__).resolve().parents[4] / "examples" / "archive" / "design2"
 
 
 @dataclass(frozen=True)
@@ -1943,7 +1943,7 @@ def load_spec(path: str | Path) -> KilnSpec:
 
 
 def reference_specs(folder: Path | None = None) -> dict[str, KilnSpec]:
-    """Load and resolve every ``reference`` kiln in ``examples/design2/``, keyed by kiln id."""
+    """Load and resolve every ``reference`` kiln in ``examples/archive/design2/``, keyed by id."""
     root = DEFAULT_DESIGN2_DIR if folder is None else Path(folder)
     specs: dict[str, KilnSpec] = {}
     for path in sorted(root.glob("*.yaml")):

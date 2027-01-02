@@ -12,11 +12,9 @@ import {
   useLibrary,
   useStartBuild,
   useV2Catalog,
-  useV2Geometry,
   useV2ResolvedCad,
 } from "../api";
 import { CadApproximationBanner } from "../components/CadApproximationBanner";
-import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { KilnFormEditor } from "../components/KilnFormEditor";
 import { KilnSynthesizer, type SynthesizerSeed } from "../components/KilnSynthesizer";
 import { KilnViewer3D } from "../components/KilnViewer3D";
@@ -31,7 +29,7 @@ import { appendSnippet } from "../yamlQuickEdit";
 
 type CategoryTab = "template" | "reference" | "user" | "all" | "scratch" | "spec";
 type EditorMode = "yaml" | "form";
-type PreviewMode = "2d" | "cad-3d" | "cad-sheet";
+type PreviewMode = "cad-3d" | "cad-sheet";
 
 const SYNTH_SEED_STORAGE_KEY = "kilndesigner.synthSeed";
 export const NEW_DESIGN_DRAFT_KEY = "kilndesigner.newDesignDraft.v1";
@@ -251,7 +249,7 @@ export function NewDesign() {
   const [checking, setChecking] = useState(false);
   const [checkResult, setCheckResult] = useState<V2CheckResponse | null>(null);
   const [checkError, setCheckError] = useState<unknown>(null);
-  const [previewMode, setPreviewMode] = useState<PreviewMode>("2d");
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("cad-3d");
 
   const updateSource = (next: string | null | ((prev: string | null) => string | null)) => {
     setCheckResult(null);
@@ -283,8 +281,7 @@ export function NewDesign() {
     return () => window.clearTimeout(timer);
   }, [source, cadSource]);
 
-  const geom = useV2Geometry(source, previewMode === "2d", true);
-  const resolvedCad = useV2ResolvedCad(cadSource, previewMode !== "2d", 4.0);
+  const resolvedCad = useV2ResolvedCad(cadSource, true, 4.0);
 
   const fuels = useMemo(() => {
     const set = new Set<string>();
@@ -639,21 +636,9 @@ export function NewDesign() {
             <section className="result-pane">
               <div className="geometry-header">
                 <h2>
-                  {previewMode === "2d"
-                    ? "2D preview"
-                    : previewMode === "cad-3d"
-                      ? "Brick CAD 3D"
-                      : "Blueprint Sheet"}
+                  {previewMode === "cad-3d" ? "Brick CAD 3D" : "Blueprint Sheet"}
                 </h2>
                 <div className="tabs compact" role="group" aria-label="New design preview mode">
-                  <button
-                    type="button"
-                    aria-pressed={previewMode === "2d"}
-                    className={`tab${previewMode === "2d" ? " active" : ""}`}
-                    onClick={() => setPreviewMode("2d")}
-                  >
-                    2D Preview
-                  </button>
                   <button
                     type="button"
                     aria-pressed={previewMode === "cad-3d"}
@@ -672,40 +657,28 @@ export function NewDesign() {
                   </button>
                 </div>
               </div>
-              {previewMode === "2d" ? (
+              {resolvedCad.isLoading && <p className="muted">Building brick-by-brick CAD…</p>}
+              {resolvedCad.isError && (
+                <p className="muted">
+                  Brick-by-brick CAD unavailable: {resolvedCad.error.message}
+                </p>
+              )}
+              {resolvedCad.data && (
                 <>
-                  {geom.isLoading && <p className="muted">Updating 2D preview…</p>}
-                  {geom.isError && (
-                    <p className="muted">2D preview unavailable: {geom.error.message}</p>
-                  )}
-                  {geom.data && <KilnDrawing2D preview={geom.data} compact />}
-                </>
-              ) : (
-                <>
-                  {resolvedCad.isLoading && <p className="muted">Building brick-by-brick CAD…</p>}
-                  {resolvedCad.isError && (
-                    <p className="muted">
-                      Brick-by-brick CAD unavailable: {resolvedCad.error.message}
-                    </p>
-                  )}
-                  {resolvedCad.data && (
-                    <>
-                      <CadApproximationBanner notes={resolvedCad.data.snapping_notes} />
-                      {previewMode === "cad-3d" ? (
-                        <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} compact />
-                      ) : (
-                        <img
-                          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedCad.data.sheet_svg)}`}
-                          alt="Brick-by-brick blueprint sheet preview"
-                          style={{
-                            width: "100%",
-                            height: "auto",
-                            background: "#fff",
-                            borderRadius: "6px",
-                          }}
-                        />
-                      )}
-                    </>
+                  <CadApproximationBanner notes={resolvedCad.data.snapping_notes} />
+                  {previewMode === "cad-3d" ? (
+                    <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} compact />
+                  ) : (
+                    <img
+                      src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedCad.data.sheet_svg)}`}
+                      alt="Brick-by-brick blueprint sheet preview"
+                      style={{
+                        width: "100%",
+                        height: "auto",
+                        background: "#fff",
+                        borderRadius: "6px",
+                      }}
+                    />
                   )}
                 </>
               )}

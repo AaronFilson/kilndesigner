@@ -1,6 +1,6 @@
 # 2. The engine is a pure Python package; every surface sits on top of it
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-21
 
 ## Context

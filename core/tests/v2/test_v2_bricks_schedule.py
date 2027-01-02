@@ -28,7 +28,7 @@ from kilndesigner.v2.bricks import (
     load_brick_tables,
     ring_brick_schedule,
 )
-from kilndesigner.v2.geometry import geometry_preview_from_spec
+from kilndesigner.v2.envelope import envelope_from_spec
 from kilndesigner.v2.schedule import (
     FiringSchedule,
     FurnitureLayout,
@@ -766,7 +766,7 @@ def test_bricks_from_spec_edge_branches_for_incomplete_geometry() -> None:
 @pytest.mark.parametrize("yaml_path", ALL_DESIGN2_FILES, ids=lambda p: p.stem)
 def test_bricks_and_furniture_across_all_85_design2_files(yaml_path: Path) -> None:
     spec = load_spec(yaml_path)
-    preview = geometry_preview_from_spec(spec)
+    preview = envelope_from_spec(spec)
     bom = bom_from_spec(spec, preview=preview)
 
     bsched = bricks_from_spec(spec, preview=preview, bom=bom)

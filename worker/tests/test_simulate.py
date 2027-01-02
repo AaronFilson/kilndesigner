@@ -16,7 +16,7 @@ from kilndesigner_worker.main import WorkerSettings, shutdown, simulate, startup
 
 pytestmark = [pytest.mark.anyio, pytest.mark.db]
 
-DESIGN2 = Path(__file__).parents[2] / "examples" / "design2"
+DESIGN2 = Path(__file__).parents[2] / "examples" / "archive" / "design2"
 
 
 def _firable_v2_source() -> str:

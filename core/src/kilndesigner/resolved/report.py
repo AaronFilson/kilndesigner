@@ -28,6 +28,12 @@ from kilndesigner.resolved.heat import Firing, SteadyLoss, fire_at_full_power, s
 from kilndesigner.resolved.model import RoundElectricKiln
 from kilndesigner.resolved.round_electric import Geometry, KilnSolid
 from kilndesigner.units import si
+from kilndesigner.v2.codes import (
+    NecBranchCircuit,
+    SlabSpallingCheck,
+    evaluate_slab_spalling,
+    size_nec_branch_circuit,
+)
 
 FT3 = 0.3048**3
 IN = 0.0254
@@ -124,11 +130,13 @@ class Report:
     loss: SteadyLoss
     firing: Firing  # with the load
     empty: Firing
+    nec_circuit: NecBranchCircuit | None = None
+    slab_spalling: SlabSpallingCheck | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
         e = self.elements
-        return {
+        out: dict[str, Any] = {
             "name": self.kiln.name,
             "geometry": {
                 "inside_across_flats_m": g.across_flats(g.inner_apothem),
@@ -173,6 +181,11 @@ class Report:
                 {"path": p, "value": v.value, "why": v.choice} for p, v in self.kiln.choices()
             ],
         }
+        if self.nec_circuit is not None:
+            out["nec_circuit"] = self.nec_circuit.to_dict()
+        if self.slab_spalling is not None:
+            out["slab_spalling"] = self.slab_spalling.to_dict()
+        return out
 
     def markdown(self) -> str:
         loss = self.loss
@@ -214,6 +227,32 @@ class Report:
                 for name, r in loss.parts.items()
             ),
             f"| total | {loss.total:.0f} W | |",
+            *(
+                (
+                    "",
+                    f"- NEC branch circuit: {self.nec_circuit.breaker_amps} A breaker, "
+                    f"{self.nec_circuit.conductor_awg} Cu "
+                    f"({self.nec_circuit.continuous_current_a:.1f} A continuous).",
+                )
+                if self.nec_circuit is not None
+                else ()
+            ),
+            *(
+                (
+                    "",
+                    "## Concrete slab spalling check",
+                    "",
+                    f"- Risk: **{self.slab_spalling.spalling_risk}**"
+                    + (
+                        f" at {self.slab_spalling.underside_temp_c:.1f} °C"
+                        if self.slab_spalling.underside_temp_c is not None
+                        else ""
+                    ),
+                    *(f"  - {n}" for n in self.slab_spalling.notes),
+                )
+                if self.slab_spalling is not None
+                else ()
+            ),
             "",
             "## Fired at full power from cold",
             "",
@@ -304,6 +343,12 @@ def report(kiln: RoundElectricKiln, solid: KilnSolid) -> Report:
         )
     rating = kiln.rating.temperature.kelvin()
     loss = steady_loss(kiln, rating)
+    nec_circuit = size_nec_branch_circuit(power, volts, phase=1)
+    slab_spalling = (
+        evaluate_slab_spalling(loss.parts["floor"].surface - 273.15, is_concrete_slab=True)
+        if "floor" in loss.parts
+        else None
+    )
     firing = fire_at_full_power(kiln)
     empty = fire_at_full_power(kiln, loaded=False)
     checks.append(
@@ -380,8 +425,27 @@ def report(kiln: RoundElectricKiln, solid: KilnSolid) -> Report:
             f"The wire runs hotter than the chamber by an amount not worked here; "
             f"{limit_c - rating_c:.0f} °C is the room left for it.",
         ),
+        Check(
+            "NEC branch circuit",
+            f"NEC 210.20(A) 125% = {nec_circuit.continuous_current_a:.1f} A "
+            f"({nec_circuit.conductor_awg} Cu)",
+            f"{nec_circuit.breaker_amps} A breaker",
+            "agrees",
+            "NEC 210.20(A) / 240.6(A) / Table 310.16 Cu (docs/research/electrical-supply.md §2.2).",
+        ),
     )
-    return Report(kiln, g, tuple(checks), rules, wound, loss, firing, empty)
+    return Report(
+        kiln,
+        g,
+        tuple(checks),
+        rules,
+        wound,
+        loss,
+        firing,
+        empty,
+        nec_circuit=nec_circuit,
+        slab_spalling=slab_spalling,
+    )
 
 
 def heat_chart(kiln: RoundElectricKiln, result: Report) -> Figure:

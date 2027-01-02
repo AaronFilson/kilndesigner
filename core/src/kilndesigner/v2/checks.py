@@ -26,7 +26,7 @@ from kilndesigner.v2.castables import (
     model_castable_mix,
     studio_recipes,
 )
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.heat.from_spec import (
     HeatNotModelledError,
     ambient_from_spec,
@@ -146,7 +146,7 @@ def checks_from_report(
     spec: KilnSpec,
     report: V2Report,
     *,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
 ) -> tuple[V2CheckFinding, ...]:
     """Run grounded engineering checks over a ``KilnSpec`` and its ``V2Report``."""
     findings: list[V2CheckFinding] = []
@@ -231,7 +231,7 @@ def checks_from_report(
                 )
 
     # 3. Arch / dome geometry proportions (Olsen p. 51).
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     for rf in geom.roofs:
         if rf.form not in _ARCH_FORMS or rf.span_m is None or rf.span_m <= 0.0 or rf.rise_m is None:
             continue
@@ -364,7 +364,7 @@ def _lining_interface_profile(
 def _append_castable_mix_findings(
     spec: KilnSpec,
     report: V2Report,
-    geom: GeometryPreview,
+    geom: EnvelopePreview,
     findings: list[V2CheckFinding],
 ) -> None:
     mix_models = _resolve_spec_mix_models(spec)

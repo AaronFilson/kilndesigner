@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AaronFilson/kilndesigner-mcp",
+  "title": "Kilndesigner",
+  "description": "Design and verify brick-by-brick pottery kilns (schema: 3 OpenCascade CAD and schema: 2 physics) with SI statics, heat transfer, transient firing, BOM, and DXF blueprints.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/AaronFilson/kilndesigner",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "kilndesigner-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kilndesigner.glazecalcapp.com/mcp"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 Provides preset ceramic firing profiles (bisque, Cone 6, Cone 10 reduction, slow wood,
 fast-fire), segment evaluation with Orton cone equivalence via ``kilndesigner.cones`` and
 Bartlett/Skutt-style ramp-hold program text, and chamber furniture/thermal-load layout from
-``KilnSpec`` and ``GeometryPreview``.
+``KilnSpec`` and ``EnvelopePreview``.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from kilndesigner.cones import cone_names, cone_rates, cone_temperature
-from kilndesigner.v2.geometry import GeometryPreview, PlanChamberPreview, geometry_preview_from_spec
+from kilndesigner.v2.envelope import EnvelopePreview, PlanChamberPreview, envelope_from_spec
 from kilndesigner.v2.spec import Band, KilnSpec
 
 _INCH_M = 0.0254
@@ -493,7 +493,7 @@ def furniture_from_spec(
     shelf_clearance_m: float = DEFAULT_SHELF_CLEARANCE_M,
     ware_density_kg_m3: float = DEFAULT_WARE_DENSITY_KG_M3,
     posts_per_shelf: int = DEFAULT_POSTS_PER_SHELF,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
 ) -> FurnitureLayout:
     """Compute kiln shelf/post layout, stacking volume, and thermal load from ``KilnSpec``."""
     if shelf_clearance_m <= 0.0 or not math.isfinite(shelf_clearance_m):
@@ -509,7 +509,7 @@ def furniture_from_spec(
     else:
         sw, sd = _DEFAULT_SHELF_WIDTH_M, _DEFAULT_SHELF_DEPTH_M
 
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     ch_spec_map = {ch.name: ch for ch in spec.chambers}
     post_mass_kg = (
         DEFAULT_POST_SECTION_M

@@ -25,22 +25,22 @@ Retire the legacy procedural models and `design2` / `v2` corpus incrementally ac
 - Lock `/reference` (`web/src/pages/ReferenceBrowser.tsx`) onto `Brick CAD 3D` + `CAD Sheet` whenever a catalog item links to `RESOLVED_TO_DESIGN2` (skipping `POST /api/v2/geometry` and hiding procedural `2D`/`3D` toggles), while adding search and kind filtering for all 57 `schema: 3` models.
 - Keep `examples/design2/*.yaml` read-only and keep `KilnDrawing2D.tsx` / `v2/geometry.py` strictly for unmapped user templates and saved `/designs/*` workflows.
 
-### Phase 2 — User design & synthesis cutover onto `schema: 3`
-- **Exit criteria:**
-  1. `kilndesigner.resolved.synthesize.synthesize_resolved` supports all user kiln archetypes (including electric top/front loaders, car kilns, cross-draft, and hybrid kilns) with interactive sub-second parameter updates or cached solid builds.
-  2. `/designs/new` (`KilnWizard`, `KilnFormEditor`, `KilnSynthesizer`), `/designs/$designId`, `/compare`, and `/share` persist and preview `schema: 3` CAD meshes and cut sheets directly without calling `POST /api/v2/geometry`.
-  3. All E2E (`web/e2e/designs.spec.ts`) and smoke (`scripts/cloud_run_smoke.py`) assertions verify `schema: 3` user workflows.
+### Phase 2 — User design & synthesis cutover onto `schema: 3` (Done, 2026-12-16)
+- Extended `kilndesigner.resolved.synthesize.synthesize_resolved` and `kilndesigner.resolved.to_spec` (including `updraft-car` synthesis) so user archetypes resolve to brick-by-brick `schema: 3` OpenCascade assemblies.
+- Migrated `/designs/new` (`NewDesign.tsx`), `/designs/$designId` (`DesignPage.tsx`), `/compare` (`ComparePage.tsx`), `/share` (`SharePage.tsx`), and `/reference` (`ReferenceBrowser.tsx`) onto `useV2ResolvedCad` (`Brick CAD 3D` + `CAD Sheet` / `Blueprint Sheet`), removing all calls to `POST /api/v2/geometry`.
+- Updated `web/e2e/designs.spec.ts` to read `examples/archive/design2/fast-fire.yaml` and assert `schema: 3` Brick CAD workflows.
 
-### Phase 3 — Remove `v2/geometry.py`, `KilnDrawing2D.tsx`, and `mesh3d.ts:buildKilnMesh`
-- **Exit criteria:**
-  1. Zero callers of `POST /api/v2/geometry` or `geometry_preview_from_spec` remain in `web/`, `cli/`, `mcp-server/`, or `api/` (OpenAPI client regenerated).
-  2. Delete `core/src/kilndesigner/v2/geometry.py`, `web/src/components/KilnDrawing2D.tsx`, `web/src/geometryTypes.ts`, and `buildKilnMesh` inside `web/src/mesh3d.ts`, retaining `buildResolvedCadMesh`, `orbitCameraMatrix`, and `projectMeshToSvgFaces` for `KilnViewer3D`.
-  3. Retire historical NIST FDS helper `scripts/modeling/fds.py` and `scripts/modeling/fds-image/` once its unit tests in `test_modeling_tools.py` are archived/removed.
+### Phase 3 — Remove `v2/geometry.py`, `KilnDrawing2D.tsx`, and `mesh3d.ts:buildKilnMesh` (Done, 2026-12-16)
+- Removed `POST /api/v2/geometry` from the FastAPI routes and regenerated OpenAPI + `@kilndesigner/api-client`; removed `fetchV2Geometry` and `useV2Geometry` from `web/src/api.ts`.
+- Moved `core/src/kilndesigner/v2/geometry.py` to internal `core/src/kilndesigner/v2/envelope.py`.
+- Deleted `web/src/components/KilnDrawing2D.tsx`, `web/src/geometryTypes.ts`, and `buildKilnMesh` (plus procedural preview helpers) from `web/src/mesh3d.ts`, retaining `buildResolvedCadMesh`, `orbitCameraMatrix`, and `projectMeshToSvgFaces` for `KilnViewer3D`.
+- Exported `V2ResolvedCadResponse` and `V2ResolvedMeshResponse` directly from `web/src/api.ts`.
+- Retired historical NIST FDS helper `scripts/modeling/fds.py` and `scripts/modeling/fds-image/`.
 
-### Phase 4 — Final `design2` archival / corpus cleanup
-- **Exit criteria:**
-  1. `v2` statics and transient thermal solvers (`v2/statics/`, `v2/heat/`, `v2/benchmarks.py`) read `KilnSpec` derived directly from `schema: 3` models (`kilndesigner.resolved`) or standalone minimal fixture specs rather than requiring the 85-file `examples/design2/` YAML corpus.
-  2. Remove or archive `examples/design2/*.yaml` and `kilndesigner.design2` (`test-design2` CI shard retired) alongside updating `core/tests/v2/test_reference_basis_audit.py` and `scripts/sweep_v2_adapters.py` to run on `examples/resolved/`.
+### Phase 4 — Final `design2` archival / corpus cleanup (Done, 2026-12-16)
+- Archived `examples/design2/` to `examples/archive/design2/`.
+- Added `kilndesigner.resolved.to_spec` to bridge `schema: 3` resolved models directly to `KilnSpec` for statics, heat, and benchmark pipelines.
+- Updated `web/` references and E2E specs to point to `examples/archive/design2/`.
 
 ## Consequences
 

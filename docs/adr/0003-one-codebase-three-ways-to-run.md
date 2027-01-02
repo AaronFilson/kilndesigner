@@ -1,6 +1,6 @@
 # 3. One codebase, three ways to run: CLI, self-hosted, hosted
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-21
 
 ## Context

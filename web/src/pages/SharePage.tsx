@@ -13,13 +13,11 @@ import {
   useV2Bricks,
   useV2Checks,
   useV2Engineering,
-  useV2Geometry,
   useV2Hardware,
   useV2ResolvedCad,
   type V2Report,
 } from "../api";
 import { CadApproximationBanner } from "../components/CadApproximationBanner";
-import { KilnDrawing2D } from "../components/KilnDrawing2D";
 import { KilnViewer3D } from "../components/KilnViewer3D";
 import { ErrorAlert } from "../components/Problems";
 import { V2BomView } from "../components/V2BomView";
@@ -31,7 +29,7 @@ import { useUnits } from "../units";
 import { clearPendingFork, NEW_DESIGN_DRAFT_KEY, savePendingFork } from "./NewDesign";
 
 type ShareTab = "analysis" | "bom" | "checks" | "hardware";
-type GeometryViewMode = "2d" | "3d" | "cad-3d" | "cad-sheet";
+type GeometryViewMode = "cad-3d" | "cad-sheet";
 
 function ShareViewer({
   title,
@@ -49,7 +47,7 @@ function ShareViewer({
   const startBuild = useStartBuild();
   const { setUnits } = useUnits();
 
-  const [viewDim, setViewDim] = useState<GeometryViewMode>("2d");
+  const [viewDim, setViewDim] = useState<GeometryViewMode>("cad-3d");
   const [tab, setTab] = useState<ShareTab>("analysis");
   const [resolveOpen, setResolveOpen] = useState(false);
   const [showCourses, setShowCourses] = useState(false);
@@ -77,9 +75,7 @@ function ShareViewer({
     }
   }, [title, source, unitsHint]);
 
-  const cadActive = viewDim === "cad-3d" || viewDim === "cad-sheet";
-  const resolvedCad = useV2ResolvedCad(source, cadActive, 4.0);
-  const geometry = useV2Geometry(source, !cadActive, true);
+  const resolvedCad = useV2ResolvedCad(source, true, 4.0);
   const analysis = useQuery({
     queryKey: ["v2", "share-analysis", source, resolveOpen],
     enabled: tab === "analysis" && source.trim().length > 0,
@@ -201,29 +197,9 @@ function ShareViewer({
           <h2>
             {viewDim === "cad-3d"
               ? "Brick-by-Brick CAD (3D)"
-              : viewDim === "cad-sheet"
-                ? "Engineering Blueprint Sheet"
-                : viewDim === "2d"
-                  ? "2D Plan & Cross-Section"
-                  : "3D Interactive Model"}
+              : "Engineering Blueprint Sheet"}
           </h2>
           <div className="tabs compact" role="group" aria-label="Geometry view">
-            <button
-              type="button"
-              aria-pressed={viewDim === "2d"}
-              className={`tab${viewDim === "2d" ? " active" : ""}`}
-              onClick={() => setViewDim("2d")}
-            >
-              2D
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewDim === "3d"}
-              className={`tab${viewDim === "3d" ? " active" : ""}`}
-              onClick={() => setViewDim("3d")}
-            >
-              3D
-            </button>
             <button
               type="button"
               aria-pressed={viewDim === "cad-3d"}
@@ -242,50 +218,24 @@ function ShareViewer({
             </button>
           </div>
         </div>
-        {cadActive ? (
+        {resolvedCad.isLoading && <p className="muted">Building brick-by-brick CAD…</p>}
+        {resolvedCad.isError && (
+          <p className="muted">
+            Brick-by-brick CAD unavailable: {resolvedCad.error.message}
+          </p>
+        )}
+        {resolvedCad.data && (
           <>
-            {resolvedCad.isLoading && <p className="muted">Building brick-by-brick CAD…</p>}
-            {resolvedCad.isError && (
-              <div className="cad-summary-bar">
-                <span className="muted">
-                  Brick-by-brick CAD unavailable: {resolvedCad.error.message}
-                </span>
-                <button
-                  type="button"
-                  className="secondary"
-                  onClick={() => setViewDim("2d")}
-                >
-                  Switch to 2D
-                </button>
-              </div>
+            <CadApproximationBanner notes={resolvedCad.data.snapping_notes} />
+            {viewDim === "cad-3d" ? (
+              <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} />
+            ) : (
+              <img
+                src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedCad.data.sheet_svg)}`}
+                alt={`Engineering blueprint sheet for ${title}`}
+                style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
+              />
             )}
-            {resolvedCad.data && (
-              <>
-                <CadApproximationBanner notes={resolvedCad.data.snapping_notes} />
-                {viewDim === "cad-3d" ? (
-                  <KilnViewer3D resolvedMesh={resolvedCad.data.mesh} />
-                ) : (
-                  <img
-                    src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolvedCad.data.sheet_svg)}`}
-                    alt={`Engineering blueprint sheet for ${title}`}
-                    style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
-                  />
-                )}
-              </>
-            )}
-          </>
-        ) : (
-          <>
-            {geometry.isLoading && <p className="muted">Updating geometry…</p>}
-            {geometry.isError && (
-              <p className="muted">Geometry unavailable: {geometry.error.message}</p>
-            )}
-            {geometry.data &&
-              (viewDim === "2d" ? (
-                <KilnDrawing2D preview={geometry.data} />
-              ) : (
-                <KilnViewer3D preview={geometry.data} />
-              ))}
           </>
         )}
       </section>

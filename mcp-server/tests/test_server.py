@@ -73,13 +73,18 @@ def test_lists_the_tools_all_read_only() -> None:
         "get_resolved_kiln",
         "synthesize_resolved_kiln",
         "verify_resolved_kiln",
+        "analyze_resolved_kiln",
         "get_resolved_kiln_bom",
         "export_resolved_kiln_dxf",
+        "get_resolved_kiln_sheet_svg",
+        "compare_firing_log",
+        "describe_cast_burner_mold_kits",
     }
     assert all(t.annotations and t.annotations.read_only_hint for t in tools)
     assert mcp.instructions is not None
     for needle in (
         "schema: 2",
+        "schema: 3",
         "ADR 0018",
         "list_design2_templates",
         "get_design2_template",
@@ -97,6 +102,8 @@ def test_lists_the_tools_all_read_only() -> None:
         "dxf_design2",
         "checks_design2",
         "compare_design2",
+        "analyze_resolved_kiln",
+        "get_resolved_kiln_sheet_svg",
     ):
         assert needle in mcp.instructions
 
@@ -151,6 +158,7 @@ def test_lists_the_resources_and_prompts() -> None:
     resources, templates, prompts = anyio.run(run)
     assert resources == {
         "kilndesigner://schema/design",
+        "kilndesigner://schema/resolved",
         "kilndesigner://materials",
         "kilndesigner://alloys",
         "kilndesigner://castables",
@@ -189,6 +197,11 @@ def test_the_prompts() -> None:
     brief = anyio.run(run)
     assert "cone 10 gas, 12 cu ft" in brief
     for tool in (
+        "synthesize_resolved_kiln",
+        "verify_resolved_kiln",
+        "analyze_resolved_kiln",
+        "get_resolved_kiln_bom",
+        "kilndesigner://schema/resolved",
         "list_design2_templates",
         "get_design2_template",
         "validate_design2",
@@ -204,7 +217,9 @@ def test_design2_examples_and_traversal(tmp_path: Path, monkeypatch: pytest.Monk
     assert by_name["olsen-kit-24"] == "Olsen 24 kit"
 
     source = ok("get_design2_example", {"name": "fast-fire"})["design"]
-    assert source == (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    assert source == (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(
+        encoding="utf-8"
+    )
 
     # Path traversal outside examples/design2/ is refused
     assert call("get_design2_example", {"name": "../electric-front-loader"})[0]
@@ -221,7 +236,7 @@ def test_design2_examples_and_traversal(tmp_path: Path, monkeypatch: pytest.Monk
 
 
 def test_validate_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
     res = ok("validate_design2", {"design": fast})
     assert res["valid"] is True
     assert res["id"] == "fast-fire"
@@ -231,7 +246,7 @@ def test_validate_design2() -> None:
     assert res["fuels"] == ["wood"]
     assert isinstance(res["missing"], list)
 
-    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    olsen = (EXAMPLES / "archive" / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
     res24 = ok("validate_design2", {"design": olsen})
     assert res24["valid"] is True
     assert res24["id"] == "olsen-kit-24"
@@ -250,7 +265,7 @@ def test_validate_design2() -> None:
 
 
 def test_analyze_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
     report = ok("analyze_design2", {"design": fast})
     assert report["id"] == "fast-fire"
     assert report["statics"]["stands"] == {"cold": True, "hot": True}
@@ -258,7 +273,7 @@ def test_analyze_design2() -> None:
     assert report["steps"]
     assert report["units"]["temperature"] == "K"
 
-    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    olsen = (EXAMPLES / "archive" / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
     report24 = ok("analyze_design2", {"design": olsen})
     assert report24["id"] == "olsen-kit-24"
     assert report24["statics"]["stands"] == {"cold": None, "hot": None}
@@ -279,9 +294,8 @@ def test_design2_templates_and_inheritance(tmp_path: Path, monkeypatch: pytest.M
     assert all(name.startswith("template-") for name in by_name)
 
     source = ok("get_design2_template", {"name": "template-electric-front-loader"})["design"]
-    assert source == (EXAMPLES / "design2" / "template-electric-front-loader.yaml").read_text(
-        encoding="utf-8"
-    )
+    tmpl_path = EXAMPLES / "archive" / "design2" / "template-electric-front-loader.yaml"
+    assert source == tmpl_path.read_text(encoding="utf-8")
 
     # Inherited template (follows: example-electric-front-loader) parses via _design2_folder()
     validated = ok("validate_design2", {"design": source})
@@ -462,9 +476,9 @@ firing:
 
 
 def test_geometry_bom_checks_and_compare_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
-    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
-    castable = (EXAMPLES / "design2" / "example-diy-castable-test-kiln.yaml").read_text(
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    olsen = (EXAMPLES / "archive" / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    castable = (EXAMPLES / "archive" / "design2" / "example-diy-castable-test-kiln.yaml").read_text(
         encoding="utf-8"
     )
 
@@ -540,9 +554,13 @@ parts:
 
 
 def test_hardware_and_dxf_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
-    round_el = (EXAMPLES / "design2" / "example-round-electric.yaml").read_text(encoding="utf-8")
-    gas = (EXAMPLES / "design2" / "example-gas-crossdraft.yaml").read_text(encoding="utf-8")
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    round_el = (EXAMPLES / "archive" / "design2" / "example-round-electric.yaml").read_text(
+        encoding="utf-8"
+    )
+    gas = (EXAMPLES / "archive" / "design2" / "example-gas-crossdraft.yaml").read_text(
+        encoding="utf-8"
+    )
 
     # hardware_design2: electric, gas, wood, custom supply parameters, and validation errors
     hw_el = ok("hardware_design2", {"source": round_el})
@@ -672,12 +690,16 @@ parts:
 
 
 def test_bricks_schedule_and_engineering_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
-    round_el = (EXAMPLES / "design2" / "example-round-electric.yaml").read_text(encoding="utf-8")
-    box_el = (EXAMPLES / "design2" / "example-electric-front-loader.yaml").read_text(
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    round_el = (EXAMPLES / "archive" / "design2" / "example-round-electric.yaml").read_text(
         encoding="utf-8"
     )
-    hybrid = (EXAMPLES / "design2" / "pnw-hybrid-crossdraft.yaml").read_text(encoding="utf-8")
+    box_el = (EXAMPLES / "archive" / "design2" / "example-electric-front-loader.yaml").read_text(
+        encoding="utf-8"
+    )
+    hybrid = (EXAMPLES / "archive" / "design2" / "pnw-hybrid-crossdraft.yaml").read_text(
+        encoding="utf-8"
+    )
 
     # bricks_design2: arch, round, box, and invalid input
     br_arch = ok("bricks_design2", {"source": fast})
@@ -961,6 +983,112 @@ firing:
     assert "PLAN CUT (mm)" in dxf_res["dxf"]
     assert call("export_resolved_kiln_dxf", {"model_id": "missing-model"})[0]
 
+    # analyze_resolved_kiln: by model_id, with is_yaml=True, run_firing=True, and errors
+    ar_res = ok("analyze_resolved_kiln", {"model_id_or_yaml": "skutt-km-1227-3"})
+    assert ar_res["id"] == "skutt-km-1227-3"
+    assert ar_res["report"]["heat"] is not None
+    assert ar_res["hardware"] is not None
+    assert ar_res["foundation"] is not None
+    assert ar_res["door_headers"] is not None
+    assert call("analyze_resolved_kiln", {"model_id_or_yaml": "missing-model"})[0]
+    assert call("analyze_resolved_kiln", {"model_id_or_yaml": "bad: [", "is_yaml": True})[0]
+
+    ar_yaml = ok(
+        "analyze_resolved_kiln",
+        {"model_id_or_yaml": synth_res["yaml_text"], "is_yaml": True, "run_firing": True},
+    )
+    assert ar_yaml["report"]["heat"] is not None
+    assert ar_yaml["hardware"]["electric"] is not None
+
+    # get_resolved_kiln_sheet_svg: valid, units validation, and missing model
+    svg_res = ok("get_resolved_kiln_sheet_svg", {"model_id": "skutt-km-1227-3"})
+    assert svg_res["id"] == "skutt-km-1227-3"
+    assert svg_res["units"] == "imperial"
+    assert "<svg" in svg_res["svg"]
+    svg_metric = ok(
+        "get_resolved_kiln_sheet_svg", {"model_id": "skutt-km-1227-3", "units": "metric"}
+    )
+    assert svg_metric["units"] == "metric"
+    assert "<svg" in svg_metric["svg"]
+    assert call("get_resolved_kiln_sheet_svg", {"model_id": "missing-model"})[0]
+    assert call("get_resolved_kiln_sheet_svg", {"model_id": "skutt-km-1227-3", "units": "cubits"})[
+        0
+    ]
+    sheet_fn: Any = server.__dict__["get_resolved_kiln_sheet_svg"]
+    with pytest.raises(ToolError, match="units"):
+        sheet_fn("skutt-km-1227-3", units="cubits")
+
     cast_lib = ok("list_castable_library")
     assert len(cast_lib["ingredients"]) >= 29
     assert any(r["id"] == "diy-foamed-dextrin-hot-face" for r in cast_lib["studio_recipes"])
+
+
+def test_resolved_schema_resource_and_server_json() -> None:
+    from kilndesigner.resolved import build
+
+    schema = read("kilndesigner://schema/resolved")
+    assert schema["schema_version"] == 3
+    assert schema["kind_count"] == len(build.KINDS)
+    assert set(schema["kinds"]) == set(build.KINDS)
+    for meta in schema["kinds"].values():
+        assert isinstance(meta["model"], str)
+        assert meta["model"]
+        assert isinstance(meta["fields"], list)
+        assert "kind" in meta["fields"]
+        assert isinstance(meta["has_draft"], bool)
+        assert isinstance(meta["has_surface_load"], bool)
+
+    manifest_path = Path(__file__).resolve().parents[1] / "server.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["name"] == "io.github.AaronFilson/kilndesigner-mcp"
+    assert manifest["packages"][0]["registryType"] == "pypi"
+    assert manifest["packages"][0]["runtimeHint"] == "uvx"
+    assert manifest["remotes"][0] == {
+        "type": "streamable-http",
+        "url": "https://kilndesigner.glazecalcapp.com/mcp",
+    }
+
+
+def test_build_streamable_http_asgi_app() -> None:
+    from starlette.testclient import TestClient
+
+    app = server.build_streamable_http_asgi_app()
+    headers = {
+        "Accept": "application/json, text/event-stream",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-03-26",
+            "capabilities": {},
+            "clientInfo": {"name": "test", "version": "0"},
+        },
+    }
+    with TestClient(app, base_url="http://127.0.0.1:8000") as client:
+        resp = client.post("/mcp", json=payload, headers=headers)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["result"]["serverInfo"]["name"] == "kilndesigner"
+
+
+def test_compare_firing_log_and_burner_mold_kits_tools() -> None:
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    csv_log = "time_min,temp_c\n0,20\n60,200\n120,450\n180,750\n240,1050\n"
+    res = server.compare_firing_log(fast, csv_log, format_hint="auto", calibrate=False)
+    assert res["point_count"] == 5
+    assert res["rmse_k"] >= 0.0
+
+    with pytest.raises(ToolError):
+        server.compare_firing_log(fast, "not enough data", calibrate=False)
+
+    resolved_src = (EXAMPLES / "resolved" / "skutt-km-1227-3.yaml").read_text(encoding="utf-8")
+    res_s3 = server.compare_firing_log(resolved_src, csv_log, calibrate=False)
+    assert res_s3["point_count"] == 5
+
+    kits = server.describe_cast_burner_mold_kits(kind="pilot", bed="standard")
+    assert kits["version"] == "v4.3"
+    assert len(kits["kits"]) == 1
+    assert kits["kits"][0]["assembly_overlap_mm3"] == 0.0

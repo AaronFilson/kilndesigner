@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   ApiError,
+  compareV2FiringLog,
   checkDesign,
   downloadTextFile,
   evaluateV2Schedule,
@@ -16,7 +17,6 @@ import {
   fetchV2CatalogItem,
   fetchV2Checks,
   fetchV2Engineering,
-  fetchV2Geometry,
   fetchV2Hardware,
   fetchV2PlanDxf,
   fetchV2PlanHtml,
@@ -42,7 +42,6 @@ import {
   useV2Engineering,
   useV2Examples,
   useV2Firing,
-  useV2Geometry,
   useV2Hardware,
   useV2SchedulePresets,
   useV2Templates,
@@ -394,7 +393,7 @@ describe("simulations and v2 reports", () => {
     expect(server.log).toEqual([]);
   });
 
-  it("reads unified v2 catalog, geometry preview, build report by key, design copy, and downloads", async () => {
+  it("reads unified v2 catalog, build report by key, design copy, and downloads", async () => {
     const entry = {
       id: "fast-fire",
       name: "Olsen fast-fire",
@@ -403,20 +402,6 @@ describe("simulations and v2 reports", () => {
       roof_forms: ["arch"],
       chamber_count: 1,
       target_cone: "cone 10",
-    };
-    const preview = {
-      id: "fast-fire",
-      name: "Olsen fast-fire",
-      units: "m" as const,
-      plan_bounds: null,
-      section_bounds: null,
-      chambers: [],
-      roofs: [],
-      fireboxes: [],
-      bag_walls: [],
-      chimneys: [],
-      dimensions: [],
-      missing: [],
     };
     const report = {
       id: "fast-fire",
@@ -432,7 +417,6 @@ describe("simulations and v2 reports", () => {
     server.routes.set("GET /api/v2/catalog/fast-fire", () =>
       json({ ...entry, source: "schema: 2\n" }),
     );
-    server.routes.set("POST /api/v2/geometry", () => json(preview));
     server.routes.set("GET /api/builds/b1/v2-report", () => json(report));
     server.routes.set("GET /api/designs/d1", () => json(design));
 
@@ -440,22 +424,16 @@ describe("simulations and v2 reports", () => {
     const { result } = renderHook(
       () => ({
         catalog: useV2Catalog(),
-        geom: useV2Geometry("schema: 2\n"),
-        geomEmpty: useV2Geometry(""),
         rep: useV2BuildReportByKey("b1"),
       }),
       { wrapper },
     );
     await waitFor(() => expect(result.current.catalog.isSuccess).toBe(true));
-    await waitFor(() => expect(result.current.geom.isSuccess).toBe(true));
     await waitFor(() => expect(result.current.rep.isSuccess).toBe(true));
-    expect(result.current.geomEmpty.fetchStatus).toBe("idle");
     expect(result.current.catalog.data).toEqual([entry]);
-    expect(result.current.geom.data).toEqual(preview);
     expect(result.current.rep.data).toEqual(report);
 
     expect(await fetchV2CatalogItem("fast-fire")).toMatchObject({ id: "fast-fire" });
-    expect(await fetchV2Geometry({ source: "schema: 2\n" })).toEqual(preview);
     expect(await fetchDesign("d1")).toEqual(design);
 
     const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:test");
@@ -746,5 +724,34 @@ describe("simulations and v2 reports", () => {
 
     server.routes.set("POST /api/v2/schedule", () => json({ detail: "bad schedule" }, 422));
     await expect(evaluateV2Schedule({ preset: "bad" })).rejects.toBeInstanceOf(ApiError);
+
+    const logComp = {
+      format_name: "kilnlink_csv",
+      point_count: 5,
+      duration_hours: 4,
+      rmse_k: 12,
+      rmse_f: 21.6,
+      max_abs_error_k: 20,
+      measured_peak_c: 1050,
+      predicted_peak_c: 1040,
+      ramp_rate_mae_c_hr: 8,
+      calibrated: true,
+      conductivity_scale: 1.05,
+      loss_scale: 0.98,
+      calibrated_rmse_k: 8,
+      calibrated_rmse_f: 14.4,
+      warnings: [],
+      trace: [],
+      steps: [],
+    };
+    server.routes.set("POST /api/v2/firing-log/compare", () => json(logComp));
+    expect(
+      await compareV2FiringLog({
+        source: "schema: 2\n",
+        logText: "time_min,temp_c\n0,20\n60,200\n120,450\n",
+        formatHint: "auto",
+        calibrate: true,
+      }),
+    ).toEqual(logComp);
   });
 });

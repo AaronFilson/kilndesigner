@@ -35,9 +35,9 @@ from kilndesigner.v2.castables import (
 from kilndesigner.v2.check_sheets import check_sheets_from_report
 from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
 from kilndesigner.v2.dxf import build_plan_dxf
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.errors import NotModelledError, OutOfRangeError
 from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.hardware import (
     ElectricSizing,
     GasSupplySizing,
@@ -104,12 +104,12 @@ __all__ = [
     "DoorHeaderAnalysis",
     "DryoutSchedule",
     "ElectricSizing",
+    "EnvelopePreview",
     "FaceThermalProfile",
     "FiringSchedule",
     "FoundationAnalysis",
     "FurnitureLayout",
     "GasSupplySizing",
-    "GeometryPreview",
     "HybridFiringAnalysis",
     "KilnSpec",
     "MeasuredMix",
@@ -146,11 +146,11 @@ __all__ = [
     "door_headers_from_spec",
     "draft_from_spec",
     "draft_path_from_spec",
+    "envelope_from_spec",
     "evaluate_schedule",
     "foundation_from_spec",
     "from_design",
     "furniture_from_spec",
-    "geometry_preview_from_spec",
     "hardware_from_spec",
     "hot_profiles",
     "hybrid_from_spec",

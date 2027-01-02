@@ -14,7 +14,7 @@ from pathlib import Path
 from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
-DESIGN2_DIR = ROOT / "examples" / "design2"
+DESIGN2_DIR = ROOT / "examples" / "archive" / "design2"
 
 
 def _scan_pack() -> ModuleType:

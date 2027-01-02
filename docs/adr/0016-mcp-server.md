@@ -1,6 +1,6 @@
 # 16. AI assistants reach the engine through an MCP server that returns the working
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-06
 
 ## Context

@@ -441,31 +441,6 @@ class FrontSectionBounds2D(BaseModel):
     max_z: float
 
 
-class V2GeometryPreview(BaseModel):
-    """Pure-KilnSpec 2D plan (x-y) and cross-section (x-z) preview in SI meters."""
-
-    id: str
-    name: str
-    units: Literal["m"] = "m"
-    plan_bounds: GeometryBounds2D | None = None
-    section_bounds: SectionBounds2D | None = None
-    front_section_bounds: FrontSectionBounds2D | None = None
-    chambers: list[PlanChamber2D]
-    roofs: list[SectionRoof2D]
-    fireboxes: list[Firebox2D]
-    bag_walls: list[BagWall2D]
-    chimneys: list[Chimney2D]
-    openings: list[Opening2D] = Field(default_factory=list)
-    flues: list[Flue2D] = Field(default_factory=list)
-    settings: list[Setting2D] = Field(default_factory=list)
-    dimensions: list[DimensionCallout2D]
-    missing: list[V2MissingField]
-    walls: list[Wall2D] | None = None
-    substructures: list[Substructure2D] | None = None
-    ground_profile: list[list[float]] | None = None
-    chosen_summary: list[str] | None = None
-
-
 class V2BomItem(BaseModel):
     """One masonry, fibre, or castable layer in a pure-KilnSpec BOM."""
 
@@ -527,6 +502,77 @@ class V2CastableItem(BaseModel):
     dryout_schedule: V2DryoutSchedule | None = None
 
 
+class V2BomRequest(V2DesignInput):
+    """Request body for ``POST /api/v2/bom`` with optional OpenCascade CAD overlay."""
+
+    include_cad: bool = False
+
+
+class V2CadMasonrySummary(BaseModel):
+    """Masonry part breakdown derived from an OpenCascade ``schema: 3`` solid."""
+
+    whole_bricks: int
+    cut_bricks: int
+    special_bricks: int
+    castable_parts: int
+    gaskets: int
+    total_masonry_parts: int
+    counts_by_kind: dict[str, int]
+
+
+class V2CadSteelCutItem(BaseModel):
+    """One grouped steel member entry from a resolved fabrication cut list."""
+
+    role: str
+    section: str
+    count: int
+    length_m: float
+    mass_kg: float
+
+
+class V2CadDoorHardwareItem(BaseModel):
+    """One quantified door weight, closure, or clearance entry from ``door_check``."""
+
+    label: str
+    quantity: float
+    unit: str
+    note: str
+
+
+class V2CadPlumbingItem(BaseModel):
+    """One component row from a resolved burner plumbing train BOM."""
+
+    label: str
+    quantity: float
+    unit: str
+    spec: str
+
+
+class V2AnalyticalVsCadDelta(BaseModel):
+    """Comparison of analytical ``V2Bom`` estimates against exact OpenCascade CAD totals."""
+
+    analytical_bricks: int
+    cad_brick_parts: int
+    brick_ratio: float | None = None
+    analytical_volume_m3: float
+    cad_volume_m3: float
+    volume_ratio: float | None = None
+
+
+class V2ExactCadBomOverlay(BaseModel):
+    """Exact CAD BOM overlay combining masonry, ironwork, door, plumbing, and delta data."""
+
+    model_id: str | None = None
+    kind: str
+    part_count: int
+    total_volume_m3: float
+    masonry: V2CadMasonrySummary
+    steel_cut_list: list[V2CadSteelCutItem]
+    door_hardware: list[V2CadDoorHardwareItem]
+    plumbing_train: list[V2CadPlumbingItem]
+    delta: V2AnalyticalVsCadDelta | None = None
+
+
 class V2BomResponse(BaseModel):
     """Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and provenance."""
 
@@ -541,6 +587,7 @@ class V2BomResponse(BaseModel):
     total_volume_m3: float
     steps: list[dict[str, Any]]
     missing: list[V2MissingField]
+    exact_cad_bom: V2ExactCadBomOverlay | None = None
 
 
 class V2CheckFinding(BaseModel):
@@ -1197,6 +1244,7 @@ class V2SynthesizeResolvedResponse(BaseModel):
         "groundhog",
         "crossdraft",
         "updraft-box",
+        "updraft-car",
         "box-gas",
         "downdraft-fuel",
     ]
@@ -1262,6 +1310,7 @@ class V2ResolvedCadResponse(BaseModel):
         "groundhog",
         "crossdraft",
         "updraft-box",
+        "updraft-car",
         "box-gas",
         "downdraft-fuel",
     ]
@@ -1295,3 +1344,48 @@ class DeleteAccountInput(BaseModel):
     """Password-confirmed account deletion payload."""
 
     password: str = Field(max_length=256)
+
+
+class V2FiringLogTracePoint(BaseModel):
+    """One downsampled controller firing-log comparison point."""
+
+    time_hr: float
+    measured_c: float
+    predicted_c: float
+    calibrated_c: float
+
+
+class V2FiringLogCompareRequest(V2DesignInput):
+    """Request payload for ``POST /api/v2/firing-log/compare``."""
+
+    log_text: str = Field(min_length=1, max_length=2_000_000)
+    format_hint: Literal[
+        "auto",
+        "kiln_controller_json",
+        "kiln_controller_csv",
+        "bartlett_genesis_csv",
+        "kilnlink_csv",
+    ] = "auto"
+    calibrate: bool = True
+
+
+class V2FiringLogComparisonResponse(BaseModel):
+    """Measured vs baseline/calibrated Engine v2 transient firing-log comparison."""
+
+    format_name: str
+    point_count: int
+    duration_hours: float
+    rmse_k: float
+    rmse_f: float
+    max_abs_error_k: float
+    measured_peak_c: float
+    predicted_peak_c: float
+    ramp_rate_mae_c_hr: float
+    calibrated: bool
+    conductivity_scale: float
+    loss_scale: float
+    calibrated_rmse_k: float
+    calibrated_rmse_f: float
+    warnings: list[str]
+    trace: list[V2FiringLogTracePoint]
+    steps: list[dict[str, Any]]

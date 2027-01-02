@@ -44,6 +44,7 @@ from kilndesigner.resolved.report import (
 )
 from kilndesigner.resolved.steel import Steel, angle, default_valve_spring, tie_rod_spec
 from kilndesigner.units import parse_quantity, si
+from kilndesigner.v2.codes import SlabSpallingCheck, evaluate_slab_spalling
 
 NON_MASONRY_KINDS = frozenset(
     {"steel", "hardware", "gasket", "burner", "manifold", "plumbing", "blower", "damper"}
@@ -74,6 +75,7 @@ class BoxReport:
     frame_check: FrameCheckResult | None = None
     door_check: DoorCheckResult | None = None
     plumbing_check: PlumbingCheckResult | None = None
+    slab_spalling: SlabSpallingCheck | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -142,6 +144,8 @@ class BoxReport:
             out["door_check"] = self.door_check.to_dict()
         if self.plumbing_check is not None:
             out["plumbing_check"] = self.plumbing_check.to_dict()
+        if self.slab_spalling is not None:
+            out["slab_spalling"] = self.slab_spalling.to_dict()
         return out
 
     def _path_lines(self) -> list[str]:
@@ -253,6 +257,22 @@ class BoxReport:
             *(
                 ("## Burner plumbing & BOM", "", self.plumbing_check.markdown(), "")
                 if self.plumbing_check is not None
+                else ()
+            ),
+            *(
+                (
+                    "## Concrete slab spalling check",
+                    "",
+                    f"- Risk: **{self.slab_spalling.spalling_risk}**"
+                    + (
+                        f" at {self.slab_spalling.underside_temp_c:.1f} °C"
+                        if self.slab_spalling.underside_temp_c is not None
+                        else ""
+                    ),
+                    *(f"  - {n}" for n in self.slab_spalling.notes),
+                    "",
+                )
+                if self.slab_spalling is not None
                 else ()
             ),
             "## Chosen, not from a source",
@@ -452,6 +472,11 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
             air_ratio=kiln.burners.air_ratio.number(),
         )
     )
+    slab_spalling = (
+        evaluate_slab_spalling(loss.parts["floor"].surface - 273.15, is_concrete_slab=True)
+        if "floor" in loss.parts
+        else None
+    )
     return BoxReport(
         kiln,
         g,
@@ -466,6 +491,7 @@ def report(kiln: BoxGasKiln, solid: BoxSolid) -> BoxReport:
         frame_check=f_check,
         door_check=door_check,
         plumbing_check=plumbing_check,
+        slab_spalling=slab_spalling,
     )
 
 
