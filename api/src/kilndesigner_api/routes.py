@@ -36,6 +36,7 @@ from kilndesigner.design2.follows import link, merged, own_paths
 from kilndesigner.design2.loader import DesignFileError, read_yaml, safe_sibling_yaml, worked_in
 from kilndesigner.ingredients import ingredients
 from kilndesigner.library import alloys, materials
+from kilndesigner.resolved.bom_bridge import cad_bom_overlay_for_spec
 from kilndesigner.resolved.surface import (
     RESOLVED_TO_DESIGN2,
     list_resolved_models,
@@ -1167,13 +1168,17 @@ async def design_v2(body: schemas.V2DesignRequest, request: Request) -> dict[str
 
 
 @router.post("/v2/bom")
-async def bom_v2(body: schemas.V2DesignInput) -> schemas.V2BomResponse:
+async def bom_v2(body: schemas.V2BomRequest) -> schemas.V2BomResponse:
     """Compute a pure-KilnSpec Bill of Materials and castable batch sheet."""
 
     def _run() -> schemas.V2BomResponse:
         spec = read_v2_design(body)
         bom = bom_from_spec(spec)
-        return schemas.V2BomResponse.model_validate(bom.to_dict())
+        payload = bom.to_dict()
+        if body.include_cad:
+            overlay = cad_bom_overlay_for_spec(spec.id, analytical_bom=bom)
+            payload["exact_cad_bom"] = None if overlay is None else overlay.to_dict()
+        return schemas.V2BomResponse.model_validate(payload)
 
     return await anyio.to_thread.run_sync(_run)
 

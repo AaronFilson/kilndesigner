@@ -527,6 +527,77 @@ class V2CastableItem(BaseModel):
     dryout_schedule: V2DryoutSchedule | None = None
 
 
+class V2BomRequest(V2DesignInput):
+    """Request body for ``POST /api/v2/bom`` with optional OpenCascade CAD overlay."""
+
+    include_cad: bool = False
+
+
+class V2CadMasonrySummary(BaseModel):
+    """Masonry part breakdown derived from an OpenCascade ``schema: 3`` solid."""
+
+    whole_bricks: int
+    cut_bricks: int
+    special_bricks: int
+    castable_parts: int
+    gaskets: int
+    total_masonry_parts: int
+    counts_by_kind: dict[str, int]
+
+
+class V2CadSteelCutItem(BaseModel):
+    """One grouped steel member entry from a resolved fabrication cut list."""
+
+    role: str
+    section: str
+    count: int
+    length_m: float
+    mass_kg: float
+
+
+class V2CadDoorHardwareItem(BaseModel):
+    """One quantified door weight, closure, or clearance entry from ``door_check``."""
+
+    label: str
+    quantity: float
+    unit: str
+    note: str
+
+
+class V2CadPlumbingItem(BaseModel):
+    """One component row from a resolved burner plumbing train BOM."""
+
+    label: str
+    quantity: float
+    unit: str
+    spec: str
+
+
+class V2AnalyticalVsCadDelta(BaseModel):
+    """Comparison of analytical ``V2Bom`` estimates against exact OpenCascade CAD totals."""
+
+    analytical_bricks: int
+    cad_brick_parts: int
+    brick_ratio: float | None = None
+    analytical_volume_m3: float
+    cad_volume_m3: float
+    volume_ratio: float | None = None
+
+
+class V2ExactCadBomOverlay(BaseModel):
+    """Exact CAD BOM overlay combining masonry, ironwork, door, plumbing, and delta data."""
+
+    model_id: str | None = None
+    kind: str
+    part_count: int
+    total_volume_m3: float
+    masonry: V2CadMasonrySummary
+    steel_cut_list: list[V2CadSteelCutItem]
+    door_hardware: list[V2CadDoorHardwareItem]
+    plumbing_train: list[V2CadPlumbingItem]
+    delta: V2AnalyticalVsCadDelta | None = None
+
+
 class V2BomResponse(BaseModel):
     """Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and provenance."""
 
@@ -541,6 +612,7 @@ class V2BomResponse(BaseModel):
     total_volume_m3: float
     steps: list[dict[str, Any]]
     missing: list[V2MissingField]
+    exact_cad_bom: V2ExactCadBomOverlay | None = None
 
 
 class V2CheckFinding(BaseModel):

@@ -421,8 +421,13 @@ def test_the_report_checks_the_model_against_the_makers_figures(
         "Coil diameter": "agrees",
         "Wire diameter": "agrees",
         "Alloy limit": "agrees",
+        "NEC branch circuit": "agrees",
     }
+    assert result.nec_circuit is not None
+    assert result.slab_spalling is not None
     data = json.loads(json.dumps(result.to_dict()))
+    assert data["nec_circuit"]["breaker_amps"] == 60
+    assert data["slab_spalling"]["spalling_risk"] in {"none", "caution", "high"}
     assert data["geometry"]["wall_bricks"] == 72
     assert data["firing"]["reached"] is True
     assert data["firing"]["time_to_target_s"] > data["firing_empty"]["time_to_target_s"]
@@ -431,6 +436,8 @@ def test_the_report_checks_the_model_against_the_makers_figures(
     assert len(data["choices"]) == 17
     assert data["elements"]["rounds_of_groove_each"] == 2
     text = result.markdown()
+    assert "NEC branch circuit:" in text
+    assert "## Concrete slab spalling check" in text
     assert "| Current | 48 A | 48 A | agrees |" in text
     assert "brings the kiln, with 255 lb of ware and shelves, to 2300 °F" in text
     assert "brings the kiln, empty, to 2300 °F" in text

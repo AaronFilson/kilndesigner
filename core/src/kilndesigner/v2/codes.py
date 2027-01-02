@@ -11,7 +11,9 @@ from __future__ import annotations
 import itertools
 import math
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
+
+from kilndesigner.thermal.concrete import CONCRETE_CP_SOURCE, concrete_cp
 
 PSI_TO_PA = 6_894.757_293_168_361
 STEEL_E_PA = 29_000_000.0 * PSI_TO_PA  # 29e6 psi (arch-springs.md §5)
@@ -89,6 +91,51 @@ _NFPA54_PIPES: tuple[tuple[str, float, float], ...] = (
     ("1-1/2", 1.610, 3_520_000.0),
     ("2", 2.067, 6_790_000.0),
 )
+
+# NEC 240.6(A) standard overcurrent device ratings (A) — docs/research/electrical-supply.md §2.1.
+STANDARD_BREAKERS: tuple[int, ...] = (
+    15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100,
+    110, 125, 150, 175, 200, 225, 250, 300, 350, 400,
+)  # fmt: skip
+
+# NEC Table 310.16 Cu ampacity (60 °C ≤ 100 A, 75 °C > 100 A; 30 °C ambient, ≤ 3 CCC).
+# Source: docs/research/electrical-supply.md §2.2 (2020 NEC reproduction).
+NEC_CONDUCTORS: tuple[tuple[str, float], ...] = (
+    ("14 AWG", 15.0),
+    ("12 AWG", 20.0),
+    ("10 AWG", 30.0),
+    ("8 AWG", 40.0),
+    ("6 AWG", 55.0),
+    ("4 AWG", 70.0),
+    ("2 AWG", 95.0),
+    ("1 AWG", 110.0),
+    ("1/0 AWG", 150.0),
+    ("2/0 AWG", 175.0),
+    ("3/0 AWG", 200.0),
+    ("4/0 AWG", 230.0),
+    ("250 kcmil", 255.0),
+    ("350 kcmil", 310.0),
+    ("500 kcmil", 380.0),
+)
+
+NEC_CONTINUOUS_FACTOR = 1.25  # NEC 210.20(A) / 210.19(A)(1)
+NEC_SOURCE = "NEC 210.20(A) / 240.6(A) / Table 310.16 Cu (docs/research/electrical-supply.md §2.2)"
+
+# BS EN 1992-1-2:2004 §3.3.2 concrete slab spalling thresholds.
+EN_CONCRETE_TEMP_MIN_C = 20.0
+EN_CONCRETE_TEMP_MAX_C = 1200.0
+SLAB_SPALLING_CAUTION_C = 100.0
+SLAB_SPALLING_HIGH_C = 200.0
+
+# Pure-Python door mechanics constants matching core/src/kilndesigner/resolved/doors.py.
+GRAVITY_M_S2 = 9.80665
+IN_TO_M = 0.0254
+DENSE_BRICK_THRESHOLD_KG_M3 = 1500.0
+OLSEN_SEAL_MIN_M = 12.0 * IN_TO_M
+OLSEN_WARP_ZONE_M = 2.5 * IN_TO_M
+SLURRY_CLAY_PARTS = 4
+SLURRY_GROG_PARTS = 6
+SLURRY_DRY_KG_PER_M2 = 0.85
 
 
 def interp_curve(
@@ -305,3 +352,483 @@ def select_nfpa54_pipe(
         if nfpa54_pipe_capacity_btu_hr(name, length_ft, fuel, pressure_mode) >= total_btu_hr:
             return name
     return _NFPA54_PIPES[-1][0]
+
+
+@dataclass(frozen=True)
+class NecBranchCircuit:
+    """NEC 210.20(A) / 240.6(A) / Table 310.16 Cu branch-circuit sizing result."""
+
+    power_w: float
+    voltage_v: float
+    phase: int
+    line_current_a: float
+    continuous_current_a: float
+    breaker_amps: int
+    conductor_awg: str
+    conductor_ampacity_a: float | None
+    source: str = NEC_SOURCE
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize branch-circuit sizing to a JSON-compatible dictionary."""
+        return {
+            "power_w": self.power_w,
+            "voltage_v": self.voltage_v,
+            "phase": self.phase,
+            "line_current_a": self.line_current_a,
+            "continuous_current_a": self.continuous_current_a,
+            "breaker_amps": self.breaker_amps,
+            "conductor_awg": self.conductor_awg,
+            "conductor_ampacity_a": self.conductor_ampacity_a,
+            "source": self.source,
+        }
+
+
+def size_nec_branch_circuit(
+    power_w: float,
+    voltage_v: float,
+    phase: int = 1,
+) -> NecBranchCircuit:
+    """Size breaker and Cu conductor per NEC 210.20(A), 240.6(A), and Table 310.16.
+
+    Source: ``docs/research/electrical-supply.md`` §2.1–§2.2 (2020 NEC reproduction;
+    60 °C column ≤ 100 A, 75 °C column > 100 A, ≤ 3 current-carrying conductors at 30 °C).
+    """
+    if not (math.isfinite(power_w) and power_w > 0.0):
+        raise ValueError("power_w must be finite and positive")
+    if not (math.isfinite(voltage_v) and voltage_v > 0.0):
+        raise ValueError("voltage_v must be finite and positive")
+    if phase not in (1, 3):
+        raise ValueError(f"phase must be 1 or 3, got {phase!r}")
+
+    phase_factor = math.sqrt(3.0) if phase == 3 else 1.0
+    line_current_a = power_w / (phase_factor * voltage_v)
+    continuous_current_a = line_current_a * NEC_CONTINUOUS_FACTOR
+
+    breaker_amps = next((b for b in STANDARD_BREAKERS if b >= continuous_current_a), 0)
+    if breaker_amps == 0:
+        breaker_amps = int(math.ceil(continuous_current_a / 50.0) * 50)
+
+    conductor_awg = "500 kcmil+"
+    conductor_ampacity_a: float | None = None
+    for label, amp in NEC_CONDUCTORS:
+        if amp >= continuous_current_a:
+            conductor_awg = label
+            conductor_ampacity_a = amp
+            break
+
+    return NecBranchCircuit(
+        power_w=float(power_w),
+        voltage_v=float(voltage_v),
+        phase=phase,
+        line_current_a=line_current_a,
+        continuous_current_a=continuous_current_a,
+        breaker_amps=breaker_amps,
+        conductor_awg=conductor_awg,
+        conductor_ampacity_a=conductor_ampacity_a,
+    )
+
+
+type SlabSpallingRisk = Literal["none", "caution", "high", "not_applicable"]
+
+
+@dataclass(frozen=True)
+class SlabSpallingCheck:
+    """BS EN 1992-1-2:2004 §3.3.2 concrete slab moisture-peak and spalling check."""
+
+    underside_temp_c: float | None
+    raw_temp_c: float | None
+    is_concrete_slab: bool
+    moisture_pct: float
+    concrete_cp_j_kg_k: float | None
+    spalling_risk: SlabSpallingRisk
+    air_gap_recommended: bool
+    clamped: bool
+    notes: tuple[str, ...] = ()
+    source: str = CONCRETE_CP_SOURCE
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize slab spalling check to a JSON-compatible dictionary."""
+        return {
+            "underside_temp_c": self.underside_temp_c,
+            "raw_temp_c": self.raw_temp_c,
+            "is_concrete_slab": self.is_concrete_slab,
+            "moisture_pct": self.moisture_pct,
+            "concrete_cp_j_kg_k": self.concrete_cp_j_kg_k,
+            "spalling_risk": self.spalling_risk,
+            "air_gap_recommended": self.air_gap_recommended,
+            "clamped": self.clamped,
+            "notes": list(self.notes),
+            "source": self.source,
+        }
+
+
+def evaluate_slab_spalling(
+    underside_temp_c: float,
+    *,
+    is_concrete_slab: bool = True,
+    moisture_pct: float = 3.0,
+) -> SlabSpallingCheck:
+    """Classify concrete-slab thermal spalling risk using EN 1992-1-2:2004 §3.3.2."""
+    if not math.isfinite(moisture_pct) or not (0.0 <= moisture_pct <= 10.0):
+        raise ValueError(
+            f"moisture content {moisture_pct!r} % is outside EN 1992-1-2 range [0, 10] %"
+        )
+    if not math.isfinite(underside_temp_c):
+        raise ValueError(f"underside_temp_c must be finite, got {underside_temp_c!r}")
+
+    if not is_concrete_slab:
+        return SlabSpallingCheck(
+            underside_temp_c=None,
+            raw_temp_c=None,
+            is_concrete_slab=False,
+            moisture_pct=float(moisture_pct),
+            concrete_cp_j_kg_k=None,
+            spalling_risk="not_applicable",
+            air_gap_recommended=False,
+            clamped=False,
+            notes=("Floor support is not a concrete slab; spalling check is not applicable.",),
+        )
+
+    notes: list[str] = []
+    raw_temp_c = float(underside_temp_c)
+    clamped_temp_c = min(max(raw_temp_c, EN_CONCRETE_TEMP_MIN_C), EN_CONCRETE_TEMP_MAX_C)
+    clamped = not math.isclose(clamped_temp_c, raw_temp_c, abs_tol=1e-9)
+    if clamped:
+        notes.append(
+            f"Slab temperature {raw_temp_c:.1f} °C clamped to EN 1992-1-2 "
+            f"[{EN_CONCRETE_TEMP_MIN_C:g}, {EN_CONCRETE_TEMP_MAX_C:g}] °C range "
+            f"({clamped_temp_c:.1f} °C)."
+        )
+
+    cp_j_kg_k = concrete_cp(clamped_temp_c, moisture_pct)
+
+    if clamped_temp_c <= SLAB_SPALLING_CAUTION_C:
+        spalling_risk: SlabSpallingRisk = "none"
+        air_gap = False
+        notes.append(
+            f"Slab interface {clamped_temp_c:.1f} °C ≤ 100 °C (below EN 1992-1-2 §3.3.2 "
+            f"100–200 °C moisture evaporation peak; {CONCRETE_CP_SOURCE})."
+        )
+    elif clamped_temp_c <= SLAB_SPALLING_HIGH_C:
+        spalling_risk = "caution"
+        air_gap = True
+        notes.append(
+            f"Slab interface {clamped_temp_c:.1f} °C lies in the 100–200 °C EN 1992-1-2 §3.3.2 "
+            "moisture evaporation peak: provide a ventilated air gap (e.g. open-core block course) "
+            "to limit steam pressure and spalling."
+        )
+    else:
+        spalling_risk = "high"
+        air_gap = True
+        notes.append(
+            f"Slab interface {clamped_temp_c:.1f} °C > 200 °C (past EN 1992-1-2 §3.3.2 moisture "
+            "peak and ACI 349 150 °F / 65 °C long-term warning): ventilated air gap and extra "
+            "under-floor insulation are strongly recommended."
+        )
+
+    return SlabSpallingCheck(
+        underside_temp_c=clamped_temp_c,
+        raw_temp_c=raw_temp_c,
+        is_concrete_slab=True,
+        moisture_pct=float(moisture_pct),
+        concrete_cp_j_kg_k=cp_j_kg_k,
+        spalling_risk=spalling_risk,
+        air_gap_recommended=air_gap,
+        clamped=clamped,
+        notes=tuple(notes),
+    )
+
+
+@dataclass(frozen=True)
+class HingedDoorMechanics:
+    """Pure-Python hinged refractory door pin shear, weld shear, and bending check."""
+
+    door_width_m: float
+    door_height_m: float
+    door_thickness_m: float
+    density_kg_m3: float
+    masonry_weight_kg: float
+    steel_weight_kg: float
+    total_weight_kg: float
+    hinge_count: int
+    hinge_pin_diameter_m: float
+    per_hinge_shear_n: float
+    per_hinge_moment_force_n: float
+    hinge_combined_n: float
+    pin_allowable_shear_pa: float
+    pin_shear_stress_pa: float
+    pin_utilization: float
+    weld_shear_stress_pa: float
+    frame_bending_moment_nm: float
+    steel_temp_c: float
+    yield_factor_ky: float
+    hard_brick_warning: bool
+    seal_distance_m: float | None
+    seal_distance_ok: bool | None
+    gasket_thickness_m: float
+    status: Literal["pass", "warning", "overloaded"]
+    warnings: tuple[str, ...] = ()
+    notes: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize hinged door mechanics check to a JSON-compatible dictionary."""
+        return {
+            "door_type": "hinged",
+            "door_width_m": self.door_width_m,
+            "door_height_m": self.door_height_m,
+            "door_thickness_m": self.door_thickness_m,
+            "density_kg_m3": self.density_kg_m3,
+            "masonry_weight_kg": self.masonry_weight_kg,
+            "steel_weight_kg": self.steel_weight_kg,
+            "total_weight_kg": self.total_weight_kg,
+            "hinge_count": self.hinge_count,
+            "hinge_pin_diameter_m": self.hinge_pin_diameter_m,
+            "per_hinge_shear_n": self.per_hinge_shear_n,
+            "per_hinge_moment_force_n": self.per_hinge_moment_force_n,
+            "hinge_combined_n": self.hinge_combined_n,
+            "pin_allowable_shear_pa": self.pin_allowable_shear_pa,
+            "pin_shear_stress_pa": self.pin_shear_stress_pa,
+            "pin_utilization": self.pin_utilization,
+            "weld_shear_stress_pa": self.weld_shear_stress_pa,
+            "frame_bending_moment_nm": self.frame_bending_moment_nm,
+            "steel_temp_c": self.steel_temp_c,
+            "yield_factor_ky": self.yield_factor_ky,
+            "hard_brick_warning": self.hard_brick_warning,
+            "seal_distance_m": self.seal_distance_m,
+            "seal_distance_ok": self.seal_distance_ok,
+            "gasket_thickness_m": self.gasket_thickness_m,
+            "status": self.status,
+            "warnings": list(self.warnings),
+            "notes": list(self.notes),
+        }
+
+
+def check_hinged_door_mechanics(
+    door_width_m: float,
+    door_height_m: float,
+    door_thickness_m: float,
+    density_kg_m3: float,
+    *,
+    hinge_count: int = 3,
+    hinge_length_m: float = 9.0 * IN_TO_M,
+    hinge_pin_diameter_m: float = 0.75 * IN_TO_M,
+    weld_leg_m: float = 0.1875 * IN_TO_M,
+    weld_length_m: float | None = None,
+    frame_kg_per_m: float = 0.0,
+    steel_temp_c: float = 150.0,
+    double_leaf: bool = False,
+    seal_distance_m: float | None = None,
+    gasket_thickness_m: float = 0.0,
+    gasket_compression_ratio: float = 0.30,
+) -> HingedDoorMechanics:
+    """Evaluate A36 hinge pin shear (0.40·Fy·ky), weld shear, and frame bending moment.
+
+    Mirrors ``kilndesigner.resolved.doors.check_hinged_door`` in pure Python (zero OpenCascade).
+    """
+    if min(door_width_m, door_height_m, door_thickness_m, density_kg_m3) <= 0.0:
+        raise ValueError("door dimensions and density must be positive")
+    if hinge_count < 2:
+        raise ValueError("a hinged door requires at least 2 hinges")
+    if min(hinge_length_m, hinge_pin_diameter_m, weld_leg_m) <= 0.0:
+        raise ValueError("hinge and weld dimensions must be positive")
+    if frame_kg_per_m < 0.0 or gasket_thickness_m < 0.0:
+        raise ValueError("frame mass per length and gasket thickness must be non-negative")
+
+    masonry_weight_kg = door_width_m * door_height_m * door_thickness_m * density_kg_m3
+    leaf_count = 2 if double_leaf else 1
+    leaf_w = door_width_m / leaf_count
+    hinges_per_leaf = max(2, hinge_count // leaf_count)
+    perimeter_len = leaf_count * 2.0 * (leaf_w + door_height_m)
+    brace_len = leaf_count * math.hypot(leaf_w, door_height_m) * 0.7
+    steel_weight_kg = (perimeter_len + brace_len) * frame_kg_per_m
+    total_weight_kg = masonry_weight_kg + steel_weight_kg
+
+    leaf_weight_n = (total_weight_kg / leaf_count) * GRAVITY_M_S2
+    per_hinge_shear_n = leaf_weight_n / hinges_per_leaf
+    span_z = max(0.35 * door_height_m, door_height_m - hinge_length_m)
+    per_hinge_moment_force_n = leaf_weight_n * (leaf_w / 2.0) / span_z
+    hinge_combined_n = math.hypot(per_hinge_shear_n, per_hinge_moment_force_n)
+
+    ky = steel_yield_factor(steel_temp_c)
+    pin_allowable_shear_pa = 0.40 * A36_FY_PA * ky
+    pin_area_m2 = math.pi * (hinge_pin_diameter_m / 2.0) ** 2
+    pin_shear_stress_pa = hinge_combined_n / pin_area_m2
+    pin_utilization = (
+        pin_shear_stress_pa / pin_allowable_shear_pa if pin_allowable_shear_pa > 0.0 else math.inf
+    )
+
+    eff_weld_length_m = weld_length_m if weld_length_m is not None else 2.0 * (hinge_length_m / 3.0)
+    if eff_weld_length_m <= 0.0:
+        raise ValueError("weld_length_m must be positive")
+    weld_throat_area_m2 = 0.707 * weld_leg_m * eff_weld_length_m
+    weld_shear_stress_pa = hinge_combined_n / weld_throat_area_m2
+    frame_bending_moment_nm = leaf_weight_n * (leaf_w / 2.0)
+
+    hard_brick_warning = density_kg_m3 > DENSE_BRICK_THRESHOLD_KG_M3
+    seal_ok: bool | None = (
+        None if seal_distance_m is None else (seal_distance_m >= OLSEN_SEAL_MIN_M - 1e-6)
+    )
+
+    warnings: list[str] = []
+    notes: list[str] = []
+    if hard_brick_warning:
+        warnings.append(
+            f"Hard brick ({density_kg_m3:.0f} kg/m³ > {DENSE_BRICK_THRESHOLD_KG_M3:.0f}) on a "
+            "hinged door overloads hinges and frame ('never hardbrick'); use bricked or trolley "
+            "door."
+        )
+    if seal_distance_m is not None:
+        if seal_distance_m < OLSEN_WARP_ZONE_M - 1e-6:
+            warnings.append(
+                f"Seal distance {seal_distance_m / IN_TO_M:.2f} in < 2.5 in Olsen warp guide "
+                "(p.175)."
+            )
+        elif not seal_ok:
+            notes.append(
+                f"Seal distance {seal_distance_m / IN_TO_M:.2f} in < Olsen 12 in guide (p.175)."
+            )
+    if gasket_thickness_m > 0.0:
+        comp_t_mm = gasket_thickness_m * max(0.0, 1.0 - gasket_compression_ratio) * 1000.0
+        notes.append(
+            f"Ceramic-fibre perimeter gasket {gasket_thickness_m / IN_TO_M:.2g} in; target "
+            f"{gasket_compression_ratio:.0%} compression (~{comp_t_mm:.1f} mm compressed)."
+        )
+    if pin_utilization > 1.0:
+        warnings.append(
+            f"A36 hinge pin shear exceeds 0.40·Fy·ky allowable ({pin_utilization:.0%}); "
+            "add or upsize hinges."
+        )
+    if ky < 1.0:
+        notes.append(f"Hinge pin shear derated at {steel_temp_c:g} °C (EN 1993-1-2 ky = {ky:.2f}).")
+
+    status: Literal["pass", "warning", "overloaded"] = (
+        "overloaded" if pin_utilization > 1.0 else ("warning" if warnings else "pass")
+    )
+    return HingedDoorMechanics(
+        door_width_m=float(door_width_m),
+        door_height_m=float(door_height_m),
+        door_thickness_m=float(door_thickness_m),
+        density_kg_m3=float(density_kg_m3),
+        masonry_weight_kg=masonry_weight_kg,
+        steel_weight_kg=steel_weight_kg,
+        total_weight_kg=total_weight_kg,
+        hinge_count=hinge_count,
+        hinge_pin_diameter_m=hinge_pin_diameter_m,
+        per_hinge_shear_n=per_hinge_shear_n,
+        per_hinge_moment_force_n=per_hinge_moment_force_n,
+        hinge_combined_n=hinge_combined_n,
+        pin_allowable_shear_pa=pin_allowable_shear_pa,
+        pin_shear_stress_pa=pin_shear_stress_pa,
+        pin_utilization=pin_utilization,
+        weld_shear_stress_pa=weld_shear_stress_pa,
+        frame_bending_moment_nm=frame_bending_moment_nm,
+        steel_temp_c=float(steel_temp_c),
+        yield_factor_ky=ky,
+        hard_brick_warning=hard_brick_warning,
+        seal_distance_m=seal_distance_m,
+        seal_distance_ok=seal_ok,
+        gasket_thickness_m=gasket_thickness_m,
+        status=status,
+        warnings=tuple(warnings),
+        notes=tuple(notes),
+    )
+
+
+@dataclass(frozen=True)
+class BrickedDoorSetback:
+    """Pure-Python setback and Pitelka 4:6 slurry wash estimate for a bricked-up doorway."""
+
+    opening_width_m: float
+    opening_height_m: float
+    door_thickness_m: float
+    jamb_thickness_m: float
+    setback_m: float
+    setback_adequate: bool
+    area_m2: float
+    density_kg_m3: float
+    masonry_weight_kg: float
+    slurry_clay_parts: int
+    slurry_grog_parts: int
+    slurry_dry_kg: float
+    slurry_clay_kg: float
+    slurry_grog_kg: float
+    notes: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize bricked door setback check to a JSON-compatible dictionary."""
+        return {
+            "door_type": "bricked",
+            "opening_width_m": self.opening_width_m,
+            "opening_height_m": self.opening_height_m,
+            "door_thickness_m": self.door_thickness_m,
+            "jamb_thickness_m": self.jamb_thickness_m,
+            "setback_m": self.setback_m,
+            "setback_adequate": self.setback_adequate,
+            "area_m2": self.area_m2,
+            "density_kg_m3": self.density_kg_m3,
+            "masonry_weight_kg": self.masonry_weight_kg,
+            "slurry_clay_parts": self.slurry_clay_parts,
+            "slurry_grog_parts": self.slurry_grog_parts,
+            "slurry_dry_kg": self.slurry_dry_kg,
+            "slurry_clay_kg": self.slurry_clay_kg,
+            "slurry_grog_kg": self.slurry_grog_kg,
+            "notes": list(self.notes),
+        }
+
+
+def check_bricked_door_setback(
+    opening_width_m: float,
+    opening_height_m: float,
+    door_thickness_m: float,
+    *,
+    jamb_thickness_m: float = 4.5 * IN_TO_M,
+    setback_m: float | None = None,
+    density_kg_m3: float = 550.0,
+    opening_area_reduction_m2: float = 0.0,
+) -> BrickedDoorSetback:
+    """Evaluate bricked-up doorway setback against jamb thickness and Pitelka 4:6 slurry mass."""
+    if min(opening_width_m, opening_height_m, door_thickness_m, jamb_thickness_m) <= 0.0:
+        raise ValueError("opening, door, and jamb dimensions must be positive")
+    if density_kg_m3 < 0.0 or opening_area_reduction_m2 < 0.0:
+        raise ValueError("density and area reduction must be non-negative")
+
+    eff_setback_m = door_thickness_m if setback_m is None else float(setback_m)
+    if eff_setback_m < 0.0:
+        raise ValueError("setback_m must be non-negative")
+    setback_adequate = eff_setback_m >= jamb_thickness_m - 1e-6
+
+    area_m2 = max(0.0, opening_width_m * opening_height_m - opening_area_reduction_m2)
+    masonry_weight_kg = area_m2 * door_thickness_m * density_kg_m3
+    slurry_dry_kg = area_m2 * SLURRY_DRY_KG_PER_M2
+    total_parts = SLURRY_CLAY_PARTS + SLURRY_GROG_PARTS
+    slurry_clay_kg = slurry_dry_kg * (SLURRY_CLAY_PARTS / total_parts)
+    slurry_grog_kg = slurry_dry_kg * (SLURRY_GROG_PARTS / total_parts)
+
+    notes: list[str] = [
+        f"Pitelka {SLURRY_CLAY_PARTS}:{SLURRY_GROG_PARTS} fireclay:grog slurry wash: "
+        f"{slurry_dry_kg:.2f} kg dry ({slurry_clay_kg:.2f} kg fireclay, "
+        f"{slurry_grog_kg:.2f} kg grog)."
+    ]
+    if not setback_adequate:
+        notes.append(
+            f"Door setback {eff_setback_m * 1000.0:.1f} mm is shallower than jamb thickness "
+            f"{jamb_thickness_m * 1000.0:.1f} mm; verify edge seal and stability."
+        )
+
+    return BrickedDoorSetback(
+        opening_width_m=float(opening_width_m),
+        opening_height_m=float(opening_height_m),
+        door_thickness_m=float(door_thickness_m),
+        jamb_thickness_m=float(jamb_thickness_m),
+        setback_m=eff_setback_m,
+        setback_adequate=setback_adequate,
+        area_m2=area_m2,
+        density_kg_m3=float(density_kg_m3),
+        masonry_weight_kg=masonry_weight_kg,
+        slurry_clay_parts=SLURRY_CLAY_PARTS,
+        slurry_grog_parts=SLURRY_GROG_PARTS,
+        slurry_dry_kg=slurry_dry_kg,
+        slurry_clay_kg=slurry_clay_kg,
+        slurry_grog_kg=slurry_grog_kg,
+        notes=tuple(notes),
+    )

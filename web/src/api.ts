@@ -683,11 +683,11 @@ export function useV2Design() {
 
 /** Compute pure-KilnSpec Bill of Materials and castable batch sheet. */
 export async function fetchV2Bom(
-  input: V2DesignInput,
+  input: V2DesignInput & { include_cad?: boolean },
   signal?: AbortSignal,
 ): Promise<V2BomResponse> {
   const { data, error, response } = await api.POST("/api/v2/bom", {
-    body: input as unknown as Schemas["V2DesignInput"],
+    body: { ...input, include_cad: input.include_cad ?? false } as unknown as Schemas["V2BomRequest"],
     signal,
   });
   return data ?? fail(response, error);

@@ -1083,7 +1083,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/V2DesignInput"
+                "$ref": "#/components/schemas/V2BomRequest"
               }
             }
           },
@@ -4574,6 +4574,57 @@
         "title": "UserOut",
         "description": "Public profile returned for the signed-in user."
       },
+      "V2AnalyticalVsCadDelta": {
+        "properties": {
+          "analytical_bricks": {
+            "type": "integer",
+            "title": "Analytical Bricks"
+          },
+          "cad_brick_parts": {
+            "type": "integer",
+            "title": "Cad Brick Parts"
+          },
+          "brick_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brick Ratio"
+          },
+          "analytical_volume_m3": {
+            "type": "number",
+            "title": "Analytical Volume M3"
+          },
+          "cad_volume_m3": {
+            "type": "number",
+            "title": "Cad Volume M3"
+          },
+          "volume_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume Ratio"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analytical_bricks",
+          "cad_brick_parts",
+          "analytical_volume_m3",
+          "cad_volume_m3"
+        ],
+        "title": "V2AnalyticalVsCadDelta",
+        "description": "Comparison of analytical ``V2Bom`` estimates against exact OpenCascade CAD totals."
+      },
       "V2ArchBrickSchedule": {
         "properties": {
           "name": {
@@ -4828,6 +4879,47 @@
         "title": "V2BomMaterialTotal",
         "description": "Aggregated material totals across all kiln parts."
       },
+      "V2BomRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 262144
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
+          },
+          "include_cad": {
+            "type": "boolean",
+            "title": "Include Cad",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "V2BomRequest",
+        "description": "Request body for ``POST /api/v2/bom`` with optional OpenCascade CAD overlay."
+      },
       "V2BomResponse": {
         "properties": {
           "id": {
@@ -4889,6 +4981,16 @@
             },
             "type": "array",
             "title": "Missing"
+          },
+          "exact_cad_bom": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2ExactCadBomOverlay"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -5796,6 +5898,145 @@
         ],
         "title": "V2BuilderWallLayer",
         "description": "One lining layer in the structured schema-2 form builder (hot face first)."
+      },
+      "V2CadDoorHardwareItem": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "quantity",
+          "unit",
+          "note"
+        ],
+        "title": "V2CadDoorHardwareItem",
+        "description": "One quantified door weight, closure, or clearance entry from ``door_check``."
+      },
+      "V2CadMasonrySummary": {
+        "properties": {
+          "whole_bricks": {
+            "type": "integer",
+            "title": "Whole Bricks"
+          },
+          "cut_bricks": {
+            "type": "integer",
+            "title": "Cut Bricks"
+          },
+          "special_bricks": {
+            "type": "integer",
+            "title": "Special Bricks"
+          },
+          "castable_parts": {
+            "type": "integer",
+            "title": "Castable Parts"
+          },
+          "gaskets": {
+            "type": "integer",
+            "title": "Gaskets"
+          },
+          "total_masonry_parts": {
+            "type": "integer",
+            "title": "Total Masonry Parts"
+          },
+          "counts_by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts By Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "whole_bricks",
+          "cut_bricks",
+          "special_bricks",
+          "castable_parts",
+          "gaskets",
+          "total_masonry_parts",
+          "counts_by_kind"
+        ],
+        "title": "V2CadMasonrySummary",
+        "description": "Masonry part breakdown derived from an OpenCascade ``schema: 3`` solid."
+      },
+      "V2CadPlumbingItem": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "spec": {
+            "type": "string",
+            "title": "Spec"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "quantity",
+          "unit",
+          "spec"
+        ],
+        "title": "V2CadPlumbingItem",
+        "description": "One component row from a resolved burner plumbing train BOM."
+      },
+      "V2CadSteelCutItem": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "length_m": {
+            "type": "number",
+            "title": "Length M"
+          },
+          "mass_kg": {
+            "type": "number",
+            "title": "Mass Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "section",
+          "count",
+          "length_m",
+          "mass_kg"
+        ],
+        "title": "V2CadSteelCutItem",
+        "description": "One grouped steel member entry from a resolved fabrication cut list."
       },
       "V2CastableItem": {
         "properties": {
@@ -6844,6 +7085,79 @@
         ],
         "title": "V2EngineeringResponse",
         "description": "Combined foundation, door header, hybrid firing, and evaluable check sheets."
+      },
+      "V2ExactCadBomOverlay": {
+        "properties": {
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "part_count": {
+            "type": "integer",
+            "title": "Part Count"
+          },
+          "total_volume_m3": {
+            "type": "number",
+            "title": "Total Volume M3"
+          },
+          "masonry": {
+            "$ref": "#/components/schemas/V2CadMasonrySummary"
+          },
+          "steel_cut_list": {
+            "items": {
+              "$ref": "#/components/schemas/V2CadSteelCutItem"
+            },
+            "type": "array",
+            "title": "Steel Cut List"
+          },
+          "door_hardware": {
+            "items": {
+              "$ref": "#/components/schemas/V2CadDoorHardwareItem"
+            },
+            "type": "array",
+            "title": "Door Hardware"
+          },
+          "plumbing_train": {
+            "items": {
+              "$ref": "#/components/schemas/V2CadPlumbingItem"
+            },
+            "type": "array",
+            "title": "Plumbing Train"
+          },
+          "delta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/V2AnalyticalVsCadDelta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "part_count",
+          "total_volume_m3",
+          "masonry",
+          "steel_cut_list",
+          "door_hardware",
+          "plumbing_train"
+        ],
+        "title": "V2ExactCadBomOverlay",
+        "description": "Exact CAD BOM overlay combining masonry, ironwork, door, plumbing, and delta data."
       },
       "V2ExampleDetail": {
         "properties": {

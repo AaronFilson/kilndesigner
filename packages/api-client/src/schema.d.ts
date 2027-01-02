@@ -1813,6 +1813,24 @@ export interface components {
             created_at: string;
         };
         /**
+         * V2AnalyticalVsCadDelta
+         * @description Comparison of analytical ``V2Bom`` estimates against exact OpenCascade CAD totals.
+         */
+        V2AnalyticalVsCadDelta: {
+            /** Analytical Bricks */
+            analytical_bricks: number;
+            /** Cad Brick Parts */
+            cad_brick_parts: number;
+            /** Brick Ratio */
+            brick_ratio?: number | null;
+            /** Analytical Volume M3 */
+            analytical_volume_m3: number;
+            /** Cad Volume M3 */
+            cad_volume_m3: number;
+            /** Volume Ratio */
+            volume_ratio?: number | null;
+        };
+        /**
          * V2ArchBrickSchedule
          * @description Arch brick taper combination schedule for one vaulted roof.
          */
@@ -1901,6 +1919,28 @@ export interface components {
             mass_kg?: number | null;
         };
         /**
+         * V2BomRequest
+         * @description Request body for ``POST /api/v2/bom`` with optional OpenCascade CAD overlay.
+         */
+        V2BomRequest: {
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
+            /**
+             * Include Cad
+             * @default false
+             */
+            include_cad: boolean;
+        };
+        /**
          * V2BomResponse
          * @description Pure-KilnSpec Bill of Materials, Castable Batch Sheet, and provenance.
          */
@@ -1929,6 +1969,7 @@ export interface components {
             }[];
             /** Missing */
             missing: components["schemas"]["V2MissingField"][];
+            exact_cad_bom?: components["schemas"]["V2ExactCadBomOverlay"] | null;
         };
         /**
          * V2BrickScheduleResponse
@@ -2211,6 +2252,72 @@ export interface components {
             mix?: string | null;
             /** Construction */
             construction?: string | null;
+        };
+        /**
+         * V2CadDoorHardwareItem
+         * @description One quantified door weight, closure, or clearance entry from ``door_check``.
+         */
+        V2CadDoorHardwareItem: {
+            /** Label */
+            label: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit */
+            unit: string;
+            /** Note */
+            note: string;
+        };
+        /**
+         * V2CadMasonrySummary
+         * @description Masonry part breakdown derived from an OpenCascade ``schema: 3`` solid.
+         */
+        V2CadMasonrySummary: {
+            /** Whole Bricks */
+            whole_bricks: number;
+            /** Cut Bricks */
+            cut_bricks: number;
+            /** Special Bricks */
+            special_bricks: number;
+            /** Castable Parts */
+            castable_parts: number;
+            /** Gaskets */
+            gaskets: number;
+            /** Total Masonry Parts */
+            total_masonry_parts: number;
+            /** Counts By Kind */
+            counts_by_kind: {
+                [key: string]: number;
+            };
+        };
+        /**
+         * V2CadPlumbingItem
+         * @description One component row from a resolved burner plumbing train BOM.
+         */
+        V2CadPlumbingItem: {
+            /** Label */
+            label: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit */
+            unit: string;
+            /** Spec */
+            spec: string;
+        };
+        /**
+         * V2CadSteelCutItem
+         * @description One grouped steel member entry from a resolved fabrication cut list.
+         */
+        V2CadSteelCutItem: {
+            /** Role */
+            role: string;
+            /** Section */
+            section: string;
+            /** Count */
+            count: number;
+            /** Length M */
+            length_m: number;
+            /** Mass Kg */
+            mass_kg: number;
         };
         /**
          * V2CastableItem
@@ -2615,6 +2722,28 @@ export interface components {
             hybrid?: components["schemas"]["V2HybridFiringAnalysis"] | null;
             /** Check Sheets */
             check_sheets: components["schemas"]["Check"][];
+        };
+        /**
+         * V2ExactCadBomOverlay
+         * @description Exact CAD BOM overlay combining masonry, ironwork, door, plumbing, and delta data.
+         */
+        V2ExactCadBomOverlay: {
+            /** Model Id */
+            model_id?: string | null;
+            /** Kind */
+            kind: string;
+            /** Part Count */
+            part_count: number;
+            /** Total Volume M3 */
+            total_volume_m3: number;
+            masonry: components["schemas"]["V2CadMasonrySummary"];
+            /** Steel Cut List */
+            steel_cut_list: components["schemas"]["V2CadSteelCutItem"][];
+            /** Door Hardware */
+            door_hardware: components["schemas"]["V2CadDoorHardwareItem"][];
+            /** Plumbing Train */
+            plumbing_train: components["schemas"]["V2CadPlumbingItem"][];
+            delta?: components["schemas"]["V2AnalyticalVsCadDelta"] | null;
         };
         /**
          * V2ExampleDetail
@@ -4545,7 +4674,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["V2DesignInput"];
+                "application/json": components["schemas"]["V2BomRequest"];
             };
         };
         responses: {

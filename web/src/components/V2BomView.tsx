@@ -113,6 +113,61 @@ function buildBomCsv(bom: V2BomResponse): string {
     ]);
   }
 
+  const cad = bom.exact_cad_bom;
+  if (cad) {
+    for (const s of cad.steel_cut_list) {
+      rows.push([
+        "Steel cut list",
+        s.role,
+        "",
+        s.section,
+        "steel",
+        String(s.length_m),
+        "",
+        "",
+        String(s.count),
+        "",
+        "",
+        "",
+        String(s.mass_kg),
+      ]);
+    }
+    for (const d of cad.door_hardware) {
+      rows.push([
+        "Door hardware",
+        d.label,
+        d.note,
+        d.unit,
+        "hardware",
+        "",
+        "",
+        "",
+        String(d.quantity),
+        "",
+        "",
+        "",
+        "",
+      ]);
+    }
+    for (const p of cad.plumbing_train) {
+      rows.push([
+        "Plumbing train",
+        p.label,
+        p.spec,
+        p.unit,
+        "plumbing",
+        "",
+        "",
+        "",
+        String(p.quantity),
+        "",
+        "",
+        "",
+        "",
+      ]);
+    }
+  }
+
   return rows.map((row) => row.map(csvCell).join(",")).join("\n");
 }
 
@@ -513,6 +568,126 @@ export function V2BomView({
             <span>${costEstimate.totalUsd.toFixed(2)}</span>
           </div>
         </>
+      )}
+
+      {bom.exact_cad_bom && (
+        <section className="cad-bom-overlay">
+          <h4>
+            Exact CAD Breakdown ({bom.exact_cad_bom.model_id ?? bom.exact_cad_bom.kind})
+          </h4>
+          <dl className="rows">
+            <div>
+              <dt>CAD solid parts</dt>
+              <dd>{formatNumber(bom.exact_cad_bom.part_count)}</dd>
+            </div>
+            <div>
+              <dt>Whole / Cut / Special bricks</dt>
+              <dd>
+                {formatNumber(bom.exact_cad_bom.masonry.whole_bricks)} /{" "}
+                {formatNumber(bom.exact_cad_bom.masonry.cut_bricks)} /{" "}
+                {formatNumber(bom.exact_cad_bom.masonry.special_bricks)}
+              </dd>
+            </div>
+            <div>
+              <dt>Castable parts / Gaskets</dt>
+              <dd>
+                {formatNumber(bom.exact_cad_bom.masonry.castable_parts)} /{" "}
+                {formatNumber(bom.exact_cad_bom.masonry.gaskets)}
+              </dd>
+            </div>
+            {bom.exact_cad_bom.delta && (
+              <div>
+                <dt>CAD vs analytical volume</dt>
+                <dd>
+                  {formatValue(bom.exact_cad_bom.delta.cad_volume_m3, "m³", units)}
+                  {bom.exact_cad_bom.delta.volume_ratio != null
+                    ? ` (${bom.exact_cad_bom.delta.volume_ratio.toFixed(2)}×)`
+                    : ""}
+                </dd>
+              </div>
+            )}
+          </dl>
+
+          {bom.exact_cad_bom.steel_cut_list.length > 0 && (
+            <>
+              <h5>Steel Cut List</h5>
+              <table className="bom-table">
+                <thead>
+                  <tr>
+                    <th>Role</th>
+                    <th>Section</th>
+                    <th className="number">Count</th>
+                    <th className="number">Length</th>
+                    <th className="number">Mass</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bom.exact_cad_bom.steel_cut_list.map((row, idx) => (
+                    <tr key={`${row.role}-${row.section}-${idx}`}>
+                      <td>{row.role}</td>
+                      <td>{row.section}</td>
+                      <td className="number">{formatNumber(row.count)}</td>
+                      <td className="number">{formatLengthM(row.length_m, units)}</td>
+                      <td className="number">{formatValue(row.mass_kg, "kg", units)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+
+          {bom.exact_cad_bom.door_hardware.length > 0 && (
+            <>
+              <h5>Door Hardware</h5>
+              <table className="bom-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th className="number">Qty</th>
+                    <th>Unit</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bom.exact_cad_bom.door_hardware.map((row, idx) => (
+                    <tr key={`${row.label}-${idx}`}>
+                      <td>{row.label}</td>
+                      <td className="number">{formatNumber(row.quantity)}</td>
+                      <td>{row.unit}</td>
+                      <td>{row.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+
+          {bom.exact_cad_bom.plumbing_train.length > 0 && (
+            <>
+              <h5>Burner Plumbing Train</h5>
+              <table className="bom-table">
+                <thead>
+                  <tr>
+                    <th>Component</th>
+                    <th className="number">Qty</th>
+                    <th>Unit</th>
+                    <th>Spec</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bom.exact_cad_bom.plumbing_train.map((row, idx) => (
+                    <tr key={`${row.label}-${idx}`}>
+                      <td>{row.label}</td>
+                      <td className="number">{formatNumber(row.quantity)}</td>
+                      <td>{row.unit}</td>
+                      <td>{row.spec}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+        </section>
       )}
 
       {bom.missing.length > 0 && (

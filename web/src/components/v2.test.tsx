@@ -1674,6 +1674,62 @@ describe("V2BomView", () => {
     expect(screen.queryByText("Missing / Unquantified")).toBeNull();
     void rerender;
   });
+
+  it("renders exact_cad_bom overlay tables and exports CAD rows in CSV", () => {
+    const bomWithCad: V2BomResponse = {
+      ...sampleBom,
+      exact_cad_bom: {
+        model_id: "kahler-salt",
+        kind: "box-gas",
+        part_count: 420,
+        total_volume_m3: 0.91,
+        masonry: {
+          whole_bricks: 310,
+          cut_bricks: 48,
+          special_bricks: 32,
+          castable_parts: 2,
+          gaskets: 1,
+          total_masonry_parts: 392,
+          counts_by_kind: { brick: 310 },
+        },
+        steel_cut_list: [
+          { role: "buckstay", section: "C4×5.4", count: 4, length_m: 1.8, mass_kg: 58.0 },
+        ],
+        door_hardware: [
+          { label: "hinge", quantity: 3, unit: "ea", note: "9 in heavy-duty pin-and-barrel" },
+        ],
+        plumbing_train: [
+          { label: "manifold", quantity: 1, unit: "ea", spec: "1 in Sch 40 black iron" },
+        ],
+        delta: {
+          analytical_bricks: 380,
+          cad_brick_parts: 390,
+          brick_ratio: 1.03,
+          analytical_volume_m3: 0.88,
+          cad_volume_m3: 0.91,
+          volume_ratio: 1.03,
+        },
+      },
+    };
+    const origClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = vi.fn();
+    try {
+      render(
+        <UnitsProvider>
+          <V2BomView bom={bomWithCad} source={"schema: 2\n"} slug="kahler" />
+        </UnitsProvider>,
+      );
+      expect(screen.getByText(/Exact CAD Breakdown \(kahler-salt\)/)).toBeTruthy();
+      expect(screen.getByText("Steel Cut List")).toBeTruthy();
+      expect(screen.getByText("C4×5.4")).toBeTruthy();
+      expect(screen.getByText("Door Hardware")).toBeTruthy();
+      expect(screen.getByText("Burner Plumbing Train")).toBeTruthy();
+      expect(screen.getByText("1 in Sch 40 black iron")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Download BOM CSV" }));
+    } finally {
+      HTMLAnchorElement.prototype.click = origClick;
+    }
+  });
 });
 
 describe("KilnFormEditor", () => {

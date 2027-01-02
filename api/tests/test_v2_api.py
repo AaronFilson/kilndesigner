@@ -1007,6 +1007,50 @@ async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) ->
     assert bom.total_bricks_with_waste >= bom.total_bricks
     assert bom.totals_by_material
     assert bom.steps
+    assert bom.exact_cad_bom is None
+
+    # include_cad=True delegates to cad_bom_overlay_for_spec (both None and overlay paths).
+    from unittest.mock import patch
+
+    from kilndesigner.resolved.bom_bridge import (
+        CadMasonrySummary,
+        ExactCadBomOverlay,
+    )
+
+    sample_overlay = ExactCadBomOverlay(
+        model_id="olsen-fast-fire",
+        kind="fast-fire",
+        part_count=120,
+        total_volume_m3=0.42,
+        masonry=CadMasonrySummary(
+            whole_bricks=100,
+            cut_bricks=15,
+            special_bricks=5,
+            castable_parts=0,
+            gaskets=0,
+            total_masonry_parts=120,
+            counts_by_kind={"brick": 100},
+        ),
+        steel_cut_list=(),
+        door_hardware=(),
+        plumbing_train=(),
+        delta=None,
+    )
+    with patch("kilndesigner_api.routes.cad_bom_overlay_for_spec", return_value=sample_overlay):
+        cad_bom_resp = await v2_client.post(
+            "/api/v2/bom", json={"source": fast_src, "include_cad": True}
+        )
+    assert cad_bom_resp.status_code == 200, cad_bom_resp.text
+    cad_bom = schemas.V2BomResponse.model_validate(cad_bom_resp.json())
+    assert cad_bom.exact_cad_bom is not None
+    assert cad_bom.exact_cad_bom.model_id == "olsen-fast-fire"
+
+    with patch("kilndesigner_api.routes.cad_bom_overlay_for_spec", return_value=None):
+        no_cad_resp = await v2_client.post(
+            "/api/v2/bom", json={"source": fast_src, "include_cad": True}
+        )
+    assert no_cad_resp.status_code == 200, no_cad_resp.text
+    assert schemas.V2BomResponse.model_validate(no_cad_resp.json()).exact_cad_bom is None
 
     checks_resp = await v2_client.post("/api/v2/checks", json={"source": fast_src})
     assert checks_resp.status_code == 200, checks_resp.text

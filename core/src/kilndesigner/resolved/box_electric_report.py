@@ -35,6 +35,12 @@ from kilndesigner.resolved.report import (
     within_check,
 )
 from kilndesigner.units import si
+from kilndesigner.v2.codes import (
+    NecBranchCircuit,
+    SlabSpallingCheck,
+    evaluate_slab_spalling,
+    size_nec_branch_circuit,
+)
 
 
 @dataclass(frozen=True)
@@ -48,6 +54,8 @@ class BoxElectricReport:
     firing: Firing
     empty: Firing
     door_check: DoorCheckResult | None = None
+    nec_circuit: NecBranchCircuit | None = None
+    slab_spalling: SlabSpallingCheck | None = None
 
     def to_dict(self) -> dict[str, Any]:
         g = self.geometry
@@ -79,6 +87,10 @@ class BoxElectricReport:
         }
         if self.door_check is not None:
             out["door_check"] = self.door_check.to_dict()
+        if self.nec_circuit is not None:
+            out["nec_circuit"] = self.nec_circuit.to_dict()
+        if self.slab_spalling is not None:
+            out["slab_spalling"] = self.slab_spalling.to_dict()
         return out
 
     def markdown(self) -> str:
@@ -121,7 +133,32 @@ class BoxElectricReport:
             f"({el.resistance_hot_ohm:.2f} Ω hot).",
             f"- Surface load {el.surface_load_w_in2:.1f} W/in², pitch ratio {el.pitch_ratio:.2f}; "
             f"Olsen p.256 {el.kw_per_ft3:.2f} kW/ft³, {el.w_per_in2_wall:.1f} W/in² wall.",
+            *(
+                (
+                    f"- NEC branch circuit: {self.nec_circuit.breaker_amps} A breaker, "
+                    f"{self.nec_circuit.conductor_awg} Cu "
+                    f"({self.nec_circuit.continuous_current_a:.1f} A continuous).",
+                )
+                if self.nec_circuit is not None
+                else ()
+            ),
             "",
+            *(
+                (
+                    "## Concrete slab spalling check",
+                    "",
+                    f"- Risk: **{self.slab_spalling.spalling_risk}**"
+                    + (
+                        f" at {self.slab_spalling.underside_temp_c:.1f} °C"
+                        if self.slab_spalling.underside_temp_c is not None
+                        else ""
+                    ),
+                    *(f"  - {n}" for n in self.slab_spalling.notes),
+                    "",
+                )
+                if self.slab_spalling is not None
+                else ()
+            ),
             "## Fired at full power from cold",
             "",
             f"- {climb_text(self.firing)}",
@@ -189,6 +226,12 @@ def report(
     rating = kiln.rating.temperature.kelvin()
     loss = box_electric_heat.steady_loss(kiln, rating)
     el = box_electric_heat.design_elements(kiln)
+    nec_circuit = size_nec_branch_circuit(el.power_w, el.voltage_v, el.phase)
+    slab_spalling = (
+        evaluate_slab_spalling(loss.parts["floor"].surface - 273.15, is_concrete_slab=True)
+        if "floor" in loss.parts
+        else None
+    )
     fired = box_electric_heat.fire(kiln, limit_hours=limit_hours)
     empty = box_electric_heat.fire(kiln, loaded=False, limit_hours=limit_hours)
 
@@ -284,6 +327,14 @@ def report(
             "agrees" if g.power > loss.total else "differs",
             "Input power minus shell steady loss.",
         ),
+        Check(
+            "NEC branch circuit",
+            f"NEC 210.20(A) 125% = {nec_circuit.continuous_current_a:.1f} A "
+            f"({nec_circuit.conductor_awg} Cu)",
+            f"{el.breaker_a} A breaker (codes: {nec_circuit.breaker_amps} A)",
+            "agrees" if el.breaker_a == nec_circuit.breaker_amps else "differs",
+            "NEC 210.20(A) / 240.6(A) / Table 310.16 Cu (docs/research/electrical-supply.md §2.2).",
+        ),
         cone_check(
             kiln.rating.cone.text(), fired, empty, "Full power from cold with ware and shelves."
         ),
@@ -307,7 +358,17 @@ def report(
         )
     )
     return BoxElectricReport(
-        kiln, g, tuple(checks), tuple(rules), loss, el, fired, empty, door_check=door_check
+        kiln,
+        g,
+        tuple(checks),
+        tuple(rules),
+        loss,
+        el,
+        fired,
+        empty,
+        door_check=door_check,
+        nec_circuit=nec_circuit,
+        slab_spalling=slab_spalling,
     )
 
 
