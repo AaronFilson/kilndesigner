@@ -8,7 +8,7 @@ import pytest
 import reference as ref
 import yaml
 
-DESIGN2 = ref.ROOT / "examples" / "design2"
+DESIGN2 = ref.ROOT / "examples" / "archive" / "design2"
 
 
 @pytest.fixture(scope="module")
@@ -25,7 +25,7 @@ def test_every_olsen_kiln_is_in_the_dataset(data: dict[str, Any]) -> None:
     }
     assert set(data["kilns"]) == design2_refs
     for kid, k in data["kilns"].items():
-        assert k["design"] == f"examples/design2/{kid}.yaml"
+        assert k["design"] == f"examples/archive/design2/{kid}.yaml"
         assert k["doc"] == f"docs/kilns/olsen/{kid}.md"
 
 
@@ -49,7 +49,7 @@ def test_a_fact_without_its_source_is_caught() -> None:
             "kilns": {
                 "x": {
                     "name": "x",
-                    "design": "examples/design2/fast-fire.yaml",
+                    "design": "examples/archive/design2/fast-fire.yaml",
                     "doc": "docs/kilns/olsen/fast-fire.md",
                     "fuel": "wood",
                     "draft": "down",

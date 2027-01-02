@@ -10,7 +10,7 @@ from kilndesigner_api.tasks import refresh_build_keys
 
 pytestmark = [pytest.mark.anyio, pytest.mark.db]
 
-DESIGN2 = Path(__file__).parents[2] / "examples" / "design2"
+DESIGN2 = Path(__file__).parents[2] / "examples" / "archive" / "design2"
 
 
 async def test_a_saved_design_comes_back_as_written(

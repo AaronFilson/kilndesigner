@@ -14,7 +14,7 @@ from kilndesigner_worker.main import WorkerSettings, build, shutdown, startup
 
 pytestmark = [pytest.mark.anyio, pytest.mark.db]
 
-DESIGN2 = Path(__file__).parents[2] / "examples" / "design2"
+DESIGN2 = Path(__file__).parents[2] / "examples" / "archive" / "design2"
 
 
 async def test_a_build_sent_through_valkey_is_built_by_the_worker(

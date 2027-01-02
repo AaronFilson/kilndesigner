@@ -441,31 +441,6 @@ class FrontSectionBounds2D(BaseModel):
     max_z: float
 
 
-class V2GeometryPreview(BaseModel):
-    """Pure-KilnSpec 2D plan (x-y) and cross-section (x-z) preview in SI meters."""
-
-    id: str
-    name: str
-    units: Literal["m"] = "m"
-    plan_bounds: GeometryBounds2D | None = None
-    section_bounds: SectionBounds2D | None = None
-    front_section_bounds: FrontSectionBounds2D | None = None
-    chambers: list[PlanChamber2D]
-    roofs: list[SectionRoof2D]
-    fireboxes: list[Firebox2D]
-    bag_walls: list[BagWall2D]
-    chimneys: list[Chimney2D]
-    openings: list[Opening2D] = Field(default_factory=list)
-    flues: list[Flue2D] = Field(default_factory=list)
-    settings: list[Setting2D] = Field(default_factory=list)
-    dimensions: list[DimensionCallout2D]
-    missing: list[V2MissingField]
-    walls: list[Wall2D] | None = None
-    substructures: list[Substructure2D] | None = None
-    ground_profile: list[list[float]] | None = None
-    chosen_summary: list[str] | None = None
-
-
 class V2BomItem(BaseModel):
     """One masonry, fibre, or castable layer in a pure-KilnSpec BOM."""
 

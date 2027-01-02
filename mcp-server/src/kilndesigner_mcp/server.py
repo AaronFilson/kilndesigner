@@ -47,11 +47,11 @@ from kilndesigner.v2 import (
     checks_from_report,
     design_spec,
     door_headers_from_spec,
+    envelope_from_spec,
     evaluate_schedule,
     foundation_from_spec,
     from_design,
     furniture_from_spec,
-    geometry_preview_from_spec,
     hardware_from_spec,
     hybrid_from_spec,
     model_castable_mix,
@@ -106,7 +106,9 @@ def _design2_folder() -> Path | None:
     folder = _examples_folder()
     if folder is None:
         return None
-    d2 = folder / "design2"
+    d2 = folder / "archive" / "design2"
+    if not d2.is_dir():
+        d2 = folder / "design2"
     return d2 if d2.is_dir() else None
 
 
@@ -420,7 +422,7 @@ def geometry_design2(
     (design2) YAML design, optionally embedding the dimensioned SVG blueprint."""
     raw_spec = _parse_v2(yaml_text)
     spec = resolve_spec(raw_spec).spec if resolve else raw_spec
-    preview = geometry_preview_from_spec(spec)
+    preview = envelope_from_spec(spec)
     result = preview.to_dict()
     if include_svg:
         result["svg"] = build_plan_svg(spec, preview=preview)
@@ -686,7 +688,7 @@ def engineering_design2(
 
     raw_spec = _parse_v2(source)
     spec = resolve_spec(raw_spec).spec if resolve else raw_spec
-    geom = geometry_preview_from_spec(spec)
+    geom = envelope_from_spec(spec)
     rep = design_spec(raw_spec, resolve=True) if resolve else design_spec(raw_spec)
     found = foundation_from_spec(spec, preview=geom, report=rep, moisture_pct=moisture_pct)
     doors = door_headers_from_spec(spec, preview=geom)

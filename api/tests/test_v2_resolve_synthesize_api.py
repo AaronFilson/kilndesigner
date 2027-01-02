@@ -23,7 +23,7 @@ async def v2_client() -> AsyncIterator[httpx.AsyncClient]:
 
 
 async def test_v2_design_and_geometry_with_resolve(v2_client: httpx.AsyncClient) -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
 
     # Strict default still reports missing heating value when running transient firing
     strict_res = await v2_client.post("/api/v2/design", json={"source": fast, "run_firing": True})
@@ -46,14 +46,6 @@ async def test_v2_design_and_geometry_with_resolve(v2_client: httpx.AsyncClient)
     assert data["spatial_cones"] is not None
     assert data["firing_summary"] is not None
     assert data["firing_series"]
-
-    geom_res = await v2_client.post("/api/v2/geometry", json={"source": fast, "resolve": True})
-    assert geom_res.status_code == 200, geom_res.text
-    geom = geom_res.json()
-    assert geom["chambers"]
-    assert geom.get("openings")
-    assert "flues" in geom
-    assert "settings" in geom
 
 
 async def test_v2_reference_facts_and_synthesize_endpoints(v2_client: httpx.AsyncClient) -> None:
@@ -226,3 +218,34 @@ async def test_v2_resolved_cad_endpoints(
     assert empty_listing.json() == []
     monkeypatch.delenv("KILNDESIGNER_EXAMPLES", raising=False)
     assert default_resolved_dir().name == "resolved"
+
+
+async def test_schema3_first_class_api_and_tasks(
+    v2_client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    from kilndesigner_api import routes, schemas, tasks
+
+    resolved_src = (EXAMPLES / "resolved" / "skutt-km-1227-3.yaml").read_text(encoding="utf-8")
+    ver, name, doc, src, key = routes.read_design(schemas.DesignInput(source=resolved_src))
+    assert ver == 3
+    assert name == "Skutt KM-1227-3"
+    assert doc["schema"] == 3
+    assert src == resolved_src
+    assert key
+
+    out_files, _ = tasks._build_v2_files(  # pyright: ignore[reportPrivateUsage]
+        resolved_src, tmp_path / "build-s3"
+    )
+    assert "v2-report.json" in out_files
+
+    des_resp = await v2_client.post("/api/v2/design", json={"source": resolved_src})
+    assert des_resp.status_code == 200, des_resp.text
+
+    bom_resp = await v2_client.post(
+        "/api/v2/bom", json={"source": resolved_src, "include_cad": False}
+    )
+    assert bom_resp.status_code == 200, bom_resp.text
+    assert bom_resp.json()["total_bricks"] > 0
+
+    bad_s3 = await v2_client.post("/api/v2/design", json={"source": "schema: 3\nname: bad\n"})
+    assert bad_s3.status_code == 422

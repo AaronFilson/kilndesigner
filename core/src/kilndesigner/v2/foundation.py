@@ -20,8 +20,8 @@ from kilndesigner.v2.codes import (
     SlabSpallingRisk,
     evaluate_slab_spalling,
 )
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.errors import NotModelledError
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.heat.from_spec import target_from_spec
 from kilndesigner.v2.report import V2Report
 from kilndesigner.v2.spec import Band, ChamberSpec, KilnSpec, MissingField
@@ -113,7 +113,7 @@ def _select_foundation_chamber(spec: KilnSpec) -> ChamberSpec | None:
     return spec.chambers[0]
 
 
-def _footprint_from_preview(geom: GeometryPreview) -> float | None:
+def _footprint_from_preview(geom: EnvelopePreview) -> float | None:
     if geom.plan_bounds is None:
         return None
     dx = geom.plan_bounds["max_x"] - geom.plan_bounds["min_x"]
@@ -215,7 +215,7 @@ def _floor_thermal_resistance(
 def foundation_from_spec(
     spec: KilnSpec,
     *,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
     bom: V2Bom | None = None,
     report: V2Report | None = None,
     moisture_pct: float = 3.0,
@@ -226,7 +226,7 @@ def foundation_from_spec(
             f"moisture content {moisture_pct!r} % is outside EN 1992-1-2 range [0, 10] %"
         )
 
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     bom_obj = bom if bom is not None else bom_from_spec(spec, preview=geom)
 
     missing: list[MissingField] = []

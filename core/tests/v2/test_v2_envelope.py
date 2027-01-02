@@ -1,4 +1,4 @@
-"""Tests for pure-``KilnSpec`` 2D geometry preview extraction (``kilndesigner.v2.geometry``)."""
+"""Tests for pure-``KilnSpec`` 2D geometry preview extraction (``kilndesigner.v2.envelope``)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from kilndesigner.v2 import GeometryPreview, geometry_preview_from_spec
+from kilndesigner.v2 import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.spec import (
     DEFAULT_DESIGN2_DIR,
     BagWallSpec,
@@ -74,8 +74,8 @@ def _yaml_id(path: Path) -> str:
 @pytest.mark.parametrize("yaml_path", ALL_DESIGN2_FILES, ids=_yaml_id)
 def test_geometry_preview_never_raises_on_all_85_design2_files(yaml_path: Path) -> None:
     spec = load_spec(yaml_path)
-    preview = geometry_preview_from_spec(spec)
-    assert isinstance(preview, GeometryPreview)
+    preview = envelope_from_spec(spec)
+    assert isinstance(preview, EnvelopePreview)
     data = preview.to_dict()
 
     # Must serialize strictly as valid JSON with zero NaN / Inf values.
@@ -141,7 +141,7 @@ def test_empty_spec_and_unbounded_bands() -> None:
             ),
         ),
     )
-    data = geometry_preview_from_spec(spec).to_dict()
+    data = envelope_from_spec(spec).to_dict()
     assert data["plan_bounds"] is None
     assert data["section_bounds"] is None
     assert data["chimneys"][0]["height_m"] == pytest.approx(2.5)
@@ -167,7 +167,7 @@ def test_empty_spec_and_unbounded_bands() -> None:
             ),
         )
     )
-    bounded_data = geometry_preview_from_spec(bounded_chm).to_dict()
+    bounded_data = envelope_from_spec(bounded_chm).to_dict()
     assert bounded_data["plan_bounds"] is None
     assert bounded_data["section_bounds"] == {
         "min_x": 1.0,
@@ -449,7 +449,7 @@ def test_chamber_plans_walls_stations_and_outlines() -> None:
             c_empty_walls,
         )
     )
-    data = geometry_preview_from_spec(spec).to_dict()
+    data = envelope_from_spec(spec).to_dict()
     names = [c["name"] for c in data["chambers"]]
     assert names == ["c1", "c2", "c3", "c4", "c5", "c6", "c8", "c9", "c10"]
     by_name = {c["name"]: c for c in data["chambers"]}
@@ -550,7 +550,7 @@ def test_outline_chamber_branches() -> None:
             ),
         ),
     )
-    data = geometry_preview_from_spec(_empty_spec(chambers=(c_arc, c_full_arc, c_bad))).to_dict()
+    data = envelope_from_spec(_empty_spec(chambers=(c_arc, c_full_arc, c_bad))).to_dict()
     assert [c["name"] for c in data["chambers"]] == ["out1", "out2"]
     assert len(data["chambers"][1]["polygon"]) == 33
     assert any(m["path"] == "out3.outline" for m in data["missing"])
@@ -852,7 +852,7 @@ def test_roof_profiles_catenary_pointed_stilted_flat_open_and_stations() -> None
             stationed,
         ),
     )
-    data = geometry_preview_from_spec(spec).to_dict()
+    data = envelope_from_spec(spec).to_dict()
     by_name = {r["name"]: r for r in data["roofs"]}
 
     assert len(by_name["cat"]["intrados"]) == 33
@@ -1063,7 +1063,7 @@ def test_fireboxes_bag_walls_and_chimneys_branches() -> None:
         bag_walls=(bw_across, bw_along, bw_ring_valid, bw_ring_missing, bw_missing),
         chimneys=(chm_round,),
     )
-    data = geometry_preview_from_spec(spec).to_dict()
+    data = envelope_from_spec(spec).to_dict()
     assert [f["name"] for f in data["fireboxes"]] == ["fb_round", "fb_c"]
     assert data["fireboxes"][0]["z_floor"] == pytest.approx(0.2)
     assert data["fireboxes"][1]["z_top"] == pytest.approx(0.3)
@@ -1078,7 +1078,7 @@ def test_fireboxes_bag_walls_and_chimneys_branches() -> None:
 
 
 def test_direct_sampling_helpers_edge_cases() -> None:
-    from kilndesigner.v2.geometry import (
+    from kilndesigner.v2.envelope import (
         _sample_catenary_arch,  # pyright: ignore[reportPrivateUsage]
         _sample_circular_arch,  # pyright: ignore[reportPrivateUsage]
     )
@@ -1093,7 +1093,7 @@ def test_direct_sampling_helpers_edge_cases() -> None:
 
 
 def test_miter_offset_transverse_climbing_taper_and_openings() -> None:
-    from kilndesigner.v2.geometry import offset_polygon_miter
+    from kilndesigner.v2.envelope import offset_polygon_miter
     from kilndesigner.v2.spec import MemberSpec, OpeningSpec
 
     def _wall(name: str, faces: tuple[str, ...], thick: float) -> LiningSpec:
@@ -1261,7 +1261,7 @@ def test_miter_offset_transverse_climbing_taper_and_openings() -> None:
         chimneys=(taper_chm, cone_chm),
         openings=(op_mem, op_cnt),
     )
-    prev = geometry_preview_from_spec(spec)
+    prev = envelope_from_spec(spec)
     assert prev.front_section_bounds is not None
     assert len(prev.roofs[0].transverse_intrados) > 2
     assert prev.roofs[0].intrados[-1][1] > prev.roofs[0].intrados[0][1]
@@ -1295,7 +1295,7 @@ def test_all_reference_and_template_resolved_geometry_integrity() -> None:
         raw = load_spec(path)
         checked += 1
         res = resolve_spec(raw)
-        prev = geometry_preview_from_spec(res.spec, choices=res.choices)
+        prev = envelope_from_spec(res.spec, choices=res.choices)
         assert prev.chambers, path.name
         assert prev.plan_bounds is not None, path.name
         assert prev.section_bounds is not None, path.name
@@ -1325,7 +1325,7 @@ def test_all_reference_and_template_resolved_geometry_integrity() -> None:
 
     # Specific primary-book checks on Bidai, Conrad, Breda, Tamba
     bidai_res = resolve_spec(specs_by_id["bidai"])
-    bidai = geometry_preview_from_spec(bidai_res.spec, choices=bidai_res.choices)
+    bidai = envelope_from_spec(bidai_res.spec, choices=bidai_res.choices)
     assert len(bidai.chambers) == 3
     assert all((r.rise_m or 0.0) > 0.15 for r in bidai.roofs)
     assert bidai.roofs[1].x_crown is not None
@@ -1338,15 +1338,15 @@ def test_all_reference_and_template_resolved_geometry_integrity() -> None:
     assert len(bidai.ground_profile) >= 4
     assert bidai.chosen_summary
 
-    conrad = geometry_preview_from_spec(resolve_spec(specs_by_id["conrad-teardrop"]).spec)
+    conrad = envelope_from_spec(resolve_spec(specs_by_id["conrad-teardrop"]).spec)
     assert any(len(r.intrados) > 2 for r in conrad.roofs)
 
-    breda = geometry_preview_from_spec(resolve_spec(specs_by_id["breda-bottle"]).spec)
+    breda = envelope_from_spec(resolve_spec(specs_by_id["breda-bottle"]).spec)
     assert breda.chimneys[0].top_diameter_m is not None
     assert breda.chimneys[0].diameter_m is not None
     assert breda.chimneys[0].top_diameter_m < breda.chimneys[0].diameter_m
 
-    tamba_prev = geometry_preview_from_spec(resolve_spec(specs_by_id["tamba"]).spec)
+    tamba_prev = envelope_from_spec(resolve_spec(specs_by_id["tamba"]).spec)
     assert all(c.name != "resolved-chimney" for c in tamba_prev.chimneys)
 
     # Unit check for car kiln / posts / piers / along-wall / radial bearing / ring / nested opening
@@ -1543,7 +1543,7 @@ def test_all_reference_and_template_resolved_geometry_integrity() -> None:
         movings=(car,),
         openings=(op_brg, op_ring, op_wall, op_door, op_nested),
     )
-    extra_prev = geometry_preview_from_spec(extra_spec)
+    extra_prev = envelope_from_spec(extra_spec)
     assert len(extra_prev.walls) == 2
     assert any(s.kind == "car-deck" for s in extra_prev.substructures)
     assert any(s.kind == "rail" for s in extra_prev.substructures)

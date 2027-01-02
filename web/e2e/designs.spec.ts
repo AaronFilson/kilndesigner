@@ -7,7 +7,7 @@ import type { Build } from "@kilndesigner/api-client";
 import { type APIRequestContext, test as base, expect, type Page } from "@playwright/test";
 
 const example = readFileSync(
-  new URL("../../examples/design2/fast-fire.yaml", import.meta.url),
+  new URL("../../examples/archive/design2/fast-fire.yaml", import.meta.url),
   "utf-8",
 );
 
@@ -228,7 +228,7 @@ test("/v2 redirects to /reference, browses catalog with 2D blueprint SVG, checks
   cleanup(designId(page));
 });
 
-test("/compare shows side-by-side 2D drawings, metrics table with deltas, and unit conversion", async ({
+test("/compare shows side-by-side Brick-by-Brick CAD, metrics table with deltas, and unit conversion", async ({
   page,
   request,
   cleanup,
@@ -243,7 +243,7 @@ test("/compare shows side-by-side 2D drawings, metrics table with deltas, and un
   await page.goto(`/compare?left=${leftId}&right=${rightId}`);
   // The page's own heading, not the two designs', which this test names "Compare Left/Right"
   await expect(page.getByRole("heading", { name: "Compare", exact: true })).toBeVisible();
-  await expect(page.locator(".drawing-2d svg")).toHaveCount(4);
+  await expect(page.locator(".viewer-3d-frame")).toHaveCount(2, { timeout: 60_000 });
   const table = page.locator(".compare-table");
   await expect(table).toBeVisible();
   await expect(table).toContainText("Cold state");
@@ -362,17 +362,13 @@ test("Phase G: 2D/3D viewer, Masonry Courses, Schedule & Furniture, interactive 
   await page.goto(`/designs/${id}`);
   await expect(page.getByRole("heading", { name: /Phase G E2E/, level: 1 })).toBeVisible();
 
-  // Brick CAD 3D default -> Blueprint Sheet -> Schematic 2D -> Schematic 3D -> Schematic 2D
+  // Brick CAD 3D default -> Blueprint Sheet -> Brick CAD 3D
   await expect(page.locator(".viewer-3d-frame")).toBeVisible({ timeout: 60_000 });
   await expect(page.locator(".cad-summary-bar")).toBeVisible();
   await page.getByRole("button", { name: "Blueprint Sheet" }).click();
   await expect(page.getByAltText(/Engineering blueprint sheet for/)).toBeVisible();
-  await page.getByRole("button", { name: "Schematic 2D" }).click();
-  await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
-  await page.getByRole("button", { name: "Schematic 3D" }).click();
+  await page.getByRole("button", { name: "Brick CAD 3D" }).click();
   await expect(page.locator(".viewer-3d-frame")).toBeVisible();
-  await page.getByRole("button", { name: "Schematic 2D" }).click();
-  await expect(page.locator(".drawing-2d svg").first()).toBeVisible();
 
   // Masonry Courses & Arch Taper inside BOM
   await page.getByRole("tab", { name: "BOM & Build Plan" }).click();

@@ -27,8 +27,8 @@ from kilndesigner.v2.castables import (
     service_limit_sheet,
     studio_recipes,
 )
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.heat.from_spec import (
     HeatNotModelledError,
     ambient_from_spec,
@@ -206,7 +206,7 @@ def _hot_face_sheets(spec: KilnSpec, report: V2Report) -> list[Check]:
     return checks
 
 
-def _arch_proportion_sheets(geom: GeometryPreview) -> list[Check]:
+def _arch_proportion_sheets(geom: EnvelopePreview) -> list[Check]:
     checks: list[Check] = []
     arched = [
         rf
@@ -226,8 +226,8 @@ def _arch_proportion_sheets(geom: GeometryPreview) -> list[Check]:
             reference="Olsen, The Kiln Book, p. 51",
         )
         s.fact("roof", f"{rf.name} ({rf.form})")
-        s.given("h", "arch rise", Q_(rf.rise_m, "m"), source="geometry_preview_from_spec")
-        s.given("S", "arch span", Q_(rf.span_m, "m"), source="geometry_preview_from_spec")
+        s.given("h", "arch rise", Q_(rf.rise_m, "m"), source="envelope_from_spec")
+        s.given("S", "arch span", Q_(rf.span_m, "m"), source="envelope_from_spec")
         s.let("r", "rise-to-span ratio", "h / S")
         s.given(
             "r_min",
@@ -392,7 +392,7 @@ def _castable_interface_profile(
         return tuple(t_inside_k - i * step for i in range(n + 1)), None
 
 
-def _castable_sheets(spec: KilnSpec, report: V2Report, geom: GeometryPreview) -> list[Check]:
+def _castable_sheets(spec: KilnSpec, report: V2Report, geom: EnvelopePreview) -> list[Check]:
     mix_models = _resolve_castable_models(spec)
     if not mix_models:
         return []
@@ -495,7 +495,7 @@ def check_sheets_from_report(
     spec: KilnSpec,
     report: V2Report | None = None,
     *,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
     foundation: FoundationAnalysis | None = None,
     door_headers: DoorHeaderAnalysis | None = None,
     hybrid: HybridFiringAnalysis | None = None,
@@ -503,7 +503,7 @@ def check_sheets_from_report(
     """Build and serialize ADR 0013 evaluable check sheets for a ``KilnSpec`` and ``V2Report``."""
     _ = door_headers  # reserved for future door-header sheets without breaking signature
     rep = report if report is not None else design_spec(spec)
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     found = (
         foundation
         if foundation is not None

@@ -66,7 +66,7 @@ RUN apt-get update \
     && mkdir /data && chown kilndesigner /data
 COPY --from=py-build /app/.venv /app/.venv
 COPY --from=web-build /src/web/dist /app/web/dist
-COPY examples/design2 /app/examples/design2
+COPY examples/archive/design2 /app/examples/archive/design2
 COPY --from=resolved-prewarm /app/examples/resolved /app/examples/resolved
 RUN mkdir -p /app/examples/resolved/.cache \
     && chown -R kilndesigner:kilndesigner /app/examples/resolved/.cache

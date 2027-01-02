@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { EditorView } from "@uiw/react-codemirror";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { V2CatalogEntry, V2GeometryPreview, V2Report } from "../api";
+import type { V2CatalogEntry, V2Report, V2ResolvedCadResponse } from "../api";
 
 // openapi-fetch takes fetch and Request as the client is made, when api.ts is imported, so they
 // are stubbed first. The app asks for /api/... relative to the page: a browser resolves that, and
@@ -442,36 +442,47 @@ const catalogEntries: V2CatalogEntry[] = [
   },
 ];
 
-const previewA: V2GeometryPreview = {
-  id: "fast-fire",
+const resolvedCadA: V2ResolvedCadResponse = {
   name: "Olsen fast-fire wood kiln",
-  units: "m",
-  plan_bounds: null,
-  section_bounds: null,
-  chambers: [
-    {
-      name: "chamber",
-      plan: "rectangle",
-      x_min: 0,
-      x_max: 0.9,
-      y_min: -0.45,
-      y_max: 0.45,
-      z_floor: 0,
-      z_top: 0.8,
-      width_m: 0.9,
-      length_m: 0.9,
-      diameter_m: null,
-      sides: null,
-      polygon: [],
-      wall_layers: [{ material: "ifb-k23", role: "hot-face", thickness_m: 0.114 }],
+  kind: "box-gas",
+  yaml_text: "schema: 3\nkind: box-gas\n",
+  part_count: 1,
+  total_volume_m3: 0.2,
+  counts_by_kind: { wall: 1 },
+  volumes_by_kind_m3: { wall: 0.2 },
+  mesh: {
+    id: "fast-fire",
+    name: "Olsen fast-fire wood kiln",
+    units: "m",
+    part_count: 1,
+    bounds: { min: [-0.5, 0, 0], max: [0.5, 1, 1] },
+    parts: [
+      {
+        name: "wall-1",
+        kind: "wall",
+        material: "ifb-k23",
+        positions: [-0.5, 0, 0, 0.5, 0, 0, 0, 0, 1],
+        indices: [0, 1, 2],
+      },
+    ],
+  },
+  sheet_svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"></svg>',
+  bom: {
+    id: "fast-fire",
+    name: "Olsen fast-fire wood kiln",
+    kind: "box-gas",
+    rows: [],
+    totals: {
+      masonry_parts: 1,
+      steel_parts: 0,
+      plumbing_parts: 0,
+      estimated_mass_kg: 10,
+      part_count: 1,
+      total_volume_m3: 0.2,
     },
-  ],
-  roofs: [],
-  fireboxes: [],
-  bag_walls: [],
-  chimneys: [],
-  dimensions: [{ label: "Chamber length", value_m: 0.9, view: "plan" }],
-  missing: [],
+  },
+  report_markdown: "# CAD",
+  snapping_notes: [],
 };
 
 const sampleLibrary: Library = {
@@ -533,7 +544,7 @@ describe("ReferenceBrowser", () => {
     server.routes.set("GET /api/v2/catalog/my-studio-catenary", () =>
       json({ detail: "Catalog item missing" }, 404),
     );
-    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+    server.routes.set("POST /api/v2/resolved-cad", () => json(resolvedCadA));
     server.routes.set("POST /api/v2/check", () =>
       json({
         id: "fast-fire",
@@ -575,7 +586,8 @@ describe("ReferenceBrowser", () => {
       );
     });
     await waitFor(() => expect(yaml().state.doc.toString()).toBe(fastYaml));
-    expect(await screen.findByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Brick CAD 3D" })).toBeTruthy();
+    expect(server.log.some((entry) => entry.includes("geometry"))).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: "Check" }));
     expect(await screen.findByRole("heading", { name: "Check summary" })).toBeTruthy();
@@ -648,7 +660,7 @@ describe("ReferenceBrowser", () => {
     server.routes.set("GET /api/v2/catalog/fast-fire", () =>
       json({ ...catalogEntries[0], source: fastYaml }),
     );
-    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+    server.routes.set("POST /api/v2/resolved-cad", () => json(resolvedCadA));
     let resolveBom!: (res: Response) => void;
     let resolveChecks!: (res: Response) => void;
     let resolveHardware!: (res: Response) => void;
@@ -821,7 +833,7 @@ describe("ComparePage", () => {
     expect(await screen.findByText("DB unreachable")).toBeTruthy();
   });
 
-  it("compares two designs pre-selected by query params with 2D drawings, unit-converted deltas, YAML download, and firing overlay", async () => {
+  it("compares two designs pre-selected by query params with Brick-by-Brick CAD, unit-converted deltas, YAML download, and firing overlay", async () => {
     const d1 = designAt(1, "Kiln Alpha");
     const d2: Design = {
       ...designAt(2, "Kiln Beta"),
@@ -909,7 +921,7 @@ describe("ComparePage", () => {
     server.routes.set("GET /api/builds/b2_2", () => json(build("b2_2", { files: ["v2-report.json"] })));
     server.routes.set("GET /api/builds/b1/v2-report", () => json(reportLeft));
     server.routes.set("GET /api/builds/b2_2/v2-report", () => json(reportRight));
-    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+    server.routes.set("POST /api/v2/resolved-cad", () => json(resolvedCadA));
 
     const simDone = (key: string) => ({
       key,
@@ -974,8 +986,11 @@ describe("ComparePage", () => {
     expect(rowIn(table, "Target temperature")?.[2]?.textContent).toBe("+100 °C");
     expect(rowIn(table, "Energy")?.[2]?.textContent).toBe("-1800000 J");
 
-    // 2D drawings and overlaid transient firing chart
-    expect(await screen.findAllByRole("img", { name: "Plan view (x-y)" })).toHaveLength(2);
+    // Brick-by-Brick CAD and overlaid transient firing chart
+    await waitFor(() => expect(document.querySelectorAll(".viewer-3d-frame")).toHaveLength(2));
+    expect(server.log.some((entry) => entry.includes("geometry"))).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "CAD Sheet" }));
+    expect(await screen.findByAltText(/CAD sheet for Kiln Alpha/)).toBeTruthy();
     expect(await screen.findByText(/Comparison \(Kiln Beta \(v2\)\)/)).toBeTruthy();
 
     // Switch to Imperial units: temperature delta is ΔT = +180 °F (not -279.67 °F!)
@@ -1026,7 +1041,7 @@ describe("ComparePage", () => {
       json({ key: "b1", status: "failed", summary: null, error: "no air", created_at: when(1), finished_at: null }),
     );
     server.routes.set("GET /api/simulations/b2", () => new Response(null, { status: 404 }));
-    server.routes.set("POST /api/v2/geometry", () => json({ detail: "cannot draw" }, 422));
+    server.routes.set("POST /api/v2/resolved-cad", () => json({ detail: "cannot draw" }, 422));
 
     await app("/compare");
     const leftVerSelect = (await screen.findByLabelText("Left version")) as HTMLSelectElement;
@@ -1037,7 +1052,7 @@ describe("ComparePage", () => {
     expect(await screen.findByText("Build has not been started.")).toBeTruthy();
     expect(await screen.findByText(/Failed: no air/)).toBeTruthy();
     expect(await screen.findByText(/Not started/)).toBeTruthy();
-    expect(await screen.findAllByText("2D drawing unavailable.")).toHaveLength(2);
+    expect(await screen.findAllByText("Brick-by-brick CAD unavailable.")).toHaveLength(2);
     expect(screen.getByText("No reports to compare yet.")).toBeTruthy();
   });
 
@@ -1125,7 +1140,7 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     server.routes.set("GET /api/v2/catalog/fast-fire", () =>
       json({ ...catalogEntries[0], source: fastYaml }),
     );
-    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+    server.routes.set("POST /api/v2/resolved-cad", () => json(resolvedCadA));
     server.routes.set("POST /api/v2/bom", () =>
       json({
         id: "fast-fire",
@@ -1232,19 +1247,20 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Olsen fast-fire wood kiln" }));
     await waitFor(() => expect(yaml().state.doc.toString()).toBe(fastYaml));
 
-    // Critical /reference invariant: Analysis default, 2D default, zero warning/error/alert nodes
-    await waitFor(() => expect(document.querySelector(".drawing-2d")).toBeTruthy());
+    // Critical /reference invariant: Analysis default, Brick CAD 3D default, zero warning/error/alert nodes
+    await waitFor(() => expect(document.querySelector(".viewer-3d-frame")).toBeTruthy());
     expect(document.querySelector(".error")).toBeNull();
     expect(document.querySelector(".warning")).toBeNull();
     expect(document.querySelector(".problems")).toBeNull();
     expect(document.querySelector(".level")).toBeNull();
     expect(document.querySelector('[role="alert"]')).toBeNull();
+    expect(server.log.some((entry) => entry.includes("geometry"))).toBe(false);
 
-    // Switch 2D -> 3D -> 2D
-    fireEvent.click(screen.getByRole("button", { name: "3D" }));
+    // Switch Brick CAD 3D -> CAD Sheet -> Brick CAD 3D
+    fireEvent.click(screen.getByRole("button", { name: "CAD Sheet" }));
+    expect(await screen.findByAltText("Architectural cut sheet for Olsen fast-fire wood kiln")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
     expect(document.querySelector(".viewer-3d-frame")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "2D" }));
-    expect(document.querySelector(".drawing-2d")).toBeTruthy();
 
     // Copy share link fallback, then clipboard success
     Object.defineProperty(navigator, "clipboard", {
@@ -1284,8 +1300,58 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
       units: "imperial",
     });
 
-    server.routes.set("POST /api/v2/geometry", () => json(previewA));
+    server.routes.set("POST /api/v2/resolved-cad", () => json(resolvedCadA));
     server.routes.set("POST /api/v2/design", () => json(v2Report));
+    server.routes.set("POST /api/v2/resolved-cad", () =>
+      json({
+        name: "Shared Olsen Kiln",
+        kind: "box-gas",
+        yaml_text: "schema: 3\nkind: box-gas\n",
+        part_count: 1,
+        total_volume_m3: 0.2,
+        counts_by_kind: { wall: 1 },
+        volumes_by_kind_m3: { wall: 0.2 },
+        mesh: {
+          id: "shared-olsen",
+          name: "Shared Olsen Kiln",
+          units: "m",
+          part_count: 1,
+          bounds: { min: [-0.5, 0, 0], max: [0.5, 1, 1] },
+          parts: [
+            {
+              name: "wall-1",
+              kind: "wall",
+              material: "ifb-k23",
+              positions: [-0.5, 0, 0, 0.5, 0, 0, 0, 0, 1],
+              indices: [0, 1, 2],
+            },
+          ],
+        },
+        sheet_svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"></svg>',
+        bom: {
+          id: "shared-olsen",
+          name: "Shared Olsen Kiln",
+          kind: "box-gas",
+          rows: [],
+          totals: {
+            masonry_parts: 1,
+            steel_parts: 0,
+            plumbing_parts: 0,
+            estimated_mass_kg: 10,
+            part_count: 1,
+            total_volume_m3: 0.2,
+          },
+        },
+        report_markdown: "# Shared",
+        snapping_notes: [
+          {
+            parameter: "multi_chamber_approximation",
+            value: "2 chambers -> 1",
+            reason: "Only the primary chamber is modelled.",
+          },
+        ],
+      }),
+    );
     server.routes.set("POST /api/v2/bom", () =>
       json({
         id: "shared",
@@ -1350,9 +1416,10 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
 
-    // 2D / 3D toggle + tabs on SharePage
-    fireEvent.click(screen.getByRole("button", { name: "3D" }));
-    expect(document.querySelector(".viewer-3d-frame")).toBeTruthy();
+    // Brick CAD 3D default & Blueprint Sheet toggle + tabs on SharePage
+    expect(screen.queryByRole("button", { name: /^2D$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^3D$/ })).toBeNull();
+    expect(server.log.some((entry) => entry.includes("geometry"))).toBe(false);
 
     // Open in Editor link carries stateless snapshot token
     const openEditor = screen.getByRole("link", { name: "Open in Editor" });
@@ -1363,57 +1430,6 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     expect(screen.getByText("Resolved defaults active")).toBeTruthy();
 
     // Brick CAD 3D & Blueprint Sheet + CadApproximationBanner + CAD error fallback
-    server.routes.set("POST /api/v2/resolved-cad", () =>
-      json({
-        name: "Shared Olsen Kiln",
-        kind: "box-gas",
-        yaml_text: "schema: 3\nkind: box-gas\n",
-        part_count: 1,
-        total_volume_m3: 0.2,
-        counts_by_kind: { wall: 1 },
-        volumes_by_kind_m3: { wall: 0.2 },
-        mesh: {
-          id: "shared-olsen",
-          name: "Shared Olsen Kiln",
-          units: "m",
-          part_count: 1,
-          bounds: { min: [-0.5, 0, 0], max: [0.5, 1, 1] },
-          parts: [
-            {
-              name: "wall-1",
-              kind: "wall",
-              material: "ifb-k23",
-              positions: [-0.5, 0, 0, 0.5, 0, 0, 0, 0, 1],
-              indices: [0, 1, 2],
-            },
-          ],
-        },
-        sheet_svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"></svg>',
-        bom: {
-          id: "shared-olsen",
-          name: "Shared Olsen Kiln",
-          kind: "box-gas",
-          rows: [],
-          totals: {
-            masonry_parts: 1,
-            steel_parts: 0,
-            plumbing_parts: 0,
-            estimated_mass_kg: 10,
-            part_count: 1,
-            total_volume_m3: 0.2,
-          },
-        },
-        report_markdown: "# Shared",
-        snapping_notes: [
-          {
-            parameter: "multi_chamber_approximation",
-            value: "2 chambers -> 1",
-            reason: "Only the primary chamber is modelled.",
-          },
-        ],
-      }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
     expect(await screen.findByLabelText("CAD bridge approximation notices")).toBeTruthy();
     expect(screen.getByText(/multi_chamber_approximation/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Blueprint Sheet" }));
@@ -1432,14 +1448,12 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     await app(`/designs/new?snapshot=${token}`);
     expect(await screen.findByRole("button", { name: "Convert YAML lengths to in" })).toBeTruthy();
 
-    // SharePage CAD error state + Switch to 2D
+    // SharePage CAD error state
     cleanup();
     server.routes.set("POST /api/v2/resolved-cad", () => json({ detail: "CAD unavailable" }, 500));
     await app(`/share?s=${token}`);
-    fireEvent.click(screen.getByRole("button", { name: "Brick CAD 3D" }));
     expect(await screen.findByText(/Brick-by-brick CAD unavailable: CAD unavailable/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Switch to 2D" }));
-    expect(screen.getByRole("heading", { name: "2D Plan & Cross-Section" })).toBeTruthy();
+    expect(server.log.some((entry) => entry.includes("geometry"))).toBe(false);
 
     // Fork to my designs
     designD1();
@@ -1474,14 +1488,14 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
     await app("/share/d1?s=bad$token");
     expect(await screen.findByText("Invalid share snapshot")).toBeTruthy();
 
-    // Error states inside ShareViewer tabs (analysis, geometry, bom, checks)
+    // Error states inside ShareViewer tabs (analysis, cad, bom, checks)
     cleanup();
-    server.routes.set("POST /api/v2/geometry", () => json({ detail: "Geom err" }, 500));
+    server.routes.set("POST /api/v2/resolved-cad", () => json({ detail: "CAD err" }, 500));
     server.routes.set("POST /api/v2/design", () => json({ detail: "Design err" }, 500));
     server.routes.set("POST /api/v2/bom", () => json({ detail: "BOM err" }, 500));
     server.routes.set("POST /api/v2/checks", () => json({ detail: "Checks err" }, 500));
     await app(`/share?s=${token}`);
-    expect(await screen.findByText(/Geometry unavailable: Geom err/)).toBeTruthy();
+    expect(await screen.findByText(/Brick-by-brick CAD unavailable: CAD err/)).toBeTruthy();
     expect(await screen.findByText("Design err")).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "BOM" }));
     expect((await screen.findByRole("alert")).textContent).toBe("BOM err");
@@ -1533,25 +1547,7 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
         resolved_cad_ids: ["olsen-fast-fire", "fast-fire-anderson"],
       }),
     );
-    server.routes.set("POST /api/v2/geometry", () =>
-      json({
-        id: "fast-fire",
-        name: "Olsen fast-fire wood kiln",
-        units: "m",
-        plan_bounds: { min_x: 0, max_x: 1, min_y: -0.5, max_y: 0.5 },
-        section_bounds: { min_x: 0, max_x: 1, min_z: 0, max_z: 1.2 },
-        chambers: [],
-        roofs: [],
-        fireboxes: [],
-        bag_walls: [],
-        chimneys: [],
-        openings: [],
-        flues: [],
-        settings: [],
-        dimensions: [],
-        missing: [],
-      }),
-    );
+    // Linked reference skips POST /api/v2/resolved-cad and legacy procedural geometry endpoint
     server.routes.set("POST /api/v2/design", () =>
       json({
         id: "fast-fire",
@@ -1661,11 +1657,11 @@ describe("ReferenceBrowser Phase G & SharePage", () => {
       expect(server.sent["POST /api/v2/design"]).toEqual({ source: fastYaml, resolve: true }),
     );
 
-    // Inline Brick CAD 3D is active by default, skips POST /api/v2/geometry, and hides 2D/3D buttons
+    // Inline Brick CAD 3D is active by default, skips legacy procedural geometry endpoint, and hides 2D/3D buttons
     expect(await screen.findByText(/Brick CAD 3D \(olsen-fast-fire\)/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^2D$/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^3D$/ })).toBeNull();
-    expect(server.log).not.toContain("POST /api/v2/geometry");
+    expect(server.log.some((entry) => entry.includes("geometry"))).toBe(false);
     await waitFor(() =>
       expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -130°"),
     );

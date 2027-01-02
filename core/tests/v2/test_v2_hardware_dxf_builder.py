@@ -34,7 +34,7 @@ from kilndesigner.v2.codes import (
     steel_yield_factor,
 )
 from kilndesigner.v2.dxf import _DxfWriter  # pyright: ignore[reportPrivateUsage]
-from kilndesigner.v2.geometry import geometry_preview_from_spec
+from kilndesigner.v2.envelope import envelope_from_spec
 from kilndesigner.v2.hardware import SteelBandSizing
 from kilndesigner.v2.report import V2Report, V2StaticsReport, design_spec
 from kilndesigner.v2.spec import (
@@ -214,7 +214,7 @@ def test_corpus_all_85_specs_hardware_dxf_and_builder_roundtrip(
     yaml_path: Path, tmp_path: Path
 ) -> None:
     spec = load_spec(yaml_path)
-    preview = geometry_preview_from_spec(spec)
+    preview = envelope_from_spec(spec)
     report = design_spec(spec)
 
     # 1. Hardware sizing
@@ -1350,7 +1350,7 @@ def test_extra_branch_coverage(tmp_path: Path) -> None:
 
 
 def test_groundhog_and_door_bagwall_firebox_builder_roundtrip(tmp_path: Path) -> None:
-    from kilndesigner.v2.geometry import geometry_preview_from_spec
+    from kilndesigner.v2.envelope import envelope_from_spec
     from kilndesigner.v2.heat.from_spec import geometry_summary_from_spec
     from kilndesigner.v2.resolve import resolve_spec
     from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR, load_spec
@@ -1410,7 +1410,7 @@ def test_groundhog_and_door_bagwall_firebox_builder_roundtrip(tmp_path: Path) ->
     assert rt_draft.door_width_m == pytest.approx(0.55, rel=1e-3)
     assert rt_draft.bag_wall_height_m == pytest.approx(0.65, rel=1e-3)
     assert rt_draft.firebox_length_m == pytest.approx(0.45, rel=1e-3)
-    prev = geometry_preview_from_spec(rt_spec)
+    prev = envelope_from_spec(rt_spec)
     assert len(prev.bag_walls) == 1
     assert any(op.kind == "door" for op in prev.openings)
 

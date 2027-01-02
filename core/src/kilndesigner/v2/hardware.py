@@ -31,7 +31,7 @@ from kilndesigner.v2.codes import (
     size_orifice_drill,
     steel_yield_factor,
 )
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.heat import burners
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION
 from kilndesigner.v2.report import V2Report, design_spec
@@ -363,7 +363,7 @@ def _select_band_bar(
 def _size_steel(
     spec: KilnSpec,
     report: V2Report,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     *,
     steel_temp_c: float | None = None,
 ) -> SteelSizing | None:
@@ -566,7 +566,7 @@ def _pick_awg_for_ideal_mm(d_ideal_mm: float) -> tuple[int, float]:
 def _size_electric(
     spec: KilnSpec,
     report: V2Report,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     *,
     voltage_v: float,
     phases: int,
@@ -706,7 +706,7 @@ def _match_burner_model(
     return None, model_name
 
 
-def _estimate_gas_btu_hr(spec: KilnSpec, report: V2Report, preview: GeometryPreview) -> float:
+def _estimate_gas_btu_hr(spec: KilnSpec, report: V2Report, preview: EnvelopePreview) -> float:
     volume_m3: float | None = None
     if report.heat is not None and "volume" in report.heat.numbers:
         volume_m3 = _finite_pos(report.heat.numbers["volume"])
@@ -731,7 +731,7 @@ def _size_gas_from_burner_spec(
     b: BurnersSpec | None,
     fuel_kind: str,
     report: V2Report,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     data: dict[str, Any],
     notes: list[str],
 ) -> tuple[str | None, str, int, float, float, float | None, float | None]:
@@ -830,7 +830,7 @@ def _size_gas_from_burner_spec(
 def _size_gas(
     spec: KilnSpec,
     report: V2Report,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     *,
     ambient_temp_f: float,
     steel_temp_c: float | None = None,
@@ -974,11 +974,11 @@ def hardware_from_spec(
     phases: int = 1,
     steel_temp_c: float | None = None,
     report: V2Report | None = None,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
 ) -> V2HardwareSizing:
     """Compute structural steel, electrical, and gas supply hardware sizing from a ``KilnSpec``."""
     rep = report if report is not None else design_spec(spec)
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     kind = _firing_kind(spec)
 
     steel = _size_steel(spec, rep, geom, steel_temp_c=steel_temp_c)

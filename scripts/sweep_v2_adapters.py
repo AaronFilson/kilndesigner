@@ -1,4 +1,4 @@
-"""Parallel 52-kiln scoreboard for ``design2`` -> ``v2`` adapters."""
+"""Parallel kiln scoreboard for ``design2`` / ``resolved`` -> ``v2`` adapters."""
 
 from __future__ import annotations
 
@@ -17,7 +17,8 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-DESIGN2_DIR = ROOT / "examples" / "design2"
+DESIGN2_DIR = ROOT / "examples" / "archive" / "design2"
+RESOLVED_DIR = ROOT / "examples" / "resolved"
 
 DEFAULT_STAGES: tuple[str, ...] = (
     "spec",
@@ -69,8 +70,12 @@ class Outcome:
     elapsed: float
 
 
-def _reference_files() -> list[tuple[str, Path]]:
+def _reference_files(source: str = "design2") -> list[tuple[str, Path]]:
     rows: list[tuple[str, Path]] = []
+    if source == "resolved":
+        for path in sorted(RESOLVED_DIR.glob("*.yaml")):
+            rows.append((path.stem, path))
+        return rows
     for path in sorted(DESIGN2_DIR.glob("*.yaml")):
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
         if not isinstance(raw, dict) or raw.get("mode") != "reference":
@@ -96,17 +101,24 @@ def _statics_outcome(kid: str, stage: str, res: Any, elapsed: float) -> Outcome:
     return Outcome(kid, stage, "REFUSED", f"{res.kind}: stands={res.stands}", elapsed)
 
 
-def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
+def _eval_kiln(task: tuple[str, Path, tuple[str, ...], str]) -> list[Outcome]:
     from kilndesigner.v2.spec import load_spec
 
-    kid, design2_path, stages = task
+    kid, kiln_path, stages, source = task
     out: list[Outcome] = []
 
     t0 = time.perf_counter()
     spec = None
     spec_err: str | None = None
     try:
-        spec = load_spec(design2_path)
+        if source == "resolved":
+            from kilndesigner.resolved.to_spec import (
+                spec_from_resolved,
+            )
+
+            spec = spec_from_resolved(kiln_path)
+        else:
+            spec = load_spec(kiln_path)
     except Exception as exc:
         spec_err = f"{type(exc).__name__}: {exc}"
     spec_elapsed = time.perf_counter() - t0
@@ -306,13 +318,16 @@ def _eval_kiln(task: tuple[str, Path, tuple[str, ...]]) -> list[Outcome]:
 
 
 def run_sweep(
-    stages: tuple[str, ...], workers: int, kilns: tuple[str, ...] | None = None
+    stages: tuple[str, ...],
+    workers: int,
+    kilns: tuple[str, ...] | None = None,
+    source: str = "design2",
 ) -> list[Outcome]:
-    items = _reference_files()
+    items = _reference_files(source=source)
     if kilns:
         wanted = set(kilns)
         items = [(kid, path) for kid, path in items if kid in wanted]
-    tasks = [(kid, path, stages) for kid, path in items]
+    tasks = [(kid, path, stages, source) for kid, path in items]
     outcomes: list[Outcome] = []
     if workers <= 1 or len(tasks) <= 1:
         for task in tasks:
@@ -366,6 +381,12 @@ def main(argv: list[str] | None = None) -> int:
     default_j = max(1, (os.cpu_count() or 4) // 2)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--source",
+        choices=("design2", "resolved"),
+        default="design2",
+        help="Input YAML source ('design2' archive or 'resolved' schema: 3 via spec_from_resolved)",
+    )
+    parser.add_argument(
         "--stage",
         choices=(*ALL_STAGES, "all"),
         default="all",
@@ -389,7 +410,12 @@ def main(argv: list[str] | None = None) -> int:
         else (DEFAULT_STAGES if ns.stage == "all" else (ns.stage,))
     )
     t0 = time.perf_counter()
-    outcomes = run_sweep(stages, workers=ns.workers, kilns=tuple(ns.kiln) if ns.kiln else None)
+    outcomes = run_sweep(
+        stages,
+        workers=ns.workers,
+        kilns=tuple(ns.kiln) if ns.kiln else None,
+        source=ns.source,
+    )
     elapsed = time.perf_counter() - t0
     payload = {
         "elapsed": elapsed,

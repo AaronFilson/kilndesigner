@@ -438,26 +438,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v2/geometry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Geometry V2
-         * @description Validate an ADR 0018 (design2) design and extract its 2D plan and section geometry.
-         */
-        post: operations["geometry_v2_api_v2_geometry_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v2/design": {
         parameters: {
             query?: never;
@@ -789,7 +769,7 @@ export interface paths {
         put?: never;
         /**
          * Post V2 Resolved Cad
-         * @description Translate a ``schema: 2`` kiln into a brick-by-brick ``schema: 3`` OpenCascade CAD model.
+         * @description Build a brick-by-brick ``schema: 3`` OpenCascade CAD model from ``schema: 3`` or ``schema: 2`` YAML.
          */
         post: operations["post_v2_resolved_cad_api_v2_resolved_cad_post"];
         delete?: never;
@@ -1056,28 +1036,6 @@ export interface components {
             /** Site Label */
             site_label?: string | null;
         };
-        /**
-         * BagWall2D
-         * @description Resolved 2D bounding box for a bag wall or baffle.
-         */
-        BagWall2D: {
-            /** Name */
-            name: string;
-            /** X Min */
-            x_min: number;
-            /** X Max */
-            x_max: number;
-            /** Y Min */
-            y_min: number;
-            /** Y Max */
-            y_max: number;
-            /** Z Foot */
-            z_foot?: number | null;
-            /** Z Top */
-            z_top?: number | null;
-            /** Thickness M */
-            thickness_m?: number | null;
-        };
         /** Build */
         Build: {
             /** Key */
@@ -1205,46 +1163,6 @@ export interface components {
             source: string;
         };
         /**
-         * Chimney2D
-         * @description Resolved 2D plan and vertical extent for a chimney.
-         */
-        Chimney2D: {
-            /** Name */
-            name: string;
-            /** Shape */
-            shape?: string | null;
-            /** X Centre */
-            x_centre?: number | null;
-            /** Y Centre */
-            y_centre?: number | null;
-            /** Width M */
-            width_m?: number | null;
-            /** Depth M */
-            depth_m?: number | null;
-            /** Diameter M */
-            diameter_m?: number | null;
-            /** Z Foot */
-            z_foot?: number | null;
-            /** Z Top */
-            z_top?: number | null;
-            /** Height M */
-            height_m?: number | null;
-            /** Top Width M */
-            top_width_m?: number | null;
-            /** Top Depth M */
-            top_depth_m?: number | null;
-            /** Top Diameter M */
-            top_diameter_m?: number | null;
-            /** Wall Thickness M */
-            wall_thickness_m?: number | null;
-            /** Stands */
-            stands?: string | null;
-            /** Flue Count */
-            flue_count?: number | null;
-            /** Has Cap */
-            has_cap?: boolean | null;
-        };
-        /**
          * DeleteAccountInput
          * @description Password-confirmed account deletion payload.
          */
@@ -1306,127 +1224,6 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
-        };
-        /**
-         * DimensionCallout2D
-         * @description A labeled SI-meter dimension callout for plan or section views.
-         */
-        DimensionCallout2D: {
-            /** Label */
-            label: string;
-            /** Value M */
-            value_m: number;
-            /**
-             * View
-             * @enum {string}
-             */
-            view: "plan" | "section";
-            /** Chosen */
-            chosen?: boolean | null;
-            /** X0 */
-            x0?: number | null;
-            /** X1 */
-            x1?: number | null;
-            /** Y0 */
-            y0?: number | null;
-            /** Y1 */
-            y1?: number | null;
-            /** Axis */
-            axis?: ("h" | "v") | null;
-        };
-        /**
-         * Firebox2D
-         * @description Resolved 2D bounding box for a firebox.
-         */
-        Firebox2D: {
-            /** Name */
-            name: string;
-            /** Role */
-            role?: string | null;
-            /** X Min */
-            x_min: number;
-            /** X Max */
-            x_max: number;
-            /** Y Min */
-            y_min: number;
-            /** Y Max */
-            y_max: number;
-            /** Z Floor */
-            z_floor?: number | null;
-            /** Z Top */
-            z_top?: number | null;
-            /** Plan */
-            plan?: string | null;
-            /** Lies */
-            lies?: string | null;
-            /** Wall Thickness M */
-            wall_thickness_m?: number | null;
-            /** Wall Z Top */
-            wall_z_top?: number | null;
-            /** Grate Z */
-            grate_z?: number | null;
-            /** Polygon */
-            polygon?: number[][] | null;
-            /** Floor Profile */
-            floor_profile?: number[][] | null;
-            /** Roof Intrados */
-            roof_intrados?: number[][] | null;
-            /** Roof Extrados */
-            roof_extrados?: number[][] | null;
-        };
-        /**
-         * Flue2D
-         * @description Resolved 2D/3D placement summary for a flue or inter-chamber passage.
-         */
-        Flue2D: {
-            /** Name */
-            name: string;
-            /** Form */
-            form?: string | null;
-            /** X Min */
-            x_min?: number | null;
-            /** X Max */
-            x_max?: number | null;
-            /** Y Min */
-            y_min?: number | null;
-            /** Y Max */
-            y_max?: number | null;
-            /** Z Floor */
-            z_floor?: number | null;
-            /** Z Top */
-            z_top?: number | null;
-            /** Width M */
-            width_m?: number | null;
-            /** Height M */
-            height_m?: number | null;
-        };
-        /**
-         * FrontSectionBounds2D
-         * @description 2D y-z front cross-section bounding box in SI meters.
-         */
-        FrontSectionBounds2D: {
-            /** Min Y */
-            min_y: number;
-            /** Max Y */
-            max_y: number;
-            /** Min Z */
-            min_z: number;
-            /** Max Z */
-            max_z: number;
-        };
-        /**
-         * GeometryBounds2D
-         * @description 2D x-y bounding box in SI meters.
-         */
-        GeometryBounds2D: {
-            /** Min X */
-            min_x: number;
-            /** Max X */
-            max_x: number;
-            /** Min Y */
-            min_y: number;
-            /** Max Y */
-            max_y: number;
         };
         /** InvalidDesign */
         InvalidDesign: {
@@ -1529,90 +1326,6 @@ export interface components {
             source?: string | null;
         };
         /**
-         * Opening2D
-         * @description Resolved 2D/3D placement summary for a door, stoke hole, burner port, or air inlet.
-         */
-        Opening2D: {
-            /** Name */
-            name: string;
-            /** Kind */
-            kind: string;
-            /** On Part */
-            on_part?: string | null;
-            /** Face */
-            face?: string | null;
-            /** X Centre */
-            x_centre?: number | null;
-            /** Y Centre */
-            y_centre?: number | null;
-            /** Z Foot */
-            z_foot?: number | null;
-            /** Z Top */
-            z_top?: number | null;
-            /** Width M */
-            width_m?: number | null;
-            /** Height M */
-            height_m?: number | null;
-            /** Diameter M */
-            diameter_m?: number | null;
-            /** Wall Thickness M */
-            wall_thickness_m?: number | null;
-            /** Shape */
-            shape?: string | null;
-            /** In Section */
-            in_section?: boolean | null;
-        };
-        /**
-         * PlanChamber2D
-         * @description Resolved 2D plan footprint and elevation summary for one chamber.
-         */
-        PlanChamber2D: {
-            /** Name */
-            name: string;
-            /** Plan */
-            plan?: string | null;
-            /** X Min */
-            x_min: number;
-            /** X Max */
-            x_max: number;
-            /** Y Min */
-            y_min: number;
-            /** Y Max */
-            y_max: number;
-            /** Z Floor */
-            z_floor: number;
-            /** Z Top */
-            z_top?: number | null;
-            /** Width M */
-            width_m?: number | null;
-            /** Length M */
-            length_m?: number | null;
-            /** Diameter M */
-            diameter_m?: number | null;
-            /** Sides */
-            sides?: number | null;
-            /** Polygon */
-            polygon: number[][];
-            /** Wall Layers */
-            wall_layers: components["schemas"]["WallLayer2D"][];
-            /** Wall Front M */
-            wall_front_m?: number | null;
-            /** Wall Back M */
-            wall_back_m?: number | null;
-            /** Wall Left M */
-            wall_left_m?: number | null;
-            /** Wall Right M */
-            wall_right_m?: number | null;
-            /** Floor Thickness M */
-            floor_thickness_m?: number | null;
-            /** Floor Profile */
-            floor_profile?: number[][] | null;
-            /** Spandrel Top Z */
-            spandrel_top_z?: number | null;
-            /** Within */
-            within?: string[] | null;
-        };
-        /**
          * Problem
          * @description One reason a design is not valid, with where it is in the document.
          */
@@ -1642,82 +1355,6 @@ export interface components {
             holds: boolean;
             /** Margin */
             margin: string;
-        };
-        /**
-         * SectionBounds2D
-         * @description 2D x-z cross-section bounding box in SI meters.
-         */
-        SectionBounds2D: {
-            /** Min X */
-            min_x: number;
-            /** Max X */
-            max_x: number;
-            /** Min Z */
-            min_z: number;
-            /** Max Z */
-            max_z: number;
-        };
-        /**
-         * SectionRoof2D
-         * @description Resolved x-z cross-section intrados/extrados curves for one roof.
-         */
-        SectionRoof2D: {
-            /** Name */
-            name: string;
-            /** Form */
-            form?: string | null;
-            /** Profile */
-            profile?: string | null;
-            /** Over */
-            over: string[];
-            /** Span M */
-            span_m?: number | null;
-            /** Rise M */
-            rise_m?: number | null;
-            /** Z Springing */
-            z_springing?: number | null;
-            /** Z Crown */
-            z_crown?: number | null;
-            /** Thickness M */
-            thickness_m: number;
-            /** Intrados */
-            intrados: number[][];
-            /** Extrados */
-            extrados: number[][];
-            /** Layers */
-            layers: components["schemas"]["WallLayer2D"][];
-            /** Spans */
-            spans?: string | null;
-            /** Transverse Intrados */
-            transverse_intrados?: number[][];
-            /** Transverse Extrados */
-            transverse_extrados?: number[][];
-            /** X Crown */
-            x_crown?: number | null;
-            /** Cover Share */
-            cover_share?: number | null;
-        };
-        /**
-         * Setting2D
-         * @description Resolved 3D bounding box for a chamber's stacked ware and shelves.
-         */
-        Setting2D: {
-            /** Chamber */
-            chamber: string;
-            /** X Min */
-            x_min: number;
-            /** X Max */
-            x_max: number;
-            /** Y Min */
-            y_min: number;
-            /** Y Max */
-            y_max: number;
-            /** Z Foot */
-            z_foot: number;
-            /** Z Top */
-            z_top: number;
-            /** Shelf Layers */
-            shelf_layers: number;
         };
         /**
          * SignInInput
@@ -1762,35 +1399,6 @@ export interface components {
             created_at: string;
             /** Finished At */
             finished_at: string | null;
-        };
-        /**
-         * Substructure2D
-         * @description Ground hillside bank, hearth floor slab, pedestal, pier, or kiln car substructure.
-         */
-        Substructure2D: {
-            /** Name */
-            name: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "hillside" | "floor" | "pedestal" | "pier" | "car-deck" | "car-frame" | "rail";
-            /** X Min */
-            x_min: number;
-            /** X Max */
-            x_max: number;
-            /** Y Min */
-            y_min: number;
-            /** Y Max */
-            y_max: number;
-            /** Z Min */
-            z_min: number;
-            /** Z Max */
-            z_max: number;
-            /** Polygon Xz */
-            polygon_xz?: number[][] | null;
-            /** Material */
-            material?: string | null;
         };
         /**
          * UserOut
@@ -2933,53 +2541,6 @@ export interface components {
             notes: string[];
         };
         /**
-         * V2GeometryPreview
-         * @description Pure-KilnSpec 2D plan (x-y) and cross-section (x-z) preview in SI meters.
-         */
-        V2GeometryPreview: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /**
-             * Units
-             * @default m
-             * @constant
-             */
-            units: "m";
-            plan_bounds?: components["schemas"]["GeometryBounds2D"] | null;
-            section_bounds?: components["schemas"]["SectionBounds2D"] | null;
-            front_section_bounds?: components["schemas"]["FrontSectionBounds2D"] | null;
-            /** Chambers */
-            chambers: components["schemas"]["PlanChamber2D"][];
-            /** Roofs */
-            roofs: components["schemas"]["SectionRoof2D"][];
-            /** Fireboxes */
-            fireboxes: components["schemas"]["Firebox2D"][];
-            /** Bag Walls */
-            bag_walls: components["schemas"]["BagWall2D"][];
-            /** Chimneys */
-            chimneys: components["schemas"]["Chimney2D"][];
-            /** Openings */
-            openings?: components["schemas"]["Opening2D"][];
-            /** Flues */
-            flues?: components["schemas"]["Flue2D"][];
-            /** Settings */
-            settings?: components["schemas"]["Setting2D"][];
-            /** Dimensions */
-            dimensions: components["schemas"]["DimensionCallout2D"][];
-            /** Missing */
-            missing: components["schemas"]["V2MissingField"][];
-            /** Walls */
-            walls?: components["schemas"]["Wall2D"][] | null;
-            /** Substructures */
-            substructures?: components["schemas"]["Substructure2D"][] | null;
-            /** Ground Profile */
-            ground_profile?: number[][] | null;
-            /** Chosen Summary */
-            chosen_summary?: string[] | null;
-        };
-        /**
          * V2HardwareRequest
          * @description Request body for ``POST /api/v2/hardware`` with optional supply assumptions.
          */
@@ -3741,46 +3302,6 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-        };
-        /**
-         * Wall2D
-         * @description Standalone partition or end masonry wall.
-         */
-        Wall2D: {
-            /** Name */
-            name: string;
-            /** X Min */
-            x_min: number;
-            /** X Max */
-            x_max: number;
-            /** Y Min */
-            y_min: number;
-            /** Y Max */
-            y_max: number;
-            /** Z Foot */
-            z_foot: number;
-            /** Z Top */
-            z_top: number;
-            /** Runs */
-            runs?: string | null;
-            /** Between */
-            between?: string[] | null;
-            /** Layers */
-            layers?: components["schemas"]["WallLayer2D"][] | null;
-            /** Chosen */
-            chosen?: boolean | null;
-        };
-        /**
-         * WallLayer2D
-         * @description One lining layer in a chamber wall or roof section.
-         */
-        WallLayer2D: {
-            /** Material */
-            material: string;
-            /** Role */
-            role?: string | null;
-            /** Thickness M */
-            thickness_m: number;
         };
     };
     responses: never;
@@ -4584,39 +4105,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V2CheckResponse"];
-                };
-            };
-            /** @description The design is not valid */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvalidDesign"];
-                };
-            };
-        };
-    };
-    geometry_v2_api_v2_geometry_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["V2DesignInput"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["V2GeometryPreview"];
                 };
             };
             /** @description The design is not valid */

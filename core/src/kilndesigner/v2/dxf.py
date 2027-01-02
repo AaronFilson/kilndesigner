@@ -12,11 +12,11 @@ import math
 from collections.abc import Sequence
 from typing import Any, Literal
 
-from kilndesigner.v2.geometry import (
-    GeometryPreview,
+from kilndesigner.v2.envelope import (
+    EnvelopePreview,
     PlanChamberPreview,
     SectionRoofPreview,
-    geometry_preview_from_spec,
+    envelope_from_spec,
     offset_polygon_miter,
 )
 from kilndesigner.v2.spec import KilnSpec
@@ -214,7 +214,7 @@ def _draw_plan_chamber(
 
 def _draw_plan_view(
     w: _DxfWriter,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     ox: float,
     oy: float,
     scale: float,
@@ -461,7 +461,7 @@ def _draw_section_roof(
 
 def _draw_section_view(
     w: _DxfWriter,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     ox: float,
     oy: float,
     scale: float,
@@ -704,7 +704,7 @@ def _draw_section_view(
 
 def _draw_front_section_view(
     w: _DxfWriter,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     ox: float,
     oy: float,
     scale: float,
@@ -806,7 +806,7 @@ def _draw_front_section_view(
 def _draw_title_block(
     w: _DxfWriter,
     spec: KilnSpec,
-    preview: GeometryPreview,
+    preview: EnvelopePreview,
     units: Literal["metric", "imperial"],
     text_h: float,
 ) -> None:
@@ -908,13 +908,13 @@ def build_plan_dxf(
     spec: KilnSpec,
     *,
     units: Literal["metric", "imperial"] = "metric",
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
     choices: Sequence[Any] = (),
 ) -> str:
     """Export a valid AutoCAD R12 (``AC1009``) ASCII DXF blueprint for a ``KilnSpec``."""
     if units not in ("metric", "imperial"):
         raise ValueError(f"unsupported DXF units {units!r}; expected 'metric' or 'imperial'")
-    geom = preview if preview is not None else geometry_preview_from_spec(spec, choices=choices)
+    geom = preview if preview is not None else envelope_from_spec(spec, choices=choices)
     scale = _MM_PER_M if units == "metric" else _IN_PER_M
 
     pb = geom.plan_bounds

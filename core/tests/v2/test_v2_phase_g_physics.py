@@ -15,8 +15,8 @@ import yaml
 from kilndesigner.sheet import Check, evaluate, parse
 from kilndesigner.thermal.concrete import concrete_cp
 from kilndesigner.v2.check_sheets import check_sheets_from_report
+from kilndesigner.v2.envelope import EnvelopePreview, envelope_from_spec
 from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
-from kilndesigner.v2.geometry import GeometryPreview, geometry_preview_from_spec
 from kilndesigner.v2.openings_hybrid import (
     DoorHeaderAnalysis,
     HybridFiringAnalysis,
@@ -437,7 +437,7 @@ def test_foundation_edge_cases_and_missing_fields() -> None:
         floor_thickness=_b(0.15),
     )
     spec_thick = _empty_spec(chambers=(ch_thick_only,), firing=_target_firing(1000.0))
-    empty_geom = GeometryPreview(id=spec_thick.id, name=spec_thick.name, plan_bounds=None)
+    empty_geom = EnvelopePreview(id=spec_thick.id, name=spec_thick.name, plan_bounds=None)
     bad_step_rep = V2Report(
         id=spec_thick.id,
         name=spec_thick.name,
@@ -883,7 +883,7 @@ def test_phase_g_branch_coverage_extras() -> None:
         ),
         holds="fire",
     )
-    bad_bounds = GeometryPreview(
+    bad_bounds = EnvelopePreview(
         id="b",
         name="b",
         plan_bounds={"min_x": 0.0, "max_x": 0.0, "min_y": 0.0, "max_y": 1.0},
@@ -961,7 +961,7 @@ def test_phase_g_branch_coverage_extras() -> None:
             ),
         ),
     )
-    no_ch_prev = GeometryPreview(id="x", name="x", chambers=())
+    no_ch_prev = EnvelopePreview(id="x", name="x", chambers=())
     res_also = door_headers_from_spec(
         _empty_spec(chambers=(ch_wall_edges,), openings=(door_also,)),
         preview=no_ch_prev,
@@ -988,7 +988,7 @@ def test_phase_g_branch_coverage_extras() -> None:
     # Chamber with empty walls, but preview carries wall_layers -> ch_prev.wall_thickness_m fallback
     res_prev_walls = door_headers_from_spec(
         _empty_spec(chambers=(replace(_sample_chamber(), walls=()),), openings=(door_also,)),
-        preview=geometry_preview_from_spec(_empty_spec(chambers=(_sample_chamber(),))),
+        preview=envelope_from_spec(_empty_spec(chambers=(_sample_chamber(),))),
     )
     assert res_prev_walls.doors[0].wall_thickness_m == pytest.approx(0.1143)
 

@@ -28,8 +28,8 @@ from kilndesigner.v2.codes import (
     check_bricked_door_setback,
     check_hinged_door_mechanics,
 )
+from kilndesigner.v2.envelope import EnvelopePreview, PlanChamberPreview, envelope_from_spec
 from kilndesigner.v2.errors import NotModelledError
-from kilndesigner.v2.geometry import GeometryPreview, PlanChamberPreview, geometry_preview_from_spec
 from kilndesigner.v2.heat import burners, gas
 from kilndesigner.v2.heat.constants import CONTINUOUS_FRACTION
 from kilndesigner.v2.heat.from_spec import (
@@ -371,10 +371,10 @@ def _door_leaf_thickness_and_density(
 def door_headers_from_spec(
     spec: KilnSpec,
     *,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
 ) -> DoorHeaderAnalysis:
     """Analyze door openings in ``spec.openings`` using BIA TN 31B and AISC 360-16."""
-    geom = preview if preview is not None else geometry_preview_from_spec(spec)
+    geom = preview if preview is not None else envelope_from_spec(spec)
     ch_map = {ch.name: ch for ch in spec.chambers}
     ch_prev_map = {ch.name: ch for ch in geom.chambers}
     mats = materials()

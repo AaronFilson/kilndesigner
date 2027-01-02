@@ -76,8 +76,8 @@ from kilndesigner.v2 import (
 from kilndesigner.v2 import (
     plans as v2_plans,
 )
+from kilndesigner.v2.envelope import envelope_from_spec
 from kilndesigner.v2.errors import NotModelledError
-from kilndesigner.v2.geometry import geometry_preview_from_spec
 from kilndesigner.v2.heat import (
     burners as venturi_mod,
 )
@@ -719,7 +719,7 @@ def _wave63_archive_worker(yaml_path_str: str) -> dict[str, Any]:
         row["name"] = sp.name
         row["mode"] = sp.mode
         row["n_chambers_orig"] = len(sp.chambers)
-        geom = geometry_preview_from_spec(sp)
+        geom = envelope_from_spec(sp)
         bom = v2_bom.bom_from_spec(sp, preview=geom)
         rep = design_spec(sp)
         draft0 = v2_builder.draft_from_spec(sp, preview=geom)
@@ -2542,7 +2542,7 @@ def _wave68_foundation_worker(yaml_path_str: str) -> dict[str, Any]:
         res = resolve_spec(sp)
         sp_res = res.spec
         row["kiln_id"] = sp_res.id
-        geom = geometry_preview_from_spec(sp_res)
+        geom = envelope_from_spec(sp_res)
         bom = v2_bom.bom_from_spec(sp_res, preview=geom)
         rep = design_spec(sp, run_firing=False, resolve=True)
         found = v2_foundation.foundation_from_spec(sp_res, preview=geom, bom=bom, report=rep)

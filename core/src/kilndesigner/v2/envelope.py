@@ -1,8 +1,10 @@
-"""Pure-``KilnSpec`` 2D plan (x-y) and cross-section (x-z) preview geometry extractor.
+"""Internal pure-Python ``KilnSpec`` structural envelope extractor.
 
-Extracts SI-meter polygons, arch/dome intrados & extrados curves, bounds, and dimension
-callouts directly from ``KilnSpec`` without importing v1 geometry, OpenCascade, or surface
-packages. Missing or unbounded fields are handled gracefully without raising.
+Extracts SI-meter plan (x-y) and cross-section (x-z) structural envelope bounds, polygons,
+arch/dome intrados & extrados curves, and dimension callouts directly from ``KilnSpec`` for
+downstream v2 solvers and schedules (not a public 2D/3D procedural drawing preview API).
+Does not import v1 geometry, OpenCascade, or surface packages; missing or unbounded fields
+are handled gracefully without raising.
 """
 
 from __future__ import annotations
@@ -449,8 +451,8 @@ class SettingPreview:
 
 
 @dataclass(frozen=True)
-class GeometryPreview:
-    """Complete 2D plan (x-y) and cross-section (x-z) preview extracted from a ``KilnSpec``."""
+class EnvelopePreview:
+    """Internal structural envelope (x-y plan and x-z section bounds/curves) from a ``KilnSpec``."""
 
     id: str
     name: str
@@ -3118,12 +3120,12 @@ def _extract_settings(
     return tuple(out)
 
 
-def geometry_preview_from_spec(
+def envelope_from_spec(
     spec: KilnSpec,
     *,
     choices: Sequence[Any] = (),
-) -> GeometryPreview:
-    """Extract a pure-``KilnSpec`` 2D plan (x-y) and cross-section (x-z) preview in SI meters."""
+) -> EnvelopePreview:
+    """Extract an internal pure-``KilnSpec`` structural envelope in SI meters."""
     missing_out: list[dict[str, str]] = []
     seen_missing: set[str] = set()
     for m in spec.missing:
@@ -3176,7 +3178,7 @@ def geometry_preview_from_spec(
     )
     dimensions = _build_dimensions(chambers, roofs, chimneys, chosen_paths=chosen_paths)
 
-    return GeometryPreview(
+    return EnvelopePreview(
         id=spec.id,
         name=spec.name,
         units="m",

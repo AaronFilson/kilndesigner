@@ -204,7 +204,9 @@ def test_design2_examples_and_traversal(tmp_path: Path, monkeypatch: pytest.Monk
     assert by_name["olsen-kit-24"] == "Olsen 24 kit"
 
     source = ok("get_design2_example", {"name": "fast-fire"})["design"]
-    assert source == (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    assert source == (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(
+        encoding="utf-8"
+    )
 
     # Path traversal outside examples/design2/ is refused
     assert call("get_design2_example", {"name": "../electric-front-loader"})[0]
@@ -221,7 +223,7 @@ def test_design2_examples_and_traversal(tmp_path: Path, monkeypatch: pytest.Monk
 
 
 def test_validate_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
     res = ok("validate_design2", {"design": fast})
     assert res["valid"] is True
     assert res["id"] == "fast-fire"
@@ -231,7 +233,7 @@ def test_validate_design2() -> None:
     assert res["fuels"] == ["wood"]
     assert isinstance(res["missing"], list)
 
-    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    olsen = (EXAMPLES / "archive" / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
     res24 = ok("validate_design2", {"design": olsen})
     assert res24["valid"] is True
     assert res24["id"] == "olsen-kit-24"
@@ -250,7 +252,7 @@ def test_validate_design2() -> None:
 
 
 def test_analyze_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
     report = ok("analyze_design2", {"design": fast})
     assert report["id"] == "fast-fire"
     assert report["statics"]["stands"] == {"cold": True, "hot": True}
@@ -258,7 +260,7 @@ def test_analyze_design2() -> None:
     assert report["steps"]
     assert report["units"]["temperature"] == "K"
 
-    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    olsen = (EXAMPLES / "archive" / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
     report24 = ok("analyze_design2", {"design": olsen})
     assert report24["id"] == "olsen-kit-24"
     assert report24["statics"]["stands"] == {"cold": None, "hot": None}
@@ -279,9 +281,8 @@ def test_design2_templates_and_inheritance(tmp_path: Path, monkeypatch: pytest.M
     assert all(name.startswith("template-") for name in by_name)
 
     source = ok("get_design2_template", {"name": "template-electric-front-loader"})["design"]
-    assert source == (EXAMPLES / "design2" / "template-electric-front-loader.yaml").read_text(
-        encoding="utf-8"
-    )
+    tmpl_path = EXAMPLES / "archive" / "design2" / "template-electric-front-loader.yaml"
+    assert source == tmpl_path.read_text(encoding="utf-8")
 
     # Inherited template (follows: example-electric-front-loader) parses via _design2_folder()
     validated = ok("validate_design2", {"design": source})
@@ -462,9 +463,9 @@ firing:
 
 
 def test_geometry_bom_checks_and_compare_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
-    olsen = (EXAMPLES / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
-    castable = (EXAMPLES / "design2" / "example-diy-castable-test-kiln.yaml").read_text(
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    olsen = (EXAMPLES / "archive" / "design2" / "olsen-kit-24.yaml").read_text(encoding="utf-8")
+    castable = (EXAMPLES / "archive" / "design2" / "example-diy-castable-test-kiln.yaml").read_text(
         encoding="utf-8"
     )
 
@@ -540,9 +541,13 @@ parts:
 
 
 def test_hardware_and_dxf_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
-    round_el = (EXAMPLES / "design2" / "example-round-electric.yaml").read_text(encoding="utf-8")
-    gas = (EXAMPLES / "design2" / "example-gas-crossdraft.yaml").read_text(encoding="utf-8")
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    round_el = (EXAMPLES / "archive" / "design2" / "example-round-electric.yaml").read_text(
+        encoding="utf-8"
+    )
+    gas = (EXAMPLES / "archive" / "design2" / "example-gas-crossdraft.yaml").read_text(
+        encoding="utf-8"
+    )
 
     # hardware_design2: electric, gas, wood, custom supply parameters, and validation errors
     hw_el = ok("hardware_design2", {"source": round_el})
@@ -672,12 +677,16 @@ parts:
 
 
 def test_bricks_schedule_and_engineering_design2() -> None:
-    fast = (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
-    round_el = (EXAMPLES / "design2" / "example-round-electric.yaml").read_text(encoding="utf-8")
-    box_el = (EXAMPLES / "design2" / "example-electric-front-loader.yaml").read_text(
+    fast = (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    round_el = (EXAMPLES / "archive" / "design2" / "example-round-electric.yaml").read_text(
         encoding="utf-8"
     )
-    hybrid = (EXAMPLES / "design2" / "pnw-hybrid-crossdraft.yaml").read_text(encoding="utf-8")
+    box_el = (EXAMPLES / "archive" / "design2" / "example-electric-front-loader.yaml").read_text(
+        encoding="utf-8"
+    )
+    hybrid = (EXAMPLES / "archive" / "design2" / "pnw-hybrid-crossdraft.yaml").read_text(
+        encoding="utf-8"
+    )
 
     # bricks_design2: arch, round, box, and invalid input
     br_arch = ok("bricks_design2", {"source": fast})

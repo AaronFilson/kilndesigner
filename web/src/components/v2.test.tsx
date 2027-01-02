@@ -16,12 +16,10 @@ import type {
   V2SchedulePreset,
   V2ScheduleResponse,
 } from "@kilndesigner/api-client";
-import type { V2Report } from "../api";
-import type { V2GeometryPreview, V2ResolvedMeshResponse } from "../geometryTypes";
+import type { V2Report, V2ResolvedMeshResponse } from "../api";
 import { UnitsProvider } from "../units";
 import { AppearanceMenu } from "./AppearanceMenu";
 import { KilnCoursesView } from "./KilnCoursesView";
-import { KilnDrawing2D } from "./KilnDrawing2D";
 import { KilnFormEditor } from "./KilnFormEditor";
 import { KilnViewer3D } from "./KilnViewer3D";
 import { KilnWizard } from "./KilnWizard";
@@ -881,374 +879,6 @@ describe("Problems, ErrorAlert, AppearanceMenu, and LineChart", () => {
     expect(rowValue("Energy (ware)")).toContain("kBTU");
     expect(rowValue("Comparison (Baseline)")).toContain("Δ duration +10 min");
     expect(document.querySelector(".energy-bars")).toBeTruthy();
-  });
-
-  it("renders KilnDrawing2D plan, cross-section, view switcher, legend, dimensions, and empty fallback", () => {
-    const emptyPreview: V2GeometryPreview = {
-      id: "empty",
-      name: "Empty",
-      units: "m",
-      plan_bounds: null,
-      section_bounds: null,
-      chambers: [],
-      roofs: [],
-      fireboxes: [],
-      bag_walls: [],
-      chimneys: [],
-      dimensions: [],
-      missing: [],
-    };
-    const { rerender } = render(<KilnDrawing2D preview={emptyPreview} />);
-    expect(screen.getByText(/No 2D chamber or roof geometry/)).toBeTruthy();
-
-    const fullPreview: V2GeometryPreview = {
-      id: "fast-fire",
-      name: "Olsen fast-fire",
-      units: "m",
-      plan_bounds: null,
-      section_bounds: null,
-      chambers: [
-        {
-          name: "chamber",
-          plan: "rectangle",
-          x_min: 0,
-          x_max: 0.91,
-          y_min: -0.45,
-          y_max: 0.45,
-          z_floor: 0,
-          z_top: 0.8,
-          width_m: 0.9,
-          length_m: 0.91,
-          diameter_m: null,
-          sides: null,
-          polygon: [
-            [0, -0.45],
-            [0.91, -0.45],
-            [0.91, 0.45],
-            [0, 0.45],
-          ],
-          wall_layers: [
-            { material: "ifb-k23", role: "hot-face", thickness_m: 0.114 },
-            { material: "kaowool-blanket", role: "insulation", thickness_m: 0.025 },
-            { material: "silicon-carbide", role: "backup", thickness_m: 0.01 },
-          ],
-        },
-        {
-          name: "rear",
-          plan: "box",
-          x_min: 0.91,
-          x_max: 1.2,
-          y_min: -0.2,
-          y_max: 0.2,
-          z_floor: 0,
-          z_top: null,
-          width_m: 0.4,
-          length_m: 0.29,
-          diameter_m: null,
-          sides: null,
-          polygon: [],
-          wall_layers: [{ material: "firebrick-hd", role: "hot-face", thickness_m: 0.114 }],
-        },
-      ],
-      roofs: [
-        {
-          name: "arch",
-          form: "arch",
-          profile: "catenary",
-          over: ["chamber"],
-          span_m: 0.9,
-          rise_m: 0.2,
-          z_springing: 0.8,
-          z_crown: 1.0,
-          thickness_m: 0.114,
-          intrados: [
-            [0, 0.8],
-            [0.455, 1.0],
-            [0.91, 0.8],
-          ],
-          extrados: [
-            [-0.05, 0.914],
-            [0.455, 1.114],
-            [0.96, 0.914],
-          ],
-          layers: [{ material: "castable-50", role: "hot-face", thickness_m: 0.114 }],
-        },
-        {
-          name: "rear-cap",
-          form: "flat",
-          profile: null,
-          over: ["rear"],
-          span_m: null,
-          rise_m: null,
-          z_springing: null,
-          z_crown: null,
-          thickness_m: 0.1,
-          intrados: [],
-          extrados: [],
-          spans: "across",
-          transverse_intrados: [
-            [-0.45, 0.8],
-            [0.0, 1.0],
-            [0.45, 0.8],
-          ],
-          transverse_extrados: [
-            [-0.45, 0.914],
-            [0.0, 1.114],
-            [0.45, 0.914],
-          ],
-          layers: [{ material: "steel-shell", role: "shell", thickness_m: 0.005 }],
-        },
-      ],
-      fireboxes: [
-        { name: "fb-left", role: "stoking", x_min: 0.1, x_max: 0.5, y_min: -0.6, y_max: -0.45, z_floor: -0.3, z_top: 0 },
-      ],
-      bag_walls: [
-        { name: "bw-left", x_min: 0.1, x_max: 0.2, y_min: -0.4, y_max: 0.4, z_foot: 0, z_top: 0.45, thickness_m: 0.1 },
-      ],
-      chimneys: [
-        { name: "stack-sq", shape: "square", x_centre: 1.4, y_centre: 0, width_m: 0.23, depth_m: 0.23, diameter_m: null, z_foot: 0, z_top: 2.5, height_m: 2.5, top_width_m: 0.16, top_depth_m: 0.16 },
-        { name: "stack-round", shape: "round", x_centre: 1.6, y_centre: 0.3, width_m: null, depth_m: null, diameter_m: 0.2, z_foot: 0, z_top: 2.0, height_m: 2.0 },
-      ],
-      openings: [
-        { name: "door", kind: "door", on_part: "chamber", face: "front", x_centre: 0.0, y_centre: 0.0, z_foot: 0.0, z_top: 0.5, width_m: 0.4, height_m: 0.5, diameter_m: null, wall_thickness_m: 0.15 },
-      ],
-      flues: [
-        { name: "exit-flue", form: "tunnel", x_min: 0.91, x_max: 1.3, y_min: -0.1, y_max: 0.1, z_floor: 0.0, z_top: 0.2, width_m: 0.2, height_m: 0.2 },
-      ],
-      dimensions: [
-        { label: "Chamber length", value_m: 0.91, view: "plan" },
-        { label: "Crown height", value_m: 1.0, view: "section" },
-      ],
-      missing: [],
-    };
-
-    localStorage.setItem("kilndesigner.units", "imperial");
-    rerender(
-      <UnitsProvider>
-        <KilnDrawing2D preview={fullPreview} compact />
-      </UnitsProvider>,
-    );
-
-    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Cross-section view (x-z)" })).toBeTruthy();
-    expect(screen.getByText("35.8 in")).toBeTruthy();
-    expect(screen.getByText("3.3 ft")).toBeTruthy();
-    expect(screen.getByRole("list", { name: "Material legend" }).textContent).toContain("ifb-k23");
-
-    fireEvent.click(screen.getByRole("button", { name: "Plan (top)" }));
-    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
-    expect(screen.queryByRole("img", { name: "Cross-section view (x-z)" })).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Cross-section" }));
-    expect(screen.queryByRole("img", { name: "Plan view (x-y)" })).toBeNull();
-    expect(screen.getByRole("img", { name: "Cross-section view (x-z)" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Front (y-z)" }));
-    expect(screen.getByRole("img", { name: "Front cross-section view (y-z)" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "3-View Sheet" }));
-    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Cross-section view (x-z)" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "Front cross-section view (y-z)" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Both" }));
-    expect(screen.getByRole("img", { name: "Plan view (x-y)" })).toBeTruthy();
-    expect(document.querySelectorAll(".drawing-2d svg")).toHaveLength(2);
-
-    // Rich architectural layers: asymmetric walls, standalone walls, hillside + car substructures,
-    // polygonal hollow firebox with arch & grate, capped multi-flue chimney, in_section=false
-    // opening, chosen witness dimensions, and provenance note.
-    const archPreview: V2GeometryPreview = {
-      id: "arch-2d",
-      name: "Architectural Climbing Kiln",
-      units: "m",
-      chambers: [
-        {
-          name: "c1",
-          plan: "rectangle",
-          x_min: 0.5,
-          x_max: 1.5,
-          y_min: -0.5,
-          y_max: 0.5,
-          z_floor: 0.2,
-          z_top: 1.0,
-          width_m: 1.0,
-          length_m: 1.0,
-          diameter_m: null,
-          sides: null,
-          polygon: [
-            [0.5, -0.5],
-            [1.5, -0.5],
-            [1.5, 0.5],
-            [0.5, 0.5],
-          ],
-          wall_layers: [{ material: "firebrick", role: "hot_face", thickness_m: 0.114 }],
-          wall_front_m: 0.228,
-          wall_back_m: 0.0,
-          wall_left_m: 0.228,
-          wall_right_m: 0.228,
-          spandrel_top_z: 1.2,
-        },
-      ],
-      walls: [
-        {
-          name: "w-back",
-          x_min: 1.5,
-          x_max: 1.73,
-          y_min: -0.73,
-          y_max: 0.73,
-          z_foot: 0.2,
-          z_top: 1.25,
-          runs: "across",
-          between: ["c1", "outside"],
-          layers: [{ material: "ifb-k23", role: "wall", thickness_m: 0.23 }],
-          chosen: true,
-        },
-      ],
-      substructures: [
-        {
-          name: "hillside",
-          kind: "hillside",
-          x_min: -0.5,
-          x_max: 2.5,
-          y_min: -0.8,
-          y_max: 0.8,
-          z_min: -0.3,
-          z_max: 0.3,
-          polygon_xz: [
-            [-0.5, 0.0],
-            [1.5, 0.2],
-            [2.5, 0.3],
-            [2.5, -0.3],
-            [-0.5, -0.3],
-          ],
-          material: "earth",
-        },
-        {
-          name: "car-deck",
-          kind: "car-deck",
-          x_min: 0.4,
-          x_max: 1.6,
-          y_min: -0.6,
-          y_max: 0.6,
-          z_min: 0.05,
-          z_max: 0.2,
-          material: "ifb",
-        },
-        {
-          name: "car-frame",
-          kind: "car-frame",
-          x_min: 0.4,
-          x_max: 1.6,
-          y_min: -0.6,
-          y_max: 0.6,
-          z_min: -0.1,
-          z_max: 0.05,
-          material: "steel",
-        },
-      ],
-      ground_profile: [
-        [-0.5, 0.0],
-        [1.5, 0.2],
-        [2.5, 0.3],
-      ],
-      roofs: [],
-      fireboxes: [
-        {
-          name: "fb-semi",
-          role: "main",
-          x_min: -0.3,
-          x_max: 0.4,
-          y_min: -0.4,
-          y_max: 0.4,
-          z_floor: 0.0,
-          z_top: 0.65,
-          lies: "outside",
-          wall_thickness_m: 0.15,
-          wall_z_top: 0.5,
-          grate_z: 0.2,
-          polygon: [
-            [0.4, -0.4],
-            [-0.1, -0.4],
-            [-0.3, 0.0],
-            [-0.1, 0.4],
-            [0.4, 0.4],
-          ],
-          roof_intrados: [
-            [-0.3, 0.45],
-            [0.05, 0.65],
-            [0.4, 0.45],
-          ],
-          roof_extrados: [
-            [-0.3, 0.6],
-            [0.05, 0.8],
-            [0.4, 0.6],
-          ],
-        },
-      ],
-      bag_walls: [],
-      chimneys: [
-        {
-          name: "ch-wide",
-          shape: "rectangle",
-          x_centre: 2.0,
-          y_centre: 0.0,
-          width_m: 1.0,
-          depth_m: 0.25,
-          diameter_m: null,
-          z_foot: 0.2,
-          z_top: 2.2,
-          height_m: 2.0,
-          wall_thickness_m: 0.12,
-          flue_count: 3,
-          has_cap: true,
-        },
-      ],
-      openings: [
-        {
-          name: "side-port",
-          kind: "stoke-hole",
-          on_part: "c1",
-          face: "left",
-          x_centre: 1.0,
-          y_centre: 0.5,
-          z_foot: 0.3,
-          z_top: 0.5,
-          width_m: 0.15,
-          height_m: 0.2,
-          diameter_m: null,
-          wall_thickness_m: 0.228,
-          in_section: false,
-        },
-      ],
-      settings: [
-        {
-          chamber: "c1",
-          x_min: 0.6,
-          x_max: 1.4,
-          y_min: -0.4,
-          y_max: 0.4,
-          z_foot: 0.26,
-          z_top: 0.9,
-          shelf_layers: 3,
-        },
-      ],
-      dimensions: [
-        { label: "c1 length", value_m: 1.0, view: "plan", x0: 0.5, x1: 1.5, y0: -0.8, y1: -0.8, axis: "h", chosen: true },
-        { label: "c1 width", value_m: 1.0, view: "plan", x0: 0.1, x1: 0.1, y0: -0.5, y1: 0.5, axis: "v", chosen: false },
-        { label: "c1 height", value_m: 0.8, view: "section", x0: 0.1, x1: 0.1, y0: 0.2, y1: 1.0, axis: "v", chosen: true },
-      ],
-      missing: [],
-      chosen_summary: ["walls.w-back: standard 9 in partition wall"],
-    };
-    rerender(
-      <UnitsProvider>
-        <KilnDrawing2D preview={archPreview} />
-      </UnitsProvider>,
-    );
-    expect(screen.getByText(/1 unprinted dimension/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "3-View Sheet" }));
-    expect(document.querySelectorAll(".drawing-2d svg")).toHaveLength(3);
   });
 
   it("renders LibraryDrawer tabs, filtering, insert callbacks, and QuickEditBar", () => {
@@ -2193,81 +1823,71 @@ function makeMockWebGLContext(opts: { shaderOk?: boolean; linkOk?: boolean } = {
   } as unknown as WebGLRenderingContext;
 }
 
-const samplePreview3D: V2GeometryPreview = {
+const sampleResolved3D: V2ResolvedMeshResponse = {
   id: "kiln-3d",
   name: "Test 3D Kiln",
   units: "m",
-  plan_bounds: { min_x: 0, max_x: 1, min_y: -0.5, max_y: 0.5 },
-  section_bounds: { min_x: 0, max_x: 1, min_z: 0, max_z: 1.2 },
-  chambers: [
+  part_count: 5,
+  bounds: { min: [-0.5, -0.5, 0], max: [1.0, 0.5, 1.2] },
+  parts: [
     {
-      name: "chamber",
-      plan: "rectangle",
-      x_min: 0,
-      x_max: 0.9,
-      y_min: -0.45,
-      y_max: 0.45,
-      z_floor: 0,
-      z_top: 0.8,
-      width_m: 0.9,
-      length_m: 0.9,
-      diameter_m: null,
-      sides: null,
-      polygon: [],
-      wall_layers: [{ material: "ifb-k23", role: "hot-face", thickness_m: 0.114 }],
+      name: "wall-left",
+      kind: "wall",
+      material: "ifb-k23",
+      positions: [0, -0.45, 0, 0.9, -0.45, 0, 0.9, -0.45, 0.8, 0, -0.45, 0.8],
+      indices: [0, 1, 2, 0, 2, 3],
+    },
+    {
+      name: "wall-right",
+      kind: "wall",
+      material: "ifb-k23",
+      positions: [0, 0.45, 0, 0.9, 0.45, 0, 0.9, 0.45, 0.8, 0, 0.45, 0.8],
+      indices: [0, 2, 1, 0, 3, 2],
+    },
+    {
+      name: "arch-crown",
+      kind: "arch",
+      material: "ifb-k23",
+      positions: [0, -0.45, 0.8, 0.9, -0.45, 0.8, 0.45, 0.45, 1.1],
+      indices: [0, 1, 2],
+    },
+    {
+      name: "mud-overcoat",
+      kind: "overcoat",
+      material: "clay",
+      positions: [0, -0.48, 0, 0.9, -0.48, 0, 0.45, -0.48, 0.85],
+      indices: [0, 1, 2],
+    },
+    {
+      name: "front-door",
+      kind: "door",
+      material: "ifb-k23",
+      positions: [0, -0.2, 0, 0, 0.2, 0, 0, 0.2, 0.6, 0, -0.2, 0.6],
+      indices: [0, 1, 2, 0, 2, 3],
     },
   ],
-  roofs: [
-    {
-      name: "arch",
-      form: "vault",
-      profile: "circular-segment",
-      over: ["chamber"],
-      span_m: 0.9,
-      rise_m: 0.2,
-      z_springing: 0.8,
-      z_crown: 1.0,
-      thickness_m: 0.114,
-      intrados: [
-        [0, 0.8],
-        [0.45, 1.0],
-        [0.9, 0.8],
-      ],
-      extrados: [
-        [0, 0.914],
-        [0.45, 1.114],
-        [0.9, 0.914],
-      ],
-      layers: [{ material: "ifb-k23", role: "arch", thickness_m: 0.114 }],
-    },
-  ],
-  fireboxes: [],
-  bag_walls: [],
-  chimneys: [],
-  dimensions: [],
-  missing: [],
 };
 
 describe("KilnViewer3D", () => {
-  it("renders SVG 3D fallback when WebGL is unavailable and supports orbit, zoom, cutaway, wireframe, explode, and reset", () => {
+  it("renders SVG 3D fallback when WebGL is unavailable and supports orbit, zoom, cutaway, wireframe, explode, overcoat, and reset", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 
-    const { rerender } = render(<KilnViewer3D preview={samplePreview3D} />);
+    const { rerender } = render(<KilnViewer3D resolvedMesh={sampleResolved3D} />);
     expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
     const viewport = document.querySelector(".viewer-3d-viewport") as HTMLElement;
-    expect(viewport.querySelectorAll("svg polygon").length).toBeGreaterThan(10);
+    expect(viewport.querySelectorAll("svg polygon").length).toBeGreaterThan(2);
 
     // Drag orbit + wheel + zoom buttons
     fireEvent.pointerDown(viewport, { clientX: 100, clientY: 100, pointerId: 1 });
     fireEvent.pointerMove(viewport, { clientX: 130, clientY: 85, pointerId: 1 });
     fireEvent.pointerUp(viewport, { pointerId: 1 });
-    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -153°");
+    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -148°");
 
     fireEvent.wheel(viewport, { deltaY: -100 });
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
     fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
 
-    // Cutaway slider, wireframe, explode layers, reset
+    // Cutaway slider, wireframe, explode layers, mud overcoat, reset
     fireEvent.change(screen.getByLabelText("Cutaway z-fraction"), { target: { value: "0.5" } });
     expect(screen.getByText("50%")).toBeTruthy();
 
@@ -2276,18 +1896,20 @@ describe("KilnViewer3D", () => {
     expect(firstPoly?.getAttribute("fill")).toBe("none");
 
     fireEvent.click(screen.getByLabelText("Explode layers"));
+    fireEvent.click(screen.getByLabelText("Mud overcoat"));
+    expect((screen.getByLabelText("Mud overcoat") as HTMLInputElement).checked).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Reset camera" }));
     expect(screen.getByText("100%")).toBeTruthy();
-    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -135°");
+    expect((screen.getByLabelText("Mud overcoat") as HTMLInputElement).checked).toBe(false);
+    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -130°");
 
     // Empty geometry fallback
     rerender(
       <KilnViewer3D
         compact
-        preview={{
-          ...samplePreview3D,
-          chambers: [],
-          roofs: [],
+        resolvedMesh={{
+          ...sampleResolved3D,
+          parts: [],
         }}
       />,
     );
@@ -2299,9 +1921,9 @@ describe("KilnViewer3D", () => {
     const gl = makeMockWebGLContext();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => gl as never);
 
-    render(<KilnViewer3D preview={samplePreview3D} />);
+    render(<KilnViewer3D resolvedMesh={sampleResolved3D} />);
     expect(screen.getByText("WebGL 3D")).toBeTruthy();
-    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -135°");
+    expect(document.querySelector(".viewer-3d-meta")?.textContent).toContain("Azimuth -130°");
     expect(document.querySelector("canvas")).toBeTruthy();
     expect(gl.drawArrays).toHaveBeenCalledWith(gl.TRIANGLES, 0, expect.any(Number));
 
@@ -2321,7 +1943,7 @@ describe("KilnViewer3D", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
       () => badShaderGl as never,
     );
-    render(<KilnViewer3D preview={samplePreview3D} />);
+    render(<KilnViewer3D resolvedMesh={sampleResolved3D} />);
     expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
 
     // Fallback when program linking fails
@@ -2330,7 +1952,7 @@ describe("KilnViewer3D", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
       () => badLinkGl as never,
     );
-    render(<KilnViewer3D preview={samplePreview3D} />);
+    render(<KilnViewer3D resolvedMesh={sampleResolved3D} />);
     expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
 
     // Fallback when createProgram returns null or getContext throws
@@ -2340,14 +1962,14 @@ describe("KilnViewer3D", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
       () => nullProgramGl as never,
     );
-    render(<KilnViewer3D preview={samplePreview3D} />);
+    render(<KilnViewer3D resolvedMesh={sampleResolved3D} />);
     expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
 
     cleanup();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => {
       throw new Error("WebGL blocked");
     });
-    render(<KilnViewer3D preview={samplePreview3D} />);
+    render(<KilnViewer3D resolvedMesh={sampleResolved3D} />);
     expect(screen.getByText("SVG 3D Fallback")).toBeTruthy();
   });
 
@@ -2355,7 +1977,7 @@ describe("KilnViewer3D", () => {
     const gl = makeMockWebGLContext();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => gl as never);
 
-    const { unmount } = render(<KilnViewer3D preview={samplePreview3D} />);
+    const { unmount } = render(<KilnViewer3D resolvedMesh={sampleResolved3D} />);
     expect(gl.compileShader).toHaveBeenCalledTimes(2);
     expect(gl.bufferData).toHaveBeenCalledTimes(3);
     expect(gl.drawArrays).toHaveBeenCalledTimes(1);

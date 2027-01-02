@@ -21,7 +21,7 @@ from kilndesigner.v2.builder import BuilderDraft, yaml_from_draft
 from kilndesigner.v2.spec import KilnSpec, from_design, load_spec
 
 ROOT = Path(__file__).resolve().parents[3]
-DESIGN2_DIR = ROOT / "examples" / "design2"
+DESIGN2_DIR = ROOT / "examples" / "archive" / "design2"
 
 
 def draft_to_spec(draft: BuilderDraft) -> KilnSpec:

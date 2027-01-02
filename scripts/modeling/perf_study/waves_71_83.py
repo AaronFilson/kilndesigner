@@ -54,8 +54,8 @@ from kilndesigner.thermal.wall import Slab, solve_wall
 from kilndesigner.units import parse_quantity, si
 from kilndesigner.v2 import hardware as v2_hardware
 from kilndesigner.v2 import schedule as v2_schedule
+from kilndesigner.v2.envelope import envelope_from_spec
 from kilndesigner.v2.errors import NotModelledError
-from kilndesigner.v2.geometry import geometry_preview_from_spec
 from kilndesigner.v2.heat import (
     air as v2_air,
 )
@@ -2248,7 +2248,7 @@ def run_wave76() -> int:
             )
 
     sp_cd = fem_specs["olsen-crossdraft-36"]
-    prev_cd = geometry_preview_from_spec(sp_cd)
+    prev_cd = envelope_from_spec(sp_cd)
     h_tot = max(
         (c.z_top - c.z_floor)
         for c in prev_cd.chambers

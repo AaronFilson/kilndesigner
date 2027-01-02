@@ -43,7 +43,7 @@ from kilndesigner.v2.statics.types import KilnStatics
 from kilndesigner.working import Step
 
 ROOT = Path(__file__).resolve().parents[3]
-DESIGN2_DIR = ROOT / "examples" / "design2"
+DESIGN2_DIR = ROOT / "examples" / "archive" / "design2"
 SRC_V2 = ROOT / "core" / "src" / "kilndesigner" / "v2"
 
 
@@ -94,7 +94,7 @@ def test_v2_public_exports_and_shared_error() -> None:
         "FoundationAnalysis",
         "FurnitureLayout",
         "GasSupplySizing",
-        "GeometryPreview",
+        "EnvelopePreview",
         "HybridFiringAnalysis",
         "KilnSpec",
         "MeasuredMix",
@@ -136,7 +136,7 @@ def test_v2_public_exports_and_shared_error() -> None:
         "foundation_from_spec",
         "from_design",
         "furniture_from_spec",
-        "geometry_preview_from_spec",
+        "envelope_from_spec",
         "hardware_from_spec",
         "hot_profiles",
         "hybrid_from_spec",

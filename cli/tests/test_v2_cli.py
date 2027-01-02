@@ -18,7 +18,7 @@ from kilndesigner.v2 import (
 from kilndesigner_cli.main import app, v2_summary
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
-DESIGN2 = EXAMPLES / "design2"
+DESIGN2 = EXAMPLES / "archive" / "design2"
 FAST_FIRE = DESIGN2 / "fast-fire.yaml"
 OLSEN_24 = DESIGN2 / "olsen-kit-24.yaml"
 ROUND_ELECTRIC = DESIGN2 / "example-round-electric.yaml"

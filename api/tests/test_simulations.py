@@ -13,7 +13,7 @@ from kilndesigner_api.jobs import InlineRunner
 pytestmark = [pytest.mark.anyio, pytest.mark.db]
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
-DESIGN2 = EXAMPLES / "design2"
+DESIGN2 = EXAMPLES / "archive" / "design2"
 
 
 def _firable_v2_source(*, target_time: str = "120 s") -> str:

@@ -14,7 +14,7 @@ from kilndesigner_api.tasks import build_dir, refresh_build_keys, run_build
 
 pytestmark = [pytest.mark.anyio, pytest.mark.db]
 
-DESIGN2 = Path(__file__).parents[2] / "examples" / "design2"
+DESIGN2 = Path(__file__).parents[2] / "examples" / "archive" / "design2"
 EXAMPLE = DESIGN2 / "fast-fire.yaml"
 
 

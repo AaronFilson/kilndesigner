@@ -38,8 +38,8 @@ from kilndesigner.v2 import (
 from kilndesigner.v2 import (
     schedule as v2_schedule,
 )
+from kilndesigner.v2.envelope import envelope_from_spec
 from kilndesigner.v2.errors import NotModelledError
-from kilndesigner.v2.geometry import geometry_preview_from_spec
 from kilndesigner.v2.heat import (
     cantera_psr,
     cones_kinetic,
@@ -840,7 +840,7 @@ def run_wave43() -> int:
             hero_fld = fld
 
     base_cd = load_spec(DEFAULT_DESIGN2_DIR / "pnw-hybrid-crossdraft.yaml")
-    prev = geometry_preview_from_spec(base_cd)
+    prev = envelope_from_spec(base_cd)
     ch0 = prev.chambers[0]
     wall_h = (
         (ch0.z_top - ch0.z_floor) if (ch0.z_top is not None and ch0.z_top > ch0.z_floor) else 0.75
@@ -2472,7 +2472,7 @@ def run_wave48() -> int:
         mid = yp.stem
         try:
             spec = load_spec(yp)
-            prev = geometry_preview_from_spec(spec)
+            prev = envelope_from_spec(spec)
             bom = v2_bom.bom_from_spec(spec, preview=prev)
             brk = v2_bricks.bricks_from_spec(spec, preview=prev, bom=bom)
             furn = v2_schedule.furniture_from_spec(spec, preview=prev)

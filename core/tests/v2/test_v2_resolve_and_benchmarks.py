@@ -7,7 +7,7 @@ import json
 import pytest
 
 from kilndesigner.v2.bom import bom_from_spec
-from kilndesigner.v2.geometry import geometry_preview_from_spec
+from kilndesigner.v2.envelope import envelope_from_spec
 from kilndesigner.v2.reference_data import reference_kiln_ids
 from kilndesigner.v2.report import design_spec, design_spec_with_firing
 from kilndesigner.v2.resolve import resolve_spec
@@ -32,7 +32,7 @@ def test_all_85_design2_specs_resolve_and_stand() -> None:
     for path in ALL_DESIGN2_PATHS:
         raw = load_spec(path)
         res = resolve_spec(raw)
-        geom = geometry_preview_from_spec(res.spec)
+        geom = envelope_from_spec(res.spec)
         assert len(geom.chambers) >= 1, path.name
         st = statics_from_spec(res.spec, allow_flat_roof=True)
         assert st.all_stand is True, f"{path.name}: stands={st.stands}, missing={st.missing}"

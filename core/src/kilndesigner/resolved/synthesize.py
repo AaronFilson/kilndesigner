@@ -14,7 +14,7 @@ from kilndesigner.resolved import build
 from kilndesigner.resolved import elements as resolved_elements
 from kilndesigner.resolved.catenary import inside_half_width
 from kilndesigner.resolved.laid import IN
-from kilndesigner.resolved.solid import overlaps
+from kilndesigner.resolved.solid import Curve, overlaps
 from kilndesigner.resolved.surface import resolved_preview_from_yaml
 from kilndesigner.units import Q_, si
 from kilndesigner.v2.synthesize import (
@@ -30,6 +30,7 @@ ResolvedKind = Literal[
     "groundhog",
     "crossdraft",
     "updraft-box",
+    "updraft-car",
     "box-gas",
     "downdraft-fuel",
 ]
@@ -1580,6 +1581,166 @@ def _downdraft_fuel_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[di
     return doc, rationale
 
 
+def _updraft_car_doc(brief: KilnDesignBrief) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    ware_m3 = max(float(brief.ware_volume_l) / 1000.0, 0.25)
+    target_in3 = (ware_m3 / 0.48) / (IN**3)
+    side_in = target_in3 ** (1.0 / 3.0)
+    wall_in, bak_in, ledge_in = 4.5, 2.5, 4.5
+    max_open_steps = (
+        int(max(36.0, brief.max_outer_width_m / IN - 2.0 * (wall_in + bak_in + ledge_in)) // 4.5)
+        if brief.max_outer_width_m is not None
+        else None
+    )
+    opening_w_in = _snap_steps(max(36.0, side_in), 4.5, 8, max_open_steps)
+    w_in = round(opening_w_in + 2.0 * ledge_in, 4)
+    d_in = _snap_steps(max(45.0, target_in3 / (opening_w_in * max(36.0, side_in))), 4.5, 10)
+    h_in = _snap_steps(max(47.25, target_in3 / (opening_w_in * d_in)), 2.625, 18)
+    opening_h_in = round(h_in - 2.625, 4)
+    arch_rise_in = round(w_in / 8.0, 4)
+    opening_rise_in = round(opening_w_in / 8.0, 4)
+    ring_in = 9.0
+    door_curve = Curve(opening_w_in * IN, opening_h_in * IN, opening_rise_in * IN)
+    skew_deg = math.ceil(math.degrees(door_curve.half_angle) * 10.0) / 10.0
+
+    setting_w_in = opening_w_in
+    setting_d_in = round(d_in - 5.0, 3)
+    setting_h_in = round(opening_h_in - 0.5, 3)
+    ch_ft3 = (w_in * d_in * h_in) / 1728.0
+    cone_key, cone_f = _cone_spec(brief.target_cone)
+    fuel_name = "propane" if brief.fuel_kind == "propane" else "natural-gas"
+    if fuel_name == "propane":
+        total_btu_est = ch_ft3 * 10_000.0
+        max_ps = max(2, int(total_btu_est // (2.0 * 85_000.0)))
+        min_ps = max(2, math.ceil(total_btu_est / (2.0 * 220_000.0)))
+        per_side = max(min_ps, min(16, max_ps, round(d_in / 7.5)))
+    else:
+        per_side = max(4, min(16, round(d_in / 7.5)))
+    port_area_in2 = 2 * per_side * math.pi * (1.25**2)
+    flue_count = max(2, min(8, round(d_in / 13.5)))
+    flue_len = round(
+        min((d_in - 4.0) / flue_count, max(4.5, (port_area_in2 * 1.2) / (flue_count * 4.5))),
+        2,
+    )
+    doc: dict[str, Any] = {
+        "schema": 3,
+        "kind": "updraft-car",
+        "name": brief.name,
+        "sources": _common_sources(),
+        "chamber": {
+            "width": {"value": f"{w_in:g} in", "source": "synth-brief"},
+            "depth": {"value": f"{d_in:g} in", "source": "synth-brief"},
+            "height": {"value": f"{h_in:g} in", "source": "synth-brief"},
+            "wall": {"value": f"{wall_in:g} in", "source": "hwi-shapes"},
+            "backup": {"value": f"{bak_in:g} in", "choice": "insulating backup course"},
+            "material": {"value": "ifb-k26", "choice": "Cone 10 hot face IFB"},
+            "backup_material": {"value": "ifb-k23", "choice": "2300 F insulating backup IFB"},
+        },
+        "opening": {
+            "width": {"value": f"{opening_w_in:g} in", "source": "synth-brief"},
+            "height": {"value": f"{opening_h_in:g} in", "choice": "one course below arch spring"},
+            "rise": {"value": f"{opening_rise_in:g} in", "source": "olsen-rules"},
+            "ring": {"value": f"{ring_in:g} in", "choice": "9 in radial face arch ring"},
+            "skew": {"value": skew_deg, "choice": "arch springing joint angle from plumb"},
+            "reveal": {"value": "4.5 in", "source": "hwi-shapes"},
+        },
+        "arch": {
+            "rise": {"value": f"{arch_rise_in:g} in", "source": "olsen-rules"},
+            "thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "backup": {"value": "2.5 in", "choice": "arch backup insulation"},
+            "lip": {"value": "2.5 in", "choice": "skewback seat lip"},
+            "material": {"value": "ifb-k26", "choice": "as walls"},
+            "backup_material": {"value": "ifb-k23", "choice": "as backup"},
+        },
+        "floor": {
+            "thickness": {"value": "4.5 in", "source": "hwi-shapes"},
+            "backup": {"value": "2.5 in", "choice": "sub-floor thermal protection"},
+            "material": {"value": "ifb-k26", "choice": "as walls"},
+            "backup_material": {"value": "ifb-k23", "choice": "as backup"},
+        },
+        "door": {
+            "thickness": {"value": "7 in", "choice": "flush slab door matching wall depth"},
+            "extension": {"value": "2.5 in", "choice": "right-side flush frame extension"},
+            "below": {"value": "2.625 in", "choice": "one course below car deck top"},
+            "material": {"value": "ifb-k26", "choice": "as walls"},
+        },
+        "setting": {
+            "width": {"value": f"{setting_w_in:g} in", "source": "synth-brief"},
+            "depth": {"value": f"{setting_d_in:g} in", "source": "synth-brief"},
+            "height": {"value": f"{setting_h_in:g} in", "source": "synth-brief"},
+        },
+        "burners": {
+            "fuel": {"value": fuel_name, "source": "synth-brief"},
+            "model": {"value": "GACO MR750", "choice": "ambient venturi burner"},
+            "firing_rate": {"value": "10000 Btu/hr/ft**3", "source": "olsen-rules"},
+            "air_ratio": {
+                "value": 1.1 if brief.atmosphere == "oxidation" else 0.96,
+                "source": "synth-brief",
+            },
+            "per_side": {"value": per_side, "source": "olsen-rules"},
+            "port_diameter": {"value": "2.5 in", "choice": "hearth burner port opening"},
+            "from_end": {"value": "2 in", "choice": "end clearance to walls"},
+            "tip_below": {"value": "1 in", "choice": "tip setback below hearth"},
+            "length": {"value": "8 in", "choice": "burner barrel"},
+            "head": {"value": "2.5 in", "choice": "burner head diameter"},
+            "manifold": {"value": "1.25 in", "choice": "square tube manifold"},
+        },
+        "flues": {
+            "count": {"value": flue_count, "source": "olsen-rules"},
+            "width": {"value": "4.5 in", "source": "hwi-shapes"},
+            "length": {"value": f"{flue_len:g} in", "source": "olsen-rules"},
+            "damper_thickness": {"value": "1 in", "choice": "shelf damper slab"},
+            "damper_material": {"value": "firebrick-high-duty-jet-dp", "choice": "damper slab"},
+        },
+        "frame": {
+            "corner": {"value": "L3x3x1/4", "source": "olsen-rules"},
+            "top_tie": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "bottom_tie": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "floor_perimeter": {"value": "L4x4x1/4", "source": "olsen-rules"},
+            "skewback_brace": {"value": "L2x2x1/4", "source": "olsen-rules"},
+            "stand": {"value": "12 in", "choice": "burner, manifold & car rail clearance"},
+            "car_rails": {"value": "L2x2x1/4", "choice": "inverted angle car floor rails"},
+        },
+        "shell": {"brick_emissivity": {"value": 0.93, "source": "cibse"}},
+        "load": {
+            "ware": {"value": f"{round(max(80.0, ch_ft3 * 12.0))} lb", "source": "synth-brief"},
+            "shelves": {"value": f"{round(max(50.0, ch_ft3 * 8.0))} lb", "choice": "SiC shelves"},
+            "material": {"value": "firebrick-medium-duty-smithfield", "choice": "VDI clay cp"},
+        },
+        "site": {"ambient": {"value": "70 degF", "choice": "studio ambient"}},
+        "rating": {
+            "cone": {"value": cone_key, "source": "synth-brief"},
+            "temperature": {"value": f"{cone_f} degF", "source": "synth-brief"},
+        },
+        "plumbing": {
+            "topology": {"value": "venturi", "choice": "two-side perimeter manifold"},
+            "supply_run": {"value": "20 ft", "choice": "regulator to kiln run"},
+            "tank_type": {
+                "value": "250gal" if fuel_name == "propane" else "line",
+                "choice": "vaporization tank or utility gas line",
+            },
+        },
+    }
+    rationale = [
+        {
+            "parameter": "kernel",
+            "value": "updraft-car (schema: 3)",
+            "reason": "Roll-out kiln car updraft modeled on Olsen 50 cu ft car frame & rails.",
+        },
+        {
+            "parameter": "chamber_and_car",
+            "value": (
+                f"{w_in:g} x {d_in:g} x {h_in:g} in chamber, "
+                f"{opening_w_in:g} in car deck on steel TrackRail"
+            ),
+            "reason": (
+                f"4.5 in side hearths carry {per_side * 2} Venturi burners "
+                f"with {flue_count} crown key-row exit flues."
+            ),
+        },
+    ]
+    return doc, rationale
+
+
 _DOC_BUILDERS = {
     "box-electric": _box_electric_doc,
     "round-electric": _round_electric_doc,
@@ -1587,6 +1748,7 @@ _DOC_BUILDERS = {
     "groundhog": _groundhog_doc,
     "crossdraft": _crossdraft_doc,
     "updraft-box": _updraft_box_doc,
+    "updraft-car": _updraft_car_doc,
     "box-gas": _box_gas_doc,
     "downdraft-fuel": _downdraft_fuel_doc,
 }

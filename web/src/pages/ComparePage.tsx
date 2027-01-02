@@ -17,11 +17,12 @@ import {
   useV2BuildReportByKey,
   useV2Catalog,
   useV2Firing,
-  useV2Geometry,
+  useV2ResolvedCad,
   type V2Band,
   type V2Report,
 } from "../api";
-import { KilnDrawing2D } from "../components/KilnDrawing2D";
+import { CadApproximationBanner } from "../components/CadApproximationBanner";
+import { KilnViewer3D } from "../components/KilnViewer3D";
 import { V2FiringChart } from "../components/V2FiringChart";
 import { encodeShareSnapshot } from "../share";
 import { formatBand, formatNumber, formatValue, tempUnit, type UnitSystem, useUnits } from "../units";
@@ -327,6 +328,40 @@ function SideHeaderCard({
   );
 }
 
+type CompareCadView = "cad-3d" | "cad-sheet";
+
+function CompareCadPane({
+  label,
+  cad,
+  view,
+}: {
+  label: string;
+  cad: ReturnType<typeof useV2ResolvedCad>;
+  view: CompareCadView;
+}) {
+  return (
+    <div className="compare-pane">
+      <h3>{label}</h3>
+      {cad.isLoading && <p className="muted">Building brick-by-brick CAD…</p>}
+      {cad.isError && <p className="muted">Brick-by-brick CAD unavailable.</p>}
+      {cad.data && (
+        <>
+          <CadApproximationBanner notes={cad.data.snapping_notes} />
+          {view === "cad-3d" ? (
+            <KilnViewer3D resolvedMesh={cad.data.mesh} compact />
+          ) : (
+            <img
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(cad.data.sheet_svg)}`}
+              alt={`CAD sheet for ${label}`}
+              style={{ width: "100%", height: "auto", background: "#fff", borderRadius: "6px" }}
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 function CompareWorkspace({
   leftDesign,
   leftSelectedVersion,
@@ -339,6 +374,7 @@ function CompareWorkspace({
   rightSelectedVersion: number | undefined;
 }) {
   const { units } = useUnits();
+  const [cadView, setCadView] = useState<CompareCadView>("cad-3d");
 
   const leftResolved = useVersionSource(leftDesign, leftSelectedVersion);
   const rightResolved = useVersionSource(rightDesign, rightSelectedVersion);
@@ -349,8 +385,8 @@ function CompareWorkspace({
   const leftReport = useV2BuildReportByKey(leftResolved.buildKey, hasV2Report(leftBuild.data));
   const rightReport = useV2BuildReportByKey(rightResolved.buildKey, hasV2Report(rightBuild.data));
 
-  const leftGeometry = useV2Geometry(leftResolved.source, true, true);
-  const rightGeometry = useV2Geometry(rightResolved.source, true, true);
+  const leftCad = useV2ResolvedCad(leftResolved.source, true, 4.0);
+  const rightCad = useV2ResolvedCad(rightResolved.source, true, 4.0);
 
   const leftSim = useSimulation(leftResolved.buildKey);
   const rightSim = useSimulation(rightResolved.buildKey);
@@ -384,20 +420,30 @@ function CompareWorkspace({
       </div>
 
       <section className="compare-section">
-        <h2>2D Drawings</h2>
+        <div className="geometry-header">
+          <h2>Brick-by-Brick CAD</h2>
+          <div className="tabs compact" role="group" aria-label="Comparison CAD view">
+            <button
+              type="button"
+              aria-pressed={cadView === "cad-3d"}
+              className={`tab${cadView === "cad-3d" ? " active" : ""}`}
+              onClick={() => setCadView("cad-3d")}
+            >
+              Brick CAD 3D
+            </button>
+            <button
+              type="button"
+              aria-pressed={cadView === "cad-sheet"}
+              className={`tab${cadView === "cad-sheet" ? " active" : ""}`}
+              onClick={() => setCadView("cad-sheet")}
+            >
+              CAD Sheet
+            </button>
+          </div>
+        </div>
         <div className="compare-grid">
-          <div className="compare-pane">
-            <h3>{leftLabel}</h3>
-            {leftGeometry.isPending && <p className="muted">Loading 2D drawing…</p>}
-            {leftGeometry.isError && <p className="muted">2D drawing unavailable.</p>}
-            {leftGeometry.data && <KilnDrawing2D preview={leftGeometry.data} compact />}
-          </div>
-          <div className="compare-pane">
-            <h3>{rightLabel}</h3>
-            {rightGeometry.isPending && <p className="muted">Loading 2D drawing…</p>}
-            {rightGeometry.isError && <p className="muted">2D drawing unavailable.</p>}
-            {rightGeometry.data && <KilnDrawing2D preview={rightGeometry.data} compact />}
-          </div>
+          <CompareCadPane label={leftLabel} cad={leftCad} view={cadView} />
+          <CompareCadPane label={rightLabel} cad={rightCad} view={cadView} />
         </div>
       </section>
 
@@ -515,6 +561,7 @@ function CatalogCompareWorkspace({
   rightId: string;
 }) {
   const { units } = useUnits();
+  const [cadView, setCadView] = useState<CompareCadView>("cad-3d");
 
   const leftItem = useQuery({
     queryKey: ["v2", "catalog", leftId],
@@ -534,8 +581,8 @@ function CatalogCompareWorkspace({
   const leftSource = leftItem.data?.source;
   const rightSource = rightItem.data?.source;
 
-  const leftGeometry = useV2Geometry(leftSource, true, true);
-  const rightGeometry = useV2Geometry(rightSource, true, true);
+  const leftCad = useV2ResolvedCad(leftSource, true, 4.0);
+  const rightCad = useV2ResolvedCad(rightSource, true, 4.0);
   const leftReport = useCatalogAnalysis(leftSource);
   const rightReport = useCatalogAnalysis(rightSource);
 
@@ -604,20 +651,30 @@ function CatalogCompareWorkspace({
       </div>
 
       <section className="compare-section">
-        <h2>2D Drawings</h2>
+        <div className="geometry-header">
+          <h2>Brick-by-Brick CAD</h2>
+          <div className="tabs compact" role="group" aria-label="Catalog comparison CAD view">
+            <button
+              type="button"
+              aria-pressed={cadView === "cad-3d"}
+              className={`tab${cadView === "cad-3d" ? " active" : ""}`}
+              onClick={() => setCadView("cad-3d")}
+            >
+              Brick CAD 3D
+            </button>
+            <button
+              type="button"
+              aria-pressed={cadView === "cad-sheet"}
+              className={`tab${cadView === "cad-sheet" ? " active" : ""}`}
+              onClick={() => setCadView("cad-sheet")}
+            >
+              CAD Sheet
+            </button>
+          </div>
+        </div>
         <div className="compare-grid">
-          <div className="compare-pane">
-            <h3>{leftLabel}</h3>
-            {leftGeometry.isPending && <p className="muted">Loading 2D drawing…</p>}
-            {leftGeometry.isError && <p className="muted">2D drawing unavailable.</p>}
-            {leftGeometry.data && <KilnDrawing2D preview={leftGeometry.data} compact />}
-          </div>
-          <div className="compare-pane">
-            <h3>{rightLabel}</h3>
-            {rightGeometry.isPending && <p className="muted">Loading 2D drawing…</p>}
-            {rightGeometry.isError && <p className="muted">2D drawing unavailable.</p>}
-            {rightGeometry.data && <KilnDrawing2D preview={rightGeometry.data} compact />}
-          </div>
+          <CompareCadPane label={leftLabel} cad={leftCad} view={cadView} />
+          <CompareCadPane label={rightLabel} cad={rightCad} view={cadView} />
         </div>
       </section>
 

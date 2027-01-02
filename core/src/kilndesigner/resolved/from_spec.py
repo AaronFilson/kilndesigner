@@ -761,9 +761,55 @@ def resolved_cad_from_spec(
     return result
 
 
+def resolved_cad_from_source(
+    source: str,
+    *,
+    tolerance_mm: float = 12.0,
+    resolve: bool = True,
+) -> dict[str, Any]:
+    """Build a ``V2ResolvedCadResponse`` dict from either ``schema: 3`` or ``schema: 2`` YAML."""
+    header = yaml.safe_load(source)
+    if not isinstance(header, dict):
+        raise ValueError("source YAML must decode to a mapping")
+    schema = header.get("schema")
+    if schema == 3:
+        raw_name = str(header.get("name") or header.get("kind") or "inline-kiln")
+        slug = "".join(c if c.isalnum() else "-" for c in raw_name.lower()).strip("-") or "inline"
+        preview = resolved_preview_from_yaml(
+            source,
+            model_id=slug,
+            tolerance_mm=tolerance_mm,
+        )
+        bom = bom_from_solid(preview["kiln"], preview["solid"], model_id=slug)
+        detail = preview["detail"]
+        return {
+            "name": detail["name"],
+            "kind": detail["kind"],
+            "yaml_text": source,
+            "part_count": detail["part_count"],
+            "total_volume_m3": detail["total_volume_m3"],
+            "counts_by_kind": detail["counts_by_kind"],
+            "volumes_by_kind_m3": detail["volumes_by_kind_m3"],
+            "mesh": preview["mesh"],
+            "sheet_svg": preview["sheet_svg"],
+            "bom": bom,
+            "report_markdown": detail["report_markdown"],
+            "snapping_notes": [],
+        }
+
+    from kilndesigner.design2 import parse as parse_design2
+    from kilndesigner.v2.spec import from_design
+
+    design = parse_design2(source)
+    spec = from_design(design)
+    _ = resolve
+    return resolved_cad_from_spec(spec, tolerance_mm=tolerance_mm).to_dict()
+
+
 __all__ = [
     "ResolvedFromSpec",
     "clear_spec_cad_cache",
+    "resolved_cad_from_source",
     "resolved_cad_from_spec",
     "select_resolved_kind",
     "spec_to_resolved_doc",

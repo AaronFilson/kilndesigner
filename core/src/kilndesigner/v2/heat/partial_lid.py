@@ -1,8 +1,8 @@
 """Open-top partial shard lid for v2's heat model (V2-2, `docs/planning/02-plan.md`).
 
 Models an open-topped kiln covered partially by loose ceramic shards (such as Mansimran Singh's
-low-fire updraft kiln, ``examples/design2/singh-lowfire.yaml``: 3 in loose pottery/saggar shards
-covering 80 % of the top, leaving 20 % open as an exhaust aperture).
+low-fire updraft kiln, ``examples/archive/design2/singh-lowfire.yaml``: 3 in loose pottery/saggar
+shards covering 80 % of the top, leaving 20 % open as an exhaust aperture).
 
 Physical model & cited assumptions:
 - **Area split**: effective open-top area ``A_open`` splits into a covered shard shield of area
@@ -296,7 +296,7 @@ def partial_lid(
             "cover_share": f"{cover_share:.1%}",
             "thickness": f"{thickness * 1e3:.1f} mm ({thickness / 0.0254:.2f} in)",
         },
-        reference="02-plan.md §Singh (pp. 449–453); examples/design2/singh-lowfire.yaml",
+        reference="02-plan.md §Singh (pp. 449–453); examples/archive/design2/singh-lowfire.yaml",
         note="open exhaust port modelled as a black opening at t_ambient (ADR 0017 H13); "
         "port placement isn't given in singh-lowfire.yaml",
     )

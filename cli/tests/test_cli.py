@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 import kilndesigner_cli.main
 from kilndesigner_cli.main import app
 
-DESIGN2 = Path(__file__).parents[2] / "examples" / "design2"
+DESIGN2 = Path(__file__).parents[2] / "examples" / "archive" / "design2"
 FAST_FIRE = DESIGN2 / "fast-fire.yaml"
 runner = CliRunner()
 

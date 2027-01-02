@@ -27,7 +27,7 @@ from kilndesigner.v2 import (
     build_plan_svg,
     checks_from_report,
     design_spec,
-    geometry_preview_from_spec,
+    envelope_from_spec,
 )
 from kilndesigner.v2.bom import (
     BRICK_HEIGHT_M,
@@ -42,7 +42,7 @@ from kilndesigner.v2.bom import (
     _chimney_perimeter,  # pyright: ignore[reportPrivateUsage]
     _polygon_area,  # pyright: ignore[reportPrivateUsage]
 )
-from kilndesigner.v2.geometry import GeometryPreview, PlanChamberPreview
+from kilndesigner.v2.envelope import EnvelopePreview, PlanChamberPreview
 from kilndesigner.v2.spec import (
     DEFAULT_DESIGN2_DIR,
     BagWallSpec,
@@ -108,7 +108,7 @@ def _yaml_id(path: Path) -> str:
 @pytest.mark.parametrize("yaml_path", ALL_DESIGN2_FILES, ids=_yaml_id)
 def test_bom_checks_plans_never_raise_on_all_85_design2_files(yaml_path: Path) -> None:
     spec = load_spec(yaml_path)
-    preview = geometry_preview_from_spec(spec)
+    preview = envelope_from_spec(spec)
     bom = bom_from_spec(spec, preview=preview)
     assert isinstance(bom, V2Bom)
 
@@ -1019,7 +1019,7 @@ def test_bom_roof_variants_and_missing_geometry_branches() -> None:
             ),
         ),
     )
-    empty_prev = GeometryPreview(
+    empty_prev = EnvelopePreview(
         id="solo",
         name="solo",
         chambers=(

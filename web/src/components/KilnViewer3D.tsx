@@ -1,11 +1,9 @@
 // Zero-dependency interactive 3D kiln viewer (native WebGL with automatic SVG 3D fallback).
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from "react";
 
-import type { V2GeometryPreview, V2ResolvedMeshResponse } from "../geometryTypes";
+import type { V2ResolvedMeshResponse } from "../api";
 import {
-  buildKilnMesh,
   buildResolvedCadMesh,
-  isPreviewDoorOrPlug,
   isResolvedDoorOrPlugPart,
   isResolvedPlumbingPart,
   isResolvedRoofPart,
@@ -28,7 +26,6 @@ const EMPTY_MESH: KilnMesh3D = {
 
 const VIEW_WIDTH = 640;
 const VIEW_HEIGHT = 400;
-const DEFAULT_PREVIEW_AZIMUTH = -135;
 const DEFAULT_CAD_AZIMUTH = -130;
 const DEFAULT_ELEVATION = 25;
 const DEFAULT_ZOOM = 1;
@@ -276,17 +273,13 @@ function drawWebGLMesh(
 
 /** Interactive 3D kiln viewer using native WebGL when available and SVG 3D fallback otherwise. */
 export function KilnViewer3D({
-  preview,
   resolvedMesh,
   compact = false,
 }: {
-  preview?: V2GeometryPreview | null;
   resolvedMesh?: V2ResolvedMeshResponse | null;
   compact?: boolean;
 }) {
-  const isResolvedCad = Boolean(resolvedMesh);
-  const defaultAzimuth = isResolvedCad ? DEFAULT_CAD_AZIMUTH : DEFAULT_PREVIEW_AZIMUTH;
-  const [azimuthDeg, setAzimuthDeg] = useState(defaultAzimuth);
+  const [azimuthDeg, setAzimuthDeg] = useState(DEFAULT_CAD_AZIMUTH);
   const [elevationDeg, setElevationDeg] = useState(DEFAULT_ELEVATION);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
   const [cutawayFraction, setCutawayFraction] = useState(1);
@@ -302,10 +295,6 @@ export function KilnViewer3D({
   const [forceSvg, setForceSvg] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
-  useEffect(() => {
-    setAzimuthDeg(defaultAzimuth);
-  }, [defaultAzimuth]);
-
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragRef = useRef<{ active: boolean; x: number; y: number }>({
     active: false,
@@ -313,7 +302,7 @@ export function KilnViewer3D({
     y: 0,
   });
 
-  const modelName = resolvedMesh?.name ?? preview?.name ?? "Kiln";
+  const modelName = resolvedMesh?.name ?? "Kiln";
   const hasOvercoat = useMemo(
     () => Boolean(resolvedMesh?.parts.some((p) => p.kind.toLowerCase() === "overcoat")),
     [resolvedMesh],
@@ -327,50 +316,27 @@ export function KilnViewer3D({
     [resolvedMesh],
   );
   const hasRoof = useMemo(
-    () =>
-      Boolean(
-        resolvedMesh
-          ? resolvedMesh.parts.some(isResolvedRoofPart)
-          : preview && preview.roofs.length > 0,
-      ),
-    [resolvedMesh, preview],
+    () => Boolean(resolvedMesh?.parts.some(isResolvedRoofPart)),
+    [resolvedMesh],
   );
   const hasDoorsOrPlugs = useMemo(
-    () =>
-      Boolean(
-        resolvedMesh
-          ? resolvedMesh.parts.some(isResolvedDoorOrPlugPart)
-          : preview?.openings?.some(isPreviewDoorOrPlug),
-      ),
-    [resolvedMesh, preview],
+    () => Boolean(resolvedMesh?.parts.some(isResolvedDoorOrPlugPart)),
+    [resolvedMesh],
   );
   const mesh = useMemo(() => {
-    if (resolvedMesh) {
-      return buildResolvedCadMesh(resolvedMesh, {
-        cutawayFraction,
-        sectionCut,
-        sectionFlip,
-        hideRoof,
-        openDoorsAndPlugs,
-        explodeLayers,
-        hideOvercoat: hasOvercoat && !showOvercoat,
-        hideSteel: hasSteel && !showSteel,
-        hidePlumbing: hasPlumbing && !showPlumbing,
-      });
-    }
-    if (preview) {
-      return buildKilnMesh(preview, {
-        cutawayFraction,
-        sectionCut,
-        sectionFlip,
-        hideRoof,
-        openDoorsAndPlugs,
-        explodeLayers,
-      });
-    }
-    return EMPTY_MESH;
+    if (!resolvedMesh) return EMPTY_MESH;
+    return buildResolvedCadMesh(resolvedMesh, {
+      cutawayFraction,
+      sectionCut,
+      sectionFlip,
+      hideRoof,
+      openDoorsAndPlugs,
+      explodeLayers,
+      hideOvercoat: hasOvercoat && !showOvercoat,
+      hideSteel: hasSteel && !showSteel,
+      hidePlumbing: hasPlumbing && !showPlumbing,
+    });
   }, [
-    preview,
     resolvedMesh,
     cutawayFraction,
     sectionCut,
@@ -442,7 +408,7 @@ export function KilnViewer3D({
   };
 
   const resetCamera = () => {
-    setAzimuthDeg(defaultAzimuth);
+    setAzimuthDeg(DEFAULT_CAD_AZIMUTH);
     setElevationDeg(DEFAULT_ELEVATION);
     setZoom(DEFAULT_ZOOM);
     setCutawayFraction(1);

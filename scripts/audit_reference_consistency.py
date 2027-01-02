@@ -190,7 +190,7 @@ def _audit_one_resolved(model_id: str) -> dict[str, Any]:
 def _audit_builder_roundtrips(kiln_ids: tuple[str, ...]) -> list[dict[str, Any]]:
     from kilndesigner.v2.bom import bom_from_spec
     from kilndesigner.v2.builder import draft_from_spec, yaml_from_draft
-    from kilndesigner.v2.geometry import geometry_preview_from_spec
+    from kilndesigner.v2.envelope import envelope_from_spec
     from kilndesigner.v2.report import heat_report_from_spec
     from kilndesigner.v2.resolve import resolve_spec
     from kilndesigner.v2.spec import DEFAULT_DESIGN2_DIR, load_spec
@@ -208,8 +208,8 @@ def _audit_builder_roundtrips(kiln_ids: tuple[str, ...]) -> list[dict[str, Any]]
                 tmp_yaml.write_text(yaml_text, encoding="utf-8")
                 spec1 = resolve_spec(load_spec(tmp_yaml)).spec
 
-            geom0 = geometry_preview_from_spec(spec0)
-            geom1 = geometry_preview_from_spec(spec1)
+            geom0 = envelope_from_spec(spec0)
+            geom1 = envelope_from_spec(spec1)
             st0 = statics_from_spec(spec0, allow_flat_roof=True)
             st1 = statics_from_spec(spec1, allow_flat_roof=True)
             hr0 = heat_report_from_spec(spec0)

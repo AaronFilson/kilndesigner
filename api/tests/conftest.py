@@ -52,7 +52,7 @@ async def client(
 
 @pytest.fixture
 def example() -> str:
-    return (EXAMPLES / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
+    return (EXAMPLES / "archive" / "design2" / "fast-fire.yaml").read_text(encoding="utf-8")
 
 
 @pytest.fixture

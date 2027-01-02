@@ -1,6 +1,6 @@
 # Design 3 Cutover & Old Model Cleanup Status (2026-12-16)
 
-Summary of **Phase 1** ([ADR 0020](../adr/0020-retire-design2-procedural-models.md)) after all 52/52 built reference kilns (57 total `schema: 3` models across 19 kinds) merged into `main`.
+Summary of **Phases 1–4** ([ADR 0020](../adr/0020-retire-design2-procedural-models.md)) after all 52/52 built reference kilns (57 total `schema: 3` models across 19 kinds) merged into `main` and legacy procedural previews were retired.
 
 ---
 
@@ -21,10 +21,17 @@ Summary of **Phase 1** ([ADR 0020](../adr/0020-retire-design2-procedural-models.
 
 ---
 
-## Remaining Phased Cutover Backlog (Phases 2–4)
+## Completed in Phases 2–4
 
-Per [ADR 0020](../adr/0020-retire-design2-procedural-models.md), the files below remain intentionally active in CI until Phases 2–4 complete:
-
-- **Phase 2 (`schema: 3` user design & synthesis cutover):** Expand `kilndesigner.resolved.synthesize.synthesize_resolved` to cover all user wizard/editor presets, then migrate `/designs/new`, `/designs/$designId`, `/compare`, `/share`, and `scripts/cloud_run_smoke.py` off `POST /api/v2/geometry`.
-- **Phase 3 (Procedural preview & FDS retirement):** Delete `core/src/kilndesigner/v2/geometry.py`, `web/src/components/KilnDrawing2D.tsx`, `web/src/geometryTypes.ts`, `buildKilnMesh` inside `web/src/mesh3d.ts` (retaining `buildResolvedCadMesh`, `orbitCameraMatrix`, and `projectMeshToSvgFaces` for `KilnViewer3D`), and legacy `scripts/modeling/fds.py` + `scripts/modeling/fds-image/`.
-- **Phase 4 (`design2` corpus archival/removal):** Adapt `v2/statics/` & `v2/heat/` benchmark harnesses (`core/tests/v2/test_reference_basis_audit.py`, `scripts/sweep_v2_adapters.py`) onto `schema: 3`-derived `KilnSpec`s and retire `examples/design2/*.yaml` + `kilndesigner.design2`.
+- **Phase 2 (`schema: 3` user design & synthesis cutover):**
+  - Added `to_spec.py` and `updraft-car` synthesis coverage so user designs translate cleanly onto `schema: 3` OpenCascade assemblies.
+  - Migrated all five web pages (`NewDesign.tsx`, `DesignPage.tsx`, `ComparePage.tsx`, `SharePage.tsx`, `ReferenceBrowser.tsx`) onto `useV2ResolvedCad` (`Brick CAD 3D` and `CAD Sheet` / `Blueprint Sheet`), with zero calls to `POST /api/v2/geometry`.
+  - Updated `web/e2e/designs.spec.ts` to use `examples/archive/design2/fast-fire.yaml` and verify `schema: 3` CAD views.
+- **Phase 3 (Procedural preview & FDS retirement):**
+  - Moved `core/src/kilndesigner/v2/geometry.py` to internal `core/src/kilndesigner/v2/envelope.py`.
+  - Removed `POST /api/v2/geometry` from OpenAPI and `@kilndesigner/api-client`, removed `fetchV2Geometry` / `useV2Geometry` from `web/src/api.ts`, and exported `V2ResolvedCadResponse` / `V2ResolvedMeshResponse` directly from `web/src/api.ts`.
+  - Deleted `web/src/components/KilnDrawing2D.tsx`, `web/src/geometryTypes.ts`, and `buildKilnMesh` (plus procedural preview helpers) from `web/src/mesh3d.ts`, retaining `buildResolvedCadMesh`, `orbitCameraMatrix`, and `projectMeshToSvgFaces` for `KilnViewer3D`.
+  - Retired `scripts/modeling/fds.py` and `scripts/modeling/fds-image/`.
+- **Phase 4 (`design2` corpus archival):**
+  - Archived `examples/design2/` to `examples/archive/design2/`.
+  - Updated `web/` tests, mocks, and comments to remove all remaining references to `examples/design2/`, `KilnDrawing2D`, `geometryTypes`, `buildKilnMesh`, and `/api/v2/geometry`.

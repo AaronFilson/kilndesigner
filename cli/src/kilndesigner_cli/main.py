@@ -44,10 +44,10 @@ from kilndesigner.v2 import (
     design_spec,
     design_spec_with_firing,
     door_headers_from_spec,
+    envelope_from_spec,
     evaluate_schedule,
     foundation_from_spec,
     furniture_from_spec,
-    geometry_preview_from_spec,
     hardware_from_spec,
     hybrid_from_spec,
     load_spec,
@@ -323,12 +323,18 @@ def v2_simulate(
 
 def _resolve_design2_dir(examples_dir: Path | None) -> Path:
     if examples_dir is not None:
-        nested = examples_dir / "design2"
+        nested = examples_dir / "archive" / "design2"
+        if not nested.is_dir():
+            nested = examples_dir / "design2"
         if nested.is_dir() and not any(examples_dir.glob("*.yaml")):
             return nested
         return examples_dir
     configured = os.environ.get("KILNDESIGNER_EXAMPLES")
-    return Path(configured) / "design2" if configured else DEFAULT_DESIGN2_DIR
+    if not configured:
+        return DEFAULT_DESIGN2_DIR
+    base = Path(configured)
+    archived = base / "archive" / "design2"
+    return archived if archived.is_dir() else base / "design2"
 
 
 def _taken_word(value: Any) -> str | None:
@@ -538,7 +544,7 @@ def v2_catalog(
 def v2_geometry(
     design: DesignPath,
     as_json: Annotated[
-        bool, typer.Option("--json", help="Print the full GeometryPreview as JSON")
+        bool, typer.Option("--json", help="Print the full EnvelopePreview as JSON")
     ] = False,
     svg: Annotated[
         Path | None, typer.Option("--svg", help="Write the dimensioned 2D blueprint SVG to PATH")
@@ -561,7 +567,7 @@ def v2_geometry(
     """Extract 2D plan and cross-section geometry preview from an ADR 0018 design."""
     raw_spec = _load_v2(design)
     spec = resolve_spec(raw_spec).spec if resolve else raw_spec
-    preview = geometry_preview_from_spec(spec)
+    preview = envelope_from_spec(spec)
     if svg is not None:
         svg.parent.mkdir(parents=True, exist_ok=True)
         svg.write_text(build_plan_svg(spec, preview=preview, units=units), encoding="utf-8")
@@ -695,7 +701,7 @@ def v2_plan(
     """Generate printable HTML build sheets, SVG blueprints, and/or DXF drawings."""
     raw_spec = _load_v2(design)
     spec = resolve_spec(raw_spec).spec if resolve else raw_spec
-    preview = geometry_preview_from_spec(spec)
+    preview = envelope_from_spec(spec)
     bom = bom_from_spec(spec, preview=preview)
     if svg is not None:
         svg.parent.mkdir(parents=True, exist_ok=True)
@@ -1322,7 +1328,7 @@ def v2_engineering(
 
     raw_spec = _load_v2(design)
     spec = resolve_spec(raw_spec).spec if resolve else raw_spec
-    geom = geometry_preview_from_spec(spec)
+    geom = envelope_from_spec(spec)
     report = design_spec(raw_spec, resolve=True) if resolve else design_spec(raw_spec)
     found = foundation_from_spec(spec, preview=geom, report=report, moisture_pct=moisture_pct)
     doors = door_headers_from_spec(spec, preview=geom)

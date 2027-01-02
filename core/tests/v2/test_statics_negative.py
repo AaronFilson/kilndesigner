@@ -1,6 +1,6 @@
 """v2 statics: negative cases N1, N2, N3, and N6 on pure ``KilnSpec`` and v2 solvers.
 
-Migrated onto ``examples/design2/`` reference ``KilnSpec`` records, ``statics_from_spec``,
+Migrated onto ``examples/archive/design2/`` reference ``KilnSpec`` records, ``statics_from_spec``,
 and pure solver primitives (``arch``, ``dome``, ``rigid``) without any legacy ``model`` or
 ``examples/olsen/`` dependencies (ADR 0009, ADR 0017, ADR 0018).
 """
@@ -121,8 +121,9 @@ def test_n1_published_arch_least_thickness() -> None:
 
 
 def test_n1_design2_arched_reference_kilns_above_least_thickness() -> None:
-    """Every arched reference ``KilnSpec`` in ``examples/design2/`` passing ``statics_from_spec``
-    has a printed ``ArchRing`` thickness-to-centre-radius ratio safely above ``least_thickness``."""
+    """Every arched reference ``KilnSpec`` in ``examples/archive/design2/`` passing
+    ``statics_from_spec`` has a printed ``ArchRing`` thickness-to-centre-radius ratio safely above
+    ``least_thickness``."""
     ratios: dict[str, float] = {}
     for name in ARCHED_DESIGN2_SPECS:
         spec = _design2(name)

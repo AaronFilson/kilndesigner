@@ -16,12 +16,12 @@ from typing import Any, Literal
 from kilndesigner.v2.bom import V2Bom, bom_from_spec
 from kilndesigner.v2.bricks import V2BrickSchedule, bricks_from_spec
 from kilndesigner.v2.checks import V2CheckFinding, checks_from_report
-from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
-from kilndesigner.v2.geometry import (
-    GeometryPreview,
-    geometry_preview_from_spec,
+from kilndesigner.v2.envelope import (
+    EnvelopePreview,
+    envelope_from_spec,
     offset_polygon_miter,
 )
+from kilndesigner.v2.foundation import FoundationAnalysis, foundation_from_spec
 from kilndesigner.v2.hardware import V2HardwareSizing, hardware_from_spec
 from kilndesigner.v2.report import V2Report, design_spec
 from kilndesigner.v2.spec import KilnSpec
@@ -188,7 +188,7 @@ def _render_dim_line_svg(
 
 
 def _render_plan_view(
-    preview: GeometryPreview, units: Literal["metric", "imperial"] = "metric"
+    preview: EnvelopePreview, units: Literal["metric", "imperial"] = "metric"
 ) -> tuple[list[str], str]:
     el: list[str] = [
         '<rect x="20" y="96" width="568" height="404" '
@@ -410,7 +410,7 @@ def _render_plan_view(
 
 
 def _render_section_view(
-    preview: GeometryPreview, units: Literal["metric", "imperial"] = "metric"
+    preview: EnvelopePreview, units: Literal["metric", "imperial"] = "metric"
 ) -> tuple[list[str], str]:
     el: list[str] = [
         '<rect x="602" y="96" width="578" height="404" '
@@ -705,7 +705,7 @@ def _render_section_view(
 
 
 def _render_dimensions_panel(
-    preview: GeometryPreview, units: Literal["metric", "imperial"] = "metric"
+    preview: EnvelopePreview, units: Literal["metric", "imperial"] = "metric"
 ) -> list[str]:
     is_imp = units == "imperial"
     el: list[str] = [
@@ -822,14 +822,14 @@ def _render_schedule_panel(
 
 def build_plan_svg(
     spec: KilnSpec,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
     bom: V2Bom | None = None,
     *,
     choices: Sequence[Any] = (),
     units: Literal["metric", "imperial"] = "metric",
 ) -> str:
     """Build a self-contained 1200 x 820 blueprint SVG for a ``KilnSpec``."""
-    geom = preview if preview is not None else geometry_preview_from_spec(spec, choices=choices)
+    geom = preview if preview is not None else envelope_from_spec(spec, choices=choices)
     bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
 
     plan_el, plan_scale = _render_plan_view(geom, units=units)
@@ -1138,7 +1138,7 @@ def _format_foundation_section(
 def build_plan_html(
     spec: KilnSpec,
     report: V2Report | None = None,
-    preview: GeometryPreview | None = None,
+    preview: EnvelopePreview | None = None,
     bom: V2Bom | None = None,
     checks: Sequence[V2CheckFinding] | None = None,
     hardware: V2HardwareSizing | None = None,
@@ -1150,7 +1150,7 @@ def build_plan_html(
 ) -> str:
     """Build a standalone, ``@media print``-ready HTML build packet for a ``KilnSpec``."""
     is_imp = units == "imperial"
-    geom = preview if preview is not None else geometry_preview_from_spec(spec, choices=choices)
+    geom = preview if preview is not None else envelope_from_spec(spec, choices=choices)
     bom_data = bom if bom is not None else bom_from_spec(spec, preview=geom)
     rep = report if report is not None else design_spec(spec)
     findings = tuple(checks) if checks is not None else checks_from_report(spec, rep, preview=geom)

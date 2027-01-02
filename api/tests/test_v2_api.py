@@ -34,7 +34,7 @@ from kilndesigner_api.tasks import (
 pytestmark = pytest.mark.anyio
 
 EXAMPLES = Path(__file__).parents[2] / "examples"
-DESIGN2 = EXAMPLES / "design2"
+DESIGN2 = EXAMPLES / "archive" / "design2"
 FAST_FIRE = DESIGN2 / "fast-fire.yaml"
 OLSEN_24 = DESIGN2 / "olsen-kit-24.yaml"
 TEMPLATE_ELECTRIC = DESIGN2 / "template-round-electric.yaml"
@@ -965,37 +965,6 @@ async def test_v2_catalog_caches_and_refreshes_on_change(
     assert [item["id"] for item in updated.json()] == ["a", "b"]
 
 
-async def test_v2_geometry_returns_preview_and_rejects_invalid(
-    v2_client: httpx.AsyncClient,
-) -> None:
-    fast_src = FAST_FIRE.read_text(encoding="utf-8")
-    resp = await v2_client.post("/api/v2/geometry", json={"source": fast_src})
-    assert resp.status_code == 200, resp.text
-    preview = schemas.V2GeometryPreview.model_validate(resp.json())
-    assert preview.id == "fast-fire"
-    assert preview.units == "m"
-    assert preview.plan_bounds is not None
-    assert preview.section_bounds is not None
-    assert len(preview.chambers) == 1
-    assert len(preview.roofs) == 1
-    assert len(preview.fireboxes) == 2
-    assert len(preview.bag_walls) == 4
-    assert len(preview.chimneys) == 1
-    assert preview.dimensions
-
-    # JSON document input with follows:
-    tmpl_doc = read_yaml(TEMPLATE_ELECTRIC.read_text(encoding="utf-8"))
-    tmpl_resp = await v2_client.post("/api/v2/geometry", json={"document": tmpl_doc})
-    assert tmpl_resp.status_code == 200, tmpl_resp.text
-    tmpl_preview = schemas.V2GeometryPreview.model_validate(tmpl_resp.json())
-    assert tmpl_preview.chambers[0].plan == "polygon"
-    assert tmpl_preview.chambers[0].sides == 12
-
-    bad_schema = await v2_client.post("/api/v2/geometry", json={"source": "schema: 2\nname: bad\n"})
-    assert bad_schema.status_code == 422
-    assert bad_schema.json()["detail"]
-
-
 async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) -> None:
     fast_src = FAST_FIRE.read_text(encoding="utf-8")
 
@@ -1073,18 +1042,10 @@ async def test_v2_bom_checks_and_plan_endpoints(v2_client: httpx.AsyncClient) ->
         bad = await v2_client.post(ep, json={"source": "schema: 2\nname: bad\n"})
         assert bad.status_code == 422, ep
 
-    # Resolved geometry preview + SVG/DXF/HTML with architectural choices & walls
+    # Resolved SVG/DXF/HTML with architectural choices & walls
     bidai_src = (
-        Path(__file__).resolve().parents[2] / "examples" / "design2" / "bidai.yaml"
+        Path(__file__).resolve().parents[2] / "examples" / "archive" / "design2" / "bidai.yaml"
     ).read_text(encoding="utf-8")
-    res_geom = await v2_client.post("/api/v2/geometry", json={"source": bidai_src, "resolve": True})
-    assert res_geom.status_code == 200, res_geom.text
-    res_preview = schemas.V2GeometryPreview.model_validate(res_geom.json())
-    assert len(res_preview.chambers) == 3
-    assert res_preview.walls
-    assert res_preview.substructures
-    assert res_preview.chosen_summary
-
     svg_res = await v2_client.post("/api/v2/plan/svg", json={"source": bidai_src, "resolve": True})
     assert svg_res.status_code == 200
     assert "hatch-brick" in svg_res.text

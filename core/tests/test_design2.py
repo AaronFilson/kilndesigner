@@ -38,7 +38,7 @@ from kilndesigner.design2.loader import DesignFileError, read_yaml
 from kilndesigner.design2.writer import design_data, write
 
 ROOT = Path(__file__).parents[2]
-EXAMPLES = ROOT / "examples" / "design2"
+EXAMPLES = ROOT / "examples" / "archive" / "design2"
 
 REFERENCE = [
     "kitade-tojilo",

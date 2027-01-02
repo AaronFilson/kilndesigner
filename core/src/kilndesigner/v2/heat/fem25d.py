@@ -19,7 +19,7 @@ from numpy.typing import NDArray
 from scipy.sparse import bmat, csc_matrix  # pyright: ignore[reportMissingTypeStubs]
 from skfem.helpers import ddot, div, dot, grad
 
-from kilndesigner.v2.geometry import geometry_preview_from_spec
+from kilndesigner.v2.envelope import envelope_from_spec
 from kilndesigner.v2.heat.cones_kinetic import continuous_cone_number
 from kilndesigner.v2.spec import KilnSpec
 
@@ -62,7 +62,7 @@ class SpatialConeField:
 
 def _spec_section_box(spec: KilnSpec) -> tuple[float, float, float, float, float, float, str]:
     """Extract generic ``(length, width, wall_h, rise, depth, bag_h, regime)`` from ``KilnSpec``."""
-    prev = geometry_preview_from_spec(spec)
+    prev = envelope_from_spec(spec)
     if prev.chambers:
         length = max(sum(max(c.length_m or c.diameter_m or 0.9, 0.3) for c in prev.chambers), 0.35)
         width = max(max(c.width_m or c.diameter_m or 0.7, 0.3) for c in prev.chambers)
