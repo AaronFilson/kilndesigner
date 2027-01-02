@@ -8,6 +8,7 @@ reports on it, draws its sheet and fires it. The command, the tests and the mode
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -141,6 +142,8 @@ from kilndesigner.resolved.updraft_car import UpdraftCarKiln
 from kilndesigner.resolved.updraft_report import UpdraftReport
 from kilndesigner.resolved.vault_updraft import VaultUpdraftKiln
 from kilndesigner.resolved.vault_updraft_report import VaultUpdraftReport
+
+logging.getLogger("build123d").setLevel(logging.WARNING)
 
 type AnyReport = (
     Report

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import math
 from dataclasses import dataclass
 from typing import Any
@@ -705,6 +706,37 @@ def _build_and_check_yaml(yaml_text: str, model_id: str, tolerance_mm: float) ->
     return preview
 
 
+def _restamp_resolved_from_spec(
+    cached: ResolvedFromSpec,
+    *,
+    model_id: str,
+    name: str,
+) -> ResolvedFromSpec:
+    old_name = str(cached.detail["name"])
+    if old_name == name and str(cached.detail["id"]) == model_id:
+        return cached
+    parsed_doc = dict(yaml.safe_load(cached.yaml_text))
+    parsed_doc["name"] = name
+    new_yaml = yaml.safe_dump(parsed_doc, sort_keys=False, allow_unicode=True)
+    new_svg = cached.sheet_svg.replace(html.escape(old_name), html.escape(name))
+    new_md = cached.detail["report_markdown"].replace(old_name, name, 1)
+    return ResolvedFromSpec(
+        kind=cached.kind,
+        yaml_text=new_yaml,
+        detail={
+            **cached.detail,
+            "id": model_id,
+            "name": name,
+            "report_markdown": new_md,
+            "source": new_yaml,
+        },
+        mesh={**cached.mesh, "id": model_id, "name": name},
+        sheet_svg=new_svg,
+        bom={**cached.bom, "id": model_id, "name": name},
+        snapping_notes=cached.snapping_notes,
+    )
+
+
 def resolved_cad_from_spec(
     raw_spec: KilnSpec,
     *,
@@ -717,48 +749,55 @@ def resolved_cad_from_spec(
         "-"
     )
     model_id = slug or "user-kiln"
-    cache_key = (hashlib.sha256(yaml_text.encode("utf-8")).hexdigest(), round(tolerance_mm, 2))
+    requested_name = str(doc.get("name") or raw_spec.name or model_id)
+    geom_yaml = yaml.safe_dump(
+        {k: v for k, v in doc.items() if k != "name"},
+        sort_keys=False,
+        allow_unicode=True,
+    )
+    cache_key = (hashlib.sha256(geom_yaml.encode("utf-8")).hexdigest(), round(tolerance_mm, 2))
 
     with _OCCT_LOCK:
         cached = _SPEC_CAD_CACHE.get(cache_key)
         if cached is not None:
-            return cached
+            return _restamp_resolved_from_spec(cached, model_id=model_id, name=requested_name)
 
-    final_yaml = yaml_text
-    try:
-        preview = _build_and_check_yaml(final_yaml, model_id, tolerance_mm)
-    except Exception as exc:
-        final_yaml = yaml.safe_dump(baseline_doc, sort_keys=False, allow_unicode=True)
-        _ = build.loads(final_yaml, label=model_id)
-        preview = resolved_preview_from_yaml(
-            final_yaml,
-            model_id=model_id,
-            tolerance_mm=tolerance_mm,
+        final_yaml = yaml_text
+        try:
+            preview = _build_and_check_yaml(final_yaml, model_id, tolerance_mm)
+        except Exception as exc:
+            final_yaml = yaml.safe_dump(baseline_doc, sort_keys=False, allow_unicode=True)
+            _ = build.loads(final_yaml, label=model_id)
+            preview = resolved_preview_from_yaml(
+                final_yaml,
+                model_id=model_id,
+                tolerance_mm=tolerance_mm,
+            )
+            notes = [
+                *notes,
+                {
+                    "parameter": "overlap_guard_fallback",
+                    "value": kind,
+                    "reason": (
+                        f"User dimensions required conservative baseline brick grid ({exc})."
+                    ),
+                },
+            ]
+
+        bom = bom_from_solid(preview["kiln"], preview["solid"], model_id=model_id)
+        result = ResolvedFromSpec(
+            kind=kind,
+            yaml_text=final_yaml,
+            detail=preview["detail"],
+            mesh=preview["mesh"],
+            sheet_svg=preview["sheet_svg"],
+            bom=bom,
+            snapping_notes=tuple(notes),
         )
-        notes = [
-            *notes,
-            {
-                "parameter": "overlap_guard_fallback",
-                "value": kind,
-                "reason": (f"User dimensions required conservative baseline brick grid ({exc})."),
-            },
-        ]
-
-    bom = bom_from_solid(preview["kiln"], preview["solid"], model_id=model_id)
-    result = ResolvedFromSpec(
-        kind=kind,
-        yaml_text=final_yaml,
-        detail=preview["detail"],
-        mesh=preview["mesh"],
-        sheet_svg=preview["sheet_svg"],
-        bom=bom,
-        snapping_notes=tuple(notes),
-    )
-    with _OCCT_LOCK:
         if cache_key not in _SPEC_CAD_CACHE and len(_SPEC_CAD_CACHE) >= _MAX_SPEC_CAD_CACHE:
             _SPEC_CAD_CACHE.pop(next(iter(_SPEC_CAD_CACHE)))
         _SPEC_CAD_CACHE[cache_key] = result
-    return result
+        return result
 
 
 def resolved_cad_from_source(

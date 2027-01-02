@@ -271,3 +271,28 @@ async def test_schema3_first_class_api_and_tasks(
         "/api/v2/resolved-cad", json={"source": "schema: 3\nname: bad\n"}
     )
     assert cad_bad_s3.status_code == 422
+
+    from fastapi import HTTPException
+    from starlette.requests import Request as StarletteRequest
+
+    app = create_app()
+
+    async def _disconnect_receive() -> dict[str, str]:
+        return {"type": "http.disconnect"}
+
+    disc_req = StarletteRequest(
+        {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v2/resolved-cad",
+            "headers": [],
+            "client": ("127.0.0.1", 12345),
+            "app": app,
+        },
+        receive=_disconnect_receive,
+    )
+    with pytest.raises(HTTPException) as exc_info:
+        await routes.post_v2_resolved_cad(
+            schemas.V2ResolvedCadRequest(source=resolved_src), disc_req
+        )
+    assert exc_info.value.status_code == 499

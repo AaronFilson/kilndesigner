@@ -18,6 +18,7 @@ from importlib import resources
 from pathlib import Path, PurePath
 from typing import Annotated, Any, Literal
 
+import anyio
 import anyio.to_thread
 import yaml
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -1733,7 +1734,14 @@ async def post_v2_resolved_cad(
         ) as exc:
             raise InvalidDesignError([schemas.Problem(loc=[], msg=str(exc))]) from exc
 
-    return await anyio.to_thread.run_sync(_run)
+    sem: anyio.Semaphore | None = getattr(request.app.state, "resolved_cad_sem", None)
+    if sem is None:
+        sem = anyio.Semaphore(1)
+        request.app.state.resolved_cad_sem = sem
+    async with sem:
+        if await request.is_disconnected():
+            raise HTTPException(status_code=499, detail="Client disconnected")
+        return await anyio.to_thread.run_sync(_run)
 
 
 @router.post("/v2/firing-log/compare")

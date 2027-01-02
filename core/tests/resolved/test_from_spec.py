@@ -588,6 +588,15 @@ def test_brief_fallback_cache_eviction_and_overlap_guard(
     r1_cached = resolved_cad_from_spec(s1, tolerance_mm=10.0)
     assert r1 is r1_cached
 
+    s1_renamed = replace(s1, id="cache-test-1b", name="Cache Test Renamed")
+    r1_renamed = resolved_cad_from_spec(s1_renamed, tolerance_mm=10.0)
+    assert r1_renamed is not r1
+    assert r1_renamed.detail["name"] == "Cache Test Renamed"
+    assert r1_renamed.detail["id"] == "cache-test-1b"
+    assert r1_renamed.mesh["name"] == "Cache Test Renamed"
+    assert r1_renamed.bom["name"] == "Cache Test Renamed"
+    assert "name: Cache Test Renamed" in r1_renamed.yaml_text
+
     # Force overlap error on custom build -> falls back cleanly to conservative baseline
     calls: list[str] = []
 
