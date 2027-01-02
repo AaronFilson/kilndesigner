@@ -1,6 +1,6 @@
 # 15. The firing simulation: implicit finite volumes per face, the chamber as one node
 
-- **Status:** proposed
+- **Status:** superseded by [ADR 0017](0017-engine-v2.md)
 - **Date:** 2026-10-29
 
 ## Context

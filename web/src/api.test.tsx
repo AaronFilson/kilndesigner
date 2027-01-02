@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   ApiError,
+  compareV2FiringLog,
   checkDesign,
   downloadTextFile,
   evaluateV2Schedule,
@@ -723,5 +724,34 @@ describe("simulations and v2 reports", () => {
 
     server.routes.set("POST /api/v2/schedule", () => json({ detail: "bad schedule" }, 422));
     await expect(evaluateV2Schedule({ preset: "bad" })).rejects.toBeInstanceOf(ApiError);
+
+    const logComp = {
+      format_name: "kilnlink_csv",
+      point_count: 5,
+      duration_hours: 4,
+      rmse_k: 12,
+      rmse_f: 21.6,
+      max_abs_error_k: 20,
+      measured_peak_c: 1050,
+      predicted_peak_c: 1040,
+      ramp_rate_mae_c_hr: 8,
+      calibrated: true,
+      conductivity_scale: 1.05,
+      loss_scale: 0.98,
+      calibrated_rmse_k: 8,
+      calibrated_rmse_f: 14.4,
+      warnings: [],
+      trace: [],
+      steps: [],
+    };
+    server.routes.set("POST /api/v2/firing-log/compare", () => json(logComp));
+    expect(
+      await compareV2FiringLog({
+        source: "schema: 2\n",
+        logText: "time_min,temp_c\n0,20\n60,200\n120,450\n",
+        formatHint: "auto",
+        calibrate: true,
+      }),
+    ).toEqual(logComp);
   });
 });

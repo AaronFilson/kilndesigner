@@ -1119,6 +1119,30 @@ export function useChangePassword() {
   });
 }
 
+/** Compare a measured controller firing log against Engine v2 and optionally calibrate. */
+export async function compareV2FiringLog(input: {
+  source: string;
+  logText: string;
+  formatHint:
+    | "auto"
+    | "kiln_controller_json"
+    | "kiln_controller_csv"
+    | "bartlett_genesis_csv"
+    | "kilnlink_csv";
+  calibrate: boolean;
+}) {
+  const { data, error, response } = await api.POST("/api/v2/firing-log/compare", {
+    body: {
+      source: input.source,
+      resolve: false,
+      log_text: input.logText,
+      format_hint: input.formatHint,
+      calibrate: input.calibrate,
+    } as unknown as Schemas["V2FiringLogCompareRequest"],
+  });
+  return data ?? fail(response, error);
+}
+
 /** Permanently delete the signed-in user's account and all owned designs. */
 export function useDeleteAccount() {
   const qc = useQueryClient();

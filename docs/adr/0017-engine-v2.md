@@ -1,9 +1,10 @@
 # 17. Engine v2: heat and statics rebuilt from first principles on the reference kilns
 
-- **Status:** accepted. The software survey reported on 2026-11-09
+- **Status:** accepted
+- **Date:** 2026-11-09
+- **Survey:** The software survey reported on 2026-11-09
   (`docs/research/statics-software.md`, with pairs of tools in `statics-combinations.md`); the
   statics design starts from it.
-- **Date:** 2026-11-09
 
 ## Context
 

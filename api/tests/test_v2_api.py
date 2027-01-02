@@ -1238,3 +1238,30 @@ async def test_public_launch_security_headers_slug_alias_and_compute_limiter(
         # Mesh tolerance floor >= 2.0
         bad_mesh = await limited.get("/api/v2/resolved/skutt-km-1227-3/mesh?tolerance_mm=1.0")
         assert bad_mesh.status_code == 422
+
+
+async def test_v2_firing_log_compare_endpoint(v2_client: httpx.AsyncClient) -> None:
+    fast_src = FAST_FIRE.read_text(encoding="utf-8")
+    csv_log = "time_min,temp_c\n0,20\n60,200\n120,450\n180,750\n240,1050\n"
+
+    ok = await v2_client.post(
+        "/api/v2/firing-log/compare",
+        json={"source": fast_src, "log_text": csv_log, "calibrate": False},
+    )
+    assert ok.status_code == 200, ok.text
+    payload = ok.json()
+    assert payload["point_count"] == 5
+    assert payload["calibrated"] is False
+
+    cal = await v2_client.post(
+        "/api/v2/firing-log/compare",
+        json={"source": fast_src, "log_text": csv_log, "calibrate": True},
+    )
+    assert cal.status_code == 200, cal.text
+    assert cal.json()["calibrated"] is True
+
+    bad = await v2_client.post(
+        "/api/v2/firing-log/compare",
+        json={"source": fast_src, "log_text": "bad\n", "calibrate": False},
+    )
+    assert bad.status_code == 422

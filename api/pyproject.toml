@@ -7,6 +7,7 @@ authors = [{ name = "Aaron Filson" }]
 requires-python = ">=3.14"
 dependencies = [
     "kilndesigner",
+    "kilndesigner-mcp",
     "fastapi>=0.120",
     "uvicorn[standard]>=0.38",
     "sqlalchemy[asyncio]>=2.0.44",

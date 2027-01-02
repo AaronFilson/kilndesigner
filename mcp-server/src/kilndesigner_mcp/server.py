@@ -18,8 +18,10 @@ from typing import Any, Literal
 import yaml
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ResourceError, ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 from pydantic import ValidationError
+from starlette.applications import Starlette
 
 from kilndesigner.design2 import Design as Design2
 from kilndesigner.design2 import parse as parse_design2
@@ -32,9 +34,11 @@ from kilndesigner.resolved.surface import (
     resolved_bom,
     resolved_detail,
     resolved_dxf,
+    resolved_sheet_svg,
     verify_resolved_model,
 )
 from kilndesigner.resolved.synthesize import synthesize_resolved
+from kilndesigner.resolved.to_spec import spec_from_resolved
 from kilndesigner.v2 import (
     V2_ENGINE_VERSION,
     KilnSpec,
@@ -46,6 +50,7 @@ from kilndesigner.v2 import (
     check_sheets_from_report,
     checks_from_report,
     design_spec,
+    design_spec_with_firing,
     door_headers_from_spec,
     envelope_from_spec,
     evaluate_schedule,
@@ -80,9 +85,12 @@ firing schedule curves, controller programs, and shelf furniture layouts, hardwa
 steel restraint, electric element/NEC supply, and gas/propane tank sizing, engineering_design2 for
 concrete slab spalling, door headers, hybrid firing handover, and evaluable check sheets,
 checks_design2 for grounded engineering checks, and compare_design2 to compare two designs side by
-side. The engine refuses what is invalid or not modelled with a reason: pass that reason on rather
-than working around it. The resources hold the design2 JSON Schema and the materials and element
-alloy libraries with their sources."""
+side. For schema: 3 brick-by-brick OpenCascade CAD kilns, use list_resolved_kilns,
+get_resolved_kiln, synthesize_resolved_kiln, verify_resolved_kiln, analyze_resolved_kiln,
+get_resolved_kiln_bom, export_resolved_kiln_dxf, and get_resolved_kiln_sheet_svg. The engine
+refuses what is invalid or not modelled with a reason: pass that reason on rather than working
+around it. The resources hold the design2 JSON Schema, the schema: 3 resolved kiln schema, and the
+materials, castables, and element alloy libraries with their sources."""
 
 mcp = MCPServer(
     "kilndesigner",
@@ -837,6 +845,112 @@ def export_resolved_kiln_dxf(
         raise ToolError(str(exc)) from exc
 
 
+@mcp.tool(annotations=READ_ONLY)
+def analyze_resolved_kiln(
+    model_id_or_yaml: str,
+    is_yaml: bool = False,
+    run_firing: bool = False,
+) -> dict[str, Any]:
+    """Convert a ``schema: 3`` CAD kiln to ``KilnSpec`` and run v2 statics, heat, optional
+    transient firing, hardware sizing, foundation analysis, and door header engineering."""
+    try:
+        spec = spec_from_resolved(model_id_or_yaml, is_yaml=is_yaml)
+    except (FileNotFoundError, ValueError, KeyError, yaml.YAMLError) as exc:
+        raise ToolError(str(exc)) from exc
+    if run_firing:
+        report, _ = design_spec_with_firing(spec, run_firing=True)
+    else:
+        report = design_spec(spec, run_firing=False)
+    geom = envelope_from_spec(spec)
+    hardware = hardware_from_spec(spec, report=report, preview=geom)
+    foundation = foundation_from_spec(spec, preview=geom, report=report)
+    door_headers = door_headers_from_spec(spec, preview=geom)
+    return {
+        "id": spec.id,
+        "name": spec.name,
+        "mode": spec.mode,
+        "report": report.to_dict(),
+        "hardware": hardware.to_dict(),
+        "foundation": foundation.to_dict(),
+        "door_headers": door_headers.to_dict(),
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_resolved_kiln_sheet_svg(
+    model_id: str,
+    units: Literal["imperial", "metric"] = "imperial",
+) -> dict[str, Any]:
+    """Return the orthographic CAD architectural cut-sheet SVG for a ``schema: 3`` kiln."""
+    if units not in ("imperial", "metric"):
+        raise ToolError("units must be 'imperial' or 'metric'.")
+    try:
+        svg = resolved_sheet_svg(model_id)
+    except FileNotFoundError as exc:
+        raise ToolError(str(exc)) from exc
+    return {"id": model_id, "units": units, "svg": svg}
+
+
+@mcp.tool(annotations=READ_ONLY)
+def compare_firing_log(
+    design_yaml: str,
+    log_text: str,
+    format_hint: Literal[
+        "auto",
+        "kiln_controller_json",
+        "kiln_controller_csv",
+        "bartlett_genesis_csv",
+        "kilnlink_csv",
+    ] = "auto",
+    calibrate: bool = True,
+) -> dict[str, Any]:
+    """Compare a controller firing log against a schema: 2 or schema: 3 kiln and calibrate."""
+    from kilndesigner.resolved.to_spec import spec_from_resolved
+    from kilndesigner.v2.firing_logs import compare_and_calibrate_firing_log, parse_firing_log
+
+    try:
+        raw = yaml.safe_load(design_yaml)
+        if isinstance(raw, dict) and raw.get("schema") == 3:
+            spec = spec_from_resolved(design_yaml, is_yaml=True)
+        else:
+            spec = _parse_v2(design_yaml)
+        parsed = parse_firing_log(log_text, format_hint=format_hint)
+        comp = compare_and_calibrate_firing_log(spec, parsed, calibrate=calibrate)
+    except (ValueError, KeyError, yaml.YAMLError) as exc:
+        raise ToolError(str(exc)) from exc
+    return comp.to_dict()
+
+
+@mcp.tool(annotations=READ_ONLY)
+def describe_cast_burner_mold_kits(
+    kind: Literal["main", "pilot", "all"] = "all",
+    bed: Literal["standard", "compact_180mm", "both"] = "both",
+) -> dict[str, Any]:
+    """Return parametric v4.3 cast Mizzou 3+3 burner & Ransome P8SSC pilot mold kit metadata."""
+    from kilndesigner.resolved.burner_molds import (
+        build_main_3plus3_mold_kit,
+        build_pilot_p8ssc_mold_kit,
+    )
+
+    kinds = ("main", "pilot") if kind == "all" else (kind,)
+    beds = ("standard", "compact_180mm") if bed == "both" else (bed,)
+    kits: list[dict[str, Any]] = []
+    for k in kinds:
+        for b in beds:
+            built = build_main_3plus3_mold_kit(b) if k == "main" else build_pilot_p8ssc_mold_kit(b)
+            kits.append(
+                {
+                    "kind": k,
+                    "bed": b,
+                    "part_names": sorted(built.parts.keys()),
+                    "part_count": len(built.parts),
+                    "max_footprint_mm": list(built.max_footprint_mm),
+                    "assembly_overlap_mm3": built.assembly_overlap_mm3,
+                }
+            )
+    return {"version": "v4.3", "supports": "OFF", "kits": kits}
+
+
 # ---- Resources -------------------------------------------------------------------------------
 
 
@@ -848,6 +962,41 @@ def export_resolved_kiln_dxf(
 )
 def design_schema() -> str:
     return json.dumps(Design2.model_json_schema(by_alias=True), indent=2)
+
+
+@mcp.resource(
+    "kilndesigner://schema/resolved",
+    title="Resolved kiln schema (schema: 3)",
+    description=(
+        "The schema: 3 brick-by-brick OpenCascade YAML format and all supported kiln kinds."
+    ),
+    mime_type="application/json",
+)
+def resolved_schema() -> str:
+    from kilndesigner.resolved import build
+
+    kinds = {
+        name: {
+            "model": entry.model.__name__,
+            "fields": list(entry.model.model_fields.keys()),
+            "has_draft": entry.draft is not None,
+            "has_surface_load": entry.surface_load is not None,
+        }
+        for name, entry in build.KINDS.items()
+    }
+    return json.dumps(
+        {
+            "schema_version": 3,
+            "description": (
+                "Every resolved kiln YAML starts with `schema: 3`, `kind: <kind>`, `name`, "
+                "`sources` (primary citations), and typed section dicts whose leaf values carry "
+                "`value` plus exactly one of `source` (a key of `sources`) or `choice` (reason)."
+            ),
+            "kind_count": len(build.KINDS),
+            "kinds": kinds,
+        },
+        indent=2,
+    )
 
 
 @mcp.resource(
@@ -955,22 +1104,43 @@ def alloys_resource() -> str:
 
 @mcp.prompt(title="Design a kiln from a brief")
 def design_from_brief(brief: str) -> str:
-    """Walk through designing an ADR 0018 (design2) kiln from a potter's brief."""
+    """Walk through designing a kiln from a potter's brief (schema: 3 primary, schema: 2 legacy)."""
     return f"""\
-Design a kiln for this brief, with the kilndesigner schema: 2 (design2) tools:
+Design a kiln for this brief, starting with the kilndesigner schema: 3 (brick-by-brick CAD)
+workflow:
 
 {brief}
 
-1. Read from the brief the fuel, the cone or target temperature, the chamber size, and any kind
-   of kiln (front-loader, round, cross-draft, catenary, car). Ask for what the brief doesn't say
-   rather than guessing; firing time is the potter's choice, not a fault.
-2. Call list_design2_templates to see available user-mode templates, then call
-   get_design2_template on the closest match.
-3. Adapt the schema: 2 YAML (modifying dimensions, materials, elements, or burners as needed, or
-   inheriting via follows:), then call validate_design2 and fix any validation errors it reports.
-4. Call analyze_design2 (passing run_firing=True and optional firing_limit_s when transient firing
-   is required). Report the statics, heat numbers, provenance steps, and every entry in missing
-   with its SI units and sources. Don't work around an unmodelled field; pass its reason on."""
+1. Read from the brief the fuel, the cone or target temperature, the chamber volume/size, draft
+   style, and atmosphere. Ask for what the brief doesn't say rather than guessing; firing time
+   is the potter's choice, not a fault.
+2. Call synthesize_resolved_kiln to generate a complete schema: 3 brick-by-brick OpenCascade CAD
+   YAML (see kilndesigner://schema/resolved for all supported kinds and field structure).
+3. Call verify_resolved_kiln (with is_yaml=True on the synthesized YAML, or a saved model_id) to
+   audit overlaps, connectivity, doors, frame, plumbing, and checks.
+4. Call analyze_resolved_kiln (with is_yaml=True on the synthesized YAML, or a saved model_id,
+   and run_firing=True when transient firing is required) to compute SI statics, heat, hardware
+   restraints/supply, foundation bearing/spalling, and door header sizing.
+5. Call get_resolved_kiln_bom on a saved model_id (and optionally export_resolved_kiln_dxf or
+   get_resolved_kiln_sheet_svg) for exact solid counts, volumes, masses, and fabrication sheets.
+   Report every provenance step and missing/unmodelled item honestly with its SI units.
+
+For legacy schema: 2 (ADR 0018, design2) template inheritance or raw YAML editing, use
+list_design2_templates -> get_design2_template -> validate_design2 -> analyze_design2."""
+
+
+def build_streamable_http_asgi_app(
+    *,
+    streamable_http_path: str = "/mcp",
+    transport_security: TransportSecuritySettings | None = None,
+) -> Starlette:
+    """Build a stateless JSON-response Streamable HTTP Starlette/ASGI app for mounting."""
+    return mcp.streamable_http_app(
+        streamable_http_path=streamable_http_path,
+        json_response=True,
+        stateless_http=True,
+        transport_security=transport_security,
+    )
 
 
 def main() -> None:

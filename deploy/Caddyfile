@@ -13,7 +13,15 @@
 		-Server
 	}
 
-	reverse_proxy web:8080
+	handle /mcp* {
+		reverse_proxy web:8080 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy web:8080
+	}
 
 	log {
 		output stdout

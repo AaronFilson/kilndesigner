@@ -769,9 +769,29 @@ export interface paths {
         put?: never;
         /**
          * Post V2 Resolved Cad
-         * @description Build a brick-by-brick ``schema: 3`` OpenCascade CAD model from ``schema: 3`` or ``schema: 2`` YAML.
+         * @description Build a ``schema: 3`` OpenCascade CAD model from ``schema: 3`` or ``schema: 2`` YAML.
          */
         post: operations["post_v2_resolved_cad_api_v2_resolved_cad_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/firing-log/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare V2 Firing Log
+         * @description Compare a measured controller firing log against Engine v2 and optionally calibrate.
+         */
+        post: operations["compare_v2_firing_log_api_v2_firing_log_compare_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2376,6 +2396,92 @@ export interface components {
             name: string;
         };
         /**
+         * V2FiringLogCompareRequest
+         * @description Request payload for ``POST /api/v2/firing-log/compare``.
+         */
+        V2FiringLogCompareRequest: {
+            /** Source */
+            source?: string | null;
+            /** Document */
+            document?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Resolve
+             * @default false
+             */
+            resolve: boolean;
+            /** Log Text */
+            log_text: string;
+            /**
+             * Format Hint
+             * @default auto
+             * @enum {string}
+             */
+            format_hint: "auto" | "kiln_controller_json" | "kiln_controller_csv" | "bartlett_genesis_csv" | "kilnlink_csv";
+            /**
+             * Calibrate
+             * @default true
+             */
+            calibrate: boolean;
+        };
+        /**
+         * V2FiringLogComparisonResponse
+         * @description Measured vs baseline/calibrated Engine v2 transient firing-log comparison.
+         */
+        V2FiringLogComparisonResponse: {
+            /** Format Name */
+            format_name: string;
+            /** Point Count */
+            point_count: number;
+            /** Duration Hours */
+            duration_hours: number;
+            /** Rmse K */
+            rmse_k: number;
+            /** Rmse F */
+            rmse_f: number;
+            /** Max Abs Error K */
+            max_abs_error_k: number;
+            /** Measured Peak C */
+            measured_peak_c: number;
+            /** Predicted Peak C */
+            predicted_peak_c: number;
+            /** Ramp Rate Mae C Hr */
+            ramp_rate_mae_c_hr: number;
+            /** Calibrated */
+            calibrated: boolean;
+            /** Conductivity Scale */
+            conductivity_scale: number;
+            /** Loss Scale */
+            loss_scale: number;
+            /** Calibrated Rmse K */
+            calibrated_rmse_k: number;
+            /** Calibrated Rmse F */
+            calibrated_rmse_f: number;
+            /** Warnings */
+            warnings: string[];
+            /** Trace */
+            trace: components["schemas"]["V2FiringLogTracePoint"][];
+            /** Steps */
+            steps: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * V2FiringLogTracePoint
+         * @description One downsampled controller firing-log comparison point.
+         */
+        V2FiringLogTracePoint: {
+            /** Time Hr */
+            time_hr: number;
+            /** Measured C */
+            measured_c: number;
+            /** Predicted C */
+            predicted_c: number;
+            /** Calibrated C */
+            calibrated_c: number;
+        };
+        /**
          * V2FiringPoint
          * @description A v2 firing's state at one output time.
          */
@@ -2836,7 +2942,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "box-electric" | "round-electric" | "catenary" | "groundhog" | "crossdraft" | "updraft-box" | "box-gas" | "downdraft-fuel";
+            kind: "box-electric" | "round-electric" | "catenary" | "groundhog" | "crossdraft" | "updraft-box" | "updraft-car" | "box-gas" | "downdraft-fuel";
             /** Yaml Text */
             yaml_text: string;
             /** Part Count */
@@ -3218,7 +3324,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "box-electric" | "round-electric" | "catenary" | "groundhog" | "crossdraft" | "updraft-box" | "box-gas" | "downdraft-fuel";
+            kind: "box-electric" | "round-electric" | "catenary" | "groundhog" | "crossdraft" | "updraft-box" | "updraft-car" | "box-gas" | "downdraft-fuel";
             /** Yaml Text */
             yaml_text: string;
             /** Part Count */
@@ -4664,6 +4770,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V2ResolvedCadResponse"];
+                };
+            };
+            /** @description The design is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidDesign"];
+                };
+            };
+        };
+    };
+    compare_v2_firing_log_api_v2_firing_log_compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V2FiringLogCompareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V2FiringLogComparisonResponse"];
                 };
             };
             /** @description The design is not valid */

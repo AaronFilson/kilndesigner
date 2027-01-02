@@ -1,6 +1,6 @@
 # 11. The hosted app is the self-hosted compose file on one EC2 instance
 
-- **Status:** proposed
+- **Status:** superseded in production by Cloud Run (docs/CLOUD_RUN.md); self-hosted Compose retained
 - **Date:** 2026-10-21
 
 ## Context

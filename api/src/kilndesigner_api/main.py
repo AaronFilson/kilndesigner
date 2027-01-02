@@ -18,10 +18,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.routing import Route
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from kilndesigner_api import auth, db, schemas
 from kilndesigner_api.jobs import ArqRunner, InlineRunner, JobRunner
+from kilndesigner_api.mcp_mount import create_mcp_asgi, mcp_lifespan
 from kilndesigner_api.routes import InvalidDesignError, is_https_request, router
 from kilndesigner_api.settings import Settings, get_settings
 from kilndesigner_api.tasks import recover_orphaned_inline_jobs, refresh_build_keys
@@ -159,7 +161,7 @@ def _install_static_spa(app: FastAPI, static_root: Path) -> None:
 
     @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     async def _spa(full_path: str) -> Response:
-        if full_path == "api" or full_path.startswith("api/"):
+        if full_path in {"api", "mcp"} or full_path.startswith(("api/", "mcp/")):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
         if full_path:
             candidate = (resolved_root / full_path).resolve()
@@ -257,7 +259,8 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
             )
         else:
             app.state.runner = await ArqRunner.connect(settings.redis_url)
-        yield
+        async with mcp_lifespan():
+            yield
         await app.state.runner.close()
         await engine.dispose()
 
@@ -269,6 +272,14 @@ def create_app(settings: Settings | None = None, runner: JobRunner | None = None
     app.state.ready_db_cache = (0, 0.0)
     app.add_exception_handler(InvalidDesignError, _invalid_design)
     app.include_router(router)
+    mcp_asgi = create_mcp_asgi(
+        allowed_origins=set(settings.cors_origins),
+        limiter=app.state.compute_limiter,
+        trust_proxy_hops=settings.trust_proxy_hops,
+    )
+    app.router.routes.append(
+        Route("/mcp", endpoint=mcp_asgi, methods=["GET", "POST", "DELETE", "OPTIONS"])
+    )
     static_root = (
         settings.static_dir
         if settings.static_dir is not None and (settings.static_dir / "index.html").is_file()

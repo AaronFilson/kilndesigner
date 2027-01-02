@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
+  compareV2FiringLog,
   downloadTextFile,
   evaluateV2Schedule,
   useV2SchedulePresets,
@@ -9,6 +10,7 @@ import {
   type V2ScheduleResponse,
   type V2ScheduleSegmentInput,
 } from "../api";
+import { FiringLogCalibrationCard } from "./FiringLogCalibrationCard";
 import {
   cRateToDisplay,
   cToTemp,
@@ -551,6 +553,8 @@ export function V2ScheduleView({
           )}
         </>
       )}
+
+      {source && <FiringLogCalibrationCard source={source} onCompare={compareV2FiringLog} />}
     </div>
   );
 }

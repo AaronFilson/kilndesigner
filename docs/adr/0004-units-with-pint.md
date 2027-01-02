@@ -1,6 +1,6 @@
 # 4. Quantities carry units (Pint); the engine works in SI
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-21
 
 ## Context

@@ -1244,6 +1244,7 @@ class V2SynthesizeResolvedResponse(BaseModel):
         "groundhog",
         "crossdraft",
         "updraft-box",
+        "updraft-car",
         "box-gas",
         "downdraft-fuel",
     ]
@@ -1309,6 +1310,7 @@ class V2ResolvedCadResponse(BaseModel):
         "groundhog",
         "crossdraft",
         "updraft-box",
+        "updraft-car",
         "box-gas",
         "downdraft-fuel",
     ]
@@ -1342,3 +1344,48 @@ class DeleteAccountInput(BaseModel):
     """Password-confirmed account deletion payload."""
 
     password: str = Field(max_length=256)
+
+
+class V2FiringLogTracePoint(BaseModel):
+    """One downsampled controller firing-log comparison point."""
+
+    time_hr: float
+    measured_c: float
+    predicted_c: float
+    calibrated_c: float
+
+
+class V2FiringLogCompareRequest(V2DesignInput):
+    """Request payload for ``POST /api/v2/firing-log/compare``."""
+
+    log_text: str = Field(min_length=1, max_length=2_000_000)
+    format_hint: Literal[
+        "auto",
+        "kiln_controller_json",
+        "kiln_controller_csv",
+        "bartlett_genesis_csv",
+        "kilnlink_csv",
+    ] = "auto"
+    calibrate: bool = True
+
+
+class V2FiringLogComparisonResponse(BaseModel):
+    """Measured vs baseline/calibrated Engine v2 transient firing-log comparison."""
+
+    format_name: str
+    point_count: int
+    duration_hours: float
+    rmse_k: float
+    rmse_f: float
+    max_abs_error_k: float
+    measured_peak_c: float
+    predicted_peak_c: float
+    ramp_rate_mae_c_hr: float
+    calibrated: bool
+    conductivity_scale: float
+    loss_scale: float
+    calibrated_rmse_k: float
+    calibrated_rmse_f: float
+    warnings: list[str]
+    trace: list[V2FiringLogTracePoint]
+    steps: list[dict[str, Any]]

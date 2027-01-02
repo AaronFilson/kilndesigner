@@ -1624,7 +1624,7 @@
     "/api/v2/resolved-cad": {
       "post": {
         "summary": "Post V2 Resolved Cad",
-        "description": "Build a brick-by-brick ``schema: 3`` OpenCascade CAD model from ``schema: 3`` or ``schema: 2`` YAML.",
+        "description": "Build a ``schema: 3`` OpenCascade CAD model from ``schema: 3`` or ``schema: 2`` YAML.",
         "operationId": "post_v2_resolved_cad_api_v2_resolved_cad_post",
         "requestBody": {
           "content": {
@@ -1643,6 +1643,45 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/V2ResolvedCadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The design is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDesign"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/firing-log/compare": {
+      "post": {
+        "summary": "Compare V2 Firing Log",
+        "description": "Compare a measured controller firing log against Engine v2 and optionally calibrate.",
+        "operationId": "compare_v2_firing_log_api_v2_firing_log_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V2FiringLogCompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V2FiringLogComparisonResponse"
                 }
               }
             }
@@ -5735,6 +5774,201 @@
         "title": "V2ExampleSummary",
         "description": "A reference kiln example in ``examples/design2/``."
       },
+      "V2FiringLogCompareRequest": {
+        "properties": {
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 262144
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document"
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "default": false
+          },
+          "log_text": {
+            "type": "string",
+            "maxLength": 2000000,
+            "minLength": 1,
+            "title": "Log Text"
+          },
+          "format_hint": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "kiln_controller_json",
+              "kiln_controller_csv",
+              "bartlett_genesis_csv",
+              "kilnlink_csv"
+            ],
+            "title": "Format Hint",
+            "default": "auto"
+          },
+          "calibrate": {
+            "type": "boolean",
+            "title": "Calibrate",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "log_text"
+        ],
+        "title": "V2FiringLogCompareRequest",
+        "description": "Request payload for ``POST /api/v2/firing-log/compare``."
+      },
+      "V2FiringLogComparisonResponse": {
+        "properties": {
+          "format_name": {
+            "type": "string",
+            "title": "Format Name"
+          },
+          "point_count": {
+            "type": "integer",
+            "title": "Point Count"
+          },
+          "duration_hours": {
+            "type": "number",
+            "title": "Duration Hours"
+          },
+          "rmse_k": {
+            "type": "number",
+            "title": "Rmse K"
+          },
+          "rmse_f": {
+            "type": "number",
+            "title": "Rmse F"
+          },
+          "max_abs_error_k": {
+            "type": "number",
+            "title": "Max Abs Error K"
+          },
+          "measured_peak_c": {
+            "type": "number",
+            "title": "Measured Peak C"
+          },
+          "predicted_peak_c": {
+            "type": "number",
+            "title": "Predicted Peak C"
+          },
+          "ramp_rate_mae_c_hr": {
+            "type": "number",
+            "title": "Ramp Rate Mae C Hr"
+          },
+          "calibrated": {
+            "type": "boolean",
+            "title": "Calibrated"
+          },
+          "conductivity_scale": {
+            "type": "number",
+            "title": "Conductivity Scale"
+          },
+          "loss_scale": {
+            "type": "number",
+            "title": "Loss Scale"
+          },
+          "calibrated_rmse_k": {
+            "type": "number",
+            "title": "Calibrated Rmse K"
+          },
+          "calibrated_rmse_f": {
+            "type": "number",
+            "title": "Calibrated Rmse F"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/V2FiringLogTracePoint"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "format_name",
+          "point_count",
+          "duration_hours",
+          "rmse_k",
+          "rmse_f",
+          "max_abs_error_k",
+          "measured_peak_c",
+          "predicted_peak_c",
+          "ramp_rate_mae_c_hr",
+          "calibrated",
+          "conductivity_scale",
+          "loss_scale",
+          "calibrated_rmse_k",
+          "calibrated_rmse_f",
+          "warnings",
+          "trace",
+          "steps"
+        ],
+        "title": "V2FiringLogComparisonResponse",
+        "description": "Measured vs baseline/calibrated Engine v2 transient firing-log comparison."
+      },
+      "V2FiringLogTracePoint": {
+        "properties": {
+          "time_hr": {
+            "type": "number",
+            "title": "Time Hr"
+          },
+          "measured_c": {
+            "type": "number",
+            "title": "Measured C"
+          },
+          "predicted_c": {
+            "type": "number",
+            "title": "Predicted C"
+          },
+          "calibrated_c": {
+            "type": "number",
+            "title": "Calibrated C"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_hr",
+          "measured_c",
+          "predicted_c",
+          "calibrated_c"
+        ],
+        "title": "V2FiringLogTracePoint",
+        "description": "One downsampled controller firing-log comparison point."
+      },
       "V2FiringPoint": {
         "properties": {
           "time_s": {
@@ -7025,6 +7259,7 @@
               "groundhog",
               "crossdraft",
               "updraft-box",
+              "updraft-car",
               "box-gas",
               "downdraft-fuel"
             ],
@@ -7957,6 +8192,7 @@
               "groundhog",
               "crossdraft",
               "updraft-box",
+              "updraft-car",
               "box-gas",
               "downdraft-fuel"
             ],

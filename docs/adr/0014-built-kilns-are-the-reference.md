@@ -1,6 +1,6 @@
 # 14. Built kilns are the reference: a rule that fails one is the rule's fault
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-10-29
 
 ## Context

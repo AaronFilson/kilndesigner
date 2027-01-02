@@ -1532,3 +1532,84 @@ def v2_synthesize(
         typer.echo(
             f"    - {prec.kiln_id} ({prec.similarity_score:.2f}): {', '.join(prec.shared_traits)}"
         )
+
+
+@app.command("calibrate-log")
+def calibrate_log(
+    design: DesignPath,
+    log_file: Annotated[Path, typer.Argument(help="Controller firing log (.json or .csv)")],
+    format_hint: Annotated[
+        Literal[
+            "auto",
+            "kiln_controller_json",
+            "kiln_controller_csv",
+            "bartlett_genesis_csv",
+            "kilnlink_csv",
+        ],
+        typer.Option("--format", help="Controller log format hint"),
+    ] = "auto",
+    no_calibrate: Annotated[
+        bool, typer.Option("--no-calibrate", help="Compare only without fitting wall/loss scales")
+    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print full comparison JSON")] = False,
+) -> None:
+    """Compare a controller firing log against Engine v2 and optionally calibrate wall scales."""
+    from kilndesigner.resolved.to_spec import spec_from_resolved
+    from kilndesigner.v2.firing_logs import compare_and_calibrate_firing_log, parse_firing_log
+
+    raw_text = design.read_text(encoding="utf-8")
+    parsed_yaml = yaml.safe_load(raw_text)
+    if isinstance(parsed_yaml, dict) and parsed_yaml.get("schema") == 3:
+        spec = spec_from_resolved(raw_text, is_yaml=True)
+    else:
+        spec = _load_v2(design)
+    log_text = log_file.read_text(encoding="utf-8")
+    try:
+        parsed_log = parse_firing_log(log_text, format_hint=format_hint)
+        comp = compare_and_calibrate_firing_log(spec, parsed_log, calibrate=not no_calibrate)
+    except ValueError as exc:
+        typer.echo(f"{log_file}: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+    if as_json:
+        typer.echo(json.dumps(comp.to_dict(), indent=2))
+        return
+    typer.echo(
+        f"Log format: {comp.format_name} | points={comp.point_count} | "
+        f"duration={comp.duration_hours:.2f} h"
+    )
+    typer.echo(f"Baseline RMSE: {comp.rmse_k:.1f} K ({comp.rmse_f:.1f} °F)")
+    if comp.calibrated:
+        typer.echo(
+            f"Calibrated RMSE: {comp.calibrated_rmse_k:.1f} K ({comp.calibrated_rmse_f:.1f} °F) "
+            f"(k_scale={comp.conductivity_scale:.3f}, loss_scale={comp.loss_scale:.3f})"
+        )
+
+
+@app.command("export-burner-molds")
+def export_burner_molds(
+    out: Annotated[Path, typer.Option("--out", help="Output folder for STEP/STL/README/ZIP")],
+    kind: Annotated[
+        Literal["main", "pilot", "all"],
+        typer.Option("--kind", help="Mold kit to export: main, pilot, or all"),
+    ] = "all",
+    bed: Annotated[
+        Literal["standard", "compact_180mm", "both"],
+        typer.Option("--bed", help="Printer bed edition"),
+    ] = "both",
+    write_zip: Annotated[
+        bool, typer.Option("--zip/--no-zip", help="Package exported files into a zip archive")
+    ] = True,
+    as_json: Annotated[bool, typer.Option("--json", help="Print export manifest JSON")] = False,
+) -> None:
+    """Export parametric v4.3 cast Mizzou burner & Ransome P8SSC pilot 3D-print mold kits."""
+    from kilndesigner.resolved.burner_molds import export_burner_mold_kit
+
+    manifest = export_burner_mold_kit(out, kind=kind, bed=bed, write_zip=write_zip)
+    if as_json:
+        typer.echo(json.dumps(manifest.to_dict(), indent=2))
+        return
+    typer.echo(
+        f"Exported {len(manifest.parts)} mold parts across {len(manifest.kits)} kit(s) to {out}"
+    )
+    if manifest.zip_path:
+        typer.echo(f"Archive: {manifest.zip_path}")

@@ -1725,6 +1725,34 @@ async def post_v2_resolved_cad(
     return await anyio.to_thread.run_sync(_run)
 
 
+@router.post("/v2/firing-log/compare")
+async def compare_v2_firing_log(
+    body: schemas.V2FiringLogCompareRequest,
+    request: Request,
+) -> schemas.V2FiringLogComparisonResponse:
+    """Compare a measured controller firing log against Engine v2 and optionally calibrate."""
+    if body.calibrate:
+        _check_compute_rate_limit(request)
+    else:
+        _check_analysis_rate_limit(request)
+
+    def _run() -> schemas.V2FiringLogComparisonResponse:
+        from kilndesigner.v2.firing_logs import (
+            compare_and_calibrate_firing_log,
+            parse_firing_log,
+        )
+
+        spec = read_v2_design(body)
+        try:
+            parsed = parse_firing_log(body.log_text, format_hint=body.format_hint)
+            comp = compare_and_calibrate_firing_log(spec, parsed, calibrate=body.calibrate)
+        except (NotModelledError, ValueError) as exc:
+            raise InvalidDesignError([schemas.Problem(loc=[], msg=str(exc))]) from exc
+        return schemas.V2FiringLogComparisonResponse.model_validate(comp.to_dict())
+
+    return await anyio.to_thread.run_sync(_run)
+
+
 @router.get("/v2/resolved")
 async def list_v2_resolved(response: Response) -> list[schemas.V2ResolvedSummary]:
     """List all ``schema: 3`` OpenCascade brick-by-brick CAD models."""
