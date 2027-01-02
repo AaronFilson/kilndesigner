@@ -353,3 +353,48 @@ def test_rate_limit_and_non_http_passthrough() -> None:
 
     anyio.run(run_non_http)
     assert seen == ["lifespan"]
+
+
+def test_host_suffix_matching_and_mcp_allowed_hosts(monkeypatch: Any) -> None:
+    from kilndesigner_api.main import _mcp_allowed_hosts  # pyright: ignore[reportPrivateUsage]
+    from kilndesigner_api.settings import Settings
+
+    async def ok_app(scope: Scope, receive: Receive, send: Send) -> None:
+        resp = JSONResponse({"ok": True})
+        await resp(scope, receive, send)
+
+    mw = HostOriginRateLimitMcpMiddleware(
+        ok_app,
+        allowed_hosts={".run.app", ".com", ".", "custom.internal"},
+    )
+    assert mw.allowed_host_suffixes == (".run.app",)
+    assert "custom.internal" in mw.allowed_hosts
+
+    def scope_for(host: str) -> Scope:
+        return {
+            "type": "http",
+            "method": "POST",
+            "scheme": "https",
+            "path": "/mcp",
+            "headers": [(b"host", host.encode("latin-1"))],
+        }
+
+    async def run_suffix_checks() -> None:
+        status_ok, _ = await _call_asgi(mw, scope_for("candidate---kilndesigner-123.a.run.app:443"))
+        assert status_ok == 200
+        status_bare, _ = await _call_asgi(mw, scope_for("run.app"))
+        assert status_bare == 403
+        status_tld, _ = await _call_asgi(mw, scope_for("evil.com"))
+        assert status_tld == 403
+        status_exact, _ = await _call_asgi(mw, scope_for("custom.internal"))
+        assert status_exact == 200
+
+    anyio.run(run_suffix_checks)
+
+    monkeypatch.delenv("K_SERVICE", raising=False)
+    s_plain = Settings(domain="kiln.example.com", allowed_hosts=["extra.example.com"])
+    assert _mcp_allowed_hosts(s_plain) == {"kiln.example.com", "extra.example.com"}
+
+    monkeypatch.setenv("K_SERVICE", "kilndesigner")
+    s_cloud = Settings()
+    assert _mcp_allowed_hosts(s_cloud) == {".run.app"}

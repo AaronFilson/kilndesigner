@@ -38,7 +38,7 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.path == '.github/workflows/ci.yml')
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     permissions:
       contents: read
       id-token: write
@@ -126,7 +126,7 @@ jobs:
 
           env_vars="^@^KILNDESIGNER_JOBS=inline@KILNDESIGNER_STATIC_DIR=/app/web/dist@KILNDESIGNER_DATA_DIR=/data@KILNDESIGNER_AUTH_REQUIRED=true@KILNDESIGNER_TRUST_PROXY_HOPS=1"
           if [ -n "$CUSTOM_DOMAIN" ]; then
-            env_vars="${env_vars}@KILNDESIGNER_CORS_ORIGINS=[\"https://${CUSTOM_DOMAIN}\"]"
+            env_vars="${env_vars}@KILNDESIGNER_DOMAIN=${CUSTOM_DOMAIN}@KILNDESIGNER_CORS_ORIGINS=[\"https://${CUSTOM_DOMAIN}\"]"
           fi
 
           flags=(

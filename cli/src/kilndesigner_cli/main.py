@@ -117,8 +117,14 @@ def _firing_limit_seconds(design: Path, firing_limit: str | None) -> float | Non
 
 def _load_v2(path: Path) -> KilnSpec:
     try:
+        raw_text = path.read_text(encoding="utf-8")
+        parsed_yaml = yaml.safe_load(raw_text)
+        if isinstance(parsed_yaml, dict) and parsed_yaml.get("schema") == 3:
+            from kilndesigner.resolved.to_spec import spec_from_resolved
+
+            return spec_from_resolved(raw_text, is_yaml=True)
         return load_spec(path)
-    except (yaml.YAMLError, ValidationError, ValueError) as e:
+    except (yaml.YAMLError, ValidationError, ValueError, KeyError, TypeError) as e:
         typer.echo(f"{path}: the design is not valid\n{e}", err=True)
         raise typer.Exit(code=2) from e
 
@@ -1554,15 +1560,9 @@ def calibrate_log(
     as_json: Annotated[bool, typer.Option("--json", help="Print full comparison JSON")] = False,
 ) -> None:
     """Compare a controller firing log against Engine v2 and optionally calibrate wall scales."""
-    from kilndesigner.resolved.to_spec import spec_from_resolved
     from kilndesigner.v2.firing_logs import compare_and_calibrate_firing_log, parse_firing_log
 
-    raw_text = design.read_text(encoding="utf-8")
-    parsed_yaml = yaml.safe_load(raw_text)
-    if isinstance(parsed_yaml, dict) and parsed_yaml.get("schema") == 3:
-        spec = spec_from_resolved(raw_text, is_yaml=True)
-    else:
-        spec = _load_v2(design)
+    spec = _load_v2(design)
     log_text = log_file.read_text(encoding="utf-8")
     try:
         parsed_log = parse_firing_log(log_text, format_hint=format_hint)

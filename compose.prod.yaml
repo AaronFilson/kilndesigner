@@ -16,6 +16,7 @@ services:
     environment:
       # Two-hop proxy chain in prod: caddy -> web (nginx) -> api.
       KILNDESIGNER_TRUST_PROXY_HOPS: ${KILNDESIGNER_TRUST_PROXY_HOPS:-2}
+      KILNDESIGNER_DOMAIN: ${KILNDESIGNER_DOMAIN:-localhost}
 
   web:
     ports: !reset []

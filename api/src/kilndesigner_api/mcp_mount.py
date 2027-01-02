@@ -122,11 +122,27 @@ class HostOriginRateLimitMcpMiddleware:
         self.allowed_origins: frozenset[str] = frozenset(norm_origins)
 
         hosts: set[str] = set(_LOOPBACK_HOSTS) | origin_hosts
+        host_suffixes: set[str] = set()
         for raw_host in allowed_hosts or ():
+            stripped = raw_host.strip().lower()
+            if stripped.startswith(".") and len(stripped) > 1:
+                parsed_sub = _parse_host_header(stripped[1:])
+                if parsed_sub is not None and "." in parsed_sub[1]:
+                    host_suffixes.add(f".{parsed_sub[1]}")
+                continue
             parsed_host = _parse_host_header(raw_host)
             if parsed_host is not None:
                 hosts.add(parsed_host[1])
         self.allowed_hosts: frozenset[str] = frozenset(hosts)
+        self.allowed_host_suffixes: tuple[str, ...] = tuple(sorted(host_suffixes))
+
+    def _host_allowed(self, hostname: str) -> bool:
+        if hostname in self.allowed_hosts:
+            return True
+        return any(
+            hostname.endswith(suffix) and len(hostname) > len(suffix)
+            for suffix in self.allowed_host_suffixes
+        )
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -135,7 +151,7 @@ class HostOriginRateLimitMcpMiddleware:
 
         raw_host = _header(scope, b"host")
         parsed_host = _parse_host_header(raw_host) if raw_host is not None else None
-        if parsed_host is None or parsed_host[1] not in self.allowed_hosts:
+        if parsed_host is None or not self._host_allowed(parsed_host[1]):
             response = JSONResponse(
                 {"detail": "disallowed Host header"},
                 status_code=403,
